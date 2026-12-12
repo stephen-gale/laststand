@@ -89,6 +89,13 @@ down.
   | Hobgoblin Tusks | collect | 3 hobgoblin tusks | hobgoblins | 60% | 260 |
   | Ogre Hides | collect | 2 ogre hides | the forest's ogres | 80% | 260 |
   | Bat Wings | collect | 10 bat wings | the cave's bats | 60% | 260 |
+  | Orcish War Beads | collect | 8 war beads | the forest's orcs | 55% | 260 |
+  | A Fine Rack | collect | 5 antlers | the forest's stags | 70% | 260 |
+  | Raptor Claws | collect | 10 raptor claws | the desert's raptors | 55% | 260 |
+  | Ooze Samples | collect | 10 ooze samples | oozes (the swamp's or the cave's) | 60% | 260 |
+  | Mushnub Caps | collect | 10 mushnub caps | the cave's mushnubs (either kind) | 60% | 260 |
+  | Mirefin Scales | collect | 10 mirefin scales | the swamp's mirefins | 55% | 260 |
+  | Ectoplasm | collect | 8 ectoplasm | the crypt's ghosts and wraiths | 60% | 260 |
   | Thin the Rabble | slay | slay 15 goblins | goblins | every kill | 200 |
   | Wolves at the Door | slay | slay 10 wolves | wolves | every kill | 200 |
   | Lay Them to Rest | slay | slay 12 skeletons | the crypt's skeletons | every kill | 200 |
@@ -96,6 +103,8 @@ down.
   | Sand and Steel | slay | slay 12 bandits | bandits (the desert's or the forest's) | every kill | 200 |
   | Raiders in the Snow | slay | slay 12 raiders | the snowfields' frost raiders | every kill | 200 |
   | Break the Warband | slay | slay 6 hobgoblins | hobgoblins | every kill | 200 |
+  | The Orcish Threat | slay | slay 10 orcs | the forest's orcs | every kill | 200 |
+  | Restless Spirits | slay | lay 10 spirits to rest | the crypt's ghosts and wraiths | every kill | 200 |
   | Ogre Hunt | slay | slay 2 ogres | the forest's ogres | every kill | 200 |
   | The Chieftain | boss | defeat him in his lair | the forest's ruins | — | 320 |
   | The Hollow King | boss | defeat him in his lair | the cave's far room | — | 320 |
@@ -194,8 +203,9 @@ down.
 - **Camps:** the ruins sit in the forest chunk furthest from the start, with a camp inside; every other forest chunk
   (but the town's) has **two or three camps** (three in two chunks in five, and in every dead end) round its node,
   14–21 m out and at least 17 m apart, each down a short bending trail of its own. What a camp holds depends on how far
-  the chunk is from the start along the paths: goblins, wolves and woodland bandits near the start, then
-  hobgoblins, then ogres (an ogre takes the place of two hobgoblins). Shrines go in four forest chunks
+  the chunk is from the start along the paths: goblins, woodland bandits, foxes, wolves and stags near the start, then
+  hobgoblins and orc warbands (orcs with the wolves they keep), then ogres (an ogre takes the place of two hobgoblins).
+  Wild beasts keep to their own packs (wolf packs, stag herds, foxes), never mixed in with goblins or bandits. Shrines go in four forest chunks
   without a landmark, by the node, on the side away from its camps.
 - **Landmarks:** four forest chunks (not the town's or the ruins') each have one, a kind to each, as one of their
   camps' spots, in a clearing of its own, its front toward the node and its camp in front of it:
@@ -203,8 +213,8 @@ down.
     it. Woodland bandits, 3 to 6.
   - **Abandoned tower** (11 m): a tall tower among fallen stones, a broken wall round it open at the front. An ogre
     (with goblins from the second tier; two ogres in the last).
-  - **Ruined farmstead** (12 m): the house fallen in, a well, broken fencing, a barrow, sacks and barrels. Goblins and a
-    wolf, then woodland bandits and wolves, then an ogre and bandits.
+  - **Ruined farmstead** (12 m): the house fallen in, a well, broken fencing, a barrow, sacks and barrels. Goblins, then an
+    orc warband (orcs and their wolves), 3 to 5.
   - **Standing stones** (11 m): a ring of tall rocks, open front and back. A wolf den, 3 to 6 wolves.
 - Mountains ring the world's edge (not the south, behind the camera) and the areas' outer walls, leaving gaps where
   the trails come through. The forest is oaks, birches and pines (with the odd dead tree, mossy stump or fallen log) where
@@ -240,11 +250,11 @@ down.
   chests and weapon stands, and torches. Snowlings, ice wolves, frost raiders and yetis.
 - **The desert**: open sand under a hard sun and a pale dusty haze, walled by sandstone boulders and cacti (low rocks
   and dry grass on the side facing the camera, tall cacti and big boulders to the north), with dry grass, small cacti,
-  bleached bones and pebbles, the bandits' crates, barrels and weapon stands, and braziers. Bandits, pricklings and thornhulks. **The swamp**: walled by jungle (low
+  bleached bones and pebbles, the bandits' crates, barrels and weapon stands, and braziers. Bandits, pricklings, thornhulks and raptor packs. **The swamp**: walled by jungle (low
   berry bushes and reeds on the side facing the camera, bamboo and bushes at the sides, palms and tall bamboo to the
   north), with shallow pools of murky water you can wade through (never by the passages or round a camp), reeds round
   the water, grass, flowers, vines and mushrooms on the mud, now and then a cauldron or pots, and glowing toadstools; a dim green haze under a dull sky.
-  Frogs, wasps and snakes.
+  Frogs, wasps, snakes, bog oozes and mirefin shoals.
 - Inside each, laid out afresh each run: a **room in each of its four chunks** (6–9 cells wide, 5–8 deep), joined by
   winding tunnels two cells (8 m) wide round the block (one link left out half the time), each holding a **camp** (two,
   apart along its length, in a room of 48 cells or more); the passages from the mouths lead to their chunks' rooms.
@@ -256,10 +266,10 @@ down.
   like WoW's caves and dungeons** (bright coloured light, a tinted haze, not darkness): the cave warm amber, the crypt
   cool blue-green, with **torches** along the walls (warm flames in the cave, ghostly green in the crypt) and daylight at
   the passages in.
-- **The cave** is the goblins' mine gone to the vermin: rock walls, ore, stone and old timber, lanterns on the walls, crates, barrels, chains and the odd anvil; rats (in swarms), cave spiders and bats (in flocks), with goblins and hobgoblins in some rooms. **The crypt** is dressed
+- **The cave** is the goblins' mine gone to the vermin: rock walls, ore, stone and old timber, lanterns on the walls, crates, barrels, chains and the odd anvil; rats (in swarms), cave spiders, bats (in flocks), spiked oozes and mushnubs (with a grown one now and then), with goblins and hobgoblins in some rooms. **The crypt** is dressed
   stone: tiled floor, stone walls, pillars, coffins, bones, skulls and candles, iron cages and candle stands; the dead (skeletons, skeleton archers,
-  skeleton mages, skeleton brutes, and zombies). The forest keeps woodland things (goblins, wolves, hobgoblins).
-- **The crypt's dead lie on the floor** (skeletons as heaps of bones, zombies where they fell) until you come within **9.5 m** of one, then the whole
+  skeleton mages, skeleton brutes, zombies, ghosts and wraiths). The forest keeps woodland things (goblins, orcs, wolves, stags, hobgoblins).
+- **The crypt's dead lie on the floor** (skeletons as heaps of bones, zombies where they fell; its ghosts and wraiths drift about instead) until you come within **9.5 m** of one, then the whole
   camp gets up (**1.5 s**, up to 0.45 s apart) before fighting. Lying or getting up, they can't be hit.
 - **A boss** waits in his lair on his own ground for his quest: the forest's in the ruins, each area's in its far room.
 
@@ -612,6 +622,17 @@ metal (`src/ui/gearLook.ts`). In the run and on the paper doll.
 | Ice Wolf | 80 | 6 | 0.7 s | 2 | The snowfields': very fast, in packs, a little tougher than the forest's. Hitting it interrupts it |
 | Frost Raider | 110 | 9 | 0.85 s | 2 | The snowfields': axe-men in war parties. Hitting it interrupts it |
 | Yeti | 380 | 22 | 1.25 s | 5 | The snowfields' heavy: a slow, crushing punch. Can't be interrupted |
+| Orc Warrior | 170 | 13 | 0.95 s | 3 | The forest's: skull-helmed warriors with a cleaver, with the wolves they keep (the farmstead's squatters later on). Hitting it interrupts it |
+| Stag | 190 | 15 | 1.05 s | 4 | The forest's wild beasts, in herds of their own: fast, a hard antler charge. Can't be interrupted |
+| Fox | 50 | 4 | 0.6 s | 1 | The forest's: quick and weak, in skulks of their own near the start. Hitting it interrupts it |
+| Dune Raptor | 90 | 7 | 0.65 s | 2 | The desert's: very fast biters, in packs. Hitting it interrupts it |
+| Bog Ooze | 75 | 6 | 0.75 s | 1 | The swamp's: slow blobs, in clusters. Hitting it interrupts it |
+| Spiked Ooze | 110 | 9 | 0.8 s | 2 | The cave's: spiny blobs, in clusters. Hitting it interrupts it |
+| Mushnub | 55 | 5 | 0.65 s | 1 | The cave's: little fungi, in clumps. Hitting it interrupts it |
+| Grown Mushnub | 340 | 20 | 1.2 s | 5 | The cave's heavy fungus, with mushnubs round it. Can't be interrupted |
+| Mirefin | 120 | 9 | 0.85 s | 2 | The swamp's: fishmen in shoals, a club. Hitting it interrupts it |
+| Ghost | 100 | 9 | 0.9 s | 2 | The crypt's: drifting spirits, a cold touch. Hitting it interrupts it |
+| Wraith | 220 | 16 | 1.1 s | 4 | The crypt's: a flying skull wreathed in spirit, a hard butt. Can't be interrupted |
 | Chieftain | 1300 | 30 | 1.4 s | 60 | The forest's boss: waits in the ruins for his quest. Can't be interrupted |
 | The Hollow King | 1400 | 32 | 1.6 s | 60 | The cave's boss: a huge, wide slam. Can't be interrupted |
 | The Lich | 1000 | 26 | 1.2 s | 60 | The crypt's boss: keeps about 9 m away and hurls fireballs. Can't be interrupted |

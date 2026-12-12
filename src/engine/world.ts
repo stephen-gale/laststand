@@ -101,22 +101,22 @@ const chunkMid = (i: number, j: number) => ({ x: -WORLD.hw + (i + 0.5) * CHUNKS.
 
 let cached: { seed: number; zone: Zone } | null = null;
 
-/** What camps hold, by how far along the zone they are (0 near the start, 1 by the ruins). The forest has woodland
- *  things (goblins, wolves, hobgoblins); the cave is the goblins' mine (goblins and their hobgoblin bosses); the crypt
- *  has the dead (skeletons of every kind). */
+/** What camps hold, by how far along the zone they are (0 near the start, 1 by the ruins). The forest has its goblins,
+ *  woodland bandits, hobgoblins and ogres; orc warbands with the wolves they keep; and its wild beasts on their own
+ *  (wolf packs, stag herds, foxes), never mixed in with the goblins. */
 // (Woodland bandits in gangs; an ogre counts as two hobgoblins.)
 const TIERS: EnemyType[][][] = [
-  [['goblin', 'goblin', 'goblin'], ['goblin', 'goblin', 'wolf'], ['wolf', 'wolf', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit']],
-  [['wolf', 'wolf', 'wolf'], ['goblin', 'goblin', 'goblin', 'wolf'], ['hobgoblin', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'wolf'], ['wolf', 'wolf', 'goblin', 'goblin']],
-  [['hobgoblin', 'wolf', 'wolf'], ['goblin', 'goblin', 'goblin', 'goblin', 'wolf'], ['ogre', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit'], ['wolf', 'wolf', 'wolf', 'goblin'], ['hobgoblin', 'goblin', 'goblin', 'goblin']],
-  [['hobgoblin', 'hobgoblin', 'goblin', 'wolf'], ['ogre', 'wolf', 'wolf', 'wolf'], ['ogre', 'hobgoblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'woodbandit'], ['wolf', 'wolf', 'wolf', 'wolf', 'goblin'], ['hobgoblin', 'goblin', 'goblin', 'goblin']],
+  [['goblin', 'goblin', 'goblin'], ['fox', 'fox', 'fox'], ['wolf', 'wolf', 'wolf'], ['woodbandit', 'woodbandit', 'woodbandit'], ['stag', 'stag']],
+  [['wolf', 'wolf', 'wolf'], ['goblin', 'goblin', 'goblin', 'goblin'], ['hobgoblin', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit'], ['orc', 'orc', 'wolf'], ['stag', 'stag', 'fox']],
+  [['hobgoblin', 'goblin', 'goblin', 'goblin'], ['goblin', 'goblin', 'goblin', 'goblin', 'goblin'], ['ogre', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit'], ['wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'wolf', 'wolf'], ['stag', 'stag', 'stag']],
+  [['hobgoblin', 'hobgoblin', 'goblin', 'goblin'], ['ogre', 'goblin', 'goblin', 'goblin'], ['ogre', 'hobgoblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'woodbandit'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orc', 'wolf', 'wolf'], ['stag', 'stag', 'stag', 'wolf', 'wolf']],
 ];
 // The landmarks' camps: the mill's bandits, the tower's ogres (and the goblins that serve them), the farmstead's
-// squatters, and the wolves that den in the stones.
+// squatters (goblins, then an orc warband), and the wolves that den in the stones.
 const SITE_TIERS: Record<SiteKind, EnemyType[][][]> = {
   mill: [[['woodbandit', 'woodbandit', 'woodbandit']], [['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit']], [['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'woodbandit']], [['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'woodbandit']]],
   tower: [[['ogre']], [['ogre', 'goblin', 'goblin']], [['ogre', 'goblin', 'goblin', 'goblin']], [['ogre', 'ogre', 'goblin']]],
-  farm: [[['goblin', 'goblin', 'wolf']], [['woodbandit', 'woodbandit', 'wolf', 'wolf']], [['woodbandit', 'woodbandit', 'woodbandit', 'wolf', 'wolf']], [['ogre', 'woodbandit', 'woodbandit', 'woodbandit']]],
+  farm: [[['goblin', 'goblin', 'goblin']], [['orc', 'orc', 'wolf']], [['orc', 'orc', 'wolf', 'wolf']], [['orc', 'orc', 'orc', 'wolf', 'wolf']]],
   stones: [[['wolf', 'wolf', 'wolf']], [['wolf', 'wolf', 'wolf', 'wolf']], [['wolf', 'wolf', 'wolf', 'wolf', 'wolf']], [['wolf', 'wolf', 'wolf', 'wolf', 'wolf', 'wolf']]],
 };
 /** Each landmark's clearing (m), and how far in front of it its camp stands. */
@@ -165,26 +165,26 @@ function siteProps(st: Site, r: () => number): Prop[] {
   }
   return out;
 }
-// The cave: rats, spiders and bats in the dark, and the goblins working their mine.
+// The cave: rats, spiders and bats in the dark, mushnubs and spiked oozes in the damp, and the goblins working their mine.
 const MINE_TIERS: EnemyType[][][] = [
-  [['rat', 'rat', 'rat', 'rat', 'rat'], ['rat', 'rat', 'rat', 'rat', 'spider'], ['goblin', 'goblin', 'goblin', 'rat', 'rat'], ['bat', 'bat', 'bat', 'bat']],
-  [['rat', 'rat', 'rat', 'rat', 'spider'], ['spider', 'spider', 'rat', 'rat', 'rat'], ['goblin', 'goblin', 'goblin', 'rat', 'rat'], ['hobgoblin', 'goblin', 'goblin'], ['bat', 'bat', 'bat', 'bat', 'rat']],
-  [['spider', 'spider', 'spider', 'rat', 'rat'], ['rat', 'rat', 'rat', 'rat', 'rat', 'rat'], ['hobgoblin', 'goblin', 'goblin', 'rat', 'rat'], ['spider', 'spider', 'goblin', 'goblin'], ['bat', 'bat', 'bat', 'bat', 'bat', 'spider']],
-  [['spider', 'spider', 'spider', 'rat', 'rat', 'rat'], ['hobgoblin', 'hobgoblin', 'spider'], ['rat', 'rat', 'rat', 'rat', 'rat', 'spider'], ['hobgoblin', 'goblin', 'goblin', 'spider'], ['bat', 'bat', 'bat', 'bat', 'bat', 'bat']],
+  [['rat', 'rat', 'rat', 'rat', 'rat'], ['mushnub', 'mushnub', 'mushnub', 'mushnub'], ['goblin', 'goblin', 'goblin', 'rat', 'rat'], ['bat', 'bat', 'bat', 'bat']],
+  [['rat', 'rat', 'rat', 'rat', 'spider'], ['spikeooze', 'spikeooze', 'spikeooze'], ['goblin', 'goblin', 'goblin', 'rat', 'rat'], ['mushbrute', 'mushnub', 'mushnub', 'mushnub'], ['bat', 'bat', 'bat', 'bat', 'rat']],
+  [['spider', 'spider', 'spider', 'rat', 'rat'], ['spikeooze', 'spikeooze', 'spikeooze', 'spikeooze'], ['hobgoblin', 'goblin', 'goblin', 'rat', 'rat'], ['mushbrute', 'mushnub', 'mushnub', 'mushnub', 'mushnub'], ['bat', 'bat', 'bat', 'bat', 'bat', 'spider']],
+  [['spider', 'spider', 'spider', 'rat', 'rat', 'rat'], ['hobgoblin', 'hobgoblin', 'spider'], ['mushbrute', 'mushbrute', 'mushnub', 'mushnub'], ['spikeooze', 'spikeooze', 'spikeooze', 'spider'], ['bat', 'bat', 'bat', 'bat', 'bat', 'bat']],
 ];
-// The swamp: frogs in the reeds, wasps over the water, snakes in the mud.
+// The swamp: frogs in the reeds, wasps over the water, snakes in the mud, oozes in the shallows and mirefin shoals.
 const SWAMP_TIERS: EnemyType[][][] = [
-  [['frog', 'frog', 'frog', 'frog'], ['frog', 'frog', 'wasp', 'wasp'], ['wasp', 'wasp', 'wasp']],
-  [['wasp', 'wasp', 'wasp', 'frog'], ['snake', 'frog', 'frog', 'frog'], ['snake', 'snake', 'wasp']],
-  [['snake', 'snake', 'frog', 'frog'], ['wasp', 'wasp', 'wasp', 'wasp', 'snake'], ['snake', 'snake', 'snake']],
-  [['snake', 'snake', 'wasp', 'wasp', 'wasp'], ['snake', 'snake', 'snake', 'frog', 'frog'], ['wasp', 'wasp', 'wasp', 'wasp', 'wasp', 'snake']],
+  [['frog', 'frog', 'frog', 'frog'], ['wasp', 'wasp', 'wasp'], ['ooze', 'ooze', 'ooze', 'ooze'], ['mirefin', 'mirefin', 'mirefin']],
+  [['wasp', 'wasp', 'wasp', 'frog'], ['snake', 'frog', 'frog', 'frog'], ['ooze', 'ooze', 'ooze', 'ooze', 'ooze'], ['mirefin', 'mirefin', 'mirefin', 'mirefin']],
+  [['snake', 'snake', 'frog', 'frog'], ['wasp', 'wasp', 'wasp', 'wasp', 'snake'], ['mirefin', 'mirefin', 'mirefin', 'mirefin', 'ooze'], ['snake', 'snake', 'snake']],
+  [['snake', 'snake', 'wasp', 'wasp', 'wasp'], ['mirefin', 'mirefin', 'mirefin', 'mirefin', 'snake'], ['ooze', 'ooze', 'ooze', 'ooze', 'snake', 'snake'], ['wasp', 'wasp', 'wasp', 'wasp', 'wasp', 'snake']],
 ];
-// The crypt: the dead, bare bones and rotting (skeletons of every kind, and zombies).
+// The crypt: the dead, bare bones, rotting and restless (skeletons of every kind, zombies, ghosts and wraiths).
 const CRYPT_TIERS: EnemyType[][][] = [
-  [['minion', 'minion', 'minion'], ['minion', 'minion', 'archer'], ['zombie', 'zombie', 'minion'], ['zombie', 'zombie', 'zombie']],
-  [['minion', 'minion', 'archer', 'skelmage'], ['zombie', 'zombie', 'minion', 'archer'], ['brute', 'minion', 'minion'], ['zombie', 'zombie', 'zombie', 'skelmage']],
-  [['brute', 'minion', 'minion', 'archer'], ['zombie', 'zombie', 'skelmage', 'skelmage'], ['brute', 'zombie', 'zombie'], ['minion', 'minion', 'minion', 'archer', 'skelmage'], ['zombie', 'zombie', 'zombie', 'zombie']],
-  [['brute', 'brute', 'skelmage'], ['zombie', 'zombie', 'archer', 'skelmage', 'brute'], ['brute', 'brute', 'archer'], ['brute', 'zombie', 'zombie', 'zombie']],
+  [['minion', 'minion', 'minion'], ['minion', 'minion', 'archer'], ['zombie', 'zombie', 'minion'], ['ghost', 'ghost', 'ghost']],
+  [['minion', 'minion', 'archer', 'skelmage'], ['zombie', 'zombie', 'minion', 'archer'], ['brute', 'minion', 'minion'], ['ghost', 'ghost', 'ghost', 'zombie'], ['wraith', 'ghost', 'ghost']],
+  [['brute', 'minion', 'minion', 'archer'], ['zombie', 'zombie', 'skelmage', 'skelmage'], ['wraith', 'ghost', 'ghost', 'ghost'], ['minion', 'minion', 'minion', 'archer', 'skelmage'], ['zombie', 'zombie', 'zombie', 'zombie']],
+  [['brute', 'brute', 'skelmage'], ['zombie', 'zombie', 'archer', 'skelmage', 'brute'], ['wraith', 'wraith', 'ghost', 'ghost'], ['brute', 'zombie', 'zombie', 'zombie']],
 ];
 // The snowfields: snowling swarms, ice wolf packs, frost raiders' war parties, and yetis.
 const SNOW_TIERS: EnemyType[][][] = [
@@ -193,12 +193,12 @@ const SNOW_TIERS: EnemyType[][][] = [
   [['yeti', 'raider', 'raider', 'raider'], ['icewolf', 'icewolf', 'icewolf', 'icewolf', 'raider'], ['snowling', 'snowling', 'snowling', 'snowling', 'snowling', 'yeti']],
   [['yeti', 'yeti', 'raider', 'raider'], ['yeti', 'icewolf', 'icewolf', 'icewolf'], ['raider', 'raider', 'raider', 'raider', 'raider']],
 ];
-// The desert: bandit gangs, pricklings among the cacti, and thornhulks.
+// The desert: bandit gangs, pricklings among the cacti, thornhulks and raptor packs.
 const DESERT_TIERS: EnemyType[][][] = [
-  [['bandit', 'bandit', 'bandit'], ['prickling', 'prickling', 'prickling', 'prickling'], ['bandit', 'bandit', 'prickling', 'prickling']],
-  [['bandit', 'bandit', 'bandit', 'bandit'], ['thornhulk', 'prickling', 'prickling', 'prickling'], ['bandit', 'bandit', 'bandit', 'prickling']],
-  [['thornhulk', 'bandit', 'bandit', 'bandit'], ['prickling', 'prickling', 'prickling', 'prickling', 'prickling', 'thornhulk'], ['bandit', 'bandit', 'bandit', 'bandit', 'bandit']],
-  [['thornhulk', 'thornhulk', 'prickling', 'prickling'], ['thornhulk', 'bandit', 'bandit', 'bandit', 'bandit'], ['bandit', 'bandit', 'bandit', 'bandit', 'prickling', 'prickling']],
+  [['bandit', 'bandit', 'bandit'], ['prickling', 'prickling', 'prickling', 'prickling'], ['raptor', 'raptor', 'raptor']],
+  [['bandit', 'bandit', 'bandit', 'bandit'], ['thornhulk', 'prickling', 'prickling', 'prickling'], ['raptor', 'raptor', 'raptor', 'raptor'], ['bandit', 'bandit', 'bandit', 'prickling']],
+  [['thornhulk', 'bandit', 'bandit', 'bandit'], ['prickling', 'prickling', 'prickling', 'prickling', 'prickling', 'thornhulk'], ['raptor', 'raptor', 'raptor', 'raptor', 'raptor'], ['bandit', 'bandit', 'bandit', 'bandit', 'bandit']],
+  [['thornhulk', 'thornhulk', 'prickling', 'prickling'], ['thornhulk', 'bandit', 'bandit', 'bandit', 'bandit'], ['raptor', 'raptor', 'raptor', 'raptor', 'raptor', 'thornhulk'], ['bandit', 'bandit', 'bandit', 'bandit', 'prickling', 'prickling']],
 ];
 
 /** Lay out an area in its box from the zone's random stream: a room in each of its four chunks (6–9 cells wide), joined

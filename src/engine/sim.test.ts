@@ -920,11 +920,13 @@ describe('caves', () => {
         for (const k of inside) expect(seen.has(key(k))).toBe(true);
         if (c.kind === 'desert' || c.kind === 'snow') expect(c.torches).toHaveLength(0); // (light enough without)
         else expect(c.torches.length).toBeGreaterThan(c.kind === 'swamp' ? 2 : 5);
-        const mobs = c.kind === 'cave' ? ['goblin', 'hobgoblin', 'rat', 'spider', 'bat'] : c.kind === 'swamp' ? ['wasp', 'snake', 'frog'] : c.kind === 'desert' ? ['bandit', 'prickling', 'thornhulk'] : c.kind === 'snow' ? ['snowling', 'icewolf', 'raider', 'yeti'] : ['minion', 'archer', 'skelmage', 'brute', 'zombie'];
+        const mobs = c.kind === 'cave' ? ['goblin', 'hobgoblin', 'rat', 'spider', 'bat', 'spikeooze', 'mushnub', 'mushbrute'] : c.kind === 'swamp' ? ['wasp', 'snake', 'frog', 'ooze', 'mirefin'] : c.kind === 'desert' ? ['bandit', 'prickling', 'thornhulk', 'raptor'] : c.kind === 'snow' ? ['snowling', 'icewolf', 'raider', 'yeti'] : ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghost', 'wraith'];
         if (c.kind === 'swamp') { expect(c.water.size).toBeGreaterThan(5); for (const k of c.water) expect(c.open.has(k)).toBe(true); } // (water only on open ground: you can wade it)
         expect(inside.flatMap(k => k.enemies).every(e => mobs.includes(e)), c.kind).toBe(true);
       }
-      expect(z.camps.filter(k => !k.cave).flatMap(k => k.enemies).every(e => ['goblin', 'wolf', 'hobgoblin', 'woodbandit', 'ogre'].includes(e))).toBe(true);
+      expect(z.camps.filter(k => !k.cave).flatMap(k => k.enemies).every(e => ['goblin', 'wolf', 'hobgoblin', 'woodbandit', 'ogre', 'orc', 'stag', 'fox'].includes(e))).toBe(true);
+      // Wild beasts keep to their own packs: no wolf, stag or fox in with goblins or bandits.
+      for (const k of z.camps.filter(k => !k.cave)) if (k.enemies.some(e => ['goblin', 'hobgoblin', 'woodbandit', 'ogre'].includes(e))) expect(k.enemies.some(e => ['wolf', 'stag', 'fox'].includes(e)), k.enemies.join()).toBe(false);
       // The four mouths are apart from each other.
       const mouths = z.dungeons.flatMap(d => [d.entrance, d.exit]);
       for (let i = 0; i < mouths.length; i++) for (let j = i + 1; j < mouths.length; j++) expect(Math.hypot(mouths[i].x - mouths[j].x, mouths[i].z - mouths[j].z)).toBeGreaterThan(15);

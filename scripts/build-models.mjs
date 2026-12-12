@@ -169,6 +169,19 @@ const MODELS = {
   // The snowfields' creatures: snowlings (Ultimate Monsters' little yeti), ice wolves (the animals pack's husky), frost
   // raiders (the character pack's viking) and yetis.
   snowling: { src: raw('blob__Yeti.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
+  // More of the wilds (Ultimate Monsters and the animals pack): orc warriors (skull-helmed, with their wolves), wild stags
+  // on their own, the desert's raptors, the cave's oozes and mushnubs, the swamp's fishmen and the crypt's ghosts.
+  orc: { src: raw('big__Orc_Skull.gltf'), clips: ['Idle', 'Run', 'Weapon', 'HitReact', 'Death'] },
+  fox: { src: animal('Fox'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
+  stag: { src: animal('Stag'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
+  raptor: { src: raw('big__Dino.gltf'), clips: ['Idle', 'Run', 'Punch', 'HitReact', 'Death'] },
+  ooze: { src: raw('blob__GreenBlob.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
+  spikeooze: { src: raw('blob__GreenSpikyBlob.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
+  mushnub: { src: raw('blob__Mushnub.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
+  mushbrute: { src: raw('blob__Mushnub_Evolved.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
+  mirefin: { src: raw('big__Fish.gltf'), clips: ['Idle', 'Run', 'Weapon', 'HitReact', 'Death'] },
+  ghost: { src: raw('flying__Ghost.gltf'), clips: ['Flying_Idle', 'Fast_Flying', 'Punch', 'HitReact', 'Death'] },
+  wraith: { src: raw('flying__Ghost_Skull.gltf'), clips: ['Flying_Idle', 'Fast_Flying', 'Headbutt', 'HitReact', 'Death'] },
   // The warrior's horse (the animals pack's), mounted after a few seconds' running.
   horse: { src: animal('Horse'), clips: ['Idle', 'Walk', 'Gallop'] },
   icewolf: { src: animal('Husky'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
