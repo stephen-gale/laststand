@@ -1,0 +1,85 @@
+# Steering notes for a new session: Last Stand
+
+## The project
+- **Last Stand**: Steve's mobile 3D hack-and-slash (portrait, one-handed, early-WoW progression). It was called
+  Farstead until 2026-12-12 and has been renamed back.
+- **Repo:** `stephen-gale/laststand` (formerly `farstead`, before that `warrior`).
+- **Live game:** stephen-gale.github.io/laststand/
+- **Read first:** `CLAUDE.md` (the rules), `docs/mechanics.md` (every rule and number) and `docs/design.md`
+  (Steve's decisions, newest first).
+- **Next task:** `docs/pirate-plan.md` (the pirate cove).
+
+## Workflow (Steve's standing rules)
+- Commit and push to `main` straight away; that deploys to GitHub Pages. Check the deploy with
+  `gh run list -R stephen-gale/laststand -L1 --json headSha,conclusion,status`.
+- Push with `git -c push.negotiate=true push -q origin main`.
+- Run `npm test` and `npm run shot` before shipping, and look at the screenshots in `shots/`.
+- Keep `docs/mechanics.md` in step with the engine. `src/engine/mechanics.test.ts` checks the enemy, talent,
+  shrine and suffix tables against the code: a new enemy needs a row with its exact HP, hit, wind-up and XP.
+- Record each of Steve's decisions as a new row straight after `| Date | Decision |\n|---|---|\n` in `docs/design.md`.
+- Bump `VERSION` in `public/sw.js` (now `warrior-v62`) when files in `public/` are added or removed.
+- Bump `RUN_VERSION` in `src/ui/runSave.ts` (now 20) when the State or the world's layout changes.
+- UK English. Keep on-screen text minimal. No time pressure: nothing the player has earned may run out with time.
+- The engine stays pure (`src/engine`): no DOM, no timing, no `Math.random`; all randomness goes through the seeded rng.
+- Steve wants honest, direct answers, and his usage limit is tight: work efficiently and don't over-iterate.
+
+## Environment gotchas
+- The shell can only reach GitHub. Don't try other hosts. Proxy errors about accounts.google.com or
+  android.clients.google.com are Chromium noise.
+- **Google Drive** is connected. `mcp__Google_Drive__download_file_content` saves each file to disk under
+  `/tmp/claude-tool-results/...`, so packs Steve shares on Drive can be fetched one file at a time.
+- **Model sources:**
+  - Raw Quaternius monsters: the healer repo's `models` branch (`models/raw/`).
+  - Animals, Easy Enemy Pack, props and the **Pirate Kit**: this repo's `models` branch
+    (`git fetch origin models`, then work from `FETCH_HEAD`).
+- **Building models:** `scripts/build-models.mjs` takes six positional pack directories and then the model keys to
+  build. To build only a few monsters or animals, pass dummy paths and an empty Forest Nature Pack folder:
+  ```
+  mkdir -p /tmp/mb/F/KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf
+  ANIMALS=<animals dir> node scripts/build-models.mjs <raw dir> x x x x /tmp/mb/F <keys...>
+  ```
+- **Quick engine scripts:** `npx -y tsx file.ts`. Vitest hides `console.log` output.
+- **Screenshots:** a Playwright script serving `dist/` with `#autotest` in the URL. `__zone()`, `__tp(x, z)`,
+  `__set(fn)`, `__view` and `__THREE` are exposed. Put test gear in `localStorage['warrior-character']`, with
+  `kind` and `material` on each item.
+- Paid model packs must not go into the public repo, and nothing from Blizzard may either. CC0 packs are fine;
+  CC-BY packs need a line on the credits screen.
+
+## What was done on 2026-12-12
+- **New mobs** from packs we already had:
+  - Forest: orcs (with the wolves they keep), stags and foxes in their own packs. Wolves no longer mix with goblins.
+  - Cave: spiked oozes, mushnubs and grown mushnubs.
+  - Swamp: bog oozes and mirefins.
+  - Crypt: ghosts and wraiths (they drift about rather than lying on the floor).
+  - Desert: raptors.
+- **The world grew to 10 × 8 chunks** with four new areas, each with its own mobs, boss, quests, light, floor and
+  entrance dressing:
+  - Dragon peaks (lava pools you can't walk on; the Ember Wyrm).
+  - Haunted woods (hedge witches and spirits; the Hollow Hag).
+  - Wild plains (wild animals only; Old Thunderhoof).
+  - Jungle (rooms and tunnels; the Witch Doctor).
+
+  Open-ground areas are listed in `OPEN_KINDS`. The new areas' scenery is the `WILD` table and `wildProps` in
+  `world.ts`; their look is `buildWild` in `view.ts`. Their music borrows existing tracks (the `BORROW` map in
+  `audio.ts`).
+- **Armour trappings** in `src/ui/gearLook.ts` (`trappings`, `shoulderPiece`, `helmPiece`, `mantlePiece`): low-poly
+  pieces built in code that appear as the armour class climbs.
+  - Knight: pauldrons at levels 16–20; ridged pauldrons and a red crest at 21–25; gold spiked pauldrons and Viking
+    horns at 26–30.
+  - Archer: leather pads; then a fur ruff; then bone-spiked shoulders and a fur mantle.
+  - The level 26–30 pieces glow faintly.
+- **Removed** the visor and the hood going up and down with the town: helm and hood just stay on when worn.
+- **Renamed back to Last Stand**, and the repo moved to `laststand`.
+
+## Open items and ideas
+- **Pirate cove** (next): `docs/pirate-plan.md`.
+- **Demon area:** needs a pack. KayKit Series 5 (about $20, CC0, so allowed in the repo once bought) has a
+  Tiefling, a vampire and a frost golem.
+- **MiniPoly weapons bundle** (poly.pizza/bundle/Weapons-3XsZHBf07H): a trident, cleaver, talwar, devil's sword
+  and axes. Steve would need to share it (Drive works). Three of its models are CC-BY and need crediting.
+- **Rough edges:** the new areas have no music of their own, and the lava is a flat orange (could be animated).
+- **Earlier offers Steve hasn't answered:**
+  - Open up the snowfields like the desert.
+  - A WoW-style rock elemental.
+  - Swap lonely forest tracks.
+  - The quiver and dual-wield gap at level 16.
