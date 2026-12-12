@@ -280,7 +280,7 @@ describe('the world', () => {
         expect(z.camps.filter(c => dungeonAt(z, c) === d).every(c => c.tier <= 1)).toBe(true);
       }
     }
-    expect(seen.size).toBe(6); // the forest and all five areas
+    expect(seen.size).toBe(10); // the forest and all nine areas
     expect(names.size).toBeGreaterThan(10); expect(colours.size).toBe(4); // a different town each time
   });
 
@@ -388,7 +388,7 @@ describe('the world', () => {
       }
       // And walking into an area's wall anywhere but a mouth puts you back outside.
       for (const d of z.dungeons) {
-        const v = { x: d.box.cx0 * 4 + 0.3, z: (d.box.cz0 + 10) * 4 + 2 }, i = (d.box.cx0 * 4 + WORLD.hw) / CHUNKS.size - 1, j = (d.box.cz0 * 4 + WORLD.hh) / CHUNKS.size + 1;
+        const v = { x: d.box.cx0 * 4 + 0.3, z: (d.box.cz0 + 10) * 4 + 2 }, i = (d.box.cx0 * 4 + WORLD.hw) / CHUNKS.size - 1, j = Math.floor((v.z + WORLD.hh) / CHUNKS.size); // (the chunk beside the point)
         if (i < 0 || z.chunks[i][j] !== 'forest' || d.mouths.some(m => Math.hypot(m.at.x - v.x, m.at.z - v.z) < 8)) continue; // (forest to its west)
         collide(seed, v, 0.45); expect(dungeonAt(z, v)).toBeUndefined();
       }
@@ -562,7 +562,7 @@ describe('a run', () => {
     r = run(r.s, secs(3));
     expect(['spawn', 'idle']).toContain(r.s.enemies.find(e => e.id === r.s.boss)!.state);
     // Leave him be and he sinks back; come back and he's there again.
-    const away = run({ ...r.s, player: { ...r.s.player, pos: { x: z.lairs.forest.x, z: z.lairs.forest.z + 60 } } }, 2);
+    const away = run({ ...r.s, player: { ...r.s.player, pos: { x: z.lairs.forest.x, z: z.lairs.forest.z - 70 } } }, 2); // (north: the ruins may be on the south edge)
     expect(away.s.boss).toBeNull(); expect(away.s.enemies.filter(e => e.camp === 0)).toHaveLength(0);
     const t = r.s, lvl = t.level; t.enemies = [{ ...boss, pos: { x: t.player.pos.x, z: t.player.pos.z - 1.6 }, state: 'chase', hp: 1 }];
     r = run(t, secs(5), { strike: true });
@@ -903,7 +903,7 @@ describe('caves', () => {
   it('every map has a cave (rats, spiders, bats and a goblin mine), a crypt and a swamp: two mouths each in the forest, rooms joined by tunnels, four to eight camps inside', () => {
     for (const seed of [7, 101, 202, 303]) {
       const z = zone(seed);
-      expect(z.dungeons.map(d => d.kind)).toEqual(['cave', 'crypt', 'swamp', 'desert', 'snow']);
+      expect(z.dungeons.map(d => d.kind)).toEqual(['cave', 'crypt', 'swamp', 'desert', 'snow', 'peaks', 'haunted', 'plains', 'jungle']);
       for (const c of z.dungeons) {
         expect(inCave(c.entrance)).toBe(false); expect(inCave(c.exit)).toBe(false);
         expect(Math.hypot(c.exit.x - c.entrance.x, c.exit.z - c.entrance.z)).toBeGreaterThan(20); // two ways in, apart
@@ -918,9 +918,10 @@ describe('caves', () => {
         }
         expect(seen.has(key(c.end))).toBe(true);
         for (const k of inside) expect(seen.has(key(k))).toBe(true);
-        if (c.kind === 'desert' || c.kind === 'snow') expect(c.torches).toHaveLength(0); // (light enough without)
-        else expect(c.torches.length).toBeGreaterThan(c.kind === 'swamp' ? 2 : 5);
-        const mobs = c.kind === 'cave' ? ['goblin', 'hobgoblin', 'rat', 'spider', 'bat', 'spikeooze', 'mushnub', 'mushbrute'] : c.kind === 'swamp' ? ['wasp', 'snake', 'frog', 'ooze', 'mirefin'] : c.kind === 'desert' ? ['bandit', 'prickling', 'thornhulk', 'raptor'] : c.kind === 'snow' ? ['snowling', 'icewolf', 'raider', 'yeti'] : ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghost', 'wraith'];
+        if (['desert', 'snow', 'peaks', 'plains'].includes(c.kind)) expect(c.torches).toHaveLength(0); // (light enough without)
+        else expect(c.torches.length).toBeGreaterThan(c.kind === 'swamp' || c.kind === 'haunted' ? 2 : 5);
+        const mobs = c.kind === 'cave' ? ['goblin', 'hobgoblin', 'rat', 'spider', 'bat', 'spikeooze', 'mushnub', 'mushbrute'] : c.kind === 'swamp' ? ['wasp', 'snake', 'frog', 'ooze', 'mirefin'] : c.kind === 'desert' ? ['bandit', 'prickling', 'thornhulk', 'raptor'] : c.kind === 'snow' ? ['snowling', 'icewolf', 'raider', 'yeti'] : c.kind === 'peaks' ? ['whelp', 'drake', 'golemling', 'golem'] : c.kind === 'haunted' ? ['ghost', 'wraith', 'witch', 'bat', 'zombie'] : c.kind === 'plains' ? ['strider', 'bull', 'wolf', 'fox', 'stag'] : c.kind === 'jungle' ? ['tribal', 'birb', 'armabee', 'monkroose'] : ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghost', 'wraith'];
+        if (c.kind === 'peaks') { for (const k of c.lava) expect(c.open.has(k)).toBe(false); for (const k of inside) expect(c.lava.has(key(k))).toBe(false); } // (lava you can't walk on, never under a camp)
         if (c.kind === 'swamp') { expect(c.water.size).toBeGreaterThan(5); for (const k of c.water) expect(c.open.has(k)).toBe(true); } // (water only on open ground: you can wade it)
         expect(inside.flatMap(k => k.enemies).every(e => mobs.includes(e)), c.kind).toBe(true);
       }

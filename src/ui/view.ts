@@ -90,7 +90,7 @@ export const SHRINE_COLOUR: Record<ShrineKind, number> = { power: 0xff4030, fren
  *  with swords. The Lich is a skeleton mage grown as tall; the other bosses their own (big) models, at that height too. */
 export function enemyFigure(type: EnemyType): Figure {
   const fig = type === 'chieftain' ? makeFigure('brute', 3.6) : type === 'guard' ? makeFigure('brute', 2.8) : type === 'hobgoblin' ? makeFigure('goblin', 2.7)
-    : type === 'lich' ? makeFigure('skelmage', 4.2) : isBoss(type) ? makeFigure(type as ModelKey, 3.6) : makeFigure(type as ModelKey);
+    : type === 'lich' ? makeFigure('skelmage', 4.2) : type === 'wyrm' ? makeFigure('drake', 4.6) : type === 'hag' ? makeFigure('witch', 3.6) : type === 'thunderhoof' ? makeFigure('bull', 3.4) : type === 'witchdoctor' ? makeFigure('tribal', 3.6) : isBoss(type) ? makeFigure(type as ModelKey, 3.6) : makeFigure(type as ModelKey);
   if (type === 'raider') attach(fig, 'Fist.R', makeProp('axe'));
   if (type === 'bandit' || type === 'woodbandit') attach(fig, 'Fist.R', makeProp('blade'));
   if (type === 'minion' || type === 'guard') attach(fig, 'handslot.r', makeProp('blade'));
@@ -143,6 +143,21 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   mirefin: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.0 },
   ghost: { idle: 'Flying_Idle', run: 'Fast_Flying', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.0 },
   wraith: { idle: 'Flying_Idle', run: 'Fast_Flying', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.0 },
+  whelp: { idle: 'Flying_Idle', run: 'Fast_Flying', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.0 },
+  drake: { idle: 'Flying_Idle', run: 'Fast_Flying', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.0 },
+  golemling: { idle: 'Flying_Idle', run: 'Fast_Flying', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.0 },
+  golem: { idle: 'Flying_Idle', run: 'Fast_Flying', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.0 },
+  strider: { idle: 'Flying_Idle', run: 'Fast_Flying', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.0 },
+  armabee: { idle: 'Flying_Idle', run: 'Fast_Flying', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.0 },
+  wyrm: { idle: 'Flying_Idle', run: 'Fast_Flying', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.0 },
+  witch: { idle: 'Idle', run: 'Run', hurt: 'RecieveHit', stun: 'RecieveHit', death: 'Death', runScale: 1.0 },
+  hag: { idle: 'Idle', run: 'Run', hurt: 'RecieveHit', stun: 'RecieveHit', death: 'Death', runScale: 0.7 },
+  bull: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
+  thunderhoof: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.45 },
+  tribal: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.0 },
+  monkroose: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.85 },
+  birb: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.1 },
+  witchdoctor: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.75 },
   brute: { idle: 'Idle_Combat', run: 'Walking_D_Skeletons', hurt: 'Hit_A', stun: 'Block_Hit', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 1.2 },
 };
 
@@ -1016,6 +1031,10 @@ export class View {
     swamp: [0x1f2c22, 42, 92, 1.25, 0xc8d4b8, 1.6, 0xf0ecd0], // a green murk under a dull sky
     desert: [0xb89468, 50, 110, 1.2, 0xf4e0c0, 2.2, 0xfff0d0], // hard sun, a pale dusty haze
     snow: [0xa8b8c8, 48, 104, 1.35, 0xd8e4f4, 1.9, 0xeef4ff], // a cold, pale light and a blue-grey haze
+    peaks: [0x3a2420, 46, 100, 1.5, 0xf0b890, 2.2, 0xffc890], // a smoky red haze, lit from below by the lava
+    haunted: [0x302a42, 42, 94, 1.75, 0xc4bce8, 1.8, 0xd8d0ff], // a violet dusk under a pale moon
+    plains: [0xb4c8b0, 54, 118, 1.5, 0xf0f4ff, 3.0, 0xfff0c8], // wide open, a bright sun and a soft haze
+    jungle: [0x24382a, 42, 94, 1.5, 0xd0ecc0, 2.0, 0xf8f0c8], // a green, steamy shade
   };
   private lightKey = '';
   private caveMode(under: DungeonKind | null, depth: number) {
@@ -1129,6 +1148,49 @@ export class View {
     }
   }
 
+  /** The newer areas' own bits: torches (the haunted woods' lantern posts glow a ghostly violet), the dragon peaks'
+   *  lava (glowing pools over its lava cells, soft-edged as the swamp's water), and each way in from the forest: a patch
+   *  of the area's ground running out over the forest floor between its own scenery, a light either side (none on the
+   *  plains, open country). */
+  private buildWild(c: Cave, torch: (x: number, z: number) => void) {
+    if (c.kind !== 'haunted') for (const t of c.torches) torch(t.x, t.z);
+    else for (const t of c.torches) { const p = this.pool(3.6, 0xa890ff, 0.35); p.position.set(t.x, 0.05, t.z); this.caveBits.add(p); }
+    if (c.lava.size) {
+      const sh = shoreMask(c.lava), g = new THREE.PlaneGeometry(sh.w, sh.h); g.rotateX(-Math.PI / 2);
+      const crust = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x140a08, roughness: 0.9, alphaMap: sh.mud, transparent: true, depthWrite: false }));
+      crust.position.set(sh.x + sh.w / 2, 0.035, sh.z + sh.h / 2);
+      const lava = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xff6a1a, alphaMap: sh.water, transparent: true, depthWrite: false }));
+      lava.position.set(sh.x + sh.w / 2, 0.05, sh.z + sh.h / 2);
+      this.caveBits.add(crust, lava);
+      // (A warm glow over each pool's cells, now and then.)
+      let k = 0;
+      for (const cell of [...c.lava].sort()) { if (k++ % 3) continue; const [cx, cz] = cell.split(',').map(Number), p = this.pool(5, 0xff7a30, 0.28); p.position.set((cx + 0.5) * CELL, 0.06, (cz + 0.5) * CELL); this.caveBits.add(p); this.flames.push({ s: new THREE.Sprite(), pool: p, k: Math.random() * 10 }); }
+    }
+    const MOUTH: Record<string, { ground: number; props: [string, number][]; lights: boolean }> = {
+      peaks: { ground: 0x4a3e3a, props: [['rock_b', 0.9], ['rock_d', 0.8], ['rock_a', 1.1], ['rock_c', 1], ['hw_ribcage', 1.1], ['un_dead_1', 1.8]], lights: true },
+      haunted: { ground: 0x4e4436, props: [['hw_dead_m', 1.4], ['hw_dead_l', 1.5], ['hw_pine_o', 1.7], ['hw_gravestone', 1.1], ['hw_pumpkin', 0.9], ['hw_pine_y', 1.8]], lights: true },
+      plains: { ground: 0x7e9a48, props: [['f_rock_3_b', 0.9], ['un_oak_2', 1.8], ['un_birch_3', 1.8], ['f_bush_2_a', 1.2], ['f_bush_4_a', 1.2], ['un_oak_1', 2]], lights: false },
+      jungle: { ground: 0x46562c, props: [['sw_bush_3', 1.6], ['sw_bush_4', 1.4], ['sw_palm_3', 2.4], ['sw_bamboo_3', 2.2], ['hw_post_skull', 1.1], ['sw_palm_4', 2.2]], lights: true },
+    };
+    const m0 = MOUTH[c.kind];
+    for (const mo of c.mouths) {
+      const { at } = this.frame(mo);
+      const sp = at(0, 2), patch = this.pool(4.2, m0.ground, 0.9); (patch.material as THREE.MeshBasicMaterial).blending = THREE.NormalBlending; patch.position.set(sp.x, 0.03, sp.z);
+      this.caveBits.add(patch);
+      ([[-1, -3.4], [-0.6, 3.5], [-3, -4.2], [-2.6, 4.4], [-4.6, -3.2], [-4.4, 3.4]] as const).forEach(([along, across], n) => {
+        const [kind, sc] = m0.props[n], g = new THREE.Group(), q = at(across, -along); g.position.set(q.x, 0, q.z);
+        void propGroup(kind).then(model => { model.scale.setScalar(sc); model.rotation.y = along; g.add(model); }).catch(() => {});
+        this.caveBits.add(g);
+      });
+      if (!m0.lights) continue;
+      if (c.kind === 'haunted') for (const lx of [-2.6, 2.6]) {
+        const g = new THREE.Group(), q = at(lx, 1.2); g.position.set(q.x, 0, q.z);
+        void propGroup('hw_post_lantern').then(model => { model.scale.setScalar(1.1); g.add(model); }).catch(() => {});
+        const p = this.pool(3, 0xa890ff, 0.35); p.position.set(0, 0.05, 0); g.add(p); this.caveBits.add(g);
+      } else for (const lx of [-2.4, 2.4]) { const q = at(lx, 1.4); torch(q.x, q.z); }
+    }
+  }
+
   private buildDungeonBits(c: Cave) {
     const pool = (r: number, colour: number, opacity: number) => this.pool(r, colour, opacity);
     const flame = c.kind === 'crypt' ? 0x9fe0c8 : 0xffa040, glow = c.kind === 'crypt' ? 0x6ad0b0 : 0xff9a40; // the crypt's torches burn a ghostly green
@@ -1141,6 +1203,7 @@ export class View {
     if (c.kind === 'swamp') { this.buildSwamp(c); return; }
     if (c.kind === 'desert') { this.buildDesert(c, torch); return; }
     if (c.kind === 'snow') { this.buildSnow(c, torch); return; }
+    if (c.kind === 'peaks' || c.kind === 'haunted' || c.kind === 'plains' || c.kind === 'jungle') { this.buildWild(c, torch); return; }
     for (const t of c.torches) torch(t.x, t.z);
     // Daylight spilling in at the two ways in.
     for (const at of [c.start, c.end]) { const d = pool(3.2, 0xbcd4ff, 0.5); d.position.set(at.x, 0.05, at.z); this.caveBits.add(d); }

@@ -127,7 +127,7 @@ export async function propGroup(kind: string): Promise<THREE.Group> {
  *  texture adds the grain), stretched smoothly over the whole world (the areas have floors of their own over it). */
 export const GROUND = { w: WORLD.hw * 2, h: WORLD.hh * 2 };
 function groundTexture(seed: number): THREE.Texture {
-  const z = zone(seed), NX = 280, NZ = Math.round(280 * GROUND.h / GROUND.w);
+  const z = zone(seed), NX = 400, NZ = Math.round(400 * GROUND.h / GROUND.w);
   const img = new ImageData(NX, NZ);
   for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
     const x = -GROUND.w / 2 + (i + 0.5) / NX * GROUND.w, zz = -GROUND.h / 2 + (j + 0.5) / NZ * GROUND.h;
@@ -183,8 +183,12 @@ export class WorldView {
       const W = X1 - X0 + 1, H = Z1 - Z0 + 1, PX = 16, LO = 4;
       const small = document.createElement('canvas'); small.width = W * LO; small.height = H * LO;
       const s = small.getContext('2d')!;
-      s.fillStyle = dg.kind === 'cave' ? '#1e1610' : dg.kind === 'swamp' ? '#141c10' : dg.kind === 'desert' ? '#7a5a38' : dg.kind === 'snow' ? '#8c98a6' : '#141c22'; s.fillRect(0, 0, small.width, small.height);
-      s.fillStyle = dg.kind === 'cave' ? '#6e5a46' : dg.kind === 'swamp' ? '#4c4630' : dg.kind === 'desert' ? '#c09a64' : dg.kind === 'snow' ? '#e2e8f0' : '#56606a'; // (the swamp: brown mud)
+      // (Each area's rock, then its open ground: the swamp brown mud, the peaks dark ash, the haunted woods dead leaf
+      // litter, the plains bright grass, the jungle a mossy floor.)
+      const FLOOR: Record<string, [string, string]> = { cave: ['#1e1610', '#6e5a46'], swamp: ['#141c10', '#4c4630'], desert: ['#7a5a38', '#c09a64'], snow: ['#8c98a6', '#e2e8f0'],
+        crypt: ['#141c22', '#56606a'], peaks: ['#1a1210', '#4a3e3a'], haunted: ['#1c1a20', '#4e4436'], plains: ['#4a5e2c', '#7e9a48'], jungle: ['#16240f', '#46562c'] };
+      s.fillStyle = FLOOR[dg.kind][0]; s.fillRect(0, 0, small.width, small.height);
+      s.fillStyle = FLOOR[dg.kind][1];
       for (const k of dg.open) { const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }
       const c = document.createElement('canvas'); c.width = W * PX; c.height = H * PX;
       const g = c.getContext('2d')!;

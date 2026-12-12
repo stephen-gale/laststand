@@ -1,4 +1,4 @@
-export type DungeonKindName = 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow';
+export type DungeonKindName = 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle';
 import type { QuestId } from './talents';
 import type { AbilityId, RageAbility } from './tuning';
 import type { ClassId, Item, Kit, Style } from './loot';

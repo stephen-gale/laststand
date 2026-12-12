@@ -177,7 +177,8 @@ export const RAGE_ABILITIES: RageAbility[] = ['thunderclap'];
  * big hits (Charge, Overpower, Thunderclap, Whirlwind, shrine lightning) were raised to match. */
 export type EnemyType = 'goblin' | 'minion' | 'brute' | 'chieftain' | 'archer' | 'skelmage' | 'guard' | 'wolf' | 'hobgoblin' | 'rat' | 'spider' | 'wasp' | 'snake' | 'frog' | 'zombie' | 'bandit' | 'thornhulk' | 'prickling' | 'woodbandit' | 'ogre' | 'bat'
   | 'snowling' | 'icewolf' | 'raider' | 'yeti' | 'sporeking' | 'lich' | 'bogtyrant' | 'sandreaver' | 'rimefiend'
-  | 'orc' | 'stag' | 'fox' | 'raptor' | 'ooze' | 'spikeooze' | 'mushnub' | 'mushbrute' | 'mirefin' | 'ghost' | 'wraith';
+  | 'orc' | 'stag' | 'fox' | 'raptor' | 'ooze' | 'spikeooze' | 'mushnub' | 'mushbrute' | 'mirefin' | 'ghost' | 'wraith'
+  | 'whelp' | 'drake' | 'golemling' | 'golem' | 'witch' | 'bull' | 'strider' | 'armabee' | 'tribal' | 'monkroose' | 'birb' | 'wyrm' | 'hag' | 'thunderhoof' | 'witchdoctor';
 
 export interface EnemyDef {
   hp: number; radius: number; speed: number;
@@ -246,6 +247,29 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   mirefin: { hp: 120, radius: 0.45, speed: 3.2, windup: 0.85, active: 0.08, recover: 0.5, cooldown: 1.1, reach: 1.4, damage: 9, arc: 1.6, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.35, clipAttack: 'Weapon', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.86 },
   ghost: { hp: 100, radius: 0.45, speed: 3.0, windup: 0.9, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.4, damage: 9, arc: 1.4, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.3, clipAttack: 'Punch', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   wraith: { hp: 220, radius: 0.55, speed: 3.4, windup: 1.1, active: 0.1, recover: 0.7, cooldown: 1.5, reach: 1.6, damage: 16, arc: 1.2, poise: true, knockScale: 0.5, spawn: 0.5, hurt: 0.25, clipAttack: 'Headbutt', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  // The dragon peaks': whelps (small dragons that keep back and spit fire), drakes (the heavy: a hard, wide bite) and
+  // golems of cooling rock (golemlings in clusters, and the grown ones, slow and very hard to stop). The haunted
+  // woods': witches (keep back and hurl fire). The wild plains': bulls (a heavy charge that can't be stopped) and
+  // woolhorns (shaggy grazers, in herds). The jungle's: tribesmen (spears, in war parties), birbs (quick, fragile
+  // pecking birds), armabees (armoured bees) and monkrooses (the heavy: a big, wide swipe).
+  whelp: { hp: 85, radius: 0.45, speed: 3.2, windup: 0.95, active: 0.05, recover: 0.6, cooldown: 2.0, reach: 1.2, damage: 11, arc: 1, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.35, clipAttack: 'Punch', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0, ranged: { shot: 'fireball', speed: 9, range: 8 } },
+  drake: { hp: 400, radius: 0.7, speed: 2.8, windup: 1.25, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.1, damage: 23, arc: 1.8, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: 'Headbutt', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  golemling: { hp: 130, radius: 0.5, speed: 2.6, windup: 0.9, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 1.3, damage: 9, arc: 1.4, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.35, clipAttack: 'Punch', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  golem: { hp: 420, radius: 0.7, speed: 2.0, windup: 1.4, active: 0.12, recover: 0.9, cooldown: 2.0, reach: 2.0, damage: 26, arc: 1.6, poise: true, knockScale: 0.2, spawn: 0.6, hurt: 0.2, clipAttack: 'Headbutt', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  witch: { hp: 115, radius: 0.42, speed: 2.8, windup: 1.0, active: 0.05, recover: 0.6, cooldown: 2.0, reach: 1.2, damage: 14, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Shoot_OneHanded', clipFrom: 0, clipImpact: 0.3, clipTo: 0.54, ranged: { shot: 'fireball', speed: 8.5, range: 9 } },
+  bull: { hp: 380, radius: 0.7, speed: 3.8, windup: 1.2, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.2, damage: 22, arc: 1.2, poise: true, knockScale: 0.3, spawn: 0.5, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
+  strider: { hp: 110, radius: 0.5, speed: 3.6, windup: 0.85, active: 0.08, recover: 0.5, cooldown: 1.1, reach: 1.4, damage: 8, arc: 1.4, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.3, clipAttack: 'Headbutt', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  armabee: { hp: 90, radius: 0.45, speed: 4.2, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.3, damage: 7, arc: 1.4, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.3, clipAttack: 'Headbutt', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  tribal: { hp: 130, radius: 0.45, speed: 3.4, windup: 0.85, active: 0.08, recover: 0.5, cooldown: 1.1, reach: 1.6, damage: 10, arc: 1.4, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.35, clipAttack: 'Weapon', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.86 },
+  monkroose: { hp: 370, radius: 0.65, speed: 2.6, windup: 1.25, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.0, damage: 22, arc: 1.8, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: 'Weapon', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.86 },
+  birb: { hp: 60, radius: 0.4, speed: 4.6, windup: 0.6, active: 0.08, recover: 0.45, cooldown: 0.9, reach: 1.2, damage: 5, arc: 1.4, poise: false, knockScale: 1.5, spawn: 0.5, hurt: 0.3, clipAttack: 'Weapon', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.86 },
+  // The newer areas' bosses: the Wyrm (the dragon peaks) the hardest-hitting, a huge, wide bite; the Hag (the haunted
+  // woods) keeps her distance and throws fire quickly; Old Thunderhoof (the wild plains) charges in from far off, often;
+  // the Witch Doctor (the jungle) quick for his size, a wide sweep.
+  wyrm: { hp: 1550, radius: 1.0, speed: 2.4, windup: 1.6, active: 0.12, recover: 1.1, cooldown: 1.8, reach: 3.4, damage: 36, arc: 2.4, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: 'Headbutt', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  hag: { hp: 1050, radius: 0.8, speed: 2.4, windup: 0.9, active: 0.05, recover: 0.5, cooldown: 1.2, reach: 1.6, damage: 20, arc: 1, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: 'Shoot_OneHanded', clipFrom: 0, clipImpact: 0.3, clipTo: 0.54, ranged: { shot: 'fireball', speed: 10, range: 8 } },
+  thunderhoof: { hp: 1350, radius: 1.0, speed: 3.6, windup: 1.2, active: 0.12, recover: 0.8, cooldown: 1.4, reach: 3.8, damage: 30, arc: 1.2, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
+  witchdoctor: { hp: 1250, radius: 0.9, speed: 3.0, windup: 1.1, active: 0.12, recover: 0.7, cooldown: 1.3, reach: 2.8, damage: 26, arc: 2.2, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: 'Weapon', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.86 },
   // The bosses, one to each kind of ground (BOSSES): each fights its own way. The Chieftain (the forest) is the plain
   // heavy hitter; the Hollow King (the cave) slow, with a huge, wide slam; the Lich (the crypt) stands off and hurls
   // fireballs (parry them back); the Bog Tyrant (the swamp) lunges a long way, narrowly; the Sand Reaver (the desert) is
@@ -267,21 +291,24 @@ export const CIRCLE_DIST = 2.8;
 /** What each enemy is called on screen and in docs/mechanics.md. */
 export const ENEMY_NAMES: Record<EnemyType, string> = { rat: 'Rat', spider: 'Cave Spider', wasp: 'Marsh Wasp', snake: 'Mire Snake', frog: 'Bog Frog', zombie: 'Zombie', bandit: 'Dune Bandit', woodbandit: 'Woodland Bandit', ogre: 'Ogre', bat: 'Cave Bat', prickling: 'Prickling', thornhulk: 'Thornhulk', goblin: 'Goblin', minion: 'Skeleton', brute: 'Brute', chieftain: 'Chieftain', guard: 'Chieftain\'s Guard', wolf: 'Wolf', hobgoblin: 'Hobgoblin', archer: 'Skeleton Archer', skelmage: 'Skeleton Mage',
   snowling: 'Snowling', icewolf: 'Ice Wolf', raider: 'Frost Raider', yeti: 'Yeti', sporeking: 'The Hollow King', lich: 'The Lich', bogtyrant: 'The Bog Tyrant', sandreaver: 'The Sand Reaver', rimefiend: 'The Rime Fiend',
-  orc: 'Orc Warrior', stag: 'Stag', fox: 'Fox', raptor: 'Dune Raptor', ooze: 'Bog Ooze', spikeooze: 'Spiked Ooze', mushnub: 'Mushnub', mushbrute: 'Grown Mushnub', mirefin: 'Mirefin', ghost: 'Ghost', wraith: 'Wraith' };
+  orc: 'Orc Warrior', stag: 'Stag', fox: 'Fox', raptor: 'Dune Raptor', ooze: 'Bog Ooze', spikeooze: 'Spiked Ooze', mushnub: 'Mushnub', mushbrute: 'Grown Mushnub', mirefin: 'Mirefin', ghost: 'Ghost', wraith: 'Wraith',
+  whelp: 'Dragon Whelp', drake: 'Drake', golemling: 'Cinderling', golem: 'Cinder Golem', witch: 'Hedge Witch', bull: 'Wild Bull', strider: 'Woolhorn', armabee: 'Armabee', tribal: 'Jungle Tribesman', monkroose: 'Monkroose', birb: 'Shrikebill',
+  wyrm: 'The Ember Wyrm', hag: 'The Hollow Hag', thunderhoof: 'Old Thunderhoof', witchdoctor: 'The Witch Doctor' };
 
 /** Where you stand when a boss quest's last kill falls decides who rises: each kind of ground has its own boss, and two
  *  of its toughest as his escort (the forest's Chieftain his old guards). */
-export type Ground = 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow';
+export type Ground = 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle';
 export const BOSSES: Record<Ground, { boss: EnemyType; escort: EnemyType }> = {
   forest: { boss: 'chieftain', escort: 'guard' }, cave: { boss: 'sporeking', escort: 'spider' }, crypt: { boss: 'lich', escort: 'brute' },
   swamp: { boss: 'bogtyrant', escort: 'snake' }, desert: { boss: 'sandreaver', escort: 'thornhulk' }, snow: { boss: 'rimefiend', escort: 'yeti' },
+  peaks: { boss: 'wyrm', escort: 'drake' }, haunted: { boss: 'hag', escort: 'wraith' }, plains: { boss: 'thunderhoof', escort: 'bull' }, jungle: { boss: 'witchdoctor', escort: 'monkroose' },
 };
 export const isBoss = (t: EnemyType) => Object.values(BOSSES).some(b => b.boss === t);
 
 /** How much slower a slowed enemy does everything. */
 export const SLOWED = 0.55;
 /** The enemies with a weapon in hand: they can parry your blows (every enemy can dodge). */
-export const ARMED: EnemyType[] = ['goblin', 'minion', 'brute', 'chieftain', 'guard', 'bandit', 'woodbandit', 'ogre', 'raider', 'hobgoblin', 'sandreaver', 'zombie', 'orc', 'mirefin'];
+export const ARMED: EnemyType[] = ['goblin', 'minion', 'brute', 'chieftain', 'guard', 'bandit', 'woodbandit', 'ogre', 'raider', 'hobgoblin', 'sandreaver', 'zombie', 'orc', 'mirefin', 'tribal', 'witchdoctor'];
 
 /** Projectiles: how fast a reflected shot flies back, and how hard it hits. */
 export const SHOT = { reflectSpeed: 20, reflectDamage: 2.5, radius: 0.35, life: 3 };

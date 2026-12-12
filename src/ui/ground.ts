@@ -117,7 +117,7 @@ diffuseColor.rgb *= mix(gr, so, soilAmt) * mix(vec3(1.0), tint, 0.7) * (0.88 + b
  * and stones, greyed, so sand, snow, mud and stone all get texture without changing colour. */
 export function grainFloor(mat: THREE.MeshStandardMaterial, kind: string) {
   const t = theTiles();
-  const amt = kind === 'snow' ? 0.35 : kind === 'desert' ? 0.6 : 0.9;
+  const amt = kind === 'snow' ? 0.35 : kind === 'desert' || kind === 'plains' ? 0.6 : 0.9;
   mat.onBeforeCompile = sh => {
     sh.uniforms.tSoil = { value: t.soil }; sh.uniforms.tNoise = { value: t.noise };
     sh.vertexShader = sh.vertexShader

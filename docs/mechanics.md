@@ -58,8 +58,8 @@ down.
 
 ## A run
 - You start in **a town**, just inside its main gate, at full health, with your level, talents and gear; its name comes
-  up. Its main gate opens onto the forest or onto the way into one of the five areas (one in
-  six each, picked with the map).
+  up. Its main gate opens onto the forest or onto the way into one of the nine areas (one in
+  ten each, picked with the map).
 - **Quest givers**, as in WoW: **three townsfolk** about the town's square each offer a quest, a gold **!** over their
   head (and on the maps). **Tap one** within **5 m** to see their quest (its name, what it asks, its reward): **Accept**
   takes it (its name and what it asks show in a banner); further off, "You are too far away!" in red. All three can be on at once, and **every quest taken counts each kill** that it wants (two on goblins both go up). A taken quest's
@@ -96,6 +96,13 @@ down.
   | Mushnub Caps | collect | 10 mushnub caps | the cave's mushnubs (either kind) | 60% | 260 |
   | Mirefin Scales | collect | 10 mirefin scales | the swamp's mirefins | 55% | 260 |
   | Ectoplasm | collect | 8 ectoplasm | the crypt's ghosts and wraiths | 60% | 260 |
+  | Dragon Scales | collect | 8 dragon scales | the dragon peaks' whelps and drakes | 60% | 260 |
+  | Smouldering Cores | collect | 8 smouldering cores | the dragon peaks' cinder golems (either kind) | 60% | 260 |
+  | Witches' Charms | collect | 6 witch charms | the haunted woods' hedge witches | 60% | 260 |
+  | Bull Horns | collect | 4 bull horns | the wild plains' bulls | 70% | 260 |
+  | Woolhorn Fleece | collect | 10 fleeces | the wild plains' woolhorns | 55% | 260 |
+  | Tribal Masks | collect | 8 tribal masks | the jungle's tribesmen | 55% | 260 |
+  | Bright Feathers | collect | 10 bright feathers | the jungle's shrikebills | 60% | 260 |
   | Thin the Rabble | slay | slay 15 goblins | goblins | every kill | 200 |
   | Wolves at the Door | slay | slay 10 wolves | wolves | every kill | 200 |
   | Lay Them to Rest | slay | slay 12 skeletons | the crypt's skeletons | every kill | 200 |
@@ -105,6 +112,9 @@ down.
   | Break the Warband | slay | slay 6 hobgoblins | hobgoblins | every kill | 200 |
   | The Orcish Threat | slay | slay 10 orcs | the forest's orcs | every kill | 200 |
   | Restless Spirits | slay | lay 10 spirits to rest | the crypt's ghosts and wraiths | every kill | 200 |
+  | Snuff the Brood | slay | slay 10 whelps | the dragon peaks' whelps | every kill | 200 |
+  | Thin the Herd | slay | slay 4 bulls | the wild plains' bulls | every kill | 200 |
+  | Drums in the Jungle | slay | slay 10 tribesmen | the jungle's tribesmen | every kill | 200 |
   | Ogre Hunt | slay | slay 2 ogres | the forest's ogres | every kill | 200 |
   | The Chieftain | boss | defeat him in his lair | the forest's ruins | — | 320 |
   | The Hollow King | boss | defeat him in his lair | the cave's far room | — | 320 |
@@ -112,6 +122,10 @@ down.
   | The Bog Tyrant | boss | defeat him in his lair | the swamp's far room | — | 320 |
   | The Sand Reaver | boss | defeat him in his lair | the desert's far room | — | 320 |
   | The Rime Fiend | boss | defeat him in his lair | the snowfields' far room | — | 320 |
+  | The Ember Wyrm | boss | defeat him in his lair | the dragon peaks' far quarter | — | 320 |
+  | The Hollow Hag | boss | defeat her in her lair | the haunted woods' far quarter | — | 320 |
+  | Old Thunderhoof | boss | defeat him in his lair | the wild plains' far quarter | — | 320 |
+  | The Witch Doctor | boss | defeat him in his lair | the jungle's far room | — | 320 |
 
   A collect quest's items float up in quest yellow from the kill with a chime; the bar at the top counts them
   (Skeleton bones 3 / 10), or a slay quest's kills (Goblins slain 4 / 15); a slay quest ends on its last kill, with no
@@ -168,13 +182,13 @@ down.
 - **Rolling ground** (`src/ui/terrain.ts`), only for show: the forest rises and falls in gentle hills and hollows (up to
   about 8 m from top to bottom, new every run), easing down over 12 m to the town and the areas, which stay flat. The
   rules stay on the flat: walking, reach and range ignore the hills.
-- **Laid out afresh every run** from the run's seed, as Torchlight II lays out its overworlds: a grid of **7 × 6
-  chunks**, each 64 m square (448 × 384 m in all). Chunks are big so the grid doesn't show: each holds two or three
+- **Laid out afresh every run** from the run's seed, as Torchlight II lays out its overworlds: a grid of **10 × 8
+  chunks**, each 64 m square (640 × 512 m in all). Chunks are big so the grid doesn't show: each holds two or three
   camps (or a landmark), paths bend through them, and ridges wander either side of the borders. The forest's south edge stays out of sight: you can't go further south than
   near it.
-- The five areas (cave, crypt, swamp, desert, snowfields) each take a **2 × 2 block of chunks**, somewhere new every
+- The nine areas (cave, crypt, swamp, desert, snowfields, dragon peaks, haunted woods, wild plains, jungle) each take a **2 × 2 block of chunks**, somewhere new every
   run (never on the forest's south start chunk or the chunk north of it), placed so the forest left over stays in one
-  piece and each area meets it on at least two edges. The rest (about 20 chunks) is forest.
+  piece and each area meets it on at least two edges. The rest (about 44 chunks) is forest.
 - **The town** you set out from fills the first chunk: on the forest's south edge (its main gate the north one), or the
   forest chunk outside one of the areas' ways in (moved over toward it, its main gate straight across from it; no camp
   in the room by that way in). That chunk counts as the start for everything that grows harder further off. Each run's town is new: a
@@ -228,8 +242,8 @@ down.
   camp and they give up, walk home and heal. An untouched camp goes back to sleep when you're **64 m** away. A cleared
   camp comes back **45 s** later, once you're 52 m away (out of sight).
 
-## The areas: the cave, the crypt, the swamp, the desert and the snowfields
-- Every map has all five, each walled in within its block of chunks and **joined to the forest** by **two to four mouths** on
+## The areas: the cave, the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild plains and the jungle
+- Every map has all nine, each walled in within its block of chunks and **joined to the forest** by **two to four mouths** on
   its edges facing the forest (the furthest-apart pair, then any other edge facing another forest chunk not next to one
   taken, never into the ruins' chunk if it can help it; the **entrance** is the one nearer the start), so it's a way
   through. A **trail** runs to each mouth from the node of the forest chunk it faces, and a passage (one 4 m cell wide)
@@ -255,6 +269,20 @@ down.
   north), with shallow pools of murky water you can wade through (never by the passages or round a camp), reeds round
   the water, grass, flowers, vines and mushrooms on the mud, now and then a cauldron or pots, and glowing toadstools; a dim green haze under a dull sky.
   Frogs, wasps, snakes, bog oozes and mirefin shoals.
+- **The dragon peaks** (open ground): dark ash under a smoky red haze, walled by dark crags; **pools of lava** out on
+  the open ground (glowing, a few cells each, never by a way in; you can't walk on them, and nothing they'd cut off is
+  left open), bones and charred trees. Dragon whelps (spitting fire from range), drakes and cinder golems. Its ways in:
+  ash running out between crags and bones, a torch either side.
+- **The haunted woods** (open ground): dead leaf litter under a violet dusk, walled by dead trees and autumn pines, with
+  graves, gravestones, pumpkins, candles, a witch's cauldron, and lantern posts glowing violet along its edge. Ghosts,
+  wraiths, hedge witches (hurling fire from range), bats and zombies (standing, not lying). Its ways in: between dead
+  trees and gravestones, a lantern post either side.
+- **The wild plains** (open ground): bright grass under a high sun, ringed by oaks, birches and boulders, with the odd
+  tree or boulder to walk round, bushes, flowers and grass. Wild animals only, each in its own herd or pack: woolhorns
+  (with the bulls that graze among them), bulls, wolves, stags and foxes. No lights at its ways in: open country.
+- **The jungle** (rooms and tunnels, as the cave): a mossy floor in a steamy green shade, walled by palms, bamboo,
+  willows and bushes, with flowers, ferns, mushrooms, vines, skull totems and pots, and torches. Tribesmen's war
+  parties, shrikebills, armabees and monkrooses.
 - Inside each, laid out afresh each run: a **room in each of its four chunks** (6–9 cells wide, 5–8 deep), joined by
   winding tunnels two cells (8 m) wide round the block (one link left out half the time), each holding a **camp** (two,
   apart along its length, in a room of 48 cells or more); the passages from the mouths lead to their chunks' rooms.
@@ -633,6 +661,21 @@ metal (`src/ui/gearLook.ts`). In the run and on the paper doll.
 | Mirefin | 120 | 9 | 0.85 s | 2 | The swamp's: fishmen in shoals, a club. Hitting it interrupts it |
 | Ghost | 100 | 9 | 0.9 s | 2 | The crypt's: drifting spirits, a cold touch. Hitting it interrupts it |
 | Wraith | 220 | 16 | 1.1 s | 4 | The crypt's: a flying skull wreathed in spirit, a hard butt. Can't be interrupted |
+| Dragon Whelp | 85 | 11 | 0.95 s | 3 | The dragon peaks': small dragons that keep about 8 m away and spit fire |
+| Drake | 400 | 23 | 1.25 s | 5 | The dragon peaks' heavy: a hard, wide bite. Can't be interrupted |
+| Cinderling | 130 | 9 | 0.9 s | 2 | The dragon peaks': little golems of cooling rock, in clusters. Hitting it interrupts it |
+| Cinder Golem | 420 | 26 | 1.4 s | 5 | The dragon peaks': grown golems, slow and very hard to move. Can't be interrupted |
+| Hedge Witch | 115 | 14 | 1 s | 3 | The haunted woods': keeps about 9 m away and hurls fire |
+| Wild Bull | 380 | 22 | 1.2 s | 5 | The wild plains' heavy: fast, a heavy charge. Can't be interrupted |
+| Woolhorn | 110 | 8 | 0.85 s | 2 | The wild plains': shaggy grazers, in herds. Hitting it interrupts it |
+| Armabee | 90 | 7 | 0.7 s | 2 | The jungle's: armoured bees, quick, in swarms. Hitting it interrupts it |
+| Jungle Tribesman | 130 | 10 | 0.85 s | 2 | The jungle's: spearmen in war parties. Hitting it interrupts it |
+| Monkroose | 370 | 22 | 1.25 s | 5 | The jungle's heavy: a big, wide swipe. Can't be interrupted |
+| Shrikebill | 60 | 5 | 0.6 s | 1 | The jungle's: quick, fragile pecking birds, in flocks. Hitting it interrupts it |
+| The Ember Wyrm | 1550 | 36 | 1.6 s | 60 | The dragon peaks' boss: the hardest hitter, a huge, wide bite. Can't be interrupted |
+| The Hollow Hag | 1050 | 20 | 0.9 s | 60 | The haunted woods' boss: keeps about 8 m away and throws fire quickly. Can't be interrupted |
+| Old Thunderhoof | 1350 | 30 | 1.2 s | 60 | The wild plains' boss: a great bull that charges in from far off, often. Can't be interrupted |
+| The Witch Doctor | 1250 | 26 | 1.1 s | 60 | The jungle's boss: quick for his size, a wide sweep. Can't be interrupted |
 | Chieftain | 1300 | 30 | 1.4 s | 60 | The forest's boss: waits in the ruins for his quest. Can't be interrupted |
 | The Hollow King | 1400 | 32 | 1.6 s | 60 | The cave's boss: a huge, wide slam. Can't be interrupted |
 | The Lich | 1000 | 26 | 1.2 s | 60 | The crypt's boss: keeps about 9 m away and hurls fireballs. Can't be interrupted |

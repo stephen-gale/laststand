@@ -20,6 +20,10 @@ const AREA: Record<string, { open: string; shut: string }> = {
   swamp: { open: '#66753d', shut: '#1e2916' },
   desert: { open: '#d4b26c', shut: '#6e5630' },
   snow: { open: '#e6edf1', shut: '#7d8a93' },
+  peaks: { open: '#6a5a52', shut: '#1e1412' },
+  haunted: { open: '#5c5468', shut: '#1c1824' },
+  plains: { open: '#9cb468', shut: '#3e4e2a' },
+  jungle: { open: '#4e6e38', shut: '#14240f' },
 };
 
 export class MiniMap {

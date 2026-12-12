@@ -20,10 +20,10 @@ export const WORLD_SEED = 7;
 export const CELL = 4;
 /** The world is a grid of chunks, as Torchlight II builds its overworlds: CHUNKS.w wide by CHUNKS.h tall, each
  *  CHUNKS.size m (16 cells) square, centred on the origin, north being −z. Each run lays it out afresh: the areas (cave,
- *  crypt, swamp, desert, snowfields) each take a 2 × 2 block of chunks somewhere, the rest is forest, its chunks joined
+ *  crypt, swamp, desert, snowfields, dragon peaks, haunted woods, wild plains, jungle) each take a 2 × 2 block of chunks somewhere, the rest is forest, its chunks joined
  *  by open, part-open or closed edges. Chunks are big (each holds two or three camps, or a landmark), and the paths
  *  bend and the ridges wander, so the grid doesn't show. */
-export const CHUNKS = { w: 7, h: 6, size: 64 }; // (half the world must be whole cells: 7 × 64 / 2 = 224 m = 56 cells)
+export const CHUNKS = { w: 10, h: 8, size: 64 }; // (half the world must be whole cells: 10 × 64 / 2 = 320 m = 80 cells)
 /** Cells to a chunk's side. */
 const CC = CHUNKS.size / CELL;
 export const WORLD = { hw: CHUNKS.w * CHUNKS.size / 2, hh: CHUNKS.h * CHUNKS.size / 2 };
@@ -47,7 +47,7 @@ export interface Zone {
   camps: CampDef[];
   ruins: { x: number; z: number; r: number };
   shrines: { id: number; x: number; z: number; kind: ShrineKind }[];
-  dungeons: Cave[]; // the cave, the crypt, the swamp, the desert and the snowfields
+  dungeons: Cave[]; // the cave, the crypt, the swamp, the desert, the snowfields, the peaks, the haunted woods, the plains and the jungle
   /** Where the adventure starts: the town's main gate opens onto the forest, or onto the way into one of the areas. */
   startIn: DungeonKind | 'forest';
   /** The town you set out from, in the first chunk (and its pieces by cell). */
@@ -68,10 +68,13 @@ export interface Zone {
   siteCells: Map<string, Prop[]>;
 }
 
-/** The areas (the cave, the crypt, the swamp, the desert and the snowfields): each fills a 2 × 2 block of chunks, walled in, with two
+/** The areas (the cave, the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild
+ *  plains and the jungle): each fills a 2 × 2 block of chunks, walled in, with two
  *  mouths on its edges where it meets the forest (`entrance` the one nearer the start). A trail leaves the forest's
  *  paths for each mouth, and a passage carries on from it to the rooms inside, joined by tunnels. */
-export type DungeonKind = 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow';
+export type DungeonKind = 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle';
+/** The areas laid out as open ground (as the forest is) rather than rooms and tunnels. */
+export const OPEN_KINDS: DungeonKind[] = ['desert', 'peaks', 'haunted', 'plains'];
 export interface Cave {
   kind: DungeonKind; name: string;
   box: Box; // its cells
@@ -82,6 +85,7 @@ export interface Cave {
   open: Set<string>; // open cells, as "cx,cz"
   torches: Vec[];
   water: Set<string>; // the swamp's open cells that are shallow water (walkable; the others are mud and grass)
+  lava: Set<string>; // the dragon peaks' pools of lava: cells inside that aren't open (you can't walk on them)
 }
 /** A box of scenery cells (inclusive). */
 export interface Box { cx0: number; cx1: number; cz0: number; cz1: number }
@@ -201,6 +205,35 @@ const DESERT_TIERS: EnemyType[][][] = [
   [['thornhulk', 'thornhulk', 'prickling', 'prickling'], ['thornhulk', 'bandit', 'bandit', 'bandit', 'bandit'], ['raptor', 'raptor', 'raptor', 'raptor', 'raptor', 'thornhulk'], ['bandit', 'bandit', 'bandit', 'bandit', 'prickling', 'prickling']],
 ];
 
+// The dragon peaks: whelps, drakes and cinder golems among the lava.
+const PEAKS_TIERS: EnemyType[][][] = [
+  [['whelp', 'whelp', 'whelp'], ['golemling', 'golemling', 'golemling', 'golemling'], ['whelp', 'whelp', 'golemling', 'golemling']],
+  [['drake', 'whelp', 'whelp'], ['golemling', 'golemling', 'golemling', 'golemling', 'golemling'], ['whelp', 'whelp', 'whelp', 'whelp']],
+  [['drake', 'whelp', 'whelp', 'whelp'], ['golem', 'golemling', 'golemling', 'golemling'], ['drake', 'golemling', 'golemling', 'golemling']],
+  [['drake', 'drake', 'whelp', 'whelp'], ['golem', 'golem', 'golemling', 'golemling'], ['drake', 'golem', 'whelp', 'whelp']],
+];
+// The haunted woods: ghosts and wraiths among the dead trees, hedge witches, bats and the restless dead.
+const HAUNTED_TIERS: EnemyType[][][] = [
+  [['ghost', 'ghost', 'ghost'], ['bat', 'bat', 'bat', 'bat'], ['witch', 'zombie', 'zombie']],
+  [['ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'ghost'], ['wraith', 'ghost', 'ghost'], ['zombie', 'zombie', 'zombie', 'bat', 'bat']],
+  [['wraith', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'zombie', 'zombie'], ['bat', 'bat', 'bat', 'bat', 'bat', 'wraith'], ['witch', 'witch', 'witch']],
+  [['wraith', 'wraith', 'witch', 'witch'], ['wraith', 'ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'witch', 'zombie', 'zombie']],
+];
+// The wild plains: wild animals only, each kind in its own herd or pack (wild bulls with the woolhorns they graze with).
+const PLAINS_TIERS: EnemyType[][][] = [
+  [['strider', 'strider', 'strider'], ['fox', 'fox', 'fox', 'fox'], ['wolf', 'wolf', 'wolf'], ['stag', 'stag']],
+  [['strider', 'strider', 'strider', 'strider'], ['bull', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf'], ['stag', 'stag', 'stag']],
+  [['bull', 'strider', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['bull', 'bull'], ['stag', 'stag', 'stag', 'stag']],
+  [['bull', 'bull', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['bull', 'bull', 'bull'], ['stag', 'stag', 'stag', 'stag', 'stag']],
+];
+// The jungle: tribesmen's war parties, shrikebills, armabees and monkrooses.
+const JUNGLE_TIERS: EnemyType[][][] = [
+  [['tribal', 'tribal', 'tribal'], ['birb', 'birb', 'birb', 'birb'], ['armabee', 'armabee', 'armabee']],
+  [['tribal', 'tribal', 'tribal', 'tribal'], ['birb', 'birb', 'birb', 'birb', 'birb'], ['monkroose', 'birb', 'birb'], ['armabee', 'armabee', 'armabee', 'armabee']],
+  [['monkroose', 'tribal', 'tribal', 'tribal'], ['armabee', 'armabee', 'armabee', 'armabee', 'armabee'], ['tribal', 'tribal', 'tribal', 'tribal', 'tribal'], ['monkroose', 'birb', 'birb', 'birb']],
+  [['monkroose', 'monkroose', 'tribal', 'tribal'], ['tribal', 'tribal', 'tribal', 'tribal', 'tribal', 'tribal'], ['monkroose', 'armabee', 'armabee', 'armabee', 'armabee']],
+];
+
 /** Lay out an area in its box from the zone's random stream: a room in each of its four chunks (6–9 cells wide), joined
  *  by tunnels round the box (one link left out now and then), and a passage from each mouth to its chunk's room. Each
  *  room holds a camp or two. Torches along the walls. The desert instead is open sand, as the forest is open. */
@@ -213,7 +246,7 @@ function layCave(r: () => number, kind: DungeonKind, box: Box, slots: { cx: numb
   }
   // The desert is open ground, as the forest is: no rooms and tunnels, the whole block sand inside a wavy rim of rock
   // (1–3 cells deep), the odd big boulder standing in it (its scenery); its "rooms" are just its quadrants (for the lair).
-  const openGround = kind === 'desert';
+  const openGround = OPEN_KINDS.includes(kind);
   if (openGround) {
     rooms.length = 0;
     for (const [qx, qz] of [[0, 0], [1, 0], [0, 1], [1, 1]]) rooms.push({ x: box.cx0 + qx * CC + 3, z: box.cz0 + qz * CC + 3, w: CC - 6, h: CC - 6 });
@@ -249,10 +282,29 @@ function layCave(r: () => number, kind: DungeonKind, box: Box, slots: { cx: numb
   for (const k of [...open].sort()) {
     const [cx, cz] = k.split(',').map(Number);
     const walls = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dz]) => !open.has(key(cx + dx, cz + dz)) && cellInBox(box, cx + dx, cz + dz));
-    if (walls.length && r() < 0.3 && kind !== 'desert' && kind !== 'snow') { // (the desert and the snowfields are light enough: no torches)
+    if (walls.length && r() < 0.3 && !['desert', 'snow', 'peaks', 'plains'].includes(kind)) { // (the desert, snowfields, peaks and plains are light enough: no torches)
       const [dx, dz] = walls[0];
       torches.push({ x: (cx + 0.5 + dx * 0.38) * CELL, z: (cz + 0.5 + dz * 0.38) * CELL });
     }
+  }
+  // The dragon peaks' lava: pools of a few cells out on the open ground, away from the ways in; whatever they'd cut off
+  // is filled in too, and if a way in were cut off there's no lava at all.
+  const lava = new Set<string>();
+  if (kind === 'peaks') {
+    const cells = [...open].sort();
+    for (let n = 0; n < 14; n++) {
+      let [cx, cz] = cells[Math.floor(r() * cells.length)].split(',').map(Number);
+      for (let k = 0, size = 3 + Math.floor(r() * 5); k < size; k++) {
+        const c = { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL };
+        if (open.has(key(cx, cz)) && inner.every(q => Math.hypot(q.x - c.x, q.z - c.z) > 14)) lava.add(key(cx, cz));
+        const [dx, dz] = DIRS[Math.floor(r() * 4)]; cx += dx; cz += dz;
+      }
+    }
+    for (const k of lava) open.delete(k);
+    const start = key(Math.floor(inner[0].x / CELL), Math.floor(inner[0].z / CELL)), seen = new Set([start]), todo = [start];
+    while (todo.length) { const [x, y] = todo.pop()!.split(',').map(Number); for (const [dx, dz] of DIRS) { const k = key(x + dx, y + dz); if (open.has(k) && !seen.has(k)) { seen.add(k); todo.push(k); } } }
+    if (inner.every(q => seen.has(key(Math.floor(q.x / CELL), Math.floor(q.z / CELL))))) { for (const k of [...open]) if (!seen.has(k)) { open.delete(k); lava.add(k); } }
+    else { for (const k of lava) open.add(k); lava.clear(); }
   }
   // A camp in each room, two in the bigger ones (apart along the room's length). The desert's: two in each quadrant,
   // apart and away from the ways in.
@@ -274,7 +326,7 @@ function layCave(r: () => number, kind: DungeonKind, box: Box, slots: { cx: numb
     }
   }
   return { cave: { kind, name: '' /* (named in zone) */, box, mouths,
-    entrance: mouths[0].at, exit: mouths[1].at, start: inner[0], end: inner[1], rooms, open, torches, water }, camps };
+    entrance: mouths[0].at, exit: mouths[1].at, start: inner[0], end: inner[1], rooms, open, torches, water, lava }, camps };
 }
 
 /** The open desert's camps: two in each quadrant, at least 16 m apart and 14 m from the ways in, on open sand. */
@@ -299,7 +351,7 @@ const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 export const OPEN_EDGES = 0.65, MOUTHS = 4;
 
 /** The world, laid out afresh from the seed (as Torchlight II lays out an overworld from its chunks):
- *  1. The start is in a chunk on the south edge. The four areas take a 2 × 2 block of chunks each, anywhere the forest
+ *  1. The start is in a chunk on the south edge. The nine areas take a 2 × 2 block of chunks each, anywhere the forest
  *     left over stays in one piece and each area meets the forest on at least two edges (for its two mouths).
  *  2. The forest's chunks are joined like a maze: a random spanning tree from the start gives the open edges (a path
  *     crosses each), a few more open now and then; the rest are ridges of rock, closed or with a gap.
@@ -313,7 +365,7 @@ export function zone(seed: number): Zone {
   let s = seed;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const W = CHUNKS.w, H = CHUNKS.h, si = 1 + Math.floor(r() * (W - 2));
-  const kinds: DungeonKind[] = ['cave', 'crypt', 'swamp', 'desert', 'snow'];
+  const kinds: DungeonKind[] = ['cave', 'crypt', 'swamp', 'desert', 'snow', 'peaks', 'haunted', 'plains', 'jungle'];
   let grid: (DungeonKind | 'forest')[][] = [], blocks: Record<string, { i: number; j: number }> = {};
   const forestAdj = (g: typeof grid, i: number, j: number) => {
     // The block's edge segments (each a chunk long) that face forest.
@@ -530,7 +582,7 @@ export function zone(seed: number): Zone {
       const out = { x: m.at.x - m.dir.x * 10, z: m.at.z - m.dir.z * 10 };
       trails.push([slots[n].from, { x: (slots[n].from.x + out.x) / 2 + (r() - 0.5) * 6, z: (slots[n].from.z + out.z) / 2 + (r() - 0.5) * 6 }, out, { x: m.at.x + m.dir.x * 1, z: m.at.z + m.dir.z * 1 }]);
     });
-    const list = { cave: MINE_TIERS, crypt: CRYPT_TIERS, swamp: SWAMP_TIERS, desert: DESERT_TIERS, snow: SNOW_TIERS }[k];
+    const list = { cave: MINE_TIERS, crypt: CRYPT_TIERS, swamp: SWAMP_TIERS, desert: DESERT_TIERS, snow: SNOW_TIERS, peaks: PEAKS_TIERS, haunted: HAUNTED_TIERS, plains: PLAINS_TIERS, jungle: JUNGLE_TIERS }[k];
     // The area the town looks onto: no camp in the room by its way in from the town.
     const inAt = laid.cave.start;
     const nearIn = Math.min(...laid.camps.map(c => Math.hypot(c.x - inAt.x, c.z - inAt.z)));
@@ -766,6 +818,7 @@ function caveProps(z: Zone, cx: number, cz: number, rnd: () => number): Prop[] {
   if (dg.kind === 'swamp') return swampProps(dg, cx, cz, rnd);
   if (dg.kind === 'desert') return desertProps(dg, cx, cz, rnd);
   if (dg.kind === 'snow') return snowProps(dg, cx, cz, rnd);
+  if (dg.kind === 'peaks' || dg.kind === 'haunted' || dg.kind === 'plains' || dg.kind === 'jungle') return wildProps(dg, cx, cz, rnd);
   const out: Prop[] = [], open = dg.open, has = (i: number, j: number) => open.has(`${i},${j}`);
   if (!has(cx, cz)) {
     let near = false;
@@ -947,6 +1000,58 @@ function snowProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
   else if (k < 0.3) put(pick(rnd(), ['sn_dead_1', 'sn_dead_3']), 1.7, 0.8);
   else if (k < 0.35) put(pick(rnd(), ['mk_crate', 'mk_barrel', 'mk_weaponstand', 'mk_chest']), MK); // (the raiders' stores)
   for (const t of dg.torches) if (Math.floor(t.x / CELL) === cx && Math.floor(t.z / CELL) === cz) out.push({ kind: 'torch', x: t.x, z: t.z, rot: 0, scale: 1, r: 0 });
+  return out;
+}
+
+/** The newer areas' scenery for one cell, each from its own lists: walls by how they face the camera (low on the side
+ *  facing it, middling at the sides, tall to the north), and out on the open ground the odd solid piece to walk round
+ *  (open-ground areas only, away from the ways in) and lighter dressing.
+ *  - The dragon peaks: dark rock walls and cooling stone, bones and the odd charred tree; lava pools (lit by the view).
+ *  - The haunted woods: dead trees and autumn pines, graves, gravestones, pumpkins and lantern posts.
+ *  - The wild plains: oaks, birches and boulders, bushes and grass.
+ *  - The jungle: palms, bamboo, willows and bushes for walls; flowers, ferns, mushrooms, skull totems and pots. */
+const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle', { low: [string, number][]; side: [string, number][]; tall: [string, number][]; solid: [string, number][]; dress: [string, number][]; dressing: number }> = {
+  peaks: {
+    low: [['rock_a', 1.6], ['rock_c', 1.5], ['rock_e', 1.6], ['f_rock_3_a', 0.9]], side: [['rock_a', 3.2], ['rock_b', 3.4], ['rock_d', 3.2]],
+    tall: [['rock_a', 5.5], ['rock_b', 6], ['rock_c', 6], ['rock_d', 5.5], ['mountain', 2.4]], solid: [['rock_b', 3.6], ['rock_d', 3.4], ['un_dead_1', 2]],
+    dress: [['hw_bone_a', HW], ['hw_ribcage', HW * 1.2], ['hw_skull', HW], ['rb_stone_s', RB * 0.8], ['rb_stone_l', RB * 0.7], ['f_rock_2_a', FOREST * 1.6], ['f_rock_2_c', FOREST * 1.6], ['un_dead_2', 1.5]], dressing: 0.3,
+  },
+  haunted: {
+    low: [['hw_dead_s', HW * 1.3], ['hw_fence_broken', HW * 1.2], ['f_bush_1_a', FOREST * 1.3]], side: [['hw_dead_m', HW * 1.5], ['hw_pine_o', HW * 1.6], ['un_dead_1', 2]],
+    tall: [['hw_dead_l', HW * 1.8], ['hw_pine_o', HW * 2.1], ['hw_pine_y', HW * 2.1], ['un_dead_2', 2.4], ['un_willow_dead', 2.2]], solid: [['hw_dead_l', HW * 1.6], ['un_dead_1', 2.1], ['hw_pine_o', HW * 1.8]],
+    dress: [['hw_grave_a', HW * 1.2], ['hw_grave_b', HW * 1.2], ['hw_gravestone', HW * 1.2], ['hw_pumpkin', HW], ['hw_post_lantern', HW * 1.2], ['hw_candles', HW], ['hw_skull', HW], ['mk_cauldron', MK], ['un_stump', 1.8], ['hw_dead_s', HW * 1.3], ['hw_dead_m', HW * 1.3]], dressing: 0.34,
+  },
+  plains: {
+    low: [['f_rock_3_b', 0.9], ['f_bush_2_a', FOREST * 1.6], ['f_bush_4_a', FOREST * 1.6]], side: [['un_oak_2', 1.8], ['un_birch_3', 1.9], ['rock_b', 2.4]],
+    tall: [['un_oak_1', 2.2], ['un_oak_3', 2.2], ['un_oak_4', 2.1], ['un_birch_1', 2.1], ['rock_a', 4]], solid: [['un_oak_5', 2], ['rock_d', 2.6], ['un_birch_2', 2]],
+    dress: [['f_grass_1_a', FOREST * 1.2], ['f_grass_2_a', FOREST * 1.2], ['f_grass_1_b', FOREST * 1.2], ['f_bush_3_a', FOREST * 1.3], ['f_rock_2_b', FOREST * 1.6], ['sw_flower_3', 3], ['un_log', 1.8]], dressing: 0.6,
+  },
+  jungle: {
+    low: [['sw_bush_3', 1.6], ['sw_bush_4', 1.3], ['sw_grass_3', 1.8]], side: [['sw_bamboo_3', 2.2], ['sw_palm_3', 2.4], ['sw_bush_4', 1.6]],
+    tall: [['sw_palm_4', 2.4], ['sw_bamboo_4', 2.2], ['un_willow_1', 2.2], ['un_willow_3', 2.2], ['sw_palm_3', 2.8]], solid: [],
+    dress: [['sw_flower_3', 3], ['sw_flower_4', 3], ['sw_grass_3', 2.4], ['sw_grass_4', 2.2], ['sw_mush_3', 3], ['sw_vine', 2], ['hw_post_skull', HW * 1.2], ['mk_pot', MK]], dressing: 0.34,
+  },
+};
+function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] {
+  const W = WILD[dg.kind as keyof typeof WILD], out: Prop[] = [], has = (i: number, j: number) => dg.open.has(`${i},${j}`);
+  const x0 = cx * CELL, z0 = cz * CELL, at = (m = 0.5) => ({ x: x0 + m + rnd() * (CELL - 2 * m), z: z0 + m + rnd() * (CELL - 2 * m) });
+  const put = ([kind, scale]: [string, number], k = 1, m?: number) => out.push({ kind, ...at(m), rot: rnd() * 6.28, scale: scale * k, r: 0 });
+  if (dg.lava.has(`${cx},${cz}`)) return out; // (the lava's own: drawn by the view)
+  if (!has(cx, cz)) {
+    const near = [-1, 0, 1].some(i => [-1, 0, 1].some(j => has(cx + i, cz + j)));
+    if (!near && !edgeWall(dg, cx, cz)) return out;
+    const camSide = has(cx, cz - 1) || has(cx - 1, cz - 1) || has(cx + 1, cz - 1), beside = has(cx - 1, cz) || has(cx + 1, cz);
+    for (let k = 0; k < 3; k++) put(pick(rnd(), camSide ? W.low : beside ? W.side : W.tall), 0.9 + rnd() * 0.3);
+    return out;
+  }
+  const c = { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL };
+  if (W.solid.length && rnd() < 0.035 && dg.mouths.every(m => Math.hypot(m.at.x - c.x, m.at.z - c.z) > 14)) {
+    const [kind, scale] = pick(rnd(), W.solid);
+    out.push({ kind, x: c.x, z: c.z, rot: rnd() * 6.28, scale: scale * (0.9 + rnd() * 0.2), r: kind.startsWith('rock') ? 1.6 : 0.7 });
+    return out;
+  }
+  if (rnd() < W.dressing) put(pick(rnd(), W.dress), 0.9 + rnd() * 0.2, 0.8);
+  for (const t of dg.torches) if (Math.floor(t.x / CELL) === cx && Math.floor(t.z / CELL) === cz) out.push({ kind: dg.kind === 'haunted' ? 'hw_post_lantern' : 'torch', x: t.x, z: t.z, rot: 0, scale: dg.kind === 'haunted' ? HW * 1.2 : 1, r: 0 });
   return out;
 }
 
