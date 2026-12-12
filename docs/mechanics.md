@@ -617,6 +617,13 @@ his own steel. He holds the weapons of the style in use (sword and shield: main 
 wield: a blade in each hand), a model for each class and weapon type from the KayKit packs, tinted to the class's
 metal (`src/ui/gearLook.ts`). In the run and on the paper doll.
 
+**Trappings** grow on the armour as its class climbs (our own low-poly pieces, built in code), so the last classes
+are worth chasing. The Knight's shoulders: pauldrons (Knight's, levels 16–20), ridged pauldrons (Reinforced, 21–25),
+then great gold pauldrons with steel spikes (Champion's, 26–30); his helm: a red crest (Reinforced), then a Viking's
+horns with gold bands (Champion's). The Archer's shoulders: leather pads (Ranger's), with a fur ruff (Hardened), then
+big dark shoulders bristling with bone spikes (Stalker's); her Stalker's jerkin adds a fur mantle. Champion's and
+Stalker's pieces glow faintly. The Knight's helm is always closed and the Archer's hood always up when worn.
+
 
 ## Shrines
 | Shrine | Buff for 15 kills |

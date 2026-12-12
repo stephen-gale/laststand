@@ -974,7 +974,6 @@ async function start() {
     const uf = view.underFeet(), oh = view.overHead(); frames.style.transform = `translateY(${Math.round(uf.y + VITALS_BELOW)}px)`; // (under him: his frame and his target's)
     castbar.style.transform = `translate(${Math.round(oh.x - 70)}px, ${Math.round(oh.y - 30)}px)`; // (over his head)
     drawTarget(tgt);
-    face.lookOut(!inTown(zone(state.worldSeed).town, p.pos, 1)); // (his portrait too: visor down, hood up, out of town)
     // Overpower and Execute over his head.
     procs.style.transform = `translate(calc(${Math.round(oh.x)}px - 50%), ${Math.round(oh.y - 84)}px)`; // (over his head, clear of the frames under him)
     // The style button: once there's a second style to switch to; it shows the style in use.
