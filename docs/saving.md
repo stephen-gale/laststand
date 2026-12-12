@@ -55,6 +55,6 @@ repo, so progress survives a cleared browser and moves between devices, a run in
 The character being played lives in `warrior-character`, `warrior-stats` and `warrior-run`; the others wait in
 `warrior-roster`. Home → **Change character** lists them all (level, average item level of what's worn, time played), the one
 in play edged in gold. **New character** puts the current one away and starts a level-1; tapping a row swaps to that
-character; **Delete character** puts a bin on each row, and a bin asks **Are you sure?** first. Deleting the character
+character; each row's **cog** offers **Change name** and **Delete character**, which asks again first (the last character can't be deleted). Deleting the character
 in play brings in the oldest other, or a new level-1 if it was the only one. Each swap reloads the game. The roster is
 part of the GitHub save bundle.

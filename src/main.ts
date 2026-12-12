@@ -668,35 +668,38 @@ async function start() {
   let confirmLoad = false;
   /** Characters: New character, then a row each (level, average item level, time played; tap one to play it), then
    *  Delete character, which puts a bin on each row; a bin asks first. */
-  const charactersScreen = (deleting = false, asking: string | null = null, refresh = false) => {
+  const charactersScreen = (refresh = false) => {
     statsBtn.classList.add('hidden');
     saveStats(); // (so the one in play shows its time so far)
     const rows = characters();
     show(`<h1>Change character</h1><button id="cnew">New character</button>
       <div class="chars">${rows.map(r => `<button class="charrow alt${r.active ? ' on' : ''}" data-id="${r.id}">
-        ${gameIcon(`cls_${r.cls}`, 'clsicon')}<b>${esc(nameOf(r))}<small>Level ${r.level} ${CLASS_NAMES[r.cls]}</small></b><span>Item level ${r.itemLevel ?? '—'}</span><span>${formatTime(r.played)}</span>${deleting ? '' : `<i class="edit" data-id="${r.id}" role="button" aria-label="Edit name">Edit</i>`}
-        ${deleting ? `<i class="bin" data-id="${r.id}" aria-label="Delete">${gameIcon('trash')}</i>` : ''}</button>`).join('')}</div>
-      <button id="cdel" class="alt">${deleting ? 'Done' : 'Delete character'}</button><button id="back">Back</button>
-      ${asking ? `<div class="confirm"><div><h2>Are you sure?</h2><button id="cyes" class="danger">Delete</button><button id="cno" class="alt">Cancel</button></div></div>` : ''}`, true, refresh);
+        ${gameIcon(`cls_${r.cls}`, 'clsicon')}<b>${esc(nameOf(r))}<small>Level ${r.level} ${CLASS_NAMES[r.cls]}</small></b><span>Item level ${r.itemLevel ?? '—'}</span><span>${formatTime(r.played)}</span><i class="edit" role="button" aria-label="Edit ${esc(nameOf(r))}">${SETTINGS_ICON}</i></button>`).join('')}</div>
+      <button id="back">Back</button>`, true, refresh);
     const reload = () => { freezeStats(); location.reload(); };
     $('back').addEventListener('click', () => title());
     $('cnew').addEventListener('click', () => classScreen());
-    $('cdel').addEventListener('click', () => charactersScreen(!deleting, null, true));
     for (const el of overlay.querySelectorAll<HTMLElement>('.charrow')) el.addEventListener('click', e => {
-      const id = el.dataset.id!;
-      if (deleting) { if ((e.target as HTMLElement).closest('.bin')) charactersScreen(true, id, true); return; }
-      if ((e.target as HTMLElement).closest('.edit')) { const r = rows.find(x => x.id === id)!; askName(nameOf(r), r.cls, name => { if (r.active) { profile.name = name; saveProfile(profile); } else renameCharacter(id, name); charactersScreen(false, null, true); }); return; }
+      const id = el.dataset.id!, r = rows.find(x => x.id === id)!;
+      if ((e.target as HTMLElement).closest('.edit')) { editCharacter(r, rows.length, reload); return; }
       if (el.classList.contains('on')) { title(); return; }
       saveStats(); selectCharacter(id); reload();
     });
-    if (asking) {
-      $('cno').addEventListener('click', () => charactersScreen(true, null, true));
-      $('cyes').addEventListener('click', () => {
-        const wasActive = rows.find(r => r.id === asking)?.active;
-        saveStats(); deleteCharacter(asking);
-        if (wasActive) reload(); else charactersScreen(rows.length > 2, null, true);
+  };
+  /** A character's cog: change their name, or delete them (asked again first). */
+  const editCharacter = (r: ReturnType<typeof characters>[number], count: number, reload: () => void) => {
+    const box = document.createElement('div'); box.className = 'confirm';
+    const menu = () => {
+      box.innerHTML = `<div><h2>${esc(nameOf(r))}</h2><button id="ename">Change name</button>${count > 1 ? '<button id="edel" class="danger">Delete character</button>' : ''}<button id="eno" class="alt">Cancel</button></div>`;
+      box.querySelector('#eno')!.addEventListener('click', () => box.remove());
+      box.querySelector('#ename')!.addEventListener('click', () => { box.remove(); askName(nameOf(r), r.cls, name => { if (r.active) { profile.name = name; saveProfile(profile); } else renameCharacter(r.id, name); charactersScreen(true); }); });
+      box.querySelector('#edel')?.addEventListener('click', () => {
+        box.innerHTML = `<div><h2>Delete ${esc(nameOf(r))}?</h2><button id="cyes" class="danger">Delete</button><button id="cno" class="alt">Cancel</button></div>`;
+        box.querySelector('#cno')!.addEventListener('click', menu);
+        box.querySelector('#cyes')!.addEventListener('click', () => { saveStats(); deleteCharacter(r.id); if (r.active) reload(); else { box.remove(); charactersScreen(true); } });
       });
-    }
+    };
+    menu(); overlay.appendChild(box);
   };
   /** New character: pick a class. */
   const classScreen = () => {

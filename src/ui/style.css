@@ -561,7 +561,8 @@ body.menu #guide { display: none; }
 .figure b.cname { font-size: 20px; }
 #overlay button.charrow b small { display: block; font: 600 12px var(--body); color: var(--muted); letter-spacing: 0; text-transform: none; }
 #overlay button.charrow b { text-align: left; overflow: hidden; text-overflow: ellipsis; }
-#overlay .charrow .edit { min-width: 44px; min-height: 36px; display: grid; place-items: center; padding: 0 8px; font: 700 12px var(--title); font-style: normal; letter-spacing: .08em; color: var(--gold); border: 1px solid var(--bronze); border-radius: 3px; background: #0006; }
+#overlay .charrow .edit { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: var(--gold); background: #0006; border: 1px solid var(--bronze); }
+#overlay .charrow .edit svg { width: 24px; height: 24px; fill: currentColor; }
 #overlay .namerow { display: flex; gap: 8px; align-items: center; width: min(320px, 86vw); margin: 0 auto 14px; }
 #overlay .namerow input { flex: 1; min-width: 0; height: 48px; padding: 0 12px; font: 700 20px var(--title); color: var(--text); background: #0e0c0f; border: 1px solid var(--bronze-hi); border-radius: 3px; text-align: center; }
 #overlay .namerow input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 8px #e3c07a55; }
