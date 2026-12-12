@@ -1,4 +1,4 @@
-# Farstead: design
+# Last Stand: design
 
 ## The pitch
 A satisfying fight you can play **one-handed in portrait**, with minimal moving. Not twitchy like Hades: the fight
@@ -90,6 +90,7 @@ Charge and Overpower are WoW's ability names; rename them if this follows the he
 ## Decisions
 | Date | Decision |
 |---|---|
+| 2026-12-12 | Renamed back: the game is called **Last Stand** again (was Farstead); the repo and its address are now `laststand` |
 | 2026-12-12 | Four more areas, from models we already have, and a bigger world for them (10 × 8 chunks, was 7 × 6): the dragon peaks (lava pools, whelps that spit fire, drakes, cinder golems; the Ember Wyrm), the haunted woods (ghosts, wraiths, hedge witches, bats, zombies; the Hollow Hag), the wild plains (wild animals only, each in its own herd or pack; Old Thunderhoof) and the jungle (tribesmen, shrikebills, armabees, monkrooses; the Witch Doctor). Demons wait for a pack; the pirate cove for Quaternius's Pirate Kit |
 | 2026-12-12 | More mobs from the packs we have: the forest gets orc warriors (with the wolves they keep) and wild stags and foxes; the cave spiked oozes and mushnubs (and a grown one); the swamp bog oozes and mirefins; the crypt ghosts and wraiths (which drift about rather than lie on the floor); the desert raptors. Wolves no longer mix with goblins or bandits: wild beasts keep to their own packs, and only the orcs keep wolves. A collect quest for each new kind, and slay quests for orcs and spirits. The map stays its size: new mobs fit the areas we have, and new biomes will grow it |
 | 2026-12-12 | Change character: no Delete character button on the list. Each row has a cog: Change name, Delete character (asked again first; not the last character), Cancel. |
