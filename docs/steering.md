@@ -1,7 +1,7 @@
-# Steering notes for a new session: Last Stand
+# Steering notes for a new session: Questfall
 
 ## The project
-- **Last Stand**: Steve's mobile 3D hack-and-slash (portrait, one-handed, early-WoW progression). It was called
+- **Questfall** (formerly Last Stand): Steve's mobile 3D hack-and-slash (portrait, one-handed, early-WoW progression). It was called
   Farstead until 2026-12-12 and has been renamed back.
 - **Repo:** `stephen-gale/laststand` (formerly `farstead`, before that `warrior`).
 - **Live game:** stephen-gale.github.io/laststand/
