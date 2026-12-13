@@ -90,7 +90,7 @@ Charge and Overpower are WoW's ability names; rename them if this follows the he
 ## Decisions
 | Date | Decision |
 |---|---|
-| 2026-12-13 | Renamed: the game is called **Questfall** (was Last Stand); the repo and its address stay `laststand` |
+| 2026-12-13 | Renamed: the game is called **Questfall** (was Last Stand); the repo and its address are now `questfall` too |
 | 2026-12-12 | Armour to chase: trappings of our own grow on the late classes (Knight: pauldrons, a crest, then gold spiked pauldrons and Viking horns at Champion's; Archer: pads, a fur ruff, then bone-spiked shoulders and a fur mantle at Stalker's). The visor and the hood going up and down with the town are gone: the helm and hood just stay on |
 | 2026-12-12 | Renamed back: the game is called **Last Stand** again (was Farstead); the repo and its address are now `laststand` |
 | 2026-12-12 | Four more areas, from models we already have, and a bigger world for them (10 × 8 chunks, was 7 × 6): the dragon peaks (lava pools, whelps that spit fire, drakes, cinder golems; the Ember Wyrm), the haunted woods (ghosts, wraiths, hedge witches, bats, zombies; the Hollow Hag), the wild plains (wild animals only, each in its own herd or pack; Old Thunderhoof) and the jungle (tribesmen, shrikebills, armabees, monkrooses; the Witch Doctor). Demons wait for a pack; the pirate cove for Quaternius's Pirate Kit |

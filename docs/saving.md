@@ -31,13 +31,13 @@ repo, so progress survives a cleared browser and moves between devices, a run in
   **Bump `RUN_VERSION` in `src/ui/runSave.ts` when the engine's `State` changes shape**: an older run save is then
   dropped rather than loaded wrong.
 - **Whose it is:** a run save names its character (the roster's id) and is only carried on by that character.
-- **Two copies of the game open** (an old tab, or the app installed before the moves from /warrior/ to /farstead/ and /laststand/: they
+- **Two copies of the game open** (an old tab, or the app installed before the moves from /warrior/ to /farstead/, /laststand/ and /questfall/: they
   share this browser's saves): if the other one switches character, this one is stale and reloads instead of saving its
   run or level over the new character's (an Archer once came back level 17 that way, with the Knight's run).
 
 ## GitHub
 
-- **Link a token** in Settings → Cloud save: a fine-grained token with repository access to `stephen-gale/laststand`
+- **Link a token** in Settings → Cloud save: a fine-grained token with repository access to `stephen-gale/questfall`
   and **Contents: Read and write**. The game checks it can write to the repo before keeping it.
 - Saves go to **`progress.json` on the `saves` branch** (created from `main` the first time), one bundle of the three
   saves above plus the save counter. The `saves` branch never deploys.

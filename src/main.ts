@@ -328,7 +328,7 @@ async function start() {
   };
   // The run in progress is kept in the browser (and with it on GitHub) so you carry on where you left off.
   let live = false; // a run is under way
-  // Another copy of the game open on this phone (an old tab, or the app from before the move to /farstead/ and then /laststand/: they share
+  // Another copy of the game open on this phone (an old tab, or the app from before the move to /farstead/, /laststand/ and then /questfall/: they share
   // this browser's saves) that changed character: this one is stale, so it reloads rather than writing its old run or
   // level over the other character's (an Archer once came back level 17 with the Knight's run that way).
   const stale = () => { if (isStale()) { location.reload(); return true; } return false; };

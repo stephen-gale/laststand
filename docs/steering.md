@@ -3,15 +3,15 @@
 ## The project
 - **Questfall** (formerly Last Stand): Steve's mobile 3D hack-and-slash (portrait, one-handed, early-WoW progression). It was called
   Farstead until 2026-12-12 and has been renamed back.
-- **Repo:** `stephen-gale/laststand` (formerly `farstead`, before that `warrior`).
-- **Live game:** stephen-gale.github.io/laststand/
+- **Repo:** `stephen-gale/questfall` (formerly `laststand`, `farstead` and `warrior`).
+- **Live game:** stephen-gale.github.io/questfall/
 - **Read first:** `CLAUDE.md` (the rules), `docs/mechanics.md` (every rule and number) and `docs/design.md`
   (Steve's decisions, newest first).
 - **Next task:** `docs/pirate-plan.md` (the pirate cove).
 
 ## Workflow (Steve's standing rules)
 - Commit and push to `main` straight away; that deploys to GitHub Pages. Check the deploy with
-  `gh run list -R stephen-gale/laststand -L1 --json headSha,conclusion,status`.
+  `gh run list -R stephen-gale/questfall -L1 --json headSha,conclusion,status`.
 - Push with `git -c push.negotiate=true push -q origin main`.
 - Run `npm test` and `npm run shot` before shipping, and look at the screenshots in `shots/`.
 - Keep `docs/mechanics.md` in step with the engine. `src/engine/mechanics.test.ts` checks the enemy, talent,
