@@ -90,6 +90,7 @@ Charge and Overpower are WoW's ability names; rename them if this follows the he
 ## Decisions
 | Date | Decision |
 |---|---|
+| 2026-12-13 | New mobs are built headlessly in Blender here (Blender as a Python package; scripts in `scripts/blender/`, sources on the `models` branch under `mobs/`), not on a Mac. Hand-painted WoW-style look accepted alongside the flat-coloured packs (older mobs to be redone later); humanoids on the KayKit rig to share its animations, Quaternius only for body plans KayKit lacks (quadrupeds); GLB only; original designs, WoW only for proportions, silhouette and palette; triangle budgets ignored for now (optimise later). Steve's ranked list is the order; mobs already in the game get WoW-style rebuilds too. First: the Harpy, on the dragon peaks |
 | 2026-12-13 | Renamed: the game is called **Questfall** (was Last Stand); the repo and its address are now `questfall` too |
 | 2026-12-12 | Armour to chase: trappings of our own grow on the late classes (Knight: pauldrons, a crest, then gold spiked pauldrons and Viking horns at Champion's; Archer: pads, a fur ruff, then bone-spiked shoulders and a fur mantle at Stalker's). The visor and the hood going up and down with the town are gone: the helm and hood just stay on |
 | 2026-12-12 | Renamed back: the game is called **Last Stand** again (was Farstead); the repo and its address are now `laststand` |

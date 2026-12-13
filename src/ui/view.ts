@@ -157,6 +157,7 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   monkroose: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.85 },
   birb: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.1 },
   witchdoctor: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.75 },
+  harpy: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   brute: { idle: 'Idle_Combat', run: 'Walking_D_Skeletons', hurt: 'Hit_A', stun: 'Block_Hit', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 1.2 },
 };
 

@@ -71,6 +71,13 @@
 - **Removed** the visor and the hood going up and down with the town: helm and hood just stay on when worn.
 - **Renamed back to Last Stand**, and the repo moved to `laststand`.
 
+## What was done on 2026-12-13
+- **Mobs built in Blender, here:** Blender 5.0 installs as a Python package (`python3.11 -m venv v && v/bin/pip install bpy`)
+  and renders with Cycles on the CPU (EEVEE needs a GPU). Don't name a script after a standard module (`inspect.py`
+  crashed it). Steve's ranked list (CSV in the project files) is the order; the build brief is the "Complete mob build prompt".
+- **The Harpy** (`scripts/blender/harpy.py`): KayKit's Rogue with wings, crest, tail, ruff, feathered skirt and talons,
+  her atlas repainted; flocks on the dragon peaks and a Harpy Plumes quest.
+
 ## Open items and ideas
 - **Pirate cove** (next): `docs/pirate-plan.md`.
 - **Demon area:** needs a pack. KayKit Series 5 (about $20, CC0, so allowed in the repo once bought) has a

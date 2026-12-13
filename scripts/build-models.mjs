@@ -43,6 +43,9 @@ const crops = (key, n, count) => Object.fromEntries(Array.from({ length: count }
 const hw = n => `${process.env.HALLOWEEN ?? 'halloween'}/KayKit_HalloweenBits_1.0_FREE/Assets/gltf/${n}.gltf`;
 const fw = n => `${process.env.WEAPONS ?? 'weapons'}/KayKit_FantasyWeaponsBits_1.0_FREE/Assets/gltf/${n}.gltf`;
 const res = n => `${process.env.RESOURCE ?? 'resource'}/KayKit_ResourceBits_1.0_FREE/Assets/gltf/${n}.gltf`;
+// Mobs built in Blender (scripts/blender/*.py), on this repo's `models` branch as mobs/<name>/<name>.glb, each with every
+// KayKit clip: point MOBS at mobs/.
+const mob = n => `${process.env.MOBS ?? 'mobs'}/${n}/${n}.glb`;
 const adv = n => `${ADV}/addons/kaykit_character_pack_adventures/Characters/gltf/${n}.glb`;
 const advAsset = n => `${ADV}/addons/kaykit_character_pack_adventures/Assets/gltf/${n}.gltf`;
 const skel = n => `${SKEL}/addons/kaykit_character_pack_skeletons/Characters/gltf/${n}.glb`;
@@ -211,6 +214,8 @@ const MODELS = {
   // streets, and a guard by the gate.
   ...Object.fromEntries([['v_chef', 'Chef_Male'], ['v_elder', 'OldClassy_Male'], ['v_lady', 'OldClassy_Female'], ['v_worker', 'Worker_Male'], ['v_workwoman', 'Worker_Female'],
     ['v_man', 'Casual_Male'], ['v_woman', 'Casual_Female'], ['v_lass', 'Casual2_Female'], ['v_guard', 'BlueSoldier_Male']].map(([k, n]) => [k, { src: raw(`char__${n}.gltf`), clips: ['Idle', 'Walk', 'Victory'] }])),
+  // The dragon peaks' harpies: KayKit's Rogue rebuilt in Blender with wings, crest, tail and talons (scripts/blender/harpy.py).
+  harpy: { src: mob('harpy'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   goblin: { src: raw('char__Goblin_Male.gltf'), clips: ['Idle', 'Run', 'SwordSlash', 'RecieveHit', 'Death'] },
   mage: {
     src: adv('Mage'), drop: ['Spellbook', 'Spellbook_open', '1H_Wand'],

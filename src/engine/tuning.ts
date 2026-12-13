@@ -178,7 +178,8 @@ export const RAGE_ABILITIES: RageAbility[] = ['thunderclap'];
 export type EnemyType = 'goblin' | 'minion' | 'brute' | 'chieftain' | 'archer' | 'skelmage' | 'guard' | 'wolf' | 'hobgoblin' | 'rat' | 'spider' | 'wasp' | 'snake' | 'frog' | 'zombie' | 'bandit' | 'thornhulk' | 'prickling' | 'woodbandit' | 'ogre' | 'bat'
   | 'snowling' | 'icewolf' | 'raider' | 'yeti' | 'sporeking' | 'lich' | 'bogtyrant' | 'sandreaver' | 'rimefiend'
   | 'orc' | 'stag' | 'fox' | 'raptor' | 'ooze' | 'spikeooze' | 'mushnub' | 'mushbrute' | 'mirefin' | 'ghost' | 'wraith'
-  | 'whelp' | 'drake' | 'golemling' | 'golem' | 'witch' | 'bull' | 'strider' | 'armabee' | 'tribal' | 'monkroose' | 'birb' | 'wyrm' | 'hag' | 'thunderhoof' | 'witchdoctor';
+  | 'whelp' | 'drake' | 'golemling' | 'golem' | 'witch' | 'bull' | 'strider' | 'armabee' | 'tribal' | 'monkroose' | 'birb' | 'wyrm' | 'hag' | 'thunderhoof' | 'witchdoctor'
+  | 'harpy';
 
 export interface EnemyDef {
   hp: number; radius: number; speed: number;
@@ -253,6 +254,9 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // woolhorns (shaggy grazers, in herds). The jungle's: tribesmen (spears, in war parties), birbs (quick, fragile
   // pecking birds), armabees (armoured bees) and monkrooses (the heavy: a big, wide swipe).
   whelp: { hp: 85, radius: 0.45, speed: 3.2, windup: 0.95, active: 0.05, recover: 0.6, cooldown: 2.0, reach: 1.2, damage: 11, arc: 1, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.35, clipAttack: 'Punch', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0, ranged: { shot: 'fireball', speed: 9, range: 8 } },
+  // The dragon peaks' harpies (the first mob built in Blender, scripts/blender/harpy.py): quick, in flocks, a wide
+  // two-winged swipe (the knight's two-handed chop, her wings sweeping down).
+  harpy: { hp: 120, radius: 0.45, speed: 3.9, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.5, damage: 10, arc: 1.8, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.35, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   drake: { hp: 400, radius: 0.7, speed: 2.8, windup: 1.25, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.1, damage: 23, arc: 1.8, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: 'Headbutt', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   golemling: { hp: 130, radius: 0.5, speed: 2.6, windup: 0.9, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 1.3, damage: 9, arc: 1.4, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.35, clipAttack: 'Punch', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   golem: { hp: 420, radius: 0.7, speed: 2.0, windup: 1.4, active: 0.12, recover: 0.9, cooldown: 2.0, reach: 2.0, damage: 26, arc: 1.6, poise: true, knockScale: 0.2, spawn: 0.6, hurt: 0.2, clipAttack: 'Headbutt', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
@@ -293,7 +297,7 @@ export const ENEMY_NAMES: Record<EnemyType, string> = { rat: 'Rat', spider: 'Cav
   snowling: 'Snowling', icewolf: 'Ice Wolf', raider: 'Frost Raider', yeti: 'Yeti', sporeking: 'The Hollow King', lich: 'The Lich', bogtyrant: 'The Bog Tyrant', sandreaver: 'The Sand Reaver', rimefiend: 'The Rime Fiend',
   orc: 'Orc Warrior', stag: 'Stag', fox: 'Fox', raptor: 'Dune Raptor', ooze: 'Bog Ooze', spikeooze: 'Spiked Ooze', mushnub: 'Mushnub', mushbrute: 'Grown Mushnub', mirefin: 'Mirefin', ghost: 'Ghost', wraith: 'Wraith',
   whelp: 'Dragon Whelp', drake: 'Drake', golemling: 'Cinderling', golem: 'Cinder Golem', witch: 'Hedge Witch', bull: 'Wild Bull', strider: 'Woolhorn', armabee: 'Armabee', tribal: 'Jungle Tribesman', monkroose: 'Monkroose', birb: 'Shrikebill',
-  wyrm: 'The Ember Wyrm', hag: 'The Hollow Hag', thunderhoof: 'Old Thunderhoof', witchdoctor: 'The Witch Doctor' };
+  wyrm: 'The Ember Wyrm', hag: 'The Hollow Hag', thunderhoof: 'Old Thunderhoof', witchdoctor: 'The Witch Doctor', harpy: 'Harpy' };
 
 /** Where you stand when a boss quest's last kill falls decides who rises: each kind of ground has its own boss, and two
  *  of its toughest as his escort (the forest's Chieftain his old guards). */

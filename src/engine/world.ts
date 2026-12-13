@@ -205,12 +205,12 @@ const DESERT_TIERS: EnemyType[][][] = [
   [['thornhulk', 'thornhulk', 'prickling', 'prickling'], ['thornhulk', 'bandit', 'bandit', 'bandit', 'bandit'], ['raptor', 'raptor', 'raptor', 'raptor', 'raptor', 'thornhulk'], ['bandit', 'bandit', 'bandit', 'bandit', 'prickling', 'prickling']],
 ];
 
-// The dragon peaks: whelps, drakes and cinder golems among the lava.
+// The dragon peaks: whelps, drakes and cinder golems among the lava, and harpy flocks on the crags.
 const PEAKS_TIERS: EnemyType[][][] = [
-  [['whelp', 'whelp', 'whelp'], ['golemling', 'golemling', 'golemling', 'golemling'], ['whelp', 'whelp', 'golemling', 'golemling']],
-  [['drake', 'whelp', 'whelp'], ['golemling', 'golemling', 'golemling', 'golemling', 'golemling'], ['whelp', 'whelp', 'whelp', 'whelp']],
-  [['drake', 'whelp', 'whelp', 'whelp'], ['golem', 'golemling', 'golemling', 'golemling'], ['drake', 'golemling', 'golemling', 'golemling']],
-  [['drake', 'drake', 'whelp', 'whelp'], ['golem', 'golem', 'golemling', 'golemling'], ['drake', 'golem', 'whelp', 'whelp']],
+  [['whelp', 'whelp', 'whelp'], ['golemling', 'golemling', 'golemling', 'golemling'], ['whelp', 'whelp', 'golemling', 'golemling'], ['harpy', 'harpy', 'harpy']],
+  [['drake', 'whelp', 'whelp'], ['golemling', 'golemling', 'golemling', 'golemling', 'golemling'], ['whelp', 'whelp', 'whelp', 'whelp'], ['harpy', 'harpy', 'harpy', 'harpy']],
+  [['drake', 'whelp', 'whelp', 'whelp'], ['golem', 'golemling', 'golemling', 'golemling'], ['drake', 'golemling', 'golemling', 'golemling'], ['harpy', 'harpy', 'harpy', 'harpy', 'harpy']],
+  [['drake', 'drake', 'whelp', 'whelp'], ['golem', 'golem', 'golemling', 'golemling'], ['drake', 'golem', 'whelp', 'whelp'], ['drake', 'harpy', 'harpy', 'harpy', 'harpy']],
 ];
 // The haunted woods: ghosts and wraiths among the dead trees, hedge witches, bats and the restless dead.
 const HAUNTED_TIERS: EnemyType[][][] = [

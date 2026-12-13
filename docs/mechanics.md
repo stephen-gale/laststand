@@ -103,6 +103,7 @@ down.
   | Woolhorn Fleece | collect | 10 fleeces | the wild plains' woolhorns | 55% | 260 |
   | Tribal Masks | collect | 8 tribal masks | the jungle's tribesmen | 55% | 260 |
   | Bright Feathers | collect | 10 bright feathers | the jungle's shrikebills | 60% | 260 |
+  | Harpy Plumes | collect | 10 crimson plumes | the dragon peaks' harpies | 55% | 260 |
   | Thin the Rabble | slay | slay 15 goblins | goblins | every kill | 200 |
   | Wolves at the Door | slay | slay 10 wolves | wolves | every kill | 200 |
   | Lay Them to Rest | slay | slay 12 skeletons | the crypt's skeletons | every kill | 200 |
@@ -271,7 +272,7 @@ down.
   Frogs, wasps, snakes, bog oozes and mirefin shoals.
 - **The dragon peaks** (open ground): dark ash under a smoky red haze, walled by dark crags; **pools of lava** out on
   the open ground (glowing, a few cells each, never by a way in; you can't walk on them, and nothing they'd cut off is
-  left open), bones and charred trees. Dragon whelps (spitting fire from range), drakes and cinder golems. Its ways in:
+  left open), bones and charred trees. Dragon whelps (spitting fire from range), drakes, cinder golems and harpy flocks. Its ways in:
   ash running out between crags and bones, a torch either side.
 - **The haunted woods** (open ground): dead leaf litter under a violet dusk, walled by dead trees and autumn pines, with
   graves, gravestones, pumpkins, candles, a witch's cauldron, and lantern posts glowing violet along its edge. Ghosts,
@@ -669,6 +670,7 @@ Stalker's pieces glow faintly. The Knight's helm is always closed and the Archer
 | Ghost | 100 | 9 | 0.9 s | 2 | The crypt's: drifting spirits, a cold touch. Hitting it interrupts it |
 | Wraith | 220 | 16 | 1.1 s | 4 | The crypt's: a flying skull wreathed in spirit, a hard butt. Can't be interrupted |
 | Dragon Whelp | 85 | 11 | 0.95 s | 3 | The dragon peaks': small dragons that keep about 8 m away and spit fire |
+| Harpy | 120 | 10 | 0.85 s | 2 | The dragon peaks': winged women in flocks, a wide two-winged swipe. Hitting it interrupts it |
 | Drake | 400 | 23 | 1.25 s | 5 | The dragon peaks' heavy: a hard, wide bite. Can't be interrupted |
 | Cinderling | 130 | 9 | 0.9 s | 2 | The dragon peaks': little golems of cooling rock, in clusters. Hitting it interrupts it |
 | Cinder Golem | 420 | 26 | 1.4 s | 5 | The dragon peaks': grown golems, slow and very hard to move. Can't be interrupted |
