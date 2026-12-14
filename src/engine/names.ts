@@ -27,8 +27,8 @@ export const PLACE_NAMES: Record<'forest' | 'cave' | 'crypt' | 'swamp' | 'desert
 };
 
 /** What kind of place each is, shown under its name. */
-export const BIOME_LABEL: Record<'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'town', string> = {
-  forest: 'Forest', cave: 'Cave', crypt: 'Crypt', swamp: 'Swamp', desert: 'Desert', snow: 'Snowfields', peaks: 'Dragon Peaks', haunted: 'Haunted Woods', plains: 'Wild Plains', jungle: 'Jungle', cove: 'Pirate Cove', town: 'Town',
+export const BIOME_LABEL: Record<'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'town' | 'settlement', string> = {
+  forest: 'Forest', cave: 'Cave', crypt: 'Crypt', swamp: 'Swamp', desert: 'Desert', snow: 'Snowfields', peaks: 'Dragon Peaks', haunted: 'Haunted Woods', plains: 'Wild Plains', jungle: 'Jungle', cove: 'Pirate Cove', town: 'City', settlement: 'Settlement',
 };
 
 /** A namer for one run: each call gives the next name of that kind, in a shuffled order, never the same twice. */

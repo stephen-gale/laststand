@@ -140,10 +140,10 @@ function gainXp(s: State, amount: number, at: Vec, ev: GameEvent[], quest = fals
 /** Walking into an area or back out to the forest: its name comes up (nothing moves you: the areas are joined to the
  *  forest by their passages). */
 function updateCave(s: State, ev: GameEvent[]) {
-  const z = zone(s.worldSeed), here: string = dungeonAt(z, s.player.pos)?.kind ?? (z.town && inTown(z.town, s.player.pos) ? 'town' : `forest:${woodAt(z, s.player.pos)}`);
+  const z = zone(s.worldSeed), here: string = z.town && inTown(z.town, s.player.pos) ? 'town' : dungeonAt(z, s.player.pos)?.kind ?? `forest:${woodAt(z, s.player.pos)}`;
   if (here === s.place) return;
   // Named once you're a few steps in (or out), so wavering at the edge doesn't flash it back and forth.
-  const p = s.player.pos, inside = dungeonAt(z, p);
+  const p = s.player.pos, inside = here !== 'town' && dungeonAt(z, p);
   if (inside ? depthIn(inside, p) < 3 : z.dungeons.some(d => d.mouths.some(m => Math.hypot(p.x - m.at.x, p.z - m.at.z) < 3))) return;
   if (here !== 'town' && z.town && inTown(z.town, p, 2.5)) return; // (just out of the gate: a few steps more)
   // (Between two stretches of forest: named once you're a few steps into the new one's chunk.)
@@ -151,7 +151,7 @@ function updateCave(s: State, ev: GameEvent[]) {
   s.place = here;
   const forest = here.startsWith('forest:'), kind = forest ? 'forest' : here as keyof typeof BIOME_LABEL;
   const name = forest ? z.woods[woodAt(z, p)].name : here === 'town' ? z.town!.name : z.dungeons.find(g => g.kind === here)!.name;
-  ev.push({ type: 'cave', enter: !forest && here !== 'town', at: { ...s.player.pos }, name, label: BIOME_LABEL[kind] });
+  ev.push({ type: 'cave', enter: !forest && here !== 'town', at: { ...s.player.pos }, name, label: here === 'town' && z.kind !== 'town' ? BIOME_LABEL.settlement : BIOME_LABEL[kind] });
 }
 /** Drop an item on the ground near `at`: a green, or (the Chieftain's, sometimes) a blue. */
 function dropItem(s: State, at: Vec, ev: GameEvent[], blueChance = 0, clear = false) {

@@ -173,7 +173,7 @@ the band's bottom up to five above it.
   landing out of your reach so you see it fall, its colour showing what it is: a **blue
   10%** of the time, else a green (two-handed weapons only drop from level 10, when you can use them). Walk over it to pick it up, or it comes to you by itself 1.6 s after it lands, so
   it's never left behind.
-- **The Hearthstone** (a round button bottom left, shown out of town): a **5 s** cast, then you're back in town by
+- **The Hearthstone** (a round button bottom left, shown anywhere but your city, a settlement included): a **5 s** cast, then you're back in town by
   the tavern's door (a short fade while the town comes in). **No cooldown.** Moving, attacking, an ability, tapping an
   enemy stops it ("Interrupted"); each hit you take sets it back 1 s. It takes you off the horse and
   turns auto attack off. A cast bar shows over his head.
@@ -204,10 +204,9 @@ the band's bottom up to five above it.
   jungle, snowfields, dragon peaks and pirate cove (a new zone goes on the end of `ZONES`). Each is the same size:
   **7 × 6 chunks** of 64 m (448 × 384 m). **Only the zone you're in is laid out in the view and drawn**; which zones
   have enough of a quest's mobs is judged from a layout of each from the town's seed (camps only, no scenery).
-- **The flight master**: one in town, where you start (a gold **wing** over his head, a flag of the town's
-  colour behind him; the wing on the maps too), and one at each wild zone's **flight point**, near the middle of its south
-  edge (a flag, a crate and a barrel; in a biome a torch either side, a clearing 10 m round; in the forest a clearing 8 m round). **Tap him** within 5 m: a list of
-  the town (with its name) and every zone out in the wild but the one you're in (by kind; those a taken quest needs, or the town with a quest to hand in, edged gold with
+- **The flight master**: one in your city, where you start (a gold **wing** over his head, a flag of the town's
+  colour behind him; the wing on the maps too), and one in each wild zone's **settlement**, where you land. **Tap him** within 5 m: a list of
+  the city (with its name) and every zone out in the wild but the one you're in (by kind; those a taken quest needs, or the town with a quest to hand in, edged gold with
   a !). Pick one: a short fade while it's laid out, and you land beside its flight master, its camps asleep. Loot lying
   about comes with you; whatever was fighting you, and a boss, stay behind. Each zone's shrines are fresh each visit.
 - **The Hearthstone** from another zone brings you home to the town (the zone changes, then the tavern's door).
@@ -215,7 +214,8 @@ the band's bottom up to five above it.
   (`src/engine/names.ts`: 20 for the forest, 12 for each biome; the town has its own 24), shuffled, never the same name
   twice in a run. Gloomwood's name is its first stretch's. Walking into somewhere new (a few steps in), or landing in a
   zone, brings up its name with what kind of place it is under it (Forest, Cave, Crypt, Swamp, Desert, Snowfields,
-  Dragon Peaks, Haunted Woods, Wild Plains, Jungle, Pirate Cove, Town).
+  Dragon Peaks, Haunted Woods, Wild Plains, Jungle, Pirate Cove, City, Settlement): landing in a wild zone names its
+  settlement, and walking out of the gate names the zone.
 - **Rolling ground** (`src/ui/terrain.ts`), only for show: the forest rises and falls in gentle hills and hollows (up to
   about 8 m from top to bottom, new every run), easing down over 12 m to the town and the areas, which stay flat. The
   rules stay on the flat: walking, reach and range ignore the hills.
@@ -223,13 +223,29 @@ the band's bottom up to five above it.
   chunks**, each 64 m square (448 × 384 m in all), all forest. Chunks are big so the grid doesn't show: each holds two or three
   camps (or a landmark), paths bend through them, and ridges wander either side of the borders. The forest's south edge stays out of sight: you can't go further south than
   near it.
-- **Gloomwood's flight point** is in the first chunk, on the forest's south edge, 18 m in from it. That chunk counts as the start for everything that grows harder further off.
-- **The town** you set out from is a zone of its own: a big walled town in the middle of the grid, the forest thick all
-  round it outside its walls. A town is a name (one of 24), a roof colour (blue, red, green or yellow, on its towers,
+- **Settlements:** every wild zone has a small walled one where you land (`layTown` in `src/engine/town.ts`, kind
+  `settlement`), laid out afresh with the zone: walls **32 × 24 m** (the first town's size; a tower at each corner, the
+  south wall low) with its gates **open**, a well, two homes by the gate, a tavern or blacksmith, a church, lumber mill,
+  windmill or blacksmith, and two more homes (as many as fit); two guards inside the first gate, folk at doors and by the
+  well, one or two walking; the **flight master** inside, near the first gate. No quest givers (they're in your city).
+  A name of its own (one of 22, never a city's), and its own roof colour. No camp within 26 m of its middle or 14 m of
+  its walls; the peaks' lava, the cove's sea and the swamp's water keep clear of it too.
+  - **In Gloomwood**, in the first chunk, against the north side of the forest's south edge: a gate toward each of its
+    chunk's open edges (the north one first), the paths leaving through them. That chunk counts as the start for
+    everything that grows harder further off.
+  - **In a biome**, near the middle of its south edge: a yard carved round it (a cell beyond its walls), its one gate on
+    the north, a passage on from it to its chunk's room. In the cave and crypt, a soft glow over the yard and a torch inside each corner.
+- **Your city** (the town you set out from; labelled City) is a zone of its own: a big walled town in the middle of the grid, the forest thick all
+  round it outside its walls. A city is a name (one of 24), a roof colour (blue, red, green or yellow, on its towers,
   banners and every building) and its own layout, all from its seed, so it's the same every run till New town.
-  - Walls **64 × 48 m** (four times the first town's 32 × 24) in 8 m sections (8 by 6; KayKit Medieval Hexagon, drawn 4× size) with a tower at each corner; the south
-    side, facing the camera, low. A gate near the middle of each side (a banner either side), all **shut** (the south
+  - Walls **64 × 48 m** (four times the first town's 32 × 24) in 8 m sections (8 by 6; KayKit Medieval Hexagon, drawn 4× size), tall
+    spires at the north corners, towers at the south ones and at every other joint along the north and side walls; the south
+    side, facing the camera, low. A gate near the middle of the south, east and west sides (a banner either side), all **shut** (the south
     one a plain wall). Streets from each gate meet at a square where they cross, worn to soil.
+  - **The castle** stands against the north wall at the head of the main street (the south gate's), facing down it, a
+    street up to its door, two guards at it and pairs of banners along the way; **barracks** (weapon racks and a tent
+    before them) to one side of it, an **archery range** (three targets) to the other, and a **catapult** by the north
+    wall either side.
   - Its buildings are set down where they fit, clear of the streets, walls and each other, each facing the nearest
     street: two homes first near where you start (so the town is round you from the start), a market and a well by the
     square, a tavern near it, then a blacksmith, a church, a lumber mill, a windmill and up to 18 homes; barrels, crates, sacks and
@@ -239,7 +255,7 @@ the band's bottom up to five above it.
     loading card ("Writing your adventure"), with its scenery, so nothing pops in; a range of skin tones): two guards inside the south gate, either side of the street; someone at a few of the doors; two chatting
     by the square; four to six walking the streets between the gates and the square, pausing at each end. Those
     standing turn to look at you within 6 m and wave the first time you come within 3.5 m (again after 12 s).
-  - No camps, shrines or mobs in the town's zone.
+  - No camps, shrines or mobs in the city's zone.
 - The forest's chunks are joined like a maze: a random spanning tree from the start gives the **open** edges (a path
   crosses each), and about two in three of the others open too (`OPEN_EDGES`); the rest are **ridges** of rock and trees along the border, half
   of them with a gap in the middle; a ridge wanders up to 3.5 m either side of its border. Each forest chunk has a node

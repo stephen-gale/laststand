@@ -1,7 +1,9 @@
-// The town you set out from: a walled market town (four times the first one's size), a zone of its own, kept from run to run (its name, its roof
-// colour, which buildings it has and where come from the town's seed, which only "Go to new town" changes), so you get to
-// know it. Streets cross it in a grid; its gates stay shut (the flight master flies you out). Built from KayKit's Medieval
-// Hexagon pack.
+// The walled towns, built from KayKit's Medieval Hexagon pack. Your city, the one you set out from (four times the first
+// town's size), is a zone of its own, kept from run to run (its name, its roof colour, which buildings it has and where
+// come from its seed, which only "New town" changes), so you get to know it: a castle at the head of its main street,
+// barracks and an archery range beside it, towers along its walls, its gates shut (the flight master flies you out).
+// Every zone out in the wild has a small settlement where you land: a few houses and buildings inside a wall with a gate
+// open, and the flight master.
 import type { Vec } from './types';
 import { rand } from './rng';
 
@@ -45,9 +47,17 @@ export const FOLK = ['v_chef', 'v_elder', 'v_lady', 'v_worker', 'v_workwoman', '
 const NAMES = ['Ashford', 'Brindlemere', 'Cobble Hythe', 'Dunwick', 'Elderholt', 'Fallowmere', 'Greystone', 'Hollowbrook', 'Ivyreach',
   'Kestrel Cross', 'Larkspur', 'Millbridge', 'Northfold', 'Oakhollow', 'Pennycross', 'Quillford', 'Ravensmoor', 'Saltmarsh', 'Thornbury',
   'Underhill', 'Vale End', 'Westmere', 'Wyncombe', 'Yarrowby'];
+/** The settlements' names (none the same as a city's). */
+const HAMLETS = ['Alder Rest', 'Bramblegate', 'Cinderfold', 'Deepwatch', 'Emberstead', 'Fernhold', 'Gallows Hill', 'Hawksrest', 'Ironmoor',
+  'Jackdaw Post', 'Kingsfoot', 'Lantern Hold', 'Mossbank', 'Nettlestead', 'Outwatch', 'Pikestaff', 'Redhollow', 'Stonewatch', 'Tallowby',
+  'Wayfarer\'s Rest', 'Wolfsbane Post', 'Yew Hollow'];
 
 /** Each building's footprint (a radius, in m, at TOWN_SCALE: how much room it wants and what you bump into). */
-const SIZE: Record<string, number> = { home_a: 2.0, home_b: 2.3, tavern: 2.9, blacksmith: 2.9, church: 2.5, market: 3.8, well: 1.5, windmill: 2.4, lumbermill: 3.0 };
+const SIZE: Record<string, number> = { home_a: 2.0, home_b: 2.3, tavern: 2.9, blacksmith: 2.9, church: 2.5, market: 3.8, well: 1.5, windmill: 2.4, lumbermill: 3.0, castle: 4.6, barracks: 3.0, archery: 3.4 };
+/** A settlement's walls (the first town's size). */
+export const SETTLEMENT = { wide: 32, deep: 24 };
+/** What's being laid out: your city, or a wild zone's settlement. */
+export type TownKind = 'city' | 'settlement';
 
 const segDist = (p: Vec, a: Vec, b: Vec) => {
   const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz, t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / l2)) : 0;
@@ -70,11 +80,13 @@ export function gateAt(c: Vec, side: Side, toward: Vec, wide = TOWN.wide, deep =
 }
 
 /** Lay out a town round `c` with gates on `sides` (toward the given points; the first is where you start), `wide` by
- *  `deep`; `shut`: its gates closed (a wall across each, the south one no gap). A big one gets more of everything, and
- *  lanes across it besides the streets from the gates. */
-export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: Vec }[], wide = TOWN.wide, deep = TOWN.deep, shut = false): Town {
+ *  `deep`. The city: its gates shut (a wall across each, the south one no gap), a castle at the head of the main street
+ *  (the north wall), barracks and an archery range by it, towers along the walls, more of everything, and quest givers
+ *  about the square. A settlement: its gates open, a well, a few homes and a building or two, no givers. */
+export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: Vec }[], wide = TOWN.wide, deep = TOWN.deep, kind: TownKind = 'city'): Town {
+  const shut = kind === 'city', city = kind === 'city';
   const pick = <T,>(list: T[]) => list[Math.min(list.length - 1, Math.floor(r() * list.length))];
-  const colour = pick(['blue', 'red', 'green', 'yellow'] as const), name = pick(NAMES);
+  const colour = pick(['blue', 'red', 'green', 'yellow'] as const), name = pick(kind === 'city' ? NAMES : HAMLETS);
   const { seg } = TOWN, S = TOWN_SCALE, pieces: Piece[] = [], big = wide * deep / (32 * 24);
   const gates = sides.map(s => ({ side: s.side, at: gateAt(mid, s.side, s.toward, wide, deep) }));
   const x0 = mid.x - wide / 2, x1 = mid.x + wide / 2, z0 = mid.z - deep / 2, z1 = mid.z + deep / 2;
@@ -98,8 +110,18 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     }
   };
   (['n', 's', 'w', 'e'] as Side[]).forEach(wallRun);
-  // A tower at each corner, the south ones low; banners in the town's colour either side of each gate.
-  for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) pieces.push({ kind: `t_tower_${colour}`, x, z, rot: r() * 6.28, scale: S, r: 2, ...(z === z1 ? { sy: 0.45 } : {}) });
+  // A tower at each corner, the south ones low (the city's north ones tall spires); banners in the town's colour either
+  // side of each gate.
+  for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) pieces.push({ kind: city && z === z0 ? `t_spire_${colour}` : `t_tower_${colour}`, x, z, rot: r() * 6.28, scale: S, r: 2, ...(z === z1 ? { sy: 0.45 } : {}) });
+  // (The city: towers along its north and side walls too, every other joint, clear of the gates.)
+  if (city) for (const side of ['n', 'w', 'e'] as Side[]) {
+    const ns = side === 'n', n = (ns ? wide : deep) / seg;
+    for (let k = 2; k < n - 1; k += 2) {
+      const at = ns ? { x: x0 + k * seg, z: z0 } : { x: side === 'w' ? x0 : x1, z: z0 + k * seg };
+      if (gates.some(g => Math.hypot(g.at.x - at.x, g.at.z - at.z) < seg) || (ns && Math.abs(at.x - c.x) < 8)) continue;
+      pieces.push({ kind: `t_tower_${colour}`, ...at, rot: r() * 6.28, scale: S, r: 2 });
+    }
+  }
   for (const g of gates) {
     const o = SIDE_OUT[g.side], along = { x: -o.z, z: o.x };
     for (const s of [-1, 1]) pieces.push({ kind: `t_flag_${colour}`, x: g.at.x + along.x * 3.4 * s - o.x * 1.6, z: g.at.z + along.z * 3.4 * s - o.z * 1.6, rot: Math.atan2(o.x, o.z) + Math.PI / 2, scale: S * 2.2, r: 0 });
@@ -107,6 +129,9 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   // The streets: from each gate in to the square in the middle.
   const inner = gates.map(g => ({ x: g.at.x - SIDE_OUT[g.side].x * 3, z: g.at.z - SIDE_OUT[g.side].z * 3 }));
   const streets: [Vec, Vec][] = gates.map((g, k) => [g.at, inner[k]] as [Vec, Vec]).concat(inner.map(p => [p, c] as [Vec, Vec]));
+  // (The city's castle: against the north wall at the head of the main street, facing down it, a street up to its door.)
+  const castle = city ? { x: c.x, z: z0 + 5.4 } : null;
+  if (castle) streets.push([c, { x: c.x, z: castle.z + SIZE.castle + 1.4 }]);
   // (A big town: lanes across it too, a quarter of the way in from each side, so its blocks fill with houses.)
   if (big > 8) for (const f of [-0.25, 0.25]) {
     streets.push([{ x: x0 + 6, z: c.z + deep * f }, { x: x1 - 6, z: c.z + deep * f }], [{ x: c.x + wide * f, z: z0 + 6 }, { x: c.x + wide * f, z: z1 - 6 }]);
@@ -148,13 +173,40 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     }
     return false;
   };
+  if (castle) {
+    placed.push({ ...castle, rr: SIZE.castle });
+    pieces.push({ kind: `t_castle_${colour}`, ...castle, rot: 0, scale: S, r: SIZE.castle * 0.9 });
+    // Banners up the street to it, a pair every 8 m.
+    for (let z = castle.z + SIZE.castle + 3; z < c.z - 4; z += 8) for (const s of [-1, 1]) pieces.push({ kind: `t_flag_${colour}`, x: c.x + 3.3 * s, z, rot: Math.PI / 2, scale: S * 2.2, r: 0 });
+    // The garrison beside it: barracks with weapon racks and tents, an archery range with its targets out in front.
+    const near = (kind: string, n: number, d: number, what: string[], sp = 1.6) => {
+      const b = pieces.find(q => q.kind.startsWith(`t_${kind}_`));
+      if (!b) return;
+      for (let k = 0; k < n; k++) {
+        const a = b.rot + (k - (n - 1) / 2) * sp / d, p = { x: b.x + Math.sin(a) * d, z: b.z + Math.cos(a) * d };
+        if (!room(p, 0.6)) continue;
+        pieces.push({ kind: what[k % what.length], ...p, rot: b.rot, scale: S, r: 0.5 });
+      }
+    };
+    put('barracks', { x: castle.x - 12, z: castle.z + 4 }, 6, 120); near('barracks', 3, SIZE.barracks + 1.8, ['t_weaponrack', 't_tent', 't_weaponrack'], 3);
+    put('archery', { x: castle.x + 13, z: castle.z + 4 }, 6, 120); near('archery', 3, SIZE.archery + 3.5, ['t_target'], 2.2);
+  }
   put(pick(['home_a', 'home_b']), start, 7); put(pick(['home_a', 'home_b']), start, 8);
-  if (big >= 3) { put('market', c, 8); put('well', c, 7); } else put(r() < 0.75 ? 'well' : 'market', c, 5);
-  put('tavern', big >= 3 ? c : null, big >= 3 ? 14 : 0);
+  if (big >= 3) { put('market', c, 8); put('well', c, 7); } else put(city && r() < 0.25 ? 'market' : 'well', c, 5);
+  if (city) put('tavern', big >= 3 ? c : null, big >= 3 ? 14 : 0);
   const extras = big >= 3
     ? ['blacksmith', 'church', 'lumbermill', 'windmill', ...Array.from({ length: Math.round(big * 4.5) }, (_, k) => (k % 2 ? 'home_a' : 'home_b'))]
-    : ['home_a', 'home_b', 'home_a', 'home_b', pick(['blacksmith', 'church', 'lumbermill', 'blacksmith']), 'home_a', r() < 0.4 ? 'windmill' : 'home_b', 'home_a', 'home_b'];
+    : city ? ['home_a', 'home_b', 'home_a', 'home_b', pick(['blacksmith', 'church', 'lumbermill', 'blacksmith']), 'home_a', r() < 0.4 ? 'windmill' : 'home_b', 'home_a', 'home_b']
+      : [pick(['tavern', 'blacksmith', 'tavern']), 'home_a', 'home_b', pick(['church', 'lumbermill', 'windmill', 'blacksmith']), 'home_a'];
   for (const k of extras) put(k, null, 0, big >= 3 ? 120 : 30);
+  // (The city: a catapult on each side of the castle, by the north wall.)
+  if (castle) for (const s of [-1, 1]) {
+    for (let k = 0; k < 40; k++) {
+      const p = { x: castle.x + s * (8 + r() * 14), z: z0 + 3.2 + r() * 2 };
+      if (!room(p, 1.6)) continue;
+      placed.push({ ...p, rr: 1.6 }); pieces.push({ kind: `t_catapult_${colour}`, ...p, rot: Math.PI + (r() - 0.5) * 0.4, scale: S, r: 1.4 }); break;
+    }
+  }
   // Stores by the walls: lumber, long crates and the odd wheelbarrow.
   for (let n = 0; n < 6 * Math.min(big, 8); n++) {
     const p = { x: x0 + 2 + r() * (wide - 4), z: z0 + 2 + r() * (deep - 4) };
@@ -171,6 +223,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     const at = { x: g0.at.x - o0.x * 1.4 + al.x * 2.6 * s, z: g0.at.z - o0.z * 1.4 + al.z * 2.6 * s };
     folk.push({ kind: 'v_guard', at, face: Math.atan2(-o0.x, -o0.z) });
   }
+  if (castle) for (const s of [-1, 1]) folk.push({ kind: 'v_guard', at: { x: castle.x + 2.4 * s, z: castle.z + SIZE.castle + 1 }, face: 0 }); // (and at the castle's door)
   for (const p of pieces.filter(q => /^t_(home|tavern|blacksmith|church|lumbermill)/.test(q.kind))) {
     if (r() > 0.45) continue;
     const rr = SIZE[p.kind.split('_').slice(1, -1).join('_')] ?? 2, at = { x: p.x + Math.sin(p.rot) * (rr + 1.1), z: p.z + Math.cos(p.rot) * (rr + 1.1) };
@@ -182,7 +235,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     const at = { x: sq.x + Math.cos(a + Math.PI / 2) * 0.8 * s, z: sq.z + Math.sin(a + Math.PI / 2) * 0.8 * s };
     folk.push({ kind: pick(FOLK), at, face: Math.atan2(sq.x - at.x, sq.z - at.z) });
   }
-  for (let n = 0; n < (2 + Math.floor(r() * 2)) * (big >= 3 ? 2 : 1); n++) {
+  for (let n = 0; n < (2 + Math.floor(r() * 2)) * (big >= 3 ? 2 : 1) - (city ? 0 : 1); n++) {
     const from = inner[Math.floor(r() * inner.length)], other = inner.length > 1 ? inner.filter(p => p !== from)[Math.floor(r() * (inner.length - 1))] : null;
     const walk = other ? [from, c, other] : [from, c];
     folk.push({ kind: pick(FOLK), at: walk[0], face: 0, walk });
@@ -203,12 +256,12 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   let gs = (Math.round(c.x * 7919 + c.z * 104729) >>> 0) || 1;
   const gr = () => { let v: number; [v, gs] = rand(gs); return v; };
   const givers: Vec[] = [], standing = folk.filter(f => !f.walk).map(f => f.at);
-  for (let k = 0; k < 600 && givers.length < GIVER_SPOTS; k++) {
+  for (let k = 0; k < 600 && city && givers.length < GIVER_SPOTS; k++) {
     const a = gr() * 6.28, d = 3 + gr() * (k < 200 ? 5 : 9), p = { x: c.x + Math.cos(a) * d, z: c.z + Math.sin(a) * d };
     if (!room(p, k < 200 ? 0.7 : 0.2) || [...givers, ...standing].some(g => Math.hypot(g.x - p.x, g.z - p.z) < (givers.includes(g) ? 4 : 1.8))) continue;
     givers.push(p); placed.push({ ...p, rr: 1.2 });
   }
-  for (let k = givers.length; k < GIVER_SPOTS; k++) givers.push({ x: c.x + (k - 2.5) * 2.5, z: c.z + 2.5 }); // (never short of room, but just in case)
+  for (let k = givers.length; city && k < GIVER_SPOTS; k++) givers.push({ x: c.x + (k - 2.5) * 2.5, z: c.z + 2.5 }); // (never short of room, but just in case)
   const giverKinds = ['v_elder', 'v_lady', 'v_chef', 'v_worker', 'v_workwoman', 'v_man', 'v_woman', 'v_elder', 'v_lady'];
   givers.forEach((g, k) => folk.push({ kind: giverKinds.splice(Math.floor(gr() * giverKinds.length), 1)[0], at: g, face: Math.atan2(c.x - g.x, c.z - g.z), giver: k }));
   return { name, wide, deep, colour, x: mid.x, z: mid.z, gates, streets, start, pieces, folk, givers, hearth, flight };

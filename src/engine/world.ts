@@ -8,7 +8,7 @@ import { rand } from './rng';
 import type { ShrineKind } from './talents';
 import type { EnemyType } from './tuning';
 import type { Vec } from './types';
-import { TOWN, TOWN_SCALE, inTown, layTown, type Side, type Town } from './town';
+import { SETTLEMENT, TOWN, TOWN_SCALE, gateAt, inTown, layTown, type Side, type Town } from './town';
 import { namer } from './names';
 
 /** Which stretch of forest a point is in (its index in zone.woods), by its chunk. */
@@ -271,10 +271,10 @@ const COVE_TIERS: EnemyType[][][] = [
 
 /** Lay out a biome's zone in its box from the zone's random stream: a room in each of its chunks (6–9 cells wide),
  *  joined by tunnels two cells wide (a random spanning tree over the chunks, and about one in four of the other links
- *  too, so there are loops), and a passage from the flight point (`land`, near the middle of its south edge) to its
- *  chunk's room. Each room holds a camp or two. Torches along the walls. Open-ground biomes (OPEN_KINDS) are open
+ *  too, so there are loops), and a yard for the settlement where you land (`land`, near the middle of its south edge),
+ *  a passage from its gate to its chunk's room. Each room holds a camp or two. Torches along the walls. Open-ground biomes (OPEN_KINDS) are open
  *  instead, as the forest is: the whole box inside a wavy rim, two camps to each chunk. */
-function layCave(r: () => number, kind: DungeonKind, box: Box, land: { cx: number; cz: number }): { cave: Cave; camps: Omit<CampDef, 'id' | 'enemies' | 'tier'>[] } {
+function layCave(r: () => number, kind: DungeonKind, box: Box, land: { cx: number; cz: number }): { cave: Cave; camps: Omit<CampDef, 'id' | 'enemies' | 'tier'>[]; yard: Vec; gateTo: Vec } {
   const open = new Set<string>(), key = (cx: number, cz: number) => `${cx},${cz}`, carve = (cx: number, cz: number) => open.add(key(cx, cz));
   const nW = (box.cx1 - box.cx0 + 1) / CC, nH = (box.cz1 - box.cz0 + 1) / CC, rooms: Cave['rooms'] = [];
   for (let qz = 0; qz < nH; qz++) for (let qx = 0; qx < nW; qx++) {
@@ -317,12 +317,15 @@ function layCave(r: () => number, kind: DungeonKind, box: Box, land: { cx: numbe
     for (let q = 0; q < rooms.length; q++) for (const n of near(q)) if (n > q && !linked.has(`${q}|${n}`) && r() < 0.25) links.push([q, n]);
     for (const [q, n] of links) tunnel(mid(rooms[q]), mid(rooms[n]), r() < 0.5);
   }
-  // The flight point: a clearing three cells across, and a passage from it to its chunk's room.
-  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) carve(land.cx + i, land.cz + j);
-  tunnel({ cx: land.cx, cz: land.cz - 1 }, mid(rooms[roomOf(land.cx, land.cz)]), false);
-  const inner: Vec[] = [{ x: (land.cx + 0.5) * CELL, z: (land.cz + 0.5) * CELL }];
-  // Torches: on open cells against a wall, now and then (the cave's and crypt's; the swamp's become glowing toadstools),
-  // and either side of the flight point.
+  // The settlement's yard: its walls (SETTLEMENT, on cell edges) and a cell all round, and a passage from its north gate
+  // to its chunk's room.
+  const yard = { x: land.cx * CELL, z: (box.cz1 - 6) * CELL }, hw = SETTLEMENT.wide / 2 / CELL, hd = SETTLEMENT.deep / 2 / CELL;
+  for (let i = -hw - 1; i < hw + 1; i++) for (let j = -hd - 1; j < hd + 1; j++) carve(land.cx + i, box.cz1 - 6 + j);
+  const home = mid(rooms[roomOf(land.cx, land.cz)]), gateTo = { x: (home.cx + 0.5) * CELL, z: (home.cz + 0.5) * CELL }, gate = gateAt(yard, 'n', gateTo, SETTLEMENT.wide, SETTLEMENT.deep);
+  tunnel({ cx: Math.floor(gate.x / CELL), cz: box.cz1 - 6 - hd - 1 }, home, false);
+  // (What's kept clear round it: its middle, corners and the middles of its walls.)
+  const inner: Vec[] = [yard, ...[-1, 0, 1].flatMap(i => [-1, 0, 1].map(j => ({ x: yard.x + i * SETTLEMENT.wide / 2, z: yard.z + j * SETTLEMENT.deep / 2 })))].filter((q, k) => k === 0 || q.x !== yard.x || q.z !== yard.z);
+  // Torches: on open cells against a wall, now and then (the cave's and crypt's; the swamp's become glowing toadstools).
   const torches: Vec[] = [];
   for (const k of [...open].sort()) {
     const [cx, cz] = k.split(',').map(Number);
@@ -332,7 +335,6 @@ function layCave(r: () => number, kind: DungeonKind, box: Box, land: { cx: numbe
       torches.push({ x: (cx + 0.5 + dx * 0.38) * CELL, z: (cz + 0.5 + dz * 0.38) * CELL });
     }
   }
-  for (const s of [-1, 1]) torches.push({ x: inner[0].x + s * 6, z: inner[0].z + 1 });
   // The dragon peaks' lava: pools of a few cells out on the open ground, away from the flight point; whatever they'd cut
   // off is filled in too.
   const lava = new Set<string>();
@@ -380,7 +382,7 @@ function layCave(r: () => number, kind: DungeonKind, box: Box, land: { cx: numbe
     if (rm.w * rm.h < 48) return [c];
     const o = (Math.max(rm.w, rm.h) / 4) * CELL, along = rm.w >= rm.h;
     return [{ ...c, x: c.x - (along ? o : 0), z: c.z - (along ? 0 : o) }, { ...c, x: c.x + (along ? o : 0), z: c.z + (along ? 0 : o) }];
-  })).filter(c => Math.hypot(c.x - inner[0].x, c.z - inner[0].z) > 22);
+  })).filter(c => Math.hypot(c.x - yard.x, c.z - yard.z) > 26 && inner.every(q => Math.hypot(c.x - q.x, c.z - q.z) > 14));
   // The swamp's water: pools in the rooms and stretches of the tunnels, kept clear of the flight point and of the camps
   // (so fights happen on firmer ground).
   if (kind === 'swamp') {
@@ -391,8 +393,9 @@ function layCave(r: () => number, kind: DungeonKind, box: Box, land: { cx: numbe
       if (r() < 0.45) water.add(k);
     }
   }
-  const at = inner[0];
-  return { cave: { kind, name: '' /* (named in zone) */, box, mouths: [], entrance: at, exit: at, start: at, end: at, rooms, open, torches, water, lava, built: new Set() }, camps };
+  const at = yard, lit = torches.filter(t => Math.abs(t.x - yard.x) > SETTLEMENT.wide / 2 + CELL || Math.abs(t.z - yard.z) > SETTLEMENT.deep / 2 + CELL); // (none in the yard: its own pieces only)
+  torches.length = 0; torches.push(...lit);
+  return { cave: { kind, name: '' /* (named in zone) */, box, mouths: [], entrance: at, exit: at, start: at, end: at, rooms, open, torches, water, lava, built: new Set() }, camps, yard, gateTo };
 }
 
 /** The open cells reachable from a point. */
@@ -503,30 +506,29 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
   const siteCells = new Map<string, Prop[]>();
   if (kind === 'cove') coveDressing(r, cave, camps, lair, siteCells);
   cave.name = namer(r)(kind);
-  // The flight master stands by the flight point, a flag beside him; you land just north of it.
-  const at = cave.start, flight = { at: { x: at.x + 2.4, z: at.z - 0.6 }, face: -Math.PI / 2 - 0.4, land: { x: at.x, z: at.z - 2 } };
-  for (const p of flightProps(at)) {
-    const key = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`; siteCells.set(key, [...(siteCells.get(key) ?? []), p]);
-  }
+  // The settlement where you land (its gate on the north, toward the rest), the flight master inside.
+  const town = layTown(r, laid.yard, [{ side: 'n', toward: laid.gateTo }], SETTLEMENT.wide, SETTLEMENT.deep, 'settlement');
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill(kind));
-  return { kind, name: cave.name, start: flight.land, flight, paths: [], camps, ruins: { x: 1e5, z: 1e5, r: 0 }, shrines, dungeons: [cave], startIn: kind, town: null,
-    townCells: new Map(), woods: [], lairs: { [kind]: lair }, woodOf: new Map(), chunks, ridges: [], sites: [], siteCells };
+  return { kind, name: cave.name, start: { ...town.flight.land }, flight: town.flight, paths: town.streets.map(([a, b]) => [a, b]), camps, ruins: { x: 1e5, z: 1e5, r: 0 }, shrines, dungeons: [cave], startIn: kind, town,
+    townCells: cellsOf(town), woods: [], lairs: { [kind]: lair }, woodOf: new Map(), chunks, ridges: [], sites: [], siteCells };
 }
 
-/** A flight point's pieces (round `at`, where the flight master stands to its east): a flag, a crate and a barrel. */
-const flightProps = (at: Vec): Prop[] => [{ kind: 't_flag_blue', x: at.x + 3.6, z: at.z + 0.6, rot: Math.PI / 2, scale: TOWN_SCALE * 2.2, r: 0 }, { kind: 'mk_crate', x: at.x + 4.8, z: at.z - 2.8, rot: 0.4, scale: MK, r: 0 }, { kind: 'mk_barrel', x: at.x - 3.2, z: at.z - 1.4, rot: 0, scale: MK, r: 0 }];
+/** A town's pieces, by cell. */
+function cellsOf(town: Town): Map<string, Prop[]> {
+  const cells = new Map<string, Prop[]>();
+  for (const p of town.pieces) { const key = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`; cells.set(key, [...(cells.get(key) ?? []), p]); }
+  return cells;
+}
 
-/** The town: a zone of its own, the big walled town in the middle of the grid with the forest thick all round it (its
- *  gates shut: you leave by the flight master, by the south gate inside, where you land). */
+/** Your city: a zone of its own, the big walled town in the middle of the grid with the forest thick all round it (its
+ *  gates shut: you leave by the flight master, by the south gate inside, where you land; its castle on the north wall). */
 function townZone(seed: number): Zone {
   let s = seed;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const c = { x: CELL / 2, z: CELL * 4 };
-  const town = layTown(r, c, (['s', 'n', 'e', 'w'] as Side[]).map(side => ({ side, toward: c })), TOWN.wide, TOWN.deep, true);
-  const townCells = new Map<string, Prop[]>();
-  for (const p of town.pieces) { const key = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`; townCells.set(key, [...(townCells.get(key) ?? []), p]); }
+  const town = layTown(r, c, (['s', 'e', 'w'] as Side[]).map(side => ({ side, toward: c })), TOWN.wide, TOWN.deep, 'city');
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill('forest'));
-  return { kind: 'town', name: town.name, start: { ...town.flight.land }, flight: town.flight, startIn: 'forest', town, townCells, woods: [{ name: town.name }], woodOf: new Map(),
+  return { kind: 'town', name: town.name, start: { ...town.flight.land }, flight: town.flight, startIn: 'forest', town, townCells: cellsOf(town), woods: [{ name: town.name }], woodOf: new Map(),
     lairs: {}, paths: town.streets.map(([a, b]) => [a, b]), camps: [], ruins: { x: 1e5, z: 1e5, r: 0 }, shrines: [], dungeons: [], chunks, ridges: [], sites: [], siteCells: new Map() };
 }
 
@@ -686,11 +688,19 @@ function forestZone(seed: number): Zone {
     const [a, b] = k.split('|').map(x => x.split(',').map(Number));
     borders.set(k, a[0] !== b[0] ? { x: chunkAt(Math.max(a[0], b[0]), 0).x, z: chunkMid(0, a[1]).z + (r() - 0.5) * 26 } : { x: chunkMid(a[0], 0).x + (r() - 0.5) * 26, z: chunkAt(0, Math.max(a[1], b[1])).z });
   }
-  // The flight point, in the first chunk (on the forest's south edge, toward its south side): the flight master by a
-  // clearing, where you land.
-  const hm = chunkMid(hi, hj), home = { x: hm.x + CELL / 2, z: chunkAt(0, hj).z + CHUNKS.size - 18 };
-  node.set(`${hi},${hj}`, home);
-  const flight = { at: { x: home.x + 2.4, z: home.z - 0.6 }, face: -Math.PI / 2 - 0.4, land: { x: home.x, z: home.z - 2 } };
+  // The settlement where you land, in the first chunk (on the forest's south edge, against its north side, in sight):
+  // a gate toward each of its chunk's open edges (the north one first), the flight master inside.
+  const sideTo = (i: number, j: number): Side => (i > hi ? 'e' : i < hi ? 'w' : j > hj ? 's' : 'n');
+  const hm = chunkMid(hi, hj), townC = { x: hm.x + CELL / 2, z: chunkAt(0, hj).z + 2 + SETTLEMENT.deep / 2 };
+  node.set(`${hi},${hj}`, townC);
+  const gateSides: { side: Side; toward: Vec }[] = [];
+  for (const k of [...borders.keys()].filter(k => k.split('|').includes(`${hi},${hj}`))) {
+    const o = k.split('|').find(x => x !== `${hi},${hj}`)!.split(',').map(Number), side = sideTo(o[0], o[1]);
+    if (!gateSides.some(g => g.side === side)) gateSides.push({ side, toward: borders.get(k)! });
+  }
+  gateSides.sort((a, b) => (a.side === 'n' ? -1 : 0) - (b.side === 'n' ? -1 : 0));
+  const town = layTown(r, townC, gateSides, SETTLEMENT.wide, SETTLEMENT.deep, 'settlement'), flight = town.flight;
+  const gateOn = (side: Side) => town.gates.find(g => g.side === side)!.at;
   const start = { ...flight.land };
   const paths: Vec[][] = [];
   // A bend in a path between two points in chunk c: their middle pushed aside (kept well inside the chunk), so paths
@@ -703,7 +713,10 @@ function forestZone(seed: number): Zone {
   for (const k of [...openE].sort()) {
     const [a, b] = k.split('|').map(x => x.split(',').map(Number));
     const na = node.get(`${a}`)!, nb = node.get(`${b}`)!, border = borders.get(k)!;
-    paths.push([na, bend(na, border, a), border, bend(border, nb, b), nb]);
+    // (Out of the settlement, through its gate.)
+    if (isHome(a[0], a[1])) paths.push([na, gateOn(sideTo(b[0], b[1])), border, bend(border, nb, b), nb]);
+    else if (isHome(b[0], b[1])) paths.push([na, bend(na, border, a), border, gateOn(sideTo(a[0], a[1])), nb]);
+    else paths.push([na, bend(na, border, a), border, bend(border, nb, b), nb]);
   }
   // The ruins, camps (harder further from the start), landmarks and shrines. Each forest chunk holds two or three
   // camps (round its node, apart, each down a short trail of its own), one of them perhaps at a landmark.
@@ -784,8 +797,7 @@ function forestZone(seed: number): Zone {
   }
   const siteCells = new Map<string, Prop[]>();
   for (const st of sites) for (const p of siteProps(st, r)) { const key = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`; siteCells.set(key, [...(siteCells.get(key) ?? []), p]); }
-  for (const p of flightProps(home)) { const key = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`; siteCells.set(key, [...(siteCells.get(key) ?? []), p]); }
-  return { kind: 'forest', name: woods[woodOf.get(`${hi},${hj}`) ?? 0].name, start, flight, startIn, town: null, townCells: new Map(), woods, woodOf, lairs, paths: [...paths, ...trails], camps, ruins, shrines, dungeons, chunks: grid, ridges, sites, siteCells };
+  return { kind: 'forest', name: woods[woodOf.get(`${hi},${hj}`) ?? 0].name, start, flight, startIn, town, townCells: cellsOf(town), woods, woodOf, lairs, paths: [...paths, ...trails], camps, ruins, shrines, dungeons, chunks: grid, ridges, sites, siteCells };
 }
 
 function segDist(p: Vec, a: Vec, b: Vec): number {
@@ -815,8 +827,7 @@ function openIndex(z: Zone): Map<string, OpenBit[]> {
   if (z.dungeons) for (const g of z.dungeons) for (const m of [g.entrance, g.exit]) bits.push({ a: m, r: g.kind === 'crypt' && m === g.entrance ? GRAVEYARD : 6.5 });
   bits.push({ a: z.ruins, r: z.ruins.r });
   if (z.sites) for (const st of z.sites) bits.push({ a: st, r: st.r });
-  if (z.town) bits.push({ a: z.town, r: z.town.wide > 40 ? 9 : 4.5 }); // (the town square)
-  if (z.kind === 'forest') bits.push({ a: z.flight.at, r: 8 }); // (the flight point's clearing)
+  if (z.town) bits.push({ a: z.town, r: z.town.wide > 40 ? 9 : 4.5 }); // (the square)
   bits.push({ a: z.start, r: 5 }); // a clearing round the start
   const ix = new Map<string, OpenBit[]>();
   for (const f of bits) {
@@ -873,14 +884,11 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
   if (hit) return hit;
   const z = zone(seed), rnd = cellRng(seed, cx, cz), out: Prop[] = [];
   const x0 = cx * CELL, z0 = cz * CELL;
-  if (dungeonAt(z, { x: x0 + CELL / 2, z: z0 + CELL / 2 })) {
-    // (A biome's flight point stands in a clearing of its own: nothing tall on the open ground within 10 m but its own
-    // pieces and torches; walls stay.)
-    const st = z.start, solid = !z.dungeons[0]?.open.has(`${cx},${cz}`), clear = (q: Prop) => z.kind === 'forest' || solid || q.kind === 'torch' || Math.hypot(q.x - st.x, q.z - st.z) > 10 || (q.r === 0 && /grass|pebble|rock_2|flower|bone|skull/.test(q.kind));
-    const c = [...caveProps(z, cx, cz, rnd).filter(clear), ...(z.siteCells.get(`${cx},${cz}`) ?? [])]; propCache.set(key, c); return c;
-  }
-  // The town (and a strip round its walls): its own pieces only.
+  // The city or settlement (and a strip round its walls): its own pieces only.
   if (z.town && inTown(z.town, { x: x0 + CELL / 2, z: z0 + CELL / 2 }, 3)) { const c = z.townCells.get(`${cx},${cz}`) ?? []; propCache.set(key, c); return c; }
+  if (dungeonAt(z, { x: x0 + CELL / 2, z: z0 + CELL / 2 })) {
+    const c = [...caveProps(z, cx, cz, rnd), ...(z.siteCells.get(`${cx},${cz}`) ?? [])]; propCache.set(key, c); return c;
+  }
   const p = { x: x0 + CELL / 2 + (rnd() - 0.5) * CELL * 0.7, z: z0 + CELL / 2 + (rnd() - 0.5) * CELL * 0.7 };
   const rot = rnd() * Math.PI * 2;
   // The world's edge (not the south, behind the camera) and the areas' walls are ringed with mountains.

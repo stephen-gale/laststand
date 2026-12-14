@@ -976,7 +976,7 @@ async function start() {
     state.givers.forEach((g, k) => { marks[g.at ?? k] = g.status === 'offer' ? '!' : g.status === 'done' ? '?' : 'grey?'; });
     view.giverMarks(marks);
     // The Hearthstone: out of town; its cast bar while casting.
-    { const t = zone(state.worldSeed).town; hearthBtn.classList.toggle('hidden', !!t && inTown(t, p.pos, 2) && p.hearthT <= 0); }
+    { const z = zone(state.worldSeed), t = z.town; hearthBtn.classList.toggle('hidden', z.kind === 'town' && !!t && inTown(t, p.pos, 2) && p.hearthT <= 0); } // (not in a settlement: home is still a Hearthstone away)
     hearthBtn.classList.toggle('casting', p.hearthT > 0);
     castbar.classList.toggle('on', p.hearthT > 0 || castbar.classList.contains('stopped'));
     if (p.hearthT > 0) (castbar.firstElementChild as HTMLElement).style.width = `${(1 - p.hearthT / HEARTH.cast) * 100}%`;

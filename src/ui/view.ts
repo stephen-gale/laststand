@@ -11,6 +11,7 @@ import type { Weapon } from '../engine/tuning';
 import type { ShrineKind } from '../engine/talents';
 import { AWAKEN, ENEMIES, isBoss, THUNDERCLAP, type EnemyType, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS } from '../engine/tuning';
 import { CELL, depthIn, dungeonAt, zone, type Cave, type DungeonKind } from '../engine/world';
+import { SETTLEMENT } from '../engine/town';
 import { QUESTS, con, type Con } from '../engine/talents';
 import { GAME_ICONS, ICON_TURN, TURN_MATRIX } from './gameIcons';
 import type { Rarity } from '../engine/loot';
@@ -1251,8 +1252,9 @@ export class View {
     if (c.kind === 'snow') { this.buildSnow(c, torch); return; }
     if (c.kind === 'peaks' || c.kind === 'haunted' || c.kind === 'plains' || c.kind === 'jungle' || c.kind === 'cove') { this.buildWild(c, torch); return; }
     for (const t of c.torches) torch(t.x, t.z);
-    // Daylight spilling in at the two ways in.
-    for (const at of [c.start, c.end]) { const d = pool(3.2, 0xbcd4ff, 0.5); d.position.set(at.x, 0.05, at.z); this.caveBits.add(d); }
+    // The settlement where you land (round the start): a soft glow over its yard and a torch inside each corner of its walls.
+    { const d = pool(15, 0xffd8a8, 0.16); d.position.set(c.start.x, 0.05, c.start.z); this.caveBits.add(d); }
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) torch(c.start.x + sx * (SETTLEMENT.wide / 2 - 3), c.start.z + sz * (SETTLEMENT.deep / 2 - 3));
     // The mouths at the forest's edge, each facing the trail: the crypt's are arched gates in a stretch of wall (a
     // mausoleum in the graveyard outside), the cave's openings between heaps of rock. (In a mouth's own frame, x runs
     // across the way in and -z goes in.)

@@ -4,7 +4,7 @@ import { route } from './nav';
 import { type QuestId, ARCHER_TALENTS, addFx, MOB, QUEST, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, SHRINE, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
 import { BRACKETS, LEATHER_BRACKETS, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, itemFx, kitOf, ratingFor, rollItem, usable, type Item } from './loot';
 import { CHUNKS, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneSeed, type ZoneKind } from './world';
-import { inTown } from './town';
+import { SIDE_OUT, inTown } from './town';
 import { PLACE_NAMES } from './names';
 import { HEARTH, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, TICK, WANDER, WEAPON_TYPES, type EnemyType } from './tuning';
 import type { Enemy, GameEvent, Input, State } from './types';
@@ -306,11 +306,40 @@ describe('the world', () => {
     expect(seenNames.size).toBeGreaterThan(40); // (different every run)
   }, 30000); // (eleven zones laid out for each of 29 runs)
 
-  it('arriving in the forest names it, with what kind of place it is under it', () => {
+  it('arriving in the forest names its settlement, and walking out of the gate the forest, with what kind of place each is under it', () => {
     const z = zone(7), s = newGame(1, 7); s.enemies = []; s.camps.forEach(c => { c.status = 'cleared'; c.timer = 1e9; });
-    const e = run(s, 2).events.find(x => x.type === 'cave');
-    expect(e).toBeTruthy();
-    if (e?.type === 'cave') expect(z.woods.map(w => w.name)).toContain(e.name), expect(e.label).toBe('Forest');
+    const r = run(s, 2), e = r.events.find(x => x.type === 'cave');
+    expect(e).toMatchObject({ name: z.town!.name, label: 'Settlement' });
+    r.s.player.pos = { ...z.town!.start };
+    const g = z.town!.gates[0], out = run(r.s, secs(4), { move: SIDE_OUT[g.side] }).events.find(x => x.type === 'cave');
+    if (out?.type !== 'cave') throw new Error('no name on the way out');
+    expect(z.woods.map(w => w.name)).toContain(out.name); expect(out.label).toBe('Forest');
+  });
+
+  it('every wild zone has a small walled settlement where you land: the flight master inside, its gate open (you can walk out), no quest givers', () => {
+    for (const k of ZONES) for (const seed of [11, 12]) {
+      const z = zone(zoneSeed(seed, k)), t = z.town!;
+      expect(t, k).toBeTruthy(); expect([t.wide, t.deep]).toEqual([32, 24]);
+      expect(t.givers).toHaveLength(0); expect(t.folk.some(f => f.giver !== undefined)).toBe(false);
+      expect(inTown(t, z.flight.at, -1)).toBe(true); expect(inTown(t, z.start, -1)).toBe(true);
+      expect(t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|lumbermill|windmill)_/.test(p.kind)).length, `${k} ${seed}`).toBeGreaterThanOrEqual(4);
+      expect(t.pieces.some(p => p.kind === 't_gate')).toBe(true);
+      const s = newGame(1, zoneSeed(seed, k)); s.enemies = []; s.camps.forEach(c => { c.status = 'cleared'; c.timer = 1e9; });
+      s.player.pos = { ...t.start };
+      expect(inTown(t, run(s, secs(4), { move: SIDE_OUT[t.gates[0].side] }).s.player.pos), `${k} ${seed}`).toBe(false);
+      // (No camp inside or right outside its walls.)
+      for (const c of z.camps) expect(inTown(t, c, 6), `${k} ${seed}`).toBe(false);
+    }
+  });
+
+  it('your city has a castle at the head of its main street, barracks and an archery range, its gates shut', () => {
+    for (const seed of [5, 6, 7]) {
+      const t = zone(zoneSeed(seed, 'town')).town!, c = t.pieces.find(p => p.kind.startsWith('t_castle_'))!;
+      expect(c).toBeTruthy(); expect(c.z).toBeLessThan(t.z - t.deep / 4);
+      expect(t.pieces.some(p => p.kind.startsWith('t_barracks_'))).toBe(true); expect(t.pieces.some(p => p.kind.startsWith('t_archery_'))).toBe(true);
+      expect(t.gates.map(g => g.side).sort()).toEqual(['e', 's', 'w']);
+      expect(t.givers).toHaveLength(6);
+    }
   });
 
   it('from level 20, running 3 s mounts the horse (60% faster); attacking or being hurt puts you back on foot', () => {
@@ -591,13 +620,13 @@ describe('a run', () => {
       expect(z.camps.length).toBeGreaterThanOrEqual(10);
       for (const c of z.camps) if (!c.cave) { expect(Math.abs(c.x)).toBeLessThan(WORLD.hw - 7); expect(Math.abs(c.z)).toBeLessThan(WORLD.hh - 7); expect(dungeonAt(z, c)).toBeUndefined(); }
       expect(z.dungeons).toHaveLength(0); // (the biomes are zones of their own)
-      expect(z.town).toBeNull(); // (the town is a zone of its own)
+      expect(z.town?.wide).toBe(32); // (a settlement: the city is a zone of its own)
       expect(Math.hypot(z.flight.at.x - z.start.x, z.flight.at.z - z.start.z)).toBeLessThan(4);
     }
     // Each biome's zone too: laid out afresh, the same from the same seed.
     for (const k of ZONES.slice(1)) {
       const c = zone(zoneSeed(101, k)), d = zone(zoneSeed(202, k));
-      expect(c.kind).toBe(k); expect(c.town).toBeNull();
+      expect(c.kind).toBe(k); expect(c.town?.givers).toHaveLength(0);
       expect([...c.dungeons[0].open].sort()).not.toEqual([...d.dungeons[0].open].sort());
     }
   });
@@ -983,7 +1012,7 @@ describe('zones', () => {
       expect(r.s.player.pos).toEqual(z.flight.land);
       expect(r.s.camps).toHaveLength(z.camps.length); expect(r.s.camps.filter(c => c.status !== 'dormant').length).toBeLessThan(8); // (only those near enough to wake)
       const landed = r.events; r = run(r.s, secs(0.5));
-      expect([...landed, ...r.events].some(e => e.type === 'cave' && e.name === z.name)).toBe(true);
+      expect([...landed, ...r.events].some(e => e.type === 'cave' && e.name === z.town!.name)).toBe(true); // (its settlement)
       // On to another zone, and the Hearthstone home.
       const on = ZONES.find(x => x !== k)!;
       r = run(r.s, 1, { fly: on }); expect(zone(r.s.worldSeed).kind).toBe(on);
