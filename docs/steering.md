@@ -816,6 +816,15 @@
   green and Chillwind blue atlases (`chimaera-variant-a/b`) on the models branch, unwired. Brief and census:
   `mobs/chimaera/reference-brief.md` on the models branch. Extras: matriarch, chimaerok.
 
+## Lions (2026-12-14)
+
+The wild plains' Sunhide prides. Both forms are the shared big cat (scripts/blender/bigcat.py, the tiger thread's body):
+the Sunhide Huntress is its 'lioness' palette drawn as a tint of the tiger (public/models/lioness.webp); the Sunhide Lion
+is scripts/blender/lion.py, run on bigcat's output: bigcat.blend in the 'lion' palette plus a smooth dark ruff round the
+neck, crown, throat and chest, about 150 chunky pointed locks grown out of it (framing the face, sweeping back, a crest
+along the spine), and a tuft on the tail, all in a second material (lion_mane, a 256 px gradient). Rebuild the lion after
+any change to bigcat.py. Reference census and brief: models branch mobs/lion. Extras: black, white and blue-green coats.
+
 ## Serpents and adders (2026-12-14)
 - `scripts/blender/serpent.py <out> serpent|adder`: new geometry on a rig of its own (no pack has a usable snake: the
   Quaternius snake is a chibi with four body bones and no death clip), with the dragon kit's weighting, baking and
