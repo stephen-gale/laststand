@@ -590,7 +590,7 @@ body.menu #guide { display: none; }
 #target .debuffs { justify-content: flex-end; }
 .debuffs img { width: 20px; height: 20px; border-radius: 3px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #a8261a; }
 
-/* A wild animal that leaves you be till attacked (foxes, stags, woolhorns): its name yellow, as WoW's neutral mobs. */
+/* A wild animal that leaves you be till attacked (foxes, stags, tallgrass striders): its name yellow, as WoW's neutral mobs. */
 #target .info > #tgtname { color: #ff4b3a; } /* hostile, as WoW's */
 #target .info > #tgtname.neutral { color: #ffe600; }
 
