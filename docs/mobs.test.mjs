@@ -13,6 +13,12 @@ describe('mob list page', () => {
     const kobold = families(parseCsv(csv)).find(f => f.name === 'Kobold');
     expect(kobold?.forms.map(v => v['Mob family'])).toEqual(expect.arrayContaining(['Kobold (digger)', 'Kobold (taskmaster)']));
   });
+  it('marks each form of a family core or extra, with the first form core', () => {
+    for (const f of families(parseCsv(csv)).filter(f => f.forms.length > 1)) {
+      for (const r of f.forms) expect(r.Form, r['Mob family']).toMatch(/^(core|extra)$/);
+      expect(f.forms[0].Form, f.name).toBe('core');
+    }
+  });
   it('renders a page', () => {
     const html = renderMobsPage(csv);
     expect(html).toContain('Murloc');

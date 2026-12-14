@@ -78,26 +78,38 @@ ${details(r)}</details>`;
 /** The whole page, from the CSV's text. */
 export function renderMobsPage(csvText) {
   const fams = families(parseCsv(csvText));
-  const all = fams.flatMap(f => f.forms);
-  const count = s => all.filter(r => statusOf(r) === s).length;
+  // Core forms (Form "core": chosen per family, often one melee and one caster but not always) and single-form mobs make the checklist;
+  // Form "extra" rows are optional variants, kept for browsing under "More variants" and never holding a mob back.
+  const extra = r => /^extra/i.test(r.Form || '');
+  const core = fams.flatMap(f => f.forms.filter(r => !extra(r)));
+  const extras = fams.flatMap(f => f.forms.filter(extra));
+  const count = (rows, s) => rows.filter(r => statusOf(r) === s).length;
 
-  // One list by rank. A family is finished when all its forms are done (hidden unless "Show completed"). A family
-  // with several forms is a header that folds them away; tap it to see them.
+  // One list by rank. A family is finished when its core forms are done (hidden unless "Show completed"). A family
+  // with several core forms is a header that folds them away; tap it to see them.
   const list = fams.map(f => {
-    const open = f.forms.filter(r => statusOf(r) !== 'done' && statusOf(r) !== 'later'), later = f.forms.filter(r => statusOf(r) === 'later').length;
+    const forms = f.forms.filter(r => !extra(r));
+    if (!forms.length) return '';
+    const more = f.forms.length - forms.length;
+    const open = forms.filter(r => !['done', 'later'].includes(statusOf(r)));
     const pri = Math.min(...open.map(r => PRIORITY[r.Priority] ?? 3), 3);
     const finished = open.length === 0;
-    if (f.forms.length === 1) return `<div class="fam" data-cat="${esc(f.forms[0].Category)}" data-done="${finished ? 1 : 0}">${card(f.forms[0])}</div>`;
-    const done = f.forms.length - open.length - later;
-    const label = finished && !later ? `✓ all ${f.forms.length} forms done` : `${f.forms.length} forms: ${[done && `${done} done`, open.length && `${open.length} to do`, later && `${later} later`].filter(Boolean).join(', ')}`;
+    const attrs = `class="fam" data-cat="${esc(f.forms[0].Category)}" data-done="${finished ? 1 : 0}"`;
+    if (forms.length === 1 && !more) return `<div ${attrs}>${card(forms[0])}</div>`;
+    const done = count(forms, 'done');
+    const label = [finished ? `✓ all ${forms.length} forms done` : `${done} of ${forms.length} forms done`,
+      more && `${more} more in More variants`].filter(Boolean).join(' · ');
     const p = ['High', 'Medium', 'Low'][pri];
-    return `<div class="fam" data-cat="${esc(f.forms[0].Category)}" data-done="${finished ? 1 : 0}"><button class="card head${finished ? ' done' : ''}" aria-expanded="false"><span class="rank">${esc(f.forms[0]['Iconic rank'])}</span><span class="name">${esc(f.name)}<span class="st">${esc(label)}</span></span>${p ? `<span class="pill p-${p.toLowerCase()}">${p}</span>` : ''}<span class="chev">▸</span></button><div class="vars" hidden>${f.forms.map(v => card(v, { variant: true })).join('')}</div></div>`;
+    return `<div ${attrs}><button class="card head${finished ? ' done' : ''}" aria-expanded="false"><span class="rank">${esc(f.forms[0]['Iconic rank'])}</span><span class="name">${esc(f.name)}<span class="st">${esc(label)}</span></span>${p ? `<span class="pill p-${p.toLowerCase()}">${p}</span>` : ''}<span class="chev">▸</span></button><div class="vars" hidden>${forms.map(v => card(v, { variant: true })).join('')}</div></div>`;
   });
+
+  // More variants: the optional extras, by family, for picking one to add.
+  const moreList = fams.filter(f => f.forms.some(extra)).map(f => `<div class="fam" data-cat="${esc(f.forms[0].Category)}"><h3>${esc(f.forms[0]['Iconic rank'])} ${esc(f.name)}</h3>${f.forms.filter(extra).map(v => card(v, { variant: true })).join('')}</div>`);
 
   const cats = [...fams.reduce((m, f) => m.set(f.forms[0].Category, (m.get(f.forms[0].Category) ?? 0) + 1), new Map())]
     .sort((x, y) => y[1] - x[1]);
   return `<h1>Questfall mobs</h1>
-<div class="sub">${count('todo')} to do · ${count('basic')} basic (in game, to rebuild) · ${count('done')} done${count('later') ? ` · ${count('later')} later` : ''}</div>
+<div class="sub">${count(core, 'todo')} to do · ${count(core, 'basic')} basic (in game, to rebuild) · ${count(core, 'done')} done${count(core, 'later') ? ` · ${count(core, 'later')} later` : ''} · ${extras.length} more variants</div>
 <div class="filters">
 <button id="filterBtn" aria-expanded="false">Filter</button>
 <label><input type="checkbox" id="showDone"> Show completed</label>
@@ -105,7 +117,10 @@ export function renderMobsPage(csvText) {
 <div id="cats" hidden><div class="catbar"><button data-all="1">Show all</button><button data-all="0">Hide all</button></div>
 ${cats.map(([c, n]) => `<label class="cat"><input type="checkbox" value="${esc(c)}" checked> ${esc(c)} <span>${n}</span></label>`).join('')}</div>
 <div id="list">${list.join('\n')}</div>
-<p class="key">Tap a mob for its details; a family with several forms (fighters, casters, elites, bosses) opens to show them. Ranked by how iconic it is; the pill is priority, the letter build difficulty (A direct, B reshape, C new rig). From docs/mobs.csv.</p>`;
+<details class="group" id="more"><summary>More variants (${extras.length}: ${count(extras, 'done')} built)</summary>
+<p class="key">Optional extras (elites, bosses, archers, healers). A mob is done once its core forms are (often a melee and a caster); build any of these when you want more.</p>
+${moreList.join('\n')}</details>
+<p class="key">Tap a mob for its details; a family with several forms opens to show them. Ranked by how iconic it is; the pill is priority, the letter build difficulty (A direct, B reshape, C new rig). From docs/mobs.csv.</p>`;
 }
 
 /** Wires the category filter, the "Show completed" box and the family headers. Choices are remembered. */
@@ -120,6 +135,7 @@ export function wire(document) {
     const hidden = boxes.filter(b => !b.checked).map(b => b.value);
     all('.fam').forEach(f => f.classList.toggle('hide', (f.dataset.done === '1' && !showDone.checked) || hidden.includes(f.dataset.cat)));
     all('.variant').forEach(v => v.classList.toggle('hide', v.dataset.done === '1' && !showDone.checked));
+    all('#more .fam').forEach(f => { if (!f.querySelector('.variant:not(.hide)')) f.classList.add('hide'); });
     btn.textContent = hidden.length ? `Filter (${hidden.length} hidden)` : 'Filter';
     btn.classList.toggle('on', hidden.length > 0);
     try { localStorage.setItem('mobs-filter', JSON.stringify({ done: showDone.checked, hidden })); } catch { /* fine */ }
