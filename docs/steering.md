@@ -648,3 +648,16 @@
 - Palettes on one layout: hippogryph (sapphire/green), hippogryph-variant-a (Thunderhead), -b (white stagwing): textures on
   the models branch mobs/hippogryph, unwired (a TINTS entry would wire one).
 - ~15k tris (the feathers): trim the ruff/cape counts or feather sides if performance needs it.
+
+## Mountain giants (2026-12-14)
+- **Rimrock Giant** (type `giant`, `scripts/blender/giant.py` on `elemkit.py`): KayKit Barbarian rig (arms widened and
+  lengthened as the elementals'), spine and chest bent forward and the head tipped back, applied as the rest pose so
+  every clip plays hunched; his meshes set aside. Body = metaballs (torso and arms one family, each leg its own so they
+  never weld), voxel remeshed, smoothed, decimated, distance-skinned. The face is a sculpted sheet (brow, sockets, nose,
+  mouth, ridged beard as displacement over a sheet cast onto the chest), closed into a shell, subdivided; weights blend
+  from the head (face) to the chest (beard). Moss mantle = metaballs cast down onto the shoulders and hump; grass blades
+  on its tops. Plates are painted (3D Voronoi cracks + a tone per plate), moss masks by position and normal.
+- About 13,200 triangles, one 1024 atlas, `giant` + `giant_glow` (eyes, dim). HEIGHT 4.2 (knight 1.9, tauren 2.7, ogre
+  3.4). Clips Idle, Running_A (0.6), 2H_Melee_Attack_Chop, Hit_A, Death_A. Spare coat `giant_cliff_texture.png` (Feralas
+  grey with yellow-green moss) on the models branch. Brief and census: `mobs/giant/reference-brief.md` there.
+- The health bar sits at a fixed 2.15 m for every non-boss, so on the giant (and the ogre, the drake) it crosses the face.
