@@ -21,7 +21,7 @@ Humanoid (goblin). Classic: the Venture Company's mines and logging camps (Stone
 Head: a broad dome, ears out like wings, the topknot a spike on top. Shoulders: narrow, squared by striped rolls. Limbs: thin, long arms, big fists and boots. Weapon: a pickaxe held low. Posture: knees bent, a forward lean, head up.
 
 ## Colours
-Main: lime-green skin. Supporting: mustard vest with brown stripes, brown leather and trousers, black hair. Accent: amber eyes, white teeth, brass buckles and topknot ring; the firebrand's orange fire, the bruiser's dark iron.
+Main: lime-green skin. Supporting: mustard vest with brown stripes, brown leather and trousers, black hair. Accent: amber eyes, white teeth, brass buckles and topknot ring; the fireslinger's orange fire, the bruiser's dark iron.
 
 ## Variants
 Colour (same model): olive skin in a rust-red vest (variant-a), yellow-green in a blue-grey vest (variant-b): the crews of different companies. Written as textures, not wired in.
@@ -31,14 +31,14 @@ Colour (same model): olive skin in a rust-red vest (variant-a), yellow-green in 
 |---|---|
 | Venture Co. Laborer, Worker, Miner, Surveyor, Lumberjack, Tinkerer | base melee: pick in hand, striped vest (**built: Goblin Prospector**) |
 | Venture Co. Mechanic, Patroller, Kilxx, Wrenix, Gazlowe | base, unarmed or a wrench (the Prospector covers them) |
-| Venture Co. Geologist (glowing orb), Foreman, Taskmaster (fire in hand) | caster (**built: Goblin Firebrand**) |
+| Venture Co. Geologist (glowing orb), Foreman, Taskmaster (fire in hand) | caster (**built: Goblin Fireslinger**) |
 | Booty Bay Bruiser, Steamwheedle Bruiser, Gadgetzan Bruiser, OldK3Bruiser | brute: dark plate, spiked mace, spiked shield (**built: Goblin Bruiser**, replacing the old hobgoblin) |
 | Venture Co. Saboteur | sapper: torch and bombs (extra) |
 | Supervisor Fizsprocket | tinker elite: glowing goggles, lanterns and gadgets (extra) |
 | Renzik the Shiv | rogue: dark leather, dagger (extra) |
 | Captain Greenskin | pirate: hat, cutlass (extra) |
 | Fizzle Darkstorm | warlock: robe and staff (folded into the caster) |
-| Hobgoblin | related family: a hulking grey brute with a chain collar (extra row; the game's old "hobgoblin" was a big green goblin) |
+| Hobgoblin | related family (Kezan, later than Classic); dropped (Steve: WoW has no brute goblins) |
 | Venture Co. Shredder | mechanical (its own Shredder row) |
 | Deforester, Engineer, Logger, Overseer, Supervisor (humans), Enforcer (dwarf), Excavator and Mercenary (trolls), Peon (ogre), Southsea Pirate (human) | other races in Venture Co. service, not goblins |
 
@@ -51,10 +51,10 @@ Colour (same model): olive skin in a rust-red vest (variant-a), yellow-green in 
 The Barbarian wins: the KayKit rig (the Knight's clips), a male frame that slims well (as the troll and gnoll), and his belt, strap and bracers read as a goblin worker's.
 
 ## Poses and animations
-Idle hunched with the pick low; a quick overhead chop; the firebrand holds a fireball up and throws (Spellcast_Shoot); the bruiser chops with his mace, buckler on his forearm.
+Idle hunched with the pick low; a quick overhead chop; the fireslinger holds a fireball up and throws (Spellcast_Shoot); the bruiser chops with his mace, buckler on his forearm.
 
 ## Familiarity
 Big ears, hooked nose and toothy grin on a small green body read as "goblin" to anyone, WoW or not.
 
 ## Kept original
-Our own names (Prospector, Firebrand, Bruiser; no Venture Co.), our own crew colours and stripe pattern, our own pick, mace, buckler, goggles and satchel designs; nothing traced from Blizzard's models or textures.
+Our own names (Prospector, Fireslinger, Bruiser; no Venture Co.), our own crew colours and stripe pattern, our own pick, mace, buckler, goggles and satchel designs; nothing traced from Blizzard's models or textures.
