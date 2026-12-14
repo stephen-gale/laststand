@@ -105,6 +105,7 @@ the band's bottom up to five above it.
   | Scorpid Venom | collect | 8 venom sacs | the desert's Sandsting Scorpids | 60% | 260 |
   | Worg Pelts | collect | 6 worg pelts | the haunted woods' Shadowmaw Worgs | 60% | 260 |
   | Worgen Claws | collect | 8 worgen claws | the haunted woods' Grimhowl worgen (rippers and nightcallers) | 55% | 260 |
+  | Duskplume Feathers | collect | 8 Duskplume feathers | Moonwood's Duskplume Hippogryphs | 60% | 260 |
   | Striped Pelts | collect | 8 striped pelts | the jungle's Thornstripe Tigers | 60% | 260 |
   | Grizzly Pelts | collect | 6 grizzly pelts | the snowfields' Highland Grizzlies | 60% | 260 |
   | Yeti Furs | collect | 6 yeti furs | the snowfields' yetis | 60% | 260 |
@@ -192,6 +193,7 @@ the band's bottom up to five above it.
   | Sting of the Sands | slay | slay 10 scorpids | the desert's Sandsting Scorpids | every kill | 200 |
   | Worg Hunt | slay | slay 8 worgs | the haunted woods' Shadowmaw Worgs | every kill | 200 |
   | The Grimhowl Pack | slay | slay 10 worgen | the haunted woods' Grimhowl worgen | every kill | 200 |
+  | Wings over Moonwood | slay | slay 10 hippogryphs | Moonwood's Duskplume Hippogryphs | every kill | 200 |
   | Tiger Hunt | slay | slay 10 tigers | the jungle's Thornstripe Tigers | every kill | 200 |
   | Bear Country | slay | slay 8 bears | the snowfields' Highland Grizzlies | every kill | 200 |
   | Yeti Hunt | slay | slay 6 yetis | the snowfields' yetis | every kill | 200 |
@@ -530,6 +532,7 @@ the band's bottom up to five above it.
   (2026-12-14): two ravagers at first, up to three and two totemcallers further in. **Shadehorn satyr covens** (2026-12-14):
   two ravagers at first, then a hellcaller among them, nightstalkers and more hellcallers further in. Its boss is **the Night Warden**, the sentinels' captain
   (for now the sentinel drawn 3.8 m tall), two sentinels rising with her. Its music is the haunted woods' for now.
+  **Duskplume hippogryphs** (2026-12-14) in flocks, two at first, up to four further in.
   Meant to hold the other Ashenvale folk later (dryads, faeries, nightsabers, Highborne ghosts).
 - **The jungle** (open ground among dense thickets of palms, willows and bamboo): a mossy floor in a steamy green shade, walled by palms, bamboo,
   willows and bushes, with flowers, ferns, mushrooms, vines, skull totems and pots, and torches. Tribesmen's war
@@ -933,6 +936,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Shadowmaw Worg | 200 | 13 | 0.75 s | 4 | The haunted woods' worgs, in packs of two to four: a wolf grown huge, a great black mane, long legs, jaws agape, pale glowing eyes; quick, a lunging bite. Hitting it interrupts it |
 | Grimhowl Ripper | 190 | 14 | 0.8 s | 4 | The haunted woods' worgen: hunched blue-slate wolf-men with a pale crest, huge clawed hands and a gold loincloth, in bands of two to five; a two-claw rake. Hitting it interrupts it |
 | Grimhowl Nightcaller | 140 | 15 | 1 s | 4 | The Grimhowl's shadow-weavers: pale silver-furred, a tattered violet mantle, orbs of shadow in both hands; keeps about 9 m back and hurls bolts of shadow. Hitting it interrupts it |
+| Duskplume Hippogryph | 230 | 15 | 0.9 s | 5 | Moonwood's hippogryphs, in flocks of two to four: a great raptor's head with a hooked beak, a swept crest and antlers, sapphire plumage on the neck and breast, green wings held high, taloned forelegs and a stag's tan hindquarters; a stabbing peck (2.1 m). Hitting it interrupts it |
 | Thornstripe Tiger | 190 | 13 | 0.75 s | 4 | The jungle's tigers, in pairs and threes: a lean orange cat striped black, white-bellied, prowling low with long sabre fangs and hooked claws; a pouncing bite. Hitting it interrupts it |
 | Highland Grizzly | 260 | 16 | 0.85 s | 5 | The snowfields' bears, in pairs and threes: a great brown grizzly, hump-shouldered, snarling, quick for its bulk; a lunging bite. Hitting it interrupts it |
 | Yeti | 380 | 22 | 1.25 s | 5 | The snowfields' heavy: a slow, crushing punch. Can't be interrupted |
