@@ -80,10 +80,10 @@ export interface Zone {
  *  plains and the jungle): each fills a 2 × 2 block of chunks, walled in, with two
  *  mouths on its edges where it meets the forest (`entrance` the one nearer the start). A trail leaves the forest's
  *  paths for each mouth, and a passage carries on from it to the rooms inside, joined by tunnels. */
-export type DungeonKind = 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle';
+export type DungeonKind = 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove';
 /** The zones: the forest (Gloomwood, with the town) and each biome, in the order the flight master lists them. */
 export type ZoneKind = 'forest' | DungeonKind;
-export const ZONES: ZoneKind[] = ['forest', 'plains', 'cave', 'swamp', 'crypt', 'desert', 'haunted', 'jungle', 'snow', 'peaks'];
+export const ZONES: ZoneKind[] = ['forest', 'plains', 'cave', 'swamp', 'crypt', 'desert', 'haunted', 'jungle', 'snow', 'peaks', 'cove']; // (a new zone goes on the end: each zone's seed comes from its place here)
 /** A zone's seed is the run's seed plus its place in ZONES times this (the run's seeds stay under it), so everything
  *  that takes a world seed (scenery, collisions, the view) works on whichever zone you're in. */
 export const ZONE_STRIDE = 1 << 24;
@@ -92,7 +92,7 @@ export const zoneKind = (seed: number): ZoneKind => ZONES[Math.floor(seed / ZONE
 /** The run's own seed, from any of its zones'. */
 export const runSeed = (seed: number) => (seed >= ZONE_STRIDE ? seed % ZONE_STRIDE : seed);
 /** The areas laid out as open ground (as the forest is) rather than rooms and tunnels. */
-export const OPEN_KINDS: DungeonKind[] = ['desert', 'peaks', 'haunted', 'plains'];
+export const OPEN_KINDS: DungeonKind[] = ['desert', 'peaks', 'haunted', 'plains', 'cove'];
 export interface Cave {
   kind: DungeonKind; name: string;
   box: Box; // its cells
@@ -102,8 +102,9 @@ export interface Cave {
   rooms: { x: number; z: number; w: number; h: number }[]; // in cells (x, z the top-left cell)
   open: Set<string>; // open cells, as "cx,cz"
   torches: Vec[];
-  water: Set<string>; // the swamp's open cells that are shallow water (walkable; the others are mud and grass)
-  lava: Set<string>; // the dragon peaks' pools of lava: cells inside that aren't open (you can't walk on them)
+  water: Set<string>; // the swamp's open cells that are shallow water, and the cove's shallows (walkable; the others are mud, grass or sand)
+  lava: Set<string>; // the dragon peaks' pools of lava, and the cove's sea: cells inside that aren't open (you can't walk on them)
+  built: Set<string>; // the cove's shacks: cells taken by a building (solid, left bare of wall scenery)
 }
 /** A box of scenery cells (inclusive). */
 export interface Box { cx0: number; cx1: number; cz0: number; cz1: number }
@@ -253,6 +254,15 @@ const JUNGLE_TIERS: EnemyType[][][] = [
   [['monkroose', 'monkroose', 'tribal', 'tribal'], ['tribal', 'tribal', 'tribal', 'tribal', 'tribal', 'tribal'], ['monkroose', 'armabee', 'armabee', 'armabee', 'armabee'], ['apatosaurus', 'apatosaurus'], ['trex', 'velociraptor', 'velociraptor', 'velociraptor'], ['stegosaurus', 'stegosaurus', 'stegosaurus']],
 ];
 
+// The pirate cove: corsair crews and finback gangs (a reef brute leading the later ones), the drowned (sailors and
+// headless gunners), and sea tentacles in the shallows (their camps are moved into the water: biomeZone).
+const COVE_TIERS: EnemyType[][][] = [
+  [['corsair', 'corsair', 'corsair'], ['finback', 'finback', 'finback'], ['drowned', 'drowned', 'drowned'], ['tentacle']],
+  [['corsair', 'corsair', 'corsair', 'corsair'], ['finback', 'finback', 'finback', 'corsair'], ['drowned', 'drowned', 'drowned', 'gunner'], ['tentacle', 'tentacle'], ['jawbrute', 'finback', 'finback']],
+  [['jawbrute', 'corsair', 'corsair', 'corsair'], ['finback', 'finback', 'finback', 'finback', 'finback'], ['drowned', 'drowned', 'drowned', 'gunner', 'gunner'], ['tentacle', 'tentacle'], ['jawbrute', 'finback', 'finback', 'finback']],
+  [['jawbrute', 'jawbrute', 'corsair', 'corsair'], ['drowned', 'drowned', 'drowned', 'gunner', 'gunner'], ['tentacle', 'tentacle', 'tentacle'], ['jawbrute', 'finback', 'finback', 'finback', 'finback'], ['corsair', 'corsair', 'corsair', 'corsair', 'corsair']],
+];
+
 /** Lay out a biome's zone in its box from the zone's random stream: a room in each of its chunks (6–9 cells wide),
  *  joined by tunnels two cells wide (a random spanning tree over the chunks, and about one in four of the other links
  *  too, so there are loops), and a passage from the flight point (`land`, near the middle of its south edge) to its
@@ -311,7 +321,7 @@ function layCave(r: () => number, kind: DungeonKind, box: Box, land: { cx: numbe
   for (const k of [...open].sort()) {
     const [cx, cz] = k.split(',').map(Number);
     const walls = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dz]) => !open.has(key(cx + dx, cz + dz)) && cellInBox(box, cx + dx, cz + dz));
-    if (walls.length && r() < 0.3 && !['desert', 'snow', 'peaks', 'plains'].includes(kind)) { // (the desert, snowfields, peaks and plains are light enough: no torches)
+    if (walls.length && r() < 0.3 && !['desert', 'snow', 'peaks', 'plains', 'cove'].includes(kind)) { // (the desert, snowfields, peaks, plains and cove are light enough: no torches)
       const [dx, dz] = walls[0];
       torches.push({ x: (cx + 0.5 + dx * 0.38) * CELL, z: (cz + 0.5 + dz * 0.38) * CELL });
     }
@@ -334,6 +344,29 @@ function layCave(r: () => number, kind: DungeonKind, box: Box, land: { cx: numbe
     const seen = reach(open, inner[0]);
     for (const k of [...open]) if (!seen.has(k)) { open.delete(k); lava.add(k); }
   }
+  // The cove's sea: all along the north (a wavy shore 5–9 cells deep, the camera looking out over it), and inlets and
+  // lagoons reaching in, away from the flight point; whatever they'd cut off is sea too. The sand along the water is
+  // the shallows (walkable).
+  const water = new Set<string>();
+  if (kind === 'cove') {
+    const ph = [r() * 6.28, r() * 6.28];
+    for (let cx = box.cx0; cx <= box.cx1; cx++) {
+      const deep = Math.round(7 + 1.6 * Math.sin(cx * 0.21 + ph[0]) + 1.2 * Math.sin(cx * 0.53 + ph[1]));
+      for (let cz = box.cz0; cz < box.cz0 + deep; cz++) { open.delete(key(cx, cz)); lava.add(key(cx, cz)); }
+    }
+    const cells = [...open].sort();
+    for (let n = 0; n < Math.round(1.2 * nW * nH); n++) {
+      let [cx, cz] = cells[Math.floor(r() * cells.length)].split(',').map(Number);
+      for (let k = 0, size = 8 + Math.floor(r() * 12); k < size; k++) {
+        const c = { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL };
+        if (open.has(key(cx, cz)) && inner.every(q => Math.hypot(q.x - c.x, q.z - c.z) > 18)) { lava.add(key(cx, cz)); open.delete(key(cx, cz)); }
+        const [dx, dz] = DIRS[Math.floor(r() * 4)]; cx += dx; cz += dz;
+      }
+    }
+    const seen = reach(open, inner[0]);
+    for (const k of [...open]) if (!seen.has(k)) { open.delete(k); lava.add(k); }
+    for (const k of open) { const [cx, cz] = k.split(',').map(Number); if (DIRS.some(([dx, dz]) => lava.has(key(cx + dx, cz + dz)))) water.add(k); }
+  }
   // A camp in each room, two in the bigger ones (apart along the room's length), none by the flight point. Open ground:
   // two in each chunk, apart and away from the flight point.
   const camps = (openGround ? openCamps(r, rooms, inner, open) : rooms.flatMap(rm => {
@@ -344,7 +377,6 @@ function layCave(r: () => number, kind: DungeonKind, box: Box, land: { cx: numbe
   })).filter(c => Math.hypot(c.x - inner[0].x, c.z - inner[0].z) > 22);
   // The swamp's water: pools in the rooms and stretches of the tunnels, kept clear of the flight point and of the camps
   // (so fights happen on firmer ground).
-  const water = new Set<string>();
   if (kind === 'swamp') {
     const near = (cx: number, cz: number, p: Vec, d: number) => Math.hypot((cx + 0.5) * CELL - p.x, (cz + 0.5) * CELL - p.z) < d;
     for (const k of [...open].sort()) {
@@ -354,7 +386,7 @@ function layCave(r: () => number, kind: DungeonKind, box: Box, land: { cx: numbe
     }
   }
   const at = inner[0];
-  return { cave: { kind, name: '' /* (named in zone) */, box, mouths: [], entrance: at, exit: at, start: at, end: at, rooms, open, torches, water, lava }, camps };
+  return { cave: { kind, name: '' /* (named in zone) */, box, mouths: [], entrance: at, exit: at, start: at, end: at, rooms, open, torches, water, lava, built: new Set() }, camps };
 }
 
 /** The open cells reachable from a point. */
@@ -422,7 +454,7 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
   const box: Box = { cx0: -WORLD.hw / CELL, cx1: WORLD.hw / CELL - 1, cz0: -WORLD.hh / CELL, cz1: WORLD.hh / CELL - 1 };
   const land = { cx: Math.floor((box.cx0 + box.cx1) / 2) + Math.floor((r() - 0.5) * 2 * CC), cz: box.cz1 - 5 };
   const laid = layCave(r, kind, box, land), cave = laid.cave;
-  const list = { cave: MINE_TIERS, crypt: CRYPT_TIERS, swamp: SWAMP_TIERS, desert: DESERT_TIERS, snow: SNOW_TIERS, peaks: PEAKS_TIERS, haunted: HAUNTED_TIERS, plains: PLAINS_TIERS, jungle: JUNGLE_TIERS }[kind];
+  const list = { cave: MINE_TIERS, crypt: CRYPT_TIERS, swamp: SWAMP_TIERS, desert: DESERT_TIERS, snow: SNOW_TIERS, peaks: PEAKS_TIERS, haunted: HAUNTED_TIERS, plains: PLAINS_TIERS, jungle: JUNGLE_TIERS, cove: COVE_TIERS }[kind];
   // Harder the further you walk from the flight point: four tiers over the walk to the furthest camp.
   const dist = walkDist(cave.open, cave.start), far = (p: Vec) => dist.get(`${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`) ?? 0;
   const most = Math.max(1, ...laid.camps.map(far));
@@ -432,7 +464,7 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
   });
   // The lair: the room the longest walk from the flight point.
   const mid = (q: Cave['rooms'][number]) => ({ x: (q.x + q.w / 2) * CELL, z: (q.z + q.h / 2) * CELL });
-  const lairRoom = [...cave.rooms].sort((a, b) => far(mid(b)) - far(mid(a)))[0], lair = mid(lairRoom);
+  const lairRoom = [...cave.rooms].sort((a, b) => far(mid(b)) - far(mid(a)))[0], lair = snapOpen(cave, mid(lairRoom));
   // Four shrines, in rooms of their own (not the lair's or the flight point's), on open ground away from the camps.
   const shrineKinds: ShrineKind[] = ['power', 'frenzy', 'warding', 'storm'], shrines: Zone['shrines'] = [];
   const rooms = cave.rooms.filter(q => q !== lairRoom && far(mid(q)) > 40);
@@ -445,16 +477,82 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
       shrines.push({ id: shrines.length + 1, ...p, kind: shrineKinds[shrines.length] }); break;
     }
   }
+  const siteCells = new Map<string, Prop[]>();
+  if (kind === 'cove') coveDressing(r, cave, camps, lair, siteCells);
   cave.name = namer(r)(kind);
   // The flight master stands by the flight point, a flag beside him; you land just north of it.
   const at = cave.start, flight = { at: { x: at.x + 2.4, z: at.z - 0.6 }, face: -Math.PI / 2 - 0.4, land: { x: at.x, z: at.z - 2 } };
-  const siteCells = new Map<string, Prop[]>();
   for (const p of [{ kind: 't_flag_blue', x: at.x + 3.6, z: at.z + 0.6, rot: Math.PI / 2, scale: TOWN_SCALE * 2.2, r: 0 }, { kind: 'mk_crate', x: at.x + 4.8, z: at.z - 2.8, rot: 0.4, scale: MK, r: 0 }, { kind: 'mk_barrel', x: at.x - 3.2, z: at.z - 1.4, rot: 0, scale: MK, r: 0 }]) {
     const key = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`; siteCells.set(key, [...(siteCells.get(key) ?? []), p]);
   }
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill(kind));
   return { kind, name: cave.name, start: flight.land, flight, paths: [], camps, ruins: { x: 1e5, z: 1e5, r: 0 }, shrines, dungeons: [cave], startIn: kind, town: null,
     townCells: new Map(), woods: [], lairs: { [kind]: lair }, woodOf: new Map(), chunks, ridges: [], sites: [], siteCells };
+}
+
+/** The nearest open cell's middle to a point (the point itself if it's on open ground). */
+function snapOpen(cave: Cave, p: Vec): Vec {
+  const k = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
+  if (cave.open.has(k)) return p;
+  let best = p, bd = Infinity;
+  for (const o of cave.open) { const [cx, cz] = o.split(',').map(Number), q = { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL }, d = Math.hypot(q.x - p.x, q.z - p.z); if (d < bd) { bd = d; best = q; } }
+  return best;
+}
+
+/** The pirate cove's own: its tentacles' camps moved out into the shallows; the pirates' shacks behind some of their
+ *  camps (each takes its cell: solid), with a cannon, barrels and chests about them; jetties running out from the shore
+ *  into the sea, a ship moored off it and a boat drawn up on the sand; and a heap of gold in the captain's lair. */
+function coveDressing(r: () => number, cave: Cave, camps: CampDef[], lair: Vec, cells: Map<string, Prop[]>) {
+  const key = (cx: number, cz: number) => `${cx},${cz}`, cellOf = (p: Vec) => key(Math.floor(p.x / CELL), Math.floor(p.z / CELL));
+  const mid = (k: string) => { const [cx, cz] = k.split(',').map(Number); return { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL }; };
+  const put = (p: Prop) => { const k = cellOf(p); cells.set(k, [...(cells.get(k) ?? []), p]); };
+  const start = cave.start, clearOf = (p: Vec, d: number) => Math.hypot(p.x - start.x, p.z - start.z) > d && Math.hypot(p.x - lair.x, p.z - lair.z) > 10;
+  // The tentacles reach up out of the shallows: each such camp to the nearest stretch of them clear of the other camps.
+  const shallows = [...cave.water].sort().map(mid).filter(w => clearOf(w, 26));
+  for (const c of camps) {
+    if (!c.enemies.includes('tentacle')) continue;
+    let spot: Vec | null = null, bd = Infinity;
+    for (const w of shallows) { const d = Math.hypot(w.x - c.x, w.z - c.z); if (d < bd && camps.every(o => o === c || Math.hypot(o.x - w.x, o.z - w.z) > 14)) { bd = d; spot = w; } }
+    if (spot) { c.x = spot.x; c.z = spot.z; }
+  }
+  // Shacks behind (north of) about half the pirates' camps: a cell of sand, not the shallows, whose open neighbours
+  // still join up round it (so taking it cuts nothing off).
+  const RING = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
+  const cutsNothing = (cx: number, cz: number) => {
+    const on = RING.map(([dx, dz]) => cave.open.has(key(cx + dx, cz + dz))), part = Array<number>(8).fill(-1);
+    let n = 0;
+    for (let i = 0; i < 8; i++) if (on[i] && part[i] < 0) { for (let j = i; on[j % 8] && part[j % 8] < 0; j++) part[j % 8] = n; for (let j = i + 7; on[j % 8] && part[j % 8] < 0; j--) part[j % 8] = n; n++; }
+    return new Set([0, 2, 4, 6].filter(i => on[i]).map(i => part[i])).size <= 1;
+  };
+  for (const c of camps) {
+    if (!c.enemies.some(e => e === 'corsair' || e === 'finback' || e === 'jawbrute') || r() < 0.45) continue;
+    const at = { x: c.x + (r() - 0.5) * 6, z: c.z - 8 - r() * 3 }, k = cellOf(at), [cx, cz] = k.split(',').map(Number);
+    if (!cave.open.has(k) || cave.water.has(k) || !clearOf(mid(k), 20) || camps.some(o => Math.hypot(o.x - mid(k).x, o.z - mid(k).z) < 6) || !cutsNothing(cx, cz)) continue;
+    cave.open.delete(k);
+    cave.built.add(k);
+    const m = mid(k), face = Math.atan2(c.x - m.x, c.z - m.z), kind = pick(r(), ['pk_house_2', 'pk_house_2', 'pk_house_3']);
+    put({ kind, x: m.x, z: m.z, rot: face, scale: kind === 'pk_house_3' ? 0.62 : 0.85, r: 0 });
+    const by = (a: number, d: number) => ({ x: m.x + Math.sin(face + a) * d, z: m.z + Math.cos(face + a) * d });
+    put({ kind: 'pk_cannon', ...by(0.6, 4), rot: face + (r() - 0.5) * 0.6, scale: 1.3, r: 0 });
+    put({ kind: pick(r(), ['pk_barrel', 'pk_chest', 'pk_bucket']), ...by(-0.9, 3.4), rot: r() * 6.28, scale: 1.3, r: 0 });
+    put({ kind: 'pk_barrel', ...by(-1.2, 3.9), rot: r() * 6.28, scale: 1.3, r: 0 });
+  }
+  // Jetties: from shallows with the open sea straight north of them, running out over it.
+  const shore = [...cave.water].sort().filter(k => { const [cx, cz] = k.split(',').map(Number); return [1, 2, 3].every(n => cave.lava.has(key(cx, cz - n))) && clearOf(mid(k), 20); });
+  for (let n = 0, tries = 0; n < 5 && shore.length && tries < 30; tries++) {
+    const k = shore[Math.floor(r() * shore.length)], m = mid(k);
+    if ([...cells.values()].flat().some(p => p.kind === 'pk_dock' && Math.abs(p.x - m.x) < 40)) continue;
+    for (let j = 0; j < 4; j++) put({ kind: j === 3 && r() < 0.5 ? 'pk_dock_broken' : 'pk_dock', x: m.x, z: m.z - 2.5 - j * 3.4, rot: 0, scale: 1.3, r: 0 });
+    put({ kind: 'pk_dock_pole', x: m.x + 1.6, z: m.z - 3, rot: 0, scale: 1.3, r: 0 });
+    // A ship moored at the end of the first, and boats drawn up by the others.
+    if (n === 0) put({ kind: 'pk_ship_large', x: m.x + 7, z: m.z - 20, rot: Math.PI / 2 + (r() - 0.5) * 0.3, scale: 1.4, r: 0 });
+    else put({ kind: 'pk_ship_small', x: m.x - 3.5, z: m.z - 5, rot: r() * 6.28, scale: 1.2, r: 0 });
+    n++;
+  }
+  // The captain's hoard in his lair.
+  put({ kind: 'pk_chest_gold', x: lair.x, z: lair.z - 3.5, rot: 0, scale: 1.3, r: 0 });
+  put({ kind: 'pk_goldbag', x: lair.x + 1.6, z: lair.z - 3, rot: 0.6, scale: 1.3, r: 0 });
+  put({ kind: 'pk_coins', x: lair.x - 1.5, z: lair.z - 3.2, rot: 2, scale: 1.4, r: 0 });
 }
 
 /** Gloomwood, the forest, laid out afresh from the seed (as Torchlight II lays out an overworld from its chunks): the
@@ -867,7 +965,7 @@ function caveProps(z: Zone, cx: number, cz: number, rnd: () => number): Prop[] {
   if (dg.kind === 'swamp') return swampProps(dg, cx, cz, rnd);
   if (dg.kind === 'desert') return desertProps(dg, cx, cz, rnd);
   if (dg.kind === 'snow') return snowProps(dg, cx, cz, rnd);
-  if (dg.kind === 'peaks' || dg.kind === 'haunted' || dg.kind === 'plains' || dg.kind === 'jungle') return wildProps(dg, cx, cz, rnd);
+  if (dg.kind === 'peaks' || dg.kind === 'haunted' || dg.kind === 'plains' || dg.kind === 'jungle' || dg.kind === 'cove') return wildProps(dg, cx, cz, rnd);
   const out: Prop[] = [], open = dg.open, has = (i: number, j: number) => open.has(`${i},${j}`);
   if (!has(cx, cz)) {
     let near = false;
@@ -1058,8 +1156,10 @@ function snowProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
  *  - The dragon peaks: dark rock walls and cooling stone, bones and the odd charred tree; lava pools (lit by the view).
  *  - The haunted woods: dead trees and autumn pines, graves, gravestones, pumpkins and lantern posts.
  *  - The wild plains: oaks, birches and boulders, bushes and grass.
- *  - The jungle: palms, bamboo, willows and bushes for walls; flowers, ferns, mushrooms, skull totems and pots. */
-const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle', { low: [string, number][]; side: [string, number][]; tall: [string, number][]; solid: [string, number][]; dress: [string, number][]; dressing: number }> = {
+ *  - The jungle: palms, bamboo, willows and bushes for walls; flowers, ferns, mushrooms, skull totems and pots.
+ *  - The pirate cove: palms, rocks and sea cliffs for walls; big bones and skull heaps to walk round; barrels, chests,
+ *    buckets, bombs, cannonballs, anchors, skulls and small rocks on the sand. */
+const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove', { low: [string, number][]; side: [string, number][]; tall: [string, number][]; solid: [string, number][]; dress: [string, number][]; dressing: number }> = {
   peaks: {
     low: [['rock_a', 1.6], ['rock_c', 1.5], ['rock_e', 1.6], ['f_rock_3_a', 0.9]], side: [['rock_a', 3.2], ['rock_b', 3.4], ['rock_d', 3.2]],
     tall: [['rock_a', 5.5], ['rock_b', 6], ['rock_c', 6], ['rock_d', 5.5], ['mountain', 2.4]], solid: [['rock_b', 3.6], ['rock_d', 3.4], ['un_dead_1', 2]],
@@ -1080,12 +1180,17 @@ const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle', { low: [string, nu
     tall: [['sw_palm_4', 2.4], ['sw_bamboo_4', 2.2], ['un_willow_1', 2.2], ['un_willow_3', 2.2], ['sw_palm_3', 2.8]], solid: [],
     dress: [['sw_flower_3', 3], ['sw_flower_4', 3], ['sw_grass_3', 2.4], ['sw_grass_4', 2.2], ['sw_mush_3', 3], ['sw_vine', 2], ['hw_post_skull', HW * 1.2], ['mk_pot', MK]], dressing: 0.34,
   },
+  cove: {
+    low: [['pk_rock_1', 3], ['pk_rock_3', 3], ['pk_rock_4', 2.6], ['pk_palm_2', 1.4]], side: [['pk_palm_1', 2], ['pk_palm_2', 2.2], ['pk_rock_2', 3.4], ['pk_palm_3', 2.2]],
+    tall: [['pk_palm_1', 2.4], ['pk_palm_3', 2.6], ['pk_cliff_2', 0.9], ['pk_cliff_3', 0.9], ['pk_cliff_4', 0.9], ['pk_palm_1', 2.2]], solid: [['pk_bones', 1.1], ['pk_skulls', 0.75], ['pk_rock_2', 3.6], ['pk_palm_1', 2.3]],
+    dress: [['pk_barrel', 1.3], ['pk_chest', 1.2], ['pk_bucket', 1.2], ['pk_bomb', 1.3], ['pk_cannonball', 1.3], ['pk_anchor', 1.8], ['pk_skull', 1.2], ['pk_rock_5', 2.2], ['pk_rock_3', 1.6], ['pk_palm_2', 1.2]], dressing: 0.22,
+  },
 };
 function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] {
   const W = WILD[dg.kind as keyof typeof WILD], out: Prop[] = [], has = (i: number, j: number) => dg.open.has(`${i},${j}`);
   const x0 = cx * CELL, z0 = cz * CELL, at = (m = 0.5) => ({ x: x0 + m + rnd() * (CELL - 2 * m), z: z0 + m + rnd() * (CELL - 2 * m) });
   const put = ([kind, scale]: [string, number], k = 1, m?: number) => out.push({ kind, ...at(m), rot: rnd() * 6.28, scale: scale * k, r: 0 });
-  if (dg.lava.has(`${cx},${cz}`)) return out; // (the lava's own: drawn by the view)
+  if (dg.lava.has(`${cx},${cz}`) || dg.built.has(`${cx},${cz}`)) return out; // (the lava's own, and the cove's sea: drawn by the view; a shack's cell: its own)
   if (!has(cx, cz)) {
     const near = [-1, 0, 1].some(i => [-1, 0, 1].some(j => has(cx + i, cz + j)));
     if (!near && !edgeWall(dg, cx, cz)) return out;

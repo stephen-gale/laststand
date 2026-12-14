@@ -7,7 +7,7 @@
 - **Live game:** stephen-gale.github.io/questfall/
 - **Read first:** `CLAUDE.md` (the rules), `docs/mechanics.md` (every rule and number) and `docs/design.md`
   (Steve's decisions, newest first).
-- **Next task:** `docs/pirate-plan.md` (the pirate cove).
+- **Done 2026-12-14:** the pirate cove, its own zone (`docs/mechanics.md`, the biomes' zones).
 
 ## Workflow (Steve's standing rules)
 - Commit and push to `main` straight away; that deploys to GitHub Pages. Check the deploy with
@@ -79,7 +79,7 @@
   her atlas repainted; flocks on the dragon peaks and a Harpy Plumes quest.
 
 ## Open items and ideas
-- **Pirate cove** (next): `docs/pirate-plan.md`.
+- **Pirate cove**: built (2026-12-14). Its mobs are the Pirate Kit's own characters; they could be rebuilt WoW-style in Blender later.
 - **Demon area:** needs a pack. KayKit Series 5 (about $20, CC0, so allowed in the repo once bought) has a
   Tiefling, a vampire and a frost golem.
 - **MiniPoly weapons bundle** (poly.pizza/bundle/Weapons-3XsZHBf07H): a trident, cleaver, talwar, devil's sword

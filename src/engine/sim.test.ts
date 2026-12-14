@@ -303,7 +303,7 @@ describe('the world', () => {
       names.forEach(n => seenNames.add(n));
     }
     expect(seenNames.size).toBeGreaterThan(40); // (different every run)
-  });
+  }, 30000); // (eleven zones laid out for each of 29 runs)
 
   it('walking out of the town names the forest, with what kind of place it is under it', () => {
     const z = zone(7), g = z.town!.gates[0], o = { n: { x: 0, z: -1 }, s: { x: 0, z: 1 }, e: { x: 1, z: 0 }, w: { x: -1, z: 0 } }[g.side];
@@ -923,7 +923,8 @@ describe('zones', () => {
     const MOBS: Record<string, string[]> = {
       cave: ['goblin', 'hobgoblin', 'rat', 'spider', 'bat', 'spikeooze', 'mushnub', 'mushbrute'], swamp: ['wasp', 'snake', 'frog', 'ooze', 'mirefin'], desert: ['bandit', 'prickling', 'thornhulk', 'raptor'],
       snow: ['snowling', 'icewolf', 'raider', 'yeti'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'harpy'], haunted: ['ghost', 'wraith', 'witch', 'bat', 'zombie'], plains: ['strider', 'bull', 'wolf', 'fox', 'stag'],
-      jungle: ['tribal', 'birb', 'armabee', 'monkroose', 'velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghost', 'wraith'] };
+      jungle: ['tribal', 'birb', 'armabee', 'monkroose', 'velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghost', 'wraith'],
+      cove: ['corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle'] };
     for (const seed of [7, 101]) {
       for (const k of ZONES.slice(1)) {
         const z = zone(zoneSeed(seed, k)), c = z.dungeons[0];
@@ -945,6 +946,16 @@ describe('zones', () => {
         for (const x of [...z.camps, ...z.shrines, z.lairs[k]!, z.flight.land]) expect(seen.has(key(x)), `${seed} ${k}`).toBe(true);
         if (k === 'peaks') { expect(c.lava.size).toBeGreaterThan(50); for (const l of c.lava) expect(c.open.has(l)).toBe(false); for (const x of z.camps) expect(c.lava.has(key(x))).toBe(false); }
         if (k === 'swamp') { expect(c.water.size).toBeGreaterThan(50); for (const w of c.water) expect(c.open.has(w)).toBe(true); }
+        if (k === 'cove') {
+          // The sea along the north and in lagoons (not walkable), the shallows along it (walkable), the tentacles out in
+          // the shallows, and the shacks' cells solid.
+          expect(c.lava.size).toBeGreaterThan(400); for (const l of c.lava) expect(c.open.has(l)).toBe(false);
+          for (let cx = c.box.cx0; cx <= c.box.cx1; cx++) expect(c.lava.has(`${cx},${c.box.cz0}`)).toBe(true);
+          expect(c.water.size).toBeGreaterThan(100); for (const w of c.water) expect(c.open.has(w)).toBe(true);
+          const tent = z.camps.filter(x => x.enemies.includes('tentacle'));
+          expect(tent.length).toBeGreaterThan(5); expect(tent.every(x => c.water.has(key(x)))).toBe(true);
+          expect(c.built.size).toBeGreaterThan(5); for (const b of c.built) expect(c.open.has(b)).toBe(false);
+        }
         expect(z.camps.flatMap(x => x.enemies).every(e => MOBS[k].includes(e)), k).toBe(true);
       }
       const f = zone(seed);

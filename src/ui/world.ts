@@ -186,7 +186,7 @@ export class WorldView {
       // (Each area's rock, then its open ground: the swamp brown mud, the peaks dark ash, the haunted woods dead leaf
       // litter, the plains bright grass, the jungle a mossy floor.)
       const FLOOR: Record<string, [string, string]> = { cave: ['#1e1610', '#6e5a46'], swamp: ['#141c10', '#4c4630'], desert: ['#7a5a38', '#c09a64'], snow: ['#8c98a6', '#e2e8f0'],
-        crypt: ['#141c22', '#56606a'], peaks: ['#1a1210', '#4a3e3a'], haunted: ['#1c1a20', '#4e4436'], plains: ['#4a5e2c', '#7e9a48'], jungle: ['#16240f', '#46562c'] };
+        crypt: ['#141c22', '#56606a'], peaks: ['#1a1210', '#4a3e3a'], haunted: ['#1c1a20', '#4e4436'], plains: ['#4a5e2c', '#7e9a48'], jungle: ['#16240f', '#46562c'], cove: ['#a8905c', '#dcc896'] };
       s.fillStyle = FLOOR[dg.kind][0]; s.fillRect(0, 0, small.width, small.height);
       s.fillStyle = FLOOR[dg.kind][1];
       for (const k of dg.open) { const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }

@@ -165,6 +165,13 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   stegosaurus: { idle: 'Stegosaurus_Idle', run: 'Stegosaurus_Run', hurt: 'Stegosaurus_Idle', stun: 'Stegosaurus_Idle', death: 'Stegosaurus_Death', runScale: 0.7 },
   parasaurolophus: { idle: 'Parasaurolophus_Idle', run: 'Parasaurolophus_Run', hurt: 'Parasaurolophus_Idle', stun: 'Parasaurolophus_Idle', death: 'Parasaurolophus_Death', runScale: 0.8 },
   apatosaurus: { idle: 'Apatosaurus_Idle', run: 'Apatosaurus_Walk', hurt: 'Apatosaurus_Idle', stun: 'Apatosaurus_Idle', death: 'Apatosaurus_Death', runScale: 1.6 },
+  corsair: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.0 },
+  finback: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.1 },
+  jawbrute: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.8 },
+  drowned: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.0 },
+  gunner: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.0 },
+  tentacle: { idle: 'Tentacle_Idle', run: 'Tentacle_Idle', hurt: 'Tentacle_Poke', stun: 'Tentacle_Idle', death: '', runScale: 1.0 }, // (no death: it sinks back under)
+  redgale: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.7 },
   brute: { idle: 'Idle_Combat', run: 'Walking_D_Skeletons', hurt: 'Hit_A', stun: 'Block_Hit', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 1.2 },
 };
 
@@ -772,6 +779,7 @@ export class View {
       case 'dead':
         if (changed) { once(f, c.death, 0.05, e.type === 'goblin' ? 1.6 : 1.3); v.deadT = 0; }
         v.deadT += dt;
+        if (!f.actions[c.death]) { v.shadow.visible = false; f.root.position.y = -v.deadT * 2.2; break; } // (a tentacle sinks back under the water)
         v.shadow.visible = v.deadT < 2.5;
         if (v.deadT > 2.5) f.root.position.y = -(v.deadT - 2.5) * 0.8; // sink away
         break;
@@ -1042,6 +1050,7 @@ export class View {
     haunted: [0x302a42, 42, 94, 1.75, 0xc4bce8, 1.8, 0xd8d0ff], // a violet dusk under a pale moon
     plains: [0xb4c8b0, 54, 118, 1.5, 0xf0f4ff, 3.0, 0xfff0c8], // wide open, a bright sun and a soft haze
     jungle: [0x24382a, 42, 94, 1.5, 0xd0ecc0, 2.0, 0xf8f0c8], // a green, steamy shade
+    cove: [0xa8d4e0, 54, 118, 1.6, 0xf0f8ff, 3.0, 0xfff2d8], // a bright tropical sun, a pale sea haze
   };
   private lightKey = '';
   private caveMode(under: DungeonKind | null, depth: number) {
@@ -1162,6 +1171,7 @@ export class View {
   private buildWild(c: Cave, torch: (x: number, z: number) => void) {
     if (c.kind !== 'haunted') for (const t of c.torches) torch(t.x, t.z);
     else for (const t of c.torches) { const p = this.pool(3.6, 0xa890ff, 0.35); p.position.set(t.x, 0.05, t.z); this.caveBits.add(p); }
+    if (c.kind === 'cove') { this.buildSea(c); return; }
     if (c.lava.size) {
       const sh = shoreMask(c.lava), g = new THREE.PlaneGeometry(sh.w, sh.h); g.rotateX(-Math.PI / 2);
       const crust = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x140a08, roughness: 0.9, alphaMap: sh.mud, transparent: true, depthWrite: false }));
@@ -1198,6 +1208,24 @@ export class View {
     }
   }
 
+  /** The cove's sea: deep blue-green water over its sea cells (soft-shored, as the swamp's pools), out to the horizon
+   *  beyond its north edge, with a band of foam and a pale turquoise over the shallows along the sand. */
+  private buildSea(c: Cave) {
+    for (const t of c.torches) { const p = this.pool(3, 0xffc070, 0.25); p.position.set(t.x, 0.05, t.z); this.caveBits.add(p); }
+    if (!c.lava.size) return;
+    const sh = shoreMask(c.lava), g = new THREE.PlaneGeometry(sh.w, sh.h); g.rotateX(-Math.PI / 2);
+    const at = (m: THREE.Mesh, y: number) => { m.position.set(sh.x + sh.w / 2, y, sh.z + sh.h / 2); m.renderOrder = y > 0.04 ? 2 : 1; this.caveBits.add(m); }; // (drawn after the zone's floor, whatever their distance)
+    // The shallows: pale turquoise over the sand along the water (its own mask, the sea's cells in it too so the two meet).
+    const sw = shoreMask(new Set([...c.water, ...c.lava])), gw = new THREE.PlaneGeometry(sw.w, sw.h); gw.rotateX(-Math.PI / 2);
+    const shallow = new THREE.Mesh(gw, new THREE.MeshBasicMaterial({ color: 0x7ed4cc, alphaMap: sw.water, transparent: true, opacity: 0.7, depthWrite: false }));
+    shallow.position.set(sw.x + sw.w / 2, 0.035, sw.z + sw.h / 2); shallow.renderOrder = 1; this.caveBits.add(shallow);
+    at(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x1f7a96, emissive: 0x0a3442, roughness: 0.15, metalness: 0.2, alphaMap: sh.water, transparent: true, depthWrite: false })), 0.05);
+    // The open sea, on past the zone's north edge (and a little round its corners).
+    const b = c.box, x0 = b.cx0 * CELL - 120, x1 = (b.cx1 + 1) * CELL + 120, zN = b.cz0 * CELL + 2;
+    const deep = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, 400).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x1f7a96, emissive: 0x0a3442, roughness: 0.15, metalness: 0.2 }));
+    deep.position.set((x0 + x1) / 2, 0.05, zN - 200); this.caveBits.add(deep);
+  }
+
   private buildDungeonBits(c: Cave) {
     const pool = (r: number, colour: number, opacity: number) => this.pool(r, colour, opacity);
     const flame = c.kind === 'crypt' ? 0x9fe0c8 : 0xffa040, glow = c.kind === 'crypt' ? 0x6ad0b0 : 0xff9a40; // the crypt's torches burn a ghostly green
@@ -1210,7 +1238,7 @@ export class View {
     if (c.kind === 'swamp') { this.buildSwamp(c); return; }
     if (c.kind === 'desert') { this.buildDesert(c, torch); return; }
     if (c.kind === 'snow') { this.buildSnow(c, torch); return; }
-    if (c.kind === 'peaks' || c.kind === 'haunted' || c.kind === 'plains' || c.kind === 'jungle') { this.buildWild(c, torch); return; }
+    if (c.kind === 'peaks' || c.kind === 'haunted' || c.kind === 'plains' || c.kind === 'jungle' || c.kind === 'cove') { this.buildWild(c, torch); return; }
     for (const t of c.torches) torch(t.x, t.z);
     // Daylight spilling in at the two ways in.
     for (const at of [c.start, c.end]) { const d = pool(3.2, 0xbcd4ff, 0.5); d.position.set(at.x, 0.05, at.z); this.caveBits.add(d); }

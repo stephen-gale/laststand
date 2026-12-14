@@ -52,6 +52,10 @@ const dino = n => `${process.env.DINOS ?? 'dinosaurs/glb'}/${n}.glb`;
 const DINO_COLOURS = { LightBrown: [0.55, 0.36, 0.18], Brown: [0.3, 0.15, 0.06], DarkBrown: [0.13, 0.06, 0.025], Black: [0.015, 0.015, 0.015], LightYellow: [0.72, 0.58, 0.3],
   Green: [0.12, 0.22, 0.06], LightGreen: [0.34, 0.48, 0.15], Red: [0.5, 0.06, 0.05], Purple: [0.22, 0.09, 0.24] };
 const DINO_OWN = { velociraptor: { Brown: [0.36, 0.12, 0.04], LightBrown: [0.7, 0.5, 0.28] }, trex: { Green: [0.16, 0.2, 0.06] }, apatosaurus: { Material: [0.42, 0.44, 0.3], Brown: [0.2, 0.26, 0.12] } };
+// Quaternius's Pirate Kit (CC0), on this repo's `models` branch as pirate_kit/ (self-contained glTF): point PIRATE at it.
+// The pirate cove's crew, the drowned, the tentacles and Captain Redgale (each with the weapon the kit gives them), and
+// its scenery as `pk_*`.
+const pk = n => `${process.env.PIRATE ?? 'pirate_kit'}/glTF/${n}.gltf`;
 const adv = n => `${ADV}/addons/kaykit_character_pack_adventures/Characters/gltf/${n}.glb`;
 const advAsset = n => `${ADV}/addons/kaykit_character_pack_adventures/Assets/gltf/${n}.gltf`;
 const skel = n => `${SKEL}/addons/kaykit_character_pack_skeletons/Characters/gltf/${n}.glb`;
@@ -122,6 +126,13 @@ const PROPS = {
   ...nats('sn_pine', 'PineTree_Snow', 5), sn_oak_1: nat('CommonTree_Snow_1'), sn_oak_3: nat('CommonTree_Snow_3'), sn_birch_1: nat('BirchTree_Snow_1'), sn_birch_2: nat('BirchTree_Snow_2'),
   sn_dead_1: nat('CommonTree_Dead_Snow_1'), sn_dead_3: nat('CommonTree_Dead_Snow_3'), ...nats('sn_rock', 'Rock_Snow', 4), ...nats('sn_bush', 'Bush_Snow', 2), sn_stump: nat('TreeStump_Snow'), sn_log: nat('WoodLog_Snow'),
   // The desert: cacti and dry grass (wheat).
+  // The pirate cove: palms, rocks and sea cliffs, shacks, jetties, ships, bones and a pirate's clutter.
+  pk_palm_1: pk('Environment_PalmTree_1'), pk_palm_2: pk('Environment_PalmTree_2'), pk_palm_3: pk('Environment_PalmTree_3'),
+  ...Object.fromEntries([1, 2, 3, 4, 5].map(k => [`pk_rock_${k}`, pk(`Environment_Rock_${k}`)])), pk_cliff_2: pk('Environment_Cliff2'), pk_cliff_3: pk('Environment_Cliff3'), pk_cliff_4: pk('Environment_Cliff4'),
+  pk_house_2: pk('Environment_House2'), pk_house_3: pk('Environment_House3'), pk_dock: pk('Environment_Dock'), pk_dock_broken: pk('Environment_Dock_Broken'), pk_dock_pole: pk('Environment_Dock_Pole'),
+  pk_ship_large: pk('Ship_Large'), pk_ship_small: pk('Ship_Small'), pk_bones: pk('Environment_LargeBones'), pk_skulls: pk('Environment_Skulls'),
+  pk_anchor: pk('Prop_Anchor'), pk_barrel: pk('Prop_Barrel'), pk_bomb: pk('Prop_Bomb'), pk_bucket: pk('Prop_Bucket'), pk_cannon: pk('Prop_Cannon'), pk_cannonball: pk('Prop_CannonBall'),
+  pk_chest: pk('Prop_Chest_Closed'), pk_chest_gold: pk('Prop_Chest_Gold'), pk_coins: pk('Prop_Coins'), pk_goldbag: pk('Prop_GoldBag'), pk_skull: pk('Prop_Skull'),
   ...crops('ds_cactus', 'Cactus', 4), ds_cactus_5: crop('Cactus_Crop'), ...crops('ds_grass', 'Wheat', 4), hw_pumpkin: hw('pumpkin_orange_jackolantern'), hw_pine_o: hw('tree_pine_orange_medium'), hw_pine_y: hw('tree_pine_yellow_medium'),
 };
 // The Forest Nature Pack: every model except the bare grass meshes and single-sided duplicates.
@@ -221,6 +232,12 @@ const MODELS = {
   ...Object.fromEntries([['v_chef', 'Chef_Male'], ['v_elder', 'OldClassy_Male'], ['v_lady', 'OldClassy_Female'], ['v_worker', 'Worker_Male'], ['v_workwoman', 'Worker_Female'],
     ['v_man', 'Casual_Male'], ['v_woman', 'Casual_Female'], ['v_lass', 'Casual2_Female'], ['v_guard', 'BlueSoldier_Male']].map(([k, n]) => [k, { src: raw(`char__${n}.gltf`), clips: ['Idle', 'Walk', 'Victory'] }])),
   // The dragon peaks' harpies: KayKit's Rogue rebuilt in Blender with wings, crest, tail and talons (scripts/blender/harpy.py).
+  // The pirate cove's (the Pirate Kit's characters, each with the weapon it comes with): corsairs (Anne, a double axe),
+  // finbacks (Sharky), reef brutes (Mako), drowned sailors and headless gunners (its two skeletons), the sea tentacle,
+  // and Captain Redgale (Captain Barbarossa, his parrot on his shoulder), grown big as the boss.
+  ...Object.fromEntries([['corsair', 'Anne'], ['finback', 'Sharky'], ['jawbrute', 'Mako'], ['drowned', 'Skeleton'], ['gunner', 'Skeleton_Headless'], ['redgale', 'Captain_Barbarossa']]
+    .map(([k, n]) => [k, { src: pk(`Characters_${n}`), clips: ['Idle', 'Run', 'Sword', 'Punch', 'HitReact', 'Death'], simplify: 0.5 }])),
+  tentacle: { src: pk('Characters_Tentacle'), clips: ['Tentacle_Idle', 'Tentacle_Attack', 'Tentacle_Poke'] },
   harpy: { src: mob('harpy'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The jungle's dinosaurs. They come out of FBX2glTF part metal and near black: matte, and coloured afresh by their
   // materials' names (each a little its own: rust raptors, an olive tyrannosaur, a purple-frilled triceratops). (The
@@ -274,6 +291,12 @@ for (const [key, src] of Object.entries(PROPS)) {
     for (const mesh of doc.getRoot().listMeshes()) for (const prim of mesh.listPrimitives()) prim.setAttribute('NORMAL', null);
     await MeshoptSimplifier.ready;
     await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: 0.45, error: 0.015 }));
+  }
+  // The Pirate Kit's bigger pieces are dense for a phone (a cliff is 20,000 triangles): simplified to under half.
+  if (key.startsWith('pk_')) {
+    await MeshoptSimplifier.ready;
+    const tris = doc.getRoot().listMeshes().flatMap(m => m.listPrimitives()).reduce((n, p) => n + (p.getIndices()?.getCount() ?? 0) / 3, 0);
+    if (tris > 2500) await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: tris > 15000 ? 0.25 : 0.45, error: 0.01 }));
   }
   const big = key.startsWith('mk_'); // (the MegaKit's trim sheets)
   await doc.transform(prune(), dedup(), weld(), textureCompress({ encoder: sharp, targetFormat: 'webp', resize: big ? [256, 256] : [512, 512], lossless: !big, quality: 80 }), prune());
@@ -332,6 +355,7 @@ for (const [key, m] of Object.entries(MODELS)) {
   }
   const missing = m.clips.filter(c => !kept.some(a => a.getName() === c));
   if (missing.length) throw new Error(`${key}: missing clips ${missing.join(', ')}`);
+  if (m.simplify) { await MeshoptSimplifier.ready; await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: m.simplify, error: 0.005 })); } // (the Pirate Kit's people: 10,000–15,000 triangles each)
   await doc.transform(resample(), prune(), dedup(), weld(),
     textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [512, 512], lossless: true }), prune());
   await doc.transform(meshopt({ encoder: MeshoptEncoder }));

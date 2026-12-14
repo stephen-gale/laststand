@@ -109,6 +109,8 @@ down.
   | Harpy Plumes | collect | 10 crimson plumes | the dragon peaks' harpies | 55% | 260 |
   | Sickle Claws | collect | 10 sickle claws | the jungle's velociraptors | 55% | 260 |
   | Stegosaur Plates | collect | 5 back plates | the jungle's stegosauruses | 70% | 260 |
+  | Stolen Doubloons | collect | 12 doubloons | the pirate cove's crews (corsairs, finbacks, reef brutes) | 50% | 260 |
+  | Ink from the Deep | collect | 5 ink sacs | the pirate cove's sea tentacles | 70% | 260 |
   | Thin the Rabble | slay | slay 15 goblins | goblins | every kill | 200 |
   | Wolves at the Door | slay | slay 10 wolves | wolves | every kill | 200 |
   | Lay Them to Rest | slay | slay 12 skeletons | the crypt's skeletons | every kill | 200 |
@@ -122,6 +124,7 @@ down.
   | Thin the Herd | slay | slay 4 bulls | the wild plains' bulls | every kill | 200 |
   | Drums in the Jungle | slay | slay 10 tribesmen | the jungle's tribesmen | every kill | 200 |
   | Clever Girls | slay | slay 12 velociraptors | the jungle's velociraptors | every kill | 200 |
+  | Back to the Deep | slay | lay 10 drowned to rest | the pirate cove's drowned sailors and headless gunners | every kill | 200 |
   | Ogre Hunt | slay | slay 2 ogres | the forest's ogres | every kill | 200 |
   | The Chieftain | boss | defeat him in his lair | the forest's ruins | — | 320 |
   | The Hollow King | boss | defeat him in his lair | the cave's far room | — | 320 |
@@ -131,6 +134,7 @@ down.
   | The Rime Fiend | boss | defeat him in his lair | the snowfields' far room | — | 320 |
   | The Ember Wyrm | boss | defeat him in his lair | the dragon peaks' far quarter | — | 320 |
   | The Hollow Hag | boss | defeat her in her lair | the haunted woods' far quarter | — | 320 |
+  | Captain Redgale | boss | defeat him in his lair (by his hoard) | the pirate cove's far quarter | — | 320 |
   | Old Thunderhoof | boss | defeat him in his lair | the wild plains' far quarter | — | 320 |
   | The Witch Doctor | boss | defeat him in his lair | the jungle's far room | — | 320 |
 
@@ -182,8 +186,8 @@ down.
 ## The world: zones
 - **Zones**, each its own map, laid out afresh every run from the run's seed (each zone's seed is the run's plus its
   place in the list times 2²⁴, `zoneSeed` in `src/engine/world.ts`): **Gloomwood** (the forest, with the town) and a
-  zone for each biome: the wild plains, cave, swamp, crypt, desert, haunted woods, jungle, snowfields and dragon peaks
-  (the pirate cove is next, `docs/pirate-plan.md`). Each is the same size: **7 × 6 chunks** of 64 m (448 × 384 m).
+  zone for each biome: the wild plains, cave, swamp, crypt, desert, haunted woods, jungle, snowfields, dragon peaks and
+  pirate cove (a new zone goes on the end of `ZONES`, so the others' seeds don't change). Each is the same size: **7 × 6 chunks** of 64 m (448 × 384 m).
   **Only the zone you're in is laid out in the view and drawn**; the others are only worked out (camps, no scenery) to
   pick quests.
 - **The flight master**: one in town, near the gate you start by (a gold **wing** over his head, a flag of the town's
@@ -197,7 +201,7 @@ down.
   (`src/engine/names.ts`: 20 for the forest, 12 for each biome; the town has its own 24), shuffled, never the same name
   twice in a run. Gloomwood's name is its first stretch's. Walking into somewhere new (a few steps in), or landing in a
   zone, brings up its name with what kind of place it is under it (Forest, Cave, Crypt, Swamp, Desert, Snowfields,
-  Dragon Peaks, Haunted Woods, Wild Plains, Jungle, Town).
+  Dragon Peaks, Haunted Woods, Wild Plains, Jungle, Pirate Cove, Town).
 - **Rolling ground** (`src/ui/terrain.ts`), only for show: the forest rises and falls in gentle hills and hollows (up to
   about 8 m from top to bottom, new every run), easing down over 12 m to the town and the areas, which stay flat. The
   rules stay on the flat: walking, reach and range ignore the hills.
@@ -258,11 +262,11 @@ down.
   camp and they give up, walk home and heal. An untouched camp goes back to sleep when you're **64 m** away. A cleared
   camp comes back **45 s** later, once you're 52 m away (out of sight).
 
-## The biomes' zones: the cave, the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild plains and the jungle
+## The biomes' zones: the cave, the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild plains, the jungle and the pirate cove
 - Each is a zone of its own: the whole 7 × 6 grid one walled-in box of its ground. In the cave, crypt, swamp,
   snowfields and jungle, **a room in every chunk** (6–9 cells wide, 5–8 deep), joined by winding tunnels two cells (8 m)
   wide: a random spanning tree over the chunks, and about one in four of the other links too, so there are loops. The
-  desert, dragon peaks, haunted woods and wild plains are **open ground** instead (as below), two camps to each chunk.
+  desert, dragon peaks, haunted woods, wild plains and pirate cove are **open ground** instead (as below), two camps to each chunk.
 - **Camps**: one in each room, two in a room of 48 cells or more; none within 22 m of the flight point. They grow
   harder with the walk from the flight point: four tiers over the walk to the furthest camp. **The boss's lair** is the
   room (or chunk) the longest walk from it. **Four shrines**, one of each kind, in rooms of their own (more than 40 m'
@@ -298,6 +302,19 @@ down.
 - **The wild plains** (open ground): bright grass under a high sun, ringed by oaks, birches and boulders, with the odd
   tree or boulder to walk round, bushes, flowers and grass. Wild animals only, each in its own herd or pack: woolhorns
   (with the bulls that graze among them), bulls, wolves, stags and foxes. No lights at its ways in: open country.
+- **The pirate cove** (open ground; Quaternius's Pirate Kit): pale sand under a bright tropical sun and a pale sea haze.
+  **The sea** runs all along its north edge (a wavy shore 5–9 cells deep, the open sea drawn on to the horizon beyond)
+  and reaches in as inlets and lagoons (about 50, 8–19 cells each, none within 18 m of the flight point; whatever they'd
+  cut off is sea too): you can't walk on it. The sand along the water is **the shallows** (walkable, a pale turquoise).
+  Walled by palms, rocks and sea cliffs (low rocks and palms on the side facing the camera, palms and rocks at the
+  sides, tall palms and cliffs to the north), with big bones and skull heaps to walk round, and barrels, chests,
+  buckets, bombs, cannonballs, anchors and skulls on the sand. **Shacks** stand behind about half the pirates' camps (each
+  takes a cell, solid, never one that would cut anything off), a cannon, barrels and chests by them; up to five
+  **jetties** run out over the sea, a ship moored off the first and boats drawn up by the others; and the captain's
+  hoard (a chest of gold, a bag and coins) stands in his lair. Corsair crews and finback gangs (a reef brute leading
+  the later ones), the drowned (sailors and headless gunners), and **sea tentacles**: their camps are moved out to the
+  nearest shallows (14 m from any other camp, 26 m from the flight point), where they reach up and stay put. Its boss
+  is Captain Redgale. Its music is the desert's for now.
 - **The jungle** (rooms and tunnels, as the cave): a mossy floor in a steamy green shade, walled by palms, bamboo,
   willows and bushes, with flowers, ferns, mushrooms, vines, skull totems and pots, and torches. Tribesmen's war
   parties, shrikebills, armabees and monkrooses; and **dinosaurs** (Quaternius's animated dinosaurs): herds of
@@ -706,6 +723,13 @@ Stalker's pieces glow faintly. The Knight's helm is always closed and the Archer
 | Triceratops | 340 | 20 | 1.15 s | 5 | The jungle's: a hard horn butt; leaves you be until its herd is hit. Can't be interrupted |
 | Stegosaurus | 330 | 18 | 1.2 s | 5 | The jungle's: a wide sweep of its spiked tail; leaves you be until its herd is hit. Can't be interrupted |
 | Apatosaurus | 680 | 30 | 1.5 s | 10 | The jungle's: enormous and slow, a crushing stamp; leaves you be until its herd is hit. Can't be interrupted |
+| Corsair | 115 | 9 | 0.85 s | 2 | The pirate cove's: axe-women in crews. Hitting it interrupts it |
+| Finback | 90 | 7 | 0.75 s | 2 | The pirate cove's: shark-folk deckhands, quick, in gangs, a cutlass. Hitting it interrupts it |
+| Reef Brute | 390 | 22 | 1.25 s | 5 | The pirate cove's heavy: a hulking shark-man with a cleaver, leading the later crews. Can't be interrupted |
+| Drowned Sailor | 120 | 9 | 0.9 s | 2 | The pirate cove's: skeletons with daggers. Hitting it interrupts it |
+| Headless Gunner | 110 | 14 | 1 s | 3 | The pirate cove's: a headless skeleton that keeps about 9 m away and lobs lit bombs |
+| Sea Tentacle | 300 | 18 | 1.15 s | 4 | The pirate cove's: rooted in the shallows (never moves, can't be pushed or knocked back; you go to it), a long, sweeping slap (3.4 m). Sinks back under when it dies. Can't be interrupted |
+| Captain Redgale | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |
 | The Ember Wyrm | 1550 | 36 | 1.6 s | 60 | The dragon peaks' boss: the hardest hitter, a huge, wide bite. Can't be interrupted |
 | The Hollow Hag | 1050 | 20 | 0.9 s | 60 | The haunted woods' boss: keeps about 8 m away and throws fire quickly. Can't be interrupted |
 | Old Thunderhoof | 1350 | 30 | 1.2 s | 60 | The wild plains' boss: a great bull that charges in from far off, often. Can't be interrupted |

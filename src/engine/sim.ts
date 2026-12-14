@@ -956,7 +956,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
     case 'idle':
       // Waiting at camp until you come close, pacing about its spot (a boss waits still in his lair).
       if (s.phase === 'fight' && dist < CAMP.aggro && !PASSIVE.includes(e.type)) { aggroCamp(s, e.camp, false); e.wander = undefined; break; } // (wild things that leave you be don't)
-      if (e.camp === 0 || isBoss(e.type)) break;
+      if (e.camp === 0 || isBoss(e.type) || d.rooted) break; // (a tentacle stays where it reaches up)
       if (e.wander) {
         const g = sub(e.wander, e.pos), gl = len(g);
         if (gl < 0.15) { let r: number; [r, s.seed] = rand(s.seed); e.wander = undefined; e.t = WANDER.wait + r * WANDER.waitMore; break; }
@@ -1096,13 +1096,17 @@ function separate(s: State) {
     const a = bodies[i], ra = ENEMIES[a.type].radius;
     for (let j = i + 1; j < bodies.length; j++) {
       const b = bodies[j], d = sub(b.pos, a.pos), dist = len(d) || 0.01, min = ra + ENEMIES[b.type].radius;
-      if (dist < min) { const push = (min - dist) / 2; a.pos.x -= d.x / dist * push; a.pos.z -= d.z / dist * push; b.pos.x += d.x / dist * push; b.pos.z += d.z / dist * push; }
+      if (dist < min) {
+        // (Something rooted doesn't budge: the other takes the whole push.)
+        const ka = ENEMIES[a.type].rooted ? 0 : ENEMIES[b.type].rooted ? 1 : 0.5, push = min - dist;
+        a.pos.x -= d.x / dist * push * ka; a.pos.z -= d.z / dist * push * ka; b.pos.x += d.x / dist * push * (1 - ka); b.pos.z += d.z / dist * push * (1 - ka);
+      }
     }
     const p = s.player, d = sub(a.pos, p.pos), dist = len(d) || 0.01, min = ra + PLAYER.radius;
     if (dist < min && p.action.kind !== 'charge') {
-      const push = min - dist;
-      a.pos.x += d.x / dist * push * 0.75; a.pos.z += d.z / dist * push * 0.75;
-      p.pos.x -= d.x / dist * push * 0.25; p.pos.z -= d.z / dist * push * 0.25;
+      const push = min - dist, k = ENEMIES[a.type].rooted ? 0 : 0.75;
+      a.pos.x += d.x / dist * push * k; a.pos.z += d.z / dist * push * k;
+      p.pos.x -= d.x / dist * push * (1 - k); p.pos.z -= d.z / dist * push * (1 - k);
     }
   }
 }

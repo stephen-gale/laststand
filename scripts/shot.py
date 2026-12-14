@@ -102,7 +102,7 @@ with sync_playwright() as p:
     # The zones: fly to each from the flight master; where you land, then a room (or a stretch of open ground) inside.
     def fly(k):
         pg.evaluate(f"__fly('{k}')"); pg.wait_for_timeout(4500)
-    for k in ['cave', 'crypt', 'swamp', 'desert', 'snow', 'peaks', 'plains']:
+    for k in ['cave', 'crypt', 'swamp', 'desert', 'snow', 'peaks', 'plains', 'cove']:
         fly(k); pg.screenshot(path=f'shots/{k}-landing.png')
         q = pg.evaluate("__zone().dungeons[0].rooms[8]")
         pg.evaluate(f"__tp({(q['x'] + q['w'] / 2) * 4}, {(q['z'] + q['h']) * 4 - 2})"); pg.wait_for_timeout(1800); pg.screenshot(path=f'shots/{k}.png')
@@ -112,6 +112,14 @@ with sync_playwright() as p:
             pg.evaluate("__set(s => { s.enemies = []; for (const c of s.camps) c.status = 'dormant'; })")
             pg.evaluate(f"__tp({cc['x']}, {cc['z'] + 12})"); pg.wait_for_timeout(1500); pg.screenshot(path='shots/crypt-lying.png')
             pg.evaluate(f"__tp({cc['x']}, {cc['z'] + 8})"); pg.wait_for_timeout(1100); pg.screenshot(path='shots/crypt-awaken.png')
+        if k == 'cove':
+            # A pirates' camp by its shack, a tentacle camp in the shallows, a jetty and the ship moored off the shore.
+            for name, js in [('cove-crew', "__zone().camps.find(c => c.enemies.includes('corsair'))"), ('cove-tentacles', "__zone().camps.find(c => c.enemies.includes('tentacle'))"),
+                             ('cove-drowned', "__zone().camps.find(c => c.enemies.includes('gunner'))"), ('cove-jetty', "[...__zone().siteCells.values()].flat().find(p => p.kind === 'pk_ship_large')")]:
+                c = pg.evaluate(js)
+                if not c: continue
+                dz = 30 if name == 'cove-jetty' else 9
+                pg.evaluate(f"__tp({c['x']}, {c['z'] + dz})"); pg.wait_for_timeout(2200); pg.screenshot(path=f'shots/{name}.png')
     fl = pg.evaluate("__zone().flight.at"); pg.evaluate(f"__tp({fl['x']}, {fl['z'] + 2})"); pg.wait_for_timeout(600)
     pg.evaluate(f"__fly('forest')"); pg.wait_for_timeout(4500); pg.screenshot(path='shots/flown-home.png')
     # The bosses, one to each kind of ground, in a line.

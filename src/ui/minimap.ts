@@ -24,6 +24,7 @@ const AREA: Record<string, { open: string; shut: string }> = {
   haunted: { open: '#5c5468', shut: '#1c1824' },
   plains: { open: '#9cb468', shut: '#3e4e2a' },
   jungle: { open: '#4e6e38', shut: '#14240f' },
+  cove: { open: '#e0cc94', shut: '#6a7a40' },
 };
 
 export class MiniMap {
@@ -59,8 +60,10 @@ export class MiniMap {
       for (const k of d.open) {
         const [cx, cz] = k.split(',').map(Number);
         const [px, py] = at(cx * CELL, cz * CELL);
-        g.fillStyle = d.water.has(k) ? '#3f6878' : c.open; g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5);
+        g.fillStyle = d.water.has(k) ? (d.kind === 'cove' ? '#8ccfc8' : '#3f6878') : c.open; g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5);
       }
+      // (The cove's sea.)
+      if (d.kind === 'cove') for (const k of d.lava) { const [cx, cz] = k.split(',').map(Number), [px, py] = at(cx * CELL, cz * CELL); g.fillStyle = '#2a7a94'; g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5); }
     }
     // Ridges of rock between forest chunks.
     g.strokeStyle = RIDGE; g.lineWidth = 3; g.lineCap = 'round';
