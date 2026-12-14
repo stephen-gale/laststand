@@ -246,7 +246,7 @@ const MODELS = {
   // Doomcaller (the warlock: robe, skull staff, shadow bolts).
   orc: { src: mob('orc'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   orccaster: { src: mob('orc_caster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
-  // Gloomwood's night elves: KayKit's Rogue (the Nightwood Sentinel) and Knight (the Fangcaller) rebuilt in Blender with
+  // Moonwood's night elves: KayKit's Rogue (the Nightwood Sentinel) and hooded Rogue (the Nightwood Druid) rebuilt in Blender with
   // long ears, violet skin and their kit (scripts/blender/nightelf.py, nightelf_druid.py).
   nightelf: { src: mob('nightelf'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Death_A'] },
   nightelfdruid: { src: mob('nightelfdruid'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },

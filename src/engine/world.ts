@@ -278,7 +278,7 @@ const SAVANNA_TIERS: EnemyType[][][] = [
 ];
 
 // Moonwood (Steve, 2026-12-14: a zone of its own for the night elves, after WoW's Ashenvale and Darkshore): Nightwood
-// sentinel patrols, fangcaller circles, and war bands of both, more and bigger further in; and its wildlife, each kind
+// sentinel patrols, druid circles, and war bands of both, more and bigger further in; and its wildlife, each kind
 // on its own: deer (stags) in herds and foxes that leave you be until hit, and wolf packs that don't.
 const MOONWOOD_TIERS: EnemyType[][][] = [
   [['nightelf', 'nightelf'], ['nightelf', 'nightelf', 'nightelfdruid'], ['nightelfdruid', 'nightelfdruid'], ['stag', 'stag', 'stag'], ['fox', 'fox', 'fox'], ['wolf', 'wolf', 'wolf']],

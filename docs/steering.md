@@ -260,10 +260,10 @@
   `slim_body` then `ground_head` (in CHARACTERS), violet skin, teal hair with a long tail down her back, glowing silver
   eyes (`nightelf_glow`), long swept ears, a silver breastplate with a gold crescent, great swept pauldrons with violet
   fins, a plated belt skirt, violet striped leggings and lacquered gauntlets and greaves, a crescent glaive
-  (`1H_Melee_Attack_Slice_Diagonal`). **The Nightwood Fangcaller** (`nightelf_druid.py`): KayKit's Knight (a man, as the
-  references' druids), the same kit of ears and builders (`nelfkit.py`), bare violet arms, green hair in swept spikes,
-  snakeskin leather (ochre and violet), fanged pauldrons (his cobra hood taken off: Steve, the hair poked through it), a fang necklace, a lightning orb
-  (`nightelfdruid_glow`), the `lightning` shot. Both drawn the knight's height (1.9 m; Steve).
+  (`1H_Melee_Attack_Slice_Diagonal`). **The Nightwood Druid** (`nightelf_druid.py`; Steve: like WoW's druids): KayKit's hooded Rogue, the same
+  kit of ears and builders (`nelfkit.py`), long green hair falling from the hood, a brown hooded robe with a skirt of
+  panels to the ankles, a leaf-green sash, a leafy staff with a glowing seed (`nightelfdruid_glow`; eyes
+  `nightelfdruid_eye_glow`), the `lightning` shot. Both drawn the knight's height (1.9 m; Steve).
   In Moonwood, their own zone (Steve's choice: `moonwood`, open ground, violet groves carved like the red canyons' mesas, `mw_*` ALIAS scenery; boss the Night Warden = the sentinel drawn 3.8 m; Break the Watch slay quest);
   Moonsilver Sigils quest; Moonfall achievement family. Brief and census (39 wiki images): `mobs/nightelf/` on the models
   branch. Highborne ghost, cultist, druid of the claw, fang lord, Highborne summoner and Silverwing elite rows to do.

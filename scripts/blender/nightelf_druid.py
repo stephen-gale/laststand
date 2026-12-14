@@ -1,18 +1,18 @@
-# Builds the Nightwood Fangcaller (the night elves' caster, a druid of a serpent cult; models/nightelfdruid source
-# GLB) in Blender, headless, from KayKit's Knight: his rig, head, body, arms and legs, and every one of the Adventurers'
-# animations, kept; his helmet, cape, swords and shields set aside. (A man's build, so the Knight and not the
-# Sentinel's Rogue: the night elves' druids in the references are men. The ears and part builders are shared with
-# the Sentinel through scripts/blender/nelfkit.py.) The shared slim body and head, then: violet skin, bare arms, green
-# hair swept back in long spikes, glowing silver eyes, long ears; serpent-scale leather (ochre with violet diamonds)
-# for the vest and trousers, scaled pauldrons, a fang necklace, a hanging
-# loincloth, and a crackling orb of lightning in his right hand (a glow material, nightelfdruid_glow).
+# Builds the Nightwood Druid (the night elves' caster, as the druids of Classic WoW; models/nightelfdruid source GLB) in
+# Blender, headless, from KayKit's hooded Rogue: her rig, hooded head, body, arms, legs and cloak, and every one of the
+# Adventurers' animations, kept; her crossbows, knives and throwable set aside. (Steve, 2026-12-14: the casters look
+# like WoW druids: long green hair and a brown hooded robe. The ears and part builders are shared with the Sentinel
+# through scripts/blender/nelfkit.py.) The shared slim body and head, then: violet skin, glowing silver eyes, long ears
+# out through the hood, long green hair falling from the hood over the chest, a brown hooded robe with a long skirt
+# of panels to the ankles and a leaf-green sash, and a gnarled wooden staff crowned with leaves round a glowing green
+# seed (a glow material, nightelfdruid_glow).
 #
 #   python scripts/blender/nightelf_druid.py <KayKit Adventurers dir> <out dir>
 #
 # Writes <out>/nightelfdruid.glb, <out>/nightelfdruid.blend and <out>/nightelfdruid_texture.png.
 import bpy, math, sys, os
 import numpy as np
-from mathutils import Vector
+from mathutils import Vector, Matrix
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from head import ground_head
 from body import slim_body
@@ -21,118 +21,105 @@ from nelfkit import V, rgb, ss, load, set_aside, Atlas, Part, blade, tube, shell
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 ADV, OUT = args[0], args[1]
 os.makedirs(OUT, exist_ok=True)
-SRC = f'{ADV}/addons/kaykit_character_pack_adventures/Characters/gltf/Knight.glb'
-P = 'Fangcaller'
+SRC = f'{ADV}/addons/kaykit_character_pack_adventures/Characters/gltf/Rogue_Hooded.glb'
+P = 'Druid'
 
 rig = load(SRC, f'{P}_Rig')
-set_aside(['Knight_Helmet', 'Knight_Cape', '1H_Sword', '1H_Sword_Offhand', '2H_Sword', 'Badge_Shield', 'Rectangle_Shield',
-           'Round_Shield', 'Spike_Shield', 'Icosphere'])
-for a in ['Head', 'Body', 'ArmLeft', 'ArmRight', 'LegLeft', 'LegRight']:
-    bpy.data.objects[f'Knight_{a}'].name = f'{P}_{a}'
+set_aside(['1H_Crossbow', '2H_Crossbow', 'Knife', 'Knife_Offhand', 'Throwable', 'Icosphere'])
+for a, b in [('Rogue_Head_Hooded', 'Head'), ('Rogue_Body', 'Body'), ('Rogue_ArmLeft', 'ArmLeft'), ('Rogue_ArmRight', 'ArmRight'),
+             ('Rogue_LegLeft', 'LegLeft'), ('Rogue_LegRight', 'LegRight'), ('Rogue_Cape', 'Cloak')]:
+    bpy.data.objects[a].name = f'{P}_{b}'
 
-def remap(obj, frm, to):
-    """Move an object's faces from one atlas swatch to another (their UVs shifted by whole swatches)."""
-    uvl = obj.data.uv_layers.active
-    du, dv = (to[1] - frm[1]) / 8, (frm[0] - to[0]) / 4
-    for p in obj.data.polygons:
-        us = [uvl.data[i].uv for i in p.loop_indices]
-        cu, cv = sum(x[0] for x in us) / len(us), sum(x[1] for x in us) / len(us)
-        if int(cu * 8) == frm[1] and 3 - int(cv * 4) == frm[0]:
-            for i in p.loop_indices: uvl.data[i].uv = (uvl.data[i].uv[0] + du, uvl.data[i].uv[1] + dv)
-
-# ---- The texture: the Knight's atlas, repainted ----
-A = Atlas('knight_texture')
-SKIN_D, SKIN_L = rgb(78, 62, 146), rgb(178, 160, 232)       # violet skin, a little bluer than the Sentinel's
-HAIR_D, HAIR_L = rgb(20, 78, 34), rgb(120, 214, 96)         # green hair
-OCHRE_D, OCHRE_L = rgb(120, 78, 18), rgb(236, 192, 76)      # serpent leather: ochre...
-SCALE = rgb(86, 40, 130)                                     # ...with violet diamonds
-LEATHER_D, LEATHER_L = rgb(34, 18, 50), rgb(104, 70, 136)
-BONE_D, BONE_L = rgb(150, 136, 110), rgb(250, 244, 222)
+# ---- The texture: the Rogue's atlas, repainted ----
+A = Atlas('rogue_texture', seed=5)
+SKIN_D, SKIN_L = rgb(86, 64, 148), rgb(188, 166, 234)       # violet skin
+HAIR_D, HAIR_L = rgb(18, 84, 36), rgb(120, 220, 96)         # long green hair
+BROWN_D, BROWN, BROWN_L = rgb(46, 28, 16), rgb(104, 66, 36), rgb(160, 112, 66)
+LEAF_D, LEAF_L = rgb(30, 74, 24), rgb(116, 170, 60)
 A.recolour((0, 0), SKIN_D, SKIN_L)
 A.recolour((0, 1), HAIR_D, HAIR_L)
-A.recolour((0, 2), rgb(16, 20, 30), rgb(50, 60, 70))
-def serpent(rc, diamonds=5, dark=1.0, across=1):
-    """Snakeskin leather: ochre, a row of violet diamonds down the middle, small scales banded across."""
-    v, u = A.grid()
-    col = OCHRE_D[None, None] * (1 - ss(0, 0.9, v)[..., None]) + OCHRE_L[None, None] * ss(0, 0.9, v)[..., None]
-    dy = np.abs(((v * diamonds) % 1) - 0.5) * 2; dx = np.abs(((u * across) % 1) - 0.5) * 2
-    dia = 1 - ss(0.62, 0.72, dx + dy * 0.6)
-    col = col * (1 - dia[..., None]) + SCALE[None, None] * (0.8 + 0.4 * v)[..., None] * dia[..., None]
-    sc = ss(0.75, 0.95, np.abs(((v * diamonds * 4) % 1) - 0.5) * 2)
-    col = col * (1 - 0.18 * sc[..., None]) * (1 - 0.3 * ss(0.8, 1, dx))[..., None]
-    A.put(rc, col * dark * A.blotch(amt=0.04)[..., None])
-serpent((0, 3), diamonds=12, across=3)                                              # the Knight's plate: vest and trousers of serpent leather
-for rc in [(0, 4), (0, 6), (0, 7), (1, 0), (1, 1)]: A.recolour(rc, LEATHER_D, LEATHER_L)  # trims, cuffs, belt: dark leather
-A.recolour((1, 7), LEATHER_D * 0.8, LEATHER_L * 0.8)         # boots
-A.metal((1, 2), rgb(120, 76, 22), rgb(246, 206, 110))        # buckle: gold
-S_ARMSKIN, S_HOOD, S_HOODIN, S_FANG, S_SPIKE, S_TRIMGOLD = (2, 0), (2, 1), (2, 2), (2, 3), (2, 4), (2, 5)
-A.recolour(S_ARMSKIN, SKIN_D, SKIN_L)                        # (the arms' plate swatch moved here: bare arms)
-serpent(S_HOOD, diamonds=3)
-A.recolour(S_HOODIN, LEATHER_D, SCALE * 1.2)
+A.recolour((0, 2), rgb(14, 20, 14), rgb(50, 60, 50))
+A.metal((0, 3), rgb(96, 62, 20), rgb(220, 176, 96))          # buckles: bronze
+A.recolour((0, 5), LEAF_D, LEAF_L)                           # straps: a leaf-green sash
+A.recolour((0, 6), LEAF_D, LEAF_L)
+A.recolour((1, 0), BROWN_D, BROWN_L)                         # tunic: the robe
+A.recolour((1, 1), BROWN_D * 0.8, BROWN * 1.05)              # hood and cloak: darker brown
+A.recolour((1, 7), BROWN_D * 0.7, BROWN * 0.8)               # trousers (under the robe)
+A.recolour((2, 3), rgb(30, 20, 14), rgb(92, 62, 40))         # boots: dark leather
+A.recolour((2, 5), SKIN_D, SKIN_L)                           # gloves: bare violet hands
+S_ROBE, S_HAIRS, S_WOOD, S_LEAF, S_EAR = (2, 0), (2, 1), (2, 2), (2, 4), (2, 6)
 v, u = A.grid()
-A.put(S_FANG, BONE_D[None, None] * (1 - ss(0, 0.8, v)[..., None]) + BONE_L[None, None] * ss(0, 0.8, v)[..., None])
-A.put(S_SPIKE, (HAIR_D[None, None] * (1 - ss(0, 0.8, v)[..., None]) + HAIR_L[None, None] * ss(0, 0.8, v)[..., None]) * (1 - 0.3 * ss(0.6, 1, np.abs(u - 0.5) * 2))[..., None])
-A.metal(S_TRIMGOLD, rgb(120, 76, 22), rgb(246, 206, 110))
-mat = bpy.data.materials['knight_texture']; mat.name = 'nightelfdruid'
-for side in ('ArmLeft', 'ArmRight'): remap(bpy.data.objects[f'{P}_{side}'], (0, 3), S_ARMSKIN)
+d = np.abs(u - 0.5) * 2
+# the robe's panels: brown, darker at the edges and the hem, a leaf-green band near the hem
+col = BROWN_D[None, None] * (1 - ss(0, 0.8, v)[..., None]) + BROWN_L[None, None] * ss(0, 0.8, v)[..., None]
+band = ss(0.08, 0.12, v) * (1 - ss(0.18, 0.22, v))
+col = col * (1 - band[..., None]) + (LEAF_L * 0.9)[None, None] * band[..., None]
+col = col * (1 - 0.35 * ss(0.7, 1, d))[..., None]
+A.put(S_ROBE, col * A.blotch(amt=0.05)[..., None])
+# hair strands: green, darker at the roots and the edges, a sheen down the middle
+col = HAIR_D[None, None] * (1 - ss(0, 0.7, v)[..., None]) + HAIR_L[None, None] * ss(0, 0.7, v)[..., None]
+col = col * (1 - 0.3 * ss(0.5, 1, d))[..., None] + 0.12 * (1 - ss(0, 0.15, np.abs(u - 0.4)))[..., None]
+A.put(S_HAIRS, col)
+# gnarled wood, banded
+col = rgb(48, 30, 18)[None, None] * (1 - ss(0, 1, u)[..., None]) + rgb(124, 86, 50)[None, None] * ss(0, 1, u)[..., None]
+col = col * (0.8 + 0.2 * np.sin(v * 40 + u * 6))[..., None]
+A.put(S_WOOD, col)
+col = LEAF_D[None, None] * (1 - ss(0, 0.8, v)[..., None]) + LEAF_L[None, None] * ss(0, 0.8, v)[..., None]
+A.put(S_LEAF, col * (1 - 0.3 * ss(0.6, 1, d))[..., None])
+col = SKIN_D[None, None] * (1 - ss(0, 0.6, v)[..., None]) + SKIN_L[None, None] * ss(0, 0.6, v)[..., None]
+A.put(S_EAR, col * (1 - 0.35 * (1 - ss(0.1, 0.5, d)))[..., None])
+mat = bpy.data.materials['rogue_texture']; mat.name = 'nightelfdruid'
 A.save('nightelfdruid_texture', f'{OUT}/nightelfdruid_texture.png', mat)
 
-glow = glow_material('nightelfdruid_glow', (0.72, 0.85, 1.0), 4.0)
+# Glowing silver eyes (the head's eye swatch moved to a glow material of their own), and a green glow for the seed.
+eyes = glow_material('nightelfdruid_eye_glow', (0.82, 0.9, 1.0), 2.0)
+glow = glow_material('nightelfdruid_glow', (0.55, 1.0, 0.45), 4.0)
 head = bpy.data.objects[f'{P}_Head']
-head.data.materials.append(glow)
+head.data.materials.append(eyes)
 uvl = head.data.uv_layers.active
 for p in head.data.polygons:
     us = [uvl.data[i].uv for i in p.loop_indices]
     if 2 / 8 <= sum(x[0] for x in us) / len(us) < 3 / 8 and sum(x[1] for x in us) / len(us) >= 0.75: p.material_index = 1
 
-# ---- New parts (rest pose) ----
+# ---- New parts (rest pose: T-pose, Z up, facing -Y) ----
 ears = Part(f'{P}_Ear_L', rig, mat)
-ear(ears, (0, 0), (0.42, 0.06, 1.7), 1, length=0.85, width=0.28, up=0.6, back=0.55)
+ear(ears, S_EAR, (0.44, 0.04, 1.66), 1, length=0.85, width=0.27, up=0.6, back=0.45)
 ears.build(); ears.build(mirror=True)
 
-# Hair: long green spikes swept back off the crown and down the nape.
-hr = Part(f'{P}_Hair', rig, mat)
-for i, (x, z, L, up) in enumerate([(0, 2.2, 0.8, 0.5), (0.2, 2.12, 0.7, 0.3), (-0.2, 2.12, 0.7, 0.3), (0.32, 1.95, 0.6, 0.0),
-                                   (-0.32, 1.95, 0.6, 0.0), (0.1, 1.8, 0.7, -0.4), (-0.1, 1.8, 0.7, -0.4)]):
-    D = V(x * 0.6, 1, up)
-    blade(hr, S_SPIKE, (x, 0.2, z), D, V(1, 0, 0), L, 0.3, t=0.12, bones={'head': 1.0}, bend=V(0, 0.05, -0.2),
-          profile=(1.0, 1.0, 0.8, 0.45, 0.0))
-hr.build()
+# Long hair: two thick locks from inside the hood's opening down over the chest to the waist.
+hr = Part(f'{P}_Hair_L', rig, mat)
+W = [{'head': 1.0}] * 6 + [{'head': 0.5, 'chest': 0.5}] * 6 + [{'chest': 1.0}] * 6 + [{'chest': 0.6, 'spine': 0.4}] * 6 + [{'spine': 1.0}]
+tube(hr, S_HAIRS, [(0.36, -0.2, 1.72), (0.38, -0.3, 1.45), (0.3, -0.38, 1.2), (0.24, -0.4, 1.0), (0.2, -0.38, 0.86)],
+     [0.12, 0.13, 0.11, 0.08, 0.0], W, sides=6, flat=0.5, up=V(0, 1, 0))
+hr.build(); hr.build(mirror=True)
 
-# Scaled pauldrons: a dome of serpent leather on each shoulder, a fang jutting from it.
-pd = Part(f'{P}_Pauldron_L', rig, mat)
-UA = {'upperarm.l': 1.0}
-shell(pd, S_HOOD, (0.34, 0, 1.15), (0.22, 0.22, 0.15), UA, lat=(-20, 90), lon=(0, 360), seg=(4, 10), thick=0.03)
-tube(pd, S_TRIMGOLD, [(0.34 + 0.23 * math.cos(math.radians(a)), 0.23 * math.sin(math.radians(a)), 1.1) for a in range(0, 361, 36)], [0.03] * 11, UA, sides=5)
-blade(pd, S_FANG, (0.42, 0, 1.28), V(0.6, 0, 1), V(0, 1, 0), 0.3, 0.14, t=0.08, bones=UA, bend=V(0.1, 0, -0.06))
-pd.build(); pd.build(mirror=True)
+# The robe's skirt: overlapping panels from the waist to the ankles, each swinging with the leg on its side.
+sk = Part(f'{P}_Robe', rig, mat)
+for i in range(12):
+    a = 2 * math.pi * (i + 0.5) / 12; rad = V(math.sin(a), -math.cos(a), 0)
+    side = rad.x
+    bone = {'upperleg.l': 0.7, 'hips': 0.3} if side > 0.35 else {'upperleg.r': 0.7, 'hips': 0.3} if side < -0.35 else {'hips': 1.0}
+    blade(sk, S_ROBE, tuple(V(0, 0, 0.72) + V(rad.x * 0.36, rad.y * 0.32, 0)), rad * 0.28 + V(0, 0, -1), rad.cross(V(0, 0, 1)),
+          0.66, 0.34, t=0.04, bones=bone, bend=rad * 0.06, profile=(1.0, 1.0, 1.0, 1.0, 0.0), stations=(0, 0.3, 0.6, 0.97))
+sk.build()
 
-# A necklace of serpent fangs.
-nk = Part(f'{P}_Necklace', rig, mat)
-tube(nk, S_TRIMGOLD, [(0.3 * math.cos(math.radians(a)), 0.27 * math.sin(math.radians(a)), 1.25 - 0.06 * max(0, -math.sin(math.radians(a)))) for a in range(0, 361, 30)],
-     [0.025] * 13, {'chest': 1.0}, sides=5)
-for a in range(220, 330, 22):
-    r = math.radians(a)
-    blade(nk, S_FANG, (0.31 * math.cos(r), 0.29 * math.sin(r), 1.2), V(0, -0.2, -1), V(1, 0, 0), 0.16, 0.06, t=0.05,
-          bones={'chest': 1.0}, bend=V(0, 0.04, 0))
-nk.build()
-
-# A loincloth, front and back, hanging from the belt.
-lc = Part(f'{P}_Loincloth', rig, mat)
-for y in (-1, 1):
-    blade(lc, S_HOOD, (0, y * 0.36, 0.64), V(0, y * 0.15, -1), V(1, 0, 0), 0.42, 0.34, t=0.03, bones={'hips': 1.0},
-          bend=V(0, y * 0.05, 0), profile=(1.0, 1.0, 0.95, 0.8, 0.0))
-lc.build()
-
-# The lightning orb in his right hand (forward of the fist, as the KayKit weapons sit), with jagged sparks off it.
-HX, HZ = -0.883, 1.049
-orb = Part(f'{P}_Orb', rig, glow)
-shell(orb, (3, 0), (HX, -0.16, HZ), (0.13, 0.13, 0.13), {'hand.r': 1.0}, lat=(-90, 90), lon=(0, 360), seg=(5, 8), thick=0.0)
+# The staff (right hand): gnarled wood, the crook twisting into a cage
+# of leaves round a glowing green seed.
+HS = rig.matrix_world @ rig.data.bones['handslot.r'].matrix_local
+SM = HS  # (along the hand slot, as KayKit's own staves lie: the head forward of the fist in the rest pose, so the clips hold it as the Mage holds hers)
+def sp(y, x=0.0, z=0.0): return tuple(SM @ Vector((x, y, z)))
+RH = {'hand.r': 1.0}
+st = Part(f'{P}_Staff', rig, mat)
+tube(st, S_WOOD, [sp(-0.8), sp(-0.3, 0.02), sp(0.2, -0.02), sp(0.7, 0.03), sp(1.0, -0.02), sp(1.15, 0.08), sp(1.28, 0.02), sp(1.32, -0.08)],
+     [0.035, 0.038, 0.036, 0.038, 0.042, 0.036, 0.028, 0.0], RH, sides=6)
+AX = SM.to_3x3() @ V(0, 1, 0)
 for k in range(6):
-    a = 2 * math.pi * k / 6; d = V(math.cos(a), 0.3 * math.sin(2 * a), math.sin(a))
-    blade(orb, (3, 0), tuple(V(HX, -0.16, HZ) + d * 0.1), d, V(0, 1, 0), 0.2, 0.06, t=0.03, bones={'hand.r': 1.0},
-          bend=d.cross(V(0, 1, 0)) * 0.3)
-orb.build()
+    a = 2 * math.pi * k / 6; o = SM.to_3x3() @ V(math.cos(a), 0, math.sin(a))
+    blade(st, S_LEAF, sp(1.02), AX * 0.6 + o, o.cross(AX), 0.28, 0.13, t=0.03, bones=RH, bend=AX * 0.08)
+st.build()
+seed = Part(f'{P}_Seed', rig, glow)
+shell(seed, (3, 0), sp(1.14), (0.09, 0.09, 0.09), RH, lat=(-90, 90), lon=(0, 360), seg=(5, 8), thick=0.0)
+seed.build()
 
 meshes = [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith(P) and not o.hide_render]
 slim_body(rig, meshes)
