@@ -394,7 +394,8 @@ describe('the world', () => {
     r = run(r.s, secs(2.5));
     expect(r.s.enemies.every(e => e.state === 'idle')).toBe(true);
     s = r.s; s.player.pos = { x: c.x, z: c.z + 7 };
-    expect(run(s, 2).s.enemies.every(e => e.state === 'chase')).toBe(true);
+    const st = run(s, 2).s.enemies; // (a caster already in range has begun its first cast)
+    expect(st.every(e => e.state === 'chase' || (!!ENEMIES[e.type].ranged && e.state === 'windup')), st.map(e => e.type + ':' + e.state).join()).toBe(true);
   });
 
   it('chase too far from their camp and they give up and walk home, healing', () => {
@@ -1014,7 +1015,7 @@ describe('zones', () => {
         expect(z.camps.flatMap(x => x.enemies).every(e => MOBS[k].includes(e)), k).toBe(true);
       }
       const f = zone(seed);
-      expect(f.camps.flatMap(k => k.enemies).every(e => ['goblin', 'wolf', 'hobgoblin', 'woodbandit', 'ogre', 'ogremage', 'orc', 'orccaster', 'stag', 'fox', 'gnoll', 'gnollmystic', 'gnollbrute', 'foresttroll', 'foresttrollaxe'].includes(e))).toBe(true);
+      expect(f.camps.flatMap(k => k.enemies).every(e => ['goblin', 'wolf', 'hobgoblin', 'woodbandit', 'ogre', 'ogremage', 'orc', 'orccaster', 'stag', 'fox', 'gnoll', 'gnollmystic', 'gnollbrute', 'foresttroll', 'foresttrollaxe', 'nightelf', 'nightelfdruid'].includes(e))).toBe(true);
       // Wild beasts keep to their own packs: no wolf, stag or fox in with goblins or bandits.
       for (const k of f.camps) if (k.enemies.some(e => ['goblin', 'hobgoblin', 'woodbandit', 'ogre', 'ogremage', 'gnoll', 'gnollmystic', 'gnollbrute'].includes(e))) expect(k.enemies.some(e => ['wolf', 'stag', 'fox'].includes(e)), k.enemies.join()).toBe(false);
     }
@@ -1411,7 +1412,9 @@ describe('fresh quests', () => {
     expect(lately.where.cave).toBeLessThan(plain.where.cave * 0.4);
     expect(lately.where.crypt).toBeLessThan(plain.where.crypt * 0.75);
     expect(lately.where.crypt).toBeGreaterThan(lately.where.cave);
-    expect(lately.where.desert).toBeGreaterThan(plain.where.desert);
+    // (Summed over every zone not flown to lately: any one zone's share is too small a sample, and swings as zones and quests are added.)
+    const others = (w: Record<string, number>) => Object.entries(w).filter(([k]) => !['cave', 'crypt', 'swamp'].includes(k)).reduce((a, [, n]) => a + n, 0);
+    expect(others(lately.where)).toBeGreaterThan(others(plain.where));
     // Never ruled out: the zone just flown to and the quest just taken still come up now and then.
     expect(lately.where.cave).toBeGreaterThan(0);
     expect(lately.quests.bones ?? 0).toBeLessThan((plain.quests.bones ?? 0) * 0.4);

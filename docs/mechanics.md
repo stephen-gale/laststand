@@ -108,6 +108,7 @@ the band's bottom up to five above it.
   | Ooze Samples | collect | 10 ooze samples | oozes (the swamp's or the cave's) | 60% | 260 |
   | Quillback Quills | collect | 10 barbed quills | the red canyons' quillbacks (tuskers and earthcallers) | 60% | 260 |
   | Candle Stubs | collect | 10 candle stubs | the cave's kobolds (diggers and rockcallers) | 60% | 260 |
+  | Moonsilver Sigils | collect | 10 moonsilver sigils | Gloomwood's night elves (sentinels and fangcallers) | 55% | 260 |
   | Gnoll Manes | collect | 10 mane tufts | Gloomwood's gnolls (scavengers, spirithowlers and maulers) | 55% | 260 |
   | Mushnub Caps | collect | 10 mushnub caps | the cave's mushnubs (either kind) | 60% | 260 |
   | Troll Tusks | collect | 10 troll tusks | trolls (the jungle's Vinefang, the forest's Mossjaw, the desert's Dustmane) | 55% | 260 |
@@ -278,7 +279,7 @@ the band's bottom up to five above it.
   the chunk is from the start along the paths: goblins, woodland bandits, gnoll scavengers, foxes, wolves and stags near
   the start, then hobgoblins, orc warbands (orc grunts and a doomcaller, with the wolves they keep) and gnoll packs with a spirithowler, then
   ogres (an ogre bruiser takes the place of two hobgoblins, an ogre twinmage with him in one camp) and gnoll packs led by a mauler; from the second tier on, Mossjaw
-  troll war bands (headhunters and axe throwers).
+  troll war bands (headhunters and axe throwers) and Nightwood night elf bands (sentinels with a fangcaller or two).
   Wild beasts keep to their own packs (wolf packs, stag herds, foxes), never mixed in with goblins or bandits. Shrines go in four forest chunks
   without a landmark, by the node, on the side away from its camps.
 - **Landmarks:** four forest chunks (not the town's or the ruins') each have one, a kind to each, as one of their
@@ -774,6 +775,8 @@ items and levels counted before achievements came in count towards them. Defined
 | Gnoll Scavenger | 110 | 10 | 0.85 s | 2 | The forest's: hunched hyena-men with a crude cleaver, in packs of their own; an overhead chop (1.5 m). Hitting it interrupts it |
 | Gnoll Spirithowler | 95 | 13 | 1 s | 3 | The gnolls' shamans, in the later packs: hooded and feathered, keep about 9 m back and call down bolts of lightning. Hitting it interrupts it |
 | Gnoll Mauler | 280 | 19 | 1.15 s | 5 | The gnolls' brutes, leading the later packs: bigger, in spiked iron, a two-handed maul brought down hard (2 m). Can't be interrupted |
+| Nightwood Sentinel | 150 | 12 | 0.85 s | 4 | The forest's night elves, in bands of their own from the second tier on: tall and quick, silver-plated, a crescent glaive swept down across (1.8 m). Hitting it interrupts it |
+| Nightwood Fangcaller | 110 | 14 | 1 s | 4 | The night elves' druids, of a serpent cult, with the sentinels: keep about 9 m back and call down bolts of lightning. Hitting it interrupts it |
 | Stag | 190 | 15 | 1.05 s | 4 | The forest's wild beasts, in herds of their own: fast, a hard antler charge. Can't be interrupted |
 | Fox | 50 | 4 | 0.6 s | 1 | The forest's: quick and weak, in skulks of their own near the start. Hitting it interrupts it |
 | Dune Raptor | 90 | 7 | 0.65 s | 2 | The desert's and the red canyons': very fast biters, in packs. Hitting it interrupts it |

@@ -242,6 +242,19 @@
   `orc_caster_glow` orb and shadowflame; a new `shadow` shot (violet). Extras still to do (mobs.csv): warlord
   (elite plate), shaman, assassin, tracker (spear), berserker (two-handed). Brief and census: `mobs/orc/` on models.
 
+## Night elf (2026-12-14)
+- **The Nightwood Sentinel** (`scripts/blender/nightelf.py`): KayKit's Rogue (cape, crossbows, knives set aside),
+  `slim_body` then `ground_head` (in CHARACTERS), violet skin, teal hair with a long tail down her back, glowing silver
+  eyes (`nightelf_glow`), long swept ears, a silver breastplate with a gold crescent, great swept pauldrons with violet
+  fins, a plated belt skirt, violet striped leggings and lacquered gauntlets and greaves, a crescent glaive
+  (`1H_Melee_Attack_Slice_Diagonal`). **The Nightwood Fangcaller** (`nightelf_druid.py`): KayKit's Knight (a man, as the
+  references' druids), the same kit of ears and builders (`nelfkit.py`), bare violet arms, green hair in swept spikes,
+  snakeskin leather (ochre and violet), a cobra-hood mantle, fanged pauldrons, a fang necklace, a lightning orb
+  (`nightelfdruid_glow`), the `lightning` shot. Both drawn taller than the knight (2.5 m; night elves are 7 to 8 feet).
+  Bands in Gloomwood from the second tier on for now (Steve was offered a night-forest zone of their own, Moonwood);
+  Moonsilver Sigils quest; Moonfall achievement family. Brief and census (39 wiki images): `mobs/nightelf/` on the models
+  branch. Highborne ghost, cultist, druid of the claw, fang lord, Highborne summoner and Silverwing elite rows to do.
+
 ## Gravebound (Forsaken, 2026-12-14)
 - **Gravebound Warden** and **Gravebound Plaguebrewer** (`scripts/blender/forsaken.py <kk> <out> warden|brewer`): the
   free risen dead of Classic's undead race (our own name: the game avoids Blizzard's proper nouns, as with the

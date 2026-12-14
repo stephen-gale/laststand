@@ -246,6 +246,10 @@ const MODELS = {
   // Doomcaller (the warlock: robe, skull staff, shadow bolts).
   orc: { src: mob('orc'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   orccaster: { src: mob('orc_caster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  // Gloomwood's night elves: KayKit's Rogue (the Nightwood Sentinel) and Knight (the Fangcaller) rebuilt in Blender with
+  // long ears, violet skin and their kit (scripts/blender/nightelf.py, nightelf_druid.py).
+  nightelf: { src: mob('nightelf'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Death_A'] },
+  nightelfdruid: { src: mob('nightelfdruid'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   gnoll: { src: mob('gnoll'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   gnollmystic: { src: mob('gnoll_mystic'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // The haunted woods' gravebound: the risen dead on KayKit's rig, one script for both (scripts/blender/forsaken.py): the
