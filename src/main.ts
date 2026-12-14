@@ -279,21 +279,25 @@ async function start() {
   const questXp = (q: QuestDef) => { const ql = questLevel(state.runLevel); return Math.round(q.xp * mobScale(ql).xp * xpFor(ql, state.level, true)); };
   /** Inputs from the HUD, handed to the next tick: a giver spoken to, the Hearthstone used, a zone to fly to. */
   let pendingTalk: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null;
-  /** Each zone's name this run, and the line under it ("Scaldspire · Dragon Peaks"). */
+  /** Each zone's name this run; quests and the flight master's list lead with its kind ("Dragon Peaks"). */
   const zoneName = (k: ZoneKind) => zone(zoneSeed(state.worldSeed, k)).name;
-  const whereLine = (k: ZoneKind) => `${zoneName(k)} · ${BIOME_LABEL[k]}`;
+  const whereLine = (k: ZoneKind) => BIOME_LABEL[k]; // (the zone's kind: its made-up name means nothing till you've been)
   /** The flight master's list: every other zone, those your quests need marked with the quest sword. */
   const openFlight = () => {
     const here = hereKind(state), need = new Set(state.givers.filter(g => g.status === 'taken').map(g => g.where));
     if (state.givers.some(g => g.status === 'done')) need.add('forest'); // (one to hand in, in town)
     paused = true;
     questCard.innerHTML = `<div class="card flight"><button class="x" aria-label="Close">×</button><p class="kind">Flight master</p><h2>Where to?</h2>`
-      + ZONES.filter(k => k !== here).map(k => `<button class="zone${need.has(k) ? ' need' : ''}" data-zone="${k}"><b>${zoneName(k)}</b><span>${k === 'forest' ? 'Forest · Town' : BIOME_LABEL[k]}</span></button>`).join('') + '</div>';
-    questCard.hidden = false;
+      + ZONES.filter(k => k !== here).map(k => `<button class="zone${need.has(k) ? ' need' : ''}" data-zone="${k}"><b>${BIOME_LABEL[k]}</b><span>${k === 'forest' ? `${zoneName(k)} · Town` : zoneName(k)}</span></button>`).join('') + '</div>';
+    questCard.hidden = false; cardAt = performance.now();
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
     for (const b of questCard.querySelectorAll<HTMLElement>('[data-zone]')) b.addEventListener('click', () => { pendingFly = b.dataset.zone as ZoneKind; sfx.pick(); closeQuest(); });
     sfx.learn();
   };
+  // The tap that opens a card ends on its pointerup, and the browser's click comes just after, onto whatever button the
+  // card has put under the finger (a zone on the flight master's list, flying you off unasked): swallow clicks for a moment.
+  let cardAt = 0;
+  questCard.addEventListener('click', e => { if (performance.now() - cardAt < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
   const closeQuest = () => { questCard.hidden = true; paused = false; last = performance.now(); };
   /** A quest's card: what it asks (and how far along, if taken) and its reward; by its giver, Accept or Complete Quest. */
   const openQuest = (k: number, byGiver: boolean) => {
@@ -303,7 +307,7 @@ async function start() {
     questCard.innerHTML = `<div class="card"><button class="x" aria-label="Close">×</button><p class="kind">${g.status === 'done' ? 'Quest complete' : 'Quest'}</p><h2>${q.name}</h2>`
       + `<p>${askLine(q)}</p><p class="where">${whereLine(g.where)}</p>${g.status !== 'offer' ? `<p class="prog${g.status === 'done' ? ' done' : ''}">${goalLine(q, g.have)}</p>` : ''}`
       + `<p class="reward">Reward: <b>${questXp(q)} XP</b> and an item</p><button class="ok">${act || 'OK'}</button></div>`;
-    questCard.hidden = false;
+    questCard.hidden = false; cardAt = performance.now();
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
     questCard.querySelector('.ok')!.addEventListener('click', () => { if (act) pendingTalk = k; else sfx.pick(); closeQuest(); });
     sfx.learn();
@@ -918,7 +922,7 @@ async function start() {
               setTimeout(() => { keepRun(); void pushNow(); }, 0); // (once this tick's state is in)
               showBanner('Quest complete', `+${e.xp} XP`);
             }
-            if (e.type === 'questAccept') { const q = questDef(state, e.id), g = state.givers[e.giver]; showBanner(q.name, `${askLine(q)} · ${zoneName(g.where)}`); setTimeout(keepRun, 0); }
+            if (e.type === 'questAccept') { const q = questDef(state, e.id), g = state.givers[e.giver]; showBanner(q.name, `${askLine(q)} · ${BIOME_LABEL[g.where]}`); setTimeout(keepRun, 0); }
             if (e.type === 'questReady') { const q = questDef(state, e.id); showBanner(q.kind === 'boss' ? `${bossName(lastBoss)} slain!` : q.name, 'Objectives complete'); }
             if (e.type === 'hearth' && !e.on) { castbar.classList.add('stopped'); castbar.querySelector('span')!.textContent = 'Interrupted'; setTimeout(() => { castbar.classList.remove('stopped'); castbar.querySelector('span')!.textContent = 'Hearthstone'; }, 900); }
             if (e.type === 'flew') {

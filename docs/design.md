@@ -91,6 +91,7 @@ Charge and Overpower are WoW's ability names; rename them if this follows the he
 | Date | Decision |
 |---|---|
 | 2026-12-14 | **Dinosaurs** (Quaternius's animated dinosaurs, CC0, from Steve's Drive) live in the jungle (Claude's call: a lost-world jungle, no new zone): parasaurolophus, triceratops, stegosaurus and apatosaurus herds leave you be until attacked (yellow names); velociraptor packs and the tyrannosaur hunt you (red). Quests: Sickle Claws, Stegosaur Plates, Clever Girls |
+| 2026-12-14 | A quest names its zone by kind ("Dragon Peaks"), not its made-up name, which means nothing to a player till they've been there |
 | 2026-12-14 | Target-frame names as WoW's: red for hostile mobs, yellow for gentle wild animals |
 | 2026-12-14 | **The pirate cove**, a zone of its own (the eleventh), built from Quaternius's Pirate Kit: sand, the sea along its north edge and in lagoons, shallows, palms, sea cliffs, shacks, jetties and a moored ship. Corsairs, finbacks, reef brutes, drowned sailors, headless gunners (bombs from range) and sea tentacles rooted in the shallows; Captain Redgale its boss. Quests: Stolen Doubloons, Ink from the Deep, Back to the Deep and Captain Redgale. |
 | 2026-12-14 | Gentle wild animals (foxes, stags, woolhorns) don't attack unless attacked: they ignore you until you hit one of their camp. Aggressive ones (wolves, bulls, and bears when they come) still attack unprovoked |
