@@ -78,7 +78,7 @@ ${details(r)}</details>`;
 /** The whole page, from the CSV's text. */
 export function renderMobsPage(csvText) {
   const fams = families(parseCsv(csvText));
-  // Core forms (Form "core": chosen per family, often one melee and one caster but not always) and single-form mobs make the checklist;
+  // Core forms (Form "core": chosen per family by what was commonplace and iconic in Classic WoW, often one melee and one caster) and single-form mobs make the checklist;
   // Form "extra" rows are optional variants, kept for browsing under "More variants" and never holding a mob back.
   const extra = r => /^extra/i.test(r.Form || '');
   const core = fams.flatMap(f => f.forms.filter(r => !extra(r)));
