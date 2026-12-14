@@ -355,7 +355,7 @@ export const ENEMY_NAMES: Record<EnemyType, string> = { rat: 'Rat', spider: 'Cav
   snowling: 'Snowling', icewolf: 'Ice Wolf', raider: 'Frost Raider', yeti: 'Yeti', sporeking: 'The Hollow King', lich: 'The Lich', bogtyrant: 'The Bog Tyrant', sandreaver: 'The Sand Reaver', rimefiend: 'The Rime Fiend',
   orc: 'Orc Warrior', stag: 'Stag', fox: 'Fox', raptor: 'Dune Raptor', ooze: 'Bog Ooze', spikeooze: 'Spiked Ooze', mushnub: 'Mushnub', mushbrute: 'Grown Mushnub', mirefin: 'Mirefin', ghost: 'Ghost', wraith: 'Wraith',
   whelp: 'Dragon Whelp', drake: 'Drake', golemling: 'Cinderling', golem: 'Cinder Golem', witch: 'Hedge Witch', bull: 'Wild Bull', strider: 'Woolhorn', armabee: 'Armabee', tribal: 'Jungle Tribesman', monkroose: 'Monkroose', birb: 'Shrikebill',
-  wyrm: 'The Ember Wyrm', hag: 'The Hollow Hag', thunderhoof: 'Old Thunderhoof', witchdoctor: 'The Witch Doctor', harpy: 'Harpy', naga: 'Naga Tidewarden', nagacaster: 'Naga Tidecaller', kobold: 'Kobold Digger', rockcaller: 'Kobold Rockcaller', harpycaster: 'Harpy Stormcaller', drakonid: 'Drakonid Broodguard',
+  wyrm: 'The Ember Wyrm', hag: 'The Hollow Hag', thunderhoof: 'Old Thunderhoof', witchdoctor: 'The Witch Doctor', harpy: 'Harpy Raider', naga: 'Naga Tidewarden', nagacaster: 'Naga Tidecaller', kobold: 'Kobold Digger', rockcaller: 'Kobold Rockcaller', harpycaster: 'Harpy Stormcaller', drakonid: 'Drakonid Broodguard',
   velociraptor: 'Velociraptor', trex: 'Tyrannosaur', triceratops: 'Triceratops', stegosaurus: 'Stegosaurus', parasaurolophus: 'Parasaurolophus', apatosaurus: 'Apatosaurus',
   corsair: 'Corsair', finback: 'Finback', jawbrute: 'Reef Brute', drowned: 'Drowned Sailor', gunner: 'Headless Gunner', tentacle: 'Sea Tentacle', redgale: 'Captain Redgale' };
 

@@ -10,7 +10,7 @@ describe('mob list page', () => {
     for (const r of rows) expect(r.Status, r['Mob family']).toMatch(/^(done|have \(basic\)|to do)$/);
   });
   it('puts variants under their mob', () => {
-    const kobold = families(parseCsv(csv)).find(f => f.mob['Mob family'] === 'Kobold');
+    const kobold = families(parseCsv(csv)).find(f => f.mob['Mob family'] === 'Kobold (digger)');
     expect(kobold?.variants.map(v => v['Mob family'])).toContain('Kobold (taskmaster)');
   });
   it('renders a page', () => {

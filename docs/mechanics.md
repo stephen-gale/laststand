@@ -756,7 +756,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Ghost | 100 | 9 | 0.9 s | 2 | The crypt's: drifting spirits, a cold touch. Hitting it interrupts it |
 | Wraith | 220 | 16 | 1.1 s | 4 | The crypt's: a flying skull wreathed in spirit, a hard butt. Can't be interrupted |
 | Dragon Whelp | 85 | 11 | 0.95 s | 3 | The dragon peaks': small dragons that keep about 8 m away and spit fire |
-| Harpy | 120 | 10 | 0.85 s | 2 | The dragon peaks': winged women in flocks, a wide two-winged swipe. Hitting it interrupts it |
+| Harpy Raider | 120 | 10 | 0.85 s | 2 | The dragon peaks': winged women in flocks, a wide two-winged swipe. Hitting it interrupts it |
 | Harpy Stormcaller | 105 | 14 | 1 s | 3 | The harpies' casters: keeps about 9 m back among the flock and throws bolts of lightning |
 | Drake | 400 | 23 | 1.25 s | 5 | The dragon peaks' heavy: a hard, wide bite. Can't be interrupted |
 | Drakonid Broodguard | 300 | 19 | 1.15 s | 5 | The dragon peaks': hulking dragonkin in pairs and threes further in, a wide glaive cut. Can't be interrupted |
