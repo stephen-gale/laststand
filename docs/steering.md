@@ -433,6 +433,9 @@
   applied as rest with the leg IK kept); the pack's head cut away and a new one built in the Head bone's frame
   (`hp(s, x, z)`, scaled by HK), lower jaw on a new `Jaw` bone (+X opens it) keyed into every clip; a Hit clip added.
   Clips renamed Idle, Walk, Run, Jump, Bite, Death, Hit.
+- Head (v3, after Steve's "low poly, budget"): skull and jaw are fused ellipsoid blobs in the head frame (cranium,
+  snout, brows, nasal ridge, jaw muscles, chin, throat), voxel-remeshed, smoothed, cut at the mouth line and decimated
+  (~3.3k + 1.7k tris); body subdivided once with creased claws. About 12.8k tris in all.
 - Texture: masks (part id, gradient/belly, stripes from a Wave texture on object coordinates) and occlusion baked in
   Cycles, palettes painted on them in numpy, saved at 512 px in 96 flat colours (lossless webp went from 330 KB to
   85 KB). Palettes: `raptor` (violet), `raptor-jungle` (TINTS for the velociraptor), variants a (blood red) and b
