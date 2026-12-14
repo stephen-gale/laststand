@@ -235,7 +235,7 @@ const SNOW_TIERS: EnemyType[][][] = [
   [['gnome', 'gnome', 'radguard', 'radguard', 'sparkwright', 'sparkwright'], ['bear', 'bear', 'bear'], ['yeti', 'yeti', 'yeti'], ['yeti', 'yeti', 'yeti'], ['bear', 'bear', 'bear', 'bear'], ['gnome', 'gnome', 'gnome', 'gnome', 'gnome', 'radguard'], ['radguard', 'radguard', 'radguard', 'sparkwright'], ['gnome', 'gnome', 'gnome', 'gnome', 'sparkwright', 'sparkwright']],
 ];
 // The desert: vulture flocks (rocs among them further in), bandit gangs, pricklings among the cacti, thornhulks, Dustmane troll
-// war parties (headhunters with a hexer or two), and Sandsting Scorpids in twos, threes and fours; Sandhive silithid swarms (drones, stingers over them, a reaver leading the bigger ones from the second tier on); Sandgale air elementals in twos and threes from the second tier on.
+// war parties (headhunters with a hexer or two), and Sandsting Scorpids in twos, threes and fours; Sandhive silithid swarms (drones, stingers over them, a reaver leading the bigger ones from the second tier on); Dustwhirl air elementals in twos and threes from the second tier on.
 const DESERT_TIERS: EnemyType[][][] = [
   [['bandit', 'bandit', 'bandit'], ['scorpid', 'scorpid'], ['vulture', 'vulture', 'vulture'], ['bandit', 'bandit', 'bandit', 'bandit'], ['scorpid', 'scorpid', 'scorpid'], ['silithid', 'silithid', 'silithid'], ['silithidwasp', 'silithidwasp', 'silithid']],
   [['bandit', 'bandit', 'bandit', 'bandit'], ['sandtroll', 'sandtroll', 'sandtroll'], ['sandtroll', 'sandtroll', 'sandtrollhexer'], ['scorpid', 'scorpid', 'scorpid'], ['vulture', 'vulture', 'vulture', 'vulture'], ['airelemental', 'airelemental'], ['bandit', 'bandit', 'bandit', 'bandit', 'bandit'], ['silithid', 'silithid', 'silithid', 'silithidwasp'], ['silithidreaver', 'silithid', 'silithid']],
@@ -284,7 +284,7 @@ const JUNGLE_TIERS: EnemyType[][][] = [
 // bands (tuskers, earthcallers among the later ones), harpy flocks (raiders, a stormcaller or two among them) up
 // among the crags, and Blackmane tauren (hornbreakers, a spiritcaller among the later ones, as Classic's Grimtotem), and packs of light brown
 // canyon wolves (Steve, 2026-12-14: as the Barrens' prairie wolves), and Crystalback Basilisks in twos to fours (as the basilisks of
-// the Badlands, Blasted Lands and Desolace), Cliffwing Chimaeras on the wing (one, then two or three, as Stonetalon's), and wind serpents in twos and threes (Galefang Serpents, an Elder Skycoil among
+// the Badlands, Blasted Lands and Desolace), Cliffwing Chimaeras on the wing (one, then two or three, as Stonetalon's), and wind serpents in twos and threes (Windfang Serpents, an Elder Skycoil among
 // the later ones, as the cloud serpents of Thousand Needles and Stonetalon), more and bigger further in. (The grazers and the centaurs keep to the grassy wild plains.)
 // Ashback Kodo herds (2026-12-14, Steve: WoW-style kodos; the Barrens' and Desolace's kodos): two to four, placid until hit.
 const SAVANNA_TIERS: EnemyType[][][] = [
