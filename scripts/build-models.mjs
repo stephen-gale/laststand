@@ -213,6 +213,9 @@ const MODELS = {
   // The raptors (scripts/blender/raptor.py): Quaternius's velociraptor stood up and rebuilt the old world's way (a big
   // horned head with a gaping jaw, feathers, beads, wraps, sickle claws, stripes); violet for the red canyons, its
   // jungle palette (raptor-jungle) swapped in for the jungle's velociraptors (TINTS in src/ui/models.ts).
+  // The desert's carrion birds (scripts/blender/vulture.py): a vulture on a rig of its own, hovering on huge wings, a bald
+  // red head over a cream ruff, long banded legs; its roc palette (vulture-roc) swapped in for the rocs (TINTS).
+  vulture: { src: mob('vulture'), clips: ['Idle', 'Fly', 'Rake', 'Hit', 'Death'], tints: ['vulture-roc'] },
   raptor: { src: mob('raptor'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'], tints: ['raptor-jungle'] },
   ooze: { src: raw('blob__GreenBlob.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
   spikeooze: { src: raw('blob__GreenSpikyBlob.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },

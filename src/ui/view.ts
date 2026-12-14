@@ -207,6 +207,8 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   centaurbrute: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.75 },
   naga: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   // (The dinosaurs have no flinch of their own: they hold their idle.)
+  vulture: { idle: 'Idle', run: 'Fly', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1 }, // (always on the wing: hovering, or leaning into its flight)
+  roc: { idle: 'Idle', run: 'Fly', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.8 },
   velociraptor: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.8 }, // (the raptor's model, jungle colours)
   trex: { idle: 'TRex_Idle', run: 'TRex_Run', hurt: 'TRex_Idle', stun: 'TRex_Idle', death: 'TRex_Death', runScale: 0.7 },
   triceratops: { idle: 'Triceratops_Idle', run: 'Triceratops_Run', hurt: 'Triceratops_Idle', stun: 'Triceratops_Idle', death: 'Triceratops_Death', runScale: 0.8 },

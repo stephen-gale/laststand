@@ -139,6 +139,7 @@ the band's bottom up to five above it.
   | Black Pearls | collect | 8 black pearls | the pirate cove's naga (tidewardens and tidecallers) | 50% | 260 |
   | Frog Legs | collect | 10 frog legs | the swamp's frogs | 65% | 260 |
   | Thornhulk Heartwood | collect | 6 heartwood | the desert's thornhulks | 60% | 260 |
+  | Carrion Feathers | collect | 10 carrion feathers | the desert's carrion birds (vultures and rocs) | 55% | 260 |
   | Frost Tufts | collect | 10 frost tufts | the snowfields' snowlings | 65% | 260 |
   | Dusty Pelts | collect | 8 canyon wolf pelts | the red canyons' canyon wolves | 50% | 260 |
   | Red Fox Brushes | collect | 4 fox brushes | Moonwood's foxes | 70% | 260 |
@@ -167,6 +168,7 @@ the band's bottom up to five above it.
   | Trouble in the Dens | slay | slay 12 furbolgs | Moonwood's furbolgs | every kill | 200 |
   | Break the Watch | slay | slay 12 night elves | Moonwood's night elves (sentinels and druids) | every kill | 200 |
   | Clip Their Wings | slay | slay 12 harpies | the red canyons' harpies (raiders and stormcallers) | every kill | 200 |
+  | Clear the Skies | slay | slay 12 carrion birds | the desert's vultures and rocs | every kill | 200 |
   | Ogre Hunt | slay | slay 2 ogres | the forest's ogres (bruisers and twinmages) | every kill | 200 |
   | Yeti Hunt | slay | slay 6 yetis | the snowfields' yetis | every kill | 200 |
   | Gnomes Gone Bad | slay | slay 12 leper gnomes | the snowfields' leper gnomes | every kill | 200 |
@@ -416,7 +418,7 @@ the band's bottom up to five above it.
   swinging scrappers, then radguards in rad suits and a sparkwright or two, as outside a fallen gnome city in Classic).
 - **The desert**: open sand under a hard sun and a pale dusty haze, walled by sandstone boulders and cacti (low rocks
   and dry grass on the side facing the camera, tall cacti and big boulders to the north), with dry grass, small cacti,
-  bleached bones and pebbles, the bandits' crates, barrels and weapon stands, and braziers. Bandits, pricklings, thornhulks and, from the second tier on, Dustmane troll war parties (its raptors moved to the red canyons) (headhunters with a hexer or two). **The swamp**: open mud and water among thickets of willows and palms, walled by jungle (low
+  bleached bones and pebbles, the bandits' crates, barrels and weapon stands, and braziers. Vulture flocks hovering over the sand (a Sunscorch Roc or two among them from the third tier on), bandits, pricklings, thornhulks and, from the second tier on, Dustmane troll war parties (its raptors moved to the red canyons) (headhunters with a hexer or two). **The swamp**: open mud and water among thickets of willows and palms, walled by jungle (low
   berry bushes and reeds on the side facing the camera, bamboo and bushes at the sides, palms and tall bamboo to the
   north), with shallow pools of murky water you can wade through (about half the open ground; never by the flight point or round a camp), reeds round
   the water, grass, flowers, vines and mushrooms on the mud, now and then a cauldron or pots, and glowing toadstools; a dim green haze under a dull sky.
@@ -857,6 +859,8 @@ items and levels counted before achievements came in count towards them. Defined
 | Dune Bandit | 95 | 8 | 0.8 s | 2 | The desert's: the Redmask Cutthroat in sun-bleached sand and rust, quick, in gangs, a short sword. Hitting it interrupts it |
 | Prickling | 60 | 5 | 0.65 s | 1 | The desert's: a small biting cactus. Hitting it interrupts it |
 | Thornhulk | 330 | 20 | 1.2 s | 5 | The desert's heavy: a hulking cactus with a slow punch. Can't be interrupted |
+| Sandscour Vulture | 90 | 8 | 0.75 s | 2 | The desert's carrion birds, in flocks: always on the wing, hovering on huge black wings, a bald red head over a cream ruff, long red legs; it rears up, then swoops in and rakes with its talons (1.6 m). Hitting it interrupts it |
+| Sunscorch Roc | 280 | 17 | 1 s | 5 | The vulture drawn half as big again in crimson, from the third tier on, among the vulture flocks: a heavier, wider rake (2.1 m). Can't be interrupted |
 | Goblin Bruiser | 360 | 22 | 1.25 s | 5 | The goblins' heavy, the crew's hired muscle: drawn bigger, in spiked iron pauldrons and a breastplate, a spiked mace and a buckler. Can't be interrupted |
 | Redmask Cutthroat | 95 | 8 | 0.8 s | 2 | The forest's outlaws: a red cloth mask over the lower face, a brown leather jerkin, studded pauldrons, a broad short sword; quick, in gangs. Hitting it interrupts it |
 | Redmask Firebrand | 90 | 13 | 1 s | 3 | The outlaws' renegade fire mages, with the cutthroats from the second tier on and at the mill: a crimson robe with a black panel, the red mask, a staff holding an ember; keep about 9 m back and throw fireballs. Hitting it interrupts it |

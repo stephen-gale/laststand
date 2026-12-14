@@ -467,3 +467,19 @@
   (`satyrhorns`; `horns` is the bulls') and Drive Out the Shadehorn quests; Horns of the Shadehorn achievements.
   Census and brief: `mobs/satyr/reference-brief.md` on the models branch. Extras: felsworn, trickster, betrayer, lord,
   shadowdancer (female).
+
+## Carrion birds (2026-12-14)
+- **Sandscour Vulture** and **Sunscorch Roc** (both the desert's) are one model, `scripts/blender/vulture.py`: new
+  geometry on a rig of its own (root, hips, chest, three neck bones, head and jaw, two tail bones, thigh/shin/tarsus/toes
+  and three wing bones a side), using the dragon kit's loft, weighting, baking and `Poser` helpers. Every feather is a
+  thick, cambered blade weighted rigidly to the bone at its root (no stretching): 11 secondaries, 7 primaries (the outer
+  four narrow and spread: the fingered tip), two rows of coverts and an alula a wing; a fanned tail of 7. The head is
+  built at life size and scaled 1.35 about its base (`HS`) so it reads from the game's camera. About 11k triangles.
+- Clips (own, 24 fps): Idle (hover, two beats a loop, the root lifted `LIFT` 0.42 m so the talons clear the ground),
+  Fly (leaning in, legs trailing), Rake (rear up to 45%, the swoop lands at 55%), Hit, Death (drops and pitches onto its
+  breast, wings open on the ground). The rest pose stands on its talons, so HEIGHT measures talon to wing.
+- Texture: baked part coordinates and occlusion, painted in numpy (scalloped body plumage, feathers dark at the root
+  with a pale shaft, barbs and a lit rim, banded legs, wrinkled red skin), saved at 512 px in 128 colours. Palettes:
+  `vulture` (black), `vulture-roc` (TINTS for the roc), variants a (brown, the fleshripper's) and b (ash grey) on the
+  models branch. Eyes `vulture_glow` (amber, low).
+- Brief and census (32 wiki images): `mobs/vulture/reference-brief.md` on the models branch.
