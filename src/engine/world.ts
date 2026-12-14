@@ -213,13 +213,13 @@ const CRYPT_TIERS: EnemyType[][][] = [
   [['brute', 'minion', 'minion', 'archer'], ['ghoul', 'ghoul', 'skelmage', 'skelmage'], ['archer', 'archer', 'archer', 'brute'], ['minion', 'minion', 'minion', 'archer', 'skelmage'], ['ghoul', 'ghoul', 'ghoul', 'ghoul', 'ghoul'], ['brute', 'ghoul', 'ghoul', 'ghoul']],
   [['brute', 'brute', 'skelmage'], ['ghoul', 'ghoul', 'archer', 'skelmage', 'brute'], ['skelmage', 'skelmage', 'archer', 'archer'], ['brute', 'ghoul', 'ghoul', 'ghoul'], ['ghoul', 'ghoul', 'ghoul', 'ghoul', 'ghoul', 'brute']],
 ];
-// The snowfields: snowling swarms, ice wolf packs, frost raiders' war parties, yetis, and leper gnome gangs (spanner-
+// The snowfields: snowling swarms, frost raiders' war parties, yetis, and leper gnome gangs (spanner-
 // swinging scrappers, then radguards in rad suits and a sparkwright or two).
 const SNOW_TIERS: EnemyType[][][] = [
-  [['snowling', 'snowling', 'snowling', 'snowling'], ['icewolf', 'icewolf', 'snowling'], ['raider', 'raider', 'raider'], ['gnome', 'gnome', 'gnome']],
-  [['raider', 'raider', 'raider', 'snowling'], ['icewolf', 'icewolf', 'icewolf'], ['yeti', 'snowling', 'snowling', 'snowling'], ['gnome', 'gnome', 'radguard', 'sparkwright']],
-  [['yeti', 'raider', 'raider', 'raider'], ['icewolf', 'icewolf', 'icewolf', 'icewolf', 'raider'], ['snowling', 'snowling', 'snowling', 'snowling', 'snowling', 'yeti'], ['gnome', 'gnome', 'radguard', 'sparkwright', 'sparkwright']],
-  [['yeti', 'yeti', 'raider', 'raider'], ['yeti', 'icewolf', 'icewolf', 'icewolf'], ['raider', 'raider', 'raider', 'raider', 'raider'], ['gnome', 'gnome', 'radguard', 'radguard', 'sparkwright', 'sparkwright']],
+  [['snowling', 'snowling', 'snowling', 'snowling'], ['snowling', 'snowling', 'snowling'], ['raider', 'raider', 'raider'], ['gnome', 'gnome', 'gnome']],
+  [['raider', 'raider', 'raider', 'snowling'], ['raider', 'raider', 'raider', 'raider'], ['yeti', 'snowling', 'snowling', 'snowling'], ['gnome', 'gnome', 'radguard', 'sparkwright']],
+  [['yeti', 'raider', 'raider', 'raider'], ['yeti', 'snowling', 'snowling', 'snowling', 'snowling'], ['snowling', 'snowling', 'snowling', 'snowling', 'snowling', 'yeti'], ['gnome', 'gnome', 'radguard', 'sparkwright', 'sparkwright']],
+  [['yeti', 'yeti', 'raider', 'raider'], ['yeti', 'raider', 'raider', 'raider'], ['raider', 'raider', 'raider', 'raider', 'raider'], ['gnome', 'gnome', 'radguard', 'radguard', 'sparkwright', 'sparkwright']],
 ];
 // The desert: bandit gangs, pricklings among the cacti, thornhulks, and Dustmane troll
 // war parties (headhunters with a hexer or two).
@@ -246,13 +246,13 @@ const HAUNTED_TIERS: EnemyType[][][] = [
   [['wraith', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'zombie', 'zombie'], ['zombie', 'zombie', 'zombie', 'zombie', 'wraith'], ['witch', 'witch', 'witch'], ['gravewarden', 'gravewarden', 'gravewarden', 'plaguebrewer'], ['gravewarden', 'gravewarden', 'deathstalker', 'deathstalker', 'plaguebrewer']],
   [['wraith', 'wraith', 'witch', 'witch'], ['wraith', 'ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'witch', 'zombie', 'zombie'], ['zombie', 'zombie', 'zombie', 'zombie', 'witch'], ['gravewarden', 'gravewarden', 'deathstalker', 'deathstalker', 'plaguebrewer', 'plaguebrewer']],
 ];
-// The wild plains: wild animals, each kind in its own herd or pack (wild bulls with the woolhorns they graze with, and
-// wolf packs), and war bands of centaurs, bigger bands further out, a windseer or two and an ironhoof among the later ones. (The quillbacks moved to the savanna, Steve, 2026-12-14.)
+// The wild plains: wild animals, each kind in its own herd (wild bulls with the woolhorns they graze with; the wolves
+// went to Gloomwood and the red canyons, Steve, 2026-12-14), and war bands of centaurs, bigger bands further out, a windseer or two and an ironhoof among the later ones. (The quillbacks moved to the savanna, Steve, 2026-12-14.)
 const PLAINS_TIERS: EnemyType[][][] = [
-  [['strider', 'strider', 'strider'], ['wolf', 'wolf', 'wolf'], ['centaur', 'centaur'], ['bull', 'strider', 'strider'], ['centaur', 'centaur', 'centaurcaster']],
-  [['strider', 'strider', 'strider', 'strider'], ['bull', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf'], ['centaur', 'centaur', 'centaur'], ['centaur', 'centaur', 'centaurcaster']],
-  [['bull', 'strider', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['bull', 'bull'], ['centaur', 'centaur', 'centaurcaster', 'centaurcaster'], ['centaurbrute', 'centaur', 'centaur', 'centaurcaster']],
-  [['bull', 'bull', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['bull', 'bull', 'bull'], ['centaurbrute', 'centaurbrute', 'centaur', 'centaurcaster'], ['centaurbrute', 'centaur', 'centaur', 'centaurbrute', 'centaurcaster', 'centaurcaster']],
+  [['strider', 'strider', 'strider'], ['bull', 'bull'], ['centaur', 'centaur'], ['bull', 'strider', 'strider'], ['centaur', 'centaur', 'centaurcaster']],
+  [['strider', 'strider', 'strider', 'strider'], ['bull', 'strider', 'strider'], ['strider', 'strider', 'strider', 'strider', 'strider'], ['centaur', 'centaur', 'centaur'], ['centaur', 'centaur', 'centaurcaster']],
+  [['bull', 'strider', 'strider', 'strider'], ['centaur', 'centaur', 'centaur', 'centaurcaster'], ['bull', 'bull'], ['centaur', 'centaur', 'centaurcaster', 'centaurcaster'], ['centaurbrute', 'centaur', 'centaur', 'centaurcaster']],
+  [['bull', 'bull', 'strider', 'strider'], ['centaurbrute', 'centaur', 'centaur', 'centaur', 'centaurcaster'], ['bull', 'bull', 'bull'], ['centaurbrute', 'centaurbrute', 'centaur', 'centaurcaster'], ['centaurbrute', 'centaur', 'centaur', 'centaurbrute', 'centaurcaster', 'centaurcaster']],
 ];
 // The jungle: tribesmen's war parties, Vinefang troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses, and its dinosaurs: herds of plant-eaters
 // that leave you be (parasaurolophus, triceratops, stegosaurus, and apatosaurus further in), velociraptor packs, and
@@ -266,12 +266,13 @@ const JUNGLE_TIERS: EnemyType[][][] = [
 
 // The red canyons (the savanna: rugged rock, little growing): raptor packs hunting the canyon floors, quillback war
 // bands (tuskers, earthcallers among the later ones), harpy flocks (raiders, a stormcaller or two among them) up
-// among the crags, and Blackmane tauren (hornbreakers, a spiritcaller among the later ones, as Classic's Grimtotem), more and bigger further in. (The grazers and the centaurs keep to the grassy wild plains.)
+// among the crags, and Blackmane tauren (hornbreakers, a spiritcaller among the later ones, as Classic's Grimtotem), and packs of light brown
+// canyon wolves (Steve, 2026-12-14: as the Barrens' prairie wolves), more and bigger further in. (The grazers and the centaurs keep to the grassy wild plains.)
 const SAVANNA_TIERS: EnemyType[][][] = [
-  [['raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar'], ['harpy', 'harpy', 'harpycaster'], ['harpy', 'harpy', 'harpy'], ['tauren', 'tauren']],
-  [['raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpycaster'], ['quilboar', 'quilboar', 'quilboar', 'quilboar'], ['tauren', 'tauren', 'taurencaster']],
-  [['raptor', 'raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'earthcaller', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpycaster', 'harpycaster'], ['harpy', 'harpy', 'harpycaster', 'raptor', 'raptor'], ['tauren', 'tauren', 'tauren', 'taurencaster']],
-  [['raptor', 'raptor', 'raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'quilboar', 'earthcaller', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpy', 'harpycaster', 'harpycaster'], ['harpycaster', 'harpycaster', 'harpy', 'harpy', 'harpy'], ['tauren', 'tauren', 'tauren', 'taurencaster', 'taurencaster']],
+  [['raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar'], ['harpy', 'harpy', 'harpycaster'], ['harpy', 'harpy', 'harpy'], ['tauren', 'tauren'], ['canyonwolf', 'canyonwolf', 'canyonwolf']],
+  [['raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpycaster'], ['quilboar', 'quilboar', 'quilboar', 'quilboar'], ['tauren', 'tauren', 'taurencaster'], ['canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf']],
+  [['raptor', 'raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'earthcaller', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpycaster', 'harpycaster'], ['harpy', 'harpy', 'harpycaster', 'raptor', 'raptor'], ['tauren', 'tauren', 'tauren', 'taurencaster'], ['canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf']],
+  [['raptor', 'raptor', 'raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'quilboar', 'earthcaller', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpy', 'harpycaster', 'harpycaster'], ['harpycaster', 'harpycaster', 'harpy', 'harpy', 'harpy'], ['tauren', 'tauren', 'tauren', 'taurencaster', 'taurencaster'], ['canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf']],
 ];
 
 // Moonwood (Steve, 2026-12-14: a zone of its own for the night elves, after WoW's Ashenvale and Darkshore): Nightwood

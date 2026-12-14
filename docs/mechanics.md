@@ -89,7 +89,7 @@ the band's bottom up to five above it.
   |---|---|---|---|---|---|
   | Rattling Bones | collect | 10 skeleton bones | the crypt's skeletons (any kind) | 65% | 260 |
   | Goblin Trophies | collect | 12 goblin ears | goblin prospectors and fireslingers | 45% | 260 |
-  | Grey Pelts | collect | 8 wolf pelts | wolves | 50% | 260 |
+  | Grey Pelts | collect | 8 wolf pelts | Gloomwood's timber wolves | 50% | 260 |
   | Rat Tails | collect | 10 rat tails | the cave's rats | 65% | 260 |
   | Spider Silk | collect | 5 silk glands | spiders: the cave's widows and Moonwood's lurkers | 70% | 260 |
   | Wasp Stingers | collect | 10 stingers | the swamp's wasps | 60% | 260 |
@@ -139,7 +139,7 @@ the band's bottom up to five above it.
   | Frog Legs | collect | 10 frog legs | the swamp's frogs | 65% | 260 |
   | Thornhulk Heartwood | collect | 6 heartwood | the desert's thornhulks | 60% | 260 |
   | Frost Tufts | collect | 10 frost tufts | the snowfields' snowlings | 65% | 260 |
-  | Frostbitten Pelts | collect | 8 ice wolf pelts | the snowfields' ice wolves | 50% | 260 |
+  | Dusty Pelts | collect | 8 canyon wolf pelts | the red canyons' canyon wolves | 50% | 260 |
   | Red Fox Brushes | collect | 4 fox brushes | Moonwood's foxes | 70% | 260 |
   | Armabee Shells | collect | 8 armabee shells | the jungle's armabees | 60% | 260 |
   | Monkroose Tails | collect | 4 striped tails | the jungle's monkrooses | 70% | 260 |
@@ -148,7 +148,7 @@ the band's bottom up to five above it.
   | Cut Their Strings | collect | 8 gut bowstrings | the crypt's Rattlers (skeleton archers) | 60% | 260 |
   | Moonbloom Seeds | collect | 8 moonbloom seeds | Moonwood's night elf druids | 60% | 260 |
   | Thin the Rabble | slay | slay 15 goblins | goblin prospectors and fireslingers | every kill | 200 |
-  | Wolves at the Door | slay | slay 10 wolves | wolves | every kill | 200 |
+  | Wolves at the Door | slay | slay 10 wolves | Gloomwood's timber wolves | every kill | 200 |
   | Lay Them to Rest | slay | slay 12 skeletons | the crypt's skeletons | every kill | 200 |
   | Clear the Webs | slay | slay 10 spiders | spiders: the cave's widows and Moonwood's lurkers | every kill | 200 |
   | Cold Blood | slay | slay 8 snakes | the swamp's snakes | every kill | 200 |
@@ -359,7 +359,7 @@ the band's bottom up to five above it.
   chunk the longest walk from it. **Four shrines**, one of each kind, in chunks of their own (more than 40 m'
   walk from the flight point, not the lair's), away from the camps.
 - **Each mob kind keeps to one zone** (Steve, 2026-12-14: little or no overlap), unless it would be odd missing from
-  more than one: wolves roam Gloomwood and the wild plains; the trolls are three tribes (Mossjaw, Dustmane, Vinefang).
+  more than one: wolves roam Gloomwood (grey timber wolves) and the red canyons (light brown canyon wolves); the trolls are three tribes (Mossjaw, Dustmane, Vinefang).
 - The light and haze are the zone's own throughout.
 - (What follows of mouths and trails describes the areas as they were, walked into from the forest, before they became
   zones; the dressing of their ground, walls and mobs still holds.)
@@ -372,7 +372,7 @@ the band's bottom up to five above it.
 - **The snowfields**: open snow, pine stands and snowy outcrops, under a cold, pale light and a blue-grey haze, walled by snowbound pines, birches and
   snowy rocks (low rocks and bushes on the side facing the camera, rocks and smaller trees at the sides, tall pines and
   big rocks to the north), with the odd snowy bush, rock, stump, fallen log or dead tree, the raiders' crates, barrels,
-  chests and weapon stands, and torches. Snowlings, ice wolves, frost raiders, yetis and leper gnome gangs (spanner-
+  chests and weapon stands, and torches. Snowlings, frost raiders, yetis and leper gnome gangs (spanner-
   swinging scrappers, then radguards in rad suits and a sparkwright or two, as outside a fallen gnome city in Classic).
 - **The desert**: open sand under a hard sun and a pale dusty haze, walled by sandstone boulders and cacti (low rocks
   and dry grass on the side facing the camera, tall cacti and big boulders to the north), with dry grass, small cacti,
@@ -392,7 +392,7 @@ the band's bottom up to five above it.
   trees and gravestones, a lantern post either side.
 - **The wild plains** (open ground): bright grass under a high sun, ringed by oaks, birches and boulders, with the odd
   tree or boulder to walk round, bushes, flowers and grass. Wild animals, each in its own herd or pack: woolhorns
-  (with the bulls that graze among them), bulls and wolves (its stags and foxes are Moonwood's now); war bands of centaurs (two at first, up
+  (with the bulls that graze among them) and bulls (its stags and foxes are Moonwood's now, its wolves the red canyons'); war bands of centaurs (two at first, up
   to four further out, a windseer or two and an ironhoof or two among the later ones). The grassy one of the two (the red canyons the rugged one): its quillbacks moved there. No lights at its ways in: open country.
 - **The pirate cove** (open ground; Quaternius's Pirate Kit): pale sand under a bright tropical sun and a pale sea haze.
   **The sea** runs all along its north edge (a wavy shore 5–9 cells deep, the open sea drawn on to the horizon beyond)
@@ -416,7 +416,7 @@ the band's bottom up to five above it.
   the south (no rock within 20 m of it; a canyon is two cells wide at least, and whatever the rock would cut off is rock
   too; rock heaped behind each face so a mesa reads as a mass). Walled by the same rock (low on the side facing the
   camera, middling at the sides, tall crags to the north) and red mountains beyond. Little grows: the odd thorny dead
-  tree or lone flat-topped acacia, dry tufts, pebbles and bleached bones. Raptor packs, quillback war bands (tuskers in
+  tree or lone flat-topped acacia, dry tufts, pebbles and bleached bones. Raptor packs, **canyon wolf** packs (light brown, as the Barrens' prairie wolves; Steve, 2026-12-14), quillback war bands (tuskers in
   threes to sixes, earthcallers among the later ones; moved here from the wild plains) and **harpy flocks** (raiders
   with a stormcaller or two among them, more and bigger further in). Its boss is **the Storm Matriarch**, the harpies'
   queen (for now the stormcaller drawn 3.9 m tall), hurling lightning, two harpy raiders rising with her. Its music is
@@ -428,7 +428,7 @@ the band's bottom up to five above it.
   flight point; whatever a grove would cut off is grove too); pale-glowing mushrooms and flowers, and the white stone
   of old elven ruins (columns, carved pillars, broken walls). **Night elves**: Nightwood sentinel patrols, druid
   circles and war bands of both, more and bigger further in; and its **wildlife**, each kind in its own herd or pack:
-  deer (stags) and foxes that leave you be until hit, and nests of **Thornleg Lurkers**, big spiky spiders (its wolves are Gloomwood's and the plains' now). **Furbolg dens**
+  deer (stags) and foxes that leave you be until hit, and nests of **Thornleg Lurkers**, big spiky spiders (its wolves are Gloomwood's and the red canyons' now). **Furbolg dens**
   (2026-12-14): two ravagers at first, up to three and two totemcallers further in. Its boss is **the Night Warden**, the sentinels' captain
   (for now the sentinel drawn 3.8 m tall), two sentinels rising with her. Its music is the haunted woods' for now.
   Meant to hold the other Ashenvale folk later (satyrs, dryads, faeries, nightsabers, Highborne ghosts).
@@ -800,7 +800,7 @@ items and levels counted before achievements came in count towards them. Defined
 |---|---|---|---|---|---|
 | Goblin Prospector | 84 | 6 | 0.85 s | 2 | The forest's: a wiry green goblin with huge ears, a hooked nose and a toothy grin, in a mustard work vest, swinging a pickaxe; fast, in crews. Hitting it interrupts its swing |
 | Goblin Fireslinger | 90 | 13 | 1 s | 3 | The goblin crews' caster (rust-orange vest, goggles, a satchel of bombs): keeps about 9 m away and hurls fireballs. Hitting it interrupts it |
-| Timber Wolf | 66 | 5 | 0.7 s | 2 | The forest's and the wild plains': very fast, in packs, a short bite. Hitting it interrupts it |
+| Timber Wolf | 66 | 5 | 0.7 s | 2 | Gloomwood's: grey, very fast, in packs, a short bite. Hitting it interrupts it |
 | Rat | 45 | 4 | 0.6 s | 1 | The cave's: quick, in swarms, a nip. Hitting it interrupts it |
 | Shadeweb Widow | 200 | 14 | 1 s | 4 | The cave's spider: glossy blue-black, red marks on its back; a slow venomous lunge. Can't be interrupted |
 | Thornleg Lurker | 260 | 16 | 0.95 s | 5 | Moonwood's spider, in nests: banded lime and cream, its legs tufted with spikes; bigger than the widow, a heavy lunge (1.8 m). Can't be interrupted |
@@ -821,7 +821,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Skeleton Rattler | 120 | 9 | 0.95 s | 2 | The crypt's bare skeletons, a rusty sword in hand. Rise from the ground. Hitting it interrupts its swing |
 | Skeleton Warrior | 390 | 24 | 1.3 s | 5 | The crypt's heavy: a bigger skeleton in a horned helm, spiked pauldrons and a navy tabard, a leaping falchion chop. Can't be interrupted: block, parry or charge it |
 | Snowling | 60 | 5 | 0.65 s | 1 | The snowfields': a little yeti, in swarms, a bite. Hitting it interrupts it |
-| Ice Wolf | 80 | 6 | 0.7 s | 2 | The snowfields': very fast, in packs, a little tougher than the forest's. Hitting it interrupts it |
+| Canyon Wolf | 80 | 6 | 0.7 s | 2 | The red canyons': the timber wolf in light brown, very fast, in packs, a little tougher than the forest's. Hitting it interrupts it |
 | Frost Raider | 110 | 9 | 0.85 s | 2 | The snowfields': axe-men in war parties. Hitting it interrupts it |
 | Yeti | 380 | 22 | 1.25 s | 5 | The snowfields' heavy: a slow, crushing punch. Can't be interrupted |
 | Orc Grunt | 170 | 13 | 0.95 s | 3 | The forest's: hulking green orcs in Horde-red harness, a war axe and a round shield, in warbands with the wolves they keep (the farmstead's squatters later on); an overhead chop (1.6 m). Hitting it interrupts it |

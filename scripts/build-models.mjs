@@ -171,9 +171,9 @@ const MODELS = {
     src: mob('skeleton_warrior'),
     clips: ['Idle_Combat', 'Walking_D_Skeletons', '1H_Melee_Attack_Jump_Chop', 'Hit_A', 'Block_Hit', 'Death_C_Skeletons', 'Spawn_Ground_Skeletons', 'Skeletons_Inactive_Floor_Pose', 'Skeletons_Awaken_Floor', 'Taunt'],
   },
-  // The wolves: Quaternius's wolf rebuilt WoW-style (hackles, claws, fangs; scripts/blender/wolf.py); the snowfields'
-  // Ice Wolf is the same model in the winter palette (TINTS in src/ui/models.ts).
-  wolf: { src: mob('wolf'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['wolf-winter'] },
+  // The wolves: Quaternius's wolf rebuilt WoW-style (hackles, claws, fangs; scripts/blender/wolf.py); the red canyons'
+  // Canyon Wolf is the same model in light brown (TINTS in src/ui/models.ts).
+  wolf: { src: mob('wolf'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['wolf-canyon'] },
   // The cave's vermin.
   rat: { src: easy('Rat'), clips: ['Rat_Idle', 'Rat_Run', 'Rat_Attack', 'Rat_Jump', 'Rat_Death'] },
   // The swamp's creatures.

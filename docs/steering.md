@@ -408,7 +408,8 @@
   at the cheeks and throat, a back ridge, elbow and thigh tufts, a spiked tail, four claws a paw and fangs. ~8,000
   triangles, one material plus `wolf_glow` (the eyes).
 - Painted through a gradient atlas (u = shade, v = band: body, hackles, claws, teeth, nose, eyes): each palette is a
-  texture on the same layout. `wolf-winter` is the snowfields' **Ice Wolf** (TINTS; the Husky model is gone);
+  texture on the same layout. `wolf-canyon` is the red canyons' light brown **Canyon Wolf** (type `canyonwolf`, TINTS;
+  Steve: no ice wolves, so the Husky and the snowfields' packs went; wolves only in Gloomwood and the canyons);
   `wolf-variant-a` (prairie tan) and `-variant-b` (black) wait on the models branch for a zone that wants them.
 - `scripts/blender/render.py` frames quadrupeds' length with `LONG=1`.
 - Brief, census (40 wiki images: one wolf model in many palettes, plus the bigger worg) and sources: `mobs/wolf/` on the

@@ -968,9 +968,9 @@ describe('zones', () => {
   it('each biome is a zone of its own, as big as the forest: dozens of camps of its own mobs, harder further from the flight point, all reachable from it', () => {
     const MOBS: Record<string, string[]> = {
       cave: ['goblin', 'hobgoblin', 'goblincaster', 'rat', 'spider', 'bat', 'spikeooze', 'mushnub', 'mushbrute', 'kobold', 'rockcaller'], swamp: ['wasp', 'snake', 'frog', 'ooze', 'mirefin', 'murloc', 'tideseer'], desert: ['bandit', 'prickling', 'thornhulk', 'raptor', 'sandtroll', 'sandtrollhexer'],
-      snow: ['snowling', 'icewolf', 'raider', 'yeti', 'gnome', 'sparkwright', 'radguard'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder'], haunted: ['gravewarden', 'plaguebrewer', 'deathstalker', 'ghost', 'wraith', 'witch', 'bat', 'zombie', 'ghoul'], plains: ['strider', 'bull', 'wolf', 'fox', 'stag', 'centaur', 'centaurcaster', 'centaurbrute'],
+      snow: ['snowling', 'raider', 'yeti', 'gnome', 'sparkwright', 'radguard'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder'], haunted: ['gravewarden', 'plaguebrewer', 'deathstalker', 'ghost', 'wraith', 'witch', 'bat', 'zombie', 'ghoul'], plains: ['strider', 'bull', 'fox', 'stag', 'centaur', 'centaurcaster', 'centaurbrute'],
       jungle: ['tribal', 'birb', 'armabee', 'monkroose', 'velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus', 'troll', 'trollaxe', 'trollhexer'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul', 'ghost', 'wraith'],
-      cove: ['corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster'], savanna: ['raptor', 'harpy', 'harpycaster', 'quilboar', 'earthcaller', 'tauren', 'taurencaster'], moonwood: ['nightelf', 'nightelfdruid', 'spiderlurker', 'furbolg', 'furbolgshaman', 'stag', 'fox', 'wolf'] };
+      cove: ['corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster'], savanna: ['raptor', 'harpy', 'harpycaster', 'quilboar', 'earthcaller', 'tauren', 'taurencaster', 'canyonwolf'], moonwood: ['nightelf', 'nightelfdruid', 'spiderlurker', 'furbolg', 'furbolgshaman', 'stag', 'fox', 'wolf'] };
     for (const seed of [7, 101]) {
       for (const k of ZONES.slice(1)) {
         const z = zone(zoneSeed(seed, k)), c = z.dungeons[0];
@@ -1078,13 +1078,13 @@ describe('zones', () => {
   }, 30000);
 
   it('a quest names its zone: only kills there count, and away from it the guide leads to the flight master', () => {
-    const s = take(arena(['wolf', 0, -1.2]), 'pelts', 0, 'plains');
+    const s = take(arena(['canyonwolf', 0, -1.2]), 'dustpelts', 0, 'savanna');
     expect(objectives(s)).toEqual([zone(s.worldSeed).flight.at]);
     s.enemies[0].hp = 1;
-    expect(run(s, secs(5), { strike: true }).s.givers[0].have).toBe(0); // (the forest's wolves don't count)
-    const r = flyTo(take(newGame(1, 7), 'pelts', 0, 'plains'), 'plains'), z = zone(r.s.worldSeed);
-    expect(objectives(r.s).length).toBeGreaterThan(3); // (the plains' wolf packs)
-    for (const o of objectives(r.s)) expect(z.camps.some(c => c.x === o.x && c.z === o.z && c.enemies.includes('wolf'))).toBe(true);
+    expect(run(s, secs(5), { strike: true }).s.givers[0].have).toBe(0); // (a canyon wolf in the forest doesn't count)
+    const r = flyTo(take(newGame(1, 7), 'dustpelts', 0, 'savanna'), 'savanna'), z = zone(r.s.worldSeed);
+    expect(objectives(r.s).length).toBeGreaterThan(3); // (the canyons' wolf packs)
+    for (const o of objectives(r.s)) expect(z.camps.some(c => c.x === o.x && c.z === o.z && c.enemies.includes('canyonwolf'))).toBe(true);
     // Done there: back to the flight master, for the town.
     r.s.givers[0].status = 'done';
     expect(objectives(r.s)).toEqual([z.flight.at]);
