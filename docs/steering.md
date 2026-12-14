@@ -90,6 +90,15 @@
   Run on its own, it writes the Knight, Rogue, Rogue_Hooded and Mage to `mobs/` (the game's knight, rogue and mage are
   built from those); `harpy.py` and `naga.py` call it just before export. Every new humanoid build calls it last.
 
+## Kobold (2026-12-14)
+- **The Kobold** (`scripts/blender/kobold.py`): KayKit's Rogue with her head, cape and weapons set aside; a rat's head
+  built as pieces of its own (`Kobold_Head`, face, ears, ruff). It deliberately doesn't call `ground_head` (that would
+  warp the rat's head too): the one exception to "every humanoid calls it". Nor is he in models.ts's CHARACTERS (whose
+  heads the game rescales). A candle (its flame a second, glowing material), tail, claws, rag kilt and pickaxe; hunched
+  by posing spine, chest and head and applying that as the rest pose, so every clip plays hunched. Kobold Diggers in
+  the cave, a Candle Stubs quest.
+- **The mob list** (`docs/mobs.csv`): Steve's ranked list with a Status column; mark each mob as it's built.
+
 ## Open items and ideas
 - **Pirate cove**: built (2026-12-14). Its mobs are the Pirate Kit's own characters; they could be rebuilt WoW-style in Blender later.
 - **Demon area:** needs a pack. KayKit Series 5 (about $20, CC0, so allowed in the repo once bought) has a

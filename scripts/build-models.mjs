@@ -243,6 +243,9 @@ const MODELS = {
   harpy: { src: mob('harpy'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The pirate cove's naga: KayKit's Knight rebuilt in Blender on a serpent's tail, with fins, shell pauldrons and a
   // trident (scripts/blender/naga.py); the tail sways on bones of its own, keyed into these clips.
+  // The cave's kobolds: KayKit's Rogue rebuilt in Blender with a rat's head, a candle on it, a tail and a pickaxe,
+  // hunched (scripts/blender/kobold.py).
+  kobold: { src: mob('kobold'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   naga: { src: mob('naga'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Stab', 'Hit_A', 'Death_A'] },
   // The jungle's dinosaurs. They come out of FBX2glTF part metal and near black: matte, and coloured afresh by their
   // materials' names (each a little its own: rust raptors, an olive tyrannosaur, a purple-frilled triceratops). (The

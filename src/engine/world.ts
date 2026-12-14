@@ -191,12 +191,13 @@ function siteProps(st: Site, r: () => number): Prop[] {
   }
   return out;
 }
-// The cave: rats, spiders and bats in the dark, mushnubs and spiked oozes in the damp, and the goblins working their mine.
+// The cave: rats, spiders and bats in the dark, mushnubs and spiked oozes in the damp, the goblins working their mine,
+// and kobold diggers (candles on their heads, pickaxes in hand) in gangs in the tunnels.
 const MINE_TIERS: EnemyType[][][] = [
-  [['rat', 'rat', 'rat', 'rat', 'rat'], ['mushnub', 'mushnub', 'mushnub', 'mushnub'], ['goblin', 'goblin', 'goblin', 'rat', 'rat'], ['bat', 'bat', 'bat', 'bat']],
-  [['rat', 'rat', 'rat', 'rat', 'spider'], ['spikeooze', 'spikeooze', 'spikeooze'], ['goblin', 'goblin', 'goblin', 'rat', 'rat'], ['mushbrute', 'mushnub', 'mushnub', 'mushnub'], ['bat', 'bat', 'bat', 'bat', 'rat']],
-  [['spider', 'spider', 'spider', 'rat', 'rat'], ['spikeooze', 'spikeooze', 'spikeooze', 'spikeooze'], ['hobgoblin', 'goblin', 'goblin', 'rat', 'rat'], ['mushbrute', 'mushnub', 'mushnub', 'mushnub', 'mushnub'], ['bat', 'bat', 'bat', 'bat', 'bat', 'spider']],
-  [['spider', 'spider', 'spider', 'rat', 'rat', 'rat'], ['hobgoblin', 'hobgoblin', 'spider'], ['mushbrute', 'mushbrute', 'mushnub', 'mushnub'], ['spikeooze', 'spikeooze', 'spikeooze', 'spider'], ['bat', 'bat', 'bat', 'bat', 'bat', 'bat']],
+  [['rat', 'rat', 'rat', 'rat', 'rat'], ['mushnub', 'mushnub', 'mushnub', 'mushnub'], ['goblin', 'goblin', 'goblin', 'rat', 'rat'], ['bat', 'bat', 'bat', 'bat'], ['kobold', 'kobold', 'kobold']],
+  [['rat', 'rat', 'rat', 'rat', 'spider'], ['spikeooze', 'spikeooze', 'spikeooze'], ['goblin', 'goblin', 'goblin', 'rat', 'rat'], ['mushbrute', 'mushnub', 'mushnub', 'mushnub'], ['bat', 'bat', 'bat', 'bat', 'rat'], ['kobold', 'kobold', 'kobold', 'kobold']],
+  [['spider', 'spider', 'spider', 'rat', 'rat'], ['spikeooze', 'spikeooze', 'spikeooze', 'spikeooze'], ['hobgoblin', 'goblin', 'goblin', 'rat', 'rat'], ['mushbrute', 'mushnub', 'mushnub', 'mushnub', 'mushnub'], ['bat', 'bat', 'bat', 'bat', 'bat', 'spider'], ['kobold', 'kobold', 'kobold', 'kobold', 'kobold']],
+  [['spider', 'spider', 'spider', 'rat', 'rat', 'rat'], ['hobgoblin', 'hobgoblin', 'spider'], ['mushbrute', 'mushbrute', 'mushnub', 'mushnub'], ['spikeooze', 'spikeooze', 'spikeooze', 'spider'], ['bat', 'bat', 'bat', 'bat', 'bat', 'bat'], ['kobold', 'kobold', 'kobold', 'kobold', 'kobold', 'rat']],
 ];
 // The swamp: frogs in the reeds, wasps over the water, snakes in the mud, oozes in the shallows and mirefin shoals.
 const SWAMP_TIERS: EnemyType[][][] = [
