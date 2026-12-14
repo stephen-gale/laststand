@@ -254,13 +254,13 @@ const HAUNTED_TIERS: EnemyType[][][] = [
   [['wraith', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'zombie', 'zombie'], ['zombie', 'zombie', 'zombie', 'zombie', 'wraith'], ['brute', 'minion', 'minion', 'archer'], ['archer', 'archer', 'skelmage', 'minion'], ['ghoul', 'ghoul', 'ghoul', 'ghoul', 'ghoul'], ['gravewarden', 'gravewarden', 'gravewarden', 'plaguebrewer'], ['gravewarden', 'gravewarden', 'deathstalker', 'deathstalker', 'plaguebrewer']],
   [['wraith', 'wraith', 'witch', 'witch'], ['wraith', 'ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'witch', 'zombie', 'zombie'], ['brute', 'brute', 'skelmage'], ['skelmage', 'skelmage', 'archer', 'archer', 'brute'], ['brute', 'ghoul', 'ghoul', 'ghoul', 'ghoul'], ['gravewarden', 'gravewarden', 'deathstalker', 'deathstalker', 'plaguebrewer', 'plaguebrewer']],
 ];
-// The wild plains: wild animals, each kind in its own herd (wild bulls with the woolhorns they graze with; the wolves
+// The wild plains: wild animals, each kind in its own herd (wild bulls with the woolhorns they graze with, sounders of ridgeback boars; the wolves
 // went to Gloomwood and the red canyons, Steve, 2026-12-14), and war bands of centaurs, bigger bands further out, a windseer or two and an ironhoof among the later ones. (The quillbacks moved to the savanna, Steve, 2026-12-14.)
 const PLAINS_TIERS: EnemyType[][][] = [
-  [['strider', 'strider', 'strider'], ['bull', 'bull'], ['centaur', 'centaur'], ['bull', 'strider', 'strider'], ['centaur', 'centaur', 'centaurcaster']],
-  [['strider', 'strider', 'strider', 'strider'], ['bull', 'strider', 'strider'], ['strider', 'strider', 'strider', 'strider', 'strider'], ['centaur', 'centaur', 'centaur'], ['centaur', 'centaur', 'centaurcaster']],
-  [['bull', 'strider', 'strider', 'strider'], ['centaur', 'centaur', 'centaur', 'centaurcaster'], ['bull', 'bull'], ['centaur', 'centaur', 'centaurcaster', 'centaurcaster'], ['centaurbrute', 'centaur', 'centaur', 'centaurcaster']],
-  [['bull', 'bull', 'strider', 'strider'], ['centaurbrute', 'centaur', 'centaur', 'centaur', 'centaurcaster'], ['bull', 'bull', 'bull'], ['centaurbrute', 'centaurbrute', 'centaur', 'centaurcaster'], ['centaurbrute', 'centaur', 'centaur', 'centaurbrute', 'centaurcaster', 'centaurcaster']],
+  [['boar', 'boar', 'boar'], ['strider', 'strider', 'strider'], ['bull', 'bull'], ['centaur', 'centaur'], ['bull', 'strider', 'strider'], ['centaur', 'centaur', 'centaurcaster']],
+  [['boar', 'boar', 'boar', 'boar'], ['strider', 'strider', 'strider', 'strider'], ['bull', 'strider', 'strider'], ['strider', 'strider', 'strider', 'strider', 'strider'], ['centaur', 'centaur', 'centaur'], ['centaur', 'centaur', 'centaurcaster']],
+  [['boar', 'boar', 'boar', 'boar'], ['bull', 'strider', 'strider', 'strider'], ['centaur', 'centaur', 'centaur', 'centaurcaster'], ['bull', 'bull'], ['centaur', 'centaur', 'centaurcaster', 'centaurcaster'], ['centaurbrute', 'centaur', 'centaur', 'centaurcaster']],
+  [['boar', 'boar', 'boar', 'boar', 'boar'], ['bull', 'bull', 'strider', 'strider'], ['centaurbrute', 'centaur', 'centaur', 'centaur', 'centaurcaster'], ['bull', 'bull', 'bull'], ['centaurbrute', 'centaurbrute', 'centaur', 'centaurcaster'], ['centaurbrute', 'centaur', 'centaur', 'centaurbrute', 'centaurcaster', 'centaurcaster']],
 ];
 // The jungle: tribesmen's war parties, Vinefang troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses, and its dinosaurs: herds of plant-eaters
 // that leave you be (parasaurolophus, triceratops, stegosaurus, and apatosaurus further in), velociraptor packs, and

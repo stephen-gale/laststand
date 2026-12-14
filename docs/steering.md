@@ -453,6 +453,20 @@
   triangles, one 512 px atlas. Black bear and white bear atlases (`bear-variant-a/b`) on the models branch, unwired.
   Brief and census: `mobs/bear/reference-brief.md` on the models branch. Extra: plagued bear.
 
+## Boars (2026-12-14)
+- **Ridgeback Boar** (type `boar`, wild plains): `scripts/blender/boar.py` on Quaternius's Bull (Ultimate Animated
+  Animals, `animals/glTF/Bull.gltf` on the models branch; the packs have no pig), rig and all 13 clips kept. The body
+  let down 0.5 onto its legs (the feet's IK targets stay put, so the legs bend), the neck dropped, applied as rest;
+  belly deepened, a hump over the shoulders, the back sloped to the rump, legs and tail thinned; the bull's head cut
+  away and a boar's lofted in its place (`hp(s, x, z)` frame, tusks, flat pink nose disc, ears). The pack's faces come
+  apart (flat shading), so the script merges them before subdividing once and decimating back (smooth, about 3,750
+  triangles); crest, ruff, belly fringe, hoof tufts and tail tuft are flat blades (about 4,000). Masks baked in Cycles
+  (part, belly, back), mottling from a Voronoi on object coordinates, occlusion; palettes in numpy. Saved with an
+  octree quantise: median cut dropped the small pink nose into the skin colour.
+- Palettes: `boar` (mottled grey), variants a (blue-black, crag) and b (tawny, goretusk) on the models branch, unwired.
+- Brief and census: `mobs/boar/reference-brief.md` on the models branch. Extras: the armoured war boar (the
+  quilboar's battle boars, already a row) and the plagued boar.
+
 ## Open items and ideas
 - **Pirate cove**: built (2026-12-14). Its mobs are the Pirate Kit's own characters; they could be rebuilt WoW-style in Blender later.
 - **Demon area:** needs a pack. KayKit Series 5 (about $20, CC0, so allowed in the repo once bought) has a
