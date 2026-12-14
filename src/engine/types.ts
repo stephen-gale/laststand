@@ -1,4 +1,5 @@
 export type DungeonKindName = 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle';
+import type { ZoneKind } from './world';
 import type { QuestId } from './talents';
 import type { AbilityId, RageAbility } from './tuning';
 import type { ClassId, Item, Kit, Style } from './loot';
@@ -47,7 +48,7 @@ export interface Player {
 
 /** A quest giver in town: the quest they offer (!), or the one you've taken from them (a grey ? till it's done, then a
  *  gold ? to hand it in). */
-export interface Giver { quest: QuestId; have: number; status: 'offer' | 'taken' | 'done'; at?: number } // (at: which of the town's giver spots they stand at; a quest handed in, the next comes from a spot picked afresh)
+export interface Giver { quest: QuestId; have: number; status: 'offer' | 'taken' | 'done'; at?: number; where: ZoneKind } // (at: which of the town's giver spots they stand at; a quest handed in, the next comes from a spot picked afresh. where: the zone it sends you to, whose mobs count)
 
 export type EnemyState = 'lying' | 'spawn' | 'idle' | 'home' | 'chase' | 'windup' | 'strike' | 'recover' | 'hurt' | 'stunned' | 'staggered' | 'dead';
 
@@ -103,6 +104,7 @@ export interface Input {
   target?: number | null; // an enemy tapped this tick: it becomes your target and auto attack turns on at it
   talk?: number | null; // a quest giver spoken to (their index): take their quest, or hand it in
   hearth?: boolean; // the Hearthstone used this tick: back to town after its cast
+  fly?: ZoneKind | null; // a zone picked from the flight master's list (standing by him): off you fly
 }
 
 export type GameEvent =
@@ -133,6 +135,7 @@ export type GameEvent =
   | { type: 'questAccept'; id: QuestId; giver: number } // a quest taken from a giver
   | { type: 'hearth'; on: boolean } // the Hearthstone's cast begun (on) or stopped short
   | { type: 'hearthed'; from: Vec; to: Vec } // its cast done: back in town
+  | { type: 'flew'; to: ZoneKind; name: string } // flown (or hearthed) to another zone: the view lays it out afresh
   | { type: 'awaken'; id: number } // a skeleton lying on the crypt floor starts to get up
   | { type: 'noRage'; id: AbilityId } // an ability pressed without enough rage (or nothing in reach)
   | { type: 'spawn'; id: number }

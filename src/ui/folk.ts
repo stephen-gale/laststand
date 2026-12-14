@@ -1,7 +1,9 @@
 // The townsfolk, only for show: guards by the gate, people at their doors and by the square, a few walking the streets.
-// Those standing about turn to look at you as you pass, and wave the first time you come close.
+// Those standing about turn to look at you as you pass, and wave the first time you come close. Out of the forest, the
+// flight master by the zone's flight point is the only one.
 import * as THREE from 'three';
 import type { Town } from '../engine/town';
+import type { Zone } from '../engine/world';
 import type { Vec } from '../engine/types';
 import { loadFolk, loop, makeFigure, once, type Figure, type FolkKey } from './models';
 
@@ -10,18 +12,30 @@ const FOLK = { walk: 1.2, pause: 2.5, look: 6, wave: 3.5, waveAgain: 12 };
 /** Skin tones (linear colour), pale to dark. */
 const SKIN: [number, number, number][] = [[0.88, 0.6, 0.42], [0.8, 0.5, 0.32], [0.7, 0.42, 0.25], [0.52, 0.28, 0.15], [0.34, 0.17, 0.08], [0.2, 0.09, 0.04]];
 
-interface One { giver?: number; fig: Figure; at: Vec; face: number; walk?: Vec[]; leg: number; dir: 1 | -1; wait: number; waved: number; yaw: number }
+interface One { giver?: number; flight?: boolean; fig: Figure; at: Vec; face: number; walk?: Vec[]; leg: number; dir: 1 | -1; wait: number; waved: number; yaw: number }
 
 /** What floats over a quest giver, as in WoW: a gold ! (a quest to take), a gold ? (one to hand in), a grey ? (yours,
  *  not done yet), or nothing. */
 export type GiverMark = '!' | '?' | 'grey?' | null;
 const MARK = { y: 2.6, size: 1.05, bob: 0.1 };
 const markTex = new Map<string, THREE.Texture>();
-function markTexture(m: Exclude<GiverMark, null>) {
+function markTexture(m: Exclude<GiverMark, null> | 'wing') {
   let t = markTex.get(m);
   if (t) return t;
   const c = document.createElement('canvas'); c.width = 64; c.height = 96;
   const g = c.getContext('2d')!;
+  if (m === 'wing') {
+    // The flight master's mark: a gold wing, its leading edge sweeping up to the tip and its feathers scalloped
+    // underneath (outlined dark, as the ! and ?).
+    g.beginPath(); g.moveTo(8, 50); g.quadraticCurveTo(22, 10, 60, 12);
+    g.quadraticCurveTo(58, 26, 50, 28); g.quadraticCurveTo(52, 40, 40, 42); g.quadraticCurveTo(40, 54, 28, 56); g.quadraticCurveTo(24, 68, 12, 66); g.closePath();
+    const grad = g.createLinearGradient(0, 12, 0, 70); grad.addColorStop(0, '#fff27a'); grad.addColorStop(0.55, '#ffd200'); grad.addColorStop(1, '#c88a00');
+    g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = '#1a1206'; g.stroke(); g.fillStyle = grad; g.fill();
+    g.lineWidth = 2.5; g.beginPath(); g.moveTo(18, 44); g.lineTo(50, 28); g.moveTo(18, 50); g.lineTo(40, 42); g.moveTo(16, 56); g.lineTo(28, 56); g.stroke(); // (the feathers' lines)
+    t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    markTex.set(m, t);
+    return t;
+  }
   g.font = '900 88px "Arial Black", Impact, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.lineJoin = 'round'; g.lineWidth = 14; g.strokeStyle = '#1a1206'; g.strokeText(m[m.length - 1], 32, 52);
   const grad = g.createLinearGradient(0, 12, 0, 90);
@@ -35,7 +49,7 @@ function markTexture(m: Exclude<GiverMark, null>) {
 export class Folk {
   readonly group = new THREE.Group();
   private list: One[] = [];
-  private town: Town | null = null;
+  private town: { x: number; z: number; folk: Town['folk'] } | null = null;
   /** The givers' marks, one sprite each (made with the town; shown as their quests stand). */
   private marks: THREE.Sprite[] = [];
   private want: GiverMark[] = [];
@@ -47,7 +61,8 @@ export class Folk {
   /** Resolves once the current town's folk are standing in it. */
   get loaded() { return this.ready; }
 
-  reset(town: Town) {
+  reset(z: Zone) {
+    const town: { x: number; z: number; folk: Town['folk'] } = z.town ?? { x: z.flight.at.x, z: z.flight.at.z, folk: [{ kind: 'v_man', at: z.flight.at, face: z.flight.face, flight: true }] };
     this.town = town;
     for (const o of this.list) this.group.remove(o.fig.root);
     for (const m of this.marks) this.group.remove(m);
@@ -63,7 +78,12 @@ export class Folk {
         this.group.add(fig.root);
         loop(fig, f.walk ? 'Walk' : 'Idle', 0);
         fig.mixer.update(Math.random() * 2); // (not all in step)
-        this.list.push({ fig, at: { ...f.at }, face: f.face, walk: f.walk, leg: 0, dir: 1, wait: 0, waved: -99, yaw: f.face, giver: f.giver });
+        this.list.push({ fig, at: { ...f.at }, face: f.face, walk: f.walk, leg: 0, dir: 1, wait: 0, waved: -99, yaw: f.face, giver: f.giver, flight: f.flight });
+        if (f.flight) {
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: markTexture('wing'), transparent: true, depthWrite: false, depthTest: false }));
+          sp.scale.set(MARK.size * 1.3, MARK.size * 1.95, 1); sp.renderOrder = 5; sp.position.set(f.at.x, MARK.y, f.at.z); sp.name = 'flight';
+          this.group.add(sp);
+        }
         if (f.giver !== undefined) {
           const sp = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false, depthTest: false }));
           sp.scale.set(MARK.size, MARK.size * 1.5, 1); sp.renderOrder = 5; sp.position.set(f.at.x, MARK.y, f.at.z);
@@ -84,16 +104,17 @@ export class Folk {
     });
   }
 
-  /** The giver drawn nearest a point on the screen (within 48 px of their body), for tapping one to speak to them. */
-  giverAt(x: number, y: number, camera: THREE.Camera, w: number, h: number): number | null {
-    let best: number | null = null, bd = 48;
+  /** The giver drawn nearest a point on the screen (within 48 px of their body), for tapping one to speak to them; or
+   *  'flight', the flight master. */
+  giverAt(x: number, y: number, camera: THREE.Camera, w: number, h: number): number | 'flight' | null {
+    let best: number | 'flight' | null = null, bd = 48;
     for (const o of this.list) {
-      if (o.giver === undefined) continue;
+      if (o.giver === undefined && !o.flight) continue;
       for (const up of [0.9, MARK.y]) {
         const p = new THREE.Vector3(o.at.x, up, o.at.z).project(camera);
         if (p.z > 1) continue;
         const d = Math.hypot((p.x + 1) / 2 * w - x, (1 - p.y) / 2 * h - y);
-        if (d < bd) { bd = d; best = o.giver; }
+        if (d < bd) { bd = d; best = o.flight ? 'flight' : o.giver!; }
       }
     }
     return best;

@@ -10,8 +10,9 @@ import '@fontsource/alegreya-sans/latin-800.css';
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, MOB, RUN, SHRINE, con, mobScale, questLevel, xpFor, type QuestDef, SHRINE_NAMES, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, runOpen, spent, tierOpen, xpToNext } from './engine/talents';
 import { ARMOUR_SLOTS, CLASS_NAMES, QUIVER_LEVEL, CLASSES, KIND_NAMES, SLOT_NAMES, STAT_NAMES, STYLE_NAMES, armourType, baseLine, baseStat, gearFxOf, kitOf, onlyFor, slotsFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
-import { giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, step } from './engine/sim';
-import { WORLD_SEED, cellProps, zone } from './engine/world';
+import { giverAt, hereKind, inRangeFor, setStyle, newGame, objective, objectives, questDef, step, townOf } from './engine/sim';
+import { WORLD_SEED, ZONES, cellProps, zone, zoneSeed, type ZoneKind } from './engine/world';
+import { BIOME_LABEL } from './engine/names';
 import { ABILITIES, CLASS_ABILITIES, PASSIVES, ENEMY_NAMES, GCD, HEARTH, isBoss, MOUNT_LEVEL, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { BAG_SIZE, NAME_MAX, absorb, addItem, buildOf, cleanName, compare, discard, equip, loadProfile, nameOf, nextRun, randomName, saveProfile, sellAll, against } from './ui/profile';
@@ -151,13 +152,14 @@ async function start() {
       ...state.loot.filter(l => l.reward === undefined).map(l => ({ x: l.pos.x, z: l.pos.z, kind: 'loot' as const, colour: hex(LOOT_COLOURS[l.item.rarity ?? 'green'].beam) })),
       // The quest givers, as one mark (they stand close together): a gold ? if one has a quest done, else a gold ! if one
       // has a quest you can take, else a grey ? (yours, not yet done).
-      ...(giverGlyph() ? [{ ...giversAt(), kind: 'giver' as const, ...giverGlyph()! }] : []),
+      ...(giverGlyph() && hereKind(state) === 'forest' ? [{ ...giversAt(), kind: 'giver' as const, ...giverGlyph()! }] : []),
+      { ...z.flight.at, kind: 'flight' as const, colour: '#ffd200' }, // (the flight master)
     ];
   };
   /** Where to go: the quest's objectives; a giver's shows their ! or ? (so it's clear it's them). */
   const mapGoals = (): Goal[] => {
     const town = zone(state.worldSeed).town, goals = objectives(state, false);
-    const mine = goals.filter(o => !town.givers.some(g => g.x === o.x && g.z === o.z));
+    const mine = goals.filter(o => !town?.givers.some(g => g.x === o.x && g.z === o.z));
     const g = giverGlyph();
     return mine.length < goals.length && g ? [...mine, { ...giversAt(), glyph: g.glyph }] : mine;
   };
@@ -231,6 +233,12 @@ async function start() {
   controls.npcAt = (x, y) => {
     if (paused || state.phase !== 'fight') return false;
     const spot = view.giverAt(x, y), k = state.givers.findIndex((g, j) => (g.at ?? j) === spot);
+    if (spot === 'flight') {
+      const at = zone(state.worldSeed).flight.at, p = state.player.pos;
+      if (Math.hypot(at.x - p.x, at.z - p.z) > HEARTH.talk) showErr('You are too far away!');
+      else openFlight();
+      return true;
+    }
     if (spot === null || k < 0) return false; // (a giver's spot no one's giving quests at just now)
     const at = giverAt(state, k), p = state.player.pos;
     if (Math.hypot(at.x - p.x, at.z - p.z) > HEARTH.talk) showErr('You are too far away!');
@@ -249,7 +257,7 @@ async function start() {
   let lastBoss: EnemyType = 'chieftain';
   const bossName = (b: EnemyType) => (ENEMY_NAMES[b].startsWith('The ') ? ENEMY_NAMES[b] : `The ${ENEMY_NAMES[b]}`);
   view.reset(state);
-  if (location.hash.includes('autotest')) { window.__game = () => state; (window as unknown as { __view: unknown; __THREE: unknown }).__view = view; (window as unknown as { __THREE: unknown }).__THREE = THREE; window.__set = fn => { fn(state); prev = state; }; window.__tp = (x, z) => { state.player.pos = { x, z }; prev = state; view.reset(state); }; window.__zone = () => zone(state.worldSeed); (window as unknown as { __h: unknown }).__h = heightAt; (window as unknown as { __props: unknown }).__props = (cx: number, cz: number) => cellProps(state.worldSeed, cx, cz);
+  if (location.hash.includes('autotest')) { window.__game = () => state; (window as unknown as { __view: unknown; __THREE: unknown }).__view = view; (window as unknown as { __THREE: unknown }).__THREE = THREE; window.__set = fn => { fn(state); prev = state; }; window.__tp = (x, z) => { state.player.pos = { x, z }; prev = state; view.reset(state); }; window.__zone = () => zone(state.worldSeed); (window as unknown as { __fly: unknown }).__fly = (k: ZoneKind) => { state.player.pos = { ...zone(state.worldSeed).flight.at }; prev = state; pendingFly = k; }; (window as unknown as { __h: unknown }).__h = heightAt; (window as unknown as { __props: unknown }).__props = (cx: number, cz: number) => cellProps(state.worldSeed, cx, cz);
     // A green dropping 6 m ahead of the warrior, to see its flight.
     window.__doll = (k: string) => { dollKey = k as ModelKey; characterScreen(); };
     window.__drop = () => { const p = state.player.pos, to = { x: p.x + 2, z: p.z - 3 }; state.loot.push({ id: 990, pos: to, item: { id: 990, kind: 'feet', name: 'Recruit\'s Sabatons of the Wolf', level: 3, armour: 4, suffixes: ['of the Wolf'], stats: { agi: 1, spi: 1 } } }); prev = state; view.launch(990, p.x - 2, p.z - 7, to.x, to.z); }; }
@@ -269,8 +277,23 @@ async function start() {
   const askLine = (q: QuestDef) => q.kind === 'collect' ? `Collect ${q.need} ${q.items.toLowerCase()}` : q.kind === 'slay' ? `Slay ${q.need} ${q.items.split(' ')[0].toLowerCase()}` : `Defeat ${q.items.replace(/^The /, 'the ')}`;
   const goalLine = (q: QuestDef, have: number) => q.kind === 'boss' ? `${q.item} slain: ${have}/1` : `${q.items}: ${Math.min(have, q.need)}/${q.need}`;
   const questXp = (q: QuestDef) => { const ql = questLevel(state.runLevel); return Math.round(q.xp * mobScale(ql).xp * xpFor(ql, state.level, true)); };
-  /** Inputs from the HUD, handed to the next tick: a giver spoken to, the Hearthstone used. */
-  let pendingTalk: number | null = null, pendingHearth = false;
+  /** Inputs from the HUD, handed to the next tick: a giver spoken to, the Hearthstone used, a zone to fly to. */
+  let pendingTalk: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null;
+  /** Each zone's name this run, and the line under it ("Scaldspire · Dragon Peaks"). */
+  const zoneName = (k: ZoneKind) => zone(zoneSeed(state.worldSeed, k)).name;
+  const whereLine = (k: ZoneKind) => `${zoneName(k)} · ${BIOME_LABEL[k]}`;
+  /** The flight master's list: every other zone, those your quests need marked with the quest sword. */
+  const openFlight = () => {
+    const here = hereKind(state), need = new Set(state.givers.filter(g => g.status === 'taken').map(g => g.where));
+    if (state.givers.some(g => g.status === 'done')) need.add('forest'); // (one to hand in, in town)
+    paused = true;
+    questCard.innerHTML = `<div class="card flight"><button class="x" aria-label="Close">×</button><p class="kind">Flight master</p><h2>Where to?</h2>`
+      + ZONES.filter(k => k !== here).map(k => `<button class="zone${need.has(k) ? ' need' : ''}" data-zone="${k}"><b>${zoneName(k)}</b><span>${k === 'forest' ? 'Forest · Town' : BIOME_LABEL[k]}</span></button>`).join('') + '</div>';
+    questCard.hidden = false;
+    questCard.querySelector('.x')!.addEventListener('click', closeQuest);
+    for (const b of questCard.querySelectorAll<HTMLElement>('[data-zone]')) b.addEventListener('click', () => { pendingFly = b.dataset.zone as ZoneKind; sfx.pick(); closeQuest(); });
+    sfx.learn();
+  };
   const closeQuest = () => { questCard.hidden = true; paused = false; last = performance.now(); };
   /** A quest's card: what it asks (and how far along, if taken) and its reward; by its giver, Accept or Complete Quest. */
   const openQuest = (k: number, byGiver: boolean) => {
@@ -278,7 +301,7 @@ async function start() {
     const act = byGiver && g.status === 'offer' ? 'Accept' : byGiver && g.status === 'done' ? 'Complete Quest' : '';
     paused = true;
     questCard.innerHTML = `<div class="card"><button class="x" aria-label="Close">×</button><p class="kind">${g.status === 'done' ? 'Quest complete' : 'Quest'}</p><h2>${q.name}</h2>`
-      + `<p>${askLine(q)}</p>${g.status !== 'offer' ? `<p class="prog${g.status === 'done' ? ' done' : ''}">${goalLine(q, g.have)}</p>` : ''}`
+      + `<p>${askLine(q)}</p><p class="where">${whereLine(g.where)}</p>${g.status !== 'offer' ? `<p class="prog${g.status === 'done' ? ' done' : ''}">${goalLine(q, g.have)}</p>` : ''}`
       + `<p class="reward">Reward: <b>${questXp(q)} XP</b> and an item</p><button class="ok">${act || 'OK'}</button></div>`;
     questCard.hidden = false;
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
@@ -384,7 +407,7 @@ async function start() {
     trackRunStart();
     overlay.classList.remove('on', 'page'); document.body.classList.remove('menu'); pauseBtn.classList.remove('hidden'); paused = false;
     // The town you're setting out from, then the first quest, and where (Run II and up).
-    showBanner(zone(state.worldSeed).town.name, state.runLevel > 1 ? `Town · Run ${roman(state.runLevel)}` : 'Town');
+    showBanner(townOf(state).name, state.runLevel > 1 ? `Town · Run ${roman(state.runLevel)}` : 'Town');
   };
   /** The run is over (complete, died or quit): the character keeps its XP and what it found. */
   let ended = false;
@@ -870,6 +893,7 @@ async function start() {
           const inp = toWorld(controls.read());
           if (pendingTalk !== null) { inp.talk = pendingTalk; pendingTalk = null; }
           if (pendingHearth) { inp.hearth = true; pendingHearth = false; }
+          if (pendingFly) { inp.fly = pendingFly; pendingFly = null; }
           const r = step(state, inp);
           state = r.state;
           acc -= TICK;
@@ -894,9 +918,15 @@ async function start() {
               setTimeout(() => { keepRun(); void pushNow(); }, 0); // (once this tick's state is in)
               showBanner('Quest complete', `+${e.xp} XP`);
             }
-            if (e.type === 'questAccept') { const q = questDef(state, e.id); showBanner(q.name, askLine(q)); setTimeout(keepRun, 0); }
+            if (e.type === 'questAccept') { const q = questDef(state, e.id), g = state.givers[e.giver]; showBanner(q.name, `${askLine(q)} · ${zoneName(g.where)}`); setTimeout(keepRun, 0); }
             if (e.type === 'questReady') { const q = questDef(state, e.id); showBanner(q.kind === 'boss' ? `${bossName(lastBoss)} slain!` : q.name, 'Objectives complete'); }
             if (e.type === 'hearth' && !e.on) { castbar.classList.add('stopped'); castbar.querySelector('span')!.textContent = 'Interrupted'; setTimeout(() => { castbar.classList.remove('stopped'); castbar.querySelector('span')!.textContent = 'Hearthstone'; }, 900); }
+            if (e.type === 'flew') {
+              // Another zone: a fade while it's laid out and its scenery comes in round you.
+              const fade = $('fade'); fade.classList.add('on'); paused = true; prev = state;
+              acc = 0; setTimeout(() => { view.reset(state); void Promise.all([view.prepare(state), new Promise(r => setTimeout(r, 400))]).then(() => { fade.classList.remove('on'); paused = false; last = performance.now(); setTimeout(keepRun, 0); }); }, 250);
+              break;
+            }
             if (e.type === 'hearthed') {
               // Home: a moment's fade while the town comes in round you.
               const fade = $('fade'); fade.classList.add('on'); paused = true;
@@ -940,7 +970,7 @@ async function start() {
     state.givers.forEach((g, k) => { marks[g.at ?? k] = g.status === 'offer' ? '!' : g.status === 'done' ? '?' : 'grey?'; });
     view.giverMarks(marks);
     // The Hearthstone: out of town; its cast bar while casting.
-    hearthBtn.classList.toggle('hidden', inTown(zone(state.worldSeed).town, p.pos, 2) && p.hearthT <= 0);
+    { const t = zone(state.worldSeed).town; hearthBtn.classList.toggle('hidden', !!t && inTown(t, p.pos, 2) && p.hearthT <= 0); }
     hearthBtn.classList.toggle('casting', p.hearthT > 0);
     castbar.classList.toggle('on', p.hearthT > 0 || castbar.classList.contains('stopped'));
     if (p.hearthT > 0) (castbar.firstElementChild as HTMLElement).style.width = `${(1 - p.hearthT / HEARTH.cast) * 100}%`;

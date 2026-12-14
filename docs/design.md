@@ -37,7 +37,7 @@ good deal of progress. **Shrines** give a buff for 15 kills when you walk up to 
 trailing green light across the sky and lands under a beam, as Diablo does for legendaries.
 
 ## The world, a run and combat
-Every rule and number is in `docs/mechanics.md`. In short: one open zone (Gloomwood), laid out afresh each run and
+Every rule and number is in `docs/mechanics.md`. In short: zones (Gloomwood, the forest with the town, and one for each biome, flown between from the town's flight master), laid out afresh each run and
 streamed in 16 m chunks; camps fill a rift bar that summons the Chieftain, whose death completes the run. Warrior
 only for now (the Mage is recorded in `docs/mage.md`). Scenery: KayKit Forest Nature Pack (trees, bushes, rocks,
 grass), Medieval Hexagon (camps, the edge), Dungeon Remastered (the ruins).
@@ -90,6 +90,7 @@ Charge and Overpower are WoW's ability names; rename them if this follows the he
 ## Decisions
 | Date | Decision |
 |---|---|
+| 2026-12-14 | **Zones** instead of one crowded map: each biome is its own zone, as big as the forest (7 × 6 chunks, 448 × 384 m; the forest shrinks to that from 10 × 8 now the areas are gone from it), feeling open-world in its own right rather than mini biomes in the middle of a forest. Gloomwood (the forest) keeps the town. A **flight master** in town (a gold wing over his head) lists the other zones; pick one and you land at its flight point, where another flight master flies you on or home (the Hearthstone also brings you home). Only the zone you're in is loaded. **Quests are the reason to go**: each names its zone, and only kills there count. The pirate cove will be a zone of its own |
 | 2026-12-13 | New mobs are built headlessly in Blender here (Blender as a Python package; scripts in `scripts/blender/`, sources on the `models` branch under `mobs/`), not on a Mac. Hand-painted WoW-style look accepted alongside the flat-coloured packs (older mobs to be redone later); humanoids on the KayKit rig to share its animations, Quaternius only for body plans KayKit lacks (quadrupeds); GLB only; original designs, WoW only for proportions, silhouette and palette; triangle budgets ignored for now (optimise later). Steve's ranked list is the order; mobs already in the game get WoW-style rebuilds too. First: the Harpy, on the dragon peaks |
 | 2026-12-13 | Renamed: the game is called **Questfall** (was Last Stand); the repo and its address are now `questfall` too |
 | 2026-12-12 | Armour to chase: trappings of our own grow on the late classes (Knight: pauldrons, a crest, then gold spiked pauldrons and Viking horns at Champion's; Archer: pads, a fur ruff, then bone-spiked shoulders and a fur mantle at Stalker's). The visor and the hood going up and down with the town are gone: the helm and hood just stay on |

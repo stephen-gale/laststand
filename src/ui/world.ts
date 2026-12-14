@@ -180,7 +180,7 @@ export class WorldView {
       const Z0 = b.cz0, Z1 = b.cz1;
       // The open ground drawn a few pixels to the cell, then scaled up smoothly for soft edges (a canvas blur filter
       // per cell took seconds on a phone), with a scatter of specks for grain.
-      const W = X1 - X0 + 1, H = Z1 - Z0 + 1, PX = 16, LO = 4;
+      const W = X1 - X0 + 1, H = Z1 - Z0 + 1, PX = Math.max(4, Math.min(16, Math.floor(1120 / Math.max(W, H)))), LO = 4; // (a zone's floor: about 1100 pixels across)
       const small = document.createElement('canvas'); small.width = W * LO; small.height = H * LO;
       const s = small.getContext('2d')!;
       // (Each area's rock, then its open ground: the swamp brown mud, the peaks dark ash, the haunted woods dead leaf
@@ -194,7 +194,7 @@ export class WorldView {
       const g = c.getContext('2d')!;
       g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(small, 0, 0, c.width, c.height);
       let s2 = 5; const rr = () => { s2 = (s2 * 16807) % 2147483647; return s2 / 2147483647; };
-      for (let k = 0; k < 2200; k++) { g.fillStyle = rr() < 0.5 ? '#00000022' : '#ffffff10'; g.fillRect(rr() * c.width, rr() * c.height, 1 + rr() * 3, 1 + rr() * 3); }
+      for (let k = 0, n = Math.round(2200 * W * H / 1024); k < n; k++) { g.fillStyle = rr() < 0.5 ? '#00000022' : '#ffffff10'; g.fillRect(rr() * c.width, rr() * c.height, 1 + rr() * 3, 1 + rr() * 3); }
       // Where it meets the forest, it fades into the forest's ground over three cells (12 m) instead of a hard edge.
       const z = zone(seed), FADE = 3 * PX;
       const chunkAt = (x: number, zz: number) => z.chunks[Math.floor((x + WORLD.hw) / CHUNKS.size)]?.[Math.floor((zz + WORLD.hh) / CHUNKS.size)];

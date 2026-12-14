@@ -10,7 +10,11 @@ import { LOOT, gearFxOf, kitOf, rollItem, stylesOf } from './loot';
 import { along, route } from './nav';
 import { GIVER_SPOTS, inTown } from './town';
 import { BIOME_LABEL } from './names';
-import { CHUNKS, WORLD, WORLD_SEED, woodAt, collide, depthIn, dungeonAt, inCave, standable, zone } from './world';
+import { CHUNKS, WORLD, WORLD_SEED, ZONES, woodAt, collide, depthIn, dungeonAt, standable, zone, zoneKind, zoneSeed, type ZoneKind } from './world';
+
+/** The zone you're in, and the forest's town (the givers and the Hearthstone's tavern are there wherever you are). */
+export const hereKind = (s: State): ZoneKind => zoneKind(s.worldSeed);
+export const townOf = (s: State) => zone(zoneSeed(s.worldSeed, 'forest')).town!;
 
 const len = (v: Vec) => Math.hypot(v.x, v.z);
 const sub = (a: Vec, b: Vec): Vec => ({ x: a.x - b.x, z: a.z - b.z });
@@ -39,7 +43,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   s.player.hp = s.player.maxHp = mods(s).maxHp;
   // (The first quests from numbers of their own, so the run's own come out as they would.)
   const keep = s.seed; s.seed = (seed ^ 0x5bd1e995) | 0;
-  for (let k = 0; k < 3; k++) s.givers.push({ quest: pickQuest(s, s.givers.map(g => g.quest), true), have: 0, status: 'offer', at: k });
+  for (let k = 0; k < 3; k++) s.givers.push({ ...pickQuest(s, s.givers.map(g => g.quest), true, k === 0), have: 0, status: 'offer', at: k }); // (the first in Gloomwood, near at hand)
   [, s.seed] = rand(keep); // (as the one quest drawn at the start used to)
   return s;
 }
@@ -47,25 +51,28 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
 /** A quest, with how many it needs: half on Run I (rounded up), to learn on. */
 export const questDef = (s: State, id: QuestId) => { const q = QUESTS.find(q => q.id === id)!; return s.runLevel === 1 ? { ...q, need: Math.ceil(q.need * QUEST.easy) } : q; };
 
-/** A quest for a giver to offer: one this map has enough of the right mobs for, none another giver has (nor `not`, the
- *  one just handed in), and a boss only if no other giver has one (and not among the first three: a run starts on
- *  ordinary quests). */
-function pickQuest(s: State, not: QuestId[], first = false): QuestId {
-  const all = zone(s.worldSeed).camps.flatMap(c => c.enemies);
+/** A quest for a giver to offer, and the zone it sends you to: one with a zone that has enough of the right mobs for
+ *  it (any of them, picked at random), none another giver has (nor `not`, the one just handed in), and a boss only if no
+ *  other giver has one (and not among the first three: a run starts on ordinary quests). `home`: in the forest. */
+function pickQuest(s: State, not: QuestId[], first = false, home = false): { quest: QuestId; where: ZoneKind } {
+  const kinds = home ? ['forest' as const] : ZONES, mobs = kinds.map(k => zone(zoneSeed(s.worldSeed, k)).camps.flatMap(c => c.enemies));
   const held = [...not, ...s.givers.map(g => g.quest)], bossHeld = held.some(id => QUESTS.find(q => q.id === id)!.kind === 'boss');
-  let can = QUESTS.filter(q => !held.includes(q.id) && (q.kind === 'boss' ? !first && !bossHeld : all.filter(e => q.from.includes(e)).length >= q.need / q.chance * QUEST.supply));
-  if (!can.length) can = QUESTS.filter(q => q.kind !== 'boss' && !held.includes(q.id));
+  const where = (q: typeof QUESTS[number]) => q.kind === 'boss' ? (kinds.includes(q.ground!) ? [q.ground!] : []) : kinds.filter((_, n) => mobs[n].filter(e => q.from.includes(e)).length >= q.need / q.chance * QUEST.supply);
+  let can = QUESTS.filter(q => !held.includes(q.id) && where(q).length && (q.kind !== 'boss' || !first && !bossHeld));
+  if (!can.length) can = QUESTS.filter(q => q.kind !== 'boss' && !held.includes(q.id) && where(q).length);
   let r: number; [r, s.seed] = rand(s.seed);
-  return can[Math.floor(r * can.length)].id;
+  const q = can[Math.floor(r * can.length)], ws = where(q);
+  [r, s.seed] = rand(s.seed);
+  return { quest: q.id, where: ws[Math.floor(r * ws.length)] ?? 'forest' };
 }
 
-/** Where a quest giver stands. */
-export const giverAt = (s: State, k: number): Vec => zone(s.worldSeed).town.givers[s.givers[k].at ?? k];
+/** Where a quest giver stands (in the town, in the forest). */
+export const giverAt = (s: State, k: number): Vec => townOf(s).givers[s.givers[k].at ?? k];
 
 /** Speak to a quest giver (within reach): take the quest they offer, or hand in the one that's done. */
 function talk(s: State, k: number, ev: GameEvent[]) {
   const g = s.givers[k], at = g && giverAt(s, k);
-  if (!g || !at || len(sub(at, s.player.pos)) > HEARTH.talk) return;
+  if (!g || !at || hereKind(s) !== 'forest' || len(sub(at, s.player.pos)) > HEARTH.talk) return;
   if (g.status === 'offer') { g.status = 'taken'; g.have = 0; ev.push({ type: 'questAccept', id: g.quest, giver: k }); }
   else if (g.status === 'done') handIn(s, ev, k);
 }
@@ -81,8 +88,8 @@ function handIn(s: State, ev: GameEvent[], k: number) {
   // The next quest comes from someone else: a giver's spot picked afresh (none of the others', nor this one).
   const used = s.givers.map((g, j) => g.at ?? j), free = [...Array(GIVER_SPOTS).keys()].filter(i => !used.includes(i));
   let r: number; [r, s.seed] = rand(s.seed);
-  s.givers[k] = { quest: q.id, have: 0, status: 'offer', at: free[Math.floor(r * free.length)] ?? used[k] }; // (held while the next is picked, so it isn't offered again)
-  s.givers[k].quest = pickQuest(s, []);
+  s.givers[k] = { quest: q.id, have: 0, status: 'offer', at: free[Math.floor(r * free.length)] ?? used[k], where: g.where }; // (held while the next is picked, so it isn't offered again)
+  Object.assign(s.givers[k], pickQuest(s, []));
 }
 
 /** A taken quest's done: back to its giver to hand it in. */
@@ -108,17 +115,17 @@ function gainXp(s: State, amount: number, at: Vec, ev: GameEvent[], quest = fals
 /** Walking into an area or back out to the forest: its name comes up (nothing moves you: the areas are joined to the
  *  forest by their passages). */
 function updateCave(s: State, ev: GameEvent[]) {
-  const z = zone(s.worldSeed), here: string = dungeonAt(z, s.player.pos)?.kind ?? (inTown(z.town, s.player.pos) ? 'town' : `forest:${woodAt(z, s.player.pos)}`);
+  const z = zone(s.worldSeed), here: string = dungeonAt(z, s.player.pos)?.kind ?? (z.town && inTown(z.town, s.player.pos) ? 'town' : `forest:${woodAt(z, s.player.pos)}`);
   if (here === s.place) return;
   // Named once you're a few steps in (or out), so wavering at the edge doesn't flash it back and forth.
   const p = s.player.pos, inside = dungeonAt(z, p);
   if (inside ? depthIn(inside, p) < 3 : z.dungeons.some(d => d.mouths.some(m => Math.hypot(p.x - m.at.x, p.z - m.at.z) < 3))) return;
-  if (here !== 'town' && inTown(z.town, p, 2.5)) return; // (just out of the gate: a few steps more)
+  if (here !== 'town' && z.town && inTown(z.town, p, 2.5)) return; // (just out of the gate: a few steps more)
   // (Between two stretches of forest: named once you're a few steps into the new one's chunk.)
   if (here.startsWith('forest:') && s.place?.startsWith('forest:')) { const C = CHUNKS.size, fx = (((p.x + WORLD.hw) % C) + C) % C, fz = (((p.z + WORLD.hh) % C) + C) % C; if (Math.min(fx, C - fx, fz, C - fz) < 3) return; }
   s.place = here;
   const forest = here.startsWith('forest:'), kind = forest ? 'forest' : here as keyof typeof BIOME_LABEL;
-  const name = forest ? z.woods[woodAt(z, p)].name : here === 'town' ? z.town.name : z.dungeons.find(g => g.kind === here)!.name;
+  const name = forest ? z.woods[woodAt(z, p)].name : here === 'town' ? z.town!.name : z.dungeons.find(g => g.kind === here)!.name;
   ev.push({ type: 'cave', enter: !forest && here !== 'town', at: { ...s.player.pos }, name, label: BIOME_LABEL[kind] });
 }
 /** Drop an item on the ground near `at`: a green, or (the Chieftain's, sometimes) a blue. */
@@ -187,7 +194,7 @@ const fits = (z: ReturnType<typeof zone>, c: Vec, r: number) =>
 /** A boss quest's boss rises in his lair (as you come within sight of it), an escort either side, and waits there for
  *  you like a camp. */
 function spawnBoss(s: State, ev: GameEvent[], ground: Ground) {
-  const z = zone(s.worldSeed), { boss, escort } = BOSSES[ground], lair = z.lairs[ground];
+  const z = zone(s.worldSeed), { boss, escort } = BOSSES[ground], lair = z.lairs[ground]!;
   let at = { ...lair };
   for (let k = 0; k < 24 && !fits(z, at, ENEMIES[boss].radius); k++) at = { x: lair.x + Math.sin(k * 2.4) * (1 + k * 0.4), z: lair.z + Math.cos(k * 2.4) * (1 + k * 0.4) };
   const d = ENEMIES[boss], level = bossLevel(s.runLevel), hp = Math.round(d.hp * mobScale(level).hp);
@@ -216,8 +223,9 @@ function spawnBoss(s: State, ev: GameEvent[], ground: Ground) {
 function updateLair(s: State, ev: GameEvent[]) {
   const g = s.givers.find(g => g.status === 'taken' && questDef(s, g.quest).kind === 'boss');
   if (!g || s.phase !== 'fight') return;
-  const q = questDef(s, g.quest);
-  const lair = zone(s.worldSeed).lairs[q.ground!], dist = len(sub(lair, s.player.pos));
+  const q = questDef(s, g.quest), lair = zone(s.worldSeed).lairs[q.ground!];
+  if (!lair) return; // (his ground is another zone)
+  const dist = len(sub(lair, s.player.pos));
   if (s.boss === null) { if (dist < CAMP.wake) spawnBoss(s, ev, q.ground!); return; }
   const mine = s.enemies.filter(e => e.camp === 0);
   if (dist > CAMP.sleep && mine.some(e => e.id === s.boss) && mine.every(e => e.state === 'idle' || e.state === 'spawn' || e.state === 'home' || e.state === 'dead')) {
@@ -234,10 +242,33 @@ function updateHearth(s: State, hp0: number, ev: GameEvent[]) {
   p.hearthT -= TICK;
   if (p.hearthT > 0) return;
   p.hearthT = 0;
-  const to = { ...zone(s.worldSeed).town.hearth };
+  const from = { ...p.pos };
+  if (hereKind(s) !== 'forest') travel(s, 'forest', ev);
+  const to = { ...townOf(s).hearth };
   collide(s.worldSeed, to, 0.4);
-  ev.push({ type: 'hearthed', from: { ...p.pos }, to: { ...to } });
+  ev.push({ type: 'hearthed', from, to: { ...to } });
   p.pos = to; p.vel = { x: 0, z: 0 }; p.auto = false; p.target = null; p.next = null;
+}
+
+/** Off to another zone (flown from a flight master, or hearthed home): it's laid out and its camps asleep, whatever was
+ *  about here is left behind (loot lying about comes with you), and you land by its flight master. Its shrines are
+ *  fresh: each works once a visit. */
+function travel(s: State, to: ZoneKind, ev: GameEvent[]) {
+  updateLoot(s, ev, true);
+  s.worldSeed = zoneSeed(s.worldSeed, to);
+  const z = zone(s.worldSeed), p = s.player;
+  s.camps = z.camps.map(c => ({ id: c.id, status: 'dormant', timer: 0 }));
+  s.shrines = z.shrines.map(sh => ({ id: sh.id, kind: sh.kind, used: false }));
+  s.enemies = []; s.shots = []; s.boss = null; s.trap = null; s.place = null;
+  p.pos = { ...z.flight.land }; p.vel = { x: 0, z: 0 }; p.auto = false; p.target = null; p.next = null; p.hearthT = 0; p.action = { kind: 'none' };
+  ev.push({ type: 'flew', to, name: z.name });
+}
+
+/** Fly from a flight master (within reach of him) to another zone. */
+function fly(s: State, to: ZoneKind, ev: GameEvent[]) {
+  const z = zone(s.worldSeed);
+  if (to === hereKind(s) || !ZONES.includes(to) || len(sub(z.flight.at, s.player.pos)) > HEARTH.talk + 1 || s.phase !== 'fight') return;
+  travel(s, to, ev);
 }
 
 /** Whether an ability has an enemy in range to use it on (its button lit, rage or Focus permitting): in reach for the
@@ -262,6 +293,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   const p = s.player, hp0 = p.hp;
   updatePlayer(s, p, input, ev);
   if (input.talk !== undefined && input.talk !== null) talk(s, input.talk, ev);
+  if (input.fly) fly(s, input.fly, ev);
   for (const e of s.enemies) updateEnemy(s, e, ev);
   updateShots(s, ev);
   updateHearth(s, hp0, ev);
@@ -680,20 +712,27 @@ function updateShots(s: State, ev: GameEvent[]) {
 /** Where the quest can be done: the boss if he's up, his lair for a boss quest, else the camps (not cleared) with its
  *  mobs. (Also what the maps mark.) */
 export function objectives(s: State, mobs = true): Vec[] {
-  const z = zone(s.worldSeed);
+  const z = zone(s.worldSeed), here = hereKind(s);
   const boss = s.boss === null ? undefined : s.enemies.find(e => e.id === s.boss && alive(e));
   if (boss) return [boss.pos];
   const out: Vec[] = [];
+  let away = false; // (something to do in another zone, or in town from out here: the flight master)
   for (const g of s.givers) {
     if (g.status !== 'taken') continue;
     const q = questDef(s, g.quest);
-    if (q.kind === 'boss') { out.push(z.lairs[q.ground!]); continue; }
+    if (g.where !== here) { away = true; continue; }
+    if (q.kind === 'boss') { out.push(z.lairs[q.ground!]!); continue; }
     if (mobs) out.push(...s.enemies.filter(e => alive(e) && e.state !== 'home' && q.from.includes(e.type)).map(e => e.pos));
     out.push(...s.camps.filter(c => c.status !== 'cleared').map(c => z.camps.find(x => x.id === c.id)!).filter(d => d.enemies.some(e => q.from.includes(e))).map(d => ({ x: d.x, z: d.z })));
   }
-  // A quest done: back to its giver. Nothing taken (or nothing left to find): the givers with quests on offer.
-  s.givers.forEach((g, k) => { if (g.status === 'done') out.push(giverAt(s, k)); });
-  if (!out.length) s.givers.forEach((g, k) => { if (g.status === 'offer') out.push(giverAt(s, k)); });
+  // A quest done: back to its giver. Nothing taken (or nothing left to find): the givers with quests on offer. (Out of
+  // the forest, the town's givers are reached by the flight master, as is another zone.)
+  const done = s.givers.some(g => g.status === 'done'), offer = s.givers.some(g => g.status === 'offer');
+  if (here === 'forest') {
+    s.givers.forEach((g, k) => { if (g.status === 'done') out.push(giverAt(s, k)); });
+    if (!out.length && away) out.push({ ...z.flight.at });
+    if (!out.length) s.givers.forEach((g, k) => { if (g.status === 'offer') out.push(giverAt(s, k)); });
+  } else if (done || away || (!out.length && offer)) out.push({ ...z.flight.at });
   return out;
 }
 
@@ -854,7 +893,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     // (Every quest taken counts: two on the same mobs both go up.)
     for (const g of s.givers) {
       const q = questDef(s, g.quest);
-      if (g.status !== 'taken' || q.kind === 'boss' || g.have >= q.need || !q.from.includes(e.type)) continue;
+      if (g.status !== 'taken' || q.kind === 'boss' || g.have >= q.need || !q.from.includes(e.type) || g.where !== hereKind(s)) continue; // (only its own zone's)
       let r = 0;
       if (q.chance < 1) [r, s.seed] = rand(s.seed);
       if (r >= q.chance) continue;
@@ -902,8 +941,6 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
   }
   e.t -= TICK * pace; e.cd -= TICK * pace;
   if (e.state === 'dead') { e.t += TICK * (2 + pace); return; }
-  // You've gone through a cave mouth: nothing follows you; whatever was after you goes home.
-  if (inCave(e.pos) !== inCave(p.pos) && e.state !== 'idle' && e.state !== 'home' && e.state !== 'spawn' && e.state !== 'lying') { e.state = 'home'; e.token = false; }
   const to = sub(p.pos, e.pos), dist = len(to), face = angleOf(to);
   const touch = d.radius + PLAYER.radius;
   switch (e.state) {

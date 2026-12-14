@@ -176,7 +176,7 @@ const CAM_BEHIND = { back: 17, up: 14, ahead: 1.5, lookY: 0.4, start: 0.45, stop
 function shoreMask(cells: Set<string>) {
   const ks = [...cells].map(k => k.split(',').map(Number));
   const x0 = Math.min(...ks.map(k => k[0])) - 1, z0 = Math.min(...ks.map(k => k[1])) - 1, x1 = Math.max(...ks.map(k => k[0])) + 2, z1 = Math.max(...ks.map(k => k[1])) + 2;
-  const PPM = 4, W = (x1 - x0) * CELL * PPM, H = (z1 - z0) * CELL * PPM, C = CELL * PPM;
+  const PPM = Math.max(1, Math.min(4, Math.floor(1024 / (Math.max(x1 - x0, z1 - z0) * CELL)))), W = (x1 - x0) * CELL * PPM, H = (z1 - z0) * CELL * PPM, C = CELL * PPM;
   let seed = ks.length * 7919 + Math.abs(x0 * 31 + z0) + 1; const r = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const a = document.createElement('canvas'); a.width = W; a.height = H;
   const g = a.getContext('2d')!; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff';
@@ -290,7 +290,7 @@ export class View {
     this.world = new WorldView(this.scene, seed);
     this.worldSeed = seed;
     this.folk = new Folk(this.scene);
-    this.folk.reset(zone(seed).town);
+    this.folk.reset(zone(seed));
     // The guide arrow: a golden chevron at the edge of the screen, on the side where the target is.
     this.arrow = document.getElementById('guide')!;
     // (level tags drawn before the game's font had loaded are redrawn once it has)
@@ -503,7 +503,7 @@ export class View {
       this.scene.traverse(o => { const m = (o as THREE.Mesh).material; for (const x of Array.isArray(m) ? m : m ? [m] : []) x.needsUpdate = true; }); // (new hills: every shader again; setTerrain does the cached ones)
       this.world = new WorldView(this.scene, s.worldSeed);
       this.worldSeed = s.worldSeed;
-      this.folk.reset(zone(s.worldSeed).town);
+      this.folk.reset(zone(s.worldSeed));
     }
     for (const v of this.enemies.values()) this.removeEnemy(v);
     this.enemies.clear();
@@ -591,7 +591,7 @@ export class View {
     const jump = Math.hypot(p1.pos.x - p0.pos.x, p1.pos.z - p0.pos.z) > 8;
     const px = jump ? p1.pos.x : lerp(p0.pos.x, p1.pos.x, alpha), pz = jump ? p1.pos.z : lerp(p0.pos.z, p1.pos.z, alpha);
     if (jump || Math.hypot(this.camPos.x - px, this.camPos.z - pz) > 30) this.camPos.set(px, 0, pz);
-    { const pos = { x: px, z: pz }, dg = dungeonAt(zone(cur.worldSeed), pos); this.caveMode(dg?.kind ?? null, dg ? depthIn(dg, pos) : 0); }
+    { const pos = { x: px, z: pz }, z = zone(cur.worldSeed), dg = dungeonAt(z, pos); this.caveMode(dg?.kind ?? null, dg ? (z.kind === 'forest' ? depthIn(dg, pos) : 10) : 0); } // (a biome's zone: its own light throughout)
     this.drawCave(px, pz, realDt);
     this.player.root.position.set(px, 0, pz);
     this.player.root.rotation.y = lerpAngle(p0.facing, p1.facing, alpha);

@@ -7,7 +7,7 @@ import type { Vec } from '../engine/types';
 import { GAME_ICONS } from './gameIcons';
 
 /** Something else worth going to: an unused shrine (its colour) or loot lying about (its rarity's colour). */
-export interface Mark { x: number; z: number; kind: 'shrine' | 'loot' | 'giver'; colour: string; glyph?: string }
+export interface Mark { x: number; z: number; kind: 'shrine' | 'loot' | 'giver' | 'flight'; colour: string; glyph?: string }
 /** An objective: where to go (a quest giver's shows their ! or ? in place of the sword). */
 export type Goal = Vec & { glyph?: string };
 
@@ -80,9 +80,9 @@ export class MiniMap {
     }
     // The town, walled.
     const t = z.town;
-    for (let x = t.x - 40; x < t.x + 40; x += 1) for (let zz = t.z - 40; zz < t.z + 40; zz += 1) if (inTown(t, { x, z: zz })) { const [px, py] = at(x, zz); g.fillStyle = TOWN; g.fillRect(px, py, PX + 0.5, PX + 0.5); }
+    if (t) for (let x = t.x - 40; x < t.x + 40; x += 1) for (let zz = t.z - 40; zz < t.z + 40; zz += 1) if (inTown(t, { x, z: zz })) { const [px, py] = at(x, zz); g.fillStyle = TOWN; g.fillRect(px, py, PX + 0.5, PX + 0.5); }
     g.strokeStyle = WALL; g.lineWidth = 2;
-    for (let x = t.x - 40; x < t.x + 40; x += 1) for (let zz = t.z - 40; zz < t.z + 40; zz += 1) {
+    if (t) for (let x = t.x - 40; x < t.x + 40; x += 1) for (let zz = t.z - 40; zz < t.z + 40; zz += 1) {
       if (inTown(t, { x, z: zz }) && !inTown(t, { x, z: zz }, -1)) { const [px, py] = at(x, zz); g.fillStyle = WALL; g.fillRect(px, py, PX, PX); }
     }
   }
@@ -177,6 +177,17 @@ function glyphMark(g: CanvasRenderingContext2D, x: number, y: number, size: numb
 /** A shrine: a glowing orb in its colour. Loot: a cut gem in its rarity's colour (as the gem in its beam). */
 function mark(g: CanvasRenderingContext2D, x: number, y: number, size: number, m: Mark) {
   if (m.kind === 'giver') { glyphMark(g, x, y, size * 1.9, m.glyph ?? '!', m.colour); return; }
+  if (m.kind === 'flight') {
+    // The flight master: a gold wing, its feathers fanning down and back.
+    g.save(); g.translate(x - size * 0.45, y - size * 0.4); g.lineJoin = 'round';
+    const fs = [[1.35, 0.7], [0.95, 0.85], [0.55, 0.95], [0.15, 1]] as const;
+    const feather = (a: number, l: number) => { g.save(); g.rotate(a); g.beginPath(); g.ellipse(l * size / 2, 0, l * size / 2, size * 0.16, 0, 0, Math.PI * 2); g.restore(); };
+    g.strokeStyle = '#000'; g.lineWidth = Math.max(2, size * 0.22);
+    for (const [a, l] of fs) { feather(a, l); g.stroke(); }
+    g.fillStyle = m.colour; g.lineWidth = Math.max(1, size * 0.06);
+    for (const [a, l] of fs) { feather(a, l); g.fill(); g.stroke(); }
+    g.restore(); return;
+  }
   const h = size / 2;
   g.save(); g.translate(x, y); g.lineJoin = 'round';
   g.shadowColor = m.colour; g.shadowBlur = size * 0.6;

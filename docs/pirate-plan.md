@@ -2,7 +2,7 @@
 
 Quaternius's Pirate Kit (CC0) is on the `models` branch as `pirate_kit/glTF/` (self-contained glTF, 50 files).
 
-- **Area:** a tenth kind, `pirates`, open ground like the plains (`OPEN_KINDS`, `WILD` in `src/engine/world.ts`,
+- **Zone:** a tenth zone, `pirates`, added to `ZONES` (flown to from the flight master), open ground like the plains (`OPEN_KINDS`, `WILD` in `src/engine/world.ts`,
   `buildWild` in `src/ui/view.ts`): sand floor, walled by `Environment_Cliff1-4` and palms, docks and broken docks,
   shacks (`Environment_House1-3`), cannons, barrels, chests, anchors, skulls and big bones. A beached `Ship_Small`
   and a `Ship_Large` moored off one edge.
@@ -13,4 +13,4 @@ Quaternius's Pirate Kit (CC0) is on the `models` branch as `pirate_kit/glTF/` (s
   crew, slay skeleton pirates, and the boss.
 - **Steps:** add models in `scripts/build-models.mjs` (point a new `PIRATE` env at `pirate_kit/glTF`), props to
   `public/models/props/` as `pk_*`; then the same edits as the four areas added on 2026-12-12 (see that commit).
-  The map may need 11 × 8 chunks for a tenth area.
+  (Since 2026-12-14 every biome is a zone of its own, so it needs no room on the forest's map.)

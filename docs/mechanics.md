@@ -58,8 +58,7 @@ down.
 
 ## A run
 - You start in **a town**, just inside its main gate, at full health, with your level, talents and gear; its name comes
-  up. Its main gate opens onto the forest or onto the way into one of the nine areas (one in
-  ten each, picked with the map).
+  up. Its main gate opens onto the forest (Gloomwood); the flight master by it flies you to the other zones.
 - **Quest givers**, as in WoW: **three townsfolk** about the town's square each offer a quest, a gold **!** over their
   head (and on the maps). **Tap one** within **5 m** to see their quest (its name, what it asks, its reward): **Accept**
   takes it (its name and what it asks show in a banner); further off, "You are too far away!" in red. All three can be on at once, and **every quest taken counts each kill** that it wants (two on goblins both go up). A taken quest's
@@ -67,10 +66,14 @@ down.
   **Complete Quest** for its XP and reward. The next quest then comes from **someone else**: one of six spots about
   the square where givers stand, picked at random from those no one's giving quests at (the others are just townsfolk
   till then). Hand them in one at a time or all together.
-  On Run I a quest asks half as many, rounded up. Each is picked at random from those the map has enough of the right
-  mobs for (at least 0.9 × need ÷ chance across its camps; cleared camps come back), never one another giver has or the
-  one just handed in. A boss quest is a quest like any other (every map has every boss's lair, so they can always come
-  up), though the first three never are, and only one giver at a time offers one:
+  On Run I a quest asks half as many, rounded up. Each is picked at random from those some zone has enough of the
+  right mobs for (at least 0.9 × need ÷ chance across its camps; cleared camps come back), never one another giver has
+  or the one just handed in. **Each quest names its zone** (one of those with enough, at random; a boss's is his own
+  ground), shown on its card and its banner ("Collect 5 wolf pelts · Wildrun Vale"): **only kills in that zone count**
+  for it. The first giver's quest of a run is always in Gloomwood, near at hand. Away from a quest's zone, the maps and
+  the arrow lead to the flight master (and from another zone, to him for the town when a quest is done). A boss quest is
+  a quest like any other (every zone has its boss's lair), though the first three never are, and only one giver at a
+  time offers one:
 
   | Quest | Kind | Asks | From | Chance a kill | XP |
   |---|---|---|---|---|---|
@@ -173,26 +176,33 @@ down.
 - Stats (the bar-chart button on the home screen) shows time played in runs, enemies defeated and a count of each
   enemy type over all runs (it also tracks greens found and shrines used).
 
-## The world: Gloomwood
-- **Place names**, new every run: each area, and each separate stretch of forest (forest chunks touching side to side;
-  the town's chunk goes with the stretch its main gate opens onto), gets a name from its kind's list (`src/engine/names.ts`:
-  20 for the forest, 12 for each area; the town has its own 24), shuffled, never the same name twice in a run. About
-  half of runs have the forest in two or more stretches, cut apart by the areas and the town. Walking into somewhere
-  new (a few steps in) brings up its name with what kind of place it is under it (Forest, Cave, Crypt, Swamp, Desert,
-  Snowfields, Town).
+## The world: zones
+- **Zones**, each its own map, laid out afresh every run from the run's seed (each zone's seed is the run's plus its
+  place in the list times 2²⁴, `zoneSeed` in `src/engine/world.ts`): **Gloomwood** (the forest, with the town) and a
+  zone for each biome: the wild plains, cave, swamp, crypt, desert, haunted woods, jungle, snowfields and dragon peaks
+  (the pirate cove is next, `docs/pirate-plan.md`). Each is the same size: **7 × 6 chunks** of 64 m (448 × 384 m).
+  **Only the zone you're in is laid out in the view and drawn**; the others are only worked out (camps, no scenery) to
+  pick quests.
+- **The flight master**: one in town, near the gate you start by (a gold **wing** over his head, a flag of the town's
+  colour behind him; the wing on the maps too), and one at each biome's **flight point**, near the middle of its south
+  edge (a flag, a crate and a barrel, a torch either side, a clearing 10 m round). **Tap him** within 5 m: a list of
+  every other zone (its name and kind; those a taken quest needs, or the town with a quest to hand in, edged gold with
+  a !). Pick one: a short fade while it's laid out, and you land beside its flight master, its camps asleep. Loot lying
+  about comes with you; whatever was fighting you, and a boss, stay behind. Each zone's shrines are fresh each visit.
+- **The Hearthstone** from another zone brings you home to the town (the zone changes, then the tavern's door).
+- **Place names**, new every run: each zone, and each separate stretch of the forest, gets a name from its kind's list
+  (`src/engine/names.ts`: 20 for the forest, 12 for each biome; the town has its own 24), shuffled, never the same name
+  twice in a run. Gloomwood's name is its first stretch's. Walking into somewhere new (a few steps in), or landing in a
+  zone, brings up its name with what kind of place it is under it (Forest, Cave, Crypt, Swamp, Desert, Snowfields,
+  Dragon Peaks, Haunted Woods, Wild Plains, Jungle, Town).
 - **Rolling ground** (`src/ui/terrain.ts`), only for show: the forest rises and falls in gentle hills and hollows (up to
   about 8 m from top to bottom, new every run), easing down over 12 m to the town and the areas, which stay flat. The
   rules stay on the flat: walking, reach and range ignore the hills.
-- **Laid out afresh every run** from the run's seed, as Torchlight II lays out its overworlds: a grid of **10 × 8
-  chunks**, each 64 m square (640 × 512 m in all). Chunks are big so the grid doesn't show: each holds two or three
+- **Gloomwood is laid out afresh every run**, as Torchlight II lays out its overworlds: a grid of **7 × 6
+  chunks**, each 64 m square (448 × 384 m in all), all forest. Chunks are big so the grid doesn't show: each holds two or three
   camps (or a landmark), paths bend through them, and ridges wander either side of the borders. The forest's south edge stays out of sight: you can't go further south than
   near it.
-- The nine areas (cave, crypt, swamp, desert, snowfields, dragon peaks, haunted woods, wild plains, jungle) each take a **2 × 2 block of chunks**, somewhere new every
-  run (never on the forest's south start chunk or the chunk north of it), placed so the forest left over stays in one
-  piece and each area meets it on at least two edges. The rest (about 44 chunks) is forest.
-- **The town** you set out from fills the first chunk: on the forest's south edge (its main gate the north one), or the
-  forest chunk outside one of the areas' ways in (moved over toward it, its main gate straight across from it; no camp
-  in the room by that way in). That chunk counts as the start for everything that grows harder further off. Each run's town is new: a
+- **The town** you set out from fills the first chunk, on the forest's south edge (its main gate the north one). That chunk counts as the start for everything that grows harder further off. Each run's town is new: a
   name (one of 24), a roof colour (blue, red, green or yellow, on its towers, banners and every building) and its own
   layout.
   - Walls 32 × 24 m in 8 m sections (KayKit Medieval Hexagon, drawn 4× size) with a tower at each corner; the south
@@ -243,16 +253,18 @@ down.
   camp and they give up, walk home and heal. An untouched camp goes back to sleep when you're **64 m** away. A cleared
   camp comes back **45 s** later, once you're 52 m away (out of sight).
 
-## The areas: the cave, the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild plains and the jungle
-- Every map has all nine, each walled in within its block of chunks and **joined to the forest** by **two to four mouths** on
-  its edges facing the forest (the furthest-apart pair, then any other edge facing another forest chunk not next to one
-  taken, never into the ruins' chunk if it can help it; the **entrance** is the one nearer the start), so it's a way
-  through. A **trail** runs to each mouth from the node of the forest chunk it faces, and a passage (one 4 m cell wide)
-  carries on inside to the room of that chunk. **Nothing moves you**: you walk in and out. Walking into an area's wall
-  anywhere else puts you back outside; at a mouth, open ground up to 1.6 m away wins, so it's forgiving.
-- As you walk in, the light and haze change over the first **10 m** from the forest's midday to the area's own, and its
-  name comes up once you're 3 m in (the forest's name once you're 3 m back out from a mouth). Whatever was chasing you goes home when you cross
-  (a boss too), and the camps inside don't follow you out.
+## The biomes' zones: the cave, the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild plains and the jungle
+- Each is a zone of its own: the whole 7 × 6 grid one walled-in box of its ground. In the cave, crypt, swamp,
+  snowfields and jungle, **a room in every chunk** (6–9 cells wide, 5–8 deep), joined by winding tunnels two cells (8 m)
+  wide: a random spanning tree over the chunks, and about one in four of the other links too, so there are loops. The
+  desert, dragon peaks, haunted woods and wild plains are **open ground** instead (as below), two camps to each chunk.
+- **Camps**: one in each room, two in a room of 48 cells or more; none within 22 m of the flight point. They grow
+  harder with the walk from the flight point: four tiers over the walk to the furthest camp. **The boss's lair** is the
+  room (or chunk) the longest walk from it. **Four shrines**, one of each kind, in rooms of their own (more than 40 m'
+  walk from the flight point, not the lair's), away from the camps.
+- The light and haze are the zone's own throughout.
+- (What follows of mouths and trails describes the areas as they were, walked into from the forest, before they became
+  zones; the dressing of their ground, walls and mobs still holds.)
 - The mouths: the **cave**'s is an opening between heaps of rock, torches either side, the passage beyond fading into
   the dark. The **crypt**'s is an open gateway (gateposts either side, nothing across it; kept low when it's on the crypt's south side, facing the camera) in a stretch of stone wall with green-burning torches, its
   entrance in a **graveyard** (graves, gravestones, a broken fence, dead trees, lantern posts, about 12 m across, with a

@@ -44,23 +44,37 @@ function graph(z: Zone): Graph {
   return g;
 }
 
+/** An area's open cells as a grid (1 = open), for walking over quickly. */
+const grids = new WeakMap<Cave, { x0: number; z0: number; w: number; h: number; open: Uint8Array }>();
+function gridOf(dg: Cave) {
+  let g = grids.get(dg);
+  if (g) return g;
+  const b = dg.box, w = b.cx1 - b.cx0 + 1, h = b.cz1 - b.cz0 + 1, open = new Uint8Array(w * h);
+  for (const k of dg.open) { const [cx, cz] = k.split(',').map(Number); if (cx >= b.cx0 && cx <= b.cx1 && cz >= b.cz0 && cz <= b.cz1) open[(cz - b.cz0) * w + cx - b.cx0] = 1; }
+  g = { x0: b.cx0, z0: b.cz0, w, h, open };
+  grids.set(dg, g);
+  return g;
+}
+
 /** The walk over an area's open cells from one point to the others: each target's distance and the cell centres on the
- *  way there. */
+ *  way there. (A breadth-first search over the cells, by index: a biome's zone has some ten thousand of them.) */
 function cellWalk(dg: Cave, from: Vec) {
-  const key = (p: Vec) => `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
-  const start = key(from), prev = new Map<string, string | null>([[start, null]]), todo = [start];
-  for (let i = 0; i < todo.length; i++) {
-    const [cx, cz] = todo[i].split(',').map(Number);
-    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const k = `${cx + dx},${cz + dz}`;
-      if (dg.open.has(k) && !prev.has(k)) { prev.set(k, todo[i]); todo.push(k); }
-    }
+  const g = gridOf(dg), idx = (p: Vec) => { const cx = Math.floor(p.x / CELL) - g.x0, cz = Math.floor(p.z / CELL) - g.z0; return cx >= 0 && cx < g.w && cz >= 0 && cz < g.h ? cz * g.w + cx : -1; };
+  const prev = new Int32Array(g.w * g.h).fill(-2), start = idx(from), todo = new Int32Array(g.w * g.h);
+  let n = 0;
+  if (start >= 0) { prev[start] = -1; todo[n++] = start; }
+  for (let i = 0; i < n; i++) {
+    const c = todo[i], cx = c % g.w, cz = (c - cx) / g.w;
+    if (cx > 0 && g.open[c - 1] && prev[c - 1] === -2) { prev[c - 1] = c; todo[n++] = c - 1; }
+    if (cx < g.w - 1 && g.open[c + 1] && prev[c + 1] === -2) { prev[c + 1] = c; todo[n++] = c + 1; }
+    if (cz > 0 && g.open[c - g.w] && prev[c - g.w] === -2) { prev[c - g.w] = c; todo[n++] = c - g.w; }
+    if (cz < g.h - 1 && g.open[c + g.w] && prev[c + g.w] === -2) { prev[c + g.w] = c; todo[n++] = c + g.w; }
   }
   return (to: Vec): { d: number; way: Vec[] } | null => {
-    let k: string | null | undefined = key(to);
-    if (!prev.has(k)) return null;
+    let k = idx(to);
+    if (k < 0 || prev[k] === -2) return null;
     const way: Vec[] = [];
-    while (k) { const [cx, cz] = k.split(',').map(Number); way.unshift({ x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL }); k = prev.get(k); }
+    while (k >= 0) { const cx = k % g.w, cz = (k - cx) / g.w; way.unshift({ x: (cx + g.x0 + 0.5) * CELL, z: (cz + g.z0 + 0.5) * CELL }); k = prev[k]; }
     way[way.length - 1] = { ...to };
     let d = 0; for (let i = 1; i < way.length; i++) d += dist(way[i - 1], way[i]);
     return { d, way };

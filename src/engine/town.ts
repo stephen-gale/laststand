@@ -27,11 +27,14 @@ export interface Town {
   pieces: Piece[]; // walls, towers, buildings and clutter; kinds starting `_` are invisible (the walls' collision)
   /** The townsfolk (only for show: nothing in the game touches them): where each stands and faces, and for those who
    *  walk the streets, the points they walk between, back and forth. */
-  folk: { kind: string; at: Vec; face: number; walk?: Vec[]; giver?: number }[];
+  folk: { kind: string; at: Vec; face: number; walk?: Vec[]; giver?: number; flight?: boolean }[];
   /** Where quest givers can stand (among the folk, `giver` their index): six spots, three in use at a time. */
   givers: Vec[];
   /** Where the Hearthstone brings you: outside the tavern's door. */
   hearth: Vec;
+  /** The flight master, near the gate you start by (a flag of the town's colour behind him): where he stands and faces,
+   *  and where you land flying in. */
+  flight: { at: Vec; face: number; land: Vec };
 }
 
 export const FOLK = ['v_chef', 'v_elder', 'v_lady', 'v_worker', 'v_workwoman', 'v_man', 'v_woman', 'v_lass'];
@@ -171,6 +174,17 @@ export function layTown(r: () => number, c: Vec, sides: { side: Side; toward: Ve
   }
   // The quest givers' spots: six about the square, a few steps apart, off the streets and clear of the others, each facing
   // the square. (Their own random numbers, from where the town is, so adding them changed nothing else.)
+  // The flight master: near the gate you start by, off the street, a flag of the town's colour behind him.
+  let fat = { x: start.x + 3, z: start.z };
+  for (let k = 0; k < 300; k++) {
+    const a = r() * 6.28, d = 3 + r() * (k < 150 ? 4 : 9), p = { x: start.x + Math.cos(a) * d, z: start.z + Math.sin(a) * d };
+    if (!room(p, k < 150 ? 1.2 : 0.6) || folk.some(f => !f.walk && Math.hypot(f.at.x - p.x, f.at.z - p.z) < 2.5)) continue;
+    fat = p; break;
+  }
+  const fface = Math.atan2(start.x - fat.x, start.z - fat.z), flight = { at: fat, face: fface, land: { x: fat.x + Math.sin(fface) * 1.8, z: fat.z + Math.cos(fface) * 1.8 } };
+  placed.push({ ...fat, rr: 1.4 });
+  pieces.push({ kind: `t_flag_${colour}`, x: fat.x - Math.sin(fface) * 1.1, z: fat.z - Math.cos(fface) * 1.1, rot: fface + Math.PI / 2, scale: S * 2.2, r: 0 });
+  folk.push({ kind: 'v_man', at: fat, face: fface, flight: true });
   let gs = (Math.round(c.x * 7919 + c.z * 104729) >>> 0) || 1;
   const gr = () => { let v: number; [v, gs] = rand(gs); return v; };
   const givers: Vec[] = [], standing = folk.filter(f => !f.walk).map(f => f.at);
@@ -182,5 +196,5 @@ export function layTown(r: () => number, c: Vec, sides: { side: Side; toward: Ve
   for (let k = givers.length; k < GIVER_SPOTS; k++) givers.push({ x: c.x + (k - 2.5) * 2.5, z: c.z + 2.5 }); // (never short of room, but just in case)
   const giverKinds = ['v_elder', 'v_lady', 'v_chef', 'v_worker', 'v_workwoman', 'v_man', 'v_woman', 'v_elder', 'v_lady'];
   givers.forEach((g, k) => folk.push({ kind: giverKinds.splice(Math.floor(gr() * giverKinds.length), 1)[0], at: g, face: Math.atan2(c.x - g.x, c.z - g.z), giver: k }));
-  return { name, colour, x: c.x, z: c.z, gates, start, pieces, folk, givers, hearth };
+  return { name, colour, x: c.x, z: c.z, gates, start, pieces, folk, givers, hearth, flight };
 }
