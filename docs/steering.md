@@ -216,8 +216,11 @@
 - **Leper Gnome Sparkwright** (`gnome_caster.py`, on gnome.blend): the beard back on, bushier, hair and beard
   orange-red, red lenses (on the atlas), grey work shirt, black gloves, a rust-red apron, and a coil-wound spark rod
   with a glowing ball (`sparkwright_glow`); ranged, the `lightning` shot. In the snowfields (one gang per tier); a
-  Glowing Cogs quest; a Cog Breaker achievement family. Census extras on the mob list: rad-suited defender, mech-suit
-  boss, mech pilot. Brief, census and sources: `mobs/gnome/` on the models branch.
+  Glowing Cogs quest; a Cog Breaker achievement family.
+- **Leper Gnome Radguard** (`gnome_defender.py`, on gnome.blend; made core by Steve): the head and all on it set
+  aside inside a round red diving-bell helmet (green glass window, `radguard_glow`; brass valves, fin, antenna), a
+  brass collar, red pads, a flame-striped red rad suit, magenta gloves, brass boots, a short sword (Slice_Diagonal).
+  HEIGHT 1.45 (the helmet, fin and antenna count in it). Census extra left on the mob list: mech-suit boss. Brief, census and sources: `mobs/gnome/` on the models branch.
 
 ## Centaur (2026-12-14)
 - **The Centaur Warhoof** (`scripts/blender/centaur.py`): KayKit's Barbarian from the waist up (his rig and every

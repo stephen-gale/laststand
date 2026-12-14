@@ -217,12 +217,12 @@ const CRYPT_TIERS: EnemyType[][][] = [
   [['brute', 'brute', 'skelmage'], ['zombie', 'zombie', 'archer', 'skelmage', 'brute'], ['wraith', 'wraith', 'ghost', 'ghost'], ['brute', 'zombie', 'zombie', 'zombie'], ['ghoul', 'ghoul', 'ghoul', 'zombie', 'zombie']],
 ];
 // The snowfields: snowling swarms, ice wolf packs, frost raiders' war parties, yetis, and leper gnome gangs (spanner-
-// swinging scrappers, a sparkwright or two among the later ones).
+// swinging scrappers, then radguards in rad suits and a sparkwright or two).
 const SNOW_TIERS: EnemyType[][][] = [
   [['snowling', 'snowling', 'snowling', 'snowling'], ['icewolf', 'icewolf', 'snowling'], ['raider', 'raider', 'raider'], ['gnome', 'gnome', 'gnome']],
-  [['raider', 'raider', 'raider', 'snowling'], ['icewolf', 'icewolf', 'icewolf'], ['yeti', 'snowling', 'snowling', 'snowling'], ['gnome', 'gnome', 'gnome', 'sparkwright']],
-  [['yeti', 'raider', 'raider', 'raider'], ['icewolf', 'icewolf', 'icewolf', 'icewolf', 'raider'], ['snowling', 'snowling', 'snowling', 'snowling', 'snowling', 'yeti'], ['gnome', 'gnome', 'gnome', 'sparkwright', 'sparkwright']],
-  [['yeti', 'yeti', 'raider', 'raider'], ['yeti', 'icewolf', 'icewolf', 'icewolf'], ['raider', 'raider', 'raider', 'raider', 'raider'], ['gnome', 'gnome', 'gnome', 'gnome', 'sparkwright', 'sparkwright']],
+  [['raider', 'raider', 'raider', 'snowling'], ['icewolf', 'icewolf', 'icewolf'], ['yeti', 'snowling', 'snowling', 'snowling'], ['gnome', 'gnome', 'radguard', 'sparkwright']],
+  [['yeti', 'raider', 'raider', 'raider'], ['icewolf', 'icewolf', 'icewolf', 'icewolf', 'raider'], ['snowling', 'snowling', 'snowling', 'snowling', 'snowling', 'yeti'], ['gnome', 'gnome', 'radguard', 'sparkwright', 'sparkwright']],
+  [['yeti', 'yeti', 'raider', 'raider'], ['yeti', 'icewolf', 'icewolf', 'icewolf'], ['raider', 'raider', 'raider', 'raider', 'raider'], ['gnome', 'gnome', 'radguard', 'radguard', 'sparkwright', 'sparkwright']],
 ];
 // The desert: bandit gangs, pricklings among the cacti, thornhulks and raptor packs, and further in, Dustmane troll
 // war parties (headhunters with a hexer or two).

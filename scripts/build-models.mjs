@@ -259,6 +259,7 @@ const MODELS = {
   // ears and a spanner (scripts/blender/gnome.py); the Sparkwright built on him (gnome_caster.py).
   gnome: { src: mob('gnome'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   sparkwright: { src: mob('sparkwright'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  radguard: { src: mob('radguard'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Death_A'] }, // (the radguard: gnome_defender.py)
   gnoll: { src: mob('gnoll'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   gnollmystic: { src: mob('gnoll_mystic'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // The haunted woods' deathless: the risen dead on KayKit's rig, one script for both (scripts/blender/forsaken.py): the
