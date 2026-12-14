@@ -747,6 +747,19 @@
   poise), the cave only. Variants a (black) and b (blood red) on the models branch, unwired.
 - Brief and census (28 wiki images): `mobs/bat/reference-brief.md` on the models branch; sheet in project files `bat/`.
 
+## Pterrordaxes (2026-12-14)
+- `scripts/blender/pterrordax.py <out>`: new geometry on a rig of its own (root, hips, chest, neck, head, jaw, three tail
+  bones, legs, each wing an arm, forearm and ONE long finger), clips Idle (hover, root lifted LIFT 0.6), Fly, Bite (snap
+  at 50%), Hit, Death. Body, neck, skull and beak are metaballs, the crest and the tail's vane thick slabs, joined and
+  voxel-remeshed into ONE skin, bone-heat skinned, then the whole head (beak and crest) given to `head` alone so the
+  crest doesn't bend with the neck. The jaw is its own metaball mesh rigid on `jaw` (open 24 degrees in the rest);
+  teeth, eyes (yellow, slit pupil) and claws are cast onto the skin. Wings: the dragon kit's membrane with one finger
+  (the last panel runs from the finger's tip back to the ankle), solidified; three hooked wrist claws.
+- Types `pterrordax` (Jadecrest Pterrordax, 1.6 m rest height, ~4.9 m span) and `ragewing` (Frenzied Ragewing = TINTS
+  of pterrordax with pterrordax-ragewing.webp, 2.1 m, poise), the jungle only. Variants a (blue and red) and b
+  (crimson) on the models branch, unwired. ~12.7k tris, 512 px atlas, one material.
+- Brief and census (15 wiki images): `mobs/pterrordax/reference-brief.md` on the models branch.
+
 ## Moonkin (2026-12-14)
 - **Moonkin Thrasher** (`moonkin`) and **Moonkin Starcaller** (`moonkincaster`), both from `scripts/blender/moonkin.py
   <KayKit Adventurers> <out>`: KayKit's Barbarian rig and all its clips, all his meshes set aside; a new body grown from
