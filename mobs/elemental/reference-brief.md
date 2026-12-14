@@ -91,3 +91,4 @@ palettes; nothing traced from Blizzard's models or textures.
 ## Built
 - fire → Ember Elemental (type `golemling`, dragon peaks), magma → Magma Behemoth (type `golem`, dragon peaks).
 - earth → Cragfist Elemental (type `rockelemental`, the cave): warm sandstone (the classic Rock Elemental colouring), rune bands.
+- water → Brinecrest Elemental (type `waterelemental`, the pirate cove's shallows): deep teal to aqua, foam-tipped crests, gold bracers with an aqua gem, a spout to a ripple ring.
