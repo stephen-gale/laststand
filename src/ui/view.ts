@@ -121,6 +121,7 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   prickling: { idle: 'Idle', run: 'Walk', hurt: 'HitRecieve', stun: 'HitRecieve', death: 'Death', runScale: 1.0 },
   thornhulk: { idle: 'Idle', run: 'Walk', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.9 },
   spider: { idle: 'Spider_Idle', run: 'Spider_Walk', hurt: 'Spider_Jump', stun: 'Spider_Idle', death: 'Spider_Death', runScale: 0.9 },
+  basilisk: { idle: 'Basilisk_Idle', run: 'Basilisk_Walk', hurt: 'Basilisk_Hit', stun: 'Basilisk_Idle', death: 'Basilisk_Death', runScale: 0.8 },
   scorpid: { idle: 'Scorpid_Idle', run: 'Scorpid_Walk', hurt: 'Scorpid_Hit', stun: 'Scorpid_Idle', death: 'Scorpid_Death', runScale: 0.9 },
   spiderlurker: { idle: 'Spider_Idle', run: 'Spider_Walk', hurt: 'Spider_Jump', stun: 'Spider_Idle', death: 'Spider_Death', runScale: 0.85 },
   hobgoblin: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
