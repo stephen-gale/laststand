@@ -676,3 +676,19 @@
   thunderhawks') and b (blue) on the models branch, unwired. HEIGHT 3.3 and 4.4 (wingtips included).
 - Brief and census (32 wiki images): `mobs/windserpent/reference-brief.md` on the models branch. Extras: hatchling,
   Hakkar the Soulflayer (boss). The Deviate serpents of Wailing Caverns are their own thread.
+
+## Gryphons (2026-12-14)
+- **Wildcrest Gryphon** (`scripts/blender/gryphon.py`, type `gryphon`): a rig of its own (the dragon kit's four legs,
+  neck, jaw and tail, with the vulture's three-bone feathered wings) and its own clips (Idle, Run, Strike, Hit, Death).
+  The skin is one metaball body (breast, loins, haunches, neck, head, feathered fore-thighs, lion's hind legs, tail),
+  remeshed, smoothed and decimated, weighted by bone heat; the parts ride it: the mane's white feather blades (crown,
+  cheeks, rings down the neck to a pointed ruff) take the weights of the skin under each, the brow ridges and the gape,
+  the upper bill (its own metaball solid so the hook stays smooth), the lower bill on the jaw, the eagle's shanks, toes
+  and talons, the tail's tuft, the wings' arms and rows of feathers. One 512 px atlas painted from baked masks (the head
+  white by position on the head-to-breast axis, so the face is painted with the body); eyes a second material (gold,
+  faint glow) with black pupils. Snowy (variant-a) and ebon (variant-b) atlases on the models branch, unwired.
+- Standing, the wings are raised in a V and turned on the arm (TWIST) so their face shows from the front, as the old
+  world's do. ~14k triangles (an elite's budget). HEIGHT 2.5 (it stands over the knight).
+- Wild plains, pairs and threes in every tier; the highlands' ring of standing stones prefers their camp.
+- Extras on mobs.csv: skylord (bigger elite), armoured war gryphon, wyvern (could reuse this rig with membrane wings).
+
