@@ -200,6 +200,117 @@ def paint_fire(P):
 
 
 # =====================================================================================================================
+def build_water():
+    K.load(KK, OUT, 'Water_Rig')
+    mb, mbo = K.family('water_body', 0.02)
+    B = K.blob
+    # A rounded, heavy-shouldered body of water, the head a low mound between the shoulders, tapering to a spout.
+    B(mb, V((0, 0.02, 1.1)), 0.34, 1.45, 0.88, 0.85)
+    B(mb, V((0, 0.0, 0.92)), 0.24, 1.2, 0.9, 0.95)
+    B(mb, V((0, -0.06, 1.3)), 0.15, 1.0, 1.0, 1.0)    # the head
+    B(mb, V((0, 0.1, 1.28)), 0.2, 1.4, 0.9, 0.7)
+    for s in (1, -1):
+        B(mb, V((0.42 * s, 0.03, 1.18)), 0.23, 1.05, 1.05, 1.0)   # great round shoulders
+        B(mb, V((0.24 * s, 0.05, 1.27)), 0.15, 1.2, 0.9, 0.7)
+    B(mb, V((0, -0.02, 0.78)), 0.16, 1.1, 0.95, 1.0)
+    B(mb, V((0, -0.01, 0.64)), 0.11, 1.0, 1.0, 1.2)
+    K.tube(mb, V((0, 0, 0.56)), V((0, 0.02, 0.1)), 0.085, 0.05, 7)   # the spout down to the ground
+    B(mb, V((0, 0.02, 0.05)), 0.12, 1.6, 1.6, 0.45)                   # where it meets the ground
+    for s in (1, -1):
+        side, ua, la, le, ha, he = arm(s)
+        K.tube(mb, V((0.46 * s, 0.02, 1.15)), la, 0.14, 0.115, 5)
+        K.tube(mb, la, le + V((0.03 * s, 0, 0)), 0.12, 0.15, 5)
+        B(mb, le + V((0.08 * s, 0, -0.01)), 0.12, 1.1, 1.15, 0.8)
+    body = K.to_mesh(mbo, 'water_body', voxel=0.018, ratio=0.16)
+    # the spout's foot stays on the ground (root), the rest rides the body
+    K.soft_weights(body, SOFT_BONES + ['root'], t0=T0, bias={'root': 2.5})
+    print('BODY tris', K.tris(body))
+    tree = K.surface([body])
+    bits = Part('water_bits')
+    def wave(t): return math.sin(math.pi * (0.1 + 0.9 * t)) ** 0.7 * (1 - t) ** 0.3
+    def crest(at_dir, origin, d, L, w, bone, curl=1.4, back=0.8, flat=0.45, bend=V((0, 1, -0.6))):
+        loc, n = K.hit(tree, origin + at_dir * 2, -at_dir)
+        if loc is None: return
+        K.tongue(bits, loc - n * w * 0.9, (d + V((0, back, 0))).normalized(), L, w, K.SPRAY, bone,
+                 bend=bend, bendk=curl, sides=10, rings=10, flat=flat, profile=wave)
+    # The crest on the head: a fin swept back over the crown.
+    crest(V((0, -0.3, 1)).normalized(), V((0, -0.06, 1.38)), V((0, -0.1, 1)), 0.5, 0.13, 'head', curl=1.6, back=0.5, flat=0.35, bend=V((0, 1, -0.1)))
+    # Breaking waves off the shoulders and back, curling over.
+    for s in (1, -1):
+        side = 'l' if s > 0 else 'r'
+        for dx, dy, L, w in ((0.02, -0.02, 0.55, 0.16), (0.16, 0.08, 0.4, 0.12), (-0.12, 0.12, 0.38, 0.12)):
+            crest(V((0.3 * s, 0, 1)).normalized(), V(((0.42 + dx) * s, dy, 1.3)), V((0.35 * s, -0.1, 1)), L, w,
+                  f'upperarm.{side}' if dx > 0.05 else 'chest', curl=1.7, back=0.35, bend=V((s * 0.5, 1, -0.2)))
+        # spray at the elbow's back
+        la, le = K.seg(f'lowerarm.{side}')
+        crest(V((0, 0.6, 0.8)).normalized(), la.lerp(le, 0.3), V((0.2 * s, 0.5, 1)), 0.2, 0.06, f'lowerarm.{side}', curl=1.0, back=0.4)
+    # Hands: curling claws of water.
+    for s in (1, -1):
+        side, ua, la, le, ha, he = arm(s)
+        hc = le + V((0.08 * s, 0, -0.01))
+        for k, dy in enumerate((-0.075, -0.025, 0.025, 0.075)):
+            K.tongue(bits, hc + V((0.06 * s, dy, 0.0)), V((s, dy * 1.4, -0.1)), 0.27 - abs(dy) * 0.6, 0.045, K.CLAW, f'hand.{side}',
+                     bend=V((0, 0, -1)), bendk=1.5, sides=7, rings=7, flat=0.8)
+        K.tongue(bits, hc + V((0.0, -0.09, -0.02)), V((0.5 * s, -1, -0.3)), 0.15, 0.045, K.CLAW, f'hand.{side}',
+                 bend=V((s, 0, -0.5)), bendk=1.2, sides=7, rings=6, flat=0.8)
+        # A broad gold bracer with an aqua gem.
+        la, le = K.seg(f'lowerarm.{side}')
+        x0 = abs(la.x) + (abs(le.x) - abs(la.x)) * 0.38
+        c = bracer(bits, s, x0, abs(le.x) - 0.0, 0.145, flare=1.12, spikes=4)
+        gem(bits, c + V((0, -0.168, 0.0)), V((0, -1, 0)), 0.06, f'lowerarm.{side}')
+    # Eyes: two pale points in the head's face.
+    for s in (1, -1):
+        loc, n = K.hit(tree, V((0.06 * s, -1, 1.3)), V((0, 1, 0)))
+        K.ellipsoid(bits, loc + n * 0.002, (0.032, 0.016, 0.02), EYE, 'head', rot=Quaternion(V((0, 1, 0)), math.radians(-15 * s)), seg=10, rings=6, g=1.0)
+    # A ripple ring on the ground round the spout's foot.
+    K.lathe(bits, V((0, 0.02, 0.0)), V((0, 0, 1)), [(0.0, 0.2), (0.025, 0.22), (0.03, 0.27), (0.0, 0.3), (0.0, 0.2)], K.SPRAY, 'root', sides=28)
+    bits = bits.build()
+    parts = [body, bits]
+    paint = K.bake(parts, ao=True)
+    col = paint_water(paint)
+    K.save_tex(col, f'{OUT}/waterelemental_texture.png')
+    K.materials('waterelemental', parts, f'{OUT}/waterelemental_texture.png', {
+        '': ([BRACER], 0, None),
+        '_lit': ([BODY, K.SPRAY, CLAW, EYE, GEM], 0.1, None),  # (opaque: a see-through body vanished in game)
+    })
+    K.strip_attrs(parts)
+    obj = K.join(parts, 'Water_Elemental')
+    K.export([obj], 'waterelemental')
+
+
+def paint_water(P):
+    pid, g, pos, nrm, ao = P['pid'], P['grad'][..., None], P['pos'], P['nrm'], P['ao'][..., None]
+    x, y, z = pos[..., 0:1], pos[..., 1:2], pos[..., 2:3]
+    deep, sea, aqua, foam = rgb(6, 50, 80), rgb(16, 116, 140), rgb(80, 196, 190), rgb(226, 248, 246)
+    up = np.clip(nrm[..., 2:3], 0, 1); front = np.clip(-nrm[..., 1:2], 0, 1)
+    n1 = fbm(pos, 4.0, 3, 11)[..., None]
+    w = mix(deep, sea, ss(0.0, 0.6, up * 0.7 + front * 0.4 + (n1 - 0.5) * 0.6))
+    w = mix(w, aqua, ss(0.55, 0.95, up) * 0.6)
+    # Caustic ripples: bright wavy lines laid over it.
+    warp = fbm(pos * np.array([1, 1, 0.5], np.float32), 3.0, 2, 12)[..., None]
+    rip = np.abs(np.sin((x * 5 + z * 8 + warp * 6) * 2.0)); rip2 = np.abs(np.sin((y * 6 - z * 5 + warp * 5) * 1.8))
+    w = mix(w, aqua, ss(0.95, 0.995, np.maximum(rip, rip2)) * 0.3)
+    w = mix(w, deep, ss(1.0, 0.6, z) * 0.45 + np.clip(nrm[..., 1:2], 0, 1) * 0.25)  # (deeper low down and behind)
+    w = mix(w, deep * 0.7, np.clip(1 - ao, 0, 1) * 0.8)
+    # The spout lighter toward the ground (spray), foam at the foot.
+    w = mix(w, mix(aqua, foam, 0.3), ss(0.35, 0.08, z) * 0.6)
+    # The face: a darker brow band over the eyes.
+    fx = np.abs(x)
+    brow = np.exp(-((z - 1.335 - fx * 0.25) / 0.016) ** 2) * ss(0.13, 0.03, fx) * (y < -0.12)
+    w = mix(w, deep * 0.6, np.clip(brow, 0, 1) * 0.8)
+    sp = mix(sea, aqua, ss(0.1, 0.55, g)); sp = mix(sp, foam, ss(0.55, 0.9, g))
+    sp = mix(sp, deep, np.clip(1 - ao, 0, 1) * 0.5)
+    claw = mix(sea, aqua, ss(0.2, 0.8, g)); claw = mix(claw, foam, ss(0.8, 1.0, g))
+    gold = mix(rgb(120, 76, 22), rgb(236, 186, 76), g); gold = mix(gold, rgb(255, 234, 150), up * g * 0.5) * (0.55 + 0.45 * ao)
+    gm = rgb(90, 240, 230) * (0.8 + 0.3 * up)
+    col = np.zeros(pos.shape, np.float32)
+    S = lambda k: (pid == k)[..., None]
+    col = np.where(S(BODY), w, col); col = np.where(S(K.SPRAY), sp, col); col = np.where(S(CLAW), claw, col)
+    col = np.where(S(BRACER), gold, col); col = np.where(S(GEM), gm, col); col = np.where(S(EYE), rgb(220, 255, 255) * np.ones_like(col), col)
+    return col
+
+
+# =====================================================================================================================
 # Stone elementals: floating boulders, each riding one bone (chest, the slabs of the waist and tail, shoulders,
 # forearms, fists, the head), the classic WoW rock elemental's build of separate hovering segments.
 STONE = {
@@ -313,4 +424,4 @@ def paint_stone(Pt, P):
 
 
 if __name__ == '__main__':
-    {'fire': build_fire, 'magma': lambda: build_stone('magma'), 'earth': lambda: build_stone('earth')}[KIND]()
+    {'fire': build_fire, 'water': build_water, 'magma': lambda: build_stone('magma'), 'earth': lambda: build_stone('earth')}[KIND]()

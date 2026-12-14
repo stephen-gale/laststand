@@ -545,5 +545,6 @@
 - Materials: `<name>` matte, `<name>_lit` (a body that is its own light: models.ts keeps its emissive map and the hit
   flash adds to it), `<name>_glow` (eyes, bands: steady, out of the flash).
 - Game keys: fire → `golemling` (Ember Elemental, 2.3 m, Punch_A), magma → `golem` (Magma Behemoth, 3.0 m, 2H chop),
-  earth → `rockelemental` (Cragfist Elemental, the cave, 2.7 m, 2H chop; sandstone, `chip` flattens facets).
+  earth → `rockelemental` (Cragfist Elemental, the cave, 2.7 m, 2H chop; sandstone, `chip` flattens facets),
+  water → `waterelemental` (Brinecrest Elemental, the cove's shallows, 2.5 m, Punch_A; `_lit`, opaque (drawn see-through it vanished in game), the spout's foot weighted to `root`).
 - Brief and census: `mobs/elemental/reference-brief.md` on the models branch.

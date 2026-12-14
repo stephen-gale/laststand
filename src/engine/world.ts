@@ -296,12 +296,12 @@ const MOONWOOD_TIERS: EnemyType[][][] = [
 ];
 
 // The pirate cove: corsair crews and finback gangs (a reef brute leading the later ones), the drowned (sailors and
-// headless gunners), and sea tentacles and naga (tidewardens, their tidecallers among them) in the shallows (their camps are moved into the water: coveDressing).
+// headless gunners), and sea tentacles and naga (tidewardens, their tidecallers among them) in the shallows, with Brinecrest water elementals (their camps are moved into the water: coveDressing).
 const COVE_TIERS: EnemyType[][][] = [
-  [['corsair', 'corsair', 'corsair'], ['finback', 'finback', 'finback'], ['drowned', 'drowned', 'drowned'], ['tentacle'], ['naga', 'naga', 'nagacaster']],
-  [['corsair', 'corsair', 'corsair', 'corsair'], ['finback', 'finback', 'finback', 'corsair'], ['drowned', 'drowned', 'drowned', 'gunner'], ['tentacle', 'tentacle'], ['jawbrute', 'finback', 'finback'], ['naga', 'naga', 'nagacaster']],
-  [['jawbrute', 'corsair', 'corsair', 'corsair'], ['finback', 'finback', 'finback', 'finback', 'finback'], ['drowned', 'drowned', 'drowned', 'gunner', 'gunner'], ['tentacle', 'tentacle'], ['jawbrute', 'finback', 'finback', 'finback'], ['naga', 'naga', 'nagacaster']],
-  [['jawbrute', 'jawbrute', 'corsair', 'corsair'], ['drowned', 'drowned', 'drowned', 'gunner', 'gunner'], ['tentacle', 'tentacle', 'tentacle'], ['jawbrute', 'finback', 'finback', 'finback', 'finback'], ['corsair', 'corsair', 'corsair', 'corsair', 'corsair'], ['naga', 'naga', 'naga', 'nagacaster', 'nagacaster']],
+  [['corsair', 'corsair', 'corsair'], ['finback', 'finback', 'finback'], ['drowned', 'drowned', 'drowned'], ['tentacle'], ['naga', 'naga', 'nagacaster'], ['waterelemental', 'waterelemental']],
+  [['corsair', 'corsair', 'corsair', 'corsair'], ['finback', 'finback', 'finback', 'corsair'], ['drowned', 'drowned', 'drowned', 'gunner'], ['tentacle', 'tentacle'], ['jawbrute', 'finback', 'finback'], ['naga', 'naga', 'nagacaster'], ['waterelemental', 'waterelemental']],
+  [['jawbrute', 'corsair', 'corsair', 'corsair'], ['finback', 'finback', 'finback', 'finback', 'finback'], ['drowned', 'drowned', 'drowned', 'gunner', 'gunner'], ['tentacle', 'tentacle'], ['jawbrute', 'finback', 'finback', 'finback'], ['naga', 'naga', 'nagacaster'], ['waterelemental', 'waterelemental', 'waterelemental']],
+  [['jawbrute', 'jawbrute', 'corsair', 'corsair'], ['drowned', 'drowned', 'drowned', 'gunner', 'gunner'], ['tentacle', 'tentacle', 'tentacle'], ['jawbrute', 'finback', 'finback', 'finback', 'finback'], ['corsair', 'corsair', 'corsair', 'corsair', 'corsair'], ['naga', 'naga', 'naga', 'nagacaster', 'nagacaster'], ['waterelemental', 'waterelemental', 'waterelemental']],
 ];
 
 /** Lay out a biome's zone in its box from the zone's random stream: open ground, as the forest is (Steve, 2026-12-14: no
@@ -641,7 +641,7 @@ function coveDressing(r: () => number, cave: Cave, camps: CampDef[], lair: Vec, 
   // them clear of the other camps.
   const shallows = [...cave.water].sort().map(mid).filter(w => clearOf(w, 26));
   for (const c of camps) {
-    if (!c.enemies.includes('tentacle') && !c.enemies.includes('naga')) continue;
+    if (!c.enemies.includes('tentacle') && !c.enemies.includes('naga') && !c.enemies.includes('waterelemental')) continue;
     let spot: Vec | null = null, bd = Infinity;
     for (const w of shallows) { const d = Math.hypot(w.x - c.x, w.z - c.z); if (d < bd && camps.every(o => o === c || Math.hypot(o.x - w.x, o.z - w.z) > 14)) { bd = d; spot = w; } }
     if (spot) { c.x = spot.x; c.z = spot.z; }
