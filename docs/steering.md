@@ -219,6 +219,29 @@
   (shared IK keying), so the caster keys Spellcast_Shoot too.
 - Still to do (mobs.csv rows): the archer, the mauler (helmed, heavy red plate, warhammer) and the khan (elite).
 
+## Ogre (2026-12-14)
+- **The Ogre Bruiser and Ogre Twinmage** (`scripts/blender/ogre.py`, one build writing `ogre.glb` and `ogremage.glb`, as the
+  trolls): KayKit's Barbarian (head, hat, cape, shield, mug and axes set aside), his own body blown up round its bones
+  (`inflate`; the tunic's fur hem cut off) so the joints still bend, then new bulk over it (belly, chest, hump, shoulders,
+  forearms, fists, thighs, feet), a small head of his own (no `ground_head`; not in CHARACTERS), striped cloth bracers
+  and a loincloth; hunched (spine 8°, chest 16°, head −24°) as the rest pose. Not slimmed: the bulk is the point. Each
+  role exports with its own atlas (the bruiser tan-gold and blue, the twinmage blue and crimson); two colour variants
+  (`ogre-variant-a` bone-white and red, `-b` red and charcoal) written for later (TINTS candidates). The twinmage casts
+  `fireball` (`Spellcast_Shoot`); both walk (`Walking_A`). Reference brief and census (82 named ogres): `mobs/ogre/` on
+  the models branch. Shaman, warlock, lord, Gordok guard and king rows still to do.
+
+## Orc (2026-12-14)
+- **The Orc Grunt** (`scripts/blender/orc.py`, type `orc`): KayKit's Barbarian (strap, belt and bracers kept, in Horde
+  red and black), `slim_body` with bulk kept (torso 0.92 × 0.86, limbs 0.9), forearms, fists and feet grown with
+  `gnollkit`; a head of his own (no `ground_head`: a brute's face, not a man's; not in CHARACTERS), the shoulder
+  mantle repainted as bare trapezius, KayKit's round mitts cut away for built fists (four curled fingers, knuckles,
+  thumb), a spiked red pauldron, a war-cloth, a war axe and a round shield; a light hunch (spine 12°, chest 12°,
+  head −26°) as the rest pose. Variant skins: `orc-variant-a` (grey) and `-b` (slate-violet) textures, not wired.
+- **The Orc Doomcaller** (`orc_caster.py` on orc.blend, type `orccaster`): robe skirt weighted from the hips to each
+  leg, stole, horned skull pauldron, braided beard, a skull staff turned upright in the fist (`STAFF_TURN`), violet
+  `orc_caster_glow` orb and shadowflame; a new `shadow` shot (violet). Extras still to do (mobs.csv): warlord
+  (elite plate), shaman, assassin, tracker (spear), berserker (two-handed). Brief and census: `mobs/orc/` on models.
+
 ## Gravebound (Forsaken, 2026-12-14)
 - **Gravebound Warden** and **Gravebound Plaguebrewer** (`scripts/blender/forsaken.py <kk> <out> warden|brewer`): the
   free risen dead of Classic's undead race (our own name: the game avoids Blizzard's proper nouns, as with the

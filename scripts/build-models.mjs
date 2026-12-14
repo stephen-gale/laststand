@@ -182,8 +182,7 @@ const MODELS = {
   // the desert's bandits; and from his Ultimate Monsters, the desert's cactus creatures.
   zombie: { src: raw('char__Zombie_Male.gltf'), clips: ['Idle', 'Walk', 'Punch', 'RecieveHit', 'Death'] },
   bandit: { src: raw('char__Ninja_Sand.gltf'), clips: ['Idle', 'Run', 'SwordSlash', 'RecieveHit', 'Death'] },
-  // The forest's: woodland bandits (the desert's bandit in forest green and brown), ogres (Ultimate Monsters' orc, with
-  // his own club).
+  // The forest's woodland bandits (the desert's bandit in forest green and brown).
   // (Red hoods, dark brown armour: the hood is cut off the cloth's material by height, so it can have a colour of its own.)
   woodbandit: { src: raw('char__Ninja_Sand.gltf'), clips: ['Idle', 'Run', 'SwordSlash', 'RecieveHit', 'Death'], hoodCut: { from: 'Main', above: 2.2, colour: [0.42, 0.035, 0.03] }, recolour: { Main: [0.085, 0.05, 0.025], Grey: [0.05, 0.03, 0.015], Details: [0.03, 0.018, 0.01] } },
   ogre: { src: raw('big__Orc.gltf'), clips: ['Idle', 'Walk', 'Weapon', 'HitReact', 'Death'] },
@@ -192,8 +191,7 @@ const MODELS = {
   // The snowfields' creatures: snowlings (Ultimate Monsters' little yeti), ice wolves (the animals pack's husky), frost
   // raiders (the character pack's viking) and yetis.
   snowling: { src: raw('blob__Yeti.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
-  // More of the wilds (Ultimate Monsters and the animals pack): orc warriors (skull-helmed, with their wolves), wild stags
-  // on their own, the desert's raptors, the cave's oozes and mushnubs, the swamp's fishmen and the crypt's ghosts.
+  // More of the wilds (Ultimate Monsters and the animals pack): wild stags on their own, the desert's raptors, the cave's oozes and mushnubs, the swamp's fishmen and the crypt's ghosts.
   // The newer areas' (Ultimate Monsters, the characters and the animals packs): the dragon peaks' whelps, drakes and
   // golems; the haunted woods' witches; the wild plains' bulls and woolhorns; the jungle's tribesmen, monkrooses, birbs
   // and armabees. Their bosses are these grown big.
@@ -206,7 +204,6 @@ const MODELS = {
   tribal: { src: raw('big__Tribal.gltf'), clips: ['Idle', 'Run', 'Weapon', 'HitReact', 'Death'] },
   monkroose: { src: raw('big__Monkroose.gltf'), clips: ['Idle', 'Run', 'Weapon', 'HitReact', 'Death'] },
   birb: { src: raw('big__Birb.gltf'), clips: ['Idle', 'Run', 'Weapon', 'HitReact', 'Death'] },
-  orc: { src: raw('big__Orc_Skull.gltf'), clips: ['Idle', 'Run', 'Weapon', 'HitReact', 'Death'] },
   fox: { src: animal('Fox'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   stag: { src: animal('Stag'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
   raptor: { src: raw('big__Dino.gltf'), clips: ['Idle', 'Run', 'Punch', 'HitReact', 'Death'] },
@@ -245,6 +242,10 @@ const MODELS = {
   ...Object.fromEntries([['whelp', 'whelp'], ['drake', 'drake'], ['wyrm', 'dragon']].map(([k, n]) => [k, { src: mob(n), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] }])),
   // Gloomwood's gnolls: KayKit's Barbarian rebuilt in Blender with a hyena's head, a mane and a hump, hunched
   // (scripts/blender/gnoll.py); the Spirithowler and Mauler built on him (gnoll_mystic.py, gnoll_brute.py).
+  // Gloomwood's orc warbands (scripts/blender/orc.py and orc_caster.py): the Orc Grunt (axe and shield) and the Orc
+  // Doomcaller (the warlock: robe, skull staff, shadow bolts).
+  orc: { src: mob('orc'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  orccaster: { src: mob('orc_caster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   gnoll: { src: mob('gnoll'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   gnollmystic: { src: mob('gnoll_mystic'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // The haunted woods' gravebound: the risen dead on KayKit's rig, one script for both (scripts/blender/forsaken.py): the
@@ -289,6 +290,9 @@ const MODELS = {
   // the models as webp and swapped in by the game (TINTS in src/ui/models.ts).
   troll: { src: mob('troll'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Stab', 'Hit_A', 'Death_A'], tints: ['troll-forest', 'troll-sand'] },
   trollaxe: { src: `${process.env.MOBS ?? 'mobs'}/troll/trollaxe.glb`, clips: ['Idle', 'Running_A', 'Throw', 'Hit_A', 'Death_A'] },
+  // The ogres (scripts/blender/ogre.py, both from one build): the Bruiser and the two-headed Twinmage.
+  ogre: { src: mob('ogre'), clips: ['Idle', 'Walking_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  ogremage: { src: `${process.env.MOBS ?? 'mobs'}/ogre/ogremage.glb`, clips: ['Idle', 'Walking_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   trollhexer: { src: `${process.env.MOBS ?? 'mobs'}/troll/trollhexer.glb`, clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   harpycaster: { src: mob('harpycaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   nagacaster: { src: mob('nagacaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
