@@ -99,13 +99,16 @@ the band's bottom up to five above it.
   | Bandit Colours | collect | 10 bandit scarves | bandits (the desert's Dune Bandits, or the forest's Redmask cutthroats and firebrands) | 55% | 260 |
   | Cactus Spines | collect | 10 spines | the desert's pricklings | 65% | 260 |
   | Motes of Wind | collect | 6 motes of wind | the desert's Sandgale Elementals | 60% | 260 |
+  | Crests of the Wind | collect | 8 serpent crests | the red canyons' wind serpents (Galefangs and Elder Skycoils) | 55% | 260 |
   | Crystal Harvest | collect | 8 basilisk crystals | the red canyons' Crystalback Basilisks | 60% | 260 |
   | Crocolisk Teeth | collect | 8 crocolisk teeth | the swamp's Mirejaw Crocolisks | 60% | 260 |
   | Snapjaw Scutes | collect | 6 spiked scutes | the pirate cove's Shoalback Snapjaws | 60% | 260 |
   | Scorpid Venom | collect | 8 venom sacs | the desert's Sandsting Scorpids | 60% | 260 |
   | Worg Pelts | collect | 6 worg pelts | the haunted woods' Shadowmaw Worgs | 60% | 260 |
   | Worgen Claws | collect | 8 worgen claws | the haunted woods' Grimhowl worgen (rippers and nightcallers) | 55% | 260 |
+  | Duskplume Feathers | collect | 8 Duskplume feathers | Moonwood's Duskplume Hippogryphs | 60% | 260 |
   | Striped Pelts | collect | 8 striped pelts | the jungle's Thornstripe Tigers | 60% | 260 |
+  | Gryphon Quills | collect | 6 gryphon quills | the wild plains' Wildcrest Gryphons | 60% | 260 |
   | Grizzly Pelts | collect | 6 grizzly pelts | the snowfields' Highland Grizzlies | 60% | 260 |
   | Yeti Furs | collect | 6 yeti furs | the snowfields' yetis | 60% | 260 |
   | Raider Axes | collect | 10 raider axes | the snowfields' frost raiders | 55% | 260 |
@@ -115,7 +118,7 @@ the band's bottom up to five above it.
   | Orcish War Beads | collect | 8 war beads | the forest's orcs | 55% | 260 |
   | A Fine Rack | collect | 5 antlers | Moonwood's stags | 70% | 260 |
   | Raptor Claws | collect | 10 raptor claws | the red canyons' raptors | 55% | 260 |
-  | Ooze Samples | collect | 10 ooze samples | oozes (the swamp's or the cave's) | 60% | 260 |
+  | Ooze Samples | collect | 10 ooze samples | the swamp's Bog and Tar Oozes | 60% | 260 |
   | Blackmane Fetishes | collect | 8 totem fetishes | the red canyons' Blackmane tauren (hornbreakers and spiritcallers) | 60% | 260 |
   | Quillback Quills | collect | 10 barbed quills | the red canyons' quillbacks (tuskers and earthcallers) | 60% | 260 |
   | Living Stone | collect | 6 living stones | the cave's Cragfist Elementals | 60% | 260 |
@@ -174,8 +177,6 @@ the band's bottom up to five above it.
   | Restless Spirits | slay | lay 10 spirits to rest | the haunted woods' ghosts and wraiths | every kill | 200 |
   | Snuff the Brood | slay | slay 10 whelps | the dragon peaks' whelps | every kill | 200 |
   | Thin the Flock | slay | slay 10 striders | the wild plains' tallgrass striders | every kill | 200 |
-  | Thin the Flock | slay | slay 10 striders | the wild plains' tallgrass striders | every kill | 200 |
-  | Thin the Flock | slay | slay 10 striders | the wild plains' tallgrass striders | every kill | 200 |
   | Root Them Out | slay | slay 10 boars | the wild plains' ridgeback boars | every kill | 200 |
   | Thin the Herd | slay | slay 4 bulls | the wild plains' bulls | every kill | 200 |
   | Drums in the Jungle | slay | slay 10 tribesmen | the jungle's tribesmen | every kill | 200 |
@@ -188,13 +189,17 @@ the band's bottom up to five above it.
   | Clear the Skies | slay | slay 12 carrion birds | the desert's vultures and rocs | every kill | 200 |
   | Ogre Hunt | slay | slay 2 ogres | the forest's ogres (bruisers and twinmages) | every kill | 200 |
   | Still the Storm | slay | slay 8 Sandgale Elementals | the desert's Sandgale Elementals | every kill | 200 |
+  | Ground the Serpents | slay | slay 10 wind serpents | the red canyons' Galefangs and Elder Skycoils | every kill | 200 |
   | Eyes of Stone | slay | slay 10 basilisks | the red canyons' Crystalback Basilisks | every kill | 200 |
+  | Scour the Mire | slay | slay 10 oozes | the swamp's Bog and Tar Oozes | every kill | 200 |
   | Jaws of the Mire | slay | slay 10 crocolisks | the swamp's Mirejaw Crocolisks | every kill | 200 |
   | Shell Game | slay | slay 8 snapjaws | the pirate cove's Shoalback Snapjaws | every kill | 200 |
   | Sting of the Sands | slay | slay 10 scorpids | the desert's Sandsting Scorpids | every kill | 200 |
   | Worg Hunt | slay | slay 8 worgs | the haunted woods' Shadowmaw Worgs | every kill | 200 |
   | The Grimhowl Pack | slay | slay 10 worgen | the haunted woods' Grimhowl worgen | every kill | 200 |
+  | Wings over Moonwood | slay | slay 10 hippogryphs | Moonwood's Duskplume Hippogryphs | every kill | 200 |
   | Tiger Hunt | slay | slay 10 tigers | the jungle's Thornstripe Tigers | every kill | 200 |
+  | Clipped Wings | slay | slay 8 gryphons | the wild plains' Wildcrest Gryphons | every kill | 200 |
   | Bear Country | slay | slay 8 bears | the snowfields' Highland Grizzlies | every kill | 200 |
   | Yeti Hunt | slay | slay 6 yetis | the snowfields' yetis | every kill | 200 |
   | Gnomes Gone Bad | slay | slay 12 leper gnomes | the snowfields' leper gnomes | every kill | 200 |
@@ -477,7 +482,7 @@ the band's bottom up to five above it.
   berry bushes and reeds on the side facing the camera, bamboo and bushes at the sides, palms and tall bamboo to the
   north), with shallow pools of murky water you can wade through (about half the open ground; never by the flight point or round a camp), reeds round
   the water, grass, flowers, vines and mushrooms on the mud, now and then a cauldron or pots, and glowing toadstools; a dim green haze under a dull sky.
-  Frogs, wasps, snakes, bog oozes, mirefin shoals and murloc shoals (shorerunners with fishing spears, tideseers among the later ones), and Mirejaw Crocolisks in twos and threes in every tier (2026-12-14), as the crocolisks of the Wetlands, Stranglethorn and Dustwallow, lurking by the mangroves and the mire pit.
+  Frogs, wasps, snakes, Bog Oozes in twos and threes in every tier with Tar Oozes among them from the second (2026-12-14, the old world's skull-crowned oozes of Dustwallow, Felwood and Un'Goro), mirefin shoals and murloc shoals (shorerunners with fishing spears, tideseers among the later ones), and Mirejaw Crocolisks in twos and threes in every tier (2026-12-14), as the crocolisks of the Wetlands, Stranglethorn and Dustwallow, lurking by the mangroves and the mire pit.
 - **The dragon peaks** (open ground): dark ash under a smoky red haze, walled by dark crags; **pools of lava** out on
   the open ground (glowing, a few cells each, never by a way in; you can't walk on them, and nothing they'd cut off is
   left open), bones and charred trees. Dragon whelps (spitting fire from range), drakes, drakonid broodguards (further in, with the drakes, flamecallers among them casting fireballs from range) and fire elementals (Ember Elementals, and Magma Behemoths further in; its harpies moved to the red canyons). Its ways in:
@@ -493,7 +498,7 @@ the band's bottom up to five above it.
 - **The wild plains** (open ground): bright grass under a high sun, ringed by oaks, birches and boulders, with the odd
   tree or boulder to walk round, bushes, flowers and grass. Wild animals, each in its own herd or pack: flocks of
   tallgrass striders (plainstriders; three at first, up to five further out; they leave you be till one is hit), bulls and sounders of ridgeback boars (three at first, up to five further out) (its stags and foxes are Moonwood's now, its wolves the red canyons'); war bands of centaurs (two at first, up
-  to four further out, a windseer or two and an ironhoof or two among the later ones). The grassy one of the two (the red canyons the rugged one): its quillbacks moved there. No lights at its ways in: open country.
+  to four further out, a windseer or two and an ironhoof or two among the later ones); Wildcrest Gryphons (2026-12-14) in pairs and threes, as the Hinterlands' Razorbeaks, the ring of standing stones in the highlands theirs. The grassy one of the two (the red canyons the rugged one): its quillbacks moved there. No lights at its ways in: open country.
 - **The pirate cove** (open ground; Quaternius's Pirate Kit): pale sand under a bright tropical sun and a pale sea haze.
   **The sea** runs all along its north edge (a wavy shore 5–9 cells deep, the open sea drawn on to the horizon beyond)
   and reaches in as inlets and lagoons (about 50, 8–19 cells each, none within 18 m of the flight point; whatever they'd
@@ -517,7 +522,7 @@ the band's bottom up to five above it.
   too; rock heaped behind each face so a mesa reads as a mass). Walled by the same rock (low on the side facing the
   camera, middling at the sides, tall crags to the north) and red mountains beyond. Little grows: the odd thorny dead
   tree or lone flat-topped acacia, dry tufts, pebbles and bleached bones. Raptor packs, **canyon wolf** packs (light brown, as the Barrens' prairie wolves; Steve, 2026-12-14), quillback war bands (tuskers in
-  threes to sixes, earthcallers among the later ones; moved here from the wild plains), **Crystalback Basilisks** in twos to fours (2026-12-14, as the basilisks of the Badlands, Blasted Lands and Desolace) and **harpy flocks** (raiders
+  threes to sixes, earthcallers among the later ones; moved here from the wild plains), **Crystalback Basilisks** in twos to fours (2026-12-14, as the basilisks of the Badlands, Blasted Lands and Desolace), **wind serpents** in twos and threes (2026-12-14: Galefang Serpents, an Elder Skycoil breathing lightning among the later ones, as the cloud serpents of Thousand Needles and Stonetalon) and **harpy flocks** (raiders
   with a stormcaller or two among them, more and bigger further in). Its boss is **the Storm Matriarch**, the harpies'
   queen (for now the stormcaller drawn 3.9 m tall), hurling lightning, two harpy raiders rising with her. Its music is
   the desert's for now.
@@ -532,6 +537,7 @@ the band's bottom up to five above it.
   (2026-12-14): two ravagers at first, up to three and two totemcallers further in. **Shadehorn satyr covens** (2026-12-14):
   two ravagers at first, then a hellcaller among them, nightstalkers and more hellcallers further in. Its boss is **the Night Warden**, the sentinels' captain
   (for now the sentinel drawn 3.8 m tall), two sentinels rising with her. Its music is the haunted woods' for now.
+  **Duskplume hippogryphs** (2026-12-14) in flocks, two at first, up to four further in.
   Meant to hold the other Ashenvale folk later (dryads, faeries, nightsabers, Highborne ghosts).
 - **The jungle** (open ground among dense thickets of palms, willows and bamboo): a mossy floor in a steamy green shade, walled by palms, bamboo,
   willows and bushes, with flowers, ferns, mushrooms, vines, skull totems and pots, and torches. Tribesmen's war
@@ -905,6 +911,8 @@ items and levels counted before achievements came in count towards them. Defined
 | Timber Wolf | 66 | 5 | 0.7 s | 2 | Gloomwood's: grey, very fast, in packs, a short bite. Hitting it interrupts it |
 | Rat | 45 | 4 | 0.6 s | 1 | The cave's: quick, in swarms, a nip. Hitting it interrupts it |
 | Sandgale Elemental | 200 | 13 | 0.85 s | 4 | The desert's air elementals: a hooded body of dust-laden wind on a vortex, streaks of wind wound round it, yellow eyes, clawed fists in iron bracers; quick, in twos and threes from the second tier on, a hard punch. Hitting it interrupts it |
+| Galefang Serpent | 120 | 10 | 0.8 s | 3 | The red canyons' wind serpents, in twos and threes: always on the wing, a long green serpent hanging upright under big wings of scale-feathers paling to gold, a pale ridged belly, a crown of spiky plumes; it rears back and strikes in with a bite (1.7 m). Hitting it interrupts it |
+| Elder Skycoil | 250 | 18 | 1.1 s | 6 | The wind serpent drawn half as big again in lilac and white, among the serpents from the second tier on: keeps about 9 m away and breathes lightning. Can't be interrupted |
 | Crystalback Basilisk | 260 | 16 | 1 s | 4 | The red canyons' basilisks, in twos to fours: a low six-legged lizard under a high dark shell spotted gold, teal crystals growing from it; rears back and snaps its jaws shut in a lunge (a 1.9 m reach). Slow. Can't be interrupted |
 | Mirejaw Crocolisk | 210 | 14 | 0.9 s | 4 | The swamp's crocolisks, in twos and threes: long and low on six legs, teal-ribbed back between rows of pale spikes, golden scaled flanks, a steel-blue scowling head with whiskered jaws that lunge and snap (a 1.9 m reach). Can't be interrupted |
 | Shoalback Snapjaw | 300 | 16 | 1 s | 5 | The pirate cove's snapjaw turtles, in twos and threes on the sand: blue and scaly under a tall yellow-green shell ringed by two pale ribbed rolls and raked with big spikes; a broad heavy head, an underslung jaw with two tusks, a lunging snap (1.9 m). Slow, and the shell shrugs off most knockback. Can't be interrupted |
@@ -935,7 +943,9 @@ items and levels counted before achievements came in count towards them. Defined
 | Shadowmaw Worg | 200 | 13 | 0.75 s | 4 | The haunted woods' worgs, in packs of two to four: a wolf grown huge, a great black mane, long legs, jaws agape, pale glowing eyes; quick, a lunging bite. Hitting it interrupts it |
 | Grimhowl Ripper | 190 | 14 | 0.8 s | 4 | The haunted woods' worgen: hunched blue-slate wolf-men with a pale crest, huge clawed hands and a gold loincloth, in bands of two to five; a two-claw rake. Hitting it interrupts it |
 | Grimhowl Nightcaller | 140 | 15 | 1 s | 4 | The Grimhowl's shadow-weavers: pale silver-furred, a tattered violet mantle, orbs of shadow in both hands; keeps about 9 m back and hurls bolts of shadow. Hitting it interrupts it |
+| Duskplume Hippogryph | 230 | 15 | 0.9 s | 5 | Moonwood's hippogryphs, in flocks of two to four: a great raptor's head with a hooked beak, a swept crest and antlers, sapphire plumage on the neck and breast, green wings held high, taloned forelegs and a stag's tan hindquarters; a stabbing peck (2.1 m). Hitting it interrupts it |
 | Thornstripe Tiger | 190 | 13 | 0.75 s | 4 | The jungle's tigers, in pairs and threes: a lean orange cat striped black, white-bellied, prowling low with long sabre fangs and hooked claws; a pouncing bite. Hitting it interrupts it |
+| Wildcrest Gryphon | 280 | 17 | 0.95 s | 5 | The wild plains' gryphons, in pairs and threes (by the highlands' standing stones): eagle before, lion behind, a white shaggy head and great golden beak, brown wings held high in a V; it rears up, wings thrown high, and lunges with beak and talons (a 2 m reach). Can't be interrupted |
 | Highland Grizzly | 260 | 16 | 0.85 s | 5 | The snowfields' bears, in pairs and threes: a great brown grizzly, hump-shouldered, snarling, quick for its bulk; a lunging bite. Hitting it interrupts it |
 | Yeti | 380 | 22 | 1.25 s | 5 | The snowfields' heavy: a slow, crushing punch. Can't be interrupted |
 | Orc Grunt | 170 | 13 | 0.95 s | 3 | The forest's: hulking green orcs in Horde-red harness, a war axe and a round shield, in warbands with the wolves they keep (the farmstead's squatters later on); an overhead chop (1.6 m). Hitting it interrupts it |
@@ -956,7 +966,8 @@ items and levels counted before achievements came in count towards them. Defined
 | Stag | 190 | 15 | 1.05 s | 4 | Moonwood's deer, in herds of their own: fast, a hard antler charge. Can't be interrupted |
 | Fox | 50 | 4 | 0.6 s | 1 | Moonwood's: quick and weak, in skulks of their own. Hitting it interrupts it |
 | Dune Raptor | 90 | 7 | 0.65 s | 2 | The red canyons': very fast biters, in packs. Hitting it interrupts it |
-| Bog Ooze | 75 | 6 | 0.75 s | 1 | The swamp's: slow blobs, in clusters. Hitting it interrupts it |
+| Bog Ooze | 120 | 9 | 0.85 s | 3 | The swamp's oozes, in twos and threes: a slumped, glossy green mound leaning forward like a slug over a wide lobed puddle, a fanged skull half-sunk in its crown, bone spines down its back, a sword hilt and arrows stuck in it from those it ate; rears back and slams down (a 1.6 m reach). Slow. Hitting it interrupts it |
+| Tar Ooze | 170 | 12 | 0.9 s | 4 | The Bog Ooze in black, banded silver, a little bigger and tougher: among the swamp's oozes from the second tier on. Hitting it interrupts it |
 | Spiked Ooze | 110 | 9 | 0.8 s | 2 | The cave's: spiny blobs, in clusters. Hitting it interrupts it |
 | Mushnub | 55 | 5 | 0.65 s | 1 | The cave's: little fungi, in clumps. Hitting it interrupts it |
 | Grown Mushnub | 340 | 20 | 1.2 s | 5 | The cave's heavy fungus, with mushnubs round it. Can't be interrupted |

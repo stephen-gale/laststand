@@ -77,7 +77,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   crystals: { r: 7, back: 5.5, mobs: ['rockcaller', 'kobold'] },
   koboldcamp: { r: 7, back: 5.5, mobs: ['kobold'] },
   mangrove: { r: 7, back: 5.5, mobs: ['crocolisk', 'snake', 'frog'], wet: true },
-  oozepit: { r: 7, back: 5.5, mobs: ['crocolisk', 'ooze', 'mirefin'], wet: true },
+  oozepit: { r: 7, back: 5.5, mobs: ['crocolisk', 'ooze', 'tarooze'], wet: true },
   icespire: { r: 7, back: 5.5, mobs: ['snowling'] },
   gnomedrill: { r: 7, back: 5.5, mobs: ['gnome', 'radguard', 'sparkwright'] },
   idolhead: { r: 7, back: 5.5, mobs: ['troll', 'trollaxe', 'trollhexer'] },
@@ -88,7 +88,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   hive: { r: 9, back: 7, mobs: ['scorpid'] }, // (Silithus's hive: no silithids yet, the scorpids keep it)
   twilightcamp: { r: 8, back: 5, mobs: ['bandit'] },
   highkeep: { r: 10, back: 7.5, mobs: ['centaur', 'centaurcaster', 'centaurbrute'], alt: true }, // (the plains' highlands)
-  stonecircle: { r: 8, back: 6, mobs: ['centaurcaster'], alt: true },
+  stonecircle: { r: 8, back: 6, mobs: ['gryphon', 'centaurcaster'], alt: true }, // (the gryphons' standing stones)
   trollterrace: { r: 9, back: 7, mobs: ['centaur', 'centaurbrute'], alt: true },
   kodograve: { r: 9, back: 7, mobs: ['raptor', 'canyonwolf'], alt: true }, // (the canyons' Desolace)
 };
