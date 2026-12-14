@@ -64,6 +64,16 @@ body.modifiers.clear(); old = body.data; body.data = posed; bpy.data.meshes.remo
 bpy.context.view_layer.objects.active = rig; rig.select_set(True)
 bpy.ops.object.mode_set(mode='POSE'); bpy.ops.pose.select_all(action='SELECT'); bpy.ops.pose.armature_apply(selected=False)
 bpy.ops.object.mode_set(mode='OBJECT')
+# The pack's body is very low and flat-shaded: subdivided once (Catmull-Clark, the claws' edges creased so they keep
+# their points) for rounder, smoother muscles, as the old world's raptors.
+me = body.data
+black = {i for i, m in enumerate(me.materials) if m.name == 'Black'}
+cr = me.attributes.get('crease_edge') or me.attributes.new('crease_edge', 'FLOAT', 'EDGE')
+claw_edges = {tuple(sorted(e)) for p in me.polygons if p.material_index in black for e in p.edge_keys}
+for e in me.edges: cr.data[e.index].value = 1.0 if tuple(sorted(e.vertices)) in claw_edges else 0.0
+sub = body.modifiers.new('Subdivision', 'SUBSURF'); sub.levels = sub.render_levels = 1
+bpy.context.view_layer.objects.active = body
+bpy.ops.object.modifier_apply(modifier=sub.name)
 body.modifiers.new('Armature', 'ARMATURE').object = rig
 bpy.context.view_layer.update()
 
@@ -82,6 +92,7 @@ def mouth(s): return -0.24 - 0.035 * s
 
 # The jaw's hinge, below and behind the eye; a new bone (child of Head) along the lower jaw.
 HINGE = hp(-0.12, 0, mouth(-0.12) - 0.04)
+bpy.context.view_layer.objects.active = rig
 bpy.ops.object.mode_set(mode='EDIT')
 eb = rig.data.edit_bones.new('Jaw'); eb.head = HINGE; eb.tail = HINGE + (FWD * 1.0 - UP * 0.08); eb.roll = 0
 eb.parent = rig.data.edit_bones['Head']; eb.use_deform = True
@@ -218,7 +229,7 @@ loft(hd, rings, WH, [(SKIN, 0, 1) for _ in SK])
 for i in range(len(SK)):
     for k in range(NS):
         sn = math.sin(2 * math.pi * k / NS)
-        hd.m[verts0 + i * NS + k] = (MOUTH, 0, 0) if sn < -0.2 else (SKIN, 0, max(0.0, min(1.0, sn * 1.4)))
+        hd.m[verts0 + i * NS + k] = (MOUTH, 0, 0) if sn < -0.2 else (SKIN, 0, max(0.0, min(1.0, sn * 1.3 - 0.45)) * 0.7)  # (stripes only over the crown)
 # The brow: a heavy ridge over each eye, sloping down to the snout (the angry look).
 for sx in (1, -1):
     brow = []
@@ -322,18 +333,23 @@ tr_ob = tr.build(mat)
 me = body.data
 mi = {i: m.name for i, m in enumerate(me.materials)}
 at = me.color_attributes.new('mask', 'FLOAT_COLOR', 'CORNER')
+bone_of = [dom(v) or '' for v in me.vertices]
 for p in me.polygons:
     name = mi.get(p.material_index, '')
     for li in p.loop_indices:
         n = me.vertices[me.loops[li].vertex_index].normal
         if name == 'Black': at.data[li].color = (CLAW / 15, 0.5, 0, 1)
         else:
-            belly = 1.0 if name == 'LightBrown' else 0.0
-            st = max(0.0, min(1.0, (n.z + 0.15) / 0.55))
+            belly = max(0.9 if name == 'LightBrown' else 0.0, min(1.0, max(0.0, (-n.z - 0.35) / 0.5)))
+            st = max(0.0, min(1.0, (n.z - 0.05) / 0.7))
+            if bone_of[me.loops[li].vertex_index].startswith(('Front', 'BackLow', 'BackFoot')): st = 0.0  # (no stripes down the limbs)
             at.data[li].color = (SKIN / 15, belly, st, 1)
 me.materials.clear(); me.materials.append(mat)
 
 parts = [body, hd_ob, jw_ob, tr_ob]
+for o in parts:
+    for p in o.data.polygons: p.use_smooth = True
+    o.data.set_sharp_from_angle(angle=math.radians(48))
 # ---- UVs: one smart projection over every part (one atlas) ----
 for o in bpy.data.objects: o.select_set(False)
 for o in parts: o.select_set(True)
@@ -354,14 +370,17 @@ nt = mat.node_tree; nt.nodes.clear()
 N = nt.nodes.new; L = nt.links.new
 attr = N('ShaderNodeAttribute'); attr.attribute_name = 'mask'
 sep = N('ShaderNodeSeparateColor'); L(attr.outputs['Color'], sep.inputs[0])
-tc = N('ShaderNodeTexCoord'); mp = N('ShaderNodeMapping'); mp.inputs['Rotation'].default_value = (math.radians(-30), 0, 0)
+tc = N('ShaderNodeTexCoord'); mp = N('ShaderNodeMapping'); mp.inputs['Rotation'].default_value = (math.radians(-20), 0, 0)
 L(tc.outputs['Object'], mp.inputs['Vector'])
 wave = N('ShaderNodeTexWave'); wave.wave_type = 'BANDS'; wave.bands_direction = 'Y'
-wave.inputs['Scale'].default_value = 0.5; wave.inputs['Distortion'].default_value = 5.0; wave.inputs['Detail'].default_value = 2
-wave.inputs['Detail Scale'].default_value = 0.8; L(mp.outputs['Vector'], wave.inputs['Vector'])
-mr = N('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = 0.55; mr.inputs['From Max'].default_value = 0.66
-L(wave.outputs['Fac'], mr.inputs['Value'])
-mul = N('ShaderNodeMath'); mul.operation = 'MULTIPLY'; L(mr.outputs['Result'], mul.inputs[0]); L(sep.outputs[2], mul.inputs[1])
+# The old world's raptor stripes: narrow dashes hanging from the spine down the neck, back and tail, each widest at
+# the top and tapering to a point down the flank, fading out before the belly. A band wave along the body, kept where
+# it rises above a threshold that climbs from the spine (dorsal 1) to the flank (dorsal 0): so each band narrows.
+wave.inputs['Scale'].default_value = 0.62; wave.inputs['Distortion'].default_value = 1.2; wave.inputs['Detail'].default_value = 1
+wave.inputs['Detail Scale'].default_value = 1.0; L(mp.outputs['Vector'], wave.inputs['Vector'])
+thr = N('ShaderNodeMath'); thr.operation = 'MULTIPLY_ADD'; L(sep.outputs[2], thr.inputs[0]); thr.inputs[1].default_value = -0.5; thr.inputs[2].default_value = 1.0
+dif = N('ShaderNodeMath'); dif.operation = 'SUBTRACT'; L(wave.outputs['Fac'], dif.inputs[0]); L(thr.outputs[0], dif.inputs[1])
+mul = N('ShaderNodeMath'); mul.operation = 'MULTIPLY'; mul.use_clamp = True; L(dif.outputs[0], mul.inputs[0]); mul.inputs[1].default_value = 22
 comb = N('ShaderNodeCombineColor'); L(sep.outputs[0], comb.inputs[0]); L(sep.outputs[1], comb.inputs[1]); L(mul.outputs[0], comb.inputs[2])
 em = N('ShaderNodeEmission'); L(comb.outputs[0], em.inputs[0])
 outn = N('ShaderNodeOutputMaterial'); L(em.outputs[0], outn.inputs['Surface'])
@@ -371,12 +390,16 @@ for o in bpy.data.objects: o.select_set(o in parts)
 bpy.context.view_layer.objects.active = body
 scene.render.bake.margin = 8
 bpy.ops.object.bake(type='EMIT')
+dimg = bake_img('dorsal'); tex.image = dimg; gt.image = dimg
+L(sep.outputs[2], comb.inputs[2]); scene.cycles.samples = 4
+bpy.ops.object.bake(type='EMIT')
 tex.image = aoimg; gt.image = aoimg
 scene.cycles.samples = 48
 bpy.ops.object.bake(type='AO')
 rig.data.pose_position = 'POSE'
 M = np.array(mimg.pixels[:], dtype=np.float32).reshape(RES, RES, 4)
 AO = np.array(aoimg.pixels[:], dtype=np.float32).reshape(RES, RES, 4)[..., 0]
+DORS = np.array(dimg.pixels[:], dtype=np.float32).reshape(RES, RES, 4)[..., 2:3]
 def box(x, r=4):
     """A box blur (separable): the baked occlusion is grainy at these samples, and grain only shimmers and bloats the file."""
     k = np.ones(2 * r + 1, np.float32) / (2 * r + 1)
@@ -388,9 +411,9 @@ AO = box(AO)
 def rgb(*c): return np.array(c, dtype=np.float32) / 255
 PALETTES = {
     # The red canyons': violet, teal stripes, a pink belly (as the old world's savanna raptors; stands out on red rock).
-    'raptor': dict(skin=rgb(150, 62, 160), skin_d=rgb(90, 30, 110), belly=rgb(224, 170, 210), stripe=rgb(26, 104, 124)),
+    'raptor': dict(skin=rgb(136, 50, 150), skin_d=rgb(72, 22, 98), belly=rgb(222, 168, 206), stripe=rgb(34, 104, 150)),
     # The jungle's: leaf green, rust-orange stripes, a pale yellow belly.
-    'raptor-jungle': dict(skin=rgb(60, 122, 40), skin_d=rgb(28, 74, 26), belly=rgb(206, 206, 124), stripe=rgb(168, 72, 24)),
+    'raptor-jungle': dict(skin=rgb(60, 122, 40), skin_d=rgb(28, 74, 26), belly=rgb(206, 206, 124), stripe=rgb(150, 78, 28)),
     # Colour variants: blood red with maroon stripes (the marsh raptors), and sunset orange with teal-blue stripes
     # (the highland raptors).
     'raptor-variant-a': dict(skin=rgb(196, 34, 26), skin_d=rgb(120, 16, 18), belly=rgb(236, 150, 120), stripe=rgb(96, 10, 24)),
@@ -415,10 +438,12 @@ def paint(P):
     col = np.zeros((RES, RES, 3), np.float32)
     # Skin: the body colour, darker down the back and over the brow (the dorsal mask squared), pale underneath,
     # the stripes over the top.
-    dors = np.clip(M[..., 2:3], 0, 1)
-    skin = mix(P['skin'], P['skin_d'], np.clip(dors - 0.6, 0, 1) * 0.8)
-    skin = mix(skin, P['belly'], g)
-    stripes = np.clip((st - 0.0) * 1.0, 0, 1) * (1 - g)
+    # Lighter and warmer down the flanks, darker along the back, the belly and throat pale, the stripes over all.
+    dors = np.clip(DORS, 0, 1)
+    skin = mix(np.clip(P['skin'] * 1.12 + 0.03, 0, 1), P['skin'], np.clip(dors * 2, 0, 1))
+    skin = mix(skin, P['skin_d'], np.clip(dors * 1.4 - 0.4, 0, 1) * 0.75)
+    skin = mix(skin, P['belly'], np.clip(g, 0, 1) ** 0.8)
+    stripes = st * (1 - g)
     skin = mix(skin, P['stripe'], stripes) * BL
     sel = lambda k: (pid == k)[..., None]
     col = np.where(sel(SKIN), skin, col)
