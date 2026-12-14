@@ -206,6 +206,19 @@
   achievement family. Alpha (elite), poacher (skirmisher) and runt rows still to do. Brief, census and sources:
   `mobs/gnoll/` on the models branch.
 
+## Leper gnome (2026-12-14)
+- **The Leper Gnome Scrapper** (`scripts/blender/gnome.py`): KayKit's Barbarian (body, arms, legs and head kept; hat,
+  cape and weapons set aside; his beard split off into a hidden `Gnome_Beard`), slimmed with `slim_body`, hands and
+  boots grown; a chin and jaw ball (the head's mesh is open where the beard was), a big bulbous nose, moustache,
+  huge pointed ears, dark tufts, brass goggles with glowing green lenses (`gnome_glow`); then `ground_head` over all
+  of it. Sickly yellow-green blotched skin, off-white tunic, a big spanner. Not in CHARACTERS (the big head is the
+  look), HEIGHT 1.3, so a gnome stands well under the knight's shoulder.
+- **Leper Gnome Sparkwright** (`gnome_caster.py`, on gnome.blend): the beard back on, bushier, hair and beard
+  orange-red, red lenses (on the atlas), grey work shirt, black gloves, a rust-red apron, and a coil-wound spark rod
+  with a glowing ball (`sparkwright_glow`); ranged, the `lightning` shot. In the snowfields (one gang per tier); a
+  Glowing Cogs quest; a Cog Breaker achievement family. Census extras on the mob list: rad-suited defender, mech-suit
+  boss, mech pilot. Brief, census and sources: `mobs/gnome/` on the models branch.
+
 ## Centaur (2026-12-14)
 - **The Centaur Warhoof** (`scripts/blender/centaur.py`): KayKit's Barbarian from the waist up (his rig and every
   clip), lifted onto a horse's body built new: a `barrel` bone (the hips now hang from it) and four three-bone legs
@@ -266,6 +279,80 @@
   Enemy types stay `woodbandit` (Redmask Cutthroat) and `bandit` (the desert's Dune Bandit: the cutthroat's model with
   `human-sand.webp`, TINTS); the firebrand is `banditmage`. Reference brief and census (98 wiki images):
   `mobs/human/` on the models branch. Scarlet Crusade, Syndicate, Bloodsail and Dalaran rows are extras.
+
+## Ghoul and zombie (2026-12-14)
+- Two melee forms, the two the Classic undead are made of (Steve: two melee is fine when it's what feels like Classic):
+  **the Gravegnaw Ghoul** (`ghoul`, `scripts/blender/ghoul.py`) and **the Mouldering Dead** (`zombie`,
+  `scripts/blender/zombie.py`), which replaces the Quaternius zombie in the crypt and the haunted woods.
+- Ghoul: KayKit's Barbarian slimmed hard, arms and shanks stretched (pose scale baked; the hips raised by what the legs
+  gained), hunched deep (spine 28°, chest 36°, head −58°), a head of his own (domed skull, heavy brow, glowing eyes,
+  a huge underbite full of fangs; no `ground_head`, not in CHARACTERS), lank black hair, ribs and a belly wound, long
+  blood-dark fingers with hooked claws, bandaged legs, a ragged loincloth. Clips: Running_A and
+  Dualwield_Melee_Attack_Slice (a two-claw rake). Ghoul packs in the crypt and the haunted woods; a Ghoul Talons quest.
+- Zombie: the Barbarian's body with the Knight's bare head moved onto his rig (one rig), `slim_body` then
+  `ground_head` (in CHARACTERS), slumped; teal skin, lank hair, glowing eyes, a gaping mouth, the left forearm's bone
+  bare, arrows in his back, violet sash, torn trousers. The Skeletons pack's clips are imported into the build (same
+  rig) for `Walking_D_Skeletons`, the shamble; its floor pose pulls the arms off a whole body, so the zombie still lies
+  and rises by its death clip. Attack: `2H_Melee_Attack_Chop` with empty hands (both fists overhead).
+- Colour variants (plague green, flayed red for the ghoul; plague green, drowned grey-violet for the zombie) are
+  textures on the models branch, not wired in. Census (51 wiki images) in `mobs/ghoul/reference-brief.md`; extras on
+  the mob list: ghoul berserker (spiked brute), plague-spewing ghoul, troll zombie, the abomination-like horror.
+
+## Tauren (2026-12-14)
+- **The Blackmane Hornbreaker** (`scripts/blender/tauren.py`): KayKit's Barbarian (head, hat, cape, shield, mug and axes
+  set aside; his rig and every clip kept), not slimmed; a bull's head of its own (`Tauren_Head`, a loft of rings; no
+  `ground_head`, not in CHARACTERS), face paint from the head's UVs (u back to nose), horns, droopy ears, brass nose
+  ring, black dreadlocks, a hair mantle over the hump, fetlock tufts, cloven hooves, a tail, a red pauldron and a
+  painted totem maul in `handslot.r`; hunched (spine 12°, chest 22°, head −38°) as the rest pose. Locks that point
+  back read as quills from the game's high camera: keep the mane hanging down, lying on the hump. Colour variants
+  (brown with red paint, ash-grey with blue) written as atlases beside the main one; not wired in yet (TINTS could).
+- **The Blackmane Spiritcaller** (`scripts/blender/tauren_caster.py`, run on `tauren.blend`): maul set aside, loincloth
+  faces deleted, a green robe skirt, a horned-skull staff with a storm orb (`taurencaster_glow`), `lightning` shots.
+- Reference brief and census (27 wiki pictures): `mobs/tauren/reference-brief.md` on the models branch. Extras to do:
+  stomper, reaver, naturalist, bandit, elder crone.
+
+## Gravebound (Forsaken, 2026-12-14)
+- **Gravebound Warden** and **Gravebound Plaguebrewer** (`scripts/blender/forsaken.py <kk> <out> warden|brewer`): the
+  free risen dead of Classic's undead race (our own name: the game avoids Blizzard's proper nouns, as with the
+  quillbacks). One script, two bases on KayKit's rig: the warden is the Knight (plate repainted as violet mail; helmet,
+  cape, swords and shields set aside) in a pale lavender cowl (a sphere with the face cut out, thickened) and a heavy
+  mantle, bone spikes on the shoulders, violet tabard flaps and a bearded axe, after the deathguards; the brewer is the
+  Mage's robe (hat, staff and books set aside) with the Knight's head (her bearded one set aside), lank black hair, a
+  tall collar, a bandolier of glowing vials and a flask to throw (`Throw` clip, the green `hex` shot), after the
+  apothecaries. Both: corpse skin, the eyes' faces on a glow material (`forsaken_glow`), the lips rotted to a jawbone
+  and teeth, sunken cheeks, the slim body thinner still, a slight stoop, then `ground_head`; in CHARACTERS.
+- In the haunted woods (Tirisfal/Silverpine's kin), in bands of three to five, a Plague Vials quest, a Back to the
+  Grave achievement family. Kept apart from the skeleton and ghoul rebuilds (bare bones and mindless dead): these are
+  clothed, armed and thinking. Brief and census (36 Classic Forsaken): `mobs/forsaken/` on the models branch.
+  Deathstalker, dark ranger, shadow priest and executor rows still to do (extras).
+
+## Goblin (2026-12-14)
+- **The Goblin Prospector** (`scripts/blender/goblin.py`): KayKit's Barbarian (strap, belt, bracers kept), slimmed past
+  S3 (`slim_body` with torso 0.6/0.68, limbs 0.6), arms stretched (upper 1.16, lower 1.2) and hands and boots grown,
+  then a head of his own (a loft: no `ground_head`, not in CHARACTERS): huge sideways ears, a long hooked nose, a wide
+  grin of square teeth, a small chin, a heavy brow, a black topknot in a brass ring; striped shoulder rolls; a pickaxe.
+  Hunched (spine 16°, chest 14°, head −26°) as the rest pose, with `keep_rest` so the variants build upright.
+- **Goblin Fireslinger** (`goblin_caster.py`, on goblin.blend): rust-orange vest, goggles, a satchel of bombs and a
+  fireball on his right hand (`goblin_glow`, `goblin_core_glow`); the `fireball` shot. **Goblin Bruiser**
+  (`goblin_bruiser.py`): spiked pauldrons, breastplate, collar, spiked mace and buckler; the old `hobgoblin` type keeps
+  its id and stats (saves, quests) but is drawn as the bruiser. `gnollkit.open_parent` now takes the rig and material
+  names, so any family can layer variants that way.
+- Brief, census (35 wiki images) and sources: `mobs/goblin/` on the models branch. Sapper, tinker, shiv, pirate and
+  the Kezan hobgoblin are extra rows in mobs.csv.
+
+## Dwarves: the Embervein (Dark Iron-style) dwarves (2026-12-14)
+- **The Embervein Ironguard and Embervein Firebinder** on the dragon peaks (Blackrock country: lava, golems and dragonkin),
+  from Classic screenshots of 64 named Dark Irons. `scripts/blender/dwarf.py` builds the Ironguard on KayKit's Barbarian
+  (hat, cape, mug and axes set aside; head, beard and round shield kept): legs shortened to 0.62 by scaling the leg bones
+  in pose and applying it as the rest pose, the hips lowered to match (so the clips still plant his feet), the torso and
+  arms broadened with `slim_body` run outwards (a dwarf's bulk is the point), then `ground_head` broader in the jaw at
+  scale 0.66 (not in CHARACTERS: no in-game stretch). Parts built after the head reshaping, from its measured shape: the
+  spade beard and braids, helm, pauldrons, breastplate, belt, tassets, mail skirt, hammer, toe caps. The eyes glow (the
+  head's eye faces on `dwarf_glow`). `dwarf_caster.py` opens dwarf.blend, sets the warrior's kit aside (listed on the rig
+  as `ironguard_kit`) and adds the robe, mantle, cloth pauldrons, hair cap, topknot, fringe, circlet and caged-ember staff
+  on a repainted atlas copy; the staff's angle is found from where the hand points in Idle, so it stands upright.
+  `fireball` shots. Sources: `mobs/dwarf/` on the models branch. Rifleman, slaver, sapper, tunneler, priest, ambusher and
+  noble rows are extras on the mob list.
 
 ## Skeletons (2026-12-14)
 - **The bare skeleton** (`scripts/blender/skeleton.py`, the Skeleton Rattler, type `minion`): KayKit's Skeleton Minion

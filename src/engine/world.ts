@@ -130,14 +130,14 @@ const KEEP_ZONES = 4;
 let lastSeed = -1, lastZone: Zone | null = null;
 
 /** What camps hold, by how far along the zone they are (0 near the start, 1 by the ruins). The forest has its goblins,
- *  Redmask outlaws (cutthroats, and firebrands with them from the second tier on), hobgoblins and ogres; gnoll packs (scavengers, then spirithowlers and maulers with them); orc warbands (grunts and a doomcaller) with the wolves they keep; Mossjaw troll war bands (headhunters and axe throwers) from the second tier on; Nightwood night elf bands (sentinels, a fangcaller or two) from the second tier on; and its wild beasts on their own
+ *  Redmask outlaws (cutthroats, and firebrands with them from the second tier on), goblin crews (prospectors, a fireslinger among the bigger ones, bruisers) and ogres; gnoll packs (scavengers, then spirithowlers and maulers with them); orc warbands (grunts and a doomcaller) with the wolves they keep; Mossjaw troll war bands (headhunters and axe throwers) from the second tier on; Nightwood night elf bands (sentinels, a fangcaller or two) from the second tier on; and its wild beasts on their own
  *  (wolf packs, stag herds, foxes), never mixed in with the goblins. */
-// (Redmask cutthroats in gangs, a firebrand or two with them later; an ogre counts as two hobgoblins; a twinmage joins the ogres in the last tier.)
+// (Redmask cutthroats in gangs, a firebrand or two with them later; an ogre counts as two goblin bruisers; a twinmage joins the ogres in the last tier.)
 const TIERS: EnemyType[][][] = [
   [['goblin', 'goblin', 'goblin'], ['fox', 'fox', 'fox'], ['wolf', 'wolf', 'wolf'], ['woodbandit', 'woodbandit', 'woodbandit'], ['stag', 'stag'], ['gnoll', 'gnoll', 'gnoll']],
-  [['wolf', 'wolf', 'wolf'], ['goblin', 'goblin', 'goblin', 'goblin'], ['hobgoblin', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'banditmage'], ['orc', 'orccaster', 'wolf'], ['stag', 'stag', 'fox'], ['gnoll', 'gnoll', 'gnoll', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttrollaxe'], ['nightelf', 'nightelf', 'nightelfdruid']],
-  [['hobgoblin', 'goblin', 'goblin', 'goblin'], ['goblin', 'goblin', 'goblin', 'goblin', 'goblin'], ['ogre', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'banditmage'], ['wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orccaster', 'wolf'], ['stag', 'stag', 'stag'], ['gnollbrute', 'gnoll', 'gnoll', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe'], ['nightelf', 'nightelf', 'nightelf', 'nightelfdruid']],
-  [['hobgoblin', 'hobgoblin', 'goblin', 'goblin'], ['ogre', 'goblin', 'goblin', 'goblin'], ['ogre', 'ogremage'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'banditmage', 'banditmage'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orc', 'orccaster', 'wolf'], ['stag', 'stag', 'stag', 'wolf', 'wolf'], ['gnollbrute', 'gnoll', 'gnoll', 'gnoll', 'gnollmystic', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe'], ['nightelf', 'nightelf', 'nightelf', 'nightelfdruid', 'nightelfdruid']],
+  [['wolf', 'wolf', 'wolf'], ['goblin', 'goblin', 'goblin', 'goblincaster'], ['hobgoblin', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'banditmage'], ['orc', 'orccaster', 'wolf'], ['stag', 'stag', 'fox'], ['gnoll', 'gnoll', 'gnoll', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttrollaxe'], ['nightelf', 'nightelf', 'nightelfdruid']],
+  [['hobgoblin', 'goblin', 'goblin', 'goblin'], ['goblin', 'goblin', 'goblin', 'goblin', 'goblincaster'], ['ogre', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'banditmage'], ['wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orccaster', 'wolf'], ['stag', 'stag', 'stag'], ['gnollbrute', 'gnoll', 'gnoll', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe'], ['nightelf', 'nightelf', 'nightelf', 'nightelfdruid']],
+  [['hobgoblin', 'hobgoblin', 'goblin', 'goblincaster'], ['ogre', 'goblin', 'goblin', 'goblin'], ['ogre', 'ogremage'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'banditmage', 'banditmage'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orc', 'orccaster', 'wolf'], ['stag', 'stag', 'stag', 'wolf', 'wolf'], ['gnollbrute', 'gnoll', 'gnoll', 'gnoll', 'gnollmystic', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe'], ['nightelf', 'nightelf', 'nightelf', 'nightelfdruid', 'nightelfdruid']],
 ];
 // The landmarks' camps: the mill's Redmask outlaws, the tower's ogres (and the goblins that serve them), the farmstead's
 // squatters (goblins, then an orc warband), and the wolves that den in the stones.
@@ -197,8 +197,8 @@ function siteProps(st: Site, r: () => number): Prop[] {
 // and kobold diggers (candles on their heads, pickaxes in hand) in gangs in the tunnels, rockcallers among the later ones.
 const MINE_TIERS: EnemyType[][][] = [
   [['rat', 'rat', 'rat', 'rat', 'rat'], ['mushnub', 'mushnub', 'mushnub', 'mushnub'], ['goblin', 'goblin', 'goblin', 'rat', 'rat'], ['bat', 'bat', 'bat', 'bat'], ['kobold', 'kobold', 'kobold']],
-  [['rat', 'rat', 'rat', 'rat', 'spider'], ['spikeooze', 'spikeooze', 'spikeooze'], ['goblin', 'goblin', 'goblin', 'rat', 'rat'], ['mushbrute', 'mushnub', 'mushnub', 'mushnub'], ['bat', 'bat', 'bat', 'bat', 'rat'], ['kobold', 'kobold', 'kobold', 'rockcaller']],
-  [['spider', 'spider', 'spider', 'rat', 'rat'], ['spikeooze', 'spikeooze', 'spikeooze', 'spikeooze'], ['hobgoblin', 'goblin', 'goblin', 'rat', 'rat'], ['mushbrute', 'mushnub', 'mushnub', 'mushnub', 'mushnub'], ['bat', 'bat', 'bat', 'bat', 'bat', 'spider'], ['kobold', 'kobold', 'kobold', 'rockcaller', 'rockcaller']],
+  [['rat', 'rat', 'rat', 'rat', 'spider'], ['spikeooze', 'spikeooze', 'spikeooze'], ['goblin', 'goblin', 'goblincaster', 'rat', 'rat'], ['mushbrute', 'mushnub', 'mushnub', 'mushnub'], ['bat', 'bat', 'bat', 'bat', 'rat'], ['kobold', 'kobold', 'kobold', 'rockcaller']],
+  [['spider', 'spider', 'spider', 'rat', 'rat'], ['spikeooze', 'spikeooze', 'spikeooze', 'spikeooze'], ['hobgoblin', 'goblin', 'goblincaster', 'rat', 'rat'], ['mushbrute', 'mushnub', 'mushnub', 'mushnub', 'mushnub'], ['bat', 'bat', 'bat', 'bat', 'bat', 'spider'], ['kobold', 'kobold', 'kobold', 'rockcaller', 'rockcaller']],
   [['spider', 'spider', 'spider', 'rat', 'rat', 'rat'], ['hobgoblin', 'hobgoblin', 'spider'], ['mushbrute', 'mushbrute', 'mushnub', 'mushnub'], ['spikeooze', 'spikeooze', 'spikeooze', 'spider'], ['bat', 'bat', 'bat', 'bat', 'bat', 'bat'], ['kobold', 'kobold', 'kobold', 'kobold', 'rockcaller', 'rockcaller']],
 ];
 // The swamp: frogs in the reeds, wasps over the water, snakes in the mud, oozes in the shallows, mirefin shoals, and
@@ -209,19 +209,20 @@ const SWAMP_TIERS: EnemyType[][][] = [
   [['snake', 'snake', 'frog', 'frog'], ['wasp', 'wasp', 'wasp', 'wasp', 'snake'], ['mirefin', 'mirefin', 'mirefin', 'mirefin', 'ooze'], ['snake', 'snake', 'snake'], ['murloc', 'murloc', 'murloc', 'tideseer', 'tideseer']],
   [['snake', 'snake', 'wasp', 'wasp', 'wasp'], ['mirefin', 'mirefin', 'mirefin', 'mirefin', 'snake'], ['ooze', 'ooze', 'ooze', 'ooze', 'snake', 'snake'], ['wasp', 'wasp', 'wasp', 'wasp', 'wasp', 'snake'], ['murloc', 'murloc', 'murloc', 'murloc', 'tideseer', 'tideseer']],
 ];
-// The crypt: the dead, bare bones, rotting and restless (skeletons of every kind, zombies, ghosts and wraiths).
+// The crypt: the dead, bare bones, rotting and restless (skeletons of every kind, zombies, ghoul packs, ghosts and wraiths).
 const CRYPT_TIERS: EnemyType[][][] = [
-  [['minion', 'minion', 'minion'], ['minion', 'minion', 'archer'], ['zombie', 'zombie', 'minion'], ['ghost', 'ghost', 'ghost']],
-  [['minion', 'minion', 'archer', 'skelmage'], ['zombie', 'zombie', 'minion', 'archer'], ['brute', 'minion', 'minion'], ['ghost', 'ghost', 'ghost', 'zombie'], ['wraith', 'ghost', 'ghost']],
-  [['brute', 'minion', 'minion', 'archer'], ['zombie', 'zombie', 'skelmage', 'skelmage'], ['wraith', 'ghost', 'ghost', 'ghost'], ['minion', 'minion', 'minion', 'archer', 'skelmage'], ['zombie', 'zombie', 'zombie', 'zombie']],
-  [['brute', 'brute', 'skelmage'], ['zombie', 'zombie', 'archer', 'skelmage', 'brute'], ['wraith', 'wraith', 'ghost', 'ghost'], ['brute', 'zombie', 'zombie', 'zombie']],
+  [['minion', 'minion', 'minion'], ['minion', 'minion', 'archer'], ['zombie', 'zombie', 'minion'], ['ghost', 'ghost', 'ghost'], ['ghoul', 'ghoul', 'ghoul']],
+  [['minion', 'minion', 'archer', 'skelmage'], ['zombie', 'zombie', 'minion', 'archer'], ['brute', 'minion', 'minion'], ['ghost', 'ghost', 'ghost', 'zombie'], ['wraith', 'ghost', 'ghost'], ['ghoul', 'ghoul', 'zombie']],
+  [['brute', 'minion', 'minion', 'archer'], ['zombie', 'zombie', 'skelmage', 'skelmage'], ['wraith', 'ghost', 'ghost', 'ghost'], ['minion', 'minion', 'minion', 'archer', 'skelmage'], ['zombie', 'zombie', 'zombie', 'zombie'], ['ghoul', 'ghoul', 'ghoul', 'ghoul']],
+  [['brute', 'brute', 'skelmage'], ['zombie', 'zombie', 'archer', 'skelmage', 'brute'], ['wraith', 'wraith', 'ghost', 'ghost'], ['brute', 'zombie', 'zombie', 'zombie'], ['ghoul', 'ghoul', 'ghoul', 'zombie', 'zombie']],
 ];
-// The snowfields: snowling swarms, ice wolf packs, frost raiders' war parties, and yetis.
+// The snowfields: snowling swarms, ice wolf packs, frost raiders' war parties, yetis, and leper gnome gangs (spanner-
+// swinging scrappers, a sparkwright or two among the later ones).
 const SNOW_TIERS: EnemyType[][][] = [
-  [['snowling', 'snowling', 'snowling', 'snowling'], ['icewolf', 'icewolf', 'snowling'], ['raider', 'raider', 'raider']],
-  [['raider', 'raider', 'raider', 'snowling'], ['icewolf', 'icewolf', 'icewolf'], ['yeti', 'snowling', 'snowling', 'snowling']],
-  [['yeti', 'raider', 'raider', 'raider'], ['icewolf', 'icewolf', 'icewolf', 'icewolf', 'raider'], ['snowling', 'snowling', 'snowling', 'snowling', 'snowling', 'yeti']],
-  [['yeti', 'yeti', 'raider', 'raider'], ['yeti', 'icewolf', 'icewolf', 'icewolf'], ['raider', 'raider', 'raider', 'raider', 'raider']],
+  [['snowling', 'snowling', 'snowling', 'snowling'], ['icewolf', 'icewolf', 'snowling'], ['raider', 'raider', 'raider'], ['gnome', 'gnome', 'gnome']],
+  [['raider', 'raider', 'raider', 'snowling'], ['icewolf', 'icewolf', 'icewolf'], ['yeti', 'snowling', 'snowling', 'snowling'], ['gnome', 'gnome', 'gnome', 'sparkwright']],
+  [['yeti', 'raider', 'raider', 'raider'], ['icewolf', 'icewolf', 'icewolf', 'icewolf', 'raider'], ['snowling', 'snowling', 'snowling', 'snowling', 'snowling', 'yeti'], ['gnome', 'gnome', 'gnome', 'sparkwright', 'sparkwright']],
+  [['yeti', 'yeti', 'raider', 'raider'], ['yeti', 'icewolf', 'icewolf', 'icewolf'], ['raider', 'raider', 'raider', 'raider', 'raider'], ['gnome', 'gnome', 'gnome', 'gnome', 'sparkwright', 'sparkwright']],
 ];
 // The desert: bandit gangs, pricklings among the cacti, thornhulks and raptor packs, and further in, Dustmane troll
 // war parties (headhunters with a hexer or two).
@@ -232,20 +233,21 @@ const DESERT_TIERS: EnemyType[][][] = [
   [['thornhulk', 'thornhulk', 'prickling', 'prickling'], ['thornhulk', 'bandit', 'bandit', 'bandit', 'bandit'], ['raptor', 'raptor', 'raptor', 'raptor', 'raptor', 'thornhulk'], ['bandit', 'bandit', 'bandit', 'bandit', 'prickling', 'prickling'], ['sandtroll', 'sandtroll', 'sandtroll', 'sandtrollhexer', 'sandtrollhexer']],
 ];
 
-// The dragon peaks: whelps, drakes and cinder golems among the lava, and drakonid broodguards with the drakes further
-// in. (Their harpies moved to the savanna, 2026-12-14.)
+// The dragon peaks: whelps, drakes and cinder golems among the lava, drakonid broodguards with the drakes further
+// in, and Embervein dwarves (ironguards, firebinders among them, a cinder golem at their side further in). (Their harpies moved to the savanna, 2026-12-14.)
 const PEAKS_TIERS: EnemyType[][][] = [
-  [['whelp', 'whelp', 'whelp'], ['golemling', 'golemling', 'golemling', 'golemling'], ['whelp', 'whelp', 'golemling', 'golemling']],
-  [['drake', 'whelp', 'whelp'], ['golemling', 'golemling', 'golemling', 'golemling', 'golemling'], ['whelp', 'whelp', 'whelp', 'whelp']],
-  [['drake', 'whelp', 'whelp', 'whelp'], ['golem', 'golemling', 'golemling', 'golemling'], ['drakonid', 'drakonid', 'drakonidcaster', 'whelp']],
-  [['drake', 'drake', 'whelp', 'whelp'], ['golem', 'golem', 'golemling', 'golemling'], ['drake', 'drakonid', 'drakonid', 'drakonidcaster'], ['drakonid', 'drakonid', 'drakonidcaster', 'drakonidcaster']],
+  [['whelp', 'whelp', 'whelp'], ['golemling', 'golemling', 'golemling', 'golemling'], ['whelp', 'whelp', 'golemling', 'golemling'], ['ironguard', 'ironguard']],
+  [['drake', 'whelp', 'whelp'], ['golemling', 'golemling', 'golemling', 'golemling', 'golemling'], ['whelp', 'whelp', 'whelp', 'whelp'], ['ironguard', 'ironguard', 'firebinder']],
+  [['drake', 'whelp', 'whelp', 'whelp'], ['golem', 'golemling', 'golemling', 'golemling'], ['drakonid', 'drakonid', 'drakonidcaster', 'whelp'], ['ironguard', 'ironguard', 'ironguard', 'firebinder'], ['golem', 'ironguard', 'firebinder']],
+  [['drake', 'drake', 'whelp', 'whelp'], ['golem', 'golem', 'golemling', 'golemling'], ['drake', 'drakonid', 'drakonid', 'drakonidcaster'], ['drakonid', 'drakonid', 'drakonidcaster', 'drakonidcaster'], ['ironguard', 'ironguard', 'firebinder', 'firebinder'], ['golem', 'ironguard', 'ironguard', 'firebinder']],
 ];
-// The haunted woods: ghosts and wraiths among the dead trees, hedge witches, bats and the restless dead.
+// The haunted woods: ghosts and wraiths among the dead trees, hedge witches, bats and the restless dead, and the
+// gravebound (the free risen dead: wardens with axes, a plaguebrewer or two among the later ones).
 const HAUNTED_TIERS: EnemyType[][][] = [
-  [['ghost', 'ghost', 'ghost'], ['bat', 'bat', 'bat', 'bat'], ['witch', 'zombie', 'zombie']],
-  [['ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'ghost'], ['wraith', 'ghost', 'ghost'], ['zombie', 'zombie', 'zombie', 'bat', 'bat']],
-  [['wraith', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'zombie', 'zombie'], ['bat', 'bat', 'bat', 'bat', 'bat', 'wraith'], ['witch', 'witch', 'witch']],
-  [['wraith', 'wraith', 'witch', 'witch'], ['wraith', 'ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'witch', 'zombie', 'zombie']],
+  [['ghost', 'ghost', 'ghost'], ['bat', 'bat', 'bat', 'bat'], ['witch', 'zombie', 'zombie'], ['ghoul', 'ghoul', 'zombie'], ['gravewarden', 'gravewarden', 'gravewarden']],
+  [['ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'ghost'], ['wraith', 'ghost', 'ghost'], ['zombie', 'zombie', 'zombie', 'bat', 'bat'], ['ghoul', 'ghoul', 'ghoul'], ['gravewarden', 'gravewarden', 'plaguebrewer']],
+  [['wraith', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'zombie', 'zombie'], ['bat', 'bat', 'bat', 'bat', 'bat', 'wraith'], ['witch', 'witch', 'witch'], ['ghoul', 'ghoul', 'ghoul', 'zombie'], ['gravewarden', 'gravewarden', 'gravewarden', 'plaguebrewer']],
+  [['wraith', 'wraith', 'witch', 'witch'], ['wraith', 'ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'witch', 'zombie', 'zombie'], ['ghoul', 'ghoul', 'ghoul', 'ghoul', 'witch'], ['gravewarden', 'gravewarden', 'gravewarden', 'plaguebrewer', 'plaguebrewer']],
 ];
 // The wild plains: wild animals, each kind in its own herd or pack (wild bulls with the woolhorns they graze with), and
 // war bands of centaurs, bigger bands further out, a windseer or two among the later ones. (The quillbacks moved to the savanna, Steve, 2026-12-14.)
@@ -266,13 +268,13 @@ const JUNGLE_TIERS: EnemyType[][][] = [
 ];
 
 // The red canyons (the savanna: rugged rock, little growing): raptor packs hunting the canyon floors, quillback war
-// bands (tuskers, earthcallers among the later ones), and harpy flocks (raiders, a stormcaller or two among them) up
-// among the crags, more and bigger further in. (The grazers and the centaurs keep to the grassy wild plains.)
+// bands (tuskers, earthcallers among the later ones), harpy flocks (raiders, a stormcaller or two among them) up
+// among the crags, and Blackmane tauren (hornbreakers, a spiritcaller among the later ones, as Classic's Grimtotem), more and bigger further in. (The grazers and the centaurs keep to the grassy wild plains.)
 const SAVANNA_TIERS: EnemyType[][][] = [
-  [['raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar'], ['harpy', 'harpy', 'harpycaster'], ['harpy', 'harpy', 'harpy']],
-  [['raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpycaster'], ['quilboar', 'quilboar', 'quilboar', 'quilboar']],
-  [['raptor', 'raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'earthcaller', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpycaster', 'harpycaster'], ['harpy', 'harpy', 'harpycaster', 'raptor', 'raptor']],
-  [['raptor', 'raptor', 'raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'quilboar', 'earthcaller', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpy', 'harpycaster', 'harpycaster'], ['harpycaster', 'harpycaster', 'harpy', 'harpy', 'harpy']],
+  [['raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar'], ['harpy', 'harpy', 'harpycaster'], ['harpy', 'harpy', 'harpy'], ['tauren', 'tauren']],
+  [['raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpycaster'], ['quilboar', 'quilboar', 'quilboar', 'quilboar'], ['tauren', 'tauren', 'taurencaster']],
+  [['raptor', 'raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'earthcaller', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpycaster', 'harpycaster'], ['harpy', 'harpy', 'harpycaster', 'raptor', 'raptor'], ['tauren', 'tauren', 'tauren', 'taurencaster']],
+  [['raptor', 'raptor', 'raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'quilboar', 'earthcaller', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpy', 'harpycaster', 'harpycaster'], ['harpycaster', 'harpycaster', 'harpy', 'harpy', 'harpy'], ['tauren', 'tauren', 'tauren', 'taurencaster', 'taurencaster']],
 ];
 
 // The pirate cove: corsair crews and finback gangs (a reef brute leading the later ones), the drowned (sailors and

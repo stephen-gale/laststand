@@ -180,8 +180,7 @@ const MODELS = {
   snake: { src: easy('Snake'), clips: ['Snake_Idle', 'Snake_Walk', 'Snake_Attack', 'Snake_Jump'] },
   frog: { src: easy('Frog'), clips: ['Frog_Idle', 'Frog_Jump', 'Frog_Attack', 'Frog_Death'] },
   spider: { src: easy('Spider'), clips: ['Spider_Idle', 'Spider_Walk', 'Spider_Attack', 'Spider_Jump', 'Spider_Death'] },
-  // From Quaternius's Ultimate Animated Character Pack (raw on the healer repo's models branch): the crypt's zombies; and from his Ultimate Monsters, the desert's cactus creatures.
-  zombie: { src: raw('char__Zombie_Male.gltf'), clips: ['Idle', 'Walk', 'Punch', 'RecieveHit', 'Death'] },
+  // From Quaternius's Ultimate Monsters: the desert's cactus creatures.
   // The forest's outlaws: the Redmask Cutthroat and Firebrand (scripts/blender/human.py, human_caster.py; the desert's
   // Dune Bandits are the cutthroat in sand colours, human-sand).
   woodbandit: { src: mob('human'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'], tints: ['human-sand'] },
@@ -251,12 +250,29 @@ const MODELS = {
   // long ears, violet skin and their kit (scripts/blender/nightelf.py, nightelf_druid.py).
   nightelf: { src: mob('nightelf'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Death_A'] },
   nightelfdruid: { src: mob('nightelfdruid'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  // The crypt's and the haunted woods' dead: the zombie (Mouldering Dead), KayKit's Barbarian with the Knight's bare head,
+  // rotted, and the Skeletons pack's shamble (scripts/blender/zombie.py); the ghoul (Gravegnaw Ghoul), the Barbarian
+  // rebuilt gaunt and hunched with a head of his own, an underbite, long claws (scripts/blender/ghoul.py).
+  zombie: { src: mob('zombie'), clips: ['Idle', 'Walking_D_Skeletons', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  ghoul: { src: mob('ghoul'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
+  // The snowfields' leper gnomes: KayKit's Barbarian rebuilt in Blender, small and sickly green, with goggles, huge
+  // ears and a spanner (scripts/blender/gnome.py); the Sparkwright built on him (gnome_caster.py).
+  gnome: { src: mob('gnome'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  sparkwright: { src: mob('sparkwright'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   gnoll: { src: mob('gnoll'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   gnollmystic: { src: mob('gnoll_mystic'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  // The haunted woods' gravebound: the risen dead on KayKit's rig, one script for both (scripts/blender/forsaken.py): the
+  // warden (the Knight in a pale cowl and violet mail, an axe) and the plaguebrewer (the Mage's robe, a bandolier of vials,
+  // a flask to throw). Their eyes, vials and flask glow (materials whose names end _glow).
+  gravewarden: { src: `${process.env.MOBS ?? 'mobs'}/forsaken/gravewarden.glb`, clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  plaguebrewer: { src: `${process.env.MOBS ?? 'mobs'}/forsaken/plaguebrewer.glb`, clips: ['Idle', 'Running_A', 'Throw', 'Hit_A', 'Death_A'] },
   gnollbrute: { src: mob('gnoll_brute'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   drakonid: { src: mob('drakonid'), clips: ['2H_Melee_Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The drakonids' caster, the same script with `caster`: a hood, a tabard and a staff with a burning orb.
   drakonidcaster: { src: mob('drakonidcaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  // The Embervein dwarves (scripts/blender/dwarf.py on KayKit's Barbarian, and dwarf_caster.py on its .blend).
+  ironguard: { src: `${process.env.MOBS ?? 'mobs'}/dwarf/ironguard.glb`, clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  firebinder: { src: `${process.env.MOBS ?? 'mobs'}/dwarf/firebinder.glb`, clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   harpy: { src: mob('harpy'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The pirate cove's naga: KayKit's Knight rebuilt in Blender on a serpent's tail, with fins, shell pauldrons and a
   // trident (scripts/blender/naga.py); the tail sways on bones of its own, keyed into these clips.
@@ -277,6 +293,11 @@ const MODELS = {
   // The wild plains' quillbacks: KayKit's Barbarian rebuilt in Blender as a hunched boar-folk brute with a crest of
   // quills, tusks, hooves and a thorn club (scripts/blender/quilboar.py), and their earthcaller in a red robe with a
   // glowing staff, built on him (scripts/blender/quilboar_caster.py).
+  // The Blackmane tauren (Classic's hostile Grimtotem): charcoal-furred bull-folk with a bone-white painted face, great
+  // horns, dreadlocks and a painted totem maul (scripts/blender/tauren.py), and their spiritcaller in a green robe with a
+  // horned-skull staff and a storm orb, built on him (scripts/blender/tauren_caster.py).
+  tauren: { src: mob('tauren'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  taurencaster: { src: mob('taurencaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   quilboar: { src: mob('quilboar'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   earthcaller: { src: mob('earthcaller'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   naga: { src: mob('naga'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Stab', 'Hit_A', 'Death_A'] },
@@ -302,7 +323,12 @@ const MODELS = {
   ...Object.fromEntries([['velociraptor', 'Velociraptor'], ['trex', 'TRex', 'Trex'], ['triceratops', 'Triceratops'], ['stegosaurus', 'Stegosaurus'], ['parasaurolophus', 'Parasaurolophus'], ['apatosaurus', 'Apatosaurus']]
     .map(([k, n, file]) => [k, { src: dino(file ?? n), clips: ['Idle', k === 'apatosaurus' ? 'Walk' : 'Run', 'Attack', 'Death'].map(c => `${n}_${c}`), matte: true,
       recolour: { ...DINO_COLOURS, ...DINO_OWN[k] }, rename: k === 'apatosaurus' ? { Stegosaurus_Death: 'Apatosaurus_Death' } : undefined }])),
-  goblin: { src: raw('char__Goblin_Male.gltf'), clips: ['Idle', 'Run', 'SwordSlash', 'RecieveHit', 'Death'] },
+  // The goblins (scripts/blender/goblin.py, goblin_caster.py, goblin_bruiser.py): KayKit's Barbarian rebuilt in Blender
+  // as a big-eared, hook-nosed goblin prospector with a pickaxe, his fireslinger (a fireball in hand, goggles, bombs) and
+  // his bruiser (iron pauldrons and breastplate, a spiked mace and a buckler).
+  goblin: { src: mob('goblin'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  goblincaster: { src: mob('goblin_caster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  hobgoblin: { src: mob('goblin_bruiser'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   mage: {
     src: mob('mage'), drop: ['Spellbook', 'Spellbook_open', '1H_Wand'],
     clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Spellcast_Raise', 'Spellcast_Long', 'Blocking', 'Block_Hit', 'Dodge_Forward', 'Hit_A', 'Death_A', 'Cheer'],

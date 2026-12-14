@@ -150,7 +150,7 @@ export const talentFx = (t: Talents, cls: ClassId = 'knight'): Effects =>
 export interface Build { level: number; xp: number; difficulty?: number; recent?: Recent; rageAbility?: RageAbility; talents?: Talents; kit?: Kit; style?: Style; cls?: ClassId }
 
 /** XP for each kill, and how much each character level takes. */
-export const XP: Record<EnemyType, number> = { nightelf: 4, nightelfdruid: 4, goblin: 2, minion: 2, brute: 5, chieftain: 60, archer: 2, skelmage: 3, guard: 10, wolf: 2, hobgoblin: 5, rat: 1, spider: 4, wasp: 2, snake: 4, frog: 1, zombie: 3, bandit: 2, woodbandit: 2, banditmage: 3, ogre: 10, ogremage: 8, bat: 1, prickling: 1, thornhulk: 5, snowling: 1, icewolf: 2, raider: 2, yeti: 5, sporeking: 60, lich: 60, bogtyrant: 60, sandreaver: 60, rimefiend: 60, orc: 3, stag: 4, fox: 1, raptor: 2, ooze: 1, spikeooze: 2, mushnub: 1, mushbrute: 5, mirefin: 2, ghost: 2, wraith: 4, whelp: 3, drake: 5, golemling: 2, golem: 5, witch: 3, bull: 5, strider: 2, armabee: 2, tribal: 2, monkroose: 5, birb: 1, wyrm: 60, hag: 60, thunderhoof: 60, witchdoctor: 60, harpy: 2, velociraptor: 2, trex: 8, triceratops: 5, stegosaurus: 5, parasaurolophus: 2, apatosaurus: 10, corsair: 2, finback: 2, jawbrute: 5, drowned: 2, gunner: 3, tentacle: 4, redgale: 60, naga: 3, kobold: 2, murloc: 2, tideseer: 3, rockcaller: 3, quilboar: 3, earthcaller: 3, nagacaster: 3, harpycaster: 3, drakonid: 5, drakonidcaster: 4, orccaster: 3, gnoll: 2, gnollmystic: 3, gnollbrute: 5, centaur: 5, centaurcaster: 4, troll: 3, trollaxe: 3, trollhexer: 3, foresttroll: 3, foresttrollaxe: 3, sandtroll: 3, sandtrollhexer: 3, matriarch: 60 }; // (little: the quest gives most of a run's XP)
+export const XP: Record<EnemyType, number> = { gnome: 2, sparkwright: 3, gravewarden: 3, plaguebrewer: 3, nightelf: 4, nightelfdruid: 4, goblin: 2, minion: 2, brute: 5, chieftain: 60, archer: 2, skelmage: 3, guard: 10, wolf: 2, hobgoblin: 5, goblincaster: 3, rat: 1, spider: 4, wasp: 2, snake: 4, frog: 1, zombie: 3, bandit: 2, woodbandit: 2, banditmage: 3, ogre: 10, ogremage: 8, bat: 1, prickling: 1, thornhulk: 5, snowling: 1, icewolf: 2, raider: 2, yeti: 5, sporeking: 60, lich: 60, bogtyrant: 60, sandreaver: 60, rimefiend: 60, orc: 3, stag: 4, fox: 1, raptor: 2, ooze: 1, spikeooze: 2, mushnub: 1, mushbrute: 5, mirefin: 2, ghost: 2, wraith: 4, whelp: 3, drake: 5, golemling: 2, golem: 5, witch: 3, bull: 5, strider: 2, armabee: 2, tribal: 2, monkroose: 5, birb: 1, wyrm: 60, hag: 60, thunderhoof: 60, witchdoctor: 60, harpy: 2, velociraptor: 2, trex: 8, triceratops: 5, stegosaurus: 5, parasaurolophus: 2, apatosaurus: 10, corsair: 2, finback: 2, jawbrute: 5, drowned: 2, gunner: 3, tentacle: 4, redgale: 60, naga: 3, kobold: 2, murloc: 2, tideseer: 3, rockcaller: 3, quilboar: 3, earthcaller: 3, nagacaster: 3, harpycaster: 3, drakonid: 5, drakonidcaster: 4, ironguard: 5, firebinder: 4, orccaster: 3, gnoll: 2, gnollmystic: 3, gnollbrute: 5, centaur: 5, ghoul: 3, centaurcaster: 4, troll: 3, trollaxe: 3, trollhexer: 3, foresttroll: 3, foresttrollaxe: 3, sandtroll: 3, sandtrollhexer: 3, matriarch: 60, tauren: 4, taurencaster: 4 }; // (little: the quest gives most of a run's XP)
 export const MAX_LEVEL = 30;
 /** A grind between levels: a pair of quests (one of each) at the run level meant for you gives about 580 XP on Run I
  *  (260 + 200, the Chieftain 60, the kills the rest), so a level takes about one and a half pairs up to level 11 (the amount needed grows at the
@@ -214,8 +214,8 @@ export const questLevel = (base: number) => base + MOB.band / 2;
  *  for so many of something from one kind of mob (each kill has `chance` to give one); a **Chieftain** quest asks you
  *  to slay so many of one kind of mob, then he rises, and defeating him finishes it. Each finished quest gives its XP
  *  (× the run level's XP) and a reward item (a blue `LOOT.blueChance` of the time). */
-export type QuestId = 'bones' | 'moonsilver' | 'manes' | 'ears' | 'pelts' | 'tusks' | 'tails' | 'silk' | 'stingers' | 'fangs' | 'hearts' | 'scarves' | 'spines' | 'furs' | 'axes' | 'chiefRaiders' | 'chiefSnakes' | 'chiefBandits' | 'chiefGoblins' | 'chiefWolves' | 'chiefDead' | 'chiefHobs' | 'hides' | 'batwings' | 'chiefOgres' | 'beads' | 'antlers' | 'claws' | 'slime' | 'caps' | 'scales' | 'ectoplasm' | 'chiefOrcs' | 'chiefGhosts' | 'dragonscales' | 'cores' | 'charms' | 'horns' | 'fleece' | 'masks' | 'feathers' | 'plumes' | 'sickles' | 'plates' | 'chiefRaptors' | 'chiefWhelps' | 'chiefBulls' | 'chiefTribe' | 'bossPeaks' | 'bossHaunted' | 'bossPlains' | 'bossJungle'
-  | 'chiefHarpies' | 'bossSavanna' | 'doubloons' | 'ink' | 'pearls' | 'candles' | 'quills' | 'murlocfins' | 'trolltusks' | 'tufts' | 'sigils' | 'chiefDrowned' | 'bossCove'
+export type QuestId = 'plaguevials' | 'fetishes' | 'bones' | 'moonsilver' | 'manes' | 'ears' | 'pelts' | 'tusks' | 'tails' | 'silk' | 'stingers' | 'fangs' | 'hearts' | 'talons' | 'scarves' | 'spines' | 'furs' | 'axes' | 'chiefRaiders' | 'chiefSnakes' | 'chiefBandits' | 'chiefGoblins' | 'chiefWolves' | 'chiefDead' | 'chiefHobs' | 'hides' | 'batwings' | 'chiefOgres' | 'beads' | 'antlers' | 'claws' | 'slime' | 'caps' | 'scales' | 'ectoplasm' | 'chiefOrcs' | 'chiefGhosts' | 'dragonscales' | 'cores' | 'charms' | 'horns' | 'fleece' | 'masks' | 'feathers' | 'plumes' | 'sickles' | 'plates' | 'chiefRaptors' | 'chiefWhelps' | 'chiefBulls' | 'chiefTribe' | 'bossPeaks' | 'bossHaunted' | 'bossPlains' | 'bossJungle'
+  | 'chiefHarpies' | 'bossSavanna' | 'doubloons' | 'ink' | 'pearls' | 'candles' | 'cogs' | 'quills' | 'murlocfins' | 'trolltusks' | 'tufts' | 'sigils' | 'ingots' | 'chiefDrowned' | 'bossCove'
   | 'bossForest' | 'bossCave' | 'bossCrypt' | 'bossSwamp' | 'bossDesert' | 'bossSnow';
 export interface QuestDef {
   id: QuestId; kind: 'collect' | 'slay' | 'boss'; name: string;
@@ -226,18 +226,19 @@ export interface QuestDef {
 const SKELETONS: EnemyType[] = ['minion', 'archer', 'skelmage', 'brute'];
 export const QUESTS: QuestDef[] = [
   { id: 'bones', kind: 'collect', name: 'Rattling Bones', item: 'Skeleton bone', items: 'Skeleton bones', need: 10, chance: 0.65, from: SKELETONS, xp: 260 },
-  { id: 'ears', kind: 'collect', name: 'Goblin Trophies', item: 'Goblin ear', items: 'Goblin ears', need: 12, chance: 0.45, from: ['goblin'], xp: 260 },
+  { id: 'ears', kind: 'collect', name: 'Goblin Trophies', item: 'Goblin ear', items: 'Goblin ears', need: 12, chance: 0.45, from: ['goblin', 'goblincaster'], xp: 260 },
   { id: 'pelts', kind: 'collect', name: 'Grey Pelts', item: 'Wolf pelt', items: 'Wolf pelts', need: 8, chance: 0.5, from: ['wolf'], xp: 260 },
   { id: 'tails', kind: 'collect', name: 'Rat Tails', item: 'Rat tail', items: 'Rat tails', need: 10, chance: 0.65, from: ['rat'], xp: 260 },
   { id: 'silk', kind: 'collect', name: 'Spider Silk', item: 'Silk gland', items: 'Silk glands', need: 5, chance: 0.7, from: ['spider'], xp: 260 },
   { id: 'stingers', kind: 'collect', name: 'Wasp Stingers', item: 'Stinger', items: 'Stingers', need: 10, chance: 0.6, from: ['wasp'], xp: 260 },
   { id: 'fangs', kind: 'collect', name: 'Venom Fangs', item: 'Snake fang', items: 'Snake fangs', need: 6, chance: 0.6, from: ['snake'], xp: 260 },
   { id: 'hearts', kind: 'collect', name: 'Rotting Hearts', item: 'Rotting heart', items: 'Rotting hearts', need: 8, chance: 0.6, from: ['zombie'], xp: 260 },
+  { id: 'talons', kind: 'collect', name: 'Ghoul Talons', item: 'Ghoul talon', items: 'Ghoul talons', need: 10, chance: 0.6, from: ['ghoul'], xp: 260 },
   { id: 'scarves', kind: 'collect', name: 'Bandit Colours', item: 'Bandit scarf', items: 'Bandit scarves', need: 10, chance: 0.55, from: ['bandit', 'woodbandit', 'banditmage'], xp: 260 },
   { id: 'spines', kind: 'collect', name: 'Cactus Spines', item: 'Spine', items: 'Spines', need: 10, chance: 0.65, from: ['prickling'], xp: 260 },
   { id: 'furs', kind: 'collect', name: 'Yeti Furs', item: 'Yeti fur', items: 'Yeti furs', need: 6, chance: 0.6, from: ['yeti'], xp: 260 },
   { id: 'axes', kind: 'collect', name: 'Raider Axes', item: 'Raider axe', items: 'Raider axes', need: 10, chance: 0.55, from: ['raider'], xp: 260 },
-  { id: 'tusks', kind: 'collect', name: 'Hobgoblin Tusks', item: 'Hobgoblin tusk', items: 'Hobgoblin tusks', need: 3, chance: 0.6, from: ['hobgoblin'], xp: 260 },
+  { id: 'tusks', kind: 'collect', name: 'Brass Knuckles', item: 'Brass knuckle', items: 'Brass knuckles', need: 3, chance: 0.6, from: ['hobgoblin'], xp: 260 },
   { id: 'hides', kind: 'collect', name: 'Ogre Hides', item: 'Ogre hide', items: 'Ogre hides', need: 2, chance: 0.8, from: ['ogre', 'ogremage'], xp: 260 },
   { id: 'batwings', kind: 'collect', name: 'Bat Wings', item: 'Bat wing', items: 'Bat wings', need: 10, chance: 0.6, from: ['bat'], xp: 260 },
   { id: 'beads', kind: 'collect', name: 'Orcish War Beads', item: 'War bead', items: 'War beads', need: 8, chance: 0.55, from: ['orc', 'orccaster'], xp: 260 },
@@ -246,16 +247,20 @@ export const QUESTS: QuestDef[] = [
   { id: 'slime', kind: 'collect', name: 'Ooze Samples', item: 'Ooze sample', items: 'Ooze samples', need: 10, chance: 0.6, from: ['ooze', 'spikeooze'], xp: 260 },
   { id: 'candles', kind: 'collect', name: 'Candle Stubs', item: 'Candle stub', items: 'Candle stubs', need: 10, chance: 0.6, from: ['kobold', 'rockcaller'], xp: 260 },
   { id: 'moonsilver', kind: 'collect', name: 'Moonsilver Sigils', item: 'Moonsilver sigil', items: 'Moonsilver sigils', need: 10, chance: 0.55, from: ['nightelf', 'nightelfdruid'], xp: 260 },
+  { id: 'plaguevials', kind: 'collect', name: 'Plague Vials', item: 'Plague vial', items: 'Plague vials', need: 8, chance: 0.55, from: ['gravewarden', 'plaguebrewer'], xp: 260 },
   { id: 'manes', kind: 'collect', name: 'Gnoll Manes', item: 'Mane tuft', items: 'Mane tufts', need: 10, chance: 0.55, from: ['gnoll', 'gnollmystic', 'gnollbrute'], xp: 260 },
+  { id: 'cogs', kind: 'collect', name: 'Glowing Cogs', item: 'Glowing cog', items: 'Glowing cogs', need: 10, chance: 0.55, from: ['gnome', 'sparkwright'], xp: 260 },
   { id: 'quills', kind: 'collect', name: 'Quillback Quills', item: 'Barbed quill', items: 'Barbed quills', need: 10, chance: 0.6, from: ['quilboar', 'earthcaller'], xp: 260 },
   { id: 'caps', kind: 'collect', name: 'Mushnub Caps', item: 'Mushnub cap', items: 'Mushnub caps', need: 10, chance: 0.6, from: ['mushnub', 'mushbrute'], xp: 260 },
   { id: 'trolltusks', kind: 'collect', name: 'Troll Tusks', item: 'Troll tusk', items: 'Troll tusks', need: 10, chance: 0.55, from: ['troll', 'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'sandtroll', 'sandtrollhexer'], xp: 260 },
   { id: 'murlocfins', kind: 'collect', name: 'Murloc Fins', item: 'Murloc fin', items: 'Murloc fins', need: 10, chance: 0.55, from: ['murloc', 'tideseer'], xp: 260 },
+  { id: 'fetishes', kind: 'collect', name: 'Blackmane Fetishes', item: 'Totem fetish', items: 'Totem fetishes', need: 8, chance: 0.6, from: ['tauren', 'taurencaster'], xp: 260 },
   { id: 'tufts', kind: 'collect', name: 'Centaur Tail Tufts', item: 'Tail tuft', items: 'Tail tufts', need: 8, chance: 0.6, from: ['centaur', 'centaurcaster'], xp: 260 },
   { id: 'scales', kind: 'collect', name: 'Mirefin Scales', item: 'Mirefin scale', items: 'Mirefin scales', need: 10, chance: 0.55, from: ['mirefin'], xp: 260 },
   { id: 'ectoplasm', kind: 'collect', name: 'Ectoplasm', item: 'Ectoplasm', items: 'Ectoplasm', need: 8, chance: 0.6, from: ['ghost', 'wraith'], xp: 260 },
   { id: 'dragonscales', kind: 'collect', name: 'Dragon Scales', item: 'Dragon scale', items: 'Dragon scales', need: 8, chance: 0.6, from: ['whelp', 'drake', 'drakonid'], xp: 260 },
   { id: 'sigils', kind: 'collect', name: 'Broodguard Sigils', item: 'Brood sigil', items: 'Brood sigils', need: 6, chance: 0.6, from: ['drakonid', 'drakonidcaster'], xp: 260 },
+  { id: 'ingots', kind: 'collect', name: 'Smouldering Ingots', item: 'Smouldering ingot', items: 'Smouldering ingots', need: 8, chance: 0.6, from: ['ironguard', 'firebinder'], xp: 260 },
   { id: 'cores', kind: 'collect', name: 'Smouldering Cores', item: 'Smouldering core', items: 'Smouldering cores', need: 8, chance: 0.6, from: ['golemling', 'golem'], xp: 260 },
   { id: 'charms', kind: 'collect', name: "Witches' Charms", item: 'Witch charm', items: 'Witch charms', need: 6, chance: 0.6, from: ['witch'], xp: 260 },
   { id: 'horns', kind: 'collect', name: 'Bull Horns', item: 'Bull horn', items: 'Bull horns', need: 4, chance: 0.7, from: ['bull'], xp: 260 },
@@ -265,7 +270,7 @@ export const QUESTS: QuestDef[] = [
   { id: 'plumes', kind: 'collect', name: 'Harpy Plumes', item: 'Crimson plume', items: 'Crimson plumes', need: 10, chance: 0.55, from: ['harpy', 'harpycaster'], xp: 260 },
   { id: 'sickles', kind: 'collect', name: 'Sickle Claws', item: 'Sickle claw', items: 'Sickle claws', need: 10, chance: 0.55, from: ['velociraptor'], xp: 260 },
   { id: 'plates', kind: 'collect', name: 'Stegosaur Plates', item: 'Back plate', items: 'Back plates', need: 5, chance: 0.7, from: ['stegosaurus'], xp: 260 },
-  { id: 'chiefGoblins', kind: 'slay', name: 'Thin the Rabble', item: 'Goblin slain', items: 'Goblins slain', need: 15, chance: 1, from: ['goblin'], xp: 200 },
+  { id: 'chiefGoblins', kind: 'slay', name: 'Thin the Rabble', item: 'Goblin slain', items: 'Goblins slain', need: 15, chance: 1, from: ['goblin', 'goblincaster'], xp: 200 },
   { id: 'chiefWolves', kind: 'slay', name: 'Wolves at the Door', item: 'Wolf slain', items: 'Wolves slain', need: 10, chance: 1, from: ['wolf'], xp: 200 },
   { id: 'chiefDead', kind: 'slay', name: 'Lay Them to Rest', item: 'Skeleton slain', items: 'Skeletons slain', need: 12, chance: 1, from: SKELETONS, xp: 200 },
   { id: 'chiefSnakes', kind: 'slay', name: 'Cold Blood', item: 'Snake slain', items: 'Snakes slain', need: 8, chance: 1, from: ['snake'], xp: 200 },
@@ -289,7 +294,7 @@ export const QUESTS: QuestDef[] = [
   { id: 'bossHaunted', kind: 'boss', name: 'The Hollow Hag', item: 'Hollow Hag', items: 'The Hollow Hag', need: 1, chance: 1, from: ['hag'], xp: 320, ground: 'haunted' },
   { id: 'bossPlains', kind: 'boss', name: 'Old Thunderhoof', item: 'Thunderhoof', items: 'Old Thunderhoof', need: 1, chance: 1, from: ['thunderhoof'], xp: 320, ground: 'plains' },
   { id: 'bossJungle', kind: 'boss', name: 'The Witch Doctor', item: 'Witch Doctor', items: 'The Witch Doctor', need: 1, chance: 1, from: ['witchdoctor'], xp: 320, ground: 'jungle' },
-  { id: 'chiefHobs', kind: 'slay', name: 'Break the Warband', item: 'Hobgoblin slain', items: 'Hobgoblins slain', need: 6, chance: 1, from: ['hobgoblin'], xp: 200 },
+  { id: 'chiefHobs', kind: 'slay', name: 'Break the Warband', item: 'Goblin Bruiser slain', items: 'Goblin Bruisers slain', need: 6, chance: 1, from: ['hobgoblin'], xp: 200 },
   // The savanna's (its harpies' Harpy Plumes is above).
   { id: 'chiefHarpies', kind: 'slay', name: 'Clip Their Wings', item: 'Harpy slain', items: 'Harpies slain', need: 12, chance: 1, from: ['harpy', 'harpycaster'], xp: 200 },
   { id: 'bossSavanna', kind: 'boss', name: 'The Storm Matriarch', item: 'Storm Matriarch', items: 'The Storm Matriarch', need: 1, chance: 1, from: ['matriarch'], xp: 320, ground: 'savanna' },
