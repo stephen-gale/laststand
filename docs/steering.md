@@ -447,7 +447,7 @@
   (`removed-original-parts`) and a new body grown round the bones from metaballs (a lone blob's surface sits at about
   0.58 of its radius), voxel-remeshed, smoothed, decimated and smooth-shaded; skinned by bone heat (IK and pole bones
   kept out). Neck lowered and head pitched up as the rest pose. Jaw and mouth are their own blob families, rigid on
-  `Head`, the jaw open 26°. Claws, fangs, nose and eyes (`bear_glow`) in `bear_bits`; flat fur tabs only at the belly
+  `Head`, the jaw open 26°. Claws, fangs, nose and glossy black eyes with a catchlight (Steve: no glow) in `bear_bits`; flat fur tabs only at the belly
   and the backs of the forelegs (`bear_fur`): shingles over the hump read as pine-cone scales and a cheek ruff as
   flaps, so the coat's fur is painted (stretched noise baked in Cycles, frosted tips where it faces up). About 6,800
   triangles, one 512 px atlas. Black bear and white bear atlases (`bear-variant-a/b`) on the models branch, unwired.
