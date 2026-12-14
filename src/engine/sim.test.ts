@@ -968,7 +968,7 @@ describe('zones', () => {
   it('each biome is a zone of its own, as big as the forest: dozens of camps of its own mobs, harder further from the flight point, all reachable from it', () => {
     const MOBS: Record<string, string[]> = {
       cave: ['goblin', 'hobgoblin', 'goblincaster', 'rat', 'spider', 'bat', 'spikeooze', 'mushnub', 'mushbrute', 'kobold', 'rockcaller', 'rockelemental'], swamp: ['wasp', 'snake', 'frog', 'ooze', 'mirefin', 'murloc', 'tideseer'], desert: ['airelemental', 'scorpid', 'bandit', 'prickling', 'thornhulk', 'raptor', 'sandtroll', 'sandtrollhexer', 'vulture', 'roc'],
-      snow: ['snowling', 'raider', 'yeti', 'gnome', 'sparkwright', 'radguard', 'bear'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder'], haunted: ['gravewarden', 'plaguebrewer', 'deathstalker', 'ghost', 'wraith', 'witch', 'bat', 'zombie', 'ghoul', 'minion', 'archer', 'skelmage', 'brute'], plains: ['boar', 'strider', 'bull', 'fox', 'stag', 'centaur', 'centaurcaster', 'centaurbrute'],
+      snow: ['snowling', 'raider', 'yeti', 'gnome', 'sparkwright', 'radguard', 'bear'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder'], haunted: ['worg', 'worgen', 'worgencaster', 'gravewarden', 'plaguebrewer', 'deathstalker', 'ghost', 'wraith', 'witch', 'bat', 'zombie', 'ghoul', 'minion', 'archer', 'skelmage', 'brute'], plains: ['boar', 'strider', 'bull', 'fox', 'stag', 'centaur', 'centaurcaster', 'centaurbrute'],
       jungle: ['tribal', 'birb', 'armabee', 'monkroose', 'velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus', 'troll', 'trollaxe', 'trollhexer'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul', 'ghost', 'wraith'],
       cove: ['corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster', 'waterelemental'], savanna: ['raptor', 'harpy', 'harpycaster', 'quilboar', 'earthcaller', 'tauren', 'taurencaster', 'canyonwolf'], moonwood: ['nightelf', 'nightelfdruid', 'spiderlurker', 'furbolg', 'furbolgshaman', 'satyr', 'satyrcaster', 'satyrrogue', 'stag', 'fox', 'wolf'] };
     for (const seed of [7, 101]) {
@@ -993,16 +993,16 @@ describe('zones', () => {
         if (k === 'peaks') { expect(c.lava.size).toBeGreaterThan(50); for (const l of c.lava) expect(c.open.has(l)).toBe(false); for (const x of z.camps) expect(c.lava.has(key(x))).toBe(false); }
         if (k === 'swamp') { expect(c.water.size).toBeGreaterThan(50); for (const w of c.water) expect(c.open.has(w)).toBe(true); }
         if (k === 'cove') {
-          // The sea along the north and in lagoons (not walkable), the shallows along it (walkable), the tentacles out in
-          // the shallows, and the shacks' cells solid.
+          // The sea along the north and in lagoons (not walkable), the shallows along it (walkable), the water elementals out in
+          // the shallows, and the naga's camps half in them, half on the sand (the pirates left with their shacks, 2026-12-14).
           expect(c.lava.size).toBeGreaterThan(400); for (const l of c.lava) expect(c.open.has(l)).toBe(false);
           for (let cx = c.box.cx0; cx <= c.box.cx1; cx++) expect(c.lava.has(`${cx},${c.box.cz0}`)).toBe(true);
           expect(c.water.size).toBeGreaterThan(100); for (const w of c.water) expect(c.open.has(w)).toBe(true);
-          const tent = z.camps.filter(x => x.enemies.includes('tentacle'));
-          expect(tent.length).toBeGreaterThan(5); expect(tent.every(x => c.water.has(key(x)))).toBe(true);
+          const elem = z.camps.filter(x => x.enemies.includes('waterelemental'));
+          expect(elem.length).toBeGreaterThan(5); expect(elem.filter(x => c.water.has(key(x))).length).toBeGreaterThan(elem.length * 0.6);
           const naga = z.camps.filter(x => x.enemies.includes('naga'));
-          expect(naga.length).toBeGreaterThan(5); expect(naga.every(x => c.water.has(key(x)))).toBe(true);
-          expect(c.built.size).toBeGreaterThan(5); for (const b of c.built) expect(c.open.has(b)).toBe(false);
+          expect(naga.length).toBeGreaterThan(5); expect(naga.filter(x => c.water.has(key(x))).length).toBeGreaterThan(naga.length * 0.3);
+          for (const b of c.built) expect(c.open.has(b)).toBe(false);
         }
         if (k === 'savanna') {
           // Mesas and crags of red rock all over, canyons between them, a little thinner by the flight point in the south.
@@ -1101,6 +1101,7 @@ describe('zones', () => {
   it('each zone\'s boss waits in its far room with two of its toughest, only for his own quest, only in his own zone', () => {
     for (const k of ZONES.slice(1)) {
       const q = QUESTS.find(x => x.kind === 'boss' && x.ground === k)!;
+      if (q.off) continue; // (not rebuilt WoW-style yet, so not offered)
       const s = flyTo(take(newGame(1, 7), q.id), k).s, z = zone(s.worldSeed);
       s.camps.forEach(c => { c.status = 'cleared'; c.timer = 999; });
       s.player.pos = { ...z.lairs[k]! };

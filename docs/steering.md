@@ -447,7 +447,7 @@
   (`removed-original-parts`) and a new body grown round the bones from metaballs (a lone blob's surface sits at about
   0.58 of its radius), voxel-remeshed, smoothed, decimated and smooth-shaded; skinned by bone heat (IK and pole bones
   kept out). Neck lowered and head pitched up as the rest pose. Jaw and mouth are their own blob families, rigid on
-  `Head`, the jaw open 26°. Claws, fangs, nose and eyes (`bear_glow`) in `bear_bits`; flat fur tabs only at the belly
+  `Head`, the jaw open 26°. Claws, fangs, nose and glossy black eyes with a catchlight (Steve: no glow) in `bear_bits`; flat fur tabs only at the belly
   and the backs of the forelegs (`bear_fur`): shingles over the hump read as pine-cone scales and a cheek ruff as
   flaps, so the coat's fur is painted (stretched noise baked in Cycles, frosted tips where it faces up). About 6,800
   triangles, one 512 px atlas. Black bear and white bear atlases (`bear-variant-a/b`) on the models branch, unwired.
@@ -457,10 +457,10 @@
 - **Tyrant Devilsaur** (the jungle, type id `trex` kept, HEIGHT 4.2): `scripts/blender/devilsaur.py`, raptor.py's
   pipeline on Quaternius's T-rex (`dinosaurs/Blends/Trex.blend`; its mesh under a 1/3 parent-inverse, baked in;
   the pack's teeth and tongue hang off the Neck bone, cut by material). Reared up (Body -18°, Head +22°, Tail1 +12°),
-  own head of fused blobs (HK 1.35, smoothing 8 so the knobs survive), Jaw bone, bone spikes on the spine bones.
+  own head of fused blobs (HK 1.18 after Steve found 1.35 too big; painted as the body so it isn't a stuck-on colour; tail thickened and drawn out 45%, smoothing 8 so the knobs survive), Jaw bone, bone spikes on the spine bones.
 - Tiger stripes: a band wave along Y on the body, along Z on the thighs (part id LIMB, set per face: mixed ids across a
-  face's corners blend into other parts' colours and draw pale seams), threshold 1.05 - 0.7·stripe so they taper out.
-- Palettes: devilsaur (orange), devilsaur-ironhide and variant-a (pale blue-violet) on the models branch, mobs/devilsaur.
+  face's corners blend into other parts' colours and draw pale seams), threshold 1.02 - 0.55·stripe so they taper out.
+- Palettes: devilsaur (dark green Ironhide, in game since Steve found orange too tiger-like), devilsaur-tyrant (orange) and variant-a (pale blue-violet) on the models branch, mobs/devilsaur.
 
 ## Boars (2026-12-14)
 - **Ridgeback Boar** (type `boar`, wild plains): `scripts/blender/boar.py` on Quaternius's Bull (Ultimate Animated
@@ -479,8 +479,8 @@
 ## Scorpids (2026-12-14)
 - **Sandsting Scorpid** (`scripts/blender/scorpid.py`): Quaternius's Easy Enemy spider rig and its five clips kept
   (renamed `Scorpid_Idle/_Walk/_Attack/_Hit/_Death`), its mesh set aside (`removed-original-parts`). Each leg chain is
-  shrunk toward the ground under its hip (uniformly, so the clips pose it the same, only smaller: walking legs 0.62,
-  the front pair 0.85); the front pair carry the pincers (rigid on their bones, nothing weighted to the IK foot
+  shrunk toward the ground under its hip (uniformly, so the clips pose it the same, only smaller: walking legs 0.5,
+  the front pair 0.8; Steve 2026-12-14: chunkier, like a tarantula, so every part is thick); the front pair carry the pincers (rigid on their bones, nothing weighted to the IK foot
   bones). A new tail of six bones (`Tail1..5`, `Sting`) off `Abdomen`, keyed into every clip: sway, cock back and
   whip the sting over the head at the bite (frame 9 of 18), flinch, droop. Swept parts subdivided once and
   smooth-shaded; spikes, teeth and arm joints not. About 13,400 triangles, one 1024 px atlas painted in-script
@@ -555,3 +555,19 @@
   smoking tail point; small eye slits. The air is dark slate (Cyclonian, Thundering Exile), helical streaks pressed
   into and painted over the whole body (`swirl`, round each arm on the arms). Wisps off its hood and shoulders were
   tried and dropped: they read as spines.
+
+## Worgs and worgen (2026-12-14)
+- `scripts/blender/worg.py <Wolf.gltf> <out>`: the bear's method (bear.py) on Quaternius's wolf rig: a new metaball body
+  (deep chest, tucked waist, long legs, a mane of hanging `lock`s: chains of shrinking ellipsoids, so it stays smooth),
+  a separate jaw and mouth on `Head`, bone-heat skin. Painted on baked masks plus `mask2` (the mane), whose strands are
+  drawn hanging. Type `worg` (Shadowmaw Worg), 1.95 m, the haunted woods. Variants a (bleak white) and b (brown) unwired.
+- `scripts/blender/worgen.py <KayKit Adventurers> <out>`: KayKit's Barbarian rig with every clip, all his meshes set
+  aside; a metaball body round the bones in the T-pose, bone-heat skinned to the 20 real deform bones (IK and control
+  bones set non-deform for the heat solve, restored after); the head, jaw, mouth and pale crest are separate metaball
+  meshes rigid on `head`. Then hunched (spine 16, chest 30, head -26) with longer arms and bigger hands, baked into the
+  rest; the legs stretched (upperleg 1.3, lowerleg 1.4, hips raised to keep the feet down). Steve (2026-12-14): lean arms
+  under great squared shoulders, long pointed tabard, studded gold belt, long segmented gold bracers, dark hands (as
+  Classic's). One material + `<key>_glow` (eyes, the caster's orbs); each role exported with its own painted atlas.
+  Types `worgen` (Grimhowl Ripper, two-claw rake) and `worgencaster` (Grimhowl Nightcaller, 'shadow' shots), 2.45 m.
+- Briefs and census: `mobs/worg/` and `mobs/worgen/reference-brief.md` on the models branch; sheets in project files `worgen/`.
+

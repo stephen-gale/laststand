@@ -3,7 +3,7 @@
 # and a new body grown round the bones from soft blobs (metaballs, so the forms run smoothly into one another): the
 # great hump over the shoulders, a deep chest and belly hanging low, thick pillar legs on broad paws, the head carried
 # low and forward with a short broad muzzle, small round ears, fluffed cheeks and a stub of a tail. Dressed with what
-# sells a WoW bear at phone distance: a snarling half-open mouth (red gums, long fangs), long pale claws, glowing
+# sells a WoW bear at phone distance: a snarling half-open mouth (red gums, long fangs), long pale claws, glossy black
 # eyes, and shaggy fringes lying down the cheeks, the hump, the backs of the forelegs and the belly.
 # Skinned with bone-heat weights, smooth-shaded, and painted on baked masks: brown with frosted tips over the hump,
 # darker legs, a tan muzzle (variants: a black bear and a white bear on the same layout).
@@ -235,10 +235,13 @@ for (y, s, L) in ((-1.1, 1, 0.24), (-1.1, -1, 0.24), (0.82, 1, 0.17), (0.82, -1,
 tip = cast(hp(1.5, 0, 0.02), -HF)
 if tip:
     bits.ball(tip[0] + HF * 0.0 + up * 0.02, 0.1, NOSE, HEADW, sq=(1.25, 0.9, 0.85))
-# Eyes: small, glowing, under a heavy brow.
+# Eyes: small and glossy black under a heavy brow (Steve: no glow), each with a pinpoint of light.
 for s in (1, -1):
     h = cast(hp(0.26, 0.17 * s, 0.17) + (HF * 0.8 + X * s * 0.6), -(HF * 0.8 + X * s * 0.6))
-    if h: bits.ball(h[0] - h[1] * 0.012, 0.042, EYE, HEADW, sq=(1, 1, 0.75), seg=8, ring=5)
+    if h:
+        c = h[0] - h[1] * 0.012
+        bits.ball(c, 0.046, EYE, HEADW, sq=(1, 1, 0.8), seg=10, ring=6)
+        bits.ball(c + (h[1] * 0.75 + up * 0.45 + HF * 0.25).normalized() * 0.04, 0.012, TOOTH, HEADW, seg=6, ring=4)  # the catchlight
 # Fangs: a long canine at each corner of the upper lip and of the jaw, and a row of short teeth behind.
 for s in (1, -1):
     for k, (f, L) in enumerate(((0.66, 0.16), (0.56, 0.08), (0.48, 0.07), (0.4, 0.065))):
@@ -314,9 +317,6 @@ mat = bpy.data.materials.new('bear'); mat.use_nodes = True
 glow = bpy.data.materials.new('bear_glow'); glow.use_nodes = True
 for o in parts:
     o.data.materials.clear(); o.data.materials.append(mat)
-bo.data.materials.append(glow)
-pa = bo.data.attributes['pid'].data
-for p in bo.data.polygons: p.material_index = 1 if pa[p.vertices[0]].value == EYE else 0
 for o in parts:
     for p in o.data.polygons: p.use_smooth = True
 # UVs: one smart projection over every part (one atlas).
@@ -382,7 +382,7 @@ PALETTES = {
     # Variant b, a white bear (the frozen north's): cream, cool shadows, a pale grey muzzle.
     'bear-variant-b': dict(fur=rgb(222, 218, 206), dark=rgb(150, 150, 156), frost=rgb(250, 250, 246), leg=rgb(176, 172, 166), muzzle=rgb(200, 196, 188)),
 }
-COMMON = dict(claw=rgb(236, 226, 196), claw_d=rgb(70, 54, 42), tooth=rgb(246, 238, 212), gum=rgb(150, 30, 42), nose=rgb(30, 24, 24), eye=rgb(255, 196, 40))
+COMMON = dict(claw=rgb(236, 226, 196), claw_d=rgb(70, 54, 42), tooth=rgb(246, 238, 212), gum=rgb(150, 30, 42), nose=rgb(30, 24, 24), eye=rgb(14, 11, 11))
 def paint(P):
     P = {**COMMON, **P}
     st = np.clip((streak - 0.5) * 2.2, -1, 1)
@@ -406,7 +406,7 @@ def save(col, path):
     Image.fromarray((np.flipud(col) * 255 + 0.5).astype(np.uint8)).resize((512, 512), Image.LANCZOS).quantize(128, dither=Image.Dither.NONE).convert('RGB').save(path)
 for k, P in PALETTES.items(): save(paint(P), f'{OUT}/{k}_texture.png')
 
-# ---- The game's materials: the atlas (matte), and the eyes' amber glow ----
+# ---- The game's material: the atlas (matte; the glow material is left unused since the eyes went black) ----
 nt = mat.node_tree; nt.nodes.clear(); N = nt.nodes.new; L = nt.links.new
 bsdf = N('ShaderNodeBsdfPrincipled'); bsdf.inputs['Roughness'].default_value = 0.9; bsdf.inputs['Specular IOR Level'].default_value = 0.15
 it = N('ShaderNodeTexImage'); it.image = bpy.data.images.load(f'{OUT}/bear_texture.png'); it.image.name = 'bear_texture'
