@@ -119,7 +119,7 @@ const PROPS = {
   // in each of its four roof colours, and its walls, gate (doors swung open), corner towers and clutter.
   ...Object.fromEntries(['blue', 'red', 'green', 'yellow'].flatMap(c => [
     ['home_A', 'home_a'], ['home_B', 'home_b'], ['tavern', 'tavern'], ['blacksmith', 'blacksmith'], ['church', 'church'], ['market', 'market'], ['well', 'well'], ['windmill', 'windmill'], ['tower_base', 'tower'], ['lumbermill', 'lumbermill'],
-    ['castle', 'castle'], ['barracks', 'barracks'], ['archeryrange', 'archery'], ['tower_A', 'spire'], ['tower_catapult', 'catapult'],
+    ['barracks', 'barracks'], ['archeryrange', 'archery'], ['tower_B', 'watch'], ['tower_catapult', 'catapult'],
   ].map(([n, k]) => [`t_${k}_${c}`, town(`${c}/building_${n}_${c}`)]).concat([[`t_flag_${c}`, townDeco(`flag_${c}`)]]))),
   t_wall: town('neutral/wall_straight'), t_gate: town('neutral/wall_straight_gate'), t_fence: town('neutral/fence_wood_straight'), t_stage: town('neutral/building_stage_A'),
   t_barrel: townDeco('barrel'), t_crate: townDeco('crate_A_big'), t_crate_b: townDeco('crate_B_small'), t_sack: townDeco('sack'), t_bucket: townDeco('bucket_water'), t_lumber: townDeco('resource_lumber'), t_crates_long: townDeco('crate_long_A'), t_wheelbarrow: townDeco('wheelbarrow'), t_tent: townDeco('tent'), t_weaponrack: townDeco('weaponrack'), t_target: townDeco('target'), t_stage_b: town('neutral/building_stage_B'),

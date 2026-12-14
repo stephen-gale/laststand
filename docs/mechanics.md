@@ -228,7 +228,7 @@ the band's bottom up to five above it.
   south wall low) with its gates **open**, a well, two homes by the gate, a tavern or blacksmith, a church, lumber mill,
   windmill or blacksmith, and two more homes (as many as fit); two guards inside the first gate, folk at doors and by the
   well, one or two walking; the **flight master** inside, near the first gate. No quest givers (they're in your city).
-  A name of its own (one of 22, never a city's), and its own roof colour. No camp within 26 m of its middle or 14 m of
+  One of its north corner towers is a watchtower. A name of its own (one of 22, never a city's), and its own roof colour. No camp within 26 m of its middle or 14 m of
   its walls; the peaks' lava, the cove's sea and the swamp's water keep clear of it too.
   - **In Gloomwood**, in the first chunk, against the north side of the forest's south edge: a gate toward each of its
     chunk's open edges (the north one first), the paths leaving through them. That chunk counts as the start for
@@ -239,13 +239,12 @@ the band's bottom up to five above it.
   round it outside its walls. A city is a name (one of 24), a roof colour (blue, red, green or yellow, on its towers,
   banners and every building) and its own layout, all from its seed, so it's the same every run till New town.
   - Walls **64 × 48 m** (four times the first town's 32 × 24) in 8 m sections (8 by 6; KayKit Medieval Hexagon, drawn 4× size), tall
-    spires at the north corners, towers at the south ones and at every other joint along the north and side walls; the south
+    **watchtowers** (the pack's tall tower with a lookout) at the north corners and every other joint along the north and side walls, towers at the south corners; the south
     side, facing the camera, low. A gate near the middle of the south, east and west sides (a banner either side), all **shut** (the south
     one a plain wall). Streets from each gate meet at a square where they cross, worn to soil.
-  - **The castle** stands against the north wall at the head of the main street (the south gate's), facing down it, a
-    street up to its door, two guards at it and pairs of banners along the way; **barracks** (weapon racks and a tent
-    before them) to one side of it, an **archery range** (three targets) to the other, and a **catapult** by the north
-    wall either side.
+  - **Barracks** (a weapon rack either side of the door) and an **archery range** (three targets out in front) by the
+    north wall either side of the main street, both drawn 1.6× the pack's size and 15% taller again (the pack makes them
+    to fit one hex, no bigger than a cottage), and a **catapult** by the north wall either side.
   - Its buildings are set down where they fit, clear of the streets, walls and each other, each facing the nearest
     street: two homes first near where you start (so the town is round you from the start), a market and a well by the
     square, a tavern near it, then a blacksmith, a church, a lumber mill, a windmill and up to 18 homes; barrels, crates, sacks and

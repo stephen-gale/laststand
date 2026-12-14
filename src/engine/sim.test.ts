@@ -332,11 +332,11 @@ describe('the world', () => {
     }
   });
 
-  it('your city has a castle at the head of its main street, barracks and an archery range, its gates shut', () => {
-    for (const seed of [5, 6, 7]) {
-      const t = zone(zoneSeed(seed, 'town')).town!, c = t.pieces.find(p => p.kind.startsWith('t_castle_'))!;
-      expect(c).toBeTruthy(); expect(c.z).toBeLessThan(t.z - t.deep / 4);
-      expect(t.pieces.some(p => p.kind.startsWith('t_barracks_'))).toBe(true); expect(t.pieces.some(p => p.kind.startsWith('t_archery_'))).toBe(true);
+  it('your city has barracks and an archery range (drawn bigger), watchtowers along its walls, its gates shut', () => {
+    for (const seed of [5, 6, 7, 8, 9]) {
+      const t = zone(zoneSeed(seed, 'town')).town!;
+      for (const k of ['barracks', 'archery']) { const b = t.pieces.find(p => p.kind.startsWith(`t_${k}_`)); expect(b, `${seed} ${k}`).toBeTruthy(); expect(b!.scale).toBeGreaterThan(4); }
+      expect(t.pieces.filter(p => p.kind.startsWith('t_watch_')).length).toBeGreaterThanOrEqual(4);
       expect(t.gates.map(g => g.side).sort()).toEqual(['e', 's', 'w']);
       expect(t.givers).toHaveLength(6);
     }

@@ -521,7 +521,7 @@ function cellsOf(town: Town): Map<string, Prop[]> {
 }
 
 /** Your city: a zone of its own, the big walled town in the middle of the grid with the forest thick all round it (its
- *  gates shut: you leave by the flight master, by the south gate inside, where you land; its castle on the north wall). */
+ *  gates shut: you leave by the flight master, by the south gate inside, where you land; its barracks and archery range by the north wall). */
 function townZone(seed: number): Zone {
   let s = seed;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
