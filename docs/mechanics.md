@@ -88,7 +88,7 @@ the band's bottom up to five above it.
   | Quest | Kind | Asks | From | Chance a kill | XP |
   |---|---|---|---|---|---|
   | Rattling Bones | collect | 10 skeleton bones | the crypt's skeletons (any kind) | 65% | 260 |
-  | Goblin Trophies | collect | 12 goblin ears | goblins | 45% | 260 |
+  | Goblin Trophies | collect | 12 goblin ears | goblin prospectors and firebrands | 45% | 260 |
   | Grey Pelts | collect | 8 wolf pelts | wolves | 50% | 260 |
   | Rat Tails | collect | 10 rat tails | the cave's rats | 65% | 260 |
   | Spider Silk | collect | 5 silk glands | the cave's spiders | 70% | 260 |
@@ -99,7 +99,7 @@ the band's bottom up to five above it.
   | Cactus Spines | collect | 10 spines | the desert's pricklings | 65% | 260 |
   | Yeti Furs | collect | 6 yeti furs | the snowfields' yetis | 60% | 260 |
   | Raider Axes | collect | 10 raider axes | the snowfields' frost raiders | 55% | 260 |
-  | Hobgoblin Tusks | collect | 3 hobgoblin tusks | hobgoblins | 60% | 260 |
+  | Bruiser Knuckles | collect | 3 brass knuckles | goblin bruisers | 60% | 260 |
   | Ogre Hides | collect | 2 ogre hides | the forest's ogres | 80% | 260 |
   | Bat Wings | collect | 10 bat wings | the cave's bats | 60% | 260 |
   | Orcish War Beads | collect | 8 war beads | the forest's orcs | 55% | 260 |
@@ -129,13 +129,13 @@ the band's bottom up to five above it.
   | Stolen Doubloons | collect | 12 doubloons | the pirate cove's crews (corsairs, finbacks, reef brutes) | 50% | 260 |
   | Ink from the Deep | collect | 5 ink sacs | the pirate cove's sea tentacles | 70% | 260 |
   | Black Pearls | collect | 8 black pearls | the pirate cove's naga (tidewardens and tidecallers) | 50% | 260 |
-  | Thin the Rabble | slay | slay 15 goblins | goblins | every kill | 200 |
+  | Thin the Rabble | slay | slay 15 goblins | goblin prospectors and firebrands | every kill | 200 |
   | Wolves at the Door | slay | slay 10 wolves | wolves | every kill | 200 |
   | Lay Them to Rest | slay | slay 12 skeletons | the crypt's skeletons | every kill | 200 |
   | Cold Blood | slay | slay 8 snakes | the swamp's snakes | every kill | 200 |
   | Sand and Steel | slay | slay 12 bandits | bandits (the desert's or the forest's) | every kill | 200 |
   | Raiders in the Snow | slay | slay 12 raiders | the snowfields' frost raiders | every kill | 200 |
-  | Break the Warband | slay | slay 6 hobgoblins | hobgoblins | every kill | 200 |
+  | Break the Warband | slay | slay 6 goblin bruisers | goblin bruisers | every kill | 200 |
   | The Orcish Threat | slay | slay 10 orcs | the forest's orcs | every kill | 200 |
   | Restless Spirits | slay | lay 10 spirits to rest | the crypt's ghosts and wraiths | every kill | 200 |
   | Snuff the Brood | slay | slay 10 whelps | the dragon peaks' whelps | every kill | 200 |
@@ -275,8 +275,8 @@ the band's bottom up to five above it.
   (but the town's) has **two or three camps** (three in two chunks in five, and in every dead end) round its node,
   14–21 m out and at least 17 m apart, each down a short bending trail of its own. What a camp holds depends on how far
   the chunk is from the start along the paths: goblins, woodland bandits, gnoll scavengers, foxes, wolves and stags near
-  the start, then hobgoblins, orc warbands (orcs with the wolves they keep) and gnoll packs with a spirithowler, then
-  ogres (an ogre takes the place of two hobgoblins) and gnoll packs led by a mauler; from the second tier on, Mossjaw
+  the start (goblin crews of prospectors, a firebrand among the bigger ones), then goblin bruisers with their crews, orc warbands (orcs with the wolves they keep) and gnoll packs with a spirithowler, then
+  ogres (an ogre takes the place of two bruisers) and gnoll packs led by a mauler; from the second tier on, Mossjaw
   troll war bands (headhunters and axe throwers).
   Wild beasts keep to their own packs (wolf packs, stag herds, foxes), never mixed in with goblins or bandits. Shrines go in four forest chunks
   without a landmark, by the node, on the side away from its camps.
@@ -387,9 +387,9 @@ the band's bottom up to five above it.
   like WoW's caves and dungeons** (bright coloured light, a tinted haze, not darkness): the cave warm amber, the crypt
   cool blue-green, with **torches** along the walls (warm flames in the cave, ghostly green in the crypt) and daylight at
   the passages in.
-- **The cave** is the goblins' mine gone to the vermin: rock walls, ore, stone and old timber, lanterns on the walls, crates, barrels, chains and the odd anvil; rats (in swarms), cave spiders, bats (in flocks), spiked oozes and mushnubs (with a grown one now and then), kobold diggers in gangs of three to six (rockcallers among the later ones), with goblins and hobgoblins in some rooms. **The crypt** is dressed
+- **The cave** is the goblins' mine gone to the vermin: rock walls, ore, stone and old timber, lanterns on the walls, crates, barrels, chains and the odd anvil; rats (in swarms), cave spiders, bats (in flocks), spiked oozes and mushnubs (with a grown one now and then), kobold diggers in gangs of three to six (rockcallers among the later ones), with goblin crews (prospectors, firebrands and bruisers) in some rooms. **The crypt** is dressed
   stone: tiled floor, stone walls, pillars, coffins, bones, skulls and candles, iron cages and candle stands; the dead (skeletons, skeleton archers,
-  skeleton mages, skeleton brutes, zombies, ghosts and wraiths). The forest keeps woodland things (goblins, gnolls, orcs, wolves, stags, hobgoblins).
+  skeleton mages, skeleton brutes, zombies, ghosts and wraiths). The forest keeps woodland things (goblins, gnolls, orcs, wolves, stags).
 - **The crypt's dead lie on the floor** (skeletons as heaps of bones, zombies where they fell; its ghosts and wraiths drift about instead) until you come within **9.5 m** of one, then the whole
   camp gets up (**1.5 s**, up to 0.45 s apart) before fighting. Lying or getting up, they can't be hit.
 - **A boss** waits in his lair on his own ground for his quest: the forest's in the ruins, each area's in its far room.
@@ -745,7 +745,8 @@ items and levels counted before achievements came in count towards them. Defined
 ## Enemies
 | Enemy | Health | Hit | Wind-up | XP | Notes |
 |---|---|---|---|---|---|
-| Goblin | 84 | 6 | 0.85 s | 2 | Fast, in packs. Hitting it interrupts its swing |
+| Goblin Prospector | 84 | 6 | 0.85 s | 2 | The forest's and the cave's: a wiry green goblin with huge ears, a hooked nose and a toothy grin, in a mustard work vest, swinging a pickaxe; fast, in crews. Hitting it interrupts its swing |
+| Goblin Firebrand | 90 | 13 | 1 s | 3 | The goblin crews' caster (rust-orange vest, goggles, a satchel of bombs): keeps about 9 m away and hurls fireballs. Hitting it interrupts it |
 | Wolf | 66 | 5 | 0.7 s | 2 | The forest's: very fast, in packs, a short bite. Hitting it interrupts it |
 | Rat | 45 | 4 | 0.6 s | 1 | The cave's: quick, in swarms, a nip. Hitting it interrupts it |
 | Cave Spider | 200 | 14 | 1 s | 4 | The cave's heavy: a slow venomous lunge. Can't be interrupted |
@@ -756,9 +757,9 @@ items and levels counted before achievements came in count towards them. Defined
 | Dune Bandit | 95 | 8 | 0.8 s | 2 | The desert's: quick, in gangs, a blade. Hitting it interrupts it |
 | Prickling | 60 | 5 | 0.65 s | 1 | The desert's: a small biting cactus. Hitting it interrupts it |
 | Thornhulk | 330 | 20 | 1.2 s | 5 | The desert's heavy: a hulking cactus with a slow punch. Can't be interrupted |
-| Hobgoblin | 360 | 22 | 1.25 s | 5 | The forest's heavy: a hulking goblin with an axe. Can't be interrupted |
+| Goblin Bruiser | 360 | 22 | 1.25 s | 5 | The goblins' heavy, the crew's hired muscle: drawn bigger, in spiked iron pauldrons and a breastplate, a spiked mace and a buckler. Can't be interrupted |
 | Woodland Bandit | 95 | 8 | 0.8 s | 2 | The forest's: the desert's bandit in green, quick, in gangs, a blade. Hitting it interrupts it |
-| Ogre | 720 | 34 | 1.45 s | 10 | The forest's heaviest, worth two hobgoblins: very slow, a huge, wide club swing; barely moved by knockback. Can't be interrupted |
+| Ogre | 720 | 34 | 1.45 s | 10 | The forest's heaviest, worth two goblin bruisers: very slow, a huge, wide club swing; barely moved by knockback. Can't be interrupted |
 | Cave Bat | 48 | 5 | 0.55 s | 1 | The cave's: quick and fragile, flying in flocks. Hitting it interrupts it |
 | Skeleton | 120 | 9 | 0.95 s | 2 | Rises from the ground. Hitting it interrupts its swing |
 | Brute | 390 | 24 | 1.3 s | 5 | Can't be interrupted: block, parry or charge it |

@@ -89,7 +89,7 @@ export const SHRINE_COLOUR: Record<ShrineKind, number> = { power: 0xff4030, fren
 /** An enemy's figure, armed. The Chieftain is a brute twice as tall; his guards are brutes a little taller than usual,
  *  with swords. The Lich is a skeleton mage grown as tall; the other bosses their own (big) models, at that height too. */
 export function enemyFigure(type: EnemyType): Figure {
-  const fig = type === 'chieftain' ? makeFigure('brute', 3.6) : type === 'guard' ? makeFigure('brute', 2.8) : type === 'hobgoblin' ? makeFigure('goblin', 2.7)
+  const fig = type === 'chieftain' ? makeFigure('brute', 3.6) : type === 'guard' ? makeFigure('brute', 2.8)
     : type === 'lich' ? makeFigure('skelmage', 4.2) : type === 'wyrm' ? makeFigure('wyrm', 8.0) : type === 'hag' ? makeFigure('witch', 3.6) : type === 'thunderhoof' ? makeFigure('bull', 3.4) : type === 'witchdoctor' ? makeFigure('tribal', 3.6) : type === 'matriarch' ? makeFigure('harpycaster', 3.9) : isBoss(type) ? makeFigure(type as ModelKey, 3.6) : makeFigure(type as ModelKey);
   if (type === 'raider') attach(fig, 'Fist.R', makeProp('axe'));
   if (type === 'bandit' || type === 'woodbandit') attach(fig, 'Fist.R', makeProp('blade'));
@@ -118,8 +118,9 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   prickling: { idle: 'Idle', run: 'Walk', hurt: 'HitRecieve', stun: 'HitRecieve', death: 'Death', runScale: 1.0 },
   thornhulk: { idle: 'Idle', run: 'Walk', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.9 },
   spider: { idle: 'Spider_Idle', run: 'Spider_Walk', hurt: 'Spider_Jump', stun: 'Spider_Idle', death: 'Spider_Death', runScale: 0.9 },
-  hobgoblin: { idle: 'Idle', run: 'Run', hurt: 'RecieveHit', stun: 'RecieveHit', death: 'Death', runScale: 0.8 },
-  goblin: { idle: 'Idle', run: 'Run', hurt: 'RecieveHit', stun: 'RecieveHit', death: 'Death', runScale: 1.1 },
+  hobgoblin: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  goblin: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.2 },
+  goblincaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.2 },
   minion: { idle: 'Idle_Combat', run: 'Running_C', hurt: 'Hit_A', stun: 'Hit_B', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 1 },
   guard: { idle: 'Idle_Combat', run: 'Running_C', hurt: 'Block_Hit', stun: 'Block_Hit', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 0.9 },
   chieftain: { idle: 'Idle_Combat', run: 'Walking_D_Skeletons', hurt: 'Block_Hit', stun: 'Block_Hit', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 1 },

@@ -190,7 +190,7 @@ export type EnemyType = 'goblin' | 'minion' | 'brute' | 'chieftain' | 'archer' |
   | 'orc' | 'stag' | 'fox' | 'raptor' | 'ooze' | 'spikeooze' | 'mushnub' | 'mushbrute' | 'mirefin' | 'ghost' | 'wraith'
   | 'whelp' | 'drake' | 'golemling' | 'golem' | 'witch' | 'bull' | 'strider' | 'armabee' | 'tribal' | 'monkroose' | 'birb' | 'wyrm' | 'hag' | 'thunderhoof' | 'witchdoctor'
   | 'harpy' | 'drakonid' | 'velociraptor' | 'trex' | 'triceratops' | 'stegosaurus' | 'parasaurolophus' | 'apatosaurus' | 'corsair' | 'finback' | 'jawbrute' | 'drowned' | 'gunner' | 'tentacle' | 'redgale' | 'naga' | 'kobold' | 'murloc' | 'tideseer' | 'nagacaster' | 'rockcaller' | 'quilboar' | 'earthcaller' | 'harpycaster' | 'drakonidcaster' | 'gnoll' | 'gnollmystic' | 'gnollbrute' | 'centaur' | 'centaurcaster'
-  | 'troll' | 'trollaxe' | 'trollhexer' | 'foresttroll' | 'foresttrollaxe' | 'sandtroll' | 'sandtrollhexer' | 'matriarch';
+  | 'troll' | 'trollaxe' | 'trollhexer' | 'foresttroll' | 'foresttrollaxe' | 'sandtroll' | 'sandtrollhexer' | 'matriarch' | 'goblincaster';
 
 /** Wild animals that leave you be until you attack them (or one of their camp): foxes, stags and woolhorns, and the
  *  jungle's plant-eating dinosaurs. The others (wolves, bulls, raptors, the tyrannosaur and the rest) come for you as
@@ -215,7 +215,7 @@ export interface EnemyDef {
 }
 
 export const ENEMIES: Record<EnemyType, EnemyDef> = {
-  goblin: { hp: 84, radius: 0.4, speed: 3.6, windup: 0.85, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.25, damage: 6, arc: 1.6, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.35, clipAttack: 'SwordSlash', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
+  goblin: { hp: 84, radius: 0.4, speed: 3.6, windup: 0.85, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.25, damage: 6, arc: 1.6, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   minion: { hp: 120, radius: 0.42, speed: 2.7, windup: 0.95, active: 0.08, recover: 0.5, cooldown: 1.3, reach: 1.4, damage: 9, arc: 1.6, poise: false, knockScale: 1, spawn: 1.6, hurt: 0.4, clipAttack: '1H_Melee_Attack_Slice_Diagonal', clipFrom: 0.1, clipImpact: 0.45, clipTo: 1.0 },
   chieftain: { hp: 1300, radius: 0.9, speed: 2.3, windup: 1.4, active: 0.12, recover: 0.9, cooldown: 1.6, reach: 2.7, damage: 30, arc: 1.6, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: '1H_Melee_Attack_Jump_Chop', clipFrom: 0.15, clipImpact: 0.8, clipTo: 1.33 },
   archer: { hp: 102, radius: 0.42, speed: 2.8, windup: 0.9, active: 0.05, recover: 0.6, cooldown: 1.6, reach: 1.2, damage: 8, arc: 1, poise: false, knockScale: 1, spawn: 1.6, hurt: 0.4, clipAttack: '1H_Ranged_Shoot', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0, ranged: { shot: 'bolt', speed: 13, range: 8 } },
@@ -243,8 +243,8 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   woodbandit: { hp: 95, radius: 0.42, speed: 3.8, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.35, damage: 8, arc: 1.6, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.35, clipAttack: 'SwordSlash', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
   ogre: { hp: 720, radius: 0.85, speed: 2.0, windup: 1.45, active: 0.12, recover: 0.95, cooldown: 2.0, reach: 2.4, damage: 34, arc: 1.8, poise: true, knockScale: 0.15, spawn: 0.6, hurt: 0.2, clipAttack: 'Weapon', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.86 },
   bat: { hp: 48, radius: 0.4, speed: 4.6, windup: 0.55, active: 0.08, recover: 0.45, cooldown: 0.9, reach: 1.3, damage: 5, arc: 1.4, poise: false, knockScale: 1.6, spawn: 0.5, hurt: 0.25, clipAttack: 'Bat_Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
-  // The forest's heavy: a hulking goblin with an axe (the brute's job up top).
-  hobgoblin: { hp: 360, radius: 0.6, speed: 2.2, windup: 1.25, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 1.9, damage: 22, arc: 1.4, poise: true, knockScale: 0.3, spawn: 0.5, hurt: 0.25, clipAttack: 'SwordSlash', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
+  // The goblins' heavy, the crew's hired muscle in iron with a spiked mace and a buckler (the brute's job up top).
+  hobgoblin: { hp: 360, radius: 0.6, speed: 2.2, windup: 1.25, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 1.9, damage: 22, arc: 1.4, poise: true, knockScale: 0.3, spawn: 0.5, hurt: 0.25, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   // The snowfields': snowlings (little yetis in swarms), ice wolves (a pack hunter, a little tougher than the forest's),
   // frost raiders (axe-men, in war parties) and yetis (the heavy: a slow, crushing punch that can't be interrupted).
   snowling: { hp: 60, radius: 0.45, speed: 3.5, windup: 0.65, active: 0.08, recover: 0.45, cooldown: 1.0, reach: 1.2, damage: 5, arc: 1.4, poise: false, knockScale: 1.4, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite_Front', clipFrom: 0, clipImpact: 0.25, clipTo: 0.4 },
@@ -303,6 +303,8 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // and hurls glowing rocks from a root-bound staff.
   earthcaller: { hp: 110, radius: 0.5, speed: 2.9, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 14, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'rock', speed: 9, range: 9 } },
   // The kobolds' earth-caster (scripts/blender/kobold_geomancer.py, on the kobold): keeps back and hurls glowing rocks.
+  // The goblins' caster: keeps his distance and hurls fireballs.
+  goblincaster: { hp: 90, radius: 0.4, speed: 3.2, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 13, arc: 1, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 8.5, range: 9 } },
   rockcaller: { hp: 90, radius: 0.4, speed: 3.0, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 12, arc: 1, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'rock', speed: 9, range: 9 } },
   // The harpies' spellcasters (scripts/blender/harpy_caster.py, built on the Harpy): Stormcallers, in storm violet
   // with a crown of cyan plumes, keeping about 9 m back among the flock and hurling crackling bolts of lightning.
@@ -396,7 +398,7 @@ export const ATTACKERS = 3;
 export const CIRCLE_DIST = 2.8;
 
 /** What each enemy is called on screen and in docs/mechanics.md. */
-export const ENEMY_NAMES: Record<EnemyType, string> = { rat: 'Rat', spider: 'Cave Spider', wasp: 'Marsh Wasp', snake: 'Mire Snake', frog: 'Bog Frog', zombie: 'Zombie', bandit: 'Dune Bandit', woodbandit: 'Woodland Bandit', ogre: 'Ogre', bat: 'Cave Bat', prickling: 'Prickling', thornhulk: 'Thornhulk', goblin: 'Goblin', minion: 'Skeleton', brute: 'Brute', chieftain: 'Chieftain', guard: 'Chieftain\'s Guard', wolf: 'Wolf', hobgoblin: 'Hobgoblin', archer: 'Skeleton Archer', skelmage: 'Skeleton Mage',
+export const ENEMY_NAMES: Record<EnemyType, string> = { rat: 'Rat', spider: 'Cave Spider', wasp: 'Marsh Wasp', snake: 'Mire Snake', frog: 'Bog Frog', zombie: 'Zombie', bandit: 'Dune Bandit', woodbandit: 'Woodland Bandit', ogre: 'Ogre', bat: 'Cave Bat', prickling: 'Prickling', thornhulk: 'Thornhulk', goblin: 'Goblin Prospector', minion: 'Skeleton', brute: 'Brute', chieftain: 'Chieftain', guard: 'Chieftain\'s Guard', wolf: 'Wolf', hobgoblin: 'Goblin Bruiser', goblincaster: 'Goblin Firebrand', archer: 'Skeleton Archer', skelmage: 'Skeleton Mage',
   snowling: 'Snowling', icewolf: 'Ice Wolf', raider: 'Frost Raider', yeti: 'Yeti', sporeking: 'The Hollow King', lich: 'The Lich', bogtyrant: 'The Bog Tyrant', sandreaver: 'The Sand Reaver', rimefiend: 'The Rime Fiend',
   orc: 'Orc Warrior', stag: 'Stag', fox: 'Fox', raptor: 'Dune Raptor', ooze: 'Bog Ooze', spikeooze: 'Spiked Ooze', mushnub: 'Mushnub', mushbrute: 'Grown Mushnub', mirefin: 'Mirefin', ghost: 'Ghost', wraith: 'Wraith',
   whelp: 'Dragon Whelp', drake: 'Drake', golemling: 'Cinderling', golem: 'Cinder Golem', witch: 'Hedge Witch', bull: 'Wild Bull', strider: 'Woolhorn', armabee: 'Armabee', tribal: 'Jungle Tribesman', troll: 'Vinefang Headhunter', trollaxe: 'Vinefang Axe Thrower', trollhexer: 'Vinefang Witch Doctor', foresttroll: 'Mossjaw Headhunter', foresttrollaxe: 'Mossjaw Axe Thrower', sandtroll: 'Dustmane Headhunter', sandtrollhexer: 'Dustmane Hexer', monkroose: 'Monkroose', birb: 'Shrikebill',

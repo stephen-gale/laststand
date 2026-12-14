@@ -293,7 +293,12 @@ const MODELS = {
   ...Object.fromEntries([['velociraptor', 'Velociraptor'], ['trex', 'TRex', 'Trex'], ['triceratops', 'Triceratops'], ['stegosaurus', 'Stegosaurus'], ['parasaurolophus', 'Parasaurolophus'], ['apatosaurus', 'Apatosaurus']]
     .map(([k, n, file]) => [k, { src: dino(file ?? n), clips: ['Idle', k === 'apatosaurus' ? 'Walk' : 'Run', 'Attack', 'Death'].map(c => `${n}_${c}`), matte: true,
       recolour: { ...DINO_COLOURS, ...DINO_OWN[k] }, rename: k === 'apatosaurus' ? { Stegosaurus_Death: 'Apatosaurus_Death' } : undefined }])),
-  goblin: { src: raw('char__Goblin_Male.gltf'), clips: ['Idle', 'Run', 'SwordSlash', 'RecieveHit', 'Death'] },
+  // The goblins (scripts/blender/goblin.py, goblin_caster.py, goblin_bruiser.py): KayKit's Barbarian rebuilt in Blender
+  // as a big-eared, hook-nosed goblin prospector with a pickaxe, his firebrand (a fireball in hand, goggles, bombs) and
+  // his bruiser (iron pauldrons and breastplate, a spiked mace and a buckler).
+  goblin: { src: mob('goblin'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  goblincaster: { src: mob('goblin_caster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  hobgoblin: { src: mob('goblin_bruiser'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   mage: {
     src: mob('mage'), drop: ['Spellbook', 'Spellbook_open', '1H_Wand'],
     clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Spellcast_Raise', 'Spellcast_Long', 'Blocking', 'Block_Hit', 'Dodge_Forward', 'Hit_A', 'Death_A', 'Cheer'],

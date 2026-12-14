@@ -150,7 +150,7 @@ export const talentFx = (t: Talents, cls: ClassId = 'knight'): Effects =>
 export interface Build { level: number; xp: number; difficulty?: number; recent?: Recent; rageAbility?: RageAbility; talents?: Talents; kit?: Kit; style?: Style; cls?: ClassId }
 
 /** XP for each kill, and how much each character level takes. */
-export const XP: Record<EnemyType, number> = { goblin: 2, minion: 2, brute: 5, chieftain: 60, archer: 2, skelmage: 3, guard: 10, wolf: 2, hobgoblin: 5, rat: 1, spider: 4, wasp: 2, snake: 4, frog: 1, zombie: 3, bandit: 2, woodbandit: 2, ogre: 10, bat: 1, prickling: 1, thornhulk: 5, snowling: 1, icewolf: 2, raider: 2, yeti: 5, sporeking: 60, lich: 60, bogtyrant: 60, sandreaver: 60, rimefiend: 60, orc: 3, stag: 4, fox: 1, raptor: 2, ooze: 1, spikeooze: 2, mushnub: 1, mushbrute: 5, mirefin: 2, ghost: 2, wraith: 4, whelp: 3, drake: 5, golemling: 2, golem: 5, witch: 3, bull: 5, strider: 2, armabee: 2, tribal: 2, monkroose: 5, birb: 1, wyrm: 60, hag: 60, thunderhoof: 60, witchdoctor: 60, harpy: 2, velociraptor: 2, trex: 8, triceratops: 5, stegosaurus: 5, parasaurolophus: 2, apatosaurus: 10, corsair: 2, finback: 2, jawbrute: 5, drowned: 2, gunner: 3, tentacle: 4, redgale: 60, naga: 3, kobold: 2, murloc: 2, tideseer: 3, rockcaller: 3, quilboar: 3, earthcaller: 3, nagacaster: 3, harpycaster: 3, drakonid: 5, drakonidcaster: 4, gnoll: 2, gnollmystic: 3, gnollbrute: 5, centaur: 5, centaurcaster: 4, troll: 3, trollaxe: 3, trollhexer: 3, foresttroll: 3, foresttrollaxe: 3, sandtroll: 3, sandtrollhexer: 3, matriarch: 60 }; // (little: the quest gives most of a run's XP)
+export const XP: Record<EnemyType, number> = { goblin: 2, minion: 2, brute: 5, chieftain: 60, archer: 2, skelmage: 3, guard: 10, wolf: 2, hobgoblin: 5, goblincaster: 3, rat: 1, spider: 4, wasp: 2, snake: 4, frog: 1, zombie: 3, bandit: 2, woodbandit: 2, ogre: 10, bat: 1, prickling: 1, thornhulk: 5, snowling: 1, icewolf: 2, raider: 2, yeti: 5, sporeking: 60, lich: 60, bogtyrant: 60, sandreaver: 60, rimefiend: 60, orc: 3, stag: 4, fox: 1, raptor: 2, ooze: 1, spikeooze: 2, mushnub: 1, mushbrute: 5, mirefin: 2, ghost: 2, wraith: 4, whelp: 3, drake: 5, golemling: 2, golem: 5, witch: 3, bull: 5, strider: 2, armabee: 2, tribal: 2, monkroose: 5, birb: 1, wyrm: 60, hag: 60, thunderhoof: 60, witchdoctor: 60, harpy: 2, velociraptor: 2, trex: 8, triceratops: 5, stegosaurus: 5, parasaurolophus: 2, apatosaurus: 10, corsair: 2, finback: 2, jawbrute: 5, drowned: 2, gunner: 3, tentacle: 4, redgale: 60, naga: 3, kobold: 2, murloc: 2, tideseer: 3, rockcaller: 3, quilboar: 3, earthcaller: 3, nagacaster: 3, harpycaster: 3, drakonid: 5, drakonidcaster: 4, gnoll: 2, gnollmystic: 3, gnollbrute: 5, centaur: 5, centaurcaster: 4, troll: 3, trollaxe: 3, trollhexer: 3, foresttroll: 3, foresttrollaxe: 3, sandtroll: 3, sandtrollhexer: 3, matriarch: 60 }; // (little: the quest gives most of a run's XP)
 export const MAX_LEVEL = 30;
 /** A grind between levels: a pair of quests (one of each) at the run level meant for you gives about 580 XP on Run I
  *  (260 + 200, the Chieftain 60, the kills the rest), so a level takes about one and a half pairs up to level 11 (the amount needed grows at the
@@ -226,7 +226,7 @@ export interface QuestDef {
 const SKELETONS: EnemyType[] = ['minion', 'archer', 'skelmage', 'brute'];
 export const QUESTS: QuestDef[] = [
   { id: 'bones', kind: 'collect', name: 'Rattling Bones', item: 'Skeleton bone', items: 'Skeleton bones', need: 10, chance: 0.65, from: SKELETONS, xp: 260 },
-  { id: 'ears', kind: 'collect', name: 'Goblin Trophies', item: 'Goblin ear', items: 'Goblin ears', need: 12, chance: 0.45, from: ['goblin'], xp: 260 },
+  { id: 'ears', kind: 'collect', name: 'Goblin Trophies', item: 'Goblin ear', items: 'Goblin ears', need: 12, chance: 0.45, from: ['goblin', 'goblincaster'], xp: 260 },
   { id: 'pelts', kind: 'collect', name: 'Grey Pelts', item: 'Wolf pelt', items: 'Wolf pelts', need: 8, chance: 0.5, from: ['wolf'], xp: 260 },
   { id: 'tails', kind: 'collect', name: 'Rat Tails', item: 'Rat tail', items: 'Rat tails', need: 10, chance: 0.65, from: ['rat'], xp: 260 },
   { id: 'silk', kind: 'collect', name: 'Spider Silk', item: 'Silk gland', items: 'Silk glands', need: 5, chance: 0.7, from: ['spider'], xp: 260 },
@@ -237,7 +237,7 @@ export const QUESTS: QuestDef[] = [
   { id: 'spines', kind: 'collect', name: 'Cactus Spines', item: 'Spine', items: 'Spines', need: 10, chance: 0.65, from: ['prickling'], xp: 260 },
   { id: 'furs', kind: 'collect', name: 'Yeti Furs', item: 'Yeti fur', items: 'Yeti furs', need: 6, chance: 0.6, from: ['yeti'], xp: 260 },
   { id: 'axes', kind: 'collect', name: 'Raider Axes', item: 'Raider axe', items: 'Raider axes', need: 10, chance: 0.55, from: ['raider'], xp: 260 },
-  { id: 'tusks', kind: 'collect', name: 'Hobgoblin Tusks', item: 'Hobgoblin tusk', items: 'Hobgoblin tusks', need: 3, chance: 0.6, from: ['hobgoblin'], xp: 260 },
+  { id: 'tusks', kind: 'collect', name: 'Bruiser Knuckles', item: 'Brass knuckle', items: 'Brass knuckles', need: 3, chance: 0.6, from: ['hobgoblin'], xp: 260 },
   { id: 'hides', kind: 'collect', name: 'Ogre Hides', item: 'Ogre hide', items: 'Ogre hides', need: 2, chance: 0.8, from: ['ogre'], xp: 260 },
   { id: 'batwings', kind: 'collect', name: 'Bat Wings', item: 'Bat wing', items: 'Bat wings', need: 10, chance: 0.6, from: ['bat'], xp: 260 },
   { id: 'beads', kind: 'collect', name: 'Orcish War Beads', item: 'War bead', items: 'War beads', need: 8, chance: 0.55, from: ['orc'], xp: 260 },
@@ -264,7 +264,7 @@ export const QUESTS: QuestDef[] = [
   { id: 'plumes', kind: 'collect', name: 'Harpy Plumes', item: 'Crimson plume', items: 'Crimson plumes', need: 10, chance: 0.55, from: ['harpy', 'harpycaster'], xp: 260 },
   { id: 'sickles', kind: 'collect', name: 'Sickle Claws', item: 'Sickle claw', items: 'Sickle claws', need: 10, chance: 0.55, from: ['velociraptor'], xp: 260 },
   { id: 'plates', kind: 'collect', name: 'Stegosaur Plates', item: 'Back plate', items: 'Back plates', need: 5, chance: 0.7, from: ['stegosaurus'], xp: 260 },
-  { id: 'chiefGoblins', kind: 'slay', name: 'Thin the Rabble', item: 'Goblin slain', items: 'Goblins slain', need: 15, chance: 1, from: ['goblin'], xp: 200 },
+  { id: 'chiefGoblins', kind: 'slay', name: 'Thin the Rabble', item: 'Goblin slain', items: 'Goblins slain', need: 15, chance: 1, from: ['goblin', 'goblincaster'], xp: 200 },
   { id: 'chiefWolves', kind: 'slay', name: 'Wolves at the Door', item: 'Wolf slain', items: 'Wolves slain', need: 10, chance: 1, from: ['wolf'], xp: 200 },
   { id: 'chiefDead', kind: 'slay', name: 'Lay Them to Rest', item: 'Skeleton slain', items: 'Skeletons slain', need: 12, chance: 1, from: SKELETONS, xp: 200 },
   { id: 'chiefSnakes', kind: 'slay', name: 'Cold Blood', item: 'Snake slain', items: 'Snakes slain', need: 8, chance: 1, from: ['snake'], xp: 200 },
@@ -288,7 +288,7 @@ export const QUESTS: QuestDef[] = [
   { id: 'bossHaunted', kind: 'boss', name: 'The Hollow Hag', item: 'Hollow Hag', items: 'The Hollow Hag', need: 1, chance: 1, from: ['hag'], xp: 320, ground: 'haunted' },
   { id: 'bossPlains', kind: 'boss', name: 'Old Thunderhoof', item: 'Thunderhoof', items: 'Old Thunderhoof', need: 1, chance: 1, from: ['thunderhoof'], xp: 320, ground: 'plains' },
   { id: 'bossJungle', kind: 'boss', name: 'The Witch Doctor', item: 'Witch Doctor', items: 'The Witch Doctor', need: 1, chance: 1, from: ['witchdoctor'], xp: 320, ground: 'jungle' },
-  { id: 'chiefHobs', kind: 'slay', name: 'Break the Warband', item: 'Hobgoblin slain', items: 'Hobgoblins slain', need: 6, chance: 1, from: ['hobgoblin'], xp: 200 },
+  { id: 'chiefHobs', kind: 'slay', name: 'Break the Warband', item: 'Goblin Bruiser slain', items: 'Goblin Bruisers slain', need: 6, chance: 1, from: ['hobgoblin'], xp: 200 },
   // The savanna's (its harpies' Harpy Plumes is above).
   { id: 'chiefHarpies', kind: 'slay', name: 'Clip Their Wings', item: 'Harpy slain', items: 'Harpies slain', need: 12, chance: 1, from: ['harpy', 'harpycaster'], xp: 200 },
   { id: 'bossSavanna', kind: 'boss', name: 'The Storm Matriarch', item: 'Storm Matriarch', items: 'The Storm Matriarch', need: 1, chance: 1, from: ['matriarch'], xp: 320, ground: 'savanna' },

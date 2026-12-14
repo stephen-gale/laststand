@@ -28,7 +28,7 @@ export const CATEGORIES: { id: CategoryId; name: string; icon: string }[] = [
 export const FAMILIES: { id: string; name: string; plural: string; types: EnemyType[] }[] = [
   { id: 'beasts', name: 'Beast Hunter', plural: 'beasts', types: ['wolf', 'icewolf', 'stag', 'fox', 'bull', 'strider', 'monkroose', 'birb', 'raptor'] },
   { id: 'vermin', name: 'Pest Control', plural: 'vermin', types: ['rat', 'spider', 'wasp', 'snake', 'frog', 'bat', 'armabee'] },
-  { id: 'goblinoids', name: 'Goblin Bane', plural: 'goblins and kobolds', types: ['goblin', 'hobgoblin', 'guard', 'kobold', 'rockcaller'] },
+  { id: 'goblinoids', name: 'Goblin Bane', plural: 'goblins and kobolds', types: ['goblin', 'hobgoblin', 'goblincaster', 'guard', 'kobold', 'rockcaller'] },
   { id: 'outlaws', name: 'Peacekeeper', plural: 'bandits, raiders, tribesmen and centaurs', types: ['bandit', 'woodbandit', 'raider', 'tribal', 'corsair', 'witch', 'orc', 'centaur', 'centaurcaster'] },
   { id: 'quillbacks', name: 'Boar Breaker', plural: 'quillbacks', types: ['quilboar', 'earthcaller'] },
   { id: 'undead', name: 'Gravewarden', plural: 'undead', types: ['zombie', 'minion', 'brute', 'archer', 'skelmage', 'ghost', 'wraith', 'drowned', 'gunner'] },
