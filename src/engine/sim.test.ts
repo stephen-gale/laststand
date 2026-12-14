@@ -943,9 +943,9 @@ describe('shrines', () => {
 const flyTo = (s: State, k: ZoneKind) => { s.player.pos = { ...zone(s.worldSeed).flight.at }; return run(s, 1, { fly: k }); };
 
 describe('zones', () => {
-  it("the crypt's skeletons lie on the floor (out of reach) until you come close, then all get up", () => {
-    const s = flyTo(newGame(7, 7), 'crypt').s, z = zone(s.worldSeed), crypt = z.dungeons[0];
-    const camp = z.camps.find(k => k.enemies.every(e => e !== 'ghost' && e !== 'wraith'))!;
+  it("the haunted woods' skeletons and the rotting dead lie in the ground (out of reach) until you come close, then all get up", () => {
+    const s = flyTo(newGame(7, 7), 'haunted').s, z = zone(s.worldSeed), crypt = z.dungeons[0];
+    const camp = z.camps.find(k => k.enemies.every(e => ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul'].includes(e)))!;
     // Somewhere open, near enough to wake the camp but not to stir it.
     const spot = [...crypt.open].map(k => k.split(',').map(Number)).map(([cx, cz]) => ({ x: (cx + 0.5) * 4, z: (cz + 0.5) * 4 }))
       .find(p => { const d = Math.hypot(p.x - camp.x, p.z - camp.z); return d > AWAKEN.range + 5 && d < CAMP.wake - 2 && z.camps.every(c => Math.hypot(p.x - c.x, p.z - c.z) > AWAKEN.range + 5); })!;
@@ -968,7 +968,7 @@ describe('zones', () => {
   it('each biome is a zone of its own, as big as the forest: dozens of camps of its own mobs, harder further from the flight point, all reachable from it', () => {
     const MOBS: Record<string, string[]> = {
       cave: ['goblin', 'hobgoblin', 'goblincaster', 'rat', 'spider', 'bat', 'spikeooze', 'mushnub', 'mushbrute', 'kobold', 'rockcaller'], swamp: ['wasp', 'snake', 'frog', 'ooze', 'mirefin', 'murloc', 'tideseer'], desert: ['bandit', 'prickling', 'thornhulk', 'raptor', 'sandtroll', 'sandtrollhexer'],
-      snow: ['snowling', 'raider', 'yeti', 'gnome', 'sparkwright', 'radguard'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder'], haunted: ['gravewarden', 'plaguebrewer', 'deathstalker', 'ghost', 'wraith', 'witch', 'bat', 'zombie', 'ghoul'], plains: ['strider', 'bull', 'fox', 'stag', 'centaur', 'centaurcaster', 'centaurbrute'],
+      snow: ['snowling', 'raider', 'yeti', 'gnome', 'sparkwright', 'radguard'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder'], haunted: ['gravewarden', 'plaguebrewer', 'deathstalker', 'ghost', 'wraith', 'witch', 'bat', 'zombie', 'ghoul', 'minion', 'archer', 'skelmage', 'brute'], plains: ['strider', 'bull', 'fox', 'stag', 'centaur', 'centaurcaster', 'centaurbrute'],
       jungle: ['tribal', 'birb', 'armabee', 'monkroose', 'velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus', 'troll', 'trollaxe', 'trollhexer'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul', 'ghost', 'wraith'],
       cove: ['corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster'], savanna: ['raptor', 'harpy', 'harpycaster', 'quilboar', 'earthcaller', 'tauren', 'taurencaster', 'canyonwolf'], moonwood: ['nightelf', 'nightelfdruid', 'spiderlurker', 'furbolg', 'furbolgshaman', 'satyr', 'satyrcaster', 'satyrrogue', 'stag', 'fox', 'wolf'] };
     for (const seed of [7, 101]) {
@@ -1392,8 +1392,8 @@ describe('the Archer', () => {
 describe('fresh quests', () => {
   it('remembers the zones flown to and the quests taken, most recent first, and carries them into the next run', () => {
     let s = newGame(7, 7); home(s);
-    s = flyTo(s, 'cave').s; s = flyTo(s, 'crypt').s; s = flyTo(s, 'cave').s; s = flyTo(s, 'town').s;
-    expect(s.recent.zones).toEqual(['cave', 'crypt']); // (the town isn't a zone you're sent to)
+    s = flyTo(s, 'cave').s; s = flyTo(s, 'desert').s; s = flyTo(s, 'cave').s; s = flyTo(s, 'town').s;
+    expect(s.recent.zones).toEqual(['cave', 'desert']); // (the town isn't a zone you're sent to)
     const q = s.givers[0].quest; s = talkTo(s, 0).s;
     expect(s.recent.quests[0]).toBe(q);
     const next = newGame(8, 7, { level: 1, xp: 0, recent: s.recent });
@@ -1407,18 +1407,18 @@ describe('fresh quests', () => {
       for (let seed = 1; seed <= 1200; seed++) for (const g of newGame(seed, 7, { level: 12, xp: 0, recent: recent as never }).givers.slice(1)) { where[g.where] = (where[g.where] ?? 0) + 1; quests[g.quest] = (quests[g.quest] ?? 0) + 1; }
       return { where, quests };
     };
-    const plain = offers(), lately = offers({ zones: ['cave', 'crypt', 'swamp'], quests: ['bones', 'ears'] });
+    const plain = offers(), lately = offers({ zones: ['cave', 'desert', 'swamp'], quests: ['bones', 'ears'] });
     // The last zone flown to is offered far less, the one before a little more, a zone not flown to lately more often.
     expect(lately.where.cave).toBeLessThan(plain.where.cave * 0.4);
-    expect(lately.where.crypt).toBeLessThan(plain.where.crypt * 0.75);
-    expect(lately.where.crypt).toBeGreaterThan(lately.where.cave);
-    const others = (w: Record<string, number>) => Object.entries(w).filter(([k]) => !['cave', 'crypt', 'swamp'].includes(k)).reduce((a, [, n]) => a + n, 0);
+    expect(lately.where.desert).toBeLessThan(plain.where.desert * 0.75);
+    expect(lately.where.desert).toBeGreaterThan(lately.where.cave);
+    const others = (w: Record<string, number>) => Object.entries(w).filter(([k]) => !['cave', 'desert', 'swamp'].includes(k)).reduce((a, [, n]) => a + n, 0);
     expect(others(lately.where)).toBeGreaterThan(others(plain.where)); // (summed: one zone alone can tie by chance)
     // Never ruled out: the zone just flown to and the quest just taken still come up now and then.
     expect(lately.where.cave).toBeGreaterThan(0);
     expect(lately.quests.bones ?? 0).toBeLessThan((plain.quests.bones ?? 0) * 0.4);
     expect(lately.quests.bones).toBeGreaterThan(0);
-  }, 60000); // (2,400 new games: fewer can tie the crypt with the cave by chance)
+  }, 60000); // (2,400 new games: fewer can tie the desert with the cave by chance)
 });
 
 describe('landing', () => {

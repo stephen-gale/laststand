@@ -190,7 +190,7 @@ the band's bottom up to five above it.
   | The Moonlit Hunt | slay | slay 6 stags | Moonwood's stags | every kill | 200 |
   | The Chieftain | boss | defeat him in his lair | the forest's ruins | — | 320 |
   | The Hollow King | boss | defeat him in his lair | the cave's far chunk | — | 320 |
-  | The Lich | boss | defeat him in his lair | the crypt's far chunk | — | 320 |
+  | The Lich | boss | defeat him in his lair | the crypt's far chunk (not offered: the crypt is folded into the haunted woods) | — | 320 |
   | The Bog Tyrant | boss | defeat him in his lair | the swamp's far chunk | — | 320 |
   | The Sand Reaver | boss | defeat him in his lair | the desert's far chunk | — | 320 |
   | The Rime Fiend | boss | defeat him in his lair | the snowfields' far room | — | 320 |
@@ -416,9 +416,12 @@ the band's bottom up to five above it.
   ash running out between crags and bones, a torch either side.
 - **The haunted woods** (open ground): dead leaf litter under a violet dusk, walled by dead trees and autumn pines, with
   graves, gravestones, pumpkins, candles, a witch's cauldron, and lantern posts glowing violet along its edge. Ghosts,
-  wraiths, hedge witches (hurling fire from range), zombies (its bats are the cave's and its ghouls the crypt's now), and the deathless (the free
+  wraiths, hedge witches (hurling fire from range), zombies, skeleton bands (rattlers, archers, mages and warriors) and ghoul packs (the crypt's dead, since it was folded in here), and the deathless (the free
   risen dead: wardens with cleavers and hooded deathstalkers with two daggers in bands of three or more, plaguebrewers throwing plague among the later ones). Its ways in: between dead
-  trees and gravestones, a lantern post either side.
+  trees and gravestones, a lantern post either side. Its landmarks: the ruined chapel, the deathless' plague camp, the
+  witch's hut, and since the crypt was folded in, **the graveyard** (the mausoleum inside an iron railing, its gate
+  toward its camp with a green lamp either side, rows of headstones over their mounds, dark yews at its corners), the
+  bone pit and the ritual circle.
 - **The wild plains** (open ground): bright grass under a high sun, ringed by oaks, birches and boulders, with the odd
   tree or boulder to walk round, bushes, flowers and grass. Wild animals, each in its own herd or pack: woolhorns
   (with the bulls that graze among them) and bulls (its stags and foxes are Moonwood's now, its wolves the red canyons'); war bands of centaurs (two at first, up
@@ -470,19 +473,11 @@ the band's bottom up to five above it.
 - Walls are solid (they come from each place's grid) and kept low on the side facing the camera. Both are **well lit,
   like WoW's caves and dungeons** (bright coloured light, a tinted haze, not darkness): the cave warm amber, the crypt
   cool blue-green, with **torches** along the walls (warm flames in the cave, ghostly green in the crypt).
-- **The cave** is the goblins' mine gone to the vermin: rock walls, ore, stone and old timber, lanterns on the walls, crates, barrels, chains and the odd anvil; rats (in swarms), Shadeweb Widows (big spiders), bats (in flocks), spiked oozes and mushnubs (with a grown one now and then), kobold diggers in gangs of three to six (rockcallers among the later ones), among rock masses heaped up all over its floor (its goblin crews keep to Gloomwood now). **The crypt** is **a graveyard** (Steve, 2026-12-14: the crypt felt odd so
-  big; made a graveyard, and kept apart from the haunted woods' wild dead wood: here everything is laid out and walled;
-  "Graveyard" on the flight list, names such as Mournfield and Greymourn Cemetery). It is **as big as every other
-  zone** (Steve, 2026-12-14: every wild zone the same size; for an hour it was a smaller square): a walled square 3 cells
-  (12 m) in from the zone's west, east and north edges, a stone wall all round with pillars along it (low on the side facing the camera) and
-  rows of dark **yews** outside it, then darkness. Inside, **flagstone paths** run in a grid, 8 cells (32 m) apart, a
-  ghostly green lamp where they cross; between them, **plots** railed in iron (a gap in the middle of each side): rows
-  of **headstones and markers** over their stone-edged mounds (the odd candle), or a **lawn** with a marker, a yew and
-  a column or carved pillar in the middle, or about one in four a **vault**: a walled court round a **mausoleum**,
-  tiled, with coffins, pillars and candles (solid; none within 20 m of the flight point). Cut grass, a cold moonlit
-  blue-green light, no trees but yews, no pumpkins or leaf litter. The dead (skeletons, skeleton archers,
-  skeleton mages, skeleton brutes and ghoul packs; its zombies, ghosts and wraiths are the haunted woods' now). The forest keeps woodland things (goblins, gnolls, orcs, wolves).
-- **The graveyard's dead lie on the ground** (skeletons as heaps of bones, ghouls where they fell) until you come within **9.5 m** of one, then the whole
+- **The cave** is the goblins' mine gone to the vermin: rock walls, ore, stone and old timber, lanterns on the walls, crates, barrels, chains and the odd anvil; rats (in swarms), Shadeweb Widows (big spiders), bats (in flocks), spiked oozes and mushnubs (with a grown one now and then), kobold diggers in gangs of three to six (rockcallers among the later ones), among rock masses heaped up all over its floor (its goblin crews keep to Gloomwood now). **The crypt is gone as a zone** (Steve, 2026-12-14): it was made a graveyard, then folded into the haunted woods,
+  two night-time undead zones being too alike; its dead (skeletons and ghoul packs) live there now and its graveyard is
+  one of their landmarks. (Its code stays, unflown: `crypt` keeps its place in the zones' seed order so the others' and
+  your city's seeds stay put; the Lich and his quest wait unused.) The forest keeps woodland things (goblins, gnolls, orcs, wolves).
+- **The haunted woods' risen dead lie in the ground** (skeletons as heaps of bones, zombies and ghouls where they fell; its ghosts, witches and the deathless don't) until you come within **9.5 m** of one, then the whole
   camp gets up (**1.5 s**, up to 0.45 s apart) before fighting. Lying or getting up, they can't be hit.
 - **A boss** waits in his lair on his own ground for his quest: the forest's in the ruins, each zone's in its far chunk.
 

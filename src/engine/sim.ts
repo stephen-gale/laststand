@@ -1167,6 +1167,8 @@ function separate(s: State) {
 
 /** Wake camps you come near (their enemies rise from the ground), put untouched ones back to sleep when you leave,
  *  notice when one is cleared, and bring cleared ones back after a while once you're out of sight. */
+/** The dead that lie in the ground (bones, the rotting and the gnawing) till you come close. */
+const RISEN: EnemyType[] = ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul'];
 function updateCamps(s: State, ev: GameEvent[]) {
   const z = zone(s.worldSeed), p = s.player;
   for (const c of s.camps) {
@@ -1174,7 +1176,7 @@ function updateCamps(s: State, ev: GameEvent[]) {
     const dist = Math.hypot(p.pos.x - def.x, p.pos.z - def.z);
     const mine = s.enemies.filter(e => e.camp === c.id && alive(e));
     if (c.status === 'dormant' && dist < CAMP.wake && s.phase === 'fight') {
-      const lying = def.cave && dungeonAt(z, def)?.kind === 'crypt'; // the crypt's dead lie on the floor till you come close (its spirits drift about)
+      const ground = def.cave ? dungeonAt(z, def)?.kind : undefined, lying = ground === 'crypt' || ground === 'haunted'; // the graveyard's dead lie in the ground till you come close (its spirits and the living drift about)
       def.enemies.forEach((type, k) => {
         const a = (k / def.enemies.length) * Math.PI * 2 + 0.4;
         let r: number; [r, s.seed] = rand(s.seed);
@@ -1182,7 +1184,7 @@ function updateCamps(s: State, ev: GameEvent[]) {
         const home = { x: def.x + Math.sin(a) * ring, z: def.z + Math.cos(a) * ring };
         const d = ENEMIES[type], level = campLevel(baseOf(s), def.tier, !!d.poise), hp = Math.round(d.hp * mobScale(level).hp);
         s.enemies.push({ id: s.nextId++, type, level, camp: c.id, home: { ...home }, pos: { ...home }, knock: { x: 0, z: 0 }, facing: r * 6.28,
-          hp, maxHp: hp, state: lying && type !== 'ghost' && type !== 'wraith' ? 'lying' : 'idle', t: 0, cd: 0.5 + r * 0.5, token: false, orbit: r < 0.5 ? -1 : 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
+          hp, maxHp: hp, state: lying && RISEN.includes(type) ? 'lying' : 'idle', t: 0, cd: 0.5 + r * 0.5, token: false, orbit: r < 0.5 ? -1 : 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
         // (No spawning in: the camp wakes out of sight, so they're simply standing there when you come into view.)
       });
       c.status = 'awake';

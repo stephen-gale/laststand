@@ -9,13 +9,13 @@ import type { CampDef, Cave, DungeonKind, Prop } from './world';
 
 export type MarkKind = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine' | 'lookout' | 'chapel' | 'plaguecamp' | 'witchhut' | 'moonwell' | 'furbolgden' | 'webnest'
   | 'centaurcamp' | 'beastbones' | 'waterhole' | 'wolfden' | 'minehead' | 'shrooms' | 'spidernest' | 'mausoleum' | 'bonepit' | 'ritual' | 'sunken' | 'wasphive' | 'stilthut'
-  | 'gnomewreck' | 'longhouse' | 'yeticave' | 'ziggurat' | 'dinonest' | 'junglehut' | 'statue' | 'banditcamp' | 'trollaltar' | 'roost' | 'greattotem' | 'brambleden';
+  | 'gnomewreck' | 'longhouse' | 'yeticave' | 'ziggurat' | 'dinonest' | 'junglehut' | 'statue' | 'banditcamp' | 'trollaltar' | 'roost' | 'greattotem' | 'brambleden' | 'graveyard';
 export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: number }
 
 /** Each zone's landmarks, in the order they're placed (each once). Every wild zone has at least three (Steve's rule, for
  *  new zones too: landmarks.test.ts). */
 export const ZONE_MARKS: Partial<Record<DungeonKind, MarkKind[]>> = {
-  peaks: ['dragon', 'forge', 'emberaltar'], cove: ['wreck', 'nagashrine', 'lookout'], haunted: ['chapel', 'plaguecamp', 'witchhut'],
+  peaks: ['dragon', 'forge', 'emberaltar'], cove: ['wreck', 'nagashrine', 'lookout'], haunted: ['chapel', 'plaguecamp', 'witchhut', 'graveyard', 'bonepit', 'ritual'], // (the graveyard's, with its dead, since the crypt was folded in: Steve, 2026-12-14)
   moonwood: ['moonwell', 'furbolgden', 'webnest'], plains: ['centaurcamp', 'beastbones', 'waterhole'], cave: ['minehead', 'shrooms', 'spidernest'],
   crypt: ['mausoleum', 'bonepit', 'ritual'], swamp: ['sunken', 'wasphive', 'stilthut'], snow: ['gnomewreck', 'longhouse', 'yeticave'],
   jungle: ['ziggurat', 'dinonest', 'junglehut'], desert: ['statue', 'banditcamp', 'trollaltar'], savanna: ['roost', 'greattotem', 'brambleden', 'wolfden'],
@@ -32,6 +32,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   centaurcamp: { r: 10, back: 4, mobs: ['centaur', 'centaurcaster', 'centaurbrute'] },
   minehead: { r: 9, back: 6.5, mobs: ['kobold', 'rockcaller', 'goblin'] },
   mausoleum: { r: 9, back: 7, mobs: ['skelmage', 'brute', 'minion', 'archer'] },
+  graveyard: { r: 14, back: 10, mobs: ['zombie', 'minion', 'archer', 'skelmage', 'brute', 'ghoul'] },
   sunken: { r: 10, back: 7, mobs: ['murloc', 'tideseer', 'mirefin'], wet: true }, // (half sunk: in the shallows will do)
   gnomewreck: { r: 9, back: 6.5, mobs: ['gnome', 'radguard', 'sparkwright'] },
   ziggurat: { r: 12, back: 9, mobs: ['troll', 'trollaxe', 'trollhexer'] },
@@ -195,6 +196,30 @@ export function markProps(m: Mark, r: () => number): Prop[] {
       put('lm_minecart', 0.12, 4.2, 1, 0.7, f + 0.05);
       put('rb_iron_l', 0.9, 4.5, 0.9 * 1.4, 0.6); put('rb_gold_l', -0.9, 4.8, 0.9 * 1.4, 0.6); put('rb_logs', -1.4, 5.5, 0.9 * 1.4, 0.6);
       put('mk_lantern', 0.6, 3, MK, 0); put('mk_lantern', -0.6, 3, MK, 0);
+      break;
+    }
+    case 'graveyard': {
+      // A walled-in graveyard (the crypt's zone, folded into the haunted woods): the mausoleum in the middle, an iron
+      // railing round it (its gate toward the camp, a lamp either side), rows of headstones over their mounds, and dark
+      // yews at its corners. (In its own frame: x across, z toward its front.)
+      const xy = (lx: number, lz: number) => ({ x: m.x + lx * Math.cos(f) + lz * Math.sin(f), z: m.z - lx * Math.sin(f) + lz * Math.cos(f) });
+      const add = (kind: string, lx: number, lz: number, scale: number, rot = f, rad = 0) => out.push({ kind, ...xy(lx, lz), rot, scale, r: rad });
+      out.push({ kind: 'lm_mausoleum', x: m.x, z: m.z, rot: f, scale: 1, r: 0 });
+      local(f, 0, -0.8, 3.0); local(f, -2.2, 1.6, 0.8); local(f, 2.2, 1.6, 0.8);
+      const H = 11;
+      for (let t = -H + 2; t <= H - 2; t += 4) {
+        add('hw_fence', t, -H, HW * 1.1); add('hw_fence', -H, t, HW * 1.1, f + Math.PI / 2); add('hw_fence', H, t, HW * 1.1, f + Math.PI / 2);
+        if (Math.abs(t) > 3) add('hw_fence', t, H, HW * 1.1);
+      }
+      for (const [lx, lz] of [[-H, -H], [H, -H], [-H, H], [H, H], [-3, H], [3, H]]) add('hw_fence_pillar', lx, lz, HW * 1.2);
+      add('gy_lamp', -3.2, H + 0.8, HW * 1.2); add('gy_lamp', 3.2, H + 0.8, HW * 1.2);
+      const STONES = ['hw_gravestone', 'hw_gravestone', 'hw_grave_a', 'hw_grave_b', 'hw_marker_a', 'hw_marker_b', 'hw_grave_broken'];
+      for (const lz of [-8.5, -5.5, -2.5, 0.5, 3.5, 6.5]) for (const lx of [-8.6, -6.4, 6.4, 8.6, ...(lz > 3 ? [-4.2, 4.2] : [])]) {
+        if (r() < 0.12) continue;
+        add(pick(r(), STONES), lx + (r() - 0.5) * 0.2, lz, HW * 1.2, f + (r() - 0.5) * 0.12);
+        if (r() < 0.8) add('hw_dirt_grave', lx, lz + 1.4, HW * 0.8, f + Math.PI / 2);
+      }
+      for (const [lx, lz] of [[-H - 1.8, -H - 1.5], [H + 1.8, -H - 1.5], [-H - 1.8, H - 2], [H + 1.8, H - 2], [0, -H - 2.2]]) add(pick(r(), ['gy_yew_1', 'gy_yew_2', 'gy_yew_3']), lx, lz, 2 + r() * 0.4, r() * 6.28, 0.5);
       break;
     }
     case 'mausoleum': {

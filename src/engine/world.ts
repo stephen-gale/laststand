@@ -89,13 +89,17 @@ export type DungeonKind = 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peak
 export type WildKind = 'forest' | DungeonKind;
 export type ZoneKind = WildKind | 'town';
 /** The zones out in the wild (the town's flight master lists these). */
-export const ZONES: WildKind[] = ['forest', 'plains', 'cave', 'swamp', 'crypt', 'desert', 'haunted', 'jungle', 'snow', 'peaks', 'cove', 'savanna', 'moonwood']; // (a new zone goes on the end: each zone's seed comes from its place here)
+const SEED_ORDER: WildKind[] = ['forest', 'plains', 'cave', 'swamp', 'crypt', 'desert', 'haunted', 'jungle', 'snow', 'peaks', 'cove', 'savanna', 'moonwood'];
+/** The zones you can fly to. (The crypt, a graveyard last, is folded into the haunted woods (Steve, 2026-12-14): its
+ *  dead live there and its graveyard is one of their landmarks. It keeps its place in SEED_ORDER so every other zone's,
+ *  and your city's, seed stays put.) */
+export const ZONES: WildKind[] = SEED_ORDER.filter(k => k !== 'crypt'); // (a new zone goes on the end: each zone's seed comes from its place here)
 /** A zone's seed is the run's seed plus its place in ZONES times this (the run's seeds stay under it), so everything
  *  that takes a world seed (scenery, collisions, the view) works on whichever zone you're in. */
 export const ZONE_STRIDE = 1 << 24;
 export const zoneSeed = (seed: number, kind: ZoneKind) => runSeed(seed) + KINDS.indexOf(kind) * ZONE_STRIDE;
 export const zoneKind = (seed: number): ZoneKind => KINDS[Math.floor(seed / ZONE_STRIDE)] ?? 'forest';
-const KINDS: ZoneKind[] = [...ZONES, 'town']; // (every zone, for their seeds)
+const KINDS: ZoneKind[] = [...SEED_ORDER, 'town']; // (every zone, for their seeds)
 /** A seed's own part (under ZONE_STRIDE), whichever zone it's for. */
 export const runSeed = (seed: number) => (seed >= ZONE_STRIDE ? seed % ZONE_STRIDE : seed);
 export interface Cave {
@@ -241,13 +245,14 @@ const PEAKS_TIERS: EnemyType[][][] = [
   [['drake', 'whelp', 'whelp', 'whelp'], ['golem', 'golemling', 'golemling', 'golemling'], ['drakonid', 'drakonid', 'drakonidcaster', 'whelp'], ['ironguard', 'ironguard', 'ironguard', 'firebinder'], ['golem', 'ironguard', 'firebinder']],
   [['drake', 'drake', 'whelp', 'whelp'], ['golem', 'golem', 'golemling', 'golemling'], ['drake', 'drakonid', 'drakonid', 'drakonidcaster'], ['drakonid', 'drakonid', 'drakonidcaster', 'drakonidcaster'], ['ironguard', 'ironguard', 'firebinder', 'firebinder'], ['golem', 'ironguard', 'ironguard', 'firebinder']],
 ];
-// The haunted woods: ghosts and wraiths among the dead trees, hedge witches, zombies risen from the graves, and the
-// deathless (the free risen dead: wardens with cleavers, deathstalkers with daggers, a plaguebrewer or two among the later ones).
+// The haunted woods: ghosts and wraiths among the dead trees, hedge witches, zombies risen from the graves, skeleton
+// bands and ghoul packs (the graveyard's dead, folded in here with it, Steve, 2026-12-14), and the deathless (the free
+// risen dead: wardens with cleavers, deathstalkers with daggers, a plaguebrewer or two among the later ones).
 const HAUNTED_TIERS: EnemyType[][][] = [
-  [['ghost', 'ghost', 'ghost'], ['zombie', 'zombie', 'zombie'], ['witch', 'zombie', 'zombie'], ['zombie', 'zombie', 'ghost'], ['gravewarden', 'gravewarden', 'deathstalker']],
-  [['ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'ghost'], ['wraith', 'ghost', 'ghost'], ['zombie', 'zombie', 'zombie', 'zombie'], ['zombie', 'zombie', 'witch'], ['gravewarden', 'deathstalker', 'plaguebrewer']],
-  [['wraith', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'zombie', 'zombie'], ['zombie', 'zombie', 'zombie', 'zombie', 'wraith'], ['witch', 'witch', 'witch'], ['gravewarden', 'gravewarden', 'gravewarden', 'plaguebrewer'], ['gravewarden', 'gravewarden', 'deathstalker', 'deathstalker', 'plaguebrewer']],
-  [['wraith', 'wraith', 'witch', 'witch'], ['wraith', 'ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'witch', 'zombie', 'zombie'], ['zombie', 'zombie', 'zombie', 'zombie', 'witch'], ['gravewarden', 'gravewarden', 'deathstalker', 'deathstalker', 'plaguebrewer', 'plaguebrewer']],
+  [['ghost', 'ghost', 'ghost'], ['zombie', 'zombie', 'zombie'], ['witch', 'zombie', 'zombie'], ['minion', 'minion', 'minion'], ['ghoul', 'ghoul', 'ghoul'], ['archer', 'archer', 'minion'], ['gravewarden', 'gravewarden', 'deathstalker']],
+  [['ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'ghost'], ['wraith', 'ghost', 'ghost'], ['zombie', 'zombie', 'zombie', 'zombie'], ['minion', 'minion', 'archer', 'skelmage'], ['ghoul', 'ghoul', 'ghoul', 'ghoul'], ['brute', 'archer', 'archer'], ['gravewarden', 'deathstalker', 'plaguebrewer']],
+  [['wraith', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'zombie', 'zombie'], ['zombie', 'zombie', 'zombie', 'zombie', 'wraith'], ['brute', 'minion', 'minion', 'archer'], ['archer', 'archer', 'skelmage', 'minion'], ['ghoul', 'ghoul', 'ghoul', 'ghoul', 'ghoul'], ['gravewarden', 'gravewarden', 'gravewarden', 'plaguebrewer'], ['gravewarden', 'gravewarden', 'deathstalker', 'deathstalker', 'plaguebrewer']],
+  [['wraith', 'wraith', 'witch', 'witch'], ['wraith', 'ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'witch', 'zombie', 'zombie'], ['brute', 'brute', 'skelmage'], ['skelmage', 'skelmage', 'archer', 'archer', 'brute'], ['brute', 'ghoul', 'ghoul', 'ghoul', 'ghoul'], ['gravewarden', 'gravewarden', 'deathstalker', 'deathstalker', 'plaguebrewer', 'plaguebrewer']],
 ];
 // The wild plains: wild animals, each kind in its own herd (wild bulls with the woolhorns they graze with; the wolves
 // went to Gloomwood and the red canyons, Steve, 2026-12-14), and war bands of centaurs, bigger bands further out, a windseer or two and an ironhoof among the later ones. (The quillbacks moved to the savanna, Steve, 2026-12-14.)
