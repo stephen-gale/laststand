@@ -4,7 +4,8 @@
 # eight limbs with planted IK feet, a head, a thorax and an abdomen, and an attack that lifts the front pair.
 #
 # The scorpid of Classic WoW (reference brief: mobs/scorpid/reference-brief.md on the models branch): a broad, flat
-# carapace with a dark branching mark down its middle and two tall horn spikes at its front corners; huge flat
+# carapace with a dark branching mark down its middle (chunky all over, Steve: WoW's scorpids are thick-set, like
+# the tarantulas) and two tall horn spikes at its front corners; huge flat
 # pincers (the spider's front legs: the hand is a broad blade, wide at the wrist, that comes down to two hooked
 # fingers resting on the ground, toothed along their inner edges); six thin legs; a back of overlapping plates; and
 # a thick segmented tail rising straight up and curling forward over the back to a big pale bulb and a hooked sting.
@@ -66,7 +67,7 @@ inv = rig.matrix_world.inverted()
 # so every bone keeps its direction and the clips' rotations pose it the same way, only smaller, the tip still on
 # the ground); the walking legs to 0.62, the pincers' arms to 0.85. The foot bones are left alone and nothing is
 # weighted to them: the clips' rotations already plant the legs.
-LEG_SCALE = {'MidFrontLeg': 0.62, 'MidBackLeg': 0.62, 'BackLeg': 0.62, 'FrontLeg': 0.85}
+LEG_SCALE = {'MidFrontLeg': 0.5, 'MidBackLeg': 0.5, 'BackLeg': 0.5, 'FrontLeg': 0.8}
 for leg, s in LEG_SCALE.items():
     for side in 'LR':
         chain = [rig.data.edit_bones[f'{leg}{n}.{side}'] for n in ('', '2', '3')]
@@ -339,11 +340,11 @@ spk, knobs = Part(f'{KEY}_spikes'), Part(f'{KEY}_knobs')  # (the horns, spikes a
 HEAD, THX, ABD = {'Head': 1}, {'Thorax': 1}, {'Abdomen': 1}
 
 # ---- The carapace: broad, flat, a little domed, its front edge squared off over the face ----
-CZ = 0.55
+CZ = 0.52
 cy = [0.2, 0.08, -0.12, -0.34, -0.55, -0.72, -0.82, -0.86]
-crx = [0.58, 0.74, 0.8, 0.8, 0.74, 0.62, 0.48, 0.0]
-cup = [0.16, 0.24, 0.28, 0.28, 0.25, 0.2, 0.14, 0.0]
-cdn = [0.14, 0.18, 0.2, 0.2, 0.18, 0.15, 0.1, 0.0]
+crx = [0.66, 0.84, 0.9, 0.9, 0.84, 0.72, 0.54, 0.0]
+cup = [0.26, 0.36, 0.42, 0.42, 0.38, 0.3, 0.2, 0.0]
+cdn = [0.2, 0.24, 0.26, 0.26, 0.24, 0.2, 0.14, 0.0]
 czo = [0.0, 0.02, 0.03, 0.03, 0.02, 0.0, -0.02, -0.04]
 sweep(body, S_CARA, [V(0, y, CZ + z) for y, z in zip(cy, czo)], crx, cup, cdn, lambda t: lerp_w(THX, HEAD, t * 2.5), sides=12)
 # The belly under it all, pale (a flat oval from the face to the tail's root).
@@ -366,12 +367,12 @@ for sx in (-1, 1):
          [0.05, 0.04, 0.025, 0], HEAD, sides=6)
 
 # ---- The back: six plates overlapping like roof tiles, each a little wider at its back edge, tapering toward the tail ----
-PLATES = [(0.1, 0.36, 0.8), (0.32, 0.58, 0.82), (0.54, 0.8, 0.78), (0.76, 1.02, 0.7), (0.98, 1.22, 0.58), (1.18, 1.44, 0.44)]
+PLATES = [(0.1, 0.36, 0.9), (0.32, 0.58, 0.92), (0.54, 0.8, 0.88), (0.76, 1.02, 0.78), (0.98, 1.22, 0.64), (1.18, 1.44, 0.5)]
 for i, (y0, y1, w) in enumerate(PLATES):
     t0, t1 = i / 6, (i + 1) / 6
     ys = [y0, y0 + 0.06, (y0 + y1) / 2, y1 - 0.03, y1]
     rx = [w * 0.86, w * 0.94, w * 0.98, w, w * 0.9]
-    up = [0.16, 0.22, 0.25, 0.25, 0.2]; dn = [0.13, 0.16, 0.17, 0.17, 0.15]
+    up = [0.26, 0.34, 0.38, 0.38, 0.3]; dn = [0.18, 0.22, 0.24, 0.24, 0.2]
     zz = CZ + 0.02 - i * 0.015
     sweep(body, S_PLATE, [V(0, y, zz) for y in ys], rx, [u * (1 - i * 0.04) for u in up], dn,
           lambda t, a=t0, b=t1: lerp_w(THX, ABD, (a + (b - a) * t) * 1.4), sides=12, cap=False)
@@ -381,7 +382,7 @@ def seg_w(i): return {TAIL[i]: 1}
 for i in range(5):
     a, b = TP[i], TP[i + 1]
     d = (b - a); L = d.length; d.normalize()
-    r = 0.3 - i * 0.025
+    r = 0.38 - i * 0.03
     pts = [a - d * 0.04, a + d * 0.12 * L, a + d * 0.5 * L, a + d * 0.88 * L, b + d * 0.02]
     # (the tail's top is the side away from the body: up for the rising segments, back-and-up round the curl)
     upv = (V(0, 1, 0.3) if i < 2 else V(0, 0.4, 1) if i < 4 else V(0, -0.3, 1)).normalized()
@@ -393,10 +394,10 @@ for i in range(5):
 SB = {'Sting': 1}
 bd = (BULB - TP[5]).normalized()
 sweep(tailp, S_BULB, [TP[5] - bd * 0.04, TP[5] + bd * 0.12, BULB - bd * 0.12, BULB + bd * 0.1, BULB + bd * 0.26, BULB + bd * 0.36],
-      [0.12, 0.22, 0.29, 0.28, 0.2, 0.0], [0.12, 0.22, 0.3, 0.28, 0.2, 0.0], [0.12, 0.22, 0.3, 0.28, 0.18, 0.0], SB, up=V(0, 0, 1), sides=12)
+      [0.16, 0.28, 0.36, 0.34, 0.24, 0.0], [0.16, 0.28, 0.37, 0.34, 0.24, 0.0], [0.16, 0.28, 0.37, 0.34, 0.22, 0.0], SB, up=V(0, 0, 1), sides=12)
 st0 = BULB + bd * 0.3 + V(0, 0, -0.04)
 tube(tailp, S_SPIKE, [st0, st0 + V(0, -0.14, -0.1), st0 + V(0, -0.2, -0.26), st0 + V(0, -0.16, -0.4), st0 + V(0, -0.08, -0.46)],
-     [0.09, 0.075, 0.05, 0.025, 0], SB, sides=8, up=V(0, -1, 0))
+     [0.12, 0.1, 0.065, 0.03, 0], SB, sides=8, up=V(0, -1, 0))
 
 # ---- The six legs: thin, three segments each, knobbed at the joints, to a hooked point on the ground (the
 # chains were shrunk above: the tips come from the same scaling) ----
@@ -411,10 +412,10 @@ for li, (leg, fl, fr) in enumerate(LEGS):
         root = V(hip.x * 0.8, hip.y, CZ - 0.06)
         W1, W2, W3 = {b1: 1}, {b2: 1}, {b3: 1}
         pts = [root, hip.lerp(knee, 0.5), knee, knee.lerp(ank, 0.5), ank, ank.lerp(tip, 0.5), ank.lerp(tip, 0.85), tip]
-        rad = [0.09, 0.085, 0.085, 0.075, 0.07, 0.055, 0.04, 0]
+        rad = [0.18, 0.17, 0.16, 0.15, 0.14, 0.11, 0.07, 0]
         wts = [W1, W1, lerp_w(W1, W2, 0.5), W2, lerp_w(W2, W3, 0.5), W3, W3, W3]
         tube(limbs, S_LEG, pts, rad, wts, sides=8)
-        for p, r, w in ((knee, 0.1, wts[2]), (ank, 0.085, wts[4])):
+        for p, r, w in ((knee, 0.18, wts[2]), (ank, 0.155, wts[4])):
             ball(limbs, S_LEG, p, r, w, rings=5, sides=8)
 
 # ---- The pincers: on the front legs (rigid with their bones: the clips' rotations lift and swing them). A thick
@@ -427,22 +428,22 @@ for side in 'LR':
     hip, knee, ank = J(b1), J(b2), J(b3)
     root = V(hip.x * 0.75, hip.y - 0.12, CZ - 0.02)
     W1, W2, W3 = {b1: 1}, {b2: 1}, {b3: 1}
-    tube(claws, S_LEG, [root, root.lerp(knee, 0.5), knee], [0.15, 0.15, 0.14], [W1, W1, lerp_w(W1, W2, 0.5)], sides=10, up=V(0, 0, 1))
-    ball(knobs, S_LEG, knee, 0.17, lerp_w(W1, W2, 0.5), rings=7, sides=12)
-    tube(claws, S_CLAW, [knee, knee.lerp(ank, 0.35), knee.lerp(ank, 0.75), ank], [0.15, 0.19, 0.19, 0.16], [lerp_w(W1, W2, 0.5), W2, W2, lerp_w(W2, W3, 0.5)], sides=10, v0=0.0, v1=0.25)
-    spike(spk, knee.lerp(ank, 0.5) + V(sx * 0.14, 0, 0.1), V(sx * 0.5, 0.3, 1), 0.3, 0.06, W2, sides=8)
-    ball(knobs, S_LEG, ank, 0.17, lerp_w(W2, W3, 0.5), rings=7, sides=12)
+    tube(claws, S_LEG, [root, root.lerp(knee, 0.5), knee], [0.24, 0.25, 0.23], [W1, W1, lerp_w(W1, W2, 0.5)], sides=10, up=V(0, 0, 1))
+    ball(knobs, S_LEG, knee, 0.26, lerp_w(W1, W2, 0.5), rings=7, sides=12)
+    tube(claws, S_CLAW, [knee, knee.lerp(ank, 0.35), knee.lerp(ank, 0.75), ank], [0.24, 0.3, 0.3, 0.25], [lerp_w(W1, W2, 0.5), W2, W2, lerp_w(W2, W3, 0.5)], sides=10, v0=0.0, v1=0.25)
+    spike(spk, knee.lerp(ank, 0.5) + V(sx * 0.22, 0, 0.16), V(sx * 0.5, 0.3, 1), 0.3, 0.06, W2, sides=8)
+    ball(knobs, S_LEG, ank, 0.26, lerp_w(W2, W3, 0.5), rings=7, sides=12)
     # The hand: a fat flattened oval from the wrist, forward, in and a little down; its flat face up and out.
     hd = V(-sx * 0.4, -1, -0.32).normalized()
     N = V(sx * 0.25, 0, 1)
     hl = [-0.06, 0.12, 0.34, 0.56, 0.74, 0.84]
-    sweep(claws, S_CLAW, [ank + hd * t for t in hl], [0.2, 0.38, 0.5, 0.5, 0.44, 0.34], [0.16, 0.26, 0.3, 0.28, 0.22, 0.16],
-          [0.14, 0.2, 0.24, 0.22, 0.17, 0.13], W3, up=N, sides=12, v0=0.25, v1=0.62)
+    sweep(claws, S_CLAW, [ank + hd * t for t in hl], [0.26, 0.44, 0.56, 0.56, 0.5, 0.38], [0.24, 0.38, 0.44, 0.42, 0.33, 0.22],
+          [0.2, 0.3, 0.34, 0.32, 0.25, 0.18], W3, up=N, sides=12, v0=0.25, v1=0.62)
     # The fingers: from the hand's end, splitting; the outer (fixed) one long, hooking in; the inner shorter, hooking out.
     P1 = ank + hd * 0.8
     across = hd.cross(V(0, 0, 1)).normalized() * sx  # (toward the outside)
     fwd = V(-sx * 0.15, -1, 0).normalized()
-    for k, (off, Lf, hook, r0) in enumerate(((0.2, 1.05, -0.55, 0.24), (-0.22, 0.72, 0.4, 0.17))):
+    for k, (off, Lf, hook, r0) in enumerate(((0.22, 1.0, -0.55, 0.28), (-0.24, 0.7, 0.4, 0.21))):
         a = P1 + across * off
         hookv = V(sx, 0, 0) * hook  # (hook toward the other finger: - in, + out)
         pts = []
@@ -450,8 +451,8 @@ for side in 'LR':
             p = a + fwd * (Lf * t) + hookv * (t ** 2) * 0.55
             p.z = a.z + (0.06 - a.z) * (t ** 1.3)
             pts.append(p)
-        sweep(claws, S_CLAW, pts, [r0, r0 * 0.95, r0 * 0.75, r0 * 0.45, 0], [r0 * 0.5, r0 * 0.47, r0 * 0.37, r0 * 0.22, 0],
-              [r0 * 0.4, r0 * 0.37, r0 * 0.3, r0 * 0.18, 0], W3, up=N, sides=10, v0=0.62, v1=1.0)
+        sweep(claws, S_CLAW, pts, [r0, r0 * 0.95, r0 * 0.75, r0 * 0.45, 0], [r0 * 0.68, r0 * 0.62, r0 * 0.48, r0 * 0.28, 0],
+              [r0 * 0.55, r0 * 0.5, r0 * 0.4, r0 * 0.22, 0], W3, up=N, sides=10, v0=0.62, v1=1.0)
         # Teeth along the inner edge: short pale cones pointing at the other finger.
         inner = V(-sx, 0, 0) if k == 0 else V(sx, 0, 0)
         for tt in (0.25, 0.42, 0.58, 0.72):

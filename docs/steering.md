@@ -479,8 +479,8 @@
 ## Scorpids (2026-12-14)
 - **Sandsting Scorpid** (`scripts/blender/scorpid.py`): Quaternius's Easy Enemy spider rig and its five clips kept
   (renamed `Scorpid_Idle/_Walk/_Attack/_Hit/_Death`), its mesh set aside (`removed-original-parts`). Each leg chain is
-  shrunk toward the ground under its hip (uniformly, so the clips pose it the same, only smaller: walking legs 0.62,
-  the front pair 0.85); the front pair carry the pincers (rigid on their bones, nothing weighted to the IK foot
+  shrunk toward the ground under its hip (uniformly, so the clips pose it the same, only smaller: walking legs 0.5,
+  the front pair 0.8; Steve 2026-12-14: chunkier, like a tarantula, so every part is thick); the front pair carry the pincers (rigid on their bones, nothing weighted to the IK foot
   bones). A new tail of six bones (`Tail1..5`, `Sting`) off `Abdomen`, keyed into every clip: sway, cock back and
   whip the sting over the head at the bite (frame 9 of 18), flinch, droop. Swept parts subdivided once and
   smooth-shaded; spikes, teeth and arm joints not. About 13,400 triangles, one 1024 px atlas painted in-script
