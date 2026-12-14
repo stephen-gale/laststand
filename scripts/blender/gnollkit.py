@@ -320,8 +320,8 @@ def grow(ob, bone_names, centre, k):
 
 
 def open_parent(blend, name, hide=(), rig_name='Gnoll_Rig', base_mat='gnoll'):
-    """Open a parent's .blend (the gnoll's by default) for a role variant: its rig in the rest pose, `hide` set aside,
-    and a copy of its atlas (named <name>) ready to repaint; returns the copy's material."""
+    """Open the parent's .blend (the gnoll's, unless told another's rig and material) for a role variant: its rig in
+    the rest pose, `hide` set aside, and a copy of its atlas (named <name>) ready to repaint; returns the copy's material."""
     global rig
     bpy.ops.wm.open_mainfile(filepath=blend)
     rig = bpy.data.objects[rig_name]

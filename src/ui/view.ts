@@ -92,7 +92,6 @@ export function enemyFigure(type: EnemyType): Figure {
   const fig = type === 'chieftain' ? makeFigure('brute', 3.6) : type === 'guard' ? makeFigure('brute', 2.8)
     : type === 'lich' ? makeFigure('skelmage', 4.2) : type === 'wyrm' ? makeFigure('wyrm', 8.0) : type === 'hag' ? makeFigure('witch', 3.6) : type === 'thunderhoof' ? makeFigure('bull', 3.4) : type === 'witchdoctor' ? makeFigure('tribal', 3.6) : type === 'matriarch' ? makeFigure('harpycaster', 3.9) : isBoss(type) ? makeFigure(type as ModelKey, 3.6) : makeFigure(type as ModelKey);
   if (type === 'raider') attach(fig, 'Fist.R', makeProp('axe'));
-  if (type === 'bandit' || type === 'woodbandit') attach(fig, 'Fist.R', makeProp('blade'));
   if (type === 'minion' || type === 'guard') attach(fig, 'handslot.r', makeProp('blade'));
   if (type === 'brute' || type === 'chieftain') attach(fig, 'handslot.r', makeProp('axe'));
   if (type === 'archer') attach(fig, 'handslot.r', makeProp('crossbow'));
@@ -110,9 +109,10 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   wasp: { idle: 'Wasp_Flying', run: 'Wasp_Flying', hurt: 'Wasp_Flying', stun: 'Wasp_Flying', death: 'Wasp_Death', runScale: 1 },
   snake: { idle: 'Snake_Idle', run: 'Snake_Walk', hurt: 'Snake_Jump', stun: 'Snake_Idle', death: 'Snake_Jump', runScale: 0.8 },
   frog: { idle: 'Frog_Idle', run: 'Frog_Jump', hurt: 'Frog_Jump', stun: 'Frog_Idle', death: 'Frog_Death', runScale: 0.8 },
-  zombie: { idle: 'Idle', run: 'Walk', hurt: 'RecieveHit', stun: 'RecieveHit', death: 'Death', runScale: 0.9 },
-  bandit: { idle: 'Idle', run: 'Run', hurt: 'RecieveHit', stun: 'RecieveHit', death: 'Death', runScale: 1.0 },
-  woodbandit: { idle: 'Idle', run: 'Run', hurt: 'RecieveHit', stun: 'RecieveHit', death: 'Death', runScale: 1.0 },
+  zombie: { idle: 'Idle', run: 'Walking_D_Skeletons', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
+  bandit: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  woodbandit: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  banditmage: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   ogre: { idle: 'Idle', run: 'Walking_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   ogremage: { idle: 'Idle', run: 'Walking_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   bat: { idle: 'Bat_Flying', run: 'Bat_Flying', hurt: 'Bat_Hit', stun: 'Bat_Hit', death: 'Bat_Death', runScale: 1 },
@@ -134,7 +134,8 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   bogtyrant: { idle: 'Idle', run: 'Walk', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.8 },
   sandreaver: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.8 },
   rimefiend: { idle: 'Idle', run: 'Walk', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.7 },
-  orc: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.9 },
+  orc: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  orccaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   stag: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   fox: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   raptor: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.0 },
@@ -181,6 +182,9 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   drakonidcaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
   nagacaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   gnoll: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.1 },
+  ghoul: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.15 },
+  nightelf: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.05 },
+  nightelfdruid: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   gnollmystic: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   gnollbrute: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   centaur: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
@@ -917,7 +921,7 @@ export class View {
         case 'charge': sfx.charge(); this.fx.ring(at(p.pos.x, p.pos.z), 0.9, 0xffffff, 0.25, 0.1, 0.5); break;
         case 'shot': if (!e.mine) { if (e.kind === 'bolt' || e.kind === 'axe') sfx.twang(); else sfx.fireball(); } else if (e.kind === 'arrow') sfx.twang(); break;
         case 'shoot': this.shotAt = 0; break;
-        case 'shotHit': this.fx.sparksAt(at(e.pos.x, e.pos.z, 1.1), new THREE.Vector3(0, 0.5, 0), 8, e.kind === 'fireball' ? 0xff8a30 : e.kind === 'waterbolt' ? 0x70e0ff : e.kind === 'lightning' ? 0xc8f4ff : e.kind === 'rock' ? 0xb0a070 : e.kind === 'hex' ? 0x80ff60 : 0xfff0c0); break;
+        case 'shotHit': this.fx.sparksAt(at(e.pos.x, e.pos.z, 1.1), new THREE.Vector3(0, 0.5, 0), 8, e.kind === 'fireball' ? 0xff8a30 : e.kind === 'waterbolt' ? 0x70e0ff : e.kind === 'lightning' ? 0xc8f4ff : e.kind === 'rock' ? 0xb0a070 : e.kind === 'hex' ? 0x80ff60 : e.kind === 'shadow' ? 0xb070ff : 0xfff0c0); break;
         case 'miss': {
           // Your blow dodged or parried: the word over it, and a clink for a parry.
           const v = this.enemies.get(e.id);
@@ -1045,7 +1049,7 @@ export class View {
       if (sh.kind === 'axe') o.children[0].rotation.x += dt * 16; // (a thrown axe tumbles end over end)
       else o.rotation.z += dt * 8;
       if (Math.random() < 0.6) this.fx.sparksAt(o.position.clone(), new THREE.Vector3(-sh.vel.x, 0, -sh.vel.z).normalize().multiplyScalar(0.2), 1,
-        sh.kind === 'fireball' ? 0xffa040 : sh.kind === 'waterbolt' ? 0x90ecff : sh.kind === 'lightning' ? 0xd8f8ff : sh.kind === 'rock' ? 0xa8e070 : sh.kind === 'hex' ? 0x90ff70 : sh.kind === 'axe' ? 0xd0d0d0 : 0xfff0c0);
+        sh.kind === 'fireball' ? 0xffa040 : sh.kind === 'waterbolt' ? 0x90ecff : sh.kind === 'lightning' ? 0xd8f8ff : sh.kind === 'rock' ? 0xa8e070 : sh.kind === 'hex' ? 0x90ff70 : sh.kind === 'shadow' ? 0xc080ff : sh.kind === 'axe' ? 0xd0d0d0 : 0xfff0c0);
     }
     for (const [id, o] of this.shots) if (!seen.has(id)) { this.scene.remove(o); this.shots.delete(id); }
   }
@@ -1068,7 +1072,7 @@ export class View {
       g.add(new THREE.Mesh(new THREE.SphereGeometry(0.48, 10, 8), new THREE.MeshBasicMaterial({ color: 0x70d040, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false })));
       return g;
     }
-    const [colour, core] = sh.kind === 'waterbolt' ? [0x1a78e0, 0x8fe0ff] : sh.kind === 'hex' ? [0x40c020, 0xd0ff90] : sh.kind === 'lightning' ? [0x7a6cff, 0xf0fcff] : [0xff7a20, 0xffe080]; // (seawater, a troll witch doctor's green hex, a harpy stormcaller's lightning, or fire)
+    const [colour, core] = sh.kind === 'waterbolt' ? [0x1a78e0, 0x8fe0ff] : sh.kind === 'hex' ? [0x40c020, 0xd0ff90] : sh.kind === 'shadow' ? [0x6a20d0, 0xe0b0ff] : sh.kind === 'lightning' ? [0x7a6cff, 0xf0fcff] : [0xff7a20, 0xffe080]; // (seawater, a troll witch doctor's green hex, an orc doomcaller's violet shadow bolt, a harpy stormcaller's lightning, or fire)
     const g = new THREE.Group();
     g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.32, 0), new THREE.MeshBasicMaterial({ color: core })));
     g.add(new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 8), new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false })));

@@ -88,14 +88,15 @@ the band's bottom up to five above it.
   | Quest | Kind | Asks | From | Chance a kill | XP |
   |---|---|---|---|---|---|
   | Rattling Bones | collect | 10 skeleton bones | the crypt's skeletons (any kind) | 65% | 260 |
-  | Goblin Trophies | collect | 12 goblin ears | goblin prospectors and firebrands | 45% | 260 |
+  | Goblin Trophies | collect | 12 goblin ears | goblin prospectors and fireslingers | 45% | 260 |
   | Grey Pelts | collect | 8 wolf pelts | wolves | 50% | 260 |
   | Rat Tails | collect | 10 rat tails | the cave's rats | 65% | 260 |
   | Spider Silk | collect | 5 silk glands | the cave's spiders | 70% | 260 |
   | Wasp Stingers | collect | 10 stingers | the swamp's wasps | 60% | 260 |
   | Venom Fangs | collect | 6 snake fangs | the swamp's snakes | 60% | 260 |
-  | Rotting Hearts | collect | 8 rotting hearts | the crypt's zombies | 60% | 260 |
-  | Bandit Colours | collect | 10 bandit scarves | bandits (the desert's or the forest's) | 55% | 260 |
+  | Rotting Hearts | collect | 8 rotting hearts | the crypt's zombies (Mouldering Dead) | 60% | 260 |
+  | Ghoul Talons | collect | 10 ghoul talons | Gravegnaw Ghouls (the crypt and the haunted woods) | 60% | 260 |
+  | Bandit Colours | collect | 10 bandit scarves | bandits (the desert's Dune Bandits, or the forest's Redmask cutthroats and firebrands) | 55% | 260 |
   | Cactus Spines | collect | 10 spines | the desert's pricklings | 65% | 260 |
   | Yeti Furs | collect | 6 yeti furs | the snowfields' yetis | 60% | 260 |
   | Raider Axes | collect | 10 raider axes | the snowfields' frost raiders | 55% | 260 |
@@ -108,6 +109,7 @@ the band's bottom up to five above it.
   | Ooze Samples | collect | 10 ooze samples | oozes (the swamp's or the cave's) | 60% | 260 |
   | Quillback Quills | collect | 10 barbed quills | the red canyons' quillbacks (tuskers and earthcallers) | 60% | 260 |
   | Candle Stubs | collect | 10 candle stubs | the cave's kobolds (diggers and rockcallers) | 60% | 260 |
+  | Moonsilver Sigils | collect | 10 moonsilver sigils | Gloomwood's night elves (sentinels and fangcallers) | 55% | 260 |
   | Gnoll Manes | collect | 10 mane tufts | Gloomwood's gnolls (scavengers, spirithowlers and maulers) | 55% | 260 |
   | Mushnub Caps | collect | 10 mushnub caps | the cave's mushnubs (either kind) | 60% | 260 |
   | Troll Tusks | collect | 10 troll tusks | trolls (the jungle's Vinefang, the forest's Mossjaw, the desert's Dustmane) | 55% | 260 |
@@ -129,11 +131,11 @@ the band's bottom up to five above it.
   | Stolen Doubloons | collect | 12 doubloons | the pirate cove's crews (corsairs, finbacks, reef brutes) | 50% | 260 |
   | Ink from the Deep | collect | 5 ink sacs | the pirate cove's sea tentacles | 70% | 260 |
   | Black Pearls | collect | 8 black pearls | the pirate cove's naga (tidewardens and tidecallers) | 50% | 260 |
-  | Thin the Rabble | slay | slay 15 goblins | goblin prospectors and firebrands | every kill | 200 |
+  | Thin the Rabble | slay | slay 15 goblins | goblin prospectors and fireslingers | every kill | 200 |
   | Wolves at the Door | slay | slay 10 wolves | wolves | every kill | 200 |
   | Lay Them to Rest | slay | slay 12 skeletons | the crypt's skeletons | every kill | 200 |
   | Cold Blood | slay | slay 8 snakes | the swamp's snakes | every kill | 200 |
-  | Sand and Steel | slay | slay 12 bandits | bandits (the desert's or the forest's) | every kill | 200 |
+  | Sand and Steel | slay | slay 12 bandits | bandits (the desert's Dune Bandits, or the forest's Redmask cutthroats and firebrands) | every kill | 200 |
   | Raiders in the Snow | slay | slay 12 raiders | the snowfields' frost raiders | every kill | 200 |
   | Break the Warband | slay | slay 6 goblin bruisers | goblin bruisers | every kill | 200 |
   | The Orcish Threat | slay | slay 10 orcs | the forest's orcs | every kill | 200 |
@@ -274,20 +276,20 @@ the band's bottom up to five above it.
 - **Camps:** the ruins sit in the forest chunk furthest from the start, with a camp inside; every other forest chunk
   (but the town's) has **two or three camps** (three in two chunks in five, and in every dead end) round its node,
   14–21 m out and at least 17 m apart, each down a short bending trail of its own. What a camp holds depends on how far
-  the chunk is from the start along the paths: goblins, woodland bandits, gnoll scavengers, foxes, wolves and stags near
-  the start (goblin crews of prospectors, a firebrand among the bigger ones), then goblin bruisers with their crews, orc warbands (orcs with the wolves they keep) and gnoll packs with a spirithowler, then
+  the chunk is from the start along the paths: goblins, Redmask cutthroats, gnoll scavengers, foxes, wolves and stags near
+  the start (goblin crews of prospectors, a fireslinger among the bigger ones), then goblin bruisers with their crews, Redmask gangs with a firebrand, orc warbands (orc grunts and a doomcaller, with the wolves they keep) and gnoll packs with a spirithowler, then
   ogres (an ogre bruiser takes the place of two goblin bruisers, an ogre twinmage with him in one camp) and gnoll packs led by a mauler; from the second tier on, Mossjaw
-  troll war bands (headhunters and axe throwers).
+  troll war bands (headhunters and axe throwers) and Nightwood night elf bands (sentinels with a fangcaller or two).
   Wild beasts keep to their own packs (wolf packs, stag herds, foxes), never mixed in with goblins or bandits. Shrines go in four forest chunks
   without a landmark, by the node, on the side away from its camps.
 - **Landmarks:** four forest chunks (not the town's or the ruins') each have one, a kind to each, as one of their
   camps' spots, in a clearing of its own, its front toward the node and its camp in front of it:
   - **Lumber mill** (13 m clearing): the mill, log piles, lumber and a wheelbarrow, the stumps of felled trees round
-    it. Woodland bandits, 3 to 6.
+    it. Redmask outlaws, 3 to 6 (cutthroats, with a firebrand or two from the second tier on).
   - **Abandoned tower** (11 m): a tall tower among fallen stones, a broken wall round it open at the front. An ogre
     (with goblins from the second tier; a twinmage with them in the third; two bruisers and a twinmage in the last).
   - **Ruined farmstead** (12 m): the house fallen in, a well, broken fencing, a barrow, sacks and barrels. Goblins, then an
-    orc warband (orcs and their wolves), 3 to 5.
+    orc warband (grunts, a doomcaller and a wolf), 3 to 5.
   - **Standing stones** (11 m): a ring of tall rocks, open front and back. A wolf den, 3 to 6 wolves.
 - Mountains ring the world's edge (not the south, behind the camera) and the areas' outer walls, leaving gaps where
   the trails come through. The forest is oaks, birches and pines (with the odd dead tree, mossy stump or fallen log) where
@@ -338,7 +340,7 @@ the band's bottom up to five above it.
   ash running out between crags and bones, a torch either side.
 - **The haunted woods** (open ground): dead leaf litter under a violet dusk, walled by dead trees and autumn pines, with
   graves, gravestones, pumpkins, candles, a witch's cauldron, and lantern posts glowing violet along its edge. Ghosts,
-  wraiths, hedge witches (hurling fire from range), bats and zombies (standing, not lying). Its ways in: between dead
+  wraiths, hedge witches (hurling fire from range), bats, zombies and packs of ghouls (standing, not lying). Its ways in: between dead
   trees and gravestones, a lantern post either side.
 - **The wild plains** (open ground): bright grass under a high sun, ringed by oaks, birches and boulders, with the odd
   tree or boulder to walk round, bushes, flowers and grass. Wild animals, each in its own herd or pack: woolhorns
@@ -387,10 +389,10 @@ the band's bottom up to five above it.
   like WoW's caves and dungeons** (bright coloured light, a tinted haze, not darkness): the cave warm amber, the crypt
   cool blue-green, with **torches** along the walls (warm flames in the cave, ghostly green in the crypt) and daylight at
   the passages in.
-- **The cave** is the goblins' mine gone to the vermin: rock walls, ore, stone and old timber, lanterns on the walls, crates, barrels, chains and the odd anvil; rats (in swarms), cave spiders, bats (in flocks), spiked oozes and mushnubs (with a grown one now and then), kobold diggers in gangs of three to six (rockcallers among the later ones), with goblin crews (prospectors, firebrands and bruisers) in some rooms. **The crypt** is dressed
+- **The cave** is the goblins' mine gone to the vermin: rock walls, ore, stone and old timber, lanterns on the walls, crates, barrels, chains and the odd anvil; rats (in swarms), cave spiders, bats (in flocks), spiked oozes and mushnubs (with a grown one now and then), kobold diggers in gangs of three to six (rockcallers among the later ones), with goblin crews (prospectors, fireslingers and bruisers) in some rooms. **The crypt** is dressed
   stone: tiled floor, stone walls, pillars, coffins, bones, skulls and candles, iron cages and candle stands; the dead (skeletons, skeleton archers,
-  skeleton mages, skeleton brutes, zombies, ghosts and wraiths). The forest keeps woodland things (goblins, gnolls, orcs, wolves, stags).
-- **The crypt's dead lie on the floor** (skeletons as heaps of bones, zombies where they fell; its ghosts and wraiths drift about instead) until you come within **9.5 m** of one, then the whole
+  skeleton mages, skeleton brutes, zombies, ghoul packs, ghosts and wraiths). The forest keeps woodland things (goblins, gnolls, orcs, wolves, stags).
+- **The crypt's dead lie on the floor** (skeletons as heaps of bones, zombies and ghouls where they fell; its ghosts and wraiths drift about instead) until you come within **9.5 m** of one, then the whole
   camp gets up (**1.5 s**, up to 0.45 s apart) before fighting. Lying or getting up, they can't be hit.
 - **A boss** waits in his lair on his own ground for his quest: the forest's in the ruins, each area's in its far room.
 
@@ -746,19 +748,21 @@ items and levels counted before achievements came in count towards them. Defined
 | Enemy | Health | Hit | Wind-up | XP | Notes |
 |---|---|---|---|---|---|
 | Goblin Prospector | 84 | 6 | 0.85 s | 2 | The forest's and the cave's: a wiry green goblin with huge ears, a hooked nose and a toothy grin, in a mustard work vest, swinging a pickaxe; fast, in crews. Hitting it interrupts its swing |
-| Goblin Firebrand | 90 | 13 | 1 s | 3 | The goblin crews' caster (rust-orange vest, goggles, a satchel of bombs): keeps about 9 m away and hurls fireballs. Hitting it interrupts it |
+| Goblin Fireslinger | 90 | 13 | 1 s | 3 | The goblin crews' caster (rust-orange vest, goggles, a satchel of bombs): keeps about 9 m away and hurls fireballs. Hitting it interrupts it |
 | Wolf | 66 | 5 | 0.7 s | 2 | The forest's: very fast, in packs, a short bite. Hitting it interrupts it |
 | Rat | 45 | 4 | 0.6 s | 1 | The cave's: quick, in swarms, a nip. Hitting it interrupts it |
 | Cave Spider | 200 | 14 | 1 s | 4 | The cave's heavy: a slow venomous lunge. Can't be interrupted |
 | Bog Frog | 70 | 6 | 0.7 s | 1 | The swamp's: hops in, a tongue-lash. Hitting it interrupts it |
 | Marsh Wasp | 50 | 5 | 0.55 s | 2 | The swamp's: very fast and fragile, a sting. Hitting it interrupts it |
 | Mire Snake | 140 | 13 | 0.95 s | 4 | The swamp's: a long lunge with a clear wind-up. Hitting it interrupts it |
-| Zombie | 150 | 11 | 1 s | 3 | The crypt's: slow and sturdy, a heavy swing. Lies on the floor till you come close, then rises. Hitting it interrupts it |
-| Dune Bandit | 95 | 8 | 0.8 s | 2 | The desert's: quick, in gangs, a blade. Hitting it interrupts it |
+| Mouldering Dead | 150 | 11 | 1 s | 3 | The zombie, the crypt's and the haunted woods': slow and sturdy, shambling, both fists brought down overhead. Lies on the floor till you come close, then rises. Hitting it interrupts it |
+| Gravegnaw Ghoul | 100 | 9 | 0.7 s | 3 | The ghoul, the crypt's and the haunted woods': quick and frail, hunched and long-armed, in packs; it lopes in and rakes with both claws (1.5 m). Lies on the floor in the crypt till you come close. Hitting it interrupts it |
+| Dune Bandit | 95 | 8 | 0.8 s | 2 | The desert's: the Redmask Cutthroat in sun-bleached sand and rust, quick, in gangs, a short sword. Hitting it interrupts it |
 | Prickling | 60 | 5 | 0.65 s | 1 | The desert's: a small biting cactus. Hitting it interrupts it |
 | Thornhulk | 330 | 20 | 1.2 s | 5 | The desert's heavy: a hulking cactus with a slow punch. Can't be interrupted |
 | Goblin Bruiser | 360 | 22 | 1.25 s | 5 | The goblins' heavy, the crew's hired muscle: drawn bigger, in spiked iron pauldrons and a breastplate, a spiked mace and a buckler. Can't be interrupted |
-| Woodland Bandit | 95 | 8 | 0.8 s | 2 | The forest's: the desert's bandit in green, quick, in gangs, a blade. Hitting it interrupts it |
+| Redmask Cutthroat | 95 | 8 | 0.8 s | 2 | The forest's outlaws: a red cloth mask over the lower face, a brown leather jerkin, studded pauldrons, a broad short sword; quick, in gangs. Hitting it interrupts it |
+| Redmask Firebrand | 90 | 13 | 1 s | 3 | The outlaws' renegade fire mages, with the cutthroats from the second tier on and at the mill: a crimson robe with a black panel, the red mask, a staff holding an ember; keep about 9 m back and throw fireballs. Hitting it interrupts it |
 | Ogre Bruiser | 720 | 34 | 1.45 s | 10 | The forest's heaviest, worth two goblin bruisers: very slow, a huge, wide swing of an iron-bound maul; barely moved by knockback. Can't be interrupted |
 | Ogre Twinmage | 420 | 22 | 1.2 s | 8 | The ogres' two-headed magi, with the ogres in the last tier and at the tower: slow, keep about 10 m back and hurl fireballs. Hitting it interrupts it |
 | Cave Bat | 48 | 5 | 0.55 s | 1 | The cave's: quick and fragile, flying in flocks. Hitting it interrupts it |
@@ -768,10 +772,13 @@ items and levels counted before achievements came in count towards them. Defined
 | Ice Wolf | 80 | 6 | 0.7 s | 2 | The snowfields': very fast, in packs, a little tougher than the forest's. Hitting it interrupts it |
 | Frost Raider | 110 | 9 | 0.85 s | 2 | The snowfields': axe-men in war parties. Hitting it interrupts it |
 | Yeti | 380 | 22 | 1.25 s | 5 | The snowfields' heavy: a slow, crushing punch. Can't be interrupted |
-| Orc Warrior | 170 | 13 | 0.95 s | 3 | The forest's: skull-helmed warriors with a cleaver, with the wolves they keep (the farmstead's squatters later on). Hitting it interrupts it |
+| Orc Grunt | 170 | 13 | 0.95 s | 3 | The forest's: hulking green orcs in Horde-red harness, a war axe and a round shield, in warbands with the wolves they keep (the farmstead's squatters later on); an overhead chop (1.6 m). Hitting it interrupts it |
+| Orc Doomcaller | 125 | 15 | 1.05 s | 3 | The orcs' warlocks, one in each warband: a maroon robe, a horned-skull staff with a violet orb; keep about 9 m back and hurl shadow bolts. Hitting it interrupts it |
 | Gnoll Scavenger | 110 | 10 | 0.85 s | 2 | The forest's: hunched hyena-men with a crude cleaver, in packs of their own; an overhead chop (1.5 m). Hitting it interrupts it |
 | Gnoll Spirithowler | 95 | 13 | 1 s | 3 | The gnolls' shamans, in the later packs: hooded and feathered, keep about 9 m back and call down bolts of lightning. Hitting it interrupts it |
 | Gnoll Mauler | 280 | 19 | 1.15 s | 5 | The gnolls' brutes, leading the later packs: bigger, in spiked iron, a two-handed maul brought down hard (2 m). Can't be interrupted |
+| Nightwood Sentinel | 150 | 12 | 0.85 s | 4 | The forest's night elves, in bands of their own from the second tier on: tall and quick, silver-plated, a crescent glaive swept down across (1.8 m). Hitting it interrupts it |
+| Nightwood Fangcaller | 110 | 14 | 1 s | 4 | The night elves' druids, of a serpent cult, with the sentinels: keep about 9 m back and call down bolts of lightning. Hitting it interrupts it |
 | Stag | 190 | 15 | 1.05 s | 4 | The forest's wild beasts, in herds of their own: fast, a hard antler charge. Can't be interrupted |
 | Fox | 50 | 4 | 0.6 s | 1 | The forest's: quick and weak, in skulks of their own near the start. Hitting it interrupts it |
 | Dune Raptor | 90 | 7 | 0.65 s | 2 | The desert's and the red canyons': very fast biters, in packs. Hitting it interrupts it |

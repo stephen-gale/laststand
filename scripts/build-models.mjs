@@ -178,21 +178,19 @@ const MODELS = {
   snake: { src: easy('Snake'), clips: ['Snake_Idle', 'Snake_Walk', 'Snake_Attack', 'Snake_Jump'] },
   frog: { src: easy('Frog'), clips: ['Frog_Idle', 'Frog_Jump', 'Frog_Attack', 'Frog_Death'] },
   spider: { src: easy('Spider'), clips: ['Spider_Idle', 'Spider_Walk', 'Spider_Attack', 'Spider_Jump', 'Spider_Death'] },
-  // From Quaternius's Ultimate Animated Character Pack (raw on the healer repo's models branch): the crypt's zombies and
-  // the desert's bandits; and from his Ultimate Monsters, the desert's cactus creatures.
+  // From Quaternius's Ultimate Animated Character Pack (raw on the healer repo's models branch): the crypt's zombies; and from his Ultimate Monsters, the desert's cactus creatures.
   zombie: { src: raw('char__Zombie_Male.gltf'), clips: ['Idle', 'Walk', 'Punch', 'RecieveHit', 'Death'] },
-  bandit: { src: raw('char__Ninja_Sand.gltf'), clips: ['Idle', 'Run', 'SwordSlash', 'RecieveHit', 'Death'] },
-  // The forest's woodland bandits (the desert's bandit in forest green and brown).
-  // (Red hoods, dark brown armour: the hood is cut off the cloth's material by height, so it can have a colour of its own.)
-  woodbandit: { src: raw('char__Ninja_Sand.gltf'), clips: ['Idle', 'Run', 'SwordSlash', 'RecieveHit', 'Death'], hoodCut: { from: 'Main', above: 2.2, colour: [0.42, 0.035, 0.03] }, recolour: { Main: [0.085, 0.05, 0.025], Grey: [0.05, 0.03, 0.015], Details: [0.03, 0.018, 0.01] } },
+  // The forest's outlaws: the Redmask Cutthroat and Firebrand (scripts/blender/human.py, human_caster.py; the desert's
+  // Dune Bandits are the cutthroat in sand colours, human-sand).
+  woodbandit: { src: mob('human'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'], tints: ['human-sand'] },
+  banditmage: { src: mob('human_caster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   ogre: { src: raw('big__Orc.gltf'), clips: ['Idle', 'Walk', 'Weapon', 'HitReact', 'Death'] },
   thornhulk: { src: raw('big__Cactoro.gltf'), clips: ['Idle', 'Walk', 'Punch', 'HitReact', 'Death'] },
   prickling: { src: raw('blob__Cactoro.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
   // The snowfields' creatures: snowlings (Ultimate Monsters' little yeti), ice wolves (the animals pack's husky), frost
   // raiders (the character pack's viking) and yetis.
   snowling: { src: raw('blob__Yeti.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
-  // More of the wilds (Ultimate Monsters and the animals pack): orc warriors (skull-helmed, with their wolves), wild stags
-  // on their own, the desert's raptors, the cave's oozes and mushnubs, the swamp's fishmen and the crypt's ghosts.
+  // More of the wilds (Ultimate Monsters and the animals pack): wild stags on their own, the desert's raptors, the cave's oozes and mushnubs, the swamp's fishmen and the crypt's ghosts.
   // The newer areas' (Ultimate Monsters, the characters and the animals packs): the dragon peaks' whelps, drakes and
   // golems; the haunted woods' witches; the wild plains' bulls and woolhorns; the jungle's tribesmen, monkrooses, birbs
   // and armabees. Their bosses are these grown big.
@@ -205,7 +203,6 @@ const MODELS = {
   tribal: { src: raw('big__Tribal.gltf'), clips: ['Idle', 'Run', 'Weapon', 'HitReact', 'Death'] },
   monkroose: { src: raw('big__Monkroose.gltf'), clips: ['Idle', 'Run', 'Weapon', 'HitReact', 'Death'] },
   birb: { src: raw('big__Birb.gltf'), clips: ['Idle', 'Run', 'Weapon', 'HitReact', 'Death'] },
-  orc: { src: raw('big__Orc_Skull.gltf'), clips: ['Idle', 'Run', 'Weapon', 'HitReact', 'Death'] },
   fox: { src: animal('Fox'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   stag: { src: animal('Stag'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
   raptor: { src: raw('big__Dino.gltf'), clips: ['Idle', 'Run', 'Punch', 'HitReact', 'Death'] },
@@ -244,6 +241,19 @@ const MODELS = {
   ...Object.fromEntries([['whelp', 'whelp'], ['drake', 'drake'], ['wyrm', 'dragon']].map(([k, n]) => [k, { src: mob(n), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] }])),
   // Gloomwood's gnolls: KayKit's Barbarian rebuilt in Blender with a hyena's head, a mane and a hump, hunched
   // (scripts/blender/gnoll.py); the Spirithowler and Mauler built on him (gnoll_mystic.py, gnoll_brute.py).
+  // Gloomwood's orc warbands (scripts/blender/orc.py and orc_caster.py): the Orc Grunt (axe and shield) and the Orc
+  // Doomcaller (the warlock: robe, skull staff, shadow bolts).
+  orc: { src: mob('orc'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  orccaster: { src: mob('orc_caster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  // Gloomwood's night elves: KayKit's Rogue (the Nightwood Sentinel) and Knight (the Fangcaller) rebuilt in Blender with
+  // long ears, violet skin and their kit (scripts/blender/nightelf.py, nightelf_druid.py).
+  nightelf: { src: mob('nightelf'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Death_A'] },
+  nightelfdruid: { src: mob('nightelfdruid'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  // The crypt's and the haunted woods' dead: the zombie (Mouldering Dead), KayKit's Barbarian with the Knight's bare head,
+  // rotted, and the Skeletons pack's shamble (scripts/blender/zombie.py); the ghoul (Gravegnaw Ghoul), the Barbarian
+  // rebuilt gaunt and hunched with a head of his own, an underbite, long claws (scripts/blender/ghoul.py).
+  zombie: { src: mob('zombie'), clips: ['Idle', 'Walking_D_Skeletons', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  ghoul: { src: mob('ghoul'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   gnoll: { src: mob('gnoll'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   gnollmystic: { src: mob('gnoll_mystic'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   gnollbrute: { src: mob('gnoll_brute'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
@@ -296,7 +306,7 @@ const MODELS = {
     .map(([k, n, file]) => [k, { src: dino(file ?? n), clips: ['Idle', k === 'apatosaurus' ? 'Walk' : 'Run', 'Attack', 'Death'].map(c => `${n}_${c}`), matte: true,
       recolour: { ...DINO_COLOURS, ...DINO_OWN[k] }, rename: k === 'apatosaurus' ? { Stegosaurus_Death: 'Apatosaurus_Death' } : undefined }])),
   // The goblins (scripts/blender/goblin.py, goblin_caster.py, goblin_bruiser.py): KayKit's Barbarian rebuilt in Blender
-  // as a big-eared, hook-nosed goblin prospector with a pickaxe, his firebrand (a fireball in hand, goggles, bombs) and
+  // as a big-eared, hook-nosed goblin prospector with a pickaxe, his fireslinger (a fireball in hand, goggles, bombs) and
   // his bruiser (iron pauldrons and breastplate, a spiked mace and a buckler).
   goblin: { src: mob('goblin'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   goblincaster: { src: mob('goblin_caster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },

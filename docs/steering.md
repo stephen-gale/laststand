@@ -230,13 +230,68 @@
   `fireball` (`Spellcast_Shoot`); both walk (`Walking_A`). Reference brief and census (82 named ogres): `mobs/ogre/` on
   the models branch. Shaman, warlock, lord, Gordok guard and king rows still to do.
 
+## Orc (2026-12-14)
+- **The Orc Grunt** (`scripts/blender/orc.py`, type `orc`): KayKit's Barbarian (strap, belt and bracers kept, in Horde
+  red and black), `slim_body` with bulk kept (torso 0.92 × 0.86, limbs 0.9), forearms, fists and feet grown with
+  `gnollkit`; a head of his own (no `ground_head`: a brute's face, not a man's; not in CHARACTERS), the shoulder
+  mantle repainted as bare trapezius, KayKit's round mitts cut away for built fists (four curled fingers, knuckles,
+  thumb), a spiked red pauldron, a war-cloth, a war axe and a round shield; a light hunch (spine 12°, chest 12°,
+  head −26°) as the rest pose. Variant skins: `orc-variant-a` (grey) and `-b` (slate-violet) textures, not wired.
+- **The Orc Doomcaller** (`orc_caster.py` on orc.blend, type `orccaster`): robe skirt weighted from the hips to each
+  leg, stole, horned skull pauldron, braided beard, a skull staff turned upright in the fist (`STAFF_TURN`), violet
+  `orc_caster_glow` orb and shadowflame; a new `shadow` shot (violet). Extras still to do (mobs.csv): warlord
+  (elite plate), shaman, assassin, tracker (spear), berserker (two-handed). Brief and census: `mobs/orc/` on models.
+
+## Night elf (2026-12-14)
+- **The Nightwood Sentinel** (`scripts/blender/nightelf.py`): KayKit's Rogue (cape, crossbows, knives set aside),
+  `slim_body` then `ground_head` (in CHARACTERS), violet skin, teal hair with a long tail down her back, glowing silver
+  eyes (`nightelf_glow`), long swept ears, a silver breastplate with a gold crescent, great swept pauldrons with violet
+  fins, a plated belt skirt, violet striped leggings and lacquered gauntlets and greaves, a crescent glaive
+  (`1H_Melee_Attack_Slice_Diagonal`). **The Nightwood Fangcaller** (`nightelf_druid.py`): KayKit's Knight (a man, as the
+  references' druids), the same kit of ears and builders (`nelfkit.py`), bare violet arms, green hair in swept spikes,
+  snakeskin leather (ochre and violet), a cobra-hood mantle, fanged pauldrons, a fang necklace, a lightning orb
+  (`nightelfdruid_glow`), the `lightning` shot. Both drawn taller than the knight (2.5 m; night elves are 7 to 8 feet).
+  Bands in Gloomwood from the second tier on for now (Steve was offered a night-forest zone of their own, Moonwood);
+  Moonsilver Sigils quest; Moonfall achievement family. Brief and census (39 wiki images): `mobs/nightelf/` on the models
+  branch. Highborne ghost, cultist, druid of the claw, fang lord, Highborne summoner and Silverwing elite rows to do.
+
+## Human outlaws (2026-12-14)
+- **The Redmask Cutthroat and Redmask Firebrand** (`scripts/blender/human.py`, then `human_caster.py` on its
+  `human.blend`): KayKit's Mage (hat, cape, wand, staff and spellbooks set aside), `slim_body` and `ground_head` (in
+  CHARACTERS in `models.ts`). The mask is a shell laid on the head by casting rays at it (`BVHTree`), drawn taut across
+  the face and hanging straight from the chin, built before `ground_head` so it's warped with the face; a band round the
+  back, a knot and tails, a point over the throat. The coat repainted as a leather jerkin (the forearms moved onto a
+  bracer swatch), two-lame studded pauldrons, a short sword in `handslot.r`. The firebrand: a flared robe skirt (its
+  lower rings weighted to the thighs), a black mantle, a staff with a glowing `firebrand_glow` ember; `fireball` shots.
+  Enemy types stay `woodbandit` (Redmask Cutthroat) and `bandit` (the desert's Dune Bandit: the cutthroat's model with
+  `human-sand.webp`, TINTS); the fireslinger is `banditmage`. Reference brief and census (98 wiki images):
+  `mobs/human/` on the models branch. Scarlet Crusade, Syndicate, Bloodsail and Dalaran rows are extras.
+
+## Ghoul and zombie (2026-12-14)
+- Two melee forms, the two the Classic undead are made of (Steve: two melee is fine when it's what feels like Classic):
+  **the Gravegnaw Ghoul** (`ghoul`, `scripts/blender/ghoul.py`) and **the Mouldering Dead** (`zombie`,
+  `scripts/blender/zombie.py`), which replaces the Quaternius zombie in the crypt and the haunted woods.
+- Ghoul: KayKit's Barbarian slimmed hard, arms and shanks stretched (pose scale baked; the hips raised by what the legs
+  gained), hunched deep (spine 28°, chest 36°, head −58°), a head of his own (domed skull, heavy brow, glowing eyes,
+  a huge underbite full of fangs; no `ground_head`, not in CHARACTERS), lank black hair, ribs and a belly wound, long
+  blood-dark fingers with hooked claws, bandaged legs, a ragged loincloth. Clips: Running_A and
+  Dualwield_Melee_Attack_Slice (a two-claw rake). Ghoul packs in the crypt and the haunted woods; a Ghoul Talons quest.
+- Zombie: the Barbarian's body with the Knight's bare head moved onto his rig (one rig), `slim_body` then
+  `ground_head` (in CHARACTERS), slumped; teal skin, lank hair, glowing eyes, a gaping mouth, the left forearm's bone
+  bare, arrows in his back, violet sash, torn trousers. The Skeletons pack's clips are imported into the build (same
+  rig) for `Walking_D_Skeletons`, the shamble; its floor pose pulls the arms off a whole body, so the zombie still lies
+  and rises by its death clip. Attack: `2H_Melee_Attack_Chop` with empty hands (both fists overhead).
+- Colour variants (plague green, flayed red for the ghoul; plague green, drowned grey-violet for the zombie) are
+  textures on the models branch, not wired in. Census (51 wiki images) in `mobs/ghoul/reference-brief.md`; extras on
+  the mob list: ghoul berserker (spiked brute), plague-spewing ghoul, troll zombie, the abomination-like horror.
+
 ## Goblin (2026-12-14)
 - **The Goblin Prospector** (`scripts/blender/goblin.py`): KayKit's Barbarian (strap, belt, bracers kept), slimmed past
   S3 (`slim_body` with torso 0.6/0.68, limbs 0.6), arms stretched (upper 1.16, lower 1.2) and hands and boots grown,
   then a head of his own (a loft: no `ground_head`, not in CHARACTERS): huge sideways ears, a long hooked nose, a wide
   grin of square teeth, a small chin, a heavy brow, a black topknot in a brass ring; striped shoulder rolls; a pickaxe.
   Hunched (spine 16°, chest 14°, head −26°) as the rest pose, with `keep_rest` so the variants build upright.
-- **Goblin Firebrand** (`goblin_caster.py`, on goblin.blend): rust-orange vest, goggles, a satchel of bombs and a
+- **Goblin Fireslinger** (`goblin_caster.py`, on goblin.blend): rust-orange vest, goggles, a satchel of bombs and a
   fireball on his right hand (`goblin_glow`, `goblin_core_glow`); the `fireball` shot. **Goblin Bruiser**
   (`goblin_bruiser.py`): spiked pauldrons, breastplate, collar, spiked mace and buckler; the old `hobgoblin` type keeps
   its id and stats (saves, quests) but is drawn as the bruiser. `gnollkit.open_parent` now takes the rig and material

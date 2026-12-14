@@ -1,4 +1,4 @@
-# Builds the Goblin Firebrand (mobs/goblin_caster source GLB), the goblins' caster, on top of the Goblin Prospector:
+# Builds the Goblin Fireslinger (mobs/goblin_caster source GLB), the goblins' caster, on top of the Goblin Prospector:
 # it opens the goblin.blend that scripts/blender/goblin.py writes (so any change to the goblin carries over), sets the
 # pickaxe aside, and kits him out as the wiki's goblin geologists, foremen and taskmasters are (reference brief:
 # mobs/goblin/reference-brief.md on the models branch): a blazing fireball held up in his right hand, brass goggles
