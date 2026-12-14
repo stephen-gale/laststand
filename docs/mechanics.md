@@ -409,7 +409,7 @@ the band's bottom up to five above it.
   cool blue-green, with **torches** along the walls (warm flames in the cave, ghostly green in the crypt) and daylight at
   the passages in.
 - **The cave** is the goblins' mine gone to the vermin: rock walls, ore, stone and old timber, lanterns on the walls, crates, barrels, chains and the odd anvil; rats (in swarms), cave spiders, bats (in flocks), spiked oozes and mushnubs (with a grown one now and then), kobold diggers in gangs of three to six (rockcallers among the later ones), with goblin crews (prospectors, fireslingers and bruisers) in some rooms. **The crypt** is dressed
-  stone: tiled floor, stone walls, pillars, coffins, bones, skulls and candles, iron cages and candle stands; the dead (skeletons,
+  stone: tiled floor, stone walls, pillars, coffins, bones, skulls and candles, iron cages and candle stands; the dead (skeletons, skeleton archers,
   skeleton mages, skeleton brutes, zombies, ghoul packs, ghosts and wraiths). The forest keeps woodland things (goblins, gnolls, orcs, wolves, stags).
 - **The crypt's dead lie on the floor** (skeletons as heaps of bones, zombies and ghouls where they fell; its ghosts and wraiths drift about instead) until you come within **9.5 m** of one, then the whole
   camp gets up (**1.5 s**, up to 0.45 s apart) before fighting. Lying or getting up, they can't be hit.
@@ -874,7 +874,7 @@ items and levels counted before achievements came in count towards them. Defined
 | The Sand Reaver | 1150 | 22 | 0.95 s | 60 | The desert's boss: quick, short wind-ups, often. Can't be interrupted |
 | The Rime Fiend | 1500 | 34 | 1.5 s | 60 | The snowfields' boss: the toughest, a wide, crushing blow. Can't be interrupted |
 | Chieftain's Guard | 480 | 18 | 1.2 s | 10 | Two rise with the Chieftain, either side of him (the other bosses bring two of their ground's toughest, with at least as much health). Can't be interrupted |
-| Skeleton Archer | 102 | 8 | 0.9 s | 2 | Keeps about 8 m away and fires crossbow bolts. Placed nowhere now (the crypt's skeletons are Rattlers, Warriors and Mages) |
+| Skeleton Archer | 102 | 8 | 0.9 s | 2 | Keeps about 8 m away and fires crossbow bolts |
 | Skeleton Mage | 135 | 16 | 1.1 s | 3 | Keeps about 9 m away and throws slow, heavy fireballs |
 
 - **Mob levels**, as in WoW. A camp's mobs are the band's bottom (your level and the difficulty's) near the start of the zone up to 4 above

@@ -162,8 +162,7 @@ const MODELS = {
       '2H_Ranged_Shoot', '2H_Ranged_Aiming', '1H_Ranged_Shoot', 'Blocking', 'Block_Hit', 'Dodge_Forward', 'Hit_A', 'Death_A', 'Cheer', 'Sit_Chair_Pose'],
   },
   // The crypt's skeletons, rebuilt WoW-style in Blender on the Skeletons pack's rig (scripts/blender/skeleton*.py): the
-  // bare Skeleton Rattler, the armoured Skeleton Warrior (also the Chieftain and his guards) and the Mage. The archer
-  // (placed nowhere now; Steve wanted three skeletons) is drawn as the Rattler with a crossbow.
+  // bare Skeleton Rattler, the armoured Skeleton Warrior (also the Chieftain and his guards), the Archer and the Mage.
   minion: {
     src: mob('skeleton'),
     clips: ['Idle_Combat', 'Running_C', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Hit_B', 'Death_C_Skeletons', 'Spawn_Ground_Skeletons', 'Skeletons_Inactive_Floor_Pose', 'Skeletons_Awaken_Floor'],
@@ -334,7 +333,7 @@ const MODELS = {
     src: mob('mage'), drop: ['Spellbook', 'Spellbook_open', '1H_Wand'],
     clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Spellcast_Raise', 'Spellcast_Long', 'Blocking', 'Block_Hit', 'Dodge_Forward', 'Hit_A', 'Death_A', 'Cheer'],
   },
-  archer: { src: mob('skeleton'), clips: ['Idle_Combat', 'Running_C', '1H_Ranged_Shoot', 'Hit_A', 'Death_C_Skeletons', 'Spawn_Ground_Skeletons', 'Skeletons_Inactive_Floor_Pose', 'Skeletons_Awaken_Floor'] },
+  archer: { src: mob('skeleton_archer'), clips: ['Idle_Combat', 'Running_C', '1H_Ranged_Shoot', 'Hit_A', 'Death_C_Skeletons', 'Spawn_Ground_Skeletons', 'Skeletons_Inactive_Floor_Pose', 'Skeletons_Awaken_Floor'] },
   skelmage: { src: mob('skeleton_mage'), clips: ['Idle_Combat', 'Running_C', 'Spellcast_Shoot', 'Hit_A', 'Death_C_Skeletons', 'Spawn_Ground_Skeletons', 'Skeletons_Inactive_Floor_Pose', 'Skeletons_Awaken_Floor'] },
   crossbow: { src: skelAsset('Skeleton_Crossbow'), clips: [] },
   staff: { src: skelAsset('Skeleton_Staff'), clips: [] },

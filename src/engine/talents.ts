@@ -223,7 +223,7 @@ export interface QuestDef {
   ground?: Ground; // a boss quest: whose ground he waits on (in his lair: the forest's ruins, or the far room of an area)
   need: number; chance: number; from: EnemyType[]; xp: number;
 }
-const SKELETONS: EnemyType[] = ['minion', 'skelmage', 'brute'];
+const SKELETONS: EnemyType[] = ['minion', 'archer', 'skelmage', 'brute'];
 export const QUESTS: QuestDef[] = [
   { id: 'bones', kind: 'collect', name: 'Rattling Bones', item: 'Skeleton bone', items: 'Skeleton bones', need: 10, chance: 0.65, from: SKELETONS, xp: 260 },
   { id: 'ears', kind: 'collect', name: 'Goblin Trophies', item: 'Goblin ear', items: 'Goblin ears', need: 12, chance: 0.45, from: ['goblin', 'goblincaster'], xp: 260 },
