@@ -762,3 +762,14 @@
 - The game's high camera foreshortens an upright neck: it was lengthened and the head drawn 1.42x to read. HEIGHT 2.3.
 - Palettes `strider-variant-a` (white, dark spots) and `-b` (rose, black casque) on the models branch, unwired. Brief and
   census: `mobs/strider/reference-brief.md` on models. No role variants in Classic (the rares are skins).
+
+## Harvest golems (2026-12-14)
+- `scripts/blender/harvestgolem.py <KayKit Adventurers dir> <out>` builds both golems: the Barbarian's rig and every
+  clip kept, all his meshes set aside, a new body of gnollkit parts (pot belly and chest in a patched burlap shirt, baggy
+  trousers, a stiff pointed shoulder yoke (`plate()`, also the hat brim), straw tufts, a rope noose, a sack head with a
+  brow and glowing eyes on `harvestgolem_glow`, iron gauntlets with three scythe claws each, iron clogs). ~7.5k tris.
+- Two GLBs from one build, each with its own atlas: `harvestgolem` (Haybound Thresher) and `harvestwatcher` (Haybound
+  Scarewatch, HEIGHT 2.9 vs 2.6). Palettes in PALETTES; harvestgolem-variant-a (reaper yellow) and -b (foe reaper
+  teal) are written for later. Attack clip Dualwield_Melee_Attack_Slice (both claws), walk Walking_A.
+- Wild plains camps, quests Rusted Cogs + Scrap the Scarecrows, achievements family 'golems'. A Westfall-style
+  farmstead landmark would suit them (not built).
