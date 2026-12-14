@@ -452,6 +452,11 @@
   flaps, so the coat's fur is painted (stretched noise baked in Cycles, frosted tips where it faces up). About 6,800
   triangles, one 512 px atlas. Black bear and white bear atlases (`bear-variant-a/b`) on the models branch, unwired.
   Brief and census: `mobs/bear/reference-brief.md` on the models branch. Extra: plagued bear.
+- Face (Steve: "more like the reference, especially around the brow"): a low flat wedge of a skull running into a long
+  muzzle, tan only on the snout; a heavy scowling brow (`bear_brow`, its own chain of blobs laid on the face by raycast,
+  so the skull's blobs can't smooth it away; low over the nose, rising outwards, thickest over the eyes); the eyes set
+  under it; ears set back with tan insides; snarl wrinkles across the bridge. (Ellipsoid rotations from
+  `rotation_difference` onto a near-opposite axis spin the other axes arbitrarily: build the frame by hand.)
 
 ## Devilsaur (2026-12-14)
 - **Tyrant Devilsaur** (the jungle, type id `trex` kept, HEIGHT 4.2): `scripts/blender/devilsaur.py`, raptor.py's
