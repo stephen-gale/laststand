@@ -250,6 +250,10 @@ const MODELS = {
   // long ears, violet skin and their kit (scripts/blender/nightelf.py, nightelf_druid.py).
   nightelf: { src: mob('nightelf'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Death_A'] },
   nightelfdruid: { src: mob('nightelfdruid'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  // Moonwood's furbolgs: hunched bear-folk on KayKit's Barbarian, a club for the Ravager, a totem staff with a green
+  // crystal for the Totemcaller (scripts/blender/furbolg.py builds both).
+  furbolg: { src: mob('furbolg'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  furbolgshaman: { src: mob('furbolgshaman'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // The crypt's and the haunted woods' dead: the zombie (Mouldering Dead), KayKit's Barbarian with the Knight's bare head,
   // rotted, and the Skeletons pack's shamble (scripts/blender/zombie.py); the ghoul (Gravegnaw Ghoul), the Barbarian
   // rebuilt gaunt and hunched with a head of his own, an underbite, long claws (scripts/blender/ghoul.py).

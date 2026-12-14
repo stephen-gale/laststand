@@ -276,12 +276,13 @@ const SAVANNA_TIERS: EnemyType[][][] = [
 
 // Moonwood (Steve, 2026-12-14: a zone of its own for the night elves, after WoW's Ashenvale and Darkshore): Nightwood
 // sentinel patrols, druid circles, and war bands of both, more and bigger further in; and its wildlife, each kind
-// on its own: deer (stags) in herds and foxes that leave you be until hit.
+// on its own: deer (stags) in herds and foxes that leave you be until hit; and furbolg dens (ravagers, a totemcaller
+// among the later ones), as the bear-folk of Classic Ashenvale.
 const MOONWOOD_TIERS: EnemyType[][][] = [
-  [['nightelf', 'nightelf'], ['nightelf', 'nightelf', 'nightelfdruid'], ['nightelfdruid', 'nightelfdruid'], ['stag', 'stag', 'stag'], ['fox', 'fox', 'fox'], ['nightelf', 'nightelf', 'nightelf']],
-  [['nightelf', 'nightelf', 'nightelf'], ['nightelf', 'nightelf', 'nightelfdruid'], ['nightelfdruid', 'nightelfdruid', 'nightelf'], ['stag', 'stag', 'stag'], ['fox', 'fox'], ['nightelfdruid', 'nightelfdruid', 'nightelfdruid']],
-  [['nightelf', 'nightelf', 'nightelf', 'nightelfdruid'], ['nightelf', 'nightelf', 'nightelf', 'nightelf'], ['nightelfdruid', 'nightelfdruid', 'nightelfdruid', 'nightelf'], ['stag', 'stag', 'stag', 'stag'], ['stag', 'stag', 'fox', 'fox']],
-  [['nightelf', 'nightelf', 'nightelf', 'nightelfdruid', 'nightelfdruid'], ['nightelf', 'nightelf', 'nightelf', 'nightelf', 'nightelf'], ['nightelfdruid', 'nightelfdruid', 'nightelfdruid', 'nightelf', 'nightelf'], ['stag', 'stag', 'stag', 'stag', 'stag'], ['nightelf', 'nightelf', 'nightelf', 'nightelfdruid']],
+  [['nightelf', 'nightelf'], ['nightelf', 'nightelf', 'nightelfdruid'], ['nightelfdruid', 'nightelfdruid'], ['stag', 'stag', 'stag'], ['fox', 'fox', 'fox'], ['nightelf', 'nightelf', 'nightelf'], ['furbolg', 'furbolg']],
+  [['nightelf', 'nightelf', 'nightelf'], ['nightelf', 'nightelf', 'nightelfdruid'], ['nightelfdruid', 'nightelfdruid', 'nightelf'], ['stag', 'stag', 'stag'], ['fox', 'fox'], ['nightelfdruid', 'nightelfdruid', 'nightelfdruid'], ['furbolg', 'furbolg', 'furbolgshaman']],
+  [['nightelf', 'nightelf', 'nightelf', 'nightelfdruid'], ['nightelf', 'nightelf', 'nightelf', 'nightelf'], ['nightelfdruid', 'nightelfdruid', 'nightelfdruid', 'nightelf'], ['stag', 'stag', 'stag', 'stag'], ['stag', 'stag', 'fox', 'fox'], ['furbolg', 'furbolg', 'furbolg', 'furbolgshaman']],
+  [['nightelf', 'nightelf', 'nightelf', 'nightelfdruid', 'nightelfdruid'], ['nightelf', 'nightelf', 'nightelf', 'nightelf', 'nightelf'], ['nightelfdruid', 'nightelfdruid', 'nightelfdruid', 'nightelf', 'nightelf'], ['stag', 'stag', 'stag', 'stag', 'stag'], ['nightelf', 'nightelf', 'nightelf', 'nightelfdruid'], ['furbolg', 'furbolg', 'furbolg', 'furbolgshaman', 'furbolgshaman']],
 ];
 
 // The pirate cove: corsair crews and finback gangs (a reef brute leading the later ones), the drowned (sailors and

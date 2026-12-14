@@ -387,6 +387,19 @@
   Heights: Rattler and Archer 1.91, Warrior 2.4, Mage 2.43 (its fire). Brief and census (47 wiki images):
   `mobs/skeleton/` on the models branch. Bonecaster, warlord, berserker, labourer and bone construct rows to do.
 
+## Furbolgs (2026-12-14)
+- **Furbolg Ravager** and **Furbolg Totemcaller** (`scripts/blender/furbolg.py`, one script, both GLBs): KayKit's
+  Barbarian (head, hat, cape, shield, mug and axes set aside; rig and clips kept), not slimmed; a bear's head of its
+  own (`Furbolg_Head`, a loft of rings, u back to nose; no `ground_head`, not in CHARACTERS), open jaw with fangs,
+  round ears, feather fans behind them, hump, claw necklace, green-teal loincloth, big tan paws with claws; arms
+  stretched (upperarm 1.1, lowerarm 1.2, hand 1.25) and hunched (spine 14°, chest 26°, head −44°) as the rest pose.
+  Parts named `FurbolgW_*` go only in the ravager, `FurbolgS_*` only in the totemcaller. The staff is built after the
+  hunch, along the slot direction that points up at Idle frame 10 (as the dwarf firebinder's). Spikes along the hump
+  read as a hedgehog: keep tufts lying down the arms.
+- Colour variants (Foulweald blue-grey, Blackwood black) as atlases on the models branch, not wired in (TINTS could).
+  Census and brief: `mobs/furbolg/reference-brief.md` on the models branch. Extras: pathfinder, den watcher, avenger,
+  mystic, chieftain.
+
 ## Open items and ideas
 - **Pirate cove**: built (2026-12-14). Its mobs are the Pirate Kit's own characters; they could be rebuilt WoW-style in Blender later.
 - **Demon area:** needs a pack. KayKit Series 5 (about $20, CC0, so allowed in the repo once bought) has a
