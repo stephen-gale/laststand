@@ -77,7 +77,7 @@ export interface State {
   phase: Phase; camps: CampState[];
   /** The character's level and XP (kept between runs), XP gained this run, its talents, and their effects added up
    *  with gear's. Then this run's kills, its quest and the Chieftain. */
-  level: number; xp: number; xpRun: number; runLevel: number; rageAbility: RageAbility; talents: Talents; gear: Effects; fx: Effects; kills: number;
+  level: number; xp: number; xpRun: number; difficulty: number; rageAbility: RageAbility; talents: Talents; gear: Effects; fx: Effects; kills: number;
   /** What's worn (armour, and each fighting style's weapons) and the style in use: switch any time. */
   kit: Kit; style: Style;
   cls: ClassId; // the class: the Knight, or the Archer (Auto Shot from range)

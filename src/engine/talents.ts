@@ -147,7 +147,7 @@ export const talentFx = (t: Talents, cls: ClassId = 'knight'): Effects =>
   addFx(...Object.entries(t).map(([id, r]) => { const d = talent(id, cls); return d ? Object.fromEntries(Object.entries(d.fx).map(([k, v]) => [k, v * r])) : {}; }));
 
 /** What the character brings into a run: level, XP, talents and gear's effects. */
-export interface Build { level: number; xp: number; runLevel?: number; rageAbility?: RageAbility; talents?: Talents; kit?: Kit; style?: Style; cls?: ClassId }
+export interface Build { level: number; xp: number; difficulty?: number; rageAbility?: RageAbility; talents?: Talents; kit?: Kit; style?: Style; cls?: ClassId }
 
 /** XP for each kill, and how much each character level takes. */
 export const XP: Record<EnemyType, number> = { goblin: 2, minion: 2, brute: 5, chieftain: 60, archer: 2, skelmage: 3, guard: 10, wolf: 2, hobgoblin: 5, rat: 1, spider: 4, wasp: 2, snake: 4, frog: 1, zombie: 3, bandit: 2, woodbandit: 2, ogre: 10, bat: 1, prickling: 1, thornhulk: 5, snowling: 1, icewolf: 2, raider: 2, yeti: 5, sporeking: 60, lich: 60, bogtyrant: 60, sandreaver: 60, rimefiend: 60, orc: 3, stag: 4, fox: 1, raptor: 2, ooze: 1, spikeooze: 2, mushnub: 1, mushbrute: 5, mirefin: 2, ghost: 2, wraith: 4, whelp: 3, drake: 5, golemling: 2, golem: 5, witch: 3, bull: 5, strider: 2, armabee: 2, tribal: 2, monkroose: 5, birb: 1, wyrm: 60, hag: 60, thunderhoof: 60, witchdoctor: 60, harpy: 2, velociraptor: 2, trex: 8, triceratops: 5, stegosaurus: 5, parasaurolophus: 2, apatosaurus: 10, corsair: 2, finback: 2, jawbrute: 5, drowned: 2, gunner: 3, tentacle: 4, redgale: 60, naga: 3, kobold: 2 }; // (little: the quest gives most of a run's XP)
@@ -162,12 +162,18 @@ export const xpToNext = (level: number) => EARLY_XP[level - 1] ?? Math.round(860
 /** Each level past the first also raises the character's attributes (BASE_STATS in loot.ts: +3 Strength, +2 Stamina,
  *  +1 Agility, +1 Spirit), which is +3% damage, +4 health, +0.4% crit and 3% faster health back. */
 
-/** Run levels: pick one on the home screen. Each is a band of mob levels starting at `RUN.level(N)` (so much harder
- *  than the last, with more XP and better greens), and opens once your character reaches that level: 1, 6, 12, 18, 24. */
-export const RUN = { max: 5, hp: 1.5, damage: 1.35, xp: 1.6, level: (n: number) => Math.max(1, 6 * (n - 1)) };
-export const runScale = (n: number) => ({ hp: Math.pow(RUN.hp, n - 1), damage: Math.pow(RUN.damage, n - 1), xp: Math.pow(RUN.xp, n - 1) });
+/** How a mob's health, damage and XP grow: ×1.5, ×1.35 and ×1.6 every six levels. */
+export const RUN = { hp: 1.5, damage: 1.35, xp: 1.6 };
+export const runScale = (n: number) => ({ hp: Math.pow(RUN.hp, n - 1), damage: Math.pow(RUN.damage, n - 1), xp: Math.pow(RUN.xp, n - 1) }); // (n steps of six levels, plus one)
+/** Difficulty (in Settings): the mobs scale with you. Their band of levels starts at your level plus the difficulty's
+ *  `off` (never below 1), worked out as each camp wakes, each boss rises and each quest is handed in, so levelling up
+ *  mid-run brings the world up with you. */
+export const DIFFICULTY = [{ name: 'Easy', off: -4 }, { name: 'Normal', off: -2 }, { name: 'Hard', off: 0 }] as const;
+export const NORMAL = 1;
+/** The bottom of the mobs' band for a character of `level` on `difficulty`. */
+export const mobBase = (level: number, difficulty: number) => Math.max(1, level + (DIFFICULTY[difficulty] ?? DIFFICULTY[NORMAL]).off);
 
-/** Mob levels, as in WoW. A run level's mobs span its band of levels: from the run level's own (1, 6, 12, 18, 24) for
+/** Mob levels, as in WoW. Mobs span a band of levels: from its bottom (`mobBase`) for
  *  camps near the start up to 4 above for the toughest (heavies one more, within the band); the Chieftain's guards are
  *  the band's top and he's one above it. A mob's health, damage and XP grow with its level (×1.5, ×1.35 and ×1.6 every
  *  six levels, the same as from one run level to the next), and the gap between its level and yours colours its level
@@ -184,7 +190,7 @@ const clamp = (v: number, [lo, hi]: readonly [number, number]) => Math.min(hi, M
 /** What your hits do to a mob of `mob` level (×), and what its hits do to you (×). */
 export const dealtBy = (mob: number, me: number) => clamp(Math.pow(MOB.step, me - mob), MOB.dealt);
 export const takenFrom = (mob: number, me: number) => clamp(Math.pow(MOB.step, mob - me), MOB.taken);
-/** Run I's mobs (levels 1–5) are gentler, to learn on: `EASY` of the health and damage. */
+/** Mobs of levels 1–5 are gentler, to learn on: `EASY` of the health and damage (and a new character's quests ask half). */
 export const EASY = { below: 6, hp: 0.7, damage: 0.7 };
 export const mobScale = (level: number) => { const easy = level < EASY.below; return { hp: MOB.hp * Math.pow(RUN.hp, (level - 1) / 6) * (easy ? EASY.hp : 1), damage: Math.pow(RUN.damage, (level - 1) / 6) * (easy ? EASY.damage : 1), xp: Math.pow(RUN.xp, (level - 1) / 6) }; };
 /** XP for a kill (or quest) of `mob` level: falling away fast below you (−12% a level, to a tenth) so lower runs
@@ -194,13 +200,11 @@ export const xpFor = (mob: number, me: number, quest = false) => {
   if (con(mob, me) === 'grey') return quest ? MOB.greyQuest : 0;
   return d < 0 ? Math.max(MOB.xpMin, 1 + MOB.xpDown * d) : Math.min(MOB.xpMax, 1 + MOB.xpUp * d);
 };
-/** A camp's mobs' level on run level `run` (heavies a level up), and the Chieftain's and his guards'. */
-export const campLevel = (run: number, tier: number, heavy = false) => RUN.level(run) + Math.min(MOB.band, Math.round(tier * MOB.band / 3) + (heavy ? 1 : 0));
-export const bossLevel = (run: number, guard = false) => RUN.level(run) + MOB.band + (guard ? 0 : 1);
-/** A quest's level: the middle of its run level's band. */
-export const questLevel = (run: number) => RUN.level(run) + MOB.band / 2;
-/** Whether run level `n` is open for a character of `level`: each opens at its level (6, 12, 18, 24), nothing else. */
-export const runOpen = (n: number, level: number) => n >= 1 && n <= RUN.max && level >= RUN.level(n);
+/** A camp's mobs' level from the band's bottom `base` (heavies a level up), and a boss's and his guards'. */
+export const campLevel = (base: number, tier: number, heavy = false) => base + Math.min(MOB.band, Math.round(tier * MOB.band / 3) + (heavy ? 1 : 0));
+export const bossLevel = (base: number, guard = false) => base + MOB.band + (guard ? 0 : 1);
+/** A quest's level: the middle of the band. */
+export const questLevel = (base: number) => base + MOB.band / 2;
 
 /** Quests: each run starts with one, to collect so many of something from one kind of mob (each kill of that kind has
  *  `chance` to give one). Finishing it gives a chunk of XP (`QUEST.xp`, × the run level's XP) and the Chieftain rises

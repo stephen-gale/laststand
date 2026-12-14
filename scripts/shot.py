@@ -43,7 +43,7 @@ with sync_playwright() as p:
     pg.click('#back')
     pg.evaluate('__char()'); pg.wait_for_timeout(700); pg.click('#talbtn'); pg.wait_for_timeout(700); pg.click('[data-tal="cruelty"]', force=True); pg.wait_for_timeout(450); pg.screenshot(path='shots/talents.png')
     pg.click('#back'); pg.wait_for_timeout(300); pg.click('#back'); pg.wait_for_timeout(300)  # (talents → character → home)
-    pg.click('#rlup'); pg.wait_for_timeout(450); pg.screenshot(path='shots/runlevel.png'); pg.click('#rldown')
+    pg.click('#hset'); pg.wait_for_timeout(400); pg.click('#sdiff'); pg.wait_for_timeout(300); pg.screenshot(path='shots/difficulty.png'); pg.click('#sdiff'); pg.click('#sdiff'); pg.click('#back'); pg.wait_for_timeout(300)
     pg.click('#hset'); pg.wait_for_timeout(450); pg.screenshot(path='shots/settings.png')
     pg.click('#sstats'); pg.wait_for_timeout(450); pg.screenshot(path='shots/stats.png'); pg.click('#tacct'); pg.wait_for_timeout(300); pg.screenshot(path='shots/stats-account.png'); pg.click('#back')
     pg.click('#scredits'); pg.wait_for_timeout(450); pg.screenshot(path='shots/credits.png'); pg.click('#back'); pg.click('#back')

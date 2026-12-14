@@ -11,16 +11,15 @@ stats. Everything is saved in the browser (`warrior-character`).
   quit). The first levels come quickly: **5, 14, 36, 50 and 650 XP** to reach levels 2 to 6 (about one camp to level 2,
   two more to 3, four to 4, five to 5). From level 6 a level takes `860 × 1.6^((level − 1) / 6)` XP, × (1 + 0.12 per level past
   11), rounded to 10 (1,380 at level 7, 1,640 at 11, 2,740 at 15, 4,610 at 20). A pair of quests (one of each
-  kind) at the run level meant for you gives about 580 × that run level's XP (260 + 200, the Chieftain 60, kills the
+  kind) at your level gives about 580 × the XP for mobs of that level (×1.6 every six levels) (260 + 200, the Chieftain 60, kills the
   rest; a boss quest gives 320), so a level is a grind of about **a pair and a half of quests up to level 11** (roughly two of the old runs),
   and more and more after.
 - **The ding:** each level heals you fully and raises your attributes: **+3 Strength, +2 Stamina, +1 Agility, +1
   Spirit** (from 20 / 20 / 15 / 15 at level 1; only what's above the level-1 values counts, the same as gear's
   points). That's +3% damage, +4 max health, +0.4% crit and 3% faster health back per level, plus a **talent point**. No menu: the fight carries on.
-- **Level power:** with that Strength, your damage grows **×1.5 every six levels** (the same as enemies' health from
-  one run level to the next), so at the level meant for a run level a fight takes the same number of hits whichever
-  run it is. A camp mob takes about **sixteen swings' worth** there (enemy health is doubled for the WoW-style fight:
-  fewer with abilities); a few only when you go back down a run level or two.
+- **Level power:** with that Strength, your damage grows **×1.5 every six levels** (the same as enemies' health over six levels), and the mobs' levels follow yours (the difficulty, below), so a fight
+  takes about the same number of hits at every level. A camp mob takes about **sixteen swings' worth** there (enemy health is doubled for the WoW-style fight:
+  fewer with abilities).
 - **Talents** (on the Character screen, under the inventory; the button appears at level 2): **one point per level up**, the first at level 2 (29 at level 30), spent in a tree of six rows of
   three (below); Reset is free.
   Talents are on the home screen and in the **pause menu**, so a point can be spent mid-run and works straight away
@@ -49,16 +48,19 @@ stats. Everything is saved in the browser (`warrior-character`).
   shields and two-handed weapons only: a one-handed weapon always goes into the inventory, so you choose main hand or
   off hand), otherwise into the inventory; with it full they're lost ("Bag full"; the summary says how many).
 
-## Run levels
-Shown in Roman numerals (Run II), so they're never confused with the character's level. Picked under New town
-with the arrows (shown once more than one is open); reaching the level that opens the next says so in the level-up banner ("Run II unlocked"). Each is a band of **mob levels** (Run I's mobs, levels 1–5, have 70% of the health and damage, to learn on) (Run I: 1–5, Run II: 6–10, III: 12–16, IV: 18–22, V: 24–28; shown under it,
-coloured by how the band's middle compares with your level) and drops better greens. Run level N (up to **5**) opens once your character reaches level
-its own lowest level, **6 × (N − 1)** (6, 12, 18, 24), and nothing else, so you move up only after a good deal of progress. You can always go back
-down.
+## Difficulty
+No run levels to pick: **the mobs scale with you**. The **Difficulty** (in Settings, per character; tap to go round
+**Easy**, **Normal**, **Hard**; Normal to start) sets the bottom of the mobs' band of levels (`mobBase` in
+`src/engine/talents.ts`): your level **−4** on Easy, **−2** on Normal, your own on Hard (never below 1). Camps run from
+there up to 4 above (by how far along the zone they are), a boss's guards 4 above and him 5; quests have the band's
+middle. It's worked out as each camp wakes, each boss rises and each quest is handed in, so levelling up mid-run
+brings the world up with you, and changing the difficulty mid-run takes from the next camp. Mobs of levels 1–5 have
+70% of the health and damage, and below level 6 quests ask half as many, to learn on. The pause menu shows the
+difficulty and the band ("Mobs level 8–12", coloured by how its middle compares with your level). Greens drop from
+the band's bottom up to five above it.
 
 ## A run
-- The home screen: **Play**, **Select character** and **Settings** (the run level switcher under Play once there's more
-  than one; the Character screen is in the pause menu).
+- The home screen: **Play**, **Select character** and **Settings** (the Character screen is in the pause menu).
 - You start in **your town**, by its flight master just inside the south gate, at full health, with your level, talents
   and gear; its name comes up. The town is kept from run to run; **New town**, under a divider at the foot of the
   flight master's list, asks "You will leave [the town] forever. Continue?" and, on Continue, lays out a new one and
@@ -70,7 +72,7 @@ down.
   **Complete Quest** for its XP and reward. The next quest then comes from **someone else**: one of six spots about
   the square where givers stand, picked at random from those no one's giving quests at (the others are just townsfolk
   till then). Hand them in one at a time or all together.
-  On Run I a quest asks half as many, rounded up. Each is picked at random from those some zone has enough of the
+  Below level 6 a quest asks half as many, rounded up. Each is picked at random from those some zone has enough of the
   right mobs for (at least 0.9 × need ÷ chance across its camps; cleared camps come back), never one another giver has
   or the one just handed in. **Each quest names its zone** (one of those with enough, at random; a boss's is his own
   ground), shown by its kind on its card and its banner ("Collect 5 wolf pelts · Wild Plains"; the made-up names mean nothing till you've been, so the flight master's list leads with the kind too, the name under it): **only kills in that zone count**
@@ -588,8 +590,7 @@ Spirit (regen) are the same for both.
 
 The Knight's gear: Greens (uncommon) and blues (rare) for now; no prefixes, epics or set bonuses yet. An item
 has a kind (an armour piece, a one-handed weapon, a shield or a two-handed weapon), an item level, a **class** by its
-item level, a base, and suffixes. Item levels follow the run level: run level 1 drops item levels 1–6, run level 2
-drops 7–12, and so on (`rollItem` in loot.ts).
+item level, a base, and suffixes. Item levels follow the mobs' band: from its bottom (your level − 2 on Normal) up to five above it, at most 30 (`rollItem` in loot.ts).
 
 **Slots:** six armour pieces (helm, shoulders, chest, gloves, leggings, boots), always worn, and the weapon slots of
 the three fighting styles: **main hand**, **off hand**, **shield** and **two-handed**. A one-handed weapon goes in
@@ -754,7 +755,7 @@ Stalker's pieces glow faintly. The Knight's helm is always closed and the Archer
 | Skeleton Archer | 102 | 8 | 0.9 s | 2 | Keeps about 8 m away and fires crossbow bolts |
 | Skeleton Mage | 135 | 16 | 1.1 s | 3 | Keeps about 9 m away and throws slow, heavy fireballs |
 
-- **Mob levels**, as in WoW. A camp's mobs are its run level's first level near the start of the map up to 4 above
+- **Mob levels**, as in WoW. A camp's mobs are the band's bottom (your level and the difficulty's) near the start of the zone up to 4 above
   for the toughest camps (heavies one more, within the band); a boss's escort are the band's top and he's one
   above it. Each level gives ×1.5 health, ×1.35 damage and ×1.6 XP every six levels. The level shows to the left of the
   health bar (always shown while it's up; a quest-yellow sword beside it marks the mobs the quest you're on asks for, or
@@ -769,9 +770,9 @@ Stalker's pieces glow faintly. The Knight's helm is always closed and the Archer
   | Red | 3–9 above | ×0.36–0.71 | ×1.4–2.8 | a little more (+5% a level, to ×1.3) |
   | Skull (no number) | 10+ above | ×0.25 | ×4 | — you won't live to see it |
 
-  With your level's power keeping pace (×1.5 damage every six levels), a fight at the level meant for a run level takes
-  the same hits whichever run it is, and two run levels down mobs fall in one or two. Camp mobs have three times the
-  health they had; the Chieftain and his guards twice. Quests have the level of the middle of their band, and their XP falls away the same way, so farming a lower run's quests isn't worth it (one run level down: well under half; two: a twentieth).
+  With your level's power keeping pace (×1.5 damage every six levels) and the mobs following your level, a fight takes
+  about the same hits at every level. Camp mobs have three times the health they had; the Chieftain and his guards
+  twice. Quests have the level of the middle of the band, and their XP falls away the same way.
 
 - At most **three** enemies attack at once; the rest circle, waiting their turn.
 - Every attack shows a red wedge on the ground where it will land.

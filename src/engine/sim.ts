@@ -5,7 +5,7 @@ import {
   ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, ATTACKERS, AWAKEN, CAMP, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
 } from './tuning';
 import type { Enemy, GameEvent, HitKind, Input, Player, Shot, State, Vec } from './types';
-import { MAX_LEVEL, QUEST, QUESTS, SHRINE, XP, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
+import { DIFFICULTY, EASY, NORMAL, mobBase, MAX_LEVEL, QUEST, QUESTS, SHRINE, XP, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
 import { LOOT, gearFxOf, kitOf, rollItem, stylesOf } from './loot';
 import { along, route } from './nav';
 import { GIVER_SPOTS, inTown } from './town';
@@ -37,10 +37,10 @@ export function newPlayer(at: Vec): Player {
 export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { level: 1, xp: 0 }): State {
   const cls = build.cls ?? build.kit?.cls ?? 'knight';
   const level = Math.max(1, Math.min(MAX_LEVEL, build.level)), z = zone(worldSeed), kit = build.kit ?? kitOf({}, cls), style = build.style && stylesOf(kit, level).includes(build.style) ? build.style : 'shield', gear = gearFxOf(kit, style);
-  const runLevel = Math.max(1, build.runLevel ?? 1), talents = validTalents(build.talents, level, cls);
+  const difficulty = DIFFICULTY[build.difficulty ?? NORMAL] ? build.difficulty ?? NORMAL : NORMAL, talents = validTalents(build.talents, level, cls);
   const s: State = { tick: 0, seed, worldSeed, townSeed: runSeed(worldSeed), shots: [], phase: 'fight', player: newPlayer(z.start), enemies: [], nextId: 1,
     camps: z.camps.map(c => ({ id: c.id, status: 'dormant', timer: 0 })),
-    level, xp: build.xp, xpRun: 0, runLevel, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, loot: [], found: [],
+    level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, loot: [], found: [],
     kills: 0, killsBy: {}, givers: [], quests: 0, boss: null,
     shrines: z.shrines.map(sh => ({ id: sh.id, kind: sh.kind, used: false })), buff: null, zapT: 0, place: z.kind === 'town' ? 'town' : null };
   s.player.hp = s.player.maxHp = mods(s).maxHp;
@@ -51,8 +51,10 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   return s;
 }
 
-/** A quest, with how many it needs: half on Run I (rounded up), to learn on. */
-export const questDef = (s: State, id: QuestId) => { const q = QUESTS.find(q => q.id === id)!; return s.runLevel === 1 ? { ...q, need: Math.ceil(q.need * QUEST.easy) } : q; };
+/** A quest, with how many it needs: half for a new character (below level 6, rounded up), to learn on. */
+export const questDef = (s: State, id: QuestId) => { const q = QUESTS.find(q => q.id === id)!; return s.level < EASY.below ? { ...q, need: Math.ceil(q.need * QUEST.easy) } : q; };
+/** The bottom of the mobs' band just now: your level and the difficulty's. */
+export const baseOf = (s: State) => mobBase(s.level, s.difficulty);
 
 /** A quest for a giver to offer, and the zone it sends you to: one with a zone that has enough of the right mobs for
  *  it (any of them, picked at random), none another giver has (nor `not`, the one just handed in), and a boss only if no
@@ -85,7 +87,7 @@ function talk(s: State, k: number, ev: GameEvent[]) {
 /** A quest handed in: its XP, its reward (flung from the giver, landing by you and coming to you a moment later; a
  *  blue now and then), and a new quest on offer from them. */
 function handIn(s: State, ev: GameEvent[], k: number) {
-  const g = s.givers[k], ql = questLevel(s.runLevel), q = questDef(s, g.quest), xp = Math.round(q.xp * mobScale(ql).xp * xpFor(ql, s.level, true));
+  const g = s.givers[k], ql = questLevel(baseOf(s)), q = questDef(s, g.quest), xp = Math.round(q.xp * mobScale(ql).xp * xpFor(ql, s.level, true));
   s.quests++;
   ev.push({ type: 'questDone', id: q.id, xp, giver: k });
   gainXp(s, xp, s.player.pos, ev, true);
@@ -137,7 +139,7 @@ function updateCave(s: State, ev: GameEvent[]) {
 function dropItem(s: State, at: Vec, ev: GameEvent[], blueChance = 0, clear = false) {
   let item, a: number, b: number;
   [b, s.seed] = rand(s.seed);
-  [item, s.seed] = rollItem(s.seed, s.runLevel, s.nextId++, b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight');
+  [item, s.seed] = rollItem(s.seed, baseOf(s), s.nextId++, b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight');
   [a, s.seed] = rand(s.seed);
   let pos = { x: at.x + Math.sin(a * 6.283) * 2.5, z: at.z + Math.cos(a * 6.283) * 2.5 };
   // `clear`: land it out of your reach (on the far side of the mob from you), so it's picked up by walking over it, not
@@ -202,14 +204,14 @@ function spawnBoss(s: State, ev: GameEvent[], ground: Ground) {
   const z = zone(s.worldSeed), { boss, escort } = BOSSES[ground], lair = z.lairs[ground]!;
   let at = { ...lair };
   for (let k = 0; k < 24 && !fits(z, at, ENEMIES[boss].radius); k++) at = { x: lair.x + Math.sin(k * 2.4) * (1 + k * 0.4), z: lair.z + Math.cos(k * 2.4) * (1 + k * 0.4) };
-  const d = ENEMIES[boss], level = bossLevel(s.runLevel), hp = Math.round(d.hp * mobScale(level).hp);
+  const d = ENEMIES[boss], level = bossLevel(baseOf(s)), hp = Math.round(d.hp * mobScale(level).hp);
   const id = s.nextId++;
   s.enemies.push({ id, type: boss, level, camp: 0, home: { ...at }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: Math.PI, hp, maxHp: hp,
     state: 'spawn', t: d.spawn, cd: 1, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
   s.boss = id;
   ev.push({ type: 'spawn', id }, { type: 'bossRises', id, pos: { ...at } });
   // His escort rises either side of him: two of his ground's toughest, as hardy as the Chieftain's guards.
-  const g = ENEMIES[escort], glevel = bossLevel(s.runLevel, true), ghp = Math.round(Math.max(g.hp, ENEMIES.guard.hp) * mobScale(glevel).hp);
+  const g = ENEMIES[escort], glevel = bossLevel(baseOf(s), true), ghp = Math.round(Math.max(g.hp, ENEMIES.guard.hp) * mobScale(glevel).hp);
   for (const side of [-1, 1]) {
     // Either side of him if there's room; in a narrow tunnel, in front of or behind him instead; never inside a wall.
     const tries = [[side * 2.6, 0.8], [side * 1.6, 0.6], [0, side * 2.4], [side * 1.2, side * 1.6], [0, side * 1.4]];
@@ -1153,7 +1155,7 @@ function updateCamps(s: State, ev: GameEvent[]) {
         let r: number; [r, s.seed] = rand(s.seed);
         const ring = isBoss(type) ? 0 : 2.4 + r * 1.2;
         const home = { x: def.x + Math.sin(a) * ring, z: def.z + Math.cos(a) * ring };
-        const d = ENEMIES[type], level = campLevel(s.runLevel, def.tier, !!d.poise), hp = Math.round(d.hp * mobScale(level).hp);
+        const d = ENEMIES[type], level = campLevel(baseOf(s), def.tier, !!d.poise), hp = Math.round(d.hp * mobScale(level).hp);
         s.enemies.push({ id: s.nextId++, type, level, camp: c.id, home: { ...home }, pos: { ...home }, knock: { x: 0, z: 0 }, facing: r * 6.28,
           hp, maxHp: hp, state: lying && type !== 'ghost' && type !== 'wraith' ? 'lying' : 'idle', t: 0, cd: 0.5 + r * 0.5, token: false, orbit: r < 0.5 ? -1 : 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
         // (No spawning in: the camp wakes out of sight, so they're simply standing there when you come into view.)

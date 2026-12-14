@@ -205,7 +205,7 @@ export const starterGear = (cls: ClassId = 'knight'): Partial<Record<GearSlot, I
  *  run level is meant for (run level 1: item levels 1–6, run level 2: 7–12…). Returns the item and the new seed. */
 /** `charLevel`: two-handed weapons only drop once you can use them (two-handed is learned at level 10). `cls`: whose
  *  run it is: most drops (LOOT.own) are made for that class, the rest for the other (findable, but not wearable). */
-export function rollItem(seed: number, run: number, id: number, rarity: Rarity = 'green', charLevel = 99, cls: ClassId = 'knight'): [Item, number] {
+export function rollItem(seed: number, base: number, id: number, rarity: Rarity = 'green', charLevel = 99, cls: ClassId = 'knight'): [Item, number] {
   let s = seed;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const pick = <T>(xs: T[]) => xs[Math.floor(r() * xs.length)];
@@ -213,7 +213,7 @@ export function rollItem(seed: number, run: number, id: number, rarity: Rarity =
   const drops = DROPS[forCls].filter(([k]) => (k !== 'two' || charLevel >= STYLE_LEVEL.two) && (k !== 'quiver' || charLevel >= QUIVER_LEVEL));
   let w = r() * drops.reduce((a, [, x]) => a + x, 0), kind: ItemKind = 'head';
   for (const [k, x] of drops) { if ((w -= x) < 0) { kind = k; break; } }
-  const level = Math.min(30, Math.max(1, 6 * (run - 1)) + Math.floor(r() * 6)); // (from the run level's lowest: RUN.level)
+  const level = Math.min(30, Math.max(1, base) + Math.floor(r() * 6)); // (from the bottom of the mobs' band: mobBase)
   const mine = (xs: WeaponType[]) => xs.filter(x => CLASS_GEAR[forCls].weapons.includes(x));
   const weapon = kind === 'one' ? pick(mine(ONE_TYPES)) : kind === 'two' ? pick(TWO_TYPES) : kind === 'ranged' ? pick(RANGED_TYPES) : undefined;
   const material: ArmourType | undefined = ARMOUR_KINDS.includes(kind) ? ARMOUR_OF[forCls] : undefined;

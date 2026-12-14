@@ -5,7 +5,7 @@ repo, so progress survives a cleared browser and moves between devices, a run in
 
 | What | Browser key | Code |
 |---|---|---|
-| The character: its name and class (Knight or Archer; a new one is stored as just `{ cls, name }` till first loaded), level, XP, talents, gear worn, bag, run level, rage ability, the upgrade dot, their town's seed (`townSeed`) | `warrior-character` | `src/ui/profile.ts` |
+| The character: its name and class (Knight or Archer; a new one is stored as just `{ cls, name }` till first loaded), level, XP, talents, gear worn, bag, difficulty, rage ability, the upgrade dot, their town's seed (`townSeed`) | `warrior-character` | `src/ui/profile.ts` |
 | The camera: behind him or top-down (Settings → Camera) | `warrior-camera` | `src/main.ts` |
 | Camera zoom, 70–160%, more is closer (Settings → Zoom) | `warrior-zoom` | `src/main.ts` |
 | Mini map: turns, or north up (Settings → Mini map) | `warrior-mapnorth` | `src/main.ts` |
@@ -42,7 +42,7 @@ repo, so progress survives a cleared browser and moves between devices, a run in
 - Saves go to **`progress.json` on the `saves` branch** (created from `main` the first time), one bundle of the three
   saves above plus the save counter. The `saves` branch never deploys.
 - **Uploads**: when you pause or leave the app, finish a quest or a run, and a few seconds after the character changes
-  (talents, gear, run level); nothing is sent if nothing has changed. Settings → Cloud save also has **Save now**.
+  (talents, gear, difficulty); nothing is sent if nothing has changed. Settings → Cloud save also has **Save now**.
   Uploads go one at a time; each write remembers the file's new version (sha), and on a conflict it re-reads and
   retries up to 3 times.
 - **Loading**: when the game opens it loads GitHub's copy if that has been saved more times than this device's (the

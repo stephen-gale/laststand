@@ -1,8 +1,8 @@
 import type { RageAbility } from '../engine/tuning';
 // The character, kept between runs in the browser: level and XP, talents, gear worn and the bag (items go in as
-// they're picked up), the run level picked and the best run level completed.
+// they're picked up), and the difficulty picked.
 import { GEAR_SLOTS, kitOf, starterGear, slotsFor, upgradeItem, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from '../engine/loot';
-import { MAX_LEVEL, RUN, runOpen, validTalents, type Build, type Talents } from '../engine/talents';
+import { DIFFICULTY, MAX_LEVEL, NORMAL, validTalents, type Build, type Talents } from '../engine/talents';
 import type { State } from '../engine/types';
 import { markSaved } from './cloud';
 
@@ -13,7 +13,8 @@ export interface Profile {
   cls: ClassId; // Knight or Archer (characters from before classes are Knights)
   level: number; xp: number; talents: Talents;
   worn: Partial<Record<GearSlot, Item>>; bag: Item[]; nextItem: number;
-  runLevel: number; bestRun?: number; // (no longer used: run levels open by character level)
+  runLevel?: number; bestRun?: number; // (no longer used: run levels gave way to the difficulty)
+  difficulty?: number; // Easy, Normal or Hard (DIFFICULTY's index; Settings): how far the mobs' levels sit from yours
   rageAbility?: RageAbility; // which rage ability sits in the fourth slot (Whirlwind, the only one for now)
   upgrade?: boolean; // an item better than what's worn has gone in the bag since the Character screen was last open (the dot)
   style?: Style; // the fighting style last used (a run starts in it if its weapons are still worn)
@@ -35,7 +36,7 @@ export const cleanName = (s: string) => s.replace(/\s+/g, ' ').trim().slice(0, N
 /** What a character's called (one from before names: their class). */
 export const nameOf = (p: { name?: string | null; cls: ClassId }) => p.name?.trim() || (p.cls === 'archer' ? 'Archer' : 'Knight');
 
-const fresh = (cls: ClassId = 'knight'): Profile => ({ cls, level: 1, xp: 0, talents: {}, worn: starterGear(cls), bag: [], nextItem: 3, runLevel: 1 }); // (a poor sword and shield, or dagger and bow)
+const fresh = (cls: ClassId = 'knight'): Profile => ({ cls, level: 1, xp: 0, talents: {}, worn: starterGear(cls), bag: [], nextItem: 3, difficulty: NORMAL }); // (a poor sword and shield, or dagger and bow)
 
 export function loadProfile(): Profile {
   try {
@@ -43,7 +44,7 @@ export function loadProfile(): Profile {
     const p = { ...fresh(cls), ...stored, cls } as Profile; // (a new character is stored as just its class: roster.ts)
     p.level = Math.max(1, Math.min(MAX_LEVEL, p.level));
     p.talents = validTalents(p.talents, p.level, p.cls);
-    if (!runOpen(p.runLevel, p.level)) p.runLevel = 1;
+    if (!DIFFICULTY[p.difficulty ?? -1]) p.difficulty = NORMAL;
     // Gear from before plate: the weapon slot is the main hand, and every item in today's terms.
     const worn = p.worn as Record<string, unknown>, out: Profile['worn'] = {};
     for (const [k, v] of Object.entries(worn)) { const it = upgradeItem(v as Record<string, unknown>); const slot = (k === 'weapon' ? 'main' : k) as GearSlot; if (it && GEAR_SLOTS.includes(slot) && slotsFor(it.kind).includes(slot)) out[slot] = it; }
@@ -60,7 +61,7 @@ export function saveProfile(p: Profile) {
 export const worn = (p: Profile) => GEAR_SLOTS.map(s => p.worn[s]).filter((x): x is Item => !!x);
 
 /** What the character takes into a run. */
-export const buildOf = (p: Profile): Build => ({ cls: p.cls, level: p.level, xp: p.xp, runLevel: p.runLevel, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level), style: p.style }); // (newGame keeps it to the abilities you can use)
+export const buildOf = (p: Profile): Build => ({ cls: p.cls, level: p.level, xp: p.xp, difficulty: p.difficulty, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level), style: p.style }); // (newGame keeps it to the abilities you can use)
 
 /** An item picked up (straight away, mid-run): armour, a shield, a two-handed or a ranged weapon goes on if its slot is
  *  empty and the class can use it; a one-handed weapon never does (main hand or off hand is yours to choose), so it,
@@ -132,9 +133,4 @@ export function sellAll(p: Profile): number {
   return before - p.bag.length;
 }
 
-/** The next run level, and the character level that opens it (for the home screen). */
-export function nextRun(p: Profile): { n: number; level: number } | null {
-  const n = p.runLevel + 1;
-  if (n > RUN.max) return null;
-  return { n, level: RUN.level(n) };
-}
+
