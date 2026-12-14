@@ -848,6 +848,17 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
 - Model: scripts/blender/kodo.py on Quaternius's Bull.gltf (models branch animals/glTF), the bear's method: bull mesh set aside, body grown from metaballs round the bones, voxel remesh, bone heat. The body is let down 0.3 and the legs bent back onto their feet (a small CCD solve in the script); the neck dropped and the tail moved down and swung back, all applied as the rest. The skull blobs belong to the body's own metaball family so the head is one skin with the body; jaw, mouth and tongue are rigid on Head. Hide painted from baked Voronoi cells (plates), normal Z (saddle, belly) and noise. Sources and renders: models branch mobs/kodo.
 - Census and brief: mobs/kodo/reference-brief.md. Extras on the list: Kodo (pack) and Kodo (war), and the matriarch/ancient drawn bigger.
 
+## Owls (2026-12-14)
+- `owl` (Gloamfeather Owl) and `screecher` (Gloamfeather Screecher = TINTS of owl with owl-screecher.webp, HEIGHT 2.7 vs
+  2.0, poise) in Moonwood parliaments; quests `owlplumes` (Gloamfeather Plumes) and `chiefOwls` (Hush the Night);
+  achievements 'beasts'.
+- scripts/blender/owl.py: the vulture's bird rig (short neck, hips/chest, two tail bones, four-bone legs, three-bone
+  wings) and its five clips (Idle hover with the head turning and cocking, Fly, Rake at 55%, Hit, Death), the gryphon's
+  metaball skin (bone heat weights) with plumes laid on it by ray casts (crown, breast, facial ruff, white brows/ear
+  tufts, whiskers), a metaball bill, eyes as glowing spheres (`owl_glow`). ~12.4k tris, one 512 px atlas, 128 colours.
+- Palettes on one layout: owl (grey-violet), owl-screecher (snowy), owl-variant-a (tawny), owl-variant-b (forest green);
+  a and b on the models branch mobs/owl, unwired. Brief and census: mobs/owl/reference-brief.md on models.
+
 ## Mountain giants (2026-12-14)
 - **Rimrock Giant** (type `giant`, `scripts/blender/giant.py` on `elemkit.py`): KayKit Barbarian rig (arms widened and
   lengthened as the elementals'), spine and chest bent forward and the head tipped back, applied as the rest pose so
