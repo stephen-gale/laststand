@@ -10,6 +10,7 @@ import type { EnemyType } from './tuning';
 import type { Vec } from './types';
 import { SETTLEMENT, TOWN, TOWN_SCALE, gateAt, inTown, layTown, type Side, type Town } from './town';
 import { namer } from './names';
+import { placeMarks, type Mark } from './landmarks';
 
 /** Which stretch of forest a point is in (its index in zone.woods), by its chunk. */
 export function woodAt(z: Zone, p: Vec): number {
@@ -75,6 +76,8 @@ export interface Zone {
   ridges: { a: Vec; b: Vec; pts: Vec[]; gap: boolean }[]; // pts: the ridge as it wanders (a to b)
   sites: Site[];
   siteCells: Map<string, Prop[]>;
+  /** A wild zone's landmarks (landmarks.ts), and the cells of their ground, which its own scattered scenery leaves to them. */
+  marks?: Mark[]; siteClear?: Set<string>;
 }
 
 /** The areas (the cave, the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild
@@ -277,12 +280,13 @@ const SAVANNA_TIERS: EnemyType[][][] = [
 // Moonwood (Steve, 2026-12-14: a zone of its own for the night elves, after WoW's Ashenvale and Darkshore): Nightwood
 // sentinel patrols, druid circles, and war bands of both, more and bigger further in; and its wildlife, each kind
 // on its own: deer (stags) in herds and foxes that leave you be until hit; and furbolg dens (ravagers, a totemcaller
-// among the later ones), as the bear-folk of Classic Ashenvale.
+// among the later ones), as the bear-folk of Classic Ashenvale; and Shadehorn satyr covens (ravagers, then nightstalkers
+// and hellcallers), as Classic Ashenvale's demon-corrupted satyrs.
 const MOONWOOD_TIERS: EnemyType[][][] = [
-  [['nightelf', 'nightelf'], ['nightelf', 'nightelf', 'nightelfdruid'], ['nightelfdruid', 'nightelfdruid'], ['stag', 'stag', 'stag'], ['fox', 'fox', 'fox'], ['nightelf', 'nightelf', 'nightelf'], ['furbolg', 'furbolg'], ['spiderlurker', 'spiderlurker']],
-  [['nightelf', 'nightelf', 'nightelf'], ['nightelf', 'nightelf', 'nightelfdruid'], ['nightelfdruid', 'nightelfdruid', 'nightelf'], ['stag', 'stag', 'stag'], ['fox', 'fox'], ['nightelfdruid', 'nightelfdruid', 'nightelfdruid'], ['furbolg', 'furbolg', 'furbolgshaman'], ['spiderlurker', 'spiderlurker', 'spiderlurker']],
-  [['nightelf', 'nightelf', 'nightelf', 'nightelfdruid'], ['nightelf', 'nightelf', 'nightelf', 'nightelf'], ['nightelfdruid', 'nightelfdruid', 'nightelfdruid', 'nightelf'], ['stag', 'stag', 'stag', 'stag'], ['stag', 'stag', 'fox', 'fox'], ['furbolg', 'furbolg', 'furbolg', 'furbolgshaman'], ['spiderlurker', 'spiderlurker', 'spiderlurker', 'spiderlurker']],
-  [['nightelf', 'nightelf', 'nightelf', 'nightelfdruid', 'nightelfdruid'], ['nightelf', 'nightelf', 'nightelf', 'nightelf', 'nightelf'], ['nightelfdruid', 'nightelfdruid', 'nightelfdruid', 'nightelf', 'nightelf'], ['stag', 'stag', 'stag', 'stag', 'stag'], ['nightelf', 'nightelf', 'nightelf', 'nightelfdruid'], ['furbolg', 'furbolg', 'furbolg', 'furbolgshaman', 'furbolgshaman'], ['spiderlurker', 'spiderlurker', 'spiderlurker', 'spiderlurker', 'spiderlurker']],
+  [['nightelf', 'nightelf'], ['nightelf', 'nightelf', 'nightelfdruid'], ['nightelfdruid', 'nightelfdruid'], ['stag', 'stag', 'stag'], ['fox', 'fox', 'fox'], ['nightelf', 'nightelf', 'nightelf'], ['furbolg', 'furbolg'], ['spiderlurker', 'spiderlurker'], ['satyr', 'satyr']],
+  [['nightelf', 'nightelf', 'nightelf'], ['nightelf', 'nightelf', 'nightelfdruid'], ['nightelfdruid', 'nightelfdruid', 'nightelf'], ['stag', 'stag', 'stag'], ['fox', 'fox'], ['nightelfdruid', 'nightelfdruid', 'nightelfdruid'], ['furbolg', 'furbolg', 'furbolgshaman'], ['spiderlurker', 'spiderlurker', 'spiderlurker'], ['satyr', 'satyr', 'satyrcaster']],
+  [['nightelf', 'nightelf', 'nightelf', 'nightelfdruid'], ['nightelf', 'nightelf', 'nightelf', 'nightelf'], ['nightelfdruid', 'nightelfdruid', 'nightelfdruid', 'nightelf'], ['stag', 'stag', 'stag', 'stag'], ['stag', 'stag', 'fox', 'fox'], ['furbolg', 'furbolg', 'furbolg', 'furbolgshaman'], ['spiderlurker', 'spiderlurker', 'spiderlurker', 'spiderlurker'], ['satyr', 'satyrrogue', 'satyrrogue', 'satyrcaster']],
+  [['nightelf', 'nightelf', 'nightelf', 'nightelfdruid', 'nightelfdruid'], ['nightelf', 'nightelf', 'nightelf', 'nightelf', 'nightelf'], ['nightelfdruid', 'nightelfdruid', 'nightelfdruid', 'nightelf', 'nightelf'], ['stag', 'stag', 'stag', 'stag', 'stag'], ['nightelf', 'nightelf', 'nightelf', 'nightelfdruid'], ['furbolg', 'furbolg', 'furbolg', 'furbolgshaman', 'furbolgshaman'], ['spiderlurker', 'spiderlurker', 'spiderlurker', 'spiderlurker', 'spiderlurker'], ['satyr', 'satyr', 'satyrrogue', 'satyrcaster', 'satyrcaster']],
 ];
 
 // The pirate cove: corsair crews and finback gangs (a reef brute leading the later ones), the drowned (sailors and
@@ -577,12 +581,13 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
   }
   const siteCells = new Map<string, Prop[]>();
   if (kind === 'cove') coveDressing(r, cave, camps, lair, siteCells);
+  const siteClear = new Set<string>(), marks = placeMarks(seed, kind, cave, camps, [lair, cave.start, ...shrines], siteCells, siteClear);
   cave.name = namer(r)(kind);
   // The settlement where you land (its gate on the north, toward the rest), the flight master inside.
   const town = layTown(r, laid.yard, [{ side: 'n', toward: laid.gateTo }], SETTLEMENT.wide, SETTLEMENT.deep, 'settlement');
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill(kind));
   return { kind, name: cave.name, start: { ...town.flight.land }, flight: town.flight, paths: town.streets.map(([a, b]) => [a, b]), camps, ruins: { x: 1e5, z: 1e5, r: 0 }, shrines, dungeons: [cave], startIn: kind, town,
-    townCells: cellsOf(town), woods: [], lairs: { [kind]: lair }, woodOf: new Map(), chunks, ridges: [], sites: [], siteCells };
+    townCells: cellsOf(town), woods: [], lairs: { [kind]: lair }, woodOf: new Map(), chunks, ridges: [], sites: [], siteCells, marks, siteClear };
 }
 
 /** A town's pieces, by cell. */
@@ -970,7 +975,8 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
   // The city or settlement (and a strip round its walls): its own pieces only.
   if (z.town && inTown(z.town, { x: x0 + CELL / 2, z: z0 + CELL / 2 }, 3)) { const c = z.townCells.get(`${cx},${cz}`) ?? []; propCache.set(key, c); return c; }
   if (dungeonAt(z, { x: x0 + CELL / 2, z: z0 + CELL / 2 })) {
-    const c = [...caveProps(z, cx, cz, rnd), ...(z.siteCells.get(`${cx},${cz}`) ?? [])]; propCache.set(key, c); return c;
+    const k = `${cx},${cz}`, mark = z.siteClear?.has(k) && dungeonAt(z, { x: x0 + 2, z: z0 + 2 })!.open.has(k); // (a landmark's ground: its pieces only)
+    const c = [...(mark ? [] : caveProps(z, cx, cz, rnd)), ...(z.siteCells.get(k) ?? [])]; propCache.set(key, c); return c;
   }
   const p = { x: x0 + CELL / 2 + (rnd() - 0.5) * CELL * 0.7, z: z0 + CELL / 2 + (rnd() - 0.5) * CELL * 0.7 };
   const rot = rnd() * Math.PI * 2;
@@ -1319,8 +1325,8 @@ function snowProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
 const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'savanna' | 'moonwood', { low: [string, number][]; side: [string, number][]; tall: [string, number][]; solid: [string, number][]; dress: [string, number][]; dressing: number }> = {
   peaks: {
     low: [['rock_a', 1.6], ['rock_c', 1.5], ['rock_e', 1.6], ['f_rock_3_a', 0.9]], side: [['rock_a', 3.2], ['rock_b', 3.4], ['rock_d', 3.2]],
-    tall: [['rock_a', 5.5], ['rock_b', 6], ['rock_c', 6], ['rock_d', 5.5], ['mountain', 2.4]], solid: [['rock_b', 3.6], ['rock_d', 3.4], ['un_dead_1', 2]],
-    dress: [['hw_bone_a', HW], ['hw_ribcage', HW * 1.2], ['hw_skull', HW], ['rb_stone_s', RB * 0.8], ['rb_stone_l', RB * 0.7], ['f_rock_2_a', FOREST * 1.6], ['f_rock_2_c', FOREST * 1.6], ['un_dead_2', 1.5]], dressing: 0.3,
+    tall: [['rock_a', 5.5], ['rock_b', 6], ['rock_c', 6], ['rock_d', 5.5], ['mountain', 2.4], ['lm_basalt', 1.3], ['lm_obsidian_a', 1.2]], solid: [['rock_b', 3.6], ['rock_d', 3.4], ['un_dead_1', 2], ['lm_obsidian_a', 0.8], ['lm_obsidian_b', 0.8], ['lm_basalt', 0.7]],
+    dress: [['hw_bone_a', HW], ['hw_ribcage', HW * 1.2], ['hw_skull', HW], ['rb_stone_s', RB * 0.8], ['rb_stone_l', RB * 0.7], ['f_rock_2_a', FOREST * 1.6], ['f_rock_2_c', FOREST * 1.6], ['un_dead_2', 1.5], ['lm_obsidian_b', 0.45]], dressing: 0.3,
   },
   haunted: {
     low: [['hw_dead_s', HW * 1.3], ['hw_fence_broken', HW * 1.2], ['f_bush_1_a', FOREST * 1.3]], side: [['hw_dead_m', HW * 1.5], ['hw_pine_o', HW * 1.6], ['un_dead_1', 2]],
@@ -1340,7 +1346,7 @@ const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'savanna
   cove: {
     low: [['pk_rock_1', 3], ['pk_rock_3', 3], ['pk_rock_4', 2.6], ['pk_palm_2', 1.4]], side: [['pk_palm_1', 2], ['pk_palm_2', 2.2], ['pk_rock_2', 3.4], ['pk_palm_3', 2.2]],
     tall: [['pk_palm_1', 2.4], ['pk_palm_3', 2.6], ['pk_cliff_2', 0.9], ['pk_cliff_3', 0.9], ['pk_cliff_4', 0.9], ['pk_palm_1', 2.2]], solid: [['pk_bones', 1.1], ['pk_skulls', 0.75], ['pk_rock_2', 3.6], ['pk_palm_1', 2.3]],
-    dress: [['pk_barrel', 1.3], ['pk_chest', 1.2], ['pk_bucket', 1.2], ['pk_bomb', 1.3], ['pk_cannonball', 1.3], ['pk_anchor', 1.8], ['pk_skull', 1.2], ['pk_rock_5', 2.2], ['pk_rock_3', 1.6], ['pk_palm_2', 1.2]], dressing: 0.22,
+    dress: [['pk_barrel', 1.3], ['pk_chest', 1.2], ['pk_bucket', 1.2], ['pk_bomb', 1.3], ['pk_cannonball', 1.3], ['pk_anchor', 1.8], ['pk_skull', 1.2], ['pk_rock_5', 2.2], ['pk_rock_3', 1.6], ['pk_palm_2', 1.2], ['lm_driftwood', 1], ['lm_driftwood', 1.2], ['lm_seaweed', 1], ['lm_crabpot', 1]], dressing: 0.3,
   },
   savanna: {
     low: [['sv_rock_a', 2.8], ['sv_rock_c', 2.4], ['sv_rock_e', 2.6], ['sv_rock_b', 2.4]], side: [['sv_rock_b', 3.4], ['sv_rock_d', 3.4], ['sv_rock_e', 3], ['sv_rock_c', 3.2]],
@@ -1384,7 +1390,7 @@ function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
   const c = { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL };
   if (W.solid.length && rnd() < 0.035 && dg.mouths.every(m => Math.hypot(m.at.x - c.x, m.at.z - c.z) > 14)) {
     const [kind, scale] = pick(rnd(), W.solid);
-    out.push({ kind, x: c.x, z: c.z, rot: rnd() * 6.28, scale: scale * (0.9 + rnd() * 0.2), r: kind.startsWith('rock') ? 1.6 : 0.7 });
+    out.push({ kind, x: c.x, z: c.z, rot: rnd() * 6.28, scale: scale * (0.9 + rnd() * 0.2), r: kind.startsWith('rock') ? 1.6 : kind.startsWith('lm_') ? 1.2 : 0.7 });
     return out;
   }
   if (rnd() < W.dressing) put(pick(rnd(), W.dress), 0.9 + rnd() * 0.2, 0.8);
