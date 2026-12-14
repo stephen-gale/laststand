@@ -227,9 +227,9 @@ for k in range(9):
     f = 0.185 - 0.05 * t * t
     z = -0.105 + 0.045 * t * t
     if k in (0, 8): continue
-    ball(face, S_GUM, hp(x, f - 0.008, z), (0.026, 0.02, 0.04), HB, rings=3, sides=6)
-    tube(face, S_TOOTH, [hp(x, f + 0.006, z + 0.032), hp(x, f + 0.01, z + 0.003)], [0.02, 0.018], HB, sides=4)
-    tube(face, S_TOOTH, [hp(x, f + 0.006, z - 0.03), hp(x, f + 0.01, z - 0.007)], [0.016, 0.014], HB, sides=4)
+    ball(face, S_GUM, hp(x, f - 0.008, z), (0.026, 0.02, 0.034), HB, rings=3, sides=6)
+    tube(face, S_TOOTH, [hp(x, f + 0.006, z + 0.026), hp(x, f + 0.01, z + 0.003)], [0.016, 0.014], HB, sides=4)
+    tube(face, S_TOOTH, [hp(x, f + 0.006, z - 0.025), hp(x, f + 0.01, z - 0.007)], [0.014, 0.012], HB, sides=4)
 for s in (1, -1):  # (the cheeks bunched up over the grin's corners)
     ball(face, S_SKIN, hp(s * 0.12, 0.1, -0.02), (0.05, 0.045, 0.04), HB, rings=4, sides=8)
 # A small, pointed chin under the grin.
@@ -239,9 +239,9 @@ face.build(smooth=True)
 # Ears: huge, long and pointed, swept out sideways and a little up and back, thick; the inside a darker pinkish skin.
 ears = Part('Goblin_Ears_L')
 ER = H0 + V(0.17, 0.02, 0.05)
-blade_geo(ears, S_SKIN, tuple(ER), V(1, 0.3, 0.32), V(0, -0.35, 1), 0.5, 0.24, t=0.05, bones=HB, bend=V(0.0, 0.03, 0.06),
+blade_geo(ears, S_SKIN, tuple(ER), V(1, 0.35, 0.62), V(0, -0.45, 1), 0.5, 0.24, t=0.05, bones=HB, bend=V(0.0, 0.03, 0.06),
           profile=(1.0, 1.0, 0.7, 0.35, 0.0))
-blade_geo(ears, S_EARIN, tuple(ER + V(0.01, -0.024, 0.0)), V(1, 0.3, 0.32), V(0, -0.35, 1), 0.4, 0.16, t=0.03, bones=HB, bend=V(0.0, 0.02, 0.05),
+blade_geo(ears, S_EARIN, tuple(ER + V(0.01, -0.024, 0.0)), V(1, 0.35, 0.62), V(0, -0.45, 1), 0.4, 0.16, t=0.03, bones=HB, bend=V(0.0, 0.02, 0.05),
           profile=(1.0, 1.0, 0.65, 0.3, 0.0))
 ears.build(); ears.build(mirror=True)
 

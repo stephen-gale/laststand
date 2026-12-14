@@ -219,6 +219,31 @@
   (shared IK keying), so the caster keys Spellcast_Shoot too.
 - Still to do (mobs.csv rows): the archer, the mauler (helmed, heavy red plate, warhammer) and the khan (elite).
 
+## Ogre (2026-12-14)
+- **The Ogre Bruiser and Ogre Twinmage** (`scripts/blender/ogre.py`, one build writing `ogre.glb` and `ogremage.glb`, as the
+  trolls): KayKit's Barbarian (head, hat, cape, shield, mug and axes set aside), his own body blown up round its bones
+  (`inflate`; the tunic's fur hem cut off) so the joints still bend, then new bulk over it (belly, chest, hump, shoulders,
+  forearms, fists, thighs, feet), a small head of his own (no `ground_head`; not in CHARACTERS), striped cloth bracers
+  and a loincloth; hunched (spine 8°, chest 16°, head −24°) as the rest pose. Not slimmed: the bulk is the point. Each
+  role exports with its own atlas (the bruiser tan-gold and blue, the twinmage blue and crimson); two colour variants
+  (`ogre-variant-a` bone-white and red, `-b` red and charcoal) written for later (TINTS candidates). The twinmage casts
+  `fireball` (`Spellcast_Shoot`); both walk (`Walking_A`). Reference brief and census (82 named ogres): `mobs/ogre/` on
+  the models branch. Shaman, warlock, lord, Gordok guard and king rows still to do.
+
+## Goblin (2026-12-14)
+- **The Goblin Prospector** (`scripts/blender/goblin.py`): KayKit's Barbarian (strap, belt, bracers kept), slimmed past
+  S3 (`slim_body` with torso 0.6/0.68, limbs 0.6), arms stretched (upper 1.16, lower 1.2) and hands and boots grown,
+  then a head of his own (a loft: no `ground_head`, not in CHARACTERS): huge sideways ears, a long hooked nose, a wide
+  grin of square teeth, a small chin, a heavy brow, a black topknot in a brass ring; striped shoulder rolls; a pickaxe.
+  Hunched (spine 16°, chest 14°, head −26°) as the rest pose, with `keep_rest` so the variants build upright.
+- **Goblin Firebrand** (`goblin_caster.py`, on goblin.blend): rust-orange vest, goggles, a satchel of bombs and a
+  fireball on his right hand (`goblin_glow`, `goblin_core_glow`); the `fireball` shot. **Goblin Bruiser**
+  (`goblin_bruiser.py`): spiked pauldrons, breastplate, collar, spiked mace and buckler; the old `hobgoblin` type keeps
+  its id and stats (saves, quests) but is drawn as the bruiser. `gnollkit.open_parent` now takes the rig and material
+  names, so any family can layer variants that way.
+- Brief, census (35 wiki images) and sources: `mobs/goblin/` on the models branch. Sapper, tinker, shiv, pirate and
+  the Kezan hobgoblin are extra rows in mobs.csv.
+
 ## Open items and ideas
 - **Pirate cove**: built (2026-12-14). Its mobs are the Pirate Kit's own characters; they could be rebuilt WoW-style in Blender later.
 - **Demon area:** needs a pack. KayKit Series 5 (about $20, CC0, so allowed in the repo once bought) has a
