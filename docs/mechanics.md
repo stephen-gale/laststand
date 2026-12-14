@@ -106,11 +106,13 @@ the band's bottom up to five above it.
   | A Fine Rack | collect | 5 antlers | the forest's stags | 70% | 260 |
   | Raptor Claws | collect | 10 raptor claws | the desert's raptors | 55% | 260 |
   | Ooze Samples | collect | 10 ooze samples | oozes (the swamp's or the cave's) | 60% | 260 |
+  | Quillback Quills | collect | 10 barbed quills | the wild plains' quillbacks (tuskers and earthcallers) | 60% | 260 |
   | Candle Stubs | collect | 10 candle stubs | the cave's kobolds (diggers and rockcallers) | 60% | 260 |
   | Gnoll Manes | collect | 10 mane tufts | Gloomwood's gnolls (scavengers, spirithowlers and maulers) | 55% | 260 |
   | Mushnub Caps | collect | 10 mushnub caps | the cave's mushnubs (either kind) | 60% | 260 |
   | Troll Tusks | collect | 10 troll tusks | trolls (the jungle's Vinefang, the forest's Mossjaw, the desert's Dustmane) | 55% | 260 |
   | Murloc Fins | collect | 10 murloc fins | the swamp's murlocs (shorerunners and tideseers) | 55% | 260 |
+  | Centaur Tail Tufts | collect | 8 tail tufts | the wild plains' centaurs | 60% | 260 |
   | Mirefin Scales | collect | 10 mirefin scales | the swamp's mirefins | 55% | 260 |
   | Ectoplasm | collect | 8 ectoplasm | the crypt's ghosts and wraiths | 60% | 260 |
   | Dragon Scales | collect | 8 dragon scales | the dragon peaks' whelps, drakes and drakonid | 60% | 260 |
@@ -337,8 +339,10 @@ the band's bottom up to five above it.
   wraiths, hedge witches (hurling fire from range), bats and zombies (standing, not lying). Its ways in: between dead
   trees and gravestones, a lantern post either side.
 - **The wild plains** (open ground): bright grass under a high sun, ringed by oaks, birches and boulders, with the odd
-  tree or boulder to walk round, bushes, flowers and grass. Wild animals only, each in its own herd or pack: woolhorns
-  (with the bulls that graze among them), bulls, wolves, stags and foxes. No lights at its ways in: open country.
+  tree or boulder to walk round, bushes, flowers and grass. Wild animals, each in its own herd or pack: woolhorns
+  (with the bulls that graze among them), bulls, wolves, stags and foxes; war bands of centaurs (two at first, up
+  to four further out); and the quillbacks' war bands, hunched boar-folk tuskers in threes to sixes, earthcallers
+  among the later ones. No lights at its ways in: open country.
 - **The pirate cove** (open ground; Quaternius's Pirate Kit): pale sand under a bright tropical sun and a pale sea haze.
   **The sea** runs all along its north edge (a wavy shore 5–9 cells deep, the open sea drawn on to the horizon beyond)
   and reaches in as inlets and lagoons (about 50, 8–19 cells each, none within 18 m of the flight point; whatever they'd
@@ -713,7 +717,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Exploration | Fly to each of the 11 wild zones, and to all of them; use 10 and 100 shrines |
 | Quests | Hand in 1, 10, 25, 50, 100 and 250 quests; a quest for every zone |
 | Bosses | Defeat each of the 11 bosses, all of them, 10 and 50 bosses |
-| Slayer | Defeat 100, 1,000, 5,000 and 10,000 enemies; 100 of each family (beasts, vermin, goblins and kobolds, bandits and raiders, undead, monsters, elementals and oozes, sea folk, dragonkin, gnolls, dinosaurs); one of every kind of foe |
+| Slayer | Defeat 100, 1,000, 5,000 and 10,000 enemies; 100 of each family (beasts, vermin, goblins and kobolds, quillbacks, bandits and raiders, undead, monsters, elementals and oozes, sea folk, dragonkin, gnolls, dinosaurs); one of every kind of foe |
 | Combat | 100 and 1,000 critical hits; dodge 100 and 1,000 blows; deal 100,000 and 1,000,000 damage; clear 10, 100 and 500 camps |
 | Loot | Pick up 10, 100 and 500 items; 1, 10 and 50 rare (blue) items; wear blue armour in all six armour slots |
 
@@ -775,6 +779,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Cinder Golem | 420 | 26 | 1.4 s | 5 | The dragon peaks': grown golems, slow and very hard to move. Can't be interrupted |
 | Hedge Witch | 115 | 14 | 1 s | 3 | The haunted woods': keeps about 9 m away and hurls fire |
 | Wild Bull | 380 | 22 | 1.2 s | 5 | The wild plains' heavy: fast, a heavy charge. Can't be interrupted |
+| Centaur Warhoof | 240 | 16 | 1 s | 5 | The wild plains': a man's torso on a horse's body, in war bands; rears up as the axe goes back and stamps down as it lands (2.1 m, a wide arc). Quick. Can't be interrupted |
 | Woolhorn | 110 | 8 | 0.85 s | 2 | The wild plains': shaggy grazers, in herds. Hitting it interrupts it |
 | Armabee | 90 | 7 | 0.7 s | 2 | The jungle's: armoured bees, quick, in swarms. Hitting it interrupts it |
 | Vinefang Headhunter | 140 | 12 | 0.9 s | 3 | The jungle's trolls: lanky, hunched and tusked, sky-blue with a red crest, in war bands of three to six; a long spear that reaches 2.2 m. Hitting it interrupts it |
@@ -798,6 +803,8 @@ items and levels counted before achievements came in count towards them. Defined
 | Reef Brute | 390 | 22 | 1.25 s | 5 | The pirate cove's heavy: a hulking shark-man with a cleaver, leading the later crews. Can't be interrupted |
 | Drowned Sailor | 120 | 9 | 0.9 s | 2 | The pirate cove's: skeletons with daggers. Hitting it interrupts it |
 | Headless Gunner | 110 | 14 | 1 s | 3 | The pirate cove's: a headless skeleton that keeps about 9 m away and lobs lit bombs |
+| Quillback Tusker | 120 | 11 | 0.9 s | 3 | The wild plains': hunched boar-folk brutes with a crest of quills, tusks and a thorn club, in war bands of three to six; an overhead club chop (1.5 m). Hitting it interrupts it |
+| Quillback Earthcaller | 110 | 14 | 1 s | 3 | The wild plains' quillback casters, in red robes, in the later war bands: keep about 9 m away and hurl glowing rocks. Hitting it interrupts it |
 | Kobold Digger | 85 | 8 | 0.85 s | 2 | The cave's: small, hunched, pink-skinned rat-folk with a candle on a tin cap and a pickaxe, quick, in gangs of three to six; an overhead pick chop (1.35 m). Hitting it interrupts it |
 | Kobold Rockcaller | 90 | 12 | 1 s | 3 | The cave's kobold casters, in the later kobold gangs: keep about 9 m away and hurl glowing rocks. Hitting it interrupts it |
 | Naga Tidecaller | 120 | 15 | 1.05 s | 3 | The pirate cove's: naga sirens with a staff and a fin hood among the tidewardens; keep about 9 m away and hurl bolts of seawater |

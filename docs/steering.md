@@ -124,6 +124,20 @@
   (call it before `ground_head`). The game still shrinks their heads and narrows them a little itself (`PROPORTIONS`
   in `src/ui/models.ts`), so Blender renders show heads bigger than the game does: judge sizes in game.
 
+## Quillbacks (quilboar, 2026-12-14)
+- **The Quillback Tusker** (`scripts/blender/quilboar.py`): KayKit's Barbarian with his head, bear hat, cape, shield,
+  mug and axes set aside; a boar's head of its own (`Quilboar_Head`, face, ears: no `ground_head`, not in CHARACTERS),
+  quills (`Quilboar_Quills`, 4-sided tapered tubes, two banded swatches), a hump, chest and furred belly as balls, kilt,
+  rope belt and bandolier (`Quilboar_Torso`), hooves, bracers, claws, a thorn club; hunched as the kobold. Not slimmed
+  (`body.py`): the bulk is the look. 8.5k triangles, one material. Colour variants a/b (grey hide and black quills,
+  ruddy hide and rust quills) are atlases on the models branch, not wired.
+- **The Quillback Earthcaller** (`scripts/blender/quilboar_caster.py`, run on `quilboar.blend`): sets the club aside and
+  deletes the kilt's faces (they poked through), a long two-walled robe skirt whose lower rings follow the legs, red
+  and teal atlas, teal quills, a root staff with a glowing stone (`earthcaller_glow`), beads; ranged, the `rock` shot.
+- Reference brief and sheet: `mobs/quilboar/` on the models branch. Role variants still to do (mobs.csv), from a census of 24 named
+  Classic quilboar: hunter (stalkers, thrown spears), thornweaver/mystic (healer), battleguard (the armoured Razorfen
+  quilguards and defenders, elite), matriarch (boss caster) and the war boar (a beast).
+
 ## Kobold (2026-12-14)
 - **The Kobold** (`scripts/blender/kobold.py`): KayKit's Rogue with her head, cape and weapons set aside; a rat's head
   built as pieces of its own (`Kobold_Head`, face, ears, ruff). It deliberately doesn't call `ground_head` (that would
@@ -187,6 +201,16 @@
   (scavengers near the start, then with a spirithowler, then led by a mauler); a Gnoll Manes quest; a Pack Breaker
   achievement family. Alpha (elite), poacher (skirmisher) and runt rows still to do. Brief, census and sources:
   `mobs/gnoll/` on the models branch.
+
+## Centaur (2026-12-14)
+- **The Centaur Warhoof** (`scripts/blender/centaur.py`): KayKit's Barbarian from the waist up (his rig and every
+  clip), lifted onto a horse's body built new: a `barrel` bone (the hips now hang from it) and four three-bone legs
+  (`leg_fl_0..2` etc.) plus a two-bone tail. The horse's motion is keyed procedurally into the five clips the game plays,
+  each leg solved by a two-bone IK so the hooves stay planted: a trot, a rear-and-stamp attack timed to the chop, a jolt,
+  and a fold-down death; the man's own hip motion is damped. Colour variants: `python centaur.py <kk> <out> violet|green`.
+- Reference brief and variant census (35 named centaurs): `mobs/centaur/reference-brief.md` on the models branch.
+  Still to do (mobs.csv rows): the caster (female windchaser, staff with an orb, lightning), the archer, the mauler
+  (helmed, heavy red plate, warhammer) and the khan (elite).
 
 ## Open items and ideas
 - **Pirate cove**: built (2026-12-14). Its mobs are the Pirate Kit's own characters; they could be rebuilt WoW-style in Blender later.

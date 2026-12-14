@@ -258,11 +258,19 @@ const MODELS = {
   // (scripts/blender/murloc.py); their caster, the Tideseer, built on it with a clam-topped staff (murloc_caster.py).
   murloc: { src: mob('murloc'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Stab', 'Hit_A', 'Death_A'] },
   tideseer: { src: mob('murloc_caster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  // The wild plains' centaurs: KayKit's Barbarian from the waist up on a horse's body of its own, its legs on new bones
+  // keyed into these clips (scripts/blender/centaur.py).
+  centaur: { src: mob('centaur'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The cave's kobolds: KayKit's Rogue rebuilt in Blender with a rat's head, a candle on it, a tail and a pickaxe,
   // hunched (scripts/blender/kobold.py).
   kobold: { src: mob('kobold'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The kobolds' caster, built on the kobold (scripts/blender/kobold_geomancer.py): a staff with a glowing crystal.
   rockcaller: { src: mob('kobold_geomancer'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  // The wild plains' quillbacks: KayKit's Barbarian rebuilt in Blender as a hunched boar-folk brute with a crest of
+  // quills, tusks, hooves and a thorn club (scripts/blender/quilboar.py), and their earthcaller in a red robe with a
+  // glowing staff, built on him (scripts/blender/quilboar_caster.py).
+  quilboar: { src: mob('quilboar'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  earthcaller: { src: mob('earthcaller'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   naga: { src: mob('naga'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Stab', 'Hit_A', 'Death_A'] },
   // The naga's casters: the Naga with a staff and orbs, a fin hood and a kelp skirt (scripts/blender/naga_caster.py,
   // run on naga.blend); its orbs glow (a material whose name ends _glow).

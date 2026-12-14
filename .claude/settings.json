@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git push origin models)",
+      "Bash(git push origin models:*)",
+      "Bash(git push -q origin models)",
+      "Bash(git push -u origin models)",
+      "Bash(git push origin HEAD:models)",
+      "Bash(git push -q origin HEAD:models)"
+    ]
+  }
+}
