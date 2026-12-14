@@ -31,7 +31,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'goblinoids', name: 'Goblin Bane', plural: 'goblins and kobolds', types: ['goblin', 'hobgoblin', 'guard', 'kobold', 'rockcaller'] },
   { id: 'outlaws', name: 'Peacekeeper', plural: 'bandits, raiders, tribesmen and centaurs', types: ['bandit', 'woodbandit', 'banditmage', 'raider', 'tribal', 'corsair', 'witch', 'orc', 'orccaster', 'centaur', 'centaurcaster'] },
   { id: 'quillbacks', name: 'Boar Breaker', plural: 'quillbacks', types: ['quilboar', 'earthcaller'] },
-  { id: 'undead', name: 'Gravewarden', plural: 'undead', types: ['zombie', 'minion', 'brute', 'archer', 'skelmage', 'ghost', 'wraith', 'drowned', 'gunner'] },
+  { id: 'undead', name: 'Gravewarden', plural: 'undead', types: ['zombie', 'ghoul', 'minion', 'brute', 'archer', 'skelmage', 'ghost', 'wraith', 'drowned', 'gunner'] },
   { id: 'monsters', name: 'Monster Slayer', plural: 'ogres, yetis, harpies and other monsters', types: ['ogre', 'ogremage', 'yeti', 'prickling', 'thornhulk', 'mushnub', 'mushbrute', 'harpy', 'harpycaster'] },
   { id: 'elementals', name: 'Stone and Slime', plural: 'elementals and oozes', types: ['golemling', 'golem', 'snowling', 'ooze', 'spikeooze'] },
   { id: 'sea', name: 'Tidebreaker', plural: 'naga and creatures of the sea', types: ['naga', 'nagacaster', 'mirefin', 'murloc', 'tideseer', 'finback', 'jawbrute', 'tentacle'] },

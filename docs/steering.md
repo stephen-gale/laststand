@@ -267,6 +267,24 @@
   `human-sand.webp`, TINTS); the firebrand is `banditmage`. Reference brief and census (98 wiki images):
   `mobs/human/` on the models branch. Scarlet Crusade, Syndicate, Bloodsail and Dalaran rows are extras.
 
+## Ghoul and zombie (2026-12-14)
+- Two melee forms, the two the Classic undead are made of (Steve: two melee is fine when it's what feels like Classic):
+  **the Gravegnaw Ghoul** (`ghoul`, `scripts/blender/ghoul.py`) and **the Mouldering Dead** (`zombie`,
+  `scripts/blender/zombie.py`), which replaces the Quaternius zombie in the crypt and the haunted woods.
+- Ghoul: KayKit's Barbarian slimmed hard, arms and shanks stretched (pose scale baked; the hips raised by what the legs
+  gained), hunched deep (spine 28°, chest 36°, head −58°), a head of his own (domed skull, heavy brow, glowing eyes,
+  a huge underbite full of fangs; no `ground_head`, not in CHARACTERS), lank black hair, ribs and a belly wound, long
+  blood-dark fingers with hooked claws, bandaged legs, a ragged loincloth. Clips: Running_A and
+  Dualwield_Melee_Attack_Slice (a two-claw rake). Ghoul packs in the crypt and the haunted woods; a Ghoul Talons quest.
+- Zombie: the Barbarian's body with the Knight's bare head moved onto his rig (one rig), `slim_body` then
+  `ground_head` (in CHARACTERS), slumped; teal skin, lank hair, glowing eyes, a gaping mouth, the left forearm's bone
+  bare, arrows in his back, violet sash, torn trousers. The Skeletons pack's clips are imported into the build (same
+  rig) for `Walking_D_Skeletons`, the shamble; its floor pose pulls the arms off a whole body, so the zombie still lies
+  and rises by its death clip. Attack: `2H_Melee_Attack_Chop` with empty hands (both fists overhead).
+- Colour variants (plague green, flayed red for the ghoul; plague green, drowned grey-violet for the zombie) are
+  textures on the models branch, not wired in. Census (51 wiki images) in `mobs/ghoul/reference-brief.md`; extras on
+  the mob list: ghoul berserker (spiked brute), plague-spewing ghoul, troll zombie, the abomination-like horror.
+
 ## Open items and ideas
 - **Pirate cove**: built (2026-12-14). Its mobs are the Pirate Kit's own characters; they could be rebuilt WoW-style in Blender later.
 - **Demon area:** needs a pack. KayKit Series 5 (about $20, CC0, so allowed in the repo once bought) has a

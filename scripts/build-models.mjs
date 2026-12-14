@@ -249,6 +249,11 @@ const MODELS = {
   // long ears, violet skin and their kit (scripts/blender/nightelf.py, nightelf_druid.py).
   nightelf: { src: mob('nightelf'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Death_A'] },
   nightelfdruid: { src: mob('nightelfdruid'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  // The crypt's and the haunted woods' dead: the zombie (Mouldering Dead), KayKit's Barbarian with the Knight's bare head,
+  // rotted, and the Skeletons pack's shamble (scripts/blender/zombie.py); the ghoul (Gravegnaw Ghoul), the Barbarian
+  // rebuilt gaunt and hunched with a head of his own, an underbite, long claws (scripts/blender/ghoul.py).
+  zombie: { src: mob('zombie'), clips: ['Idle', 'Walking_D_Skeletons', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  ghoul: { src: mob('ghoul'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   gnoll: { src: mob('gnoll'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   gnollmystic: { src: mob('gnoll_mystic'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   gnollbrute: { src: mob('gnoll_brute'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },

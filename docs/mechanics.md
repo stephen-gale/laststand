@@ -94,7 +94,8 @@ the band's bottom up to five above it.
   | Spider Silk | collect | 5 silk glands | the cave's spiders | 70% | 260 |
   | Wasp Stingers | collect | 10 stingers | the swamp's wasps | 60% | 260 |
   | Venom Fangs | collect | 6 snake fangs | the swamp's snakes | 60% | 260 |
-  | Rotting Hearts | collect | 8 rotting hearts | the crypt's zombies | 60% | 260 |
+  | Rotting Hearts | collect | 8 rotting hearts | the crypt's zombies (Mouldering Dead) | 60% | 260 |
+  | Ghoul Talons | collect | 10 ghoul talons | Gravegnaw Ghouls (the crypt and the haunted woods) | 60% | 260 |
   | Bandit Colours | collect | 10 bandit scarves | bandits (the desert's Dune Bandits, or the forest's Redmask cutthroats and firebrands) | 55% | 260 |
   | Cactus Spines | collect | 10 spines | the desert's pricklings | 65% | 260 |
   | Yeti Furs | collect | 6 yeti furs | the snowfields' yetis | 60% | 260 |
@@ -339,7 +340,7 @@ the band's bottom up to five above it.
   ash running out between crags and bones, a torch either side.
 - **The haunted woods** (open ground): dead leaf litter under a violet dusk, walled by dead trees and autumn pines, with
   graves, gravestones, pumpkins, candles, a witch's cauldron, and lantern posts glowing violet along its edge. Ghosts,
-  wraiths, hedge witches (hurling fire from range), bats and zombies (standing, not lying). Its ways in: between dead
+  wraiths, hedge witches (hurling fire from range), bats, zombies and packs of ghouls (standing, not lying). Its ways in: between dead
   trees and gravestones, a lantern post either side.
 - **The wild plains** (open ground): bright grass under a high sun, ringed by oaks, birches and boulders, with the odd
   tree or boulder to walk round, bushes, flowers and grass. Wild animals, each in its own herd or pack: woolhorns
@@ -390,8 +391,8 @@ the band's bottom up to five above it.
   the passages in.
 - **The cave** is the goblins' mine gone to the vermin: rock walls, ore, stone and old timber, lanterns on the walls, crates, barrels, chains and the odd anvil; rats (in swarms), cave spiders, bats (in flocks), spiked oozes and mushnubs (with a grown one now and then), kobold diggers in gangs of three to six (rockcallers among the later ones), with goblins and hobgoblins in some rooms. **The crypt** is dressed
   stone: tiled floor, stone walls, pillars, coffins, bones, skulls and candles, iron cages and candle stands; the dead (skeletons, skeleton archers,
-  skeleton mages, skeleton brutes, zombies, ghosts and wraiths). The forest keeps woodland things (goblins, gnolls, orcs, wolves, stags, hobgoblins).
-- **The crypt's dead lie on the floor** (skeletons as heaps of bones, zombies where they fell; its ghosts and wraiths drift about instead) until you come within **9.5 m** of one, then the whole
+  skeleton mages, skeleton brutes, zombies, ghoul packs, ghosts and wraiths). The forest keeps woodland things (goblins, gnolls, orcs, wolves, stags, hobgoblins).
+- **The crypt's dead lie on the floor** (skeletons as heaps of bones, zombies and ghouls where they fell; its ghosts and wraiths drift about instead) until you come within **9.5 m** of one, then the whole
   camp gets up (**1.5 s**, up to 0.45 s apart) before fighting. Lying or getting up, they can't be hit.
 - **A boss** waits in his lair on his own ground for his quest: the forest's in the ruins, each area's in its far room.
 
@@ -753,7 +754,8 @@ items and levels counted before achievements came in count towards them. Defined
 | Bog Frog | 70 | 6 | 0.7 s | 1 | The swamp's: hops in, a tongue-lash. Hitting it interrupts it |
 | Marsh Wasp | 50 | 5 | 0.55 s | 2 | The swamp's: very fast and fragile, a sting. Hitting it interrupts it |
 | Mire Snake | 140 | 13 | 0.95 s | 4 | The swamp's: a long lunge with a clear wind-up. Hitting it interrupts it |
-| Zombie | 150 | 11 | 1 s | 3 | The crypt's: slow and sturdy, a heavy swing. Lies on the floor till you come close, then rises. Hitting it interrupts it |
+| Mouldering Dead | 150 | 11 | 1 s | 3 | The zombie, the crypt's and the haunted woods': slow and sturdy, shambling, both fists brought down overhead. Lies on the floor till you come close, then rises. Hitting it interrupts it |
+| Gravegnaw Ghoul | 100 | 9 | 0.7 s | 3 | The ghoul, the crypt's and the haunted woods': quick and frail, hunched and long-armed, in packs; it lopes in and rakes with both claws (1.5 m). Lies on the floor in the crypt till you come close. Hitting it interrupts it |
 | Dune Bandit | 95 | 8 | 0.8 s | 2 | The desert's: the Redmask Cutthroat in sun-bleached sand and rust, quick, in gangs, a short sword. Hitting it interrupts it |
 | Prickling | 60 | 5 | 0.65 s | 1 | The desert's: a small biting cactus. Hitting it interrupts it |
 | Thornhulk | 330 | 20 | 1.2 s | 5 | The desert's heavy: a hulking cactus with a slow punch. Can't be interrupted |

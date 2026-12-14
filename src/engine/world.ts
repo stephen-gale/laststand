@@ -209,12 +209,12 @@ const SWAMP_TIERS: EnemyType[][][] = [
   [['snake', 'snake', 'frog', 'frog'], ['wasp', 'wasp', 'wasp', 'wasp', 'snake'], ['mirefin', 'mirefin', 'mirefin', 'mirefin', 'ooze'], ['snake', 'snake', 'snake'], ['murloc', 'murloc', 'murloc', 'tideseer', 'tideseer']],
   [['snake', 'snake', 'wasp', 'wasp', 'wasp'], ['mirefin', 'mirefin', 'mirefin', 'mirefin', 'snake'], ['ooze', 'ooze', 'ooze', 'ooze', 'snake', 'snake'], ['wasp', 'wasp', 'wasp', 'wasp', 'wasp', 'snake'], ['murloc', 'murloc', 'murloc', 'murloc', 'tideseer', 'tideseer']],
 ];
-// The crypt: the dead, bare bones, rotting and restless (skeletons of every kind, zombies, ghosts and wraiths).
+// The crypt: the dead, bare bones, rotting and restless (skeletons of every kind, zombies, ghoul packs, ghosts and wraiths).
 const CRYPT_TIERS: EnemyType[][][] = [
-  [['minion', 'minion', 'minion'], ['minion', 'minion', 'archer'], ['zombie', 'zombie', 'minion'], ['ghost', 'ghost', 'ghost']],
-  [['minion', 'minion', 'archer', 'skelmage'], ['zombie', 'zombie', 'minion', 'archer'], ['brute', 'minion', 'minion'], ['ghost', 'ghost', 'ghost', 'zombie'], ['wraith', 'ghost', 'ghost']],
-  [['brute', 'minion', 'minion', 'archer'], ['zombie', 'zombie', 'skelmage', 'skelmage'], ['wraith', 'ghost', 'ghost', 'ghost'], ['minion', 'minion', 'minion', 'archer', 'skelmage'], ['zombie', 'zombie', 'zombie', 'zombie']],
-  [['brute', 'brute', 'skelmage'], ['zombie', 'zombie', 'archer', 'skelmage', 'brute'], ['wraith', 'wraith', 'ghost', 'ghost'], ['brute', 'zombie', 'zombie', 'zombie']],
+  [['minion', 'minion', 'minion'], ['minion', 'minion', 'archer'], ['zombie', 'zombie', 'minion'], ['ghost', 'ghost', 'ghost'], ['ghoul', 'ghoul', 'ghoul']],
+  [['minion', 'minion', 'archer', 'skelmage'], ['zombie', 'zombie', 'minion', 'archer'], ['brute', 'minion', 'minion'], ['ghost', 'ghost', 'ghost', 'zombie'], ['wraith', 'ghost', 'ghost'], ['ghoul', 'ghoul', 'zombie']],
+  [['brute', 'minion', 'minion', 'archer'], ['zombie', 'zombie', 'skelmage', 'skelmage'], ['wraith', 'ghost', 'ghost', 'ghost'], ['minion', 'minion', 'minion', 'archer', 'skelmage'], ['zombie', 'zombie', 'zombie', 'zombie'], ['ghoul', 'ghoul', 'ghoul', 'ghoul']],
+  [['brute', 'brute', 'skelmage'], ['zombie', 'zombie', 'archer', 'skelmage', 'brute'], ['wraith', 'wraith', 'ghost', 'ghost'], ['brute', 'zombie', 'zombie', 'zombie'], ['ghoul', 'ghoul', 'ghoul', 'zombie', 'zombie']],
 ];
 // The snowfields: snowling swarms, ice wolf packs, frost raiders' war parties, and yetis.
 const SNOW_TIERS: EnemyType[][][] = [
@@ -242,10 +242,10 @@ const PEAKS_TIERS: EnemyType[][][] = [
 ];
 // The haunted woods: ghosts and wraiths among the dead trees, hedge witches, bats and the restless dead.
 const HAUNTED_TIERS: EnemyType[][][] = [
-  [['ghost', 'ghost', 'ghost'], ['bat', 'bat', 'bat', 'bat'], ['witch', 'zombie', 'zombie']],
-  [['ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'ghost'], ['wraith', 'ghost', 'ghost'], ['zombie', 'zombie', 'zombie', 'bat', 'bat']],
-  [['wraith', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'zombie', 'zombie'], ['bat', 'bat', 'bat', 'bat', 'bat', 'wraith'], ['witch', 'witch', 'witch']],
-  [['wraith', 'wraith', 'witch', 'witch'], ['wraith', 'ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'witch', 'zombie', 'zombie']],
+  [['ghost', 'ghost', 'ghost'], ['bat', 'bat', 'bat', 'bat'], ['witch', 'zombie', 'zombie'], ['ghoul', 'ghoul', 'zombie']],
+  [['ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'ghost'], ['wraith', 'ghost', 'ghost'], ['zombie', 'zombie', 'zombie', 'bat', 'bat'], ['ghoul', 'ghoul', 'ghoul']],
+  [['wraith', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'zombie', 'zombie'], ['bat', 'bat', 'bat', 'bat', 'bat', 'wraith'], ['witch', 'witch', 'witch'], ['ghoul', 'ghoul', 'ghoul', 'zombie']],
+  [['wraith', 'wraith', 'witch', 'witch'], ['wraith', 'ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'witch', 'zombie', 'zombie'], ['ghoul', 'ghoul', 'ghoul', 'ghoul', 'witch']],
 ];
 // The wild plains: wild animals, each kind in its own herd or pack (wild bulls with the woolhorns they graze with), and
 // war bands of centaurs, bigger bands further out, a windseer or two among the later ones. (The quillbacks moved to the savanna, Steve, 2026-12-14.)
