@@ -266,13 +266,13 @@ const JUNGLE_TIERS: EnemyType[][][] = [
 ];
 
 // The red canyons (the savanna: rugged rock, little growing): raptor packs hunting the canyon floors, quillback war
-// bands (tuskers, earthcallers among the later ones), and harpy flocks (raiders, a stormcaller or two among them) up
-// among the crags, more and bigger further in. (The grazers and the centaurs keep to the grassy wild plains.)
+// bands (tuskers, earthcallers among the later ones), harpy flocks (raiders, a stormcaller or two among them) up
+// among the crags, and Blackmane tauren (hornbreakers, a spiritcaller among the later ones, as Classic's Grimtotem), more and bigger further in. (The grazers and the centaurs keep to the grassy wild plains.)
 const SAVANNA_TIERS: EnemyType[][][] = [
-  [['raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar'], ['harpy', 'harpy', 'harpycaster'], ['harpy', 'harpy', 'harpy']],
-  [['raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpycaster'], ['quilboar', 'quilboar', 'quilboar', 'quilboar']],
-  [['raptor', 'raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'earthcaller', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpycaster', 'harpycaster'], ['harpy', 'harpy', 'harpycaster', 'raptor', 'raptor']],
-  [['raptor', 'raptor', 'raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'quilboar', 'earthcaller', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpy', 'harpycaster', 'harpycaster'], ['harpycaster', 'harpycaster', 'harpy', 'harpy', 'harpy']],
+  [['raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar'], ['harpy', 'harpy', 'harpycaster'], ['harpy', 'harpy', 'harpy'], ['tauren', 'tauren']],
+  [['raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpycaster'], ['quilboar', 'quilboar', 'quilboar', 'quilboar'], ['tauren', 'tauren', 'taurencaster']],
+  [['raptor', 'raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'earthcaller', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpycaster', 'harpycaster'], ['harpy', 'harpy', 'harpycaster', 'raptor', 'raptor'], ['tauren', 'tauren', 'tauren', 'taurencaster']],
+  [['raptor', 'raptor', 'raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'quilboar', 'earthcaller', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpy', 'harpycaster', 'harpycaster'], ['harpycaster', 'harpycaster', 'harpy', 'harpy', 'harpy'], ['tauren', 'tauren', 'tauren', 'taurencaster', 'taurencaster']],
 ];
 
 // The pirate cove: corsair crews and finback gangs (a reef brute leading the later ones), the drowned (sailors and

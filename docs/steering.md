@@ -264,7 +264,7 @@
   bracer swatch), two-lame studded pauldrons, a short sword in `handslot.r`. The firebrand: a flared robe skirt (its
   lower rings weighted to the thighs), a black mantle, a staff with a glowing `firebrand_glow` ember; `fireball` shots.
   Enemy types stay `woodbandit` (Redmask Cutthroat) and `bandit` (the desert's Dune Bandit: the cutthroat's model with
-  `human-sand.webp`, TINTS); the fireslinger is `banditmage`. Reference brief and census (98 wiki images):
+  `human-sand.webp`, TINTS); the firebrand is `banditmage`. Reference brief and census (98 wiki images):
   `mobs/human/` on the models branch. Scarlet Crusade, Syndicate, Bloodsail and Dalaran rows are extras.
 
 ## Ghoul and zombie (2026-12-14)
@@ -284,6 +284,19 @@
 - Colour variants (plague green, flayed red for the ghoul; plague green, drowned grey-violet for the zombie) are
   textures on the models branch, not wired in. Census (51 wiki images) in `mobs/ghoul/reference-brief.md`; extras on
   the mob list: ghoul berserker (spiked brute), plague-spewing ghoul, troll zombie, the abomination-like horror.
+
+## Tauren (2026-12-14)
+- **The Blackmane Hornbreaker** (`scripts/blender/tauren.py`): KayKit's Barbarian (head, hat, cape, shield, mug and axes
+  set aside; his rig and every clip kept), not slimmed; a bull's head of its own (`Tauren_Head`, a loft of rings; no
+  `ground_head`, not in CHARACTERS), face paint from the head's UVs (u back to nose), horns, droopy ears, brass nose
+  ring, black dreadlocks, a hair mantle over the hump, fetlock tufts, cloven hooves, a tail, a red pauldron and a
+  painted totem maul in `handslot.r`; hunched (spine 12°, chest 22°, head −38°) as the rest pose. Locks that point
+  back read as quills from the game's high camera: keep the mane hanging down, lying on the hump. Colour variants
+  (brown with red paint, ash-grey with blue) written as atlases beside the main one; not wired in yet (TINTS could).
+- **The Blackmane Spiritcaller** (`scripts/blender/tauren_caster.py`, run on `tauren.blend`): maul set aside, loincloth
+  faces deleted, a green robe skirt, a horned-skull staff with a storm orb (`taurencaster_glow`), `lightning` shots.
+- Reference brief and census (27 wiki pictures): `mobs/tauren/reference-brief.md` on the models branch. Extras to do:
+  stomper, reaver, naturalist, bandit, elder crone.
 
 ## Goblin (2026-12-14)
 - **The Goblin Prospector** (`scripts/blender/goblin.py`): KayKit's Barbarian (strap, belt, bracers kept), slimmed past
