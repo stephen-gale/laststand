@@ -550,3 +550,17 @@
   air → `airelemental` (Sandgale Elemental, the desert, 2.5 m, Punch_A; the wind's streaks are `band`s: lens-section
   strips laid on helices over the body by raycasts (kept below the arms, which a ray at their height would hit)).
 - Brief and census: `mobs/elemental/reference-brief.md` on the models branch.
+
+## Worgs and worgen (2026-12-14)
+- `scripts/blender/worg.py <Wolf.gltf> <out>`: the bear's method (bear.py) on Quaternius's wolf rig: a new metaball body
+  (deep chest, tucked waist, long legs, a mane of hanging `lock`s: chains of shrinking ellipsoids, so it stays smooth),
+  a separate jaw and mouth on `Head`, bone-heat skin. Painted on baked masks plus `mask2` (the mane), whose strands are
+  drawn hanging. Type `worg` (Shadowmaw Worg), 1.95 m, the haunted woods. Variants a (bleak white) and b (brown) unwired.
+- `scripts/blender/worgen.py <KayKit Adventurers> <out>`: KayKit's Barbarian rig with every clip, all his meshes set
+  aside; a metaball body round the bones in the T-pose, bone-heat skinned to the 20 real deform bones (IK and control
+  bones set non-deform for the heat solve, restored after); the head, jaw, mouth and pale crest are separate metaball
+  meshes rigid on `head`. Then hunched (spine 16, chest 30, head -26) with longer arms and bigger hands, baked into the
+  rest. One material + `<key>_glow` (eyes, the caster's orbs); each role exported with its own painted atlas.
+  Types `worgen` (Grimhowl Ripper, two-claw rake) and `worgencaster` (Grimhowl Nightcaller, 'shadow' shots), 2.45 m.
+- Briefs and census: `mobs/worg/` and `mobs/worgen/reference-brief.md` on the models branch; sheets in project files `worgen/`.
+
