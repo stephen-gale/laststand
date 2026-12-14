@@ -26,7 +26,7 @@ export const CATEGORIES: { id: CategoryId; name: string; icon: string }[] = [
 
 /** The mob families (every enemy that isn't a boss is in exactly one; checked by the tests). */
 export const FAMILIES: { id: string; name: string; plural: string; types: EnemyType[] }[] = [
-  { id: 'beasts', name: 'Beast Hunter', plural: 'beasts', types: ['wolf', 'canyonwolf', 'stag', 'fox', 'bull', 'boar', 'strider', 'monkroose', 'birb', 'raptor', 'bear', 'panther', 'gryphon', 'tiger', 'hippogryph', 'worg', 'scorpid', 'snake', 'serpent', 'crab', 'turtle', 'crocolisk', 'basilisk', 'vulture', 'roc', 'bat', 'nightwing', 'windserpent', 'skycoil'] },
+  { id: 'beasts', name: 'Beast Hunter', plural: 'beasts', types: ['chimaera', 'wolf', 'canyonwolf', 'stag', 'fox', 'bull', 'boar', 'strider', 'monkroose', 'birb', 'raptor', 'bear', 'panther', 'gryphon', 'tiger', 'hippogryph', 'worg', 'scorpid', 'snake', 'serpent', 'crab', 'turtle', 'crocolisk', 'basilisk', 'vulture', 'roc', 'bat', 'nightwing', 'windserpent', 'skycoil'] },
   { id: 'vermin', name: 'Pest Control', plural: 'vermin', types: ['rat', 'wasp', 'frog', 'armabee'] },
   { id: 'goblinoids', name: 'Goblin Bane', plural: 'goblins and kobolds', types: ['goblin', 'hobgoblin', 'goblincaster', 'guard', 'kobold', 'rockcaller'] },
   { id: 'outlaws', name: 'Peacekeeper', plural: 'bandits, raiders, tribesmen and centaurs', types: ['bandit', 'woodbandit', 'banditmage', 'raider', 'tribal', 'corsair', 'witch', 'orc', 'orccaster', 'centaur', 'centaurcaster', 'centaurbrute'] },
@@ -41,6 +41,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'satyrs', name: 'Horns of the Shadehorn', plural: 'satyrs', types: ['satyr', 'satyrcaster', 'satyrrogue'] },
   { id: 'worgen', name: 'Wolfsbane', plural: 'worgen', types: ['worgen', 'worgencaster'] },
   { id: 'furbolgs', name: 'Bear Baiter', plural: 'furbolgs', types: ['furbolg', 'furbolgshaman'] },
+  { id: 'sandhive', name: 'Swarm Breaker', plural: 'Sandhive silithids', types: ['silithid', 'silithidreaver', 'silithidwasp'] },
   { id: 'spiders', name: 'Web Breaker', plural: 'spiders', types: ['spider', 'spiderlurker'] },
   { id: 'dryads', name: 'Glade Breaker', plural: 'dryads', types: ['dryad', 'dryadthorn'] },
   { id: 'nightelves', name: 'Moonfall', plural: 'night elves', types: ['nightelf', 'nightelfdruid'] },
