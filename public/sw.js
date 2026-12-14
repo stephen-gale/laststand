@@ -2,7 +2,7 @@
 // The page itself is fetched fresh from the network whenever there is one (the cached copy is only for offline), so
 // a new version shows on the next launch; a game left open in the background checks version.txt when it comes back. Scripts (hashed names), models and icons are served from the cache.
 // Bump VERSION when files in public/ are added or removed.
-const VERSION = 'warrior-v74';
+const VERSION = 'warrior-v75';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'logo.webp',
@@ -24,6 +24,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
   if (new URL(e.request.url).pathname.endsWith('/version.txt')) return; // (always the network: which build is live)
+  if (new URL(e.request.url).pathname.endsWith('/mobs.html')) return; // (the mob list page: not the game, never cached as it)
   // The page: network first (bypassing the HTTP cache), the cached copy only when offline.
   if (e.request.mode === 'navigate') {
     e.respondWith(fetch(e.request, { cache: 'no-store' })
