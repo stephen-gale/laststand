@@ -849,7 +849,7 @@ describe('gear', () => {
     for (const s of SUFFIXES) { expect(s.stats.length).toBeGreaterThan(0); expect(new Set(s.stats).size).toBe(s.stats.length); }
   });
 
-  it('foxes, stags and woolhorns leave you be till one of their camp is hit; wolves come for you', () => {
+  it('foxes, stags and tallgrass striders leave you be till one of their camp is hit; wolves come for you', () => {
     for (const type of ['fox', 'stag', 'strider'] as EnemyType[]) {
       const s = arena([type, 0, -3], [type, 2, -4]); for (const e of s.enemies) e.state = 'idle';
       let r = run(s, secs(3));
@@ -967,10 +967,10 @@ describe('zones', () => {
 
   it('each biome is a zone of its own, as big as the forest: dozens of camps of its own mobs, harder further from the flight point, all reachable from it', () => {
     const MOBS: Record<string, string[]> = {
-      cave: ['goblin', 'hobgoblin', 'goblincaster', 'rat', 'spider', 'bat', 'spikeooze', 'mushnub', 'mushbrute', 'kobold', 'rockcaller', 'rockelemental'], swamp: ['wasp', 'snake', 'frog', 'ooze', 'mirefin', 'murloc', 'tideseer', 'crocolisk'], desert: ['airelemental', 'scorpid', 'bandit', 'prickling', 'thornhulk', 'raptor', 'sandtroll', 'sandtrollhexer', 'vulture', 'roc'],
-      snow: ['snowling', 'raider', 'yeti', 'gnome', 'sparkwright', 'radguard', 'bear'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder'], haunted: ['worg', 'worgen', 'worgencaster', 'gravewarden', 'plaguebrewer', 'deathstalker', 'ghost', 'wraith', 'witch', 'bat', 'zombie', 'ghoul', 'minion', 'archer', 'skelmage', 'brute'], plains: ['boar', 'strider', 'bull', 'fox', 'stag', 'centaur', 'centaurcaster', 'centaurbrute'],
-      jungle: ['tiger', 'tribal', 'birb', 'armabee', 'monkroose', 'velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus', 'troll', 'trollaxe', 'trollhexer'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul', 'ghost', 'wraith'],
-      cove: ['crab', 'corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster', 'waterelemental', 'turtle'], savanna: ['giant', 'basilisk', 'raptor', 'harpy', 'harpycaster', 'quilboar', 'earthcaller', 'tauren', 'taurencaster', 'canyonwolf'], moonwood: ['hippogryph', 'nightelf', 'nightelfdruid', 'spiderlurker', 'furbolg', 'furbolgshaman', 'satyr', 'satyrcaster', 'satyrrogue', 'stag', 'fox', 'wolf'] };
+      cave: ['goblin', 'hobgoblin', 'goblincaster', 'rat', 'spider', 'bat', 'nightwing', 'spikeooze', 'mushnub', 'mushbrute', 'kobold', 'rockcaller', 'rockelemental'], swamp: ['wasp', 'snake', 'frog', 'ooze', 'tarooze', 'mirefin', 'murloc', 'tideseer', 'crocolisk'], desert: ['airelemental', 'scorpid', 'bandit', 'prickling', 'thornhulk', 'raptor', 'sandtroll', 'sandtrollhexer', 'vulture', 'roc'],
+      snow: ['snowling', 'raider', 'yeti', 'gnome', 'sparkwright', 'radguard', 'bear'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder'], haunted: ['worg', 'worgen', 'worgencaster', 'gravewarden', 'plaguebrewer', 'deathstalker', 'ghost', 'wraith', 'witch', 'bat', 'zombie', 'ghoul', 'minion', 'archer', 'skelmage', 'brute'], plains: ['harvestgolem', 'harvestwatcher', 'gryphon', 'boar', 'strider', 'bull', 'fox', 'stag', 'centaur', 'centaurcaster', 'centaurbrute'],
+      jungle: ['tiger', 'tribal', 'birb', 'armabee', 'monkroose', 'velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus', 'troll', 'trollaxe', 'trollhexer', 'panther'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul', 'ghost', 'wraith'],
+      cove: ['crab', 'corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster', 'waterelemental', 'turtle', 'makrura', 'makrurabrute'], savanna: ['giant', 'basilisk', 'windserpent', 'skycoil', 'raptor', 'harpy', 'harpycaster', 'quilboar', 'earthcaller', 'tauren', 'taurencaster', 'canyonwolf'], moonwood: ['dryad', 'dryadthorn', 'hippogryph', 'nightelf', 'nightelfdruid', 'spiderlurker', 'furbolg', 'furbolgshaman', 'satyr', 'satyrcaster', 'satyrrogue', 'moonkin', 'moonkincaster', 'stag', 'fox', 'wolf'] };
     for (const seed of [7, 101]) {
       for (const k of ZONES.slice(1)) {
         const z = zone(zoneSeed(seed, k)), c = z.dungeons[0];
@@ -1084,7 +1084,7 @@ describe('zones', () => {
     expect(run(s, secs(5), { strike: true }).s.givers[0].have).toBe(0); // (a canyon wolf in the forest doesn't count)
     const r = flyTo(take(newGame(1, 7), 'dustpelts', 0, 'savanna'), 'savanna'), z = zone(r.s.worldSeed);
     expect(objectives(r.s).length).toBeGreaterThan(3); // (the canyons' wolf packs)
-    for (const o of objectives(r.s)) expect(z.camps.some(c => c.x === o.x && c.z === o.z && c.enemies.includes('canyonwolf'))).toBe(true);
+    for (const o of objectives(r.s)) expect(z.camps.some(c => c.x === o.x && c.z === o.z && c.enemies.includes('canyonwolf')) || r.s.enemies.some(e => e.type === 'canyonwolf' && e.pos === o)).toBe(true); // (or a wolf already up and about)
     // Done there: back to the flight master, for the town.
     r.s.givers[0].status = 'done';
     expect(objectives(r.s)).toEqual([z.flight.at]);

@@ -457,7 +457,7 @@ PALETTES = {
                   claw=rgb(50, 46, 46), claw_tip=rgb(214, 210, 204)),
     # The panther (Stranglethorn's, for the panther thread): navy blue-black with a blue-violet sheen over the back,
     # shoulders and top of the head, paler blue-grey paws and muzzle, no stripes, yellow-green eyes, pale fangs and claws.
-    'panther': dict(back=rgb(60, 74, 112), coat=rgb(27, 32, 51), pale=rgb(40, 46, 70), white=rgb(75, 88, 120),
+    'panther': dict(back=rgb(56, 70, 112), coat=rgb(17, 20, 34), pale=rgb(28, 33, 52), white=rgb(48, 58, 88),
                   stripe=rgb(14, 16, 26), stripes=0.0, stripe_on_white=0.0, eye=rgb(200, 224, 64), nose=rgb(36, 38, 56),
                   claw=rgb(150, 170, 200), claw_tip=rgb(232, 240, 250), sheen=True),
 }
