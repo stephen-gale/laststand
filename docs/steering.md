@@ -815,3 +815,14 @@
   numpy (membrane cells by a Voronoi on the wing's position, the ragged edge and holes), `chimaera_glow` eyes. Feralas
   green and Chillwind blue atlases (`chimaera-variant-a/b`) on the models branch, unwired. Brief and census:
   `mobs/chimaera/reference-brief.md` on the models branch. Extras: matriarch, chimaerok.
+
+## Owls (2026-12-14)
+- `owl` (Gloamfeather Owl) and `screecher` (Gloamfeather Screecher = TINTS of owl with owl-screecher.webp, HEIGHT 2.7 vs
+  2.0, poise) in Moonwood parliaments; quests `owlplumes` (Gloamfeather Plumes) and `chiefOwls` (Hush the Night);
+  achievements 'beasts'.
+- scripts/blender/owl.py: the vulture's bird rig (short neck, hips/chest, two tail bones, four-bone legs, three-bone
+  wings) and its five clips (Idle hover with the head turning and cocking, Fly, Rake at 55%, Hit, Death), the gryphon's
+  metaball skin (bone heat weights) with plumes laid on it by ray casts (crown, breast, facial ruff, white brows/ear
+  tufts, whiskers), a metaball bill, eyes as glowing spheres (`owl_glow`). ~12.4k tris, one 512 px atlas, 128 colours.
+- Palettes on one layout: owl (grey-violet), owl-screecher (snowy), owl-variant-a (tawny), owl-variant-b (forest green);
+  a and b on the models branch mobs/owl, unwired. Brief and census: mobs/owl/reference-brief.md on models.

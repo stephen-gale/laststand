@@ -267,6 +267,10 @@ const MODELS = {
   windserpent: { src: mob('windserpent'), clips: ['Idle', 'Fly', 'Bite', 'Breath', 'Hit', 'Death'], tints: ['windserpent-cloud'] },
   // The red canyons' chimaeras (scripts/blender/chimaera.py): two heads, a black mane, broad gold wings, a rig of its own.
   chimaera: { src: mob('chimaera'), clips: ['Idle', 'Fly', 'Bite', 'Hit', 'Death'] },
+  // Moonwood's owls (scripts/blender/owl.py): the vulture's kind of bird rig, a smooth body grown from soft blobs, a big
+  // round head with a pale face, glowing eyes, white brows and whiskers, a blue-green beak; the screecher's palette
+  // (owl-screecher) swapped in for the screechers (TINTS).
+  owl: { src: mob('owl'), clips: ['Idle', 'Fly', 'Rake', 'Hit', 'Death'], tints: ['owl-screecher'] },
   vulture: { src: mob('vulture'), clips: ['Idle', 'Fly', 'Rake', 'Hit', 'Death'], tints: ['vulture-roc'] },
   raptor: { src: mob('raptor'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'], tints: ['raptor-jungle'] },
   // The jungle's devilsaur (scripts/blender/devilsaur.py): Quaternius's T-rex reared up and rebuilt the old world's
