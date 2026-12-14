@@ -84,7 +84,7 @@ def V(*a): return Vector(a)
 # ---- The head's frame: from the Head bone's root, forward along it (levelled), up, and out to his left (+X) ----
 H0 = head('Head'); FWD = (tail('Head') - H0); FWD.z *= 0.3; FWD.normalize()
 UP = (V(0, 0, 1) - FWD * FWD.z).normalized(); SIDE = V(1, 0, 0)
-HK = float(os.environ.get('HK', 1.35))  # (the whole head scaled up: the devilsaur is all head)
+HK = float(os.environ.get('HK', 1.18))  # (the head scaled up: big, but Steve found 1.35 too big for the body)
 def hp(s, x, z): return H0 + (FWD * s + SIDE * x + UP * z) * HK  # s along the head, x out, z up
 def mouth(s): return -0.30 - 0.02 * s
 
@@ -113,6 +113,14 @@ def bulk(bones, k, k_end=None):
         kk = k if k_end is None else k + (k_end - k) * u
         v.co = c + (v.co - c) * kk
 bulk(('Neck',), 1.15); bulk(('Shoulders',), 1.1)
+# A heavier, longer tail (Steve: the tail looked too small for the head): thickened, and its last three bones' verts
+# drawn out along the tail (the bones stay, so the clips still swing it).
+bulk(('Back', 'Tail1'), 1.28); bulk(('Tail2',), 1.3); bulk(('Tail3',), 1.25); bulk(('Tail4', 'Tail5'), 1.15)
+_t0 = head('Tail3'); _td = (tail('Tail5') - _t0).normalized()
+for v in me.vertices:
+    if dom(v) in ('Tail3', 'Tail4', 'Tail5'):
+        u = (v.co - _t0).dot(_td)
+        if u > 0: v.co += _td * u * 0.45
 bulk(('BackUpLeg.L', 'BackUpLeg.R'), 1.12)
 # (the pack's teeth and tongue hang off the Neck bone too: everything LightYellow or Red goes with the head)
 mnames = {i: m.name for i, m in enumerate(me.materials)}
@@ -286,7 +294,7 @@ def skull_mask(co, n):
                 g2(s_, 1.62, 0.08, z - m, 0.34, 0.08) * g2(ax, 0.17, 0.08, 0, 0, 1) * 0.9,   # nostrils
                 g2(z - m, 0.025, 0.035, 0, 0, 1) * (0.8 if s_ > -0.5 else 0),                 # the lip line
                 g2(s_, -0.62, 0.12, z - m, 0.3, 0.25) * 0.4)                                  # the crease behind the jaw
-    st = max(0.0, min(1.0, (nz - 0.1) / 0.5)) * float(np.clip((0.25 - s_) / 0.35, 0, 1))     # (stripes over the crown and back of the head only)
+    st = max(0.0, min(1.0, (nz + 0.25) / 0.6))  # (as the body's: the same darker back and stripes, so the head isn't a stuck-on colour)
     return (HSKIN, min(1.0, shade), st)
 
 sk = [blob((-0.05, 0, M0 + 0.52), (0.80, 0.64, 0.58)),                # cranium
@@ -348,7 +356,7 @@ def jaw_mask(co, n):
     s_, x, z = hf(co); m = mouth(s_); nz = n.dot(UP)
     if z > m - 0.045 and nz > 0.6: return (MOUTH, 0, 0)  # (the tongue's floor)
     belly = max(0.0, min(1.0, (-nz - 0.45) / 0.4))
-    return (SKIN, belly, 0.0)
+    return (SKIN, belly, max(0.0, min(1.0, (nz + 0.25) / 0.6)))
 jb = [blob((0.55, 0, M0 - 0.22), (1.05, 0.56, 0.32), pitch=3),       # the jaw, massive
       blob((1.30, 0, M0 - 0.22), (0.36, 0.38, 0.26), pitch=4),       # chin
       blob((-0.30, 0, M0 - 0.22), (0.52, 0.56, 0.38))]               # the throat and the jaw's back
@@ -451,7 +459,7 @@ wz.inputs['Scale'].default_value = 0.8; wz.inputs['Distortion'].default_value = 
 L(tc.outputs['Object'], wz.inputs['Vector'])
 islimb = N('ShaderNodeMath'); islimb.operation = 'COMPARE'; L(sep.outputs[0], islimb.inputs[0]); islimb.inputs[1].default_value = LIMB / 15; islimb.inputs[2].default_value = 0.02
 wmix = N('ShaderNodeMix'); wmix.data_type = 'FLOAT'; L(islimb.outputs[0], wmix.inputs['Factor']); L(wave.outputs['Fac'], wmix.inputs['A']); L(wz.outputs['Fac'], wmix.inputs['B'])
-thr = N('ShaderNodeMath'); thr.operation = 'MULTIPLY_ADD'; L(sep.outputs[2], thr.inputs[0]); thr.inputs[1].default_value = -0.7; thr.inputs[2].default_value = 1.05
+thr = N('ShaderNodeMath'); thr.operation = 'MULTIPLY_ADD'; L(sep.outputs[2], thr.inputs[0]); thr.inputs[1].default_value = -0.55; thr.inputs[2].default_value = 1.02
 dif = N('ShaderNodeMath'); dif.operation = 'SUBTRACT'; L(wmix.outputs['Result'], dif.inputs[0]); L(thr.outputs[0], dif.inputs[1])
 mul = N('ShaderNodeMath'); mul.operation = 'MULTIPLY'; mul.use_clamp = True; L(dif.outputs[0], mul.inputs[0]); mul.inputs[1].default_value = 22
 comb = N('ShaderNodeCombineColor'); L(sep.outputs[0], comb.inputs[0]); L(sep.outputs[1], comb.inputs[1]); L(mul.outputs[0], comb.inputs[2])

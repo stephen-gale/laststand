@@ -457,9 +457,9 @@
 - **Tyrant Devilsaur** (the jungle, type id `trex` kept, HEIGHT 4.2): `scripts/blender/devilsaur.py`, raptor.py's
   pipeline on Quaternius's T-rex (`dinosaurs/Blends/Trex.blend`; its mesh under a 1/3 parent-inverse, baked in;
   the pack's teeth and tongue hang off the Neck bone, cut by material). Reared up (Body -18°, Head +22°, Tail1 +12°),
-  own head of fused blobs (HK 1.35, smoothing 8 so the knobs survive), Jaw bone, bone spikes on the spine bones.
+  own head of fused blobs (HK 1.18 after Steve found 1.35 too big; painted as the body so it isn't a stuck-on colour; tail thickened and drawn out 45%, smoothing 8 so the knobs survive), Jaw bone, bone spikes on the spine bones.
 - Tiger stripes: a band wave along Y on the body, along Z on the thighs (part id LIMB, set per face: mixed ids across a
-  face's corners blend into other parts' colours and draw pale seams), threshold 1.05 - 0.7·stripe so they taper out.
+  face's corners blend into other parts' colours and draw pale seams), threshold 1.02 - 0.55·stripe so they taper out.
 - Palettes: devilsaur (orange), devilsaur-ironhide and variant-a (pale blue-violet) on the models branch, mobs/devilsaur.
 
 ## Boars (2026-12-14)
