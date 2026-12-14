@@ -211,10 +211,10 @@ const SWAMP_TIERS: EnemyType[][][] = [
 ];
 // The crypt: the dead, bare bones, rotting and restless (skeletons of every kind, zombies, ghoul packs, ghosts and wraiths).
 const CRYPT_TIERS: EnemyType[][][] = [
-  [['minion', 'minion', 'minion'], ['minion', 'minion', 'archer'], ['zombie', 'zombie', 'minion'], ['ghost', 'ghost', 'ghost'], ['ghoul', 'ghoul', 'ghoul']],
-  [['minion', 'minion', 'archer', 'skelmage'], ['zombie', 'zombie', 'minion', 'archer'], ['brute', 'minion', 'minion'], ['ghost', 'ghost', 'ghost', 'zombie'], ['wraith', 'ghost', 'ghost'], ['ghoul', 'ghoul', 'zombie']],
-  [['brute', 'minion', 'minion', 'archer'], ['zombie', 'zombie', 'skelmage', 'skelmage'], ['wraith', 'ghost', 'ghost', 'ghost'], ['minion', 'minion', 'minion', 'archer', 'skelmage'], ['zombie', 'zombie', 'zombie', 'zombie'], ['ghoul', 'ghoul', 'ghoul', 'ghoul']],
-  [['brute', 'brute', 'skelmage'], ['zombie', 'zombie', 'archer', 'skelmage', 'brute'], ['wraith', 'wraith', 'ghost', 'ghost'], ['brute', 'zombie', 'zombie', 'zombie'], ['ghoul', 'ghoul', 'ghoul', 'zombie', 'zombie']],
+  [['minion', 'minion', 'minion'], ['minion', 'minion', 'minion'], ['zombie', 'zombie', 'minion'], ['ghost', 'ghost', 'ghost'], ['ghoul', 'ghoul', 'ghoul']],
+  [['minion', 'minion', 'minion', 'skelmage'], ['zombie', 'zombie', 'minion', 'minion'], ['brute', 'minion', 'minion'], ['ghost', 'ghost', 'ghost', 'zombie'], ['wraith', 'ghost', 'ghost'], ['ghoul', 'ghoul', 'zombie']],
+  [['brute', 'minion', 'minion', 'minion'], ['zombie', 'zombie', 'skelmage', 'skelmage'], ['wraith', 'ghost', 'ghost', 'ghost'], ['minion', 'minion', 'minion', 'minion', 'skelmage'], ['zombie', 'zombie', 'zombie', 'zombie'], ['ghoul', 'ghoul', 'ghoul', 'ghoul']],
+  [['brute', 'brute', 'skelmage'], ['zombie', 'zombie', 'minion', 'skelmage', 'brute'], ['wraith', 'wraith', 'ghost', 'ghost'], ['brute', 'zombie', 'zombie', 'zombie'], ['ghoul', 'ghoul', 'ghoul', 'zombie', 'zombie']],
 ];
 // The snowfields: snowling swarms, ice wolf packs, frost raiders' war parties, yetis, and leper gnome gangs (spanner-
 // swinging scrappers, a sparkwright or two among the later ones).

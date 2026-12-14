@@ -367,10 +367,11 @@
   `skeleton_warrior.py` (type `brute`: helm, horns, pauldrons, tunic, tabard, bracers, fur cuffs, boots, falchion;
   also the Chieftain and his guards), `skeleton_mage.py` (type `skelmage`, and the Lich at 4.2 m: violet fire on the
   skull and in the eyes, `skeleton_mage_glow`; the staff turned upright in the fist, `STAFF_TILT` 115°),
-  `skeleton_archer.py` (type `archer`: the blue atlas, a quiver; the game still hands him the crossbow prop). Weapons are
+  and (dropped: Steve wants three skeletons) `skeleton_archer.py`; type `archer` is placed nowhere and drawn as the
+  Rattler with the crossbow prop. Weapons are
   built in, so `enemyFigure` no longer attaches blades, axes or staffs to skeletons. Not in CHARACTERS (heads are theirs).
-  Heights: Rattler and Archer 1.91, Warrior 2.4, Mage 2.43 (its fire). Brief and census (47 wiki images):
-  `mobs/skeleton/` on the models branch. Bonecaster, warlord, berserker, labourer and bone construct rows to do.
+  Heights: Rattler 1.91, Warrior 2.4, Mage 2.43 (its fire). Brief and census (47 wiki images):
+  `mobs/skeleton/` on the models branch. Archer, bonecaster, warlord, berserker, labourer and bone construct rows to do.
 
 ## Open items and ideas
 - **Pirate cove**: built (2026-12-14). Its mobs are the Pirate Kit's own characters; they could be rebuilt WoW-style in Blender later.
