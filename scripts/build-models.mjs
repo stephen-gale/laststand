@@ -204,6 +204,8 @@ const MODELS = {
   golemling: { src: raw('flying__Goleling.gltf'), clips: ['Flying_Idle', 'Fast_Flying', 'Punch', 'HitReact', 'Death'] },
   golem: { src: raw('flying__Goleling_Evolved.gltf'), clips: ['Flying_Idle', 'Fast_Flying', 'Headbutt', 'HitReact', 'Death'] },
   witch: { src: raw('char__Witch.gltf'), clips: ['Idle', 'Run', 'Shoot_OneHanded', 'RecieveHit', 'Death'] },
+  // The wild plains' boars (scripts/blender/boar.py on the pack's bull; mobs/boar on the models branch).
+  boar: { src: mob('boar'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
   bull: { src: animal('Bull'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
   strider: { src: raw('flying__Alpaking.gltf'), clips: ['Flying_Idle', 'Fast_Flying', 'Headbutt', 'HitReact', 'Death'] },
   armabee: { src: raw('flying__Armabee.gltf'), clips: ['Flying_Idle', 'Fast_Flying', 'Headbutt', 'HitReact', 'Death'] },
