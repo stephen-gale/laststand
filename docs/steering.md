@@ -458,8 +458,9 @@
   Barbarian: his legs set aside and the leg bones made 45% longer (the hips raised to match, as the dwarf's but the
   other way), new goat legs on the same bones (fur thigh, knee forward, hock back, thin cannon, two pale hoof toes);
   slim body; the Barbarian's head (and its beard) through `ground_head` with its own ears shrunk away, eyes on a glow
-  material, then horns, long ears, a crest of hair, a goatee, mane, claws, fur tufts, loincloth and tail built from the
-  measured head. In CHARACTERS (head shrunk in game), 2.25 to 2.3 m to the horn tips (the body about the knight's height). Covens in every Moonwood tier; Satyr Horns
+  material, then horns, long ears, a crest and cap of hair, claws, loincloth and tail built from the
+  measured head; shaggy all over after Steve's look at the references (a mane to mid-back and over the shoulders,
+  a full beard, rings of long tufts lying down the thighs, shins and forearms; about 10.5k triangles). In CHARACTERS (head shrunk in game), 2.25 to 2.3 m to the horn tips (the body about the knight's height). Covens in every Moonwood tier; Satyr Horns
   (`satyrhorns`; `horns` is the bulls') and Drive Out the Shadehorn quests; Horns of the Shadehorn achievements.
   Census and brief: `mobs/satyr/reference-brief.md` on the models branch. Extras: felsworn, trickster, betrayer, lord,
   shadowdancer (female).

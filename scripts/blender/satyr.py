@@ -230,36 +230,57 @@ blade_geo(ears, S_SKIN, tuple(er), V(1, 0.75, 0.42), V(0, 0.3, 1), 0.36, 0.13, t
           bend=V(0, 0.04, 0.04), profile=(0.9, 1.0, 0.75, 0.45, 0.0))
 ears.build(); ears.build(mirror=True)
 
-# ---- Hair: a mane from the crown down the back of the neck, and a long goatee from the chin ----
+# ---- Hair: a great mane from the crown falling down the back and over the shoulders, a crest swept back from the
+# brow, and a long full beard (the Classic satyrs are shaggy: hair to the middle of the back, beard to the chest) ----
 mane = Part('Satyr_Mane')
-for i in range(7):
-    a = (i - 3) / 3
-    root = V(a * 0.1, HBACK - 0.08, HTOP - 0.07 - 0.03 * abs(a))
-    blade_geo(mane, S_MANE, tuple(root), V(a * 0.25, 0.55, -1), V(1, 0, -0.1 * a), 0.42 - 0.06 * abs(a), 0.13, t=0.05,
-              bones={'head': 0.6, 'chest': 0.4},
-              bend=V(0, 0.08, 0), profile=(1.0, 1.0, 0.9, 0.6, 0.0))
-for i in range(6):
+hr = np.random.default_rng(5)
+def lock(root, D, L, r, w0, w1, droop=0.5, sw=S_MANE):
+    """A thick lock of hair: a tapered tube from root along D, sagging, its weights blended root to tip."""
+    D = V(*D).normalized(); root = V(*root)
+    pts = [root + D * (L * t) + V(0, 0, -droop) * (L * t * t) for t in (0, 0.33, 0.66, 1.0)]
+    ws = [{k: w0.get(k, 0) * (1 - t) + w1.get(k, 0) * t for k in set(w0) | set(w1)} for t in (0, 0.33, 0.66, 1.0)]
+    tube(mane, sw, [tuple(p) for p in pts], [r, r * 0.95, r * 0.75, 0.0], ws, sides=5)
+BACKW = {'head': 0.3, 'chest': 0.7}
+for i in range(11):  # down the back: from the crown and the back of the skull to between the shoulder blades
+    a = (i - 5) / 5 + hr.uniform(-0.06, 0.06)
+    root = V(a * 0.2, HBACK - 0.12 + 0.04 * (1 - abs(a)), HTOP - 0.12 - 0.12 * abs(a))
+    lock(tuple(root), (a * 0.35, 0.55, -1), 0.62 + hr.uniform(-0.06, 0.08) - 0.12 * abs(a), 0.07, HB, BACKW, droop=0.25)
+for s_ in (1, -1):  # over the shoulders: locks from behind the ears falling forward onto the chest's sides
+    for k in range(3):
+        root = V(s_ * (HX - 0.08 - 0.03 * k), EYE_Y + 0.25 + 0.06 * k, EYE_Z - 0.02 + 0.03 * k)
+        lock(tuple(root), (s_ * 0.45, -0.15 + 0.15 * k, -1), 0.5 + 0.05 * k, 0.065, HB, {'head': 0.3, 'chest': 0.7}, droop=0.1)
+for i in range(6):  # the crest, swept back from the brow over the crown
     for s_ in ((-1, 1) if i % 2 == 0 else (0,)):
         f = i / 5
         root = V(s_ * 0.07, HFRONT + 0.2 + f * (HBACK - HFRONT - 0.25), HTOP - 0.02 - 0.06 * f * f)
-        blade_geo(mane, S_MANE, tuple(root), V(s_ * 0.35, 1.0, 0.25 - 0.8 * f), V(1, 0, 0), 0.34 + 0.1 * f, 0.2, t=0.07,
-                  bones=HB, bend=V(0, 0.0, -0.22), profile=(1.0, 1.0, 0.9, 0.6, 0.0))
-blade_geo(mane, S_MANE, (0, CHIN.y + 0.02, CHIN.z + 0.04), V(0, -0.15, -1), V(1, 0, 0), 0.3, 0.12, t=0.07, bones=HB,
-          bend=V(0, -0.05, 0), profile=(1.0, 0.85, 0.65, 0.4, 0.0))
+        blade_geo(mane, S_MANE, tuple(root), V(s_ * 0.35, 1.0, 0.25 - 0.8 * f), V(1, 0, 0), 0.38 + 0.12 * f, 0.22, t=0.08,
+                  bones=HB, bend=V(0, 0.0, -0.24), profile=(1.0, 1.0, 0.9, 0.6, 0.0))
+# a cap of hair over the crown and the back of the skull, under the locks
+ball(mane, S_MANE, (0, (HFRONT + HBACK) / 2 + 0.1, HTOP - 0.09), (HX * 0.92, (HBACK - HFRONT) * 0.47, 0.14), HB, rings=5, sides=12)
+# the beard: a full mass along the jaw from ear to ear, sideburns, and a long point down onto the chest
+BW = {'head': 0.8, 'chest': 0.2}
+for s_ in (1, -1):
+    lock((s_ * (HX - 0.1), EYE_Y + 0.12, EYE_Z - 0.06), (s_ * 0.1, -0.35, -1), 0.3, 0.06, HB, HB, droop=0.0)
+    for k in range(3):
+        lock((s_ * (0.05 + 0.06 * k), CHIN.y + 0.04 + 0.05 * k, CHIN.z + 0.07 + 0.02 * k), (s_ * 0.12, -0.3, -1), 0.4 - 0.06 * k, 0.06, HB, BW, droop=0.05)
+lock((0, CHIN.y + 0.02, CHIN.z + 0.06), (0, -0.3, -1), 0.55, 0.075, HB, BW, droop=0.05)
 mane.build()
 
 # ---- Fur: tufts over the shoulders, at the elbows and down the forearms; claws on the hands ----
 arm = Part('Satyr_ArmFur_L')
 sh, el, wr, hd = bh('upperarm.l'), bh('lowerarm.l'), bh('wrist.l'), bh('hand.l')
-for k, dy in enumerate((-0.07, 0.0, 0.07)):
-    blade_geo(arm, S_TUFT, tuple(sh + V(0.07, dy, 0.08)), V(0.55, dy * 3, 0.8), V(0, 1, 0), 0.2, 0.11, t=0.05,
-              bones={'upperarm.l': 0.7, 'chest': 0.3}, bend=V(0.06, 0, -0.03))
-for k, dz in enumerate((-0.04, 0.03)):  # the elbow: tufts out behind it
-    blade_geo(arm, S_TUFT, tuple(el + V(-0.01, 0.04, dz)), V(-0.35, 1, dz * 4), V(0, 0, 1), 0.2, 0.1, t=0.045,
-              bones={'lowerarm.l': 1.0}, bend=V(0, 0, -0.05))
-for t in (0.35, 0.7):  # the forearm's outer edge
-    blade_geo(arm, S_TUFT, tuple(el.lerp(wr, t) + V(0, 0.05, 0.02)), V(-0.3, 0.9, 0.35), V(1, 0, 0), 0.15, 0.09, t=0.04,
-              bones={'lowerarm.l': 1.0}, bend=V(0, 0, -0.03))
+for k, dy in enumerate((-0.09, -0.03, 0.03, 0.09)):  # the shoulder: a cap of shaggy fur lying out over it
+    blade_geo(arm, S_TUFT, tuple(sh + V(0.02, dy, 0.08)), V(1, dy * 2, -0.25), V(0, 1, 0), 0.26, 0.14, t=0.05,
+              bones={'upperarm.l': 0.8, 'chest': 0.2}, bend=V(0, 0, -0.06))
+for t in (0.0, 0.3, 0.6, 0.9):  # the forearm: shaggy fur all down it, lying back along the arm and hanging below
+    c = el.lerp(wr, t)
+    for ang in (-1.6, -0.6, 0.4, 1.4, 2.4):
+        rad = V(0, math.cos(ang), math.sin(ang))
+        blade_geo(arm, S_TUFT, tuple(c + rad * 0.06), V(-0.75, 0, 0) + rad * 0.45 + V(0, 0, -0.35), V(-1, 0, 0).cross(rad), 0.19, 0.1, t=0.04,
+                  bones={'lowerarm.l': 1.0}, bend=V(0, 0, -0.04), profile=(0.9, 1.0, 0.9, 0.5, 0.0))
+for dz in (-0.05, 0.02):  # the elbow: long tufts out behind it
+    blade_geo(arm, S_TUFT, tuple(el + V(-0.01, 0.05, dz)), V(-0.4, 1, -0.3), V(0, 0, 1), 0.24, 0.12, t=0.045,
+              bones={'lowerarm.l': 1.0}, bend=V(0, 0, -0.06))
 for k, dy in enumerate((-0.075, -0.025, 0.025, 0.075)):  # claws: four long, hooked, out of the big fist
     c0 = hd + V(0.17, dy * 1.1, 0.0)
     L = 1.0 if k in (1, 2) else 0.85
@@ -282,15 +303,28 @@ tube(leg, S_FUR, [tuple(HIP + V(0, 0.01, 0.07)), tuple(HIP + V(0, -0.01, -0.06))
 tube(leg, S_FUR, [tuple(kn + V(0, 0.005, 0.02)), tuple(kn.lerp(hock, 0.5)), tuple(hock)], [0.08, 0.068, 0.055], [{'upperleg.l': 0.3, 'lowerleg.l': 0.7}, LL, LL], sides=8)
 # the cannon: thin, bare-ish, from the hock forward and down to the fetlock
 tube(leg, S_FUR, [tuple(hock), tuple(hock.lerp(fet, 0.5)), tuple(fet)], [0.05, 0.042, 0.046], [LL, {'lowerleg.l': 0.4, 'foot.l': 0.6}, FT], sides=7, v0=0.4, v1=0.7)
-# fur: shaggy tufts down the back of the thigh and over the knee, a fringe at the hock and round the fetlock
-for k in range(6):
-    a = math.pi * (0.25 + 1.5 * k / 5); rad = V(math.sin(a) * 0.6, math.cos(a), 0)
-    blade_geo(leg, S_TUFT, tuple(kn.lerp(HIP, 0.3) + rad * 0.1), rad * 0.4 + V(0, 0.15, -1), rad.cross(V(0, 0, 1)), 0.22, 0.11, t=0.045,
-              bones={'upperleg.l': 0.6, 'lowerleg.l': 0.4}, bend=rad * 0.04, profile=(0.9, 1.0, 0.9, 0.5, 0.0))
-blade_geo(leg, S_TUFT, tuple(hock + V(0, 0.02, 0.06)), V(0, 0.7, -0.7), V(1, 0, 0), 0.16, 0.09, t=0.04, bones=LL, bend=V(0, 0, -0.03))
-for k in range(8):
-    a = 2 * math.pi * k / 8; rad = V(math.sin(a), -math.cos(a), 0)
-    blade_geo(leg, S_TUFT, tuple(fet + V(0, 0, 0.05) + rad * 0.045), rad * 0.5 + V(0, 0, -1), rad.cross(V(0, 0, 1)), 0.1, 0.06, t=0.03,
+# fur: the legs are shaggy all over: rings of long tufts lying down the thigh (as shaggy trousers), round the shin, a
+# fringe at the hock and over the hoof
+for ring, (t, L, w, n) in enumerate(((0.0, 0.3, 0.15, 9), (0.35, 0.28, 0.14, 9), (0.7, 0.24, 0.13, 8))):
+    c = HIP.lerp(kn, t) + V(0, 0, 0.04)
+    for k in range(n):
+        a = 2 * math.pi * (k + 0.5 * ring) / n; rad = V(math.sin(a), -math.cos(a), 0)
+        if ring == 0 and rad.x < -0.6: continue  # (none on the inside of the top of the thigh)
+        rr = 0.12 - 0.02 * ring
+        wgt = {'upperleg.l': 1.0} if ring else {'upperleg.l': 0.7, 'hips': 0.3}
+        blade_geo(leg, S_TUFT, tuple(c + rad * rr), rad * 0.3 + V(0, 0, -1), rad.cross(V(0, 0, 1)), L, w, t=0.045,
+                  bones=wgt, bend=rad * 0.04, profile=(0.9, 1.0, 0.9, 0.5, 0.0))
+for t in (0.2, 0.65):  # the shin
+    c = kn.lerp(hock, t)
+    for k in range(7):
+        a = 2 * math.pi * (k + 0.5 * t) / 7; rad = V(math.sin(a), -math.cos(a), 0)
+        blade_geo(leg, S_TUFT, tuple(c + rad * 0.06), rad * 0.3 + V(0, 0.2, -1), rad.cross(V(0, 0, 1)), 0.18, 0.1, t=0.04,
+                  bones={'lowerleg.l': 1.0}, bend=rad * 0.03, profile=(0.9, 1.0, 0.9, 0.5, 0.0))
+for dx in (-0.04, 0.04):  # the hock: a long fringe hanging behind
+    blade_geo(leg, S_TUFT, tuple(hock + V(dx, 0.03, 0.05)), V(dx, 0.5, -1), V(1, 0, 0), 0.2, 0.1, t=0.04, bones=LL, bend=V(0, 0.02, -0.02))
+for k in range(9):  # over the hoof
+    a = 2 * math.pi * k / 9; rad = V(math.sin(a), -math.cos(a), 0)
+    blade_geo(leg, S_TUFT, tuple(fet + V(0, 0, 0.07) + rad * 0.05), rad * 0.45 + V(0, 0, -1), rad.cross(V(0, 0, 1)), 0.13, 0.075, t=0.03,
               bones=FT, bend=rad * 0.02, profile=(0.9, 1.0, 0.9, 0.5, 0.0))
 # the hoof: two big pale toes, split down the middle, a little splayed
 for dx in (-0.034, 0.034):
