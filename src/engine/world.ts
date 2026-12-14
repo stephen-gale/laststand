@@ -260,12 +260,12 @@ const JUNGLE_TIERS: EnemyType[][][] = [
 ];
 
 // The pirate cove: corsair crews and finback gangs (a reef brute leading the later ones), the drowned (sailors and
-// headless gunners), and sea tentacles and naga in the shallows (their camps are moved into the water: coveDressing).
+// headless gunners), and sea tentacles and naga (tidewardens, their tidecallers among them) in the shallows (their camps are moved into the water: coveDressing).
 const COVE_TIERS: EnemyType[][][] = [
-  [['corsair', 'corsair', 'corsair'], ['finback', 'finback', 'finback'], ['drowned', 'drowned', 'drowned'], ['tentacle'], ['naga', 'naga']],
-  [['corsair', 'corsair', 'corsair', 'corsair'], ['finback', 'finback', 'finback', 'corsair'], ['drowned', 'drowned', 'drowned', 'gunner'], ['tentacle', 'tentacle'], ['jawbrute', 'finback', 'finback'], ['naga', 'naga', 'naga']],
-  [['jawbrute', 'corsair', 'corsair', 'corsair'], ['finback', 'finback', 'finback', 'finback', 'finback'], ['drowned', 'drowned', 'drowned', 'gunner', 'gunner'], ['tentacle', 'tentacle'], ['jawbrute', 'finback', 'finback', 'finback'], ['naga', 'naga', 'naga']],
-  [['jawbrute', 'jawbrute', 'corsair', 'corsair'], ['drowned', 'drowned', 'drowned', 'gunner', 'gunner'], ['tentacle', 'tentacle', 'tentacle'], ['jawbrute', 'finback', 'finback', 'finback', 'finback'], ['corsair', 'corsair', 'corsair', 'corsair', 'corsair'], ['naga', 'naga', 'naga', 'naga']],
+  [['corsair', 'corsair', 'corsair'], ['finback', 'finback', 'finback'], ['drowned', 'drowned', 'drowned'], ['tentacle'], ['naga', 'naga', 'nagacaster']],
+  [['corsair', 'corsair', 'corsair', 'corsair'], ['finback', 'finback', 'finback', 'corsair'], ['drowned', 'drowned', 'drowned', 'gunner'], ['tentacle', 'tentacle'], ['jawbrute', 'finback', 'finback'], ['naga', 'naga', 'nagacaster']],
+  [['jawbrute', 'corsair', 'corsair', 'corsair'], ['finback', 'finback', 'finback', 'finback', 'finback'], ['drowned', 'drowned', 'drowned', 'gunner', 'gunner'], ['tentacle', 'tentacle'], ['jawbrute', 'finback', 'finback', 'finback'], ['naga', 'naga', 'nagacaster']],
+  [['jawbrute', 'jawbrute', 'corsair', 'corsair'], ['drowned', 'drowned', 'drowned', 'gunner', 'gunner'], ['tentacle', 'tentacle', 'tentacle'], ['jawbrute', 'finback', 'finback', 'finback', 'finback'], ['corsair', 'corsair', 'corsair', 'corsair', 'corsair'], ['naga', 'naga', 'naga', 'nagacaster', 'nagacaster']],
 ];
 
 /** Lay out a biome's zone in its box from the zone's random stream: a room in each of its chunks (6–9 cells wide),

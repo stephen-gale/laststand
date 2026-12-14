@@ -78,6 +78,12 @@
 - **The Harpy** (`scripts/blender/harpy.py`): KayKit's Rogue with wings, crest, tail, ruff, feathered skirt and talons,
   her atlas repainted; flocks on the dragon peaks and a Harpy Plumes quest.
 
+## Naga Tidecaller (2026-12-14)
+- `scripts/blender/naga_caster.py <naga.blend> <out>`: runs on the Naga's build (run `naga.py` first); trident set
+  aside, staff and orbs (a second material, `nagacaster_glow`: names ending `_glow` keep their light in the game and
+  stay out of the hit flash), fin hood, kelp skirt; the atlas hue-shifted, new swatches painted where no UV lands.
+  Ranged (`waterbolt` shots). Sources on the models branch under `mobs/nagacaster/` with its reference brief.
+
 ## Naga (2026-12-14)
 - **The Naga** (`scripts/blender/naga.py`): KayKit's Knight with his legs, cape and helmet set aside, the hips and
   everything above them lifted 0.4 m onto a serpent's tail (a tube on a chain of `tail_*` bones from the root, so it
