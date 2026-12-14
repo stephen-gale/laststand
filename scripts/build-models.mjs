@@ -281,6 +281,9 @@ const MODELS = {
   // Moonwood's owls (scripts/blender/owl.py): the vulture's kind of bird rig, a smooth body grown from soft blobs, a big
   // round head with a pale face, glowing eyes, white brows and whiskers, a blue-green beak; the screecher's palette
   // (owl-screecher) swapped in for the screechers (TINTS).
+  // Moonwood's faerie dragons (scripts/blender/faeriedragon.py): a little lizard on butterfly wings, its own rig, always
+  // on the wing; the spellweaver's palette (faerie-weaver) swapped in for the spellweavers (TINTS).
+  faerie: { src: mob('faerie'), clips: ['Idle', 'Fly', 'Bite', 'Cast', 'Hit', 'Death'], tints: ['faerie-weaver'] },
   owl: { src: mob('owl'), clips: ['Idle', 'Fly', 'Rake', 'Hit', 'Death'], tints: ['owl-screecher'] },
   // The jungle's pterrordaxes (scripts/blender/pterrordax.py): a pterrordax on a rig of its own, always on the wing:
   // great tan membrane wings on one long finger, a long toothy beak gaping, a tall swept-back crest; its ragewing

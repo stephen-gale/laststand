@@ -896,3 +896,13 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
 - Types `banshee` (Mournveil Wailer, two-claw rake) and `bansheecaster` (Mournveil Shrieker, 'shadow' shots), 2.3 m
   with the mane, in CHARACTERS. A choir in every haunted tier. Quests `veils` and `chiefBanshees`. ~9.7k / 10.9k tris.
 - Brief and census: `mobs/banshee/reference-brief.md` on the models branch; sheets and renders in project files `banshee/`.
+
+## Faerie dragons (2026-12-14)
+- `scripts/blender/faeriedragon.py <out>` builds `faerie.glb` (Idle, Fly, Bite, Cast, Hit, Death) on its own rig (root, hips,
+  chest, neck, head, jaw, four tail bones, four legs, a forewing and hindwing bone each side), the pterrordax's way: a metaball
+  body + frill and crest fans voxel-remeshed into one skin, bone heat weights, the head (frills, crest) given to the head bone,
+  a separate jaw, eye balls cast onto the skin, butterfly wings as thick fans (par a = radius, b = angle) painted with the
+  pattern in numpy. Four palettes on one layout: faerie (darter), faerie-weaver (the spellweaver's TINT), variant-a (nether),
+  variant-b (deviate). Sources, renders and the brief on the models branch under mobs/faerie.
+- Types `faerie` (Glimmerwing Darter, Bite) and `faerieweaver` (Glimmerwing Spellweaver, Cast clip, moonfire shot). HEIGHT 1.5
+  and 1.95, both including the hover gap (LIFT 0.55 in every clip).
