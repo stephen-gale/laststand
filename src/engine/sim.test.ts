@@ -968,7 +968,7 @@ describe('zones', () => {
   it('each biome is a zone of its own, as big as the forest: dozens of camps of its own mobs, harder further from the flight point, all reachable from it', () => {
     const MOBS: Record<string, string[]> = {
       cave: ['goblin', 'hobgoblin', 'rat', 'spider', 'bat', 'spikeooze', 'mushnub', 'mushbrute', 'kobold', 'rockcaller'], swamp: ['wasp', 'snake', 'frog', 'ooze', 'mirefin', 'murloc', 'tideseer'], desert: ['bandit', 'prickling', 'thornhulk', 'raptor', 'sandtroll', 'sandtrollhexer'],
-      snow: ['snowling', 'icewolf', 'raider', 'yeti'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster'], haunted: ['ghost', 'wraith', 'witch', 'bat', 'zombie'], plains: ['strider', 'bull', 'wolf', 'fox', 'stag', 'centaur', 'centaurcaster'],
+      snow: ['snowling', 'icewolf', 'raider', 'yeti'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder'], haunted: ['ghost', 'wraith', 'witch', 'bat', 'zombie'], plains: ['strider', 'bull', 'wolf', 'fox', 'stag', 'centaur', 'centaurcaster'],
       jungle: ['tribal', 'birb', 'armabee', 'monkroose', 'velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus', 'troll', 'trollaxe', 'trollhexer'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghost', 'wraith'],
       cove: ['corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster'], savanna: ['raptor', 'harpy', 'harpycaster', 'quilboar', 'earthcaller'] };
     for (const seed of [7, 101]) {
@@ -1412,7 +1412,9 @@ describe('fresh quests', () => {
     expect(lately.where.cave).toBeLessThan(plain.where.cave * 0.4);
     expect(lately.where.crypt).toBeLessThan(plain.where.crypt * 0.75);
     expect(lately.where.crypt).toBeGreaterThan(lately.where.cave);
-    expect(lately.where.desert).toBeGreaterThan(plain.where.desert);
+    // (summed over the zones not flown to lately: one zone alone is too few offers to tell, and moves with every quest added)
+    const others = (w: Record<string, number>) => Object.entries(w).filter(([z]) => !['cave', 'crypt', 'swamp'].includes(z)).reduce((n, [, c]) => n + c, 0);
+    expect(others(lately.where)).toBeGreaterThan(others(plain.where));
     // Never ruled out: the zone just flown to and the quest just taken still come up now and then.
     expect(lately.where.cave).toBeGreaterThan(0);
     expect(lately.quests.bones ?? 0).toBeLessThan((plain.quests.bones ?? 0) * 0.4);

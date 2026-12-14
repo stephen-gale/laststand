@@ -118,6 +118,7 @@ the band's bottom up to five above it.
   | Ectoplasm | collect | 8 ectoplasm | the crypt's ghosts and wraiths | 60% | 260 |
   | Dragon Scales | collect | 8 dragon scales | the dragon peaks' whelps, drakes and drakonid | 60% | 260 |
   | Broodguard Sigils | collect | 6 brood sigils | the dragon peaks' drakonid (broodguards and flamecallers) | 60% | 260 |
+  | Smouldering Ingots | collect | 8 smouldering ingots | the dragon peaks' Embervein dwarves (ironguards and firebinders) | 60% | 260 |
   | Smouldering Cores | collect | 8 smouldering cores | the dragon peaks' cinder golems (either kind) | 60% | 260 |
   | Witches' Charms | collect | 6 witch charms | the haunted woods' hedge witches | 60% | 260 |
   | Bull Horns | collect | 4 bull horns | the wild plains' bulls | 70% | 260 |
@@ -794,6 +795,8 @@ items and levels counted before achievements came in count towards them. Defined
 | Drake | 400 | 23 | 1.25 s | 5 | The dragon peaks' heavy: a hard, wide bite. Can't be interrupted |
 | Drakonid Broodguard | 300 | 19 | 1.15 s | 5 | The dragon peaks': hulking dragonkin in pairs and threes further in, a wide glaive cut. Can't be interrupted |
 | Drakonid Flamecaller | 170 | 18 | 1.1 s | 4 | The broodguards' casters: hooded, a staff with a burning orb; keep back and cast fireballs from range |
+| Embervein Ironguard | 280 | 17 | 1.1 s | 5 | The dragon peaks' dwarves: short and broad in blackened plate, a shield and a heavy hammer; barely knocked back. Hitting it interrupts it |
+| Embervein Firebinder | 150 | 16 | 1.05 s | 4 | The ironguards' fire priests: a crimson robe, a caged-ember staff; keep back and cast fireballs from range |
 | Cinderling | 130 | 9 | 0.9 s | 2 | The dragon peaks': little golems of cooling rock, in clusters. Hitting it interrupts it |
 | Cinder Golem | 420 | 26 | 1.4 s | 5 | The dragon peaks': grown golems, slow and very hard to move. Can't be interrupted |
 | Hedge Witch | 115 | 14 | 1 s | 3 | The haunted woods': keeps about 9 m away and hurls fire |

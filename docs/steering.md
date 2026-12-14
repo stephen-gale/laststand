@@ -267,6 +267,20 @@
   `human-sand.webp`, TINTS); the firebrand is `banditmage`. Reference brief and census (98 wiki images):
   `mobs/human/` on the models branch. Scarlet Crusade, Syndicate, Bloodsail and Dalaran rows are extras.
 
+## Dwarves: the Embervein (Dark Iron-style) dwarves (2026-12-14)
+- **The Embervein Ironguard and Embervein Firebinder** on the dragon peaks (Blackrock country: lava, golems and dragonkin),
+  from Classic screenshots of 64 named Dark Irons. `scripts/blender/dwarf.py` builds the Ironguard on KayKit's Barbarian
+  (hat, cape, mug and axes set aside; head, beard and round shield kept): legs shortened to 0.62 by scaling the leg bones
+  in pose and applying it as the rest pose, the hips lowered to match (so the clips still plant his feet), the torso and
+  arms broadened with `slim_body` run outwards (a dwarf's bulk is the point), then `ground_head` broader in the jaw at
+  scale 0.66 (not in CHARACTERS: no in-game stretch). Parts built after the head reshaping, from its measured shape: the
+  spade beard and braids, helm, pauldrons, breastplate, belt, tassets, mail skirt, hammer, toe caps. The eyes glow (the
+  head's eye faces on `dwarf_glow`). `dwarf_caster.py` opens dwarf.blend, sets the warrior's kit aside (listed on the rig
+  as `ironguard_kit`) and adds the robe, mantle, cloth pauldrons, hair cap, topknot, fringe, circlet and caged-ember staff
+  on a repainted atlas copy; the staff's angle is found from where the hand points in Idle, so it stands upright.
+  `fireball` shots. Sources: `mobs/dwarf/` on the models branch. Rifleman, slaver, sapper, tunneler, priest, ambusher and
+  noble rows are extras on the mob list.
+
 ## Open items and ideas
 - **Pirate cove**: built (2026-12-14). Its mobs are the Pirate Kit's own characters; they could be rebuilt WoW-style in Blender later.
 - **Demon area:** needs a pack. KayKit Series 5 (about $20, CC0, so allowed in the repo once bought) has a
