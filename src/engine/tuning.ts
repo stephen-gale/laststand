@@ -189,7 +189,7 @@ export type EnemyType = 'goblin' | 'minion' | 'brute' | 'chieftain' | 'archer' |
   | 'snowling' | 'icewolf' | 'raider' | 'yeti' | 'sporeking' | 'lich' | 'bogtyrant' | 'sandreaver' | 'rimefiend'
   | 'orc' | 'stag' | 'fox' | 'raptor' | 'ooze' | 'spikeooze' | 'mushnub' | 'mushbrute' | 'mirefin' | 'ghost' | 'wraith'
   | 'whelp' | 'drake' | 'golemling' | 'golem' | 'witch' | 'bull' | 'strider' | 'armabee' | 'tribal' | 'monkroose' | 'birb' | 'wyrm' | 'hag' | 'thunderhoof' | 'witchdoctor'
-  | 'harpy' | 'velociraptor' | 'trex' | 'triceratops' | 'stegosaurus' | 'parasaurolophus' | 'apatosaurus' | 'corsair' | 'finback' | 'jawbrute' | 'drowned' | 'gunner' | 'tentacle' | 'redgale' | 'naga' | 'kobold' | 'nagacaster' | 'rockcaller' | 'harpycaster';
+  | 'harpy' | 'drakonid' | 'velociraptor' | 'trex' | 'triceratops' | 'stegosaurus' | 'parasaurolophus' | 'apatosaurus' | 'corsair' | 'finback' | 'jawbrute' | 'drowned' | 'gunner' | 'tentacle' | 'redgale' | 'naga' | 'kobold' | 'nagacaster' | 'rockcaller' | 'harpycaster';
 
 /** Wild animals that leave you be until you attack them (or one of their camp): foxes, stags and woolhorns, and the
  *  jungle's plant-eating dinosaurs. The others (wolves, bulls, raptors, the tyrannosaur and the rest) come for you as
@@ -271,7 +271,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // woods': witches (keep back and hurl fire). The wild plains': bulls (a heavy charge that can't be stopped) and
   // woolhorns (shaggy grazers, in herds). The jungle's: tribesmen (spears, in war parties), birbs (quick, fragile
   // pecking birds), armabees (armoured bees) and monkrooses (the heavy: a big, wide swipe).
-  whelp: { hp: 85, radius: 0.45, speed: 3.2, windup: 0.95, active: 0.05, recover: 0.6, cooldown: 2.0, reach: 1.2, damage: 11, arc: 1, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.35, clipAttack: 'Punch', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0, ranged: { shot: 'fireball', speed: 9, range: 8 } },
+  whelp: { hp: 85, radius: 0.45, speed: 3.2, windup: 0.95, active: 0.05, recover: 0.6, cooldown: 2.0, reach: 1.2, damage: 11, arc: 1, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.35, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0, ranged: { shot: 'fireball', speed: 9, range: 8 } },
   // The dragon peaks' harpies (the first mob built in Blender, scripts/blender/harpy.py): quick, in flocks, a wide
   // two-winged swipe (the knight's two-handed chop, her wings sweeping down).
   // The pirate cove's naga (built in Blender, scripts/blender/naga.py): serpent-folk wardens of the shallows, in
@@ -288,6 +288,10 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // The harpies' spellcasters (scripts/blender/harpy_caster.py, built on the Harpy): Stormcallers, in storm violet
   // with a crown of cyan plumes, keeping about 9 m back among the flock and hurling crackling bolts of lightning.
   harpycaster: { hp: 105, radius: 0.45, speed: 3.2, windup: 1.0, active: 0.05, recover: 0.6, cooldown: 2.0, reach: 1.2, damage: 14, arc: 1, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'lightning', speed: 11, range: 9 } },
+  // The dragon peaks' drakonid (built in Blender on KayKit's Barbarian, scripts/blender/drakonid.py): hulking
+  // dragonkin broodguards, hunched, in pairs among the drakes, a long glaive swept down in both hands (the knight's
+  // two-handed chop): a hard, wide cut that can't be stopped.
+  drakonid: { hp: 300, radius: 0.6, speed: 2.9, windup: 1.15, active: 0.1, recover: 0.75, cooldown: 1.7, reach: 2.2, damage: 19, arc: 2.0, poise: true, knockScale: 0.4, spawn: 0.6, hurt: 0.3, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   harpy: { hp: 120, radius: 0.45, speed: 3.9, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.5, damage: 10, arc: 1.8, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.35, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   // The jungle's dinosaurs (Quaternius's animated dinosaurs). Hunters, that come for you: velociraptors (quick, in
   // packs, a snapping lunge) and the tyrannosaur (the heavy: a slow, huge bite that can't be stopped). Plant-eaters,
@@ -309,7 +313,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   drowned: { hp: 120, radius: 0.42, speed: 3.0, windup: 0.9, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 1.35, damage: 9, arc: 1.4, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.35, clipAttack: 'Sword', clipFrom: 0.05, clipImpact: 0.42, clipTo: 0.85 },
   gunner: { hp: 110, radius: 0.42, speed: 2.8, windup: 1.0, active: 0.05, recover: 0.6, cooldown: 2.1, reach: 1.2, damage: 14, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Punch', clipFrom: 0.05, clipImpact: 0.4, clipTo: 0.77, ranged: { shot: 'fireball', speed: 8, range: 9 } },
   tentacle: { hp: 300, radius: 0.6, speed: 0, windup: 1.15, active: 0.1, recover: 0.8, cooldown: 1.6, reach: 3.4, damage: 18, arc: 1.4, poise: true, knockScale: 0, spawn: 0.6, hurt: 0.25, clipAttack: 'Tentacle_Attack', clipFrom: 0, clipImpact: 0.5, clipTo: 0.9, rooted: true },
-  drake: { hp: 400, radius: 0.7, speed: 2.8, windup: 1.25, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.1, damage: 23, arc: 1.8, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: 'Headbutt', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  drake: { hp: 400, radius: 0.7, speed: 2.8, windup: 1.25, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.1, damage: 23, arc: 1.8, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   golemling: { hp: 130, radius: 0.5, speed: 2.6, windup: 0.9, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 1.3, damage: 9, arc: 1.4, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.35, clipAttack: 'Punch', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   golem: { hp: 420, radius: 0.7, speed: 2.0, windup: 1.4, active: 0.12, recover: 0.9, cooldown: 2.0, reach: 2.0, damage: 26, arc: 1.6, poise: true, knockScale: 0.2, spawn: 0.6, hurt: 0.2, clipAttack: 'Headbutt', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   witch: { hp: 115, radius: 0.42, speed: 2.8, windup: 1.0, active: 0.05, recover: 0.6, cooldown: 2.0, reach: 1.2, damage: 14, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Shoot_OneHanded', clipFrom: 0, clipImpact: 0.3, clipTo: 0.54, ranged: { shot: 'fireball', speed: 8.5, range: 9 } },
@@ -324,7 +328,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // the Witch Doctor (the jungle) quick for his size, a wide sweep.
   // Captain Redgale (the pirate cove's boss): quick on his feet, a wide cutlass sweep.
   redgale: { hp: 1300, radius: 0.9, speed: 3.1, windup: 1.1, active: 0.12, recover: 0.7, cooldown: 1.3, reach: 2.7, damage: 27, arc: 2.2, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: 'Sword', clipFrom: 0.05, clipImpact: 0.42, clipTo: 0.85 },
-  wyrm: { hp: 1550, radius: 1.0, speed: 2.4, windup: 1.6, active: 0.12, recover: 1.1, cooldown: 1.8, reach: 3.4, damage: 36, arc: 2.4, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: 'Headbutt', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  wyrm: { hp: 1550, radius: 1.0, speed: 2.4, windup: 1.6, active: 0.12, recover: 1.1, cooldown: 1.8, reach: 3.4, damage: 36, arc: 2.4, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   hag: { hp: 1050, radius: 0.8, speed: 2.4, windup: 0.9, active: 0.05, recover: 0.5, cooldown: 1.2, reach: 1.6, damage: 20, arc: 1, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: 'Shoot_OneHanded', clipFrom: 0, clipImpact: 0.3, clipTo: 0.54, ranged: { shot: 'fireball', speed: 10, range: 8 } },
   thunderhoof: { hp: 1350, radius: 1.0, speed: 3.6, windup: 1.2, active: 0.12, recover: 0.8, cooldown: 1.4, reach: 3.8, damage: 30, arc: 1.2, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
   witchdoctor: { hp: 1250, radius: 0.9, speed: 3.0, windup: 1.1, active: 0.12, recover: 0.7, cooldown: 1.3, reach: 2.8, damage: 26, arc: 2.2, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: 'Weapon', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.86 },
@@ -351,7 +355,7 @@ export const ENEMY_NAMES: Record<EnemyType, string> = { rat: 'Rat', spider: 'Cav
   snowling: 'Snowling', icewolf: 'Ice Wolf', raider: 'Frost Raider', yeti: 'Yeti', sporeking: 'The Hollow King', lich: 'The Lich', bogtyrant: 'The Bog Tyrant', sandreaver: 'The Sand Reaver', rimefiend: 'The Rime Fiend',
   orc: 'Orc Warrior', stag: 'Stag', fox: 'Fox', raptor: 'Dune Raptor', ooze: 'Bog Ooze', spikeooze: 'Spiked Ooze', mushnub: 'Mushnub', mushbrute: 'Grown Mushnub', mirefin: 'Mirefin', ghost: 'Ghost', wraith: 'Wraith',
   whelp: 'Dragon Whelp', drake: 'Drake', golemling: 'Cinderling', golem: 'Cinder Golem', witch: 'Hedge Witch', bull: 'Wild Bull', strider: 'Woolhorn', armabee: 'Armabee', tribal: 'Jungle Tribesman', monkroose: 'Monkroose', birb: 'Shrikebill',
-  wyrm: 'The Ember Wyrm', hag: 'The Hollow Hag', thunderhoof: 'Old Thunderhoof', witchdoctor: 'The Witch Doctor', harpy: 'Harpy', naga: 'Naga Tidewarden', nagacaster: 'Naga Tidecaller', kobold: 'Kobold Digger', rockcaller: 'Kobold Rockcaller', harpycaster: 'Harpy Stormcaller',
+  wyrm: 'The Ember Wyrm', hag: 'The Hollow Hag', thunderhoof: 'Old Thunderhoof', witchdoctor: 'The Witch Doctor', harpy: 'Harpy', naga: 'Naga Tidewarden', nagacaster: 'Naga Tidecaller', kobold: 'Kobold Digger', rockcaller: 'Kobold Rockcaller', harpycaster: 'Harpy Stormcaller', drakonid: 'Drakonid Broodguard',
   velociraptor: 'Velociraptor', trex: 'Tyrannosaur', triceratops: 'Triceratops', stegosaurus: 'Stegosaurus', parasaurolophus: 'Parasaurolophus', apatosaurus: 'Apatosaurus',
   corsair: 'Corsair', finback: 'Finback', jawbrute: 'Reef Brute', drowned: 'Drowned Sailor', gunner: 'Headless Gunner', tentacle: 'Sea Tentacle', redgale: 'Captain Redgale' };
 
@@ -369,7 +373,7 @@ export const isBoss = (t: EnemyType) => Object.values(BOSSES).some(b => b.boss =
 /** How much slower a slowed enemy does everything. */
 export const SLOWED = 0.55;
 /** The enemies with a weapon in hand: they can parry your blows (every enemy can dodge). */
-export const ARMED: EnemyType[] = ['goblin', 'minion', 'brute', 'chieftain', 'guard', 'bandit', 'woodbandit', 'ogre', 'raider', 'hobgoblin', 'sandreaver', 'zombie', 'orc', 'mirefin', 'tribal', 'witchdoctor', 'corsair', 'finback', 'jawbrute', 'drowned', 'redgale', 'naga', 'kobold'];
+export const ARMED: EnemyType[] = ['goblin', 'minion', 'brute', 'chieftain', 'guard', 'bandit', 'woodbandit', 'ogre', 'raider', 'hobgoblin', 'sandreaver', 'zombie', 'orc', 'mirefin', 'tribal', 'witchdoctor', 'corsair', 'finback', 'jawbrute', 'drowned', 'redgale', 'naga', 'kobold', 'drakonid'];
 
 /** Projectiles: how fast a reflected shot flies back, and how hard it hits. */
 export const SHOT = { reflectSpeed: 20, reflectDamage: 2.5, radius: 0.35, life: 3 };

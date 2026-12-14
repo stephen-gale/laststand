@@ -110,7 +110,8 @@ the band's bottom up to five above it.
   | Mushnub Caps | collect | 10 mushnub caps | the cave's mushnubs (either kind) | 60% | 260 |
   | Mirefin Scales | collect | 10 mirefin scales | the swamp's mirefins | 55% | 260 |
   | Ectoplasm | collect | 8 ectoplasm | the crypt's ghosts and wraiths | 60% | 260 |
-  | Dragon Scales | collect | 8 dragon scales | the dragon peaks' whelps and drakes | 60% | 260 |
+  | Dragon Scales | collect | 8 dragon scales | the dragon peaks' whelps, drakes and drakonid | 60% | 260 |
+  | Broodguard Sigils | collect | 6 brood sigils | the dragon peaks' drakonid broodguards | 60% | 260 |
   | Smouldering Cores | collect | 8 smouldering cores | the dragon peaks' cinder golems (either kind) | 60% | 260 |
   | Witches' Charms | collect | 6 witch charms | the haunted woods' hedge witches | 60% | 260 |
   | Bull Horns | collect | 4 bull horns | the wild plains' bulls | 70% | 260 |
@@ -321,7 +322,7 @@ the band's bottom up to five above it.
   Frogs, wasps, snakes, bog oozes and mirefin shoals.
 - **The dragon peaks** (open ground): dark ash under a smoky red haze, walled by dark crags; **pools of lava** out on
   the open ground (glowing, a few cells each, never by a way in; you can't walk on them, and nothing they'd cut off is
-  left open), bones and charred trees. Dragon whelps (spitting fire from range), drakes, cinder golems and harpy flocks (a stormcaller or two among them, throwing lightning from range). Its ways in:
+  left open), bones and charred trees. Dragon whelps (spitting fire from range), drakes, drakonid broodguards (further in, with the drakes), cinder golems and harpy flocks (a stormcaller or two among them, throwing lightning from range). Its ways in:
   ash running out between crags and bones, a torch either side.
 - **The haunted woods** (open ground): dead leaf litter under a violet dusk, walled by dead trees and autumn pines, with
   graves, gravestones, pumpkins, candles, a witch's cauldron, and lantern posts glowing violet along its edge. Ghosts,
@@ -738,6 +739,7 @@ Stalker's pieces glow faintly. The Knight's helm is always closed and the Archer
 | Harpy | 120 | 10 | 0.85 s | 2 | The dragon peaks': winged women in flocks, a wide two-winged swipe. Hitting it interrupts it |
 | Harpy Stormcaller | 105 | 14 | 1 s | 3 | The harpies' casters: keeps about 9 m back among the flock and throws bolts of lightning |
 | Drake | 400 | 23 | 1.25 s | 5 | The dragon peaks' heavy: a hard, wide bite. Can't be interrupted |
+| Drakonid Broodguard | 300 | 19 | 1.15 s | 5 | The dragon peaks': hulking dragonkin in pairs and threes further in, a wide glaive cut. Can't be interrupted |
 | Cinderling | 130 | 9 | 0.9 s | 2 | The dragon peaks': little golems of cooling rock, in clusters. Hitting it interrupts it |
 | Cinder Golem | 420 | 26 | 1.4 s | 5 | The dragon peaks': grown golems, slow and very hard to move. Can't be interrupted |
 | Hedge Witch | 115 | 14 | 1 s | 3 | The haunted woods': keeps about 9 m away and hurls fire |

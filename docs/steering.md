@@ -78,6 +78,21 @@
 - **The Harpy** (`scripts/blender/harpy.py`): KayKit's Rogue with wings, crest, tail, ruff, feathered skirt and talons,
   her atlas repainted; flocks on the dragon peaks and a Harpy Plumes quest.
 
+## Whelps, drakes, the dragon and drakonid (2026-12-14)
+- `scripts/blender/dragonkit.py`: the dragon family's shared kit. A winged quadruped rig (root, hips, chest, a neck
+  chain, head, jaw, a tail chain, four legs, each wing an arm, forearm and four fingers) and its own five clips (Idle,
+  Run, Bite with the strike at 55%, Hit, Death), keyed procedurally; the body lofted from elliptical sections and
+  subdivided, horns, spikes, teeth and claws as cones, solid membranes; weights by distance to each part's bones. The
+  texture is baked: position, normal, AO and each part's coordinates baked to images, then painted in numpy (spine
+  stripe, belly plates, scale rows, veined membranes, horns pale to the tip). Glow eyes as `<Name>_glow`.
+- `whelp.py`, `drake.py`, `dragon.py <out>` (the dragon is the Ember Wyrm, model key `wyrm`; built from the drake's
+  joints, so build the drake first or keep them in step); a second arg gives a colour variant (whelp: black, green;
+  drake: black, blue), written as its own GLB on the models branch, not in the game.
+- `drakonid.py <KayKit Adventurers dir> <out> [black|blue]`: KayKit's Barbarian, its faces sorted into skin, leather
+  and trim by the atlas swatch they were on, then baked and painted with the same kit; tail bones keyed into the six
+  clips it plays; hunched rest pose. Mirrored parts must map `.l` to `.r` (KayKit's lower-case sides).
+- Sources, blends, renders and the reference brief on the models branch under `mobs/<whelp|drake|dragon|drakonid>/`.
+
 ## Naga Tidecaller (2026-12-14)
 - `scripts/blender/naga_caster.py <naga.blend> <out>`: runs on the Naga's build (run `naga.py` first); trident set
   aside, staff and orbs (a second material, `nagacaster_glow`: names ending `_glow` keep their light in the game and
