@@ -1,10 +1,10 @@
 export type DungeonKindName = 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle';
 import type { ZoneKind } from './world';
-import type { QuestId, Recent } from './talents';
+import type { QuestId } from './talents';
 import type { AbilityId, RageAbility } from './tuning';
 import type { ClassId, Item, Kit, Style } from './loot';
 import type { Effects, ShrineKind, Talents } from './talents';
-import type { EnemyType } from './tuning';
+import type { EnemyType, Ground } from './tuning';
 
 export interface Vec { x: number; z: number }
 
@@ -70,6 +70,9 @@ export type Phase = 'fight' | 'dead'; // (a run goes on, quest after quest, unti
 
 /** A camp sleeps until you come near, wakes (its enemies rise), and once cleared comes back after a while. */
 export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number }
+
+/** The zones flown to and quests taken lately, most recent first (kept with the character). */
+export interface Recent { zones: Ground[]; quests: QuestId[] }
 
 export interface State {
   tick: number; seed: number; worldSeed: number; townSeed: number; // (worldSeed: the zone you're in; townSeed: your town's, kept from run to run)

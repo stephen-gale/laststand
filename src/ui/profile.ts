@@ -2,8 +2,8 @@ import type { RageAbility } from '../engine/tuning';
 // The character, kept between runs in the browser: level and XP, talents, gear worn and the bag (items go in as
 // they're picked up), and the difficulty picked.
 import { GEAR_SLOTS, kitOf, starterGear, slotsFor, upgradeItem, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from '../engine/loot';
-import { DIFFICULTY, MAX_LEVEL, NORMAL, validTalents, type Build, type Recent, type Talents } from '../engine/talents';
-import type { State } from '../engine/types';
+import { DIFFICULTY, MAX_LEVEL, NORMAL, validTalents, type Build, type Talents } from '../engine/talents';
+import type { Recent, State } from '../engine/types';
 import { markSaved } from './cloud';
 
 const KEY = 'warrior-character';

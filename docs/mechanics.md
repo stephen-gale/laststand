@@ -75,7 +75,7 @@ the band's bottom up to five above it.
   Below level 6 a quest asks half as many, rounded up. Each is picked at random from those some zone has enough of the
   right mobs for (at least 0.9 × need ÷ chance across its camps; cleared camps come back), never one another giver has
   or the one just handed in. **Each quest names its zone** (one of those with enough; a boss's is his own
-  ground). **Offers lean towards the fresh** (`FRESH` in `talents.ts`): the character remembers the last 5 zones flown
+  ground). **Offers lean towards the fresh** (`FRESH` in `tuning.ts`): the character remembers the last 5 zones flown
   to and the last 8 quests taken (kept between runs), and the draw is weighted, never a round: a zone or quest not among
   them weighs 1, one `rank` places back 1 − (1 − floor) × 0.6^rank (floor 0.15 for zones, 0.1 for quests), so the last
   zone flown to is about a seventh as likely, the one before about half, and so on. A quest weighs its own freshness

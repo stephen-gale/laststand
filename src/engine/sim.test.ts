@@ -1369,5 +1369,5 @@ describe('fresh quests', () => {
     expect(lately.where.cave).toBeGreaterThan(0);
     expect(lately.quests.bones ?? 0).toBeLessThan((plain.quests.bones ?? 0) * 0.4);
     expect(lately.quests.bones).toBeGreaterThan(0);
-  });
+  }, 30000); // (1,200 new games)
 });

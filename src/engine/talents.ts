@@ -3,7 +3,7 @@
 // loot.ts) adds stats. Each run also has a quest (its items summon the Chieftain, whose death completes the run)
 // and shrines (walk up to one for a buff that lasts a number of kills). All numbers here; their effects are read through mods() below.
 import { ABILITIES, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, PASSIVES, type AbilityId, type EnemyType, type Ground, type RageAbility } from './tuning';
-import type { State } from './types';
+import type { Recent, State } from './types';
 import { CLASS_BASE_STATS, CLASS_STAT_FX, OWN_RATING, PRIMARY, levelFx, levelScale, ratingFor, type ClassId, type Kit, type Style } from './loot';
 
 /** Everything that can change how the character plays, in plain units. Talents set them, and so do gear's stats. */
@@ -293,15 +293,6 @@ export const QUESTS: QuestDef[] = [
 /** How many of a quest's mobs a map needs before it can be given (× need / chance; under 1 as cleared camps come
  *  back). (The arrow at the screen edge always points to the nearest of them.) */
 export const QUEST = { supply: 0.9, easy: 0.5 }; // easy: the share of a quest's count asked on Run I
-/** The zones flown to and quests taken lately, most recent first (kept with the character). */
-export interface Recent { zones: Ground[]; quests: QuestId[] }
-/** How quest offers lean towards what you haven't done lately: a zone or quest's weight is 1 if it isn't among the
- *  last few (`zones`, `quests` long, most recent first), else 1 − (1 − floor) × regrow^rank, so the last one flown to
- *  or taken is still possible, just much less likely, and each step further back counts for less. Weighted at random,
- *  never a round: what comes next can't be read off what came before. */
-export const FRESH = { zones: 5, quests: 8, zoneFloor: 0.15, questFloor: 0.1, regrow: 0.6 };
-/** The weight of something `rank` places back among the recent (−1: not among them). */
-export const freshness = (rank: number, floor: number) => rank < 0 ? 1 : 1 - (1 - floor) * FRESH.regrow ** rank;
 
 /** Shrines: walk up to one for a buff that lasts `kills` kills (no timer: time limits add stress). Each is used once. */
 export type ShrineKind = 'power' | 'frenzy' | 'warding' | 'storm';
