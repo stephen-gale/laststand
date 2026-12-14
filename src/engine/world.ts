@@ -278,12 +278,13 @@ const SAVANNA_TIERS: EnemyType[][][] = [
 ];
 
 // Moonwood (Steve, 2026-12-14: a zone of its own for the night elves, after WoW's Ashenvale and Darkshore): Nightwood
-// sentinel patrols, fangcaller circles, and war bands of both, more and bigger further in.
+// sentinel patrols, fangcaller circles, and war bands of both, more and bigger further in; and its wildlife, each kind
+// on its own: deer (stags) in herds and foxes that leave you be until hit, and wolf packs that don't.
 const MOONWOOD_TIERS: EnemyType[][][] = [
-  [['nightelf', 'nightelf'], ['nightelf', 'nightelf', 'nightelfdruid'], ['nightelfdruid', 'nightelfdruid']],
-  [['nightelf', 'nightelf', 'nightelf'], ['nightelf', 'nightelf', 'nightelfdruid'], ['nightelfdruid', 'nightelfdruid', 'nightelf']],
-  [['nightelf', 'nightelf', 'nightelf', 'nightelfdruid'], ['nightelf', 'nightelf', 'nightelf', 'nightelf'], ['nightelfdruid', 'nightelfdruid', 'nightelfdruid', 'nightelf']],
-  [['nightelf', 'nightelf', 'nightelf', 'nightelfdruid', 'nightelfdruid'], ['nightelf', 'nightelf', 'nightelf', 'nightelf', 'nightelf'], ['nightelfdruid', 'nightelfdruid', 'nightelfdruid', 'nightelf', 'nightelf']],
+  [['nightelf', 'nightelf'], ['nightelf', 'nightelf', 'nightelfdruid'], ['nightelfdruid', 'nightelfdruid'], ['stag', 'stag', 'stag'], ['fox', 'fox', 'fox'], ['wolf', 'wolf', 'wolf']],
+  [['nightelf', 'nightelf', 'nightelf'], ['nightelf', 'nightelf', 'nightelfdruid'], ['nightelfdruid', 'nightelfdruid', 'nightelf'], ['stag', 'stag', 'stag'], ['fox', 'fox'], ['wolf', 'wolf', 'wolf', 'wolf']],
+  [['nightelf', 'nightelf', 'nightelf', 'nightelfdruid'], ['nightelf', 'nightelf', 'nightelf', 'nightelf'], ['nightelfdruid', 'nightelfdruid', 'nightelfdruid', 'nightelf'], ['stag', 'stag', 'stag', 'stag'], ['wolf', 'wolf', 'wolf', 'wolf']],
+  [['nightelf', 'nightelf', 'nightelf', 'nightelfdruid', 'nightelfdruid'], ['nightelf', 'nightelf', 'nightelf', 'nightelf', 'nightelf'], ['nightelfdruid', 'nightelfdruid', 'nightelfdruid', 'nightelf', 'nightelf'], ['stag', 'stag', 'stag', 'stag', 'stag'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf']],
 ];
 
 // The pirate cove: corsair crews and finback gangs (a reef brute leading the later ones), the drowned (sailors and

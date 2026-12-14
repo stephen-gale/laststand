@@ -4,7 +4,7 @@
 # Sentinel's Rogue: the night elves' druids in the references are men. The ears and part builders are shared with
 # the Sentinel through scripts/blender/nelfkit.py.) The shared slim body and head, then: violet skin, bare arms, green
 # hair swept back in long spikes, glowing silver eyes, long ears; serpent-scale leather (ochre with violet diamonds)
-# for the vest and trousers, a flared cobra-hood mantle behind his head, scaled pauldrons, a fang necklace, a hanging
+# for the vest and trousers, scaled pauldrons, a fang necklace, a hanging
 # loincloth, and a crackling orb of lightning in his right hand (a glow material, nightelfdruid_glow).
 #
 #   python scripts/blender/nightelf_druid.py <KayKit Adventurers dir> <out dir>
@@ -98,12 +98,6 @@ for i, (x, z, L, up) in enumerate([(0, 2.2, 0.8, 0.5), (0.2, 2.12, 0.7, 0.3), (-
     blade(hr, S_SPIKE, (x, 0.2, z), D, V(1, 0, 0), L, 0.3, t=0.12, bones={'head': 1.0}, bend=V(0, 0.05, -0.2),
           profile=(1.0, 1.0, 0.8, 0.45, 0.0))
 hr.build()
-
-# The cobra hood: a flared mantle of serpent leather rising behind the head from the shoulders (patterned outside,
-# dark violet inside), the cult's mark.
-hd = Part(f'{P}_Hood', rig, mat)
-shell(hd, S_HOOD, (0, 0.3, 1.3), (0.8, 0.2, 0.85), {'chest': 1.0}, lat=(0, 80), lon=(0, 180), seg=(5, 10), thick=0.04)
-hd.build()
 
 # Scaled pauldrons: a dome of serpent leather on each shoulder, a fang jutting from it.
 pd = Part(f'{P}_Pauldron_L', rig, mat)

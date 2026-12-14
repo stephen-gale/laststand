@@ -388,9 +388,10 @@ the band's bottom up to five above it.
   trees recoloured by the view) stand all through it, glades and paths winding between them (none within 20 m of the
   flight point; whatever a grove would cut off is grove too); pale-glowing mushrooms and flowers, and the white stone
   of old elven ruins (columns, carved pillars, broken walls). **Night elves**: Nightwood sentinel patrols, fangcaller
-  circles and war bands of both, more and bigger further in. Its boss is **the Night Warden**, the sentinels' captain
+  circles and war bands of both, more and bigger further in; and its **wildlife**, each kind in its own herd or pack:
+  deer (stags) and foxes that leave you be until hit, and wolf packs. Its boss is **the Night Warden**, the sentinels' captain
   (for now the sentinel drawn 3.8 m tall), two sentinels rising with her. Its music is the haunted woods' for now.
-  Meant to hold the other Ashenvale folk later (furbolgs, satyrs, dryads, nightsabers, Highborne ghosts).
+  Meant to hold the other Ashenvale folk later (furbolgs, satyrs, dryads, faeries, spiders, nightsabers, Highborne ghosts).
 - **The jungle** (rooms and tunnels, as the cave): a mossy floor in a steamy green shade, walled by palms, bamboo,
   willows and bushes, with flowers, ferns, mushrooms, vines, skull totems and pots, and torches. Tribesmen's war
   parties, Vinefang troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses; and **dinosaurs** (Quaternius's animated dinosaurs): herds of
@@ -797,7 +798,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Gnoll Scavenger | 110 | 10 | 0.85 s | 2 | The forest's: hunched hyena-men with a crude cleaver, in packs of their own; an overhead chop (1.5 m). Hitting it interrupts it |
 | Gnoll Spirithowler | 95 | 13 | 1 s | 3 | The gnolls' shamans, in the later packs: hooded and feathered, keep about 9 m back and call down bolts of lightning. Hitting it interrupts it |
 | Gnoll Mauler | 280 | 19 | 1.15 s | 5 | The gnolls' brutes, leading the later packs: bigger, in spiked iron, a two-handed maul brought down hard (2 m). Can't be interrupted |
-| Nightwood Sentinel | 150 | 12 | 0.85 s | 4 | Moonwood's night elves, in patrols and war bands: tall and quick, silver-plated, a crescent glaive swept down across (1.8 m). Hitting it interrupts it |
+| Nightwood Sentinel | 150 | 12 | 0.85 s | 4 | Moonwood's night elves, in patrols and war bands: quick, silver-plated, a crescent glaive swept down across (1.8 m). Hitting it interrupts it |
 | Nightwood Fangcaller | 110 | 14 | 1 s | 4 | The night elves' druids, of a serpent cult, with the sentinels: keep about 9 m back and call down bolts of lightning. Hitting it interrupts it |
 | Stag | 190 | 15 | 1.05 s | 4 | The forest's wild beasts, in herds of their own: fast, a hard antler charge. Can't be interrupted |
 | Fox | 50 | 4 | 0.6 s | 1 | The forest's: quick and weak, in skulks of their own near the start. Hitting it interrupts it |

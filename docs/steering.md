@@ -262,8 +262,8 @@
   fins, a plated belt skirt, violet striped leggings and lacquered gauntlets and greaves, a crescent glaive
   (`1H_Melee_Attack_Slice_Diagonal`). **The Nightwood Fangcaller** (`nightelf_druid.py`): KayKit's Knight (a man, as the
   references' druids), the same kit of ears and builders (`nelfkit.py`), bare violet arms, green hair in swept spikes,
-  snakeskin leather (ochre and violet), a cobra-hood mantle, fanged pauldrons, a fang necklace, a lightning orb
-  (`nightelfdruid_glow`), the `lightning` shot. Both drawn taller than the knight (2.5 m; night elves are 7 to 8 feet).
+  snakeskin leather (ochre and violet), fanged pauldrons (his cobra hood taken off: Steve, the hair poked through it), a fang necklace, a lightning orb
+  (`nightelfdruid_glow`), the `lightning` shot. Both drawn the knight's height (1.9 m; Steve).
   In Moonwood, their own zone (Steve's choice: `moonwood`, open ground, violet groves carved like the red canyons' mesas, `mw_*` ALIAS scenery; boss the Night Warden = the sentinel drawn 3.8 m; Break the Watch slay quest);
   Moonsilver Sigils quest; Moonfall achievement family. Brief and census (39 wiki images): `mobs/nightelf/` on the models
   branch. Highborne ghost, cultist, druid of the claw, fang lord, Highborne summoner and Silverwing elite rows to do.
