@@ -48,7 +48,7 @@ for glb in GLBS:
         cam.location = (c.x + d * math.sin(a) * math.cos(e), c.y - d * math.cos(a) * math.cos(e), c.z + d * math.sin(e))
         cam.rotation_euler = (c - Vector(cam.location)).to_track_quat('-Z', 'Y').to_euler()
         cam.data.ortho_scale = max(hi.x - lo.x + 2.2, (hi.z - lo.z) * 1.3, (hi.y - lo.y) * 0.9) * 1.12
-        p = f'/tmp/_prop_{len(tiles)}.png'; s.render.filepath = p
+        p = f'/tmp/_prop_{os.getpid()}_{len(tiles)}.png'; s.render.filepath = p
         bpy.ops.render.render(write_still=True)
         im = bpy.data.images.load(p); tiles.append(np.array(im.pixels[:], dtype=np.float32).reshape(H, W, 4)); os.remove(p)
     print('RENDERED', os.path.basename(glb))

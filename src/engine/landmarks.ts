@@ -9,16 +9,18 @@ import type { CampDef, Cave, DungeonKind, Prop } from './world';
 
 export type MarkKind = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine' | 'lookout' | 'chapel' | 'plaguecamp' | 'witchhut' | 'moonwell' | 'furbolgden' | 'webnest'
   | 'centaurcamp' | 'beastbones' | 'waterhole' | 'wolfden' | 'minehead' | 'shrooms' | 'spidernest' | 'mausoleum' | 'bonepit' | 'ritual' | 'sunken' | 'wasphive' | 'stilthut'
-  | 'gnomewreck' | 'longhouse' | 'yeticave' | 'ziggurat' | 'dinonest' | 'junglehut' | 'statue' | 'banditcamp' | 'trollaltar' | 'roost' | 'greattotem' | 'brambleden' | 'graveyard';
+  | 'gnomewreck' | 'longhouse' | 'yeticave' | 'ziggurat' | 'dinonest' | 'junglehut' | 'statue' | 'banditcamp' | 'trollaltar' | 'roost' | 'greattotem' | 'brambleden' | 'graveyard'
+  | 'eggclutch' | 'dwarfgate' | 'jetty' | 'treasure' | 'barn' | 'wraithstones' | 'felcircle' | 'sentineltower' | 'caravan' | 'barrow' | 'crystals' | 'koboldcamp'
+  | 'mangrove' | 'oozepit' | 'icespire' | 'gnomedrill' | 'idolhead' | 'tarpit' | 'oasis' | 'ruins' | 'raptornest';
 export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: number }
 
 /** Each zone's landmarks, in the order they're placed (each once). Every wild zone has at least three (Steve's rule, for
  *  new zones too: landmarks.test.ts). */
 export const ZONE_MARKS: Partial<Record<DungeonKind, MarkKind[]>> = {
-  peaks: ['dragon', 'forge', 'emberaltar'], cove: ['wreck', 'nagashrine', 'lookout'], haunted: ['chapel', 'plaguecamp', 'witchhut', 'graveyard', 'bonepit', 'ritual'], // (the graveyard's, with its dead, since the crypt was folded in: Steve, 2026-12-14)
-  moonwood: ['moonwell', 'furbolgden', 'webnest'], plains: ['centaurcamp', 'beastbones', 'waterhole'], cave: ['minehead', 'shrooms', 'spidernest'],
-  crypt: ['mausoleum', 'bonepit', 'ritual'], swamp: ['sunken', 'wasphive', 'stilthut'], snow: ['gnomewreck', 'longhouse', 'yeticave'],
-  jungle: ['ziggurat', 'dinonest', 'junglehut'], desert: ['statue', 'banditcamp', 'trollaltar'], savanna: ['roost', 'greattotem', 'brambleden', 'wolfden'],
+  peaks: ['dragon', 'forge', 'emberaltar', 'dwarfgate', 'eggclutch'], cove: ['wreck', 'nagashrine', 'lookout', 'jetty', 'treasure'], haunted: ['chapel', 'plaguecamp', 'witchhut', 'graveyard', 'bonepit', 'ritual', 'wraithstones', 'barn'], // (the graveyard's, with its dead, since the crypt was folded in: Steve, 2026-12-14)
+  moonwood: ['moonwell', 'furbolgden', 'webnest', 'sentineltower', 'felcircle'], plains: ['centaurcamp', 'beastbones', 'waterhole', 'barrow', 'caravan'], cave: ['minehead', 'shrooms', 'spidernest', 'crystals', 'koboldcamp'],
+  crypt: ['mausoleum', 'bonepit', 'ritual'], swamp: ['sunken', 'wasphive', 'stilthut', 'mangrove', 'oozepit'], snow: ['gnomewreck', 'longhouse', 'yeticave', 'gnomedrill', 'icespire'],
+  jungle: ['ziggurat', 'dinonest', 'junglehut', 'idolhead', 'tarpit'], desert: ['statue', 'banditcamp', 'trollaltar', 'ruins', 'oasis'], savanna: ['roost', 'greattotem', 'brambleden', 'wolfden', 'raptornest'],
 };
 /** Each landmark's ground (m: kept clear of the zone's own scenery), how far behind its camp it stands, and the mobs
  *  whose camp it would rather stand behind (any camp will do if none of theirs has room). */
@@ -44,7 +46,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   webnest: { r: 7, back: 5.5, mobs: ['spiderlurker'] },
   beastbones: { r: 9, back: 6.5, mobs: ['bull', 'strider'] },
   waterhole: { r: 9, back: 6.5, mobs: ['bull', 'strider'] },
-  wolfden: { r: 8, back: 6.5, mobs: ['wolf'] }, // (the red canyons': in their red stone)
+  wolfden: { r: 8, back: 6.5, mobs: ['wolf', 'canyonwolf'] }, // (the red canyons': in their red stone)
   shrooms: { r: 8, back: 6, mobs: ['mushnub', 'mushbrute'] },
   spidernest: { r: 7, back: 5.5, mobs: ['spider'] },
   bonepit: { r: 7, back: 5.5, mobs: ['ghoul'] },
@@ -61,6 +63,27 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   roost: { r: 8, back: 6, mobs: ['harpy', 'harpycaster'] },
   greattotem: { r: 8, back: 4.5, mobs: ['tauren', 'taurencaster'] },
   brambleden: { r: 8, back: 6.5, mobs: ['quilboar', 'earthcaller'] },
+  eggclutch: { r: 7, back: 5.5, mobs: ['whelp', 'drake'] },
+  dwarfgate: { r: 9, back: 7, mobs: ['ironguard', 'firebinder'] },
+  jetty: { r: 8, back: 6, mobs: ['corsair', 'gunner'], wet: true },
+  treasure: { r: 7, back: 5.5, mobs: ['drowned', 'corsair'] },
+  barn: { r: 9, back: 7, mobs: ['zombie'] },
+  wraithstones: { r: 7.5, back: 6, mobs: ['wraith', 'ghost'] },
+  felcircle: { r: 8, back: 6, mobs: ['satyr', 'satyrcaster', 'satyrrogue'] },
+  sentineltower: { r: 7, back: 5.5, mobs: ['nightelf', 'nightelfdruid'] },
+  caravan: { r: 8, back: 6, mobs: ['centaur', 'centaurcaster', 'centaurbrute'] },
+  barrow: { r: 9.5, back: 7, mobs: ['centaurcaster', 'centaur', 'centaurbrute'] },
+  crystals: { r: 7, back: 5.5, mobs: ['rockcaller', 'kobold'] },
+  koboldcamp: { r: 7, back: 5.5, mobs: ['kobold'] },
+  mangrove: { r: 7, back: 5.5, mobs: ['snake', 'frog'], wet: true },
+  oozepit: { r: 7, back: 5.5, mobs: ['ooze', 'mirefin'], wet: true },
+  icespire: { r: 7, back: 5.5, mobs: ['snowling'] },
+  gnomedrill: { r: 7, back: 5.5, mobs: ['gnome', 'radguard', 'sparkwright'] },
+  idolhead: { r: 7, back: 5.5, mobs: ['troll', 'trollaxe', 'trollhexer'] },
+  tarpit: { r: 7, back: 5.5, mobs: ['trex', 'stegosaurus', 'apatosaurus', 'velociraptor'] },
+  oasis: { r: 7.5, back: 6, mobs: ['prickling', 'thornhulk'] },
+  ruins: { r: 9, back: 6.5, mobs: ['sandtroll', 'sandtrollhexer'] },
+  raptornest: { r: 7.5, back: 6, mobs: ['raptor'] },
 };
 
 const CELL = 4; // (world.ts's: scenery cells, in metres)
@@ -294,6 +317,41 @@ export function markProps(m: Mark, r: () => number): Prop[] {
       put('lm_firepit', 0, 3, 1, 0.8, r() * 6.28);
       ring(3, 6.5, m.r - 0.5, [['sv_rock_c', 2.4], ['sv_tuft', FOREST_K * 1.2]], 0.3, 1.0); break;
     case 'brambleden': model('lm_bramble_den', [[0, -0.6, 3.4]]); ring(3, 5.5, m.r - 0.5, [['sv_thorn', 2], ['sv_rock_e', 2.6]], 0.4, 1.2); break;
+    case 'eggclutch': model('lm_egg_clutch', [[0, 0, 1.8]]); ring(3, 5, m.r - 0.5, [['lm_obsidian_b', 0.6], ['lm_basalt', 0.5]], 0.8, 1.0); break;
+    case 'dwarfgate':
+      model('lm_dwarf_gate', [[0, -1.6, 3.0], [-3.6, -1.2, 2.0], [3.8, -1.4, 2.2], [-1.6, -3.2, 2.2], [2.0, -3.4, 2.4], [0, 0.4, 1.2], [-3.4, 1.6, 0.8], [3.4, 1.6, 0.8]]);
+      put('mk_barrel', 0.9, 6, MK, 0.4); put('mk_crate', -0.9, 6.2, MK, 0.4); put('mk_weaponstand', 1.3, 6.8, MK, 0.4, f); break;
+    case 'jetty': model('lm_jetty', [[-1.0, -4.4, 0.8], [1.7, -4.6, 0.5], [2.6, 6.6, 0.8]]); ring(3, 5, m.r - 0.5, [['pk_barrel', 1.3], ['lm_crabpot', 1], ['lm_seaweed', 1]], 0, 1.2); break;
+    case 'treasure': model('lm_buried_treasure', [[0.6, -1.0, 1.6], [-0.6, 0.7, 0.7]]); ring(4, 4, m.r - 0.5, [['pk_cannonball', 1.3], ['lm_driftwood', 1], ['pk_barrel', 1.3], ['hw_skull', HW]], 0.3, 1.0); break;
+    case 'barn':
+      model('lm_ruined_barn', [[0, -1.5, 2.4], [0, 1.5, 2.4], [-3.8, 2.0, 0.9], [-4.2, -0.2, 0.8], [3.9, -1.6, 0.8]]);
+      ring(4, 6, m.r - 0.5, [['hw_pumpkin', HW], ['hw_fence', HW], ['hw_dead_s', HW * 1.3]], 0.3, 1.0); break;
+    case 'wraithstones':
+      model('lm_wraith_stones', [[0, 0, 0.9], ...[0, 1, 2, 3, 4].map(i => [Math.cos(i / 5 * Math.PI * 2 + 0.6) * 4, -Math.sin(i / 5 * Math.PI * 2 + 0.6) * 4, 0.5] as [number, number, number])]);
+      ring(3, 5.5, m.r - 0.5, [['hw_grave_broken', HW * 1.2], ['hw_dead_s', HW * 1.3]], 0.3, 1.2); break;
+    case 'felcircle':
+      model('lm_fel_circle', [[0, 0, 0.8], [-2.6, -2.2, 0.5], ...[0, 1, 2, 3, 4, 5].map(i => [Math.cos(i / 6 * Math.PI * 2 + 0.4) * 4.2, -Math.sin(i / 6 * Math.PI * 2 + 0.4) * 4.2, 0.5] as [number, number, number])]);
+      ring(3, 5.5, m.r - 0.5, [['mw_mush', 2.4], ['mw_bush', 1.2]], 0, 1.2); break;
+    case 'sentineltower': model('lm_sentinel_tower', [[0, 0, 2.4]]); ring(4, 4, m.r - 0.5, [['mw_column', 1.0], ['mw_flower', 3], ['mw_bush', 1.2]], 0.3, 1.0); break;
+    case 'caravan': model('lm_caravan', [[-0.4, -1.1, 1.1], [0.4, 1.1, 1.1], [2.8, 0.6, 0.5], [3.2, -1.2, 0.5]]); ring(3, 5, m.r - 0.5, [['f_bush_2_a', 1.2], ['sack', 1]], 0.3, 1.0); break;
+    case 'barrow':
+      model('lm_burial_mound', [[0, -0.8, 3.6], [0, 3.6, 1.6], ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => i / 10 * Math.PI * 2 + 0.3).filter(a => Math.abs(Math.sin(a) + 1) >= 0.25).map(a => [Math.cos(a) * 5, -(0.8 + Math.sin(a) * 5.6), 0.5] as [number, number, number])]);
+      break;
+    case 'crystals': model('lm_crystals', [[0, -0.8, 2.2]]); ring(3, 4.5, m.r - 0.5, [['rb_stone_l', 0.9], ['rock_c', 1.2]], 0.4, 1.0); break;
+    case 'koboldcamp': model('lm_kobold_camp', [[0, -2.7, 2.0], [2.2, 1.4, 1.1], [-3.2, 0.2, 0.4]]); ring(3, 4.5, m.r - 0.5, [['mk_crate', MK], ['mk_barrel', MK], ['rb_iron', 0.9 * 1.4]], 0.4, 1.0); break;
+    case 'mangrove': model('lm_mangrove', [[0, 0, 1.0]]); ring(4, 4.5, m.r - 0.5, [['sw_reed_3', 2.6], ['sw_mush_1', 3], ['sw_bush_3', 1.6]], 0, 1.0); break;
+    case 'oozepit': model('lm_ooze_pit', [[0, 0, 2.6]]); ring(3, 5, m.r - 0.5, [['sw_reed_2', 2.6], ['hw_skull', HW]], 0, 1.0); break;
+    case 'icespire': model('lm_ice_spire', [[0, -0.4, 2.2]]); ring(3, 4.5, m.r - 0.5, [['hw_bone_a', HW], ['rb_stone_l', 0.9]], 0.3, 1.0); break;
+    case 'gnomedrill':
+      model('lm_gnome_drill', [[0, 0, 0.8], [2.4, -1.6, 1.1], [-2.3, -0.9, 0.9], ...[0, 1, 2].map(i => [Math.cos(0.8 + i * Math.PI * 2 / 3) * 2, -Math.sin(0.8 + i * Math.PI * 2 / 3) * 2, 0.2] as [number, number, number])]);
+      ring(4, 4.5, m.r - 0.5, [['lm_cog', 0.8], ['rb_iron', 0.9 * 1.4], ['mk_crate', MK]], 0.4, 1.0); break;
+    case 'idolhead': model('lm_idol_head', [[0, 0, 2.3]]); ring(4, 4.5, m.r - 0.5, [['sw_palm_3', 2.2], ['sw_bush_4', 1.6], ['lm_tiki', 0.8]], 0.4, 1.0); break;
+    case 'tarpit': model('lm_tar_pit', [[0, 0, 2.6]]); ring(3, 5, m.r - 0.5, [['sw_bush_4', 1.6], ['hw_bone_a', HW]], 0, 1.0); break;
+    case 'oasis': model('lm_oasis', [[0, 0, 3.0], [-0.4, -4.4, 0.3], [-3.8, 2.2, 0.3], [-0.5, 4.4, 0.3]]); ring(3, 5.5, m.r - 0.5, [['ds_grass_3', 2.4], ['ds_cactus_2', 2.2]], 0.3, 1.0); break;
+    case 'ruins':
+      model('lm_desert_ruins', [[-1.6, 0, 0.7], [1.6, 0, 0.7], [-4.4, -2.4, 0.6], [4.2, -2.6, 0.6], [-4.6, -5.0, 0.6], [4.4, -5.2, 0.6]]);
+      ring(3, 6, m.r - 0.5, [['ds_cactus_4', 2], ['hw_skull', HW]], 0.3, 1.2); break;
+    case 'raptornest': model('lm_raptor_nest', [[-2.4, -1.6, 1.8], [2.4, -1.8, 2.0], [0, -3.0, 2.2]]); ring(3, 5, m.r - 0.5, [['hw_bone_a', HW], ['sv_rock_e', 2.4], ['sv_tuft', FOREST_K * 1.2]], 0.3, 1.0); break;
   }
   return out;
 }

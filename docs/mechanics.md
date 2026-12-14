@@ -361,6 +361,17 @@ the band's bottom up to five above it.
     yeti's cave (snowfields); a dinosaur nest of eggs and a tribal hut (jungle); a colossal statue buried in the sand,
     a bandit camp of striped awnings round a fire and a sand troll altar (desert); a harpy roost on a crag, a Blackmane
     great totem, a quillback bramble den and a wolf den in red stone (red canyons).
+  - **And more (five to a zone, the graveyard aside):** an Embervein gate cut into a basalt crag, stone dwarves guarding it
+    (peaks; ironguard), and a dragon's clutch of eggs in embers (whelps, drakes); a pirates' jetty over the shallows and
+    a dug-up treasure chest with its digger's skeleton (cove); a ruined barn (haunted; zombies) and a ring of black
+    pillars round a spectral brazier (wraiths, ghosts); a night elf sentinel tower (Moonwood; sentinels, druids) and a
+    satyrs' fel circle of toppled white stones (satyrs); a centaur barrow ringed with standing stones and a raided
+    caravan (plains; centaurs); a glowing crystal outcrop (cave; rockcallers) and a kobold candle camp (kobolds); a great
+    mangrove on arching roots (swamp, shallows allowed; snakes, frogs) and a bubbling ooze pit (oozes, mirefins); a leper
+    gnome drilling rig with leaking green barrels (snowfields; gnomes) and a crown of ice spires (snowlings); a fallen
+    troll idol's head (jungle; trolls) and a tar pit with a great beast's bones sinking in it (dinosaurs); sandstone
+    temple ruins (desert; sand trolls) and an oasis under palms (pricklings); a raptor nest under a red overhang (red
+    canyons; raptors).
   - The peaks also scatter obsidian spires and basalt columns as scenery, and the cove driftwood, seaweed and crab pots.
 - Mountains ring the world's edge (not the south, behind the camera) and the areas' outer walls, leaving gaps where
   the trails come through. The forest is oaks, birches and pines (with the odd dead tree, mossy stump or fallen log) where
