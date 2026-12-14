@@ -57,14 +57,17 @@ function details(r) {
   return `<dl>${bits.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
 }
 
-function card(r, { variant = false, extra = '' } = {}) {
+const STATUS_LABEL = { done: '✓ done', basic: 'basic: to rebuild', todo: '' };
+
+function card(r, { variant = false, note = '' } = {}) {
   const st = statusOf(r);
   const name = variant ? (r['Mob family'].match(/\(([^)]*)\)/)?.[1] ?? r['Mob family']) : r['Mob family'];
   const pri = r.Priority && r.Priority !== 'Done' ? `<span class="pill p-${esc(r.Priority.toLowerCase())}">${esc(r.Priority)}</span>` : '';
   const diff = (r['Revised difficulty'] || r.Difficulty || '').split(' ')[0];
-  return `<details class="card ${st}${variant ? ' variant' : ''}" data-priority="${esc(r.Priority)}">
-<summary>${variant ? '<span class="rank">↳</span>' : `<span class="rank">${esc(r['Iconic rank'])}</span>`}<span class="name">${esc(name)}${st !== 'todo' ? `<span class="st">${st === 'done' ? '✓ done' : 'basic'}</span>` : ''}</span>${pri}${diff && diff !== 'Done' ? `<span class="diff">${esc(diff)}</span>` : ''}</summary>
-${details(r)}${extra}</details>`;
+  const label = [STATUS_LABEL[st], note].filter(Boolean).join(' · ');
+  return `<details class="card ${st}${variant ? ' variant' : ''}"${variant ? ` data-done="${st === 'done' ? 1 : 0}" data-pri="${PRIORITY[r.Priority] ?? 3}"` : ''}>
+<summary><span class="rank">${variant ? '' : esc(r['Iconic rank'])}</span><span class="name">${esc(name)}${label ? `<span class="st">${esc(label)}</span>` : ''}</span>${pri}${diff && diff !== 'Done' ? `<span class="diff">${esc(diff)}</span>` : ''}</summary>
+${details(r)}</details>`;
 }
 
 /** The whole page, from the CSV's text. */
@@ -73,15 +76,19 @@ export function renderMobsPage(csvText, builtAt = '') {
   const all = fams.flatMap(f => [f.mob, ...f.variants]);
   const count = s => all.filter(r => statusOf(r) === s).length;
 
-  // To do: each family with anything left to do, by rank; a built mob shows only as the parent of its open variants.
-  const todo = fams.filter(f => [f.mob, ...f.variants].some(r => statusOf(r) === 'todo')).map(f => {
-    const open = f.variants.filter(v => statusOf(v) === 'todo');
-    const parentOpen = statusOf(f.mob) === 'todo';
-    const pri = Math.min(...[parentOpen ? f.mob : null, ...open].filter(Boolean).map(r => PRIORITY[r.Priority] ?? 3));
-    return `<div class="fam" data-pri="${pri}" data-tier="${esc(tierLetter(f.mob))}">${card(f.mob)}${open.map(v => card(v, { variant: true })).join('')}</div>`;
+  // One list by rank. A family counts as finished when the mob and all its variants are done (hidden unless
+  // "Show completed"); a finished mob with variants still to do stays, saying so. Variants fold under a toggle.
+  const list = fams.map(f => {
+    const open = f.variants.filter(v => statusOf(v) !== 'done');
+    const done = f.variants.length - open.length;
+    const finished = statusOf(f.mob) === 'done' && open.length === 0;
+    const note = statusOf(f.mob) === 'done' && open.length ? `${open.length} variant${open.length > 1 ? 's' : ''} to do` : '';
+    const pri = Math.min(...[statusOf(f.mob) !== 'done' ? f.mob : null, ...open].filter(Boolean).map(r => PRIORITY[r.Priority] ?? 3), 3);
+    const toggle = f.variants.length
+      ? `<button class="vt" aria-expanded="false">▸ Variants: ${[open.length && `${open.length} to do`, done && `${done} done`].filter(Boolean).join(', ')}</button><div class="vars" hidden>${f.variants.map(v => card(v, { variant: true })).join('')}</div>`
+      : '';
+    return `<div class="fam" data-pri="${pri}" data-done="${finished ? 1 : 0}">${card(f.mob, { note })}${toggle}</div>`;
   });
-  // Basic and done: flat, by rank, variants under their full name ("Harpy (caster)").
-  const groupOf = s => all.filter(r => statusOf(r) === s).map(r => card(r));
 
   return `<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">
@@ -93,46 +100,57 @@ export function renderMobsPage(csvText, builtAt = '') {
 * { box-sizing: border-box; }
 body { margin:0; background:var(--bg); color:var(--text); font:16px/1.4 system-ui, -apple-system, sans-serif; padding:12px 12px 40px; max-width:640px; margin-inline:auto; }
 h1 { font-size:22px; margin:4px 0 2px; color:var(--gold); }
-.sub { color:var(--dim); font-size:13px; margin-bottom:12px; }
-h2 { font-size:17px; margin:20px 0 8px; }
-.filters { display:flex; gap:6px; flex-wrap:wrap; position:sticky; top:0; background:var(--bg); padding:8px 0; z-index:1; }
+.sub { color:var(--dim); font-size:13px; }
+.filters { display:flex; gap:6px; flex-wrap:wrap; align-items:center; position:sticky; top:0; background:var(--bg); padding:8px 0; z-index:1; }
 .filters button { min-height:44px; padding:0 14px; border-radius:22px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:15px; }
 .filters button.on { background:var(--gold); color:#1a140c; border-color:var(--gold); font-weight:600; }
+.filters label { display:flex; align-items:center; gap:8px; min-height:44px; padding:0 4px; font-size:15px; }
+.filters input { width:22px; height:22px; accent-color:var(--gold); }
 .fam { margin-bottom:8px; }
-.card { background:var(--card); border:1px solid var(--line); border-radius:10px; margin-bottom:4px; }
-.card.variant { margin-left:22px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; }
+.card.done { opacity:.7; }
+.card.variant { margin:4px 0 0 22px; }
 summary { list-style:none; display:flex; align-items:center; gap:8px; min-height:48px; padding:6px 12px; cursor:pointer; }
 summary::-webkit-details-marker { display:none; }
 .rank { min-width:30px; color:var(--gold); font-weight:700; font-variant-numeric:tabular-nums; }
 .name { flex:1; font-weight:600; }
-.st { font-weight:400; font-size:12px; color:var(--dim); margin-left:8px; }
-.done .st { color:#7fc48a; }
+.st { display:block; font-weight:400; font-size:12px; color:var(--dim); }
+.done > summary .st { color:#7fc48a; }
 .pill { font-size:12px; padding:2px 8px; border-radius:10px; }
 .p-high { background:#6b2a22; color:#ffd3c8; } .p-medium { background:#5a4a1f; color:#f5e3a8; } .p-low { background:#2f3a2c; color:#cfe3c6; }
 .diff { font-size:12px; color:var(--dim); min-width:12px; text-align:right; }
 dl { margin:0; padding:0 12px 10px 50px; font-size:14px; display:grid; grid-template-columns:auto 1fr; gap:4px 10px; }
 dt { color:var(--dim); } dd { margin:0; }
-details.group > summary { background:var(--card); border:1px solid var(--line); border-radius:10px; font-weight:600; margin:16px 0 8px; }
-details.group[open] > summary { border-color:var(--gold); }
-.hide { display:none; }
+.vt { display:block; margin:2px 0 0 22px; min-height:44px; padding:0 12px; background:none; border:none; color:var(--gold); font-size:14px; text-align:left; }
+.hide { display:none !important; }
 .key { color:var(--dim); font-size:12px; margin-top:24px; }
 </style></head><body>
 <h1>Questfall mobs</h1>
-<div class="sub">${count('todo')} to do · ${count('basic')} basic · ${count('done')} done${builtAt ? ` · updated ${esc(builtAt.slice(0, 10))}` : ''}</div>
-<h2>Next to plan</h2>
+<div class="sub">${count('todo')} to do · ${count('basic')} basic (in game, to rebuild) · ${count('done')} done${builtAt ? ` · updated ${esc(builtAt.slice(0, 10))}` : ''}</div>
 <div class="filters">
-<button class="on" data-f="all">All</button><button data-f="0">High</button><button data-f="1">High + Medium</button>
+<button class="on" data-f="9">All</button><button data-f="0">High</button><button data-f="1">High + Medium</button>
+<label><input type="checkbox" id="showDone"> Show completed</label>
 </div>
-<div id="todo">${todo.join('\n')}</div>
-<details class="group"><summary>Basic: in game, to rebuild (${count('basic')})</summary>${groupOf('basic').join('\n')}</details>
-<details class="group"><summary>Done (${count('done')})</summary>${groupOf('done').join('\n')}</details>
-<p class="key">Tap a mob for its details. Ranked by how iconic it is; the pill is priority, the letter build difficulty (A direct, B reshape, C new rig). From docs/mobs.csv.</p>
+<div id="list">${list.join('\n')}</div>
+<p class="key">Tap a mob for its details, and "Variants" for its casters, elites and bosses. Ranked by how iconic it is; the pill is priority, the letter build difficulty (A direct, B reshape, C new rig). From docs/mobs.csv.</p>
 <script>
+let maxPri = 9;
+const showDone = document.getElementById('showDone');
+function apply() {
+  document.querySelectorAll('.fam').forEach(f => f.classList.toggle('hide', (f.dataset.done === '1' && !showDone.checked) || +f.dataset.pri > maxPri));
+  document.querySelectorAll('.variant').forEach(v => v.classList.toggle('hide', v.dataset.done === '1' && !showDone.checked));
+}
 for (const b of document.querySelectorAll('.filters button')) b.onclick = () => {
   document.querySelectorAll('.filters button').forEach(x => x.classList.toggle('on', x === b));
-  const max = b.dataset.f === 'all' ? 9 : +b.dataset.f;
-  document.querySelectorAll('#todo .fam').forEach(f => f.classList.toggle('hide', +f.dataset.pri > max));
+  maxPri = +b.dataset.f; apply();
 };
+showDone.onchange = apply;
+for (const t of document.querySelectorAll('.vt')) t.onclick = () => {
+  const open = t.getAttribute('aria-expanded') !== 'true';
+  t.setAttribute('aria-expanded', open); t.textContent = (open ? '▾' : '▸') + t.textContent.slice(1);
+  t.nextElementSibling.hidden = !open;
+};
+apply();
 </script>
 </body></html>
 `;
