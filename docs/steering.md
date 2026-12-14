@@ -617,3 +617,13 @@
   yellow-green shell), variants a (olive under orange) and b (red under slate) on the models branch, unwired.
 - Type `turtle` (Shoalback Snapjaw), 1.6 m, the pirate cove's sand; about 11k triangles, one 512 atlas.
 - Brief and census (28 wiki images): `mobs/turtle/reference-brief.md` on the models branch.
+
+## Big cats (2026-12-14)
+- `scripts/blender/bigcat.py <Wolf.gltf> <out>` builds the shared cat: Quaternius's wolf rig and its 12 clips kept, the
+  head lowered and the tail hung and curled (baked into the rest), a new body grown from metaballs (bear.py's way),
+  claws, sabre fangs, nose and eyes as parts. Painted in numpy from baked rest positions and normals: stripes are
+  formulas (trunk bands by y, leg bands by z, tail rings, forehead and cheek stripes and a scowling brow line in head
+  space), so palettes in PALETTES (tiger, tiger-variant-a white, -b sandy, panther) are all one layout.
+- In game: `tiger` (Thornstripe Tiger, jungle, HEIGHT 1.5). The panther atlas is written as public/models/panther.webp
+  (`tints` on the tiger's build entry); a panther type uses it with TINTS `{ from: 'tiger', tex: 'panther' }`.
+- Lions, nightsabers: add a palette (or a small script layered on bigcat.blend for manes).

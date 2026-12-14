@@ -269,13 +269,13 @@ const PLAINS_TIERS: EnemyType[][][] = [
   [['boar', 'boar', 'boar', 'boar', 'boar'], ['centaurbrute', 'centaur', 'centaur', 'centaur', 'centaurcaster'], ['boar', 'boar', 'boar', 'boar', 'boar'], ['centaurbrute', 'centaurbrute', 'centaur', 'centaurcaster'], ['centaurbrute', 'centaurbrute', 'centaur', 'centaur', 'centaurcaster', 'centaurcaster'], ['boar', 'boar', 'boar', 'boar', 'boar', 'boar']],
 ];
 // The jungle: tribesmen's war parties, Vinefang troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses, and its dinosaurs: herds of plant-eaters
-// that leave you be (parasaurolophus, triceratops, stegosaurus, and apatosaurus further in), velociraptor packs, and
+// that leave you be (parasaurolophus, triceratops, stegosaurus, and apatosaurus further in), velociraptor packs, Thornstripe tigers in pairs and threes, and
 // deep in, devilsaurs hunting with them.
 const JUNGLE_TIERS: EnemyType[][][] = [
-  [['troll', 'troll', 'trollaxe'], ['velociraptor', 'velociraptor', 'velociraptor'], ['troll', 'troll', 'troll'], ['velociraptor', 'velociraptor'], ['troll', 'trollaxe', 'trollaxe']],
-  [['troll', 'troll', 'trollaxe', 'trollhexer'], ['velociraptor', 'velociraptor', 'velociraptor', 'velociraptor'], ['troll', 'troll', 'troll', 'trollaxe'], ['velociraptor', 'velociraptor', 'velociraptor'], ['troll', 'troll', 'trollhexer'], ['trollaxe', 'trollaxe', 'trollaxe']],
-  [['troll', 'troll', 'trollaxe', 'trollaxe', 'trollhexer'], ['trex', 'velociraptor', 'velociraptor'], ['velociraptor', 'velociraptor', 'velociraptor', 'velociraptor', 'velociraptor'], ['troll', 'troll', 'troll', 'troll', 'trollhexer'], ['velociraptor', 'velociraptor', 'velociraptor', 'velociraptor'], ['trollaxe', 'trollaxe', 'trollaxe', 'trollhexer']],
-  [['troll', 'troll', 'troll', 'trollaxe', 'trollhexer', 'trollhexer'], ['trex', 'velociraptor', 'velociraptor', 'velociraptor'], ['velociraptor', 'velociraptor', 'velociraptor', 'velociraptor', 'velociraptor', 'velociraptor'], ['troll', 'troll', 'troll', 'troll', 'trollaxe', 'trollhexer'], ['trex', 'velociraptor', 'velociraptor'], ['trollaxe', 'trollaxe', 'trollaxe', 'trollhexer', 'trollhexer']],
+  [['troll', 'troll', 'trollaxe'], ['velociraptor', 'velociraptor', 'velociraptor'], ['troll', 'troll', 'troll'], ['velociraptor', 'velociraptor'], ['troll', 'trollaxe', 'trollaxe'], ['tiger', 'tiger']],
+  [['troll', 'troll', 'trollaxe', 'trollhexer'], ['velociraptor', 'velociraptor', 'velociraptor', 'velociraptor'], ['troll', 'troll', 'troll', 'trollaxe'], ['velociraptor', 'velociraptor', 'velociraptor'], ['troll', 'troll', 'trollhexer'], ['trollaxe', 'trollaxe', 'trollaxe'], ['tiger', 'tiger'], ['tiger', 'tiger', 'tiger']],
+  [['troll', 'troll', 'trollaxe', 'trollaxe', 'trollhexer'], ['trex', 'velociraptor', 'velociraptor'], ['velociraptor', 'velociraptor', 'velociraptor', 'velociraptor', 'velociraptor'], ['troll', 'troll', 'troll', 'troll', 'trollhexer'], ['velociraptor', 'velociraptor', 'velociraptor', 'velociraptor'], ['trollaxe', 'trollaxe', 'trollaxe', 'trollhexer'], ['tiger', 'tiger', 'tiger'], ['tiger', 'tiger']],
+  [['troll', 'troll', 'troll', 'trollaxe', 'trollhexer', 'trollhexer'], ['trex', 'velociraptor', 'velociraptor', 'velociraptor'], ['velociraptor', 'velociraptor', 'velociraptor', 'velociraptor', 'velociraptor', 'velociraptor'], ['troll', 'troll', 'troll', 'troll', 'trollaxe', 'trollhexer'], ['trex', 'velociraptor', 'velociraptor'], ['trollaxe', 'trollaxe', 'trollaxe', 'trollhexer', 'trollhexer'], ['tiger', 'tiger', 'tiger'], ['tiger', 'tiger', 'tiger']],
 ];
 
 // The red canyons (the savanna: rugged rock, little growing): raptor packs hunting the canyon floors, quillback war
