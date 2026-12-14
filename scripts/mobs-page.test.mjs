@@ -9,13 +9,13 @@ describe('mob list page', () => {
     expect(rows.length).toBeGreaterThan(100);
     for (const r of rows) expect(r.Status, r['Mob family']).toMatch(/^(done|have \(basic\)|to do)$/);
   });
-  it('puts variants under their mob', () => {
-    const kobold = families(parseCsv(csv)).find(f => f.mob['Mob family'] === 'Kobold (digger)');
-    expect(kobold?.variants.map(v => v['Mob family'])).toContain('Kobold (taskmaster)');
+  it('groups every form of a mob, the base included', () => {
+    const kobold = families(parseCsv(csv)).find(f => f.name === 'Kobold');
+    expect(kobold?.forms.map(v => v['Mob family'])).toEqual(expect.arrayContaining(['Kobold (digger)', 'Kobold (taskmaster)']));
   });
   it('renders a page', () => {
     const html = renderMobsPage(csv);
     expect(html).toContain('Murloc');
-    expect(html).toContain('taskmaster');
+    expect(html).toContain('Taskmaster');
   });
 });
