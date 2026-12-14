@@ -1101,6 +1101,7 @@ describe('zones', () => {
   it('each zone\'s boss waits in its far room with two of its toughest, only for his own quest, only in his own zone', () => {
     for (const k of ZONES.slice(1)) {
       const q = QUESTS.find(x => x.kind === 'boss' && x.ground === k)!;
+      if (q.off) continue; // (not rebuilt WoW-style yet, so not offered)
       const s = flyTo(take(newGame(1, 7), q.id), k).s, z = zone(s.worldSeed);
       s.camps.forEach(c => { c.status = 'cleared'; c.timer = 999; });
       s.player.pos = { ...z.lairs[k]! };

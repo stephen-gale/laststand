@@ -221,6 +221,7 @@ export type QuestId = 'carrion' | 'chiefVultures' | 'venomsacs' | 'chiefScorpids
 export interface QuestDef {
   id: QuestId; kind: 'collect' | 'slay' | 'boss'; name: string;
   item: string; items: string; // what's collected (collect) or what the count says (slay: "Goblins slain"; boss: his name)
+  off?: true; // a boss not yet rebuilt WoW-style (Steve, 2026-12-14): never offered, his code kept for when he is
   ground?: Ground; // a boss quest: whose ground he waits on (in his lair: the forest's ruins, or the far room of an area)
   need: number; chance: number; from: EnemyType[]; xp: number;
 }
@@ -296,11 +297,11 @@ export const QUESTS: QuestDef[] = [
   { id: 'chiefRaiders', kind: 'slay', name: 'Raiders in the Snow', item: 'Raider slain', items: 'Raiders slain', need: 12, chance: 1, from: ['raider'], xp: 200 },
   // The bosses, each waiting in his lair on his own ground: go there and defeat him.
   { id: 'bossForest', kind: 'boss', name: 'The Chieftain', item: 'Chieftain', items: 'The Chieftain', need: 1, chance: 1, from: ['chieftain'], xp: 320, ground: 'forest' },
-  { id: 'bossCave', kind: 'boss', name: 'The Hollow King', item: 'Hollow King', items: 'The Hollow King', need: 1, chance: 1, from: ['sporeking'], xp: 320, ground: 'cave' },
-  { id: 'bossCrypt', kind: 'boss', name: 'The Lich', item: 'Lich', items: 'The Lich', need: 1, chance: 1, from: ['lich'], xp: 320, ground: 'crypt' },
-  { id: 'bossSwamp', kind: 'boss', name: 'The Bog Tyrant', item: 'Bog Tyrant', items: 'The Bog Tyrant', need: 1, chance: 1, from: ['bogtyrant'], xp: 320, ground: 'swamp' },
-  { id: 'bossDesert', kind: 'boss', name: 'The Sand Reaver', item: 'Sand Reaver', items: 'The Sand Reaver', need: 1, chance: 1, from: ['sandreaver'], xp: 320, ground: 'desert' },
-  { id: 'bossSnow', kind: 'boss', name: 'The Rime Fiend', item: 'Rime Fiend', items: 'The Rime Fiend', need: 1, chance: 1, from: ['rimefiend'], xp: 320, ground: 'snow' },
+  { id: 'bossCave', kind: 'boss', name: 'The Hollow King', item: 'Hollow King', items: 'The Hollow King', need: 1, chance: 1, from: ['sporeking'], xp: 320, ground: 'cave', off: true },
+  { id: 'bossCrypt', kind: 'boss', name: 'The Lich', item: 'Lich', items: 'The Lich', need: 1, chance: 1, from: ['lich'], xp: 320, ground: 'crypt', off: true },
+  { id: 'bossSwamp', kind: 'boss', name: 'The Bog Tyrant', item: 'Bog Tyrant', items: 'The Bog Tyrant', need: 1, chance: 1, from: ['bogtyrant'], xp: 320, ground: 'swamp', off: true },
+  { id: 'bossDesert', kind: 'boss', name: 'The Sand Reaver', item: 'Sand Reaver', items: 'The Sand Reaver', need: 1, chance: 1, from: ['sandreaver'], xp: 320, ground: 'desert', off: true },
+  { id: 'bossSnow', kind: 'boss', name: 'The Rime Fiend', item: 'Rime Fiend', items: 'The Rime Fiend', need: 1, chance: 1, from: ['rimefiend'], xp: 320, ground: 'snow', off: true },
   { id: 'chiefOgres', kind: 'slay', name: 'Ogre Hunt', item: 'Ogre slain', items: 'Ogres slain', need: 2, chance: 1, from: ['ogre', 'ogremage'], xp: 200 },
   { id: 'chiefOrcs', kind: 'slay', name: 'The Orcish Threat', item: 'Orc slain', items: 'Orcs slain', need: 10, chance: 1, from: ['orc', 'orccaster'], xp: 200 },
   { id: 'chiefGhosts', kind: 'slay', name: 'Restless Spirits', item: 'Spirit laid to rest', items: 'Spirits laid to rest', need: 10, chance: 1, from: ['ghost', 'wraith'], xp: 200 },
@@ -310,9 +311,9 @@ export const QUESTS: QuestDef[] = [
   { id: 'chiefTribe', kind: 'slay', name: 'Drums in the Jungle', item: 'Tribesman slain', items: 'Tribesmen slain', need: 10, chance: 1, from: ['tribal'], xp: 200 },
   { id: 'chiefRaptors', kind: 'slay', name: 'Clever Girls', item: 'Velociraptor slain', items: 'Velociraptors slain', need: 12, chance: 1, from: ['velociraptor'], xp: 200 },
   { id: 'bossPeaks', kind: 'boss', name: 'The Ember Wyrm', item: 'Ember Wyrm', items: 'The Ember Wyrm', need: 1, chance: 1, from: ['wyrm'], xp: 320, ground: 'peaks' },
-  { id: 'bossHaunted', kind: 'boss', name: 'The Hollow Hag', item: 'Hollow Hag', items: 'The Hollow Hag', need: 1, chance: 1, from: ['hag'], xp: 320, ground: 'haunted' },
-  { id: 'bossPlains', kind: 'boss', name: 'Old Thunderhoof', item: 'Thunderhoof', items: 'Old Thunderhoof', need: 1, chance: 1, from: ['thunderhoof'], xp: 320, ground: 'plains' },
-  { id: 'bossJungle', kind: 'boss', name: 'The Witch Doctor', item: 'Witch Doctor', items: 'The Witch Doctor', need: 1, chance: 1, from: ['witchdoctor'], xp: 320, ground: 'jungle' },
+  { id: 'bossHaunted', kind: 'boss', name: 'The Hollow Hag', item: 'Hollow Hag', items: 'The Hollow Hag', need: 1, chance: 1, from: ['hag'], xp: 320, ground: 'haunted', off: true },
+  { id: 'bossPlains', kind: 'boss', name: 'Old Thunderhoof', item: 'Thunderhoof', items: 'Old Thunderhoof', need: 1, chance: 1, from: ['thunderhoof'], xp: 320, ground: 'plains', off: true },
+  { id: 'bossJungle', kind: 'boss', name: 'The Witch Doctor', item: 'Witch Doctor', items: 'The Witch Doctor', need: 1, chance: 1, from: ['witchdoctor'], xp: 320, ground: 'jungle', off: true },
   { id: 'chiefHobs', kind: 'slay', name: 'Break the Warband', item: 'Goblin Bruiser slain', items: 'Goblin Bruisers slain', need: 6, chance: 1, from: ['hobgoblin'], xp: 200 },
   // The savanna's (its harpies' Harpy Plumes is above).
   { id: 'chiefHarpies', kind: 'slay', name: 'Clip Their Wings', item: 'Harpy slain', items: 'Harpies slain', need: 12, chance: 1, from: ['harpy', 'harpycaster'], xp: 200 },
@@ -322,7 +323,7 @@ export const QUESTS: QuestDef[] = [
   { id: 'pearls', kind: 'collect', name: 'Black Pearls', item: 'Black pearl', items: 'Black pearls', need: 8, chance: 0.5, from: ['naga', 'nagacaster'], xp: 260 },
   { id: 'ink', kind: 'collect', name: 'Ink from the Deep', item: 'Ink sac', items: 'Ink sacs', need: 5, chance: 0.7, from: ['tentacle'], xp: 260 },
   { id: 'chiefDrowned', kind: 'slay', name: 'Back to the Deep', item: 'Drowned laid to rest', items: 'Drowned laid to rest', need: 10, chance: 1, from: ['drowned', 'gunner'], xp: 200 },
-  { id: 'bossCove', kind: 'boss', name: 'Captain Redgale', item: 'Captain Redgale', items: 'Captain Redgale', need: 1, chance: 1, from: ['redgale'], xp: 320, ground: 'cove' },
+  { id: 'bossCove', kind: 'boss', name: 'Captain Redgale', item: 'Captain Redgale', items: 'Captain Redgale', need: 1, chance: 1, from: ['redgale'], xp: 320, ground: 'cove', off: true },
   // Quests for mobs that had none, and slay quests for families with only a collect one (so every zone offers several).
   { id: 'frogleg', kind: 'collect', name: 'Frog Legs', item: 'Frog leg', items: 'Frog legs', need: 10, chance: 0.65, from: ['frog'], xp: 260 },
   { id: 'carrion', kind: 'collect', name: 'Carrion Feathers', item: 'Carrion feather', items: 'Carrion feathers', need: 10, chance: 0.55, from: ['vulture', 'roc'], xp: 260 },

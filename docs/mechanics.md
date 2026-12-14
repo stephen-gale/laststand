@@ -207,18 +207,18 @@ the band's bottom up to five above it.
   | Shadows of the Sentinels | slay | slay 12 sentinels | Moonwood's night elf sentinels | every kill | 200 |
   | The Moonlit Hunt | slay | slay 6 stags | Moonwood's stags | every kill | 200 |
   | The Chieftain | boss | defeat him in his lair | the forest's ruins | — | 320 |
-  | The Hollow King | boss | defeat him in his lair | the cave's far chunk | — | 320 |
+  | The Hollow King | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the cave's far chunk | — | 320 |
   | The Lich | boss | defeat him in his lair | the crypt's far chunk (not offered: the crypt is folded into the haunted woods) | — | 320 |
-  | The Bog Tyrant | boss | defeat him in his lair | the swamp's far chunk | — | 320 |
-  | The Sand Reaver | boss | defeat him in his lair | the desert's far chunk | — | 320 |
-  | The Rime Fiend | boss | defeat him in his lair | the snowfields' far room | — | 320 |
+  | The Bog Tyrant | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the swamp's far chunk | — | 320 |
+  | The Sand Reaver | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the desert's far chunk | — | 320 |
+  | The Rime Fiend | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the snowfields' far room | — | 320 |
   | The Ember Wyrm | boss | defeat him in his lair | the dragon peaks' far quarter | — | 320 |
-  | The Hollow Hag | boss | defeat her in her lair | the haunted woods' far quarter | — | 320 |
-  | Captain Redgale | boss | defeat him in his lair (by his hoard) | the pirate cove's far quarter | — | 320 |
+  | The Hollow Hag | boss | not offered (not rebuilt WoW-style yet); defeat her in her lair | the haunted woods' far quarter | — | 320 |
+  | Captain Redgale | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair (by his hoard) | the pirate cove's far quarter | — | 320 |
   | The Night Warden | boss | defeat her in her lair | Moonwood's far quarter | — | 320 |
   | The Storm Matriarch | boss | defeat her in her lair | the red canyons' far quarter | — | 320 |
-  | Old Thunderhoof | boss | defeat him in his lair | the wild plains' far quarter | — | 320 |
-  | The Witch Doctor | boss | defeat him in his lair | the jungle's far chunk | — | 320 |
+  | Old Thunderhoof | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the wild plains' far quarter | — | 320 |
+  | The Witch Doctor | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the jungle's far chunk | — | 320 |
 
   A collect quest's items float up in quest yellow from the kill with a chime; the bar at the top counts them
   (Skeleton bones 3 / 10), or a slay quest's kills (Goblins slain 4 / 15); a slay quest ends on its last kill, with no
@@ -414,9 +414,12 @@ the band's bottom up to five above it.
   velociraptors and devilsaurs stay); the snowfields' snowlings, frost raiders and yetis (leper gnomes and grizzlies stay);
   the wild plains' bulls and woolhorns (boars and centaurs stay); the pirate cove's pirates, the drowned and the sea
   tentacles (the naga and the Brinecrest Elementals hold it, every other naga camp on the sand, so no shacks are built);
-  Moonwood's stags and foxes. Where a description below names them, they're out for now. The bosses stay; their escorts
-  are a murloc (swamp), a Dustmane Headhunter (desert), a grizzly (snowfields), a zombie (haunted woods), a centaur
-  (plains), a Vinefang Headhunter (jungle) and a Naga Tidewarden (cove). Quests whose mobs are out aren't offered.
+  Moonwood's stags and foxes. Where a description below names them, they're out for now. Quests whose mobs are out
+  aren't offered. **Bosses** too (Steve, the same evening): only those drawn with rebuilt models are offered (the
+  Chieftain, a Skeleton Warrior; the Ember Wyrm; the Storm Matriarch; the Night Warden). The Hollow King, Bog Tyrant,
+  Sand Reaver, Rime Fiend, Hollow Hag, Old Thunderhoof, Witch Doctor and Captain Redgale (and the Lich) are kept in
+  the code but their quests are `off`, so those zones have no boss for now (their escorts, should they come back: a
+  murloc, a Dustmane Headhunter, a grizzly, a zombie, a centaur, a Vinefang Headhunter and a Naga Tidewarden).
 - Each is a zone of its own: the whole 7 × 6 grid one walled-in box of its **open ground** (Steve, 2026-12-14: no more
   rooms and tunnels anywhere, so every zone has room for landmarks), inside a wavy rim 1–3 cells deep. Each has its own
   things standing in it to walk round, laid as random walks over the cells (none within 20 m of the flight point; a way

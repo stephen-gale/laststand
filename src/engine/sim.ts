@@ -71,7 +71,7 @@ function pickQuest(s: State, not: QuestId[], first = false, home = false): { que
   // flying in, a layout is picked that has enough: `travel`.)
   const kinds = home ? ['forest' as const] : ZONES, mobs = kinds.map(k => zoneMobs(zoneSeed(s.townSeed, k)));
   const held = [...not, ...s.givers.map(g => g.quest)], bossHeld = held.some(id => QUESTS.find(q => q.id === id)!.kind === 'boss');
-  const where = (q: typeof QUESTS[number]) => q.kind === 'boss' ? (kinds.includes(q.ground!) ? [q.ground!] : []) : kinds.filter((_, n) => mobs[n].filter(e => q.from.includes(e)).length >= q.need / q.chance * QUEST.supply);
+  const where = (q: typeof QUESTS[number]) => q.kind === 'boss' ? (!q.off && kinds.includes(q.ground!) ? [q.ground!] : []) : kinds.filter((_, n) => mobs[n].filter(e => q.from.includes(e)).length >= q.need / q.chance * QUEST.supply);
   let can = QUESTS.filter(q => !held.includes(q.id) && where(q).length && (q.kind !== 'boss' || !first && !bossHeld));
   if (!can.length) can = QUESTS.filter(q => q.kind !== 'boss' && !held.includes(q.id) && where(q).length);
   // Weighted at random towards zones not flown to lately and quests not taken lately (FRESH): a quest by how fresh it
