@@ -8,6 +8,7 @@
 - **Read first:** `CLAUDE.md` (the rules), `docs/mechanics.md` (every rule and number) and `docs/design.md`
   (Steve's decisions, newest first).
 - **Done 2026-12-14:** the pirate cove, its own zone (`docs/mechanics.md`, the biomes' zones).
+- **Done 2026-12-14:** the red canyons (`savanna` in the code; Stonetalon-like, rugged; the wild plains are the grassy zone), its own zone, holding the harpies and quillbacks. Its scenery is existing models recoloured in the view (`ALIAS` in `src/ui/world.ts`: `sv_*` kinds); its mesas are solid cells laid in `layCave`. New savanna mobs go in `SAVANNA_TIERS` (`src/engine/world.ts`) and the savanna list in `sim.test.ts`. The Storm Matriarch is a stand-in (the stormcaller at 3.9 m): her own model is the `Harpy (matriarch)` row of `docs/mobs.csv`.
 
 ## Workflow (Steve's standing rules)
 - Commit and push to `main` straight away; that deploys to GitHub Pages. Check the deploy with
