@@ -680,7 +680,7 @@
   `spikeooze` (the cave's old Quaternius blob) stays out of camps. Brief and census: `mobs/ooze/reference-brief.md` on models.
 
 ## Wind serpents (2026-12-14)
-- **Galefang Serpent** and **Elder Skycoil** (both the red canyons') are one model, `scripts/blender/windserpent.py`:
+- **Windfang Serpent** and **Elder Skycoil** (both the red canyons') are one model, `scripts/blender/windserpent.py`:
   new geometry on a rig of its own (root, hips, chest, neck_0-2, head, jaw, tail_0-5 down to the hook, wing1-3 each
   side), using the dragon kit's weighting, baking and keying helpers as the vulture does. The body is ONE tube from the
   tail's tip to the snout (parallel-transported frames, belly to the front), so the head has no seam; brows are grown

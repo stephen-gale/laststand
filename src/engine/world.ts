@@ -284,7 +284,7 @@ const JUNGLE_TIERS: EnemyType[][][] = [
 // bands (tuskers, earthcallers among the later ones), harpy flocks (raiders, a stormcaller or two among them) up
 // among the crags, and Blackmane tauren (hornbreakers, a spiritcaller among the later ones, as Classic's Grimtotem), and packs of light brown
 // canyon wolves (Steve, 2026-12-14: as the Barrens' prairie wolves), and Crystalback Basilisks in twos to fours (as the basilisks of
-// the Badlands, Blasted Lands and Desolace), Cliffwing Chimaeras on the wing (one, then two or three, as Stonetalon's), and wind serpents in twos and threes (Galefang Serpents, an Elder Skycoil among
+// the Badlands, Blasted Lands and Desolace), Cliffwing Chimaeras on the wing (one, then two or three, as Stonetalon's), and wind serpents in twos and threes (Windfang Serpents, an Elder Skycoil among
 // the later ones, as the cloud serpents of Thousand Needles and Stonetalon), more and bigger further in. (The grazers and the centaurs keep to the grassy wild plains.)
 const SAVANNA_TIERS: EnemyType[][][] = [
   [['raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar'], ['harpy', 'harpy', 'harpycaster'], ['harpy', 'harpy', 'harpy'], ['tauren', 'tauren'], ['canyonwolf', 'canyonwolf', 'canyonwolf'], ['basilisk', 'basilisk'], ['windserpent', 'windserpent'], ['chimaera']],
