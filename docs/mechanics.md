@@ -98,6 +98,7 @@ the band's bottom up to five above it.
   | Ghoul Talons | collect | 10 ghoul talons | the crypt's Gravegnaw Ghouls | 60% | 260 |
   | Bandit Colours | collect | 10 bandit scarves | bandits (the desert's Dune Bandits, or the forest's Redmask cutthroats and firebrands) | 55% | 260 |
   | Cactus Spines | collect | 10 spines | the desert's pricklings | 65% | 260 |
+  | Grizzly Pelts | collect | 6 grizzly pelts | the snowfields' Highland Grizzlies | 60% | 260 |
   | Yeti Furs | collect | 6 yeti furs | the snowfields' yetis | 60% | 260 |
   | Raider Axes | collect | 10 raider axes | the snowfields' frost raiders | 55% | 260 |
   | Brass Knuckles | collect | 3 brass knuckles | goblin bruisers | 60% | 260 |
@@ -168,6 +169,7 @@ the band's bottom up to five above it.
   | Break the Watch | slay | slay 12 night elves | Moonwood's night elves (sentinels and druids) | every kill | 200 |
   | Clip Their Wings | slay | slay 12 harpies | the red canyons' harpies (raiders and stormcallers) | every kill | 200 |
   | Ogre Hunt | slay | slay 2 ogres | the forest's ogres (bruisers and twinmages) | every kill | 200 |
+  | Bear Country | slay | slay 8 bears | the snowfields' Highland Grizzlies | every kill | 200 |
   | Yeti Hunt | slay | slay 6 yetis | the snowfields' yetis | every kill | 200 |
   | Gnomes Gone Bad | slay | slay 12 leper gnomes | the snowfields' leper gnomes | every kill | 200 |
   | Repel Boarders | slay | slay 15 pirates | the pirate cove's crews (corsairs, finbacks, reef brutes) | every kill | 200 |
@@ -413,7 +415,8 @@ the band's bottom up to five above it.
   snowy rocks (low rocks and bushes on the side facing the camera, rocks and smaller trees at the sides, tall pines and
   big rocks to the north), with the odd snowy bush, rock, stump, fallen log or dead tree, the raiders' crates, barrels,
   chests and weapon stands, and torches. Snowlings, frost raiders, yetis and leper gnome gangs (spanner-
-  swinging scrappers, then radguards in rad suits and a sparkwright or two, as outside a fallen gnome city in Classic).
+  swinging scrappers, then radguards in rad suits and a sparkwright or two, as outside a fallen gnome city in Classic),
+  and Highland Grizzlies in pairs and threes (2026-12-14), as the bears of Dun Morogh, Alterac and Winterspring.
 - **The desert**: open sand under a hard sun and a pale dusty haze, walled by sandstone boulders and cacti (low rocks
   and dry grass on the side facing the camera, tall cacti and big boulders to the north), with dry grass, small cacti,
   bleached bones and pebbles, the bandits' crates, barrels and weapon stands, and braziers. Bandits, pricklings, thornhulks and, from the second tier on, Dustmane troll war parties (its raptors moved to the red canyons) (headhunters with a hexer or two). **The swamp**: open mud and water among thickets of willows and palms, walled by jungle (low
@@ -868,6 +871,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Snowling | 60 | 5 | 0.65 s | 1 | The snowfields': a little yeti, in swarms, a bite. Hitting it interrupts it |
 | Canyon Wolf | 80 | 6 | 0.7 s | 2 | The red canyons': the timber wolf in light brown, very fast, in packs, a little tougher than the forest's. Hitting it interrupts it |
 | Frost Raider | 110 | 9 | 0.85 s | 2 | The snowfields': axe-men in war parties. Hitting it interrupts it |
+| Highland Grizzly | 260 | 16 | 0.85 s | 5 | The snowfields' bears, in pairs and threes: a great brown grizzly, hump-shouldered, snarling, quick for its bulk; a lunging bite. Hitting it interrupts it |
 | Yeti | 380 | 22 | 1.25 s | 5 | The snowfields' heavy: a slow, crushing punch. Can't be interrupted |
 | Orc Grunt | 170 | 13 | 0.95 s | 3 | The forest's: hulking green orcs in Horde-red harness, a war axe and a round shield, in warbands with the wolves they keep (the farmstead's squatters later on); an overhead chop (1.6 m). Hitting it interrupts it |
 | Orc Doomcaller | 125 | 15 | 1.05 s | 3 | The orcs' warlocks, one in each warband: a maroon robe, a horned-skull staff with a violet orb; keep about 9 m back and hurl shadow bolts. Hitting it interrupts it |

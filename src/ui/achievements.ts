@@ -26,7 +26,7 @@ export const CATEGORIES: { id: CategoryId; name: string; icon: string }[] = [
 
 /** The mob families (every enemy that isn't a boss is in exactly one; checked by the tests). */
 export const FAMILIES: { id: string; name: string; plural: string; types: EnemyType[] }[] = [
-  { id: 'beasts', name: 'Beast Hunter', plural: 'beasts', types: ['wolf', 'canyonwolf', 'stag', 'fox', 'bull', 'strider', 'monkroose', 'birb', 'raptor'] },
+  { id: 'beasts', name: 'Beast Hunter', plural: 'beasts', types: ['wolf', 'canyonwolf', 'stag', 'fox', 'bull', 'strider', 'monkroose', 'birb', 'raptor', 'bear'] },
   { id: 'vermin', name: 'Pest Control', plural: 'vermin', types: ['rat', 'wasp', 'snake', 'frog', 'bat', 'armabee'] },
   { id: 'goblinoids', name: 'Goblin Bane', plural: 'goblins and kobolds', types: ['goblin', 'hobgoblin', 'goblincaster', 'guard', 'kobold', 'rockcaller'] },
   { id: 'outlaws', name: 'Peacekeeper', plural: 'bandits, raiders, tribesmen and centaurs', types: ['bandit', 'woodbandit', 'banditmage', 'raider', 'tribal', 'corsair', 'witch', 'orc', 'orccaster', 'centaur', 'centaurcaster', 'centaurbrute'] },
