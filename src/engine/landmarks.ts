@@ -90,7 +90,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   highkeep: { r: 10, back: 7.5, mobs: ['centaur', 'centaurcaster', 'centaurbrute'], alt: true }, // (the plains' highlands)
   stonecircle: { r: 8, back: 6, mobs: ['gryphon', 'centaurcaster'], alt: true }, // (the gryphons' standing stones)
   trollterrace: { r: 9, back: 7, mobs: ['centaur', 'centaurbrute'], alt: true },
-  kodograve: { r: 9, back: 7, mobs: ['raptor', 'canyonwolf'], alt: true }, // (the canyons' Desolace)
+  kodograve: { r: 9, back: 7, mobs: ['kodo', 'raptor', 'canyonwolf'], alt: true }, // (the canyons' Desolace)
 };
 
 const CELL = 4; // (world.ts's: scenery cells, in metres)

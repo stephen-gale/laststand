@@ -134,7 +134,7 @@ const ROOTS = [
   ['Gloom', 'Thorn', 'Moss', 'Oak', 'Bramble', 'Fern'],
   ['Grave', 'Bone', 'Marrow', 'Cairn', 'Ash', 'Dusk'],
   ['Stone', 'Ruin', 'Crown', 'Rubble', 'Pillar', 'Flint'],
-  ['Storm', 'Thunder', 'Gale', 'Squall', 'Tempest', 'Sky'],
+  ['Storm', 'Thunder', 'Zephyr', 'Squall', 'Tempest', 'Sky'],
   ['Frost', 'Dread', 'Blood', 'Wraith', 'Grim', 'Night'],
   ['Dawn', 'Sun', 'King', 'Glory', 'Oath', 'Star'],
 ];
