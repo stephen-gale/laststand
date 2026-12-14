@@ -137,7 +137,7 @@
   head is now a reptile's of its own (no `ground_head`; not in CHARACTERS); the harpy stands on stretched leg bones.
 - **The Kobold Rockcaller** (`scripts/blender/kobold_geomancer.py`): opens kobold.blend, sets the pickaxe aside, adds a
   staff with a glowing crystal (`_glow` material) and rune-stones; ranged, a new `rock` shot.
-- **The mob list** (`docs/mobs.csv`): Steve's ranked list with a Status column; mark each mob as it's built. Readable on a phone at https://stephen-gale.github.io/questfall/mobs.html (made from the CSV by every build, `scripts/mobs-page.mjs`).
+- **The mob list** (`docs/mobs.csv`): Steve's ranked list with a Status column; mark each mob as it's built. Readable on a phone at https://raw.githack.com/stephen-gale/questfall/main/docs/mobs.html (`docs/mobs.html` + `mobs.js`, fetching the CSV live; not on GitHub Pages, where the installed game would open it).
 
 - **Harpy Stormcaller** (`scripts/blender/harpy_caster.py`, run on `harpy.blend`): storm-violet plumage, cyan crest
   and tips, a crown of tall plumes, a glowing charm and sparks at her hands (`_glow`); ranged, a new `lightning` shot.

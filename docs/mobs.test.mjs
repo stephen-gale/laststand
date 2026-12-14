@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { families, parseCsv, renderMobsPage } from './mobs-page.mjs';
+import { families, parseCsv, renderMobsPage } from './mobs.js';
 
 describe('mob list page', () => {
   const csv = readFileSync('docs/mobs.csv', 'utf8');

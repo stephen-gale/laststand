@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16130f">
+<title>Questfall mob list</title>
+<style>
+:root { color-scheme: dark; --bg:#16130f; --card:#221d17; --line:#3a3128; --text:#eee4d4; --dim:#a8998a; --gold:#e0b65a; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.4 system-ui, -apple-system, sans-serif; padding:12px 12px 40px; max-width:640px; margin-inline:auto; }
+h1 { font-size:22px; margin:4px 0 2px; color:var(--gold); }
+.sub { color:var(--dim); font-size:13px; }
+.filters { display:flex; gap:6px; flex-wrap:wrap; align-items:center; position:sticky; top:0; background:var(--bg); padding:8px 0; z-index:1; }
+.filters button { min-height:44px; padding:0 14px; border-radius:22px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:15px; }
+.filters button.on { background:var(--gold); color:#1a140c; border-color:var(--gold); font-weight:600; }
+.filters label { display:flex; align-items:center; gap:8px; min-height:44px; padding:0 4px; font-size:15px; }
+.filters input { width:22px; height:22px; accent-color:var(--gold); }
+.fam { margin-bottom:8px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; }
+.card.done { opacity:.7; }
+.card.variant { margin:4px 0 0 22px; }
+summary { list-style:none; display:flex; align-items:center; gap:8px; min-height:48px; padding:6px 12px; cursor:pointer; }
+summary::-webkit-details-marker { display:none; }
+.rank { min-width:30px; color:var(--gold); font-weight:700; font-variant-numeric:tabular-nums; }
+.name { flex:1; font-weight:600; }
+.st { display:block; font-weight:400; font-size:12px; color:var(--dim); }
+.done > summary .st { color:#7fc48a; }
+.pill { font-size:12px; padding:2px 8px; border-radius:10px; }
+.p-high { background:#6b2a22; color:#ffd3c8; } .p-medium { background:#5a4a1f; color:#f5e3a8; } .p-low { background:#2f3a2c; color:#cfe3c6; }
+.diff { font-size:12px; color:var(--dim); min-width:12px; text-align:right; }
+dl { margin:0; padding:0 12px 10px 50px; font-size:14px; display:grid; grid-template-columns:auto 1fr; gap:4px 10px; }
+dt { color:var(--dim); } dd { margin:0; }
+.head { width:100%; display:flex; align-items:center; gap:8px; min-height:48px; padding:6px 12px; color:var(--text); font:inherit; text-align:left; }
+.chev { color:var(--gold); width:14px; }
+.head[aria-expanded=true] .chev { transform:rotate(90deg); }
+.hide { display:none !important; }
+.key { color:var(--dim); font-size:12px; margin-top:24px; }
+</style>
+</head><body>
+<!-- Read on a phone at https://raw.githack.com/stephen-gale/questfall/main/docs/mobs.html (see mobs.js). -->
+<div id="app">Loading the mob list…</div>
+<script type="module" src="mobs.js"></script>
+</body></html>

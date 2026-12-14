@@ -24,7 +24,6 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
   if (new URL(e.request.url).pathname.endsWith('/version.txt')) return; // (always the network: which build is live)
-  if (new URL(e.request.url).pathname.endsWith('/mobs.html')) return; // (the mob list page: not the game, never cached as it)
   // The page: network first (bypassing the HTTP cache), the cached copy only when offline.
   if (e.request.mode === 'navigate') {
     e.respondWith(fetch(e.request, { cache: 'no-store' })
