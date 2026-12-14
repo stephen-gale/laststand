@@ -7,7 +7,7 @@ describe('mob list page', () => {
   it('parses every row with a status', () => {
     const rows = parseCsv(csv);
     expect(rows.length).toBeGreaterThan(100);
-    for (const r of rows) expect(r.Status, r['Mob family']).toMatch(/^(done|have \(basic\)|to do)$/);
+    for (const r of rows) expect(r.Status, r['Mob family']).toMatch(/^(done|have \(basic\)|to do|later\b.*)$/);
   });
   it('groups every form of a mob, the base included', () => {
     const kobold = families(parseCsv(csv)).find(f => f.name === 'Kobold');
