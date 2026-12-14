@@ -255,7 +255,7 @@ the band's bottom up to five above it.
   | The Rime Fiend | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the snowfields' far room | — | 320 |
   | The Ember Wyrm | boss | defeat him in his lair | the dragon peaks' far quarter | — | 320 |
   | The Hollow Hag | boss | not offered (not rebuilt WoW-style yet); defeat her in her lair | the haunted woods' far quarter | — | 320 |
-  | Captain Redgale | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair (by his hoard) | the pirate cove's far quarter | — | 320 |
+  | Captain Redbrine | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair (by his hoard) | the pirate cove's far quarter | — | 320 |
   | The Night Warden | boss | defeat her in her lair | Moonwood's far quarter | — | 320 |
   | The Storm Matriarch | boss | defeat her in her lair | the red canyons' far quarter | — | 320 |
   | Old Thunderhoof | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the wild plains' far quarter | — | 320 |
@@ -469,7 +469,7 @@ the band's bottom up to five above it.
   Moonwood's stags and foxes. Where a description below names them, they're out for now. Quests whose mobs are out
   aren't offered. **Bosses** too (Steve, the same evening): only those drawn with rebuilt models are offered (the
   Chieftain, a Skeleton Warrior; the Ember Wyrm; the Storm Matriarch; the Night Warden). The Hollow King, Bog Tyrant,
-  Sand Reaver, Rime Fiend, Hollow Hag, Old Thunderhoof, Witch Doctor and Captain Redgale (and the Lich) are kept in
+  Sand Reaver, Rime Fiend, Hollow Hag, Old Thunderhoof, Witch Doctor and Captain Redbrine (and the Lich) are kept in
   the code but their quests are `off`, so those zones have no boss for now (their escorts, should they come back: a
   murloc, a Dustmane Headhunter, a grizzly, a zombie, a centaur, a Vinefang Headhunter and a Naga Tidewarden).
 - Each is a zone of its own: the whole 7 × 6 grid one walled-in box of its **open ground** (Steve, 2026-12-14: no more
@@ -536,7 +536,7 @@ the band's bottom up to five above it.
   naga's camps are moved out to the nearest shallows (14 m from any other camp, 26 m from the flight point), where the
   tentacles reach up and stay put and the naga stand guard (tidewardens with tridents, and from the start a tidecaller
   or two among them hurling seawater from range). Its boss
-  is Captain Redgale. Its music is the desert's for now.
+  is Captain Redbrine. Its music is the desert's for now.
 - **The red canyons** (`savanna` in the code; open ground; after WoW's Stonetalon Mountains and the Barrens' rocky
   edges; the rugged one of the two, the wild plains the grassy one): red-brown dirt under a hot, low sun and a dusty
   red haze. **Mesas, ridges and crags** of red sandstone stand all over it (`sv_*` scenery: the KayKit rocks and the Pirate
@@ -1074,7 +1074,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Saltshell Crawler | 190 | 13 | 0.9 s | 3 | The pirate cove's crabs, in twos and threes on the sand: a small glossy blue shell high on spindly legs, eyestalks, a big crusher claw and a long cutter that snap down together (a 1.6 m reach). Can't be interrupted |
 | Naga Tidewarden | 150 | 12 | 0.95 s | 3 | The pirate cove's: serpent-folk on coiled tails, in twos to fours out in the shallows, a long trident thrust (1.9 m). Hitting it interrupts it |
 | Sea Tentacle | 300 | 18 | 1.15 s | 4 | The pirate cove's: rooted in the shallows (never moves, can't be pushed or knocked back; you go to it), a long, sweeping slap (3.4 m). Sinks back under when it dies. Can't be interrupted |
-| Captain Redgale | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |
+| Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |
 | The Night Warden | 1250 | 27 | 1.05 s | 60 | Moonwood's boss: the sentinels' captain, a sentinel drawn 3.8 m tall, a long sweeping glaive slash (3.2 m); two sentinels rise with her. Can't be interrupted |
 | The Storm Matriarch | 1150 | 24 | 1 s | 60 | The red canyons' boss: the harpies' queen, keeping her distance and hurling lightning; two harpy raiders rise with her. Can't be interrupted |
 | The Ember Wyrm | 1550 | 36 | 1.6 s | 60 | The dragon peaks' boss: the hardest hitter, a huge, wide bite. Can't be interrupted |

@@ -354,7 +354,7 @@ export const QUESTS: QuestDef[] = [
   { id: 'pearls', kind: 'collect', name: 'Black Pearls', item: 'Black pearl', items: 'Black pearls', need: 8, chance: 0.5, from: ['naga', 'nagacaster'], xp: 260 },
   { id: 'ink', kind: 'collect', name: 'Ink from the Deep', item: 'Ink sac', items: 'Ink sacs', need: 5, chance: 0.7, from: ['tentacle'], xp: 260 },
   { id: 'chiefDrowned', kind: 'slay', name: 'Back to the Deep', item: 'Drowned laid to rest', items: 'Drowned laid to rest', need: 10, chance: 1, from: ['drowned', 'gunner'], xp: 200 },
-  { id: 'bossCove', kind: 'boss', name: 'Captain Redgale', item: 'Captain Redgale', items: 'Captain Redgale', need: 1, chance: 1, from: ['redgale'], xp: 320, ground: 'cove', off: true },
+  { id: 'bossCove', kind: 'boss', name: 'Captain Redbrine', item: 'Captain Redbrine', items: 'Captain Redbrine', need: 1, chance: 1, from: ['redgale'], xp: 320, ground: 'cove', off: true },
   // Quests for mobs that had none, and slay quests for families with only a collect one (so every zone offers several).
   { id: 'frogleg', kind: 'collect', name: 'Frog Legs', item: 'Frog leg', items: 'Frog legs', need: 10, chance: 0.65, from: ['frog'], xp: 260 },
   { id: 'carrion', kind: 'collect', name: 'Carrion Feathers', item: 'Carrion feather', items: 'Carrion feathers', need: 10, chance: 0.55, from: ['vulture', 'roc'], xp: 260 },
