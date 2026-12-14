@@ -212,8 +212,8 @@ the band's bottom up to five above it.
   have enough of a quest's mobs is judged from a layout of each from the town's seed (camps only, no scenery).
 - **The flight master**: one in your city, where you start (a gold **wing** over his head, a flag of the town's
   colour behind him; the wing on the maps too), and one in each wild zone's **settlement**, where you land. **Tap him** within 5 m: a list of
-  the city (with its name) and every zone out in the wild but the one you're in (by kind; those a taken quest needs, or the town with a quest to hand in, edged gold with
-  a !). Pick one: a short fade while it's laid out, and you land beside its flight master, its camps asleep. Loot lying
+  the city (with its name) and every zone out in the wild but the one you're in (by kind), two buttons to a row, centred, so all fit; those a taken quest needs (or the city, with a
+  quest to hand in) come first, edged and lit gold, "Quest" (or "Hand in") under their name. Pick one: a short fade while it's laid out, and you land beside its flight master, its camps asleep. Loot lying
   about comes with you; whatever was fighting you, and a boss, stay behind. Each zone's shrines are fresh each visit.
 - **The Hearthstone** from another zone brings you home to the town (the zone changes, then the tavern's door).
 - **Place names**, new with each layout: each zone, and each separate stretch of the forest, gets a name from its kind's list

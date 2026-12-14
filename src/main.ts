@@ -287,7 +287,8 @@ async function start() {
     if (state.givers.some(g => g.status === 'done')) need.add('town'); // (one to hand in)
     paused = true;
     questCard.innerHTML = `<div class="card flight"><button class="x" aria-label="Close">×</button><p class="kind">Flight master</p><h2>Where to?</h2>`
-      + flights(state).map(k => `<button class="zone${need.has(k) ? ' need' : ''}" data-zone="${k}"><b>${BIOME_LABEL[k]}</b>${k === 'town' ? `<span>${townOf(state).name}</span>` : ''}</button>`).join('')
+      // (Two to a row, centred; those a taken quest needs, or the city with one to hand in, first and edged gold.)
+      + '<div class="zones">' + [...flights(state)].sort((a, b) => +need.has(b) - +need.has(a)).map(k => `<button class="zone${need.has(k) ? ' need' : ''}" data-zone="${k}"><b>${BIOME_LABEL[k]}</b>${need.has(k) ? `<span>${k === 'town' ? 'Hand in' : 'Quest'}</span>` : k === 'town' ? `<span>${townOf(state).name}</span>` : ''}</button>`).join('') + '</div>'
       + '<hr class="divider"><button class="zone newtown"><b>New town</b></button></div>';
     questCard.hidden = false; cardAt = performance.now();
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
