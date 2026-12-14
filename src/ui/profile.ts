@@ -18,6 +18,7 @@ export interface Profile {
   upgrade?: boolean; // an item better than what's worn has gone in the bag since the Character screen was last open (the dot)
   style?: Style; // the fighting style last used (a run starts in it if its weapons are still worn)
   name?: string; // the character's name (chosen when made; editable on the Change character screen)
+  townSeed?: number; // their town's seed (kept from run to run till "Go to new town"; none yet: one's made at the first run)
 }
 
 /** The longest a name may be. */

@@ -72,7 +72,7 @@ export type Phase = 'fight' | 'dead'; // (a run goes on, quest after quest, unti
 export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number }
 
 export interface State {
-  tick: number; seed: number; worldSeed: number;
+  tick: number; seed: number; worldSeed: number; townSeed: number; // (worldSeed: the zone you're in; townSeed: your town's, kept from run to run)
   shots: Shot[];
   phase: Phase; camps: CampState[];
   /** The character's level and XP (kept between runs), XP gained this run, its talents, and their effects added up

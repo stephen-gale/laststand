@@ -1,13 +1,14 @@
-// The town you set out from: a small walled market town in the run's first chunk, laid out afresh every run (its name,
-// its roof colour, which buildings it has and where), so each run feels like setting out from somewhere new. You start
-// just inside a gate, with houses round you, and run out of it to begin. Built from KayKit's Medieval Hexagon pack.
+// The town you set out from: a big walled market town, a zone of its own, kept from run to run (its name, its roof
+// colour, which buildings it has and where come from the town's seed, which only "Go to new town" changes), so you get to
+// know it. Streets cross it in a grid; its gates stay shut (the flight master flies you out). Built from KayKit's Medieval
+// Hexagon pack.
 import type { Vec } from './types';
 import { rand } from './rng';
 
 /** How big the pack's pieces are drawn: a wall section 8 m long and 4.4 m high, a cottage about 3.7 m tall. */
 export const TOWN_SCALE = 4;
-/** The walls: a rectangle WIDE (x) by DEEP (z), in 8 m sections (4 along the north and south, 3 along the sides). */
-export const TOWN = { wide: 32, deep: 24, seg: 8 };
+/** The walls: a rectangle WIDE (x) by DEEP (z), in 8 m sections (15 along the north and south, 11 along the sides: odd, so the gates sit in the middle). */
+export const TOWN = { wide: 120, deep: 88, seg: 8 };
 
 export type Side = 'n' | 's' | 'e' | 'w';
 export const SIDE_OUT: Record<Side, Vec> = { n: { x: 0, z: -1 }, s: { x: 0, z: 1 }, w: { x: -1, z: 0 }, e: { x: 1, z: 0 } };
@@ -20,10 +21,12 @@ export const GIVER_SPOTS = 6;
 
 export interface Town {
   name: string;
+  wide: number; deep: number; // (its walls' size)
   colour: 'blue' | 'red' | 'green' | 'yellow';
   x: number; z: number; // the middle (the square)
   gates: { side: Side; at: Vec }[]; // the gates, the first the one you start by
   start: Vec; // just inside the first gate
+  streets: [Vec, Vec][]; // (worn to soil)
   pieces: Piece[]; // walls, towers, buildings and clutter; kinds starting `_` are invisible (the walls' collision)
   /** The townsfolk (only for show: nothing in the game touches them): where each stands and faces, and for those who
    *  walk the streets, the points they walk between, back and forth. */
@@ -52,25 +55,27 @@ const segDist = (p: Vec, a: Vec, b: Vec) => {
 };
 
 /** Is a point inside the town's walls (pad: metres beyond them)? */
-export const inTown = (t: Town, p: Vec, pad = 0) => Math.abs(p.x - t.x) < TOWN.wide / 2 + pad && Math.abs(p.z - t.z) < TOWN.deep / 2 + pad;
+export const inTown = (t: Town, p: Vec, pad = 0) => Math.abs(p.x - t.x) < t.wide / 2 + pad && Math.abs(p.z - t.z) < t.deep / 2 + pad;
 
 /** Where on a side its gate goes: the section nearest `toward` (on the north and south, never a corner section if it
  *  can help it; the sides have a middle one). */
-export function gateAt(c: Vec, side: Side, toward: Vec): Vec {
-  const { wide, deep, seg } = TOWN;
+export function gateAt(c: Vec, side: Side, toward: Vec, wide = TOWN.wide, deep = TOWN.deep): Vec {
+  const { seg } = TOWN;
   if (side === 'n' || side === 's') {
-    const z = c.z + (side === 'n' ? -deep / 2 : deep / 2), k = Math.max(1, Math.min(2, Math.floor((toward.x - (c.x - wide / 2)) / seg)));
+    const z = c.z + (side === 'n' ? -deep / 2 : deep / 2), k = Math.max(1, Math.min(wide / seg - 2, Math.floor((toward.x - (c.x - wide / 2)) / seg)));
     return { x: c.x - wide / 2 + seg / 2 + k * seg, z };
   }
   return { x: c.x + (side === 'w' ? -wide / 2 : wide / 2), z: c.z };
 }
 
-/** Lay out a town round `c` with gates on `sides` (toward the given points; the first is where you start). */
-export function layTown(r: () => number, c: Vec, sides: { side: Side; toward: Vec }[]): Town {
+/** Lay out a town round `c` with gates on `sides` (toward the given points; the first is where you start), `wide` by
+ *  `deep`; `shut`: its gates closed (a wall across each, the south one no gap). A big one gets more of everything, and
+ *  lanes across it besides the streets from the gates. */
+export function layTown(r: () => number, c: Vec, sides: { side: Side; toward: Vec }[], wide = TOWN.wide, deep = TOWN.deep, shut = false): Town {
   const pick = <T,>(list: T[]) => list[Math.min(list.length - 1, Math.floor(r() * list.length))];
   const colour = pick(['blue', 'red', 'green', 'yellow'] as const), name = pick(NAMES);
-  const { wide, deep, seg } = TOWN, S = TOWN_SCALE, pieces: Piece[] = [];
-  const gates = sides.map(s => ({ side: s.side, at: gateAt(c, s.side, s.toward) }));
+  const { seg } = TOWN, S = TOWN_SCALE, pieces: Piece[] = [], big = wide * deep / (32 * 24);
+  const gates = sides.map(s => ({ side: s.side, at: gateAt(c, s.side, s.toward, wide, deep) }));
   const x0 = c.x - wide / 2, x1 = c.x + wide / 2, z0 = c.z - deep / 2, z1 = c.z + deep / 2;
   // The walls, a section at a time (a gate where there's one), with a run of invisible posts along them to bump into.
   const wallRun = (side: Side) => {
@@ -80,10 +85,10 @@ export function layTown(r: () => number, c: Vec, sides: { side: Side; toward: Ve
       const gate = gates.find(g => g.side === side && Math.hypot(g.at.x - at.x, g.at.z - at.z) < 0.5);
       // (The south wall faces the camera: kept low, as the areas' south walls are, so it never hides the town; a gate in
       // it is a plain gap, so the way out shows from above.)
-      if (gate && side === 's') continue;
-      pieces.push({ kind: gate ? 't_gate' : 't_wall', ...at, rot: ns ? 0 : Math.PI / 2, scale: S, r: 0, ...(side === 's' ? { sy: 0.4 } : {}) });
+      if (gate && side === 's' && !shut) continue;
+      pieces.push({ kind: gate && !(shut && side === 's') ? 't_gate' : 't_wall', ...at, rot: ns ? 0 : Math.PI / 2, scale: S, r: 0, ...(side === 's' ? { sy: 0.4 } : {}) });
       for (let f = -seg / 2; f <= seg / 2; f += 1.6) {
-        if (gate && Math.abs(f) < 2.4) continue; // (the way through)
+        if (gate && !shut && Math.abs(f) < 2.4) continue; // (the way through)
         pieces.push({ kind: '_wall', x: ns ? at.x + f : at.x, z: ns ? at.z : at.z + f, rot: 0, scale: 1, r: 1 });
       }
     }
@@ -98,7 +103,11 @@ export function layTown(r: () => number, c: Vec, sides: { side: Side; toward: Ve
   // The streets: from each gate in to the square in the middle.
   const inner = gates.map(g => ({ x: g.at.x - SIDE_OUT[g.side].x * 3, z: g.at.z - SIDE_OUT[g.side].z * 3 }));
   const streets: [Vec, Vec][] = gates.map((g, k) => [g.at, inner[k]] as [Vec, Vec]).concat(inner.map(p => [p, c] as [Vec, Vec]));
-  const g0 = gates[0], start = { x: g0.at.x - SIDE_OUT[g0.side].x * 4.5, z: g0.at.z - SIDE_OUT[g0.side].z * 4.5 };
+  // (A big town: lanes across it too, a quarter of the way in from each side, so its blocks fill with houses.)
+  if (big > 4) for (const f of [-0.25, 0.25]) {
+    streets.push([{ x: x0 + 6, z: c.z + deep * f }, { x: x1 - 6, z: c.z + deep * f }], [{ x: c.x + wide * f, z: z0 + 6 }, { x: c.x + wide * f, z: z1 - 6 }]);
+  }
+  const g0 = gates[0], inset = shut ? 14 : 4.5, start = { x: g0.at.x - SIDE_OUT[g0.side].x * inset, z: g0.at.z - SIDE_OUT[g0.side].z * inset };
   // The buildings: the well (or a market) by the square, a tavern, homes, perhaps a smithy, church, mill or windmill; set
   // down where they fit (clear of the streets, the walls and each other), facing the nearest street. Two homes go
   // first near the gate you start by, so the town's round you from the first moment.
@@ -136,12 +145,14 @@ export function layTown(r: () => number, c: Vec, sides: { side: Side; toward: Ve
     return false;
   };
   put(pick(['home_a', 'home_b']), start, 7); put(pick(['home_a', 'home_b']), start, 8);
-  put(r() < 0.75 ? 'well' : 'market', c, 5);
-  put('tavern', null, 0);
-  const extras = ['home_a', 'home_b', 'home_a', 'home_b', pick(['blacksmith', 'church', 'lumbermill', 'blacksmith']), 'home_a', r() < 0.4 ? 'windmill' : 'home_b', 'home_a', 'home_b'];
-  for (const k of extras) put(k, null, 0, 30);
+  if (big > 4) { put('market', c, 8); put('well', c, 7); } else put(r() < 0.75 ? 'well' : 'market', c, 5);
+  put('tavern', big > 4 ? c : null, big > 4 ? 14 : 0);
+  const extras = big > 4
+    ? ['blacksmith', 'church', 'lumbermill', 'windmill', 'windmill', 'blacksmith', 'well', 'market', ...Array.from({ length: Math.round(big * 4) }, (_, k) => (k % 2 ? 'home_a' : 'home_b'))]
+    : ['home_a', 'home_b', 'home_a', 'home_b', pick(['blacksmith', 'church', 'lumbermill', 'blacksmith']), 'home_a', r() < 0.4 ? 'windmill' : 'home_b', 'home_a', 'home_b'];
+  for (const k of extras) put(k, null, 0, big > 4 ? 120 : 30);
   // Stores by the walls: lumber, long crates and the odd wheelbarrow.
-  for (let n = 0; n < 6; n++) {
+  for (let n = 0; n < 6 * Math.min(big, 8); n++) {
     const p = { x: x0 + 2 + r() * (wide - 4), z: z0 + 2 + r() * (deep - 4) };
     if (!room(p, 0.9)) continue;
     pieces.push({ kind: pick(['t_lumber', 't_crates_long', 't_wheelbarrow', 't_barrel']), ...p, rot: r() * 6.28, scale: S, r: 0 });
@@ -167,7 +178,7 @@ export function layTown(r: () => number, c: Vec, sides: { side: Side; toward: Ve
     const at = { x: sq.x + Math.cos(a + Math.PI / 2) * 0.8 * s, z: sq.z + Math.sin(a + Math.PI / 2) * 0.8 * s };
     folk.push({ kind: pick(FOLK), at, face: Math.atan2(sq.x - at.x, sq.z - at.z) });
   }
-  for (let n = 0; n < 2 + Math.floor(r() * 2); n++) {
+  for (let n = 0; n < (2 + Math.floor(r() * 2)) * (big > 4 ? 3 : 1); n++) {
     const from = inner[Math.floor(r() * inner.length)], other = inner.length > 1 ? inner.filter(p => p !== from)[Math.floor(r() * (inner.length - 1))] : null;
     const walk = other ? [from, c, other] : [from, c];
     folk.push({ kind: pick(FOLK), at: walk[0], face: 0, walk });
@@ -196,5 +207,5 @@ export function layTown(r: () => number, c: Vec, sides: { side: Side; toward: Ve
   for (let k = givers.length; k < GIVER_SPOTS; k++) givers.push({ x: c.x + (k - 2.5) * 2.5, z: c.z + 2.5 }); // (never short of room, but just in case)
   const giverKinds = ['v_elder', 'v_lady', 'v_chef', 'v_worker', 'v_workwoman', 'v_man', 'v_woman', 'v_elder', 'v_lady'];
   givers.forEach((g, k) => folk.push({ kind: giverKinds.splice(Math.floor(gr() * giverKinds.length), 1)[0], at: g, face: Math.atan2(c.x - g.x, c.z - g.z), giver: k }));
-  return { name, colour, x: c.x, z: c.z, gates, start, pieces, folk, givers, hearth, flight };
+  return { name, wide, deep, colour, x: c.x, z: c.z, gates, streets, start, pieces, folk, givers, hearth, flight };
 }

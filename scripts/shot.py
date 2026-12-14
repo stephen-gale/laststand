@@ -55,6 +55,7 @@ with sync_playwright() as p:
     gp = pg.evaluate(f"(() => {{ const p = new __THREE.Vector3({g0['x']}, 0.9, {g0['z']}).project(__view.camera); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight]; }})()")
     pg.mouse.click(gp[0], gp[1]); pg.wait_for_timeout(450); pg.screenshot(path='shots/quest-card.png')
     pg.click('#questcard .ok'); pg.wait_for_timeout(600); pg.screenshot(path='shots/quest-log.png')
+    pg.evaluate("__fly('forest')"); pg.wait_for_timeout(4500); pg.screenshot(path='shots/forest-landing.png') # (out of town: by flight)
     pg.wait_for_timeout(2500)
     pg.screenshot(path='shots/room.png')
     # Walk up and fight: Attack starts auto attack (level 9: Heroic Strike, Charge, Cleave and Rend known).
@@ -121,7 +122,8 @@ with sync_playwright() as p:
                 dz = 30 if name == 'cove-jetty' else 9
                 pg.evaluate(f"__tp({c['x']}, {c['z'] + dz})"); pg.wait_for_timeout(2200); pg.screenshot(path=f'shots/{name}.png')
     fl = pg.evaluate("__zone().flight.at"); pg.evaluate(f"__tp({fl['x']}, {fl['z'] + 2})"); pg.wait_for_timeout(600)
-    pg.evaluate(f"__fly('forest')"); pg.wait_for_timeout(4500); pg.screenshot(path='shots/flown-home.png')
+    pg.evaluate(f"__fly('town')"); pg.wait_for_timeout(4500); pg.screenshot(path='shots/flown-home.png')
+    pg.evaluate("__fly('forest')"); pg.wait_for_timeout(4500)
     # The bosses, one to each kind of ground, in a line.
     for i, group in enumerate([['chieftain', 'sporeking', 'lich'], ['bogtyrant', 'sandreaver', 'rimefiend']]):
         pg.evaluate("""([g, i]) => __set(s => { s.enemies = g.map((type, k) => ({ id: 700 + 10 * i + k, type, level: 1, camp: 0, home: { ...s.player.pos }, pos: { x: s.player.pos.x + (k - 1) * 3.4, z: s.player.pos.z - 4.5 }, knock: { x: 0, z: 0 }, facing: 0, hp: 100, maxHp: 100, state: 'stunned', t: 99, cd: 99, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 })); })""", [group, i])

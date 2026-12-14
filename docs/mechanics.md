@@ -57,8 +57,9 @@ its own lowest level, **6 × (N − 1)** (6, 12, 18, 24), and nothing else, so y
 down.
 
 ## A run
-- You start in **a town**, just inside its main gate, at full health, with your level, talents and gear; its name comes
-  up. Its main gate opens onto the forest (Gloomwood); the flight master by it flies you to the other zones.
+- You start in **your town**, by its flight master just inside the south gate, at full health, with your level, talents
+  and gear; its name comes up. The town is kept from run to run (**Play** on the home screen); **Go to new town** (tap
+  twice) lays out a new one, kept from then on. Its gates are shut: the flight master flies you out to the zones.
 - **Quest givers**, as in WoW: **three townsfolk** about the town's square each offer a quest, a gold **!** over their
   head (and on the maps). **Tap one** within **5 m** to see their quest (its name, what it asks, its reward): **Accept**
   takes it (its name and what it asks show in a banner); further off, "You are too far away!" in red. All three can be on at once, and **every quest taken counts each kill** that it wants (two on goblins both go up). A taken quest's
@@ -185,20 +186,22 @@ down.
   enemy type over all runs (it also tracks greens found and shrines used).
 
 ## The world: zones
-- **Zones**, each its own map, laid out afresh every run from the run's seed (each zone's seed is the run's plus its
-  place in the list times 2²⁴, `zoneSeed` in `src/engine/world.ts`): **Gloomwood** (the forest, with the town) and a
-  zone for each biome: the wild plains, cave, swamp, crypt, desert, haunted woods, jungle, snowfields, dragon peaks and
-  pirate cove (a new zone goes on the end of `ZONES`, so the others' seeds don't change). Each is the same size: **7 × 6 chunks** of 64 m (448 × 384 m).
-  **Only the zone you're in is laid out in the view and drawn**; the others are only worked out (camps, no scenery) to
-  pick quests.
-- **The flight master**: one in town, near the gate you start by (a gold **wing** over his head, a flag of the town's
-  colour behind him; the wing on the maps too), and one at each biome's **flight point**, near the middle of its south
-  edge (a flag, a crate and a barrel, a torch either side, a clearing 10 m round). **Tap him** within 5 m: a list of
-  every other zone (its name and kind; those a taken quest needs, or the town with a quest to hand in, edged gold with
+- **Zones**, each its own map (a zone's seed is a seed of its own under 2²⁴ plus its place in the list times 2²⁴,
+  `zoneSeed` in `src/engine/world.ts`): **the town**, kept from run to run (its seed is the character's, `townSeed`,
+  changed only by Go to new town), and the zones out in the wild, **laid out afresh every time you fly there** (a new
+  seed from the run's random numbers; a few tried, for one with enough of the mobs each quest taken for it wants):
+  **Gloomwood** (the forest) and a zone for each biome: the wild plains, cave, swamp, crypt, desert, haunted woods,
+  jungle, snowfields, dragon peaks and pirate cove (a new zone goes on the end of `ZONES`). Each is the same size:
+  **7 × 6 chunks** of 64 m (448 × 384 m). **Only the zone you're in is laid out in the view and drawn**; which zones
+  have enough of a quest's mobs is judged from a layout of each from the town's seed (camps only, no scenery).
+- **The flight master**: one in town, where you start (a gold **wing** over his head, a flag of the town's
+  colour behind him; the wing on the maps too), and one at each wild zone's **flight point**, near the middle of its south
+  edge (a flag, a crate and a barrel; in a biome a torch either side, a clearing 10 m round; in the forest a clearing 8 m round). **Tap him** within 5 m: a list of
+  the town (with its name) and every zone out in the wild but the one you're in (by kind; those a taken quest needs, or the town with a quest to hand in, edged gold with
   a !). Pick one: a short fade while it's laid out, and you land beside its flight master, its camps asleep. Loot lying
   about comes with you; whatever was fighting you, and a boss, stay behind. Each zone's shrines are fresh each visit.
 - **The Hearthstone** from another zone brings you home to the town (the zone changes, then the tavern's door).
-- **Place names**, new every run: each zone, and each separate stretch of the forest, gets a name from its kind's list
+- **Place names**, new with each layout: each zone, and each separate stretch of the forest, gets a name from its kind's list
   (`src/engine/names.ts`: 20 for the forest, 12 for each biome; the town has its own 24), shuffled, never the same name
   twice in a run. Gloomwood's name is its first stretch's. Walking into somewhere new (a few steps in), or landing in a
   zone, brings up its name with what kind of place it is under it (Forest, Cave, Crypt, Swamp, Desert, Snowfields,
@@ -210,24 +213,25 @@ down.
   chunks**, each 64 m square (448 × 384 m in all), all forest. Chunks are big so the grid doesn't show: each holds two or three
   camps (or a landmark), paths bend through them, and ridges wander either side of the borders. The forest's south edge stays out of sight: you can't go further south than
   near it.
-- **The town** you set out from fills the first chunk, on the forest's south edge (its main gate the north one). That chunk counts as the start for everything that grows harder further off. Each run's town is new: a
-  name (one of 24), a roof colour (blue, red, green or yellow, on its towers, banners and every building) and its own
-  layout.
-  - Walls 32 × 24 m in 8 m sections (KayKit Medieval Hexagon, drawn 4× size) with a tower at each corner; the south
-    side, facing the camera, low. A gate (doors standing open, a banner either side) toward every open edge of its
-    chunk, and toward an area that needs the chunk for one of its two ways in; a gate in the south wall is a plain gap.
-    The paths run out through the gates; streets from each gate meet at a square in the middle.
+- **Gloomwood's flight point** is in the first chunk, on the forest's south edge, 18 m in from it. That chunk counts as the start for everything that grows harder further off.
+- **The town** you set out from is a zone of its own: a big walled town in the middle of the grid, the forest thick all
+  round it outside its walls. A town is a name (one of 24), a roof colour (blue, red, green or yellow, on its towers,
+  banners and every building) and its own layout, all from its seed, so it's the same every run till Go to new town.
+  - Walls **120 × 88 m** in 8 m sections (15 by 11; KayKit Medieval Hexagon, drawn 4× size) with a tower at each corner; the south
+    side, facing the camera, low. A gate in the middle of each side (a banner either side), all **shut** (the south
+    one a plain wall). Streets from each gate meet at a square in the middle, and four lanes cross the town a quarter of
+    the way in from each side, all worn to soil.
   - Its buildings are set down where they fit, clear of the streets, walls and each other, each facing the nearest
-    street: two homes first near the main gate (so the town is round you from the start), a well (or a market) by the
-    square, a tavern, then homes and perhaps a blacksmith, church, lumber mill or windmill; barrels, crates, sacks and
+    street: two homes first near where you start (so the town is round you from the start), a market and a well by the
+    square, a tavern near it, then two blacksmiths, a church, a lumber mill, two windmills, another well and market and
+    up to 55 homes; barrels, crates, sacks and
     buckets by their doors, and lumber, long crates and wheelbarrows by the walls. You bump into the walls, towers and
     buildings, not the clutter.
   - **Townsfolk**, only for show (nothing in the game touches them; Quaternius's characters, loaded behind the
-    loading card ("Writing your adventure"), with its scenery, so nothing pops in; a range of skin tones): two guards inside the main gate, either side of the street; someone at a few of the doors; two chatting
-    by the square; two or three walking the streets between the gates and the square, pausing at each end. Those
+    loading card ("Writing your adventure"), with its scenery, so nothing pops in; a range of skin tones): two guards inside the south gate, either side of the street; someone at a few of the doors; two chatting
+    by the square; six to nine walking the streets between the gates and the square, pausing at each end. Those
     standing turn to look at you within 6 m and wave the first time you come within 3.5 m (again after 12 s).
-  - No camps, shrines or mobs inside or near it. Leaving it (a few steps out of a gate) names the forest outside, and coming
-    back names the town.
+  - No camps, shrines or mobs in the town's zone.
 - The forest's chunks are joined like a maze: a random spanning tree from the start gives the **open** edges (a path
   crosses each), and about two in three of the others open too (`OPEN_EDGES`); the rest are **ridges** of rock and trees along the border, half
   of them with a gap in the middle; a ridge wanders up to 3.5 m either side of its border. Each forest chunk has a node

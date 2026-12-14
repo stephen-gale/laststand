@@ -8,7 +8,6 @@
 // portrait and the character screen's figure have renderers of their own, and stay level).
 import * as THREE from 'three';
 import { CELL, type Zone } from '../engine/world';
-import { TOWN } from '../engine/town';
 
 /** How high the hills go (m), how quickly they ease down to the flat places (m). */
 const HILLS = { height: 3.6, fade: 12 };
@@ -49,7 +48,7 @@ export function setTerrain(renderer: THREE.WebGLRenderer, seed: number, z: Zone)
   main = renderer;
   let s = (seed * 2654435761) >>> 0;
   const r = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-  const boxes: Terrain['boxes'] = z.town ? [[z.town.x - TOWN.wide / 2 - 3, z.town.z - TOWN.deep / 2 - 3, z.town.x + TOWN.wide / 2 + 3, z.town.z + TOWN.deep / 2 + 3]] : [];
+  const boxes: Terrain['boxes'] = z.town ? [[z.town.x - z.town.wide / 2 - 3, z.town.z - z.town.deep / 2 - 3, z.town.x + z.town.wide / 2 + 3, z.town.z + z.town.deep / 2 + 3]] : [];
   for (const d of z.dungeons) boxes.push([d.box.cx0 * CELL - 1, d.box.cz0 * CELL - 1, (d.box.cx1 + 1) * CELL + 1, (d.box.cz1 + 1) * CELL + 1]);
   T = { key: `t${seed}`, phase: [r() * 6.28, r() * 6.28, r() * 6.28, r() * 6.28], boxes };
   // (Every shader built with the last world's hills again, including the cached models' shared materials that aren't in

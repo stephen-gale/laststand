@@ -50,6 +50,7 @@ export class Folk {
   readonly group = new THREE.Group();
   private list: One[] = [];
   private town: { x: number; z: number; folk: Town['folk'] } | null = null;
+  private reach = 0; // (half the town's width: they show from anywhere in it)
   /** The givers' marks, one sprite each (made with the town; shown as their quests stand). */
   private marks: THREE.Sprite[] = [];
   private want: GiverMark[] = [];
@@ -63,7 +64,7 @@ export class Folk {
 
   reset(z: Zone) {
     const town: { x: number; z: number; folk: Town['folk'] } = z.town ?? { x: z.flight.at.x, z: z.flight.at.z, folk: [{ kind: 'v_man', at: z.flight.at, face: z.flight.face, flight: true }] };
-    this.town = town;
+    this.town = town; this.reach = z.town ? Math.hypot(z.town.wide, z.town.deep) / 2 : 0;
     for (const o of this.list) this.group.remove(o.fig.root);
     for (const m of this.marks) this.group.remove(m);
     this.list = []; this.marks = [];
@@ -122,7 +123,7 @@ export class Folk {
 
   update(dt: number, me: Vec, now: number) {
     // (Only near the town: out of sight, they wait.)
-    this.group.visible = !!this.town && Math.hypot(me.x - this.town.x, me.z - this.town.z) < 60;
+    this.group.visible = !!this.town && Math.hypot(me.x - this.town.x, me.z - this.town.z) < 60 + this.reach;
     if (!this.group.visible) return;
     this.marks.forEach((sp, k) => { if (sp) sp.position.y = MARK.y + Math.sin(now * 2.2 + k) * MARK.bob; });
     for (const o of this.list) {

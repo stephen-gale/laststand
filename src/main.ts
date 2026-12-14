@@ -10,8 +10,8 @@ import '@fontsource/alegreya-sans/latin-800.css';
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, MOB, RUN, SHRINE, con, mobScale, questLevel, xpFor, type QuestDef, SHRINE_NAMES, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, runOpen, spent, tierOpen, xpToNext } from './engine/talents';
 import { ARMOUR_SLOTS, CLASS_NAMES, QUIVER_LEVEL, CLASSES, KIND_NAMES, SLOT_NAMES, STAT_NAMES, STYLE_NAMES, armourType, baseLine, baseStat, gearFxOf, kitOf, onlyFor, slotsFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
-import { giverAt, hereKind, inRangeFor, setStyle, newGame, objective, objectives, questDef, step, townOf } from './engine/sim';
-import { WORLD_SEED, ZONES, cellProps, zone, zoneSeed, type ZoneKind } from './engine/world';
+import { flights, giverAt, hereKind, inRangeFor, setStyle, newGame, objective, objectives, questDef, step, townOf } from './engine/sim';
+import { WORLD_SEED, cellProps, zone, zoneSeed, type ZoneKind } from './engine/world';
 import { BIOME_LABEL } from './engine/names';
 import { ABILITIES, CLASS_ABILITIES, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, isBoss, MOUNT_LEVEL, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
@@ -152,7 +152,7 @@ async function start() {
       ...state.loot.filter(l => l.reward === undefined).map(l => ({ x: l.pos.x, z: l.pos.z, kind: 'loot' as const, colour: hex(LOOT_COLOURS[l.item.rarity ?? 'green'].beam) })),
       // The quest givers, as one mark (they stand close together): a gold ? if one has a quest done, else a gold ! if one
       // has a quest you can take, else a grey ? (yours, not yet done).
-      ...(giverGlyph() && hereKind(state) === 'forest' ? [{ ...giversAt(), kind: 'giver' as const, ...giverGlyph()! }] : []),
+      ...(giverGlyph() && hereKind(state) === 'town' ? [{ ...giversAt(), kind: 'giver' as const, ...giverGlyph()! }] : []),
       { ...z.flight.at, kind: 'flight' as const, colour: '#ffd200' }, // (the flight master)
     ];
   };
@@ -279,16 +279,15 @@ async function start() {
   const questXp = (q: QuestDef) => { const ql = questLevel(state.runLevel); return Math.round(q.xp * mobScale(ql).xp * xpFor(ql, state.level, true)); };
   /** Inputs from the HUD, handed to the next tick: a giver spoken to, the Hearthstone used, a zone to fly to. */
   let pendingTalk: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null;
-  /** Each zone's name this run; quests and the flight master's list lead with its kind ("Dragon Peaks"). */
-  const zoneName = (k: ZoneKind) => zone(zoneSeed(state.worldSeed, k)).name;
   const whereLine = (k: ZoneKind) => BIOME_LABEL[k]; // (the zone's kind: its made-up name means nothing till you've been)
-  /** The flight master's list: every other zone, those your quests need marked with the quest sword. */
+  /** The flight master's list: your town, and every zone out in the wild (laid out afresh each time you fly there, so
+   *  only the town has a name here), those your quests need marked with the quest sword. */
   const openFlight = () => {
-    const here = hereKind(state), need = new Set(state.givers.filter(g => g.status === 'taken').map(g => g.where));
-    if (state.givers.some(g => g.status === 'done')) need.add('forest'); // (one to hand in, in town)
+    const need = new Set<ZoneKind>(state.givers.filter(g => g.status === 'taken').map(g => g.where));
+    if (state.givers.some(g => g.status === 'done')) need.add('town'); // (one to hand in)
     paused = true;
     questCard.innerHTML = `<div class="card flight"><button class="x" aria-label="Close">×</button><p class="kind">Flight master</p><h2>Where to?</h2>`
-      + ZONES.filter(k => k !== here).map(k => `<button class="zone${need.has(k) ? ' need' : ''}" data-zone="${k}"><b>${BIOME_LABEL[k]}</b><span>${k === 'forest' ? `${zoneName(k)} · Town` : zoneName(k)}</span></button>`).join('') + '</div>';
+      + flights(state).map(k => `<button class="zone${need.has(k) ? ' need' : ''}" data-zone="${k}"><b>${BIOME_LABEL[k]}</b>${k === 'town' ? `<span>${townOf(state).name}</span>` : ''}</button>`).join('') + '</div>';
     questCard.hidden = false; cardAt = performance.now();
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
     for (const b of questCard.querySelectorAll<HTMLElement>('[data-zone]')) b.addEventListener('click', () => { pendingFly = b.dataset.zone as ZoneKind; sfx.pick(); closeQuest(); });
@@ -387,25 +386,28 @@ async function start() {
   let autoPaused = false;
   /** A newer version deployed while he's in a run: it's loaded at the home screen, never mid-run. */
   let updateReady = false;
-  /** Start Run: a loading card first (the new map takes a moment to lay out), painted before the work begins. */
+  /** The character's town: its seed, made the first time (and by "Go to new town"). */
+  const newTownSeed = () => (Math.floor(Math.random() * 1e9) % 1000000) + 1;
+  const townSeedOf = () => { if (!profile.townSeed) { profile.townSeed = newTownSeed(); saveProfile(profile); } return profile.townSeed; };
+  /** Start Run: a loading card first (the town takes a moment to lay out), painted before the work begins. */
   let starting = false;
   const startRun = () => {
     if (starting) return;
     starting = true; unlockAudio();
-    // (Then the map's laid out and its scenery and folk load; the town's name comes once you're there.)
+    // (Then the town's laid out and its scenery and folk load; its name comes once you're there.)
     show(`<h1 id="loadname">Writing your adventure</h1><div class="bar"><i class="busy"></i></div>`);
     requestAnimationFrame(() => setTimeout(() => {
       seed = (Math.floor(Math.random() * 1e9) % 1000000) + 1;
-      zone(seed); // (lays the map out)
+      zone(zoneSeed(townSeedOf(), 'town')); // (lays the town out)
       requestAnimationFrame(() => setTimeout(() => { void beginRun().finally(() => { starting = false; }); }, 0));
     }, 0));
   };
   const beginRun = async () => {
     live = true;
     statsBtn.classList.add('hidden');
-    // A new map every run: the world's seed is the run's seed.
+    // Every run sets out from the character's own town (the zones out in the wild are laid out afresh as you fly to them).
     ended = false; runLost = 0;
-    state = newGame(seed, seed, buildOf(profile)); prev = state; view.reset(state); view.dress(profile.worn, state.style); runTime = 0;
+    state = newGame(seed, zoneSeed(townSeedOf(), 'town'), buildOf(profile)); prev = state; view.reset(state); view.dress(profile.worn, state.style); runTime = 0;
     paused = true;
     await view.prepare(state); // (the town's scenery and folk, so nothing pops in)
     trackRunStart();
@@ -422,7 +424,9 @@ async function start() {
   const green = (it: Item) => `<b class="${it.rarity ?? 'green'}">${it.name}</b>`;
   // Home: the character's level, New town (start a run), the run level, Character and Talents; Stats top right.
   /** `swap`: only the run level changed (the chevrons), so redraw in place and move just its text. */
+  let townAsk = false; // ("Go to new town" tapped once: tap again to be sure)
   const title = (swap = false) => {
+    townAsk = false;
     if (updateReady) { location.reload(); return; } // (a newer version: loaded now, between runs)
     paused = true; questCard.hidden = true;
     pauseBtn.classList.add('hidden');
@@ -431,12 +435,13 @@ async function start() {
     // The run level switcher only shows once there's more than one level to pick from.
     const levels = canDown || canUp;
     show(`<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button><div class="home"><img class="logo" src="${import.meta.env.BASE_URL}logo.webp" alt=""><h1>Questfall</h1><div class="char"><b class="cname">${esc(nameOf(profile))}</b>Level ${profile.level} ${CLASS_NAMES[profile.cls]}${xpBar()}</div></div>
-      <button id="go" class="start">${SWORDS}<span>New town</span></button>
+      <button id="go" class="start">${SWORDS}<span>Play</span></button>
       ${levels ? `<div class="runlevel${swap ? ' swap' : ''}"><button id="rldown" class="arrow" ${canDown ? '' : 'disabled'} aria-label="Lower run level">‹</button>
         <div><b>Run ${roman(rl)}</b><small class="con ${con(questLevel(rl), profile.level)}">Level ${RUN.level(rl)}–${RUN.level(rl) + MOB.band}</small></div>
         <button id="rlup" class="arrow" ${canUp ? '' : 'disabled'} aria-label="Raise run level">›</button></div>` : ''}
       <div class="row homerow"><button id="charbtn" class="alt${profile.upgrade || free > 0 ? ' dot' : ''}">Character</button></div>
-      <button id="chars" class="alt">Change character</button>`, false, swap);
+      <button id="chars" class="alt">Change character</button>
+      <button id="newtown" class="alt">Go to new town</button>`, false, swap);
     if (levels) $('rldown').addEventListener('click', () => { if (canDown) { profile.runLevel--; saveProfile(profile); title(true); } });
     if (levels) $('rlup').addEventListener('click', () => { if (canUp) { profile.runLevel++; saveProfile(profile); title(true); } });
     $('charbtn').addEventListener('click', () => characterScreen());
@@ -444,6 +449,11 @@ async function start() {
     document.body.classList.add('menu');
     $('mute').addEventListener('click', toggleMute);
     $('go').addEventListener('click', startRun);
+    // A new town: laid out afresh, and kept from then on (two taps: the old one's gone for good).
+    $('newtown').addEventListener('click', () => {
+      if (!townAsk) { townAsk = true; $('newtown').textContent = 'Tap again: a new town for good'; return; }
+      townAsk = false; profile.townSeed = newTownSeed(); saveProfile(profile); startRun();
+    });
     statsBtn.classList.remove('hidden');
   };
 

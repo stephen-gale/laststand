@@ -90,6 +90,7 @@ Charge and Overpower are WoW's ability names; rename them if this follows the he
 ## Decisions
 | Date | Decision |
 |---|---|
+| 2026-12-14 | **Your own town**, kept: the town is a zone of its own, much bigger (120 × 88 m, streets in a grid, ~60 buildings), the same every run so players get to know it. Every zone out in the wild, the forest included, is reached by flight and **laid out afresh each time you fly there**. The home screen's button is Play; **Go to new town** (tap twice) lays out a new town, kept from then on |
 | 2026-12-14 | **Dinosaurs** (Quaternius's animated dinosaurs, CC0, from Steve's Drive) live in the jungle (Claude's call: a lost-world jungle, no new zone): parasaurolophus, triceratops, stegosaurus and apatosaurus herds leave you be until attacked (yellow names); velociraptor packs and the tyrannosaur hunt you (red). Quests: Sickle Claws, Stegosaur Plates, Clever Girls |
 | 2026-12-14 | A quest names its zone by kind ("Dragon Peaks"), not its made-up name, which means nothing to a player till they've been there |
 | 2026-12-14 | Target-frame names as WoW's: red for hostile mobs, yellow for gentle wild animals |

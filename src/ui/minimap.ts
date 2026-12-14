@@ -83,9 +83,9 @@ export class MiniMap {
     }
     // The town, walled.
     const t = z.town;
-    if (t) for (let x = t.x - 40; x < t.x + 40; x += 1) for (let zz = t.z - 40; zz < t.z + 40; zz += 1) if (inTown(t, { x, z: zz })) { const [px, py] = at(x, zz); g.fillStyle = TOWN; g.fillRect(px, py, PX + 0.5, PX + 0.5); }
+    if (t) for (let x = t.x - t.wide / 2 - 2; x < t.x + t.wide / 2 + 2; x += 1) for (let zz = t.z - t.deep / 2 - 2; zz < t.z + t.deep / 2 + 2; zz += 1) if (inTown(t, { x, z: zz })) { const [px, py] = at(x, zz); g.fillStyle = TOWN; g.fillRect(px, py, PX + 0.5, PX + 0.5); }
     g.strokeStyle = WALL; g.lineWidth = 2;
-    if (t) for (let x = t.x - 40; x < t.x + 40; x += 1) for (let zz = t.z - 40; zz < t.z + 40; zz += 1) {
+    if (t) for (let x = t.x - t.wide / 2 - 2; x < t.x + t.wide / 2 + 2; x += 1) for (let zz = t.z - t.deep / 2 - 2; zz < t.z + t.deep / 2 + 2; zz += 1) {
       if (inTown(t, { x, z: zz }) && !inTown(t, { x, z: zz }, -1)) { const [px, py] = at(x, zz); g.fillStyle = WALL; g.fillRect(px, py, PX, PX); }
     }
   }
