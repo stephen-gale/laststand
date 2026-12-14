@@ -242,12 +242,12 @@ const PEAKS_TIERS: EnemyType[][][] = [
   [['drake', 'drake', 'whelp', 'whelp'], ['golem', 'golem', 'golemling', 'golemling'], ['drake', 'drakonid', 'drakonid', 'drakonidcaster'], ['drakonid', 'drakonid', 'drakonidcaster', 'drakonidcaster'], ['ironguard', 'ironguard', 'firebinder', 'firebinder'], ['golem', 'ironguard', 'ironguard', 'firebinder']],
 ];
 // The haunted woods: ghosts and wraiths among the dead trees, hedge witches, bats and the restless dead, and the
-// deathless (the free risen dead: wardens with axes, a plaguebrewer or two among the later ones).
+// deathless (the free risen dead: wardens with cleavers, deathstalkers with daggers, a plaguebrewer or two among the later ones).
 const HAUNTED_TIERS: EnemyType[][][] = [
-  [['ghost', 'ghost', 'ghost'], ['bat', 'bat', 'bat', 'bat'], ['witch', 'zombie', 'zombie'], ['ghoul', 'ghoul', 'zombie'], ['gravewarden', 'gravewarden', 'gravewarden']],
-  [['ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'ghost'], ['wraith', 'ghost', 'ghost'], ['zombie', 'zombie', 'zombie', 'bat', 'bat'], ['ghoul', 'ghoul', 'ghoul'], ['gravewarden', 'gravewarden', 'plaguebrewer']],
-  [['wraith', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'zombie', 'zombie'], ['bat', 'bat', 'bat', 'bat', 'bat', 'wraith'], ['witch', 'witch', 'witch'], ['ghoul', 'ghoul', 'ghoul', 'zombie'], ['gravewarden', 'gravewarden', 'gravewarden', 'plaguebrewer']],
-  [['wraith', 'wraith', 'witch', 'witch'], ['wraith', 'ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'witch', 'zombie', 'zombie'], ['ghoul', 'ghoul', 'ghoul', 'ghoul', 'witch'], ['gravewarden', 'gravewarden', 'gravewarden', 'plaguebrewer', 'plaguebrewer']],
+  [['ghost', 'ghost', 'ghost'], ['bat', 'bat', 'bat', 'bat'], ['witch', 'zombie', 'zombie'], ['ghoul', 'ghoul', 'zombie'], ['gravewarden', 'gravewarden', 'deathstalker']],
+  [['ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'ghost'], ['wraith', 'ghost', 'ghost'], ['zombie', 'zombie', 'zombie', 'bat', 'bat'], ['ghoul', 'ghoul', 'ghoul'], ['gravewarden', 'deathstalker', 'plaguebrewer']],
+  [['wraith', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'zombie', 'zombie'], ['bat', 'bat', 'bat', 'bat', 'bat', 'wraith'], ['witch', 'witch', 'witch'], ['ghoul', 'ghoul', 'ghoul', 'zombie'], ['gravewarden', 'gravewarden', 'deathstalker', 'deathstalker', 'plaguebrewer']],
+  [['wraith', 'wraith', 'witch', 'witch'], ['wraith', 'ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'witch', 'zombie', 'zombie'], ['ghoul', 'ghoul', 'ghoul', 'ghoul', 'witch'], ['gravewarden', 'gravewarden', 'deathstalker', 'deathstalker', 'plaguebrewer', 'plaguebrewer']],
 ];
 // The wild plains: wild animals, each kind in its own herd or pack (wild bulls with the woolhorns they graze with), and
 // war bands of centaurs, bigger bands further out, a windseer or two and an ironhoof among the later ones. (The quillbacks moved to the savanna, Steve, 2026-12-14.)

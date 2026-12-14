@@ -124,7 +124,7 @@ the band's bottom up to five above it.
   | Smouldering Ingots | collect | 8 smouldering ingots | the dragon peaks' Embervein dwarves (ironguards and firebinders) | 60% | 260 |
   | Smouldering Cores | collect | 8 smouldering cores | the dragon peaks' cinder golems (either kind) | 60% | 260 |
   | Witches' Charms | collect | 6 witch charms | the haunted woods' hedge witches | 60% | 260 |
-  | Plague Vials | collect | 8 plague vials | the haunted woods' deathless (wardens and plaguebrewers) | 55% | 260 |
+  | Plague Vials | collect | 8 plague vials | the haunted woods' deathless (wardens, plaguebrewers and deathstalkers) | 55% | 260 |
   | Bull Horns | collect | 4 bull horns | the wild plains' bulls | 70% | 260 |
   | Woolhorn Fleece | collect | 10 fleeces | the wild plains' woolhorns | 55% | 260 |
   | Tribal Masks | collect | 8 tribal masks | the jungle's tribesmen | 55% | 260 |
@@ -349,7 +349,7 @@ the band's bottom up to five above it.
 - **The haunted woods** (open ground): dead leaf litter under a violet dusk, walled by dead trees and autumn pines, with
   graves, gravestones, pumpkins, candles, a witch's cauldron, and lantern posts glowing violet along its edge. Ghosts,
   wraiths, hedge witches (hurling fire from range), bats, zombies and packs of ghouls (standing, not lying), and the deathless (the free
-  risen dead: wardens with axes in bands of three or more, plaguebrewers throwing plague among the later ones). Its ways in: between dead
+  risen dead: wardens with cleavers and hooded deathstalkers with two daggers in bands of three or more, plaguebrewers throwing plague among the later ones). Its ways in: between dead
   trees and gravestones, a lantern post either side.
 - **The wild plains** (open ground): bright grass under a high sun, ringed by oaks, birches and boulders, with the odd
   tree or boulder to walk round, bushes, flowers and grass. Wild animals, each in its own herd or pack: woolhorns
@@ -826,6 +826,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Hedge Witch | 115 | 14 | 1 s | 3 | The haunted woods': keeps about 9 m away and hurls fire |
 | Deathless Warden | 160 | 13 | 0.95 s | 3 | The haunted woods': the free risen dead, gaunt and rotting, in a blackened iron helm and heavy spiked pauldrons over a ragged lavender shawl and grey scale mail, bones breaking through at elbow and knee; a cleaver of an axe (1.6 m), in bands of three or more. Hitting it interrupts it |
 | Deathless Plaguebrewer | 115 | 15 | 1 s | 3 | The deathless's casters, in the later bands: a long dark-green hooded robe, glowing vials at the belt; keep about 9 m away and throw flasks of green plague. Hitting it interrupts it |
+| Deathless Deathstalker | 125 | 11 | 0.75 s | 3 | The deathless's rogues, from the first bands on: a peaked dark-plum hood, studded leathers, a dagger in each hand; quick, a quick stab. Hitting it interrupts it |
 | Wild Bull | 380 | 22 | 1.2 s | 5 | The wild plains' heavy: fast, a heavy charge. Can't be interrupted |
 | Centaur Warhoof | 240 | 16 | 1 s | 5 | The wild plains': a man's torso on a horse's body, in war bands; rears up as the axe goes back and stamps down as it lands (2.1 m, a wide arc). Quick. Can't be interrupted |
 | Centaur Windseer | 150 | 15 | 1 s | 4 | The centaurs' casters, in the later war bands: pale, blonde, a tall blue plume and a golden staff with a storm orb; keep about 9 m away and hurl bolts of lightning. Hitting it interrupts it |

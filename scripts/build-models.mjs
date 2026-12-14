@@ -262,10 +262,11 @@ const MODELS = {
   radguard: { src: mob('radguard'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Death_A'] }, // (the radguard: gnome_defender.py)
   gnoll: { src: mob('gnoll'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   gnollmystic: { src: mob('gnoll_mystic'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
-  // The haunted woods' deathless: the risen dead on KayKit's rig, one script for both (scripts/blender/forsaken.py): the
-  // warden (the Knight in a pale cowl and violet mail, an axe) and the plaguebrewer (the Mage's robe, a bandolier of vials,
-  // a flask to throw). Their eyes, vials and flask glow (materials whose names end _glow).
+  // The haunted woods' deathless: the risen dead on KayKit's rig, one script for all three (scripts/blender/forsaken.py):
+  // the warden (the Knight, helmed, a cleaver), the plaguebrewer (the Mage's robe let down, a hood, vials, a flask to throw)
+  // and the deathstalker (the Rogue, hooded, two daggers). Their eyes, vials and flask glow (materials whose names end _glow).
   gravewarden: { src: `${process.env.MOBS ?? 'mobs'}/forsaken/gravewarden.glb`, clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  deathstalker: { src: `${process.env.MOBS ?? 'mobs'}/forsaken/deathstalker.glb`, clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Stab', 'Hit_A', 'Death_A'] },
   plaguebrewer: { src: `${process.env.MOBS ?? 'mobs'}/forsaken/plaguebrewer.glb`, clips: ['Idle', 'Running_A', 'Throw', 'Hit_A', 'Death_A'] },
   gnollbrute: { src: mob('gnoll_brute'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   drakonid: { src: mob('drakonid'), clips: ['2H_Melee_Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },

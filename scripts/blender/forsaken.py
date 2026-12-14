@@ -10,6 +10,9 @@
 #            books set aside, and the Knight's head in place of hers (no beard), in a deep dark-green hood. Bone
 #            through the shoulders, glowing green vials at the belt and a flask in the right hand to throw.
 #            (After Classic's apothecaries.)
+#   stalker  Deathless Deathstalker: the Rogue (her leathers, now black-plum with violet), cape set aside, the Knight's
+#            head in place of hers, in a peaked dark-plum hood. Studded leather pauldrons, bracers, bone at the elbows
+#            and knees, clawed bare toes, a low crouch, and a long dagger in each hand. (After Classic's deathstalkers.)
 #
 # Both: corpse skin (pale grey-green), glowing yellow eyes (the eyes' faces on a second material, `forsaken_glow`, so
 # the game keeps their light), the lips rotted away to a bony jaw and a grin of teeth, the shared slim body drawn
@@ -17,9 +20,9 @@
 # (Reference brief: mobs/forsaken/reference-brief.md on the models branch.)
 #
 #   pip install bpy   (Python 3.11; Blender 5.0 as a module)
-#   python scripts/blender/forsaken.py <KayKit Adventurers dir> <out dir> warden|brewer
+#   python scripts/blender/forsaken.py <KayKit Adventurers dir> <out dir> warden|brewer|stalker
 #
-# Writes <out>/<name>.glb (gravewarden or plaguebrewer; every clip), <out>/<name>.blend and <out>/<name>_texture.png.
+# Writes <out>/<name>.glb (gravewarden, plaguebrewer or deathstalker; every clip), <out>/<name>.blend and <out>/<name>_texture.png.
 import bpy, bmesh, math, sys, os
 import numpy as np
 from mathutils import Vector, Matrix
@@ -31,14 +34,14 @@ from gnollkit import V, rgb, ss, mix, tube, ball, blade_geo, Part
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 ADV, OUT, ROLE = args[0], args[1], args[2]
-NAME = {'warden': 'gravewarden', 'brewer': 'plaguebrewer'}[ROLE]
+NAME = {'warden': 'gravewarden', 'brewer': 'plaguebrewer', 'stalker': 'deathstalker'}[ROLE]
 os.makedirs(OUT, exist_ok=True)
 GLTF = f'{ADV}/addons/kaykit_character_pack_adventures/Characters/gltf'
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath=f'{GLTF}/{"Knight" if ROLE == "warden" else "Mage"}.glb')
+bpy.ops.import_scene.gltf(filepath=f'{GLTF}/{ {"warden": "Knight", "brewer": "Mage", "stalker": "Rogue"}[ROLE] }.glb')
 rig = bpy.data.objects['Rig']; rig.name = 'Forsaken_Rig'
-if ROLE == 'brewer':
+if ROLE in ('brewer', 'stalker'):
     # The Knight's head (clean shaven, short hair: a scalp once its hair is painted as skin) on the Mage's body; the
     # two share the rig and the head's swatches (skin, hair, eyes) sit at the same places in both atlases.
     acts = set(bpy.data.actions)
@@ -49,7 +52,7 @@ if ROLE == 'brewer':
     mw = kn.matrix_world.copy(); kn.parent = rig; kn.matrix_world = mw
     for m in kn.modifiers:
         if m.type == 'ARMATURE': m.object = rig
-    kn.data.materials[0] = bpy.data.materials['mage_texture']
+    kn.data.materials[0] = bpy.data.materials['mage_texture' if ROLE == 'brewer' else 'rogue_texture']
     for o in list(bpy.data.objects):
         if o is not kn and (o is krig or o.parent is krig): bpy.data.objects.remove(o)
 for o in bpy.data.objects:
@@ -74,6 +77,11 @@ if ROLE == 'warden':
     KEEP = [('Knight_Body', 'Forsaken_Body'), ('Knight_ArmLeft', 'Forsaken_ArmLeft'), ('Knight_ArmRight', 'Forsaken_ArmRight'),
             ('Knight_LegLeft', 'Forsaken_LegLeft'), ('Knight_LegRight', 'Forsaken_LegRight'), ('Knight_Head', 'Forsaken_Head'),
             ('Knight_Helmet', 'Forsaken_Helmet')]
+elif ROLE == 'stalker':
+    ASIDE = ['Rogue_Head', 'Rogue_Cape', '1H_Crossbow', '2H_Crossbow', 'Throwable', 'Icosphere']
+    KEEP = [('Rogue_Body', 'Forsaken_Body'), ('Rogue_ArmLeft', 'Forsaken_ArmLeft'), ('Rogue_ArmRight', 'Forsaken_ArmRight'),
+            ('Rogue_LegLeft', 'Forsaken_LegLeft'), ('Rogue_LegRight', 'Forsaken_LegRight'), ('Knight_Head', 'Forsaken_Head'),
+            ('Knife', 'Forsaken_Dagger_R'), ('Knife_Offhand', 'Forsaken_Dagger_L')]
 else:
     ASIDE = ['Mage_Hat', 'Mage_Head', 'Mage_Cape', '1H_Wand', '2H_Staff', 'Spellbook', 'Spellbook_open', 'Icosphere']
     KEEP = [('Mage_Body', 'Forsaken_Body'), ('Mage_ArmLeft', 'Forsaken_ArmLeft'), ('Mage_ArmRight', 'Forsaken_ArmRight'),
@@ -92,9 +100,19 @@ if ROLE == 'warden':
     g = hm.vertex_groups.new(name='head'); g.add(list(range(len(hm.data.vertices))), 1.0, 'REPLACE')
     hm.modifiers.new('Armature', 'ARMATURE').object = rig
     BASE.remove(hm)
+if ROLE == 'stalker':
+    # The Rogue's two knives, kept: skinned to the hand slots (so the crouch carries them) and drawn longer, daggers.
+    for n, slot in (('Forsaken_Dagger_R', 'handslot.r'), ('Forsaken_Dagger_L', 'handslot.l')):
+        dg = bpy.data.objects[n]; mw = dg.matrix_world.copy()
+        dg.parent = rig; dg.parent_type = 'OBJECT'; dg.matrix_world = mw
+        h = rig.matrix_world @ rig.data.bones[slot].head_local; inv = dg.matrix_world.inverted()
+        for v in dg.data.vertices: v.co = inv @ (h + (dg.matrix_world @ v.co - h) * 1.25)
+        g = dg.vertex_groups.new(name=slot); g.add(list(range(len(dg.data.vertices))), 1.0, 'REPLACE')
+        dg.modifiers.new('Armature', 'ARMATURE').object = rig
+        BASE.remove(dg)
 
 # ---- The atlas (8 x 4 swatches), repainted ----
-mat = bpy.data.materials['knight_texture' if ROLE == 'warden' else 'mage_texture']; mat.name = 'forsaken'
+mat = bpy.data.materials[{'warden': 'knight_texture', 'brewer': 'mage_texture', 'stalker': 'rogue_texture'}[ROLE]]; mat.name = 'forsaken'
 src = next(n.image for n in mat.node_tree.nodes if n.type == 'TEX_IMAGE')
 K.setup(rig, src, mat)
 GLOW = K.glow('forsaken_glow', (1.0, 0.82, 0.28), 3.0)       # the eyes
@@ -149,6 +167,24 @@ if ROLE == 'warden':
     K.paint(S_SHAWL, lambda u, v: mix(rgb(92, 84, 104), rgb(206, 198, 216), ss(0.0, 0.7, v)) * (0.82 + 0.18 * np.cos(u * 2 * math.pi * 8) ** 2) * mot(0.08))
     K.paint((2, 0), lambda u, v: mix(rgb(30, 12, 42), rgb(112, 58, 142), ss(0.05, 0.9, v)) * mot(0.08) * (1 - 0.35 * (1 - ss(0.0, 0.12, v)))
             + (rgb(150, 150, 160) - rgb(100, 50, 130))[None, None] * ((np.abs(v - 0.85) < 0.025) * 0.6))
+elif ROLE == 'stalker':
+    paint_common()
+    K.paint(S_HAIR, lambda u, v: mix(rgb(14, 12, 16), rgb(60, 54, 62), ss(0, 1, v)) * mot(0.08))  # (the brows)
+    PD, PL = rgb(26, 14, 30), rgb(96, 58, 104)                     # the leathers: black-plum
+    K.recolour(1, 0, PD, PL, 0.06)                                 # jerkin and sleeves
+    K.recolour(1, 1, rgb(34, 16, 46), rgb(132, 78, 158), 0.06)     # the vest: violet
+    K.recolour(0, 5, rgb(20, 16, 18), rgb(84, 70, 70), 0.05)       # straps and upper arms: dark leather
+    K.recolour(0, 6, rgb(30, 18, 32), rgb(104, 64, 110), 0.05)     # the sash
+    K.recolour(0, 3, IRON_D, IRON_L * 0.9, 0.03)                  # buckles: iron
+    K.recolour(1, 7, rgb(14, 12, 18), rgb(62, 54, 70), 0.05)       # breeches
+    K.recolour(2, 5, SKIN_D, SKIN_L * 0.95, 0.1)                  # bare hands: corpse skin
+    K.recolour(2, 3, rgb(18, 14, 20), rgb(76, 64, 78), 0.05)       # boots
+    K.recolour(1, 2, IRON_D, IRON_L, 0.02)                        # the daggers' blades
+    K.recolour(1, 3, IRON, IRON_L, 0.02)
+    K.recolour(1, 6, rgb(30, 16, 34), rgb(110, 66, 120), 0.04)     # their grips: violet wrap
+    K.paint(S_COWL, lambda u, v: mix(rgb(18, 10, 22), rgb(84, 50, 96), ss(0, 0.9, v)) * (0.88 + 0.12 * np.sin(u * 2 * math.pi * 6) ** 2) * mot(0.05))  # the hood
+    K.paint(S_COWLIN, lambda u, v: mix(rgb(6, 4, 8), rgb(30, 20, 34), ss(0, 1, v)))
+    K.paint(S_PAULD, lambda u, v: mix(rgb(22, 16, 24), rgb(92, 76, 92), ss(0.1, 0.85, v)) * mot(0.06))   # studded leather
 else:
     paint_common()
     K.paint(S_HAIR, lambda u, v: mix(rgb(14, 12, 16), rgb(60, 54, 62), ss(0, 1, v)) * mot(0.08))  # (the brows)
@@ -192,6 +228,10 @@ if ROLE == 'warden':
     K.move_faces(bpy.data.objects['Forsaken_Helmet'], lambda b, sw: S_HELM if sw == (0, 3) else None)
     # and the chest's plate (on the body, following the chest and spine) is plate too, not mail: the breastplate
     K.move_faces(bpy.data.objects['Forsaken_Body'], lambda b, sw: S_HELM if (sw == (0, 3) and b in ('chest',)) else None)
+if ROLE == 'stalker':
+    # the Rogue's bare thighs (her skin swatch, shared with the face) into the breeches
+    for n in ('Forsaken_LegLeft', 'Forsaken_LegRight'):
+        K.move_faces(bpy.data.objects[n], lambda b, sw: (1, 7) if sw == (0, 0) else None)
 
 # ---- Gaunt: the shared slim body, thinner still ----
 slim_body(rig, BASE, dict(BODY, torso=(0.64, 0.7), limbs=0.62, hands=0.8))
@@ -341,7 +381,7 @@ if ROLE == 'warden':
     axe.verts = [handslot.translation + (p - handslot.translation) * 1.2 for p in axe.verts]
     ob = axe.build(); PARTS.append(ob)
     bends = {'spine': 10, 'chest': 9, 'head': -10}
-else:
+elif ROLE == 'brewer':
     # ---- A deep hood of the robe's dark green, falling over the shoulders ----
     PARTS.append(hood('Forsaken_Hood', S_COWL, V(0.53, 0.53, 0.56), 0.25, 17, 1.2))
     # ---- The robe let down to the ground: a long skirt from the belt, flaring a little, its hem trimmed ----
@@ -386,6 +426,33 @@ else:
     tube(fneck, S_WOOD, [hl(handslot, 0, 0.33, 0), hl(handslot, 0, 0.39, 0)], [0.042, 0.046], RH, sides=8)
     PARTS.append(fneck.build())
     bends = {'spine': 11, 'chest': 9, 'head': -10}
+elif ROLE == 'stalker':
+    # ---- A peaked hood of dark plum, close round the skull, falling to the shoulders ----
+    PARTS.append(hood('Forsaken_Hood', S_COWL, V(0.48, 0.5, 0.52), 0.6, 17, 1.3))
+    # ---- Studded leather pauldrons, a stud row along each ----
+    pauld = Part('Forsaken_Pauldron_L')
+    S0 = bone_head('upperarm.l'); PA = {'upperarm.l': 1.0}
+    ball(pauld, S_PAULD, tuple(S0 + V(0.09, 0.0, 0.05)), (0.15, 0.14, 0.09), PA, rings=5, sides=10)
+    for dx in (-0.09, -0.03, 0.03, 0.09):  # (iron studs set into its crown, along the shoulder)
+        ball(pauld, S_IRON, tuple(S0 + V(0.09 + dx, 0.0, 0.05 + 0.085 * math.sqrt(1 - (dx / 0.15) ** 2))), (0.024, 0.024, 0.02), PA, rings=3, sides=6)
+    # a bracer on the forearm, dark leather banded in iron
+    W0, W1 = bone_head('lowerarm.l'), bone_tail('lowerarm.l')
+    tube(pauld, S_PAULD, [tuple(W0.lerp(W1, 0.35)), tuple(W0.lerp(W1, 0.95))], [0.06, 0.065], {'lowerarm.l': 1.0}, sides=8)
+    tube(pauld, S_IRON, [tuple(W0.lerp(W1, 0.9)), tuple(W0.lerp(W1, 0.98))], [0.07, 0.07], {'lowerarm.l': 1.0}, sides=8)
+    PARTS.append(pauld.build(smooth=True)); PARTS.append(pauld.build(mirror=True, smooth=True))
+    # ---- Bone breaking through at the elbows and knees; clawed bare toes out of the boots ----
+    bones_ = Part('Forsaken_Bones_L')
+    E = bone_head('lowerarm.l')
+    ball(bones_, S_BONE, tuple(E + V(0, 0.05, 0.01)), (0.05, 0.045, 0.045), {'lowerarm.l': 1.0}, rings=4, sides=8)
+    tube(bones_, S_BONE, [tuple(E + V(-0.02, 0.06, 0)), tuple(E + V(-0.05, 0.13, 0))], [0.026, 0.0], {'upperarm.l': 1.0}, sides=5)
+    Kn = bone_head('lowerleg.l')
+    ball(bones_, S_BONE, tuple(Kn + V(0, -0.07, 0.0)), (0.05, 0.04, 0.055), {'lowerleg.l': 0.5, 'upperleg.l': 0.5}, rings=4, sides=8)
+    T0 = bone_tail('toes.l')
+    for dx in (-0.05, 0.0, 0.05):
+        p0 = V(T0.x + dx, T0.y + 0.02, 0.035)
+        tube(bones_, S_BONE, [tuple(p0), tuple(p0 + V(dx * 0.2, -0.06, 0.0)), tuple(p0 + V(dx * 0.3, -0.1, -0.03))], [0.022, 0.016, 0.0], {'toes.l': 1.0}, sides=5)
+    PARTS.append(bones_.build()); PARTS.append(bones_.build(mirror=True))
+    bends = {'spine': 14, 'chest': 9, 'head': -13}
 
 # ---- A stoop: back bent a little, the head pushed forward (made the rest pose, so every clip plays that way) ----
 K.rest_pose_apply('Forsaken', bends)

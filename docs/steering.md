@@ -332,6 +332,10 @@
   onion"); he asked for a helm and better armour on the warden and a long hooded dark-green robe on the brewer. The
   Knight's hair is cut away above the brows on both (it pokes through anything worn on the head). Both: corpse skin, the eyes' faces on a glow material (`forsaken_glow`), the lips rotted to a jawbone
   and teeth, sunken cheeks, the slim body thinner still, a slight stoop, then `ground_head`; in CHARACTERS.
+- **Deathless Deathstalker** (`forsaken.py ... stalker`, made core by Steve): the Rogue's body and knives (drawn 1.25x, skinned
+  to the hand slots), the Knight's head, a close dark-plum cowl (kept round and close, not a tall point: Steve called the
+  warden's pointed hood an onion), studded leather pauldrons and bracers, bone at the elbows and knees, clawed bare toes,
+  a lower crouch; Dualwield_Melee_Attack_Stab; HEIGHT 1.8.
 - In the haunted woods (Tirisfal/Silverpine's kin), in bands of three to five, a Plague Vials quest, a Back to the
   Grave achievement family. Kept apart from the skeleton and ghoul rebuilds (bare bones and mindless dead): these are
   clothed, armed and thinking. Brief and census (36 Classic Forsaken): `mobs/forsaken/` on the models branch.
