@@ -920,3 +920,13 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
 ## Thunder lizards (2026-12-14)
 - `thunderlizard` (Stormback Thunder Lizard), wild plains only, hostile, twos in the first two tiers and threes in the last two. Quests `glands` (Lightning Glands) and `chiefLizards` (Thunder on the Plains).
 - Model: scripts/blender/thunderlizard.py on Quaternius's Bull.gltf (models branch animals/glTF), the kodo's script reworked: body let down 0.5, legs re-solved onto their feet, neck dropped, tail bones Tail2-7 lengthened 1.45x in edit mode and every clip's tail rotation keys pulled 60% back to rest (the bull's swish whipped the heavy tail up). Crystal plates are a separate flat-shaded part (faceted diamond-section leaves), cast onto the back; eyes a second material `thunderlizard_glow`. Sources, brief and renders: models branch mobs/thunderlizard.
+
+## Duskhorn Stags (Moonwood's deer, rebuilt WoW-style, 2026-12-14)
+- `scripts/blender/stag.py <Stag.gltf> <out>`: Quaternius's Ultimate Animated Animals stag (models branch animals/glTF),
+  its rig and 13 clips kept, its mesh and antlers set aside; a new body grown from metaballs round the bones (bear.py's
+  pipeline: voxel remesh, smooth, decimate, bone-heat weights), the head drawn 1.3x (HS) with a long nose, big dark eyes
+  ringed pale, big ears; the throat's beard as uneven hanging lobes, painted dark (strands read as teeth, tabs as scales).
+  Antlers: two beams sweeping out and up with 11 flattened, fat-middled tines each (Part.path: elliptical tubes), forks on
+  the long ones, rigid on the head. ~8.9k tris, one 512 atlas baked from masks (mask, mask2, detail, AO).
+- Palettes: stag (russet, in game), stag-variant-a (the Shadowhorn's teal-black), -b (silver spirit stag), unwired.
+- Type `stag` kept (Duskhorn Stag, PASSIVE), Moonwood herds in every tier. Extra row: the doe. Sources: models branch mobs/stag.

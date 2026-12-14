@@ -126,7 +126,7 @@ the band's bottom up to five above it.
   | Ogre Hides | collect | 2 ogre hides | the forest's ogres (bruisers and twinmages) | 80% | 260 |
   | Bat Wings | collect | 10 bat wings | the cave's bats (Gloomfang Bats and Pallid Nightwings) | 60% | 260 |
   | Orcish War Beads | collect | 8 war beads | the forest's orcs | 55% | 260 |
-  | A Fine Rack | collect | 5 antlers | Moonwood's stags | 70% | 260 |
+  | A Fine Rack | collect | 5 antlers | Moonwood's Duskhorn Stags | 70% | 260 |
   | Raptor Claws | collect | 10 raptor claws | the red canyons' raptors | 55% | 260 |
   | Ooze Samples | collect | 10 ooze samples | the swamp's Bog and Tar Oozes | 60% | 260 |
   | Blackmane Fetishes | collect | 8 totem fetishes | the red canyons' Blackmane tauren (hornbreakers and spiritcallers) | 60% | 260 |
@@ -260,7 +260,7 @@ the band's bottom up to five above it.
   | Silence the Bonecallers | slay | slay 8 mages | the crypt's skeleton mages | every kill | 200 |
   | Gnawing Hunger | slay | slay 12 ghouls | the crypt's ghouls | every kill | 200 |
   | Shadows of the Sentinels | slay | slay 12 sentinels | Moonwood's night elf sentinels | every kill | 200 |
-  | The Moonlit Hunt | slay | slay 6 stags | Moonwood's stags | every kill | 200 |
+  | The Moonlit Hunt | slay | slay 6 stags | Moonwood's Duskhorn Stags | every kill | 200 |
   | The Chieftain | boss | defeat him in his lair | the forest's ruins | — | 320 |
   | The Hollow King | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the cave's far chunk | — | 320 |
   | The Lich | boss | defeat him in his lair | the crypt's far chunk (not offered: the crypt is folded into the haunted woods) | — | 320 |
@@ -480,7 +480,7 @@ the band's bottom up to five above it.
   velociraptors and devilsaurs stay, and Duskclaw Panthers prowl there since 2026-12-14); the snowfields' snowlings and frost raiders (leper gnomes and grizzlies stay; the yetis came back rebuilt);
   the wild plains' bulls (boars, tallgrass striders and centaurs stay); the pirate cove's pirates, the drowned and the sea
   tentacles (the naga and the Brinecrest Elementals hold it, every other naga camp on the sand, so no shacks are built);
-  Moonwood's stags and foxes. Where a description below names them, they're out for now. Quests whose mobs are out
+  Moonwood's foxes (its stags came back rebuilt). Where a description below names them, they're out for now. Quests whose mobs are out
   aren't offered. **Bosses** too (Steve, the same evening): only those drawn with rebuilt models are offered (the
   Chieftain, a Skeleton Warrior; the Ember Wyrm; the Storm Matriarch; the Night Warden). The Hollow King, Bog Tyrant,
   Sand Reaver, Rime Fiend, Hollow Hag, Old Thunderhoof, Witch Doctor and Captain Redbrine (and the Lich) are kept in
@@ -570,7 +570,7 @@ the band's bottom up to five above it.
   flight point; whatever a grove would cut off is grove too); pale-glowing mushrooms and flowers, and the white stone
   of old elven ruins (columns, carved pillars, broken walls). **Night elves**: Nightwood sentinel patrols, druid
   circles and war bands of both, more and bigger further in; and its **wildlife**, each kind in its own herd or pack:
-  deer (stags) and foxes that leave you be until hit, and nests of **Thornleg Lurkers**, big spiky spiders (its wolves are Gloomwood's and the red canyons' now). **Furbolg dens**
+  herds of **Duskhorn Stags** (rebuilt WoW-style, 2026-12-14: three at first, up to five further in) and foxes that leave you be until hit, and nests of **Thornleg Lurkers**, big spiky spiders (its wolves are Gloomwood's and the red canyons' now). **Furbolg dens**
   (2026-12-14): two ravagers at first, up to three and two totemcallers further in. **Shadehorn satyr covens** (2026-12-14):
   two ravagers at first, then a hellcaller among them, nightstalkers and more hellcallers further in. **Grovewild dryad glades** (2026-12-14): two spearmaidens at first, a
   thornguard among them later, up to five with two thornguards further in. **Moonkin roosts** (2026-12-14):
@@ -1033,7 +1033,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Shadehorn Nightstalker | 125 | 11 | 0.75 s | 4 | The satyrs' rogues, slate-blue with ochre fur and a curved dagger in each hand, in the later covens: quick, stabbing with both blades. Hitting it interrupts it |
 | Furbolg Ravager | 230 | 15 | 1 s | 4 | Moonwood's furbolgs, in dens: hunched brown bear-folk with teal-and-orange feathers behind the ears, a claw necklace and a spiked wooden club, brought down overhead (1.9 m). Hitting it interrupts it |
 | Furbolg Totemcaller | 140 | 14 | 1.05 s | 4 | The furbolgs' shamans, a crest of feathers and a totem staff with a green crystal, in the later dens: keep about 9 m away and hurl lightning. Hitting it interrupts it |
-| Stag | 190 | 15 | 1.05 s | 4 | Moonwood's deer, in herds of their own: fast, a hard antler charge. Can't be interrupted |
+| Duskhorn Stag | 190 | 15 | 1.05 s | 4 | Moonwood's deer, in herds of their own: a slim russet stag with a dark shaggy mane hanging from the throat, a long face with big dark eyes and a great bushy crown of leaf-bladed antlers; fast, a hard antler charge. Leaves you be till one of its herd is hit. Can't be interrupted |
 | Fox | 50 | 4 | 0.6 s | 1 | Moonwood's: quick and weak, in skulks of their own. Hitting it interrupts it |
 | Dune Raptor | 90 | 7 | 0.65 s | 2 | The red canyons': very fast biters, in packs. Hitting it interrupts it |
 | Bog Ooze | 120 | 9 | 0.85 s | 3 | The swamp's oozes, in twos and threes: a slumped, glossy green mound leaning forward like a slug over a wide lobed puddle, a fanged skull half-sunk in its crown, bone spines down its back, a sword hilt and arrows stuck in it from those it ate; rears back and slams down (a 1.6 m reach). Slow. Hitting it interrupts it |
