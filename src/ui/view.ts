@@ -134,6 +134,9 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   makrurabrute: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.75 },
   turtle: { idle: 'Idle', run: 'Walk', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.8 },
   crab: { idle: 'Crab_Idle', run: 'Crab_Walk', hurt: 'Crab_Hit', stun: 'Crab_Idle', death: 'Crab_Death', runScale: 0.9 },
+  silithid: { idle: 'Silithid_Idle', run: 'Silithid_Walk', hurt: 'Silithid_Hit', stun: 'Silithid_Idle', death: 'Silithid_Death', runScale: 0.9 },
+  silithidreaver: { idle: 'Reaver_Idle', run: 'Reaver_Walk', hurt: 'Reaver_Hit', stun: 'Reaver_Idle', death: 'Reaver_Death', runScale: 0.85 },
+  silithidwasp: { idle: 'Stinger_Fly', run: 'Stinger_Fly', hurt: 'Stinger_Hit', stun: 'Stinger_Hit', death: 'Stinger_Death', runScale: 1 }, // (always on the wing)
   scorpid: { idle: 'Scorpid_Idle', run: 'Scorpid_Walk', hurt: 'Scorpid_Hit', stun: 'Scorpid_Idle', death: 'Scorpid_Death', runScale: 0.9 },
   spiderlurker: { idle: 'Spider_Idle', run: 'Spider_Walk', hurt: 'Spider_Jump', stun: 'Spider_Idle', death: 'Spider_Death', runScale: 0.85 },
   hobgoblin: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },

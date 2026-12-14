@@ -787,6 +787,23 @@
 - Wild plains camps, quests Rusted Cogs + Scrap the Scarecrows, achievements family 'golems'. A Westfall-style
   farmstead landmark would suit them (not built).
 
+## Silithids (2026-12-14)
+- **Sandhive Drone** and **Sandhive Reaver** (`scripts/blender/silithid.py <Spider.glb> <out> drone|reaver`): Quaternius's
+  Easy Enemy spider rig and its five clips kept (renamed `Silithid_*` / `Reaver_*`: Idle, Walk, Attack, Hit (the
+  spider's Jump), Death), its mesh set aside. Leg chains shrunk toward the ground (0.78-0.82) as the scorpid's. The
+  drone's eight legs are leaf-shaped chitin plates (`leaf` in `bugkit.py`: pointed at both ends, spurred past each
+  joint, serrated); the reaver's front pair are re-posed in the rest (posed, then `pose.armature_apply`) so its scythes
+  stand raised, its six other legs thin dark spears under spiked thighs, a humped shell of two wing covers. About
+  16,000-17,000 triangles each (over the normal budget, like the scorpid's 13,400: trim later if it shows).
+- **Sandhive Stinger** (`scripts/blender/silithid_wasp.py <Wasp.glb> <out>`): Quaternius's Easy Enemy wasp rig, turned
+  to face -Y, its three clips kept (`Stinger_Fly/_Attack/_Death`) and `Stinger_Hit` made from the flight's first 12
+  frames with the body thrown back. Four wings on the two wing bones. About 8,700 triangles.
+- Shared helpers `scripts/blender/bugkit.py` (atlas painter with tiger stripes and spots, sweeps, leaves, spikes).
+  Each writes a 1024 px atlas plus a `_glow` eye material and two variant atlases (other hives' colours: copper and
+  plum drones; yellow and copper reavers; crimson and gold stingers) on the models branch, unwired. Sources, renders,
+  brief and census table: `mobs/silithid/` on models. Extras on the mob list: tunneler beetle (Qiraji royalty share
+  it), creeper, grub/scarab swarm. The desert's boss is still the old Sand Reaver (off); a silithid hive lord would suit.
+
 ## Chimaeras (2026-12-14)
 - **Cliffwing Chimaera** (`scripts/blender/chimaera.py`): new geometry on a rig of its own (no pack has a winged or
   two-headed quadruped), using the dragon kit's loft, wing, weighting, baking and keying helpers, as the vulture does.
