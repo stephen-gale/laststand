@@ -60,7 +60,8 @@ Accent: radioactive green lenses, brass rims; the sparkwright's red lenses and o
 | Dark Iron Agent | a related family met in Gnomeregan (dwarves: their own row) |
 
 Roles found: base melee, engineer caster, rad-suited defender, mech-suit boss. Rows: `Leper gnome (scrapper)` core
-(built), `Leper gnome (sparkwright)` core (built), `Leper gnome (rad-suit defender)` extra, `Leper gnome (mech-suit
+(built), `Leper gnome (sparkwright)` core (built), `Leper gnome (rad-suit defender)` core (Steve's call, built as the
+Leper Gnome Radguard by gnome_defender.py from Leprous_Defender.jpg, Crazed_Leper_Gnome.jpg and Irradiated_Technician.jpg), `Leper gnome (mech-suit
 boss)` extra. Mechanical families (mechano-strider / spider tank, clockwork gnome / alarm-o-bot) already have rows.
 Core: the scrapper and the sparkwright (the commonest Gnomeregan leper gnomes are the knife-and-vest technicians;
 the machinesmith is the iconic engineer, and a melee plus caster gives the gangs some play).
