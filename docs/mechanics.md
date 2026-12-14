@@ -111,6 +111,7 @@ down.
   | Stegosaur Plates | collect | 5 back plates | the jungle's stegosauruses | 70% | 260 |
   | Stolen Doubloons | collect | 12 doubloons | the pirate cove's crews (corsairs, finbacks, reef brutes) | 50% | 260 |
   | Ink from the Deep | collect | 5 ink sacs | the pirate cove's sea tentacles | 70% | 260 |
+  | Black Pearls | collect | 8 black pearls | the pirate cove's naga | 50% | 260 |
   | Thin the Rabble | slay | slay 15 goblins | goblins | every kill | 200 |
   | Wolves at the Door | slay | slay 10 wolves | wolves | every kill | 200 |
   | Lay Them to Rest | slay | slay 12 skeletons | the crypt's skeletons | every kill | 200 |
@@ -312,8 +313,9 @@ down.
   takes a cell, solid, never one that would cut anything off), a cannon, barrels and chests by them; up to five
   **jetties** run out over the sea, a ship moored off the first and boats drawn up by the others; and the captain's
   hoard (a chest of gold, a bag and coins) stands in his lair. Corsair crews and finback gangs (a reef brute leading
-  the later ones), the drowned (sailors and headless gunners), and **sea tentacles**: their camps are moved out to the
-  nearest shallows (14 m from any other camp, 26 m from the flight point), where they reach up and stay put. Its boss
+  the later ones), the drowned (sailors and headless gunners), **sea tentacles** and **naga**: the tentacles' and the
+  naga's camps are moved out to the nearest shallows (14 m from any other camp, 26 m from the flight point), where the
+  tentacles reach up and stay put and the naga stand guard. Its boss
   is Captain Redgale. Its music is the desert's for now.
 - **The jungle** (rooms and tunnels, as the cave): a mossy floor in a steamy green shade, walled by palms, bamboo,
   willows and bushes, with flowers, ferns, mushrooms, vines, skull totems and pots, and torches. Tribesmen's war
@@ -728,6 +730,7 @@ Stalker's pieces glow faintly. The Knight's helm is always closed and the Archer
 | Reef Brute | 390 | 22 | 1.25 s | 5 | The pirate cove's heavy: a hulking shark-man with a cleaver, leading the later crews. Can't be interrupted |
 | Drowned Sailor | 120 | 9 | 0.9 s | 2 | The pirate cove's: skeletons with daggers. Hitting it interrupts it |
 | Headless Gunner | 110 | 14 | 1 s | 3 | The pirate cove's: a headless skeleton that keeps about 9 m away and lobs lit bombs |
+| Naga Tidewarden | 150 | 12 | 0.95 s | 3 | The pirate cove's: serpent-folk on coiled tails, in twos to fours out in the shallows, a long trident thrust (1.9 m). Hitting it interrupts it |
 | Sea Tentacle | 300 | 18 | 1.15 s | 4 | The pirate cove's: rooted in the shallows (never moves, can't be pushed or knocked back; you go to it), a long, sweeping slap (3.4 m). Sinks back under when it dies. Can't be interrupted |
 | Captain Redgale | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |
 | The Ember Wyrm | 1550 | 36 | 1.6 s | 60 | The dragon peaks' boss: the hardest hitter, a huge, wide bite. Can't be interrupted |

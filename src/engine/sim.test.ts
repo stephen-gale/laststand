@@ -924,7 +924,7 @@ describe('zones', () => {
       cave: ['goblin', 'hobgoblin', 'rat', 'spider', 'bat', 'spikeooze', 'mushnub', 'mushbrute'], swamp: ['wasp', 'snake', 'frog', 'ooze', 'mirefin'], desert: ['bandit', 'prickling', 'thornhulk', 'raptor'],
       snow: ['snowling', 'icewolf', 'raider', 'yeti'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'harpy'], haunted: ['ghost', 'wraith', 'witch', 'bat', 'zombie'], plains: ['strider', 'bull', 'wolf', 'fox', 'stag'],
       jungle: ['tribal', 'birb', 'armabee', 'monkroose', 'velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghost', 'wraith'],
-      cove: ['corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle'] };
+      cove: ['corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga'] };
     for (const seed of [7, 101]) {
       for (const k of ZONES.slice(1)) {
         const z = zone(zoneSeed(seed, k)), c = z.dungeons[0];
@@ -954,6 +954,8 @@ describe('zones', () => {
           expect(c.water.size).toBeGreaterThan(100); for (const w of c.water) expect(c.open.has(w)).toBe(true);
           const tent = z.camps.filter(x => x.enemies.includes('tentacle'));
           expect(tent.length).toBeGreaterThan(5); expect(tent.every(x => c.water.has(key(x)))).toBe(true);
+          const naga = z.camps.filter(x => x.enemies.includes('naga'));
+          expect(naga.length).toBeGreaterThan(5); expect(naga.every(x => c.water.has(key(x)))).toBe(true);
           expect(c.built.size).toBeGreaterThan(5); for (const b of c.built) expect(c.open.has(b)).toBe(false);
         }
         expect(z.camps.flatMap(x => x.enemies).every(e => MOBS[k].includes(e)), k).toBe(true);

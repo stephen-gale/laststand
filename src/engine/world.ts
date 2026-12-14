@@ -255,12 +255,12 @@ const JUNGLE_TIERS: EnemyType[][][] = [
 ];
 
 // The pirate cove: corsair crews and finback gangs (a reef brute leading the later ones), the drowned (sailors and
-// headless gunners), and sea tentacles in the shallows (their camps are moved into the water: biomeZone).
+// headless gunners), and sea tentacles and naga in the shallows (their camps are moved into the water: coveDressing).
 const COVE_TIERS: EnemyType[][][] = [
-  [['corsair', 'corsair', 'corsair'], ['finback', 'finback', 'finback'], ['drowned', 'drowned', 'drowned'], ['tentacle']],
-  [['corsair', 'corsair', 'corsair', 'corsair'], ['finback', 'finback', 'finback', 'corsair'], ['drowned', 'drowned', 'drowned', 'gunner'], ['tentacle', 'tentacle'], ['jawbrute', 'finback', 'finback']],
-  [['jawbrute', 'corsair', 'corsair', 'corsair'], ['finback', 'finback', 'finback', 'finback', 'finback'], ['drowned', 'drowned', 'drowned', 'gunner', 'gunner'], ['tentacle', 'tentacle'], ['jawbrute', 'finback', 'finback', 'finback']],
-  [['jawbrute', 'jawbrute', 'corsair', 'corsair'], ['drowned', 'drowned', 'drowned', 'gunner', 'gunner'], ['tentacle', 'tentacle', 'tentacle'], ['jawbrute', 'finback', 'finback', 'finback', 'finback'], ['corsair', 'corsair', 'corsair', 'corsair', 'corsair']],
+  [['corsair', 'corsair', 'corsair'], ['finback', 'finback', 'finback'], ['drowned', 'drowned', 'drowned'], ['tentacle'], ['naga', 'naga']],
+  [['corsair', 'corsair', 'corsair', 'corsair'], ['finback', 'finback', 'finback', 'corsair'], ['drowned', 'drowned', 'drowned', 'gunner'], ['tentacle', 'tentacle'], ['jawbrute', 'finback', 'finback'], ['naga', 'naga', 'naga']],
+  [['jawbrute', 'corsair', 'corsair', 'corsair'], ['finback', 'finback', 'finback', 'finback', 'finback'], ['drowned', 'drowned', 'drowned', 'gunner', 'gunner'], ['tentacle', 'tentacle'], ['jawbrute', 'finback', 'finback', 'finback'], ['naga', 'naga', 'naga']],
+  [['jawbrute', 'jawbrute', 'corsair', 'corsair'], ['drowned', 'drowned', 'drowned', 'gunner', 'gunner'], ['tentacle', 'tentacle', 'tentacle'], ['jawbrute', 'finback', 'finback', 'finback', 'finback'], ['corsair', 'corsair', 'corsair', 'corsair', 'corsair'], ['naga', 'naga', 'naga', 'naga']],
 ];
 
 /** Lay out a biome's zone in its box from the zone's random stream: a room in each of its chunks (6–9 cells wide),
@@ -499,7 +499,7 @@ function snapOpen(cave: Cave, p: Vec): Vec {
   return best;
 }
 
-/** The pirate cove's own: its tentacles' camps moved out into the shallows; the pirates' shacks behind some of their
+/** The pirate cove's own: its tentacles' and naga's camps moved out into the shallows; the pirates' shacks behind some of their
  *  camps (each takes its cell: solid), with a cannon, barrels and chests about them; jetties running out from the shore
  *  into the sea, a ship moored off it and a boat drawn up on the sand; and a heap of gold in the captain's lair. */
 function coveDressing(r: () => number, cave: Cave, camps: CampDef[], lair: Vec, cells: Map<string, Prop[]>) {
@@ -507,10 +507,11 @@ function coveDressing(r: () => number, cave: Cave, camps: CampDef[], lair: Vec, 
   const mid = (k: string) => { const [cx, cz] = k.split(',').map(Number); return { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL }; };
   const put = (p: Prop) => { const k = cellOf(p); cells.set(k, [...(cells.get(k) ?? []), p]); };
   const start = cave.start, clearOf = (p: Vec, d: number) => Math.hypot(p.x - start.x, p.z - start.z) > d && Math.hypot(p.x - lair.x, p.z - lair.z) > 10;
-  // The tentacles reach up out of the shallows: each such camp to the nearest stretch of them clear of the other camps.
+  // The tentacles reach up out of the shallows, and the naga keep to them: each such camp to the nearest stretch of
+  // them clear of the other camps.
   const shallows = [...cave.water].sort().map(mid).filter(w => clearOf(w, 26));
   for (const c of camps) {
-    if (!c.enemies.includes('tentacle')) continue;
+    if (!c.enemies.includes('tentacle') && !c.enemies.includes('naga')) continue;
     let spot: Vec | null = null, bd = Infinity;
     for (const w of shallows) { const d = Math.hypot(w.x - c.x, w.z - c.z); if (d < bd && camps.every(o => o === c || Math.hypot(o.x - w.x, o.z - w.z) > 14)) { bd = d; spot = w; } }
     if (spot) { c.x = spot.x; c.z = spot.z; }

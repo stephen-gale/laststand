@@ -78,6 +78,12 @@
 - **The Harpy** (`scripts/blender/harpy.py`): KayKit's Rogue with wings, crest, tail, ruff, feathered skirt and talons,
   her atlas repainted; flocks on the dragon peaks and a Harpy Plumes quest.
 
+## Naga (2026-12-14)
+- **The Naga** (`scripts/blender/naga.py`): KayKit's Knight with his legs, cape and helmet set aside, the hips and
+  everything above them lifted 0.4 m onto a serpent's tail (a tube on a chain of `tail_*` bones from the root, so it
+  stays on the ground; sway keyed into the five clips the game plays; the hips sink by the lift as he dies), fin crest,
+  ear and arm fins, shell pauldrons, tassets and a trident; Naga Tidewardens in the cove's shallows, a Black Pearls quest.
+
 ## Open items and ideas
 - **Pirate cove**: built (2026-12-14). Its mobs are the Pirate Kit's own characters; they could be rebuilt WoW-style in Blender later.
 - **Demon area:** needs a pack. KayKit Series 5 (about $20, CC0, so allowed in the repo once bought) has a
