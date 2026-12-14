@@ -577,6 +577,9 @@ export class View {
     for (const sh of zone(s.worldSeed).shrines) this.addShrine(sh.id, sh.x, sh.z, sh.kind);
     loop(this.player, 'Idle', 0);
     this.camPos.set(s.player.pos.x, 0, s.player.pos.z);
+    // The camera straight round behind him, the way he faces (landing in a zone: at the settlement's gate).
+    if (this.cameraMode === 'behind') { this.camYaw = this.heading = s.player.facing; this.yawVel = 0; this.turning = false; this.offT = 0; }
+    this.lastCam.set(s.player.pos.x, 0, s.player.pos.z);
   }
 
   private removeEnemy(v: EnemyView) {

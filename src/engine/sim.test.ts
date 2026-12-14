@@ -1420,3 +1420,12 @@ describe('fresh quests', () => {
     expect(lately.quests.bones).toBeGreaterThan(0);
   }, 30000); // (1,200 new games)
 });
+
+describe('landing', () => {
+  it('faces the settlement gate on landing in a wild zone', () => {
+    const s = newGame(5, zoneSeed(77, 'swamp'));
+    const z = zone(s.worldSeed), g = z.town!.gates[0].at, p = s.player;
+    const want = Math.atan2(g.x - p.pos.x, g.z - p.pos.z);
+    expect(Math.abs(Math.atan2(Math.sin(p.facing - want), Math.cos(p.facing - want)))).toBeLessThan(1e-6);
+  });
+});

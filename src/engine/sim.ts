@@ -27,6 +27,12 @@ const turnTo = (from: number, to: number, max: number) => { const d = wrap(to - 
 const alive = (e: Enemy) => e.state !== 'dead';
 const targetable = (e: Enemy) => alive(e) && e.state !== 'spawn' && e.state !== 'lying';
 
+/** The way you face on landing in a zone: out in the wild, at the settlement's gate you start by (its way out into
+ *  the zone; the camera swings round behind you); in your city, whose gates are shut, north into the town. */
+export function landFacing(z: { kind: string; town: { gates: { at: Vec }[] } | null; start: Vec }): number {
+  return z.kind !== 'town' && z.town?.gates.length ? angleOf(sub(z.town.gates[0].at, z.start)) : Math.PI;
+}
+
 export function newPlayer(at: Vec): Player {
   return { pos: { ...at }, vel: { x: 0, z: 0 }, facing: Math.PI, hp: PLAYER.hp, maxHp: PLAYER.hp, calm: 99, action: { kind: 'none' },
     auto: false, target: null, swingT: 0, offT: 0, swings: 0, next: null, shotT: 0, rapidT: 0, trapCd: 0, gcd: 0, chargeCd: 0, clapCd: 0, overpowerT: 0, invuln: 0, rage: 0, mounted: false, runT: 0, hearthT: 0 };
@@ -39,7 +45,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   const cls = build.cls ?? build.kit?.cls ?? 'knight';
   const level = Math.max(1, Math.min(MAX_LEVEL, build.level)), z = zone(worldSeed), kit = build.kit ?? kitOf({}, cls), style = build.style && stylesOf(kit, level).includes(build.style) ? build.style : 'shield', gear = gearFxOf(kit, style);
   const difficulty = DIFFICULTY[build.difficulty ?? NORMAL] ? build.difficulty ?? NORMAL : NORMAL, talents = validTalents(build.talents, level, cls);
-  const s: State = { tick: 0, seed, worldSeed, townSeed: runSeed(worldSeed), shots: [], phase: 'fight', player: newPlayer(z.start), enemies: [], nextId: 1,
+  const s: State = { tick: 0, seed, worldSeed, townSeed: runSeed(worldSeed), shots: [], phase: 'fight', player: { ...newPlayer(z.start), facing: landFacing(z) }, enemies: [], nextId: 1,
     camps: z.camps.map(c => ({ id: c.id, status: 'dormant', timer: 0 })),
     level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, loot: [], found: [],
     kills: 0, killsBy: {}, givers: [], quests: 0, boss: null, recent: { zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests) },
@@ -296,7 +302,7 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[]) {
   s.camps = z.camps.map(c => ({ id: c.id, status: 'dormant', timer: 0 }));
   s.shrines = z.shrines.map(sh => ({ id: sh.id, kind: sh.kind, used: false }));
   s.enemies = []; s.shots = []; s.boss = null; s.trap = null; s.place = null;
-  p.pos = { ...z.flight.land }; p.vel = { x: 0, z: 0 }; p.auto = false; p.target = null; p.next = null; p.hearthT = 0; p.action = { kind: 'none' };
+  p.pos = { ...z.flight.land }; p.facing = landFacing(z); p.vel = { x: 0, z: 0 }; p.auto = false; p.target = null; p.next = null; p.hearthT = 0; p.action = { kind: 'none' };
   ev.push({ type: 'flew', to, name: z.name });
 }
 
