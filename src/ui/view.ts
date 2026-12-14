@@ -562,7 +562,7 @@ export class View {
   reset(s: State) {
     // Each run has its own map: rebuild the world when the seed changes.
     if (s.worldSeed !== this.worldSeed) {
-      this.scene.remove(this.world.group);
+      this.scene.remove(this.world.group); this.world.cover.dispose();
       setTerrain(this.renderer, s.worldSeed, zone(s.worldSeed));
       this.scene.traverse(o => { const m = (o as THREE.Mesh).material; for (const x of Array.isArray(m) ? m : m ? [m] : []) x.needsUpdate = true; }); // (new hills: every shader again; setTerrain does the cached ones)
       this.world = new WorldView(this.scene, s.worldSeed);

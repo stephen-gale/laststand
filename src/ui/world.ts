@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { paintGround, grainFloor } from './ground';
+import { CoverView } from './cover';
 import { heightAt } from './terrain';
 import { CELL, CHUNKS, WORLD, cellProps, openness, zone, type Prop } from '../engine/world';
 
@@ -203,9 +204,13 @@ export class WorldView {
   readonly group = new THREE.Group();
   private chunks = new Map<string, Chunk>();
   private last = '';
+  /** The small things underfoot (cover.ts), drawn near him only. */
+  readonly cover: CoverView;
 
   constructor(scene: THREE.Scene, private seed: number) {
     scene.add(this.group);
+    this.cover = new CoverView(seed);
+    this.group.add(this.cover.group);
     const mat = new THREE.MeshStandardMaterial({ map: groundTexture(seed), roughness: 1 });
     paintGround(mat); // (painted grass and soil up close: ground.ts)
     // The ground, rolling (terrain.ts): a 2 m grid lifted here, with its normals, so the hills catch the light (its own
@@ -269,6 +274,7 @@ export class WorldView {
 
   /** Call every frame with the warrior's position: builds chunks coming into range and drops ones left behind. */
   update(x: number, z: number) {
+    this.cover.update(x, z, performance.now());
     const key = `${Math.floor(x / CHUNK)}:${Math.floor(z / CHUNK)}`;
     if (key === this.last) return;
     this.last = key;
@@ -292,7 +298,7 @@ export class WorldView {
 
   /** Build the chunks round a point and resolve once those within `near` m are ready (or after a few seconds anyway). */
   whenReady(x: number, z: number, near = 34): Promise<void> {
-    this.last = ''; this.update(x, z);
+    this.last = ''; this.update(x, z); this.cover.fill(x, z);
     const mine = [...this.chunks.entries()].filter(([k]) => { const [cx, cz] = k.split(':').map(Number); return Math.hypot((cx + 0.5) * CHUNK - x, (cz + 0.5) * CHUNK - z) < near; }).map(([, c]) => c);
     return new Promise(res => {
       const t0 = performance.now();
