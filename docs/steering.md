@@ -267,6 +267,24 @@
   `human-sand.webp`, TINTS); the firebrand is `banditmage`. Reference brief and census (98 wiki images):
   `mobs/human/` on the models branch. Scarlet Crusade, Syndicate, Bloodsail and Dalaran rows are extras.
 
+## Skeletons (2026-12-14)
+- **The bare skeleton** (`scripts/blender/skeleton.py`, the Skeleton Rattler, type `minion`): KayKit's Skeleton Minion
+  rig (every Skeletons-pack clip, the crypt's lie-on-the-floor and awaken ones too); his chibi body set aside, his skull
+  cut down (0.35 × 0.40 × 0.40, the face drawn longer) with the glowing eyes shrunk into black sockets. The rig is
+  stretched gangly in edit mode: everything from the hips up lifted 0.55, the legs stretched back to the ground (hips
+  drawn in to x 0.13), the arms × 1.4. The clips' hips keys are lowered by the lift as the hips near the floor, so the
+  lying and death poses still lie on it. New bones built with `gnollkit` (tubes and balls, 1.5 × real thickness so they
+  read): ribcage, spine, pelvis, collarbones, big hands with curled fingers, big splayed feet; rope belt and rags; a
+  rusty sword in `handslot.r`. Atlas painted from a palette; `skeleton-blue_texture.png` is the archer's colours.
+- **Role variants**, each opening `skeleton.blend` (`skelkit.py`: `open_skeleton`, `dome`, `spike`, `flap`):
+  `skeleton_warrior.py` (type `brute`: helm, horns, pauldrons, tunic, tabard, bracers, fur cuffs, boots, falchion;
+  also the Chieftain and his guards), `skeleton_mage.py` (type `skelmage`, and the Lich at 4.2 m: violet fire on the
+  skull and in the eyes, `skeleton_mage_glow`; the staff turned upright in the fist, `STAFF_TILT` 115°),
+  `skeleton_archer.py` (type `archer`: the blue atlas, a quiver; the game still hands him the crossbow prop). Weapons are
+  built in, so `enemyFigure` no longer attaches blades, axes or staffs to skeletons. Not in CHARACTERS (heads are theirs).
+  Heights: Rattler and Archer 1.91, Warrior 2.4, Mage 2.43 (its fire). Brief and census (47 wiki images):
+  `mobs/skeleton/` on the models branch. Bonecaster, warlord, berserker, labourer and bone construct rows to do.
+
 ## Open items and ideas
 - **Pirate cove**: built (2026-12-14). Its mobs are the Pirate Kit's own characters; they could be rebuilt WoW-style in Blender later.
 - **Demon area:** needs a pack. KayKit Series 5 (about $20, CC0, so allowed in the repo once bought) has a

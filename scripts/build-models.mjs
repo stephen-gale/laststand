@@ -161,12 +161,14 @@ const MODELS = {
       '1H_Melee_Attack_Stab', 'Dualwield_Melee_Attack_Chop', 'Dualwield_Melee_Attack_Slice', 'Dualwield_Melee_Attack_Stab',
       '2H_Ranged_Shoot', '2H_Ranged_Aiming', '1H_Ranged_Shoot', 'Blocking', 'Block_Hit', 'Dodge_Forward', 'Hit_A', 'Death_A', 'Cheer', 'Sit_Chair_Pose'],
   },
+  // The crypt's skeletons, rebuilt WoW-style in Blender on the Skeletons pack's rig (scripts/blender/skeleton*.py): the
+  // bare Skeleton Rattler, the armoured Skeleton Warrior (also the Chieftain and his guards), the Archer and the Mage.
   minion: {
-    src: skel('Skeleton_Minion'),
+    src: mob('skeleton'),
     clips: ['Idle_Combat', 'Running_C', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Hit_B', 'Death_C_Skeletons', 'Spawn_Ground_Skeletons', 'Skeletons_Inactive_Floor_Pose', 'Skeletons_Awaken_Floor'],
   },
   brute: {
-    src: skel('Skeleton_Warrior'),
+    src: mob('skeleton_warrior'),
     clips: ['Idle_Combat', 'Walking_D_Skeletons', '1H_Melee_Attack_Jump_Chop', 'Hit_A', 'Block_Hit', 'Death_C_Skeletons', 'Spawn_Ground_Skeletons', 'Skeletons_Inactive_Floor_Pose', 'Skeletons_Awaken_Floor', 'Taunt'],
   },
   wolf: { src: animal('Wolf'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
@@ -305,8 +307,8 @@ const MODELS = {
     src: mob('mage'), drop: ['Spellbook', 'Spellbook_open', '1H_Wand'],
     clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Spellcast_Raise', 'Spellcast_Long', 'Blocking', 'Block_Hit', 'Dodge_Forward', 'Hit_A', 'Death_A', 'Cheer'],
   },
-  archer: { src: skel('Skeleton_Rogue'), clips: ['Idle_Combat', 'Running_C', '1H_Ranged_Shoot', 'Hit_A', 'Death_C_Skeletons', 'Spawn_Ground_Skeletons', 'Skeletons_Inactive_Floor_Pose', 'Skeletons_Awaken_Floor'] },
-  skelmage: { src: skel('Skeleton_Mage'), clips: ['Idle_Combat', 'Running_C', 'Spellcast_Shoot', 'Hit_A', 'Death_C_Skeletons', 'Spawn_Ground_Skeletons', 'Skeletons_Inactive_Floor_Pose', 'Skeletons_Awaken_Floor'] },
+  archer: { src: mob('skeleton_archer'), clips: ['Idle_Combat', 'Running_C', '1H_Ranged_Shoot', 'Hit_A', 'Death_C_Skeletons', 'Spawn_Ground_Skeletons', 'Skeletons_Inactive_Floor_Pose', 'Skeletons_Awaken_Floor'] },
+  skelmage: { src: mob('skeleton_mage'), clips: ['Idle_Combat', 'Running_C', 'Spellcast_Shoot', 'Hit_A', 'Death_C_Skeletons', 'Spawn_Ground_Skeletons', 'Skeletons_Inactive_Floor_Pose', 'Skeletons_Awaken_Floor'] },
   crossbow: { src: skelAsset('Skeleton_Crossbow'), clips: [] },
   staff: { src: skelAsset('Skeleton_Staff'), clips: [] },
   arrow: { src: skelAsset('Skeleton_Arrow'), clips: [] },

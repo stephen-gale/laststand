@@ -172,7 +172,7 @@ the band's bottom up to five above it.
 
   | Where | Boss | Escort | How he fights |
   |---|---|---|---|
-  | The forest | The Chieftain | two Chieftain's Guards | the plain heavy hitter: a slow, hard axe |
+  | The forest | The Chieftain | two Chieftain's Guards | the plain heavy hitter: a giant armoured skeleton, a slow, hard falchion |
   | The cave | The Hollow King | two cave spiders | slow, with a huge, wide slam (3.2 m, a broad arc) |
   | The crypt | The Lich | two brutes | stands off about 9 m and hurls fireballs: parry them back |
   | The swamp | The Bog Tyrant | two mire snakes | a long, narrow lunge (3.6 m) |
@@ -763,8 +763,8 @@ items and levels counted before achievements came in count towards them. Defined
 | Ogre Bruiser | 720 | 34 | 1.45 s | 10 | The forest's heaviest, worth two hobgoblins: very slow, a huge, wide swing of an iron-bound maul; barely moved by knockback. Can't be interrupted |
 | Ogre Twinmage | 420 | 22 | 1.2 s | 8 | The ogres' two-headed magi, with the ogres in the last tier and at the tower: slow, keep about 10 m back and hurl fireballs. Hitting it interrupts it |
 | Cave Bat | 48 | 5 | 0.55 s | 1 | The cave's: quick and fragile, flying in flocks. Hitting it interrupts it |
-| Skeleton | 120 | 9 | 0.95 s | 2 | Rises from the ground. Hitting it interrupts its swing |
-| Brute | 390 | 24 | 1.3 s | 5 | Can't be interrupted: block, parry or charge it |
+| Skeleton Rattler | 120 | 9 | 0.95 s | 2 | The crypt's bare skeletons, a rusty sword in hand. Rise from the ground. Hitting it interrupts its swing |
+| Skeleton Warrior | 390 | 24 | 1.3 s | 5 | The crypt's heavy: a bigger skeleton in a horned helm, spiked pauldrons and a navy tabard, a leaping falchion chop. Can't be interrupted: block, parry or charge it |
 | Snowling | 60 | 5 | 0.65 s | 1 | The snowfields': a little yeti, in swarms, a bite. Hitting it interrupts it |
 | Ice Wolf | 80 | 6 | 0.7 s | 2 | The snowfields': very fast, in packs, a little tougher than the forest's. Hitting it interrupts it |
 | Frost Raider | 110 | 9 | 0.85 s | 2 | The snowfields': axe-men in war parties. Hitting it interrupts it |
