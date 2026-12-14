@@ -281,12 +281,13 @@ const JUNGLE_TIERS: EnemyType[][][] = [
 // The red canyons (the savanna: rugged rock, little growing): raptor packs hunting the canyon floors, quillback war
 // bands (tuskers, earthcallers among the later ones), harpy flocks (raiders, a stormcaller or two among them) up
 // among the crags, and Blackmane tauren (hornbreakers, a spiritcaller among the later ones, as Classic's Grimtotem), and packs of light brown
-// canyon wolves (Steve, 2026-12-14: as the Barrens' prairie wolves), more and bigger further in. (The grazers and the centaurs keep to the grassy wild plains.)
+// canyon wolves (Steve, 2026-12-14: as the Barrens' prairie wolves), and Crystalback Basilisks in twos to fours (as the basilisks of
+// the Badlands, Blasted Lands and Desolace), more and bigger further in. (The grazers and the centaurs keep to the grassy wild plains.)
 const SAVANNA_TIERS: EnemyType[][][] = [
-  [['raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar'], ['harpy', 'harpy', 'harpycaster'], ['harpy', 'harpy', 'harpy'], ['tauren', 'tauren'], ['canyonwolf', 'canyonwolf', 'canyonwolf']],
-  [['raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpycaster'], ['quilboar', 'quilboar', 'quilboar', 'quilboar'], ['tauren', 'tauren', 'taurencaster'], ['canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf']],
-  [['raptor', 'raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'earthcaller', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpycaster', 'harpycaster'], ['harpy', 'harpy', 'harpycaster', 'raptor', 'raptor'], ['tauren', 'tauren', 'tauren', 'taurencaster'], ['canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf']],
-  [['raptor', 'raptor', 'raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'quilboar', 'earthcaller', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpy', 'harpycaster', 'harpycaster'], ['harpycaster', 'harpycaster', 'harpy', 'harpy', 'harpy'], ['tauren', 'tauren', 'tauren', 'taurencaster', 'taurencaster'], ['canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf']],
+  [['raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar'], ['harpy', 'harpy', 'harpycaster'], ['harpy', 'harpy', 'harpy'], ['tauren', 'tauren'], ['canyonwolf', 'canyonwolf', 'canyonwolf'], ['basilisk', 'basilisk']],
+  [['raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpycaster'], ['quilboar', 'quilboar', 'quilboar', 'quilboar'], ['tauren', 'tauren', 'taurencaster'], ['canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf'], ['basilisk', 'basilisk', 'basilisk']],
+  [['raptor', 'raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'earthcaller', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpycaster', 'harpycaster'], ['harpy', 'harpy', 'harpycaster', 'raptor', 'raptor'], ['tauren', 'tauren', 'tauren', 'taurencaster'], ['canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf'], ['basilisk', 'basilisk', 'basilisk']],
+  [['raptor', 'raptor', 'raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'quilboar', 'earthcaller', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpy', 'harpycaster', 'harpycaster'], ['harpycaster', 'harpycaster', 'harpy', 'harpy', 'harpy'], ['tauren', 'tauren', 'tauren', 'taurencaster', 'taurencaster'], ['canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf'], ['basilisk', 'basilisk', 'basilisk', 'basilisk']],
 ];
 
 // Moonwood (Steve, 2026-12-14: a zone of its own for the night elves, after WoW's Ashenvale and Darkshore): Nightwood

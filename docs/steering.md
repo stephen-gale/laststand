@@ -576,6 +576,19 @@
   Types `worgen` (Grimhowl Ripper, two-claw rake) and `worgencaster` (Grimhowl Nightcaller, 'shadow' shots), 2.45 m.
 - Briefs and census: `mobs/worg/` and `mobs/worgen/reference-brief.md` on the models branch; sheets in project files `worgen/`.
 
+## Basilisks (2026-12-14)
+- **Crystalback Basilisk** (`scripts/blender/basilisk.py`): Quaternius's Easy Enemy spider rig and its five clips kept
+  (renamed `Basilisk_Idle/_Walk/_Attack/_Hit/_Death`), its mesh set aside (`removed-original-parts`). Three leg pairs
+  (`FrontLeg`, `MidBackLeg`, `BackLeg`) are each turned about the hip to splay like a lizard's, moved along the body and
+  shrunk toward the ground (edit-bone transforms, so the clips pose them the same, only shorter); `MidFrontLeg` carries
+  nothing. New bones `Neck`, `Skull`, `Jaw` and `Tail1..5` off `Body`, keyed into every clip (breathing, a swaying tail,
+  a rear-back-and-snap bite landing at frame 9 of 18, a flinch, a slump). The spider's Body moves are scaled by 0.3; in the
+  hit and the death the legs hold the idle stance (the spider's flung and curled legs read as stilts) and in death the
+  body sinks onto its belly instead of flipping over. Swept parts subdivided once; crystals, teeth and claws faceted.
+  About 15,200 triangles, one 1024 px atlas painted in-script (scales, shell spots, crystals) plus `basilisk_glow` eyes.
+  Red-brown and orange atlases (`basilisk-variant-a/b`) on the models branch, unwired. Brief and census:
+  `mobs/basilisk/reference-brief.md` on the models branch. Extra: matriarch.
+
 ## Snapjaws (2026-12-14)
 - `scripts/blender/turtle.py <Wolf.gltf> <out>`: the bear's method on Quaternius's wolf rig, all twelve clips kept: the
   neck bent low (Torso3 -8, Neck1 -40, Neck2 -18, Head +46 to level it) and the tail tucked down, baked into the rest; the
