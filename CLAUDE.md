@@ -31,6 +31,8 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
   made by `python3 scripts/make-icon.py` (the knight charging down a rise at a goblin camp in the forest, `art/icon-scene.png` rendered by `scripts/render-icon-scene.py`, with the quest's gold sword top right), so the app icon and home match, and `public/sw.js` (offline, cache
   first then refresh). Bump `VERSION` in `public/sw.js` when adding or removing files in `public/`; `npm run shot`
   checks it's still installable.
+- Every wild zone, and any new one, needs **at least 3 landmarks** (Steve): set pieces in `ZONE_MARKS` (`src/engine/landmarks.ts`,
+  models by `scripts/blender/lm_*.py`); `src/engine/landmarks.test.ts` fails if a zone has fewer or they don't fit.
 - What's saved where (browser keys, the run in progress, the GitHub `saves` branch): `docs/saving.md`. Bump `RUN_VERSION`
   in `src/ui/runSave.ts` when the engine's `State` changes shape.
 - Uses UK English.

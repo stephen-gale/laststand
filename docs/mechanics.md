@@ -334,8 +334,8 @@ the band's bottom up to five above it.
   - **Ruined farmstead** (12 m): the house fallen in, a well, broken fencing, a barrow, sacks and barrels. Goblins, then an
     orc warband (grunts, a doomcaller and a wolf), 3 to 5.
   - **Standing stones** (11 m): a ring of tall rocks, open front and back. A wolf den, 3 to 6 wolves.
-- **The wild zones' landmarks** (`src/engine/landmarks.ts`, models by `scripts/blender/lm_*.py`): each wild zone but the
-  desert and red canyons has one or two, placed (with a random stream of their own, so the rest of the zone lays out as
+- **The wild zones' landmarks** (`src/engine/landmarks.ts`, models by `scripts/blender/lm_*.py`): every wild zone has at
+  least three (Steve's rule, new zones too; `landmarks.test.ts` checks each fits on every layout), placed (with a random stream of their own, so the rest of the zone lays out as
   before) behind a camp at least 40 m from the flight point, on ground with room for it (shallows allowed only for the
   sunken temple), clear of the lair, the shrines, the other camps and each other. A camp of the landmark's own people is
   chosen if one has room, any other if not; the camp keeps its mobs. The landmark faces its camp and the flight point;
@@ -352,6 +352,15 @@ the band's bottom up to five above it.
     and graves (9 m; skeletons). **Swamp:** a sunken temple, columns, a great stone face, murloc huts (10 m; murlocs or
     mirefins). **Snowfields:** a wrecked gnomish machine, its rotor and cogs in the snow (9 m; leper gnomes).
     **Jungle:** a troll ziggurat with a tiki shrine, tikis and torches by the stair (12 m; trolls).
+  - **More of them (three or more to a zone):** an ember altar of basalt teeth (peaks; cinder golems); a naga shrine
+    with a stone serpent over a glowing pool (cove, shallows allowed; naga) and a pirate lookout on stilts (corsairs);
+    a hedge witch's hut on stilts (haunted; witches); a furbolg den in a great hollow stump (Moonwood; furbolgs) and a
+    spiders' web nest (Moonwood's lurkers; the cave's spiders, among rocks); a great beast's bones and a wolf den
+    (plains); a grove of giant glowing mushrooms (cave; mushnubs); a bone pit (crypt; ghouls) and a ritual circle of
+    rune stones (bonecallers); a wasps' hive in a dead tree and a fisher's stilt hut (swamp); a raiders' longhouse and a
+    yeti's cave (snowfields); a dinosaur nest of eggs and a tribal hut (jungle); a colossal statue buried in the sand,
+    a bandit camp of striped awnings round a fire and a sand troll altar (desert); a harpy roost on a crag, a Blackmane
+    great totem and a quillback bramble den (red canyons).
   - The peaks also scatter obsidian spires and basalt columns as scenery, and the cove driftwood, seaweed and crab pots.
 - Mountains ring the world's edge (not the south, behind the camera) and the areas' outer walls, leaving gaps where
   the trails come through. The forest is oaks, birches and pines (with the odd dead tree, mossy stump or fallen log) where
