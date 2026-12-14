@@ -77,6 +77,7 @@ through it for the next room and a quarter of your health back. Death restarts f
 
 | Room | Enemies |
 |---|---|
+| 2026-12-14 | Naga: a male melee (Tidewarden) and a female caster (Tidecaller) are enough for now; the census's other roles (myrmidon, priestess, screamer, slaver, lords and ladies) stay on the mob list for later |
 | 1 | 4 goblins |
 | 2 | 2 skeleton minions, 3 goblins |
 | 3 | 1 brute, 2 minions |
