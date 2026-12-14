@@ -116,7 +116,7 @@ me = body.data
 mats = {i: m.name for i, m in enumerate(me.materials)}
 
 # ---- 3. Parts: verts with weights and a mask (part, gradient, back) each --------------------------------------------
-SKIN, LEG, HOOF, MANE, TUSK, NOSE, NOSTRIL, EAR, EYE, MOUTH, TOOTH = range(11)
+SKIN, LEG, HOOF, MANE, TUSK, NOSE, NOSTRIL, EAR, EYE, MOUTH, TOOTH, EYEW, SNOUT = range(13)
 class Part:
     def __init__(self, name): self.name, self.verts, self.faces, self.w, self.m = name, [], [], [], []
     def add(self, verts, faces, w, m):
@@ -132,9 +132,13 @@ class Part:
         m.materials.append(mat)
         at = m.color_attributes.new('mask', 'FLOAT_COLOR', 'CORNER')
         for p in m.polygons:
+            # One part per face (the commonest of its corners): a part id blended across a face would paint the ids
+            # between in stripes.
+            ids = [self.m[m.loops[li].vertex_index][0] for li in p.loop_indices]
+            pf = max(set(ids), key=ids.count)
             for li in p.loop_indices:
                 pid, g, dz = self.m[m.loops[li].vertex_index]
-                at.data[li].color = (pid / 15, g, dz, 1)
+                at.data[li].color = (pf / 15, g, dz, 1)
         ob.modifiers.new('Armature', 'ARMATURE').object = rig
         return ob
 
@@ -197,9 +201,10 @@ HK = 1.32
 ORG = H0 + V(0, 0.55, -0.3)
 def hp(s, x, z): return ORG + (FWD * s + SIDE * x + UP * z) * HK
 NS = 16
-SK = [  # s along, half width, height above the axis, depth below it
-    (-0.95, 0.5, 0.6, 0.55), (-0.5, 0.82, 1.02, 0.86), (-0.2, 0.78, 0.92, 0.78), (0.2, 0.66, 0.74, 0.66), (0.6, 0.56, 0.60, 0.56),
-    (1.0, 0.44, 0.46, 0.44), (1.4, 0.35, 0.35, 0.34), (1.75, 0.30, 0.29, 0.29), (1.92, 0.29, 0.28, 0.28)]
+MZ = -0.14  # the mouth line, below the head's axis
+SK = [  # s along, half width, height above the axis, depth below it (the jowls deep, the snout narrow and flat beneath)
+    (-0.95, 0.5, 0.6, 0.55), (-0.5, 0.84, 1.02, 0.9), (-0.15, 0.88, 0.96, 0.92), (0.25, 0.74, 0.8, 0.8), (0.55, 0.52, 0.56, 0.5),
+    (0.85, 0.4, 0.43, 0.4), (1.3, 0.35, 0.37, 0.4), (1.72, 0.32, 0.34, 0.4)]
 def ring_pt(s, w, top, bot, th):
     c, sn = math.cos(th), math.sin(th)
     x = w * math.copysign(abs(c) ** 0.75, c)
@@ -210,47 +215,94 @@ def skull(s):
         if a[0] <= s <= b[0]:
             f = (s - a[0]) / (b[0] - a[0]); return tuple(a[i] + (b[i] - a[i]) * f for i in (1, 2, 3))
     return SK[-1][1:] if s > 0 else SK[0][1:]
+def flat(s):  # how far the underside is cut flat at the mouth line (none at the jowls, all along the snout)
+    return max(0.0, min(1.0, (s - 0.3) / 0.25))
+def upper_pt(s, th):
+    w, top, bot = skull(s); x, z = ring_pt(s, w, top, bot, th)
+    f = flat(s)
+    if z < MZ and f > 0:
+        z = z + (MZ - 0.02 * math.sin(th) - z) * f; x *= 1 - 0.08 * f * (-math.sin(th))
+    return x, z
 hd = Part('Boar_Head')
 WH = {'Head': 1.0}
+SNOUT0 = 0.75
 rings, ws, ms = [], [], []
-for s, w, top, bot in SK:
+SS = sorted({round(x, 3) for x in list(np.arange(-0.95, 1.72, 0.14)) + [1.72]})
+for s in SS:
+    w, top, bot = skull(s)
     r = []; mm = []
     for k in range(NS):
         th = 2 * math.pi * k / NS
-        x, z = ring_pt(s, w, top, bot, th)
-        mouth = s > 0.55 and -0.5 < math.sin(th) < -0.1 and abs(math.cos(th)) > 0.6
-        if mouth and abs(math.sin(th) + 0.38) < 0.1: x *= 0.86  # a crease along the mouth
-        r.append(hp(s, x, z)); mm.append((MOUTH, 0, 0) if mouth and s > 0.9 else (SKIN, 0, max(0.0, math.sin(th))))
+        x, z = upper_pt(s, th)
+        r.append(hp(s, x, z))
+        if flat(s) > 0.5 and z < MZ + 0.03 and s > 0.6: mm.append((MOUTH, 0, 0))  # the palate, seen when the jaw drops
+        elif s > SNOUT0: mm.append((SNOUT, min(1.0, (s - SNOUT0) / 0.97), 0))
+        else: mm.append((SKIN, 0, max(0.0, math.sin(th))))
     rings.append(r); ws.append({'Head': 0.3, 'Neck3': 0.7} if s < -0.7 else {'Head': 0.6, 'Neck3': 0.4} if s < -0.3 else WH); ms.append(mm)
 n0 = len(hd.verts)
 loft(hd, rings, ws, (SKIN, 0, 0), cap0=True, cap1=False)
 for i, mm in enumerate(ms):
     for k in range(NS): hd.m[n0 + i * NS + k] = mm[k]
-# The nose: a flared pink disc on the end of the snout, two dark nostrils in it.
+# The nose: an oval pink disc on the end of the snout, two dark nostrils in it.
 s1 = SK[-1][0]
 disc = []
-for ds, f in ((0.0, 1.0), (0.04, 1.16), (0.1, 1.12)):
-    disc.append([hp(s1 + ds, *ring_pt(0, 0.29 * f, 0.28 * f, 0.28 * f, 2 * math.pi * k / NS)) for k in range(NS)])
+for ds, f in ((0.0, 1.0), (0.03, 1.06), (0.08, 1.0)):
+    disc.append([hp(s1 + ds, *ring_pt(0, 0.3 * f, 0.31 * f, 0.26 * f, 2 * math.pi * k / NS)) + UP * 0.02 for k in range(NS)])
 loft(hd, disc, WH, (NOSE, 0.5, 0), cap0=False, cap1=True)
 for sx in (1, -1):
-    ball(hd, hp(s1 + 0.1, sx * 0.11, 0.0), V(0.06, 0.035, 0.08), WH, (NOSTRIL, 0, 0), rings=4, sides=6)
-# Eyes, small and dark, under a heavy brow.
+    ball(hd, hp(s1 + 0.09, sx * 0.11, 0.02), V(0.06, 0.035, 0.075), WH, (NOSTRIL, 0, 0), rings=4, sides=6)
+# The lower jaw, hanging open: a scoop with gums on top, hinged under the jowls.
+HINGE = hp(0.3, 0, MZ)
+JAW_OPEN = Matrix.Rotation(math.radians(20), 3, SIDE)  # (the front swung down)
+def jaw(p): return HINGE + JAW_OPEN @ (p - HINGE)
+JW = [(0.3, 0.6, 0.4), (0.6, 0.42, 0.36), (0.95, 0.33, 0.3), (1.25, 0.29, 0.25), (1.48, 0.25, 0.19), (1.6, 0.17, 0.1)]
+jrings, jms = [], []
+for s, w, d in JW:
+    r = []; mm = []
+    for k in range(NS):
+        th = 2 * math.pi * k / NS; c, sn = math.cos(th), math.sin(th)
+        x = w * math.copysign(abs(c) ** 0.7, c)
+        z = 0.03 * sn if sn > 0 else d * sn
+        r.append(jaw(hp(s, x, MZ - 0.01 + z))); mm.append((MOUTH, 0, 0) if sn > 0.3 else (SNOUT, 0.25, 0) if s > SNOUT0 else (SKIN, 0.3, 0))
+    jrings.append(r); jms.append(mm)
+n0 = len(hd.verts)
+loft(hd, jrings, WH, (SKIN, 0, 0))
+for i, mm in enumerate(jms):
+    for k in range(NS): hd.m[n0 + i * NS + k] = mm[k]
+# Teeth: a row down each side of the upper lip, and up from the lower.
 for sx in (1, -1):
-    s = 0.62; w, top, bot = skull(s)
-    x, z = ring_pt(s, w, top, bot, math.radians(38)); e = hp(s, sx * x * 0.98, z)
-    ball(hd, e, 0.088, WH, (EYE, 0, 0), rings=4, sides=8)
-# Ears: pointed, set back on the skull, cocked up and out.
+    for s in (0.75, 0.95, 1.15, 1.35):
+        w = skull(s)[0] * 0.84
+        b = hp(s, sx * w, MZ + 0.02); horn(hd, [b, b - UP * 0.12], [0.035, 0.0], WH, TOOTH, sides=4)
+    for s in (0.7, 0.9, 1.1, 1.35):
+        w = next(j[1] for j in JW if j[0] >= s) * 0.82
+        b = jaw(hp(s, sx * w, MZ - 0.01)); horn(hd, [b, b + JAW_OPEN @ UP * 0.1], [0.032, 0.0], WH, TOOTH, sides=4)
+# Tusks: the great pair from the sides of the lower jaw, past the lip, curving out, up and back; a small pair from the upper lip.
 for sx in (1, -1):
-    w, top, bot = skull(-0.05); x, z = ring_pt(-0.05, w, top, bot, math.radians(62))
-    root = hp(-0.05, sx * x * 0.9, z * 0.9)
-    leaf(hd, root, UP * 1.0 + SIDE * sx * 0.7 - FWD * 0.45, FWD, 0.75, 0.42, 0.1, WH, EAR)
-# Tusks: the great pair from the corners of the lower jaw, curving out, up and back; a small pair in front.
+    b0 = hp(1.15, sx * 0.3, MZ - 0.08)
+    j0 = jaw(b0)  # (rooted in the dropped jaw, sweeping up past the lip towards the eye)
+    pts = [j0, j0 + SIDE * sx * 0.12 + UP * 0.36 + FWD * 0.04, j0 + SIDE * sx * 0.24 + UP * 0.74 - FWD * 0.08, j0 + SIDE * sx * 0.28 + UP * 1.0 - FWD * 0.3]
+    horn(hd, pts, [0.14, 0.12, 0.08, 0.0], WH, TUSK, sides=8)
+    b = hp(1.5, sx * 0.3, MZ + 0.04)
+    horn(hd, [b, b + SIDE * sx * 0.08 + UP * 0.1 + FWD * 0.04, b + SIDE * sx * 0.12 + UP * 0.26 - FWD * 0.04], [0.055, 0.04, 0.0], WH, TUSK, sides=6)
+# Eyes, set high and back above the jowls: pale, a dark pupil, under a heavy scowling brow.
 for sx in (1, -1):
-    b = hp(1.25, sx * 0.3, -0.2)
-    horn(hd, [b, b + SIDE * sx * 0.12 + UP * 0.26 + FWD * 0.08, b + SIDE * sx * 0.24 + UP * 0.56 + FWD * 0.02, b + SIDE * sx * 0.28 + UP * 0.8 - FWD * 0.18],
-         [0.11, 0.095, 0.065, 0.0], WH, TUSK, sides=7)
-    b = hp(1.7, sx * 0.25, -0.17)
-    horn(hd, [b, b + SIDE * sx * 0.05 + UP * 0.13, b + SIDE * sx * 0.07 + UP * 0.25 - FWD * 0.04], [0.05, 0.035, 0.0], WH, TUSK, sides=6)
+    s = 0.22; w, top, bot = skull(s)
+    x, z = ring_pt(s, w, top, bot, math.radians(42)); e = hp(s, sx * x * 0.97, z)
+    out = (SIDE * sx * x + UP * z).normalized()
+    ball(hd, e, 0.1, WH, (EYEW, 0, 0), rings=5, sides=8)
+    ball(hd, e + out * 0.075 + FWD * 0.03, 0.05, WH, (EYE, 0, 0), rings=4, sides=6)
+    brow = []
+    for ss, r, lift in ((-0.08, 0.07, 0.06), (0.15, 0.1, 0.1), (0.38, 0.09, 0.03), (0.6, 0.05, -0.04)):
+        w2, top2, bot2 = skull(ss); x2, z2 = ring_pt(ss, w2, top2, bot2, math.radians(52))
+        c = hp(ss, sx * x2 * 0.98, z2 + lift)
+        brow.append([c + SIDE * sx * r * math.cos(a) + UP * r * 0.7 * math.sin(a) for a in [2 * math.pi * k / 6 for k in range(6)]])
+    loft(hd, brow, WH, (SKIN, 0, 1.0))
+# Ears: big and pointed, set back on the skull, cocked up and out.
+for sx in (1, -1):
+    w, top, bot = skull(-0.25); x, z = ring_pt(-0.25, w, top, bot, math.radians(66))
+    root = hp(-0.25, sx * x * 0.9, z * 0.9)
+    leaf(hd, root, UP * 1.0 + SIDE * sx * 0.75 - FWD * 0.4, FWD, 0.92, 0.52, 0.11, WH, EAR)
 hd_ob = hd.build(mat)
 
 # ---- 5. Mane, fringe and tufts --------------------------------------------------------------------------------------
@@ -390,7 +442,6 @@ tex.image = aoimg; scene.cycles.samples = 48
 bpy.ops.object.bake(type='AO')
 rig.data.pose_position = 'POSE'
 M = np.array(mimg.pixels[:], dtype=np.float32).reshape(RES, RES, 4)
-if os.environ.get("DEBUG"): np.save("/tmp/boar_M.npy", M)
 SP = np.array(simg.pixels[:], dtype=np.float32).reshape(RES, RES, 4)[..., 0]
 AO = np.array(aoimg.pixels[:], dtype=np.float32).reshape(RES, RES, 4)[..., 0]
 def box(x, r=4):
@@ -403,17 +454,17 @@ AO = box(AO)
 def rgb(*c): return np.array(c, dtype=np.float32) / 255
 PALETTES = {
     # The old world's mottled boars: pale grey-white, darker grey blotches, a greyer back, a black crest and tufts.
-    'boar': dict(skin=rgb(200, 192, 180), skin_d=rgb(140, 132, 124), belly=rgb(226, 220, 206), spot=rgb(118, 110, 102),
+    'boar': dict(snout=rgb(190, 160, 158), skin=rgb(200, 192, 180), skin_d=rgb(140, 132, 124), belly=rgb(226, 220, 206), spot=rgb(118, 110, 102),
                  leg_d=rgb(96, 90, 86), mane=rgb(26, 28, 36), mane_t=rgb(62, 68, 86), spots=1.0),
     # The crag boars': blue-black all over, the crest black.
-    'boar-variant-a': dict(skin=rgb(58, 62, 78), skin_d=rgb(34, 36, 48), belly=rgb(88, 90, 104), spot=rgb(40, 42, 54),
+    'boar-variant-a': dict(snout=rgb(120, 96, 110), skin=rgb(58, 62, 78), skin_d=rgb(34, 36, 48), belly=rgb(88, 90, 104), spot=rgb(40, 42, 54),
                            leg_d=rgb(22, 22, 28), mane=rgb(16, 16, 22), mane_t=rgb(70, 74, 92), spots=0.3),
     # The goretusks': tawny orange, a darker back, a crest dark plum.
-    'boar-variant-b': dict(skin=rgb(214, 150, 70), skin_d=rgb(164, 96, 44), belly=rgb(240, 206, 140), spot=rgb(150, 86, 40),
+    'boar-variant-b': dict(snout=rgb(196, 130, 110), skin=rgb(214, 150, 70), skin_d=rgb(164, 96, 44), belly=rgb(240, 206, 140), spot=rgb(150, 86, 40),
                            leg_d=rgb(90, 52, 30), mane=rgb(46, 28, 36), mane_t=rgb(120, 72, 80), spots=0.5),
 }
 COMMON = dict(hoof=rgb(26, 24, 26), tusk=rgb(244, 236, 212), tusk_d=rgb(170, 150, 118), nose=rgb(226, 150, 160), nose_d=rgb(176, 104, 118),
-              nostril=rgb(60, 24, 32), ear=rgb(230, 156, 164), eye=rgb(30, 14, 12), mouth=rgb(92, 56, 58), tooth=rgb(240, 232, 210))
+              nostril=rgb(60, 24, 32), ear=rgb(230, 156, 164), eye=rgb(20, 12, 10), mouth=rgb(150, 52, 64), eyew=rgb(220, 206, 170), tooth=rgb(240, 232, 210))
 rng = np.random.default_rng(3)
 def blotch(cells, amt):
     g = rng.random((cells + 1, cells + 1)).astype(np.float32)
@@ -444,6 +495,8 @@ def paint(P):
     col = np.where(sel(EYE), P['eye'] * np.ones_like(col), col)
     col = np.where(sel(MOUTH), P['mouth'] * np.ones_like(col), col)
     col = np.where(sel(TOOTH), P['tooth'] * np.ones_like(col), col)
+    col = np.where(sel(EYEW), P['eyew'] * np.ones_like(col), col)
+    col = np.where(sel(SNOUT), mix(mix(P['skin'], P['spot'], spot * P['spots'] * 0.5), P['snout'], np.clip(g, 0, 1) ** 1.4 * 0.75) * BL, col)
     return np.clip(col * ao, 0, 1)
 def save(col, path):
     from PIL import Image
