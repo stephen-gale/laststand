@@ -424,6 +424,20 @@
 - Census (45 wiki images) and brief: `mobs/spider/` on the models branch. Tarantula, venomspitter, broodmother and
   mist creeper rows are extras.
 
+## Raptors (2026-12-14)
+- **Dune Raptor** (red canyons) and **Velociraptor** (jungle) are one model, `scripts/blender/raptor.py`, on
+  Quaternius's Velociraptor (Animated Dinosaurs, `dinosaurs/Blends/Velociraptor.blend` on the models branch: the
+  .blend, not the FBX-converted glb, whose bones are broken). The pack's mesh sits under a 3.5x parent-inverse: the
+  script bakes it into the mesh first so verts and bones agree. Stood up (Body -14°, Neck -12°, Head +24°, Tail1 +10°,
+  applied as rest with the leg IK kept); the pack's head cut away and a new one built in the Head bone's frame
+  (`hp(s, x, z)`, scaled by HK), lower jaw on a new `Jaw` bone (+X opens it) keyed into every clip; a Hit clip added.
+  Clips renamed Idle, Walk, Run, Jump, Bite, Death, Hit.
+- Texture: masks (part id, gradient/belly, stripes from a Wave texture on object coordinates) and occlusion baked in
+  Cycles, palettes painted on them in numpy, saved at 512 px in 96 flat colours (lossless webp went from 330 KB to
+  85 KB). Palettes: `raptor` (violet), `raptor-jungle` (TINTS for the velociraptor), variants a (blood red) and b
+  (orange, teal stripes) on the models branch. Eyes are `raptor_glow`, untextured, so a tint leaves them alone.
+- Brief and census: `mobs/raptor/reference-brief.md` on the models branch. Extra: the matriarch (elite).
+
 ## Open items and ideas
 - **Pirate cove**: built (2026-12-14). Its mobs are the Pirate Kit's own characters; they could be rebuilt WoW-style in Blender later.
 - **Demon area:** needs a pack. KayKit Series 5 (about $20, CC0, so allowed in the repo once bought) has a

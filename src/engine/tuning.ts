@@ -269,14 +269,14 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   raider: { hp: 110, radius: 0.42, speed: 3.4, windup: 0.85, active: 0.08, recover: 0.5, cooldown: 1.1, reach: 1.4, damage: 9, arc: 1.6, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.35, clipAttack: 'SwordSlash', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
   yeti: { hp: 380, radius: 0.65, speed: 2.2, windup: 1.25, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 1.9, damage: 22, arc: 1.4, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: 'Punch', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.86 },
   // The forest's orcs (warriors with their wolves; a heavy cleaver swing), and its wild beasts on their own: stags
-  // (a slow, hard antler charge that can't be stopped) and foxes (quick, weak). The desert's raptors (fast biters, in
+  // (a slow, hard antler charge that can't be stopped) and foxes (quick, weak). The red canyons' raptors (fast biters, in
   // packs). The cave's oozes (spiked, in clusters) and mushnubs (little fungi; the grown ones heavy). The swamp's oozes
   // and mirefins (fishmen in shoals). The crypt's ghosts (drifting, a cold touch) and wraiths (flying skulls, a hard
   // butt that can't be stopped).
   orc: { hp: 170, radius: 0.5, speed: 3.0, windup: 0.95, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 1.6, damage: 13, arc: 1.6, poise: false, knockScale: 0.9, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   stag: { hp: 190, radius: 0.6, speed: 4.2, windup: 1.05, active: 0.1, recover: 0.6, cooldown: 1.5, reach: 1.8, damage: 15, arc: 1.2, poise: true, knockScale: 0.5, spawn: 0.5, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.8 },
   fox: { hp: 50, radius: 0.4, speed: 4.6, windup: 0.6, active: 0.08, recover: 0.45, cooldown: 0.9, reach: 1.15, damage: 4, arc: 1.4, poise: false, knockScale: 1.5, spawn: 0.5, hurt: 0.3, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
-  raptor: { hp: 90, radius: 0.5, speed: 4.6, windup: 0.65, active: 0.08, recover: 0.45, cooldown: 1.0, reach: 1.4, damage: 7, arc: 1.4, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.3, clipAttack: 'Punch', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.86 },
+  raptor: { hp: 90, radius: 0.5, speed: 4.6, windup: 0.65, active: 0.08, recover: 0.45, cooldown: 1.0, reach: 1.4, damage: 7, arc: 1.4, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.4, clipTo: 0.83 },
   ooze: { hp: 75, radius: 0.5, speed: 2.8, windup: 0.75, active: 0.08, recover: 0.5, cooldown: 1.1, reach: 1.2, damage: 6, arc: 1.4, poise: false, knockScale: 1.3, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite_Front', clipFrom: 0, clipImpact: 0.25, clipTo: 0.4 },
   spikeooze: { hp: 110, radius: 0.5, speed: 2.8, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 1.3, damage: 9, arc: 1.4, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite_Front', clipFrom: 0, clipImpact: 0.25, clipTo: 0.4 },
   mushnub: { hp: 55, radius: 0.45, speed: 3.3, windup: 0.65, active: 0.08, recover: 0.45, cooldown: 1.0, reach: 1.2, damage: 5, arc: 1.4, poise: false, knockScale: 1.4, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite_Front', clipFrom: 0, clipImpact: 0.25, clipTo: 0.4 },
@@ -382,7 +382,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // packs, a snapping lunge) and the tyrannosaur (the heavy: a slow, huge bite that can't be stopped). Plant-eaters,
   // that leave you be until one of their herd is attacked: parasaurolophus (light, quick), triceratops (a hard horn
   // butt), stegosaurus (a wide sweep of the spiked tail) and apatosaurus (enormous and slow, a crushing stamp).
-  velociraptor: { hp: 95, radius: 0.45, speed: 4.8, windup: 0.65, active: 0.08, recover: 0.45, cooldown: 1.0, reach: 1.4, damage: 7, arc: 1.4, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.3, clipAttack: 'Velociraptor_Attack', clipFrom: 0.05, clipImpact: 0.4, clipTo: 0.83 },
+  velociraptor: { hp: 95, radius: 0.45, speed: 4.8, windup: 0.65, active: 0.08, recover: 0.45, cooldown: 1.0, reach: 1.4, damage: 7, arc: 1.4, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.4, clipTo: 0.83 },
   trex: { hp: 540, radius: 0.95, speed: 3.3, windup: 1.3, active: 0.12, recover: 0.85, cooldown: 2.0, reach: 2.6, damage: 28, arc: 1.4, poise: true, knockScale: 0.2, spawn: 0.6, hurt: 0.2, clipAttack: 'TRex_Attack', clipFrom: 0.1, clipImpact: 0.6, clipTo: 1.17 },
   parasaurolophus: { hp: 110, radius: 0.55, speed: 4.2, windup: 0.85, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 1.5, damage: 8, arc: 1.4, poise: false, knockScale: 1.0, spawn: 0.5, hurt: 0.3, clipAttack: 'Parasaurolophus_Attack', clipFrom: 0.05, clipImpact: 0.42, clipTo: 0.83 },
   triceratops: { hp: 340, radius: 0.8, speed: 3.7, windup: 1.15, active: 0.1, recover: 0.75, cooldown: 1.7, reach: 2.2, damage: 20, arc: 1.2, poise: true, knockScale: 0.3, spawn: 0.5, hurt: 0.25, clipAttack: 'Triceratops_Attack', clipFrom: 0, clipImpact: 0.4, clipTo: 0.75 },
