@@ -108,6 +108,7 @@ the band's bottom up to five above it.
   | Ooze Samples | collect | 10 ooze samples | oozes (the swamp's or the cave's) | 60% | 260 |
   | Candle Stubs | collect | 10 candle stubs | the cave's kobolds (diggers and rockcallers) | 60% | 260 |
   | Mushnub Caps | collect | 10 mushnub caps | the cave's mushnubs (either kind) | 60% | 260 |
+  | Troll Tusks | collect | 10 troll tusks | trolls (the jungle's Vinefang, the forest's Mossjaw, the desert's Dustmane) | 55% | 260 |
   | Murloc Fins | collect | 10 murloc fins | the swamp's murlocs (shorerunners and tideseers) | 55% | 260 |
   | Mirefin Scales | collect | 10 mirefin scales | the swamp's mirefins | 55% | 260 |
   | Ectoplasm | collect | 8 ectoplasm | the crypt's ghosts and wraiths | 60% | 260 |
@@ -269,7 +270,8 @@ the band's bottom up to five above it.
   (but the town's) has **two or three camps** (three in two chunks in five, and in every dead end) round its node,
   14–21 m out and at least 17 m apart, each down a short bending trail of its own. What a camp holds depends on how far
   the chunk is from the start along the paths: goblins, woodland bandits, foxes, wolves and stags near the start, then
-  hobgoblins and orc warbands (orcs with the wolves they keep), then ogres (an ogre takes the place of two hobgoblins).
+  hobgoblins and orc warbands (orcs with the wolves they keep), then ogres (an ogre takes the place of two hobgoblins), and from the second tier on, Mossjaw troll war bands
+  (headhunters and axe throwers).
   Wild beasts keep to their own packs (wolf packs, stag herds, foxes), never mixed in with goblins or bandits. Shrines go in four forest chunks
   without a landmark, by the node, on the side away from its camps.
 - **Landmarks:** four forest chunks (not the town's or the ruins') each have one, a kind to each, as one of their
@@ -319,7 +321,7 @@ the band's bottom up to five above it.
   chests and weapon stands, and torches. Snowlings, ice wolves, frost raiders and yetis.
 - **The desert**: open sand under a hard sun and a pale dusty haze, walled by sandstone boulders and cacti (low rocks
   and dry grass on the side facing the camera, tall cacti and big boulders to the north), with dry grass, small cacti,
-  bleached bones and pebbles, the bandits' crates, barrels and weapon stands, and braziers. Bandits, pricklings, thornhulks and raptor packs. **The swamp**: walled by jungle (low
+  bleached bones and pebbles, the bandits' crates, barrels and weapon stands, and braziers. Bandits, pricklings, thornhulks, raptor packs and, from the second tier on, Dustmane troll war parties (headhunters with a hexer or two). **The swamp**: walled by jungle (low
   berry bushes and reeds on the side facing the camera, bamboo and bushes at the sides, palms and tall bamboo to the
   north), with shallow pools of murky water you can wade through (never by the passages or round a camp), reeds round
   the water, grass, flowers, vines and mushrooms on the mud, now and then a cauldron or pots, and glowing toadstools; a dim green haze under a dull sky.
@@ -352,7 +354,7 @@ the band's bottom up to five above it.
   is Captain Redgale. Its music is the desert's for now.
 - **The jungle** (rooms and tunnels, as the cave): a mossy floor in a steamy green shade, walled by palms, bamboo,
   willows and bushes, with flowers, ferns, mushrooms, vines, skull totems and pots, and torches. Tribesmen's war
-  parties, shrikebills, armabees and monkrooses; and **dinosaurs** (Quaternius's animated dinosaurs): herds of
+  parties, Vinefang troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses; and **dinosaurs** (Quaternius's animated dinosaurs): herds of
   plant-eaters that leave you be until one is hit (parasaurolophus and triceratops near the flight point, stegosauruses
   further in, apatosauruses deepest), velociraptor packs, and deep in, a tyrannosaur hunting with raptors.
 - Inside each, laid out afresh each run: a **room in each of its four chunks** (6–9 cells wide, 5–8 deep), joined by
@@ -770,6 +772,13 @@ items and levels counted before achievements came in count towards them. Defined
 | Wild Bull | 380 | 22 | 1.2 s | 5 | The wild plains' heavy: fast, a heavy charge. Can't be interrupted |
 | Woolhorn | 110 | 8 | 0.85 s | 2 | The wild plains': shaggy grazers, in herds. Hitting it interrupts it |
 | Armabee | 90 | 7 | 0.7 s | 2 | The jungle's: armoured bees, quick, in swarms. Hitting it interrupts it |
+| Vinefang Headhunter | 140 | 12 | 0.9 s | 3 | The jungle's trolls: lanky, hunched and tusked, sky-blue with a red crest, in war bands of three to six; a long spear that reaches 2.2 m. Hitting it interrupts it |
+| Vinefang Axe Thrower | 110 | 12 | 0.9 s | 3 | In the Vinefang war bands: keeps about 8 m away and hurls spinning axes. Hitting it interrupts it |
+| Vinefang Witch Doctor | 110 | 15 | 1.05 s | 3 | In the later Vinefang war bands: a carved mask and a grass skirt; keeps about 9 m away and casts bolts of green hex from a staff with a shrunken head. Hitting it interrupts it |
+| Mossjaw Headhunter | 150 | 13 | 0.9 s | 3 | The forest's trolls (green, an orange crest), further from the start: the Vinefang headhunter, a little tougher. Hitting it interrupts it |
+| Mossjaw Axe Thrower | 120 | 13 | 0.9 s | 3 | With the Mossjaw headhunters: hurls spinning axes from about 8 m. Hitting it interrupts it |
+| Dustmane Headhunter | 150 | 13 | 0.85 s | 3 | The desert's trolls (sand-pale, a blue-black crest), further from the flight point: quicker spears. Hitting it interrupts it |
+| Dustmane Hexer | 120 | 16 | 1.05 s | 3 | With the Dustmane headhunters: casts bolts of green hex from about 9 m. Hitting it interrupts it |
 | Jungle Tribesman | 130 | 10 | 0.85 s | 2 | The jungle's: spearmen in war parties. Hitting it interrupts it |
 | Monkroose | 370 | 22 | 1.25 s | 5 | The jungle's heavy: a big, wide swipe. Can't be interrupted |
 | Shrikebill | 60 | 5 | 0.6 s | 1 | The jungle's: quick, fragile pecking birds, in flocks. Hitting it interrupts it |

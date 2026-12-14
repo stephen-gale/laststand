@@ -189,7 +189,8 @@ export type EnemyType = 'goblin' | 'minion' | 'brute' | 'chieftain' | 'archer' |
   | 'snowling' | 'icewolf' | 'raider' | 'yeti' | 'sporeking' | 'lich' | 'bogtyrant' | 'sandreaver' | 'rimefiend'
   | 'orc' | 'stag' | 'fox' | 'raptor' | 'ooze' | 'spikeooze' | 'mushnub' | 'mushbrute' | 'mirefin' | 'ghost' | 'wraith'
   | 'whelp' | 'drake' | 'golemling' | 'golem' | 'witch' | 'bull' | 'strider' | 'armabee' | 'tribal' | 'monkroose' | 'birb' | 'wyrm' | 'hag' | 'thunderhoof' | 'witchdoctor'
-  | 'harpy' | 'drakonid' | 'velociraptor' | 'trex' | 'triceratops' | 'stegosaurus' | 'parasaurolophus' | 'apatosaurus' | 'corsair' | 'finback' | 'jawbrute' | 'drowned' | 'gunner' | 'tentacle' | 'redgale' | 'naga' | 'kobold' | 'murloc' | 'tideseer' | 'nagacaster' | 'rockcaller' | 'harpycaster' | 'drakonidcaster';
+  | 'harpy' | 'drakonid' | 'velociraptor' | 'trex' | 'triceratops' | 'stegosaurus' | 'parasaurolophus' | 'apatosaurus' | 'corsair' | 'finback' | 'jawbrute' | 'drowned' | 'gunner' | 'tentacle' | 'redgale' | 'naga' | 'kobold' | 'murloc' | 'tideseer' | 'nagacaster' | 'rockcaller' | 'harpycaster' | 'drakonidcaster'
+  | 'troll' | 'trollaxe' | 'trollhexer' | 'foresttroll' | 'foresttrollaxe' | 'sandtroll' | 'sandtrollhexer';
 
 /** Wild animals that leave you be until you attack them (or one of their camp): foxes, stags and woolhorns, and the
  *  jungle's plant-eating dinosaurs. The others (wolves, bulls, raptors, the tyrannosaur and the rest) come for you as
@@ -210,7 +211,7 @@ export interface EnemyDef {
    *  pushed; you go to it. */
   rooted?: boolean;
   /** Ranged enemies keep their distance and shoot: a projectile of this kind, speed (m/s) and preferred range (m). */
-  ranged?: { shot: 'bolt' | 'fireball' | 'waterbolt' | 'rock' | 'lightning'; speed: number; range: number };
+  ranged?: { shot: 'bolt' | 'fireball' | 'waterbolt' | 'rock' | 'lightning' | 'axe' | 'hex'; speed: number; range: number };
 }
 
 export const ENEMIES: Record<EnemyType, EnemyDef> = {
@@ -327,6 +328,18 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   bull: { hp: 380, radius: 0.7, speed: 3.8, windup: 1.2, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.2, damage: 22, arc: 1.2, poise: true, knockScale: 0.3, spawn: 0.5, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
   strider: { hp: 110, radius: 0.5, speed: 3.6, windup: 0.85, active: 0.08, recover: 0.5, cooldown: 1.1, reach: 1.4, damage: 8, arc: 1.4, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.3, clipAttack: 'Headbutt', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   armabee: { hp: 90, radius: 0.45, speed: 4.2, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.3, damage: 7, arc: 1.4, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.3, clipAttack: 'Headbutt', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  // The trolls (scripts/blender/troll.py): lanky and hunched, tusked, crested; three tribes (the jungle's Vinefang,
+  // sky-blue; the forest's Mossjaw, green; the desert's Dustmane, sand-pale) and three roles. Headhunters jab with a
+  // long spear from further off than most (2.2 m), axe throwers keep about 8 m back and hurl spinning axes, witch
+  // doctors keep back and cast bolts of green hex. The tribes are the same troll in other colours, a little tougher
+  // further from the jungle's damp (the forest's) and in the desert's heat (the sand's).
+  troll: { hp: 140, radius: 0.48, speed: 3.6, windup: 0.9, active: 0.08, recover: 0.6, cooldown: 1.3, reach: 2.2, damage: 12, arc: 0.9, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.35, clipAttack: '2H_Melee_Attack_Stab', clipFrom: 0.15, clipImpact: 0.45, clipTo: 0.95 },
+  trollaxe: { hp: 110, radius: 0.48, speed: 3.4, windup: 0.9, active: 0.05, recover: 0.6, cooldown: 1.9, reach: 1.2, damage: 12, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.35, clipAttack: 'Throw', clipFrom: 0.1, clipImpact: 0.55, clipTo: 0.95, ranged: { shot: 'axe', speed: 11, range: 8 } },
+  trollhexer: { hp: 110, radius: 0.48, speed: 3.0, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 15, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'hex', speed: 9, range: 9 } },
+  foresttroll: { hp: 150, radius: 0.48, speed: 3.6, windup: 0.9, active: 0.08, recover: 0.6, cooldown: 1.3, reach: 2.2, damage: 13, arc: 0.9, poise: false, knockScale: 0.95, spawn: 0.5, hurt: 0.35, clipAttack: '2H_Melee_Attack_Stab', clipFrom: 0.15, clipImpact: 0.45, clipTo: 0.95 },
+  foresttrollaxe: { hp: 120, radius: 0.48, speed: 3.4, windup: 0.9, active: 0.05, recover: 0.6, cooldown: 1.9, reach: 1.2, damage: 13, arc: 1, poise: false, knockScale: 0.95, spawn: 0.5, hurt: 0.35, clipAttack: 'Throw', clipFrom: 0.1, clipImpact: 0.55, clipTo: 0.95, ranged: { shot: 'axe', speed: 11, range: 8 } },
+  sandtroll: { hp: 150, radius: 0.48, speed: 3.8, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 2.2, damage: 13, arc: 0.9, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.35, clipAttack: '2H_Melee_Attack_Stab', clipFrom: 0.15, clipImpact: 0.45, clipTo: 0.95 },
+  sandtrollhexer: { hp: 120, radius: 0.48, speed: 3.0, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 16, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'hex', speed: 9, range: 9 } },
   tribal: { hp: 130, radius: 0.45, speed: 3.4, windup: 0.85, active: 0.08, recover: 0.5, cooldown: 1.1, reach: 1.6, damage: 10, arc: 1.4, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.35, clipAttack: 'Weapon', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.86 },
   monkroose: { hp: 370, radius: 0.65, speed: 2.6, windup: 1.25, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.0, damage: 22, arc: 1.8, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: 'Weapon', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.86 },
   birb: { hp: 60, radius: 0.4, speed: 4.6, windup: 0.6, active: 0.08, recover: 0.45, cooldown: 0.9, reach: 1.2, damage: 5, arc: 1.4, poise: false, knockScale: 1.5, spawn: 0.5, hurt: 0.3, clipAttack: 'Weapon', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.86 },
@@ -361,7 +374,7 @@ export const CIRCLE_DIST = 2.8;
 export const ENEMY_NAMES: Record<EnemyType, string> = { rat: 'Rat', spider: 'Cave Spider', wasp: 'Marsh Wasp', snake: 'Mire Snake', frog: 'Bog Frog', zombie: 'Zombie', bandit: 'Dune Bandit', woodbandit: 'Woodland Bandit', ogre: 'Ogre', bat: 'Cave Bat', prickling: 'Prickling', thornhulk: 'Thornhulk', goblin: 'Goblin', minion: 'Skeleton', brute: 'Brute', chieftain: 'Chieftain', guard: 'Chieftain\'s Guard', wolf: 'Wolf', hobgoblin: 'Hobgoblin', archer: 'Skeleton Archer', skelmage: 'Skeleton Mage',
   snowling: 'Snowling', icewolf: 'Ice Wolf', raider: 'Frost Raider', yeti: 'Yeti', sporeking: 'The Hollow King', lich: 'The Lich', bogtyrant: 'The Bog Tyrant', sandreaver: 'The Sand Reaver', rimefiend: 'The Rime Fiend',
   orc: 'Orc Warrior', stag: 'Stag', fox: 'Fox', raptor: 'Dune Raptor', ooze: 'Bog Ooze', spikeooze: 'Spiked Ooze', mushnub: 'Mushnub', mushbrute: 'Grown Mushnub', mirefin: 'Mirefin', ghost: 'Ghost', wraith: 'Wraith',
-  whelp: 'Dragon Whelp', drake: 'Drake', golemling: 'Cinderling', golem: 'Cinder Golem', witch: 'Hedge Witch', bull: 'Wild Bull', strider: 'Woolhorn', armabee: 'Armabee', tribal: 'Jungle Tribesman', monkroose: 'Monkroose', birb: 'Shrikebill',
+  whelp: 'Dragon Whelp', drake: 'Drake', golemling: 'Cinderling', golem: 'Cinder Golem', witch: 'Hedge Witch', bull: 'Wild Bull', strider: 'Woolhorn', armabee: 'Armabee', tribal: 'Jungle Tribesman', troll: 'Vinefang Headhunter', trollaxe: 'Vinefang Axe Thrower', trollhexer: 'Vinefang Witch Doctor', foresttroll: 'Mossjaw Headhunter', foresttrollaxe: 'Mossjaw Axe Thrower', sandtroll: 'Dustmane Headhunter', sandtrollhexer: 'Dustmane Hexer', monkroose: 'Monkroose', birb: 'Shrikebill',
   wyrm: 'The Ember Wyrm', hag: 'The Hollow Hag', thunderhoof: 'Old Thunderhoof', witchdoctor: 'The Witch Doctor', harpy: 'Harpy Raider', naga: 'Naga Tidewarden', nagacaster: 'Naga Tidecaller', kobold: 'Kobold Digger', murloc: 'Murloc Shorerunner', tideseer: 'Murloc Tideseer', rockcaller: 'Kobold Rockcaller', harpycaster: 'Harpy Stormcaller', drakonid: 'Drakonid Broodguard', drakonidcaster: 'Drakonid Flamecaller',
   velociraptor: 'Velociraptor', trex: 'Tyrannosaur', triceratops: 'Triceratops', stegosaurus: 'Stegosaurus', parasaurolophus: 'Parasaurolophus', apatosaurus: 'Apatosaurus',
   corsair: 'Corsair', finback: 'Finback', jawbrute: 'Reef Brute', drowned: 'Drowned Sailor', gunner: 'Headless Gunner', tentacle: 'Sea Tentacle', redgale: 'Captain Redgale' };
@@ -380,7 +393,7 @@ export const isBoss = (t: EnemyType) => Object.values(BOSSES).some(b => b.boss =
 /** How much slower a slowed enemy does everything. */
 export const SLOWED = 0.55;
 /** The enemies with a weapon in hand: they can parry your blows (every enemy can dodge). */
-export const ARMED: EnemyType[] = ['goblin', 'minion', 'brute', 'chieftain', 'guard', 'bandit', 'woodbandit', 'ogre', 'raider', 'hobgoblin', 'sandreaver', 'zombie', 'orc', 'mirefin', 'tribal', 'witchdoctor', 'corsair', 'finback', 'jawbrute', 'drowned', 'redgale', 'naga', 'kobold', 'drakonid', 'murloc'];
+export const ARMED: EnemyType[] = ['goblin', 'minion', 'brute', 'chieftain', 'guard', 'bandit', 'woodbandit', 'ogre', 'raider', 'hobgoblin', 'sandreaver', 'zombie', 'orc', 'mirefin', 'tribal', 'witchdoctor', 'corsair', 'finback', 'jawbrute', 'drowned', 'redgale', 'naga', 'kobold', 'drakonid', 'murloc', 'troll', 'foresttroll', 'sandtroll'];
 
 /** Projectiles: how fast a reflected shot flies back, and how hard it hits. */
 export const SHOT = { reflectSpeed: 20, reflectDamage: 2.5, radius: 0.35, life: 3 };

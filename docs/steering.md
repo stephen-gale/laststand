@@ -143,6 +143,23 @@
   and tips, a crown of tall plumes, a glowing charm and sparks at her hands (`_glow`); ranged, a new `lightning` shot.
   Reference brief: `mobs/harpy_caster/` on the models branch. The harpy's slayer, ambusher and matriarch are still to do.
 
+## Troll (2026-12-14)
+- **One script, three roles** (`scripts/blender/troll.py`): KayKit's Barbarian rig and clips (his belt, strap and
+  bracers kept as the troll's harness; head, hat, cape, shield and axes set aside). Shared slim body with a narrower
+  torso and thinner limbs, then lankier: the arms' bones stretched (upper 1.32, lower 1.36) and the hands 1.4×, made
+  the rest pose (bones' inherit_scale off while posing); hunched like the kobold. His own head (no `ground_head`): a
+  loft with a hooked nose, a jutting jaw with tusks, horn-like ears, a mohawk of thick locks, war paint. One body
+  writes troll.glb (spear), trollaxe.glb (throwing axe, axes on the back) and trollhexer.glb (mask, grass skirt, staff,
+  `troll_glow` charm). Spear and staff are tilted in the fist (50° and 115° about the hand slot's X) so they're held up,
+  not trailing, in KayKit's clips.
+- **Tribes are palettes**: troll.py paints the atlas three times; build-models writes `troll-forest.webp` and
+  `troll-sand.webp` beside the models (`tints` on the troll entry) and `TINTS` in `src/ui/models.ts` makes
+  foresttroll / foresttrollaxe / sandtroll / sandtrollhexer from the jungle models with the atlas swapped. New tribe =
+  a palette in TRIBES, a tint entry, and its EnemyTypes.
+- New shot kinds: `axe` (the axe prop tumbling) and `hex` (a green bolt).
+- Reference brief and the census sheet: `mobs/troll/` on the models branch. Still to do (mobs.csv): shadow hunter,
+  berserker, warrior, blood drinker, shadowcaster, scout, wolf rider.
+
 ## Murloc (2026-12-14)
 - **The Murloc Shorerunner** (`scripts/blender/murloc.py`): KayKit's Rogue rig and clips with every one of her meshes
   set aside; the whole body is new geometry weighted to her bones (a frog-fish head with a cheek-to-cheek mouth of

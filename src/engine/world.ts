@@ -130,14 +130,15 @@ const KEEP_ZONES = 4;
 let lastSeed = -1, lastZone: Zone | null = null;
 
 /** What camps hold, by how far along the zone they are (0 near the start, 1 by the ruins). The forest has its goblins,
- *  woodland bandits, hobgoblins and ogres; orc warbands with the wolves they keep; and its wild beasts on their own
+ *  woodland bandits, hobgoblins and ogres; orc warbands with the wolves they keep; Mossjaw troll war bands (headhunters and
+ *  axe throwers) further in; and its wild beasts on their own
  *  (wolf packs, stag herds, foxes), never mixed in with the goblins. */
 // (Woodland bandits in gangs; an ogre counts as two hobgoblins.)
 const TIERS: EnemyType[][][] = [
   [['goblin', 'goblin', 'goblin'], ['fox', 'fox', 'fox'], ['wolf', 'wolf', 'wolf'], ['woodbandit', 'woodbandit', 'woodbandit'], ['stag', 'stag']],
-  [['wolf', 'wolf', 'wolf'], ['goblin', 'goblin', 'goblin', 'goblin'], ['hobgoblin', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit'], ['orc', 'orc', 'wolf'], ['stag', 'stag', 'fox']],
-  [['hobgoblin', 'goblin', 'goblin', 'goblin'], ['goblin', 'goblin', 'goblin', 'goblin', 'goblin'], ['ogre', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit'], ['wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'wolf', 'wolf'], ['stag', 'stag', 'stag']],
-  [['hobgoblin', 'hobgoblin', 'goblin', 'goblin'], ['ogre', 'goblin', 'goblin', 'goblin'], ['ogre', 'hobgoblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'woodbandit'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orc', 'wolf', 'wolf'], ['stag', 'stag', 'stag', 'wolf', 'wolf']],
+  [['wolf', 'wolf', 'wolf'], ['goblin', 'goblin', 'goblin', 'goblin'], ['hobgoblin', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit'], ['orc', 'orc', 'wolf'], ['stag', 'stag', 'fox'], ['foresttroll', 'foresttroll', 'foresttrollaxe']],
+  [['hobgoblin', 'goblin', 'goblin', 'goblin'], ['goblin', 'goblin', 'goblin', 'goblin', 'goblin'], ['ogre', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit'], ['wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'wolf', 'wolf'], ['stag', 'stag', 'stag'], ['foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe']],
+  [['hobgoblin', 'hobgoblin', 'goblin', 'goblin'], ['ogre', 'goblin', 'goblin', 'goblin'], ['ogre', 'hobgoblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'woodbandit'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orc', 'wolf', 'wolf'], ['stag', 'stag', 'stag', 'wolf', 'wolf'], ['foresttroll', 'foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe']],
 ];
 // The landmarks' camps: the mill's bandits, the tower's ogres (and the goblins that serve them), the farmstead's
 // squatters (goblins, then an orc warband), and the wolves that den in the stones.
@@ -223,12 +224,13 @@ const SNOW_TIERS: EnemyType[][][] = [
   [['yeti', 'raider', 'raider', 'raider'], ['icewolf', 'icewolf', 'icewolf', 'icewolf', 'raider'], ['snowling', 'snowling', 'snowling', 'snowling', 'snowling', 'yeti']],
   [['yeti', 'yeti', 'raider', 'raider'], ['yeti', 'icewolf', 'icewolf', 'icewolf'], ['raider', 'raider', 'raider', 'raider', 'raider']],
 ];
-// The desert: bandit gangs, pricklings among the cacti, thornhulks and raptor packs.
+// The desert: bandit gangs, pricklings among the cacti, thornhulks and raptor packs, and further in, Dustmane troll
+// war parties (headhunters with a hexer or two).
 const DESERT_TIERS: EnemyType[][][] = [
   [['bandit', 'bandit', 'bandit'], ['prickling', 'prickling', 'prickling', 'prickling'], ['raptor', 'raptor', 'raptor']],
-  [['bandit', 'bandit', 'bandit', 'bandit'], ['thornhulk', 'prickling', 'prickling', 'prickling'], ['raptor', 'raptor', 'raptor', 'raptor'], ['bandit', 'bandit', 'bandit', 'prickling']],
-  [['thornhulk', 'bandit', 'bandit', 'bandit'], ['prickling', 'prickling', 'prickling', 'prickling', 'prickling', 'thornhulk'], ['raptor', 'raptor', 'raptor', 'raptor', 'raptor'], ['bandit', 'bandit', 'bandit', 'bandit', 'bandit']],
-  [['thornhulk', 'thornhulk', 'prickling', 'prickling'], ['thornhulk', 'bandit', 'bandit', 'bandit', 'bandit'], ['raptor', 'raptor', 'raptor', 'raptor', 'raptor', 'thornhulk'], ['bandit', 'bandit', 'bandit', 'bandit', 'prickling', 'prickling']],
+  [['bandit', 'bandit', 'bandit', 'bandit'], ['thornhulk', 'prickling', 'prickling', 'prickling'], ['raptor', 'raptor', 'raptor', 'raptor'], ['bandit', 'bandit', 'bandit', 'prickling'], ['sandtroll', 'sandtroll', 'sandtrollhexer']],
+  [['thornhulk', 'bandit', 'bandit', 'bandit'], ['prickling', 'prickling', 'prickling', 'prickling', 'prickling', 'thornhulk'], ['raptor', 'raptor', 'raptor', 'raptor', 'raptor'], ['bandit', 'bandit', 'bandit', 'bandit', 'bandit'], ['sandtroll', 'sandtroll', 'sandtroll', 'sandtrollhexer']],
+  [['thornhulk', 'thornhulk', 'prickling', 'prickling'], ['thornhulk', 'bandit', 'bandit', 'bandit', 'bandit'], ['raptor', 'raptor', 'raptor', 'raptor', 'raptor', 'thornhulk'], ['bandit', 'bandit', 'bandit', 'bandit', 'prickling', 'prickling'], ['sandtroll', 'sandtroll', 'sandtroll', 'sandtrollhexer', 'sandtrollhexer']],
 ];
 
 // The dragon peaks: whelps, drakes and cinder golems among the lava, drakonid broodguards with the drakes further
@@ -253,14 +255,14 @@ const PLAINS_TIERS: EnemyType[][][] = [
   [['bull', 'strider', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['bull', 'bull'], ['stag', 'stag', 'stag', 'stag']],
   [['bull', 'bull', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['bull', 'bull', 'bull'], ['stag', 'stag', 'stag', 'stag', 'stag']],
 ];
-// The jungle: tribesmen's war parties, shrikebills, armabees and monkrooses, and its dinosaurs: herds of plant-eaters
+// The jungle: tribesmen's war parties, Vinefang troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses, and its dinosaurs: herds of plant-eaters
 // that leave you be (parasaurolophus, triceratops, stegosaurus, and apatosaurus further in), velociraptor packs, and
 // deep in, tyrannosaurs hunting with them.
 const JUNGLE_TIERS: EnemyType[][][] = [
-  [['tribal', 'tribal', 'tribal'], ['birb', 'birb', 'birb', 'birb'], ['armabee', 'armabee', 'armabee'], ['parasaurolophus', 'parasaurolophus', 'parasaurolophus'], ['velociraptor', 'velociraptor', 'velociraptor']],
-  [['tribal', 'tribal', 'tribal', 'tribal'], ['birb', 'birb', 'birb', 'birb', 'birb'], ['monkroose', 'birb', 'birb'], ['armabee', 'armabee', 'armabee', 'armabee'], ['triceratops', 'triceratops'], ['velociraptor', 'velociraptor', 'velociraptor', 'velociraptor'], ['parasaurolophus', 'parasaurolophus', 'parasaurolophus', 'parasaurolophus']],
-  [['monkroose', 'tribal', 'tribal', 'tribal'], ['armabee', 'armabee', 'armabee', 'armabee', 'armabee'], ['tribal', 'tribal', 'tribal', 'tribal', 'tribal'], ['monkroose', 'birb', 'birb', 'birb'], ['stegosaurus', 'stegosaurus'], ['trex', 'velociraptor', 'velociraptor'], ['triceratops', 'triceratops', 'triceratops'], ['velociraptor', 'velociraptor', 'velociraptor', 'velociraptor', 'velociraptor']],
-  [['monkroose', 'monkroose', 'tribal', 'tribal'], ['tribal', 'tribal', 'tribal', 'tribal', 'tribal', 'tribal'], ['monkroose', 'armabee', 'armabee', 'armabee', 'armabee'], ['apatosaurus', 'apatosaurus'], ['trex', 'velociraptor', 'velociraptor', 'velociraptor'], ['stegosaurus', 'stegosaurus', 'stegosaurus']],
+  [['tribal', 'tribal', 'tribal'], ['birb', 'birb', 'birb', 'birb'], ['armabee', 'armabee', 'armabee'], ['parasaurolophus', 'parasaurolophus', 'parasaurolophus'], ['velociraptor', 'velociraptor', 'velociraptor'], ['troll', 'troll', 'trollaxe']],
+  [['tribal', 'tribal', 'tribal', 'tribal'], ['birb', 'birb', 'birb', 'birb', 'birb'], ['monkroose', 'birb', 'birb'], ['armabee', 'armabee', 'armabee', 'armabee'], ['triceratops', 'triceratops'], ['velociraptor', 'velociraptor', 'velociraptor', 'velociraptor'], ['parasaurolophus', 'parasaurolophus', 'parasaurolophus', 'parasaurolophus'], ['troll', 'troll', 'trollaxe', 'trollhexer']],
+  [['monkroose', 'tribal', 'tribal', 'tribal'], ['armabee', 'armabee', 'armabee', 'armabee', 'armabee'], ['tribal', 'tribal', 'tribal', 'tribal', 'tribal'], ['monkroose', 'birb', 'birb', 'birb'], ['stegosaurus', 'stegosaurus'], ['trex', 'velociraptor', 'velociraptor'], ['triceratops', 'triceratops', 'triceratops'], ['velociraptor', 'velociraptor', 'velociraptor', 'velociraptor', 'velociraptor'], ['troll', 'troll', 'trollaxe', 'trollaxe', 'trollhexer']],
+  [['monkroose', 'monkroose', 'tribal', 'tribal'], ['tribal', 'tribal', 'tribal', 'tribal', 'tribal', 'tribal'], ['monkroose', 'armabee', 'armabee', 'armabee', 'armabee'], ['apatosaurus', 'apatosaurus'], ['trex', 'velociraptor', 'velociraptor', 'velociraptor'], ['stegosaurus', 'stegosaurus', 'stegosaurus'], ['troll', 'troll', 'troll', 'trollaxe', 'trollhexer', 'trollhexer']],
 ];
 
 // The pirate cove: corsair crews and finback gangs (a reef brute leading the later ones), the drowned (sailors and

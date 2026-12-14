@@ -263,6 +263,13 @@ const MODELS = {
   // run on naga.blend); its orbs glow (a material whose name ends _glow).
   // The harpies' casters: the Harpy in storm violet with a crown of plumes and glowing sparks (scripts/blender/harpy_caster.py,
   // run on harpy.blend; the sparks and charm a material whose name ends _glow).
+  // The trolls: KayKit's Barbarian rig and clips, lanky and hunched, a troll's head of their own (scripts/blender/troll.py,
+  // which writes all three roles from one body): the headhunter with a spear, the axe thrower, the witch doctor with a
+  // mask and a staff whose charm glows. One atlas for all three; the forest and sand tribes' atlases are written beside
+  // the models as webp and swapped in by the game (TINTS in src/ui/models.ts).
+  troll: { src: mob('troll'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Stab', 'Hit_A', 'Death_A'], tints: ['troll-forest', 'troll-sand'] },
+  trollaxe: { src: `${process.env.MOBS ?? 'mobs'}/troll/trollaxe.glb`, clips: ['Idle', 'Running_A', 'Throw', 'Hit_A', 'Death_A'] },
+  trollhexer: { src: `${process.env.MOBS ?? 'mobs'}/troll/trollhexer.glb`, clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   harpycaster: { src: mob('harpycaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   nagacaster: { src: mob('nagacaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // The jungle's dinosaurs. They come out of FBX2glTF part metal and near black: matte, and coloured afresh by their
@@ -389,5 +396,13 @@ for (const [key, m] of Object.entries(MODELS)) {
   await io.write(out, doc);
   const size = statSync(out).size; total += size;
   console.log(key.padEnd(8), `${(size / 1024).toFixed(0)} KB`.padStart(7), kept.map(a => a.getName()).join(' '));
+  // A tribe's palette: the same model's atlas painted in other colours (<mob dir>/<name>_texture.png), as the game's
+  // texture would be (512 px webp), swapped in for its material's map.
+  for (const t of m.tints ?? []) {
+    const png = m.src.replace(/[^/]+$/, `${t}_texture.png`), to = `public/models/${t}.webp`;
+    await sharp(png).resize(512, 512).webp({ lossless: true }).toFile(to);
+    total += statSync(to).size;
+    console.log(t.padEnd(8), `${(statSync(to).size / 1024).toFixed(0)} KB`.padStart(7), 'tint');
+  }
 }
 console.log('total', `${(total / 1024).toFixed(0)} KB`);
