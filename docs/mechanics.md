@@ -107,6 +107,7 @@ the band's bottom up to five above it.
   | Raptor Claws | collect | 10 raptor claws | the desert's raptors | 55% | 260 |
   | Ooze Samples | collect | 10 ooze samples | oozes (the swamp's or the cave's) | 60% | 260 |
   | Candle Stubs | collect | 10 candle stubs | the cave's kobolds (diggers and rockcallers) | 60% | 260 |
+  | Gnoll Manes | collect | 10 mane tufts | Gloomwood's gnolls (scavengers, spirithowlers and maulers) | 55% | 260 |
   | Mushnub Caps | collect | 10 mushnub caps | the cave's mushnubs (either kind) | 60% | 260 |
   | Murloc Fins | collect | 10 murloc fins | the swamp's murlocs (shorerunners and tideseers) | 55% | 260 |
   | Mirefin Scales | collect | 10 mirefin scales | the swamp's mirefins | 55% | 260 |
@@ -268,8 +269,9 @@ the band's bottom up to five above it.
 - **Camps:** the ruins sit in the forest chunk furthest from the start, with a camp inside; every other forest chunk
   (but the town's) has **two or three camps** (three in two chunks in five, and in every dead end) round its node,
   14–21 m out and at least 17 m apart, each down a short bending trail of its own. What a camp holds depends on how far
-  the chunk is from the start along the paths: goblins, woodland bandits, foxes, wolves and stags near the start, then
-  hobgoblins and orc warbands (orcs with the wolves they keep), then ogres (an ogre takes the place of two hobgoblins).
+  the chunk is from the start along the paths: goblins, woodland bandits, gnoll scavengers, foxes, wolves and stags near
+  the start, then hobgoblins, orc warbands (orcs with the wolves they keep) and gnoll packs with a spirithowler, then
+  ogres (an ogre takes the place of two hobgoblins) and gnoll packs led by a mauler.
   Wild beasts keep to their own packs (wolf packs, stag herds, foxes), never mixed in with goblins or bandits. Shrines go in four forest chunks
   without a landmark, by the node, on the side away from its camps.
 - **Landmarks:** four forest chunks (not the town's or the ruins') each have one, a kind to each, as one of their
@@ -368,7 +370,7 @@ the band's bottom up to five above it.
   the passages in.
 - **The cave** is the goblins' mine gone to the vermin: rock walls, ore, stone and old timber, lanterns on the walls, crates, barrels, chains and the odd anvil; rats (in swarms), cave spiders, bats (in flocks), spiked oozes and mushnubs (with a grown one now and then), kobold diggers in gangs of three to six (rockcallers among the later ones), with goblins and hobgoblins in some rooms. **The crypt** is dressed
   stone: tiled floor, stone walls, pillars, coffins, bones, skulls and candles, iron cages and candle stands; the dead (skeletons, skeleton archers,
-  skeleton mages, skeleton brutes, zombies, ghosts and wraiths). The forest keeps woodland things (goblins, orcs, wolves, stags, hobgoblins).
+  skeleton mages, skeleton brutes, zombies, ghosts and wraiths). The forest keeps woodland things (goblins, gnolls, orcs, wolves, stags, hobgoblins).
 - **The crypt's dead lie on the floor** (skeletons as heaps of bones, zombies where they fell; its ghosts and wraiths drift about instead) until you come within **9.5 m** of one, then the whole
   camp gets up (**1.5 s**, up to 0.45 s apart) before fighting. Lying or getting up, they can't be hit.
 - **A boss** waits in his lair on his own ground for his quest: the forest's in the ruins, each area's in its far room.
@@ -709,7 +711,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Exploration | Fly to each of the 11 wild zones, and to all of them; use 10 and 100 shrines |
 | Quests | Hand in 1, 10, 25, 50, 100 and 250 quests; a quest for every zone |
 | Bosses | Defeat each of the 11 bosses, all of them, 10 and 50 bosses |
-| Slayer | Defeat 100, 1,000, 5,000 and 10,000 enemies; 100 of each family (beasts, vermin, goblins and kobolds, bandits and raiders, undead, monsters, elementals and oozes, sea folk, dragonkin, dinosaurs); one of every kind of foe |
+| Slayer | Defeat 100, 1,000, 5,000 and 10,000 enemies; 100 of each family (beasts, vermin, goblins and kobolds, bandits and raiders, undead, monsters, elementals and oozes, sea folk, dragonkin, gnolls, dinosaurs); one of every kind of foe |
 | Combat | 100 and 1,000 critical hits; dodge 100 and 1,000 blows; deal 100,000 and 1,000,000 damage; clear 10, 100 and 500 camps |
 | Loot | Pick up 10, 100 and 500 items; 1, 10 and 50 rare (blue) items; wear blue armour in all six armour slots |
 
@@ -746,6 +748,9 @@ items and levels counted before achievements came in count towards them. Defined
 | Frost Raider | 110 | 9 | 0.85 s | 2 | The snowfields': axe-men in war parties. Hitting it interrupts it |
 | Yeti | 380 | 22 | 1.25 s | 5 | The snowfields' heavy: a slow, crushing punch. Can't be interrupted |
 | Orc Warrior | 170 | 13 | 0.95 s | 3 | The forest's: skull-helmed warriors with a cleaver, with the wolves they keep (the farmstead's squatters later on). Hitting it interrupts it |
+| Gnoll Scavenger | 110 | 10 | 0.85 s | 2 | The forest's: hunched hyena-men with a crude cleaver, in packs of their own; an overhead chop (1.5 m). Hitting it interrupts it |
+| Gnoll Spirithowler | 95 | 13 | 1 s | 3 | The gnolls' shamans, in the later packs: hooded and feathered, keep about 9 m back and call down bolts of lightning. Hitting it interrupts it |
+| Gnoll Mauler | 280 | 19 | 1.15 s | 5 | The gnolls' brutes, leading the later packs: bigger, in spiked iron, a two-handed maul brought down hard (2 m). Can't be interrupted |
 | Stag | 190 | 15 | 1.05 s | 4 | The forest's wild beasts, in herds of their own: fast, a hard antler charge. Can't be interrupted |
 | Fox | 50 | 4 | 0.6 s | 1 | The forest's: quick and weak, in skulks of their own near the start. Hitting it interrupts it |
 | Dune Raptor | 90 | 7 | 0.65 s | 2 | The desert's: very fast biters, in packs. Hitting it interrupts it |

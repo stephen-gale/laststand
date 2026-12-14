@@ -155,6 +155,21 @@
 - Reference brief: `mobs/murloc/reference-brief.md` on the models branch. Still to do: the netter (nets that root)
   and a murloc king/elite.
 
+## Gnoll (2026-12-14)
+- **The Gnoll Scavenger** (`scripts/blender/gnoll.py`): KayKit's Barbarian (his strap, big buckled belt and bracers
+  kept; head, hat, cape and weapons set aside), slimmed with `slim_body` (S3), paws and forearms grown
+  (`gnollkit.grow`), then a hyena's head of his own (no `ground_head`; not in CHARACTERS), a mohawk mane running down
+  over a spotted hump, a short tail, ragged rags and a cleaver; hunched deep (spine 30°, chest 34°, head −62°) as the
+  rest pose, so the hump rises over his head as in the Classic screenshots. Shared builders in
+  `scripts/blender/gnollkit.py`; it remembers the upright bone matrices on the rig (`keep_rest`), so the variants
+  design parts upright and `Part.build(carry=True)` carries them through the hunch.
+- **Gnoll Spirithowler** (`gnoll_mystic.py`, on gnoll.blend): hood, feathers, shoulder skulls, long robe, staff with a
+  storm orb (`gnoll_mystic_glow`); ranged, the `lightning` shot. **Gnoll Mauler** (`gnoll_brute.py`): spiked pauldrons
+  and collar, belly plate, two-handed maul (`2H_Melee_Attack_Chop`), drawn bigger, poise. Gnoll packs in Gloomwood
+  (scavengers near the start, then with a spirithowler, then led by a mauler); a Gnoll Manes quest; a Pack Breaker
+  achievement family. Alpha (elite), poacher (skirmisher) and runt rows still to do. Brief, census and sources:
+  `mobs/gnoll/` on the models branch.
+
 ## Open items and ideas
 - **Pirate cove**: built (2026-12-14). Its mobs are the Pirate Kit's own characters; they could be rebuilt WoW-style in Blender later.
 - **Demon area:** needs a pack. KayKit Series 5 (about $20, CC0, so allowed in the repo once bought) has a
