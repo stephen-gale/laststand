@@ -2,13 +2,13 @@
 # rotting, still wearing their old armour and robes) in Blender, headless, on KayKit's rig, every Adventurers
 # animation kept. Two roles, one script (`role` picks which):
 #
-#   warden   Deathless Warden: the Knight (his plate, now grey scale mail with violet bands), helmet, cape, swords and
-#            shields set aside. A dark violet pointed hood close round the skull, a thin ragged lavender shawl over the
-#            shoulders, bone breaking through at shoulders, elbows and knees, clawed bare toes, a long violet tabard and
-#            a cleaver of an axe. (After Classic's deathguards.)
-#   brewer   Deathless Plaguebrewer: the Mage (her robe, now black with grey trim), hat, cape, staff and books set
-#            aside, and the Knight's head in place of hers (no beard). A red head-wrap with knotted tails, a low collar,
-#            bone through the shoulders, glowing green vials at the belt and a flask in the right hand to throw.
+#   warden   Deathless Warden: the Knight (his plate, now grey scale mail with violet bands), cape, swords and
+#            shields set aside, his helm kept (blackened iron, violet trim). An iron breastplate, heavy spiked
+#            pauldrons over a thin ragged lavender shawl, bone breaking through at elbows and knees, clawed bare toes, a
+#            long violet tabard and a cleaver of an axe. (After Classic's deathguards.)
+#   brewer   Deathless Plaguebrewer: the Mage (her robe, now dark green, let down to the ground), hat, cape, staff and
+#            books set aside, and the Knight's head in place of hers (no beard), in a deep dark-green hood. Bone
+#            through the shoulders, glowing green vials at the belt and a flask in the right hand to throw.
 #            (After Classic's apothecaries.)
 #
 # Both: corpse skin (pale grey-green), glowing yellow eyes (the eyes' faces on a second material, `forsaken_glow`, so
@@ -69,10 +69,11 @@ def set_aside(n):
     for c in o.users_collection: c.objects.unlink(o)
     removed.objects.link(o); o.hide_render = o.hide_viewport = True
 if ROLE == 'warden':
-    ASIDE = ['Knight_Helmet', 'Knight_Cape', '1H_Sword', '1H_Sword_Offhand', '2H_Sword', 'Badge_Shield', 'Rectangle_Shield',
+    ASIDE = ['Knight_Cape', '1H_Sword', '1H_Sword_Offhand', '2H_Sword', 'Badge_Shield', 'Rectangle_Shield',
              'Round_Shield', 'Spike_Shield', 'Icosphere']
     KEEP = [('Knight_Body', 'Forsaken_Body'), ('Knight_ArmLeft', 'Forsaken_ArmLeft'), ('Knight_ArmRight', 'Forsaken_ArmRight'),
-            ('Knight_LegLeft', 'Forsaken_LegLeft'), ('Knight_LegRight', 'Forsaken_LegRight'), ('Knight_Head', 'Forsaken_Head')]
+            ('Knight_LegLeft', 'Forsaken_LegLeft'), ('Knight_LegRight', 'Forsaken_LegRight'), ('Knight_Head', 'Forsaken_Head'),
+            ('Knight_Helmet', 'Forsaken_Helmet')]
 else:
     ASIDE = ['Mage_Hat', 'Mage_Head', 'Mage_Cape', '1H_Wand', '2H_Staff', 'Spellbook', 'Spellbook_open', 'Icosphere']
     KEEP = [('Mage_Body', 'Forsaken_Body'), ('Mage_ArmLeft', 'Forsaken_ArmLeft'), ('Mage_ArmRight', 'Forsaken_ArmRight'),
@@ -83,6 +84,14 @@ BASE = []
 for a, b in KEEP:
     bpy.data.objects[a].name = b; BASE.append(bpy.data.objects[b])
 HEADOB = bpy.data.objects['Forsaken_Head']
+if ROLE == 'warden':
+    # The Knight's helm, kept: skinned to the head bone (not hung on it) so the stoop and the shared head treat it as
+    # they treat the head; its plate moved onto a swatch of its own (blackened iron), its trims kept (violet).
+    hm = bpy.data.objects['Forsaken_Helmet']; mw = hm.matrix_world.copy()
+    hm.parent = rig; hm.parent_type = 'OBJECT'; hm.matrix_world = mw
+    g = hm.vertex_groups.new(name='head'); g.add(list(range(len(hm.data.vertices))), 1.0, 'REPLACE')
+    hm.modifiers.new('Armature', 'ARMATURE').object = rig
+    BASE.remove(hm)
 
 # ---- The atlas (8 x 4 swatches), repainted ----
 mat = bpy.data.materials['knight_texture' if ROLE == 'warden' else 'mage_texture']; mat.name = 'forsaken'
@@ -112,7 +121,8 @@ def paint_common():
     K.paint(S_WOOD, lambda u, v: mix(WOOD_D, WOOD, 0.5 + 0.5 * np.sin(u * 12 + np.sin(v * 9) * 1.5)) * (0.75 + 0.25 * ss(0, 0.6, v)))
     K.paint(S_WRAP, lambda u, v: mix(rgb(40, 28, 24), rgb(108, 84, 64), ss(0, 0.8, v)) * (0.8 + 0.2 * (np.sin(v * 60) > 0)))
 
-S_SHAWL = (2, 1)
+S_SHAWL, S_HELM, S_PAULD = (2, 1), (2, 3), (2, 4)
+S_SKIRT = (2, 1)  # (the brewer's; the warden's shawl has that swatch in his atlas)
 if ROLE == 'warden':
     paint_common()
     K.paint(S_HAIR, lambda u, v: mix(rgb(14, 12, 18), rgb(62, 52, 66), ss(0, 1, v)) * mot(0.08))
@@ -133,24 +143,29 @@ if ROLE == 'warden':
     # The hood: dark violet cloth. The shawl: pale lavender-grey, darker in its folds and at the ragged hem.
     K.paint(S_COWL, lambda u, v: mix(rgb(30, 16, 42), rgb(104, 66, 132), ss(0.0, 0.9, v)) * (0.9 + 0.1 * np.sin(u * 2 * math.pi * 6) ** 2) * mot(0.06))
     K.paint(S_COWLIN, lambda u, v: mix(rgb(20, 12, 28), rgb(60, 40, 76), ss(0, 1, v)))
+    K.paint(S_HELM, lambda u, v: mix(rgb(28, 28, 34), rgb(120, 122, 134), ss(0.0, 0.85, v)) * mot(0.05) + (rgb(220, 222, 232) - rgb(120, 122, 134))[None, None] * ss(0.9, 0.98, v) * 0.6)
+    K.paint(S_PAULD, lambda u, v: mix(rgb(34, 32, 40), rgb(132, 132, 146), ss(0.1, 0.8, v)) * mot(0.05) * (1 - 0.5 * (v < 0.14))
+            + (rgb(122, 76, 152) - rgb(40, 38, 46))[None, None] * ((v < 0.14) * 0.9))
     K.paint(S_SHAWL, lambda u, v: mix(rgb(92, 84, 104), rgb(206, 198, 216), ss(0.0, 0.7, v)) * (0.82 + 0.18 * np.cos(u * 2 * math.pi * 8) ** 2) * mot(0.08))
     K.paint((2, 0), lambda u, v: mix(rgb(30, 12, 42), rgb(112, 58, 142), ss(0.05, 0.9, v)) * mot(0.08) * (1 - 0.35 * (1 - ss(0.0, 0.12, v)))
             + (rgb(150, 150, 160) - rgb(100, 50, 130))[None, None] * ((np.abs(v - 0.85) < 0.025) * 0.6))
 else:
     paint_common()
     K.paint(S_HAIR, lambda u, v: mix(rgb(14, 12, 16), rgb(60, 54, 62), ss(0, 1, v)) * mot(0.08))  # (the brows)
-    K.paint((2, 1), lambda u, v: mix(rgb(70, 14, 16), rgb(168, 50, 44), ss(0.0, 0.9, v)) * (0.86 + 0.14 * np.sin(u * 2 * math.pi * 6) ** 2) * mot(0.08))  # the head-wrap
-    K.recolour(1, 0, rgb(10, 10, 12), rgb(58, 56, 64), 0.05)       # the robe: black
-    K.recolour(0, 3, rgb(70, 70, 78), rgb(168, 168, 178), 0.03)    # trims: grey
+    GD, GL = rgb(12, 30, 20), rgb(58, 104, 72)                     # the robe: dark green
+    K.recolour(1, 0, GD, GL, 0.06)
+    K.paint(S_SKIRT, lambda u, v: (mix(GD, GL, ss(0.0, 0.95, v)) * (0.86 + 0.14 * np.cos(u * 2 * math.pi * 6) ** 2) * mot(0.06)
+                                   + (rgb(150, 150, 140) - GL)[None, None] * ((v < 0.07) * 0.8)))
+    K.recolour(0, 3, rgb(60, 66, 58), rgb(160, 168, 150), 0.03)    # trims: grey-green
     K.recolour(0, 5, rgb(64, 46, 26), rgb(160, 128, 80), 0.04)     # belt and bands: dull bronze
-    K.recolour(0, 4, rgb(30, 30, 34), rgb(104, 104, 112), 0.04)    # cuffs: grey
+    K.recolour(0, 4, rgb(16, 30, 22), rgb(70, 104, 80), 0.04)      # cuffs
     K.recolour(2, 7, SKIN_D, SKIN_L * 0.95, 0.1)                  # bare hands: corpse skin
-    K.recolour(1, 7, rgb(16, 16, 18), rgb(64, 62, 66), 0.04)       # sash
+    K.recolour(1, 7, rgb(14, 22, 16), rgb(56, 76, 60), 0.04)       # sash
     K.recolour(2, 2, rgb(40, 26, 20), rgb(118, 90, 60), 0.04)      # belt leather
     K.recolour(2, 3, rgb(22, 20, 22), rgb(80, 74, 72), 0.05)       # boots
     K.recolour(2, 0, BONE_D, BONE)
-    K.paint(S_COWL, lambda u, v: mix(rgb(12, 12, 14), rgb(70, 68, 76), ss(0, 0.9, v)) * mot(0.04))  # the collar
-    K.paint(S_COWLIN, lambda u, v: mix(rgb(10, 10, 12), rgb(40, 38, 44), ss(0, 1, v)))
+    K.paint(S_COWL, lambda u, v: mix(rgb(10, 26, 16), rgb(54, 96, 66), ss(0, 0.9, v)) * (0.88 + 0.12 * np.sin(u * 2 * math.pi * 6) ** 2) * mot(0.05))  # the hood
+    K.paint(S_COWLIN, lambda u, v: mix(rgb(6, 12, 8), rgb(30, 44, 34), ss(0, 1, v)))
     K.paint((2, 4), lambda u, v: mix(rgb(70, 90, 70), rgb(170, 200, 160), ss(0, 1, v)))  # glass
     K.paint((2, 5), lambda u, v: mix(rgb(14, 12, 16), rgb(62, 56, 64), ss(0, 1, v)))     # lank hair
 K.finish_atlas(f'{NAME}_texture', f'{OUT}/{NAME}_texture.png')
@@ -172,6 +187,11 @@ if True:
         return (3 - int(v * 4), int(u * 8)) == S_HAIR
     cut = [f for f in bm.faces if on_hair(f) and (HEADOB.matrix_world @ f.calc_center_median() - neck0).z > 0.56]
     bmesh.ops.delete(bm, geom=cut, context='FACES'); bm.to_mesh(me); bm.free()
+
+if ROLE == 'warden':
+    K.move_faces(bpy.data.objects['Forsaken_Helmet'], lambda b, sw: S_HELM if sw == (0, 3) else None)
+    # and the chest's plate (on the body, following the chest and spine) is plate too, not mail: the breastplate
+    K.move_faces(bpy.data.objects['Forsaken_Body'], lambda b, sw: S_HELM if (sw == (0, 3) and b in ('chest',)) else None)
 
 # ---- Gaunt: the shared slim body, thinner still ----
 slim_body(rig, BASE, dict(BODY, torso=(0.64, 0.7), limbs=0.62, hands=0.8))
@@ -224,35 +244,47 @@ for s in (1, -1):
     ball(face, S_GUM, hp(s * 0.27, -0.36, 0.2), (0.07, 0.03, 0.06), HB, rings=4, sides=8)
     tube(face, S_SKIN, [hp(s * 0.14, -0.44, 0.3), hp(s * 0.26, -0.4, 0.28), hp(s * 0.36, -0.3, 0.27)], [0.03, 0.035, 0.025], HB, sides=6)
 # the bald skull: a dome of skin closing the head over where the hair was
-if ROLE == 'warden': ball(face, S_SKIN, hp(0, 0.0, 0.6), (0.445, 0.445, 0.3), HB, rings=6, sides=14)
-else:
-    # the brewer's head-wrap: a cloth cap pulled low over the brow, two knotted tails hanging behind
-    ball(face, (2, 1), hp(0, 0.01, 0.66), (0.5, 0.5, 0.34), HB, rings=6, sides=14)
-    for sx in (-1, 1):
-        blade_geo(face, (2, 1), hp(sx * 0.06, 0.46, 0.62), V(sx * 0.3, 0.4, -1), V(1, 0, 0), 0.34, 0.12, t=0.035, bones=HB,
-                  bend=V(sx * 0.03, 0.06, 0), profile=(0.7, 1.0, 0.9, 0.7, 0.3))
+ball(face, S_SKIN, hp(0, 0.0, 0.6), (0.445, 0.445, 0.3), HB, rings=6, sides=14)
 face.build(smooth=True); PARTS.append(face)
 
-if ROLE == 'warden':
-    # ---- The hood: dark violet, close round the skull, the face left open, pulled down to the neck ----
-    cowl = Part('Forsaken_Cowl')
-    C = V(0, 0.03, 0.44); R = V(0.5, 0.5, 0.56)
+
+def hood(name, sw, R, peak, rows_n, drape):
+    """A hood close round the skull, the face left open (a sphere with a window cut in it, thickened). `peak` draws its
+    crown up and back; `drape` lets its lower rows fall out over the shoulders."""
+    part = Part(name)
+    C = V(0, 0.03, 0.44)
     rows = []
-    for j in range(15):
+    for j in range(rows_n):
         th = math.radians(1 + j * 9.6)  # from the crown down
         row = []
         for i in range(25):
             ph = math.radians(i * 15)  # (phi from +Y, the back of the head)
             q = V(math.sin(th) * math.sin(ph) * R.x, math.sin(th) * math.cos(ph) * R.y, math.cos(th) * R.z)
-            q += V(0, 0.16, 0.1) * max(0.0, math.cos(th)) ** 3 * (0.6 + 0.4 * math.cos(ph))  # (drawn up and back to a point)
+            q += V(0, 0.16, 0.1) * max(0.0, math.cos(th)) ** 3 * (0.6 + 0.4 * math.cos(ph)) * peak
+            fall = max(0.0, math.degrees(th) - 120) / 40  # (the rows below the jaw spread out over the shoulders)
+            q += V(q.x, q.y * 0.6, 0) * fall * drape
             row.append(hp(*(C + q)))
         rows.append(row)
-    # the face left open: a window from the chin up to the brows, a little wider than the face
     def window(p):
         q = p - NECK
         return not (q.y < -0.15 and abs(q.x) < 0.37 - 0.25 * max(0, q.z - 0.42) and -0.2 < q.z < 0.6)
-    sheet(cowl, S_COWL, rows, lambda p: HB, keep=window)
-    ob = cowl.build(smooth=True); solid(ob, 0.03); PARTS.append(ob)
+    sheet(part, sw, rows, lambda p: HB if (V(*p) - NECK).z > -0.1 else {'head': 0.3, 'chest': 0.7}, keep=window)
+    ob = part.build(smooth=True); solid(ob, 0.035)
+    return ob
+
+if ROLE == 'warden':
+    # ---- The armour: heavy blackened-iron pauldrons over the shawl, two plates each, violet-rimmed, a spike up off
+    # each (the shawl and the helm keep the deathguard's look; the iron gives it weight) ----
+    pauld = Part('Forsaken_Pauldron_L')
+    S0 = bone_head('upperarm.l')
+    PA = {'upperarm.l': 1.0}
+    ball(pauld, S_PAULD, tuple(S0 + V(0.12, 0.0, 0.08)), (0.22, 0.2, 0.13), PA, rings=6, sides=12, v0=0.0, v1=1.0)
+    ball(pauld, S_PAULD, tuple(S0 + V(0.2, 0.0, -0.01)), (0.18, 0.18, 0.1), PA, rings=5, sides=12)
+    for dx, ang in ((0.06, 0.25), (0.2, 0.6)):
+        b = S0 + V(dx, 0.0, 0.17)
+        d = V(math.sin(ang), 0.0, math.cos(ang))
+        tube(pauld, S_HELM, [tuple(b), tuple(b + d * 0.1), tuple(b + d * 0.2)], [0.05, 0.032, 0.0], PA, sides=6)
+    PARTS.append(pauld.build(smooth=True)); PARTS.append(pauld.build(mirror=True, smooth=True))
     # the shawl: pale lavender-grey cloth draped over the shoulders, hanging to a point down the chest and back, its
     # hem ragged (flat-shaded, thin: cloth, not padding)
     shawl = Part('Forsaken_Shawl')
@@ -268,13 +300,8 @@ if ROLE == 'warden':
         rows.append(row)
     sheet(shawl, S_SHAWL, rows, lambda p: {'chest': 1.0})
     ob = shawl.build(); solid(ob, 0.025); PARTS.append(ob)
-    # bone breaking through: a spur off each shoulder, and the joints of the elbows and knees bare
+    # bone breaking through: the joints of the elbows and knees bare
     bones_ = Part('Forsaken_Bones_L')
-    S0 = bone_head('upperarm.l')
-    for dx, ang in ((0.12, 0.5), (0.24, 0.85)):
-        b = V(S0.x + dx, S0.y + 0.02, S0.z + 0.08)
-        d = V(math.sin(ang), 0.2, math.cos(ang))
-        tube(bones_, S_BONE, [tuple(b), tuple(b + d * 0.1), tuple(b + d * 0.2)], [0.045, 0.03, 0.0], {'upperarm.l': 1.0}, sides=6)
     E = bone_head('lowerarm.l')
     ball(bones_, S_BONE, tuple(E + V(0, 0.06, 0.01)), (0.06, 0.05, 0.05), {'lowerarm.l': 1.0}, rings=4, sides=8)
     tube(bones_, S_BONE, [tuple(E + V(-0.02, 0.07, 0)), tuple(E + V(-0.06, 0.15, 0))], [0.03, 0.0], {'upperarm.l': 1.0}, sides=5)
@@ -315,25 +342,23 @@ if ROLE == 'warden':
     ob = axe.build(); PARTS.append(ob)
     bends = {'spine': 10, 'chest': 9, 'head': -10}
 else:
-    # ---- Bald, a few lank strands hanging from the back of the skull ----
-    hair = Part('Forsaken_Hair')
-    for k, a in enumerate([-115, -90, -60, 60, 90, 115, 180]):
-        r = math.radians(a)
-        root = hp(math.sin(r) * 0.36, math.cos(r) * 0.3 + 0.04, 0.5)
-        blade_geo(hair, (2, 5), root, V(math.sin(r) * 0.15, math.cos(r) * 0.2 + 0.1, -1), V(math.cos(r), -math.sin(r), 0), 0.42 + 0.06 * (k % 2),
-                  0.08, t=0.035, bones=HB, bend=V(math.sin(r) * 0.04, 0.06, 0), profile=(0.8, 1.0, 0.8, 0.5, 0.0))
-    ob = hair.build(); PARTS.append(ob)
-    # ---- A low black collar, open at the throat ----
-    collar = Part('Forsaken_Collar')
+    # ---- A deep hood of the robe's dark green, falling over the shoulders ----
+    PARTS.append(hood('Forsaken_Hood', S_COWL, V(0.53, 0.53, 0.56), 0.25, 17, 1.2))
+    # ---- The robe let down to the ground: a long skirt from the belt, flaring a little, its hem trimmed ----
+    skirt = Part('Forsaken_Skirt')
     rows = []
-    for j, (z, r) in enumerate([(1.33, 0.26), (1.25, 0.27), (1.18, 0.29)]):
+    for j, (z, r) in enumerate([(0.52, 0.25), (0.36, 0.29), (0.2, 0.33), (0.03, 0.37)]):
         row = []
-        for i in range(13):
-            a = math.radians(-140 + i * 280 / 12)
-            row.append((math.sin(a) * r * 1.1, math.cos(a) * r * 0.9, z))
+        for i in range(25):
+            a = math.radians(i * 15)
+            row.append((math.sin(a) * r, math.cos(a) * r * 0.8, z))
         rows.append(row)
-    sheet(collar, S_COWL, rows, lambda p: {'chest': 1.0})
-    ob = collar.build(); solid(ob, 0.035); PARTS.append(ob)
+    def skirt_w(p):
+        p = V(*p); t = max(0.0, min(1.0, (0.52 - p.z) / 0.5))  # (down the skirt the legs carry it more)
+        side = 'l' if p.x > 0 else 'r'
+        return {'hips': 1 - 0.6 * t, f'upperleg.{side}': 0.6 * t} if abs(p.x) > 0.06 else {'hips': 1.0}
+    sheet(skirt, S_SKIRT, rows, skirt_w)
+    ob = skirt.build(smooth=True); solid(ob, 0.03); PARTS.append(ob)
     # ---- Bone breaking through at the shoulders and elbows ----
     bones_ = Part('Forsaken_Bones_L')
     S0 = bone_head('upperarm.l')

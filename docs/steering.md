@@ -314,14 +314,15 @@
 ## Deathless (Forsaken, 2026-12-14)
 - **Deathless Warden** and **Deathless Plaguebrewer** (`scripts/blender/forsaken.py <kk> <out> warden|brewer`): the
   free risen dead of Classic's undead race (our own name, renamed from Gravebound so it doesn't clash with the Gravegnaw Ghoul (Steve); the game avoids Blizzard's proper nouns, as with the
-  quillbacks). One script, two bases on KayKit's rig: the warden is the Knight (plate repainted as grey scale mail with violet bands; helmet,
-  cape, swords and shields set aside) in a dark violet pointed hood (a sphere with the face cut out, thickened) and a
-  thin, flat-shaded lavender shawl hanging to a point front and back with a ragged hem, bone through the skin at the
-  shoulders, elbows and knees, clawed bare toes, a long violet tabard and a cleaver-axe, after the deathguards; the
-  brewer is the Mage's robe in black with grey trim (hat, cape, staff and books set aside) with the Knight's head (her
-  bearded one set aside), a red head-wrap (Apothecary Lydon's), a low collar, vials at the belt and a flask to throw
-  (`Throw` clip, the green `hex` shot), after the apothecaries. Steve's first look was rejected ("marshmallows" for a
-  puffy cowl and mantle, "vampires" for a tall flared collar, cape and slicked hair): keep them thin and ragged. The
+  quillbacks). One script, two bases on KayKit's rig: the warden is the Knight (plate repainted as grey scale mail with violet bands; cape,
+  swords and shields set aside) keeping his helm (skinned to the head bone, blackened iron, violet trim) with an iron
+  breastplate, heavy two-plate spiked pauldrons over a thin ragged lavender shawl, bone through the skin at the elbows
+  and knees, clawed bare toes, a long violet tabard and a cleaver-axe, after the deathguards; the brewer is the Mage's
+  robe in dark green (hat, cape, staff and books set aside) let down to the ground by a skirt from the belt, the
+  Knight's head (her bearded one set aside) in a deep dark-green hood (`hood()`), vials at the belt and a flask to throw
+  (`Throw` clip, the green `hex` shot), after the apothecaries. Steve's rejections, in order: a puffy pale cowl and
+  mantle ("marshmallows"), a tall flared collar, cape and slicked hair ("vampires"), a pointed violet hood ("an
+  onion"); he asked for a helm and better armour on the warden and a long hooded dark-green robe on the brewer. The
   Knight's hair is cut away above the brows on both (it pokes through anything worn on the head). Both: corpse skin, the eyes' faces on a glow material (`forsaken_glow`), the lips rotted to a jawbone
   and teeth, sunken cheeks, the slim body thinner still, a slight stoop, then `ground_head`; in CHARACTERS.
 - In the haunted woods (Tirisfal/Silverpine's kin), in bands of three to five, a Plague Vials quest, a Back to the
