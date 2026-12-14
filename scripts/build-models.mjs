@@ -51,7 +51,7 @@ const mob = n => `${process.env.MOBS ?? 'mobs'}/${n}/${n}.glb`;
 const dino = n => `${process.env.DINOS ?? 'dinosaurs/glb'}/${n}.glb`;
 const DINO_COLOURS = { LightBrown: [0.55, 0.36, 0.18], Brown: [0.3, 0.15, 0.06], DarkBrown: [0.13, 0.06, 0.025], Black: [0.015, 0.015, 0.015], LightYellow: [0.72, 0.58, 0.3],
   Green: [0.12, 0.22, 0.06], LightGreen: [0.34, 0.48, 0.15], Red: [0.5, 0.06, 0.05], Purple: [0.22, 0.09, 0.24] };
-const DINO_OWN = { velociraptor: { Brown: [0.36, 0.12, 0.04], LightBrown: [0.7, 0.5, 0.28] }, trex: { Green: [0.16, 0.2, 0.06] }, apatosaurus: { Material: [0.42, 0.44, 0.3], Brown: [0.2, 0.26, 0.12] } };
+const DINO_OWN = { trex: { Green: [0.16, 0.2, 0.06] }, apatosaurus: { Material: [0.42, 0.44, 0.3], Brown: [0.2, 0.26, 0.12] } };
 // Quaternius's Pirate Kit (CC0), on this repo's `models` branch as pirate_kit/ (self-contained glTF): point PIRATE at it.
 // The pirate cove's crew, the drowned, the tentacles and Captain Redgale (each with the weapon the kit gives them), and
 // its scenery as `pk_*`.
@@ -195,7 +195,7 @@ const MODELS = {
   // The snowfields' creatures: snowlings (Ultimate Monsters' little yeti), ice wolves (the animals pack's husky), frost
   // raiders (the character pack's viking) and yetis.
   snowling: { src: raw('blob__Yeti.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
-  // More of the wilds (Ultimate Monsters and the animals pack): wild stags on their own, the desert's raptors, the cave's oozes and mushnubs, the swamp's fishmen and the crypt's ghosts.
+  // More of the wilds (Ultimate Monsters and the animals pack): wild stags on their own, the cave's oozes and mushnubs, the swamp's fishmen and the crypt's ghosts.
   // The newer areas' (Ultimate Monsters, the characters and the animals packs): the dragon peaks' whelps, drakes and
   // golems; the haunted woods' witches; the wild plains' bulls and woolhorns; the jungle's tribesmen, monkrooses, birbs
   // and armabees. Their bosses are these grown big.
@@ -210,7 +210,10 @@ const MODELS = {
   birb: { src: raw('big__Birb.gltf'), clips: ['Idle', 'Run', 'Weapon', 'HitReact', 'Death'] },
   fox: { src: animal('Fox'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   stag: { src: animal('Stag'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
-  raptor: { src: raw('big__Dino.gltf'), clips: ['Idle', 'Run', 'Punch', 'HitReact', 'Death'] },
+  // The raptors (scripts/blender/raptor.py): Quaternius's velociraptor stood up and rebuilt the old world's way (a big
+  // horned head with a gaping jaw, feathers, beads, wraps, sickle claws, stripes); violet for the red canyons, its
+  // jungle palette (raptor-jungle) swapped in for the jungle's velociraptors (TINTS in src/ui/models.ts).
+  raptor: { src: mob('raptor'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'], tints: ['raptor-jungle'] },
   ooze: { src: raw('blob__GreenBlob.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
   spikeooze: { src: raw('blob__GreenSpikyBlob.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
   mushnub: { src: raw('blob__Mushnub.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
@@ -334,9 +337,9 @@ const MODELS = {
   harpycaster: { src: mob('harpycaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   nagacaster: { src: mob('nagacaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // The jungle's dinosaurs. They come out of FBX2glTF part metal and near black: matte, and coloured afresh by their
-  // materials' names (each a little its own: rust raptors, an olive tyrannosaur, a purple-frilled triceratops). (The
+  // materials' names (each a little its own: an olive tyrannosaur, a purple-frilled triceratops). (The
   // apatosaurus's death clip is named the stegosaurus's in the pack: renamed.)
-  ...Object.fromEntries([['velociraptor', 'Velociraptor'], ['trex', 'TRex', 'Trex'], ['triceratops', 'Triceratops'], ['stegosaurus', 'Stegosaurus'], ['parasaurolophus', 'Parasaurolophus'], ['apatosaurus', 'Apatosaurus']]
+  ...Object.fromEntries([['trex', 'TRex', 'Trex'], ['triceratops', 'Triceratops'], ['stegosaurus', 'Stegosaurus'], ['parasaurolophus', 'Parasaurolophus'], ['apatosaurus', 'Apatosaurus']]
     .map(([k, n, file]) => [k, { src: dino(file ?? n), clips: ['Idle', k === 'apatosaurus' ? 'Walk' : 'Run', 'Attack', 'Death'].map(c => `${n}_${c}`), matte: true,
       recolour: { ...DINO_COLOURS, ...DINO_OWN[k] }, rename: k === 'apatosaurus' ? { Stegosaurus_Death: 'Apatosaurus_Death' } : undefined }])),
   // The goblins (scripts/blender/goblin.py, goblin_caster.py, goblin_bruiser.py): KayKit's Barbarian rebuilt in Blender

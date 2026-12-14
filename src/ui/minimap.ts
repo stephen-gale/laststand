@@ -16,7 +16,7 @@ const SPAN = 126; // metres from the middle to the window's edge (zoomed out: mo
 const FOREST = '#24361f', PATH = '#9a8556', TOWN = '#b3a78c', WALL = '#4a4236', RIDGE = '#14130e';
 const AREA: Record<string, { open: string; shut: string }> = {
   cave: { open: '#77746c', shut: '#26241f' },
-  crypt: { open: '#7a6f86', shut: '#231f2b' },
+  crypt: { open: '#6a7a64', shut: '#1c2420' },
   swamp: { open: '#66753d', shut: '#1e2916' },
   desert: { open: '#d4b26c', shut: '#6e5630' },
   snow: { open: '#e6edf1', shut: '#7d8a93' },

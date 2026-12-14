@@ -44,6 +44,9 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   mw_column: { file: 'column', mul: [0.95, 0.95, 1.15] },
   mw_pillar: { file: 'pillar_dec', mul: [0.95, 0.95, 1.15] },
   mw_ruin_wall: { file: 'wall_broken', mul: [0.95, 0.95, 1.15] },
+  // The graveyard (the crypt's zone): dark yews, tall and narrow, in rows round its wall and here and there inside.
+  ...Object.fromEntries([1, 3, 5].map((k, n) => [`gy_yew_${n + 1}`, { file: `un_pine_${k}`, colour: { Green: [0.05, 0.13, 0.1], Wood: [0.1, 0.08, 0.07] } as Record<string, [number, number, number]>, squash: [0.7, 1.35, 0.7] as [number, number, number] }])),
+  gy_mausoleum: { file: 'hw_crypt', mul: [0.62, 0.74, 0.86] },
   sv_pebble: { file: 'f_rock_2_b', mul: SANDSTONE },
   ...Object.fromEntries([2, 3, 4].map(k => [`sv_cliff_${k}`, { file: `sv_cliff_${k}`, mul: [1.3, 0.72, 0.5] as [number, number, number] }])), // (the Pirate Kit's sea cliffs, simplified: scripts/canyon-cliffs.mjs; red)
   sv_acacia: { file: 'un_oak_2', colour: { Green: [0.24, 0.2, 0.04], Wood: [0.2, 0.12, 0.08] }, squash: [1.35, 0.6, 1.35] },
@@ -227,7 +230,7 @@ export class WorldView {
       // (Each area's rock, then its open ground: the swamp brown mud, the peaks dark ash, the haunted woods dead leaf
       // litter, the plains bright grass, the jungle a mossy floor.)
       const FLOOR: Record<string, [string, string]> = { cave: ['#1e1610', '#6e5a46'], swamp: ['#141c10', '#4c4630'], desert: ['#7a5a38', '#c09a64'], snow: ['#8c98a6', '#e2e8f0'],
-        crypt: ['#141c22', '#56606a'], peaks: ['#1a1210', '#4a3e3a'], haunted: ['#1c1a20', '#4e4436'], plains: ['#4a5e2c', '#7e9a48'], jungle: ['#16240f', '#46562c'], cove: ['#a8905c', '#dcc896'], savanna: ['#7a3a22', '#b07a48'], moonwood: ['#1e2a2c', '#3a5a52'] };
+        crypt: ['#141a16', '#4a5846'], peaks: ['#1a1210', '#4a3e3a'], haunted: ['#1c1a20', '#4e4436'], plains: ['#4a5e2c', '#7e9a48'], jungle: ['#16240f', '#46562c'], cove: ['#a8905c', '#dcc896'], savanna: ['#7a3a22', '#b07a48'], moonwood: ['#1e2a2c', '#3a5a52'] };
       s.fillStyle = FLOOR[dg.kind][0]; s.fillRect(0, 0, small.width, small.height);
       s.fillStyle = FLOOR[dg.kind][1];
       for (const k of dg.open) { const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }

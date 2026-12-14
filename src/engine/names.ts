@@ -6,8 +6,8 @@ export const PLACE_NAMES: Record<'forest' | 'cave' | 'crypt' | 'swamp' | 'desert
     'Hazelwick', 'Bramblewood', 'Wychwood', 'Greenmantle', 'Hollowoak', 'Shadebrook', 'Owlsreach', 'Elmshade', 'Rookwood', 'Tanglewild'],
   cave: ['The Hollows', 'Deepmaw', 'Gloamdeep', 'Stonegullet', 'The Burrows', 'Echoing Delve', 'Blackvein', 'Drip Hollow', 'Grimdelve',
     'The Underhang', 'Copperdeep', 'Shalecrawl'],
-  crypt: ['The Ashen Crypt', 'Mournvault', 'Bonegate', 'The Silent Tomb', 'Duskbarrow', 'Hollowcairn', 'The Sunken Ossuary', 'Cinderbarrow',
-    'Whitebone Vault', 'Lichgate', 'Greymourn', 'The Quiet Halls'],
+  crypt: ['Mournfield', 'Lichgate Yard', 'Greymourn Cemetery', 'Stillwater Graves', 'The Quiet Acre', 'Ashen Rest', 'Bonegate', 'Yew Hollow Cemetery',
+    'Saint Corwin\'s Yard', 'Duskbarrow', 'Whitestone Graves', 'The Last Acre'],
   swamp: ['Blackwater Mire', 'Sludgemire', 'Rotfen', 'Mirefall', 'Bogmoor', 'Murkwallow', 'Stinkwater', "Toad's Edge", 'Greyfen', 'Wailing Marsh',
     'Gloomfen', 'Sallowmere'],
   desert: ['The Searing Sands', 'Sunscald', 'Dustreach', 'Bleakdune', 'Scorchwaste', 'The Salt Pans', 'Ember Flats', 'Drywell Wastes',
@@ -32,7 +32,7 @@ export const PLACE_NAMES: Record<'forest' | 'cave' | 'crypt' | 'swamp' | 'desert
 
 /** What kind of place each is, shown under its name. */
 export const BIOME_LABEL: Record<'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'savanna' | 'moonwood' | 'town' | 'settlement', string> = {
-  forest: 'Forest', cave: 'Cave', crypt: 'Crypt', swamp: 'Swamp', desert: 'Desert', snow: 'Snowfields', peaks: 'Dragon Peaks', haunted: 'Haunted Woods', plains: 'Wild Plains', jungle: 'Jungle', cove: 'Pirate Cove', savanna: 'Red Canyons', moonwood: 'Moonwood', town: 'City', settlement: 'Settlement',
+  forest: 'Forest', cave: 'Cave', crypt: 'Graveyard', swamp: 'Swamp', desert: 'Desert', snow: 'Snowfields', peaks: 'Dragon Peaks', haunted: 'Haunted Woods', plains: 'Wild Plains', jungle: 'Jungle', cove: 'Pirate Cove', savanna: 'Red Canyons', moonwood: 'Moonwood', town: 'City', settlement: 'Settlement',
 };
 
 /** A namer for one run: each call gives the next name of that kind, in a shuffled order, never the same twice. */
