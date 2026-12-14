@@ -576,3 +576,17 @@
   Types `worgen` (Grimhowl Ripper, two-claw rake) and `worgencaster` (Grimhowl Nightcaller, 'shadow' shots), 2.45 m.
 - Briefs and census: `mobs/worg/` and `mobs/worgen/reference-brief.md` on the models branch; sheets in project files `worgen/`.
 
+## Snapjaws (2026-12-14)
+- `scripts/blender/turtle.py <Wolf.gltf> <out>`: the bear's method on Quaternius's wolf rig, all twelve clips kept: the
+  neck bent low (Torso3 -8, Neck1 -40, Neck2 -18, Head +46 to level it) and the tail tucked down, baked into the rest; the
+  leg chains (with their feet, IK and pole targets) moved 0.24 out for a turtle's stance. A new metaball body (pillar
+  legs on round feet, a short thick neck, a broad flat head with brow ridges, a blunt hooked beak) bone-heat skinned;
+  the jaw (underslung, open 30°, jutting) and mouth are separate metaball meshes rigid on `Head`, so the face is one
+  piece with the neck and painted with it. The shell is built: an oval dome (`dome(th, rho)`, the rim lifted at the
+  front over the neck), a plastron underneath, two scalloped ribbed rolls round the skirt (`roll`), and faceted spikes
+  raked back (flat-shaded), all weighted rigidly to Back/Torso/Torso2 together. Claws, tusks and eyes as parts.
+- The wolf's bite dips the head to the ground, under the rim: the Attack clip's Torso3/Neck rotations are halved.
+- Paint on baked masks (part, shell rim-to-crown, roll ribs) plus Voronoi plates and scales: palettes `turtle` (blue,
+  yellow-green shell), variants a (olive under orange) and b (red under slate) on the models branch, unwired.
+- Type `turtle` (Shoalback Snapjaw), 1.6 m, the pirate cove's sand; about 11k triangles, one 512 atlas.
+- Brief and census (28 wiki images): `mobs/turtle/reference-brief.md` on the models branch.
