@@ -255,6 +255,18 @@
   Moonsilver Sigils quest; Moonfall achievement family. Brief and census (39 wiki images): `mobs/nightelf/` on the models
   branch. Highborne ghost, cultist, druid of the claw, fang lord, Highborne summoner and Silverwing elite rows to do.
 
+## Human outlaws (2026-12-14)
+- **The Redmask Cutthroat and Redmask Firebrand** (`scripts/blender/human.py`, then `human_caster.py` on its
+  `human.blend`): KayKit's Mage (hat, cape, wand, staff and spellbooks set aside), `slim_body` and `ground_head` (in
+  CHARACTERS in `models.ts`). The mask is a shell laid on the head by casting rays at it (`BVHTree`), drawn taut across
+  the face and hanging straight from the chin, built before `ground_head` so it's warped with the face; a band round the
+  back, a knot and tails, a point over the throat. The coat repainted as a leather jerkin (the forearms moved onto a
+  bracer swatch), two-lame studded pauldrons, a short sword in `handslot.r`. The firebrand: a flared robe skirt (its
+  lower rings weighted to the thighs), a black mantle, a staff with a glowing `firebrand_glow` ember; `fireball` shots.
+  Enemy types stay `woodbandit` (Redmask Cutthroat) and `bandit` (the desert's Dune Bandit: the cutthroat's model with
+  `human-sand.webp`, TINTS); the firebrand is `banditmage`. Reference brief and census (98 wiki images):
+  `mobs/human/` on the models branch. Scarlet Crusade, Syndicate, Bloodsail and Dalaran rows are extras.
+
 ## Open items and ideas
 - **Pirate cove**: built (2026-12-14). Its mobs are the Pirate Kit's own characters; they could be rebuilt WoW-style in Blender later.
 - **Demon area:** needs a pack. KayKit Series 5 (about $20, CC0, so allowed in the repo once bought) has a

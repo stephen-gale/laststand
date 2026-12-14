@@ -319,12 +319,12 @@ def grow(ob, bone_names, centre, k):
     ob.data.update()
 
 
-def open_parent(blend, name, hide=()):
-    """Open the gnoll's .blend for a role variant: its rig in the rest pose, `hide` set aside, and a copy of its atlas
-    (named <name>) ready to repaint; returns the copy's material."""
+def open_parent(blend, name, hide=(), rig_name='Gnoll_Rig', base_mat='gnoll'):
+    """Open the parent's .blend (the gnoll's, unless told another's rig and material) for a role variant: its rig in
+    the rest pose, `hide` set aside, and a copy of its atlas (named <name>) ready to repaint; returns the copy's material."""
     global rig
     bpy.ops.wm.open_mainfile(filepath=blend)
-    rig = bpy.data.objects['Gnoll_Rig']
+    rig = bpy.data.objects[rig_name]
     rig.data.pose_position = 'REST'
     if rig.animation_data: rig.animation_data.action = None
     bpy.context.view_layer.update()
@@ -333,7 +333,7 @@ def open_parent(blend, name, hide=()):
         o = bpy.data.objects[n]
         for c in o.users_collection: c.objects.unlink(o)
         removed.objects.link(o); o.hide_render = o.hide_viewport = True
-    base = bpy.data.materials['gnoll']
+    base = bpy.data.materials[base_mat]
     tex = next(n.image for n in base.node_tree.nodes if n.type == 'TEX_IMAGE')
     m = base.copy(); m.name = name
     for o in bpy.data.objects:
