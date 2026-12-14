@@ -460,7 +460,7 @@
   own head of fused blobs (HK 1.18 after Steve found 1.35 too big; painted as the body so it isn't a stuck-on colour; tail thickened and drawn out 45%, smoothing 8 so the knobs survive), Jaw bone, bone spikes on the spine bones.
 - Tiger stripes: a band wave along Y on the body, along Z on the thighs (part id LIMB, set per face: mixed ids across a
   face's corners blend into other parts' colours and draw pale seams), threshold 1.02 - 0.55·stripe so they taper out.
-- Palettes: devilsaur (orange), devilsaur-ironhide and variant-a (pale blue-violet) on the models branch, mobs/devilsaur.
+- Palettes: devilsaur (dark green Ironhide, in game since Steve found orange too tiger-like), devilsaur-tyrant (orange) and variant-a (pale blue-violet) on the models branch, mobs/devilsaur.
 
 ## Boars (2026-12-14)
 - **Ridgeback Boar** (type `boar`, wild plains): `scripts/blender/boar.py` on Quaternius's Bull (Ultimate Animated

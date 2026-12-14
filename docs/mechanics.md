@@ -969,7 +969,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Monkroose | 370 | 22 | 1.25 s | 5 | The jungle's heavy: a big, wide swipe. Can't be interrupted |
 | Shrikebill | 60 | 5 | 0.6 s | 1 | The jungle's: quick, fragile pecking birds, in flocks. Hitting it interrupts it |
 | Velociraptor | 95 | 7 | 0.65 s | 2 | The jungle's: quick hunters in packs, a snapping lunge. Hitting it interrupts it |
-| Tyrant Devilsaur | 540 | 28 | 1.3 s | 8 | The jungle's: a hunter, alone or leading raptors; a slow, huge bite. Can't be interrupted |
+| Ironhide Devilsaur | 540 | 28 | 1.3 s | 8 | The jungle's: a hunter, alone or leading raptors; a slow, huge bite. Can't be interrupted |
 | Parasaurolophus | 110 | 8 | 0.85 s | 2 | The jungle's: crested plant-eaters in herds; leaves you be until its herd is hit. Hitting it interrupts it |
 | Triceratops | 340 | 20 | 1.15 s | 5 | The jungle's: a hard horn butt; leaves you be until its herd is hit. Can't be interrupted |
 | Stegosaurus | 330 | 18 | 1.2 s | 5 | The jungle's: a wide sweep of its spiked tail; leaves you be until its herd is hit. Can't be interrupted |

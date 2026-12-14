@@ -290,11 +290,15 @@ def skull_mask(co, n):
     s_, x, z = hf(co); m = mouth(s_); nz = n.dot(UP)
     if z < m + 0.012 and nz < -0.6: return (MOUTH, 0, 0)  # (the palate)
     ax = abs(x)
-    shade = max(g2(s_, 0.30, 0.16, z - m, 0.60, 0.12) * g2(ax, 0.44, 0.14, 0, 0, 1) * 0.95,  # the eye socket, under the brow
+    brow_z = 0.66 - 0.30 * (s_ - 0.36)  # (the brow's underside, slanting down to the snout: a scowl)
+    shade = max(g2(s_, 0.36, 0.22, z - m, 0.50, 0.12) * g2(ax, 0.46, 0.18, 0, 0, 1) * 1.0,   # the eye socket, deep under the brow
+                g2(z - m, brow_z, 0.045, s_, 0.40, 0.26) * g2(ax, 0.46, 0.14, 0, 0, 1) * 1.0,  # a dark line under the brow
                 g2(s_, 1.62, 0.08, z - m, 0.34, 0.08) * g2(ax, 0.17, 0.08, 0, 0, 1) * 0.9,   # nostrils
                 g2(z - m, 0.025, 0.035, 0, 0, 1) * (0.8 if s_ > -0.5 else 0),                 # the lip line
+                g2(z - m, 0.16, 0.025, s_, 1.05, 0.35) * 0.7,                                  # the snarl's crease over the lip
+                g2(s_, 0.62, 0.05, z - m, 0.52, 0.10) * g2(ax, 0.32, 0.10, 0, 0, 1) * 0.8,   # the frown's furrow
                 g2(s_, -0.62, 0.12, z - m, 0.3, 0.25) * 0.4)                                  # the crease behind the jaw
-    st = max(0.0, min(1.0, (nz + 0.25) / 0.6))  # (as the body's: the same darker back and stripes, so the head isn't a stuck-on colour)
+    st = max(0.0, min(1.0, (nz + 0.25) / 0.6)) * 0.75 * (1 - 0.5 * float(np.clip((s_ - 0.5) / 0.5, 0, 1)))  # (as the body's, fading down the snout: the same darker back and stripes, so the head isn't a stuck-on colour)
     return (HSKIN, min(1.0, shade), st)
 
 sk = [blob((-0.05, 0, M0 + 0.52), (0.80, 0.64, 0.58)),                # cranium
@@ -308,7 +312,8 @@ sk = [blob((-0.05, 0, M0 + 0.52), (0.80, 0.64, 0.58)),                # cranium
 for k, s_ in enumerate((0.55, 0.85, 1.15, 1.40)):
     sk.append(blob((s_, 0, M0 + 0.76 - 0.06 * k), (0.11, 0.12, 0.08)))  # knobs along the nasal ridge
 for sx in (1, -1):
-    sk += [blob((0.24, sx * 0.44, M0 + 0.82), (0.42, 0.18, 0.13), pitch=10, yaw=-sx * 10, roll=-sx * 20),  # brow ridge
+    sk += [blob((0.32, sx * 0.48, M0 + 0.74), (0.52, 0.24, 0.17), pitch=30, yaw=-sx * 14, roll=-sx * 20),  # brow ridge, scowling down to the snout
+           blob((0.58, sx * 0.31, M0 + 0.64), (0.24, 0.16, 0.13), pitch=24),                              # the frown's knot over the eye's front
            blob((-0.30, sx * 0.52, M0 + 0.32), (0.50, 0.22, 0.34), pitch=-8),                              # cheek
            blob((0.95, sx * 0.36, M0 + 0.44), (0.42, 0.13, 0.15), pitch=8)]                                # snout ridge
 skull_ob = finish(fuse('Devilsaur_Head', sk, True, 0.08), WH, skull_mask)
@@ -321,12 +326,12 @@ def skull_x(s_, z_rel, ds=0.07, dz=0.07):
 hd = Part('Devilsaur_HeadParts')
 for sx in (1, -1):
     # The eye, set in under the brow.
-    e = hp(0.34, sx * (skull_x(0.34, 0.62) - 0.03), mouth(0.34) + 0.62)
-    ball(hd, e, (0.08, 0.14, 0.07), WH, (-1, 0, 0), rings=7, sides=12)
+    e = hp(0.36, sx * (skull_x(0.36, 0.50) - 0.025), mouth(0.36) + 0.50)
+    ball(hd, e, (0.08, 0.13, 0.045), WH, (-1, 0, 0), rings=7, sides=12)
     # Short horns behind the brows, swept back and up.
-    b0 = hp(-0.08, sx * 0.40, mouth(-0.08) + 0.92)
-    horn(hd, [b0 - UP * 0.06, b0 - FWD * 0.20 + UP * 0.14 + SIDE * sx * 0.06, b0 - FWD * 0.44 + UP * 0.20 + SIDE * sx * 0.10],
-         [0.12, 0.07, 0], WH, HORN, sides=10)
+    b0 = hp(0.10, sx * 0.47, mouth(0.10) + 0.90)
+    horn(hd, [b0 - UP * 0.10, b0 - FWD * 0.16 + UP * 0.14 + SIDE * sx * 0.06, b0 - FWD * 0.40 + UP * 0.26 + SIDE * sx * 0.10, b0 - FWD * 0.62 + UP * 0.28 + SIDE * sx * 0.12],
+         [0.15, 0.11, 0.06, 0], WH, HORN, sides=10)
     # A spike out of each cheek, pointing back.
     c0 = hp(-0.40, sx * (skull_x(-0.40, 0.30) - 0.05), mouth(-0.40) + 0.30)
     horn(hd, [c0, c0 - FWD * 0.24 + SIDE * sx * 0.14, c0 - FWD * 0.56 + SIDE * sx * 0.18 + UP * 0.06], [0.13, 0.07, 0], WH, HORN, sides=8)
@@ -495,10 +500,10 @@ AO = box(AO)
 # ---- The palettes, painted on the masks ----
 def rgb(*c): return np.array(c, dtype=np.float32) / 255
 PALETTES = {
-    # The Tyrant Devilsaur: burnt orange, darker red-brown down the back, black tiger stripes, a pale cream-yellow belly.
-    'devilsaur': dict(skin=rgb(214, 92, 28), skin_d=rgb(150, 46, 18), belly=rgb(232, 218, 146), stripe=rgb(30, 18, 14)),
-    # The Ironhide Devilsaur: near-black jungle green, black stripes, an ochre belly.
-    'devilsaur-ironhide': dict(skin=rgb(58, 76, 40), skin_d=rgb(26, 36, 22), belly=rgb(200, 162, 70), stripe=rgb(14, 16, 12)),
+    # Tyrant (variant): burnt orange, darker red-brown down the back, black tiger stripes, a pale cream-yellow belly.
+    'devilsaur-tyrant': dict(skin=rgb(214, 92, 28), skin_d=rgb(150, 46, 18), belly=rgb(232, 218, 146), stripe=rgb(30, 18, 14)),
+    # The Ironhide Devilsaur (in game; Steve: orange and stripes read as a tiger hybrid): dark jungle green, darker stripes, ochre belly.
+    'devilsaur': dict(skin=rgb(72, 98, 46), skin_d=rgb(34, 48, 26), belly=rgb(212, 178, 86), stripe=rgb(26, 32, 20)),
     # A colour variant: pale violet-blue with purple stripes and an ice-white belly.
     'devilsaur-variant-a': dict(skin=rgb(140, 160, 224), skin_d=rgb(88, 90, 176), belly=rgb(226, 232, 250), stripe=rgb(96, 54, 146)),
 }
@@ -526,7 +531,7 @@ def paint(P):
     skin = mix(np.clip(P['skin'] * 1.12 + 0.03, 0, 1), P['skin'], np.clip(dors * 2, 0, 1))
     skin = mix(skin, P['skin_d'], np.clip(dors * 1.4 - 0.4, 0, 1) * 0.75)
     sc = (0.92 + 0.08 * SCALE) * (1 + 0.05 * np.clip(dors, 0, 1) * SCALE)  # (the scales: darker seams, lit tops)
-    hskin = mix(skin, P['stripe'], st) * BL * sc * (1 - 0.55 * g)[..., :1]  # (the head: g is its painted shadow)
+    hskin = mix(skin, P['stripe'], st) * BL * sc * (1 - 0.8 * g)[..., :1]  # (the head: g is its painted shadow)
     skin = mix(skin, P['belly'], np.clip(g, 0, 1) ** 0.8)
     stripes = st * (1 - g)
     skin = mix(skin, P['stripe'], stripes) * BL * sc
@@ -559,8 +564,8 @@ it = N('ShaderNodeTexImage'); it.image = bpy.data.images.load(f'{OUT}/devilsaur_
 L(it.outputs['Color'], bsdf.inputs['Base Color'])
 L(bsdf.outputs[0], N('ShaderNodeOutputMaterial').inputs['Surface'])
 gn.nodes.clear()
-gb = gn.nodes.new('ShaderNodeBsdfPrincipled'); gb.inputs['Base Color'].default_value = (0.85, 1.0, 0.25, 1)
-gb.inputs['Emission Color'].default_value = (0.85, 1.0, 0.25, 1); gb.inputs['Emission Strength'].default_value = 0.8
+gb = gn.nodes.new('ShaderNodeBsdfPrincipled'); gb.inputs['Base Color'].default_value = (1.0, 0.55, 0.08, 1)
+gb.inputs['Emission Color'].default_value = (1.0, 0.55, 0.08, 1); gb.inputs['Emission Strength'].default_value = 0.8
 gn.links.new(gb.outputs[0], gn.nodes.new('ShaderNodeOutputMaterial').inputs['Surface'])
 for o in parts:
     o.data.color_attributes.remove(o.data.color_attributes['mask'])
@@ -576,7 +581,7 @@ def jaw_keys(act, keys):
         jaw.rotation_quaternion = Quaternion((1, 0, 0), math.radians(deg))  # (+X opens it)
         jaw.keyframe_insert('rotation_quaternion', frame=f)
 A = {a.name: a for a in bpy.data.actions}
-jaw_keys(A['Idle'], [(0, 3), (20, 9), (40, 3), (60, 3)])
+jaw_keys(A['Idle'], [(0, 7), (20, 14), (40, 7), (60, 7)])  # (a snarl, never quite shut)
 jaw_keys(A['Walk'], [(0, 5), (33, 5)])
 jaw_keys(A['Run'], [(0, 12), (11, 16), (22, 12)])
 jaw_keys(A['Jump'], [(0, 5), (12, 26), (35, 5)])
