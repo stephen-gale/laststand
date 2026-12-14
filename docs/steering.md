@@ -219,6 +219,17 @@
   (shared IK keying), so the caster keys Spellcast_Shoot too.
 - Still to do (mobs.csv rows): the archer, the mauler (helmed, heavy red plate, warhammer) and the khan (elite).
 
+## Ogre (2026-12-14)
+- **The Ogre Bruiser and Ogre Twinmage** (`scripts/blender/ogre.py`, one build writing `ogre.glb` and `ogremage.glb`, as the
+  trolls): KayKit's Barbarian (head, hat, cape, shield, mug and axes set aside), his own body blown up round its bones
+  (`inflate`; the tunic's fur hem cut off) so the joints still bend, then new bulk over it (belly, chest, hump, shoulders,
+  forearms, fists, thighs, feet), a small head of his own (no `ground_head`; not in CHARACTERS), striped cloth bracers
+  and a loincloth; hunched (spine 8°, chest 16°, head −24°) as the rest pose. Not slimmed: the bulk is the point. Each
+  role exports with its own atlas (the bruiser tan-gold and blue, the twinmage blue and crimson); two colour variants
+  (`ogre-variant-a` bone-white and red, `-b` red and charcoal) written for later (TINTS candidates). The twinmage casts
+  `fireball` (`Spellcast_Shoot`); both walk (`Walking_A`). Reference brief and census (82 named ogres): `mobs/ogre/` on
+  the models branch. Shaman, warlock, lord, Gordok guard and king rows still to do.
+
 ## Open items and ideas
 - **Pirate cove**: built (2026-12-14). Its mobs are the Pirate Kit's own characters; they could be rebuilt WoW-style in Blender later.
 - **Demon area:** needs a pack. KayKit Series 5 (about $20, CC0, so allowed in the repo once bought) has a

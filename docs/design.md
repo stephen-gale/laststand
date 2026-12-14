@@ -77,6 +77,7 @@ through it for the next room and a quarter of your health back. Death restarts f
 
 | Room | Enemies |
 |---|---|
+| 2026-12-14 | **Ogres rebuilt** (rank 6 on Steve's list), from Classic screenshots of 82 named ogres: a huge pot belly over a rope belt, broad shoulders with swirl tattoos, a hump of muscle with a small head sunk low in front of it, a single bone horn, an underbite with short tusks, a band of war paint, huge forearms in striped cloth bracers, big flat three-toed feet, a long loincloth flap. Steve: core forms are whichever are commonplace and iconic in Classic, so the **Ogre Bruiser** (tan-gold, royal blue cloth, an iron-bound maul) and the two-headed **Ogre Twinmage** (blue, a crimson robe, a staff with an ember, fireballs), both in Gloomwood. Shaman, warlock, lord, Gordok guard and king are extras on the mob list. |
 | 2026-12-14 | Naga: a male melee (Tidewarden) and a female caster (Tidecaller) are enough for now; the census's other roles (myrmidon, priestess, screamer, slaver, lords and ladies) stay on the mob list for later |
 | 1 | 4 goblins |
 | 2 | 2 skeleton minions, 3 goblins |

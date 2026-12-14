@@ -182,8 +182,7 @@ const MODELS = {
   // the desert's bandits; and from his Ultimate Monsters, the desert's cactus creatures.
   zombie: { src: raw('char__Zombie_Male.gltf'), clips: ['Idle', 'Walk', 'Punch', 'RecieveHit', 'Death'] },
   bandit: { src: raw('char__Ninja_Sand.gltf'), clips: ['Idle', 'Run', 'SwordSlash', 'RecieveHit', 'Death'] },
-  // The forest's: woodland bandits (the desert's bandit in forest green and brown), ogres (Ultimate Monsters' orc, with
-  // his own club).
+  // The forest's woodland bandits (the desert's bandit in forest green and brown).
   // (Red hoods, dark brown armour: the hood is cut off the cloth's material by height, so it can have a colour of its own.)
   woodbandit: { src: raw('char__Ninja_Sand.gltf'), clips: ['Idle', 'Run', 'SwordSlash', 'RecieveHit', 'Death'], hoodCut: { from: 'Main', above: 2.2, colour: [0.42, 0.035, 0.03] }, recolour: { Main: [0.085, 0.05, 0.025], Grey: [0.05, 0.03, 0.015], Details: [0.03, 0.018, 0.01] } },
   ogre: { src: raw('big__Orc.gltf'), clips: ['Idle', 'Walk', 'Weapon', 'HitReact', 'Death'] },
@@ -284,6 +283,9 @@ const MODELS = {
   // the models as webp and swapped in by the game (TINTS in src/ui/models.ts).
   troll: { src: mob('troll'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Stab', 'Hit_A', 'Death_A'], tints: ['troll-forest', 'troll-sand'] },
   trollaxe: { src: `${process.env.MOBS ?? 'mobs'}/troll/trollaxe.glb`, clips: ['Idle', 'Running_A', 'Throw', 'Hit_A', 'Death_A'] },
+  // The ogres (scripts/blender/ogre.py, both from one build): the Bruiser and the two-headed Twinmage.
+  ogre: { src: mob('ogre'), clips: ['Idle', 'Walking_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  ogremage: { src: `${process.env.MOBS ?? 'mobs'}/ogre/ogremage.glb`, clips: ['Idle', 'Walking_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   trollhexer: { src: `${process.env.MOBS ?? 'mobs'}/troll/trollhexer.glb`, clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   harpycaster: { src: mob('harpycaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   nagacaster: { src: mob('nagacaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
