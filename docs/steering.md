@@ -560,7 +560,9 @@
   aside; a metaball body round the bones in the T-pose, bone-heat skinned to the 20 real deform bones (IK and control
   bones set non-deform for the heat solve, restored after); the head, jaw, mouth and pale crest are separate metaball
   meshes rigid on `head`. Then hunched (spine 16, chest 30, head -26) with longer arms and bigger hands, baked into the
-  rest. One material + `<key>_glow` (eyes, the caster's orbs); each role exported with its own painted atlas.
+  rest; the legs stretched (upperleg 1.3, lowerleg 1.4, hips raised to keep the feet down). Steve (2026-12-14): lean arms
+  under great squared shoulders, long pointed tabard, studded gold belt, long segmented gold bracers, dark hands (as
+  Classic's). One material + `<key>_glow` (eyes, the caster's orbs); each role exported with its own painted atlas.
   Types `worgen` (Grimhowl Ripper, two-claw rake) and `worgencaster` (Grimhowl Nightcaller, 'shadow' shots), 2.45 m.
 - Briefs and census: `mobs/worg/` and `mobs/worgen/reference-brief.md` on the models branch; sheets in project files `worgen/`.
 
