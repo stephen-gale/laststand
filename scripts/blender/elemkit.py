@@ -128,6 +128,7 @@ class Part:
 
     def build(self, smooth=True):
         me = bpy.data.meshes.new(self.name); me.from_pydata(self.verts, [], self.faces); me.update()
+        bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()  # (outward)
         o = link(bpy.data.objects.new(self.name, me))
         for p in me.polygons: p.use_smooth = smooth
         pa = me.attributes.new('pid', 'FLOAT', 'POINT'); ga = me.attributes.new('grad', 'FLOAT', 'POINT')
@@ -234,8 +235,8 @@ def boulder(name, c, r, bone, pid=ROCK, rot=None, lump=0.18, seed=0, subdiv=1, g
     if chip:  # flatten a few facets (planar breaks, the look of split stone), then soften
         bm = bmesh.new(); bm.from_mesh(o.data)
         rr = random.Random(seed)
-        for _ in range(4):
-            nrm = V((rr.uniform(-1, 1), rr.uniform(-1, 1), rr.uniform(-0.6, 0.6))).normalized()
+        for _ in range(7):
+            nrm = V((rr.uniform(-1, 1), rr.uniform(-1, 1), rr.uniform(-0.8, 0.8))).normalized()
             cut = max(r) * (1 - chip) * (abs(nrm.x) * r[0] + abs(nrm.y) * r[1] + abs(nrm.z) * r[2]) / max(r)
             for v in bm.verts:
                 d = v.co.dot(nrm)
@@ -361,6 +362,8 @@ def bake(parts, ao=True, ao_samples=32):
         graph(which); bpy.ops.object.bake(type='EMIT')
     out = {}
     if ao:
+        if not scene.world: scene.world = bpy.data.worlds.new('_w')
+        scene.world.light_settings.distance = 0.18  # (local creases only, not the next boulder along)
         graph('ao'); scene.cycles.samples = ao_samples
         bpy.ops.object.bake(type='AO')
     for k, im in imgs.items():

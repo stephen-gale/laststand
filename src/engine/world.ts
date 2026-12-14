@@ -198,12 +198,12 @@ function siteProps(st: Site, r: () => number): Prop[] {
   }
   return out;
 }
-// The cave: rats, spiders and bats in the dark, mushnubs and spiked oozes in the damp, and kobold diggers (candles on their heads, pickaxes in hand) in gangs among the rocks, rockcallers among the later ones.
+// The cave: rats, spiders and bats in the dark, mushnubs and spiked oozes in the damp, and kobold diggers (candles on their heads, pickaxes in hand) in gangs among the rocks, rockcallers among the later ones, and Cragfist Elementals (living stone) in ones, twos and threes further in.
 const MINE_TIERS: EnemyType[][][] = [
   [['rat', 'rat', 'rat', 'rat', 'rat'], ['mushnub', 'mushnub', 'mushnub', 'mushnub'], ['kobold', 'kobold', 'kobold', 'rat', 'rat'], ['bat', 'bat', 'bat', 'bat'], ['kobold', 'kobold', 'kobold']],
-  [['rat', 'rat', 'rat', 'rat', 'spider'], ['spikeooze', 'spikeooze', 'spikeooze'], ['kobold', 'kobold', 'rockcaller', 'rat', 'rat'], ['mushbrute', 'mushnub', 'mushnub', 'mushnub'], ['bat', 'bat', 'bat', 'bat', 'rat'], ['kobold', 'kobold', 'kobold', 'rockcaller']],
-  [['spider', 'spider', 'spider', 'rat', 'rat'], ['spikeooze', 'spikeooze', 'spikeooze', 'spikeooze'], ['kobold', 'kobold', 'kobold', 'kobold', 'rockcaller'], ['mushbrute', 'mushnub', 'mushnub', 'mushnub', 'mushnub'], ['bat', 'bat', 'bat', 'bat', 'bat', 'spider'], ['kobold', 'kobold', 'kobold', 'rockcaller', 'rockcaller']],
-  [['spider', 'spider', 'spider', 'rat', 'rat', 'rat'], ['spider', 'spider', 'spider', 'spider'], ['mushbrute', 'mushbrute', 'mushnub', 'mushnub'], ['spikeooze', 'spikeooze', 'spikeooze', 'spider'], ['bat', 'bat', 'bat', 'bat', 'bat', 'bat'], ['kobold', 'kobold', 'kobold', 'kobold', 'rockcaller', 'rockcaller']],
+  [['rat', 'rat', 'rat', 'rat', 'spider'], ['spikeooze', 'spikeooze', 'spikeooze'], ['kobold', 'kobold', 'rockcaller', 'rat', 'rat'], ['mushbrute', 'mushnub', 'mushnub', 'mushnub'], ['bat', 'bat', 'bat', 'bat', 'rat'], ['kobold', 'kobold', 'kobold', 'rockcaller'], ['rockelemental']],
+  [['spider', 'spider', 'spider', 'rat', 'rat'], ['spikeooze', 'spikeooze', 'spikeooze', 'spikeooze'], ['kobold', 'kobold', 'kobold', 'kobold', 'rockcaller'], ['mushbrute', 'mushnub', 'mushnub', 'mushnub', 'mushnub'], ['bat', 'bat', 'bat', 'bat', 'bat', 'spider'], ['kobold', 'kobold', 'kobold', 'rockcaller', 'rockcaller'], ['rockelemental', 'rockelemental']],
+  [['spider', 'spider', 'spider', 'rat', 'rat', 'rat'], ['spider', 'spider', 'spider', 'spider'], ['mushbrute', 'mushbrute', 'mushnub', 'mushnub'], ['spikeooze', 'spikeooze', 'spikeooze', 'spider'], ['bat', 'bat', 'bat', 'bat', 'bat', 'bat'], ['kobold', 'kobold', 'kobold', 'kobold', 'rockcaller', 'rockcaller'], ['rockelemental', 'rockelemental'], ['rockelemental', 'rockelemental', 'rockelemental']],
 ];
 // The swamp: frogs in the reeds, wasps over the water, snakes in the mud, oozes in the shallows, mirefin shoals, and
 // murloc shoals (shorerunners with spears, a tideseer or two among the later ones).

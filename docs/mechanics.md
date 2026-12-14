@@ -111,6 +111,7 @@ the band's bottom up to five above it.
   | Ooze Samples | collect | 10 ooze samples | oozes (the swamp's or the cave's) | 60% | 260 |
   | Blackmane Fetishes | collect | 8 totem fetishes | the red canyons' Blackmane tauren (hornbreakers and spiritcallers) | 60% | 260 |
   | Quillback Quills | collect | 10 barbed quills | the red canyons' quillbacks (tuskers and earthcallers) | 60% | 260 |
+  | Living Stone | collect | 6 living stones | the cave's Cragfist Elementals | 60% | 260 |
   | Candle Stubs | collect | 10 candle stubs | the cave's kobolds (diggers and rockcallers) | 60% | 260 |
   | Satyr Horns | collect | 8 satyr horns | Moonwood's Shadehorn satyrs (ravagers, hellcallers and nightstalkers) | 60% | 260 |
   | Claw Necklaces | collect | 8 claw necklaces | Moonwood's furbolgs (ravagers and totemcallers) | 60% | 260 |
@@ -190,6 +191,7 @@ the band's bottom up to five above it.
   | Muddy Waters | slay | slay 12 murlocs | the swamp's murlocs | every kill | 200 |
   | The Deathless Watch | slay | slay 10 Deathless | the haunted woods' deathless | every kill | 200 |
   | Hooves of War | slay | slay 8 centaurs | the wild plains' centaurs | every kill | 200 |
+  | Breaking the Stone | slay | slay 8 Cragfist Elementals | the cave's Cragfist Elementals | every kill | 200 |
   | Snuff the Candles | slay | slay 12 kobolds | the cave's kobolds | every kill | 200 |
   | Gnolls in the Wood | slay | slay 12 gnolls | Gloomwood's gnolls | every kill | 200 |
   | Silence the Bonecallers | slay | slay 8 mages | the crypt's skeleton mages | every kill | 200 |
@@ -493,7 +495,7 @@ the band's bottom up to five above it.
 - Walls are solid (they come from each place's grid) and kept low on the side facing the camera. Both are **well lit,
   like WoW's caves and dungeons** (bright coloured light, a tinted haze, not darkness): the cave warm amber, the crypt
   cool blue-green, with **torches** along the walls (warm flames in the cave, ghostly green in the crypt).
-- **The cave** is the goblins' mine gone to the vermin: rock walls, ore, stone and old timber, lanterns on the walls, crates, barrels, chains and the odd anvil; rats (in swarms), Shadeweb Widows (big spiders), bats (in flocks), spiked oozes and mushnubs (with a grown one now and then), kobold diggers in gangs of three to six (rockcallers among the later ones), among rock masses heaped up all over its floor (its goblin crews keep to Gloomwood now). **The crypt is gone as a zone** (Steve, 2026-12-14): it was made a graveyard, then folded into the haunted woods,
+- **The cave** is the goblins' mine gone to the vermin: rock walls, ore, stone and old timber, lanterns on the walls, crates, barrels, chains and the odd anvil; rats (in swarms), Shadeweb Widows (big spiders), bats (in flocks), spiked oozes and mushnubs (with a grown one now and then), kobold diggers in gangs of three to six (rockcallers among the later ones), Cragfist Elementals (living stone, in ones to threes further in), among rock masses heaped up all over its floor (its goblin crews keep to Gloomwood now). **The crypt is gone as a zone** (Steve, 2026-12-14): it was made a graveyard, then folded into the haunted woods,
   two night-time undead zones being too alike; its dead (skeletons and ghoul packs) live there now and its graveyard is
   one of their landmarks. (Its code stays, unflown: `crypt` keeps its place in the zones' seed order so the others' and
   your city's seeds stay put; the Lich and his quest wait unused.) The forest keeps woodland things (goblins, gnolls, orcs, wolves).
@@ -956,6 +958,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Quillback Tusker | 120 | 11 | 0.9 s | 3 | The red canyons': hunched boar-folk brutes with a crest of quills, tusks and a thorn club, in war bands of three to six; an overhead club chop (1.5 m). Hitting it interrupts it |
 | Quillback Earthcaller | 110 | 14 | 1 s | 3 | The red canyons' quillback casters, in red robes, in the later war bands: keep about 9 m away and hurl glowing rocks. Hitting it interrupts it |
 | Kobold Digger | 85 | 8 | 0.85 s | 2 | The cave's: small, hunched, pink-skinned rat-folk with a candle on a tin cap and a pickaxe, quick, in gangs of three to six; an overhead pick chop (1.35 m). Hitting it interrupts it |
+| Cragfist Elemental | 330 | 20 | 1.25 s | 5 | The cave's living stone: floating slabs of sandstone, a little head crowned with a flame, great stone forearms banded with glowing runes; in ones to threes further in, a slow overhead slam. Can't be interrupted |
 | Kobold Rockcaller | 90 | 12 | 1 s | 3 | The cave's kobold casters, in the later kobold gangs: keep about 9 m away and hurl glowing rocks. Hitting it interrupts it |
 | Naga Tidecaller | 120 | 15 | 1.05 s | 3 | The pirate cove's: naga sirens with a staff and a fin hood among the tidewardens; keep about 9 m away and hurl bolts of seawater |
 | Naga Tidewarden | 150 | 12 | 0.95 s | 3 | The pirate cove's: serpent-folk on coiled tails, in twos to fours out in the shallows, a long trident thrust (1.9 m). Hitting it interrupts it |

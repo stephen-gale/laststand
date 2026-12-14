@@ -207,10 +207,10 @@ STONE = {
     'magma': dict(name='magma', rig='Magma_Rig', lit=True, rock=rgb(62, 50, 46), light=rgb(124, 100, 88), dark=rgb(18, 14, 14),
                   vein=rgb(255, 120, 24), vein_hot=rgb(255, 214, 90), veins=0.9, band=rgb(255, 150, 40), band_hot=rgb(255, 236, 150),
                   rune=rgb(120, 26, 6), metal=rgb(70, 58, 54), flame=True, eye=rgb(255, 230, 120), strata=0.25),
-    # The cave's rock elemental: blue-grey slate in layers, an amber band of runes round each forearm.
-    'earth': dict(name='rockelemental', rig='Rock_Rig', lit=False, rock=rgb(112, 116, 130), light=rgb(178, 176, 180), dark=rgb(52, 52, 64),
-                  vein=rgb(78, 70, 66), vein_hot=rgb(78, 70, 66), veins=0.25, band=rgb(255, 140, 30), band_hot=rgb(255, 222, 120),
-                  rune=rgb(110, 34, 8), metal=rgb(150, 150, 158), flame=True, eye=rgb(255, 210, 90), strata=1.0),
+    # The cave's rock elemental: warm sandstone in layers, an amber band of runes round each forearm.
+    'earth': dict(name='rockelemental', rig='Rock_Rig', lit=False, chip=0.4, rock=rgb(166, 140, 112), light=rgb(226, 208, 178), dark=rgb(92, 74, 60),
+                  vein=rgb(70, 54, 44), vein_hot=rgb(70, 54, 44), veins=0.85, band=rgb(255, 140, 30), band_hot=rgb(255, 222, 120),
+                  rune=rgb(110, 34, 8), metal=rgb(120, 124, 134), flame=True, eye=rgb(255, 210, 90), strata=0.0),
 }
 
 
@@ -230,8 +230,9 @@ def build_stone(kind):
     P = STONE[kind]
     K.load(KK, OUT, P['rig'])
     rocks = []
+    CH = P.get('chip', 0.0)
     def rock(name, c, r, bone, seed, chip=0.2, lump=0.16, rot=None):
-        o = K.boulder(name, c, r, bone, rot=rot, lump=lump, seed=seed, chip=chip); rocks.append(o); return o
+        o = K.boulder(name, c, r, bone, rot=rot, lump=lump, seed=seed, chip=max(chip, CH)); rocks.append(o); return o
     rock('chest', V((0, 0.03, 1.08)), (0.52, 0.3, 0.27), 'chest', 1, chip=0.25)
     rock('chest_top', V((0, 0.06, 1.3)), (0.36, 0.24, 0.1), 'chest', 2, chip=0.2)
     rock('waist', V((0, 0.01, 0.8)), (0.3, 0.23, 0.12), 'spine', 3)
@@ -290,6 +291,8 @@ def paint_stone(Pt, P):
     rock = mix(rock, P['dark'], ss(0.65, 0.95, lay) * 0.45 * P['strata'])
     rock = mix(rock, P['light'], ss(0.1, 0.0, lay) * 0.3 * P['strata'])
     rock = mix(rock, P['dark'], np.clip(-nrm[..., 2:3], 0, 1) * 0.4)
+    patch = fbm(pos, 6.0, 2, 8)[..., None]
+    rock = mix(rock, P['dark'], ss(0.55, 0.75, patch) * 0.3); rock = mix(rock, P['light'], ss(0.35, 0.2, patch) * 0.25)
     rock = rock * (0.4 + 0.6 * ao)
     # Veins: thin ridged lines of lava (magma) or dark cracks (earth).
     rv = 1 - np.abs(fbm(pos, 5.0, 3, 5) * 2 - 1)[..., None]
