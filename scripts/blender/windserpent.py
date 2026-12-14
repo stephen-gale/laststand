@@ -16,7 +16,7 @@
 #   python scripts/blender/windserpent.py <out dir>
 #
 # Writes <out>/windserpent.glb (Idle, Fly, Bite, Breath, Hit, Death), <out>/windserpent.blend,
-# <out>/windserpent_texture.png (green and gold, the Galefang Serpent), <out>/windserpent-cloud_texture.png (lilac and
+# <out>/windserpent_texture.png (green and gold, the Windfang Serpent), <out>/windserpent-cloud_texture.png (lilac and
 # white, the Elder Skycoil, swapped in by the game) and the extra palettes <out>/windserpent-variant-a_texture.png
 # (orange, the thunderhawks') and -variant-b (blue).
 import sys, os, math
@@ -300,7 +300,7 @@ def wing_parts():
 
 # ---------------------------------------------------------------- painting
 PALETTES = {
-    # The Galefang Serpent (the old world's venomous cloud serpents and vale screechers): green scales, a gold belly,
+    # The Windfang Serpent (the old world's venomous cloud serpents and vale screechers): green scales, a gold belly,
     # green wings paling to gold at the edges, a green crown tipped gold.
     'windserpent': dict(b=rgb(40, 140, 58), bd=rgb(12, 56, 30), bl=rgb(150, 214, 84), side=rgb(150, 186, 52),
                         belly=rgb(240, 214, 116), belly_d=rgb(150, 106, 40), f=rgb(60, 156, 62), fd=rgb(16, 66, 40),
