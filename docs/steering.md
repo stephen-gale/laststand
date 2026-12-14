@@ -589,6 +589,20 @@
   Red-brown and orange atlases (`basilisk-variant-a/b`) on the models branch, unwired. Brief and census:
   `mobs/basilisk/reference-brief.md` on the models branch. Extra: matriarch.
 
+## Crocolisks (2026-12-14)
+- `scripts/blender/crocolisk.py <out> [wetlands|saltwater|drywallow]`: no pack has a crocodile, so a rig and five clips
+  of its own (Idle, Run, Bite, Hit, Death), built with `dragonkit.py`'s lofting, baking and numpy painting. Bones: root,
+  hips, chest, neck, head, jaw, five tail bones and three leg pairs (front, mid, back: Classic crocolisks have six legs),
+  sprawled (upper limb out sideways, forearm down). The trunk is ONE loft from the tail's tip to the snout's tip (the
+  head's underside held flat at the mouth line), so the head can't look stuck on; the lower jaw is its own loft rigid on
+  `jaw`. Eye knobs, a scowling brow ridge running back into a spike, cheek spikes, interlocking teeth with two lower fangs
+  jutting past the lip, three barbels a side, two rows of spikes closing into one tail crest. Painted by baked position
+  so the head takes the body's masks: ribbed teal stripe, gold flank scales fading to steel blue towards the head and
+  feet, a ringed tail, pale banded belly. The jaws open by lifting the head (Bite, Idle), so the jaw never digs in.
+  Run: a tripod gait with the spine snaking. About 12,500 triangles, one 1024 px atlas + `Crocolisk_glow` eyes.
+  Type `crocolisk` (Mirejaw Crocolisk), HEIGHT 0.8 (about 4.7 m long), the swamp only. Saltwater (blue) and drywallow
+  (bone) palettes on the models branch, unwired. Brief and census: `mobs/crocolisk/reference-brief.md` on models.
+
 ## Snapjaws (2026-12-14)
 - `scripts/blender/turtle.py <Wolf.gltf> <out>`: the bear's method on Quaternius's wolf rig, all twelve clips kept: the
   neck bent low (Torso3 -8, Neck1 -40, Neck2 -18, Head +46 to level it) and the tail tucked down, baked into the rest; the
