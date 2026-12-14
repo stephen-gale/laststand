@@ -313,6 +313,9 @@ const MODELS = {
   nightelfdruid: { src: mob('nightelfdruid'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // Moonwood's furbolgs: hunched bear-folk on KayKit's Barbarian, a club for the Ravager, a totem staff with a green
   // crystal for the Totemcaller (scripts/blender/furbolg.py builds both).
+  // Moonwood's Grovewild dryads: KayKit's Rogue from the waist up on a fawn's body (scripts/blender/dryad.py); the
+  // Thornguard's moss palette (dryad-moss) swapped in for hers (TINTS in src/ui/models.ts).
+  dryad: { src: mob('dryad'), clips: ['Idle', 'Running_A', 'Throw', '1H_Melee_Attack_Stab', 'Hit_A', 'Death_A'], tints: ['dryad-moss'] },
   // Moonwood's Shadehorn satyrs: goat legs, ibex horns and claws on KayKit's Barbarian (scripts/blender/satyr.py builds
   // all three roles).
   satyr: { src: mob('satyr'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },

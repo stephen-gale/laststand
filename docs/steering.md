@@ -519,6 +519,19 @@
   Census and brief: `mobs/satyr/reference-brief.md` on the models branch. Extras: felsworn, trickster, betrayer, lord,
   shadowdancer (female).
 
+## Dryads (2026-12-14)
+- **Grovewild Spearmaiden** (`dryad`, Throw, a thrown `spear` shot drawn in view.ts) and **Grovewild Thornguard**
+  (`dryadthorn`, 1H stab; the same GLB with `dryad-moss.webp` swapped in by TINTS), from `scripts/blender/dryad.py <kk>
+  <out>`: KayKit's Rogue from the waist up lifted 1.0 onto a fawn's body on new bones (`barrel`, `leg_{fl,fr,hl,hr}_{0,1,2}`,
+  `tail_0/1`, the centaur's layout, motion keyed by `scripts/blender/centaurkit.py` into Idle, Running_A, Throw,
+  1H_Melee_Attack_Stab, Hit_A, Death_A). Slim body and shared head first, then her parts fitted to the measured head and
+  body: elf ears, curly moss locks (tubes winding round a sagging line), leaves and a flower in her hair, a leaf bra
+  and leaf pauldrons, vine armlets, a fur ruff and white tuft over the join, chestnut hide with fawn spots, woven pink
+  shin wraps, square gold cuffs, cloven hooves, a spear with a gold leaf blade. Her belt and straps are painted as skin
+  (cut away, they leave a gap at the waist). About 11k triangles. In CHARACTERS (head shrunk in game), HEIGHT 2.5.
+  Glades in every Moonwood tier; Moonpetal Blooms and Thorns in the Glade quests; Glade Breaker achievements. Census
+  and brief: `mobs/dryad/reference-brief.md` on the models branch. Extra: grove tender.
+
 ## Carrion birds (2026-12-14)
 - **Sandscour Vulture** and **Sunscorch Roc** (both the desert's) are one model, `scripts/blender/vulture.py`: new
   geometry on a rig of its own (root, hips, chest, three neck bones, head and jaw, two tail bones, thigh/shin/tarsus/toes

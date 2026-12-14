@@ -192,6 +192,8 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   moonkin: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
   moonkincaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
   satyrcaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  dryad: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.75 },
+  dryadthorn: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.75 },
   satyrrogue: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   furbolg: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   furbolgshaman: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
@@ -967,7 +969,7 @@ export class View {
         }
         case 'kill': sfx.kill(); break;
         case 'charge': sfx.charge(); this.fx.ring(at(p.pos.x, p.pos.z), 0.9, 0xffffff, 0.25, 0.1, 0.5); break;
-        case 'shot': if (!e.mine) { if (e.kind === 'bolt' || e.kind === 'axe') sfx.twang(); else sfx.fireball(); } else if (e.kind === 'arrow') sfx.twang(); break;
+        case 'shot': if (!e.mine) { if (e.kind === 'bolt' || e.kind === 'axe' || e.kind === 'spear') sfx.twang(); else sfx.fireball(); } else if (e.kind === 'arrow') sfx.twang(); break;
         case 'shoot': this.shotAt = 0; break;
         case 'shotHit': this.fx.sparksAt(at(e.pos.x, e.pos.z, 1.1), new THREE.Vector3(0, 0.5, 0), 8, e.kind === 'fireball' ? 0xff8a30 : e.kind === 'waterbolt' ? 0x70e0ff : e.kind === 'lightning' ? 0xc8f4ff : e.kind === 'rock' ? 0xb0a070 : e.kind === 'hex' ? 0x80ff60 : e.kind === 'shadow' ? 0xb070ff : e.kind === 'moonfire' ? 0xffb0f0 : 0xfff0c0); break;
         case 'miss': {
@@ -1095,9 +1097,9 @@ export class View {
       o.position.set(p0.pos.x + (sh.pos.x - p0.pos.x) * alpha, 1.1, p0.pos.z + (sh.pos.z - p0.pos.z) * alpha);
       o.rotation.y = Math.atan2(sh.vel.x, sh.vel.z);
       if (sh.kind === 'axe') o.children[0].rotation.x += dt * 16; // (a thrown axe tumbles end over end)
-      else o.rotation.z += dt * 8;
+      else if (sh.kind !== 'spear') o.rotation.z += dt * 8; // (a thrown spear flies point first)
       if (Math.random() < 0.6) this.fx.sparksAt(o.position.clone(), new THREE.Vector3(-sh.vel.x, 0, -sh.vel.z).normalize().multiplyScalar(0.2), 1,
-        sh.kind === 'fireball' ? 0xffa040 : sh.kind === 'waterbolt' ? 0x90ecff : sh.kind === 'lightning' ? 0xd8f8ff : sh.kind === 'rock' ? 0xa8e070 : sh.kind === 'hex' ? 0x90ff70 : sh.kind === 'shadow' ? 0xc080ff : sh.kind === 'moonfire' ? 0xffc0f4 : sh.kind === 'axe' ? 0xd0d0d0 : 0xfff0c0);
+        sh.kind === 'fireball' ? 0xffa040 : sh.kind === 'waterbolt' ? 0x90ecff : sh.kind === 'lightning' ? 0xd8f8ff : sh.kind === 'rock' ? 0xa8e070 : sh.kind === 'hex' ? 0x90ff70 : sh.kind === 'shadow' ? 0xc080ff : sh.kind === 'moonfire' ? 0xffc0f4 : sh.kind === 'axe' ? 0xd0d0d0 : sh.kind === 'spear' ? 0xc8e070 : 0xfff0c0);
     }
     for (const [id, o] of this.shots) if (!seen.has(id)) { this.scene.remove(o); this.shots.delete(id); }
   }
@@ -1112,6 +1114,12 @@ export class View {
     if (sh.kind === 'axe') { // (a troll axe thrower's: the axe model, tumbling end over end)
       const g = new THREE.Group(), spin = new THREE.Group(), axe = makeProp('axe');
       axe.scale.setScalar(0.85); axe.position.y = -0.2; spin.add(axe); g.add(spin);
+      return g;
+    }
+    if (sh.kind === 'spear') { // (a dryad spearmaiden's: a red shaft and a gold leaf blade, point first)
+      const g = new THREE.Group(), wood = new THREE.MeshLambertMaterial({ color: 0x8a2a1c }), gold = new THREE.MeshLambertMaterial({ color: 0xf0c050, emissive: 0x3a2a00 });
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.7, 6), wood); shaft.rotation.x = Math.PI / 2; g.add(shaft);
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.42, 4), gold); tip.rotation.x = Math.PI / 2; tip.position.z = 1.06; tip.scale.set(1, 1, 0.35); g.add(tip);
       return g;
     }
     if (sh.kind === 'rock') { // (a kobold rockcaller's: a lump of stone in a green glow)
