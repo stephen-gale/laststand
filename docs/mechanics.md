@@ -145,7 +145,7 @@ the band's bottom up to five above it.
   | Red Fox Brushes | collect | 4 fox brushes | Moonwood's foxes | 70% | 260 |
   | Armabee Shells | collect | 8 armabee shells | the jungle's armabees | 60% | 260 |
   | Monkroose Tails | collect | 4 striped tails | the jungle's monkrooses | 70% | 260 |
-  | Thick Hides | collect | 8 thick hides | the jungle's big dinosaurs (triceratops, parasaurolophus, apatosaurus, stegosaurus, tyrannosaur) | 60% | 260 |
+  | Thick Hides | collect | 8 thick hides | the jungle's big dinosaurs (triceratops, parasaurolophus, apatosaurus, stegosaurus, devilsaur) | 60% | 260 |
   | Finback Fins | collect | 10 finback fins | the pirate cove's finbacks | 60% | 260 |
   | Cut Their Strings | collect | 8 gut bowstrings | the crypt's Rattlers (skeleton archers) | 60% | 260 |
   | Moonbloom Seeds | collect | 8 moonbloom seeds | Moonwood's night elf druids | 60% | 260 |
@@ -483,7 +483,7 @@ the band's bottom up to five above it.
   willows and bushes, with flowers, ferns, mushrooms, vines, skull totems and pots, and torches. Tribesmen's war
   parties, Vinefang troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses; and **dinosaurs** (Quaternius's animated dinosaurs): herds of
   plant-eaters that leave you be until one is hit (parasaurolophus and triceratops near the flight point, stegosauruses
-  further in, apatosauruses deepest), velociraptor packs, and deep in, a tyrannosaur hunting with raptors.
+  further in, apatosauruses deepest), velociraptor packs, and deep in, a devilsaur hunting with raptors.
 - Walls are solid (they come from each place's grid) and kept low on the side facing the camera. Both are **well lit,
   like WoW's caves and dungeons** (bright coloured light, a tinted haze, not darkness): the cave warm amber, the crypt
   cool blue-green, with **torches** along the walls (warm flames in the cave, ghostly green in the crypt).
@@ -931,7 +931,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Monkroose | 370 | 22 | 1.25 s | 5 | The jungle's heavy: a big, wide swipe. Can't be interrupted |
 | Shrikebill | 60 | 5 | 0.6 s | 1 | The jungle's: quick, fragile pecking birds, in flocks. Hitting it interrupts it |
 | Velociraptor | 95 | 7 | 0.65 s | 2 | The jungle's: quick hunters in packs, a snapping lunge. Hitting it interrupts it |
-| Tyrannosaur | 540 | 28 | 1.3 s | 8 | The jungle's: a hunter, alone or leading raptors; a slow, huge bite. Can't be interrupted |
+| Tyrant Devilsaur | 540 | 28 | 1.3 s | 8 | The jungle's: a hunter, alone or leading raptors; a slow, huge bite. Can't be interrupted |
 | Parasaurolophus | 110 | 8 | 0.85 s | 2 | The jungle's: crested plant-eaters in herds; leaves you be until its herd is hit. Hitting it interrupts it |
 | Triceratops | 340 | 20 | 1.15 s | 5 | The jungle's: a hard horn butt; leaves you be until its herd is hit. Can't be interrupted |
 | Stegosaurus | 330 | 18 | 1.2 s | 5 | The jungle's: a wide sweep of its spiked tail; leaves you be until its herd is hit. Can't be interrupted |

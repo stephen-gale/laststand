@@ -453,6 +453,15 @@
   triangles, one 512 px atlas. Black bear and white bear atlases (`bear-variant-a/b`) on the models branch, unwired.
   Brief and census: `mobs/bear/reference-brief.md` on the models branch. Extra: plagued bear.
 
+## Devilsaur (2026-12-14)
+- **Tyrant Devilsaur** (the jungle, type id `trex` kept, HEIGHT 4.2): `scripts/blender/devilsaur.py`, raptor.py's
+  pipeline on Quaternius's T-rex (`dinosaurs/Blends/Trex.blend`; its mesh under a 1/3 parent-inverse, baked in;
+  the pack's teeth and tongue hang off the Neck bone, cut by material). Reared up (Body -18°, Head +22°, Tail1 +12°),
+  own head of fused blobs (HK 1.35, smoothing 8 so the knobs survive), Jaw bone, bone spikes on the spine bones.
+- Tiger stripes: a band wave along Y on the body, along Z on the thighs (part id LIMB, set per face: mixed ids across a
+  face's corners blend into other parts' colours and draw pale seams), threshold 1.05 - 0.7·stripe so they taper out.
+- Palettes: devilsaur (orange), devilsaur-ironhide and variant-a (pale blue-violet) on the models branch, mobs/devilsaur.
+
 ## Open items and ideas
 - **Pirate cove**: built (2026-12-14). Its mobs are the Pirate Kit's own characters; they could be rebuilt WoW-style in Blender later.
 - **Demon area:** needs a pack. KayKit Series 5 (about $20, CC0, so allowed in the repo once bought) has a

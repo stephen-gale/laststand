@@ -209,7 +209,7 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   naga: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   // (The dinosaurs have no flinch of their own: they hold their idle.)
   velociraptor: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.8 }, // (the raptor's model, jungle colours)
-  trex: { idle: 'TRex_Idle', run: 'TRex_Run', hurt: 'TRex_Idle', stun: 'TRex_Idle', death: 'TRex_Death', runScale: 0.7 },
+  trex: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.7 },
   triceratops: { idle: 'Triceratops_Idle', run: 'Triceratops_Run', hurt: 'Triceratops_Idle', stun: 'Triceratops_Idle', death: 'Triceratops_Death', runScale: 0.8 },
   stegosaurus: { idle: 'Stegosaurus_Idle', run: 'Stegosaurus_Run', hurt: 'Stegosaurus_Idle', stun: 'Stegosaurus_Idle', death: 'Stegosaurus_Death', runScale: 0.7 },
   parasaurolophus: { idle: 'Parasaurolophus_Idle', run: 'Parasaurolophus_Run', hurt: 'Parasaurolophus_Idle', stun: 'Parasaurolophus_Idle', death: 'Parasaurolophus_Death', runScale: 0.8 },

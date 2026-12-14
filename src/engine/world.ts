@@ -264,7 +264,7 @@ const PLAINS_TIERS: EnemyType[][][] = [
 ];
 // The jungle: tribesmen's war parties, Vinefang troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses, and its dinosaurs: herds of plant-eaters
 // that leave you be (parasaurolophus, triceratops, stegosaurus, and apatosaurus further in), velociraptor packs, and
-// deep in, tyrannosaurs hunting with them.
+// deep in, devilsaurs hunting with them.
 const JUNGLE_TIERS: EnemyType[][][] = [
   [['tribal', 'tribal', 'tribal'], ['birb', 'birb', 'birb', 'birb'], ['armabee', 'armabee', 'armabee'], ['parasaurolophus', 'parasaurolophus', 'parasaurolophus'], ['velociraptor', 'velociraptor', 'velociraptor'], ['troll', 'troll', 'trollaxe']],
   [['tribal', 'tribal', 'tribal', 'tribal'], ['birb', 'birb', 'birb', 'birb', 'birb'], ['monkroose', 'birb', 'birb'], ['armabee', 'armabee', 'armabee', 'armabee'], ['triceratops', 'triceratops'], ['velociraptor', 'velociraptor', 'velociraptor', 'velociraptor'], ['parasaurolophus', 'parasaurolophus', 'parasaurolophus', 'parasaurolophus'], ['troll', 'troll', 'trollaxe', 'trollhexer']],
