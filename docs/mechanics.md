@@ -796,7 +796,7 @@ items and levels counted before achievements came in count towards them. Defined
 |---|---|---|---|---|---|
 | Goblin Prospector | 84 | 6 | 0.85 s | 2 | The forest's: a wiry green goblin with huge ears, a hooked nose and a toothy grin, in a mustard work vest, swinging a pickaxe; fast, in crews. Hitting it interrupts its swing |
 | Goblin Fireslinger | 90 | 13 | 1 s | 3 | The goblin crews' caster (rust-orange vest, goggles, a satchel of bombs): keeps about 9 m away and hurls fireballs. Hitting it interrupts it |
-| Wolf | 66 | 5 | 0.7 s | 2 | The forest's and the wild plains': very fast, in packs, a short bite. Hitting it interrupts it |
+| Timber Wolf | 66 | 5 | 0.7 s | 2 | The forest's and the wild plains': very fast, in packs, a short bite. Hitting it interrupts it |
 | Rat | 45 | 4 | 0.6 s | 1 | The cave's: quick, in swarms, a nip. Hitting it interrupts it |
 | Cave Spider | 200 | 14 | 1 s | 4 | The cave's heavy: a slow venomous lunge. Can't be interrupted |
 | Bog Frog | 70 | 6 | 0.7 s | 1 | The swamp's: hops in, a tongue-lash. Hitting it interrupts it |

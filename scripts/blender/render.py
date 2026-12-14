@@ -8,6 +8,7 @@ from mathutils import Vector
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 GLB, OUT, POSES = args[0], args[1], args[2:]
+LONG = os.environ.get('LONG') == '1'  # quadrupeds: frame their length too (they face -Y)
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=GLB)
@@ -41,7 +42,7 @@ def shot(path_list, yaw, lo, hi, dark):
     bg.inputs[0].default_value = (0.03, 0.03, 0.05, 1) if dark else (0.55, 0.72, 0.9, 1)
     bg.inputs[1].default_value = 0.5 if dark else 0.9
     sun.data.energy = 2.2 if dark else 3.5
-    c = (lo + hi) / 2; size = max(hi.z - lo.z, (hi.x - lo.x) * 0.85, 1.0) * 1.15
+    c = (lo + hi) / 2; size = max(hi.z - lo.z, (hi.x - lo.x) * 0.85, (hi.y - lo.y) * 0.85 if LONG else 0, 1.0) * 1.15
     a, el, d = math.radians(yaw), math.radians(10), 8
     cam.location = (c.x + d * math.sin(a) * math.cos(el), c.y - d * math.cos(a) * math.cos(el), c.z + d * math.sin(el))
     cam.rotation_euler = (c - cam.location).to_track_quat('-Z', 'Y').to_euler()
@@ -77,5 +78,5 @@ if POSES:
             if hasattr(rig.animation_data, 'action_slot') and act.slots: rig.animation_data.action_slot = act.slots[0]
             s.frame_set(int(float(fr)))
             l2, h2 = bounds()
-            shot(fs, 30, Vector((min(lo.x, l2.x), lo.y, min(lo.z, l2.z))), Vector((max(hi.x, h2.x), hi.y, max(hi.z, h2.z))), dark)
+            shot(fs, 30, Vector((min(lo.x, l2.x), min(lo.y, l2.y), min(lo.z, l2.z))), Vector((max(hi.x, h2.x), max(hi.y, h2.y), max(hi.z, h2.z))), dark)
         strip('poses_dark' if dark else 'poses', fs)

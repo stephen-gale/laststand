@@ -387,6 +387,20 @@
   Heights: Rattler and Archer 1.91, Warrior 2.4, Mage 2.43 (its fire). Brief and census (47 wiki images):
   `mobs/skeleton/` on the models branch. Bonecaster, warlord, berserker, labourer and bone construct rows to do.
 
+## Wolves (2026-12-14)
+- **The Timber Wolf** (`scripts/blender/wolf.py`): Quaternius's Ultimate Animated Animals wolf (KayKit has no quadruped),
+  its armature and all twelve clips kept. Reshaped (snout drawn out, ears 1.5× and swept back, paws 1.2×, deeper
+  shoulders) and the head carried low (neck −16°, head +12°, baked into the rest so every clip keeps it), then dressed
+  in thick four-sided spikes skinned with their root's weights: the hackle crest (peaking over the shoulders), a ruff
+  at the cheeks and throat, a back ridge, elbow and thigh tufts, a spiked tail, four claws a paw and fangs. ~8,000
+  triangles, one material plus `wolf_glow` (the eyes).
+- Painted through a gradient atlas (u = shade, v = band: body, hackles, claws, teeth, nose, eyes): each palette is a
+  texture on the same layout. `wolf-winter` is the snowfields' **Ice Wolf** (TINTS; the Husky model is gone);
+  `wolf-variant-a` (prairie tan) and `-variant-b` (black) wait on the models branch for a zone that wants them.
+- `scripts/blender/render.py` frames quadrupeds' length with `LONG=1`.
+- Brief, census (40 wiki images: one wolf model in many palettes, plus the bigger worg) and sources: `mobs/wolf/` on the
+  models branch. The worg is an extra row in mobs.csv.
+
 ## Open items and ideas
 - **Pirate cove**: built (2026-12-14). Its mobs are the Pirate Kit's own characters; they could be rebuilt WoW-style in Blender later.
 - **Demon area:** needs a pack. KayKit Series 5 (about $20, CC0, so allowed in the repo once bought) has a
