@@ -143,6 +143,18 @@
   and tips, a crown of tall plumes, a glowing charm and sparks at her hands (`_glow`); ranged, a new `lightning` shot.
   Reference brief: `mobs/harpy_caster/` on the models branch. The harpy's slayer, ambusher and matriarch are still to do.
 
+## Murloc (2026-12-14)
+- **The Murloc Shorerunner** (`scripts/blender/murloc.py`): KayKit's Rogue rig and clips with every one of her meshes
+  set aside; the whole body is new geometry weighted to her bones (a frog-fish head with a cheek-to-cheek mouth of
+  needle teeth, a pale dropped jaw, bulging eyes, square scale-markings, a crest of fin-spines; pot-bellied torso;
+  thin limbs shading to webbed hands and feet; a fishing spear). No `ground_head`, no `slim_body` (beast head, limbs
+  built thin). Hunched like the kobold (rest pose applied). Its atlas is painted from a palette; variant-a (blue,
+  yellow fins) and variant-b (violet) textures are written beside it.
+- **The Murloc Tideseer** (`scripts/blender/murloc_caster.py`, run on `murloc.blend`): variant-a's colours, a
+  driftwood staff with an open clam and a glowing pearl (`murloc_glow`), shell necklace; `waterbolt` shots.
+- Reference brief: `mobs/murloc/reference-brief.md` on the models branch. Still to do: the netter (nets that root)
+  and a murloc king/elite.
+
 ## Open items and ideas
 - **Pirate cove**: built (2026-12-14). Its mobs are the Pirate Kit's own characters; they could be rebuilt WoW-style in Blender later.
 - **Demon area:** needs a pack. KayKit Series 5 (about $20, CC0, so allowed in the repo once bought) has a

@@ -33,7 +33,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'undead', name: 'Gravewarden', plural: 'undead', types: ['zombie', 'minion', 'brute', 'archer', 'skelmage', 'ghost', 'wraith', 'drowned', 'gunner'] },
   { id: 'monsters', name: 'Monster Slayer', plural: 'ogres, yetis, harpies and other monsters', types: ['ogre', 'yeti', 'prickling', 'thornhulk', 'mushnub', 'mushbrute', 'harpy', 'harpycaster'] },
   { id: 'elementals', name: 'Stone and Slime', plural: 'elementals and oozes', types: ['golemling', 'golem', 'snowling', 'ooze', 'spikeooze'] },
-  { id: 'sea', name: 'Tidebreaker', plural: 'naga and creatures of the sea', types: ['naga', 'nagacaster', 'mirefin', 'finback', 'jawbrute', 'tentacle'] },
+  { id: 'sea', name: 'Tidebreaker', plural: 'naga and creatures of the sea', types: ['naga', 'nagacaster', 'mirefin', 'murloc', 'tideseer', 'finback', 'jawbrute', 'tentacle'] },
   { id: 'dragonkin', name: 'Dragonslayer', plural: 'dragonkin', types: ['whelp', 'drake', 'drakonid', 'drakonidcaster'] },
   { id: 'dinosaurs', name: 'Extinction Event', plural: 'dinosaurs', types: ['velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'] },
 ];

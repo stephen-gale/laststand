@@ -201,12 +201,13 @@ const MINE_TIERS: EnemyType[][][] = [
   [['spider', 'spider', 'spider', 'rat', 'rat'], ['spikeooze', 'spikeooze', 'spikeooze', 'spikeooze'], ['hobgoblin', 'goblin', 'goblin', 'rat', 'rat'], ['mushbrute', 'mushnub', 'mushnub', 'mushnub', 'mushnub'], ['bat', 'bat', 'bat', 'bat', 'bat', 'spider'], ['kobold', 'kobold', 'kobold', 'rockcaller', 'rockcaller']],
   [['spider', 'spider', 'spider', 'rat', 'rat', 'rat'], ['hobgoblin', 'hobgoblin', 'spider'], ['mushbrute', 'mushbrute', 'mushnub', 'mushnub'], ['spikeooze', 'spikeooze', 'spikeooze', 'spider'], ['bat', 'bat', 'bat', 'bat', 'bat', 'bat'], ['kobold', 'kobold', 'kobold', 'kobold', 'rockcaller', 'rockcaller']],
 ];
-// The swamp: frogs in the reeds, wasps over the water, snakes in the mud, oozes in the shallows and mirefin shoals.
+// The swamp: frogs in the reeds, wasps over the water, snakes in the mud, oozes in the shallows, mirefin shoals, and
+// murloc shoals (shorerunners with spears, a tideseer or two among the later ones).
 const SWAMP_TIERS: EnemyType[][][] = [
-  [['frog', 'frog', 'frog', 'frog'], ['wasp', 'wasp', 'wasp'], ['ooze', 'ooze', 'ooze', 'ooze'], ['mirefin', 'mirefin', 'mirefin']],
-  [['wasp', 'wasp', 'wasp', 'frog'], ['snake', 'frog', 'frog', 'frog'], ['ooze', 'ooze', 'ooze', 'ooze', 'ooze'], ['mirefin', 'mirefin', 'mirefin', 'mirefin']],
-  [['snake', 'snake', 'frog', 'frog'], ['wasp', 'wasp', 'wasp', 'wasp', 'snake'], ['mirefin', 'mirefin', 'mirefin', 'mirefin', 'ooze'], ['snake', 'snake', 'snake']],
-  [['snake', 'snake', 'wasp', 'wasp', 'wasp'], ['mirefin', 'mirefin', 'mirefin', 'mirefin', 'snake'], ['ooze', 'ooze', 'ooze', 'ooze', 'snake', 'snake'], ['wasp', 'wasp', 'wasp', 'wasp', 'wasp', 'snake']],
+  [['frog', 'frog', 'frog', 'frog'], ['wasp', 'wasp', 'wasp'], ['ooze', 'ooze', 'ooze', 'ooze'], ['mirefin', 'mirefin', 'mirefin'], ['murloc', 'murloc', 'murloc']],
+  [['wasp', 'wasp', 'wasp', 'frog'], ['snake', 'frog', 'frog', 'frog'], ['ooze', 'ooze', 'ooze', 'ooze', 'ooze'], ['mirefin', 'mirefin', 'mirefin', 'mirefin'], ['murloc', 'murloc', 'murloc', 'tideseer']],
+  [['snake', 'snake', 'frog', 'frog'], ['wasp', 'wasp', 'wasp', 'wasp', 'snake'], ['mirefin', 'mirefin', 'mirefin', 'mirefin', 'ooze'], ['snake', 'snake', 'snake'], ['murloc', 'murloc', 'murloc', 'tideseer', 'tideseer']],
+  [['snake', 'snake', 'wasp', 'wasp', 'wasp'], ['mirefin', 'mirefin', 'mirefin', 'mirefin', 'snake'], ['ooze', 'ooze', 'ooze', 'ooze', 'snake', 'snake'], ['wasp', 'wasp', 'wasp', 'wasp', 'wasp', 'snake'], ['murloc', 'murloc', 'murloc', 'murloc', 'tideseer', 'tideseer']],
 ];
 // The crypt: the dead, bare bones, rotting and restless (skeletons of every kind, zombies, ghosts and wraiths).
 const CRYPT_TIERS: EnemyType[][][] = [
