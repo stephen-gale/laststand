@@ -94,8 +94,8 @@ the band's bottom up to five above it.
   | Spider Silk | collect | 5 silk glands | the cave's spiders | 70% | 260 |
   | Wasp Stingers | collect | 10 stingers | the swamp's wasps | 60% | 260 |
   | Venom Fangs | collect | 6 snake fangs | the swamp's snakes | 60% | 260 |
-  | Rotting Hearts | collect | 8 rotting hearts | the crypt's zombies (Mouldering Dead) | 60% | 260 |
-  | Ghoul Talons | collect | 10 ghoul talons | Gravegnaw Ghouls (the crypt and the haunted woods) | 60% | 260 |
+  | Rotting Hearts | collect | 8 rotting hearts | the haunted woods' zombies (Mouldering Dead) | 60% | 260 |
+  | Ghoul Talons | collect | 10 ghoul talons | the crypt's Gravegnaw Ghouls | 60% | 260 |
   | Bandit Colours | collect | 10 bandit scarves | bandits (the desert's Dune Bandits, or the forest's Redmask cutthroats and firebrands) | 55% | 260 |
   | Cactus Spines | collect | 10 spines | the desert's pricklings | 65% | 260 |
   | Yeti Furs | collect | 6 yeti furs | the snowfields' yetis | 60% | 260 |
@@ -104,8 +104,8 @@ the band's bottom up to five above it.
   | Ogre Hides | collect | 2 ogre hides | the forest's ogres (bruisers and twinmages) | 80% | 260 |
   | Bat Wings | collect | 10 bat wings | the cave's bats | 60% | 260 |
   | Orcish War Beads | collect | 8 war beads | the forest's orcs | 55% | 260 |
-  | A Fine Rack | collect | 5 antlers | the forest's stags | 70% | 260 |
-  | Raptor Claws | collect | 10 raptor claws | the desert's raptors | 55% | 260 |
+  | A Fine Rack | collect | 5 antlers | Moonwood's stags | 70% | 260 |
+  | Raptor Claws | collect | 10 raptor claws | the red canyons' raptors | 55% | 260 |
   | Ooze Samples | collect | 10 ooze samples | oozes (the swamp's or the cave's) | 60% | 260 |
   | Blackmane Fetishes | collect | 8 totem fetishes | the red canyons' Blackmane tauren (hornbreakers and spiritcallers) | 60% | 260 |
   | Quillback Quills | collect | 10 barbed quills | the red canyons' quillbacks (tuskers and earthcallers) | 60% | 260 |
@@ -118,7 +118,7 @@ the band's bottom up to five above it.
   | Murloc Fins | collect | 10 murloc fins | the swamp's murlocs (shorerunners and tideseers) | 55% | 260 |
   | Centaur Tail Tufts | collect | 8 tail tufts | the wild plains' centaurs (warhoofs, windseers and ironhoofs) | 60% | 260 |
   | Mirefin Scales | collect | 10 mirefin scales | the swamp's mirefins | 55% | 260 |
-  | Ectoplasm | collect | 8 ectoplasm | the crypt's ghosts and wraiths | 60% | 260 |
+  | Ectoplasm | collect | 8 ectoplasm | the haunted woods' ghosts and wraiths | 60% | 260 |
   | Dragon Scales | collect | 8 dragon scales | the dragon peaks' whelps, drakes and drakonid | 60% | 260 |
   | Broodguard Sigils | collect | 6 brood sigils | the dragon peaks' drakonid (broodguards and flamecallers) | 60% | 260 |
   | Smouldering Ingots | collect | 8 smouldering ingots | the dragon peaks' Embervein dwarves (ironguards and firebinders) | 60% | 260 |
@@ -143,7 +143,7 @@ the band's bottom up to five above it.
   | Raiders in the Snow | slay | slay 12 raiders | the snowfields' frost raiders | every kill | 200 |
   | Break the Warband | slay | slay 6 goblin bruisers | goblin bruisers | every kill | 200 |
   | The Orcish Threat | slay | slay 10 orcs | the forest's orcs | every kill | 200 |
-  | Restless Spirits | slay | lay 10 spirits to rest | the crypt's ghosts and wraiths | every kill | 200 |
+  | Restless Spirits | slay | lay 10 spirits to rest | the haunted woods' ghosts and wraiths | every kill | 200 |
   | Snuff the Brood | slay | slay 10 whelps | the dragon peaks' whelps | every kill | 200 |
   | Thin the Herd | slay | slay 4 bulls | the wild plains' bulls | every kill | 200 |
   | Drums in the Jungle | slay | slay 10 tribesmen | the jungle's tribesmen | every kill | 200 |
@@ -153,10 +153,10 @@ the band's bottom up to five above it.
   | Clip Their Wings | slay | slay 12 harpies | the red canyons' harpies (raiders and stormcallers) | every kill | 200 |
   | Ogre Hunt | slay | slay 2 ogres | the forest's ogres (bruisers and twinmages) | every kill | 200 |
   | The Chieftain | boss | defeat him in his lair | the forest's ruins | — | 320 |
-  | The Hollow King | boss | defeat him in his lair | the cave's far room | — | 320 |
-  | The Lich | boss | defeat him in his lair | the crypt's far room | — | 320 |
-  | The Bog Tyrant | boss | defeat him in his lair | the swamp's far room | — | 320 |
-  | The Sand Reaver | boss | defeat him in his lair | the desert's far room | — | 320 |
+  | The Hollow King | boss | defeat him in his lair | the cave's far chunk | — | 320 |
+  | The Lich | boss | defeat him in his lair | the crypt's far chunk | — | 320 |
+  | The Bog Tyrant | boss | defeat him in his lair | the swamp's far chunk | — | 320 |
+  | The Sand Reaver | boss | defeat him in his lair | the desert's far chunk | — | 320 |
   | The Rime Fiend | boss | defeat him in his lair | the snowfields' far room | — | 320 |
   | The Ember Wyrm | boss | defeat him in his lair | the dragon peaks' far quarter | — | 320 |
   | The Hollow Hag | boss | defeat her in her lair | the haunted woods' far quarter | — | 320 |
@@ -164,13 +164,13 @@ the band's bottom up to five above it.
   | The Night Warden | boss | defeat her in her lair | Moonwood's far quarter | — | 320 |
   | The Storm Matriarch | boss | defeat her in her lair | the red canyons' far quarter | — | 320 |
   | Old Thunderhoof | boss | defeat him in his lair | the wild plains' far quarter | — | 320 |
-  | The Witch Doctor | boss | defeat him in his lair | the jungle's far room | — | 320 |
+  | The Witch Doctor | boss | defeat him in his lair | the jungle's far chunk | — | 320 |
 
   A collect quest's items float up in quest yellow from the kill with a chime; the bar at the top counts them
   (Skeleton bones 3 / 10), or a slay quest's kills (Goblins slain 4 / 15); a slay quest ends on its last kill, with no
   boss. A **boss quest** sends you to **his lair** on his own ground (the guide arrow leads there): the forest's boss in
-  the ruins, each area's in its room farthest from its first mouth. As you come within **48 m** of it he rises there
-  with **two escorts** either side of him (in a narrow tunnel or room, in front of and behind him; always on open
+  the ruins, each zone's in its chunk the longest walk from the flight point. As you come within **48 m** of it he rises there
+  with **two escorts** either side of him (in front of and behind him if there isn't room beside him; always on open
   ground, never in a wall; at least 480 health each at level 1, by their level); the banner names him and the bar
   shows his health. They **wait in the lair** like a camp and come for you within 8.5 m (giving up past 22 m and
   walking back, healing). Leave him be and go **64 m** away and they sink back, to rise again whole when you return.
@@ -283,11 +283,11 @@ the band's bottom up to five above it.
 - **Camps:** the ruins sit in the forest chunk furthest from the start, with a camp inside; every other forest chunk
   (but the town's) has **two or three camps** (three in two chunks in five, and in every dead end) round its node,
   14–21 m out and at least 17 m apart, each down a short bending trail of its own. What a camp holds depends on how far
-  the chunk is from the start along the paths: goblins, Redmask cutthroats, gnoll scavengers, foxes, wolves and stags near
+  the chunk is from the start along the paths: goblins, Redmask cutthroats, gnoll scavengers and wolves near
   the start (goblin crews of prospectors, a fireslinger among the bigger ones), then goblin bruisers with their crews, Redmask gangs with a firebrand, orc warbands (orc grunts and a doomcaller, with the wolves they keep) and gnoll packs with a spirithowler, then
   ogres (an ogre bruiser takes the place of two goblin bruisers, an ogre twinmage with him in one camp) and gnoll packs led by a mauler; from the second tier on, Mossjaw
   troll war bands (headhunters and axe throwers).
-  Wild beasts keep to their own packs (wolf packs, stag herds, foxes), never mixed in with goblins or bandits. Shrines go in four forest chunks
+  Wolf packs keep to themselves, never mixed in with goblins or bandits (the forest's stags and foxes moved to Moonwood, 2026-12-14). Shrines go in four forest chunks
   without a landmark, by the node, on the side away from its camps.
 - **Landmarks:** four forest chunks (not the town's or the ruins') each have one, a kind to each, as one of their
   camps' spots, in a clearing of its own, its front toward the node and its camp in front of it:
@@ -313,14 +313,19 @@ the band's bottom up to five above it.
   camp comes back **45 s** later, once you're 52 m away (out of sight).
 
 ## The biomes' zones: the cave, the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild plains, the jungle, the pirate cove and the red canyons
-- Each is a zone of its own: the whole 7 × 6 grid one walled-in box of its ground. In the cave, crypt, swamp,
-  snowfields and jungle, **a room in every chunk** (6–9 cells wide, 5–8 deep), joined by winding tunnels two cells (8 m)
-  wide: a random spanning tree over the chunks, and about one in four of the other links too, so there are loops. The
-  desert, dragon peaks, haunted woods, wild plains, pirate cove and red canyons are **open ground** instead (as below), two camps to each chunk.
-- **Camps**: one in each room, two in a room of 48 cells or more; none within 22 m of the flight point. They grow
+- Each is a zone of its own: the whole 7 × 6 grid one walled-in box of its **open ground** (Steve, 2026-12-14: no more
+  rooms and tunnels anywhere, so every zone has room for landmarks), inside a wavy rim 1–3 cells deep. Each has its own
+  things standing in it to walk round, laid as random walks over the cells (none within 20 m of the flight point; a way
+  through is two cells wide at least, and whatever they'd cut off is filled in too; their hearts packed so they read as
+  masses): the cave's **rock masses** (caverns between), the swamp's and jungle's **thickets**, the snowfields' **pine
+  stands and outcrops**, Moonwood's groves and the red canyons' mesas; the crypt has **walled vaults** instead (blocks of
+  2–4 by 2–4 cells, tiled inside with coffins, pillars and candles, walled round).
+- **Camps**: two in each chunk, at least 16 m apart, none within 26 m of the flight point. They grow
   harder with the walk from the flight point: four tiers over the walk to the furthest camp. **The boss's lair** is the
-  room (or chunk) the longest walk from it. **Four shrines**, one of each kind, in rooms of their own (more than 40 m'
+  chunk the longest walk from it. **Four shrines**, one of each kind, in chunks of their own (more than 40 m'
   walk from the flight point, not the lair's), away from the camps.
+- **Each mob kind keeps to one zone** (Steve, 2026-12-14: little or no overlap), unless it would be odd missing from
+  more than one: wolves roam Gloomwood and the wild plains; the trolls are three tribes (Mossjaw, Dustmane, Vinefang).
 - The light and haze are the zone's own throughout.
 - (What follows of mouths and trails describes the areas as they were, walked into from the forest, before they became
   zones; the dressing of their ground, walls and mobs still holds.)
@@ -330,16 +335,16 @@ the band's bottom up to five above it.
   mausoleum). The **swamp**'s is the trail running into the reeds between two lantern posts. The **desert**'s is sand
   running out over the forest floor between boulders and cacti, with a brazier either side. The **snowfields**' is snow
   drifting out over the forest floor between snowy rocks and pines, with a torch either side.
-- **The snowfields**: open snow under a cold, pale light and a blue-grey haze, walled by snowbound pines, birches and
+- **The snowfields**: open snow, pine stands and snowy outcrops, under a cold, pale light and a blue-grey haze, walled by snowbound pines, birches and
   snowy rocks (low rocks and bushes on the side facing the camera, rocks and smaller trees at the sides, tall pines and
   big rocks to the north), with the odd snowy bush, rock, stump, fallen log or dead tree, the raiders' crates, barrels,
   chests and weapon stands, and torches. Snowlings, ice wolves, frost raiders, yetis and leper gnome gangs (spanner-
   swinging scrappers, then radguards in rad suits and a sparkwright or two, as outside a fallen gnome city in Classic).
 - **The desert**: open sand under a hard sun and a pale dusty haze, walled by sandstone boulders and cacti (low rocks
   and dry grass on the side facing the camera, tall cacti and big boulders to the north), with dry grass, small cacti,
-  bleached bones and pebbles, the bandits' crates, barrels and weapon stands, and braziers. Bandits, pricklings, thornhulks, raptor packs and, from the second tier on, Dustmane troll war parties (headhunters with a hexer or two). **The swamp**: walled by jungle (low
+  bleached bones and pebbles, the bandits' crates, barrels and weapon stands, and braziers. Bandits, pricklings, thornhulks and, from the second tier on, Dustmane troll war parties (its raptors moved to the red canyons) (headhunters with a hexer or two). **The swamp**: open mud and water among thickets of willows and palms, walled by jungle (low
   berry bushes and reeds on the side facing the camera, bamboo and bushes at the sides, palms and tall bamboo to the
-  north), with shallow pools of murky water you can wade through (never by the passages or round a camp), reeds round
+  north), with shallow pools of murky water you can wade through (about half the open ground; never by the flight point or round a camp), reeds round
   the water, grass, flowers, vines and mushrooms on the mud, now and then a cauldron or pots, and glowing toadstools; a dim green haze under a dull sky.
   Frogs, wasps, snakes, bog oozes, mirefin shoals and murloc shoals (shorerunners with fishing spears, tideseers among the later ones).
 - **The dragon peaks** (open ground): dark ash under a smoky red haze, walled by dark crags; **pools of lava** out on
@@ -348,12 +353,12 @@ the band's bottom up to five above it.
   ash running out between crags and bones, a torch either side.
 - **The haunted woods** (open ground): dead leaf litter under a violet dusk, walled by dead trees and autumn pines, with
   graves, gravestones, pumpkins, candles, a witch's cauldron, and lantern posts glowing violet along its edge. Ghosts,
-  wraiths, hedge witches (hurling fire from range), bats, zombies and packs of ghouls (standing, not lying), and the deathless (the free
+  wraiths, hedge witches (hurling fire from range), zombies (its bats are the cave's and its ghouls the crypt's now), and the deathless (the free
   risen dead: wardens with cleavers and hooded deathstalkers with two daggers in bands of three or more, plaguebrewers throwing plague among the later ones). Its ways in: between dead
   trees and gravestones, a lantern post either side.
 - **The wild plains** (open ground): bright grass under a high sun, ringed by oaks, birches and boulders, with the odd
   tree or boulder to walk round, bushes, flowers and grass. Wild animals, each in its own herd or pack: woolhorns
-  (with the bulls that graze among them), bulls, wolves, stags and foxes; war bands of centaurs (two at first, up
+  (with the bulls that graze among them), bulls and wolves (its stags and foxes are Moonwood's now); war bands of centaurs (two at first, up
   to four further out, a windseer or two and an ironhoof or two among the later ones). The grassy one of the two (the red canyons the rugged one): its quillbacks moved there. No lights at its ways in: open country.
 - **The pirate cove** (open ground; Quaternius's Pirate Kit): pale sand under a bright tropical sun and a pale sea haze.
   **The sea** runs all along its north edge (a wavy shore 5–9 cells deep, the open sea drawn on to the horizon beyond)
@@ -389,31 +394,23 @@ the band's bottom up to five above it.
   flight point; whatever a grove would cut off is grove too); pale-glowing mushrooms and flowers, and the white stone
   of old elven ruins (columns, carved pillars, broken walls). **Night elves**: Nightwood sentinel patrols, druid
   circles and war bands of both, more and bigger further in; and its **wildlife**, each kind in its own herd or pack:
-  deer (stags) and foxes that leave you be until hit, and wolf packs. Its boss is **the Night Warden**, the sentinels' captain
+  deer (stags) and foxes that leave you be until hit (its wolves are Gloomwood's and the plains' now). Its boss is **the Night Warden**, the sentinels' captain
   (for now the sentinel drawn 3.8 m tall), two sentinels rising with her. Its music is the haunted woods' for now.
   Meant to hold the other Ashenvale folk later (furbolgs, satyrs, dryads, faeries, spiders, nightsabers, Highborne ghosts).
-- **The jungle** (rooms and tunnels, as the cave): a mossy floor in a steamy green shade, walled by palms, bamboo,
+- **The jungle** (open ground among dense thickets of palms, willows and bamboo): a mossy floor in a steamy green shade, walled by palms, bamboo,
   willows and bushes, with flowers, ferns, mushrooms, vines, skull totems and pots, and torches. Tribesmen's war
   parties, Vinefang troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses; and **dinosaurs** (Quaternius's animated dinosaurs): herds of
   plant-eaters that leave you be until one is hit (parasaurolophus and triceratops near the flight point, stegosauruses
   further in, apatosauruses deepest), velociraptor packs, and deep in, a tyrannosaur hunting with raptors.
-- Inside each, laid out afresh each run: a **room in each of its four chunks** (6–9 cells wide, 5–8 deep), joined by
-  winding tunnels two cells (8 m) wide round the block (one link left out half the time), each holding a **camp** (two,
-  apart along its length, in a room of 48 cells or more); the passages from the mouths lead to their chunks' rooms.
-  Camps are a tier harder than the forest at the entrance, one more if they're over 45 m from both mouths.
-- **The desert is open** instead, as the forest is: no rooms or tunnels, the whole block sand inside a wavy rim of rock
-  1–3 cells deep, with the odd big boulder or stand of tall cacti to walk round (about one cell in thirty, none within
-  14 m of a way in). Two camps in each of its four quadrants, at least 16 m apart and 14 m from the ways in.
 - Walls are solid (they come from each place's grid) and kept low on the side facing the camera. Both are **well lit,
   like WoW's caves and dungeons** (bright coloured light, a tinted haze, not darkness): the cave warm amber, the crypt
-  cool blue-green, with **torches** along the walls (warm flames in the cave, ghostly green in the crypt) and daylight at
-  the passages in.
-- **The cave** is the goblins' mine gone to the vermin: rock walls, ore, stone and old timber, lanterns on the walls, crates, barrels, chains and the odd anvil; rats (in swarms), cave spiders, bats (in flocks), spiked oozes and mushnubs (with a grown one now and then), kobold diggers in gangs of three to six (rockcallers among the later ones), with goblin crews (prospectors, fireslingers and bruisers) in some rooms. **The crypt** is dressed
-  stone: tiled floor, stone walls, pillars, coffins, bones, skulls and candles, iron cages and candle stands; the dead (skeletons, skeleton archers,
-  skeleton mages, skeleton brutes, zombies, ghoul packs, ghosts and wraiths). The forest keeps woodland things (goblins, gnolls, orcs, wolves, stags).
-- **The crypt's dead lie on the floor** (skeletons as heaps of bones, zombies and ghouls where they fell; its ghosts and wraiths drift about instead) until you come within **9.5 m** of one, then the whole
+  cool blue-green, with **torches** along the walls (warm flames in the cave, ghostly green in the crypt).
+- **The cave** is the goblins' mine gone to the vermin: rock walls, ore, stone and old timber, lanterns on the walls, crates, barrels, chains and the odd anvil; rats (in swarms), cave spiders, bats (in flocks), spiked oozes and mushnubs (with a grown one now and then), kobold diggers in gangs of three to six (rockcallers among the later ones), among rock masses heaped up all over its floor (its goblin crews keep to Gloomwood now). **The crypt** is dressed
+  stone: tiled floor, walled vaults, pillars, coffins, bones, skulls and candles, iron cages and candle stands; the dead (skeletons, skeleton archers,
+  skeleton mages, skeleton brutes and ghoul packs; its zombies, ghosts and wraiths are the haunted woods' now). The forest keeps woodland things (goblins, gnolls, orcs, wolves).
+- **The crypt's dead lie on the floor** (skeletons as heaps of bones, ghouls where they fell) until you come within **9.5 m** of one, then the whole
   camp gets up (**1.5 s**, up to 0.45 s apart) before fighting. Lying or getting up, they can't be hit.
-- **A boss** waits in his lair on his own ground for his quest: the forest's in the ruins, each area's in its far room.
+- **A boss** waits in his lair on his own ground for his quest: the forest's in the ruins, each zone's in its far chunk.
 
 ## The camera
 - **Behind** (the default, being tried): WoW's third person, 17 m behind him and 14 m up, swinging round behind the
@@ -766,16 +763,16 @@ items and levels counted before achievements came in count towards them. Defined
 ## Enemies
 | Enemy | Health | Hit | Wind-up | XP | Notes |
 |---|---|---|---|---|---|
-| Goblin Prospector | 84 | 6 | 0.85 s | 2 | The forest's and the cave's: a wiry green goblin with huge ears, a hooked nose and a toothy grin, in a mustard work vest, swinging a pickaxe; fast, in crews. Hitting it interrupts its swing |
+| Goblin Prospector | 84 | 6 | 0.85 s | 2 | The forest's: a wiry green goblin with huge ears, a hooked nose and a toothy grin, in a mustard work vest, swinging a pickaxe; fast, in crews. Hitting it interrupts its swing |
 | Goblin Fireslinger | 90 | 13 | 1 s | 3 | The goblin crews' caster (rust-orange vest, goggles, a satchel of bombs): keeps about 9 m away and hurls fireballs. Hitting it interrupts it |
-| Wolf | 66 | 5 | 0.7 s | 2 | The forest's: very fast, in packs, a short bite. Hitting it interrupts it |
+| Wolf | 66 | 5 | 0.7 s | 2 | The forest's and the wild plains': very fast, in packs, a short bite. Hitting it interrupts it |
 | Rat | 45 | 4 | 0.6 s | 1 | The cave's: quick, in swarms, a nip. Hitting it interrupts it |
 | Cave Spider | 200 | 14 | 1 s | 4 | The cave's heavy: a slow venomous lunge. Can't be interrupted |
 | Bog Frog | 70 | 6 | 0.7 s | 1 | The swamp's: hops in, a tongue-lash. Hitting it interrupts it |
 | Marsh Wasp | 50 | 5 | 0.55 s | 2 | The swamp's: very fast and fragile, a sting. Hitting it interrupts it |
 | Mire Snake | 140 | 13 | 0.95 s | 4 | The swamp's: a long lunge with a clear wind-up. Hitting it interrupts it |
-| Mouldering Dead | 150 | 11 | 1 s | 3 | The zombie, the crypt's and the haunted woods': slow and sturdy, shambling, both fists brought down overhead. Lies on the floor till you come close, then rises. Hitting it interrupts it |
-| Gravegnaw Ghoul | 100 | 9 | 0.7 s | 3 | The ghoul, the crypt's and the haunted woods': quick and frail, hunched and long-armed, in packs; it lopes in and rakes with both claws (1.5 m). Lies on the floor in the crypt till you come close. Hitting it interrupts it |
+| Mouldering Dead | 150 | 11 | 1 s | 3 | The zombie, the haunted woods': slow and sturdy, shambling, both fists brought down overhead. Hitting it interrupts it |
+| Gravegnaw Ghoul | 100 | 9 | 0.7 s | 3 | The ghoul, the crypt's: quick and frail, hunched and long-armed, in packs; it lopes in and rakes with both claws (1.5 m). Lies on the floor in the crypt till you come close. Hitting it interrupts it |
 | Dune Bandit | 95 | 8 | 0.8 s | 2 | The desert's: the Redmask Cutthroat in sun-bleached sand and rust, quick, in gangs, a short sword. Hitting it interrupts it |
 | Prickling | 60 | 5 | 0.65 s | 1 | The desert's: a small biting cactus. Hitting it interrupts it |
 | Thornhulk | 330 | 20 | 1.2 s | 5 | The desert's heavy: a hulking cactus with a slow punch. Can't be interrupted |
@@ -801,9 +798,9 @@ items and levels counted before achievements came in count towards them. Defined
 | Gnoll Mauler | 280 | 19 | 1.15 s | 5 | The gnolls' brutes, leading the later packs: bigger, in spiked iron, a two-handed maul brought down hard (2 m). Can't be interrupted |
 | Nightwood Sentinel | 150 | 12 | 0.85 s | 4 | Moonwood's night elves, in patrols and war bands: quick, silver-plated, a crescent glaive swept down across (1.8 m). Hitting it interrupts it |
 | Nightwood Druid | 110 | 14 | 1 s | 4 | The night elves' casters, in brown hooded robes with long green hair and a leafy staff, with the sentinels: keep about 9 m back and call down bolts of lightning. Hitting it interrupts it |
-| Stag | 190 | 15 | 1.05 s | 4 | The forest's wild beasts, in herds of their own: fast, a hard antler charge. Can't be interrupted |
-| Fox | 50 | 4 | 0.6 s | 1 | The forest's: quick and weak, in skulks of their own near the start. Hitting it interrupts it |
-| Dune Raptor | 90 | 7 | 0.65 s | 2 | The desert's and the red canyons': very fast biters, in packs. Hitting it interrupts it |
+| Stag | 190 | 15 | 1.05 s | 4 | Moonwood's deer, in herds of their own: fast, a hard antler charge. Can't be interrupted |
+| Fox | 50 | 4 | 0.6 s | 1 | Moonwood's: quick and weak, in skulks of their own. Hitting it interrupts it |
+| Dune Raptor | 90 | 7 | 0.65 s | 2 | The red canyons': very fast biters, in packs. Hitting it interrupts it |
 | Bog Ooze | 75 | 6 | 0.75 s | 1 | The swamp's: slow blobs, in clusters. Hitting it interrupts it |
 | Spiked Ooze | 110 | 9 | 0.8 s | 2 | The cave's: spiny blobs, in clusters. Hitting it interrupts it |
 | Mushnub | 55 | 5 | 0.65 s | 1 | The cave's: little fungi, in clumps. Hitting it interrupts it |
@@ -811,8 +808,8 @@ items and levels counted before achievements came in count towards them. Defined
 | Murloc Shorerunner | 95 | 8 | 0.8 s | 2 | The swamp's: hunched frog-fish folk with a crest of fins and a mouthful of needle teeth, in shoals of three to six; a quick jab of a fishing spear (1.5 m). Hitting it interrupts it |
 | Murloc Tideseer | 95 | 12 | 1 s | 3 | The murlocs' casters, in the later shoals: blue, with a clam-topped staff and a glowing pearl; keep about 9 m away and fling bolts of seawater. Hitting it interrupts it |
 | Mirefin | 120 | 9 | 0.85 s | 2 | The swamp's: fishmen in shoals, a club. Hitting it interrupts it |
-| Ghost | 100 | 9 | 0.9 s | 2 | The crypt's: drifting spirits, a cold touch. Hitting it interrupts it |
-| Wraith | 220 | 16 | 1.1 s | 4 | The crypt's: a flying skull wreathed in spirit, a hard butt. Can't be interrupted |
+| Ghost | 100 | 9 | 0.9 s | 2 | The haunted woods': drifting spirits, a cold touch. Hitting it interrupts it |
+| Wraith | 220 | 16 | 1.1 s | 4 | The haunted woods': a flying skull wreathed in spirit, a hard butt. Can't be interrupted |
 | Dragon Whelp | 85 | 11 | 0.95 s | 3 | The dragon peaks': small dragons that keep about 8 m away and spit fire |
 | Harpy Raider | 120 | 10 | 0.85 s | 2 | The red canyons': winged women in flocks, a wide two-winged swipe. Hitting it interrupts it |
 | Harpy Stormcaller | 105 | 14 | 1 s | 3 | The harpies' casters: keeps about 9 m back among the flock and throws bolts of lightning |
