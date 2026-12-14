@@ -253,6 +253,8 @@ const MODELS = {
   // The red canyons' wind serpents (scripts/blender/windserpent.py): an upright winged serpent on a rig of its own, a
   // crowned head, wings of big scale-feathers; the elders' lilac palette (windserpent-cloud) swapped in (TINTS).
   windserpent: { src: mob('windserpent'), clips: ['Idle', 'Fly', 'Bite', 'Breath', 'Hit', 'Death'], tints: ['windserpent-cloud'] },
+  // The red canyons' chimaeras (scripts/blender/chimaera.py): two heads, a black mane, broad gold wings, a rig of its own.
+  chimaera: { src: mob('chimaera'), clips: ['Idle', 'Fly', 'Bite', 'Hit', 'Death'] },
   vulture: { src: mob('vulture'), clips: ['Idle', 'Fly', 'Rake', 'Hit', 'Death'], tints: ['vulture-roc'] },
   raptor: { src: mob('raptor'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'], tints: ['raptor-jungle'] },
   // The jungle's devilsaur (scripts/blender/devilsaur.py): Quaternius's T-rex reared up and rebuilt the old world's
