@@ -77,3 +77,9 @@ and axe shapes, vials and flask; no Blizzard models, textures or names.
 - Deathless Warden: the Knight's helm kept, blackened iron with violet trim and crest spikes; iron breastplate; heavy two-plate spiked pauldrons over the lavender shawl; tabard; cleaver-axe.
 - Deathless Plaguebrewer: deep dark-green hood (sphere with a face window, draped to the chest), dark-green robe to the ground, bronze belt with three glowing plague vials, a flask in hand.
 - Renders: gravewarden/turnaround-v3.png, poses-v3.png; plaguebrewer/turnaround-v3.png, poses-v3.png.
+
+## Deathless Deathstalker (2026-12-14, made core by Steve)
+- References (census sheet rows): Deathstalker_Erland, Deathstalker_Faerleia, Forsaken_Assassin, Forsaken_Infiltrator, Forsaken_Intruder, Forsaken_Spy, Forsaken_Scout, Forsaken_Dark_Stalker, Forsaken_Thug, Forsaken_Courier (wiki image host; not committed).
+- Must survive at phone distance: a hood round the corpse face, glowing eyes, the bony grin, dark purple-black leathers, studded shoulders and bracers, bare clawed feet, a crouch, two daggers.
+- Base scores (body plan, proportions, rig, clips, parts, props, little new geometry): KayKit Rogue 5 5 5 5 4 5 4 (won: slim leathers, both knives, dual-wield clips); Rogue_Hooded 5 4 5 5 3 5 3 (its hood is fused to a female face: no room for the Deathless head); Knight 4 3 5 5 4 2 2.
+- Build: forsaken.py stalker. Rogue body and knives (1.25x, skinned to the hand slots), the Knight's head with the Deathless face, close dark-plum cowl (round and close, not a tall point: the warden's pointed hood was called an onion), studded pauldrons, bracers, bone at elbows and knees, claw toes, crouch (spine 14, chest 9, head -13). 7,130 tris, 1 atlas + glow material, 76 clips; the game uses Idle, Running_A, Dualwield_Melee_Attack_Stab, Hit_A, Death_A.
