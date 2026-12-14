@@ -135,6 +135,15 @@ the band's bottom up to five above it.
   | Stolen Doubloons | collect | 12 doubloons | the pirate cove's crews (corsairs, finbacks, reef brutes) | 50% | 260 |
   | Ink from the Deep | collect | 5 ink sacs | the pirate cove's sea tentacles | 70% | 260 |
   | Black Pearls | collect | 8 black pearls | the pirate cove's naga (tidewardens and tidecallers) | 50% | 260 |
+  | Frog Legs | collect | 10 frog legs | the swamp's frogs | 65% | 260 |
+  | Thornhulk Heartwood | collect | 6 heartwood | the desert's thornhulks | 60% | 260 |
+  | Frost Tufts | collect | 10 frost tufts | the snowfields' snowlings | 65% | 260 |
+  | Frostbitten Pelts | collect | 8 ice wolf pelts | the snowfields' ice wolves | 50% | 260 |
+  | Red Fox Brushes | collect | 4 fox brushes | foxes (Gloomwood, the wild plains, Moonwood) | 70% | 260 |
+  | Armabee Shells | collect | 8 armabee shells | the jungle's armabees | 60% | 260 |
+  | Monkroose Tails | collect | 4 striped tails | the jungle's monkrooses | 70% | 260 |
+  | Thick Hides | collect | 8 thick hides | the jungle's big dinosaurs (triceratops, parasaurolophus, apatosaurus, stegosaurus, tyrannosaur) | 60% | 260 |
+  | Finback Fins | collect | 10 finback fins | the pirate cove's finbacks | 60% | 260 |
   | Thin the Rabble | slay | slay 15 goblins | goblin prospectors and fireslingers | every kill | 200 |
   | Wolves at the Door | slay | slay 10 wolves | wolves | every kill | 200 |
   | Lay Them to Rest | slay | slay 12 skeletons | the crypt's skeletons | every kill | 200 |
@@ -152,6 +161,22 @@ the band's bottom up to five above it.
   | Break the Watch | slay | slay 12 night elves | Moonwood's night elves (sentinels and druids) | every kill | 200 |
   | Clip Their Wings | slay | slay 12 harpies | the red canyons' harpies (raiders and stormcallers) | every kill | 200 |
   | Ogre Hunt | slay | slay 2 ogres | the forest's ogres (bruisers and twinmages) | every kill | 200 |
+  | Yeti Hunt | slay | slay 6 yetis | the snowfields' yetis | every kill | 200 |
+  | Gnomes Gone Bad | slay | slay 12 leper gnomes | the snowfields' leper gnomes | every kill | 200 |
+  | Repel Boarders | slay | slay 15 pirates | the pirate cove's crews (corsairs, finbacks, reef brutes) | every kill | 200 |
+  | Turn the Tide | slay | slay 10 naga | the pirate cove's naga | every kill | 200 |
+  | Troll Trouble | slay | slay 12 trolls | trolls (Vinefang, Mossjaw or Dustmane) | every kill | 200 |
+  | Raptor Hunt | slay | slay 12 raptors | raptors (the desert's and the red canyons') | every kill | 200 |
+  | Douse the Forges | slay | slay 10 Embervein dwarves | the dragon peaks' dwarves | every kill | 200 |
+  | Cinders to Ash | slay | slay 12 cinder golems | the dragon peaks' cinder golems | every kill | 200 |
+  | Bristles and Tusks | slay | slay 12 quillbacks | the red canyons' quillbacks | every kill | 200 |
+  | The Blackmane Feud | slay | slay 10 Blackmane | the red canyons' tauren | every kill | 200 |
+  | Feed the Pyre | slay | burn 12 corpses | zombies and ghouls (the crypt and the haunted woods) | every kill | 200 |
+  | Muddy Waters | slay | slay 12 murlocs | the swamp's murlocs | every kill | 200 |
+  | The Deathless Watch | slay | slay 10 Deathless | the haunted woods' deathless | every kill | 200 |
+  | Hooves of War | slay | slay 8 centaurs | the wild plains' centaurs | every kill | 200 |
+  | Snuff the Candles | slay | slay 12 kobolds | the cave's kobolds | every kill | 200 |
+  | Gnolls in the Wood | slay | slay 12 gnolls | Gloomwood's gnolls | every kill | 200 |
   | The Chieftain | boss | defeat him in his lair | the forest's ruins | — | 320 |
   | The Hollow King | boss | defeat him in his lair | the cave's far room | — | 320 |
   | The Lich | boss | defeat him in his lair | the crypt's far room | — | 320 |

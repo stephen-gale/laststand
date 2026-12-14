@@ -216,6 +216,7 @@ export const questLevel = (base: number) => base + MOB.band / 2;
  *  (× the run level's XP) and a reward item (a blue `LOOT.blueChance` of the time). */
 export type QuestId = 'plaguevials' | 'fetishes' | 'bones' | 'moonsilver' | 'chiefElves' | 'bossMoonwood' | 'manes' | 'ears' | 'pelts' | 'tusks' | 'tails' | 'silk' | 'stingers' | 'fangs' | 'hearts' | 'talons' | 'scarves' | 'spines' | 'furs' | 'axes' | 'chiefRaiders' | 'chiefSnakes' | 'chiefBandits' | 'chiefGoblins' | 'chiefWolves' | 'chiefDead' | 'chiefHobs' | 'hides' | 'batwings' | 'chiefOgres' | 'beads' | 'antlers' | 'claws' | 'slime' | 'caps' | 'scales' | 'ectoplasm' | 'chiefOrcs' | 'chiefGhosts' | 'dragonscales' | 'cores' | 'charms' | 'horns' | 'fleece' | 'masks' | 'feathers' | 'plumes' | 'sickles' | 'plates' | 'chiefRaptors' | 'chiefWhelps' | 'chiefBulls' | 'chiefTribe' | 'bossPeaks' | 'bossHaunted' | 'bossPlains' | 'bossJungle'
   | 'chiefHarpies' | 'bossSavanna' | 'doubloons' | 'ink' | 'pearls' | 'candles' | 'cogs' | 'quills' | 'murlocfins' | 'trolltusks' | 'tufts' | 'sigils' | 'ingots' | 'chiefDrowned' | 'bossCove'
+  | 'frogleg' | 'heartwood' | 'frosttufts' | 'icepelts' | 'foxbrush' | 'shells' | 'monkroose' | 'dinohides' | 'fins' | 'chiefYetis' | 'chiefGnomes' | 'chiefCorsairs' | 'chiefNaga' | 'chiefTrolls' | 'chiefRaptorPacks' | 'chiefDwarves' | 'chiefGolems' | 'chiefQuill' | 'chiefTauren' | 'chiefZombies' | 'chiefMurlocs' | 'chiefDeathless' | 'chiefCentaurs' | 'chiefKobolds' | 'chiefGnolls'
   | 'bossForest' | 'bossCave' | 'bossCrypt' | 'bossSwamp' | 'bossDesert' | 'bossSnow';
 export interface QuestDef {
   id: QuestId; kind: 'collect' | 'slay' | 'boss'; name: string;
@@ -307,6 +308,32 @@ export const QUESTS: QuestDef[] = [
   { id: 'ink', kind: 'collect', name: 'Ink from the Deep', item: 'Ink sac', items: 'Ink sacs', need: 5, chance: 0.7, from: ['tentacle'], xp: 260 },
   { id: 'chiefDrowned', kind: 'slay', name: 'Back to the Deep', item: 'Drowned laid to rest', items: 'Drowned laid to rest', need: 10, chance: 1, from: ['drowned', 'gunner'], xp: 200 },
   { id: 'bossCove', kind: 'boss', name: 'Captain Redgale', item: 'Captain Redgale', items: 'Captain Redgale', need: 1, chance: 1, from: ['redgale'], xp: 320, ground: 'cove' },
+  // Quests for mobs that had none, and slay quests for families with only a collect one (so every zone offers several).
+  { id: 'frogleg', kind: 'collect', name: 'Frog Legs', item: 'Frog leg', items: 'Frog legs', need: 10, chance: 0.65, from: ['frog'], xp: 260 },
+  { id: 'heartwood', kind: 'collect', name: 'Thornhulk Heartwood', item: 'Heartwood', items: 'Heartwood', need: 6, chance: 0.6, from: ['thornhulk'], xp: 260 },
+  { id: 'frosttufts', kind: 'collect', name: 'Frost Tufts', item: 'Frost tuft', items: 'Frost tufts', need: 10, chance: 0.65, from: ['snowling'], xp: 260 },
+  { id: 'icepelts', kind: 'collect', name: 'Frostbitten Pelts', item: 'Ice wolf pelt', items: 'Ice wolf pelts', need: 8, chance: 0.5, from: ['icewolf'], xp: 260 },
+  { id: 'foxbrush', kind: 'collect', name: 'Red Fox Brushes', item: 'Fox brush', items: 'Fox brushes', need: 4, chance: 0.7, from: ['fox'], xp: 260 },
+  { id: 'shells', kind: 'collect', name: 'Armabee Shells', item: 'Armabee shell', items: 'Armabee shells', need: 8, chance: 0.6, from: ['armabee'], xp: 260 },
+  { id: 'monkroose', kind: 'collect', name: 'Monkroose Tails', item: 'Striped tail', items: 'Striped tails', need: 4, chance: 0.7, from: ['monkroose'], xp: 260 },
+  { id: 'dinohides', kind: 'collect', name: 'Thick Hides', item: 'Thick hide', items: 'Thick hides', need: 8, chance: 0.6, from: ['triceratops', 'parasaurolophus', 'apatosaurus', 'stegosaurus', 'trex'], xp: 260 },
+  { id: 'fins', kind: 'collect', name: 'Finback Fins', item: 'Finback fin', items: 'Finback fins', need: 10, chance: 0.6, from: ['finback'], xp: 260 },
+  { id: 'chiefYetis', kind: 'slay', name: 'Yeti Hunt', item: 'Yeti slain', items: 'Yetis slain', need: 6, chance: 1, from: ['yeti'], xp: 200 },
+  { id: 'chiefGnomes', kind: 'slay', name: 'Gnomes Gone Bad', item: 'Gnome slain', items: 'Gnomes slain', need: 12, chance: 1, from: ['gnome', 'sparkwright', 'radguard'], xp: 200 },
+  { id: 'chiefCorsairs', kind: 'slay', name: 'Repel Boarders', item: 'Pirate slain', items: 'Pirates slain', need: 15, chance: 1, from: ['corsair', 'finback', 'jawbrute'], xp: 200 },
+  { id: 'chiefNaga', kind: 'slay', name: 'Turn the Tide', item: 'Naga slain', items: 'Naga slain', need: 10, chance: 1, from: ['naga', 'nagacaster'], xp: 200 },
+  { id: 'chiefTrolls', kind: 'slay', name: 'Troll Trouble', item: 'Troll slain', items: 'Trolls slain', need: 12, chance: 1, from: ['troll', 'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'sandtroll', 'sandtrollhexer'], xp: 200 },
+  { id: 'chiefRaptorPacks', kind: 'slay', name: 'Raptor Hunt', item: 'Raptor slain', items: 'Raptors slain', need: 12, chance: 1, from: ['raptor'], xp: 200 },
+  { id: 'chiefDwarves', kind: 'slay', name: 'Douse the Forges', item: 'Dwarf slain', items: 'Dwarves slain', need: 10, chance: 1, from: ['ironguard', 'firebinder'], xp: 200 },
+  { id: 'chiefGolems', kind: 'slay', name: 'Cinders to Ash', item: 'Golem slain', items: 'Golems slain', need: 12, chance: 1, from: ['golemling', 'golem'], xp: 200 },
+  { id: 'chiefQuill', kind: 'slay', name: 'Bristles and Tusks', item: 'Quillback slain', items: 'Quillbacks slain', need: 12, chance: 1, from: ['quilboar', 'earthcaller'], xp: 200 },
+  { id: 'chiefTauren', kind: 'slay', name: 'The Blackmane Feud', item: 'Blackmane slain', items: 'Blackmane slain', need: 10, chance: 1, from: ['tauren', 'taurencaster'], xp: 200 },
+  { id: 'chiefZombies', kind: 'slay', name: 'Feed the Pyre', item: 'Corpse burned', items: 'Corpses burned', need: 12, chance: 1, from: ['zombie', 'ghoul'], xp: 200 },
+  { id: 'chiefMurlocs', kind: 'slay', name: 'Muddy Waters', item: 'Murloc slain', items: 'Murlocs slain', need: 12, chance: 1, from: ['murloc', 'tideseer'], xp: 200 },
+  { id: 'chiefDeathless', kind: 'slay', name: 'The Deathless Watch', item: 'Deathless slain', items: 'Deathless slain', need: 10, chance: 1, from: ['gravewarden', 'plaguebrewer', 'deathstalker'], xp: 200 },
+  { id: 'chiefCentaurs', kind: 'slay', name: 'Hooves of War', item: 'Centaur slain', items: 'Centaurs slain', need: 8, chance: 1, from: ['centaur', 'centaurcaster', 'centaurbrute'], xp: 200 },
+  { id: 'chiefKobolds', kind: 'slay', name: 'Snuff the Candles', item: 'Kobold slain', items: 'Kobolds slain', need: 12, chance: 1, from: ['kobold', 'rockcaller'], xp: 200 },
+  { id: 'chiefGnolls', kind: 'slay', name: 'Gnolls in the Wood', item: 'Gnoll slain', items: 'Gnolls slain', need: 12, chance: 1, from: ['gnoll', 'gnollmystic', 'gnollbrute'], xp: 200 },
 ];
 /** How many of a quest's mobs a map needs before it can be given (× need / chance; under 1 as cleared camps come
  *  back). (The arrow at the screen edge always points to the nearest of them.) */
