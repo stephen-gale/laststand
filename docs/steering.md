@@ -213,8 +213,11 @@
   each leg solved by a two-bone IK so the hooves stay planted: a trot, a rear-and-stamp attack timed to the chop, a jolt,
   and a fold-down death; the man's own hip motion is damped. Colour variants: `python centaur.py <kk> <out> violet|green`.
 - Reference brief and variant census (35 named centaurs): `mobs/centaur/reference-brief.md` on the models branch.
-  Still to do (mobs.csv rows): the caster (female windchaser, staff with an orb, lightning), the archer, the mauler
-  (helmed, heavy red plate, warhammer) and the khan (elite).
+- **The Centaur Windseer** (`scripts/blender/centaur_caster.py`, run on `centaur.blend`): the Barbarian's torso set
+  aside and KayKit's Rogue's put on the same rig, lifted; her atlas swatches copied into the centaur's; a golden staff
+  with a storm orb (`centaurcaster_glow`); `lightning` shots. The horse's motion lives in `scripts/blender/centaurkit.py`
+  (shared IK keying), so the caster keys Spellcast_Shoot too.
+- Still to do (mobs.csv rows): the archer, the mauler (helmed, heavy red plate, warhammer) and the khan (elite).
 
 ## Open items and ideas
 - **Pirate cove**: built (2026-12-14). Its mobs are the Pirate Kit's own characters; they could be rebuilt WoW-style in Blender later.
