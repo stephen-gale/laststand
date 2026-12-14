@@ -27,8 +27,26 @@ Short and squat, hunched almost horizontal at the shoulders, the head out in fro
 Main: pink-grey skin. Supporting: faded cloth (ours indigo; Classic uses orange and blue) and straw fur. Accent: candle wax and flame.
 
 ## Variants found
-- Roles: **digger/tunneler/miner** (melee, pick: built), **geomancer** (caster: built as the Kobold Rockcaller), **taskmaster/overseer** (elite leader: to do).
+- Roles: **digger/tunneler/miner** (melee, pick: built), **geomancer** (caster: built as the Kobold Rockcaller), **taskmaster/overseer** (elite leader: to do), **vermin** (runts: to do). See the census below.
 - Colour: cloth colour by group (orange, blue, green); skin shade. Two material variants made: `kobold-variant-a_texture.png` (rust-red rags), `kobold-variant-b_texture.png` (moss rags).
+
+## Variant census (2026-12-14)
+40 named Classic kobolds were checked on the census sheet `census.png` (images from the wiki's image host): the Elwynn mines, the Tunnel Rats (Loch Modan), Drywhisker (Arathi), Whitewhisker (Alterac Valley), Gogger/Boulderslide and Windshear (Stonetalon) and Gravelsnout (Thousand Needles). Nimsy, Whitewhisker Overseer and a plain "Kobold Taskmaster" have no image there.
+
+| Name | Role (from what it holds and wears) |
+|---|---|
+| Kobold Vermin, Tunnel Rat Vermin | vermin (small runt, no sack or tool) |
+| Kobold Worker, Laborer, Miner, Tunneler, Digger; Master Digger | base (pick or knife, sack, candle) |
+| Tunnel Rat Kobold, Digger, Forager, Scout, Surveyor | base (Tunnel Rats in blue overalls) |
+| Drywhisker Kobold, Digger, Surveyor | base |
+| Whitewhisker Digger; Windshear Digger, Tunnel Rat, Stonecutter | base |
+| Gravelsnout Digger, Forager, Surveyor | base |
+| Gogger Rock Keeper, Gogger Stonepounder | base (guards) |
+| Ruklar the Trapper, Gug Fatcandle, Goldtooth, Gibblesnik | base form, named (rares/quest targets) |
+| Kobold Geomancer; Tunnel Rat, Whitewhisker, Windshear and Gogger Geomancers; Geomancer Flintdagger | caster (staff, glowing rock or fire hands): built as the Kobold Rockcaller |
+| Narg the Taskmaster, Taskmaster Snivvle, Windshear Overlord | taskmaster (elite brute: heavy axe or cleaver, more armour) |
+
+Roles and mobs.csv rows: digger (done), rockcaller (done), taskmaster (to do), vermin (to do). No archer role exists. Surveyors, scouts and foragers carry the same tools as the diggers, so they are the base form, not a role.
 
 ## Poses and animations
 Hunched idle, scurrying run, overhead pick chop, flinch, fall backwards.
