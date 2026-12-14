@@ -329,6 +329,21 @@ const COVER: Partial<Record<string, Cover>> = {
     weights: { dry: 2, shrub: 1, stones: 1.2 },
     perCell: 4,
   },
+  // The plains' highlands (`Cave.alt`): shorter moorland grass, heather, bracken and grey stones.
+  plains_alt: {
+    pieces: { grass: v => grass(v, 10, 0.4, '#34481e', '#8aa050'), heather: v => flowers(v, 5, 0.22, '#8a4a90', '#c080c0', '#3a4a24'),
+      bracken: v => fern(v, 6, 0.55, '#3a4a1c', '#8a8a3a'), stones: v => pebbles(v, 3, 0.1, '#5a5a56', '#9a9890'),
+      white: v => flowers(v, 3, 0.24, '#f4f2e8', '#f0c830', '#3a5a24') },
+    weights: { grass: 5, heather: 1.6, bracken: 1.4, stones: 0.7, white: 0.4 },
+    perCell: 8, cluster: ['heather', 'bracken'],
+  },
+  // The red canyons' Desolace (`Cave.alt`): dead grey grass, grey stones, bleached twigs.
+  savanna_alt: {
+    pieces: { dry: v => grass(v, 9, 0.42, '#4a463e', '#a8a090', 0.2), stones: v => pebbles(v, 3, 0.1, '#5a5856', '#a09c94'),
+      twigs: v => twigs(v, 4, 0.4, '#6a6660', '#b0aaa0') },
+    weights: { dry: 2, stones: 1.4, twigs: 0.6 },
+    perCell: 4,
+  },
   // The red canyons: the rugged one (minimal foliage): golden dry grass, thorny scrub, red stones.
   savanna: {
     pieces: { dry: v => grass(v, 12, 0.5, '#6a4418', '#e8c060', 0.24), shrub: v => twigs(v, 9, 0.36, '#4a2a1c', '#8a5a3a', true),
@@ -395,7 +410,7 @@ export function coverIn(seed: number, z: Zone, cx: number, cz: number): Placed[]
   const out: Placed[] = [], x0 = cx * CELL, z0 = cz * CELL, mid = { x: x0 + CELL / 2, z: z0 + CELL / 2 }, k = `${cx},${cz}`;
   if (z.kind === 'town' || (z.town && inTown(z.town, mid, 4))) return out;
   if (z.siteClear?.has(k) || z.siteCells.has(k)) return out;
-  const dg = dungeonAt(z, mid), kind = dg ? dg.kind : 'forest', C = COVER[kind];
+  const dg = dungeonAt(z, mid), kind = dg ? (dg.alt?.has(k) && COVER[`${dg.kind}_alt`] ? `${dg.kind}_alt` : dg.kind) : 'forest', C = COVER[kind];
   if (!C) return out;
   if (dg && (!dg.open.has(k) || dg.lava.has(k) || dg.built.has(k))) return out;
   let n = 0;

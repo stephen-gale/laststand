@@ -1114,11 +1114,11 @@ export class View {
    *  torches as warm accents), blending from one to the other over the first 10 m you walk into an area. (The camera
    *  sits about 29 m away.) */
   private static LIGHT: Record<'forest' | DungeonKind, [fog: number, near: number, far: number, hemi: number, hemiColour: number, sun: number, sunColour: number]> = {
-    forest: [0x9cb8ac, 48, 100, 1.45, 0xe8f0ff, 2.9, 0xffe8c4], // midday: bright sky, a high warm sun, a pale green haze
+    forest: [0x8aac94, 48, 100, 1.45, 0xe8f4e8, 2.8, 0xffe8c4], // midday under the great trees (Feralas): a high warm sun, a deep green haze
     cave: [0x2a2018, 46, 100, 1.8, 0xe0c49c, 2.2, 0xffd8a8], // warm amber
     crypt: [0x1c2830, 46, 100, 1.9, 0x9cc4d4, 2.0, 0xc8e4f0], // cool blue-green
     swamp: [0x1f2c22, 42, 92, 1.25, 0xc8d4b8, 1.6, 0xf0ecd0], // a green murk under a dull sky
-    desert: [0xb89468, 50, 110, 1.2, 0xf4e0c0, 2.2, 0xfff0d0], // hard sun, a pale dusty haze
+    desert: [0xc0844c, 50, 110, 1.2, 0xffd8a8, 2.3, 0xffcc90], // Silithus: a hot gold sun through an orange dust haze
     snow: [0xa8b8c8, 48, 104, 1.35, 0xd8e4f4, 1.9, 0xeef4ff], // a cold, pale light and a blue-grey haze
     peaks: [0x3a2420, 46, 100, 1.5, 0xf0b890, 2.2, 0xffc890], // a smoky red haze, lit from below by the lava
     haunted: [0x302a42, 42, 94, 1.75, 0xc4bce8, 1.8, 0xd8d0ff], // a violet dusk under a pale moon

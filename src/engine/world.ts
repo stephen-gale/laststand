@@ -114,6 +114,9 @@ export interface Cave {
   water: Set<string>; // the swamp's open cells that are shallow water, and the cove's shallows (walkable; the others are mud, grass or sand)
   lava: Set<string>; // the dragon peaks' pools of lava, and the cove's sea: cells inside that aren't open (you can't walk on them)
   built: Set<string>; // the cove's shacks: cells taken by a building (solid, left bare of wall scenery)
+  /** The zone's second country, by cell (Steve, 2026-12-14): the wild plains' highlands (Arathi, the Hinterlands), the
+   *  red canyons' Desolace. Big soft patches over about two fifths of the ground: `altCountry`. */
+  alt?: Set<string>;
 }
 /** A box of scenery cells (inclusive). */
 export interface Box { cx0: number; cx1: number; cz0: number; cz1: number }
@@ -559,6 +562,26 @@ const mobsCache = new Map<number, EnemyType[]>();
 /** A biome's zone: the whole grid one walled-in box of its open ground, the flight point
  *  near the middle of its south edge, camps harder the further you walk from it, the boss's lair in the room furthest
  *  off, and four shrines in rooms of their own. */
+/** A zone's second country (`Cave.alt`): the cells where soft noise over the zone (a step every 48 m, a finer one at
+ *  20 m) runs highest, about two fifths of the open ground, in big patches; walls go with the ground beside them. Its
+ *  own hash of the seed, so the rest of the zone lays out as before. */
+function altCountry(seed: number, cave: Cave): Set<string> {
+  const h = (i: number, j: number, o: number) => {
+    let x = (Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(seed ^ o, 1274126177)) | 0;
+    x = Math.imul(x ^ (x >>> 13), 1103515245); x ^= x >>> 16;
+    return (x >>> 0) / 4294967296;
+  };
+  const smooth = (cx: number, cz: number, g: number, o: number) => {
+    const fx = cx / g, fz = cz / g, i = Math.floor(fx), j = Math.floor(fz), u = fx - i, w = fz - j, su = u * u * (3 - 2 * u), sw = w * w * (3 - 2 * w);
+    const a = h(i, j, o), b = h(i + 1, j, o), c = h(i, j + 1, o), d = h(i + 1, j + 1, o);
+    return a + (b - a) * su + (c - a) * sw + (a - b - c + d) * su * sw;
+  };
+  const b = cave.box, v = new Map<string, number>();
+  for (let cx = b.cx0; cx <= b.cx1; cx++) for (let cz = b.cz0; cz <= b.cz1; cz++) v.set(`${cx},${cz}`, smooth(cx, cz, 12, 0x51ed) * 0.75 + smooth(cx, cz, 5, 0x2b7) * 0.25);
+  const open = [...cave.open].map(k => v.get(k) ?? 0).sort((x, y) => x - y), cut = open[Math.floor(open.length * 0.6)] ?? 1;
+  return new Set([...v].filter(([, x]) => x > cut).map(([k]) => k));
+}
+
 function biomeZone(seed: number, kind: DungeonKind): Zone {
   let s = seed;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
@@ -590,6 +613,7 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
   }
   const siteCells = new Map<string, Prop[]>();
   if (kind === 'cove') coveDressing(r, cave, camps, lair, siteCells);
+  if (kind === 'plains' || kind === 'savanna') cave.alt = altCountry(seed, cave);
   const siteClear = new Set<string>(), marks = placeMarks(seed, kind, cave, camps, [lair, cave.start, ...shrines], siteCells, siteClear);
   cave.name = namer(r)(kind);
   // The settlement where you land (its gate on the north, toward the rest), the flight master inside.
@@ -1035,7 +1059,15 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
     // in), with bushes, rocks and the odd dead tree between.
     const density = open < 3 ? 0.04 : Math.min(0.7, 0.04 + (open - 3) * 0.045);
     const k = rnd();
-    if (k < density) {
+    if (open > 14 && k < 0.014) {
+      // Feralas (Steve, 2026-12-14): now and then deep in the wood, one of the ancient giants, its canopy high over the rest.
+      out.push({ kind: 'lm_giant_tree', x: p.x, z: p.z, rot, scale: 0.62 + rnd() * 0.12, r: 1.4 });
+    } else if (open > 6 && open < 13 && k > 0.994) {
+      // And the Highborne's ruins in the wood: a pale arch still standing among broken columns, a stretch of carved wall.
+      const lx = (x: number, zz: number, r: number) => out.push({ kind: '_block', x: p.x + x * Math.cos(rot) + zz * Math.sin(rot), z: p.z - x * Math.sin(rot) + zz * Math.cos(rot), rot: 0, scale: 1, r });
+      out.push({ kind: 'lm_elf_ruin', x: p.x, z: p.z, rot, scale: 0.9, r: 0 });
+      for (const [x, zz, r] of [[-1.45, 0, 0.6], [1.45, 0, 0.6], [-2.8, -2.2, 0.5], [2.8, -2.2, 0.5], [-2.8, 1.1, 0.5], [2.8, 1.1, 0.5], [-0.8, -3.1, 0.6], [0.5, -3.1, 0.6], [1.8, -3.1, 0.6]] as const) lx(x, zz, r);
+    } else if (k < density) {
       const bare = rnd() < 0.07;
       const kind = pick(rnd(), bare ? BARE : open < 10 ? NEAR_TREES : TREES);
       out.push({ kind, x: p.x, z: p.z, rot, scale: tree(kind, 0.9 + rnd() * 0.35), r: 0.7 });
@@ -1264,7 +1296,8 @@ function desertProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[
       const w = rnd();
       if (camSide) { if (w < 0.5) put(pick(rnd(), ['rock_a', 'rock_c', 'rock_e']), PROP_SCALE * (0.28 + rnd() * 0.14)); else { const kind = pick(rnd(), ['ds_grass_3', 'ds_grass_4', 'ds_cactus_1']); put(kind, DESERT_SCALE[kind]); } }
       else if (beside) { if (w < 0.55) put(pick(rnd(), ['rock_a', 'rock_b', 'rock_d']), PROP_SCALE * (0.6 + rnd() * 0.3)); else { const kind = pick(rnd(), ['ds_cactus_2', 'ds_cactus_3', 'ds_cactus_5']); put(kind, DESERT_SCALE[kind]); } }
-      else if (w < 0.6) put(pick(rnd(), ['rock_a', 'rock_b', 'rock_c', 'rock_d', 'rock_e']), PROP_SCALE * (1.0 + rnd() * 0.6));
+      else if (w < 0.45) put(pick(rnd(), ['rock_a', 'rock_b', 'rock_c', 'rock_d', 'rock_e']), PROP_SCALE * (1.0 + rnd() * 0.6));
+      else if (w < 0.7) put('lm_hive_spike', 1.4 + rnd() * 0.8); // (Silithus: the hives' chitin breaking out of the sand)
       else { const kind = pick(rnd(), ['ds_cactus_4', 'ds_cactus_3', 'ds_cactus_4']); put(kind, DESERT_SCALE[kind] * (0.9 + rnd() * 0.3)); }
     }
     return out;
@@ -1272,7 +1305,14 @@ function desertProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[
   // Now and then, out on the open sand (away from the ways in), a big boulder or a stand of tall cacti to walk round.
   const c = { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL };
   if (rnd() < 0.035 && dg.mouths.every(m => Math.hypot(m.at.x - c.x, m.at.z - c.z) > 14)) {
-    if (rnd() < 0.6) out.push({ kind: pick(rnd(), ['rock_a', 'rock_b', 'rock_d']), x: c.x, z: c.z, rot: rnd() * 6.28, scale: PROP_SCALE * (0.7 + rnd() * 0.3), r: 1.6 });
+    const w = rnd();
+    if (w < 0.3) out.push({ kind: pick(rnd(), ['rock_a', 'rock_b', 'rock_d']), x: c.x, z: c.z, rot: rnd() * 6.28, scale: PROP_SCALE * (0.7 + rnd() * 0.3), r: 1.6 });
+    else if (w < 0.6) {
+      // (A silithid arch bowed over the sand, its feet solid; or a cluster of hive spikes.)
+      const rot = rnd() * 6.28, sc = 0.9 + rnd() * 0.3;
+      out.push({ kind: 'lm_hive_arch', x: c.x, z: c.z, rot, scale: sc, r: 0 });
+      for (const s of [-1, 1]) out.push({ kind: '_block', x: c.x + Math.cos(rot) * 3.1 * sc * s, z: c.z - Math.sin(rot) * 3.1 * sc * s, rot: 0, scale: 1, r: 0.6 });
+    } else if (w < 0.75) for (let n = 0; n < 3; n++) out.push({ kind: 'lm_hive_spike', x: c.x + (rnd() - 0.5) * 2.6, z: c.z + (rnd() - 0.5) * 2.6, rot: rnd() * 6.28, scale: 0.9 + rnd() * 0.7, r: 0.5 });
     else for (let n = 0; n < 3; n++) { const kind = pick(rnd(), ['ds_cactus_2', 'ds_cactus_3', 'ds_cactus_4']); out.push({ kind, x: c.x + (rnd() - 0.5) * 2.4, z: c.z + (rnd() - 0.5) * 2.4, rot: rnd() * 6.28, scale: DESERT_SCALE[kind] * 1.1, r: 0.5 }); }
     return out;
   }
@@ -1280,6 +1320,7 @@ function desertProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[
   if (k < 0.34) { const kind = pick(rnd(), ['ds_grass_2', 'ds_grass_3', 'ds_grass_4']); put(kind, DESERT_SCALE[kind]); }
   else if (k < 0.3) { const kind = pick(rnd(), ['ds_cactus_1', 'ds_cactus_2', 'ds_cactus_5']); put(kind, DESERT_SCALE[kind], 0.8); }
   else if (k < 0.37) put(pick(rnd(), ['hw_bone_a', 'hw_bone_b', 'hw_ribcage', 'hw_skull']), HW);
+  else if (k < 0.4) put('lm_hive_spike', 0.5 + rnd() * 0.4);
   else if (k < 0.45) put(pick(rnd(), PEBBLES), FOREST * 1.6);
   else if (k < 0.5) put(pick(rnd(), ['mk_crate', 'mk_barrel', 'mk_weaponstand', 'mk_crate']), MK); // (the bandits' stores)
   for (const t of dg.torches) if (Math.floor(t.x / CELL) === cx && Math.floor(t.z / CELL) === cz) out.push({ kind: 'torch', x: t.x, z: t.z, rot: 0, scale: 1, r: 0 });
@@ -1372,8 +1413,25 @@ const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'savanna
     dress: [['mw_grass', FOREST * 1.3], ['mw_grass', FOREST * 1.1], ['mw_mush', 3], ['mw_mush_b', 3], ['mw_flower', 3], ['mw_ruin_wall', 0.5], ['mw_column', 1.0], ['mw_mush', 2.4], ['mw_rock', 0.8]], dressing: 0.45,
   },
 };
+/** The second countries' scenery (`Cave.alt`), in place of the zone's own:
+ *  - The plains' highlands (Arathi, the Hinterlands): dark pines and grey crags for walls, grassy knolls, standing stones
+ *    and runs of dry-stone wall to walk round, heather and bracken, the odd broken wall of an old fort.
+ *  - The red canyons' Desolace: grey dead stone (the canyons' rocks and cliffs in grey), bleached dead trees, bones
+ *    everywhere, dust. */
+const WILD_ALT: Partial<Record<keyof typeof WILD, (typeof WILD)[keyof typeof WILD]>> = {
+  plains: {
+    low: [['f_rock_3_b', 0.9], ['f_bush_2_a', FOREST * 1.4], ['rock_e', 1.4]], side: [['un_pine_2', 1.9], ['un_pine_4', 1.9], ['rock_b', 2.8]],
+    tall: [['un_pine_1', 2.3], ['un_pine_3', 2.4], ['un_pine_5', 2.3], ['rock_a', 4.6], ['rock_d', 4.2]], solid: [['lm_hillock', 1], ['lm_hillock', 1.2], ['lm_drystone', 1], ['f_rock_1_n', FOREST * 1.2], ['f_rock_1_p', FOREST * 1.2], ['un_pine_2', 1.9], ['wall_broken', 0.75]],
+    dress: [['f_grass_1_a', FOREST * 1.1], ['f_bush_3_a', FOREST * 1.2], ['f_rock_2_b', FOREST * 1.6], ['f_rock_2_d', FOREST * 1.6], ['lm_drystone', 1], ['rubble_half', 0.5], ['un_stump', 1.6]], dressing: 0.4,
+  },
+  savanna: {
+    low: [['dl_rock_a', 2.8], ['dl_rock_c', 2.4], ['dl_rock_e', 2.6], ['dl_rock_b', 2.4]], side: [['dl_rock_b', 3.4], ['dl_rock_d', 3.4], ['dl_rock_e', 3], ['dl_dead', 1.8]],
+    tall: [['dl_cliff_2', 1.0], ['dl_cliff_3', 1.0], ['dl_cliff_4', 1.0], ['dl_rock_c', 6.5], ['dl_rock_b', 6]], solid: [['dl_rock_d', 3.2], ['dl_rock_b', 2.8], ['dl_dead', 1.7], ['dl_dead_b', 2], ['pk_bones', 1.1]],
+    dress: [['dl_pebble', FOREST * 1.6], ['dl_rock_e', 0.7], ['dl_tuft', FOREST * 1.2], ['hw_bone_a', HW], ['hw_bone_b', HW], ['hw_ribcage', HW * 1.2], ['hw_skull', HW], ['dl_dead_b', 1.2]], dressing: 0.34,
+  },
+};
 function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] {
-  const W = WILD[dg.kind as keyof typeof WILD], out: Prop[] = [], has = (i: number, j: number) => dg.open.has(`${i},${j}`);
+  const W = (dg.alt?.has(`${cx},${cz}`) && WILD_ALT[dg.kind as keyof typeof WILD]) || WILD[dg.kind as keyof typeof WILD], out: Prop[] = [], has = (i: number, j: number) => dg.open.has(`${i},${j}`);
   const x0 = cx * CELL, z0 = cz * CELL, at = (m = 0.5) => ({ x: x0 + m + rnd() * (CELL - 2 * m), z: z0 + m + rnd() * (CELL - 2 * m) });
   const put = ([kind, scale]: [string, number], k = 1, m?: number) => out.push({ kind, ...at(m), rot: rnd() * 6.28, scale: scale * k, r: 0 });
   if (dg.lava.has(`${cx},${cz}`) || dg.built.has(`${cx},${cz}`)) return out; // (the lava's own, and the cove's sea: drawn by the view; a shack's cell: its own)
@@ -1392,7 +1450,8 @@ function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
     if (!near && dg.kind === 'savanna' && cellInBox(dg.box, cx, cz)) {
       // (A mesa's body, behind its faces: rock heaped up all through it, so it stands as a mass rather than a rim.)
       // (Every other cell or so: the cliffs are broad.)
-      if (rnd() < 0.55) put(pick(rnd(), [['sv_cliff_2', 1.0], ['sv_cliff_3', 1.0], ['sv_cliff_4', 1.0], ['sv_rock_c', 6]] as [string, number][]), 0.9 + rnd() * 0.3, 1);
+      const g = dg.alt?.has(`${cx},${cz}`) ? 'dl' : 'sv';
+      if (rnd() < 0.55) put(pick(rnd(), [[`${g}_cliff_2`, 1.0], [`${g}_cliff_3`, 1.0], [`${g}_cliff_4`, 1.0], [`${g}_rock_c`, 6]] as [string, number][]), 0.9 + rnd() * 0.3, 1);
       return out;
     }
     if (!near && !edgeWall(dg, cx, cz)) return out;
@@ -1403,7 +1462,7 @@ function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
   const c = { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL };
   if (W.solid.length && rnd() < 0.035 && dg.mouths.every(m => Math.hypot(m.at.x - c.x, m.at.z - c.z) > 14)) {
     const [kind, scale] = pick(rnd(), W.solid);
-    out.push({ kind, x: c.x, z: c.z, rot: rnd() * 6.28, scale: scale * (0.9 + rnd() * 0.2), r: kind.startsWith('rock') ? 1.6 : kind.startsWith('lm_') ? 1.2 : 0.7 });
+    out.push({ kind, x: c.x, z: c.z, rot: rnd() * 6.28, scale: scale * (0.9 + rnd() * 0.2), r: kind.startsWith('rock') || kind.startsWith('dl_rock') ? 1.6 : kind === 'lm_hillock' ? 2.6 * scale : kind === 'lm_drystone' ? 0.5 : kind.startsWith('lm_') ? 1.2 : 0.7 });
     return out;
   }
   if (rnd() < W.dressing) put(pick(rnd(), W.dress), 0.9 + rnd() * 0.2, 0.8);

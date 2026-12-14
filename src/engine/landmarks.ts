@@ -11,20 +11,21 @@ export type MarkKind = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine
   | 'centaurcamp' | 'beastbones' | 'waterhole' | 'wolfden' | 'minehead' | 'shrooms' | 'spidernest' | 'mausoleum' | 'bonepit' | 'ritual' | 'sunken' | 'wasphive' | 'stilthut'
   | 'gnomewreck' | 'longhouse' | 'yeticave' | 'ziggurat' | 'dinonest' | 'junglehut' | 'statue' | 'banditcamp' | 'trollaltar' | 'roost' | 'greattotem' | 'brambleden' | 'graveyard'
   | 'eggclutch' | 'dwarfgate' | 'jetty' | 'treasure' | 'barn' | 'wraithstones' | 'felcircle' | 'sentineltower' | 'caravan' | 'barrow' | 'crystals' | 'koboldcamp'
-  | 'mangrove' | 'oozepit' | 'icespire' | 'gnomedrill' | 'idolhead' | 'tarpit' | 'oasis' | 'ruins' | 'raptornest';
+  | 'mangrove' | 'oozepit' | 'icespire' | 'gnomedrill' | 'idolhead' | 'tarpit' | 'oasis' | 'ruins' | 'raptornest'
+  | 'hive' | 'twilightcamp' | 'highkeep' | 'stonecircle' | 'trollterrace' | 'kodograve';
 export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: number }
 
 /** Each zone's landmarks, in the order they're placed (each once). Every wild zone has at least three (Steve's rule, for
  *  new zones too: landmarks.test.ts). */
 export const ZONE_MARKS: Partial<Record<DungeonKind, MarkKind[]>> = {
   peaks: ['dragon', 'forge', 'emberaltar', 'dwarfgate', 'eggclutch'], cove: ['wreck', 'nagashrine', 'lookout', 'jetty', 'treasure'], haunted: ['chapel', 'plaguecamp', 'witchhut', 'graveyard', 'bonepit', 'ritual', 'wraithstones', 'barn'], // (the graveyard's, with its dead, since the crypt was folded in: Steve, 2026-12-14)
-  moonwood: ['moonwell', 'furbolgden', 'webnest', 'sentineltower', 'felcircle'], plains: ['centaurcamp', 'beastbones', 'waterhole', 'barrow', 'caravan'], cave: ['minehead', 'shrooms', 'spidernest', 'crystals', 'koboldcamp'],
+  moonwood: ['moonwell', 'furbolgden', 'webnest', 'sentineltower', 'felcircle'], plains: ['centaurcamp', 'beastbones', 'waterhole', 'barrow', 'caravan', 'highkeep', 'stonecircle', 'trollterrace'], cave: ['minehead', 'shrooms', 'spidernest', 'crystals', 'koboldcamp'],
   crypt: ['mausoleum', 'bonepit', 'ritual'], swamp: ['sunken', 'wasphive', 'stilthut', 'mangrove', 'oozepit'], snow: ['gnomewreck', 'longhouse', 'yeticave', 'gnomedrill', 'icespire'],
-  jungle: ['ziggurat', 'dinonest', 'junglehut', 'idolhead', 'tarpit'], desert: ['statue', 'banditcamp', 'trollaltar', 'ruins', 'oasis'], savanna: ['roost', 'greattotem', 'brambleden', 'wolfden', 'raptornest'],
+  jungle: ['ziggurat', 'dinonest', 'junglehut', 'idolhead', 'tarpit'], desert: ['statue', 'banditcamp', 'trollaltar', 'ruins', 'oasis', 'hive', 'twilightcamp'], savanna: ['roost', 'greattotem', 'brambleden', 'wolfden', 'raptornest', 'kodograve'],
 };
 /** Each landmark's ground (m: kept clear of the zone's own scenery), how far behind its camp it stands, and the mobs
  *  whose camp it would rather stand behind (any camp will do if none of theirs has room). */
-const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?: boolean }> = {
+const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?: boolean; alt?: boolean }> = {
   dragon: { r: 13, back: 10, mobs: ['drake', 'drakonid', 'drakonidcaster', 'whelp'] },
   forge: { r: 8, back: 6.5, mobs: ['ironguard', 'firebinder'] },
   wreck: { r: 12, back: 9, mobs: ['drowned', 'gunner', 'corsair'] },
@@ -84,6 +85,12 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   oasis: { r: 7.5, back: 6, mobs: ['prickling', 'thornhulk'] },
   ruins: { r: 9, back: 6.5, mobs: ['sandtroll', 'sandtrollhexer'] },
   raptornest: { r: 7.5, back: 6, mobs: ['raptor'] },
+  hive: { r: 9, back: 7, mobs: ['scorpid'] }, // (Silithus's hive: no silithids yet, the scorpids keep it)
+  twilightcamp: { r: 8, back: 5, mobs: ['bandit'] },
+  highkeep: { r: 10, back: 7.5, mobs: ['centaur', 'centaurcaster', 'centaurbrute'], alt: true }, // (the plains' highlands)
+  stonecircle: { r: 8, back: 6, mobs: ['centaurcaster'], alt: true },
+  trollterrace: { r: 9, back: 7, mobs: ['centaur', 'centaurbrute'], alt: true },
+  kodograve: { r: 9, back: 7, mobs: ['raptor', 'canyonwolf'], alt: true }, // (the canyons' Desolace)
 };
 
 const CELL = 4; // (world.ts's: scenery cells, in metres)
@@ -109,7 +116,13 @@ export function placeMarks(seed: number, kind: DungeonKind, cave: Cave, camps: C
   for (const mk of kinds) {
     const M = MARK[mk], start = cave.start;
     wet = !!M.wet;
-    const order = camps.filter(c => !c.boss).map(c => ({ c, w: (c.enemies.some(e => M.mobs.includes(e)) ? 0 : 1) + r() * 0.9 })).sort((a, b) => a.w - b.w).map(o => o.c);
+    // (In the zone's second country if it's one of its landmarks, out of it if not: the camps' own side first, then theirs.)
+    const country = (c: CampDef) => {
+      if (!cave.alt) return 0;
+      const d = Math.hypot(cave.start.x - c.x, cave.start.z - c.z) || 1, x = c.x - (cave.start.x - c.x) / d * M.back, z = c.z - (cave.start.z - c.z) / d * M.back;
+      return cave.alt.has(key(Math.floor(x / CELL), Math.floor(z / CELL))) === !!M.alt ? 0 : 2;
+    };
+    const order = camps.filter(c => !c.boss).map(c => ({ c, w: country(c) + (c.enemies.some(e => M.mobs.includes(e)) ? 0 : 1) + r() * 0.9 })).sort((a, b) => a.w - b.w).map(o => o.c);
     for (const c of order) {
       const d = Math.hypot(start.x - c.x, start.z - c.z);
       if (d < 40) continue;
@@ -351,6 +364,22 @@ export function markProps(m: Mark, r: () => number): Prop[] {
     case 'ruins':
       model('lm_desert_ruins', [[-1.6, 0, 0.7], [1.6, 0, 0.7], [-4.4, -2.4, 0.6], [4.2, -2.6, 0.6], [-4.6, -5.0, 0.6], [4.4, -5.2, 0.6]]);
       ring(3, 6, m.r - 0.5, [['ds_cactus_4', 2], ['hw_skull', HW]], 0.3, 1.2); break;
+    case 'hive':
+      model('lm_hive', [[0, -0.8, 3.6], ...[0, 1, 2, 3, 4, 5, 6].map(i => [Math.cos(i / 7 * Math.PI * 2 + 0.2) * 5.6, -Math.sin(i / 7 * Math.PI * 2 + 0.2) * 5.6, 0.4] as [number, number, number])]);
+      ring(4, 7, m.r - 0.5, [['lm_hive_spike', 1.2], ['lm_hive_spike', 0.8], ['hw_skull', HW]], 0.4, 1.0); break;
+    case 'twilightcamp':
+      model('lm_twilight_camp', [[Math.cos(Math.PI * 0.25) * 4, -Math.sin(Math.PI * 0.25) * 4, 1.6], [Math.cos(Math.PI * 0.75) * 4, -Math.sin(Math.PI * 0.75) * 4, 1.6], [Math.cos(Math.PI * 1.5 + 0.3) * 4.4, -Math.sin(Math.PI * 1.5 + 0.3) * 4.4, 1.6], [0, -0.4, 0.5]]);
+      ring(3, 6, m.r - 0.5, [['mk_crate', MK], ['mk_barrel', MK], ['lm_hive_spike', 0.7]], 0.4, 1.0); break;
+    case 'highkeep':
+      model('lm_highkeep', [[0, -2.0, 2.6], ...[-1, 1].flatMap(s => [0, 1, 2, 3].map(j => [s * (3 + j * 1.6), -1.6, 0.8] as [number, number, number])), [-1.6, 4.5, 0.6], [1.6, 4.5, 0.6]]);
+      ring(4, 7.5, m.r - 0.5, [['un_pine_2', 1.9], ['rubble_half', 0.6], ['lm_drystone', 1]], 0.5, 1.2); break;
+    case 'stonecircle':
+      model('lm_stone_circle', [[0, 0, 0.9], ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => [Math.cos(i / 9 * Math.PI * 2 + 0.2) * 4, -Math.sin(i / 9 * Math.PI * 2 + 0.2) * 4, 0.5] as [number, number, number])]);
+      ring(3, 6.5, m.r - 0.5, [['un_pine_4', 1.8], ['f_rock_3_b', 0.9]], 0.4, 1.2); break;
+    case 'trollterrace':
+      model('lm_troll_terrace', [[-3, -0.6, 2.2], [3, -0.6, 2.2], [0, -1.6, 2.0], [-4.3, 2.6, 0.4], [4.3, 2.6, 0.4]]);
+      ring(4, 7, m.r - 0.5, [['un_pine_1', 2.2], ['un_pine_3', 2.2], ['hw_post_skull', HW * 1.2]], 0.5, 1.2); break;
+    case 'kodograve': model('lm_kodo_graveyard', [[0.5, -0.5, 1.6], [-3.2, 2.8, 1.2]]); ring(4, 6.5, m.r - 0.5, [['dl_rock_e', 2.4], ['dl_dead', 1.6], ['hw_ribcage', HW * 1.2]], 0.5, 1.0); break;
     case 'raptornest': model('lm_raptor_nest', [[-2.4, -1.6, 1.8], [2.4, -1.8, 2.0], [0, -3.0, 2.2]]); ring(3, 5, m.r - 0.5, [['hw_bone_a', HW], ['sv_rock_e', 2.4], ['sv_tuft', FOREST_K * 1.2]], 0.3, 1.0); break;
   }
   return out;

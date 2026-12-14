@@ -27,7 +27,7 @@ export const loadProp = (kind: string) => {
 /** Scenery drawn from another model, recoloured (and reshaped): the red canyons' sandstone is the KayKit rocks and the
  *  Pirate Kit's cliffs in the canyons' reds, its acacias the oaks squashed flat and wide with olive-gold leaves, its
  *  grass the wheat and tufts gone to straw. `mul` tints every material; `colour` sets a material's own by its name. */
-const SANDSTONE: [number, number, number] = [1.45, 0.78, 0.5];
+const SANDSTONE: [number, number, number] = [1.45, 0.78, 0.5], DUST: [number, number, number] = [0.86, 0.87, 0.9];
 const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colour?: Record<string, [number, number, number]>; squash?: [number, number, number] }> = {
   ...Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map(k => [`sv_rock_${k}`, { file: `rock_${k}`, mul: SANDSTONE }])),
   // Moonwood: the Ultimate Nature trees in violet and teal leaf, its grass blue-green, glowing pale mushrooms, and old
@@ -60,6 +60,13 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   sv_tuft: { file: 'f_grass_1_a', mul: [2.1, 1.25, 0.35] },
   sv_grass_a: { file: 'ds_grass_2', colour: { Green: [0.62, 0.48, 0.2] } },
   sv_grass_b: { file: 'ds_grass_3', colour: { Green: [0.55, 0.4, 0.16] } },
+  // The red canyons' Desolace (`Cave.alt`): the same rocks and cliffs in a dead grey, bleached trees, dusty tufts.
+  ...Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map(k => [`dl_rock_${k}`, { file: `rock_${k}`, mul: DUST }])),
+  ...Object.fromEntries([2, 3, 4].map(k => [`dl_cliff_${k}`, { file: `sv_cliff_${k}`, mul: [0.92, 0.9, 0.9] as [number, number, number] }])),
+  dl_pebble: { file: 'f_rock_2_b', mul: DUST },
+  dl_dead: { file: 'un_dead_1', colour: { Wood: [0.42, 0.41, 0.39] } },
+  dl_dead_b: { file: 'un_dead_2', colour: { Wood: [0.34, 0.33, 0.32] } },
+  dl_tuft: { file: 'f_grass_1_a', mul: [1.5, 1.0, 0.8] },
 };
 
 /** The meshes inside a prop model, each with its transform relative to the model's root. */
@@ -236,11 +243,14 @@ export class WorldView {
       const s = small.getContext('2d')!;
       // (Each area's rock, then its open ground: the swamp brown mud, the peaks dark ash, the haunted woods dead leaf
       // litter, the plains bright grass, the jungle a mossy floor.)
-      const FLOOR: Record<string, [string, string]> = { cave: ['#1e1610', '#6e5a46'], swamp: ['#141c10', '#4c4630'], desert: ['#7a5a38', '#c09a64'], snow: ['#8c98a6', '#e2e8f0'],
+      const FLOOR: Record<string, [string, string]> = { cave: ['#1e1610', '#6e5a46'], swamp: ['#141c10', '#4c4630'], desert: ['#7a5630', '#c49a5c'], snow: ['#8c98a6', '#e2e8f0'],
         crypt: ['#141a16', '#4a5846'], peaks: ['#1a1210', '#4a3e3a'], haunted: ['#1c1a20', '#4e4436'], plains: ['#4a5e2c', '#7e9a48'], jungle: ['#16240f', '#46562c'], cove: ['#a8905c', '#dcc896'], savanna: ['#7a3a22', '#b07a48'], moonwood: ['#1e2a2c', '#3a5a52'] };
       s.fillStyle = FLOOR[dg.kind][0]; s.fillRect(0, 0, small.width, small.height);
-      s.fillStyle = FLOOR[dg.kind][1];
-      for (const k of dg.open) { const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }
+      // (The zone's second country, `Cave.alt`, in its own colours: the plains' highlands a darker moorland green, the
+      // canyons' Desolace grey dust.)
+      const ALT_FLOOR: Record<string, [string, string]> = { plains: ['#34442a', '#5e7438'], savanna: ['#3e3c3a', '#858076'] }, alt = dg.alt && ALT_FLOOR[dg.kind];
+      if (alt) { s.fillStyle = alt[0]; for (const k of dg.alt!) { if (dg.open.has(k)) continue; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); } }
+      for (const k of dg.open) { s.fillStyle = alt && dg.alt!.has(k) ? alt[1] : FLOOR[dg.kind][1]; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }
       const c = document.createElement('canvas'); c.width = W * PX; c.height = H * PX;
       const g = c.getContext('2d')!;
       g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(small, 0, 0, c.width, c.height);

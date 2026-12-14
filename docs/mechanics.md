@@ -391,6 +391,17 @@ the band's bottom up to five above it.
     temple ruins (desert; sand trolls) and an oasis under palms (pricklings); a raptor nest under a red overhang (red
     canyons; raptors).
   - The peaks also scatter obsidian spires and basalt columns as scenery, and the cove driftwood, seaweed and crab pots.
+  - **Vanilla flavours** (Steve, 2026-12-14): the desert is Silithus (an orange dust haze, golden sand, silithid hive
+    spikes and arches in the walls and out on the sand; a hive mound, its arches bowed over it, kept by the scorpids, and
+    a Twilight's Hammer camp of dark tents round a violet-glowing obelisk). The wild plains and the red canyons each have
+    a **second country** over about two fifths of their ground, in big soft patches (`Cave.alt`, `altCountry` in
+    `world.ts`, its own hash of the seed): the plains' **highlands** (Arathi, the Hinterlands: a darker moorland floor,
+    heather and bracken, dark pines and grey crags for walls, grassy knolls, runs of dry-stone wall and standing stones to
+    walk round, a ruined keep, a ring of standing stones round a rune altar and troll terraces with a great carved head),
+    and the canyons' **Desolace** (grey dust, the rocks and cliffs in a dead grey, bleached trees, bones, the kodo
+    graveyard). A landmark marked `alt` stands in the second country, the zone's others out of it. Gloomwood is Feralas:
+    now and then deep in the wood an ancient giant tree (about 14 m, its canopy over the rest), and near the paths the
+    odd Highborne ruin (a pale pointed arch among broken columns), under a deeper green haze.
 - Mountains ring the world's edge (not the south, behind the camera) and the areas' outer walls, leaving gaps where
   the trails come through. The forest is oaks, birches and pines (with the odd dead tree, mossy stump or fallen log) where
   you'd see them, and lighter pines deep in the woods, in open glades near the paths and camps (the odd tree within 3 m of them), thickening further off; trees and rocks block movement,
