@@ -626,6 +626,9 @@
   space), so palettes in PALETTES (tiger, tiger-variant-a white, -b sandy, panther) are all one layout.
 - In game: `tiger` (Thornstripe Tiger, jungle, HEIGHT 1.5). The panther atlas is written as public/models/panther.webp
   (`tints` on the tiger's build entry); a panther type uses it with TINTS `{ from: 'tiger', tex: 'panther' }`.
+- `panther` (Duskclaw Panther, jungle, HEIGHT 1.45): TINTS of `tiger` with panther.webp. Its palette (PALETTES['panther'])
+  was darkened to the census (navy-black coat, blue sheen on top, paws only a little paler, so no sock lines). Brief:
+  models branch mobs/panther/reference-brief.md.
 - Lions, nightsabers: add a palette (or a small script layered on bigcat.blend for manes).
 
 ## Crabs (2026-12-14)
