@@ -676,3 +676,9 @@
   thunderhawks') and b (blue) on the models branch, unwired. HEIGHT 3.3 and 4.4 (wingtips included).
 - Brief and census (32 wiki images): `mobs/windserpent/reference-brief.md` on the models branch. Extras: hatchling,
   Hakkar the Soulflayer (boss). The Deviate serpents of Wailing Caverns are their own thread.
+
+## Kodos (2026-12-14)
+- `kodo` (Ashback Kodo), red canyons only, PASSIVE (placid until its herd is hit), herds of 2-4 in every tier; the kodo graveyard landmark now prefers a kodo herd. Quests `kodohorns` (Kodo Horns) and `chiefKodos` (The Kodo Herds).
+- Model: scripts/blender/kodo.py on Quaternius's Bull.gltf (models branch animals/glTF), the bear's method: bull mesh set aside, body grown from metaballs round the bones, voxel remesh, bone heat. The body is let down 0.3 and the legs bent back onto their feet (a small CCD solve in the script); the neck dropped and the tail moved down and swung back, all applied as the rest. The skull blobs belong to the body's own metaball family so the head is one skin with the body; jaw, mouth and tongue are rigid on Head. Hide painted from baked Voronoi cells (plates), normal Z (saddle, belly) and noise. Sources and renders: models branch mobs/kodo.
+- Census and brief: mobs/kodo/reference-brief.md. Extras on the list: Kodo (pack) and Kodo (war), and the matriarch/ancient drawn bigger.
+
