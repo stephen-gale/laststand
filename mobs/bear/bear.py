@@ -67,6 +67,7 @@ def tube(mb, a, b, ra, rb, n=5, squash=1.0):
     for i in range(n):
         t = i / (n - 1); blob(mb, a.lerp(b, t), ra + (rb - ra) * t, 1, 1, squash)
 V = Vector
+EARS = []
 mb, mbo = family('BearBody')
 # Trunk: rump (lower than the shoulders), a deep belly and chest, the hump over the shoulders, the neck.
 blob(mb, V((0, 0.66, 1.34)), 0.5, 1.08, 1.0, 0.95)
@@ -91,20 +92,25 @@ if up.z < 0: up = -up
 def hp(f, x, u): return H + HF * f + V((x, 0, 0)) + up * u
 def along(d): return V((0, 1, 0)).rotation_difference(d)  # (an ellipsoid's long axis, its local Y, laid along d)
 HQ = along(-HF if HF.y > 0 else HF)
-blob(mb, hp(0.02, 0, 0.06), 0.47, 1.12, 1.0, 0.86)
+# The old world's bear head is a wedge, not a teddy's dome: a low flat skull running straight into a long muzzle, a
+# heavy scowling brow ridge over small deep-set eyes, ears round and set back at the sides, snarl wrinkles over the nose.
+blob(mb, hp(-0.08, 0, 0.0), 0.46, 1.12, 0.95, 0.76)
 for s in (1, -1):
-    blob(mb, hp(0.06, 0.27 * s, -0.08), 0.28, 1.0, 1.0, 1.0)  # cheeks
-    blob(mb, hp(-0.12, 0.34 * s, 0.36), 0.13, 1.0, 0.6, 1.0)  # ears
-blob(mb, hp(0.44, 0, 0.0), 0.24, 1.25, 1.5, 0.8, rot=HQ)  # muzzle (upper)
-blob(mb, hp(0.3, 0, 0.13), 0.2, 1.0, 1.3, 0.8, rot=HQ)  # the bridge
+    blob(mb, hp(0.04, 0.27 * s, -0.1), 0.27, 1.0, 1.0, 1.0)  # cheeks
+    blob(mb, hp(-0.2, 0.33 * s, 0.3), 0.13, 1.0, 0.5, 1.0)  # ears
+    EARS.append(hp(-0.2, 0.33 * s, 0.3))
+blob(mb, hp(0.5, 0, -0.03), 0.22, 1.15, 1.8, 0.76, rot=HQ)  # muzzle (upper)
+blob(mb, hp(0.32, 0, 0.09), 0.19, 1.0, 1.45, 0.8, rot=HQ)  # the bridge
+for f in (0.47, 0.55):  # snarl wrinkles across the bridge
+    blob(mb, hp(f, 0, 0.1), 0.05, 2.6, 0.6, 0.7, rot=HQ)
 jb, jbo = family('BearJaw')
-JAW_OPEN = math.radians(26)
+JAW_OPEN = math.radians(30)
 hinge = hp(0.0, 0, -0.14)
 jd = Matrix.Rotation(JAW_OPEN, 3, 'X') @ HF
-blob(jb, hinge + jd * 0.42 - up * 0.02, 0.2, 1.05, 1.8, 0.6, rot=along(jd))
+blob(jb, hinge + jd * 0.46 - up * 0.02, 0.2, 1.1, 1.9, 0.68, rot=along(jd))
 mi, mio = family('BearMouth')
 md = Matrix.Rotation(JAW_OPEN * 0.5, 3, 'X') @ HF
-blob(mi, hinge + md * 0.38 - up * 0.04, 0.19, 0.9, 1.7, 0.8, rot=along(md))
+blob(mi, hinge + md * 0.4 - up * 0.02, 0.17, 0.7, 1.75, 0.6, rot=along(md))
 bpy.context.view_layer.update()
 
 def to_mesh(o, name):
@@ -114,6 +120,21 @@ def to_mesh(o, name):
     return ob
 body = to_mesh(mbo, 'bear_body'); jaw = to_mesh(jbo, 'bear_jaw'); mouth = to_mesh(mio, 'bear_mouth')
 for o in (mbo, jbo, mio): bpy.data.objects.remove(o)
+# The brow: its own chain of blobs laid on the face (so the skull's blobs can't smooth it away), a thick ledge over
+# each eye, low over the nose and rising outwards: the old world's scowl.
+_bm = bmesh.new(); _bm.from_mesh(body.data); _bvh = BVHTree.FromBMesh(_bm)
+bw, bwo = family('BearBrow')
+Hc = hp(-0.05, 0, 0.0)
+for s in (1, -1):
+    for k in range(6):
+        t = k / 5
+        P = hp(0.31 - 0.11 * t, (0.04 + 0.27 * t) * s, 0.13 + 0.07 * t)
+        d = (P - Hc).normalized()
+        hit, n, _, _ = _bvh.ray_cast(P + d * 1.0, -d)
+        if hit is None: continue
+        blob(bw, hit - n * 0.015 + HF * 0.02, 0.05 + 0.035 * math.sin(math.pi * min(1, t * 1.1)), 1.0, 1.0, 0.7)  # (thickest over the eye)
+bpy.context.view_layer.update()
+brow = to_mesh(bwo, 'bear_brow'); bpy.data.objects.remove(bwo)
 def tidy(o, voxel, ratio):
     bpy.context.view_layer.objects.active = o
     m = o.modifiers.new('Remesh', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = voxel
@@ -126,6 +147,7 @@ def tidy(o, voxel, ratio):
 tidy(body, 0.035, 0.09)
 tidy(jaw, 0.025, 0.15)
 tidy(mouth, 0.03, 0.15)
+tidy(brow, 0.02, 0.2)
 def tris(o): return sum(len(p.vertices) - 2 for p in o.data.polygons)
 print('BODY tris', tris(body), 'jaw', tris(jaw), 'mouth', tris(mouth))
 
@@ -141,7 +163,7 @@ if not body.vertex_groups: raise SystemExit('bone heat failed')
 def rigid(o, bone):
     vg = o.vertex_groups.new(name=bone); vg.add(list(range(len(o.data.vertices))), 1.0, 'REPLACE')
     m = o.modifiers.new('Armature', 'ARMATURE'); m.object = rig; o.parent = rig
-for o in (jaw, mouth): rigid(o, 'Head')
+for o in (jaw, mouth, brow): rigid(o, 'Head')
 # Keep each vertex to its four strongest bones, normalised (as glTF wants).
 bpy.context.view_layer.objects.active = body; body.select_set(True)
 bpy.ops.object.vertex_group_limit_total(group_select_mode='ALL', limit=4)
@@ -237,10 +259,10 @@ if tip:
     bits.ball(tip[0] + HF * 0.0 + up * 0.02, 0.1, NOSE, HEADW, sq=(1.25, 0.9, 0.85))
 # Eyes: small and glossy black under a heavy brow (Steve: no glow), each with a pinpoint of light.
 for s in (1, -1):
-    h = cast(hp(0.26, 0.17 * s, 0.17) + (HF * 0.8 + X * s * 0.6), -(HF * 0.8 + X * s * 0.6))
+    h = cast(hp(0.27, 0.165 * s, 0.075) + (HF * 0.8 + X * s * 0.6), -(HF * 0.8 + X * s * 0.6))
     if h:
-        c = h[0] - h[1] * 0.012
-        bits.ball(c, 0.046, EYE, HEADW, sq=(1, 1, 0.8), seg=10, ring=6)
+        c = h[0] - h[1] * 0.015
+        bits.ball(c, 0.05, EYE, HEADW, sq=(1.15, 1.0, 0.68), seg=10, ring=6)
         bits.ball(c + (h[1] * 0.75 + up * 0.45 + HF * 0.25).normalized() * 0.04, 0.012, TOOTH, HEADW, seg=6, ring=4)  # the catchlight
 # Fangs: a long canine at each corner of the upper lip and of the jaw, and a row of short teeth behind.
 for s in (1, -1):
@@ -295,13 +317,18 @@ for p in body.data.polygons:
         v = body.data.vertices[body.data.loops[li].vertex_index]; co = v.co; b = dom(body, v)
         leg = 0.0
         if b.startswith(LEGB) and 'Shoulder' not in b: leg = max(0.0, min(1.0, (1.05 - co.z) / 0.55))
-        f = (co - H).dot(HF); mz = max(0.0, min(1.0, (f - 0.3) / 0.2)) if b in ('Head', 'Neck3') else 0.0
+        f = (co - H).dot(HF); mz = max(0.0, min(1.0, (f - 0.45) / 0.12)) if b in ('Head', 'Neck3') else 0.0  # (the snout only)
+        for e in EARS:  # the ears' tan insides
+            if (co - e).length < 0.15 and v.normal.dot(HF) > 0.25: mz = 0.8
         at.data[li].color = (FUR / NPART, leg, mz, 1)
 at = mask_layer(jaw)
 jup = Matrix.Rotation(JAW_OPEN, 3, 'X') @ up
 for p in jaw.data.polygons:
     inside = p.normal.dot(jup) > 0.35
     for li in p.loop_indices: at.data[li].color = ((GUM if inside else FUR) / NPART, 0, 1, 1)
+at = mask_layer(brow)
+for p in brow.data.polygons:
+    for li in p.loop_indices: at.data[li].color = (FUR / NPART, 0, 0, 1)
 at = mask_layer(mouth)
 for p in mouth.data.polygons:
     for li in p.loop_indices: at.data[li].color = (GUM / NPART, 0, 0, 1)
@@ -312,7 +339,7 @@ for o in (bo, fo):
             vi = o.data.loops[li].vertex_index
             pv = pa[vi].value  # (B: root to tip on the claws; the fur's tufts take the coat's own colour)
             at.data[li].color = (pv / NPART, 0, ga[vi].value if round(pv) == CLAW else 0.0, 1)
-parts = [body, jaw, mouth, bo, fo]
+parts = [body, jaw, mouth, brow, bo, fo]
 mat = bpy.data.materials.new('bear'); mat.use_nodes = True
 glow = bpy.data.materials.new('bear_glow'); glow.use_nodes = True
 for o in parts:
