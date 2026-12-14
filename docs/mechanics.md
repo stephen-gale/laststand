@@ -139,7 +139,7 @@ the band's bottom up to five above it.
   | Plague Vials | collect | 8 plague vials | the haunted woods' deathless (wardens, plaguebrewers and deathstalkers) | 55% | 260 |
   | Bull Horns | collect | 4 bull horns | the wild plains' bulls | 70% | 260 |
   | Ridgeback Tusks | collect | 8 boar tusks | the wild plains' ridgeback boars | 55% | 260 |
-  | Woolhorn Fleece | collect | 10 fleeces | the wild plains' woolhorns | 55% | 260 |
+  | Strider Beaks | collect | 8 strider beaks | the wild plains' tallgrass striders | 55% | 260 |
   | Tribal Masks | collect | 8 tribal masks | the jungle's tribesmen | 55% | 260 |
   | Bright Feathers | collect | 10 bright feathers | the jungle's shrikebills | 60% | 260 |
   | Harpy Plumes | collect | 10 crimson plumes | the red canyons' harpies (stormcallers too) | 55% | 260 |
@@ -173,6 +173,9 @@ the band's bottom up to five above it.
   | The Orcish Threat | slay | slay 10 orcs | the forest's orcs | every kill | 200 |
   | Restless Spirits | slay | lay 10 spirits to rest | the haunted woods' ghosts and wraiths | every kill | 200 |
   | Snuff the Brood | slay | slay 10 whelps | the dragon peaks' whelps | every kill | 200 |
+  | Thin the Flock | slay | slay 10 striders | the wild plains' tallgrass striders | every kill | 200 |
+  | Thin the Flock | slay | slay 10 striders | the wild plains' tallgrass striders | every kill | 200 |
+  | Thin the Flock | slay | slay 10 striders | the wild plains' tallgrass striders | every kill | 200 |
   | Root Them Out | slay | slay 10 boars | the wild plains' ridgeback boars | every kill | 200 |
   | Thin the Herd | slay | slay 4 bulls | the wild plains' bulls | every kill | 200 |
   | Drums in the Jungle | slay | slay 10 tribesmen | the jungle's tribesmen | every kill | 200 |
@@ -421,7 +424,7 @@ the band's bottom up to five above it.
   **pace about their spot**, as in WoW: a slow walk (1.1 m/s) to a point 2.5–7 m from home (so a walk crosses the camp), a pause of 2.5–7.5 s,
   and again (a boss waits still in his lair). They notice you
   within **8.5 m**, and once one notices you (or is hit) the whole camp comes. **Gentle wild animals** (foxes, stags,
-  woolhorns and the jungle's plant-eating dinosaurs: `PASSIVE` in `src/engine/tuning.ts`) never notice you (their name shows yellow on the target frame, as WoW's neutral mobs; hostile ones show red): they leave you be until you hit one of their camp,
+  tallgrass striders and the jungle's plant-eating dinosaurs: `PASSIVE` in `src/engine/tuning.ts`) never notice you (their name shows yellow on the target frame, as WoW's neutral mobs; hostile ones show red): they leave you be until you hit one of their camp,
   then the whole camp comes; wolves, bulls and the rest come for you unprovoked (and bring any stags in with them). Chase them more than **22 m** from their
   camp and they give up, walk home and heal. An untouched camp goes back to sleep when you're **64 m** away. A cleared
   camp comes back **45 s** later, once you're 52 m away (out of sight).
@@ -433,7 +436,7 @@ the band's bottom up to five above it.
   swamp is the murlocs' alone); the desert's pricklings and thornhulks; the haunted woods' ghosts, wraiths and hedge
   witches; the jungle's tribesmen, shrikebills, armabees, monkrooses and plant-eating dinosaurs (the Vinefang trolls,
   velociraptors and devilsaurs stay); the snowfields' snowlings, frost raiders and yetis (leper gnomes and grizzlies stay);
-  the wild plains' bulls and woolhorns (boars and centaurs stay); the pirate cove's pirates, the drowned and the sea
+  the wild plains' bulls (boars, tallgrass striders and centaurs stay); the pirate cove's pirates, the drowned and the sea
   tentacles (the naga and the Brinecrest Elementals hold it, every other naga camp on the sand, so no shacks are built);
   Moonwood's stags and foxes. Where a description below names them, they're out for now. Quests whose mobs are out
   aren't offered. **Bosses** too (Steve, the same evening): only those drawn with rebuilt models are offered (the
@@ -488,8 +491,8 @@ the band's bottom up to five above it.
   toward its camp with a green lamp either side, rows of headstones over their mounds, dark yews at its corners), the
   bone pit and the ritual circle.
 - **The wild plains** (open ground): bright grass under a high sun, ringed by oaks, birches and boulders, with the odd
-  tree or boulder to walk round, bushes, flowers and grass. Wild animals, each in its own herd or pack: woolhorns
-  (with the bulls that graze among them), bulls and sounders of ridgeback boars (three at first, up to five further out) (its stags and foxes are Moonwood's now, its wolves the red canyons'); war bands of centaurs (two at first, up
+  tree or boulder to walk round, bushes, flowers and grass. Wild animals, each in its own herd or pack: flocks of
+  tallgrass striders (plainstriders; three at first, up to five further out; they leave you be till one is hit), bulls and sounders of ridgeback boars (three at first, up to five further out) (its stags and foxes are Moonwood's now, its wolves the red canyons'); war bands of centaurs (two at first, up
   to four further out, a windseer or two and an ironhoof or two among the later ones). The grassy one of the two (the red canyons the rugged one): its quillbacks moved there. No lights at its ways in: open country.
 - **The pirate cove** (open ground; Quaternius's Pirate Kit): pale sand under a bright tropical sun and a pale sea haze.
   **The sea** runs all along its north edge (a wavy shore 5–9 cells deep, the open sea drawn on to the horizon beyond)
@@ -981,7 +984,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Centaur Windseer | 150 | 15 | 1 s | 4 | The centaurs' casters, in the later war bands: pale, blonde, a tall blue plume and a golden staff with a storm orb; keep about 9 m away and hurl bolts of lightning. Hitting it interrupts it |
 | Centaur Ironhoof | 340 | 24 | 1.2 s | 7 | The centaurs' brutes, in the later war bands: a red leather cap with a spike, red plate on the torso, the horse's chest and every leg, and a great two-handed warhammer; rears as it goes up and slams it down (2.3 m, a wide arc). Slow. Can't be interrupted |
 | Ridgeback Boar | 125 | 10 | 0.85 s | 2 | The wild plains': low, heavy-fronted boars with a tall black crest and a great pair of tusks, in sounders of three to five; a dip of the head and a hooking toss of the tusks. Hitting it interrupts it |
-| Woolhorn | 110 | 8 | 0.85 s | 2 | The wild plains': shaggy grazers, in herds. Hitting it interrupts it |
+| Tallgrass Strider | 115 | 9 | 0.85 s | 2 | The wild plains' plainstriders: big flightless birds, an egg of a body on long banded legs, a long red-and-blue neck, a tall blue casque and a hooked beak, in flocks of two to five; leave you be till one of their flock is hit, then rear the neck back and stab down with the beak (1.6 m). Hitting it interrupts it |
 | Armabee | 90 | 7 | 0.7 s | 2 | The jungle's: armoured bees, quick, in swarms. Hitting it interrupts it |
 | Vinefang Headhunter | 140 | 12 | 0.9 s | 3 | The jungle's trolls: lanky, hunched and tusked, sky-blue with a red crest, in war bands of three to six; a long spear that reaches 2.2 m. Hitting it interrupts it |
 | Vinefang Axe Thrower | 110 | 12 | 0.9 s | 3 | In the Vinefang war bands: keeps about 8 m away and hurls spinning axes. Hitting it interrupts it |

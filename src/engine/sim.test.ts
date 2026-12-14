@@ -849,7 +849,7 @@ describe('gear', () => {
     for (const s of SUFFIXES) { expect(s.stats.length).toBeGreaterThan(0); expect(new Set(s.stats).size).toBe(s.stats.length); }
   });
 
-  it('foxes, stags and woolhorns leave you be till one of their camp is hit; wolves come for you', () => {
+  it('foxes, stags and tallgrass striders leave you be till one of their camp is hit; wolves come for you', () => {
     for (const type of ['fox', 'stag', 'strider'] as EnemyType[]) {
       const s = arena([type, 0, -3], [type, 2, -4]); for (const e of s.enemies) e.state = 'idle';
       let r = run(s, secs(3));

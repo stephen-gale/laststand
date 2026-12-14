@@ -639,3 +639,17 @@
   blue painted in-script (dark sides, pale cyan sheen bands), one 1024 px atlas, one material, about 11,300 triangles.
   Ivory (Reef Crawler) and teal (Sand Crawler) atlases (`crab-variant-a/b`) on the models branch, unwired. HEIGHT 0.78.
   Brief and census: `mobs/crab/reference-brief.md` on models. Extras: surf crawler (red, round), giant crab.
+
+## Plainstriders (2026-12-14)
+- **Tallgrass Strider** (type `strider`, wild plains, neutral: `PASSIVE`): `scripts/blender/strider.py <Velociraptor.blend>
+  <out>` on Quaternius's velociraptor rig (models branch `dinosaurs/Blends/`), its IK legs and six clips kept, its mesh
+  set aside. The bones moved in edit mode (rolls kept with `align_roll`): the neck stood up and long, the arms laid back
+  along the flanks, the legs drawn in with the backward ankle raised; a Jaw bone. Body, neck, thighs, banded legs and
+  toes are one metaball surface (remeshed, smoothed, decimated) skinned with bone-heat weights (only the trunk, neck and
+  leg bones deforming); the head (cranium, deep hooked beak, tall casque) and lower beak fused from ellipsoids, rigid on
+  Head and Jaw. Thick blade feathers (fringe, tail tuft, stub wings, neck mane, quill crest) ride the skin by the nearest
+  body verts' weights. Painted on baked masks (part id one per face, so ids never blend into a third). New `Peck`
+  (impact frame 14 of 24) and `Hit` clips keyed in world pitch. About 10,000 triangles, one 512 px atlas, one material.
+- The game's high camera foreshortens an upright neck: it was lengthened and the head drawn 1.42x to read. HEIGHT 2.3.
+- Palettes `strider-variant-a` (white, dark spots) and `-b` (rose, black casque) on the models branch, unwired. Brief and
+  census: `mobs/strider/reference-brief.md` on models. No role variants in Classic (the rares are skins).
