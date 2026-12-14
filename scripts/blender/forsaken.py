@@ -1,11 +1,11 @@
-# Builds the Gravebound (the game's own take on the risen-dead race of Classic WoW: the free undead, gaunt and
+# Builds the Deathless (the game's own take on the risen-dead race of Classic WoW: the free undead, gaunt and
 # rotting, still wearing their old armour and robes) in Blender, headless, on KayKit's rig, every Adventurers
 # animation kept. Two roles, one script (`role` picks which):
 #
-#   warden   Gravebound Warden: the Knight (his plate, now a dark violet mail coat), helmet, cape, swords and shields
+#   warden   Deathless Warden: the Knight (his plate, now a dark violet mail coat), helmet, cape, swords and shields
 #            set aside. A pale lavender cowl tight round the skull with a heavy mantle over the shoulders, bone spikes
 #            on the pauldrons, ragged violet tabard flaps, a broad bearded axe. (After Classic's deathguards.)
-#   brewer   Gravebound Plaguebrewer: the Mage (her robe, now black and violet), hat, staff and books set aside, and
+#   brewer   Deathless Plaguebrewer: the Mage (her robe, now black and violet), hat, staff and books set aside, and
 #            the Knight's head in place of hers (no beard). Lank black hair hanging in strands, a tall stiff collar, a
 #            bandolier of glowing green vials across the chest and a flask in the right hand to throw. (After Classic's
 #            apothecaries.)

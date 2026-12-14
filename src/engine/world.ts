@@ -242,7 +242,7 @@ const PEAKS_TIERS: EnemyType[][][] = [
   [['drake', 'drake', 'whelp', 'whelp'], ['golem', 'golem', 'golemling', 'golemling'], ['drake', 'drakonid', 'drakonid', 'drakonidcaster'], ['drakonid', 'drakonid', 'drakonidcaster', 'drakonidcaster'], ['ironguard', 'ironguard', 'firebinder', 'firebinder'], ['golem', 'ironguard', 'ironguard', 'firebinder']],
 ];
 // The haunted woods: ghosts and wraiths among the dead trees, hedge witches, bats and the restless dead, and the
-// gravebound (the free risen dead: wardens with axes, a plaguebrewer or two among the later ones).
+// deathless (the free risen dead: wardens with axes, a plaguebrewer or two among the later ones).
 const HAUNTED_TIERS: EnemyType[][][] = [
   [['ghost', 'ghost', 'ghost'], ['bat', 'bat', 'bat', 'bat'], ['witch', 'zombie', 'zombie'], ['ghoul', 'ghoul', 'zombie'], ['gravewarden', 'gravewarden', 'gravewarden']],
   [['ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'ghost'], ['wraith', 'ghost', 'ghost'], ['zombie', 'zombie', 'zombie', 'bat', 'bat'], ['ghoul', 'ghoul', 'ghoul'], ['gravewarden', 'gravewarden', 'plaguebrewer']],

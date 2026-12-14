@@ -311,9 +311,9 @@
 - Reference brief and census (27 wiki pictures): `mobs/tauren/reference-brief.md` on the models branch. Extras to do:
   stomper, reaver, naturalist, bandit, elder crone.
 
-## Gravebound (Forsaken, 2026-12-14)
-- **Gravebound Warden** and **Gravebound Plaguebrewer** (`scripts/blender/forsaken.py <kk> <out> warden|brewer`): the
-  free risen dead of Classic's undead race (our own name: the game avoids Blizzard's proper nouns, as with the
+## Deathless (Forsaken, 2026-12-14)
+- **Deathless Warden** and **Deathless Plaguebrewer** (`scripts/blender/forsaken.py <kk> <out> warden|brewer`): the
+  free risen dead of Classic's undead race (our own name, renamed from Gravebound so it doesn't clash with the Gravegnaw Ghoul (Steve); the game avoids Blizzard's proper nouns, as with the
   quillbacks). One script, two bases on KayKit's rig: the warden is the Knight (plate repainted as violet mail; helmet,
   cape, swords and shields set aside) in a pale lavender cowl (a sphere with the face cut out, thickened) and a heavy
   mantle, bone spikes on the shoulders, violet tabard flaps and a bearded axe, after the deathguards; the brewer is the

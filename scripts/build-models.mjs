@@ -261,7 +261,7 @@ const MODELS = {
   sparkwright: { src: mob('sparkwright'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   gnoll: { src: mob('gnoll'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   gnollmystic: { src: mob('gnoll_mystic'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
-  // The haunted woods' gravebound: the risen dead on KayKit's rig, one script for both (scripts/blender/forsaken.py): the
+  // The haunted woods' deathless: the risen dead on KayKit's rig, one script for both (scripts/blender/forsaken.py): the
   // warden (the Knight in a pale cowl and violet mail, an axe) and the plaguebrewer (the Mage's robe, a bandolier of vials,
   // a flask to throw). Their eyes, vials and flask glow (materials whose names end _glow).
   gravewarden: { src: `${process.env.MOBS ?? 'mobs'}/forsaken/gravewarden.glb`, clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
