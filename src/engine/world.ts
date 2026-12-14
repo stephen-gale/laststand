@@ -303,12 +303,12 @@ const MOONWOOD_TIERS: EnemyType[][][] = [
 ];
 
 // The pirate cove: corsair crews and finback gangs (a reef brute leading the later ones), the drowned (sailors and
-// headless gunners), and sea tentacles and naga (tidewardens, their tidecallers among them) in the shallows, with Brinecrest water elementals (their camps are moved into the water: coveDressing), and Shoalback Snapjaws in twos and threes on the sand.
+// headless gunners), and sea tentacles and naga (tidewardens, their tidecallers among them) in the shallows, with Brinecrest water elementals (their camps are moved into the water: coveDressing), and Shoalback Snapjaws and Saltshell Crawlers (crabs) in twos and threes on the sand.
 const COVE_TIERS: EnemyType[][][] = [
-  [['naga', 'naga', 'nagacaster'], ['naga', 'naga', 'naga'], ['waterelemental', 'waterelemental'], ['naga', 'naga'], ['naga', 'naga', 'nagacaster'], ['turtle', 'turtle']],
-  [['naga', 'naga', 'naga', 'nagacaster'], ['naga', 'naga', 'nagacaster'], ['waterelemental', 'waterelemental'], ['naga', 'naga', 'naga', 'naga'], ['waterelemental', 'naga', 'naga'], ['naga', 'nagacaster', 'nagacaster'], ['turtle', 'turtle'], ['turtle', 'turtle', 'turtle']],
-  [['naga', 'naga', 'naga', 'naga', 'nagacaster'], ['naga', 'naga', 'naga', 'nagacaster'], ['waterelemental', 'waterelemental', 'waterelemental'], ['naga', 'naga', 'nagacaster', 'nagacaster'], ['waterelemental', 'waterelemental', 'naga'], ['naga', 'naga', 'naga', 'naga', 'naga'], ['turtle', 'turtle', 'turtle'], ['turtle', 'turtle']],
-  [['naga', 'naga', 'naga', 'nagacaster', 'nagacaster'], ['naga', 'naga', 'naga', 'naga', 'naga', 'nagacaster'], ['waterelemental', 'waterelemental', 'waterelemental'], ['waterelemental', 'waterelemental', 'naga', 'naga'], ['naga', 'naga', 'naga', 'naga', 'nagacaster'], ['naga', 'naga', 'nagacaster', 'nagacaster', 'nagacaster'], ['turtle', 'turtle', 'turtle'], ['turtle', 'turtle', 'turtle']],
+  [['naga', 'naga', 'nagacaster'], ['naga', 'naga', 'naga'], ['waterelemental', 'waterelemental'], ['naga', 'naga'], ['naga', 'naga', 'nagacaster'], ['turtle', 'turtle'], ['crab', 'crab'], ['crab', 'crab', 'crab']],
+  [['naga', 'naga', 'naga', 'nagacaster'], ['naga', 'naga', 'nagacaster'], ['waterelemental', 'waterelemental'], ['naga', 'naga', 'naga', 'naga'], ['waterelemental', 'naga', 'naga'], ['naga', 'nagacaster', 'nagacaster'], ['turtle', 'turtle'], ['turtle', 'turtle', 'turtle'], ['crab', 'crab', 'crab'], ['crab', 'crab']],
+  [['naga', 'naga', 'naga', 'naga', 'nagacaster'], ['naga', 'naga', 'naga', 'nagacaster'], ['waterelemental', 'waterelemental', 'waterelemental'], ['naga', 'naga', 'nagacaster', 'nagacaster'], ['waterelemental', 'waterelemental', 'naga'], ['naga', 'naga', 'naga', 'naga', 'naga'], ['turtle', 'turtle', 'turtle'], ['turtle', 'turtle'], ['crab', 'crab', 'crab'], ['crab', 'crab', 'crab']],
+  [['naga', 'naga', 'naga', 'nagacaster', 'nagacaster'], ['naga', 'naga', 'naga', 'naga', 'naga', 'nagacaster'], ['waterelemental', 'waterelemental', 'waterelemental'], ['waterelemental', 'waterelemental', 'naga', 'naga'], ['naga', 'naga', 'naga', 'naga', 'nagacaster'], ['naga', 'naga', 'nagacaster', 'nagacaster', 'nagacaster'], ['turtle', 'turtle', 'turtle'], ['turtle', 'turtle', 'turtle'], ['crab', 'crab', 'crab', 'crab'], ['crab', 'crab', 'crab']],
 ];
 
 /** Lay out a biome's zone in its box from the zone's random stream: open ground, as the forest is (Steve, 2026-12-14: no

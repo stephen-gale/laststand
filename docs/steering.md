@@ -627,3 +627,15 @@
 - In game: `tiger` (Thornstripe Tiger, jungle, HEIGHT 1.5). The panther atlas is written as public/models/panther.webp
   (`tints` on the tiger's build entry); a panther type uses it with TINTS `{ from: 'tiger', tex: 'panther' }`.
 - Lions, nightsabers: add a palette (or a small script layered on bigcat.blend for manes).
+
+## Crabs (2026-12-14)
+- **Saltshell Crawler** (`scripts/blender/crab.py <Spider.glb> <out>`): Quaternius's Easy Enemy spider rig and its five
+  clips kept (renamed `Crab_Idle/_Walk/_Attack/_Hit/_Death`), its mesh set aside (`removed-original-parts`). As the
+  scorpid, each leg chain shrunk toward the ground under its hip (walking legs 0.72-0.74, so the knees still rise above
+  the shell as the Classic crawlers'; the front pair 0.72) and nothing weighted to the IK foot bones. The front legs
+  carry the claws, rigid on their bones: on its left a big rounded crusher (tall, narrow hand, thick blunt fingers in a
+  C, knobbed teeth), on its right a long slender cutter. A domed shell wider at the front, brow ridges in a V, a
+  lavender mouth plate with painted bars, eyestalks with glossy black eyes, spikes at the front corners. Glossy deep
+  blue painted in-script (dark sides, pale cyan sheen bands), one 1024 px atlas, one material, about 11,300 triangles.
+  Ivory (Reef Crawler) and teal (Sand Crawler) atlases (`crab-variant-a/b`) on the models branch, unwired. HEIGHT 0.78.
+  Brief and census: `mobs/crab/reference-brief.md` on models. Extras: surf crawler (red, round), giant crab.
