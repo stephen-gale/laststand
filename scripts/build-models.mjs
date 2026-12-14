@@ -279,6 +279,11 @@ const MODELS = {
   // The wild plains' quillbacks: KayKit's Barbarian rebuilt in Blender as a hunched boar-folk brute with a crest of
   // quills, tusks, hooves and a thorn club (scripts/blender/quilboar.py), and their earthcaller in a red robe with a
   // glowing staff, built on him (scripts/blender/quilboar_caster.py).
+  // The Blackmane tauren (Classic's hostile Grimtotem): charcoal-furred bull-folk with a bone-white painted face, great
+  // horns, dreadlocks and a painted totem maul (scripts/blender/tauren.py), and their spiritcaller in a green robe with a
+  // horned-skull staff and a storm orb, built on him (scripts/blender/tauren_caster.py).
+  tauren: { src: mob('tauren'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  taurencaster: { src: mob('taurencaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   quilboar: { src: mob('quilboar'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   earthcaller: { src: mob('earthcaller'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   naga: { src: mob('naga'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Stab', 'Hit_A', 'Death_A'] },
