@@ -695,6 +695,23 @@ big dark shoulders bristling with bone spikes (Stalker's); her Stalker's jerkin 
 Stalker's pieces glow faintly. The Knight's helm is always closed and the Archer's hood always up when worn.
 
 
+## Achievements
+Each character earns its own (Character → **Achievements**, under Talents; they replaced the Stats screen). They give
+no points: each category shows how many of its achievements are earned, time played is at the top, and tapping one not
+yet earned shows a bar of how far along it is (an earned one shows the date). An earned one is announced in the banner
+mid-run. Progress comes from the character's lifetime stats (`src/ui/stats.ts`), so kills, bosses, shrines, crits,
+items and levels counted before achievements came in count towards them. Defined in `src/ui/achievements.ts`.
+
+| Category | Achievements |
+|---|---|
+| Character | Reach level 5, 10, 15, 20, 25 and 30 |
+| Exploration | Fly to each of the 11 wild zones, and to all of them; use 10 and 100 shrines |
+| Quests | Hand in 1, 10, 25, 50, 100 and 250 quests; a quest for every zone |
+| Bosses | Defeat each of the 11 bosses, all of them, 10 and 50 bosses |
+| Slayer | Defeat 100, 1,000, 5,000 and 10,000 enemies; 100 of each family (beasts, vermin, goblins and kobolds, bandits and raiders, undead, monsters, elementals and oozes, sea folk, dragonkin, dinosaurs); one of every kind of foe |
+| Combat | 100 and 1,000 critical hits; dodge 100 and 1,000 blows; deal 100,000 and 1,000,000 damage; clear 10, 100 and 500 camps |
+| Loot | Pick up 10, 100 and 500 items; 1, 10 and 50 rare (blue) items; wear blue armour in all six armour slots |
+
 ## Shrines
 | Shrine | Buff for 15 kills |
 |---|---|

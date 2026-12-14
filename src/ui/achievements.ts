@@ -1,0 +1,91 @@
+// Achievements: the character's own (each character earns its own, kept in its stats, `warrior-stats`). They give no
+// points; the Achievements screen (Character → Achievements, under Talents) shows how many of each category are earned,
+// time played at the top, and tapping one not yet earned shows how far along it is. Every achievement reads its progress
+// from the lifetime stats (src/ui/stats.ts), so what was counted before achievements came in counts towards them.
+import { BOSSES, ENEMY_NAMES, type EnemyType } from '../engine/tuning';
+import { ZONES, type WildKind } from '../engine/world';
+import { BIOME_LABEL } from '../engine/names';
+import { MAX_LEVEL } from '../engine/talents';
+import type { GearSlot, Item } from '../engine/loot';
+import type { Stats } from './stats';
+
+/** What an achievement's progress is read from: the character's stats, level and what it wears. */
+export interface Progress { stats: Stats; level: number; worn: Partial<Record<GearSlot, Item | null>> }
+export type CategoryId = 'character' | 'exploration' | 'quests' | 'bosses' | 'slayer' | 'combat' | 'loot';
+export interface Achievement { id: string; cat: CategoryId; name: string; line: string; goal: number; have: (p: Progress) => number }
+
+export const CATEGORIES: { id: CategoryId; name: string; icon: string }[] = [
+  { id: 'character', name: 'Character', icon: 'head' },
+  { id: 'exploration', name: 'Exploration', icon: 'map' },
+  { id: 'quests', name: 'Quests', icon: 'waypoint' },
+  { id: 'bosses', name: 'Bosses', icon: 'skull' },
+  { id: 'slayer', name: 'Slayer', icon: 'weapon' },
+  { id: 'combat', name: 'Combat', icon: 'heroic' },
+  { id: 'loot', name: 'Loot', icon: 'chest' },
+];
+
+/** The mob families (every enemy that isn't a boss is in exactly one; checked by the tests). */
+export const FAMILIES: { id: string; name: string; plural: string; types: EnemyType[] }[] = [
+  { id: 'beasts', name: 'Beast Hunter', plural: 'beasts', types: ['wolf', 'icewolf', 'stag', 'fox', 'bull', 'strider', 'monkroose', 'birb', 'raptor'] },
+  { id: 'vermin', name: 'Pest Control', plural: 'vermin', types: ['rat', 'spider', 'wasp', 'snake', 'frog', 'bat', 'armabee'] },
+  { id: 'goblinoids', name: 'Goblin Bane', plural: 'goblins and kobolds', types: ['goblin', 'hobgoblin', 'guard', 'kobold', 'rockcaller'] },
+  { id: 'outlaws', name: 'Peacekeeper', plural: 'bandits, raiders and tribesmen', types: ['bandit', 'woodbandit', 'raider', 'tribal', 'corsair', 'witch', 'orc'] },
+  { id: 'undead', name: 'Gravewarden', plural: 'undead', types: ['zombie', 'minion', 'brute', 'archer', 'skelmage', 'ghost', 'wraith', 'drowned', 'gunner'] },
+  { id: 'monsters', name: 'Monster Slayer', plural: 'ogres, yetis, harpies and other monsters', types: ['ogre', 'yeti', 'prickling', 'thornhulk', 'mushnub', 'mushbrute', 'harpy', 'harpycaster'] },
+  { id: 'elementals', name: 'Stone and Slime', plural: 'elementals and oozes', types: ['golemling', 'golem', 'snowling', 'ooze', 'spikeooze'] },
+  { id: 'sea', name: 'Tidebreaker', plural: 'naga and creatures of the sea', types: ['naga', 'nagacaster', 'mirefin', 'finback', 'jawbrute', 'tentacle'] },
+  { id: 'dragonkin', name: 'Dragonslayer', plural: 'dragonkin', types: ['whelp', 'drake', 'drakonid'] },
+  { id: 'dinosaurs', name: 'Extinction Event', plural: 'dinosaurs', types: ['velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'] },
+];
+export const BOSS_TYPES = [...new Set(Object.values(BOSSES).map(b => b.boss))];
+/** Every kind of foe that isn't a boss. */
+export const FOES = FAMILIES.flatMap(f => f.types);
+
+const kills = (p: Progress, ts: readonly EnemyType[]) => ts.reduce((n, t) => n + (p.stats.kills[t] ?? 0), 0);
+const num = (n: number) => n.toLocaleString('en-GB');
+const ARMOUR: GearSlot[] = ['head', 'shoulders', 'chest', 'hands', 'legs', 'feet'];
+
+function build(): Achievement[] {
+  const a: Achievement[] = [];
+  const add = (cat: CategoryId, id: string, name: string, line: string, goal: number, have: (p: Progress) => number) => a.push({ id, cat, name, line, goal, have });
+
+  // Character: levels.
+  for (const l of [5, 10, 15, 20, 25, MAX_LEVEL]) add('character', `level${l}`, l === MAX_LEVEL ? 'Champion' : `Level ${l}`, `Reach level ${l}`, l, p => Math.max(p.level, p.stats.bestLevel));
+  // Exploration: every zone, then all of them; shrines.
+  const been = (p: Progress, z: WildKind) => (p.stats.zones[z] ? 1 : 0);
+  for (const z of ZONES) add('exploration', `zone-${z}`, `Explore the ${BIOME_LABEL[z]}`, `Fly to the ${BIOME_LABEL[z]}`, 1, p => been(p, z));
+  add('exploration', 'zones-all', 'Seasoned Traveller', 'Fly to every zone', ZONES.length, p => ZONES.reduce((n, z) => n + been(p, z), 0));
+  for (const n of [10, 100]) add('exploration', `shrines${n}`, n === 10 ? 'Pilgrim' : 'Devout', `Use ${n} shrines`, n, p => p.stats.shrinesUsed);
+  // Quests: how many, and one in every zone.
+  for (const n of [1, 10, 25, 50, 100, 250]) add('quests', `quests${n}`, n === 1 ? 'Odd Jobs' : `${num(n)} Quests`, n === 1 ? 'Hand in a quest' : `Hand in ${num(n)} quests`, n, p => p.stats.quests);
+  add('quests', 'quests-zones', 'Known Everywhere', 'Hand in a quest for every zone', ZONES.length, p => ZONES.filter(z => p.stats.questZones[z]).length);
+  // Bosses: each one, then how many.
+  for (const b of BOSS_TYPES) add('bosses', `boss-${b}`, `${ENEMY_NAMES[b].replace(/^The /, '')} Defeated`, `Defeat ${ENEMY_NAMES[b]}`, 1, p => Math.min(1, p.stats.kills[b] ?? 0));
+  add('bosses', 'bosses-all', 'Bane of Bosses', 'Defeat every boss', BOSS_TYPES.length, p => BOSS_TYPES.filter(b => p.stats.kills[b]).length);
+  for (const n of [10, 50]) add('bosses', `bosses${n}`, n === 10 ? 'Boss Hunter' : 'Boss Breaker', `Defeat ${n} bosses`, n, p => p.stats.bossesSlain);
+  // Slayer: enemies defeated, each family, and one of every kind.
+  for (const n of [100, 1000, 5000, 10000]) add('slayer', `kills${n}`, `${num(n)} Kills`, `Defeat ${num(n)} enemies`, n, p => p.stats.enemiesDefeated);
+  for (const f of FAMILIES) add('slayer', `family-${f.id}`, f.name, `Defeat 100 ${f.plural}`, 100, p => kills(p, f.types));
+  add('slayer', 'bestiary', 'Bestiary', 'Defeat one of every kind of foe', FOES.length, p => FOES.filter(t => p.stats.kills[t]).length);
+  // Combat.
+  for (const n of [100, 1000]) add('combat', `crits${n}`, n === 100 ? 'Sharp Eye' : 'Deadly', `Land ${num(n)} critical hits`, n, p => p.stats.crits);
+  for (const n of [100, 1000]) add('combat', `dodges${n}`, n === 100 ? 'Light on Your Feet' : 'Untouchable', `Dodge ${num(n)} blows`, n, p => p.stats.dodges);
+  for (const n of [100000, 1000000]) add('combat', `damage${n}`, n === 100000 ? 'Heavy Hitter' : 'Million', `Deal ${num(n)} damage`, n, p => p.stats.damageDealt);
+  for (const n of [10, 100, 500]) add('combat', `camps${n}`, n === 10 ? 'Camp Breaker' : n === 100 ? 'Warpath' : 'Scourge of the Wilds', `Clear ${n} camps`, n, p => p.stats.campsCleared);
+  // Loot.
+  for (const n of [10, 100, 500]) add('loot', `items${n}`, n === 10 ? 'Magpie' : n === 100 ? 'Hoarder' : 'Treasure Hunter', `Pick up ${n} items`, n, p => p.stats.itemsFound);
+  for (const n of [1, 10, 50]) add('loot', `blues${n}`, n === 1 ? 'Something Blue' : n === 10 ? 'Rare Finds' : 'Collector', n === 1 ? 'Pick up a rare (blue) item' : `Pick up ${n} rare (blue) items`, n, p => p.stats.blues);
+  add('loot', 'blue-set', 'Dressed in Blue', 'Wear rare (blue) armour in all six armour slots', ARMOUR.length, p => ARMOUR.filter(sl => p.worn[sl]?.rarity === 'blue').length);
+  return a;
+}
+export const ACHIEVEMENTS = build();
+
+/** How far along an achievement is (capped at its goal). */
+export const progressOf = (a: Achievement, p: Progress) => Math.min(a.goal, Math.max(0, a.have(p)));
+/** Those whose goal is reached but aren't marked earned yet. */
+export const newlyEarned = (p: Progress) => ACHIEVEMENTS.filter(a => !p.stats.earned[a.id] && a.have(p) >= a.goal);
+/** Earned and in all, for one category (or every one). */
+export function tally(earned: Record<string, number>, cat?: CategoryId) {
+  const of = ACHIEVEMENTS.filter(a => !cat || a.cat === cat);
+  return { earned: of.filter(a => earned[a.id]).length, total: of.length };
+}

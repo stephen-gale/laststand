@@ -19,7 +19,8 @@ import { BAG_SIZE, NAME_MAX, absorb, addItem, buildOf, cleanName, compare, disca
 import { itemIcon, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
 import { Face, Portrait, TargetFace } from './ui/portrait';
-import { formatTime, freezeStats, getAccountStats, getStats, saveStats, track, trackRunEnd, trackRunStart, trackTime } from './ui/stats';
+import { checkAchievements, formatTime, freezeStats, getStats, saveStats, track, trackRunEnd, trackRunStart, trackTime } from './ui/stats';
+import { ACHIEVEMENTS, CATEGORIES, progressOf, tally, type Achievement, type CategoryId } from './ui/achievements';
 import type { Input, State } from './engine/types';
 import { groundOf, hushAudio, isMuted, setMuted, setMusic, sfx, unlockAudio } from './ui/audio';
 import { Controls } from './ui/input';
@@ -65,7 +66,7 @@ const MY_ARC: readonly AbilityId[] = CLS === 'archer' ? ARCHER_ARC : ARC_IDS, MY
 const SLOWMO = { time: 0.25, scale: 0.4 };
 
 /** Menu icons (game-icons.net, credited). */
-const STATS_ICON = gameIcon('stats'), SETTINGS_ICON = gameIcon('settings');
+const SETTINGS_ICON = gameIcon('settings');
 const SPEAKER = (off: boolean) => gameIcon(off ? 'muted' : 'sound');
 
 /** New town's icon: two crossed swords. */
@@ -501,8 +502,10 @@ async function start() {
         return `<button class="cell" data-item="${it.id}" aria-label="${it.name}">${itemIcon(it, 52)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}</div>`
         : ''}
       ${profile.level >= 2 ? `<button id="talbtn" class="alt" style="position:relative">Talents${freePoints() > 0 ? `<i class="badge">${freePoints()}</i>` : ''}</button>` : ''}
+      <button id="achbtn" class="alt">Achievements <small>${tally(getStats().earned).earned} / ${ACHIEVEMENTS.length}</small></button>
       <div class="row"><button id="sellall" class="alt half" ${profile.bag.length ? '' : 'disabled'}>Sell all</button><button id="back" class="half">Back</button></div>`, true, refresh);
     $('talbtn')?.addEventListener('click', () => talentScreen(from)); // (talents live on the Character screen; none till level 2)
+    $('achbtn').addEventListener('click', () => achievementScreen(from));
     overlay.querySelectorAll<HTMLElement>('[data-item]').forEach(el => el.addEventListener('click', () => itemTip(el, Number(el.dataset.item))));
     portrait = new Portrait($('doll3d') as HTMLCanvasElement, dollKey === 'knight' ? figureOf(profile.cls) : dollKey, profile.worn, style);
     overlay.querySelectorAll<HTMLElement>('[data-worn]').forEach(el => el.addEventListener('click', () => wornTip(el, el.dataset.worn as GearSlot)));
@@ -532,6 +535,42 @@ async function start() {
       if (profile.upgrade) { profile.upgrade = false; saveProfile(profile); }
       if (from === 'pause') pauseMenu(); else title();
     });
+  };
+  // Achievements (Character → Achievements, under Talents): the character's own, by category, each category with how
+  // many are earned; time played at the top. Tap one not yet earned for a bar of how far along it is.
+  const openCats = new Set<CategoryId>();
+  const achievementScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
+    statsBtn.classList.add('hidden');
+    const level = from === 'pause' ? state.level : profile.level;
+    checkAchievements(level, profile.worn); // (anything already reached, such as gear just put on)
+    const st = getStats(), p = { stats: st, level, worn: profile.worn }, all = tally(st.earned);
+    const date = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    const row = (a: Achievement) => {
+      const got = st.earned[a.id], n = progressOf(a, p);
+      return `<button class="ach${got ? ' got' : ''}" data-ach="${a.id}"><span><b>${a.name}</b><small>${a.line}</small></span>${got ? `<i>${date(got)}</i>` : `<i>${n ? Math.floor((n / a.goal) * 100) + '%' : ''}</i>`}
+        ${got ? '' : `<div class="achbar"><div><i style="width:${(n / a.goal) * 100}%"></i></div><span>${n.toLocaleString('en-GB')} / ${a.goal.toLocaleString('en-GB')}</span></div>`}</button>`;
+    };
+    show(`<button id="achclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1 class="achh">Achievements</h1>
+      <div class="played"><small>Time played</small><b>${formatTime(st.timePlayed)}</b></div>
+      <p class="achall">${all.earned} of ${all.total} earned</p>
+      ${CATEGORIES.map(c => { const t = tally(st.earned, c.id);
+        return `<details class="achcat" data-cat="${c.id}"${openCats.has(c.id) ? ' open' : ''}><summary>${gameIcon(c.icon)}<b>${c.name}</b><span class="${t.earned === t.total ? 'all' : ''}">${t.earned} / ${t.total}</span></summary>
+          <div class="achlist">${ACHIEVEMENTS.filter(a => a.cat === c.id).map(row).join('')}</div></details>`; }).join('')}
+      <button id="back">Back</button>`, true, refresh);
+    overlay.querySelectorAll<HTMLDetailsElement>('.achcat').forEach(d => d.addEventListener('toggle', () => { const c = d.dataset.cat as CategoryId; if (d.open) openCats.add(c); else openCats.delete(c); }));
+    // Tapping one not yet earned shows (or hides) its progress bar.
+    overlay.querySelectorAll<HTMLElement>('.ach:not(.got)').forEach(el => el.addEventListener('click', () => { el.classList.toggle('open'); sfx.pick(); }));
+    $('achclose').addEventListener('click', () => $('back').click());
+    $('back').addEventListener('click', () => characterScreen(from));
+  };
+  /** An achievement earned mid-run: its name in the banner (one after another if several come at once). */
+  const achQueue: Achievement[] = []; let achBusy = false;
+  const achieved = (a: Achievement) => { achQueue.push(a); if (!achBusy) nextAchieved(); };
+  const nextAchieved = () => {
+    const a = achQueue.shift();
+    if (!a) { achBusy = false; return; }
+    achBusy = true; showBanner(a.name, 'Achievement earned'); sfx.clear();
+    setTimeout(nextAchieved, 2800);
   };
   /** A tooltip over the Character screen, by the item tapped (above it if there's room, else below): tap outside to
    *  close it. The page itself stays put. */
@@ -634,7 +673,7 @@ async function start() {
     .map(t => `<span>${ENEMY_NAMES[t]}</span><b>${by[t]!.toLocaleString('en-GB')}</b>`).join('');
   const settingsScreen = (from: 'home' | 'pause' = 'home') => {
     statsBtn.classList.add('hidden');
-    show(`<h1>Settings</h1><button id="sdiff" class="alt">${gameIcon('skull')}<span>Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</span></button><button id="scam" class="alt">${gameIcon('camera')}<span>Camera: ${cameraMode() === 'behind' ? 'Behind' : 'Top-down'}</span></button><button id="sguide" class="alt">${gameIcon('waypoint')}<span>Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</span></button><button id="smap" class="alt">${gameIcon('map')}<span>Mini map: ${mapNorth() ? 'North up' : 'Turns'}</span></button><div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div><button id="sstats" class="alt">${STATS_ICON}<span>Stats</span></button><button id="sgit" class="alt">${gameIcon('cloud')}<span>Cloud save</span></button><button id="scredits" class="alt">${gameIcon('credits')}<span>Credits</span></button><button id="back">Back</button><div class="build">${location.pathname.replace(/\/$/, '').split('/').pop() || 'farstead'} · ${new Date(__BUILT_AT__).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>`);
+    show(`<h1>Settings</h1><button id="sdiff" class="alt">${gameIcon('skull')}<span>Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</span></button><button id="scam" class="alt">${gameIcon('camera')}<span>Camera: ${cameraMode() === 'behind' ? 'Behind' : 'Top-down'}</span></button><button id="sguide" class="alt">${gameIcon('waypoint')}<span>Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</span></button><button id="smap" class="alt">${gameIcon('map')}<span>Mini map: ${mapNorth() ? 'North up' : 'Turns'}</span></button><div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div><button id="sgit" class="alt">${gameIcon('cloud')}<span>Cloud save</span></button><button id="scredits" class="alt">${gameIcon('credits')}<span>Credits</span></button><button id="back">Back</button><div class="build">${location.pathname.replace(/\/$/, '').split('/').pop() || 'farstead'} · ${new Date(__BUILT_AT__).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>`);
     const zoomBy = (d: number) => { const z = Math.round(Math.min(ZOOM.max, Math.max(ZOOM.min, zoomLevel() + d)) * 10) / 10; localStorage.setItem(ZOOM_KEY, String(z)); view.zoom = 1 / z; settingsScreen(from); };
     $('zin').addEventListener('click', () => zoomBy(ZOOM.step)); $('zout').addEventListener('click', () => zoomBy(-ZOOM.step));
     $('sguide').addEventListener('click', () => { localStorage.setItem(GUIDE_KEY, guideOn() ? '0' : '1'); settingsScreen(from); });
@@ -642,7 +681,6 @@ async function start() {
     $('scam').addEventListener('click', () => { localStorage.setItem(CAMERA_KEY, cameraMode() === 'behind' ? 'top' : 'behind'); view.cameraMode = cameraMode(); settingsScreen(from); });
     // Difficulty: Easy, Normal, Hard, round again; the run in progress takes it at once (the next camp to wake).
     $('sdiff').addEventListener('click', () => { profile.difficulty = ((profile.difficulty ?? NORMAL) + 1) % DIFFICULTY.length; saveProfile(profile); state.difficulty = profile.difficulty; prev = state; settingsScreen(from); });
-    $('sstats').addEventListener('click', () => statsScreen(from));
     $('sgit').addEventListener('click', () => githubScreen(from));
     $('scredits').addEventListener('click', () => creditsScreen(from));
     $('back').addEventListener('click', () => (from === 'pause' ? pauseMenu() : title()));
@@ -757,18 +795,7 @@ async function start() {
     box.querySelector('#rsave')!.addEventListener('click', () => { const n = cleanName(input.value); box.remove(); if (n) done(n); });
   };
   onSync(() => {});
-  /** Stats: two tabs, this character's and the account's (every character rolled up, kept after one is deleted). */
-  const statsScreen = (from: 'home' | 'pause' = 'home', tab: 'character' | 'account' = 'character') => {
-    statsBtn.classList.add('hidden');
-    saveStats();
-    const st = tab === 'account' ? getAccountStats() : getStats(), by = breakdown(st.kills);
-    show(`<h1>Stats</h1><div class="tabs"><button id="tchar" class="${tab === 'character' ? 'on' : 'alt'}">Character</button><button id="tacct" class="${tab === 'account' ? 'on' : 'alt'}">Account</button></div>
-      <div class="statlist"><span>Time played</span><b>${formatTime(st.timePlayed)}</b><span>Enemies defeated</span><b>${st.enemiesDefeated.toLocaleString('en-GB')}</b></div>
-      ${by ? `<div class="statlist sub">${by}</div>` : ''}<button id="back">Back</button>`, false, true);
-    $('tchar').addEventListener('click', () => statsScreen(from, 'character'));
-    $('tacct').addEventListener('click', () => statsScreen(from, 'account'));
-    $('back').addEventListener('click', () => settingsScreen(from));
-  };
+  checkAchievements(profile.level, profile.worn); // (those already reached by what was counted before: earned quietly)
   const saved = loadRun();
   if (saved) resumeRun(saved); else title();
   // The HUD's portrait: redrawn when what he wears or his style changes; tapping it opens the Character screen.
@@ -906,6 +933,7 @@ async function start() {
           acc -= TICK;
           view.impacts(prev, state);
           track(r.events, prev);
+          if (r.events.length) for (const a of checkAchievements(state.level, profile.worn)) achieved(a);
           const fx = view.handle(r.events, state);
           if (fx.slowmo) slowmo = SLOWMO.time;
           for (const e of r.events) {

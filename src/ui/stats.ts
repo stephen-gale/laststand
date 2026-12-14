@@ -1,8 +1,9 @@
 // Lifetime stats, kept in the browser: the character's (`warrior-stats`) and the account's (`warrior-account`, every
-// character rolled up, kept after one is deleted). The Stats screen shows time played and enemies defeated (by type)
-// for each; the rest is recorded in case it's wanted later.
+// character rolled up, kept after one is deleted). They feed the character's achievements (src/ui/achievements.ts),
+// which replaced the Stats screen; which achievements are earned, and when, is kept here too (`earned`).
 import type { GameEvent, State } from '../engine/types';
 import { markSaved } from './cloud';
+import { newlyEarned, type Achievement, type Progress } from './achievements';
 
 export interface Stats {
   timePlayed: number; // seconds in runs (not paused or on menus)
@@ -24,14 +25,22 @@ export interface Stats {
   kills: Record<string, number>; // by enemy type
   itemsFound: number;
   shrinesUsed: number;
+  dodges: number;
+  campsCleared: number;
+  quests: number; // handed in
+  questZones: Record<string, number>; // quests handed in, by the zone they sent you to
+  zones: Record<string, number>; // flights to each zone (and hearths home to the city)
+  blues: number; // rare items picked up
+  earned: Record<string, number>; // achievements earned: when (ms since 1970); the character's only
 }
 
 const KEY = 'warrior-stats';
-const empty = (): Stats => ({ timePlayed: 0, enemiesDefeated: 0, runs: 0, runsCompleted: 0, fastestRun: 0, deaths: 0, bossesSlain: 0, bestLevel: 1, mostKillsInRun: 0,
-  longestRun: 0, parries: 0, overpowers: 0, charges: 0, crits: 0, damageDealt: 0, damageTaken: 0, kills: {}, itemsFound: 0, shrinesUsed: 0 });
+export const emptyStats = (): Stats => ({ timePlayed: 0, enemiesDefeated: 0, runs: 0, runsCompleted: 0, fastestRun: 0, deaths: 0, bossesSlain: 0, bestLevel: 1, mostKillsInRun: 0,
+  longestRun: 0, parries: 0, overpowers: 0, charges: 0, crits: 0, damageDealt: 0, damageTaken: 0, kills: {}, itemsFound: 0, shrinesUsed: 0,
+  dodges: 0, campsCleared: 0, quests: 0, questZones: {}, zones: {}, blues: 0, earned: {} });
 
 export function loadStats(): Stats {
-  try { return { ...empty(), ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return empty(); }
+  try { return { ...emptyStats(), ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return emptyStats(); }
 }
 
 /** Account-wide stats (`warrior-account`): every character's, rolled up and kept for good, even after a character is
@@ -39,25 +48,25 @@ export function loadStats(): Stats {
 export const ACCOUNT_KEY = 'warrior-account';
 /** One set of stats added into another: counts summed, bests kept. */
 export function rollUp(into: Stats, s: Partial<Stats>) {
-  const sums = ['timePlayed', 'enemiesDefeated', 'runs', 'runsCompleted', 'deaths', 'bossesSlain', 'parries', 'overpowers', 'charges', 'crits', 'damageDealt', 'damageTaken', 'itemsFound', 'shrinesUsed'] as const;
+  const sums = ['timePlayed', 'enemiesDefeated', 'runs', 'runsCompleted', 'deaths', 'bossesSlain', 'parries', 'overpowers', 'charges', 'crits', 'damageDealt', 'damageTaken', 'itemsFound', 'shrinesUsed', 'dodges', 'campsCleared', 'quests', 'blues'] as const;
   for (const k of sums) into[k] += s[k] ?? 0;
   into.bestLevel = Math.max(into.bestLevel, s.bestLevel ?? 1);
   into.mostKillsInRun = Math.max(into.mostKillsInRun, s.mostKillsInRun ?? 0);
   into.longestRun = Math.max(into.longestRun, s.longestRun ?? 0);
   if (s.fastestRun) into.fastestRun = into.fastestRun ? Math.min(into.fastestRun, s.fastestRun) : s.fastestRun;
-  for (const [k, v] of Object.entries(s.kills ?? {})) into.kills[k] = (into.kills[k] ?? 0) + v;
+  for (const m of ['kills', 'questZones', 'zones'] as const) for (const [k, v] of Object.entries(s[m] ?? {})) into[m][k] = (into[m][k] ?? 0) + v;
   return into;
 }
 function loadAccount(): Stats {
   try {
     const kept = localStorage.getItem(ACCOUNT_KEY);
-    if (kept) return { ...empty(), ...JSON.parse(kept) };
-    const a = rollUp(empty(), loadStats());
+    if (kept) return { ...emptyStats(), ...JSON.parse(kept) };
+    const a = rollUp(emptyStats(), loadStats());
     const roster = JSON.parse(localStorage.getItem('warrior-roster') ?? 'null') as { chars?: Record<string, { stats: string | null }> } | null;
     for (const c of Object.values(roster?.chars ?? {})) if (c.stats) rollUp(a, JSON.parse(c.stats) as Partial<Stats>);
     localStorage.setItem(ACCOUNT_KEY, JSON.stringify(a));
     return a;
-  } catch { return empty(); }
+  } catch { return emptyStats(); }
 }
 
 let stats = loadStats();
@@ -95,12 +104,29 @@ export function track(events: GameEvent[], s: State) {
       case 'charge': st.charges++; break;
       case 'bossDown': st.bossesSlain++; break;
       case 'levelUp': st.bestLevel = Math.max(st.bestLevel, e.level); break;
-      case 'pickup': st.itemsFound++; break;
+      case 'pickup': st.itemsFound++; if (e.item.rarity === 'blue') st.blues++; break;
       case 'shrine': st.shrinesUsed++; break;
+      case 'dodge': st.dodges++; break;
+      case 'campCleared': st.campsCleared++; break;
+      case 'questDone': {
+        st.quests++;
+        const where = s.givers[e.giver]?.where;
+        if (where) st.questZones[where] = (st.questZones[where] ?? 0) + 1;
+        break;
+      }
+      case 'flew': st.zones[e.to] = (st.zones[e.to] ?? 0) + 1; break;
       default: continue;
     }
     dirty = true;
   }
+}
+
+/** Mark the achievements whose goals are now reached as earned (now), and say which. */
+export function checkAchievements(level: number, worn: Progress['worn']): Achievement[] {
+  const fresh = newlyEarned({ stats, level, worn }), now = Date.now();
+  for (const a of fresh) stats.earned[a.id] = now;
+  if (fresh.length) dirty = true;
+  return fresh;
 }
 
 export function trackTime(seconds: number) { for (const st of both()) st.timePlayed += seconds; dirty = true; }

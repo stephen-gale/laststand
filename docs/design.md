@@ -43,8 +43,8 @@ only for now (the Mage is recorded in `docs/mage.md`). Scenery: KayKit Forest Na
 grass), Medieval Hexagon (camps, the edge), Dungeon Remastered (the ruins).
 
 - **Home:** the character's level, **New town** (starts a run), the **run level** (arrows), **Character** (gear and bag) and
-  **Talents** (with a badge for points to spend); a gear for Settings (Stats: time played in runs and enemies
-  defeated, more tracked in `src/ui/stats.ts`; and Credits).
+  **Talents** (with a badge for points to spend); a gear for Settings (and Credits). Achievements (the character's own, with time played at the top) sit on the
+  Character screen under Talents; they replaced the Stats screen.
 
 ## Look
 Polished, not a mobile ad. The scene is a forest at midday (Steve missed the colour of dusk's predecessor): bright sky
@@ -90,6 +90,7 @@ Charge and Overpower are WoW's ability names; rename them if this follows the he
 ## Decisions
 | Date | Decision |
 |---|---|
+| 2026-12-14 | Achievements replace Stats: each character earns its own, reached from the Character screen under Talents. No achievement points, just a count earned per category; tapping one not yet earned shows a progress bar; time played at the top. Categories: Character (levels), Exploration (zones, shrines), Quests, Bosses, Slayer (kills, mob families, one of every foe), Combat, Loot. |
 | 2026-12-14 | **Whelps, drakes and dragons rebuilt WoW-style**, from the wiki's images (Steve: look at WoW reference images): whelps all head and chest with glowing eyes and V-raised wings, drakes lean and long-necked with ivory membranes and a spiked tail club, and the Ember Wyrm a grown black dragon of the lava, crowned with horns. Neither pack has a winged quadruped, so they're new geometry on a rig and clips of their own (`scripts/blender/dragonkit.py`). **Drakonid broodguards** join the dragon peaks: KayKit's Barbarian as a red dragonkin brute with gold pauldrons and a glaive, in pairs and threes further in, with a Broodguard Sigils quest |
 | 2026-12-14 | A path leads up to every building's door. The city's zone is trimmed to the city in the forest (the maps no longer show a whole empty zone), its gates drawn shut: the only way out is the flight master |
 | 2026-12-14 | No castle in the city (it, the barracks and the archery range looked too small and squat beside the houses): the barracks and archery range drawn bigger and taller, watchtowers on the walls instead |
