@@ -436,3 +436,15 @@
   - A WoW-style rock elemental.
   - Swap lonely forest tracks.
   - The quiver and dual-wield gap at level 16.
+
+## Satyrs (2026-12-14)
+- **Shadehorn Ravager** (`satyr`), **Shadehorn Hellcaller** (`satyrcaster`, fireball) and **Shadehorn Nightstalker**
+  (`satyrrogue`, dual stab), all from `scripts/blender/satyr.py <kk> <out> ravager|hellcaller|nightstalker` on KayKit's
+  Barbarian: his legs set aside and the leg bones made 45% longer (the hips raised to match, as the dwarf's but the
+  other way), new goat legs on the same bones (fur thigh, knee forward, hock back, thin cannon, two pale hoof toes);
+  slim body; the Barbarian's head (and its beard) through `ground_head` with its own ears shrunk away, eyes on a glow
+  material, then horns, long ears, a crest of hair, a goatee, mane, claws, fur tufts, loincloth and tail built from the
+  measured head. In CHARACTERS (head shrunk in game), 2.25 to 2.3 m to the horn tips (the body about the knight's height). Covens in every Moonwood tier; Satyr Horns
+  (`satyrhorns`; `horns` is the bulls') and Drive Out the Shadehorn quests; Horns of the Shadehorn achievements.
+  Census and brief: `mobs/satyr/reference-brief.md` on the models branch. Extras: felsworn, trickster, betrayer, lord,
+  shadowdancer (female).
