@@ -332,6 +332,25 @@ the band's bottom up to five above it.
   - **Ruined farmstead** (12 m): the house fallen in, a well, broken fencing, a barrow, sacks and barrels. Goblins, then an
     orc warband (grunts, a doomcaller and a wolf), 3 to 5.
   - **Standing stones** (11 m): a ring of tall rocks, open front and back. A wolf den, 3 to 6 wolves.
+- **The wild zones' landmarks** (`src/engine/landmarks.ts`, models by `scripts/blender/lm_*.py`): each wild zone but the
+  desert and red canyons has one or two, placed (with a random stream of their own, so the rest of the zone lays out as
+  before) behind a camp at least 40 m from the flight point, on ground with room for it (shallows allowed only for the
+  sunken temple), clear of the lair, the shrines, the other camps and each other. A camp of the landmark's own people is
+  chosen if one has room, any other if not; the camp keeps its mobs. The landmark faces its camp and the flight point;
+  its ground is kept clear of the zone's own scattered scenery; big pieces collide through invisible `_block` circles.
+  - **Dragon peaks:** a dragon's skeleton (13 m; drakes, drakonids or whelps), with obsidian spires and basalt round it;
+    the Embervein forge (8 m; ironguard and firebinders): hearth, chimney, anvil, trough, bellows, slag.
+  - **Pirate cove:** a shipwreck rolled on the sand, her mast down (12 m; the drowned or corsairs), barrels, chests,
+    driftwood, crab pots, a rowing boat, nets.
+  - **Haunted woods:** a ruined chapel with its bell tower (11 m; ghosts, wraiths or witches), a lych-gate and graves
+    in front, a gallows; the Deathless plague camp (9 m): ragged tents, glowing vats, a plague cart, a cauldron.
+  - **Moonwood:** a moonwell (9 m; druids or sentinels), glowing, curved spires over it, columns and an elven arch.
+  - **Wild plains:** a centaur camp (10 m): hide tents round a fire pit, bone fences, two skull totems.
+  - **Cave:** a mine head in a heap of rock, rails, a loaded cart (9 m; kobolds). **Crypt:** a mausoleum with obelisks
+    and graves (9 m; skeletons). **Swamp:** a sunken temple, columns, a great stone face, murloc huts (10 m; murlocs or
+    mirefins). **Snowfields:** a wrecked gnomish machine, its rotor and cogs in the snow (9 m; leper gnomes).
+    **Jungle:** a troll ziggurat with a tiki shrine, tikis and torches by the stair (12 m; trolls).
+  - The peaks also scatter obsidian spires and basalt columns as scenery, and the cove driftwood, seaweed and crab pots.
 - Mountains ring the world's edge (not the south, behind the camera) and the areas' outer walls, leaving gaps where
   the trails come through. The forest is oaks, birches and pines (with the odd dead tree, mossy stump or fallen log) where
   you'd see them, and lighter pines deep in the woods, in open glades near the paths and camps (the odd tree within 3 m of them), thickening further off; trees and rocks block movement,
