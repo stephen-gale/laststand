@@ -784,7 +784,7 @@ async function start() {
     if (k !== tgtKey) {
       tgtKey = k;
       tface.show(e.type, () => enemyFigure(e.type), idleClip(e.type));
-      tgtName.textContent = ENEMY_NAMES[e.type]; tgtName.classList.toggle('long', ENEMY_NAMES[e.type].length > 13); tgtName.classList.toggle('neutral', PASSIVE.includes(e.type)); // (as WoW's: yellow for those that leave you be)
+      tgtName.textContent = ENEMY_NAMES[e.type]; tgtName.classList.toggle('long', ENEMY_NAMES[e.type].length > 13); tgtName.classList.toggle('neutral', PASSIVE.includes(e.type)); // (as WoW's: red for hostile, yellow for those that leave you be)
       targetEl.classList.toggle('elite', e.camp === 0 || isBoss(e.type));
     }
     const c = con(e.level, state.level);
