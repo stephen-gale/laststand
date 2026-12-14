@@ -649,6 +649,20 @@
   the models branch mobs/hippogryph, unwired (a TINTS entry would wire one).
 - ~15k tris (the feathers): trim the ruff/cape counts or feather sides if performance needs it.
 
+## Oozes (2026-12-14)
+- `scripts/blender/ooze.py <out>`: no pack has the old world's ooze (Quaternius's Green Blob is a hopping chibi jelly), so a
+  rig and five clips of its own (Idle, Walk, Slam, Hit, Death) on the elementals' kit (`elemkit.py`: metaballs, bake,
+  materials). Bones: root, base (the puddle) with front and back lips, body0..2 up the mound and head (the skull). The
+  goo is one metaball family (a wide lobed puddle in terraces, a mound leaning forward like a slug's head, a back that
+  trails out behind, drips), voxel remeshed; its sole is flattened and dropped. A fanged skull with slanted sockets and a
+  scowling brow sits half-sunk in the front of the crown, two bone spines rise behind it and vertebrae run down the back
+  (ray-placed on the goo); a sword hilt and three arrows stuck in it; glassy bubbles. Two materials on one atlas:
+  `ooze_goo` (roughness 0.3, wet) and `ooze` (bone and gear, matte). The clips squash and stretch with bone scale keys
+  (a bone's own Y is along it). About 12,000 triangles. Palettes: green (Bog Ooze), `ooze-tar` (Tar Ooze, black with
+  silver bands, TINTS), and crimson and violet variants (a, b) on the models branch, unwired.
+  Types `ooze` (Bog Ooze, HEIGHT 1.45) and `tarooze` (Tar Ooze, 1.6), the swamp only (also the ooze pit landmark);
+  `spikeooze` (the cave's old Quaternius blob) stays out of camps. Brief and census: `mobs/ooze/reference-brief.md` on models.
+
 ## Wind serpents (2026-12-14)
 - **Galefang Serpent** and **Elder Skycoil** (both the red canyons') are one model, `scripts/blender/windserpent.py`:
   new geometry on a rig of its own (root, hips, chest, neck_0-2, head, jaw, tail_0-5 down to the hook, wing1-3 each
