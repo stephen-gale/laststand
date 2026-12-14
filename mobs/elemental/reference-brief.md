@@ -90,3 +90,4 @@ palettes; nothing traced from Blizzard's models or textures.
 
 ## Built
 - fire → Ember Elemental (type `golemling`, dragon peaks), magma → Magma Behemoth (type `golem`, dragon peaks).
+- earth → Cragfist Elemental (type `rockelemental`, the cave): warm sandstone (the classic Rock Elemental colouring), rune bands.
