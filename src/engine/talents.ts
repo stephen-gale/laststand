@@ -150,7 +150,7 @@ export const talentFx = (t: Talents, cls: ClassId = 'knight'): Effects =>
 export interface Build { level: number; xp: number; runLevel?: number; rageAbility?: RageAbility; talents?: Talents; kit?: Kit; style?: Style; cls?: ClassId }
 
 /** XP for each kill, and how much each character level takes. */
-export const XP: Record<EnemyType, number> = { goblin: 2, minion: 2, brute: 5, chieftain: 60, archer: 2, skelmage: 3, guard: 10, wolf: 2, hobgoblin: 5, rat: 1, spider: 4, wasp: 2, snake: 4, frog: 1, zombie: 3, bandit: 2, woodbandit: 2, ogre: 10, bat: 1, prickling: 1, thornhulk: 5, snowling: 1, icewolf: 2, raider: 2, yeti: 5, sporeking: 60, lich: 60, bogtyrant: 60, sandreaver: 60, rimefiend: 60, orc: 3, stag: 4, fox: 1, raptor: 2, ooze: 1, spikeooze: 2, mushnub: 1, mushbrute: 5, mirefin: 2, ghost: 2, wraith: 4, whelp: 3, drake: 5, golemling: 2, golem: 5, witch: 3, bull: 5, strider: 2, armabee: 2, tribal: 2, monkroose: 5, birb: 1, wyrm: 60, hag: 60, thunderhoof: 60, witchdoctor: 60, harpy: 2 }; // (little: the quest gives most of a run's XP)
+export const XP: Record<EnemyType, number> = { goblin: 2, minion: 2, brute: 5, chieftain: 60, archer: 2, skelmage: 3, guard: 10, wolf: 2, hobgoblin: 5, rat: 1, spider: 4, wasp: 2, snake: 4, frog: 1, zombie: 3, bandit: 2, woodbandit: 2, ogre: 10, bat: 1, prickling: 1, thornhulk: 5, snowling: 1, icewolf: 2, raider: 2, yeti: 5, sporeking: 60, lich: 60, bogtyrant: 60, sandreaver: 60, rimefiend: 60, orc: 3, stag: 4, fox: 1, raptor: 2, ooze: 1, spikeooze: 2, mushnub: 1, mushbrute: 5, mirefin: 2, ghost: 2, wraith: 4, whelp: 3, drake: 5, golemling: 2, golem: 5, witch: 3, bull: 5, strider: 2, armabee: 2, tribal: 2, monkroose: 5, birb: 1, wyrm: 60, hag: 60, thunderhoof: 60, witchdoctor: 60, harpy: 2, velociraptor: 2, trex: 8, triceratops: 5, stegosaurus: 5, parasaurolophus: 2, apatosaurus: 10 }; // (little: the quest gives most of a run's XP)
 export const MAX_LEVEL = 30;
 /** A grind between levels: a pair of quests (one of each) at the run level meant for you gives about 580 XP on Run I
  *  (260 + 200, the Chieftain 60, the kills the rest), so a level takes about one and a half pairs up to level 11 (the amount needed grows at the
@@ -210,7 +210,7 @@ export const runOpen = (n: number, level: number) => n >= 1 && n <= RUN.max && l
  *  for so many of something from one kind of mob (each kill has `chance` to give one); a **Chieftain** quest asks you
  *  to slay so many of one kind of mob, then he rises, and defeating him finishes it. Each finished quest gives its XP
  *  (× the run level's XP) and a reward item (a blue `LOOT.blueChance` of the time). */
-export type QuestId = 'bones' | 'ears' | 'pelts' | 'tusks' | 'tails' | 'silk' | 'stingers' | 'fangs' | 'hearts' | 'scarves' | 'spines' | 'furs' | 'axes' | 'chiefRaiders' | 'chiefSnakes' | 'chiefBandits' | 'chiefGoblins' | 'chiefWolves' | 'chiefDead' | 'chiefHobs' | 'hides' | 'batwings' | 'chiefOgres' | 'beads' | 'antlers' | 'claws' | 'slime' | 'caps' | 'scales' | 'ectoplasm' | 'chiefOrcs' | 'chiefGhosts' | 'dragonscales' | 'cores' | 'charms' | 'horns' | 'fleece' | 'masks' | 'feathers' | 'plumes' | 'chiefWhelps' | 'chiefBulls' | 'chiefTribe' | 'bossPeaks' | 'bossHaunted' | 'bossPlains' | 'bossJungle'
+export type QuestId = 'bones' | 'ears' | 'pelts' | 'tusks' | 'tails' | 'silk' | 'stingers' | 'fangs' | 'hearts' | 'scarves' | 'spines' | 'furs' | 'axes' | 'chiefRaiders' | 'chiefSnakes' | 'chiefBandits' | 'chiefGoblins' | 'chiefWolves' | 'chiefDead' | 'chiefHobs' | 'hides' | 'batwings' | 'chiefOgres' | 'beads' | 'antlers' | 'claws' | 'slime' | 'caps' | 'scales' | 'ectoplasm' | 'chiefOrcs' | 'chiefGhosts' | 'dragonscales' | 'cores' | 'charms' | 'horns' | 'fleece' | 'masks' | 'feathers' | 'plumes' | 'sickles' | 'plates' | 'chiefRaptors' | 'chiefWhelps' | 'chiefBulls' | 'chiefTribe' | 'bossPeaks' | 'bossHaunted' | 'bossPlains' | 'bossJungle'
   | 'bossForest' | 'bossCave' | 'bossCrypt' | 'bossSwamp' | 'bossDesert' | 'bossSnow';
 export interface QuestDef {
   id: QuestId; kind: 'collect' | 'slay' | 'boss'; name: string;
@@ -250,6 +250,8 @@ export const QUESTS: QuestDef[] = [
   { id: 'masks', kind: 'collect', name: 'Tribal Masks', item: 'Tribal mask', items: 'Tribal masks', need: 8, chance: 0.55, from: ['tribal'], xp: 260 },
   { id: 'feathers', kind: 'collect', name: 'Bright Feathers', item: 'Bright feather', items: 'Bright feathers', need: 10, chance: 0.6, from: ['birb'], xp: 260 },
   { id: 'plumes', kind: 'collect', name: 'Harpy Plumes', item: 'Crimson plume', items: 'Crimson plumes', need: 10, chance: 0.55, from: ['harpy'], xp: 260 },
+  { id: 'sickles', kind: 'collect', name: 'Sickle Claws', item: 'Sickle claw', items: 'Sickle claws', need: 10, chance: 0.55, from: ['velociraptor'], xp: 260 },
+  { id: 'plates', kind: 'collect', name: 'Stegosaur Plates', item: 'Back plate', items: 'Back plates', need: 5, chance: 0.7, from: ['stegosaurus'], xp: 260 },
   { id: 'chiefGoblins', kind: 'slay', name: 'Thin the Rabble', item: 'Goblin slain', items: 'Goblins slain', need: 15, chance: 1, from: ['goblin'], xp: 200 },
   { id: 'chiefWolves', kind: 'slay', name: 'Wolves at the Door', item: 'Wolf slain', items: 'Wolves slain', need: 10, chance: 1, from: ['wolf'], xp: 200 },
   { id: 'chiefDead', kind: 'slay', name: 'Lay Them to Rest', item: 'Skeleton slain', items: 'Skeletons slain', need: 12, chance: 1, from: SKELETONS, xp: 200 },
@@ -269,6 +271,7 @@ export const QUESTS: QuestDef[] = [
   { id: 'chiefWhelps', kind: 'slay', name: 'Snuff the Brood', item: 'Whelp slain', items: 'Whelps slain', need: 10, chance: 1, from: ['whelp'], xp: 200 },
   { id: 'chiefBulls', kind: 'slay', name: 'Thin the Herd', item: 'Bull slain', items: 'Bulls slain', need: 4, chance: 1, from: ['bull'], xp: 200 },
   { id: 'chiefTribe', kind: 'slay', name: 'Drums in the Jungle', item: 'Tribesman slain', items: 'Tribesmen slain', need: 10, chance: 1, from: ['tribal'], xp: 200 },
+  { id: 'chiefRaptors', kind: 'slay', name: 'Clever Girls', item: 'Velociraptor slain', items: 'Velociraptors slain', need: 12, chance: 1, from: ['velociraptor'], xp: 200 },
   { id: 'bossPeaks', kind: 'boss', name: 'The Ember Wyrm', item: 'Ember Wyrm', items: 'The Ember Wyrm', need: 1, chance: 1, from: ['wyrm'], xp: 320, ground: 'peaks' },
   { id: 'bossHaunted', kind: 'boss', name: 'The Hollow Hag', item: 'Hollow Hag', items: 'The Hollow Hag', need: 1, chance: 1, from: ['hag'], xp: 320, ground: 'haunted' },
   { id: 'bossPlains', kind: 'boss', name: 'Old Thunderhoof', item: 'Thunderhoof', items: 'Old Thunderhoof', need: 1, chance: 1, from: ['thunderhoof'], xp: 320, ground: 'plains' },

@@ -46,6 +46,12 @@ const res = n => `${process.env.RESOURCE ?? 'resource'}/KayKit_ResourceBits_1.0_
 // Mobs built in Blender (scripts/blender/*.py), on this repo's `models` branch as mobs/<name>/<name>.glb, each with every
 // KayKit clip: point MOBS at mobs/.
 const mob = n => `${process.env.MOBS ?? 'mobs'}/${n}/${n}.glb`;
+// Quaternius's Animated Dinosaur Pack (CC0), on the `models` branch as dinosaurs/ (FBX, Blends, and glb converted with
+// FBX2glTF as above): point DINOS at dinosaurs/glb.
+const dino = n => `${process.env.DINOS ?? 'dinosaurs/glb'}/${n}.glb`;
+const DINO_COLOURS = { LightBrown: [0.55, 0.36, 0.18], Brown: [0.3, 0.15, 0.06], DarkBrown: [0.13, 0.06, 0.025], Black: [0.015, 0.015, 0.015], LightYellow: [0.72, 0.58, 0.3],
+  Green: [0.12, 0.22, 0.06], LightGreen: [0.34, 0.48, 0.15], Red: [0.5, 0.06, 0.05], Purple: [0.22, 0.09, 0.24] };
+const DINO_OWN = { velociraptor: { Brown: [0.36, 0.12, 0.04], LightBrown: [0.7, 0.5, 0.28] }, trex: { Green: [0.16, 0.2, 0.06] }, apatosaurus: { Material: [0.42, 0.44, 0.3], Brown: [0.2, 0.26, 0.12] } };
 const adv = n => `${ADV}/addons/kaykit_character_pack_adventures/Characters/gltf/${n}.glb`;
 const advAsset = n => `${ADV}/addons/kaykit_character_pack_adventures/Assets/gltf/${n}.gltf`;
 const skel = n => `${SKEL}/addons/kaykit_character_pack_skeletons/Characters/gltf/${n}.glb`;
@@ -216,6 +222,12 @@ const MODELS = {
     ['v_man', 'Casual_Male'], ['v_woman', 'Casual_Female'], ['v_lass', 'Casual2_Female'], ['v_guard', 'BlueSoldier_Male']].map(([k, n]) => [k, { src: raw(`char__${n}.gltf`), clips: ['Idle', 'Walk', 'Victory'] }])),
   // The dragon peaks' harpies: KayKit's Rogue rebuilt in Blender with wings, crest, tail and talons (scripts/blender/harpy.py).
   harpy: { src: mob('harpy'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  // The jungle's dinosaurs. They come out of FBX2glTF part metal and near black: matte, and coloured afresh by their
+  // materials' names (each a little its own: rust raptors, an olive tyrannosaur, a purple-frilled triceratops). (The
+  // apatosaurus's death clip is named the stegosaurus's in the pack: renamed.)
+  ...Object.fromEntries([['velociraptor', 'Velociraptor'], ['trex', 'TRex', 'Trex'], ['triceratops', 'Triceratops'], ['stegosaurus', 'Stegosaurus'], ['parasaurolophus', 'Parasaurolophus'], ['apatosaurus', 'Apatosaurus']]
+    .map(([k, n, file]) => [k, { src: dino(file ?? n), clips: ['Idle', k === 'apatosaurus' ? 'Walk' : 'Run', 'Attack', 'Death'].map(c => `${n}_${c}`), matte: true,
+      recolour: { ...DINO_COLOURS, ...DINO_OWN[k] }, rename: k === 'apatosaurus' ? { Stegosaurus_Death: 'Apatosaurus_Death' } : undefined }])),
   goblin: { src: raw('char__Goblin_Male.gltf'), clips: ['Idle', 'Run', 'SwordSlash', 'RecieveHit', 'Death'] },
   mage: {
     src: adv('Mage'), drop: ['Spellbook', 'Spellbook_open', '1H_Wand'],
@@ -308,9 +320,11 @@ for (const [key, m] of Object.entries(MODELS)) {
     }
   }
   for (const mat of root.listMaterials()) { const c = m.recolour?.[mat.getName()]; if (c) mat.setBaseColorFactor([...c, 1]); }
+  if (m.matte) for (const mat of root.listMaterials()) mat.setMetallicFactor(0).setRoughnessFactor(0.9);
   const short = a => a.getName().replace(/^.*\|/, '');
   const anims = root.listAnimations();
   const kept = [];
+  for (const a of anims) if (m.rename?.[short(a)]) a.setName(m.rename[short(a)]);
   for (const a of anims) {
     if (m.clips.includes(short(a))) { a.setName(short(a)); kept.push(a); continue; }
     // Samplers outlive their animation unless disposed too.

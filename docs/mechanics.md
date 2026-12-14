@@ -107,6 +107,8 @@ down.
   | Tribal Masks | collect | 8 tribal masks | the jungle's tribesmen | 55% | 260 |
   | Bright Feathers | collect | 10 bright feathers | the jungle's shrikebills | 60% | 260 |
   | Harpy Plumes | collect | 10 crimson plumes | the dragon peaks' harpies | 55% | 260 |
+  | Sickle Claws | collect | 10 sickle claws | the jungle's velociraptors | 55% | 260 |
+  | Stegosaur Plates | collect | 5 back plates | the jungle's stegosauruses | 70% | 260 |
   | Thin the Rabble | slay | slay 15 goblins | goblins | every kill | 200 |
   | Wolves at the Door | slay | slay 10 wolves | wolves | every kill | 200 |
   | Lay Them to Rest | slay | slay 12 skeletons | the crypt's skeletons | every kill | 200 |
@@ -119,6 +121,7 @@ down.
   | Snuff the Brood | slay | slay 10 whelps | the dragon peaks' whelps | every kill | 200 |
   | Thin the Herd | slay | slay 4 bulls | the wild plains' bulls | every kill | 200 |
   | Drums in the Jungle | slay | slay 10 tribesmen | the jungle's tribesmen | every kill | 200 |
+  | Clever Girls | slay | slay 12 velociraptors | the jungle's velociraptors | every kill | 200 |
   | Ogre Hunt | slay | slay 2 ogres | the forest's ogres | every kill | 200 |
   | The Chieftain | boss | defeat him in his lair | the forest's ruins | — | 320 |
   | The Hollow King | boss | defeat him in his lair | the cave's far room | — | 320 |
@@ -249,8 +252,8 @@ down.
   rising in, so they're already there when you see them; the crypt's dead lie on the floor instead). While they wait they
   **pace about their spot**, as in WoW: a slow walk (1.1 m/s) to a point 2.5–7 m from home (so a walk crosses the camp), a pause of 2.5–7.5 s,
   and again (a boss waits still in his lair). They notice you
-  within **8.5 m**, and once one notices you (or is hit) the whole camp comes. **Gentle wild animals** (foxes, stags and
-  woolhorns: `PASSIVE` in `src/engine/tuning.ts`) never notice you (their name shows yellow on the target frame, as WoW's neutral mobs; hostile ones show red): they leave you be until you hit one of their camp,
+  within **8.5 m**, and once one notices you (or is hit) the whole camp comes. **Gentle wild animals** (foxes, stags,
+  woolhorns and the jungle's plant-eating dinosaurs: `PASSIVE` in `src/engine/tuning.ts`) never notice you (their name shows yellow on the target frame, as WoW's neutral mobs; hostile ones show red): they leave you be until you hit one of their camp,
   then the whole camp comes; wolves, bulls and the rest come for you unprovoked (and bring any stags in with them). Chase them more than **22 m** from their
   camp and they give up, walk home and heal. An untouched camp goes back to sleep when you're **64 m** away. A cleared
   camp comes back **45 s** later, once you're 52 m away (out of sight).
@@ -297,7 +300,9 @@ down.
   (with the bulls that graze among them), bulls, wolves, stags and foxes. No lights at its ways in: open country.
 - **The jungle** (rooms and tunnels, as the cave): a mossy floor in a steamy green shade, walled by palms, bamboo,
   willows and bushes, with flowers, ferns, mushrooms, vines, skull totems and pots, and torches. Tribesmen's war
-  parties, shrikebills, armabees and monkrooses.
+  parties, shrikebills, armabees and monkrooses; and **dinosaurs** (Quaternius's animated dinosaurs): herds of
+  plant-eaters that leave you be until one is hit (parasaurolophus and triceratops near the flight point, stegosauruses
+  further in, apatosauruses deepest), velociraptor packs, and deep in, a tyrannosaur hunting with raptors.
 - Inside each, laid out afresh each run: a **room in each of its four chunks** (6–9 cells wide, 5–8 deep), joined by
   winding tunnels two cells (8 m) wide round the block (one link left out half the time), each holding a **camp** (two,
   apart along its length, in a room of 48 cells or more); the passages from the mouths lead to their chunks' rooms.
@@ -695,6 +700,12 @@ Stalker's pieces glow faintly. The Knight's helm is always closed and the Archer
 | Jungle Tribesman | 130 | 10 | 0.85 s | 2 | The jungle's: spearmen in war parties. Hitting it interrupts it |
 | Monkroose | 370 | 22 | 1.25 s | 5 | The jungle's heavy: a big, wide swipe. Can't be interrupted |
 | Shrikebill | 60 | 5 | 0.6 s | 1 | The jungle's: quick, fragile pecking birds, in flocks. Hitting it interrupts it |
+| Velociraptor | 95 | 7 | 0.65 s | 2 | The jungle's: quick hunters in packs, a snapping lunge. Hitting it interrupts it |
+| Tyrannosaur | 540 | 28 | 1.3 s | 8 | The jungle's: a hunter, alone or leading raptors; a slow, huge bite. Can't be interrupted |
+| Parasaurolophus | 110 | 8 | 0.85 s | 2 | The jungle's: crested plant-eaters in herds; leaves you be until its herd is hit. Hitting it interrupts it |
+| Triceratops | 340 | 20 | 1.15 s | 5 | The jungle's: a hard horn butt; leaves you be until its herd is hit. Can't be interrupted |
+| Stegosaurus | 330 | 18 | 1.2 s | 5 | The jungle's: a wide sweep of its spiked tail; leaves you be until its herd is hit. Can't be interrupted |
+| Apatosaurus | 680 | 30 | 1.5 s | 10 | The jungle's: enormous and slow, a crushing stamp; leaves you be until its herd is hit. Can't be interrupted |
 | The Ember Wyrm | 1550 | 36 | 1.6 s | 60 | The dragon peaks' boss: the hardest hitter, a huge, wide bite. Can't be interrupted |
 | The Hollow Hag | 1050 | 20 | 0.9 s | 60 | The haunted woods' boss: keeps about 8 m away and throws fire quickly. Can't be interrupted |
 | Old Thunderhoof | 1350 | 30 | 1.2 s | 60 | The wild plains' boss: a great bull that charges in from far off, often. Can't be interrupted |

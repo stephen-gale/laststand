@@ -243,12 +243,14 @@ const PLAINS_TIERS: EnemyType[][][] = [
   [['bull', 'strider', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['bull', 'bull'], ['stag', 'stag', 'stag', 'stag']],
   [['bull', 'bull', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['bull', 'bull', 'bull'], ['stag', 'stag', 'stag', 'stag', 'stag']],
 ];
-// The jungle: tribesmen's war parties, shrikebills, armabees and monkrooses.
+// The jungle: tribesmen's war parties, shrikebills, armabees and monkrooses, and its dinosaurs: herds of plant-eaters
+// that leave you be (parasaurolophus, triceratops, stegosaurus, and apatosaurus further in), velociraptor packs, and
+// deep in, tyrannosaurs hunting with them.
 const JUNGLE_TIERS: EnemyType[][][] = [
-  [['tribal', 'tribal', 'tribal'], ['birb', 'birb', 'birb', 'birb'], ['armabee', 'armabee', 'armabee']],
-  [['tribal', 'tribal', 'tribal', 'tribal'], ['birb', 'birb', 'birb', 'birb', 'birb'], ['monkroose', 'birb', 'birb'], ['armabee', 'armabee', 'armabee', 'armabee']],
-  [['monkroose', 'tribal', 'tribal', 'tribal'], ['armabee', 'armabee', 'armabee', 'armabee', 'armabee'], ['tribal', 'tribal', 'tribal', 'tribal', 'tribal'], ['monkroose', 'birb', 'birb', 'birb']],
-  [['monkroose', 'monkroose', 'tribal', 'tribal'], ['tribal', 'tribal', 'tribal', 'tribal', 'tribal', 'tribal'], ['monkroose', 'armabee', 'armabee', 'armabee', 'armabee']],
+  [['tribal', 'tribal', 'tribal'], ['birb', 'birb', 'birb', 'birb'], ['armabee', 'armabee', 'armabee'], ['parasaurolophus', 'parasaurolophus', 'parasaurolophus'], ['velociraptor', 'velociraptor', 'velociraptor']],
+  [['tribal', 'tribal', 'tribal', 'tribal'], ['birb', 'birb', 'birb', 'birb', 'birb'], ['monkroose', 'birb', 'birb'], ['armabee', 'armabee', 'armabee', 'armabee'], ['triceratops', 'triceratops'], ['velociraptor', 'velociraptor', 'velociraptor', 'velociraptor'], ['parasaurolophus', 'parasaurolophus', 'parasaurolophus', 'parasaurolophus']],
+  [['monkroose', 'tribal', 'tribal', 'tribal'], ['armabee', 'armabee', 'armabee', 'armabee', 'armabee'], ['tribal', 'tribal', 'tribal', 'tribal', 'tribal'], ['monkroose', 'birb', 'birb', 'birb'], ['stegosaurus', 'stegosaurus'], ['trex', 'velociraptor', 'velociraptor'], ['triceratops', 'triceratops', 'triceratops'], ['velociraptor', 'velociraptor', 'velociraptor', 'velociraptor', 'velociraptor']],
+  [['monkroose', 'monkroose', 'tribal', 'tribal'], ['tribal', 'tribal', 'tribal', 'tribal', 'tribal', 'tribal'], ['monkroose', 'armabee', 'armabee', 'armabee', 'armabee'], ['apatosaurus', 'apatosaurus'], ['trex', 'velociraptor', 'velociraptor', 'velociraptor'], ['stegosaurus', 'stegosaurus', 'stegosaurus']],
 ];
 
 /** Lay out a biome's zone in its box from the zone's random stream: a room in each of its chunks (6–9 cells wide),

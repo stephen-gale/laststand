@@ -179,11 +179,12 @@ export type EnemyType = 'goblin' | 'minion' | 'brute' | 'chieftain' | 'archer' |
   | 'snowling' | 'icewolf' | 'raider' | 'yeti' | 'sporeking' | 'lich' | 'bogtyrant' | 'sandreaver' | 'rimefiend'
   | 'orc' | 'stag' | 'fox' | 'raptor' | 'ooze' | 'spikeooze' | 'mushnub' | 'mushbrute' | 'mirefin' | 'ghost' | 'wraith'
   | 'whelp' | 'drake' | 'golemling' | 'golem' | 'witch' | 'bull' | 'strider' | 'armabee' | 'tribal' | 'monkroose' | 'birb' | 'wyrm' | 'hag' | 'thunderhoof' | 'witchdoctor'
-  | 'harpy';
+  | 'harpy' | 'velociraptor' | 'trex' | 'triceratops' | 'stegosaurus' | 'parasaurolophus' | 'apatosaurus';
 
-/** Wild animals that leave you be until you attack them (or one of their camp): foxes, stags and woolhorns. The others
- *  (wolves, bulls and the rest) come for you as soon as they notice you. */
-export const PASSIVE: EnemyType[] = ['fox', 'stag', 'strider'];
+/** Wild animals that leave you be until you attack them (or one of their camp): foxes, stags and woolhorns, and the
+ *  jungle's plant-eating dinosaurs. The others (wolves, bulls, raptors, the tyrannosaur and the rest) come for you as
+ *  soon as they notice you. */
+export const PASSIVE: EnemyType[] = ['fox', 'stag', 'strider', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'];
 
 export interface EnemyDef {
   hp: number; radius: number; speed: number;
@@ -261,6 +262,16 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // The dragon peaks' harpies (the first mob built in Blender, scripts/blender/harpy.py): quick, in flocks, a wide
   // two-winged swipe (the knight's two-handed chop, her wings sweeping down).
   harpy: { hp: 120, radius: 0.45, speed: 3.9, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.5, damage: 10, arc: 1.8, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.35, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
+  // The jungle's dinosaurs (Quaternius's animated dinosaurs). Hunters, that come for you: velociraptors (quick, in
+  // packs, a snapping lunge) and the tyrannosaur (the heavy: a slow, huge bite that can't be stopped). Plant-eaters,
+  // that leave you be until one of their herd is attacked: parasaurolophus (light, quick), triceratops (a hard horn
+  // butt), stegosaurus (a wide sweep of the spiked tail) and apatosaurus (enormous and slow, a crushing stamp).
+  velociraptor: { hp: 95, radius: 0.45, speed: 4.8, windup: 0.65, active: 0.08, recover: 0.45, cooldown: 1.0, reach: 1.4, damage: 7, arc: 1.4, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.3, clipAttack: 'Velociraptor_Attack', clipFrom: 0.05, clipImpact: 0.4, clipTo: 0.83 },
+  trex: { hp: 540, radius: 0.95, speed: 3.3, windup: 1.3, active: 0.12, recover: 0.85, cooldown: 2.0, reach: 2.6, damage: 28, arc: 1.4, poise: true, knockScale: 0.2, spawn: 0.6, hurt: 0.2, clipAttack: 'TRex_Attack', clipFrom: 0.1, clipImpact: 0.6, clipTo: 1.17 },
+  parasaurolophus: { hp: 110, radius: 0.55, speed: 4.2, windup: 0.85, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 1.5, damage: 8, arc: 1.4, poise: false, knockScale: 1.0, spawn: 0.5, hurt: 0.3, clipAttack: 'Parasaurolophus_Attack', clipFrom: 0.05, clipImpact: 0.42, clipTo: 0.83 },
+  triceratops: { hp: 340, radius: 0.8, speed: 3.7, windup: 1.15, active: 0.1, recover: 0.75, cooldown: 1.7, reach: 2.2, damage: 20, arc: 1.2, poise: true, knockScale: 0.3, spawn: 0.5, hurt: 0.25, clipAttack: 'Triceratops_Attack', clipFrom: 0, clipImpact: 0.4, clipTo: 0.75 },
+  stegosaurus: { hp: 330, radius: 0.85, speed: 2.7, windup: 1.2, active: 0.12, recover: 0.8, cooldown: 1.9, reach: 2.4, damage: 18, arc: 2.4, poise: true, knockScale: 0.3, spawn: 0.5, hurt: 0.25, clipAttack: 'Stegosaurus_Attack', clipFrom: 0.2, clipImpact: 0.9, clipTo: 1.6 },
+  apatosaurus: { hp: 680, radius: 1.15, speed: 2.3, windup: 1.5, active: 0.12, recover: 0.9, cooldown: 2.2, reach: 2.9, damage: 30, arc: 1.6, poise: true, knockScale: 0.1, spawn: 0.6, hurt: 0.2, clipAttack: 'Apatosaurus_Attack', clipFrom: 0.2, clipImpact: 1.0, clipTo: 1.7 },
   drake: { hp: 400, radius: 0.7, speed: 2.8, windup: 1.25, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.1, damage: 23, arc: 1.8, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: 'Headbutt', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   golemling: { hp: 130, radius: 0.5, speed: 2.6, windup: 0.9, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 1.3, damage: 9, arc: 1.4, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.35, clipAttack: 'Punch', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   golem: { hp: 420, radius: 0.7, speed: 2.0, windup: 1.4, active: 0.12, recover: 0.9, cooldown: 2.0, reach: 2.0, damage: 26, arc: 1.6, poise: true, knockScale: 0.2, spawn: 0.6, hurt: 0.2, clipAttack: 'Headbutt', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
@@ -301,7 +312,8 @@ export const ENEMY_NAMES: Record<EnemyType, string> = { rat: 'Rat', spider: 'Cav
   snowling: 'Snowling', icewolf: 'Ice Wolf', raider: 'Frost Raider', yeti: 'Yeti', sporeking: 'The Hollow King', lich: 'The Lich', bogtyrant: 'The Bog Tyrant', sandreaver: 'The Sand Reaver', rimefiend: 'The Rime Fiend',
   orc: 'Orc Warrior', stag: 'Stag', fox: 'Fox', raptor: 'Dune Raptor', ooze: 'Bog Ooze', spikeooze: 'Spiked Ooze', mushnub: 'Mushnub', mushbrute: 'Grown Mushnub', mirefin: 'Mirefin', ghost: 'Ghost', wraith: 'Wraith',
   whelp: 'Dragon Whelp', drake: 'Drake', golemling: 'Cinderling', golem: 'Cinder Golem', witch: 'Hedge Witch', bull: 'Wild Bull', strider: 'Woolhorn', armabee: 'Armabee', tribal: 'Jungle Tribesman', monkroose: 'Monkroose', birb: 'Shrikebill',
-  wyrm: 'The Ember Wyrm', hag: 'The Hollow Hag', thunderhoof: 'Old Thunderhoof', witchdoctor: 'The Witch Doctor', harpy: 'Harpy' };
+  wyrm: 'The Ember Wyrm', hag: 'The Hollow Hag', thunderhoof: 'Old Thunderhoof', witchdoctor: 'The Witch Doctor', harpy: 'Harpy',
+  velociraptor: 'Velociraptor', trex: 'Tyrannosaur', triceratops: 'Triceratops', stegosaurus: 'Stegosaurus', parasaurolophus: 'Parasaurolophus', apatosaurus: 'Apatosaurus' };
 
 /** Where you stand when a boss quest's last kill falls decides who rises: each kind of ground has its own boss, and two
  *  of its toughest as his escort (the forest's Chieftain his old guards). */

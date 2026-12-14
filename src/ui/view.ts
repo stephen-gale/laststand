@@ -158,6 +158,13 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   birb: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.1 },
   witchdoctor: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.75 },
   harpy: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  // (The dinosaurs have no flinch of their own: they hold their idle.)
+  velociraptor: { idle: 'Velociraptor_Idle', run: 'Velociraptor_Run', hurt: 'Velociraptor_Idle', stun: 'Velociraptor_Idle', death: 'Velociraptor_Death', runScale: 0.8 },
+  trex: { idle: 'TRex_Idle', run: 'TRex_Run', hurt: 'TRex_Idle', stun: 'TRex_Idle', death: 'TRex_Death', runScale: 0.7 },
+  triceratops: { idle: 'Triceratops_Idle', run: 'Triceratops_Run', hurt: 'Triceratops_Idle', stun: 'Triceratops_Idle', death: 'Triceratops_Death', runScale: 0.8 },
+  stegosaurus: { idle: 'Stegosaurus_Idle', run: 'Stegosaurus_Run', hurt: 'Stegosaurus_Idle', stun: 'Stegosaurus_Idle', death: 'Stegosaurus_Death', runScale: 0.7 },
+  parasaurolophus: { idle: 'Parasaurolophus_Idle', run: 'Parasaurolophus_Run', hurt: 'Parasaurolophus_Idle', stun: 'Parasaurolophus_Idle', death: 'Parasaurolophus_Death', runScale: 0.8 },
+  apatosaurus: { idle: 'Apatosaurus_Idle', run: 'Apatosaurus_Walk', hurt: 'Apatosaurus_Idle', stun: 'Apatosaurus_Idle', death: 'Apatosaurus_Death', runScale: 1.6 },
   brute: { idle: 'Idle_Combat', run: 'Walking_D_Skeletons', hurt: 'Hit_A', stun: 'Block_Hit', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 1.2 },
 };
 
