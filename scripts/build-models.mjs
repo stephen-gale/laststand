@@ -192,8 +192,7 @@ const MODELS = {
   // The snowfields' creatures: snowlings (Ultimate Monsters' little yeti), ice wolves (the animals pack's husky), frost
   // raiders (the character pack's viking) and yetis.
   snowling: { src: raw('blob__Yeti.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
-  // More of the wilds (Ultimate Monsters and the animals pack): orc warriors (skull-helmed, with their wolves), wild stags
-  // on their own, the desert's raptors, the cave's oozes and mushnubs, the swamp's fishmen and the crypt's ghosts.
+  // More of the wilds (Ultimate Monsters and the animals pack): wild stags on their own, the desert's raptors, the cave's oozes and mushnubs, the swamp's fishmen and the crypt's ghosts.
   // The newer areas' (Ultimate Monsters, the characters and the animals packs): the dragon peaks' whelps, drakes and
   // golems; the haunted woods' witches; the wild plains' bulls and woolhorns; the jungle's tribesmen, monkrooses, birbs
   // and armabees. Their bosses are these grown big.
@@ -206,7 +205,6 @@ const MODELS = {
   tribal: { src: raw('big__Tribal.gltf'), clips: ['Idle', 'Run', 'Weapon', 'HitReact', 'Death'] },
   monkroose: { src: raw('big__Monkroose.gltf'), clips: ['Idle', 'Run', 'Weapon', 'HitReact', 'Death'] },
   birb: { src: raw('big__Birb.gltf'), clips: ['Idle', 'Run', 'Weapon', 'HitReact', 'Death'] },
-  orc: { src: raw('big__Orc_Skull.gltf'), clips: ['Idle', 'Run', 'Weapon', 'HitReact', 'Death'] },
   fox: { src: animal('Fox'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   stag: { src: animal('Stag'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
   raptor: { src: raw('big__Dino.gltf'), clips: ['Idle', 'Run', 'Punch', 'HitReact', 'Death'] },
@@ -245,6 +243,10 @@ const MODELS = {
   ...Object.fromEntries([['whelp', 'whelp'], ['drake', 'drake'], ['wyrm', 'dragon']].map(([k, n]) => [k, { src: mob(n), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] }])),
   // Gloomwood's gnolls: KayKit's Barbarian rebuilt in Blender with a hyena's head, a mane and a hump, hunched
   // (scripts/blender/gnoll.py); the Spirithowler and Mauler built on him (gnoll_mystic.py, gnoll_brute.py).
+  // Gloomwood's orc warbands (scripts/blender/orc.py and orc_caster.py): the Orc Grunt (axe and shield) and the Orc
+  // Doomcaller (the warlock: robe, skull staff, shadow bolts).
+  orc: { src: mob('orc'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  orccaster: { src: mob('orc_caster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   gnoll: { src: mob('gnoll'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   gnollmystic: { src: mob('gnoll_mystic'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   gnollbrute: { src: mob('gnoll_brute'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },

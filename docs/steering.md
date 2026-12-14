@@ -216,6 +216,18 @@
   Still to do (mobs.csv rows): the caster (female windchaser, staff with an orb, lightning), the archer, the mauler
   (helmed, heavy red plate, warhammer) and the khan (elite).
 
+## Orc (2026-12-14)
+- **The Orc Grunt** (`scripts/blender/orc.py`, type `orc`): KayKit's Barbarian (strap, belt and bracers kept, in Horde
+  red and black), `slim_body` with bulk kept (torso 0.92 × 0.86, limbs 0.9), forearms, fists and feet grown with
+  `gnollkit`; a head of his own (no `ground_head`: a brute's face, not a man's; not in CHARACTERS), the shoulder
+  mantle repainted as bare trapezius, KayKit's round mitts cut away for built fists (four curled fingers, knuckles,
+  thumb), a spiked red pauldron, a war-cloth, a war axe and a round shield; a light hunch (spine 12°, chest 12°,
+  head −26°) as the rest pose. Variant skins: `orc-variant-a` (grey) and `-b` (slate-violet) textures, not wired.
+- **The Orc Doomcaller** (`orc_caster.py` on orc.blend, type `orccaster`): robe skirt weighted from the hips to each
+  leg, stole, horned skull pauldron, braided beard, a skull staff turned upright in the fist (`STAFF_TURN`), violet
+  `orc_caster_glow` orb and shadowflame; a new `shadow` shot (violet). Extras still to do (mobs.csv): warlord
+  (elite plate), shaman, assassin, tracker (spear), berserker (two-handed). Brief and census: `mobs/orc/` on models.
+
 ## Open items and ideas
 - **Pirate cove**: built (2026-12-14). Its mobs are the Pirate Kit's own characters; they could be rebuilt WoW-style in Blender later.
 - **Demon area:** needs a pack. KayKit Series 5 (about $20, CC0, so allowed in the repo once bought) has a

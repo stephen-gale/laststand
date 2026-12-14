@@ -275,7 +275,7 @@ the band's bottom up to five above it.
   (but the town's) has **two or three camps** (three in two chunks in five, and in every dead end) round its node,
   14–21 m out and at least 17 m apart, each down a short bending trail of its own. What a camp holds depends on how far
   the chunk is from the start along the paths: goblins, woodland bandits, gnoll scavengers, foxes, wolves and stags near
-  the start, then hobgoblins, orc warbands (orcs with the wolves they keep) and gnoll packs with a spirithowler, then
+  the start, then hobgoblins, orc warbands (orc grunts and a doomcaller, with the wolves they keep) and gnoll packs with a spirithowler, then
   ogres (an ogre takes the place of two hobgoblins) and gnoll packs led by a mauler; from the second tier on, Mossjaw
   troll war bands (headhunters and axe throwers).
   Wild beasts keep to their own packs (wolf packs, stag herds, foxes), never mixed in with goblins or bandits. Shrines go in four forest chunks
@@ -287,7 +287,7 @@ the band's bottom up to five above it.
   - **Abandoned tower** (11 m): a tall tower among fallen stones, a broken wall round it open at the front. An ogre
     (with goblins from the second tier; two ogres in the last).
   - **Ruined farmstead** (12 m): the house fallen in, a well, broken fencing, a barrow, sacks and barrels. Goblins, then an
-    orc warband (orcs and their wolves), 3 to 5.
+    orc warband (grunts, a doomcaller and a wolf), 3 to 5.
   - **Standing stones** (11 m): a ring of tall rocks, open front and back. A wolf den, 3 to 6 wolves.
 - Mountains ring the world's edge (not the south, behind the camera) and the areas' outer walls, leaving gaps where
   the trails come through. The forest is oaks, birches and pines (with the odd dead tree, mossy stump or fallen log) where
@@ -766,7 +766,8 @@ items and levels counted before achievements came in count towards them. Defined
 | Ice Wolf | 80 | 6 | 0.7 s | 2 | The snowfields': very fast, in packs, a little tougher than the forest's. Hitting it interrupts it |
 | Frost Raider | 110 | 9 | 0.85 s | 2 | The snowfields': axe-men in war parties. Hitting it interrupts it |
 | Yeti | 380 | 22 | 1.25 s | 5 | The snowfields' heavy: a slow, crushing punch. Can't be interrupted |
-| Orc Warrior | 170 | 13 | 0.95 s | 3 | The forest's: skull-helmed warriors with a cleaver, with the wolves they keep (the farmstead's squatters later on). Hitting it interrupts it |
+| Orc Grunt | 170 | 13 | 0.95 s | 3 | The forest's: hulking green orcs in Horde-red harness, a war axe and a round shield, in warbands with the wolves they keep (the farmstead's squatters later on); an overhead chop (1.6 m). Hitting it interrupts it |
+| Orc Doomcaller | 125 | 15 | 1.05 s | 3 | The orcs' warlocks, one in each warband: a maroon robe, a horned-skull staff with a violet orb; keep about 9 m back and hurl shadow bolts. Hitting it interrupts it |
 | Gnoll Scavenger | 110 | 10 | 0.85 s | 2 | The forest's: hunched hyena-men with a crude cleaver, in packs of their own; an overhead chop (1.5 m). Hitting it interrupts it |
 | Gnoll Spirithowler | 95 | 13 | 1 s | 3 | The gnolls' shamans, in the later packs: hooded and feathered, keep about 9 m back and call down bolts of lightning. Hitting it interrupts it |
 | Gnoll Mauler | 280 | 19 | 1.15 s | 5 | The gnolls' brutes, leading the later packs: bigger, in spiked iron, a two-handed maul brought down hard (2 m). Can't be interrupted |
