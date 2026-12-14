@@ -47,3 +47,26 @@ The Knight's bulk suits the male naga; the tail is our own on new `tail_*` bones
 - Changes in the redo: a reptile head (Naga_Head, own geometry; no shared head; not in CHARACTERS so the game doesn't shrink it), a webbed crest and jaw fins, fangs and chin tendrils, hunch, gold fins, an orange-tan banded belly.
 - Problems fixed: the human KayKit face didn't read as naga at all.
 - Needs Steve's judgement: the fin colour (gold, close to Classic, vs the earlier violet).
+
+## Variant census (2026-12-14)
+54 images from the wiki's image host (static.wikia.nocookie.net/wowpedia), on one sheet (`variant-census.png`; the
+files are listed in `census-files.md`), from the Classic naga groups: Spitelash (Azshara), Slitherblade (Desolace),
+Hatecrest (Feralas), Daggerspine (Hillsbrad, Arathi), Wrathtail and Darkcrest (Ashenvale), Blackfathom (Blackfathom
+Deeps), and the named lords and ladies. Missing from the image host: Spitelash Matriarch, Slitherblade Siren, Prince
+Kela, Darkcrest Enchantress, and the Farscale Siren, Myrmidon and Warrior. Dropped: Gazban (a goblin), Lady Moongazer
+(no clear image) and Lady Naz'jar (Cataclysm). Roles, read from what each one holds and wears:
+- **Melee warrior** (Warrior, Raider, Marauder, Shorestalker, Wave Rider, Battlemaster, Slitherblade Naga): males with
+  spiny reptile heads and big fin crests, holding blades, spears or tridents. **Built: Naga Tidewarden.**
+- **Caster** (Siren, Sea Witch, Sorceress, Enchantress, Witch, Tidehunter): females with human faces and tall,
+  brightly coloured fin crowns, slender and bare-waisted, with staves or glowing hands (frost, lightning). **Built:
+  Naga Tidecaller.**
+- **Myrmidon or brute** (Myrmidon, Serpent Guard, Razortail): hulking males, the shoulders twice as broad, covered in
+  spines, with a heavy blade. To do.
+- **Healer** (Tide Priestess, Wrathtail Priestess, Slitherblade Oracle): females holding a staff or an orb. To do.
+- **Screamer** (Spitelash, Hatecrest and Daggerspine Screamers): females with a long polearm; the shriek fears. To do.
+- **Slaver** (Darkcrest Slaver and Taskmaster): males with a whip and a torch (glowing red). To do.
+- **Lords and ladies** (Lords Sakrasis and Shalzaru, Prince Nazjak; Ladies Sarevess, Sesspira, Szallah, Vespia and
+  Vespira): named elites, the lords on the myrmidon body and the ladies on the siren body. To do.
+Each role has its own row in docs/mobs.csv.
+Palette seen: tribes differ in colour (Spitelash pale blue and white, Hatecrest acid green and yellow, Wrathtail
+cyan, Darkcrest and Blackfathom deep violet and blue, Slitherblade blue and gold), so these suit colour variants.
