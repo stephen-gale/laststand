@@ -355,12 +355,12 @@ the band's bottom up to five above it.
   - **More of them (three or more to a zone):** an ember altar of basalt teeth (peaks; cinder golems); a naga shrine
     with a stone serpent over a glowing pool (cove, shallows allowed; naga) and a pirate lookout on stilts (corsairs);
     a hedge witch's hut on stilts (haunted; witches); a furbolg den in a great hollow stump (Moonwood; furbolgs) and a
-    spiders' web nest (Moonwood's lurkers; the cave's spiders, among rocks); a great beast's bones and a wolf den
-    (plains); a grove of giant glowing mushrooms (cave; mushnubs); a bone pit (crypt; ghouls) and a ritual circle of
+    spiders' web nest (Moonwood's lurkers; the cave's spiders, among rocks); a great beast's bones and a watering hole
+    (plains; bulls and plainstriders); a grove of giant glowing mushrooms (cave; mushnubs); a bone pit (crypt; ghouls) and a ritual circle of
     rune stones (bonecallers); a wasps' hive in a dead tree and a fisher's stilt hut (swamp); a raiders' longhouse and a
     yeti's cave (snowfields); a dinosaur nest of eggs and a tribal hut (jungle); a colossal statue buried in the sand,
     a bandit camp of striped awnings round a fire and a sand troll altar (desert); a harpy roost on a crag, a Blackmane
-    great totem and a quillback bramble den (red canyons).
+    great totem, a quillback bramble den and a wolf den in red stone (red canyons).
   - The peaks also scatter obsidian spires and basalt columns as scenery, and the cove driftwood, seaweed and crab pots.
 - Mountains ring the world's edge (not the south, behind the camera) and the areas' outer walls, leaving gaps where
   the trails come through. The forest is oaks, birches and pines (with the odd dead tree, mossy stump or fallen log) where

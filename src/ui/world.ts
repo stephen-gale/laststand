@@ -48,6 +48,7 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   ...Object.fromEntries([1, 3, 5].map((k, n) => [`gy_yew_${n + 1}`, { file: `un_pine_${k}`, colour: { Green: [0.05, 0.13, 0.1], Wood: [0.1, 0.08, 0.07] } as Record<string, [number, number, number]>, squash: [0.7, 1.35, 0.7] as [number, number, number] }])),
   gy_mausoleum: { file: 'hw_crypt', mul: [0.62, 0.74, 0.86] },
   sv_pebble: { file: 'f_rock_2_b', mul: SANDSTONE },
+  sv_wolf_den: { file: 'lm_wolf_den', mul: SANDSTONE }, // (the red canyons' wolf den, in their stone)
   ...Object.fromEntries([2, 3, 4].map(k => [`sv_cliff_${k}`, { file: `sv_cliff_${k}`, mul: [1.3, 0.72, 0.5] as [number, number, number] }])), // (the Pirate Kit's sea cliffs, simplified: scripts/canyon-cliffs.mjs; red)
   sv_acacia: { file: 'un_oak_2', colour: { Green: [0.24, 0.2, 0.04], Wood: [0.2, 0.12, 0.08] }, squash: [1.35, 0.6, 1.35] },
   sv_acacia_b: { file: 'un_oak_4', colour: { Green: [0.22, 0.2, 0.05], Wood: [0.2, 0.12, 0.08] }, squash: [1.45, 0.55, 1.45] },

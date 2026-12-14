@@ -8,7 +8,7 @@ import type { Vec } from './types';
 import type { CampDef, Cave, DungeonKind, Prop } from './world';
 
 export type MarkKind = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine' | 'lookout' | 'chapel' | 'plaguecamp' | 'witchhut' | 'moonwell' | 'furbolgden' | 'webnest'
-  | 'centaurcamp' | 'beastbones' | 'wolfden' | 'minehead' | 'shrooms' | 'spidernest' | 'mausoleum' | 'bonepit' | 'ritual' | 'sunken' | 'wasphive' | 'stilthut'
+  | 'centaurcamp' | 'beastbones' | 'waterhole' | 'wolfden' | 'minehead' | 'shrooms' | 'spidernest' | 'mausoleum' | 'bonepit' | 'ritual' | 'sunken' | 'wasphive' | 'stilthut'
   | 'gnomewreck' | 'longhouse' | 'yeticave' | 'ziggurat' | 'dinonest' | 'junglehut' | 'statue' | 'banditcamp' | 'trollaltar' | 'roost' | 'greattotem' | 'brambleden';
 export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: number }
 
@@ -16,9 +16,9 @@ export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: nu
  *  new zones too: landmarks.test.ts). */
 export const ZONE_MARKS: Partial<Record<DungeonKind, MarkKind[]>> = {
   peaks: ['dragon', 'forge', 'emberaltar'], cove: ['wreck', 'nagashrine', 'lookout'], haunted: ['chapel', 'plaguecamp', 'witchhut'],
-  moonwood: ['moonwell', 'furbolgden', 'webnest'], plains: ['centaurcamp', 'beastbones', 'wolfden'], cave: ['minehead', 'shrooms', 'spidernest'],
+  moonwood: ['moonwell', 'furbolgden', 'webnest'], plains: ['centaurcamp', 'beastbones', 'waterhole'], cave: ['minehead', 'shrooms', 'spidernest'],
   crypt: ['mausoleum', 'bonepit', 'ritual'], swamp: ['sunken', 'wasphive', 'stilthut'], snow: ['gnomewreck', 'longhouse', 'yeticave'],
-  jungle: ['ziggurat', 'dinonest', 'junglehut'], desert: ['statue', 'banditcamp', 'trollaltar'], savanna: ['roost', 'greattotem', 'brambleden'],
+  jungle: ['ziggurat', 'dinonest', 'junglehut'], desert: ['statue', 'banditcamp', 'trollaltar'], savanna: ['roost', 'greattotem', 'brambleden', 'wolfden'],
 };
 /** Each landmark's ground (m: kept clear of the zone's own scenery), how far behind its camp it stands, and the mobs
  *  whose camp it would rather stand behind (any camp will do if none of theirs has room). */
@@ -42,7 +42,8 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   furbolgden: { r: 8, back: 6.5, mobs: ['furbolg', 'furbolgshaman'] },
   webnest: { r: 7, back: 5.5, mobs: ['spiderlurker'] },
   beastbones: { r: 9, back: 6.5, mobs: ['bull', 'strider'] },
-  wolfden: { r: 8, back: 6.5, mobs: ['wolf'] },
+  waterhole: { r: 9, back: 6.5, mobs: ['bull', 'strider'] },
+  wolfden: { r: 8, back: 6.5, mobs: ['wolf'] }, // (the red canyons': in their red stone)
   shrooms: { r: 8, back: 6, mobs: ['mushnub', 'mushbrute'] },
   spidernest: { r: 7, back: 5.5, mobs: ['spider'] },
   bonepit: { r: 7, back: 5.5, mobs: ['ghoul'] },
@@ -238,7 +239,8 @@ export function markProps(m: Mark, r: () => number): Prop[] {
       else ring(4, 5, m.r - 0.5, [['hw_bone_a', HW], ['hw_ribcage', HW * 1.2], ['mw_mush', 2.4]], 0.3, 1.0);
       break;
     case 'beastbones': model('lm_beast_bones', [[-4.2, 0, 1.3], [0, 0, 0.8], [2.5, 0, 0.8]], Math.PI / 2); ring(3, 7, m.r - 0.5, [['f_rock_3_b', 0.9], ['f_bush_2_a', 1.2]], 0.5, 1.0); break;
-    case 'wolfden': model('lm_wolf_den', [[0, -1.6, 2.8], [-2.6, -0.8, 1.6], [2.6, -1.0, 1.7]]); ring(3, 5.5, m.r - 0.5, [['hw_bone_a', HW], ['hw_skull', HW], ['f_rock_3_b', 0.9]], 0.3, 1.0); break;
+    case 'waterhole': model('lm_watering_hole', [[-4.2, -1.8, 0.5], [3.6, -2.8, 0.7]]); ring(3, 7, m.r - 0.5, [['f_bush_2_a', 1.2], ['f_rock_3_b', 0.9]], 0.3, 1.0); break;
+    case 'wolfden': model('sv_wolf_den', [[0, -1.6, 2.8], [-2.6, -0.8, 1.6], [2.6, -1.0, 1.7]]); ring(3, 5.5, m.r - 0.5, [['hw_bone_a', HW], ['hw_skull', HW], ['sv_rock_e', 2.4]], 0.3, 1.0); break;
     case 'shrooms':
       model('lm_giant_shrooms', [[0, -0.6, 0.7], [-3, 0.4, 0.5], [2.8, 0.6, 0.5], [-1.2, -3.2, 0.5], [2, -2.8, 0.4]]);
       ring(4, 6, m.r - 0.5, [['sw_mush_3', 3], ['sw_mush_1', 3], ['rb_stone_s', 0.8]], 0, 1.0); break;

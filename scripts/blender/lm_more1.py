@@ -200,3 +200,22 @@ def wolf_den():
 which = ARGS[1:]
 for name, fn in (('ember', ember_altar), ('naga', naga_shrine), ('lookout', lookout), ('witch', witch_hut), ('furbolg', furbolg_den), ('web', web_nest), ('beast', beast_bones), ('wolf', wolf_den)):
     if not which or name in which: fn()
+
+def watering_hole():
+    """The plains' watering hole: a still pool in a muddy hollow, reeds and rushes round it, a few boulders, a lone
+    dead tree leaning over it, the ground trampled by herds."""
+    k = Kit('lm_watering_hole', seed=109)
+    k.cyl(4.6, 4.2, 0.12, (0, 0, -0.05), n=16, paint=Paint('#5a4a30', top='#6e5a3a', dark=0.7, blotch=0.4), jitter=0.04)
+    k.disc(3.4, (0, 0, 0.16), n=16, paint=Paint('#3a6a7a', top='#5a8a9a', dark=0.9, blotch=0.15, up=0.0))
+    for i in range(14):
+        a = k.r.random() * math.tau; d = 3.4 + k.r.random() * 1.0
+        for j in range(3):
+            x, y = math.cos(a) * d + k.r.uniform(-0.2, 0.2), math.sin(a) * d + k.r.uniform(-0.2, 0.2)
+            k.tube([(x, y, 0), (x + 0.05, y, 0.6 + k.r.random() * 0.6)], [0.05, 0.01], GRASSY, n=3)
+    for a, r in ((0.6, 0.9), (2.4, 0.7), (4.2, 1.1)): k.rock(r, (math.cos(a) * 4.6, math.sin(a) * 4.6, 0), paint=ROCK)
+    k.tube([(-4.4, 2.0, 0), (-3.8, 1.6, 1.8), (-2.6, 1.0, 3.0), (-1.6, 0.6, 3.4)], [0.35, 0.25, 0.15, 0.04], Paint('#6a5a48', top='#8a7a64', dark=0.5, smooth=True), n=6)
+    k.tube([(-3.8, 1.6, 1.8), (-4.6, 0.6, 2.8)], [0.15, 0.03], Paint('#6a5a48', dark=0.5, smooth=True), n=4)
+    for i in range(5): k.ball(0.18, (k.r.uniform(-4, 4), k.r.uniform(-4.5, -3.6), 0.02), scale=(1.2, 0.8, 0.2), paint=Paint('#3a2e22', dark=0.8))
+    k.export(OUT)
+
+if not which or 'water' in which: watering_hole()
