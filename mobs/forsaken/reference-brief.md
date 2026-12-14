@@ -1,7 +1,7 @@
-# Deathless (Forsaken): reference brief
+# Gravebound (Forsaken): reference brief
 
 The game's own take on Classic WoW's free undead (the Forsaken): risen humans, gaunt and rotting, still in the gear
-they wore in life. In game: **Deathless Warden** (`gravewarden`) and **Deathless Plaguebrewer** (`plaguebrewer`), in
+they wore in life. In game: **Gravebound Warden** (`gravewarden`) and **Gravebound Plaguebrewer** (`plaguebrewer`), in
 the haunted woods. Built by `scripts/blender/forsaken.py` (main branch).
 
 ## Sources opened
@@ -45,7 +45,7 @@ zone), so no new zone.
 6. Brewer: black robe with violet trim, tall collar, lank black hair, glowing green vials and a flask.
 
 ## Silhouette
-Warden: a dark violet pointed hood, a thin ragged pale shawl to a point on the chest, a narrow scale-mail body with bone at the joints, a long tabard and a cleaver-axe. Brewer: a red head-wrap, a long black robe with grey trim, a bright green flask in hand. (Reworked after Steve found the first warden puffy and the first brewer vampire-like: keep cloth thin and ragged, no flared collar or cape.)
+Warden: a big pale hood-and-mantle mass over a narrow mail body, spikes off the shoulders, a long axe. Brewer: a tall
 collar flaring behind the head, a long robe and cloak, a bright green flask in hand. Both stand human-sized (1.85 m),
 a little under the knight.
 
@@ -70,5 +70,10 @@ The humans' own bodies: a Forsaken is a dead human in their old gear, so KayKit'
 Idle, Running_A, Hit_A, Death_A; the warden 1H_Melee_Attack_Chop, the brewer Throw (the flask). All KayKit clips kept.
 
 ## Familiarity and originality
-Anyone reads "undead soldier" and "plague doctor/alchemist" at once. Our own name (Deathless), our own cowl, mantle
+Anyone reads "undead soldier" and "plague doctor/alchemist" at once. Our own name (Gravebound), our own cowl, mantle
 and axe shapes, vials and flask; no Blizzard models, textures or names.
+
+## Third look (2026-12-14, Steve: "the warden looks like an onion"; casters wanted "more apothecary: long robe and hood, dark green")
+- Deathless Warden: the Knight's helm kept, blackened iron with violet trim and crest spikes; iron breastplate; heavy two-plate spiked pauldrons over the lavender shawl; tabard; cleaver-axe.
+- Deathless Plaguebrewer: deep dark-green hood (sphere with a face window, draped to the chest), dark-green robe to the ground, bronze belt with three glowing plague vials, a flask in hand.
+- Renders: gravewarden/turnaround-v3.png, poses-v3.png; plaguebrewer/turnaround-v3.png, poses-v3.png.
