@@ -12,6 +12,9 @@ export const AWAKEN = { range: 9.5, time: 1.5, stagger: 0.45 };
  *  from within `talk` m. */
 export const HEARTH = { cast: 5, pushback: 1, talk: 5 };
 
+/** Quests: a zone offers one only if it holds `supply` × enough of its mobs; `easy`: the share of the count asked below level 6. */
+export const QUEST = { supply: 0.9, easy: 0.5 };
+
 /** How quest offers lean towards what you haven't done lately: a zone or quest's weight is 1 if it isn't among the
  *  last few (`zones`, `quests` long, most recent first), else 1 − (1 − floor) × regrow^rank, so the last one flown to
  *  or taken is still possible, just much less likely, and each step further back counts for less. Weighted at random,
