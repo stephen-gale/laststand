@@ -476,6 +476,18 @@
 - Brief and census: `mobs/boar/reference-brief.md` on the models branch. Extras: the armoured war boar (the
   quilboar's battle boars, already a row) and the plagued boar.
 
+## Scorpids (2026-12-14)
+- **Sandsting Scorpid** (`scripts/blender/scorpid.py`): Quaternius's Easy Enemy spider rig and its five clips kept
+  (renamed `Scorpid_Idle/_Walk/_Attack/_Hit/_Death`), its mesh set aside (`removed-original-parts`). Each leg chain is
+  shrunk toward the ground under its hip (uniformly, so the clips pose it the same, only smaller: walking legs 0.62,
+  the front pair 0.85); the front pair carry the pincers (rigid on their bones, nothing weighted to the IK foot
+  bones). A new tail of six bones (`Tail1..5`, `Sting`) off `Abdomen`, keyed into every clip: sway, cock back and
+  whip the sting over the head at the bite (frame 9 of 18), flinch, droop. Swept parts subdivided once and
+  smooth-shaded; spikes, teeth and arm joints not. About 13,400 triangles, one 1024 px atlas painted in-script
+  (spots, the branching mark) plus `scorpid_glow` eyes. Yellow-leopard and black-and-red atlases
+  (`scorpid-variant-a/b`) on the models branch, unwired. Brief and census: `mobs/scorpid/reference-brief.md` on the
+  models branch. Extra: giant (elite) scorpid.
+
 ## Open items and ideas
 - **Pirate cove**: built (2026-12-14). Its mobs are the Pirate Kit's own characters; they could be rebuilt WoW-style in Blender later.
 - **Demon area:** needs a pack. KayKit Series 5 (about $20, CC0, so allowed in the repo once bought) has a
