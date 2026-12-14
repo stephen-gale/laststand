@@ -268,6 +268,9 @@ const MODELS = {
   drakonid: { src: mob('drakonid'), clips: ['2H_Melee_Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The drakonids' caster, the same script with `caster`: a hood, a tabard and a staff with a burning orb.
   drakonidcaster: { src: mob('drakonidcaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  // The Embervein dwarves (scripts/blender/dwarf.py on KayKit's Barbarian, and dwarf_caster.py on its .blend).
+  ironguard: { src: `${process.env.MOBS ?? 'mobs'}/dwarf/ironguard.glb`, clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  firebinder: { src: `${process.env.MOBS ?? 'mobs'}/dwarf/firebinder.glb`, clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   harpy: { src: mob('harpy'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The pirate cove's naga: KayKit's Knight rebuilt in Blender on a serpent's tail, with fins, shell pauldrons and a
   // trident (scripts/blender/naga.py); the tail sways on bones of its own, keyed into these clips.

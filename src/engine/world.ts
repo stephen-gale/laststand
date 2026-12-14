@@ -233,13 +233,13 @@ const DESERT_TIERS: EnemyType[][][] = [
   [['thornhulk', 'thornhulk', 'prickling', 'prickling'], ['thornhulk', 'bandit', 'bandit', 'bandit', 'bandit'], ['raptor', 'raptor', 'raptor', 'raptor', 'raptor', 'thornhulk'], ['bandit', 'bandit', 'bandit', 'bandit', 'prickling', 'prickling'], ['sandtroll', 'sandtroll', 'sandtroll', 'sandtrollhexer', 'sandtrollhexer']],
 ];
 
-// The dragon peaks: whelps, drakes and cinder golems among the lava, and drakonid broodguards with the drakes further
-// in. (Their harpies moved to the savanna, 2026-12-14.)
+// The dragon peaks: whelps, drakes and cinder golems among the lava, drakonid broodguards with the drakes further
+// in, and Embervein dwarves (ironguards, firebinders among them, a cinder golem at their side further in). (Their harpies moved to the savanna, 2026-12-14.)
 const PEAKS_TIERS: EnemyType[][][] = [
-  [['whelp', 'whelp', 'whelp'], ['golemling', 'golemling', 'golemling', 'golemling'], ['whelp', 'whelp', 'golemling', 'golemling']],
-  [['drake', 'whelp', 'whelp'], ['golemling', 'golemling', 'golemling', 'golemling', 'golemling'], ['whelp', 'whelp', 'whelp', 'whelp']],
-  [['drake', 'whelp', 'whelp', 'whelp'], ['golem', 'golemling', 'golemling', 'golemling'], ['drakonid', 'drakonid', 'drakonidcaster', 'whelp']],
-  [['drake', 'drake', 'whelp', 'whelp'], ['golem', 'golem', 'golemling', 'golemling'], ['drake', 'drakonid', 'drakonid', 'drakonidcaster'], ['drakonid', 'drakonid', 'drakonidcaster', 'drakonidcaster']],
+  [['whelp', 'whelp', 'whelp'], ['golemling', 'golemling', 'golemling', 'golemling'], ['whelp', 'whelp', 'golemling', 'golemling'], ['ironguard', 'ironguard']],
+  [['drake', 'whelp', 'whelp'], ['golemling', 'golemling', 'golemling', 'golemling', 'golemling'], ['whelp', 'whelp', 'whelp', 'whelp'], ['ironguard', 'ironguard', 'firebinder']],
+  [['drake', 'whelp', 'whelp', 'whelp'], ['golem', 'golemling', 'golemling', 'golemling'], ['drakonid', 'drakonid', 'drakonidcaster', 'whelp'], ['ironguard', 'ironguard', 'ironguard', 'firebinder'], ['golem', 'ironguard', 'firebinder']],
+  [['drake', 'drake', 'whelp', 'whelp'], ['golem', 'golem', 'golemling', 'golemling'], ['drake', 'drakonid', 'drakonid', 'drakonidcaster'], ['drakonid', 'drakonid', 'drakonidcaster', 'drakonidcaster'], ['ironguard', 'ironguard', 'firebinder', 'firebinder'], ['golem', 'ironguard', 'ironguard', 'firebinder']],
 ];
 // The haunted woods: ghosts and wraiths among the dead trees, hedge witches, bats and the restless dead, and the
 // gravebound (the free risen dead: wardens with axes, a plaguebrewer or two among the later ones).

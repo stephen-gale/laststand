@@ -41,6 +41,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'gravebound', name: 'Back to the Grave', plural: 'gravebound', types: ['gravewarden', 'plaguebrewer'] },
   { id: 'gnomes', name: 'Cog Breaker', plural: 'leper gnomes', types: ['gnome', 'sparkwright'] },
   { id: 'gnolls', name: 'Pack Breaker', plural: 'gnolls', types: ['gnoll', 'gnollmystic', 'gnollbrute'] },
+  { id: 'dwarves', name: 'Forge Breaker', plural: 'Embervein dwarves', types: ['ironguard', 'firebinder'] },
   { id: 'trolls', name: 'Troll Hunter', plural: 'trolls', types: ['troll', 'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'sandtroll', 'sandtrollhexer'] },
   { id: 'dinosaurs', name: 'Extinction Event', plural: 'dinosaurs', types: ['velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'] },
 ];
