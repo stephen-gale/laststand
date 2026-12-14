@@ -640,6 +640,15 @@
   Ivory (Reef Crawler) and teal (Sand Crawler) atlases (`crab-variant-a/b`) on the models branch, unwired. HEIGHT 0.78.
   Brief and census: `mobs/crab/reference-brief.md` on models. Extras: surf crawler (red, round), giant crab.
 
+## Hippogryphs (2026-12-14)
+- `hippogryph` (Duskplume Hippogryph, Moonwood, HEIGHT 2.9 to the wing tips, flocks of two to four; quests `hippofeathers`
+  and `chiefHippogryphs`; achievements 'beasts'). scripts/blender/hippogryph.py: the dragon kit's rig and five clips
+  (Idle, Run, Bite as a peck, Hit, Death), the vulture's thick feather blades for the wings (primaries on the finger bones),
+  ruff, cape, trouser hems, crest and tail; head lofted at HS 1.25 with brows and beak; antlers lofted cones.
+- Palettes on one layout: hippogryph (sapphire/green), hippogryph-variant-a (Thunderhead), -b (white stagwing): textures on
+  the models branch mobs/hippogryph, unwired (a TINTS entry would wire one).
+- ~15k tris (the feathers): trim the ruff/cape counts or feather sides if performance needs it.
+
 ## Wind serpents (2026-12-14)
 - **Galefang Serpent** and **Elder Skycoil** (both the red canyons') are one model, `scripts/blender/windserpent.py`:
   new geometry on a rig of its own (root, hips, chest, neck_0-2, head, jaw, tail_0-5 down to the hook, wing1-3 each
