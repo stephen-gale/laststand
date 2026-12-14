@@ -441,7 +441,7 @@ the band's bottom up to five above it.
   rebuilt: the cave's rats, bats, mushnubs and spiked oozes; the swamp's frogs, wasps, snakes, bog oozes and mirefins (the
   swamp is the murlocs' alone); the desert's pricklings and thornhulks; the haunted woods' ghosts, wraiths and hedge
   witches; the jungle's tribesmen, shrikebills, armabees, monkrooses and plant-eating dinosaurs (the Vinefang trolls,
-  velociraptors and devilsaurs stay); the snowfields' snowlings, frost raiders and yetis (leper gnomes and grizzlies stay);
+  velociraptors and devilsaurs stay); the snowfields' snowlings and frost raiders (leper gnomes and grizzlies stay; the yetis came back rebuilt);
   the wild plains' bulls and woolhorns (boars and centaurs stay); the pirate cove's pirates, the drowned and the sea
   tentacles (the naga and the Brinecrest Elementals hold it, every other naga camp on the sand, so no shacks are built);
   Moonwood's stags and foxes. Where a description below names them, they're out for now. Quests whose mobs are out
@@ -474,7 +474,7 @@ the band's bottom up to five above it.
 - **The snowfields**: open snow, pine stands and snowy outcrops, under a cold, pale light and a blue-grey haze, walled by snowbound pines, birches and
   snowy rocks (low rocks and bushes on the side facing the camera, rocks and smaller trees at the sides, tall pines and
   big rocks to the north), with the odd snowy bush, rock, stump, fallen log or dead tree, the raiders' crates, barrels,
-  chests and weapon stands, and torches. Snowlings, frost raiders, yetis and leper gnome gangs (spanner-
+  chests and weapon stands, and torches. Rimehorn Yetis in twos and threes (2026-12-14, a lone one at first) and leper gnome gangs (spanner-
   swinging scrappers, then radguards in rad suits and a sparkwright or two, as outside a fallen gnome city in Classic),
   and Highland Grizzlies in pairs and threes (2026-12-14), as the bears of Dun Morogh, Alterac and Winterspring.
 - **The desert**: open sand under a hard sun and a pale dusty haze, walled by sandstone boulders and cacti (low rocks
@@ -950,7 +950,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Thornstripe Tiger | 190 | 13 | 0.75 s | 4 | The jungle's tigers, in pairs and threes: a lean orange cat striped black, white-bellied, prowling low with long sabre fangs and hooked claws; a pouncing bite. Hitting it interrupts it |
 | Wildcrest Gryphon | 280 | 17 | 0.95 s | 5 | The wild plains' gryphons, in pairs and threes (by the highlands' standing stones): eagle before, lion behind, a white shaggy head and great golden beak, brown wings held high in a V; it rears up, wings thrown high, and lunges with beak and talons (a 2 m reach). Can't be interrupted |
 | Highland Grizzly | 260 | 16 | 0.85 s | 5 | The snowfields' bears, in pairs and threes: a great brown grizzly, hump-shouldered, snarling, quick for its bulk; a lunging bite. Hitting it interrupts it |
-| Yeti | 380 | 22 | 1.25 s | 5 | The snowfields' heavy: a slow, crushing punch. Can't be interrupted |
+| Rimehorn Yeti | 380 | 22 | 1.25 s | 5 | The snowfields' heavy, in twos and threes: a hulking white-furred ape with a bare blue face, chest and hands, a white beard, long ridged horns swept out sideways; a slow two-fisted smash. Can't be interrupted |
 | Orc Grunt | 170 | 13 | 0.95 s | 3 | The forest's: hulking green orcs in Horde-red harness, a war axe and a round shield, in warbands with the wolves they keep (the farmstead's squatters later on); an overhead chop (1.6 m). Hitting it interrupts it |
 | Orc Doomcaller | 125 | 15 | 1.05 s | 3 | The orcs' warlocks, one in each warband: a maroon robe, a horned-skull staff with a violet orb; keep about 9 m back and hurl shadow bolts. Hitting it interrupts it |
 | Leper Gnome Scrapper | 80 | 8 | 0.75 s | 2 | The snowfields': small, sickly green gnomes in goggles, in gangs; quick and frail, an oversized spanner brought down overhead (1.3 m). Hitting it interrupts it |

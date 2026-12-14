@@ -225,13 +225,13 @@ const CRYPT_TIERS: EnemyType[][][] = [
   [['brute', 'minion', 'minion', 'archer'], ['ghoul', 'ghoul', 'skelmage', 'skelmage'], ['archer', 'archer', 'archer', 'brute'], ['minion', 'minion', 'minion', 'archer', 'skelmage'], ['ghoul', 'ghoul', 'ghoul', 'ghoul', 'ghoul'], ['brute', 'ghoul', 'ghoul', 'ghoul']],
   [['brute', 'brute', 'skelmage'], ['ghoul', 'ghoul', 'archer', 'skelmage', 'brute'], ['skelmage', 'skelmage', 'archer', 'archer'], ['brute', 'ghoul', 'ghoul', 'ghoul'], ['ghoul', 'ghoul', 'ghoul', 'ghoul', 'ghoul', 'brute']],
 ];
-// The snowfields: snowling swarms, frost raiders' war parties, yetis, leper gnome gangs (spanner-
-// swinging scrappers, then radguards in rad suits and a sparkwright or two), and grizzlies in pairs and threes.
+// The snowfields: leper gnome gangs (spanner-swinging scrappers, then radguards in rad suits and a sparkwright or two),
+// grizzlies in pairs and threes, and Rimehorn Yetis in twos and threes (a lone one at first).
 const SNOW_TIERS: EnemyType[][][] = [
-  [['gnome', 'gnome', 'gnome'], ['bear', 'bear'], ['gnome', 'gnome', 'gnome', 'gnome'], ['gnome', 'gnome', 'sparkwright'], ['bear', 'bear']],
-  [['gnome', 'gnome', 'radguard', 'sparkwright'], ['bear', 'bear'], ['gnome', 'gnome', 'gnome', 'gnome'], ['gnome', 'gnome', 'gnome', 'sparkwright'], ['bear', 'bear', 'bear'], ['gnome', 'gnome', 'radguard']],
-  [['gnome', 'gnome', 'radguard', 'sparkwright', 'sparkwright'], ['bear', 'bear', 'bear'], ['gnome', 'gnome', 'gnome', 'gnome', 'radguard'], ['radguard', 'radguard', 'gnome', 'gnome'], ['bear', 'bear', 'bear'], ['gnome', 'gnome', 'gnome', 'sparkwright', 'sparkwright']],
-  [['gnome', 'gnome', 'radguard', 'radguard', 'sparkwright', 'sparkwright'], ['bear', 'bear', 'bear'], ['bear', 'bear', 'bear', 'bear'], ['gnome', 'gnome', 'gnome', 'gnome', 'gnome', 'radguard'], ['radguard', 'radguard', 'radguard', 'sparkwright'], ['gnome', 'gnome', 'gnome', 'gnome', 'sparkwright', 'sparkwright']],
+  [['gnome', 'gnome', 'gnome'], ['bear', 'bear'], ['yeti'], ['gnome', 'gnome', 'gnome', 'gnome'], ['gnome', 'gnome', 'sparkwright'], ['yeti', 'yeti'], ['bear', 'bear']],
+  [['gnome', 'gnome', 'radguard', 'sparkwright'], ['bear', 'bear'], ['yeti', 'yeti'], ['yeti', 'yeti'], ['gnome', 'gnome', 'gnome', 'gnome'], ['gnome', 'gnome', 'gnome', 'sparkwright'], ['bear', 'bear', 'bear'], ['gnome', 'gnome', 'radguard']],
+  [['gnome', 'gnome', 'radguard', 'sparkwright', 'sparkwright'], ['bear', 'bear', 'bear'], ['yeti', 'yeti', 'yeti'], ['yeti', 'yeti'], ['gnome', 'gnome', 'gnome', 'gnome', 'radguard'], ['radguard', 'radguard', 'gnome', 'gnome'], ['bear', 'bear', 'bear'], ['gnome', 'gnome', 'gnome', 'sparkwright', 'sparkwright']],
+  [['gnome', 'gnome', 'radguard', 'radguard', 'sparkwright', 'sparkwright'], ['bear', 'bear', 'bear'], ['yeti', 'yeti', 'yeti'], ['yeti', 'yeti', 'yeti'], ['bear', 'bear', 'bear', 'bear'], ['gnome', 'gnome', 'gnome', 'gnome', 'gnome', 'radguard'], ['radguard', 'radguard', 'radguard', 'sparkwright'], ['gnome', 'gnome', 'gnome', 'gnome', 'sparkwright', 'sparkwright']],
 ];
 // The desert: vulture flocks (rocs among them further in), bandit gangs, pricklings among the cacti, thornhulks, Dustmane troll
 // war parties (headhunters with a hexer or two), and Sandsting Scorpids in twos, threes and fours; Sandgale air elementals in twos and threes from the second tier on.

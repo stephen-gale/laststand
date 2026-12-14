@@ -270,7 +270,8 @@ const MODELS = {
   // The warrior's horse (the animals pack's), mounted after a few seconds' running.
   horse: { src: animal('Horse'), clips: ['Idle', 'Walk', 'Gallop'] },
   raider: { src: raw('char__Viking_Male.gltf'), clips: ['Idle', 'Run', 'SwordSlash', 'RecieveHit', 'Death'] },
-  yeti: { src: raw('big__Yeti.gltf'), clips: ['Idle', 'Walk', 'Punch', 'HitReact', 'Death'] },
+  // The Rimehorn Yeti: a new smooth body on KayKit's Barbarian rig, every clip kept (scripts/blender/yeti.py).
+  yeti: { src: mob('yeti'), clips: ['Idle', 'Walking_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // Each area's boss (from Ultimate Monsters): the cave's Sporeking, the swamp's Bog Tyrant, the desert's Sand Reaver and
   // the snowfields' Rime Fiend. (The forest's Chieftain and the crypt's Lich are the skeleton warrior and mage, grown.)
   sporeking: { src: raw('big__MushroomKing.gltf'), clips: ['Idle', 'Walk', 'Weapon', 'HitReact', 'Death'] },

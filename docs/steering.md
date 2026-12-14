@@ -707,3 +707,15 @@
   branch, unwired. About 11k / 13.4k triangles, one 512 atlas each.
 - Types `makrura` and `makrurabrute` in the pirate cove (every tier), HEIGHT 2.0 / 2.35; attack Dualwield Chop (both
   claws). Brief and census (27 wiki images): `mobs/makrura/reference-brief.md` on the models branch.
+
+## Yetis (2026-12-14)
+- **Rimehorn Yeti** (`scripts/blender/yeti.py <KayKit Adventurers dir> <out>`): KayKit's Barbarian rig and all 76 clips
+  kept, his meshes set aside; a new body from metaballs round the T-pose bones (worgen.py's way): a barrel chest and pot
+  belly, a hump and traps rising beside a low-set head, thick arms and big hands, short legs on great flat feet, shaggy
+  locks off the forearms, shoulders, flanks and shins; a belly tuft joined into the body before bone heat (so it moves
+  with it). Head, jaw (open 42°), mouth and ruff/beard are separate smooth meshes rigid on `head`; horns, teeth, tusks,
+  eye sockets, eyes and claws are kit parts. Where the bare blue skin shows is worked out in the upright build and kept as
+  a vertex attribute through the posing, then baked with the rest, so the face is painted with the body.
+- A light stoop and long arms/short legs baked into the rest (worgen.py's stretch). About 14,200 triangles, one 512 px
+  atlas, one material. In game: `yeti` (HEIGHT 2.8), attack `2H_Melee_Attack_Chop` (a two-fisted smash), walks with
+  `Walking_A`. Ice Thistle (violet) and Feral Scar (green) atlases `yeti-variant-a/b` on the models branch, unwired.
