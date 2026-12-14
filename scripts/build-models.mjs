@@ -187,7 +187,9 @@ const MODELS = {
   // The harvest golems (scripts/blender/harvestgolem.py, both from one build): the Thresher and the Scarewatch.
   harvestgolem: { src: mob('harvestgolem'), clips: ['Idle', 'Walking_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   harvestwatcher: { src: `${process.env.MOBS ?? 'mobs'}/harvestgolem/harvestwatcher.glb`, clips: ['Idle', 'Walking_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
-  tiger: { src: mob('bigcat'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['panther'] },
+  // The wild plains' maned Sunhide Lion: the big cat with a mane and a tail tuft (scripts/blender/lion.py on bigcat.blend).
+  lion: { src: mob('lion'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
+  tiger: { src: mob('bigcat'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['panther', 'lioness'] },
   bear: { src: mob('bear'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   wolf: { src: mob('wolf'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['wolf-canyon'] },
   // The cave's vermin.
@@ -198,7 +200,9 @@ const MODELS = {
   // high, tall cupped ears, a pug snout and a gaping mouth of fangs, a dark mane; its pallid palette (bat-pallid)
   // swapped in for the pale nightwings (TINTS).
   bat: { src: mob('bat'), clips: ['Idle', 'Fly', 'Bite', 'Hit', 'Death'], tints: ['bat-pallid'] },
-  snake: { src: easy('Snake'), clips: ['Snake_Idle', 'Snake_Walk', 'Snake_Attack', 'Snake_Jump'] },
+  // The snakes: bodies, rigs and clips of their own (scripts/blender/serpent.py adder|serpent).
+  snake: { src: mob('adder'), clips: ['Adder_Idle', 'Adder_Slither', 'Adder_Strike', 'Adder_Hit', 'Adder_Death'] },
+  serpent: { src: mob('serpent'), clips: ['Serpent_Idle', 'Serpent_Slither', 'Serpent_Strike', 'Serpent_Hit', 'Serpent_Death'] },
   frog: { src: easy('Frog'), clips: ['Frog_Idle', 'Frog_Jump', 'Frog_Attack', 'Frog_Death'] },
   // The spiders, on Quaternius's Easy Enemy spider rig (scripts/blender/spider.py): the Shadeweb Widow and the Thornleg Lurker.
   // The basilisk: a new six-legged body, neck, jaw and tail on the spider rig (scripts/blender/basilisk.py).
@@ -213,6 +217,10 @@ const MODELS = {
   // The scorpid: a new body and tail on the spider rig (scripts/blender/scorpid.py).
   // The crocolisk: a body, rig and clips of its own (scripts/blender/crocolisk.py, on the dragon kit).
   crocolisk: { src: mob('crocolisk'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  // The silithids: new bodies on the spider rig (scripts/blender/silithid.py drone|reaver) and the wasp rig (silithid_wasp.py).
+  silithid: { src: mob('silithid'), clips: ['Silithid_Idle', 'Silithid_Walk', 'Silithid_Attack', 'Silithid_Hit', 'Silithid_Death'] },
+  silithidreaver: { src: mob('silithidreaver'), clips: ['Reaver_Idle', 'Reaver_Walk', 'Reaver_Attack', 'Reaver_Hit', 'Reaver_Death'] },
+  silithidwasp: { src: mob('silithidwasp'), clips: ['Stinger_Fly', 'Stinger_Attack', 'Stinger_Hit', 'Stinger_Death'] },
   scorpid: { src: mob('scorpid'), clips: ['Scorpid_Idle', 'Scorpid_Walk', 'Scorpid_Attack', 'Scorpid_Hit', 'Scorpid_Death'] },
   spider: { src: `${process.env.MOBS ?? 'mobs'}/spider/spider.glb`, clips: ['Spider_Idle', 'Spider_Walk', 'Spider_Attack', 'Spider_Jump', 'Spider_Death'] },
   spiderlurker: { src: `${process.env.MOBS ?? 'mobs'}/spider/spiderlurker.glb`, clips: ['Spider_Idle', 'Spider_Walk', 'Spider_Attack', 'Spider_Jump', 'Spider_Death'] },
@@ -263,6 +271,8 @@ const MODELS = {
   // The red canyons' wind serpents (scripts/blender/windserpent.py): an upright winged serpent on a rig of its own, a
   // crowned head, wings of big scale-feathers; the elders' lilac palette (windserpent-cloud) swapped in (TINTS).
   windserpent: { src: mob('windserpent'), clips: ['Idle', 'Fly', 'Bite', 'Breath', 'Hit', 'Death'], tints: ['windserpent-cloud'] },
+  // The red canyons' chimaeras (scripts/blender/chimaera.py): two heads, a black mane, broad gold wings, a rig of its own.
+  chimaera: { src: mob('chimaera'), clips: ['Idle', 'Fly', 'Bite', 'Hit', 'Death'] },
   vulture: { src: mob('vulture'), clips: ['Idle', 'Fly', 'Rake', 'Hit', 'Death'], tints: ['vulture-roc'] },
   raptor: { src: mob('raptor'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'], tints: ['raptor-jungle'] },
   // The jungle's devilsaur (scripts/blender/devilsaur.py): Quaternius's T-rex reared up and rebuilt the old world's

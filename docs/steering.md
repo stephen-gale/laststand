@@ -787,6 +787,62 @@
 - Wild plains camps, quests Rusted Cogs + Scrap the Scarecrows, achievements family 'golems'. A Westfall-style
   farmstead landmark would suit them (not built).
 
+## Silithids (2026-12-14)
+- **Sandhive Drone** and **Sandhive Reaver** (`scripts/blender/silithid.py <Spider.glb> <out> drone|reaver`): Quaternius's
+  Easy Enemy spider rig and its five clips kept (renamed `Silithid_*` / `Reaver_*`: Idle, Walk, Attack, Hit (the
+  spider's Jump), Death), its mesh set aside. Leg chains shrunk toward the ground (0.78-0.82) as the scorpid's. The
+  drone's eight legs are leaf-shaped chitin plates (`leaf` in `bugkit.py`: pointed at both ends, spurred past each
+  joint, serrated); the reaver's front pair are re-posed in the rest (posed, then `pose.armature_apply`) so its scythes
+  stand raised, its six other legs thin dark spears under spiked thighs, a humped shell of two wing covers. About
+  16,000-17,000 triangles each (over the normal budget, like the scorpid's 13,400: trim later if it shows).
+- **Sandhive Stinger** (`scripts/blender/silithid_wasp.py <Wasp.glb> <out>`): Quaternius's Easy Enemy wasp rig, turned
+  to face -Y, its three clips kept (`Stinger_Fly/_Attack/_Death`) and `Stinger_Hit` made from the flight's first 12
+  frames with the body thrown back. Four wings on the two wing bones. About 8,700 triangles.
+- Shared helpers `scripts/blender/bugkit.py` (atlas painter with tiger stripes and spots, sweeps, leaves, spikes).
+  Each writes a 1024 px atlas plus a `_glow` eye material and two variant atlases (other hives' colours: copper and
+  plum drones; yellow and copper reavers; crimson and gold stingers) on the models branch, unwired. Sources, renders,
+  brief and census table: `mobs/silithid/` on models. Extras on the mob list: tunneler beetle (Qiraji royalty share
+  it), creeper, grub/scarab swarm. The desert's boss is still the old Sand Reaver (off); a silithid hive lord would suit.
+
+## Chimaeras (2026-12-14)
+- **Cliffwing Chimaera** (`scripts/blender/chimaera.py`): new geometry on a rig of its own (no pack has a winged or
+  two-headed quadruped), using the dragon kit's loft, wing, weighting, baking and keying helpers, as the vulture does.
+  Built as it hovers (the body high, the legs hanging); bones root, hips, chest, `tail_0..5`, and per side `neck0/neck1/
+  head/jaw`, legs and a wing (`wing1/wing2/finger0..3`). Heads built life size and drawn 1.3x about the neck's end (HS).
+  Clips Idle (two slow beats, the heads looking about apart), Fly, Bite (rear back, both heads lunge, the left a beat
+  ahead, impact 55%), Hit, Death (drops onto its belly, legs splayed, tail lifted to lie along the ground).
+  About 17,500 triangles (over the elite budget: trim the trunk and mane rings if it costs), one 512 px atlas painted in
+  numpy (membrane cells by a Voronoi on the wing's position, the ragged edge and holes), `chimaera_glow` eyes. Feralas
+  green and Chillwind blue atlases (`chimaera-variant-a/b`) on the models branch, unwired. Brief and census:
+  `mobs/chimaera/reference-brief.md` on the models branch. Extras: matriarch, chimaerok.
+
+## Lions (2026-12-14)
+
+The wild plains' Sunhide prides. Both forms are the shared big cat (scripts/blender/bigcat.py, the tiger thread's body):
+the Sunhide Huntress is its 'lioness' palette drawn as a tint of the tiger (public/models/lioness.webp); the Sunhide Lion
+is scripts/blender/lion.py, run on bigcat's output: bigcat.blend in the 'lion' palette plus a smooth dark ruff round the
+neck, crown, throat and chest, about 150 chunky pointed locks grown out of it (framing the face, sweeping back, a crest
+along the spine), and a tuft on the tail, all in a second material (lion_mane, a 256 px gradient). Rebuild the lion after
+any change to bigcat.py. Reference census and brief: models branch mobs/lion. Extras: black, white and blue-green coats.
+
+## Serpents and adders (2026-12-14)
+- `scripts/blender/serpent.py <out> serpent|adder`: new geometry on a rig of its own (no pack has a usable snake: the
+  Quaternius snake is a chibi with four body bones and no death clip), with the dragon kit's weighting, baking and
+  keying helpers. One tube from the tail's tip to the snout, its sections framed so the dorsal side stays up (to the back
+  where the body rears); the skull is the same tube (flat crown, jowls, brows swelling out of it; the vertices round
+  each section bunched at 45 and 135 degrees so the brows and lips are crisp), so the face is painted with the body. A
+  hinged jaw with fangs and a forked tongue; own eyes (a glowing ball with a black slit, `<kind>_glow` + `<kind>_pupil`).
+- Rig: root; `body_0..` up from where the body leaves the ground to the skull; `tail_0..` back to the tip, hung off
+  the root (so the body can rear or topple without lifting it); `head`, `jaw`. Weights by distance along the body.
+  Clips keyed in the script: `<Kind>_Idle`, `_Slither`, `_Strike`, `_Hit`, `_Death`.
+- Serpent: the hood is the body's sections widened and flattened (front a little hollow), a ribbon of frill round
+  each edge scalloped between dark spines, a crest of spikes behind the head, fins down the tail. About 14,700
+  triangles (elite range; trim later). HEIGHT 2.6. Adder: king-snake rings, a broad viper's head, a rattle-knobbed
+  tail; about 8,800 triangles; HEIGHT 0.62 (about 3 m long). One 1024 px atlas each.
+- Types: `serpent` (Bogscale Serpent) and `snake` (Bogscale Adder, the Mire Snake's id), swamp only. Palette variants
+  (serpent: Deviate lilac, Razzashi blue-black; adder: emerald boa, white python) are textures on the models branch,
+  unwired. Brief and census: `mobs/serpent/reference-brief.md` on models. Extras: spitting cobra, python.
+
 ## Mountain giants (2026-12-14)
 - **Rimrock Giant** (type `giant`, `scripts/blender/giant.py` on `elemkit.py`): KayKit Barbarian rig (arms widened and
   lengthened as the elementals'), spine and chest bent forward and the head tipped back, applied as the rest pose so

@@ -78,5 +78,5 @@ if POSES:
             if hasattr(rig.animation_data, 'action_slot') and act.slots: rig.animation_data.action_slot = act.slots[0]
             s.frame_set(int(float(fr)))
             l2, h2 = bounds()
-            shot(fs, 30, Vector((min(lo.x, l2.x), min(lo.y, l2.y), min(lo.z, l2.z))), Vector((max(hi.x, h2.x), max(hi.y, h2.y), max(hi.z, h2.z))), dark)
+            shot(fs, float(os.environ.get('YAW', 30)), Vector((min(lo.x, l2.x), min(lo.y, l2.y), min(lo.z, l2.z))), Vector((max(hi.x, h2.x), max(hi.y, h2.y), max(hi.z, h2.z))), dark)
         strip('poses_dark' if dark else 'poses', fs)
