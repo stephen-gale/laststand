@@ -66,7 +66,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   brambleden: { r: 8, back: 6.5, mobs: ['quilboar', 'earthcaller'] },
   eggclutch: { r: 7, back: 5.5, mobs: ['whelp', 'drake'] },
   dwarfgate: { r: 9, back: 7, mobs: ['ironguard', 'firebinder'] },
-  jetty: { r: 8, back: 6, mobs: ['corsair', 'gunner'], wet: true },
+  jetty: { r: 8, back: 6, mobs: ['crab', 'corsair', 'gunner'], wet: true },
   treasure: { r: 7, back: 5.5, mobs: ['drowned', 'corsair'] },
   barn: { r: 9, back: 7, mobs: ['zombie'] },
   wraithstones: { r: 7.5, back: 6, mobs: ['wraith', 'ghost'] },
