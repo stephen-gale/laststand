@@ -538,7 +538,7 @@ def bend(bone, deg):
     M = rig.data.bones[bone].matrix_local.to_3x3()
     R = Matrix.Rotation(math.radians(deg), 3, 'X')
     rig.pose.bones[bone].rotation_quaternion = (M.inverted() @ R @ M).to_quaternion()
-bend('spine', 32); bend('chest', 30); bend('head', -58)
+bend('spine', 40); bend('chest', 38); bend('head', -78)
 bpy.context.view_layer.update()
 mine = lambda: [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Murloc')]
 for ob in mine():

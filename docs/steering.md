@@ -152,8 +152,9 @@
   yellow fins) and variant-b (violet) textures are written beside it.
 - **The Murloc Tideseer** (`scripts/blender/murloc_caster.py`, run on `murloc.blend`): variant-a's colours, a
   driftwood staff with an open clam and a glowing pearl (`murloc_glow`), shell necklace; `waterbolt` shots.
-- Reference brief: `mobs/murloc/reference-brief.md` on the models branch. Still to do: the netter (nets that root)
-  and a murloc king/elite.
+- Reference brief: `mobs/murloc/reference-brief.md` on the models branch. Variant census (57 wiki images, 8 tribes): still to do
+  the netter (nets that root), oracle (healer), hunter (throws spears, pet crab), nightcrawler (poison, backstab) and
+  a king/elite. Heads sit low: spine 40°, chest 38°, head −78° (Steve: "their heads should be lower").
 
 ## Gnoll (2026-12-14)
 - **The Gnoll Scavenger** (`scripts/blender/gnoll.py`): KayKit's Barbarian (his strap, big buckled belt and bracers
