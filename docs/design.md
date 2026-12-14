@@ -90,6 +90,7 @@ Charge and Overpower are WoW's ability names; rename them if this follows the he
 ## Decisions
 | Date | Decision |
 |---|---|
+| 2026-12-14 | A quest names its zone by kind ("Dragon Peaks"), not its made-up name, which means nothing to a player till they've been there |
 | 2026-12-14 | Target-frame names as WoW's: red for hostile mobs, yellow for gentle wild animals |
 | 2026-12-14 | Gentle wild animals (foxes, stags, woolhorns) don't attack unless attacked: they ignore you until you hit one of their camp. Aggressive ones (wolves, bulls, and bears when they come) still attack unprovoked |
 | 2026-12-14 | **Zones** instead of one crowded map: each biome is its own zone, as big as the forest (7 × 6 chunks, 448 × 384 m; the forest shrinks to that from 10 × 8 now the areas are gone from it), feeling open-world in its own right rather than mini biomes in the middle of a forest. Gloomwood (the forest) keeps the town. A **flight master** in town (a gold wing over his head) lists the other zones; pick one and you land at its flight point, where another flight master flies you on or home (the Hearthstone also brings you home). Only the zone you're in is loaded. **Quests are the reason to go**: each names its zone, and only kills there count. The pirate cove will be a zone of its own |
