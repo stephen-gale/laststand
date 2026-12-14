@@ -501,12 +501,47 @@ blade_geo(loin, S_LOIN, (0, 0.2, 0.66), V(0, 0.08, -1), V(1, 0, 0), 0.36, 0.3, t
           profile=(1.0, 1.0, 0.95, 0.85, 0.6))
 loin.build()
 
-# Claws: three on each big hand, curled from the knuckles; two on each foot's two big toes.
-claws = Part('Troll_Claws_L')
+# Hands: KayKit's round mitts cut away (every face that follows the hand bone), and a troll's hand built in their
+# place: a broad, flat palm, three long thick fingers curled into a loose grip with a claw on each, and a thumb across
+# the front, so they read as big clawed hands, not balls. (Measured from the mitt: HAND_DBG prints its extent.)
+import bmesh as _bm
 HL0, HL1 = bone_head('hand.l'), bone_tail('hand.l')
-for dz in (-0.05, 0.0, 0.05):
-    p0 = HL1 + V(0.0, -0.05, dz)
-    tube(claws, S_CLAW, [tuple(p0), tuple(p0 + V(0.06, -0.04, -0.01)), tuple(p0 + V(0.09, -0.1, -0.03))], [0.022, 0.016, 0.0], {'hand.l': 1.0}, sides=5)
+for side in ('Left', 'Right'):
+    ob = bpy.data.objects[f'Troll_Arm{side}']; me = ob.data
+    names = {g.index: g.name for g in ob.vertex_groups}
+    if os.environ.get('HAND_DBG') and side == 'Left':
+        hv = [ob.matrix_world @ v.co for v in me.vertices if any(names[g.group].startswith('hand') and g.weight > 0.5 for g in v.groups)]
+        print('HAND extent', [round(min(p[i] for p in hv), 3) for i in range(3)], [round(max(p[i] for p in hv), 3) for i in range(3)])
+    bm = _bm.new(); bm.from_mesh(me); dl = bm.verts.layers.deform.active
+    cut = []
+    for f in bm.faces:
+        tot = {}
+        for v in f.verts:
+            for gi, w in v[dl].items(): tot[names[gi]] = tot.get(names[gi], 0) + w
+        if tot and max(tot, key=tot.get).startswith('hand'): cut.append(f)
+    _bm.ops.delete(bm, geom=cut, context='FACES'); bm.to_mesh(me); bm.free()
+hand = Part('Troll_Hand_L')
+HB_L = {'hand.l': 1.0}
+W0 = HL0 + V(-0.03, 0, 0)  # (the wrist, inside the bracer's cuff)
+# the palm: a thick, broad slab from the wrist out, wider than the wrist, flat top to bottom
+tube(hand, S_HAND, [tuple(W0), tuple(W0 + V(0.06, 0, 0)), tuple(W0 + V(0.13, 0, -0.005)), tuple(W0 + V(0.17, 0, -0.01))], [0.055, 0.075, 0.085, 0.07], HB_L, sides=8, flat=0.55)
+# three fingers out from the knuckles, curling down and back into a loose fist, a claw on each
+for k, dy in enumerate((-0.055, 0.0, 0.055)):
+    L = 1.0 if k == 1 else 0.9
+    k0 = W0 + V(0.16, dy, -0.005)
+    pts = [k0, k0 + V(0.07 * L, dy * 0.15, -0.015), k0 + V(0.11 * L, dy * 0.2, -0.07), k0 + V(0.08 * L, dy * 0.2, -0.13)]
+    tube(hand, S_HAND, [tuple(p) for p in pts], [0.032, 0.03, 0.027, 0.024], HB_L, sides=6)
+    c0 = pts[-1]
+    tube(hand, S_CLAW, [tuple(c0 + V(0.01, 0, 0)), tuple(c0 + V(-0.03, 0, -0.04)), tuple(c0 + V(-0.08, 0, -0.05))], [0.021, 0.015, 0.0], HB_L, sides=5)
+# the thumb: from the palm's front edge, forward and in, across the fingers
+t0 = W0 + V(0.05, -0.06, -0.01)
+tpts = [t0, t0 + V(0.05, -0.05, -0.03), t0 + V(0.1, -0.05, -0.07)]
+tube(hand, S_HAND, [tuple(p) for p in tpts], [0.032, 0.028, 0.024], HB_L, sides=6)
+tube(hand, S_CLAW, [tuple(tpts[-1] + V(0.01, 0, 0)), tuple(tpts[-1] + V(0.03, 0.02, -0.04)), tuple(tpts[-1] + V(0.03, 0.05, -0.07))], [0.019, 0.013, 0.0], HB_L, sides=5)
+hand.verts = [W0 + (p - W0) * 1.3 for p in hand.verts]  # (big hands: a troll's are huge)
+hand.build(smooth=True); hand.build(mirror=True, smooth=True)
+# Claws on each foot's two big toes.
+claws = Part('Troll_Claws_L')
 TOE = bone_tail('toes.l')
 for dx in (-0.045, 0.045):
     p0 = V(TOE.x + dx, TOE.y + 0.02, 0.05)
