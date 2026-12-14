@@ -147,7 +147,7 @@ export const talentFx = (t: Talents, cls: ClassId = 'knight'): Effects =>
   addFx(...Object.entries(t).map(([id, r]) => { const d = talent(id, cls); return d ? Object.fromEntries(Object.entries(d.fx).map(([k, v]) => [k, v * r])) : {}; }));
 
 /** What the character brings into a run: level, XP, talents and gear's effects. */
-export interface Build { level: number; xp: number; difficulty?: number; rageAbility?: RageAbility; talents?: Talents; kit?: Kit; style?: Style; cls?: ClassId }
+export interface Build { level: number; xp: number; difficulty?: number; recent?: Recent; rageAbility?: RageAbility; talents?: Talents; kit?: Kit; style?: Style; cls?: ClassId }
 
 /** XP for each kill, and how much each character level takes. */
 export const XP: Record<EnemyType, number> = { goblin: 2, minion: 2, brute: 5, chieftain: 60, archer: 2, skelmage: 3, guard: 10, wolf: 2, hobgoblin: 5, rat: 1, spider: 4, wasp: 2, snake: 4, frog: 1, zombie: 3, bandit: 2, woodbandit: 2, ogre: 10, bat: 1, prickling: 1, thornhulk: 5, snowling: 1, icewolf: 2, raider: 2, yeti: 5, sporeking: 60, lich: 60, bogtyrant: 60, sandreaver: 60, rimefiend: 60, orc: 3, stag: 4, fox: 1, raptor: 2, ooze: 1, spikeooze: 2, mushnub: 1, mushbrute: 5, mirefin: 2, ghost: 2, wraith: 4, whelp: 3, drake: 5, golemling: 2, golem: 5, witch: 3, bull: 5, strider: 2, armabee: 2, tribal: 2, monkroose: 5, birb: 1, wyrm: 60, hag: 60, thunderhoof: 60, witchdoctor: 60, harpy: 2, velociraptor: 2, trex: 8, triceratops: 5, stegosaurus: 5, parasaurolophus: 2, apatosaurus: 10, corsair: 2, finback: 2, jawbrute: 5, drowned: 2, gunner: 3, tentacle: 4, redgale: 60, naga: 3, kobold: 2, rockcaller: 3, nagacaster: 3, harpycaster: 3 }; // (little: the quest gives most of a run's XP)
@@ -293,6 +293,15 @@ export const QUESTS: QuestDef[] = [
 /** How many of a quest's mobs a map needs before it can be given (× need / chance; under 1 as cleared camps come
  *  back). (The arrow at the screen edge always points to the nearest of them.) */
 export const QUEST = { supply: 0.9, easy: 0.5 }; // easy: the share of a quest's count asked on Run I
+/** The zones flown to and quests taken lately, most recent first (kept with the character). */
+export interface Recent { zones: Ground[]; quests: QuestId[] }
+/** How quest offers lean towards what you haven't done lately: a zone or quest's weight is 1 if it isn't among the
+ *  last few (`zones`, `quests` long, most recent first), else 1 − (1 − floor) × regrow^rank, so the last one flown to
+ *  or taken is still possible, just much less likely, and each step further back counts for less. Weighted at random,
+ *  never a round: what comes next can't be read off what came before. */
+export const FRESH = { zones: 5, quests: 8, zoneFloor: 0.15, questFloor: 0.1, regrow: 0.6 };
+/** The weight of something `rank` places back among the recent (−1: not among them). */
+export const freshness = (rank: number, floor: number) => rank < 0 ? 1 : 1 - (1 - floor) * FRESH.regrow ** rank;
 
 /** Shrines: walk up to one for a buff that lasts `kills` kills (no timer: time limits add stress). Each is used once. */
 export type ShrineKind = 'power' | 'frenzy' | 'warding' | 'storm';

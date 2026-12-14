@@ -5,7 +5,7 @@ import {
   ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, ATTACKERS, AWAKEN, CAMP, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
 } from './tuning';
 import type { Enemy, GameEvent, HitKind, Input, Player, Shot, State, Vec } from './types';
-import { DIFFICULTY, EASY, NORMAL, mobBase, MAX_LEVEL, QUEST, QUESTS, SHRINE, XP, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
+import { FRESH, freshness, type Recent, DIFFICULTY, EASY, NORMAL, mobBase, MAX_LEVEL, QUEST, QUESTS, SHRINE, XP, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
 import { LOOT, gearFxOf, kitOf, rollItem, stylesOf } from './loot';
 import { along, route } from './nav';
 import { GIVER_SPOTS, inTown } from './town';
@@ -41,7 +41,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   const s: State = { tick: 0, seed, worldSeed, townSeed: runSeed(worldSeed), shots: [], phase: 'fight', player: newPlayer(z.start), enemies: [], nextId: 1,
     camps: z.camps.map(c => ({ id: c.id, status: 'dormant', timer: 0 })),
     level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, loot: [], found: [],
-    kills: 0, killsBy: {}, givers: [], quests: 0, boss: null,
+    kills: 0, killsBy: {}, givers: [], quests: 0, boss: null, recent: { zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests) },
     shrines: z.shrines.map(sh => ({ id: sh.id, kind: sh.kind, used: false })), buff: null, zapT: 0, place: z.kind === 'town' ? 'town' : null };
   s.player.hp = s.player.maxHp = mods(s).maxHp;
   // (The first quests from numbers of their own, so the run's own come out as they would.)
@@ -67,11 +67,25 @@ function pickQuest(s: State, not: QuestId[], first = false, home = false): { que
   const where = (q: typeof QUESTS[number]) => q.kind === 'boss' ? (kinds.includes(q.ground!) ? [q.ground!] : []) : kinds.filter((_, n) => mobs[n].filter(e => q.from.includes(e)).length >= q.need / q.chance * QUEST.supply);
   let can = QUESTS.filter(q => !held.includes(q.id) && where(q).length && (q.kind !== 'boss' || !first && !bossHeld));
   if (!can.length) can = QUESTS.filter(q => q.kind !== 'boss' && !held.includes(q.id) && where(q).length);
+  // Weighted at random towards zones not flown to lately and quests not taken lately (FRESH): a quest by how fresh it
+  // is times how fresh its zones are on average, then one of its zones by how fresh each is.
+  const zw = (k: ZoneKind) => freshness(s.recent.zones.indexOf(k as Recent['zones'][number]), FRESH.zoneFloor);
+  const qw = can.map(q => { const ws = where(q); return freshness(s.recent.quests.indexOf(q.id), FRESH.questFloor) * ws.reduce((a, k) => a + zw(k), 0) / ws.length; });
   let r: number; [r, s.seed] = rand(s.seed);
-  const q = can[Math.floor(r * can.length)], ws = where(q);
+  const q = can[pickWeighted(qw, r)], ws = where(q);
   [r, s.seed] = rand(s.seed);
-  return { quest: q.id, where: ws[Math.floor(r * ws.length)] ?? 'forest' };
+  return { quest: q.id, where: ws[pickWeighted(ws.map(zw), r)] ?? 'forest' };
 }
+
+/** Which of some weights a roll `r` (0..1) lands on. */
+function pickWeighted(w: number[], r: number) {
+  let t = r * w.reduce((a, b) => a + b, 0);
+  for (let k = 0; k < w.length; k++) if ((t -= w[k]) < 0) return k;
+  return w.length - 1;
+}
+
+/** Something just done goes to the front of its recent list (once), the list kept to `max`. */
+const remember = <T>(l: T[], x: T, max: number) => { const k = l.indexOf(x); if (k >= 0) l.splice(k, 1); l.unshift(x); l.length = Math.min(l.length, max); };
 
 /** Where a quest giver stands (in the town, in the forest). */
 export const giverAt = (s: State, k: number): Vec => townOf(s).givers[s.givers[k].at ?? k];
@@ -80,7 +94,7 @@ export const giverAt = (s: State, k: number): Vec => townOf(s).givers[s.givers[k
 function talk(s: State, k: number, ev: GameEvent[]) {
   const g = s.givers[k], at = g && giverAt(s, k);
   if (!g || !at || hereKind(s) !== 'town' || len(sub(at, s.player.pos)) > HEARTH.talk) return;
-  if (g.status === 'offer') { g.status = 'taken'; g.have = 0; ev.push({ type: 'questAccept', id: g.quest, giver: k }); }
+  if (g.status === 'offer') { g.status = 'taken'; g.have = 0; remember(s.recent.quests, g.quest, FRESH.quests); ev.push({ type: 'questAccept', id: g.quest, giver: k }); }
   else if (g.status === 'done') handIn(s, ev, k);
 }
 
@@ -272,6 +286,7 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[]) {
       const mobs = zoneMobs(s.worldSeed);
       if (want.every(q => mobs.filter(e => q.from.includes(e)).length >= q.need / q.chance * QUEST.supply)) break;
     }
+    remember(s.recent.zones, to, FRESH.zones);
   }
   const z = zone(s.worldSeed), p = s.player;
   s.camps = z.camps.map(c => ({ id: c.id, status: 'dormant', timer: 0 }));

@@ -1,6 +1,6 @@
 export type DungeonKindName = 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle';
 import type { ZoneKind } from './world';
-import type { QuestId } from './talents';
+import type { QuestId, Recent } from './talents';
 import type { AbilityId, RageAbility } from './tuning';
 import type { ClassId, Item, Kit, Style } from './loot';
 import type { Effects, ShrineKind, Talents } from './talents';
@@ -85,6 +85,7 @@ export interface State {
   killsBy: Partial<Record<EnemyType, number>>; // this run's kills by type
   givers: Giver[]; // the town's three quest givers and their quests (how many of its items or kills you have)
   quests: number; // quests handed in this run
+  recent: Recent; // the zones flown to and quests taken lately (kept with the character): offers lean away from them
   boss: number | null; // the Chieftain's id while he's up (a Chieftain quest's kills are done)
   /** This run's shrines (where they are comes from the zone) and the buff from the last one used. */
   shrines: { id: number; kind: ShrineKind; used: boolean }[];

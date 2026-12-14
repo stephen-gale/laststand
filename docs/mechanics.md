@@ -74,8 +74,12 @@ the band's bottom up to five above it.
   till then). Hand them in one at a time or all together.
   Below level 6 a quest asks half as many, rounded up. Each is picked at random from those some zone has enough of the
   right mobs for (at least 0.9 × need ÷ chance across its camps; cleared camps come back), never one another giver has
-  or the one just handed in. **Each quest names its zone** (one of those with enough, at random; a boss's is his own
-  ground), shown by its kind on its card and its banner ("Collect 5 wolf pelts · Wild Plains"; the made-up names mean nothing till you've been, so the flight master's list leads with the kind too, the name under it): **only kills in that zone count**
+  or the one just handed in. **Each quest names its zone** (one of those with enough; a boss's is his own
+  ground). **Offers lean towards the fresh** (`FRESH` in `talents.ts`): the character remembers the last 5 zones flown
+  to and the last 8 quests taken (kept between runs), and the draw is weighted, never a round: a zone or quest not among
+  them weighs 1, one `rank` places back 1 − (1 − floor) × 0.6^rank (floor 0.15 for zones, 0.1 for quests), so the last
+  zone flown to is about a seventh as likely, the one before about half, and so on. A quest weighs its own freshness
+  times its zones' average; then its zone is drawn by theirs. shown by its kind on its card and its banner ("Collect 5 wolf pelts · Wild Plains"; the made-up names mean nothing till you've been, so the flight master's list leads with the kind too, the name under it): **only kills in that zone count**
   for it. The first giver's quest of a run is always in Gloomwood, near at hand. Away from a quest's zone, the maps and
   the arrow lead to the flight master (and from another zone, to him for the town when a quest is done). A boss quest is
   a quest like any other (every zone has its boss's lair), though the first three never are, and only one giver at a

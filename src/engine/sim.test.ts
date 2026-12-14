@@ -1340,3 +1340,34 @@ describe('the Archer', () => {
     expect(own / 400).toBeGreaterThan(0.65); expect(own / 400).toBeLessThan(0.85);
   });
 });
+
+describe('fresh quests', () => {
+  it('remembers the zones flown to and the quests taken, most recent first, and carries them into the next run', () => {
+    let s = newGame(7, 7); home(s);
+    s = flyTo(s, 'cave').s; s = flyTo(s, 'crypt').s; s = flyTo(s, 'cave').s; s = flyTo(s, 'town').s;
+    expect(s.recent.zones).toEqual(['cave', 'crypt']); // (the town isn't a zone you're sent to)
+    const q = s.givers[0].quest; s = talkTo(s, 0).s;
+    expect(s.recent.quests[0]).toBe(q);
+    const next = newGame(8, 7, { level: 1, xp: 0, recent: s.recent });
+    expect(next.recent).toEqual(s.recent);
+    expect(newGame(8, 7, { level: 1, xp: 0, recent: { zones: ['nowhere' as 'cave', 'cave'], quests: ['gone' as QuestId] } }).recent).toEqual({ zones: ['cave'], quests: [] });
+  });
+
+  it('leans offers towards zones not flown to lately and quests not taken lately, at random rather than in a round', () => {
+    const offers = (recent?: { zones: ZoneKind[]; quests: QuestId[] }) => {
+      const where: Record<string, number> = {}, quests: Record<string, number> = {};
+      for (let seed = 1; seed <= 600; seed++) for (const g of newGame(seed, 7, { level: 12, xp: 0, recent: recent as never }).givers.slice(1)) { where[g.where] = (where[g.where] ?? 0) + 1; quests[g.quest] = (quests[g.quest] ?? 0) + 1; }
+      return { where, quests };
+    };
+    const plain = offers(), lately = offers({ zones: ['cave', 'crypt', 'swamp'], quests: ['bones', 'ears'] });
+    // The last zone flown to is offered far less, the one before a little more, a zone not flown to lately more often.
+    expect(lately.where.cave).toBeLessThan(plain.where.cave * 0.4);
+    expect(lately.where.crypt).toBeLessThan(plain.where.crypt * 0.75);
+    expect(lately.where.crypt).toBeGreaterThan(lately.where.cave);
+    expect(lately.where.desert).toBeGreaterThan(plain.where.desert);
+    // Never ruled out: the zone just flown to and the quest just taken still come up now and then.
+    expect(lately.where.cave).toBeGreaterThan(0);
+    expect(lately.quests.bones ?? 0).toBeLessThan((plain.quests.bones ?? 0) * 0.4);
+    expect(lately.quests.bones).toBeGreaterThan(0);
+  });
+});

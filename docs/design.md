@@ -90,6 +90,7 @@ Charge and Overpower are WoW's ability names; rename them if this follows the he
 ## Decisions
 | Date | Decision |
 |---|---|
+| 2026-12-14 | Quest offers lean towards zones not flown to lately and quests not taken lately (remembered with the character), weighted at random so it never feels like a rotation: what you just did is less likely, never ruled out |
 | 2026-12-14 | Every mob is checked against the wiki's own images (Wowpedia's image host, `static.wikia.nocookie.net/wowpedia/images/…`) and remade where it strays. First pass: harpies bare-skinned (sky blue) with gold bands, feathered thighs and dark scaly shanks; the naga a shorter snout and belly plates up the chest; the Naga Tidecaller now a siren (a woman's face and hair, no kelp skirt); kobolds green candle wax and a big shaggy beard |
 | 2026-12-14 | Role variants are researched for every mob and listed in `docs/mobs.csv` (the harpy's: caster, slayer, ambusher, matriarch). First built: the **Harpy Stormcaller**, the harpies' lightning caster on the dragon peaks (our own name; no cyclone that holds you, as too twitchy) |
 | 2026-12-14 | **No run levels**: a **Difficulty** setting (Easy, Normal, Hard, in Settings) instead, and the mobs' levels scale with the character's (Easy: your level −4 to 0; Normal: −2 to +2; Hard: 0 to +4; bosses a little above), worked out as camps wake, so the world keeps up as you level |
