@@ -29,7 +29,7 @@ export function parseCsv(text) {
 }
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const statusOf = r => /^done/i.test(r.Status) ? 'done' : /basic/i.test(r.Status) ? 'basic' : 'todo';
+const statusOf = r => /^done/i.test(r.Status) ? 'done' : /^later/i.test(r.Status) ? 'later' : /basic/i.test(r.Status) ? 'basic' : 'todo'; // (later: Steve has put it off)
 const tierLetter = r => (r['Iconic tier'] || '').split(' ')[0];
 const PRIORITY = { High: 0, Medium: 1, Low: 2 };
 
@@ -61,7 +61,7 @@ function details(r) {
   return `<dl>${bits.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
 }
 
-const STATUS_LABEL = { done: '✓ done', basic: 'basic: to rebuild', todo: '' };
+const STATUS_LABEL = { done: '✓ done', basic: 'basic: to rebuild', todo: '', later: 'later' };
 
 function card(r, { variant = false } = {}) {
   const st = statusOf(r);
@@ -84,12 +84,12 @@ export function renderMobsPage(csvText) {
   // One list by rank. A family is finished when all its forms are done (hidden unless "Show completed"). A family
   // with several forms is a header that folds them away; tap it to see them.
   const list = fams.map(f => {
-    const open = f.forms.filter(r => statusOf(r) !== 'done');
+    const open = f.forms.filter(r => statusOf(r) !== 'done' && statusOf(r) !== 'later'), later = f.forms.filter(r => statusOf(r) === 'later').length;
     const pri = Math.min(...open.map(r => PRIORITY[r.Priority] ?? 3), 3);
     const finished = open.length === 0;
     if (f.forms.length === 1) return `<div class="fam" data-cat="${esc(f.forms[0].Category)}" data-done="${finished ? 1 : 0}">${card(f.forms[0])}</div>`;
-    const done = f.forms.length - open.length;
-    const label = finished ? `✓ all ${f.forms.length} forms done` : `${f.forms.length} forms: ${[done && `${done} done`, `${open.length} to do`].filter(Boolean).join(', ')}`;
+    const done = f.forms.length - open.length - later;
+    const label = finished && !later ? `✓ all ${f.forms.length} forms done` : `${f.forms.length} forms: ${[done && `${done} done`, open.length && `${open.length} to do`, later && `${later} later`].filter(Boolean).join(', ')}`;
     const p = ['High', 'Medium', 'Low'][pri];
     return `<div class="fam" data-cat="${esc(f.forms[0].Category)}" data-done="${finished ? 1 : 0}"><button class="card head${finished ? ' done' : ''}" aria-expanded="false"><span class="rank">${esc(f.forms[0]['Iconic rank'])}</span><span class="name">${esc(f.name)}<span class="st">${esc(label)}</span></span>${p ? `<span class="pill p-${p.toLowerCase()}">${p}</span>` : ''}<span class="chev">▸</span></button><div class="vars" hidden>${f.forms.map(v => card(v, { variant: true })).join('')}</div></div>`;
   });
@@ -97,7 +97,7 @@ export function renderMobsPage(csvText) {
   const cats = [...fams.reduce((m, f) => m.set(f.forms[0].Category, (m.get(f.forms[0].Category) ?? 0) + 1), new Map())]
     .sort((x, y) => y[1] - x[1]);
   return `<h1>Questfall mobs</h1>
-<div class="sub">${count('todo')} to do · ${count('basic')} basic (in game, to rebuild) · ${count('done')} done</div>
+<div class="sub">${count('todo')} to do · ${count('basic')} basic (in game, to rebuild) · ${count('done')} done${count('later') ? ` · ${count('later')} later` : ''}</div>
 <div class="filters">
 <button id="filterBtn" aria-expanded="false">Filter</button>
 <label><input type="checkbox" id="showDone"> Show completed</label>
