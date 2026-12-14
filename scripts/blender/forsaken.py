@@ -2,13 +2,14 @@
 # rotting, still wearing their old armour and robes) in Blender, headless, on KayKit's rig, every Adventurers
 # animation kept. Two roles, one script (`role` picks which):
 #
-#   warden   Deathless Warden: the Knight (his plate, now a dark violet mail coat), helmet, cape, swords and shields
-#            set aside. A pale lavender cowl tight round the skull with a heavy mantle over the shoulders, bone spikes
-#            on the pauldrons, ragged violet tabard flaps, a broad bearded axe. (After Classic's deathguards.)
-#   brewer   Deathless Plaguebrewer: the Mage (her robe, now black and violet), hat, staff and books set aside, and
-#            the Knight's head in place of hers (no beard). Lank black hair hanging in strands, a tall stiff collar, a
-#            bandolier of glowing green vials across the chest and a flask in the right hand to throw. (After Classic's
-#            apothecaries.)
+#   warden   Deathless Warden: the Knight (his plate, now grey scale mail with violet bands), helmet, cape, swords and
+#            shields set aside. A dark violet pointed hood close round the skull, a thin ragged lavender shawl over the
+#            shoulders, bone breaking through at shoulders, elbows and knees, clawed bare toes, a long violet tabard and
+#            a cleaver of an axe. (After Classic's deathguards.)
+#   brewer   Deathless Plaguebrewer: the Mage (her robe, now black with grey trim), hat, cape, staff and books set
+#            aside, and the Knight's head in place of hers (no beard). A red head-wrap with knotted tails, a low collar,
+#            bone through the shoulders, glowing green vials at the belt and a flask in the right hand to throw.
+#            (After Classic's apothecaries.)
 #
 # Both: corpse skin (pale grey-green), glowing yellow eyes (the eyes' faces on a second material, `forsaken_glow`, so
 # the game keeps their light), the lips rotted away to a bony jaw and a grin of teeth, the shared slim body drawn
@@ -73,10 +74,9 @@ if ROLE == 'warden':
     KEEP = [('Knight_Body', 'Forsaken_Body'), ('Knight_ArmLeft', 'Forsaken_ArmLeft'), ('Knight_ArmRight', 'Forsaken_ArmRight'),
             ('Knight_LegLeft', 'Forsaken_LegLeft'), ('Knight_LegRight', 'Forsaken_LegRight'), ('Knight_Head', 'Forsaken_Head')]
 else:
-    ASIDE = ['Mage_Hat', 'Mage_Head', '1H_Wand', '2H_Staff', 'Spellbook', 'Spellbook_open', 'Icosphere']
+    ASIDE = ['Mage_Hat', 'Mage_Head', 'Mage_Cape', '1H_Wand', '2H_Staff', 'Spellbook', 'Spellbook_open', 'Icosphere']
     KEEP = [('Mage_Body', 'Forsaken_Body'), ('Mage_ArmLeft', 'Forsaken_ArmLeft'), ('Mage_ArmRight', 'Forsaken_ArmRight'),
-            ('Mage_LegLeft', 'Forsaken_LegLeft'), ('Mage_LegRight', 'Forsaken_LegRight'), ('Knight_Head', 'Forsaken_Head'),
-            ('Mage_Cape', 'Forsaken_Cape')]
+            ('Mage_LegLeft', 'Forsaken_LegLeft'), ('Mage_LegRight', 'Forsaken_LegRight'), ('Knight_Head', 'Forsaken_Head')]
 for n in ASIDE: set_aside(n)
 removed.hide_render = removed.hide_viewport = True
 BASE = []
@@ -112,47 +112,47 @@ def paint_common():
     K.paint(S_WOOD, lambda u, v: mix(WOOD_D, WOOD, 0.5 + 0.5 * np.sin(u * 12 + np.sin(v * 9) * 1.5)) * (0.75 + 0.25 * ss(0, 0.6, v)))
     K.paint(S_WRAP, lambda u, v: mix(rgb(40, 28, 24), rgb(108, 84, 64), ss(0, 0.8, v)) * (0.8 + 0.2 * (np.sin(v * 60) > 0)))
 
+S_SHAWL = (2, 1)
 if ROLE == 'warden':
     paint_common()
     K.paint(S_HAIR, lambda u, v: mix(rgb(14, 12, 18), rgb(62, 52, 66), ss(0, 1, v)) * mot(0.08))
-    # The coat: dark violet-grey mail, rows of rings drawn as soft scallops (big enough not to shimmer), lit at the top.
+    # The coat: dark grey scale mail, rows of overlapping scales drawn as soft scallops (big enough not to shimmer).
     def mail(u, v):
-        col = mix(rgb(46, 40, 60), rgb(138, 128, 160), ss(0.0, 0.9, v)) * mot(0.05)
-        rows = np.abs(((v * 14) % 1) - 0.5) * 2; cols = np.abs((((u * 6) + 0.5 * np.floor(v * 14)) % 1) - 0.5) * 2
-        ring = ss(0.55, 0.9, np.maximum(rows, cols * 0.8))
-        return col * (1 - 0.3 * ring)
+        col = mix(rgb(30, 30, 38), rgb(128, 128, 142), ss(0.0, 0.9, v)) * mot(0.05)
+        rows = (v * 12) % 1; cols = (((u * 6) + 0.5 * np.floor(v * 12)) % 1) - 0.5
+        edge = ss(0.55, 0.95, np.hypot(cols * 1.2, (rows - 0.9) * 1.0))  # (each scale lit at its middle, dark at its rim)
+        return col * (1.08 - 0.45 * edge)
     K.paint((0, 3), mail)
-    K.recolour(0, 7, rgb(34, 34, 42), rgb(126, 122, 140), 0.04)   # dark metal trims
-    K.recolour(0, 4, rgb(34, 26, 26), rgb(104, 84, 70), 0.05)     # gauntlet leather
-    K.recolour(0, 6, rgb(44, 26, 46), rgb(112, 72, 112), 0.05)    # leather straps
-    K.recolour(1, 7, rgb(22, 20, 28), rgb(74, 64, 88), 0.05)      # breeches and belt
-    K.recolour(1, 2, rgb(84, 62, 38), rgb(196, 156, 96), 0.03)    # old bronze fittings
-    K.recolour(1, 0, rgb(40, 16, 54), rgb(128, 64, 160), 0.08)    # the tabard: deep violet
+    K.recolour(0, 7, rgb(36, 18, 50), rgb(122, 76, 152), 0.05)    # bands and cuffs: violet
+    K.recolour(0, 4, rgb(36, 18, 50), rgb(112, 70, 140), 0.05)    # gauntlets: violet wraps
+    K.recolour(0, 6, rgb(30, 24, 26), rgb(96, 82, 76), 0.05)      # leather straps
+    K.recolour(1, 7, rgb(20, 18, 24), rgb(70, 64, 78), 0.05)      # breeches and belt
+    K.recolour(1, 2, rgb(70, 70, 78), rgb(176, 176, 188), 0.03)   # old iron fittings
+    K.recolour(1, 0, rgb(30, 12, 42), rgb(106, 52, 136), 0.08)    # the tabard: deep violet
     K.recolour(1, 1, BONE_D, BONE)                                # (white trims: bone)
-    # The cowl: pale lavender-grey cloth, darker in its folds and at the hem.
-    K.paint(S_COWL, lambda u, v: mix(rgb(96, 86, 112), rgb(214, 204, 226), ss(0.0, 0.85, v)) * (0.88 + 0.12 * np.sin(u * 2 * math.pi * 5) ** 2) * mot(0.06))
-    K.paint(S_COWLIN, lambda u, v: mix(rgb(30, 24, 38), rgb(80, 66, 92), ss(0, 1, v)))
-    # Tabard flaps: the violet, a ragged darker hem and a bronze band.
-    K.paint((2, 0), lambda u, v: mix(rgb(40, 16, 54), rgb(136, 70, 168), ss(0.05, 0.9, v)) * mot(0.08) * (1 - 0.4 * (1 - ss(0.0, 0.12, v)))
-            + (rgb(196, 156, 96) - rgb(120, 60, 150))[None, None] * ((np.abs(v - 0.2) < 0.03) * 0.7))
+    # The hood: dark violet cloth. The shawl: pale lavender-grey, darker in its folds and at the ragged hem.
+    K.paint(S_COWL, lambda u, v: mix(rgb(30, 16, 42), rgb(104, 66, 132), ss(0.0, 0.9, v)) * (0.9 + 0.1 * np.sin(u * 2 * math.pi * 6) ** 2) * mot(0.06))
+    K.paint(S_COWLIN, lambda u, v: mix(rgb(20, 12, 28), rgb(60, 40, 76), ss(0, 1, v)))
+    K.paint(S_SHAWL, lambda u, v: mix(rgb(92, 84, 104), rgb(206, 198, 216), ss(0.0, 0.7, v)) * (0.82 + 0.18 * np.cos(u * 2 * math.pi * 8) ** 2) * mot(0.08))
+    K.paint((2, 0), lambda u, v: mix(rgb(30, 12, 42), rgb(112, 58, 142), ss(0.05, 0.9, v)) * mot(0.08) * (1 - 0.35 * (1 - ss(0.0, 0.12, v)))
+            + (rgb(150, 150, 160) - rgb(100, 50, 130))[None, None] * ((np.abs(v - 0.85) < 0.025) * 0.6))
 else:
     paint_common()
-    # Lank black hair, a dull violet sheen.
-    K.paint(S_HAIR, lambda u, v: mix(rgb(14, 12, 18), rgb(70, 60, 76), ss(0, 1, v)) * mot(0.08) * (1 - 0.2 * (np.sin(u * 40 + v * 6) > 0.85)))
-    K.recolour(1, 0, rgb(16, 14, 22), rgb(76, 66, 96), 0.06)       # the robe: near black, a violet sheen
-    K.recolour(0, 3, rgb(70, 64, 84), rgb(186, 176, 204), 0.03)    # trims: tarnished silver
-    K.recolour(0, 5, rgb(58, 20, 76), rgb(172, 92, 204), 0.04)     # bands: violet
-    K.recolour(0, 4, rgb(36, 32, 44), rgb(108, 98, 122), 0.04)     # cuffs
+    K.paint(S_HAIR, lambda u, v: mix(rgb(14, 12, 16), rgb(60, 54, 62), ss(0, 1, v)) * mot(0.08))  # (the brows)
+    K.paint((2, 1), lambda u, v: mix(rgb(70, 14, 16), rgb(168, 50, 44), ss(0.0, 0.9, v)) * (0.86 + 0.14 * np.sin(u * 2 * math.pi * 6) ** 2) * mot(0.08))  # the head-wrap
+    K.recolour(1, 0, rgb(10, 10, 12), rgb(58, 56, 64), 0.05)       # the robe: black
+    K.recolour(0, 3, rgb(70, 70, 78), rgb(168, 168, 178), 0.03)    # trims: grey
+    K.recolour(0, 5, rgb(64, 46, 26), rgb(160, 128, 80), 0.04)     # belt and bands: dull bronze
+    K.recolour(0, 4, rgb(30, 30, 34), rgb(104, 104, 112), 0.04)    # cuffs: grey
     K.recolour(2, 7, SKIN_D, SKIN_L * 0.95, 0.1)                  # bare hands: corpse skin
-    K.recolour(1, 7, rgb(18, 16, 20), rgb(70, 60, 70), 0.04)       # sash
+    K.recolour(1, 7, rgb(16, 16, 18), rgb(64, 62, 66), 0.04)       # sash
     K.recolour(2, 2, rgb(40, 26, 20), rgb(118, 90, 60), 0.04)      # belt leather
-    K.recolour(2, 3, rgb(26, 20, 22), rgb(88, 70, 66), 0.05)       # boots
-    K.recolour(1, 2, rgb(36, 14, 48), rgb(112, 52, 136), 0.06)     # the cloak: deep purple
+    K.recolour(2, 3, rgb(22, 20, 22), rgb(80, 74, 72), 0.05)       # boots
     K.recolour(2, 0, BONE_D, BONE)
-    K.paint(S_COWL, lambda u, v: mix(rgb(58, 20, 76), rgb(160, 84, 192), ss(0, 0.9, v)) * mot(0.04))  # the collar
-    K.paint(S_COWLIN, lambda u, v: mix(rgb(16, 12, 20), rgb(50, 40, 60), ss(0, 1, v)))
+    K.paint(S_COWL, lambda u, v: mix(rgb(12, 12, 14), rgb(70, 68, 76), ss(0, 0.9, v)) * mot(0.04))  # the collar
+    K.paint(S_COWLIN, lambda u, v: mix(rgb(10, 10, 12), rgb(40, 38, 44), ss(0, 1, v)))
     K.paint((2, 4), lambda u, v: mix(rgb(70, 90, 70), rgb(170, 200, 160), ss(0, 1, v)))  # glass
-    K.paint((2, 5), lambda u, v: mix(rgb(8, 8, 10), rgb(40, 36, 46), ss(0, 1, v)))       # lank hair
+    K.paint((2, 5), lambda u, v: mix(rgb(14, 12, 16), rgb(62, 56, 64), ss(0, 1, v)))     # lank hair
 K.finish_atlas(f'{NAME}_texture', f'{OUT}/{NAME}_texture.png')
 
 # The eyes: their faces (the dark almonds, on the eye swatch) moved onto the glow material.
@@ -162,15 +162,15 @@ for p in HEADOB.data.polygons:
     u = sum(uv[i].uv.x for i in p.loop_indices) / p.loop_total; v = sum(uv[i].uv.y for i in p.loop_indices) / p.loop_total
     if (3 - int(v * 4), int(u * 8)) == S_EYES: p.material_index = 1
 
-if ROLE == 'warden':
-    # The fringe of the Knight's hair, over the forehead, would poke out of the cowl's opening: cut away.
+if True:
+    # The Knight's hair above the brows cut away (it would poke through the warden's hood and the brewer's head-wrap),
+    # and the skull closed over (below): a cap of skin under the warden's hood, a cloth wrap on the brewer.
     me = HEADOB.data; bm = bmesh.new(); bm.from_mesh(me); uvl = bm.loops.layers.uv.active
     neck0 = rig.matrix_world @ rig.data.bones['head'].head_local
     def on_hair(f):
         u = sum(l[uvl].uv.x for l in f.loops) / len(f.loops); v = sum(l[uvl].uv.y for l in f.loops) / len(f.loops)
         return (3 - int(v * 4), int(u * 8)) == S_HAIR
-    cut = [f for f in bm.faces if on_hair(f) and (HEADOB.matrix_world @ f.calc_center_median() - neck0).y < -0.1
-           and (HEADOB.matrix_world @ f.calc_center_median() - neck0).z > 0.56]
+    cut = [f for f in bm.faces if on_hair(f) and (HEADOB.matrix_world @ f.calc_center_median() - neck0).z > 0.56]
     bmesh.ops.delete(bm, geom=cut, context='FACES'); bm.to_mesh(me); bm.free()
 
 # ---- Gaunt: the shared slim body, thinner still ----
@@ -223,61 +223,84 @@ for k in range(8):
 for s in (1, -1):
     ball(face, S_GUM, hp(s * 0.27, -0.36, 0.2), (0.07, 0.03, 0.06), HB, rings=4, sides=8)
     tube(face, S_SKIN, [hp(s * 0.14, -0.44, 0.3), hp(s * 0.26, -0.4, 0.28), hp(s * 0.36, -0.3, 0.27)], [0.03, 0.035, 0.025], HB, sides=6)
-face.build(); PARTS.append(face)
+# the bald skull: a dome of skin closing the head over where the hair was
+if ROLE == 'warden': ball(face, S_SKIN, hp(0, 0.0, 0.6), (0.445, 0.445, 0.3), HB, rings=6, sides=14)
+else:
+    # the brewer's head-wrap: a cloth cap pulled low over the brow, two knotted tails hanging behind
+    ball(face, (2, 1), hp(0, 0.01, 0.66), (0.5, 0.5, 0.34), HB, rings=6, sides=14)
+    for sx in (-1, 1):
+        blade_geo(face, (2, 1), hp(sx * 0.06, 0.46, 0.62), V(sx * 0.3, 0.4, -1), V(1, 0, 0), 0.34, 0.12, t=0.035, bones=HB,
+                  bend=V(sx * 0.03, 0.06, 0), profile=(0.7, 1.0, 0.9, 0.7, 0.3))
+face.build(smooth=True); PARTS.append(face)
 
 if ROLE == 'warden':
-    # ---- The cowl: tight round the skull, the face left open, pulled down to the collar ----
+    # ---- The hood: dark violet, close round the skull, the face left open, pulled down to the neck ----
     cowl = Part('Forsaken_Cowl')
-    C = V(0, 0.03, 0.47); R = V(0.53, 0.53, 0.62)
+    C = V(0, 0.03, 0.44); R = V(0.5, 0.5, 0.56)
     rows = []
     for j in range(15):
         th = math.radians(1 + j * 9.6)  # from the crown down
         row = []
         for i in range(25):
             ph = math.radians(i * 15)  # (phi from +Y, the back of the head)
-            row.append(hp(*(C + V(math.sin(th) * math.sin(ph) * R.x, math.sin(th) * math.cos(ph) * R.y, math.cos(th) * R.z))))
+            q = V(math.sin(th) * math.sin(ph) * R.x, math.sin(th) * math.cos(ph) * R.y, math.cos(th) * R.z)
+            q += V(0, 0.16, 0.1) * max(0.0, math.cos(th)) ** 3 * (0.6 + 0.4 * math.cos(ph))  # (drawn up and back to a point)
+            row.append(hp(*(C + q)))
         rows.append(row)
     # the face left open: a window from the chin up to the brows, a little wider than the face
     def window(p):
         q = p - NECK
         return not (q.y < -0.15 and abs(q.x) < 0.37 - 0.25 * max(0, q.z - 0.42) and -0.2 < q.z < 0.6)
     sheet(cowl, S_COWL, rows, lambda p: HB, keep=window)
-    ob = cowl.build(smooth=True); solid(ob, 0.05); PARTS.append(ob)
-    # the mantle: a heavy fold of the same cloth over the shoulders and down the back, below the cowl
-    mantle = Part('Forsaken_Mantle')
+    ob = cowl.build(smooth=True); solid(ob, 0.03); PARTS.append(ob)
+    # the shawl: pale lavender-grey cloth draped over the shoulders, hanging to a point down the chest and back, its
+    # hem ragged (flat-shaded, thin: cloth, not padding)
+    shawl = Part('Forsaken_Shawl')
     rows = []
-    for j, (z, r, sag) in enumerate([(1.3, 0.24, 0.0), (1.24, 0.33, 0.02), (1.16, 0.4, 0.04), (1.06, 0.43, 0.06)]):
+    PROF = [(1.33, 0.17, 0.0), (1.27, 0.25, 0.0), (1.18, 0.31, 0.05), (1.08, 0.33, 0.12), (0.98, 0.33, 0.2)]
+    for j, (z, r, drop) in enumerate(PROF):
         row = []
-        for i in range(17):
-            a = math.radians(i * 360 / 16)
-            row.append((math.sin(a) * r * 1.15, math.cos(a) * r * 0.72 + 0.02, z - sag * (1 + math.cos(a)) * 0.5))
+        for i in range(25):
+            a = math.radians(i * 15)
+            fb = abs(math.cos(a))  # (1 at the front and back, 0 over the shoulders)
+            zz = z - drop * fb ** 2 - (0.05 * (i % 2) if j == len(PROF) - 1 else 0)
+            row.append((math.sin(a) * r * 1.2, math.cos(a) * r * 0.75 + 0.02, zz))
         rows.append(row)
-    sheet(mantle, S_COWL, rows, lambda p: {'chest': 1.0})
-    ob = mantle.build(smooth=True); solid(ob, 0.05); PARTS.append(ob)
-    # bone spikes up off each shoulder, through the mantle
-    spikes = Part('Forsaken_Spikes_L')
+    sheet(shawl, S_SHAWL, rows, lambda p: {'chest': 1.0})
+    ob = shawl.build(); solid(ob, 0.025); PARTS.append(ob)
+    # bone breaking through: a spur off each shoulder, and the joints of the elbows and knees bare
+    bones_ = Part('Forsaken_Bones_L')
     S0 = bone_head('upperarm.l')
-    for k, (dx, dz, ang) in enumerate([(0.06, 0.06, 0.35), (0.2, 0.04, 0.7), (0.32, 0.0, 1.0)]):
-        b = V(S0.x + dx, S0.y, S0.z + dz + 0.04)
-        d = V(math.sin(ang), 0.15, math.cos(ang))
-        tube(spikes, S_BONE, [tuple(b), tuple(b + d * 0.14), tuple(b + d * 0.3 + V(0, 0.02, 0.02))], [0.055, 0.035, 0.0], {'upperarm.l': 1.0}, sides=6)
-    ob = spikes.build(); PARTS.append(ob); PARTS.append(spikes.build(mirror=True))
-    # tabard flaps: ragged violet cloth down the front and back from the belt
+    for dx, ang in ((0.12, 0.5), (0.24, 0.85)):
+        b = V(S0.x + dx, S0.y + 0.02, S0.z + 0.08)
+        d = V(math.sin(ang), 0.2, math.cos(ang))
+        tube(bones_, S_BONE, [tuple(b), tuple(b + d * 0.1), tuple(b + d * 0.2)], [0.045, 0.03, 0.0], {'upperarm.l': 1.0}, sides=6)
+    E = bone_head('lowerarm.l')
+    ball(bones_, S_BONE, tuple(E + V(0, 0.06, 0.01)), (0.06, 0.05, 0.05), {'lowerarm.l': 1.0}, rings=4, sides=8)
+    tube(bones_, S_BONE, [tuple(E + V(-0.02, 0.07, 0)), tuple(E + V(-0.06, 0.15, 0))], [0.03, 0.0], {'upperarm.l': 1.0}, sides=5)
+    Kn = bone_head('lowerleg.l')
+    ball(bones_, S_BONE, tuple(Kn + V(0, -0.08, 0.0)), (0.06, 0.045, 0.065), {'lowerleg.l': 0.5, 'upperleg.l': 0.5}, rings=4, sides=8)
+    # clawed bare toes, bony, out of the end of each boot
+    T0 = bone_tail('toes.l')
+    for dx in (-0.06, 0.0, 0.06):
+        p0 = V(T0.x + dx, T0.y + 0.03, 0.04)
+        tube(bones_, S_BONE, [tuple(p0), tuple(p0 + V(dx * 0.2, -0.07, 0.0)), tuple(p0 + V(dx * 0.3, -0.12, -0.035))], [0.025, 0.018, 0.0], {'toes.l': 1.0}, sides=5)
+    PARTS.append(bones_.build()); PARTS.append(bones_.build(mirror=True))
+    # the tabard: a long violet panel down the front to the knees, a shorter one behind
     flaps = Part('Forsaken_Tabard')
-    for y, dy in ((-0.27, -0.06), (0.27, 0.06)):
-        blade_geo(flaps, (2, 0), (0, y, 0.6), V(0, dy, -1), V(1, 0, 0), 0.5, 0.34, t=0.04, bones={'hips': 1.0}, bend=V(0, dy * 0.6, 0),
-                  profile=(1.0, 1.0, 0.95, 0.85, 0.55))
+    for y, dy, L in ((-0.25, -0.04, 0.56), (0.26, 0.06, 0.42)):
+        blade_geo(flaps, (2, 0), (0, y, 0.62), V(0, dy, -1), V(1, 0, 0), L, 0.28, t=0.035, bones={'hips': 1.0}, bend=V(0, dy * 0.6, 0),
+                  profile=(1.0, 1.0, 1.0, 0.95, 0.8))
     ob = flaps.build(); PARTS.append(ob)
-    # the axe: a long haft bound in leather, a broad bearded blade, a spike on its back
+    # the axe: a short haft bound in leather, a heavy cleaver of a blade
     axe = Part('Forsaken_Axe')
-    tube(axe, S_WOOD, [hl(handslot, 0, -0.2, 0), hl(handslot, 0, 0.2, 0), hl(handslot, 0, 0.62, 0), hl(handslot, 0, 0.86, 0)],
+    tube(axe, S_WOOD, [hl(handslot, 0, -0.16, 0), hl(handslot, 0, 0.2, 0), hl(handslot, 0, 0.5, 0), hl(handslot, 0, 0.62, 0)],
          [0.034, 0.034, 0.032, 0.03], RH, sides=6)
-    tube(axe, S_WRAP, [hl(handslot, 0, -0.08, 0), hl(handslot, 0, 0.14, 0)], [0.042, 0.042], RH, sides=6)
+    tube(axe, S_WRAP, [hl(handslot, 0, -0.08, 0), hl(handslot, 0, 0.12, 0)], [0.042, 0.042], RH, sides=6)
     R3 = handslot.to_3x3()
-    c = V(*hl(handslot, 0, 0.7, 0))
-    # blade outline in the slot's x-y plane: from the haft out to a long curved edge with a beard hooking down
-    outline = [V(0.02, -0.06, 0), V(0.14, -0.1, 0), V(0.28, -0.26, 0), V(0.34, -0.1, 0), V(0.36, 0.06, 0), V(0.32, 0.18, 0), V(0.16, 0.12, 0), V(0.02, 0.1, 0)]
-    verts = [c + R3 @ (p + V(0, 0, th * (0.35 if p.x > 0.25 else 1))) for th in (0.03, -0.03) for p in outline]
+    c = V(*hl(handslot, 0, 0.45, 0))
+    outline = [V(0.02, -0.08, 0), V(0.26, -0.14, 0), V(0.3, -0.04, 0), V(0.3, 0.1, 0), V(0.26, 0.17, 0), V(0.02, 0.12, 0)]
+    verts = [c + R3 @ (p + V(0, 0, th * (0.35 if p.x > 0.22 else 1))) for th in (0.035, -0.035) for p in outline]
     n = len(outline); faces, fuv = [], []
     for side in (0, 1):
         o = side * n
@@ -288,45 +311,46 @@ if ROLE == 'warden':
         a, b = i, (i + 1) % n
         faces.append((a, b, b + n, a + n)); fuv.append([K.swatch_uv(S_IRON, 0.5, 0.97)] * 4)
     axe.add(verts, faces, fuv, RH)
-    tube(axe, S_IRON, [hl(handslot, -0.02, 0.7, 0), hl(handslot, -0.14, 0.72, 0), hl(handslot, -0.24, 0.76, 0)], [0.04, 0.025, 0.0], RH, sides=5)
-    S_AXE = 1.3
-    axe.verts = [handslot.translation + (p - handslot.translation) * S_AXE for p in axe.verts]
+    axe.verts = [handslot.translation + (p - handslot.translation) * 1.2 for p in axe.verts]
     ob = axe.build(); PARTS.append(ob)
-    bends = {'spine': 7, 'chest': 7, 'head': -6}
+    bends = {'spine': 10, 'chest': 9, 'head': -10}
 else:
-    # ---- Lank strands of hair hanging from the back and sides of the head ----
+    # ---- Bald, a few lank strands hanging from the back of the skull ----
     hair = Part('Forsaken_Hair')
-    for k, a in enumerate([-110, -80, -40, 0, 40, 80, 110]):
+    for k, a in enumerate([-115, -90, -60, 60, 90, 115, 180]):
         r = math.radians(a)
-        root = hp(math.sin(r) * 0.42, math.cos(r) * 0.36 + 0.02, 0.62)
-        blade_geo(hair, (2, 5), root, V(math.sin(r) * 0.25, math.cos(r) * 0.3 + 0.1, -1), V(math.cos(r), -math.sin(r), 0), 0.5 + 0.06 * (k % 2),
-                  0.11, t=0.04, bones=HB, bend=V(math.sin(r) * 0.06, 0.08, 0), profile=(0.8, 1.0, 0.8, 0.55, 0.0))
+        root = hp(math.sin(r) * 0.36, math.cos(r) * 0.3 + 0.04, 0.5)
+        blade_geo(hair, (2, 5), root, V(math.sin(r) * 0.15, math.cos(r) * 0.2 + 0.1, -1), V(math.cos(r), -math.sin(r), 0), 0.42 + 0.06 * (k % 2),
+                  0.08, t=0.035, bones=HB, bend=V(math.sin(r) * 0.04, 0.06, 0), profile=(0.8, 1.0, 0.8, 0.5, 0.0))
     ob = hair.build(); PARTS.append(ob)
-    # ---- A tall stiff collar, flaring up behind the head ----
+    # ---- A low black collar, open at the throat ----
     collar = Part('Forsaken_Collar')
     rows = []
-    for j, (z, r, back) in enumerate([(1.36, 0.4, 0.18), (1.29, 0.35, 0.1), (1.22, 0.31, 0.04), (1.16, 0.29, 0.0)]):
+    for j, (z, r) in enumerate([(1.33, 0.26), (1.25, 0.27), (1.18, 0.29)]):
         row = []
         for i in range(13):
-            a = math.radians(-150 + i * 300 / 12)  # (open at the front)
-            row.append((math.sin(a) * r * 1.1, math.cos(a) * r * 0.9 + back * 0.4, z + back * (0.5 + 0.5 * math.cos(a)) * 0.6))
+            a = math.radians(-140 + i * 280 / 12)
+            row.append((math.sin(a) * r * 1.1, math.cos(a) * r * 0.9, z))
         rows.append(row)
     sheet(collar, S_COWL, rows, lambda p: {'chest': 1.0})
-    ob = collar.build(smooth=True); solid(ob, 0.045); PARTS.append(ob)
-    # ---- A bandolier across the chest, glowing green vials in its loops ----
-    band = Part('Forsaken_Bandolier')
-    path = [(0.3, -0.06, 1.24), (0.16, -0.3, 1.08), (0.0, -0.36, 0.92), (-0.16, -0.36, 0.78), (-0.3, -0.26, 0.64)]
-    tube(band, (2, 2), path, [0.04] * len(path), [{'chest': 1.0}, {'chest': 1.0}, {'chest': 0.6, 'spine': 0.4}, {'spine': 1.0}, {'hips': 1.0}], sides=6)
-    band.build(); PARTS.append(bpy.data.objects['Forsaken_Bandolier'])
+    ob = collar.build(); solid(ob, 0.035); PARTS.append(ob)
+    # ---- Bone breaking through at the shoulders and elbows ----
+    bones_ = Part('Forsaken_Bones_L')
+    S0 = bone_head('upperarm.l')
+    for dx, ang in ((0.1, 0.45), (0.22, 0.8)):
+        b = V(S0.x + dx, S0.y + 0.02, S0.z + 0.07)
+        d = V(math.sin(ang), 0.2, math.cos(ang))
+        tube(bones_, S_BONE, [tuple(b), tuple(b + d * 0.09), tuple(b + d * 0.17)], [0.04, 0.028, 0.0], {'upperarm.l': 1.0}, sides=6)
+    E = bone_head('lowerarm.l')
+    ball(bones_, S_BONE, tuple(E + V(0, 0.06, 0.01)), (0.055, 0.045, 0.045), {'lowerarm.l': 1.0}, rings=4, sides=8)
+    PARTS.append(bones_.build()); PARTS.append(bones_.build(mirror=True))
+    # ---- Vials of glowing plague hung from the belt ----
     vials = Part('Forsaken_Vials', PLAGUE)
     corks = Part('Forsaken_Corks')
-    for k in range(4):
-        t = 0.2 + 0.2 * k
-        i = min(3, int(t * 4)); f = t * 4 - i
-        p = V(*path[i]).lerp(V(*path[i + 1]), f) + V(0, -0.05, 0)
-        bw = {'chest': 1.0} if p.z > 0.95 else {'spine': 1.0}
-        ball(vials, S_EYES, tuple(p), (0.05, 0.045, 0.075), bw, rings=4, sides=8)
-        tube(corks, S_WOOD, [tuple(p + V(0, 0, 0.07)), tuple(p + V(0, 0, 0.11))], [0.025, 0.028], bw, sides=6)
+    for x, y in ((0.2, -0.24), (0.27, -0.12), (-0.24, -0.2)):
+        p = V(x, y, 0.62)
+        ball(vials, S_EYES, tuple(p), (0.045, 0.04, 0.07), {'hips': 1.0}, rings=4, sides=8)
+        tube(corks, S_WOOD, [tuple(p + V(0, 0, 0.065)), tuple(p + V(0, 0, 0.1))], [0.022, 0.025], {'hips': 1.0}, sides=6)
     PARTS.append(vials.build(smooth=True)); PARTS.append(corks.build())
     # ---- The flask in the right hand: a round bottle of glowing plague, a stoppered neck ----
     flask = Part('Forsaken_Flask', PLAGUE)
@@ -336,7 +360,7 @@ else:
     tube(fneck, (2, 4), [hl(handslot, 0, 0.24, 0), hl(handslot, 0, 0.34, 0)], [0.04, 0.035], RH, sides=8)
     tube(fneck, S_WOOD, [hl(handslot, 0, 0.33, 0), hl(handslot, 0, 0.39, 0)], [0.042, 0.046], RH, sides=8)
     PARTS.append(fneck.build())
-    bends = {'spine': 9, 'chest': 8, 'head': -8}
+    bends = {'spine': 11, 'chest': 9, 'head': -10}
 
 # ---- A stoop: back bent a little, the head pushed forward (made the rest pose, so every clip plays that way) ----
 K.rest_pose_apply('Forsaken', bends)
