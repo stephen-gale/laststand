@@ -100,6 +100,7 @@ the band's bottom up to five above it.
   | Cactus Spines | collect | 10 spines | the desert's pricklings | 65% | 260 |
   | Motes of Wind | collect | 6 motes of wind | the desert's Sandgale Elementals | 60% | 260 |
   | Crystal Harvest | collect | 8 basilisk crystals | the red canyons' Crystalback Basilisks | 60% | 260 |
+  | Crocolisk Teeth | collect | 8 crocolisk teeth | the swamp's Mirejaw Crocolisks | 60% | 260 |
   | Scorpid Venom | collect | 8 venom sacs | the desert's Sandsting Scorpids | 60% | 260 |
   | Worg Pelts | collect | 6 worg pelts | the haunted woods' Shadowmaw Worgs | 60% | 260 |
   | Worgen Claws | collect | 8 worgen claws | the haunted woods' Grimhowl worgen (rippers and nightcallers) | 55% | 260 |
@@ -182,6 +183,7 @@ the band's bottom up to five above it.
   | Ogre Hunt | slay | slay 2 ogres | the forest's ogres (bruisers and twinmages) | every kill | 200 |
   | Still the Storm | slay | slay 8 Sandgale Elementals | the desert's Sandgale Elementals | every kill | 200 |
   | Eyes of Stone | slay | slay 10 basilisks | the red canyons' Crystalback Basilisks | every kill | 200 |
+  | Jaws of the Mire | slay | slay 10 crocolisks | the swamp's Mirejaw Crocolisks | every kill | 200 |
   | Sting of the Sands | slay | slay 10 scorpids | the desert's Sandsting Scorpids | every kill | 200 |
   | Worg Hunt | slay | slay 8 worgs | the haunted woods' Shadowmaw Worgs | every kill | 200 |
   | The Grimhowl Pack | slay | slay 10 worgen | the haunted woods' Grimhowl worgen | every kill | 200 |
@@ -466,7 +468,7 @@ the band's bottom up to five above it.
   berry bushes and reeds on the side facing the camera, bamboo and bushes at the sides, palms and tall bamboo to the
   north), with shallow pools of murky water you can wade through (about half the open ground; never by the flight point or round a camp), reeds round
   the water, grass, flowers, vines and mushrooms on the mud, now and then a cauldron or pots, and glowing toadstools; a dim green haze under a dull sky.
-  Frogs, wasps, snakes, bog oozes, mirefin shoals and murloc shoals (shorerunners with fishing spears, tideseers among the later ones).
+  Frogs, wasps, snakes, bog oozes, mirefin shoals and murloc shoals (shorerunners with fishing spears, tideseers among the later ones), and Mirejaw Crocolisks in twos and threes in every tier (2026-12-14), as the crocolisks of the Wetlands, Stranglethorn and Dustwallow, lurking by the mangroves and the mire pit.
 - **The dragon peaks** (open ground): dark ash under a smoky red haze, walled by dark crags; **pools of lava** out on
   the open ground (glowing, a few cells each, never by a way in; you can't walk on them, and nothing they'd cut off is
   left open), bones and charred trees. Dragon whelps (spitting fire from range), drakes, drakonid broodguards (further in, with the drakes, flamecallers among them casting fireballs from range) and fire elementals (Ember Elementals, and Magma Behemoths further in; its harpies moved to the red canyons). Its ways in:
@@ -895,6 +897,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Rat | 45 | 4 | 0.6 s | 1 | The cave's: quick, in swarms, a nip. Hitting it interrupts it |
 | Sandgale Elemental | 200 | 13 | 0.85 s | 4 | The desert's air elementals: a hooded body of dust-laden wind on a vortex, streaks of wind wound round it, yellow eyes, clawed fists in iron bracers; quick, in twos and threes from the second tier on, a hard punch. Hitting it interrupts it |
 | Crystalback Basilisk | 260 | 16 | 1 s | 4 | The red canyons' basilisks, in twos to fours: a low six-legged lizard under a high dark shell spotted gold, teal crystals growing from it; rears back and snaps its jaws shut in a lunge (a 1.9 m reach). Slow. Can't be interrupted |
+| Mirejaw Crocolisk | 210 | 14 | 0.9 s | 4 | The swamp's crocolisks, in twos and threes: long and low on six legs, teal-ribbed back between rows of pale spikes, golden scaled flanks, a steel-blue scowling head with whiskered jaws that lunge and snap (a 1.9 m reach). Can't be interrupted |
 | Sandsting Scorpid | 230 | 15 | 0.95 s | 4 | The desert's scorpids, in twos to fours: lilac shell with dark spots, huge pincers, the sting whipping over its head (a 1.6 m reach). Can't be interrupted |
 | Shadeweb Widow | 200 | 14 | 1 s | 4 | The cave's spider: glossy blue-black, red marks on its back; a slow venomous lunge. Can't be interrupted |
 | Thornleg Lurker | 260 | 16 | 0.95 s | 5 | Moonwood's spider, in nests: banded lime and cream, its legs tufted with spikes; bigger than the widow, a heavy lunge (1.8 m). Can't be interrupted |

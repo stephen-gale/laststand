@@ -192,6 +192,8 @@ const MODELS = {
   // The basilisk: a new six-legged body, neck, jaw and tail on the spider rig (scripts/blender/basilisk.py).
   basilisk: { src: mob('basilisk'), clips: ['Basilisk_Idle', 'Basilisk_Walk', 'Basilisk_Attack', 'Basilisk_Hit', 'Basilisk_Death'] },
   // The scorpid: a new body and tail on the spider rig (scripts/blender/scorpid.py).
+  // The crocolisk: a body, rig and clips of its own (scripts/blender/crocolisk.py, on the dragon kit).
+  crocolisk: { src: mob('crocolisk'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   scorpid: { src: mob('scorpid'), clips: ['Scorpid_Idle', 'Scorpid_Walk', 'Scorpid_Attack', 'Scorpid_Hit', 'Scorpid_Death'] },
   spider: { src: `${process.env.MOBS ?? 'mobs'}/spider/spider.glb`, clips: ['Spider_Idle', 'Spider_Walk', 'Spider_Attack', 'Spider_Jump', 'Spider_Death'] },
   spiderlurker: { src: `${process.env.MOBS ?? 'mobs'}/spider/spiderlurker.glb`, clips: ['Spider_Idle', 'Spider_Walk', 'Spider_Attack', 'Spider_Jump', 'Spider_Death'] },
