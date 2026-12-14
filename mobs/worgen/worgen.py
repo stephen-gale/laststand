@@ -75,11 +75,11 @@ blob(mb, V((0, 0.1, 1.2)), 0.17, 1.15, 0.9, 0.8)
 blob(mb, V((0, -0.03, 1.2)), 0.11)                   # the neck
 blob(mb, V((0, -0.12, 0.98)), 0.15, 1.5, 0.7, 0.9)   # pectorals
 for s in (1, -1):
-    blob(mb, V((0.27 * s, 0.0, 1.12)), 0.14, 1.15, 1.0, 1.05)   # deltoids
-    tube(mb, V((0.3 * s, 0, 1.11)), V((0.45 * s, 0, 1.11)), 0.095, 0.08, 4)
-    blob(mb, V((0.55 * s, 0, 1.11)), 0.11, 1.6, 1.0, 1.0)       # a huge forearm
-    tube(mb, V((0.62 * s, 0, 1.11)), V((0.74 * s, 0, 1.11)), 0.1, 0.075, 4)
-    blob(mb, V((0.83 * s, -0.005, 1.105)), 0.085, 1.5, 1.05, 0.9)  # the hand
+    blob(mb, V((0.29 * s, 0.01, 1.15)), 0.2, 1.15, 1.05, 1.1)    # great squared shoulders (the Classic worgen's)
+    blob(mb, V((0.2 * s, 0.03, 1.2)), 0.16, 1.1, 1.0, 0.9)
+    tube(mb, V((0.36 * s, 0, 1.11)), V((0.45 * s, 0, 1.11)), 0.07, 0.06, 4)   # lean arms
+    tube(mb, V((0.46 * s, 0, 1.11)), V((0.74 * s, 0, 1.11)), 0.065, 0.055, 6)
+    blob(mb, V((0.82 * s, -0.005, 1.105)), 0.07, 1.5, 1.05, 0.85)  # the hand
     # Legs: thick thighs, lean shins, long clawed paws.
     blob(mb, V((0.16 * s, -0.01, 0.43)), 0.13, 1.0, 1.05, 1.25)
     tube(mb, V((0.17 * s, -0.01, 0.3)), V((0.17 * s, 0.015, 0.14)), 0.08, 0.06, 4)
@@ -211,12 +211,12 @@ class Part:
                 a = st + i * seg + j; b = st + i * seg + (j + 1) % seg; self.faces.append((a, b, b + seg, a + seg))
         for j in range(seg):
             self.faces.append((top, st + (j + 1) % seg, st + j)); l = st + (ring - 2) * seg; self.faces.append((bot, l + j, l + (j + 1) % seg))
-    def ring(self, c, axis, r, h, pid, w, seg=16, thick=0.012):
+    def ring(self, c, axis, r, h, pid, w, seg=16, thick=0.012, sq=1.0):
         """A band: a short thick-walled cylinder round axis (a bracer)."""
         axis = axis.normalized(); a = axis.cross(V((0, 0, 1)) if abs(axis.z) < 0.9 else V((1, 0, 0))).normalized(); b = axis.cross(a)
         rows = []
         for k, (dh, rr) in enumerate(((-h / 2, r), (-h / 2 + 0.008, r + thick), (h / 2 - 0.008, r + thick), (h / 2, r))):
-            rows.append([self._add(c + axis * dh + (a * math.cos(2 * math.pi * j / seg) + b * math.sin(2 * math.pi * j / seg)) * rr, w, pid, k / 3) for j in range(seg)])
+            rows.append([self._add(c + axis * dh + (a * math.cos(2 * math.pi * j / seg) * (sq if abs(a.y) > 0.5 else 1) + b * math.sin(2 * math.pi * j / seg) * (sq if abs(b.y) > 0.5 else 1)) * rr, w, pid, k / 3) for j in range(seg)])
         for r0, r1 in zip(rows, rows[1:]):
             for j in range(seg): j2 = (j + 1) % seg; self.faces.append((r0[j], r0[j2], r1[j2], r1[j]))
     def flap(self, top_c, down, across, L, W, T, pid, w, curve=V((0, 0, 0)), point=0.5, rows=5, cols=5):
@@ -227,7 +227,7 @@ class Part:
             t = i / rows; half = W / 2 * (1 - point * t * t)
             for j in range(cols + 1):
                 u = j / cols - 0.5
-                p = top_c + down * (L * t) + across * (u * 2 * half) + curve * (t * t) + n * (0.02 * (1 - (2 * u) ** 2))
+                p = top_c + down * (L * t) + across * (u * 2 * half) + curve * (t * t) + n * (0.012 * (1 - abs(2 * u)))
                 for sd in (0, 1): grid[(i, j, sd)] = self._add(p + n * (T / 2 if sd == 0 else -T / 2), w, pid, t)
         for i in range(rows):
             for j in range(cols):
@@ -283,22 +283,22 @@ for s, sd in ((1, 'l'), (-1, 'r')):
         h = cast(V((x, -0.5, 0.04)), V((0, 1, 0)))
         if h: kit.spike(h[0] + V((0, 0.012, 0)), V((0, -1, -0.4)), 0.075, 0.014, 0.013, X, CLAW, W(**{f'toes.{sd}': 1.0}), bendk=0.9, sides=6)
     # Brass bands on the forearms (near the wrist) and on the shins, a spike on each elbow and shoulder.
-    kit.ring(V((0.66 * s, 0, 1.11)), X, 0.088, 0.09, METAL, W(**{f'lowerarm.{sd}': 1.0}))
-    kit.ring(V((0.6 * s, 0, 1.11)), X, 0.1, 0.03, METAL, W(**{f'lowerarm.{sd}': 1.0}), thick=0.014)
+    for k in range(3):  # long segmented gold bracers down the forearm
+        kit.ring(V((0.53 * s + 0.075 * k * s, 0, 1.11)), X, 0.068 - 0.004 * k, 0.068, METAL, W(**{f'lowerarm.{sd}': 1.0}), thick=0.014)
     kit.ring(V((0.17 * s, 0.005, 0.2)), UP, 0.066, 0.07, METAL, W(**{f'lowerleg.{sd}': 1.0}))
-    kit.spike(V((0.47 * s, 0.07, 1.13)), V((0.15 * s, 1, 0.25)), 0.11, 0.022, 0.022, UP, METAL, W(**{f'lowerarm.{sd}': 0.6, f'upperarm.{sd}': 0.4}), sides=6)
+    kit.spike(V((0.49 * s, 0.05, 1.12)), V((0.3 * s, 1, 0.2)), 0.13, 0.024, 0.024, UP, METAL, W(**{f'lowerarm.{sd}': 0.6, f'upperarm.{sd}': 0.4}), sides=6)
     for k, (dx, dz) in enumerate(((0.26, 0.24), (0.33, 0.2))):
         h = cast(V((dx * s, 0.02, 1.6)), -UP)
         if h: kit.spike(h[0] - UP * 0.01, V((0.4 * s, 0.25, 1)), 0.1 + 0.02 * k, 0.022, 0.022, V((0, 1, 0)), METAL, face_weights(h[2], h[0]), sides=6)
 # The belt and the loincloth: a long pointed gold flap in front, a shorter one behind.
 HIPW = [('hips', 1.0)]
-for k in range(18):
-    a0 = 2 * math.pi * k / 18; a1 = 2 * math.pi * (k + 1) / 18
-    p0 = V((math.sin(a0) * 0.205, math.cos(a0) * 0.165, 0.55)); p1 = V((math.sin(a1) * 0.205, math.cos(a1) * 0.165, 0.55))
-    kit.spike(p0, p1 - p0, (p1 - p0).length * 1.05, 0.022, 0.016, UP, LEATHER, HIPW, sides=6)
-kit.ball(V((0, -0.17, 0.55)), 0.035, METAL, HIPW, sq=(1.2, 0.6, 1.0))
-kit.flap(V((0, -0.165, 0.54)), V((0, -0.12, -1)), X, 0.34, 0.22, 0.016, CLOTH, HIPW, curve=V((0, -0.03, 0)), point=0.85)
-kit.flap(V((0, 0.165, 0.54)), V((0, 0.2, -1)), -X, 0.26, 0.22, 0.016, CLOTH, HIPW, curve=V((0, 0.04, 0)), point=0.8)
+kit.ring(V((0, 0, 0.56)), UP, 0.19, 0.075, METAL, HIPW, seg=20, thick=0.014, sq=0.84)   # a broad gold belt
+for k in range(10):  # studded with rivets
+    a = 2 * math.pi * k / 10
+    kit.ball(V((math.sin(a) * 0.207, math.cos(a) * 0.175, 0.56)), 0.014, LEATHER, HIPW, seg=6, ring=4)
+# The loincloth: a long, narrow pointed tabard hanging to the knees in front (a ridge down its middle), a shorter one behind.
+kit.flap(V((0, -0.17, 0.53)), V((0, -0.08, -1)), X, 0.44, 0.17, 0.018, CLOTH, HIPW, curve=V((0, -0.04, 0)), point=0.92, rows=6, cols=6)
+kit.flap(V((0, 0.17, 0.53)), V((0, 0.15, -1)), -X, 0.3, 0.17, 0.018, CLOTH, HIPW, curve=V((0, 0.04, 0)), point=0.9, rows=5, cols=6)
 ko = kit.build()
 
 # The Nightcaller's dress: a tattered violet mantle over the hump, a necklace of bones, an orb of shadow in each hand.
@@ -309,7 +309,7 @@ for k in range(11):
     h = cast(top + V((math.sin(a), math.cos(a), 0.5)) * 0.4, -V((math.sin(a), math.cos(a), 0.5)))
     if not h: continue
     out = V((math.sin(a), math.cos(a), 0)).normalized()
-    cas.flap(h[0] + out * 0.01, -UP + out * 0.45, out.cross(UP), (0.3 + 0.07 * (k % 2)) * (1.25 if abs(a) > 1.6 else 1.0), 0.2, 0.014, ROBE, face_weights(h[2], h[0]), curve=out * 0.04, point=0.6, rows=4, cols=3)
+    cas.flap(h[0] - out * 0.01, -UP + out * 0.2, out.cross(UP), (0.3 + 0.07 * (k % 2)) * (1.25 if abs(a) > 1.6 else 1.0), 0.2, 0.014, ROBE, face_weights(h[2], h[0]), curve=out * 0.04, point=0.6, rows=4, cols=3)
 neck = [V((math.sin(math.radians(a)) * 0.15, -0.09 - math.cos(math.radians(a)) * 0.08, 1.16 - 0.08 * math.cos(math.radians(a)))) for a in range(-80, 81, 20)]
 for i, p in enumerate(neck):
     if i % 2: cas.spike(p, V((0, -0.3, -1)), 0.06, 0.012, 0.012, X, BONE, [('chest', 1.0)], sides=5)
@@ -326,12 +326,18 @@ def bend(bone, deg):
     M = rig.data.bones[bone].matrix_local.to_3x3(); Rm = Matrix.Rotation(math.radians(deg), 3, 'X')
     rig.pose.bones[bone].rotation_quaternion = (M.inverted() @ Rm @ M).to_quaternion()
 bend('spine', 16); bend('chest', 30); bend('head', -26)
-STRETCH = {'upperarm': (1, 1.12, 1), 'lowerarm': (1, 1.22, 1), 'hand': (1.2, 1.2, 1.2)}
+# Long arms, big hands, and long lean legs (Classic worgen stand tall on them): the hips raised to keep the feet down.
+STRETCH = {'upperarm': (1, 1.15, 1), 'lowerarm': (1, 1.3, 1), 'hand': (1.2, 1.2, 1.2), 'upperleg': (1, 1.3, 1), 'lowerleg': (1, 1.4, 1), 'foot': (1, 1, 1)}
 for side in ('l', 'r'):
     for b_, sc in STRETCH.items():
-        rig.data.bones[f'{b_}.{side}'].inherit_scale = 'FULL' if b_ == 'upperarm' else 'NONE'
+        rig.data.bones[f'{b_}.{side}'].inherit_scale = 'FULL' if b_ in ('upperarm', 'upperleg') else 'NONE'
         rig.pose.bones[f'{b_}.{side}'].scale = sc
+foot0 = (rig.matrix_world @ rig.data.bones['foot.l'].head_local).z
 bpy.context.view_layer.update()
+lift = foot0 - (rig.matrix_world @ rig.pose.bones['foot.l'].head).z
+rig.pose.bones['hips'].location = (0, lift, 0)
+bpy.context.view_layer.update()
+print('LEGS lifted', round(lift, 3), 'foot now', round((rig.matrix_world @ rig.pose.bones['foot.l'].head).z, 3))
 MESHES = [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Worgen') and o.users_collection[0] != removed]
 for ob in MESHES:
     with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
@@ -366,7 +372,8 @@ def body_fn(o, v, p):
     co = v.co; b = dom(o, v)
     pale = 0.0
     if b in ('chest', 'spine') and co.y < -0.05: pale = ss(-0.05, -0.2, co.y) * 0.8
-    return (FUR / NPART, pale, 0.0)
+    hand = 1.0 if b.startswith(('hand', 'wrist')) else 0.0
+    return (FUR / NPART, pale, hand)
 def head_fn(o, v, p):
     f = (v.co - hc_now).dot(fwd)
     muzzle = ss(0.1, 0.2, f) * (1 - ss(0.0, 0.05, v.co.z - hc_now.z - 0.02)) + ss(0.0, -0.06, v.co.z - hc_now.z) * 0.5
@@ -457,6 +464,7 @@ def paint(P):
     fur = mix(P['fur'], P['dark'], np.clip(-up_, 0, 1) * 0.55)
     fur = mix(fur, P['frost'], np.clip(up_ - 0.2, 0, 1) * np.clip(0.3 + st, 0, 1) * 0.7)
     fur = mix(fur, P['pale'], np.clip(pale * 1.1, 0, 1))
+    fur = mix(fur, P['dark'] * 0.8, np.where(pid[..., None] == FUR, np.clip(grad * 0.85, 0, 1), 0))  # (dark hands, as Classic's)
     fur = fur * (1 + st * 0.2)
     col = np.zeros((RES, RES, 3), np.float32); sel = lambda k: (pid == k)[..., None]
     col = np.where(sel(FUR), fur, col)
