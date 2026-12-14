@@ -11,6 +11,8 @@
 # <out>/harpy_texture.png. scripts/blender/render.py renders it for checking.
 import bpy, bmesh, math, sys, os
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from head import ground_head  # the shared head (scripts/blender/head.py)
 from mathutils import Vector
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
@@ -308,6 +310,9 @@ for o in bpy.data.objects:
 
 tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Harpy'))
 print('HARPY triangles', tris)
+# ---- The shared head: the face every humanoid on the KayKit rig wears (scripts/blender/head.py) ----
+ground_head(rig, [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Harpy')])
+
 bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/harpy.blend')
 
 # ---- Export: the rig, her meshes and every clip ----

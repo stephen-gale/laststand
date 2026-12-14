@@ -15,6 +15,8 @@
 # <out>/naga_texture.png. scripts/blender/render.py renders it for checking.
 import bpy, bmesh, math, sys, os
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from head import ground_head  # the shared head (scripts/blender/head.py)
 from mathutils import Vector, Quaternion
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
@@ -502,6 +504,9 @@ for pb in rig.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0)
 
 tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Naga') and not o.hide_render)
 print('NAGA triangles', tris)
+# ---- The shared head: the face every humanoid on the KayKit rig wears (scripts/blender/head.py) ----
+ground_head(rig, [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Naga') and not o.hide_render])
+
 bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/naga.blend')
 
 # ---- Export: the rig, his meshes and every clip ----

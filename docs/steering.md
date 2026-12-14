@@ -84,6 +84,12 @@
   stays on the ground; sway keyed into the five clips the game plays; the hips sink by the lift as he dies), fin crest,
   ear and arm fins, shell pauldrons, tassets and a trident; Naga Tidewardens in the cove's shallows, a Black Pearls quest.
 
+## The shared head (2026-12-14)
+- **`scripts/blender/head.py`**: `ground_head(rig)` warps every head on the KayKit rig (vertices weighted to the head
+  bone, and meshes parented to it) into one grounded, less chibi face; its numbers are the `HEAD` table at the top.
+  Run on its own, it writes the Knight, Rogue, Rogue_Hooded and Mage to `mobs/` (the game's knight, rogue and mage are
+  built from those); `harpy.py` and `naga.py` call it just before export. Every new humanoid build calls it last.
+
 ## Open items and ideas
 - **Pirate cove**: built (2026-12-14). Its mobs are the Pirate Kit's own characters; they could be rebuilt WoW-style in Blender later.
 - **Demon area:** needs a pack. KayKit Series 5 (about $20, CC0, so allowed in the repo once bought) has a
