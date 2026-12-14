@@ -235,8 +235,8 @@ const DESERT_TIERS: EnemyType[][][] = [
 const PEAKS_TIERS: EnemyType[][][] = [
   [['whelp', 'whelp', 'whelp'], ['golemling', 'golemling', 'golemling', 'golemling'], ['whelp', 'whelp', 'golemling', 'golemling'], ['harpy', 'harpy', 'harpycaster']],
   [['drake', 'whelp', 'whelp'], ['golemling', 'golemling', 'golemling', 'golemling', 'golemling'], ['whelp', 'whelp', 'whelp', 'whelp'], ['harpy', 'harpy', 'harpy', 'harpycaster']],
-  [['drake', 'whelp', 'whelp', 'whelp'], ['golem', 'golemling', 'golemling', 'golemling'], ['drakonid', 'drakonid', 'whelp', 'whelp'], ['harpy', 'harpy', 'harpy', 'harpycaster', 'harpycaster']],
-  [['drake', 'drake', 'whelp', 'whelp'], ['golem', 'golem', 'golemling', 'golemling'], ['drake', 'drakonid', 'drakonid', 'whelp'], ['drakonid', 'drakonid', 'drakonid'], ['drake', 'harpy', 'harpy', 'harpy', 'harpycaster']],
+  [['drake', 'whelp', 'whelp', 'whelp'], ['golem', 'golemling', 'golemling', 'golemling'], ['drakonid', 'drakonid', 'drakonidcaster', 'whelp'], ['harpy', 'harpy', 'harpy', 'harpycaster', 'harpycaster']],
+  [['drake', 'drake', 'whelp', 'whelp'], ['golem', 'golem', 'golemling', 'golemling'], ['drake', 'drakonid', 'drakonid', 'drakonidcaster'], ['drakonid', 'drakonid', 'drakonidcaster', 'drakonidcaster'], ['drake', 'harpy', 'harpy', 'harpy', 'harpycaster']],
 ];
 // The haunted woods: ghosts and wraiths among the dead trees, hedge witches, bats and the restless dead.
 const HAUNTED_TIERS: EnemyType[][][] = [

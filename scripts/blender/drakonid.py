@@ -12,7 +12,13 @@
 # down the front, his boots scaled feet, his fur trim gold), then everything joined, baked and painted texel by texel.
 # One material, and the eyes' glow. No shared head: a drakonid's is a dragon's.
 #
-#   python scripts/blender/drakonid.py <KayKit Adventurers dir> <out dir> [variant]   (variant: black, blue; red default)
+#   python scripts/blender/drakonid.py <KayKit Adventurers dir> <out dir> [variant] [caster]
+#                                                       (variant: black, blue; red default)
+#
+# With `caster`, the role variant: the Drakonid Flamecaller (drakonidcaster.glb), the same body and head under a deep
+# red hood, a long tabard to the knees, small gold shoulder caps instead of the great pauldrons, an ember set glowing
+# in the chest, and a staff in his right hand, a burning orb held in gold claws at its head (the glows a material of
+# their own, <name>_fire_glow). He keeps back and casts fireballs (Spellcast_Shoot).
 #
 # Writes <out>/drakonid.glb (every clip; scripts/build-models.mjs keeps the game's), <out>/drakonid.blend and
 # <out>/Drakonid_texture.png.
@@ -24,8 +30,11 @@ import dragonkit as K
 from dragonkit import V, Part, loft, cone, build_part, join, bake_maps, paint, finish_material, glow_material, rgb
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
-ADV, OUT = args[0], args[1]; VARIANT = args[2] if len(args) > 2 else 'red'
-NAME = 'Drakonid' if VARIANT == 'red' else f'Drakonid_{VARIANT}'
+ADV, OUT = args[0], args[1]
+CASTER = 'caster' in args[2:]  # the role variant: the Flamecaller (a hood, a tabard, a staff with a burning orb)
+rest = [a for a in args[2:] if a != 'caster']
+VARIANT = rest[0] if rest else 'red'
+NAME = ('Drakonidcaster' if CASTER else 'Drakonid') + ('' if VARIANT == 'red' else f'_{VARIANT}')
 os.makedirs(OUT, exist_ok=True)
 SRC = f'{ADV}/addons/kaykit_character_pack_adventures/Characters/gltf/Barbarian.glb'
 
@@ -135,17 +144,32 @@ for i, f in enumerate((0.25, 0.42, 0.58, 0.74)):
 gear = Part('Gear', smooth=True, subdiv=True)
 cloth = Part('Cloth', smooth=True)
 pspikes = Part('PauldronSpikes')
+PS = 0.68 if CASTER else 1.0  # (the caster's shoulder caps are smaller)
 loft(gear, [(0.17, 0, 1.22), (0.24, 0, 1.25), (0.38, 0, 1.27), (0.5, 0, 1.23), (0.55, 0, 1.18)],
-     [0, (0.25, 0.22), (0.3, 0.27), (0.26, 0.22), 0], K.R_GOLD, ['upperarm.l', 'chest'], sides=12, up=(0, 0, 1))
-loft(gear, [(0.44, 0, 1.24), (0.5, 0, 1.22)], [(0.29, 0.26), (0.27, 0.24)], K.R_CLOTH, ['upperarm.l'], sides=12, up=(0, 0, 1))
-cone(pspikes, (0.36, 0, 1.5), (0.5, 0.05, 1.78), 0.06, ['upperarm.l'], region=K.R_HORN, sides=5, n=4, bend=(0.04, 0, 0))
+     [0, (0.25 * PS, 0.22 * PS), (0.3 * PS, 0.27 * PS), (0.26 * PS, 0.22 * PS), 0], K.R_GOLD, ['upperarm.l', 'chest'], sides=12, up=(0, 0, 1))
+loft(gear, [(0.44, 0, 1.24), (0.5, 0, 1.22)], [(0.29 * PS, 0.26 * PS), (0.27 * PS, 0.24 * PS)], K.R_CLOTH, ['upperarm.l'], sides=12, up=(0, 0, 1))
+if not CASTER:
+    cone(pspikes, (0.36, 0, 1.5), (0.5, 0.05, 1.78), 0.06, ['upperarm.l'], region=K.R_HORN, sides=5, n=4, bend=(0.04, 0, 0))
+else:
+    cone(pspikes, (0.38, 0, 1.4), (0.46, 0.02, 1.55), 0.04, ['upperarm.l'], region=K.R_HORN, sides=5, n=3)
 loft(gear, [(0.5, 0, 1.11), (0.6, 0, 1.11), (0.7, 0, 1.11)], [(0.13, 0.13), (0.14, 0.14), (0.125, 0.125)], K.R_GOLD,
      ['lowerarm.l'], sides=8, up=(0, 0, 1))
 pspikes.fixed = [{'upperarm.l': 1.0} for _ in pspikes.cand]
 for yy in (-1, 1):
-    loft(cloth, [(0, 0.32 * yy, 0.6), (0, 0.38 * yy, 0.4), (0, 0.36 * yy, 0.16)], [(0.2, 0.03), (0.19, 0.03), (0.17, 0.025)],
-         K.R_CLOTH, ['hips'], sides=6, up=(0, -yy, 0))
-cloth.fixed = [{'hips': 1.0} for _ in cloth.cand]
+    if CASTER:  # a tabard: wider, from the chest to the knees, front and back
+        loft(cloth, [(0, 0.3 * yy, 1.0), (0, 0.33 * yy, 0.7), (0, 0.38 * yy, 0.45), (0, 0.38 * yy, 0.2)],
+             [(0.2, 0.03), (0.22, 0.03), (0.23, 0.03), (0.22, 0.025)], K.R_CLOTH, ['chest', 'hips'] if yy < 0 else ['hips'], sides=6, up=(0, -yy, 0))
+    else:
+        loft(cloth, [(0, 0.32 * yy, 0.6), (0, 0.38 * yy, 0.4), (0, 0.36 * yy, 0.16)], [(0.2, 0.03), (0.19, 0.03), (0.17, 0.025)],
+             K.R_CLOTH, ['hips'], sides=6, up=(0, -yy, 0))
+if CASTER:
+    # the hood: an arch of cloth over the skull from cheek to cheek, deep front to back, and its drape down the neck
+    arch = [(0.19, 0.06, 1.33), (0.24, 0.06, 1.52), (0.19, 0.05, 1.7), (0.0, 0.04, 1.79), (-0.19, 0.05, 1.7), (-0.24, 0.06, 1.52), (-0.19, 0.06, 1.33)]
+    loft(cloth, arch, [(0.035, 0.18), (0.045, 0.23), (0.05, 0.25), (0.05, 0.26), (0.05, 0.25), (0.045, 0.23), (0.035, 0.18)],
+         K.R_CLOTH, ['head'], sides=8, up=(0, 1, 0))
+    loft(cloth, [(0, 0.2, 1.7), (0, 0.3, 1.45), (0, 0.3, 1.2), (0, 0.27, 1.02)], [(0.2, 0.1), (0.24, 0.09), (0.26, 0.06), (0.2, 0.03)],
+         K.R_CLOTH, ['head', 'chest'], sides=8, up=(0, 1, 0))
+cloth.fixed = [({'hips': 1.0} if c == ['hips'] else None) for c in cloth.cand]
 # claws: three on each foot and a spur at the heel, three on each hand
 claws = Part('Claws')
 for dx in (-0.07, 0, 0.07):
@@ -157,12 +181,32 @@ claws.fixed = [{c[0]: 1.0} for c in claws.cand]
 def hl(x, y, z): return tuple(hand_mw @ Vector((x, y, z)))
 HZ = tuple((hand_mw.to_3x3() @ Vector((0, 0, 1))).normalized())
 glaive = Part('Glaive')
-loft(glaive, [hl(0, -0.75, 0), hl(0, 0.2, 0), hl(0, 1.05, 0)], [0.035, 0.035, 0.035], K.R_WOOD, ['hand.r'], sides=6, up=HZ)
-loft(glaive, [hl(0, 1.0, 0), hl(0, 1.08, 0), hl(0, 1.12, 0)], [0.06, 0.07, 0.05], K.R_GOLD, ['hand.r'], sides=6, up=HZ)
-loft(glaive, [hl(0, -0.8, 0), hl(0, -0.74, 0)], [0.05, 0.05], K.R_GOLD, ['hand.r'], sides=6, up=HZ)
-cone(glaive, hl(0, 1.08, 0.02), hl(0, 1.75, 0.14), 0.17, ['hand.r'], region=K.R_STEEL, sides=6, n=6, flat=0.18, up=HZ,
-     bend=tuple(hand_mw.to_3x3() @ Vector((0, 0, 0.16))))
-cone(glaive, hl(0, 1.12, -0.03), hl(0, 1.32, -0.2), 0.05, ['hand.r'], region=K.R_STEEL, sides=4, n=3, flat=0.3, up=HZ)
+fire = Part('Fire')
+if CASTER:
+    # the staff: a dark haft banded in gold, three gold claws at its head round a burning orb (the head along the
+    # slot's +Y: held out ahead, levelled at his foe, as the Rage Talon's fire-tongues hold theirs)
+    loft(glaive, [hl(0, -0.7, 0), hl(0, 0.1, 0), hl(0, 0.95, 0)], [0.03, 0.035, 0.04], K.R_WOOD, ['hand.r'], sides=6, up=HZ)
+    loft(glaive, [hl(0, -0.75, 0), hl(0, -0.69, 0)], [0.045, 0.045], K.R_GOLD, ['hand.r'], sides=6, up=HZ)
+    loft(glaive, [hl(0, 0.92, 0), hl(0, 1.0, 0), hl(0, 1.06, 0)], [0.05, 0.065, 0.055], K.R_GOLD, ['hand.r'], sides=6, up=HZ)
+    for a in (0, 120, 240):
+        ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
+        cone(glaive, hl(0.05 * ca, 1.04, 0.05 * sa), hl(0.06 * ca, 1.38, 0.06 * sa), 0.035, ['hand.r'], region=K.R_GOLD, sides=5, n=5,
+             bend=tuple(hand_mw.to_3x3() @ Vector((0.09 * ca, 0, 0.09 * sa))))
+    orb = Vector(hl(0, 1.22, 0)); ax = Vector(hl(0, 1.0, 0)) - Vector(hl(0, 0, 0))
+    ax.normalize()
+    loft(fire, [orb + ax * 0.11, orb + ax * 0.07, orb, orb - ax * 0.07, orb - ax * 0.11],
+         [0, (0.075, 0.075), (0.11, 0.11), (0.075, 0.075), 0], K.R_GOLD, ['hand.r'], sides=10, up=HZ)
+    cone(fire, orb + ax * 0.06, orb + ax * 0.26, 0.07, ['hand.r'], region=K.R_GOLD, sides=6, n=4, up=HZ)
+    # the ember in his chest
+    loft(fire, [(0, -0.33, 1.12), (0, -0.37, 1.12), (0, -0.39, 1.12)], [(0.07, 0.09), (0.06, 0.08), 0], K.R_GOLD, ['chest'], sides=8, up=(0, 0, 1))
+    fire.fixed = [{c[0]: 1.0} for c in fire.cand]
+if not CASTER:
+  loft(glaive, [hl(0, -0.75, 0), hl(0, 0.2, 0), hl(0, 1.05, 0)], [0.035, 0.035, 0.035], K.R_WOOD, ['hand.r'], sides=6, up=HZ)
+  loft(glaive, [hl(0, 1.0, 0), hl(0, 1.08, 0), hl(0, 1.12, 0)], [0.06, 0.07, 0.05], K.R_GOLD, ['hand.r'], sides=6, up=HZ)
+  loft(glaive, [hl(0, -0.8, 0), hl(0, -0.74, 0)], [0.05, 0.05], K.R_GOLD, ['hand.r'], sides=6, up=HZ)
+  cone(glaive, hl(0, 1.08, 0.02), hl(0, 1.75, 0.14), 0.17, ['hand.r'], region=K.R_STEEL, sides=6, n=6, flat=0.18, up=HZ,
+       bend=tuple(hand_mw.to_3x3() @ Vector((0, 0, 0.16))))
+  cone(glaive, hl(0, 1.12, -0.03), hl(0, 1.32, -0.2), 0.05, ['hand.r'], region=K.R_STEEL, sides=4, n=3, flat=0.3, up=HZ)
 glaive.fixed = [{'hand.r': 1.0} for _ in glaive.cand]
 
 tmp = bpy.data.materials.new('tmp')
@@ -174,10 +218,21 @@ body = join(kept + obs, f'{NAME}_Body')
 body.parent = rig
 for m in list(body.modifiers): body.modifiers.remove(m)
 body.modifiers.new('Armature', 'ARMATURE').object = rig
-P = dict(eye=((0.15, -0.21, 1.55), (0.04, 0.055, 0.032), 0.55))
+P = dict(eye=((0.15, -0.21, 1.55), (0.04, 0.055, 0.032), 0.55, Matrix.Rotation(-0.55, 3, 'Z')))  # (the matrix: slit pupils)
 EYES = {'red': (1.0, 0.8, 0.15), 'black': (1.0, 0.45, 0.1), 'blue': (0.5, 0.95, 1.0)}
 eye = K.eyes(NAME, P, rig, glow_material(NAME, EYES[VARIANT], 1.6), segs)
 eye.parent = rig; eye.modifiers.new('Armature', 'ARMATURE').object = rig
+glows = [eye]
+if CASTER:
+    fm = bpy.data.materials.new(f'{NAME}_fire_glow'); fm.use_nodes = True
+    b_ = fm.node_tree.nodes['Principled BSDF']
+    b_.inputs['Base Color'].default_value = (1.0, 0.55, 0.12, 1)
+    b_.inputs['Emission Color'].default_value = (1.0, 0.5, 0.1, 1); b_.inputs['Emission Strength'].default_value = 2.5
+    flame = build_part(fire, rig, segs, fm); flame.name = f'{NAME}_Fire'
+    for m in list(flame.modifiers): flame.modifiers.remove(m)
+    for n_ in ('par', 'reg'): flame.data.uv_layers.remove(flame.data.uv_layers[n_])
+    flame.parent = rig; flame.modifiers.new('Armature', 'ARMATURE').object = rig
+    glows.append(flame)
 
 # ---- Hunched, made the rest pose ----
 rig.data.pose_position = 'POSE'
@@ -188,7 +243,7 @@ def bend(bone, deg):
     rig.pose.bones[bone].rotation_quaternion = (M.inverted() @ Matrix.Rotation(math.radians(deg), 3, 'X') @ M).to_quaternion()
 bend('spine', 9); bend('chest', 10); bend('head', -17)
 bpy.context.view_layer.update()
-for ob in (body, eye):
+for ob in [body] + glows:
     with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
         bpy.ops.object.modifier_apply(modifier='Armature')
 bpy.ops.object.select_all(action='DESELECT')
@@ -223,13 +278,17 @@ PALETTES = {
                  leather=rgb(110, 66, 40), leather_d=rgb(46, 26, 18), wood=rgb(96, 60, 34), wood_d=rgb(44, 26, 16),
                  steel=rgb(226, 232, 240), steel_d=rgb(104, 112, 126)),
 }
+PAL = dict(PALETTES[VARIANT])
+if CASTER:  # the Flamecaller's hood and tabard: deep red (the red), black (the black's), violet (the blue's)
+    PAL['cloth'], PAL['cloth_d'] = {'red': (rgb(176, 26, 28), rgb(74, 8, 12)), 'black': (rgb(40, 32, 34), rgb(14, 10, 12)),
+                                    'blue': (rgb(110, 60, 170), rgb(46, 20, 80))}[VARIANT]
 maps = bake_maps(body, 1024)
-col = paint(maps, PALETTES[VARIANT], dict(plates=14, belly_from=0.3, belly_to=0.86, scale_rows=26, scale_cols=14))
+col = paint(maps, PAL, dict(plates=14, belly_from=0.3, belly_to=0.86, scale_rows=26, scale_cols=14))
 mat = finish_material(NAME, col, 1024, OUT)
 body.data.materials.clear(); body.data.materials.append(mat)
 for n in ('par', 'reg'): body.data.uv_layers.remove(body.data.uv_layers[n])
-for ob in (body, eye): ob.modifiers.new('Armature', 'ARMATURE').object = rig
-print('DRAKONID UV', [l.name for l in body.data.uv_layers], 'triangles', sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in (body, eye)))
+for ob in [body] + glows: ob.modifiers.new('Armature', 'ARMATURE').object = rig
+print('DRAKONID UV', [l.name for l in body.data.uv_layers], 'triangles', sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in [body] + glows))
 
 # ---- The tail's sway, keyed into the clips the game plays ----
 poser = K.Poser(rig)
@@ -251,6 +310,7 @@ sway = lambda amp, cyc=1: (lambda i, t: (amp * (0.5 + 0.2 * i) * math.sin(K.TAU 
 for c in ('Idle', '2H_Melee_Idle'): key_tail(c, sway(0.07))
 key_tail('Running_A', sway(0.14))
 key_tail('2H_Melee_Attack_Chop', lambda i, t: (0.18 * (0.4 + 0.15 * i) * math.sin(math.pi * t) * math.sin(K.TAU * t - i * 0.6), -0.05 * math.sin(math.pi * t)))
+key_tail('Spellcast_Shoot', lambda i, t: (0.1 * (0.4 + 0.15 * i) * math.sin(math.pi * t), -0.04 * math.sin(math.pi * t)))
 key_tail('Hit_A', lambda i, t: (0.2 * math.sin(math.pi * t) * (0.4 + 0.1 * i), 0.04 * math.sin(math.pi * t)))
 key_tail('Death_A', lambda i, t: (0.15 * (0.3 + 0.1 * i) * min(1.0, t * 1.6), -0.1 * min(1.0, t * 1.5)))
 rig.animation_data.action = None
@@ -258,4 +318,4 @@ for pb in rig.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (
 rig.data.pose_position = 'POSE'
 
 bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/{NAME.lower()}.blend')
-K.export(rig, [body, eye], f'{OUT}/{NAME.lower()}.glb')
+K.export(rig, [body] + glows, f'{OUT}/{NAME.lower()}.glb')

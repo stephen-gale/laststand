@@ -244,6 +244,8 @@ const MODELS = {
   // Barbarian rebuilt with a dragon's head, a crest of horns, gold pauldrons, a tail and a glaive (drakonid.py).
   ...Object.fromEntries([['whelp', 'whelp'], ['drake', 'drake'], ['wyrm', 'dragon']].map(([k, n]) => [k, { src: mob(n), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] }])),
   drakonid: { src: mob('drakonid'), clips: ['2H_Melee_Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  // The drakonids' caster, the same script with `caster`: a hood, a tabard and a staff with a burning orb.
+  drakonidcaster: { src: mob('drakonidcaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   harpy: { src: mob('harpy'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The pirate cove's naga: KayKit's Knight rebuilt in Blender on a serpent's tail, with fins, shell pauldrons and a
   // trident (scripts/blender/naga.py); the tail sways on bones of its own, keyed into these clips.

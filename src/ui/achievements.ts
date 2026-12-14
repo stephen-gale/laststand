@@ -34,7 +34,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'monsters', name: 'Monster Slayer', plural: 'ogres, yetis, harpies and other monsters', types: ['ogre', 'yeti', 'prickling', 'thornhulk', 'mushnub', 'mushbrute', 'harpy', 'harpycaster'] },
   { id: 'elementals', name: 'Stone and Slime', plural: 'elementals and oozes', types: ['golemling', 'golem', 'snowling', 'ooze', 'spikeooze'] },
   { id: 'sea', name: 'Tidebreaker', plural: 'naga and creatures of the sea', types: ['naga', 'nagacaster', 'mirefin', 'finback', 'jawbrute', 'tentacle'] },
-  { id: 'dragonkin', name: 'Dragonslayer', plural: 'dragonkin', types: ['whelp', 'drake', 'drakonid'] },
+  { id: 'dragonkin', name: 'Dragonslayer', plural: 'dragonkin', types: ['whelp', 'drake', 'drakonid', 'drakonidcaster'] },
   { id: 'dinosaurs', name: 'Extinction Event', plural: 'dinosaurs', types: ['velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'] },
 ];
 export const BOSS_TYPES = [...new Set(Object.values(BOSSES).map(b => b.boss))];

@@ -280,18 +280,45 @@ def join(obs, name):
 def eyes(name, P, rig, mat, segs):
     """Each eye a squashed ball set into the brow, glowing, on the head bone."""
     obs = []
+    S = Matrix(((-1, 0, 0), (0, 1, 0), (0, 0, 1)))
     for X in (1, -1):
         bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=1)
         ob = bpy.context.active_object; ob.name = f'{name}_Eye_{"L" if X > 0 else "R"}'
         c, (rx, ry, rz) = V(P['eye'][0]), P['eye'][1]
-        ob.scale = (rx, ry, rz); ob.location = (c.x * X, c.y, c.z)
-        ob.rotation_euler = (0, 0, -X * P['eye'][2])
+        if len(P['eye']) > 3:
+            M = P['eye'][3].copy()
+            if X < 0: M = S @ M @ S
+            ob.matrix_world = Matrix.Translation((c.x * X, c.y, c.z)) @ M.to_4x4() @ Matrix.Diagonal((rx, ry, rz, 1))
+        else:
+            ob.scale = (rx, ry, rz); ob.location = (c.x * X, c.y, c.z)
+            ob.rotation_euler = (0, 0, -X * P['eye'][2])
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
         ob.data.materials.clear(); ob.data.materials.append(mat)
         g = ob.vertex_groups.new(name='head'); g.add(list(range(len(ob.data.vertices))), 1.0, 'REPLACE')
         for p in ob.data.polygons: p.use_smooth = True
         obs.append(ob)
+        if len(P['eye']) > 3:
+            # a slit pupil standing upright in the eye's face, so it reads as an eye, not a lamp
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=1)
+            pu = bpy.context.active_object; pu.name = ob.name + '_Pupil'
+            Mp = P['eye'][3].copy()
+            if X < 0: Mp = S @ Mp @ S
+            n_ = Mp.col[0]
+            pu.matrix_world = (Matrix.Translation(V(c.x * X, c.y, c.z) + n_ * rx * 0.72) @ Mp.to_4x4()
+                               @ Matrix.Diagonal((rx * 0.35, ry * 0.16, rz * 0.82, 1)))
+            bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+            pu.data.materials.clear(); pu.data.materials.append(pupil_mat(name))
+            g = pu.vertex_groups.new(name='head'); g.add(list(range(len(pu.data.vertices))), 1.0, 'REPLACE')
+            obs.append(pu)
     return join(obs, f'{name}_Eyes')
+
+def pupil_mat(name):
+    m = bpy.data.materials.get(f'{name}_pupil')
+    if m: return m
+    m = bpy.data.materials.new(f'{name}_pupil'); m.use_nodes = True
+    b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (0.02, 0.01, 0.01, 1); b.inputs['Roughness'].default_value = 0.3
+    return m
 
 # ---------------------------------------------------------------- baking and painting
 def bake_maps(ob, res):
@@ -396,7 +423,22 @@ def paint(maps, PAL, opts):
     skin = mx(skin, PAL['dark'] * 0.7, (1 - ss(0.0, 0.08, round_)) * 0.6 * (is_trunk | is_head))
     is_skin = (reg == R_TRUNK) | (reg == R_LIMB) | is_head
     col = np.where(is_skin[..., None], skin, col)
-    # -- the face: the nostrils and a dark brow line (painted by position on the head: opts['nose'] = point, radius)
+    # -- the face: the mouth's inside (palate and the jaw's top) dark, a dark lip line along the upper jaw's edge, a
+    #    shadowed socket round each eye and the nostrils' holes (by position on the head: opts['face'])
+    is_up = (reg == R_HEAD)
+    col = mx(col, PAL['mouth'], (ss(0.8, 0.88, round_) * is_up * ss(0.35, 0.5, s) * (1 - ss(0.82, 0.9, s))).astype(np.float32))
+    lip = (1 - ss(0.0, 0.035, np.abs(round_ - opts.get('lip', 0.7)))) * is_up * ss(0.3, 0.45, s)
+    col = mx(col, PAL['mouth'] * 0.8, (lip * 0.85).astype(np.float32))
+    col = mx(col, PAL['mouth'], ((1 - ss(0.2, 0.32, round_)) * (reg == R_JAW)).astype(np.float32))
+    fc = opts.get('face')
+    if fc:
+        P3 = pos[..., :3]
+        for e in fc['eyes']:
+            d = np.linalg.norm(P3 - np.array(e, dtype=np.float32), axis=2)
+            col = mx(col, PAL['dark'] * 0.55, (0.8 * (1 - ss(fc['eye_r'] * 0.75, fc['eye_r'] * 1.25, d)) * is_head).astype(np.float32))
+        for nz_ in fc['nose']:
+            d = np.linalg.norm(P3 - np.array(nz_, dtype=np.float32), axis=2)
+            col = mx(col, PAL['mouth'] * 0.6, ((1 - ss(fc['nose_r'] * 0.6, fc['nose_r'] * 1.2, d)) * is_head).astype(np.float32))
     # -- membranes: veined, darker by the arm and body, paler and warmer toward the trailing edge, a dark rim
     across = (t * 8) % 1.0
     m_u = s
@@ -602,12 +644,12 @@ def build(name, P, PAL, A, make_parts, out_dir, res=1024, opts=None, eye_colour=
         if both: obs.append(build_part(part, rig, segs, tmp, True, solid))
     body = join(obs, f'{name}_Body')
     maps = bake_maps(body, res)
-    col = paint(maps, PAL, opts)
+    col = paint(maps, PAL, dict(opts, face=P.get('_face')))
     mat = finish_material(name, col, res, out_dir)
     body.data.materials.clear(); body.data.materials.append(mat)
     for n in ('par', 'reg'): body.data.uv_layers.remove(body.data.uv_layers[n])  # (by name each time: removing one moves the rest)
     print('UV layers', [l.name for l in body.data.uv_layers])
-    eye = eyes(name, P, rig, glow_material(name, eye_colour, opts.get('eye_glow', 1.6)), segs)
+    eye = eyes(name, P, rig, glow_material(name, eye_colour, opts.get('eye_glow', 1.0)), segs)
     for ob in (body, eye):
         ob.parent = rig
         ob.modifiers.new('Armature', 'ARMATURE').object = rig
@@ -668,33 +710,90 @@ def standard_parts(P, F):
     path, fr = resample(spine, F.get('trunk_n', 30))
     rads = [keyed(F['trunk_r'], f) for f in fr]
     loft(skin, path, rads, R_TRUNK, trunk_bones + ['head'], sides=F.get('trunk_sides', 12))
-    # the head (upper jaw and skull) and the lower jaw
+    # the head: a boxy skull and snout (squared sections, flat underneath, a blunt end), a heavy jaw tucked under it
+    # and showing below it from the side, a brow ridge jutting over each eye, nostrils raised on the snout's end, and a
+    # row of teeth all along the mouth line (WoW's dragons grin even with the mouth shut)
     hb = V(P['neck'][-1]); hd = V(P['head_dir']).normalized(); L = P['head_len']
     up = hd.cross(V(1, 0, 0)).normalized()
     if up.z < 0: up = -up
-    hp = [hb + hd * (L * f) + up * keyed(F['head_lift'], f) for f, _ in F['head_r']]
+    side = V(1, 0, 0)
+    nsq, flat = F.get('head_square', 2.8), F.get('head_flat', 0.35)
+    def sq(th, fl=flat, top=0.0):
+        c, s_ = math.cos(th), math.sin(th)
+        k = (abs(c) ** nsq + abs(s_) ** nsq) ** (-1 / nsq)
+        if c < 0: k *= 1 - fl * abs(c) ** 2
+        else: k *= 1 - top * c ** 2
+        return k
+    def hpt(f): return hb + hd * (L * f) + up * keyed(F['head_lift'], f)
+    def surf(f, th, X=1, keys=None, centre=None, fl=flat, top=0.0):
+        """A point on the head's (or jaw's) surface: f along it, th round it (0 on top, pi underneath), side X."""
+        rx, rz = keyed(keys or F['head_r'], f)
+        c = centre if centre is not None else hpt(f)
+        k = sq(th, fl, top)
+        return c + up * (math.cos(th) * rz * k) + side * (X * math.sin(th) * rx * k)
+    hp = [hpt(f) for f, _ in F['head_r']]
     head = Part('Head', smooth=True, subdiv=True)
-    loft(head, hp, [r for _, r in F['head_r']], R_HEAD, ['head', neckb[-1]], sides=12, up=tuple(up))
+    loft(head, hp, [r for _, r in F['head_r']], R_HEAD, ['head', neckb[-1]], sides=16, up=tuple(up),
+         bulge=lambda i, th: sq(th))
+    jw, jh = F.get('jaw_scale', (1.0, 1.0))
+    jr = [(f, (r[0] * jw, r[1] * jh)) for f, r in F['jaw_r']]
     j0, j1 = V(P['jaw'][0]), V(P['jaw'][1])
-    jp = [j0 + (j1 - j0) * f for f, _ in F['jaw_r']]
-    loft(head, jp, [r for _, r in F['jaw_r']], R_JAW, ['jaw'], sides=10, up=tuple(up))
+    jdrop = up * (-L * F.get('jaw_drop', 0.0))
+    def jpt(g): return j0 + (j1 - j0) * g + jdrop
+    jp = [jpt(f) for f, _ in jr]
+    jtop = F.get('jaw_top', 0.45)
+    loft(head, jp, [r for _, r in jr], R_JAW, ['jaw'], sides=12, up=tuple(up),
+         bulge=lambda i, th: sq(th, 0.1, jtop))
+    face = P.setdefault('_face', {})
+    # the brows: a heavy ridge over each eye, from the snout back past the eye and up into the skull
+    ef, eth = F.get('eye_at', (0.3, 0.55))
+    er = F.get('eye_r', (0.045, 0.09, 0.05))  # (deep, long, high)
+    ec = surf(ef, math.pi * eth)
+    en = (ec - hpt(ef)); en = (en - hd * en.dot(hd)).normalized()
+    ec = ec - en * er[0] * 0.45
+    tilt = math.radians(F.get('eye_tilt', 14))
+    ax_l = (hd * math.cos(tilt) + up * math.sin(tilt)).normalized()           # the eye's long axis: back end raised
+    ax_l = -ax_l if ax_l.dot(hd) < 0 else ax_l
+    ax_h = en.cross(ax_l).normalized()
+    if ax_h.dot(up) < 0: ax_h = -ax_h
+    M = Matrix((en, ax_l, ax_h)).transposed()
+    P['eye'] = (tuple(ec), (er[0], er[1], er[2]), 0.0, M)
+    face['eyes'] = [tuple(ec), (-ec.x, ec.y, ec.z)]; face['eye_r'] = max(er) * 1.3
+    bs = F.get('brow', 1.0)
+    for X in (1, -1):
+        e = V(ec.x * X, ec.y, ec.z); n_ = V(en.x * X, en.y, en.z)
+        pts = [e + hd * er[1] * 1.8 + up * er[2] * 0.5 - n_ * er[0] * 0.9,
+               e + hd * er[1] * 0.9 + up * er[2] * 1.05 - n_ * er[0] * 0.1,
+               e - hd * er[1] * 0.2 + up * er[2] * 1.3 + n_ * er[0] * 0.2,
+               e - hd * er[1] * 1.3 + up * er[2] * 1.5 + n_ * er[0] * 0.0,
+               e - hd * er[1] * 2.4 + up * er[2] * 1.6 - n_ * er[0] * 0.8]
+        rr = [(er[2] * 0.35 * bs, er[2] * 0.3 * bs), (er[2] * 0.75 * bs, er[2] * 0.6 * bs), (er[2] * 0.95 * bs, er[2] * 0.75 * bs),
+              (er[2] * 0.85 * bs, er[2] * 0.7 * bs), (er[2] * 0.5 * bs, er[2] * 0.45 * bs)]
+        loft(head, pts, rr, R_HEAD, ['head'], sides=8, up=tuple(up), s0=0.0, s1=0.2)
+    # the nostrils: two knobs on the snout's end, their holes painted dark
+    nf = F.get('nose_at', 0.92); nr = keyed(F['head_r'], nf)
+    face['nose'] = []
+    for X in (1, -1):
+        c = surf(nf, math.pi * 0.2, X)
+        loft(head, [c - hd * nr[0] * 0.35, c, c + hd * nr[0] * 0.3], [(0, 0), (nr[0] * 0.32, nr[1] * 0.3), (0, 0)], R_HEAD,
+             ['head'], sides=8, up=tuple(up), s0=0.0, s1=0.2)
+        face['nose'].append(tuple(c + hd * nr[0] * 0.2 + up * nr[1] * 0.12))
+    face['nose_r'] = nr[0] * 0.2
+    face['up'] = tuple(up); face['hd'] = tuple(hd)
     for pp in (head,):
         pp.fixed = [None if c != ['jaw'] else {'jaw': 1.0} for c in pp.cand]
     sharp = Part('Spikes')
-    # teeth along the upper jaw's edge and the lower jaw's, fangs bigger
-    nt = len(F['teeth'])
-    for i, (f, w) in enumerate(F['teeth']):
-        p = hb + hd * (L * f) + up * keyed(F['head_lift'], f)
-        r = keyed(F['head_r'], f)
-        g = 0.25 + 0.65 * i / max(1, nt - 1)  # (the lower teeth spread along the jaw)
-        q = j0 + (j1 - j0) * g; rr = keyed(F['jaw_r'], g)
+    # teeth: a row down each side of the upper jaw's edge, the fangs bigger, and the lower jaw's set between them
+    tth = math.pi * F.get('teeth_round', 0.68)
+    jl2 = (j1 - j0).length_squared
+    for f, w in F['teeth']:
         for X in (1, -1):
-            root = p + V(X * r[0] * 0.78, 0, 0) - up * (r[1] * 0.5)
-            cone(sharp, root, root - up * w + hd * w * 0.15, w * 0.32, ['head'], region=R_TOOTH, sides=4, n=3)
-            root = q + V(X * rr[0] * 0.72, 0, 0) + up * (rr[1] * 0.55)
-            cone(sharp, root, root + up * w * 0.75 + hd * w * 0.1, w * 0.28, ['jaw'], region=R_TOOTH, sides=4, n=3)
+            root = surf(f, tth, X)
+            cone(sharp, root + up * w * 0.25, root - up * w + hd * w * 0.12, w * 0.3, ['head'], region=R_TOOTH, sides=4, n=3)
+            g = max(0.05, min(0.97, ((hpt(f) - j0).dot(j1 - j0)) / jl2 - 0.04))
+            root = surf(g, math.pi * 0.3, X, keys=jr, centre=jpt(g), fl=0.1, top=jtop)
+            cone(sharp, root - up * w * 0.2, root + up * w * 0.8 + hd * w * 0.1, w * 0.26, ['jaw'], region=R_TOOTH, sides=4, n=3)
     # horns and brow spikes (each given in the head's own frame: f along, side, height; and its tip relative)
-    side = V(1, 0, 0)
     for (f, x, h), (tf, tx, th), r, bend in F['horns']:
         root = hb + hd * (L * f) + side * x + up * h
         tip = hb + hd * (L * tf) + side * tx + up * th

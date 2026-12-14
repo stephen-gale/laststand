@@ -91,7 +91,15 @@
 - `drakonid.py <KayKit Adventurers dir> <out> [black|blue]`: KayKit's Barbarian, its faces sorted into skin, leather
   and trim by the atlas swatch they were on, then baked and painted with the same kit; tail bones keyed into the six
   clips it plays; hunched rest pose. Mirrored parts must map `.l` to `.r` (KayKit's lower-case sides).
-- Sources, blends, renders and the reference brief on the models branch under `mobs/<whelp|drake|dragon|drakonid>/`.
+- Heads (redone the same day): `standard_parts` lofts the skull with squared, flat-bottomed sections (`head_square`,
+  `head_flat`), the jaw below it (`jaw_scale`, `jaw_drop`, `jaw_top`), brows over the eyes, nostril knobs, and the
+  teeth on the mouth line (`teeth_round`). The eye is placed from the head (`eye_at` = (f along, angle round),
+  `eye_r`, `eye_tilt`), sets `P['eye']` with an orientation matrix, and `eyes()` then adds a slit pupil (`<Name>_pupil`).
+  `paint` darkens the palate, a lip line, the eye sockets and the nostrils (`P['_face']`).
+- `drakonid.py ... caster`: the Drakonid Flamecaller (`drakonidcaster.glb`): hood, tabard, small shoulder caps, a staff
+  along the hand slot's +Y (KayKit's 1H clips hold it levelled ahead), the orb and chest ember a third material
+  `<Name>_fire_glow`. Plays Idle, Running_A, Spellcast_Shoot, Hit_A, Death_A.
+- Sources, blends, renders and the reference brief on the models branch under `mobs/<whelp|drake|dragon|drakonid|drakonidcaster>/`.
 
 ## Naga Tidecaller (2026-12-14)
 - `scripts/blender/naga_caster.py <naga.blend> <out>`: runs on the Naga's build (run `naga.py` first); trident set
