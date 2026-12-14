@@ -304,7 +304,7 @@ const MOONWOOD_TIERS: EnemyType[][][] = [
 
 // The pirate cove: corsair crews and finback gangs (a reef brute leading the later ones), the drowned (sailors and
 // headless gunners), and sea tentacles and naga (tidewardens, their tidecallers among them) in the shallows, with Brinecrest water elementals (their camps are moved into the water: coveDressing), and Shoalback Snapjaws in twos and threes on the sand.
-// Saltclaw makrura (pinchers, a shellback among the later ones) on the sand in every tier, as the makrura of Classic's coasts.
+// Reefclaw makrura (pinchers, a shellback among the later ones) on the sand in every tier, as the makrura of Classic's coasts.
 const COVE_TIERS: EnemyType[][][] = [
   [['naga', 'naga', 'nagacaster'], ['naga', 'naga', 'naga'], ['waterelemental', 'waterelemental'], ['naga', 'naga'], ['naga', 'naga', 'nagacaster'], ['turtle', 'turtle'], ['makrura', 'makrura']],
   [['naga', 'naga', 'naga', 'nagacaster'], ['naga', 'naga', 'nagacaster'], ['waterelemental', 'waterelemental'], ['naga', 'naga', 'naga', 'naga'], ['waterelemental', 'naga', 'naga'], ['naga', 'nagacaster', 'nagacaster'], ['turtle', 'turtle'], ['turtle', 'turtle', 'turtle'], ['makrura', 'makrura', 'makrura'], ['makrura', 'makrurabrute']],

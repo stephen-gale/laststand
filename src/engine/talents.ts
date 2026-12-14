@@ -239,7 +239,7 @@ export const QUESTS: QuestDef[] = [
   { id: 'scarves', kind: 'collect', name: 'Bandit Colours', item: 'Bandit scarf', items: 'Bandit scarves', need: 10, chance: 0.55, from: ['bandit', 'woodbandit', 'banditmage'], xp: 260 },
   { id: 'crystals', kind: 'collect', name: 'Crystal Harvest', item: 'Basilisk crystal', items: 'Basilisk crystals', need: 8, chance: 0.6, from: ['basilisk'], xp: 260 },
   { id: 'crocteeth', kind: 'collect', name: 'Crocolisk Teeth', item: 'Crocolisk tooth', items: 'Crocolisk teeth', need: 8, chance: 0.6, from: ['crocolisk'], xp: 260 },
-  { id: 'pincers', kind: 'collect', name: 'Saltclaw Pincers', item: 'Makrura pincer', items: 'Makrura pincers', need: 8, chance: 0.55, from: ['makrura', 'makrurabrute'], xp: 260 },
+  { id: 'pincers', kind: 'collect', name: 'Reefclaw Pincers', item: 'Makrura pincer', items: 'Makrura pincers', need: 8, chance: 0.55, from: ['makrura', 'makrurabrute'], xp: 260 },
   { id: 'scutes', kind: 'collect', name: 'Snapjaw Scutes', item: 'Spiked scute', items: 'Spiked scutes', need: 6, chance: 0.6, from: ['turtle'], xp: 260 },
   { id: 'venomsacs', kind: 'collect', name: 'Scorpid Venom', item: 'Venom sac', items: 'Venom sacs', need: 8, chance: 0.6, from: ['scorpid'], xp: 260 },
   { id: 'spines', kind: 'collect', name: 'Cactus Spines', item: 'Spine', items: 'Spines', need: 10, chance: 0.65, from: ['prickling'], xp: 260 },

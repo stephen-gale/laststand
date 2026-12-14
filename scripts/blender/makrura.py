@@ -13,8 +13,8 @@
 # belly and the carapace are skinned with bone heat (hips, spine and chest).
 #
 # Two roles, one script (the same body, so they always match):
-#   makrura      the Saltclaw Pincher: the common makrura, a red-orange shell with cream spots, a pale cream belly.
-#   makrurabrute the Saltclaw Shellback: the old, heavy-shelled kind, a dark slate shell with ochre rims, an ochre belly,
+#   makrura      the Reefclaw Pincher: the common makrura, a red-orange shell with cream spots, a pale cream belly.
+#   makrurabrute the Reefclaw Shellback: the old, heavy-shelled kind, a dark slate shell with ochre rims, an ochre belly,
 #                a row of horns along the carapace's rim (its own kit, only in its GLB).
 # Variants (material only, unwired): a green-shelled one (the Drysnap's) and a deep blue one.
 #
@@ -307,12 +307,12 @@ for o in ALL:
 def rgb(*c): return np.array(c, dtype=np.float32) / 255
 def mix(a, b, t): return a * (1 - t) + b * t
 PAL = {
-    # The Saltclaw Pincher: a red-orange shell with cream spots, a pale cream belly, red claws darkening to the tips.
+    # The Reefclaw Pincher: a red-orange shell with cream spots, a pale cream belly, red claws darkening to the tips.
     'makrura': dict(shell=rgb(222, 74, 30), shell_d=rgb(122, 26, 14), spot=rgb(252, 226, 170), rim=rgb(246, 168, 66), rim_d=rgb(170, 76, 26),
                     belly=rgb(240, 222, 196), belly_d=rgb(176, 128, 110), claw=rgb(224, 82, 36), claw_d=rgb(110, 22, 16),
                     leg=rgb(214, 70, 30), leg_d=rgb(120, 28, 14), face=rgb(214, 60, 28), feeler=rgb(236, 120, 50), feeler_d=rgb(180, 50, 24),
                     eye=rgb(250, 246, 226), horn=rgb(240, 200, 150)),
-    # The Saltclaw Shellback: a dark slate shell with ochre rims and pale spots, an ochre belly, slate claws.
+    # The Reefclaw Shellback: a dark slate shell with ochre rims and pale spots, an ochre belly, slate claws.
     'makrurabrute': dict(shell=rgb(78, 76, 118), shell_d=rgb(32, 30, 54), spot=rgb(214, 196, 150), rim=rgb(214, 150, 66), rim_d=rgb(120, 70, 30),
                          belly=rgb(222, 174, 104), belly_d=rgb(140, 90, 50), claw=rgb(86, 82, 126), claw_d=rgb(34, 30, 54),
                          leg=rgb(80, 76, 118), leg_d=rgb(36, 32, 58), face=rgb(70, 66, 110), feeler=rgb(110, 100, 150), feeler_d=rgb(50, 44, 80),
