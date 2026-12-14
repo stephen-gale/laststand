@@ -663,14 +663,47 @@
   Types `ooze` (Bog Ooze, HEIGHT 1.45) and `tarooze` (Tar Ooze, 1.6), the swamp only (also the ooze pit landmark);
   `spikeooze` (the cave's old Quaternius blob) stays out of camps. Brief and census: `mobs/ooze/reference-brief.md` on models.
 
-## Chimaeras (2026-12-14)
-- **Cliffwing Chimaera** (`scripts/blender/chimaera.py`): new geometry on a rig of its own (no pack has a winged or
-  two-headed quadruped), using the dragon kit's loft, wing, weighting, baking and keying helpers, as the vulture does.
-  Built as it hovers (the body high, the legs hanging); bones root, hips, chest, `tail_0..5`, and per side `neck0/neck1/
-  head/jaw`, legs and a wing (`wing1/wing2/finger0..3`). Heads built life size and drawn 1.3x about the neck's end (HS).
-  Clips Idle (two slow beats, the heads looking about apart), Fly, Bite (rear back, both heads lunge, the left a beat
-  ahead, impact 55%), Hit, Death (drops onto its belly, legs splayed, tail lifted to lie along the ground).
-  About 17,500 triangles (over the elite budget: trim the trunk and mane rings if it costs), one 512 px atlas painted in
-  numpy (membrane cells by a Voronoi on the wing's position, the ragged edge and holes), `chimaera_glow` eyes. Feralas
-  green and Chillwind blue atlases (`chimaera-variant-a/b`) on the models branch, unwired. Brief and census:
-  `mobs/chimaera/reference-brief.md` on the models branch. Extras: matriarch, chimaerok.
+## Wind serpents (2026-12-14)
+- **Galefang Serpent** and **Elder Skycoil** (both the red canyons') are one model, `scripts/blender/windserpent.py`:
+  new geometry on a rig of its own (root, hips, chest, neck_0-2, head, jaw, tail_0-5 down to the hook, wing1-3 each
+  side), using the dragon kit's weighting, baking and keying helpers as the vulture does. The body is ONE tube from the
+  tail's tip to the snout (parallel-transported frames, belly to the front), so the head has no seam; brows are grown
+  out of that tube, the jaw tucks under it. Wings: an arm with spurs and three rows of thick pointed scale-feathers
+  hanging to a trailing edge (`TRAIL`). Crown of 11 splayed plumes, cheek frills, neck spines. Clips Idle (hover, LIFT
+  0.22), Fly, Bite (impact 55%), Breath (the elder's lightning, 50%), Hit, Death. About 9,400 triangles, one 512 px
+  atlas (128 colours) plus `windserpent_glow` eyes with slit pupils.
+- Palettes: `windserpent` (green and gold), `windserpent-cloud` (TINTS for the Skycoil), variants a (orange, the
+  thunderhawks') and b (blue) on the models branch, unwired. HEIGHT 3.3 and 4.4 (wingtips included).
+- Brief and census (32 wiki images): `mobs/windserpent/reference-brief.md` on the models branch. Extras: hatchling,
+  Hakkar the Soulflayer (boss). The Deviate serpents of Wailing Caverns are their own thread.
+
+## Gryphons (2026-12-14)
+- **Wildcrest Gryphon** (`scripts/blender/gryphon.py`, type `gryphon`): a rig of its own (the dragon kit's four legs,
+  neck, jaw and tail, with the vulture's three-bone feathered wings) and its own clips (Idle, Run, Strike, Hit, Death).
+  The skin is one metaball body (breast, loins, haunches, neck, head, feathered fore-thighs, lion's hind legs, tail),
+  remeshed, smoothed and decimated, weighted by bone heat; the parts ride it: the mane's white feather blades (crown,
+  cheeks, rings down the neck to a pointed ruff) take the weights of the skin under each, the brow ridges and the gape,
+  the upper bill (its own metaball solid so the hook stays smooth), the lower bill on the jaw, the eagle's shanks, toes
+  and talons, the tail's tuft, the wings' arms and rows of feathers. One 512 px atlas painted from baked masks (the head
+  white by position on the head-to-breast axis, so the face is painted with the body); eyes a second material (gold,
+  faint glow) with black pupils. Snowy (variant-a) and ebon (variant-b) atlases on the models branch, unwired.
+- Standing, the wings are raised in a V and turned on the arm (TWIST) so their face shows from the front, as the old
+  world's do. ~14k triangles (an elite's budget). HEIGHT 2.5 (it stands over the knight).
+- Wild plains, pairs and threes in every tier; the highlands' ring of standing stones prefers their camp.
+- Extras on mobs.csv: skylord (bigger elite), armoured war gryphon, wyvern (could reuse this rig with membrane wings).
+
+## Makrura (2026-12-14)
+- `scripts/blender/makrura.py <KayKit Adventurers> <out>`: KayKit's Barbarian rig with every clip, all his meshes set
+  aside. A lobster-man from metaball families, each remeshed, smoothed and decimated: the belly (thin stacked rings so
+  the segment ridges show) and the carapace with its rim of upright plates are bone-heat skinned on hips/spine/chest
+  only; everything else is a hard segment rigid on one bone (upper arm, forearm, the claw's palm and fixed finger, the
+  hinged finger, the head, eyestalks), so the joints read as a shell's. Thin tapering pieces (feelers, antennae, the
+  legs' pointed shins) are lofted tubes with a parallel-transported frame (a metaball chain that thin breaks into
+  beads; a world-up frame twists). Four legs: the front pair on the side's own leg bones, the back pair on the other
+  side's, so they walk in turn. The stance bakes only the arms forward (Z 24°, elbow 44°: `ARMS` env); KayKit's clips
+  then lower the claws in front (a pre-lowered rest pushed them into the body in Idle).
+- Paint on baked masks + Voronoi spots + AO: `makrura` (Reefclaw Pincher, red-orange), `makrurabrute` (Reefclaw
+  Shellback, slate; its rim horns are only in its GLB), variants a (Drysnap green-orange) and b (sea blue) on the models
+  branch, unwired. About 11k / 13.4k triangles, one 512 atlas each.
+- Types `makrura` and `makrurabrute` in the pirate cove (every tier), HEIGHT 2.0 / 2.35; attack Dualwield Chop (both
+  claws). Brief and census (27 wiki images): `mobs/makrura/reference-brief.md` on the models branch.
