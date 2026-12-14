@@ -124,6 +124,7 @@ the band's bottom up to five above it.
   | Quillback Quills | collect | 10 barbed quills | the red canyons' quillbacks (tuskers and earthcallers) | 60% | 260 |
   | Living Stone | collect | 6 living stones | the cave's Cragfist Elementals | 60% | 260 |
   | Candle Stubs | collect | 10 candle stubs | the cave's kobolds (diggers and rockcallers) | 60% | 260 |
+  | Moonkin Feathers | collect | 8 moonkin feathers | Moonwood's moonkin (thrashers and starcallers) | 60% | 260 |
   | Satyr Horns | collect | 8 satyr horns | Moonwood's Shadehorn satyrs (ravagers, hellcallers and nightstalkers) | 60% | 260 |
   | Claw Necklaces | collect | 8 claw necklaces | Moonwood's furbolgs (ravagers and totemcallers) | 60% | 260 |
   | Moonsilver Sigils | collect | 10 moonsilver sigils | Moonwood's night elves (sentinels and druids) | 55% | 260 |
@@ -182,6 +183,7 @@ the band's bottom up to five above it.
   | Drums in the Jungle | slay | slay 10 tribesmen | the jungle's tribesmen | every kill | 200 |
   | Clever Girls | slay | slay 12 velociraptors | the jungle's velociraptors | every kill | 200 |
   | Back to the Deep | slay | lay 10 drowned to rest | the pirate cove's drowned sailors and headless gunners | every kill | 200 |
+  | Clear the Roosts | slay | slay 10 moonkin | Moonwood's moonkin | every kill | 200 |
   | Drive Out the Shadehorn | slay | slay 12 satyrs | Moonwood's Shadehorn satyrs | every kill | 200 |
   | Trouble in the Dens | slay | slay 12 furbolgs | Moonwood's furbolgs | every kill | 200 |
   | Break the Watch | slay | slay 12 night elves | Moonwood's night elves (sentinels and druids) | every kill | 200 |
@@ -537,7 +539,8 @@ the band's bottom up to five above it.
   circles and war bands of both, more and bigger further in; and its **wildlife**, each kind in its own herd or pack:
   deer (stags) and foxes that leave you be until hit, and nests of **Thornleg Lurkers**, big spiky spiders (its wolves are Gloomwood's and the red canyons' now). **Furbolg dens**
   (2026-12-14): two ravagers at first, up to three and two totemcallers further in. **Shadehorn satyr covens** (2026-12-14):
-  two ravagers at first, then a hellcaller among them, nightstalkers and more hellcallers further in. Its boss is **the Night Warden**, the sentinels' captain
+  two ravagers at first, then a hellcaller among them, nightstalkers and more hellcallers further in. **Moonkin roosts** (2026-12-14):
+  two thrashers at first, then a starcaller among them, up to three thrashers and two starcallers further in. Its boss is **the Night Warden**, the sentinels' captain
   (for now the sentinel drawn 3.8 m tall), two sentinels rising with her. Its music is the haunted woods' for now.
   **Duskplume hippogryphs** (2026-12-14) in flocks, two at first, up to four further in.
   Meant to hold the other Ashenvale folk later (dryads, faeries, nightsabers, Highborne ghosts).
@@ -963,6 +966,8 @@ items and levels counted before achievements came in count towards them. Defined
 | Gnoll Mauler | 280 | 19 | 1.15 s | 5 | The gnolls' brutes, leading the later packs: bigger, in spiked iron, a two-handed maul brought down hard (2 m). Can't be interrupted |
 | Nightwood Sentinel | 150 | 12 | 0.85 s | 4 | Moonwood's night elves, in patrols and war bands: quick, silver-plated, a crescent glaive swept down across (1.8 m). Hitting it interrupts it |
 | Nightwood Druid | 110 | 14 | 1 s | 4 | The night elves' casters, in brown hooded robes with long green hair and a leafy staff, with the sentinels: keep about 9 m back and call down bolts of lightning. Hitting it interrupts it |
+| Moonkin Thrasher | 240 | 15 | 0.95 s | 5 | Moonwood's moonkin, in roosts: great pear-shaped owlbeasts on short legs, brown with a cream belly of scaled feathers, an owl's face, a hooked yellow beak and tall antlers; wings hung with long white-tipped feathers, raking with the talons of both hands (2.9 m to the antler tips). Hitting it interrupts it |
+| Moonkin Starcaller | 150 | 15 | 1.05 s | 4 | The moonkin's oracles, blue and pale cyan with teal antlers and glowing charms, a moon orb in each hand, in the later roosts: keep about 9 m away and call down moonfire. Hitting it interrupts it |
 | Shadehorn Ravager | 150 | 12 | 0.8 s | 4 | Moonwood's Shadehorn satyrs, in covens: crimson goat-legged demons with tall ridged horns, long ears, a goatee and big clawed hands, raking with both claws (2.3 m to the horn tips). Hitting it interrupts it |
 | Shadehorn Hellcaller | 115 | 14 | 1 s | 4 | The satyrs' casters, violet-skinned with hellfire in one hand, in the later covens: keep about 9 m away and hurl fireballs. Hitting it interrupts it |
 | Shadehorn Nightstalker | 125 | 11 | 0.75 s | 4 | The satyrs' rogues, slate-blue with ochre fur and a curved dagger in each hand, in the later covens: quick, stabbing with both blades. Hitting it interrupts it |

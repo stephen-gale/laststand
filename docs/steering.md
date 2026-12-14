@@ -730,3 +730,18 @@
 - Types `bat` (Gloomfang Bat, 1.75 m) and `nightwing` (Pallid Nightwing = TINTS of bat with bat-pallid.webp, 2.5 m,
   poise), the cave only. Variants a (black) and b (blood red) on the models branch, unwired.
 - Brief and census (28 wiki images): `mobs/bat/reference-brief.md` on the models branch; sheet in project files `bat/`.
+
+## Moonkin (2026-12-14)
+- **Moonkin Thrasher** (`moonkin`) and **Moonkin Starcaller** (`moonkincaster`), both from `scripts/blender/moonkin.py
+  <KayKit Adventurers> <out>`: KayKit's Barbarian rig and all its clips, all his meshes set aside; a new body grown from
+  metaballs round the T-pose bones (as the worgen's), voxel-remeshed, smoothed, decimated and bone-heat skinned. Head,
+  beak, lower beak, mouth and beard are separate meshes rigid on the head; the wing feathers (flat metaball chains along
+  the top and back of each arm, so they hang down the outside with the arms lowered) are weighted by their place along
+  the arm. Talons, antlers, eyes and the stone charms with feather tassels are built parts. Masks baked in Cycles, the
+  palettes laid on in numpy (belly scales from a Voronoi cell's height), one 512 px atlas per role, one material plus a
+  glow material (the charms' eyes and the Starcaller's moon orbs). About 19,000 triangles (over the 8k guide: trim the
+  beard and wings if performance needs). Attack clips: Dualwield_Melee_Attack_Slice (a rake with both talons) and
+  Spellcast_Shoot ('moonfire' shots, pink and silver). HEIGHT 2.9 to the antler tips.
+- White (Raging Moonkin / Winterspring owlbeast) and red-and-black (Hinterlands) atlases `moonkin-variant-a/b` on the
+  models branch, unwired (TINTS could). Brief and census: `mobs/moonkin/reference-brief.md` on models. Extras: the
+  Winterspring owlbeast (an elite, drawn bigger), Lunaclaw (a named moonkin).
