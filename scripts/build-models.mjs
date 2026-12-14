@@ -208,6 +208,7 @@ const MODELS = {
   golemling: { src: `${process.env.MOBS ?? 'mobs'}/elemental/ember.glb`, clips: ['Idle', 'Running_A', 'Unarmed_Melee_Attack_Punch_A', 'Hit_A', 'Death_A'] },
   rockelemental: { src: `${process.env.MOBS ?? 'mobs'}/elemental/rockelemental.glb`, clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] }, // (the cave's: elemental.py earth)
   waterelemental: { src: `${process.env.MOBS ?? 'mobs'}/elemental/waterelemental.glb`, clips: ['Idle', 'Running_A', 'Unarmed_Melee_Attack_Punch_A', 'Hit_A', 'Death_A'] }, // (the cove's: elemental.py water)
+  airelemental: { src: `${process.env.MOBS ?? 'mobs'}/elemental/airelemental.glb`, clips: ['Idle', 'Running_A', 'Unarmed_Melee_Attack_Punch_A', 'Hit_A', 'Death_A'] }, // (the desert's: elemental.py air)
   golem: { src: `${process.env.MOBS ?? 'mobs'}/elemental/magma.glb`, clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   witch: { src: raw('char__Witch.gltf'), clips: ['Idle', 'Run', 'Shoot_OneHanded', 'RecieveHit', 'Death'] },
   // The wild plains' boars (scripts/blender/boar.py on the pack's bull; mobs/boar on the models branch).

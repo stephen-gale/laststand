@@ -311,6 +311,132 @@ def paint_water(P):
 
 
 # =====================================================================================================================
+def build_air():
+    K.load(KK, OUT, 'Air_Rig')
+    mb, mbo = K.family('air_body', 0.02)
+    B = K.blob
+    # A broad-shouldered body of wind, the hooded head low between the shoulders, the waist winding down to a vortex.
+    B(mb, V((0, 0.02, 1.1)), 0.33, 1.4, 0.85, 0.85)
+    B(mb, V((0, 0.0, 0.92)), 0.22, 1.15, 0.9, 0.95)
+    B(mb, V((0, -0.02, 1.32)), 0.15, 1.0, 1.0, 1.05)   # the head under its hood
+    for k, (y, z, r) in enumerate(((0.0, 1.43, 0.13), (0.05, 1.53, 0.09), (0.12, 1.6, 0.06), (0.2, 1.63, 0.035))):
+        B(mb, V((0, y, z)), r, 1.0, 1.1, 1.0)          # the cowl drawn up to a point, swept back
+    B(mb, V((0, -0.2, 1.31)), 0.085, 1.2, 1.0, 1.15, neg=True)  # the hood's opening
+    for s in (1, -1):
+        B(mb, V((0.41 * s, 0.03, 1.17)), 0.21, 1.05, 1.0, 0.95)
+        B(mb, V((0.23 * s, 0.05, 1.27)), 0.14, 1.2, 0.9, 0.7)
+    B(mb, V((0, -0.01, 0.76)), 0.15, 1.1, 0.95, 1.0)
+    K.tube(mb, V((0, 0, 0.66)), V((0, 0.04, 0.24)), 0.11, 0.025, 7)
+    for s in (1, -1):
+        side, ua, la, le, ha, he = arm(s)
+        K.tube(mb, V((0.45 * s, 0.02, 1.15)), la, 0.13, 0.11, 5)
+        K.tube(mb, la, le + V((0.02 * s, 0, 0)), 0.11, 0.13, 5)
+        B(mb, le + V((0.08 * s, 0, -0.01)), 0.11, 1.1, 1.1, 0.85)
+    body = K.to_mesh(mbo, 'air_body', voxel=0.018, ratio=0.16)
+    K.soft_weights(body, SOFT_BONES, t0=T0)
+    print('BODY tris', K.tris(body))
+    tree = K.surface([body])
+    bits = Part('air_bits')
+    def ribbon_w(t): return math.sin(math.pi * (0.05 + 0.95 * t)) ** 0.6 * (1 - t) ** 0.25
+    def band(z0, z1, a0, turns, width, bones, lift_end=0.07, th=0.018, n_pts=26, axis=V((0, 0.01, 0))):
+        """A streak of wind laid round the body: a flat lens-section strip following a helix on the surface, its tail
+        peeling off the body at the end."""
+        pts = []
+        for i in range(n_pts):
+            t = i / (n_pts - 1); a = a0 + turns * 2 * math.pi * t; z = z0 + (z1 - z0) * t
+            d = V((math.cos(a), math.sin(a), 0))
+            loc, n = K.hit(tree, axis + d * 2 + V((0, 0, z)), -d)
+            if loc is None: continue
+            lift = 0.008 + lift_end * ss(0.7, 1.0, t)
+            pts.append((t, loc + n * lift, n))
+        if len(pts) < 4: return
+        verts = []; faces = []; gs = []; bn = []
+        for i, (t, c, n) in enumerate(pts):
+            tan = (pts[min(i + 1, len(pts) - 1)][1] - pts[max(i - 1, 0)][1]).normalized()
+            side = n.cross(tan).normalized()
+            w = width * math.sin(math.pi * (0.04 + 0.92 * t)) ** 0.5 * (1 - 0.5 * t)
+            for v in (c + side * w / 2, c + n * th, c - side * w / 2, c - n * th * 0.5):
+                verts.append(v); gs.append(t)
+            # nearest bone of the set
+            bn += [min(bones, key=lambda nm: K.dist_seg(c, *K.seg(nm)))] * 4
+        m = len(pts)
+        for i in range(m - 1):
+            for k in range(4):
+                a_, b_ = i * 4 + k, i * 4 + (k + 1) % 4
+                faces.append((a_, b_, b_ + 4, a_ + 4))
+        faces.append((0, 1, 2, 3)[::-1]); faces.append(tuple((m - 1) * 4 + k for k in range(4)))
+        bits.add(verts, faces, K.WIND, gs, bn)
+    def ss(e0, e1, x): t = max(0.0, min(1.0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t)
+    import random as _r
+    rr = _r.Random(5)
+    TB = ['chest', 'spine', 'hips']
+    # Streaks of wind wound round the chest and shoulders, the waist and down the vortex.
+    for k in range(7):
+        z0 = 0.9 + rr.uniform(0, 0.08); a0 = k * 2 * math.pi / 7  # (below the arms: a ray at their height would find them)
+        band(z0, z0 - 0.1, a0, 0.32, 0.15, TB, th=0.024)
+    for k in range(5):
+        z0 = 0.84 - k * 0.04; a0 = k * 2 * math.pi / 5 + 0.5
+        band(z0, z0 - 0.18, a0, 0.6, 0.12, TB, th=0.022)
+    for k in range(5):
+        z0 = 0.62 - k * 0.07; a0 = k * 2.3
+        band(z0, z0 - 0.14, a0, 0.75, 0.095 - k * 0.008, TB, lift_end=0.05, th=0.02)
+    # Clawed fists, dark iron bracers.
+    for s in (1, -1):
+        side, ua, la, le, ha, he = arm(s)
+        hc = le + V((0.08 * s, 0, -0.01))
+        for k, dy in enumerate((-0.07, -0.022, 0.025, 0.07)):
+            K.tongue(bits, hc + V((0.06 * s, dy, 0.0)), V((s, dy * 1.2, -0.15)), 0.22 - abs(dy) * 0.5, 0.04, K.CLAW, f'hand.{side}',
+                     bend=V((0, 0, -1)), bendk=1.6, sides=7, rings=7, flat=0.8)
+        K.tongue(bits, hc + V((0.0, -0.085, -0.02)), V((0.5 * s, -1, -0.3)), 0.13, 0.04, K.CLAW, f'hand.{side}',
+                 bend=V((s, 0, -0.5)), bendk=1.2, sides=7, rings=6, flat=0.8)
+        la, le = K.seg(f'lowerarm.{side}')
+        x0 = abs(la.x) + (abs(le.x) - abs(la.x)) * 0.45
+        bracer(bits, s, x0, abs(le.x) - 0.01, 0.13, flare=1.22, spikes=6)
+    # Eyes: two yellow slits glowing in the hood's shadow.
+    for s in (1, -1):
+        loc, n = K.hit(tree, V((0.055 * s, -1, 1.33)), V((0, 1, 0)))
+        K.ellipsoid(bits, loc + n * 0.003, (0.034, 0.014, 0.014), EYE, 'head', rot=Quaternion(V((0, 1, 0)), math.radians(-22 * s)), seg=10, rings=6, g=1.0)
+    bits = bits.build()
+    parts = [body, bits]
+    paint = K.bake(parts, ao=True)
+    col = paint_air(paint)
+    K.save_tex(col, f'{OUT}/airelemental_texture.png')
+    K.materials('airelemental', parts, f'{OUT}/airelemental_texture.png', {
+        '': ([BODY, K.WIND, CLAW, BRACER], 0, None),
+        '_glow': ([EYE], 1.0, None),
+    })
+    K.strip_attrs(parts)
+    obj = K.join(parts, 'Air_Elemental')
+    K.export([obj], 'airelemental')
+
+
+def paint_air(P):
+    pid, g, pos, nrm, ao = P['pid'], P['grad'][..., None], P['pos'], P['nrm'], P['ao'][..., None]
+    x, y, z = pos[..., 0:1], pos[..., 1:2], pos[..., 2:3]
+    dark, base, light, pale = rgb(58, 52, 56), rgb(122, 112, 110), rgb(190, 182, 174), rgb(226, 220, 210)
+    up = np.clip(nrm[..., 2:3], 0, 1)
+    # Wind: streaks drawn round the body (noise stretched along the swirl), paler on top, darker inside the folds.
+    ang = np.arctan2(y, x)
+    st = fbm(np.concatenate([np.cos(ang) * 0.3, np.sin(ang) * 0.3, z * 6 + ang * 0.25], -1), 3.0, 3, 21)[..., None]
+    w = mix(dark, base, ss(0.25, 0.6, st)); w = mix(w, light, ss(0.55, 0.85, st) * 0.8)
+    w = mix(w, light, up * 0.3)
+    w = w * (0.45 + 0.55 * ao)
+    # The face: the hood's shadow.
+    fx = np.abs(x)
+    face = np.exp(-((z - 1.31) / 0.08) ** 2 - (fx / 0.1) ** 2) * (y < -0.1)
+    w = mix(w, rgb(30, 22, 20), np.clip(face * 1.3, 0, 1) * 0.9)
+    rib = mix(base, pale, ss(0.0, 0.7, g)); rib = mix(rib, light, ss(0.85, 1.0, g) * 0.5)
+    rib = rib * (0.6 + 0.4 * ao) * (0.9 + 0.2 * (fbm(pos, 9.0, 2, 22)[..., None] - 0.5))
+    claw = mix(dark, rgb(110, 100, 98), ss(0.2, 1.0, g))
+    iron = mix(rgb(40, 34, 32), rgb(120, 96, 70), g); iron = mix(iron, rgb(170, 140, 100), up * g * 0.5) * (0.55 + 0.45 * ao)
+    col = np.zeros(pos.shape, np.float32)
+    S = lambda k: (pid == k)[..., None]
+    col = np.where(S(BODY), w, col); col = np.where(S(K.WIND), rib, col); col = np.where(S(CLAW), claw, col)
+    col = np.where(S(BRACER), iron, col); col = np.where(S(EYE), rgb(255, 220, 70) * np.ones_like(col), col)
+    return col
+
+
+# =====================================================================================================================
 # Stone elementals: floating boulders, each riding one bone (chest, the slabs of the waist and tail, shoulders,
 # forearms, fists, the head), the classic WoW rock elemental's build of separate hovering segments.
 STONE = {
@@ -424,4 +550,4 @@ def paint_stone(Pt, P):
 
 
 if __name__ == '__main__':
-    {'fire': build_fire, 'water': build_water, 'magma': lambda: build_stone('magma'), 'earth': lambda: build_stone('earth')}[KIND]()
+    {'fire': build_fire, 'water': build_water, 'air': build_air, 'magma': lambda: build_stone('magma'), 'earth': lambda: build_stone('earth')}[KIND]()
