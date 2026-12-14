@@ -180,6 +180,8 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   nagacaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   gnoll: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.1 },
   gnollmystic: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  gravewarden: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.95 },
+  plaguebrewer: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.95 },
   gnollbrute: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   centaur: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
   centaurcaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },

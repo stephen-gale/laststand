@@ -240,12 +240,13 @@ const PEAKS_TIERS: EnemyType[][][] = [
   [['drake', 'whelp', 'whelp', 'whelp'], ['golem', 'golemling', 'golemling', 'golemling'], ['drakonid', 'drakonid', 'drakonidcaster', 'whelp']],
   [['drake', 'drake', 'whelp', 'whelp'], ['golem', 'golem', 'golemling', 'golemling'], ['drake', 'drakonid', 'drakonid', 'drakonidcaster'], ['drakonid', 'drakonid', 'drakonidcaster', 'drakonidcaster']],
 ];
-// The haunted woods: ghosts and wraiths among the dead trees, hedge witches, bats and the restless dead.
+// The haunted woods: ghosts and wraiths among the dead trees, hedge witches, bats and the restless dead, and the
+// gravebound (the free risen dead: wardens with axes, a plaguebrewer or two among the later ones).
 const HAUNTED_TIERS: EnemyType[][][] = [
-  [['ghost', 'ghost', 'ghost'], ['bat', 'bat', 'bat', 'bat'], ['witch', 'zombie', 'zombie']],
-  [['ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'ghost'], ['wraith', 'ghost', 'ghost'], ['zombie', 'zombie', 'zombie', 'bat', 'bat']],
-  [['wraith', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'zombie', 'zombie'], ['bat', 'bat', 'bat', 'bat', 'bat', 'wraith'], ['witch', 'witch', 'witch']],
-  [['wraith', 'wraith', 'witch', 'witch'], ['wraith', 'ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'witch', 'zombie', 'zombie']],
+  [['ghost', 'ghost', 'ghost'], ['bat', 'bat', 'bat', 'bat'], ['witch', 'zombie', 'zombie'], ['gravewarden', 'gravewarden', 'gravewarden']],
+  [['ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'ghost'], ['wraith', 'ghost', 'ghost'], ['zombie', 'zombie', 'zombie', 'bat', 'bat'], ['gravewarden', 'gravewarden', 'plaguebrewer']],
+  [['wraith', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'zombie', 'zombie'], ['bat', 'bat', 'bat', 'bat', 'bat', 'wraith'], ['witch', 'witch', 'witch'], ['gravewarden', 'gravewarden', 'gravewarden', 'plaguebrewer']],
+  [['wraith', 'wraith', 'witch', 'witch'], ['wraith', 'ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'witch', 'zombie', 'zombie'], ['gravewarden', 'gravewarden', 'gravewarden', 'plaguebrewer', 'plaguebrewer']],
 ];
 // The wild plains: wild animals, each kind in its own herd or pack (wild bulls with the woolhorns they graze with), and
 // war bands of centaurs, bigger bands further out, a windseer or two among the later ones. (The quillbacks moved to the savanna, Steve, 2026-12-14.)

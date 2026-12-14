@@ -219,6 +219,21 @@
   (shared IK keying), so the caster keys Spellcast_Shoot too.
 - Still to do (mobs.csv rows): the archer, the mauler (helmed, heavy red plate, warhammer) and the khan (elite).
 
+## Gravebound (Forsaken, 2026-12-14)
+- **Gravebound Warden** and **Gravebound Plaguebrewer** (`scripts/blender/forsaken.py <kk> <out> warden|brewer`): the
+  free risen dead of Classic's undead race (our own name: the game avoids Blizzard's proper nouns, as with the
+  quillbacks). One script, two bases on KayKit's rig: the warden is the Knight (plate repainted as violet mail; helmet,
+  cape, swords and shields set aside) in a pale lavender cowl (a sphere with the face cut out, thickened) and a heavy
+  mantle, bone spikes on the shoulders, violet tabard flaps and a bearded axe, after the deathguards; the brewer is the
+  Mage's robe (hat, staff and books set aside) with the Knight's head (her bearded one set aside), lank black hair, a
+  tall collar, a bandolier of glowing vials and a flask to throw (`Throw` clip, the green `hex` shot), after the
+  apothecaries. Both: corpse skin, the eyes' faces on a glow material (`forsaken_glow`), the lips rotted to a jawbone
+  and teeth, sunken cheeks, the slim body thinner still, a slight stoop, then `ground_head`; in CHARACTERS.
+- In the haunted woods (Tirisfal/Silverpine's kin), in bands of three to five, a Plague Vials quest, a Back to the
+  Grave achievement family. Kept apart from the skeleton and ghoul rebuilds (bare bones and mindless dead): these are
+  clothed, armed and thinking. Brief and census (36 Classic Forsaken): `mobs/forsaken/` on the models branch.
+  Deathstalker, dark ranger, shadow priest and executor rows still to do (extras).
+
 ## Open items and ideas
 - **Pirate cove**: built (2026-12-14). Its mobs are the Pirate Kit's own characters; they could be rebuilt WoW-style in Blender later.
 - **Demon area:** needs a pack. KayKit Series 5 (about $20, CC0, so allowed in the repo once bought) has a
