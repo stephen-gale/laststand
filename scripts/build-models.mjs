@@ -200,6 +200,9 @@ const MODELS = {
   // The spiders, on Quaternius's Easy Enemy spider rig (scripts/blender/spider.py): the Shadeweb Widow and the Thornleg Lurker.
   // The basilisk: a new six-legged body, neck, jaw and tail on the spider rig (scripts/blender/basilisk.py).
   basilisk: { src: mob('basilisk'), clips: ['Basilisk_Idle', 'Basilisk_Walk', 'Basilisk_Attack', 'Basilisk_Hit', 'Basilisk_Death'] },
+  // The pirate cove's makrura (a new smooth lobster-man on KayKit's Barbarian rig, both roles from scripts/blender/makrura.py).
+  makrura: { src: mob('makrura'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  makrurabrute: { src: `${process.env.MOBS ?? 'mobs'}/makrura/makrurabrute.glb`, clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The snapjaw turtle: a new body and spiked shell on the wolf rig (scripts/blender/turtle.py).
   turtle: { src: mob('turtle'), clips: ['Idle', 'Walk', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   // The crab: a new body on the spider rig (scripts/blender/crab.py).
@@ -270,7 +273,8 @@ const MODELS = {
   // The warrior's horse (the animals pack's), mounted after a few seconds' running.
   horse: { src: animal('Horse'), clips: ['Idle', 'Walk', 'Gallop'] },
   raider: { src: raw('char__Viking_Male.gltf'), clips: ['Idle', 'Run', 'SwordSlash', 'RecieveHit', 'Death'] },
-  yeti: { src: raw('big__Yeti.gltf'), clips: ['Idle', 'Walk', 'Punch', 'HitReact', 'Death'] },
+  // The Rimehorn Yeti: a new smooth body on KayKit's Barbarian rig, every clip kept (scripts/blender/yeti.py).
+  yeti: { src: mob('yeti'), clips: ['Idle', 'Walking_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // Each area's boss (from Ultimate Monsters): the cave's Sporeking, the swamp's Bog Tyrant, the desert's Sand Reaver and
   // the snowfields' Rime Fiend. (The forest's Chieftain and the crypt's Lich are the skeleton warrior and mage, grown.)
   sporeking: { src: raw('big__MushroomKing.gltf'), clips: ['Idle', 'Walk', 'Weapon', 'HitReact', 'Death'] },

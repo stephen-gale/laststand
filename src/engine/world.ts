@@ -225,13 +225,13 @@ const CRYPT_TIERS: EnemyType[][][] = [
   [['brute', 'minion', 'minion', 'archer'], ['ghoul', 'ghoul', 'skelmage', 'skelmage'], ['archer', 'archer', 'archer', 'brute'], ['minion', 'minion', 'minion', 'archer', 'skelmage'], ['ghoul', 'ghoul', 'ghoul', 'ghoul', 'ghoul'], ['brute', 'ghoul', 'ghoul', 'ghoul']],
   [['brute', 'brute', 'skelmage'], ['ghoul', 'ghoul', 'archer', 'skelmage', 'brute'], ['skelmage', 'skelmage', 'archer', 'archer'], ['brute', 'ghoul', 'ghoul', 'ghoul'], ['ghoul', 'ghoul', 'ghoul', 'ghoul', 'ghoul', 'brute']],
 ];
-// The snowfields: snowling swarms, frost raiders' war parties, yetis, leper gnome gangs (spanner-
-// swinging scrappers, then radguards in rad suits and a sparkwright or two), and grizzlies in pairs and threes.
+// The snowfields: leper gnome gangs (spanner-swinging scrappers, then radguards in rad suits and a sparkwright or two),
+// grizzlies in pairs and threes, and Rimehorn Yetis in twos and threes (a lone one at first).
 const SNOW_TIERS: EnemyType[][][] = [
-  [['gnome', 'gnome', 'gnome'], ['bear', 'bear'], ['gnome', 'gnome', 'gnome', 'gnome'], ['gnome', 'gnome', 'sparkwright'], ['bear', 'bear']],
-  [['gnome', 'gnome', 'radguard', 'sparkwright'], ['bear', 'bear'], ['gnome', 'gnome', 'gnome', 'gnome'], ['gnome', 'gnome', 'gnome', 'sparkwright'], ['bear', 'bear', 'bear'], ['gnome', 'gnome', 'radguard']],
-  [['gnome', 'gnome', 'radguard', 'sparkwright', 'sparkwright'], ['bear', 'bear', 'bear'], ['gnome', 'gnome', 'gnome', 'gnome', 'radguard'], ['radguard', 'radguard', 'gnome', 'gnome'], ['bear', 'bear', 'bear'], ['gnome', 'gnome', 'gnome', 'sparkwright', 'sparkwright']],
-  [['gnome', 'gnome', 'radguard', 'radguard', 'sparkwright', 'sparkwright'], ['bear', 'bear', 'bear'], ['bear', 'bear', 'bear', 'bear'], ['gnome', 'gnome', 'gnome', 'gnome', 'gnome', 'radguard'], ['radguard', 'radguard', 'radguard', 'sparkwright'], ['gnome', 'gnome', 'gnome', 'gnome', 'sparkwright', 'sparkwright']],
+  [['gnome', 'gnome', 'gnome'], ['bear', 'bear'], ['yeti'], ['gnome', 'gnome', 'gnome', 'gnome'], ['gnome', 'gnome', 'sparkwright'], ['yeti', 'yeti'], ['bear', 'bear']],
+  [['gnome', 'gnome', 'radguard', 'sparkwright'], ['bear', 'bear'], ['yeti', 'yeti'], ['yeti', 'yeti'], ['gnome', 'gnome', 'gnome', 'gnome'], ['gnome', 'gnome', 'gnome', 'sparkwright'], ['bear', 'bear', 'bear'], ['gnome', 'gnome', 'radguard']],
+  [['gnome', 'gnome', 'radguard', 'sparkwright', 'sparkwright'], ['bear', 'bear', 'bear'], ['yeti', 'yeti', 'yeti'], ['yeti', 'yeti'], ['gnome', 'gnome', 'gnome', 'gnome', 'radguard'], ['radguard', 'radguard', 'gnome', 'gnome'], ['bear', 'bear', 'bear'], ['gnome', 'gnome', 'gnome', 'sparkwright', 'sparkwright']],
+  [['gnome', 'gnome', 'radguard', 'radguard', 'sparkwright', 'sparkwright'], ['bear', 'bear', 'bear'], ['yeti', 'yeti', 'yeti'], ['yeti', 'yeti', 'yeti'], ['bear', 'bear', 'bear', 'bear'], ['gnome', 'gnome', 'gnome', 'gnome', 'gnome', 'radguard'], ['radguard', 'radguard', 'radguard', 'sparkwright'], ['gnome', 'gnome', 'gnome', 'gnome', 'sparkwright', 'sparkwright']],
 ];
 // The desert: vulture flocks (rocs among them further in), bandit gangs, pricklings among the cacti, thornhulks, Dustmane troll
 // war parties (headhunters with a hexer or two), and Sandsting Scorpids in twos, threes and fours; Sandgale air elementals in twos and threes from the second tier on.
@@ -306,11 +306,12 @@ const MOONWOOD_TIERS: EnemyType[][][] = [
 
 // The pirate cove: corsair crews and finback gangs (a reef brute leading the later ones), the drowned (sailors and
 // headless gunners), and sea tentacles and naga (tidewardens, their tidecallers among them) in the shallows, with Brinecrest water elementals (their camps are moved into the water: coveDressing), and Shoalback Snapjaws and Saltshell Crawlers (crabs) in twos and threes on the sand.
+// Reefclaw makrura (pinchers, a shellback among the later ones) on the sand in every tier, as the makrura of Classic's coasts.
 const COVE_TIERS: EnemyType[][][] = [
-  [['naga', 'naga', 'nagacaster'], ['naga', 'naga', 'naga'], ['waterelemental', 'waterelemental'], ['naga', 'naga'], ['naga', 'naga', 'nagacaster'], ['turtle', 'turtle'], ['crab', 'crab'], ['crab', 'crab', 'crab']],
-  [['naga', 'naga', 'naga', 'nagacaster'], ['naga', 'naga', 'nagacaster'], ['waterelemental', 'waterelemental'], ['naga', 'naga', 'naga', 'naga'], ['waterelemental', 'naga', 'naga'], ['naga', 'nagacaster', 'nagacaster'], ['turtle', 'turtle'], ['turtle', 'turtle', 'turtle'], ['crab', 'crab', 'crab'], ['crab', 'crab']],
-  [['naga', 'naga', 'naga', 'naga', 'nagacaster'], ['naga', 'naga', 'naga', 'nagacaster'], ['waterelemental', 'waterelemental', 'waterelemental'], ['naga', 'naga', 'nagacaster', 'nagacaster'], ['waterelemental', 'waterelemental', 'naga'], ['naga', 'naga', 'naga', 'naga', 'naga'], ['turtle', 'turtle', 'turtle'], ['turtle', 'turtle'], ['crab', 'crab', 'crab'], ['crab', 'crab', 'crab']],
-  [['naga', 'naga', 'naga', 'nagacaster', 'nagacaster'], ['naga', 'naga', 'naga', 'naga', 'naga', 'nagacaster'], ['waterelemental', 'waterelemental', 'waterelemental'], ['waterelemental', 'waterelemental', 'naga', 'naga'], ['naga', 'naga', 'naga', 'naga', 'nagacaster'], ['naga', 'naga', 'nagacaster', 'nagacaster', 'nagacaster'], ['turtle', 'turtle', 'turtle'], ['turtle', 'turtle', 'turtle'], ['crab', 'crab', 'crab', 'crab'], ['crab', 'crab', 'crab']],
+  [['naga', 'naga', 'nagacaster'], ['naga', 'naga', 'naga'], ['waterelemental', 'waterelemental'], ['naga', 'naga'], ['naga', 'naga', 'nagacaster'], ['turtle', 'turtle'], ['crab', 'crab'], ['crab', 'crab', 'crab'], ['makrura', 'makrura']],
+  [['naga', 'naga', 'naga', 'nagacaster'], ['naga', 'naga', 'nagacaster'], ['waterelemental', 'waterelemental'], ['naga', 'naga', 'naga', 'naga'], ['waterelemental', 'naga', 'naga'], ['naga', 'nagacaster', 'nagacaster'], ['turtle', 'turtle'], ['turtle', 'turtle', 'turtle'], ['crab', 'crab', 'crab'], ['crab', 'crab'], ['makrura', 'makrura', 'makrura'], ['makrura', 'makrurabrute']],
+  [['naga', 'naga', 'naga', 'naga', 'nagacaster'], ['naga', 'naga', 'naga', 'nagacaster'], ['waterelemental', 'waterelemental', 'waterelemental'], ['naga', 'naga', 'nagacaster', 'nagacaster'], ['waterelemental', 'waterelemental', 'naga'], ['naga', 'naga', 'naga', 'naga', 'naga'], ['turtle', 'turtle', 'turtle'], ['turtle', 'turtle'], ['crab', 'crab', 'crab'], ['crab', 'crab', 'crab'], ['makrura', 'makrura', 'makrurabrute'], ['makrura', 'makrura', 'makrura']],
+  [['naga', 'naga', 'naga', 'nagacaster', 'nagacaster'], ['naga', 'naga', 'naga', 'naga', 'naga', 'nagacaster'], ['waterelemental', 'waterelemental', 'waterelemental'], ['waterelemental', 'waterelemental', 'naga', 'naga'], ['naga', 'naga', 'naga', 'naga', 'nagacaster'], ['naga', 'naga', 'nagacaster', 'nagacaster', 'nagacaster'], ['turtle', 'turtle', 'turtle'], ['turtle', 'turtle', 'turtle'], ['crab', 'crab', 'crab', 'crab'], ['crab', 'crab', 'crab'], ['makrura', 'makrura', 'makrurabrute', 'makrurabrute'], ['makrurabrute', 'makrura', 'makrura', 'makrura']],
 ];
 
 /** Lay out a biome's zone in its box from the zone's random stream: open ground, as the forest is (Steve, 2026-12-14: no

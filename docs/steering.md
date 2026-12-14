@@ -692,6 +692,34 @@
 - Wild plains, pairs and threes in every tier; the highlands' ring of standing stones prefers their camp.
 - Extras on mobs.csv: skylord (bigger elite), armoured war gryphon, wyvern (could reuse this rig with membrane wings).
 
+## Makrura (2026-12-14)
+- `scripts/blender/makrura.py <KayKit Adventurers> <out>`: KayKit's Barbarian rig with every clip, all his meshes set
+  aside. A lobster-man from metaball families, each remeshed, smoothed and decimated: the belly (thin stacked rings so
+  the segment ridges show) and the carapace with its rim of upright plates are bone-heat skinned on hips/spine/chest
+  only; everything else is a hard segment rigid on one bone (upper arm, forearm, the claw's palm and fixed finger, the
+  hinged finger, the head, eyestalks), so the joints read as a shell's. Thin tapering pieces (feelers, antennae, the
+  legs' pointed shins) are lofted tubes with a parallel-transported frame (a metaball chain that thin breaks into
+  beads; a world-up frame twists). Four legs: the front pair on the side's own leg bones, the back pair on the other
+  side's, so they walk in turn. The stance bakes only the arms forward (Z 24°, elbow 44°: `ARMS` env); KayKit's clips
+  then lower the claws in front (a pre-lowered rest pushed them into the body in Idle).
+- Paint on baked masks + Voronoi spots + AO: `makrura` (Reefclaw Pincher, red-orange), `makrurabrute` (Reefclaw
+  Shellback, slate; its rim horns are only in its GLB), variants a (Drysnap green-orange) and b (sea blue) on the models
+  branch, unwired. About 11k / 13.4k triangles, one 512 atlas each.
+- Types `makrura` and `makrurabrute` in the pirate cove (every tier), HEIGHT 2.0 / 2.35; attack Dualwield Chop (both
+  claws). Brief and census (27 wiki images): `mobs/makrura/reference-brief.md` on the models branch.
+
+## Yetis (2026-12-14)
+- **Rimehorn Yeti** (`scripts/blender/yeti.py <KayKit Adventurers dir> <out>`): KayKit's Barbarian rig and all 76 clips
+  kept, his meshes set aside; a new body from metaballs round the T-pose bones (worgen.py's way): a barrel chest and pot
+  belly, a hump and traps rising beside a low-set head, thick arms and big hands, short legs on great flat feet, shaggy
+  locks off the forearms, shoulders, flanks and shins; a belly tuft joined into the body before bone heat (so it moves
+  with it). Head, jaw (open 42°), mouth and ruff/beard are separate smooth meshes rigid on `head`; horns, teeth, tusks,
+  eye sockets, eyes and claws are kit parts. Where the bare blue skin shows is worked out in the upright build and kept as
+  a vertex attribute through the posing, then baked with the rest, so the face is painted with the body.
+- A light stoop and long arms/short legs baked into the rest (worgen.py's stretch). About 14,200 triangles, one 512 px
+  atlas, one material. In game: `yeti` (HEIGHT 2.8), attack `2H_Melee_Attack_Chop` (a two-fisted smash), walks with
+  `Walking_A`. Ice Thistle (violet) and Feral Scar (green) atlases `yeti-variant-a/b` on the models branch, unwired.
+
 ## Bats (2026-12-14)
 - `scripts/blender/bat.py <out>`: new geometry on a rig of its own (root, hips, chest, neck, head, jaw, two ear bones,
   legs, each wing an arm, forearm and four fingers), clips Idle (hover, root lifted LIFT 0.55), Fly, Bite (snap at 50%),
