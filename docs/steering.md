@@ -859,6 +859,19 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
 - Palettes on one layout: owl (grey-violet), owl-screecher (snowy), owl-variant-a (tawny), owl-variant-b (forest green);
   a and b on the models branch mobs/owl, unwired. Brief and census: mobs/owl/reference-brief.md on models.
 
+## Mountain giants (2026-12-14)
+- **Rimrock Giant** (type `giant`, `scripts/blender/giant.py` on `elemkit.py`): KayKit Barbarian rig (arms widened and
+  lengthened as the elementals'), spine and chest bent forward and the head tipped back, applied as the rest pose so
+  every clip plays hunched; his meshes set aside. Body = metaballs (torso and arms one family, each leg its own so they
+  never weld), voxel remeshed, smoothed, decimated, distance-skinned. The face is a sculpted sheet (brow, sockets, nose,
+  mouth, ridged beard as displacement over a sheet cast onto the chest), closed into a shell, subdivided; weights blend
+  from the head (face) to the chest (beard). Moss mantle = metaballs cast down onto the shoulders and hump; grass blades
+  on its tops. Plates are painted (3D Voronoi cracks + a tone per plate), moss masks by position and normal.
+- About 13,200 triangles, one 1024 atlas, `giant` + `giant_glow` (eyes, dim). HEIGHT 4.2 (knight 1.9, tauren 2.7, ogre
+  3.4). Clips Idle, Running_A (0.6), 2H_Melee_Attack_Chop, Hit_A, Death_A. Spare coat `giant_cliff_texture.png` (Feralas
+  grey with yellow-green moss) on the models branch. Brief and census: `mobs/giant/reference-brief.md` there.
+- The health bar sits at a fixed 2.15 m for every non-boss, so on the giant (and the ogre, the drake) it crosses the face.
+
 ## Banshees (2026-12-14)
 - `scripts/blender/banshee.py <KayKit Adventurers> <out> wailer|shrieker`: KayKit's Rogue (rig and every clip kept), her
   legs, cape and weapons set aside; slim_body first (the gown and sleeves are measured on the slim waist), then a lofted
