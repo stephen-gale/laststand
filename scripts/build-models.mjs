@@ -240,6 +240,9 @@ const MODELS = {
   // jungle palette (raptor-jungle) swapped in for the jungle's velociraptors (TINTS in src/ui/models.ts).
   // The desert's carrion birds (scripts/blender/vulture.py): a vulture on a rig of its own, hovering on huge wings, a bald
   // red head over a cream ruff, long banded legs; its roc palette (vulture-roc) swapped in for the rocs (TINTS).
+  // The red canyons' wind serpents (scripts/blender/windserpent.py): an upright winged serpent on a rig of its own, a
+  // crowned head, wings of big scale-feathers; the elders' lilac palette (windserpent-cloud) swapped in (TINTS).
+  windserpent: { src: mob('windserpent'), clips: ['Idle', 'Fly', 'Bite', 'Breath', 'Hit', 'Death'], tints: ['windserpent-cloud'] },
   vulture: { src: mob('vulture'), clips: ['Idle', 'Fly', 'Rake', 'Hit', 'Death'], tints: ['vulture-roc'] },
   raptor: { src: mob('raptor'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'], tints: ['raptor-jungle'] },
   // The jungle's devilsaur (scripts/blender/devilsaur.py): Quaternius's T-rex reared up and rebuilt the old world's
