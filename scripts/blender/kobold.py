@@ -1,9 +1,11 @@
 # Builds the Kobold (models/kobold source GLB) in Blender, headless, from KayKit's Rogue: her rig, body, arms and legs,
 # and every one of the Adventurers' animations, kept; her head, cape and weapons set aside. New low-poly parts, weighted
-# to the same bones: a rat's head (a long tapering snout, buck teeth, beady amber eyes, big round ears, a ruff of dark
-# fur behind them) with a stub of candle stuck on top in a tin dish, its flame glowing; a long bare tail; claws on the
-# hands and feet; a ragged cloth kilt; and a miner's pickaxe. Then he's hunched: the spine and chest bent forward and the
-# head tipped back up to look ahead, made the rig's rest pose, so every clip plays hunched.
+# to the same bones: a bare, wrinkled, pink rat's head with a broad blunt muzzle, a flat nose pad, a snarling open
+# mouth full of yellow teeth, long whiskers, small beady eyes and round ears; a straw-coloured beard, mane and collar
+# of fur; a dented tin miner's cap with a candle stub stuck on top, its flame glowing; a sack on his back; a long bare
+# tail; claws; a ragged kilt; and a pickaxe. Then he's hunched low: spine and chest bent well forward and the head
+# tipped back up to look ahead, made the rig's rest pose, so every clip plays hunched. (Reference brief: mobs/kobold/
+# reference-brief.md on the models branch.)
 #
 # The head is a piece of its own (Kobold_Head), not the KayKit head reshaped, so work on the shared humanoid head base
 # leaves it alone; and the kobold isn't one of models.ts's CHARACTERS (whose heads the game rescales).
@@ -86,10 +88,12 @@ def paint(sw, fn):
     px[ys, xs, :3] = np.clip(np.broadcast_to(fn(u, v), (SH, SW, 3)), 0, 1)
 def mix(a, b, t): return a[None, None] * (1 - t) + b[None, None] * t if np.ndim(a) == 1 else a * (1 - t) + b * t
 
-# The palette: dusty brown fur (main), faded indigo rags (supporting), candle wax and flame (accent); bare pink skin on
+# The palette: bare pink skin (main), faded indigo rags and straw fur (supporting), candle wax and flame (accent); pink on
 # the ears, nose, paws and tail; amber eyes that catch the light; a pickaxe of dark wood and iron.
 FUR_D, FUR, FUR_L, MUZZLE = rgb(62, 42, 32), rgb(132, 94, 64), rgb(184, 142, 96), rgb(222, 194, 152)
 PINK_D, PINK, PINK_L = rgb(128, 70, 78), rgb(214, 138, 138), rgb(246, 190, 180)
+SKIN_D, SKIN, SKIN_L, SKIN_G = rgb(140, 84, 88), rgb(206, 140, 136), rgb(236, 186, 168), rgb(150, 124, 124)
+STRAW_D, STRAW = rgb(120, 90, 46), rgb(226, 196, 128)
 RAG_D, RAG, RAG_L = rgb(28, 32, 66), rgb(62, 74, 134), rgb(110, 124, 176)
 LEATHER_D, LEATHER = rgb(46, 28, 18), rgb(112, 70, 40)
 IRON_D, IRON, IRON_L, RUST = rgb(52, 52, 60), rgb(128, 130, 140), rgb(212, 214, 220), rgb(150, 78, 36)
@@ -108,13 +112,15 @@ recolour(0, 0, PINK_D, PINK)                            # bare skin
 # New swatches for the new parts (and for the arms' and feet's faces, moved onto them).
 S_FUR, S_FURD, S_SKIN, S_TAIL, S_TOOTH, S_EYE = (1, 2), (1, 3), (1, 4), (2, 4), (1, 5), (1, 6)
 S_WAX, S_IRON, S_WOOD, S_TIN, S_CLAW, S_HEAD, S_LIMB = (2, 0), (2, 1), (2, 2), (2, 6), (2, 7), (0, 1), (0, 2)
-# The head: u runs from the back of the skull (0) to the nose (1), v from under the jaw (0) to the crown (1). Fur,
-# darker on the crown's back and under the jaw, a pale muzzle forward, the nose pink at the very tip.
+S_STRAW, S_GUM, S_NOSE, S_WHISK, S_SACK = (0, 7), (0, 4), (3, 2), (3, 3), (3, 4)
+# The head: u runs from the back of the skull (0) to the nose (1), v from under the jaw (0) to the crown (1). Bare
+# pink skin, greyer on the crown, paler on the muzzle, with deep wrinkles across the top of the snout.
 def head_fn(u, v):
-    col = mix(FUR_D, FUR, ss(0.0, 0.55, v)); col = mix(col, FUR_L, ss(0.55, 0.95, v) * 0.6)
-    col = mix(col, MUZZLE, ss(0.55, 0.8, u) * (0.55 + 0.45 * ss(0.2, 0.6, 1 - v)))
-    col = mix(col, PINK, ss(0.9, 0.96, u))
-    col = col * (0.82 + 0.18 * ss(0.0, 0.35, v)) * blotch(SH, SW, amt=0.05)[..., None]
+    col = mix(SKIN_D, SKIN, ss(0.0, 0.5, v)); col = mix(col, SKIN_G, ss(0.6, 1.0, v) * (1 - ss(0.4, 0.7, u)) * 0.7)
+    col = mix(col, SKIN_L, ss(0.55, 0.85, u) * 0.6)
+    wr = ss(0.55, 0.62, u) * (1 - ss(0.84, 0.88, u)) * ss(0.45, 0.6, v) * ss(0.75, 1.0, np.abs(np.sin(u * 30)))
+    col = col * (1 - 0.22 * wr)
+    col = col * (0.8 + 0.2 * ss(0.0, 0.35, v)) * blotch(SH, SW, amt=0.05)[..., None]
     return col
 paint(S_HEAD, head_fn)
 paint(S_FUR, lambda u, v: mix(FUR_D, FUR, ss(0, 0.8, v)) * blotch(SH, SW, amt=0.07)[..., None] + 0.08 * ss(0.85, 1, v))
@@ -122,7 +128,13 @@ paint(S_LIMB, lambda u, v: mix(FUR_D * 1.2, FUR_L * 0.9, ss(0, 0.9, v)) * blotch
 # Dark fur tufts: a blade root to tip, dark at the root, its edges in shadow, a lighter streak down the middle.
 paint(S_FURD, lambda u, v: mix(FUR_D * 0.6, FUR, ss(0.1, 0.9, v)) * (1 - 0.35 * ss(0.5, 1, np.abs(u - 0.5) * 2))
       + 0.1 * (np.abs(u - 0.45) < 0.06))
-paint(S_SKIN, lambda u, v: mix(PINK_D, PINK, ss(0, 0.7, v)) + (PINK_L - PINK)[None, None] * ss(0.75, 1, v) * 0.6)
+paint(S_SKIN, lambda u, v: (mix(SKIN_D, SKIN, ss(0, 0.7, v)) + (SKIN_L - SKIN)[None, None] * ss(0.75, 1, v) * 0.6) * blotch(SH, SW, amt=0.05)[..., None])
+paint(S_STRAW, lambda u, v: mix(STRAW_D, STRAW, ss(0.05, 0.85, v)) * (1 - 0.3 * ss(0.5, 1, np.abs(u - 0.5) * 2)) + 0.1 * (np.abs(u - 0.45) < 0.05))
+paint(S_GUM, lambda u, v: mix(rgb(60, 14, 22), rgb(150, 50, 60), ss(0, 0.9, v)))
+paint(S_NOSE, lambda u, v: mix(rgb(120, 50, 60), rgb(196, 110, 118), ss(0, 0.8, v)) + 0.12 * (1 - ss(0.05, 0.25, np.hypot(u - 0.4, v - 0.7))))
+paint(S_WHISK, lambda u, v: mix(rgb(120, 104, 90), rgb(240, 230, 212), ss(0, 0.6, v)))
+paint(S_SACK, lambda u, v: mix(rgb(86, 66, 40), rgb(176, 148, 96), ss(0, 0.85, v)) * blotch(SH, SW, amt=0.08)[..., None]
+      * (0.88 + 0.12 * (np.sin(u * 50) > 0)))
 # The tail: bare pink skin in rings, darker towards the root where the fur ends.
 paint(S_TAIL, lambda u, v: mix(FUR_D, PINK, ss(0.0, 0.18, v)) * (0.8 + 0.2 * ss(0.15, 0.6, (v * 14) % 1))[..., ]
       * (1 - 0.25 * ss(0.6, 1, np.abs(u - 0.5) * 2)))
@@ -141,6 +153,13 @@ paint(S_WOOD, lambda u, v: mix(WOOD_D, WOOD, 0.5 + 0.5 * np.sin(u * 14 + np.sin(
 paint(S_TIN, lambda u, v: mix(IRON_D, rgb(170, 160, 140), ss(0, 0.8, v)) + 0.15 * (np.abs(u - 0.35) < 0.05))
 paint(S_CLAW, lambda u, v: mix(rgb(40, 30, 28), rgb(236, 224, 196), ss(0.1, 0.9, v)))
 
+# Colour variants (material only, same mesh and rig): their atlases saved beside the main one, for tribes later.
+base_px = px.copy()
+for vname, (d, l) in {'variant-a': (rgb(70, 22, 14), rgb(170, 74, 40)), 'variant-b': (rgb(40, 44, 30), rgb(110, 118, 70))}.items():
+    recolour(1, 0, d, l, 0.07); recolour(1, 1, d * 1.2, l * 1.2, 0.07); recolour(2, 3, d * 0.8, l * 0.85, 0.08)
+    vi = bpy.data.images.new(f'kobold_{vname}', W_, H_); vi.pixels[:] = px.ravel()
+    vi.filepath_raw = f'{OUT}/kobold-{vname}_texture.png'; vi.file_format = 'PNG'; vi.save()
+    px[:] = base_px
 img = bpy.data.images.new('kobold_texture', W_, H_)
 img.pixels[:] = px.ravel()
 img.filepath_raw = f'{OUT}/kobold_texture.png'; img.file_format = 'PNG'; img.save()
@@ -149,7 +168,7 @@ for n in mat.node_tree.nodes:
     if n.type == 'TEX_IMAGE': n.image = img
 img.pack()
 # The flame: a material of its own, glowing.
-flame_mat = bpy.data.materials.new('kobold_flame'); flame_mat.use_nodes = True
+flame_mat = bpy.data.materials.new('kobold_flame_glow'); flame_mat.use_nodes = True
 bsdf = flame_mat.node_tree.nodes['Principled BSDF']
 bsdf.inputs['Base Color'].default_value = (1.0, 0.62, 0.16, 1)
 bsdf.inputs['Emission Color'].default_value = (1.0, 0.55, 0.12, 1)
@@ -171,7 +190,7 @@ def move_faces(ob, pick):
         r, c = 3 - int(v * 4), int(u * 8)
         for i in p.loop_indices: uv[i].uv.x += (to[1] - c) / 8; uv[i].uv.y -= (to[0] - r) / 4
 for side in ('Left', 'Right'):
-    move_faces(bpy.data.objects[f'Kobold_Arm{side}'], lambda b: S_SKIN if b.startswith('hand') else S_LIMB if b.startswith(('upperarm', 'lowerarm')) else None)
+    move_faces(bpy.data.objects[f'Kobold_Arm{side}'], lambda b: S_SKIN if b.startswith(('hand', 'upperarm')) else (0, 5) if b.startswith('lowerarm') else None)
     move_faces(bpy.data.objects[f'Kobold_Leg{side}'], lambda b: S_SKIN if b.startswith(('foot', 'toes')) else None)
 
 # ---- New parts, in the rig's rest pose (T-pose; Blender Z up, facing -Y; +X is his left) ----
@@ -299,26 +318,25 @@ def ball(part, sw, c, r, bones, rings=5, sides=8, front=None):
     part.add(verts, faces, fuv, bones)
 
 HB = {'head': 1.0}
-# The head: a loft of rings along his facing (-Y), from the back of the skull to a long, tapering snout. Each ring
-# (forward f, height above H0 z, half-width, half-height). The muzzle is short and blunt, not a rat's needle snout.
+# The head: a loft of rings along his facing (-Y), from the back of the skull to a broad, blunt muzzle ending in a
+# flat nose pad. Each ring (forward f, height above H0 z, half-width, half-height). Bare, wrinkled pink skin.
 H0 = V(0, 0.02, 1.47)
-RINGS = [(-0.3, 0.03, 0.06, 0.06), (-0.25, 0.04, 0.17, 0.17), (-0.13, 0.05, 0.26, 0.25), (0.02, 0.04, 0.28, 0.25),
-         (0.15, 0.0, 0.24, 0.21), (0.27, -0.04, 0.2, 0.17), (0.37, -0.06, 0.165, 0.14), (0.44, -0.07, 0.135, 0.115),
-         (0.49, -0.075, 0.085, 0.075)]
-TIP = 0.51  # (a short, blunt muzzle: broad to near its end, then rounded off)
+RINGS = [(-0.3, 0.03, 0.06, 0.06), (-0.25, 0.04, 0.17, 0.17), (-0.13, 0.05, 0.25, 0.24), (0.02, 0.03, 0.26, 0.23),
+         (0.14, -0.01, 0.22, 0.19), (0.26, -0.04, 0.19, 0.16), (0.36, -0.05, 0.175, 0.145), (0.43, -0.05, 0.16, 0.13),
+         (0.47, -0.05, 0.125, 0.1)]
+TIP = 0.49
 head = Part('Kobold_Head')
 NS = 14
-hv, hf, huv = [], [], []
+hv, hf = [], []
 def h_uv(p):  # the head swatch: u back to nose, v under the jaw to the crown
     f = -(p.y - H0.y); return swatch_uv(S_HEAD, min(1, max(0, (f + 0.3) / (TIP + 0.3))), min(1, max(0, (p.z - (H0.z - 0.28)) / 0.58)))
 hv.append(H0 + V(0, 0.33, 0.03))  # the back of the skull, a point
 for f, z, rx, rz in RINGS:
     for k in range(NS):
         a = 2 * math.pi * k / NS
-        # (flattened underneath a little, so the jaw line reads)
-        zz = math.sin(a) * rz * (0.8 if math.sin(a) < 0 else 1.0)
+        zz = math.sin(a) * rz * (0.8 if math.sin(a) < 0 else 1.0)  # (flattened underneath, so the jaw line reads)
         hv.append(H0 + V(math.cos(a) * rx, -f, z + zz))
-hv.append(H0 + V(0, -TIP, -0.075))
+hv.append(H0 + V(0, -TIP, -0.05))
 tip = len(hv) - 1
 rid = lambda i, k: 1 + i * NS + k % NS
 for k in range(NS):
@@ -326,25 +344,38 @@ for k in range(NS):
     for i in range(len(RINGS) - 1): hf.append((rid(i, k), rid(i, k + 1), rid(i + 1, k + 1), rid(i + 1, k)))
     hf.append((rid(len(RINGS) - 1, k), rid(len(RINGS) - 1, k + 1), tip))
 head.add(hv, hf, [[h_uv(hv[x]) for x in f] for f in hf], HB)
-head_ob = head.build(smooth=True)
+head.build(smooth=True)
 
 face = Part('Kobold_Face')
-# The nose: a broad pink button on the muzzle's blunt end.
-ball(face, S_SKIN, tuple(H0 + V(0, -TIP + 0.015, -0.06)), (0.085, 0.06, 0.06), HB, rings=4, sides=8)
-# Beady amber eyes, set high on the head and looking forward and out, with heavy brows of dark fur over them.
+# The nose: a broad flat pad on the muzzle's blunt end, two dark nostrils in it.
+ball(face, S_NOSE, tuple(H0 + V(0, -TIP + 0.01, -0.035)), (0.12, 0.04, 0.085), HB, rings=4, sides=10)
+for s in (1, -1): ball(face, S_GUM, tuple(H0 + V(s * 0.045, -TIP - 0.02, -0.04)), (0.025, 0.015, 0.02), HB, rings=3, sides=6)
+# Small beady eyes, set to the sides of the head, under heavy pink brows.
 for s in (1, -1):
-    ec = H0 + V(s * 0.17, -0.15, 0.1)
-    ball(face, S_EYE, tuple(ec), 0.075, HB, rings=5, sides=10, front=(s * 0.45, -1, 0.1))
-    blade_geo(face, S_FURD, tuple(ec + V(-s * 0.08, -0.02, 0.07)), V(s * 1, -0.25, 0.35), V(0, 0, 1).cross(V(s, -0.25, 0)) * s, 0.22, 0.09,
-              t=0.05, bones=HB, bend=V(0, 0, -0.03))
-# Two long buck teeth below the snout, and a lower jaw tucked under them.
+    ec = H0 + V(s * 0.19, -0.13, 0.1)
+    ball(face, S_EYE, tuple(ec), 0.05, HB, rings=5, sides=10, front=(s * 0.7, -1, 0.1))
+    tube(face, S_SKIN, [tuple(ec + V(-s * 0.06, -0.02, 0.05)), tuple(ec + V(0, -0.04, 0.06)), tuple(ec + V(s * 0.06, 0.0, 0.045))], [0.03, 0.038, 0.025], HB, sides=6)
+# The mouth hangs open in a snarl: a lower jaw dropped below the muzzle, dark gums between, and rows of yellow teeth.
+tube(face, S_SKIN, [tuple(H0 + V(0, -0.02, -0.15)), tuple(H0 + V(0, -0.2, -0.24)), tuple(H0 + V(0, -0.36, -0.26)), tuple(H0 + V(0, -0.42, -0.25))],
+     [0.15, 0.13, 0.1, 0.0], HB, sides=10)
+ball(face, S_GUM, tuple(H0 + V(0, -0.3, -0.18)), (0.13, 0.13, 0.05), HB, rings=4, sides=10)
+for k in range(7):  # upper teeth: round the front of the muzzle, the middle pair the longest
+    a = (k - 3) / 3; x = a * 0.14; f = 0.42 - 0.08 * a * a; L = 0.09 if k in (2, 3, 4) else 0.06
+    p = H0 + V(x, -f, -0.14)
+    tube(face, S_TOOTH, [tuple(p), tuple(p + V(0, 0, -L * 0.6)), tuple(p + V(0, -0.01, -L))], [0.024 if k in (2, 3, 4) else 0.018, 0.018, 0.0], HB, sides=5)
+for k in range(5):  # lower teeth: up from the jaw's rim, two tusks at the corners
+    a = (k - 2) / 2; x = a * 0.1; f = 0.36 - 0.06 * a * a; L = 0.09 if k in (0, 4) else 0.05
+    p = H0 + V(x, -f, -0.235)
+    tube(face, S_TOOTH, [tuple(p), tuple(p + V(0, 0, L * 0.6)), tuple(p + V(0, 0.005, L))], [0.02, 0.015, 0.0], HB, sides=5)
+# Long whiskers out from the muzzle's sides, a little thick so they don't shimmer.
 for s in (1, -1):
-    tube(face, S_TOOTH, [tuple(H0 + V(s * 0.03, -0.43, -0.14)), tuple(H0 + V(s * 0.032, -0.44, -0.21)), tuple(H0 + V(s * 0.034, -0.445, -0.25))],
-         [0.028, 0.028, 0.02], HB, sides=5)
-tube(face, S_FUR, [tuple(H0 + V(0, -0.12, -0.17)), tuple(H0 + V(0, -0.26, -0.21)), tuple(H0 + V(0, -0.38, -0.21))], [0.13, 0.1, 0.06], HB, sides=8)
+    for k, (dz, up) in enumerate([(0.0, 0.25), (-0.04, 0.0), (-0.08, -0.25)]):
+        root = H0 + V(s * 0.13, -0.38, -0.05 + dz)
+        blade_geo(face, S_WHISK, tuple(root), V(s * 1, 0.15, up), V(0, 0, 1), 0.42, 0.028, t=0.018, bones=HB, bend=V(0, 0.05, -0.05),
+                  profile=(1.0, 0.9, 0.8, 0.6, 0.0))
 face.build()
 
-# Big round ears, the inner side pink: a thick disc of fur with a pink one inset on its front.
+# Ears, round and pink: a thick disc of skin, the inside a deeper pink, set at the back of the head.
 ears = Part('Kobold_Ears_L')
 def disc(part, sw, c, n, up, rx, ry, th, bones, sides=12):
     n = n.normalized(); a = up.cross(n).normalized(); b = n.cross(a)
@@ -362,41 +393,48 @@ def disc(part, sw, c, n, up, rx, ry, th, bones, sides=12):
         faces.append((o, o + 1 + k2, o + 1 + k)); fuv.append([swatch_uv(sw, 0.5, 0.5), uvp(k2), uvp(k)])
         faces.append((1 + k, o + 1 + k, o + 1 + k2, 1 + k2)); fuv.append([uvp(k), uvp(k), uvp(k2), uvp(k2)])
     part.add(verts, faces, fuv, bones)
-EC = H0 + V(0.27, 0.06, 0.25)
-EN = V(0.45, -1, 0.15)
-disc(ears, S_FUR, EC, EN, V(-0.3, 0, 1), 0.2, 0.22, 0.05, HB)
-disc(ears, S_SKIN, EC + EN.normalized() * 0.03 + V(0, 0, -0.01), EN, V(-0.3, 0, 1), 0.14, 0.16, 0.025, HB)
+EC = H0 + V(0.26, 0.1, 0.18)
+EN = V(0.7, -1, 0.2)
+disc(ears, S_SKIN, EC, EN, V(-0.2, 0, 1), 0.17, 0.19, 0.045, HB)
+disc(ears, S_GUM, EC + EN.normalized() * 0.026 + V(0, 0, -0.01), EN, V(-0.2, 0, 1), 0.115, 0.135, 0.02, HB)
 ears.build(); ears.build(mirror=True)
 
-# A ruff of dark fur from the crown down the back of the neck, the tufts swept back.
+# Straw-coloured fur: a scraggly beard under the jaw and down the chest, a few wisps on the crown, a mane down the
+# back of the neck, and a collar of it over the shoulders.
 ruff = Part('Kobold_Ruff')
-for i, (x, z, y, L) in enumerate([(0, 0.27, 0.02, 0.34), (0.1, 0.2, 0.12, 0.3), (-0.1, 0.2, 0.12, 0.3), (0, 0.14, 0.22, 0.36),
-                                   (0.16, 0.06, 0.2, 0.28), (-0.16, 0.06, 0.2, 0.28), (0.07, -0.04, 0.27, 0.3), (-0.07, -0.04, 0.27, 0.3)]):
-    root = H0 + V(x, y, z); D = V(x * 1.5, 1, 0.25 - z * 0.5)
-    blade_geo(ruff, S_FURD, tuple(root), D, V(1, 0, 0), L, 0.14, t=0.05, bones=HB, bend=V(0, 0.02, -0.12))
-# a collar of the same where the neck meets the shoulders (on the chest bone, so it stays with the body)
-for i in range(10):
-    a = 2 * math.pi * i / 10; rad = V(math.sin(a), -math.cos(a), 0)
-    blade_geo(ruff, S_FURD, tuple(V(0, 0.02, 1.2) + rad * 0.2), rad * 0.8 + V(0, 0, -0.6), rad.cross(V(0, 0, 1)), 0.26, 0.17, t=0.05,
+for k in range(9):  # the beard
+    a = (k - 4) / 4; x = a * 0.15; f = 0.2 - 0.12 * abs(a)
+    blade_geo(ruff, S_STRAW, tuple(H0 + V(x, -f, -0.24)), V(x * 0.8, 0.25, -1), V(1, 0, 0), 0.3 - 0.08 * abs(a), 0.11, t=0.04, bones=HB, bend=V(0, 0.06, 0.02))
+for i, (x, z, y, L) in enumerate([(0.08, 0.24, 0.1, 0.22), (-0.08, 0.24, 0.1, 0.22), (0, 0.14, 0.24, 0.3), (0.14, 0.04, 0.24, 0.26), (-0.14, 0.04, 0.24, 0.26)]):
+    blade_geo(ruff, S_STRAW, tuple(H0 + V(x, y, z)), V(x * 1.5, 1, 0.1 - z * 0.5), V(1, 0, 0), L, 0.12, t=0.04, bones=HB, bend=V(0, 0.02, -0.12))
+for i in range(12):
+    a = 2 * math.pi * i / 12; rad = V(math.sin(a), -math.cos(a), 0)
+    blade_geo(ruff, S_STRAW, tuple(V(0, 0.02, 1.2) + rad * 0.21), rad * 0.8 + V(0, 0, -0.6), rad.cross(V(0, 0, 1)), 0.27, 0.17, t=0.05,
               bones={'chest': 1.0}, bend=rad * 0.04)
 ruff.build()
 
-# The candle: a tin dish strapped to his crown, a stub of yellow wax with drips down its side, a wick, and the flame.
+# A sack slung on his back (his digging spoils), tied at the neck.
+sack = Part('Kobold_Sack')
+ball(sack, S_SACK, (0.04, 0.42, 0.98), (0.26, 0.2, 0.28), {'chest': 1.0}, rings=6, sides=10)
+tube(sack, S_SACK, [(0.04, 0.42, 1.24), (0.04, 0.43, 1.3), (0.02, 0.45, 1.38)], [0.08, 0.05, 0.09], {'chest': 1.0}, sides=7)
+tube(sack, (0, 5), [(0.04, 0.43, 1.27), (0.04, 0.43, 1.29)], [0.075, 0.075], {'chest': 1.0}, sides=7)
+sack.build()
+
+# His miner's cap: a dented tin dome with a brim, strapped under the chin; the candle stub stuck on top in its own wax.
 cand = Part('Kobold_Candle')
-CT = H0 + V(0, 0.04, 0.26)
-tube(cand, S_TIN, [tuple(CT + V(0, 0, -0.03)), tuple(CT + V(0, 0, 0.01)), tuple(CT + V(0, 0, 0.03))], [0.12, 0.13, 0.14], HB, sides=10)
-tube(cand, S_IRON, [tuple(CT + V(0.14, 0, 0.0)), tuple(CT + V(0.2, -0.05, -0.12)), tuple(CT + V(0.22, -0.1, -0.24))], [0.02, 0.02, 0.02], HB, sides=4)
-tube(cand, S_IRON, [tuple(CT + V(-0.14, 0, 0.0)), tuple(CT + V(-0.2, -0.05, -0.12)), tuple(CT + V(-0.22, -0.1, -0.24))], [0.02, 0.02, 0.02], HB, sides=4)
-tube(cand, S_WAX, [tuple(CT + V(0, 0, 0.02)), tuple(CT + V(0, 0, 0.12)), tuple(CT + V(0, 0, 0.21))], [0.07, 0.068, 0.062], HB, sides=10)
+CAP = H0 + V(0, 0.06, 0.12)
+ball(cand, S_TIN, tuple(CAP), (0.25, 0.26, 0.2), HB, rings=6, sides=12)
+tube(cand, S_TIN, [tuple(CAP + V(0, 0, -0.01)), tuple(CAP + V(0, 0, 0.0))], [0.3, 0.3], HB, sides=12)
+CT = CAP + V(0, -0.02, 0.19)
+tube(cand, S_WAX, [tuple(CT + V(0, 0, -0.02)), tuple(CT + V(0, 0, 0.0)), tuple(CT + V(0, 0, 0.02))], [0.12, 0.1, 0.07], HB, sides=10)
+tube(cand, S_WAX, [tuple(CT + V(0, 0, 0.0)), tuple(CT + V(0, 0, 0.1)), tuple(CT + V(0, 0, 0.19))], [0.07, 0.068, 0.062], HB, sides=10)
 for k, (a, L) in enumerate([(0.3, 0.12), (2.2, 0.08), (4.0, 0.15), (5.3, 0.06)]):
-    p = CT + V(math.cos(a) * 0.066, math.sin(a) * 0.066, 0.2)
+    p = CT + V(math.cos(a) * 0.066, math.sin(a) * 0.066, 0.18)
     tube(cand, S_WAX, [tuple(p), tuple(p + V(0, 0, -L * 0.6)), tuple(p + V(0, 0, -L))], [0.022, 0.02, 0.024], HB, sides=5)
-# a puddle of wax over the dish's rim
-tube(cand, S_WAX, [tuple(CT + V(0, 0, 0.03)), tuple(CT + V(0, 0, 0.045))], [0.1, 0.08], HB, sides=10)
-tube(cand, S_CLAW, [tuple(CT + V(0, 0, 0.2)), tuple(CT + V(0, 0, 0.25))], [0.012, 0.01], HB, sides=4)
+tube(cand, S_CLAW, [tuple(CT + V(0, 0, 0.18)), tuple(CT + V(0, 0, 0.23))], [0.012, 0.01], HB, sides=4)
 cand.build()
 flame = Part('Kobold_Flame', flame_mat)
-tube(flame, S_WAX, [tuple(CT + V(0, 0, 0.23)), tuple(CT + V(0, 0, 0.27)), tuple(CT + V(0, 0, 0.32)), tuple(CT + V(0, 0, 0.38)), tuple(CT + V(0, 0, 0.44))],
+tube(flame, S_WAX, [tuple(CT + V(0, 0, 0.21)), tuple(CT + V(0, 0, 0.25)), tuple(CT + V(0, 0, 0.3)), tuple(CT + V(0, 0, 0.36)), tuple(CT + V(0, 0, 0.42))],
      [0.02, 0.05, 0.055, 0.035, 0.0], HB, sides=8)
 flame.build(smooth=True)
 
@@ -451,7 +489,7 @@ def bend(bone, deg):
     M = rig.data.bones[bone].matrix_local.to_3x3()
     R = Matrix.Rotation(math.radians(deg), 3, 'X')
     rig.pose.bones[bone].rotation_quaternion = (M.inverted() @ R @ M).to_quaternion()
-bend('spine', 18); bend('chest', 14); bend('head', -28)
+bend('spine', 24); bend('chest', 20); bend('head', -36)
 bpy.context.view_layer.update()
 for ob in [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Kobold')]:
     with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):

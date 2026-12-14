@@ -103,6 +103,12 @@
   heads the game rescales). A candle (its flame a second, glowing material), tail, claws, rag kilt and pickaxe; hunched
   by posing spine, chest and head and applying that as the rest pose, so every clip plays hunched. Kobold Diggers in
   the cave, a Candle Stubs quest.
+- **Redone to the build prompt** (2026-12-14): reference briefs (`mobs/<mob>/reference-brief.md` on the models branch,
+  wiki text plus Classic screenshots from static.wikia.nocookie.net, which the network allows: image paths are
+  `/wowpedia/images/<md5[0]>/<md5[0:2]>/<File_name.jpg>`). The kobold, naga and harpy were reshaped to them. The naga's
+  head is now a reptile's of its own (no `ground_head`; not in CHARACTERS); the harpy stands on stretched leg bones.
+- **The Kobold Rockcaller** (`scripts/blender/kobold_geomancer.py`): opens kobold.blend, sets the pickaxe aside, adds a
+  staff with a glowing crystal (`_glow` material) and rune-stones; ranged, a new `rock` shot.
 - **The mob list** (`docs/mobs.csv`): Steve's ranked list with a Status column; mark each mob as it's built.
 
 ## Open items and ideas

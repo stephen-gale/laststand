@@ -15,8 +15,6 @@
 # <out>/naga_texture.png. scripts/blender/render.py renders it for checking.
 import bpy, bmesh, math, sys, os
 import numpy as np
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from head import ground_head  # the shared head (scripts/blender/head.py)
 from mathutils import Vector, Quaternion
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
@@ -50,7 +48,7 @@ sword_mw = bpy.data.objects['2H_Sword'].matrix_world.copy()
 # ---- Set aside what a naga doesn't have (kept, hidden, in their own collection) ----
 removed = bpy.data.collections.new('removed-original-parts')
 bpy.context.scene.collection.children.link(removed)
-for n in ['Knight_LegLeft', 'Knight_LegRight', 'Knight_Cape', 'Knight_Helmet', '1H_Sword', '1H_Sword_Offhand', '2H_Sword',
+for n in ['Knight_Head', 'Knight_LegLeft', 'Knight_LegRight', 'Knight_Cape', 'Knight_Helmet', '1H_Sword', '1H_Sword_Offhand', '2H_Sword',
           'Badge_Shield', 'Rectangle_Shield', 'Round_Shield', 'Spike_Shield', 'Icosphere']:
     o = bpy.data.objects[n]
     for c in o.users_collection: c.objects.unlink(o)
@@ -58,7 +56,7 @@ for n in ['Knight_LegLeft', 'Knight_LegRight', 'Knight_Cape', 'Knight_Helmet', '
     o.hide_render = o.hide_viewport = True
 removed.hide_render = removed.hide_viewport = True
 for pb in rig.pose.bones: pb.custom_shape = None
-for a, b in [('Knight_Head', 'Naga_Head'), ('Knight_Body', 'Naga_Body'), ('Knight_ArmLeft', 'Naga_ArmLeft'), ('Knight_ArmRight', 'Naga_ArmRight')]:
+for a, b in [('Knight_Body', 'Naga_Body'), ('Knight_ArmLeft', 'Naga_ArmLeft'), ('Knight_ArmRight', 'Naga_ArmRight')]:
     bpy.data.objects[a].name = b
 
 # ---- The texture: the Knight's atlas (8 x 4 swatches, 128 x 256 px each at 1024), repainted ----
@@ -94,9 +92,9 @@ def recolour(r, c, dark, light, mottle=0.0):
     px[ys, xs, :3] = np.clip(col, 0, 1)
 
 # The palette: jade scales (main), deep sea-teal (supporting), violet fins (accent), bronze armour, amber eyes.
-JADE_L, JADE, JADE_D, SEA = rgb(140, 214, 150), rgb(52, 156, 118), rgb(20, 88, 78), rgb(12, 44, 58)
-BELLY, BELLY_D = rgb(240, 222, 160), rgb(150, 120, 70)
-VIOLET_D, VIOLET, VIOLET_L = rgb(54, 22, 92), rgb(132, 58, 168), rgb(236, 150, 226)
+JADE_L, JADE, JADE_D, SEA = rgb(120, 210, 196), rgb(36, 138, 140), rgb(14, 70, 86), rgb(10, 36, 56)
+BELLY, BELLY_D = rgb(246, 196, 112), rgb(160, 96, 40)
+VIOLET_D, VIOLET, VIOLET_L = rgb(110, 40, 14), rgb(236, 150, 34), rgb(255, 226, 120)  # (the fins: gold, burnt orange at the root)
 BRONZE_D, BRONZE, BRONZE_L, PATINA = rgb(78, 44, 18), rgb(184, 124, 48), rgb(250, 214, 120), rgb(70, 160, 140)
 AMBER, AMBER_D = rgb(255, 236, 96), rgb(220, 90, 10)
 KELP_D, KELP = rgb(28, 36, 30), rgb(78, 96, 66)
@@ -133,6 +131,7 @@ def blade(r, c, root, mid, tip, tip_from=0.72, spine=None, rays=0, light_edge=0.
     px[ys, xs, :3] = np.clip(col, 0, 1)
 
 S_FIN, S_FIN2, S_PLATE, S_TAIL, S_GOLD, S_SHAFT, S_CORAL = (2, 3), (2, 4), (2, 5), (2, 6), (2, 7), (3, 0), (3, 1)
+S_NHEAD, S_TOOTH, S_GUM, S_EYE, S_WEB = (3, 2), (3, 3), (3, 4), (3, 5), (3, 6)
 blade(*S_FIN, VIOLET_D, VIOLET, VIOLET_L, tip_from=0.66, spine=rgb(40, 14, 60), rays=5)
 blade(*S_FIN2, JADE_D, VIOLET, VIOLET_L, tip_from=0.6, spine=SEA, rays=4)
 blade(*S_PLATE, BRONZE_D, BRONZE, BRONZE_L, tip_from=0.85, spine=BRONZE_D * 0.8, light_edge=0.3)
@@ -186,6 +185,32 @@ k = ss(0, 1, v)[..., None]
 col = rgb(170, 50, 70)[None, None] * (1 - k) + rgb(255, 150, 130)[None, None] * k
 px[ys, xs, :3] = np.clip(np.broadcast_to(col * blotch(SH, SW, amt=0.1)[..., None], (SH, SW, 3)), 0, 1)
 
+# The head: u back of the skull (0) to the snout's tip (1), v under the jaw (0) to the crown (1). Teal scales, darker
+# along the top with a pale throat, scale rows painted across, a dark ridge between the eyes.
+def paint(sw, fn):
+    ys, xs = rect(*sw)
+    v = np.linspace(0, 1, SH)[:, None, None] * np.ones((1, SW, 1)); u = np.linspace(0, 1, SW)[None, :, None] * np.ones((SH, 1, 1))
+    px[ys, xs, :3] = np.clip(np.broadcast_to(fn(u, v), (SH, SW, 3)), 0, 1)
+def mx(a, b, t):
+    a = a[None, None] if np.ndim(a) == 1 else a; b = b[None, None] if np.ndim(b) == 1 else b
+    return a * (1 - t) + b * t
+def nhead(u, v):
+    col = mx(BELLY * 0.9, JADE, ss(0.15, 0.4, v)); col = col * (1 - 0.35 * ss(0.65, 1.0, v))[..., ] + 0 * col
+    col = col * (1 - 0.3 * ss(0.65, 1.0, v)) + (JADE_D * 0.3)[None, None] * ss(0.75, 1.0, v)
+    rows = ss(0.6, 0.95, (u * 16) % 1) * ss(0.3, 0.5, v)
+    col = col * (1 - 0.18 * rows) + 0.06 * ss(0.0, 0.15, (u * 16) % 1) * ss(0.3, 0.5, v)
+    return col * blotch(SH, SW, amt=0.05)[..., None]
+paint(S_NHEAD, nhead)
+paint(S_TOOTH, lambda u, v: mx(rgb(190, 170, 120), rgb(252, 246, 220), ss(0, 0.6, v)))
+paint(S_GUM, lambda u, v: mx(rgb(40, 8, 20), rgb(130, 36, 52), ss(0, 0.9, v)))
+def eye_fn(u, v):
+    col = mx(rgb(255, 250, 150), rgb(220, 120, 10), ss(0.1, 0.9, np.hypot(u - 0.5, v - 0.5) * 2))
+    slit = 1 - ss(0.04, 0.08, np.abs(u - 0.5)) * 1.0
+    return col * (1 - 0.9 * (slit * (1 - ss(0.3, 0.45, np.abs(v - 0.5))))) 
+paint(S_EYE, eye_fn)
+# The fins' webbing: gold, burnt orange at the root, crimson at the frilled edge, with darker rays.
+paint(S_WEB, lambda u, v: mx(mx(VIOLET_D, VIOLET, ss(0, 0.5, v)), rgb(190, 40, 30), ss(0.7, 0.95, v))
+      * (1 - 0.18 * ss(0.6, 1, np.abs(np.sin(u * 18)))) * blotch(SH, SW, amt=0.06)[..., None])
 img = bpy.data.images.new('naga_texture', W_, H_)
 img.pixels[:] = px.ravel()
 img.filepath_raw = f'{OUT}/naga_texture.png'; img.file_format = 'PNG'; img.save()
@@ -394,26 +419,128 @@ for row, (z, rr, L, n, off) in enumerate([(0.6 + LIFT, 0.4, 0.3, 11, 0.0)]):
                   bones={'hips': 1.0}, bend=radial * 0.06, profile=(0.8, 1.0, 1.0, 0.85, 0.0))
 tassets.build()
 
-# The crest: a ridge of fin spines from his brow back over the crown and down to the nape, and fanned fins where
-# his ears are, three spines each.
-head_ob = bpy.data.objects['Naga_Head']
-hv = [v.co for v in head_ob.data.vertices]
-TOP = max(v.z for v in hv); FRONT = min(v.y for v in hv); BACK = max(v.y for v in hv); HALF = max(v.x for v in hv)
-CZ = TOP - 0.55
-crest = Part('Naga_Crest')
-for i in range(7):
-    f = i / 6; th = math.radians(-30 + 140 * f)           # from over the brow, up and over, down the back of the head
-    y = -0.38 * math.cos(math.radians(20 + 140 * f)) * 1.0; y = -0.36 + 0.78 * f
-    z = CZ + 0.53 * math.sqrt(max(0.0, 1 - ((y - 0.02) / 0.6) ** 2))
-    out = V(0, y * 0.9, z - CZ).normalized()
-    D = (out + V(0, 0.9, 0)).normalized()
-    L = 0.36 + 0.3 * math.sin(math.pi * (0.15 + 0.7 * f))
-    blade_geo(crest, S_FIN, (0, y, z - 0.04), D, V(1, 0, 0).cross(D) * -1, L, 0.26, t=0.05, bones={'head': 1.0}, bend=V(0, 0.12, -0.04))
+def ball(part, sw, c, r, bones, rings=5, sides=8, front=None):
+    """A low-poly sphere (r a number or an (x, y, z) triple); with `front`, its UVs laid flat as seen from there."""
+    c = V(*c); r = V(r, r, r) if isinstance(r, (int, float)) else V(*r)
+    verts, faces, fuv = [c + V(0, 0, r.z)], [], []
+    for i in range(1, rings):
+        th = math.pi * i / rings
+        for k in range(sides):
+            ph = 2 * math.pi * k / sides
+            verts.append(c + V(r.x * math.sin(th) * math.cos(ph), r.y * math.sin(th) * math.sin(ph), r.z * math.cos(th)))
+    bot = len(verts); verts.append(c - V(0, 0, r.z))
+    def uv(i):
+        p = verts[i] - c
+        if front is not None:
+            f = V(*front).normalized(); a = f.cross(V(0, 0, 1)).normalized(); b = a.cross(f)
+            return swatch_uv(sw, 0.5 + 0.5 * p.dot(a) / max(r), 0.5 + 0.5 * p.dot(b) / max(r))
+        return swatch_uv(sw, 0.5 + 0.5 * math.atan2(p.y, p.x) / math.pi, 0.5 + 0.5 * p.z / r.z)
+    ring = lambda i, k: 1 + (i - 1) * sides + k % sides
+    for k in range(sides):
+        f = (0, ring(1, k + 1), ring(1, k)); faces.append(f); fuv.append([uv(x) for x in f])
+        f = (bot, ring(rings - 1, k), ring(rings - 1, k + 1)); faces.append(f); fuv.append([uv(x) for x in f])
+        for i in range(1, rings - 1):
+            f = (ring(i, k), ring(i, k + 1), ring(i + 1, k + 1), ring(i + 1, k)); faces.append(f); fuv.append([uv(x) for x in f])
+    part.add(verts, faces, fuv, bones)
+
+def fin_fan(part, roots, tips, bones, sw_spine=None, sw_web=None, th=0.012, sag=0.25):
+    """A webbed fin: a spine from each root to its tip, and a membrane between neighbouring spines, scalloped (its
+    edge sagging back towards the roots between the tips), built two-sided with a little thickness."""
+    sw_spine = sw_spine or S_FIN; sw_web = sw_web or S_WEB
+    for r_, t_ in zip(roots, tips):
+        D = V(*t_) - V(*r_)
+        side = D.cross(V(0, 0, 1)) if abs(D.normalized().z) < 0.9 else D.cross(V(1, 0, 0))
+        blade_geo(part, sw_spine, r_, D, side, D.length * 1.06, 0.06, t=0.04, bones=bones, bend=V(0, 0, 0), profile=(0.8, 0.8, 0.7, 0.5, 0.0))
+    for i in range(len(roots) - 1):
+        a0, a1, b0, b1 = V(*roots[i]), V(*tips[i]), V(*roots[i + 1]), V(*tips[i + 1])
+        mid = (a1 + b1) / 2; root_mid = (a0 + b0) / 2
+        edge = mid + (root_mid - mid) * sag
+        n = (a1 - a0).cross(b0 - a0)
+        n = n.normalized() * th if n.length > 1e-6 else V(0, 0, th)
+        for s_ in (1, -1):
+            off = n * s_ * 0.5
+            vs = [a0 + off, b0 + off, b1 * 0.92 + b0 * 0.08 + off, edge + off, a1 * 0.92 + a0 * 0.08 + off]
+            fs = [(0, 1, 2, 3, 4)] if s_ > 0 else [(4, 3, 2, 1, 0)]
+            uvs = [[swatch_uv(sw_web, 0.1, 0.0), swatch_uv(sw_web, 0.9, 0.0), swatch_uv(sw_web, 0.9, 0.95), swatch_uv(sw_web, 0.5, 0.8), swatch_uv(sw_web, 0.1, 0.95)]]
+            if s_ < 0: uvs = [list(reversed(uvs[0]))]
+            part.add(vs, fs, uvs, bones)
+
+HB = {'head': 1.0}
+# The head: a reptile's, low and long, the snout flat on top and wide, thrust forward from the neck. A loft of rings
+# along his facing (-Y); each (forward f, height above H0 z, half-width, half-height).
+H0 = V(0, 0.0, 1.5 + LIFT)
+RINGS = [(-0.3, 0.06, 0.06, 0.06), (-0.24, 0.07, 0.17, 0.18), (-0.12, 0.07, 0.23, 0.23), (0.02, 0.05, 0.23, 0.2),
+         (0.16, 0.02, 0.19, 0.15), (0.3, -0.01, 0.16, 0.115), (0.44, -0.03, 0.14, 0.095), (0.56, -0.04, 0.125, 0.08),
+         (0.65, -0.04, 0.1, 0.065), (0.71, -0.04, 0.06, 0.045)]
+TIP = 0.73
+head = Part('Naga_Head')
+NS = 14
+hv, hf = [], []
+def h_uv(p):
+    f = -(p.y - H0.y); return swatch_uv(S_NHEAD, min(1, max(0, (f + 0.3) / (TIP + 0.3))), min(1, max(0, (p.z - (H0.z - 0.22)) / 0.52)))
+hv.append(H0 + V(0, 0.32, 0.06))
+for f, z, rx, rz in RINGS:
+    for k in range(NS):
+        a = 2 * math.pi * k / NS
+        zz = math.sin(a) * rz * (0.7 if math.sin(a) < 0 else 1.0)
+        # (a flatter top to the snout: the upper half squared off a little)
+        if math.sin(a) > 0: zz *= 0.85 + 0.15 * abs(math.cos(a))
+        hv.append(H0 + V(math.cos(a) * rx, -f, z + zz))
+hv.append(H0 + V(0, -TIP, -0.04)); tip = len(hv) - 1
+rid = lambda i, k: 1 + i * NS + k % NS
+for k in range(NS):
+    hf.append((0, rid(0, k + 1), rid(0, k)))
+    for i in range(len(RINGS) - 1): hf.append((rid(i, k), rid(i, k + 1), rid(i + 1, k + 1), rid(i + 1, k)))
+    hf.append((rid(len(RINGS) - 1, k), rid(len(RINGS) - 1, k + 1), tip))
+head.add(hv, hf, [[h_uv(hv[x]) for x in f] for f in hf], HB)
+head.build(smooth=True)
+
+face = Part('Naga_Face')
+# Deep-set eyes under heavy brow ridges, glowing yellow with a slit pupil.
 for s in (1, -1):
-    for k, (L, up, back) in enumerate([(0.5, 0.75, 0.55), (0.44, 0.25, 0.8), (0.34, -0.2, 0.7)]):
-        root = (s * (HALF - 0.06), 0.06, CZ + 0.02 - 0.05 * k)
-        D = V(s * 0.9, back, up)
-        blade_geo(crest, S_FIN2, root, D, V(0, 0, 1).cross(D) * s, L, 0.22, t=0.04, bones={'head': 1.0}, bend=V(0, 0.1, 0.02))
+    ec = H0 + V(s * 0.16, -0.12, 0.1)
+    ball(face, S_EYE, tuple(ec), 0.05, HB, rings=5, sides=10, front=(s * 0.6, -1, 0.1))
+    tube(face, S_NHEAD, [tuple(ec + V(-s * 0.07, 0.02, 0.05)), tuple(ec + V(0, -0.04, 0.06)), tuple(ec + V(s * 0.06, -0.08, 0.035))], [0.035, 0.045, 0.02], HB, sides=6)
+# Nostrils on the snout's tip.
+for s in (1, -1): ball(face, S_GUM, tuple(H0 + V(s * 0.05, -TIP + 0.03, 0.0)), (0.025, 0.02, 0.018), HB, rings=3, sides=6)
+# The jaw hangs open: a long lower jaw, dark gums, and rows of fangs, the front ones longest.
+tube(face, S_NHEAD, [tuple(H0 + V(0, 0.0, -0.1)), tuple(H0 + V(0, -0.24, -0.2)), tuple(H0 + V(0, -0.48, -0.24)), tuple(H0 + V(0, -0.62, -0.23))],
+     [0.17, 0.12, 0.085, 0.0], HB, sides=10)
+ball(face, S_GUM, tuple(H0 + V(0, -0.36, -0.15)), (0.12, 0.24, 0.05), HB, rings=4, sides=10)
+for s in (1, -1):
+    for k in range(6):
+        f = 0.2 + 0.085 * k; rx = 0.17 - 0.07 * (f - 0.16) / 0.55; L = 0.06 + 0.04 * (k >= 4)
+        p = H0 + V(s * rx * 0.85, -f, -0.1 + 0.01 * k)
+        tube(face, S_TOOTH, [tuple(p), tuple(p + V(0, 0, -L * 0.6)), tuple(p + V(0, -0.005, -L))], [0.02, 0.015, 0.0], HB, sides=5)
+    for k in range(5):
+        f = 0.22 + 0.08 * k
+        p = H0 + V(s * (0.09 - 0.04 * k / 4), -f, -0.2 - 0.008 * k)
+        tube(face, S_TOOTH, [tuple(p), tuple(p + V(0, 0, 0.03)), tuple(p + V(0, 0, 0.05))], [0.017, 0.012, 0.0], HB, sides=5)
+# Tendrils hanging from the chin and the corners of the jaw, swaying with the head.
+for x, f, L in [(0.05, 0.5, 0.42), (-0.05, 0.5, 0.42), (0.14, 0.12, 0.34), (-0.14, 0.12, 0.34)]:
+    p = H0 + V(x, -f, -0.22)
+    tube(face, S_FIN2, [tuple(p), tuple(p + V(x * 0.3, 0.05, -L * 0.5)), tuple(p + V(x * 0.6, 0.12, -L))], [0.028, 0.02, 0.0], HB, sides=5)
+face.build()
+
+# The crest: a tall webbed fin from the brow back over the crown and down the nape, and swept fins fanned back from
+# the corners of the jaw, gold webbing between dark spines.
+crest = Part('Naga_Crest')
+roots, tips = [], []
+for i in range(7):
+    f = i / 6
+    y = -0.12 + 0.44 * f
+    z = 0.16 + 0.1 * math.sin(math.pi * (0.2 + 0.8 * f)) - 0.12 * f * f
+    a = math.radians(40 + 70 * f)                       # leaning back more towards the nape
+    L = 0.55 + 0.35 * math.sin(math.pi * (0.1 + 0.8 * f))
+    r_ = H0 + V(0, y, z); roots.append(tuple(r_)); tips.append(tuple(r_ + V(0, math.sin(a), math.cos(a)) * L))
+fin_fan(crest, roots, tips, HB)
+for s in (1, -1):
+    roots, tips = [], []
+    for k in range(4):
+        r_ = H0 + V(s * 0.2, 0.04 + 0.05 * k, 0.02 - 0.07 * k)
+        D = V(s * 0.85, 0.9, 0.55 - 0.45 * k).normalized()
+        roots.append(tuple(r_)); tips.append(tuple(r_ + D * (0.5 - 0.06 * k)))
+    fin_fan(crest, roots, tips, HB)
 crest.build()
 
 # Fins down the back of each forearm (built on the left arm, then mirrored).
@@ -456,11 +583,31 @@ tri.build()
 
 for o in bpy.data.objects:
     if o.type == 'MESH' and o.name in ('Naga_Head', 'Naga_Body', 'Naga_ArmLeft', 'Naga_ArmRight'): pass
-    elif o.type == 'MESH' and o.name.startswith('Naga') and o.name != 'Naga_Tail':
+    elif o.type == 'MESH' and o.name.startswith('Naga') and o.name not in ('Naga_Tail', 'Naga_Head'):
         for p in o.data.polygons: p.use_smooth = False
 
-# ---- The tail's sway, keyed into the clips the game plays ----
+# ---- Hunched: the spine and chest bent forward over the tail, the head tipped back up to look ahead, made the rest ----
+from mathutils import Matrix
 rig.data.pose_position = 'POSE'
+if rig.animation_data: rig.animation_data.action = None  # (the importer leaves a clip on the rig: only the hunch may be applied)
+for pb in rig.pose.bones:
+    pb.rotation_mode = 'QUATERNION'; pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0); pb.scale = (1, 1, 1)
+def bend(bone, deg):
+    M = rig.data.bones[bone].matrix_local.to_3x3()
+    rig.pose.bones[bone].rotation_quaternion = (M.inverted() @ Matrix.Rotation(math.radians(deg), 3, 'X') @ M).to_quaternion()
+bend('spine', 12); bend('chest', 14); bend('head', -22)
+bpy.context.view_layer.update()
+for ob in [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Naga') and not o.hide_render]:
+    with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
+        bpy.ops.object.modifier_apply(modifier='Armature')
+bpy.context.view_layer.objects.active = rig; rig.select_set(True)
+bpy.ops.object.mode_set(mode='POSE'); bpy.ops.pose.select_all(action='SELECT')
+bpy.ops.pose.armature_apply(selected=False)
+bpy.ops.object.mode_set(mode='OBJECT')
+for ob in [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Naga') and not o.hide_render]:
+    ob.modifiers.new('Armature', 'ARMATURE').object = rig
+
+# ---- The tail's sway, keyed into the clips the game plays ----
 rig.animation_data_create()
 def bend_axis(i, world_axis):
     """A world axis in tail_i's own frame, for rotating it about that axis (small angles add up down the chain)."""
@@ -504,8 +651,7 @@ for pb in rig.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0)
 
 tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Naga') and not o.hide_render)
 print('NAGA triangles', tris)
-# ---- The shared head: the face every humanoid on the KayKit rig wears (scripts/blender/head.py) ----
-ground_head(rig, [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Naga') and not o.hide_render])
+# (No shared head: the naga's is a reptile's, built above, which ground_head would warp.)
 
 bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/naga.blend')
 

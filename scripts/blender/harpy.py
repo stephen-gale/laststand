@@ -24,6 +24,29 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=SRC)
 rig = bpy.data.objects['Rig']
 rig.name = 'Harpy_Rig'
+rig.data.pose_position = 'REST'
+bpy.context.view_layer.update()
+
+# ---- Long bird legs: the hips and everything above them raised by LIFT, the legs stretched down to the ground again
+# (a longer thigh and a long shin), so she stands tall on her talons as the references do ----
+LIFT = 0.5
+bpy.context.view_layer.objects.active = rig
+bpy.ops.object.mode_set(mode='EDIT')
+eb = rig.data.edit_bones
+def lift(b):
+    b.head.z += LIFT; b.tail.z += LIFT
+    for c in b.children: lift(c)
+lift(eb['hips'])
+for sd in 'lr':
+    ul, ll, ft, to = eb[f'upperleg.{sd}'], eb[f'lowerleg.{sd}'], eb[f'foot.{sd}'], eb[f'toes.{sd}']
+    for b in (to, ft): b.tail.z -= LIFT; b.head.z -= LIFT
+    ll.tail = ft.head.copy()
+    ul.tail.z = KNEE = 0.56; ul.tail.y = -0.02; ll.head = ul.tail.copy()
+bpy.ops.object.mode_set(mode='OBJECT')
+for n in ['Rogue_Head', 'Rogue_Body', 'Rogue_ArmLeft', 'Rogue_ArmRight']:
+    for v in bpy.data.objects[n].data.vertices: v.co.z += LIFT
+bpy.context.view_layer.update()
+print('HARPY legs', [(b.name, tuple(round(x, 2) for x in b.head_local)) for b in rig.data.bones if b.name.split('.')[0] in ('upperleg', 'lowerleg', 'foot', 'toes')])
 
 # ---- Set aside what a harpy doesn't have (kept, hidden, in their own collection) ----
 removed = bpy.data.collections.new('removed-original-parts')
@@ -229,7 +252,7 @@ def tube(part, sw, pts, radii, bones, sides=8, v0=0.0, v1=1.0):
         faces.append(tuple(reversed(rings[0]))); fuv.append([swatch_uv(sw, 0.5, v0)] * sides)
     part.add(verts, faces, fuv, bones)
 
-ARM_Z, UP = 1.107, V(0, 0, 1)
+ARM_Z, UP = 1.107 + LIFT, V(0, 0, 1)
 
 # Wings (built on the left arm, then mirrored): a row of coverts over the arm, secondaries trailing back from it,
 # and long primaries fanned from the hand. Arms hanging, they fold into a panel down her side; raised, they spread.
@@ -237,26 +260,26 @@ wing = Part('Harpy_Wing_L')
 for i in range(8):
     f = i / 7; x = 0.24 + 0.52 * f
     bones = {'upperarm.l': 1.0} if x < 0.42 else {'lowerarm.l': 1.0} if x > 0.5 else {'upperarm.l': 0.5, 'lowerarm.l': 0.5}
-    feather_geo(wing, S_SEC, (x, 0.03, ARM_Z - 0.01 - 0.004 * i), V(0.12 + 0.45 * f, 1, -0.22), V(1, 0, 0), 0.75 + 0.3 * f, 0.3, bones=bones, bend=V(0, 0, -0.06))
+    feather_geo(wing, S_SEC, (x, 0.03, ARM_Z - 0.01 - 0.004 * i), V(0.12 + 0.45 * f, 1, -0.22), V(1, 0, 0), (0.75 + 0.3 * f) * 1.15, 0.34, bones=bones, bend=V(0, 0, -0.06))
 for i in range(5):
-    f = i / 4; a = math.radians(30 + 55 * f)
+    f = i / 4; a = math.radians(14 + 50 * f)
     feather_geo(wing, S_PRIM, (0.74 + 0.15 * f, 0.02, ARM_Z - 0.03 - 0.004 * i), V(math.sin(a), math.cos(a), -0.2), UP.cross(V(math.sin(a), math.cos(a), 0)) * -1,
-                1.15 + 0.3 * math.sin(math.pi * (0.3 + 0.7 * f)), 0.3, bones={'hand.l': 1.0}, bend=V(0, 0, -0.07))
+                (1.0 + 0.3 * math.sin(math.pi * (0.3 + 0.7 * f))) * 1.1, 0.34, bones={'hand.l': 1.0}, bend=V(0, 0, -0.07))
 for i in range(7):
     f = i / 6; x = 0.22 + 0.5 * f
     bones = {'upperarm.l': 1.0} if x < 0.42 else {'lowerarm.l': 1.0} if x > 0.5 else {'upperarm.l': 0.5, 'lowerarm.l': 0.5}
-    feather_geo(wing, S_COVERT, (x, -0.04, ARM_Z + 0.06), V(0.25, 1, -0.3), V(1, 0, 0), 0.42, 0.26, t=0.04, bones=bones, bend=V(0, 0, -0.05))
+    feather_geo(wing, S_COVERT, (x, -0.04, ARM_Z + 0.06), V(0.25, 1, -0.3), V(1, 0, 0), 0.55, 0.28, t=0.04, bones=bones, bend=V(0, 0, -0.05))
 wing.build(); wing.build(mirror=True)
 
 # The crest: a fan of crimson feathers swept back over the crown, and a pair of swept tufts where her ears are.
 crest = Part('Harpy_Crest')
 for i, (y, th, L) in enumerate([(-0.28, 18, 0.5), (-0.14, 32, 0.68), (0.02, 46, 0.82), (0.17, 60, 0.74), (0.3, 74, 0.58)]):
-    z = 1.66 + 0.51 * math.sqrt(max(0, 1 - (y / 0.52) ** 2)) - 0.06
+    z = 1.66 + LIFT + 0.51 * math.sqrt(max(0, 1 - (y / 0.52) ** 2)) - 0.06
     t_ = math.radians(th); D = V(0, math.sin(t_), math.cos(t_))
     feather_geo(crest, S_CREST, (0, y, z), D, V(0, math.cos(t_), -math.sin(t_)), L * 1.1, 0.27, t=0.06, bones={'head': 1.0}, bend=V(0, 0.18, -0.05))
 for s in (1, -1):
     for k, (L, up) in enumerate([(0.46, 0.55), (0.36, 0.2)]):
-        root = (s * 0.47, 0.06 + 0.05 * k, 1.74 - 0.08 * k)
+        root = (s * 0.47, 0.06 + 0.05 * k, 1.74 + LIFT - 0.08 * k)
         D = V(s * 0.75, 0.7, up)
         feather_geo(crest, S_CREST, root, D, V(0, 0, 1).cross(D) * s, L * 1.15, 0.22, t=0.05, bones={'head': 1.0}, bend=V(0, 0.08, 0.04))
 crest.build()
@@ -266,42 +289,45 @@ tail = Part('Harpy_Tail')
 for i in range(7):
     ph = math.radians(-48 + 16 * i); c = abs(i - 3)
     D = V(math.sin(ph) * 0.9, math.cos(ph), -0.45)
-    feather_geo(tail, S_TAIL, (0.03 * (i - 3), 0.26, 0.6 - 0.012 * c), D, UP.cross(D) * -1, 0.9 - 0.07 * c, 0.26, t=0.05, bones={'hips': 1.0}, bend=V(0, 0, 0.1))
+    feather_geo(tail, S_TAIL, (0.03 * (i - 3), 0.26, 0.6 + LIFT - 0.012 * c), D, UP.cross(D) * -1, 0.9 - 0.07 * c, 0.26, t=0.05, bones={'hips': 1.0}, bend=V(0, 0, 0.1))
 tail.build()
 
 # A ruff of soft feathers round her shoulders, over the tunic's collar.
 ruff = Part('Harpy_Ruff')
 for i in range(14):
     a = 2 * math.pi * i / 14; rad = V(math.sin(a), -math.cos(a), 0)
-    feather_geo(ruff, S_DOWN, tuple(V(0, 0, 1.2) + rad * 0.27), rad * 0.75 + V(0, 0, -0.8), rad.cross(UP), 0.36, 0.24, t=0.05, bones={'chest': 1.0}, bend=rad * 0.05)
+    feather_geo(ruff, S_DOWN, tuple(V(0, 0, 1.2 + LIFT) + rad * 0.27), rad * 0.75 + V(0, 0, -0.8), rad.cross(UP), 0.3, 0.22, t=0.05, bones={'chest': 1.0}, bend=rad * 0.05)
 ruff.build()
 
-# A skirt of feathers from the waist, over the belt, down to the thighs.
+# A short skirt of feathers from the waist, over the belt: short, so her long legs show.
 skirt = Part('Harpy_Skirt')
-for row, (z, r, L, n, off) in enumerate([(0.98, 0.37, 0.4, 13, 0.0), (0.8, 0.4, 0.36, 13, 0.5)]):
-    for i in range(n):
-        a = 2 * math.pi * (i + off) / n; rad = V(math.sin(a), -math.cos(a), 0)
-        feather_geo(skirt, S_SEC if row == 0 else S_DOWN, tuple(V(0, 0.0, z) + rad * r), rad * 0.3 + V(0, 0, -1), rad.cross(UP), L, 0.26, t=0.05,
-                    bones={'spine': 1.0} if row == 0 else {'hips': 1.0}, bend=rad * 0.08)
+for i in range(13):
+    a = 2 * math.pi * i / 13; rad = V(math.sin(a), -math.cos(a), 0)
+    feather_geo(skirt, S_SEC, tuple(V(0, 0.0, 0.92 + LIFT) + rad * 0.37), rad * 0.4 + V(0, 0, -1), rad.cross(UP), 0.3, 0.26, t=0.05,
+                bones={'spine': 1.0}, bend=rad * 0.08)
 skirt.build()
 
-# Legs (built left, mirrored): feathered thighs, scaly shins, three forward talons and one behind.
+# Legs (built left, mirrored): long feathered thighs, long scaly shins banded in scutes, and big hooked talons, three
+# forward and one behind, along the stretched leg bones.
 leg = Part('Harpy_Leg_L')
-X = 0.171
-for ring, (z, L, off) in enumerate([(0.53, 0.3, 0), (0.43, 0.26, 0.5)]):
-    for i in range(7):
-        a = 2 * math.pi * (i + off) / 7; rad = V(math.sin(a), -math.cos(a), 0)
-        feather_geo(leg, S_DOWN, tuple(V(X, 0, z) + rad * 0.12), rad * 0.35 + V(0, 0, -1), rad.cross(UP), L, 0.16, t=0.04, bones={'upperleg.l': 1.0}, bend=rad * 0.04)
-tube(leg, S_SHANK, [(X, 0.0, 0.33), (X, 0.01, 0.22), (X, 0.02, 0.12)], [0.065, 0.055, 0.06], {'lowerleg.l': 1.0})
-for dx, L in [(-0.09, 0.2), (0.0, 0.25), (0.09, 0.2)]:
-    p0 = V(X, 0.0, 0.1); dirn = V(dx * 3.2, -1, -0.2).normalized()
+X = 0.171; HIP = 0.519 + LIFT
+# bare thigh (her skin), then a cuff of feathers round the knee, then the long scaly shin
+tube(leg, (0, 0), [(X, 0.0, HIP + 0.04), (X, -0.01, HIP - 0.15), (X, -0.02, KNEE + 0.02)], [0.11, 0.095, 0.075], {'upperleg.l': 1.0}, sides=8)
+for ring, (z, L, off, r) in enumerate([(KNEE + 0.12, 0.24, 0, 0.09), (KNEE + 0.04, 0.2, 0.5, 0.08)]):
+    for i in range(9):
+        a = 2 * math.pi * (i + off) / 9; rad = V(math.sin(a), -math.cos(a), 0)
+        feather_geo(leg, S_DOWN, tuple(V(X, -0.02, z) + rad * r), rad * 0.35 + V(0, 0, -1), rad.cross(UP), L, 0.13, t=0.035,
+                    bones={'upperleg.l': 1.0} if ring == 0 else {'lowerleg.l': 1.0}, bend=rad * 0.04)
+tube(leg, S_SHANK, [(X, -0.02, KNEE + 0.06), (X, -0.01, KNEE - 0.1), (X, 0.01, 0.32), (X, 0.02, 0.15)], [0.07, 0.06, 0.05, 0.06], {'lowerleg.l': 1.0})
+for dx, L in [(-0.1, 0.24), (0.0, 0.3), (0.1, 0.24)]:
+    p0 = V(X, 0.0, 0.1); dirn = V(dx * 3.0, -1, -0.25).normalized()
     p1 = p0 + dirn * L
-    tube(leg, S_SHANK, [tuple(p0), tuple(p0 + dirn * L * 0.5), tuple(p1)], [0.05, 0.04, 0.034], {'foot.l': 1.0}, sides=6)
-    cl = [tuple(p1), tuple(p1 + V(dx * 0.4, -0.07, -0.01)), tuple(p1 + V(dx * 0.6, -0.12, -0.045))]
-    tube(leg, S_CLAW, cl, [0.036, 0.026, 0.0], {'foot.l': 1.0}, sides=6)
+    tube(leg, S_SHANK, [tuple(p0), tuple(p0 + dirn * L * 0.5), tuple(p1)], [0.055, 0.045, 0.038], {'foot.l': 1.0}, sides=6)
+    cl = [tuple(p1), tuple(p1 + V(dx * 0.4, -0.08, 0.0)), tuple(p1 + V(dx * 0.6, -0.15, -0.06))]
+    tube(leg, S_CLAW, cl, [0.042, 0.03, 0.0], {'foot.l': 1.0}, sides=6)
 p0 = V(X, 0.04, 0.1)
-tube(leg, S_SHANK, [tuple(p0), tuple(p0 + V(0, 0.1, -0.05))], [0.04, 0.03], {'foot.l': 1.0}, sides=6)
-tube(leg, S_CLAW, [tuple(p0 + V(0, 0.1, -0.05)), tuple(p0 + V(0, 0.16, -0.07)), tuple(p0 + V(0, 0.19, -0.1))], [0.03, 0.02, 0.0], {'foot.l': 1.0}, sides=6)
+tube(leg, S_SHANK, [tuple(p0), tuple(p0 + V(0, 0.12, -0.05))], [0.045, 0.035], {'foot.l': 1.0}, sides=6)
+tube(leg, S_CLAW, [tuple(p0 + V(0, 0.12, -0.05)), tuple(p0 + V(0, 0.19, -0.07)), tuple(p0 + V(0, 0.22, -0.11))], [0.034, 0.024, 0.0], {'foot.l': 1.0}, sides=6)
 leg.build(); leg.build(mirror=True)
 
 for o in bpy.data.objects:
@@ -313,6 +339,7 @@ print('HARPY triangles', tris)
 # ---- The shared head: the face every humanoid on the KayKit rig wears (scripts/blender/head.py) ----
 ground_head(rig, [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Harpy')])
 
+rig.data.pose_position = 'POSE'  # (the clips export from the posed rig)
 bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/harpy.blend')
 
 # ---- Export: the rig, her meshes and every clip ----
