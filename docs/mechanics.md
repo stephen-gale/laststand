@@ -111,6 +111,7 @@ the band's bottom up to five above it.
   | Quillback Quills | collect | 10 barbed quills | the red canyons' quillbacks (tuskers and earthcallers) | 60% | 260 |
   | Candle Stubs | collect | 10 candle stubs | the cave's kobolds (diggers and rockcallers) | 60% | 260 |
   | Moonsilver Sigils | collect | 10 moonsilver sigils | Gloomwood's night elves (sentinels and fangcallers) | 55% | 260 |
+  | Glowing Cogs | collect | 10 glowing cogs | the snowfields' leper gnomes (scrappers and sparkwrights) | 55% | 260 |
   | Gnoll Manes | collect | 10 mane tufts | Gloomwood's gnolls (scavengers, spirithowlers and maulers) | 55% | 260 |
   | Mushnub Caps | collect | 10 mushnub caps | the cave's mushnubs (either kind) | 60% | 260 |
   | Troll Tusks | collect | 10 troll tusks | trolls (the jungle's Vinefang, the forest's Mossjaw, the desert's Dustmane) | 55% | 260 |
@@ -328,7 +329,8 @@ the band's bottom up to five above it.
 - **The snowfields**: open snow under a cold, pale light and a blue-grey haze, walled by snowbound pines, birches and
   snowy rocks (low rocks and bushes on the side facing the camera, rocks and smaller trees at the sides, tall pines and
   big rocks to the north), with the odd snowy bush, rock, stump, fallen log or dead tree, the raiders' crates, barrels,
-  chests and weapon stands, and torches. Snowlings, ice wolves, frost raiders and yetis.
+  chests and weapon stands, and torches. Snowlings, ice wolves, frost raiders, yetis and leper gnome gangs (spanner-
+  swinging scrappers, a sparkwright or two among the later ones, as outside a fallen gnome city in Classic).
 - **The desert**: open sand under a hard sun and a pale dusty haze, walled by sandstone boulders and cacti (low rocks
   and dry grass on the side facing the camera, tall cacti and big boulders to the north), with dry grass, small cacti,
   bleached bones and pebbles, the bandits' crates, barrels and weapon stands, and braziers. Bandits, pricklings, thornhulks, raptor packs and, from the second tier on, Dustmane troll war parties (headhunters with a hexer or two). **The swamp**: walled by jungle (low
@@ -735,7 +737,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Exploration | Fly to each of the 11 wild zones, and to all of them; use 10 and 100 shrines |
 | Quests | Hand in 1, 10, 25, 50, 100 and 250 quests; a quest for every zone |
 | Bosses | Defeat each of the 11 bosses, all of them, 10 and 50 bosses |
-| Slayer | Defeat 100, 1,000, 5,000 and 10,000 enemies; 100 of each family (beasts, vermin, goblins and kobolds, quillbacks, bandits and raiders, undead, monsters, elementals and oozes, sea folk, dragonkin, gnolls, dinosaurs); one of every kind of foe |
+| Slayer | Defeat 100, 1,000, 5,000 and 10,000 enemies; 100 of each family (beasts, vermin, goblins and kobolds, quillbacks, bandits and raiders, undead, monsters, elementals and oozes, sea folk, dragonkin, gnolls, leper gnomes, dinosaurs); one of every kind of foe |
 | Combat | 100 and 1,000 critical hits; dodge 100 and 1,000 blows; deal 100,000 and 1,000,000 damage; clear 10, 100 and 500 camps |
 | Loot | Pick up 10, 100 and 500 items; 1, 10 and 50 rare (blue) items; wear blue armour in all six armour slots |
 
@@ -776,6 +778,8 @@ items and levels counted before achievements came in count towards them. Defined
 | Yeti | 380 | 22 | 1.25 s | 5 | The snowfields' heavy: a slow, crushing punch. Can't be interrupted |
 | Orc Grunt | 170 | 13 | 0.95 s | 3 | The forest's: hulking green orcs in Horde-red harness, a war axe and a round shield, in warbands with the wolves they keep (the farmstead's squatters later on); an overhead chop (1.6 m). Hitting it interrupts it |
 | Orc Doomcaller | 125 | 15 | 1.05 s | 3 | The orcs' warlocks, one in each warband: a maroon robe, a horned-skull staff with a violet orb; keep about 9 m back and hurl shadow bolts. Hitting it interrupts it |
+| Leper Gnome Scrapper | 80 | 8 | 0.75 s | 2 | The snowfields': small, sickly green gnomes in goggles, in gangs; quick and frail, an oversized spanner brought down overhead (1.3 m). Hitting it interrupts it |
+| Leper Gnome Sparkwright | 85 | 12 | 1 s | 3 | The leper gnomes' engineers, in the later gangs: red-bearded, in leather aprons, keep about 9 m back and throw crackling sparks from a coil-wound rod. Hitting it interrupts it |
 | Gnoll Scavenger | 110 | 10 | 0.85 s | 2 | The forest's: hunched hyena-men with a crude cleaver, in packs of their own; an overhead chop (1.5 m). Hitting it interrupts it |
 | Gnoll Spirithowler | 95 | 13 | 1 s | 3 | The gnolls' shamans, in the later packs: hooded and feathered, keep about 9 m back and call down bolts of lightning. Hitting it interrupts it |
 | Gnoll Mauler | 280 | 19 | 1.15 s | 5 | The gnolls' brutes, leading the later packs: bigger, in spiked iron, a two-handed maul brought down hard (2 m). Can't be interrupted |

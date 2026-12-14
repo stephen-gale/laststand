@@ -206,6 +206,19 @@
   achievement family. Alpha (elite), poacher (skirmisher) and runt rows still to do. Brief, census and sources:
   `mobs/gnoll/` on the models branch.
 
+## Leper gnome (2026-12-14)
+- **The Leper Gnome Scrapper** (`scripts/blender/gnome.py`): KayKit's Barbarian (body, arms, legs and head kept; hat,
+  cape and weapons set aside; his beard split off into a hidden `Gnome_Beard`), slimmed with `slim_body`, hands and
+  boots grown; a chin and jaw ball (the head's mesh is open where the beard was), a big bulbous nose, moustache,
+  huge pointed ears, dark tufts, brass goggles with glowing green lenses (`gnome_glow`); then `ground_head` over all
+  of it. Sickly yellow-green blotched skin, off-white tunic, a big spanner. Not in CHARACTERS (the big head is the
+  look), HEIGHT 1.3, so a gnome stands well under the knight's shoulder.
+- **Leper Gnome Sparkwright** (`gnome_caster.py`, on gnome.blend): the beard back on, bushier, hair and beard
+  orange-red, red lenses (on the atlas), grey work shirt, black gloves, a rust-red apron, and a coil-wound spark rod
+  with a glowing ball (`sparkwright_glow`); ranged, the `lightning` shot. In the snowfields (one gang per tier); a
+  Glowing Cogs quest; a Cog Breaker achievement family. Census extras on the mob list: rad-suited defender, mech-suit
+  boss, mech pilot. Brief, census and sources: `mobs/gnome/` on the models branch.
+
 ## Centaur (2026-12-14)
 - **The Centaur Warhoof** (`scripts/blender/centaur.py`): KayKit's Barbarian from the waist up (his rig and every
   clip), lifted onto a horse's body built new: a `barrel` bone (the hips now hang from it) and four three-bone legs
