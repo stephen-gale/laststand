@@ -37,8 +37,8 @@ HEAD = dict(
     brow_tilt=0.02,     # ...their inner ends lower still (a level, stern look)
     nose=(0.95, 1.06, 1.0),  # the nose's width, length down the face and reach forward
     ear=0.8,            # the ears' size
-    scale=0.50,          # the whole head, about the neck (sized for the slim body, scripts/blender/body.py)
-    lift=0.05,           # the head raised on its neck, so the smaller face clears the collar
+    scale=0.88,          # the whole head, about the neck (the game shrinks it further: PROPORTIONS in src/ui/models.ts)
+    lift=0.0,            # the head raised on its neck (kept 0: raised, it floats off the collar)
 )
 
 
