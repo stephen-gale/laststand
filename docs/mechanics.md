@@ -181,6 +181,8 @@ the band's bottom up to five above it.
   | Finback Fins | collect | 10 finback fins | the pirate cove's finbacks | 60% | 260 |
   | Cut Their Strings | collect | 8 gut bowstrings | the crypt's Rattlers (skeleton archers) | 60% | 260 |
   | Moonbloom Seeds | collect | 8 moonbloom seeds | Moonwood's night elf druids | 60% | 260 |
+  | Bent Sawblades | collect | 5 bent sawblades | Gloomwood's goblin shredders | 60% | 260 |
+  | Stop the Logging | slay | wreck 6 shredders | Gloomwood's goblin shredders | every kill | 200 |
   | Thin the Rabble | slay | slay 15 goblins | goblin prospectors and fireslingers | every kill | 200 |
   | Wolves at the Door | slay | slay 10 wolves | Gloomwood's timber wolves | every kill | 200 |
   | Lay Them to Rest | slay | slay 12 skeletons | the crypt's skeletons | every kill | 200 |
@@ -389,7 +391,7 @@ the band's bottom up to five above it.
   (but the town's) has **two or three camps** (three in two chunks in five, and in every dead end) round its node,
   14–21 m out and at least 17 m apart, each down a short bending trail of its own. What a camp holds depends on how far
   the chunk is from the start along the paths: goblins, Redmask cutthroats, gnoll scavengers and wolves near
-  the start (goblin crews of prospectors, a fireslinger among the bigger ones), then goblin bruisers with their crews, Redmask gangs with a firebrand, orc warbands (orc grunts and a doomcaller, with the wolves they keep) and gnoll packs with a spirithowler, then
+  the start (goblin crews of prospectors, a fireslinger among the bigger ones, a Timbergrinder Shredder with the crews from the second tier on), then goblin bruisers with their crews, Redmask gangs with a firebrand, orc warbands (orc grunts and a doomcaller, with the wolves they keep) and gnoll packs with a spirithowler, then
   ogres (an ogre bruiser takes the place of two goblin bruisers, an ogre twinmage with him in one camp) and gnoll packs led by a mauler; from the second tier on, Mossjaw
   troll war bands (headhunters and axe throwers).
   Wolf packs keep to themselves, never mixed in with goblins or bandits (the forest's stags and foxes moved to Moonwood, 2026-12-14). Shrines go in four forest chunks
@@ -977,6 +979,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Thornhulk | 330 | 20 | 1.2 s | 5 | The desert's heavy: a hulking cactus with a slow punch. Can't be interrupted |
 | Sandscour Vulture | 90 | 8 | 0.75 s | 2 | The desert's carrion birds, in flocks: always on the wing, hovering on huge black wings, a bald red head over a cream ruff, long red legs; it rears up, then swoops in and rakes with its talons (1.6 m). Hitting it interrupts it |
 | Sunscorch Roc | 280 | 17 | 1 s | 5 | The vulture drawn half as big again in crimson, from the third tier on, among the vulture flocks: a heavier, wider rake (2.1 m). Can't be interrupted |
+| Timbergrinder Shredder | 460 | 26 | 1.2 s | 7 | The goblin crews' logging walker, with them from Gloomwood's second tier on (two in the last), as Classic's Stonetalon and Ashenvale shredders: a squat riveted tan cabin with a scowling face (a V brow, green lamp eyes, a glowing furnace grille with ivory tusks), a goblin pilot in the hatch on top, two exhaust stacks, horned shoulder pods with green lamps, a buzz saw on the right arm and a three-hook grapple on the left, huge pointed feet. Slow; a long, heavy saw chop (2.4 m). Can't be interrupted |
 | Goblin Bruiser | 360 | 22 | 1.25 s | 5 | The goblins' heavy, the crew's hired muscle: drawn bigger, in spiked iron pauldrons and a breastplate, a spiked mace and a buckler. Can't be interrupted |
 | Redmask Cutthroat | 95 | 8 | 0.8 s | 2 | The forest's outlaws: a red cloth mask over the lower face, a brown leather jerkin, studded pauldrons, a broad short sword; quick, in gangs. Hitting it interrupts it |
 | Redmask Firebrand | 90 | 13 | 1 s | 3 | The outlaws' renegade fire mages, with the cutthroats from the second tier on and at the mill: a crimson robe with a black panel, the red mask, a staff holding an ember; keep about 9 m back and throw fireballs. Hitting it interrupts it |

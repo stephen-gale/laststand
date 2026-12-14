@@ -897,6 +897,16 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   with the mane, in CHARACTERS. A choir in every haunted tier. Quests `veils` and `chiefBanshees`. ~9.7k / 10.9k tris.
 - Brief and census: `mobs/banshee/reference-brief.md` on the models branch; sheets and renders in project files `banshee/`.
 
+## Goblin shredders (2026-12-14)
+- `scripts/blender/shredder.py <KayKit Adventurers dir> <out>` builds the Timbergrinder Shredder: the Barbarian's rig and
+  every clip kept, all his meshes set aside, a new machine of chamfered hull blocks (`chbox()`/`hull()`: convex hulls with
+  box-projected UVs onto a riveted-plate swatch) plus gnollkit tubes/balls/blades. Cabin = the face (V brow, green lamp
+  eyes on `shredder_glow`, a painted furnace grille with bars and tusks), goblin pilot in the hatch, exhaust stacks,
+  horned pods, saw disc on the right hand (faces forward), grapple claw on the left, pointed feet. ~4.5k tris.
+- Attack clip 1H_Melee_Attack_Chop (the right arm: the saw), walk Walking_A, HEIGHT 2.9.
+- Palettes in PALETTES: shredder-variant-a (XT prototype steel) and -b (Warsong brown/green) written for later.
+- Gloomwood goblin crews from tier 1 on; quests Bent Sawblades + Stop the Logging; achievements in 'goblinoids'.
+
 ## Faerie dragons (2026-12-14)
 - `scripts/blender/faeriedragon.py <out>` builds `faerie.glb` (Idle, Fly, Bite, Cast, Hit, Death) on its own rig (root, hips,
   chest, neck, head, jaw, four tail bones, four legs, a forewing and hindwing bone each side), the pterrordax's way: a metaball
