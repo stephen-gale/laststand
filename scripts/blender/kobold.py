@@ -300,12 +300,12 @@ def ball(part, sw, c, r, bones, rings=5, sides=8, front=None):
 
 HB = {'head': 1.0}
 # The head: a loft of rings along his facing (-Y), from the back of the skull to a long, tapering snout. Each ring
-# (forward f, height above H0 z, half-width, half-height).
+# (forward f, height above H0 z, half-width, half-height). The muzzle is short and blunt, not a rat's needle snout.
 H0 = V(0, 0.02, 1.47)
 RINGS = [(-0.3, 0.03, 0.06, 0.06), (-0.25, 0.04, 0.17, 0.17), (-0.13, 0.05, 0.26, 0.25), (0.02, 0.04, 0.28, 0.25),
-         (0.16, 0.0, 0.23, 0.2), (0.3, -0.04, 0.16, 0.15), (0.43, -0.07, 0.11, 0.11), (0.54, -0.09, 0.075, 0.08),
-         (0.61, -0.1, 0.04, 0.045)]
-TIP = 0.65
+         (0.15, 0.0, 0.24, 0.21), (0.27, -0.04, 0.2, 0.17), (0.37, -0.06, 0.165, 0.14), (0.44, -0.07, 0.135, 0.115),
+         (0.49, -0.075, 0.085, 0.075)]
+TIP = 0.51  # (a short, blunt muzzle: broad to near its end, then rounded off)
 head = Part('Kobold_Head')
 NS = 14
 hv, hf, huv = [], [], []
@@ -318,7 +318,7 @@ for f, z, rx, rz in RINGS:
         # (flattened underneath a little, so the jaw line reads)
         zz = math.sin(a) * rz * (0.8 if math.sin(a) < 0 else 1.0)
         hv.append(H0 + V(math.cos(a) * rx, -f, z + zz))
-hv.append(H0 + V(0, -TIP, -0.1))
+hv.append(H0 + V(0, -TIP, -0.075))
 tip = len(hv) - 1
 rid = lambda i, k: 1 + i * NS + k % NS
 for k in range(NS):
@@ -329,8 +329,8 @@ head.add(hv, hf, [[h_uv(hv[x]) for x in f] for f in hf], HB)
 head_ob = head.build(smooth=True)
 
 face = Part('Kobold_Face')
-# The nose: a pink-black button on the snout's tip.
-ball(face, S_SKIN, tuple(H0 + V(0, -TIP + 0.02, -0.09)), (0.055, 0.05, 0.045), HB, rings=4, sides=8)
+# The nose: a broad pink button on the muzzle's blunt end.
+ball(face, S_SKIN, tuple(H0 + V(0, -TIP + 0.015, -0.06)), (0.085, 0.06, 0.06), HB, rings=4, sides=8)
 # Beady amber eyes, set high on the head and looking forward and out, with heavy brows of dark fur over them.
 for s in (1, -1):
     ec = H0 + V(s * 0.17, -0.15, 0.1)
@@ -339,9 +339,9 @@ for s in (1, -1):
               t=0.05, bones=HB, bend=V(0, 0, -0.03))
 # Two long buck teeth below the snout, and a lower jaw tucked under them.
 for s in (1, -1):
-    tube(face, S_TOOTH, [tuple(H0 + V(s * 0.025, -0.53, -0.14)), tuple(H0 + V(s * 0.028, -0.545, -0.21)), tuple(H0 + V(s * 0.03, -0.55, -0.25))],
-         [0.024, 0.024, 0.018], HB, sides=5)
-tube(face, S_FUR, [tuple(H0 + V(0, -0.12, -0.17)), tuple(H0 + V(0, -0.3, -0.2)), tuple(H0 + V(0, -0.46, -0.2))], [0.12, 0.08, 0.04], HB, sides=8)
+    tube(face, S_TOOTH, [tuple(H0 + V(s * 0.03, -0.43, -0.14)), tuple(H0 + V(s * 0.032, -0.44, -0.21)), tuple(H0 + V(s * 0.034, -0.445, -0.25))],
+         [0.028, 0.028, 0.02], HB, sides=5)
+tube(face, S_FUR, [tuple(H0 + V(0, -0.12, -0.17)), tuple(H0 + V(0, -0.26, -0.21)), tuple(H0 + V(0, -0.38, -0.21))], [0.13, 0.1, 0.06], HB, sides=8)
 face.build()
 
 # Big round ears, the inner side pink: a thick disc of fur with a pink one inset on its front.
