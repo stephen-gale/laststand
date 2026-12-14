@@ -85,10 +85,10 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   oasis: { r: 7.5, back: 6, mobs: ['prickling', 'thornhulk'] },
   ruins: { r: 9, back: 6.5, mobs: ['sandtroll', 'sandtrollhexer'] },
   raptornest: { r: 7.5, back: 6, mobs: ['raptor'] },
-  hive: { r: 9, back: 7, mobs: ['scorpid'] }, // (Silithus's hive: no silithids yet, the scorpids keep it)
+  hive: { r: 9, back: 7, mobs: ['silithid', 'silithidwasp', 'silithidreaver'] }, // (Silithus's hive: the Sandhive's silithids keep it)
   twilightcamp: { r: 8, back: 5, mobs: ['bandit'] },
   highkeep: { r: 10, back: 7.5, mobs: ['centaur', 'centaurcaster', 'centaurbrute'], alt: true }, // (the plains' highlands)
-  stonecircle: { r: 8, back: 6, mobs: ['centaurcaster'], alt: true },
+  stonecircle: { r: 8, back: 6, mobs: ['gryphon', 'centaurcaster'], alt: true }, // (the gryphons' standing stones)
   trollterrace: { r: 9, back: 7, mobs: ['centaur', 'centaurbrute'], alt: true },
   kodograve: { r: 9, back: 7, mobs: ['kodo', 'raptor', 'canyonwolf'], alt: true }, // (the canyons' Desolace)
 };

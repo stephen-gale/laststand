@@ -184,6 +184,9 @@ const MODELS = {
   // Moonwood's hippogryphs: a raptor's front on a stag's hindquarters, on the dragon kit's winged-quadruped rig
   // (scripts/blender/hippogryph.py) with its five clips.
   hippogryph: { src: mob('hippogryph'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  // The harvest golems (scripts/blender/harvestgolem.py, both from one build): the Thresher and the Scarewatch.
+  harvestgolem: { src: mob('harvestgolem'), clips: ['Idle', 'Walking_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
+  harvestwatcher: { src: `${process.env.MOBS ?? 'mobs'}/harvestgolem/harvestwatcher.glb`, clips: ['Idle', 'Walking_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   tiger: { src: mob('bigcat'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['panther'] },
   bear: { src: mob('bear'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   wolf: { src: mob('wolf'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['wolf-canyon'] },
@@ -191,7 +194,10 @@ const MODELS = {
   rat: { src: easy('Rat'), clips: ['Rat_Idle', 'Rat_Run', 'Rat_Attack', 'Rat_Jump', 'Rat_Death'] },
   // The swamp's creatures.
   wasp: { src: easy('Wasp'), clips: ['Wasp_Flying', 'Wasp_Attack', 'Wasp_Death'] },
-  bat: { src: easy('Bat'), clips: ['Bat_Flying', 'Bat_Attack', 'Bat_Hit', 'Bat_Death'] }, // (the cave's)
+  // The cave's bats (scripts/blender/bat.py): a bat on a rig of its own, always on the wing: huge membrane wings held
+  // high, tall cupped ears, a pug snout and a gaping mouth of fangs, a dark mane; its pallid palette (bat-pallid)
+  // swapped in for the pale nightwings (TINTS).
+  bat: { src: mob('bat'), clips: ['Idle', 'Fly', 'Bite', 'Hit', 'Death'], tints: ['bat-pallid'] },
   snake: { src: easy('Snake'), clips: ['Snake_Idle', 'Snake_Walk', 'Snake_Attack', 'Snake_Jump'] },
   frog: { src: easy('Frog'), clips: ['Frog_Idle', 'Frog_Jump', 'Frog_Attack', 'Frog_Death'] },
   // The spiders, on Quaternius's Easy Enemy spider rig (scripts/blender/spider.py): the Shadeweb Widow and the Thornleg Lurker.
@@ -199,6 +205,9 @@ const MODELS = {
   kodo: { src: mob('kodo'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
   // The basilisk: a new six-legged body, neck, jaw and tail on the spider rig (scripts/blender/basilisk.py).
   basilisk: { src: mob('basilisk'), clips: ['Basilisk_Idle', 'Basilisk_Walk', 'Basilisk_Attack', 'Basilisk_Hit', 'Basilisk_Death'] },
+  // The pirate cove's makrura (a new smooth lobster-man on KayKit's Barbarian rig, both roles from scripts/blender/makrura.py).
+  makrura: { src: mob('makrura'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  makrurabrute: { src: `${process.env.MOBS ?? 'mobs'}/makrura/makrurabrute.glb`, clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The snapjaw turtle: a new body and spiked shell on the wolf rig (scripts/blender/turtle.py).
   turtle: { src: mob('turtle'), clips: ['Idle', 'Walk', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   // The crab: a new body on the spider rig (scripts/blender/crab.py).
@@ -206,6 +215,10 @@ const MODELS = {
   // The scorpid: a new body and tail on the spider rig (scripts/blender/scorpid.py).
   // The crocolisk: a body, rig and clips of its own (scripts/blender/crocolisk.py, on the dragon kit).
   crocolisk: { src: mob('crocolisk'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  // The silithids: new bodies on the spider rig (scripts/blender/silithid.py drone|reaver) and the wasp rig (silithid_wasp.py).
+  silithid: { src: mob('silithid'), clips: ['Silithid_Idle', 'Silithid_Walk', 'Silithid_Attack', 'Silithid_Hit', 'Silithid_Death'] },
+  silithidreaver: { src: mob('silithidreaver'), clips: ['Reaver_Idle', 'Reaver_Walk', 'Reaver_Attack', 'Reaver_Hit', 'Reaver_Death'] },
+  silithidwasp: { src: mob('silithidwasp'), clips: ['Stinger_Fly', 'Stinger_Attack', 'Stinger_Hit', 'Stinger_Death'] },
   scorpid: { src: mob('scorpid'), clips: ['Scorpid_Idle', 'Scorpid_Walk', 'Scorpid_Attack', 'Scorpid_Hit', 'Scorpid_Death'] },
   spider: { src: `${process.env.MOBS ?? 'mobs'}/spider/spider.glb`, clips: ['Spider_Idle', 'Spider_Walk', 'Spider_Attack', 'Spider_Jump', 'Spider_Death'] },
   spiderlurker: { src: `${process.env.MOBS ?? 'mobs'}/spider/spiderlurker.glb`, clips: ['Spider_Idle', 'Spider_Walk', 'Spider_Attack', 'Spider_Jump', 'Spider_Death'] },
@@ -222,7 +235,7 @@ const MODELS = {
   snowling: { src: raw('blob__Yeti.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
   // More of the wilds (Ultimate Monsters and the animals pack): wild stags on their own, the cave's oozes and mushnubs, the swamp's fishmen and the crypt's ghosts.
   // The newer areas' (Ultimate Monsters, the characters and the animals packs): the dragon peaks' whelps, drakes and
-  // golems; the haunted woods' witches; the wild plains' bulls and woolhorns; the jungle's tribesmen, monkrooses, birbs
+  // golems; the haunted woods' witches; the wild plains' bulls; the jungle's tribesmen, monkrooses, birbs
   // and armabees. Their bosses are these grown big.
   // The dragon peaks' fire elementals (scripts/blender/elemental.py fire|magma on KayKit's Barbarian rig; mobs/elemental on
   // the models branch): the Ember Elemental (type id golemling) and the Magma Behemoth (golem).
@@ -235,7 +248,9 @@ const MODELS = {
   // The wild plains' boars (scripts/blender/boar.py on the pack's bull; mobs/boar on the models branch).
   boar: { src: mob('boar'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
   bull: { src: animal('Bull'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
-  strider: { src: raw('flying__Alpaking.gltf'), clips: ['Flying_Idle', 'Fast_Flying', 'Headbutt', 'HitReact', 'Death'] },
+  // The wild plains' tallgrass striders (plainstriders; scripts/blender/strider.py on Quaternius's velociraptor rig, a
+  // smooth new body; mobs/strider on the models branch).
+  strider: { src: mob('strider'), clips: ['Idle', 'Run', 'Peck', 'Hit', 'Death'] },
   armabee: { src: raw('flying__Armabee.gltf'), clips: ['Flying_Idle', 'Fast_Flying', 'Headbutt', 'HitReact', 'Death'] },
   tribal: { src: raw('big__Tribal.gltf'), clips: ['Idle', 'Run', 'Weapon', 'HitReact', 'Death'] },
   monkroose: { src: raw('big__Monkroose.gltf'), clips: ['Idle', 'Run', 'Weapon', 'HitReact', 'Death'] },
@@ -245,11 +260,15 @@ const MODELS = {
   // The raptors (scripts/blender/raptor.py): Quaternius's velociraptor stood up and rebuilt the old world's way (a big
   // horned head with a gaping jaw, feathers, beads, wraps, sickle claws, stripes); violet for the red canyons, its
   // jungle palette (raptor-jungle) swapped in for the jungle's velociraptors (TINTS in src/ui/models.ts).
+  // The gryphon (scripts/blender/gryphon.py): eagle before, lion behind, on a rig of its own with its own clips.
+  gryphon: { src: mob('gryphon'), clips: ['Idle', 'Run', 'Strike', 'Hit', 'Death'] },
   // The desert's carrion birds (scripts/blender/vulture.py): a vulture on a rig of its own, hovering on huge wings, a bald
   // red head over a cream ruff, long banded legs; its roc palette (vulture-roc) swapped in for the rocs (TINTS).
   // The red canyons' wind serpents (scripts/blender/windserpent.py): an upright winged serpent on a rig of its own, a
   // crowned head, wings of big scale-feathers; the elders' lilac palette (windserpent-cloud) swapped in (TINTS).
   windserpent: { src: mob('windserpent'), clips: ['Idle', 'Fly', 'Bite', 'Breath', 'Hit', 'Death'], tints: ['windserpent-cloud'] },
+  // The red canyons' chimaeras (scripts/blender/chimaera.py): two heads, a black mane, broad gold wings, a rig of its own.
+  chimaera: { src: mob('chimaera'), clips: ['Idle', 'Fly', 'Bite', 'Hit', 'Death'] },
   vulture: { src: mob('vulture'), clips: ['Idle', 'Fly', 'Rake', 'Hit', 'Death'], tints: ['vulture-roc'] },
   raptor: { src: mob('raptor'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'], tints: ['raptor-jungle'] },
   // The jungle's devilsaur (scripts/blender/devilsaur.py): Quaternius's T-rex reared up and rebuilt the old world's
@@ -267,7 +286,8 @@ const MODELS = {
   // The warrior's horse (the animals pack's), mounted after a few seconds' running.
   horse: { src: animal('Horse'), clips: ['Idle', 'Walk', 'Gallop'] },
   raider: { src: raw('char__Viking_Male.gltf'), clips: ['Idle', 'Run', 'SwordSlash', 'RecieveHit', 'Death'] },
-  yeti: { src: raw('big__Yeti.gltf'), clips: ['Idle', 'Walk', 'Punch', 'HitReact', 'Death'] },
+  // The Rimehorn Yeti: a new smooth body on KayKit's Barbarian rig, every clip kept (scripts/blender/yeti.py).
+  yeti: { src: mob('yeti'), clips: ['Idle', 'Walking_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // Each area's boss (from Ultimate Monsters): the cave's Sporeking, the swamp's Bog Tyrant, the desert's Sand Reaver and
   // the snowfields' Rime Fiend. (The forest's Chieftain and the crypt's Lich are the skeleton warrior and mage, grown.)
   sporeking: { src: raw('big__MushroomKing.gltf'), clips: ['Idle', 'Walk', 'Weapon', 'HitReact', 'Death'] },
@@ -301,9 +321,15 @@ const MODELS = {
   nightelfdruid: { src: mob('nightelfdruid'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // Moonwood's furbolgs: hunched bear-folk on KayKit's Barbarian, a club for the Ravager, a totem staff with a green
   // crystal for the Totemcaller (scripts/blender/furbolg.py builds both).
+  // Moonwood's Grovewild dryads: KayKit's Rogue from the waist up on a fawn's body (scripts/blender/dryad.py); the
+  // Thornguard's moss palette (dryad-moss) swapped in for hers (TINTS in src/ui/models.ts).
+  dryad: { src: mob('dryad'), clips: ['Idle', 'Running_A', 'Throw', '1H_Melee_Attack_Stab', 'Hit_A', 'Death_A'], tints: ['dryad-moss'] },
   // Moonwood's Shadehorn satyrs: goat legs, ibex horns and claws on KayKit's Barbarian (scripts/blender/satyr.py builds
   // all three roles).
   satyr: { src: mob('satyr'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
+  // The moonkin: a smooth new body on KayKit's Barbarian rig (scripts/blender/moonkin.py), both roles from one script.
+  moonkin: { src: `${process.env.MOBS ?? 'mobs'}/moonkin/moonkin.glb`, clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
+  moonkincaster: { src: `${process.env.MOBS ?? 'mobs'}/moonkin/moonkincaster.glb`, clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   satyrcaster: { src: mob('satyrcaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   satyrrogue: { src: mob('satyrrogue'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Stab', 'Hit_A', 'Death_A'] },
   furbolg: { src: mob('furbolg'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },

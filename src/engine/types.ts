@@ -18,7 +18,7 @@ export type PlayerAction =
 
 /** Anything flying: archers' bolts, skeleton mages' fireballs, and shots parried back. */
 export interface Shot {
-  id: number; kind: 'bolt' | 'fireball' | 'waterbolt' | 'rock' | 'lightning' | 'axe' | 'hex' | 'shadow' | 'arrow'; // (arrow: the Archer's)
+  id: number; kind: 'spear' | 'bolt' | 'fireball' | 'waterbolt' | 'rock' | 'lightning' | 'axe' | 'hex' | 'shadow' | 'moonfire' | 'arrow'; // (arrow: the Archer's)
   through?: boolean; // (Piercing Shots: an Auto Shot arrow that's hit one enemy, going on into another)
   ability?: 'arcane' | 'concussive' | 'multishot' | 'sting' | 'mark' | 'rapidfire' | 'killshot'; // an Archer's ability's arrow (else Auto Shot)
   target?: number; // (Multi-Shot's: the enemy it's for, so it passes others by)
