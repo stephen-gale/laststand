@@ -213,6 +213,10 @@ const MODELS = {
   // The scorpid: a new body and tail on the spider rig (scripts/blender/scorpid.py).
   // The crocolisk: a body, rig and clips of its own (scripts/blender/crocolisk.py, on the dragon kit).
   crocolisk: { src: mob('crocolisk'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  // The silithids: new bodies on the spider rig (scripts/blender/silithid.py drone|reaver) and the wasp rig (silithid_wasp.py).
+  silithid: { src: mob('silithid'), clips: ['Silithid_Idle', 'Silithid_Walk', 'Silithid_Attack', 'Silithid_Hit', 'Silithid_Death'] },
+  silithidreaver: { src: mob('silithidreaver'), clips: ['Reaver_Idle', 'Reaver_Walk', 'Reaver_Attack', 'Reaver_Hit', 'Reaver_Death'] },
+  silithidwasp: { src: mob('silithidwasp'), clips: ['Stinger_Fly', 'Stinger_Attack', 'Stinger_Hit', 'Stinger_Death'] },
   scorpid: { src: mob('scorpid'), clips: ['Scorpid_Idle', 'Scorpid_Walk', 'Scorpid_Attack', 'Scorpid_Hit', 'Scorpid_Death'] },
   spider: { src: `${process.env.MOBS ?? 'mobs'}/spider/spider.glb`, clips: ['Spider_Idle', 'Spider_Walk', 'Spider_Attack', 'Spider_Jump', 'Spider_Death'] },
   spiderlurker: { src: `${process.env.MOBS ?? 'mobs'}/spider/spiderlurker.glb`, clips: ['Spider_Idle', 'Spider_Walk', 'Spider_Attack', 'Spider_Jump', 'Spider_Death'] },

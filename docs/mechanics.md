@@ -104,6 +104,7 @@ the band's bottom up to five above it.
   | Crocolisk Teeth | collect | 8 crocolisk teeth | the swamp's Mirejaw Crocolisks | 60% | 260 |
   | Reefclaw Pincers | collect | 8 makrura pincers | the pirate cove's Reefclaw makrura (pinchers and shellbacks) | 55% | 260 |
   | Snapjaw Scutes | collect | 6 spiked scutes | the pirate cove's Shoalback Snapjaws | 60% | 260 |
+  | Sandhive Chitin | collect | 10 chitin shards | the desert's Sandhive silithids (drones, reavers, stingers) | 55% | 260 |
   | Scorpid Venom | collect | 8 venom sacs | the desert's Sandsting Scorpids | 60% | 260 |
   | Worg Pelts | collect | 6 worg pelts | the haunted woods' Shadowmaw Worgs | 60% | 260 |
   | Worgen Claws | collect | 8 worgen claws | the haunted woods' Grimhowl worgen (rippers and nightcallers) | 55% | 260 |
@@ -203,6 +204,7 @@ the band's bottom up to five above it.
   | Jaws of the Mire | slay | slay 10 crocolisks | the swamp's Mirejaw Crocolisks | every kill | 200 |
   | Clacking on the Shore | slay | slay 10 makrura | the pirate cove's Reefclaw makrura | every kill | 200 |
   | Shell Game | slay | slay 8 snapjaws | the pirate cove's Shoalback Snapjaws | every kill | 200 |
+  | Break the Swarm | slay | slay 12 hive insects | the desert's Sandhive silithids | every kill | 200 |
   | Sting of the Sands | slay | slay 10 scorpids | the desert's Sandsting Scorpids | every kill | 200 |
   | Worg Hunt | slay | slay 8 worgs | the haunted woods' Shadowmaw Worgs | every kill | 200 |
   | The Grimhowl Pack | slay | slay 10 worgen | the haunted woods' Grimhowl worgen | every kill | 200 |
@@ -421,7 +423,7 @@ the band's bottom up to five above it.
     canyons; raptors).
   - The peaks also scatter obsidian spires and basalt columns as scenery, and the cove driftwood, seaweed and crab pots.
   - **Vanilla flavours** (Steve, 2026-12-14): the desert is Silithus (an orange dust haze, golden sand, silithid hive
-    spikes and arches in the walls and out on the sand; a hive mound, its arches bowed over it, kept by the scorpids, and
+    spikes and arches in the walls and out on the sand; a hive mound, its arches bowed over it, kept by the Sandhive's silithids, and
     a Twilight's Hammer camp of dark tents round a violet-glowing obelisk). The wild plains and the red canyons each have
     a **second country** over about two fifths of their ground, in big soft patches (`Cave.alt`, `altCountry` in
     `world.ts`, its own hash of the seed): the plains' **highlands** (Arathi, the Hinterlands: a darker moorland floor,
@@ -489,7 +491,7 @@ the band's bottom up to five above it.
   and Highland Grizzlies in pairs and threes (2026-12-14), as the bears of Dun Morogh, Alterac and Winterspring.
 - **The desert**: open sand under a hard sun and a pale dusty haze, walled by sandstone boulders and cacti (low rocks
   and dry grass on the side facing the camera, tall cacti and big boulders to the north), with dry grass, small cacti,
-  bleached bones and pebbles, the bandits' crates, barrels and weapon stands, and braziers. Vulture flocks hovering over the sand (a Sunscorch Roc or two among them from the third tier on), bandits, pricklings, thornhulks and, from the second tier on, Dustmane troll war parties (its raptors moved to the red canyons) (headhunters with a hexer or two), and Sandsting Scorpids in twos, threes and fours (2026-12-14), as the scorpids of Tanaris, Durotar and Silithus; Sandgale air elementals (Silithus's dust stormers) in twos and threes from the second tier on. **The swamp**: open mud and water among thickets of willows and palms, walled by jungle (low
+  bleached bones and pebbles, the bandits' crates, barrels and weapon stands, and braziers. Vulture flocks hovering over the sand (a Sunscorch Roc or two among them from the third tier on), bandits, pricklings, thornhulks and, from the second tier on, Dustmane troll war parties (its raptors moved to the red canyons) (headhunters with a hexer or two), and Sandsting Scorpids in twos, threes and fours (2026-12-14), as the scorpids of Tanaris, Durotar and Silithus; Sandgale air elementals (Silithus's dust stormers) in twos and threes from the second tier on; and the **Sandhive** silithids (2026-12-14), as the hives of Silithus, Tanaris and Un'Goro: swarms of drones with stingers hovering over them, a reaver leading the bigger ones from the second tier on. **The swamp**: open mud and water among thickets of willows and palms, walled by jungle (low
   berry bushes and reeds on the side facing the camera, bamboo and bushes at the sides, palms and tall bamboo to the
   north), with shallow pools of murky water you can wade through (about half the open ground; never by the flight point or round a camp), reeds round
   the water, grass, flowers, vines and mushrooms on the mud, now and then a cauldron or pots, and glowing toadstools; a dim green haze under a dull sky.
@@ -931,6 +933,9 @@ items and levels counted before achievements came in count towards them. Defined
 | Reefclaw Pincher | 200 | 13 | 0.85 s | 3 | The pirate cove's makrura, two to four together on the sand: lobster-men, squat on four splayed pointed legs under a great red-orange carapace spotted cream, a pale ridged belly, stalked eyes, horn-like antennae and a beard of feelers, two huge claws held low in front; crushes with both claws at once (1.7 m). Hitting it interrupts it |
 | Reefclaw Shellback | 290 | 17 | 1 s | 5 | The Reefclaws' old, heavy-shelled kind among the later camps: a dark slate shell with ochre rims and a row of horns round it, an ochre belly; slower, tougher, a longer crushing reach (1.9 m). Can't be interrupted |
 | Shoalback Snapjaw | 300 | 16 | 1 s | 5 | The pirate cove's snapjaw turtles, in twos and threes on the sand: blue and scaly under a tall yellow-green shell ringed by two pale ribbed rolls and raked with big spikes; a broad heavy head, an underslung jaw with two tusks, a lunging snap (1.9 m). Slow, and the shell shrugs off most knockback. Can't be interrupted |
+| Sandhive Drone | 150 | 11 | 0.85 s | 3 | The desert's silithid crawlers, in swarms of three and four: a low teal shell striped black between eight long legs of serrated leaf-shaped chitin plates, hooked mandibles; quick, a bladed stab (1.7 m). Hitting it interrupts it |
+| Sandhive Reaver | 320 | 19 | 1.05 s | 6 | The silithids' reaver, leading the bigger swarms from the second tier on: a high humped crimson shell striped black, two great serrated scythes held up like a mantis's, six thin dark legs; a slow, wide double cut (2.1 m). Can't be interrupted |
+| Sandhive Stinger | 85 | 8 | 0.7 s | 2 | The silithids' wasp, hovering over the swarms: green flared shoulder plates, four spotted orange wings, a long dark banded abdomen to a needle sting; quick, darts in and stings. Hitting it interrupts it |
 | Sandsting Scorpid | 230 | 15 | 0.95 s | 4 | The desert's scorpids, in twos to fours: lilac shell with dark spots, huge pincers, the sting whipping over its head (a 1.6 m reach). Can't be interrupted |
 | Shadeweb Widow | 200 | 14 | 1 s | 4 | The cave's spider: glossy blue-black, red marks on its back; a slow venomous lunge. Can't be interrupted |
 | Thornleg Lurker | 260 | 16 | 0.95 s | 5 | Moonwood's spider, in nests: banded lime and cream, its legs tufted with spikes; bigger than the widow, a heavy lunge (1.8 m). Can't be interrupted |

@@ -2,7 +2,7 @@
 // The page itself is fetched fresh from the network whenever there is one (the cached copy is only for offline), so
 // a new version shows on the next launch; a game left open in the background checks version.txt when it comes back. Scripts (hashed names), models and icons are served from the cache.
 // Bump VERSION when files in public/ are added or removed.
-const VERSION = 'warrior-v134'; // (dryads) (harvest golems) (striders) moonkin // (bats) yetis // (makrura) gryphons // (wind serpents) (oozes) (hippogryphs) crabs // (tigers) snapjaws crocolisks // (basilisks) (fire + air redone) (worgen) (air elementals) (water elementals) (rock elementals) (fire elementals) (vultures) scorpids // (boars) devilsaur // bears // (canyon wolves) // raptors // satyrs // (landmarks) (spiders) (wolves rebuilt) // furbolgs // (goblins rebuilt) // tauren /* redmask */ (more landmarks) (five landmarks) (vanilla flavours)
+const VERSION = 'warrior-v135'; // silithids // (dryads) (harvest golems) (striders) moonkin // (bats) yetis // (makrura) gryphons // (wind serpents) (oozes) (hippogryphs) crabs // (tigers) snapjaws crocolisks // (basilisks) (fire + air redone) (worgen) (air elementals) (water elementals) (rock elementals) (fire elementals) (vultures) scorpids // (boars) devilsaur // bears // (canyon wolves) // raptors // satyrs // (landmarks) (spiders) (wolves rebuilt) // furbolgs // (goblins rebuilt) // tauren /* redmask */ (more landmarks) (five landmarks) (vanilla flavours)
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'logo.webp',
