@@ -29,7 +29,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'beasts', name: 'Beast Hunter', plural: 'beasts', types: ['wolf', 'icewolf', 'stag', 'fox', 'bull', 'strider', 'monkroose', 'birb', 'raptor'] },
   { id: 'vermin', name: 'Pest Control', plural: 'vermin', types: ['rat', 'spider', 'wasp', 'snake', 'frog', 'bat', 'armabee'] },
   { id: 'goblinoids', name: 'Goblin Bane', plural: 'goblins and kobolds', types: ['goblin', 'hobgoblin', 'guard', 'kobold', 'rockcaller'] },
-  { id: 'outlaws', name: 'Peacekeeper', plural: 'bandits, raiders and tribesmen', types: ['bandit', 'woodbandit', 'raider', 'tribal', 'corsair', 'witch', 'orc'] },
+  { id: 'outlaws', name: 'Peacekeeper', plural: 'bandits, raiders, tribesmen and centaurs', types: ['bandit', 'woodbandit', 'raider', 'tribal', 'corsair', 'witch', 'orc', 'centaur'] },
   { id: 'undead', name: 'Gravewarden', plural: 'undead', types: ['zombie', 'minion', 'brute', 'archer', 'skelmage', 'ghost', 'wraith', 'drowned', 'gunner'] },
   { id: 'monsters', name: 'Monster Slayer', plural: 'ogres, yetis, harpies and other monsters', types: ['ogre', 'yeti', 'prickling', 'thornhulk', 'mushnub', 'mushbrute', 'harpy', 'harpycaster'] },
   { id: 'elementals', name: 'Stone and Slime', plural: 'elementals and oozes', types: ['golemling', 'golem', 'snowling', 'ooze', 'spikeooze'] },

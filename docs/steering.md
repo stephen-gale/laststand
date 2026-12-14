@@ -171,6 +171,16 @@
   achievement family. Alpha (elite), poacher (skirmisher) and runt rows still to do. Brief, census and sources:
   `mobs/gnoll/` on the models branch.
 
+## Centaur (2026-12-14)
+- **The Centaur Warhoof** (`scripts/blender/centaur.py`): KayKit's Barbarian from the waist up (his rig and every
+  clip), lifted onto a horse's body built new: a `barrel` bone (the hips now hang from it) and four three-bone legs
+  (`leg_fl_0..2` etc.) plus a two-bone tail. The horse's motion is keyed procedurally into the five clips the game plays,
+  each leg solved by a two-bone IK so the hooves stay planted: a trot, a rear-and-stamp attack timed to the chop, a jolt,
+  and a fold-down death; the man's own hip motion is damped. Colour variants: `python centaur.py <kk> <out> violet|green`.
+- Reference brief and variant census (35 named centaurs): `mobs/centaur/reference-brief.md` on the models branch.
+  Still to do (mobs.csv rows): the caster (female windchaser, staff with an orb, lightning), the archer, the mauler
+  (helmed, heavy red plate, warhammer) and the khan (elite).
+
 ## Open items and ideas
 - **Pirate cove**: built (2026-12-14). Its mobs are the Pirate Kit's own characters; they could be rebuilt WoW-style in Blender later.
 - **Demon area:** needs a pack. KayKit Series 5 (about $20, CC0, so allowed in the repo once bought) has a
