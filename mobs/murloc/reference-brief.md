@@ -37,9 +37,27 @@ Accent: crest, hands and feet (red-orange or yellow / green), teal or blue marki
 - Colour (same model): green with red fins (Tidehunter, Raider, Forager, Netter); blue with yellow fins (Coastrunner,
   Oracle, Warrior, Lurker); violet-grey (Nightcrawler, Old Murk-Eye). Built: main = green/red; variant-a = blue/yellow;
   variant-b = violet.
-- Role variants: **caster** (Oracles and Tidehunters/Tidecallers: water and frost bolts) - built, the Murloc Tideseer;
-  **netter** (throws nets that root) - to do; **king/elite** (Old Murk-Eye, King Bagurgle) - to do. Each has a row
-  in docs/mobs.csv.
+- Role variants: see the census below. Each has a row in docs/mobs.csv.
+
+## Variant census (2026-12-14)
+57 wiki images sheeted (census-files.md beside this brief lists them; images not committed), from 8 tribes: the
+Westfall/Redridge murlocs, Bluegill (Wetlands), Greymist (Darkshore), Mirefin (Dustwallow), Vile Fin (Tirisfal,
+Silverpine), Saltscale (Stranglethorn), Murkgill, plus named ones (Old Murk-Eye, Murkdeep, Gobbler, Gmurgl,
+Razorspine, Saltscale Tide Lord). Not murlocs, dropped: Blackfathom Oracle, Lord Sakrasis, Spitelash Warrior (naga),
+Silt Crawler (crab), Gorlash, Grimtooth, Murk Thresher. No murlocs found in Classic dungeons or raids. Roles, from gear
+and wiki abilities:
+- Melee (Puddlejumper, Muckdweller, Forager, Lurker, Scout, Streamrunner, Coastrunner, Raider, Warrior, Shorestriker,
+  Flesheater, Shredder): daggers, scimitars, spears. **Built: Murloc Shorerunner.**
+- Water caster (Tidehunter: water bolt, splash; Tidecaller and Minor Tidecaller: frost nova; orbs of blue glow in
+  the hands). **Built: Murloc Tideseer.**
+- Healer (Oracle, Minor Oracle, Seer: Renew, frost ward on allies). To do.
+- Netter (Netter: nets that root). To do.
+- Hunter (Murloc Hunter, Greymist/Saltscale/Murkgill Hunter: throws weapons, a pet crab). To do.
+- Rogue (Nightcrawler: slowing poison, backstab; dusk violet). To do.
+- King/elite (Old Murk-Eye, Murkdeep, Gobbler, Gmurgl, Razorspine, Saltscale Tide Lord). To do.
+
+## Revision (Steve, 2026-12-14)
+"Their heads should be lower": hunch deepened to spine 40°, chest 38°, head −78°.
 
 ## Poses and animations
 Idle hunched with arms dangling; a darting run; a quick jab or slash; casters thrust an orb forward. KayKit clips:
