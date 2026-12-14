@@ -61,6 +61,14 @@ print('CASTER free swatches', free)
 assert len(free) >= 3, 'no room in the atlas for the caster swatches'
 S_HOOD, S_KELP, S_WOOD = free[0], free[1], free[2]
 
+# The tail's own swatches keep their colours (its belly stays the Naga's).
+tail_cells = set()
+for o in kept:
+    if 'Tail' not in o.name or not o.data.uv_layers.active: continue
+    for l in o.data.uv_layers.active.data:
+        u, v = l.uv
+        tail_cells.add((min(3, max(0, 3 - int(math.floor(v * 4)))), min(7, max(0, int(math.floor(u * 8))))))
+keep_px = {rc: px[rect(*rc)].copy() for rc in tail_cells}
 # Hue shift, done on the whole atlas (so it holds whatever the Naga's swatches are): warm golds and oranges become
 # violet and magenta (her arcane accent), greens and teals go a little bluer (deep-sea scales).
 rgbv = px[..., :3].reshape(-1, 3)
@@ -76,6 +84,7 @@ hh = (h % 1) * 6; i = np.floor(hh).astype(int) % 6; f = hh - np.floor(hh)
 p, q, t = v * (1 - s), v * (1 - s * f), v * (1 - s * (1 - f))
 out = np.stack([np.choose(i, [v, q, p, p, t, v]), np.choose(i, [t, v, v, q, p, p]), np.choose(i, [p, p, t, v, v, q])], 1)
 px[..., :3] = out.reshape(H_, W_, 3)
+for rc, k in keep_px.items(): px[rect(*rc)] = k
 
 rng = np.random.default_rng(23)
 def blotch(h, w, cells=(6, 12), amt=0.06):
