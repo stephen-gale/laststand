@@ -130,19 +130,19 @@ const KEEP_ZONES = 4;
 let lastSeed = -1, lastZone: Zone | null = null;
 
 /** What camps hold, by how far along the zone they are (0 near the start, 1 by the ruins). The forest has its goblins,
- *  woodland bandits, hobgoblins and ogres; gnoll packs (scavengers, then spirithowlers and maulers with them); orc warbands (grunts and a doomcaller) with the wolves they keep; Mossjaw troll war bands (headhunters and axe throwers) from the second tier on; Nightwood night elf bands (sentinels, a fangcaller or two) from the second tier on; and its wild beasts on their own
+ *  Redmask outlaws (cutthroats, and firebrands with them from the second tier on), hobgoblins and ogres; gnoll packs (scavengers, then spirithowlers and maulers with them); orc warbands (grunts and a doomcaller) with the wolves they keep; Mossjaw troll war bands (headhunters and axe throwers) from the second tier on; Nightwood night elf bands (sentinels, a fangcaller or two) from the second tier on; and its wild beasts on their own
  *  (wolf packs, stag herds, foxes), never mixed in with the goblins. */
-// (Woodland bandits in gangs; an ogre counts as two hobgoblins; a twinmage joins the ogres in the last tier.)
+// (Redmask cutthroats in gangs, a firebrand or two with them later; an ogre counts as two hobgoblins; a twinmage joins the ogres in the last tier.)
 const TIERS: EnemyType[][][] = [
   [['goblin', 'goblin', 'goblin'], ['fox', 'fox', 'fox'], ['wolf', 'wolf', 'wolf'], ['woodbandit', 'woodbandit', 'woodbandit'], ['stag', 'stag'], ['gnoll', 'gnoll', 'gnoll']],
-  [['wolf', 'wolf', 'wolf'], ['goblin', 'goblin', 'goblin', 'goblin'], ['hobgoblin', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit'], ['orc', 'orccaster', 'wolf'], ['stag', 'stag', 'fox'], ['gnoll', 'gnoll', 'gnoll', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttrollaxe'], ['nightelf', 'nightelf', 'nightelfdruid']],
-  [['hobgoblin', 'goblin', 'goblin', 'goblin'], ['goblin', 'goblin', 'goblin', 'goblin', 'goblin'], ['ogre', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit'], ['wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orccaster', 'wolf'], ['stag', 'stag', 'stag'], ['gnollbrute', 'gnoll', 'gnoll', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe'], ['nightelf', 'nightelf', 'nightelf', 'nightelfdruid']],
-  [['hobgoblin', 'hobgoblin', 'goblin', 'goblin'], ['ogre', 'goblin', 'goblin', 'goblin'], ['ogre', 'ogremage'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'woodbandit'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orc', 'orccaster', 'wolf'], ['stag', 'stag', 'stag', 'wolf', 'wolf'], ['gnollbrute', 'gnoll', 'gnoll', 'gnoll', 'gnollmystic', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe'], ['nightelf', 'nightelf', 'nightelf', 'nightelfdruid', 'nightelfdruid']],
+  [['wolf', 'wolf', 'wolf'], ['goblin', 'goblin', 'goblin', 'goblin'], ['hobgoblin', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'banditmage'], ['orc', 'orccaster', 'wolf'], ['stag', 'stag', 'fox'], ['gnoll', 'gnoll', 'gnoll', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttrollaxe'], ['nightelf', 'nightelf', 'nightelfdruid']],
+  [['hobgoblin', 'goblin', 'goblin', 'goblin'], ['goblin', 'goblin', 'goblin', 'goblin', 'goblin'], ['ogre', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'banditmage'], ['wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orccaster', 'wolf'], ['stag', 'stag', 'stag'], ['gnollbrute', 'gnoll', 'gnoll', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe'], ['nightelf', 'nightelf', 'nightelf', 'nightelfdruid']],
+  [['hobgoblin', 'hobgoblin', 'goblin', 'goblin'], ['ogre', 'goblin', 'goblin', 'goblin'], ['ogre', 'ogremage'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'banditmage', 'banditmage'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orc', 'orccaster', 'wolf'], ['stag', 'stag', 'stag', 'wolf', 'wolf'], ['gnollbrute', 'gnoll', 'gnoll', 'gnoll', 'gnollmystic', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe'], ['nightelf', 'nightelf', 'nightelf', 'nightelfdruid', 'nightelfdruid']],
 ];
-// The landmarks' camps: the mill's bandits, the tower's ogres (and the goblins that serve them), the farmstead's
+// The landmarks' camps: the mill's Redmask outlaws, the tower's ogres (and the goblins that serve them), the farmstead's
 // squatters (goblins, then an orc warband), and the wolves that den in the stones.
 const SITE_TIERS: Record<SiteKind, EnemyType[][][]> = {
-  mill: [[['woodbandit', 'woodbandit', 'woodbandit']], [['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit']], [['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'woodbandit']], [['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'woodbandit']]],
+  mill: [[['woodbandit', 'woodbandit', 'woodbandit']], [['woodbandit', 'woodbandit', 'woodbandit', 'banditmage']], [['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'banditmage']], [['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'banditmage', 'banditmage']]],
   tower: [[['ogre']], [['ogre', 'goblin', 'goblin']], [['ogre', 'ogremage', 'goblin']], [['ogre', 'ogre', 'ogremage']]],
   farm: [[['goblin', 'goblin', 'goblin']], [['orc', 'orccaster', 'wolf']], [['orc', 'orc', 'orccaster', 'wolf']], [['orc', 'orc', 'orc', 'orccaster', 'wolf']]],
   stones: [[['wolf', 'wolf', 'wolf']], [['wolf', 'wolf', 'wolf', 'wolf']], [['wolf', 'wolf', 'wolf', 'wolf', 'wolf']], [['wolf', 'wolf', 'wolf', 'wolf', 'wolf', 'wolf']]],
@@ -209,12 +209,12 @@ const SWAMP_TIERS: EnemyType[][][] = [
   [['snake', 'snake', 'frog', 'frog'], ['wasp', 'wasp', 'wasp', 'wasp', 'snake'], ['mirefin', 'mirefin', 'mirefin', 'mirefin', 'ooze'], ['snake', 'snake', 'snake'], ['murloc', 'murloc', 'murloc', 'tideseer', 'tideseer']],
   [['snake', 'snake', 'wasp', 'wasp', 'wasp'], ['mirefin', 'mirefin', 'mirefin', 'mirefin', 'snake'], ['ooze', 'ooze', 'ooze', 'ooze', 'snake', 'snake'], ['wasp', 'wasp', 'wasp', 'wasp', 'wasp', 'snake'], ['murloc', 'murloc', 'murloc', 'murloc', 'tideseer', 'tideseer']],
 ];
-// The crypt: the dead, bare bones, rotting and restless (skeletons of every kind, zombies, ghosts and wraiths).
+// The crypt: the dead, bare bones, rotting and restless (skeletons of every kind, zombies, ghoul packs, ghosts and wraiths).
 const CRYPT_TIERS: EnemyType[][][] = [
-  [['minion', 'minion', 'minion'], ['minion', 'minion', 'archer'], ['zombie', 'zombie', 'minion'], ['ghost', 'ghost', 'ghost']],
-  [['minion', 'minion', 'archer', 'skelmage'], ['zombie', 'zombie', 'minion', 'archer'], ['brute', 'minion', 'minion'], ['ghost', 'ghost', 'ghost', 'zombie'], ['wraith', 'ghost', 'ghost']],
-  [['brute', 'minion', 'minion', 'archer'], ['zombie', 'zombie', 'skelmage', 'skelmage'], ['wraith', 'ghost', 'ghost', 'ghost'], ['minion', 'minion', 'minion', 'archer', 'skelmage'], ['zombie', 'zombie', 'zombie', 'zombie']],
-  [['brute', 'brute', 'skelmage'], ['zombie', 'zombie', 'archer', 'skelmage', 'brute'], ['wraith', 'wraith', 'ghost', 'ghost'], ['brute', 'zombie', 'zombie', 'zombie']],
+  [['minion', 'minion', 'minion'], ['minion', 'minion', 'archer'], ['zombie', 'zombie', 'minion'], ['ghost', 'ghost', 'ghost'], ['ghoul', 'ghoul', 'ghoul']],
+  [['minion', 'minion', 'archer', 'skelmage'], ['zombie', 'zombie', 'minion', 'archer'], ['brute', 'minion', 'minion'], ['ghost', 'ghost', 'ghost', 'zombie'], ['wraith', 'ghost', 'ghost'], ['ghoul', 'ghoul', 'zombie']],
+  [['brute', 'minion', 'minion', 'archer'], ['zombie', 'zombie', 'skelmage', 'skelmage'], ['wraith', 'ghost', 'ghost', 'ghost'], ['minion', 'minion', 'minion', 'archer', 'skelmage'], ['zombie', 'zombie', 'zombie', 'zombie'], ['ghoul', 'ghoul', 'ghoul', 'ghoul']],
+  [['brute', 'brute', 'skelmage'], ['zombie', 'zombie', 'archer', 'skelmage', 'brute'], ['wraith', 'wraith', 'ghost', 'ghost'], ['brute', 'zombie', 'zombie', 'zombie'], ['ghoul', 'ghoul', 'ghoul', 'zombie', 'zombie']],
 ];
 // The snowfields: snowling swarms, ice wolf packs, frost raiders' war parties, and yetis.
 const SNOW_TIERS: EnemyType[][][] = [
@@ -243,10 +243,10 @@ const PEAKS_TIERS: EnemyType[][][] = [
 // The haunted woods: ghosts and wraiths among the dead trees, hedge witches, bats and the restless dead, and the
 // gravebound (the free risen dead: wardens with axes, a plaguebrewer or two among the later ones).
 const HAUNTED_TIERS: EnemyType[][][] = [
-  [['ghost', 'ghost', 'ghost'], ['bat', 'bat', 'bat', 'bat'], ['witch', 'zombie', 'zombie'], ['gravewarden', 'gravewarden', 'gravewarden']],
-  [['ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'ghost'], ['wraith', 'ghost', 'ghost'], ['zombie', 'zombie', 'zombie', 'bat', 'bat'], ['gravewarden', 'gravewarden', 'plaguebrewer']],
-  [['wraith', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'zombie', 'zombie'], ['bat', 'bat', 'bat', 'bat', 'bat', 'wraith'], ['witch', 'witch', 'witch'], ['gravewarden', 'gravewarden', 'gravewarden', 'plaguebrewer']],
-  [['wraith', 'wraith', 'witch', 'witch'], ['wraith', 'ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'witch', 'zombie', 'zombie'], ['gravewarden', 'gravewarden', 'gravewarden', 'plaguebrewer', 'plaguebrewer']],
+  [['ghost', 'ghost', 'ghost'], ['bat', 'bat', 'bat', 'bat'], ['witch', 'zombie', 'zombie'], ['ghoul', 'ghoul', 'zombie'], ['gravewarden', 'gravewarden', 'gravewarden']],
+  [['ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'ghost'], ['wraith', 'ghost', 'ghost'], ['zombie', 'zombie', 'zombie', 'bat', 'bat'], ['ghoul', 'ghoul', 'ghoul'], ['gravewarden', 'gravewarden', 'plaguebrewer']],
+  [['wraith', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'zombie', 'zombie'], ['bat', 'bat', 'bat', 'bat', 'bat', 'wraith'], ['witch', 'witch', 'witch'], ['ghoul', 'ghoul', 'ghoul', 'zombie'], ['gravewarden', 'gravewarden', 'gravewarden', 'plaguebrewer']],
+  [['wraith', 'wraith', 'witch', 'witch'], ['wraith', 'ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'witch', 'zombie', 'zombie'], ['ghoul', 'ghoul', 'ghoul', 'ghoul', 'witch'], ['gravewarden', 'gravewarden', 'gravewarden', 'plaguebrewer', 'plaguebrewer']],
 ];
 // The wild plains: wild animals, each kind in its own herd or pack (wild bulls with the woolhorns they graze with), and
 // war bands of centaurs, bigger bands further out, a windseer or two among the later ones. (The quillbacks moved to the savanna, Steve, 2026-12-14.)

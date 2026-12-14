@@ -968,8 +968,8 @@ describe('zones', () => {
   it('each biome is a zone of its own, as big as the forest: dozens of camps of its own mobs, harder further from the flight point, all reachable from it', () => {
     const MOBS: Record<string, string[]> = {
       cave: ['goblin', 'hobgoblin', 'rat', 'spider', 'bat', 'spikeooze', 'mushnub', 'mushbrute', 'kobold', 'rockcaller'], swamp: ['wasp', 'snake', 'frog', 'ooze', 'mirefin', 'murloc', 'tideseer'], desert: ['bandit', 'prickling', 'thornhulk', 'raptor', 'sandtroll', 'sandtrollhexer'],
-      snow: ['snowling', 'icewolf', 'raider', 'yeti'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster'], haunted: ['ghost', 'wraith', 'witch', 'bat', 'zombie', 'gravewarden', 'plaguebrewer'], plains: ['strider', 'bull', 'wolf', 'fox', 'stag', 'centaur', 'centaurcaster'],
-      jungle: ['tribal', 'birb', 'armabee', 'monkroose', 'velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus', 'troll', 'trollaxe', 'trollhexer'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghost', 'wraith'],
+      snow: ['snowling', 'icewolf', 'raider', 'yeti'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster'], haunted: ['gravewarden', 'plaguebrewer', 'ghost', 'wraith', 'witch', 'bat', 'zombie', 'ghoul'], plains: ['strider', 'bull', 'wolf', 'fox', 'stag', 'centaur', 'centaurcaster'],
+      jungle: ['tribal', 'birb', 'armabee', 'monkroose', 'velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus', 'troll', 'trollaxe', 'trollhexer'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul', 'ghost', 'wraith'],
       cove: ['corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster'], savanna: ['raptor', 'harpy', 'harpycaster', 'quilboar', 'earthcaller'] };
     for (const seed of [7, 101]) {
       for (const k of ZONES.slice(1)) {
@@ -1015,9 +1015,9 @@ describe('zones', () => {
         expect(z.camps.flatMap(x => x.enemies).every(e => MOBS[k].includes(e)), k).toBe(true);
       }
       const f = zone(seed);
-      expect(f.camps.flatMap(k => k.enemies).every(e => ['goblin', 'wolf', 'hobgoblin', 'woodbandit', 'ogre', 'ogremage', 'orc', 'orccaster', 'stag', 'fox', 'gnoll', 'gnollmystic', 'gnollbrute', 'foresttroll', 'foresttrollaxe', 'nightelf', 'nightelfdruid'].includes(e))).toBe(true);
+      expect(f.camps.flatMap(k => k.enemies).every(e => ['goblin', 'wolf', 'hobgoblin', 'woodbandit', 'banditmage', 'ogre', 'ogremage', 'orc', 'orccaster', 'stag', 'fox', 'gnoll', 'gnollmystic', 'gnollbrute', 'foresttroll', 'foresttrollaxe', 'nightelf', 'nightelfdruid'].includes(e))).toBe(true);
       // Wild beasts keep to their own packs: no wolf, stag or fox in with goblins or bandits.
-      for (const k of f.camps) if (k.enemies.some(e => ['goblin', 'hobgoblin', 'woodbandit', 'ogre', 'ogremage', 'gnoll', 'gnollmystic', 'gnollbrute'].includes(e))) expect(k.enemies.some(e => ['wolf', 'stag', 'fox'].includes(e)), k.enemies.join()).toBe(false);
+      for (const k of f.camps) if (k.enemies.some(e => ['goblin', 'hobgoblin', 'woodbandit', 'banditmage', 'ogre', 'ogremage', 'gnoll', 'gnollmystic', 'gnollbrute'].includes(e))) expect(k.enemies.some(e => ['wolf', 'stag', 'fox'].includes(e)), k.enemies.join()).toBe(false);
     }
   });
 
@@ -1412,9 +1412,8 @@ describe('fresh quests', () => {
     expect(lately.where.cave).toBeLessThan(plain.where.cave * 0.4);
     expect(lately.where.crypt).toBeLessThan(plain.where.crypt * 0.75);
     expect(lately.where.crypt).toBeGreaterThan(lately.where.cave);
-    // (Summed over every zone not flown to lately: any one zone's share is too small a sample, and swings as zones and quests are added.)
     const others = (w: Record<string, number>) => Object.entries(w).filter(([k]) => !['cave', 'crypt', 'swamp'].includes(k)).reduce((a, [, n]) => a + n, 0);
-    expect(others(lately.where)).toBeGreaterThan(others(plain.where));
+    expect(others(lately.where)).toBeGreaterThan(others(plain.where)); // (summed: one zone alone can tie by chance)
     // Never ruled out: the zone just flown to and the quest just taken still come up now and then.
     expect(lately.where.cave).toBeGreaterThan(0);
     expect(lately.quests.bones ?? 0).toBeLessThan((plain.quests.bones ?? 0) * 0.4);

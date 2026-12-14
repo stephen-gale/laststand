@@ -255,6 +255,36 @@
   Moonsilver Sigils quest; Moonfall achievement family. Brief and census (39 wiki images): `mobs/nightelf/` on the models
   branch. Highborne ghost, cultist, druid of the claw, fang lord, Highborne summoner and Silverwing elite rows to do.
 
+## Human outlaws (2026-12-14)
+- **The Redmask Cutthroat and Redmask Firebrand** (`scripts/blender/human.py`, then `human_caster.py` on its
+  `human.blend`): KayKit's Mage (hat, cape, wand, staff and spellbooks set aside), `slim_body` and `ground_head` (in
+  CHARACTERS in `models.ts`). The mask is a shell laid on the head by casting rays at it (`BVHTree`), drawn taut across
+  the face and hanging straight from the chin, built before `ground_head` so it's warped with the face; a band round the
+  back, a knot and tails, a point over the throat. The coat repainted as a leather jerkin (the forearms moved onto a
+  bracer swatch), two-lame studded pauldrons, a short sword in `handslot.r`. The firebrand: a flared robe skirt (its
+  lower rings weighted to the thighs), a black mantle, a staff with a glowing `firebrand_glow` ember; `fireball` shots.
+  Enemy types stay `woodbandit` (Redmask Cutthroat) and `bandit` (the desert's Dune Bandit: the cutthroat's model with
+  `human-sand.webp`, TINTS); the firebrand is `banditmage`. Reference brief and census (98 wiki images):
+  `mobs/human/` on the models branch. Scarlet Crusade, Syndicate, Bloodsail and Dalaran rows are extras.
+
+## Ghoul and zombie (2026-12-14)
+- Two melee forms, the two the Classic undead are made of (Steve: two melee is fine when it's what feels like Classic):
+  **the Gravegnaw Ghoul** (`ghoul`, `scripts/blender/ghoul.py`) and **the Mouldering Dead** (`zombie`,
+  `scripts/blender/zombie.py`), which replaces the Quaternius zombie in the crypt and the haunted woods.
+- Ghoul: KayKit's Barbarian slimmed hard, arms and shanks stretched (pose scale baked; the hips raised by what the legs
+  gained), hunched deep (spine 28°, chest 36°, head −58°), a head of his own (domed skull, heavy brow, glowing eyes,
+  a huge underbite full of fangs; no `ground_head`, not in CHARACTERS), lank black hair, ribs and a belly wound, long
+  blood-dark fingers with hooked claws, bandaged legs, a ragged loincloth. Clips: Running_A and
+  Dualwield_Melee_Attack_Slice (a two-claw rake). Ghoul packs in the crypt and the haunted woods; a Ghoul Talons quest.
+- Zombie: the Barbarian's body with the Knight's bare head moved onto his rig (one rig), `slim_body` then
+  `ground_head` (in CHARACTERS), slumped; teal skin, lank hair, glowing eyes, a gaping mouth, the left forearm's bone
+  bare, arrows in his back, violet sash, torn trousers. The Skeletons pack's clips are imported into the build (same
+  rig) for `Walking_D_Skeletons`, the shamble; its floor pose pulls the arms off a whole body, so the zombie still lies
+  and rises by its death clip. Attack: `2H_Melee_Attack_Chop` with empty hands (both fists overhead).
+- Colour variants (plague green, flayed red for the ghoul; plague green, drowned grey-violet for the zombie) are
+  textures on the models branch, not wired in. Census (51 wiki images) in `mobs/ghoul/reference-brief.md`; extras on
+  the mob list: ghoul berserker (spiked brute), plague-spewing ghoul, troll zombie, the abomination-like horror.
+
 ## Gravebound (Forsaken, 2026-12-14)
 - **Gravebound Warden** and **Gravebound Plaguebrewer** (`scripts/blender/forsaken.py <kk> <out> warden|brewer`): the
   free risen dead of Classic's undead race (our own name: the game avoids Blizzard's proper nouns, as with the
