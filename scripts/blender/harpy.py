@@ -58,6 +58,8 @@ for n in ['Rogue_LegLeft', 'Rogue_LegRight', 'Rogue_Cape', '1H_Crossbow', '2H_Cr
     o.hide_render = o.hide_viewport = True
 removed.hide_render = removed.hide_viewport = True
 for pb in rig.pose.bones: pb.custom_shape = None  # (the rig's widget, the Icosphere, set aside with the rest)
+# A slimmer body (the references' are lithe): the torso narrowed and flattened front to back.
+for v in bpy.data.objects['Rogue_Body'].data.vertices: v.co.x *= 0.88; v.co.y *= 0.82
 for a, b in [('Rogue_Head', 'Harpy_Head'), ('Rogue_Body', 'Harpy_Body'), ('Rogue_ArmLeft', 'Harpy_ArmLeft'), ('Rogue_ArmRight', 'Harpy_ArmRight')]:
     bpy.data.objects[a].name = b
 
@@ -98,10 +100,14 @@ GOLD, GOLD_D, BONE, CLAW = rgb(236, 180, 64), rgb(128, 78, 26), rgb(240, 230, 20
 LEATHER_D, LEATHER = rgb(52, 30, 22), rgb(124, 76, 46)
 
 recolour(0, 1, rgb(18, 20, 58), rgb(70, 66, 150))       # hair: an indigo mane
-recolour(1, 0, TEAL_D * 0.8, TEAL)                       # tunic: plumage
-recolour(1, 1, TEAL_D, TEAL_L)                           # sleeves and collar
-for rc in [(0, 5), (0, 6), (1, 7)]: recolour(*rc, LEATHER_D, LEATHER)  # straps, belt and pouch: a dark harness
-recolour(2, 5, GOLD_D, GOLD)                             # gloves: her clawed hands, gold like her legs
+# Her skin pale and cool, sky-blue (the references' harpies have coloured skin, bare but for jewellery and plumage):
+# the tunic and sleeves become bare skin, the straps and belt gold bands, the gloves her dark clawed hands.
+SKIN_D, SKIN_L = rgb(96, 116, 178), rgb(200, 220, 246)
+recolour(0, 0, SKIN_D, SKIN_L)                           # face and skin
+recolour(1, 0, SKIN_D, SKIN_L * 0.97)                    # tunic: her bare body
+recolour(1, 1, SKIN_D, SKIN_L)                           # sleeves: bare arms
+for rc in [(0, 5), (0, 6), (1, 7)]: recolour(*rc, GOLD_D, GOLD)  # straps, belt and pouch: gold bands and a girdle
+recolour(2, 5, rgb(16, 16, 36), rgb(70, 70, 120))        # gloves: her dark clawed hands
 
 def feather(r, c, root, mid, tip, tip_from=0.72, quill=None, barbs=9, light_edge=0.22):
     """A feather, root at the bottom (v = 0), tip at the top: colour down its length, a tip band, a pale quill,
@@ -135,15 +141,16 @@ feather(*S_DOWN, TEAL_D, TEAL_L, rgb(190, 240, 230), tip_from=0.8, barbs=5, ligh
 ys, xs = rect(*S_SHANK)
 v = np.linspace(0, 1, SH)[:, None]; u = np.linspace(0, 1, SW)[None, :]
 band = (v * 7) % 1
-col = GOLD_D[None, None] * (1 - ss(0.1, 0.9, v)[..., None]) + GOLD[None, None] * ss(0.1, 0.9, v)[..., None]
+SCALE_D, SCALE_L = rgb(20, 24, 52), rgb(70, 84, 140)  # (dark slate scales, as the references' shins)
+col = SCALE_D[None, None] * (1 - ss(0.1, 0.9, v)[..., None]) + SCALE_L[None, None] * ss(0.1, 0.9, v)[..., None]
 col = col * (0.72 + 0.28 * ss(0, 0.75, band))[..., None] * blotch(SH, SW, amt=0.05)[..., None]
 col = col + 0.18 * (ss(0.8, 0.9, band) * (1 - ss(0.9, 1, band)))[..., None]
 px[ys, xs, :3] = np.clip(np.broadcast_to(col, (SH, SW, 3)), 0, 1)
 # Talons: dark at the root, bone-white tips, a glint down one side.
 ys, xs = rect(*S_CLAW)
 k = ss(0.15, 0.85, v)[..., None]
-col = CLAW[None, None] * (1 - k) + BONE[None, None] * k
-col = col * (1 - 0.3 * ss(0.5, 1, np.abs(u - 0.5) * 2))[..., None] + 0.2 * (np.abs(u - 0.3) < 0.06)[..., None]
+col = rgb(60, 64, 90)[None, None] * (1 - k) + rgb(8, 8, 14)[None, None] * k  # (black hooked talons)
+col = col * (1 - 0.3 * ss(0.5, 1, np.abs(u - 0.5) * 2))[..., None] + 0.35 * (np.abs(u - 0.3) < 0.06)[..., None]
 px[ys, xs, :3] = np.clip(np.broadcast_to(col, (SH, SW, 3)), 0, 1)
 
 img = bpy.data.images.new('harpy_texture', W_, H_)
@@ -292,11 +299,11 @@ for i in range(7):
     feather_geo(tail, S_TAIL, (0.03 * (i - 3), 0.26, 0.6 + LIFT - 0.012 * c), D, UP.cross(D) * -1, 0.9 - 0.07 * c, 0.26, t=0.05, bones={'hips': 1.0}, bend=V(0, 0, 0.1))
 tail.build()
 
-# A ruff of soft feathers round her shoulders, over the tunic's collar.
+# A short ruff of soft feathers round her neck and shoulders (her body bare below it, as the references').
 ruff = Part('Harpy_Ruff')
 for i in range(14):
     a = 2 * math.pi * i / 14; rad = V(math.sin(a), -math.cos(a), 0)
-    feather_geo(ruff, S_DOWN, tuple(V(0, 0, 1.2 + LIFT) + rad * 0.27), rad * 0.75 + V(0, 0, -0.8), rad.cross(UP), 0.3, 0.22, t=0.05, bones={'chest': 1.0}, bend=rad * 0.05)
+    feather_geo(ruff, S_DOWN, tuple(V(0, 0, 1.2 + LIFT) + rad * 0.27), rad * 0.9 + V(0, 0, -0.55), rad.cross(UP), 0.2, 0.2, t=0.05, bones={'chest': 1.0}, bend=rad * 0.05)
 ruff.build()
 
 # A short skirt of feathers from the waist, over the belt: short, so her long legs show.
@@ -311,19 +318,24 @@ skirt.build()
 # forward and one behind, along the stretched leg bones.
 leg = Part('Harpy_Leg_L')
 X = 0.171; HIP = 0.519 + LIFT
-# bare thigh (her skin), then a cuff of feathers round the knee, then the long scaly shin
+# the thigh (her skin under it), feathered from the hip right down past the knee in overlapping rings (the
+# references' feathered 'trousers'), then the long scaly shin
 tube(leg, (0, 0), [(X, 0.0, HIP + 0.04), (X, -0.01, HIP - 0.15), (X, -0.02, KNEE + 0.02)], [0.11, 0.095, 0.075], {'upperleg.l': 1.0}, sides=8)
-for ring, (z, L, off, r) in enumerate([(KNEE + 0.12, 0.24, 0, 0.09), (KNEE + 0.04, 0.2, 0.5, 0.08)]):
+n_r = 5; rings = []
+for k in range(n_r):
+    t_ = k / (n_r - 1); z = HIP + 0.02 - (HIP + 0.02 - (KNEE - 0.02)) * t_
+    rings.append((z, 0.28 - 0.06 * t_, 0.5 * (k % 2), 0.11 - 0.045 * t_))
+for ring, (z, L, off, r) in enumerate(rings):
     for i in range(9):
         a = 2 * math.pi * (i + off) / 9; rad = V(math.sin(a), -math.cos(a), 0)
-        feather_geo(leg, S_DOWN, tuple(V(X, -0.02, z) + rad * r), rad * 0.35 + V(0, 0, -1), rad.cross(UP), L, 0.13, t=0.035,
-                    bones={'upperleg.l': 1.0} if ring == 0 else {'lowerleg.l': 1.0}, bend=rad * 0.04)
+        feather_geo(leg, S_DOWN, tuple(V(X, -0.02, z) + rad * r), rad * 0.35 + V(0, 0, -1), rad.cross(UP), L, 0.16, t=0.035,
+                    bones={'upperleg.l': 1.0} if ring < n_r - 1 else {'lowerleg.l': 1.0}, bend=rad * 0.04)
 tube(leg, S_SHANK, [(X, -0.02, KNEE + 0.06), (X, -0.01, KNEE - 0.1), (X, 0.01, 0.32), (X, 0.02, 0.15)], [0.07, 0.06, 0.05, 0.06], {'lowerleg.l': 1.0})
 for dx, L in [(-0.1, 0.24), (0.0, 0.3), (0.1, 0.24)]:
     p0 = V(X, 0.0, 0.1); dirn = V(dx * 3.0, -1, -0.25).normalized()
     p1 = p0 + dirn * L
     tube(leg, S_SHANK, [tuple(p0), tuple(p0 + dirn * L * 0.5), tuple(p1)], [0.055, 0.045, 0.038], {'foot.l': 1.0}, sides=6)
-    cl = [tuple(p1), tuple(p1 + V(dx * 0.4, -0.08, 0.0)), tuple(p1 + V(dx * 0.6, -0.15, -0.06))]
+    cl = [tuple(p1), tuple(p1 + V(dx * 0.4, -0.08, 0.0)), tuple(p1 + V(dx * 0.7, -0.2, -0.07))]
     tube(leg, S_CLAW, cl, [0.042, 0.03, 0.0], {'foot.l': 1.0}, sides=6)
 p0 = V(X, 0.04, 0.1)
 tube(leg, S_SHANK, [tuple(p0), tuple(p0 + V(0, 0.12, -0.05))], [0.045, 0.035], {'foot.l': 1.0}, sides=6)

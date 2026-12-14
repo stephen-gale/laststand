@@ -17,6 +17,7 @@ from mathutils import Vector, Quaternion, Matrix
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 SRC, OUT = args[0], args[1]
+ADV = args[2] if len(args) > 2 else '/tmp/kk/adv'   # KayKit Adventurers (her face is the Rogue's)
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.open_mainfile(filepath=SRC)
 rig = bpy.data.objects['Naga_Rig']
@@ -34,6 +35,38 @@ sword_mw = rig.matrix_world @ sb.matrix_local @ Matrix.Translation((0, sb.length
 tri = bpy.data.objects['Naga_Trident']
 for c in tri.users_collection: c.objects.unlink(tri)
 removed.objects.link(tri); tri.hide_render = tri.hide_viewport = True
+# ---- Her face: the sea witches are sirens, so the Naga's reptile head is set aside for the Rogue's (a woman's face
+# and hair), carried over from the Rogue's head bone onto the Naga's (hunched) one and given the shared grounded head.
+for nm in ('Naga_Head', 'Naga_Face', 'Naga_Crest'):
+    o = bpy.data.objects[nm]
+    for c in o.users_collection: c.objects.unlink(o)
+    removed.objects.link(o); o.hide_render = o.hide_viewport = True
+before = set(bpy.data.objects)
+bpy.ops.import_scene.gltf(filepath=next(os.path.join(d, 'Rogue.glb') for d, _, fs in os.walk(ADV) if 'Rogue.glb' in fs))
+imported = [o for o in bpy.data.objects if o not in before]
+r_rig = next(o for o in imported if o.type == 'ARMATURE')
+r_head = next(o for o in imported if o.name.startswith('Rogue_Head'))
+bpy.context.view_layer.update()
+M = rig.matrix_world @ rig.data.bones['head'].matrix_local @ (r_rig.matrix_world @ r_rig.data.bones['head'].matrix_local).inverted()
+me = r_head.data.copy(); me.name = 'Naga_SirenHead'
+me.transform(M @ r_head.matrix_world)
+me.materials.clear(); me.materials.append(bpy.data.materials['naga'])
+siren = bpy.data.objects.new('Naga_SirenHead', me)
+bpy.context.scene.collection.objects.link(siren)
+siren.parent = rig
+siren.vertex_groups.clear()
+siren.vertex_groups.new(name='head').add(list(range(len(me.vertices))), 1.0, 'REPLACE')
+siren.modifiers.new('Armature', 'ARMATURE').object = rig
+for o in imported:
+    if o.type == 'MESH' and o.data.users == 1: bpy.data.meshes.remove(o.data)
+    elif o.name in bpy.data.objects: bpy.data.objects.remove(o)
+for a in [a for a in bpy.data.actions if a.users == 0]: bpy.data.actions.remove(a)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from head import ground_head
+ground_head(rig, [siren])
+# A slimmer, narrower-waisted torso than the warrior's.
+for v_ in bpy.data.objects['Naga_Body'].data.vertices: v_.co.x *= 0.9; v_.co.y *= 0.92
+bpy.context.view_layer.update()
 kept = [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Naga') and removed not in o.users_collection]
 
 # ---- The atlas: shifted to the caster's palette, then her own swatches painted where nothing else is ----
@@ -85,6 +118,9 @@ p, q, t = v * (1 - s), v * (1 - s * f), v * (1 - s * (1 - f))
 out = np.stack([np.choose(i, [v, q, p, p, t, v]), np.choose(i, [t, v, v, q, p, p]), np.choose(i, [p, p, t, v, v, q])], 1)
 px[..., :3] = out.reshape(H_, W_, 3)
 for rc, k in keep_px.items(): px[rect(*rc)] = k
+# Her hair (the Rogue's hair swatch) goes the hood's deep violet, so the head reads apart from the skin.
+hy, hx = rect(0, 1); lum = px[hy, hx, :3].mean(-1, keepdims=True)
+px[hy, hx, :3] = np.clip(np.array([0.28, 0.1, 0.5], dtype=np.float32) * (0.55 + 1.3 * lum), 0, 1)
 
 rng = np.random.default_rng(23)
 def blotch(h, w, cells=(6, 12), amt=0.06):
@@ -245,7 +281,7 @@ def bounds(o):
 bones = rig.data.bones
 CHEST_TOP = (rig.matrix_world @ bones['chest'].tail_local).z
 HIPS = (rig.matrix_world @ bones['hips'].head_local).z
-hlo, hhi = bounds(bpy.data.objects['Naga_Head'])
+hlo, hhi = bounds(bpy.data.objects['Naga_SirenHead'])
 blo, bhi = bounds(bpy.data.objects['Naga_Body'])
 
 # The staff, along the sword's blade (its local Z) in his right hand: a pale driftwood shaft, three coral prongs
@@ -277,16 +313,7 @@ for i in range(N_FIN):
               bend=V(0, -0.22, 0), profile=(0.6, 1.0, 1.0, 0.8, 0.0))
 hood.build()
 
-# Kelp strands hung from the waist over the top of the tail, a robe's silhouette.
-kelp = Part('Naga_Kelp')
-waist_r = max(bhi.x, -blo.x) * 0.98
-for row, (z, n, L, off) in enumerate([(HIPS + 0.22, 12, 0.62, 0.0), (HIPS + 0.1, 12, 0.5, 0.5)]):
-    for i in range(n):
-        a = 2 * math.pi * (i + off) / n; radial = V(math.sin(a), -math.cos(a), 0)
-        Lk = L * (0.85 + 0.3 * ((i * 7) % 5) / 4)
-        blade_geo(kelp, S_KELP, tuple(V(0, 0, z) + radial * waist_r), radial * 0.25 + V(0, 0, -1), radial.cross(V(0, 0, 1)), Lk, 0.2, t=0.04,
-                  bones={'hips': 1.0}, bend=radial * 0.1 + V(0.04 * math.sin(i * 1.7), 0, 0), profile=(0.7, 1.0, 0.9, 0.6, 0.0))
-kelp.build()
+# (No kelp skirt: the sea witches go bare-tailed below a scaled bodice.)
 
 # ---- The tail's sway, keyed into the cast clip too (the Naga's script keys the others) ----
 NB = len([b for b in bones if b.name.startswith('tail_')])

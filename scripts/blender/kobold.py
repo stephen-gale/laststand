@@ -98,7 +98,7 @@ RAG_D, RAG, RAG_L = rgb(28, 32, 66), rgb(62, 74, 134), rgb(110, 124, 176)
 LEATHER_D, LEATHER = rgb(46, 28, 18), rgb(112, 70, 40)
 IRON_D, IRON, IRON_L, RUST = rgb(52, 52, 60), rgb(128, 130, 140), rgb(212, 214, 220), rgb(150, 78, 36)
 WOOD_D, WOOD = rgb(64, 38, 20), rgb(140, 92, 50)
-WAX_D, WAX, WAX_L = rgb(196, 140, 50), rgb(244, 214, 120), rgb(255, 246, 200)
+WAX_D, WAX, WAX_L = rgb(36, 112, 52), rgb(104, 196, 92), rgb(206, 250, 170)  # green tallow, as the wiki's kobolds
 AMBER, AMBER_D, TOOTH = rgb(255, 196, 60), rgb(200, 80, 10), rgb(252, 240, 204)
 
 # The Rogue's own swatches, kept on her body, arms and legs: recoloured.
@@ -402,14 +402,16 @@ ears.build(); ears.build(mirror=True)
 # Straw-coloured fur: a scraggly beard under the jaw and down the chest, a few wisps on the crown, a mane down the
 # back of the neck, and a collar of it over the shoulders.
 ruff = Part('Kobold_Ruff')
-for k in range(9):  # the beard
-    a = (k - 4) / 4; x = a * 0.15; f = 0.2 - 0.12 * abs(a)
-    blade_geo(ruff, S_STRAW, tuple(H0 + V(x, -f, -0.24)), V(x * 0.8, 0.25, -1), V(1, 0, 0), 0.3 - 0.08 * abs(a), 0.11, t=0.04, bones=HB, bend=V(0, 0.06, 0.02))
+for row, (dz, n, Lb, sp) in enumerate([(-0.24, 11, 0.46, 0.2), (-0.16, 9, 0.36, 0.24)]):  # the beard: big and shaggy, two layers
+    for k in range(n):
+        a = (k - (n - 1) / 2) / ((n - 1) / 2); x = a * sp; f = 0.2 - 0.1 * abs(a) - 0.03 * row
+        blade_geo(ruff, S_STRAW, tuple(H0 + V(x, -f, dz)), V(x * 1.4, 0.2 + 0.1 * row, -1), V(1, 0, 0), Lb - 0.12 * abs(a) + 0.04 * ((k * 5) % 3 - 1), 0.14, t=0.05,
+                  bones=HB, bend=V(0.03 * math.sin(k * 2.3), 0.08, 0.02))
 for i, (x, z, y, L) in enumerate([(0.08, 0.24, 0.1, 0.22), (-0.08, 0.24, 0.1, 0.22), (0, 0.14, 0.24, 0.3), (0.14, 0.04, 0.24, 0.26), (-0.14, 0.04, 0.24, 0.26)]):
     blade_geo(ruff, S_STRAW, tuple(H0 + V(x, y, z)), V(x * 1.5, 1, 0.1 - z * 0.5), V(1, 0, 0), L, 0.12, t=0.04, bones=HB, bend=V(0, 0.02, -0.12))
-for i in range(12):
-    a = 2 * math.pi * i / 12; rad = V(math.sin(a), -math.cos(a), 0)
-    blade_geo(ruff, S_STRAW, tuple(V(0, 0.02, 1.2) + rad * 0.21), rad * 0.8 + V(0, 0, -0.6), rad.cross(V(0, 0, 1)), 0.27, 0.17, t=0.05,
+for i in range(16):
+    a = 2 * math.pi * i / 16; rad = V(math.sin(a), -math.cos(a), 0)
+    blade_geo(ruff, S_STRAW, tuple(V(0, 0.02, 1.2) + rad * 0.21), rad * 0.8 + V(0, 0, -0.6), rad.cross(V(0, 0, 1)), 0.36 + 0.05 * (i % 2), 0.2, t=0.05,
               bones={'chest': 1.0}, bend=rad * 0.04)
 ruff.build()
 

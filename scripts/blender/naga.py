@@ -521,6 +521,12 @@ for x, f, L in [(0.05, 0.5, 0.42), (-0.05, 0.5, 0.42), (0.14, 0.12, 0.34), (-0.1
     p = H0 + V(x, -f, -0.22)
     tube(face, S_FIN2, [tuple(p), tuple(p + V(x * 0.3, 0.05, -L * 0.5)), tuple(p + V(x * 0.6, 0.12, -L))], [0.028, 0.02, 0.0], HB, sides=5)
 face.build()
+# A shorter snout than first built (the references' naga have a fish-dragon's head, not a crocodile's): everything
+# forward of the eyes drawn back towards them.
+for nm in ('Naga_Head', 'Naga_Face'):
+    for v_ in bpy.data.objects[nm].data.vertices:
+        f = -(v_.co.y - H0.y)
+        if f > 0.08: v_.co.y = H0.y - (0.08 + (f - 0.08) * 0.55)
 
 # The crest: a tall webbed fin from the brow back over the crown and down the nape, and swept fins fanned back from
 # the corners of the jaw, gold webbing between dark spines.
@@ -542,6 +548,32 @@ for s in (1, -1):
         roots.append(tuple(r_)); tips.append(tuple(r_ + D * (0.5 - 0.06 * k)))
     fin_fan(crest, roots, tips, HB)
 crest.build()
+
+# Belly plates up the front of his body, from the waist to the chest, as the references' naga have (the tail's belly
+# carried on up): banded arcs round the front of the torso, each overlapping the one below.
+body = bpy.data.objects['Naga_Body']
+bvs = [body.matrix_world @ v_.co for v_ in body.data.vertices]
+belly = Part('Naga_Belly')
+zb0 = min(v_.z for v_ in bvs) + 0.12; zb1 = max(v_.z for v_ in bvs) - 0.18
+NPL = 6
+for k in range(NPL):
+    z = zb0 + (zb1 - zb0) * k / (NPL - 1)
+    band = [v_ for v_ in bvs if abs(v_.z - z) < 0.06]
+    front = min(v_.y for v_ in band); half = max(abs(v_.x) for v_ in band if v_.y < front + 0.12)
+    rx, ry, h, th = half * 0.8, 0.2, 0.17, 0.035
+    cyy = front + ry - 0.015
+    AN = 9; vs, fs, uvs = [], [], []
+    for j in range(AN):
+        a = math.radians(-70 + 140 * j / (AN - 1))
+        for lv, (dz, out) in enumerate([(-h / 2, 0.0), (h / 2, th)]):
+            r_ = 1 + out / ry
+            vs.append(V(math.sin(a) * rx * r_, cyy - math.cos(a) * ry * r_, z + dz - out * 0.6))
+    for j in range(AN - 1):
+        q = (2 * j, 2 * j + 2, 2 * j + 3, 2 * j + 1)
+        fs.append(q); uvs.append([swatch_uv(S_TAIL, 0.02, 0.1), swatch_uv(S_TAIL, 0.02, 0.1), swatch_uv(S_TAIL, 0.02, 0.135), swatch_uv(S_TAIL, 0.02, 0.135)])
+    bones_ = {'spine': 1.0} if z < 1.0 + LIFT else {'chest': 1.0}
+    belly.add(vs, fs, uvs, bones_)
+belly.build(smooth=True)
 
 # Fins down the back of each forearm (built on the left arm, then mirrored).
 arm_fin = Part('Naga_ArmFin_L')

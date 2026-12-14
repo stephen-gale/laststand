@@ -81,7 +81,9 @@
 ## Naga Tidecaller (2026-12-14)
 - `scripts/blender/naga_caster.py <naga.blend> <out>`: runs on the Naga's build (run `naga.py` first); trident set
   aside, staff and orbs (a second material, `nagacaster_glow`: names ending `_glow` keep their light in the game and
-  stay out of the hit flash), fin hood, kelp skirt; the atlas hue-shifted, new swatches painted where no UV lands.
+  stay out of the hit flash), fin hood; a siren like the wiki's sea witches: the Naga's reptile head set aside for the
+  Rogue's (moved onto the hunched head bone, `ground_head`, hair painted violet; in CHARACTERS), torso slimmed (third arg:
+  the KayKit Adventurers dir, default /tmp/kk/adv); the atlas hue-shifted, new swatches painted where no UV lands.
   Ranged (`waterbolt` shots). Sources on the models branch under `mobs/nagacaster/` with its reference brief.
 
 ## Naga (2026-12-14)
