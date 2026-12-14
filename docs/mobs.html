@@ -13,7 +13,13 @@ h1 { font-size:22px; margin:4px 0 2px; color:var(--gold); }
 .filters button { min-height:44px; padding:0 14px; border-radius:22px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:15px; }
 .filters button.on { background:var(--gold); color:#1a140c; border-color:var(--gold); font-weight:600; }
 .filters label { display:flex; align-items:center; gap:8px; min-height:44px; padding:0 4px; font-size:15px; }
-.filters input { width:22px; height:22px; accent-color:var(--gold); }
+.filters input, .cat input { width:22px; height:22px; accent-color:var(--gold); }
+#cats { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:6px 10px 10px; margin-bottom:10px; display:grid; grid-template-columns:1fr 1fr; gap:0 8px; }
+#cats[hidden] { display:none; }
+.catbar { grid-column:1 / -1; display:flex; gap:8px; }
+.catbar button { min-height:44px; background:none; border:none; color:var(--gold); font-size:15px; padding:0 4px; }
+.cat { display:flex; align-items:center; gap:8px; min-height:44px; font-size:15px; }
+.cat span { color:var(--dim); font-size:12px; }
 .fam { margin-bottom:8px; }
 .card { background:var(--card); border:1px solid var(--line); border-radius:10px; }
 .card.done { opacity:.7; }

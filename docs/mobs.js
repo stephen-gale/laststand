@@ -87,37 +87,48 @@ export function renderMobsPage(csvText) {
     const open = f.forms.filter(r => statusOf(r) !== 'done');
     const pri = Math.min(...open.map(r => PRIORITY[r.Priority] ?? 3), 3);
     const finished = open.length === 0;
-    if (f.forms.length === 1) return `<div class="fam" data-pri="${pri}" data-done="${finished ? 1 : 0}">${card(f.forms[0])}</div>`;
+    if (f.forms.length === 1) return `<div class="fam" data-cat="${esc(f.forms[0].Category)}" data-done="${finished ? 1 : 0}">${card(f.forms[0])}</div>`;
     const done = f.forms.length - open.length;
     const label = finished ? `✓ all ${f.forms.length} forms done` : `${f.forms.length} forms: ${[done && `${done} done`, `${open.length} to do`].filter(Boolean).join(', ')}`;
     const p = ['High', 'Medium', 'Low'][pri];
-    return `<div class="fam" data-pri="${pri}" data-done="${finished ? 1 : 0}"><button class="card head${finished ? ' done' : ''}" aria-expanded="false"><span class="rank">${esc(f.forms[0]['Iconic rank'])}</span><span class="name">${esc(f.name)}<span class="st">${esc(label)}</span></span>${p ? `<span class="pill p-${p.toLowerCase()}">${p}</span>` : ''}<span class="chev">▸</span></button><div class="vars" hidden>${f.forms.map(v => card(v, { variant: true })).join('')}</div></div>`;
+    return `<div class="fam" data-cat="${esc(f.forms[0].Category)}" data-done="${finished ? 1 : 0}"><button class="card head${finished ? ' done' : ''}" aria-expanded="false"><span class="rank">${esc(f.forms[0]['Iconic rank'])}</span><span class="name">${esc(f.name)}<span class="st">${esc(label)}</span></span>${p ? `<span class="pill p-${p.toLowerCase()}">${p}</span>` : ''}<span class="chev">▸</span></button><div class="vars" hidden>${f.forms.map(v => card(v, { variant: true })).join('')}</div></div>`;
   });
 
+  const cats = [...fams.reduce((m, f) => m.set(f.forms[0].Category, (m.get(f.forms[0].Category) ?? 0) + 1), new Map())]
+    .sort((x, y) => y[1] - x[1]);
   return `<h1>Questfall mobs</h1>
 <div class="sub">${count('todo')} to do · ${count('basic')} basic (in game, to rebuild) · ${count('done')} done</div>
 <div class="filters">
-<button class="on" data-f="9">All</button><button data-f="0">High</button><button data-f="1">High + Medium</button>
+<button id="filterBtn" aria-expanded="false">Filter</button>
 <label><input type="checkbox" id="showDone"> Show completed</label>
 </div>
+<div id="cats" hidden><div class="catbar"><button data-all="1">Show all</button><button data-all="0">Hide all</button></div>
+${cats.map(([c, n]) => `<label class="cat"><input type="checkbox" value="${esc(c)}" checked> ${esc(c)} <span>${n}</span></label>`).join('')}</div>
 <div id="list">${list.join('\n')}</div>
 <p class="key">Tap a mob for its details; a family with several forms (fighters, casters, elites, bosses) opens to show them. Ranked by how iconic it is; the pill is priority, the letter build difficulty (A direct, B reshape, C new rig). From docs/mobs.csv.</p>`;
 }
 
-/** Wires the filters, the "Show completed" box and the family headers. */
+/** Wires the category filter, the "Show completed" box and the family headers. Choices are remembered. */
 export function wire(document) {
-  let maxPri = 9;
-  const showDone = document.getElementById('showDone');
+  const one = q => document.querySelector(q), all = q => [...document.querySelectorAll(q)];
+  const showDone = one('#showDone'), boxes = all('#cats input'), btn = one('#filterBtn'), panel = one('#cats');
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem('mobs-filter') || '{}'); } catch { /* none */ }
+  showDone.checked = !!saved.done;
+  for (const b of boxes) b.checked = !(saved.hidden || []).includes(b.value);
   function apply() {
-    document.querySelectorAll('.fam').forEach(f => f.classList.toggle('hide', (f.dataset.done === '1' && !showDone.checked) || +f.dataset.pri > maxPri));
-    document.querySelectorAll('.variant').forEach(v => v.classList.toggle('hide', v.dataset.done === '1' && !showDone.checked));
+    const hidden = boxes.filter(b => !b.checked).map(b => b.value);
+    all('.fam').forEach(f => f.classList.toggle('hide', (f.dataset.done === '1' && !showDone.checked) || hidden.includes(f.dataset.cat)));
+    all('.variant').forEach(v => v.classList.toggle('hide', v.dataset.done === '1' && !showDone.checked));
+    btn.textContent = hidden.length ? `Filter (${hidden.length} hidden)` : 'Filter';
+    btn.classList.toggle('on', hidden.length > 0);
+    try { localStorage.setItem('mobs-filter', JSON.stringify({ done: showDone.checked, hidden })); } catch { /* fine */ }
   }
-  for (const b of document.querySelectorAll('.filters button')) b.onclick = () => {
-    document.querySelectorAll('.filters button').forEach(x => x.classList.toggle('on', x === b));
-    maxPri = +b.dataset.f; apply();
-  };
+  btn.onclick = () => { const open = panel.hidden; panel.hidden = !open; btn.setAttribute('aria-expanded', open); };
+  for (const b of all('.catbar button')) b.onclick = () => { boxes.forEach(x => { x.checked = b.dataset.all === '1'; }); apply(); };
+  boxes.forEach(b => { b.onchange = apply; });
   showDone.onchange = apply;
-  for (const t of document.querySelectorAll('.head')) t.onclick = () => {
+  for (const t of all('.head')) t.onclick = () => {
     const open = t.getAttribute('aria-expanded') !== 'true';
     t.setAttribute('aria-expanded', open); t.nextElementSibling.hidden = !open;
   };

@@ -130,15 +130,14 @@ const KEEP_ZONES = 4;
 let lastSeed = -1, lastZone: Zone | null = null;
 
 /** What camps hold, by how far along the zone they are (0 near the start, 1 by the ruins). The forest has its goblins,
- *  woodland bandits, hobgoblins and ogres; orc warbands with the wolves they keep; Mossjaw troll war bands (headhunters and
- *  axe throwers) further in; and its wild beasts on their own
+ *  woodland bandits, hobgoblins and ogres; gnoll packs (scavengers, then spirithowlers and maulers with them); orc warbands with the wolves they keep; Mossjaw troll war bands (headhunters and axe throwers) from the second tier on; and its wild beasts on their own
  *  (wolf packs, stag herds, foxes), never mixed in with the goblins. */
 // (Woodland bandits in gangs; an ogre counts as two hobgoblins.)
 const TIERS: EnemyType[][][] = [
-  [['goblin', 'goblin', 'goblin'], ['fox', 'fox', 'fox'], ['wolf', 'wolf', 'wolf'], ['woodbandit', 'woodbandit', 'woodbandit'], ['stag', 'stag']],
-  [['wolf', 'wolf', 'wolf'], ['goblin', 'goblin', 'goblin', 'goblin'], ['hobgoblin', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit'], ['orc', 'orc', 'wolf'], ['stag', 'stag', 'fox'], ['foresttroll', 'foresttroll', 'foresttrollaxe']],
-  [['hobgoblin', 'goblin', 'goblin', 'goblin'], ['goblin', 'goblin', 'goblin', 'goblin', 'goblin'], ['ogre', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit'], ['wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'wolf', 'wolf'], ['stag', 'stag', 'stag'], ['foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe']],
-  [['hobgoblin', 'hobgoblin', 'goblin', 'goblin'], ['ogre', 'goblin', 'goblin', 'goblin'], ['ogre', 'hobgoblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'woodbandit'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orc', 'wolf', 'wolf'], ['stag', 'stag', 'stag', 'wolf', 'wolf'], ['foresttroll', 'foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe']],
+  [['goblin', 'goblin', 'goblin'], ['fox', 'fox', 'fox'], ['wolf', 'wolf', 'wolf'], ['woodbandit', 'woodbandit', 'woodbandit'], ['stag', 'stag'], ['gnoll', 'gnoll', 'gnoll']],
+  [['wolf', 'wolf', 'wolf'], ['goblin', 'goblin', 'goblin', 'goblin'], ['hobgoblin', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit'], ['orc', 'orc', 'wolf'], ['stag', 'stag', 'fox'], ['gnoll', 'gnoll', 'gnoll', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttrollaxe']],
+  [['hobgoblin', 'goblin', 'goblin', 'goblin'], ['goblin', 'goblin', 'goblin', 'goblin', 'goblin'], ['ogre', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit'], ['wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'wolf', 'wolf'], ['stag', 'stag', 'stag'], ['gnollbrute', 'gnoll', 'gnoll', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe']],
+  [['hobgoblin', 'hobgoblin', 'goblin', 'goblin'], ['ogre', 'goblin', 'goblin', 'goblin'], ['ogre', 'hobgoblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'woodbandit'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orc', 'wolf', 'wolf'], ['stag', 'stag', 'stag', 'wolf', 'wolf'], ['gnollbrute', 'gnoll', 'gnoll', 'gnoll', 'gnollmystic', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe']],
 ];
 // The landmarks' camps: the mill's bandits, the tower's ogres (and the goblins that serve them), the farmstead's
 // squatters (goblins, then an orc warband), and the wolves that den in the stones.

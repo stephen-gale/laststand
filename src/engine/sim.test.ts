@@ -6,7 +6,7 @@ import { BRACKETS, LEATHER_BRACKETS, LOOT, OWN_RATING, SUFFIXES, armourFor, brac
 import { CHUNKS, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneSeed, type ZoneKind } from './world';
 import { SIDE_OUT, inTown } from './town';
 import { PLACE_NAMES } from './names';
-import { HEARTH, QUEST, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, TICK, WANDER, WEAPON_TYPES, type EnemyType } from './tuning';
+import { HEARTH, PASSIVE, QUEST, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, TICK, WANDER, WEAPON_TYPES, type EnemyType } from './tuning';
 import type { Enemy, GameEvent, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -384,8 +384,10 @@ describe('the world', () => {
   });
 
   it('a camp wakes as you approach: its enemies rise and wait until you come close, then all of them come', () => {
-    let s = sleep(newGame(1)); s.camps[0].status = 'dormant';
-    const c = near(s, 1, 20);
+    let s = sleep(newGame(1));
+    const id = zone(s.worldSeed).camps.find(x => !x.site && x.enemies.every(e => !PASSIVE.includes(e)))!.id; // (one that comes for you)
+    s.camps[id - 1].status = 'dormant';
+    const c = near(s, id, 20);
     let r = run(s, 1);
     expect(r.events.some(e => e.type === 'campWoke')).toBe(true);
     expect(r.s.enemies.map(e => e.type)).toEqual(c.enemies);
@@ -1004,9 +1006,9 @@ describe('zones', () => {
         expect(z.camps.flatMap(x => x.enemies).every(e => MOBS[k].includes(e)), k).toBe(true);
       }
       const f = zone(seed);
-      expect(f.camps.flatMap(k => k.enemies).every(e => ['goblin', 'wolf', 'hobgoblin', 'woodbandit', 'ogre', 'orc', 'stag', 'fox', 'foresttroll', 'foresttrollaxe'].includes(e))).toBe(true);
+      expect(f.camps.flatMap(k => k.enemies).every(e => ['goblin', 'wolf', 'hobgoblin', 'woodbandit', 'ogre', 'orc', 'stag', 'fox', 'gnoll', 'gnollmystic', 'gnollbrute', 'foresttroll', 'foresttrollaxe'].includes(e))).toBe(true);
       // Wild beasts keep to their own packs: no wolf, stag or fox in with goblins or bandits.
-      for (const k of f.camps) if (k.enemies.some(e => ['goblin', 'hobgoblin', 'woodbandit', 'ogre'].includes(e))) expect(k.enemies.some(e => ['wolf', 'stag', 'fox'].includes(e)), k.enemies.join()).toBe(false);
+      for (const k of f.camps) if (k.enemies.some(e => ['goblin', 'hobgoblin', 'woodbandit', 'ogre', 'gnoll', 'gnollmystic', 'gnollbrute'].includes(e))) expect(k.enemies.some(e => ['wolf', 'stag', 'fox'].includes(e)), k.enemies.join()).toBe(false);
     }
   });
 
