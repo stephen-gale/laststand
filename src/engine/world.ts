@@ -228,13 +228,13 @@ const SNOW_TIERS: EnemyType[][][] = [
   [['yeti', 'raider', 'raider', 'raider'], ['yeti', 'snowling', 'snowling', 'snowling', 'snowling'], ['snowling', 'snowling', 'snowling', 'snowling', 'snowling', 'yeti'], ['gnome', 'gnome', 'radguard', 'sparkwright', 'sparkwright'], ['bear', 'bear', 'bear']],
   [['yeti', 'yeti', 'raider', 'raider'], ['yeti', 'raider', 'raider', 'raider'], ['raider', 'raider', 'raider', 'raider', 'raider'], ['gnome', 'gnome', 'radguard', 'radguard', 'sparkwright', 'sparkwright'], ['bear', 'bear', 'bear']],
 ];
-// The desert: bandit gangs, pricklings among the cacti, thornhulks, and Dustmane troll
-// war parties (headhunters with a hexer or two).
+// The desert: bandit gangs, pricklings among the cacti, thornhulks, Dustmane troll
+// war parties (headhunters with a hexer or two), and Sandsting Scorpids in twos, threes and fours.
 const DESERT_TIERS: EnemyType[][][] = [
-  [['bandit', 'bandit', 'bandit'], ['prickling', 'prickling', 'prickling', 'prickling'], ['prickling', 'prickling', 'prickling', 'bandit']],
-  [['bandit', 'bandit', 'bandit', 'bandit'], ['thornhulk', 'prickling', 'prickling', 'prickling'], ['sandtroll', 'sandtroll', 'sandtroll'], ['bandit', 'bandit', 'bandit', 'prickling'], ['sandtroll', 'sandtroll', 'sandtrollhexer']],
-  [['thornhulk', 'bandit', 'bandit', 'bandit'], ['prickling', 'prickling', 'prickling', 'prickling', 'prickling', 'thornhulk'], ['thornhulk', 'thornhulk', 'prickling', 'prickling'], ['bandit', 'bandit', 'bandit', 'bandit', 'bandit'], ['sandtroll', 'sandtroll', 'sandtroll', 'sandtrollhexer']],
-  [['thornhulk', 'thornhulk', 'prickling', 'prickling'], ['thornhulk', 'bandit', 'bandit', 'bandit', 'bandit'], ['sandtroll', 'sandtroll', 'sandtrollhexer', 'thornhulk'], ['bandit', 'bandit', 'bandit', 'bandit', 'prickling', 'prickling'], ['sandtroll', 'sandtroll', 'sandtroll', 'sandtrollhexer', 'sandtrollhexer']],
+  [['bandit', 'bandit', 'bandit'], ['prickling', 'prickling', 'prickling', 'prickling'], ['prickling', 'prickling', 'prickling', 'bandit'], ['scorpid', 'scorpid']],
+  [['bandit', 'bandit', 'bandit', 'bandit'], ['thornhulk', 'prickling', 'prickling', 'prickling'], ['sandtroll', 'sandtroll', 'sandtroll'], ['bandit', 'bandit', 'bandit', 'prickling'], ['sandtroll', 'sandtroll', 'sandtrollhexer'], ['scorpid', 'scorpid', 'scorpid']],
+  [['thornhulk', 'bandit', 'bandit', 'bandit'], ['prickling', 'prickling', 'prickling', 'prickling', 'prickling', 'thornhulk'], ['thornhulk', 'thornhulk', 'prickling', 'prickling'], ['bandit', 'bandit', 'bandit', 'bandit', 'bandit'], ['sandtroll', 'sandtroll', 'sandtroll', 'sandtrollhexer'], ['scorpid', 'scorpid', 'scorpid']],
+  [['thornhulk', 'thornhulk', 'prickling', 'prickling'], ['thornhulk', 'bandit', 'bandit', 'bandit', 'bandit'], ['sandtroll', 'sandtroll', 'sandtrollhexer', 'thornhulk'], ['bandit', 'bandit', 'bandit', 'bandit', 'prickling', 'prickling'], ['sandtroll', 'sandtroll', 'sandtroll', 'sandtrollhexer', 'sandtrollhexer'], ['scorpid', 'scorpid', 'scorpid', 'scorpid']],
 ];
 
 // The dragon peaks: whelps, drakes and cinder golems among the lava, drakonid broodguards with the drakes further
