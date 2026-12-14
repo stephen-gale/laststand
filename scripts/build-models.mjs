@@ -178,8 +178,7 @@ const MODELS = {
   snake: { src: easy('Snake'), clips: ['Snake_Idle', 'Snake_Walk', 'Snake_Attack', 'Snake_Jump'] },
   frog: { src: easy('Frog'), clips: ['Frog_Idle', 'Frog_Jump', 'Frog_Attack', 'Frog_Death'] },
   spider: { src: easy('Spider'), clips: ['Spider_Idle', 'Spider_Walk', 'Spider_Attack', 'Spider_Jump', 'Spider_Death'] },
-  // From Quaternius's Ultimate Animated Character Pack (raw on the healer repo's models branch): the crypt's zombies; and from his Ultimate Monsters, the desert's cactus creatures.
-  zombie: { src: raw('char__Zombie_Male.gltf'), clips: ['Idle', 'Walk', 'Punch', 'RecieveHit', 'Death'] },
+  // From Quaternius's Ultimate Monsters: the desert's cactus creatures.
   // The forest's outlaws: the Redmask Cutthroat and Firebrand (scripts/blender/human.py, human_caster.py; the desert's
   // Dune Bandits are the cutthroat in sand colours, human-sand).
   woodbandit: { src: mob('human'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'], tints: ['human-sand'] },
