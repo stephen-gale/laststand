@@ -194,6 +194,9 @@ const MODELS = {
   // The spiders, on Quaternius's Easy Enemy spider rig (scripts/blender/spider.py): the Shadeweb Widow and the Thornleg Lurker.
   // The basilisk: a new six-legged body, neck, jaw and tail on the spider rig (scripts/blender/basilisk.py).
   basilisk: { src: mob('basilisk'), clips: ['Basilisk_Idle', 'Basilisk_Walk', 'Basilisk_Attack', 'Basilisk_Hit', 'Basilisk_Death'] },
+  // The pirate cove's makrura (a new smooth lobster-man on KayKit's Barbarian rig, both roles from scripts/blender/makrura.py).
+  makrura: { src: mob('makrura'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  makrurabrute: { src: `${process.env.MOBS ?? 'mobs'}/makrura/makrurabrute.glb`, clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The snapjaw turtle: a new body and spiked shell on the wolf rig (scripts/blender/turtle.py).
   turtle: { src: mob('turtle'), clips: ['Idle', 'Walk', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   // The scorpid: a new body and tail on the spider rig (scripts/blender/scorpid.py).

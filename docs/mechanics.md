@@ -101,6 +101,7 @@ the band's bottom up to five above it.
   | Motes of Wind | collect | 6 motes of wind | the desert's Sandgale Elementals | 60% | 260 |
   | Crystal Harvest | collect | 8 basilisk crystals | the red canyons' Crystalback Basilisks | 60% | 260 |
   | Crocolisk Teeth | collect | 8 crocolisk teeth | the swamp's Mirejaw Crocolisks | 60% | 260 |
+  | Saltclaw Pincers | collect | 8 makrura pincers | the pirate cove's Saltclaw makrura (pinchers and shellbacks) | 55% | 260 |
   | Snapjaw Scutes | collect | 6 spiked scutes | the pirate cove's Shoalback Snapjaws | 60% | 260 |
   | Scorpid Venom | collect | 8 venom sacs | the desert's Sandsting Scorpids | 60% | 260 |
   | Worg Pelts | collect | 6 worg pelts | the haunted woods' Shadowmaw Worgs | 60% | 260 |
@@ -186,6 +187,7 @@ the band's bottom up to five above it.
   | Still the Storm | slay | slay 8 Sandgale Elementals | the desert's Sandgale Elementals | every kill | 200 |
   | Eyes of Stone | slay | slay 10 basilisks | the red canyons' Crystalback Basilisks | every kill | 200 |
   | Jaws of the Mire | slay | slay 10 crocolisks | the swamp's Mirejaw Crocolisks | every kill | 200 |
+  | Clacking on the Shore | slay | slay 10 makrura | the pirate cove's Saltclaw makrura | every kill | 200 |
   | Shell Game | slay | slay 8 snapjaws | the pirate cove's Shoalback Snapjaws | every kill | 200 |
   | Sting of the Sands | slay | slay 10 scorpids | the desert's Sandsting Scorpids | every kill | 200 |
   | Worg Hunt | slay | slay 8 worgs | the haunted woods' Shadowmaw Worgs | every kill | 200 |
@@ -492,7 +494,7 @@ the band's bottom up to five above it.
 - **The pirate cove** (open ground; Quaternius's Pirate Kit): pale sand under a bright tropical sun and a pale sea haze.
   **The sea** runs all along its north edge (a wavy shore 5–9 cells deep, the open sea drawn on to the horizon beyond)
   and reaches in as inlets and lagoons (about 50, 8–19 cells each, none within 18 m of the flight point; whatever they'd
-  cut off is sea too): you can't walk on it. The sand along the water is **the shallows** (walkable, a pale turquoise), where the naga, the sea tentacles and the Brinecrest water elementals keep. Shoalback Snapjaws (2026-12-14) lie up on the sand in twos and threes, as the snapjaws of Classic's coasts.
+  cut off is sea too): you can't walk on it. The sand along the water is **the shallows** (walkable, a pale turquoise), where the naga, the sea tentacles and the Brinecrest water elementals keep. Shoalback Snapjaws (2026-12-14) lie up on the sand in twos and threes, as the snapjaws of Classic's coasts. Saltclaw makrura (2026-12-14), the lobster-men, clack about the sand in every tier, two to four together: pinchers, and a heavy shellback among the later ones, as the makrura of Classic's Durotar coast, Desolace and Azshara.
   Walled by palms, rocks and sea cliffs (low rocks and palms on the side facing the camera, palms and rocks at the
   sides, tall palms and cliffs to the north), with big bones and skull heaps to walk round, and barrels, chests,
   buckets, bombs, cannonballs, anchors and skulls on the sand. **Shacks** stand behind about half the pirates' camps (each
@@ -902,6 +904,8 @@ items and levels counted before achievements came in count towards them. Defined
 | Sandgale Elemental | 200 | 13 | 0.85 s | 4 | The desert's air elementals: a hooded body of dust-laden wind on a vortex, streaks of wind wound round it, yellow eyes, clawed fists in iron bracers; quick, in twos and threes from the second tier on, a hard punch. Hitting it interrupts it |
 | Crystalback Basilisk | 260 | 16 | 1 s | 4 | The red canyons' basilisks, in twos to fours: a low six-legged lizard under a high dark shell spotted gold, teal crystals growing from it; rears back and snaps its jaws shut in a lunge (a 1.9 m reach). Slow. Can't be interrupted |
 | Mirejaw Crocolisk | 210 | 14 | 0.9 s | 4 | The swamp's crocolisks, in twos and threes: long and low on six legs, teal-ribbed back between rows of pale spikes, golden scaled flanks, a steel-blue scowling head with whiskered jaws that lunge and snap (a 1.9 m reach). Can't be interrupted |
+| Saltclaw Pincher | 200 | 13 | 0.85 s | 3 | The pirate cove's makrura, two to four together on the sand: lobster-men, squat on four splayed pointed legs under a great red-orange carapace spotted cream, a pale ridged belly, stalked eyes, horn-like antennae and a beard of feelers, two huge claws held low in front; crushes with both claws at once (1.7 m). Hitting it interrupts it |
+| Saltclaw Shellback | 290 | 17 | 1 s | 5 | The Saltclaws' old, heavy-shelled kind among the later camps: a dark slate shell with ochre rims and a row of horns round it, an ochre belly; slower, tougher, a longer crushing reach (1.9 m). Can't be interrupted |
 | Shoalback Snapjaw | 300 | 16 | 1 s | 5 | The pirate cove's snapjaw turtles, in twos and threes on the sand: blue and scaly under a tall yellow-green shell ringed by two pale ribbed rolls and raked with big spikes; a broad heavy head, an underslung jaw with two tusks, a lunging snap (1.9 m). Slow, and the shell shrugs off most knockback. Can't be interrupted |
 | Sandsting Scorpid | 230 | 15 | 0.95 s | 4 | The desert's scorpids, in twos to fours: lilac shell with dark spots, huge pincers, the sting whipping over its head (a 1.6 m reach). Can't be interrupted |
 | Shadeweb Widow | 200 | 14 | 1 s | 4 | The cave's spider: glossy blue-black, red marks on its back; a slow venomous lunge. Can't be interrupted |
