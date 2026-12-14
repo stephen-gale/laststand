@@ -10,11 +10,15 @@
 #     import sys; sys.path.insert(0, os.path.dirname(__file__)); from head import ground_head
 #     ground_head(rig)                 # every mesh skinned to or parented under the head bone
 #
-# Or on its own, to rebuild the Adventurers' characters the game uses straight from the pack:
+# Every such humanoid is also slimmed by the shared body (scripts/blender/body.py: slim_body(rig), called first).
+#
+# Or on its own, to rebuild the Adventurers' characters (slim body and shared head) the game uses straight from the pack:
 #     python scripts/blender/head.py <KayKit Adventurers dir> <out dir> [Knight Rogue ...]
 # writes <out>/<name>/<name>.glb for each (every clip kept; scripts/build-models.mjs picks the game's).
 import bpy, bmesh, math, os, sys
 from mathutils import Vector
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from body import slim_body
 
 # Every number that shapes the head, in the Knight's units (his head is about 1.1 across at the hair; the head bone's
 # root, the neck, is the origin; the face looks down -Y).
@@ -33,7 +37,8 @@ HEAD = dict(
     brow_tilt=0.02,     # ...their inner ends lower still (a level, stern look)
     nose=(0.95, 1.06, 1.0),  # the nose's width, length down the face and reach forward
     ear=0.8,            # the ears' size
-    scale=0.88,          # the whole head, about the neck
+    scale=0.50,          # the whole head, about the neck (sized for the slim body, scripts/blender/body.py)
+    lift=0.05,           # the head raised on its neck, so the smaller face clears the collar
 )
 
 
@@ -57,7 +62,7 @@ def warp(d, h=HEAD):
     front = ss(-0.15, -0.35, y)
     y2 -= h['chin'] * front * (1 - ss(0.06, 0.2, z)) * ss(0.0, 0.08, z)
     y2 -= h['brow'] * front * ss(0.34, 0.42, z) * (1 - ss(0.5, 0.6, z))
-    return Vector((x2, y2, z2)) * h['scale']
+    return Vector((x2, y2, z2)) * h['scale'] + Vector((0, 0, h['lift']))
 
 
 def components(bm):
@@ -142,6 +147,7 @@ def rebuild(adv, out, names):
         for pb in rig.pose.bones: pb.custom_shape = None
         widget = bpy.data.objects.get('Icosphere')  # (the importer's own bone widget)
         if widget: bpy.data.objects.remove(widget)
+        slim_body(rig)
         ground_head(rig)
         os.makedirs(f'{out}/{name.lower()}', exist_ok=True)
         bpy.ops.object.select_all(action='DESELECT')

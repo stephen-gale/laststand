@@ -112,6 +112,9 @@
   bone, and meshes parented to it) into one grounded, less chibi face; its numbers are the `HEAD` table at the top.
   Run on its own, it writes the Knight, Rogue, Rogue_Hooded and Mage to `mobs/` (the game's knight, rogue and mage are
   built from those); `harpy.py` and `naga.py` call it just before export. Every new humanoid build calls it last.
+- **`scripts/blender/body.py`** (2026-12-14): `slim_body(rig)` thins every humanoid's torso and limbs round their bones
+  (call it before `ground_head`). Those built this way are `SHAPED` in `src/ui/models.ts`: the game leaves their head
+  and width alone (no in-game head shrink) and only stretches them taller.
 
 ## Kobold (2026-12-14)
 - **The Kobold** (`scripts/blender/kobold.py`): KayKit's Rogue with her head, cape and weapons set aside; a rat's head

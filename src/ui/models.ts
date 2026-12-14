@@ -28,6 +28,9 @@ export function loadFolk(base: string): Promise<void> {
 /** Less chunky than the packs' own proportions: smaller heads, and bodies a little taller and slimmer. */
 export const PROPORTIONS = { head: 0.65, tall: 1.06, slim: 0.9 };
 const CHARACTERS: ModelKey[] = ['knight', 'rogue', 'minion', 'brute', 'archer', 'skelmage', 'harpy', 'harpycaster', 'nagacaster']; // (the naga has a reptile's head of his own, not one to rescale; his caster, a siren, has the Rogue's)
+// Those whose head and body are already shaped in Blender (the shared head and slim body, scripts/blender/head.py and
+// body.py): only stretched taller here, their head and width left as built, so the game shows what the renders show.
+const SHAPED: ModelKey[] = ['knight', 'rogue', 'harpy', 'harpycaster', 'nagacaster'];
 // the KayKit ones (the goblin is already slender)
 
 export async function loadModels(base: string, onProgress?: (done: number, total: number) => void) {
@@ -75,17 +78,17 @@ export function makeFigure(key: ModelKey, height?: number): Figure {
   // Scale to height and stand on the floor (measured on this copy, the same way the healer game does). Characters are
   // measured before their head is shrunk, so the body keeps its size rather than growing to fill the height, then
   // stretched a little taller and slimmer (PROPORTIONS): athletic, not chunky.
-  const shape = CHARACTERS.includes(key);
+  const shape = CHARACTERS.includes(key), shaped = SHAPED.includes(key);
   const want = height ?? HEIGHT[key];
   const root = new THREE.Group();
   if (want) {
     body.updateMatrixWorld(true); // (so a skinned mesh is measured posed by its bones: the FBX-converted vermin's skeletons carry a ×0.01 scale)
     const box = new THREE.Box3().setFromObject(body, true), tall = box.getSize(new THREE.Vector3()).y || 1;
-    const k = want / tall, ky = k * (shape ? PROPORTIONS.tall : 1), kxz = k * (shape ? PROPORTIONS.slim : 1);
+    const k = want / tall, ky = k * (shape ? PROPORTIONS.tall : 1), kxz = k * (shape && !shaped ? PROPORTIONS.slim : 1);
     body.scale.set(body.scale.x * kxz, body.scale.y * ky, body.scale.z * kxz);
     body.position.y = -box.min.y * ky;
   }
-  if (shape) body.traverse(o => { if ((o as THREE.Bone).isBone && /^head$/i.test(o.name)) o.scale.multiplyScalar(PROPORTIONS.head); });
+  if (shape && !shaped) body.traverse(o => { if ((o as THREE.Bone).isBone && /^head$/i.test(o.name)) o.scale.multiplyScalar(PROPORTIONS.head); });
   root.add(body);
   const mixer = new THREE.AnimationMixer(body);
   const actions: Record<string, THREE.AnimationAction> = {};

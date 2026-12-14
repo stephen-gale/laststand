@@ -683,7 +683,11 @@ for pb in rig.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0)
 
 tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Naga') and not o.hide_render)
 print('NAGA triangles', tris)
-# (No shared head: the naga's is a reptile's, built above, which ground_head would warp.)
+# (No shared head: the naga's is a reptile's, built above, which ground_head would warp.) The shared slim body
+# (scripts/blender/body.py), as every humanoid's: the torso and arms (the tail, on its own bones, is left as it is).
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from body import slim_body
+slim_body(rig, [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Naga') and not o.hide_render])
 
 bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/naga.blend')
 
