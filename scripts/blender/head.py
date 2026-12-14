@@ -1,8 +1,7 @@
 # The shared head: every humanoid on KayKit's rig (the Knight, the Archer, the Mage, and the mobs built from them in
 # Blender) has its head reshaped by this one function, so they all share a grounded, less chibi face in place of
 # KayKit's big round toddler's head: the cranium and hair brought down and in, the face made longer and narrower with
-# cheekbones that catch the light and a square jawline
-# down to a firm chin, the eyes narrowed to an almond under lower, sterner brows, a longer nose and
+# a jaw that tapers to a firm chin, the eyes narrowed to an almond under lower, sterner brows, a longer nose and
 # smaller ears. It's a warp of space round the head bone (not a new mesh), so each character keeps
 # its own hair, beard, hood or helmet, and anything worn on the head (the Knight's helmet, the Mage's hat, a naga's
 # crest) is warped the same way and still fits.
@@ -34,10 +33,6 @@ HEAD = dict(
     brow_tilt=0.02,     # ...their inner ends lower still (a level, stern look)
     nose=(0.95, 1.06, 1.0),  # the nose's width, length down the face and reach forward
     ear=0.8,            # the ears' size
-    cheekbone=(0.065, 0.04),  # the cheekbones (below the outer eye corners) pushed out and forward...
-    hollow=0.02,         # ...and the cheek under them drawn in, so they catch the light
-    jaw_angle=0.07,      # the corners of the jaw (below the ears) pushed out: a square jawline to the chin
-    under_jaw=0.82,      # the underside of the jaw drawn in toward the neck, so the jawline casts a shadow
     scale=0.88,          # the whole head, about the neck
 )
 
@@ -62,16 +57,6 @@ def warp(d, h=HEAD):
     front = ss(-0.15, -0.35, y)
     y2 -= h['chin'] * front * (1 - ss(0.06, 0.2, z)) * ss(0.0, 0.08, z)
     y2 -= h['brow'] * front * ss(0.34, 0.42, z) * (1 - ss(0.5, 0.6, z))
-    # Cheekbones and jawline: bumps on the sides of the face (not the back of the head, nor the middle of the face).
-    sgn = 1 if x >= 0 else -1
-    bump = lambda c, w: max(0.0, 1 - ((z - c) / w) ** 2)
-    side = ss(0.16, 0.3, abs(x)) * ss(-0.05, -0.2, y) * (1 - ss(0.39, 0.44, abs(x)))  # (not the hair hanging beside the face)
-    co, cf = h['cheekbone']
-    x2 += sgn * side * (co * bump(0.25, 0.08) - h['hollow'] * bump(0.15, 0.05))
-    y2 -= side * cf * bump(0.25, 0.08)
-    x2 += sgn * h['jaw_angle'] * ss(0.15, 0.28, abs(x)) * (1 - ss(0.39, 0.44, abs(x))) * ss(-0.32, -0.12, y) * (1 - ss(0.02, 0.12, y)) * bump(0.06, 0.08)
-    if z < 0.03:  # (the ring under the jaw, where the neck goes in)
-        x2 *= h['under_jaw']; y2 = y2 * h['under_jaw'] if y2 < 0 else y2
     return Vector((x2, y2, z2)) * h['scale']
 
 
