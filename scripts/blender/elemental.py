@@ -80,7 +80,7 @@ def build_fire():
     # The waist narrowing into the tail of flame.
     B(mb, V((0, -0.02, 0.8)), 0.17, 1.1, 0.9, 1.0)
     B(mb, V((0, -0.01, 0.66)), 0.12, 1.0, 0.95, 1.2)
-    K.tube(mb, V((0, 0, 0.58)), V((0, 0.06, 0.2)), 0.095, 0.03, 6)
+    K.tube(mb, V((0, 0, 0.58)), V((0, 0.05, 0.14)), 0.1, 0.022, 8)
     # Arms: thick, long, a heavy forearm and a big hand.
     for s in (1, -1):
         side, ua, la, le, ha, he = arm(s)
@@ -93,37 +93,37 @@ def build_fire():
     tree = K.surface([body])
 
     bits = Part('ember_bits')
-    # Flames: a few big licks off the crown, the shoulders and the back, rising and swept back, waving as they go.
-    def lick(t): return math.sin(math.pi * (0.12 + 0.88 * t)) ** 0.8 * (1 - t) ** 0.35
-    def flame(at_dir, origin, d, L, w, bone, curl=0.6, back=0.5, side=V((1, 0, 0)), twist=0.0):
-        loc, n = K.hit(tree, origin + at_dir * 2, -at_dir)
-        if loc is None: return
-        dd = (d + V((0, back, 0))).normalized(); u, _ = K.frame(dd)
-        K.tongue(bits, loc - n * w * 0.9, dd, L, w, K.FLAME, bone,
-                 bend=V((0, 1, 0.2)) + side * 0.5, bendk=curl, sides=10, rings=10, flat=0.5, g0=0.0, g1=1.0, profile=lick, twist=twist)
-        for f in (1, -1):  # side forks: a flame splits into tongues
-            df = (dd + u * 0.45 * f).normalized()
-            K.tongue(bits, loc - n * w * 0.9 + u * w * 0.5 * f, df, L * (0.62 if f > 0 else 0.5), w * 0.62, K.FLAME, bone,
-                     bend=V((0, 1, 0.2)) - u * f * 0.6, bendk=curl * 1.4, sides=8, rings=8, flat=0.5, g0=0.1, g1=1.0, profile=lick)
-    for x, L, w, by in ((0, 0.56, 0.17, 0.25), (-0.14, 0.4, 0.13, 0.4), (0.14, 0.42, 0.13, 0.35), (0.0, 0.36, 0.13, 0.55)):
-        flame(V((0, -0.2, 1)).normalized(), V((x, 0.02 + (0.12 if by > 0.5 else 0), 1.25)), V((x * 1.2, 0, 1)), L, w, 'head', back=by,
-              side=V((x * 4, 0, 0)), twist=1.2)
+    # Flames: a billowing crown of fire off the head, shoulders and back (Classic's fire elemental is wreathed, not
+    # spiked): soft columns of flame drawn as metaballs, rising and swaying, a pointed tongue at the top of each.
+    fm, fmo = K.family('ember_fire', 0.02)
+    tips = []
+    def column(root, H, r0, sway, ph, lean=0.08):
+        n = 7
+        for i in range(n):
+            t = i / (n - 1)
+            c = root + V((0, lean * t, H * t)) + sway * (math.sin(ph + t * math.pi * 1.4) * 0.06 * t)
+            K.blob(fm, c, r0 * (1 - 0.68 * t), 1.0, 0.85, 1.1)
+        tips.append((c, r0 * 0.5, sway, ph))
+    X = V((1, 0, 0))
+    for x, y, H, r0, ph in ((0, 0.06, 0.6, 0.12, 0.0), (-0.13, 0.08, 0.44, 0.1, 1.3), (0.13, 0.08, 0.5, 0.1, 2.4),
+                            (0.0, 0.18, 0.42, 0.1, 3.1)):
+        column(V((x, y, 1.24)), H, r0, X, ph)
     for s in (1, -1):
-        side = 'l' if s > 0 else 'r'
-        for dx, dy, L, w in ((0.02, -0.0, 0.5, 0.16), (0.15, 0.1, 0.36, 0.13)):
-            o = V(((0.42 + dx) * s, dy, 1.28))
-            flame(V((0.3 * s, 0, 1)).normalized(), o, V((0.5 * s, 0, 1)), L, w, f'upperarm.{side}' if dx > 0.05 else 'chest', back=0.35,
-                  side=V((s, 0, 0)), twist=0.8 * s)
-    for x, z, L in ((-0.16, 1.2, 0.3), (0.16, 1.2, 0.3)):
-        flame(V((0, 1, 0.6)).normalized(), V((x, 0.1, z)), V((x, 0.6, 1)), L, 0.13, 'chest', back=0.6)
-    # Wisps trailing off the tail.
-    for k in range(3):
-        a = 2 * math.pi * k / 3 + 0.5
-        zz = 0.5 - k * 0.07
-        loc, n = K.hit(tree, V((math.cos(a), math.sin(a), zz)), -V((math.cos(a), math.sin(a), 0)))
-        if loc is None: continue
-        K.tongue(bits, loc - n * 0.03, V((math.cos(a) * 0.3, math.sin(a) * 0.3, -1)).normalized(), 0.26, 0.05,
-                 K.FLAME, 'hips', bend=V((-math.sin(a), math.cos(a), 0)), bendk=1.2, sides=8, rings=8, flat=0.6, g0=0.3, g1=1.0, profile=lick)
+        column(V((0.4 * s, 0.03, 1.24)), 0.44, 0.11, X * s, 0.6 * s)
+        column(V((0.26 * s, 0.1, 1.27)), 0.34, 0.09, X * s, 2.0 + s)
+        column(V((0.52 * s, 0.06, 1.16)), 0.26, 0.08, X * s, 1.1)
+    for x in (-0.15, 0.15):
+        column(V((x, 0.22, 1.12)), 0.3, 0.09, X, 0.3 + x * 9, lean=0.16)
+    fire = K.to_mesh(fmo, 'ember_fire', voxel=0.018, ratio=0.18)
+    pa = fire.data.attributes['pid'].data; ga = fire.data.attributes['grad'].data
+    for i, v in enumerate(fire.data.vertices):
+        pa[i].value = FLAME; ga[i].value = max(0.0, min(1.0, (v.co.z - 1.22) / 0.6))
+    K.soft_weights(fire, ['head', 'chest', 'upperarm.l', 'upperarm.r'], t0={'upperarm.l': 0.3, 'upperarm.r': 0.3})
+    def lick(t): return math.sin(math.pi * (0.1 + 0.9 * t)) ** 0.7 * (1 - t) ** 0.5
+    for c, w, sway, ph in tips:  # the tongue at the top of each column, licking up and swaying
+        bone = min(['head', 'chest', 'upperarm.l', 'upperarm.r'], key=lambda nm: K.dist_seg(c, *K.seg(nm)))
+        K.tongue(bits, c - V((0, 0, w * 0.8)), V((0, 0.15, 1)) + sway * math.cos(ph) * 0.4, w * 6.0, w * 1.25, K.FLAME, bone,
+                 bend=-sway * math.cos(ph) + V((0, 0.4, 0)), bendk=1.2, sides=9, rings=9, flat=0.6, g0=0.75, g1=1.0, profile=lick)
     # Hands: four long claws of flame and a thumb, curling down toward the palm.
     for s in (1, -1):
         side, ua, la, le, ha, he = arm(s)
@@ -138,14 +138,12 @@ def build_fire():
         x0 = abs(la.x) + (abs(le.x) - abs(la.x)) * 0.42
         c = bracer(bits, s, x0, abs(le.x) - 0.01, 0.145)
         gem(bits, c + V((0, -0.165, 0.0)), V((0, -1, 0)), 0.05, f'lowerarm.{side}')
-    # Eyes: white-hot slits under the brow, slanted in a scowl.
+    # Eyes: small white-hot slits deep under the brow, slanted in a scowl.
     for s in (1, -1):
-        loc, n = K.hit(tree, V((0.085 * s, -1, 1.185)), V((0, 1, 0)))
-        rot = V((0, 0, 1)).rotation_difference(n) @ Quaternion(V((0, 0, 1)), math.radians(-18 * s))
-        K.ellipsoid(bits, loc + n * 0.002, (0.04, 0.018, 0.016), EYE, 'head', rot=Quaternion(V((0, 1, 0)), math.radians(-20 * s)), seg=10, rings=6, g=1.0)
+        loc, n = K.hit(tree, V((0.075 * s, -1, 1.18)), V((0, 1, 0)))
+        K.ellipsoid(bits, loc - n * 0.004, (0.03, 0.012, 0.01), EYE, 'head', rot=Quaternion(V((0, 1, 0)), math.radians(-24 * s)), seg=10, rings=6, g=1.0)
     bits = bits.build()
-    # The bits' bones are set per vertex by Part; soften the flames into their neighbours (body, shoulders).
-    parts = [body, bits]
+    parts = [body, fire, bits]
     paint = K.bake(parts, ao=True)
     col = paint_fire(paint)
     K.save_tex(col, f'{OUT}/ember_texture.png')
@@ -172,6 +170,7 @@ def paint_fire(P):
     body = mix(body, mix(body, yellow, 0.5), front * 0.25)
     tail = ss(0.7, 0.25, z)
     body = mix(body, mix(red, ember, ss(0.5, 0.25, z)), tail)
+    body = mix(body, rgb(40, 16, 10), ss(0.3, 0.15, z))  # (the tail's point smoulders out to smoke)
     # Streaks of flame rising through it (brushed upward), and the muscle read in deeper orange where it folds.
     body = body * (0.9 + 0.25 * (n2 - 0.5) * 2)[..., :1]
     body = mix(body, red, np.clip(1 - ao, 0, 1) * 0.9)
@@ -179,17 +178,19 @@ def paint_fire(P):
     fx = np.abs(x); face = (y < -0.12)
     brow = np.exp(-((z - 1.205 - fx * 0.32) / 0.02) ** 2) * ss(0.19, 0.03, fx) * face  # (a V: low over the nose)
     sock = np.exp(-((z - 1.185) / 0.03) ** 2 - ((fx - 0.085) / 0.055) ** 2) * face
-    mouth = np.exp(-((z - 1.085 + fx * fx * 3.5) / 0.011) ** 2) * ss(0.12, 0.05, fx) * face  # (turned down)
+    mcur = z - 1.075 + fx * fx * 4.0  # (a wide grimace, its corners turned down)
+    mouth = np.exp(-(mcur / 0.02) ** 2) * ss(0.15, 0.08, fx) * face
+    cheek = np.exp(-((z - 1.13 + (fx - 0.12) * 0.8) / 0.014) ** 2) * ss(0.06, 0.1, fx) * ss(0.2, 0.15, fx) * face
     # The muscle read in deep orange: the line between the pecs, under them, and the belly's furrows.
     mus = np.exp(-(fx / 0.014) ** 2) * ss(1.12, 1.0, z) * ss(0.75, 0.85, z) + np.exp(-((z - 0.97 + fx * 0.5) / 0.016) ** 2) * ss(0.3, 0.1, fx)
     mus += np.exp(-((z - 0.88) / 0.012) ** 2) * ss(0.1, 0.03, fx) * 0.6
     body = mix(body, rgb(214, 74, 14), np.clip(mus * (y < -0.05), 0, 1) * 0.4)
-    body = mix(body, rgb(150, 30, 6), np.clip(brow * 0.9 + sock * 0.8 + mouth * 0.9, 0, 1))
+    body = mix(body, rgb(150, 30, 6), np.clip(brow * 0.9 + sock * 0.45 + mouth + cheek * 0.35, 0, 1))
     # Flames: yellow at the root, orange, then red tips.
     fl = mix(yellow, orange, ss(0.0, 0.5, g)); fl = mix(fl, red, ss(0.5, 0.95, g))
     fl = fl * (0.92 + 0.2 * (n1 - 0.5))
     claw = mix(orange, red, ss(0.3, 1.0, g)); claw = mix(claw, yellow, ss(0.2, 0.0, g) * 0.6)
-    bro = mix(rgb(46, 30, 26), rgb(150, 96, 52), g); bro = mix(bro, rgb(186, 130, 70), np.clip(nrm[..., 2:3], 0, 1) * g * 0.6)
+    bro = mix(rgb(84, 46, 26), rgb(184, 118, 56), g); bro = mix(bro, rgb(226, 170, 96), np.clip(nrm[..., 2:3], 0, 1) * g * 0.6)
     bro = bro * (0.55 + 0.45 * ao)
     gm = rgb(255, 90, 40) * (0.8 + 0.4 * np.clip(nrm[..., 2:3] + 0.3, 0, 1))
     col = np.zeros(pos.shape, np.float32)
@@ -319,8 +320,8 @@ def build_air():
     B(mb, V((0, 0.02, 1.1)), 0.33, 1.4, 0.85, 0.85)
     B(mb, V((0, 0.0, 0.92)), 0.22, 1.15, 0.9, 0.95)
     B(mb, V((0, -0.02, 1.32)), 0.15, 1.0, 1.0, 1.05)   # the head under its hood
-    for k, (y, z, r) in enumerate(((0.0, 1.43, 0.13), (0.05, 1.53, 0.09), (0.12, 1.6, 0.06), (0.2, 1.63, 0.035))):
-        B(mb, V((0, y, z)), r, 1.0, 1.1, 1.0)          # the cowl drawn up to a point, swept back
+    for k, (y, z, r) in enumerate(((0.0, 1.43, 0.13), (0.03, 1.52, 0.09), (0.06, 1.59, 0.06), (0.09, 1.64, 0.035))):
+        B(mb, V((0, y, z)), r, 1.0, 1.1, 1.0)          # the cowl drawn up to a point
     B(mb, V((0, -0.2, 1.31)), 0.085, 1.2, 1.0, 1.15, neg=True)  # the hood's opening
     for s in (1, -1):
         B(mb, V((0.41 * s, 0.03, 1.17)), 0.21, 1.05, 1.0, 0.95)
@@ -332,7 +333,12 @@ def build_air():
         K.tube(mb, V((0.45 * s, 0.02, 1.15)), la, 0.13, 0.11, 5)
         K.tube(mb, la, le + V((0.02 * s, 0, 0)), 0.11, 0.13, 5)
         B(mb, le + V((0.08 * s, 0, -0.01)), 0.11, 1.1, 1.1, 0.85)
-    body = K.to_mesh(mbo, 'air_body', voxel=0.018, ratio=0.16)
+    body = K.to_mesh(mbo, 'air_body', voxel=0.018, ratio=0.22)
+    # Wind wound round it: shallow helical grooves pressed into the whole body (round the arms on the arms).
+    for v in body.data.vertices:
+        c = v.co
+        st = swirl(c.x, c.y, c.z)
+        v.co = c + v.normal * 0.014 * st
     K.soft_weights(body, SOFT_BONES, t0=T0)
     print('BODY tris', K.tris(body))
     tree = K.surface([body])
@@ -373,13 +379,22 @@ def build_air():
     # Streaks of wind wound round the chest and shoulders, the waist and down the vortex.
     for k in range(7):
         z0 = 0.9 + rr.uniform(0, 0.08); a0 = k * 2 * math.pi / 7  # (below the arms: a ray at their height would find them)
-        band(z0, z0 - 0.1, a0, 0.32, 0.15, TB, th=0.024)
+        band(z0, z0 - 0.1, a0, 0.32, 0.2, TB, th=0.016)
     for k in range(5):
         z0 = 0.84 - k * 0.04; a0 = k * 2 * math.pi / 5 + 0.5
-        band(z0, z0 - 0.18, a0, 0.6, 0.12, TB, th=0.022)
+        band(z0, z0 - 0.18, a0, 0.6, 0.17, TB, th=0.016)
     for k in range(5):
         z0 = 0.62 - k * 0.07; a0 = k * 2.3
-        band(z0, z0 - 0.14, a0, 0.75, 0.095 - k * 0.008, TB, lift_end=0.05, th=0.02)
+        band(z0, z0 - 0.14, a0, 0.75, 0.13 - k * 0.012, TB, lift_end=0.05, th=0.015)
+    # (Wisps of wind off the hood and shoulders were tried: they read as spines and knobs. The streaks carry the wind.)
+    def wisp(x, y, L, w, up=1.0, back=0.35, curl=1.3, tw=1.5):
+        loc, n = K.hit(tree, V((x, y, 3)), V((0, 0, -1)))
+        if loc is None: return
+        tang = V((-y - 0.05, x, 0)).normalized() if abs(x) + abs(y) > 0.02 else V((1, 0, 0))
+        d = (V((0, back, up)) + tang * 0.2 + V((x, 0, 0)) * 0.6).normalized()
+        bone = min(['head', 'chest', 'upperarm.l', 'upperarm.r'], key=lambda nm: K.dist_seg(loc, *K.seg(nm)))
+        K.tongue(bits, loc - n * 0.03, d, L, w, K.WIND, bone, bend=tang * 0.6 + V((0, 0.8, -0.5)), bendk=curl, sides=8, rings=10,
+                 flat=0.3, twist=tw, g0=0.0, g1=1.0, profile=lambda t: (0.55 + 0.45 * math.sin(math.pi * t)) * (1 - t) ** 0.7)
     # Clawed fists, dark iron bracers.
     for s in (1, -1):
         side, ua, la, le, ha, he = arm(s)
@@ -410,22 +425,35 @@ def build_air():
     K.export([obj], 'airelemental')
 
 
+def swirl(x, y, z):
+    """The wind's helical streaks, -1..1: round the vertical on the body, round each arm out along it."""
+    ax = abs(x)
+    a_body = math.atan2(y, x) * 3 - z * 20
+    a_arm = math.atan2(y, z - 1.15) * 2 - ax * 22
+    k = max(0.0, min(1.0, (ax - 0.4) / 0.12))
+    return math.sin(a_body) * (1 - k) + math.sin(a_arm) * k
+
+
 def paint_air(P):
     pid, g, pos, nrm, ao = P['pid'], P['grad'][..., None], P['pos'], P['nrm'], P['ao'][..., None]
     x, y, z = pos[..., 0:1], pos[..., 1:2], pos[..., 2:3]
-    dark, base, light, pale = rgb(58, 52, 56), rgb(122, 112, 110), rgb(190, 182, 174), rgb(226, 220, 210)
+    dark, base, light, pale = rgb(34, 38, 50), rgb(84, 92, 110), rgb(160, 170, 186), rgb(216, 222, 230)
     up = np.clip(nrm[..., 2:3], 0, 1)
     # Wind: streaks drawn round the body (noise stretched along the swirl), paler on top, darker inside the folds.
     ang = np.arctan2(y, x)
     st = fbm(np.concatenate([np.cos(ang) * 0.3, np.sin(ang) * 0.3, z * 6 + ang * 0.25], -1), 3.0, 3, 21)[..., None]
-    w = mix(dark, base, ss(0.25, 0.6, st)); w = mix(w, light, ss(0.55, 0.85, st) * 0.8)
+    ax = np.abs(x); k = np.clip((ax - 0.4) / 0.12, 0, 1)
+    sw = np.sin(ang * 3 - z * 20 + (st - 0.5) * 2.0) * (1 - k) + np.sin(np.arctan2(y, z - 1.15) * 2 - ax * 22 + (st - 0.5) * 2.0) * k
+    w = mix(dark, base, ss(-0.9, -0.3, sw) * 0.85 + 0.15); w = mix(w, light, ss(0.6, 0.95, sw) * 0.55)
+    w = mix(w, pale, ss(0.85, 1.0, sw) * ss(0.4, 0.7, st) * 0.6)
     w = mix(w, light, up * 0.3)
     w = w * (0.45 + 0.55 * ao)
     # The face: the hood's shadow.
     fx = np.abs(x)
     face = np.exp(-((z - 1.31) / 0.08) ** 2 - (fx / 0.1) ** 2) * (y < -0.1)
     w = mix(w, rgb(30, 22, 20), np.clip(face * 1.3, 0, 1) * 0.9)
-    rib = mix(base, pale, ss(0.0, 0.7, g)); rib = mix(rib, light, ss(0.85, 1.0, g) * 0.5)
+    rib = mix(dark, base, ss(0.0, 0.3, g)); rib = mix(rib, light, ss(0.3, 0.95, g) * 0.8)
+    rib = mix(rib, light, np.clip(nrm[..., 2:3], 0, 1) * 0.25)
     rib = rib * (0.6 + 0.4 * ao) * (0.9 + 0.2 * (fbm(pos, 9.0, 2, 22)[..., None] - 0.5))
     claw = mix(dark, rgb(110, 100, 98), ss(0.2, 1.0, g))
     iron = mix(rgb(40, 34, 32), rgb(120, 96, 70), g); iron = mix(iron, rgb(170, 140, 100), up * g * 0.5) * (0.55 + 0.45 * ao)

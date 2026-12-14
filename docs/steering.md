@@ -550,3 +550,8 @@
   air → `airelemental` (Sandgale Elemental, the desert, 2.5 m, Punch_A; the wind's streaks are `band`s: lens-section
   strips laid on helices over the body by raycasts (kept below the arms, which a ray at their height would hit)).
 - Brief and census: `mobs/elemental/reference-brief.md` on the models branch.
+- Rechecked against the census (Steve, 2026-12-14: "air and fire don't look quite right"): the fire's crown is now
+  billowing columns of flame (a second metaball mesh, each column topped by a tongue), not spikes radiating out; one
+  smoking tail point; small eye slits. The air is dark slate (Cyclonian, Thundering Exile), helical streaks pressed
+  into and painted over the whole body (`swirl`, round each arm on the arms). Wisps off its hood and shoulders were
+  tried and dropped: they read as spines.
