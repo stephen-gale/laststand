@@ -110,7 +110,7 @@ the band's bottom up to five above it.
   | Blackmane Fetishes | collect | 8 totem fetishes | the red canyons' Blackmane tauren (hornbreakers and spiritcallers) | 60% | 260 |
   | Quillback Quills | collect | 10 barbed quills | the red canyons' quillbacks (tuskers and earthcallers) | 60% | 260 |
   | Candle Stubs | collect | 10 candle stubs | the cave's kobolds (diggers and rockcallers) | 60% | 260 |
-  | Moonsilver Sigils | collect | 10 moonsilver sigils | Gloomwood's night elves (sentinels and fangcallers) | 55% | 260 |
+  | Moonsilver Sigils | collect | 10 moonsilver sigils | Moonwood's night elves (sentinels and fangcallers) | 55% | 260 |
   | Glowing Cogs | collect | 10 glowing cogs | the snowfields' leper gnomes (scrappers and sparkwrights) | 55% | 260 |
   | Gnoll Manes | collect | 10 mane tufts | Gloomwood's gnolls (scavengers, spirithowlers and maulers) | 55% | 260 |
   | Mushnub Caps | collect | 10 mushnub caps | the cave's mushnubs (either kind) | 60% | 260 |
@@ -149,6 +149,7 @@ the band's bottom up to five above it.
   | Drums in the Jungle | slay | slay 10 tribesmen | the jungle's tribesmen | every kill | 200 |
   | Clever Girls | slay | slay 12 velociraptors | the jungle's velociraptors | every kill | 200 |
   | Back to the Deep | slay | lay 10 drowned to rest | the pirate cove's drowned sailors and headless gunners | every kill | 200 |
+  | Break the Watch | slay | slay 12 night elves | Moonwood's night elves (sentinels and fangcallers) | every kill | 200 |
   | Clip Their Wings | slay | slay 12 harpies | the red canyons' harpies (raiders and stormcallers) | every kill | 200 |
   | Ogre Hunt | slay | slay 2 ogres | the forest's ogres (bruisers and twinmages) | every kill | 200 |
   | The Chieftain | boss | defeat him in his lair | the forest's ruins | — | 320 |
@@ -160,6 +161,7 @@ the band's bottom up to five above it.
   | The Ember Wyrm | boss | defeat him in his lair | the dragon peaks' far quarter | — | 320 |
   | The Hollow Hag | boss | defeat her in her lair | the haunted woods' far quarter | — | 320 |
   | Captain Redgale | boss | defeat him in his lair (by his hoard) | the pirate cove's far quarter | — | 320 |
+  | The Night Warden | boss | defeat her in her lair | Moonwood's far quarter | — | 320 |
   | The Storm Matriarch | boss | defeat her in her lair | the red canyons' far quarter | — | 320 |
   | Old Thunderhoof | boss | defeat him in his lair | the wild plains' far quarter | — | 320 |
   | The Witch Doctor | boss | defeat him in his lair | the jungle's far room | — | 320 |
@@ -183,6 +185,7 @@ the band's bottom up to five above it.
   | The swamp | The Bog Tyrant | two mire snakes | a long, narrow lunge (3.6 m) |
   | The desert | The Sand Reaver | two thornhulks | quick: short wind-ups and lighter hits, coming often |
   | The snowfields | The Rime Fiend | two yetis | the toughest: a wide, crushing blow |
+  | Moonwood | The Night Warden | two Nightwood Sentinels | the sentinels' captain, a sentinel grown huge: a long, sweeping glaive slash (3.2 m, a broad arc) |
 - **A quest handed in** gives its XP (by its level, as below) and a **reward**: an item flung from its giver,
   landing out of your reach so you see it fall, its colour showing what it is: a **blue
   10%** of the time, else a green (two-handed weapons only drop from level 10, when you can use them). Walk over it to pick it up, or it comes to you by itself 1.6 s after it lands, so
@@ -215,7 +218,7 @@ the band's bottom up to five above it.
   changed only by New town), and the zones out in the wild, **laid out afresh every time you fly there** (a new
   seed from the run's random numbers; a few tried, for one with enough of the mobs each quest taken for it wants):
   **Gloomwood** (the forest) and a zone for each biome: the wild plains, cave, swamp, crypt, desert, haunted woods,
-  jungle, snowfields, dragon peaks, pirate cove and red canyons (a new zone goes on the end of `ZONES`). Each is the same size:
+  jungle, snowfields, dragon peaks, pirate cove, red canyons and Moonwood (a new zone goes on the end of `ZONES`). Each is the same size:
   **7 × 6 chunks** of 64 m (448 × 384 m). **Only the zone you're in is laid out in the view and drawn**; which zones
   have enough of a quest's mobs is judged from a layout of each from the town's seed (camps only, no scenery).
 - **The flight master**: one in your city, where you start (a gold **wing** over his head, a flag of the town's
@@ -283,7 +286,7 @@ the band's bottom up to five above it.
   the chunk is from the start along the paths: goblins, Redmask cutthroats, gnoll scavengers, foxes, wolves and stags near
   the start (goblin crews of prospectors, a fireslinger among the bigger ones), then goblin bruisers with their crews, Redmask gangs with a firebrand, orc warbands (orc grunts and a doomcaller, with the wolves they keep) and gnoll packs with a spirithowler, then
   ogres (an ogre bruiser takes the place of two goblin bruisers, an ogre twinmage with him in one camp) and gnoll packs led by a mauler; from the second tier on, Mossjaw
-  troll war bands (headhunters and axe throwers) and Nightwood night elf bands (sentinels with a fangcaller or two).
+  troll war bands (headhunters and axe throwers).
   Wild beasts keep to their own packs (wolf packs, stag herds, foxes), never mixed in with goblins or bandits. Shrines go in four forest chunks
   without a landmark, by the node, on the side away from its camps.
 - **Landmarks:** four forest chunks (not the town's or the ruins') each have one, a kind to each, as one of their
@@ -379,6 +382,15 @@ the band's bottom up to five above it.
   with a stormcaller or two among them, more and bigger further in). Its boss is **the Storm Matriarch**, the harpies'
   queen (for now the stormcaller drawn 3.9 m tall), hurling lightning, two harpy raiders rising with her. Its music is
   the desert's for now.
+- **Moonwood** (`moonwood`; open ground; Steve, 2026-12-14: a zone of its own for the night elves, after WoW's
+  Ashenvale and Darkshore): forever night under a big moon, a blue-violet haze and silver moonlight over blue-green
+  grass. **Groves** of great trees in violet and teal leaf (oaks, willows, pines: `mw_*` scenery, the Ultimate Nature
+  trees recoloured by the view) stand all through it, glades and paths winding between them (none within 20 m of the
+  flight point; whatever a grove would cut off is grove too); pale-glowing mushrooms and flowers, and the white stone
+  of old elven ruins (columns, carved pillars, broken walls). **Night elves**: Nightwood sentinel patrols, fangcaller
+  circles and war bands of both, more and bigger further in. Its boss is **the Night Warden**, the sentinels' captain
+  (for now the sentinel drawn 3.8 m tall), two sentinels rising with her. Its music is the haunted woods' for now.
+  Meant to hold the other Ashenvale folk later (furbolgs, satyrs, dryads, nightsabers, Highborne ghosts).
 - **The jungle** (rooms and tunnels, as the cave): a mossy floor in a steamy green shade, walled by palms, bamboo,
   willows and bushes, with flowers, ferns, mushrooms, vines, skull totems and pots, and torches. Tribesmen's war
   parties, Vinefang troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses; and **dinosaurs** (Quaternius's animated dinosaurs): herds of
@@ -785,7 +797,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Gnoll Scavenger | 110 | 10 | 0.85 s | 2 | The forest's: hunched hyena-men with a crude cleaver, in packs of their own; an overhead chop (1.5 m). Hitting it interrupts it |
 | Gnoll Spirithowler | 95 | 13 | 1 s | 3 | The gnolls' shamans, in the later packs: hooded and feathered, keep about 9 m back and call down bolts of lightning. Hitting it interrupts it |
 | Gnoll Mauler | 280 | 19 | 1.15 s | 5 | The gnolls' brutes, leading the later packs: bigger, in spiked iron, a two-handed maul brought down hard (2 m). Can't be interrupted |
-| Nightwood Sentinel | 150 | 12 | 0.85 s | 4 | The forest's night elves, in bands of their own from the second tier on: tall and quick, silver-plated, a crescent glaive swept down across (1.8 m). Hitting it interrupts it |
+| Nightwood Sentinel | 150 | 12 | 0.85 s | 4 | Moonwood's night elves, in patrols and war bands: tall and quick, silver-plated, a crescent glaive swept down across (1.8 m). Hitting it interrupts it |
 | Nightwood Fangcaller | 110 | 14 | 1 s | 4 | The night elves' druids, of a serpent cult, with the sentinels: keep about 9 m back and call down bolts of lightning. Hitting it interrupts it |
 | Stag | 190 | 15 | 1.05 s | 4 | The forest's wild beasts, in herds of their own: fast, a hard antler charge. Can't be interrupted |
 | Fox | 50 | 4 | 0.6 s | 1 | The forest's: quick and weak, in skulks of their own near the start. Hitting it interrupts it |
@@ -848,6 +860,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Naga Tidewarden | 150 | 12 | 0.95 s | 3 | The pirate cove's: serpent-folk on coiled tails, in twos to fours out in the shallows, a long trident thrust (1.9 m). Hitting it interrupts it |
 | Sea Tentacle | 300 | 18 | 1.15 s | 4 | The pirate cove's: rooted in the shallows (never moves, can't be pushed or knocked back; you go to it), a long, sweeping slap (3.4 m). Sinks back under when it dies. Can't be interrupted |
 | Captain Redgale | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |
+| The Night Warden | 1250 | 27 | 1.05 s | 60 | Moonwood's boss: the sentinels' captain, a sentinel drawn 3.8 m tall, a long sweeping glaive slash (3.2 m); two sentinels rise with her. Can't be interrupted |
 | The Storm Matriarch | 1150 | 24 | 1 s | 60 | The red canyons' boss: the harpies' queen, keeping her distance and hurling lightning; two harpy raiders rise with her. Can't be interrupted |
 | The Ember Wyrm | 1550 | 36 | 1.6 s | 60 | The dragon peaks' boss: the hardest hitter, a huge, wide bite. Can't be interrupted |
 | The Hollow Hag | 1050 | 20 | 0.9 s | 60 | The haunted woods' boss: keeps about 8 m away and throws fire quickly. Can't be interrupted |

@@ -91,7 +91,7 @@ export const SHRINE_COLOUR: Record<ShrineKind, number> = { power: 0xff4030, fren
  *  too. The skeletons hold weapons built into their models; the archer is given his crossbow. */
 export function enemyFigure(type: EnemyType): Figure {
   const fig = type === 'chieftain' ? makeFigure('brute', 3.6) : type === 'guard' ? makeFigure('brute', 2.8)
-    : type === 'lich' ? makeFigure('skelmage', 4.2) : type === 'wyrm' ? makeFigure('wyrm', 8.0) : type === 'hag' ? makeFigure('witch', 3.6) : type === 'thunderhoof' ? makeFigure('bull', 3.4) : type === 'witchdoctor' ? makeFigure('tribal', 3.6) : type === 'matriarch' ? makeFigure('harpycaster', 3.9) : isBoss(type) ? makeFigure(type as ModelKey, 3.6) : makeFigure(type as ModelKey);
+    : type === 'lich' ? makeFigure('skelmage', 4.2) : type === 'wyrm' ? makeFigure('wyrm', 8.0) : type === 'hag' ? makeFigure('witch', 3.6) : type === 'thunderhoof' ? makeFigure('bull', 3.4) : type === 'witchdoctor' ? makeFigure('tribal', 3.6) : type === 'matriarch' ? makeFigure('harpycaster', 3.9) : type === 'nightwarden' ? makeFigure('nightelf', 3.8) : isBoss(type) ? makeFigure(type as ModelKey, 3.6) : makeFigure(type as ModelKey);
   if (type === 'raider') attach(fig, 'Fist.R', makeProp('axe'));
   if (type === 'archer') attach(fig, 'handslot.r', makeProp('crossbow'));
   return fig;
@@ -178,6 +178,7 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   tideseer: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.1 },
   kobold: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.15 },
   harpycaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  nightwarden: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.6 },
   matriarch: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.55 },
   drakonidcaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
   ironguard: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.2 },
@@ -1101,6 +1102,7 @@ export class View {
     plains: [0xb4c8b0, 54, 118, 1.5, 0xf0f4ff, 3.0, 0xfff0c8], // wide open, a bright sun and a soft haze
     jungle: [0x24382a, 42, 94, 1.5, 0xd0ecc0, 2.0, 0xf8f0c8], // a green, steamy shade
     cove: [0xa8d4e0, 54, 118, 1.6, 0xf0f8ff, 3.0, 0xfff2d8], // a bright tropical sun, a pale sea haze
+    moonwood: [0x2c3058, 44, 98, 1.8, 0xc8c4ff, 1.9, 0xd8e0ff], // night under a big moon: a blue-violet haze, silver moonlight
     savanna: [0xc89068, 54, 118, 1.45, 0xffe8d0, 3.0, 0xffd0a0], // a hot, low sun and a dusty red haze
   };
   private lightKey = '';
@@ -1289,7 +1291,7 @@ export class View {
     if (c.kind === 'swamp') { this.buildSwamp(c); return; }
     if (c.kind === 'desert') { this.buildDesert(c, torch); return; }
     if (c.kind === 'snow') { this.buildSnow(c, torch); return; }
-    if (c.kind === 'peaks' || c.kind === 'haunted' || c.kind === 'plains' || c.kind === 'jungle' || c.kind === 'cove' || c.kind === 'savanna') { this.buildWild(c, torch); return; }
+    if (c.kind === 'peaks' || c.kind === 'haunted' || c.kind === 'plains' || c.kind === 'jungle' || c.kind === 'cove' || c.kind === 'savanna' || c.kind === 'moonwood') { this.buildWild(c, torch); return; }
     for (const t of c.torches) torch(t.x, t.z);
     // The settlement where you land (round the start): a soft glow over its yard and a torch inside each corner of its walls.
     { const d = pool(15, 0xffd8a8, 0.16); d.position.set(c.start.x, 0.05, c.start.z); this.caveBits.add(d); }

@@ -81,12 +81,12 @@ export interface Zone {
  *  plains and the jungle): each fills a 2 × 2 block of chunks, walled in, with two
  *  mouths on its edges where it meets the forest (`entrance` the one nearer the start). A trail leaves the forest's
  *  paths for each mouth, and a passage carries on from it to the rooms inside, joined by tunnels. */
-export type DungeonKind = 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'savanna';
+export type DungeonKind = 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'savanna' | 'moonwood';
 /** The zones: the forest (Gloomwood, with the town) and each biome, in the order the flight master lists them. */
 export type WildKind = 'forest' | DungeonKind;
 export type ZoneKind = WildKind | 'town';
 /** The zones out in the wild (the town's flight master lists these). */
-export const ZONES: WildKind[] = ['forest', 'plains', 'cave', 'swamp', 'crypt', 'desert', 'haunted', 'jungle', 'snow', 'peaks', 'cove', 'savanna']; // (a new zone goes on the end: each zone's seed comes from its place here)
+export const ZONES: WildKind[] = ['forest', 'plains', 'cave', 'swamp', 'crypt', 'desert', 'haunted', 'jungle', 'snow', 'peaks', 'cove', 'savanna', 'moonwood']; // (a new zone goes on the end: each zone's seed comes from its place here)
 /** A zone's seed is the run's seed plus its place in ZONES times this (the run's seeds stay under it), so everything
  *  that takes a world seed (scenery, collisions, the view) works on whichever zone you're in. */
 export const ZONE_STRIDE = 1 << 24;
@@ -96,7 +96,7 @@ const KINDS: ZoneKind[] = [...ZONES, 'town']; // (every zone, for their seeds)
 /** A seed's own part (under ZONE_STRIDE), whichever zone it's for. */
 export const runSeed = (seed: number) => (seed >= ZONE_STRIDE ? seed % ZONE_STRIDE : seed);
 /** The areas laid out as open ground (as the forest is) rather than rooms and tunnels. */
-export const OPEN_KINDS: DungeonKind[] = ['desert', 'peaks', 'haunted', 'plains', 'cove', 'savanna'];
+export const OPEN_KINDS: DungeonKind[] = ['desert', 'peaks', 'haunted', 'plains', 'cove', 'savanna', 'moonwood'];
 export interface Cave {
   kind: DungeonKind; name: string;
   box: Box; // its cells
@@ -130,14 +130,14 @@ const KEEP_ZONES = 4;
 let lastSeed = -1, lastZone: Zone | null = null;
 
 /** What camps hold, by how far along the zone they are (0 near the start, 1 by the ruins). The forest has its goblins,
- *  Redmask outlaws (cutthroats, and firebrands with them from the second tier on), goblin crews (prospectors, a fireslinger among the bigger ones, bruisers) and ogres; gnoll packs (scavengers, then spirithowlers and maulers with them); orc warbands (grunts and a doomcaller) with the wolves they keep; Mossjaw troll war bands (headhunters and axe throwers) from the second tier on; Nightwood night elf bands (sentinels, a fangcaller or two) from the second tier on; and its wild beasts on their own
+ *  Redmask outlaws (cutthroats, and firebrands with them from the second tier on), goblin crews (prospectors, a fireslinger among the bigger ones, bruisers) and ogres; gnoll packs (scavengers, then spirithowlers and maulers with them); orc warbands (grunts and a doomcaller) with the wolves they keep; Mossjaw troll war bands (headhunters and axe throwers) from the second tier on; and its wild beasts on their own
  *  (wolf packs, stag herds, foxes), never mixed in with the goblins. */
 // (Redmask cutthroats in gangs, a firebrand or two with them later; an ogre counts as two goblin bruisers; a twinmage joins the ogres in the last tier.)
 const TIERS: EnemyType[][][] = [
   [['goblin', 'goblin', 'goblin'], ['fox', 'fox', 'fox'], ['wolf', 'wolf', 'wolf'], ['woodbandit', 'woodbandit', 'woodbandit'], ['stag', 'stag'], ['gnoll', 'gnoll', 'gnoll']],
-  [['wolf', 'wolf', 'wolf'], ['goblin', 'goblin', 'goblin', 'goblincaster'], ['hobgoblin', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'banditmage'], ['orc', 'orccaster', 'wolf'], ['stag', 'stag', 'fox'], ['gnoll', 'gnoll', 'gnoll', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttrollaxe'], ['nightelf', 'nightelf', 'nightelfdruid']],
-  [['hobgoblin', 'goblin', 'goblin', 'goblin'], ['goblin', 'goblin', 'goblin', 'goblin', 'goblincaster'], ['ogre', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'banditmage'], ['wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orccaster', 'wolf'], ['stag', 'stag', 'stag'], ['gnollbrute', 'gnoll', 'gnoll', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe'], ['nightelf', 'nightelf', 'nightelf', 'nightelfdruid']],
-  [['hobgoblin', 'hobgoblin', 'goblin', 'goblincaster'], ['ogre', 'goblin', 'goblin', 'goblin'], ['ogre', 'ogremage'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'banditmage', 'banditmage'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orc', 'orccaster', 'wolf'], ['stag', 'stag', 'stag', 'wolf', 'wolf'], ['gnollbrute', 'gnoll', 'gnoll', 'gnoll', 'gnollmystic', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe'], ['nightelf', 'nightelf', 'nightelf', 'nightelfdruid', 'nightelfdruid']],
+  [['wolf', 'wolf', 'wolf'], ['goblin', 'goblin', 'goblin', 'goblincaster'], ['hobgoblin', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'banditmage'], ['orc', 'orccaster', 'wolf'], ['stag', 'stag', 'fox'], ['gnoll', 'gnoll', 'gnoll', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttrollaxe']],
+  [['hobgoblin', 'goblin', 'goblin', 'goblin'], ['goblin', 'goblin', 'goblin', 'goblin', 'goblincaster'], ['ogre', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'banditmage'], ['wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orccaster', 'wolf'], ['stag', 'stag', 'stag'], ['gnollbrute', 'gnoll', 'gnoll', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe']],
+  [['hobgoblin', 'hobgoblin', 'goblin', 'goblincaster'], ['ogre', 'goblin', 'goblin', 'goblin'], ['ogre', 'ogremage'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'banditmage', 'banditmage'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orc', 'orccaster', 'wolf'], ['stag', 'stag', 'stag', 'wolf', 'wolf'], ['gnollbrute', 'gnoll', 'gnoll', 'gnoll', 'gnollmystic', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe']],
 ];
 // The landmarks' camps: the mill's Redmask outlaws, the tower's ogres (and the goblins that serve them), the farmstead's
 // squatters (goblins, then an orc warband), and the wolves that den in the stones.
@@ -277,6 +277,15 @@ const SAVANNA_TIERS: EnemyType[][][] = [
   [['raptor', 'raptor', 'raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'quilboar', 'earthcaller', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpy', 'harpycaster', 'harpycaster'], ['harpycaster', 'harpycaster', 'harpy', 'harpy', 'harpy'], ['tauren', 'tauren', 'tauren', 'taurencaster', 'taurencaster']],
 ];
 
+// Moonwood (Steve, 2026-12-14: a zone of its own for the night elves, after WoW's Ashenvale and Darkshore): Nightwood
+// sentinel patrols, fangcaller circles, and war bands of both, more and bigger further in.
+const MOONWOOD_TIERS: EnemyType[][][] = [
+  [['nightelf', 'nightelf'], ['nightelf', 'nightelf', 'nightelfdruid'], ['nightelfdruid', 'nightelfdruid']],
+  [['nightelf', 'nightelf', 'nightelf'], ['nightelf', 'nightelf', 'nightelfdruid'], ['nightelfdruid', 'nightelfdruid', 'nightelf']],
+  [['nightelf', 'nightelf', 'nightelf', 'nightelfdruid'], ['nightelf', 'nightelf', 'nightelf', 'nightelf'], ['nightelfdruid', 'nightelfdruid', 'nightelfdruid', 'nightelf']],
+  [['nightelf', 'nightelf', 'nightelf', 'nightelfdruid', 'nightelfdruid'], ['nightelf', 'nightelf', 'nightelf', 'nightelf', 'nightelf'], ['nightelfdruid', 'nightelfdruid', 'nightelfdruid', 'nightelf', 'nightelf']],
+];
+
 // The pirate cove: corsair crews and finback gangs (a reef brute leading the later ones), the drowned (sailors and
 // headless gunners), and sea tentacles and naga (tidewardens, their tidecallers among them) in the shallows (their camps are moved into the water: coveDressing).
 const COVE_TIERS: EnemyType[][][] = [
@@ -347,7 +356,7 @@ function layCave(r: () => number, kind: DungeonKind, box: Box, land: { cx: numbe
   for (const k of [...open].sort()) {
     const [cx, cz] = k.split(',').map(Number);
     const walls = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dz]) => !open.has(key(cx + dx, cz + dz)) && cellInBox(box, cx + dx, cz + dz));
-    if (walls.length && r() < 0.3 && !['desert', 'snow', 'peaks', 'plains', 'cove', 'savanna'].includes(kind)) { // (the desert, snowfields, peaks, plains, cove and savanna are light enough: no torches)
+    if (walls.length && r() < 0.3 && !['desert', 'snow', 'peaks', 'plains', 'cove', 'savanna', 'moonwood'].includes(kind)) { // (the desert, snowfields, peaks, plains, cove and savanna are light enough: no torches)
       const [dx, dz] = walls[0];
       torches.push({ x: (cx + 0.5 + dx * 0.38) * CELL, z: (cz + 0.5 + dz * 0.38) * CELL });
     }
@@ -411,6 +420,23 @@ function layCave(r: () => number, kind: DungeonKind, box: Box, land: { cx: numbe
       }
     }
     // (Lone cells of grass shut in by rock, and slivers one cell wide, filled in: a canyon is two cells wide at least.)
+    for (const k of [...open]) { const [cx, cz] = k.split(',').map(Number); if ((!open.has(key(cx - 1, cz)) && !open.has(key(cx + 1, cz))) || (!open.has(key(cx, cz - 1)) && !open.has(key(cx, cz + 1)))) open.delete(k); }
+    const seen = reach(open, inner[0]);
+    for (const k of [...open]) if (!seen.has(k)) open.delete(k);
+  }
+  // Moonwood's groves: stands of great violet trees all through it, the glades and paths winding between them, none
+  // within 20 m of the flight point; whatever they'd cut off is grove too. (Solid cells: their scenery packs them with
+  // trees.)
+  if (kind === 'moonwood') {
+    const cells = [...open].sort();
+    for (let n = 0; n < Math.round(5.5 * nW * nH); n++) {
+      let [cx, cz] = cells[Math.floor(r() * cells.length)].split(',').map(Number);
+      for (let k = 0, size = 4 + Math.floor(r() * 12); k < size; k++) {
+        const c = { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL };
+        if (open.has(key(cx, cz)) && inner.every(q => Math.hypot(q.x - c.x, q.z - c.z) > 20)) open.delete(key(cx, cz));
+        const [dx, dz] = DIRS[Math.floor(r() * 4)]; cx += dx; cz += dz;
+      }
+    }
     for (const k of [...open]) { const [cx, cz] = k.split(',').map(Number); if ((!open.has(key(cx - 1, cz)) && !open.has(key(cx + 1, cz))) || (!open.has(key(cx, cz - 1)) && !open.has(key(cx, cz + 1)))) open.delete(k); }
     const seen = reach(open, inner[0]);
     for (const k of [...open]) if (!seen.has(k)) open.delete(k);
@@ -520,7 +546,7 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
   const box: Box = { cx0: -WORLD.hw / CELL, cx1: WORLD.hw / CELL - 1, cz0: -WORLD.hh / CELL, cz1: WORLD.hh / CELL - 1 };
   const land = { cx: Math.floor((box.cx0 + box.cx1) / 2) + Math.floor((r() - 0.5) * 2 * CC), cz: box.cz1 - 5 };
   const laid = layCave(r, kind, box, land), cave = laid.cave;
-  const list = { cave: MINE_TIERS, crypt: CRYPT_TIERS, swamp: SWAMP_TIERS, desert: DESERT_TIERS, snow: SNOW_TIERS, peaks: PEAKS_TIERS, haunted: HAUNTED_TIERS, plains: PLAINS_TIERS, jungle: JUNGLE_TIERS, cove: COVE_TIERS, savanna: SAVANNA_TIERS }[kind];
+  const list = { cave: MINE_TIERS, crypt: CRYPT_TIERS, swamp: SWAMP_TIERS, desert: DESERT_TIERS, snow: SNOW_TIERS, peaks: PEAKS_TIERS, haunted: HAUNTED_TIERS, plains: PLAINS_TIERS, jungle: JUNGLE_TIERS, cove: COVE_TIERS, savanna: SAVANNA_TIERS, moonwood: MOONWOOD_TIERS }[kind];
   // Harder the further you walk from the flight point: four tiers over the walk to the furthest camp.
   const dist = walkDist(cave.open, cave.start), far = (p: Vec) => dist.get(`${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`) ?? 0;
   const most = Math.max(1, ...laid.camps.map(far));
@@ -1043,7 +1069,7 @@ function caveProps(z: Zone, cx: number, cz: number, rnd: () => number): Prop[] {
   if (dg.kind === 'swamp') return swampProps(dg, cx, cz, rnd);
   if (dg.kind === 'desert') return desertProps(dg, cx, cz, rnd);
   if (dg.kind === 'snow') return snowProps(dg, cx, cz, rnd);
-  if (dg.kind === 'peaks' || dg.kind === 'haunted' || dg.kind === 'plains' || dg.kind === 'jungle' || dg.kind === 'cove' || dg.kind === 'savanna') return wildProps(dg, cx, cz, rnd);
+  if (dg.kind === 'peaks' || dg.kind === 'haunted' || dg.kind === 'plains' || dg.kind === 'jungle' || dg.kind === 'cove' || dg.kind === 'savanna' || dg.kind === 'moonwood') return wildProps(dg, cx, cz, rnd);
   const out: Prop[] = [], open = dg.open, has = (i: number, j: number) => open.has(`${i},${j}`);
   if (!has(cx, cz)) {
     let near = false;
@@ -1238,8 +1264,10 @@ function snowProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
  *  - The pirate cove: palms, rocks and sea cliffs for walls; big bones and skull heaps to walk round; barrels, chests,
  *    buckets, bombs, cannonballs, anchors, skulls and small rocks on the sand.
  *  - The red canyons (`savanna`): red sandstone (`sv_*`: the KayKit rocks and Pirate Kit cliffs drawn in the canyons' reds
- *    by the view) for its walls, mesas and crags; little grows: the odd thorny dead tree or lone acacia, dry tufts, pebbles, bones. */
-const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'savanna', { low: [string, number][]; side: [string, number][]; tall: [string, number][]; solid: [string, number][]; dress: [string, number][]; dressing: number }> = {
+ *    by the view) for its walls, mesas and crags; little grows: the odd thorny dead tree or lone acacia, dry tufts, pebbles, bones.
+ *  - Moonwood: great oaks, willows and pines in violet and teal leaf (`mw_*`, recoloured by the view), blue-green grass,
+ *    pale-glowing mushrooms and flowers, and the white stone of old elven ruins (columns, pillars, broken walls). */
+const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'savanna' | 'moonwood', { low: [string, number][]; side: [string, number][]; tall: [string, number][]; solid: [string, number][]; dress: [string, number][]; dressing: number }> = {
   peaks: {
     low: [['rock_a', 1.6], ['rock_c', 1.5], ['rock_e', 1.6], ['f_rock_3_a', 0.9]], side: [['rock_a', 3.2], ['rock_b', 3.4], ['rock_d', 3.2]],
     tall: [['rock_a', 5.5], ['rock_b', 6], ['rock_c', 6], ['rock_d', 5.5], ['mountain', 2.4]], solid: [['rock_b', 3.6], ['rock_d', 3.4], ['un_dead_1', 2]],
@@ -1270,6 +1298,11 @@ const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'savanna
     tall: [['sv_cliff_2', 1.0], ['sv_cliff_3', 1.0], ['sv_cliff_4', 1.0], ['sv_rock_c', 6.5], ['sv_rock_b', 6]], solid: [['sv_rock_d', 3.2], ['sv_rock_b', 2.8], ['sv_thorn', 2], ['sv_dead', 1.6], ['sv_acacia', 1.9]],
     dress: [['sv_pebble', FOREST * 1.6], ['sv_pebble', FOREST * 1.3], ['sv_rock_e', 0.7], ['sv_tuft', FOREST * 1.2], ['sv_grass_b', 1.8], ['hw_bone_a', HW], ['hw_ribcage', HW * 1.2], ['hw_skull', HW]], dressing: 0.3,
   },
+  moonwood: {
+    low: [['mw_bush', FOREST * 1.6], ['mw_rock', 1.6], ['mw_bush_b', FOREST * 1.6]], side: [['mw_oak_2', 2.2], ['mw_willow', 2.2], ['mw_rock', 3]],
+    tall: [['mw_oak_1', 2.8], ['mw_oak_3', 2.8], ['mw_oak_4', 2.6], ['mw_willow', 2.6], ['mw_pine', 2.6]], solid: [['mw_oak_5', 2.4], ['mw_column', 1.4], ['mw_pillar', 1.3]],
+    dress: [['mw_grass', FOREST * 1.3], ['mw_grass', FOREST * 1.1], ['mw_mush', 3], ['mw_mush_b', 3], ['mw_flower', 3], ['mw_ruin_wall', 0.5], ['mw_column', 1.0], ['mw_mush', 2.4], ['mw_rock', 0.8]], dressing: 0.45,
+  },
 };
 function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] {
   const W = WILD[dg.kind as keyof typeof WILD], out: Prop[] = [], has = (i: number, j: number) => dg.open.has(`${i},${j}`);
@@ -1278,6 +1311,11 @@ function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
   if (dg.lava.has(`${cx},${cz}`) || dg.built.has(`${cx},${cz}`)) return out; // (the lava's own, and the cove's sea: drawn by the view; a shack's cell: its own)
   if (!has(cx, cz)) {
     const near = [-1, 0, 1].some(i => [-1, 0, 1].some(j => has(cx + i, cz + j)));
+    if (!near && dg.kind === 'moonwood' && cellInBox(dg.box, cx, cz)) {
+      // (A grove's heart: great trees packed close, so it stands as a wood rather than a ring.)
+      put(pick(rnd(), [['mw_oak_1', 2.9], ['mw_oak_3', 2.9], ['mw_oak_5', 2.6], ['mw_pine', 2.8]] as [string, number][]), 0.9 + rnd() * 0.3, 1);
+      return out;
+    }
     if (!near && dg.kind === 'savanna' && cellInBox(dg.box, cx, cz)) {
       // (A mesa's body, behind its faces: rock heaped up all through it, so it stands as a mass rather than a rim.)
       // (Every other cell or so: the cliffs are broad.)

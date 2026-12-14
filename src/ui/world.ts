@@ -29,6 +29,21 @@ export const loadProp = (kind: string) => {
 const SANDSTONE: [number, number, number] = [1.45, 0.78, 0.5];
 const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colour?: Record<string, [number, number, number]>; squash?: [number, number, number] }> = {
   ...Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map(k => [`sv_rock_${k}`, { file: `rock_${k}`, mul: SANDSTONE }])),
+  // Moonwood: the Ultimate Nature trees in violet and teal leaf, its grass blue-green, glowing pale mushrooms, and old
+  // elven ruins in moon-white stone.
+  ...Object.fromEntries([1, 2, 3, 4, 5].map(k => [`mw_oak_${k}`, { file: `un_oak_${k}`, colour: { Green: [0.2, 0.08, 0.36], DarkGreen: [0.12, 0.05, 0.24], Wood: [0.12, 0.08, 0.12] } as Record<string, [number, number, number]> }])),
+  mw_willow: { file: 'un_willow_2', colour: { DarkGreen: [0.05, 0.22, 0.26], Wood: [0.12, 0.08, 0.12] } },
+  mw_pine: { file: 'un_pine_2', colour: { Green: [0.06, 0.16, 0.24], Wood: [0.12, 0.08, 0.12] } },
+  mw_bush: { file: 'f_bush_2_a', mul: [0.5, 0.75, 1.3] },
+  mw_bush_b: { file: 'f_bush_4_a', mul: [0.62, 0.5, 1.45] },
+  mw_grass: { file: 'f_grass_1_a', mul: [0.55, 0.85, 1.25] },
+  mw_rock: { file: 'rock_c', mul: [0.8, 0.8, 1.0] },
+  mw_mush: { file: 'sw_mush_3', colour: { Mushroom1: [0.7, 0.75, 0.9], Red: [0.1, 0.55, 0.7] } },
+  mw_mush_b: { file: 'sw_mush_1', colour: { Mushroom1: [0.7, 0.75, 0.9], Red: [0.45, 0.2, 0.75] } },
+  mw_flower: { file: 'sw_flower_3', mul: [0.8, 0.8, 1.6] },
+  mw_column: { file: 'column', mul: [0.95, 0.95, 1.15] },
+  mw_pillar: { file: 'pillar_dec', mul: [0.95, 0.95, 1.15] },
+  mw_ruin_wall: { file: 'wall_broken', mul: [0.95, 0.95, 1.15] },
   sv_pebble: { file: 'f_rock_2_b', mul: SANDSTONE },
   ...Object.fromEntries([2, 3, 4].map(k => [`sv_cliff_${k}`, { file: `sv_cliff_${k}`, mul: [1.3, 0.72, 0.5] as [number, number, number] }])), // (the Pirate Kit's sea cliffs, simplified: scripts/canyon-cliffs.mjs; red)
   sv_acacia: { file: 'un_oak_2', colour: { Green: [0.24, 0.2, 0.04], Wood: [0.2, 0.12, 0.08] }, squash: [1.35, 0.6, 1.35] },
@@ -212,7 +227,7 @@ export class WorldView {
       // (Each area's rock, then its open ground: the swamp brown mud, the peaks dark ash, the haunted woods dead leaf
       // litter, the plains bright grass, the jungle a mossy floor.)
       const FLOOR: Record<string, [string, string]> = { cave: ['#1e1610', '#6e5a46'], swamp: ['#141c10', '#4c4630'], desert: ['#7a5a38', '#c09a64'], snow: ['#8c98a6', '#e2e8f0'],
-        crypt: ['#141c22', '#56606a'], peaks: ['#1a1210', '#4a3e3a'], haunted: ['#1c1a20', '#4e4436'], plains: ['#4a5e2c', '#7e9a48'], jungle: ['#16240f', '#46562c'], cove: ['#a8905c', '#dcc896'], savanna: ['#7a3a22', '#b07a48'] };
+        crypt: ['#141c22', '#56606a'], peaks: ['#1a1210', '#4a3e3a'], haunted: ['#1c1a20', '#4e4436'], plains: ['#4a5e2c', '#7e9a48'], jungle: ['#16240f', '#46562c'], cove: ['#a8905c', '#dcc896'], savanna: ['#7a3a22', '#b07a48'], moonwood: ['#1e2a2c', '#3a5a52'] };
       s.fillStyle = FLOOR[dg.kind][0]; s.fillRect(0, 0, small.width, small.height);
       s.fillStyle = FLOOR[dg.kind][1];
       for (const k of dg.open) { const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }
