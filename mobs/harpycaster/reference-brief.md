@@ -1,6 +1,6 @@
 # Harpy caster: reference brief
 
-Our name (proposed): **Harpy Stormcaller**. It's a role variant of the Harpy (`mobs/harpy/`), built later as `scripts/blender/harpy_caster.py`, layered on `harpy.blend`.
+Our name (proposed): **Harpy Stormcaller**. It's a role variant of the Harpy (`mobs/harpy/`), built later as `scripts/blender/harpy_caster.py` (built 2026-12-14; files under `mobs/harpycaster/`), layered on `harpy.blend`.
 
 ## Sources opened (2026-12-14)
 - warcraft.wiki.gg pages, read as text:
