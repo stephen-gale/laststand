@@ -185,7 +185,10 @@ const MODELS = {
   rat: { src: easy('Rat'), clips: ['Rat_Idle', 'Rat_Run', 'Rat_Attack', 'Rat_Jump', 'Rat_Death'] },
   // The swamp's creatures.
   wasp: { src: easy('Wasp'), clips: ['Wasp_Flying', 'Wasp_Attack', 'Wasp_Death'] },
-  bat: { src: easy('Bat'), clips: ['Bat_Flying', 'Bat_Attack', 'Bat_Hit', 'Bat_Death'] }, // (the cave's)
+  // The cave's bats (scripts/blender/bat.py): a bat on a rig of its own, always on the wing: huge membrane wings held
+  // high, tall cupped ears, a pug snout and a gaping mouth of fangs, a dark mane; its pallid palette (bat-pallid)
+  // swapped in for the pale nightwings (TINTS).
+  bat: { src: mob('bat'), clips: ['Idle', 'Fly', 'Bite', 'Hit', 'Death'], tints: ['bat-pallid'] },
   snake: { src: easy('Snake'), clips: ['Snake_Idle', 'Snake_Walk', 'Snake_Attack', 'Snake_Jump'] },
   frog: { src: easy('Frog'), clips: ['Frog_Idle', 'Frog_Jump', 'Frog_Attack', 'Frog_Death'] },
   // The spiders, on Quaternius's Easy Enemy spider rig (scripts/blender/spider.py): the Shadeweb Widow and the Thornleg Lurker.

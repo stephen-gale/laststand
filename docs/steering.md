@@ -576,3 +576,13 @@
   Types `worgen` (Grimhowl Ripper, two-claw rake) and `worgencaster` (Grimhowl Nightcaller, 'shadow' shots), 2.45 m.
 - Briefs and census: `mobs/worg/` and `mobs/worgen/reference-brief.md` on the models branch; sheets in project files `worgen/`.
 
+## Bats (2026-12-14)
+- `scripts/blender/bat.py <out>`: new geometry on a rig of its own (root, hips, chest, neck, head, jaw, two ear bones,
+  legs, each wing an arm, forearm and four fingers), clips Idle (hover, root lifted LIFT 0.55), Fly, Bite (snap at 50%),
+  Hit, Death. Body, head (drawn 1.3x, HS), mane, cupped ears and nostrils are metaballs plus lofted ears joined and
+  voxel-remeshed into ONE skin (so nothing looks stuck on), bone-heat skinned with the jaw and hands kept out; the jaw
+  and mouth are their own metaball meshes rigid on `jaw` (opened 34 degrees in the rest). Wings: the dragon kit's
+  membranes and spars, solidified. Painted with the kit's baker (`par`/`reg` set per face on the remeshed parts).
+- Types `bat` (Gloomfang Bat, 1.75 m) and `nightwing` (Pallid Nightwing = TINTS of bat with bat-pallid.webp, 2.5 m,
+  poise), the cave only. Variants a (black) and b (blood red) on the models branch, unwired.
+- Brief and census (28 wiki images): `mobs/bat/reference-brief.md` on the models branch; sheet in project files `bat/`.

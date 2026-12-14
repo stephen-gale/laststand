@@ -117,7 +117,8 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   banditmage: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   ogre: { idle: 'Idle', run: 'Walking_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   ogremage: { idle: 'Idle', run: 'Walking_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
-  bat: { idle: 'Bat_Flying', run: 'Bat_Flying', hurt: 'Bat_Hit', stun: 'Bat_Hit', death: 'Bat_Death', runScale: 1 },
+  bat: { idle: 'Idle', run: 'Fly', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1 }, // (always on the wing: hovering, or leaning into its flight)
+  nightwing: { idle: 'Idle', run: 'Fly', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.85 },
   prickling: { idle: 'Idle', run: 'Walk', hurt: 'HitRecieve', stun: 'HitRecieve', death: 'Death', runScale: 1.0 },
   thornhulk: { idle: 'Idle', run: 'Walk', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.9 },
   spider: { idle: 'Spider_Idle', run: 'Spider_Walk', hurt: 'Spider_Jump', stun: 'Spider_Idle', death: 'Spider_Death', runScale: 0.9 },
