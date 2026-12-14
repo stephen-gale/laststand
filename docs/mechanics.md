@@ -102,6 +102,7 @@ the band's bottom up to five above it.
   | Motes of Wind | collect | 6 motes of wind | the desert's Dustwhirl Elementals | 60% | 260 |
   | Crests of the Wind | collect | 8 serpent crests | the red canyons' wind serpents (Windfangs and Elder Skycoils) | 55% | 260 |
   | Chimaera Horns | collect | 8 chimaera horns | the red canyons' Cliffwing Chimaeras | 60% | 260 |
+  | Lightning Glands | collect | 6 lightning glands | the wild plains' Stormback Thunder Lizards | 60% | 260 |
   | Kodo Horns | collect | 6 kodo horns | the red canyons' Ashback Kodos | 60% | 260 |
   | Chimaera Horns | collect | 8 chimaera horns | the red canyons' Cliffwing Chimaeras | 60% | 260 |
   | Crystal Harvest | collect | 8 basilisk crystals | the red canyons' Crystalback Basilisks | 60% | 260 |
@@ -216,6 +217,7 @@ the band's bottom up to five above it.
   | Still the Storm | slay | slay 8 Dustwhirl Elementals | the desert's Dustwhirl Elementals | every kill | 200 |
   | Ground the Serpents | slay | slay 10 wind serpents | the red canyons' Windfangs and Elder Skycoils | every kill | 200 |
   | Two Heads, No Mercy | slay | slay 8 chimaeras | the red canyons' Cliffwing Chimaeras | every kill | 200 |
+  | Thunder on the Plains | slay | slay 8 thunder lizards | the wild plains' Stormback Thunder Lizards | every kill | 200 |
   | The Kodo Herds | slay | slay 8 kodos | the red canyons' Ashback Kodos | every kill | 200 |
   | Two Heads, No Mercy | slay | slay 8 chimaeras | the red canyons' Cliffwing Chimaeras | every kill | 200 |
   | Eyes of Stone | slay | slay 10 basilisks | the red canyons' Crystalback Basilisks | every kill | 200 |
@@ -533,7 +535,7 @@ the band's bottom up to five above it.
 - **The wild plains** (open ground): bright grass under a high sun, ringed by oaks, birches and boulders, with the odd
   tree or boulder to walk round, bushes, flowers and grass. Wild animals, each in its own herd or pack: flocks of
   tallgrass striders (plainstriders; three at first, up to five further out; they leave you be till one is hit), bulls and sounders of ridgeback boars (three at first, up to five further out); prides of Sunhide lions (two huntresses at first, a maned lion leading three or four further out; 2026-12-14) (its stags and foxes are Moonwood's now, its wolves the red canyons'); war bands of centaurs (two at first, up
-  to four further out, a windseer or two and an ironhoof or two among the later ones); rogue harvest golems (2026-12-14, as Classic Westfall's): Haybound Threshers in twos and threes, a Scarewatch or two among the later ones; Wildcrest Gryphons (2026-12-14) in pairs and threes, as the Hinterlands' Razorbeaks, the ring of standing stones in the highlands theirs. The grassy one of the two (the red canyons the rugged one): its quillbacks moved there. No lights at its ways in: open country.
+  to four further out, a windseer or two and an ironhoof or two among the later ones); rogue harvest golems (2026-12-14, as Classic Westfall's): Haybound Threshers in twos and threes, a Scarewatch or two among the later ones; Wildcrest Gryphons (2026-12-14) in pairs and threes, as the Hinterlands' Razorbeaks, the ring of standing stones in the highlands theirs. Stormback Thunder Lizards (2026-12-14, as the thunder lizards of the Barrens and Durotar's Thunder Ridge) in twos, then threes further out. The grassy one of the two (the red canyons the rugged one): its quillbacks moved there. No lights at its ways in: open country.
 - **The pirate cove** (open ground; Quaternius's Pirate Kit): pale sand under a bright tropical sun and a pale sea haze.
   **The sea** runs all along its north edge (a wavy shore 5–9 cells deep, the open sea drawn on to the horizon beyond)
   and reaches in as inlets and lagoons (about 50, 8–19 cells each, none within 18 m of the flight point; whatever they'd
@@ -954,6 +956,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Windfang Serpent | 120 | 10 | 0.8 s | 3 | The red canyons' wind serpents, in twos and threes: always on the wing, a long green serpent hanging upright under big wings of scale-feathers paling to gold, a pale ridged belly, a crown of spiky plumes; it rears back and strikes in with a bite (1.7 m). Hitting it interrupts it |
 | Elder Skycoil | 250 | 18 | 1.1 s | 6 | The wind serpent drawn half as big again in lilac and white, among the serpents from the second tier on: keeps about 9 m away and breathes lightning. Can't be interrupted |
 | Cliffwing Chimaera | 320 | 18 | 1 s | 6 | The red canyons' chimaeras, one at first, then twos and threes: two-headed beasts always on the wing, as Stonetalon's, a black mane over the shoulders, long ridged horns, orange hide, cream fur and broad gold wings ragged at the edge; they rear back, then lunge, both heads snapping (2.4 m). Can't be interrupted |
+| Stormback Thunder Lizard | 300 | 16 | 0.95 s | 5 | The wild plains' thunder lizards, in twos and threes: a low, heavy rhino of a lizard, storm-blue and mottled, with a double row of jade crystal plates down the back, a great horn on the nose, tusks and a spiked tail; lowers its head and butts (a 2.4 m reach). Hard to knock back. Can't be interrupted |
 | Ashback Kodo | 360 | 18 | 1.05 s | 6 | The red canyons' kodos, in herds of two to four: huge and slow, a hump over the shoulders, a long low head with a great nose horn, two horns sweeping forward and the mouth hanging open; they leave you be until one of the herd is hit, then lower the head and swing the horns (a 2.6 m reach). Hard to knock back. Can't be interrupted |
 | Cliffwing Chimaera | 320 | 18 | 1 s | 6 | The red canyons' chimaeras, one at first, then twos and threes: two-headed beasts always on the wing, as Stonetalon's, a black mane over the shoulders, long ridged horns, orange hide, cream fur and broad gold wings ragged at the edge; they rear back, then lunge, both heads snapping (2.4 m). Can't be interrupted |
 | Crystalback Basilisk | 260 | 16 | 1 s | 4 | The red canyons' basilisks, in twos to fours: a low six-legged lizard under a high dark shell spotted gold, teal crystals growing from it; rears back and snaps its jaws shut in a lunge (a 1.9 m reach). Slow. Can't be interrupted |

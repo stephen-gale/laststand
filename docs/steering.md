@@ -916,3 +916,7 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   variant-b (deviate). Sources, renders and the brief on the models branch under mobs/faerie.
 - Types `faerie` (Glimmerwing Darter, Bite) and `faerieweaver` (Glimmerwing Spellweaver, Cast clip, moonfire shot). HEIGHT 1.5
   and 1.95, both including the hover gap (LIFT 0.55 in every clip).
+
+## Thunder lizards (2026-12-14)
+- `thunderlizard` (Stormback Thunder Lizard), wild plains only, hostile, twos in the first two tiers and threes in the last two. Quests `glands` (Lightning Glands) and `chiefLizards` (Thunder on the Plains).
+- Model: scripts/blender/thunderlizard.py on Quaternius's Bull.gltf (models branch animals/glTF), the kodo's script reworked: body let down 0.5, legs re-solved onto their feet, neck dropped, tail bones Tail2-7 lengthened 1.45x in edit mode and every clip's tail rotation keys pulled 60% back to rest (the bull's swish whipped the heavy tail up). Crystal plates are a separate flat-shaded part (faceted diamond-section leaves), cast onto the back; eyes a second material `thunderlizard_glow`. Sources, brief and renders: models branch mobs/thunderlizard.
