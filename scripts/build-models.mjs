@@ -53,7 +53,7 @@ const DINO_COLOURS = { LightBrown: [0.55, 0.36, 0.18], Brown: [0.3, 0.15, 0.06],
   Green: [0.12, 0.22, 0.06], LightGreen: [0.34, 0.48, 0.15], Red: [0.5, 0.06, 0.05], Purple: [0.22, 0.09, 0.24] };
 const DINO_OWN = { apatosaurus: { Material: [0.42, 0.44, 0.3], Brown: [0.2, 0.26, 0.12] } };
 // Quaternius's Pirate Kit (CC0), on this repo's `models` branch as pirate_kit/ (self-contained glTF): point PIRATE at it.
-// The pirate cove's crew, the drowned, the tentacles and Captain Redgale (each with the weapon the kit gives them), and
+// The pirate cove's crew, the drowned, the tentacles and Captain Redbrine (each with the weapon the kit gives them), and
 // its scenery as `pk_*`.
 const pk = n => `${process.env.PIRATE ?? 'pirate_kit'}/glTF/${n}.gltf`;
 const adv = n => `${ADV}/addons/kaykit_character_pack_adventures/Characters/gltf/${n}.glb`;
@@ -309,7 +309,7 @@ const MODELS = {
   // The dragon peaks' harpies: KayKit's Rogue rebuilt in Blender with wings, crest, tail and talons (scripts/blender/harpy.py).
   // The pirate cove's (the Pirate Kit's characters, each with the weapon it comes with): corsairs (Anne, a double axe),
   // finbacks (Sharky), reef brutes (Mako), drowned sailors and headless gunners (its two skeletons), the sea tentacle,
-  // and Captain Redgale (Captain Barbarossa, his parrot on his shoulder), grown big as the boss.
+  // and Captain Redbrine (Captain Barbarossa, his parrot on his shoulder), grown big as the boss.
   ...Object.fromEntries([['corsair', 'Anne'], ['finback', 'Sharky'], ['jawbrute', 'Mako'], ['drowned', 'Skeleton'], ['gunner', 'Skeleton_Headless'], ['redgale', 'Captain_Barbarossa']]
     .map(([k, n]) => [k, { src: pk(`Characters_${n}`), clips: ['Idle', 'Run', 'Sword', 'Punch', 'HitReact', 'Death'], simplify: 0.5 }])),
   tentacle: { src: pk('Characters_Tentacle'), clips: ['Tentacle_Idle', 'Tentacle_Attack', 'Tentacle_Poke'] },
