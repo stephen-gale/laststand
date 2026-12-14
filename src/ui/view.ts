@@ -105,6 +105,7 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   worg: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.55 },
   worgen: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.95 },
   worgencaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.95 },
+  hippogryph: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.9 }, // (the dragon kit's clips: a trot, the wings beating)
   tiger: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   bear: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.55 },
   wolf: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },

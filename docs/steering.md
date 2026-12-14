@@ -627,3 +627,12 @@
 - In game: `tiger` (Thornstripe Tiger, jungle, HEIGHT 1.5). The panther atlas is written as public/models/panther.webp
   (`tints` on the tiger's build entry); a panther type uses it with TINTS `{ from: 'tiger', tex: 'panther' }`.
 - Lions, nightsabers: add a palette (or a small script layered on bigcat.blend for manes).
+
+## Hippogryphs (2026-12-14)
+- `hippogryph` (Duskplume Hippogryph, Moonwood, HEIGHT 2.9 to the wing tips, flocks of two to four; quests `hippofeathers`
+  and `chiefHippogryphs`; achievements 'beasts'). scripts/blender/hippogryph.py: the dragon kit's rig and five clips
+  (Idle, Run, Bite as a peck, Hit, Death), the vulture's thick feather blades for the wings (primaries on the finger bones),
+  ruff, cape, trouser hems, crest and tail; head lofted at HS 1.25 with brows and beak; antlers lofted cones.
+- Palettes on one layout: hippogryph (sapphire/green), hippogryph-variant-a (Thunderhead), -b (white stagwing): textures on
+  the models branch mobs/hippogryph, unwired (a TINTS entry would wire one).
+- ~15k tris (the feathers): trim the ruff/cape counts or feather sides if performance needs it.
