@@ -49,5 +49,6 @@ h3 { font-size:15px; margin:14px 0 2px; color:var(--gold); }
 </head><body>
 <!-- Read on a phone at https://raw.githack.com/stephen-gale/questfall/main/docs/mobs.html (see mobs.js). -->
 <div id="app">Loading the mob list…</div>
-<script type="module" src="mobs.js"></script>
+<!-- A fresh copy of mobs.js every load: a phone kept an old one (from before core and extra forms) beside the fresh CSV. -->
+<script type="module">import(`./mobs.js?v=${Date.now()}`);</script>
 </body></html>
