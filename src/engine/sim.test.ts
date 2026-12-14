@@ -993,16 +993,16 @@ describe('zones', () => {
         if (k === 'peaks') { expect(c.lava.size).toBeGreaterThan(50); for (const l of c.lava) expect(c.open.has(l)).toBe(false); for (const x of z.camps) expect(c.lava.has(key(x))).toBe(false); }
         if (k === 'swamp') { expect(c.water.size).toBeGreaterThan(50); for (const w of c.water) expect(c.open.has(w)).toBe(true); }
         if (k === 'cove') {
-          // The sea along the north and in lagoons (not walkable), the shallows along it (walkable), the tentacles out in
-          // the shallows, and the shacks' cells solid.
+          // The sea along the north and in lagoons (not walkable), the shallows along it (walkable), the water elementals out in
+          // the shallows, and the naga's camps half in them, half on the sand (the pirates left with their shacks, 2026-12-14).
           expect(c.lava.size).toBeGreaterThan(400); for (const l of c.lava) expect(c.open.has(l)).toBe(false);
           for (let cx = c.box.cx0; cx <= c.box.cx1; cx++) expect(c.lava.has(`${cx},${c.box.cz0}`)).toBe(true);
           expect(c.water.size).toBeGreaterThan(100); for (const w of c.water) expect(c.open.has(w)).toBe(true);
-          const tent = z.camps.filter(x => x.enemies.includes('tentacle'));
-          expect(tent.length).toBeGreaterThan(5); expect(tent.every(x => c.water.has(key(x)))).toBe(true);
+          const elem = z.camps.filter(x => x.enemies.includes('waterelemental'));
+          expect(elem.length).toBeGreaterThan(5); expect(elem.filter(x => c.water.has(key(x))).length).toBeGreaterThan(elem.length * 0.6);
           const naga = z.camps.filter(x => x.enemies.includes('naga'));
-          expect(naga.length).toBeGreaterThan(5); expect(naga.every(x => c.water.has(key(x)))).toBe(true);
-          expect(c.built.size).toBeGreaterThan(5); for (const b of c.built) expect(c.open.has(b)).toBe(false);
+          expect(naga.length).toBeGreaterThan(5); expect(naga.filter(x => c.water.has(key(x))).length).toBeGreaterThan(naga.length * 0.3);
+          for (const b of c.built) expect(c.open.has(b)).toBe(false);
         }
         if (k === 'savanna') {
           // Mesas and crags of red rock all over, canyons between them, a little thinner by the flight point in the south.

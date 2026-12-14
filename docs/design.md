@@ -77,6 +77,7 @@ through it for the next room and a quarter of your health back. Death restarts f
 
 | Room | Enemies |
 |---|---|
+| 2026-12-14 | Only mobs rebuilt WoW-style spawn ("remove mobs we haven't wowified"): the rest are out of every camp, their code kept for when they're rebuilt; bosses stay | Steve |
 | 2026-12-14 | **The crypt folded into the haunted woods** (Steve: too much overlap, two night-time undead zones): no crypt zone on the flight list; its skeletons and ghouls join the haunted woods' dead (skeletons, zombies and ghouls lie in the ground till you come close), and its graveyard (the mausoleum in an iron railing, headstone rows, yews) is one of the woods' landmarks, with the bone pit and the ritual circle. The Lich retires. |
 | 2026-12-14 | **Five landmarks in every zone** (Steve asked whether we could; no new packs needed, they're modelled in Blender): 21 more, two a zone and one for the red canyons; none for the graveyard, folded into the haunted woods (which now hold eight with its graveyard, bone pit and ritual circle). The rule stays at three. |
 | 2026-12-14 | **At least three landmarks in every zone, and in any new zone** (Steve's rule; a test enforces it): 24 more, so each wild zone, the desert and red canyons included, has three. |

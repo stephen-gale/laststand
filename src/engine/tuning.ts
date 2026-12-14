@@ -501,9 +501,9 @@ export const ENEMY_NAMES: Record<EnemyType, string> = {
 export type Ground = 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'savanna' | 'moonwood';
 export const BOSSES: Record<Ground, { boss: EnemyType; escort: EnemyType }> = {
   forest: { boss: 'chieftain', escort: 'guard' }, cave: { boss: 'sporeking', escort: 'spider' }, crypt: { boss: 'lich', escort: 'brute' },
-  swamp: { boss: 'bogtyrant', escort: 'snake' }, desert: { boss: 'sandreaver', escort: 'thornhulk' }, snow: { boss: 'rimefiend', escort: 'yeti' },
-  peaks: { boss: 'wyrm', escort: 'drake' }, haunted: { boss: 'hag', escort: 'wraith' }, plains: { boss: 'thunderhoof', escort: 'bull' }, jungle: { boss: 'witchdoctor', escort: 'monkroose' },
-  cove: { boss: 'redgale', escort: 'jawbrute' }, savanna: { boss: 'matriarch', escort: 'harpy' }, moonwood: { boss: 'nightwarden', escort: 'nightelf' },
+  swamp: { boss: 'bogtyrant', escort: 'murloc' }, desert: { boss: 'sandreaver', escort: 'sandtroll' }, snow: { boss: 'rimefiend', escort: 'bear' },
+  peaks: { boss: 'wyrm', escort: 'drake' }, haunted: { boss: 'hag', escort: 'zombie' }, plains: { boss: 'thunderhoof', escort: 'centaur' }, jungle: { boss: 'witchdoctor', escort: 'troll' },
+  cove: { boss: 'redgale', escort: 'naga' }, savanna: { boss: 'matriarch', escort: 'harpy' }, moonwood: { boss: 'nightwarden', escort: 'nightelf' },
 };
 export const isBoss = (t: EnemyType) => Object.values(BOSSES).some(b => b.boss === t);
 

@@ -406,6 +406,17 @@ the band's bottom up to five above it.
   camp comes back **45 s** later, once you're 52 m away (out of sight).
 
 ## The biomes' zones: the cave, the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild plains, the jungle, the pirate cove and the red canyons
+- **Only mobs rebuilt WoW-style are laid in camps** (Steve, 2026-12-14, "remove mobs we haven't wowified"; the mob list's
+  rows marked done). Out of every camp for now, though their stats, models and quests stay in the code for when they're
+  rebuilt: the cave's rats, bats, mushnubs and spiked oozes; the swamp's frogs, wasps, snakes, bog oozes and mirefins (the
+  swamp is the murlocs' alone); the desert's pricklings and thornhulks; the haunted woods' ghosts, wraiths and hedge
+  witches; the jungle's tribesmen, shrikebills, armabees, monkrooses and plant-eating dinosaurs (the Vinefang trolls,
+  velociraptors and devilsaurs stay); the snowfields' snowlings, frost raiders and yetis (leper gnomes and grizzlies stay);
+  the wild plains' bulls and woolhorns (boars and centaurs stay); the pirate cove's pirates, the drowned and the sea
+  tentacles (the naga and the Brinecrest Elementals hold it, every other naga camp on the sand, so no shacks are built);
+  Moonwood's stags and foxes. Where a description below names them, they're out for now. The bosses stay; their escorts
+  are a murloc (swamp), a Dustmane Headhunter (desert), a grizzly (snowfields), a zombie (haunted woods), a centaur
+  (plains), a Vinefang Headhunter (jungle) and a Naga Tidewarden (cove). Quests whose mobs are out aren't offered.
 - Each is a zone of its own: the whole 7 × 6 grid one walled-in box of its **open ground** (Steve, 2026-12-14: no more
   rooms and tunnels anywhere, so every zone has room for landmarks), inside a wavy rim 1–3 cells deep. Each has its own
   things standing in it to walk round, laid as random walks over the cells (none within 20 m of the flight point; a way
