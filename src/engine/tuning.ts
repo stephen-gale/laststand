@@ -179,7 +179,7 @@ export type EnemyType = 'goblin' | 'minion' | 'brute' | 'chieftain' | 'archer' |
   | 'snowling' | 'icewolf' | 'raider' | 'yeti' | 'sporeking' | 'lich' | 'bogtyrant' | 'sandreaver' | 'rimefiend'
   | 'orc' | 'stag' | 'fox' | 'raptor' | 'ooze' | 'spikeooze' | 'mushnub' | 'mushbrute' | 'mirefin' | 'ghost' | 'wraith'
   | 'whelp' | 'drake' | 'golemling' | 'golem' | 'witch' | 'bull' | 'strider' | 'armabee' | 'tribal' | 'monkroose' | 'birb' | 'wyrm' | 'hag' | 'thunderhoof' | 'witchdoctor'
-  | 'harpy' | 'velociraptor' | 'trex' | 'triceratops' | 'stegosaurus' | 'parasaurolophus' | 'apatosaurus' | 'corsair' | 'finback' | 'jawbrute' | 'drowned' | 'gunner' | 'tentacle' | 'redgale' | 'naga' | 'kobold' | 'nagacaster' | 'rockcaller';
+  | 'harpy' | 'velociraptor' | 'trex' | 'triceratops' | 'stegosaurus' | 'parasaurolophus' | 'apatosaurus' | 'corsair' | 'finback' | 'jawbrute' | 'drowned' | 'gunner' | 'tentacle' | 'redgale' | 'naga' | 'kobold' | 'nagacaster' | 'rockcaller' | 'harpycaster';
 
 /** Wild animals that leave you be until you attack them (or one of their camp): foxes, stags and woolhorns, and the
  *  jungle's plant-eating dinosaurs. The others (wolves, bulls, raptors, the tyrannosaur and the rest) come for you as
@@ -200,7 +200,7 @@ export interface EnemyDef {
    *  pushed; you go to it. */
   rooted?: boolean;
   /** Ranged enemies keep their distance and shoot: a projectile of this kind, speed (m/s) and preferred range (m). */
-  ranged?: { shot: 'bolt' | 'fireball' | 'waterbolt' | 'rock'; speed: number; range: number };
+  ranged?: { shot: 'bolt' | 'fireball' | 'waterbolt' | 'rock' | 'lightning'; speed: number; range: number };
 }
 
 export const ENEMIES: Record<EnemyType, EnemyDef> = {
@@ -275,6 +275,9 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   nagacaster: { hp: 120, radius: 0.5, speed: 2.8, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 15, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'waterbolt', speed: 9, range: 9 } },
   // The kobolds' earth-caster (scripts/blender/kobold_geomancer.py, on the kobold): keeps back and hurls glowing rocks.
   rockcaller: { hp: 90, radius: 0.4, speed: 3.0, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 12, arc: 1, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'rock', speed: 9, range: 9 } },
+  // The harpies' spellcasters (scripts/blender/harpy_caster.py, built on the Harpy): Stormcallers, in storm violet
+  // with a crown of cyan plumes, keeping about 9 m back among the flock and hurling crackling bolts of lightning.
+  harpycaster: { hp: 105, radius: 0.45, speed: 3.2, windup: 1.0, active: 0.05, recover: 0.6, cooldown: 2.0, reach: 1.2, damage: 14, arc: 1, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'lightning', speed: 11, range: 9 } },
   harpy: { hp: 120, radius: 0.45, speed: 3.9, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.5, damage: 10, arc: 1.8, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.35, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   // The jungle's dinosaurs (Quaternius's animated dinosaurs). Hunters, that come for you: velociraptors (quick, in
   // packs, a snapping lunge) and the tyrannosaur (the heavy: a slow, huge bite that can't be stopped). Plant-eaters,
@@ -338,7 +341,7 @@ export const ENEMY_NAMES: Record<EnemyType, string> = { rat: 'Rat', spider: 'Cav
   snowling: 'Snowling', icewolf: 'Ice Wolf', raider: 'Frost Raider', yeti: 'Yeti', sporeking: 'The Hollow King', lich: 'The Lich', bogtyrant: 'The Bog Tyrant', sandreaver: 'The Sand Reaver', rimefiend: 'The Rime Fiend',
   orc: 'Orc Warrior', stag: 'Stag', fox: 'Fox', raptor: 'Dune Raptor', ooze: 'Bog Ooze', spikeooze: 'Spiked Ooze', mushnub: 'Mushnub', mushbrute: 'Grown Mushnub', mirefin: 'Mirefin', ghost: 'Ghost', wraith: 'Wraith',
   whelp: 'Dragon Whelp', drake: 'Drake', golemling: 'Cinderling', golem: 'Cinder Golem', witch: 'Hedge Witch', bull: 'Wild Bull', strider: 'Woolhorn', armabee: 'Armabee', tribal: 'Jungle Tribesman', monkroose: 'Monkroose', birb: 'Shrikebill',
-  wyrm: 'The Ember Wyrm', hag: 'The Hollow Hag', thunderhoof: 'Old Thunderhoof', witchdoctor: 'The Witch Doctor', harpy: 'Harpy', naga: 'Naga Tidewarden', nagacaster: 'Naga Tidecaller', kobold: 'Kobold Digger', rockcaller: 'Kobold Rockcaller',
+  wyrm: 'The Ember Wyrm', hag: 'The Hollow Hag', thunderhoof: 'Old Thunderhoof', witchdoctor: 'The Witch Doctor', harpy: 'Harpy', naga: 'Naga Tidewarden', nagacaster: 'Naga Tidecaller', kobold: 'Kobold Digger', rockcaller: 'Kobold Rockcaller', harpycaster: 'Harpy Stormcaller',
   velociraptor: 'Velociraptor', trex: 'Tyrannosaur', triceratops: 'Triceratops', stegosaurus: 'Stegosaurus', parasaurolophus: 'Parasaurolophus', apatosaurus: 'Apatosaurus',
   corsair: 'Corsair', finback: 'Finback', jawbrute: 'Reef Brute', drowned: 'Drowned Sailor', gunner: 'Headless Gunner', tentacle: 'Sea Tentacle', redgale: 'Captain Redgale' };
 

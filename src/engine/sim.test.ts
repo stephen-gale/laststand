@@ -928,7 +928,7 @@ describe('zones', () => {
   it('each biome is a zone of its own, as big as the forest: dozens of camps of its own mobs, harder further from the flight point, all reachable from it', () => {
     const MOBS: Record<string, string[]> = {
       cave: ['goblin', 'hobgoblin', 'rat', 'spider', 'bat', 'spikeooze', 'mushnub', 'mushbrute', 'kobold', 'rockcaller'], swamp: ['wasp', 'snake', 'frog', 'ooze', 'mirefin'], desert: ['bandit', 'prickling', 'thornhulk', 'raptor'],
-      snow: ['snowling', 'icewolf', 'raider', 'yeti'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'harpy'], haunted: ['ghost', 'wraith', 'witch', 'bat', 'zombie'], plains: ['strider', 'bull', 'wolf', 'fox', 'stag'],
+      snow: ['snowling', 'icewolf', 'raider', 'yeti'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'harpy', 'harpycaster'], haunted: ['ghost', 'wraith', 'witch', 'bat', 'zombie'], plains: ['strider', 'bull', 'wolf', 'fox', 'stag'],
       jungle: ['tribal', 'birb', 'armabee', 'monkroose', 'velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghost', 'wraith'],
       cove: ['corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster'] };
     for (const seed of [7, 101]) {

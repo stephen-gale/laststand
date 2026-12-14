@@ -251,6 +251,9 @@ const MODELS = {
   naga: { src: mob('naga'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Stab', 'Hit_A', 'Death_A'] },
   // The naga's casters: the Naga with a staff and orbs, a fin hood and a kelp skirt (scripts/blender/naga_caster.py,
   // run on naga.blend); its orbs glow (a material whose name ends _glow).
+  // The harpies' casters: the Harpy in storm violet with a crown of plumes and glowing sparks (scripts/blender/harpy_caster.py,
+  // run on harpy.blend; the sparks and charm a material whose name ends _glow).
+  harpycaster: { src: mob('harpycaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   nagacaster: { src: mob('nagacaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // The jungle's dinosaurs. They come out of FBX2glTF part metal and near black: matte, and coloured afresh by their
   // materials' names (each a little its own: rust raptors, an olive tyrannosaur, a purple-frilled triceratops). (The

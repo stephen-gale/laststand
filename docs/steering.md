@@ -111,6 +111,10 @@
   staff with a glowing crystal (`_glow` material) and rune-stones; ranged, a new `rock` shot.
 - **The mob list** (`docs/mobs.csv`): Steve's ranked list with a Status column; mark each mob as it's built.
 
+- **Harpy Stormcaller** (`scripts/blender/harpy_caster.py`, run on `harpy.blend`): storm-violet plumage, cyan crest
+  and tips, a crown of tall plumes, a glowing charm and sparks at her hands (`_glow`); ranged, a new `lightning` shot.
+  Reference brief: `mobs/harpy_caster/` on the models branch. The harpy's slayer, ambusher and matriarch are still to do.
+
 ## Open items and ideas
 - **Pirate cove**: built (2026-12-14). Its mobs are the Pirate Kit's own characters; they could be rebuilt WoW-style in Blender later.
 - **Demon area:** needs a pack. KayKit Series 5 (about $20, CC0, so allowed in the repo once bought) has a

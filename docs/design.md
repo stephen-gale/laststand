@@ -90,6 +90,7 @@ Charge and Overpower are WoW's ability names; rename them if this follows the he
 ## Decisions
 | Date | Decision |
 |---|---|
+| 2026-12-14 | Role variants are researched for every mob and listed in `docs/mobs.csv` (the harpy's: caster, slayer, ambusher, matriarch). First built: the **Harpy Stormcaller**, the harpies' lightning caster on the dragon peaks (our own name; no cyclone that holds you, as too twitchy) |
 | 2026-12-14 | **No run levels**: a **Difficulty** setting (Easy, Normal, Hard, in Settings) instead, and the mobs' levels scale with the character's (Easy: your level −4 to 0; Normal: −2 to +2; Hard: 0 to +4; bosses a little above), worked out as camps wake, so the world keeps up as you level |
 | 2026-12-14 | Town size: 64 × 48 m, four times the first town (120 × 88 m was too cramped). Home screen: Play, Select character, Settings. **New town** moves to the foot of the flight master's list, under a divider, with a warning: "You will leave [TownName] forever. Continue?" |
 | 2026-12-14 | **Your own town**, kept: the town is a zone of its own, much bigger (120 × 88 m, streets in a grid, ~60 buildings), the same every run so players get to know it. Every zone out in the wild, the forest included, is reached by flight and **laid out afresh each time you fly there**. The home screen's button is Play; **Go to new town** (tap twice) lays out a new town, kept from then on |
