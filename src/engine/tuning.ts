@@ -190,7 +190,7 @@ export type EnemyType = 'goblin' | 'minion' | 'brute' | 'chieftain' | 'archer' |
   | 'orc' | 'stag' | 'fox' | 'raptor' | 'ooze' | 'spikeooze' | 'mushnub' | 'mushbrute' | 'mirefin' | 'ghost' | 'wraith'
   | 'whelp' | 'drake' | 'golemling' | 'golem' | 'witch' | 'bull' | 'strider' | 'armabee' | 'tribal' | 'monkroose' | 'birb' | 'wyrm' | 'hag' | 'thunderhoof' | 'witchdoctor'
   | 'harpy' | 'drakonid' | 'velociraptor' | 'trex' | 'triceratops' | 'stegosaurus' | 'parasaurolophus' | 'apatosaurus' | 'corsair' | 'finback' | 'jawbrute' | 'drowned' | 'gunner' | 'tentacle' | 'redgale' | 'naga' | 'kobold' | 'murloc' | 'tideseer' | 'nagacaster' | 'rockcaller' | 'quilboar' | 'earthcaller' | 'harpycaster' | 'drakonidcaster' | 'gnoll' | 'gnollmystic' | 'gnollbrute' | 'centaur'
-  | 'troll' | 'trollaxe' | 'trollhexer' | 'foresttroll' | 'foresttrollaxe' | 'sandtroll' | 'sandtrollhexer';
+  | 'troll' | 'trollaxe' | 'trollhexer' | 'foresttroll' | 'foresttrollaxe' | 'sandtroll' | 'sandtrollhexer' | 'matriarch';
 
 /** Wild animals that leave you be until you attack them (or one of their camp): foxes, stags and woolhorns, and the
  *  jungle's plant-eating dinosaurs. The others (wolves, bulls, raptors, the tyrannosaur and the rest) come for you as
@@ -368,6 +368,9 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // Captain Redgale (the pirate cove's boss): quick on his feet, a wide cutlass sweep.
   redgale: { hp: 1300, radius: 0.9, speed: 3.1, windup: 1.1, active: 0.12, recover: 0.7, cooldown: 1.3, reach: 2.7, damage: 27, arc: 2.2, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: 'Sword', clipFrom: 0.05, clipImpact: 0.42, clipTo: 0.85 },
   wyrm: { hp: 1550, radius: 1.5, speed: 2.4, windup: 1.6, active: 0.12, recover: 1.1, cooldown: 1.8, reach: 4.2, damage: 36, arc: 2.4, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  // The Storm Matriarch (the savanna's boss): the harpies' queen, the stormcaller grown huge; she keeps her distance
+  // and hurls lightning, two harpy raiders rising with her.
+  matriarch: { hp: 1150, radius: 0.85, speed: 3.2, windup: 1.0, active: 0.05, recover: 0.6, cooldown: 1.3, reach: 1.6, damage: 24, arc: 1, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'lightning', speed: 11, range: 9 } },
   hag: { hp: 1050, radius: 0.8, speed: 2.4, windup: 0.9, active: 0.05, recover: 0.5, cooldown: 1.2, reach: 1.6, damage: 20, arc: 1, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: 'Shoot_OneHanded', clipFrom: 0, clipImpact: 0.3, clipTo: 0.54, ranged: { shot: 'fireball', speed: 10, range: 8 } },
   thunderhoof: { hp: 1350, radius: 1.0, speed: 3.6, windup: 1.2, active: 0.12, recover: 0.8, cooldown: 1.4, reach: 3.8, damage: 30, arc: 1.2, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
   witchdoctor: { hp: 1250, radius: 0.9, speed: 3.0, windup: 1.1, active: 0.12, recover: 0.7, cooldown: 1.3, reach: 2.8, damage: 26, arc: 2.2, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: 'Weapon', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.86 },
@@ -394,18 +397,18 @@ export const ENEMY_NAMES: Record<EnemyType, string> = { rat: 'Rat', spider: 'Cav
   snowling: 'Snowling', icewolf: 'Ice Wolf', raider: 'Frost Raider', yeti: 'Yeti', sporeking: 'The Hollow King', lich: 'The Lich', bogtyrant: 'The Bog Tyrant', sandreaver: 'The Sand Reaver', rimefiend: 'The Rime Fiend',
   orc: 'Orc Warrior', stag: 'Stag', fox: 'Fox', raptor: 'Dune Raptor', ooze: 'Bog Ooze', spikeooze: 'Spiked Ooze', mushnub: 'Mushnub', mushbrute: 'Grown Mushnub', mirefin: 'Mirefin', ghost: 'Ghost', wraith: 'Wraith',
   whelp: 'Dragon Whelp', drake: 'Drake', golemling: 'Cinderling', golem: 'Cinder Golem', witch: 'Hedge Witch', bull: 'Wild Bull', strider: 'Woolhorn', armabee: 'Armabee', tribal: 'Jungle Tribesman', troll: 'Vinefang Headhunter', trollaxe: 'Vinefang Axe Thrower', trollhexer: 'Vinefang Witch Doctor', foresttroll: 'Mossjaw Headhunter', foresttrollaxe: 'Mossjaw Axe Thrower', sandtroll: 'Dustmane Headhunter', sandtrollhexer: 'Dustmane Hexer', monkroose: 'Monkroose', birb: 'Shrikebill',
-  wyrm: 'The Ember Wyrm', hag: 'The Hollow Hag', thunderhoof: 'Old Thunderhoof', witchdoctor: 'The Witch Doctor', harpy: 'Harpy Raider', naga: 'Naga Tidewarden', nagacaster: 'Naga Tidecaller', kobold: 'Kobold Digger', murloc: 'Murloc Shorerunner', tideseer: 'Murloc Tideseer', rockcaller: 'Kobold Rockcaller', quilboar: 'Quillback Tusker', earthcaller: 'Quillback Earthcaller', harpycaster: 'Harpy Stormcaller', drakonid: 'Drakonid Broodguard', drakonidcaster: 'Drakonid Flamecaller', centaur: 'Centaur Warhoof', gnoll: 'Gnoll Scavenger', gnollmystic: 'Gnoll Spirithowler', gnollbrute: 'Gnoll Mauler',
+  wyrm: 'The Ember Wyrm', hag: 'The Hollow Hag', thunderhoof: 'Old Thunderhoof', witchdoctor: 'The Witch Doctor', harpy: 'Harpy Raider', naga: 'Naga Tidewarden', nagacaster: 'Naga Tidecaller', kobold: 'Kobold Digger', murloc: 'Murloc Shorerunner', tideseer: 'Murloc Tideseer', rockcaller: 'Kobold Rockcaller', quilboar: 'Quillback Tusker', earthcaller: 'Quillback Earthcaller', harpycaster: 'Harpy Stormcaller', drakonid: 'Drakonid Broodguard', drakonidcaster: 'Drakonid Flamecaller', centaur: 'Centaur Warhoof', gnoll: 'Gnoll Scavenger', gnollmystic: 'Gnoll Spirithowler', gnollbrute: 'Gnoll Mauler', matriarch: 'The Storm Matriarch',
   velociraptor: 'Velociraptor', trex: 'Tyrannosaur', triceratops: 'Triceratops', stegosaurus: 'Stegosaurus', parasaurolophus: 'Parasaurolophus', apatosaurus: 'Apatosaurus',
   corsair: 'Corsair', finback: 'Finback', jawbrute: 'Reef Brute', drowned: 'Drowned Sailor', gunner: 'Headless Gunner', tentacle: 'Sea Tentacle', redgale: 'Captain Redgale' };
 
 /** Where you stand when a boss quest's last kill falls decides who rises: each kind of ground has its own boss, and two
  *  of its toughest as his escort (the forest's Chieftain his old guards). */
-export type Ground = 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove';
+export type Ground = 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'savanna';
 export const BOSSES: Record<Ground, { boss: EnemyType; escort: EnemyType }> = {
   forest: { boss: 'chieftain', escort: 'guard' }, cave: { boss: 'sporeking', escort: 'spider' }, crypt: { boss: 'lich', escort: 'brute' },
   swamp: { boss: 'bogtyrant', escort: 'snake' }, desert: { boss: 'sandreaver', escort: 'thornhulk' }, snow: { boss: 'rimefiend', escort: 'yeti' },
   peaks: { boss: 'wyrm', escort: 'drake' }, haunted: { boss: 'hag', escort: 'wraith' }, plains: { boss: 'thunderhoof', escort: 'bull' }, jungle: { boss: 'witchdoctor', escort: 'monkroose' },
-  cove: { boss: 'redgale', escort: 'jawbrute' },
+  cove: { boss: 'redgale', escort: 'jawbrute' }, savanna: { boss: 'matriarch', escort: 'harpy' },
 };
 export const isBoss = (t: EnemyType) => Object.values(BOSSES).some(b => b.boss === t);
 

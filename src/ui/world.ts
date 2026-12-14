@@ -18,9 +18,27 @@ const UNLOAD = 88; // drop chunks further than this
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const props = new Map<string, Promise<GLTF>>();
 export const loadProp = (kind: string) => {
-  let p = props.get(kind);
-  if (!p) { p = loader.loadAsync(`${import.meta.env.BASE_URL}models/props/${kind}.glb`); props.set(kind, p); }
+  const file = ALIAS[kind]?.file ?? kind;
+  let p = props.get(file);
+  if (!p) { p = loader.loadAsync(`${import.meta.env.BASE_URL}models/props/${file}.glb`); props.set(file, p); }
   return p;
+};
+/** Scenery drawn from another model, recoloured (and reshaped): the red canyons' sandstone is the KayKit rocks and the
+ *  Pirate Kit's cliffs in the canyons' reds, its acacias the oaks squashed flat and wide with olive-gold leaves, its
+ *  grass the wheat and tufts gone to straw. `mul` tints every material; `colour` sets a material's own by its name. */
+const SANDSTONE: [number, number, number] = [1.45, 0.78, 0.5];
+const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colour?: Record<string, [number, number, number]>; squash?: [number, number, number] }> = {
+  ...Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map(k => [`sv_rock_${k}`, { file: `rock_${k}`, mul: SANDSTONE }])),
+  sv_pebble: { file: 'f_rock_2_b', mul: SANDSTONE },
+  ...Object.fromEntries([2, 3, 4].map(k => [`sv_cliff_${k}`, { file: `sv_cliff_${k}`, mul: [1.3, 0.72, 0.5] as [number, number, number] }])), // (the Pirate Kit's sea cliffs, simplified: scripts/canyon-cliffs.mjs; red)
+  sv_acacia: { file: 'un_oak_2', colour: { Green: [0.24, 0.2, 0.04], Wood: [0.2, 0.12, 0.08] }, squash: [1.35, 0.6, 1.35] },
+  sv_acacia_b: { file: 'un_oak_4', colour: { Green: [0.22, 0.2, 0.05], Wood: [0.2, 0.12, 0.08] }, squash: [1.45, 0.55, 1.45] },
+  sv_thorn: { file: 'un_dead_2', colour: { Wood: [0.14, 0.1, 0.07] } },
+  sv_dead: { file: 'un_dead_1', colour: { Wood: [0.32, 0.24, 0.17] } },
+  sv_bush: { file: 'f_bush_2_a', mul: [1.9, 1.0, 0.3] },
+  sv_tuft: { file: 'f_grass_1_a', mul: [2.1, 1.25, 0.35] },
+  sv_grass_a: { file: 'ds_grass_2', colour: { Green: [0.62, 0.48, 0.2] } },
+  sv_grass_b: { file: 'ds_grass_3', colour: { Green: [0.55, 0.4, 0.16] } },
 };
 
 /** The meshes inside a prop model, each with its transform relative to the model's root. */
@@ -95,13 +113,21 @@ function parts(kind: string, g: GLTF) {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
     let material = m.material as THREE.Material;
+    const al = ALIAS[kind];
+    if (al) {
+      material = material.clone();
+      const c = (material as THREE.MeshStandardMaterial).color, own = al.colour?.[material.name];
+      if (own) c.setRGB(...own); else if (al.mul) c.setRGB(c.r * al.mul[0], c.g * al.mul[1], c.b * al.mul[2]);
+    }
     // Models shipped without normals (the simplified nature trees) are drawn flat-shaded: faceted, as made.
     if (!m.geometry.attributes.normal) { material = material.clone(); (material as THREE.MeshStandardMaterial).flatShading = true; }
     const dressed = MASONRY.has(kind);
     if (dressed) { material = material.clone(); masonry(material); }
     seeThrough(material);
     if (dressed) material.customProgramCacheKey = () => 'see-masonry';
-    list.push({ geometry: m.geometry, material, matrix: m.matrixWorld.clone() });
+    const matrix = m.matrixWorld.clone();
+    if (al?.squash) matrix.premultiply(new THREE.Matrix4().makeScale(...al.squash));
+    list.push({ geometry: m.geometry, material, matrix });
   });
   partsCache.set(kind, list);
   return list;
@@ -186,7 +212,7 @@ export class WorldView {
       // (Each area's rock, then its open ground: the swamp brown mud, the peaks dark ash, the haunted woods dead leaf
       // litter, the plains bright grass, the jungle a mossy floor.)
       const FLOOR: Record<string, [string, string]> = { cave: ['#1e1610', '#6e5a46'], swamp: ['#141c10', '#4c4630'], desert: ['#7a5a38', '#c09a64'], snow: ['#8c98a6', '#e2e8f0'],
-        crypt: ['#141c22', '#56606a'], peaks: ['#1a1210', '#4a3e3a'], haunted: ['#1c1a20', '#4e4436'], plains: ['#4a5e2c', '#7e9a48'], jungle: ['#16240f', '#46562c'], cove: ['#a8905c', '#dcc896'] };
+        crypt: ['#141c22', '#56606a'], peaks: ['#1a1210', '#4a3e3a'], haunted: ['#1c1a20', '#4e4436'], plains: ['#4a5e2c', '#7e9a48'], jungle: ['#16240f', '#46562c'], cove: ['#a8905c', '#dcc896'], savanna: ['#7a3a22', '#b07a48'] };
       s.fillStyle = FLOOR[dg.kind][0]; s.fillRect(0, 0, small.width, small.height);
       s.fillStyle = FLOOR[dg.kind][1];
       for (const k of dg.open) { const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }

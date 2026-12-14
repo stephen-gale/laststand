@@ -106,7 +106,7 @@ the band's bottom up to five above it.
   | A Fine Rack | collect | 5 antlers | the forest's stags | 70% | 260 |
   | Raptor Claws | collect | 10 raptor claws | the desert's raptors | 55% | 260 |
   | Ooze Samples | collect | 10 ooze samples | oozes (the swamp's or the cave's) | 60% | 260 |
-  | Quillback Quills | collect | 10 barbed quills | the wild plains' quillbacks (tuskers and earthcallers) | 60% | 260 |
+  | Quillback Quills | collect | 10 barbed quills | the red canyons' quillbacks (tuskers and earthcallers) | 60% | 260 |
   | Candle Stubs | collect | 10 candle stubs | the cave's kobolds (diggers and rockcallers) | 60% | 260 |
   | Gnoll Manes | collect | 10 mane tufts | Gloomwood's gnolls (scavengers, spirithowlers and maulers) | 55% | 260 |
   | Mushnub Caps | collect | 10 mushnub caps | the cave's mushnubs (either kind) | 60% | 260 |
@@ -123,7 +123,7 @@ the band's bottom up to five above it.
   | Woolhorn Fleece | collect | 10 fleeces | the wild plains' woolhorns | 55% | 260 |
   | Tribal Masks | collect | 8 tribal masks | the jungle's tribesmen | 55% | 260 |
   | Bright Feathers | collect | 10 bright feathers | the jungle's shrikebills | 60% | 260 |
-  | Harpy Plumes | collect | 10 crimson plumes | the dragon peaks' harpies (stormcallers too) | 55% | 260 |
+  | Harpy Plumes | collect | 10 crimson plumes | the red canyons' harpies (stormcallers too) | 55% | 260 |
   | Sickle Claws | collect | 10 sickle claws | the jungle's velociraptors | 55% | 260 |
   | Stegosaur Plates | collect | 5 back plates | the jungle's stegosauruses | 70% | 260 |
   | Stolen Doubloons | collect | 12 doubloons | the pirate cove's crews (corsairs, finbacks, reef brutes) | 50% | 260 |
@@ -143,6 +143,7 @@ the band's bottom up to five above it.
   | Drums in the Jungle | slay | slay 10 tribesmen | the jungle's tribesmen | every kill | 200 |
   | Clever Girls | slay | slay 12 velociraptors | the jungle's velociraptors | every kill | 200 |
   | Back to the Deep | slay | lay 10 drowned to rest | the pirate cove's drowned sailors and headless gunners | every kill | 200 |
+  | Clip Their Wings | slay | slay 12 harpies | the red canyons' harpies (raiders and stormcallers) | every kill | 200 |
   | Ogre Hunt | slay | slay 2 ogres | the forest's ogres | every kill | 200 |
   | The Chieftain | boss | defeat him in his lair | the forest's ruins | — | 320 |
   | The Hollow King | boss | defeat him in his lair | the cave's far room | — | 320 |
@@ -153,6 +154,7 @@ the band's bottom up to five above it.
   | The Ember Wyrm | boss | defeat him in his lair | the dragon peaks' far quarter | — | 320 |
   | The Hollow Hag | boss | defeat her in her lair | the haunted woods' far quarter | — | 320 |
   | Captain Redgale | boss | defeat him in his lair (by his hoard) | the pirate cove's far quarter | — | 320 |
+  | The Storm Matriarch | boss | defeat her in her lair | the red canyons' far quarter | — | 320 |
   | Old Thunderhoof | boss | defeat him in his lair | the wild plains' far quarter | — | 320 |
   | The Witch Doctor | boss | defeat him in his lair | the jungle's far room | — | 320 |
 
@@ -207,7 +209,7 @@ the band's bottom up to five above it.
   changed only by New town), and the zones out in the wild, **laid out afresh every time you fly there** (a new
   seed from the run's random numbers; a few tried, for one with enough of the mobs each quest taken for it wants):
   **Gloomwood** (the forest) and a zone for each biome: the wild plains, cave, swamp, crypt, desert, haunted woods,
-  jungle, snowfields, dragon peaks and pirate cove (a new zone goes on the end of `ZONES`). Each is the same size:
+  jungle, snowfields, dragon peaks, pirate cove and red canyons (a new zone goes on the end of `ZONES`). Each is the same size:
   **7 × 6 chunks** of 64 m (448 × 384 m). **Only the zone you're in is laid out in the view and drawn**; which zones
   have enough of a quest's mobs is judged from a layout of each from the town's seed (camps only, no scenery).
 - **The flight master**: one in your city, where you start (a gold **wing** over his head, a flag of the town's
@@ -220,7 +222,7 @@ the band's bottom up to five above it.
   (`src/engine/names.ts`: 20 for the forest, 12 for each biome; the town has its own 24), shuffled, never the same name
   twice in a run. Gloomwood's name is its first stretch's. Walking into somewhere new (a few steps in), or landing in a
   zone, brings up its name with what kind of place it is under it (Forest, Cave, Crypt, Swamp, Desert, Snowfields,
-  Dragon Peaks, Haunted Woods, Wild Plains, Jungle, Pirate Cove, City, Settlement): landing in a wild zone names its
+  Dragon Peaks, Haunted Woods, Wild Plains, Jungle, Pirate Cove, Red Canyons, City, Settlement): landing in a wild zone names its
   settlement, and walking out of the gate names the zone.
 - **Rolling ground** (`src/ui/terrain.ts`), only for show: the forest rises and falls in gentle hills and hollows (up to
   about 8 m from top to bottom, new every run), easing down over 12 m to the town and the areas, which stay flat. The
@@ -301,11 +303,11 @@ the band's bottom up to five above it.
   camp and they give up, walk home and heal. An untouched camp goes back to sleep when you're **64 m** away. A cleared
   camp comes back **45 s** later, once you're 52 m away (out of sight).
 
-## The biomes' zones: the cave, the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild plains, the jungle and the pirate cove
+## The biomes' zones: the cave, the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild plains, the jungle, the pirate cove and the red canyons
 - Each is a zone of its own: the whole 7 × 6 grid one walled-in box of its ground. In the cave, crypt, swamp,
   snowfields and jungle, **a room in every chunk** (6–9 cells wide, 5–8 deep), joined by winding tunnels two cells (8 m)
   wide: a random spanning tree over the chunks, and about one in four of the other links too, so there are loops. The
-  desert, dragon peaks, haunted woods, wild plains and pirate cove are **open ground** instead (as below), two camps to each chunk.
+  desert, dragon peaks, haunted woods, wild plains, pirate cove and red canyons are **open ground** instead (as below), two camps to each chunk.
 - **Camps**: one in each room, two in a room of 48 cells or more; none within 22 m of the flight point. They grow
   harder with the walk from the flight point: four tiers over the walk to the furthest camp. **The boss's lair** is the
   room (or chunk) the longest walk from it. **Four shrines**, one of each kind, in rooms of their own (more than 40 m'
@@ -332,7 +334,7 @@ the band's bottom up to five above it.
   Frogs, wasps, snakes, bog oozes, mirefin shoals and murloc shoals (shorerunners with fishing spears, tideseers among the later ones).
 - **The dragon peaks** (open ground): dark ash under a smoky red haze, walled by dark crags; **pools of lava** out on
   the open ground (glowing, a few cells each, never by a way in; you can't walk on them, and nothing they'd cut off is
-  left open), bones and charred trees. Dragon whelps (spitting fire from range), drakes, drakonid broodguards (further in, with the drakes, flamecallers among them casting fireballs from range), cinder golems and harpy flocks (a stormcaller or two among them, throwing lightning from range). Its ways in:
+  left open), bones and charred trees. Dragon whelps (spitting fire from range), drakes, drakonid broodguards (further in, with the drakes, flamecallers among them casting fireballs from range) and cinder golems (its harpies moved to the red canyons). Its ways in:
   ash running out between crags and bones, a torch either side.
 - **The haunted woods** (open ground): dead leaf litter under a violet dusk, walled by dead trees and autumn pines, with
   graves, gravestones, pumpkins, candles, a witch's cauldron, and lantern posts glowing violet along its edge. Ghosts,
@@ -341,8 +343,7 @@ the band's bottom up to five above it.
 - **The wild plains** (open ground): bright grass under a high sun, ringed by oaks, birches and boulders, with the odd
   tree or boulder to walk round, bushes, flowers and grass. Wild animals, each in its own herd or pack: woolhorns
   (with the bulls that graze among them), bulls, wolves, stags and foxes; war bands of centaurs (two at first, up
-  to four further out); and the quillbacks' war bands, hunched boar-folk tuskers in threes to sixes, earthcallers
-  among the later ones. No lights at its ways in: open country.
+  to four further out). The grassy one of the two (the red canyons the rugged one): its quillbacks moved there. No lights at its ways in: open country.
 - **The pirate cove** (open ground; Quaternius's Pirate Kit): pale sand under a bright tropical sun and a pale sea haze.
   **The sea** runs all along its north edge (a wavy shore 5–9 cells deep, the open sea drawn on to the horizon beyond)
   and reaches in as inlets and lagoons (about 50, 8–19 cells each, none within 18 m of the flight point; whatever they'd
@@ -358,6 +359,18 @@ the band's bottom up to five above it.
   tentacles reach up and stay put and the naga stand guard (tidewardens with tridents, and from the start a tidecaller
   or two among them hurling seawater from range). Its boss
   is Captain Redgale. Its music is the desert's for now.
+- **The red canyons** (`savanna` in the code; open ground; after WoW's Stonetalon Mountains and the Barrens' rocky
+  edges; the rugged one of the two, the wild plains the grassy one): red-brown dirt under a hot, low sun and a dusty
+  red haze. **Mesas, ridges and crags** of red sandstone stand all over it (`sv_*` scenery: the KayKit rocks and the Pirate
+  Kit's sea cliffs, simplified by `scripts/canyon-cliffs.mjs`, drawn in the canyons' reds), broad and narrow, with **canyons** winding between them, a little thinner by the flight point in
+  the south (no rock within 20 m of it; a canyon is two cells wide at least, and whatever the rock would cut off is rock
+  too; rock heaped behind each face so a mesa reads as a mass). Walled by the same rock (low on the side facing the
+  camera, middling at the sides, tall crags to the north) and red mountains beyond. Little grows: the odd thorny dead
+  tree or lone flat-topped acacia, dry tufts, pebbles and bleached bones. Raptor packs, quillback war bands (tuskers in
+  threes to sixes, earthcallers among the later ones; moved here from the wild plains) and **harpy flocks** (raiders
+  with a stormcaller or two among them, more and bigger further in). Its boss is **the Storm Matriarch**, the harpies'
+  queen (for now the stormcaller drawn 3.9 m tall), hurling lightning, two harpy raiders rising with her. Its music is
+  the desert's for now.
 - **The jungle** (rooms and tunnels, as the cave): a mossy floor in a steamy green shade, walled by palms, bamboo,
   willows and bushes, with flowers, ferns, mushrooms, vines, skull totems and pots, and torches. Tribesmen's war
   parties, Vinefang troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses; and **dinosaurs** (Quaternius's animated dinosaurs): herds of
@@ -759,7 +772,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Gnoll Mauler | 280 | 19 | 1.15 s | 5 | The gnolls' brutes, leading the later packs: bigger, in spiked iron, a two-handed maul brought down hard (2 m). Can't be interrupted |
 | Stag | 190 | 15 | 1.05 s | 4 | The forest's wild beasts, in herds of their own: fast, a hard antler charge. Can't be interrupted |
 | Fox | 50 | 4 | 0.6 s | 1 | The forest's: quick and weak, in skulks of their own near the start. Hitting it interrupts it |
-| Dune Raptor | 90 | 7 | 0.65 s | 2 | The desert's: very fast biters, in packs. Hitting it interrupts it |
+| Dune Raptor | 90 | 7 | 0.65 s | 2 | The desert's and the red canyons': very fast biters, in packs. Hitting it interrupts it |
 | Bog Ooze | 75 | 6 | 0.75 s | 1 | The swamp's: slow blobs, in clusters. Hitting it interrupts it |
 | Spiked Ooze | 110 | 9 | 0.8 s | 2 | The cave's: spiny blobs, in clusters. Hitting it interrupts it |
 | Mushnub | 55 | 5 | 0.65 s | 1 | The cave's: little fungi, in clumps. Hitting it interrupts it |
@@ -770,7 +783,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Ghost | 100 | 9 | 0.9 s | 2 | The crypt's: drifting spirits, a cold touch. Hitting it interrupts it |
 | Wraith | 220 | 16 | 1.1 s | 4 | The crypt's: a flying skull wreathed in spirit, a hard butt. Can't be interrupted |
 | Dragon Whelp | 85 | 11 | 0.95 s | 3 | The dragon peaks': small dragons that keep about 8 m away and spit fire |
-| Harpy Raider | 120 | 10 | 0.85 s | 2 | The dragon peaks': winged women in flocks, a wide two-winged swipe. Hitting it interrupts it |
+| Harpy Raider | 120 | 10 | 0.85 s | 2 | The red canyons': winged women in flocks, a wide two-winged swipe. Hitting it interrupts it |
 | Harpy Stormcaller | 105 | 14 | 1 s | 3 | The harpies' casters: keeps about 9 m back among the flock and throws bolts of lightning |
 | Drake | 400 | 23 | 1.25 s | 5 | The dragon peaks' heavy: a hard, wide bite. Can't be interrupted |
 | Drakonid Broodguard | 300 | 19 | 1.15 s | 5 | The dragon peaks': hulking dragonkin in pairs and threes further in, a wide glaive cut. Can't be interrupted |
@@ -803,14 +816,15 @@ items and levels counted before achievements came in count towards them. Defined
 | Reef Brute | 390 | 22 | 1.25 s | 5 | The pirate cove's heavy: a hulking shark-man with a cleaver, leading the later crews. Can't be interrupted |
 | Drowned Sailor | 120 | 9 | 0.9 s | 2 | The pirate cove's: skeletons with daggers. Hitting it interrupts it |
 | Headless Gunner | 110 | 14 | 1 s | 3 | The pirate cove's: a headless skeleton that keeps about 9 m away and lobs lit bombs |
-| Quillback Tusker | 120 | 11 | 0.9 s | 3 | The wild plains': hunched boar-folk brutes with a crest of quills, tusks and a thorn club, in war bands of three to six; an overhead club chop (1.5 m). Hitting it interrupts it |
-| Quillback Earthcaller | 110 | 14 | 1 s | 3 | The wild plains' quillback casters, in red robes, in the later war bands: keep about 9 m away and hurl glowing rocks. Hitting it interrupts it |
+| Quillback Tusker | 120 | 11 | 0.9 s | 3 | The red canyons': hunched boar-folk brutes with a crest of quills, tusks and a thorn club, in war bands of three to six; an overhead club chop (1.5 m). Hitting it interrupts it |
+| Quillback Earthcaller | 110 | 14 | 1 s | 3 | The red canyons' quillback casters, in red robes, in the later war bands: keep about 9 m away and hurl glowing rocks. Hitting it interrupts it |
 | Kobold Digger | 85 | 8 | 0.85 s | 2 | The cave's: small, hunched, pink-skinned rat-folk with a candle on a tin cap and a pickaxe, quick, in gangs of three to six; an overhead pick chop (1.35 m). Hitting it interrupts it |
 | Kobold Rockcaller | 90 | 12 | 1 s | 3 | The cave's kobold casters, in the later kobold gangs: keep about 9 m away and hurl glowing rocks. Hitting it interrupts it |
 | Naga Tidecaller | 120 | 15 | 1.05 s | 3 | The pirate cove's: naga sirens with a staff and a fin hood among the tidewardens; keep about 9 m away and hurl bolts of seawater |
 | Naga Tidewarden | 150 | 12 | 0.95 s | 3 | The pirate cove's: serpent-folk on coiled tails, in twos to fours out in the shallows, a long trident thrust (1.9 m). Hitting it interrupts it |
 | Sea Tentacle | 300 | 18 | 1.15 s | 4 | The pirate cove's: rooted in the shallows (never moves, can't be pushed or knocked back; you go to it), a long, sweeping slap (3.4 m). Sinks back under when it dies. Can't be interrupted |
 | Captain Redgale | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |
+| The Storm Matriarch | 1150 | 24 | 1 s | 60 | The red canyons' boss: the harpies' queen, keeping her distance and hurling lightning; two harpy raiders rise with her. Can't be interrupted |
 | The Ember Wyrm | 1550 | 36 | 1.6 s | 60 | The dragon peaks' boss: the hardest hitter, a huge, wide bite. Can't be interrupted |
 | The Hollow Hag | 1050 | 20 | 0.9 s | 60 | The haunted woods' boss: keeps about 8 m away and throws fire quickly. Can't be interrupted |
 | Old Thunderhoof | 1350 | 30 | 1.2 s | 60 | The wild plains' boss: a great bull that charges in from far off, often. Can't be interrupted |

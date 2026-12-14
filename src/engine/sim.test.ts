@@ -967,9 +967,9 @@ describe('zones', () => {
   it('each biome is a zone of its own, as big as the forest: dozens of camps of its own mobs, harder further from the flight point, all reachable from it', () => {
     const MOBS: Record<string, string[]> = {
       cave: ['goblin', 'hobgoblin', 'rat', 'spider', 'bat', 'spikeooze', 'mushnub', 'mushbrute', 'kobold', 'rockcaller'], swamp: ['wasp', 'snake', 'frog', 'ooze', 'mirefin', 'murloc', 'tideseer'], desert: ['bandit', 'prickling', 'thornhulk', 'raptor', 'sandtroll', 'sandtrollhexer'],
-      snow: ['snowling', 'icewolf', 'raider', 'yeti'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'harpy', 'harpycaster', 'drakonid', 'drakonidcaster'], haunted: ['ghost', 'wraith', 'witch', 'bat', 'zombie'], plains: ['strider', 'bull', 'wolf', 'fox', 'stag', 'centaur', 'quilboar', 'earthcaller'],
+      snow: ['snowling', 'icewolf', 'raider', 'yeti'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster'], haunted: ['ghost', 'wraith', 'witch', 'bat', 'zombie'], plains: ['strider', 'bull', 'wolf', 'fox', 'stag', 'centaur'],
       jungle: ['tribal', 'birb', 'armabee', 'monkroose', 'velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus', 'troll', 'trollaxe', 'trollhexer'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghost', 'wraith'],
-      cove: ['corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster'] };
+      cove: ['corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster'], savanna: ['raptor', 'harpy', 'harpycaster', 'quilboar', 'earthcaller'] };
     for (const seed of [7, 101]) {
       for (const k of ZONES.slice(1)) {
         const z = zone(zoneSeed(seed, k)), c = z.dungeons[0];
@@ -1002,6 +1002,14 @@ describe('zones', () => {
           const naga = z.camps.filter(x => x.enemies.includes('naga'));
           expect(naga.length).toBeGreaterThan(5); expect(naga.every(x => c.water.has(key(x)))).toBe(true);
           expect(c.built.size).toBeGreaterThan(5); for (const b of c.built) expect(c.open.has(b)).toBe(false);
+        }
+        if (k === 'savanna') {
+          // Mesas and crags of red rock all over, canyons between them, a little thinner by the flight point in the south.
+          const inside = (c.box.cx1 - c.box.cx0 + 1) * (c.box.cz1 - c.box.cz0 + 1), mid = (c.box.cz0 + c.box.cz1) / 2;
+          let shutN = 0, shutS = 0;
+          for (let cx = c.box.cx0 + 3; cx <= c.box.cx1 - 3; cx++) for (let cz = c.box.cz0 + 3; cz <= c.box.cz1 - 3; cz++) if (!c.open.has(`${cx},${cz}`)) { if (cz < mid) shutN++; else shutS++; }
+          expect(c.open.size).toBeLessThan(inside * 0.8); expect(shutN).toBeGreaterThan(shutS);
+          expect(z.camps.some(x => x.enemies.includes('harpy'))).toBe(true);
         }
         expect(z.camps.flatMap(x => x.enemies).every(e => MOBS[k].includes(e)), k).toBe(true);
       }

@@ -1,7 +1,7 @@
 // Place names: every run's places are named afresh (each area, each separate stretch of forest, and the town, whose
 // names live in town.ts), drawn from these lists without repeats in a run. Our own names throughout.
 
-export const PLACE_NAMES: Record<'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove', string[]> = {
+export const PLACE_NAMES: Record<'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'savanna', string[]> = {
   forest: ['Gloomwood', 'Thornwood', 'Briarholt', 'Mossvale', 'Ravenholt', 'Fernhollow', 'Ashgrove', 'Blackthorn', 'Whisperwood', 'Oldbark',
     'Hazelwick', 'Bramblewood', 'Wychwood', 'Greenmantle', 'Hollowoak', 'Shadebrook', 'Owlsreach', 'Elmshade', 'Rookwood', 'Tanglewild'],
   cave: ['The Hollows', 'Deepmaw', 'Gloamdeep', 'Stonegullet', 'The Burrows', 'Echoing Delve', 'Blackvein', 'Drip Hollow', 'Grimdelve',
@@ -24,11 +24,13 @@ export const PLACE_NAMES: Record<'forest' | 'cave' | 'crypt' | 'swamp' | 'desert
     'The Choking Green', 'Totem Vale', 'Shriekwood', 'Mossgut Thicket'],
   cove: ['Brinehollow Cove', 'Gullwreck Bay', 'Saltmarrow Strand', 'The Rumbling Shoals', 'Driftbone Beach', 'Cutlass Point',
     "Wrecker's Reach", 'Rumsand Inlet', 'Tidegrave Cove', 'The Sunken Sands', 'Parrot Rock', 'Kelpshade Bay'],
+  savanna: ['The Scorchveld', 'Redmesa Canyons', 'Thornreach Flats', 'Dustwind Gulch', 'Highcrag Pass', 'Kestrel Bluffs',
+    'The Ochre Wastes', 'Sunbleached Steppe', 'The Windscar', 'Rattlethorn Plain', 'Shrieking Crags', 'Talonridge'],
 };
 
 /** What kind of place each is, shown under its name. */
-export const BIOME_LABEL: Record<'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'town' | 'settlement', string> = {
-  forest: 'Forest', cave: 'Cave', crypt: 'Crypt', swamp: 'Swamp', desert: 'Desert', snow: 'Snowfields', peaks: 'Dragon Peaks', haunted: 'Haunted Woods', plains: 'Wild Plains', jungle: 'Jungle', cove: 'Pirate Cove', town: 'City', settlement: 'Settlement',
+export const BIOME_LABEL: Record<'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'savanna' | 'town' | 'settlement', string> = {
+  forest: 'Forest', cave: 'Cave', crypt: 'Crypt', swamp: 'Swamp', desert: 'Desert', snow: 'Snowfields', peaks: 'Dragon Peaks', haunted: 'Haunted Woods', plains: 'Wild Plains', jungle: 'Jungle', cove: 'Pirate Cove', savanna: 'Red Canyons', town: 'City', settlement: 'Settlement',
 };
 
 /** A namer for one run: each call gives the next name of that kind, in a shuffled order, never the same twice. */
