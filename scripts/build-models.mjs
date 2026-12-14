@@ -179,6 +179,9 @@ const MODELS = {
   worg: { src: mob('worg'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   worgen: { src: mob('worgen'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   worgencaster: { src: `${process.env.MOBS ?? 'mobs'}/worgen/worgencaster.glb`, clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  // The big cats: a new lean cat body on the wolf's rig (scripts/blender/bigcat.py), painted as the jungle's tiger; the
+  // panther's navy-black atlas (panther) is swapped in for the panthers (TINTS in src/ui/models.ts).
+  tiger: { src: mob('bigcat'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['panther'] },
   bear: { src: mob('bear'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   wolf: { src: mob('wolf'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['wolf-canyon'] },
   // The cave's vermin.
@@ -193,6 +196,8 @@ const MODELS = {
   basilisk: { src: mob('basilisk'), clips: ['Basilisk_Idle', 'Basilisk_Walk', 'Basilisk_Attack', 'Basilisk_Hit', 'Basilisk_Death'] },
   // The snapjaw turtle: a new body and spiked shell on the wolf rig (scripts/blender/turtle.py).
   turtle: { src: mob('turtle'), clips: ['Idle', 'Walk', 'Attack', 'Idle_HitReact_Left', 'Death'] },
+  // The crab: a new body on the spider rig (scripts/blender/crab.py).
+  crab: { src: mob('crab'), clips: ['Crab_Idle', 'Crab_Walk', 'Crab_Attack', 'Crab_Hit', 'Crab_Death'] },
   // The scorpid: a new body and tail on the spider rig (scripts/blender/scorpid.py).
   // The crocolisk: a body, rig and clips of its own (scripts/blender/crocolisk.py, on the dragon kit).
   crocolisk: { src: mob('crocolisk'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },

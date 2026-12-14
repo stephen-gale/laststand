@@ -618,6 +618,28 @@
 - Type `turtle` (Shoalback Snapjaw), 1.6 m, the pirate cove's sand; about 11k triangles, one 512 atlas.
 - Brief and census (28 wiki images): `mobs/turtle/reference-brief.md` on the models branch.
 
+## Big cats (2026-12-14)
+- `scripts/blender/bigcat.py <Wolf.gltf> <out>` builds the shared cat: Quaternius's wolf rig and its 12 clips kept, the
+  head lowered and the tail hung and curled (baked into the rest), a new body grown from metaballs (bear.py's way),
+  claws, sabre fangs, nose and eyes as parts. Painted in numpy from baked rest positions and normals: stripes are
+  formulas (trunk bands by y, leg bands by z, tail rings, forehead and cheek stripes and a scowling brow line in head
+  space), so palettes in PALETTES (tiger, tiger-variant-a white, -b sandy, panther) are all one layout.
+- In game: `tiger` (Thornstripe Tiger, jungle, HEIGHT 1.5). The panther atlas is written as public/models/panther.webp
+  (`tints` on the tiger's build entry); a panther type uses it with TINTS `{ from: 'tiger', tex: 'panther' }`.
+- Lions, nightsabers: add a palette (or a small script layered on bigcat.blend for manes).
+
+## Crabs (2026-12-14)
+- **Saltshell Crawler** (`scripts/blender/crab.py <Spider.glb> <out>`): Quaternius's Easy Enemy spider rig and its five
+  clips kept (renamed `Crab_Idle/_Walk/_Attack/_Hit/_Death`), its mesh set aside (`removed-original-parts`). As the
+  scorpid, each leg chain shrunk toward the ground under its hip (walking legs 0.72-0.74, so the knees still rise above
+  the shell as the Classic crawlers'; the front pair 0.72) and nothing weighted to the IK foot bones. The front legs
+  carry the claws, rigid on their bones: on its left a big rounded crusher (tall, narrow hand, thick blunt fingers in a
+  C, knobbed teeth), on its right a long slender cutter. A domed shell wider at the front, brow ridges in a V, a
+  lavender mouth plate with painted bars, eyestalks with glossy black eyes, spikes at the front corners. Glossy deep
+  blue painted in-script (dark sides, pale cyan sheen bands), one 1024 px atlas, one material, about 11,300 triangles.
+  Ivory (Reef Crawler) and teal (Sand Crawler) atlases (`crab-variant-a/b`) on the models branch, unwired. HEIGHT 0.78.
+  Brief and census: `mobs/crab/reference-brief.md` on models. Extras: surf crawler (red, round), giant crab.
+
 ## Oozes (2026-12-14)
 - `scripts/blender/ooze.py <out>`: no pack has the old world's ooze (Quaternius's Green Blob is a hopping chibi jelly), so a
   rig and five clips of its own (Idle, Walk, Slam, Hit, Death) on the elementals' kit (`elemkit.py`: metaballs, bake,
