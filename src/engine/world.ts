@@ -334,7 +334,7 @@ function layCave(r: () => number, kind: DungeonKind, box: Box, land: { cx: numbe
   for (const k of [...open].sort()) {
     const [cx, cz] = k.split(',').map(Number);
     const walls = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dz]) => !open.has(key(cx + dx, cz + dz)) && cellInBox(box, cx + dx, cz + dz));
-    if (walls.length && r() < 0.3 && !['desert', 'snow', 'peaks', 'plains', 'cove', 'savanna', 'moonwood'].includes(kind)) { // (the desert, snowfields, peaks, plains, cove and savanna are light enough: no torches)
+    if (walls.length && r() < 0.3 && !['desert', 'snow', 'peaks', 'plains', 'cove', 'savanna', 'moonwood', 'crypt'].includes(kind)) { // (the desert, snowfields, peaks, plains, cove and savanna are light enough: no torches)
       const [dx, dz] = walls[0];
       torches.push({ x: (cx + 0.5 + dx * 0.38) * CELL, z: (cz + 0.5 + dz * 0.38) * CELL });
     }
@@ -405,8 +405,7 @@ function layCave(r: () => number, kind: DungeonKind, box: Box, land: { cx: numbe
   // Stands of growth and masses of rock all through the open ground, the glades and paths winding between them, none
   // within 20 m of the flight point; whatever they'd cut off is filled in too (solid cells: their scenery packs them).
   // Moonwood's groves of great violet trees; the cave's rock masses (its caverns between); the swamp's and jungle's
-  // thickets; the snowfields' pine stands and outcrops. The crypt instead has blocks of dressed stone (its halls and
-  // vaults, walled round), squared off.
+  // thickets; the snowfields' pine stands and outcrops. The crypt is a walled graveyard instead (below).
   const CLUMPS: Partial<Record<DungeonKind, { n: number; size: number; brush: number }>> = {
     moonwood: { n: 5.5, size: 12, brush: 0 }, cave: { n: 3.2, size: 10, brush: 0.5 }, swamp: { n: 3.5, size: 10, brush: 0 },
     jungle: { n: 5, size: 12, brush: 0.2 }, snow: { n: 3, size: 10, brush: 0.3 },
@@ -423,9 +422,17 @@ function layCave(r: () => number, kind: DungeonKind, box: Box, land: { cx: numbe
         const [dx, dz] = DIRS[Math.floor(r() * 4)]; cx += dx; cz += dz;
       }
     }
-    else for (let n = 0; n < Math.round(2.6 * nW * nH); n++) {
-      const [cx, cz] = cells[Math.floor(r() * cells.length)].split(',').map(Number), w = 2 + Math.floor(r() * 3), h = 2 + Math.floor(r() * 3);
-      for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) if (open.has(key(cx + i, cz + j)) && clear(cx + i, cz + j)) open.delete(key(cx + i, cz + j));
+    else {
+      // The graveyard (Steve, 2026-12-14): smaller than the other zones, walled square, laid out in plots between
+      // flagstone paths (GRAVEYARD_PLOT cells apart); a vault plot is a walled court round a mausoleum, solid.
+      const g = graveBox(box);
+      for (const k of cells) { const [cx, cz] = k.split(',').map(Number); if (cx < g.cx0 || cx > g.cx1 || cz < g.cz0) open.delete(k); }
+      for (const k of [...open]) {
+        const [cx, cz] = k.split(',').map(Number), pl = gravePlot(g, cx, cz);
+        if (pl.kind === 'vault' && pl.ox >= 2 && pl.ox <= GRAVEYARD_PLOT - 2 && pl.oz >= 2 && pl.oz <= GRAVEYARD_PLOT - 2 && pl.cx1 <= g.cx1 && clear(pl.mx, pl.mz) && clear(cx, cz)) open.delete(k);
+      }
+      // Ghostly green lamps where the paths cross.
+      for (let cx = g.cx0; cx <= g.cx1; cx += GRAVEYARD_PLOT) for (let cz = g.cz0; cz <= box.cz1; cz += GRAVEYARD_PLOT) if (open.has(key(cx, cz))) torches.push({ x: cx * CELL + 0.6, z: cz * CELL + 0.6 });
     }
     // (Slivers one cell wide filled in: a way through is two cells wide at least.)
     for (const k of [...open]) { const [cx, cz] = k.split(',').map(Number); if ((!open.has(key(cx - 1, cz)) && !open.has(key(cx + 1, cz))) || (!open.has(key(cx, cz - 1)) && !open.has(key(cx, cz + 1)))) open.delete(k); }
@@ -447,6 +454,20 @@ function layCave(r: () => number, kind: DungeonKind, box: Box, land: { cx: numbe
   const at = yard, lit = torches.filter(t => Math.abs(t.x - yard.x) > SETTLEMENT.wide / 2 + CELL || Math.abs(t.z - yard.z) > SETTLEMENT.deep / 2 + CELL); // (none in the yard: its own pieces only)
   torches.length = 0; torches.push(...lit);
   return { cave: { kind, name: '' /* (named in zone) */, box, mouths: [], entrance: at, exit: at, start: at, end: at, rooms, open, torches, water, lava, built: new Set() }, camps, yard, gateTo };
+}
+
+/** The graveyard (the crypt's zone): its walled square inside the zone's box (GRAVE_MARGIN cells in from the west, east
+ *  and north edges), and its plots: GRAVEYARD_PLOT cells apart, a path along the first row and column of each; what's in
+ *  each plot (rows of graves, a lawn, or a vault round a mausoleum) from a hash of where it is, the same for the layout
+ *  and its scenery. */
+const GRAVE_MARGIN = { side: 24, north: 16 }, GRAVEYARD_PLOT = 8;
+const graveBox = (b: Box) => ({ cx0: b.cx0 + GRAVE_MARGIN.side, cx1: b.cx1 - GRAVE_MARGIN.side, cz0: b.cz0 + GRAVE_MARGIN.north, cz1: b.cz1 });
+function gravePlot(g: { cx0: number; cz0: number }, cx: number, cz: number) {
+  const px = Math.floor((cx - g.cx0) / GRAVEYARD_PLOT), pz = Math.floor((cz - g.cz0) / GRAVEYARD_PLOT), ox = cx - g.cx0 - px * GRAVEYARD_PLOT, oz = cz - g.cz0 - pz * GRAVEYARD_PLOT;
+  const h = ((Math.imul(px + 101, 73856093) ^ Math.imul(pz + 307, 19349663)) >>> 0) % 1000 / 1000;
+  const kind: 'vault' | 'graves' | 'lawn' = h < 0.24 ? 'vault' : h < 0.78 ? 'graves' : 'lawn';
+  const mx = g.cx0 + px * GRAVEYARD_PLOT + GRAVEYARD_PLOT / 2, mz = g.cz0 + pz * GRAVEYARD_PLOT + GRAVEYARD_PLOT / 2;
+  return { kind, ox, oz, mx, mz, cx1: g.cx0 + (px + 1) * GRAVEYARD_PLOT, path: ox === 0 || oz === 0 };
 }
 
 /** The open cells reachable from a point. */
@@ -1099,51 +1120,68 @@ function caveProps(z: Zone, cx: number, cz: number, rnd: () => number): Prop[] {
   return out;
 }
 
-/** The crypt's scenery for one cell: dressed stone walls along the edges of open ground (low on the side facing the
- *  camera), a tiled floor, pillars, coffins, bones, candles and skulls. */
+/** The graveyard's scenery for one cell (the crypt's zone; Steve, 2026-12-14: a graveyard, kept apart from the haunted
+ *  woods' wild dead wood: here everything is laid out and walled). Stone walls along the edges of open ground (its
+ *  outer wall and the vaults' courts: low on the side facing the camera), dark yews in rows outside the wall; flagstone
+ *  paths between the plots, iron railings along them (a gap in the middle of each side); in a plot, rows of headstones
+ *  and markers over their mounds, or a lawn with the odd marker, lamp or yew; in a vault's court, a tiled floor round a
+ *  mausoleum, with coffins, pillars and candles. Ghostly green lamps where the paths cross. */
 function cryptProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] {
   const out: Prop[] = [], has = (i: number, j: number) => dg.open.has(`${i},${j}`);
-  const x0 = cx * CELL, z0 = cz * CELL;
+  const x0 = cx * CELL, z0 = cz * CELL, g = graveBox(dg.box), pl = gravePlot(g, cx, cz);
+  const at = (m = 0.7) => ({ x: x0 + m + rnd() * (CELL - 2 * m), z: z0 + m + rnd() * (CELL - 2 * m) });
+  const put = (kind: string, scale: number, m?: number, r = 0) => out.push({ kind, ...at(m), rot: rnd() * 6.28, scale, r });
+  const YEW = ['gy_yew_1', 'gy_yew_2', 'gy_yew_3'];
   if (!has(cx, cz)) {
-    // Its outer wall either side of a gate: stone walls along the edge.
-    if (edgeWall(dg, cx, cz)) for (const [dx, dz, rot] of [[0, -1, 0], [1, 0, Math.PI / 2], [-1, 0, Math.PI / 2], [0, 1, 0]] as const) {
-      if (cellInBox(dg.box, cx + dx, cz + dz)) continue;
-      out.push({ kind: 'wall', x: x0 + CELL / 2 + dx * CELL / 2, z: z0 + CELL / 2 + dz * CELL / 2, rot, scale: CRYPT_WALL, r: 0, sy: dz === 1 ? 0.35 : dx ? 0.5 : 0.8 });
+    const inside = cx >= g.cx0 && cx <= g.cx1 && cz >= g.cz0;
+    if (!inside) {
+      // Outside the wall: dark yews in a band round it, then nothing (the zone's dark ground).
+      const d = Math.max(g.cx0 - cx, cx - g.cx1, g.cz0 - cz);
+      if (cellInBox(dg.box, cx, cz) && d <= 3) { put(pick(rnd(), YEW), 2.1 + rnd() * 0.5, 1); if (rnd() < 0.5) put(pick(rnd(), YEW), 1.8 + rnd() * 0.4, 1); }
+      return out;
     }
-    const b = dg.box;
-    if (cx - b.cx0 > 3 && b.cx1 - cx > 3 && cz - b.cz0 > 3 && b.cz1 - cz > 3) { // (inside the rim)
-      // A walled vault (its walls stand round it, on the open cells beside it): tiled, with its coffins, pillars and candles.
-      out.push({ kind: 'floor_tile', x: x0 + CELL / 2, z: z0 + CELL / 2, rot: 0, scale: 1, r: 0 });
-      const k = rnd(), at = () => ({ x: x0 + 0.8 + rnd() * (CELL - 1.6), z: z0 + 0.8 + rnd() * (CELL - 1.6) });
-      if (k < 0.35) out.push({ kind: 'hw_coffin', ...at(), rot: Math.floor(rnd() * 4) * Math.PI / 2, scale: HW * 0.45, r: 0 });
-      else if (k < 0.55) out.push({ kind: 'pillar', x: x0 + CELL / 2, z: z0 + CELL / 2, rot: 0, scale: CRYPT_WALL, r: 0 });
-      else if (k < 0.75) out.push({ kind: pick(rnd(), ['hw_skull_candle', 'hw_candles', 'mk_candles']), ...at(), rot: rnd() * 6.28, scale: HW, r: 0 });
-      else if (k < 0.85) out.push({ kind: pick(rnd(), ['hw_bone_a', 'hw_ribcage', 'hw_skull']), ...at(), rot: rnd() * 6.28, scale: HW, r: 0 });
-    }
+    // A vault's court: tiled, the mausoleum in the middle, coffins, pillars and candles round it.
+    out.push({ kind: 'floor_tile', x: x0 + CELL / 2, z: z0 + CELL / 2, rot: 0, scale: 1, r: 0 });
+    if (pl.kind === 'vault' && pl.ox === GRAVEYARD_PLOT / 2 && pl.oz === GRAVEYARD_PLOT / 2) { out.push({ kind: 'gy_mausoleum', x: x0 + CELL / 2, z: z0 + CELL / 2, rot: 0, scale: HW * 1.1, r: 0 }); return out; }
+    if (Math.abs(pl.ox - GRAVEYARD_PLOT / 2) <= 1 && Math.abs(pl.oz - GRAVEYARD_PLOT / 2) <= 1) return out; // (the mausoleum's own ground)
+    const k = rnd();
+    if (k < 0.3) out.push({ kind: 'hw_coffin', ...at(0.9), rot: Math.floor(rnd() * 4) * Math.PI / 2, scale: HW * 0.45, r: 0 });
+    else if (k < 0.5) out.push({ kind: 'pillar', x: x0 + CELL / 2, z: z0 + CELL / 2, rot: 0, scale: CRYPT_WALL, r: 0 });
+    else if (k < 0.7) put(pick(rnd(), ['hw_skull_candle', 'hw_candles', 'hw_candle_melted']), HW);
     return out;
   }
-  out.push({ kind: 'floor_tile', x: x0 + CELL / 2, z: z0 + CELL / 2, rot: 0, scale: 1, r: 0 });
-  // Walls on each side that borders rock: full walls north, east and west; broken (low) ones south, towards the camera.
+  // Walls on each side that borders solid ground: full walls north, lower at the sides, broken stubs to the south.
   for (const [dx, dz, rot] of [[0, -1, 0], [1, 0, Math.PI / 2], [-1, 0, Math.PI / 2], [0, 1, 0]] as const) {
-    if (has(cx + dx, cz + dz) || !cellInBox(dg.box, cx + dx, cz + dz)) continue; // (no wall across a passage's mouth)
-    // Walls lower towards the camera: full height to the north, lower at the sides, broken stubs to the south.
+    if (has(cx + dx, cz + dz) || !cellInBox(dg.box, cx + dx, cz + dz)) continue;
     const south = dz === 1, side = dx !== 0;
-    out.push({ kind: south ? 'wall_broken' : rnd() < 0.15 ? 'wall_broken' : 'wall', x: x0 + CELL / 2 + dx * CELL / 2, z: z0 + CELL / 2 + dz * CELL / 2, rot, scale: CRYPT_WALL, r: 0, sy: south ? 0.35 : side ? 0.5 : 0.8 });
+    out.push({ kind: south ? 'wall_broken' : rnd() < 0.1 ? 'wall_broken' : 'wall', x: x0 + CELL / 2 + dx * CELL / 2, z: z0 + CELL / 2 + dz * CELL / 2, rot, scale: CRYPT_WALL, r: 0, sy: south ? 0.35 : side ? 0.5 : 0.8 });
+    if (!south && rnd() < 0.3) out.push({ kind: 'pillar', x: x0 + CELL / 2 + dx * CELL / 2 + (dz ? CELL / 2 : 0), z: z0 + CELL / 2 + dz * CELL / 2 + (dx ? CELL / 2 : 0), rot: 0, scale: CRYPT_WALL, r: 0, sy: side ? 0.6 : 0.9 });
   }
-  const at = () => ({ x: x0 + 0.7 + rnd() * (CELL - 1.4), z: z0 + 0.7 + rnd() * (CELL - 1.4) });
-  const put = (kind: string, scale: number) => out.push({ kind, ...at(), rot: rnd() * 6.28, scale, r: 0 });
-  const k = rnd();
-  if (k < 0.16) put(pick(rnd(), ['hw_bone_a', 'hw_bone_b', 'hw_bone_c', 'hw_ribcage', 'hw_skull']), HW);
-  else if (k < 0.26) put(pick(rnd(), ['hw_skull_candle', 'hw_candles', 'hw_candle_melted']), HW);
-  else if (k < 0.31) put('hw_coffin', HW * 0.45);
-  else if (k < 0.35) put('bones_sword', 0.6);
-  else if (k < 0.39) put('rubble_half', RUIN_SCALE * 0.4);
-  else if (k < 0.42) put('mk_cage', MK);
-  else if (k < 0.44) put('mk_candles', MK);
-  else if (k < 0.46) put('mk_chain', MK);
-  // A pillar in a room corner now and then (corners: two walls meet).
-  if (!has(cx - 1, cz) && !has(cx, cz - 1) && rnd() < 0.5) out.push({ kind: 'pillar', x: x0 + 0.6, z: z0 + 0.6, rot: 0, scale: CRYPT_WALL, r: 0 });
   for (const t of dg.torches) if (Math.floor(t.x / CELL) === cx && Math.floor(t.z / CELL) === cz) out.push({ kind: 'torch', x: t.x, z: t.z, rot: 0, scale: 1, r: 0 });
+  if (pl.path) { out.push({ kind: 'floor_tile', x: x0 + CELL / 2, z: z0 + CELL / 2, rot: 0, scale: 1, r: 0 }); return out; }
+  // Iron railings along the paths (a gap in the middle of each side, the way in).
+  const mid = Math.abs(pl.ox - GRAVEYARD_PLOT / 2) <= 0 || Math.abs(pl.oz - GRAVEYARD_PLOT / 2) <= 0;
+  if (pl.kind !== 'vault') {
+    if (pl.ox === 1 && pl.oz !== GRAVEYARD_PLOT / 2) out.push({ kind: 'hw_fence', x: x0 + 0.25, z: z0 + CELL / 2, rot: Math.PI / 2, scale: HW * 1.1, r: 0 });
+    if (pl.oz === 1 && pl.ox !== GRAVEYARD_PLOT / 2) out.push({ kind: 'hw_fence', x: x0 + CELL / 2, z: z0 + 0.25, rot: 0, scale: HW * 1.1, r: 0 });
+    if (pl.ox === 1 && pl.oz === 1) out.push({ kind: 'hw_fence_pillar', x: x0 + 0.25, z: z0 + 0.25, rot: 0, scale: HW * 1.2, r: 0 });
+  }
+  if (pl.kind === 'graves' && pl.oz % 2 === 0 && pl.ox >= 2 && pl.ox <= GRAVEYARD_PLOT - 1 && !mid) {
+    // A row of graves: a headstone or marker at the head of each mound, all facing the same way, two to a cell.
+    for (const f of [0.28, 0.72]) {
+      if (rnd() < 0.12) continue;
+      const x = x0 + CELL * f + (rnd() - 0.5) * 0.2, k = rnd();
+      out.push({ kind: k < 0.4 ? 'hw_gravestone' : k < 0.6 ? 'hw_grave_a' : k < 0.75 ? 'hw_grave_b' : k < 0.9 ? pick(rnd(), ['hw_marker_a', 'hw_marker_b']) : 'hw_grave_broken', x, z: z0 + 0.9, rot: (rnd() - 0.5) * 0.12, scale: HW * 1.2, r: 0 });
+      if (rnd() < 0.8) out.push({ kind: 'hw_dirt_grave', x, z: z0 + 2.4, rot: Math.PI / 2, scale: HW * 0.8, r: 0 });
+      if (rnd() < 0.08) out.push({ kind: pick(rnd(), ['hw_candles', 'hw_candle_melted']), x: x + 0.5, z: z0 + 1.2, rot: rnd() * 6.28, scale: HW, r: 0 });
+    }
+  } else if (pl.kind === 'lawn') {
+    const k = rnd();
+    if (pl.ox === GRAVEYARD_PLOT / 2 && pl.oz === GRAVEYARD_PLOT / 2) out.push({ kind: pick(rnd(), ['pillar_dec', 'column']), x: x0 + CELL / 2, z: z0 + CELL / 2, rot: 0, scale: pl.mx % 2 ? CRYPT_WALL : 1.4, r: 0.5 });
+    else if (k < 0.08) put(pick(rnd(), ['hw_marker_a', 'hw_marker_b', 'hw_gravestone']), HW * 1.2);
+    else if (k < 0.12) put(pick(rnd(), YEW), 1.6 + rnd() * 0.3, 1, 0.5);
+    else if (k < 0.3) put(pick(rnd(), ['f_grass_1_a', 'f_grass_2_a']), FOREST * 1.2);
+  } else if (rnd() < 0.15) put(pick(rnd(), ['f_grass_1_a', 'f_grass_2_a']), FOREST * 1.2);
   return out;
 }
 

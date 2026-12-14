@@ -352,8 +352,7 @@ the band's bottom up to five above it.
   things standing in it to walk round, laid as random walks over the cells (none within 20 m of the flight point; a way
   through is two cells wide at least, and whatever they'd cut off is filled in too; their hearts packed so they read as
   masses): the cave's **rock masses** (caverns between), the swamp's and jungle's **thickets**, the snowfields' **pine
-  stands and outcrops**, Moonwood's groves and the red canyons' mesas; the crypt has **walled vaults** instead (blocks of
-  2–4 by 2–4 cells, tiled inside with coffins, pillars and candles, walled round).
+  stands and outcrops**, Moonwood's groves and the red canyons' mesas. The crypt's zone is **the graveyard** instead (below).
 - **Camps**: two in each chunk, at least 16 m apart, none within 26 m of the flight point. They grow
   harder with the walk from the flight point: four tiers over the walk to the furthest camp. **The boss's lair** is the
   chunk the longest walk from it. **Four shrines**, one of each kind, in chunks of their own (more than 40 m'
@@ -440,10 +439,19 @@ the band's bottom up to five above it.
 - Walls are solid (they come from each place's grid) and kept low on the side facing the camera. Both are **well lit,
   like WoW's caves and dungeons** (bright coloured light, a tinted haze, not darkness): the cave warm amber, the crypt
   cool blue-green, with **torches** along the walls (warm flames in the cave, ghostly green in the crypt).
-- **The cave** is the goblins' mine gone to the vermin: rock walls, ore, stone and old timber, lanterns on the walls, crates, barrels, chains and the odd anvil; rats (in swarms), Shadeweb Widows (big spiders), bats (in flocks), spiked oozes and mushnubs (with a grown one now and then), kobold diggers in gangs of three to six (rockcallers among the later ones), among rock masses heaped up all over its floor (its goblin crews keep to Gloomwood now). **The crypt** is dressed
-  stone: tiled floor, walled vaults, pillars, coffins, bones, skulls and candles, iron cages and candle stands; the dead (skeletons, skeleton archers,
+- **The cave** is the goblins' mine gone to the vermin: rock walls, ore, stone and old timber, lanterns on the walls, crates, barrels, chains and the odd anvil; rats (in swarms), Shadeweb Widows (big spiders), bats (in flocks), spiked oozes and mushnubs (with a grown one now and then), kobold diggers in gangs of three to six (rockcallers among the later ones), among rock masses heaped up all over its floor (its goblin crews keep to Gloomwood now). **The crypt** is **a graveyard** (Steve, 2026-12-14: the crypt felt odd so
+  big; made a graveyard, and kept apart from the haunted woods' wild dead wood: here everything is laid out and walled;
+  "Graveyard" on the flight list, names such as Mournfield and Greymourn Cemetery). It is **smaller than the other
+  zones**: a walled square 24 cells (96 m) in from the zone's west and east edges and 16 cells (64 m) from its north
+  (256 × 320 m, about 50 camps), a stone wall all round with pillars along it (low on the side facing the camera) and
+  rows of dark **yews** outside it, then darkness. Inside, **flagstone paths** run in a grid, 8 cells (32 m) apart, a
+  ghostly green lamp where they cross; between them, **plots** railed in iron (a gap in the middle of each side): rows
+  of **headstones and markers** over their stone-edged mounds (the odd candle), or a **lawn** with a marker, a yew and
+  a column or carved pillar in the middle, or about one in four a **vault**: a walled court round a **mausoleum**,
+  tiled, with coffins, pillars and candles (solid; none within 20 m of the flight point). Cut grass, a cold moonlit
+  blue-green light, no trees but yews, no pumpkins or leaf litter. The dead (skeletons, skeleton archers,
   skeleton mages, skeleton brutes and ghoul packs; its zombies, ghosts and wraiths are the haunted woods' now). The forest keeps woodland things (goblins, gnolls, orcs, wolves).
-- **The crypt's dead lie on the floor** (skeletons as heaps of bones, ghouls where they fell) until you come within **9.5 m** of one, then the whole
+- **The graveyard's dead lie on the ground** (skeletons as heaps of bones, ghouls where they fell) until you come within **9.5 m** of one, then the whole
   camp gets up (**1.5 s**, up to 0.45 s apart) before fighting. Lying or getting up, they can't be hit.
 - **A boss** waits in his lair on his own ground for his quest: the forest's in the ruins, each zone's in its far chunk.
 
