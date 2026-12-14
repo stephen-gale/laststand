@@ -13,7 +13,7 @@ import { ARMOUR_SLOTS, CLASS_NAMES, QUIVER_LEVEL, CLASSES, KIND_NAMES, SLOT_NAME
 import { giverAt, hereKind, inRangeFor, setStyle, newGame, objective, objectives, questDef, step, townOf } from './engine/sim';
 import { WORLD_SEED, ZONES, cellProps, zone, zoneSeed, type ZoneKind } from './engine/world';
 import { BIOME_LABEL } from './engine/names';
-import { ABILITIES, CLASS_ABILITIES, PASSIVES, ENEMY_NAMES, GCD, HEARTH, isBoss, MOUNT_LEVEL, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type Weapon } from './engine/tuning';
+import { ABILITIES, CLASS_ABILITIES, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, isBoss, MOUNT_LEVEL, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { BAG_SIZE, NAME_MAX, absorb, addItem, buildOf, cleanName, compare, discard, equip, loadProfile, nameOf, nextRun, randomName, saveProfile, sellAll, against } from './ui/profile';
 import { itemIcon, slotIcon } from './ui/itemIcons';
@@ -784,7 +784,7 @@ async function start() {
     if (k !== tgtKey) {
       tgtKey = k;
       tface.show(e.type, () => enemyFigure(e.type), idleClip(e.type));
-      tgtName.textContent = ENEMY_NAMES[e.type]; tgtName.classList.toggle('long', ENEMY_NAMES[e.type].length > 13);
+      tgtName.textContent = ENEMY_NAMES[e.type]; tgtName.classList.toggle('long', ENEMY_NAMES[e.type].length > 13); tgtName.classList.toggle('neutral', PASSIVE.includes(e.type)); // (as WoW's: yellow for those that leave you be)
       targetEl.classList.toggle('elite', e.camp === 0 || isBoss(e.type));
     }
     const c = con(e.level, state.level);
