@@ -30,7 +30,7 @@ Head small, long-snouted, crowned. No shoulders or limbs beyond the wings. Wings
 body. Tail: long, tapering, hooked. Posture: hovering, the body almost vertical, the neck curving forward to the head.
 
 ## Colours
-Main: green (Galefang); supporting: dark green back stripe; accent: gold belly, gold-tipped feathers and crown. The
+Main: green (Windfang); supporting: dark green back stripe; accent: gold belly, gold-tipped feathers and crown. The
 elder: violet-blue scales, lilac wings to white, white crown, lavender-white belly.
 
 ## Census (32 images)
@@ -70,7 +70,7 @@ elder: violet-blue scales, lilac wings to white, white crown, lavender-white bel
 | Hakkar,_the_Soulflayer.jpg | boss (card art) |
 
 Counts: base form 28 (green 8, orange/red 9, lilac/white 4, blue 5, dark 2), hatchling 1, boss 2 (Hakkar), 1 not
-Classic. Core: the base form (Galefang, green: the commonest skin) and its elder (Elder Skycoil, lilac: Thousand
+Classic. Core: the base form (Windfang, green: the commonest skin) and its elder (Elder Skycoil, lilac: Thousand
 Needles' elders, given the family's signature Lightning Breath so it plays differently). Extras: hatchling, Hakkar.
 
 ## Variants
@@ -85,7 +85,7 @@ breathe lightning; a knock-back; falling onto its belly.
 Reads at once as a feathered winged serpent / sky dragon (Quetzalcoatl-like): no WoW knowledge needed.
 
 ## Kept original
-Own geometry, rig, clips and painting; our own names (Galefang Serpent, Elder Skycoil); wing feathers as three
+Own geometry, rig, clips and painting; our own names (Windfang Serpent, Elder Skycoil); wing feathers as three
 overlapping rows of our own leaf-shaped scales, crown splayed sideways, our own palettes.
 
 ## Base choice (scores 1-5: body plan, proportions, rig, clips, parts, props, little new geometry)
