@@ -565,7 +565,7 @@
 - Game keys: fire → `golemling` (Ember Elemental, 2.3 m, Punch_A), magma → `golem` (Magma Behemoth, 3.0 m, 2H chop),
   earth → `rockelemental` (Cragfist Elemental, the cave, 2.7 m, 2H chop; sandstone, `chip` flattens facets),
   water → `waterelemental` (Brinecrest Elemental, the cove's shallows, 2.5 m, Punch_A; `_lit`, opaque (drawn see-through it vanished in game), the spout's foot weighted to `root`),
-  air → `airelemental` (Sandgale Elemental, the desert, 2.5 m, Punch_A; the wind's streaks are `band`s: lens-section
+  air → `airelemental` (Dustwhirl Elemental, the desert, 2.5 m, Punch_A; the wind's streaks are `band`s: lens-section
   strips laid on helices over the body by raycasts (kept below the arms, which a ray at their height would hit)).
 - Brief and census: `mobs/elemental/reference-brief.md` on the models branch.
 - Rechecked against the census (Steve, 2026-12-14: "air and fire don't look quite right"): the fire's crown is now
@@ -680,7 +680,7 @@
   `spikeooze` (the cave's old Quaternius blob) stays out of camps. Brief and census: `mobs/ooze/reference-brief.md` on models.
 
 ## Wind serpents (2026-12-14)
-- **Galefang Serpent** and **Elder Skycoil** (both the red canyons') are one model, `scripts/blender/windserpent.py`:
+- **Windfang Serpent** and **Elder Skycoil** (both the red canyons') are one model, `scripts/blender/windserpent.py`:
   new geometry on a rig of its own (root, hips, chest, neck_0-2, head, jaw, tail_0-5 down to the hook, wing1-3 each
   side), using the dragon kit's weighting, baking and keying helpers as the vulture does. The body is ONE tube from the
   tail's tip to the snout (parallel-transported frames, belly to the front), so the head has no seam; brows are grown
@@ -842,6 +842,11 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
 - Types: `serpent` (Bogscale Serpent) and `snake` (Bogscale Adder, the Mire Snake's id), swamp only. Palette variants
   (serpent: Deviate lilac, Razzashi blue-black; adder: emerald boa, white python) are textures on the models branch,
   unwired. Brief and census: `mobs/serpent/reference-brief.md` on models. Extras: spitting cobra, python.
+
+## Kodos (2026-12-14)
+- `kodo` (Ashback Kodo), red canyons only, PASSIVE (placid until its herd is hit), herds of 2-4 in every tier; the kodo graveyard landmark now prefers a kodo herd. Quests `kodohorns` (Kodo Horns) and `chiefKodos` (The Kodo Herds).
+- Model: scripts/blender/kodo.py on Quaternius's Bull.gltf (models branch animals/glTF), the bear's method: bull mesh set aside, body grown from metaballs round the bones, voxel remesh, bone heat. The body is let down 0.3 and the legs bent back onto their feet (a small CCD solve in the script); the neck dropped and the tail moved down and swung back, all applied as the rest. The skull blobs belong to the body's own metaball family so the head is one skin with the body; jaw, mouth and tongue are rigid on Head. Hide painted from baked Voronoi cells (plates), normal Z (saddle, belly) and noise. Sources and renders: models branch mobs/kodo.
+- Census and brief: mobs/kodo/reference-brief.md. Extras on the list: Kodo (pack) and Kodo (war), and the matriarch/ancient drawn bigger.
 
 ## Banshees (2026-12-14)
 - `scripts/blender/banshee.py <KayKit Adventurers> <out> wailer|shrieker`: KayKit's Rogue (rig and every clip kept), her

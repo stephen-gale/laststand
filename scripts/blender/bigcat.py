@@ -21,7 +21,7 @@ from mathutils import Vector, Matrix, Quaternion
 from mathutils.bvhtree import BVHTree
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
-SRC, OUT = args[0], args[1]
+SRC, OUT = args[0], os.path.abspath(args[1])  # (absolute: the atlas is loaded relative to the saved .blend otherwise)
 STAGE = os.environ.get('STAGE', 'all')
 os.makedirs(OUT, exist_ok=True)
 R = random.Random(7)
