@@ -27,9 +27,14 @@ const AREA: Record<string, { open: string; shut: string }> = {
   cove: { open: '#e0cc94', shut: '#6a7a40' },
 };
 
+/** How far the window reaches in a zone with bounds (the city): it's small, so closer in. */
+const SPAN_SMALL = 50;
+
 export class MiniMap {
   private map = document.createElement('canvas');
   private seed = -1;
+  private bounds: { x0: number; z0: number; x1: number; z1: number } = { x0: -WORLD.hw, z0: -WORLD.hh, x1: WORLD.hw, z1: WORLD.hh };
+  private span = SPAN;
   private g: CanvasRenderingContext2D;
   constructor(private el: HTMLCanvasElement) { this.g = el.getContext('2d')!; }
 
@@ -41,12 +46,15 @@ export class MiniMap {
     m.width = W * PX; m.height = H * PX;
     const g = m.getContext('2d')!;
     const at = (x: number, zz: number) => [(x + WORLD.hw) * PX, (zz + WORLD.hh) * PX] as const;
-    g.fillStyle = FOREST; g.fillRect(0, 0, m.width, m.height);
+    this.bounds = z.bounds ?? { x0: -WORLD.hw, z0: -WORLD.hh, x1: WORLD.hw, z1: WORLD.hh }; this.span = z.bounds ? SPAN_SMALL : SPAN;
+    // (A zone with bounds, the city: only its stretch of forest; the rest dark, as off the edge of the map.)
+    g.fillStyle = '#0d0c0a'; g.fillRect(0, 0, m.width, m.height);
+    { const b = this.bounds, [bx, by] = at(b.x0, b.z0); g.fillStyle = FOREST; g.fillRect(bx, by, (b.x1 - b.x0) * PX, (b.z1 - b.z0) * PX); }
     // The forest's paths and clearings, sampled every 2 m.
     const step = 2;
     g.fillStyle = PATH;
     for (let i = 0; i < CHUNKS.w; i++) for (let j = 0; j < CHUNKS.h; j++) {
-      if (z.chunks[i][j] !== 'forest') continue;
+      if (z.chunks[i][j] !== 'forest' || z.bounds) continue; // (the city: just its walls in the forest)
       const x0 = -WORLD.hw + i * CHUNKS.size, z0 = -WORLD.hh + j * CHUNKS.size;
       for (let x = x0; x < x0 + CHUNKS.size; x += step) for (let zz = z0; zz < z0 + CHUNKS.size; zz += step) {
         if (openness(z, { x: x + step / 2, z: zz + step / 2 }) <= 0) { const [px, py] = at(x, zz); g.fillRect(px, py, step * PX + 0.5, step * PX + 0.5); }
@@ -96,14 +104,14 @@ export class MiniMap {
     const el = this.el, g = this.g, dpr = Math.min(devicePixelRatio, 2), size = el.clientWidth;
     if (!size) return;
     if (el.width !== Math.round(size * dpr)) { el.width = el.height = Math.round(size * dpr); }
-    const S = el.width, r = S / 2, k = S / (SPAN * 2 * PX);
+    const S = el.width, r = S / 2, k = S / (this.span * 2 * PX);
     const turn = -Math.PI / 2 - Math.atan2(Math.cos(up), Math.sin(up)); // (rotates the way `up` onto the window's up)
     g.clearRect(0, 0, S, S);
     g.save();
     g.beginPath(); g.arc(r, r, r, 0, Math.PI * 2); g.clip();
     g.fillStyle = '#0d0c0a'; g.fillRect(0, 0, S, S);
     g.translate(r, r); g.rotate(turn); g.scale(k, k);
-    const reach = SPAN * 1.45 * PX; // (a little past the corners, as it turns)
+    const reach = this.span * 1.45 * PX; // (a little past the corners, as it turns)
     g.drawImage(this.map, (p.x + WORLD.hw) * PX - reach, (p.z + WORLD.hh) * PX - reach, reach * 2, reach * 2, -reach, -reach, reach * 2, reach * 2);
     g.restore();
     // The quest's objectives: the gold sword (as by the quest's mobs' health bars), the three nearest only (the full map
@@ -142,15 +150,17 @@ export class MiniMap {
   drawAll(el: HTMLCanvasElement, p: Vec, facing: number, goals: Goal[] = [], marks: Mark[] = []) {
     const dpr = Math.min(devicePixelRatio, 2), w = Math.round(el.clientWidth * dpr), h = Math.round(el.clientHeight * dpr);
     if (el.width !== w || el.height !== h) { el.width = w; el.height = h; }
-    const g = el.getContext('2d')!, m = this.map, k = Math.min(w / m.width, h / m.height);
-    const ox = (w - m.width * k) / 2, oy = (h - m.height * k) / 2;
+    // (Just the zone's bounds: all the grid, or the city's stretch.)
+    const g = el.getContext('2d')!, m = this.map, b = this.bounds, sx = (b.x0 + WORLD.hw) * PX, sy = (b.z0 + WORLD.hh) * PX, sw = (b.x1 - b.x0) * PX, sh = (b.z1 - b.z0) * PX;
+    const k = Math.min(w / sw, h / sh), ox = (w - sw * k) / 2, oy = (h - sh * k) / 2;
+    const X = (x: number) => ox + ((x + WORLD.hw) * PX - sx) * k, Y = (zz: number) => oy + ((zz + WORLD.hh) * PX - sy) * k;
     g.clearRect(0, 0, w, h);
     g.imageSmoothingEnabled = false;
-    g.drawImage(m, ox, oy, m.width * k, m.height * k);
-    g.strokeStyle = '#b08a4a'; g.lineWidth = 2 * dpr; g.strokeRect(ox, oy, m.width * k, m.height * k);
-    for (const m of marks) mark(g, ox + (m.x + WORLD.hw) * PX * k, oy + (m.z + WORLD.hh) * PX * k, 13 * dpr, m);
-    for (const o of goals) if (o.glyph) glyphMark(g, ox + (o.x + WORLD.hw) * PX * k, oy + (o.z + WORLD.hh) * PX * k, 26 * dpr, o.glyph); else questMark(g, ox + (o.x + WORLD.hw) * PX * k, oy + (o.z + WORLD.hh) * PX * k, 18 * dpr);
-    arrow(g, ox + (p.x + WORLD.hw) * PX * k, oy + (p.z + WORLD.hh) * PX * k, 1.6 * dpr, facing, 0);
+    g.drawImage(m, sx, sy, sw, sh, ox, oy, sw * k, sh * k);
+    g.strokeStyle = '#b08a4a'; g.lineWidth = 2 * dpr; g.strokeRect(ox, oy, sw * k, sh * k);
+    for (const m of marks) mark(g, X(m.x), Y(m.z), 13 * dpr, m);
+    for (const o of goals) if (o.glyph) glyphMark(g, X(o.x), Y(o.z), 26 * dpr, o.glyph); else questMark(g, X(o.x), Y(o.z), 18 * dpr);
+    arrow(g, X(p.x), Y(p.z), 1.6 * dpr, facing, 0);
   }
 }
 

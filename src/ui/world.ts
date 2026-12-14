@@ -65,7 +65,7 @@ function seeThrough(mat: THREE.Material) {
 /** The town's walls and gates: their flat grey faces drawn as laid stone (courses of blocks, staggered, each a shade
  *  of its own, in darker mortar), worked out from where each point is in the world, so it lines up across sections. Only
  *  the stone (the palette's greys) is dressed; wood, banners and roofs keep their colours. */
-const MASONRY = new Set(['t_gate', 't_wall']);
+const MASONRY = new Set(['t_gate', 't_gate_shut', 't_wall']);
 function masonry(mat: THREE.Material) {
   mat.onBeforeCompile = sh => {
     sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>

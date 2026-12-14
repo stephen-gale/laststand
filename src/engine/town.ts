@@ -29,6 +29,7 @@ export interface Town {
   gates: { side: Side; at: Vec }[]; // the gates, the first the one you start by
   start: Vec; // just inside the first gate
   streets: [Vec, Vec][]; // (worn to soil)
+  lanes: [Vec, Vec][]; // a narrower path from each building's door to the nearest street (worn to soil too)
   pieces: Piece[]; // walls, towers, buildings and clutter; kinds starting `_` are invisible (the walls' collision)
   /** The townsfolk (only for show: nothing in the game touches them): where each stands and faces, and for those who
    *  walk the streets, the points they walk between, back and forth. */
@@ -106,7 +107,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       // (The south wall faces the camera: kept low, as the areas' south walls are, so it never hides the town; a gate in
       // it is a plain gap, so the way out shows from above.)
       if (gate && side === 's' && !shut) continue;
-      pieces.push({ kind: gate && !(shut && side === 's') ? 't_gate' : 't_wall', ...at, rot: ns ? 0 : Math.PI / 2, scale: S, r: 0, ...(side === 's' ? { sy: 0.4 } : {}) });
+      pieces.push({ kind: gate && !(shut && side === 's') ? (shut ? 't_gate_shut' : 't_gate') : 't_wall', ...at, rot: ns ? 0 : Math.PI / 2, scale: S, r: 0, ...(side === 's' ? { sy: 0.4 } : {}) });
       for (let f = -seg / 2; f <= seg / 2; f += 1.6) {
         if (gate && !shut && Math.abs(f) < 2.4) continue; // (the way through)
         pieces.push({ kind: '_wall', x: ns ? at.x + f : at.x, z: ns ? at.z : at.z + f, rot: 0, scale: 1, r: 1 });
@@ -148,7 +149,9 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     && streets.every(([a, b]) => segDist(p, a, b) > rr + 1.9)
     && Math.hypot(p.x - start.x, p.z - start.z) > rr + 1.8
     && placed.every(q => Math.hypot(q.x - p.x, q.z - p.z) > q.rr + rr + 0.8)
-    && [[x0, z0], [x1, z0], [x0, z1], [x1, z1]].every(([x, z]) => Math.hypot(p.x - x, p.z - z) > rr + 3);
+    && [[x0, z0], [x1, z0], [x0, z1], [x1, z1]].every(([x, z]) => Math.hypot(p.x - x, p.z - z) > rr + 3)
+    && lanes.every(([a, b]) => segDist(p, a, b) > rr + 1);
+  const lanes: [Vec, Vec][] = [];
   const face = (p: Vec) => {
     let best = c, bd = Infinity;
     for (const [a, b] of streets) {
@@ -168,7 +171,9 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       // Clutter by its door: a barrel, crates or sacks (nothing to bump into).
       const a = face(p) + (r() - 0.5) * 1.6, d = rr + 0.6;
       for (let n = 0; n < 1 + Math.floor(r() * 3); n++) {
-        const b = a + (r() - 0.5) * 2.2, kd = pick(['t_barrel', 't_crate', 't_crate_b', 't_sack', 't_bucket', 't_barrel']);
+        let b = a + (r() - 0.5) * 2.2; const kd = pick(['t_barrel', 't_crate', 't_crate_b', 't_sack', 't_bucket', 't_barrel']);
+        const off = Math.atan2(Math.sin(b - face(p)), Math.cos(b - face(p))); // (kept off the path to the door)
+        if (Math.abs(off) < 0.6) b = face(p) + (off < 0 ? -0.6 : 0.6);
         pieces.push({ kind: kd, x: p.x + Math.sin(b) * d, z: p.z + Math.cos(b) * d, rot: r() * 6.28, scale: S, r: 0 });
       }
       return true;
@@ -204,6 +209,19 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       if (!room(p, 1.6)) continue;
       placed.push({ ...p, rr: 1.6 }); pieces.push({ kind: `t_catapult_${colour}`, ...p, rot: Math.PI + (r() - 0.5) * 0.4, scale: S, r: 1.4 }); break;
     }
+  }
+  // A path from each building's door to the nearest street (it faces it), so every door is reached by one.
+  for (const q of pieces) {
+    const k = /^t_(home_a|home_b|tavern|blacksmith|church|windmill|lumbermill|barracks|archery)_/.exec(q.kind)?.[1];
+    if (!k) continue;
+    const door = { x: q.x + Math.sin(q.rot) * (SIZE[k] - 0.4), z: q.z + Math.cos(q.rot) * (SIZE[k] - 0.4) };
+    let best = c, bd = Infinity;
+    for (const [a, b] of streets) {
+      const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz, t = l2 ? Math.max(0, Math.min(1, ((door.x - a.x) * dx + (door.z - a.z) * dz) / l2)) : 0;
+      const e = { x: a.x + dx * t, z: a.z + dz * t }, d = Math.hypot(e.x - door.x, e.z - door.z);
+      if (d < bd) { bd = d; best = e; }
+    }
+    lanes.push([door, best]);
   }
   // Stores by the walls: lumber, long crates and the odd wheelbarrow.
   for (let n = 0; n < 6 * Math.min(big, 8); n++) {
@@ -261,5 +279,5 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   for (let k = givers.length; city && k < GIVER_SPOTS; k++) givers.push({ x: c.x + (k - 2.5) * 2.5, z: c.z + 2.5 }); // (never short of room, but just in case)
   const giverKinds = ['v_elder', 'v_lady', 'v_chef', 'v_worker', 'v_workwoman', 'v_man', 'v_woman', 'v_elder', 'v_lady'];
   givers.forEach((g, k) => folk.push({ kind: giverKinds.splice(Math.floor(gr() * giverKinds.length), 1)[0], at: g, face: Math.atan2(c.x - g.x, c.z - g.z), giver: k }));
-  return { name, wide, deep, colour, x: mid.x, z: mid.z, gates, streets, start, pieces, folk, givers, hearth, flight };
+  return { name, wide, deep, colour, x: mid.x, z: mid.z, gates, streets, lanes, start, pieces, folk, givers, hearth, flight };
 }

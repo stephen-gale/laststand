@@ -242,14 +242,17 @@ the band's bottom up to five above it.
   - Walls **64 × 48 m** (four times the first town's 32 × 24) in 8 m sections (8 by 6; KayKit Medieval Hexagon, drawn 4× size), tall
     **watchtowers** (the pack's tall tower with a lookout) at the north corners and every other joint along the north and side walls, towers at the south corners; the south
     side, facing the camera, low. A gate near the middle of the south, east and west sides (a banner either side), all **shut** (the south
-    one a plain wall). Streets from each gate meet at a square where they cross, worn to soil.
+    one a plain wall; the others' doors drawn closed). Streets from each gate meet at a square where they cross, worn to soil.
+  - **Its zone is just the city in the forest**: the maps show the walls and 16 m of forest round them (the rest dark,
+    the minimap zoomed in to 50 m), and no scenery stands past 40 m beyond that (as far as the camera sees from inside).
   - **Barracks** (a weapon rack either side of the door) and an **archery range** (three targets out in front) by the
     north wall either side of the main street, both drawn 1.6× the pack's size and 15% taller again (the pack makes them
     to fit one hex, no bigger than a cottage), and a **catapult** by the north wall either side.
   - Its buildings are set down where they fit, clear of the streets, walls and each other, each facing the nearest
     street: two homes first near where you start (so the town is round you from the start), a market and a well by the
     square, a tavern near it, then a blacksmith, a church, a lumber mill, a windmill and up to 18 homes; barrels, crates, sacks and
-    buckets by their doors, and lumber, long crates and wheelbarrows by the walls. You bump into the walls, towers and
+    buckets by their doors (kept off the way in), and lumber, long crates and wheelbarrows by the walls. A **path** (worn
+    to soil, narrower than the streets) runs from every building's door to the nearest street, in the city and the settlements. You bump into the walls, towers and
     buildings, not the clutter.
   - **Townsfolk**, only for show (nothing in the game touches them; Quaternius's characters, loaded behind the
     loading card ("Writing your adventure"), with its scenery, so nothing pops in; a range of skin tones): two guards inside the south gate, either side of the street; someone at a few of the doors; two chatting

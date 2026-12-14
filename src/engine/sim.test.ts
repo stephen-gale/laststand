@@ -273,7 +273,7 @@ describe('the world', () => {
       expect(t.wide * t.deep).toBe(4 * 32 * 24); // (four times the first town's 32 × 24 m)
       // Inside the walls, on open ground, the flight master beside you, buildings in sight (within 14 m).
       expect(inTown(t, z.start, -4)).toBe(true);
-      for (const g of t.gates) expect(t.pieces.some(p => p.kind === 't_gate' && Math.hypot(p.x - g.at.x, p.z - g.at.z) < 0.5) || g.side === 's').toBe(true); // (a shut gate on each side)
+      for (const g of t.gates) expect(t.pieces.some(p => p.kind === 't_gate_shut' && Math.hypot(p.x - g.at.x, p.z - g.at.z) < 0.5) || g.side === 's').toBe(true); // (a shut gate on each side)
       const v = { ...z.start }; collide(ws, v, PLAYER.radius); expect(Math.hypot(v.x - z.start.x, v.z - z.start.z)).toBeLessThan(0.3);
       expect(z.flight).toBe(t.flight); expect(inTown(t, z.flight.at, -1)).toBe(true);
       expect(Math.hypot(z.flight.at.x - z.start.x, z.flight.at.z - z.start.z)).toBeLessThan(4);
@@ -337,8 +337,16 @@ describe('the world', () => {
       const t = zone(zoneSeed(seed, 'town')).town!;
       for (const k of ['barracks', 'archery']) { const b = t.pieces.find(p => p.kind.startsWith(`t_${k}_`)); expect(b, `${seed} ${k}`).toBeTruthy(); expect(b!.scale).toBeGreaterThan(4); }
       expect(t.pieces.filter(p => p.kind.startsWith('t_watch_')).length).toBeGreaterThanOrEqual(4);
+      // A path from each building's door to a street.
+      const houses = t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|windmill|lumbermill|barracks|archery)_/.test(p.kind));
+      expect(t.lanes).toHaveLength(houses.length);
+      for (const [door, to] of t.lanes) expect(t.streets.some(([a, b]) => Math.abs(Math.hypot(b.x - a.x, b.z - a.z) - Math.hypot(to.x - a.x, to.z - a.z) - Math.hypot(b.x - to.x, b.z - to.z)) < 1e-6)).toBe(true), expect(Math.hypot(door.x - to.x, door.z - to.z)).toBeLessThan(40);
       expect(t.gates.map(g => g.side).sort()).toEqual(['e', 's', 'w']);
       expect(t.givers).toHaveLength(6);
+      // Its zone is just the walls and the forest round them (on the maps; no scenery past what you'd see).
+      const z = zone(zoneSeed(seed, 'town'));
+      expect(z.bounds!.x1 - z.bounds!.x0).toBeLessThan(120); expect(inTown(t, { x: (z.bounds!.x0 + z.bounds!.x1) / 2, z: (z.bounds!.z0 + z.bounds!.z1) / 2 })).toBe(true);
+      expect(cellProps(zoneSeed(seed, 'town'), Math.floor((z.bounds!.x1 + 60) / 4), Math.floor(t.z / 4))).toHaveLength(0);
     }
   });
 

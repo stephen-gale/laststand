@@ -58,8 +58,10 @@ export interface Zone {
   dungeons: Cave[]; // the cave, the crypt, the swamp, the desert, the snowfields, the peaks, the haunted woods, the plains and the jungle
   /** Where the adventure starts: the town's main gate opens onto the forest, or onto the way into one of the areas. */
   startIn: DungeonKind | 'forest';
-  /** The town you set out from, in the forest's first chunk (and its pieces by cell); none in the other zones. */
+  /** Your city (in its own zone), or the settlement where you land in a wild one (and its pieces by cell). */
   town: Town | null;
+  /** How much of the grid the zone really is (the city: its walls and the forest round them), for the maps; none: all of it. */
+  bounds?: { x0: number; z0: number; x1: number; z1: number };
   townCells: Map<string, Prop[]>;
   /** The separate stretches of forest (chunks touching side to side, the town's chunk with the one its main gate opens
    *  onto), each with its own name; `woodOf` is each forest chunk's (`i,j`) stretch. */
@@ -520,6 +522,10 @@ function cellsOf(town: Town): Map<string, Prop[]> {
   return cells;
 }
 
+/** How much forest the city's zone shows round its walls on the maps (m); the scenery goes on CITY_SCENERY m further,
+ *  as far as the camera sees from inside the walls, and stops there. */
+export const CITY_MARGIN = 16, CITY_SCENERY = 40;
+
 /** Your city: a zone of its own, the big walled town in the middle of the grid with the forest thick all round it (its
  *  gates shut: you leave by the flight master, by the south gate inside, where you land; its barracks and archery range by the north wall). */
 function townZone(seed: number): Zone {
@@ -528,7 +534,8 @@ function townZone(seed: number): Zone {
   const c = { x: CELL / 2, z: CELL * 4 };
   const town = layTown(r, c, (['s', 'e', 'w'] as Side[]).map(side => ({ side, toward: c })), TOWN.wide, TOWN.deep, 'city');
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill('forest'));
-  return { kind: 'town', name: town.name, start: { ...town.flight.land }, flight: town.flight, startIn: 'forest', town, townCells: cellsOf(town), woods: [{ name: town.name }], woodOf: new Map(),
+  const M = CITY_MARGIN, bounds = { x0: town.x - town.wide / 2 - M, z0: town.z - town.deep / 2 - M, x1: town.x + town.wide / 2 + M, z1: town.z + town.deep / 2 + M };
+  return { kind: 'town', name: town.name, start: { ...town.flight.land }, flight: town.flight, startIn: 'forest', town, townCells: cellsOf(town), bounds, woods: [{ name: town.name }], woodOf: new Map(),
     lairs: {}, paths: town.streets.map(([a, b]) => [a, b]), camps: [], ruins: { x: 1e5, z: 1e5, r: 0 }, shrines: [], dungeons: [], chunks, ridges: [], sites: [], siteCells: new Map() };
 }
 
@@ -827,7 +834,11 @@ function openIndex(z: Zone): Map<string, OpenBit[]> {
   if (z.dungeons) for (const g of z.dungeons) for (const m of [g.entrance, g.exit]) bits.push({ a: m, r: g.kind === 'crypt' && m === g.entrance ? GRAVEYARD : 6.5 });
   bits.push({ a: z.ruins, r: z.ruins.r });
   if (z.sites) for (const st of z.sites) bits.push({ a: st, r: st.r });
-  if (z.town) bits.push({ a: z.town, r: z.town.wide > 40 ? 9 : 4.5 }); // (the square)
+  if (z.town) {
+    bits.push({ a: z.town, r: z.town.wide > 40 ? 9 : 4.5 }); // (the square)
+    if (z.kind !== 'town') for (const [a, b] of z.town.streets) bits.push({ a, b, r: 2.5 }); // (a settlement's streets: the city's are its paths)
+    for (const [a, b] of z.town.lanes) bits.push({ a, b, r: 0.9 }); // (the paths to the doors)
+  }
   bits.push({ a: z.start, r: 5 }); // a clearing round the start
   const ix = new Map<string, OpenBit[]>();
   for (const f of bits) {
@@ -884,6 +895,8 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
   if (hit) return hit;
   const z = zone(seed), rnd = cellRng(seed, cx, cz), out: Prop[] = [];
   const x0 = cx * CELL, z0 = cz * CELL;
+  // (The city's zone: nothing past what you can see from inside its walls.)
+  if (z.bounds && (x0 + CELL < z.bounds.x0 - CITY_SCENERY || x0 > z.bounds.x1 + CITY_SCENERY || z0 + CELL < z.bounds.z0 - CITY_SCENERY || z0 > z.bounds.z1 + CITY_SCENERY)) { propCache.set(key, out); return out; }
   // The city or settlement (and a strip round its walls): its own pieces only.
   if (z.town && inTown(z.town, { x: x0 + CELL / 2, z: z0 + CELL / 2 }, 3)) { const c = z.townCells.get(`${cx},${cz}`) ?? []; propCache.set(key, c); return c; }
   if (dungeonAt(z, { x: x0 + CELL / 2, z: z0 + CELL / 2 })) {
