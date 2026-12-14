@@ -359,7 +359,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // Scorpids (scripts/blender/scorpid.py, a new body on Quaternius's spider rig, a tail of new bones): the desert's
   // Sandsting Scorpid, as the scorpids of Classic Tanaris, Durotar and Silithus. Wide, low and tough; the claws snap
   // and the sting whips over its head (a long reach). Can't be interrupted.
-  scorpid: { hp: 230, radius: 0.75, speed: 3.6, windup: 0.95, active: 0.1, recover: 0.7, cooldown: 1.4, reach: 2.0, damage: 15, arc: 1.3, poise: true, knockScale: 0.55, spawn: 0.6, hurt: 0.25, clipAttack: 'Scorpid_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
+  scorpid: { hp: 230, radius: 0.55, speed: 3.6, windup: 0.95, active: 0.1, recover: 0.7, cooldown: 1.4, reach: 1.6, damage: 15, arc: 1.3, poise: true, knockScale: 0.55, spawn: 0.6, hurt: 0.25, clipAttack: 'Scorpid_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   // Worgs (scripts/blender/worg.py, a new body on Quaternius's wolf rig): the haunted woods' Shadowmaw Worg, as Classic
   // Silverpine's and Duskwood's worgs: a wolf grown huge and savage, a great black mane; quick, in packs, a lunging bite.
   worg: { hp: 200, radius: 0.6, speed: 4.6, windup: 0.75, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.7, damage: 13, arc: 1.5, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
