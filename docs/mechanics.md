@@ -139,7 +139,7 @@ the band's bottom up to five above it.
   | Thornhulk Heartwood | collect | 6 heartwood | the desert's thornhulks | 60% | 260 |
   | Frost Tufts | collect | 10 frost tufts | the snowfields' snowlings | 65% | 260 |
   | Frostbitten Pelts | collect | 8 ice wolf pelts | the snowfields' ice wolves | 50% | 260 |
-  | Red Fox Brushes | collect | 4 fox brushes | foxes (Gloomwood, the wild plains, Moonwood) | 70% | 260 |
+  | Red Fox Brushes | collect | 4 fox brushes | Moonwood's foxes | 70% | 260 |
   | Armabee Shells | collect | 8 armabee shells | the jungle's armabees | 60% | 260 |
   | Monkroose Tails | collect | 4 striped tails | the jungle's monkrooses | 70% | 260 |
   | Thick Hides | collect | 8 thick hides | the jungle's big dinosaurs (triceratops, parasaurolophus, apatosaurus, stegosaurus, tyrannosaur) | 60% | 260 |
@@ -166,12 +166,12 @@ the band's bottom up to five above it.
   | Repel Boarders | slay | slay 15 pirates | the pirate cove's crews (corsairs, finbacks, reef brutes) | every kill | 200 |
   | Turn the Tide | slay | slay 10 naga | the pirate cove's naga | every kill | 200 |
   | Troll Trouble | slay | slay 12 trolls | trolls (Vinefang, Mossjaw or Dustmane) | every kill | 200 |
-  | Raptor Hunt | slay | slay 12 raptors | raptors (the desert's and the red canyons') | every kill | 200 |
+  | Raptor Hunt | slay | slay 12 raptors | the red canyons' raptors | every kill | 200 |
   | Douse the Forges | slay | slay 10 Embervein dwarves | the dragon peaks' dwarves | every kill | 200 |
   | Cinders to Ash | slay | slay 12 cinder golems | the dragon peaks' cinder golems | every kill | 200 |
   | Bristles and Tusks | slay | slay 12 quillbacks | the red canyons' quillbacks | every kill | 200 |
   | The Blackmane Feud | slay | slay 10 Blackmane | the red canyons' tauren | every kill | 200 |
-  | Feed the Pyre | slay | burn 12 corpses | zombies and ghouls (the crypt and the haunted woods) | every kill | 200 |
+  | Feed the Pyre | slay | burn 12 corpses | the crypt's ghouls and the haunted woods' zombies | every kill | 200 |
   | Muddy Waters | slay | slay 12 murlocs | the swamp's murlocs | every kill | 200 |
   | The Deathless Watch | slay | slay 10 Deathless | the haunted woods' deathless | every kill | 200 |
   | Hooves of War | slay | slay 8 centaurs | the wild plains' centaurs | every kill | 200 |
