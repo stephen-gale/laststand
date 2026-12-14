@@ -105,6 +105,7 @@ export interface Input {
   talk?: number | null; // a quest giver spoken to (their index): take their quest, or hand it in
   hearth?: boolean; // the Hearthstone used this tick: back to town after its cast
   fly?: ZoneKind | null; // a zone picked from the flight master's list (standing by him): off you fly
+  newTown?: boolean; // "New town" on the flight master's list (standing by him): your town left for good, a new one laid out and flown to
 }
 
 export type GameEvent =

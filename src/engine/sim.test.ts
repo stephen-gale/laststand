@@ -270,14 +270,15 @@ describe('the world', () => {
       const ws = zoneSeed(seed * 31, 'town'), z = zone(ws), t = z.town!;
       expect(z.kind).toBe('town'); expect(z.camps).toHaveLength(0); expect(z.shrines).toHaveLength(0);
       names.add(t.name); colours.add(t.colour);
-      expect(t.wide * t.deep).toBeGreaterThan(8000); // (big: it was 32 × 24 m)
+      expect(t.wide * t.deep).toBe(4 * 32 * 24); // (four times the first town's 32 × 24 m)
       // Inside the walls, on open ground, the flight master beside you, buildings in sight (within 14 m).
       expect(inTown(t, z.start, -4)).toBe(true);
+      for (const g of t.gates) expect(t.pieces.some(p => p.kind === 't_gate' && Math.hypot(p.x - g.at.x, p.z - g.at.z) < 0.5) || g.side === 's').toBe(true); // (a shut gate on each side)
       const v = { ...z.start }; collide(ws, v, PLAYER.radius); expect(Math.hypot(v.x - z.start.x, v.z - z.start.z)).toBeLessThan(0.3);
       expect(z.flight).toBe(t.flight); expect(inTown(t, z.flight.at, -1)).toBe(true);
       expect(Math.hypot(z.flight.at.x - z.start.x, z.flight.at.z - z.start.z)).toBeLessThan(4);
       expect(t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|market|well|windmill|lumbermill)/.test(p.kind) && Math.hypot(p.x - z.start.x, p.z - z.start.z) < 14).length).toBeGreaterThanOrEqual(2);
-      expect(t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|market|well|windmill|lumbermill)/.test(p.kind)).length).toBeGreaterThanOrEqual(40);
+      expect(t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|market|well|windmill|lumbermill)/.test(p.kind)).length).toBeGreaterThanOrEqual(18);
       expect(t.pieces.filter(p => p.kind.startsWith('t_tavern'))).toHaveLength(1);
     }
     expect(names.size).toBeGreaterThan(10); expect(colours.size).toBe(4); // (a new town, a different one)
@@ -482,7 +483,10 @@ describe('a run', () => {
       expect(objectives(s)).toEqual(s.givers.map((_, k) => giverAt(s, k))); // (nothing taken yet: the givers)
     }
     const s = newGame(7, zoneSeed(7, 'town')); s.runLevel = 2;
-    s.player.pos = { x: giverAt(s, 1).x + HEARTH.talk + 1, z: giverAt(s, 1).z };
+    { // (just out of reach, somewhere open: not pushed back toward them out of a house)
+      const g = giverAt(s, 1), d = HEARTH.talk + 1;
+      s.player.pos = [{ x: g.x + d, z: g.z }, { x: g.x - d, z: g.z }, { x: g.x, z: g.z + d }, { x: g.x, z: g.z - d }].find(p => { const v = { ...p }; collide(s.worldSeed, v, PLAYER.radius); return Math.hypot(v.x - p.x, v.z - p.z) < 0.01; })!;
+    }
     expect(run(s, 1, { talk: 1 }).s.givers[1].status).toBe('offer'); // (too far)
     let r = talkTo(s, 1);
     expect(r.s.givers[1].status).toBe('taken'); expect(r.events.some(e => e.type === 'questAccept')).toBe(true);
@@ -992,6 +996,21 @@ describe('zones', () => {
     expect(flyTo(structuredClone(a), 'town').s.worldSeed).toBe(town);
     expect(b.worldSeed).not.toBe(a.worldSeed); expect(zone(b.worldSeed).kind).toBe('plains');
     expect(zone(b.worldSeed).camps.map(c => c.x)).not.toEqual(zone(a.worldSeed).camps.map(c => c.x));
+  });
+
+  it('New town, from beside a flight master: a new town laid out and flown to, kept from then on; the quests carry on', () => {
+    const town = zoneSeed(5, 'town'), s = take(newGame(5, town), 'ears', 2, 'forest');
+    const far = structuredClone(s); far.player.pos = { ...zone(s.worldSeed).flight.at, z: zone(s.worldSeed).flight.at.z + 12 };
+    expect(run(far, 1, { newTown: true }).s.townSeed).toBe(5); // (too far from him)
+    s.player.pos = { ...zone(s.worldSeed).flight.at };
+    const r = run(s, 1, { newTown: true });
+    expect(r.s.townSeed).not.toBe(5); expect(r.s.worldSeed).toBe(zoneSeed(r.s.townSeed, 'town'));
+    expect(townOf(r.s).name === townOf(s).name && townOf(r.s).colour === townOf(s).colour && townOf(r.s).x === townOf(s).x && JSON.stringify(townOf(r.s).givers) === JSON.stringify(townOf(s).givers)).toBe(false);
+    expect(r.events.some(e => e.type === 'flew' && e.to === 'town')).toBe(true);
+    expect(r.s.givers[0]).toMatchObject({ quest: 'ears', have: 2, status: 'taken' });
+    // Out in the wild and back: the new town.
+    const back = flyTo(flyTo(r.s, 'cave').s, 'town').s;
+    expect(back.worldSeed).toBe(r.s.worldSeed);
   });
 
   it('flown to, a quest\'s zone has enough of its mobs (a few layouts tried for one that does)', () => {

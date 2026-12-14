@@ -260,6 +260,7 @@ async function start() {
   if (location.hash.includes('autotest')) { window.__game = () => state; (window as unknown as { __view: unknown; __THREE: unknown }).__view = view; (window as unknown as { __THREE: unknown }).__THREE = THREE; window.__set = fn => { fn(state); prev = state; }; window.__tp = (x, z) => { state.player.pos = { x, z }; prev = state; view.reset(state); }; window.__zone = () => zone(state.worldSeed); (window as unknown as { __fly: unknown }).__fly = (k: ZoneKind) => { state.player.pos = { ...zone(state.worldSeed).flight.at }; prev = state; pendingFly = k; }; (window as unknown as { __h: unknown }).__h = heightAt; (window as unknown as { __props: unknown }).__props = (cx: number, cz: number) => cellProps(state.worldSeed, cx, cz);
     // A green dropping 6 m ahead of the warrior, to see its flight.
     window.__doll = (k: string) => { dollKey = k as ModelKey; characterScreen(); };
+    (window as unknown as { __char: unknown }).__char = () => characterScreen(); // (the home screen has no Character button now)
     window.__drop = () => { const p = state.player.pos, to = { x: p.x + 2, z: p.z - 3 }; state.loot.push({ id: 990, pos: to, item: { id: 990, kind: 'feet', name: 'Recruit\'s Sabatons of the Wolf', level: 3, armour: 4, suffixes: ['of the Wolf'], stats: { agi: 1, spi: 1 } } }); prev = state; view.launch(990, p.x - 2, p.z - 7, to.x, to.z); }; }
 
   const showBanner = (text: string, sub = '') => {
@@ -278,7 +279,7 @@ async function start() {
   const goalLine = (q: QuestDef, have: number) => q.kind === 'boss' ? `${q.item} slain: ${have}/1` : `${q.items}: ${Math.min(have, q.need)}/${q.need}`;
   const questXp = (q: QuestDef) => { const ql = questLevel(state.runLevel); return Math.round(q.xp * mobScale(ql).xp * xpFor(ql, state.level, true)); };
   /** Inputs from the HUD, handed to the next tick: a giver spoken to, the Hearthstone used, a zone to fly to. */
-  let pendingTalk: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null;
+  let pendingTalk: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingNewTown = false;
   const whereLine = (k: ZoneKind) => BIOME_LABEL[k]; // (the zone's kind: its made-up name means nothing till you've been)
   /** The flight master's list: your town, and every zone out in the wild (laid out afresh each time you fly there, so
    *  only the town has a name here), those your quests need marked with the quest sword. */
@@ -287,11 +288,21 @@ async function start() {
     if (state.givers.some(g => g.status === 'done')) need.add('town'); // (one to hand in)
     paused = true;
     questCard.innerHTML = `<div class="card flight"><button class="x" aria-label="Close">×</button><p class="kind">Flight master</p><h2>Where to?</h2>`
-      + flights(state).map(k => `<button class="zone${need.has(k) ? ' need' : ''}" data-zone="${k}"><b>${BIOME_LABEL[k]}</b>${k === 'town' ? `<span>${townOf(state).name}</span>` : ''}</button>`).join('') + '</div>';
+      + flights(state).map(k => `<button class="zone${need.has(k) ? ' need' : ''}" data-zone="${k}"><b>${BIOME_LABEL[k]}</b>${k === 'town' ? `<span>${townOf(state).name}</span>` : ''}</button>`).join('')
+      + '<hr class="divider"><button class="zone newtown"><b>New town</b></button></div>';
     questCard.hidden = false; cardAt = performance.now();
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
     for (const b of questCard.querySelectorAll<HTMLElement>('[data-zone]')) b.addEventListener('click', () => { pendingFly = b.dataset.zone as ZoneKind; sfx.pick(); closeQuest(); });
+    questCard.querySelector('.newtown')!.addEventListener('click', () => { sfx.pick(); askNewTown(); });
     sfx.learn();
+  };
+  /** New town: are you sure? (The old one's gone for good.) */
+  const askNewTown = () => {
+    questCard.innerHTML = `<div class="card flight"><p class="kind">New town</p><h2>Leave for good?</h2><p>You will leave ${esc(townOf(state).name)} forever. Continue?</p>`
+      + '<div class="row"><button class="alt no">Cancel</button><button class="ok yes">Continue</button></div></div>';
+    cardAt = performance.now();
+    questCard.querySelector('.no')!.addEventListener('click', () => { sfx.pick(); openFlight(); });
+    questCard.querySelector('.yes')!.addEventListener('click', () => { pendingNewTown = true; sfx.pick(); closeQuest(); });
   };
   // The tap that opens a card ends on its pointerup, and the browser's click comes just after, onto whatever button the
   // card has put under the finger (a zone on the flight master's list, flying you off unasked): swallow clicks for a moment.
@@ -424,13 +435,11 @@ async function start() {
   const green = (it: Item) => `<b class="${it.rarity ?? 'green'}">${it.name}</b>`;
   // Home: the character's level, New town (start a run), the run level, Character and Talents; Stats top right.
   /** `swap`: only the run level changed (the chevrons), so redraw in place and move just its text. */
-  let townAsk = false; // ("Go to new town" tapped once: tap again to be sure)
   const title = (swap = false) => {
-    townAsk = false;
     if (updateReady) { location.reload(); return; } // (a newer version: loaded now, between runs)
     paused = true; questCard.hidden = true;
     pauseBtn.classList.add('hidden');
-    const free = freePoints(), rl = profile.runLevel, nx = nextRun(profile);
+    const rl = profile.runLevel, nx = nextRun(profile);
     const canDown = rl > 1, canUp = !!nx && runOpen(nx.n, profile.level);
     // The run level switcher only shows once there's more than one level to pick from.
     const levels = canDown || canUp;
@@ -439,22 +448,15 @@ async function start() {
       ${levels ? `<div class="runlevel${swap ? ' swap' : ''}"><button id="rldown" class="arrow" ${canDown ? '' : 'disabled'} aria-label="Lower run level">‹</button>
         <div><b>Run ${roman(rl)}</b><small class="con ${con(questLevel(rl), profile.level)}">Level ${RUN.level(rl)}–${RUN.level(rl) + MOB.band}</small></div>
         <button id="rlup" class="arrow" ${canUp ? '' : 'disabled'} aria-label="Raise run level">›</button></div>` : ''}
-      <div class="row homerow"><button id="charbtn" class="alt${profile.upgrade || free > 0 ? ' dot' : ''}">Character</button></div>
-      <button id="chars" class="alt">Change character</button>
-      <button id="newtown" class="alt">Go to new town</button>`, false, swap);
+      <button id="chars" class="alt">Select character</button>
+      <button id="hset" class="alt">Settings</button>`, false, swap);
     if (levels) $('rldown').addEventListener('click', () => { if (canDown) { profile.runLevel--; saveProfile(profile); title(true); } });
     if (levels) $('rlup').addEventListener('click', () => { if (canUp) { profile.runLevel++; saveProfile(profile); title(true); } });
-    $('charbtn').addEventListener('click', () => characterScreen());
     $('chars').addEventListener('click', () => charactersScreen());
+    $('hset').addEventListener('click', () => settingsScreen());
     document.body.classList.add('menu');
     $('mute').addEventListener('click', toggleMute);
     $('go').addEventListener('click', startRun);
-    // A new town: laid out afresh, and kept from then on (two taps: the old one's gone for good).
-    $('newtown').addEventListener('click', () => {
-      if (!townAsk) { townAsk = true; $('newtown').textContent = 'Tap again: a new town for good'; return; }
-      townAsk = false; profile.townSeed = newTownSeed(); saveProfile(profile); startRun();
-    });
-    statsBtn.classList.remove('hidden');
   };
 
   // Character (home screen and pause menu): a paper doll with the six slots round the warrior, stats under it, then
@@ -908,6 +910,7 @@ async function start() {
           if (pendingTalk !== null) { inp.talk = pendingTalk; pendingTalk = null; }
           if (pendingHearth) { inp.hearth = true; pendingHearth = false; }
           if (pendingFly) { inp.fly = pendingFly; pendingFly = null; }
+          if (pendingNewTown) { inp.newTown = true; pendingNewTown = false; }
           const r = step(state, inp);
           state = r.state;
           acc -= TICK;
@@ -936,6 +939,7 @@ async function start() {
             if (e.type === 'questReady') { const q = questDef(state, e.id); showBanner(q.kind === 'boss' ? `${bossName(lastBoss)} slain!` : q.name, 'Objectives complete'); }
             if (e.type === 'hearth' && !e.on) { castbar.classList.add('stopped'); castbar.querySelector('span')!.textContent = 'Interrupted'; setTimeout(() => { castbar.classList.remove('stopped'); castbar.querySelector('span')!.textContent = 'Hearthstone'; }, 900); }
             if (e.type === 'flew') {
+              if (state.townSeed !== profile.townSeed) { profile.townSeed = state.townSeed; saveProfile(profile); } // (a new town: kept from now on)
               // Another zone: a fade while it's laid out and its scenery comes in round you.
               const fade = $('fade'); fade.classList.add('on'); paused = true; prev = state;
               acc = 0; setTimeout(() => { view.reset(state); void Promise.all([view.prepare(state), new Promise(r => setTimeout(r, 400))]).then(() => { fade.classList.remove('on'); paused = false; last = performance.now(); setTimeout(keepRun, 0); }); }, 250);

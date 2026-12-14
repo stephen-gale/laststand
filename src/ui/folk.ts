@@ -67,6 +67,7 @@ export class Folk {
     this.town = town; this.reach = z.town ? Math.hypot(z.town.wide, z.town.deep) / 2 : 0;
     for (const o of this.list) this.group.remove(o.fig.root);
     for (const m of this.marks) this.group.remove(m);
+    for (const w of this.group.children.filter(o => o.name === 'flight')) this.group.remove(w); // (the flight master's wing)
     this.list = []; this.marks = [];
     this.ready = loadFolk(import.meta.env.BASE_URL).then(() => {
       if (this.town !== town) return; // (another run started meanwhile)
