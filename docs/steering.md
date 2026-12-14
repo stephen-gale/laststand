@@ -152,7 +152,7 @@
   head is now a reptile's of its own (no `ground_head`; not in CHARACTERS); the harpy stands on stretched leg bones.
 - **The Kobold Rockcaller** (`scripts/blender/kobold_geomancer.py`): opens kobold.blend, sets the pickaxe aside, adds a
   staff with a glowing crystal (`_glow` material) and rune-stones; ranged, a new `rock` shot.
-- **The mob list** (`docs/mobs.csv`): Steve's ranked list with a Status column; mark each mob as it's built. A family's rows have a Form: `core` (the forms that make the mob done, chosen per family: often one melee and one caster, sometimes two casters or another mix) or `extra` (optional census variants, kept for browsing under More variants, never holding the mob back). Readable on a phone at https://raw.githack.com/stephen-gale/questfall/main/docs/mobs.html (`docs/mobs.html` + `mobs.js`, fetching the CSV live; not on GitHub Pages, where the installed game would open it).
+- **The mob list** (`docs/mobs.csv`): Steve's ranked list with a Status column; mark each mob as it's built. A family's rows have a Form: `core` (the forms that make the mob done, chosen per family by what feels Classic WoW, the forms that were commonplace and iconic: often one melee and one caster, but two melee or two casters when that's justified) or `extra` (optional census variants, kept for browsing under More variants, never holding the mob back). Readable on a phone at https://raw.githack.com/stephen-gale/questfall/main/docs/mobs.html (`docs/mobs.html` + `mobs.js`, fetching the CSV live; not on GitHub Pages, where the installed game would open it).
 
 - **Harpy Stormcaller** (`scripts/blender/harpy_caster.py`, run on `harpy.blend`): storm-violet plumage, cyan crest
   and tips, a crown of tall plumes, a glowing charm and sparks at her hands (`_glow`); ranged, a new `lightning` shot.
@@ -213,8 +213,22 @@
   each leg solved by a two-bone IK so the hooves stay planted: a trot, a rear-and-stamp attack timed to the chop, a jolt,
   and a fold-down death; the man's own hip motion is damped. Colour variants: `python centaur.py <kk> <out> violet|green`.
 - Reference brief and variant census (35 named centaurs): `mobs/centaur/reference-brief.md` on the models branch.
-  Still to do (mobs.csv rows): the caster (female windchaser, staff with an orb, lightning), the archer, the mauler
-  (helmed, heavy red plate, warhammer) and the khan (elite).
+- **The Centaur Windseer** (`scripts/blender/centaur_caster.py`, run on `centaur.blend`): the Barbarian's torso set
+  aside and KayKit's Rogue's put on the same rig, lifted; her atlas swatches copied into the centaur's; a golden staff
+  with a storm orb (`centaurcaster_glow`); `lightning` shots. The horse's motion lives in `scripts/blender/centaurkit.py`
+  (shared IK keying), so the caster keys Spellcast_Shoot too.
+- Still to do (mobs.csv rows): the archer, the mauler (helmed, heavy red plate, warhammer) and the khan (elite).
+
+## Ogre (2026-12-14)
+- **The Ogre Bruiser and Ogre Twinmage** (`scripts/blender/ogre.py`, one build writing `ogre.glb` and `ogremage.glb`, as the
+  trolls): KayKit's Barbarian (head, hat, cape, shield, mug and axes set aside), his own body blown up round its bones
+  (`inflate`; the tunic's fur hem cut off) so the joints still bend, then new bulk over it (belly, chest, hump, shoulders,
+  forearms, fists, thighs, feet), a small head of his own (no `ground_head`; not in CHARACTERS), striped cloth bracers
+  and a loincloth; hunched (spine 8°, chest 16°, head −24°) as the rest pose. Not slimmed: the bulk is the point. Each
+  role exports with its own atlas (the bruiser tan-gold and blue, the twinmage blue and crimson); two colour variants
+  (`ogre-variant-a` bone-white and red, `-b` red and charcoal) written for later (TINTS candidates). The twinmage casts
+  `fireball` (`Spellcast_Shoot`); both walk (`Walking_A`). Reference brief and census (82 named ogres): `mobs/ogre/` on
+  the models branch. Shaman, warlock, lord, Gordok guard and king rows still to do.
 
 ## Orc (2026-12-14)
 - **The Orc Grunt** (`scripts/blender/orc.py`, type `orc`): KayKit's Barbarian (strap, belt and bracers kept, in Horde

@@ -132,18 +132,18 @@ let lastSeed = -1, lastZone: Zone | null = null;
 /** What camps hold, by how far along the zone they are (0 near the start, 1 by the ruins). The forest has its goblins,
  *  woodland bandits, hobgoblins and ogres; gnoll packs (scavengers, then spirithowlers and maulers with them); orc warbands (grunts and a doomcaller) with the wolves they keep; Mossjaw troll war bands (headhunters and axe throwers) from the second tier on; and its wild beasts on their own
  *  (wolf packs, stag herds, foxes), never mixed in with the goblins. */
-// (Woodland bandits in gangs; an ogre counts as two hobgoblins.)
+// (Woodland bandits in gangs; an ogre counts as two hobgoblins; a twinmage joins the ogres in the last tier.)
 const TIERS: EnemyType[][][] = [
   [['goblin', 'goblin', 'goblin'], ['fox', 'fox', 'fox'], ['wolf', 'wolf', 'wolf'], ['woodbandit', 'woodbandit', 'woodbandit'], ['stag', 'stag'], ['gnoll', 'gnoll', 'gnoll']],
   [['wolf', 'wolf', 'wolf'], ['goblin', 'goblin', 'goblin', 'goblin'], ['hobgoblin', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit'], ['orc', 'orccaster', 'wolf'], ['stag', 'stag', 'fox'], ['gnoll', 'gnoll', 'gnoll', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttrollaxe']],
   [['hobgoblin', 'goblin', 'goblin', 'goblin'], ['goblin', 'goblin', 'goblin', 'goblin', 'goblin'], ['ogre', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit'], ['wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orccaster', 'wolf'], ['stag', 'stag', 'stag'], ['gnollbrute', 'gnoll', 'gnoll', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe']],
-  [['hobgoblin', 'hobgoblin', 'goblin', 'goblin'], ['ogre', 'goblin', 'goblin', 'goblin'], ['ogre', 'hobgoblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'woodbandit'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orc', 'orccaster', 'wolf'], ['stag', 'stag', 'stag', 'wolf', 'wolf'], ['gnollbrute', 'gnoll', 'gnoll', 'gnoll', 'gnollmystic', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe']],
+  [['hobgoblin', 'hobgoblin', 'goblin', 'goblin'], ['ogre', 'goblin', 'goblin', 'goblin'], ['ogre', 'ogremage'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'woodbandit'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orc', 'orccaster', 'wolf'], ['stag', 'stag', 'stag', 'wolf', 'wolf'], ['gnollbrute', 'gnoll', 'gnoll', 'gnoll', 'gnollmystic', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe']],
 ];
 // The landmarks' camps: the mill's bandits, the tower's ogres (and the goblins that serve them), the farmstead's
 // squatters (goblins, then an orc warband), and the wolves that den in the stones.
 const SITE_TIERS: Record<SiteKind, EnemyType[][][]> = {
   mill: [[['woodbandit', 'woodbandit', 'woodbandit']], [['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit']], [['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'woodbandit']], [['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'woodbandit']]],
-  tower: [[['ogre']], [['ogre', 'goblin', 'goblin']], [['ogre', 'goblin', 'goblin', 'goblin']], [['ogre', 'ogre', 'goblin']]],
+  tower: [[['ogre']], [['ogre', 'goblin', 'goblin']], [['ogre', 'ogremage', 'goblin']], [['ogre', 'ogre', 'ogremage']]],
   farm: [[['goblin', 'goblin', 'goblin']], [['orc', 'orccaster', 'wolf']], [['orc', 'orc', 'orccaster', 'wolf']], [['orc', 'orc', 'orc', 'orccaster', 'wolf']]],
   stones: [[['wolf', 'wolf', 'wolf']], [['wolf', 'wolf', 'wolf', 'wolf']], [['wolf', 'wolf', 'wolf', 'wolf', 'wolf']], [['wolf', 'wolf', 'wolf', 'wolf', 'wolf', 'wolf']]],
 };
@@ -248,12 +248,12 @@ const HAUNTED_TIERS: EnemyType[][][] = [
   [['wraith', 'wraith', 'witch', 'witch'], ['wraith', 'ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'witch', 'zombie', 'zombie']],
 ];
 // The wild plains: wild animals, each kind in its own herd or pack (wild bulls with the woolhorns they graze with), and
-// war bands of centaurs, bigger bands further out. (The quillbacks moved to the savanna, Steve, 2026-12-14.)
+// war bands of centaurs, bigger bands further out, a windseer or two among the later ones. (The quillbacks moved to the savanna, Steve, 2026-12-14.)
 const PLAINS_TIERS: EnemyType[][][] = [
   [['strider', 'strider', 'strider'], ['fox', 'fox', 'fox', 'fox'], ['wolf', 'wolf', 'wolf'], ['stag', 'stag'], ['centaur', 'centaur']],
-  [['strider', 'strider', 'strider', 'strider'], ['bull', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf'], ['stag', 'stag', 'stag'], ['centaur', 'centaur', 'centaur']],
-  [['bull', 'strider', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['bull', 'bull'], ['stag', 'stag', 'stag', 'stag'], ['centaur', 'centaur', 'centaur']],
-  [['bull', 'bull', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['bull', 'bull', 'bull'], ['stag', 'stag', 'stag', 'stag', 'stag'], ['centaur', 'centaur', 'centaur', 'centaur']],
+  [['strider', 'strider', 'strider', 'strider'], ['bull', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf'], ['stag', 'stag', 'stag'], ['centaur', 'centaur', 'centaurcaster']],
+  [['bull', 'strider', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['bull', 'bull'], ['stag', 'stag', 'stag', 'stag'], ['centaur', 'centaur', 'centaur', 'centaurcaster']],
+  [['bull', 'bull', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['bull', 'bull', 'bull'], ['stag', 'stag', 'stag', 'stag', 'stag'], ['centaur', 'centaur', 'centaur', 'centaurcaster', 'centaurcaster']],
 ];
 // The jungle: tribesmen's war parties, Vinefang troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses, and its dinosaurs: herds of plant-eaters
 // that leave you be (parasaurolophus, triceratops, stegosaurus, and apatosaurus further in), velociraptor packs, and
