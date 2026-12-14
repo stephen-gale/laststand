@@ -266,7 +266,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   roc: { hp: 280, radius: 0.75, speed: 3.6, windup: 1.0, active: 0.1, recover: 0.7, cooldown: 1.6, reach: 2.1, damage: 17, arc: 1.6, poise: true, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: 'Rake', clipFrom: 0.0, clipImpact: 0.55, clipTo: 1.0 },
   // The red canyons' chimaeras (scripts/blender/chimaera.py: their own rig, always on the wing): two-headed, hovering on
   // broad gold wings; they rear back and lunge, both heads snapping (the left a beat ahead). Big and heavy: can't be interrupted.
-  chimaera: { hp: 320, radius: 0.9, speed: 3.6, windup: 1.0, active: 0.1, recover: 0.7, cooldown: 1.6, reach: 2.4, damage: 18, arc: 1.7, poise: true, knockScale: 0.4, spawn: 0.6, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.0, clipImpact: 0.55, clipTo: 1.0 },
+  chimaera: { hp: 320, radius: 0.8, speed: 3.6, windup: 1.0, active: 0.1, recover: 0.7, cooldown: 1.6, reach: 2.4, damage: 18, arc: 1.7, poise: true, knockScale: 0.4, spawn: 0.6, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.0, clipImpact: 0.55, clipTo: 1.0 },
   thornhulk: { hp: 330, radius: 0.65, speed: 2.2, windup: 1.2, active: 0.1, recover: 0.8, cooldown: 1.7, reach: 1.9, damage: 20, arc: 1.4, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: 'Punch', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   spider: { hp: 200, radius: 0.55, speed: 3.4, windup: 1.0, active: 0.1, recover: 0.7, cooldown: 1.4, reach: 1.6, damage: 14, arc: 1.2, poise: true, knockScale: 0.6, spawn: 0.6, hurt: 0.25, clipAttack: 'Spider_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   // The forest's Redmask Cutthroats (the desert's bandits in red masks and brown leather: quick blades, in gangs), and ogres (worth two goblin bruisers:
