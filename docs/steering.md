@@ -576,6 +576,122 @@
   Types `worgen` (Grimhowl Ripper, two-claw rake) and `worgencaster` (Grimhowl Nightcaller, 'shadow' shots), 2.45 m.
 - Briefs and census: `mobs/worg/` and `mobs/worgen/reference-brief.md` on the models branch; sheets in project files `worgen/`.
 
+## Basilisks (2026-12-14)
+- **Crystalback Basilisk** (`scripts/blender/basilisk.py`): Quaternius's Easy Enemy spider rig and its five clips kept
+  (renamed `Basilisk_Idle/_Walk/_Attack/_Hit/_Death`), its mesh set aside (`removed-original-parts`). Three leg pairs
+  (`FrontLeg`, `MidBackLeg`, `BackLeg`) are each turned about the hip to splay like a lizard's, moved along the body and
+  shrunk toward the ground (edit-bone transforms, so the clips pose them the same, only shorter); `MidFrontLeg` carries
+  nothing. New bones `Neck`, `Skull`, `Jaw` and `Tail1..5` off `Body`, keyed into every clip (breathing, a swaying tail,
+  a rear-back-and-snap bite landing at frame 9 of 18, a flinch, a slump). The spider's Body moves are scaled by 0.3; in the
+  hit and the death the legs hold the idle stance (the spider's flung and curled legs read as stilts) and in death the
+  body sinks onto its belly instead of flipping over. Swept parts subdivided once; crystals, teeth and claws faceted.
+  About 15,200 triangles, one 1024 px atlas painted in-script (scales, shell spots, crystals) plus `basilisk_glow` eyes.
+  Red-brown and orange atlases (`basilisk-variant-a/b`) on the models branch, unwired. Brief and census:
+  `mobs/basilisk/reference-brief.md` on the models branch. Extra: matriarch.
+
+## Crocolisks (2026-12-14)
+- `scripts/blender/crocolisk.py <out> [wetlands|saltwater|drywallow]`: no pack has a crocodile, so a rig and five clips
+  of its own (Idle, Run, Bite, Hit, Death), built with `dragonkit.py`'s lofting, baking and numpy painting. Bones: root,
+  hips, chest, neck, head, jaw, five tail bones and three leg pairs (front, mid, back: Classic crocolisks have six legs),
+  sprawled (upper limb out sideways, forearm down). The trunk is ONE loft from the tail's tip to the snout's tip (the
+  head's underside held flat at the mouth line), so the head can't look stuck on; the lower jaw is its own loft rigid on
+  `jaw`. Eye knobs, a scowling brow ridge running back into a spike, cheek spikes, interlocking teeth with two lower fangs
+  jutting past the lip, three barbels a side, two rows of spikes closing into one tail crest. Painted by baked position
+  so the head takes the body's masks: ribbed teal stripe, gold flank scales fading to steel blue towards the head and
+  feet, a ringed tail, pale banded belly. The jaws open by lifting the head (Bite, Idle), so the jaw never digs in.
+  Run: a tripod gait with the spine snaking. About 12,500 triangles, one 1024 px atlas + `Crocolisk_glow` eyes.
+  Type `crocolisk` (Mirejaw Crocolisk), HEIGHT 0.8 (about 4.7 m long), the swamp only. Saltwater (blue) and drywallow
+  (bone) palettes on the models branch, unwired. Brief and census: `mobs/crocolisk/reference-brief.md` on models.
+
+## Snapjaws (2026-12-14)
+- `scripts/blender/turtle.py <Wolf.gltf> <out>`: the bear's method on Quaternius's wolf rig, all twelve clips kept: the
+  neck bent low (Torso3 -8, Neck1 -40, Neck2 -18, Head +46 to level it) and the tail tucked down, baked into the rest; the
+  leg chains (with their feet, IK and pole targets) moved 0.24 out for a turtle's stance. A new metaball body (pillar
+  legs on round feet, a short thick neck, a broad flat head with brow ridges, a blunt hooked beak) bone-heat skinned;
+  the jaw (underslung, open 30°, jutting) and mouth are separate metaball meshes rigid on `Head`, so the face is one
+  piece with the neck and painted with it. The shell is built: an oval dome (`dome(th, rho)`, the rim lifted at the
+  front over the neck), a plastron underneath, two scalloped ribbed rolls round the skirt (`roll`), and faceted spikes
+  raked back (flat-shaded), all weighted rigidly to Back/Torso/Torso2 together. Claws, tusks and eyes as parts.
+- The wolf's bite dips the head to the ground, under the rim: the Attack clip's Torso3/Neck rotations are halved.
+- Paint on baked masks (part, shell rim-to-crown, roll ribs) plus Voronoi plates and scales: palettes `turtle` (blue,
+  yellow-green shell), variants a (olive under orange) and b (red under slate) on the models branch, unwired.
+- Type `turtle` (Shoalback Snapjaw), 1.6 m, the pirate cove's sand; about 11k triangles, one 512 atlas.
+- Brief and census (28 wiki images): `mobs/turtle/reference-brief.md` on the models branch.
+
+## Big cats (2026-12-14)
+- `scripts/blender/bigcat.py <Wolf.gltf> <out>` builds the shared cat: Quaternius's wolf rig and its 12 clips kept, the
+  head lowered and the tail hung and curled (baked into the rest), a new body grown from metaballs (bear.py's way),
+  claws, sabre fangs, nose and eyes as parts. Painted in numpy from baked rest positions and normals: stripes are
+  formulas (trunk bands by y, leg bands by z, tail rings, forehead and cheek stripes and a scowling brow line in head
+  space), so palettes in PALETTES (tiger, tiger-variant-a white, -b sandy, panther) are all one layout.
+- In game: `tiger` (Thornstripe Tiger, jungle, HEIGHT 1.5). The panther atlas is written as public/models/panther.webp
+  (`tints` on the tiger's build entry); a panther type uses it with TINTS `{ from: 'tiger', tex: 'panther' }`.
+- Lions, nightsabers: add a palette (or a small script layered on bigcat.blend for manes).
+
+## Crabs (2026-12-14)
+- **Saltshell Crawler** (`scripts/blender/crab.py <Spider.glb> <out>`): Quaternius's Easy Enemy spider rig and its five
+  clips kept (renamed `Crab_Idle/_Walk/_Attack/_Hit/_Death`), its mesh set aside (`removed-original-parts`). As the
+  scorpid, each leg chain shrunk toward the ground under its hip (walking legs 0.72-0.74, so the knees still rise above
+  the shell as the Classic crawlers'; the front pair 0.72) and nothing weighted to the IK foot bones. The front legs
+  carry the claws, rigid on their bones: on its left a big rounded crusher (tall, narrow hand, thick blunt fingers in a
+  C, knobbed teeth), on its right a long slender cutter. A domed shell wider at the front, brow ridges in a V, a
+  lavender mouth plate with painted bars, eyestalks with glossy black eyes, spikes at the front corners. Glossy deep
+  blue painted in-script (dark sides, pale cyan sheen bands), one 1024 px atlas, one material, about 11,300 triangles.
+  Ivory (Reef Crawler) and teal (Sand Crawler) atlases (`crab-variant-a/b`) on the models branch, unwired. HEIGHT 0.78.
+  Brief and census: `mobs/crab/reference-brief.md` on models. Extras: surf crawler (red, round), giant crab.
+
+## Hippogryphs (2026-12-14)
+- `hippogryph` (Duskplume Hippogryph, Moonwood, HEIGHT 2.9 to the wing tips, flocks of two to four; quests `hippofeathers`
+  and `chiefHippogryphs`; achievements 'beasts'). scripts/blender/hippogryph.py: the dragon kit's rig and five clips
+  (Idle, Run, Bite as a peck, Hit, Death), the vulture's thick feather blades for the wings (primaries on the finger bones),
+  ruff, cape, trouser hems, crest and tail; head lofted at HS 1.25 with brows and beak; antlers lofted cones.
+- Palettes on one layout: hippogryph (sapphire/green), hippogryph-variant-a (Thunderhead), -b (white stagwing): textures on
+  the models branch mobs/hippogryph, unwired (a TINTS entry would wire one).
+- ~15k tris (the feathers): trim the ruff/cape counts or feather sides if performance needs it.
+
+## Oozes (2026-12-14)
+- `scripts/blender/ooze.py <out>`: no pack has the old world's ooze (Quaternius's Green Blob is a hopping chibi jelly), so a
+  rig and five clips of its own (Idle, Walk, Slam, Hit, Death) on the elementals' kit (`elemkit.py`: metaballs, bake,
+  materials). Bones: root, base (the puddle) with front and back lips, body0..2 up the mound and head (the skull). The
+  goo is one metaball family (a wide lobed puddle in terraces, a mound leaning forward like a slug's head, a back that
+  trails out behind, drips), voxel remeshed; its sole is flattened and dropped. A fanged skull with slanted sockets and a
+  scowling brow sits half-sunk in the front of the crown, two bone spines rise behind it and vertebrae run down the back
+  (ray-placed on the goo); a sword hilt and three arrows stuck in it; glassy bubbles. Two materials on one atlas:
+  `ooze_goo` (roughness 0.3, wet) and `ooze` (bone and gear, matte). The clips squash and stretch with bone scale keys
+  (a bone's own Y is along it). About 12,000 triangles. Palettes: green (Bog Ooze), `ooze-tar` (Tar Ooze, black with
+  silver bands, TINTS), and crimson and violet variants (a, b) on the models branch, unwired.
+  Types `ooze` (Bog Ooze, HEIGHT 1.45) and `tarooze` (Tar Ooze, 1.6), the swamp only (also the ooze pit landmark);
+  `spikeooze` (the cave's old Quaternius blob) stays out of camps. Brief and census: `mobs/ooze/reference-brief.md` on models.
+
+## Wind serpents (2026-12-14)
+- **Galefang Serpent** and **Elder Skycoil** (both the red canyons') are one model, `scripts/blender/windserpent.py`:
+  new geometry on a rig of its own (root, hips, chest, neck_0-2, head, jaw, tail_0-5 down to the hook, wing1-3 each
+  side), using the dragon kit's weighting, baking and keying helpers as the vulture does. The body is ONE tube from the
+  tail's tip to the snout (parallel-transported frames, belly to the front), so the head has no seam; brows are grown
+  out of that tube, the jaw tucks under it. Wings: an arm with spurs and three rows of thick pointed scale-feathers
+  hanging to a trailing edge (`TRAIL`). Crown of 11 splayed plumes, cheek frills, neck spines. Clips Idle (hover, LIFT
+  0.22), Fly, Bite (impact 55%), Breath (the elder's lightning, 50%), Hit, Death. About 9,400 triangles, one 512 px
+  atlas (128 colours) plus `windserpent_glow` eyes with slit pupils.
+- Palettes: `windserpent` (green and gold), `windserpent-cloud` (TINTS for the Skycoil), variants a (orange, the
+  thunderhawks') and b (blue) on the models branch, unwired. HEIGHT 3.3 and 4.4 (wingtips included).
+- Brief and census (32 wiki images): `mobs/windserpent/reference-brief.md` on the models branch. Extras: hatchling,
+  Hakkar the Soulflayer (boss). The Deviate serpents of Wailing Caverns are their own thread.
+
+## Gryphons (2026-12-14)
+- **Wildcrest Gryphon** (`scripts/blender/gryphon.py`, type `gryphon`): a rig of its own (the dragon kit's four legs,
+  neck, jaw and tail, with the vulture's three-bone feathered wings) and its own clips (Idle, Run, Strike, Hit, Death).
+  The skin is one metaball body (breast, loins, haunches, neck, head, feathered fore-thighs, lion's hind legs, tail),
+  remeshed, smoothed and decimated, weighted by bone heat; the parts ride it: the mane's white feather blades (crown,
+  cheeks, rings down the neck to a pointed ruff) take the weights of the skin under each, the brow ridges and the gape,
+  the upper bill (its own metaball solid so the hook stays smooth), the lower bill on the jaw, the eagle's shanks, toes
+  and talons, the tail's tuft, the wings' arms and rows of feathers. One 512 px atlas painted from baked masks (the head
+  white by position on the head-to-breast axis, so the face is painted with the body); eyes a second material (gold,
+  faint glow) with black pupils. Snowy (variant-a) and ebon (variant-b) atlases on the models branch, unwired.
+- Standing, the wings are raised in a V and turned on the arm (TWIST) so their face shows from the front, as the old
+  world's do. ~14k triangles (an elite's budget). HEIGHT 2.5 (it stands over the knight).
+- Wild plains, pairs and threes in every tier; the highlands' ring of standing stones prefers their camp.
+- Extras on mobs.csv: skylord (bigger elite), armoured war gryphon, wyvern (could reuse this rig with membrane wings).
+
 ## Bats (2026-12-14)
 - `scripts/blender/bat.py <out>`: new geometry on a rig of its own (root, hips, chest, neck, head, jaw, two ear bones,
   legs, each wing an arm, forearm and four fingers), clips Idle (hover, root lifted LIFT 0.55), Fly, Bite (snap at 50%),
