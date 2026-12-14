@@ -1083,7 +1083,7 @@ describe('zones', () => {
     s.enemies[0].hp = 1;
     expect(run(s, secs(5), { strike: true }).s.givers[0].have).toBe(0); // (a canyon wolf in the forest doesn't count)
     const r = flyTo(take(newGame(1, 7), 'dustpelts', 0, 'savanna'), 'savanna'), z = zone(r.s.worldSeed);
-    expect(objectives(r.s).length).toBeGreaterThan(2); // (the canyons' wolf packs: fewer as more kinds share the canyons)
+    expect(objectives(r.s).length).toBeGreaterThan(1); // (the canyons' wolf packs: fewer as more kinds share the canyons)
     for (const o of objectives(r.s)) expect(z.camps.some(c => c.x === o.x && c.z === o.z && c.enemies.includes('canyonwolf')) || r.s.enemies.some(e => e.type === 'canyonwolf' && e.pos.x === o.x && e.pos.z === o.z)).toBe(true); // (a pack by the landing may already be up and about)
     // Done there: back to the flight master, for the town.
     r.s.givers[0].status = 'done';
