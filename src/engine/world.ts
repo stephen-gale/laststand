@@ -247,12 +247,13 @@ const HAUNTED_TIERS: EnemyType[][][] = [
   [['wraith', 'wraith', 'witch', 'witch'], ['wraith', 'ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'witch', 'zombie', 'zombie']],
 ];
 // The wild plains: wild animals, each kind in its own herd or pack (wild bulls with the woolhorns they graze with), and
-// war bands of centaurs, bigger bands further out.
+// war bands of centaurs, bigger bands further out, and the quillbacks' war bands (boar-folk tuskers, earthcallers among
+// the later ones).
 const PLAINS_TIERS: EnemyType[][][] = [
-  [['strider', 'strider', 'strider'], ['fox', 'fox', 'fox', 'fox'], ['wolf', 'wolf', 'wolf'], ['stag', 'stag'], ['centaur', 'centaur']],
-  [['strider', 'strider', 'strider', 'strider'], ['bull', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf'], ['stag', 'stag', 'stag'], ['centaur', 'centaur', 'centaur']],
-  [['bull', 'strider', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['bull', 'bull'], ['stag', 'stag', 'stag', 'stag'], ['centaur', 'centaur', 'centaur']],
-  [['bull', 'bull', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['bull', 'bull', 'bull'], ['stag', 'stag', 'stag', 'stag', 'stag'], ['centaur', 'centaur', 'centaur', 'centaur']],
+  [['strider', 'strider', 'strider'], ['fox', 'fox', 'fox', 'fox'], ['wolf', 'wolf', 'wolf'], ['stag', 'stag'], ['centaur', 'centaur'], ['quilboar', 'quilboar', 'quilboar']],
+  [['strider', 'strider', 'strider', 'strider'], ['bull', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf'], ['stag', 'stag', 'stag'], ['centaur', 'centaur', 'centaur'], ['quilboar', 'quilboar', 'quilboar', 'earthcaller']],
+  [['bull', 'strider', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['bull', 'bull'], ['stag', 'stag', 'stag', 'stag'], ['centaur', 'centaur', 'centaur'], ['quilboar', 'quilboar', 'quilboar', 'earthcaller', 'earthcaller']],
+  [['bull', 'bull', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['bull', 'bull', 'bull'], ['stag', 'stag', 'stag', 'stag', 'stag'], ['centaur', 'centaur', 'centaur', 'centaur'], ['quilboar', 'quilboar', 'quilboar', 'quilboar', 'earthcaller', 'earthcaller']],
 ];
 // The jungle: tribesmen's war parties, shrikebills, armabees and monkrooses, and its dinosaurs: herds of plant-eaters
 // that leave you be (parasaurolophus, triceratops, stegosaurus, and apatosaurus further in), velociraptor packs, and

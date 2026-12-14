@@ -124,6 +124,20 @@
   (call it before `ground_head`). The game still shrinks their heads and narrows them a little itself (`PROPORTIONS`
   in `src/ui/models.ts`), so Blender renders show heads bigger than the game does: judge sizes in game.
 
+## Quillbacks (quilboar, 2026-12-14)
+- **The Quillback Tusker** (`scripts/blender/quilboar.py`): KayKit's Barbarian with his head, bear hat, cape, shield,
+  mug and axes set aside; a boar's head of its own (`Quilboar_Head`, face, ears: no `ground_head`, not in CHARACTERS),
+  quills (`Quilboar_Quills`, 4-sided tapered tubes, two banded swatches), a hump, chest and furred belly as balls, kilt,
+  rope belt and bandolier (`Quilboar_Torso`), hooves, bracers, claws, a thorn club; hunched as the kobold. Not slimmed
+  (`body.py`): the bulk is the look. 8.5k triangles, one material. Colour variants a/b (grey hide and black quills,
+  ruddy hide and rust quills) are atlases on the models branch, not wired.
+- **The Quillback Earthcaller** (`scripts/blender/quilboar_caster.py`, run on `quilboar.blend`): sets the club aside and
+  deletes the kilt's faces (they poked through), a long two-walled robe skirt whose lower rings follow the legs, red
+  and teal atlas, teal quills, a root staff with a glowing stone (`earthcaller_glow`), beads; ranged, the `rock` shot.
+- Reference brief and sheet: `mobs/quilboar/` on the models branch. Role variants still to do (mobs.csv), from a census of 24 named
+  Classic quilboar: hunter (stalkers, thrown spears), thornweaver/mystic (healer), battleguard (the armoured Razorfen
+  quilguards and defenders, elite), matriarch (boss caster) and the war boar (a beast).
+
 ## Kobold (2026-12-14)
 - **The Kobold** (`scripts/blender/kobold.py`): KayKit's Rogue with her head, cape and weapons set aside; a rat's head
   built as pieces of its own (`Kobold_Head`, face, ears, ruff). It deliberately doesn't call `ground_head` (that would
