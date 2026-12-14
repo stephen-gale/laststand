@@ -108,6 +108,8 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   hippogryph: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.9 }, // (the dragon kit's clips: a trot, the wings beating)
   harvestgolem: { idle: 'Idle', run: 'Walking_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   harvestwatcher: { idle: 'Idle', run: 'Walking_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
+  lion: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
+  lioness: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   tiger: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   gryphon: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.7 }, // (wings up in a V standing; beating as it lopes)
   panther: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
@@ -115,7 +117,8 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   wolf: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   rat: { idle: 'Rat_Idle', run: 'Rat_Run', hurt: 'Rat_Jump', stun: 'Rat_Idle', death: 'Rat_Death', runScale: 0.7 },
   wasp: { idle: 'Wasp_Flying', run: 'Wasp_Flying', hurt: 'Wasp_Flying', stun: 'Wasp_Flying', death: 'Wasp_Death', runScale: 1 },
-  snake: { idle: 'Snake_Idle', run: 'Snake_Walk', hurt: 'Snake_Jump', stun: 'Snake_Idle', death: 'Snake_Jump', runScale: 0.8 },
+  snake: { idle: 'Adder_Idle', run: 'Adder_Slither', hurt: 'Adder_Hit', stun: 'Adder_Hit', death: 'Adder_Death', runScale: 0.8 },
+  serpent: { idle: 'Serpent_Idle', run: 'Serpent_Slither', hurt: 'Serpent_Hit', stun: 'Serpent_Hit', death: 'Serpent_Death', runScale: 0.8 },
   frog: { idle: 'Frog_Idle', run: 'Frog_Jump', hurt: 'Frog_Jump', stun: 'Frog_Idle', death: 'Frog_Death', runScale: 0.8 },
   zombie: { idle: 'Idle', run: 'Walking_D_Skeletons', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   bandit: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },

@@ -93,7 +93,8 @@ the band's bottom up to five above it.
   | Rat Tails | collect | 10 rat tails | the cave's rats | 65% | 260 |
   | Spider Silk | collect | 5 silk glands | spiders: the cave's widows and Moonwood's lurkers | 70% | 260 |
   | Wasp Stingers | collect | 10 stingers | the swamp's wasps | 60% | 260 |
-  | Venom Fangs | collect | 6 snake fangs | the swamp's snakes | 60% | 260 |
+  | Hood Scales | collect | 6 hood scales | the swamp's Bogscale Serpents | 60% | 260 |
+  | Venom Fangs | collect | 6 adder fangs | the swamp's Bogscale Adders | 60% | 260 |
   | Rotting Hearts | collect | 8 rotting hearts | the haunted woods' zombies (Mouldering Dead) | 60% | 260 |
   | Ghoul Talons | collect | 10 ghoul talons | the crypt's Gravegnaw Ghouls | 60% | 260 |
   | Bandit Colours | collect | 10 bandit scarves | bandits (the desert's Dune Bandits, or the forest's Redmask cutthroats and firebrands) | 55% | 260 |
@@ -149,6 +150,7 @@ the band's bottom up to five above it.
   | Witches' Charms | collect | 6 witch charms | the haunted woods' hedge witches | 60% | 260 |
   | Plague Vials | collect | 8 plague vials | the haunted woods' deathless (wardens, plaguebrewers and deathstalkers) | 55% | 260 |
   | Bull Horns | collect | 4 bull horns | the wild plains' bulls | 70% | 260 |
+  | Sunhide Pelts | collect | 8 Sunhide pelts | the wild plains' Sunhide lions and huntresses | 60% | 260 |
   | Ridgeback Tusks | collect | 8 boar tusks | the wild plains' ridgeback boars | 55% | 260 |
   | Strider Beaks | collect | 8 strider beaks | the wild plains' tallgrass striders | 55% | 260 |
   | Tribal Masks | collect | 8 tribal masks | the jungle's tribesmen | 55% | 260 |
@@ -177,7 +179,8 @@ the band's bottom up to five above it.
   | Wolves at the Door | slay | slay 10 wolves | Gloomwood's timber wolves | every kill | 200 |
   | Lay Them to Rest | slay | slay 12 skeletons | the crypt's skeletons | every kill | 200 |
   | Clear the Webs | slay | slay 10 spiders | spiders: the cave's widows and Moonwood's lurkers | every kill | 200 |
-  | Cold Blood | slay | slay 8 snakes | the swamp's snakes | every kill | 200 |
+  | The Hooded Ones | slay | slay 6 serpents | the swamp's Bogscale Serpents | every kill | 200 |
+  | Cold Blood | slay | slay 8 adders | the swamp's Bogscale Adders | every kill | 200 |
   | Sand and Steel | slay | slay 12 bandits | bandits (the desert's Dune Bandits, or the forest's Redmask cutthroats and firebrands) | every kill | 200 |
   | Raiders in the Snow | slay | slay 12 raiders | the snowfields' frost raiders | every kill | 200 |
   | Break the Warband | slay | slay 6 goblin bruisers | goblin bruisers | every kill | 200 |
@@ -213,6 +216,7 @@ the band's bottom up to five above it.
   | Worg Hunt | slay | slay 8 worgs | the haunted woods' Shadowmaw Worgs | every kill | 200 |
   | The Grimhowl Pack | slay | slay 10 worgen | the haunted woods' Grimhowl worgen | every kill | 200 |
   | Wings over Moonwood | slay | slay 10 hippogryphs | Moonwood's Duskplume Hippogryphs | every kill | 200 |
+  | Thin the Pride | slay | slay 10 lions | the wild plains' Sunhide lions and huntresses | every kill | 200 |
   | Tiger Hunt | slay | slay 10 tigers | the jungle's Thornstripe Tigers | every kill | 200 |
   | Clipped Wings | slay | slay 8 gryphons | the wild plains' Wildcrest Gryphons | every kill | 200 |
   | Panther Hunt | slay | slay 10 panthers | the jungle's Duskclaw Panthers | every kill | 200 |
@@ -420,7 +424,7 @@ the band's bottom up to five above it.
     pillars round a spectral brazier (wraiths, ghosts); a night elf sentinel tower (Moonwood; sentinels, druids) and a
     satyrs' fel circle of toppled white stones (satyrs); a centaur barrow ringed with standing stones and a raided
     caravan (plains; centaurs); a glowing crystal outcrop (cave; rockcallers) and a kobold candle camp (kobolds); a great
-    mangrove on arching roots (swamp, shallows allowed; snakes, frogs) and a bubbling ooze pit (oozes, mirefins); a leper
+    mangrove on arching roots (swamp, shallows allowed; crocolisks, serpents, adders, frogs) and a bubbling ooze pit (oozes, mirefins); a leper
     gnome drilling rig with leaking green barrels (snowfields; gnomes) and a crown of ice spires (snowlings); a fallen
     troll idol's head (jungle; trolls) and a tar pit with a great beast's bones sinking in it (dinosaurs); sandstone
     temple ruins (desert; sand trolls) and an oasis under palms (pricklings); a raptor nest under a red overhang (red
@@ -499,7 +503,7 @@ the band's bottom up to five above it.
   berry bushes and reeds on the side facing the camera, bamboo and bushes at the sides, palms and tall bamboo to the
   north), with shallow pools of murky water you can wade through (about half the open ground; never by the flight point or round a camp), reeds round
   the water, grass, flowers, vines and mushrooms on the mud, now and then a cauldron or pots, and glowing toadstools; a dim green haze under a dull sky.
-  Frogs, wasps, snakes, Bog Oozes in twos and threes in every tier with Tar Oozes among them from the second (2026-12-14, the old world's skull-crowned oozes of Dustwallow, Felwood and Un'Goro), mirefin shoals and murloc shoals (shorerunners with fishing spears, tideseers among the later ones), and Mirejaw Crocolisks in twos and threes in every tier (2026-12-14), as the crocolisks of the Wetlands, Stranglethorn and Dustwallow, lurking by the mangroves and the mire pit.
+  Frogs, wasps, snakes, Bog Oozes in twos and threes in every tier with Tar Oozes among them from the second (2026-12-14, the old world's skull-crowned oozes of Dustwallow, Felwood and Un'Goro), mirefin shoals and murloc shoals (shorerunners with fishing spears, tideseers among the later ones), and Mirejaw Crocolisks in twos and threes in every tier (2026-12-14), and Bogscale Adders in twos and threes with a hooded Bogscale Serpent among them in every tier (2026-12-14), as the crocolisks of the Wetlands, Stranglethorn and Dustwallow, lurking by the mangroves and the mire pit.
 - **The dragon peaks** (open ground): dark ash under a smoky red haze, walled by dark crags; **pools of lava** out on
   the open ground (glowing, a few cells each, never by a way in; you can't walk on them, and nothing they'd cut off is
   left open), bones and charred trees. Dragon whelps (spitting fire from range), drakes, drakonid broodguards (further in, with the drakes, flamecallers among them casting fireballs from range) and fire elementals (Ember Elementals, and Magma Behemoths further in; its harpies moved to the red canyons). Its ways in:
@@ -514,7 +518,7 @@ the band's bottom up to five above it.
   bone pit and the ritual circle.
 - **The wild plains** (open ground): bright grass under a high sun, ringed by oaks, birches and boulders, with the odd
   tree or boulder to walk round, bushes, flowers and grass. Wild animals, each in its own herd or pack: flocks of
-  tallgrass striders (plainstriders; three at first, up to five further out; they leave you be till one is hit), bulls and sounders of ridgeback boars (three at first, up to five further out) (its stags and foxes are Moonwood's now, its wolves the red canyons'); war bands of centaurs (two at first, up
+  tallgrass striders (plainstriders; three at first, up to five further out; they leave you be till one is hit), bulls and sounders of ridgeback boars (three at first, up to five further out); prides of Sunhide lions (two huntresses at first, a maned lion leading three or four further out; 2026-12-14) (its stags and foxes are Moonwood's now, its wolves the red canyons'); war bands of centaurs (two at first, up
   to four further out, a windseer or two and an ironhoof or two among the later ones); rogue harvest golems (2026-12-14, as Classic Westfall's): Haybound Threshers in twos and threes, a Scarewatch or two among the later ones; Wildcrest Gryphons (2026-12-14) in pairs and threes, as the Hinterlands' Razorbeaks, the ring of standing stones in the highlands theirs. The grassy one of the two (the red canyons the rugged one): its quillbacks moved there. No lights at its ways in: open country.
 - **The pirate cove** (open ground; Quaternius's Pirate Kit): pale sand under a bright tropical sun and a pale sea haze.
   **The sea** runs all along its north edge (a wavy shore 5–9 cells deep, the open sea drawn on to the horizon beyond)
@@ -947,7 +951,8 @@ items and levels counted before achievements came in count towards them. Defined
 | Thornleg Lurker | 260 | 16 | 0.95 s | 5 | Moonwood's spider, in nests: banded lime and cream, its legs tufted with spikes; bigger than the widow, a heavy lunge (1.8 m). Can't be interrupted |
 | Bog Frog | 70 | 6 | 0.7 s | 1 | The swamp's: hops in, a tongue-lash. Hitting it interrupts it |
 | Marsh Wasp | 50 | 5 | 0.55 s | 2 | The swamp's: very fast and fragile, a sting. Hitting it interrupts it |
-| Mire Snake | 140 | 13 | 0.95 s | 4 | The swamp's: a long lunge with a clear wind-up. Hitting it interrupts it |
+| Bogscale Adder | 140 | 13 | 0.95 s | 4 | The swamp's adders, in twos and threes: a long banded ground snake (brick red, cream rings edged black), the front raised, a broad viper's head; draws back and lunges (a 1.9 m reach). Hitting it interrupts it |
+| Bogscale Serpent | 250 | 17 | 1 s | 5 | The swamp's hooded serpents, one or two with the adders: rears 2.6 m tall into a huge ribbed hood edged with a flame-coloured frill of spines, a crested lizard's head on top; draws the hood back and strikes down (a 2.3 m reach). Can't be interrupted |
 | Mouldering Dead | 150 | 11 | 1 s | 3 | The zombie, the haunted woods': slow and sturdy, shambling, both fists brought down overhead. Hitting it interrupts it |
 | Gravegnaw Ghoul | 100 | 9 | 0.7 s | 3 | The ghoul, the crypt's: quick and frail, hunched and long-armed, in packs; it lopes in and rakes with both claws (1.5 m). Lies on the floor in the crypt till you come close. Hitting it interrupts it |
 | Dune Bandit | 95 | 8 | 0.8 s | 2 | The desert's: the Redmask Cutthroat in sun-bleached sand and rust, quick, in gangs, a short sword. Hitting it interrupts it |
@@ -971,6 +976,8 @@ items and levels counted before achievements came in count towards them. Defined
 | Grimhowl Ripper | 190 | 14 | 0.8 s | 4 | The haunted woods' worgen: hunched blue-slate wolf-men with a pale crest, huge clawed hands and a gold loincloth, in bands of two to five; a two-claw rake. Hitting it interrupts it |
 | Grimhowl Nightcaller | 140 | 15 | 1 s | 4 | The Grimhowl's shadow-weavers: pale silver-furred, a tattered violet mantle, orbs of shadow in both hands; keeps about 9 m back and hurls bolts of shadow. Hitting it interrupts it |
 | Duskplume Hippogryph | 230 | 15 | 0.9 s | 5 | Moonwood's hippogryphs, in flocks of two to four: a great raptor's head with a hooked beak, a swept crest and antlers, sapphire plumage on the neck and breast, green wings held high, taloned forelegs and a stag's tan hindquarters; a stabbing peck (2.1 m). Hitting it interrupts it |
+| Sunhide Lion | 210 | 14 | 0.8 s | 4 | The wild plains' maned lions, leading the later prides: a golden cat with a great shaggy dark-brown mane of pointed locks running down the spine, a tufted tail, long sabre fangs and hooked claws; a pouncing bite. Hitting it interrupts it |
+| Sunhide Huntress | 160 | 11 | 0.7 s | 3 | The wild plains' lionesses, in prides of two to four: lean, tawny gold with a browner back and cream belly, sabre-fanged; quick, a pouncing bite. Hitting it interrupts it |
 | Thornstripe Tiger | 190 | 13 | 0.75 s | 4 | The jungle's tigers, in pairs and threes: a lean orange cat striped black, white-bellied, prowling low with long sabre fangs and hooked claws; a pouncing bite. Hitting it interrupts it |
 | Wildcrest Gryphon | 280 | 17 | 0.95 s | 5 | The wild plains' gryphons, in pairs and threes (by the highlands' standing stones): eagle before, lion behind, a white shaggy head and great golden beak, brown wings held high in a V; it rears up, wings thrown high, and lunges with beak and talons (a 2 m reach). Can't be interrupted |
 | Duskclaw Panther | 150 | 10 | 0.7 s | 3 | The jungle's panthers, in pairs and threes (more further in): a sabre-fanged black cat with a blue sheen, prowling low, quick to close; a pouncing bite and swipe. Hitting it interrupts it |
