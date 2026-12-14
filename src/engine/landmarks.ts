@@ -76,7 +76,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   barrow: { r: 9.5, back: 7, mobs: ['centaurcaster', 'centaur', 'centaurbrute'] },
   crystals: { r: 7, back: 5.5, mobs: ['rockcaller', 'kobold'] },
   koboldcamp: { r: 7, back: 5.5, mobs: ['kobold'] },
-  mangrove: { r: 7, back: 5.5, mobs: ['crocolisk', 'snake', 'frog'], wet: true },
+  mangrove: { r: 7, back: 5.5, mobs: ['crocolisk', 'serpent', 'snake', 'frog'], wet: true },
   oozepit: { r: 7, back: 5.5, mobs: ['crocolisk', 'ooze', 'mirefin'], wet: true },
   icespire: { r: 7, back: 5.5, mobs: ['snowling'] },
   gnomedrill: { r: 7, back: 5.5, mobs: ['gnome', 'radguard', 'sparkwright'] },
