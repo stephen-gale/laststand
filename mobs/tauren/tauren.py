@@ -1,10 +1,10 @@
 # Builds the Blackmane Hornbreaker (models/tauren source GLB), the hostile tauren warrior (Classic's Grimtotem: black
 # fur, white war paint), in Blender, headless, from KayKit's Barbarian: his rig, body, arms and legs, and every one of
 # the Adventurers' animations, kept; his head, bear hat, cape, shield, mug and axes set aside. New low-poly parts,
-# weighted to the same bones: a bull's head of its own (a broad brow, a long heavy muzzle ending in a wide nose pad
-# with a brass ring through it, the front of the face painted bone-white like a skull, small amber eyes in dark paint,
-# droopy ears and two great horns sweeping out and forward), a mane of black dreadlocks down the back and a braided
-# beard, a massive hump of shoulders, a red leather pauldron on the left shoulder, red-wrapped bracers, a loincloth
+# weighted to the same bones: a bull's head of its own (a broad brow, a short blunt muzzle, a dark nose pad with a brass
+# ring through it, bone-white war paint across the brow and down the bridge of the nose with dark streaks from the eyes,
+# the muzzle's end left dark, small amber eyes, droopy ears and two great dark horns sweeping out and forward), a mop of
+# black hair on the crown falling beside the face, dreadlocks down the back, a beard in two gold-bound braids, a massive hump of shoulders, a red leather pauldron on the left shoulder, red-wrapped bracers, a loincloth
 # on a studded belt, shaggy fetlocks over big cloven hooves, a tufted tail, and a huge two-handed totem maul. Then
 # he's hunched: spine and chest bent forward, the head tipped back up so it sits low and forward under the hump,
 # made the rig's rest pose, so every clip plays hunched. (Reference brief: mobs/tauren/reference-brief.md on the
@@ -257,7 +257,7 @@ BASE = dict(
     leather=(rgb(92, 20, 16), rgb(168, 44, 30), rgb(226, 104, 70)),   # rust-red leather
     cloth=(rgb(70, 30, 20), rgb(132, 64, 36)),                        # the loincloth: brown-red hide
 )
-HORN_D, HORN, HORN_L = rgb(96, 82, 66), rgb(214, 200, 170), rgb(250, 244, 226)
+HORN_D, HORN, HORN_L = rgb(34, 28, 26), rgb(92, 80, 70), rgb(186, 172, 146)   # dark horns, paler at the tips
 NOSE_D, NOSE = rgb(34, 30, 36), rgb(96, 86, 96)
 HOOF_D, HOOF = rgb(26, 24, 26), rgb(112, 104, 100)
 BRASS_D, BRASS, BRASS_L = rgb(110, 70, 20), rgb(206, 156, 60), rgb(255, 228, 140)
@@ -281,14 +281,20 @@ def paint_all(P):
     recolour(2, 7, FUR_D, FUR * 1.05, 0.05)       # hands -> fur
     recolour(0, 6, LE_D, LE)                      # leather bands -> red leather
     recolour(0, 3, BRASS_D, BRASS)                # buckles -> brass
-    # The head: u from the back of the skull (0) to the nose (1), v from under the jaw (0) to the crown (1): charcoal
-    # fur behind, the whole front of the face painted bone-white (a skull mask), cracked dark between the eyes.
+    # The head, wrapped round its loft: u from the back of the skull (0) to the nose (1), v round it (0 his left side,
+    # 0.25 the top, 0.5 his right side, 0.75 under the jaw). As the Classic Grimtotem: charcoal fur, a bone-white mask
+    # broad across the brow and down the bridge of the nose, two dark streaks from the eyes down the cheeks, and the
+    # muzzle's end, the nose and the mouth left dark.
     def head_fn(u, v):
-        col = mix(FUR_D, FUR, ss(0.0, 0.5, v)) * blotch(SH, SW, amt=0.05)[..., None]
-        mask = ss(0.46, 0.52, u) * ss(0.12, 0.3, v)
-        col = mix(col, mix(PNT_D, PNT, ss(0.2, 0.8, v)), mask)
-        col = mix(col, FUR_D * 0.9, ss(0.9, 1.0, u) * 0.4)            # (the muzzle's end dirtied grey above the nose)
-        return col * (0.8 + 0.2 * ss(0.0, 0.35, v))
+        top = np.abs(v - 0.25)                                         # (0 on the crown's centre line, 0.25 at the sides)
+        col = mix(FUR_D, FUR, 1 - ss(0.1, 0.5, np.abs(v - 0.25) * 2 * (v < 0.6) + (v >= 0.6))) * blotch(SH, SW, amt=0.05)[..., None]
+        width = 0.17 * (1 - ss(0.52, 0.8, u)) + 0.1                   # (the mask: broad at the brow, narrowing down the nose)
+        mask = ss(0.4, 0.47, u) * (1 - ss(0.95, 0.99, u)) * (1 - ss(width - 0.025, width + 0.01, top))
+        streak = ss(0.5, 0.56, u) * (1 - ss(0.8, 0.86, u)) * (1 - ss(0.008, 0.022, np.abs(top - 0.11 - 0.05 * (u - 0.5))))
+        mask = mask * (1 - streak)
+        col = mix(col, mix(PNT_D, PNT, ss(0.4, 0.6, u)), mask)
+        col = mix(col, NOSE_D * 1.3, ss(0.88, 0.96, u) * ss(0.4, 0.55, np.abs(v - 0.25) * 2) * 0.85)   # (the muzzle's end dark below and at the sides)
+        return col
     paint(S_HEAD, head_fn)
     paint(S_EAR, lambda u, v: mix(FUR_D, FUR, ss(0, 0.6, v)) * blotch(SH, SW, amt=0.04)[..., None])
     paint(S_FUR, lambda u, v: (mix(FUR_D, FUR, ss(0, 0.8, v)) + (FUR_L - FUR)[None, None] * ss(0.8, 1, v) * 0.6) * blotch(SH, SW, amt=0.08)[..., None])
@@ -345,47 +351,52 @@ img.pack()
 
 HB = {'head': 1.0}
 # ---- The head: a loft of rings along his facing (-Y), from the back of the skull to the muzzle's broad end ----
-H0 = V(0, -0.04, 1.38)
-RINGS = [(-0.17, 0.04, 0.1, 0.1), (-0.12, 0.05, 0.2, 0.19), (-0.03, 0.06, 0.235, 0.21), (0.06, 0.04, 0.225, 0.2),
-         (0.14, -0.01, 0.195, 0.175), (0.21, -0.07, 0.175, 0.155), (0.28, -0.12, 0.17, 0.14), (0.33, -0.155, 0.165, 0.13),
-         (0.36, -0.17, 0.155, 0.12), (0.38, -0.175, 0.13, 0.1)]
-TIP = 0.39
+H0 = V(0, -0.15, 1.43)  # (well forward of the hump, so the face stands clear of the shoulders)
+RINGS = [(-0.17, 0.04, 0.1, 0.1), (-0.12, 0.05, 0.2, 0.19), (-0.03, 0.06, 0.235, 0.21), (0.05, 0.05, 0.23, 0.2),
+         (0.11, 0.0, 0.2, 0.175), (0.17, -0.05, 0.185, 0.155), (0.22, -0.09, 0.18, 0.145), (0.26, -0.115, 0.175, 0.135),
+         (0.29, -0.13, 0.165, 0.12), (0.31, -0.135, 0.14, 0.1)]
+TIP = 0.32
 head = Part('Tauren_Head')
 NS = 14
 hv, hf = [], []
-def h_uv(p):
-    f = -(p.y - H0.y); return swatch_uv(S_HEAD, min(1, max(0, (f + 0.2) / (TIP + 0.2))), min(1, max(0, (p.z - (H0.z - 0.32)) / 0.6)))
+def hu(f): return min(1, max(0, (f + 0.2) / (TIP + 0.2)))
 hv.append(H0 + V(0, 0.22, 0.04))
 for f, z, rx, rz in RINGS:
     for k in range(NS):
         a = 2 * math.pi * k / NS
         zz = math.sin(a) * rz * (0.8 if math.sin(a) < 0 else 1.0)
         top = math.sin(a) > 0.5
-        xx = math.cos(a) * rx * (0.92 if top and f > 0.1 else 1.0) * (1.08 if math.sin(a) < -0.3 and f > 0.15 else 1.0)
+        xx = math.cos(a) * rx * (0.92 if top and f > 0.1 else 1.0) * (1.08 if math.sin(a) < -0.3 and f > 0.1 else 1.0)
         hv.append(H0 + V(xx, -f, z + zz))
-hv.append(H0 + V(0, -TIP, -0.18)); tip = len(hv) - 1
+hv.append(H0 + V(0, -TIP, -0.13)); tip = len(hv) - 1
 rid = lambda i, k: 1 + i * NS + k % NS
+fu = []
+U = lambda i: hu(RINGS[i][0])
 for k in range(NS):
-    hf.append((0, rid(0, k + 1), rid(0, k)))
-    for i in range(len(RINGS) - 1): hf.append((rid(i, k), rid(i, k + 1), rid(i + 1, k + 1), rid(i + 1, k)))
-    hf.append((rid(len(RINGS) - 1, k), rid(len(RINGS) - 1, k + 1), tip))
-head.add(hv, hf, [[h_uv(hv[x]) for x in f] for f in hf], HB)
+    v0, v1 = k / NS, (k + 1) / NS
+    hf.append((0, rid(0, k + 1), rid(0, k))); fu.append([swatch_uv(S_HEAD, 0, (v0 + v1) / 2), swatch_uv(S_HEAD, U(0), v1), swatch_uv(S_HEAD, U(0), v0)])
+    for i in range(len(RINGS) - 1):
+        hf.append((rid(i, k), rid(i, k + 1), rid(i + 1, k + 1), rid(i + 1, k)))
+        fu.append([swatch_uv(S_HEAD, U(i), v0), swatch_uv(S_HEAD, U(i), v1), swatch_uv(S_HEAD, U(i + 1), v1), swatch_uv(S_HEAD, U(i + 1), v0)])
+    n = len(RINGS) - 1
+    hf.append((rid(n, k), rid(n, k + 1), tip)); fu.append([swatch_uv(S_HEAD, U(n), v0), swatch_uv(S_HEAD, U(n), v1), swatch_uv(S_HEAD, 1, (v0 + v1) / 2)])
+head.add(hv, hf, fu, HB)
 head.build(smooth=True)
 
 face = Part('Tauren_Face')
 # The nose: a broad dark pad across the muzzle's end, two big nostrils, and a heavy brass ring through it.
-disc(face, S_NOSE, H0 + V(0, -TIP - 0.005, -0.18), V(0, -1, 0.15), V(0, 0, 1), 0.15, 0.1, 0.05, HB)
-for s in (1, -1): ball(face, S_NOSE, tuple(H0 + V(s * 0.065, -TIP - 0.03, -0.19)), (0.03, 0.014, 0.03), HB, rings=3, sides=6)
-ring_pts = [tuple(H0 + V(0.075 * math.sin(a), -TIP - 0.05 - 0.02 * math.cos(a), -0.26 + 0.075 * math.cos(a))) for a in np.linspace(0, 2 * math.pi, 13)]
+disc(face, S_NOSE, H0 + V(0, -TIP - 0.005, -0.135), V(0, -1, 0.1), V(0, 0, 1), 0.16, 0.105, 0.05, HB)
+for s in (1, -1): ball(face, S_NOSE, tuple(H0 + V(s * 0.07, -TIP - 0.03, -0.14)), (0.03, 0.014, 0.03), HB, rings=3, sides=6)
+ring_pts = [tuple(H0 + V(0.075 * math.sin(a), -TIP - 0.05 - 0.02 * math.cos(a), -0.21 + 0.075 * math.cos(a))) for a in np.linspace(0, 2 * math.pi, 13)]
 tube(face, S_BRASS, ring_pts, [0.016] * 13, HB, sides=5)
 # Small amber eyes ringed in black paint, set well apart under a heavy brow.
 for s in (1, -1):
-    ec = H0 + V(s * 0.17, -0.12, 0.06)
-    ball(face, S_EYE, tuple(ec), 0.045, HB, rings=5, sides=10, front=(s * 0.7, -1, 0.1))
-    tube(face, S_HEAD, [tuple(ec + V(-s * 0.08, -0.03, 0.06)), tuple(ec + V(0, -0.03, 0.075)), tuple(ec + V(s * 0.08, 0.02, 0.055))], [0.04, 0.05, 0.035], HB, sides=6)
+    ec = H0 + V(s * 0.15, -0.115, 0.075)
+    ball(face, S_EYE, tuple(ec), 0.042, HB, rings=5, sides=10, front=(s * 0.45, -1, 0.1))
+    tube(face, S_EAR, [tuple(ec + V(-s * 0.08, -0.03, 0.06)), tuple(ec + V(0, -0.03, 0.075)), tuple(ec + V(s * 0.08, 0.02, 0.055))], [0.04, 0.05, 0.035], HB, sides=6)
 # The lower jaw, a little open under the muzzle.
-tube(face, S_HEAD, [tuple(H0 + V(0, -0.02, -0.15)), tuple(H0 + V(0, -0.16, -0.24)), tuple(H0 + V(0, -0.28, -0.28)), tuple(H0 + V(0, -0.34, -0.28))],
-     [0.16, 0.13, 0.1, 0.0], HB, sides=10)
+tube(face, S_EAR, [tuple(H0 + V(0, -0.02, -0.12)), tuple(H0 + V(0, -0.14, -0.2)), tuple(H0 + V(0, -0.23, -0.23)), tuple(H0 + V(0, -0.28, -0.22))],
+     [0.15, 0.13, 0.1, 0.0], HB, sides=10)
 face.build()
 
 # The horns: thick, pale, out to the sides from the top of the skull, then sweeping forward and up (the tauren's
@@ -405,8 +416,8 @@ blade_geo(ears, S_EAR, tuple(EC), V(1, -0.3, -0.35), V(0, -1, 0.1), 0.28, 0.16, 
           profile=(0.7, 1.0, 0.9, 0.55, 0.0))
 ears.build(); ears.build(mirror=True)
 
-# ---- The hair: a mop of black dreadlocks from the crown falling over the brow and down the back of the neck to the
-# hump, and a braided beard under the chin bound in brass ----
+# ---- The hair: a mop of black hair on the crown falling beside the face, dreadlocks down the back of the neck to the
+# hump, and a beard in two braids bound in gold ----
 hair = Part('Tauren_Hair')
 hr = np.random.default_rng(7)
 def lock(root, D, L, r, bones, sw=S_HAIR, droop=0.5):
@@ -418,10 +429,14 @@ for i in range(18):  # down the back of the head and neck, onto the hump
     root = H0 + V(a * 0.17, 0.1 + 0.07 * row, 0.2 - 0.05 * row)
     lock(tuple(root), (a * 0.5, 0.75, -0.25 - 0.15 * row), 0.42 + hr.uniform(-0.05, 0.06), 0.05, {'head': 0.6, 'chest': 0.4},
          sw=S_HAIR if i % 3 else S_HAIR2, droop=0.6)
-for i in range(7):  # the forelock between the horns, falling over the brow
-    a = (i - 3) / 3
-    root = H0 + V(a * 0.1, -0.02 + abs(a) * 0.03, 0.22)
-    lock(tuple(root), (a * 0.5, -0.7, 0.55), 0.2 + 0.04 * (1 - abs(a)), 0.04, HB, sw=S_HAIR if i % 2 else S_HAIR2, droop=1.2)
+# the mop: a thick dome of black hair on the crown, parted down the middle, falling over the brow's sides and down
+# beside the face to the jaw (the Classic tauren's big bushy mane)
+ball(hair, S_HAIR, tuple(H0 + V(0, 0.08, 0.2)), (0.22, 0.17, 0.1), HB, rings=5, sides=12)
+for s_ in (1, -1):
+    for k in range(5):
+        x = 0.05 + 0.045 * k
+        root = H0 + V(s_ * x, -0.07 + 0.03 * k, 0.22 - 0.012 * k)
+        lock(tuple(root), (s_ * (0.55 + 0.1 * k), -0.25, -1.0), 0.2 + 0.06 * k + hr.uniform(-0.02, 0.03), 0.048, HB, sw=S_HAIR if k % 2 else S_HAIR2, droop=0.15)
 # the mane carried on as a mantle of black hair lying over the hump, locks hanging from its back edge (lying flat, so
 # from the game's high camera it reads as hair, not a crest of spines)
 ball(hair, S_HAIR, (0, 0.32, 1.4), (0.36, 0.22, 0.13), {'chest': 1.0}, rings=5, sides=12)
@@ -429,12 +444,14 @@ for i in range(9):
     a = (i - 4) / 4 + hr.uniform(-0.05, 0.05)
     root = V(a * 0.3, 0.46 - 0.1 * abs(a), 1.36)
     lock(tuple(root), (a * 0.2, -0.15, -1.0), 0.36 + hr.uniform(-0.04, 0.05), 0.05, {'chest': 1.0}, sw=S_HAIR if i % 2 else S_HAIR2, droop=0.0)
-# the beard: a thick braid from the chin, bound with brass rings
-bp = [H0 + V(0, -0.24, -0.3), H0 + V(0, -0.24, -0.42), H0 + V(0, -0.21, -0.53), H0 + V(0, -0.18, -0.62)]
-tube(hair, S_HAIR, [tuple(p) for p in bp], [0.07, 0.06, 0.05, 0.0], HB, sides=7)
-for t in (0.35, 0.65):
-    c = bp[1].lerp(bp[2], t)
-    tube(hair, S_BRASS, [tuple(c + V(0, 0, 0.02)), tuple(c - V(0, 0, 0.02))], [0.062, 0.062], HB, sides=7)
+# the beard: a dark mass under the chin and two thick braids hanging from it, bound with gold rings
+ball(hair, S_HAIR, tuple(H0 + V(0, -0.17, -0.26)), (0.14, 0.1, 0.1), HB, rings=4, sides=10)
+for s_ in (1, -1):
+    bp = [H0 + V(s_ * 0.08, -0.17, -0.28), H0 + V(s_ * 0.09, -0.17, -0.42), H0 + V(s_ * 0.085, -0.14, -0.55), H0 + V(s_ * 0.08, -0.11, -0.66)]
+    tube(hair, S_HAIR, [tuple(p) for p in bp], [0.055, 0.05, 0.042, 0.0], HB, sides=6)
+    for t in (0.3, 0.7):
+        c = bp[1].lerp(bp[2], t)
+        tube(hair, S_BRASS, [tuple(c + V(0, 0, 0.025)), tuple(c - V(0, 0, 0.025))], [0.055, 0.055], HB, sides=6)
 hair.build()
 
 # ---- The bulk: a massive hump of shoulders behind the head, big arms, a deep chest ----
