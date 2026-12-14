@@ -26,7 +26,7 @@ export const CATEGORIES: { id: CategoryId; name: string; icon: string }[] = [
 
 /** The mob families (every enemy that isn't a boss is in exactly one; checked by the tests). */
 export const FAMILIES: { id: string; name: string; plural: string; types: EnemyType[] }[] = [
-  { id: 'beasts', name: 'Beast Hunter', plural: 'beasts', types: ['wolf', 'canyonwolf', 'stag', 'fox', 'bull', 'boar', 'strider', 'monkroose', 'birb', 'raptor', 'bear', 'tiger', 'worg', 'scorpid', 'turtle', 'crocolisk', 'basilisk', 'vulture', 'roc'] },
+  { id: 'beasts', name: 'Beast Hunter', plural: 'beasts', types: ['wolf', 'canyonwolf', 'stag', 'fox', 'bull', 'boar', 'strider', 'monkroose', 'birb', 'raptor', 'bear', 'tiger', 'hippogryph', 'worg', 'scorpid', 'crab', 'turtle', 'crocolisk', 'basilisk', 'vulture', 'roc'] },
   { id: 'vermin', name: 'Pest Control', plural: 'vermin', types: ['rat', 'wasp', 'snake', 'frog', 'bat', 'armabee'] },
   { id: 'goblinoids', name: 'Goblin Bane', plural: 'goblins and kobolds', types: ['goblin', 'hobgoblin', 'goblincaster', 'guard', 'kobold', 'rockcaller'] },
   { id: 'outlaws', name: 'Peacekeeper', plural: 'bandits, raiders, tribesmen and centaurs', types: ['bandit', 'woodbandit', 'banditmage', 'raider', 'tribal', 'corsair', 'witch', 'orc', 'orccaster', 'centaur', 'centaurcaster', 'centaurbrute'] },
@@ -34,7 +34,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'quillbacks', name: 'Boar Breaker', plural: 'quillbacks', types: ['quilboar', 'earthcaller'] },
   { id: 'undead', name: 'Gravewarden', plural: 'undead', types: ['zombie', 'ghoul', 'minion', 'brute', 'archer', 'skelmage', 'ghost', 'wraith', 'drowned', 'gunner'] },
   { id: 'monsters', name: 'Monster Slayer', plural: 'ogres, yetis, harpies and other monsters', types: ['ogre', 'ogremage', 'yeti', 'prickling', 'thornhulk', 'mushnub', 'mushbrute', 'harpy', 'harpycaster'] },
-  { id: 'elementals', name: 'Stone and Slime', plural: 'elementals and oozes', types: ['golemling', 'golem', 'airelemental', 'waterelemental', 'rockelemental', 'snowling', 'ooze', 'spikeooze'] },
+  { id: 'elementals', name: 'Stone and Slime', plural: 'elementals and oozes', types: ['golemling', 'golem', 'airelemental', 'waterelemental', 'rockelemental', 'snowling', 'ooze', 'tarooze', 'spikeooze'] },
   { id: 'sea', name: 'Tidebreaker', plural: 'naga and creatures of the sea', types: ['naga', 'nagacaster', 'mirefin', 'murloc', 'tideseer', 'finback', 'jawbrute', 'tentacle', 'makrura', 'makrurabrute'] },
   { id: 'dragonkin', name: 'Dragonslayer', plural: 'dragonkin', types: ['whelp', 'drake', 'drakonid', 'drakonidcaster'] },
   { id: 'satyrs', name: 'Horns of the Shadehorn', plural: 'satyrs', types: ['satyr', 'satyrcaster', 'satyrrogue'] },

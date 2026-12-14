@@ -628,6 +628,41 @@
   (`tints` on the tiger's build entry); a panther type uses it with TINTS `{ from: 'tiger', tex: 'panther' }`.
 - Lions, nightsabers: add a palette (or a small script layered on bigcat.blend for manes).
 
+## Crabs (2026-12-14)
+- **Saltshell Crawler** (`scripts/blender/crab.py <Spider.glb> <out>`): Quaternius's Easy Enemy spider rig and its five
+  clips kept (renamed `Crab_Idle/_Walk/_Attack/_Hit/_Death`), its mesh set aside (`removed-original-parts`). As the
+  scorpid, each leg chain shrunk toward the ground under its hip (walking legs 0.72-0.74, so the knees still rise above
+  the shell as the Classic crawlers'; the front pair 0.72) and nothing weighted to the IK foot bones. The front legs
+  carry the claws, rigid on their bones: on its left a big rounded crusher (tall, narrow hand, thick blunt fingers in a
+  C, knobbed teeth), on its right a long slender cutter. A domed shell wider at the front, brow ridges in a V, a
+  lavender mouth plate with painted bars, eyestalks with glossy black eyes, spikes at the front corners. Glossy deep
+  blue painted in-script (dark sides, pale cyan sheen bands), one 1024 px atlas, one material, about 11,300 triangles.
+  Ivory (Reef Crawler) and teal (Sand Crawler) atlases (`crab-variant-a/b`) on the models branch, unwired. HEIGHT 0.78.
+  Brief and census: `mobs/crab/reference-brief.md` on models. Extras: surf crawler (red, round), giant crab.
+
+## Hippogryphs (2026-12-14)
+- `hippogryph` (Duskplume Hippogryph, Moonwood, HEIGHT 2.9 to the wing tips, flocks of two to four; quests `hippofeathers`
+  and `chiefHippogryphs`; achievements 'beasts'). scripts/blender/hippogryph.py: the dragon kit's rig and five clips
+  (Idle, Run, Bite as a peck, Hit, Death), the vulture's thick feather blades for the wings (primaries on the finger bones),
+  ruff, cape, trouser hems, crest and tail; head lofted at HS 1.25 with brows and beak; antlers lofted cones.
+- Palettes on one layout: hippogryph (sapphire/green), hippogryph-variant-a (Thunderhead), -b (white stagwing): textures on
+  the models branch mobs/hippogryph, unwired (a TINTS entry would wire one).
+- ~15k tris (the feathers): trim the ruff/cape counts or feather sides if performance needs it.
+
+## Oozes (2026-12-14)
+- `scripts/blender/ooze.py <out>`: no pack has the old world's ooze (Quaternius's Green Blob is a hopping chibi jelly), so a
+  rig and five clips of its own (Idle, Walk, Slam, Hit, Death) on the elementals' kit (`elemkit.py`: metaballs, bake,
+  materials). Bones: root, base (the puddle) with front and back lips, body0..2 up the mound and head (the skull). The
+  goo is one metaball family (a wide lobed puddle in terraces, a mound leaning forward like a slug's head, a back that
+  trails out behind, drips), voxel remeshed; its sole is flattened and dropped. A fanged skull with slanted sockets and a
+  scowling brow sits half-sunk in the front of the crown, two bone spines rise behind it and vertebrae run down the back
+  (ray-placed on the goo); a sword hilt and three arrows stuck in it; glassy bubbles. Two materials on one atlas:
+  `ooze_goo` (roughness 0.3, wet) and `ooze` (bone and gear, matte). The clips squash and stretch with bone scale keys
+  (a bone's own Y is along it). About 12,000 triangles. Palettes: green (Bog Ooze), `ooze-tar` (Tar Ooze, black with
+  silver bands, TINTS), and crimson and violet variants (a, b) on the models branch, unwired.
+  Types `ooze` (Bog Ooze, HEIGHT 1.45) and `tarooze` (Tar Ooze, 1.6), the swamp only (also the ooze pit landmark);
+  `spikeooze` (the cave's old Quaternius blob) stays out of camps. Brief and census: `mobs/ooze/reference-brief.md` on models.
+
 ## Makrura (2026-12-14)
 - `scripts/blender/makrura.py <KayKit Adventurers> <out>`: KayKit's Barbarian rig with every clip, all his meshes set
   aside. A lobster-man from metaball families, each remeshed, smoothed and decimated: the belly (thin stacked rings so

@@ -181,6 +181,9 @@ const MODELS = {
   worgencaster: { src: `${process.env.MOBS ?? 'mobs'}/worgen/worgencaster.glb`, clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // The big cats: a new lean cat body on the wolf's rig (scripts/blender/bigcat.py), painted as the jungle's tiger; the
   // panther's navy-black atlas (panther) is swapped in for the panthers (TINTS in src/ui/models.ts).
+  // Moonwood's hippogryphs: a raptor's front on a stag's hindquarters, on the dragon kit's winged-quadruped rig
+  // (scripts/blender/hippogryph.py) with its five clips.
+  hippogryph: { src: mob('hippogryph'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   tiger: { src: mob('bigcat'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['panther'] },
   bear: { src: mob('bear'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   wolf: { src: mob('wolf'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['wolf-canyon'] },
@@ -199,6 +202,8 @@ const MODELS = {
   makrurabrute: { src: `${process.env.MOBS ?? 'mobs'}/makrura/makrurabrute.glb`, clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The snapjaw turtle: a new body and spiked shell on the wolf rig (scripts/blender/turtle.py).
   turtle: { src: mob('turtle'), clips: ['Idle', 'Walk', 'Attack', 'Idle_HitReact_Left', 'Death'] },
+  // The crab: a new body on the spider rig (scripts/blender/crab.py).
+  crab: { src: mob('crab'), clips: ['Crab_Idle', 'Crab_Walk', 'Crab_Attack', 'Crab_Hit', 'Crab_Death'] },
   // The scorpid: a new body and tail on the spider rig (scripts/blender/scorpid.py).
   // The crocolisk: a body, rig and clips of its own (scripts/blender/crocolisk.py, on the dragon kit).
   crocolisk: { src: mob('crocolisk'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
@@ -249,7 +254,8 @@ const MODELS = {
   // way (a huge sculpted head on a new Jaw bone, bone spikes down the spine, orange with black tiger stripes). Kept
   // under the trex key the jungle's camps already use.
   trex: { src: mob('devilsaur'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
-  ooze: { src: raw('blob__GreenBlob.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
+  // The swamp's oozes (scripts/blender/ooze.py): a skull-crowned mound on a rig of its own; the Tar Ooze is its atlas in black.
+  ooze: { src: mob('ooze'), clips: ['Idle', 'Walk', 'Slam', 'Hit', 'Death'], tints: ['ooze-tar'] },
   spikeooze: { src: raw('blob__GreenSpikyBlob.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
   mushnub: { src: raw('blob__Mushnub.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
   mushbrute: { src: raw('blob__Mushnub_Evolved.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
