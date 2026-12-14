@@ -185,7 +185,7 @@ export const RAGE_ABILITIES: RageAbility[] = ['thunderclap'];
  * level meant for its run level (your level's power keeps pace with the run levels: talents.ts levelPower); one- and
  * two-hit kills are for going back to lower runs. The Chieftain and his guards have twice their old health, and the
  * big hits (Charge, Overpower, Thunderclap, Whirlwind, shrine lightning) were raised to match. */
-export type EnemyType = 'deathstalker' | 'goblincaster' | 'gravewarden' | 'plaguebrewer' | 'goblin' | 'minion' | 'brute' | 'chieftain' | 'archer' | 'skelmage' | 'guard' | 'wolf' | 'hobgoblin' | 'rat' | 'spider' | 'wasp' | 'snake' | 'frog' | 'zombie' | 'bandit' | 'thornhulk' | 'prickling' | 'woodbandit' | 'banditmage' | 'ogre' | 'ogremage' | 'bat'
+export type EnemyType = 'deathstalker' | 'goblincaster' | 'gravewarden' | 'plaguebrewer' | 'goblin' | 'minion' | 'brute' | 'chieftain' | 'archer' | 'skelmage' | 'guard' | 'wolf' | 'hobgoblin' | 'rat' | 'spider' | 'spiderlurker' | 'wasp' | 'snake' | 'frog' | 'zombie' | 'bandit' | 'thornhulk' | 'prickling' | 'woodbandit' | 'banditmage' | 'ogre' | 'ogremage' | 'bat'
   | 'snowling' | 'icewolf' | 'raider' | 'yeti' | 'sporeking' | 'lich' | 'bogtyrant' | 'sandreaver' | 'rimefiend'
   | 'orc' | 'stag' | 'fox' | 'raptor' | 'ooze' | 'spikeooze' | 'mushnub' | 'mushbrute' | 'mirefin' | 'ghost' | 'wraith'
   | 'whelp' | 'drake' | 'golemling' | 'golem' | 'witch' | 'bull' | 'strider' | 'armabee' | 'tribal' | 'monkroose' | 'birb' | 'wyrm' | 'hag' | 'thunderhoof' | 'witchdoctor'
@@ -230,6 +230,9 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   wolf: { hp: 66, radius: 0.45, speed: 4.6, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.3, damage: 5, arc: 1.4, poise: false, knockScale: 1.3, spawn: 0.5, hurt: 0.3, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   // The cave's vermin: rats (quick, weak, in swarms; a hit interrupts them) and spiders (heavier, a slow venomous lunge
   // that can't be interrupted).
+  // Spiders (scripts/blender/spider.py, on Quaternius's spider rig): the Shadeweb Widow above, the cave's; and the
+  // Thornleg Lurker, Moonwood's, in nests: bigger, tougher and a little quicker, a lunge just as heavy and unstoppable.
+  spiderlurker: { hp: 260, radius: 0.8, speed: 3.7, windup: 0.95, active: 0.1, recover: 0.7, cooldown: 1.4, reach: 1.8, damage: 16, arc: 1.3, poise: true, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: 'Spider_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   rat: { hp: 45, radius: 0.4, speed: 4.4, windup: 0.6, active: 0.08, recover: 0.45, cooldown: 0.9, reach: 1.1, damage: 4, arc: 1.4, poise: false, knockScale: 1.5, spawn: 0.5, hurt: 0.3, clipAttack: 'Rat_Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   // The swamp's: frogs (weak hoppers), wasps (fast, fragile stingers) and snakes (a long, readable lunge; a hit can
   // stop it).
@@ -446,7 +449,7 @@ export const CIRCLE_DIST = 2.8;
 
 /** What each enemy is called on screen and in docs/mechanics.md. */
 export const ENEMY_NAMES: Record<EnemyType, string> = {
-  gravewarden: 'Deathless Warden', plaguebrewer: 'Deathless Plaguebrewer', deathstalker: 'Deathless Deathstalker', rat: 'Rat', spider: 'Cave Spider', wasp: 'Marsh Wasp', snake: 'Mire Snake', frog: 'Bog Frog', zombie: 'Mouldering Dead', bandit: 'Dune Bandit', woodbandit: 'Redmask Cutthroat', banditmage: 'Redmask Firebrand', ogre: 'Ogre Bruiser', ogremage: 'Ogre Twinmage', bat: 'Cave Bat', prickling: 'Prickling', thornhulk: 'Thornhulk', goblin: 'Goblin Prospector', minion: 'Skeleton Rattler', brute: 'Skeleton Warrior', chieftain: 'Chieftain', guard: 'Chieftain\'s Guard', wolf: 'Timber Wolf', hobgoblin: 'Goblin Bruiser', goblincaster: 'Goblin Fireslinger', archer: 'Skeleton Archer', skelmage: 'Skeleton Mage',
+  gravewarden: 'Deathless Warden', plaguebrewer: 'Deathless Plaguebrewer', deathstalker: 'Deathless Deathstalker', rat: 'Rat', spider: 'Shadeweb Widow', spiderlurker: 'Thornleg Lurker', wasp: 'Marsh Wasp', snake: 'Mire Snake', frog: 'Bog Frog', zombie: 'Mouldering Dead', bandit: 'Dune Bandit', woodbandit: 'Redmask Cutthroat', banditmage: 'Redmask Firebrand', ogre: 'Ogre Bruiser', ogremage: 'Ogre Twinmage', bat: 'Cave Bat', prickling: 'Prickling', thornhulk: 'Thornhulk', goblin: 'Goblin Prospector', minion: 'Skeleton Rattler', brute: 'Skeleton Warrior', chieftain: 'Chieftain', guard: 'Chieftain\'s Guard', wolf: 'Timber Wolf', hobgoblin: 'Goblin Bruiser', goblincaster: 'Goblin Fireslinger', archer: 'Skeleton Archer', skelmage: 'Skeleton Mage',
   snowling: 'Snowling', icewolf: 'Ice Wolf', raider: 'Frost Raider', yeti: 'Yeti', sporeking: 'The Hollow King', lich: 'The Lich', bogtyrant: 'The Bog Tyrant', sandreaver: 'The Sand Reaver', rimefiend: 'The Rime Fiend',
   orc: 'Orc Grunt', stag: 'Stag', fox: 'Fox', raptor: 'Dune Raptor', ooze: 'Bog Ooze', spikeooze: 'Spiked Ooze', mushnub: 'Mushnub', mushbrute: 'Grown Mushnub', mirefin: 'Mirefin', ghost: 'Ghost', wraith: 'Wraith',
   whelp: 'Dragon Whelp', drake: 'Drake', golemling: 'Cinderling', golem: 'Cinder Golem', witch: 'Hedge Witch', bull: 'Wild Bull', strider: 'Woolhorn', armabee: 'Armabee', tribal: 'Jungle Tribesman', troll: 'Vinefang Headhunter', trollaxe: 'Vinefang Axe Thrower', trollhexer: 'Vinefang Witch Doctor', foresttroll: 'Mossjaw Headhunter', foresttrollaxe: 'Mossjaw Axe Thrower', sandtroll: 'Dustmane Headhunter', sandtrollhexer: 'Dustmane Hexer', monkroose: 'Monkroose', birb: 'Shrikebill',

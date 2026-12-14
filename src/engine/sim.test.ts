@@ -970,7 +970,7 @@ describe('zones', () => {
       cave: ['goblin', 'hobgoblin', 'goblincaster', 'rat', 'spider', 'bat', 'spikeooze', 'mushnub', 'mushbrute', 'kobold', 'rockcaller'], swamp: ['wasp', 'snake', 'frog', 'ooze', 'mirefin', 'murloc', 'tideseer'], desert: ['bandit', 'prickling', 'thornhulk', 'raptor', 'sandtroll', 'sandtrollhexer'],
       snow: ['snowling', 'icewolf', 'raider', 'yeti', 'gnome', 'sparkwright', 'radguard'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder'], haunted: ['gravewarden', 'plaguebrewer', 'deathstalker', 'ghost', 'wraith', 'witch', 'bat', 'zombie', 'ghoul'], plains: ['strider', 'bull', 'wolf', 'fox', 'stag', 'centaur', 'centaurcaster', 'centaurbrute'],
       jungle: ['tribal', 'birb', 'armabee', 'monkroose', 'velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus', 'troll', 'trollaxe', 'trollhexer'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul', 'ghost', 'wraith'],
-      cove: ['corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster'], savanna: ['raptor', 'harpy', 'harpycaster', 'quilboar', 'earthcaller', 'tauren', 'taurencaster'], moonwood: ['nightelf', 'nightelfdruid', 'furbolg', 'furbolgshaman', 'stag', 'fox', 'wolf'] };
+      cove: ['corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster'], savanna: ['raptor', 'harpy', 'harpycaster', 'quilboar', 'earthcaller', 'tauren', 'taurencaster'], moonwood: ['nightelf', 'nightelfdruid', 'spiderlurker', 'furbolg', 'furbolgshaman', 'stag', 'fox', 'wolf'] };
     for (const seed of [7, 101]) {
       for (const k of ZONES.slice(1)) {
         const z = zone(zoneSeed(seed, k)), c = z.dungeons[0];
@@ -1404,7 +1404,7 @@ describe('fresh quests', () => {
   it('leans offers towards zones not flown to lately and quests not taken lately, at random rather than in a round', () => {
     const offers = (recent?: { zones: ZoneKind[]; quests: QuestId[] }) => {
       const where: Record<string, number> = {}, quests: Record<string, number> = {};
-      for (let seed = 1; seed <= 600; seed++) for (const g of newGame(seed, 7, { level: 12, xp: 0, recent: recent as never }).givers.slice(1)) { where[g.where] = (where[g.where] ?? 0) + 1; quests[g.quest] = (quests[g.quest] ?? 0) + 1; }
+      for (let seed = 1; seed <= 1200; seed++) for (const g of newGame(seed, 7, { level: 12, xp: 0, recent: recent as never }).givers.slice(1)) { where[g.where] = (where[g.where] ?? 0) + 1; quests[g.quest] = (quests[g.quest] ?? 0) + 1; }
       return { where, quests };
     };
     const plain = offers(), lately = offers({ zones: ['cave', 'crypt', 'swamp'], quests: ['bones', 'ears'] });
@@ -1418,7 +1418,7 @@ describe('fresh quests', () => {
     expect(lately.where.cave).toBeGreaterThan(0);
     expect(lately.quests.bones ?? 0).toBeLessThan((plain.quests.bones ?? 0) * 0.4);
     expect(lately.quests.bones).toBeGreaterThan(0);
-  }, 30000); // (1,200 new games)
+  }, 60000); // (2,400 new games: fewer can tie the crypt with the cave by chance)
 });
 
 describe('landing', () => {

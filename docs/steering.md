@@ -414,6 +414,16 @@
 - Brief, census (40 wiki images: one wolf model in many palettes, plus the bigger worg) and sources: `mobs/wolf/` on the
   models branch. The worg is an extra row in mobs.csv.
 
+## Spiders (2026-12-14)
+- `scripts/blender/spider.py <Spider.glb> <out> widow|lurker` (Quaternius Easy Enemy spider: no KayKit spider rig).
+  The source's armature and five clips are kept; its chibi mesh is set aside and every part is new, built in world
+  space (the rig is scaled 100 and turned, so parts take `matrix_parent_inverse`), each leg's shin blending into its
+  foot IK bone (which the clips plant). One painted atlas plus a `<key>_glow` eye material; variants a/b as textures.
+- Types: `spider` (Shadeweb Widow, the cave; 1.3 m) and `spiderlurker` (Thornleg Lurker, Moonwood nests; 1.35 m).
+  Quests Spider Silk and Clear the Webs; achievements family `spiders` (Web Breaker, out of Pest Control).
+- Census (45 wiki images) and brief: `mobs/spider/` on the models branch. Tarantula, venomspitter, broodmother and
+  mist creeper rows are extras.
+
 ## Open items and ideas
 - **Pirate cove**: built (2026-12-14). Its mobs are the Pirate Kit's own characters; they could be rebuilt WoW-style in Blender later.
 - **Demon area:** needs a pack. KayKit Series 5 (about $20, CC0, so allowed in the repo once bought) has a

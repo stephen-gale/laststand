@@ -77,6 +77,7 @@ through it for the next room and a quarter of your health back. Death restarts f
 
 | Room | Enemies |
 |---|---|
+| 2026-12-14 | Spiders rebuilt WoW-style (Steve): the two Classic spider shapes as two mobs, each in one zone: the Shadeweb Widow (smooth, long-legged, glossy black with red marks) replaces the cave's spider, and the Thornleg Lurker (spiky lime tufts, banded body) nests in Moonwood; a Clear the Webs slay quest beside Spider Silk |
 | 2026-12-14 | **Every zone is open ground** (Steve): no more rooms and tunnels, so landmarks can go anywhere later. The cave has rock masses with caverns between, the swamp and jungle thickets, the snowfields pine stands and outcrops, and the crypt walled vaults (tiled, with coffins and pillars). **Each mob kind keeps to one zone**, unless it would be odd missing from more than one: goblin crews are Gloomwood's only (the cave has more kobolds), stags and foxes Moonwood's only, wolves Gloomwood's and the plains' (Moonwood's went), bats the cave's, ghouls the crypt's, zombies, ghosts and wraiths the haunted woods', and raptors the red canyons' (the desert has more trolls, thornhulks and pricklings). |
 | 2026-12-14 | Skeleton archers back in the crypt (Steve: skeleton archers are mainstream from Minecraft, so a fourth skeleton is fine here), in Duskwood's blue bone with a quiver. |
 | 2026-12-14 | Skeletons: three variants only (Rattler, Warrior, Mage). The archer was the Rattler in another colour, so the crypt's archers are Rattlers now and the archer is an extra again. |
