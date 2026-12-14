@@ -243,7 +243,8 @@ const MODELS = {
   // way (a huge sculpted head on a new Jaw bone, bone spikes down the spine, orange with black tiger stripes). Kept
   // under the trex key the jungle's camps already use.
   trex: { src: mob('devilsaur'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
-  ooze: { src: raw('blob__GreenBlob.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
+  // The swamp's oozes (scripts/blender/ooze.py): a skull-crowned mound on a rig of its own; the Tar Ooze is its atlas in black.
+  ooze: { src: mob('ooze'), clips: ['Idle', 'Walk', 'Slam', 'Hit', 'Death'], tints: ['ooze-tar'] },
   spikeooze: { src: raw('blob__GreenSpikyBlob.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
   mushnub: { src: raw('blob__Mushnub.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
   mushbrute: { src: raw('blob__Mushnub_Evolved.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
