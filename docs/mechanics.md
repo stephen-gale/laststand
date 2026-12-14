@@ -122,6 +122,7 @@ the band's bottom up to five above it.
   | Broodguard Sigils | collect | 6 brood sigils | the dragon peaks' drakonid (broodguards and flamecallers) | 60% | 260 |
   | Smouldering Cores | collect | 8 smouldering cores | the dragon peaks' cinder golems (either kind) | 60% | 260 |
   | Witches' Charms | collect | 6 witch charms | the haunted woods' hedge witches | 60% | 260 |
+  | Plague Vials | collect | 8 plague vials | the haunted woods' gravebound (wardens and plaguebrewers) | 55% | 260 |
   | Bull Horns | collect | 4 bull horns | the wild plains' bulls | 70% | 260 |
   | Woolhorn Fleece | collect | 10 fleeces | the wild plains' woolhorns | 55% | 260 |
   | Tribal Masks | collect | 8 tribal masks | the jungle's tribesmen | 55% | 260 |
@@ -341,7 +342,8 @@ the band's bottom up to five above it.
   ash running out between crags and bones, a torch either side.
 - **The haunted woods** (open ground): dead leaf litter under a violet dusk, walled by dead trees and autumn pines, with
   graves, gravestones, pumpkins, candles, a witch's cauldron, and lantern posts glowing violet along its edge. Ghosts,
-  wraiths, hedge witches (hurling fire from range), bats, zombies and packs of ghouls (standing, not lying). Its ways in: between dead
+  wraiths, hedge witches (hurling fire from range), bats, zombies and packs of ghouls (standing, not lying), and the gravebound (the free
+  risen dead: wardens with axes in bands of three or more, plaguebrewers throwing plague among the later ones). Its ways in: between dead
   trees and gravestones, a lantern post either side.
 - **The wild plains** (open ground): bright grass under a high sun, ringed by oaks, birches and boulders, with the odd
   tree or boulder to walk round, bushes, flowers and grass. Wild animals, each in its own herd or pack: woolhorns
@@ -801,6 +803,8 @@ items and levels counted before achievements came in count towards them. Defined
 | Cinderling | 130 | 9 | 0.9 s | 2 | The dragon peaks': little golems of cooling rock, in clusters. Hitting it interrupts it |
 | Cinder Golem | 420 | 26 | 1.4 s | 5 | The dragon peaks': grown golems, slow and very hard to move. Can't be interrupted |
 | Hedge Witch | 115 | 14 | 1 s | 3 | The haunted woods': keeps about 9 m away and hurls fire |
+| Gravebound Warden | 160 | 13 | 0.95 s | 3 | The haunted woods': the free risen dead, gaunt and rotting, in a pale cowl and violet mail with spiked pauldrons; a bearded axe (1.6 m), in bands of three or more. Hitting it interrupts it |
+| Gravebound Plaguebrewer | 115 | 15 | 1 s | 3 | The gravebound's casters, in the later bands: black robes, a bandolier of glowing vials; keep about 9 m away and throw flasks of green plague. Hitting it interrupts it |
 | Wild Bull | 380 | 22 | 1.2 s | 5 | The wild plains' heavy: fast, a heavy charge. Can't be interrupted |
 | Centaur Warhoof | 240 | 16 | 1 s | 5 | The wild plains': a man's torso on a horse's body, in war bands; rears up as the axe goes back and stamps down as it lands (2.1 m, a wide arc). Quick. Can't be interrupted |
 | Centaur Windseer | 150 | 15 | 1 s | 4 | The centaurs' casters, in the later war bands: pale, blonde, a tall blue plume and a golden staff with a storm orb; keep about 9 m away and hurl bolts of lightning. Hitting it interrupts it |

@@ -298,6 +298,21 @@
 - Reference brief and census (27 wiki pictures): `mobs/tauren/reference-brief.md` on the models branch. Extras to do:
   stomper, reaver, naturalist, bandit, elder crone.
 
+## Gravebound (Forsaken, 2026-12-14)
+- **Gravebound Warden** and **Gravebound Plaguebrewer** (`scripts/blender/forsaken.py <kk> <out> warden|brewer`): the
+  free risen dead of Classic's undead race (our own name: the game avoids Blizzard's proper nouns, as with the
+  quillbacks). One script, two bases on KayKit's rig: the warden is the Knight (plate repainted as violet mail; helmet,
+  cape, swords and shields set aside) in a pale lavender cowl (a sphere with the face cut out, thickened) and a heavy
+  mantle, bone spikes on the shoulders, violet tabard flaps and a bearded axe, after the deathguards; the brewer is the
+  Mage's robe (hat, staff and books set aside) with the Knight's head (her bearded one set aside), lank black hair, a
+  tall collar, a bandolier of glowing vials and a flask to throw (`Throw` clip, the green `hex` shot), after the
+  apothecaries. Both: corpse skin, the eyes' faces on a glow material (`forsaken_glow`), the lips rotted to a jawbone
+  and teeth, sunken cheeks, the slim body thinner still, a slight stoop, then `ground_head`; in CHARACTERS.
+- In the haunted woods (Tirisfal/Silverpine's kin), in bands of three to five, a Plague Vials quest, a Back to the
+  Grave achievement family. Kept apart from the skeleton and ghoul rebuilds (bare bones and mindless dead): these are
+  clothed, armed and thinking. Brief and census (36 Classic Forsaken): `mobs/forsaken/` on the models branch.
+  Deathstalker, dark ranger, shadow priest and executor rows still to do (extras).
+
 ## Goblin (2026-12-14)
 - **The Goblin Prospector** (`scripts/blender/goblin.py`): KayKit's Barbarian (strap, belt, bracers kept), slimmed past
   S3 (`slim_body` with torso 0.6/0.68, limbs 0.6), arms stretched (upper 1.16, lower 1.2) and hands and boots grown,
