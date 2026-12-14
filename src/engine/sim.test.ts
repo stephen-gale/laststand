@@ -803,6 +803,20 @@ describe('gear', () => {
     for (const s of SUFFIXES) { expect(s.stats.length).toBeGreaterThan(0); expect(new Set(s.stats).size).toBe(s.stats.length); }
   });
 
+  it('foxes, stags and woolhorns leave you be till one of their camp is hit; wolves come for you', () => {
+    for (const type of ['fox', 'stag', 'strider'] as EnemyType[]) {
+      const s = arena([type, 0, -3], [type, 2, -4]); for (const e of s.enemies) e.state = 'idle';
+      let r = run(s, secs(3));
+      expect(r.s.enemies.every(e => e.state === 'idle'), type).toBe(true);
+      expect(r.s.player.hp).toBe(r.s.player.maxHp);
+      const f = r.s.enemies[0]; r.s.player.pos = { x: f.pos.x, z: f.pos.z + 1.3 }; f.hp = f.maxHp = 999; // (walked up to one, and struck)
+      r = run(r.s, secs(3), { strike: true });
+      expect(r.s.enemies.filter(e => e.state !== 'dead').every(e => e.state !== 'idle'), type).toBe(true); // (the whole camp comes)
+    }
+    const w = arena(['wolf', 0, -3]); w.enemies[0].state = 'idle';
+    expect(run(w, secs(1)).s.enemies[0].state).not.toBe('idle');
+  });
+
   it('camp mobs waiting for you pace about their spot, never far from it', () => {
     let s = arena(['goblin', 0, 0], ['wolf', 3, -1]);
     for (const e of s.enemies) e.state = 'idle';

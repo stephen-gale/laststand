@@ -181,6 +181,10 @@ export type EnemyType = 'goblin' | 'minion' | 'brute' | 'chieftain' | 'archer' |
   | 'whelp' | 'drake' | 'golemling' | 'golem' | 'witch' | 'bull' | 'strider' | 'armabee' | 'tribal' | 'monkroose' | 'birb' | 'wyrm' | 'hag' | 'thunderhoof' | 'witchdoctor'
   | 'harpy';
 
+/** Wild animals that leave you be until you attack them (or one of their camp): foxes, stags and woolhorns. The others
+ *  (wolves, bulls and the rest) come for you as soon as they notice you. */
+export const PASSIVE: EnemyType[] = ['fox', 'stag', 'strider'];
+
 export interface EnemyDef {
   hp: number; radius: number; speed: number;
   windup: number; active: number; recover: number; cooldown: number;
