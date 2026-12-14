@@ -150,7 +150,18 @@ def fan(part, sw, c, up, out, r, bones, n=7, th=0.025):
                 [swatch_uv(sw, k / n, 0.97)] * 4]
     part.add(verts, faces, fuv, bones)
 
-def hl(x, y, z): return tuple(handslot_mw @ V(x, -y, z))  # (its -Y: up out of his fist as his arm hangs)
+# The staff's line in the hand's own frame: whichever way points straight up out of his fist in the Idle clip (the
+# murloc's arms hang long and forward at rest, so the hand's axes alone don't give it).
+act = bpy.data.actions['Idle']
+rig.animation_data_create(); rig.animation_data.action = act
+if act.slots: rig.animation_data.action_slot = act.slots[0]
+rig.data.pose_position = 'POSE'; bpy.context.scene.frame_set(10); bpy.context.view_layer.update()
+pose3 = (rig.matrix_world @ rig.pose.bones['handslot.r'].matrix).to_3x3()
+UPL = (pose3.inverted() @ V(-0.15, 0.1, 1)).normalized()  # (leaning a little out from his side and back)
+XL = (V(1, 0, 0) - UPL * UPL.x).normalized(); ZL = XL.cross(UPL)
+rig.animation_data.action = None; rig.data.pose_position = 'REST'; bpy.context.view_layer.update()
+R3 = handslot_mw.to_3x3()
+def hl(x, y, z): return tuple(handslot_mw.translation + R3 @ (XL * x + UPL * y + ZL * z))  # (y: up the staff)
 HB = {'hand.r': 1.0}
 # The staff: a crooked driftwood branch held upright, splitting at the head into a fork that holds the clam.
 staff = Part('Murloc_Staff', mat)
@@ -160,7 +171,7 @@ for s in (1, -1):
     tube(staff, S_DRIFT, [sp(1.22), sp(1.33, V(s * 0.08, 0, 0)), sp(1.48, V(s * 0.12, 0, 0)), sp(1.58, V(s * 0.08, 0, 0))], [0.03, 0.026, 0.02, 0.0], HB, sides=5)
 staff.build()
 F = handslot_mw.to_3x3()
-UP, OUTX = (F @ V(0, -1, 0)).normalized(), (F @ V(1, 0, 0)).normalized()
+UP, OUTX = (R3 @ UPL).normalized(), (R3 @ XL).normalized()
 fwd = UP.cross(OUTX).normalized()
 clam = Part('Murloc_Clam', mat)
 hinge = V(*sp(1.36))

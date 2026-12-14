@@ -37,6 +37,27 @@ rig = bpy.data.objects['Rig']
 rig.name = 'Murloc_Rig'
 rig.data.pose_position = 'REST'
 bpy.context.view_layer.update()
+# ---- Long arms: the upper and lower arm bones stretched half as long again (the hand kept its size, moved out with
+# them), so the arms hang nearly to the ground once he's hunched. The clips only turn these bones, so they still fit.
+SHOULDER, ELBOW, WRIST, ARM_K = 0.212, 0.454, 0.713, 1.5
+def arm_x(x):
+    """Where a point at x along the T-posed arm (his left, +X) goes once the arm is stretched."""
+    if x <= SHOULDER: return x
+    if x <= ELBOW: return SHOULDER + (x - SHOULDER) * ARM_K
+    if x <= WRIST: return arm_x(ELBOW) + (x - ELBOW) * ARM_K
+    return x + arm_x(WRIST) - WRIST
+bpy.context.view_layer.objects.active = rig
+bpy.ops.object.mode_set(mode='EDIT')
+for eb in rig.data.edit_bones:
+    if not eb.name.endswith(('.l', '.r')) or not eb.name.split('.')[0] in ('upperarm', 'lowerarm', 'wrist', 'hand', 'handslot', 'handIK', 'elbowIK'): continue
+    sgn = 1 if eb.name.endswith('.l') else -1
+    for end in ('head', 'tail'):
+        p = getattr(eb, end).copy()
+        if eb.name.startswith('upperarm') and end == 'head': continue
+        p.x = sgn * arm_x(abs(p.x)) if eb.name.split('.')[0] not in ('elbowIK',) else sgn * arm_x(ELBOW) + (abs(p.x) - ELBOW) * sgn
+        setattr(eb, end, p)
+bpy.ops.object.mode_set(mode='OBJECT')
+bpy.context.view_layer.update()
 handslot_mw = rig.matrix_world @ rig.data.bones['handslot.r'].matrix_local  # (the spear is built in its frame)
 
 # ---- Set aside every one of the Rogue's meshes (kept, hidden, in their own collection) ----
@@ -71,8 +92,9 @@ def blotch(h, w, cells=(6, 12), amt=0.06):
     return 1 + (n - 0.5) * 2 * amt
 
 S_HEAD, S_JAW, S_BODY, S_ARM, S_LEG, S_HAND, S_CREST, S_EYE = (0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (0, 7)
+S_SKIN = (2, 4)
 S_MARK, S_MOUTH, S_TOOTH, S_WOOD, S_IRON, S_WRAP, S_LID, S_CLAW = (1, 0), (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7)
-# (rows 2 and 3 left free: the Tideseer paints its staff, shells and kelp there)
+# (row 2's first four and row 3 left free: the Tideseer paints its staff, shells and kelp there)
 
 PALETTES = {
     # The Shorerunner: frog-green skin, darker and bluer down the back, red-orange crest, hands and feet, a cream
@@ -130,6 +152,7 @@ def paint_all(P):
     limb = lambda u, v: (mix(mix(P['skin'], P['mid'], ss(0.35, 0.65, v)), P['acc'], ss(0.65, 0.95, v))
                          * (1 - 0.18 * ss(0.5, 1, 1 - np.abs(u - 0.75) * 4)) * B(0.05))
     paint(S_ARM, limb); paint(S_LEG, limb)
+    paint(S_SKIN, lambda u, v: mix(P['skin_d'], P['skin'], ss(0.0, 0.6, v)) + (P['skin_l'] - P['skin'])[None, None] * ss(0.75, 1, v) * 0.6)
     paint(S_HAND, lambda u, v: mix(P['acc_d'], P['acc'], ss(0.0, 0.6, v)) + (P['acc_l'] - P['acc'])[None, None] * ss(0.7, 1, v) * 0.7)
     # The fin-spines: dark at the root, bright at the tip, a light streak down the middle and shadowed edges.
     paint(S_CREST, lambda u, v: mix(P['fin_d'], P['fin'], ss(0.0, 0.4, v)) + (P['fin_l'] - P['fin'])[None, None] * ss(0.6, 1, v) * 0.8
@@ -466,30 +489,33 @@ for k in range(NB):
 body.add(bv, bf, buv, bw)
 body.build(smooth=True)
 
-# ---- The arms: long and thin, the body's colour at the shoulder shading to the hands' at the wrist; big webbed
+# ---- The arms: long, with heavy muscled shoulders and upper arms and chunky forearms, the body's colour at the shoulder shading to the hands' at the wrist; big webbed
 # three-fingered hands with a thumb, claws at the tips.
 arms = Part('Murloc_Arm_L')
-AX = [0.15, 0.24, 0.36, 0.45, 0.54, 0.64, 0.74, 0.8]
-AR = [0.085, 0.07, 0.058, 0.052, 0.05, 0.044, 0.04, 0.042]
+AX = [0.15, 0.22, 0.29, 0.37, 0.45, 0.52, 0.6, 0.68, 0.74, 0.8]
+AR = [0.1, 0.12, 0.118, 0.095, 0.07, 0.075, 0.072, 0.056, 0.045, 0.044]
 def aw(x):
     if x < 0.2: return {'chest': 0.6, 'upperarm.l': 0.4}
     if x < 0.4: return {'upperarm.l': 1.0}
     if x < 0.5: return lerp_w({'upperarm.l': 1.0}, {'lowerarm.l': 1.0}, (x - 0.4) / 0.1)
     if x < 0.7: return {'lowerarm.l': 1.0}
     return lerp_w({'lowerarm.l': 1.0}, {'hand.l': 1.0}, min(1, (x - 0.7) / 0.1))
-tube(arms, S_ARM, [(x, 0.0 + 0.01 * (0.45 - abs(x - 0.45)), 1.107) for x in AX], AR, [aw(x) for x in AX], sides=8)
+tube(arms, S_ARM, [(arm_x(x), 0.0 + 0.01 * (0.45 - abs(x - 0.45)), 1.107) for x in AX], AR, [aw(x) for x in AX], sides=10)
+# the shoulder's muscle: a heavy rounded deltoid over the top of the arm, so the shoulders read broad and strong
+ball(arms, S_SKIN, (0.25, 0.01, 1.14), (0.15, 0.13, 0.12), {'chest': 0.4, 'upperarm.l': 0.6}, rings=5, sides=10)
+HX = arm_x(WRIST) - WRIST  # (the hand's parts, moved out with the stretched arm)
 HAND = {'hand.l': 1.0}
-ball(arms, S_HAND, (0.86, -0.01, 1.1), (0.085, 0.075, 0.035), HAND, rings=4, sides=10)
+ball(arms, S_HAND, (0.86 + HX, -0.01, 1.1), (0.085, 0.075, 0.035), HAND, rings=4, sides=10)
 fingers = [V(1, 0.45, -0.1), V(1, 0.0, -0.12), V(1, -0.45, -0.1)]
 for d in fingers:
-    d = d.normalized(); p0 = V(0.9, -0.01, 1.1) + V(0, d.y * 0.04, 0)
+    d = d.normalized(); p0 = V(0.9 + HX, -0.01, 1.1) + V(0, d.y * 0.04, 0)
     tube(arms, S_HAND, [tuple(p0), tuple(p0 + d * 0.08), tuple(p0 + d * 0.15 + V(0, 0, -0.02))], [0.026, 0.022, 0.016], HAND, sides=6)
     tube(arms, S_CLAW, [tuple(p0 + d * 0.15 + V(0, 0, -0.02)), tuple(p0 + d * 0.19 + V(0, 0, -0.045))], [0.014, 0.0], HAND, sides=5)
-p0 = V(0.84, -0.06, 1.1)  # the thumb, forward
+p0 = V(0.84 + HX, -0.06, 1.1)  # the thumb, forward
 tube(arms, S_HAND, [tuple(p0), tuple(p0 + V(0.04, -0.07, -0.01)), tuple(p0 + V(0.07, -0.12, -0.03))], [0.024, 0.02, 0.014], HAND, sides=6)
 for a, b in [(0, 1), (1, 2)]:  # webbing between the fingers, with thickness
     d = (fingers[a] + fingers[b]).normalized()
-    blade_geo(arms, S_HAND, (0.88, -0.01 + d.y * 0.04, 1.1), d, V(-d.y, d.x, 0), 0.12, 0.09, t=0.014, bones=HAND, bend=V(0, 0, -0.03),
+    blade_geo(arms, S_HAND, (0.88 + HX, -0.01 + d.y * 0.04, 1.1), d, V(-d.y, d.x, 0), 0.12, 0.09, t=0.014, bones=HAND, bend=V(0, 0, -0.03),
               profile=(1.0, 1.0, 0.9, 0.6, 0.0))
 arms.build(smooth=True); arms.build(mirror=True, smooth=True)
 
@@ -539,6 +565,15 @@ def bend(bone, deg):
     R = Matrix.Rotation(math.radians(deg), 3, 'X')
     rig.pose.bones[bone].rotation_quaternion = (M.inverted() @ R @ M).to_quaternion()
 bend('spine', 40); bend('chest', 38); bend('head', -78)
+def turn(bone, axis, deg):
+    """Rotate a bone about a world axis, set in its own frame."""
+    M = rig.data.bones[bone].matrix_local.to_3x3()
+    rig.pose.bones[bone].rotation_quaternion = (M.inverted() @ Matrix.Rotation(math.radians(deg), 3, axis) @ M).to_quaternion()
+# The arms hang lower and further forward at rest, so in every clip they dangle long towards the ground.
+for side, sg in (('l', 1), ('r', -1)):
+    M = rig.data.bones[f'upperarm.{side}'].matrix_local.to_3x3()
+    R = Matrix.Rotation(math.radians(25 * sg), 3, 'Z') @ Matrix.Rotation(math.radians(28 * sg), 3, 'Y')
+    rig.pose.bones[f'upperarm.{side}'].rotation_quaternion = (M.inverted() @ R @ M).to_quaternion()
 bpy.context.view_layer.update()
 mine = lambda: [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Murloc')]
 for ob in mine():

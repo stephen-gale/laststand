@@ -186,6 +186,9 @@
 - Reference brief: `mobs/murloc/reference-brief.md` on the models branch. Variant census (57 wiki images, 8 tribes): still to do
   the netter (nets that root), oracle (healer), hunter (throws spears, pet crab), nightcrawler (poison, backstab) and
   a king/elite. Heads sit low: spine 40°, chest 38°, head −78° (Steve: "their heads should be lower").
+  Long arms, muscled shoulders (Steve): upper and lower arm bones stretched 1.5× in edit mode (hands moved out, kept
+  their size), a deltoid over each shoulder, and the upper arms turned down and forward at rest so they dangle in every
+  clip. The Tideseer finds its staff line from the hand's pose in Idle, so the staff stands upright.
 
 ## Gnoll (2026-12-14)
 - **The Gnoll Scavenger** (`scripts/blender/gnoll.py`): KayKit's Barbarian (his strap, big buckled belt and bracers
