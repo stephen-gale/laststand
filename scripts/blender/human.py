@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gnollkit as K
 from gnollkit import V, Part, rgb, ss, mix, paint, recolour, blade_geo, tube, ball, slab, swatch_uv
 from body import slim_body
-from head import ground_head
+from head import ground_head, warp
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 ADV, OUT = args[0], args[1]
@@ -124,34 +124,80 @@ img.pack()
 for side in ('Left', 'Right'):
     K.move_faces(bpy.data.objects[f'Human_Arm{side}'], lambda b, rc: S_BRACER if rc == (1, 0) and not b.startswith('upperarm') else None)
 
-# ---- The mask: a shell of cloth over the lower face, laid on the head's surface (found by casting rays at it) a
-# little proud of it, from just under the eyes down past the chin, round to behind the cheeks ----
+# ---- Pauldrons: two overlapping lames of hard leather over each shoulder (the upper one on the collar, the lower
+# one capping the arm), dark rims and iron studs: squared and stepped, so they read as armour at a distance ----
+pa = Part('Human_Pauldron_L')
+for c, r, bones in ((V(0.26, 0.0, 1.235), (0.16, 0.19, 0.075), {'chest': 0.35, 'upperarm.l': 0.65}),
+                    (V(0.38, 0.0, 1.18), (0.15, 0.18, 0.08), {'upperarm.l': 1.0})):
+    ball(pa, S_PAULD, tuple(c), r, bones, rings=4, sides=8)
+    tube(pa, S_BRASS, [tuple(c + V(-0.02, -r[1] * 0.97, -0.015)), tuple(c + V(r[0] * 0.7, -r[1] * 0.6, -0.015)), tuple(c + V(r[0] * 0.99, 0, -0.015)),
+                       tuple(c + V(r[0] * 0.7, r[1] * 0.6, -0.015)), tuple(c + V(-0.02, r[1] * 0.97, -0.015))], [0.022] * 5, bones, sides=5)
+    for a in (-0.8, 0.0, 0.8):
+        ball(pa, S_IRON, tuple(c + V(r[0] * 0.35, r[1] * 0.6 * math.sin(a), r[2] * 0.85)), 0.03, bones, rings=3, sides=6)
+pa.build(); pa.build(mirror=True)
+
+# ---- The short sword, in his right hand's weapon slot (+Y along the blade, as the Knight's sword): broad, heavy ----
+sword = Part('Human_Sword')
+WB = {'hand.r': 1.0}
+def hl(x, y, z): return tuple(handslot_mw @ V(x, y, z))
+tube(sword, S_GRIP, [hl(0, -0.2, 0), hl(0, 0.0, 0), hl(0, 0.16, 0)], [0.04, 0.042, 0.04], WB, sides=6)
+ball(sword, S_BRASS, hl(0, -0.25, 0), 0.07, WB, rings=4, sides=6)
+slab(sword, S_BRASS, [hl(-0.2, 0.15, -0.05), hl(0.2, 0.15, -0.05), hl(0.2, 0.15, 0.05), hl(-0.2, 0.15, 0.05),
+                      hl(-0.22, 0.24, -0.05), hl(0.22, 0.24, -0.05), hl(0.22, 0.24, 0.05), hl(-0.22, 0.24, 0.05)], WB)
+T = 0.035
+blade = [(0.24, 0.11), (0.6, 0.12), (0.88, 0.1), (1.02, 0.05), (1.1, 0.0)]
+verts, faces, fuv = [], [], []
+for y, w in blade:  # a diamond section: the edges thin, the spine thick
+    verts += [hl(-w, y, 0), hl(0, y, T), hl(w, y, 0), hl(0, y, -T)]
+for i in range(len(blade) - 1):
+    a, b = i * 4, (i + 1) * 4
+    for k in range(4):
+        k2 = (k + 1) % 4
+        faces.append((a + k, a + k2, b + k2, b + k))
+        fuv.append([swatch_uv(S_IRON, [0, 0.5, 1, 0.5][k], i / 4), swatch_uv(S_IRON, [0, 0.5, 1, 0.5][k2], i / 4),
+                    swatch_uv(S_IRON, [0, 0.5, 1, 0.5][k2], (i + 1) / 4), swatch_uv(S_IRON, [0, 0.5, 1, 0.5][k], (i + 1) / 4)])
+faces.append((0, 3, 2, 1)); fuv.append([swatch_uv(S_IRON, 0.5, 0)] * 4)
+sword.add(verts, faces, fuv, WB)
+sword.build()
+
+# ---- The shared grounded face; the mask is laid over it after ----
+ground_head(rig)
+
+# ---- The mask: a shell of cloth over the lower face, laid over the finished (grounded) face, from just under the
+# eyes down past the chin, round to behind the cheeks. Built after ground_head, so nothing of the face is moved after
+# it and nothing pokes through: the cloth is an envelope of every vertex of the head under it (the nose's tip
+# included), a little proud, so it's drawn taut from the nose to the cheeks ----
 from mathutils.bvhtree import BVHTree
 neck = rig.matrix_world @ rig.data.bones['head'].head_local
 mw = HEAD.matrix_world
 hv = [mw @ v.co for v in HEAD.data.vertices]
 tree = BVHTree.FromPolygons(hv, [tuple(p.vertices) for p in HEAD.data.polygons])
 AX = V(0, 0.12, 0)  # (the head's axis sits a little behind the neck: the face is shallower than the skull)
-TOP, BOT = neck.z + 0.31, neck.z + 0.0  # (just under the eyes, over the bridge of the nose; and under the chin)
+TOP, BOT = neck.z + warp(V(0, -0.4, 0.31)).z, neck.z + warp(V(0, -0.4, 0.0)).z  # (just under the eyes, over the bridge of the nose; and under the chin)
 def surface(a, z):  # the head's surface at height z, angle a round its axis (0 = the face), and the way out
     d = V(math.sin(a), -math.cos(a), 0)
     c = V(neck.x, neck.y, z) + AX
     hit, nrm, _, _ = tree.ray_cast(c + d * 2.0, -d)
     return (hit if hit is not None else c + d * 0.3), d
-ANG = np.linspace(math.radians(-118), math.radians(118), 15)
-ZS = np.linspace(TOP, BOT, 6)
+ANG = np.linspace(math.radians(-118), math.radians(118), 25)
+ZS = np.linspace(TOP, BOT, 9)
+C0 = V(neck.x, neck.y, 0) + AX
+cyl = [(math.atan2((p - C0).x, -(p - C0).y), p.z, (p - C0).to_2d().length) for p in hv]
+dA, dZ = ANG[1] - ANG[0], ZS[0] - ZS[1]
 rows = []
 for i, z in enumerate(ZS):
     row = []
     for a in ANG:
         p, d = surface(a, z)
-        row.append(p + d * 0.04)
+        r = (p - C0).to_2d().length
+        # (across the face, the envelope: no vertex within a grid step of this node, the nose's tip included, may
+        # stand prouder than the cloth; to the sides, where the ears are, it just follows the cheek)
+        if abs(a) < math.radians(55):
+            r = max([r] + [rr for aa, zz, rr in cyl if abs(aa - a) <= dA * 1.02 and abs(zz - z) <= dZ * 1.02])
+        r += 0.03
+        row.append(V(C0.x + d.x * r, C0.y + d.y * r, z))
     rows.append(row)
-# Drawn taut: across the face the cloth spans from the nose's tip to the cheeks (no hugging the nostrils), and it
-# hangs straight down from the chin rather than tucking in to the throat.
-for i in range(len(ZS)):
-    for k in range(1, len(ANG) - 1):
-        rows[i][k] = rows[i][k].lerp((rows[i][k - 1] + rows[i][k + 1]) / 2, 0.35)
+# It hangs straight down from the chin rather than tucking in to the throat.
 for i in range(1, len(ZS)):
     for k in range(len(ANG)):
         up = rows[i - 1][k] - AX - V(neck.x, neck.y, 0); now = rows[i][k] - AX - V(neck.x, neck.y, 0)
@@ -199,47 +245,9 @@ ball(tie, S_MASK, tuple(back + V(0, 0.04, 0)), (0.1, 0.08, 0.08), HB, rings=4, s
 for s in (1, -1):
     blade_geo(tie, S_MASK, tuple(back + V(s * 0.03, 0.06, -0.02)), V(s * 0.35, 0.5, -1), V(1, 0, 0), 0.32, 0.12, t=0.04, bones=HB, bend=V(0, 0.06, 0))
 chin = min((p for p in hv if abs(p.x) < 0.08 and p.z < neck.z + 0.12), key=lambda p: p.y)  # (the front of the chin)
-blade_geo(tie, S_MASK, tuple(V(0, chin.y - 0.04, neck.z + 0.1)), V(0, -0.25, -1), V(1, 0, 0), 0.26, 0.5, t=0.05, bones=HB,
+blade_geo(tie, S_MASK, tuple(V(0, chin.y - 0.04, neck.z + warp(V(0, -0.4, 0.1)).z)), V(0, -0.25, -1), V(1, 0, 0), 0.26, 0.5, t=0.05, bones=HB,
           bend=V(0, 0.08, 0), profile=(1.0, 0.95, 0.75, 0.4, 0.0))
 tie.build()
 
-# ---- Pauldrons: two overlapping lames of hard leather over each shoulder (the upper one on the collar, the lower
-# one capping the arm), dark rims and iron studs: squared and stepped, so they read as armour at a distance ----
-pa = Part('Human_Pauldron_L')
-for c, r, bones in ((V(0.26, 0.0, 1.235), (0.16, 0.19, 0.075), {'chest': 0.35, 'upperarm.l': 0.65}),
-                    (V(0.38, 0.0, 1.18), (0.15, 0.18, 0.08), {'upperarm.l': 1.0})):
-    ball(pa, S_PAULD, tuple(c), r, bones, rings=4, sides=8)
-    tube(pa, S_BRASS, [tuple(c + V(-0.02, -r[1] * 0.97, -0.015)), tuple(c + V(r[0] * 0.7, -r[1] * 0.6, -0.015)), tuple(c + V(r[0] * 0.99, 0, -0.015)),
-                       tuple(c + V(r[0] * 0.7, r[1] * 0.6, -0.015)), tuple(c + V(-0.02, r[1] * 0.97, -0.015))], [0.022] * 5, bones, sides=5)
-    for a in (-0.8, 0.0, 0.8):
-        ball(pa, S_IRON, tuple(c + V(r[0] * 0.35, r[1] * 0.6 * math.sin(a), r[2] * 0.85)), 0.03, bones, rings=3, sides=6)
-pa.build(); pa.build(mirror=True)
-
-# ---- The short sword, in his right hand's weapon slot (+Y along the blade, as the Knight's sword): broad, heavy ----
-sword = Part('Human_Sword')
-WB = {'hand.r': 1.0}
-def hl(x, y, z): return tuple(handslot_mw @ V(x, y, z))
-tube(sword, S_GRIP, [hl(0, -0.2, 0), hl(0, 0.0, 0), hl(0, 0.16, 0)], [0.04, 0.042, 0.04], WB, sides=6)
-ball(sword, S_BRASS, hl(0, -0.25, 0), 0.07, WB, rings=4, sides=6)
-slab(sword, S_BRASS, [hl(-0.2, 0.15, -0.05), hl(0.2, 0.15, -0.05), hl(0.2, 0.15, 0.05), hl(-0.2, 0.15, 0.05),
-                      hl(-0.22, 0.24, -0.05), hl(0.22, 0.24, -0.05), hl(0.22, 0.24, 0.05), hl(-0.22, 0.24, 0.05)], WB)
-T = 0.035
-blade = [(0.24, 0.11), (0.6, 0.12), (0.88, 0.1), (1.02, 0.05), (1.1, 0.0)]
-verts, faces, fuv = [], [], []
-for y, w in blade:  # a diamond section: the edges thin, the spine thick
-    verts += [hl(-w, y, 0), hl(0, y, T), hl(w, y, 0), hl(0, y, -T)]
-for i in range(len(blade) - 1):
-    a, b = i * 4, (i + 1) * 4
-    for k in range(4):
-        k2 = (k + 1) % 4
-        faces.append((a + k, a + k2, b + k2, b + k))
-        fuv.append([swatch_uv(S_IRON, [0, 0.5, 1, 0.5][k], i / 4), swatch_uv(S_IRON, [0, 0.5, 1, 0.5][k2], i / 4),
-                    swatch_uv(S_IRON, [0, 0.5, 1, 0.5][k2], (i + 1) / 4), swatch_uv(S_IRON, [0, 0.5, 1, 0.5][k], (i + 1) / 4)])
-faces.append((0, 3, 2, 1)); fuv.append([swatch_uv(S_IRON, 0.5, 0)] * 4)
-sword.add(verts, faces, fuv, WB)
-sword.build()
-
-# ---- The shared grounded face, last (the mask and its knot are warped with it, so they still fit) ----
-ground_head(rig)
 
 K.export('Human', OUT, 'human')
