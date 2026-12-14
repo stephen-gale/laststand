@@ -286,6 +286,8 @@ const MODELS = {
   centaur: { src: mob('centaur'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // Their caster, the windseer: the Rogue from the waist up on the same horse, a staff with a storm orb (centaur_caster.py).
   centaurcaster: { src: mob('centaur_caster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  // Their brute, the ironhoof: red cap, cuirass, peytral and shin plates and a great warhammer (centaur_mauler.py).
+  centaurbrute: { src: mob('centaur_mauler'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The cave's kobolds: KayKit's Rogue rebuilt in Blender with a rat's head, a candle on it, a tail and a pickaxe,
   // hunched (scripts/blender/kobold.py).
   kobold: { src: mob('kobold'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },

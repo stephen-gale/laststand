@@ -250,12 +250,12 @@ const HAUNTED_TIERS: EnemyType[][][] = [
   [['wraith', 'wraith', 'witch', 'witch'], ['wraith', 'ghost', 'ghost', 'ghost', 'ghost'], ['witch', 'witch', 'witch', 'zombie', 'zombie'], ['ghoul', 'ghoul', 'ghoul', 'ghoul', 'witch'], ['gravewarden', 'gravewarden', 'gravewarden', 'plaguebrewer', 'plaguebrewer']],
 ];
 // The wild plains: wild animals, each kind in its own herd or pack (wild bulls with the woolhorns they graze with), and
-// war bands of centaurs, bigger bands further out, a windseer or two among the later ones. (The quillbacks moved to the savanna, Steve, 2026-12-14.)
+// war bands of centaurs, bigger bands further out, a windseer or two and an ironhoof among the later ones. (The quillbacks moved to the savanna, Steve, 2026-12-14.)
 const PLAINS_TIERS: EnemyType[][][] = [
   [['strider', 'strider', 'strider'], ['fox', 'fox', 'fox', 'fox'], ['wolf', 'wolf', 'wolf'], ['stag', 'stag'], ['centaur', 'centaur']],
   [['strider', 'strider', 'strider', 'strider'], ['bull', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf'], ['stag', 'stag', 'stag'], ['centaur', 'centaur', 'centaurcaster']],
-  [['bull', 'strider', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['bull', 'bull'], ['stag', 'stag', 'stag', 'stag'], ['centaur', 'centaur', 'centaur', 'centaurcaster']],
-  [['bull', 'bull', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['bull', 'bull', 'bull'], ['stag', 'stag', 'stag', 'stag', 'stag'], ['centaur', 'centaur', 'centaur', 'centaurcaster', 'centaurcaster']],
+  [['bull', 'strider', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['bull', 'bull'], ['stag', 'stag', 'stag', 'stag'], ['centaurbrute', 'centaur', 'centaur', 'centaurcaster']],
+  [['bull', 'bull', 'strider', 'strider'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['bull', 'bull', 'bull'], ['stag', 'stag', 'stag', 'stag', 'stag'], ['centaurbrute', 'centaur', 'centaur', 'centaurbrute', 'centaurcaster', 'centaurcaster']],
 ];
 // The jungle: tribesmen's war parties, Vinefang troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses, and its dinosaurs: herds of plant-eaters
 // that leave you be (parasaurolophus, triceratops, stegosaurus, and apatosaurus further in), velociraptor packs, and

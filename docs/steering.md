@@ -233,7 +233,11 @@
   aside and KayKit's Rogue's put on the same rig, lifted; her atlas swatches copied into the centaur's; a golden staff
   with a storm orb (`centaurcaster_glow`); `lightning` shots. The horse's motion lives in `scripts/blender/centaurkit.py`
   (shared IK keying), so the caster keys Spellcast_Shoot too.
-- Still to do (mobs.csv rows): the archer, the mauler (helmed, heavy red plate, warhammer) and the khan (elite).
+- **The Centaur Ironhoof** (`scripts/blender/centaur_mauler.py`, run on `centaur.blend`): the warhoof's man kept (his
+  axe, thorn band and topknot set aside), a spiked red cap fitted to the grounded head, a cuirass measured round his
+  body, a peytral raycast onto the barrel's chest, plate cuffs on every cannon and a two-handed warhammer built in the
+  handslot's frame; the horse keyed into 2H_Melee_Attack_Chop with centaurkit.
+- Still to do (mobs.csv rows, extras): the archer and the khan (elite).
 
 ## Ogre (2026-12-14)
 - **The Ogre Bruiser and Ogre Twinmage** (`scripts/blender/ogre.py`, one build writing `ogre.glb` and `ogremage.glb`, as the
