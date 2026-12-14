@@ -129,6 +129,7 @@ the band's bottom up to five above it.
   | Witches' Charms | collect | 6 witch charms | the haunted woods' hedge witches | 60% | 260 |
   | Plague Vials | collect | 8 plague vials | the haunted woods' deathless (wardens, plaguebrewers and deathstalkers) | 55% | 260 |
   | Bull Horns | collect | 4 bull horns | the wild plains' bulls | 70% | 260 |
+  | Ridgeback Tusks | collect | 8 boar tusks | the wild plains' ridgeback boars | 55% | 260 |
   | Woolhorn Fleece | collect | 10 fleeces | the wild plains' woolhorns | 55% | 260 |
   | Tribal Masks | collect | 8 tribal masks | the jungle's tribesmen | 55% | 260 |
   | Bright Feathers | collect | 10 bright feathers | the jungle's shrikebills | 60% | 260 |
@@ -161,6 +162,7 @@ the band's bottom up to five above it.
   | The Orcish Threat | slay | slay 10 orcs | the forest's orcs | every kill | 200 |
   | Restless Spirits | slay | lay 10 spirits to rest | the haunted woods' ghosts and wraiths | every kill | 200 |
   | Snuff the Brood | slay | slay 10 whelps | the dragon peaks' whelps | every kill | 200 |
+  | Root Them Out | slay | slay 10 boars | the wild plains' ridgeback boars | every kill | 200 |
   | Thin the Herd | slay | slay 4 bulls | the wild plains' bulls | every kill | 200 |
   | Drums in the Jungle | slay | slay 10 tribesmen | the jungle's tribesmen | every kill | 200 |
   | Clever Girls | slay | slay 12 velociraptors | the jungle's velociraptors | every kill | 200 |
@@ -440,7 +442,7 @@ the band's bottom up to five above it.
   bone pit and the ritual circle.
 - **The wild plains** (open ground): bright grass under a high sun, ringed by oaks, birches and boulders, with the odd
   tree or boulder to walk round, bushes, flowers and grass. Wild animals, each in its own herd or pack: woolhorns
-  (with the bulls that graze among them) and bulls (its stags and foxes are Moonwood's now, its wolves the red canyons'); war bands of centaurs (two at first, up
+  (with the bulls that graze among them), bulls and sounders of ridgeback boars (three at first, up to five further out) (its stags and foxes are Moonwood's now, its wolves the red canyons'); war bands of centaurs (two at first, up
   to four further out, a windseer or two and an ironhoof or two among the later ones). The grassy one of the two (the red canyons the rugged one): its quillbacks moved there. No lights at its ways in: open country.
 - **The pirate cove** (open ground; Quaternius's Pirate Kit): pale sand under a bright tropical sun and a pale sea haze.
   **The sea** runs all along its north edge (a wavy shore 5–9 cells deep, the open sea drawn on to the horizon beyond)
@@ -922,6 +924,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Centaur Warhoof | 240 | 16 | 1 s | 5 | The wild plains': a man's torso on a horse's body, in war bands; rears up as the axe goes back and stamps down as it lands (2.1 m, a wide arc). Quick. Can't be interrupted |
 | Centaur Windseer | 150 | 15 | 1 s | 4 | The centaurs' casters, in the later war bands: pale, blonde, a tall blue plume and a golden staff with a storm orb; keep about 9 m away and hurl bolts of lightning. Hitting it interrupts it |
 | Centaur Ironhoof | 340 | 24 | 1.2 s | 7 | The centaurs' brutes, in the later war bands: a red leather cap with a spike, red plate on the torso, the horse's chest and every leg, and a great two-handed warhammer; rears as it goes up and slams it down (2.3 m, a wide arc). Slow. Can't be interrupted |
+| Ridgeback Boar | 125 | 10 | 0.85 s | 2 | The wild plains': low, heavy-fronted boars with a tall black crest and a great pair of tusks, in sounders of three to five; a dip of the head and a hooking toss of the tusks. Hitting it interrupts it |
 | Woolhorn | 110 | 8 | 0.85 s | 2 | The wild plains': shaggy grazers, in herds. Hitting it interrupts it |
 | Armabee | 90 | 7 | 0.7 s | 2 | The jungle's: armoured bees, quick, in swarms. Hitting it interrupts it |
 | Vinefang Headhunter | 140 | 12 | 0.9 s | 3 | The jungle's trolls: lanky, hunched and tusked, sky-blue with a red crest, in war bands of three to six; a long spear that reaches 2.2 m. Hitting it interrupts it |

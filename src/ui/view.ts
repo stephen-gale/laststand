@@ -156,6 +156,7 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   wyrm: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.6 },
   witch: { idle: 'Idle', run: 'Run', hurt: 'RecieveHit', stun: 'RecieveHit', death: 'Death', runScale: 1.0 },
   hag: { idle: 'Idle', run: 'Run', hurt: 'RecieveHit', stun: 'RecieveHit', death: 'Death', runScale: 0.7 },
+  boar: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.75 },
   bull: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   thunderhoof: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.45 },
   tribal: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.0 },
@@ -563,7 +564,7 @@ export class View {
   reset(s: State) {
     // Each run has its own map: rebuild the world when the seed changes.
     if (s.worldSeed !== this.worldSeed) {
-      this.scene.remove(this.world.group);
+      this.scene.remove(this.world.group); this.world.cover.dispose();
       setTerrain(this.renderer, s.worldSeed, zone(s.worldSeed));
       this.scene.traverse(o => { const m = (o as THREE.Mesh).material; for (const x of Array.isArray(m) ? m : m ? [m] : []) x.needsUpdate = true; }); // (new hills: every shader again; setTerrain does the cached ones)
       this.world = new WorldView(this.scene, s.worldSeed);
