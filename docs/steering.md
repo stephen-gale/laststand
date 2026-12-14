@@ -930,3 +930,17 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   the long ones, rigid on the head. ~8.9k tris, one 512 atlas baked from masks (mask, mask2, detail, AO).
 - Palettes: stag (russet, in game), stag-variant-a (the Shadowhorn's teal-black), -b (silver spirit stag), unwired.
 - Type `stag` kept (Duskhorn Stag, PASSIVE), Moonwood herds in every tier. Extra row: the doe. Sources: models branch mobs/stag.
+
+## Treants (2026-12-14)
+- `scripts/blender/treant.py <KayKit Adventurers dir> <out> stomper|tangler` builds `treant.glb` (Oldbough Stomper) or
+  `treantcaster.glb` (Oldbough Tangler) on elemkit (Barbarian rig, arms widened and stretched 1.45, every clip kept), hunched
+  as the giant. Trunk + arms one metaball mass, each leg its own flaring to the ground with five root claws; the face is a
+  displaced sheet (giant.py's way) with deep sockets, eye balls on `<name>_glow`, a sunk mouth with separate tooth pegs;
+  branches are tongues off the crown and shoulders with ragged metaball leaf clumps plus broad drooping fronds; the tangler
+  adds a swept vine helix round each arm (glowing). One 1024 atlas painted in numpy (bark ridges = fbm stretched along the
+  limb). ~13k / 14k tris (high for a normal mob: trim the leaves first if needed).
+- Attack clips: Unarmed_Melee_Attack_Punch_A (stomper), Spellcast_Shoot with 'hex' green shots (tangler). HEIGHT 3.4.
+- Gloomwood groves in every tier; quests Living Bark + Root and Branch; achievements family 'treants' ('Timber!').
+- Census 31 wiki images (project files treant/census.png); brief at models branch mobs/treant/reference-brief.md.
+  Extra: the ancient protector model (bulky, leafy, ape-like). Colour coats seen: green, gold, grey-blue (Deeprot,
+  Warpwood Guardian), white (Petrified, Withered), orange (Vengeful Ancient): palettes for later.

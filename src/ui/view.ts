@@ -148,6 +148,8 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   silithidwasp: { idle: 'Stinger_Fly', run: 'Stinger_Fly', hurt: 'Stinger_Hit', stun: 'Stinger_Hit', death: 'Stinger_Death', runScale: 1 }, // (always on the wing)
   scorpid: { idle: 'Scorpid_Idle', run: 'Scorpid_Walk', hurt: 'Scorpid_Hit', stun: 'Scorpid_Idle', death: 'Scorpid_Death', runScale: 0.9 },
   spiderlurker: { idle: 'Spider_Idle', run: 'Spider_Walk', hurt: 'Spider_Jump', stun: 'Spider_Idle', death: 'Spider_Death', runScale: 0.85 },
+  treant: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.6 },
+  treantcaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.6 },
   shredder: { idle: 'Idle', run: 'Walking_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
   hobgoblin: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   goblin: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.2 },

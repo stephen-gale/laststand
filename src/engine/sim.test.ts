@@ -1015,7 +1015,7 @@ describe('zones', () => {
         expect(z.camps.flatMap(x => x.enemies).every(e => MOBS[k].includes(e)), k).toBe(true);
       }
       const f = zone(seed);
-      expect(f.camps.flatMap(k => k.enemies).every(e => ['shredder', 'goblin', 'goblincaster', 'wolf', 'hobgoblin', 'woodbandit', 'banditmage', 'ogre', 'ogremage', 'orc', 'orccaster', 'stag', 'fox', 'gnoll', 'gnollmystic', 'gnollbrute', 'foresttroll', 'foresttrollaxe'].includes(e))).toBe(true);
+      expect(f.camps.flatMap(k => k.enemies).every(e => ['treant', 'treantcaster', 'shredder', 'goblin', 'goblincaster', 'wolf', 'hobgoblin', 'woodbandit', 'banditmage', 'ogre', 'ogremage', 'orc', 'orccaster', 'stag', 'fox', 'gnoll', 'gnollmystic', 'gnollbrute', 'foresttroll', 'foresttrollaxe'].includes(e))).toBe(true);
       // Wild beasts keep to their own packs: no wolf, stag or fox in with goblins or bandits.
       for (const k of f.camps) if (k.enemies.some(e => ['shredder', 'goblin', 'goblincaster', 'hobgoblin', 'woodbandit', 'banditmage', 'ogre', 'ogremage', 'gnoll', 'gnollmystic', 'gnollbrute'].includes(e))) expect(k.enemies.some(e => ['wolf', 'stag', 'fox'].includes(e)), k.enemies.join()).toBe(false);
     }
