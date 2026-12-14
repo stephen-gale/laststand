@@ -519,6 +519,19 @@
   Census and brief: `mobs/satyr/reference-brief.md` on the models branch. Extras: felsworn, trickster, betrayer, lord,
   shadowdancer (female).
 
+## Dryads (2026-12-14)
+- **Grovewild Spearmaiden** (`dryad`, Throw, a thrown `spear` shot drawn in view.ts) and **Grovewild Thornguard**
+  (`dryadthorn`, 1H stab; the same GLB with `dryad-moss.webp` swapped in by TINTS), from `scripts/blender/dryad.py <kk>
+  <out>`: KayKit's Rogue from the waist up lifted 1.0 onto a fawn's body on new bones (`barrel`, `leg_{fl,fr,hl,hr}_{0,1,2}`,
+  `tail_0/1`, the centaur's layout, motion keyed by `scripts/blender/centaurkit.py` into Idle, Running_A, Throw,
+  1H_Melee_Attack_Stab, Hit_A, Death_A). Slim body and shared head first, then her parts fitted to the measured head and
+  body: elf ears, curly moss locks (tubes winding round a sagging line), leaves and a flower in her hair, a leaf bra
+  and leaf pauldrons, vine armlets, a fur ruff and white tuft over the join, chestnut hide with fawn spots, woven pink
+  shin wraps, square gold cuffs, cloven hooves, a spear with a gold leaf blade. Her belt and straps are painted as skin
+  (cut away, they leave a gap at the waist). About 11k triangles. In CHARACTERS (head shrunk in game), HEIGHT 2.5.
+  Glades in every Moonwood tier; Moonpetal Blooms and Thorns in the Glade quests; Glade Breaker achievements. Census
+  and brief: `mobs/dryad/reference-brief.md` on the models branch. Extra: grove tender.
+
 ## Carrion birds (2026-12-14)
 - **Sandscour Vulture** and **Sunscorch Roc** (both the desert's) are one model, `scripts/blender/vulture.py`: new
   geometry on a rig of its own (root, hips, chest, three neck bones, head and jaw, two tail bones, thigh/shin/tarsus/toes
@@ -552,7 +565,7 @@
 - Game keys: fire → `golemling` (Ember Elemental, 2.3 m, Punch_A), magma → `golem` (Magma Behemoth, 3.0 m, 2H chop),
   earth → `rockelemental` (Cragfist Elemental, the cave, 2.7 m, 2H chop; sandstone, `chip` flattens facets),
   water → `waterelemental` (Brinecrest Elemental, the cove's shallows, 2.5 m, Punch_A; `_lit`, opaque (drawn see-through it vanished in game), the spout's foot weighted to `root`),
-  air → `airelemental` (Sandgale Elemental, the desert, 2.5 m, Punch_A; the wind's streaks are `band`s: lens-section
+  air → `airelemental` (Dustwhirl Elemental, the desert, 2.5 m, Punch_A; the wind's streaks are `band`s: lens-section
   strips laid on helices over the body by raycasts (kept below the arms, which a ray at their height would hit)).
 - Brief and census: `mobs/elemental/reference-brief.md` on the models branch.
 - Rechecked against the census (Steve, 2026-12-14: "air and fire don't look quite right"): the fire's crown is now
@@ -626,6 +639,9 @@
   space), so palettes in PALETTES (tiger, tiger-variant-a white, -b sandy, panther) are all one layout.
 - In game: `tiger` (Thornstripe Tiger, jungle, HEIGHT 1.5). The panther atlas is written as public/models/panther.webp
   (`tints` on the tiger's build entry); a panther type uses it with TINTS `{ from: 'tiger', tex: 'panther' }`.
+- `panther` (Duskclaw Panther, jungle, HEIGHT 1.45): TINTS of `tiger` with panther.webp. Its palette (PALETTES['panther'])
+  was darkened to the census (navy-black coat, blue sheen on top, paws only a little paler, so no sock lines). Brief:
+  models branch mobs/panther/reference-brief.md.
 - Lions, nightsabers: add a palette (or a small script layered on bigcat.blend for manes).
 
 ## Crabs (2026-12-14)
@@ -664,7 +680,7 @@
   `spikeooze` (the cave's old Quaternius blob) stays out of camps. Brief and census: `mobs/ooze/reference-brief.md` on models.
 
 ## Wind serpents (2026-12-14)
-- **Galefang Serpent** and **Elder Skycoil** (both the red canyons') are one model, `scripts/blender/windserpent.py`:
+- **Windfang Serpent** and **Elder Skycoil** (both the red canyons') are one model, `scripts/blender/windserpent.py`:
   new geometry on a rig of its own (root, hips, chest, neck_0-2, head, jaw, tail_0-5 down to the hook, wing1-3 each
   side), using the dragon kit's weighting, baking and keying helpers as the vulture does. The body is ONE tube from the
   tail's tip to the snout (parallel-transported frames, belly to the front), so the head has no seam; brows are grown
@@ -758,3 +774,90 @@
 - White (Raging Moonkin / Winterspring owlbeast) and red-and-black (Hinterlands) atlases `moonkin-variant-a/b` on the
   models branch, unwired (TINTS could). Brief and census: `mobs/moonkin/reference-brief.md` on models. Extras: the
   Winterspring owlbeast (an elite, drawn bigger), Lunaclaw (a named moonkin).
+
+## Plainstriders (2026-12-14)
+- **Tallgrass Strider** (type `strider`, wild plains, neutral: `PASSIVE`): `scripts/blender/strider.py <Velociraptor.blend>
+  <out>` on Quaternius's velociraptor rig (models branch `dinosaurs/Blends/`), its IK legs and six clips kept, its mesh
+  set aside. The bones moved in edit mode (rolls kept with `align_roll`): the neck stood up and long, the arms laid back
+  along the flanks, the legs drawn in with the backward ankle raised; a Jaw bone. Body, neck, thighs, banded legs and
+  toes are one metaball surface (remeshed, smoothed, decimated) skinned with bone-heat weights (only the trunk, neck and
+  leg bones deforming); the head (cranium, deep hooked beak, tall casque) and lower beak fused from ellipsoids, rigid on
+  Head and Jaw. Thick blade feathers (fringe, tail tuft, stub wings, neck mane, quill crest) ride the skin by the nearest
+  body verts' weights. Painted on baked masks (part id one per face, so ids never blend into a third). New `Peck`
+  (impact frame 14 of 24) and `Hit` clips keyed in world pitch. About 10,000 triangles, one 512 px atlas, one material.
+- The game's high camera foreshortens an upright neck: it was lengthened and the head drawn 1.42x to read. HEIGHT 2.3.
+- Palettes `strider-variant-a` (white, dark spots) and `-b` (rose, black casque) on the models branch, unwired. Brief and
+  census: `mobs/strider/reference-brief.md` on models. No role variants in Classic (the rares are skins).
+
+## Harvest golems (2026-12-14)
+- `scripts/blender/harvestgolem.py <KayKit Adventurers dir> <out>` builds both golems: the Barbarian's rig and every
+  clip kept, all his meshes set aside, a new body of gnollkit parts (pot belly and chest in a patched burlap shirt, baggy
+  trousers, a stiff pointed shoulder yoke (`plate()`, also the hat brim), straw tufts, a rope noose, a sack head with a
+  brow and glowing eyes on `harvestgolem_glow`, iron gauntlets with three scythe claws each, iron clogs). ~7.5k tris.
+- Two GLBs from one build, each with its own atlas: `harvestgolem` (Haybound Thresher) and `harvestwatcher` (Haybound
+  Scarewatch, HEIGHT 2.9 vs 2.6). Palettes in PALETTES; harvestgolem-variant-a (reaper yellow) and -b (foe reaper
+  teal) are written for later. Attack clip Dualwield_Melee_Attack_Slice (both claws), walk Walking_A.
+- Wild plains camps, quests Rusted Cogs + Scrap the Scarecrows, achievements family 'golems'. A Westfall-style
+  farmstead landmark would suit them (not built).
+
+## Silithids (2026-12-14)
+- **Sandhive Drone** and **Sandhive Reaver** (`scripts/blender/silithid.py <Spider.glb> <out> drone|reaver`): Quaternius's
+  Easy Enemy spider rig and its five clips kept (renamed `Silithid_*` / `Reaver_*`: Idle, Walk, Attack, Hit (the
+  spider's Jump), Death), its mesh set aside. Leg chains shrunk toward the ground (0.78-0.82) as the scorpid's. The
+  drone's eight legs are leaf-shaped chitin plates (`leaf` in `bugkit.py`: pointed at both ends, spurred past each
+  joint, serrated); the reaver's front pair are re-posed in the rest (posed, then `pose.armature_apply`) so its scythes
+  stand raised, its six other legs thin dark spears under spiked thighs, a humped shell of two wing covers. About
+  16,000-17,000 triangles each (over the normal budget, like the scorpid's 13,400: trim later if it shows).
+- **Sandhive Stinger** (`scripts/blender/silithid_wasp.py <Wasp.glb> <out>`): Quaternius's Easy Enemy wasp rig, turned
+  to face -Y, its three clips kept (`Stinger_Fly/_Attack/_Death`) and `Stinger_Hit` made from the flight's first 12
+  frames with the body thrown back. Four wings on the two wing bones. About 8,700 triangles.
+- Shared helpers `scripts/blender/bugkit.py` (atlas painter with tiger stripes and spots, sweeps, leaves, spikes).
+  Each writes a 1024 px atlas plus a `_glow` eye material and two variant atlases (other hives' colours: copper and
+  plum drones; yellow and copper reavers; crimson and gold stingers) on the models branch, unwired. Sources, renders,
+  brief and census table: `mobs/silithid/` on models. Extras on the mob list: tunneler beetle (Qiraji royalty share
+  it), creeper, grub/scarab swarm. The desert's boss is still the old Sand Reaver (off); a silithid hive lord would suit.
+
+## Chimaeras (2026-12-14)
+- **Cliffwing Chimaera** (`scripts/blender/chimaera.py`): new geometry on a rig of its own (no pack has a winged or
+  two-headed quadruped), using the dragon kit's loft, wing, weighting, baking and keying helpers, as the vulture does.
+  Built as it hovers (the body high, the legs hanging); bones root, hips, chest, `tail_0..5`, and per side `neck0/neck1/
+  head/jaw`, legs and a wing (`wing1/wing2/finger0..3`). Heads built life size and drawn 1.3x about the neck's end (HS).
+  Clips Idle (two slow beats, the heads looking about apart), Fly, Bite (rear back, both heads lunge, the left a beat
+  ahead, impact 55%), Hit, Death (drops onto its belly, legs splayed, tail lifted to lie along the ground).
+  About 17,500 triangles (over the elite budget: trim the trunk and mane rings if it costs), one 512 px atlas painted in
+  numpy (membrane cells by a Voronoi on the wing's position, the ragged edge and holes), `chimaera_glow` eyes. Feralas
+  green and Chillwind blue atlases (`chimaera-variant-a/b`) on the models branch, unwired. Brief and census:
+  `mobs/chimaera/reference-brief.md` on the models branch. Extras: matriarch, chimaerok.
+
+## Lions (2026-12-14)
+
+The wild plains' Sunhide prides. Both forms are the shared big cat (scripts/blender/bigcat.py, the tiger thread's body):
+the Sunhide Huntress is its 'lioness' palette drawn as a tint of the tiger (public/models/lioness.webp); the Sunhide Lion
+is scripts/blender/lion.py, run on bigcat's output: bigcat.blend in the 'lion' palette plus a smooth dark ruff round the
+neck, crown, throat and chest, about 150 chunky pointed locks grown out of it (framing the face, sweeping back, a crest
+along the spine), and a tuft on the tail, all in a second material (lion_mane, a 256 px gradient). Rebuild the lion after
+any change to bigcat.py. Reference census and brief: models branch mobs/lion. Extras: black, white and blue-green coats.
+
+## Serpents and adders (2026-12-14)
+- `scripts/blender/serpent.py <out> serpent|adder`: new geometry on a rig of its own (no pack has a usable snake: the
+  Quaternius snake is a chibi with four body bones and no death clip), with the dragon kit's weighting, baking and
+  keying helpers. One tube from the tail's tip to the snout, its sections framed so the dorsal side stays up (to the back
+  where the body rears); the skull is the same tube (flat crown, jowls, brows swelling out of it; the vertices round
+  each section bunched at 45 and 135 degrees so the brows and lips are crisp), so the face is painted with the body. A
+  hinged jaw with fangs and a forked tongue; own eyes (a glowing ball with a black slit, `<kind>_glow` + `<kind>_pupil`).
+- Rig: root; `body_0..` up from where the body leaves the ground to the skull; `tail_0..` back to the tip, hung off
+  the root (so the body can rear or topple without lifting it); `head`, `jaw`. Weights by distance along the body.
+  Clips keyed in the script: `<Kind>_Idle`, `_Slither`, `_Strike`, `_Hit`, `_Death`.
+- Serpent: the hood is the body's sections widened and flattened (front a little hollow), a ribbon of frill round
+  each edge scalloped between dark spines, a crest of spikes behind the head, fins down the tail. About 14,700
+  triangles (elite range; trim later). HEIGHT 2.6. Adder: king-snake rings, a broad viper's head, a rattle-knobbed
+  tail; about 8,800 triangles; HEIGHT 0.62 (about 3 m long). One 1024 px atlas each.
+- Types: `serpent` (Bogscale Serpent) and `snake` (Bogscale Adder, the Mire Snake's id), swamp only. Palette variants
+  (serpent: Deviate lilac, Razzashi blue-black; adder: emerald boa, white python) are textures on the models branch,
+  unwired. Brief and census: `mobs/serpent/reference-brief.md` on models. Extras: spitting cobra, python.
+
+## Kodos (2026-12-14)
+- `kodo` (Ashback Kodo), red canyons only, PASSIVE (placid until its herd is hit), herds of 2-4 in every tier; the kodo graveyard landmark now prefers a kodo herd. Quests `kodohorns` (Kodo Horns) and `chiefKodos` (The Kodo Herds).
+- Model: scripts/blender/kodo.py on Quaternius's Bull.gltf (models branch animals/glTF), the bear's method: bull mesh set aside, body grown from metaballs round the bones, voxel remesh, bone heat. The body is let down 0.3 and the legs bent back onto their feet (a small CCD solve in the script); the neck dropped and the tail moved down and swung back, all applied as the rest. The skull blobs belong to the body's own metaball family so the head is one skin with the body; jaw, mouth and tongue are rigid on Head. Hide painted from baked Voronoi cells (plates), normal Z (saddle, belly) and noise. Sources and renders: models branch mobs/kodo.
+- Census and brief: mobs/kodo/reference-brief.md. Extras on the list: Kodo (pack) and Kodo (war), and the matriarch/ancient drawn bigger.
+

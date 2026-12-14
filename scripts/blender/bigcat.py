@@ -21,7 +21,7 @@ from mathutils import Vector, Matrix, Quaternion
 from mathutils.bvhtree import BVHTree
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
-SRC, OUT = args[0], args[1]
+SRC, OUT = args[0], os.path.abspath(args[1])  # (absolute: the atlas is loaded relative to the saved .blend otherwise)
 STAGE = os.environ.get('STAGE', 'all')
 os.makedirs(OUT, exist_ok=True)
 R = random.Random(7)
@@ -457,9 +457,18 @@ PALETTES = {
                   claw=rgb(50, 46, 46), claw_tip=rgb(214, 210, 204)),
     # The panther (Stranglethorn's, for the panther thread): navy blue-black with a blue-violet sheen over the back,
     # shoulders and top of the head, paler blue-grey paws and muzzle, no stripes, yellow-green eyes, pale fangs and claws.
-    'panther': dict(back=rgb(60, 74, 112), coat=rgb(27, 32, 51), pale=rgb(40, 46, 70), white=rgb(75, 88, 120),
+    'panther': dict(back=rgb(56, 70, 112), coat=rgb(17, 20, 34), pale=rgb(28, 33, 52), white=rgb(48, 58, 88),
                   stripe=rgb(14, 16, 26), stripes=0.0, stripe_on_white=0.0, eye=rgb(200, 224, 64), nose=rgb(36, 38, 56),
                   claw=rgb(150, 170, 200), claw_tip=rgb(232, 240, 250), sheen=True),
+    # The lions (for the lion thread, scripts/blender/lion.py): the maned lion's golden coat, a browner back, cream
+    # belly, muzzle and paws, amber eyes; and the lioness (Savannah Huntress, the mountain lions) a little paler and
+    # tawnier with a darker brown back. No stripes.
+    'lion': dict(back=rgb(170, 96, 30), coat=rgb(226, 150, 50), pale=rgb(242, 196, 116), white=rgb(248, 236, 210),
+                  stripe=rgb(70, 40, 20), stripes=0.0, stripe_on_white=0.0, eye=rgb(236, 184, 52), nose=rgb(150, 84, 72),
+                  claw=rgb(70, 58, 50), claw_tip=rgb(226, 222, 210)),
+    'lioness': dict(back=rgb(150, 82, 34), coat=rgb(220, 140, 58), pale=rgb(240, 194, 128), white=rgb(248, 238, 218),
+                  stripe=rgb(70, 40, 20), stripes=0.0, stripe_on_white=0.0, eye=rgb(236, 190, 64), nose=rgb(176, 100, 92),
+                  claw=rgb(70, 58, 50), claw_tip=rgb(226, 222, 210)),
 }
 COMMON = dict(fang=rgb(236, 238, 232), fang_root=rgb(200, 190, 160), gum=rgb(96, 22, 30), pupil=rgb(10, 12, 8))
 def paint(Pl):

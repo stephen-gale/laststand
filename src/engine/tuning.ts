@@ -185,17 +185,17 @@ export const RAGE_ABILITIES: RageAbility[] = ['thunderclap'];
  * level meant for its run level (your level's power keeps pace with the run levels: talents.ts levelPower); one- and
  * two-hit kills are for going back to lower runs. The Chieftain and his guards have twice their old health, and the
  * big hits (Charge, Overpower, Thunderclap, Whirlwind, shrine lightning) were raised to match. */
-export type EnemyType = 'pterrordax' | 'ragewing' | 'nightwing' | 'windserpent' | 'skycoil' | 'deathstalker' | 'vulture' | 'roc' | 'goblincaster' | 'gravewarden' | 'plaguebrewer' | 'goblin' | 'minion' | 'brute' | 'chieftain' | 'archer' | 'skelmage' | 'guard' | 'wolf' | 'hobgoblin' | 'rat' | 'spider' | 'spiderlurker' | 'wasp' | 'snake' | 'frog' | 'zombie' | 'bandit' | 'thornhulk' | 'prickling' | 'woodbandit' | 'banditmage' | 'ogre' | 'ogremage' | 'bat'
+export type EnemyType = 'pterrordax' | 'ragewing' | 'chimaera' | 'nightwing' | 'windserpent' | 'skycoil' | 'deathstalker' | 'vulture' | 'roc' | 'goblincaster' | 'gravewarden' | 'plaguebrewer' | 'goblin' | 'minion' | 'brute' | 'chieftain' | 'archer' | 'skelmage' | 'guard' | 'wolf' | 'hobgoblin' | 'rat' | 'spider' | 'spiderlurker' | 'wasp' | 'snake' | 'frog' | 'zombie' | 'bandit' | 'thornhulk' | 'prickling' | 'woodbandit' | 'banditmage' | 'ogre' | 'ogremage' | 'bat'
   | 'snowling' | 'canyonwolf' | 'boar' | 'raider' | 'yeti' | 'sporeking' | 'lich' | 'bogtyrant' | 'sandreaver' | 'rimefiend'
   | 'orc' | 'stag' | 'fox' | 'raptor' | 'ooze' | 'spikeooze' | 'tarooze' | 'mushnub' | 'mushbrute' | 'mirefin' | 'ghost' | 'wraith'
   | 'whelp' | 'drake' | 'golemling' | 'golem' | 'witch' | 'bull' | 'strider' | 'armabee' | 'tribal' | 'monkroose' | 'birb' | 'wyrm' | 'hag' | 'thunderhoof' | 'witchdoctor'
   | 'harpy' | 'drakonid' | 'ironguard' | 'firebinder' | 'velociraptor' | 'trex' | 'triceratops' | 'stegosaurus' | 'parasaurolophus' | 'apatosaurus' | 'corsair' | 'finback' | 'jawbrute' | 'drowned' | 'gunner' | 'tentacle' | 'redgale' | 'naga' | 'kobold' | 'murloc' | 'tideseer' | 'nagacaster' | 'rockcaller' | 'quilboar' | 'earthcaller' | 'harpycaster' | 'drakonidcaster' | 'gnoll' | 'gnollmystic' | 'gnollbrute' | 'gnome' | 'sparkwright' | 'radguard' | 'ghoul' | 'orccaster' | 'centaur' | 'nightelf' | 'nightelfdruid' | 'centaurcaster' | 'centaurbrute'
-  | 'troll' | 'trollaxe' | 'trollhexer' | 'foresttroll' | 'foresttrollaxe' | 'sandtroll' | 'sandtrollhexer' | 'matriarch' | 'nightwarden' | 'tauren' | 'taurencaster' | 'furbolg' | 'furbolgshaman' | 'bear' | 'gryphon' | 'tiger' | 'hippogryph' | 'worg' | 'worgen' | 'worgencaster' | 'scorpid' | 'crab' | 'turtle' | 'makrura' | 'makrurabrute' | 'crocolisk' | 'basilisk' | 'airelemental' | 'waterelemental' | 'rockelemental' | 'satyr' | 'satyrcaster' | 'satyrrogue' | 'moonkin' | 'moonkincaster';
+  | 'harvestgolem' | 'harvestwatcher' | 'troll' | 'trollaxe' | 'trollhexer' | 'foresttroll' | 'foresttrollaxe' | 'sandtroll' | 'sandtrollhexer' | 'matriarch' | 'nightwarden' | 'tauren' | 'taurencaster' | 'furbolg' | 'furbolgshaman' | 'bear' | 'lion' | 'lioness' | 'gryphon' | 'tiger' | 'hippogryph' | 'worg' | 'worgen' | 'worgencaster' | 'scorpid' | 'serpent' | 'silithid' | 'silithidreaver' | 'silithidwasp' | 'crab' | 'turtle' | 'makrura' | 'makrurabrute' | 'crocolisk' | 'basilisk' | 'kodo' | 'airelemental' | 'waterelemental' | 'rockelemental' | 'satyr' | 'satyrcaster' | 'satyrrogue' | 'dryad' | 'dryadthorn' | 'moonkin' | 'moonkincaster' | 'panther';
 
-/** Wild animals that leave you be until you attack them (or one of their camp): foxes, stags and woolhorns, and the
+/** Wild animals that leave you be until you attack them (or one of their camp): foxes, stags and tallgrass striders, and the
  *  jungle's plant-eating dinosaurs. The others (wolves, bulls, raptors, the devilsaur and the rest) come for you as
  *  soon as they notice you. */
-export const PASSIVE: EnemyType[] = ['fox', 'stag', 'strider', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'];
+export const PASSIVE: EnemyType[] = ['kodo', 'fox', 'stag', 'strider', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'];
 
 export interface EnemyDef {
   hp: number; radius: number; speed: number;
@@ -211,7 +211,7 @@ export interface EnemyDef {
    *  pushed; you go to it. */
   rooted?: boolean;
   /** Ranged enemies keep their distance and shoot: a projectile of this kind, speed (m/s) and preferred range (m). */
-  ranged?: { shot: 'bolt' | 'fireball' | 'waterbolt' | 'rock' | 'lightning' | 'axe' | 'hex' | 'shadow' | 'moonfire'; speed: number; range: number };
+  ranged?: { shot: 'spear' | 'bolt' | 'fireball' | 'waterbolt' | 'rock' | 'lightning' | 'axe' | 'hex' | 'shadow' | 'moonfire'; speed: number; range: number };
 }
 
 export const ENEMIES: Record<EnemyType, EnemyDef> = {
@@ -238,7 +238,11 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // stop it).
   frog: { hp: 70, radius: 0.5, speed: 3.6, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.1, reach: 1.3, damage: 6, arc: 1.4, poise: false, knockScale: 1.3, spawn: 0.5, hurt: 0.3, clipAttack: 'Frog_Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   wasp: { hp: 50, radius: 0.45, speed: 4.8, windup: 0.55, active: 0.08, recover: 0.45, cooldown: 0.9, reach: 1.3, damage: 5, arc: 1.4, poise: false, knockScale: 1.6, spawn: 0.5, hurt: 0.25, clipAttack: 'Wasp_Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
-  snake: { hp: 140, radius: 0.55, speed: 3.2, windup: 0.95, active: 0.1, recover: 0.6, cooldown: 1.3, reach: 1.9, damage: 13, arc: 1.0, poise: false, knockScale: 0.9, spawn: 0.5, hurt: 0.3, clipAttack: 'Snake_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
+  // The snake is the Bogscale Adder (scripts/blender/serpent.py adder): a big banded ground snake, the front raised to
+  // strike. The Bogscale Serpent beside it is the rearing hooded serpent of Wailing Caverns and Zul'Gurub (serpent.py
+  // serpent): slow, tough and tall; it draws its hood back and strikes down over a long reach. Can't be interrupted.
+  serpent: { hp: 250, radius: 0.6, speed: 2.9, windup: 1.0, active: 0.1, recover: 0.7, cooldown: 1.5, reach: 2.3, damage: 17, arc: 1.1, poise: true, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: 'Serpent_Strike', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
+  snake: { hp: 140, radius: 0.55, speed: 3.2, windup: 0.95, active: 0.1, recover: 0.6, cooldown: 1.3, reach: 1.9, damage: 13, arc: 1.0, poise: false, knockScale: 0.9, spawn: 0.5, hurt: 0.3, clipAttack: 'Adder_Strike', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   // The crypt's zombies (Mouldering Dead): slow and sturdy, both fists brought down overhead, a swing you can see
   // coming. A hit interrupts it.
   zombie: { hp: 150, radius: 0.45, speed: 2.2, windup: 1.0, active: 0.08, recover: 0.6, cooldown: 1.4, reach: 1.4, damage: 11, arc: 1.4, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.95 },
@@ -253,7 +257,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // hovering, then a swoop that rakes with the talons (a readable rear-up first); a hit knocks one out of it. Further
   // in, the rocs: the same bird twice the size in red, a heavier rake that can't be interrupted.
   // The red canyons' wind serpents (scripts/blender/windserpent.py: a rig of their own, always on the wing): the
-  // Galefang Serpent, in twos and threes, hanging upright in the air on its wings, rearing back and striking in with a
+  // Windfang Serpent, in twos and threes, hanging upright in the air on its wings, rearing back and striking in with a
   // bite; further in, the Elder Skycoil, the same serpent half as big again in lilac and white, keeping back and
   // breathing lightning (the old world's wind serpents' Lightning Breath).
   windserpent: { hp: 120, radius: 0.55, speed: 3.9, windup: 0.8, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 1.7, damage: 10, arc: 1.2, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
@@ -266,6 +270,9 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   ragewing: { hp: 300, radius: 0.8, speed: 4.0, windup: 0.95, active: 0.1, recover: 0.65, cooldown: 1.5, reach: 2.2, damage: 18, arc: 1.4, poise: true, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.0, clipImpact: 0.5, clipTo: 1.0 },
   vulture: { hp: 90, radius: 0.5, speed: 4.2, windup: 0.75, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 1.6, damage: 8, arc: 1.5, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.3, clipAttack: 'Rake', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
   roc: { hp: 280, radius: 0.75, speed: 3.6, windup: 1.0, active: 0.1, recover: 0.7, cooldown: 1.6, reach: 2.1, damage: 17, arc: 1.6, poise: true, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: 'Rake', clipFrom: 0.0, clipImpact: 0.55, clipTo: 1.0 },
+  // The red canyons' chimaeras (scripts/blender/chimaera.py: their own rig, always on the wing): two-headed, hovering on
+  // broad gold wings; they rear back and lunge, both heads snapping (the left a beat ahead). Big and heavy: can't be interrupted.
+  chimaera: { hp: 320, radius: 0.8, speed: 3.6, windup: 1.0, active: 0.1, recover: 0.7, cooldown: 1.6, reach: 2.4, damage: 18, arc: 1.7, poise: true, knockScale: 0.4, spawn: 0.6, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.0, clipImpact: 0.55, clipTo: 1.0 },
   thornhulk: { hp: 330, radius: 0.65, speed: 2.2, windup: 1.2, active: 0.1, recover: 0.8, cooldown: 1.7, reach: 1.9, damage: 20, arc: 1.4, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: 'Punch', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   spider: { hp: 200, radius: 0.55, speed: 3.4, windup: 1.0, active: 0.1, recover: 0.7, cooldown: 1.4, reach: 1.6, damage: 14, arc: 1.2, poise: true, knockScale: 0.6, spawn: 0.6, hurt: 0.25, clipAttack: 'Spider_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   // The forest's Redmask Cutthroats (the desert's bandits in red masks and brown leather: quick blades, in gangs), and ogres (worth two goblin bruisers:
@@ -311,7 +318,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // fire elementals (type ids kept from the cinder golems they replaced, 2026-12-14: 'golemling' the Ember Elemental, a
   // brute of living flame in threes, 'golem' the Magma Behemoth, floating basalt and lava, slow and very hard to stop). The haunted
   // woods': witches (keep back and hurl fire). The wild plains': bulls (a heavy charge that can't be stopped) and
-  // woolhorns (shaggy grazers, in herds). The jungle's: tribesmen (spears, in war parties), birbs (quick, fragile
+  // tallgrass striders (plainstriders: big flightless birds on long legs, in flocks; they leave you be, then peck). The jungle's: tribesmen (spears, in war parties), birbs (quick, fragile
   // pecking birds), armabees (armoured bees) and monkrooses (the heavy: a big, wide swipe).
   whelp: { hp: 85, radius: 0.45, speed: 3.2, windup: 0.95, active: 0.05, recover: 0.6, cooldown: 2.0, reach: 1.2, damage: 11, arc: 1, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.35, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0, ranged: { shot: 'fireball', speed: 9, range: 8 } },
   // The dragon peaks' harpies (the first mob built in Blender, scripts/blender/harpy.py): quick, in flocks, a wide
@@ -377,6 +384,10 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // Scorpids (scripts/blender/scorpid.py, a new body on Quaternius's spider rig, a tail of new bones): the desert's
   // Sandsting Scorpid, as the scorpids of Classic Tanaris, Durotar and Silithus. Wide, low and tough; the claws snap
   // and the sting whips over its head (a long reach). Can't be interrupted.
+  // Kodos (scripts/blender/kodo.py, a new smooth body on Quaternius's bull rig and its clips): the red canyons' Ashback
+  // Kodo, as the kodos of Classic's Barrens and Desolace: huge, slow and placid (they leave you be until one of the herd
+  // is hit), then a lowered head and a heavy swing of the horns (a long reach). Hard to knock about; can't be interrupted.
+  kodo: { hp: 360, radius: 1.3, speed: 3.2, windup: 1.05, active: 0.1, recover: 0.8, cooldown: 1.6, reach: 2.6, damage: 18, arc: 1.4, poise: true, knockScale: 0.3, spawn: 0.7, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
   // Basilisks (scripts/blender/basilisk.py, a new six-legged body on Quaternius's spider rig, new neck, jaw and tail
   // bones): the red canyons' Crystalback Basilisk, as the basilisks of Classic's Badlands, Blasted Lands and Desolace.
   // Slow and armoured; rears back and snaps its jaws shut in a lunge. Can't be interrupted.
@@ -389,6 +400,13 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // the crawlers of Classic Westfall, Darkshore and Durotar. Tall on spindly legs, a big crusher claw and a long
   // cutter; the claws snap down together. Can't be interrupted.
   crab: { hp: 190, radius: 0.5, speed: 3.5, windup: 0.9, active: 0.1, recover: 0.65, cooldown: 1.35, reach: 1.6, damage: 13, arc: 1.2, poise: true, knockScale: 0.6, spawn: 0.6, hurt: 0.25, clipAttack: 'Crab_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
+  // Silithids (scripts/blender/silithid.py on Quaternius's spider rig, silithid_wasp.py on his wasp rig): the desert's
+  // Sandhive, as the hives of Classic Silithus, Tanaris and Un'Goro. Drones swarm in threes and fours (eight bladed legs,
+  // quick, easily knocked about); a reaver leads the bigger swarms (great scythes raised, a slow, wide double cut that can't
+  // be interrupted); stingers hover over them and dart in with the sting.
+  silithid: { hp: 150, radius: 0.6, speed: 3.9, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.7, damage: 11, arc: 1.4, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.3, clipAttack: 'Silithid_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
+  silithidreaver: { hp: 320, radius: 0.75, speed: 3.4, windup: 1.05, active: 0.1, recover: 0.75, cooldown: 1.5, reach: 2.1, damage: 19, arc: 1.7, poise: true, knockScale: 0.4, spawn: 0.6, hurt: 0.25, clipAttack: 'Reaver_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
+  silithidwasp: { hp: 85, radius: 0.5, speed: 4.4, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.1, reach: 1.6, damage: 8, arc: 1.3, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.3, clipAttack: 'Stinger_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   scorpid: { hp: 230, radius: 0.55, speed: 3.6, windup: 0.95, active: 0.1, recover: 0.7, cooldown: 1.4, reach: 1.6, damage: 15, arc: 1.3, poise: true, knockScale: 0.55, spawn: 0.6, hurt: 0.25, clipAttack: 'Scorpid_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   // Worgs (scripts/blender/worg.py, a new body on Quaternius's wolf rig): the haunted woods' Shadowmaw Worg, as Classic
   // Silverpine's and Duskwood's worgs: a wolf grown huge and savage, a great black mane; quick, in packs, a lunging bite.
@@ -404,12 +422,24 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // Duskplume Hippogryph, as Classic Ashenvale's, Feralas's and Azshara's: a raptor's front on a stag's hindquarters, in
   // flocks of two and three. Big and strong: a stabbing peck of the hooked beak. Hitting it interrupts it.
   hippogryph: { hp: 230, radius: 0.85, speed: 4.4, windup: 0.9, active: 0.08, recover: 0.6, cooldown: 1.4, reach: 2.1, damage: 15, arc: 1.6, poise: false, knockScale: 0.6, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  // Harvest golems (scripts/blender/harvestgolem.py, a new scarecrow-dressed iron body on the Barbarian's rig): the wild
+  // plains' rogue farm machines, as Classic Westfall's. Slow and heavy, a wide two-claw slash. The Scarewatch is the bigger, tougher one.
+  harvestgolem: { hp: 220, radius: 0.7, speed: 2.6, windup: 0.95, active: 0.08, recover: 0.7, cooldown: 1.7, reach: 1.9, damage: 15, arc: 2.0, poise: false, knockScale: 0.5, spawn: 0.6, hurt: 0.3, clipAttack: 'Dualwield_Melee_Attack_Slice', clipFrom: 0.1, clipImpact: 0.45, clipTo: 0.9 },
+  harvestwatcher: { hp: 320, radius: 0.8, speed: 2.5, windup: 1.05, active: 0.08, recover: 0.75, cooldown: 1.9, reach: 2.1, damage: 20, arc: 2.0, poise: true, knockScale: 0.35, spawn: 0.6, hurt: 0.28, clipAttack: 'Dualwield_Melee_Attack_Slice', clipFrom: 0.1, clipImpact: 0.45, clipTo: 0.9 },
+  // Lions (the shared big cat, scripts/blender/bigcat.py; the mane by scripts/blender/lion.py): the wild plains' Sunhide
+  // prides, as Classic's Barrens and Mulgore lions: the maned Sunhide Lion, heavier, and the lean Sunhide Huntress, quicker;
+  // both a pouncing bite.
+  lion: { hp: 210, radius: 0.65, speed: 4.6, windup: 0.8, active: 0.08, recover: 0.55, cooldown: 1.25, reach: 1.8, damage: 14, arc: 1.5, poise: false, knockScale: 0.75, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
+  lioness: { hp: 160, radius: 0.55, speed: 5.0, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.15, reach: 1.75, damage: 11, arc: 1.5, poise: false, knockScale: 0.85, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   tiger: { hp: 190, radius: 0.6, speed: 4.8, windup: 0.75, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.8, damage: 13, arc: 1.5, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   // Gryphons (scripts/blender/gryphon.py, a rig and body of its own: no pack has a winged quadruped): the wild plains'
   // Wildcrest Gryphon, in the highlands as the Hinterlands' Razorbeaks. It rears up, wings high, and lunges with beak
   // and talons. Big and strong; can't be interrupted.
   gryphon: { hp: 280, radius: 0.75, speed: 4.4, windup: 0.95, active: 0.1, recover: 0.65, cooldown: 1.45, reach: 2.0, damage: 17, arc: 1.6, poise: true, knockScale: 0.5, spawn: 0.6, hurt: 0.3, clipAttack: 'Strike', clipFrom: 0.0, clipImpact: 0.55, clipTo: 1.0 },
   bear: { hp: 260, radius: 0.7, speed: 4.2, windup: 0.85, active: 0.08, recover: 0.6, cooldown: 1.3, reach: 1.8, damage: 16, arc: 1.5, poise: false, knockScale: 0.6, spawn: 0.6, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
+  // Panthers (the big-cat body of scripts/blender/bigcat.py, its panther atlas): the jungle's Duskclaw Panther, as
+  // Stranglethorn's black panthers. Quick prowlers in pairs and threes: a pouncing bite and swipe.
+  panther: { hp: 150, radius: 0.55, speed: 5.0, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.1, reach: 1.6, damage: 10, arc: 1.4, poise: false, knockScale: 1.0, spawn: 0.5, hurt: 0.3, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   // Snapjaws (scripts/blender/turtle.py, a new body and a spiked shell on Quaternius's wolf rig): the pirate cove's
   // Shoalback Snapjaw, as the snapjaws of Classic's coasts and oases. Slow, very tough, the shell shrugs off knockback;
   // a lunging snap of the jaws.
@@ -433,6 +463,11 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   moonkincaster: { hp: 150, radius: 0.6, speed: 3.0, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 15, arc: 1, poise: false, knockScale: 0.7, spawn: 0.6, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'moonfire', speed: 9, range: 9 } },
   satyrcaster: { hp: 115, radius: 0.45, speed: 3.3, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 14, arc: 1, poise: false, knockScale: 1.0, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 11, range: 9 } },
   satyrrogue: { hp: 125, radius: 0.42, speed: 3.9, windup: 0.75, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.3, damage: 11, arc: 1.4, poise: false, knockScale: 1.05, spawn: 0.5, hurt: 0.35, clipAttack: 'Dualwield_Melee_Attack_Stab', clipFrom: 0.15, clipImpact: 0.38, clipTo: 0.8 },
+  // Dryads (scripts/blender/dryad.py: KayKit's Rogue from the waist up on a fawn's body of its own): Moonwood's
+  // Grovewild dryads, as Classic Ashenvale's and Maraudon's. The Spearmaiden keeps back and throws spears (as the
+  // Warcraft III dryads); the Thornguard, green as Maraudon's Celebrian dryads, closes in and stabs with hers.
+  dryad: { hp: 120, radius: 0.5, speed: 3.9, windup: 0.9, active: 0.05, recover: 0.6, cooldown: 1.9, reach: 1.2, damage: 13, arc: 1, poise: false, knockScale: 0.9, spawn: 0.5, hurt: 0.35, clipAttack: 'Throw', clipFrom: 0.1, clipImpact: 0.55, clipTo: 0.95, ranged: { shot: 'spear', speed: 12, range: 9 } },
+  dryadthorn: { hp: 150, radius: 0.5, speed: 4.0, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 1.9, damage: 13, arc: 1.1, poise: false, knockScale: 0.9, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Stab', clipFrom: 0.1, clipImpact: 0.45, clipTo: 0.85 },
   furbolg: { hp: 230, radius: 0.55, speed: 3.3, windup: 1.0, active: 0.08, recover: 0.6, cooldown: 1.5, reach: 1.9, damage: 15, arc: 1.6, poise: false, knockScale: 0.6, spawn: 0.6, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   furbolgshaman: { hp: 140, radius: 0.55, speed: 3.0, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 14, arc: 1, poise: false, knockScale: 0.7, spawn: 0.6, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'lightning', speed: 11, range: 9 } },
   nightelfdruid: { hp: 110, radius: 0.45, speed: 3.2, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 14, arc: 1, poise: false, knockScale: 1.0, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'lightning', speed: 11, range: 9 } },
@@ -482,7 +517,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // The pirate cove's Brinecrest Elemental (elemental.py water): a heavy-shouldered body of sea water on a spout, crests
   // breaking off its shoulders and head, clawed hands, gold bracers; in the shallows in twos and threes, a hard punch.
   waterelemental: { hp: 240, radius: 0.65, speed: 3.0, windup: 0.95, active: 0.08, recover: 0.6, cooldown: 1.4, reach: 1.7, damage: 15, arc: 1.5, poise: true, knockScale: 0.5, spawn: 0.5, hurt: 0.3, clipAttack: 'Unarmed_Melee_Attack_Punch_A', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.2 },
-  // The desert's Sandgale Elemental (elemental.py air): a hooded body of dust-laden wind on a vortex, streaks of wind
+  // The desert's Dustwhirl Elemental (elemental.py air): a hooded body of dust-laden wind on a vortex, streaks of wind
   // wound round it, clawed fists in iron bracers; quick, in twos and threes, a hard punch.
   airelemental: { hp: 200, radius: 0.6, speed: 3.6, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 1.7, damage: 13, arc: 1.5, poise: false, knockScale: 0.7, spawn: 0.5, hurt: 0.35, clipAttack: 'Unarmed_Melee_Attack_Punch_A', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.2 },
   golem: { hp: 460, radius: 0.85, speed: 2.0, windup: 1.4, active: 0.12, recover: 0.9, cooldown: 2.0, reach: 2.3, damage: 26, arc: 1.8, poise: true, knockScale: 0.2, spawn: 0.6, hurt: 0.2, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
@@ -491,7 +526,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // The wild plains' boars (scripts/blender/boar.py, on the pack's bull): low, heavy-fronted, a tall black crest; in
   // sounders of three to five. A short dip of the head, then a hooking toss of the tusks.
   boar: { hp: 125, radius: 0.55, speed: 4.2, windup: 0.85, active: 0.08, recover: 0.6, cooldown: 1.3, reach: 1.6, damage: 10, arc: 1.2, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.3, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
-  strider: { hp: 110, radius: 0.5, speed: 3.6, windup: 0.85, active: 0.08, recover: 0.5, cooldown: 1.1, reach: 1.4, damage: 8, arc: 1.4, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.3, clipAttack: 'Headbutt', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  strider: { hp: 115, radius: 0.55, speed: 3.8, windup: 0.85, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 1.6, damage: 9, arc: 1.2, poise: false, knockScale: 1.0, spawn: 0.5, hurt: 0.3, clipAttack: 'Peck', clipFrom: 0, clipImpact: 0.58, clipTo: 1.0 }, // (the neck rears back, then the beak stabs down: frame 14 of 24)
   armabee: { hp: 90, radius: 0.45, speed: 4.2, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.3, damage: 7, arc: 1.4, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.3, clipAttack: 'Headbutt', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   // The trolls (scripts/blender/troll.py): lanky and hunched, tusked, crested; three tribes (the jungle's Vinefang,
   // sky-blue; the forest's Mossjaw, green; the desert's Dustmane, sand-pale) and three roles. Headhunters jab with a
@@ -511,7 +546,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // The newer areas' bosses: the Wyrm (the dragon peaks) the hardest-hitting, a huge, wide bite; the Hag (the haunted
   // woods) keeps her distance and throws fire quickly; Old Thunderhoof (the wild plains) charges in from far off, often;
   // the Witch Doctor (the jungle) quick for his size, a wide sweep.
-  // Captain Redgale (the pirate cove's boss): quick on his feet, a wide cutlass sweep.
+  // Captain Redbrine (the pirate cove's boss): quick on his feet, a wide cutlass sweep.
   redgale: { hp: 1300, radius: 0.9, speed: 3.1, windup: 1.1, active: 0.12, recover: 0.7, cooldown: 1.3, reach: 2.7, damage: 27, arc: 2.2, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: 'Sword', clipFrom: 0.05, clipImpact: 0.42, clipTo: 0.85 },
   wyrm: { hp: 1550, radius: 1.5, speed: 2.4, windup: 1.6, active: 0.12, recover: 1.1, cooldown: 1.8, reach: 4.2, damage: 36, arc: 2.4, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   // The Storm Matriarch (the savanna's boss): the harpies' queen, the stormcaller grown huge; she keeps her distance
@@ -543,13 +578,13 @@ export const CIRCLE_DIST = 2.8;
 
 /** What each enemy is called on screen and in docs/mechanics.md. */
 export const ENEMY_NAMES: Record<EnemyType, string> = {
-  pterrordax: 'Jadecrest Pterrordax', ragewing: 'Frenzied Ragewing', gravewarden: 'Deathless Warden', plaguebrewer: 'Deathless Plaguebrewer', deathstalker: 'Deathless Deathstalker', rat: 'Rat', spider: 'Shadeweb Widow', spiderlurker: 'Thornleg Lurker', wasp: 'Marsh Wasp', snake: 'Mire Snake', frog: 'Bog Frog', zombie: 'Mouldering Dead', bandit: 'Dune Bandit', woodbandit: 'Redmask Cutthroat', banditmage: 'Redmask Firebrand', ogre: 'Ogre Bruiser', ogremage: 'Ogre Twinmage', bat: 'Gloomfang Bat', nightwing: 'Pallid Nightwing', prickling: 'Prickling', thornhulk: 'Thornhulk', vulture: 'Sandscour Vulture', windserpent: 'Galefang Serpent', skycoil: 'Elder Skycoil', roc: 'Sunscorch Roc', goblin: 'Goblin Prospector', minion: 'Skeleton Rattler', brute: 'Skeleton Warrior', chieftain: 'Chieftain', guard: 'Chieftain\'s Guard', wolf: 'Timber Wolf', hobgoblin: 'Goblin Bruiser', goblincaster: 'Goblin Fireslinger', archer: 'Skeleton Archer', skelmage: 'Skeleton Mage',
+  pterrordax: 'Jadecrest Pterrordax', ragewing: 'Frenzied Ragewing', gravewarden: 'Deathless Warden', plaguebrewer: 'Deathless Plaguebrewer', deathstalker: 'Deathless Deathstalker', rat: 'Rat', spider: 'Shadeweb Widow', spiderlurker: 'Thornleg Lurker', wasp: 'Marsh Wasp', snake: 'Bogscale Adder', serpent: 'Bogscale Serpent', frog: 'Bog Frog', zombie: 'Mouldering Dead', bandit: 'Dune Bandit', woodbandit: 'Redmask Cutthroat', banditmage: 'Redmask Firebrand', ogre: 'Ogre Bruiser', ogremage: 'Ogre Twinmage', bat: 'Gloomfang Bat', nightwing: 'Pallid Nightwing', prickling: 'Prickling', thornhulk: 'Thornhulk', vulture: 'Sandscour Vulture', chimaera: 'Cliffwing Chimaera', windserpent: 'Windfang Serpent', skycoil: 'Elder Skycoil', roc: 'Sunscorch Roc', goblin: 'Goblin Prospector', minion: 'Skeleton Rattler', brute: 'Skeleton Warrior', chieftain: 'Chieftain', guard: 'Chieftain\'s Guard', wolf: 'Timber Wolf', hobgoblin: 'Goblin Bruiser', goblincaster: 'Goblin Fireslinger', archer: 'Skeleton Archer', skelmage: 'Skeleton Mage',
   snowling: 'Snowling', canyonwolf: 'Canyon Wolf', boar: 'Ridgeback Boar', raider: 'Frost Raider', yeti: 'Rimehorn Yeti', sporeking: 'The Hollow King', lich: 'The Lich', bogtyrant: 'The Bog Tyrant', sandreaver: 'The Sand Reaver', rimefiend: 'The Rime Fiend',
   orc: 'Orc Grunt', stag: 'Stag', fox: 'Fox', raptor: 'Dune Raptor', ooze: 'Bog Ooze', spikeooze: 'Spiked Ooze', tarooze: 'Tar Ooze', mushnub: 'Mushnub', mushbrute: 'Grown Mushnub', mirefin: 'Mirefin', ghost: 'Ghost', wraith: 'Wraith',
-  whelp: 'Dragon Whelp', drake: 'Drake', golemling: 'Ember Elemental', golem: 'Magma Behemoth', rockelemental: 'Cragfist Elemental', waterelemental: 'Brinecrest Elemental', airelemental: 'Sandgale Elemental', witch: 'Hedge Witch', bull: 'Wild Bull', strider: 'Woolhorn', armabee: 'Armabee', tribal: 'Jungle Tribesman', troll: 'Vinefang Headhunter', trollaxe: 'Vinefang Axe Thrower', trollhexer: 'Vinefang Witch Doctor', foresttroll: 'Mossjaw Headhunter', foresttrollaxe: 'Mossjaw Axe Thrower', sandtroll: 'Dustmane Headhunter', sandtrollhexer: 'Dustmane Hexer', monkroose: 'Monkroose', birb: 'Shrikebill',
-  wyrm: 'The Ember Wyrm', hag: 'The Hollow Hag', thunderhoof: 'Old Thunderhoof', witchdoctor: 'The Witch Doctor', nightelf: 'Nightwood Sentinel', nightwarden: 'The Night Warden', nightelfdruid: 'Nightwood Druid', bear: 'Highland Grizzly', gryphon: 'Wildcrest Gryphon', tiger: 'Thornstripe Tiger', hippogryph: 'Duskplume Hippogryph', worg: 'Shadowmaw Worg', worgen: 'Grimhowl Ripper', worgencaster: 'Grimhowl Nightcaller', scorpid: 'Sandsting Scorpid', crab: 'Saltshell Crawler', turtle: 'Shoalback Snapjaw', makrura: 'Reefclaw Pincher', makrurabrute: 'Reefclaw Shellback', crocolisk: 'Mirejaw Crocolisk', basilisk: 'Crystalback Basilisk', furbolg: 'Furbolg Ravager', furbolgshaman: 'Furbolg Totemcaller', satyr: 'Shadehorn Ravager', satyrcaster: 'Shadehorn Hellcaller', satyrrogue: 'Shadehorn Nightstalker', moonkin: 'Moonkin Thrasher', moonkincaster: 'Moonkin Starcaller', harpy: 'Harpy Raider', naga: 'Naga Tidewarden', nagacaster: 'Naga Tidecaller', kobold: 'Kobold Digger', murloc: 'Murloc Shorerunner', tideseer: 'Murloc Tideseer', rockcaller: 'Kobold Rockcaller', quilboar: 'Quillback Tusker', earthcaller: 'Quillback Earthcaller', harpycaster: 'Harpy Stormcaller', drakonid: 'Drakonid Broodguard', drakonidcaster: 'Drakonid Flamecaller', ironguard: 'Embervein Ironguard', firebinder: 'Embervein Firebinder', centaur: 'Centaur Warhoof', centaurcaster: 'Centaur Windseer', centaurbrute: 'Centaur Ironhoof', orccaster: 'Orc Doomcaller', gnoll: 'Gnoll Scavenger', gnome: 'Leper Gnome Scrapper', sparkwright: 'Leper Gnome Sparkwright', radguard: 'Leper Gnome Radguard', gnollmystic: 'Gnoll Spirithowler', gnollbrute: 'Gnoll Mauler', ghoul: 'Gravegnaw Ghoul', matriarch: 'The Storm Matriarch', tauren: 'Blackmane Hornbreaker', taurencaster: 'Blackmane Spiritcaller',
+  whelp: 'Dragon Whelp', drake: 'Drake', golemling: 'Ember Elemental', golem: 'Magma Behemoth', rockelemental: 'Cragfist Elemental', waterelemental: 'Brinecrest Elemental', airelemental: 'Dustwhirl Elemental', witch: 'Hedge Witch', bull: 'Wild Bull', strider: 'Tallgrass Strider', armabee: 'Armabee', tribal: 'Jungle Tribesman', troll: 'Vinefang Headhunter', trollaxe: 'Vinefang Axe Thrower', trollhexer: 'Vinefang Witch Doctor', foresttroll: 'Mossjaw Headhunter', foresttrollaxe: 'Mossjaw Axe Thrower', sandtroll: 'Dustmane Headhunter', sandtrollhexer: 'Dustmane Hexer', monkroose: 'Monkroose', birb: 'Shrikebill',
+  wyrm: 'The Ember Wyrm', hag: 'The Hollow Hag', thunderhoof: 'Old Thunderhoof', witchdoctor: 'The Witch Doctor', nightelf: 'Nightwood Sentinel', nightwarden: 'The Night Warden', nightelfdruid: 'Nightwood Druid', bear: 'Highland Grizzly', kodo: 'Ashback Kodo', lion: 'Sunhide Lion', lioness: 'Sunhide Huntress', panther: 'Duskclaw Panther', gryphon: 'Wildcrest Gryphon', tiger: 'Thornstripe Tiger', harvestgolem: 'Haybound Thresher', harvestwatcher: 'Haybound Scarewatch', hippogryph: 'Duskplume Hippogryph', worg: 'Shadowmaw Worg', worgen: 'Grimhowl Ripper', worgencaster: 'Grimhowl Nightcaller', scorpid: 'Sandsting Scorpid', silithid: 'Sandhive Drone', silithidreaver: 'Sandhive Reaver', silithidwasp: 'Sandhive Stinger', crab: 'Saltshell Crawler', turtle: 'Shoalback Snapjaw', makrura: 'Reefclaw Pincher', makrurabrute: 'Reefclaw Shellback', crocolisk: 'Mirejaw Crocolisk', basilisk: 'Crystalback Basilisk', furbolg: 'Furbolg Ravager', furbolgshaman: 'Furbolg Totemcaller', satyr: 'Shadehorn Ravager', satyrcaster: 'Shadehorn Hellcaller', satyrrogue: 'Shadehorn Nightstalker', dryad: 'Grovewild Spearmaiden', dryadthorn: 'Grovewild Thornguard', moonkin: 'Moonkin Thrasher', moonkincaster: 'Moonkin Starcaller', harpy: 'Harpy Raider', naga: 'Naga Tidewarden', nagacaster: 'Naga Tidecaller', kobold: 'Kobold Digger', murloc: 'Murloc Shorerunner', tideseer: 'Murloc Tideseer', rockcaller: 'Kobold Rockcaller', quilboar: 'Quillback Tusker', earthcaller: 'Quillback Earthcaller', harpycaster: 'Harpy Stormcaller', drakonid: 'Drakonid Broodguard', drakonidcaster: 'Drakonid Flamecaller', ironguard: 'Embervein Ironguard', firebinder: 'Embervein Firebinder', centaur: 'Centaur Warhoof', centaurcaster: 'Centaur Windseer', centaurbrute: 'Centaur Ironhoof', orccaster: 'Orc Doomcaller', gnoll: 'Gnoll Scavenger', gnome: 'Leper Gnome Scrapper', sparkwright: 'Leper Gnome Sparkwright', radguard: 'Leper Gnome Radguard', gnollmystic: 'Gnoll Spirithowler', gnollbrute: 'Gnoll Mauler', ghoul: 'Gravegnaw Ghoul', matriarch: 'The Storm Matriarch', tauren: 'Blackmane Hornbreaker', taurencaster: 'Blackmane Spiritcaller',
   velociraptor: 'Velociraptor', trex: 'Ironhide Devilsaur', triceratops: 'Triceratops', stegosaurus: 'Stegosaurus', parasaurolophus: 'Parasaurolophus', apatosaurus: 'Apatosaurus',
-  corsair: 'Corsair', finback: 'Finback', jawbrute: 'Reef Brute', drowned: 'Drowned Sailor', gunner: 'Headless Gunner', tentacle: 'Sea Tentacle', redgale: 'Captain Redgale' };
+  corsair: 'Corsair', finback: 'Finback', jawbrute: 'Reef Brute', drowned: 'Drowned Sailor', gunner: 'Headless Gunner', tentacle: 'Sea Tentacle', redgale: 'Captain Redbrine' };
 
 /** Where you stand when a boss quest's last kill falls decides who rises: each kind of ground has its own boss, and two
  *  of its toughest as his escort (the forest's Chieftain his old guards). */
@@ -565,7 +600,7 @@ export const isBoss = (t: EnemyType) => Object.values(BOSSES).some(b => b.boss =
 /** How much slower a slowed enemy does everything. */
 export const SLOWED = 0.55;
 /** The enemies with a weapon in hand: they can parry your blows (every enemy can dodge). */
-export const ARMED: EnemyType[] = ['satyrrogue', 'furbolg', 'deathstalker', 'gravewarden', 'nightelf', 'goblin', 'minion', 'brute', 'chieftain', 'guard', 'bandit', 'woodbandit', 'ogre', 'raider', 'hobgoblin', 'sandreaver', 'orc', 'mirefin', 'tribal', 'witchdoctor', 'corsair', 'finback', 'jawbrute', 'drowned', 'redgale', 'naga', 'kobold', 'drakonid', 'ironguard', 'murloc', 'gnoll', 'gnollbrute', 'centaur', 'centaurbrute', 'quilboar', 'tauren', 'troll', 'foresttroll', 'sandtroll', 'gnome', 'radguard'];
+export const ARMED: EnemyType[] = ['dryad', 'dryadthorn', 'satyrrogue', 'furbolg', 'deathstalker', 'gravewarden', 'nightelf', 'goblin', 'minion', 'brute', 'chieftain', 'guard', 'bandit', 'woodbandit', 'ogre', 'raider', 'hobgoblin', 'sandreaver', 'orc', 'mirefin', 'tribal', 'witchdoctor', 'corsair', 'finback', 'jawbrute', 'drowned', 'redgale', 'naga', 'kobold', 'drakonid', 'ironguard', 'murloc', 'gnoll', 'gnollbrute', 'centaur', 'centaurbrute', 'quilboar', 'tauren', 'troll', 'foresttroll', 'sandtroll', 'gnome', 'radguard'];
 
 /** Projectiles: how fast a reflected shot flies back, and how hard it hits. */
 export const SHOT = { reflectSpeed: 20, reflectDamage: 2.5, radius: 0.35, life: 3 };
