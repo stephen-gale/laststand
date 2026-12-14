@@ -1,6 +1,6 @@
 # Naga caster (Naga Tidecaller): reference brief
 
-A role variant of the Naga: its spellcaster. It is built on the Naga's own build (`scripts/blender/naga_caster.py`
+A role variant of the Naga: its spellcaster. Rebuilt 2026-12-14 on the redone Naga (reptile head, hunch). It is built on the Naga's own build (`scripts/blender/naga_caster.py`
 opens `naga.blend`), so the Naga's reference brief (`mobs/naga/reference-brief.md`, written in the Naga redo) covers
 the body. This brief covers what makes the caster distinct.
 
