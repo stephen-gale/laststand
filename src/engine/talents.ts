@@ -216,7 +216,7 @@ export const questLevel = (base: number) => base + MOB.band / 2;
  *  (× the run level's XP) and a reward item (a blue `LOOT.blueChance` of the time). */
 export type QuestId = 'plaguevials' | 'fetishes' | 'bones' | 'moonsilver' | 'chiefElves' | 'bossMoonwood' | 'manes' | 'ears' | 'pelts' | 'tusks' | 'tails' | 'silk' | 'stingers' | 'fangs' | 'hearts' | 'talons' | 'scarves' | 'spines' | 'furs' | 'axes' | 'chiefRaiders' | 'chiefSnakes' | 'chiefBandits' | 'chiefGoblins' | 'chiefWolves' | 'chiefDead' | 'chiefHobs' | 'hides' | 'batwings' | 'chiefOgres' | 'beads' | 'antlers' | 'claws' | 'slime' | 'caps' | 'scales' | 'ectoplasm' | 'chiefOrcs' | 'chiefGhosts' | 'dragonscales' | 'cores' | 'charms' | 'horns' | 'fleece' | 'masks' | 'feathers' | 'plumes' | 'sickles' | 'plates' | 'chiefRaptors' | 'chiefWhelps' | 'chiefBulls' | 'chiefTribe' | 'bossPeaks' | 'bossHaunted' | 'bossPlains' | 'bossJungle'
   | 'chiefHarpies' | 'bossSavanna' | 'doubloons' | 'ink' | 'pearls' | 'candles' | 'cogs' | 'quills' | 'murlocfins' | 'trolltusks' | 'tufts' | 'sigils' | 'ingots' | 'chiefDrowned' | 'bossCove'
-  | 'frogleg' | 'heartwood' | 'frosttufts' | 'icepelts' | 'foxbrush' | 'shells' | 'monkroose' | 'dinohides' | 'fins' | 'chiefYetis' | 'chiefGnomes' | 'chiefCorsairs' | 'chiefNaga' | 'chiefTrolls' | 'chiefRaptorPacks' | 'chiefDwarves' | 'chiefGolems' | 'chiefQuill' | 'chiefTauren' | 'chiefZombies' | 'chiefMurlocs' | 'chiefDeathless' | 'chiefCentaurs' | 'chiefKobolds' | 'chiefGnolls'
+  | 'frogleg' | 'heartwood' | 'frosttufts' | 'icepelts' | 'foxbrush' | 'shells' | 'monkroose' | 'dinohides' | 'fins' | 'chiefYetis' | 'chiefGnomes' | 'chiefCorsairs' | 'chiefNaga' | 'chiefTrolls' | 'chiefRaptorPacks' | 'chiefDwarves' | 'chiefGolems' | 'chiefQuill' | 'chiefTauren' | 'chiefZombies' | 'chiefMurlocs' | 'chiefDeathless' | 'chiefCentaurs' | 'chiefKobolds' | 'chiefGnolls' | 'bowstrings' | 'chiefSkelmages' | 'chiefGhouls' | 'seeds' | 'chiefSentinels' | 'chiefStags'
   | 'bossForest' | 'bossCave' | 'bossCrypt' | 'bossSwamp' | 'bossDesert' | 'bossSnow';
 export interface QuestDef {
   id: QuestId; kind: 'collect' | 'slay' | 'boss'; name: string;
@@ -334,6 +334,13 @@ export const QUESTS: QuestDef[] = [
   { id: 'chiefCentaurs', kind: 'slay', name: 'Hooves of War', item: 'Centaur slain', items: 'Centaurs slain', need: 8, chance: 1, from: ['centaur', 'centaurcaster', 'centaurbrute'], xp: 200 },
   { id: 'chiefKobolds', kind: 'slay', name: 'Snuff the Candles', item: 'Kobold slain', items: 'Kobolds slain', need: 12, chance: 1, from: ['kobold', 'rockcaller'], xp: 200 },
   { id: 'chiefGnolls', kind: 'slay', name: 'Gnolls in the Wood', item: 'Gnoll slain', items: 'Gnolls slain', need: 12, chance: 1, from: ['gnoll', 'gnollmystic', 'gnollbrute'], xp: 200 },
+  // The crypt's and Moonwood's, thin after each kind kept to one zone.
+  { id: 'bowstrings', kind: 'collect', name: 'Cut Their Strings', item: 'Gut bowstring', items: 'Gut bowstrings', need: 8, chance: 0.6, from: ['archer'], xp: 260 },
+  { id: 'chiefSkelmages', kind: 'slay', name: 'Silence the Bonecallers', item: 'Mage slain', items: 'Mages slain', need: 8, chance: 1, from: ['skelmage'], xp: 200 },
+  { id: 'chiefGhouls', kind: 'slay', name: 'Gnawing Hunger', item: 'Ghoul slain', items: 'Ghouls slain', need: 12, chance: 1, from: ['ghoul'], xp: 200 },
+  { id: 'seeds', kind: 'collect', name: 'Moonbloom Seeds', item: 'Moonbloom seed', items: 'Moonbloom seeds', need: 8, chance: 0.6, from: ['nightelfdruid'], xp: 260 },
+  { id: 'chiefSentinels', kind: 'slay', name: 'Shadows of the Sentinels', item: 'Sentinel slain', items: 'Sentinels slain', need: 12, chance: 1, from: ['nightelf'], xp: 200 },
+  { id: 'chiefStags', kind: 'slay', name: 'The Moonlit Hunt', item: 'Stag slain', items: 'Stags slain', need: 6, chance: 1, from: ['stag'], xp: 200 },
 ];
 /** How many of a quest's mobs a map needs before it can be given (× need / chance; under 1 as cleared camps come
  *  back). (The arrow at the screen edge always points to the nearest of them.) */

@@ -144,6 +144,8 @@ the band's bottom up to five above it.
   | Monkroose Tails | collect | 4 striped tails | the jungle's monkrooses | 70% | 260 |
   | Thick Hides | collect | 8 thick hides | the jungle's big dinosaurs (triceratops, parasaurolophus, apatosaurus, stegosaurus, tyrannosaur) | 60% | 260 |
   | Finback Fins | collect | 10 finback fins | the pirate cove's finbacks | 60% | 260 |
+  | Cut Their Strings | collect | 8 gut bowstrings | the crypt's Rattlers (skeleton archers) | 60% | 260 |
+  | Moonbloom Seeds | collect | 8 moonbloom seeds | Moonwood's night elf druids | 60% | 260 |
   | Thin the Rabble | slay | slay 15 goblins | goblin prospectors and fireslingers | every kill | 200 |
   | Wolves at the Door | slay | slay 10 wolves | wolves | every kill | 200 |
   | Lay Them to Rest | slay | slay 12 skeletons | the crypt's skeletons | every kill | 200 |
@@ -177,6 +179,10 @@ the band's bottom up to five above it.
   | Hooves of War | slay | slay 8 centaurs | the wild plains' centaurs | every kill | 200 |
   | Snuff the Candles | slay | slay 12 kobolds | the cave's kobolds | every kill | 200 |
   | Gnolls in the Wood | slay | slay 12 gnolls | Gloomwood's gnolls | every kill | 200 |
+  | Silence the Bonecallers | slay | slay 8 mages | the crypt's skeleton mages | every kill | 200 |
+  | Gnawing Hunger | slay | slay 12 ghouls | the crypt's ghouls | every kill | 200 |
+  | Shadows of the Sentinels | slay | slay 12 sentinels | Moonwood's night elf sentinels | every kill | 200 |
+  | The Moonlit Hunt | slay | slay 6 stags | Moonwood's stags | every kill | 200 |
   | The Chieftain | boss | defeat him in his lair | the forest's ruins | — | 320 |
   | The Hollow King | boss | defeat him in his lair | the cave's far chunk | — | 320 |
   | The Lich | boss | defeat him in his lair | the crypt's far chunk | — | 320 |
