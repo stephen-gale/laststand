@@ -48,7 +48,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'gnolls', name: 'Pack Breaker', plural: 'gnolls', types: ['gnoll', 'gnollmystic', 'gnollbrute'] },
   { id: 'dwarves', name: 'Forge Breaker', plural: 'Embervein dwarves', types: ['ironguard', 'firebinder'] },
   { id: 'trolls', name: 'Troll Hunter', plural: 'trolls', types: ['troll', 'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'sandtroll', 'sandtrollhexer'] },
-  { id: 'dinosaurs', name: 'Extinction Event', plural: 'dinosaurs', types: ['velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'] },
+  { id: 'dinosaurs', name: 'Extinction Event', plural: 'dinosaurs', types: ['velociraptor', 'trex', 'pterrordax', 'ragewing', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'] },
 ];
 export const BOSS_TYPES = [...new Set(Object.values(BOSSES).map(b => b.boss))];
 /** Every kind of foe that isn't a boss. */
