@@ -337,8 +337,8 @@
   (`goblin_bruiser.py`): spiked pauldrons, breastplate, collar, spiked mace and buckler; the old `hobgoblin` type keeps
   its id and stats (saves, quests) but is drawn as the bruiser. `gnollkit.open_parent` now takes the rig and material
   names, so any family can layer variants that way.
-- Brief, census (35 wiki images) and sources: `mobs/goblin/` on the models branch. Sapper, tinker, shiv, pirate and
-  the Kezan hobgoblin are extra rows in mobs.csv.
+- Brief, census (35 wiki images) and sources: `mobs/goblin/` on the models branch. Sapper, tinker, shiv and pirate are
+  extra rows in mobs.csv (Steve: no hobgoblins; WoW has no brute goblins).
 
 ## Dwarves: the Embervein (Dark Iron-style) dwarves (2026-12-14)
 - **The Embervein Ironguard and Embervein Firebinder** on the dragon peaks (Blackrock country: lava, golems and dragonkin),
