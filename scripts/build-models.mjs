@@ -51,7 +51,7 @@ const mob = n => `${process.env.MOBS ?? 'mobs'}/${n}/${n}.glb`;
 const dino = n => `${process.env.DINOS ?? 'dinosaurs/glb'}/${n}.glb`;
 const DINO_COLOURS = { LightBrown: [0.55, 0.36, 0.18], Brown: [0.3, 0.15, 0.06], DarkBrown: [0.13, 0.06, 0.025], Black: [0.015, 0.015, 0.015], LightYellow: [0.72, 0.58, 0.3],
   Green: [0.12, 0.22, 0.06], LightGreen: [0.34, 0.48, 0.15], Red: [0.5, 0.06, 0.05], Purple: [0.22, 0.09, 0.24] };
-const DINO_OWN = { trex: { Green: [0.16, 0.2, 0.06] }, apatosaurus: { Material: [0.42, 0.44, 0.3], Brown: [0.2, 0.26, 0.12] } };
+const DINO_OWN = { apatosaurus: { Material: [0.42, 0.44, 0.3], Brown: [0.2, 0.26, 0.12] } };
 // Quaternius's Pirate Kit (CC0), on this repo's `models` branch as pirate_kit/ (self-contained glTF): point PIRATE at it.
 // The pirate cove's crew, the drowned, the tentacles and Captain Redgale (each with the weapon the kit gives them), and
 // its scenery as `pk_*`.
@@ -173,6 +173,8 @@ const MODELS = {
   },
   // The wolves: Quaternius's wolf rebuilt WoW-style (hackles, claws, fangs; scripts/blender/wolf.py); the red canyons'
   // Canyon Wolf is the same model in light brown (TINTS in src/ui/models.ts).
+  // The bear: a new smooth body grown on Quaternius's wolf rig, all its clips kept (scripts/blender/bear.py).
+  bear: { src: mob('bear'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   wolf: { src: mob('wolf'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['wolf-canyon'] },
   // The cave's vermin.
   rat: { src: easy('Rat'), clips: ['Rat_Idle', 'Rat_Run', 'Rat_Attack', 'Rat_Jump', 'Rat_Death'] },
@@ -217,6 +219,10 @@ const MODELS = {
   // red head over a cream ruff, long banded legs; its roc palette (vulture-roc) swapped in for the rocs (TINTS).
   vulture: { src: mob('vulture'), clips: ['Idle', 'Fly', 'Rake', 'Hit', 'Death'], tints: ['vulture-roc'] },
   raptor: { src: mob('raptor'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'], tints: ['raptor-jungle'] },
+  // The jungle's devilsaur (scripts/blender/devilsaur.py): Quaternius's T-rex reared up and rebuilt the old world's
+  // way (a huge sculpted head on a new Jaw bone, bone spikes down the spine, orange with black tiger stripes). Kept
+  // under the trex key the jungle's camps already use.
+  trex: { src: mob('devilsaur'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   ooze: { src: raw('blob__GreenBlob.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
   spikeooze: { src: raw('blob__GreenSpikyBlob.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
   mushnub: { src: raw('blob__Mushnub.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
@@ -340,9 +346,9 @@ const MODELS = {
   harpycaster: { src: mob('harpycaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   nagacaster: { src: mob('nagacaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // The jungle's dinosaurs. They come out of FBX2glTF part metal and near black: matte, and coloured afresh by their
-  // materials' names (each a little its own: an olive tyrannosaur, a purple-frilled triceratops). (The
+  // materials' names (each a little its own: a purple-frilled triceratops). (The
   // apatosaurus's death clip is named the stegosaurus's in the pack: renamed.)
-  ...Object.fromEntries([['trex', 'TRex', 'Trex'], ['triceratops', 'Triceratops'], ['stegosaurus', 'Stegosaurus'], ['parasaurolophus', 'Parasaurolophus'], ['apatosaurus', 'Apatosaurus']]
+  ...Object.fromEntries([['triceratops', 'Triceratops'], ['stegosaurus', 'Stegosaurus'], ['parasaurolophus', 'Parasaurolophus'], ['apatosaurus', 'Apatosaurus']]
     .map(([k, n, file]) => [k, { src: dino(file ?? n), clips: ['Idle', k === 'apatosaurus' ? 'Walk' : 'Run', 'Attack', 'Death'].map(c => `${n}_${c}`), matte: true,
       recolour: { ...DINO_COLOURS, ...DINO_OWN[k] }, rename: k === 'apatosaurus' ? { Stegosaurus_Death: 'Apatosaurus_Death' } : undefined }])),
   // The goblins (scripts/blender/goblin.py, goblin_caster.py, goblin_bruiser.py): KayKit's Barbarian rebuilt in Blender

@@ -102,6 +102,7 @@ export const idleClip = (type: EnemyType) => CLIPS[type].idle;
 const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: string; death: string; spawn?: string; runScale: number }> = {
   archer: { idle: 'Idle_Combat', run: 'Running_C', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 1 },
   skelmage: { idle: 'Idle_Combat', run: 'Running_C', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 1 },
+  bear: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.55 },
   wolf: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   rat: { idle: 'Rat_Idle', run: 'Rat_Run', hurt: 'Rat_Jump', stun: 'Rat_Idle', death: 'Rat_Death', runScale: 0.7 },
   wasp: { idle: 'Wasp_Flying', run: 'Wasp_Flying', hurt: 'Wasp_Flying', stun: 'Wasp_Flying', death: 'Wasp_Death', runScale: 1 },
@@ -210,7 +211,7 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   vulture: { idle: 'Idle', run: 'Fly', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1 }, // (always on the wing: hovering, or leaning into its flight)
   roc: { idle: 'Idle', run: 'Fly', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.8 },
   velociraptor: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.8 }, // (the raptor's model, jungle colours)
-  trex: { idle: 'TRex_Idle', run: 'TRex_Run', hurt: 'TRex_Idle', stun: 'TRex_Idle', death: 'TRex_Death', runScale: 0.7 },
+  trex: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.7 },
   triceratops: { idle: 'Triceratops_Idle', run: 'Triceratops_Run', hurt: 'Triceratops_Idle', stun: 'Triceratops_Idle', death: 'Triceratops_Death', runScale: 0.8 },
   stegosaurus: { idle: 'Stegosaurus_Idle', run: 'Stegosaurus_Run', hurt: 'Stegosaurus_Idle', stun: 'Stegosaurus_Idle', death: 'Stegosaurus_Death', runScale: 0.7 },
   parasaurolophus: { idle: 'Parasaurolophus_Idle', run: 'Parasaurolophus_Run', hurt: 'Parasaurolophus_Idle', stun: 'Parasaurolophus_Idle', death: 'Parasaurolophus_Death', runScale: 0.8 },

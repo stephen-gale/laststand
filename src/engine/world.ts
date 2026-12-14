@@ -220,13 +220,13 @@ const CRYPT_TIERS: EnemyType[][][] = [
   [['brute', 'minion', 'minion', 'archer'], ['ghoul', 'ghoul', 'skelmage', 'skelmage'], ['archer', 'archer', 'archer', 'brute'], ['minion', 'minion', 'minion', 'archer', 'skelmage'], ['ghoul', 'ghoul', 'ghoul', 'ghoul', 'ghoul'], ['brute', 'ghoul', 'ghoul', 'ghoul']],
   [['brute', 'brute', 'skelmage'], ['ghoul', 'ghoul', 'archer', 'skelmage', 'brute'], ['skelmage', 'skelmage', 'archer', 'archer'], ['brute', 'ghoul', 'ghoul', 'ghoul'], ['ghoul', 'ghoul', 'ghoul', 'ghoul', 'ghoul', 'brute']],
 ];
-// The snowfields: snowling swarms, frost raiders' war parties, yetis, and leper gnome gangs (spanner-
-// swinging scrappers, then radguards in rad suits and a sparkwright or two).
+// The snowfields: snowling swarms, frost raiders' war parties, yetis, leper gnome gangs (spanner-
+// swinging scrappers, then radguards in rad suits and a sparkwright or two), and grizzlies in pairs and threes.
 const SNOW_TIERS: EnemyType[][][] = [
-  [['snowling', 'snowling', 'snowling', 'snowling'], ['snowling', 'snowling', 'snowling'], ['raider', 'raider', 'raider'], ['gnome', 'gnome', 'gnome']],
-  [['raider', 'raider', 'raider', 'snowling'], ['raider', 'raider', 'raider', 'raider'], ['yeti', 'snowling', 'snowling', 'snowling'], ['gnome', 'gnome', 'radguard', 'sparkwright']],
-  [['yeti', 'raider', 'raider', 'raider'], ['yeti', 'snowling', 'snowling', 'snowling', 'snowling'], ['snowling', 'snowling', 'snowling', 'snowling', 'snowling', 'yeti'], ['gnome', 'gnome', 'radguard', 'sparkwright', 'sparkwright']],
-  [['yeti', 'yeti', 'raider', 'raider'], ['yeti', 'raider', 'raider', 'raider'], ['raider', 'raider', 'raider', 'raider', 'raider'], ['gnome', 'gnome', 'radguard', 'radguard', 'sparkwright', 'sparkwright']],
+  [['snowling', 'snowling', 'snowling', 'snowling'], ['snowling', 'snowling', 'snowling'], ['raider', 'raider', 'raider'], ['gnome', 'gnome', 'gnome'], ['bear', 'bear']],
+  [['raider', 'raider', 'raider', 'snowling'], ['raider', 'raider', 'raider', 'raider'], ['yeti', 'snowling', 'snowling', 'snowling'], ['gnome', 'gnome', 'radguard', 'sparkwright'], ['bear', 'bear']],
+  [['yeti', 'raider', 'raider', 'raider'], ['yeti', 'snowling', 'snowling', 'snowling', 'snowling'], ['snowling', 'snowling', 'snowling', 'snowling', 'snowling', 'yeti'], ['gnome', 'gnome', 'radguard', 'sparkwright', 'sparkwright'], ['bear', 'bear', 'bear']],
+  [['yeti', 'yeti', 'raider', 'raider'], ['yeti', 'raider', 'raider', 'raider'], ['raider', 'raider', 'raider', 'raider', 'raider'], ['gnome', 'gnome', 'radguard', 'radguard', 'sparkwright', 'sparkwright'], ['bear', 'bear', 'bear']],
 ];
 // The desert: vulture flocks (rocs among them further in), bandit gangs, pricklings among the cacti, thornhulks, and Dustmane troll
 // war parties (headhunters with a hexer or two).
@@ -264,7 +264,7 @@ const PLAINS_TIERS: EnemyType[][][] = [
 ];
 // The jungle: tribesmen's war parties, Vinefang troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses, and its dinosaurs: herds of plant-eaters
 // that leave you be (parasaurolophus, triceratops, stegosaurus, and apatosaurus further in), velociraptor packs, and
-// deep in, tyrannosaurs hunting with them.
+// deep in, devilsaurs hunting with them.
 const JUNGLE_TIERS: EnemyType[][][] = [
   [['tribal', 'tribal', 'tribal'], ['birb', 'birb', 'birb', 'birb'], ['armabee', 'armabee', 'armabee'], ['parasaurolophus', 'parasaurolophus', 'parasaurolophus'], ['velociraptor', 'velociraptor', 'velociraptor'], ['troll', 'troll', 'trollaxe']],
   [['tribal', 'tribal', 'tribal', 'tribal'], ['birb', 'birb', 'birb', 'birb', 'birb'], ['monkroose', 'birb', 'birb'], ['armabee', 'armabee', 'armabee', 'armabee'], ['triceratops', 'triceratops'], ['velociraptor', 'velociraptor', 'velociraptor', 'velociraptor'], ['parasaurolophus', 'parasaurolophus', 'parasaurolophus', 'parasaurolophus'], ['troll', 'troll', 'trollaxe', 'trollhexer']],
