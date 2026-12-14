@@ -465,7 +465,7 @@ function layCave(r: () => number, kind: DungeonKind, box: Box, land: { cx: numbe
  *  and north edges), and its plots: GRAVEYARD_PLOT cells apart, a path along the first row and column of each; what's in
  *  each plot (rows of graves, a lawn, or a vault round a mausoleum) from a hash of where it is, the same for the layout
  *  and its scenery. */
-const GRAVE_MARGIN = { side: 24, north: 16 }, GRAVEYARD_PLOT = 8;
+const GRAVE_MARGIN = { side: 3, north: 3 }, GRAVEYARD_PLOT = 8; // (as big as every other zone, Steve: only a band of yews inside its edge)
 const graveBox = (b: Box) => ({ cx0: b.cx0 + GRAVE_MARGIN.side, cx1: b.cx1 - GRAVE_MARGIN.side, cz0: b.cz0 + GRAVE_MARGIN.north, cz1: b.cz1 });
 function gravePlot(g: { cx0: number; cz0: number }, cx: number, cz: number) {
   const px = Math.floor((cx - g.cx0) / GRAVEYARD_PLOT), pz = Math.floor((cz - g.cz0) / GRAVEYARD_PLOT), ox = cx - g.cx0 - px * GRAVEYARD_PLOT, oz = cz - g.cz0 - pz * GRAVEYARD_PLOT;

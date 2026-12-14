@@ -472,9 +472,9 @@ the band's bottom up to five above it.
   cool blue-green, with **torches** along the walls (warm flames in the cave, ghostly green in the crypt).
 - **The cave** is the goblins' mine gone to the vermin: rock walls, ore, stone and old timber, lanterns on the walls, crates, barrels, chains and the odd anvil; rats (in swarms), Shadeweb Widows (big spiders), bats (in flocks), spiked oozes and mushnubs (with a grown one now and then), kobold diggers in gangs of three to six (rockcallers among the later ones), among rock masses heaped up all over its floor (its goblin crews keep to Gloomwood now). **The crypt** is **a graveyard** (Steve, 2026-12-14: the crypt felt odd so
   big; made a graveyard, and kept apart from the haunted woods' wild dead wood: here everything is laid out and walled;
-  "Graveyard" on the flight list, names such as Mournfield and Greymourn Cemetery). It is **smaller than the other
-  zones**: a walled square 24 cells (96 m) in from the zone's west and east edges and 16 cells (64 m) from its north
-  (256 × 320 m, about 50 camps), a stone wall all round with pillars along it (low on the side facing the camera) and
+  "Graveyard" on the flight list, names such as Mournfield and Greymourn Cemetery). It is **as big as every other
+  zone** (Steve, 2026-12-14: every wild zone the same size; for an hour it was a smaller square): a walled square 3 cells
+  (12 m) in from the zone's west, east and north edges, a stone wall all round with pillars along it (low on the side facing the camera) and
   rows of dark **yews** outside it, then darkness. Inside, **flagstone paths** run in a grid, 8 cells (32 m) apart, a
   ghostly green lamp where they cross; between them, **plots** railed in iron (a gap in the middle of each side): rows
   of **headstones and markers** over their stone-edged mounds (the odd candle), or a **lawn** with a marker, a yew and
