@@ -1,0 +1,313 @@
+# The elementals, built in Blender, headless, on KayKit's Barbarian rig (scripts/blender/elemkit.py does the rig, the
+# part builders, the bake and the export). One script, one function per kind:
+#
+#   fire    the Ember Elemental: a great broad chest of living flame, sunk head with a scowling brow and white-hot eyes
+#           low on the chest, long arms with clawed hands and black-bronze bracers set with a red gem, flames licking up
+#           off the head, shoulders and back, the body tapering into a tail of fire above the ground (the dragon peaks)
+#   magma   the Magma Behemoth: the fire's kin in stone, floating slabs of black basalt veined with lava, a molten band
+#           round each great forearm, a small head with a flame for a crown (the dragon peaks, further in)
+#   earth   the rock elemental (see the brief)
+#   water   the water elemental
+#   air     the air elemental
+# (Reference briefs: mobs/<kind>/reference-brief.md on the models branch.)
+#
+#   python scripts/blender/elemental.py <KayKit Adventurers dir> <out dir> <kind>
+# writes <out>/<glb name>.glb, .blend and _texture.png.
+import bpy, math, sys, os
+import numpy as np
+from mathutils import Vector, Quaternion, Matrix
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import elemkit as K
+from elemkit import V, Part, BODY, FLAME, BRACER, GEM, EYE, ROCK, BAND, CORE, CLAW, rgb, mix, ss, fbm
+
+args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
+KK, OUT, KIND = args[0], args[1], args[2]
+
+SOFT_BONES = ['hips', 'spine', 'chest', 'head', 'upperarm.l', 'lowerarm.l', 'hand.l', 'upperarm.r', 'lowerarm.r', 'hand.r']
+T0 = {'upperarm.l': 0.25, 'upperarm.r': 0.25}  # (the shoulders' mass stays with the chest)
+
+
+def arm(s):
+    side = 'l' if s > 0 else 'r'
+    ua, ue = K.seg(f'upperarm.{side}'); la, le = K.seg(f'lowerarm.{side}'); ha, he = K.seg(f'hand.{side}')
+    return side, ua, la, le, ha, he
+
+
+def bracer(part, s, x0, x1, r, flare=1.18, spikes=5, bone=None):
+    """A heavy cuff round the forearm (the arm runs along X in the rest pose), its upper rim flared into points, a
+    gem set in front."""
+    side = 'l' if s > 0 else 'r'
+    z = K.seg(f'lowerarm.{side}')[0].z
+    o = V((x0 * s, 0, z)); ax = V((s, 0, 0)); L = x1 - x0
+    prof = [(0, r * 0.92), (0, r * 1.06), (L * 0.08, r * 1.12), (L * 0.5, r * 1.08), (L * 0.86, r * 1.14),
+            (L, r * flare), (L, r * flare * 0.9), (L * 0.9, r * 0.92)]
+    def wob(a, j):  # points on the rim toward the hand
+        if j in (5, 6):
+            k = (math.cos(a * spikes) + 1) / 2
+            return 1 + 0.12 * k ** 3
+        return 1.0
+    K.lathe(part, o, ax, prof + [prof[0]], BRACER, bone or f'lowerarm.{side}', sides=20, wob=wob, g=lambda j, k: 1.0 if j in (1, 2, 4, 5) else 0.3)
+    # rivets: a ring of studs round the middle
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        u, w = K.frame(ax)
+        c = o + ax * L * 0.5 + (u * math.cos(a) + w * math.sin(a)) * r * 1.1
+        K.ellipsoid(part, c, (r * 0.09,) * 3, BRACER, bone or f'lowerarm.{side}', seg=6, rings=4, g=1.0)
+    return o + ax * (L * 0.5)
+
+
+def gem(part, c, n, size, bone):
+    """A cut gem: an octahedron, long axis up, facing n."""
+    rot = V((0, 0, 1)).rotation_difference(n)
+    K.ellipsoid(part, c + n * size * 0.3, (size * 0.75, size * 1.1, size * 0.5), GEM, bone, rot=rot @ Quaternion(V((1, 0, 0)), math.pi / 2), seg=4, rings=2, g=0.8)
+
+
+# =====================================================================================================================
+def build_fire():
+    K.load(KK, OUT, 'Ember_Rig')
+    mb, mbo = K.family('fire_body', 0.02)
+    B = K.blob
+    # The chest: broad and top-heavy, a V down to the waist, the head sunk into it, a hump of shoulders behind.
+    B(mb, V((0, 0.03, 1.13)), 0.34, 1.55, 0.82, 0.78)
+    B(mb, V((0, 0.0, 0.95)), 0.24, 1.3, 0.85, 0.9)
+    B(mb, V((0, -0.1, 1.2)), 0.18, 1.15, 0.9, 0.95)   # the face's mass, forward
+    B(mb, V((0, -0.17, 1.245)), 0.09, 2.0, 0.7, 0.5)  # the brow ridge
+    B(mb, V((0, 0.12, 1.29)), 0.2, 1.5, 0.9, 0.65)    # the hump behind the head
+    for s in (1, -1):
+        B(mb, V((0.42 * s, 0.03, 1.17)), 0.21, 1.05, 1.0, 0.95)   # shoulders (deltoids)
+        B(mb, V((0.25 * s, 0.06, 1.27)), 0.16, 1.3, 0.9, 0.7)     # trapezius
+        B(mb, V((0.17 * s, -0.16, 1.05)), 0.15, 1.15, 0.65, 0.85)  # the pecs
+    # The waist narrowing into the tail of flame.
+    B(mb, V((0, -0.02, 0.8)), 0.17, 1.1, 0.9, 1.0)
+    B(mb, V((0, -0.01, 0.66)), 0.12, 1.0, 0.95, 1.2)
+    K.tube(mb, V((0, 0, 0.58)), V((0, 0.06, 0.2)), 0.095, 0.03, 6)
+    # Arms: thick, long, a heavy forearm and a big hand.
+    for s in (1, -1):
+        side, ua, la, le, ha, he = arm(s)
+        K.tube(mb, V((0.46 * s, 0.02, 1.15)), la, 0.15, 0.12, 5)
+        K.tube(mb, la, le + V((0.02 * s, 0, 0)), 0.125, 0.15, 5)
+        B(mb, le + V((0.07 * s, 0, -0.01)), 0.1, 1.05, 1.1, 0.7)  # the hand's back
+    body = K.to_mesh(mbo, 'ember_body', voxel=0.018, ratio=0.16)
+    K.soft_weights(body, SOFT_BONES, t0=T0)
+    print('BODY tris', K.tris(body))
+    tree = K.surface([body])
+
+    bits = Part('ember_bits')
+    # Flames: a few big licks off the crown, the shoulders and the back, rising and swept back, waving as they go.
+    def lick(t): return math.sin(math.pi * (0.12 + 0.88 * t)) ** 0.8 * (1 - t) ** 0.35
+    def flame(at_dir, origin, d, L, w, bone, curl=0.6, back=0.5, side=V((1, 0, 0)), twist=0.0):
+        loc, n = K.hit(tree, origin + at_dir * 2, -at_dir)
+        if loc is None: return
+        dd = (d + V((0, back, 0))).normalized(); u, _ = K.frame(dd)
+        K.tongue(bits, loc - n * w * 0.9, dd, L, w, K.FLAME, bone,
+                 bend=V((0, 1, 0.2)) + side * 0.5, bendk=curl, sides=10, rings=10, flat=0.5, g0=0.0, g1=1.0, profile=lick, twist=twist)
+        for f in (1, -1):  # side forks: a flame splits into tongues
+            df = (dd + u * 0.45 * f).normalized()
+            K.tongue(bits, loc - n * w * 0.9 + u * w * 0.5 * f, df, L * (0.62 if f > 0 else 0.5), w * 0.62, K.FLAME, bone,
+                     bend=V((0, 1, 0.2)) - u * f * 0.6, bendk=curl * 1.4, sides=8, rings=8, flat=0.5, g0=0.1, g1=1.0, profile=lick)
+    for x, L, w, by in ((0, 0.56, 0.17, 0.25), (-0.14, 0.4, 0.13, 0.4), (0.14, 0.42, 0.13, 0.35), (0.0, 0.36, 0.13, 0.55)):
+        flame(V((0, -0.2, 1)).normalized(), V((x, 0.02 + (0.12 if by > 0.5 else 0), 1.25)), V((x * 1.2, 0, 1)), L, w, 'head', back=by,
+              side=V((x * 4, 0, 0)), twist=1.2)
+    for s in (1, -1):
+        side = 'l' if s > 0 else 'r'
+        for dx, dy, L, w in ((0.02, -0.0, 0.5, 0.16), (0.15, 0.1, 0.36, 0.13)):
+            o = V(((0.42 + dx) * s, dy, 1.28))
+            flame(V((0.3 * s, 0, 1)).normalized(), o, V((0.5 * s, 0, 1)), L, w, f'upperarm.{side}' if dx > 0.05 else 'chest', back=0.35,
+                  side=V((s, 0, 0)), twist=0.8 * s)
+    for x, z, L in ((-0.16, 1.2, 0.3), (0.16, 1.2, 0.3)):
+        flame(V((0, 1, 0.6)).normalized(), V((x, 0.1, z)), V((x, 0.6, 1)), L, 0.13, 'chest', back=0.6)
+    # Wisps trailing off the tail.
+    for k in range(3):
+        a = 2 * math.pi * k / 3 + 0.5
+        zz = 0.5 - k * 0.07
+        loc, n = K.hit(tree, V((math.cos(a), math.sin(a), zz)), -V((math.cos(a), math.sin(a), 0)))
+        if loc is None: continue
+        K.tongue(bits, loc - n * 0.03, V((math.cos(a) * 0.3, math.sin(a) * 0.3, -1)).normalized(), 0.26, 0.05,
+                 K.FLAME, 'hips', bend=V((-math.sin(a), math.cos(a), 0)), bendk=1.2, sides=8, rings=8, flat=0.6, g0=0.3, g1=1.0, profile=lick)
+    # Hands: four long claws of flame and a thumb, curling down toward the palm.
+    for s in (1, -1):
+        side, ua, la, le, ha, he = arm(s)
+        hc = le + V((0.09 * s, 0, -0.01))
+        for k, dy in enumerate((-0.07, -0.022, 0.025, 0.07)):
+            K.tongue(bits, hc + V((0.06 * s, dy, 0.0)), V((s, dy * 1.2, -0.15)), 0.3 - abs(dy) * 0.6, 0.042, K.CLAW, f'hand.{side}',
+                     bend=V((0, 0, -1)), bendk=1.4, sides=7, rings=7, flat=0.8, g0=0.0, g1=1.0)
+        K.tongue(bits, hc + V((0.0, -0.08, -0.02)), V((0.5 * s, -1, -0.3)), 0.14, 0.04, K.CLAW, f'hand.{side}',
+                 bend=V((s, 0, -0.5)), bendk=1.2, sides=7, rings=6, flat=0.8)
+        # The bracer, black bronze, with a gem in front.
+        la, le = K.seg(f'lowerarm.{side}')
+        x0 = abs(la.x) + (abs(le.x) - abs(la.x)) * 0.42
+        c = bracer(bits, s, x0, abs(le.x) - 0.01, 0.145)
+        gem(bits, c + V((0, -0.165, 0.0)), V((0, -1, 0)), 0.05, f'lowerarm.{side}')
+    # Eyes: white-hot slits under the brow, slanted in a scowl.
+    for s in (1, -1):
+        loc, n = K.hit(tree, V((0.085 * s, -1, 1.185)), V((0, 1, 0)))
+        rot = V((0, 0, 1)).rotation_difference(n) @ Quaternion(V((0, 0, 1)), math.radians(-18 * s))
+        K.ellipsoid(bits, loc + n * 0.002, (0.04, 0.018, 0.016), EYE, 'head', rot=Quaternion(V((0, 1, 0)), math.radians(-20 * s)), seg=10, rings=6, g=1.0)
+    bits = bits.build()
+    # The bits' bones are set per vertex by Part; soften the flames into their neighbours (body, shoulders).
+    parts = [body, bits]
+    paint = K.bake(parts, ao=True)
+    col = paint_fire(paint)
+    K.save_tex(col, f'{OUT}/ember_texture.png')
+    for o in parts: o.data.materials.clear()
+    K.materials('ember', parts, f'{OUT}/ember_texture.png', {
+        '': ([BRACER], 0, None),
+        '_lit': ([BODY, FLAME, CLAW, GEM, EYE], 0.55, None),
+    })
+    K.strip_attrs(parts)
+    obj = K.join(parts, 'Ember_Elemental')
+    K.export([obj], 'ember')
+
+
+def paint_fire(P):
+    pid, g, pos, nrm, ao = P['pid'], P['grad'][..., None], P['pos'], P['nrm'], P['ao'][..., None]
+    x, y, z = pos[..., 0:1], pos[..., 1:2], pos[..., 2:3]
+    n1 = fbm(pos, 5.0, 3, 1)[..., None]; n2 = fbm(pos * np.array([1, 1, 0.3], np.float32), 7.0, 3, 2)[..., None]
+    white, yellow, orange, red, ember = rgb(255, 246, 196), rgb(255, 214, 72), rgb(255, 134, 26), rgb(222, 58, 12), rgb(120, 22, 6)
+    # Body: hottest at the chest's heart, through orange to red at the shoulders, arms and tail; the tail cools to ember.
+    r = np.sqrt((x / 1.25) ** 2 + ((y + 0.15) / 0.9) ** 2 + ((z - 1.06) / 0.7) ** 2)
+    heat = np.clip(1.15 - r * 1.15 + (n1 - 0.5) * 0.5, 0, 1)
+    body = mix(red, orange, ss(0.0, 0.35, heat)); body = mix(body, yellow, ss(0.5, 0.95, heat) * 0.85); body = mix(body, white, ss(0.92, 1.0, heat) * 0.3)
+    front = np.clip(-nrm[..., 1:2], 0, 1)
+    body = mix(body, mix(body, yellow, 0.5), front * 0.25)
+    tail = ss(0.7, 0.25, z)
+    body = mix(body, mix(red, ember, ss(0.5, 0.25, z)), tail)
+    # Streaks of flame rising through it (brushed upward), and the muscle read in deeper orange where it folds.
+    body = body * (0.9 + 0.25 * (n2 - 0.5) * 2)[..., :1]
+    body = mix(body, red, np.clip(1 - ao, 0, 1) * 0.9)
+    # The face: a dark furrowed brow over the eye slits, a grim dark mouth line below.
+    fx = np.abs(x); face = (y < -0.12)
+    brow = np.exp(-((z - 1.205 - fx * 0.32) / 0.02) ** 2) * ss(0.19, 0.03, fx) * face  # (a V: low over the nose)
+    sock = np.exp(-((z - 1.185) / 0.03) ** 2 - ((fx - 0.085) / 0.055) ** 2) * face
+    mouth = np.exp(-((z - 1.085 + fx * fx * 3.5) / 0.011) ** 2) * ss(0.12, 0.05, fx) * face  # (turned down)
+    # The muscle read in deep orange: the line between the pecs, under them, and the belly's furrows.
+    mus = np.exp(-(fx / 0.014) ** 2) * ss(1.12, 1.0, z) * ss(0.75, 0.85, z) + np.exp(-((z - 0.97 + fx * 0.5) / 0.016) ** 2) * ss(0.3, 0.1, fx)
+    mus += np.exp(-((z - 0.88) / 0.012) ** 2) * ss(0.1, 0.03, fx) * 0.6
+    body = mix(body, rgb(214, 74, 14), np.clip(mus * (y < -0.05), 0, 1) * 0.4)
+    body = mix(body, rgb(150, 30, 6), np.clip(brow * 0.9 + sock * 0.8 + mouth * 0.9, 0, 1))
+    # Flames: yellow at the root, orange, then red tips.
+    fl = mix(yellow, orange, ss(0.0, 0.5, g)); fl = mix(fl, red, ss(0.5, 0.95, g))
+    fl = fl * (0.92 + 0.2 * (n1 - 0.5))
+    claw = mix(orange, red, ss(0.3, 1.0, g)); claw = mix(claw, yellow, ss(0.2, 0.0, g) * 0.6)
+    bro = mix(rgb(46, 30, 26), rgb(150, 96, 52), g); bro = mix(bro, rgb(186, 130, 70), np.clip(nrm[..., 2:3], 0, 1) * g * 0.6)
+    bro = bro * (0.55 + 0.45 * ao)
+    gm = rgb(255, 90, 40) * (0.8 + 0.4 * np.clip(nrm[..., 2:3] + 0.3, 0, 1))
+    col = np.zeros(pos.shape, np.float32)
+    S = lambda k: (pid == k)[..., None]
+    col = np.where(S(BODY), body, col); col = np.where(S(FLAME), fl, col); col = np.where(S(CLAW), claw, col)
+    col = np.where(S(BRACER), bro, col); col = np.where(S(GEM), gm, col); col = np.where(S(EYE), white * np.ones_like(col), col)
+    return col
+
+
+# =====================================================================================================================
+# Stone elementals: floating boulders, each riding one bone (chest, the slabs of the waist and tail, shoulders,
+# forearms, fists, the head), the classic WoW rock elemental's build of separate hovering segments.
+STONE = {
+    # The dragon peaks' Magma Behemoth: black basalt split by glowing lava, molten bands, a flame for a crown.
+    'magma': dict(name='magma', rig='Magma_Rig', lit=True, rock=rgb(62, 50, 46), light=rgb(124, 100, 88), dark=rgb(18, 14, 14),
+                  vein=rgb(255, 120, 24), vein_hot=rgb(255, 214, 90), veins=0.9, band=rgb(255, 150, 40), band_hot=rgb(255, 236, 150),
+                  rune=rgb(120, 26, 6), metal=rgb(70, 58, 54), flame=True, eye=rgb(255, 230, 120), strata=0.25),
+    # The cave's rock elemental: blue-grey slate in layers, an amber band of runes round each forearm.
+    'earth': dict(name='rockelemental', rig='Rock_Rig', lit=False, rock=rgb(112, 116, 130), light=rgb(178, 176, 180), dark=rgb(52, 52, 64),
+                  vein=rgb(78, 70, 66), vein_hot=rgb(78, 70, 66), veins=0.25, band=rgb(255, 140, 30), band_hot=rgb(255, 222, 120),
+                  rune=rgb(110, 34, 8), metal=rgb(150, 150, 158), flame=True, eye=rgb(255, 210, 90), strata=1.0),
+}
+
+
+def band(part, s, t0, t1, r, bone):
+    """A broad glowing band round the forearm, between metal rims."""
+    side = 'l' if s > 0 else 'r'
+    la, le = K.seg(f'lowerarm.{side}')
+    o = la.lerp(le, t0); ax = (le - la).normalized(); L = (le - la).length * (t1 - t0)
+    K.lathe(part, o, ax, [(0, r * 0.9), (0, r * 1.04), (L, r * 1.04), (L, r * 0.9), (0, r * 0.9)], BAND, bone, sides=24,
+            g=lambda j, k: k / 24)
+    for tt in (0.0, L):
+        K.lathe(part, o + ax * (tt - 0.02), ax, [(0, r * 1.0), (0, r * 1.1), (0.04, r * 1.1), (0.04, r * 1.0), (0, r * 1.0)], BRACER, bone, sides=24,
+                wob=lambda a, j: 1 + 0.04 * (math.cos(a * 8) > 0.7))
+
+
+def build_stone(kind):
+    P = STONE[kind]
+    K.load(KK, OUT, P['rig'])
+    rocks = []
+    def rock(name, c, r, bone, seed, chip=0.2, lump=0.16, rot=None):
+        o = K.boulder(name, c, r, bone, rot=rot, lump=lump, seed=seed, chip=chip); rocks.append(o); return o
+    rock('chest', V((0, 0.03, 1.08)), (0.52, 0.3, 0.27), 'chest', 1, chip=0.25)
+    rock('chest_top', V((0, 0.06, 1.3)), (0.36, 0.24, 0.1), 'chest', 2, chip=0.2)
+    rock('waist', V((0, 0.01, 0.8)), (0.3, 0.23, 0.12), 'spine', 3)
+    rock('tail1', V((0, 0.02, 0.62)), (0.21, 0.18, 0.08), 'hips', 4)
+    rock('tail2', V((0.02, 0.03, 0.47)), (0.14, 0.13, 0.065), 'hips', 5)
+    rock('tail3', V((-0.01, 0.04, 0.35)), (0.09, 0.09, 0.05), 'hips', 6)
+    for i, (x, y) in enumerate(((0.22, -0.12), (-0.24, 0.0), (0.04, 0.24), (-0.1, -0.24))):
+        rock(f'pebble{i}', V((x, y, 0.05)), (0.08 + 0.02 * (i % 2), 0.07, 0.05), 'root', 10 + i, chip=0.3)
+    rock('head', V((0, -0.04, 1.46)), (0.12, 0.11, 0.1), 'head', 7, chip=0.3, lump=0.1)
+    for s in (1, -1):
+        side = 'l' if s > 0 else 'r'
+        la, le = K.seg(f'lowerarm.{side}'); ha, he = K.seg(f'hand.{side}')
+        rock(f'shoulder.{side}', V((0.5 * s, 0.03, 1.2)), (0.22, 0.21, 0.19), f'upperarm.{side}', 20 + (s > 0), chip=0.25)
+        rock(f'upper.{side}', la.lerp(V((0.5 * s, 0, 1.12)), 0.5) + V((0, 0, -0.01)), (0.1, 0.11, 0.1), f'upperarm.{side}', 22 + (s > 0))
+        c = la.lerp(le, 0.55)
+        rock(f'forearm.{side}', c, (0.27, 0.2, 0.2), f'lowerarm.{side}', 24 + (s > 0), chip=0.15, lump=0.1)
+        rock(f'fist.{side}', le + V((0.12 * s, 0, -0.01)), (0.15, 0.16, 0.15), f'hand.{side}', 26 + (s > 0), chip=0.3)
+    bits = Part('stone_bits')
+    for s in (1, -1):
+        side = 'l' if s > 0 else 'r'
+        band(bits, s, 0.3, 0.55, 0.205, f'lowerarm.{side}')
+    tree = K.surface(rocks)
+    # Eyes: two glowing points in the little head; a flame for a crown.
+    for s in (1, -1):
+        loc, n = K.hit(tree, V((0.045 * s, -1, 1.47)), V((0, 1, 0)))
+        K.ellipsoid(bits, loc + n * 0.004, (0.026, 0.014, 0.018), EYE, 'head', seg=10, rings=6, g=1.0)
+    if P['flame']:
+        def lick(t): return math.sin(math.pi * (0.12 + 0.88 * t)) ** 0.8 * (1 - t) ** 0.35
+        top = V((0, -0.03, 1.53))
+        K.tongue(bits, top, V((0, 0.25, 1)), 0.26, 0.07, K.FLAME, 'head', bend=V((0, 1, 0.3)), bendk=0.7, sides=10, rings=9, flat=0.6, profile=lick, twist=1.0)
+        for f in (1, -1):
+            K.tongue(bits, top + V((0.04 * f, 0.02, 0)), V((0.4 * f, 0.3, 1)), 0.16, 0.045, K.FLAME, 'head', bend=V((-f, 1, 0.3)), bendk=0.9, sides=8, rings=7, flat=0.6, profile=lick)
+    bits = bits.build()
+    parts = rocks + [bits]
+    paint = K.bake(parts, ao=True)
+    col = paint_stone(paint, P)
+    name = P['name']
+    K.save_tex(col, f'{OUT}/{name}_texture.png')
+    if P['lit']:
+        kinds = {'_lit': ([ROCK, BRACER], 0.9, None), '_glow': ([BAND, EYE, K.FLAME], 1.0, None)}
+    else:
+        kinds = {'': ([ROCK, BRACER], 0, None), '_glow': ([BAND, EYE, K.FLAME], 1.0, None)}
+    K.materials(name, parts, f'{OUT}/{name}_texture.png', kinds)
+    K.strip_attrs(parts)
+    obj = K.join(parts, P['rig'].replace('_Rig', '_Elemental'))
+    K.export([obj], name)
+
+
+def paint_stone(Pt, P):
+    pid, g, pos, nrm, ao = Pt['pid'], Pt['grad'][..., None], Pt['pos'], Pt['nrm'], Pt['ao'][..., None]
+    z = pos[..., 2:3]
+    n1 = fbm(pos, 3.0, 4, 3)[..., None]; n2 = fbm(pos, 9.0, 3, 4)[..., None]
+    # Layers of stone: bands warped by noise, lit on top faces and shadowed beneath, the creases dark.
+    lay = np.sin((z + (n1 - 0.5) * 0.25) * 70) * 0.5 + 0.5
+    rock = mix(P['rock'], P['light'], np.clip(nrm[..., 2:3], 0, 1) * 0.55 + (n2 - 0.5) * 0.5)
+    rock = mix(rock, P['dark'], ss(0.65, 0.95, lay) * 0.45 * P['strata'])
+    rock = mix(rock, P['light'], ss(0.1, 0.0, lay) * 0.3 * P['strata'])
+    rock = mix(rock, P['dark'], np.clip(-nrm[..., 2:3], 0, 1) * 0.4)
+    rock = rock * (0.4 + 0.6 * ao)
+    # Veins: thin ridged lines of lava (magma) or dark cracks (earth).
+    rv = 1 - np.abs(fbm(pos, 5.0, 3, 5) * 2 - 1)[..., None]
+    v = ss(0.925, 0.98, rv) * P['veins']
+    rock = mix(rock, mix(P['vein'], P['vein_hot'], ss(0.96, 0.99, rv)), np.clip(v, 0, 1))
+    # The bands: glowing, with dark runes round them.
+    a = g * 24; fr = a - np.floor(a)
+    run = ((fr > 0.15) & (fr < 0.3)) | ((fr > 0.5) & (fr < 0.85) & ((fbm(pos, 40.0, 1, 6)[..., None]) > 0.55))
+    bandc = mix(P['band'], P['band_hot'], 0.35 + 0.3 * n2)
+    bandc = np.where(run, P['rune'] * np.ones_like(bandc), bandc)
+    metal = mix(P['metal'] * 0.5, P['metal'], np.clip(nrm[..., 2:3] + 0.5, 0, 1)) * (0.6 + 0.4 * ao)
+    fl = mix(rgb(255, 224, 110), rgb(255, 130, 30), ss(0.0, 0.5, g)); fl = mix(fl, rgb(220, 60, 14), ss(0.6, 1.0, g))
+    col = np.zeros(pos.shape, np.float32)
+    S = lambda k: (pid == k)[..., None]
+    col = np.where(S(ROCK), rock, col); col = np.where(S(BAND), bandc, col); col = np.where(S(BRACER), metal, col)
+    col = np.where(S(EYE), P['eye'] * np.ones_like(col), col); col = np.where(S(K.FLAME), fl, col)
+    return col
+
+
+if __name__ == '__main__':
+    {'fire': build_fire, 'magma': lambda: build_stone('magma'), 'earth': lambda: build_stone('earth')}[KIND]()

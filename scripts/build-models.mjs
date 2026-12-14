@@ -203,8 +203,10 @@ const MODELS = {
   // The newer areas' (Ultimate Monsters, the characters and the animals packs): the dragon peaks' whelps, drakes and
   // golems; the haunted woods' witches; the wild plains' bulls and woolhorns; the jungle's tribesmen, monkrooses, birbs
   // and armabees. Their bosses are these grown big.
-  golemling: { src: raw('flying__Goleling.gltf'), clips: ['Flying_Idle', 'Fast_Flying', 'Punch', 'HitReact', 'Death'] },
-  golem: { src: raw('flying__Goleling_Evolved.gltf'), clips: ['Flying_Idle', 'Fast_Flying', 'Headbutt', 'HitReact', 'Death'] },
+  // The dragon peaks' fire elementals (scripts/blender/elemental.py fire|magma on KayKit's Barbarian rig; mobs/elemental on
+  // the models branch): the Ember Elemental (type id golemling) and the Magma Behemoth (golem).
+  golemling: { src: `${process.env.MOBS ?? 'mobs'}/elemental/ember.glb`, clips: ['Idle', 'Running_A', 'Unarmed_Melee_Attack_Punch_A', 'Hit_A', 'Death_A'] },
+  golem: { src: `${process.env.MOBS ?? 'mobs'}/elemental/magma.glb`, clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   witch: { src: raw('char__Witch.gltf'), clips: ['Idle', 'Run', 'Shoot_OneHanded', 'RecieveHit', 'Death'] },
   // The wild plains' boars (scripts/blender/boar.py on the pack's bull; mobs/boar on the models branch).
   boar: { src: mob('boar'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },

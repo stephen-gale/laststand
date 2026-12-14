@@ -237,13 +237,13 @@ const DESERT_TIERS: EnemyType[][][] = [
   [['thornhulk', 'thornhulk', 'prickling', 'prickling'], ['thornhulk', 'bandit', 'bandit', 'bandit', 'bandit'], ['sandtroll', 'sandtroll', 'sandtrollhexer', 'thornhulk'], ['bandit', 'bandit', 'bandit', 'bandit', 'prickling', 'prickling'], ['sandtroll', 'sandtroll', 'sandtroll', 'sandtrollhexer', 'sandtrollhexer'], ['scorpid', 'scorpid', 'scorpid', 'scorpid'], ['roc', 'vulture', 'vulture', 'vulture'], ['roc', 'roc']],
 ];
 
-// The dragon peaks: whelps, drakes and cinder golems among the lava, drakonid broodguards with the drakes further
-// in, and Embervein dwarves (ironguards, firebinders among them, a cinder golem at their side further in). (Their harpies moved to the savanna, 2026-12-14.)
+// The dragon peaks: whelps, drakes and fire elementals (Ember Elementals, Magma Behemoths further in) among the lava, drakonid broodguards with the drakes further
+// in, and Embervein dwarves (ironguards, firebinders among them, a Magma Behemoth at their side further in). (Their harpies moved to the savanna, 2026-12-14.)
 const PEAKS_TIERS: EnemyType[][][] = [
-  [['whelp', 'whelp', 'whelp'], ['golemling', 'golemling', 'golemling', 'golemling'], ['whelp', 'whelp', 'golemling', 'golemling'], ['ironguard', 'ironguard']],
-  [['drake', 'whelp', 'whelp'], ['golemling', 'golemling', 'golemling', 'golemling', 'golemling'], ['whelp', 'whelp', 'whelp', 'whelp'], ['ironguard', 'ironguard', 'firebinder']],
-  [['drake', 'whelp', 'whelp', 'whelp'], ['golem', 'golemling', 'golemling', 'golemling'], ['drakonid', 'drakonid', 'drakonidcaster', 'whelp'], ['ironguard', 'ironguard', 'ironguard', 'firebinder'], ['golem', 'ironguard', 'firebinder']],
-  [['drake', 'drake', 'whelp', 'whelp'], ['golem', 'golem', 'golemling', 'golemling'], ['drake', 'drakonid', 'drakonid', 'drakonidcaster'], ['drakonid', 'drakonid', 'drakonidcaster', 'drakonidcaster'], ['ironguard', 'ironguard', 'firebinder', 'firebinder'], ['golem', 'ironguard', 'ironguard', 'firebinder']],
+  [['whelp', 'whelp', 'whelp'], ['golemling', 'golemling'], ['whelp', 'whelp', 'golemling'], ['ironguard', 'ironguard']],
+  [['drake', 'whelp', 'whelp'], ['golemling', 'golemling', 'golemling'], ['whelp', 'whelp', 'whelp', 'whelp'], ['ironguard', 'ironguard', 'firebinder']],
+  [['drake', 'whelp', 'whelp', 'whelp'], ['golem', 'golemling', 'golemling'], ['drakonid', 'drakonid', 'drakonidcaster', 'whelp'], ['ironguard', 'ironguard', 'ironguard', 'firebinder'], ['golem', 'ironguard', 'firebinder']],
+  [['drake', 'drake', 'whelp', 'whelp'], ['golem', 'golemling', 'golemling'], ['drake', 'drakonid', 'drakonid', 'drakonidcaster'], ['drakonid', 'drakonid', 'drakonidcaster', 'drakonidcaster'], ['ironguard', 'ironguard', 'firebinder', 'firebinder'], ['golem', 'ironguard', 'ironguard', 'firebinder']],
 ];
 // The haunted woods: ghosts and wraiths among the dead trees, hedge witches, zombies risen from the graves, skeleton
 // bands and ghoul packs (the graveyard's dead, folded in here with it, Steve, 2026-12-14), and the deathless (the free

@@ -126,7 +126,7 @@ the band's bottom up to five above it.
   | Dragon Scales | collect | 8 dragon scales | the dragon peaks' whelps, drakes and drakonid | 60% | 260 |
   | Broodguard Sigils | collect | 6 brood sigils | the dragon peaks' drakonid (broodguards and flamecallers) | 60% | 260 |
   | Smouldering Ingots | collect | 8 smouldering ingots | the dragon peaks' Embervein dwarves (ironguards and firebinders) | 60% | 260 |
-  | Smouldering Cores | collect | 8 smouldering cores | the dragon peaks' cinder golems (either kind) | 60% | 260 |
+  | Smouldering Cores | collect | 8 smouldering cores | the dragon peaks' fire elementals (either kind) | 60% | 260 |
   | Witches' Charms | collect | 6 witch charms | the haunted woods' hedge witches | 60% | 260 |
   | Plague Vials | collect | 8 plague vials | the haunted woods' deathless (wardens, plaguebrewers and deathstalkers) | 55% | 260 |
   | Bull Horns | collect | 4 bull horns | the wild plains' bulls | 70% | 260 |
@@ -183,7 +183,7 @@ the band's bottom up to five above it.
   | Troll Trouble | slay | slay 12 trolls | trolls (Vinefang, Mossjaw or Dustmane) | every kill | 200 |
   | Raptor Hunt | slay | slay 12 raptors | the red canyons' raptors | every kill | 200 |
   | Douse the Forges | slay | slay 10 Embervein dwarves | the dragon peaks' dwarves | every kill | 200 |
-  | Cinders to Ash | slay | slay 12 cinder golems | the dragon peaks' cinder golems | every kill | 200 |
+  | Cinders to Ash | slay | slay 10 fire elementals | the dragon peaks' fire elementals | every kill | 200 |
   | Bristles and Tusks | slay | slay 12 quillbacks | the red canyons' quillbacks | every kill | 200 |
   | The Blackmane Feud | slay | slay 10 Blackmane | the red canyons' tauren | every kill | 200 |
   | Feed the Pyre | slay | burn 12 corpses | the crypt's ghouls and the haunted woods' zombies | every kill | 200 |
@@ -360,7 +360,7 @@ the band's bottom up to five above it.
     and graves (9 m; skeletons). **Swamp:** a sunken temple, columns, a great stone face, murloc huts (10 m; murlocs or
     mirefins). **Snowfields:** a wrecked gnomish machine, its rotor and cogs in the snow (9 m; leper gnomes).
     **Jungle:** a troll ziggurat with a tiki shrine, tikis and torches by the stair (12 m; trolls).
-  - **More of them (three or more to a zone):** an ember altar of basalt teeth (peaks; cinder golems); a naga shrine
+  - **More of them (three or more to a zone):** an ember altar of basalt teeth (peaks; fire elementals); a naga shrine
     with a stone serpent over a glowing pool (cove, shallows allowed; naga) and a pirate lookout on stilts (corsairs);
     a hedge witch's hut on stilts (haunted; witches); a furbolg den in a great hollow stump (Moonwood; furbolgs) and a
     spiders' web nest (Moonwood's lurkers; the cave's spiders, among rocks); a great beast's bones and a watering hole
@@ -432,7 +432,7 @@ the band's bottom up to five above it.
   Frogs, wasps, snakes, bog oozes, mirefin shoals and murloc shoals (shorerunners with fishing spears, tideseers among the later ones).
 - **The dragon peaks** (open ground): dark ash under a smoky red haze, walled by dark crags; **pools of lava** out on
   the open ground (glowing, a few cells each, never by a way in; you can't walk on them, and nothing they'd cut off is
-  left open), bones and charred trees. Dragon whelps (spitting fire from range), drakes, drakonid broodguards (further in, with the drakes, flamecallers among them casting fireballs from range) and cinder golems (its harpies moved to the red canyons). Its ways in:
+  left open), bones and charred trees. Dragon whelps (spitting fire from range), drakes, drakonid broodguards (further in, with the drakes, flamecallers among them casting fireballs from range) and fire elementals (Ember Elementals, and Magma Behemoths further in; its harpies moved to the red canyons). Its ways in:
   ash running out between crags and bones, a torch either side.
 - **The haunted woods** (open ground): dead leaf litter under a violet dusk, walled by dead trees and autumn pines, with
   graves, gravestones, pumpkins, candles, a witch's cauldron, and lantern posts glowing violet along its edge. Ghosts,
@@ -917,8 +917,8 @@ items and levels counted before achievements came in count towards them. Defined
 | Drakonid Flamecaller | 170 | 18 | 1.1 s | 4 | The broodguards' casters: hooded, a staff with a burning orb; keep back and cast fireballs from range |
 | Embervein Ironguard | 280 | 17 | 1.1 s | 5 | The dragon peaks' dwarves: short and broad in blackened plate, a shield and a heavy hammer; barely knocked back. Hitting it interrupts it |
 | Embervein Firebinder | 150 | 16 | 1.05 s | 4 | The ironguards' fire priests: a crimson robe, a caged-ember staff; keep back and cast fireballs from range |
-| Cinderling | 130 | 9 | 0.9 s | 2 | The dragon peaks': little golems of cooling rock, in clusters. Hitting it interrupts it |
-| Cinder Golem | 420 | 26 | 1.4 s | 5 | The dragon peaks': grown golems, slow and very hard to move. Can't be interrupted |
+| Ember Elemental | 190 | 12 | 0.9 s | 2 | The dragon peaks': a brute of living flame (a broad burning chest, black-bronze bracers, a tail of fire), in twos and threes; a hard punch. Hitting it interrupts it |
+| Magma Behemoth | 460 | 26 | 1.4 s | 5 | The dragon peaks': floating slabs of basalt veined with lava, further in; a slow two-fisted slam, very hard to move. Can't be interrupted |
 | Hedge Witch | 115 | 14 | 1 s | 3 | The haunted woods': keeps about 9 m away and hurls fire |
 | Deathless Warden | 160 | 13 | 0.95 s | 3 | The haunted woods': the free risen dead, gaunt and rotting, in a blackened iron helm and heavy spiked pauldrons over a ragged lavender shawl and grey scale mail, bones breaking through at elbow and knee; a cleaver of an axe (1.6 m), in bands of three or more. Hitting it interrupts it |
 | Deathless Plaguebrewer | 115 | 15 | 1 s | 3 | The deathless's casters, in the later bands: a long dark-green hooded robe, glowing vials at the belt; keep about 9 m away and throw flasks of green plague. Hitting it interrupts it |

@@ -338,7 +338,7 @@ export const QUESTS: QuestDef[] = [
   { id: 'chiefTrolls', kind: 'slay', name: 'Troll Trouble', item: 'Troll slain', items: 'Trolls slain', need: 12, chance: 1, from: ['troll', 'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'sandtroll', 'sandtrollhexer'], xp: 200 },
   { id: 'chiefRaptorPacks', kind: 'slay', name: 'Raptor Hunt', item: 'Raptor slain', items: 'Raptors slain', need: 12, chance: 1, from: ['raptor'], xp: 200 },
   { id: 'chiefDwarves', kind: 'slay', name: 'Douse the Forges', item: 'Dwarf slain', items: 'Dwarves slain', need: 10, chance: 1, from: ['ironguard', 'firebinder'], xp: 200 },
-  { id: 'chiefGolems', kind: 'slay', name: 'Cinders to Ash', item: 'Golem slain', items: 'Golems slain', need: 12, chance: 1, from: ['golemling', 'golem'], xp: 200 },
+  { id: 'chiefGolems', kind: 'slay', name: 'Cinders to Ash', item: 'Elemental slain', items: 'Elementals slain', need: 10, chance: 1, from: ['golemling', 'golem'], xp: 200 },
   { id: 'chiefQuill', kind: 'slay', name: 'Bristles and Tusks', item: 'Quillback slain', items: 'Quillbacks slain', need: 12, chance: 1, from: ['quilboar', 'earthcaller'], xp: 200 },
   { id: 'chiefTauren', kind: 'slay', name: 'The Blackmane Feud', item: 'Blackmane slain', items: 'Blackmane slain', need: 10, chance: 1, from: ['tauren', 'taurencaster'], xp: 200 },
   { id: 'chiefZombies', kind: 'slay', name: 'Feed the Pyre', item: 'Corpse burned', items: 'Corpses burned', need: 12, chance: 1, from: ['zombie', 'ghoul'], xp: 200 },

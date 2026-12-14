@@ -529,3 +529,20 @@
   `vulture` (black), `vulture-roc` (TINTS for the roc), variants a (brown, the fleshripper's) and b (ash grey) on the
   models branch. Eyes `vulture_glow` (amber, low).
 - Brief and census (32 wiki images): `mobs/vulture/reference-brief.md` on the models branch.
+
+## Elementals (2026-12-14)
+- One script, `scripts/blender/elemental.py <KayKit Adventurers> <out> fire|magma|earth|water|air`, on the kit
+  `scripts/blender/elemkit.py`: KayKit's Barbarian rig with every clip, his meshes set aside, the arm chain moved out to
+  x 0.34 and stretched 1.3× in edit mode (only translated and stretched along each bone, so the clips' rotations hold).
+  No leg meshes: the body tails off above the ground (the legs' bones still play, unseen).
+- Soft bodies (fire, water, air): metaballs round the bones, voxel remeshed, smoothed and decimated (~5k tris), skinned
+  by distance to a bone set (`soft_weights`; the upper arm only counts from a quarter of the way out, so the shoulders
+  stay with the chest). Flames, claws, bracers, gems and eyes are tubes, lathes and ellipsoids, each on one bone.
+- Stone bodies (magma, earth): separate boulders, each rigid to one bone (chest, waist and tail slabs, shoulders,
+  forearms, fists, head, pebbles on `root`).
+- Paint: part id + gradient per corner, baked with object-space position, normal and AO; the painter lays the palette in
+  numpy (the fire's heat from the chest out, a V brow, the stone's strata and lava veins, rune bands).
+- Materials: `<name>` matte, `<name>_lit` (a body that is its own light: models.ts keeps its emissive map and the hit
+  flash adds to it), `<name>_glow` (eyes, bands: steady, out of the flash).
+- Game keys: fire → `golemling` (Ember Elemental, 2.3 m, Punch_A), magma → `golem` (Magma Behemoth, 3.0 m, 2H chop).
+- Brief and census: `mobs/elemental/reference-brief.md` on the models branch.
