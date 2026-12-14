@@ -28,7 +28,7 @@ export const CATEGORIES: { id: CategoryId; name: string; icon: string }[] = [
 export const FAMILIES: { id: string; name: string; plural: string; types: EnemyType[] }[] = [
   { id: 'beasts', name: 'Beast Hunter', plural: 'beasts', types: ['owl', 'screecher', 'chimaera', 'kodo', 'wolf', 'canyonwolf', 'stag', 'fox', 'bull', 'boar', 'strider', 'monkroose', 'birb', 'raptor', 'bear', 'panther', 'gryphon', 'tiger', 'lion', 'lioness', 'hippogryph', 'worg', 'scorpid', 'snake', 'serpent', 'crab', 'turtle', 'crocolisk', 'basilisk', 'vulture', 'roc', 'bat', 'nightwing', 'windserpent', 'skycoil'] },
   { id: 'vermin', name: 'Pest Control', plural: 'vermin', types: ['rat', 'wasp', 'frog', 'armabee'] },
-  { id: 'goblinoids', name: 'Goblin Bane', plural: 'goblins and kobolds', types: ['goblin', 'hobgoblin', 'goblincaster', 'guard', 'kobold', 'rockcaller'] },
+  { id: 'goblinoids', name: 'Goblin Bane', plural: 'goblins and kobolds', types: ['goblin', 'shredder', 'hobgoblin', 'goblincaster', 'guard', 'kobold', 'rockcaller'] },
   { id: 'outlaws', name: 'Peacekeeper', plural: 'bandits, raiders, tribesmen and centaurs', types: ['bandit', 'woodbandit', 'banditmage', 'raider', 'tribal', 'corsair', 'witch', 'orc', 'orccaster', 'centaur', 'centaurcaster', 'centaurbrute'] },
   { id: 'tauren', name: 'Horn Breaker', plural: 'tauren', types: ['tauren', 'taurencaster'] },
   { id: 'quillbacks', name: 'Boar Breaker', plural: 'quillbacks', types: ['quilboar', 'earthcaller'] },
