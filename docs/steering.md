@@ -419,7 +419,7 @@
   The source's armature and five clips are kept; its chibi mesh is set aside and every part is new, built in world
   space (the rig is scaled 100 and turned, so parts take `matrix_parent_inverse`), each leg's shin blending into its
   foot IK bone (which the clips plant). One painted atlas plus a `<key>_glow` eye material; variants a/b as textures.
-- Types: `spider` (Shadeweb Widow, the cave; 1.3 m) and `spiderlurker` (Thornleg Lurker, Moonwood nests; 1.35 m).
+- Types: `spider` (Shadeweb Widow, the cave; 0.95 m) and `spiderlurker` (Thornleg Lurker, Moonwood nests; 1.05 m; Steve had both made smaller).
   Quests Spider Silk and Clear the Webs; achievements family `spiders` (Web Breaker, out of Pest Control).
 - Census (45 wiki images) and brief: `mobs/spider/` on the models branch. Tarantula, venomspitter, broodmother and
   mist creeper rows are extras.

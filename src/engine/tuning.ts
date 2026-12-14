@@ -232,7 +232,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // that can't be interrupted).
   // Spiders (scripts/blender/spider.py, on Quaternius's spider rig): the Shadeweb Widow above, the cave's; and the
   // Thornleg Lurker, Moonwood's, in nests: bigger, tougher and a little quicker, a lunge just as heavy and unstoppable.
-  spiderlurker: { hp: 260, radius: 0.8, speed: 3.7, windup: 0.95, active: 0.1, recover: 0.7, cooldown: 1.4, reach: 1.8, damage: 16, arc: 1.3, poise: true, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: 'Spider_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
+  spiderlurker: { hp: 260, radius: 0.6, speed: 3.7, windup: 0.95, active: 0.1, recover: 0.7, cooldown: 1.4, reach: 1.8, damage: 16, arc: 1.3, poise: true, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: 'Spider_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   rat: { hp: 45, radius: 0.4, speed: 4.4, windup: 0.6, active: 0.08, recover: 0.45, cooldown: 0.9, reach: 1.1, damage: 4, arc: 1.4, poise: false, knockScale: 1.5, spawn: 0.5, hurt: 0.3, clipAttack: 'Rat_Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   // The swamp's: frogs (weak hoppers), wasps (fast, fragile stingers) and snakes (a long, readable lunge; a hit can
   // stop it).
@@ -250,7 +250,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   bandit: { hp: 95, radius: 0.42, speed: 3.8, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.35, damage: 8, arc: 1.6, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   prickling: { hp: 60, radius: 0.45, speed: 3.4, windup: 0.65, active: 0.08, recover: 0.45, cooldown: 1.0, reach: 1.2, damage: 5, arc: 1.4, poise: false, knockScale: 1.4, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite_Front', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   thornhulk: { hp: 330, radius: 0.65, speed: 2.2, windup: 1.2, active: 0.1, recover: 0.8, cooldown: 1.7, reach: 1.9, damage: 20, arc: 1.4, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: 'Punch', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
-  spider: { hp: 200, radius: 0.7, speed: 3.4, windup: 1.0, active: 0.1, recover: 0.7, cooldown: 1.4, reach: 1.6, damage: 14, arc: 1.2, poise: true, knockScale: 0.6, spawn: 0.6, hurt: 0.25, clipAttack: 'Spider_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
+  spider: { hp: 200, radius: 0.55, speed: 3.4, windup: 1.0, active: 0.1, recover: 0.7, cooldown: 1.4, reach: 1.6, damage: 14, arc: 1.2, poise: true, knockScale: 0.6, spawn: 0.6, hurt: 0.25, clipAttack: 'Spider_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   // The forest's Redmask Cutthroats (the desert's bandits in red masks and brown leather: quick blades, in gangs), and ogres (worth two goblin bruisers:
   // very slow, a huge, wide maul swing that can't be interrupted; the two-headed Twinmage hangs back and hurls fireballs). The cave's bats: quick, fragile, in flocks.
   woodbandit: { hp: 95, radius: 0.42, speed: 3.8, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.35, damage: 8, arc: 1.6, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
