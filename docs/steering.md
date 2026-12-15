@@ -995,3 +995,8 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
 - Census 31 wiki images (project files treant/census.png); brief at models branch mobs/treant/reference-brief.md.
   Extra: the ancient protector model (bulky, leafy, ape-like). Colour coats seen: green, gold, grey-blue (Deeprot,
   Warpwood Guardian), white (Petrified, Withered), orange (Vengeful Ancient): palettes for later.
+
+## Gorillas (the jungle's Mosscrest troops, 2026-12-15)
+- Types `gorilla` (Mosscrest Gorilla, Unarmed_Melee_Attack_Punch_A) and `silverback` (Mosscrest Silverback, 2H_Melee_Attack_Chop, poise), jungle only; quests `gorillafangs` (Gorilla Fangs) and `chiefGorillas` (Gorilla Hunt), achievements family 'beasts'. HEIGHT 2.2 / 2.7.
+- Model: scripts/blender/gorilla.py <KayKit Adventurers dir> <out>, the yeti's method on KayKit's Barbarian (his meshes set aside, a metaball body with bone heat on 20 deform bones, head/jaw/mouth/crest/beard rigid on the head bone, a stoop and long arms baked into the rest). The head is laid out then scaled 1.12 about HC (HS), so casts and head masks go through HS. One atlas layout, four palettes: gorilla, silverback (adds the 'silver' saddle mask and the beard object, exported only in silverback.glb), variant-a (Un'Goro slate teal), variant-b (Groddoc rust). Sources, brief and renders: models branch mobs/gorilla.
+- No knuckle-walking clip on the KayKit rig: the gorillas stand stooped, arms hanging, and run on Running_A.
