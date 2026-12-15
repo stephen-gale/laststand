@@ -125,26 +125,32 @@ for a, b in zip(NK, NK[1:]): tube(mb, a, b, 0.4, 0.37, 4)
 # The head: big, broad and flat-topped, brow ridges over the eyes, a blunt beak with a little hook.
 def hp(f, x, u): return H + HF * f + V((x, 0, 0)) + UP * u
 HQ = along(HF)
-blob(mb, hp(0.04, 0, 0.1), 0.45, 1.45, 1.0, 0.92, rot=HQ)  # the skull: broad, high at the back
-blob(mb, hp(0.3, 0, 0.02), 0.32, 1.45, 0.9, 0.78, rot=HQ)  # the snout: short and blunt
-blob(mb, hp(-0.05, 0, 0.36), 0.2, 1.6, 1.4, 0.7, rot=HQ)  # the crown's bulge
+# (Steve 2026-12-15, "check the reference": the Classic snapjaw's head is tall and boxy like a bulldog's, a short
+# square muzzle whose top rises to an upturned point at the nose, a heavy brow low over the eyes, a thick ledge of an
+# upper lip over the open mouth, tusks at the jaw's corners and a spike under the chin.)
+blob(mb, hp(0.0, 0, 0.16), 0.44, 1.3, 0.95, 1.15, rot=HQ)  # the skull: tall and boxy
+blob(mb, hp(0.28, 0, 0.1), 0.32, 1.35, 0.85, 1.05, rot=HQ)  # the muzzle: short and square
+blob(mb, hp(0.48, 0, 0.28), 0.17, 1.2, 1.1, 1.0, rot=HQ)  # the bridge rising to the nose
+blob(mb, hp(0.66, 0, 0.42), 0.13, 0.95, 1.1, 1.45, rot=HQ)  # the upturned nose point, out past the muzzle
 for s in (1, -1):
-    blob(mb, hp(0.2, 0.25 * s, 0.3), 0.16, 1.3, 1.35, 0.85, rot=HQ)  # heavy brow ridges (a frown)
-    blob(mb, hp(-0.02, 0.4 * s, -0.04), 0.27, 0.95, 1.15, 1.0, rot=HQ)  # cheeks
-blob(mb, hp(0.46, 0, 0.0), 0.17, 1.6, 0.9, 0.95, rot=HQ)  # the beak's tip
-blob(mb, hp(0.54, 0, -0.1), 0.09, 1.5, 0.8, 1.2, rot=HQ)  # its hook
+    blob(mb, hp(0.3, 0.26 * s, 0.5), 0.19, 1.25, 1.05, 0.55, rot=HQ)  # heavy brow ridges, jutting low over the eyes
+    blob(mb, hp(-0.04, 0.38 * s, 0.02), 0.27, 0.95, 1.1, 1.05, rot=HQ)  # cheeks
+    blob(mb, hp(0.34, 0.2 * s, -0.08), 0.15, 1.2, 1.0, 0.7, rot=HQ)  # the corners of the upper lip
+blob(mb, hp(0.36, 0, 0.56), 0.1, 1.2, 1.0, 1.0, rot=HQ, neg=True)  # (the dip between the brows: a scowl)
+blob(mb, hp(0.44, 0, -0.06), 0.2, 1.8, 0.85, 0.6, rot=HQ)  # the upper lip's ledge, the muzzle's square front
 # The lower jaw: massive and underslung, hanging open; and the mouth's red inside.
 jb, jbo = family('TurtleJaw', 0.032)
-JAW_OPEN = math.radians(30)
-hinge = hp(-0.05, 0, -0.2)
+JAW_OPEN = math.radians(38)
+hinge = hp(-0.05, 0, -0.24)
 jd = (Matrix.Rotation(JAW_OPEN, 3, X) @ HF).normalized()  # (down and forward)
 jup = (Matrix.Rotation(JAW_OPEN, 3, X) @ UP).normalized()
 blob(jb, hinge + jd * 0.34, 0.3, 1.6, 1.5, 0.6, rot=along(jd))
 blob(jb, hinge + jd * 0.68 + jup * 0.05, 0.23, 1.8, 0.95, 0.7, rot=along(jd))  # the jutting chin
 for s in (1, -1): blob(jb, hinge + jd * 0.12 + X * 0.36 * s, 0.2, 1.0, 1.2, 0.9)
+blob(jb, hinge + jd * 0.38 + jup * 0.2, 0.2, 1.4, 1.6, 0.6, rot=along(jd), neg=True)  # the hollow of the mouth (a rim of lip round it)
 mi, mio = family('TurtleMouth', 0.035)
 md = (Matrix.Rotation(JAW_OPEN * 0.5, 3, X) @ HF).normalized()
-blob(mi, hinge + md * 0.36 + UP * 0.02, 0.26, 1.6, 1.5, 0.75, rot=along(md))
+blob(mi, hinge + md * 0.26 + UP * 0.02, 0.3, 1.45, 1.35, 0.8, rot=along(md))
 bpy.context.view_layer.update()
 
 def to_mesh(o, name):
@@ -206,14 +212,14 @@ class Part:
             n = len(a)
             for i in range(n if closed else n - 1):
                 j = (i + 1) % n; self.faces.append((a[i], a[j], b[j], b[i]))
-    def cone(self, base, d, length, r, side, pid, w, sides=4, g0=0.0, bend=None, bendk=0.0):
+    def cone(self, base, d, length, r, side, pid, w, sides=4, g0=0.0, bend=None, bendk=0.0, flat=1.0):
         """A tapering faceted horn (a spike, claw or tusk); g runs root (0) to tip (1)."""
         d = d.normalized(); side = (side - d * side.dot(d)).normalized(); n = d.cross(side)
         rings = []
         for t, k in ((0.0, 1.0), (0.45, 0.62), (0.8, 0.26)):
             dd = d if bend is None else (d + bend * bendk * t * t).normalized()
             p = base + dd * length * t
-            rings.append([self.v(p + (side * math.cos(a) + n * math.sin(a)) * r * k, pid, w, g0 + (1 - g0) * t)
+            rings.append([self.v(p + (side * math.cos(a) + n * math.sin(a) * flat) * r * k, pid, w, g0 + (1 - g0) * t)
                           for a in (2 * math.pi * i / sides + math.pi / sides for i in range(sides))])
         self.grid(rings)
         tipd = d if bend is None else (d + bend * bendk).normalized()
@@ -310,24 +316,24 @@ def roll(part, rho, r0, ribs, out=0.0, seg=52, sides=8):
         for k in range(sides): l = (k + 1) % sides; part.faces.append((a[k], b2[k], b2[l], a[l]))
 roll(shell, 1.0, 0.26, 26, out=0.08)  # (one roll: a second one stacked the shell like a cake, Steve)
 
-# Spikes: big faceted pyramids raked back over the crown; a ring of smaller ones above the upper roll.
+# The plates (Steve 2026-12-15, "check the reference"): Classic's shell is tiers of big broad triangular plates, each a
+# flat-faced pyramid standing up off the dome and leaning back, overlapping like roof tiles in rings round the crown, a
+# ridge of the biggest along the spine; not separate thin spikes.
 spikes = Part('turtle_spikes', flat=True)
-def spike_at(th, rho, L, r):
-    base = dome(th, rho, -0.04); n = dome_normal(th, rho)
-    d = (n + V((0, 0.75, 0.12))).normalized()
-    side = n.cross(d) if n.cross(d).length > 1e-3 else X
-    spikes.cone(base, d, L, r, side.normalized(), SPIKE, SHELLW, sides=4, g0=0.0)
-for k, rho in enumerate((0.6, 0.32, 0.05)):  # the centre row, front to back
-    spike_at(-math.pi / 2, rho, 0.62, 0.32)
-spike_at(math.pi / 2, 0.3, 0.6, 0.32)
-spike_at(math.pi / 2, 0.58, 0.5, 0.28)
-for s in (0, math.pi):  # the flanking rows
-    for k, (dth, rho) in enumerate(((0.8, 0.5), (0.3, 0.46), (-0.25, 0.46), (-0.75, 0.5))):
-        th = s + (dth if s == 0 else -dth)
-        spike_at(th, rho, 0.52, 0.27)
-for i in range(12):  # the lower ring, just above the upper roll
-    th = 2 * math.pi * (i + 0.5) / 12
-    spike_at(th, 0.68, 0.38, 0.22)
+def spike_at(th, rho, L, r, lean=0.25):
+    base = dome(th, rho, -0.08); n = dome_normal(th, rho)
+    d = (n * 0.6 + Z * 0.65 + V((0, lean, 0))).normalized()  # (tips up, a little back: a jagged crown)
+    side = V((-math.sin(th), math.cos(th), 0)) if rho > 0.05 else X  # broad across the dome (round the rings)
+    if abs(side.dot(d)) > 0.9: side = X
+    spikes.cone(base, d, L, r, side, SPIKE, SHELLW, sides=4, g0=0.0, flat=0.55)
+for i in range(13):  # the outer tier, over the roll: plates edge to edge
+    spike_at(2 * math.pi * (i + 0.5) / 13, 0.8, 0.5, 0.5)
+for i in range(9):  # the middle tier
+    spike_at(2 * math.pi * i / 9 + 0.15, 0.56, 0.56, 0.48)
+for i in range(6):  # the inner tier
+    spike_at(2 * math.pi * (i + 0.5) / 6, 0.32, 0.6, 0.45)
+spike_at(-math.pi / 2, 0.06, 0.66, 0.42)  # the crown
+spike_at(math.pi / 2, 0.12, 0.6, 0.4)
 
 # Claws: three big blunt horn cones at the front of each foot.
 bits = Part('turtle_bits')
@@ -356,21 +362,24 @@ for (fy, fx) in ((FY - 0.04, FX), (BY - 0.04, BX)):
             claws.cone(h[0] - dirn * 0.1, dirn + V((0, 0, -0.22)), 0.32 if k == 0 else 0.27, 0.13, Z, CLAW, face_weights(h[2], h[0]), sides=6)
 # Tusks: two big ones standing up from the jaw's front corners, and a few short teeth along it; small upper fangs.
 for s in (1, -1):
-    h = cast(hinge + jd * 0.66 + X * 0.3 * s + jup * 1.0, -jup, jbvh)
-    if h: bits.cone(h[0] - jup * 0.05, jup + HF * 0.05 + X * 0.22 * s, 0.36, 0.085, HF, TOOTH, HEADW, sides=7, bend=-HF, bendk=0.35)
-    for f in (0.4, 0.52):
+    h = cast(hinge + jd * 0.5 + X * 0.4 * s + jup * 1.0, -jup, jbvh)  # (at the jaw's corners, splayed out)
+    if h: bits.cone(h[0] - jup * 0.05, jup + HF * 0.12 + X * 0.38 * s, 0.4, 0.1, HF, TOOTH, HEADW, sides=7, bend=-X * s, bendk=-0.25)
+    for f in (0.62,):
         h = cast(hinge + jd * f + X * 0.3 * s + jup * 1.0, -jup, jbvh)
         if h: bits.cone(h[0] - jup * 0.03, jup, 0.09, 0.035, HF, TOOTH, HEADW, sides=5)
-    h = cast(hp(0.42, 0.24 * s, -1.0), UP)
+    h = cast(hp(0.38, 0.22 * s, -1.0), UP)
     if h: bits.cone(h[0] + UP * 0.03, -UP + HF * 0.1, 0.11, 0.04, HF, TOOTH, HEADW, sides=5)
+# The spike under the chin, pointing down and forward.
+h = cast(hinge + jd * 0.62 - jup * 1.5, jup, jbvh)
+if h: bits.cone(h[0] + jup * 0.05, -jup + jd * 0.5, 0.3, 0.09, X, TOOTH, HEADW, sides=6)
 # Eyes: small amber under the brow, a dark pupil, a pinpoint of light.
 for s in (1, -1):
     d = (HF * 0.55 + X * s).normalized()
-    h = cast(hp(0.16, 0.33 * s, 0.15) + d * 2, -d)
+    h = cast(hp(0.3, 0.29 * s, 0.33) + d * 2, -d)
     if h:
         c = h[0] - h[1] * 0.03
-        bits.ball(c, 0.075, EYE, HEADW, sq=(1, 1, 0.85))
-        bits.ball(c + h[1] * 0.06, 0.032, PUPIL, HEADW, sq=(1, 1, 1.2), seg=8, ring=6)
+        bits.ball(c, 0.09, EYE, HEADW, sq=(1, 1, 0.8))
+        bits.ball(c + h[1] * 0.072, 0.036, PUPIL, HEADW, sq=(1, 1, 1.2), seg=8, ring=6)
         bits.ball(c + (h[1] * 0.7 + UP * 0.5 + HF * 0.3).normalized() * 0.07, 0.013, TOOTH, HEADW, seg=6, ring=4)
 
 so = shell.build(); po = spikes.build(); co = claws.build(); bo = bits.build()
@@ -387,17 +396,18 @@ for p in body.data.polygons:
     for li in p.loop_indices:
         v = body.data.vertices[body.data.loops[li].vertex_index]; c = v.co
         # The pale throat and belly: undersides of the neck and head, fading up the sides.
-        under = max(0.0, min(1.0, (-v.normal.z - 0.15) / 0.5)) if c.y < -1.0 and c.z > 0.7 else 0.0
+        under = max(0.0, min(1.0, (-v.normal.z - 0.15) / 0.5)) if c.y < -1.0 and 0.7 < c.z < hinge.z - 0.05 else 0.0  # (the throat only: not under the upper lip)
         at.data[li].color = (SKIN / NPART, 0.0, under, 1)
 at = mask_layer(jaw)
 for p in jaw.data.polygons:
-    inside = p.normal.dot(jup) > 0.45
+    rel = p.center - hinge
+    inside = p.normal.dot(jup) > 0.25 and abs(rel.x) < 0.3 and rel.dot(jd) < 0.66  # (the hollow; its rim stays skin)
     for li in p.loop_indices:
         n = jaw.data.vertices[jaw.data.loops[li].vertex_index].normal
         at.data[li].color = ((GUM if inside else SKIN) / NPART, 0, max(0.0, min(1.0, -n.dot(jup))) * 0.9, 1)
 at = mask_layer(mouth)
 for p in mouth.data.polygons:
-    for li in p.loop_indices: at.data[li].color = (GUM / NPART, 0, 0, 1)
+    for li in p.loop_indices: at.data[li].color = (GUM / NPART, 1.0, 0, 1)  # (G: the mouth's depths, darker)
 for o in (so, po, co, bo):
     at = mask_layer(o); pa = o.data.attributes['pid'].data; ga = o.data.attributes['grad'].data; ha = o.data.attributes['band'].data
     for p in o.data.polygons:
@@ -503,7 +513,7 @@ def paint(P):
     col = np.where(sel(SPIKE), sp, col)
     col = np.where(sel(CLAW), cl, col)
     col = np.where(sel(TOOTH), mix(P['claw_d'], P['tooth'], ss(0.0, 0.4, grad)), col)
-    col = np.where(sel(GUM), P['gum'] * np.ones_like(col), col)
+    col = np.where(sel(GUM), P['gum'] * (1 - 0.4 * grad) * np.ones_like(col), col)
     col = np.where(sel(EYE), P['eye'] * np.ones_like(col), col)
     col = np.where(sel(PUPIL), P['pupil'] * np.ones_like(col), col)
     soft = np.where(sel(ROLL) | sel(SPIKE), 0.7 + 0.3 * ao, ao)  # (the rolls and spikes sit in the shell's shadow: kept light)
