@@ -38,14 +38,14 @@ R_BODY, R_JAW, R_FIN, R_SPINE, R_TOOTH, R_MOUTH, R_TONGUE, R_CREST = range(8)
 if KIND == 'serpent':
     PATH = [(0.62, -0.3, 0.06), (0.8, 0.05, 0.07), (0.78, 0.42, 0.09), (0.55, 0.62, 0.12), (0.25, 0.5, 0.16), (0.05, 0.26, 0.22),
             (0, 0.06, 0.42), (0, -0.04, 0.75), (0, -0.02, 1.1), (0, 0.05, 1.45), (0, 0.07, 1.8), (0, 0.02, 2.1),
-            (0, -0.1, 2.33), (0, -0.27, 2.43), (0, -0.5, 2.43), (0, -0.74, 2.36)]
+            (0, -0.1, 2.33), (0, -0.27, 2.43), (0, -0.54, 2.44), (0, -0.86, 2.36)]
     N_RINGS, SIDES = 78, 16
     U_BASE, U_HEAD = 0.36, 0.9       # where the body leaves the ground; where the skull starts
     # (u, (half-width, half-depth)): the tail, the body thickening, the hood swelling wide and flat, the neck, the skull
     RADS = [(0.0, (0.015, 0.015)), (0.08, (0.05, 0.045)), (0.25, (0.13, 0.12)), (0.36, (0.2, 0.18)), (0.42, (0.24, 0.19)),
             (0.48, (0.38, 0.17)), (0.58, (0.53, 0.16)), (0.68, (0.6, 0.155)), (0.76, (0.57, 0.15)), (0.82, (0.45, 0.145)),
-            (0.86, (0.28, 0.14)), (0.885, (0.17, 0.135)), (0.9, (0.155, 0.125)), (0.93, (0.165, 0.115)),
-            (0.955, (0.15, 0.1)), (0.98, (0.1, 0.075)), (0.995, (0.06, 0.05)), (1.0, (0.0, 0.0))]
+            (0.86, (0.28, 0.14)), (0.88, (0.18, 0.135)), (0.9, (0.18, 0.13)), (0.925, (0.2, 0.125)),
+            (0.95, (0.175, 0.11)), (0.975, (0.135, 0.088)), (0.992, (0.1, 0.066)), (1.0, (0.0, 0.0))]
     FORWARD, TAILB = 9, 5             # bones up the body to the head, and back along the tail
     HOOD = (0.45, 0.875)              # where the frill runs
 else:
@@ -56,12 +56,12 @@ else:
     U_BASE, U_HEAD = 0.5, 0.88
     RADS = [(0.0, (0.012, 0.012)), (0.08, (0.05, 0.045)), (0.3, (0.14, 0.13)), (0.5, (0.17, 0.155)), (0.7, (0.16, 0.15)),
             (0.82, (0.13, 0.12)), (0.87, (0.11, 0.1)), (0.885, (0.12, 0.098)), (0.91, (0.235, 0.1)), (0.94, (0.19, 0.088)),
-            (0.97, (0.13, 0.068)), (0.99, (0.08, 0.05)), (1.0, (0.0, 0.0))]
+            (0.97, (0.14, 0.07)), (0.99, (0.1, 0.055)), (1.0, (0.0, 0.0))]
     FORWARD, TAILB = 8, 6
     HOOD = None
 
 EYE_U = 0.952 if KIND == 'serpent' else 0.95
-BROW, BROW_AT, EYE_AT = (0.3, 0.24, 0.37) if KIND == 'serpent' else (0.32, 0.23, 0.36)
+BROW, BROW_AT, EYE_AT = (0.42, 0.25, 0.4) if KIND == 'serpent' else (0.42, 0.24, 0.39)
 pts, fr = resample(PATH, N_RINGS)
 # frames: the dorsal side kept to the sky (or, where the body rises upright, to the back), so the head's top is up
 T = [(pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized() for i in range(len(pts))]
@@ -124,12 +124,18 @@ def head_shape(u, th):
     if u < U_HEAD - 0.02: return 1.0
     k = ss(U_HEAD - 0.02, U_HEAD + 0.01, u)
     c, s_ = math.cos(th), math.sin(th)
-    flat = 1 - 0.18 * max(0, c) ** 3                       # a flatter crown
+    nsq = 2.7                                               # squarish sections: a boxy, dragon-like skull
+    box = (abs(c) ** nsq + abs(s_) ** nsq) ** (-1 / nsq)
+    flat = (1 - 0.2 * max(0, c) ** 3) * (1 + (box - 1) * 0.8)   # a flatter crown
     jowl = 1 + 0.1 * abs(s_) ** 2 * (1 - abs(c))           # the cheeks out to the sides
     # a heavy brow over each eye, swelling out of the skull and running back from the eye into it
     a = abs(math.atan2(s_, c))                            # 0 on top, pi underneath, either side
-    du = (u - (EYE_U + 0.004)) / (0.045 if u < EYE_U else 0.024)
-    brow = BROW * math.exp(-du * du) * math.exp(-((a - math.pi * BROW_AT) / 0.2) ** 2)
+    d0 = u - (EYE_U + 0.004)
+    du = d0 / (0.05 if d0 < 0 else 0.02)
+    at_ = math.pi * BROW_AT + max(-0.12, min(0.2, d0 * 6))    # the ridge sweeps down toward the snout: a scowl
+    brow = BROW * math.exp(-du * du) * math.exp(-((a - at_) / 0.17) ** 2)
+    # and a groove under it, so the eye sits deep in its socket
+    brow -= 0.1 * math.exp(-(d0 / 0.02) ** 2) * math.exp(-((a - math.pi * EYE_AT) / 0.14) ** 2)
     return 1 + (flat * jowl + brow - 1) * float(k)
 
 # the vertices round each section bunched where the brows and the lips run (at 45 and 135 degrees from the top), so
@@ -177,7 +183,7 @@ def jaw_line():
     rz0 = rads(U_HEAD + 0.012)[1]; rz1 = rads(0.985)[1]
     hinge = hp - hn * rz0 * 0.55
     chin = tp - tn * rz1 * 0.9 - tt * 0.02
-    open_ = rad(26 if KIND == 'serpent' else 20)
+    open_ = rad(34 if KIND == 'serpent' else 30)
     c1 = hinge + Matrix.Rotation(open_, 3, hb) @ (chin - hinge)
     c2 = hinge + Matrix.Rotation(-open_, 3, hb) @ (chin - hinge)
     chin = c1 if (c1 - hinge).dot(hn) < (c2 - hinge).dot(hn) else c2   # (whichever turns the chin down)
@@ -293,14 +299,14 @@ def head_parts():
     tube(h, jpath, jr, R_JAW, {'jaw': 1.0}, sides=12, up=jup, cap=False)
     # the fangs: two long ones at the front of the upper jaw, a row of small ones behind; small ones up from the jaw
     for X in (1, -1):
-        for g, ln in ((0.955, 0.11 if KIND == 'serpent' else 0.09), (0.935, 0.045), (0.92, 0.04), (0.905, 0.035)):
+        for g, ln in [(0.972, 0.13 if KIND == 'serpent' else 0.11)] + [(0.958 - 0.011 * i, 0.05 - 0.003 * i) for i in range(6)]:
             root = surf(g, math.pi * (0.5 + 0.32), -0.004); root = root * 1  # (on the upper lip, underneath)
             root.x = abs(root.x) * X if abs(root.x) > 1e-4 else root.x
             rootp = surf(g, math.pi * (0.5 + 0.3) * (1 if X > 0 else -1) % TAU, -0.006)
             c, t, n, b = at(g)
             tip = rootp - n * ln + t * ln * 0.25
             spike(bits, rootp + n * 0.01, tip, 0.022 if ln > 0.08 else 0.014, {'head': 1.0}, region=R_TOOTH, bend=t * ln * 0.12, up=t)
-        for g in (0.3, 0.5, 0.7):
+        for g in (0.15, 0.3, 0.45, 0.6, 0.75, 0.9):
             root = hinge + jd * L * (0.35 + g * 0.6) + jup * 0.035 + hb * X * rx0 * (0.62 - 0.3 * g)
             spike(bits, root, root + jup * 0.04 + jd * 0.005, 0.011, {'jaw': 1.0}, region=R_TOOTH, up=jd)
     # the forked tongue, out over the chin
@@ -309,6 +315,17 @@ def head_parts():
     for X in (1, -1):
         a = tl[-1]; tip = a + jd * 0.1 + hb * X * 0.05 - jup * 0.02
         spike(bits, a, tip, 0.011, {'jaw': 1.0}, region=R_TONGUE, up=jup, sides=5, n=4)
+    # the brows: a heavy shelf over each eye, rising out of the skull behind it and jutting low over the eye's front,
+    # so the eye glares out from under it (part of the head: painted and shaded with it)
+    for X in (1, -1):
+        us = [EYE_U - 0.045, EYE_U - 0.02, EYE_U - 0.002, EYE_U + 0.014, EYE_U + 0.03]
+        ths = [0.2, 0.235, 0.28, 0.31, 0.3]
+        outs = [-0.035, 0.0, 0.016, 0.014, -0.025]
+        bp = [surf(u, X * math.pi * th, o) for u, th, o in zip(us, ths, outs)]
+        c, t, n, b = at(EYE_U)
+        nrm = (bp[2] - c).normalized()
+        rr = [(0.02, 0.016), (0.035, 0.03), (0.042, 0.036), (0.034, 0.03), (0.014, 0.012)]
+        tube(h, bp, rr, R_BODY, {'head': 1.0}, sides=8, up=nrm, s0=EYE_U - 0.005, s1=EYE_U - 0.005)
     # the crest: spikes back along the top of the skull and neck (the serpent's tall and flame-coloured)
     if KIND == 'serpent':
         for i, (u, ln) in enumerate(((0.93, 0.14), (0.91, 0.2), (0.89, 0.24), (0.87, 0.2), (0.85, 0.14))):
@@ -320,6 +337,13 @@ def head_parts():
                     r2 = c + n * rz * 0.6 + b * X * rads(u)[0] * 0.55
                     spike(bits, r2, r2 + (n * 0.8 + b * X * 0.6).normalized() * ln * 0.6 - t * ln * 0.5, 0.03, weights(u),
                           region=R_CREST, up=t)
+        # cheek spikes: two each side, swept back from behind the jaw, as the references' frilled cheeks
+        for X in (1, -1):
+            for u, th, ln in ((U_HEAD + 0.018, 0.6, 0.17), (U_HEAD + 0.004, 0.52, 0.13)):
+                c, t, n, b = at(u)
+                root = surf(u, X * math.pi * th, -0.01)
+                d = (b * X * 0.75 + t * 0.85 - n * 0.15).normalized()
+                spike(bits, root, root + d * ln, 0.03, {'head': 1.0}, region=R_CREST, bend=n * 0.02, up=n)
         # fins along the top of the tail, small to the tip
         for i in range(9):
             u = 0.06 + 0.035 * i; c, t, n, b = at(u); rz = rads(u)[1]
@@ -336,7 +360,7 @@ def head_parts():
 
 def eye_spec():
     c, t, n, b = at(EYE_U)
-    ec = surf(EYE_U, math.pi * EYE_AT, -0.016)
+    ec = surf(EYE_U, math.pi * EYE_AT, -0.004)
     en = (b * 0.8 + n * 0.2 - t * 0.3).normalized()
     r = 0.036 if KIND == 'serpent' else 0.038
     return ec, en, t, n, r
@@ -347,15 +371,19 @@ def make_eyes(ec, en, t, n, r, glow, dark):
         c = V(ec.x * X, ec.y, ec.z); e = V(en.x * X, en.y, en.z)
         fwd = (-t - e * (-t).dot(e)).normalized(); up = e.cross(fwd).normalized()
         if up.dot(n) < 0: up = -up
+        # the eye's long axis slanted, its front end lower: a glare along the scowling brow
+        fwd = fwd - n * math.tan(rad(24)); fwd = (fwd - e * fwd.dot(e)).normalized()
+        up = e.cross(fwd).normalized()
+        if up.dot(n) < 0: up = -up
         M = Matrix((e, fwd, up)).transposed().to_4x4()
         bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, radius=1)
         ob = bpy.context.active_object
-        ob.matrix_world = Matrix.Translation(c) @ M @ Matrix.Diagonal((r * 0.75, r * 1.2, r * 0.9, 1))
+        ob.matrix_world = Matrix.Translation(c) @ M @ Matrix.Diagonal((r * 0.75, r * 1.4, r * 0.78, 1))
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
         ob.data.materials.append(glow); obs.append(ob)
         bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8, radius=1)
         pu = bpy.context.active_object
-        pu.matrix_world = Matrix.Translation(c + e * r * 0.62) @ M @ Matrix.Diagonal((r * 0.2, r * 0.2, r * 0.82, 1))
+        pu.matrix_world = Matrix.Translation(c + e * r * 0.62) @ M @ Matrix.Diagonal((r * 0.2, r * 0.16, r * 0.64, 1))
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
         pu.data.materials.append(dark); obs.append(pu)
     for o in obs:
@@ -369,7 +397,7 @@ PALS = {
         back=rgb(38, 62, 58), back_l=rgb(70, 104, 88), side=rgb(46, 118, 112), belly=rgb(240, 222, 178), belly_d=rgb(150, 112, 70),
         glow=rgb(250, 150, 60), head=rgb(58, 128, 104), head_l=rgb(150, 190, 140), fin_in=rgb(255, 196, 70), fin_out=rgb(214, 52, 34),
         spine=rgb(30, 26, 30), spine_l=rgb(120, 70, 60), crest=rgb(236, 96, 40), crest_l=rgb(255, 214, 110),
-        mouth=rgb(110, 26, 34), tongue=rgb(214, 40, 50), tooth=rgb(244, 236, 210)),
+        mouth=rgb(150, 26, 36), tongue=rgb(214, 40, 50), tooth=rgb(244, 236, 210)),
     'serpent-variant-a': dict(  # Deviate: lilac ribs, violet back, blue frill
         back=rgb(60, 48, 96), back_l=rgb(100, 84, 140), side=rgb(80, 96, 170), belly=rgb(232, 214, 236), belly_d=rgb(140, 110, 150),
         glow=rgb(220, 140, 210), head=rgb(90, 86, 160), head_l=rgb(190, 176, 220), fin_in=rgb(250, 170, 200), fin_out=rgb(70, 70, 200),
@@ -383,12 +411,12 @@ PALS = {
     'adder': dict(  # king-snake bands: brick red, cream rings edged in black, a cream belly
         back=rgb(170, 52, 34), back_l=rgb(206, 86, 52), side=rgb(190, 70, 44), belly=rgb(236, 220, 178), belly_d=rgb(150, 120, 80),
         band=rgb(236, 222, 170), band_e=rgb(26, 20, 20), head=rgb(170, 52, 34), head_l=rgb(232, 210, 170),
-        crest=rgb(40, 30, 28), crest_l=rgb(150, 120, 90), mouth=rgb(110, 30, 40), tongue=rgb(200, 40, 60), tooth=rgb(244, 236, 210),
+        crest=rgb(40, 30, 28), crest_l=rgb(150, 120, 90), mouth=rgb(150, 28, 40), tongue=rgb(200, 40, 60), tooth=rgb(244, 236, 210),
         spine=rgb(30, 26, 30), spine_l=rgb(120, 70, 60)),
     'adder-variant-a': dict(  # an emerald boa: green with pale yellow-green bands
         back=rgb(46, 120, 48), back_l=rgb(90, 160, 70), side=rgb(60, 140, 60), belly=rgb(220, 230, 150), belly_d=rgb(120, 140, 70),
         band=rgb(200, 220, 110), band_e=rgb(20, 50, 24), head=rgb(46, 120, 48), head_l=rgb(210, 220, 150),
-        crest=rgb(20, 50, 24), crest_l=rgb(120, 150, 80), mouth=rgb(110, 30, 40), tongue=rgb(200, 40, 60), tooth=rgb(244, 236, 210),
+        crest=rgb(20, 50, 24), crest_l=rgb(120, 150, 80), mouth=rgb(150, 28, 40), tongue=rgb(200, 40, 60), tooth=rgb(244, 236, 210),
         spine=rgb(30, 26, 30), spine_l=rgb(120, 70, 60)),
     'adder-variant-b': dict(  # the Deviate python's pale white, faint grey bands
         back=rgb(214, 216, 210), back_l=rgb(240, 240, 234), side=rgb(220, 222, 214), belly=rgb(240, 236, 220), belly_d=rgb(170, 166, 150),
@@ -458,7 +486,10 @@ def paint(maps, PAL, face):
     col = mx(col, hc, head * (reg == R_BODY))
     for e in face['eyes']:
         d = np.linalg.norm(P3 - np.array(e, dtype=np.float32), axis=2)
-        col = mx(col, PAL['back'] * 0.45, 0.7 * (1 - ss(face['eye_r'] * 0.9, face['eye_r'] * 1.45, d)) * (reg == R_BODY))
+        col = mx(col, PAL['back'] * 0.35, 0.85 * (1 - ss(face['eye_r'] * 1.0, face['eye_r'] * 1.9, d)) * (reg == R_BODY))
+        # the brow's top shaded dark: a frown that reads from the game's camera
+        above = (P3[..., 2] > e[2] + face['eye_r'] * 0.6) & (reg == R_BODY)
+        col = mx(col, PAL['back'] * 0.6, 0.45 * (1 - ss(face['eye_r'] * 1.5, face['eye_r'] * 3.2, d)) * above)
     for q in face['nose']:
         d = np.linalg.norm(P3 - np.array(q, dtype=np.float32), axis=2)
         col = mx(col, PAL['mouth'] * 0.4, (1 - ss(0.012, 0.022, d)) * (reg == R_BODY))
@@ -613,7 +644,7 @@ body.data.materials.clear(); body.data.materials.append(mat)
 for n in ('par', 'reg'): body.data.uv_layers.remove(body.data.uv_layers[n])
 pupil = bpy.data.materials.new(f'{KIND}_pupil'); pupil.use_nodes = True
 pupil.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.02, 0.01, 0.01, 1)
-eye = make_eyes(ec, en, et, enn, er, glow_material(KIND, (1.0, 0.42, 0.06) if KIND == 'serpent' else (1.0, 0.72, 0.1), 0.3), pupil)
+eye = make_eyes(ec, en, et, enn, er, glow_material(KIND, (0.95, 0.06, 0.03) if KIND == 'serpent' else (1.0, 0.22, 0.03), 0.5), pupil)
 for ob in (body, eye):
     ob.parent = rig
     ob.modifiers.new('Armature', 'ARMATURE').object = rig
