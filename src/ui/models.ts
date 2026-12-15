@@ -112,6 +112,7 @@ export function makeFigure(key: ModelKey, height?: number): Figure {
       const c = (x as THREE.MeshStandardMaterial).clone();
       if (/_glow$/.test(c.name)) return c; // (a glowing part, such as a caster's orb: keeps its light, and stays out of the hit flash)
       if (/_energy_lit$/.test(c.name)) { c.transparent = true; c.opacity = 0.85; } // (a body of light, such as the Starfallen Apparition's: self-lit (the _lit rule below) and a little see-through)
+      if (/_energy_lit$/.test(c.name)) { c.transparent = true; c.opacity = 0.85; } // (a body of light, such as the Starfallen Apparition's: self-lit (the _lit rule below) and a little see-through)
       if (/_ghost$/.test(c.name)) { c.transparent = true; c.opacity = 0.82; } // (a ghost's body, such as a banshee's: drawn a little see-through)
       if (/_lit$/.test(c.name)) { c.userData.lit = c.emissiveIntensity; c.emissive = new THREE.Color(1, 1, 1); materials.push(c); return c; } // (a body that is its own light, such as a fire elemental's: keeps it, and still flashes brighter when hit)
       c.emissive = new THREE.Color(0, 0, 0);
