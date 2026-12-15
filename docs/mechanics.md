@@ -477,7 +477,7 @@ the band's bottom up to five above it.
   **pace about their spot**, as in WoW: a slow walk (1.1 m/s) to a point 2.5–7 m from home (so a walk crosses the camp), a pause of 2.5–7.5 s,
   and again (a boss waits still in his lair). They notice you
   within **8.5 m**, and once one notices you (or is hit) the whole camp comes. **Gentle wild animals** (foxes, stags,
-  tallgrass striders, Moonwood's faerie dragons and the jungle's plant-eating dinosaurs: `PASSIVE` in `src/engine/tuning.ts`) never notice you (their name shows yellow on the target frame, as WoW's neutral mobs; hostile ones show red): they leave you be until you hit one of their camp,
+  tallgrass striders, Moonwood's faerie dragons, the jungle's plant-eating dinosaurs and the pirate cove's crabs: `PASSIVE` in `src/engine/tuning.ts`) never notice you (their name shows yellow on the target frame, as WoW's neutral mobs; hostile ones show red): they leave you be until you hit one of their camp,
   then the whole camp comes; wolves, bulls and the rest come for you unprovoked (and bring any stags in with them). Chase them more than **22 m** from their
   camp and they give up, walk home and heal. An untouched camp goes back to sleep when you're **64 m** away. A cleared
   camp comes back **45 s** later, once you're 52 m away (out of sight).
@@ -1305,7 +1305,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Kobold Rockcaller | 90 | 12 | 1 s | 3 | The cave's kobold casters, in the later kobold gangs: keep about 9 m away and hurl glowing rocks. Hitting it interrupts it |
 | Brinecrest Elemental | 240 | 15 | 0.95 s | 4 | The pirate cove's water elementals, in the shallows: a heavy-shouldered body of sea water on a spout, crests breaking off it, gold bracers; in twos and threes, a hard punch. Can't be interrupted |
 | Naga Tidecaller | 120 | 15 | 1.05 s | 3 | The pirate cove's: naga sirens with a staff and a fin hood among the tidewardens; keep about 9 m away and hurl bolts of seawater |
-| Saltshell Crawler | 190 | 13 | 0.9 s | 3 | The pirate cove's crabs, in twos and threes on the sand: a small glossy blue shell high on spindly legs, eyestalks, a big crusher claw and a long cutter that snap down together (a 1.6 m reach). Can't be interrupted |
+| Saltshell Crawler | 190 | 13 | 0.9 s | 3 | The pirate cove's crabs, in twos and threes on the sand: a small, chunky, glossy blue shell on short thick legs, eyestalks, a big crusher claw and a fat cutter that snap down together (a 1.6 m reach). Passive: they leave you be until you hit one (then its camp comes). Can't be interrupted |
 | Naga Tidewarden | 150 | 12 | 0.95 s | 3 | The pirate cove's: serpent-folk on coiled tails, in twos to fours out in the shallows, a long trident thrust (1.9 m). Hitting it interrupts it |
 | Sea Tentacle | 300 | 18 | 1.15 s | 4 | The pirate cove's: rooted in the shallows (never moves, can't be pushed or knocked back; you go to it), a long, sweeping slap (3.4 m). Sinks back under when it dies. Can't be interrupted |
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |

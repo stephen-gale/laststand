@@ -239,7 +239,7 @@ export type EnemyType = 'chimaera' | 'treant' | 'treantcaster' | 'faerie' | 'fae
 /** Wild animals that leave you be until you attack them (or one of their camp): foxes, stags and tallgrass striders, and the
  *  jungle's plant-eating dinosaurs. The others (wolves, bulls, raptors, the devilsaur and the rest) come for you as
  *  soon as they notice you. */
-export const PASSIVE: EnemyType[] = ['faerie', 'faerieweaver', 'kodo', 'fox', 'stag', 'strider', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'];
+export const PASSIVE: EnemyType[] = ['faerie', 'faerieweaver', 'crab', 'kodo', 'fox', 'stag', 'strider', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'];
 
 export interface EnemyDef {
   hp: number; radius: number; speed: number;
