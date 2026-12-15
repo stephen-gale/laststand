@@ -36,6 +36,24 @@ def material(name, image, metal, rough, glow=None):
 
 
 # ── Builders ──────────────────────────────────────────────────────────────────────────────────────────────────────
+def to_ref(p):
+    """A point on a race's body taken to where it would be on the human Knight (heights by the bones up the legs and
+    spine, reach by the bones along the arm), so the sets' bands (`torso`, `in_leg`, `in_arm`) fall on the same parts of
+    any body. The human's own points stay put."""
+    if not BONES or 'foot.l' not in BONES: return p
+    def piece(x, pts):  # (piecewise linear through (from, to) pairs, extended past the ends)
+        pts = sorted(pts)
+        for (a0, b0), (a1, b1) in zip(pts, pts[1:]):
+            if x <= a1 or (a1, b1) == pts[-1]:
+                return b0 + (x - a0) * (b1 - b0) / ((a1 - a0) or 1)
+        return x
+    zs = [(0.0, 0.0)] + [(BONES[n].z, REF[n].z) for n in ('foot.l', 'lowerleg.l', 'upperleg.l', 'hips', 'spine', 'chest', 'head') if n in BONES]
+    xs = [(0.0, 0.0)] + [(abs(BONES[n].x), abs(REF[n].x)) for n in ('upperarm.l', 'lowerarm.l', 'wrist.l', 'hand.l') if n in BONES]
+    ax = abs(p.x)
+    x = piece(ax, xs) if ax > abs(BONES['upperarm.l'].x) else ax
+    return V(math.copysign(x, p.x) if p.x else 0.0, p.y, piece(p.z, zs))
+
+
 def shell(src, keep, off, sw, mat, name, axis='z', span=None, flat=True):
     """A shell of his own mesh `src` over the faces whose centre passes keep(c), pushed out `off` along the normals:
     it keeps his skin weights, so it bends as he does. Its UVs run round (u) and along `axis` (v) the swatch."""
@@ -46,7 +64,7 @@ def shell(src, keep, off, sw, mat, name, axis='z', span=None, flat=True):
     for g in s.vertex_groups: ob.vertex_groups.new(name=g.name)
     ob.modifiers.new('Armature', 'ARMATURE').object = s.parent
     bm = bmesh.new(); bm.from_mesh(me)
-    bmesh.ops.delete(bm, geom=[f for f in bm.faces if not keep(s.matrix_world @ f.calc_center_median())], context='FACES')
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if not keep(to_ref(s.matrix_world @ f.calc_center_median()))], context='FACES')
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.002)
     bm.normal_update()
     for v in bm.verts: v.co += v.normal * off
@@ -162,6 +180,7 @@ REF = {'head': V(0, 0, 1.241), 'chest': V(0, 0, 0.973), 'spine': V(0, 0, 0.598),
        'upperleg.l': V(0.171, 0, 0.519), 'lowerleg.l': V(0.171, -0.008, 0.292), 'foot.l': V(0.171, 0.019, 0.145), 'toes.l': V(0.171, -0.096, 0.026)}
 BONES = {}
 FIT = {'bend': {}, 'helm': [1.0, 0.0, 0.0]}  # (a race's body: scripts/blender/race.py writes it on the rig, rig['fit'])
+SEG = {'upperleg.l': 'lowerleg.l', 'lowerleg.l': 'foot.l', 'upperarm.l': 'lowerarm.l', 'lowerarm.l': 'wrist.l'}
 def fit(part):
     from mathutils import Matrix
     s, fwd, up = FIT['helm']
@@ -170,6 +189,10 @@ def fit(part):
         if b in REF and b in BONES:
             d = p - REF[b]
             if b == 'head': d = d * s + V(0, -fwd, up)  # (the helm sized and set for the race's own head)
+            if b in SEG and SEG[b] in BONES:  # (a limb longer or shorter than the human's: the piece stretched along it)
+                ax = REF[SEG[b]] - REF[b]; L0 = ax.length; ax.normalize()
+                k = (BONES[SEG[b]] - BONES[b]).length / L0
+                if abs(k - 1) > 0.03: d = d + ax * (d.dot(ax) * (k - 1))
             a = FIT['bend'].get(b, 0.0)
             if a: d = Matrix.Rotation(math.radians(a), 3, 'X') @ d  # (bent forward with a hunched body)
             part.verts[i] = BONES[b] + d
