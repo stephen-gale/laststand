@@ -9,15 +9,15 @@
 #   - a big round head sunk into the shoulders (no neck), a pale round face ringed dark;
 #   - two big glowing yellow eyes close together, looking straight ahead, under shaggy white brows that sweep up and
 #     out into ear tufts;
-#   - a big blue-green hooked beak between the eyes (no whiskers: Steve, 2026-12-15, they read as a moustache);
-#   - barred plumage, dark bands across grey-violet feathers; feathered legs, dark talons held forward;
+#   - a big amber hooked beak between the eyes (no whiskers: Steve, 2026-12-15, they read as a moustache);
+#   - barred plumage, grey-green bands across snowy feathers; feathered legs, dark talons held forward;
 #   - long wings raised high, rows of thick barred feathers; long pale streamers hanging under the tail.
 #
 #   python scripts/blender/owl.py <out dir>
 #
 # Writes <out>/owl.glb (Idle, Fly, Rake, Hit, Death), owl.blend, owl_texture.png and the other coats painted on the
-# same layout: owl-screecher_texture.png (the pale snowy screecher, swapped in by the game), owl-variant-a_texture.png
-# (tawny) and owl-variant-b_texture.png (forest green).
+# same layout: owl-variant-a_texture.png (tawny), owl-variant-b_texture.png (forest green) and owl-variant-c_texture.png
+# (grey-violet, the first owl's).
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, bmesh, numpy as np
@@ -359,19 +359,20 @@ if STAGE == 'body':
 
 # ---------------------------------------------------------------- painting
 PALETTES = {
-    # The owl (Teldrassil's strigids): grey-violet plumage barred near black, a pale grey face ringed dark, white brows
+    # The owl (Steve, 2026-12-15: one owl, the screecher's colours at the owl's size; after Winterspring's): snowy, a
+    # blush of rose, barred grey-green; a white face, an amber beak.
+    'owl': dict(body=rgb(236, 220, 218), body_d=rgb(112, 122, 104), body_l=rgb(255, 250, 248), belly=rgb(250, 242, 236),
+                      face=rgb(250, 246, 244), rim=rgb(120, 96, 100), white=rgb(255, 255, 255), white_d=rgb(190, 180, 186),
+                      wing=rgb(232, 222, 206), wing_d=rgb(122, 128, 108), wing_l=rgb(255, 252, 240), prim=rgb(170, 150, 150),
+                      stream=rgb(246, 240, 226), beak=rgb(240, 132, 24), beak_d=rgb(110, 46, 10), toe=rgb(170, 160, 150),
+                      talon=rgb(36, 30, 30), talon_l=rgb(170, 160, 160), mouth=rgb(120, 34, 50)),
+    # Variant c, grey-violet (Teldrassil's strigids; the first owl, 2026-12-14): grey-violet plumage barred near black, a pale grey face ringed dark, white brows
     #, a blue-green beak, pale streamers.
-    'owl': dict(body=rgb(100, 94, 122), body_d=rgb(22, 18, 32), body_l=rgb(196, 190, 214), belly=rgb(160, 154, 176),
+    'variant-c': dict(body=rgb(100, 94, 122), body_d=rgb(22, 18, 32), body_l=rgb(196, 190, 214), belly=rgb(160, 154, 176),
                 face=rgb(236, 236, 244), rim=rgb(40, 34, 52), white=rgb(244, 244, 250), white_d=rgb(150, 150, 170),
                 wing=rgb(98, 90, 120), wing_d=rgb(20, 16, 30), wing_l=rgb(196, 190, 212), prim=rgb(54, 46, 68),
                 stream=rgb(226, 228, 236), beak=rgb(20, 190, 210), beak_d=rgb(14, 70, 110), toe=rgb(150, 146, 140),
                 talon=rgb(30, 28, 34), talon_l=rgb(160, 156, 170), mouth=rgb(120, 34, 50)),
-    # The screecher (Winterspring's): snowy, a blush of rose, barred grey-green; a white face, an amber beak.
-    'screecher': dict(body=rgb(236, 220, 218), body_d=rgb(112, 122, 104), body_l=rgb(255, 250, 248), belly=rgb(250, 242, 236),
-                      face=rgb(250, 246, 244), rim=rgb(120, 96, 100), white=rgb(255, 255, 255), white_d=rgb(190, 180, 186),
-                      wing=rgb(232, 222, 206), wing_d=rgb(122, 128, 108), wing_l=rgb(255, 252, 240), prim=rgb(170, 150, 150),
-                      stream=rgb(246, 240, 226), beak=rgb(214, 126, 48), beak_d=rgb(96, 46, 20), toe=rgb(170, 160, 150),
-                      talon=rgb(36, 30, 30), talon_l=rgb(170, 160, 160), mouth=rgb(120, 34, 50)),
     # Variant a, tawny (the great horned owls'): russet and gold barred brown, a buff face, a dark beak.
     'variant-a': dict(body=rgb(168, 100, 44), body_d=rgb(60, 30, 14), body_l=rgb(240, 184, 110), belly=rgb(214, 160, 96),
                       face=rgb(232, 196, 140), rim=rgb(70, 36, 16), white=rgb(250, 236, 210), white_d=rgb(170, 140, 100),
