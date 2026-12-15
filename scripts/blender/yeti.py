@@ -140,9 +140,9 @@ hb, hbo = family('YetiHead', 0.0065)
 # ridge down to a big upturned snout with flaring nostrils; a huge, tall gape; small slanted eyes; big pointed ears.)
 blob(hb, hp(-0.02, 0, 0.02), 0.1, 0.95, 1.0, 0.92)         # the skull: narrow, the horns on its top
 blob(hb, hp(-0.07, 0, 0.0), 0.085, 1.0, 1.0, 0.9)
-blob(hb, hp(0.075, 0, 0.048), 0.038, 1.9, 0.9, 0.55)       # the brow ridge, low in the middle (a scowl)
+blob(hb, hp(0.08, 0, 0.044), 0.044, 1.95, 1.0, 0.6)       # the heavy brow ridge, jutting out over the eyes, low in the middle (a scowl)
 for s in (1, -1):
-    blob(hb, hp(0.07, 0.04 * s, 0.062), 0.03, 1.3, 0.9, 0.6, rot=along((F - X * 0.3 * s + UP * 0.45).normalized()))   # rising outwards
+    blob(hb, hp(0.08, 0.042 * s, 0.054), 0.036, 1.3, 1.0, 0.65, rot=along((F - X * 0.3 * s + UP * 0.45).normalized()))   # rising outwards
     blob(hb, hp(0.055, 0.052 * s, -0.015), 0.036, 1.0, 1.0, 1.15)    # cheekbones
     blob(hb, hp(0.07, 0.05 * s, -0.065), 0.03, 1.0, 1.0, 1.1)        # the corners of the mouth
     blob(hb, hp(0.142, 0.026 * s, -0.022), 0.021, 1.0, 1.0, 0.9)     # the nostrils' flared wings
@@ -347,11 +347,11 @@ for s in (1, -1):
 # Eyes: small and dark, deep under the brow, each with a catchlight.
 for s in (1, -1):
     dv = (F + X * 0.25 * s).normalized()
-    h = cast(hp(0.0, 0.034 * s, 0.024) + dv * 0.3, -dv, hbvh)
+    h = cast(hp(0.0, 0.034 * s, 0.012) + dv * 0.3, -dv, hbvh)
     if h:
-        kit.ball(h[0] - dv * 0.004, 0.024, SOCKET, HW, sq=(1.3, 0.6, 0.75), seg=10, ring=6)   # a deep shadowed socket under the brow
-        kit.ball(h[0] - dv * 0.002, 0.0135, EYE, HW, sq=(1.15, 1.0, 0.8), seg=10, ring=6)
-        kit.ball(h[0] + dv * 0.006 + UP * 0.005 + X * 0.004 * s, 0.003, GLINT, HW, seg=6, ring=4)
+        kit.ball(h[0] - dv * 0.007, 0.028, SOCKET, HW, sq=(1.3, 0.6, 0.8), seg=10, ring=6)   # a deep shadowed socket under the brow
+        kit.ball(h[0] - dv * 0.002, 0.0135, EYE, HW, sq=(1.15, 1.0, 0.75), seg=10, ring=6)   # sunk deep under the brow
+        kit.ball(h[0] + dv * 0.006 + UP * 0.004 + X * 0.004 * s, 0.0025, GLINT, HW, seg=6, ring=4)
 # Teeth: a row of blunt teeth along the upper lip, a row in the open jaw, and two stout tusks at its corners.
 for k in range(7):
     x = (k - 3) * 0.019; f = 0.128 - 7.0 * x * x
