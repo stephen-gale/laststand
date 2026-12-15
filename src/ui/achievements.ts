@@ -39,6 +39,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'dragonkin', name: 'Dragonslayer', plural: 'dragonkin', types: ['faerie', 'whelp', 'drake', 'drakonid', 'drakonidcaster'] },
   { id: 'moonkin', name: 'Owlbane', plural: 'moonkin', types: ['moonkin', 'moonkincaster'] },
   { id: 'satyrs', name: 'Horns of the Shadehorn', plural: 'satyrs', types: ['satyr', 'satyrcaster', 'satyrrogue'] },
+  { id: 'demons', name: 'Demonbane', plural: 'demons', types: ['felhound'] },
   { id: 'worgen', name: 'Wolfsbane', plural: 'worgen', types: ['worgen', 'worgencaster'] },
   { id: 'furbolgs', name: 'Bear Baiter', plural: 'furbolgs', types: ['furbolg', 'furbolgshaman'] },
   { id: 'sandhive', name: 'Swarm Breaker', plural: 'Sandhive silithids', types: ['silithid', 'silithidreaver', 'silithidwasp'] },
