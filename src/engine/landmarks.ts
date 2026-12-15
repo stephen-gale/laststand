@@ -12,14 +12,14 @@ export type MarkKind = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine
   | 'gnomewreck' | 'longhouse' | 'yeticave' | 'ziggurat' | 'dinonest' | 'junglehut' | 'statue' | 'banditcamp' | 'trollaltar' | 'roost' | 'greattotem' | 'brambleden' | 'graveyard'
   | 'eggclutch' | 'dwarfgate' | 'jetty' | 'treasure' | 'barn' | 'wraithstones' | 'felcircle' | 'sentineltower' | 'caravan' | 'barrow' | 'crystals' | 'koboldcamp'
   | 'mangrove' | 'oozepit' | 'icespire' | 'gnomedrill' | 'idolhead' | 'tarpit' | 'oasis' | 'ruins' | 'raptornest'
-  | 'hive' | 'twilightcamp' | 'highkeep' | 'stonecircle' | 'trollterrace' | 'kodograve';
+  | 'hive' | 'twilightcamp' | 'highkeep' | 'stonecircle' | 'trollterrace' | 'kodograve' | 'farmstead';
 export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: number }
 
 /** Each zone's landmarks, in the order they're placed (each once). Every wild zone has at least three (Steve's rule, for
  *  new zones too: landmarks.test.ts). */
 export const ZONE_MARKS: Partial<Record<DungeonKind, MarkKind[]>> = {
   peaks: ['dragon', 'forge', 'emberaltar', 'dwarfgate', 'eggclutch'], cove: ['wreck', 'nagashrine', 'lookout', 'jetty', 'treasure'], haunted: ['chapel', 'plaguecamp', 'witchhut', 'graveyard', 'bonepit', 'ritual', 'wraithstones', 'barn'], // (the graveyard's, with its dead, since the crypt was folded in: Steve, 2026-12-14)
-  moonwood: ['moonwell', 'furbolgden', 'webnest', 'sentineltower', 'felcircle'], plains: ['centaurcamp', 'beastbones', 'waterhole', 'barrow', 'caravan', 'highkeep', 'stonecircle', 'trollterrace'], cave: ['minehead', 'shrooms', 'spidernest', 'crystals', 'koboldcamp'],
+  moonwood: ['moonwell', 'furbolgden', 'webnest', 'sentineltower', 'felcircle'], plains: ['farmstead', 'centaurcamp', 'beastbones', 'waterhole', 'barrow', 'caravan', 'highkeep', 'stonecircle', 'trollterrace'], cave: ['minehead', 'shrooms', 'spidernest', 'crystals', 'koboldcamp'],
   crypt: ['mausoleum', 'bonepit', 'ritual'], swamp: ['sunken', 'wasphive', 'stilthut', 'mangrove', 'oozepit'], snow: ['gnomewreck', 'longhouse', 'yeticave', 'gnomedrill', 'icespire'],
   jungle: ['ziggurat', 'dinonest', 'junglehut', 'idolhead', 'tarpit'], desert: ['statue', 'banditcamp', 'trollaltar', 'ruins', 'oasis', 'hive', 'twilightcamp'], savanna: ['roost', 'greattotem', 'brambleden', 'wolfden', 'raptornest', 'kodograve'],
 };
@@ -90,6 +90,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   highkeep: { r: 10, back: 7.5, mobs: ['centaur', 'centaurcaster', 'centaurbrute'], alt: true }, // (the plains' highlands)
   stonecircle: { r: 8, back: 6, mobs: ['gryphon', 'centaurcaster'], alt: true }, // (the gryphons' standing stones)
   trollterrace: { r: 9, back: 7, mobs: ['centaur', 'centaurbrute'], alt: true },
+  farmstead: { r: 9, back: 7, mobs: ['harvestgolem', 'harvestwatcher'] }, // (Westfall's: the harvest golems' farm, Steve 2026-12-15)
   kodograve: { r: 9, back: 7, mobs: ['kodo', 'raptor', 'canyonwolf'], alt: true }, // (the canyons' Desolace)
 };
 
@@ -380,6 +381,10 @@ export function markProps(m: Mark, r: () => number): Prop[] {
       model('lm_troll_terrace', [[-3, -0.6, 2.2], [3, -0.6, 2.2], [0, -1.6, 2.0], [-4.3, 2.6, 0.4], [4.3, 2.6, 0.4]]);
       ring(4, 7, m.r - 0.5, [['un_pine_1', 2.2], ['un_pine_3', 2.2], ['hw_post_skull', HW * 1.2]], 0.5, 1.2); break;
     case 'kodograve': model('lm_kodo_graveyard', [[0.5, -0.5, 1.6], [-3.2, 2.8, 1.2]]); ring(4, 6.5, m.r - 0.5, [['dl_rock_e', 2.4], ['dl_dead', 1.6], ['hw_ribcage', HW * 1.2]], 0.5, 1.0); break;
+    case 'farmstead':
+      // (The farmhouse back left, the windmill back right, the fenced wheat in front of it, haystacks and the pumpkin cart.)
+      model('lm_farmstead', [[-3.2, -2.4, 2.9], [4.2, -3.2, 1.5], [4.4, 2.6, 1.9], [-6.4, 0.6, 0.9], [-6.0, -1.3, 0.8], [0.9, -4.6, 0.9], [-1.2, 2.8, 0.9]]);
+      ring(4, 7.5, m.r - 0.3, [['hw_pumpkin', HW], ['sack', 1], ['f_bush_2_a', 1.2]], 0.3, 1.0); break;
     case 'raptornest': model('lm_raptor_nest', [[-2.4, -1.6, 1.8], [2.4, -1.8, 2.0], [0, -3.0, 2.2]]); ring(3, 5, m.r - 0.5, [['hw_bone_a', HW], ['sv_rock_e', 2.4], ['sv_tuft', FOREST_K * 1.2]], 0.3, 1.0); break;
   }
   return out;

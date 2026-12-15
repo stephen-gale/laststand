@@ -804,8 +804,8 @@
 - Two GLBs from one build, each with its own atlas: `harvestgolem` (Haybound Thresher) and `harvestwatcher` (Haybound
   Scarewatch, HEIGHT 2.9 vs 2.6). Palettes in PALETTES; harvestgolem-variant-a (reaper yellow) and -b (foe reaper
   teal) are written for later. Attack clip Dualwield_Melee_Attack_Slice (both claws), walk Walking_A.
-- Wild plains camps, quests Rusted Cogs + Scrap the Scarecrows, achievements family 'golems'. A Westfall-style
-  farmstead landmark would suit them (not built).
+- Wild plains camps, quests Rusted Cogs + Scrap the Scarecrows, achievements family 'golems'. Their landmark (2026-12-15):
+  'farmstead' on the plains (scripts/blender/lm_farmstead.py → lm_farmstead), behind a golem camp.
 
 ## Silithids (2026-12-14)
 - **Sandhive Drone** and **Sandhive Reaver** (`scripts/blender/silithid.py <Spider.glb> <out> drone|reaver`): Quaternius's
