@@ -147,8 +147,8 @@ def paint_all(P):
     paint(S_LEG, leg)
     if FORM == 'lurker':
         # The tufts: dark at the root, bright at the tip, a light streak down the middle, shadowed edges.
-        paint(S_TUFT, lambda u, v: mix(mix(P['tuft_d'], P['tuft'], ss(0.0, 0.45, v)), P['tuft_l'], ss(0.65, 1, v) * 0.75)
-              - 0.18 * ss(0.6, 1, np.abs(u - 0.5) * 2) + 0.1 * (np.abs(u - 0.45) < 0.05))
+        paint(S_TUFT, lambda u, v: mix(mix(P['tuft_d'], P['tuft'], ss(0.0, 0.45, v)), P['tuft_l'], ss(0.75, 1, v) * 0.4)
+              - 0.12 * ss(0.6, 1, np.abs(u - 0.5) * 2))
     paint(S_CLAW, lambda u, v: mix(P['tip'], P['tip'] * 0.4 + rgb(120, 100, 140) * 0.6, ss(0.2, 0.9, v) * ss(0.3, 0.8, 1 - np.abs(u - 0.5) * 2)))
     paint(S_FANG, lambda u, v: mix(P['fang'], P['fang_l'], ss(0.0, 0.9, v)))
     paint(S_MOUTH, lambda u, v: mix(rgb(30, 8, 14), rgb(120, 40, 50), ss(0, 0.9, v)))
@@ -390,10 +390,10 @@ if LURK:
     for i, t in enumerate([0.3, 0.45, 0.6, 0.75]):
         y = AB.y + ays[0] + (ays[-1] - ays[0]) * t; j = int(t * (len(ays) - 1))
         top_z = AB.z + azo[j] + aup[j] * 0.96
-        blade(body, S_TUFT, V(0, y, top_z), V(0, 0.6, 0.8), V(1, 0, 0), 0.32 - i * 0.03, 0.2, 0.09, {'Abdomen': 1})
+        blade(body, S_TUFT, V(0, y, top_z), V(0, 0.6, 0.8), V(1, 0, 0), 0.2 - i * 0.02, 0.09, 0.06, {'Abdomen': 1})
         for sx in (-1, 1):
             blade(body, S_TUFT, V(sx * arx[j] * 0.9, y, AB.z + azo[j] + aup[j] * 0.3), V(sx * 0.8, 0.45, 0.4), V(0, 0, 1),
-                  0.28, 0.18, 0.08, {'Abdomen': 1})
+                  0.16, 0.08, 0.05, {'Abdomen': 1})
 
 # ---- The legs: three segments each (coxa-femur to the knee, the shin, the foot), from the hip at the carapace's
 # edge, up to the knee, down to the planted foot. Knobbed joints; the widow's long and thin, the lurker's thick
@@ -423,11 +423,12 @@ for li, (leg, fl, fr) in enumerate(LEGS):
         if LURK:
             # Tufts: a fan of thick spikes at the knee (up and back), along the shin's outside and at the ankle.
             back = V(0, 1, 0)
-            for (p, w, n, L, r) in ((knee.lerp(hip, 0.12), wts[2], 3, 0.85, R[0]), (knee.lerp(ank, 0.5), W2, 3, 0.75, R[1]), (ank, wts[4], 2, 0.6, R[1])):
+            # Steve 2026-12-15: short thin bristles, not crystals: twice as many, about half as long, a third as wide.
+            for (p, w, n, L, r) in ((knee.lerp(hip, 0.12), wts[2], 5, 0.85, R[0]), (knee.lerp(ank, 0.5), W2, 5, 0.75, R[1]), (ank, wts[4], 4, 0.6, R[1])):
                 for j in range(n):
-                    a = (j - (n - 1) / 2) * 0.7
+                    a = (j - (n - 1) / 2) * 0.42
                     D = (V(0, 0, 1) * math.cos(a) + out * 0.9 + back * (0.5 + 0.35 * math.sin(a)) + out * math.sin(a) * 0.3)
-                    blade(legs, S_TUFT, p + out * r * 0.5, D, V(0, 0, 1).cross(D) if j % 2 else out, L * 1.2 * (1 - 0.15 * abs(a)), 0.34, 0.12, w,
+                    blade(legs, S_TUFT, p + out * r * 0.85, D, V(0, 0, 1).cross(D) if j % 2 else out, L * 0.6 * (1 - 0.15 * abs(a)), 0.1, 0.07, w,
                           bend=out * 0.25 + back * 0.15)
 
 parts = [body.build(), legs.build(), eyes.build(smooth=True)]

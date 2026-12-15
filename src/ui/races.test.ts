@@ -6,7 +6,7 @@ describe('races', () => {
   it('reads a stored race, and anything else (or none) as Human', () => {
     expect(raceOf({ race: 'dwarf' })).toBe('dwarf');
     expect(raceOf({})).toBe('human');
-    expect(raceOf({ race: 'orc' })).toBe('human');
+    expect(raceOf({ race: 'kobold' })).toBe('human');
   });
   it('names and describes every race', () => {
     for (const r of RACES) { expect(RACE_NAMES[r]).toBeTruthy(); expect(RACE_BLURB[r]).toBeTruthy(); }
@@ -15,5 +15,7 @@ describe('races', () => {
     for (const c of OPEN_CLASSES) { expect(RACES_FOR[c].length).toBeGreaterThan(0); for (const r of RACES_FOR[c]) expect(RACES).toContain(r); }
     expect(RACES_FOR.archer).not.toContain('human');
     expect(RACES_FOR.mage).not.toContain('dwarf');
+    expect(RACES_FOR.archer).toContain('orc');
+    expect(RACES_FOR.mage).not.toContain('orc');
   });
 });

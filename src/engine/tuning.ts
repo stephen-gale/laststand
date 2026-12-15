@@ -373,7 +373,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // that can't be interrupted).
   // Spiders (scripts/blender/spider.py, on Quaternius's spider rig): the Shadeweb Widow above, the cave's; and the
   // Thornleg Lurker, Moonwood's, in nests: bigger, tougher and a little quicker, a lunge just as heavy and unstoppable.
-  spiderlurker: { hp: 260, radius: 0.6, speed: 3.7, windup: 0.95, active: 0.1, recover: 0.7, cooldown: 1.4, reach: 1.8, damage: 16, arc: 1.3, poise: true, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: 'Spider_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
+  spiderlurker: { hp: 260, radius: 0.5, speed: 3.7, windup: 0.95, active: 0.1, recover: 0.7, cooldown: 1.4, reach: 1.6, damage: 16, arc: 1.3, poise: true, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: 'Spider_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   rat: { hp: 45, radius: 0.4, speed: 4.4, windup: 0.6, active: 0.08, recover: 0.45, cooldown: 0.9, reach: 1.1, damage: 4, arc: 1.4, poise: false, knockScale: 1.5, spawn: 0.5, hurt: 0.3, clipAttack: 'Rat_Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   // The swamp's: frogs (weak hoppers), wasps (fast, fragile stingers) and snakes (a long, readable lunge; a hit can
   // stop it).

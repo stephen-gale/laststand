@@ -532,7 +532,7 @@ for (const [key, src] of Object.entries(PROPS)) {
 // The heroes of the other races (scripts/blender/race.py: mobs/<class>_<race>), each as its Human's entry: the same
 // clips and dropped pieces, the race's own hood, and armour sets fitted to the race's body (scripts/blender/plate.py run
 // on the race's Knight: mobs/plate_<race>; leather.py on the race's Rogue: mobs/leather_<race>).
-for (const race of ['dwarf', 'nightelf', 'deathless']) {
+for (const race of ['dwarf', 'nightelf', 'deathless', 'orc']) {
   MODELS[`knight_${race}`] = { ...MODELS.knight, src: mob(`knight_${race}`), setsDir: `plate_${race}` };
   MODELS[`rogue_${race}`] = { ...MODELS.rogue, src: mob(`rogue_${race}`), hood: mob(`rogue_hooded_${race}`), setsDir: `leather_${race}` };
   MODELS[`mage_${race}`] = { ...MODELS.mage, src: mob(`mage_${race}`), setsDir: `cloth_${race}` };

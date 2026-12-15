@@ -29,6 +29,7 @@ from mathutils import Vector, Matrix
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gnollkit as K
+import orchead
 from gnollkit import V, Part, rgb, ss, mix, paint, recolour, blade_geo, tube, ball, slab, loft
 from body import slim_body, BODY as SLIM
 
@@ -179,66 +180,8 @@ K.move_faces(bpy.data.objects['Orc_Body'], lambda b, sw: S_SKIN if sw == S_STRAP
 HB = {'head': 1.0}
 CB = {'chest': 1.0}
 NECK = bones['head'][0]
-H0 = NECK + V(0, -0.02, 0.17)
-# The head: a loft along his facing, from the back of the skull to the face. Rings (forward f, height z, half-width,
-# top half-height, bottom half-height) about H0: a low, flat-topped skull, wide at the cheeks, the jaw broad and deep.
-HR = [(-0.15, 0.02, 0.07, 0.06, 0.06), (-0.12, 0.03, 0.13, 0.12, 0.12), (-0.05, 0.03, 0.165, 0.135, 0.15),
-      (0.03, 0.02, 0.17, 0.12, 0.17), (0.1, 0.0, 0.155, 0.1, 0.175), (0.15, -0.02, 0.125, 0.075, 0.16)]
-TIP = 0.165
-head = Part('Orc_Head')
-loft(head, S_HEAD, HR, H0, HB, ns=14, back=(0, 0.16, 0.02), tip=(0, -TIP, -0.04),
-     uv_fn=lambda p: (min(1, max(0, (-(p.y - H0.y) + 0.16) / (TIP + 0.16))), min(1, max(0, (p.z - (H0.z - 0.2)) / 0.36))))
-# The neck: thick, down into the shoulders, so the head never floats when it tips.
-tube(head, S_SKIN, [tuple(NECK + V(0, 0.04, -0.12)), tuple(NECK + V(0, 0.02, 0.0)), tuple(H0 + V(0, 0.03, -0.08))], [0.14, 0.13, 0.12],
-     [CB, {'chest': 0.5, 'head': 0.5}, HB], sides=10)
-head.build(smooth=True)
-
-face = Part('Orc_Face')
-def hp(x, f, z): return tuple(H0 + V(x, -f, z))
-# A heavy brow ridge in a scowl, the inner ends lower, overhanging small amber eyes.
-for s in (1, -1):
-    tube(face, S_SKIN, [hp(s * 0.015, 0.165, 0.045), hp(s * 0.07, 0.165, 0.07), hp(s * 0.13, 0.13, 0.08)], [0.035, 0.04, 0.025], HB, sides=7)
-    ball(face, S_EYE, hp(s * 0.065, 0.145, 0.035), (0.028, 0.02, 0.02), HB, rings=4, sides=8, front=(s * 0.4, -1, 0))
-# A broad, flat nose: short, wide, the nostrils flared.
-tube(face, S_SKIN, [hp(0, 0.16, 0.04), hp(0, 0.19, 0.0), hp(0, 0.205, -0.035)], [0.03, 0.036, 0.03], HB, sides=8, squash=(1.3, 0.8))
-for s in (1, -1): ball(face, S_SKIN, hp(s * 0.035, 0.19, -0.035), (0.026, 0.026, 0.022), HB, rings=4, sides=6)
-# The jaw: a great underbite, broad and square, jutting past the upper lip; a dark mouth line above it.
-tube(face, S_SKIN, [hp(0, 0.0, -0.13), hp(0, 0.1, -0.15), hp(0, 0.19, -0.13), hp(0, 0.225, -0.105)], [0.13, 0.12, 0.1, 0.0], HB, sides=10, squash=(1.15, 0.75))
-ball(face, S_GUM, hp(0, 0.17, -0.075), (0.08, 0.045, 0.018), HB, rings=3, sides=8)
-# The tusks: ivory, up from the corners of the jaw, out and up past the upper lip toward the cheeks.
-for s in (1, -1):
-    tube(face, S_TUSK, [hp(s * 0.075, 0.18, -0.12), hp(s * 0.09, 0.205, -0.07), hp(s * 0.11, 0.205, -0.02), hp(s * 0.13, 0.18, 0.02)],
-         [0.028, 0.024, 0.016, 0.0], HB, sides=7)
-# A few lower teeth along the jaw's lip.
-for k in range(4):
-    x = (k - 1.5) * 0.028
-    tube(face, S_TUSK, [hp(x, 0.205, -0.1), hp(x, 0.21, -0.08)], [0.011, 0.0], HB, sides=4)
-face.build()
-
-# Ears: small, pointed, swept back from the sides of the head; thick, the inside darker.
-ears = Part('Orc_Ears_L')
-ER = H0 + V(0.155, 0.0, 0.02)
-blade_geo(ears, S_SKIN, tuple(ER), V(0.55, 0.8, 0.3), V(0, -0.3, 1), 0.16, 0.085, t=0.04, bones=HB, bend=V(0.01, 0.02, 0.02),
-          profile=(1.0, 1.0, 0.75, 0.42, 0.0))
-blade_geo(ears, S_EARIN, tuple(ER + V(0.006, -0.012, 0.0)), V(0.55, 0.8, 0.3), V(0, -0.3, 1), 0.12, 0.05, t=0.025, bones=HB,
-          bend=V(0.01, 0.02, 0.02), profile=(1.0, 1.0, 0.7, 0.35, 0.0))
-ears.build(); ears.build(mirror=True)
-
-# Hair: a short black mohawk from the brow back over the crown, ending in a topknot bound with red, its tail down his
-# back.
-hair = Part('Orc_Hair')
-for k in range(7):
-    t = k / 6
-    f = 0.11 - 0.2 * t
-    z = 0.12 + 0.02 * math.sin(math.pi * t)
-    blade_geo(hair, S_HAIR, hp(0, f, z), V(0, 0.4 + 0.6 * t, 1.0 - 0.3 * t), V(0, 1, 0), 0.1 + 0.03 * math.sin(math.pi * t), 0.1, t=0.07,
-              bones=HB, bend=V(0, 0.04, -0.01), profile=(0.9, 1.0, 0.9, 0.6, 0.0))
-TK = H0 + V(0, 0.13, 0.15)
-ball(hair, S_HAIR, tuple(TK), (0.05, 0.055, 0.05), HB, rings=4, sides=8)
-tube(hair, S_STRAP, [tuple(TK + V(0, -0.01, 0.03)), tuple(TK + V(0, 0.01, 0.07))], [0.035, 0.035], HB, sides=7)
-tube(hair, S_HAIR, [tuple(TK + V(0, 0.01, 0.07)), tuple(TK + V(0, 0.08, 0.1)), tuple(TK + V(0, 0.15, 0.0)), tuple(TK + V(0, 0.16, -0.14)), tuple(TK + V(0, 0.14, -0.26))],
-     [0.035, 0.04, 0.035, 0.025, 0.0], [HB, HB, HB, {'head': 0.6, 'chest': 0.4}, {'head': 0.3, 'chest': 0.7}], sides=7)
-hair.build(smooth=True)
+# The head, face, ears and hair: the orc's own head (scripts/blender/orchead.py, shared with the playable orcs).
+orchead.build(NECK, dict(head=S_HEAD, skin=S_SKIN, eye=S_EYE, gum=S_GUM, tusk=S_TUSK, earin=S_EARIN, hair=S_HAIR, band=S_STRAP))
 
 # The trapezius: a great slab of muscle from his neck out to his shoulders, so his head sits down in it.
 traps = Part('Orc_Traps')
