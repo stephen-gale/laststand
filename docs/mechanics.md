@@ -1095,8 +1095,8 @@ Champion's gold) and its cloth too (drab, green, red, royal blue, crimson, white
 (shoulders, gloves) and the legs at the knee (leggings, boots), so every piece shows on its own; an empty slot shows
 his own steel. He holds the weapons of the style in use (sword and shield: main hand and shield; two-handed; dual
 wield: a blade in each hand), a model for each class and weapon type, tinted to the class's metal
-(`src/ui/gearLook.ts`): from the KayKit packs and Quaternius's Medieval Weapons (2026-12-15), most classes with two
-models for each kind (swords, axes, maces, polearms, daggers, bows, shields), each item one or the other (by its id),
+(`src/ui/gearLook.ts`): from the KayKit packs (Adventurers 2.0's coloured shields and bow too) and Quaternius's Medieval Weapons (2026-12-15),
+most classes with two or three models for each kind (swords, axes, maces, polearms, daggers, bows, shields), each item one or the other (by its id),
 so a tier's finds don't all look alike: plain steel and wood early on, a big sword, a claymore, a double axe, a scythe
 and an evil red bow in the dark Reinforced class, a golden sword, bow and celtic shield in Champion's. In the run and on the paper doll.
 
