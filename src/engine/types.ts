@@ -142,8 +142,8 @@ export type GameEvent =
   | { type: 'petDown' } | { type: 'petUp' } // fallen; up again once the fight's over
   | { type: 'tamed'; family: PetFamily }
   | { type: 'hit'; id: number; damage: number; pos: Vec; heavy: boolean; hitstop: number; kind: HitKind; crit: boolean }
-  | { type: 'shot'; id: number; kind: Shot['kind']; mine: boolean }
-  | { type: 'shotHit'; kind: Shot['kind']; pos: Vec }
+  | { type: 'shot'; id: number; kind: Shot['kind']; mine: boolean; ability?: Shot['ability'] }
+  | { type: 'shotHit'; kind: Shot['kind']; pos: Vec; ability?: Shot['ability'] }
   | { type: 'miss'; id: number; pos: Vec; how: 'dodge' | 'parry' } // your blow dodged or parried by an enemy
   | { type: 'kill'; id: number; pos: Vec }
   | { type: 'charge' }
