@@ -382,6 +382,10 @@ export class View {
   private seat = { y: 0.9, z: 0.38 };
   private playerShadow: THREE.Mesh;
   /** The Hunter's pet: its beast's model at a companion's size. biteT: seconds since its last bite (its attack clip plays). */
+  /** The Druid's form (Bear in the weapon-and-shield style's place, Cat in two-handed's): drawn as the grizzly or the
+   *  tiger in place of her own figure, its own clips for running, idling and every blow. */
+  private lastDt = 0;
+  private form: { fig: Figure; model: 'bear' | 'tiger' } | null = null;
   private pet: { fig: Figure; family: PetFamily; shadow: THREE.Mesh; lastPos: THREE.Vector2; biteT: number; down: boolean; flashT: number } | null = null;
   private enemies = new Map<number, EnemyView>();
   private camPos = new THREE.Vector3();
@@ -809,7 +813,7 @@ export class View {
         if (this.lastStep.walked > (p1.mounted ? 1.1 : 1.4)) { this.lastStep.walked = 0; const g = groundOf(cur.place); if (p1.mounted) sfx.hoof(g); else sfx.step(g); } // (hooves on the horse)
       } else { this.lastStep.x = px; this.lastStep.z = pz; }
     } else this.lastStep = { x: px, z: pz, walked: 0 };
-    this.animatePlayer(cur);
+    this.lastDt = dt; this.animatePlayer(cur);
     this.player.mixer.update(dt);
     if (this.shotAt >= 0) this.shotAt += dt;
     const tr = cur.trap; this.trapMesh.visible = !!tr; if (tr) { this.trapMesh.position.set(tr.x, 0.06, tr.z); this.trapMesh.rotation.y += dt * 0.6; }
@@ -818,7 +822,7 @@ export class View {
     this.folk.update(dt, { x: px, z: pz }, this.time);
     // The swoosh follows the blade from just before the hit through the follow-through (the Warrior's sword only).
     const a = p1.action;
-    const swinging = a.kind === 'swing' ? a.t > SWING.windup * 0.4 && a.t < SWING.windup + SWING.recover * 0.5
+    const swinging = this.form ? false : a.kind === 'swing' ? a.t > SWING.windup * 0.4 && a.t < SWING.windup + SWING.recover * 0.5
       : a.kind === 'ability' ? a.t > STRIKE.windup * 0.4 && a.t < STRIKE.windup + STRIKE.recover * 0.5
       : a.kind === 'clap' ? a.t > THUNDERCLAP.windup * 0.4 && a.t < THUNDERCLAP.windup + 0.08 : false;
     this.trail.update(realDt, swinging, a.kind === 'ability' || a.kind === 'clap' ? 1 : a.kind === 'swing' && a.with !== 'auto' ? 0.6 : 0,
@@ -873,6 +877,26 @@ export class View {
 
   private animatePlayer(s: State) {
     const p = s.player, a = p.action, f = this.player;
+    // The Druid in a form: the beast in her place (back to herself on the horse).
+    const want = s.cls === 'druid' && !p.mounted ? (s.style === 'two' ? 'tiger' : 'bear') : null;
+    if (this.form && this.form.model !== want) { f.root.remove(this.form.fig.root); this.form = null; f.body.visible = true; }
+    if (want && !this.form) {
+      const fig = makeFigure(want, want === 'bear' ? 1.5 : 1.15);
+      fig.root.position.set(0, 0, 0); f.root.add(fig.root); this.form = { fig, model: want }; f.body.visible = false;
+      const pos = f.root.position; this.fx.ring(new THREE.Vector3(pos.x, 0.1, pos.z), 1.4, 0x8ad05a, 0.45, 0.3); this.fx.sparksAt(new THREE.Vector3(pos.x, 0.6, pos.z), new THREE.Vector3(0, 0.8, 0), 16, 0xc0f080);
+    }
+    if (this.form) {
+      const g = this.form.fig, c = CLIPS[want!], d = ENEMIES[want!], speed = Math.hypot(p.vel.x, p.vel.z);
+      g.root.position.y = 0;
+      if (s.phase === 'dead') { if (!this.dead) { this.dead = true; once(g, c.death, 0.1); } }
+      else if (a.kind === 'swing' || a.kind === 'ability' || a.kind === 'clap') {
+        const w = a.kind === 'swing' ? SWING : a.kind === 'clap' ? THUNDERCLAP : STRIKE;
+        scrub(g, d.clipAttack, clipTime(a.t, w.windup, w.recover, d.clipFrom, d.clipImpact, d.clipTo), 0.05);
+      } else if (a.kind === 'charge' || speed > 0.6) loop(g, c.run, 0.15, c.runScale * Math.max(0.7, speed / 5));
+      else loop(g, c.idle, 0.2);
+      g.mixer.update(this.lastDt);
+      return;
+    }
     // On the horse: up in the saddle, the horse galloping (or standing) under him; his shadow grows to the horse's.
     this.horse.root.visible = p.mounted;
     f.body.position.set(0, this.standY + (p.mounted ? this.seat.y : 0), p.mounted ? this.seat.z : 0);

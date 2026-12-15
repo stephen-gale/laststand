@@ -42,8 +42,8 @@ export const CLASS_UI: Record<ClassId, ClassUi> = {
   warlock: { trainer: { piece: 't_hall_', name: 'Shadowed Hall' }, blurb: 'Cloth · Intellect · curses and a demon', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Shadow Trance!', daze: 'Cowering', spell: 0xb070ff },
   paladin: { trainer: { piece: 't_church_', name: 'church' }, blurb: 'Plate · Strength · holy might', bar: 'mana', weapons: ['main', 'shield', 'two'],
     uses: { shield: ['main', 'shield'], two: ['two'], dual: ['main'] }, proc: 'Reckoning!', daze: 'Stunned' },
-  shaman: { trainer: { piece: 't_lodge', name: 'Earthen Lodge' }, blurb: 'Mail · Intellect · storms and totems', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Clearcasting!', daze: 'Frozen', spell: 0x8ad0ff },
-  druid: { trainer: { piece: 't_grove', name: 'Moonwell Grove' }, blurb: 'Leather · Agility · bear and cat', bar: 'rage', weapons: ['main', 'two'],
+  shaman: { trainer: { piece: 't_lodge_', name: 'Earthen Lodge' }, blurb: 'Mail · Intellect · storms and totems', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Clearcasting!', daze: 'Frozen', spell: 0x8ad0ff },
+  druid: { trainer: { piece: 't_grove_', name: 'Moonwell Grove' }, blurb: 'Leather · Agility · bear and cat', bar: 'rage', weapons: ['main', 'two'],
     uses: { shield: ['main'], two: ['two'], dual: ['main'] }, proc: 'Shred!', daze: 'Dazed' },
 };
 /** The class's bar in a style (the Druid's: Rage as a bear, Energy as a cat). */

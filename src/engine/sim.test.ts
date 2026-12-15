@@ -341,9 +341,9 @@ describe('the world', () => {
       for (const k of ['barracks', 'archery']) { const b = t.pieces.find(p => p.kind.startsWith(`t_${k}_`)); expect(b, `${seed} ${k}`).toBeTruthy(); expect(b!.scale).toBeGreaterThan(4); }
       expect(t.pieces.filter(p => p.kind.startsWith('t_watch_')).length).toBeGreaterThanOrEqual(4);
       // A path from each building's door to a street.
-      const houses = t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum|hall)(_|$)/.test(p.kind));
+      const houses = t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum|hall|lodge)(_|$)/.test(p.kind));
       // The Wizard's Sanctum (the Mage's trainer) and the Shadowed Hall (the Warlock's), each clear of every other building.
-      for (const k of ['t_sanctum_', 't_hall_']) {
+      for (const k of ['t_sanctum_', 't_hall_', 't_grove_', 't_lodge_']) {
         const sanc = t.pieces.filter(p => p.kind.startsWith(k));
         expect(sanc, `${seed} ${k}`).toHaveLength(1);
         for (const h of houses) if (h !== sanc[0]) expect(Math.hypot(h.x - sanc[0].x, h.z - sanc[0].z), `${seed} ${h.kind}`).toBeGreaterThan(sanc[0].r + h.r);
@@ -1696,6 +1696,28 @@ describe('the Warlock', () => {
     const r = run(s, secs(3), press('shadowbolt'));
     expect(r.events.some(e => e.type === 'ability' && e.id === 'shadowbolt')).toBe(true);
     expect(r.events.some(e => e.type === 'hit' && e.id === 1 && e.kind === 'heroic')).toBe(true);
+  });
+});
+
+describe('the Druid', () => {
+  const weapon = (id: number, level: number, kind: 'one' | 'two' = 'one'): Item => ({ id, kind, name: 'm', level, weapon: kind === 'two' ? 'spear' : 'mace', damage: ratingFor(level), suffixes: [], stats: {} });
+  const druid = (level: number, ...placed: [EnemyType, number, number][]) => {
+    const s = at(level, ...placed); s.cls = 'druid';
+    s.kit = kitOf({ main: weapon(9, level) }, 'druid'); setStyle(s, 'shield'); return s;
+  };
+  it('her forms are her styles: Bear Form (one weapon) from 1, Cat Form (a two-hander) from 10; no shield, no two weapons, never a block', () => {
+    expect(stylesOf(kitOf({ main: weapon(1, 20), two: weapon(2, 20, 'two') }, 'druid'), 20)).toEqual(['shield', 'two']);
+    expect(stylesOf(kitOf({ main: weapon(1, 9), two: weapon(2, 9, 'two') }, 'druid'), 9)).toEqual(['shield']);
+    expect(usable('druid', { id: 3, kind: 'shield', name: 's', level: 1, suffixes: [], stats: {} })).toBe(false);
+    expect(mods(druid(10)).blockChance).toBe(0);
+  });
+  it('her moves as the Warrior\'s, under their own names', () => {
+    const s = sure(druid(2, ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.player.rage = 50;
+    const r = run(s, secs(0.5), press('claw'));
+    expect(r.events.some(e => e.type === 'ability' && e.id === 'claw')).toBe(true);
+    expect(r.events.some(e => e.type === 'hit' && e.kind === 'heroic')).toBe(true);
+    const p = run(druid(1, ['brute', 0, -9]), secs(1), press('pounce'));
+    expect(p.events.some(e => e.type === 'ability' && e.id === 'pounce')).toBe(true);
   });
 });
 

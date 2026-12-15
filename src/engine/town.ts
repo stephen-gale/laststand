@@ -54,11 +54,13 @@ const HAMLETS = ['Alder Rest', 'Bramblegate', 'Cinderfold', 'Deepwatch', 'Embers
   'Wayfarer\'s Rest', 'Wolfsbane Post', 'Yew Hollow'];
 
 /** Each building's footprint (a radius, in m, at TOWN_SCALE: how much room it wants and what you bump into). */
-const SIZE: Record<string, number> = { home_a: 2.0, home_b: 2.3, tavern: 2.9, blacksmith: 2.9, church: 2.5, market: 3.8, well: 1.5, windmill: 2.4, lumbermill: 3.0, barracks: 4.7, archery: 5.2, sanctum: 3.5, hall: 3.2 };
+const SIZE: Record<string, number> = { home_a: 2.0, home_b: 2.3, tavern: 2.9, blacksmith: 2.9, church: 2.5, market: 3.8, well: 1.5, windmill: 2.4, lumbermill: 3.0, barracks: 4.7, archery: 5.2, sanctum: 3.5, hall: 3.2, grove: 3.4, lodge: 3.2 };
 /** The Wizard's Sanctum's size, drawn (its model is built 24 m tall; Steve found that huge beside the rest, then two thirds small beside the barracks). */
 const SANCTUM_SCALE = 0.8;
 /** The Shadowed Hall's (the Halloween pack's crypt, drawn big and dark). */
 const HALL_SCALE = 1.5;
+/** The Earthen Lodge's (the red canyons' hide tent, drawn big). */
+const LODGE_SCALE = 1.9;
 /** How far from the garrison's middle an open spot for it may be (m) before a nearer home, mill or smithy makes way. */
 const SANCTUM_NEAR = 18;
 /** Buildings drawn bigger than the pack has them (its barracks and archery range are made to fit one hex, as small as a
@@ -257,9 +259,12 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   if (city) trainerHall(`t_sanctum_${colour}`, SIZE.sanctum, SANCTUM_SCALE);
   // (The city: the Shadowed Hall, where the Warlock learns his talents: a dark crypt, placed the same way.)
   if (city) trainerHall('t_hall_dark', SIZE.hall, HALL_SCALE);
+  // (The Druid's Moonwell Grove (Moonwood's moonwell) and the Shaman's Earthen Lodge (a great hide tent), the same way.)
+  if (city) trainerHall('t_grove_moon', SIZE.grove, 1);
+  if (city) trainerHall('t_lodge_hide', SIZE.lodge, LODGE_SCALE);
   // A path from each building's door to the nearest street (it faces it), so every door is reached by one.
   for (const q of pieces) {
-    const k = /^t_(home_a|home_b|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum|hall)(?:_|$)/.exec(q.kind)?.[1];
+    const k = /^t_(home_a|home_b|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum|hall|lodge)(?:_|$)/.exec(q.kind)?.[1];
     if (!k) continue;
     const door = { x: q.x + Math.sin(q.rot) * (SIZE[k] - 0.4), z: q.z + Math.cos(q.rot) * (SIZE[k] - 0.4) };
     let best = c, bd = Infinity;

@@ -888,6 +888,26 @@ garrison as the Wizard's Sanctum is, `trainerHall` in `src/engine/town.ts`).
 | Imp | ×0.7 | ×1.15 | ×1.1 | Keeps 8 m off and throws firebolts (18 m/s) at his target; never draws an enemy off him |
 | Voidwalker | ×1.6 | ×0.65 | ×0.95 | The tank: takes 25% less, and every blow's threat turns everything within 3 m of its target on it (as the bear's growl) |
 
+## Druid
+The eighth class, **the Warrior's twin move for move** under Classic WoW's feral druid moves (`TWIN`). **Leather**,
+**Agility**, one-handed **maces and daggers** or a two-handed **mace or spear**; no shield, no dual wield, never a
+block (dodging instead, as the Rogue). **Her forms are her fighting styles**: **Bear Form** in weapon and shield's
+place (one weapon; from level 1; Rage, red) and **Cat Form** in two-handed's (a two-hander; from **level 10**;
+Energy, yellow), switched with the style button (a bear's head or a cat's) and drawn as the Highland Grizzly or the
+Thornstripe Tiger in her place (herself again on the horse, on the Character screen and in her portrait). Races:
+Nightwood Elf (and the cattle-folk once there are some). She learns her talents at the **Moonwell Grove** in the city.
+
+| Ability | Level | Rage | Effect |
+|---|---|---|---|
+| Pounce | 1 | +15 | Her big button, as Charge: rushes an enemy up to 14 m away, 30 damage and a 1.1 s stun round where she lands. 5 s cooldown |
+| Claw | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. On the GCD |
+| Swipe | 4 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
+| Rake | 6 | 10 | As Rend: her target bleeds, 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Faerie Fire | 8 | 0 | A passive, as Sunder Armour: every Claw leaves its target taking 15% more from everything for 20 s |
+| Shred | 12 | 5 | As Overpower: ready once her target dodges or parries, 1.6 units, +25% chance to crit |
+| Demoralizing Roar | 14 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
+| Ferocious Bite | 18 | 15 | As Execute: only on a target under 20% health, 3 units |
+
 ## Paladin
 The sixth class, **the Warrior's twin move for move** under Classic WoW's paladin spells (`TWIN`), holy gold. **Plate**,
 **Strength**, a one-handed **mace or sword and a shield**, or a **two-hander** from level 10 (**no dual wield**); his
@@ -910,13 +930,10 @@ Races: Human or Dwarf. He learns his talents at the **church** in the city.
 | Hammer of Wrath | 18 | 15 | As Execute: only on a target under 20% health, 3 units |
 
 ## Classes being built
-Steve approved (2026-12-15) two more, built one after another; each is in the code but **not on the New character
+Steve approved (2026-12-15) one more, built one after another; each is in the code but **not on the New character
 screen** until it's done (`OPEN_CLASSES` in `src/engine/loot.ts`). The Shaman is a Hunter twin (as the Priest and
-Warlock), the Druid the Warrior's (as the Rogue and Paladin).
+Warlock).
 
-- **Druid**: leather, maces, daggers and staves, Agility; no shield: **Bear Form** in the weapon-and-shield style's
-  place (Rage), **Cat Form** in two-handed's (Energy, from 10); Nightwood Elf (and the cattle-folk later); the
-  **Moonwell Grove** trains her.
 - **Shaman**: **mail** (80% of plate: Ringmail, Chainmail, Scalemail, Banded, Wyrmscale, Stormcaller's), staff,
   Intellect, Mana; **Searing Totem** in the pet's place, **Earthbind Totem** as Frost Trap; Orc, Troll and the
   cattle-folk only, so he waits for one of them; the **Earthen Lodge** trains him.
@@ -932,14 +949,6 @@ Warlock), the Druid the Warrior's (as the Rogue and Paladin).
 | Earth Shock | 12 | 5 | Shaman, as Rapid Fire |
 | Earthbind Totem | 14 | 15 | Shaman, as Frost Trap, set at his feet |
 | Elemental Mastery | 18 | 15 | Shaman, as Kill Shot |
-| Pounce | 1 | +15 | Druid, as Charge |
-| Claw | 2 | 15 | Druid, as Heroic Strike |
-| Swipe | 4 | 20 | Druid, as Cleave |
-| Rake | 6 | 10 | Druid, as Rend |
-| Faerie Fire | 8 | 0 | Druid, a passive, as Sunder Armour (Claw's target) |
-| Shred | 12 | 5 | Druid, as Overpower |
-| Demoralizing Roar | 14 | 20 | Druid, as Thunder Clap |
-| Ferocious Bite | 18 | 15 | Druid, as Execute |
 
 ## Fighting styles and weapon types
 Three styles, by the weapons worn, and four weapon types. **Pick one on the Character screen** (home, or pause mid-run):
@@ -1170,6 +1179,31 @@ for Cleave, Charge, Overpower and Thunder Clap). Pursuit of Justice is Fleet Foo
 
 - **Vengeance** needs all 5 ranks of Conviction, **Improved Hammer of Justice** all 5 of Guardian's Favor. **Hammer of
   the Righteous** stuns round where the hammer strikes (as Shockwave round where Charge lands).
+
+**The Druid's tree** is the Warrior's slot for slot, with the same effects, under Classic WoW's feral druid talents'
+names (no shield in her forms: dodging for blocking, as the Rogue's; Swipe, Pounce, Shred and Demoralizing Roar for
+Cleave, Charge, Overpower and Thunder Clap). Feline Swiftness is Fleet Foot under her name.
+
+| Talent | Row | Effect per rank | Max | The Warrior's twin |
+|---|---|---|---|---|
+| Sharpened Claws | 1 | +2% chance to crit | 5 | Cruelty |
+| Feline Swiftness | 1 | +3% move speed | 5 | Fleet Foot |
+| Blood Frenzy | 2 | +4% attack speed | 5 | Flurry |
+| Feral Instinct | 2 | +2% chance to dodge | 5 | Shield Mastery |
+| Ferocity | 2 | Moves cost 1 less Rage or Energy | 3 | Focused Rage |
+| Improved Swipe | 3 | Swipe hits one more enemy | 3 | Improved Cleave |
+| Feral Charge | 3 | Pounce cooldown 8% shorter | 5 | Improved Charge |
+| Primal Fury | 4 | Crits deal +20% more | 5 | Impale |
+| Brutal Impact | 4 | Pounce stuns everything near where you land for 0.5 s | 3 | Shockwave |
+| Improved Shred | 4 | Shred deals +15% more | 3 | Improved Overpower |
+| Savage Fury | 5 | +5% damage while at half Rage or Energy or more | 3 | Battle Fury |
+| Furor | 5 | Demoralizing Roar heals 5% of max health | 3 | Fervour |
+| Predatory Strikes | 5 | Pounce deals +12% more | 5 | Momentum |
+| Heart of the Wild | 6 | +4% damage | 5 | Executioner |
+| Thick Hide | 6 | +10 max health, +1% chance to dodge | 5 | Unbreakable |
+| Leader of the Pack | 6 | Shred hits everything around you, +10% damage | 3 | Sweeping Strikes |
+
+- **Primal Fury** needs all 5 ranks of Sharpened Claws, **Predatory Strikes** all 5 of Feral Charge.
 
 ## Gear
 The Warrior wears **plate**, the Hunter **leather** and the Mage **cloth**. **Every drop is made for your class**
