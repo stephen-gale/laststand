@@ -9,13 +9,13 @@ import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, MOB, SHRINE, con, mobScale, questLevel, xpFor, type QuestDef, SHRINE_NAMES, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, spent, tierOpen, xpToNext } from './engine/talents';
-import { ARMOUR_SLOTS, setProgress, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, isRanged, styleLevel, KIND_NAMES, SLOT_NAMES, STAT_NAMES, STYLE_NAMES, armourType, baseLine, baseStat, gearFxOf, kitOf, onlyFor, slotsFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
+import { ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, setProgress, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, isRanged, styleLevel, KIND_NAMES, SLOT_NAMES, STAT_NAMES, STYLE_NAMES, armourType, baseLine, baseStat, gearFxOf, kitOf, onlyFor, slotsFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { atQuests, baseOf, flights, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
 import { WORLD_SEED, cellProps, zone, zoneSeed, type ZoneKind } from './engine/world';
 import { BIOME_LABEL } from './engine/names';
 import { ABILITIES, CHAIN, CLASS_ABILITIES, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, PET_FAMILIES, PET_IDS, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
-import { BAG_SIZE, NAME_MAX, absorb, addItem, buildOf, cleanName, compare, discard, equip, loadProfile, nameOf, randomName, saveProfile, sellAll, against } from './ui/profile';
+import { BAG_SIZE, NAME_MAX, absorb, addItem, buildOf, cleanName, compare, discard, equip, loadProfile, nameOf, randomName, saveProfile, sellAll, against, looksFor, shownWorn } from './ui/profile';
 import { itemIcon, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
 import { Face, Portrait, TargetFace } from './ui/portrait';
@@ -265,6 +265,9 @@ async function start() {
       // The barracks (the Knight's) or the archery range (the Archer's), in the city: its talents.
       const t = trainer();
       if (spot === null && t && view.buildingAt(x, y, t)) { paused = true; talentScreen('trainer'); return true; }
+      // The blacksmith, in the city: the wardrobe (transmog).
+      const sm = smithy();
+      if (spot === null && sm && view.buildingAt(x, y, sm)) { paused = true; wardrobeScreen(); return true; }
       return false; // (a giver with nothing more to give)
     }
     const at = giverAt(state, k), p = state.player.pos;
@@ -428,7 +431,7 @@ async function start() {
     state.kit = kitOf(profile.worn, profile.cls, profile.level); if (!stylesOf(state.kit, state.level).includes(state.style)) state.style = 'shield';
     state.gear = gearFxOf(state.kit, state.style); state.fx = addFx(talentFx(state.talents, profile.cls), state.gear);
     const max = mods(state).maxHp; state.player.maxHp = max; state.player.hp = Math.min(max, state.player.hp);
-    prev = state; view.reset(state); view.dress(profile.worn, state.style);
+    prev = state; view.reset(state); view.dress(shownWorn(profile), state.style);
     document.body.classList.remove('menu'); pauseBtn.classList.remove('hidden');
     // Straight back in (as WoW's logging back in), unless something's fighting him: then the pause menu, to choose when.
     if (fighting()) { paused = true; pauseMenu(); } else { paused = false; overlay.classList.remove('on', 'page'); } // (the loading card goes; the frame clock starts below, after this runs at load)
@@ -460,7 +463,7 @@ async function start() {
     statsBtn.classList.add('hidden');
     // Every run sets out from the character's own town (the zones out in the wild are laid out afresh as you fly to them).
     ended = false; runLost = 0;
-    state = newGame(seed, zoneSeed(townSeedOf(), 'town'), buildOf(profile)); prev = state; view.reset(state); view.dress(profile.worn, state.style); runTime = 0;
+    state = newGame(seed, zoneSeed(townSeedOf(), 'town'), buildOf(profile)); prev = state; view.reset(state); view.dress(shownWorn(profile), state.style); runTime = 0;
     paused = true;
     await view.prepare(state); // (the town's scenery and folk, so nothing pops in)
     trackRunStart();
@@ -518,7 +521,7 @@ async function start() {
     state.kit = kitOf(profile.worn, profile.cls, profile.level);
     if (!stylesOf(state.kit, state.level).includes(state.style)) state.style = 'shield';
     state.gear = gearFxOf(state.kit, state.style);
-    view.dress(profile.worn, state.style);
+    view.dress(shownWorn(profile), state.style);
     state.fx = addFx(talentFx(state.talents, profile.cls), state.gear);
     const max = mods(state).maxHp;
     state.player.hp = Math.min(max, Math.max(1, state.player.hp + max - state.player.maxHp)); state.player.maxHp = max;
@@ -566,7 +569,7 @@ async function start() {
       <div class="row"><button id="sellall" class="alt half" ${profile.bag.length ? '' : 'disabled'}>Sell all</button><button id="back" class="half">Back</button></div>`, true, refresh);
     $('achbtn').addEventListener('click', () => achievementScreen(from));
     overlay.querySelectorAll<HTMLElement>('[data-item]').forEach(el => el.addEventListener('click', () => itemTip(el, Number(el.dataset.item))));
-    portrait = new Portrait($('doll3d') as HTMLCanvasElement, dollKey === 'knight' ? figureOf(profile.cls, raceOf(profile)) : dollKey, profile.worn, style);
+    portrait = new Portrait($('doll3d') as HTMLCanvasElement, dollKey === 'knight' ? figureOf(profile.cls, raceOf(profile)) : dollKey, shownWorn(profile), style);
     overlay.querySelectorAll<HTMLElement>('[data-worn]').forEach(el => el.addEventListener('click', () => wornTip(el, el.dataset.worn as GearSlot)));
     // Equip under a weapon: fight in its style (weapon and shield, two-handed, dual wield), now and in runs to come.
     overlay.querySelectorAll<HTMLElement>('[data-style]').forEach(el => el.addEventListener('click', () => {
@@ -576,7 +579,7 @@ async function start() {
         setStyle(state, st); const p = state.player;
         if (p.action.kind === 'swing' || p.action.kind === 'recover') p.action = { kind: 'none' };
         p.swingT = mods(state).swingTime * 0.5; p.offT = mods(state).offTime; prev = state;
-        view.dress(profile.worn, st);
+        view.dress(shownWorn(profile), st);
       }
       characterScreen(from, true);
     }));
@@ -731,6 +734,30 @@ async function start() {
     $('reset')?.addEventListener('click', () => { profile.talents = {}; saveProfile(profile); applyTalents(); talentScreen(from, true); });
     // (Back to the Character screen it opens from; at the barracks, back to the game.)
     $('back').addEventListener('click', () => { if (from === 'trainer') { overlay.classList.remove('on', 'page'); inRun = false; paused = false; last = performance.now(); setTimeout(keepRun, 0); } else characterScreen(from); });
+  };
+  /** The city's blacksmith (transmog), if you're in the city. */
+  const smithy = () => { const z = zone(state.worldSeed); return z.kind === 'town' && z.town ? z.town.pieces.find(q => q.kind.startsWith('t_blacksmith_')) ?? null : null; };
+  /** Transmog at the blacksmith (Steve, 2026-12-15): every armour look you've picked up is kept for good (sold or not);
+   *  show any of a slot's over what's worn there, or its own. Changes show at once, on the doll and in the game. */
+  const wardrobeScreen = (refresh = false) => {
+    statsBtn.classList.add('hidden');
+    const mat = ARMOUR_OF[profile.cls], names = BRACKETS_OF[profile.cls];
+    const look = (sl: GearSlot, b: number): Item => ({ id: 0, kind: sl as Item['kind'], name: `${names[b]} ${KIND_NAMES[sl as Item['kind']]}`, level: b * 5 + 1, suffixes: [], stats: {}, ...(mat !== 'plate' ? { material: mat } : {}) });
+    const have = (profile.looks ?? []).length, all = ARMOUR_SLOTS.length * names.length;
+    show(`<h1>Wardrobe</h1><small class="hint">Show any look you've collected over what you wear. Looks are yours for good, even once the piece is sold.</small>
+      <div class="figure"><canvas class="knight" id="doll3d"></canvas></div><small class="hint">Looks collected: ${have} / ${all}</small>
+      <div class="mog">${ARMOUR_SLOTS.map(sl => {
+        const worn = profile.worn[sl], cur = profile.mog?.[sl], got = looksFor(profile, sl);
+        return `<div class="mogrow"><small>${SLOT_NAMES[sl]}</small><div>${worn ? `<button class="slot mogpick${cur === undefined ? ' sel' : ''}" data-mog="${sl}" data-b="own" aria-label="Its own look">${itemIcon(worn, 44)}</button>` + got.map(b => `<button class="slot mogpick${cur === b ? ' sel' : ''}" data-mog="${sl}" data-b="${b}" aria-label="${esc(names[b])}">${itemIcon(look(sl, b), 44)}</button>`).join('') : '<i>Nothing worn</i>'}</div></div>`; }).join('')}</div>
+      <button id="back" class="alt">Back</button>`, true, refresh);
+    portrait = new Portrait($('doll3d') as HTMLCanvasElement, figureOf(profile.cls, raceOf(profile)), shownWorn(profile), state.style);
+    overlay.querySelectorAll<HTMLElement>('[data-mog]').forEach(el => el.addEventListener('click', () => {
+      const sl = el.dataset.mog as GearSlot, b = el.dataset.b!;
+      profile.mog ??= {};
+      if (b === 'own') delete profile.mog[sl]; else profile.mog[sl] = Number(b);
+      saveProfile(profile); sfx.equip(); view.dress(shownWorn(profile), state.style); wardrobeScreen(true);
+    }));
+    $('back').addEventListener('click', () => { overlay.classList.remove('on', 'page'); paused = false; last = performance.now(); setTimeout(keepRun, 0); });
   };
   /** The stable master (by the archery range, the Hunter's): tame a beast of any family she has slain one of, from
    *  level 10 (Tame Beast). Picking one goes back to the game, where it comes to her side. */
@@ -889,8 +916,8 @@ async function start() {
   let faceKey = '';
   const face = new Face($('facecv') as HTMLCanvasElement);
   const refreshFace = () => {
-    const k = `${state.style}|${Object.values(profile.worn).map(i => i?.id).join(',')}`;
-    if (k !== faceKey) { faceKey = k; face.dressAs(profile.worn, state.style, figureOf(profile.cls, raceOf(profile))); }
+    const k = `${state.style}|${Object.values(profile.worn).map(i => i?.id).join(',')}|${JSON.stringify(profile.mog ?? {})}`;
+    if (k !== faceKey) { faceKey = k; face.dressAs(shownWorn(profile), state.style, figureOf(profile.cls, raceOf(profile))); }
     face.tick();
   };
   // The target frame, top middle: what you've targeted (its portrait, level coloured by how it compares with yours,
@@ -1081,7 +1108,7 @@ async function start() {
               if (where === 'lost') { runLost++; showBanner('Bag full'); }
               if (where === 'worn') applyGear(true); // an empty slot: on it goes, working at once
             }
-            if (e.type === 'swapStyle') { profile.style = e.style; saveProfile(profile); view.dress(profile.worn, e.style); }
+            if (e.type === 'swapStyle') { profile.style = e.style; saveProfile(profile); view.dress(shownWorn(profile), e.style); }
             if (e.type === 'bossDown') lastBoss = e.boss;
             if (e.type === 'bossRises') showBanner(`${bossName(state.enemies.find(x => x.id === e.id)?.type ?? 'chieftain')} rises!`);
           }

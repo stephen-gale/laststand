@@ -674,3 +674,12 @@ button.ach.open .achbar { display: flex; }
 #overlay .petpick b { font-size: 14px; }
 #overlay .petpick small { font-size: 11px; line-height: 1.2; opacity: .85; white-space: normal; }
 #overlay .petpick.mine { box-shadow: 0 0 0 2px var(--gold); }
+
+/* The wardrobe (transmog, at the city's blacksmith): a row of collected looks for each armour slot. */
+.mog { display: grid; gap: 6px; width: min(360px, 94vw); margin: 4px auto 10px; }
+.mogrow { display: grid; grid-template-columns: 72px 1fr; align-items: center; gap: 6px; text-align: left; }
+.mogrow small { color: var(--muted); font-size: 12px; }
+.mogrow > div { display: flex; flex-wrap: wrap; gap: 4px; }
+.mogrow i { color: var(--muted); font-size: 13px; }
+#overlay button.slot.mogpick { width: 48px; height: 48px; border-radius: 4px; }
+#overlay button.slot.mogpick.sel { box-shadow: 0 0 0 2px #ffd200, 0 0 8px #ffd20088; }

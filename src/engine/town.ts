@@ -228,8 +228,8 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     const open = best; // (an open spot far from the garrison only if nothing nearer can make way for it)
     if (!best || bd > SANCTUM_NEAR) {
       best = null;
-      // (In place of the nearest home, mill or smithy, and any others of those in its way.)
-      const spare = (q: Piece) => /^t_(home_a|home_b|lumbermill|windmill|blacksmith)_/.test(q.kind);
+      // (In place of the nearest home or mill, and any others of those in its way.)
+      const spare = (q: Piece) => /^t_(home_a|home_b|lumbermill|windmill)_/.test(q.kind); // (never the smithy: transmog is there)
       const cands = pieces.filter(spare).sort((a, b) => Math.hypot(a.x - m.x, a.z - m.z) - Math.hypot(b.x - m.x, b.z - m.z));
       for (const h of cands) {
         const hit = placed.filter(q => Math.hypot(q.x - h.x, q.z - h.z) <= q.rr + rr + 0.8);

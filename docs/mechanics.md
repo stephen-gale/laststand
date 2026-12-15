@@ -1127,6 +1127,15 @@ Steve, 2026-12-15: each class has **one epic (purple) set**, the best there is, 
 - It drops like any other item but with a **purple beam** (wider, taller), a big purple comet, its name in purple, a
   banner ("[name] · Epic!"), the golden flash and a sound of its own (`sfx.epicDrop`).
 
+## Transmog (the wardrobe)
+Steve, 2026-12-15: every armour piece of your own kind (plate, leather or cloth) you pick up **collects its look for good**
+(`looks` on the character: the slot and its class, Recruit's to Champion's; an epic counts as the top class), even once
+it's sold or discarded; what's worn and in the bag count too. **Tap the city's blacksmith** (every city has one: the
+Wizard's Sanctum never takes its place) for the **Wardrobe**: the doll, "Looks collected: N / 36", and for each armour
+slot its own look and every look collected for it; tap one and it shows over what's worn there (`mog`), on the doll and
+in the game at once. Only how it looks: the stats are the piece's own. As WoW, a look shows only over something worn in
+that slot.
+
 ## Rare elites
 Steve, 2026-12-15: a camp waking has a **5%** chance (`RARE.chance`) that one of its mobs (not a boss or his guards, nor a
 beast that leaves you be) is a **rare elite**: a name of its own ("Gorefang", "Old Vicejaw"…), **1 level** above the rest,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Item } from '../engine/loot';
-import { compare, worth } from './profile';
+import { compare, learnLook, looksFor, shownWorn, worth, type Profile } from './profile';
+import { zone, zoneSeed } from '../engine/world';
 
 const ring = (level: number, stats: Item['stats']): Item => ({ id: level, kind: 'chest', name: 'Test', level, suffixes: [], stats, material: 'plate', armour: 10 });
 
@@ -14,5 +15,21 @@ describe('gear comparison', () => {
     expect(compare(p, str)).toBe('up');
     const q = { cls: 'knight', level: 12, worn: { chest: str }, bag: [] } as never;
     expect(compare(q, ring(12, { agi: 7 }))).toBe('down');
+  });
+});
+
+describe('transmog', () => {
+  it('collects your own armour looks for good, and shows a picked one over what is worn (only one collected)', () => {
+    const p = { cls: 'knight', level: 20, worn: { chest: ring(18, {}) }, bag: [] } as unknown as Profile;
+    expect(learnLook(p, ring(18, {}))).toBe(true); expect(learnLook(p, ring(17, {}))).toBe(false); // (the same class's look)
+    expect(learnLook(p, { ...ring(3, {}), material: 'cloth' } as Item)).toBe(false); // (not his kind of armour)
+    learnLook(p, ring(2, {}));
+    expect(looksFor(p, 'chest')).toEqual([0, 3]);
+    p.mog = { chest: 0 };
+    expect(shownWorn(p).chest!.level).toBe(1); expect(p.worn.chest!.level).toBe(18); // (only how it's shown)
+    p.mog = { chest: 5 }; expect(shownWorn(p).chest!.level).toBe(18); // (a look not collected: its own)
+  });
+  it('every city has a blacksmith (the wardrobe)', () => {
+    for (let s = 1; s <= 40; s++) expect(zone(zoneSeed(s * 7919, 'town')).town!.pieces.some(q => q.kind.startsWith('t_blacksmith_'))).toBe(true);
   });
 });

@@ -1,7 +1,7 @@
 import type { PetFamily, RageAbility } from '../engine/tuning';
 // The character, kept between runs in the browser: level and XP, talents, gear worn and the bag (items go in as
 // they're picked up), and the difficulty picked.
-import { CLASS_NAMES, GEAR_SLOTS, haveOf, kitOf, starterGear, slotsFor, upgradeItem, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from '../engine/loot';
+import { ARMOUR_SLOTS, CLASS_NAMES, GEAR_SLOTS, armourType, bracketOf, haveOf, kitOf, starterGear, slotsFor, upgradeItem, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from '../engine/loot';
 import { DIFFICULTY, MAX_LEVEL, NORMAL, validTalents, type Build, type Talents } from '../engine/talents';
 import type { Recent, State } from '../engine/types';
 import { markSaved } from './cloud';
@@ -23,6 +23,8 @@ export interface Profile {
   name?: string; // the character's name (chosen when made; editable on the Change character screen)
   recent?: Recent; // the zones flown to and quests taken lately, most recent first (quest offers lean away from them)
   pet?: PetFamily | null; // the Hunter's tamed beast (from level 10; tamed at the stable master by the archery range)
+  looks?: string[]; // transmog: the armour looks collected (`slot:class`, LOOK_KEY), kept for good even once the item's sold
+  mog?: Partial<Record<GearSlot, number>>; // transmog: the class (bracket) of look shown in each armour slot over what's worn
   townSeed?: number; // their town's seed (kept from run to run till "Go to new town"; none yet: one's made at the first run)
 }
 
@@ -56,6 +58,7 @@ export function loadProfile(): Profile {
     for (const [k, v] of Object.entries(worn)) { const it = upgradeItem(v as Record<string, unknown>); const slot = (k === 'weapon' ? 'main' : k) as GearSlot; if (it && GEAR_SLOTS.includes(slot) && slotsFor(it.kind).includes(slot)) out[slot] = it; }
     p.worn = out;
     p.bag = p.bag.map(v => upgradeItem(v as unknown as Record<string, unknown>)).filter((x): x is Item => !!x);
+    for (const it of [...Object.values(p.worn), ...p.bag]) if (it) learnLook(p, it); // (looks held before transmog came in)
     return p;
   } catch { return fresh(); }
 }
@@ -74,6 +77,7 @@ export const buildOf = (p: Profile): Build => ({ cls: p.cls, level: p.level, xp:
  *  and anything else, goes into the bag; with the bag full it's lost. */
 export function addItem(p: Profile, it: Item): 'worn' | 'bag' | 'lost' {
   const item = { ...it, id: p.nextItem++ };
+  learnLook(p, item); // (its look collected for good, whatever becomes of it)
   let where: 'worn' | 'bag' | 'lost' = 'lost';
   const empty = item.kind === 'one' || !usable(p.cls, item, p.level) ? undefined : slotsFor(item.kind).find(sl => !p.worn[sl]);
   if (empty) { p.worn[empty] = item; where = 'worn'; }
@@ -142,3 +146,26 @@ export function sellAll(p: Profile): number {
 }
 
 
+
+// Transmog (Steve, 2026-12-15): every armour look you pick up is collected for good, even if the item is sold; at the
+// city's blacksmith you can show any collected look of a slot over what's worn there.
+/** A look's key: the slot and the class (bracket) of the set it's from. */
+export const lookKey = (slot: GearSlot, b: number) => `${slot}:${b}`;
+/** Collect an item's look: armour of your own class's kind (plate, leather or cloth). An epic shows as the top class. */
+export function learnLook(p: Profile, it: Item) {
+  if (!ARMOUR_SLOTS.includes(it.kind as GearSlot) || !usable(p.cls, it)) return false;
+  const k = lookKey(it.kind as GearSlot, Math.min(5, bracketOf(it.level)));
+  if ((p.looks ??= []).includes(k)) return false;
+  p.looks.push(k); return true;
+}
+/** The classes of look collected for a slot, lowest first. */
+export const looksFor = (p: Profile, slot: GearSlot) => (p.looks ?? []).filter(k => k.startsWith(`${slot}:`)).map(k => Number(k.split(':')[1])).sort((a, b) => a - b);
+/** What's worn as it's shown: each armour slot with a look picked shows that class's look (as WoW, only over something worn). */
+export function shownWorn(p: Profile): Profile['worn'] {
+  const out = { ...p.worn };
+  for (const sl of ARMOUR_SLOTS) {
+    const it = out[sl], b = p.mog?.[sl];
+    if (it && b !== undefined && armourType(it) && looksFor(p, sl).includes(b)) out[sl] = { ...it, level: b * 5 + 1 };
+  }
+  return out;
+}
