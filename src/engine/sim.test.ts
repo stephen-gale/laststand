@@ -1532,10 +1532,10 @@ describe('the Rogue', () => {
     const s = at(level, ...placed); s.cls = 'rogue';
     s.kit = kitOf({ main: blade(9, level) }, 'rogue'); setStyle(s, 'shield'); return s;
   };
-  it('her moves by level (Cheap Shot first, Eviscerate at 6, Garrote at 18), each answering under its own name', () => {
+  it('her moves by level (Cheap Shot first, Garrote at 6 as Rend, Eviscerate at 18 as Execute), each answering under its own name', () => {
     expect(mods(rogue(1)).knows('cheapshot')).toBe(true); expect(mods(rogue(1)).knows('sinister')).toBe(false); expect(mods(rogue(2)).knows('heroic')).toBe(true);
-    expect(mods(rogue(6)).knows('eviscerate')).toBe(true); expect(mods(rogue(17)).knows('garrote')).toBe(false); expect(mods(rogue(18)).knows('garrote')).toBe(true);
-    const s = sure(rogue(2, ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.player.rage = 50;
+    expect(mods(rogue(5)).knows('garrote')).toBe(false); expect(mods(rogue(6)).knows('garrote')).toBe(true); expect(mods(rogue(17)).knows('eviscerate')).toBe(false); expect(mods(rogue(18)).knows('eviscerate')).toBe(true);
+    const s = sure(rogue(18, ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.player.rage = 50;
     const r = run(s, secs(0.5), press('sinister'));
     expect(r.events.some(e => e.type === 'ability' && e.id === 'sinister')).toBe(true);
     expect(r.events.some(e => e.type === 'hit' && e.kind === 'heroic')).toBe(true);
@@ -1550,8 +1550,9 @@ describe('the Rogue', () => {
     // (within a few per cent: her Strength adds a little damage as the Hunter's does, where the Warrior's Agility adds crit)
     for (const [r, w] of [['sinister', 'heroic'], ['bladeflurry', 'cleave'], ['eviscerate', 'execute']] as const) expect(dealt('rogue', r) / dealt('knight', w), r).toBeGreaterThan(0.97), expect(dealt('rogue', r) / dealt('knight', w), r).toBeLessThan(1.04);
   });
-  it('combo points: Cheap Shot gives two, Sinister Strike one; Eviscerate only at five, and spends them', () => {
-    const s = rogue(6, ['brute', 0, -8]); s.enemies[0].hp = 99999; s.enemies[0].maxHp = 99999;
+  it('combo points (from 18, with Eviscerate): Cheap Shot gives two, Sinister Strike one; Eviscerate only at five, and spends them', () => {
+    const s = rogue(18, ['brute', 0, -8]);
+    expect(run(rogue(17, ['brute', 0, -8]), secs(1), press('cheapshot')).s.player.combo ?? 0).toBe(0); // (none before Eviscerate) s.enemies[0].hp = 99999; s.enemies[0].maxHp = 99999;
     const c = run(s, secs(1), press('cheapshot'));
     expect(c.s.player.combo).toBe(COMBO.cheapshot);
     const early = structuredClone(c.s); early.player.rage = 100;

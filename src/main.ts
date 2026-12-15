@@ -215,9 +215,9 @@ async function start() {
     weakness: 'Fire Blast makes its target take more from everything', wandspec: 'Shoot carries on into the next enemy', nova: 'Chill everything around you', icelance: 'After a crit: a lance of ice',
     pyroblast: 'A great ball of fire to finish a target under 20% health', orb: 'Hold an orb in your off hand',
     // The Rogue's
-    cheapshot: 'Rush an enemy and stun it: 2 combo points', sinister: 'Your next swing hits harder: a combo point', bladeflurry: 'Your next swing hits two',
+    cheapshot: 'Rush an enemy and stun it', sinister: 'A heavy blow at once', bladeflurry: 'Your next swing hits two',
     garrote: 'Your target bleeds', expose: 'Sinister Strike makes its target take more damage', riposte: 'After a dodge or parry: a heavy blow',
-    fanofknives: 'Hit and slow all around you', eviscerate: 'At 5 combo points: a finishing blow', duals: 'A blade in each hand',
+    fanofknives: 'Hit and slow all around you', eviscerate: 'Combo points: Sinister Strike gives one, Cheap Shot two; at 5, a finishing blow', duals: 'A blade in each hand',
   };
   const learnedAt = (level: number) => [
     ...MY_IDS.filter(id => ABILITIES[id].level === level).map(id => ({ icon: iconFor(id, mods(state).weapon), name: NAMES[id], kind: 'New ability', line: LEARN_LINE[id] })),
@@ -1121,7 +1121,7 @@ async function start() {
     rageFill.parentElement!.classList.toggle('focus', CLS === 'archer'); // (the Archer's Focus: its own colour)
     rageFill.parentElement!.classList.toggle('mana', CLS === 'mage'); // (the Mage's Mana: blue, as WoW's)
     rageFill.parentElement!.classList.toggle('energy', CLS === 'rogue'); // (the Rogue's Energy: yellow, as WoW's)
-    drawCombo(CLS === 'rogue' ? p.combo ?? 0 : -1);
+    drawCombo(CLS === 'rogue' && m0.knows('eviscerate') ? p.combo ?? 0 : -1); // (from level 18, with Eviscerate)
     // Health and rage over his head.
     const uf = view.underFeet(), oh = view.overHead(); frames.style.transform = `translateY(${Math.round(uf.y + VITALS_BELOW)}px)`; // (under him: his frame and his target's)
     castbar.style.transform = `translate(${Math.round(oh.x - 70)}px, ${Math.round(oh.y - 30)}px)`; // (over his head)
