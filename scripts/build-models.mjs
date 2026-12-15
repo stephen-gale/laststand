@@ -370,6 +370,9 @@ const MODELS = {
   dryad: { src: mob('dryad'), clips: ['Idle', 'Running_A', 'Throw', '1H_Melee_Attack_Stab', 'Hit_A', 'Death_A'], tints: ['dryad-moss'] },
   // Moonwood's Shadehorn satyrs: goat legs, ibex horns and claws on KayKit's Barbarian (scripts/blender/satyr.py builds
   // all three roles).
+  // The succubus (the Shadowlash Temptress): KayKit's Rogue with bat wings, horns, hooves, a tail and a whip, the wings',
+  // tail's and lash's motion keyed into her clips (scripts/blender/succubus.py).
+  succubus: { src: mob('succubus'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Death_A'] },
   satyr: { src: mob('satyr'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   // The moonkin: a smooth new body on KayKit's Barbarian rig (scripts/blender/moonkin.py), both roles from one script.
   moonkin: { src: `${process.env.MOBS ?? 'mobs'}/moonkin/moonkin.glb`, clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'], tints: ['moonkin-owlbeast'] }, // (and the Highland Owlbeast's red-and-black atlas)
