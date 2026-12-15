@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { RACES, RACE_BLURB, RACE_NAMES, raceOf } from './races';
+import { CLASSES } from '../engine/loot';
+import { RACES, RACES_FOR, RACE_BLURB, RACE_NAMES, raceOf } from './races';
 
 describe('races', () => {
   it('reads a stored race, and anything else (or none) as Human', () => {
@@ -9,5 +10,10 @@ describe('races', () => {
   });
   it('names and describes every race', () => {
     for (const r of RACES) { expect(RACE_NAMES[r]).toBeTruthy(); expect(RACE_BLURB[r]).toBeTruthy(); }
+  });
+  it('gives every class a race to be, as vanilla WoW allows', () => {
+    for (const c of CLASSES) { expect(RACES_FOR[c].length).toBeGreaterThan(0); for (const r of RACES_FOR[c]) expect(RACES).toContain(r); }
+    expect(RACES_FOR.archer).not.toContain('human');
+    expect(RACES_FOR.mage).not.toContain('dwarf');
   });
 });
