@@ -2,7 +2,7 @@ export type DungeonKindName = 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | '
 import type { ZoneKind } from './world';
 import type { QuestId } from './talents';
 import type { AbilityId, RageAbility } from './tuning';
-import type { ClassId, Item, Kit, Style } from './loot';
+import type { ClassId, Item, ItemKind, Kit, Style } from './loot';
 import type { Effects, ShrineKind, Talents } from './talents';
 import type { EnemyType, Ground, PetFamily } from './tuning';
 
@@ -111,7 +111,7 @@ export interface State {
   buff: { kind: ShrineKind; kills: number } | null; // kills left before it wears off
   zapT: number; // Shrine of Storms: seconds to the next lightning strike
   /** Items lying on the ground (walk over one to pick it up), and those picked up this run. */
-  loot: { id: number; pos: Vec; item: Item; reward?: number }[]; found: Item[]; // reward: a quest's, seconds till it comes to you by itself
+  loot: { id: number; pos: Vec; item: Item; reward?: number }[]; found: Item[]; have: Partial<Record<ItemKind, number>>; // have: the best class (bracket) of each kind of your own gear you hold, for drops to fill in (loot.ts, haveOf); reward: a quest's, seconds till it comes to you by itself
   player: Player; enemies: Enemy[]; nextId: number;
   place: string | null; // where you are, named as you walk in: an area's kind, 'town', or `forest:N` (a stretch of forest)
 }

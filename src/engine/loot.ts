@@ -214,10 +214,17 @@ export const LOOT = {
   campChance: 0.1, quest: 1, blueChance: 0.1, blue: 1.5, reach: 2.6, rewardAfter: 1.6, // rewardAfter: s till a quest's reward comes to you
   budget: (level: number) => 1 + Math.round(level * 0.6),
   weight: { one: 1.3, shield: 1.3, two: 2.6, ranged: 1.3, quiver: 0.5, orb: 0.5 } as Partial<Record<ItemKind, number>>, // (a quiver or an orb: half an item's points)
-  /** The share of drops made for your own class (armour of your type, your weapons); the rest are the other classes'
-   *  (half each). */
-  own: 0.75,
+  /** Drops are all made for your own class (armour of your type, your weapons). Each kind of piece you don't yet hold in
+   *  the class (bracket) dropping is `missing` times as likely, so a tier's set fills in before the next. */
+  missing: 3,
 };
+/** The best class (bracket) of each kind of piece among `items` that `cls` can use (worn and in the bag), for drops to
+ *  fill in what's missing. */
+export function haveOf(items: (Item | undefined)[], cls: ClassId): Partial<Record<ItemKind, number>> {
+  const out: Partial<Record<ItemKind, number>> = {};
+  for (const it of items) if (it && usable(cls, it)) out[it.kind] = Math.max(out[it.kind] ?? -1, bracketOf(it.level));
+  return out;
+}
 /** How often each kind drops, by class (each class's own kinds). */
 const DROPS: Record<ClassId, [ItemKind, number][]> = {
   knight: [['head', 1], ['shoulders', 1], ['chest', 1], ['hands', 1], ['legs', 1], ['feet', 1], ['one', 1.3], ['shield', 0.7], ['two', 1]],
@@ -253,17 +260,19 @@ export const starterGear = (cls: ClassId = 'knight'): Partial<Record<GearSlot, I
 /** Roll an item (a green unless asked for a blue) on run level `run`: item levels span the six character levels that
  *  run level is meant for (run level 1: item levels 1–6, run level 2: 7–12…). Returns the item and the new seed. */
 /** `charLevel`: two-handed weapons only drop once you can use them (two-handed is learned at level 10). `cls`: whose
- *  run it is: most drops (LOOT.own) are made for that class, the rest for the other (findable, but not wearable). */
-export function rollItem(seed: number, base: number, id: number, rarity: Rarity = 'green', charLevel = 99, cls: ClassId = 'knight'): [Item, number] {
+ *  run it is: every drop is made for that class. `have`: the best class of each kind you hold (haveOf): kinds missing
+ *  in the dropping item's class come `LOOT.missing` times as often. */
+export function rollItem(seed: number, base: number, id: number, rarity: Rarity = 'green', charLevel = 99, cls: ClassId = 'knight', have?: Partial<Record<ItemKind, number>>): [Item, number] {
   let s = seed;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const pick = <T>(xs: T[]) => xs[Math.floor(r() * xs.length)];
-  const others = CLASSES.filter(c => c !== cls && c !== 'rogue'), mine0 = r() < LOOT.own; // (the Rogue's finds among the others' come from her own share: her gear is the Hunter's leather and the Warrior's blades, so the other classes' rolls stay as they were)
-  const forCls: ClassId = mine0 ? cls : others[Math.min(others.length - 1, Math.floor(r() * others.length))];
-  const drops = DROPS[forCls].filter(([k]) => (k !== 'two' || charLevel >= STYLE_LEVEL.two) && (k !== 'quiver' && k !== 'orb' || charLevel >= QUIVER_LEVEL));
+  const forCls = cls;
+  const level = Math.min(30, Math.max(1, base) + Math.floor(r() * 6)); // (from the bottom of the mobs' band: mobBase)
+  const want = bracketOf(level);
+  const drops = DROPS[forCls].filter(([k]) => (k !== 'two' || charLevel >= STYLE_LEVEL.two) && (k !== 'quiver' && k !== 'orb' || charLevel >= QUIVER_LEVEL))
+    .map(([k, x]): [ItemKind, number] => [k, x * (have && (have[k] ?? -1) < want ? LOOT.missing : 1)]);
   let w = r() * drops.reduce((a, [, x]) => a + x, 0), kind: ItemKind = 'head';
   for (const [k, x] of drops) { if ((w -= x) < 0) { kind = k; break; } }
-  const level = Math.min(30, Math.max(1, base) + Math.floor(r() * 6)); // (from the bottom of the mobs' band: mobBase)
   const mine = (xs: WeaponType[]) => xs.filter(x => CLASS_GEAR[forCls].weapons.includes(x));
   const weapon = kind === 'one' ? pick(mine(ONE_TYPES)) : kind === 'two' ? pick(TWO_TYPES) : kind === 'ranged' ? pick(mine(RANGED_TYPES)) : undefined;
   const material: ArmourType | undefined = ARMOUR_KINDS.includes(kind) ? ARMOUR_OF[forCls] : undefined;

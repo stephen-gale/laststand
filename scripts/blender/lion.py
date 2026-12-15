@@ -4,10 +4,13 @@
 # a smooth dark ruff round the neck, the back of the head, the throat and the chest, grown over with chunky pointed
 # locks of chocolate brown running to rust and dark tips, framing the face and sweeping back and down, with a crest of
 # shorter locks running on down the spine to the middle of the back, and a dark tuft on the tip of the tail.
-# The lioness is no build of its own: bigcat with its 'lioness' palette, a tint (public/models/lioness.webp).
+# The lioness (the Sunhide Huntress) is the same body without the mane, in bigcat's 'lioness' palette. Both need the
+# lions' own head (a domed crown, small rounded ears upright on its back corners): run bigcat.py with CAT=lion first.
 #
+#   CAT=lion python scripts/blender/bigcat.py <Wolf.gltf> <bigcat out dir>
 #   python scripts/blender/lion.py <bigcat out dir> <out dir>
-# reads <bigcat>/bigcat.blend and lion_texture.png; writes <out>/lion.glb, lion.blend and lion_mane_texture.png.
+# reads <bigcat>/bigcat.blend, lion_texture.png and lioness_texture.png; writes <out>/lion.glb, lioness.glb, lion.blend
+# and lion_mane_texture.png.
 import bpy, bmesh, math, random, sys, os
 import numpy as np
 from mathutils import Vector, Quaternion
@@ -81,7 +84,7 @@ bm = bmesh.new(); bm.from_mesh(rme)
 def hu(p): return (p - H).dot(up) / HK
 # (further forward over the crown, so the ears are hidden in the mane as on WoW's lions; further back under the jaw)
 # (and close up under the jaw, so no bare throat shows between the fangs and the mane)
-bmesh.ops.delete(bm, geom=[v for v in bm.verts if fcoord(v.co) > -0.06 + 0.12 * min(1.0, max(0, -hu(v.co) - 0.1) / 0.2) + 0.8 * max(0, hu(v.co) - 0.1)], context='VERTS')
+bmesh.ops.delete(bm, geom=[v for v in bm.verts if fcoord(v.co) > -0.06 + 0.12 * min(1.0, max(0, -hu(v.co) - 0.1) / 0.2) + 0.8 * max(0, hu(v.co) - 0.17)], context='VERTS')
 bm.to_mesh(rme); bm.free()
 for p in rme.polygons: p.use_smooth = True
 rme.calc_loop_triangles()
@@ -140,7 +143,7 @@ for p, n in roots:
     width = 0.105 + 0.035 * R.random() + 0.03 * max(0.0, n.z)
     shade = R.random()
     if face > 0.6: shade = 0.55 + 0.45 * R.random()  # the locks framing the face run more to rust
-    L.lock(p - n * 0.05, d, n, length, width, width * 0.6, shade, w, droop=0.3 - 0.15 * face)
+    L.lock(p - n * 0.05, d, n, length, width, width * 0.6, shade, w, droop=(0.3 - 0.15 * face) * (1 - top * face))  # (no droop over the brow)
 # A frame round the face: locks along the ruff's open edge, out and back, so the edge never shows.
 bme = bmesh.new(); bme.from_mesh(rme)
 edge = [(v.co.copy(), v.normal.copy()) for v in bme.verts if any(e.is_boundary for e in v.link_edges)]
@@ -226,3 +229,11 @@ for o in bpy.data.objects: o.select_set(o == rig or o in allp)
 bpy.ops.export_scene.gltf(filepath=os.path.abspath(f'{OUT}/lion.glb'), export_format='GLB', use_selection=True, export_animations=True,
                           export_animation_mode='ACTIONS', export_skins=True, export_image_format='AUTO')
 print('WROTE', f'{OUT}/lion.glb')
+# The lioness: the body alone, in her own palette.
+for n in mat.node_tree.nodes:
+    if n.type == 'TEX_IMAGE':
+        n.image = bpy.data.images.load(os.path.abspath(f'{SRC}/lioness_texture.png')); n.image.name = 'lioness_texture'
+for o in bpy.data.objects: o.select_set(o == rig or o in parts)
+bpy.ops.export_scene.gltf(filepath=os.path.abspath(f'{OUT}/lioness.glb'), export_format='GLB', use_selection=True, export_animations=True,
+                          export_animation_mode='ACTIONS', export_skins=True, export_image_format='AUTO')
+print('WROTE', f'{OUT}/lioness.glb')

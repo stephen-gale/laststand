@@ -843,7 +843,7 @@
   crawler moved to the extras), `silithidreaver` the **Sandhive Ambusher** (walking legs 0.92-0.94, thin; body raised
   to 1.45, the covers rising to a tall wedge). The stinger's rest pose is pitched upright (`Thorax` turned 58 degrees,
   the abdomen aimed straight down, then `pose.armature_apply`), wings raised in a V facing front, its two front leg
-  pairs long black blades spread wide. HEIGHT 1.05 / 1.5 / 2.4.
+  pairs long black blades spread wide. HEIGHT 1.05 / 1.5 / 2.4. Later the same day (Steve: ambusher pointed at the top, more triangular; both smaller): the wing covers are two broad triangular plates leaning into an A-frame with a horn at the apex, and HEIGHT is 0.85 / 1.4 / 2.4.
 
 ## Chimaeras (2026-12-14)
 - **Cliffwing Chimaera** (`scripts/blender/chimaera.py`): new geometry on a rig of its own (no pack has a winged or
@@ -860,8 +860,8 @@
 ## Lions (2026-12-14)
 
 The wild plains' Sunhide prides. Both forms are the shared big cat (scripts/blender/bigcat.py, the tiger thread's body):
-the Sunhide Huntress is its 'lioness' palette drawn as a tint of the tiger (public/models/lioness.webp); the Sunhide Lion
-is scripts/blender/lion.py, run on bigcat's output: bigcat.blend in the 'lion' palette plus a smooth dark ruff round the
+the Sunhide Huntress is its 'lioness' palette on the lions' own head (lion.py writes lioness.glb too); the Sunhide Lion
+is scripts/blender/lion.py, run on bigcat's output with CAT=lion (a domed crown, small rounded ears upright on it: Steve, 2026-12-15): bigcat.blend in the 'lion' palette plus a smooth dark ruff round the
 neck, crown, throat and chest, about 150 chunky pointed locks grown out of it (framing the face, sweeping back, a crest
 along the spine), and a tuft on the tail, all in a second material (lion_mane, a 256 px gradient). Rebuild the lion after
 any change to bigcat.py. Reference census and brief: models branch mobs/lion. Extras: black, white and blue-green coats.
@@ -981,7 +981,7 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   branches are tongues off the crown and shoulders with ragged metaball leaf clumps plus broad drooping fronds; the tangler
   adds a swept vine helix round each arm (glowing). One 1024 atlas painted in numpy (bark ridges = fbm stretched along the
   limb). ~13k / 14k tris (high for a normal mob: trim the leaves first if needed).
-- Attack clips: Unarmed_Melee_Attack_Punch_A (stomper), Spellcast_Shoot with 'hex' green shots (tangler). HEIGHT 3.4.
+- Attack clips: Unarmed_Melee_Attack_Punch_A (stomper), Spellcast_Shoot with 'hex' green shots (tangler). HEIGHT: stomper 2.5 with its branches, so its head is at the knight's 1.9 (Steve 2026-12-15), tangler 3.4.
 - 2026-12-15 Steve: faces less aggressive (the references' 'jaw' is a long beard of bark ridges with a small mouth: fangs
   and the gaping mouth went, the brow arched not scowling, eyes bigger) and one form in leaf, one bare: `LEAFY = CASTER`
   (the stomper bare-branched with forked twigs, blunt crooked branches; the tangler leafy).

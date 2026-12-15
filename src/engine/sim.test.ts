@@ -811,6 +811,14 @@ describe('gear', () => {
     for (let k = 0; k < 400; k++) { let it; [it, seed] = rollItem(seed, 2, k, 'green', 10); if (it.kind === 'two') two++; }
     expect(two).toBeGreaterThan(0);
   });
+  it('drops favour the pieces you don\'t hold yet in the class dropping', () => {
+    const have = { head: 5, shoulders: 5, chest: 5, hands: 5, legs: 5, one: 5, shield: 5, two: 5 } as const;
+    let seed = 7, feet = 0, feet0 = 0;
+    for (let k = 0; k < 600; k++) { let it; [it, seed] = rollItem(seed, 12, k, 'green', 20, 'knight', have); if (it.kind === 'feet') feet++; }
+    seed = 7;
+    for (let k = 0; k < 600; k++) { let it; [it, seed] = rollItem(seed, 12, k, 'green', 20, 'knight', { ...have, feet: 5 }); if (it.kind === 'feet') feet0++; }
+    expect(feet).toBeGreaterThan(feet0 * 2);
+  });
 
   it('greens: within six item levels from the bottom of the mobs\' band, stats from the suffix, weapons with more', () => {
     let seed = 5;
@@ -1457,10 +1465,10 @@ describe('the Archer', () => {
     const r = run(s, secs(3), press('multishot')); // (at once)
     expect(new Set(r.events.filter(e => e.type === 'hit').map(e => (e as { id: number }).id)).size).toBe(ABILITIES.multishot.targets + 1);
   });
-  it('drops: mostly her own class\'s', () => {
+  it('drops: all her own class\'s', () => {
     let seed = 3, own = 0;
     for (let k = 0; k < 400; k++) { let it; [it, seed] = rollItem(seed, 2, k, 'green', 20, 'archer'); if (usable('archer', it)) own++; }
-    expect(own / 400).toBeGreaterThan(0.65); expect(own / 400).toBeLessThan(0.85);
+    expect(own).toBe(400);
   });
 });
 
@@ -1519,13 +1527,12 @@ describe('the Mage', () => {
   it('her own talent tree, the Archer\'s slot for slot with the same effects', () => {
     expect(MAGE_TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}${JSON.stringify(x.fx)}`)).toEqual(ARCHER_TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}${JSON.stringify(x.fx)}`));
   });
-  it('drops: mostly her own class\'s, her gear with Intellect and never Strength', () => {
+  it('drops: all her own class\'s, her gear with Intellect and never Strength', () => {
     let seed = 3, own = 0;
     for (let k = 0; k < 400; k++) {
       let it; [it, seed] = rollItem(seed, 2, k, 'green', 20, 'mage'); if (usable('mage', it)) { own++; expect(it.stats.str).toBeUndefined(); }
-      else expect(it.stats.int).toBeUndefined();
     }
-    expect(own / 400).toBeGreaterThan(0.65); expect(own / 400).toBeLessThan(0.85);
+    expect(own).toBe(400);
   });
 });
 
@@ -1585,10 +1592,10 @@ describe('the Rogue', () => {
   it('her own talent tree, the Warrior\'s slot for slot with the same effects', () => {
     expect(ROGUE_TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}${JSON.stringify(x.fx)}`)).toEqual(TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}${JSON.stringify(x.fx).replace('block', 'dodge')}`)); // (dodging for blocking: she has no shield)
   });
-  it('drops: mostly her own class\'s, her gear with Agility and never Intellect', () => {
+  it('drops: all her own class\'s, her gear with Agility and never Intellect', () => {
     let seed = 5, own = 0;
     for (let k = 0; k < 400; k++) { let it; [it, seed] = rollItem(seed, 2, k, 'green', 20, 'rogue'); if (usable('rogue', it)) { own++; expect(it.stats.int).toBeUndefined(); } }
-    expect(own / 400).toBeGreaterThan(0.65);
+    expect(own).toBe(400);
   });
 });
 

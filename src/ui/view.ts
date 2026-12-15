@@ -4,7 +4,7 @@ import type { ClassId, GearSlot, Item, Style } from '../engine/loot';
 // Draws the game: interpolates positions between ticks, picks each model's animation from its state (attacks are
 // scrubbed frame-exactly to the combat timings), shows wind-up telegraphs, and turns events into hits you can feel.
 import * as THREE from 'three';
-import { ABILITY_ICON, ARCHER_GLYPH } from './layout';
+import { ABILITY_ICON, ARCHER_GLYPH, PAINTED_ONE } from './layout';
 import { bothHands } from './ik';
 import { heightAt, setTerrain } from './terrain';
 import type { Weapon } from '../engine/tuning';
@@ -544,7 +544,7 @@ export class View {
     const cv = document.createElement('canvas'); cv.width = cv.height = 64;
     const g = cv.getContext('2d')!;
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
-    const glyph = ARCHER_GLYPH[id];
+    const glyph = PAINTED_ONE.has(id) ? undefined : ARCHER_GLYPH[id];
     if (glyph) {
       // The Archer's: her button's glyph on its colour (layout.ts), in the same frame.
       const grad = g.createRadialGradient(26, 20, 4, 32, 32, 40); grad.addColorStop(0, glyph[0]); grad.addColorStop(1, glyph[1]);

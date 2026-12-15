@@ -267,18 +267,21 @@ else:
     spike(spk, S_SPIKE, V(0, 2.16, CZ + 0.28), V(0, 1, -0.5), 0.45, 0.09, ABD, bend=V(0, 0, -0.3))
     # The wing covers: two great humped shells from the forebody's back over the abdomen, parted a little behind.
     for sx in (-1, 1):
-        cy = [0.0, 0.3, 0.7, 1.1, 1.5, 1.8, 1.96]
-        cz = [CZ + 0.5, CZ + 0.76, CZ + 0.98, CZ + 1.1, CZ + 1.1, CZ + 0.96, CZ + 0.78]  # (the covers rise to a peak behind, a tall wedge)
-        cx = [0.18, 0.24, 0.3, 0.33, 0.33, 0.3, 0.26]
-        sweep(body, S_PLATE, [V(sx * (x * 0.7 + 0.015 * i), y, z) for i, (x, y, z) in enumerate(zip(cx, cy, cz))],
-              [0.22, 0.34, 0.42, 0.44, 0.4, 0.3, 0.0], [0.14, 0.2, 0.24, 0.24, 0.2, 0.14, 0.0], [0.06, 0.1, 0.12, 0.12, 0.1, 0.07, 0.0],
-              lambda t: lerp_w(THX, ABD, t * 2.5), sides=12, ups=[V(sx * 0.45, 0, 1).normalized()] * 7)
+        # (Steve 2026-12-15: pointed at the top, more triangular: the covers lean in to an A-frame and rise in a straight
+        # slope to a narrow apex over the hips, then fall steeply behind.)
+        # Each cover is one broad triangular plate standing on the back, apex over the hips, leaning in to its twin.
+        AP = V(sx * 0.05, 1.05, CZ + 1.95)
+        leaf(body, S_PLATE, V(sx * 0.52, 0.85, CZ + 0.3), AP, 1.0, 0.16, lambda t: lerp_w(THX, ABD, 0.3 + t * 0.4),
+             V(0, 1, 0), profile=(1.0, 0.86, 0.68, 0.48, 0.26, 0.0), sides=10)
         # The folded wing between the covers: a long spotted leaf from the shoulder back past the covers' end.
-        leaf(body, S_WING, V(sx * 0.12, 0.1, CZ + 0.62), V(sx * 0.22, 2.3, CZ + 1.15), 0.2, 0.035, lambda t: lerp_w(THX, ABD, t * 2),
+        leaf(body, S_WING, V(sx * 0.1, 0.1, CZ + 0.62), V(sx * 0.2, 2.15, CZ + 0.72), 0.2, 0.035, lambda t: lerp_w(THX, ABD, t * 2),
              V(sx, 0, 0.3), profile=(0.3, 0.8, 1.0, 1.0, 0.85, 0.0), sides=8)
-        # A row of spikes along each cover's outer edge.
-        for k, (y, z) in enumerate(((0.45, CZ + 0.78), (0.9, CZ + 1.02), (1.35, CZ + 1.08))):
-            spike(spk, S_SPIKE, V(sx * 0.62, y, z - 0.08), V(sx * 0.9, 0.5, 0.6), 0.22, 0.06, lerp_w(THX, ABD, 0.4 + k * 0.25))
+        # A row of spikes up each cover's front edge.
+        for k, t in enumerate((0.3, 0.52, 0.74)):
+            pt = V(sx * (0.58 - 0.5 * t), -0.15 + 1.2 * t, CZ + 0.32 + 1.6 * t)
+            spike(spk, S_SPIKE, pt, V(sx * 0.7, -0.6, 0.5), 0.2, 0.06, lerp_w(THX, ABD, 0.3 + k * 0.2))
+    # The apex: one tall horn of chitin where the covers meet, raking up and back, so the top ends in a point.
+    spike(spk, S_SPIKE, V(0, 1.05, CZ + 1.85), V(0, 0.2, 1), 0.5, 0.12, lerp_w(THX, ABD, 0.7))
     # A crest of three spikes over the forebody, raking back.
     for k, y in enumerate((-0.55, -0.3, -0.05)):
         spike(spk, S_SPIKE, V(0, y, CZ + 0.62 + 0.04 * k), V(0, 0.7, 1), 0.3 + 0.04 * k, 0.07, lerp_w(HEAD, THX, 0.4 + 0.3 * k))

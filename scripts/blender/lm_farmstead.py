@@ -138,38 +138,38 @@ def farmstead():
 
 
 def field(name, seed, crop):
+    """A 4 m patch of Westfall's tired farmland (Steve, 2026-12-15: "more bare and less vibrant, like the crops in
+    Westfall"): dusty tan soil in low ridges, the crop thin and patchy on it, everything muted so it sits under the fight."""
     k = Kit(name, seed=seed)
     S = 3.96
-    k.box((S, S, 0.06), (0, 0, -0.02), paint=SOIL)
-    if crop == 'wheat':
-        for i in range(5):
-            y = -S / 2 + 0.4 + i * (S - 0.8) / 4
-            k.box((S - 0.25, 0.5, 0.7 + k.r.uniform(-0.08, 0.08)), (0, y, 0.0), paint=WHEAT, taper=0.5, jitter=0.07)
-            for j in range(3):
-                k.cyl(0.08, 0.0, 0.3, (-1.2 + j * 1.2 + k.r.uniform(-0.3, 0.3), y, 0.65), n=4, paint=WHEAT)
-    elif crop == 'furrow':
-        for i in range(7):
-            y = -S / 2 + 0.28 + i * (S - 0.56) / 6
-            k.box((S - 0.1, 0.32, 0.14), (0, y, 0.0), paint=FURROW, taper=0.4, jitter=0.03)
-    elif crop == 'cabbage':
-        for i in range(4):
-            y = -S / 2 + 0.5 + i * (S - 1.0) / 3
-            k.box((S - 0.2, 0.36, 0.1), (0, y, 0.0), paint=FURROW, taper=0.5)
-            for j in range(5):
-                x = -S / 2 + 0.45 + j * (S - 0.9) / 4
-                k.cyl(0.24, 0.1, 0.24, (x + k.r.uniform(-0.06, 0.06), y, 0.06), n=6, paint=CABBAGE)
+    k.box((S, S, 0.05), (0, 0, 0.07), paint=F_SOIL)  # (lifted clear of the ground: the hills bend it less than the terrain mesh)
+    rows = 6
+    # (No ridges: on the game's low sun they striped the ground; the rows show in the crop alone.)
+    def sparse(paint, r0, h0, keep, n=7, cone=True):
+        for i in range(rows):
+            y = -S / 2 + S / rows * (i + 0.5)
+            for j in range(n):
+                if k.r.random() > keep: continue
+                x = -S / 2 + S / n * (j + 0.5) + k.r.uniform(-0.15, 0.15)
+                r, h = r0 * k.r.uniform(0.7, 1.2), h0 * k.r.uniform(0.6, 1.2)
+                if cone: k.cyl(r, r * 0.25, h, (x, y + k.r.uniform(-0.05, 0.05), 0.11), rot=(k.r.uniform(-12, 12), k.r.uniform(-12, 12), 0), n=4, paint=paint)
+                else: k.cyl(r, r * 0.6, h, (x, y, 0.11), n=5, paint=paint)
+    if crop == 'wheat': sparse(F_STRAW, 0.13, 0.42, 0.55)       # (thin dry wheat, gaps in the rows)
+    elif crop == 'furrow': sparse(F_STRAW, 0.08, 0.14, 0.15)    # (ploughed, a little stubble)
+    elif crop == 'cabbage': sparse(F_SPROUT, 0.1, 0.14, 0.45, cone=False)  # (dull sprouts)
     elif crop == 'pumpkin':
-        for i in range(4):
-            y = -S / 2 + 0.5 + i * (S - 1.0) / 3
-            k.box((S - 0.3, 0.42, 0.16), (0, y, 0.0), paint=VINE, taper=0.6, jitter=0.05)
-        for x, y in ((-1.2, -1.3), (0.7, -0.4), (-0.3, 0.6), (1.3, 1.5), (-1.4, 1.4)):
-            k.ball(0.3, (x + k.r.uniform(-0.1, 0.1), y, 0.18), scale=(1.15, 1.1, 0.8), paint=PUMPKIN, sub=1)
+        sparse(F_VINE, 0.12, 0.08, 0.5, cone=False)
+        for x, y in ((-1.1, -0.95), (0.8, 0.35)):
+            k.ball(0.2, (x + k.r.uniform(-0.1, 0.1), y, 0.18), scale=(1.15, 1.1, 0.75), paint=F_PUMPKIN, sub=1)
     k.export(OUT)
 
 
-FURROW = Paint('#5a4028', top='#7a5a3a', dark=0.55, blotch=0.4)
-CABBAGE = Paint('#5a8a34', top='#9ac860', dark=0.5, blotch=0.3, smooth=True)
-VINE = Paint('#3e6a26', top='#5e8a34', dark=0.5, blotch=0.4)
+F_SOIL = Paint('#ac9670', top='#b29c76', dark=1.0, blotch=0.25, freq=0.8)
+F_RIDGE = Paint('#c8b28a', top='#d0ba90', dark=1.0, blotch=0.25)
+F_STRAW = Paint('#8e7c52', top='#a69462', dark=0.45, blotch=0.3, var='#7e7448')
+F_SPROUT = Paint('#5e6438', top='#6e7444', dark=0.45, blotch=0.3)
+F_VINE = Paint('#585a34', top='#666840', dark=0.45, blotch=0.3)
+F_PUMPKIN = Paint('#8a5a2e', top='#a06c38', dark=0.5, blotch=0.3, smooth=True)
 which = ARGS[1:]
 if not which or 'farmstead' in which: farmstead()
 for nm, sd, crop in (('lm_field_wheat', 501, 'wheat'), ('lm_field_furrow', 502, 'furrow'), ('lm_field_cabbage', 503, 'cabbage'), ('lm_field_pumpkin', 504, 'pumpkin')):

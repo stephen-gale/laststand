@@ -239,7 +239,7 @@ export type EnemyType = 'chimaera' | 'treant' | 'treantcaster' | 'faerie' | 'shr
 /** Wild animals that leave you be until you attack them (or one of their camp): foxes, stags and tallgrass striders, and the
  *  jungle's plant-eating dinosaurs. The others (wolves, bulls, raptors, the devilsaur and the rest) come for you as
  *  soon as they notice you. */
-export const PASSIVE: EnemyType[] = ['faerie', 'crab', 'kodo', 'fox', 'stag', 'strider', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'];
+export const PASSIVE: EnemyType[] = ['giant', 'faerie', 'crab', 'kodo', 'fox', 'stag', 'strider', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'];
 
 export interface EnemyDef {
   hp: number; radius: number; speed: number;
@@ -345,7 +345,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // treants of Dire Maul, Feralas's Wandering Forest Walkers and Felwood's Irontree Stompers: the Oldbough Stomper, slow and
   // heavy, a long clawed swipe; the Oldbough Tangler (violet leaves, vines round its arms) keeps back and hurls green bolts
   // of the wild. Both barely moved by knockback; can't be interrupted.
-  treant: { hp: 400, radius: 0.8, speed: 2.3, windup: 1.2, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.3, damage: 22, arc: 1.6, poise: true, knockScale: 0.25, spawn: 0.6, hurt: 0.25, clipAttack: 'Unarmed_Melee_Attack_Punch_A', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.2 },
+  treant: { hp: 400, radius: 0.5, speed: 2.3, windup: 1.2, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 1.6, damage: 22, arc: 1.6, poise: true, knockScale: 0.25, spawn: 0.6, hurt: 0.25, clipAttack: 'Unarmed_Melee_Attack_Punch_A', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.2 },
   treantcaster: { hp: 300, radius: 0.8, speed: 2.2, windup: 1.15, active: 0.05, recover: 0.8, cooldown: 2.3, reach: 1.6, damage: 18, arc: 1, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.3, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'hex', speed: 8.5, range: 10 } },
   // The goblin crews' Timbergrinder Shredder (scripts/blender/shredder.py, a new walker on the Barbarian's rig), as Classic
   // Stonetalon's and Ashenvale's logging shredders: slow, heavy, a long reach with the buzz saw on its right arm. Can't be interrupted.
@@ -503,8 +503,8 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // Lions (the shared big cat, scripts/blender/bigcat.py; the mane by scripts/blender/lion.py): the wild plains' Sunhide
   // prides, as Classic's Barrens and Mulgore lions: the maned Sunhide Lion, heavier, and the lean Sunhide Huntress, quicker;
   // both a pouncing bite.
-  lion: { hp: 210, radius: 0.65, speed: 4.6, windup: 0.8, active: 0.08, recover: 0.55, cooldown: 1.25, reach: 1.8, damage: 14, arc: 1.5, poise: false, knockScale: 0.75, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
-  lioness: { hp: 160, radius: 0.55, speed: 5.0, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.15, reach: 1.75, damage: 11, arc: 1.5, poise: false, knockScale: 0.85, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
+  lion: { hp: 210, radius: 0.5, speed: 4.6, windup: 0.8, active: 0.08, recover: 0.55, cooldown: 1.25, reach: 1.5, damage: 14, arc: 1.5, poise: false, knockScale: 0.75, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
+  lioness: { hp: 160, radius: 0.45, speed: 5.0, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.15, reach: 1.45, damage: 11, arc: 1.5, poise: false, knockScale: 0.85, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   tiger: { hp: 190, radius: 0.6, speed: 4.8, windup: 0.75, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.8, damage: 13, arc: 1.5, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   // Gryphons (scripts/blender/gryphon.py, a rig and body of its own: no pack has a winged quadruped): the wild plains'
   // Wildcrest Gryphon, in the highlands as the Hinterlands' Razorbeaks. It rears up, wings high, and lunges with beak
@@ -588,7 +588,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // The cave's Cragfist Elemental (elemental.py earth): floating slabs of sandstone, a little head crowned with a flame,
   // great stone forearms in bands of glowing runes; in pairs, a slow overhead slam.
   // Mountain giants (scripts/blender/giant.py, a smooth stone body on KayKit's Barbarian rig): the red canyons' Rimrock
-  // Giant, as Classic's sandstone giants of Desolace and the Badlands. An elite, not a boss: alone or in pairs, very slow, a
+  // Giant, as Classic's sandstone giants of Desolace and the Badlands. An elite, not a boss: always alone and passive (Steve), very slow, a
   // huge overhead two-fisted slam with a long reach; barely moved by knockback. Can't be interrupted.
   giant: { hp: 760, radius: 1.05, speed: 2.1, windup: 1.45, active: 0.12, recover: 0.95, cooldown: 2.1, reach: 2.7, damage: 32, arc: 1.9, poise: true, knockScale: 0.1, spawn: 0.6, hurt: 0.2, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   rockelemental: { hp: 330, radius: 0.75, speed: 2.4, windup: 1.25, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.1, damage: 20, arc: 1.7, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
