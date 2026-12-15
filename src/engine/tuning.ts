@@ -524,7 +524,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // Makrura (scripts/blender/makrura.py, a new smooth creature on KayKit's Barbarian rig, both roles in one script): the
   // pirate cove's Reefclaw lobster-men, as the makrura of Classic's Durotar coast, Desolace and Azshara. Squat and
   // armoured, they close in sideways on four legs and crush with both claws at once; the Shellback is slower and tougher.
-  makrura: { hp: 200, radius: 0.7, speed: 3.3, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 1.7, damage: 13, arc: 1.5, poise: false, knockScale: 0.6, spawn: 0.5, hurt: 0.35, clipAttack: 'Dualwield_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.45, clipTo: 0.85 },
+  makrura: { hp: 200, radius: 0.55, speed: 3.3, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 1.7, damage: 13, arc: 1.5, poise: false, knockScale: 0.6, spawn: 0.5, hurt: 0.35, clipAttack: 'Dualwield_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.45, clipTo: 0.85 },
   makrurabrute: { hp: 290, radius: 0.8, speed: 2.9, windup: 1.0, active: 0.08, recover: 0.6, cooldown: 1.5, reach: 1.9, damage: 17, arc: 1.5, poise: true, knockScale: 0.4, spawn: 0.5, hurt: 0.3, clipAttack: 'Dualwield_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.45, clipTo: 0.85 },
   turtle: { hp: 300, radius: 0.85, speed: 2.6, windup: 1.0, active: 0.1, recover: 0.7, cooldown: 1.5, reach: 1.9, damage: 16, arc: 1.4, poise: true, knockScale: 0.35, spawn: 0.6, hurt: 0.25, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   // Furbolgs (scripts/blender/furbolg.py, on KayKit's Barbarian, both roles in one script): Moonwood's bear-folk, as the
