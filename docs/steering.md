@@ -725,8 +725,12 @@
   beads; a world-up frame twists). Four legs: the front pair on the side's own leg bones, the back pair on the other
   side's, so they walk in turn. The stance bakes only the arms forward (Z 24°, elbow 44°: `ARMS` env); KayKit's clips
   then lower the claws in front (a pre-lowered rest pushed them into the body in Idle).
+- 2026-12-15 (Steve): parts are tagged by role (`ROLE` '' both, 'p' Pincher, 'b' Shellback). The Shellback is the
+  horned makrura: no eyestalks, glowing slit eyes, red horn antennae with glowing tips, four glowing tendrils (glow
+  material `makrurabrute_glow`), lofted hooked claw fingers, spiked plates round the shell. The Pincher's eyes are
+  small, dull amber and lidded (Steve found the big white ones comical).
 - Paint on baked masks + Voronoi spots + AO: `makrura` (Reefclaw Pincher, red-orange), `makrurabrute` (Reefclaw
-  Shellback, slate; its rim horns are only in its GLB), variants a (Drysnap green-orange) and b (sea blue) on the models
+  Shellback, maroon), variants a (Drysnap green-orange) and b (sea blue) on the models
   branch, unwired. About 11k / 13.4k triangles, one 512 atlas each.
 - Types `makrura` and `makrurabrute` in the pirate cove (every tier), HEIGHT 2.0 / 2.35; attack Dualwield Chop (both
   claws). Brief and census (27 wiki images): `mobs/makrura/reference-brief.md` on the models branch.
