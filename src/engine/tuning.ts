@@ -181,8 +181,6 @@ export const ABILITIES = {
   fanofknives: { name: 'Fan of Knives', level: 14, rage: 20 }, // as Thunder Clap: knives all round, slowing
   garrote: { name: 'Garrote', level: 6, rage: 10 }, // as Rend: her target bleeds
 } as const;
-/** Out of a fight the Rogue is stealthed: camps notice her only this close (a share of CAMP.aggro). */
-export const STEALTH = 0.5;
 export const NORMAL_SWING = 43;
 export const ABILITY_SCALE: Record<Style, number> = { shield: 1, two: 1.3, dual: 0.85 };
 /** The global cooldown: seconds after an instant ability before another. */

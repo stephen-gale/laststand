@@ -3,7 +3,7 @@
 import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, ATTACKERS, AWAKEN, CAMP, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
-  FRESH, QUEST, TWIN, MOUNT, PET, PET_FAMILIES, type PetFamily, STEALTH, ROGUE_IDS,
+  FRESH, QUEST, TWIN, MOUNT, PET, PET_FAMILIES, type PetFamily, ROGUE_IDS,
 } from './tuning';
 import type { Enemy, GameEvent, HitKind, Input, Pet, Player, Shot, Recent, State, Vec } from './types';
 import { DIFFICULTY, EASY, NORMAL, mobBase, MAX_LEVEL, QUESTS, SHRINE, XP, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
@@ -1137,7 +1137,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
     case 'spawn': if (e.t <= 0) { e.state = 'idle'; e.facing = face; } break; // (then waits: a camp, or a boss in his lair)
     case 'idle':
       // Waiting at camp until you come close, pacing about its spot (a boss waits still in his lair).
-      if (s.phase === 'fight' && dist < CAMP.aggro * (s.cls === 'rogue' ? STEALTH : 1) && !PASSIVE.includes(e.type)) { aggroCamp(s, e.camp, false); e.wander = undefined; break; } // (wild things that leave you be don't)
+      if (s.phase === 'fight' && dist < CAMP.aggro && !PASSIVE.includes(e.type)) { aggroCamp(s, e.camp, false); e.wander = undefined; break; } // (wild things that leave you be don't)
       if (e.camp === 0 || isBoss(e.type) || d.rooted) break; // (a tentacle stays where it reaches up)
       if (e.wander) {
         const g = sub(e.wander, e.pos), gl = len(g);
