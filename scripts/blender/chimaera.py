@@ -44,8 +44,8 @@ J = dict(
     hips=(0, 0.6, 1.55), mid=(0, 0.05, 1.62), chest=(0, -0.5, 1.72), front=(0, -0.8, 1.8),
     # the left neck (mirrored for the right): out of the chest's front corner, up and forward
     neck=[(0.12, -0.6, 1.8), (0.22, -0.88, 2.0), (0.28, -1.1, 2.1)],
-    head_dir=(0.05, -1, -0.2), head_len=0.62,
-    jaw=((0.285, -1.2, 2.0), (0.31, -1.7, 1.83)),
+    head_dir=(0.05, -1, -0.2), head_len=0.52,
+    jaw=((0.285, -1.2, 2.0), (0.305, -1.56, 1.76)),   # (gaping, as the old world's always are)
     tail=[(0, 0.6, 1.55), (0, 1.05, 1.42), (0, 1.5, 1.18), (0, 1.9, 0.9), (0, 2.25, 0.62), (0, 2.55, 0.42), (0, 2.8, 0.3)],
     # the legs hang under it, drawn up a little as it hovers
     back_leg=[(0.26, 0.55, 1.45), (0.34, 0.2, 1.12), (0.34, 0.47, 0.8), (0.34, 0.37, 0.58), (0.34, 0.22, 0.52)],
@@ -99,9 +99,10 @@ UP = HD.cross(V(1, 0, 0)).normalized()
 if UP.z < 0: UP = -UP
 SIDE = UP.cross(HD).normalized()
 if SIDE.x < 0: SIDE = -SIDE
-HEAD_R = [(-0.16, (0.1, 0.11)), (-0.04, (0.135, 0.14)), (0.12, (0.14, 0.135)), (0.3, (0.115, 0.1)), (0.5, (0.076, 0.08)),
-          (0.75, (0.064, 0.066)), (0.93, (0.058, 0.056)), (1.0, (0.045, 0.04)), (1.03, (0.025, 0.02))]
-HEAD_LIFT = [(-0.2, 0.0), (0.1, 0.03), (0.4, 0.015), (1.1, 0.0)]
+# A deep, high-browed skull tapering to a snout that hooks down at the tip, as the old world's chimaeras' do
+HEAD_R = [(-0.16, (0.1, 0.12)), (-0.04, (0.135, 0.16)), (0.12, (0.135, 0.152)), (0.3, (0.105, 0.11)), (0.5, (0.074, 0.084)),
+          (0.75, (0.06, 0.068)), (0.92, (0.05, 0.058)), (1.0, (0.038, 0.045)), (1.03, (0.018, 0.02))]
+HEAD_LIFT = [(-0.2, 0.0), (0.1, 0.045), (0.5, 0.02), (0.85, -0.012), (1.05, -0.065)]
 JAW_R = [(0.0, (0.085, 0.05)), (0.3, (0.075, 0.042)), (0.7, (0.058, 0.034)), (0.93, (0.045, 0.028)), (1.0, (0.025, 0.016))]
 NSQ, FLAT = 2.6, 0.3
 EYE_AT = 0.2   # fraction along the head
@@ -159,16 +160,21 @@ def head_parts():
     # the horns: one each side, off the top of the skull behind the eyes, long and ridged, swept back and up and
     # curling out at the tips (the chimaera's signature)
     for X in (1, -1):
-        root = hpt(-0.02) + SIDE * (X * 0.075) + UP * 0.1
-        tip = root - HD * 0.62 + UP * 0.5 + SIDE * (X * 0.2)
-        cone(sharp, root, tip, 0.05, ['head.L'], region=R_HORN, sides=7, n=8, bend=UP * 0.08 - HD * 0.12 + SIDE * X * -0.03)
-        # the ears: small, pointed, swept back under the horns
-        er = hpt(-0.06) + SIDE * (X * 0.115) + UP * 0.03
-        cone(sharp, er, er - HD * 0.2 + SIDE * X * 0.1 + UP * 0.03, 0.04, ['head.L'], region=R_HEAD, sides=5, n=4, flat=0.45,
-             up=tuple(SIDE * X))
+        root = hpt(0.0) + SIDE * (X * 0.07) + UP * 0.12
+        tip = root - HD * 0.5 + UP * 0.38 + SIDE * (X * 0.12)
+        cone(sharp, root, tip, 0.048, ['head.L'], region=R_HORN, sides=7, n=8, bend=UP * 0.22 + HD * 0.12 + SIDE * X * -0.03)
+        # the ears: big, pointed and flat, standing out sideways under the horns
+        er = hpt(-0.04) + SIDE * (X * 0.12) + UP * 0.05
+        cone(sharp, er, er - HD * 0.12 + SIDE * X * 0.3 + UP * 0.07, 0.065, ['head.L'], region=R_HEAD, sides=6, n=5, flat=0.35,
+             up=tuple(UP))
+        # the whiskers: a long thin feeler from each side of the snout, trailing down from the mouth
+        w0 = surf(0.9, math.pi * 0.5, X)
+        pts = [w0, w0 + HD * 0.08 - UP * 0.04 + SIDE * X * 0.07, w0 + HD * 0.12 - UP * 0.16 + SIDE * X * 0.15,
+               w0 + HD * 0.1 - UP * 0.3 + SIDE * X * 0.22]
+        loft(sharp, pts, [(0.012, 0.012), (0.009, 0.009), (0.007, 0.007), 0], R_TOOTH, ['head.L'], sides=5, cap1=False)
     # the cheek fringe: a few spiky locks of the mane flaring back from under the jaw's hinge
     for X in (1, -1):
-        for k, (dz, L) in enumerate(((0.0, 0.16), (-0.05, 0.2), (-0.1, 0.15))):
+        for k, (dz, L) in enumerate(((0.0, 0.16), (-0.05, 0.22), (-0.1, 0.2), (-0.15, 0.16))):
             r0 = hpt(0.05) + SIDE * (X * 0.11) + UP * (dz - 0.04)
             cone(sharp, r0, r0 - HD * L + SIDE * X * L * 0.5 + UP * (dz * 0.8), 0.035, ['head.L'], region=R_MANE, sides=5, n=4)
     for i, c in enumerate(sharp.cand):
@@ -274,12 +280,12 @@ PALETTES = {
     'chimaera': dict(mane=rgb(44, 46, 62), mane_d=rgb(12, 12, 20), mane_l=rgb(110, 118, 150),
                      hide=rgb(214, 104, 38), hide_d=rgb(120, 46, 20), hide_l=rgb(246, 160, 70),
                      fur=rgb(238, 220, 176), fur_d=rgb(170, 140, 100),
-                     head=rgb(196, 184, 160), head_d=rgb(110, 96, 82), head_l=rgb(236, 228, 208),
+                     head=rgb(196, 164, 112), head_d=rgb(102, 70, 44), head_l=rgb(232, 206, 150),
                      mem=rgb(240, 160, 56), mem_l=rgb(255, 214, 120), mem_d=rgb(176, 84, 30), vein=rgb(150, 66, 26),
                      edge=rgb(92, 26, 22), spar=rgb(170, 80, 34), spar_d=rgb(90, 36, 20),
                      tail=rgb(112, 40, 40), tail_d=rgb(50, 16, 20),
                      horn=rgb(232, 214, 170), horn_d=rgb(96, 70, 48), tooth=rgb(250, 244, 222),
-                     claw=rgb(40, 30, 28), claw_l=rgb(170, 150, 130), spike=rgb(70, 24, 26), mouth=rgb(96, 20, 26)),
+                     claw=rgb(40, 30, 28), claw_l=rgb(170, 150, 130), spike=rgb(70, 24, 26), mouth=rgb(118, 44, 52)),
     # Variant a, Feralas green (Prince Lakma's, the Kaldorei chimaerae): a teal mane, mint fur, green wings.
     'variant-a': dict(mane=rgb(30, 96, 96), mane_d=rgb(10, 36, 40), mane_l=rgb(90, 180, 170),
                       hide=rgb(70, 150, 90), hide_d=rgb(26, 70, 44), hide_l=rgb(140, 210, 140),
@@ -354,7 +360,7 @@ def paint(maps, PAL, face):
     #    the mouth's inside dark, deep sockets round the eyes, the nostrils' holes
     hd = mx(PAL['head'], PAL['head_l'], ss(0.4, 1.0, s) * 0.5 * ss(0.3, 0.7, round_))
     hd = mx(hd, PAL['head_d'], (1 - ss(0.0, 0.35, round_)) * (1 - ss(0.2, 0.6, s)) * 0.6)
-    hd = mx(hd, PAL['head_d'], (1 - ss(0.05, 0.3, round_)) * 0.35)   # (a darker stripe down the snout's top)
+    hd = mx(hd, PAL['head_d'], (1 - ss(0.05, 0.4, round_)) * 0.5)   # (a darker stripe down the snout's top)
     ridge = ss(0.8, 0.95, (s * 9) % 1.0) * (1 - ss(0.0, 0.2, round_)) * ss(0.3, 0.5, s)
     hd = mx(hd, PAL['head_d'], ridge * 0.35)
     is_up = (reg == R_HEAD)
@@ -560,7 +566,7 @@ obs = []
 for i, e in enumerate(eyes4):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=7, radius=1)
     o = bpy.context.active_object
-    o.scale = (0.022 * HS, 0.032 * HS, 0.02 * HS); o.location = e
+    o.scale = (0.026 * HS, 0.038 * HS, 0.022 * HS); o.location = e
     o.rotation_euler = (0, 0, (-1 if (i % 2 == 0) == (e.x > 0) else 1) * 0.3)
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     g = o.vertex_groups.new(name='head.L' if e.x > 0 else 'head.R'); g.add(list(range(len(o.data.vertices))), 1.0, 'REPLACE')
