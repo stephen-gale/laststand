@@ -424,7 +424,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // Crabs (scripts/blender/crab.py, a new body on Quaternius's spider rig): the pirate cove's Saltshell Crawler, as
   // the crawlers of Classic Westfall, Darkshore and Durotar. Tall on spindly legs, a big crusher claw and a long
   // cutter; the claws snap down together. Can't be interrupted.
-  crab: { hp: 190, radius: 0.5, speed: 3.5, windup: 0.9, active: 0.1, recover: 0.65, cooldown: 1.35, reach: 1.6, damage: 13, arc: 1.2, poise: true, knockScale: 0.6, spawn: 0.6, hurt: 0.25, clipAttack: 'Crab_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
+  crab: { hp: 190, radius: 0.55, speed: 3.5, windup: 0.9, active: 0.1, recover: 0.65, cooldown: 1.35, reach: 1.6, damage: 13, arc: 1.2, poise: true, knockScale: 0.6, spawn: 0.6, hurt: 0.25, clipAttack: 'Crab_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   // Silithids (scripts/blender/silithid.py on Quaternius's spider rig, silithid_wasp.py on his wasp rig): the desert's
   // Sandhive, as the hives of Classic Silithus, Tanaris and Un'Goro. Drones swarm in threes and fours (eight bladed legs,
   // quick, easily knocked about); a reaver leads the bigger swarms (great scythes raised, a slow, wide double cut that can't

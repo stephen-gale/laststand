@@ -55,12 +55,12 @@ def J(name):  # a bone's head in the world, rest pose (Z up, facing -Y; +X is it
 J0 = {b.name: J(b.name) for b in rig.data.bones}  # (as imported, before the legs are shrunk)
 
 # Each leg's chain shrunk toward the ground under its hip (uniformly: every bone keeps its direction, so the clips'
-# rotations pose it the same way, only smaller, the tip still on the ground). The walking legs keep most of their
-# reach (a crawler's legs are long and its knees rise above its shell); the claws' arms are drawn in.
+# rotations pose it the same way, only smaller, the tip still on the ground). Short, thick walking legs (Steve: chunky,
+# not a spider), the knees no higher than the shell; the claws' arms drawn in less, so the claws stay big.
 bpy.context.view_layer.objects.active = rig; rig.select_set(True)
 bpy.ops.object.mode_set(mode='EDIT')
 inv = rig.matrix_world.inverted()
-LEG_SCALE = {'MidFrontLeg': 0.74, 'MidBackLeg': 0.74, 'BackLeg': 0.72, 'FrontLeg': 0.72}
+LEG_SCALE = {'MidFrontLeg': 0.52, 'MidBackLeg': 0.5, 'BackLeg': 0.48, 'FrontLeg': 0.66}
 for leg, s in LEG_SCALE.items():
     for side in 'LR':
         chain = [rig.data.edit_bones[f'{leg}{n}.{side}'] for n in ('', '2', '3')]
@@ -299,11 +299,11 @@ def shell_w(t):  # (t from the back (0) to the front (1))
     return lerp_w(ABD, THX, t * 2) if t < 0.5 else lerp_w(THX, HEAD, (t - 0.5) * 2)
 
 # ---- The shell: small, wide and glossy, domed, wider at the front than the back, its front edge squared over the face ----
-CZ = 0.86
-sy = [0.74, 0.68, 0.52, 0.26, -0.02, -0.28, -0.46, -0.56, -0.62, -0.64]
-srx = [0.0, 0.4, 0.66, 0.84, 0.94, 0.96, 0.9, 0.78, 0.6, 0.0]
-sup = [0.0, 0.22, 0.38, 0.48, 0.52, 0.5, 0.42, 0.3, 0.16, 0.0]
-sdn = [0.0, 0.14, 0.2, 0.24, 0.24, 0.24, 0.22, 0.18, 0.12, 0.0]
+CZ = 0.56
+sy = [0.8, 0.74, 0.56, 0.28, -0.02, -0.3, -0.5, -0.6, -0.66, -0.68]
+srx = [0.0, 0.46, 0.76, 0.96, 1.06, 1.08, 1.02, 0.88, 0.68, 0.0]
+sup = [0.0, 0.26, 0.44, 0.56, 0.6, 0.58, 0.5, 0.36, 0.2, 0.0]
+sdn = [0.0, 0.16, 0.24, 0.28, 0.28, 0.28, 0.26, 0.2, 0.14, 0.0]
 szo = [0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.03, 0.04, 0.04, 0.04]
 sweep(body, S_SHELL, [V(0, y, CZ + z) for y, z in zip(sy, szo)], srx, sup, sdn, lambda t: shell_w(t), sides=16)
 # The belly under it, pale and flat.
@@ -314,7 +314,7 @@ for sx in (-1, 1):
     sweep(body, S_SHELL, [V(sx * 0.05, -0.53, CZ + 0.36), V(sx * 0.2, -0.5, CZ + 0.42), V(sx * 0.36, -0.42, CZ + 0.43), V(sx * 0.52, -0.32, CZ + 0.38)],
           [0.08, 0.1, 0.09, 0.05], [0.07, 0.09, 0.07, 0.03], [0.04] * 4, HEAD, sides=8, v0=0.85, v1=1.0)
     for k, (y, x) in enumerate(((-0.5, 0.74), (-0.36, 0.88), (-0.18, 0.95))):
-        spike(spk, V(sx * x, y, CZ + 0.04), V(sx * 1, -0.5 + k * 0.2, 0.25), 0.2 - k * 0.03, 0.06, lerp_w(THX, HEAD, 0.8 - k * 0.3), sides=8)
+        spike(spk, V(sx * x * 1.1, y, CZ + 0.04), V(sx * 1, -0.5 + k * 0.2, 0.25), 0.2 - k * 0.03, 0.06, lerp_w(THX, HEAD, 0.8 - k * 0.3), sides=8)
 
 # ---- The face: a pale lavender mouth below the shell's front edge (its bars painted on), and the eyestalks ----
 ball(body, S_FACE, V(0, -0.6, CZ + 0.0), (0.36, 0.13, 0.2), HEAD, rings=7, sides=12)
@@ -337,10 +337,10 @@ for li, (leg, fl, fr) in enumerate(LEGS):
         W1, W2, W3 = {b1: 1}, {b2: 1}, {b3: 1}
         # (each segment fattest in its middle, pinched at the joints: the crab's look; the upper segment flattened)
         pts = [root, root.lerp(knee, 0.5), knee, knee.lerp(ank, 0.5), ank, ank.lerp(tip, 0.45), ank.lerp(tip, 0.85), tip]
-        rad = [0.12, 0.16, 0.1, 0.135, 0.085, 0.095, 0.05, 0]
+        rad = [0.17, 0.21, 0.15, 0.18, 0.13, 0.13, 0.08, 0]
         wts = [W1, W1, lerp_w(W1, W2, 0.5), W2, lerp_w(W2, W3, 0.5), W3, W3, W3]
         sweep(limbs, S_LEG, pts, [r * 0.85 for r in rad], [r * 1.35 for r in rad], [r * 1.15 for r in rad], wts, sides=8)
-        for p, r, w in ((knee, 0.105, wts[2]), (ank, 0.09, wts[4])):
+        for p, r, w in ((knee, 0.15, wts[2]), (ank, 0.13, wts[4])):
             ball(knobs, S_JOINT, p, r, w, rings=5, sides=8)
 
 # ---- The claws: on the front legs (rigid with their bones: the clips' rotations lift and swing them). On its left
@@ -353,11 +353,11 @@ for side in 'LR':
     hip, knee, ank = J(b1), J(b2), J(b3)
     root = V(hip.x * 1.1, hip.y - 0.1, CZ - 0.04)
     W1, W2, W3 = {b1: 1}, {b2: 1}, {b3: 1}
-    ra = 0.19 if big else 0.13
+    ra = 0.22 if big else 0.16
     sweep(claws, S_CLAW, [root, root.lerp(knee, 0.5), knee], [ra * 0.8, ra, ra * 0.8], [ra, ra * 1.25, ra], [ra * 0.9, ra * 1.1, ra * 0.9],
           [W1, W1, lerp_w(W1, W2, 0.5)], sides=10, v0=0.0, v1=0.2)
     ball(knobs, S_JOINT, knee, ra * 0.9, lerp_w(W1, W2, 0.5), rings=7, sides=10)
-    rb = 0.22 if big else 0.14
+    rb = 0.26 if big else 0.18
     sweep(claws, S_CLAW, [knee, knee.lerp(ank, 0.5), ank], [rb * 0.8, rb, rb * 0.85], [rb * 0.9, rb * 1.2, rb], [rb * 0.8, rb * 1.1, rb * 0.9],
           [lerp_w(W1, W2, 0.5), W2, lerp_w(W2, W3, 0.5)], sides=10, v0=0.2, v1=0.4)
     ball(knobs, S_JOINT, ank, rb * 0.9, lerp_w(W2, W3, 0.5), rings=7, sides=10)
@@ -366,15 +366,15 @@ for side in 'LR':
     up = V(0, 0, 1)
     Uz = (up - hd * up.dot(hd)).normalized()
     if big:
-        hl, hrx, hup, hdn, HL = [-0.1, 0.12, 0.4, 0.68, 0.9, 1.0], [0.18, 0.3, 0.34, 0.34, 0.31, 0.24], [0.2, 0.36, 0.42, 0.42, 0.4, 0.33], [0.18, 0.32, 0.38, 0.38, 0.36, 0.3], 0.98
+        hl, hrx, hup, hdn, HL = [-0.1, 0.12, 0.4, 0.68, 0.9, 1.0], [0.2, 0.34, 0.4, 0.4, 0.36, 0.28], [0.22, 0.4, 0.48, 0.48, 0.45, 0.37], [0.2, 0.36, 0.42, 0.42, 0.4, 0.33], 0.98
     else:
-        hl, hrx, hup, hdn, HL = [-0.06, 0.12, 0.36, 0.58, 0.7], [0.13, 0.18, 0.2, 0.17, 0.13], [0.14, 0.22, 0.25, 0.22, 0.17], [0.13, 0.2, 0.22, 0.2, 0.15], 0.68
+        hl, hrx, hup, hdn, HL = [-0.06, 0.12, 0.36, 0.58, 0.7], [0.16, 0.22, 0.24, 0.21, 0.16], [0.17, 0.27, 0.3, 0.27, 0.21], [0.16, 0.24, 0.27, 0.24, 0.19], 0.68
     sweep(claws, S_CLAW, [ank + hd * t for t in hl], hrx, hup, hdn, W3, up=up, sides=14, v0=0.4, v1=1.0)
     # The fingers from the hand's end: the fixed one from its lower edge curling up, the movable one from its upper
     # edge curling down, the tips almost meeting (a gap between: the C).
     P1 = ank + hd * (HL - 0.04)
     if big: fl, fr0, gap, curl = 0.78, 0.19, 0.22, 0.26
-    else: fl, fr0, gap, curl = 0.9, 0.1, 0.1, 0.07
+    else: fl, fr0, gap, curl = 0.8, 0.13, 0.12, 0.08
     for k, sgn in enumerate((-1, 1)):  # (-1: the fixed finger below; +1: the movable one above)
         a = P1 + Uz * (sgn * gap)
         pts = []
