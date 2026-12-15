@@ -9,7 +9,7 @@ import { bothHands } from './ik';
 import { heightAt, setTerrain } from './terrain';
 import type { Weapon } from '../engine/tuning';
 import type { ShrineKind } from '../engine/talents';
-import { AWAKEN, ENEMIES, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS } from '../engine/tuning';
+import { AWAKEN, ENEMIES, RARE, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS } from '../engine/tuning';
 import { CELL, depthIn, dungeonAt, zone, type Cave, type DungeonKind } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
 import { QUESTS, con, type Con } from '../engine/talents';
@@ -68,6 +68,7 @@ export const LOOT_COLOURS: Record<Rarity, LootColours> = {
   poor: { beam: 0x9d9d9d, gem: 0xc8c8c8, head: 0xe0e0e0, trail: 0xb0b0b0 },
   green: { beam: 0x30ff50, gem: 0x8aff9a, head: 0xb0ffb8, trail: 0x40ff60 },
   blue: { beam: 0x2a7cff, gem: 0x9ac8ff, head: 0xb8d8ff, trail: 0x3a8cff },
+  epic: { beam: 0xb040ff, gem: 0xe0a8ff, head: 0xf0d0ff, trail: 0xb850ff }, // (an epic: a purple beam, as Diablo's legendaries)
 };
 
 /** The shrines' ring of runes on the ground (white, tinted per shrine): two circles with angular runes between. */
@@ -694,6 +695,7 @@ export class View {
 
   private addEnemy(e: Enemy): EnemyView {
     const fig = enemyFigure(e.type);
+    if (e.rare) fig.body.scale.multiplyScalar(RARE.size); // (a rare elite: drawn bigger)
     this.scene.add(fig.root);
     const d = ENEMIES[e.type];
     // The strike zone: a faint wedge showing where the hit will land, filling up as the wind-up runs.
@@ -1142,12 +1144,12 @@ export class View {
           this.fx.ding(at(p.pos.x, p.pos.z, 0), c);
           break;
         }
-        case 'drop': sfx.drop(); this.launch(e.id, e.from.x, e.from.z, e.pos.x, e.pos.z, e.item.rarity); break;
+        case 'drop': if (e.item.rarity === 'epic') sfx.epicDrop(); else sfx.drop(); this.launch(e.id, e.from.x, e.from.z, e.pos.x, e.pos.z, e.item.rarity); break;
         case 'pickup': {
           sfx.pickup(); buzz(15);
           const g = this.beams.get(e.id);
           if (g && s.phase === 'fight') { this.fx.sparksAt(g.position.clone().setY(0.6), new THREE.Vector3(0, 1, 0), 12, LOOT_COLOURS[e.item.rarity ?? 'green'].trail); this.scene.remove(g); this.beams.delete(e.id); }
-          this.fx.text(at(p.pos.x, p.pos.z, 1.6), e.item.name, e.item.rarity === 'blue' ? 'loot rare' : 'loot');
+          this.fx.text(at(p.pos.x, p.pos.z, 1.6), e.item.name, e.item.rarity === 'epic' ? 'loot epic' : e.item.rarity === 'blue' ? 'loot rare' : 'loot');
           break;
         }
         case 'questAccept': sfx.questAccept(); buzz(12); break;
@@ -1539,7 +1541,8 @@ export class View {
   private addBeam(id: number, x: number, z: number, rarity: Rarity = 'green') {
     const lc = LOOT_COLOURS[rarity];
     const g = new THREE.Group();
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 9, 16, 1, true), new THREE.ShaderMaterial({
+    const big = rarity === 'epic' ? 1.8 : 1; // (an epic's beam: wider and brighter, seen from right across the zone)
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.22 * big, 0.3 * big, 9, 16, 1, true), new THREE.ShaderMaterial({
       uniforms: { c: { value: new THREE.Color(lc.beam) }, t: { value: 0 } },
       vertexShader: 'varying float vY; void main() { vY = position.y / 9.0 + 0.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: 'uniform vec3 c; uniform float t; varying float vY; void main() { float a = pow(clamp(1.0 - vY, 0.0, 1.0), 1.6) * (0.75 + 0.25 * sin(t * 4.0)); gl_FragColor = vec4(c * a, a); }',
@@ -1551,6 +1554,7 @@ export class View {
     const pool = new THREE.Mesh(new THREE.CircleGeometry(0.7, 24), new THREE.MeshBasicMaterial({ color: lc.beam, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }));
     pool.rotation.x = -Math.PI / 2; pool.position.y = 0.03;
     g.add(beam, gem, pool);
+    if (big > 1) { beam.scale.y = 1.6; beam.position.y = 4.5 * 1.6; pool.scale.setScalar(1.8); gem.scale.setScalar(1.5); }
     g.position.set(x, 0, z);
     g.scale.set(1, 0.01, 1); // grows up out of the ground
     this.scene.add(g);
@@ -1562,7 +1566,7 @@ export class View {
   launch(id: number, fx: number, fz: number, tx: number, tz: number, rarity: Rarity = 'green') {
     const c = LOOT_COLOURS[rarity];
     const head = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: c.head, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-    head.scale.setScalar(rarity === 'blue' ? 1.7 : 1.3);
+    head.scale.setScalar(rarity === 'epic' ? 2.4 : rarity === 'blue' ? 1.7 : 1.3);
     this.scene.add(head);
     this.comets.push({ id, from: new THREE.Vector3(fx, 1, fz), to: new THREE.Vector3(tx, 0.3, tz), t: 0, head, c });
   }
@@ -1593,7 +1597,7 @@ export class View {
         this.fx.ring(c.to.clone().setY(0.05), 1.1, c.c.trail, 0.45, 0.2);
         this.fx.sparksAt(c.to.clone().setY(0.5), new THREE.Vector3(0, 1, 0), 14, c.c.gem);
         sfx.pickup();
-        if (s.loot.some(l => l.id === c.id) || s.phase !== 'fight') this.addBeam(c.id, c.to.x, c.to.z, c.c === LOOT_COLOURS.blue ? 'blue' : 'green');
+        if (s.loot.some(l => l.id === c.id) || s.phase !== 'fight') this.addBeam(c.id, c.to.x, c.to.z, (Object.keys(LOOT_COLOURS) as Rarity[]).find(k => LOOT_COLOURS[k] === c.c) ?? 'green');
       }
     }
     this.comets = this.comets.filter(c => c.t < 1);

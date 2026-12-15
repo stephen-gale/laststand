@@ -171,7 +171,7 @@ export function lookOf(it: Item): { key: string; scale: number; tint: number } {
   const w = it.weapon ?? 'sword';
   const looks = (it.kind === 'shield' ? SHIELDS : it.kind === 'two' ? (TWO[w] ?? TWO.sword!) : it.kind === 'ranged' ? (RANGED[w] ?? RANGED.bow!) : (ONE[w] ?? ONE.sword!))[b];
   const [key, scale] = looks[Math.abs(it.id) % looks.length];
-  return { key, scale: scale * GROWTH[b] * (it.rarity === 'blue' && b >= 4 ? RARE_SIZE : 1), tint: it.kind === 'ranged' ? WOOD[b] : METAL[b] };
+  return { key, scale: scale * GROWTH[b] * ((it.rarity === 'blue' || it.rarity === 'epic') && b >= 4 ? RARE_SIZE : 1), tint: it.kind === 'ranged' ? WOOD[b] : METAL[b] };
 }
 
 /** Hang an item's model where the knight's own piece of that kind sits (`ref`: his sword, off-hand sword, two-handed
@@ -317,7 +317,7 @@ function dressMage(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
     if (o.userData.look === key) continue;
     o.userData.look = key;
     o.userData.scale0 ??= o.scale.clone();
-    o.scale.copy(o.userData.scale0 as THREE.Vector3).multiplyScalar(GROWTH[b] * (r?.rarity === 'blue' && b >= 4 ? RARE_SIZE : 1));
+    o.scale.copy(o.userData.scale0 as THREE.Vector3).multiplyScalar(GROWTH[b] * ((r?.rarity === 'blue' || r?.rarity === 'epic') && b >= 4 ? RARE_SIZE : 1));
     o.traverse(x => {
       const m = x as THREE.Mesh;
       if (!m.isMesh) return;

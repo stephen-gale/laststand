@@ -1100,6 +1100,36 @@ Items saved before plate keep their slot (the old weapon slot is the main hand),
 get their class's base. Items from the brief spell of direct stats (9 December) turn back into attributes (Damage →
 Strength, Health, Armour, Damage reduction and Block → Stamina, Crit and Attack speed → Agility, Regen → Spirit).
 
+## Epic sets (the BiS hunt)
+Steve, 2026-12-15: each class has **one epic (purple) set**, the best there is, **one piece of each kind it wears**
+(`EPIC_SETS` in `loot.ts`), something to hunt for at the top. Blues stay as they are.
+
+| Class | Set | Pieces |
+|---|---|---|
+| Warrior | Battlegear of the Ashen Crown | helm, pauldrons, breastplate, gauntlets, legplates, sabatons, Kingsbane (sword), Bulwark (shield), Doomhammer (two-handed) |
+| Hunter | Stormrunner's Harness | mask, spaulders, tunic, grips, leggings, treads, Thunderstring (bow), quiver |
+| Mage | Regalia of the Starweaver | circlet, mantle, robe, gloves, leggings, slippers, Astralis (staff), Heart of the Starweaver (orb) |
+| Rogue | Shadowveil Garb | hood, shoulderpads, jerkin, gloves, breeches, boots, Nightsting (dagger) |
+
+- Item level **30**, fixed stats: **2×** a green's points (`EPIC.budget`), 60% your main attribute and 40% Stamina; the
+  level's armour or weapon rating.
+- **Only at level 30** (Diablo III-style, Steve): **any kill** has a **0.4%** chance (`EPIC.kill`), a **rare elite 10%**
+  (`EPIC.rare`), and a quest **offered at level 30** has a **5%** chance (`EPIC.quest`) that one of its three rewards is the
+  piece, shown on its card from the start. About 150 kills and 8 quests an hour make that roughly **one piece an hour**,
+  a full set in about 8 to 10 hours at 30.
+- **Never twice:** a piece you hold (worn, in the bag or picked up this run; or lying on the ground, or on a quest's
+  card) is out of the pool, as the first set's pieces are (`epicsLeft`, `heldBracket`: an epic counts as a class above
+  every other). Sold, it goes back in the pool.
+- It drops like any other item but with a **purple beam** (wider, taller), a big purple comet, its name in purple, a
+  banner ("[name] · Epic!"), the golden flash and a sound of its own (`sfx.epicDrop`).
+
+## Rare elites
+Steve, 2026-12-15: a camp waking has a **5%** chance (`RARE.chance`) that one of its mobs (not a boss or his guards, nor a
+beast that leaves you be) is a **rare elite**: a name of its own ("Gorefang", "Old Vicejaw"…), **1 level** above the rest,
+**3×** the health and **1.35×** the blows, drawn **1.2×** bigger, with a **silver** winged frame on its portrait (as WoW's
+rares; bosses' are gold). A banner says one is near. It **always drops a blue**, and at level 30 has a **10%** chance of an
+epic piece (25× a common mob's).
+
 ## Gear you can see
 Each armour piece worn shows on the warrior in its class's colours: the knight's own plate with its metal recoloured
 (Recruit's worn rust-brown iron, Iron dull iron, Steel bright steel, Knight's blued steel, Reinforced blackened steel,

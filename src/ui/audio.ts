@@ -229,6 +229,13 @@ export const sfx = {
   zap() { burst('highpass', 3000, 6000, 0.12, 0.35, 2); tone('square', 1200, 300, 0.08, 0.05); },
   shrine() { [523, 659, 784, 1047].forEach((f, k) => tone('sine', f, f, 0.6, 0.12, k * 0.07)); burst('bandpass', 800, 3000, 0.6, 0.2, 2); },
   drop() { tone('sine', 880, 1320, 0.25, 0.12); tone('triangle', 1320, 1760, 0.3, 0.08, 0.08); },
+  /** An epic (the BiS set) dropping: a deep boom, then a rising chord ringing out over a shimmer. (A placeholder: the
+   *  sound overhaul swaps a recording in under this name.) */
+  epicDrop() {
+    burst('lowpass', 400, 50, 1.2, 0.7); tone('sine', 65, 45, 1.2, 0.3);
+    [392, 494, 587, 784, 988, 1175].forEach((f, k) => { tone('triangle', f, f, 1.6 - k * 0.1, 0.09, 0.15 + k * 0.09); tone('sine', f * 2, f * 2, 1.0, 0.025, 0.15 + k * 0.09); });
+    burst('highpass', 5000, 9000, 1.8, 0.06, 0.8);
+  },
   /** Picking up an item: leather and a jingle, and a little chime. */
   pickup() { play('leather', 1.4); play('coins', 0.3, { delay: 0.04 }); tone('triangle', 990, 1320, 0.15, 0.06, 0.06); },
   blast() { play('stone', 1.2, { rate: 0.8, wet: 0.3 }); burst('lowpass', 900, 60, 0.6, 0.35); },

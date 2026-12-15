@@ -3,11 +3,11 @@
 import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, ATTACKERS, AWAKEN, CAMP, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
-  FRESH, QUEST, CHAIN, DISCOVER, TWIN, MOUNT, PET, PET_FAMILIES, type PetFamily, STEALTH, ROGUE_IDS,
+  FRESH, QUEST, CHAIN, DISCOVER, RARE, TWIN, MOUNT, PET, PET_FAMILIES, type PetFamily, STEALTH, ROGUE_IDS,
 } from './tuning';
 import type { Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, Shot, Recent, State, Vec } from './types';
 import { DIFFICULTY, EASY, NORMAL, mobBase, MAX_LEVEL, QUESTS, SHRINE, XP, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
-import { LOOT, type Item, bracketOf, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
+import { LOOT, EPIC, epicItem, epicsLeft, heldBracket, type Item, type ItemKind, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
 import { along, route } from './nav';
 import { GIVER_SPOTS, inTown } from './town';
 import { BIOME_LABEL } from './names';
@@ -118,7 +118,24 @@ function rollRewards(s: State): Item[] {
     }
     s.nextId++; out.push(item);
   }
+  // At level 30 (EPIC): now and then one of them is a piece of your epic set you don't hold (shown from the start).
+  let e: number; [e, s.seed] = rand(s.seed);
+  const left = s.level >= EPIC.level ? epicsLeft(s.cls ?? 'knight', s.have, epicsOut(s)) : [];
+  if (left.length && e < EPIC.quest) { let k: number; [k, s.seed] = rand(s.seed); out[0] = epicItem(s.cls ?? 'knight', left[Math.floor(k * left.length)], s.nextId++); }
   return out;
+}
+
+/** The epic pieces already about: lying on the ground or on offer as a quest's reward (so none comes twice). */
+const epicsOut = (s: State): ItemKind[] => [...s.loot.map(l => l.item), ...s.givers.flatMap(g => g.status === 'turned' ? [] : g.rewards ?? [])].filter(i => i.rarity === 'epic').map(i => i.kind);
+
+/** A kill at level 30: a chance (EPIC.kill, or EPIC.rare from a rare elite) of a piece of your epic set you don't hold. */
+function rollEpic(s: State, at: Vec, ev: GameEvent[], chance: number) {
+  if (s.level < EPIC.level) return;
+  const left = epicsLeft(s.cls ?? 'knight', s.have, epicsOut(s));
+  let r: number; [r, s.seed] = rand(s.seed);
+  if (!left.length || r >= chance) return;
+  [r, s.seed] = rand(s.seed);
+  dropItem(s, at, ev, 0, true, false, epicItem(s.cls ?? 'knight', left[Math.floor(r * left.length)], s.nextId++));
 }
 
 /** An ordinary quest's XP (`base` of it: QUEST.xp for a whole one) at the quests' level just now. */
@@ -268,7 +285,7 @@ function updateLoot(s: State, ev: GameEvent[], all = false) {
     if (l.reward !== undefined) l.reward -= TICK;
     if (!all && len(sub(l.pos, s.player.pos)) > LOOT.reach && !(l.reward !== undefined && l.reward <= 0)) return true;
     s.found.push(l.item);
-    if (usable(s.cls ?? 'knight', l.item)) s.have[l.item.kind] = Math.max(s.have[l.item.kind] ?? -1, bracketOf(l.item.level));
+    if (usable(s.cls ?? 'knight', l.item)) s.have[l.item.kind] = Math.max(s.have[l.item.kind] ?? -1, heldBracket(l.item));
     ev.push({ type: 'pickup', id: l.id, item: l.item });
     return false;
   });
@@ -1048,6 +1065,8 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     e.hp = 0; e.state = 'dead'; e.t = 0; e.token = false;
     e.knock = { x: e.knock.x * 1.6, z: e.knock.z * 1.6 };
     ev.push({ type: 'kill', id: e.id, pos: { ...e.pos } });
+    if (e.rare) dropItem(s, e.pos, ev, 1, true); // (a rare elite: always a blue)
+    rollEpic(s, e.pos, ev, e.rare ? EPIC.rare : EPIC.kill);
     s.kills++;
     s.killsBy[e.type] = (s.killsBy[e.type] ?? 0) + 1;
     if (s.buff) s.buff.kills--; // a shrine's buff wears off after so many kills
@@ -1295,7 +1314,7 @@ function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
   if (pet && !shot) {
     const f = PET_FAMILIES[pet.family], to = sub(pet.pos, e.pos);
     if (len(to) > d.reach + f.radius || Math.abs(wrap(angleOf(to) - e.facing)) > d.arc / 2) return;
-    const dmg = Math.max(1, Math.round(d.damage * mobScale(e.level).damage * takenFrom(e.level, s.level) * defence(s, e.level) * f.taken));
+    const dmg = Math.max(1, Math.round(d.damage * mobScale(e.level).damage * (e.rare ? RARE.damage : 1) * takenFrom(e.level, s.level) * defence(s, e.level) * f.taken));
     pet.hp -= dmg; pet.calm = 0;
     ev.push({ type: 'petHurt', damage: dmg, by: e.id });
     if (pet.hp <= 0) petDown(s, pet, ev);
@@ -1304,13 +1323,13 @@ function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
   if (shot) {
     // Shoot where you are now (it's up to you to block, parry or step aside).
     e.bolting = false;
-    fire(s, { kind: shot.shot, mine: false, owner: e.id, from: e.pos, dir: norm(sub(p.pos, e.pos)), speed: shot.speed, damage: d.damage * mobScale(e.level).damage * takenFrom(e.level, s.level) }, ev);
+    fire(s, { kind: shot.shot, mine: false, owner: e.id, from: e.pos, dir: norm(sub(p.pos, e.pos)), speed: shot.speed, damage: d.damage * mobScale(e.level).damage * (e.rare ? RARE.damage : 1) * takenFrom(e.level, s.level) }, ev);
     return;
   }
   const to = sub(p.pos, e.pos), dist = len(to);
   if (dist > d.reach + PLAYER.radius || Math.abs(wrap(angleOf(to) - e.facing)) > d.arc / 2) return;
   if (p.action.kind === 'charge' || p.invuln > 0) return;
-  const m = mods(s), hit = d.damage * mobScale(e.level).damage * takenFrom(e.level, s.level) * defence(s, e.level); // (harder from higher-level mobs; armour and damage reduction take some off)
+  const m = mods(s), hit = d.damage * mobScale(e.level).damage * (e.rare ? RARE.damage : 1) * takenFrom(e.level, s.level) * defence(s, e.level); // (harder from higher-level mobs; armour and damage reduction take some off)
   // Your hit table: dodge, parry, block (with a shield), or it lands. A parry knocks it off balance for a moment.
   const how = defend(s, true);
   if (how === 'dodge') { ev.push({ type: 'dodge', id: e.id }); return; }
@@ -1408,6 +1427,16 @@ function updateCamps(s: State, ev: GameEvent[]) {
           hp, maxHp: hp, state: lying && RISEN.includes(type) ? 'lying' : 'idle', t: 0, cd: 0.5 + r * 0.5, token: false, orbit: r < 0.5 ? -1 : 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
         // (No spawning in: the camp wakes out of sight, so they're simply standing there when you come into view.)
       });
+      // Now and then one of them is a rare elite (RARE): never at a boss's lair, nor a beast that leaves you be.
+      let rr: number; [rr, s.seed] = rand(s.seed);
+      const can = s.enemies.filter(e => e.camp === c.id && !isBoss(e.type) && !PASSIVE.includes(e.type));
+      if (!def.boss && can.length && rr < RARE.chance) {
+        let a: number, n: number; [a, s.seed] = rand(s.seed); [n, s.seed] = rand(s.seed);
+        const e = can[Math.floor(a * can.length)];
+        e.rare = RARE.names[Math.floor(n * RARE.names.length)]; e.level += RARE.levels;
+        e.hp = e.maxHp = Math.round(ENEMIES[e.type].hp * mobScale(e.level).hp * RARE.hp);
+        ev.push({ type: 'rare', id: e.id, name: e.rare });
+      }
       c.status = 'awake';
       ev.push({ type: 'campWoke', id: c.id });
     } else if (c.status === 'awake') {

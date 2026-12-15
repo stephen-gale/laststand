@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { giverAt, mobAvoid, townOf, newGame, objective, objectives, questDef, setStyle, step } from './sim';
 import { route } from './nav';
 import { type QuestId, ARCHER_TALENTS, MAGE_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, SHRINE, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
-import { BRACKETS_OF, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, stylesOf, usable, type Item } from './loot';
+import { BRACKETS_OF, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, stylesOf, usable, type Item } from './loot';
 import { CHUNKS, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneSeed, type ZoneKind } from './world';
 import { SIDE_OUT, inTown } from './town';
 import { PLACE_NAMES } from './names';
 import { MARK_NAMES } from './landmarks';
-import { HEARTH, PASSIVE, QUEST, CHAIN, DISCOVER, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, TICK, WANDER, WEAPON_TYPES, type AbilityId, type EnemyType } from './tuning';
+import { HEARTH, PASSIVE, QUEST, CHAIN, DISCOVER, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, TICK, WANDER, WEAPON_TYPES, type AbilityId, type EnemyType } from './tuning';
 import type { Enemy, GameEvent, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -571,6 +571,45 @@ describe('a run', () => {
     expect(found && found.type === 'discover' && found.name).toBe(MARK_NAMES[m.kind]);
     expect(found && found.type === 'discover' && found.xp).toBeGreaterThan(0);
     expect(run(r.s, 32).events.some(e => e.type === 'discover' && e.name === (found as { name: string }).name)).toBe(false);
+  });
+
+  it('epic set pieces drop only at level 30, from kills (likelier from a rare elite, which always drops a blue) and quests, never one you hold', () => {
+    const at30 = (have = {}) => { const s = newGame(7, zoneSeed(7, 'town'), { level: 30, xp: 0, cls: 'knight', have }); there(s); s.enemies = []; return s; };
+    expect(EPIC_SETS.knight.pieces.head).toBeDefined();
+    // A rare elite at 1 hp: a blue always, an epic EPIC.rare of the time.
+    let epics = 0, blues = 0;
+    for (let seed = 1; seed <= 50; seed++) {
+      const s = at30(); s.seed = seed;
+      s.enemies = [{ id: 900, type: 'goblin', camp: 5, home: { ...s.player.pos }, pos: { x: s.player.pos.x, z: s.player.pos.z - 1.2 }, knock: { x: 0, z: 0 }, facing: 0, hp: 1, maxHp: 50, state: 'chase', t: 0, cd: 99, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, level: 30, rare: 'Gorefang' }];
+      const r = run(s, 40, { strike: true }), drops = r.events.filter(e => e.type === 'drop').map(e => (e as { item: Item }).item);
+      if (!r.events.some(e => e.type === 'kill')) continue;
+      blues += drops.filter(i => i.rarity === 'blue').length; epics += drops.filter(i => i.rarity === 'epic').length;
+    }
+    expect(blues).toBeGreaterThan(40); expect(epics).toBeGreaterThan(0); expect(epics).toBeLessThan(20);
+    // Holding every piece: none drops.
+    const all = Object.fromEntries(Object.keys(EPIC_SETS.knight.pieces).map(k => [k, EPIC.bracket]));
+    expect(epicsLeft('knight', all)).toEqual([]);
+    // Below level 30: no quest offers one; at 30 some do, and never two of the same piece at once.
+    const lowQ = newGame(7, zoneSeed(7, 'town'), { level: 29, xp: 0 });
+    expect(lowQ.givers.flatMap(g => g.rewards!).some(i => i.rarity === 'epic')).toBe(false);
+    let offered = 0;
+    for (let seed = 1; seed <= 30; seed++) { const g = newGame(seed, zoneSeed(seed, 'town'), { level: 30, xp: 0 }).givers.flatMap(g => g.rewards!).filter(i => i.rarity === 'epic'); offered += g.length; expect(new Set(g.map(i => i.kind)).size).toBe(g.length); }
+    expect(offered).toBeGreaterThan(0);
+    const piece = epicItem('mage', 'chest', 1);
+    expect(piece.rarity).toBe('epic'); expect(piece.level).toBe(30); expect(piece.stats.int).toBeGreaterThan(0); expect(usable('mage', piece)).toBe(true);
+  });
+
+  it('a rare elite now and then among a camp waking: its own name, tougher', () => {
+    let found = 0;
+    for (let seed = 1; seed <= 60 && !found; seed++) {
+      const s = newGame(seed, zoneSeed(seed, 'moonwood'), { level: 12, xp: 0 });
+      for (const c of zone(s.worldSeed).camps.slice(0, 40)) {
+        const t = structuredClone(s); t.player.pos = { x: c.x, z: c.z + 30 };
+        const r = run(t, 2), rare = r.events.find(e => e.type === 'rare');
+        if (rare && rare.type === 'rare') { const e = r.s.enemies.find(x => x.id === rare.id)!; expect(RARE.names).toContain(e.rare); expect(e.maxHp).toBeGreaterThan(ENEMIES[e.type].hp * 2); found++; break; }
+      }
+    }
+    expect(found).toBe(1);
   });
 
   it('three givers each offer a quest of their own; one is taken by speaking to them from close by, and any number can be on at once', () => {
