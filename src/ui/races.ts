@@ -1,9 +1,9 @@
 // The playable races: what a character looks like (their own model per class, scripts/blender/race.py), picked when
 // the character is made and kept with them (Profile.race). Looks only, for now: a race changes no number.
 import type { ClassId } from '../engine/loot';
-export type RaceId = 'human' | 'dwarf' | 'nightelf' | 'deathless' | 'orc' | 'troll' | 'gnome';
-export const RACES: readonly RaceId[] = ['human', 'dwarf', 'nightelf', 'deathless', 'orc', 'troll', 'gnome'];
-export const RACE_NAMES: Record<RaceId, string> = { human: 'Human', dwarf: 'Dwarf', nightelf: 'Nightwood Elf', deathless: 'Deathless', orc: 'Orc', troll: 'Troll', gnome: 'Gnome' };
+export type RaceId = 'human' | 'dwarf' | 'nightelf' | 'deathless' | 'orc' | 'troll' | 'gnome' | 'tauren';
+export const RACES: readonly RaceId[] = ['human', 'dwarf', 'nightelf', 'deathless', 'orc', 'troll', 'gnome', 'tauren'];
+export const RACE_NAMES: Record<RaceId, string> = { human: 'Human', dwarf: 'Dwarf', nightelf: 'Nightwood Elf', deathless: 'Deathless', orc: 'Orc', troll: 'Troll', gnome: 'Gnome', tauren: 'Oxkin' };
 export const RACE_BLURB: Record<RaceId, string> = {
   human: 'Steady and stubborn, from the city.',
   dwarf: 'Short, broad and bearded, from the mountain halls.',
@@ -12,19 +12,20 @@ export const RACE_BLURB: Record<RaceId, string> = {
   orc: 'Green-skinned, tusked and broad, born to the war-drum.',
   troll: 'Tall, blue-skinned and tusked, a crest of red hair, from the jungle isles.',
   gnome: 'Small and clever, big-eared and bright-haired, from the tinkers\' halls.',
+  tauren: 'Huge, horned and hoofed, calm as the plains they roam.',
 };
 /** A stored race, or Human for characters made before races (or anything unknown). */
 export const raceOf = (p: { race?: string | null }): RaceId => (RACES as readonly string[]).includes(p.race ?? '') ? p.race as RaceId : 'human';
 /** Which races can be each class, as in vanilla WoW (Steve, 2026-12-15): Hunters only dwarves, elves, orcs and trolls,
- *  Mages only humans, the Deathless, trolls and gnomes; orcs are Warriors, Hunters, Rogues, Warlocks or Shamans. Only new characters are held to it: those made before keep their race. */
+ *  Mages only humans, the Deathless, trolls and gnomes; orcs are Warriors, Hunters, Rogues, Warlocks or Shamans; the Oxkin (id `tauren`) Warriors, Hunters, Shamans or Druids. Only new characters are held to it: those made before keep their race. */
 export const RACES_FOR: Record<ClassId, readonly RaceId[]> = {
-  knight: ['human', 'dwarf', 'nightelf', 'deathless', 'orc', 'troll', 'gnome'],
-  archer: ['dwarf', 'nightelf', 'orc', 'troll'],
+  knight: ['human', 'dwarf', 'nightelf', 'deathless', 'orc', 'troll', 'gnome', 'tauren'],
+  archer: ['dwarf', 'nightelf', 'orc', 'troll', 'tauren'],
   mage: ['human', 'deathless', 'troll', 'gnome'],
   rogue: ['human', 'dwarf', 'nightelf', 'deathless', 'orc', 'troll', 'gnome'],
   priest: ['human', 'dwarf', 'nightelf', 'deathless', 'troll'],
   warlock: ['human', 'deathless', 'orc', 'gnome'],
   paladin: ['human', 'dwarf'],
-  shaman: ['orc', 'troll'], // (the cattle-folk too, once they're playable)
-  druid: ['nightelf'],
+  shaman: ['orc', 'troll', 'tauren'],
+  druid: ['nightelf', 'tauren'],
 };

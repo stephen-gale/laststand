@@ -23,6 +23,9 @@
 import bpy, bmesh, math, sys, os
 import numpy as np
 from mathutils import Vector, Matrix
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gnollkit as K
+import taurenhead
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 ADV, OUT = args[0], args[1]
@@ -350,71 +353,11 @@ for n in mat.node_tree.nodes:
 img.pack()
 
 HB = {'head': 1.0}
-# ---- The head: a loft of rings along his facing (-Y), from the back of the skull to the muzzle's broad end ----
+# ---- The head, face, horns and ears: the tauren's own bull head (scripts/blender/taurenhead.py, shared with the
+# playable cattle-folk) ----
 H0 = V(0, -0.15, 1.43)  # (well forward of the hump, so the face stands clear of the shoulders)
-RINGS = [(-0.17, 0.04, 0.1, 0.1), (-0.12, 0.05, 0.2, 0.19), (-0.03, 0.06, 0.235, 0.21), (0.05, 0.05, 0.23, 0.2),
-         (0.11, 0.0, 0.2, 0.175), (0.17, -0.05, 0.185, 0.155), (0.22, -0.09, 0.18, 0.145), (0.26, -0.115, 0.175, 0.135),
-         (0.29, -0.13, 0.165, 0.12), (0.31, -0.135, 0.14, 0.1)]
-TIP = 0.32
-head = Part('Tauren_Head')
-NS = 14
-hv, hf = [], []
-def hu(f): return min(1, max(0, (f + 0.2) / (TIP + 0.2)))
-hv.append(H0 + V(0, 0.22, 0.04))
-for f, z, rx, rz in RINGS:
-    for k in range(NS):
-        a = 2 * math.pi * k / NS
-        zz = math.sin(a) * rz * (0.8 if math.sin(a) < 0 else 1.0)
-        top = math.sin(a) > 0.5
-        xx = math.cos(a) * rx * (0.92 if top and f > 0.1 else 1.0) * (1.08 if math.sin(a) < -0.3 and f > 0.1 else 1.0)
-        hv.append(H0 + V(xx, -f, z + zz))
-hv.append(H0 + V(0, -TIP, -0.13)); tip = len(hv) - 1
-rid = lambda i, k: 1 + i * NS + k % NS
-fu = []
-U = lambda i: hu(RINGS[i][0])
-for k in range(NS):
-    v0, v1 = k / NS, (k + 1) / NS
-    hf.append((0, rid(0, k + 1), rid(0, k))); fu.append([swatch_uv(S_HEAD, 0, (v0 + v1) / 2), swatch_uv(S_HEAD, U(0), v1), swatch_uv(S_HEAD, U(0), v0)])
-    for i in range(len(RINGS) - 1):
-        hf.append((rid(i, k), rid(i, k + 1), rid(i + 1, k + 1), rid(i + 1, k)))
-        fu.append([swatch_uv(S_HEAD, U(i), v0), swatch_uv(S_HEAD, U(i), v1), swatch_uv(S_HEAD, U(i + 1), v1), swatch_uv(S_HEAD, U(i + 1), v0)])
-    n = len(RINGS) - 1
-    hf.append((rid(n, k), rid(n, k + 1), tip)); fu.append([swatch_uv(S_HEAD, U(n), v0), swatch_uv(S_HEAD, U(n), v1), swatch_uv(S_HEAD, 1, (v0 + v1) / 2)])
-head.add(hv, hf, fu, HB)
-head.build(smooth=True)
-
-face = Part('Tauren_Face')
-# The nose: a broad dark pad across the muzzle's end, two big nostrils, and a heavy brass ring through it.
-disc(face, S_NOSE, H0 + V(0, -TIP - 0.005, -0.135), V(0, -1, 0.1), V(0, 0, 1), 0.16, 0.105, 0.05, HB)
-for s in (1, -1): ball(face, S_NOSE, tuple(H0 + V(s * 0.07, -TIP - 0.03, -0.14)), (0.03, 0.014, 0.03), HB, rings=3, sides=6)
-ring_pts = [tuple(H0 + V(0.075 * math.sin(a), -TIP - 0.05 - 0.02 * math.cos(a), -0.21 + 0.075 * math.cos(a))) for a in np.linspace(0, 2 * math.pi, 13)]
-tube(face, S_BRASS, ring_pts, [0.016] * 13, HB, sides=5)
-# Small amber eyes ringed in black paint, set well apart under a heavy brow.
-for s in (1, -1):
-    ec = H0 + V(s * 0.15, -0.115, 0.075)
-    ball(face, S_EYE, tuple(ec), 0.042, HB, rings=5, sides=10, front=(s * 0.45, -1, 0.1))
-    tube(face, S_EAR, [tuple(ec + V(-s * 0.08, -0.03, 0.06)), tuple(ec + V(0, -0.03, 0.075)), tuple(ec + V(s * 0.08, 0.02, 0.055))], [0.04, 0.05, 0.035], HB, sides=6)
-# The lower jaw, a little open under the muzzle.
-tube(face, S_EAR, [tuple(H0 + V(0, -0.02, -0.12)), tuple(H0 + V(0, -0.14, -0.2)), tuple(H0 + V(0, -0.23, -0.23)), tuple(H0 + V(0, -0.28, -0.22))],
-     [0.15, 0.13, 0.1, 0.0], HB, sides=10)
-face.build()
-
-# The horns: thick, pale, out to the sides from the top of the skull, then sweeping forward and up (the tauren's
-# signature), a dark base bound with a leather wrap.
-horns = Part('Tauren_Horns')
-for s in (1, -1):
-    p = H0 + V(s * 0.17, 0.0, 0.17)
-    pts = [p, p + V(s * 0.12, 0.01, 0.03), p + V(s * 0.25, -0.02, 0.06), p + V(s * 0.35, -0.1, 0.12), p + V(s * 0.38, -0.2, 0.22), p + V(s * 0.36, -0.26, 0.3)]
-    tube(horns, S_HORN, [tuple(x) for x in pts], [0.075, 0.068, 0.056, 0.042, 0.024, 0.0], HB, sides=8)
-    tube(horns, S_LEATH, [tuple(p + V(s * 0.03, 0, 0.005)), tuple(p + V(s * 0.08, 0.005, 0.02))], [0.085, 0.082], HB, sides=8)
-horns.build()
-
-# Ears: broad and droopy, out to the sides under the horns.
-ears = Part('Tauren_Ears_L')
-EC = H0 + V(0.2, -0.07, 0.0)
-blade_geo(ears, S_EAR, tuple(EC), V(1, -0.3, -0.35), V(0, -1, 0.1), 0.28, 0.16, t=0.05, bones=HB, bend=V(0, 0.0, -0.05),
-          profile=(0.7, 1.0, 0.9, 0.55, 0.0))
-ears.build(); ears.build(mirror=True)
+K.rig = rig
+taurenhead.build(H0, dict(head=S_HEAD, nose=S_NOSE, eye=S_EYE, horn=S_HORN, fur=S_EAR, wrap=S_LEATH, brass=S_BRASS, hair=S_HAIR), material=mat)
 
 # ---- The hair: a mop of black hair on the crown falling beside the face, dreadlocks down the back of the neck to the
 # hump, and a beard in two braids bound in gold ----

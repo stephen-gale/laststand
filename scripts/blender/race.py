@@ -17,7 +17,7 @@
 # nothing here is armour.
 #
 #   pip install bpy   (Python 3.11; Blender 5.0 as a module)
-#   python scripts/blender/race.py <KayKit Adventurers dir> <out dir> <dwarf|nightelf|deathless|orc|troll|gnome> [Knight Rogue Rogue_Hooded Mage]
+#   python scripts/blender/race.py <KayKit Adventurers dir> <out dir> <dwarf|nightelf|deathless|orc|troll|gnome|tauren> [Knight Rogue Rogue_Hooded Mage]
 #
 # Writes <out>/<name>_<race>/<name>_<race>.glb (lower case, e.g. knight_dwarf) for each, with every clip
 # (scripts/build-models.mjs keeps the game's), and a .blend beside it. scripts/blender/render.py renders them.
@@ -28,6 +28,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gnollkit as K
 import orchead
 import trollhead
+import taurenhead
 from gnollkit import V, rgb, ss, mix, tube, ball, blade_geo
 from body import slim_body, BODY
 from head import ground_head, HEAD
@@ -81,6 +82,21 @@ RACES = {
         skin=(rgb(170, 110, 92), rgb(255, 222, 204)),      # rosy, pale
         hair=(rgb(150, 30, 90), rgb(255, 130, 200)),        # bright pink
         brass=(rgb(110, 70, 26), rgb(240, 196, 100)),
+        glow=None,
+    ),
+    'tauren': dict(                                          # (the cattle-folk; their name is Steve's to pick)
+        leg=1.0,
+        body=dict(BODY, torso=(1.08, 1.04), limbs=1.0, hands=1.1),          # (not slimmed: the biggest of the brutes)
+        body_f=dict(BODY, torso=(0.9, 0.92), limbs=0.88, hands=1.0),
+        grow=dict(lowerarm=1.25, upperarm=1.15, hand=1.25), grow_f=dict(lowerarm=1.1, upperarm=1.05, hand=1.1),
+        hunch=dict(spine=10, chest=10, head=-20), hunch_f=dict(spine=5, chest=5, head=-10),
+        own_head=('tauren', 1.3),
+        helm=(1.0, 0.12, -0.06),
+        skin=(rgb(60, 34, 20), rgb(184, 132, 86)),         # brown fur, as Mulgore's
+        skin_m=rgb(132, 82, 48),
+        hair=(rgb(30, 18, 12), rgb(84, 56, 36)),            # dark brown
+        brass=(rgb(110, 70, 20), rgb(255, 228, 140)),
+        eye=(rgb(255, 196, 60), rgb(120, 60, 6)),
         glow=None,
     ),
     'troll': dict(
@@ -181,9 +197,21 @@ def paint(R):
             col = mix(SD, SM, ss(0.05, 0.5, v)); col = mix(col, SL, ss(0.6, 0.95, v) * 0.35)
             col = col * (1 - 0.25 * ss(0.7, 0.85, u) * ss(0.45, 0.55, v) * (1 - ss(0.62, 0.7, v)))
             return col * mot(0.05)
+        if R['own_head'][0] == 'tauren':
+            # The bull head's loft: u from the back of the skull (0) to the nose (1), v round it (0.25 the top, 0.75
+            # under the jaw). Fur lit along the top, a pale cream muzzle; a dark nose pad, ivory horns, leather wraps.
+            CREAM = rgb(236, 214, 176)
+            def head_fn(u, v):
+                top = 1 - ss(0.1, 0.5, np.abs(v - 0.25) * 2 * (v < 0.6) + (v >= 0.6))
+                col = mix(SD, SM, top) * mot(0.05)
+                return mix(col, CREAM, ss(0.72, 0.86, u) * 0.85)
+            K.paint(S_GUM, lambda u, v: mix(rgb(70, 40, 20), rgb(150, 96, 50), ss(0, 0.75, v)) * mot(0.06))
         K.paint(S_OWN, head_fn)
         K.paint(S_BONE, lambda u, v: mix(SD, SM, ss(0, 0.7, v)) * mot(0.04) + (SL - SM)[None, None] * 0.25 * ss(0.85, 1, v))  # (an own head's nose)
-        K.paint(S_EAR, lambda u, v: mix(SD * 0.7, SM * 0.85, ss(0, 0.8, v)))
+        if R['own_head'][0] == 'tauren':
+            K.paint(S_BONE, lambda u, v: mix(rgb(30, 24, 26), rgb(104, 88, 92), ss(0, 0.75, v)))  # (the nose pad, and the hooves)
+            K.paint(S_EAR, lambda u, v: mix(SD, SM, ss(0, 0.6, v)) * mot(0.04))                     # (fur)
+        if R['own_head'][0] != 'tauren': K.paint(S_EAR, lambda u, v: mix(SD * 0.7, SM * 0.85, ss(0, 0.8, v)))
         K.paint(S_TEETH, lambda u, v: mix(rgb(150, 130, 92), rgb(236, 224, 192), ss(0, 0.5, v)))  # (the tusks: ivory)
         HM = HD * 0.65 + HL * 0.35
         K.paint(S_HAIR, lambda u, v: mix(HD, HM, ss(0.05, 0.8, v)) * (1 - 0.35 * ss(0.4, 1, np.abs(u - 0.5) * 2))
@@ -306,7 +334,7 @@ def deathless_parts(rig, female):
 
 
 PARTS = {'dwarf': dwarf_parts, 'nightelf': nightelf_parts, 'deathless': deathless_parts, 'gnome': gnome_parts}
-OWN_HEADS = {'orc': orchead, 'troll': trollhead}
+OWN_HEADS = {'orc': orchead, 'troll': trollhead, 'tauren': taurenhead}
 
 
 def own_head(rig, head, R, female):
@@ -317,7 +345,13 @@ def own_head(rig, head, R, female):
     import bmesh
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.delete(bm, geom=list(bm.verts), context='VERTS'); bm.to_mesh(me); bm.free()
     sw = dict(head=S_OWN, skin=S_SKIN, eye=S_OWN_EYE, gum=S_GUM, tusk=S_TEETH, earin=S_EAR, hair=S_HAIR, band=S_BRASS, nose=S_BONE)
-    parts = OWN_HEADS[kind].build(bh(rig, 'head'), sw, female=female, k=k, prefix='Race')
+    if kind == 'tauren':
+        neck = bh(rig, 'head')
+        sw = dict(head=S_OWN, nose=S_BONE, eye=S_OWN_EYE, horn=S_TEETH, fur=S_EAR, wrap=S_GUM, brass=S_BRASS, hair=S_HAIR)
+        parts = taurenhead.build(neck + V(0, -0.15, 0.19), sw, female=female, k=k, neck=neck, prefix='Race', hair=True)
+        parts += hooves_and_tail(rig, female)
+    else:
+        parts = OWN_HEADS[kind].build(bh(rig, 'head'), sw, female=female, k=k, prefix='Race')
     bpy.ops.object.select_all(action='DESELECT')
     for o in parts:
         for m in list(o.modifiers): o.modifiers.remove(m)
@@ -336,6 +370,29 @@ def own_head(rig, head, R, female):
             mw, mi = o.matrix_world, o.matrix_world.inverted()
             for v in o.data.vertices: v.co = mi @ (neck + (mw @ v.co - neck) * s + V(0, -fwd, up))
             o.data.update()
+
+
+def hooves_and_tail(rig, female):
+    """The cattle-folk's cloven hooves (two broad toes of dark horn out of the front of each boot) and tufted tail.
+    Joined into the head's object with the head, each still skinned to its own bones."""
+    out = []
+    p = K.Part('Race_Hooves_L')
+    toe = bh(rig, 'toes.l'); ft = bh(rig, 'foot.l')
+    k = 0.85 if female else 1.0
+    for dx in (-0.045, 0.045):
+        ball(p, S_BONE, tuple(V(toe.x + dx * k, toe.y - 0.07, 0.055 * k)), (0.06 * k, 0.1 * k, 0.055 * k), {'toes.l': 1.0}, rings=5, sides=8)
+        tube(p, S_BONE, [tuple(V(toe.x + dx * k, toe.y - 0.12, 0.05 * k)), tuple(V(toe.x + dx * 1.1 * k, toe.y - 0.18 * k, 0.025)), tuple(V(toe.x + dx * 1.15 * k, toe.y - 0.21 * k, 0.0))],
+             [0.048 * k, 0.036 * k, 0.0], {'toes.l': 1.0}, sides=6)
+    out += [p.build(smooth=True), p.build(mirror=True, smooth=True)]
+    t = K.Part('Race_Tail')
+    hip = bh(rig, 'hips')
+    b0 = hip + V(0, 0.2, 0.1)
+    tube(t, S_EAR, [tuple(b0), tuple(b0 + V(0, 0.1, -0.1)), tuple(b0 + V(0, 0.13, -0.28)), tuple(b0 + V(0, 0.12, -0.42))], [0.04, 0.034, 0.028, 0.024], {'hips': 1.0}, sides=6)
+    for i in range(5):
+        a = 2 * math.pi * i / 5; o = V(math.cos(a) * 0.3, math.sin(a) * 0.3, -1)
+        blade_geo(t, S_HAIR, tuple(b0 + V(0, 0.12, -0.4)), o, V(math.cos(a + 1.5), math.sin(a + 1.5), 0), 0.15, 0.07, t=0.035, bones={'hips': 1.0}, bend=V(0, 0, 0))
+    out.append(t.build(smooth=True))
+    return out
 
 
 def grow_arms(skinned, g):
