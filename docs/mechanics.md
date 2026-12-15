@@ -977,13 +977,14 @@ Overpower and Thunder Clap). Toughness, Fleet Foot and Blood Craze are the same 
 - **Lethality** needs all 5 ranks of Malice, **Initiative** all 5 of Improved Cheap Shot.
 
 ## Gear
-The Warrior wears **plate**, the Hunter **leather** and the Mage **cloth**; each class can find the others' gear (a
-quarter of drops, an eighth each: the rest are made for your class), shown with a red ✕ in the bag and "Warrior only",
-"Hunter only" or "Mage only" on its card, but can't wear it. The Warrior's weapons are swords, axes, maces, polearms and
+The Warrior wears **plate**, the Hunter **leather** and the Mage **cloth**. **Every drop is made for your class**
+(2026-12-15: other classes' gear no longer drops; any already in a bag shows a red ✕ and "Warrior only", "Hunter only"
+or "Mage only" on its card, and can't be worn). **Drops fill in your set:** each kind of piece you don't yet hold (worn
+or in the bag, or picked up this run) in the class of the item dropping is **3×** as likely, so a tier's pieces come
+in before the next tier's (`LOOT.missing`, `haveOf`). The Warrior's weapons are swords, axes, maces, polearms and
 shields; the Hunter's bows, crossbows and quivers; the Mage's staves, wands and off-hand orbs. The Rogue shares the
 Hunter's leather and the Warrior's one-handed swords and maces, and has daggers of her own (a card names every class that can use it: "Warrior or
-Rogue only"); her own drops are leather, daggers and one-handed blades, and the others' finds are drawn as before (she isn't
-among them). Leather's classes:
+Rogue only"); her drops are leather, daggers and one-handed blades. Leather's classes:
 Scout's, Hide, Tanned, Ranger's, Hardened, Stalker's (as plate's, every five levels). Cloth's, after WoW's cloths:
 
 | Cloth class | Item levels |
