@@ -132,6 +132,7 @@ the band's bottom up to five above it.
   | Worgen Claws | collect | 8 worgen claws | the haunted woods' Grimhowl worgen (rippers and nightcallers) | 55% | 260 |
   | Duskplume Feathers | collect | 8 Duskplume feathers | Moonwood's Duskplume Hippogryphs | 60% | 260 |
   | Striped Pelts | collect | 8 striped pelts | the jungle's Thornstripe Tigers | 60% | 260 |
+  | Silvermane Pelts | collect | 8 Silvermane pelts | the wild plains' highland Silvermane Wolves | 50% | 260 |
   | Gryphon Quills | collect | 6 gryphon quills | the wild plains' Wildcrest Gryphons | 60% | 260 |
   | Panther Pelts | collect | 8 panther pelts | the jungle's Duskclaw Panthers | 60% | 260 |
   | Grizzly Pelts | collect | 6 grizzly pelts | the snowfields' Highland Grizzlies | 60% | 260 |
@@ -255,6 +256,7 @@ the band's bottom up to five above it.
   | Wings over Moonwood | slay | slay 10 hippogryphs | Moonwood's Duskplume Hippogryphs | every kill | 200 |
   | Thin the Pride | slay | slay 10 lions | the wild plains' Sunhide lions and huntresses | every kill | 200 |
   | Tiger Hunt | slay | slay 10 tigers | the jungle's Thornstripe Tigers | every kill | 200 |
+  | Howls in the Hills | slay | slay 10 silvermanes | the wild plains' highland Silvermane Wolves | every kill | 200 |
   | Clipped Wings | slay | slay 8 gryphons | the wild plains' Wildcrest Gryphons | every kill | 200 |
   | Panther Hunt | slay | slay 10 panthers | the jungle's Duskclaw Panthers | every kill | 200 |
   | Bear Country | slay | slay 8 bears | the snowfields' Highland Grizzlies | every kill | 200 |
@@ -572,7 +574,7 @@ the band's bottom up to five above it.
 - **The wild plains** (open ground): bright grass under a high sun, ringed by oaks, birches and boulders, with the odd
   tree or boulder to walk round, bushes, flowers and grass. Wild animals, each in its own herd or pack: flocks of
   tallgrass striders (plainstriders; three at first, up to five further out; they leave you be till one is hit), bulls and sounders of ridgeback boars (three at first, up to five further out); prides of Sunhide lions (two huntresses at first, a maned lion leading three or four further out; 2026-12-14) (its stags and foxes are Moonwood's now, its wolves the red canyons'); war bands of centaurs (two at first, up
-  to four further out, a windseer or two and an ironhoof or two among the later ones); rogue harvest golems (2026-12-14, as Classic Westfall's): Haybound Threshers in twos and threes, a Scarewatch or two among the later ones; Wildcrest Gryphons (2026-12-14) in pairs and threes, as the Hinterlands' Razorbeaks, the ring of standing stones in the highlands theirs. Stormback Thunder Lizards (2026-12-14, as the thunder lizards of the Barrens and Durotar's Thunder Ridge) in twos, then threes further out. Highland Owlbeasts (2026-12-15, the Hinterlands' red-and-black owlbeasts) only up in the highlands: no lowland camp is theirs, and about a third of the highland camps are (one, then twos and threes). The grassy one of the two (the red canyons the rugged one): its quillbacks moved there. No lights at its ways in: open country.
+  to four further out, a windseer or two and an ironhoof or two among the later ones); rogue harvest golems (2026-12-14, as Classic Westfall's): Haybound Threshers in twos and threes, a Scarewatch or two among the later ones; Wildcrest Gryphons (2026-12-14) in pairs and threes, as the Hinterlands' Razorbeaks, the ring of standing stones in the highlands theirs. Silvermane Wolves (2026-12-15, the Hinterlands' wolves, parked here until that zone ships) in packs of three to six, only up in the highlands (boars, striders and lion prides keep to the lowland: half their highland camps become silvermane packs, the rest the highlands' other mobs). Stormback Thunder Lizards (2026-12-14, as the thunder lizards of the Barrens and Durotar's Thunder Ridge) in twos, then threes further out. Highland Owlbeasts (2026-12-15, the Hinterlands' red-and-black owlbeasts) only up in the highlands: no lowland camp is theirs, and about a third of the highland camps are (one, then twos and threes). The grassy one of the two (the red canyons the rugged one): its quillbacks moved there. No lights at its ways in: open country.
 - **The pirate cove** (open ground; Quaternius's Pirate Kit): pale sand under a bright tropical sun and a pale sea haze.
   **The sea** runs all along its north edge (a wavy shore 5–9 cells deep, the open sea drawn on to the horizon beyond)
   and reaches in as inlets and lagoons (about 50, 8–19 cells each, none within 18 m of the flight point; whatever they'd
@@ -1527,6 +1529,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Skeleton Warrior | 390 | 24 | 1.3 s | 5 | The crypt's heavy: a bigger skeleton in a horned helm, spiked pauldrons and a navy tabard, a leaping falchion chop. Can't be interrupted: block, parry or charge it |
 | Snowling | 60 | 5 | 0.65 s | 1 | The snowfields': a little yeti, in swarms, a bite. Hitting it interrupts it |
 | Canyon Wolf | 80 | 6 | 0.7 s | 2 | The red canyons': the timber wolf in light brown, very fast, in packs, a little tougher than the forest's. Hitting it interrupts it |
+| Silvermane Wolf | 90 | 7 | 0.7 s | 2 | The wild plains' highlands' (the Hinterlands' wolves, until that zone ships): the timber wolf in silver-white, very fast, in packs, a touch tougher than the canyons'. Hitting it interrupts it |
 | Frost Raider | 110 | 9 | 0.85 s | 2 | The snowfields': axe-men in war parties. Hitting it interrupts it |
 | Shadowmaw Worg | 200 | 13 | 0.75 s | 4 | The haunted woods' worgs, in packs of two to four: a wolf grown huge, a great black mane, long legs, jaws agape, pale glowing eyes; quick, a lunging bite. Hitting it interrupts it |
 | Grimhowl Ripper | 190 | 14 | 0.8 s | 4 | The haunted woods' worgen: hunched blue-slate wolf-men with a pale crest, huge clawed hands and a gold loincloth, in bands of two to five; a two-claw rake. Hitting it interrupts it |

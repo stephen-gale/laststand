@@ -187,7 +187,7 @@ const MODELS = {
     clips: ['Idle_Combat', 'Walking_D_Skeletons', '1H_Melee_Attack_Jump_Chop', 'Hit_A', 'Block_Hit', 'Death_C_Skeletons', 'Spawn_Ground_Skeletons', 'Skeletons_Inactive_Floor_Pose', 'Skeletons_Awaken_Floor', 'Taunt'],
   },
   // The wolves: Quaternius's wolf rebuilt WoW-style (hackles, claws, fangs; scripts/blender/wolf.py); the red canyons'
-  // Canyon Wolf is the same model in light brown (TINTS in src/ui/models.ts).
+  // Canyon Wolf is the same model in light brown, and the Silvermane Wolf in silver-white (TINTS in src/ui/models.ts).
   // The bear: a new smooth body grown on Quaternius's wolf rig, all its clips kept (scripts/blender/bear.py).
   // The haunted woods' worgs (a new smooth body on the wolf's rig, scripts/blender/worg.py) and worgen (a new smooth body
   // on KayKit's Barbarian rig, both roles from scripts/blender/worgen.py).
@@ -212,7 +212,7 @@ const MODELS = {
   lioness: { src: `${process.env.MOBS ?? 'mobs'}/lion/lioness.glb`, clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   tiger: { src: mob('bigcat'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['panther'] },
   bear: { src: mob('bear'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
-  wolf: { src: mob('wolf'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['wolf-canyon'] },
+  wolf: { src: mob('wolf'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['wolf-canyon', 'wolf-silvermane'] },
   // The cave's vermin.
   rat: { src: easy('Rat'), clips: ['Rat_Idle', 'Rat_Run', 'Rat_Attack', 'Rat_Jump', 'Rat_Death'] },
   // The swamp's creatures.
