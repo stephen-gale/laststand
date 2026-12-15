@@ -268,7 +268,7 @@ export const LOOT = {
  *  fill in what's missing. */
 export function haveOf(items: (Item | undefined)[], cls: ClassId): Partial<Record<ItemKind, number>> {
   const out: Partial<Record<ItemKind, number>> = {};
-  for (const it of items) if (it && usable(cls, it)) out[it.kind] = Math.max(out[it.kind] ?? -1, bracketOf(it.level));
+  for (const it of items) if (it && usable(cls, it)) out[it.kind] = Math.max(out[it.kind] ?? -1, heldBracket(it));
   return out;
 }
 /** How often each kind drops, by class (each class's own kinds). */
@@ -284,7 +284,40 @@ const DROPS: Record<ClassId, [ItemKind, number][]> = {
   druid: [['head', 1], ['shoulders', 1], ['chest', 1], ['hands', 1], ['legs', 1], ['feet', 1], ['one', 1.5], ['two', 1.5]],
 };
 
-export type Rarity = 'poor' | 'green' | 'blue';
+/** The epic Best-in-Slot sets (Steve, 2026-12-15): one named purple set a class, one piece of each kind it wears,
+ *  item level 30, fixed stats (the best there is). Diablo III-style, they drop only at level 30: any mob you kill
+ *  (`kill`), a rare elite (`rare`), or a quest offered at level 30 (`quest`: one of its three rewards is the piece);
+ *  a piece you hold (worn, in the bag or picked up this run) is out of the pool, so none drops twice. */
+export const EPIC = { level: 30, kill: 0.004, rare: 0.1, quest: 0.05, budget: 2, bracket: 6 };
+export const EPIC_SETS: Record<ClassId, { name: string; pieces: Partial<Record<ItemKind, { name: string; weapon?: WeaponType }>> }> = {
+  knight: { name: 'Battlegear of the Ashen Crown', pieces: { head: { name: 'Ashen Crown Greathelm' }, shoulders: { name: 'Ashen Crown Pauldrons' }, chest: { name: 'Ashen Crown Breastplate' }, hands: { name: 'Ashen Crown Gauntlets' }, legs: { name: 'Ashen Crown Legplates' }, feet: { name: 'Ashen Crown Sabatons' }, one: { name: 'Kingsbane, Blade of the Ashen Crown', weapon: 'sword' }, shield: { name: 'Bulwark of the Ashen Crown' }, two: { name: 'Doomhammer of the Ashen Crown', weapon: 'mace' } } },
+  archer: { name: "Stormrunner's Harness", pieces: { head: { name: "Stormrunner's Mask" }, shoulders: { name: "Stormrunner's Spaulders" }, chest: { name: "Stormrunner's Tunic" }, hands: { name: "Stormrunner's Grips" }, legs: { name: "Stormrunner's Leggings" }, feet: { name: "Stormrunner's Treads" }, ranged: { name: 'Thunderstring, Bow of the Stormrunner', weapon: 'bow' }, quiver: { name: "Stormrunner's Quiver" } } },
+  mage: { name: 'Regalia of the Starweaver', pieces: { head: { name: 'Starweaver Circlet' }, shoulders: { name: 'Starweaver Mantle' }, chest: { name: 'Starweaver Robe' }, hands: { name: 'Starweaver Gloves' }, legs: { name: 'Starweaver Leggings' }, feet: { name: 'Starweaver Slippers' }, ranged: { name: 'Astralis, Staff of the Starweaver', weapon: 'staff' }, orb: { name: 'Heart of the Starweaver' } } },
+  rogue: { name: 'Shadowveil Garb', pieces: { head: { name: 'Shadowveil Hood' }, shoulders: { name: 'Shadowveil Shoulderpads' }, chest: { name: 'Shadowveil Jerkin' }, hands: { name: 'Shadowveil Gloves' }, legs: { name: 'Shadowveil Breeches' }, feet: { name: 'Shadowveil Boots' }, one: { name: 'Nightsting, Fang of the Shadowveil', weapon: 'dagger' } } },
+  priest: { name: "Vestments of the Dawnchoir", pieces: { head: { name: "Dawnchoir Circlet" }, shoulders: { name: "Dawnchoir Mantle" }, chest: { name: "Dawnchoir Robe" }, hands: { name: "Dawnchoir Handwraps" }, legs: { name: "Dawnchoir Leggings" }, feet: { name: "Dawnchoir Sandals" }, ranged: { name: 'Lightbinder, Staff of the Dawnchoir', weapon: 'staff' }, orb: { name: 'Hymn of the Dawnchoir' } } },
+  warlock: { name: "Raiment of the Hollow Pact", pieces: { head: { name: "Hollow Pact Horns" }, shoulders: { name: "Hollow Pact Mantle" }, chest: { name: "Hollow Pact Robe" }, hands: { name: "Hollow Pact Gloves" }, legs: { name: "Hollow Pact Leggings" }, feet: { name: "Hollow Pact Slippers" }, ranged: { name: 'Soulwick, Staff of the Hollow Pact', weapon: 'staff' }, orb: { name: 'Bound Heart of the Hollow Pact' } } },
+  paladin: { name: "Battlegear of the Sunward Oath", pieces: { head: { name: "Sunward Oath Helm" }, shoulders: { name: "Sunward Oath Spaulders" }, chest: { name: "Sunward Oath Breastplate" }, hands: { name: "Sunward Oath Gauntlets" }, legs: { name: "Sunward Oath Legplates" }, feet: { name: "Sunward Oath Sabatons" }, one: { name: 'Dawnmaul, Hammer of the Sunward Oath', weapon: 'mace' }, shield: { name: 'Aegis of the Sunward Oath' }, two: { name: 'Lightforge, Greathammer of the Sunward Oath', weapon: 'mace' } } },
+  shaman: { name: "Earthcaller Regalia", pieces: { head: { name: "Earthcaller Headdress" }, shoulders: { name: "Earthcaller Pauldrons" }, chest: { name: "Earthcaller Hauberk" }, hands: { name: "Earthcaller Gauntlets" }, legs: { name: "Earthcaller Legguards" }, feet: { name: "Earthcaller Boots" }, ranged: { name: 'Stormroot, Staff of the Earthcaller', weapon: 'staff' }, orb: { name: 'Totem Heart of the Earthcaller' } } },
+  druid: { name: "Wildheart Harness", pieces: { head: { name: "Wildheart Cowl" }, shoulders: { name: "Wildheart Spaulders" }, chest: { name: "Wildheart Vest" }, hands: { name: "Wildheart Gloves" }, legs: { name: "Wildheart Kilt" }, feet: { name: "Wildheart Boots" }, one: { name: 'Thornclaw, Mace of the Wildheart', weapon: 'mace' }, two: { name: 'Moonbough, Greatmaul of the Wildheart', weapon: 'mace' } } },
+};
+/** The class (bracket) an item counts as when filling in sets: an epic its own, above every other. */
+export const heldBracket = (it: Item) => it.rarity === 'epic' ? EPIC.bracket : bracketOf(it.level);
+/** The epic pieces of a class's set still to find: those it doesn't hold (`have`: haveOf), less any in `skip`. */
+export const epicsLeft = (cls: ClassId, have: Partial<Record<ItemKind, number>> = {}, skip: ItemKind[] = []): ItemKind[] =>
+  (Object.keys(EPIC_SETS[cls].pieces) as ItemKind[]).filter(k => (have[k] ?? -1) < EPIC.bracket && !skip.includes(k));
+/** A piece of a class's epic set: item level 30, `EPIC.budget` × a green's points in its main attribute and Stamina
+ *  (60/40), a weapon's or armour's base of the level. */
+export function epicItem(cls: ClassId, kind: ItemKind, id: number): Item {
+  const p = EPIC_SETS[cls].pieces[kind]!, level = EPIC.level, material: ArmourType | undefined = ARMOUR_KINDS.includes(kind) ? ARMOUR_OF[cls] : undefined;
+  const points = Math.round(LOOT.budget(level) * (LOOT.weight[kind] ?? 1) * EPIC.budget), main = Math.round(points * 0.6);
+  const item: Item = { id, kind, name: p.name, level, rarity: 'epic', suffixes: [], stats: { [PRIMARY[cls]]: main, sta: points - main } };
+  if (p.weapon) { item.weapon = p.weapon; item.damage = ratingFor(level); }
+  if (material && material !== 'plate') item.material = material;
+  if (ARMOUR_SHARE[kind]) item.armour = armourFor(kind, level, material);
+  return item;
+}
+
+export type Rarity = 'poor' | 'green' | 'blue' | 'epic';
 export interface Item {
   id: number; kind: ItemKind; name: string; level: number; rarity?: Rarity;
   weapon?: WeaponType; // weapons: sword, axe, mace, spear, bow, crossbow, staff or wand
@@ -295,7 +328,7 @@ export interface Item {
   stats: Partial<Record<Stat, number>>; // attribute points, from the suffixes
 }
 /** Rarity colours, WoW-style: green uncommon, blue rare. */
-export const RARITY_COLOUR: Record<Rarity, number> = { poor: 0x9d9d9d, green: 0x1eff00, blue: 0x2a8cff };
+export const RARITY_COLOUR: Record<Rarity, number> = { poor: 0x9d9d9d, green: 0x1eff00, blue: 0x2a8cff, epic: 0xa335ee };
 /** What a new character starts with: a poor (grey) sword and shield (the Knight), bow (the Archer) or wand (the Mage). */
 export const starterGear = (cls: ClassId = 'knight'): Partial<Record<GearSlot, Item>> => cls === 'shaman' ? {
   ranged: { id: 2, kind: 'ranged', name: 'Gnarled Staff', level: 1, rarity: 'poor', weapon: 'staff', damage: ratingFor(1), suffixes: [], stats: {} },

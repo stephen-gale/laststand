@@ -21,6 +21,12 @@ export const QUEST = { supply: 0.9, easy: 0.5, xp: 260 }; // (xp: an ordinary qu
 export const CHAIN = { steps: 3, crumb: 0.35, rewards: 3 };
 /** Discovery XP (Steve, 2026-12-15): coming within `reach` m of a landmark's edge gives `xp` × a quest's XP and its name
  *  in a banner, once each visit (a zone's laid out afresh each flight, its landmarks with it). */
+/** Rare elites (Steve, 2026-12-15): a camp waking has `chance` of one of its mobs (not a boss or his guards, nor a
+ *  passive beast) being a rare: its own name, `levels` above the rest, `hp` × the health and `damage` × the blows,
+ *  drawn `size` × bigger, a silver winged frame; it always drops a blue, and at level 30 is likelier to drop an epic (EPIC.rare). */
+export const RARE = { chance: 0.05, levels: 1, hp: 3, damage: 1.35, size: 1.2,
+  names: ['Gorefang', 'Old Vicejaw', 'Ashmaw', 'Gnarlhide', 'Bloodscar', 'Thornclaw', 'Grimtusk', 'Mournhowl', 'Sludgeback', 'Ironjaw', 'Duskreaver', 'Rotbelly',
+    'Scarhide', 'Blackmaw', 'Stonegrip', 'Venomspite', 'Ragehorn', 'Hollowgaze', 'Frostmane', 'Cinderjaw', 'Mirescale', 'Bonegnaw', 'Skullsplitter', 'Nightfang'] };
 export const DISCOVER = { reach: 6, xp: 0.15 };
 
 /** How quest offers lean towards what you haven't done lately: a zone or quest's weight is 1 if it isn't among the

@@ -926,12 +926,13 @@ async function start() {
     if (k !== tgtKey) {
       tgtKey = k;
       tface.show(e.type, () => enemyFigure(e.type), idleClip(e.type));
-      tgtName.textContent = ENEMY_NAMES[e.type];
-      targetEl.classList.toggle('elite', e.camp === 0 || isBoss(e.type));
+      tgtName.textContent = e.rare ?? ENEMY_NAMES[e.type];
+      targetEl.classList.toggle('elite', e.camp === 0 || isBoss(e.type) || !!e.rare);
+      targetEl.classList.toggle('rare', !!e.rare); // (a rare elite: the wings in silver)
     }
     const c = con(e.level, state.level);
     tgtLvl.textContent = c === 'skull' ? '??' : String(e.level); tgtLvl.className = `con ${c}`;
-    tgtName.className = `${PASSIVE.includes(e.type) ? 'neutral' : `con ${c}`}${ENEMY_NAMES[e.type].length > 13 ? ' long' : ''}`; // (its name in its level's colour, as the level: white in range, green below, red above; yellow for those that leave you be, as WoW's)
+    tgtName.className = `${PASSIVE.includes(e.type) ? 'neutral' : `con ${c}`}${(e.rare ?? ENEMY_NAMES[e.type]).length > 13 ? ' long' : ''}`; // (its name in its level's colour, as the level: white in range, green below, red above; yellow for those that leave you be, as WoW's)
     tgtFill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`;
     tgtHp.textContent = `${Math.max(0, Math.ceil(e.hp))} / ${e.maxHp}`;
     // Its debuffs under its health, as over its bar (Rend, Sunder Armour; the Archer's Poison Sting, Hunter's Mark).
@@ -1072,6 +1073,8 @@ async function start() {
             // (All three handed in: the quests have moved on; the flight master knows where.)
             if (e.type === 'questsMoved') setTimeout(() => showBanner('New quests', `${BIOME_LABEL[e.to]} · fly there for +${e.xp} XP`), 2200);
             if (e.type === 'crumb') { setTimeout(() => showBanner(`Quests in the ${BIOME_LABEL[e.to]}`, `+${e.xp} XP · see the settlement's givers`), 2600); setTimeout(keepRun, 0); }
+            if (e.type === 'drop' && e.item.rarity === 'epic') { showBanner(`<span class="epic">${esc(e.item.name)}</span>`, 'Epic!'); document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding'); }
+            if (e.type === 'rare') showBanner(`<span class="silver">${esc(e.name)}</span>`, 'A rare elite is near');
             if (e.type === 'discover') { showBanner(`Discovered: ${e.name}`, `+${e.xp} XP`); sfx.learn(); setTimeout(keepRun, 0); }
             if (e.type === 'questAccept') { const q = questDef(state, e.id), g = state.givers[e.giver]; profile.recent = structuredClone(state.recent); saveProfile(profile); showBanner(q.name, `${askLine(q)} · ${BIOME_LABEL[g.where]}`); setTimeout(keepRun, 0); }
             if (e.type === 'questReady') { const q = questDef(state, e.id); showBanner(q.kind === 'boss' ? `${bossName(lastBoss)} slain!` : q.name, 'Objectives complete'); }

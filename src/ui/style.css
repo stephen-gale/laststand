@@ -50,6 +50,9 @@ body.menu #castbar { display: none; }
 #target.elite .pf { box-shadow: 0 0 0 2px #0a0809, 0 0 0 4px #e0b040, 0 0 10px #e0b04088; }
 #target.elite .pf::before, #target.elite .pf::after { content: ''; position: absolute; top: -7px; width: 16px; height: 26px; background: linear-gradient(#ffe08a, #a87410); clip-path: polygon(50% 0, 100% 30%, 70% 45%, 100% 70%, 50% 100%, 30% 60%, 0 40%); }
 #target.elite .pf::before { left: -9px; transform: scaleX(-1); } #target.elite .pf::after { right: -9px; }
+/* A rare elite's: the same wings in silver, as WoW's rares. */
+#target.rare .pf { box-shadow: 0 0 0 2px #0a0809, 0 0 0 4px #c8d0dc, 0 0 10px #c8d0dc88; }
+#target.rare .pf::before, #target.rare .pf::after { background: linear-gradient(#ffffff, #8a96a8); }
 #target .info { width: 100%; display: grid; gap: 2px; text-align: right; }
 #target .info > span.long { font-size: 10px; letter-spacing: 0; }
 #target .bar { position: relative; height: 14px; border-radius: 2px; background: #0d0b0c; border: 1px solid var(--bronze); box-shadow: 0 0 0 1px #000; overflow: hidden; }
@@ -478,12 +481,18 @@ body.ding::before { content: ''; position: fixed; inset: 0; pointer-events: none
 .runlevel small.low { color: #d8584a; font-weight: 700; } /* outlevelled: reduced XP */
 /* Blues (rare): WoW's rare blue, on names, icon frames, item cards and the pick-up text. */
 .blue { color: #3a9cff; }
+.epic { color: #b45cff; }
+.silver { color: #dfe6f0; }
 .poor { color: #9d9d9d; }
 .iicon.poor { border-color: #6a6a6a; }
 .itemcard.poor { border-color: #6a6a6a88; }
 .iicon.blue { border-color: #2a7cff; box-shadow: 0 0 0 1px #000, inset 0 0 14px #2a7cff44; }
 .itemcard.blue { border-color: #2a7cff88; }
+.itemcard.epic { border-color: #a335ee99; }
+.iicon.epic { border-color: #a335ee; box-shadow: 0 0 0 1px #000, inset 0 0 16px #a335ee55; }
+#questcard .rw:has(.iicon.epic) { box-shadow: 0 0 10px #a335ee88; }
 .pop.loot.rare { color: #5aaeff; font-size: 17px; }
+.pop.loot.epic { color: #c070ff; font-size: 19px; }
 /* Icons from game-icons.net: plain glyphs in the current colour. */
 .gi { fill: currentColor; }
 #overlay button .gi { width: 22px; height: 22px; vertical-align: -4px; margin-right: 8px; }

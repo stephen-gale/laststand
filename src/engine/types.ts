@@ -66,6 +66,7 @@ export interface Enemy {
   poison?: boolean; // its damage over time is Poison Sting's (shown so), not Rend's
   wander?: Vec; // waiting at camp: where it's pacing to
   bolting?: boolean; // this wind-up is for its bolt (EnemyDef.bolt), not a blow
+  rare?: string; // a rare elite (RARE): its own name; tougher, a silver frame, always a blue, likelier an epic
   onPet?: boolean; // the Hunter's pet bit it (Growl): it fights the pet till the pet falls
 }
 
@@ -170,6 +171,7 @@ export type GameEvent =
   | { type: 'hearthed'; from: Vec; to: Vec } // its cast done: back by the last flight master flown to (the tavern's door in the city)
   | { type: 'questsMoved'; to: ZoneKind; xp: number } // (xp: the breadcrumb's, paid on reaching it)
   | { type: 'crumb'; to: ZoneKind; xp: number } // the breadcrumb paid: you've reached the zone the quests moved to
+  | { type: 'rare'; id: number; name: string } // a rare elite among a camp waking
   | { type: 'discover'; name: string; xp: number; pos: Vec } // a landmark found (once a visit): its name and XP // the quest zone's three handed in: three new quests in another zone (ask the flight master)
   | { type: 'flew'; to: ZoneKind; name: string } // flown (or hearthed) to another zone: the view lays it out afresh
   | { type: 'awaken'; id: number } // a skeleton lying on the crypt floor starts to get up
