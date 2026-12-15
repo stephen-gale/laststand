@@ -3,11 +3,11 @@
 import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, ATTACKERS, AWAKEN, CAMP, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
-  FRESH, QUEST,
+  FRESH, QUEST, TWIN,
 } from './tuning';
 import type { Enemy, GameEvent, HitKind, Input, Player, Shot, Recent, State, Vec } from './types';
 import { DIFFICULTY, EASY, NORMAL, mobBase, MAX_LEVEL, QUESTS, SHRINE, XP, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
-import { LOOT, gearFxOf, kitOf, rollItem, stylesOf } from './loot';
+import { LOOT, gearFxOf, isRanged, kitOf, rollItem, stylesOf } from './loot';
 import { along, route } from './nav';
 import { GIVER_SPOTS, inTown } from './town';
 import { BIOME_LABEL } from './names';
@@ -329,7 +329,9 @@ export function inRangeFor(s: State, id: AbilityId): boolean {
   const p = s.player, m = mods(s);
   const near = (r: number, min = 0) => s.enemies.some(e => { const d = len(sub(e.pos, p.pos)); return targetable(e) && d <= r + ENEMIES[e.type].radius && d >= min; });
   if (id === 'trap') return true;
-  if (s.cls === 'archer') return near(RANGED.range);
+  if (id === 'nova') return near(ABILITIES.nova.radius); // (the Mage's: round her)
+  if (id === 'explosion') return near(ABILITIES.explosion.radius);
+  if (isRanged(s.cls)) return near(RANGED.range);
   if (id === 'charge') return near(CHARGE.range + (WEAPON_TYPES[m.weapon].reach ? 3 : 0), CHARGE.min);
   if (id === 'thunderclap') return near(ABILITIES.thunderclap.radius);
   return near(m.reach + PLAYER.radius + 0.5);
@@ -404,7 +406,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   p.gcd = Math.max(0, p.gcd - TICK); p.clapCd = Math.max(0, p.clapCd - TICK);
   const a = p.action;
   const busy = a.kind === 'charge' || a.kind === 'clap' || a.kind === 'ability';
-  const archer = s.cls === 'archer';
+  const archer = isRanged(s.cls); // (the Archer, or the Mage: the same rules from range)
 
   // The style button: on to the next fighting style you have the weapons (and the level) for, any time but mid-charge
   // or mid-ability. Its gear comes with it; the swing timers start afresh.
@@ -454,7 +456,12 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
     const id = want, cost = mm.cost(id);
     const fail = () => ev.push({ type: 'noRage', id });
     if (!mm.knows(id)) { /* not learned yet: the button isn't there */ }
-    else if (archer) archerAbility(s, p, id, tgt, aim, mm, attack, fail, ev);
+    else if (archer) {
+      // The Mage's spells run as their Archer twins (TWIN); the buttons hear back under the spell's own name.
+      const n0 = ev.length;
+      archerAbility(s, p, TWIN[id] ?? id, tgt, aim, mm, attack, fail, ev);
+      if (id !== (TWIN[id] ?? id)) for (let k = n0; k < ev.length; k++) { const e = ev[k]; if (e.type === 'ability') e.id = id; }
+    }
     else if (p.gcd > 0 || busy) { /* on the global cooldown */ }
     else if (id === 'heroic' || id === 'cleave') {
       // A blow of its own straight away, on the global cooldown (paid now; the swing timer carries on as it was).
@@ -517,7 +524,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   const inRange = (e: Enemy | undefined) => !!e && len(sub(e.pos, p.pos)) <= RANGED.range + ENEMIES[e.type].radius;
   if (archer && p.auto && tgt && (p.action.kind === 'none' || p.action.kind === 'recover') && inRange(tgt) && p.shotT <= 0) {
     p.shotT = mm.shotTime;
-    fire(s, { kind: 'arrow', mine: true, owner: 0, from: p.pos, dir: norm(sub(tgt.pos, p.pos)), speed: RANGED.arrow, damage: mm.shotDamage }, ev);
+    fire(s, { kind: boltOf(s), mine: true, owner: 0, from: p.pos, dir: norm(sub(tgt.pos, p.pos)), speed: RANGED.arrow, damage: mm.shotDamage }, ev);
     ev.push({ type: 'shoot' });
     if (!moving) p.facing = angleOf(sub(tgt.pos, p.pos));
   }
@@ -612,8 +619,16 @@ function archerAbility(s: State, p: Player, id: AbilityId, tgt: Enemy | undefine
   if (id === 'concussive' && p.chargeCd > 0) { fail(); return; } // (Concussive Shot, as Charge: a cooldown, and it gives Focus)
   if (p.rage < cost) { fail(); return; }
   if (id === 'trap') {
-    // Frost Trap: set at her feet (a fresh one replaces the last), waiting for the first enemy to come near.
+    // Frost Trap: set at her feet (a fresh one replaces the last), waiting for the first enemy to come near. (The
+    // Mage's Frost Nova: the same, sprung at once round her, if anything's in reach of it.)
     if (p.trapCd > 0) { fail(); return; }
+    if (s.cls === 'mage') {
+      if (!s.enemies.some(e => targetable(e) && len(sub(e.pos, p.pos)) <= ABILITIES.nova.radius + ENEMIES[e.type].radius)) { fail(); return; }
+      p.trapCd = ABILITIES.trap.cooldown; p.rage -= cost; p.gcd = GCD;
+      ev.push({ type: 'ability', id });
+      spring(s, p.pos, ABILITIES.nova.radius, ev);
+      return;
+    }
     s.trap = { ...p.pos }; p.trapCd = ABILITIES.trap.cooldown; p.rage -= cost; p.gcd = GCD;
     ev.push({ type: 'ability', id });
     return;
@@ -625,9 +640,26 @@ function archerAbility(s: State, p: Player, id: AbilityId, tgt: Enemy | undefine
   p.rage -= cost; p.gcd = GCD;
   if (id === 'concussive') { p.chargeCd = mm.concCd; addRage(s, -ABILITIES.concussive.rage); } // (gives Focus, as Charge gives rage)
   if (id === 'rapidfire') p.rapidT = 0;
+  if (id === 'multishot' && s.cls === 'mage') {
+    // Arcane Explosion: Multi-Shot's numbers, round her: the nearest enemies within its radius, each hit at once (it can
+    // be dodged, as an arrow can), as many as Multi-Shot's arrows.
+    const d = ABILITIES.multishot, r = ABILITIES.explosion.radius;
+    const hit = s.enemies.filter(o => targetable(o) && len(sub(o.pos, p.pos)) <= r + ENEMIES[o.type].radius)
+      .sort((a, b) => len(sub(a.pos, p.pos)) - len(sub(b.pos, p.pos))).slice(0, mm.multiTargets);
+    if (!hit.length) { fail(); return; }
+    p.rage -= cost; p.gcd = GCD;
+    attack(tgt && hit.includes(tgt) ? tgt : hit[0]);
+    ev.push({ type: 'ability', id }, { type: 'shock', pos: { ...p.pos }, radius: r });
+    for (const o of hit) {
+      aggroCamp(s, o.camp);
+      if (avoided(s, o, ev)) continue;
+      damageEnemy(s, o, mm.shotDamage * d.share, norm(sub(o.pos, p.pos)), RANGED.knock * 2, false, 'strike', o === hit[0] ? RANGED.hitstop * 2 : 0, ev, { crit: mm.shotCrit });
+    }
+    return;
+  }
   if (id === 'arcane' || id === 'multishot') {
     // Arcane Shot: one hard arrow. Multi-Shot: her target and the nearest others round it (Improved Multi-Shot: more).
-    const loose = (e: Enemy, damage: number) => fire(s, { kind: 'arrow', mine: true, owner: 0, from: p.pos, dir: norm(sub(e.pos, p.pos)), speed: RANGED.arrow * 1.2, damage, ability: id, target: e.id }, ev);
+    const loose = (e: Enemy, damage: number) => fire(s, { kind: boltOf(s), mine: true, owner: 0, from: p.pos, dir: norm(sub(e.pos, p.pos)), speed: RANGED.arrow * 1.2, damage, ability: id, target: e.id }, ev);
     if (id === 'arcane') loose(t, mm.shotDamage + mm.shotUnit * ABILITIES.arcane.bonus);
     else {
       const d = ABILITIES.multishot, near = s.enemies.filter(o => targetable(o) && o !== t && len(sub(o.pos, t.pos)) <= d.radius && inRange(o))
@@ -638,24 +670,34 @@ function archerAbility(s: State, p: Player, id: AbilityId, tgt: Enemy | undefine
     if (!len(p.vel)) p.facing = angleOf(sub(t.pos, p.pos));
     return;
   }
-  const shoot = (e: Enemy) => fire(s, { kind: 'arrow', mine: true, owner: 0, from: p.pos, dir: norm(sub(e.pos, p.pos)), speed: RANGED.arrow * 1.2, damage: 0, ability: id as Shot['ability'], target: e.id }, ev);
+  const shoot = (e: Enemy) => fire(s, { kind: boltOf(s), mine: true, owner: 0, from: p.pos, dir: norm(sub(e.pos, p.pos)), speed: RANGED.arrow * 1.2, damage: 0, ability: id as Shot['ability'], target: e.id }, ev);
   shoot(t);
   ev.push({ type: 'ability', id }, { type: 'shoot' });
   if (!len(p.vel)) p.facing = angleOf(sub(t.pos, p.pos));
 }
 
+/** What the player's shots are: the Archer's arrows, or the Mage's bolts (the same rules; drawn as her spells). */
+const boltOf = (s: State): Shot['kind'] => (s.cls === 'mage' ? 'spell' : 'arrow');
+
 /** Frost Trap: sprung by the first enemy fighting her (or not) to come within reach of it, slowing the attacks of all
  *  round it (as Thunder Clap does). */
 function updateTrap(s: State, ev: GameEvent[]) {
-  const t = s.trap, d = ABILITIES.trap, m = mods(s);
+  const t = s.trap, d = ABILITIES.trap;
   if (!t || !s.enemies.some(e => targetable(e) && len(sub(e.pos, t)) <= d.trigger + ENEMIES[e.type].radius)) return;
-  for (const e of s.enemies) if (targetable(e) && len(sub(e.pos, t)) <= d.radius + ENEMIES[e.type].radius) {
+  spring(s, t, d.radius, ev);
+  s.trap = null;
+}
+
+/** Frost Trap springing (or the Mage's Frost Nova): everything within `radius` of `t` slowed (Entrapment or Frostbite:
+ *  stunned a moment too), and Frost Ward's (Ice Barrier's) heal. */
+function spring(s: State, t: Vec, radius: number, ev: GameEvent[]) {
+  const d = ABILITIES.trap, m = mods(s);
+  for (const e of s.enemies) if (targetable(e) && len(sub(e.pos, t)) <= radius + ENEMIES[e.type].radius) {
     e.slow = d.slow; aggroCamp(s, e.camp);
     if (m.trapStun && !isBoss(e.type)) { e.state = 'stunned'; e.t = m.trapStun; e.token = false; } // (Entrapment)
   }
   if (m.trapHeal) s.player.hp = Math.min(s.player.maxHp, s.player.hp + s.player.maxHp * m.trapHeal); // (Frost Ward)
-  ev.push({ type: 'trap', pos: { ...t }, radius: d.radius });
-  s.trap = null;
+  ev.push({ type: 'trap', pos: { ...t }, radius });
 }
 
 /** An Archer's ability arrow landing (it can be dodged, as the Knight's blows can). */
@@ -709,7 +751,7 @@ function updateShots(s: State, ev: GameEvent[]) {
       for (const e of s.enemies) {
         if (gone || !targetable(e) || sh.hit.includes(e.id)) continue;
         if (len(sub(e.pos, sh.pos)) > ENEMIES[e.type].radius + SHOT.radius) continue;
-        if (sh.kind === 'arrow') {
+        if (sh.kind === 'arrow' || sh.kind === 'spell') {
           // The Archer's arrow: Auto Shot's like a swing (it can be dodged; it gives Focus), only the first enemy it meets;
           // an ability's (for its own target, if it has one) does what the ability does.
           if (sh.target !== undefined && sh.target !== e.id && s.enemies.some(o => o.id === sh.target && targetable(o))) continue;
@@ -911,7 +953,7 @@ function chargeImpact(s: State, p: Player, ev: GameEvent[]) {
  *  2), so it starts from nothing then. */
 function addRage(s: State, amount: number) {
   const m = mods(s);
-  if (!m.knows(s.cls === 'archer' ? 'arcane' : 'heroic')) { s.player.rage = 0; return; }
+  if (!m.knows(isRanged(s.cls) ? 'arcane' : 'heroic')) { s.player.rage = 0; return; }
   s.player.rage = Math.min(m.rageMax, s.player.rage + amount * m.rageGain);
 }
 

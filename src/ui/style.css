@@ -119,6 +119,7 @@ body.menu #face { display: none; }
 .rage { height: 6px; border-radius: 1px; background: #0d0b0c; border: 1px solid #4a2a22; overflow: hidden; }
 .rage i { display: block; height: 100%; width: 0; background: linear-gradient(#c8321e, #6a1008); transition: width .15s; }
 .rage.focus i { background: linear-gradient(#f0c040, #8a6010); } /* (the Archer's Focus: amber) */
+.rage.mana i { background: linear-gradient(#5aa8ff, #10388a); } /* (the Mage's Mana: blue, as WoW's) */
 .xp { height: 3px; border-radius: 1px; background: #0d0b0c; overflow: hidden; }
 .xp i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .3s; }
 /* Pause (and Stats on the home screen): a dark square with a bronze edge, top right. */
@@ -544,6 +545,7 @@ body.menu #guide { display: none; }
 
 /* New character: the two classes, side by side. */
 .classes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(340px, 92vw); }
+.classes .classpick:last-child:nth-child(odd) { grid-column: span 2; } /* (an odd one out: the whole row) */
 #overlay button.classpick { min-width: 0; min-height: 160px; display: grid; justify-items: center; align-content: center; gap: 6px; padding: 14px 8px; text-transform: none; letter-spacing: 0; }
 .classpick svg { width: 64px; height: 64px; fill: var(--gold); }
 .classpick b { font: 700 18px var(--title); letter-spacing: .1em; text-transform: uppercase; color: var(--text); }

@@ -27,8 +27,19 @@ ICONS = {
   'impMultishot': 'lorc/arrow-cluster', 'impConcussive': 'lorc/heavy-arrow', 'mortalShots': 'lorc/broadhead-arrow', 'entrapment': 'lorc/frozen-block',
   'impRapidFire': 'lorc/arrowed', 'huntersFury': 'lorc/bowman', 'frostWard': 'lorc/ice-shield', 'concussiveForce': 'lorc/arrow-dunk',
   'marksman': 'delapouite/bow-arrow', 'survivalist': 'delapouite/heart-wings', 'barrage': 'lorc/striking-arrows',
+  # The Mage's: staves and wands, orbs, and cloth
+  'ranged_staff': 'lorc/wizard-staff', 'ranged_wand': 'lorc/fairy-wand', 'orb': 'lorc/crystal-ball',
+  'c_head': 'lorc/pointy-hat', 'c_chest': 'lorc/robe', 'c_hands': 'delapouite/gloves', 'c_legs': 'lorc/trousers', 'c_feet': 'delapouite/sandal', 'c_shoulders': 'delapouite/cape',
+  # The Mage's spells (Classic WoW's)
+  'ab_fireball': 'lorc/fireball', 'ab_frostbolt': 'lorc/ice-bolt', 'ab_explosion': 'lorc/explosion-rays', 'ab_ignite': 'lorc/burning-dot',
+  'ab_firevuln': 'lorc/burning-embers', 'ab_wandspec': 'lorc/fairy-wand', 'ab_nova': 'lorc/snowflake-2', 'ab_pyroblast': 'lorc/burning-meteor', 'ab_fireblast': 'lorc/fire-wave',
+  # The Mage's talents
+  'criticalMass': 'lorc/sun-radiations', 'netherwind': 'lorc/magic-swirl', 'prismaticCloak': 'lorc/magic-shield', 'arcaneFocus': 'lorc/third-eye',
+  'impExplosion': 'lorc/star-swirl', 'impFrostbolt': 'lorc/frozen-arrow', 'iceShards': 'lorc/crystal-growth', 'frostbite': 'lorc/frozen-block',
+  'hotStreak': 'lorc/fire-ray', 'arcanePower': 'lorc/beams-aura', 'iceBarrier': 'lorc/ice-shield', 'piercingIce': 'lorc/ice-cube',
+  'firePower': 'lorc/flame-spin', 'arcaneFortitude': 'lorc/brain', 'combustion': 'lorc/fire-bomb',
   # The classes
-  'cls_knight': 'lorc/visored-helm', 'cls_archer': 'lorc/high-shot',
+  'cls_knight': 'lorc/visored-helm', 'cls_archer': 'lorc/high-shot', 'cls_mage': 'delapouite/wizard-face',
   # Abilities (the WoW-style kit)
   'heroic': 'lorc/sword-wound', 'cleaveAbility': 'lorc/axe-swing', 'rend': 'lorc/bleeding-wound', 'execute': 'lorc/decapitation',
   # Fighting styles (the style button)

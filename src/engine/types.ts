@@ -18,7 +18,7 @@ export type PlayerAction =
 
 /** Anything flying: archers' bolts, skeleton mages' fireballs, and shots parried back. */
 export interface Shot {
-  id: number; kind: 'spear' | 'bolt' | 'fireball' | 'waterbolt' | 'rock' | 'lightning' | 'axe' | 'hex' | 'shadow' | 'moonfire' | 'arrow'; // (arrow: the Archer's)
+  id: number; kind: 'spear' | 'bolt' | 'fireball' | 'waterbolt' | 'rock' | 'lightning' | 'axe' | 'hex' | 'shadow' | 'moonfire' | 'arrow' | 'spell'; // (arrow: the Archer's; spell: the Mage's bolts, the same rules)
   through?: boolean; // (Piercing Shots: an Auto Shot arrow that's hit one enemy, going on into another)
   ability?: 'arcane' | 'concussive' | 'multishot' | 'sting' | 'mark' | 'rapidfire' | 'killshot'; // an Archer's ability's arrow (else Auto Shot)
   target?: number; // (Multi-Shot's: the enemy it's for, so it passes others by)
@@ -84,7 +84,7 @@ export interface State {
   level: number; xp: number; xpRun: number; difficulty: number; rageAbility: RageAbility; talents: Talents; gear: Effects; fx: Effects; kills: number;
   /** What's worn (armour, and each fighting style's weapons) and the style in use: switch any time. */
   kit: Kit; style: Style;
-  cls: ClassId; // the class: the Knight, or the Archer (Auto Shot from range)
+  cls: ClassId; // the class: the Knight, the Archer (Auto Shot from range) or the Mage (Shoot from range, the Archer's twin)
   trap?: Vec | null; // the Archer's Frost Trap, set and waiting
   killsBy: Partial<Record<EnemyType, number>>; // this run's kills by type
   givers: Giver[]; // the town's three quest givers and their quests (how many of its items or kills you have)

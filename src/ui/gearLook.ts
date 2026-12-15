@@ -20,11 +20,15 @@ const PART: Record<string, GearSlot | ['shoulders' | 'legs', 'hands' | 'feet', n
   Rogue_Head_Hooded: 'head', Rogue_Body: 'chest', Rogue_Cape: 'chest',
   Rogue_ArmLeft: ['shoulders', 'hands', 0.62], Rogue_ArmRight: ['shoulders', 'hands', 0.62],
   Rogue_LegLeft: ['legs', 'feet', 0.45], Rogue_LegRight: ['legs', 'feet', 0.45],
+  // The Mage: her hat is the helm, her robe the chest (and her cape, in its trim).
+  Mage_Hat: 'head', Mage_Body: 'chest', Mage_Cape: 'chest',
+  Mage_ArmLeft: ['shoulders', 'hands', 0.62], Mage_ArmRight: ['shoulders', 'hands', 0.62],
+  Mage_LegLeft: ['legs', 'feet', 0.45], Mage_LegRight: ['legs', 'feet', 0.45],
 };
-const textures: Partial<Record<'armour' | 'leather', THREE.Texture[]>> = {};
-/** Plate's six classes (on the Knight: armour_N, scripts/make-armour.py) or leather's (on the Rogue: leather_N,
- *  scripts/make-leather.py). */
-function armourTextures(kind: 'armour' | 'leather' = 'armour'): THREE.Texture[] {
+const textures: Partial<Record<'armour' | 'leather' | 'cloth', THREE.Texture[]>> = {};
+/** Plate's six classes (on the Knight: armour_N, scripts/make-armour.py), leather's (on the Rogue: leather_N,
+ *  scripts/make-leather.py) or cloth's (on the Mage: cloth_N, scripts/make-cloth.py). */
+function armourTextures(kind: 'armour' | 'leather' | 'cloth' = 'armour'): THREE.Texture[] {
   if (textures[kind]) return textures[kind];
   const loader = new THREE.TextureLoader();
   return (textures[kind] = Array.from({ length: 6 }, (_, i) => {
@@ -186,6 +190,7 @@ function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | und
 /** Dress the knight (or the Archer) in what's worn, holding the weapons of `style`. */
 export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: Style) {
   if (f.body.getObjectByName('Rogue_Body')) { dressArcher(f, worn); return; }
+  if (f.body.getObjectByName('Mage_Body')) { dressMage(f, worn); return; }
   const d = prepare(f), tex = armourTextures();
   for (const [slot, m] of Object.entries(d.mats) as [GearSlot, THREE.MeshStandardMaterial][]) {
     const it = worn[slot], map = it ? tex[bracketOf(it.level)] : null;
@@ -244,6 +249,67 @@ function dressArcher(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
   hold(cb2?.parent ?? right, 'ranged-xbow', bow ? undefined : r, cb2, undefined, false, fw);
   quiverOn(f, worn.quiver?.kind === 'quiver' ? worn.quiver : undefined);
 }
+
+/** The Mage: cloth on KayKit's Mage (only cloth goes on), her hat for a helm; her staff (or wand) in her right hand,
+ *  her own model's, tinted by its class; an orb, glowing in its class's colour, in her left. */
+function dressMage(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
+  const d = prepare(f), tex = armourTextures('cloth');
+  const mine = (it: Item | undefined) => (it && it.material === 'cloth' ? it : undefined);
+  for (const [slot, m] of Object.entries(d.mats) as [GearSlot, THREE.MeshStandardMaterial][]) {
+    const it = mine(worn[slot]), map = it ? tex[bracketOf(it.level)] : null;
+    if (m.map !== map) { m.map = map; m.needsUpdate = true; }
+    m.color.setHex(it ? 0xffffff : BARE[slot] ?? 0xffffff);
+    m.metalness = 0; m.roughness = it ? m.userData.rough ?? m.roughness : 0.95;
+  }
+  // No hat without a helm; no cape without a robe.
+  const hat = f.body.getObjectByName('Mage_Hat'), cape = f.body.getObjectByName('Mage_Cape');
+  if (hat) hat.visible = !!mine(worn.head);
+  if (cape) cape.visible = !!mine(worn.chest);
+  // Her staff or wand (her own models), the one she fights with showing, in its class's colours and size.
+  const r = worn.ranged?.kind === 'ranged' && (worn.ranged.weapon === 'staff' || worn.ranged.weapon === 'wand') ? worn.ranged : undefined;
+  for (const [name, w] of [['2H_Staff', 'staff'], ['1H_Wand', 'wand']] as const) {
+    const o = f.body.getObjectByName(name);
+    if (!o) continue;
+    o.visible = (r?.weapon ?? 'wand') === w;
+    const b = r ? bracketOf(r.level) : 0, key = r ? `${r.id}` : 'own';
+    if (o.userData.look === key) continue;
+    o.userData.look = key;
+    o.userData.scale0 ??= o.scale.clone();
+    o.scale.copy(o.userData.scale0 as THREE.Vector3).multiplyScalar(GROWTH[b] * (r?.rarity === 'blue' && b >= 4 ? RARE_SIZE : 1));
+    o.traverse(x => {
+      const m = x as THREE.Mesh;
+      if (!m.isMesh) return;
+      const base = (m.userData.mat0 ??= m.material) as THREE.MeshStandardMaterial, c = base.clone();
+      c.color.multiply(new THREE.Color(STAVES[b])); if (b >= 5) c.emissive = new THREE.Color(0x2a1a04);
+      m.material = c;
+    });
+  }
+  orbOn(f, worn.quiver?.kind === 'orb' ? worn.quiver : undefined);
+}
+/** The Mage's staves and wands, by class: plain wood, then darker, silvered, violet, red, gold. */
+const STAVES = [0xd8c8b0, 0xb8a890, 0xdce4f0, 0xd0b8ff, 0xffb0a0, 0xffe2a0];
+/** An orb's glow, by class (WoW's held-in-off-hand orbs). */
+const ORB_GLOW = [0x9ad8ff, 0x7affc8, 0x6aa8ff, 0xc07aff, 0xff6a4a, 0xffd860];
+/** Her orb, held in her left hand: a glowing ball in a little gold claw. */
+function orbOn(f: Figure, it: Item | undefined) {
+  const hand = f.body.getObjectByName('handslotl');
+  if (!hand) return;
+  const want = it ? `${it.id}` : null;
+  if ((hand.userData.orb ?? null) === want) return;
+  hand.userData.orb = want;
+  hand.getObjectByName('worn-orb')?.removeFromParent();
+  if (!it) return;
+  const b = bracketOf(it.level), glow = new THREE.Color(ORB_GLOW[b]);
+  const g = new THREE.Group(); g.name = 'worn-orb';
+  const ball = new THREE.Mesh(new THREE.IcosahedronGeometry(0.11 * (0.85 + 0.05 * b), 2), new THREE.MeshStandardMaterial({ color: glow, emissive: glow, emissiveIntensity: 0.9, roughness: 0.25, transparent: true, opacity: 0.9 }));
+  const claw = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.018, 5, 10), new THREE.MeshStandardMaterial({ color: 0xc8a050, metalness: 0.6, roughness: 0.4 }));
+  claw.rotation.x = Math.PI / 2; claw.position.y = -0.04;
+  ball.position.y = 0.05; g.add(ball, claw); g.position.set(ORB.x, ORB.y, ORB.z);
+  g.traverse(o => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; });
+  hand.add(g);
+}
+/** Where the orb sits in her left hand (its frame). */
+export const ORB = { x: 0, y: 0.08, z: 0.02 };
 
 /** Her quiver, on her back (on the chest bone, behind and over her left shoulder). */
 function quiverOn(f: Figure, it: Item | undefined) {

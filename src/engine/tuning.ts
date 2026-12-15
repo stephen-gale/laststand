@@ -63,7 +63,7 @@ export const PARRY = { stagger: 0.5 };
 // global cooldown (GCD); Heroic Strike and Cleave replace your next main-hand swing instead. Every style and weapon
 // deals the same auto-attack damage over time (a test checks); they differ in how it comes.
 export type Style = 'shield' | 'two' | 'dual';
-export type Weapon = 'sword' | 'axe' | 'mace' | 'spear' | 'bow' | 'crossbow';
+export type Weapon = 'sword' | 'axe' | 'mace' | 'spear' | 'bow' | 'crossbow' | 'staff' | 'wand';
 /** Auto attack by style: seconds between swings and damage per swing (level 1, a level-1 weapon). Dual wield swings
  *  both blades, the off hand for half (its timer half a swing behind). */
 export const AUTO: Record<Style, { speed: number; damage: number; off?: number }> = {
@@ -88,6 +88,9 @@ export const WEAPON_TYPES: Record<Weapon, { speed: number; crit: number; splash:
   // Ranged (the Archer's Auto Shot; `speed` as for swings: a crossbow's slower shots hit harder by as much)
   bow: { speed: 1, crit: 0, splash: 0, stagger: 0, reach: 0 },
   crossbow: { speed: 1.35, crit: 0.03, splash: 0, stagger: 0, reach: 0 },
+  // The Mage's Shoot, the same way: a wand as a bow, a staff (slower, harder bolts) as a crossbow
+  wand: { speed: 1, crit: 0, splash: 0, stagger: 0, reach: 0 },
+  staff: { speed: 1.35, crit: 0.03, splash: 0, stagger: 0, reach: 0 },
 };
 /** The swings' animations by style (they take turns; the off hand has its own), and Heroic Strike's and Cleave's. */
 export interface Clip { clip: string; from: number; impact: number; to: number }
@@ -110,14 +113,25 @@ export const SWING_CLIPS: Record<Style, { main: Clip[]; off?: Clip; heroic: Clip
  *  style's `ABILITY_SCALE`). Heroic Strike and Cleave go on your next main-hand swing (no rage from that swing); the
  *  rest are instant on the GCD. */
 export type AbilityId = 'heroic' | 'charge' | 'cleave' | 'rend' | 'sunder' | 'thunderclap' | 'overpower' | 'execute'
-  | 'arcane' | 'concussive' | 'multishot' | 'sting' | 'mark' | 'pierce' | 'trap' | 'rapidfire' | 'killshot'; // (the Archer's)
+  | 'arcane' | 'concussive' | 'multishot' | 'sting' | 'mark' | 'pierce' | 'trap' | 'rapidfire' | 'killshot' // (the Archer's)
+  | 'fireball' | 'frostbolt' | 'explosion' | 'ignite' | 'firevuln' | 'wandspec' | 'nova' | 'pyroblast' | 'fireblast'; // (the Mage's)
 export const ABILITY_IDS: AbilityId[] = ['heroic', 'charge', 'cleave', 'rend', 'thunderclap', 'overpower', 'execute']; // (the buttons; Sunder Armour is a passive, below)
 /** The Archer's, in the order of the keys 1–8 (as ABILITY_IDS is the Knight's). */
 export const ARCHER_IDS: AbilityId[] = ['arcane', 'concussive', 'multishot', 'sting', 'trap', 'rapidfire', 'killshot'];
-export const CLASS_ABILITIES = { knight: ABILITY_IDS, archer: ARCHER_IDS } as const;
+/** The Mage's (Classic WoW's mage spells), each the twin of an Archer's move in the same place. */
+export const MAGE_IDS: AbilityId[] = ['fireball', 'frostbolt', 'explosion', 'ignite', 'nova', 'pyroblast', 'fireblast'];
+export const CLASS_ABILITIES = { knight: ABILITY_IDS, archer: ARCHER_IDS, mage: MAGE_IDS } as const;
+/** Each of the Mage's spells and passives, and the Archer's move it works as (the same numbers, the same rules; Arcane
+ *  Explosion and Frost Nova go off round her rather than at a target or as a trap: sim.ts). */
+export const TWIN: Partial<Record<AbilityId, AbilityId>> = {
+  fireball: 'arcane', frostbolt: 'concussive', explosion: 'multishot', ignite: 'sting', firevuln: 'mark', wandspec: 'pierce',
+  nova: 'trap', pyroblast: 'rapidfire', fireblast: 'killshot',
+};
+/** The other way: the Archer's move, and the Mage's spell that works as it. */
+export const MAGE_OF: Partial<Record<AbilityId, AbilityId>> = Object.fromEntries(Object.entries(TWIN).map(([m, a]) => [a, m]));
 /** Learned by level but with no button: Sunder Armour (Heroic Strike sunders), Hunter's Mark (Arcane Shot marks),
  *  Piercing Shots (Auto Shot carries on into the next enemy). */
-export const PASSIVES = { knight: ['sunder'] as AbilityId[], archer: ['mark', 'pierce'] as AbilityId[] } as const;
+export const PASSIVES = { knight: ['sunder'] as AbilityId[], archer: ['mark', 'pierce'] as AbilityId[], mage: ['firevuln', 'wandspec'] as AbilityId[] } as const;
 export const ABILITIES = {
   heroic: { name: 'Heroic Strike', level: 2, rage: 15, bonus: 0.9 }, // + this many swings' damage
   charge: { name: 'Charge', level: 1, rage: -15 }, // gives rage (the resource builder, from level 1)
@@ -138,6 +152,17 @@ export const ABILITIES = {
   trap: { name: 'Frost Trap', level: 14, rage: 15, trigger: 2.2, radius: 5, slow: 10, cooldown: 4 }, // set at her feet: the first enemy to come within `trigger` m springs it, slowing the attacks of all within `radius` m for `slow` s (as Thunder Clap)
   rapidfire: { name: 'Rapid Fire', level: 12, rage: 5, damage: 1.6, barrage: 3.5 }, // after she crits: another instant shot (barrage: the Barrage talent's reach round the target, m)
   killshot: { name: 'Kill Shot', level: 18, rage: 15, below: 0.2, damage: 3 }, // a target under 20% health (as Execute)
+  // The Mage's (Mana for Focus; Classic WoW's mage spells): each works as its Archer twin (TWIN), with its numbers, all
+  // instant (no cast bars, as every move in the game). Here for their names and levels.
+  fireball: { name: 'Fireball', level: 2, rage: 15 }, // as Arcane Shot
+  frostbolt: { name: 'Frostbolt', level: 1, rage: -15 }, // as Concussive Shot: gives Mana, chills (slows) her target
+  explosion: { name: 'Arcane Explosion', level: 4, rage: 20, radius: 8 }, // as Multi-Shot, round her: the nearest `targets` within `radius` m
+  ignite: { name: 'Ignite', level: 6, rage: 10 }, // as Poison Sting: her target burns
+  firevuln: { name: 'Fire Vulnerability', level: 8, rage: 0 }, // a passive, as Hunter's Mark: Fireball's target takes more
+  wandspec: { name: 'Wand Specialization', level: 10, rage: 0 }, // a passive, as Piercing Shots: Shoot's bolts carry on
+  nova: { name: 'Frost Nova', level: 14, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round her
+  pyroblast: { name: 'Pyroblast', level: 12, rage: 5 }, // as Rapid Fire: after a crit (WoW's Hot Streak)
+  fireblast: { name: 'Fire Blast', level: 18, rage: 15 }, // as Kill Shot: a target under 20% health
 } as const;
 export const NORMAL_SWING = 43;
 export const ABILITY_SCALE: Record<Style, number> = { shield: 1, two: 1.3, dual: 0.85 };

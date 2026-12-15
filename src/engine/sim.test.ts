@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { giverAt, mobAvoid, townOf, newGame, objective, objectives, questDef, setStyle, step } from './sim';
 import { route } from './nav';
-import { type QuestId, ARCHER_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, SHRINE, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
-import { BRACKETS, LEATHER_BRACKETS, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, itemFx, kitOf, ratingFor, rollItem, usable, type Item } from './loot';
+import { type QuestId, ARCHER_TALENTS, MAGE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, SHRINE, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
+import { BRACKETS_OF, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, usable, type Item } from './loot';
 import { CHUNKS, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneSeed, type ZoneKind } from './world';
 import { SIDE_OUT, inTown } from './town';
 import { PLACE_NAMES } from './names';
-import { HEARTH, PASSIVE, QUEST, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, TICK, WANDER, WEAPON_TYPES, type EnemyType } from './tuning';
+import { HEARTH, PASSIVE, QUEST, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, TICK, WANDER, WEAPON_TYPES, type AbilityId, type EnemyType } from './tuning';
 import type { Enemy, GameEvent, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -799,11 +799,10 @@ describe('gear', () => {
       expect(it.level).toBeLessThan(base + 6);
       expect(Object.keys(it.stats).length).toBeGreaterThan(0);
       expect(it.name).toMatch(/ of /);
-      const archers = it.material === 'leather' || it.kind === 'quiver' || ['bow', 'crossbow'].includes(it.weapon ?? '');
-      expect(it.name.startsWith((archers ? LEATHER_BRACKETS : BRACKETS)[bracketOf(it.level)])).toBe(true); // its class, by item level (every five)
+      expect(it.name.startsWith(BRACKETS_OF[ownerOf(it.kind, it.weapon, it.material)][bracketOf(it.level)])).toBe(true); // its class, by item level (every five)
       expect(it.suffixes).toHaveLength(1);
       if (it.kind === 'one' || it.kind === 'two' || it.kind === 'ranged') { expect(it.weapon).toBeDefined(); expect(it.damage).toBe(ratingFor(it.level)); }
-      else if (it.kind !== 'quiver') expect(it.armour).toBe(armourFor(it.kind, it.level, it.material)); // (a quiver: its stats alone)
+      else if (it.kind !== 'quiver' && it.kind !== 'orb') expect(it.armour).toBe(armourFor(it.kind, it.level, it.material)); // (a quiver: its stats alone)
       if (it.kind === 'one') expect(it.weapon).not.toBe('spear'); // (spears are two-handed only)
     }
   });
@@ -1397,6 +1396,71 @@ describe('the Archer', () => {
   it('drops: mostly her own class\'s', () => {
     let seed = 3, own = 0;
     for (let k = 0; k < 400; k++) { let it; [it, seed] = rollItem(seed, 2, k, 'green', 20, 'archer'); if (usable('archer', it)) own++; }
+    expect(own / 400).toBeGreaterThan(0.65); expect(own / 400).toBeLessThan(0.85);
+  });
+});
+
+describe('the Mage', () => {
+  /** A Mage of `level` in the arena, with a wand of her level. */
+  const mage = (level: number, ...placed: [EnemyType, number, number][]) => {
+    const s = at(level, ...placed); s.cls = 'mage';
+    s.kit = kitOf({ ranged: { id: 9, kind: 'ranged', name: 'wand', level, weapon: 'wand', damage: ratingFor(level), suffixes: [], stats: {} } }, 'mage');
+    setStyle(s, 'shield'); s.fx = { ...s.fx, expertise: 1 }; return s; // (never dodged: the tests check what lands)
+  };
+  it('Shoot: by herself at an enemy fighting her anywhere in range, moving or not (her bolts, the Archer\'s Auto Shot)', () => {
+    const s = mage(5, ['brute', 0, -12]); s.enemies[0].hp = 99999;
+    const { events } = run(s, secs(3), { move: { x: 1, z: 0 } });
+    expect(events.some(e => e.type === 'shot' && e.mine && e.kind === 'spell')).toBe(true);
+    expect(events.some(e => e.type === 'hit' && e.id === 1)).toBe(true);
+    expect(events.some(e => e.type === 'swing')).toBe(false);
+  });
+  it('her spells by level (Frostbolt first), each answering under its own name; Fireball hits hard', () => {
+    expect(mods(mage(1)).knows('frostbolt')).toBe(true); expect(mods(mage(1)).knows('fireball')).toBe(false); expect(mods(mage(2)).knows('arcane')).toBe(true);
+    const s = mage(2, ['brute', 0, -10]); s.enemies[0].hp = 99999; s.player.rage = 100;
+    const r = run(s, secs(3), press('fireball'));
+    expect(r.s.player.rage).toBeLessThan(100);
+    expect(r.events.some(e => e.type === 'ability' && e.id === 'fireball')).toBe(true);
+    expect(r.events.some(e => e.type === 'hit' && e.id === 1 && e.kind === 'heroic')).toBe(true);
+    const f = run(mage(2, ['brute', 0, -8]), secs(0.6), press('frostbolt'));
+    expect(f.s.player.rage).toBeGreaterThanOrEqual(-ABILITIES.frostbolt.rage); expect(f.s.enemies[0].slow).toBeGreaterThan(0); expect(f.s.player.chargeCd).toBeGreaterThan(0);
+  });
+  it('the same damage as the Archer, move for move', () => {
+    const dealt = (cls: 'archer' | 'mage', id: AbilityId) => {
+      const s = mage(18, ['brute', 0, -8]); s.cls = cls; s.kit = kitOf({ ranged: { id: 9, kind: 'ranged', name: 'w', level: 18, weapon: cls === 'mage' ? 'wand' : 'bow', damage: ratingFor(18), suffixes: [], stats: {} } }, cls);
+      s.player.rage = 100; s.enemies[0].hp = 99999; s.enemies[0].maxHp = 99999; s.enemies[0].state = 'stunned'; s.enemies[0].t = 99; s.fx = { expertise: 1, crit: -1 };
+      return run(s, secs(2), press(id)).events.filter(e => e.type === 'hit').reduce((a, e) => a + (e as { damage: number }).damage, 0);
+    };
+    for (const [m, a] of [['fireball', 'arcane'], ['frostbolt', 'concussive']] as const) expect(dealt('mage', m), m).toBe(dealt('archer', a));
+  });
+  it('Arcane Explosion hits the nearest enemies round her; Frost Nova chills everything near her at once', () => {
+    const s = mage(14, ['brute', 0, -3], ['goblin', 1, -4], ['goblin', -1, -4], ['goblin', 0, -5], ['goblin', 0, -14]); s.player.rage = 100;
+    for (const e of s.enemies) { e.hp = 99999; e.maxHp = 99999; e.state = 'stunned'; e.t = 99; }
+    const r = run(s, 1, press('explosion')); // (at once: before her first bolt lands)
+    expect(new Set(r.events.filter(e => e.type === 'hit').map(e => (e as { id: number }).id)).size).toBe(ABILITIES.multishot.targets);
+    const n = run(r.s, secs(1.5)), nova = run(n.s, secs(0.3), press('nova'));
+    expect(nova.events.some(e => e.type === 'ability' && e.id === 'nova')).toBe(true);
+    expect(nova.s.enemies.filter(e => e.slow > 0).length).toBeGreaterThanOrEqual(4);
+    expect(nova.s.enemies.find(e => e.id === 5)!.slow).toBe(0); // (too far)
+  });
+  it('can only wear cloth and use staves and wands (and an orb from 16); Intellect is her damage', () => {
+    const cloth = { id: 1, kind: 'head', name: 'h', level: 1, material: 'cloth', suffixes: [], stats: {} } as Item;
+    const staff = { id: 3, kind: 'ranged', name: 'x', level: 1, weapon: 'staff', suffixes: [], stats: {} } as Item;
+    const bow = { id: 4, kind: 'ranged', name: 'b', level: 1, weapon: 'bow', suffixes: [], stats: {} } as Item;
+    const orb = { id: 5, kind: 'orb', name: 'o', level: 1, suffixes: [], stats: {} } as Item;
+    expect([cloth, staff, bow].map(i => usable('mage', i))).toEqual([true, true, false]);
+    expect([cloth, staff].map(i => usable('archer', i) || usable('knight', i))).toEqual([false, false]);
+    expect([15, 16].map(l => usable('mage', orb, l))).toEqual([false, true]);
+    expect(itemFx({ id: 1, kind: 'head', name: 'h', level: 1, suffixes: [], stats: { int: 10 } }, 'mage').damage).toBeCloseTo(0.1);
+  });
+  it('her own talent tree, the Archer\'s slot for slot with the same effects', () => {
+    expect(MAGE_TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}${JSON.stringify(x.fx)}`)).toEqual(ARCHER_TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}${JSON.stringify(x.fx)}`));
+  });
+  it('drops: mostly her own class\'s, her gear with Intellect and never Strength', () => {
+    let seed = 3, own = 0;
+    for (let k = 0; k < 400; k++) {
+      let it; [it, seed] = rollItem(seed, 2, k, 'green', 20, 'mage'); if (usable('mage', it)) { own++; expect(it.stats.str).toBeUndefined(); }
+      else expect(it.stats.int).toBeUndefined();
+    }
     expect(own / 400).toBeGreaterThan(0.65); expect(own / 400).toBeLessThan(0.85);
   });
 });

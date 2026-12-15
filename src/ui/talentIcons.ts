@@ -41,6 +41,9 @@ const FOR: Record<string, string> = {
   // the Archer's, each tinted as its Knight twin
   lethalShots: 'crit', swiftShots: 'fury', evasion: 'bulwark', focusedAim: 'focus', impMultishot: 'cleave', impConcussive: 'ram', mortalShots: 'impale',
   entrapment: 'shock', impRapidFire: 'execute', huntersFury: 'bfury', frostWard: 'fervour', concussiveForce: 'ram', marksman: 'execute', survivalist: 'bulwark', barrage: 'sweep',
+  // the Mage's, each tinted as its twin
+  criticalMass: 'crit', netherwind: 'fury', prismaticCloak: 'bulwark', arcaneFocus: 'focus', impExplosion: 'cleave', impFrostbolt: 'ram', iceShards: 'impale',
+  frostbite: 'shock', hotStreak: 'execute', arcanePower: 'bfury', iceBarrier: 'fervour', piercingIce: 'ram', firePower: 'execute', arcaneFortitude: 'bulwark', combustion: 'sweep',
 };
 
 /** A square icon, `size` px. */

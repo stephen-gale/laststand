@@ -1,7 +1,9 @@
-# The Mage (taken out, kept for later)
+# The Mage
 
-The game had a second class, the Mage, from 2026-12-04 until Steve took it out the same day to focus on the Warrior.
-This is everything needed to bring her back.
+**Back in the game since 2026-12-15** as the third class. Her spells, talents, cloth gear and Intellect are in
+`docs/mechanics.md` (Mage); the decision is in `docs/design.md`. What follows is the record of the first Mage
+(2026-12-04, Warrior-era controls), kept for history.
+
 
 **Restore from git:** the last commit with the Mage fully working is `d25a9b2` ("Killing the Chieftain completes the
 run…"). `git show d25a9b2:<path>` gives every file as it was. At that point the game still had Archero-style run

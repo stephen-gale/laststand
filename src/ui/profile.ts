@@ -1,7 +1,7 @@
 import type { RageAbility } from '../engine/tuning';
 // The character, kept between runs in the browser: level and XP, talents, gear worn and the bag (items go in as
 // they're picked up), and the difficulty picked.
-import { GEAR_SLOTS, kitOf, starterGear, slotsFor, upgradeItem, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from '../engine/loot';
+import { CLASS_NAMES, GEAR_SLOTS, kitOf, starterGear, slotsFor, upgradeItem, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from '../engine/loot';
 import { DIFFICULTY, MAX_LEVEL, NORMAL, validTalents, type Build, type Talents } from '../engine/talents';
 import type { Recent, State } from '../engine/types';
 import { markSaved } from './cloud';
@@ -25,23 +25,24 @@ export interface Profile {
 
 /** The longest a name may be. */
 export const NAME_MAX = 16;
-/** Names to start from (our own, medieval-sounding): his for the Knight, hers for the Archer. */
+/** Names to start from (our own, medieval-sounding): his for the Knight, hers for the Archer and the Mage. */
 const NAMES: Record<ClassId, string[]> = {
   knight: ['Aldric', 'Bram', 'Cedric', 'Doran', 'Edwin', 'Gareth', 'Godric', 'Roland', 'Osric', 'Tristan', 'Leofric', 'Alaric', 'Bertram', 'Corwin', 'Darian', 'Rowan', 'Halden', 'Wystan', 'Torvald', 'Emrys', 'Kenric', 'Aldous', 'Merrick', 'Sigurd'],
   archer: ['Elowen', 'Lyra', 'Maren', 'Wren', 'Sylvi', 'Ashlin', 'Brynn', 'Kestra', 'Isolde', 'Tamsin', 'Ysolde', 'Faela', 'Seren', 'Ailith', 'Rhosyn', 'Liesl', 'Nessa', 'Orla', 'Wynne', 'Eira', 'Saoirse', 'Thea', 'Mirren', 'Aveline'],
+  mage: ['Morgaine', 'Vivienne', 'Rosalind', 'Ysmay', 'Elspeth', 'Gwendolyn', 'Melisande', 'Aurelia', 'Celandine', 'Ottilie', 'Sabine', 'Imelda', 'Briony', 'Lunete', 'Hesper', 'Odile', 'Iolanthe', 'Ermengarde', 'Seraphine', 'Winifred', 'Alys', 'Clemence', 'Esmeray', 'Sidonie'],
 };
 /** A random name for a new character of a class (not `not`, the one just shown). */
 export const randomName = (cls: ClassId, not = '') => { const l = NAMES[cls].filter(n => n !== not); return l[Math.floor(Math.random() * l.length)]; };
 /** A name as typed, tidied: trimmed, spaces squeezed, at most NAME_MAX letters. */
 export const cleanName = (s: string) => s.replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
 /** What a character's called (one from before names: their class). */
-export const nameOf = (p: { name?: string | null; cls: ClassId }) => p.name?.trim() || (p.cls === 'archer' ? 'Archer' : 'Knight');
+export const nameOf = (p: { name?: string | null; cls: ClassId }) => p.name?.trim() || CLASS_NAMES[p.cls] || 'Knight';
 
 const fresh = (cls: ClassId = 'knight'): Profile => ({ cls, level: 1, xp: 0, talents: {}, worn: starterGear(cls), bag: [], nextItem: 3, difficulty: NORMAL }); // (a poor sword and shield, or dagger and bow)
 
 export function loadProfile(): Profile {
   try {
-    const stored = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Profile>, cls: ClassId = stored.cls === 'archer' ? 'archer' : 'knight';
+    const stored = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Profile>, cls: ClassId = stored.cls === 'archer' || stored.cls === 'mage' ? stored.cls : 'knight';
     const p = { ...fresh(cls), ...stored, cls } as Profile; // (a new character is stored as just its class: roster.ts)
     p.level = Math.max(1, Math.min(MAX_LEVEL, p.level));
     p.talents = validTalents(p.talents, p.level, p.cls);
@@ -110,8 +111,9 @@ export const against = (p: Profile, it: Item): Item | undefined => {
 /** How much an attribute point is worth to each class, against a point of item level: its main attribute the most (the
  *  Knight's Strength, the Archer's Agility), then Stamina, then the other one, then Spirit. */
 export const STAT_WORTH: Record<ClassId, Record<Stat, number>> = {
-  knight: { str: 1, sta: 0.5, agi: 0.3, spi: 0.25 },
-  archer: { agi: 1, sta: 0.5, str: 0.3, spi: 0.25 },
+  knight: { str: 1, sta: 0.5, agi: 0.3, spi: 0.25, int: 0 },
+  archer: { agi: 1, sta: 0.5, str: 0.3, spi: 0.25, int: 0 },
+  mage: { int: 1, sta: 0.5, agi: 0.3, spi: 0.25, str: 0 },
 };
 /** An item's worth to a class: its level (armour and damage go with it) plus its attributes, weighted. */
 export const worth = (cls: ClassId, it: Item) => it.level + (Object.entries(it.stats) as [Stat, number][]).reduce((t, [k, v]) => t + STAT_WORTH[cls][k] * v, 0);

@@ -2,7 +2,7 @@
 
 Every rule and number in the game. Numbers live in code (`src/engine/tuning.ts`, `src/engine/talents.ts`,
 `src/engine/loot.ts`, `src/engine/world.ts`); keep this file in step with them. `src/engine/mechanics.test.ts` checks
-the talent, shrine, suffix and enemy tables against the code. (The Mage is out of the game for now: `docs/mage.md`.) Why things are the way they are: `docs/design.md`.
+the talent, shrine, suffix and enemy tables against the code. Three classes: the Knight, the Archer and the Mage (below). Why things are the way they are: `docs/design.md`.
 
 ## The character (kept between runs)
 Early-WoW style: the character levels up for good, talents change the abilities, and gear (greens only, for now) adds
@@ -726,6 +726,37 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
   worth (her twin of the Knight's dual wield, which adds a choice rather than power). **The horse**
   at level 20, as the Knight's.
 
+## Mage
+The third class (Change character → New character → Mage), her own character as the Archer is, and **the Archer's twin
+move for move**: the same rules and numbers under Classic WoW's mage spells, so the two ranged classes match and both
+match the Knight. She wears **cloth** (60% of plate's armour, as leather), fights from range with a **staff or wand**
+(no melee), and her main attribute is **Intellect** (1% damage, 0.15% crit and 0.08% dodge a point, +3 a level; the
+other, Agility, a fifth of the damage). Her rage is **Mana**: a blue bar, the same rules as rage and Focus (built by her
+bolts and by being hit, never draining; WoW's mana runs the other way, empty to full, but nothing here may run down with
+time). Drawn as KayKit's Mage: her hat is her helm, her robe her chest piece.
+
+- **Shoot** is her auto attack, the Archer's Auto Shot: an arcane bolt from her wand or staff at her target **anywhere
+  within 16 m**, moving or standing, every 2 s × the weapon's speed (a wand ×1, a staff ×1.35 and +3% crit, as bow and
+  crossbow), each for 47.8 × the same; it can be dodged and gives Mana.
+- Every spell is **instant** (no cast bars: every move in the game goes off at once) and works as its Archer twin
+  (`TWIN` in `src/engine/tuning.ts`). **Frostbolt is her big button**; **Pyroblast** and **Fire Blast** pop up over her
+  head while they can be used.
+
+| Ability | Level | Mana | Effect |
+|---|---|---|---|
+| Fireball | 2 | 15 | As Arcane Shot: a bolt of fire at once, the shot +0.9 units; it gives no Mana. On the GCD |
+| Frostbolt | 1 | +15 | As Concussive Shot: costs none, gives 15 Mana (from level 2). 0.3 units, and the target is **chilled**: everything it does at 55% speed for 4 s. 5 s cooldown |
+| Arcane Explosion | 4 | 20 | As Multi-Shot, round her: the 3 enemies nearest her within 8 m each take 80% of a shot at once (each can dodge). On the GCD |
+| Ignite | 6 | 10 | As Poison Sting: her target burns (its icon as a debuff), 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Fire Vulnerability | 8 | 0 | A passive, as Hunter's Mark: every Fireball leaves its target taking 15% more from everything for 20 s |
+| Wand Specialization | 10 | 0 | A passive, as Piercing Shots: each Shoot bolt carries on through its target into the next enemy it meets, for half |
+| Frost Nova | 14 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
+| Pyroblast | 12 | 5 | As Rapid Fire (WoW's Hot Streak): ready once she crits (it keeps till used), a great ball of fire, 1.6 units |
+| Fire Blast | 18 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
+
+- **The off-hand orb** slot (her twin of the quiver) opens at level **16**: an orb carries attributes only, half an
+  item's worth. **The horse** at level 20, as everyone's.
+
 ## Fighting styles and weapon types
 Three styles, by the weapons worn, and four weapon types. **Pick one on the Character screen** (home, or pause mid-run):
 the weapon slots under the doll run Main hand, Shield, Off hand, Two-hand, with **Equip** under the shield (weapon and
@@ -754,6 +785,8 @@ against Battle and Berserker).
 | Spear | ×1 | 1.2 m more reach |
 | Bow | ×1 | The Archer's Auto Shot (below) |
 | Crossbow | ×1.35 | The Archer's: slower, harder shots, +3% chance to crit |
+| Wand | ×1 | The Mage's Shoot (as a bow) |
+| Staff | ×1.35 | The Mage's: slower, harder bolts, +3% chance to crit (as a crossbow) |
 
 A slower weapon's swings take longer by its speed and hit harder by as much.
 
@@ -829,14 +862,51 @@ Toughness, Fleet Foot and Blood Craze are the same talents in both.
 - **Mortal Shots** needs all 5 ranks of Lethal Shots, **Concussive Force** all 5 of Improved Concussive Shot. **Barrage:** everything
   within 3.5 m of Rapid Fire's target. **Entrapment** doesn't stun a boss. Concussive Shot's cooldown can't go below 40% (2 s).
 
+**The Mage's tree** is the Archer's slot for slot, with the same effects, under Classic WoW's mage talents' names (Mana
+for Focus; Arcane Explosion, Frostbolt, Pyroblast and Frost Nova for Multi-Shot, Concussive Shot, Rapid Fire and Frost
+Trap). Toughness, Fleet Foot and Blood Craze are the same talents in all three.
+
+| Talent | Row | Effect per rank | Max | The Archer's twin |
+|---|---|---|---|---|
+| Critical Mass | 1 | +2% chance to crit | 5 | Lethal Shots |
+| Netherwind Presence | 2 | +4% attack speed | 5 | Swift Shots |
+| Prismatic Cloak | 2 | +2% chance to dodge | 5 | Evasion |
+| Arcane Focus | 2 | Spells cost 1 less Mana | 3 | Focused Aim |
+| Improved Arcane Explosion | 3 | Arcane Explosion hits one more enemy | 3 | Improved Multi-Shot |
+| Improved Frostbolt | 3 | Frostbolt cooldown 8% shorter | 5 | Improved Concussive Shot |
+| Ice Shards | 4 | Crits deal +20% more | 5 | Mortal Shots |
+| Frostbite | 4 | Frost Nova freezes what it catches for 0.5 s | 3 | Entrapment |
+| Hot Streak | 4 | Pyroblast deals +15% more | 3 | Improved Rapid Fire |
+| Arcane Power | 5 | +5% damage while at half Mana or more | 3 | Hunter's Fury |
+| Ice Barrier | 5 | Frost Nova heals 5% of max health | 3 | Frost Ward |
+| Piercing Ice | 5 | Frostbolt deals +12% more | 5 | Concussive Force |
+| Fire Power | 6 | +4% damage | 5 | Marksman |
+| Arcane Fortitude | 6 | +10 max health, +1% chance to dodge | 5 | Survivalist |
+| Combustion | 6 | Pyroblast bursts on everything near the target, +10% damage | 3 | Barrage |
+
+- **Ice Shards** needs all 5 ranks of Critical Mass, **Piercing Ice** all 5 of Improved Frostbolt. **Combustion:**
+  everything within 3.5 m of Pyroblast's target. **Frostbite** doesn't freeze a boss.
+
 ## Gear
-The Knight wears **plate** and the Archer **leather**; each class can find the other's gear (a quarter of drops: the
-rest are made for your class), shown with a red ✕ in the bag and "Knight only" or "Archer only" on its card, but
-can't wear it. The Knight's weapons are swords, axes, maces, polearms and shields; the Archer's bows, crossbows and
-quivers. Leather's classes: Scout's, Hide, Tanned, Ranger's, Hardened, Stalker's (as plate's, every five levels).
+The Knight wears **plate**, the Archer **leather** and the Mage **cloth**; each class can find the others' gear (a
+quarter of drops, an eighth each: the rest are made for your class), shown with a red ✕ in the bag and "Knight only",
+"Archer only" or "Mage only" on its card, but can't wear it. The Knight's weapons are swords, axes, maces, polearms and
+shields; the Archer's bows, crossbows and quivers; the Mage's staves, wands and off-hand orbs. Leather's classes:
+Scout's, Hide, Tanned, Ranger's, Hardened, Stalker's (as plate's, every five levels). Cloth's, after WoW's cloths:
+
+| Cloth class | Item levels |
+|---|---|
+| Linen | 1–5 |
+| Woollen | 6–10 |
+| Silken | 11–15 |
+| Mageweave | 16–20 |
+| Runecloth | 21–25 |
+| Archmage's | 26–30 |
+
+Cloth's names: the class, then Cowl, Mantle, Robe, Gloves, Leggings or Slippers; Staff, Wand or Orb.
 
 **Attributes by class:** each class's main attribute gives **1% damage** a point (the Knight's Strength, the Archer's
-Agility) and grows by 3 a level; the other grows by 1 and does far less (a Knight's Agility: 0.2% crit and 0.1% dodge;
+Agility, the Mage's Intellect) and grows by 3 a level; the other grows by 1 and does far less (a Knight's Agility: 0.2% crit and 0.1% dodge;
 an Archer's Strength: 0.2% damage). An Archer's Agility also gives 0.15% crit and 0.08% dodge. Stamina (2 health) and
 Spirit (regen) are the same for both.
 
@@ -889,6 +959,18 @@ to the first). One pool for armour and weapons:
 | of the Boar | Strength, Spirit |
 | of the Whale | Stamina, Spirit |
 | of the Wolf | Agility, Spirit |
+
+The Mage's gear (cloth, staves, wands, orbs) has its own pool, the same with **Intellect** for Strength (Strength never
+comes on her gear, Intellect only on hers):
+
+| Suffix | Stats |
+|---|---|
+| of Intellect | Intellect |
+| of the Eagle | Intellect, Stamina |
+| of the Falcon | Intellect, Agility |
+| of the Owl | Intellect, Spirit |
+
+(and of Stamina, of Agility, of Spirit, of the Monkey, of the Whale and of the Wolf, as above).
 
 | Attribute | One point gives |
 |---|---|

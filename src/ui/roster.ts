@@ -3,6 +3,7 @@
 // New, select and delete swap saves between them; the caller reloads the game afterwards so everything starts from the
 // character now in play.
 import { markSaved } from './cloud';
+import type { ClassId } from '../engine/loot';
 
 export const ROSTER_KEY = 'warrior-roster';
 const LIVE = { character: 'warrior-character', stats: 'warrior-stats', run: 'warrior-run' } as const;
@@ -34,13 +35,13 @@ export const isStale = () => { const now = activeId(); return !!(mine && now && 
 const save = (r: Roster) => { mine = r.active; write(ROSTER_KEY, JSON.stringify(r)); markSaved(true); };
 
 /** What a character row shows. */
-export interface CharacterRow { id: string; active: boolean; cls: 'knight' | 'archer'; name: string | null; level: number; itemLevel: number | null; played: number }
+export interface CharacterRow { id: string; active: boolean; cls: ClassId; name: string | null; level: number; itemLevel: number | null; played: number }
 
 function summary(id: string, active: boolean, character: string | null, stats: string | null): CharacterRow {
   let level = 1, itemLevel: number | null = null, played = 0, cls: CharacterRow['cls'] = 'knight', name: string | null = null;
   try {
     const p = JSON.parse(character ?? '{}') as { level?: number; cls?: string; name?: string; worn?: Record<string, { level: number }> };
-    level = p.level ?? 1; if (p.cls === 'archer') cls = 'archer'; name = p.name?.trim() || null;
+    level = p.level ?? 1; if (p.cls === 'archer' || p.cls === 'mage') cls = p.cls; name = p.name?.trim() || null;
     const items = Object.values(p.worn ?? {});
     if (items.length) itemLevel = Math.round(items.reduce((a, it) => a + it.level, 0) / items.length);
   } catch { /* defaults */ }
@@ -69,7 +70,7 @@ const bring = (r: Roster, id: string | null) => {
 
 /** Start a new level-1 character of a class (the current one is kept): stored as just its class till it's first loaded
  *  (profile.ts gives it its class's starting gear). */
-export function newCharacter(cls: 'knight' | 'archer' = 'knight', name?: string) { const r = load(); stash(r); bring(r, null); write(LIVE.character, JSON.stringify({ cls, name })); save(r); }
+export function newCharacter(cls: ClassId = 'knight', name?: string) { const r = load(); stash(r); bring(r, null); write(LIVE.character, JSON.stringify({ cls, name })); save(r); }
 
 /** Rename a character waiting in the roster (the one in play is renamed through its profile). */
 export function renameCharacter(id: string, name: string) {

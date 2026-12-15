@@ -2,9 +2,9 @@
 // every level past the first gives a talent point, and talents are what change the abilities. Gear (green items, see
 // loot.ts) adds stats. Each run also has a quest (its items summon the Chieftain, whose death completes the run)
 // and shrines (walk up to one for a buff that lasts a number of kills). All numbers here; their effects are read through mods() below.
-import { ABILITIES, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, PASSIVES, type AbilityId, type EnemyType, type Ground, type RageAbility } from './tuning';
+import { ABILITIES, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, PASSIVES, TWIN, type AbilityId, type EnemyType, type Ground, type RageAbility } from './tuning';
 import type { Recent, State } from './types';
-import { CLASS_BASE_STATS, CLASS_STAT_FX, OWN_RATING, PRIMARY, levelFx, levelScale, ratingFor, type ClassId, type Kit, type Style } from './loot';
+import { CLASS_BASE_STATS, CLASS_STAT_FX, OWN_RATING, PRIMARY, isRanged, levelFx, levelScale, ratingFor, type ClassId, type Kit, type Style } from './loot';
 
 /** Everything that can change how the character plays, in plain units. Talents set them, and so do gear's stats. */
 export interface Effects {
@@ -34,7 +34,7 @@ export interface Effects {
   rampage?: number; // 1: Thunder Clap hitting three or more enemies gives some rage back
   armour?: number; // gear: armour (cuts hits, by the attacker's level)
   expertise?: number; // −chance for enemies to dodge or parry your blows
-  // The Archer's (each the twin of a Knight's above)
+  // The Archer's (each the twin of a Knight's above; the Mage's talents use the same)
   multishot?: number; // per rank: Multi-Shot hits one more enemy (Improved Cleave's twin)
   concCd?: number; // −fraction Concussive Shot cooldown (Improved Charge's)
   concDamage?: number; // +fraction Concussive Shot damage (Momentum's)
@@ -100,13 +100,36 @@ export const ARCHER_TALENTS: Talent[] = [
   { id: 'survivalist', name: 'Survivalist', text: '+10 max health, +1% chance to dodge', max: 5, tier: 5, col: 1, fx: { hp: 10, dodge: 0.01 } },
   { id: 'barrage', name: 'Barrage', text: 'Rapid Fire hits everything near the target, +10% damage', max: 3, tier: 5, col: 2, fx: { barrage: 1, rapidfire: 0.1 } },
 ];
+/** The Mage's: the Archer's tree slot for slot (so the Knight's too), each under a Classic WoW mage talent's name (rage
+ *  is Mana; Multi-Shot, Concussive Shot, Rapid Fire and Frost Trap are Arcane Explosion, Frostbolt, Pyroblast and Frost
+ *  Nova). The same effects as the Archer's twins. Toughness, Fleet Foot and Blood Craze are the same talents. */
+export const MAGE_TALENTS: Talent[] = [
+  { id: 'criticalMass', name: 'Critical Mass', text: '+2% chance to crit', max: 5, tier: 0, col: 0, fx: { crit: 0.02 } },
+  { id: 'toughness', name: 'Toughness', text: '+8 max health', max: 5, tier: 0, col: 1, fx: { hp: 8 } },
+  { id: 'fleet', name: 'Fleet Foot', text: '+3% move speed', max: 5, tier: 0, col: 2, fx: { move: 0.03 } },
+  { id: 'netherwind', name: 'Netherwind Presence', text: '+4% attack speed', max: 5, tier: 1, col: 0, fx: { haste: 0.04 } },
+  { id: 'prismaticCloak', name: 'Prismatic Cloak', text: '+2% chance to dodge', max: 5, tier: 1, col: 1, fx: { dodge: 0.02 } },
+  { id: 'arcaneFocus', name: 'Arcane Focus', text: 'Spells cost 1 less Mana', max: 3, tier: 1, col: 2, fx: { rageCost: 1 } },
+  { id: 'impExplosion', name: 'Improved Arcane Explosion', text: 'Arcane Explosion hits one more enemy', max: 3, tier: 2, col: 0, fx: { multishot: 1 } },
+  { id: 'bloodCraze', name: 'Blood Craze', text: 'Heal 1 per hit', max: 5, tier: 2, col: 1, fx: { leech: 1 } },
+  { id: 'impFrostbolt', name: 'Improved Frostbolt', text: 'Frostbolt cooldown 8% shorter', max: 5, tier: 2, col: 2, fx: { concCd: 0.08 } },
+  { id: 'iceShards', name: 'Ice Shards', text: 'Crits deal +20% more', max: 5, tier: 3, col: 0, fx: { critDamage: 0.2 }, req: 'criticalMass' },
+  { id: 'frostbite', name: 'Frostbite', text: 'Frost Nova freezes what it catches for 0.5 s', max: 3, tier: 3, col: 1, fx: { trapStun: 0.5 } },
+  { id: 'hotStreak', name: 'Hot Streak', text: 'Pyroblast deals +15% more', max: 3, tier: 3, col: 2, fx: { rapidfire: 0.15 } },
+  { id: 'arcanePower', name: 'Arcane Power', text: '+5% damage while at half Mana or more', max: 3, tier: 4, col: 0, fx: { rageDamage: 0.05 } },
+  { id: 'iceBarrier', name: 'Ice Barrier', text: 'Frost Nova heals 5% of max health', max: 3, tier: 4, col: 1, fx: { trapHeal: 0.05 } },
+  { id: 'piercingIce', name: 'Piercing Ice', text: 'Frostbolt deals +12% more', max: 5, tier: 4, col: 2, fx: { concDamage: 0.12 }, req: 'impFrostbolt' },
+  { id: 'firePower', name: 'Fire Power', text: '+4% damage', max: 5, tier: 5, col: 0, fx: { damage: 0.04 } },
+  { id: 'arcaneFortitude', name: 'Arcane Fortitude', text: '+10 max health, +1% chance to dodge', max: 5, tier: 5, col: 1, fx: { hp: 10, dodge: 0.01 } },
+  { id: 'combustion', name: 'Combustion', text: 'Pyroblast bursts on everything near the target, +10% damage', max: 3, tier: 5, col: 2, fx: { barrage: 1, rapidfire: 0.1 } },
+];
 /** Each class's tree. */
-export const CLASS_TALENTS: Record<ClassId, Talent[]> = { knight: TALENTS, archer: ARCHER_TALENTS };
+export const CLASS_TALENTS: Record<ClassId, Talent[]> = { knight: TALENTS, archer: ARCHER_TALENTS, mage: MAGE_TALENTS };
 /** Points that must be spent in the rows above to open each row (per row above). */
 export const ROW_POINTS = 5;
 export type Talents = Record<string, number>;
 
-export const talent = (id: string, cls: ClassId = 'knight') => CLASS_TALENTS[cls].find(t => t.id === id) ?? TALENTS.find(t => t.id === id) ?? ARCHER_TALENTS.find(t => t.id === id);
+export const talent = (id: string, cls: ClassId = 'knight') => CLASS_TALENTS[cls].find(t => t.id === id) ?? TALENTS.find(t => t.id === id) ?? ARCHER_TALENTS.find(t => t.id === id) ?? MAGE_TALENTS.find(t => t.id === id);
 /** A talent point at every level up (the first at level 2; 29 at level 30). */
 export const pointsAt = (level: number) => Math.max(0, level - 1);
 export const spent = (t: Talents) => Object.values(t).reduce((a, b) => a + b, 0);
@@ -469,10 +492,11 @@ export const mods = (s: State) => {
     /** An ability's damage unit: a normal swing, by style (two-handed abilities hit harder, dual wield's less). */
     unit: NORMAL_SWING * ABILITY_SCALE[style],
     cost: (id: AbilityId) => Math.max(0, ABILITIES[id].rage - (ABILITIES[id].rage > 0 ? f(s, 'rageCost') : 0)),
-    knows: (id: AbilityId) => ([...CLASS_ABILITIES[s.cls ?? 'knight'], ...PASSIVES[s.cls ?? 'knight']] as AbilityId[]).includes(id) && s.level >= ABILITIES[id].level,
-    /** The Archer's Auto Shot: seconds between shots, each arrow's damage (before `out`; × the ranged weapon's rating
-     *  against the melee weapon's, as `out` carries the melee one's), and range. */
-    archer: (s.cls ?? 'knight') === 'archer',
+    /** Whether a move is learned (the Mage's spells also answer for the Archer twins they work as: sim.ts runs them as those). */
+    knows: (id: AbilityId) => ([...CLASS_ABILITIES[s.cls ?? 'knight'], ...PASSIVES[s.cls ?? 'knight']] as AbilityId[]).some(x => x === id || TWIN[x] === id) && s.level >= ABILITIES[id].level,
+    /** The Archer's Auto Shot (the Mage's Shoot): seconds between shots, each arrow's damage (before `out`; × the ranged
+     *  weapon's rating against the melee weapon's, as `out` carries the melee one's), and range. */
+    archer: isRanged(s.cls),
     shotTime: RANGED.speed * WEAPON_TYPES[s.kit?.ranged?.weapon ?? 'bow'].speed / speed,
     shotDamage: RANGED.damage * WEAPON_TYPES[s.kit?.ranged?.weapon ?? 'bow'].speed * weaponFactor(s.kit?.ranged?.rating ?? OWN_RATING, s.level) / weaponFactor(kit?.rating ?? OWN_RATING, s.level),
     shotCrit: WEAPON_TYPES[s.kit?.ranged?.weapon ?? 'bow'].crit,
@@ -494,7 +518,7 @@ export const mods = (s: State) => {
     shock: f(s, 'shock') ? { radius: 3.5, stun: f(s, 'shock') } : null,
     /** Your hit table against an enemy's blow: dodge (Agility), parry (style and Strength), block (a shield). */
     dodge: clamp01(DEFENCE.max, DEFENCE.dodge + f(s, 'dodge') + lv(s, 'dodge')),
-    parry: (s.cls ?? 'knight') === 'archer' ? 0 : clamp01(DEFENCE.max, DEFENCE.parry[style] + f(s, 'parry') + lv(s, 'parry')), // (the Archer: no blade to parry with)
+    parry: isRanged(s.cls) ? 0 : clamp01(DEFENCE.max, DEFENCE.parry[style] + f(s, 'parry') + lv(s, 'parry')), // (the Archer: no blade to parry with)
     blockChance: style === 'shield' ? clamp01(DEFENCE.blockMax, (kit?.block ?? DEFENCE.block) + f(s, 'block')) : 0,
     blockReduce: DEFENCE.blockReduce,
     overpower: ABILITIES.overpower.damage * (1 + f(s, 'overpower')),
