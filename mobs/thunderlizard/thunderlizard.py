@@ -43,13 +43,13 @@ def turn(name, deg):
     pb = rig.pose.bones[name]; h = pb.head.copy()
     pb.matrix = Matrix.Translation(h) @ Matrix.Rotation(math.radians(deg), 4, 'X') @ Matrix.Translation(-h) @ pb.matrix
     bpy.context.view_layer.update()
-DROP = 0.5
+DROP = 0.15
 feet0 = {n: rig.pose.bones[n].tail.copy() for n in ('FrontLowerLeg.L', 'FrontLowerLeg.R', 'BackLowerLeg.L', 'BackLowerLeg.R')}
 rig.pose.bones['Body'].location = rig.pose.bones['Body'].bone.matrix_local.inverted().to_3x3() @ V(0, 0, -DROP)
 bpy.context.view_layer.update()
 rig.pose.bones['Tail1'].location = rig.pose.bones['Tail1'].bone.matrix_local.inverted().to_3x3() @ V(0, 0.1, -0.6)
 bpy.context.view_layer.update()
-for n, d in (('Neck1', 30), ('Neck2', 22), ('Neck3', 14), ('Tail2', 10), ('Tail3', 20), ('Tail4', 14), ('Tail5', 6), ('Tail6', -4)): turn(n, d)
+for n, d in (('Neck1', 22), ('Neck2', 16), ('Neck3', 10), ('Tail2', 10), ('Tail3', 20), ('Tail4', 14), ('Tail5', 6), ('Tail6', -4)): turn(n, d)
 # The legs bent back onto the ground (each foot where it stood): turned about X, bone by bone, until the foot is home.
 CHAINS = {'FrontLowerLeg.L': ('FrontUpperLeg.L', 'FrontLowerLeg.L'), 'FrontLowerLeg.R': ('FrontUpperLeg.R', 'FrontLowerLeg.R'),
           'BackLowerLeg.L': ('BackLeg.L', 'BackUpperLeg.L', 'BackLowerLeg.L'), 'BackLowerLeg.R': ('BackLeg.R', 'BackUpperLeg.R', 'BackLowerLeg.R')}
@@ -116,47 +116,50 @@ def tube(mb, a, b, ra, rb, n=5, sx=1.0, sz=1.0):
         t = i / (n - 1); blob(mb, a.lerp(b, t), ra + (rb - ra) * t, sx, 1, sz)
 def along(d): return V(0, 1, 0).rotation_difference(d)
 
-H = B['Head'][0].copy() + V(0, -0.05, 0.2)  # where the skull sits on the neck
-F = V(0, -1, -0.16).normalized()  # the head's forward (a little down)
+H = B['Head'][0].copy() + V(0, -0.1, 0.05)  # where the skull sits on the neck
+F = V(0, -1, -0.32).normalized()  # the head's forward (the snout held down, the horn forward)
 X = V(1, 0, 0); U = F.cross(X).normalized()
 if U.z < 0: U = -U
 HQ = along(F)
-HS = 1.3
+HS = 1.45  # (the old world's thunder lizards carry a big rhino's head)
 def hp(f, x, u): return H + (F * f + X * x + U * u) * HS
 mb, mbo = family('TLBody')
-# Trunk: a heavy, low barrel, the back arched highest over the middle; a deep chest; broad hips.
-blob(mb, V(0, -1.55, 1.75), 0.95, 1.08, 1.15, 0.95)  # chest
-blob(mb, V(0, -0.8, 2.15), 0.95, 1.06, 1.2, 1.0)
-blob(mb, V(0, 0.0, 2.3), 1.0, 1.08, 1.25, 1.02)  # the arch of the back
-blob(mb, V(0, 0.1, 1.5), 0.95, 1.12, 1.35, 0.82)  # belly, slung low
-blob(mb, V(0, 1.2, 1.95), 0.9, 1.06, 1.15, 0.95)  # hips
-blob(mb, V(0, 1.95, 2.0), 0.7, 1.0, 1.0, 0.95)  # rump into the tail
+# Trunk: short, deep and heavy (a rhino's barrel, not a crocodile's), standing well up on its legs; the back rising over
+# the shoulders and highest over the middle, falling a little to the rump.
+blob(mb, V(0, -1.75, 2.35), 1.05, 1.08, 1.0, 1.05)  # chest
+blob(mb, V(0, -1.25, 2.95), 0.85, 1.02, 1.2, 0.9)  # over the shoulders
+blob(mb, V(0, -0.3, 2.65), 1.1, 1.1, 1.25, 1.05)  # the middle, highest
+blob(mb, V(0, 0.0, 2.05), 1.0, 1.12, 1.3, 0.85)  # belly
+blob(mb, V(0, 1.3, 2.6), 1.0, 1.06, 1.1, 1.0)  # hips
+blob(mb, V(0, 2.05, 2.55), 0.8, 1.0, 1.0, 0.95)  # rump into the tail
 for s in (1, -1):
-    blob(mb, V(0.66 * s, -1.85, 1.55), 0.6, 0.9, 1.0, 1.2)  # shoulder
-    blob(mb, V(0.62 * s, 1.55, 1.6), 0.62, 0.9, 1.1, 1.2)  # haunch
-# Neck: short, thick, low, running straight into the skull.
-n0 = B['Neck1'][0] + V(0, 0, -0.2)
+    blob(mb, V(0.72 * s, -1.9, 2.1), 0.68, 0.9, 1.0, 1.15)  # shoulder
+    blob(mb, V(0.66 * s, 1.65, 2.2), 0.72, 0.9, 1.1, 1.15)  # haunch
+# Neck: short and very thick, running down and forward into the skull.
+n0 = B['Neck1'][0] + V(0, 0, -0.15)
 for i in range(5):
-    t = i / 4; blob(mb, n0.lerp(H + V(0, 0.15, -0.1), t), 0.82 - 0.2 * t, 1.0, 1.0, 0.95)
-# Legs: short, thick and bowed out a little, onto round feet.
+    t = i / 4; blob(mb, n0.lerp(H + V(0, 0.2, -0.05), t), 0.92 - 0.22 * t, 1.0, 1.0, 1.0)
+# Legs: thick pillars, elbows a little out, onto big round feet.
 def legs():
     out = []
     for s, side in ((1, '.L'), (-1, '.R')):
         sh = B['FrontUpperLeg' + side]; lo = B['FrontLowerLeg' + side]
-        a = V(0.72 * s, sh[0].y, sh[0].z - 0.15); k = V(0.8 * s, (sh[1].y + lo[1].y) / 2 - 0.15, 0.85); f = V(0.8 * s, lo[1].y - 0.1, 0.3)
-        tube(mb, a, k, 0.55, 0.45, 4); tube(mb, k, f, 0.45, 0.42, 4)
-        blob(mb, V(0.8 * s, lo[1].y - 0.14, 0.2), 0.47, 1.05, 1.12, 0.48); out.append((V(0.8 * s, lo[1].y - 0.14, 0.2), 'front', s, k))
+        a = V(0.76 * s, sh[0].y, sh[0].z - 0.25); k = V(0.84 * s, sh[1].y + 0.05, 1.05); f = V(0.84 * s, lo[1].y - 0.12, 0.35)
+        tube(mb, a, k, 0.6, 0.5, 4); tube(mb, k, f, 0.5, 0.47, 4)
+        c = V(0.85 * s, lo[1].y - 0.18, 0.22)
+        blob(mb, c, 0.56, 1.05, 1.15, 0.5); out.append((c, 'front', s, k))
         bl, bu, bw = (B[n + side] for n in ('BackLeg', 'BackUpperLeg', 'BackLowerLeg'))
-        blob(mb, V(0.7 * s, bl[1].y + 0.1, 1.55), 0.58, 0.85, 1.15, 1.1)  # thigh
-        k = V(0.76 * s, bu[1].y - 0.1, 0.95); f = V(0.78 * s, bw[1].y, 0.3)
-        tube(mb, V(0.72 * s, bl[1].y + 0.2, 1.4), k, 0.5, 0.42, 4); tube(mb, k, f, 0.42, 0.4, 4)
-        blob(mb, V(0.78 * s, bw[1].y - 0.05, 0.19), 0.45, 1.05, 1.12, 0.48); out.append((V(0.78 * s, bw[1].y - 0.05, 0.19), 'back', s, k))
+        blob(mb, V(0.72 * s, bl[1].y + 0.15, 1.95), 0.74, 0.85, 1.15, 1.15)  # thigh
+        k = V(0.8 * s, bu[1].y - 0.15, 1.1); f = V(0.82 * s, bw[1].y - 0.05, 0.35)
+        tube(mb, V(0.74 * s, bl[1].y + 0.25, 1.7), k, 0.58, 0.48, 4); tube(mb, k, f, 0.48, 0.45, 4)
+        c = V(0.82 * s, bw[1].y - 0.12, 0.21)
+        blob(mb, c, 0.53, 1.05, 1.15, 0.5); out.append((c, 'back', s, k))
     return out
 FEET = legs()
-# The tail: thick at the root, tapering, held out behind and sloping down; drawn on past the last bone.
-tp = [V(0, 2.0, 2.0)] + [B[n][1] for n in ('Tail1', 'Tail2', 'Tail3', 'Tail4', 'Tail5', 'Tail6', 'Tail7')]
-tp[1] = tp[1] + V(0, 0, -0.25)
-TAIL_R = [0.72, 0.62, 0.54, 0.46, 0.38, 0.3, 0.22, 0.13]
+# The tail: thick at the root, tapering fast to a spiked club end, held out behind and sloping down.
+tp = [V(0, 2.3, 2.65)] + [B[n][1] for n in ('Tail1', 'Tail2', 'Tail3', 'Tail4', 'Tail5', 'Tail6', 'Tail7')]
+tp[1] = tp[1] + V(0, 0, -0.2)
+TAIL_R = [0.66, 0.54, 0.44, 0.36, 0.29, 0.23, 0.18, 0.12]
 for i in range(len(tp) - 1):
     for k in range(3):
         t = k / 3; blob(mb, tp[i].lerp(tp[i + 1], t), TAIL_R[i] + (TAIL_R[i + 1] - TAIL_R[i]) * t, 1.0, 1.0, 0.85)
@@ -304,7 +307,7 @@ class Part:
         """A faceted crystal plate: a leaf-shaped diamond in section (wide along the body, thin across), base to point."""
         up = up.normalized(); along_ = (along_ - up * along_.dot(up)).normalized(); across = up.cross(along_).normalized()
         st = len(self.verts)
-        prof = ((0.0, 0.55), (0.3, 1.0), (0.62, 0.78), (0.86, 0.38))
+        prof = ((0.0, 0.62), (0.28, 1.0), (0.6, 0.86), (0.84, 0.45))
         for t, w in prof:
             c = base + up * length * t + along_ * length * 0.08 * t
             for v in (along_ * width * w, across * thick * w, -along_ * width * w, -across * thick * w):
@@ -339,18 +342,27 @@ def onto(p, d):
 def spine_plates():
     n = 0
     for row, s in ((0, 1), (1, -1)):
-        y = -2.45 + row * 0.42
-        while y < 3.35:
-            L = 0.4 + 1.0 * math.exp(-((y + 0.1) / 2.1) ** 2)
-            if y > 2.2: L = max(0.18, L * (1 - (y - 2.2) * 0.35))
-            h = cast(V(0.17 * s, y, 6.0), V(0, 0, -1))
+        y = -2.0 + row * 0.48
+        while y < 3.6:
+            L = 0.45 + 1.0 * math.exp(-((y + 0.3) / 1.55) ** 2)
+            if y > 1.9: L = max(0.2, 0.55 - (y - 1.9) * 0.2)
+            h = cast(V(0.2 * s, y, 7.0), V(0, 0, -1))
             if h:
                 hit, nrm, fi = h
-                up = (V(0, 0, 1) * 0.65 + nrm * 0.35 + V(0.22 * s, 0.12, 0)).normalized()
-                crys.plate(hit - up * 0.12 * L, up, V(0, 1, 0), L * 1.05, L * 0.42, L * 0.12, CRYSTAL, face_weights(fi, hit)); n += 1
-            y += 0.84 - 0.2 * (y > 2.0)
+                up = (V(0, 0, 1) * 0.75 + nrm * 0.25 + V(0.16 * s, 0.12, 0)).normalized()
+                crys.plate(hit - up * 0.14 * L, up, V(0, 1, 0), L * 1.2, L * 0.42, L * 0.15, CRYSTAL, face_weights(fi, hit)); n += 1
+            y += 1.0 if y < 1.9 else 0.55
     return n
 print('PLATES', spine_plates())
+# A row of short bony spikes down each side of the neck and over the shoulders (the old world's dark-tipped scutes).
+for s in (1, -1):
+    for k in range(6):
+        y = -3.05 + k * 0.5; x = (0.48 + 0.08 * k) * s
+        h = cast(V(x, y, 7.0), V(0, 0, -1))
+        if not h: continue
+        hit, nrm, fi = h
+        d = (nrm * 0.6 + V(0, 0, 0.6) + V(0.3 * s, 0.45, 0)).normalized()
+        bits.horn(hit - d * 0.06, d, 0.34 + 0.04 * min(k, 3), 0.11, V(0, 1, 0), NAIL, face_weights(fi, hit), bend=V(0, 1, 0), bendk=0.4, sides=7, rings=4)
 # The tail's end: three pairs of spikes fanning out sideways, back and up.
 for k, (bn, t) in enumerate((('Tail6', 0.4), ('Tail7', 0.15), ('Tail7', 0.7))):
     c = at(bn, t); d = (B[bn][1] - B[bn][0]).normalized()
@@ -411,7 +423,7 @@ for p in body.data.polygons:
     for li in p.loop_indices:
         v = body.data.vertices[body.data.loops[li].vertex_index]; b = dom(body, v)
         leg = 0.0
-        if b.startswith(LEGB) and 'Shoulder' not in b and b != 'Back': leg = max(0.0, min(1.0, (1.05 - v.co.z) / 0.7))
+        if b.startswith(LEGB) and 'Shoulder' not in b and b != 'Back': leg = max(0.0, min(1.0, (1.4 - v.co.z) / 0.9))
         a_.data[li].color = (SKIN / NPART, leg, 0, 1)
 for o, pid in ((jaw, SKIN), (mouth, MOUTH), (tongue, TONGUE)):
     a_ = mask_layer(o)
@@ -441,7 +453,8 @@ RES = 1024
 scene.render.engine = 'CYCLES'; scene.cycles.device = 'CPU'; scene.cycles.samples = 4
 def bake_img(name):
     im = bpy.data.images.new(name, RES, RES, float_buffer=True); im.colorspace_settings.name = 'Non-Color'; return im
-imgs = {k: bake_img(k) for k in ('mask', 'detail', 'detail2', 'ao')}
+SCALE_SC = 2.7  # (big plate scales, about 30 cm across)
+imgs = {k: bake_img(k) for k in ('mask', 'detail', 'detail2', 'detail3', 'ao')}
 def graph(m, which):
     nt = m.node_tree; nt.nodes.clear(); N = nt.nodes.new; L = nt.links.new
     em = N('ShaderNodeEmission'); L(em.outputs[0], N('ShaderNodeOutputMaterial').inputs['Surface'])
@@ -451,7 +464,7 @@ def graph(m, which):
     elif which == 'detail':
         # R: the hide's plates (distance to a cell's edge, big cells); G: smaller cells; B: which way the surface faces (up).
         comb = N('ShaderNodeCombineColor')
-        for ch, sc in ((0, 4.2), (1, 8.5)):
+        for ch, sc in ((0, SCALE_SC), (1, 8.5)):
             vo = N('ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = sc
             ns = N('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = 1.2; ns.inputs['Detail'].default_value = 2
             mx = N('ShaderNodeMix'); mx.data_type = 'VECTOR'; mx.inputs['Factor'].default_value = 0.12
@@ -460,6 +473,19 @@ def graph(m, which):
         geo = N('ShaderNodeNewGeometry'); sep = N('ShaderNodeSeparateXYZ'); L(geo.outputs['Normal'], sep.inputs[0])
         ma = N('ShaderNodeMath'); ma.operation = 'MULTIPLY_ADD'; ma.inputs[1].default_value = 0.5; ma.inputs[2].default_value = 0.5
         L(sep.outputs['Z'], ma.inputs[0]); L(ma.outputs[0], comb.inputs[2]); L(comb.outputs[0], em.inputs[0])
+    elif which == 'detail3':
+        # The same big cells as detail's R (the same warp): R = distance from the cell's centre (a scale's dome), G = a
+        # random value per cell (each scale its own shade), B = which way the surface faces along the body (+Y).
+        comb = N('ShaderNodeCombineColor')
+        vo = N('ShaderNodeTexVoronoi'); vo.feature = 'F1'; vo.inputs['Scale'].default_value = SCALE_SC
+        ns = N('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = 1.2; ns.inputs['Detail'].default_value = 2
+        mx = N('ShaderNodeMix'); mx.data_type = 'VECTOR'; mx.inputs['Factor'].default_value = 0.12
+        L(tc.outputs['Object'], mx.inputs[4]); L(ns.outputs['Color'], mx.inputs[5]); L(mx.outputs[1], vo.inputs['Vector'])
+        L(vo.outputs['Distance'], comb.inputs[0])
+        sc = N('ShaderNodeSeparateColor'); L(vo.outputs['Color'], sc.inputs[0]); L(sc.outputs[0], comb.inputs[1])
+        geo = N('ShaderNodeNewGeometry'); sep = N('ShaderNodeSeparateXYZ'); L(geo.outputs['Normal'], sep.inputs[0])
+        ma = N('ShaderNodeMath'); ma.operation = 'MULTIPLY_ADD'; ma.inputs[1].default_value = 0.5; ma.inputs[2].default_value = 0.5
+        L(sep.outputs['Y'], ma.inputs[0]); L(ma.outputs[0], comb.inputs[2]); L(comb.outputs[0], em.inputs[0])
     elif which == 'detail2':
         # R: object Y (along the body, for the bands), G: object Z (height), B: a soft noise to break the bands.
         comb = N('ShaderNodeCombineColor'); sep = N('ShaderNodeSeparateXYZ'); L(tc.outputs['Object'], sep.inputs[0])
@@ -472,7 +498,7 @@ def graph(m, which):
 for o in bpy.data.objects: o.select_set(o in parts)
 bpy.context.view_layer.objects.active = body
 scene.render.bake.margin = 6
-for which in ('mask', 'detail', 'detail2'):
+for which in ('mask', 'detail', 'detail2', 'detail3'):
     graph(mat, which)
     bpy.ops.object.bake(type='EMIT')
 for n in mat.node_tree.nodes:
@@ -481,7 +507,7 @@ scene.cycles.samples = 48
 bpy.ops.object.bake(type='AO')
 rig.data.pose_position = 'POSE'
 def px(k): return np.array(imgs[k].pixels[:], dtype=np.float32).reshape(RES, RES, 4)
-M, D, D2, AO = px('mask'), px('detail'), px('detail2'), px('ao')[..., 0]
+M, D, D2, D3, AO = px('mask'), px('detail'), px('detail2'), px('detail3'), px('ao')[..., 0]
 def box(x, r=3):
     k = np.ones(2 * r + 1, np.float32) / (2 * r + 1)
     x = np.apply_along_axis(lambda c: np.convolve(c, k, 'same'), 0, x)
@@ -489,6 +515,7 @@ def box(x, r=3):
 AO = box(AO)
 pid = np.rint(M[..., 0] * NPART).astype(int); leg = M[..., 1:2]; grad = M[..., 2:3]
 plate = D[..., 0:1]; plate2 = D[..., 1:2]; top = D[..., 2:3]
+f1 = D3[..., 0:1]; cellr = D3[..., 1:2]
 yy = (D2[..., 0:1] - 0.5) / 0.1; zz = D2[..., 1:2] / 0.2; nz = D2[..., 2:3]
 ao = (0.42 + 0.58 * np.clip(AO, 0, 1))[..., None]
 def rgb(*c): return np.array(c, dtype=np.float32) / 255
@@ -496,7 +523,7 @@ def mix(a, b, t): return a * (1 - t) + b * t
 PALETTES = {
     # The Barrens' storm-blue thunder lizard (it reads against the plains' gold grass): slate blue mottled with a darker
     # navy, a pale grey-lilac belly, pale jade crystal plates.
-    'thunderlizard': dict(hide=rgb(78, 112, 140), band=rgb(40, 58, 92), belly=rgb(178, 182, 190), seam=rgb(30, 40, 62), leg=rgb(60, 86, 112),
+    'thunderlizard': dict(hide=rgb(92, 132, 164), band=rgb(48, 70, 108), belly=rgb(190, 194, 200), seam=rgb(30, 40, 62), leg=rgb(72, 102, 132),
                           cbase=rgb(24, 92, 88), cmid=rgb(92, 196, 160), ctip=rgb(214, 255, 236)),
     # Variant a, Durotar's Thunder Ridge: mauve-pink hide mottled plum, green crystals.
     'thunderlizard-variant-a': dict(hide=rgb(190, 146, 156), band=rgb(122, 80, 104), belly=rgb(226, 206, 200), seam=rgb(92, 56, 74), leg=rgb(160, 116, 128),
@@ -513,15 +540,19 @@ def paint(P):
     # Bands: wavy stripes across the back and flanks, from the hump to the tail, fading down the sides.
     wav = np.sin(yy * 4.2 + (nz - 0.5) * 9.0 + (zz - 2.5) * 1.2)
     # A dark saddle down the spine, and dark mottles (blotches of plates) over the flanks, the head and the tail.
-    band = np.clip((up_ - 0.25) * 1.8, 0, 1) * np.clip((zz - 1.6) / 0.8, 0, 1)
+    band = np.clip((up_ - 0.25) * 1.8, 0, 1) * np.clip((zz - 2.4) / 0.8, 0, 1)
     blot = np.clip((nz - 0.52) * 7.0 + wav * 0.25, 0, 1) * np.clip(1.2 - plate2 * 4, 0, 1)
     hide = mix(P['hide'], P['band'], np.clip(band * 0.75 + blot * 0.55, 0, 0.85))
-    hide = mix(hide, P['belly'], np.clip(-up_ - 0.1, 0, 1) * 1.15 * np.clip((1.9 - zz) / 0.8, 0, 1))
+    hide = mix(hide, P['belly'], np.clip(-up_ - 0.1, 0, 1) * 1.15 * np.clip((2.5 - zz) / 0.8, 0, 1))
     hide = mix(hide, P['leg'], np.clip(leg * 1.2, 0, 1) * 0.7)
-    # The plates: a dark seam at each cell's edge, a lighter rim inside it (the hand-painted bevel).
-    seam = np.clip(1 - plate / 0.035, 0, 1); seam2 = np.clip(1 - plate2 / 0.03, 0, 1) * 0.45
-    rim = np.clip((plate - 0.035) / 0.05, 0, 1) * np.clip(1 - (plate - 0.09) / 0.07, 0, 1)
-    hide = mix(hide, P['seam'], np.maximum(seam, seam2) * 0.42) * (1 + rim * 0.14 + np.clip(up_, 0, 1) * 0.1)
+    # The scales: big plates, each its own shade, domed (light in the middle, darkening to its edge, lit from above), a
+    # bright bevel just inside the edge and a hard dark seam between scales; fine cracks in the smaller cells too.
+    tone = 0.86 + 0.28 * cellr
+    dome = 1.1 - 0.32 * np.clip(f1 / 0.5, 0, 1) ** 1.5
+    hide = hide * tone * dome
+    seam = np.clip(1 - plate / 0.04, 0, 1) ** 0.8; seam2 = np.clip(1 - plate2 / 0.025, 0, 1) * 0.35
+    rim = np.clip((plate - 0.04) / 0.04, 0, 1) * np.clip(1 - (plate - 0.09) / 0.05, 0, 1)
+    hide = mix(hide, P['seam'], np.maximum(seam, seam2) * 0.9) * (1 + rim * 0.22 + np.clip(up_, 0, 1) * 0.08)
     col = np.zeros((RES, RES, 3), np.float32)
     sel = lambda k: (pid == k)[..., None]
     col = np.where(sel(SKIN), hide, col)
