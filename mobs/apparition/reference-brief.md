@@ -44,3 +44,8 @@ Spectre: violet mist, lilac glows.
 
 ## Original touches
 Our own name, a peaked hood, no visible face at all, three bands rather than chains, our own wisp flare.
+
+## Revision (2026-12-15, Steve: "Just one variant. The light blue one. Make it look less like a humanoid ghost and more like energy")
+The spectre dropped. The apparition rebuilt with none of the Rogue's meshes: one smooth metaball body of streaming
+cyan light on her drawn-out rig (cowl with a void and glowing eyes, arms of light with streamers and talons, a banded
+tail flaring in wisps), drawn self-lit and a little see-through in game.
