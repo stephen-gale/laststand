@@ -17,7 +17,7 @@
 # nothing here is armour.
 #
 #   pip install bpy   (Python 3.11; Blender 5.0 as a module)
-#   python scripts/blender/race.py <KayKit Adventurers dir> <out dir> <dwarf|nightelf|deathless|orc|troll> [Knight Rogue Rogue_Hooded Mage]
+#   python scripts/blender/race.py <KayKit Adventurers dir> <out dir> <dwarf|nightelf|deathless|orc|troll|gnome> [Knight Rogue Rogue_Hooded Mage]
 #
 # Writes <out>/<name>_<race>/<name>_<race>.glb (lower case, e.g. knight_dwarf) for each, with every clip
 # (scripts/build-models.mjs keeps the game's), and a .blend beside it. scripts/blender/render.py renders them.
@@ -70,6 +70,17 @@ RACES = {
         hair=(rgb(14, 12, 14), rgb(104, 98, 108)),          # black
         brass=(rgb(86, 14, 12), rgb(226, 90, 64)),          # (the topknot's band: red leather)
         eye=(rgb(255, 196, 60), rgb(200, 60, 10)),          # amber
+        glow=None,
+    ),
+    'gnome': dict(
+        leg=0.5,                                             # (shorter than a dwarf's)
+        body=dict(BODY, torso=(0.76, 0.8), limbs=0.74, hands=0.95),
+        stretch=dict(upperarm=0.82, lowerarm=0.84, hand=1.0), stretch_f=dict(upperarm=0.82, lowerarm=0.84, hand=1.0),
+        head=dict(HEAD, scale=1.1, width=0.94, jaw=0.8, lower=1.0, cranium=0.86, nose=(1.75, 1.3, 1.8), ear=0.5, eye=(0.95, 0.95)),
+        helm=(1.33, 0.04, 0.0),                             # (the helm grows with the big head, clear of the brows)
+        skin=(rgb(170, 110, 92), rgb(255, 222, 204)),      # rosy, pale
+        hair=(rgb(150, 30, 90), rgb(255, 130, 200)),        # bright pink
+        brass=(rgb(110, 70, 26), rgb(240, 196, 100)),
         glow=None,
     ),
     'troll': dict(
@@ -261,12 +272,40 @@ def nightelf_parts(rig, female):
     return [p.build(smooth=False), p.build(mirror=True, smooth=False)]
 
 
+def gnome_parts(rig, female):
+    """Huge pointed ears swept out and up (KayKit's own shrunk away by the head's `ear`); the men a big curled
+    moustache, the women two high pigtails."""
+    neck = bh(rig, 'head')
+    out = []
+    p = K.Part('Race_Ear_L')
+    D = V(1.0, 0.3, 0.42)
+    blade_geo(p, S_EAR, hp(neck, 0.47, 0.02, 0.38), D, V(0, 0, 1).cross(D) * -1 + V(0, 0, 0.6), 0.62, 0.46, t=0.1,
+              bend=V(-0.02, 0.08, 0.16), bones=HB, profile=(0.7, 1.0, 0.85, 0.5, 0.0))
+    out += [p.build(smooth=False), p.build(mirror=True, smooth=False)]
+    h = K.Part('Race_Hair')
+    if not female:
+        # The moustache: two thick locks from under the nose out past the cheeks, their ends curled up.
+        for s in (1, -1):
+            tube(h, S_BRAID, [hp(neck, 0, -0.6, 0.27), hp(neck, s * 0.14, -0.6, 0.25), hp(neck, s * 0.3, -0.54, 0.22), hp(neck, s * 0.4, -0.46, 0.27),
+                              hp(neck, s * 0.42, -0.44, 0.36)], [0.065, 0.07, 0.06, 0.04, 0.0], HB, sides=7)
+    else:
+        # Two pigtails from high on the sides of the head, bound with brass, out a little and hanging down.
+        for s in (1, -1):
+            r = V(s * 0.44, 0.1, 0.8)
+            ball(h, S_HAIR, hp(neck, *r), (0.09, 0.1, 0.1), HB, rings=4, sides=8)
+            tube(h, S_BRASS, [hp(neck, *(r + V(s * 0.07, 0.0, -0.01))), hp(neck, *(r + V(s * 0.13, 0.0, -0.04)))], [0.075, 0.075], HB, sides=8)
+            tube(h, S_BRAID, [hp(neck, *(r + V(s * 0.13, 0.0, -0.04))), hp(neck, *(r + V(s * 0.24, 0.02, -0.2))), hp(neck, *(r + V(s * 0.27, 0.04, -0.45))),
+                               hp(neck, *(r + V(s * 0.24, 0.04, -0.66)))], [0.1, 0.11, 0.08, 0.0], HB, sides=8)
+    out.append(h.build(smooth=True))
+    return out
+
+
 def deathless_parts(rig, female):
     """None: the Deathless keep a human face (Steve, 2026-12-15: less frightening); their skin, hair and eyes set them apart."""
     return []
 
 
-PARTS = {'dwarf': dwarf_parts, 'nightelf': nightelf_parts, 'deathless': deathless_parts}
+PARTS = {'dwarf': dwarf_parts, 'nightelf': nightelf_parts, 'deathless': deathless_parts, 'gnome': gnome_parts}
 OWN_HEADS = {'orc': orchead, 'troll': trollhead}
 
 
