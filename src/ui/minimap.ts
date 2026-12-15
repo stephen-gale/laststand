@@ -26,7 +26,7 @@ const AREA: Record<string, { open: string; shut: string }> = {
   jungle: { open: '#4e6e38', shut: '#14240f' },
   cove: { open: '#e0cc94', shut: '#6a7a40' },
   moonwood: { open: '#4e6a66', shut: '#1c2438' },
-  savanna: { open: '#c08a58', shut: '#6e321c' },
+  canyons: { open: '#c08a58', shut: '#6e321c' },
 };
 
 /** How far the window reaches in a zone with bounds (the city): it's small, so closer in. */

@@ -15,7 +15,8 @@
 #                  eyes glowing, an orb of moonlight in each hand (a glow material, moonkincaster_glow).
 #
 #   python scripts/blender/moonkin.py <KayKit Adventurers dir> <out dir>
-# writes <out>/moonkin.glb, <out>/moonkincaster.glb, moonkin.blend and the textures (and two colour variants).
+# writes <out>/moonkin.glb, <out>/moonkincaster.glb, moonkin.blend and the textures (the Highland Owlbeast's atlas,
+# moonkin-owlbeast, drawn on the moonkin's model in game; and two colour variants).
 import bpy, bmesh, math, random, sys, os
 import numpy as np
 from mathutils import Vector, Matrix
@@ -522,6 +523,14 @@ PAL = {
                               mantle=rgb(32, 30, 36), mantle_l=rgb(80, 76, 86), face=rgb(70, 66, 72), tip=rgb(70, 64, 70),
                               skin=rgb(240, 170, 50), skin_d=rgb(176, 90, 24), antler=rgb(70, 64, 60), antler_d=rgb(28, 24, 22),
                               stone=rgb(150, 160, 160), hole=rgb(30, 30, 34), tassel=rgb(150, 150, 150), orb=rgb(225, 200, 255)),
+    # The Highland Owlbeast (2026-12-15): the Hinterlands' red-and-black owlbeast (Classic's Primitive and Vicious
+    # Owlbeasts): a blue-black mantle, face and antlers, flame-red arms and legs, a belly from gold to orange, black-tipped
+    # wing feathers, a dark beak, bone-white charms. Drawn bigger, as the elites.
+    'moonkin-owlbeast': dict(flank=rgb(200, 56, 20), flank_d=rgb(108, 20, 10), belly=rgb(252, 214, 112), belly_d=rgb(214, 118, 36),
+                             mantle=rgb(28, 30, 44), mantle_l=rgb(98, 106, 134), face=rgb(104, 108, 126), tip=rgb(34, 34, 44),
+                             skin=rgb(196, 92, 34), skin_d=rgb(104, 34, 14), antler=rgb(66, 64, 72), antler_d=rgb(20, 20, 26),
+                             stone=rgb(214, 204, 178), hole=rgb(34, 28, 26), tassel=rgb(140, 150, 164), orb=rgb(225, 200, 255),
+                             beak=rgb(112, 110, 120), beak_d=rgb(40, 38, 46)),
 }
 COMMON = dict(claw=rgb(28, 28, 34), claw_l=rgb(190, 190, 200), beak=rgb(250, 202, 56), beak_d=rgb(176, 110, 18), mouth=rgb(176, 36, 48),
               eye=rgb(14, 12, 16), shine=rgb(255, 255, 255))
