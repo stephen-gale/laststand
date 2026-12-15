@@ -49,8 +49,8 @@ P = dict(
     tail=[(0, 0.17, 0.34), (0, 0.34, 0.31), (0, 0.5, 0.26), (0, 0.63, 0.2), (0, 0.72, 0.13)],
     back_leg=[(0.075, 0.15, 0.31), (0.13, 0.07, 0.2), (0.13, 0.17, 0.08), (0.13, 0.11, 0.02)],
     front_leg=[(0.07, -0.1, 0.38), (0.11, -0.07, 0.24), (0.11, -0.14, 0.09), (0.11, -0.2, 0.03)],
-    fore=((0.05, -0.06, 0.47), (0.45, 0.06, 1.18)),     # the forewing: root, tip
-    hind=((0.05, 0.02, 0.44), (0.56, 0.34, 0.6)),       # the hindwing: root, tip
+    fore=((0.05, -0.06, 0.47), (0.34, 0.03, 0.97)),     # the forewing: root, tip (Steve 2026-12-15: smaller, delicate)
+    hind=((0.05, 0.02, 0.44), (0.42, 0.27, 0.56)),      # the hindwing: root, tip
 )
 TAIL_BONES = ['tail0', 'tail1', 'tail2', 'tail3']
 
@@ -267,7 +267,7 @@ def wing_outline(kind):
         def R(w):
             base = 1.0 - 0.38 * w ** 1.6                      # long at the leading edge, shorter toward the body
             base *= 1 + 0.1 * math.exp(-((w - 0.06) / 0.05) ** 2)   # a pointed tip, swept forward
-            scal = 1 - 0.055 * abs(math.sin(w * math.pi * 6.5)) ** 0.6   # the scalloped edge
+            scal = 1 - 0.035 * abs(math.sin(w * math.pi * 6.5)) ** 0.6   # the scalloped edge
             return base * scal
     else:
         span = rad(80)
@@ -295,7 +295,7 @@ def wing_part(kind, region=R_WING):
     if kind == 'hind':
         # the hindwing's leading edge is its tip direction turned forward a little, the fan sweeping back from there
         pass
-    nw, nr = (14, 7) if kind == 'fore' else (11, 6)
+    nw, nr = (18, 8) if kind == 'fore' else (14, 6)
     part = Part(f'{kind}wing', smooth=True)
     verts, faces, par = [], [], []
     idx = {}
@@ -306,7 +306,7 @@ def wing_part(kind, region=R_WING):
             ang = (w - (0.0 if kind == 'fore' else 0.25)) * span
             d = lead * math.cos(ang) + back * math.sin(ang)
             r = f * R(w) * L
-            cup = 0.06 * L * f ** 2 * math.sin(math.pi * w)    # cupped toward the body's front
+            cup = 0.025 * L * f ** 2 * math.sin(math.pi * w)    # cupped toward the body's front
             verts.append(root + d * r + nrm * (-cup) * 0.4 + V(0, -cup * 0.3, 0)); idx[key] = len(verts) - 1
         return idx[key]
     for i in range(nw):
@@ -395,27 +395,27 @@ def paint(maps, PAL):
     hind = c > 0.5
     root_c = np.where(hind[..., None], PAL['w_hind'], PAL['w_root'])
     wc = mx(root_c, PAL['w_mid'], ss(0.15, 0.55, a))
-    wc = mx(wc, PAL['w_out'], ss(0.45, 0.72, a) * 0.6)
-    border = np.where(hind, 0.8, 0.7)
+    wc = mx(wc, PAL['w_out'], ss(0.4, 0.8, a) * 0.75)
+    border = np.where(hind, 0.86, 0.8)
     # the dark border, its inner edge wavy, the leading edge dark all the way down
     wave = 0.04 * np.sin(b * TAU * 6.5)
     rim = ss(border - 0.05 + wave, border + 0.02 + wave, a)
-    rim = np.maximum(rim, (1 - ss(0.02, 0.08, b)) * ss(0.12, 0.3, a))
+    rim = np.maximum(rim, (1 - ss(0.01, 0.04, b)) * ss(0.12, 0.3, a))
     wc = mx(wc, PAL['w_rim'], rim)
     # veins: rays fanning out from the root, and cross-veins making cells
     rays = np.abs(np.sin(b * math.pi * np.where(hind, 5.0, 6.5)))
     cross = np.abs(np.sin((a * np.where(hind, 3.0, 4.0) + 0.3 * np.sin(b * TAU * 3)) * math.pi))
-    vein = np.maximum(1 - ss(0.0, 0.14, rays), (1 - ss(0.0, 0.12, cross)) * ss(0.12, 0.25, a) * (1 - rim))
-    wc = mx(wc, PAL['w_vein'], vein * 0.75 * ss(0.05, 0.15, a))
+    vein = np.maximum(1 - ss(0.0, 0.06, rays), (1 - ss(0.0, 0.05, cross)) * ss(0.12, 0.25, a) * (1 - rim))
+    wc = mx(wc, PAL['w_vein'], vein * 0.9 * ss(0.05, 0.15, a))
     # yellow spots in the border, one to a cell
     nb = np.where(hind, 5.0, 6.5)
     cell = (b * nb) % 1.0
-    sd = np.sqrt(((cell - 0.5) * 0.9) ** 2 + ((a - (border + 0.11)) * 7.0) ** 2)
+    sd = np.sqrt(((cell - 0.5) * 1.3) ** 2 + ((a - (border + 0.085)) * 10.0) ** 2)
     spots = (1 - ss(0.16, 0.24, sd)) * ss(0.12, 0.2, b) * (b < 0.97)
     wc = mx(wc, PAL['w_spot'], spots)
     # a crescent moon toward the forewing's tip
-    mc = np.sqrt(((a - 0.84) * 6.0) ** 2 + ((b - 0.14) * 4.2) ** 2)
-    mc2 = np.sqrt(((a - 0.865) * 6.0) ** 2 + ((b - 0.19) * 4.2) ** 2)
+    mc = np.sqrt(((a - 0.7) * 7.0) ** 2 + ((b - 0.16) * 5.0) ** 2)
+    mc2 = np.sqrt(((a - 0.72) * 7.0) ** 2 + ((b - 0.21) * 5.0) ** 2)
     moon = (1 - ss(0.3, 0.38, mc)) * ss(0.24, 0.32, mc2) * (~hind)
     wc = mx(wc, PAL['w_spot'], moon)
     # the root, where it joins the shoulder: the body's colour
@@ -670,7 +670,7 @@ wobs = []
 for kind in ('fore', 'hind'):
     wp = wing_part(kind)
     for mirror in (False, True):
-        wobs.append(build_part(wp, rig, segs, tmp, mirror, 0.012))
+        wobs.append(build_part(wp, rig, segs, tmp, mirror, 0.0045))   # (thin: delicate, not slabs)
 print('WINGS tris', sum(tris(o) for o in wobs))
 
 # 6. One mesh, one atlas
