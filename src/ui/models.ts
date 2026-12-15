@@ -1,7 +1,7 @@
 // Loads the GLB models once, then hands out animated copies: each with its own mixer, clip actions and materials
 // (so one enemy can flash white without the others).
 import * as THREE from 'three';
-import type { ClassId } from '../engine/loot';
+import { isCaster, type ClassId } from '../engine/loot';
 import type { RaceId } from './races';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
@@ -86,7 +86,7 @@ export async function loadModels(base: string, onProgress?: (done: number, total
 /** The model a class's character is drawn with: the Knight, the Rogue for the Archer (and the Rogue), KayKit's Mage for the Mage; as
  *  their race (scripts/blender/race.py) for any race but Human. */
 export const figureOf = (cls: ClassId, race: RaceId = 'human'): ModelKey => {
-  const base = cls === 'archer' || cls === 'rogue' ? 'rogue' : cls === 'mage' ? 'mage' : 'knight';
+  const base = cls === 'archer' || cls === 'rogue' || cls === 'druid' ? 'rogue' : isCaster(cls) ? 'mage' : 'knight'; // (Priests, Warlocks and Shamans in the Mage's robes for now; the Paladin the Knight)
   return race === 'human' ? base : `${base}_${race}`;
 };
 

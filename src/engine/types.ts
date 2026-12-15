@@ -18,9 +18,9 @@ export type PlayerAction =
 
 /** Anything flying: archers' bolts, skeleton mages' fireballs, and shots parried back. */
 export interface Shot {
-  id: number; kind: 'spear' | 'bolt' | 'fireball' | 'waterbolt' | 'rock' | 'lightning' | 'axe' | 'hex' | 'shadow' | 'moonfire' | 'arrow' | 'spell'; // (arrow: the Archer's; spell: the Mage's bolts, the same rules)
+  id: number; kind: 'spear' | 'bolt' | 'fireball' | 'waterbolt' | 'rock' | 'lightning' | 'axe' | 'hex' | 'shadow' | 'moonfire' | 'arrow' | 'spell' | 'hammer'; // (arrow: the Archer's; spell: the casters' bolts, the same rules; hammer: the Paladin's Hammer of Justice)
   through?: boolean; // (Piercing Shots: an Auto Shot arrow that's hit one enemy, going on into another)
-  ability?: 'arcane' | 'concussive' | 'multishot' | 'sting' | 'mark' | 'rapidfire' | 'killshot'; // an Archer's ability's arrow (else Auto Shot)
+  ability?: 'arcane' | 'concussive' | 'multishot' | 'sting' | 'mark' | 'rapidfire' | 'killshot' | 'charge'; // an Archer's ability's arrow (else Auto Shot); charge: Hammer of Justice
   target?: number; // (Multi-Shot's: the enemy it's for, so it passes others by)
   mine: boolean; // the player's (or reflected by the player)
   owner: number; // who fired it (an enemy id, or 0 for the player)
@@ -43,6 +43,7 @@ export interface Player {
   overpowerT: number; // > 0: Overpower ready (a target dodged or parried); it keeps until used
   rage: number; // kept for the whole run: it never drains
   mounted: boolean; runT: number; // on the horse; seconds run (moving, not fighting) toward mounting
+  shield?: number; // the Priest's Power Word: Shield: what's left of it (taken before health; full again between fights)
   hearthT: number; // > 0: casting the Hearthstone, seconds left (moving or using anything stops it; a hit sets it back)
 }
 
@@ -147,6 +148,8 @@ export type GameEvent =
   | { type: 'miss'; id: number; pos: Vec; how: 'dodge' | 'parry' } // your blow dodged or parried by an enemy
   | { type: 'kill'; id: number; pos: Vec }
   | { type: 'charge' }
+  | { type: 'throw' } // (the Paladin's Hammer of Justice leaves his hand)
+  | { type: 'shieldUp' } | { type: 'shieldHit'; left: number } // (the Priest's Power Word: Shield: whole again; a blow on it)
   | { type: 'windup'; id: number }
   | { type: 'enemySwing'; id: number }
   | { type: 'hurt'; damage: number }

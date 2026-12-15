@@ -19,4 +19,9 @@ export const RACES_FOR: Record<ClassId, readonly RaceId[]> = {
   archer: ['dwarf', 'nightelf'],
   mage: ['human', 'deathless'],
   rogue: ['human', 'dwarf', 'nightelf', 'deathless'],
+  priest: ['human', 'dwarf', 'nightelf', 'deathless'],
+  warlock: ['human', 'deathless'],
+  paladin: ['human', 'dwarf'],
+  shaman: [], // orcs, trolls and the cattle-folk only: none of them playable yet
+  druid: ['nightelf'],
 };
