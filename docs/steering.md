@@ -415,7 +415,10 @@
 - Painted through a gradient atlas (u = shade, v = band: body, hackles, claws, teeth, nose, eyes): each palette is a
   texture on the same layout. `wolf-canyon` is the red canyons' light brown **Canyon Wolf** (type `canyonwolf`, TINTS;
   Steve: no ice wolves, so the Husky and the snowfields' packs went; wolves only in Gloomwood and the canyons);
-  `wolf-variant-a` (prairie tan) and `-variant-b` (black) wait on the models branch for a zone that wants them.
+  `wolf-silvermane` (2026-12-15) is the Hinterlands' silver-white **Silvermane Wolf** (type `silvermane`, TINTS), parked
+  in the wild plains' highlands until that zone ships: `farmCountry` in `world.ts` keeps its packs up there (with the
+  owlbeasts), where half the lowland beasts' camps become theirs. `wolf-variant-a` (prairie tan) and `-variant-b` (black) wait on the models branch for a
+  zone that wants them (`-variant-b` would do for the Silvermane Stalker extra).
 - `scripts/blender/render.py` frames quadrupeds' length with `LONG=1`.
 - Brief, census (40 wiki images: one wolf model in many palettes, plus the bigger worg) and sources: `mobs/wolf/` on the
   models branch. The worg is an extra row in mobs.csv.
@@ -996,6 +999,15 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   Extra: the ancient protector model (bulky, leafy, ape-like). Colour coats seen: green, gold, grey-blue (Deeprot,
   Warpwood Guardian), white (Petrified, Withered), orange (Vengeful Ancient): palettes for later.
 
+## Highland Owlbeasts (2026-12-15)
+- `owlbeast` (Highland Owlbeast), the wild plains' highlands only (farmCountry moves any lowland owlbeast camp out and
+  gives about a third of the highland camps to them), hostile; one, then twos and threes. Quests `owlbeasttalons`
+  (Owlbeast Talons) and `chiefOwlbeasts` (Owlbeast Country); achievement family 'moonkin' (Owlbane).
+- Model: a TINT of `moonkin` (src/ui/models.ts), the atlas `moonkin-owlbeast` painted by scripts/blender/moonkin.py
+  (PAL) on the moonkin's own UV layout, so rebuild the moonkin and its tints together. Drawn 3.4 m (the moonkin 2.9).
+  Bound for the planned Hinterlands zone when it ships. Sources and renders: models branch mobs/moonkin (owlbeast.glb,
+  renders-owlbeast).
+
 ## Bound Voidwalker (Classic's voidwalker, 2026-12-15)
 
 - `scripts/blender/voidwalker.py <KayKit Adventurers> <out>`: KayKit's Barbarian rig only (all his meshes set aside),
@@ -1005,7 +1017,7 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   u round from the front at 0.75, v up; arms round and along; head faces spherical from the face's middle, darkening to
   a crease so the head stands out of the shoulders). Weighted to the two nearest bones (tail on hips).
 - Parts: bronze bracers (tubes, rims, a diamond setting, three spikes), green stones on `voidwalker_gem_glow`, pale eyes
-  on `voidwalker_eye_glow`, three talons and a thumb per hand. Body material `voidwalker_body_lit` (self-lit 0.15, so it
+  on `voidwalker_eye_glow`, three talons and a thumb per hand. Body material `voidwalker_body_lit` (self-lit 0.35, so it
   never sinks into Moonwood's dark). ~3.9k tris, one 1024 atlas.
 - Type `voidwalker` (Bound Voidwalker), 2.5 m, poise, Dualwield_Melee_Attack_Chop (both fists). Moonwood: a hellcaller and
   voidwalker camp in every tier, Fel Circle guards; quests `voidessence`, `chiefVoidwalkers`; achievements family 'demons'.
