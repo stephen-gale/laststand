@@ -807,6 +807,8 @@ Warrior), and her main attribute is **Agility** (as the Hunter's). Her rage is *
 as rage (built by fighting, never draining). Drawn as KayKit's Rogue (the Hunter's figure, a blade in her hand for the
 bow); her hood is her helm. She learns her talents at the **tavern** in the city.
 
+- **Stealth:** out of a fight she's hard to see: a camp notices her only at **half** the usual distance (`STEALTH`), so
+  she can pick her fights and open with Cheap Shot.
 - One blade fights as weapon and shield does (×1 dealt and taken, 8% parry) but with **no block**.
 
 | Ability | Level | Energy | Effect |

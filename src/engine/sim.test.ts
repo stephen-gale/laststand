@@ -6,7 +6,7 @@ import { BRACKETS_OF, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf,
 import { CHUNKS, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneSeed, type ZoneKind } from './world';
 import { SIDE_OUT, inTown } from './town';
 import { PLACE_NAMES } from './names';
-import { HEARTH, PASSIVE, QUEST, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, TICK, WANDER, WEAPON_TYPES, type AbilityId, type EnemyType } from './tuning';
+import { HEARTH, PASSIVE, QUEST, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, TICK, WANDER, WEAPON_TYPES, type AbilityId, type EnemyType } from './tuning';
 import type { Enemy, GameEvent, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -1572,6 +1572,15 @@ describe('the Rogue', () => {
     expect(stylesOf(kitOf({ main: blade(1, 10), off: blade(2, 10) }, 'knight'), 10)).toEqual(['shield']); // (the Warrior's at 16)
     expect(kit.styles.shield!.block).toBe(0); // (no shield, no block)
     expect(itemFx({ id: 1, kind: 'head', name: 'h', level: 1, suffixes: [], stats: { agi: 10 } }, 'rogue').damage).toBeCloseTo(0.1);
+  });
+  it('stealth: a camp notices her only at half the distance', () => {
+    const wakes = (cls: 'knight' | 'rogue', d: number) => {
+      const s = at(5, ['goblin', 0, -d]); s.cls = cls; s.enemies[0].state = 'idle'; s.enemies[0].camp = C3.id; s.camps[CI].status = 'awake';
+      return run(s, 3).s.enemies[0].state !== 'idle';
+    };
+    const mid = CAMP.aggro * (1 + STEALTH) / 2;
+    expect(wakes('knight', mid)).toBe(true); expect(wakes('rogue', mid)).toBe(false);
+    expect(wakes('rogue', CAMP.aggro * STEALTH * 0.8)).toBe(true);
   });
   it('her own talent tree, the Warrior\'s slot for slot with the same effects', () => {
     expect(ROGUE_TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}${JSON.stringify(x.fx)}`)).toEqual(TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}${JSON.stringify(x.fx).replace('block', 'dodge')}`)); // (dodging for blocking: she has no shield)
