@@ -342,7 +342,7 @@ describe('the world', () => {
       // A path from each building's door to a street.
       const houses = t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum)(_|$)/.test(p.kind));
       // The Wizard's Sanctum (the Mage's trainer), clear of every other building.
-      const sanc = t.pieces.filter(p => p.kind === 't_sanctum');
+      const sanc = t.pieces.filter(p => p.kind.startsWith('t_sanctum_'));
       expect(sanc, `${seed}`).toHaveLength(1);
       for (const h of houses) if (h !== sanc[0]) expect(Math.hypot(h.x - sanc[0].x, h.z - sanc[0].z), `${seed} ${h.kind}`).toBeGreaterThan(sanc[0].r + h.r);
       expect(t.lanes).toHaveLength(houses.length);

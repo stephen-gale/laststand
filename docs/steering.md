@@ -901,6 +901,7 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
 - About 13,200 triangles, one 1024 atlas, `giant` + `giant_glow` (eyes, dim). HEIGHT 4.2 (knight 1.9, tauren 2.7, ogre
   3.4). Clips Idle, Running_A (0.6), 2H_Melee_Attack_Chop, Hit_A, Death_A. Spare coat `giant_cliff_texture.png` (Feralas
   grey with yellow-green moss) on the models branch. Brief and census: `mobs/giant/reference-brief.md` there.
+- 2026-12-15 (Steve): light grey coat (`grey` in COATS; the sandstone one is `giant_canyon_texture.png`), face re-sculpted (crown band, sockets, teeth grille, beard locks; the face sheet's back is its rim fanned to one point, so only the front costs triangles), moss fringe = broad flame tufts (tongue flat 0.45) cast onto the mantle's surface, none over the face or off the shoulders' ends (the arms swing those away). About 15,500 triangles.
 - The health bar sits at a fixed 2.15 m for every non-boss, so on the giant (and the ogre, the drake) it crosses the face.
 
 ## Banshees (2026-12-14)
@@ -945,8 +946,8 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   a separate jaw, eye balls cast onto the skin, butterfly wings as thick fans (par a = radius, b = angle) painted with the
   pattern in numpy. Four palettes on one layout: faerie (darter), faerie-weaver (the spellweaver's TINT), variant-a (nether),
   variant-b (deviate). Sources, renders and the brief on the models branch under mobs/faerie.
-- Types `faerie` (Glimmerwing Darter, Bite) and `faerieweaver` (Glimmerwing Spellweaver, Cast clip, moonfire shot). HEIGHT 1.5
-  and 1.95, both including the hover gap (LIFT 0.55 in every clip).
+- Types `faerie` (Glimmerwing Darter, Bite) and `faerieweaver` (Glimmerwing Spellweaver, Cast clip, moonfire shot), both PASSIVE until hit (Steve 2026-12-15). HEIGHT 1.25
+  and 1.6 (Steve 2026-12-15: smaller, more delicate wings, 0.0045 thick), both including the hover gap (LIFT 0.55 in every clip).
 
 ## Thunder lizards (2026-12-14)
 - `thunderlizard` (Stormback Thunder Lizard), wild plains only, hostile, twos in the first two tiers and threes in the last two. Quests `glands` (Lightning Glands) and `chiefLizards` (Thunder on the Plains).

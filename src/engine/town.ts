@@ -244,7 +244,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     }
     if (best) {
       placed.push({ ...best, rr });
-      pieces.push({ kind: 't_sanctum', ...best, rot: face(best), scale: SANCTUM_SCALE, r: rr * 0.85 });
+      pieces.push({ kind: `t_sanctum_${colour}`, ...best, rot: face(best), scale: SANCTUM_SCALE, r: rr * 0.85 });
     }
   }
   // A path from each building's door to the nearest street (it faces it), so every door is reached by one.
