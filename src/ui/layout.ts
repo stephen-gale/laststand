@@ -10,7 +10,7 @@ export const NAMES: Record<AbilityId, string> = {
   fireblast: 'Fire Blast', frostbolt: 'Frostbolt', missiles: 'Arcane Missiles', ignite: 'Ignite', weakness: 'Magic Weakness', wandspec: 'Wand Specialization', nova: 'Frost Nova', icelance: 'Ice Lance', pyroblast: 'Pyroblast',
   cheapshot: 'Cheap Shot', sinister: 'Sinister Strike', bladeflurry: 'Blade Flurry', garrote: 'Garrote', expose: 'Expose Armour', riposte: 'Riposte', fanofknives: 'Fan of Knives', eviscerate: 'Eviscerate',
 };
-/** The Archer's moves and the Mage's spells: game-icons glyphs (credited) on a painted ground of each move's colour, till icons are drawn for them. */
+/** Each ranged or Rogue move's colours: its glyph's ground (game-icons, credited), used for any move not yet in PAINTED_ONE. */
 export const ARCHER_GLYPH: Partial<Record<AbilityId, [string, string]>> = {
   arcane: ['#7a4ad8', '#201040'], concussive: ['#c86a2a', '#3a1608'], multishot: ['#3aa86a', '#0c2a18'], sting: ['#6aa82a', '#16280a'],
   mark: ['#d8a02a', '#3a2606'], pet: ['#c8843a', '#2e1a08'], trap: ['#6ad8f0', '#0a2a3a'], pierce: ['#2a8ad8', '#0a2040'], rapidfire: ['#e0d040', '#3a3008'], killshot: ['#d83a3a', '#3a0a0a'],
@@ -26,7 +26,13 @@ export const ARCHER_GLYPH: Partial<Record<AbilityId, [string, string]>> = {
  *  per weapon type (your main hand's type decides). */
 /** (Icons are drawn for the Knight's weapons.) */
 const ICON_WEAPONS: Weapon[] = ['sword', 'axe', 'mace', 'spear'];
-export const ABILITY_ICON = (id: AbilityId, weapon: Weapon = 'sword') => `${import.meta.env.BASE_URL}abilities/${id}_${ICON_WEAPONS.includes(weapon) ? weapon : 'sword'}.webp`;
+/** The other classes' moves, painted the same way, one icon a move (not per weapon). */
+export const PAINTED_ONE: ReadonlySet<AbilityId> = new Set<AbilityId>([
+  'arcane', 'concussive', 'multishot', 'sting', 'mark', 'pet', 'trap', 'pierce', 'rapidfire', 'killshot',
+  'fireblast', 'frostbolt', 'missiles', 'ignite', 'weakness', 'wandspec', 'nova', 'icelance', 'pyroblast',
+  'cheapshot', 'sinister', 'bladeflurry', 'garrote', 'expose', 'riposte', 'fanofknives', 'eviscerate',
+]);
+export const ABILITY_ICON = (id: AbilityId, weapon: Weapon = 'sword') => `${import.meta.env.BASE_URL}abilities/${PAINTED_ONE.has(id) ? id : `${id}_${ICON_WEAPONS.includes(weapon) ? weapon : 'sword'}`}.webp`;
 /** A small second glyph in a move's corner, saying what it does to its target (none now). */
 const BADGE: Partial<Record<AbilityId, string>> = {};
 /** Twinkles: four-pointed stars round Arcane Shot's arrow (it's imbued with magic). [x, y, size] in a 100 box. */
@@ -34,9 +40,7 @@ const TWINKLES: [number, number, number][] = [[22, 24, 13], [78, 20, 9], [80, 70
 const star = (x: number, y: number, r: number) => `M${x} ${y - r}Q${x + r * 0.16} ${y - r * 0.16} ${x + r} ${y}Q${x + r * 0.16} ${y + r * 0.16} ${x} ${y + r}Q${x - r * 0.16} ${y + r * 0.16} ${x - r} ${y}Q${x - r * 0.16} ${y - r * 0.16} ${x} ${y - r}Z`;
 const EXTRA: Partial<Record<AbilityId, string>> = { arcane: `<svg class="twinkles" viewBox="0 0 100 100"><path d="${TWINKLES.map(([x, y, r]) => star(x, y, r)).join('')}"/></svg>` };
 
-/** The Archer's painted icons (in place of a glyph): Concussive Shot's vortex (scripts/make-vortex.py). */
-const PAINTED: Partial<Record<AbilityId, string>> = { concussive: 'concussive' };
-export const iconFor = (id: AbilityId, weapon: Weapon = 'sword') => { if (PAINTED[id]) return `<img class="paint" src="${import.meta.env.BASE_URL}abilities/${PAINTED[id]}.webp" alt="">`; const g = ARCHER_GLYPH[id], b = BADGE[id]; return g ? `<span class="paint glyph${b ? ' badged' : ''}" style="--a:${g[0]};--b:${g[1]}">${gameIcon(`ab_${id}`)}${b ? gameIcon(b, 'fxbadge') : ''}${EXTRA[id] ?? ''}</span>` : `<img class="paint" src="${ABILITY_ICON(id, weapon)}" alt="">`; };
+export const iconFor = (id: AbilityId, weapon: Weapon = 'sword') => { if (PAINTED_ONE.has(id)) return `<img class="paint" src="${ABILITY_ICON(id)}" alt="">`; const g = ARCHER_GLYPH[id], b = BADGE[id]; return g ? `<span class="paint glyph${b ? ' badged' : ''}" style="--a:${g[0]};--b:${g[1]}">${gameIcon(`ab_${id}`)}${b ? gameIcon(b, 'fxbadge') : ''}${EXTRA[id] ?? ''}</span>` : `<img class="paint" src="${ABILITY_ICON(id, weapon)}" alt="">`; };
 
 /** The cluster sits in the bottom-right corner (300 × 280): Charge big in the corner (dragging it also walks); round
  *  its upper left a fan 120 px out, 34° apart, centred on 135° (straight up-left), so it widens evenly both ways as more
