@@ -74,8 +74,17 @@ the band's bottom up to five above it.
   takes it (its name and what it asks show in a banner); further off, "You are too far away!" in red. All three can be on at once, and **every quest taken counts each kill** that it wants (two on goblins both go up). A taken quest's
   giver has a grey **?**; once it's done (a banner: "Objectives complete") a gold **?**: go back and tap them to
   **Complete Quest** for its XP and reward; then they've nothing more. Hand them in one at a time or all together.
-  **All three handed in, the quests move**: a new zone is picked (never the one just done) with three new quests, a banner
-  "New quests · [zone] · ask the flight master", and the maps and arrow lead to the flight master.
+  **Follow-ups** (Steve, 2026-12-15: never a clean place to stop): handing a quest in, its giver **offers another at once**
+  (their gold **!** is back, a banner "More work"), a fresh quest of the zone (none twice since the quests came there),
+  up to **3 from each giver** (`CHAIN.steps`), the card saying "part 2", "part 3"; a giver whose zone has no fresh quest left
+  has nothing more. **Once every giver has nothing more, the quests move**: a new zone is picked (never the one just done)
+  with three new quests, a banner "New quests · [zone] · fly there for +N XP", and the maps and arrow lead to the flight
+  master. A **breadcrumb** stands at the top of the quest log ("Report to the [zone] · Fly there · +N XP"): landing there
+  pays **0.35 × a quest's XP** (`CHAIN.crumb`) and a banner.
+  **Rewards to choose** (WoW's): every quest offers **3 items** (`CHAIN.rewards`), rolled when it's offered and shown on its
+  card from the start (icons with the green ▲ or red ▼ against what's worn; tap one to see it), of your own class, each a
+  different kind of piece where it can be (pieces you're missing likelier, as drops), the first a blue 10% of the time.
+  Handing it in, **tap the one you want** (Complete Quest waits till you do); it's flung from the giver as before.
   Below level 6 a quest asks half as many, rounded up. A zone is picked from those with at least three quests it has
   enough of the right mobs for (at least 0.9 × need ÷ chance across its camps, judged from a layout of it from the town's
   seed; cleared camps come back) or whose boss it is (bosses set aside, `off`, aren't offered); then its three quests, all
@@ -303,9 +312,8 @@ the band's bottom up to five above it.
   | The desert | The Sand Reaver | two thornhulks | quick: short wind-ups and lighter hits, coming often |
   | The snowfields | The Rime Fiend | two yetis | the toughest: a wide, crushing blow |
   | Moonwood | The Night Warden | two Nightwood Sentinels | the sentinels' captain, a sentinel grown huge: a long, sweeping glaive slash (3.2 m, a broad arc) |
-- **A quest handed in** gives its XP (by its level, as below) and a **reward**: an item flung from its giver,
-  landing out of your reach so you see it fall, its colour showing what it is: a **blue
-  10%** of the time, else a green (two-handed weapons only drop from level 10, when you can use them). Walk over it to pick it up, or it comes to you by itself 1.6 s after it lands, so
+- **A quest handed in** gives its XP (by its level, as below) and the **reward you picked** of its three: flung from its giver,
+  landing out of your reach so you see it fall, its colour showing what it is (two-handed weapons only from level 10, when you can use them). Walk over it to pick it up, or it comes to you by itself 1.6 s after it lands, so
   it's never left behind.
 - **The Hearthstone** (a round button bottom left, hidden only inside the walls it would bring you back to): a **5 s**
   cast, then you're back by **the last flight master you flew to** (`State.hearthSeed`): out in the wild, the quest
@@ -325,6 +333,13 @@ the band's bottom up to five above it.
   up, or the nearest camp of them), or a giver with a quest done (or, with nothing taken, one with a quest on offer), **down the way you'd walk**: it finds the shortest way along the paths and trails
   and through the areas' passages and open cells (never across a ridge or an area's wall) and points at a spot 12 m
   along it, worked out four times a second. While a boss is up it points to him. Hidden once the target's on screen, or within 12 m.
+- **Discovery XP** (Steve, 2026-12-15): coming within **6 m** of a landmark's ground (a wild zone's landmarks, the forest's
+  mill, tower, farmstead and standing stones) brings up "Discovered: [its name]" and gives **0.15 × a quest's XP**
+  (`DISCOVER`), once each visit (a zone's laid out afresh each flight, its landmarks with it). Names: `MARK_NAMES` and
+  `SITE_NAMES` in `landmarks.ts`.
+- **The XP bar** (along the foot of the screen) says what the next level brings and about how many quests off it is:
+  "Level 10: Two-handed style · about 3 quests" (a new move, style or slot by name, else "a new talent row" or "a talent
+  point"; quests counted at an ordinary quest's XP at your level).
 - Health comes back at **8 per second** after **5 s** without being hurt.
 - **Dying ends the run** (summary: XP gained, kills, time, greens found), back to the home screen. You keep the XP and
   the greens.
@@ -1143,8 +1158,8 @@ items and levels counted before achievements came in count towards them. Defined
 | Category | Achievements |
 |---|---|
 | Character | Reach level 5, 10, 15, 20, 25 and 30 |
-| Exploration | Fly to each of the 11 wild zones, and to all of them; use 10 and 100 shrines |
-| Quests | Hand in 1, 10, 25, 50, 100 and 250 quests; a quest for every zone |
+| Exploration | Discover 10, 50 and 200 landmarks; use 10 and 100 shrines (flying to each zone went, 2026-12-15) |
+| Quests | Hand in 1, 10, 25, 50, 100 and 250 quests; a quest for every zone; 25 quests in each zone ("Friend of the [zone]") |
 | Bosses | Defeat each of the 11 bosses, all of them, 10 and 50 bosses |
 | Slayer | Defeat 100, 1,000, 5,000 and 10,000 enemies; 100 of each family (beasts, vermin, goblins and kobolds, quillbacks, bandits and raiders, undead, monsters, elementals and oozes, sea folk, dragonkin, gnolls, leper gnomes, harvest golems, dinosaurs); one of every kind of foe |
 | Combat | 100 and 1,000 critical hits; dodge 100 and 1,000 blows; deal 100,000 and 1,000,000 damage; clear 10, 100 and 500 camps |

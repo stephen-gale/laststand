@@ -23,6 +23,23 @@ export const ZONE_MARKS: Partial<Record<DungeonKind, MarkKind[]>> = {
   crypt: ['mausoleum', 'bonepit', 'ritual'], swamp: ['sunken', 'wasphive', 'stilthut', 'mangrove', 'oozepit'], snow: ['gnomewreck', 'longhouse', 'yeticave', 'gnomedrill', 'icespire'],
   jungle: ['ziggurat', 'dinonest', 'junglehut', 'idolhead', 'tarpit'], desert: ['statue', 'banditcamp', 'trollaltar', 'ruins', 'oasis', 'hive', 'twilightcamp'], savanna: ['roost', 'greattotem', 'brambleden', 'wolfden', 'raptornest', 'kodograve'],
 };
+/** Each landmark's name, as it comes up when you find it (discovery XP, DISCOVER in tuning.ts). */
+export const MARK_NAMES: Record<MarkKind, string> = {
+  dragon: "The Dragon's Bones", forge: 'The Embervein Forge', emberaltar: 'The Ember Altar', dwarfgate: 'The Dwarven Gate', eggclutch: 'The Egg Clutch',
+  wreck: 'The Shipwreck', nagashrine: 'The Naga Shrine', lookout: "The Smugglers' Lookout", jetty: 'The Old Jetty', treasure: 'The Buried Hoard',
+  chapel: 'The Ruined Chapel', plaguecamp: 'The Plague Camp', witchhut: "The Witch's Hut", graveyard: 'The Graveyard', bonepit: 'The Bone Pit', ritual: 'The Ritual Circle', wraithstones: 'The Wraith Stones', barn: 'The Abandoned Barn',
+  moonwell: 'The Moonwell', furbolgden: 'The Furbolg Den', webnest: 'The Web Nest', sentineltower: "The Sentinels' Tower", felcircle: 'The Fel Circle',
+  farmstead: 'The Farmstead', centaurcamp: 'The Centaur Camp', beastbones: 'The Great Bones', waterhole: 'The Waterhole', barrow: 'The Barrow', caravan: 'The Wrecked Caravan', highkeep: 'The Highland Keep', stonecircle: 'The Stone Circle', trollterrace: 'The Troll Terraces',
+  minehead: 'The Mine Head', shrooms: 'The Glowcap Grotto', spidernest: "The Widows' Nest", crystals: 'The Crystal Field', koboldcamp: 'The Kobold Camp',
+  mausoleum: 'The Mausoleum',
+  sunken: 'The Sunken Temple', wasphive: 'The Wasp Hive', stilthut: 'The Stilt Huts', mangrove: 'The Great Mangrove', oozepit: 'The Ooze Pit',
+  gnomewreck: 'The Gnomish Wreck', longhouse: 'The Longhouse', yeticave: 'The Yeti Cave', gnomedrill: 'The Gnomish Drill', icespire: 'The Ice Spire',
+  ziggurat: 'The Troll Ziggurat', dinonest: 'The Great Nest', junglehut: 'The Jungle Huts', idolhead: 'The Idol Head', tarpit: 'The Tar Pits',
+  statue: 'The Fallen Statue', banditcamp: 'The Bandit Camp', trollaltar: 'The Troll Altar', ruins: 'The Sand-Swept Ruins', oasis: 'The Oasis', hive: 'The Hive', twilightcamp: 'The Twilight Camp',
+  roost: 'The Harpy Roost', greattotem: 'The Great Totem', brambleden: 'The Bramble Den', wolfden: 'The Wolf Den', raptornest: 'The Raptor Nest', kodograve: 'The Kodo Graveyard',
+};
+/** The forest's landmarks' names (its sites, world.ts). */
+export const SITE_NAMES = { mill: 'The Lumber Mill', tower: 'The Old Tower', farm: 'The Farmstead', stones: 'The Standing Stones' } as const;
 /** Each landmark's ground (m: kept clear of the zone's own scenery), how far behind its camp it stands, and the mobs
  *  whose camp it would rather stand behind (any camp will do if none of theirs has room). */
 const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?: boolean; alt?: boolean }> = {

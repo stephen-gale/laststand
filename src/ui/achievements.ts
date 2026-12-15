@@ -3,7 +3,7 @@
 // time played at the top, and tapping one not yet earned shows how far along it is. Every achievement reads its progress
 // from the lifetime stats (src/ui/stats.ts), so what was counted before achievements came in counts towards them.
 import { BOSSES, ENEMY_NAMES, type EnemyType } from '../engine/tuning';
-import { ZONES, type WildKind } from '../engine/world';
+import { ZONES } from '../engine/world';
 import { BIOME_LABEL } from '../engine/names';
 import { MAX_LEVEL } from '../engine/talents';
 import type { GearSlot, Item } from '../engine/loot';
@@ -62,20 +62,23 @@ const kills = (p: Progress, ts: readonly EnemyType[]) => ts.reduce((n, t) => n +
 const num = (n: number) => n.toLocaleString('en-GB');
 const ARMOUR: GearSlot[] = ['head', 'shoulders', 'chest', 'hands', 'legs', 'feet'];
 
+/** Quests to hand in in each zone for its achievement. */
+export const ZONE_QUESTS = 25;
+
 function build(): Achievement[] {
   const a: Achievement[] = [];
   const add = (cat: CategoryId, id: string, name: string, line: string, goal: number, have: (p: Progress) => number) => a.push({ id, cat, name, line, goal, have });
 
   // Character: levels.
   for (const l of [5, 10, 15, 20, 25, MAX_LEVEL]) add('character', `level${l}`, l === MAX_LEVEL ? 'Champion' : `Level ${l}`, `Reach level ${l}`, l, p => Math.max(p.level, p.stats.bestLevel));
-  // Exploration: every zone, then all of them; shrines.
-  const been = (p: Progress, z: WildKind) => (p.stats.zones[z] ? 1 : 0);
-  for (const z of ZONES) add('exploration', `zone-${z}`, `Explore the ${BIOME_LABEL[z]}`, `Fly to the ${BIOME_LABEL[z]}`, 1, p => been(p, z));
-  add('exploration', 'zones-all', 'Seasoned Traveller', 'Fly to every zone', ZONES.length, p => ZONES.reduce((n, z) => n + been(p, z), 0));
+  // Exploration: landmarks discovered; shrines. (Flying to each zone went: Steve, 2026-12-15, quests in each zone instead.)
+  for (const n of [10, 50, 200]) add('exploration', `discover${n}`, n === 10 ? 'Wanderer' : n === 50 ? 'Pathfinder' : 'Cartographer', `Discover ${n} landmarks`, n, p => p.stats.discovered ?? 0);
   for (const n of [10, 100]) add('exploration', `shrines${n}`, n === 10 ? 'Pilgrim' : 'Devout', `Use ${n} shrines`, n, p => p.stats.shrinesUsed);
   // Quests: how many, and one in every zone.
   for (const n of [1, 10, 25, 50, 100, 250]) add('quests', `quests${n}`, n === 1 ? 'Odd Jobs' : `${num(n)} Quests`, n === 1 ? 'Hand in a quest' : `Hand in ${num(n)} quests`, n, p => p.stats.quests);
   add('quests', 'quests-zones', 'Known Everywhere', 'Hand in a quest for every zone', ZONES.length, p => ZONES.filter(z => p.stats.questZones[z]).length);
+  // (Steve, 2026-12-15: so many quests in each zone, in place of flying to each.)
+  for (const z of ZONES) add('quests', `zonequests-${z}`, `Friend of the ${BIOME_LABEL[z]}`, `Hand in ${ZONE_QUESTS} quests in the ${BIOME_LABEL[z]}`, ZONE_QUESTS, p => p.stats.questZones[z] ?? 0);
   // Bosses: each one, then how many.
   for (const b of BOSS_TYPES) add('bosses', `boss-${b}`, `${ENEMY_NAMES[b].replace(/^The /, '')} Defeated`, `Defeat ${ENEMY_NAMES[b]}`, 1, p => Math.min(1, p.stats.kills[b] ?? 0));
   add('bosses', 'bosses-all', 'Bane of Bosses', 'Defeat every boss', BOSS_TYPES.length, p => BOSS_TYPES.filter(b => p.stats.kills[b]).length);
