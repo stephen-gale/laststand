@@ -5,7 +5,7 @@
 # beak, crest and brow are all of a piece and coloured with the body, nothing stuck on. The wings are the dragon kit's
 # membranes (scripts/blender/dragonkit.py) on one long wing finger, the old pterosaur's way.
 #
-# What makes it read as a pterrordax at phone distance (Un'Goro's Pterrordax and Frenzied Pterrordax):
+# What makes it read as a pterrordax at phone distance (Un'Goro's):
 #   - huge leathery wings, thick arm along the leading edge running out to one long finger, the membrane stretched
 #     from the finger's tip back to the hip, its trailing edge curving in; a big hooked claw at each wrist and two
 #     small ones beside it;
@@ -14,14 +14,13 @@
 #   - small eyes under a heavy scowling brow, on a short skull;
 #   - a long S-curved neck, a small keeled body, thin legs dangling with hooked claws, a long thin tail ending in a
 #     diamond vane;
-#   - green skin over a paler yellow-green belly, darker stripes down the back, tan-orange wings.
+#   - burnt-orange skin over a cream belly, rust stripes down the back, a red crest, tan-orange wings.
 #
 #   python scripts/blender/pterrordax.py <out dir>
 #
-# Writes <out>/pterrordax.glb (Idle, Fly, Bite, Hit, Death), <out>/pterrordax.blend, <out>/pterrordax_texture.png and
-# the other palettes painted on the same layout: <out>/pterrordax-ragewing_texture.png (ochre with rust-red wings, the
-# frenzied ones, swapped in by the game), <out>/pterrordax-variant-a_texture.png (blue with red wings) and
-# <out>/pterrordax-variant-b_texture.png (crimson with dark wings).
+# Writes <out>/pterrordax.glb (Idle, Fly, Bite, Hit, Death), <out>/pterrordax.blend, <out>/pterrordax_texture.png
+# (orange: Steve wants the one type, in orange) and the other palettes painted on the same layout,
+# <out>/pterrordax-variant-a_texture.png (green, the first build's) and -variant-b (blue with red wings).
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, bmesh, numpy as np
@@ -236,27 +235,22 @@ def rigid(ob, bone):
 
 # ---------------------------------------------------------------- painting
 PALETTES = {
-    # The core pterrordax (Un'Goro's): leaf-green skin, darker stripes down the back, a pale yellow-green belly, the
-    # crest tan-orange with a rust edge, tan-orange wings darkening to brown at the trailing edge.
-    'pterrordax': dict(skin=rgb(104, 158, 62), skin_l=rgb(176, 206, 96), skin_d=rgb(40, 76, 34), belly=rgb(206, 204, 128),
-                       stripe=rgb(44, 82, 40), crest=rgb(222, 150, 70), crest_d=rgb(150, 66, 34), mem=rgb(206, 142, 74),
-                       mem_l=rgb(240, 196, 116), mem_d=rgb(122, 66, 34), bone=rgb(70, 112, 48), bone_l=rgb(140, 176, 86),
-                       eye=rgb(236, 206, 60)),
-    # The frenzied ones (Ragewing): ochre-olive skin, a cream belly, red crest and rust-red wings, green-gold eyes.
-    'ragewing': dict(skin=rgb(170, 148, 58), skin_l=rgb(220, 200, 104), skin_d=rgb(92, 70, 28), belly=rgb(230, 216, 160),
-                     stripe=rgb(110, 60, 26), crest=rgb(206, 62, 36), crest_d=rgb(110, 22, 18), mem=rgb(178, 74, 40),
-                     mem_l=rgb(230, 130, 70), mem_d=rgb(92, 30, 20), bone=rgb(150, 122, 48), bone_l=rgb(210, 182, 96),
-                     eye=rgb(170, 240, 80)),
-    # Variant a (the later skyscreamers): slate-blue skin, red crest and wings.
-    'variant-a': dict(skin=rgb(58, 92, 150), skin_l=rgb(110, 150, 204), skin_d=rgb(26, 40, 80), belly=rgb(200, 200, 214),
+    # The pterrordax (Steve, 2026-12-15: one type, in orange): burnt-orange skin, rust stripes down the back, a cream
+    # belly, a red crest with a dark rim, tan-orange wings darkening to brown at the trailing edge, green-gold eyes.
+    'pterrordax': dict(skin=rgb(214, 118, 44), skin_l=rgb(248, 172, 82), skin_d=rgb(124, 56, 24), belly=rgb(240, 214, 156),
+                       stripe=rgb(126, 44, 22), crest=rgb(206, 58, 34), crest_d=rgb(104, 20, 16), mem=rgb(222, 150, 74),
+                       mem_l=rgb(248, 202, 126), mem_d=rgb(124, 62, 30), bone=rgb(196, 104, 40), bone_l=rgb(244, 164, 80),
+                       eye=rgb(190, 236, 70)),
+    # Variant a (the first build's, unwired): leaf green, a pale belly, a tan crest, tan wings.
+    'variant-a': dict(skin=rgb(104, 158, 62), skin_l=rgb(176, 206, 96), skin_d=rgb(40, 76, 34), belly=rgb(206, 204, 128),
+                      stripe=rgb(44, 82, 40), crest=rgb(222, 150, 70), crest_d=rgb(150, 66, 34), mem=rgb(206, 142, 74),
+                      mem_l=rgb(240, 196, 116), mem_d=rgb(122, 66, 34), bone=rgb(70, 112, 48), bone_l=rgb(140, 176, 86),
+                      eye=rgb(236, 206, 60)),
+    # Variant b (unwired): slate-blue skin, red crest and wings (the later skyscreamers).
+    'variant-b': dict(skin=rgb(58, 92, 150), skin_l=rgb(110, 150, 204), skin_d=rgb(26, 40, 80), belly=rgb(200, 200, 214),
                       stripe=rgb(30, 44, 90), crest=rgb(196, 50, 44), crest_d=rgb(96, 16, 20), mem=rgb(170, 44, 40),
                       mem_l=rgb(222, 96, 70), mem_d=rgb(76, 16, 20), bone=rgb(50, 74, 130), bone_l=rgb(110, 140, 196),
                       eye=rgb(250, 220, 80)),
-    # Variant b (blood-red): crimson skin, dark wine wings, a bone-white crest.
-    'variant-b': dict(skin=rgb(150, 40, 34), skin_l=rgb(206, 90, 64), skin_d=rgb(70, 16, 18), belly=rgb(216, 170, 130),
-                      stripe=rgb(60, 14, 18), crest=rgb(226, 212, 180), crest_d=rgb(120, 80, 60), mem=rgb(84, 34, 40),
-                      mem_l=rgb(140, 70, 70), mem_d=rgb(34, 12, 16), bone=rgb(110, 30, 28), bone_l=rgb(180, 80, 60),
-                      eye=rgb(250, 230, 120)),
 }
 COMMON = dict(claw=rgb(238, 226, 196), claw_d=rgb(52, 40, 32), tooth=rgb(248, 240, 214), gum=rgb(184, 40, 46),
               gum_d=rgb(96, 16, 26), pupil=rgb(12, 10, 8), shine=rgb(252, 252, 252))
@@ -578,7 +572,7 @@ for p in allp.data.polygons: p.use_smooth = True
 RES = 1024
 maps = bake_maps(allp, RES)
 TEX = None
-for key in ('pterrordax', 'ragewing', 'variant-a', 'variant-b'):
+for key in ('pterrordax', 'variant-a', 'variant-b'):
     col = paint(maps, PALETTES[key])
     img = save_png(col, f'{OUT}/{key if key == "pterrordax" else "pterrordax-" + key}_texture.png')
     if key == 'pterrordax': TEX = img
