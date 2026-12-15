@@ -334,13 +334,17 @@ describe('the world', () => {
     }
   });
 
-  it('your city has barracks and an archery range (drawn bigger), watchtowers along its walls, its gates shut', () => {
+  it('your city has barracks, an archery range (drawn bigger) and a Wizard\'s Sanctum, watchtowers along its walls, its gates shut', () => {
     for (const seed of [5, 6, 7, 8, 9]) {
       const t = zone(zoneSeed(seed, 'town')).town!;
       for (const k of ['barracks', 'archery']) { const b = t.pieces.find(p => p.kind.startsWith(`t_${k}_`)); expect(b, `${seed} ${k}`).toBeTruthy(); expect(b!.scale).toBeGreaterThan(4); }
       expect(t.pieces.filter(p => p.kind.startsWith('t_watch_')).length).toBeGreaterThanOrEqual(4);
       // A path from each building's door to a street.
-      const houses = t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|windmill|lumbermill|barracks|archery)_/.test(p.kind));
+      const houses = t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum)(_|$)/.test(p.kind));
+      // The Wizard's Sanctum (the Mage's trainer), clear of every other building.
+      const sanc = t.pieces.filter(p => p.kind === 't_sanctum');
+      expect(sanc, `${seed}`).toHaveLength(1);
+      for (const h of houses) if (h !== sanc[0]) expect(Math.hypot(h.x - sanc[0].x, h.z - sanc[0].z), `${seed} ${h.kind}`).toBeGreaterThan(sanc[0].r + h.r);
       expect(t.lanes).toHaveLength(houses.length);
       for (const [door, to] of t.lanes) expect(t.streets.some(([a, b]) => Math.abs(Math.hypot(b.x - a.x, b.z - a.z) - Math.hypot(to.x - a.x, to.z - a.z) - Math.hypot(b.x - to.x, b.z - to.z)) < 1e-6)).toBe(true), expect(Math.hypot(door.x - to.x, door.z - to.z)).toBeLessThan(40);
       expect(t.gates.map(g => g.side).sort()).toEqual(['e', 's', 'w']);

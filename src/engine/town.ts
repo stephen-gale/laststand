@@ -54,7 +54,7 @@ const HAMLETS = ['Alder Rest', 'Bramblegate', 'Cinderfold', 'Deepwatch', 'Embers
   'Wayfarer\'s Rest', 'Wolfsbane Post', 'Yew Hollow'];
 
 /** Each building's footprint (a radius, in m, at TOWN_SCALE: how much room it wants and what you bump into). */
-const SIZE: Record<string, number> = { home_a: 2.0, home_b: 2.3, tavern: 2.9, blacksmith: 2.9, church: 2.5, market: 3.8, well: 1.5, windmill: 2.4, lumbermill: 3.0, barracks: 4.7, archery: 5.2 };
+const SIZE: Record<string, number> = { home_a: 2.0, home_b: 2.3, tavern: 2.9, blacksmith: 2.9, church: 2.5, market: 3.8, well: 1.5, windmill: 2.4, lumbermill: 3.0, barracks: 4.7, archery: 5.2, sanctum: 4.2 };
 /** Buildings drawn bigger than the pack has them (its barracks and archery range are made to fit one hex, as small as a
  *  cottage): how much bigger, and a little taller again so they don't look squat. */
 const GROW: Record<string, number> = { barracks: 1.6, archery: 1.6 };
@@ -210,9 +210,44 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       placed.push({ ...p, rr: 1.6 }); pieces.push({ kind: `t_catapult_${colour}`, ...p, rot: Math.PI + (r() - 0.5) * 0.4, scale: S, r: 1.4 }); break;
     }
   }
+  // (The city: the Wizard's Sanctum, the mage tower where the Mage learns her talents (scripts/blender/sanctum.py): the
+  // open spot nearest the garrison; failing that, in place of the home nearest it. No random numbers, so adding it moved
+  // nothing else.)
+  if (city) {
+    const rr = SIZE.sanctum, gar = pieces.filter(q => /^t_(barracks|archery)_/.test(q.kind));
+    const m = gar.length ? { x: gar.reduce((a, q) => a + q.x, 0) / gar.length, z: gar.reduce((a, q) => a + q.z, 0) / gar.length } : { x: c.x, z: z0 + 10 };
+    let best: Vec | null = null, bd = Infinity;
+    for (let x = x0 + rr; x < x1 - rr; x += 0.5) for (let z = z0 + rr; z < z1 - rr; z += 0.5) {
+      const d = Math.hypot(x - m.x, z - m.z);
+      if (d < bd && room({ x, z }, rr)) { best = { x, z }; bd = d; }
+    }
+    if (!best) {
+      // (In place of the nearest home, mill or smithy, and any others of those in its way.)
+      const spare = (q: Piece) => /^t_(home_a|home_b|lumbermill|windmill|blacksmith)_/.test(q.kind);
+      const cands = pieces.filter(spare).sort((a, b) => Math.hypot(a.x - m.x, a.z - m.z) - Math.hypot(b.x - m.x, b.z - m.z));
+      for (const h of cands) {
+        const hit = placed.filter(q => Math.hypot(q.x - h.x, q.z - h.z) <= q.rr + rr + 0.8);
+        const gone = hit.map(q => pieces.find(b => b.x === q.x && b.z === q.z && /^t_/.test(b.kind) && b.r > 0));
+        if (gone.some(b => !b || !spare(b))) continue;
+        const keep = placed.filter(q => !hit.includes(q));
+        placed.length = 0; placed.push(...keep);
+        if (!room(h, rr)) { placed.push(...hit); continue; }
+        best = { x: h.x, z: h.z };
+        for (let n = pieces.length - 1; n >= 0; n--) {
+          const q = pieces[n];
+          if (gone.includes(q) || (q.r === 0 && gone.some(b => Math.hypot(q.x - b!.x, q.z - b!.z) < SIZE[b!.kind.split('_').slice(1, -1).join('_')] + 1.5))) pieces.splice(n, 1);
+        }
+        break;
+      }
+    }
+    if (best) {
+      placed.push({ ...best, rr });
+      pieces.push({ kind: 't_sanctum', ...best, rot: face(best), scale: 1, r: rr * 0.85 });
+    }
+  }
   // A path from each building's door to the nearest street (it faces it), so every door is reached by one.
   for (const q of pieces) {
-    const k = /^t_(home_a|home_b|tavern|blacksmith|church|windmill|lumbermill|barracks|archery)_/.exec(q.kind)?.[1];
+    const k = /^t_(home_a|home_b|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum)(?:_|$)/.exec(q.kind)?.[1];
     if (!k) continue;
     const door = { x: q.x + Math.sin(q.rot) * (SIZE[k] - 0.4), z: q.z + Math.cos(q.rot) * (SIZE[k] - 0.4) };
     let best = c, bd = Infinity;

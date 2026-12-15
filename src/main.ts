@@ -178,18 +178,13 @@ async function start() {
   };
   /** Where the givers stand (their middle), and the mark they share on the maps. */
   const giversAt = () => { const gs = state.givers.map((_, k) => giverAt(state, k)); return { x: gs.reduce((a, g) => a + g.x, 0) / gs.length, z: gs.reduce((a, g) => a + g.z, 0) / gs.length }; };
-  /** The city's building where this class learns its talents (the Knight's barracks, the Archer's archery range, the
-   *  Mage's tower: the watchtower nearest the garrison, between the two), if you're in the city. */
+  /** The city's building where this class learns its talents (the Warrior's barracks, the Hunter's archery range, the
+   *  Mage's Wizard's Sanctum, the Rogue's tavern), if you're in the city. */
   const trainer = () => {
     const z = zone(state.worldSeed);
     if (z.kind !== 'town' || !z.town) return null;
-    const ps = z.town.pieces, of = (k: string) => ps.find(q => q.kind.startsWith(k));
-    if (profile.cls === 'rogue') return of('t_tavern_') ?? null; // (the Rogue's: the tavern, where rogues meet)
-    if (profile.cls !== 'mage') return of(profile.cls === 'archer' ? 't_archery_' : 't_barracks_') ?? null;
-    const a = of('t_barracks_'), b = of('t_archery_');
-    if (!a || !b) return of('t_watch_') ?? null;
-    const m = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 };
-    return ps.filter(q => q.kind.startsWith('t_watch_')).sort((p, q) => Math.hypot(p.x - m.x, p.z - m.z) - Math.hypot(q.x - m.x, q.z - m.z))[0] ?? null;
+    const k = ({ knight: 't_barracks_', archer: 't_archery_', mage: 't_sanctum', rogue: 't_tavern_' } as Record<ClassId, string>)[profile.cls];
+    return z.town.pieces.find(q => q.kind.startsWith(k)) ?? null;
   };
   const giverGlyph = (): { glyph: string; colour: string } | null =>
     state.givers.some(g => g.status === 'done') ? { glyph: '?', colour: '#ffd200' }
@@ -687,7 +682,7 @@ async function start() {
     state.player.hp = Math.min(max, Math.max(1, state.player.hp + max - state.player.maxHp)); state.player.maxHp = max;
     prev = state;
   };
-  const TRAINER: Record<ClassId, string> = { knight: 'barracks', archer: 'archery range', mage: 'mage tower', rogue: 'tavern' };
+  const TRAINER: Record<ClassId, string> = { knight: 'barracks', archer: 'archery range', mage: "Wizard's Sanctum", rogue: 'tavern' };
   const talentScreen = (from: 'home' | 'pause' | 'trainer' = 'home', refresh = false) => {
     inRun = from !== 'home';
     const spend = from === 'trainer';
