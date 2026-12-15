@@ -49,7 +49,7 @@ export interface Player {
 
 /** A quest giver in the quest zone's settlement: the quest they offer (!), the one you've taken from them (a grey ? till
  *  it's done, then a gold ? to hand it in), or nothing more once it's handed in ('turned'). */
-export interface Giver { quest: QuestId; have: number; status: 'offer' | 'taken' | 'done' | 'turned'; at?: number; where: ZoneKind } // (at: which of the settlement's giver spots they stand at. where: the zone it's in, whose mobs count: the quest zone)
+export interface Giver { quest: QuestId; have: number; status: 'offer' | 'taken' | 'done' | 'turned'; at?: number; where: ZoneKind; step?: number; rewards?: Item[] } // (step: which of their follow-ups this is, from 1 (CHAIN.steps in all). rewards: the items on offer for it, one picked on handing it in) // (at: which of the settlement's giver spots they stand at. where: the zone it's in, whose mobs count: the quest zone)
 
 export type EnemyState = 'lying' | 'spawn' | 'idle' | 'home' | 'chase' | 'windup' | 'strike' | 'recover' | 'hurt' | 'stunned' | 'staggered' | 'dead';
 
@@ -105,6 +105,9 @@ export interface State {
   questZone: ZoneKind; // where the quests are just now (the flight master says): its settlement's givers have them. All three handed in, the quests move to another zone
   hearthSeed: number; // the Hearthstone's home: the last flight master flown to (that zone's world seed; the city's if it was the city)
   quests: number; // quests handed in this run
+  zoneQuests?: QuestId[]; // the quests the givers have given in this zone (since the quests moved here): their follow-ups are fresh ones
+  crumb?: ZoneKind | null; // the quests have moved: a breadcrumb, paid on reaching that zone (CHAIN.crumb)
+  seen?: { seed: number; ids: string[] }; // the landmarks discovered in this layout of the zone (DISCOVER): each gives XP once a visit
   recent: Recent; // the zones flown to and quests taken lately (kept with the character): offers lean away from them
   boss: number | null; // the Chieftain's id while he's up (a Chieftain quest's kills are done)
   /** This run's shrines (where they are comes from the zone) and the buff from the last one used. */
@@ -124,6 +127,7 @@ export interface Input {
   swap?: boolean; // the style button pressed this tick: on to the next fighting style you have the weapons for
   target?: number | null; // an enemy tapped this tick: it becomes your target and auto attack turns on at it
   talk?: number | null; // a quest giver spoken to (their index): take their quest, or hand it in
+  pick?: number; // handing in: which of the quest's rewards you chose (its index)
   hearth?: boolean; // the Hearthstone used this tick: back to the last flight master flown to, after its cast
   fly?: ZoneKind | null; // a zone picked from the flight master's list (standing by him): off you fly
   tame?: PetFamily | null; // a beast picked at the stable master (the Hunter, in the city): her pet from now on
@@ -164,7 +168,9 @@ export type GameEvent =
   | { type: 'questAccept'; id: QuestId; giver: number } // a quest taken from a giver
   | { type: 'hearth'; on: boolean } // the Hearthstone's cast begun (on) or stopped short
   | { type: 'hearthed'; from: Vec; to: Vec } // its cast done: back by the last flight master flown to (the tavern's door in the city)
-  | { type: 'questsMoved'; to: ZoneKind } // the quest zone's three handed in: three new quests in another zone (ask the flight master)
+  | { type: 'questsMoved'; to: ZoneKind; xp: number } // (xp: the breadcrumb's, paid on reaching it)
+  | { type: 'crumb'; to: ZoneKind; xp: number } // the breadcrumb paid: you've reached the zone the quests moved to
+  | { type: 'discover'; name: string; xp: number; pos: Vec } // a landmark found (once a visit): its name and XP // the quest zone's three handed in: three new quests in another zone (ask the flight master)
   | { type: 'flew'; to: ZoneKind; name: string } // flown (or hearthed) to another zone: the view lays it out afresh
   | { type: 'awaken'; id: number } // a skeleton lying on the crypt floor starts to get up
   | { type: 'noRage'; id: AbilityId } // an ability pressed without enough rage (or nothing in reach)

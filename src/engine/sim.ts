@@ -3,14 +3,15 @@
 import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, ATTACKERS, AWAKEN, CAMP, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
-  FRESH, QUEST, TWIN, HAMMER, MOUNT, PET, PET_FAMILIES, type PetFamily, STEALTH, SPRUNG, ownMove,
+  FRESH, QUEST, CHAIN, DISCOVER, TWIN, HAMMER, MOUNT, PET, PET_FAMILIES, type PetFamily, STEALTH, SPRUNG, ownMove,
 } from './tuning';
-import type { Enemy, GameEvent, HitKind, Input, Pet, Player, Shot, Recent, State, Vec } from './types';
+import type { Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, Shot, Recent, State, Vec } from './types';
 import { DIFFICULTY, EASY, NORMAL, mobBase, MAX_LEVEL, QUESTS, SHRINE, XP, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
-import { BASE_OF, LOOT, bracketOf, gearFxOf, isCaster, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
+import { BASE_OF, LOOT, type Item, bracketOf, gearFxOf, isCaster, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
 import { along, route } from './nav';
 import { GIVER_SPOTS, inTown } from './town';
 import { BIOME_LABEL } from './names';
+import { MARK_NAMES, SITE_NAMES } from './landmarks';
 import { CHUNKS, WORLD, WORLD_SEED, ZONES, ZONE_STRIDE, runSeed, zoneMobs, woodAt, collide, depthIn, dungeonAt, standable, zone, zoneKind, zoneSeed, type ZoneKind } from './world';
 
 /** The zone you're in, and your city (its tavern, where the Hearthstone brings you when the city was the last flight). */
@@ -73,9 +74,8 @@ function zoneQuests(s: State, k: ZoneKind) {
 }
 
 /** The quests move: a zone picked (at random, leaning hard away from those flown to lately, FRESH, and never the one
- *  they were just in), and three quests from its settlement's three givers, each a different one, at random leaning away
- *  from those taken lately; one boss at most, and none in a run's first three (a run starts on ordinary quests). A new
- *  character, never flown anywhere yet, starts in Gloomwood, near at hand. */
+ *  they were just in), and three quests from its settlement's three givers (`freshQuest`). A new character, never flown
+ *  anywhere yet, starts in Gloomwood, near at hand. */
 function newQuests(s: State, first = false) {
   const can = (k: ZoneKind) => zoneQuests(s, k).filter(q => !first || q.kind !== 'boss');
   const was = first ? null : s.questZone;
@@ -84,16 +84,45 @@ function newQuests(s: State, first = false) {
   const zw = (k: ZoneKind) => freshness(s.recent.zones.indexOf(k as Recent['zones'][number]), FRESH.zoneFloor);
   let r: number; [r, s.seed] = rand(s.seed);
   const to = first && !s.recent.zones.length ? 'forest' : zones[pickWeighted(zones.map(zw), r)] ?? 'forest';
-  const pool = can(to), quests: QuestId[] = [];
+  s.questZone = to; s.zoneQuests = []; s.givers = [];
   for (let k = 0; k < GIVER_SPOTS; k++) {
-    const left = pool.filter(q => !quests.includes(q.id) && (q.kind !== 'boss' || !quests.some(id => QUESTS.find(x => x.id === id)!.kind === 'boss')));
-    if (!left.length) break;
-    [r, s.seed] = rand(s.seed);
-    quests.push(left[pickWeighted(left.map(q => freshness(s.recent.quests.indexOf(q.id), FRESH.questFloor)), r)].id);
+    const quest = freshQuest(s, to);
+    if (!quest) break;
+    s.zoneQuests.push(quest);
+    s.givers.push({ quest, have: 0, status: 'offer', at: k, where: to, step: 1, rewards: rollRewards(s) });
   }
-  s.questZone = to;
-  s.givers = quests.map((quest, k) => ({ quest, have: 0, status: 'offer', at: k, where: to }));
 }
+
+/** A quest for one of a zone's givers: one it holds the mobs for that the givers haven't given since the quests came
+ *  here (so none twice), at random leaning away from those taken lately; one boss at most, and none in a run's first
+ *  three (a run starts on ordinary quests). Null: the zone has no fresh ones left. */
+function freshQuest(s: State, k: ZoneKind): QuestId | null {
+  const used = s.zoneQuests ?? [], isBoss = (id: QuestId) => QUESTS.find(q => q.id === id)!.kind === 'boss';
+  const bossOk = s.quests >= GIVER_SPOTS && !used.some(isBoss);
+  const left = zoneQuests(s, k).filter(q => !used.includes(q.id) && (q.kind !== 'boss' || bossOk));
+  if (!left.length) return null;
+  let r: number; [r, s.seed] = rand(s.seed);
+  return left[pickWeighted(left.map(q => freshness(s.recent.quests.indexOf(q.id), FRESH.questFloor)), r)].id;
+}
+
+/** A quest's rewards to choose from (CHAIN.rewards, shown on its card from the start): items of your own class, each a
+ *  different kind of piece where it can be (pieces you're missing likelier, as drops), one of them a blue now and then. */
+function rollRewards(s: State): Item[] {
+  const out: Item[] = [];
+  let b: number; [b, s.seed] = rand(s.seed);
+  for (let n = 0; n < CHAIN.rewards; n++) {
+    let item!: Item;
+    for (let t = 0; t < 8; t++) {
+      [item, s.seed] = rollItem(s.seed, baseOf(s), s.nextId, n === 0 && b < LOOT.blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', s.have, s.level < LOOT.starterBelow); // (below level 6: Recruit's pieces you're missing, the first set)
+      if (!out.some(o => o.kind === item.kind)) break;
+    }
+    s.nextId++; out.push(item);
+  }
+  return out;
+}
+
+/** An ordinary quest's XP (`base` of it: QUEST.xp for a whole one) at the quests' level just now. */
+export const questXpOf = (s: State, base: number) => { const ql = questLevel(baseOf(s)); return Math.round(base * mobScale(ql).xp * xpFor(ql, s.level, true)); };
 
 /** The weight of something `rank` places back among the recent (−1: not among them): FRESH. */
 const freshness = (rank: number, floor: number) => rank < 0 ? 1 : 1 - (1 - floor) * FRESH.regrow ** rank;
@@ -113,24 +142,66 @@ export const giverAt = (s: State, k: number): Vec => zone(s.worldSeed).town?.giv
 /** Whether you're in the zone the quests are in (its givers about its settlement). */
 export const atQuests = (s: State) => hereKind(s) === s.questZone;
 
-/** Speak to a quest giver (within reach): take the quest they offer, or hand in the one that's done. */
-function talk(s: State, k: number, ev: GameEvent[]) {
+/** Speak to a quest giver (within reach): take the quest they offer, or hand in the one that's done (with the reward
+ *  picked: `pick`). */
+function talk(s: State, k: number, ev: GameEvent[], pick = 0) {
   const g = s.givers[k], at = g && atQuests(s) && giverAt(s, k);
   if (!g || !at || len(sub(at, s.player.pos)) > HEARTH.talk) return;
   if (g.status === 'offer') { g.status = 'taken'; g.have = 0; remember(s.recent.quests, g.quest, FRESH.quests); ev.push({ type: 'questAccept', id: g.quest, giver: k }); }
-  else if (g.status === 'done') handIn(s, ev, k);
+  else if (g.status === 'done') handIn(s, ev, k, pick);
 }
 
-/** A quest handed in: its XP, and its reward (flung from the giver, landing by you and coming to you a moment later; a
- *  blue now and then). The giver has nothing more; with all three handed in, the quests move to another zone. */
-function handIn(s: State, ev: GameEvent[], k: number) {
-  const g = s.givers[k], ql = questLevel(baseOf(s)), q = questDef(s, g.quest), xp = Math.round(q.xp * mobScale(ql).xp * xpFor(ql, s.level, true));
+/** A quest handed in: its XP, and the reward you picked (flung from the giver, landing by you and coming to you a
+ *  moment later). The giver then offers a follow-up at once (CHAIN), while the zone has fresh quests; once every giver
+ *  has none left, the quests move to another zone, with a breadcrumb paid on reaching it. */
+function handIn(s: State, ev: GameEvent[], k: number, pick = 0) {
+  const g = s.givers[k], q = questDef(s, g.quest), xp = questXpOf(s, q.xp);
   s.quests++;
   ev.push({ type: 'questDone', id: q.id, xp, giver: k, where: g.where });
   gainXp(s, xp, s.player.pos, ev, true);
-  for (let n = 0; n < LOOT.quest; n++) dropItem(s, giverAt(s, k), ev, LOOT.blueChance, true, s.level < LOOT.starterBelow);
-  g.status = 'turned';
-  if (s.givers.every(g => g.status === 'turned')) { newQuests(s); ev.push({ type: 'questsMoved', to: s.questZone }); }
+  const reward = g.rewards?.[pick] ?? g.rewards?.[0];
+  if (reward) dropItem(s, giverAt(s, k), ev, 0, true, false, reward);
+  else for (let n = 0; n < LOOT.quest; n++) dropItem(s, giverAt(s, k), ev, LOOT.blueChance, true, s.level < LOOT.starterBelow);
+  followUp(s, g);
+  if (s.givers.every(g => g.status === 'turned')) {
+    newQuests(s); s.crumb = s.questZone;
+    ev.push({ type: 'questsMoved', to: s.questZone, xp: questXpOf(s, QUEST.xp * CHAIN.crumb) });
+  }
+}
+
+/** A giver's next quest, straight after one's handed in (up to CHAIN.steps from them), or nothing more ('turned'). */
+function followUp(s: State, g: Giver) {
+  const step = g.step ?? 1, next = step < CHAIN.steps ? freshQuest(s, g.where) : null;
+  if (!next) { g.status = 'turned'; return; }
+  (s.zoneQuests ??= []).push(next);
+  Object.assign(g, { quest: next, have: 0, status: 'offer', step: step + 1, rewards: rollRewards(s) });
+}
+
+/** Reaching the zone the quests moved to: the breadcrumb's XP. */
+function updateCrumb(s: State, ev: GameEvent[]) {
+  if (!s.crumb || hereKind(s) !== s.crumb) return;
+  const xp = questXpOf(s, QUEST.xp * CHAIN.crumb);
+  ev.push({ type: 'crumb', to: s.crumb, xp });
+  s.crumb = null;
+  gainXp(s, xp, s.player.pos, ev, true);
+}
+
+/** A landmark found (coming within DISCOVER.reach of its ground): its name and some XP, once each visit (a zone's laid
+ *  out afresh each flight). Looked at four times a second. */
+function updateDiscover(s: State, ev: GameEvent[]) {
+  if (s.tick % 15) return;
+  const z = zone(s.worldSeed);
+  if (z.kind === 'town') return;
+  if (s.seen?.seed !== s.worldSeed) s.seen = { seed: s.worldSeed, ids: [] };
+  const p = s.player.pos, seen = s.seen;
+  const all = [...(z.marks ?? []).map((m, i) => ({ id: `m${i}`, name: MARK_NAMES[m.kind], at: m })), ...z.sites.map((m, i) => ({ id: `s${i}`, name: SITE_NAMES[m.kind], at: m }))];
+  for (const m of all) {
+    if (seen.ids.includes(m.id) || Math.hypot(m.at.x - p.x, m.at.z - p.z) > m.at.r + DISCOVER.reach) continue;
+    seen.ids.push(m.id);
+    const xp = questXpOf(s, QUEST.xp * DISCOVER.xp);
+    ev.push({ type: 'discover', name: m.name, xp, pos: { ...p } });
+    gainXp(s, xp, p, ev, true);
+  }
 }
 
 /** A taken quest's done: back to its giver to hand it in. */
@@ -170,10 +241,11 @@ function updateCave(s: State, ev: GameEvent[]) {
   ev.push({ type: 'cave', enter: !forest && here !== 'town', at: { ...s.player.pos }, name, label: here === 'town' && z.kind !== 'town' ? BIOME_LABEL.settlement : BIOME_LABEL[kind] });
 }
 /** Drop an item on the ground near `at`: a green, or (the Chieftain's, sometimes) a blue. */
-function dropItem(s: State, at: Vec, ev: GameEvent[], blueChance = 0, clear = false, starter = false) {
-  let item, a: number, b: number;
+function dropItem(s: State, at: Vec, ev: GameEvent[], blueChance = 0, clear = false, starter = false, given?: Item) {
+  let item: Item, a: number, b: number;
   [b, s.seed] = rand(s.seed);
-  [item, s.seed] = rollItem(s.seed, baseOf(s), s.nextId++, b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', s.have, starter);
+  if (given) item = given;
+  else [item, s.seed] = rollItem(s.seed, baseOf(s), s.nextId++, b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', s.have, starter);
   [a, s.seed] = rand(s.seed);
   let pos = { x: at.x + Math.sin(a * 6.283) * 2.5, z: at.z + Math.cos(a * 6.283) * 2.5 };
   // `clear`: land it out of your reach (on the far side of the mob from you), so it's picked up by walking over it, not
@@ -363,7 +435,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   if (s.cls && BASE_OF[s.cls] !== s.cls) for (let k = n0; k < ev.length; k++) { const e = ev[k]; if (e.type === 'ability' || e.type === 'noRage') e.id = ownMove(s.cls, e.id); }
   if (input.tame) tame(s, input.tame, ev);
   updatePet(s, ev);
-  if (input.talk !== undefined && input.talk !== null) talk(s, input.talk, ev);
+  if (input.talk !== undefined && input.talk !== null) talk(s, input.talk, ev, input.pick ?? 0);
   if (input.fly) fly(s, input.fly, ev);
   if (input.newTown) newTown(s, ev);
   for (const e of s.enemies) updateEnemy(s, e, ev);
@@ -375,7 +447,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   s.enemies = s.enemies.filter(e => !(e.state === 'dead' && e.t > 4));
   updateCamps(s, ev);
   updateLair(s, ev);
-  if (s.phase === 'fight') { updateShrines(s, ev); updateLoot(s, ev); updateCave(s, ev); }
+  if (s.phase === 'fight') { updateShrines(s, ev); updateLoot(s, ev); updateCave(s, ev); updateCrumb(s, ev); updateDiscover(s, ev); }
   if (p.hp <= 0) { s.phase = 'dead'; ev.push({ type: 'die' }); }
   return { state: s, events: ev };
 }

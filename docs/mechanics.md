@@ -62,7 +62,9 @@ difficulty and the band ("Mobs level 8–12", coloured by how its middle compare
 the band's bottom up to five above it.
 
 ## A run
-- The home screen: **Play**, **Select character** and **Settings** (the Character screen is in the pause menu).
+- The home screen: **Enter world**, **Select character** and **Settings** (the Character screen is in the pause menu).
+  Enter world carries on the run left with **Save and quit** (pause menu), just where you were; with none, a new run
+  from your town. Save and quit keeps the run (nothing ends) and goes home; a reload there stays home.
 - You start in **your town**, by its flight master just inside the south gate, at full health, with your level, talents
   and gear; its name comes up. The town is kept from run to run; **New town**, under a divider at the foot of the
   flight master's list, asks "You will leave [the town] forever. Continue?" and, on Continue, lays out a new one and
@@ -74,8 +76,17 @@ the band's bottom up to five above it.
   takes it (its name and what it asks show in a banner); further off, "You are too far away!" in red. All three can be on at once, and **every quest taken counts each kill** that it wants (two on goblins both go up). A taken quest's
   giver has a grey **?**; once it's done (a banner: "Objectives complete") a gold **?**: go back and tap them to
   **Complete Quest** for its XP and reward; then they've nothing more. Hand them in one at a time or all together.
-  **All three handed in, the quests move**: a new zone is picked (never the one just done) with three new quests, a banner
-  "New quests · [zone] · ask the flight master", and the maps and arrow lead to the flight master.
+  **Follow-ups** (Steve, 2026-12-15: never a clean place to stop): handing a quest in, its giver **offers another at once**
+  (their gold **!** is back, a banner "More work"), a fresh quest of the zone (none twice since the quests came there),
+  up to **3 from each giver** (`CHAIN.steps`), the card saying "part 2", "part 3"; a giver whose zone has no fresh quest left
+  has nothing more. **Once every giver has nothing more, the quests move**: a new zone is picked (never the one just done)
+  with three new quests, a banner "New quests · [zone] · fly there for +N XP", and the maps and arrow lead to the flight
+  master. A **breadcrumb** stands at the top of the quest log ("Report to the [zone] · Fly there · +N XP"): landing there
+  pays **0.35 × a quest's XP** (`CHAIN.crumb`) and a banner.
+  **Rewards to choose** (WoW's): every quest offers **3 items** (`CHAIN.rewards`), rolled when it's offered and shown on its
+  card from the start (icons with the green ▲ or red ▼ against what's worn; tap one to see it), of your own class, each a
+  different kind of piece where it can be (pieces you're missing likelier, as drops), the first a blue 10% of the time.
+  Handing it in, **tap the one you want** (Complete Quest waits till you do); it's flung from the giver as before.
   Below level 6 a quest asks half as many, rounded up. A zone is picked from those with at least three quests it has
   enough of the right mobs for (at least 0.9 × need ÷ chance across its camps, judged from a layout of it from the town's
   seed; cleared camps come back) or whose boss it is (bosses set aside, `off`, aren't offered); then its three quests, all
@@ -303,9 +314,8 @@ the band's bottom up to five above it.
   | The desert | The Sand Reaver | two thornhulks | quick: short wind-ups and lighter hits, coming often |
   | The snowfields | The Rime Fiend | two yetis | the toughest: a wide, crushing blow |
   | Moonwood | The Night Warden | two Nightwood Sentinels | the sentinels' captain, a sentinel grown huge: a long, sweeping glaive slash (3.2 m, a broad arc) |
-- **A quest handed in** gives its XP (by its level, as below) and a **reward**: an item flung from its giver,
-  landing out of your reach so you see it fall, its colour showing what it is: a **blue
-  10%** of the time, else a green (two-handed weapons only drop from level 10, when you can use them). Walk over it to pick it up, or it comes to you by itself 1.6 s after it lands, so
+- **A quest handed in** gives its XP (by its level, as below) and the **reward you picked** of its three: flung from its giver,
+  landing out of your reach so you see it fall, its colour showing what it is (two-handed weapons only from level 10, when you can use them). Walk over it to pick it up, or it comes to you by itself 1.6 s after it lands, so
   it's never left behind.
 - **The Hearthstone** (a round button bottom left, hidden only inside the walls it would bring you back to): a **5 s**
   cast, then you're back by **the last flight master you flew to** (`State.hearthSeed`): out in the wild, the quest
@@ -313,7 +323,7 @@ the band's bottom up to five above it.
   tavern's door (a short fade while it comes in). **No cooldown.** Moving, attacking, an ability, tapping an
   enemy stops it ("Interrupted"); each hit you take sets it back 1 s. It takes you off the horse and
   turns auto attack off. A cast bar shows over his head.
-- **The run goes on** until you fall or quit (pause → Leave town); either way a summary shows the quests completed, time,
+- **The run goes on** until you fall or quit (pause → Leave town; Save and quit only steps out); either way a summary shows the quests completed, time,
   enemies defeated (and of each type), XP gained and the greens found.
 - **Greens:** a cleared camp drops one **20%** of the time up to level 10, **15%** after (`LOOT.campChance`) (camps no longer count towards anything else). It flies up out of the camp in an arc, trailing green light
   across the sky, and lands up to 2.5 m away under a tall green beam; walk within **2.6 m** to pick it up.
@@ -325,6 +335,10 @@ the band's bottom up to five above it.
   up, or the nearest camp of them), or a giver with a quest done (or, with nothing taken, one with a quest on offer), **down the way you'd walk**: it finds the shortest way along the paths and trails
   and through the areas' passages and open cells (never across a ridge or an area's wall) and points at a spot 12 m
   along it, worked out four times a second. While a boss is up it points to him. Hidden once the target's on screen, or within 12 m.
+- **Discovery XP** (Steve, 2026-12-15): coming within **6 m** of a landmark's ground (a wild zone's landmarks, the forest's
+  mill, tower, farmstead and standing stones) brings up "Discovered: [its name]" and gives **0.15 × a quest's XP**
+  (`DISCOVER`), once each visit (a zone's laid out afresh each flight, its landmarks with it). Names: `MARK_NAMES` and
+  `SITE_NAMES` in `landmarks.ts`.
 - Health comes back at **8 per second** after **5 s** without being hurt.
 - **Dying ends the run** (summary: XP gained, kills, time, greens found), back to the home screen. You keep the XP and
   the greens.
@@ -983,7 +997,7 @@ The Warrior wears **plate**, the Hunter **leather** and the Mage **cloth**. **Ev
 (2026-12-15: other classes' gear no longer drops; any already in a bag shows a red ✕ and "Warrior only", "Hunter only"
 or "Mage only" on its card, and can't be worn). **Drops fill in your set:** each kind of piece you don't yet hold (worn
 or in the bag, or picked up this run) in the class of the item dropping is **3×** as likely, so a tier's pieces come
-in before the next tier's (`LOOT.missing`, `haveOf`). Below level **6**, a quest's reward is always a piece of the first
+in before the next tier's (`LOOT.missing`, `haveOf`). Below level **6**, a quest's rewards (all three on offer) are always pieces of the first
 class (Recruit's, Scout's, Linen) you don't yet hold, while any are missing (`LOOT.starterBelow`). The Character screen
 shows the set to collect under your level: your level's class and how many of the kinds that drop for you then you
 hold in it or better ("Iron set 5/8", green when full; `setProgress`). The Warrior's weapons are swords, axes, maces, polearms and
@@ -1093,8 +1107,8 @@ Champion's gold) and its cloth too (drab, green, red, royal blue, crimson, white
 (shoulders, gloves) and the legs at the knee (leggings, boots), so every piece shows on its own; an empty slot shows
 his own steel. He holds the weapons of the style in use (sword and shield: main hand and shield; two-handed; dual
 wield: a blade in each hand), a model for each class and weapon type, tinted to the class's metal
-(`src/ui/gearLook.ts`): from the KayKit packs and Quaternius's Medieval Weapons (2026-12-15), most classes with two
-models for each kind (swords, axes, maces, polearms, daggers, bows, shields), each item one or the other (by its id),
+(`src/ui/gearLook.ts`): from the KayKit packs (Adventurers 2.0's coloured shields and bow too) and Quaternius's Medieval Weapons (2026-12-15),
+most classes with two or three models for each kind (swords, axes, maces, polearms, daggers, bows, shields), each item one or the other (by its id),
 so a tier's finds don't all look alike: plain steel and wood early on, a big sword, a claymore, a double axe, a scythe
 and an evil red bow in the dark Reinforced class, a golden sword, bow and celtic shield in Champion's. In the run and on the paper doll.
 
@@ -1148,8 +1162,8 @@ items and levels counted before achievements came in count towards them. Defined
 | Category | Achievements |
 |---|---|
 | Character | Reach level 5, 10, 15, 20, 25 and 30 |
-| Exploration | Fly to each of the 11 wild zones, and to all of them; use 10 and 100 shrines |
-| Quests | Hand in 1, 10, 25, 50, 100 and 250 quests; a quest for every zone |
+| Exploration | Discover 10, 50 and 200 landmarks; use 10 and 100 shrines (flying to each zone went, 2026-12-15) |
+| Quests | Hand in 1, 10, 25, 50, 100 and 250 quests; a quest for every zone; 25 quests in each zone ("Friend of the [zone]") |
 | Bosses | Defeat each of the 11 bosses, all of them, 10 and 50 bosses |
 | Slayer | Defeat 100, 1,000, 5,000 and 10,000 enemies; 100 of each family (beasts, vermin, goblins and kobolds, quillbacks, bandits and raiders, undead, monsters, elementals and oozes, sea folk, dragonkin, gnolls, leper gnomes, harvest golems, dinosaurs); one of every kind of foe |
 | Combat | 100 and 1,000 critical hits; dodge 100 and 1,000 blows; deal 100,000 and 1,000,000 damage; clear 10, 100 and 500 camps |
@@ -1184,7 +1198,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Reefclaw Shellback | 290 | 17 | 1 s | 5 | The Reefclaws' heavy-shelled kind among the later camps, as the old world's horned makrura: a maroon shell ringed with spiked plates, great red horn antennae with glowing tips, small glowing eyes, four glowing tendrils hanging from the mouth, long hooked claws; slower, tougher, a longer crushing reach (1.9 m). Can't be interrupted |
 | Shoalback Snapjaw | 300 | 16 | 1 s | 5 | The pirate cove's snapjaw turtles, in twos and threes on the sand: blue and scaly under a tall yellow shell ringed by one pale ribbed roll and crowned with tiers of big triangular plates; a tall scowling head with an upturned nose, a gaping jaw with two splayed tusks and a chin spike, a lunging snap (1.9 m). Slow, and the shell shrugs off most knockback. Can't be interrupted |
 | Sandhive Burrower | 150 | 11 | 0.85 s | 3 | The desert's silithid burrowers, in swarms of three and four: one great domed shell of overlapping orange bands with deep-blue flame markings, short chunky legs of serrated chitin plates, its head tucked under the front with hooked mandibles; a bladed stab (1.7 m). Hitting it interrupts it |
-| Sandhive Ambusher | 320 | 19 | 1.05 s | 6 | The silithids' ambusher, leading the bigger swarms from the second tier on: high on long thin black legs under spiked crimson thighs, wing covers standing in a tall spiked triangle, striped black, two serrated scythes held up like a mantis's; a slow, wide double cut (2.1 m). Can't be interrupted |
+| Sandhive Ambusher | 320 | 19 | 1.05 s | 6 | The silithids' ambusher, leading the bigger swarms from the second tier on: high on long legs of broad serrated crimson chitin plates, wing covers standing in a tall spiked triangle, striped black, two serrated scythes held up like a mantis's; a slow, wide double cut (2.1 m). Can't be interrupted |
 | Sandhive Stinger | 85 | 8 | 0.7 s | 2 | The silithids' wasp, hovering over the swarms: upright, facing you, its head on top, four spotted orange wings raised in a V, green flared shoulder plates over long black bladed arms spread wide, a dark banded abdomen hanging straight down to a needle sting; quick, darts in and stings. Hitting it interrupts it |
 | Sandsting Scorpid | 230 | 15 | 0.95 s | 4 | The desert's scorpids, in twos to fours: lilac shell with dark spots, huge pincers, the sting whipping over its head (a 1.6 m reach). Can't be interrupted |
 | Shadeweb Widow | 200 | 14 | 1 s | 4 | The cave's spider: glossy blue-black, red marks on its back; a slow venomous lunge. Can't be interrupted |
@@ -1221,7 +1235,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Grimhowl Nightcaller | 140 | 15 | 1 s | 4 | The Grimhowl's shadow-weavers: pale silver-furred, a tattered violet mantle, orbs of shadow in both hands; keeps about 9 m back and hurls bolts of shadow. Hitting it interrupts it |
 | Gloamfeather Owl | 150 | 13 | 0.8 s | 3 | Moonwood's owls, in parliaments: always on the wing, hovering upright on long snowy wings barred grey-green, a big round head with a pale face, two glowing yellow eyes, white brows sweeping up into ear tufts and a big amber hooked beak, pale streamers under the tail; it rears back, then swoops and rakes with its talons (1.7 m). Hitting it interrupts it |
 | Glimmerwing Darter | 110 | 11 | 0.75 s | 3 | Moonwood's faerie dragons, in flights, leaving you be until one of the flight is hit: always on the wing, a little turquoise lizard with spotted back, yellow belly and a round frog-like head with big glossy eyes, orange cheek frills and crest, a curled spiral tail, on huge butterfly wings (orange-red to rose, a navy border with yellow spots and a crescent moon); rears back and darts in to bite. Hitting it interrupts it |
-| Starfallen Apparition | 150 | 13 | 0.75 s | 4 | Moonwood's Highborne ghosts, made of light rather than flesh (Steve: "more like energy"): a tall peaked cowl over a dark void with two glowing eyes, a body of streaming cyan light drawn in at the waist and running down into a tail bound by three glowing bands and flaring out in wisps over the ground (it floats; no legs), long thin arms of light trailing streamers and ending in long talons; drawn self-lit and see-through; two to five together; a two-talon rake. Hitting it interrupts it |
+| Starfallen Apparition | 150 | 13 | 0.75 s | 4 | Moonwood's Highborne ghosts, made of light rather than flesh (Steve: "more like energy"): a tall peaked cowl with no face, only two glowing eyes, a body of cyan light streaked in spirals and wound round with ribbons of light (Steve: "more swirly, but not like an elemental") drawn in at the waist and running down into a tail bound by three glowing bands and flaring out in wisps over the ground (it floats; no legs), long thin arms of light trailing streamers and ending in long talons; drawn self-lit and see-through; two to five together; a two-talon rake. Hitting it interrupts it |
 | Mournveil Banshee | 150 | 13 | 0.75 s | 4 | The haunted woods' banshees: the pale blue-white ghost of an elven woman, a great upswept mane of icy hair, long ears, a white gown flaring to the ground in tatters and fading to a cold glow (she floats; no legs), long bell sleeves, clawed hands; in choirs of two to four; a two-claw rake. Hitting it interrupts it |
 | Duskplume Hippogryph | 230 | 15 | 0.9 s | 5 | Moonwood's hippogryphs, in flocks of two to four: a great raptor's head with a hooked beak, a swept crest and antlers, sapphire plumage on the neck and breast, green wings held high, taloned forelegs and a stag's tan hindquarters; a stabbing peck (2.1 m). Hitting it interrupts it |
 | Sunhide Lion | 210 | 14 | 0.8 s | 4 | The wild plains' maned lions, leading the later prides: a golden cat with a great shaggy dark-brown mane of pointed locks running down the spine, a tufted tail, long sabre fangs and hooked claws; a pouncing bite. Hitting it interrupts it |

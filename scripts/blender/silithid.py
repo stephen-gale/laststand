@@ -320,17 +320,22 @@ for leg in WALK:
             U3 = up_of(ank, tip)
             leaf(legs, S_LEAF, ank, tip, 0.22, 0.13, W3, U3, profile=(0.8, 1.0, 0.85, 0.6, 0.32, 0.0))
         else:
-            # A chunky spiked thigh, then a thin dark spear of a leg.
+            # (Steve 2026-12-15: chunkier, less like a spider's.) Broad crimson chitin plates like the burrower's, longer:
+            # a spiked thigh, a serrated shin bulging out, a pointed foot plate; dark knobbed joints.
             U1 = up_of(root, knee)
             if U1.z < 0: U1 = -U1
-            leaf(legs, S_LEAF, root, knee + (knee - root).normalized() * 0.12, 0.2, 0.11, [W1] * 5 + [lerp_w(W1, W2, 0.5)], U1,
+            leaf(legs, S_LEAF, root, knee + (knee - root).normalized() * 0.16, 0.3, 0.16, [W1] * 5 + [lerp_w(W1, W2, 0.5)], U1,
                  profile=(0.7, 1.0, 1.0, 0.85, 0.55, 0.0))
-            serrate(root, knee, U1, 2, 0.16, 0.05, W1, edge=0.2)
-            ball(legs, S_LEG, knee, 0.1, lerp_w(W1, W2, 0.5), rings=5, sides=8)
-            dk = (knee - root).normalized()
-            tube(legs, S_LEG, [knee - dk * 0.15, knee, knee.lerp(ank, 0.33), knee.lerp(ank, 0.66), ank, ank.lerp(tip, 0.33), ank.lerp(tip, 0.66), ank.lerp(tip, 0.9), tip],
-                 [0.075, 0.085, 0.08, 0.075, 0.07, 0.06, 0.045, 0.025, 0], [W1, lerp_w(W1, W2, 0.5), W2, W2, lerp_w(W2, W3, 0.5), W3, W3, W3, W3], sides=7)
-            ball(legs, S_LEG, ank, 0.085, lerp_w(W2, W3, 0.5), rings=5, sides=8)
+            serrate(root, knee, U1, 2, 0.18, 0.06, W1, edge=0.3)
+            U2 = up_of(knee, ank)
+            if U2.z < 0: U2 = -U2
+            leaf(legs, S_LEAF, knee - (ank - knee).normalized() * 0.08, ank + (ank - knee).normalized() * 0.26, 0.3, 0.15,
+                 [lerp_w(W1, W2, 0.5), W2, W2, W2, W2, W3], U2, profile=(0.55, 0.95, 1.0, 0.85, 0.55, 0.0), bulge=0.08)
+            serrate(knee, ank, U2, 3, 0.2, 0.06, W2, edge=0.3)
+            ball(legs, S_LEG, knee, 0.17, lerp_w(W1, W2, 0.5), rings=5, sides=8)
+            ball(legs, S_LEG, ank, 0.15, lerp_w(W2, W3, 0.5), rings=5, sides=8)
+            U3 = up_of(ank, tip)
+            leaf(legs, S_LEAF, ank, tip, 0.2, 0.12, W3, U3, profile=(0.8, 1.0, 0.85, 0.6, 0.32, 0.0))
 
 # ======== The reaver's scythes (on the front legs: the attack lifts them and swings them down) ========
 if FORM == 'reaver':
