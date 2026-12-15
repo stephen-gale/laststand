@@ -801,23 +801,20 @@ Warrior), and her main attribute is **Agility** (as the Hunter's). Her rage is *
 as rage (built by fighting, never draining). Drawn as KayKit's Rogue (the Hunter's figure, a blade in her hand for the
 bow); her hood is her helm. She learns her talents at the **tavern** in the city.
 
-- **Combo points** (from level **18**, with Eviscerate): five pips under her Energy. **Sinister Strike** gives one when it lands, **Cheap Shot** two;
-  **Eviscerate** pops up over her head once she has all **5**, on any target, and spends them. They keep till spent
-  (nothing runs down with time).
 - **Stealth:** out of a fight she's hard to see: a camp notices her only at **half** the usual distance (`STEALTH`), so
   she can pick her fights and open with Cheap Shot.
 - One blade fights as weapon and shield does (×1 dealt and taken, 8% parry) but with **no block**.
 
 | Ability | Level | Energy | Effect |
 |---|---|---|---|
-| Cheap Shot | 1 | +15 | As Charge: her big button, the Energy builder. Rushes an enemy up to 14 m away, stuns it 1.1 s, and gives **2 combo points**. 5 s cooldown |
-| Sinister Strike | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units, and **a combo point**. On the GCD |
+| Cheap Shot | 1 | +15 | As Charge: her big button, the Energy builder. Rushes an enemy up to 14 m away and stuns it 1.1 s. 5 s cooldown |
+| Sinister Strike | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. On the GCD |
 | Blade Flurry | 4 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
 | Garrote | 6 | 10 | As Rend: her target bleeds, 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Expose Armour | 8 | 0 | A passive, as Sunder Armour: every Sinister Strike leaves its target taking 15% more from everything for 20 s |
 | Riposte | 12 | 5 | As Overpower: ready once her target dodges or parries, 1.6 units, +25% chance to crit |
 | Fan of Knives | 14 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
-| Eviscerate | 18 | 15 | As Execute, but at **5 combo points** (any target) rather than under 20% health: 3 units, and spends them |
+| Eviscerate | 18 | 15 | As Execute: only on a target under 20% health, 3 units |
 
 ## Fighting styles and weapon types
 Three styles, by the weapons worn, and four weapon types. **Pick one on the Character screen** (home, or pause mid-run):

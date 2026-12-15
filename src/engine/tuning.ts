@@ -130,8 +130,7 @@ export const CLASS_ABILITIES = { knight: ABILITY_IDS, archer: ARCHER_IDS, mage: 
 export const TWIN: Partial<Record<AbilityId, AbilityId>> = {
   fireblast: 'arcane', frostbolt: 'concussive', missiles: 'multishot', ignite: 'sting', weakness: 'mark', wandspec: 'pierce',
   nova: 'trap', icelance: 'rapidfire', pyroblast: 'killshot',
-  // The Rogue's, on the Warrior's moves: Cheap Shot rushes in as Charge, Eviscerate finishes as Execute (at five combo
-  // points rather than a target under 20%).
+  // The Rogue's, on the Warrior's moves: Cheap Shot rushes in as Charge, Eviscerate finishes as Execute.
   cheapshot: 'charge', sinister: 'heroic', bladeflurry: 'cleave', garrote: 'rend', expose: 'sunder', riposte: 'overpower', fanofknives: 'thunderclap', eviscerate: 'execute',
 };
 /** The other way: the Archer's move, and the Mage's spell that works as it. */
@@ -173,19 +172,16 @@ export const ABILITIES = {
   pyroblast: { name: 'Pyroblast', level: 18, rage: 15 }, // as Kill Shot: a target under 20% health
   // The Rogue's (Energy for rage; Classic WoW's rogue moves): each works as its Warrior twin (TWIN), with its numbers.
   // Learned at their twins' levels (Steve: Garrote in Rend's place at 6, Eviscerate in Execute's at 18).
-  cheapshot: { name: 'Cheap Shot', level: 1, rage: -15 }, // as Charge: a dash from the shadows, a stun, Energy and two combo points
-  sinister: { name: 'Sinister Strike', level: 2, rage: 15 }, // as Heroic Strike, and a combo point
+  cheapshot: { name: 'Cheap Shot', level: 1, rage: -15 }, // as Charge: a dash from the shadows, a stun and Energy
+  sinister: { name: 'Sinister Strike', level: 2, rage: 15 }, // as Heroic Strike
   bladeflurry: { name: 'Blade Flurry', level: 4, rage: 20 }, // as Cleave
-  eviscerate: { name: 'Eviscerate', level: 18, rage: 15 }, // as Execute, but at five combo points (any target): spends them
+  eviscerate: { name: 'Eviscerate', level: 18, rage: 15 }, // as Execute: a target under 20% health
   expose: { name: 'Expose Armour', level: 8, rage: 0 }, // a passive, as Sunder Armour: Sinister Strike's target takes more
   riposte: { name: 'Riposte', level: 12, rage: 5 }, // as Overpower: after her target dodges or parries
   fanofknives: { name: 'Fan of Knives', level: 14, rage: 20 }, // as Thunder Clap: knives all round, slowing
   garrote: { name: 'Garrote', level: 6, rage: 10 }, // as Rend: her target bleeds
 } as const;
-/** The Rogue's combo points: Sinister Strike gives one (when it lands), Cheap Shot two; Eviscerate needs `max` and
- *  spends them. They stay till spent (no time pressure). Out of a fight she's stealthed: camps notice her only this
- *  close (a share of CAMP.aggro). */
-export const COMBO = { max: 5, sinister: 1, cheapshot: 2 };
+/** Out of a fight the Rogue is stealthed: camps notice her only this close (a share of CAMP.aggro). */
 export const STEALTH = 0.5;
 export const NORMAL_SWING = 43;
 export const ABILITY_SCALE: Record<Style, number> = { shield: 1, two: 1.3, dual: 0.85 };

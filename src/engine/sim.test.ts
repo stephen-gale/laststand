@@ -6,7 +6,7 @@ import { BRACKETS_OF, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf,
 import { CHUNKS, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneSeed, type ZoneKind } from './world';
 import { SIDE_OUT, inTown } from './town';
 import { PLACE_NAMES } from './names';
-import { HEARTH, PASSIVE, QUEST, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, COMBO, STEALTH, TICK, WANDER, WEAPON_TYPES, type AbilityId, type EnemyType } from './tuning';
+import { HEARTH, PASSIVE, QUEST, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, TICK, WANDER, WEAPON_TYPES, type AbilityId, type EnemyType } from './tuning';
 import type { Enemy, GameEvent, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -1543,28 +1543,21 @@ describe('the Rogue', () => {
     const r = run(s, secs(0.5), press('sinister'));
     expect(r.events.some(e => e.type === 'ability' && e.id === 'sinister')).toBe(true);
     expect(r.events.some(e => e.type === 'hit' && e.kind === 'heroic')).toBe(true);
-    expect(r.s.player.combo).toBe(COMBO.sinister); expect(r.events.some(e => e.type === 'combo' && e.points === 1)).toBe(true);
   });
   it('the same damage as the Warrior, move for move', () => {
     const dealt = (cls: 'knight' | 'rogue', id: AbilityId) => {
       const s = sure(rogue(18, ['brute', 0, -1.6])); s.cls = cls; s.kit = kitOf({ main: blade(9, 18) }, cls); setStyle(s, 'shield');
-      s.player.rage = 100; s.player.combo = 5; s.enemies[0].maxHp = 99999; s.enemies[0].hp = id === 'execute' || id === 'eviscerate' ? 15000 : 99999; // (under 20%: the Warrior's Execute needs it) s.enemies[0].state = 'stunned'; s.enemies[0].t = 99; s.fx = { ...s.fx, crit: -1, block: -1 };
+      s.player.rage = 100; s.enemies[0].maxHp = 99999; s.enemies[0].hp = id === 'execute' || id === 'eviscerate' ? 15000 : 99999; // (under 20%: the Warrior's Execute needs it) s.enemies[0].state = 'stunned'; s.enemies[0].t = 99; s.fx = { ...s.fx, crit: -1, block: -1 };
       return run(s, secs(0.6), press(id)).events.filter(e => e.type === 'hit').reduce((a, e) => a + (e as { damage: number }).damage, 0);
     };
     // (within a few per cent: her Strength adds a little damage as the Hunter's does, where the Warrior's Agility adds crit)
     for (const [r, w] of [['sinister', 'heroic'], ['bladeflurry', 'cleave'], ['eviscerate', 'execute']] as const) expect(dealt('rogue', r) / dealt('knight', w), r).toBeGreaterThan(0.97), expect(dealt('rogue', r) / dealt('knight', w), r).toBeLessThan(1.04);
   });
-  it('combo points (from 18, with Eviscerate): Cheap Shot gives two, Sinister Strike one; Eviscerate only at five, and spends them', () => {
-    const s = rogue(18, ['brute', 0, -8]);
-    expect(run(rogue(17, ['brute', 0, -8]), secs(1), press('cheapshot')).s.player.combo ?? 0).toBe(0); // (none before Eviscerate) s.enemies[0].hp = 99999; s.enemies[0].maxHp = 99999;
-    const c = run(s, secs(1), press('cheapshot'));
-    expect(c.s.player.combo).toBe(COMBO.cheapshot);
-    const early = structuredClone(c.s); early.player.rage = 100;
-    expect(run(early, 3, press('eviscerate')).events.some(e => e.type === 'ability' && e.id === 'eviscerate')).toBe(false);
-    const full = structuredClone(c.s); full.player.rage = 100; full.player.combo = COMBO.max; full.player.gcd = 0;
-    const e = run(full, secs(0.6), press('eviscerate'));
-    expect(e.events.some(x => x.type === 'hit' && x.kind === 'execute')).toBe(true); // (on a target at full health)
-    expect(e.s.player.combo).toBe(0);
+  it('Eviscerate finishes as Execute: only on a target under 20% health', () => {
+    const s = rogue(18, ['brute', 0, -1.6]); s.enemies[0].maxHp = 99999; s.enemies[0].hp = 99999; s.player.rage = 100; s.fx = { ...s.fx, expertise: 1 };
+    expect(run(structuredClone(s), 3, press('eviscerate')).events.some(e => e.type === 'ability' && e.id === 'eviscerate')).toBe(false);
+    s.enemies[0].hp = 15000;
+    expect(run(s, secs(0.6), press('eviscerate')).events.some(x => x.type === 'hit' && x.kind === 'execute')).toBe(true);
   });
   it('wears leather and fights with one-handed swords and maces only: one blade, or two from level 10', () => {
     const leather = { id: 1, kind: 'head', name: 'h', level: 1, material: 'leather', suffixes: [], stats: {} } as Item;

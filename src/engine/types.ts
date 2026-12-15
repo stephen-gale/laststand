@@ -43,7 +43,6 @@ export interface Player {
   overpowerT: number; // > 0: Overpower ready (a target dodged or parried); it keeps until used
   rage: number; // kept for the whole run: it never drains
   mounted: boolean; runT: number; // on the horse; seconds run (moving, not fighting) toward mounting
-  combo?: number; // the Rogue's combo points (COMBO): kept till Eviscerate spends them
   hearthT: number; // > 0: casting the Hearthstone, seconds left (moving or using anything stops it; a hit sets it back)
 }
 
@@ -137,7 +136,6 @@ export type GameEvent =
   | { type: 'petHurt'; damage: number; by: number }
   | { type: 'petDown' } | { type: 'petUp' } // fallen; up again once the fight's over
   | { type: 'tamed'; family: PetFamily }
-  | { type: 'combo'; points: number } // the Rogue's combo points changed
   | { type: 'hit'; id: number; damage: number; pos: Vec; heavy: boolean; hitstop: number; kind: HitKind; crit: boolean }
   | { type: 'shot'; id: number; kind: Shot['kind']; mine: boolean }
   | { type: 'shotHit'; kind: Shot['kind']; pos: Vec }

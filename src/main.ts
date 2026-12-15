@@ -13,7 +13,7 @@ import { ARMOUR_SLOTS, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, isRanged
 import { atQuests, baseOf, flights, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, step, townOf } from './engine/sim';
 import { WORLD_SEED, cellProps, zone, zoneSeed, type ZoneKind } from './engine/world';
 import { BIOME_LABEL } from './engine/names';
-import { ABILITIES, CLASS_ABILITIES, COMBO, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, isBoss, MOUNT_LEVEL, PET_FAMILIES, PET_IDS, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { ABILITIES, CLASS_ABILITIES, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, isBoss, MOUNT_LEVEL, PET_FAMILIES, PET_IDS, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { BAG_SIZE, NAME_MAX, absorb, addItem, buildOf, cleanName, compare, discard, equip, loadProfile, nameOf, randomName, saveProfile, sellAll, against } from './ui/profile';
 import { itemIcon, slotIcon } from './ui/itemIcons';
@@ -42,14 +42,6 @@ const overlay = $('overlay'), banner = $('banner'), buffEl = $('buff');
 const frames = $('frames'), rageFill = $('ragefill'), hpFill = $('hpfill'), hpText = $('hptext'), lvl = $('lvl'), xpFill = $('xpfill');
 const questsEl = $('quests'), hearthBtn = $('hearth'), targetEl = $('target'), tgtFill = $('tgtfill'), tgtHp = $('tgthp'), tgtName = $('tgtname'), tgtLvl = $('tgtlvl'), castbar = $('castbar'), errEl = $('err'), questCard = $('questcard');
 const bStyle = $('b-style'), bStrike = $('b-charge'); // (the big button: Charge)
-/** The Rogue's combo points: five pips under her Energy (-1: not a Rogue, none shown). */
-const comboEl = $('combo'); let comboShown = -2;
-function drawCombo(n: number) {
-  if (n === comboShown) return; comboShown = n;
-  comboEl.hidden = n < 0;
-  comboEl.querySelectorAll('i').forEach((el, k) => el.classList.toggle('on', k < n));
-  comboEl.classList.toggle('full', n >= COMBO.max);
-}
 const procs = $('procs'), swingBar = document.querySelector('#vitals .swing') as HTMLElement, swingFill = $('swingfill');
 /** Camera: behind him (WoW's third person) or the original top-down view; kept in the browser (Settings → Camera). */
 const CAMERA_KEY = 'warrior-camera';
@@ -212,7 +204,7 @@ async function start() {
     // The Rogue's
     cheapshot: 'Rush an enemy and stun it', sinister: 'A heavy blow at once', bladeflurry: 'Your next swing hits two',
     garrote: 'Your target bleeds', expose: 'Sinister Strike makes its target take more damage', riposte: 'After a dodge or parry: a heavy blow',
-    fanofknives: 'Hit and slow all around you', eviscerate: 'Combo points: Sinister Strike gives one, Cheap Shot two; at 5, a finishing blow', duals: 'A blade in each hand',
+    fanofknives: 'Hit and slow all around you', eviscerate: 'Finish a target under 20% health', duals: 'A blade in each hand',
   };
   const learnedAt = (level: number) => [
     ...MY_IDS.filter(id => ABILITIES[id].level === level).map(id => ({ icon: iconFor(id, mods(state).weapon), name: NAMES[id], kind: 'New ability', line: LEARN_LINE[id] })),
@@ -1099,7 +1091,7 @@ async function start() {
     if (m0.weapon !== iconWeapon) { iconWeapon = m0.weapon; dressButtons(iconWeapon); view.rendIcon(iconWeapon); } // (icons for the weapon in hand)
     for (const id of MY_IDS) {
       const b = abilityBtn[id], known = m0.knows(id);
-      const usable = id === 'overpower' || id === 'riposte' ? p.overpowerT > 0 : id === 'eviscerate' ? (p.combo ?? 0) >= COMBO.max : id === 'rapidfire' || id === 'icelance' ? p.rapidT > 0 : id === 'execute' || id === 'killshot' || id === 'pyroblast' ? !!tgt && tgt.hp <= tgt.maxHp * ABILITIES.execute.below : true;
+      const usable = id === 'overpower' || id === 'riposte' ? p.overpowerT > 0 : id === 'rapidfire' || id === 'icelance' ? p.rapidT > 0 : id === 'execute' || id === 'eviscerate' || id === 'killshot' || id === 'pyroblast' ? !!tgt && tgt.hp <= tgt.maxHp * ABILITIES.execute.below : true;
       b.classList.toggle('hidden', !known || (MY_POPS.includes(id) && !usable));
       if (!known) continue;
       const cd = id === 'charge' || id === 'cheapshot' ? p.chargeCd / m0.chargeCd : id === 'thunderclap' || id === 'fanofknives' ? p.clapCd / ABILITIES.thunderclap.cooldown : id === 'concussive' ? p.chargeCd / m0.concCd : 0;
@@ -1116,7 +1108,6 @@ async function start() {
     rageFill.parentElement!.classList.toggle('focus', CLS === 'archer'); // (the Archer's Focus: its own colour)
     rageFill.parentElement!.classList.toggle('mana', CLS === 'mage'); // (the Mage's Mana: blue, as WoW's)
     rageFill.parentElement!.classList.toggle('energy', CLS === 'rogue'); // (the Rogue's Energy: yellow, as WoW's)
-    drawCombo(CLS === 'rogue' && m0.knows('eviscerate') ? p.combo ?? 0 : -1); // (from level 18, with Eviscerate)
     // Health and rage over his head.
     const uf = view.underFeet(), oh = view.overHead(); frames.style.transform = `translateY(${Math.round(uf.y + VITALS_BELOW)}px)`; // (under him: his frame and his target's)
     castbar.style.transform = `translate(${Math.round(oh.x - 70)}px, ${Math.round(oh.y - 30)}px)`; // (over his head)
