@@ -239,7 +239,7 @@ export type EnemyType = 'chimaera' | 'treant' | 'treantcaster' | 'faerie' | 'shr
 /** Wild animals that leave you be until you attack them (or one of their camp): foxes, stags and tallgrass striders, and the
  *  jungle's plant-eating dinosaurs. The others (wolves, bulls, raptors, the devilsaur and the rest) come for you as
  *  soon as they notice you. */
-export const PASSIVE: EnemyType[] = ['faerie', 'crab', 'kodo', 'fox', 'stag', 'strider', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'];
+export const PASSIVE: EnemyType[] = ['giant', 'faerie', 'crab', 'kodo', 'fox', 'stag', 'strider', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'];
 
 export interface EnemyDef {
   hp: number; radius: number; speed: number;
@@ -589,7 +589,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // The cave's Cragfist Elemental (elemental.py earth): floating slabs of sandstone, a little head crowned with a flame,
   // great stone forearms in bands of glowing runes; in pairs, a slow overhead slam.
   // Mountain giants (scripts/blender/giant.py, a smooth stone body on KayKit's Barbarian rig): the red canyons' Rimrock
-  // Giant, as Classic's sandstone giants of Desolace and the Badlands. An elite, not a boss: alone or in pairs, very slow, a
+  // Giant, as Classic's sandstone giants of Desolace and the Badlands. An elite, not a boss: always alone and passive (Steve), very slow, a
   // huge overhead two-fisted slam with a long reach; barely moved by knockback. Can't be interrupted.
   giant: { hp: 760, radius: 1.05, speed: 2.1, windup: 1.45, active: 0.12, recover: 0.95, cooldown: 2.1, reach: 2.7, damage: 32, arc: 1.9, poise: true, knockScale: 0.1, spawn: 0.6, hurt: 0.2, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   rockelemental: { hp: 330, radius: 0.75, speed: 2.4, windup: 1.25, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.1, damage: 20, arc: 1.7, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },

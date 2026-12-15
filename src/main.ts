@@ -24,7 +24,7 @@ import { ACHIEVEMENTS, CATEGORIES, progressOf, tally, type Achievement, type Cat
 import type { Input, State } from './engine/types';
 import { groundOf, hushAudio, isMuted, setMuted, setMusic, sfx, unlockAudio } from './ui/audio';
 import { Controls } from './ui/input';
-import { ABILITY_ICON, ARC_IDS, ARCHER_ARC, ARCHER_GLYPH, ARCHER_POPUPS, MAGE_ARC, MAGE_POPUPS, ROGUE_ARC, ROGUE_POPUPS, NAMES, iconFor, POPUPS, PROCS, STRIKE, STYLE_BTN, VITALS_BELOW, fan } from './ui/layout';
+import { ABILITY_ICON, PAINTED_ONE, ARC_IDS, ARCHER_ARC, ARCHER_GLYPH, ARCHER_POPUPS, MAGE_ARC, MAGE_POPUPS, ROGUE_ARC, ROGUE_POPUPS, NAMES, iconFor, POPUPS, PROCS, STRIKE, STYLE_BTN, VITALS_BELOW, fan } from './ui/layout';
 import { figureOf, loadModels, type ModelKey } from './ui/models';
 import { RACES_FOR, RACE_BLURB, RACE_NAMES, raceOf, type RaceId } from './ui/races';
 import { View, SHRINE_COLOUR, LOOT_COLOURS, enemyFigure, idleClip } from './ui/view';
@@ -886,7 +886,7 @@ async function start() {
     tgtHp.textContent = `${Math.max(0, Math.ceil(e.hp))} / ${e.maxHp}`;
     // Its debuffs under its health, as over its bar (Rend, Sunder Armour; the Archer's Poison Sting, Hunter's Mark).
     const db = view.debuffsOf(e.id), dk = `${db.join()}|${mods(state).weapon}`;
-    if (dk !== tgtDebuffs) { tgtDebuffs = dk; $('tdebuffs').innerHTML = db.map(id => ARCHER_GLYPH[id as AbilityId] ? `<i class="dbg">${iconFor(id as AbilityId)}</i>` : `<img src="${ABILITY_ICON(id as AbilityId, mods(state).weapon)}" alt="">`).join(''); } // (the Archer's and Mage's: their buttons' glyphs)
+    if (dk !== tgtDebuffs) { tgtDebuffs = dk; $('tdebuffs').innerHTML = db.map(id => ARCHER_GLYPH[id as AbilityId] && !PAINTED_ONE.has(id as AbilityId) ? `<i class="dbg">${iconFor(id as AbilityId)}</i>` : `<img src="${ABILITY_ICON(id as AbilityId, mods(state).weapon)}" alt="">`).join(''); } // (the Archer's and Mage's: their buttons' glyphs)
     tface.tick();
   };
   let tgtDebuffs = '';
