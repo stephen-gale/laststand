@@ -1031,3 +1031,19 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   'demons' (other demons join it). No quest of her own yet. Atlases for the crimson and ivory colour variants on the
   models branch (mobs/succubus/), not wired.
 
+## Blightsworn Necromancer (the Cult of the Damned's caster, 2026-12-15)
+
+- `scripts/blender/necromancer.py <KayKit Adventurers> <out>`: the Mage (cape, wand, books set aside) with the Knight's
+  head (the forsaken brewer's way), slim_body, ground_head last. Her hat kept but reshaped (brim drawn in to half, crown
+  45% taller, tip bent back) and dyed black, crimson band. Robe black, let down to the ground (a skirt from the belt,
+  ivory and violet hem bands), crimson sash, violet cuffs, a high flared collar behind the head, spiked iron pauldrons
+  with bone spikes, a bone skull on the belt, a pointed black goatee, ashen skin. Her 2H staff kept, drawn 1.3x longer
+  and turned in the hand so it stands upright at Idle frame 10 (the slot's up direction there); eyes and crystal on
+  `necromancer_glow` (green, 0.8). ~6k tris.
+- Type `necromancer` (Blightsworn Necromancer), 2.4 m (the hat adds a lot above the head; the body matches the
+  plaguebrewer's), in CHARACTERS. Ranged `shadow` bolts. Haunted woods until the Plaguelands zone: one camp a tier, the
+  necromancer standing among the skeletons and zombies he raised (they lie in the ground, he doesn't). Quest
+  `grimoire` (Forbidden Pages), achievements family 'cult' ('Cult Breaker').
+- Census 30 wiki images (necromancer: Scholomance, Thuzadin, Deatholme, Morbent Fel, Gunther; acolyte: hooded and
+  masked; summoner; liches). Brief: `mobs/necromancer/reference-brief.md` on the models branch. Extras on mobs.csv:
+  acolyte (hooded, masked), dark summoner (spiked pauldrons, skull staff, summons).
