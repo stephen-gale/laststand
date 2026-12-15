@@ -5,10 +5,10 @@
 # with the neck, coloured with it): thick pillar legs on round feet with big blunt claws, a short thick neck pushed out
 # under the shell's front, and a big heavy head: a broad flat skull with brow ridges over small amber eyes, a blunt
 # hooked beak, and a massive underslung jaw hanging open on a red mouth, two tusks standing up from its corners.
-# Over it, rigid on the spine, the shell that sells a Classic snapjaw at phone distance: a tall dome, two fat ribbed
-# rolls round its skirt (pale, scalloped), and rows of big faceted spikes raked back over the top. A pale plastron
+# Over it, rigid on the spine, the shell that sells a Classic snapjaw at phone distance: a tall dome, one fat ribbed
+# roll round its skirt (pale, scalloped), and rows of big faceted spikes raked back over the top. A pale plastron
 # shows under the neck.
-# Painted on baked masks: blue scaly skin with a pale throat and belly, a yellow-green carapace with cracked plates,
+# Painted on baked masks: blue scaly skin with a pale throat and belly, a yellow carapace with cracked plates,
 # cream rolls, horn-coloured claws and tusks (variants: an olive snapjaw under an orange shell, a red saltwater one
 # under a slate shell).
 #
@@ -308,8 +308,7 @@ def roll(part, rho, r0, ribs, out=0.0, seg=52, sides=8):
     for i in range(seg):
         a, b2 = rings[i], rings[(i + 1) % seg]
         for k in range(sides): l = (k + 1) % sides; part.faces.append((a[k], b2[k], b2[l], a[l]))
-roll(shell, 1.0, 0.24, 26, out=0.08)
-roll(shell, 0.8, 0.17, 26, out=0.03)
+roll(shell, 1.0, 0.26, 26, out=0.08)  # (one roll: a second one stacked the shell like a cake, Steve)
 
 # Spikes: big faceted pyramids raked back over the crown; a ring of smaller ones above the upper roll.
 spikes = Part('turtle_spikes', flat=True)
@@ -462,13 +461,13 @@ def rgb(*c): return np.array(c, dtype=np.float32) / 255
 def mix(a, b, t): return a * (1 - t) + b * t
 def ss(e0, e1, x): t = np.clip((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t)
 PALETTES = {
-    # The cove's snapjaw: blue scaly skin, a pale aqua throat, a yellow-green carapace, cream rolls.
+    # The cove's snapjaw: blue scaly skin, a pale aqua throat, a yellow carapace, a cream roll.
     'turtle': dict(skin=rgb(58, 118, 196), skin_d=rgb(22, 52, 120), skin_l=rgb(120, 182, 236), belly=rgb(176, 226, 232),
-                   shell=rgb(206, 204, 72), shell_lo=rgb(104, 160, 70), shell_d=rgb(70, 82, 34),
+                   shell=rgb(214, 204, 74), shell_lo=rgb(186, 176, 58), shell_d=rgb(70, 82, 34),
                    roll=rgb(232, 224, 200), roll_d=rgb(150, 138, 116), spike=rgb(214, 204, 84), spike_d=rgb(98, 120, 44)),
     # Variant a, the river snapjaw: olive-green skin under an orange shell with pale gold rolls.
     'turtle-variant-a': dict(skin=rgb(118, 142, 58), skin_d=rgb(54, 70, 26), skin_l=rgb(170, 188, 96), belly=rgb(214, 214, 150),
-                             shell=rgb(222, 150, 58), shell_lo=rgb(178, 112, 46), shell_d=rgb(96, 54, 22),
+                             shell=rgb(222, 150, 58), shell_lo=rgb(196, 128, 50), shell_d=rgb(96, 54, 22),
                              roll=rgb(226, 222, 168), roll_d=rgb(140, 128, 84), spike=rgb(236, 170, 70), spike_d=rgb(130, 70, 28)),
     # Variant b, the saltwater snapjaw: brick-red skin under a slate shell, orange rolls.
     'turtle-variant-b': dict(skin=rgb(196, 78, 42), skin_d=rgb(110, 34, 20), skin_l=rgb(236, 130, 80), belly=rgb(236, 190, 140),

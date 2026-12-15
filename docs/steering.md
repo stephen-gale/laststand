@@ -623,7 +623,7 @@
   legs on round feet, a short thick neck, a broad flat head with brow ridges, a blunt hooked beak) bone-heat skinned;
   the jaw (underslung, open 30°, jutting) and mouth are separate metaball meshes rigid on `Head`, so the face is one
   piece with the neck and painted with it. The shell is built: an oval dome (`dome(th, rho)`, the rim lifted at the
-  front over the neck), a plastron underneath, two scalloped ribbed rolls round the skirt (`roll`), and faceted spikes
+  front over the neck), a plastron underneath, one scalloped ribbed roll round the skirt (Steve: two read as a birthday cake) (`roll`), and faceted spikes
   raked back (flat-shaded), all weighted rigidly to Back/Torso/Torso2 together. Claws, tusks and eyes as parts.
 - The wolf's bite dips the head to the ground, under the rim: the Attack clip's Torso3/Neck rotations are halved.
 - Paint on baked masks (part, shell rim-to-crown, roll ribs) plus Voronoi plates and scales: palettes `turtle` (blue,
