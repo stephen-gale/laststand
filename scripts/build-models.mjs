@@ -398,6 +398,9 @@ const MODELS = {
   gravewarden: { src: `${process.env.MOBS ?? 'mobs'}/forsaken/gravewarden.glb`, clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   deathstalker: { src: `${process.env.MOBS ?? 'mobs'}/forsaken/deathstalker.glb`, clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Stab', 'Hit_A', 'Death_A'] },
   plaguebrewer: { src: `${process.env.MOBS ?? 'mobs'}/forsaken/plaguebrewer.glb`, clips: ['Idle', 'Running_A', 'Throw', 'Hit_A', 'Death_A'] },
+  // The Blightsworn Necromancer (scripts/blender/necromancer.py): the Mage in a black robe to the ground, a tall pointed hat,
+  // the Knight's head, a high collar, spiked pauldrons and a staff with a glowing green crystal (necromancer_glow).
+  necromancer: { src: mob('necromancer'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   gnollbrute: { src: mob('gnoll_brute'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   drakonid: { src: mob('drakonid'), clips: ['2H_Melee_Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The drakonids' caster, the same script with `caster`: a hood, a tabard and a staff with a burning orb.
