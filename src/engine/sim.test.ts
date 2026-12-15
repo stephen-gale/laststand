@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { giverAt, mobAvoid, townOf, newGame, objective, objectives, questDef, setStyle, step } from './sim';
 import { route } from './nav';
-import { type QuestId, ARCHER_TALENTS, MAGE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, SHRINE, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
-import { BRACKETS_OF, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, usable, type Item } from './loot';
+import { type QuestId, ARCHER_TALENTS, MAGE_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, SHRINE, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
+import { BRACKETS_OF, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, stylesOf, usable, type Item } from './loot';
 import { CHUNKS, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneSeed, type ZoneKind } from './world';
 import { SIDE_OUT, inTown } from './town';
 import { PLACE_NAMES } from './names';
-import { HEARTH, PASSIVE, QUEST, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, TICK, WANDER, WEAPON_TYPES, type AbilityId, type EnemyType } from './tuning';
+import { HEARTH, PASSIVE, QUEST, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, COMBO, STEALTH, TICK, WANDER, WEAPON_TYPES, type AbilityId, type EnemyType } from './tuning';
 import type { Enemy, GameEvent, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -1522,6 +1522,73 @@ describe('the Mage', () => {
       else expect(it.stats.int).toBeUndefined();
     }
     expect(own / 400).toBeGreaterThan(0.65); expect(own / 400).toBeLessThan(0.85);
+  });
+});
+
+describe('the Rogue', () => {
+  const blade = (id: number, level: number, weapon: 'sword' | 'mace' = 'sword'): Item => ({ id, kind: 'one', name: 'b', level, weapon, damage: ratingFor(level), suffixes: [], stats: {} });
+  /** A Rogue (or, for comparing, a Warrior) of `level` in the arena, a sword of her level in hand. */
+  const rogue = (level: number, ...placed: [EnemyType, number, number][]) => {
+    const s = at(level, ...placed); s.cls = 'rogue';
+    s.kit = kitOf({ main: blade(9, level) }, 'rogue'); setStyle(s, 'shield'); return s;
+  };
+  it('her moves by level (Cheap Shot first, Eviscerate at 6, Garrote at 18), each answering under its own name', () => {
+    expect(mods(rogue(1)).knows('cheapshot')).toBe(true); expect(mods(rogue(1)).knows('sinister')).toBe(false); expect(mods(rogue(2)).knows('heroic')).toBe(true);
+    expect(mods(rogue(6)).knows('eviscerate')).toBe(true); expect(mods(rogue(17)).knows('garrote')).toBe(false); expect(mods(rogue(18)).knows('garrote')).toBe(true);
+    const s = sure(rogue(2, ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.player.rage = 50;
+    const r = run(s, secs(0.5), press('sinister'));
+    expect(r.events.some(e => e.type === 'ability' && e.id === 'sinister')).toBe(true);
+    expect(r.events.some(e => e.type === 'hit' && e.kind === 'heroic')).toBe(true);
+    expect(r.s.player.combo).toBe(COMBO.sinister); expect(r.events.some(e => e.type === 'combo' && e.points === 1)).toBe(true);
+  });
+  it('the same damage as the Warrior, move for move', () => {
+    const dealt = (cls: 'knight' | 'rogue', id: AbilityId) => {
+      const s = sure(rogue(18, ['brute', 0, -1.6])); s.cls = cls; s.kit = kitOf({ main: blade(9, 18) }, cls); setStyle(s, 'shield');
+      s.player.rage = 100; s.player.combo = 5; s.enemies[0].maxHp = 99999; s.enemies[0].hp = id === 'execute' || id === 'eviscerate' ? 15000 : 99999; // (under 20%: the Warrior's Execute needs it) s.enemies[0].state = 'stunned'; s.enemies[0].t = 99; s.fx = { ...s.fx, crit: -1, block: -1 };
+      return run(s, secs(0.6), press(id)).events.filter(e => e.type === 'hit').reduce((a, e) => a + (e as { damage: number }).damage, 0);
+    };
+    // (within a few per cent: her Strength adds a little damage as the Hunter's does, where the Warrior's Agility adds crit)
+    for (const [r, w] of [['sinister', 'heroic'], ['bladeflurry', 'cleave'], ['eviscerate', 'execute']] as const) expect(dealt('rogue', r) / dealt('knight', w), r).toBeGreaterThan(0.97), expect(dealt('rogue', r) / dealt('knight', w), r).toBeLessThan(1.04);
+  });
+  it('combo points: Cheap Shot gives two, Sinister Strike one; Eviscerate only at five, and spends them', () => {
+    const s = rogue(6, ['brute', 0, -8]); s.enemies[0].hp = 99999; s.enemies[0].maxHp = 99999;
+    const c = run(s, secs(1), press('cheapshot'));
+    expect(c.s.player.combo).toBe(COMBO.cheapshot);
+    const early = structuredClone(c.s); early.player.rage = 100;
+    expect(run(early, 3, press('eviscerate')).events.some(e => e.type === 'ability' && e.id === 'eviscerate')).toBe(false);
+    const full = structuredClone(c.s); full.player.rage = 100; full.player.combo = COMBO.max; full.player.gcd = 0;
+    const e = run(full, secs(0.6), press('eviscerate'));
+    expect(e.events.some(x => x.type === 'hit' && x.kind === 'execute')).toBe(true); // (on a target at full health)
+    expect(e.s.player.combo).toBe(0);
+  });
+  it('wears leather and fights with one-handed swords and maces only: one blade, or two from level 10', () => {
+    const leather = { id: 1, kind: 'head', name: 'h', level: 1, material: 'leather', suffixes: [], stats: {} } as Item;
+    const plate = { id: 2, kind: 'head', name: 'h', level: 1, suffixes: [], stats: {} } as Item;
+    const axe = { ...blade(3, 1), weapon: 'axe' } as Item, two = { ...blade(4, 1), kind: 'two' } as Item, shield = { id: 5, kind: 'shield', name: 's', level: 1, suffixes: [], stats: {} } as Item;
+    expect([leather, blade(6, 1), blade(7, 1, 'mace')].map(i => usable('rogue', i))).toEqual([true, true, true]);
+    expect([plate, axe, two, shield].map(i => usable('rogue', i))).toEqual([false, false, false, false]);
+    const kit = kitOf({ main: blade(1, 10), off: blade(2, 10) }, 'rogue');
+    expect(stylesOf(kit, 9)).toEqual(['shield']); expect(stylesOf(kit, 10)).toEqual(['shield', 'dual']);
+    expect(stylesOf(kitOf({ main: blade(1, 10), off: blade(2, 10) }, 'knight'), 10)).toEqual(['shield']); // (the Warrior's at 16)
+    expect(kit.styles.shield!.block).toBe(0); // (no shield, no block)
+    expect(itemFx({ id: 1, kind: 'head', name: 'h', level: 1, suffixes: [], stats: { agi: 10 } }, 'rogue').damage).toBeCloseTo(0.1);
+  });
+  it('stealth: a camp notices her only at half the distance', () => {
+    const wakes = (cls: 'knight' | 'rogue', d: number) => {
+      const s = at(5, ['goblin', 0, -d]); s.cls = cls; s.enemies[0].state = 'idle'; s.enemies[0].camp = C3.id; s.camps[CI].status = 'awake';
+      return run(s, 3).s.enemies[0].state !== 'idle';
+    };
+    const mid = CAMP.aggro * (1 + STEALTH) / 2;
+    expect(wakes('knight', mid)).toBe(true); expect(wakes('rogue', mid)).toBe(false);
+    expect(wakes('rogue', CAMP.aggro * STEALTH * 0.8)).toBe(true);
+  });
+  it('her own talent tree, the Warrior\'s slot for slot with the same effects', () => {
+    expect(ROGUE_TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}${JSON.stringify(x.fx)}`)).toEqual(TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}${JSON.stringify(x.fx).replace('block', 'dodge')}`)); // (dodging for blocking: she has no shield)
+  });
+  it('drops: mostly her own class\'s, her gear with Agility and never Intellect', () => {
+    let seed = 5, own = 0;
+    for (let k = 0; k < 400; k++) { let it; [it, seed] = rollItem(seed, 2, k, 'green', 20, 'rogue'); if (usable('rogue', it)) { own++; expect(it.stats.int).toBeUndefined(); } }
+    expect(own / 400).toBeGreaterThan(0.65);
   });
 });
 

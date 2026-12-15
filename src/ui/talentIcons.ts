@@ -44,6 +44,9 @@ const FOR: Record<string, string> = {
   // the Mage's, each tinted as its twin
   criticalMass: 'crit', netherwind: 'fury', prismaticCloak: 'bulwark', arcaneFocus: 'focus', impExplosion: 'cleave', impFrostbolt: 'ram', iceShards: 'impale',
   frostbite: 'shock', hotStreak: 'execute', arcanePower: 'bfury', iceBarrier: 'fervour', piercingIce: 'ram', firePower: 'execute', arcaneFortitude: 'bulwark', combustion: 'sweep',
+  // the Rogue's, each tinted as its Warrior twin
+  malice: 'crit', lightningReflexes: 'fury', deflection: 'bulwark', relentless: 'focus', impBladeFlurry: 'cleave', impCheapShot: 'ram', lethality: 'impale',
+  kidneyShot: 'shock', impRiposte: 'execute', aggression: 'bfury', recuperate: 'fervour', initiative: 'ram', murder: 'execute', endurance: 'bulwark', adrenaline: 'sweep',
 };
 
 /** A square icon, `size` px. */

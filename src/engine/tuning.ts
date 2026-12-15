@@ -114,24 +114,30 @@ export const SWING_CLIPS: Record<Style, { main: Clip[]; off?: Clip; heroic: Clip
  *  rest are instant on the GCD. */
 export type AbilityId = 'heroic' | 'charge' | 'cleave' | 'rend' | 'sunder' | 'thunderclap' | 'overpower' | 'execute'
   | 'arcane' | 'concussive' | 'multishot' | 'sting' | 'mark' | 'pierce' | 'pet' | 'trap' | 'rapidfire' | 'killshot' // (the Archer's; pierce now only as the Mage's Wand Specialization's twin)
-  | 'fireblast' | 'frostbolt' | 'missiles' | 'ignite' | 'weakness' | 'wandspec' | 'nova' | 'icelance' | 'pyroblast'; // (the Mage's)
+  | 'fireblast' | 'frostbolt' | 'missiles' | 'ignite' | 'weakness' | 'wandspec' | 'nova' | 'icelance' | 'pyroblast' // (the Mage's)
+  | 'cheapshot' | 'sinister' | 'bladeflurry' | 'garrote' | 'expose' | 'riposte' | 'fanofknives' | 'eviscerate'; // (the Rogue's)
 export const ABILITY_IDS: AbilityId[] = ['heroic', 'charge', 'cleave', 'rend', 'thunderclap', 'overpower', 'execute']; // (the buttons; Sunder Armour is a passive, below)
 /** The Archer's, in the order of the keys 1–8 (as ABILITY_IDS is the Knight's). */
 export const ARCHER_IDS: AbilityId[] = ['arcane', 'concussive', 'multishot', 'sting', 'trap', 'rapidfire', 'killshot'];
 /** The Mage's (Classic WoW's mage spells), each the twin of an Archer's move in the same place. */
 export const MAGE_IDS: AbilityId[] = ['fireblast', 'frostbolt', 'missiles', 'ignite', 'nova', 'icelance', 'pyroblast'];
-export const CLASS_ABILITIES = { knight: ABILITY_IDS, archer: ARCHER_IDS, mage: MAGE_IDS } as const;
+/** The Rogue's (Classic WoW's rogue moves), each the twin of a Warrior's in the same place, in the order of ABILITY_IDS. */
+export const ROGUE_IDS: AbilityId[] = ['sinister', 'cheapshot', 'bladeflurry', 'garrote', 'fanofknives', 'riposte', 'eviscerate'];
+export const CLASS_ABILITIES = { knight: ABILITY_IDS, archer: ARCHER_IDS, mage: MAGE_IDS, rogue: ROGUE_IDS } as const;
 /** Each of the Mage's spells and passives, and the Archer's move it works as (the same numbers, the same rules; Arcane
  *  Explosion and Frost Nova go off round her rather than at a target or as a trap: sim.ts). */
 export const TWIN: Partial<Record<AbilityId, AbilityId>> = {
   fireblast: 'arcane', frostbolt: 'concussive', missiles: 'multishot', ignite: 'sting', weakness: 'mark', wandspec: 'pierce',
   nova: 'trap', icelance: 'rapidfire', pyroblast: 'killshot',
+  // The Rogue's, on the Warrior's moves: Cheap Shot rushes in as Charge, Eviscerate finishes as Execute (at five combo
+  // points rather than a target under 20%).
+  cheapshot: 'charge', sinister: 'heroic', bladeflurry: 'cleave', garrote: 'rend', expose: 'sunder', riposte: 'overpower', fanofknives: 'thunderclap', eviscerate: 'execute',
 };
 /** The other way: the Archer's move, and the Mage's spell that works as it. */
 export const MAGE_OF: Partial<Record<AbilityId, AbilityId>> = Object.fromEntries(Object.entries(TWIN).map(([m, a]) => [a, m]));
 /** Learned by level but with no button: Sunder Armour (Heroic Strike sunders), Hunter's Mark (Arcane Shot marks), Tame
  *  Beast (the Hunter's pet, in Piercing Shots' old place; the Mage's Wand Specialization still works as Piercing Shots). */
-export const PASSIVES = { knight: ['sunder'] as AbilityId[], archer: ['mark', 'pet'] as AbilityId[], mage: ['weakness', 'wandspec'] as AbilityId[] } as const;
+export const PASSIVES = { knight: ['sunder'] as AbilityId[], archer: ['mark', 'pet'] as AbilityId[], mage: ['weakness', 'wandspec'] as AbilityId[], rogue: ['expose'] as AbilityId[] } as const;
 export const ABILITIES = {
   heroic: { name: 'Heroic Strike', level: 2, rage: 15, bonus: 0.9 }, // + this many swings' damage
   charge: { name: 'Charge', level: 1, rage: -15 }, // gives rage (the resource builder, from level 1)
@@ -164,7 +170,22 @@ export const ABILITIES = {
   nova: { name: 'Frost Nova', level: 14, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round her
   icelance: { name: 'Ice Lance', level: 12, rage: 5 }, // as Rapid Fire: after a crit (WoW's Fingers of Frost)
   pyroblast: { name: 'Pyroblast', level: 18, rage: 15 }, // as Kill Shot: a target under 20% health
+  // The Rogue's (Energy for rage; Classic WoW's rogue moves): each works as its Warrior twin (TWIN), with its numbers.
+  // Learned at their own levels: Eviscerate (the finisher) early, Garrote late.
+  cheapshot: { name: 'Cheap Shot', level: 1, rage: -15 }, // as Charge: a dash from the shadows, a stun, Energy and two combo points
+  sinister: { name: 'Sinister Strike', level: 2, rage: 15 }, // as Heroic Strike, and a combo point
+  bladeflurry: { name: 'Blade Flurry', level: 4, rage: 20 }, // as Cleave
+  eviscerate: { name: 'Eviscerate', level: 6, rage: 15 }, // as Execute, but at five combo points (any target): spends them
+  expose: { name: 'Expose Armour', level: 8, rage: 0 }, // a passive, as Sunder Armour: Sinister Strike's target takes more
+  riposte: { name: 'Riposte', level: 12, rage: 5 }, // as Overpower: after her target dodges or parries
+  fanofknives: { name: 'Fan of Knives', level: 14, rage: 20 }, // as Thunder Clap: knives all round, slowing
+  garrote: { name: 'Garrote', level: 18, rage: 10 }, // as Rend: her target bleeds
 } as const;
+/** The Rogue's combo points: Sinister Strike gives one (when it lands), Cheap Shot two; Eviscerate needs `max` and
+ *  spends them. They stay till spent (no time pressure). Out of a fight she's stealthed: camps notice her only this
+ *  close (a share of CAMP.aggro). */
+export const COMBO = { max: 5, sinister: 1, cheapshot: 2 };
+export const STEALTH = 0.5;
 export const NORMAL_SWING = 43;
 export const ABILITY_SCALE: Record<Style, number> = { shield: 1, two: 1.3, dual: 0.85 };
 /** The global cooldown: seconds after an instant ability before another. */

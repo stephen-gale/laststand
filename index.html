@@ -31,7 +31,7 @@
   <!-- Under him, as WoW's: his frame on the left (portrait, tap for the Character screen; name, health, rage, the swing
        timer) and what he's targeted mirrored on the right (name, health; its portrait and level). -->
   <div id="frames">
-    <div id="pframe"><button id="face" aria-label="Character"><canvas id="facecv"></canvas><b id="lvl">1</b></button><div id="vitals"><span class="nm" id="pname"></span><div class="hp"><i id="hpfill"></i><span id="hptext">100</span></div><div class="rage"><i id="ragefill"></i></div><div class="swing"><i id="swingfill"></i></div><div class="debuffs" id="pdebuffs"></div><div id="buff"></div><div id="petframe" hidden><span class="pi"></span><div class="hp"><i id="petfill"></i></div></div></div></div>
+    <div id="pframe"><button id="face" aria-label="Character"><canvas id="facecv"></canvas><b id="lvl">1</b></button><div id="vitals"><span class="nm" id="pname"></span><div class="hp"><i id="hpfill"></i><span id="hptext">100</span></div><div class="rage"><i id="ragefill"></i></div><div class="combo" id="combo" hidden><i></i><i></i><i></i><i></i><i></i></div><div class="swing"><i id="swingfill"></i></div><div class="debuffs" id="pdebuffs"></div><div id="buff"></div><div id="petframe" hidden><span class="pi"></span><div class="hp"><i id="petfill"></i></div></div></div></div>
     <div id="target" hidden><div class="info"><span id="tgtname"></span><div class="bar"><i id="tgtfill"></i><span id="tgthp"></span></div><div class="debuffs" id="tdebuffs"></div></div><div class="pf"><canvas id="tgtcv"></canvas><b id="tgtlvl"></b></div></div>
   </div>
   <div id="xpbar"><div class="xp"><i id="xpfill"></i></div></div>
@@ -62,6 +62,10 @@
     <button id="b-missiles" class="btn ab hidden" aria-label="Arcane Missiles"><b class="cd"></b></button>
     <button id="b-ignite" class="btn ab hidden" aria-label="Ignite"><b class="cd"></b></button>
     <button id="b-nova" class="btn ab hidden" aria-label="Frost Nova"><b class="cd"></b></button>
+    <button id="b-sinister" class="btn ab hidden" aria-label="Sinister Strike"><b class="cd"></b></button>
+    <button id="b-bladeflurry" class="btn ab hidden" aria-label="Blade Flurry"><b class="cd"></b></button>
+    <button id="b-garrote" class="btn ab hidden" aria-label="Garrote"><b class="cd"></b></button>
+    <button id="b-fanofknives" class="btn ab hidden" aria-label="Fan of Knives"><b class="cd"></b></button>
     <button id="b-style" class="btn style hidden" aria-label="Fighting style"></button>
   </div>
   <!-- Overpower and Execute: under the warrior, only while they can be used. -->
@@ -72,6 +76,8 @@
     <button id="b-killshot" class="btn ab pop hidden" aria-label="Kill Shot"><b class="cd"></b></button>
     <button id="b-icelance" class="btn ab pop hidden" aria-label="Ice Lance"><b class="cd"></b></button>
     <button id="b-pyroblast" class="btn ab pop hidden" aria-label="Pyroblast"><b class="cd"></b></button>
+    <button id="b-riposte" class="btn ab pop hidden" aria-label="Riposte"><b class="cd"></b></button>
+    <button id="b-eviscerate" class="btn ab pop hidden" aria-label="Eviscerate"><b class="cd"></b></button>
   </div>
   <div id="guide" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 6 L34 20 L8 34 L15 20 Z"/></svg></div>
   <div id="banner"></div>

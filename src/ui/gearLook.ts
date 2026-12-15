@@ -203,7 +203,7 @@ function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | und
 
 /** Dress the knight (or the Archer) in what's worn, holding the weapons of `style`. */
 export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: Style) {
-  if (f.body.getObjectByName('Rogue_Body')) { dressArcher(f, worn); return; }
+  if (f.body.getObjectByName('Rogue_Body')) { dressArcher(f, worn, style); return; }
   if (f.body.getObjectByName('Mage_Body')) { dressMage(f, worn); return; }
   const d = prepare(f), tex = armourTextures();
   for (const [slot, m] of Object.entries(d.mats) as [GearSlot, THREE.MeshStandardMaterial][]) {
@@ -255,8 +255,9 @@ export const SETS = 6;
 
 /** The Archer: leather on the Rogue (only leather goes on; anything else is ignored), each piece its class's own set
  *  over the recoloured body (a headband, a cap or a hood for a helm), her bow (in
- *  her left hand) or crossbow (her right) always in hand, her quiver on her back. */
-function dressArcher(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
+ *  her left hand) or crossbow (her right) always in hand, her quiver on her back. The Rogue (the class) is the same
+ *  figure with no bow: a blade in the right hand, and another in the left when dual wielding. */
+function dressArcher(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: Style = 'shield') {
   const d = prepare(f), tex = armourTextures('leather');
   const mine = (it: Item | undefined) => (it && it.material === 'leather' ? it : undefined);
   for (const [slot, m] of Object.entries(d.mats) as [GearSlot, THREE.MeshStandardMaterial][]) {
@@ -278,6 +279,9 @@ function dressArcher(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
   const right = knife?.parent ?? f.body.getObjectByName('handslotr'), left = offRef?.parent ?? f.body.getObjectByName('handslotl');
   const fw = knife ? new THREE.Matrix4().compose(knife.position, knife.quaternion, knife.scale).invert().multiply(new THREE.Matrix4().makeRotationY(Math.PI)) : new THREE.Matrix4().makeRotationY(Math.PI);
   const r = worn.ranged?.kind === 'ranged' ? worn.ranged : undefined, bow = r?.weapon !== 'crossbow';
+  const blades = !r; // (the Rogue's: no bow, so blades)
+  hold(right, 'main', blades ? worn.main : undefined, knife, undefined, false, fw);
+  hold(left, 'off', blades && style === 'dual' ? worn.off : undefined, offRef, undefined, false, fw);
   hold(left, 'ranged-bow', bow ? r : undefined, offRef, undefined, false, fw);
   hold(cb2?.parent ?? right, 'ranged-xbow', bow ? undefined : r, cb2, undefined, false, fw);
   quiverOn(f, worn.quiver?.kind === 'quiver' ? worn.quiver : undefined);

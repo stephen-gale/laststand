@@ -9,11 +9,11 @@ import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, MOB, SHRINE, con, mobScale, questLevel, xpFor, type QuestDef, SHRINE_NAMES, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, spent, tierOpen, xpToNext } from './engine/talents';
-import { ARMOUR_SLOTS, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, isRanged, KIND_NAMES, SLOT_NAMES, STAT_NAMES, STYLE_NAMES, armourType, baseLine, baseStat, gearFxOf, kitOf, onlyFor, slotsFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
+import { ARMOUR_SLOTS, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, isRanged, styleLevel, KIND_NAMES, SLOT_NAMES, STAT_NAMES, STYLE_NAMES, armourType, baseLine, baseStat, gearFxOf, kitOf, onlyFor, slotsFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { atQuests, baseOf, flights, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, step, townOf } from './engine/sim';
 import { WORLD_SEED, cellProps, zone, zoneSeed, type ZoneKind } from './engine/world';
 import { BIOME_LABEL } from './engine/names';
-import { ABILITIES, CLASS_ABILITIES, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, isBoss, MOUNT_LEVEL, PET_FAMILIES, PET_IDS, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { ABILITIES, CLASS_ABILITIES, COMBO, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, isBoss, MOUNT_LEVEL, PET_FAMILIES, PET_IDS, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { BAG_SIZE, NAME_MAX, absorb, addItem, buildOf, cleanName, compare, discard, equip, loadProfile, nameOf, randomName, saveProfile, sellAll, against } from './ui/profile';
 import { itemIcon, slotIcon } from './ui/itemIcons';
@@ -24,7 +24,7 @@ import { ACHIEVEMENTS, CATEGORIES, progressOf, tally, type Achievement, type Cat
 import type { Input, State } from './engine/types';
 import { groundOf, hushAudio, isMuted, setMuted, setMusic, sfx, unlockAudio } from './ui/audio';
 import { Controls } from './ui/input';
-import { ABILITY_ICON, ARC_IDS, ARCHER_ARC, ARCHER_GLYPH, ARCHER_POPUPS, MAGE_ARC, MAGE_POPUPS, NAMES, iconFor, POPUPS, PROCS, STRIKE, STYLE_BTN, VITALS_BELOW, fan } from './ui/layout';
+import { ABILITY_ICON, ARC_IDS, ARCHER_ARC, ARCHER_GLYPH, ARCHER_POPUPS, MAGE_ARC, MAGE_POPUPS, ROGUE_ARC, ROGUE_POPUPS, NAMES, iconFor, POPUPS, PROCS, STRIKE, STYLE_BTN, VITALS_BELOW, fan } from './ui/layout';
 import { figureOf, loadModels, type ModelKey } from './ui/models';
 import { RACES, RACE_BLURB, RACE_NAMES, raceOf, type RaceId } from './ui/races';
 import { View, SHRINE_COLOUR, LOOT_COLOURS, enemyFigure, idleClip } from './ui/view';
@@ -42,6 +42,14 @@ const overlay = $('overlay'), banner = $('banner'), buffEl = $('buff');
 const frames = $('frames'), rageFill = $('ragefill'), hpFill = $('hpfill'), hpText = $('hptext'), lvl = $('lvl'), xpFill = $('xpfill');
 const questsEl = $('quests'), hearthBtn = $('hearth'), targetEl = $('target'), tgtFill = $('tgtfill'), tgtHp = $('tgthp'), tgtName = $('tgtname'), tgtLvl = $('tgtlvl'), castbar = $('castbar'), errEl = $('err'), questCard = $('questcard');
 const bStyle = $('b-style'), bStrike = $('b-charge'); // (the big button: Charge)
+/** The Rogue's combo points: five pips under her Energy (-1: not a Rogue, none shown). */
+const comboEl = $('combo'); let comboShown = -2;
+function drawCombo(n: number) {
+  if (n === comboShown) return; comboShown = n;
+  comboEl.hidden = n < 0;
+  comboEl.querySelectorAll('i').forEach((el, k) => el.classList.toggle('on', k < n));
+  comboEl.classList.toggle('full', n >= COMBO.max);
+}
 const procs = $('procs'), swingBar = document.querySelector('#vitals .swing') as HTMLElement, swingFill = $('swingfill');
 /** Camera: behind him (WoW's third person) or the original top-down view; kept in the browser (Settings → Camera). */
 const CAMERA_KEY = 'warrior-camera';
@@ -58,11 +66,11 @@ const zoomLevel = () => { const z = Number(localStorage.getItem(ZOOM_KEY)); retu
 /** The class being played (fixed for the page: switching characters reloads). */
 const CLS = loadProfile().cls;
 /** Its moves, and its big button's: Charge, the Archer's Concussive Shot or the Mage's Frostbolt (on the same big button). */
-const MY_IDS: readonly AbilityId[] = CLASS_ABILITIES[CLS], BIG: AbilityId = CLS === 'archer' ? 'concussive' : CLS === 'mage' ? 'frostbolt' : 'charge';
+const MY_IDS: readonly AbilityId[] = CLASS_ABILITIES[CLS], BIG: AbilityId = CLS === 'archer' ? 'concussive' : CLS === 'mage' ? 'frostbolt' : CLS === 'rogue' ? 'cheapshot' : 'charge';
 const abilityBtn = Object.fromEntries(MY_IDS.map(id => [id, $(id === BIG ? 'b-charge' : `b-${id}`)])) as Record<AbilityId, HTMLElement>;
 // (the other class's buttons stay hidden)
 for (const el of document.querySelectorAll<HTMLElement>('#buttons .ab, #procs .ab')) if (!Object.values(abilityBtn).includes(el)) el.classList.add('hidden', 'other');
-const MY_ARC: readonly AbilityId[] = CLS === 'archer' ? ARCHER_ARC : CLS === 'mage' ? MAGE_ARC : ARC_IDS, MY_POPS: readonly AbilityId[] = CLS === 'archer' ? ARCHER_POPUPS : CLS === 'mage' ? MAGE_POPUPS : POPUPS;
+const MY_ARC: readonly AbilityId[] = CLS === 'archer' ? ARCHER_ARC : CLS === 'mage' ? MAGE_ARC : CLS === 'rogue' ? ROGUE_ARC : ARC_IDS, MY_POPS: readonly AbilityId[] = CLS === 'archer' ? ARCHER_POPUPS : CLS === 'mage' ? MAGE_POPUPS : CLS === 'rogue' ? ROGUE_POPUPS : POPUPS;
 /** A moment of slow motion (on a parry). */
 const SLOWMO = { time: 0.25, scale: 0.4 };
 
@@ -93,6 +101,7 @@ const RING: Partial<Record<AbilityId, string>> = {
   heroic: '#ff4a2a', charge: '#f0c86a', cleave: '#3ad06a', rend: '#e0302a', thunderclap: '#5aa8ff', overpower: '#f0c86a', execute: '#f0c86a',
   concussive: '#f0c86a', arcane: '#b478ff', multishot: '#3ad06a', sting: '#8ad040', trap: '#7fd8ff', rapidfire: '#ff9a3a', killshot: '#ff4a2a',
   fireblast: '#ff8a2a', frostbolt: '#7ad0ff', missiles: '#c890ff', ignite: '#ff5a1a', nova: '#a8ecff', icelance: '#9ae4ff', pyroblast: '#ff4a2a', // (the Mage's)
+  cheapshot: '#f0c86a', sinister: '#e8e8f0', bladeflurry: '#e0e070', garrote: '#e0302a', fanofknives: '#9ad8c0', riposte: '#f0e0a0', eviscerate: '#ff4a4a', // (the Rogue's)
 };
 const pressedUntil: Partial<Record<AbilityId, number>> = {};
 function dressButtons(weapon: Weapon = 'sword') {
@@ -175,6 +184,7 @@ async function start() {
     const z = zone(state.worldSeed);
     if (z.kind !== 'town' || !z.town) return null;
     const ps = z.town.pieces, of = (k: string) => ps.find(q => q.kind.startsWith(k));
+    if (profile.cls === 'rogue') return of('t_tavern_') ?? null; // (the Rogue's: the tavern, where rogues meet)
     if (profile.cls !== 'mage') return of(profile.cls === 'archer' ? 't_archery_' : 't_barracks_') ?? null;
     const a = of('t_barracks_'), b = of('t_archery_');
     if (!a || !b) return of('t_watch_') ?? null;
@@ -204,19 +214,23 @@ async function start() {
     fireblast: 'An instant blast of fire', frostbolt: 'Chill your target and gain Mana', missiles: 'Arcane bolts at your target and those beside it', ignite: 'Your target burns',
     weakness: 'Fire Blast makes its target take more from everything', wandspec: 'Shoot carries on into the next enemy', nova: 'Chill everything around you', icelance: 'After a crit: a lance of ice',
     pyroblast: 'A great ball of fire to finish a target under 20% health', orb: 'Hold an orb in your off hand',
+    // The Rogue's
+    cheapshot: 'Rush an enemy and stun it: 2 combo points', sinister: 'Your next swing hits harder: a combo point', bladeflurry: 'Your next swing hits two',
+    garrote: 'Your target bleeds', expose: 'Sinister Strike makes its target take more damage', riposte: 'After a dodge or parry: a heavy blow',
+    fanofknives: 'Hit and slow all around you', eviscerate: 'At 5 combo points: a finishing blow', duals: 'A blade in each hand',
   };
   const learnedAt = (level: number) => [
     ...MY_IDS.filter(id => ABILITIES[id].level === level).map(id => ({ icon: iconFor(id, mods(state).weapon), name: NAMES[id], kind: 'New ability', line: LEARN_LINE[id] })),
     ...PASSIVES[CLS].filter(id => ABILITIES[id].level === level).map(id => ({ icon: iconFor(id, mods(state).weapon), name: NAMES[id], kind: 'Learned', line: LEARN_LINE[id] })),
     ...(CLS === 'archer' && level === QUIVER_LEVEL ? [{ icon: gameIcon('quiver'), name: 'Quiver', kind: 'New slot', line: LEARN_LINE.quiver }] : []),
     ...(CLS === 'mage' && level === QUIVER_LEVEL ? [{ icon: gameIcon('orb'), name: 'Off-hand orb', kind: 'New slot', line: LEARN_LINE.orb }] : []),
-    ...(isRanged(CLS) ? [] as const : ['two', 'dual'] as const).filter(st => STYLE_LEVEL[st] === level).map(st => ({ icon: gameIcon(`style_${st}`), name: STYLE_NAMES[st], kind: 'New fighting style', line: LEARN_LINE[st] })),
+    ...(isRanged(CLS) ? [] as const : CLS === 'rogue' ? ['dual'] as const : ['two', 'dual'] as const).filter(st => styleLevel(CLS, st) === level).map(st => ({ icon: gameIcon(`style_${st}`), name: STYLE_NAMES[st], kind: 'New fighting style', line: LEARN_LINE[CLS === 'rogue' ? 'duals' : st] })),
     ...(level === MOUNT_LEVEL ? [{ icon: gameIcon('riding'), name: 'Riding', kind: 'Learned', line: LEARN_LINE.riding }] : []),
   ];
   /** The next thing a level will bring after `level`: its level and name. */
   const nextLearned = (level: number) => {
     const all = [...[...MY_IDS, ...PASSIVES[CLS]].map(id => ({ level: ABILITIES[id].level, name: NAMES[id] })),
-      ...(isRanged(CLS) ? [] : [{ level: STYLE_LEVEL.two, name: STYLE_NAMES.two }]), (isRanged(CLS) ? { level: QUIVER_LEVEL, name: CLS === 'mage' ? 'Off-hand orb' : 'Quiver' } : { level: STYLE_LEVEL.dual, name: STYLE_NAMES.dual }), { level: MOUNT_LEVEL, name: 'Riding' }];
+      ...(isRanged(CLS) || CLS === 'rogue' ? [] : [{ level: STYLE_LEVEL.two, name: STYLE_NAMES.two }]), (isRanged(CLS) ? { level: QUIVER_LEVEL, name: CLS === 'mage' ? 'Off-hand orb' : 'Quiver' } : { level: styleLevel(CLS, 'dual'), name: STYLE_NAMES.dual }), { level: MOUNT_LEVEL, name: 'Riding' }];
     return all.filter(a => a.level > level).sort((a, b) => a.level - b.level)[0];
   };
   const learnQueue: ReturnType<typeof learnedAt> = [];
@@ -497,13 +511,14 @@ async function start() {
   const LEFT: GearSlot[] = ['head', 'shoulders', 'chest'], RIGHT: GearSlot[] = ['hands', 'legs', 'feet'];
   /** The weapon slots under the doll (the main hand serves both sword and shield and dual wield); those of the style in
    *  use are lit. */
-  const WEAPON_ROW: Record<ClassId, GearSlot[]> = { knight: ['main', 'shield', 'off', 'two'], archer: ['ranged', 'quiver'], mage: ['ranged', 'quiver'] };
+  const WEAPON_ROW: Record<ClassId, GearSlot[]> = { knight: ['main', 'shield', 'off', 'two'], archer: ['ranged', 'quiver'], mage: ['ranged', 'quiver'], rogue: ['main', 'off'] };
   /** The Knight's styles, by the slot whose Equip button picks it (shield first: known from level 1). */
   const STYLE_OF: Partial<Record<GearSlot, Style>> = { shield: 'shield', two: 'two', off: 'dual' };
   const STYLE_USES: Record<ClassId, Record<Style, GearSlot[]>> = {
     knight: { shield: ['main', 'shield'], two: ['two'], dual: ['main', 'off'] },
     archer: { shield: ['ranged', 'quiver'], two: ['ranged', 'quiver'], dual: ['ranged', 'quiver'] }, // (her bow and quiver: all she fights with)
     mage: { shield: ['ranged', 'quiver'], two: ['ranged', 'quiver'], dual: ['ranged', 'quiver'] }, // (her staff or wand, and orb)
+    rogue: { shield: ['main'], two: [], dual: ['main', 'off'] }, // (one blade, or two from level 10)
   };
   const characterScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
     charFrom = from;
@@ -521,7 +536,7 @@ async function start() {
       <div class="doll"><div class="col">${LEFT.map(sl => slot(sl)).join('')}</div>
         <div class="figure"><canvas class="knight" id="doll3d"></canvas><b class="cname">${esc(nameOf(profile))}</b><b>Level ${s.level}</b>${xpBar()}</div>
         <div class="col">${RIGHT.map(sl => slot(sl)).join('')}</div></div>
-      <div class="wslots">${WEAPON_ROW[profile.cls].filter(sl => (sl !== 'two' || profile.level >= STYLE_LEVEL.two) && (sl !== 'off' || profile.level >= STYLE_LEVEL.dual) && (sl !== 'quiver' || profile.level >= QUIVER_LEVEL) || profile.worn[sl]).map(sl => { const st = profile.cls === 'knight' ? STYLE_OF[sl] : undefined, can = !!st && stylesOf(s.kit, s.level).includes(st);
+      <div class="wslots">${WEAPON_ROW[profile.cls].filter(sl => (sl !== 'two' || profile.level >= STYLE_LEVEL.two) && (sl !== 'off' || profile.level >= styleLevel(profile.cls, 'dual')) && (sl !== 'quiver' || profile.level >= QUIVER_LEVEL) || profile.worn[sl]).map(sl => { const st = profile.cls === 'knight' || profile.cls === 'rogue' ? profile.cls === 'rogue' && sl === 'main' ? 'shield' : STYLE_OF[sl] : undefined, can = !!st && stylesOf(s.kit, s.level).includes(st);
         return `<div class="wstyle${STYLE_USES[profile.cls][style].includes(sl) ? ' on' : ''}"><small>${profile.cls === 'mage' && sl === 'quiver' ? 'Off hand' : SLOT_NAMES[sl]}</small><div>${slot(sl, 52)}</div>${st ? `<button class="equip${st === style ? ' using' : ''}" data-style="${st}" ${can && st !== style ? '' : 'disabled'}>${st === style ? 'Equipped' : 'Equip'}</button>` : ''}</div>`; }).join('')}</div>
       <div class="derived"><span>Health <b>${m.maxHp}</b></span><span>Damage <b>+${Math.round((m.out - 1) * 100)}%</b></span><span>Crit <b>${Math.round(m.crit * 100)}%</b></span>
         <span>Armour <b>${Math.round(m.armour)} <i>−${armourCut}%</i></b></span>
@@ -625,7 +640,7 @@ async function start() {
   /** What an item is: "Leather Helm", "One-handed Axe", "Ranged Crossbow". */
   const kindLine = (it: Item) => { const a = armourType(it); return a ? `${ARMOUR_NAMES[a]} ${KIND_NAMES[it.kind]}` : `${KIND_NAMES[it.kind]}${it.weapon ? ` ${WEAPON_NAMES[it.weapon]}` : ''}`; };
   /** The other class's: in red, whose it is. */
-  const notMine = (it: Item) => usable(profile.cls, it, profile.level) ? '' : usable(profile.cls, it) ? `<span class="nouse">Requires level ${QUIVER_LEVEL}</span>` : `<span class="nouse">${CLASS_NAMES[onlyFor(it) ?? (profile.cls === 'knight' ? 'archer' : 'knight')]} only</span>`;
+  const notMine = (it: Item) => usable(profile.cls, it, profile.level) ? '' : usable(profile.cls, it) ? `<span class="nouse">Requires level ${QUIVER_LEVEL}</span>` : `<span class="nouse">${CLASSES.filter(c => usable(c, it)).map(c => CLASS_NAMES[c]).join(' or ') || CLASS_NAMES[onlyFor(it) ?? 'knight']} only</span>`;
   const itemCard = (it: Item) => `<div class="itemcard ${it.rarity ?? 'green'}">${itemIcon(it, 56)}<div>${green(it)}<span>${kindLine(it)} · item level ${it.level}</span>${notMine(it)}${baseLine(it) ? `<span class="base">${baseLine(it)}</span>` : ''}<span>${statLine(it)}</span></div></div>`;
   const wornTip = (el: HTMLElement, sl: GearSlot) => {
     const it = profile.worn[sl];
@@ -672,7 +687,7 @@ async function start() {
     state.player.hp = Math.min(max, Math.max(1, state.player.hp + max - state.player.maxHp)); state.player.maxHp = max;
     prev = state;
   };
-  const TRAINER: Record<ClassId, string> = { knight: 'barracks', archer: 'archery range', mage: 'mage tower' };
+  const TRAINER: Record<ClassId, string> = { knight: 'barracks', archer: 'archery range', mage: 'mage tower', rogue: 'tavern' };
   const talentScreen = (from: 'home' | 'pause' | 'trainer' = 'home', refresh = false) => {
     inRun = from !== 'home';
     const spend = from === 'trainer';
@@ -821,7 +836,7 @@ async function start() {
   };
   /** New character: pick a class. */
   const classScreen = () => {
-    const BLURB: Record<ClassId, string> = { knight: 'Plate · Strength · melee', archer: 'Leather · Agility · bow', mage: 'Cloth · Intellect · spells' };
+    const BLURB: Record<ClassId, string> = { knight: 'Plate · Strength · melee', archer: 'Leather · Agility · bow', mage: 'Cloth · Intellect · spells', rogue: 'Leather · Agility · blades' };
     show(`<h1>New character</h1><div class="classes">${CLASSES.map(c => `<button class="classpick alt" data-cls="${c}">${gameIcon(`cls_${c}`)}<b>${CLASS_NAMES[c]}</b><small>${BLURB[c]}</small></button>`).join('')}</div><button id="back" class="alt">Back</button>`);
     $('back').addEventListener('click', () => charactersScreen());
     for (const el of overlay.querySelectorAll<HTMLElement>('.classpick')) el.addEventListener('click', () => raceScreen(el.dataset.cls as ClassId));
@@ -1085,14 +1100,14 @@ async function start() {
     const swinging = p.auto && !!tgt;
     swingBar.classList.toggle('on', swinging);
     if (swinging) swingFill.style.width = `${(1 - Math.min(1, isRanged(CLS) ? p.shotT / m0.shotTime : p.swingT / m0.swingTime)) * 100}%`; // (the Archer's: to her next Auto Shot)
-    placeArc(MY_ARC.filter(id => m0.knows(id)), CLS === 'knight' && !m0.knows('charge')); // (the fan widens as you learn more; Heroic Strike big till Charge)
+    placeArc(MY_ARC.filter(id => m0.knows(id)), (CLS === 'knight' && !m0.knows('charge'))); // (the fan widens as you learn more; Heroic Strike big till Charge)
     if (m0.weapon !== iconWeapon) { iconWeapon = m0.weapon; dressButtons(iconWeapon); view.rendIcon(iconWeapon); } // (icons for the weapon in hand)
     for (const id of MY_IDS) {
       const b = abilityBtn[id], known = m0.knows(id);
-      const usable = id === 'overpower' ? p.overpowerT > 0 : id === 'rapidfire' || id === 'icelance' ? p.rapidT > 0 : id === 'execute' || id === 'killshot' || id === 'pyroblast' ? !!tgt && tgt.hp <= tgt.maxHp * ABILITIES.execute.below : true;
+      const usable = id === 'overpower' || id === 'riposte' ? p.overpowerT > 0 : id === 'eviscerate' ? (p.combo ?? 0) >= COMBO.max : id === 'rapidfire' || id === 'icelance' ? p.rapidT > 0 : id === 'execute' || id === 'killshot' || id === 'pyroblast' ? !!tgt && tgt.hp <= tgt.maxHp * ABILITIES.execute.below : true;
       b.classList.toggle('hidden', !known || (MY_POPS.includes(id) && !usable));
       if (!known) continue;
-      const cd = id === 'charge' ? p.chargeCd / m0.chargeCd : id === 'thunderclap' ? p.clapCd / ABILITIES.thunderclap.cooldown : id === 'concussive' ? p.chargeCd / m0.concCd : 0;
+      const cd = id === 'charge' || id === 'cheapshot' ? p.chargeCd / m0.chargeCd : id === 'thunderclap' || id === 'fanofknives' ? p.clapCd / ABILITIES.thunderclap.cooldown : id === 'concussive' ? p.chargeCd / m0.concCd : 0;
       const gcd = p.gcd / GCD;
       b.style.setProperty('--cd', String(Math.max(cd, gcd)));
       b.classList.toggle('cooling', cd > 0 || gcd > 0);
@@ -1105,6 +1120,8 @@ async function start() {
     rageFill.parentElement!.classList.toggle('hidden', !m0.knows(MY_IDS[0])); // (no rage shown until he has something to spend it on)
     rageFill.parentElement!.classList.toggle('focus', CLS === 'archer'); // (the Archer's Focus: its own colour)
     rageFill.parentElement!.classList.toggle('mana', CLS === 'mage'); // (the Mage's Mana: blue, as WoW's)
+    rageFill.parentElement!.classList.toggle('energy', CLS === 'rogue'); // (the Rogue's Energy: yellow, as WoW's)
+    drawCombo(CLS === 'rogue' ? p.combo ?? 0 : -1);
     // Health and rage over his head.
     const uf = view.underFeet(), oh = view.overHead(); frames.style.transform = `translateY(${Math.round(uf.y + VITALS_BELOW)}px)`; // (under him: his frame and his target's)
     castbar.style.transform = `translate(${Math.round(oh.x - 70)}px, ${Math.round(oh.y - 30)}px)`; // (over his head)

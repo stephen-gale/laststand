@@ -123,13 +123,36 @@ export const MAGE_TALENTS: Talent[] = [
   { id: 'arcaneFortitude', name: 'Arcane Fortitude', text: '+10 max health, +1% chance to dodge', max: 5, tier: 5, col: 1, fx: { hp: 10, dodge: 0.01 } },
   { id: 'combustion', name: 'Shatter', text: 'Ice Lance bursts on everything near the target, +10% damage', max: 3, tier: 5, col: 2, fx: { barrage: 1, rapidfire: 0.1 } },
 ];
+/** The Rogue's: the Warrior's tree slot for slot, under Classic WoW rogue talents' names (rage is Energy; Cleave,
+ *  Charge, Overpower and Thunder Clap are Blade Flurry, Cheap Shot, Riposte and Fan of Knives). She has no shield, so
+ *  blocking is dodging, as the Hunter's. Toughness, Fleet Foot and Blood Craze are the same talents. */
+export const ROGUE_TALENTS: Talent[] = [
+  { id: 'malice', name: 'Malice', text: '+2% chance to crit', max: 5, tier: 0, col: 0, fx: { crit: 0.02 } },
+  { id: 'toughness', name: 'Toughness', text: '+8 max health', max: 5, tier: 0, col: 1, fx: { hp: 8 } },
+  { id: 'fleet', name: 'Fleet Foot', text: '+3% move speed', max: 5, tier: 0, col: 2, fx: { move: 0.03 } },
+  { id: 'lightningReflexes', name: 'Lightning Reflexes', text: '+4% attack speed', max: 5, tier: 1, col: 0, fx: { haste: 0.04 } },
+  { id: 'deflection', name: 'Deflection', text: '+2% chance to dodge', max: 5, tier: 1, col: 1, fx: { dodge: 0.02 } },
+  { id: 'relentless', name: 'Relentless Strikes', text: 'Moves cost 1 less Energy', max: 3, tier: 1, col: 2, fx: { rageCost: 1 } },
+  { id: 'impBladeFlurry', name: 'Improved Blade Flurry', text: 'Blade Flurry hits one more enemy', max: 3, tier: 2, col: 0, fx: { cleave: 1 } },
+  { id: 'bloodCraze', name: 'Blood Craze', text: 'Heal 1 per hit', max: 5, tier: 2, col: 1, fx: { leech: 1 } },
+  { id: 'impCheapShot', name: 'Improved Cheap Shot', text: 'Cheap Shot cooldown 8% shorter', max: 5, tier: 2, col: 2, fx: { chargeCd: 0.08 } },
+  { id: 'lethality', name: 'Lethality', text: 'Crits deal +20% more', max: 5, tier: 3, col: 0, fx: { critDamage: 0.2 }, req: 'malice' },
+  { id: 'kidneyShot', name: 'Kidney Shot', text: 'Cheap Shot stuns everything near where you land for 0.5 s', max: 3, tier: 3, col: 1, fx: { shock: 0.5 } },
+  { id: 'impRiposte', name: 'Improved Riposte', text: 'Riposte deals +15% more', max: 3, tier: 3, col: 2, fx: { overpower: 0.15 } },
+  { id: 'aggression', name: 'Aggression', text: '+5% damage while at half Energy or more', max: 3, tier: 4, col: 0, fx: { rageDamage: 0.05 } },
+  { id: 'recuperate', name: 'Recuperate', text: 'Fan of Knives heals 5% of max health', max: 3, tier: 4, col: 1, fx: { rageHeal: 0.05 } },
+  { id: 'initiative', name: 'Initiative', text: 'Cheap Shot deals +12% more', max: 5, tier: 4, col: 2, fx: { chargeDamage: 0.12 }, req: 'impCheapShot' },
+  { id: 'murder', name: 'Murder', text: '+4% damage', max: 5, tier: 5, col: 0, fx: { damage: 0.04 } },
+  { id: 'endurance', name: 'Endurance', text: '+10 max health, +1% chance to dodge', max: 5, tier: 5, col: 1, fx: { hp: 10, dodge: 0.01 } },
+  { id: 'adrenaline', name: 'Adrenaline Rush', text: 'Riposte hits everything around you, +10% damage', max: 3, tier: 5, col: 2, fx: { sweep: 1, overpower: 0.1 } },
+];
 /** Each class's tree. */
-export const CLASS_TALENTS: Record<ClassId, Talent[]> = { knight: TALENTS, archer: ARCHER_TALENTS, mage: MAGE_TALENTS };
+export const CLASS_TALENTS: Record<ClassId, Talent[]> = { knight: TALENTS, archer: ARCHER_TALENTS, mage: MAGE_TALENTS, rogue: ROGUE_TALENTS };
 /** Points that must be spent in the rows above to open each row (per row above). */
 export const ROW_POINTS = 5;
 export type Talents = Record<string, number>;
 
-export const talent = (id: string, cls: ClassId = 'knight') => CLASS_TALENTS[cls].find(t => t.id === id) ?? TALENTS.find(t => t.id === id) ?? ARCHER_TALENTS.find(t => t.id === id) ?? MAGE_TALENTS.find(t => t.id === id);
+export const talent = (id: string, cls: ClassId = 'knight') => CLASS_TALENTS[cls].find(t => t.id === id) ?? TALENTS.find(t => t.id === id) ?? ARCHER_TALENTS.find(t => t.id === id) ?? MAGE_TALENTS.find(t => t.id === id) ?? ROGUE_TALENTS.find(t => t.id === id);
 /** A talent point at every level up (the first at level 2; 29 at level 30). */
 export const pointsAt = (level: number) => Math.max(0, level - 1);
 export const spent = (t: Talents) => Object.values(t).reduce((a, b) => a + b, 0);
@@ -493,7 +516,7 @@ export const mods = (s: State) => {
     unit: NORMAL_SWING * ABILITY_SCALE[style],
     cost: (id: AbilityId) => Math.max(0, ABILITIES[id].rage - (ABILITIES[id].rage > 0 ? f(s, 'rageCost') : 0)),
     /** Whether a move is learned (the Mage's spells also answer for the Archer twins they work as: sim.ts runs them as those). */
-    knows: (id: AbilityId) => ([...CLASS_ABILITIES[s.cls ?? 'knight'], ...PASSIVES[s.cls ?? 'knight']] as AbilityId[]).some(x => x === id || TWIN[x] === id) && s.level >= ABILITIES[id].level,
+    knows: (id: AbilityId) => ([...CLASS_ABILITIES[s.cls ?? 'knight'], ...PASSIVES[s.cls ?? 'knight']] as AbilityId[]).some(x => (x === id || TWIN[x] === id) && s.level >= ABILITIES[x].level), // (at the class's own move's level: the Rogue's Eviscerate early, Garrote late)
     /** The Archer's Auto Shot (the Mage's Shoot): seconds between shots, each arrow's damage (before `out`; × the ranged
      *  weapon's rating against the melee weapon's, as `out` carries the melee one's), and range. */
     archer: isRanged(s.cls),

@@ -2,7 +2,7 @@
 
 Every rule and number in the game. Numbers live in code (`src/engine/tuning.ts`, `src/engine/talents.ts`,
 `src/engine/loot.ts`, `src/engine/world.ts`); keep this file in step with them. `src/engine/mechanics.test.ts` checks
-the talent, shrine, suffix and enemy tables against the code. Three classes: the Warrior, the Hunter and the Mage (below). Why things are the way they are: `docs/design.md`.
+the talent, shrine, suffix and enemy tables against the code. Four classes: the Warrior, the Hunter, the Mage and the Rogue (below). Why things are the way they are: `docs/design.md`.
 
 ## The character (kept between runs)
 Early-WoW style: the character levels up for good, talents change the abilities, and gear (greens only, for now) adds
@@ -792,6 +792,33 @@ raise her damage raise its (crits too; a pet's crit never readies Rapid Fire).
 | Crab | Saltshell Crawler | the crawler | ×1.1 | ×0.9 | ×0.9 | Takes 30% less from every blow |
 | Bat | Gloomfang Bat, Pallid Nightwing | the bat | ×0.85 | ×1 | ×1.2 | Each bite catches another enemy within 2 m for half |
 
+## Rogue
+The fourth class (Change character → New character → Rogue), her own character as the others are, and **the Warrior's
+twin move for move**: the same rules and numbers under Classic WoW's rogue moves (`TWIN` in `src/engine/tuning.ts`), as
+the Mage is the Hunter's. She wears **leather** (as the Hunter), fights in melee with **swords and maces, one-handed
+only** (no shield, no two-handers: one blade, or a blade in each hand from **level 10**, six levels before the
+Warrior), and her main attribute is **Agility** (as the Hunter's). Her rage is **Energy**: a yellow bar, the same rules
+as rage (built by fighting, never draining). Drawn as KayKit's Rogue (the Hunter's figure, a blade in her hand for the
+bow); her hood is her helm. She learns her talents at the **tavern** in the city.
+
+- **Combo points:** five pips under her Energy. **Sinister Strike** gives one when it lands, **Cheap Shot** two;
+  **Eviscerate** pops up over her head once she has all **5**, on any target, and spends them. They keep till spent
+  (nothing runs down with time).
+- **Stealth:** out of a fight she's hard to see: a camp notices her only at **half** the usual distance (`STEALTH`), so
+  she can pick her fights and open with Cheap Shot.
+- One blade fights as weapon and shield does (×1 dealt and taken, 8% parry) but with **no block**.
+
+| Ability | Level | Energy | Effect |
+|---|---|---|---|
+| Cheap Shot | 1 | +15 | As Charge: her big button, the Energy builder. Rushes an enemy up to 14 m away, stuns it 1.1 s, and gives **2 combo points**. 5 s cooldown |
+| Sinister Strike | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units, and **a combo point**. On the GCD |
+| Blade Flurry | 4 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
+| Eviscerate | 6 | 15 | As Execute, but at **5 combo points** (any target) rather than under 20% health: 3 units, and spends them |
+| Expose Armour | 8 | 0 | A passive, as Sunder Armour: every Sinister Strike leaves its target taking 15% more from everything for 20 s |
+| Riposte | 12 | 5 | As Overpower: ready once her target dodges or parries, 1.6 units, +25% chance to crit |
+| Fan of Knives | 14 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
+| Garrote | 18 | 10 | As Rend: her target bleeds, 3 ticks of 0.4 units, the first at once, then every 3 s |
+
 ## Fighting styles and weapon types
 Three styles, by the weapons worn, and four weapon types. **Pick one on the Character screen** (home, or pause mid-run):
 the weapon slots under the doll run Main hand, Shield, Off hand, Two-hand, with **Equip** under the shield (weapon and
@@ -922,11 +949,38 @@ Trap). Toughness, Fleet Foot and Blood Craze are the same talents in all three.
 - **Ice Shards** needs all 5 ranks of Critical Mass, **Piercing Ice** all 5 of Improved Frostbolt. **Shatter:**
   everything within 3.5 m of Ice Lance's target. **Frostbite** doesn't freeze a boss.
 
+**The Rogue's tree** is the Warrior's slot for slot, with the same effects, under Classic WoW's rogue talents' names
+(Energy for rage, dodging for blocking; Blade Flurry, Cheap Shot, Riposte and Fan of Knives for Cleave, Charge,
+Overpower and Thunder Clap). Toughness, Fleet Foot and Blood Craze are the same talents in every tree.
+
+| Talent | Row | Effect per rank | Max | The Warrior's twin |
+|---|---|---|---|---|
+| Malice | 1 | +2% chance to crit | 5 | Cruelty |
+| Lightning Reflexes | 2 | +4% attack speed | 5 | Flurry |
+| Deflection | 2 | +2% chance to dodge | 5 | Shield Mastery |
+| Relentless Strikes | 2 | Moves cost 1 less Energy | 3 | Focused Rage |
+| Improved Blade Flurry | 3 | Blade Flurry hits one more enemy | 3 | Improved Cleave |
+| Improved Cheap Shot | 3 | Cheap Shot cooldown 8% shorter | 5 | Improved Charge |
+| Lethality | 4 | Crits deal +20% more | 5 | Impale |
+| Kidney Shot | 4 | Cheap Shot stuns everything near where you land for 0.5 s | 3 | Shockwave |
+| Improved Riposte | 4 | Riposte deals +15% more | 3 | Improved Overpower |
+| Aggression | 5 | +5% damage while at half Energy or more | 3 | Battle Fury |
+| Recuperate | 5 | Fan of Knives heals 5% of max health | 3 | Fervour |
+| Initiative | 5 | Cheap Shot deals +12% more | 5 | Momentum |
+| Murder | 6 | +4% damage | 5 | Executioner |
+| Endurance | 6 | +10 max health, +1% chance to dodge | 5 | Unbreakable |
+| Adrenaline Rush | 6 | Riposte hits everything around you, +10% damage | 3 | Sweeping Strikes |
+
+- **Lethality** needs all 5 ranks of Malice, **Initiative** all 5 of Improved Cheap Shot.
+
 ## Gear
 The Warrior wears **plate**, the Hunter **leather** and the Mage **cloth**; each class can find the others' gear (a
 quarter of drops, an eighth each: the rest are made for your class), shown with a red ✕ in the bag and "Warrior only",
 "Hunter only" or "Mage only" on its card, but can't wear it. The Warrior's weapons are swords, axes, maces, polearms and
-shields; the Hunter's bows, crossbows and quivers; the Mage's staves, wands and off-hand orbs. Leather's classes:
+shields; the Hunter's bows, crossbows and quivers; the Mage's staves, wands and off-hand orbs. The Rogue shares the
+Hunter's leather and the Warrior's one-handed swords and maces (a card names every class that can use it: "Warrior or
+Rogue only"); her own drops are leather and one-handed blades, and the others' finds are drawn as before (she isn't
+among them). Leather's classes:
 Scout's, Hide, Tanned, Ranger's, Hardened, Stalker's (as plate's, every five levels). Cloth's, after WoW's cloths:
 
 | Cloth class | Item levels |

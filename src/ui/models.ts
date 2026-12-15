@@ -86,10 +86,10 @@ export async function loadModels(base: string, onProgress?: (done: number, total
   }));
 }
 
-/** The model a class's character is drawn with: the Knight, the Rogue for the Archer, KayKit's Mage for the Mage; as
+/** The model a class's character is drawn with: the Knight, the Rogue for the Archer (and the Rogue), KayKit's Mage for the Mage; as
  *  their race (scripts/blender/race.py) for any race but Human. */
 export const figureOf = (cls: ClassId, race: RaceId = 'human'): ModelKey => {
-  const base = cls === 'archer' ? 'rogue' : cls === 'mage' ? 'mage' : 'knight';
+  const base = cls === 'archer' || cls === 'rogue' ? 'rogue' : cls === 'mage' ? 'mage' : 'knight';
   return race === 'human' ? base : `${base}_${race}`;
 };
 
