@@ -468,7 +468,7 @@ the band's bottom up to five above it.
     (peaks; ironguard), and a dragon's clutch of eggs in embers (whelps, drakes); a pirates' jetty over the shallows and
     a dug-up treasure chest with its digger's skeleton (cove); a ruined barn (haunted; zombies) and a ring of black
     pillars round a spectral brazier (wraiths, ghosts); a night elf sentinel tower (Moonwood; sentinels, druids) and a
-    satyrs' fel circle of toppled white stones (satyrs); a centaur barrow ringed with standing stones and a raided
+    satyrs' fel circle of toppled white stones (satyrs and the succubi); a centaur barrow ringed with standing stones and a raided
     caravan (plains; centaurs); a glowing crystal outcrop (cave; rockcallers) and a kobold candle camp (kobolds); a great
     mangrove on arching roots (swamp, shallows allowed; crocolisks, serpents, adders, frogs) and a bubbling ooze pit (oozes, mirefins); a leper
     gnome drilling rig with leaking green barrels (snowfields; gnomes) and a crown of ice spires (snowlings); a fallen
@@ -611,7 +611,8 @@ the band's bottom up to five above it.
   circles and war bands of both, more and bigger further in; and its **wildlife**, each kind in its own herd or pack:
   herds of **Duskhorn Stags** (rebuilt WoW-style, 2026-12-14: three at first, up to five further in) and foxes that leave you be until hit, and nests of **Thornleg Lurkers**, big spiky spiders (its wolves are Gloomwood's and the red canyons' now). **Furbolg dens**
   (2026-12-14): two ravagers at first, up to three and two totemcallers further in. **Shadehorn satyr covens** (2026-12-14):
-  two ravagers at first, then a hellcaller among them, nightstalkers and more hellcallers further in. **Grovewild dryad glades** (2026-12-14): two spearmaidens at first, a
+  two ravagers at first, then a hellcaller among them, nightstalkers and more hellcallers further in. **Shadowlash succubi** (2026-12-15,
+  parked here until Felwood is built): pairs at first, then two with a satyr, three, and three with a hellcaller further in; the fel circle stands behind one of their camps when it can. **Grovewild dryad glades** (2026-12-14): two spearmaidens at first, a
   thornguard among them later, up to five with two thornguards further in. **Moonkin roosts** (2026-12-14):
   two thrashers at first, then a starcaller among them, up to three thrashers and two starcallers further in. Its boss is **the Night Warden**, the sentinels' captain
   (for now the sentinel drawn 3.8 m tall), two sentinels rising with her. Its music is the haunted woods' for now.
@@ -1563,6 +1564,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Shadehorn Hellcaller | 115 | 14 | 1 s | 4 | The satyrs' casters, violet-skinned with hellfire in one hand, in the later covens: keep about 9 m away and hurl fireballs. Hitting it interrupts it |
 | Grovewild Spearmaiden | 120 | 13 | 0.9 s | 4 | Moonwood's dryads, in glades: lilac-skinned maidens to the waist on a spotted fawn's body, mossy curls, long ears, leaf bra and pauldrons, woven shin wraps over cloven hooves. Keeps about 9 m away and throws spears. Hitting it interrupts it |
 | Grovewild Thornguard | 150 | 13 | 0.8 s | 4 | The dryads' fighters, moss-green as Maraudon's, among the later glades: closes in and stabs with her long spear. Hitting it interrupts it |
+| Shadowlash Temptress | 130 | 12 | 0.8 s | 4 | A succubus of the Burning Legion, the first of Felwood's demons, by Moonwood's fel circle for now: lavender skin, great curved horns, bat wings, black leather, spiked greaves on cloven hooves and a spined tail; a long whip cracked down across from her shoulder (2.6 m, a narrow arc). Hitting it interrupts it |
 | Shadehorn Nightstalker | 125 | 11 | 0.75 s | 4 | The satyrs' rogues, slate-blue with ochre fur and a curved dagger in each hand, in the later covens: quick, stabbing with both blades. Hitting it interrupts it |
 | Furbolg Ravager | 230 | 15 | 1 s | 4 | Moonwood's furbolgs, in dens: hunched brown bear-folk with teal-and-orange feathers behind the ears, a claw necklace and a spiked wooden club, brought down overhead (1.9 m). Hitting it interrupts it |
 | Furbolg Totemcaller | 140 | 14 | 1.05 s | 4 | The furbolgs' shamans, a crest of feathers and a totem staff with a green crystal, in the later dens: keep about 9 m away and hurl lightning. Hitting it interrupts it |
