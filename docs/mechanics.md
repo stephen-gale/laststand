@@ -315,7 +315,7 @@ the band's bottom up to five above it.
   turns auto attack off. A cast bar shows over his head.
 - **The run goes on** until you fall or quit (pause → Leave town); either way a summary shows the quests completed, time,
   enemies defeated (and of each type), XP gained and the greens found.
-- **Greens:** a cleared camp drops one **10%** of the time (camps no longer count towards anything else). It flies up out of the camp in an arc, trailing green light
+- **Greens:** a cleared camp drops one **20%** of the time up to level 10, **15%** after (`LOOT.campChance`) (camps no longer count towards anything else). It flies up out of the camp in an arc, trailing green light
   across the sky, and lands up to 2.5 m away under a tall green beam; walk within **2.6 m** to pick it up.
 - **Shrines:** four per map, one of each kind, on the path (halfway along three of its legs and at the bend of a side
   trail): an old pillar with a glowing crystal. **Walk up to one** (within 2.2 m; no button) and its buff lasts
@@ -981,7 +981,10 @@ The Warrior wears **plate**, the Hunter **leather** and the Mage **cloth**. **Ev
 (2026-12-15: other classes' gear no longer drops; any already in a bag shows a red ✕ and "Warrior only", "Hunter only"
 or "Mage only" on its card, and can't be worn). **Drops fill in your set:** each kind of piece you don't yet hold (worn
 or in the bag, or picked up this run) in the class of the item dropping is **3×** as likely, so a tier's pieces come
-in before the next tier's (`LOOT.missing`, `haveOf`). The Warrior's weapons are swords, axes, maces, polearms and
+in before the next tier's (`LOOT.missing`, `haveOf`). Below level **6**, a quest's reward is always a piece of the first
+class (Recruit's, Scout's, Linen) you don't yet hold, while any are missing (`LOOT.starterBelow`). The Character screen
+shows the set to collect under your level: your level's class and how many of the kinds that drop for you then you
+hold in it or better ("Iron set 5/8", green when full; `setProgress`). The Warrior's weapons are swords, axes, maces, polearms and
 shields; the Hunter's bows, crossbows and quivers; the Mage's staves, wands and off-hand orbs. The Rogue shares the
 Hunter's leather and the Warrior's one-handed swords and maces, and has daggers of her own (a card names every class that can use it: "Warrior or
 Rogue only"); her drops are leather, daggers and one-handed blades. Leather's classes:

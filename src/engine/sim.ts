@@ -128,7 +128,7 @@ function handIn(s: State, ev: GameEvent[], k: number) {
   s.quests++;
   ev.push({ type: 'questDone', id: q.id, xp, giver: k, where: g.where });
   gainXp(s, xp, s.player.pos, ev, true);
-  for (let n = 0; n < LOOT.quest; n++) dropItem(s, giverAt(s, k), ev, LOOT.blueChance, true);
+  for (let n = 0; n < LOOT.quest; n++) dropItem(s, giverAt(s, k), ev, LOOT.blueChance, true, s.level < LOOT.starterBelow);
   g.status = 'turned';
   if (s.givers.every(g => g.status === 'turned')) { newQuests(s); ev.push({ type: 'questsMoved', to: s.questZone }); }
 }
@@ -170,10 +170,10 @@ function updateCave(s: State, ev: GameEvent[]) {
   ev.push({ type: 'cave', enter: !forest && here !== 'town', at: { ...s.player.pos }, name, label: here === 'town' && z.kind !== 'town' ? BIOME_LABEL.settlement : BIOME_LABEL[kind] });
 }
 /** Drop an item on the ground near `at`: a green, or (the Chieftain's, sometimes) a blue. */
-function dropItem(s: State, at: Vec, ev: GameEvent[], blueChance = 0, clear = false) {
+function dropItem(s: State, at: Vec, ev: GameEvent[], blueChance = 0, clear = false, starter = false) {
   let item, a: number, b: number;
   [b, s.seed] = rand(s.seed);
-  [item, s.seed] = rollItem(s.seed, baseOf(s), s.nextId++, b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', s.have);
+  [item, s.seed] = rollItem(s.seed, baseOf(s), s.nextId++, b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', s.have, starter);
   [a, s.seed] = rand(s.seed);
   let pos = { x: at.x + Math.sin(a * 6.283) * 2.5, z: at.z + Math.cos(a * 6.283) * 2.5 };
   // `clear`: land it out of your reach (on the far side of the mob from you), so it's picked up by walking over it, not
@@ -1343,7 +1343,7 @@ function updateCamps(s: State, ev: GameEvent[]) {
         c.status = 'cleared'; c.timer = CAMP.respawn; ev.push({ type: 'campCleared', id: c.id, boss: !!def.boss });
         // Sometimes a green.
         let r: number; [r, s.seed] = rand(s.seed);
-        if (r < LOOT.campChance) dropItem(s, def, ev);
+        if (r < LOOT.campChance(s.level)) dropItem(s, def, ev);
       }
       else if (dist > CAMP.sleep && mine.every(e => e.state === 'idle' || e.state === 'spawn' || e.state === 'home' || e.state === 'lying')) {
         s.enemies = s.enemies.filter(e => e.camp !== c.id);

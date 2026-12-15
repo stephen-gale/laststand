@@ -9,7 +9,7 @@ import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, MOB, SHRINE, con, mobScale, questLevel, xpFor, type QuestDef, SHRINE_NAMES, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, spent, tierOpen, xpToNext } from './engine/talents';
-import { ARMOUR_SLOTS, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, isRanged, styleLevel, KIND_NAMES, SLOT_NAMES, STAT_NAMES, STYLE_NAMES, armourType, baseLine, baseStat, gearFxOf, kitOf, onlyFor, slotsFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
+import { ARMOUR_SLOTS, setProgress, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, isRanged, styleLevel, KIND_NAMES, SLOT_NAMES, STAT_NAMES, STYLE_NAMES, armourType, baseLine, baseStat, gearFxOf, kitOf, onlyFor, slotsFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { atQuests, baseOf, flights, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, step, townOf } from './engine/sim';
 import { WORLD_SEED, cellProps, zone, zoneSeed, type ZoneKind } from './engine/world';
 import { BIOME_LABEL } from './engine/names';
@@ -522,7 +522,7 @@ async function start() {
     const armourCut = Math.round((1 - defence(s, s.level)) * 100);
     show(`<button id="chclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Character</h1>
       <div class="doll"><div class="col">${LEFT.map(sl => slot(sl)).join('')}</div>
-        <div class="figure"><canvas class="knight" id="doll3d"></canvas><b class="cname">${esc(nameOf(profile))}</b><b>Level ${s.level}</b>${xpBar()}</div>
+        <div class="figure"><canvas class="knight" id="doll3d"></canvas><b class="cname">${esc(nameOf(profile))}</b><b>Level ${s.level}</b>${xpBar()}${(() => { const sp = setProgress([...Object.values(profile.worn), ...profile.bag], profile.cls, s.level); return `<small class="setprog${sp.have === sp.of ? ' full' : ''}" aria-label="${esc(sp.name)} set: ${sp.have} of ${sp.of} pieces">${esc(sp.name)} set <b>${sp.have}/${sp.of}</b></small>`; })()}</div>
         <div class="col">${RIGHT.map(sl => slot(sl)).join('')}</div></div>
       <div class="wslots">${WEAPON_ROW[profile.cls].filter(sl => (sl !== 'two' || profile.level >= STYLE_LEVEL.two) && (sl !== 'off' || profile.level >= styleLevel(profile.cls, 'dual')) && (sl !== 'quiver' || profile.level >= QUIVER_LEVEL) || profile.worn[sl]).map(sl => { const st = profile.cls === 'knight' || profile.cls === 'rogue' ? profile.cls === 'rogue' && sl === 'main' ? 'shield' : STYLE_OF[sl] : undefined, can = !!st && stylesOf(s.kit, s.level).includes(st);
         return `<div class="wstyle${STYLE_USES[profile.cls][style].includes(sl) ? ' on' : ''}"><small>${profile.cls === 'mage' && sl === 'quiver' ? 'Off hand' : SLOT_NAMES[sl]}</small><div>${slot(sl, 52)}</div>${st ? `<button class="equip${st === style ? ' using' : ''}" data-style="${st}" ${can && st !== style ? '' : 'disabled'}>${st === style ? 'Equipped' : 'Equip'}</button>` : ''}</div>`; }).join('')}</div>

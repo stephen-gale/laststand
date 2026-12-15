@@ -819,6 +819,15 @@ describe('gear', () => {
     for (let k = 0; k < 600; k++) { let it; [it, seed] = rollItem(seed, 12, k, 'green', 20, 'knight', { ...have, feet: 5 }); if (it.kind === 'feet') feet0++; }
     expect(feet).toBeGreaterThan(feet0 * 2);
   });
+  it('quests below level 6 reward Recruit\'s pieces you\'re missing', () => {
+    const have: Partial<Record<string, number>> = {};
+    let seed = 3;
+    for (let k = 0; k < 6; k++) {
+      let it; [it, seed] = rollItem(seed, 4, k, 'green', 4, 'knight', have, true);
+      expect(it.level).toBeLessThan(6); expect(have[it.kind]).toBeUndefined();
+      have[it.kind] = 0;
+    }
+  });
 
   it('greens: within six item levels from the bottom of the mobs\' band, stats from the suffix, weapons with more', () => {
     let seed = 5;
@@ -934,8 +943,9 @@ describe('gear', () => {
       expect([...r.events, ...p.events].filter(e => e.type === 'pickup')).toHaveLength(1);
       expect(p.s.found).toHaveLength(1);
     }
-    expect(drops).toBeGreaterThan(200 * LOOT.campChance * 0.5);
-    expect(drops).toBeLessThan(200 * LOOT.campChance * 1.6);
+    const chance = LOOT.campChance(arena(['goblin', 0, -1.2]).level);
+    expect(drops).toBeGreaterThan(200 * chance * 0.5);
+    expect(drops).toBeLessThan(200 * chance * 1.6);
   }, 20000);
 });
 

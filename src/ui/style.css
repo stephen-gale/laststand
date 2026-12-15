@@ -578,6 +578,9 @@ body.menu #guide { display: none; }
 /* Names: on the home screen, the Character screen and the Change character rows; typed in when a character's made. */
 .cname { font: 700 22px var(--title); color: var(--gold); letter-spacing: .06em; text-transform: none; }
 .figure b.cname { font-size: 20px; }
+.figure .setprog { font-family: var(--body); font-size: 13px; color: var(--muted); }
+.figure .setprog b { color: var(--gold); }
+.figure .setprog.full b { color: #1eff00; }
 #overlay button.charrow b small { display: block; font: 600 12px var(--body); color: var(--muted); letter-spacing: 0; text-transform: none; }
 #overlay button.charrow b { text-align: left; overflow: hidden; text-overflow: ellipsis; }
 #overlay .charrow .edit { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: var(--gold); background: #0006; border: 1px solid var(--bronze); }

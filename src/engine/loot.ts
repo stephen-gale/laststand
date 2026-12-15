@@ -211,7 +211,9 @@ export const ratingFor = (level: number) => Math.round(10 * levelScale(level));
 /** Loot: how often a cleared camp drops an item, quests' rewards, blues' chance and points, and an item's stat points
  *  by level. Weapons carry more (the active style's weapons add up to 2.6 items' worth whichever style). */
 export const LOOT = {
-  campChance: 0.1, quest: 1, blueChance: 0.1, blue: 1.5, reach: 2.6, rewardAfter: 1.6, // rewardAfter: s till a quest's reward comes to you
+  campChance: (level: number) => (level <= 10 ? 0.2 : 0.15), // (by your level: more in the first two tiers, short as they are)
+  starterBelow: 6, // quests below this level reward a Recruit's piece you're missing (the first set, collected while it lasts)
+  quest: 1, blueChance: 0.1, blue: 1.5, reach: 2.6, rewardAfter: 1.6, // rewardAfter: s till a quest's reward comes to you
   budget: (level: number) => 1 + Math.round(level * 0.6),
   weight: { one: 1.3, shield: 1.3, two: 2.6, ranged: 1.3, quiver: 0.5, orb: 0.5 } as Partial<Record<ItemKind, number>>, // (a quiver or an orb: half an item's points)
   /** Drops are all made for your own class (armour of your type, your weapons). Each kind of piece you don't yet hold in
@@ -259,18 +261,27 @@ export const starterGear = (cls: ClassId = 'knight'): Partial<Record<GearSlot, I
 
 /** Roll an item (a green unless asked for a blue) on run level `run`: item levels span the six character levels that
  *  run level is meant for (run level 1: item levels 1–6, run level 2: 7–12…). Returns the item and the new seed. */
+/** The set to collect at `level` (the Character screen's counter): your level's class (bracket) of gear, and how many of
+ *  the kinds that drop for you then you hold in it or better (worn or in the bag). */
+export function setProgress(items: (Item | undefined)[], cls: ClassId, level: number): { name: string; have: number; of: number } {
+  const b = bracketOf(level), have = haveOf(items, cls);
+  const kinds = DROPS[cls].map(([k]) => k).filter(k => (k !== 'two' || level >= STYLE_LEVEL.two) && (k !== 'quiver' && k !== 'orb' || level >= QUIVER_LEVEL));
+  return { name: BRACKETS_OF[cls][b], have: kinds.filter(k => (have[k] ?? -1) >= b).length, of: kinds.length };
+}
 /** `charLevel`: two-handed weapons only drop once you can use them (two-handed is learned at level 10). `cls`: whose
  *  run it is: every drop is made for that class. `have`: the best class of each kind you hold (haveOf): kinds missing
  *  in the dropping item's class come `LOOT.missing` times as often. */
-export function rollItem(seed: number, base: number, id: number, rarity: Rarity = 'green', charLevel = 99, cls: ClassId = 'knight', have?: Partial<Record<ItemKind, number>>): [Item, number] {
+export function rollItem(seed: number, base: number, id: number, rarity: Rarity = 'green', charLevel = 99, cls: ClassId = 'knight', have?: Partial<Record<ItemKind, number>>, starter = false): [Item, number] {
   let s = seed;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const pick = <T>(xs: T[]) => xs[Math.floor(r() * xs.length)];
   const forCls = cls;
-  const level = Math.min(30, Math.max(1, base) + Math.floor(r() * 6)); // (from the bottom of the mobs' band: mobBase)
+  const rolled = Math.min(30, Math.max(1, base) + Math.floor(r() * 6)); // (from the bottom of the mobs' band: mobBase)
+  const level = starter ? Math.min(rolled, LOOT.starterBelow - 1) : rolled; // (`starter`: a Recruit's piece, one you're missing if any)
   const want = bracketOf(level);
-  const drops = DROPS[forCls].filter(([k]) => (k !== 'two' || charLevel >= STYLE_LEVEL.two) && (k !== 'quiver' && k !== 'orb' || charLevel >= QUIVER_LEVEL))
-    .map(([k, x]): [ItemKind, number] => [k, x * (have && (have[k] ?? -1) < want ? LOOT.missing : 1)]);
+  const all = DROPS[forCls].filter(([k]) => (k !== 'two' || charLevel >= STYLE_LEVEL.two) && (k !== 'quiver' && k !== 'orb' || charLevel >= QUIVER_LEVEL));
+  const missing = all.filter(([k]) => have && (have[k] ?? -1) < want);
+  const drops = starter && missing.length ? missing : all.map(([k, x]): [ItemKind, number] => [k, x * (have && (have[k] ?? -1) < want ? LOOT.missing : 1)]);
   let w = r() * drops.reduce((a, [, x]) => a + x, 0), kind: ItemKind = 'head';
   for (const [k, x] of drops) { if ((w -= x) < 0) { kind = k; break; } }
   const mine = (xs: WeaponType[]) => xs.filter(x => CLASS_GEAR[forCls].weapons.includes(x));
