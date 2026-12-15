@@ -982,7 +982,7 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   branches are tongues off the crown and shoulders with ragged metaball leaf clumps plus broad drooping fronds; the tangler
   adds a swept vine helix round each arm (glowing). One 1024 atlas painted in numpy (bark ridges = fbm stretched along the
   limb). ~13k / 14k tris (high for a normal mob: trim the leaves first if needed).
-- Attack clips: Unarmed_Melee_Attack_Punch_A (stomper), Spellcast_Shoot with 'hex' green shots (tangler). HEIGHT 3.4.
+- Attack clips: Unarmed_Melee_Attack_Punch_A (stomper), Spellcast_Shoot with 'hex' green shots (tangler). HEIGHT: stomper 2.5 with its branches, so its head is at the knight's 1.9 (Steve 2026-12-15), tangler 3.4.
 - 2026-12-15 Steve: faces less aggressive (the references' 'jaw' is a long beard of bark ridges with a small mouth: fangs
   and the gaping mouth went, the brow arched not scowling, eyes bigger) and one form in leaf, one bare: `LEAFY = CASTER`
   (the stomper bare-branched with forked twigs, blunt crooked branches; the tangler leafy).

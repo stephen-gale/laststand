@@ -345,7 +345,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // treants of Dire Maul, Feralas's Wandering Forest Walkers and Felwood's Irontree Stompers: the Oldbough Stomper, slow and
   // heavy, a long clawed swipe; the Oldbough Tangler (violet leaves, vines round its arms) keeps back and hurls green bolts
   // of the wild. Both barely moved by knockback; can't be interrupted.
-  treant: { hp: 400, radius: 0.8, speed: 2.3, windup: 1.2, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.3, damage: 22, arc: 1.6, poise: true, knockScale: 0.25, spawn: 0.6, hurt: 0.25, clipAttack: 'Unarmed_Melee_Attack_Punch_A', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.2 },
+  treant: { hp: 400, radius: 0.5, speed: 2.3, windup: 1.2, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 1.6, damage: 22, arc: 1.6, poise: true, knockScale: 0.25, spawn: 0.6, hurt: 0.25, clipAttack: 'Unarmed_Melee_Attack_Punch_A', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.2 },
   treantcaster: { hp: 300, radius: 0.8, speed: 2.2, windup: 1.15, active: 0.05, recover: 0.8, cooldown: 2.3, reach: 1.6, damage: 18, arc: 1, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.3, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'hex', speed: 8.5, range: 10 } },
   // The goblin crews' Timbergrinder Shredder (scripts/blender/shredder.py, a new walker on the Barbarian's rig), as Classic
   // Stonetalon's and Ashenvale's logging shredders: slow, heavy, a long reach with the buzz saw on its right arm. Can't be interrupted.
