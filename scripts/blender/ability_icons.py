@@ -6,9 +6,13 @@ dark painted backdrop glowing in that colour, then run through a Kuwahara filter
     python3.11 scripts/blender/ability_icons.py -- <weapons dir> <out dir> [id_weapon ...]
 
 <weapons dir> holds the game's weapon props decompressed for Blender (the game's are meshopt-compressed):
-    for f in aw_sword_1h aw_axe_1h fw_hammer_a fw_spear aw_sword_2h aw_axe_2h fw_hammer_b fw_halberd; do
+    for f in aw_sword_1h aw_axe_1h fw_hammer_a fw_spear aw_sword_2h aw_axe_2h fw_hammer_b fw_halberd aw_dagger; do
       npx @gltf-transform/cli copy public/models/props/$f.glb <weapons dir>/$f.glb; done
-Writes <out dir>/<move>_<weapon>.png at 512 px and the game's 128 px webp beside it; copy the webp into public/abilities/."""
+    npx @gltf-transform/cli copy public/models/arrow.glb <weapons dir>/arrow.glb
+Writes <out dir>/<move>_<weapon>.png (the Warrior's, one per weapon type) and <out dir>/<move>.png (the other classes')
+at 512 px; the game takes them as 128 px webp in public/abilities/ (system python3 with PIL; Blender's python has none):
+    python3 -c "import glob,os;from PIL import Image;[Image.open(f).convert('RGB').resize((128,128),Image.LANCZOS).save('public/abilities/'+os.path.basename(f)[:-4]+'.webp',quality=90) for f in glob.glob('<out dir>/*.png')]"
+"""
 import bpy, bmesh, math, os, sys
 from mathutils import Vector, Matrix
 
@@ -168,10 +172,10 @@ def paint(m):
     if 'Specular IOR Level' in bsdf.inputs: bsdf.inputs['Specular IOR Level'].default_value = 0.7
 
 
-def weapon(w, size, tilt, big=False, at=(0, 0, 0), turn=22):
+def weapon(w, size, tilt, big=False, at=(0, 0, 0), turn=22, flip=False):
     """The weapon, its head up, its flat to the camera, `size` long, tilted `tilt` degrees (negative leans the head left)."""
     before = set(bpy.context.scene.objects)
-    bpy.ops.import_scene.gltf(filepath=os.path.join(WDIR, (BIG if big else MODEL)[w] + '.glb'))
+    bpy.ops.import_scene.gltf(filepath=os.path.join(WDIR, ((BIG if big else MODEL).get(w) or w) + '.glb'))
     new = [o for o in bpy.context.scene.objects if o not in before]
     meshes = [o for o in new if o.type == 'MESH']
     bpy.ops.object.select_all(action='DESELECT')
@@ -192,7 +196,8 @@ def weapon(w, size, tilt, big=False, at=(0, 0, 0), turn=22):
         pts = [v for v in vs if sel(v[long])]
         return max(v[wide] for v in pts) - min(v[wide] for v in pts) if pts else 0
     head_up = spread(lambda t: t > ctr[long]) >= spread(lambda t: t < ctr[long])
-    if w == 'sword': head_up = not head_up  # a sword's wide end is its hilt: the blade goes up
+    if w == 'sword' or w == 'arrow': head_up = not head_up  # a sword's wide end is its hilt, an arrow's its fletching  # a sword's wide end is its hilt: the blade goes up
+    if flip: head_up = not head_up
     axes = [Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))]
     zt = axes[long] * (1 if head_up else -1); xt = axes[wide]; yt = zt.cross(xt)
     M = Matrix((xt, yt, zt))  # rows: new X, Y, Z in old coordinates
@@ -343,6 +348,215 @@ MOVES = {
         crescent(1.6, 0.4, 120, -40, (0.25, 0.6, -0.1), rgb('#e01818'), rgb('#ffc0a0')))),
 }
 
+
+# ---- The other classes: one icon a move (the Hunter's bow and arrows, the Mage's spells, the Rogue's daggers) ----
+
+def star(x, z, r, col, strength=3.0, y=-0.9):
+    """A four-pointed twinkle."""
+    me = bpy.data.meshes.new('star'); bm = bmesh.new(); c = bm.verts.new((0, 0, 0)); pts = []
+    for i in range(8):
+        a = i / 8 * math.tau; rr = r if i % 2 == 0 else r * 0.22
+        pts.append(bm.verts.new((rr * math.cos(a), 0, rr * math.sin(a))))
+    for i in range(8): bm.faces.new((c, pts[i], pts[(i + 1) % 8]))
+    bm.to_mesh(me); bm.free(); o = link(bpy.data.objects.new('star', me)); o.location = (x, y, z)
+    me.materials.append(glow_mat('star', col, strength))
+
+
+def fire_mat(name='fire', hot=3.5):
+    """Painted flame: noise through a ramp from white-yellow to orange to deep red, glowing."""
+    m = bpy.data.materials.new(name); nt, out = nodes(m); L = nt.links.new
+    tc = nt.nodes.new('ShaderNodeTexCoord'); nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 3.5; nz.inputs['Detail'].default_value = 6
+    lw = nt.nodes.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = 0.45
+    mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'FLOAT'; mx.inputs['Factor'].default_value = 0.45
+    L(tc.outputs['Object'], nz.inputs['Vector']); L(lw.outputs['Facing'], mx.inputs['A']); L(nz.outputs['Fac'], mx.inputs['B'])
+    rp = nt.nodes.new('ShaderNodeValToRGB'); c = rp.color_ramp
+    c.elements[0].position = 0.15; c.elements[0].color = rgb('#fff6c0'); c.elements[1].position = 0.75; c.elements[1].color = rgb('#a01004')
+    e = c.elements.new(0.42); e.color = rgb('#ff8a18')
+    em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Strength'].default_value = hot
+    L(mx.outputs['Result'], rp.inputs[0]); L(rp.outputs[0], em.inputs['Color']); L(em.outputs[0], out.inputs[0]); return m
+
+
+def ice_mat(name='ice', tint='#9ae4ff'):
+    """Painted ice: pale glowing core, deep blue at the grazing edges, a little gloss."""
+    m = bpy.data.materials.new(name); nt, out = nodes(m); L = nt.links.new
+    lw = nt.nodes.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = 0.5
+    rp = nt.nodes.new('ShaderNodeValToRGB'); c = rp.color_ramp
+    c.elements[0].color = rgb('#f4fcff'); c.elements[1].color = rgb('#1a5ab0'); e = c.elements.new(0.45); e.color = rgb(tint)
+    L(lw.outputs['Facing'], rp.inputs[0])
+    b = nt.nodes.new('ShaderNodeBsdfPrincipled'); b.inputs['Roughness'].default_value = 0.12
+    L(rp.outputs[0], b.inputs['Base Color']); L(rp.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 0.9
+    L(b.outputs[0], out.inputs[0]); return m
+
+
+def solid(name, col, rough=0.5, glow=0.0):
+    m = bpy.data.materials.new(name); nt, out = nodes(m)
+    b = nt.nodes.new('ShaderNodeBsdfPrincipled'); b.inputs['Base Color'].default_value = col; b.inputs['Roughness'].default_value = rough
+    if glow: b.inputs['Emission Color'].default_value = col; b.inputs['Emission Strength'].default_value = glow
+    nt.links.new(b.outputs[0], out.inputs[0]); paint(m); return m
+
+
+def ball(x, z, r, mat, y=-0.3):
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, segments=32, ring_count=16, location=(x, y, z)); o = bpy.context.object
+    bpy.ops.object.shade_smooth(); o.data.materials.append(mat); return o
+
+
+def comet(x, z, r, ang, length, mat, y=-0.3):
+    """A ball with a tapering tail streaming behind it (ang: the way it flies, degrees, 0 = right)."""
+    a = math.radians(ang); dx, dz = math.cos(a), math.sin(a)
+    o = ball(x, z, r, mat, y)
+    bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=r * 0.95, radius2=0.0, depth=length, location=(x - dx * length / 2, y + 0.05, z - dz * length / 2))
+    t = bpy.context.object; t.rotation_euler = (0, math.atan2(dx, dz) + math.pi, 0); bpy.ops.object.shade_smooth(); t.data.materials.append(mat)
+    return o
+
+
+def crystal(x, z, length, width, ang, mat, y=-0.2):
+    """An ice shard: a long six-sided double point (ang: the way its point faces, degrees, 0 = right)."""
+    me = bpy.data.meshes.new('shard'); bm = bmesh.new()
+    tip = bm.verts.new((0, 0, length * 0.62)); butt = bm.verts.new((0, 0, -length * 0.38)); ring = []
+    for i in range(6):
+        t = i / 6 * math.tau; ring.append(bm.verts.new((width * math.cos(t), width * 0.7 * math.sin(t), length * 0.12)))
+    for i in range(6): bm.faces.new((tip, ring[i], ring[(i + 1) % 6])); bm.faces.new((butt, ring[(i + 1) % 6], ring[i]))
+    bm.to_mesh(me); bm.free(); o = link(bpy.data.objects.new('shard', me)); o.location = (x, y, z)
+    o.rotation_euler = (0, math.radians(90 - ang), 0); me.materials.append(mat); return o
+
+
+def flame(x, z, h, w, lean, mat, y=-0.1):
+    """A tongue of flame: a cone bent over at the top."""
+    bpy.ops.mesh.primitive_cone_add(vertices=20, radius1=w, radius2=0, depth=h, location=(0, 0, 0)); o = bpy.context.object
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    for v in bm.verts:
+        t = (v.co.z + h / 2) / h; v.co.x += lean * t * t; v.co.x *= 1 + 0.4 * math.sin(t * math.pi) if v.co.z < h / 2 - 1e-4 else 1
+    bm.to_mesh(o.data); bm.free(); o.location = (x, y, z + h / 2); bpy.ops.object.shade_smooth(); o.data.materials.append(mat); return o
+
+
+def coil(r, z, turns, col, strength=2.2, thick=0.07, y=-0.3, rise=0.0):
+    """A glowing spiral (a vortex seen from the front)."""
+    cu = bpy.data.curves.new('coil', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = thick; sp = cu.splines.new('POLY'); n = int(turns * 48)
+    sp.points.add(n - 1)
+    for i in range(n):
+        t = i / (n - 1); a = t * turns * math.tau; rr = r * (0.12 + 0.88 * t)
+        sp.points[i].co = (rr * math.cos(a), 0, rr * math.sin(a) + rise * t, 1)
+    o = link(bpy.data.objects.new('coil', cu)); o.location = (0, y, z); cu.materials.append(glow_mat('coil', col, strength)); return o
+
+
+def paw(x, z, k, mat, y=-0.2):
+    ball(x, z - 0.15 * k, 0.55 * k, mat, y).scale = (1.1, 0.6, 0.85)
+    for dx, dz in [(-0.62, 0.45), (-0.24, 0.82), (0.24, 0.82), (0.62, 0.45)]:
+        ball(x + dx * k, z + dz * k, 0.24 * k, mat, y).scale = (0.85, 0.6, 1.1)
+
+
+def reticle(r, col):
+    ring(r, 0, col, 3.0, thick=0.06, flat=1.0, y=-0.4); ring(r * 0.45, 0, col, 2.0, thick=0.04, flat=1.0, y=-0.4)
+    for i in range(4):
+        a = i / 4 * math.tau
+        bpy.ops.mesh.primitive_cone_add(vertices=3, radius1=0.12, depth=0.5, location=(math.cos(a) * r * 1.25, -0.45, math.sin(a) * r * 1.25))
+        o = bpy.context.object; o.rotation_euler = (0, math.atan2(-math.cos(a), -math.sin(a)), 0); o.data.materials.append(glow_mat('tick', col, 3.0))
+
+
+def wand(size, tilt, at=(0, 0, 0)):
+    """A wand: a dark wooden rod banded in gold with a glowing violet gem at its tip."""
+    wood = solid('wood', rgb('#5a3418'), 0.6); gold = solid('gold', rgb('#d8a840'), 0.3)
+    t = math.radians(tilt); d = Vector((math.sin(t), 0, math.cos(t)))
+    def seg(a0, a1, r, m):
+        p = Vector(at) + d * ((a0 + a1) / 2 * size)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=r, depth=(a1 - a0) * size, location=p); o = bpy.context.object
+        o.rotation_euler = (0, t, 0); o.data.materials.append(m)
+    seg(-0.5, 0.35, 0.07, wood); seg(-0.5, -0.4, 0.095, gold); seg(0.0, 0.06, 0.09, gold); seg(0.33, 0.4, 0.11, gold)
+    g = Vector(at) + d * (0.5 * size)
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=0.22, location=g); gm = bpy.context.object
+    gm.scale = (0.8, 0.8, 1.2); gm.rotation_euler = (0, t, 0); gm.data.materials.append(solid('gem', rgb('#b060ff'), 0.1, 2.5))
+    return g
+
+
+HUNTER_ARROW = 'arrow'
+CLASS_MOVES = {
+    # The Hunter: her bow and arrows
+    'arcane': ('#7a4ad8', '#1a0c3a', '#c090ff', lambda: (
+        weapon(HUNTER_ARROW, 3.2, -45, turn=10), crescent(0.9, 0.18, 200, 340, (0.0, 0.5, 0.0), rgb('#a050ff'), rgb('#f0e0ff'), sx=0.6),
+        [star(x, z, r, rgb('#f0d8ff')) for x, z, r in [(-0.9, 0.9, 0.3), (0.95, 0.85, 0.2), (1.0, -0.6, 0.27), (-0.6, -0.95, 0.18), (0.15, 1.3, 0.14)]])),
+    'concussive': ('#d07a2a', '#3a1406', '#ffc070', lambda: (
+        coil(1.5, 0, 2.6, rgb('#ffd8a0'), 2.4, 0.06, y=0.4), weapon(HUNTER_ARROW, 3.0, -60, turn=10))),
+    'multishot': ('#3aa86a', '#0a2a16', '#a0ffc0', lambda: [
+        weapon(HUNTER_ARROW, 2.6, -45 + d, at=(0.25 + dx, 0, -0.1 + dz), turn=10) for d, dx, dz in [(-22, -0.5, -0.25), (0, 0, 0), (22, 0.25, -0.55)]]),
+    'sting': ('#6aa82a', '#142806', '#c0ff70', lambda: (
+        weapon(HUNTER_ARROW, 3.2, -45, at=(-0.2, 0, 0.2), turn=10),
+        [drop(x, z, k) for x, z, k in [(0.75, -0.5, 0.24), (1.1, -0.95, 0.18), (0.35, -1.1, 0.15)]], tint_drops('#58d020'))),
+    'mark': ('#d8a02a', '#3a2404', '#ffe090', lambda: reticle(1.05, rgb('#ffe8a0'))),
+    'pet': ('#c8843a', '#2e1606', '#ffc890', lambda: paw(0, -0.05, 1.45, solid('pawpad', rgb('#4a2c1a'), 0.6))),
+    'trap': ('#6ad8f0', '#082838', '#c0f4ff', lambda: (
+        [crystal(x, z, l, 0.16, a, ice_mat()) for x, z, l, a in [(0, 0.0, 1.9, 90), (-0.55, -0.25, 1.3, 120), (0.55, -0.25, 1.4, 62), (-0.95, -0.55, 0.9, 145), (0.95, -0.55, 0.95, 35)]],
+        ring(1.25, -0.85, rgb('#d8f8ff'), 2.6))),
+    'pierce': ('#2a8ad8', '#08183a', '#90c8ff', lambda: (
+        ring(0.75, 0.05, rgb('#c0e4ff'), 2.4, thick=0.08, flat=0.85, y=0.2), weapon(HUNTER_ARROW, 3.4, -60, turn=10),
+        [streak(-2.2, -0.3, z, 0.08, rgb('#d8f0ff'), y=-0.2) for z in []])),
+    'rapidfire': ('#e0d040', '#3a3006', '#fff0a0', lambda: (
+        [weapon(HUNTER_ARROW, 2.4, -90, at=(-0.3 + dx, 0, z), turn=10) for z, dx in [(0.6, 0.2), (0.0, -0.2), (-0.6, 0.2)]],
+        [streak(2.1, 0.95 + dx, z, 0.1, rgb('#fff6c0')) for z, dx in [(0.6, 0.2), (0.0, -0.2), (-0.6, 0.2)]])),
+    'killshot': ('#d83a3a', '#3a0808', '#ff8080', lambda: (
+        weapon(HUNTER_ARROW, 3.4, -40, turn=10), crescent(1.55, 0.36, -20, 150, (-0.1, 0.6, -0.15), rgb('#ff2a1a'), rgb('#ffe0c0')))),
+    # The Mage: fire orange and red, frost icy blue, arcane violet
+    'fireblast': ('#ff8a2a', '#3e1004', '#ffc070', lambda: (spikes(14, 0.5, 1.9, rgb('#ffd890'), at=(0, 1.0, 0), w=0.2), ball(0, 0, 0.75, fire_mat()))),
+    'frostbolt': ('#7ad0ff', '#08204a', '#c0ecff', lambda: (
+        comet(0.45, 0.35, 0.62, 40, 2.4, ice_mat()), [star(x, z, r, rgb('#e8f8ff')) for x, z, r in [(-0.9, 0.6, 0.18), (0.2, -1.0, 0.22), (1.1, -0.4, 0.14)]])),
+    'missiles': ('#c07aff', '#220840', '#e0b0ff', lambda: [
+        comet(x, z, r, 40, 1.0, solid('arc', rgb('#c070ff'), 0.2, 3.0)) for x, z, r in [(1.0, 1.0, 0.3), (0.05, 0.15, 0.27), (-0.9, -0.75, 0.24)]]),
+    'ignite': ('#ff5a1a', '#360802', '#ffa060', lambda: [
+        flame(x, -1.2, h, w, lean, fire_mat()) for x, h, w, lean in [(0, 2.3, 0.55, -0.25), (-0.65, 1.5, 0.4, 0.3), (0.65, 1.7, 0.42, -0.4), (-1.1, 0.9, 0.28, 0.25), (1.05, 1.0, 0.3, -0.3)]]),
+    'weakness': ('#d070ff', '#240438', '#e8a0ff', lambda: (
+        ball(0, 0, 0.8, solid('void', rgb('#3a0a5a'), 0.2, 0.6)), ring(1.1, 0, rgb('#e0a0ff'), 2.6, thick=0.07, flat=0.35),
+        [crack_line(pts, y=-0.85) for pts in [[(-0.6, 0.5), (-0.2, 0.15), (0.05, 0.35), (0.35, -0.1), (0.6, -0.45)]]])),
+    'wandspec': ('#b08aff', '#1a0a3a', '#d8c0ff', lambda: (
+        wand(3.0, 35), [star(x, z, r, rgb('#f0e0ff')) for x, z, r in [(1.25, 1.35, 0.32), (0.5, 1.05, 0.16), (1.35, 0.55, 0.14)]])),
+    'nova': ('#a8ecff', '#082a40', '#e0f8ff', lambda: (
+        [crystal(math.cos(a) * 1.05, math.sin(a) * 0.38 - 0.35, 1.0, 0.16, 90 + math.degrees(math.cos(a)) * -0.4, ice_mat()) for a in [i / 9 * math.tau + 0.2 for i in range(9)]],
+        ring(1.2, -0.4, rgb('#e0f8ff'), 3.0, thick=0.07, flat=0.28), ball(0, -0.1, 0.35, solid('core', rgb('#d8f8ff'), 0.1, 3.0)))),
+    'icelance': ('#9ae4ff', '#06244a', '#d8f4ff', lambda: (
+        crystal(0.1, 0.1, 3.6, 0.24, 45, ice_mat()), [streak(-2.0, -0.6, z, 0.07, rgb('#e8f8ff'), y=0.3) for z in []],
+        [star(x, z, r, rgb('#f0fcff')) for x, z, r in [(1.25, 1.25, 0.3), (-1.0, -0.5, 0.16)]])),
+    'pyroblast': ('#ff4a2a', '#400602', '#ffa060', lambda: comet(0.4, 0.35, 0.95, 40, 2.6, fire_mat(hot=4.0))),
+    # The Rogue: her daggers
+    'cheapshot': ('#f0c86a', '#3a2806', '#ffe8a0', lambda: (
+        weapon('aw_dagger', 2.6, 140, at=(0.3, 0, -0.2), turn=20),
+        [star(x, z, r, rgb('#fff0b0')) for x, z, r in [(-0.7, 0.95, 0.34), (0.1, 1.25, 0.24), (-1.2, 0.35, 0.22), (0.75, 1.0, 0.16)]])),
+    'sinister': ('#c8c8dc', '#1a1c28', '#ffffff', lambda: (
+        weapon('aw_dagger', 2.9, -42, at=(0.15, 0, -0.1)), crescent(1.55, 0.36, -20, 150, (-0.15, 0.6, -0.2), rgb('#c0c8e0'), rgb('#ffffff')))),
+    'bladeflurry': ('#e0e070', '#2a2a06', '#ffffa0', lambda: (
+        weapon('aw_dagger', 2.6, -35, at=(-0.35, 0, 0)), weapon('aw_dagger', 2.6, 35, at=(0.35, 0, 0)),
+        crescent(1.75, 0.3, 200, 330, (0, 0.6, 0.35), rgb('#f0f060'), rgb('#ffffe0'), sz=0.6),
+        crescent(1.75, 0.3, 20, 150, (0, 0.6, -0.35), rgb('#f0f060'), rgb('#ffffe0'), sz=0.6))),
+    'garrote': ('#d83a3a', '#3a0606', '#ff7070', lambda: (
+        crescent(1.15, 0.2, 200, 520, (0, 0.2, 0.15), rgb('#a07040'), rgb('#ffe0b0'), sz=0.75, core=0.45),
+        [drop(x, z, k) for x, z, k in [(0.25, -0.85, 0.24), (-0.3, -1.2, 0.18), (0.65, -1.25, 0.15)]])),
+    'expose': ('#c88a4a', '#2a1404', '#ffc890', lambda: plate()),
+    'riposte': ('#f0e0a0', '#2a2410', '#fff4c8', lambda: (
+        spikes(10, 0.25, 0.9, rgb('#fff6d0'), at=(0, -0.1, 0.25), w=0.1),
+        weapon('aw_dagger', 2.6, -40, at=(-0.1, 0, 0)), weapon('aw_dagger', 2.6, 50, at=(0.1, 0, 0), turn=-20))),
+    'fanofknives': ('#9ad8c0', '#08261e', '#c8fff0', lambda: [
+        weapon('aw_dagger', 1.7, a, at=(math.sin(math.radians(a)) * 0.75, 0, math.cos(math.radians(a)) * 0.75 - 0.45)) for a in (-70, -35, 0, 35, 70)]),
+    'eviscerate': ('#ff4a4a', '#3a0606', '#ff8080', lambda: (
+        weapon('aw_dagger', 3.0, -38, at=(0.1, 0, 0.05)), crescent(1.6, 0.4, 120, -40, (0.25, 0.6, -0.1), rgb('#e01818'), rgb('#ffc0a0')),
+        [drop(x, z, k) for x, z, k in [(-0.75, -0.75, 0.2), (-1.1, -1.15, 0.15)]])),
+}
+
+
+def tint_drops(hexcol):
+    """Make the drops just added poison instead of blood."""
+    m = bpy.data.materials.get('blood')
+    for mm in bpy.data.materials:
+        if mm.name.startswith('blood'):
+            b = next(n for n in mm.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+            b.inputs['Base Color'].default_value = rgb(hexcol); b.inputs['Emission Color'].default_value = rgb(hexcol)
+
+
+def crack_line(pts, y=-0.5):
+    for i in range(1, len(pts)):
+        (x0, z0), (x1, z1) = pts[i - 1], pts[i]
+        for w, col, st, dy in [(0.13, rgb('#f0c0ff'), 3.0, 0), (0.05, rgb('#10041a'), 1.0, -0.03)]:
+            me = bpy.data.meshes.new('crack'); bm = bmesh.new(); nx, nz = -(z1 - z0), (x1 - x0); l = math.hypot(nx, nz); nx, nz = nx / l * w / 2, nz / l * w / 2
+            vv = [bm.verts.new((x0 + nx, 0, z0 + nz)), bm.verts.new((x1 + nx, 0, z1 + nz)), bm.verts.new((x1 - nx, 0, z1 - nz)), bm.verts.new((x0 - nx, 0, z0 - nz))]
+            bm.faces.new(vv); bm.to_mesh(me); bm.free()
+            c = link(bpy.data.objects.new('crack', me)); c.location = (0, y + dy, 0); me.materials.append(glow_mat('crack', col, st))
+
 os.makedirs(OUT, exist_ok=True)
 for mid, (hot, dark, rim, build) in MOVES.items():
     for w in WEAPONS:
@@ -352,6 +566,12 @@ for mid, (hot, dark, rim, build) in MOVES.items():
         backdrop(rgb(hot), rgb(dark)); lights(rgb(rim)); build(w)
         sc.render.filepath = os.path.join(OUT, name + '.png')
         bpy.ops.render.render(write_still=True)
-        from PIL import Image
-        Image.open(sc.render.filepath).convert('RGB').resize((128, 128), Image.LANCZOS).save(os.path.join(OUT, name + '.webp'), quality=90)
         print('wrote', name)
+
+for mid, (hot, dark, rim, build) in CLASS_MOVES.items():
+    if ONLY and mid not in ONLY: continue
+    sc = reset()
+    backdrop(rgb(hot), rgb(dark)); lights(rgb(rim)); build()
+    sc.render.filepath = os.path.join(OUT, mid + '.png')
+    bpy.ops.render.render(write_still=True)
+    print('wrote', mid)
