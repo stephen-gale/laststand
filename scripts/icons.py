@@ -34,8 +34,8 @@ ICONS = {
   'ranged_staff': 'lorc/wizard-staff', 'ranged_wand': 'lorc/fairy-wand', 'orb': 'lorc/crystal-ball',
   'c_head': 'lorc/pointy-hat', 'c_chest': 'lorc/robe', 'c_hands': 'delapouite/gloves', 'c_legs': 'lorc/trousers', 'c_feet': 'delapouite/sandal', 'c_shoulders': 'delapouite/cape',
   # The Mage's spells (Classic WoW's)
-  'ab_fireball': 'lorc/fireball', 'ab_frostbolt': 'lorc/ice-bolt', 'ab_explosion': 'lorc/explosion-rays', 'ab_ignite': 'lorc/burning-dot',
-  'ab_firevuln': 'lorc/burning-embers', 'ab_wandspec': 'lorc/fairy-wand', 'ab_nova': 'lorc/snowflake-2', 'ab_pyroblast': 'lorc/burning-meteor', 'ab_fireblast': 'lorc/fire-wave',
+  'ab_fireblast': 'lorc/fire-wave', 'ab_frostbolt': 'lorc/ice-bolt', 'ab_missiles': 'lorc/energy-arrow', 'ab_ignite': 'lorc/burning-dot',
+  'ab_weakness': 'lorc/cracked-shield', 'ab_wandspec': 'lorc/fairy-wand', 'ab_nova': 'lorc/snowflake-2', 'ab_icelance': 'lorc/ice-spear', 'ab_pyroblast': 'lorc/burning-meteor',
   # The Mage's talents
   'criticalMass': 'lorc/sun-radiations', 'netherwind': 'lorc/magic-swirl', 'prismaticCloak': 'lorc/magic-shield', 'arcaneFocus': 'lorc/third-eye',
   'impExplosion': 'lorc/star-swirl', 'impFrostbolt': 'lorc/frozen-arrow', 'iceShards': 'lorc/crystal-growth', 'frostbite': 'lorc/frozen-block',

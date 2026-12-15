@@ -24,7 +24,7 @@ import { ACHIEVEMENTS, CATEGORIES, progressOf, tally, type Achievement, type Cat
 import type { Input, State } from './engine/types';
 import { groundOf, hushAudio, isMuted, setMuted, setMusic, sfx, unlockAudio } from './ui/audio';
 import { Controls } from './ui/input';
-import { ABILITY_ICON, ARC_IDS, ARCHER_ARC, ARCHER_POPUPS, MAGE_ARC, MAGE_POPUPS, NAMES, iconFor, POPUPS, PROCS, STRIKE, STYLE_BTN, VITALS_BELOW, fan } from './ui/layout';
+import { ABILITY_ICON, ARC_IDS, ARCHER_ARC, ARCHER_GLYPH, ARCHER_POPUPS, MAGE_ARC, MAGE_POPUPS, NAMES, iconFor, POPUPS, PROCS, STRIKE, STYLE_BTN, VITALS_BELOW, fan } from './ui/layout';
 import { figureOf, loadModels, type ModelKey } from './ui/models';
 import { RACES, RACE_BLURB, RACE_NAMES, raceOf, type RaceId } from './ui/races';
 import { View, SHRINE_COLOUR, LOOT_COLOURS, enemyFigure, idleClip } from './ui/view';
@@ -92,7 +92,7 @@ const PRESS_SHOW_MS = 450;
 const RING: Partial<Record<AbilityId, string>> = {
   heroic: '#ff4a2a', charge: '#f0c86a', cleave: '#3ad06a', rend: '#e0302a', thunderclap: '#5aa8ff', overpower: '#f0c86a', execute: '#f0c86a',
   concussive: '#f0c86a', arcane: '#b478ff', multishot: '#3ad06a', sting: '#8ad040', trap: '#7fd8ff', rapidfire: '#ff9a3a', killshot: '#ff4a2a',
-  fireball: '#ff8a2a', frostbolt: '#7ad0ff', explosion: '#c890ff', ignite: '#ff5a1a', nova: '#a8ecff', pyroblast: '#ffd040', fireblast: '#ff4a2a', // (the Mage's)
+  fireblast: '#ff8a2a', frostbolt: '#7ad0ff', missiles: '#c890ff', ignite: '#ff5a1a', nova: '#a8ecff', icelance: '#9ae4ff', pyroblast: '#ff4a2a', // (the Mage's)
 };
 const pressedUntil: Partial<Record<AbilityId, number>> = {};
 function dressButtons(weapon: Weapon = 'sword') {
@@ -201,9 +201,9 @@ async function start() {
     mark: 'Arcane Shot makes its target take more damage', rapidfire: 'After a crit: another quick shot', pierce: 'Auto Shot carries on into the next enemy', pet: 'A beast at your side: tame one at the archery range', sunder: 'Heroic Strike makes its target take more damage', killshot: 'Finish a target under 20% health', trap: 'A trap that slows enemies\' attacks', quiver: 'Wear a quiver',
     execute: 'Finish a target under 20% health', two: 'Two-handed weapons', dual: 'A weapon in each hand', riding: 'Run a moment to mount up',
     // The Mage's
-    fireball: 'An instant, heavy bolt of fire', frostbolt: 'Chill your target and gain Mana', explosion: 'Blast the three enemies nearest you', ignite: 'Your target burns',
-    firevuln: 'Fireball makes its target take more damage', wandspec: 'Shoot carries on into the next enemy', nova: 'Chill everything around you', pyroblast: 'After a crit: a great ball of fire',
-    fireblast: 'Finish a target under 20% health', orb: 'Hold an orb in your off hand',
+    fireblast: 'An instant blast of fire', frostbolt: 'Chill your target and gain Mana', missiles: 'Arcane bolts at your target and those beside it', ignite: 'Your target burns',
+    weakness: 'Fire Blast makes its target take more from everything', wandspec: 'Shoot carries on into the next enemy', nova: 'Chill everything around you', icelance: 'After a crit: a lance of ice',
+    pyroblast: 'A great ball of fire to finish a target under 20% health', orb: 'Hold an orb in your off hand',
   };
   const learnedAt = (level: number) => [
     ...MY_IDS.filter(id => ABILITIES[id].level === level).map(id => ({ icon: iconFor(id, mods(state).weapon), name: NAMES[id], kind: 'New ability', line: LEARN_LINE[id] })),
@@ -883,7 +883,7 @@ async function start() {
     tgtHp.textContent = `${Math.max(0, Math.ceil(e.hp))} / ${e.maxHp}`;
     // Its debuffs under its health, as over its bar (Rend, Sunder Armour; the Archer's Poison Sting, Hunter's Mark).
     const db = view.debuffsOf(e.id), dk = `${db.join()}|${mods(state).weapon}`;
-    if (dk !== tgtDebuffs) { tgtDebuffs = dk; $('tdebuffs').innerHTML = db.map(id => `<img src="${ABILITY_ICON(id as AbilityId, mods(state).weapon)}" alt="">`).join(''); }
+    if (dk !== tgtDebuffs) { tgtDebuffs = dk; $('tdebuffs').innerHTML = db.map(id => ARCHER_GLYPH[id as AbilityId] ? `<i class="dbg">${iconFor(id as AbilityId)}</i>` : `<img src="${ABILITY_ICON(id as AbilityId, mods(state).weapon)}" alt="">`).join(''); } // (the Archer's and Mage's: their buttons' glyphs)
     tface.tick();
   };
   let tgtDebuffs = '';
@@ -1089,7 +1089,7 @@ async function start() {
     if (m0.weapon !== iconWeapon) { iconWeapon = m0.weapon; dressButtons(iconWeapon); view.rendIcon(iconWeapon); } // (icons for the weapon in hand)
     for (const id of MY_IDS) {
       const b = abilityBtn[id], known = m0.knows(id);
-      const usable = id === 'overpower' ? p.overpowerT > 0 : id === 'rapidfire' || id === 'pyroblast' ? p.rapidT > 0 : id === 'execute' || id === 'killshot' || id === 'fireblast' ? !!tgt && tgt.hp <= tgt.maxHp * ABILITIES.execute.below : true;
+      const usable = id === 'overpower' ? p.overpowerT > 0 : id === 'rapidfire' || id === 'icelance' ? p.rapidT > 0 : id === 'execute' || id === 'killshot' || id === 'pyroblast' ? !!tgt && tgt.hp <= tgt.maxHp * ABILITIES.execute.below : true;
       b.classList.toggle('hidden', !known || (MY_POPS.includes(id) && !usable));
       if (!known) continue;
       const cd = id === 'charge' ? p.chargeCd / m0.chargeCd : id === 'thunderclap' ? p.clapCd / ABILITIES.thunderclap.cooldown : id === 'concussive' ? p.chargeCd / m0.concCd : 0;

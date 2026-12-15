@@ -747,20 +747,20 @@ time). Drawn as KayKit's Mage: her hat is her helm, her robe her chest piece.
   within 16 m**, moving or standing, every 2 s × the weapon's speed (a wand ×1, a staff ×1.35 and +3% crit, as bow and
   crossbow), each for 47.8 × the same; it can be dodged and gives Mana.
 - Every spell is **instant** (no cast bars: every move in the game goes off at once) and works as its Hunter twin
-  (`TWIN` in `src/engine/tuning.ts`). **Frostbolt is her big button**; **Pyroblast** and **Fire Blast** pop up over her
+  (`TWIN` in `src/engine/tuning.ts`). **Frostbolt is her big button**; **Ice Lance** and **Pyroblast** pop up over her
   head while they can be used.
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
-| Fireball | 2 | 15 | As Arcane Shot: a bolt of fire at once, the shot +0.9 units; it gives no Mana. On the GCD |
+| Fire Blast | 2 | 15 | As Arcane Shot: an instant blast of fire, the shot +0.9 units; it gives no Mana. On the GCD |
 | Frostbolt | 1 | +15 | As Concussive Shot: costs none, gives 15 Mana (from level 2). 0.3 units, and the target is **chilled**: everything it does at 55% speed for 4 s. 5 s cooldown |
-| Arcane Explosion | 4 | 20 | As Multi-Shot, round her: the 3 enemies nearest her within 8 m each take 80% of a shot at once (each can dodge). On the GCD |
+| Arcane Missiles | 4 | 20 | As Multi-Shot: violet missiles at her target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
 | Ignite | 6 | 10 | As Poison Sting: her target burns (its icon as a debuff), 3 ticks of 0.4 units, the first at once, then every 3 s |
-| Fire Vulnerability | 8 | 0 | A passive, as Hunter's Mark: every Fireball leaves its target taking 15% more from everything for 20 s |
+| Magic Weakness | 8 | 0 | A passive, as Hunter's Mark: every Fire Blast leaves its target taking 15% more from everything (her spells and bolts alike) for 20 s |
 | Wand Specialization | 10 | 0 | A passive, as Piercing Shots was: each Shoot bolt carries on through its target into the next enemy it meets, for half |
 | Frost Nova | 14 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
-| Pyroblast | 12 | 5 | As Rapid Fire (WoW's Hot Streak): ready once she crits (it keeps till used), a great ball of fire, 1.6 units |
-| Fire Blast | 18 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
+| Ice Lance | 12 | 5 | As Rapid Fire (WoW's Fingers of Frost): ready once she crits (it keeps till used), a lance of ice, 1.6 units |
+| Pyroblast | 18 | 15 | As Kill Shot: a great ball of fire, only on a target under 20% health, 3 units |
 
 - **The off-hand orb** slot (her twin of the quiver) opens at level **16**: an orb carries attributes only, half an
   item's worth. **The horse** at level 20, as everyone's.
@@ -898,7 +898,7 @@ Toughness, Fleet Foot and Blood Craze are the same talents in both.
   within 3.5 m of Rapid Fire's target. **Entrapment** doesn't stun a boss. Concussive Shot's cooldown can't go below 40% (2 s).
 
 **The Mage's tree** is the Hunter's slot for slot, with the same effects, under Classic WoW's mage talents' names (Mana
-for Focus; Arcane Explosion, Frostbolt, Pyroblast and Frost Nova for Multi-Shot, Concussive Shot, Rapid Fire and Frost
+for Focus; Arcane Missiles, Frostbolt, Ice Lance and Frost Nova for Multi-Shot, Concussive Shot, Rapid Fire and Frost
 Trap). Toughness, Fleet Foot and Blood Craze are the same talents in all three.
 
 | Talent | Row | Effect per rank | Max | The Hunter's twin |
@@ -907,20 +907,20 @@ Trap). Toughness, Fleet Foot and Blood Craze are the same talents in all three.
 | Netherwind Presence | 2 | +4% attack speed | 5 | Swift Shots |
 | Prismatic Cloak | 2 | +2% chance to dodge | 5 | Evasion |
 | Arcane Focus | 2 | Spells cost 1 less Mana | 3 | Focused Aim |
-| Improved Arcane Explosion | 3 | Arcane Explosion hits one more enemy | 3 | Improved Multi-Shot |
+| Improved Arcane Missiles | 3 | Arcane Missiles hits one more enemy | 3 | Improved Multi-Shot |
 | Improved Frostbolt | 3 | Frostbolt cooldown 8% shorter | 5 | Improved Concussive Shot |
 | Ice Shards | 4 | Crits deal +20% more | 5 | Mortal Shots |
 | Frostbite | 4 | Frost Nova freezes what it catches for 0.5 s | 3 | Entrapment |
-| Hot Streak | 4 | Pyroblast deals +15% more | 3 | Improved Rapid Fire |
+| Fingers of Frost | 4 | Ice Lance deals +15% more | 3 | Improved Rapid Fire |
 | Arcane Power | 5 | +5% damage while at half Mana or more | 3 | Hunter's Fury |
 | Ice Barrier | 5 | Frost Nova heals 5% of max health | 3 | Frost Ward |
 | Piercing Ice | 5 | Frostbolt deals +12% more | 5 | Concussive Force |
 | Fire Power | 6 | +4% damage | 5 | Marksman |
 | Arcane Fortitude | 6 | +10 max health, +1% chance to dodge | 5 | Survivalist |
-| Combustion | 6 | Pyroblast bursts on everything near the target, +10% damage | 3 | Barrage |
+| Shatter | 6 | Ice Lance bursts on everything near the target, +10% damage | 3 | Barrage |
 
-- **Ice Shards** needs all 5 ranks of Critical Mass, **Piercing Ice** all 5 of Improved Frostbolt. **Combustion:**
-  everything within 3.5 m of Pyroblast's target. **Frostbite** doesn't freeze a boss.
+- **Ice Shards** needs all 5 ranks of Critical Mass, **Piercing Ice** all 5 of Improved Frostbolt. **Shatter:**
+  everything within 3.5 m of Ice Lance's target. **Frostbite** doesn't freeze a boss.
 
 ## Gear
 The Warrior wears **plate**, the Hunter **leather** and the Mage **cloth**; each class can find the others' gear (a

@@ -9,7 +9,7 @@ import { bothHands } from './ik';
 import { heightAt, setTerrain } from './terrain';
 import type { Weapon } from '../engine/tuning';
 import type { ShrineKind } from '../engine/talents';
-import { ABILITIES, AWAKEN, ENEMIES, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS } from '../engine/tuning';
+import { AWAKEN, ENEMIES, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS } from '../engine/tuning';
 import { CELL, depthIn, dungeonAt, zone, type Cave, type DungeonKind } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
 import { QUESTS, con, type Con } from '../engine/talents';
@@ -51,14 +51,15 @@ const LEVEL_TAG = 0.75;
 /** The Mage's bolts, by the Archer move each spell works as (Shoot: none): glow, core and size. */
 const SPELL_LOOK: Partial<Record<NonNullable<Shot['ability']> | 'shoot', [number, number, number]>> = {
   shoot: [0x9a5aff, 0xf0e0ff, 0.6], // Shoot: an arcane bolt from her wand or staff
-  arcane: [0xff6a10, 0xfff0a0, 1.1], // Fireball
+  arcane: [0xff6a10, 0xfff0a0, 1.1], // Fire Blast
+  multishot: [0xb060ff, 0xf4e0ff, 0.7], // Arcane Missiles
   concussive: [0x40a8ff, 0xe8f8ff, 0.9], // Frostbolt
   sting: [0xff4a10, 0xffd080, 0.7], // Ignite
-  rapidfire: [0xff8a10, 0xffffc0, 1.6], // Pyroblast
-  killshot: [0xff2a10, 0xffe0a0, 1.2], // Fire Blast
+  rapidfire: [0x60c8ff, 0xf0ffff, 1.2], // Ice Lance
+  killshot: [0xff4a10, 0xffe0a0, 1.7], // Pyroblast
 };
-type Debuff = 'rend' | 'sunder' | 'sting' | 'mark' | 'ignite' | 'firevuln'; // (sting and mark: the Archer's; ignite and firevuln: the Mage's, their twins)
-const DEBUFFS: Debuff[] = ['rend', 'sunder', 'sting', 'mark', 'ignite', 'firevuln'];
+type Debuff = 'rend' | 'sunder' | 'sting' | 'mark' | 'ignite' | 'weakness'; // (sting and mark: the Archer's; ignite and weakness: the Mage's, their twins)
+const DEBUFFS: Debuff[] = ['rend', 'sunder', 'sting', 'mark', 'ignite', 'weakness'];
 /** How far over the warrior's feet his health and rage bars sit (m). */
 const VITALS_HEIGHT = 2.25;
 const GUIDE = { side: 26, top: 110, bottom: 300 };
@@ -808,8 +809,8 @@ export class View {
       v.bar.visible = e.state !== 'dead' && e.state !== 'lying';
       v.barFill.scale.x = Math.max(0.001, e.hp / e.maxHp);
       // Debuffs on: added to the end of the row as they go on, dropped as they wear off.
-      const mage = this.cls === 'mage'; // (her Ignite and Fire Vulnerability: the Archer's Poison Sting and Hunter's Mark, in her icons)
-      for (const [id, on] of [['rend', e.bleed > 0 && !e.poison], ['sunder', e.sunderT > 0], [mage ? 'ignite' : 'sting', e.bleed > 0 && !!e.poison], [mage ? 'firevuln' : 'mark', (e.markT ?? 0) > 0]] as [Debuff, boolean][]) {
+      const mage = this.cls === 'mage'; // (her Ignite and Magic Weakness: the Archer's Poison Sting and Hunter's Mark, in her icons)
+      for (const [id, on] of [['rend', e.bleed > 0 && !e.poison], ['sunder', e.sunderT > 0], [mage ? 'ignite' : 'sting', e.bleed > 0 && !!e.poison], [mage ? 'weakness' : 'mark', (e.markT ?? 0) > 0]] as [Debuff, boolean][]) {
         const k = v.order.indexOf(id);
         if (on && k < 0) v.order.push(id); else if (!on && k >= 0) v.order.splice(k, 1);
       }
@@ -1108,7 +1109,7 @@ export class View {
           if (v) v.flashT = 0.06;
           break;
         }
-        case 'overpowerReady': this.fx.text(at(p.pos.x, p.pos.z, 0.4), this.cls === 'archer' ? 'Rapid Fire!' : this.cls === 'mage' ? 'Hot Streak!' : 'Overpower!', 'parry'); buzz(10); break;
+        case 'overpowerReady': this.fx.text(at(p.pos.x, p.pos.z, 0.4), this.cls === 'archer' ? 'Rapid Fire!' : this.cls === 'mage' ? 'Fingers of Frost!' : 'Overpower!', 'parry'); buzz(10); break;
         case 'daze': { const v = this.enemies.get(e.id); this.fx.text(at(e.pos.x, e.pos.z, 0.3), this.cls === 'mage' ? 'Chilled' : 'Dazed', 'parry'); if (v) v.flashT = 0.06; break; }
         case 'trap': // Frost Trap springs: a cold ring out to its reach and a flurry of frost
           sfx.blocked(); buzz(20); this.trapMesh.visible = false;
@@ -1117,8 +1118,8 @@ export class View {
           break;
         case 'ability': if (e.id === 'heroic' || e.id === 'cleave') sfx.equip(); break;
         case 'shock': {
-          // (the Mage's: Arcane Explosion round her in violet, Combustion's burst in fire)
-          const c = this.cls !== 'mage' ? 0xffe0a0 : e.radius === ABILITIES.explosion.radius ? 0xc890ff : 0xff8a30;
+          // (the Mage's: Shatter's burst in frost)
+          const c = this.cls !== 'mage' ? 0xffe0a0 : 0x9ae4ff;
           sfx.blast(); buzz(35); this.fx.kick(0.5);
           this.fx.ring(at(e.pos.x, e.pos.z), e.radius, c, 0.5, 0.35);
           this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.4), new THREE.Vector3(0, 0.8, 0), 18, c);
