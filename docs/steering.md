@@ -735,7 +735,7 @@
 - Paint on baked masks + Voronoi spots + AO: `makrura` (Reefclaw Pincher, red-orange), `makrurabrute` (Reefclaw
   Shellback, maroon), variants a (Drysnap green-orange) and b (sea blue) on the models
   branch, unwired. About 11k / 13.4k triangles, one 512 atlas each.
-- Types `makrura` and `makrurabrute` in the pirate cove (every tier), HEIGHT 2.0 / 2.35; attack Dualwield Chop (both
+- Types `makrura` and `makrurabrute` in the pirate cove (every tier), HEIGHT 1.5 / 2.35 (Steve 2026-12-15: the Pincher smaller); attack Dualwield Chop (both
   claws). Brief and census (27 wiki images): `mobs/makrura/reference-brief.md` on the models branch.
 
 ## Yetis (2026-12-14)
@@ -922,7 +922,8 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   and a great upswept mane grown from metaball `lock`s (worg.py's method) then remeshed, smoothed and decimated, rigid
   on `head`. ground_head last. Eyes, gem and the wailer's hem on `_glow` materials; the body material is `<key>_ghost`,
   which makeFigure (src/ui/models.ts) draws at 0.82 opacity.
-- Types `banshee` (Mournveil Wailer, two-claw rake) and `bansheecaster` (Mournveil Shrieker, 'shadow' shots), 2.3 m
+- Type `banshee` (Mournveil Banshee, two-claw rake; Steve 2026-12-15: one form only, melee, light style; the script's
+  `shrieker` role still builds the old caster but it isn't in the game), 2.3 m
   with the mane, in CHARACTERS. A choir in every haunted tier. Quests `veils` and `chiefBanshees`. ~9.7k / 10.9k tris.
 - Brief and census: `mobs/banshee/reference-brief.md` on the models branch; sheets and renders in project files `banshee/`.
 
@@ -956,7 +957,7 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   a separate jaw, eye balls cast onto the skin, butterfly wings as thick fans (par a = radius, b = angle) painted with the
   pattern in numpy. Four palettes on one layout: faerie (darter), faerie-weaver (the spellweaver's TINT), variant-a (nether),
   variant-b (deviate). Sources, renders and the brief on the models branch under mobs/faerie.
-- Types `faerie` (Glimmerwing Darter, Bite) and `faerieweaver` (Glimmerwing Spellweaver, Cast clip, moonfire shot), both PASSIVE until hit (Steve 2026-12-15). HEIGHT 1.25
+- Type `faerie` (Glimmerwing Darter, Bite) only (Steve 2026-12-15: one form, the lighter; the Spellweaver TINT and type removed, the Cast clip and faerie-weaver palette kept in the script), PASSIVE until hit (Steve 2026-12-15). HEIGHT 1.25
   and 1.6 (Steve 2026-12-15: smaller, more delicate wings, 0.0045 thick), both including the hover gap (LIFT 0.55 in every clip).
 
 ## Thunder lizards (2026-12-14)

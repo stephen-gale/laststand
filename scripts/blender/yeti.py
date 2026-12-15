@@ -203,9 +203,15 @@ def dark_body(co):  # the face's darker blue: on the hands and feet too (the che
 def skin_head(co):
     f = (co - HC).dot(F); u = (co - HC).dot(UP); x = abs((co - HC).dot(X))
     return 1.0 - 0.6 * ss(-0.02, -0.1, f) * ss(0.0, 0.08, u)   # bare blue all over (as Classic's), a little fur on the back of the crown
+def shade_head(co):  # 1 + the painted shadow round the eyes and under the brow (carried above 1 in the mask's dark channel)
+    f = (co - HC).dot(F); u = (co - HC).dot(UP); x = abs((co - HC).dot(X))
+    d = math.sqrt(((x - 0.038) / 0.058) ** 2 + ((u - 0.03) / 0.05) ** 2)
+    eyes = 1 - ss(0.5, 1.0, d)
+    band = ss(-0.014, 0.004, u) * (1 - ss(0.062, 0.082, u)) * (1 - ss(0.085, 0.105, x)) * ss(0.0, 0.04, f)   # up the brow's underside and lower face
+    return 1.0 + max(eyes, band * 0.8)
 def set_attr(o, name, fn):
     a = o.data.attributes.new(name, 'FLOAT', 'POINT'); a.data.foreach_set('value', [float(fn(v.co)) for v in o.data.vertices])
-set_attr(body, 'skin', skin_body); set_attr(body, 'dark', dark_body); set_attr(tuft, 'dark', lambda co: 0.0); set_attr(tuft, 'skin', lambda co: 0.0); set_attr(head, 'skin', skin_head); set_attr(jaw, 'skin', lambda co: 1.0)
+set_attr(body, 'skin', skin_body); set_attr(body, 'dark', dark_body); set_attr(tuft, 'dark', lambda co: 0.0); set_attr(tuft, 'skin', lambda co: 0.0); set_attr(head, 'skin', skin_head); set_attr(head, 'dark', shade_head); set_attr(jaw, 'skin', lambda co: 1.0)
 
 for o in bpy.data.objects: o.select_set(o in (body, tuft))
 bpy.context.view_layer.objects.active = body; bpy.ops.object.join()
@@ -472,6 +478,7 @@ scene.cycles.samples = 48
 bpy.ops.object.bake(type='AO')
 def px(k): return np.array(imgs[k].pixels[:], dtype=np.float32).reshape(RES, RES, 4)
 M, D, AO = px('mask'), px('detail'), px('ao')[..., 0]
+print('MASK max dark+shade', float(M[..., 2].max()))
 def box(x, r=3):
     k = np.ones(2 * r + 1, np.float32) / (2 * r + 1)
     x = np.apply_along_axis(lambda c: np.convolve(c, k, 'same'), 0, x)
@@ -493,7 +500,7 @@ PAL = {
     'yeti-variant-b': dict(fur=rgb(96, 140, 66), dark=rgb(40, 66, 30), frost=rgb(150, 190, 104), skin=rgb(52, 84, 46), skin_d=rgb(24, 40, 22),
                            skin_l=rgb(92, 140, 70), face=rgb(40, 66, 36), face_l=rgb(76, 112, 60), horn=rgb(120, 96, 66), horn_d=rgb(48, 36, 26)),
 }
-COMMON = dict(claw=rgb(40, 40, 52), claw_l=rgb(196, 170, 120), tooth=rgb(236, 218, 160), tooth_d=rgb(170, 140, 84), gum=rgb(124, 46, 30),
+COMMON = dict(shadow=rgb(10, 13, 28), claw=rgb(40, 40, 52), claw_l=rgb(196, 170, 120), tooth=rgb(236, 218, 160), tooth_d=rgb(170, 140, 84), gum=rgb(124, 46, 30),
               eye=rgb(214, 232, 72), glint=rgb(255, 255, 255), nail=rgb(214, 192, 150), nail_d=rgb(110, 90, 66))
 def paint(P):
     P = {**COMMON, **P}
@@ -507,6 +514,7 @@ def paint(P):
     fc = mix(P['face'], P['face_l'], np.clip(up_ * 0.8, 0, 1) * 0.7)   # face, hands, feet: darker, lit on the brow and snout
     fc = mix(fc, P['skin_d'], np.clip(-up_, 0, 1) * 0.45)
     sk = mix(sk, fc, np.clip(grad, 0, 1))
+    sk = mix(sk, P['shadow'], np.clip(grad - 1, 0, 1) * 0.95)   # the brow's shadow over the eyes
     # Fur thins into the skin along strokes, so the edge reads as hair, not as a seam.
     edge = np.clip(skin * 1.4 - 0.2 + st * 0.35 * (1 - skin), 0, 1)
     body = mix(fur, sk, edge)
