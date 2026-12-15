@@ -927,18 +927,17 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   with the mane, in CHARACTERS. A choir in every haunted tier. Quests `veils` and `chiefBanshees`. ~9.7k / 10.9k tris.
 - Brief and census: `mobs/banshee/reference-brief.md` on the models branch; sheets and renders in project files `banshee/`.
 
-## Starfallen ghosts (Moonwood's Highborne apparitions, 2026-12-15)
+## Starfallen Apparition (Moonwood's Highborne ghost of light, 2026-12-15)
 
-- `scripts/blender/apparition.py <KayKit Adventurers> <out> apparition|spectre`: KayKit's hooded Rogue, legs and cape set
-  aside, slim_body, then a baked pose (troll.py's `apply_pose`): the hips lifted 0.5 m (the clips key every bone relative
-  to its rest, so they play on the new rest), the spine drawn out 1.14, the head 0.74, the arms stretched. The body cut
-  at the waist and a lofted tail of mist runs to the ground, three glowing bands at its narrowest, wisps flaring at the
-  foot; robe shreds, ragged sleeves, long claws, a peaked hood. No face: the head's skin, brow and eye faces are cut
-  away and a dark bowl fills the hood with two glowing slit eyes, so no ground_head (and not in CHARACTERS).
-- Types `apparition` (Starfallen Apparition, two-claw rake) and `spectre` (Starfallen Spectre, 'shadow' shots), 2.5 m,
-  separate GLBs (each its own atlas and glow colour). Material `<key>_ghost` (0.82 opacity), glows `_glow`. Moonwood
-  hauntings in every tier. Quests `starfallen`, `chiefStarfallen`. ~4.8k tris each.
-- Brief and census: `mobs/apparition/reference-brief.md` on the models branch; renders in project files `apparition/`.
+- `scripts/blender/apparition.py <KayKit Adventurers> <out>`: KayKit's hooded Rogue's rig only (all her meshes set
+  aside). A baked pose first (troll.py's way): hips lifted 0.5 m, spine 1.18, arms 1.2/1.35 (the clips key every bone
+  relative to its rest, so they play on it). Then one body of light from metaballs (trunk chain to a thin tail, mantle,
+  arm chains, peaked cowl), remeshed, smoothed, decimated, UV'd by height round the vertical, weighted to its two
+  nearest bones. Void (opaque) + glowing slit eyes in the cowl, three glow bands, wisps, waist and forearm streamers,
+  talons. Steve had the first, robed version redone the same day ("less like a humanoid ghost and more like energy").
+- Material `apparition_energy_lit`: makeFigure draws `_energy_lit` self-lit (the `_lit` rule) at 0.85 opacity
+  (additive vanished on Moonwood's dark ground). Type `apparition`, 2.5 m, not in CHARACTERS; Moonwood hauntings every tier;
+  quests `starfallen`, `chiefStarfallen`. ~3.8k tris. Brief: `mobs/apparition/reference-brief.md` on the models branch.
 
 ## Goblin shredders (2026-12-14)
 - `scripts/blender/shredder.py <KayKit Adventurers dir> <out>` builds the Timbergrinder Shredder: the Barbarian's rig and
