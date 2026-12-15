@@ -940,7 +940,7 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   arm chains, peaked cowl), remeshed, smoothed, decimated, UV'd by height round the vertical, weighted to its two
   nearest bones. Glowing slit eyes on the cowl (no face: Steve had the dark void removed), spiral streaks in the
   atlas, `ribbon()` strips winding round the trunk (three, following its radius) and each forearm, three glow bands,
-  wisps, waist and forearm streamers, talons. Kept a hooded figure so it doesn't read as an elemental (Steve). Steve had the first, robed version redone the same day ("less like a humanoid ghost and more like energy").
+  a tail curling up behind like smoke (the ring of wisp spikes read as a star: Steve), waist and forearm streamers, talons. Kept a hooded figure so it doesn't read as an elemental (Steve). Steve had the first, robed version redone the same day ("less like a humanoid ghost and more like energy").
 - Material `apparition_energy_lit`: makeFigure draws `_energy_lit` self-lit (the `_lit` rule) at 0.85 opacity
   (additive vanished on Moonwood's dark ground). Type `apparition`, 2.5 m, not in CHARACTERS; Moonwood hauntings every tier;
   quests `starfallen`, `chiefStarfallen`. ~3.8k tris. Brief: `mobs/apparition/reference-brief.md` on the models branch.

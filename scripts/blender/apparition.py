@@ -3,8 +3,8 @@
 # Adventurers' animations; none of her meshes is kept (Steve, 2026-12-15: "less like a humanoid ghost and more like
 # energy"). The rig is drawn out tall first (the hips lifted, the spine and arms lengthened, baked into the rest pose as
 # the troll's), then one smooth body of light is grown round it from metaballs: a peaked cowl, a chest of light drawn
-# in at the waist and running down into a tail that narrows to three glowing bands and flares out over the ground in
-# wisps, long thin arms of light ending in long talons, streamers trailing from the forearms and the waist, ribbons of
+# in at the waist and running down into a tail that narrows to three glowing bands and sweeps back over the ground, curling up to a
+# point, long thin arms of light ending in long talons, streamers trailing from the forearms and the waist, ribbons of
 # light winding round the body and the forearms, the light streaked in spirals (Steve: "more swirly, but not like an
 # elemental": still a hooded figure). No face: two eyes glow out of the cowl's light. The body's material is `apparition_energy_lit`: the game draws it
 # self-lit and a little see-through (src/ui/models.ts).
@@ -125,8 +125,12 @@ def chain(pts, radii, n=8, sx=1.0, sy=1.0):
     blob(pts[-1], radii[-1], sx, sy, 1)
 # the trunk: chest down to the waist and the tail, leaning back a little as it goes down
 trunk = [V(0, 0.0, CHEST.z + 0.16), V(0, 0.0, CHEST.z - 0.05), V(0, 0.02, HIPS.z + 0.05), V(0, 0.05, HIPS.z - 0.3),
-         V(0, 0.08, 0.62), V(0, 0.08, 0.36), V(0, 0.07, 0.2)]
+         V(0, 0.08, 0.62), V(0, 0.08, 0.36), V(0, 0.08, 0.2)]
 chain(trunk, [0.2, 0.19, 0.13, 0.1, 0.075, 0.06, 0.05], n=7, sx=1.1, sy=0.85)
+# the foot: no legs and no spikes (Steve: the flare of wisps "looks like a star"), the tail sweeping back low over the
+# ground and curling up to a fine point, like a wisp of smoke
+chain([V(0, 0.08, 0.2), V(0, 0.16, 0.1), V(0, 0.3, 0.07), V(0, 0.44, 0.1), V(0, 0.54, 0.18), V(0, 0.56, 0.27)],
+      [0.05, 0.045, 0.038, 0.028, 0.018, 0.008], n=6)
 # shoulders: a mantle swept back over them, the cowl's drape
 blob(V(0, 0.06, CHEST.z + 0.22), 0.22, 1.45, 0.9, 0.5)
 for s in (-1, 1):
@@ -195,16 +199,12 @@ for z, r in ((0.42, 0.085), (0.34, 0.075), (0.26, 0.066)):
     tube(bd, (3, 7), ring, [0.022] * 15, {'hips': 1.0}, sides=5)
 smooth(bd.build())
 
-# ---- Wisps: flaring out over the ground at the tail's foot; streaming down from the waist and the forearms ----
+# ---- Wisps: streaming down from the waist and the forearms ----
 wp = Part(f'{P}_Wisps', rig, energy)
-for k in range(8):
-    a = 2 * math.pi * (k + 0.3) / 8; rad = V(math.cos(a), math.sin(a), 0)
-    blade(wp, S_TRAIL, tuple(V(0, 0.07, 0.2) + rad * 0.04), rad + V(0, 0, -0.45), V(0, 0, 1).cross(rad), 0.5, 0.13, t=0.025,
-          bones={'hips': 1.0}, bend=V(0, 0, 0.14), profile=(0.6, 1.0, 0.8, 0.45, 0.0))
 for i in range(7):
     a = 2 * math.pi * (i + 0.5) / 7; rad = V(math.sin(a), -math.cos(a) * 0.8, 0)
     blade(wp, S_TRAIL, tuple(V(0, 0.03, HIPS.z + 0.02) + rad * 0.14), V(rad.x * 0.25, rad.y * 0.25 + 0.1, -1), rad.cross(V(0, 0, 1)),
-          0.75 + 0.15 * (i % 3) / 2, 0.11, t=0.022, bones={'hips': 1.0}, bend=rad * 0.12, profile=(1.0, 0.85, 0.6, 0.35, 0.0))
+          0.45 + 0.12 * (i % 3) / 2, 0.11, t=0.022, bones={'hips': 1.0}, bend=rad * 0.12, profile=(1.0, 0.85, 0.6, 0.35, 0.0))
 smooth(wp.build())
 sw = Part(f'{P}_Streamers_L', rig, energy)
 for j, f in enumerate((0.35, 0.6, 0.85)):
