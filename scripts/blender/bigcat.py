@@ -111,26 +111,29 @@ if up.z < 0: up = -up
 HK = 1.15  # the head's scale
 def hp(f, x, u): return H + (HF * f + V((x, 0, 0)) + up * u) * HK
 HQ = along(HF)
-blob(mb, hp(0.08, 0, 0.02), 0.3 * HK, 1.12, 1.1, 0.86, rot=HQ)  # skull
-blob(mb, hp(0.3, 0, 0.12), 0.17 * HK, 1.55, 0.9, 0.6, rot=HQ)  # brow, low over the eyes
+# (Steve: the first head read as a kitty: a round dome, a short snout and big upright ears. Now a long flat wedge as
+# the old world's tigers: the skull low and flat, the bridge running straight on to the nose, small ears set back
+# on the sides, the jaw nearly shut under the fangs.)
+blob(mb, hp(0.06, 0, -0.01), 0.28 * HK, 1.12, 1.25, 0.78, rot=HQ)  # skull, low and flat
+blob(mb, hp(0.28, 0, 0.09), 0.16 * HK, 1.6, 1.0, 0.55, rot=HQ)  # brow, low over the eyes
 for s in (1, -1):
-    blob(mb, hp(0.12, 0.22 * s, -0.1), 0.17 * HK, 1.35, 0.95, 1.05, rot=HQ)  # cheek ruffs
-    blob(mb, hp(0.02, 0.33 * s, -0.19), 0.09 * HK, 1.45, 0.75, 0.75, rot=HQ @ Quaternion((0, 1, 0), math.radians(-25 * s)))  # their points
-    blob(mb, hp(0.43, 0.105 * s, -0.08), 0.135 * HK, 1.0, 1.2, 0.95, rot=HQ)  # whisker pads
-    blob(mb, hp(0.305, 0.112 * s, 0.14), 0.085 * HK, 1.5, 0.85, 0.55, rot=HQ @ Quaternion((0, 1, 0), math.radians(26 * s)))  # a scowling brow over each eye
-    blob(mb, hp(-0.03, 0.2 * s, 0.32), 0.125 * HK, 0.95, 0.42, 1.2, rot=HQ @ Quaternion((0, 1, 0), math.radians(-28 * s)))  # ears
-blob(mb, hp(0.38, 0, 0.04), 0.12 * HK, 0.9, 1.6, 0.8, rot=HQ)  # the bridge of the nose
-blob(mb, hp(0.53, 0, 0.0), 0.075 * HK, 1.25, 0.9, 0.7, rot=HQ)  # nose tip
+    blob(mb, hp(0.1, 0.22 * s, -0.11), 0.16 * HK, 1.35, 1.0, 1.0, rot=HQ)  # cheek ruffs
+    blob(mb, hp(0.0, 0.32 * s, -0.19), 0.085 * HK, 1.5, 0.75, 0.7, rot=HQ @ Quaternion((0, 1, 0), math.radians(-25 * s)))  # their points
+    blob(mb, hp(0.46, 0.1 * s, -0.09), 0.125 * HK, 1.05, 1.3, 1.0, rot=HQ)  # whisker pads, long
+    blob(mb, hp(0.29, 0.108 * s, 0.115), 0.08 * HK, 1.5, 0.9, 0.5, rot=HQ @ Quaternion((0, 1, 0), math.radians(28 * s)))  # a scowling brow over each eye
+    blob(mb, hp(-0.07, 0.22 * s, 0.24), 0.085 * HK, 0.8, 0.45, 1.3, rot=HQ @ Quaternion((0, 1, 0), math.radians(-42 * s)) @ Quaternion((1, 0, 0), math.radians(-25)))  # ears: small, pointed, laid back
+blob(mb, hp(0.42, 0, 0.0), 0.125 * HK, 1.05, 2.0, 0.68, rot=HQ)  # the bridge, straight on to the nose
+blob(mb, hp(0.58, 0, -0.04), 0.08 * HK, 1.45, 0.9, 0.8, rot=HQ)  # nose tip
 jb, jbo = family('CatJaw', 0.03)
-JAW_OPEN = math.radians(18)
-hinge = hp(0.08, 0, -0.17)
+JAW_OPEN = math.radians(7)
+hinge = hp(0.08, 0, -0.18)
 jd = Matrix.Rotation(-JAW_OPEN, 3, 'X') @ HF  # (rotated down)
 if jd.z > HF.z: jd = Matrix.Rotation(JAW_OPEN, 3, 'X') @ HF
-blob(jb, hinge + jd * 0.24 * HK, 0.1 * HK, 1.25, 2.0, 0.6, rot=along(jd))
-blob(jb, hinge + (jd * 0.36 - up * 0.02) * HK, 0.075 * HK, 1.0, 1.0, 0.8, rot=along(jd))  # the chin
+blob(jb, hinge + jd * 0.27 * HK, 0.095 * HK, 1.2, 2.2, 0.55, rot=along(jd))
+blob(jb, hinge + (jd * 0.43 - up * 0.02) * HK, 0.065 * HK, 1.0, 1.0, 0.75, rot=along(jd))  # the chin
 mi, mio = family('CatMouth', 0.03)
 md = (HF + jd).normalized()
-blob(mi, hinge + md * 0.27 * HK, 0.1 * HK, 1.0, 1.8, 0.7, rot=along(md))
+blob(mi, hinge + md * 0.3 * HK, 0.08 * HK, 1.0, 2.0, 0.55, rot=along(md))
 bpy.context.view_layer.update()
 
 def to_mesh(o, name):
@@ -259,32 +262,32 @@ for (y, s, L) in ((-1.12, 1, 0.26), (-1.12, -1, 0.26), (0.84, 1, 0.18), (0.84, -
         hit, n, fi = h
         bits.spike(hit + Vector((0, 0.04, 0.0)), Vector((0, -1, -0.55)), L * (1 - abs(k - 1.5) * 0.12), 0.042, 0.036, X, CLAW, face_weights(fi, hit), bendk=1.1, sides=5)
 # The nose: a broad pad on the muzzle's tip.
-tip = cast(hp(1.2, 0, 0.02), -HF)
+tip = cast(hp(1.2, 0, -0.03), -HF)
 if tip:
     st = len(bits.verts); nc = tip[0] - HF * 0.025 + up * 0.02
-    bits.ball(nc, 0.056 * HK, NOSE, HEADW, sq=(1.5, 0.75, 0.55))
+    bits.ball(nc, 0.044 * HK, NOSE, HEADW, sq=(1.45, 0.75, 0.6))
     for vi in range(st, len(bits.verts)): bits.g[vi] = max(0.0, (bits.verts[vi] - nc).normalized().dot((HF + up * 0.6).normalized()))
 # Eyes: almond-shaped and green under the heavy brow (painted with a dark pupil facing out).
 EYES = []
 for s in (1, -1):
     d = (HF * 0.85 + X * s * 0.55).normalized()
-    h = cast(hp(0.28, 0.118 * s, 0.085) + d, -d)
+    h = cast(hp(0.27, 0.112 * s, 0.06) + d, -d)
     if h:
         c = h[0] - h[1] * 0.018
         st = len(bits.verts)
-        bits.ball(c, 0.056 * HK, EYE, HEADW, sq=(1.3, 0.9, 0.42), seg=12, ring=7)
+        bits.ball(c, 0.046 * HK, EYE, HEADW, sq=(1.3, 0.9, 0.36), seg=12, ring=7)
         tilt = Quaternion(HF, math.radians(22 * s))  # slanted, the inner corner low: a scowl
         for vi in range(st, len(bits.verts)): bits.verts[vi] = c + tilt @ (bits.verts[vi] - c)
         for vi in range(st, len(bits.verts)): bits.g[vi] = max(0.0, (bits.verts[vi] - c).normalized().dot(h[1]))
         EYES.append(c)
 # Sabre fangs: long and pale, hanging from the corners of the upper lip well below the chin, curving a little back.
 for s in (1, -1):
-    h = cast(hp(0.4, 0.125 * s, -0.5), up)
+    h = cast(hp(0.44, 0.115 * s, -0.5), up)
     if h:
         st = len(bits.verts)
-        bits.spike(h[0] + up * 0.03, -up + HF * 0.22, 0.4 * HK, 0.05, 0.042, HF, TOOTH, HEADW, bend=-HF, bendk=0.35, sides=6)
+        bits.spike(h[0] + up * 0.03, -up + HF * 0.25, 0.44 * HK, 0.04, 0.034, HF, TOOTH, HEADW, bend=-HF, bendk=0.35, sides=6)
         for vi in range(st, len(bits.verts)): bits.g[vi] = (bits.verts[vi] - h[0]).length / (0.4 * HK)
-    h = cast(hp(0.47, 0.035 * s, -0.5), up)  # and two little incisors between them
+    h = cast(hp(0.52, 0.035 * s, -0.5), up)  # and two little incisors between them
     if h: bits.spike(h[0] + up * 0.02, -up + HF * 0.1, 0.05, 0.016, 0.016, HF, TOOTH, HEADW, sides=5)
 bo = bits.build()
 for p in bo.data.polygons: p.use_smooth = True
@@ -389,8 +392,8 @@ dH = P - np.array(H, np.float32)
 f = (dH @ np.array(HF, np.float32)) / HK; hx = x / HK; hu = (dH @ np.array(up, np.float32)) / HK
 nf = NR @ np.array(HF, np.float32)
 # The ears, found by where they stand (the ear bones' weights spread over the crown).
-EARC = [np.array(hp(-0.03, 0.2 * s, 0.34), np.float32) for s in (1, -1)]
-ear = head * np.maximum(*[1 - sstep(0.1 * HK, 0.15 * HK, np.sqrt(((P - c) ** 2).sum(-1))) for c in EARC]) * sstep(0.2, 0.26, hu)
+EARC = [np.array(hp(-0.07, 0.22 * s, 0.26), np.float32) for s in (1, -1)]
+ear = head * np.maximum(*[1 - sstep(0.1 * HK, 0.15 * HK, np.sqrt(((P - c) ** 2).sum(-1))) for c in EARC]) * sstep(0.14, 0.2, hu)
 def hashk(k): return np.modf(np.sin(k * 12.9898) * 43758.5453)[0] % 1.0
 def bands(phase, width, soft=0.05):
     """1 inside a stripe: bands one unit apart, `width` wide (0..1), with soft edges."""
@@ -409,8 +412,10 @@ legs = bands(z * 5.0 + 0.25 * np.sin(y * 9), 0.32) * outer * sstep(0.45, 0.65, z
 # Tail: rings all round, the tip black.
 tl = bands(y * 5.2 + 0.1 * np.sin(z * 9), 0.48) + sstep(2.2, 2.3, y)
 # Head: thin stripes up the forehead, arcs back across the cheeks, a dark line back from each eye.
-fore = bands(hx * 13 + 0.5, 0.3) * sstep(0.12, 0.2, hu) * sstep(0.34, 0.24, f) * sstep(0.2, 0.12, np.abs(hx))
-cheek = bands((hu * 1.0 - f * 0.45) * 10.0 + 0.2, 0.42) * sstep(0.15, 0.22, np.abs(hx)) * sstep(0.26, 0.12, f) * sstep(0.1, 0.0, hu)
+fore = bands(hx * 17 + 0.5 + 0.25 * np.sin(f * 14), 0.36) * sstep(0.05, 0.12, hu) * sstep(0.36, 0.26, f) * sstep(0.17, 0.13, np.abs(hx))  # thin stripes over the brow and crown
+fore = np.maximum(fore, bands(f * 11 + 0.2, 0.42) * sstep(0.15, 0.2, np.abs(hx)) * sstep(0.02, 0.08, hu) * sstep(0.2, 0.08, f))  # and round the sides of the head
+cheek = bands((hu * 1.0 - f * 0.4) * 13.0 + 0.2, 0.42) * sstep(0.13, 0.19, np.abs(hx)) * sstep(0.3, 0.16, f) * sstep(0.06, -0.02, hu)  # across the cheeks and ruffs
+lip = (1 - sstep(0.012, 0.024, np.abs(hu + 0.145 - (f - 0.3) * 0.12))) * sstep(0.2, 0.3, f) * sstep(0.18, 0.12, np.abs(hx))  # the dark line of the lips
 eyel = np.zeros_like(x)
 for k, c in enumerate(EYES):
     cl = np.array(c, np.float32); d = P - cl
@@ -420,12 +425,14 @@ for k, c in enumerate(EYES):
     back = -(d @ np.array(HF, np.float32))
     r = np.sqrt((d ** 2).sum(-1))
     lid = d @ upt
-    eyel = np.maximum(eyel, (1 - sstep(0.055 * HK, 0.075 * HK, r)) * sstep(0.0, 0.02, lid))  # the upper lid
+    eyel = np.maximum(eyel, 1 - sstep(0.055 * HK, 0.075 * HK, r))  # a dark rim all round
+    down = (d @ np.array(HF, np.float32)); side = np.abs(d[..., 0])
+    eyel = np.maximum(eyel, (1 - sstep(0.012, 0.024, np.abs(side - np.abs(cl[0]) + 0.03 + (lid + 0.0) * 0.1))) * sstep(0.0, -0.03, lid) * sstep(-0.16, -0.08, lid) * sstep(0.01, -0.02, down))  # a tear line down from the inner corner
     eyel = np.maximum(eyel, (1 - sstep(0.012, 0.022, np.abs(lid - 0.05 * HK))) * (1 - sstep(0.07 * HK, 0.1 * HK, r)))  # a dark brow line, sloping down to the nose
     lat = np.abs(d @ np.array(up, np.float32) + back * 0.25)
     lat = np.abs(d @ np.array(up, np.float32) - back * 0.35)
     eyel = np.maximum(eyel, (1 - sstep(0.015, 0.035, lat)) * sstep(0.0, 0.04, back) * sstep(0.26, 0.12, back))
-headst = np.maximum(np.maximum(fore, cheek), eyel)
+headst = np.maximum(np.maximum(np.maximum(fore, cheek), eyel), lip)
 stripe = trunk * (1 - leg) * (1 - head) * (1 - tail) + legs * leg * (1 - head) + tl * tail
 stripe = np.clip(stripe, 0, 1)
 facest = np.clip(headst * head * (1 - ear), 0, 1)  # (drawn over the white too)
@@ -434,8 +441,11 @@ facest = np.clip(headst * head * (1 - ear), 0, 1)  # (drawn over the white too)
 white = sstep(1.85, 2.25, theta) * (1 - head) * (1 - tail) * (1 - leg)
 white = np.maximum(white, sstep(0.25, -0.3, nz) * sstep(-0.95, -1.2, y) * (1 - head) * (1 - leg))  # the throat and chest
 white = np.maximum(white, leg * np.clip(sstep(0.0, -0.5, nx * np.sign(x)) + sstep(0.55, 0.3, z), 0, 1))
-white = np.maximum(white, head * sstep(0.33, 0.4, f) * sstep(0.04, -0.02, hu))  # the whisker pads
-white = np.maximum(white, head * sstep(-0.06, -0.14, hu) * sstep(0.1, 0.18, np.abs(hx)))  # the lower cheeks and ruffs
+white = np.maximum(white, head * sstep(0.36, 0.44, f) * sstep(-0.02, -0.07, hu))  # the whisker pads
+for c in EYES:  # a pale patch over each eye
+    spot = np.array(c, np.float32) + np.array(up, np.float32) * 0.075 * HK - np.array(HF, np.float32) * 0.015
+    white = np.maximum(white, head * (1 - sstep(0.025, 0.04, np.sqrt(((P - spot) ** 2).sum(-1)))) * 0.55)
+white = np.maximum(white, head * sstep(-0.08, -0.15, hu) * sstep(0.12, 0.2, np.abs(hx)))  # the lower cheeks and ruffs
 white = np.maximum(white, head * sstep(-0.17, -0.23, hu))  # under the chin
 white = np.maximum(white, ear * sstep(0.45, 0.7, nf) * np.maximum(*[1 - sstep(0.075 * HK, 0.115 * HK, np.sqrt(((P - c) ** 2).sum(-1))) for c in EARC]))
 white = np.clip(white, 0, 1)
@@ -445,7 +455,7 @@ def mix(a, b, t): return a * (1 - t[..., None]) + b * t[..., None]
 PALETTES = {
     # Stranglethorn tiger: deep red-orange on the back, warmer and paler down the flanks, black stripes, white undersides.
     'tiger': dict(back=rgb(196, 66, 10), coat=rgb(238, 112, 22), pale=rgb(248, 180, 96), white=rgb(250, 244, 232),
-                  stripe=rgb(22, 16, 14), stripes=1.0, stripe_on_white=0.55, eye=rgb(120, 230, 70), nose=rgb(236, 128, 132),
+                  stripe=rgb(22, 16, 14), stripes=1.0, stripe_on_white=0.55, eye=rgb(150, 210, 40), nose=rgb(176, 72, 76),
                   claw=rgb(46, 46, 54), claw_tip=rgb(208, 210, 220)),
     # Variant a, the white tiger (King Bangalash's kind): white with cool grey shading and black stripes.
     'tiger-variant-a': dict(back=rgb(196, 204, 214), coat=rgb(232, 236, 240), pale=rgb(246, 248, 250), white=rgb(252, 252, 252),
