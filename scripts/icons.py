@@ -14,7 +14,7 @@ ICONS = {
   'fervour': 'lorc/heartburn', 'rampage': 'delapouite/barbarian', 'reserves': 'lorc/fire-bottle', 'momentum': 'delapouite/charging-bull', 'riding': 'delapouite/cavalry', 'executioner': 'delapouite/executioner-hood', 'unbreakable': 'delapouite/heart-armor', 'juggernaut': 'darkzaitzev/ram',
   # Gear slots
   'weapon': 'lorc/broadsword', 'head': 'lorc/visored-helm', 'chest': 'lorc/breastplate', 'hands': 'delapouite/gauntlet', 'legs': 'delapouite/leg-armor', 'feet': 'lorc/boots',
-  'shoulders': 'skoll/pauldrons', 'shield': 'lorc/checked-shield', 'one_axe': 'lorc/stone-axe', 'two_axe': 'lorc/battle-axe', 'one_mace': 'delapouite/flanged-mace',
+  'shoulders': 'skoll/pauldrons', 'shield': 'lorc/checked-shield', 'one_axe': 'lorc/stone-axe', 'two_axe': 'lorc/battle-axe', 'one_mace': 'delapouite/flanged-mace', 'one_dagger': 'lorc/plain-dagger',
   'two_mace': 'lorc/spiked-mace', 'two_sword': 'lorc/relic-blade', 'two_spear': 'lorc/barbed-spear',
   # The Archer's: bows and crossbows, and leather
   'ranged_bow': 'lorc/pocket-bow', 'ranged_crossbow': 'carl-olsen/crossbow',

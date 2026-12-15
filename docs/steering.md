@@ -71,6 +71,9 @@
 - **Leather sets**: `scripts/blender/leather.py <mobs/rogue/rogue.glb> <out>`, the same way (shared builders in
   `scripts/blender/armourkit.py`), merged into rogue.glb as `leather<N>_<slot>` (mobs/leather/ on `models`). The code
   trappings are gone.
+- **Cloth sets**: `scripts/blender/cloth.py <mobs/mage/mage.glb> <out>` likewise (`cloth<N>_<slot>`, mobs/cloth/), and
+  run on each race's Mage (mobs/mage_<race>/ → mobs/cloth_<race>/, `setsDir` in build-models). Changing any set means
+  re-running it on the race bodies too.
 - **Removed** the visor and the hood going up and down with the town: helm and hood just stay on when worn.
 - **Renamed back to Last Stand**, and the repo moved to `laststand`.
 

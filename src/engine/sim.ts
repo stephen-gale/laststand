@@ -947,6 +947,7 @@ function chargeImpact(s: State, p: Player, ev: GameEvent[]) {
 
 /** The Rogue's combo points, up to COMBO.max (kept till Eviscerate spends them); at the full five, Eviscerate pops up. */
 function combo(s: State, n: number, ev: GameEvent[]) {
+  if (s.level < ABILITIES.eviscerate.level) return; // (none till Eviscerate is learned: nothing to spend them on)
   const p = s.player, was = p.combo ?? 0;
   p.combo = Math.min(COMBO.max, was + n);
   if (p.combo !== was) ev.push({ type: 'combo', points: p.combo });

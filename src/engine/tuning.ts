@@ -63,7 +63,7 @@ export const PARRY = { stagger: 0.5 };
 // global cooldown (GCD); Heroic Strike and Cleave replace your next main-hand swing instead. Every style and weapon
 // deals the same auto-attack damage over time (a test checks); they differ in how it comes.
 export type Style = 'shield' | 'two' | 'dual';
-export type Weapon = 'sword' | 'axe' | 'mace' | 'spear' | 'bow' | 'crossbow' | 'staff' | 'wand';
+export type Weapon = 'sword' | 'axe' | 'mace' | 'spear' | 'dagger' | 'bow' | 'crossbow' | 'staff' | 'wand';
 /** Auto attack by style: seconds between swings and damage per swing (level 1, a level-1 weapon). Dual wield swings
  *  both blades, the off hand for half (its timer half a swing behind). */
 export const AUTO: Record<Style, { speed: number; damage: number; off?: number }> = {
@@ -85,6 +85,7 @@ export const WEAPON_TYPES: Record<Weapon, { speed: number; crit: number; splash:
   axe: { speed: 1.1, crit: 0, splash: 1, stagger: 0, reach: 0 },
   mace: { speed: 1.2, crit: 0, splash: 0, stagger: 0.1, reach: 0 },
   spear: { speed: 1, crit: 0, splash: 0, stagger: 0, reach: 1.2 },
+  dagger: { speed: 0.75, crit: 0.03, splash: 0, stagger: 0, reach: 0 }, // (the Rogue's: quick, light stabs)
   // Ranged (the Archer's Auto Shot; `speed` as for swings: a crossbow's slower shots hit harder by as much)
   bow: { speed: 1, crit: 0, splash: 0, stagger: 0, reach: 0 },
   crossbow: { speed: 1.35, crit: 0.03, splash: 0, stagger: 0, reach: 0 },
@@ -171,15 +172,15 @@ export const ABILITIES = {
   icelance: { name: 'Ice Lance', level: 12, rage: 5 }, // as Rapid Fire: after a crit (WoW's Fingers of Frost)
   pyroblast: { name: 'Pyroblast', level: 18, rage: 15 }, // as Kill Shot: a target under 20% health
   // The Rogue's (Energy for rage; Classic WoW's rogue moves): each works as its Warrior twin (TWIN), with its numbers.
-  // Learned at their own levels: Eviscerate (the finisher) early, Garrote late.
+  // Learned at their twins' levels (Steve: Garrote in Rend's place at 6, Eviscerate in Execute's at 18).
   cheapshot: { name: 'Cheap Shot', level: 1, rage: -15 }, // as Charge: a dash from the shadows, a stun, Energy and two combo points
   sinister: { name: 'Sinister Strike', level: 2, rage: 15 }, // as Heroic Strike, and a combo point
   bladeflurry: { name: 'Blade Flurry', level: 4, rage: 20 }, // as Cleave
-  eviscerate: { name: 'Eviscerate', level: 6, rage: 15 }, // as Execute, but at five combo points (any target): spends them
+  eviscerate: { name: 'Eviscerate', level: 18, rage: 15 }, // as Execute, but at five combo points (any target): spends them
   expose: { name: 'Expose Armour', level: 8, rage: 0 }, // a passive, as Sunder Armour: Sinister Strike's target takes more
   riposte: { name: 'Riposte', level: 12, rage: 5 }, // as Overpower: after her target dodges or parries
   fanofknives: { name: 'Fan of Knives', level: 14, rage: 20 }, // as Thunder Clap: knives all round, slowing
-  garrote: { name: 'Garrote', level: 18, rage: 10 }, // as Rend: her target bleeds
+  garrote: { name: 'Garrote', level: 6, rage: 10 }, // as Rend: her target bleeds
 } as const;
 /** The Rogue's combo points: Sinister Strike gives one (when it lands), Cheap Shot two; Eviscerate needs `max` and
  *  spends them. They stay till spent (no time pressure). Out of a fight she's stealthed: camps notice her only this
