@@ -59,7 +59,9 @@ end-of-run screens have an opaque backdrop. Characters are less chunky than the 
 ## Feel
 - A swoosh trails every swing: a ribbon traced by the blade over the last 0.14 s, warm white with a faint ember-orange
   edge (hotter on the combo finisher and Overpower). Kept subtle because it's the basic attack.
-- Camera far back and high, so characters are small on screen as in Diablo Immortal.
+- The behind camera as WoW zoomed right out: about 25° down with a wide lens, so you see the ground ahead and the horizon;
+  it swings round quickly as you turn and settles behind the way you face once you stand still (the top-down view, far
+  back and high as Diablo Immortal, is in Settings).
 - Hit-stop: 50 ms on light hits, 90 on the combo finisher, 80 on charge, 140 on Overpower.
 - Enemy flash, sparks, damage numbers, camera shake (trauma²), Android vibration.
 - Fixed 60 Hz simulation with interpolated rendering, so movement stays smooth on 90/120 Hz screens.
@@ -108,6 +110,7 @@ Charge and Overpower are WoW's ability names; rename them if this follows the he
 ## Decisions
 | Date | Decision |
 |---|---|
+| 2026-12-15 | **The camera as WoW zoomed right out** (Steve: it was slow to swing round on its own and one-handed you had to look round by hand after stopping; he likes WoW zoomed out to the max): the behind camera is lower and wider (15 m back, 8.5 m up, about 25° down, a 56° lens, looking 4 m ahead of him, so the horizon shows; was 17 m back, 14 m up, about 40° down, a 44° lens), swings round about three times faster (a turn-about in about a second; a small dead zone, quick start), and half a second after he stops it eases round behind the way he faces (not if you've swiped it since he stopped). The stick still pushes relative to the view, its way held from when a push starts. |
 | 2026-12-15 | **Talents only at the class trainer** (Steve): the Character screen no longer shows them at all, and no red dot appears when a talent point is earned (the portrait's and the pause menu's red dots are for gear upgrades only). The trainer building's orange glow (and its map marker) stays. |
 | 2026-12-15 | **Ability icons show the symbol, not always the weapon** (Steve: the scorpion tail for Poison Sting and the vortex for Concussive Shot were clearer; no arrow in every icon, every class): the clearer old symbols are painted as reliefs (`glyph()` in `scripts/blender/ability_icons.py` raises the game-icons outline): Poison Sting a scorpion tail, Frost Trap a snowflake, Kill Shot a skull, Magic Weakness a cracked shield, Cheap Shot a fist, Garrote a bleeding wound; Concussive Shot a vortex alone, Arcane Shot an arcane star. Arcane Missiles shows its three bolts fanned out in an arc like Multi-Shot, each to its own mob (Steve). |
 | 2026-12-15 | **Painted ability icons** (Steve: an updated icon set; no free pack fits, so we paint our own, WoW-style): the Warrior's moves are painted in Blender from the game's own weapon models (`scripts/blender/ability_icons.py`), one per weapon type as before, each on a dark backdrop glowing in the move's colour, the steel worked (scratches, worn patches, soft dents; Steve asked for more texture), lit edges, hot slashes, and a Kuwahara filter over it so it reads as paint. Sunder Armour is a cracked shield. Then (Steve: "do the same for other classes") the Hunter's, Mage's and Rogue's moves, one icon a move (`PAINTED_ONE` in `src/ui/layout.ts`), in place of their glyphs: her arrows (flying up and to the left, as before) with twinkles, a vortex, poison drops, a reticle, a paw, ice; the Mage's fire, frost and arcane as painted flame, ice shards and violet bolts; the Rogue's daggers. |
