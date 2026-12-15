@@ -137,7 +137,7 @@ the band's bottom up to five above it.
   | Quillback Quills | collect | 10 barbed quills | the red canyons' quillbacks (tuskers and earthcallers) | 60% | 260 |
   | Living Stone | collect | 6 living stones | the cave's Cragfist Elementals | 60% | 260 |
   | Candle Stubs | collect | 10 candle stubs | the cave's kobolds (diggers and rockcallers) | 60% | 260 |
-  | Gloamfeather Plumes | collect | 8 Gloamfeather plumes | Moonwood's owls (owls and screechers) | 60% | 260 |
+  | Gloamfeather Plumes | collect | 8 Gloamfeather plumes | Moonwood's owls | 60% | 260 |
   | Glimmering Wingscales | collect | 8 glimmering wingscales | Moonwood's faerie dragons (darters and spellweavers) | 60% | 260 |
   | Starfallen Essence | collect | 8 Starfallen essences | Moonwood's Starfallen ghosts (apparitions and spectres) | 60% | 260 |
   | Moonkin Feathers | collect | 8 moonkin feathers | Moonwood's moonkin (thrashers and starcallers) | 60% | 260 |
@@ -210,7 +210,7 @@ the band's bottom up to five above it.
   | Beware the Skies | slay | slay 12 pterrordaxes | the jungle's Amberwing Pterrordaxes | every kill | 200 |
   | Clever Girls | slay | slay 12 velociraptors | the jungle's velociraptors | every kill | 200 |
   | Back to the Deep | slay | lay 10 drowned to rest | the pirate cove's drowned sailors and headless gunners | every kill | 200 |
-  | Hush the Night | slay | slay 10 owls | Moonwood's owls (owls and screechers) | every kill | 200 |
+  | Hush the Night | slay | slay 10 owls | Moonwood's owls | every kill | 200 |
   | Wings in the Moonlight | slay | slay 10 faerie dragons | Moonwood's faerie dragons (darters and spellweavers) | every kill | 200 |
   | The Restless Highborne | slay | slay 10 Starfallen ghosts | Moonwood's Starfallen ghosts | every kill | 200 |
   | Clear the Roosts | slay | slay 10 moonkin | Moonwood's moonkin | every kill | 200 |
@@ -342,7 +342,7 @@ the band's bottom up to five above it.
   have enough of a quest's mobs is judged from a layout of each from the town's seed (camps only, no scenery).
 - **The flight master**: one in your city, where you start (a gold **wing** over his head, a flag of the town's
   colour behind him; the wing on the maps too), and one in each wild zone's **settlement**, where you land. **Tap him** within 5 m: a list of
-  the city (with its name) and every zone out in the wild but the one you're in (by kind), two buttons to a row, centred, so all fit; the quest zone (and the city, with a
+  the city (with its name) and every zone out in the wild but the one you're in (by kind), two buttons to a row, centred, so all fit, but the quest zone on top, a full-width button of its own; it (and the city, with a
   talent point to spend) come first, edged and lit gold, "Quests" (or "Talents") under their name. Pick one: a short fade while it's laid out, and you land beside its flight master, its camps asleep. Loot lying
   about comes with you; whatever was fighting you, and a boss, stay behind. Each zone's shrines are fresh each visit.
 - **The Hearthstone** brings you back to the last flight master flown to (the zone changes if you've flown on since).
@@ -590,7 +590,7 @@ the band's bottom up to five above it.
   two thrashers at first, then a starcaller among them, up to three thrashers and two starcallers further in. Its boss is **the Night Warden**, the sentinels' captain
   (for now the sentinel drawn 3.8 m tall), two sentinels rising with her. Its music is the haunted woods' for now.
   **Duskplume hippogryphs** (2026-12-14) in flocks, two at first, up to four further in. **Gloamfeather owls** (2026-12-14)
-  in parliaments: two at first, three later, a screecher among them from the third tier on, and pairs of screechers further in.
+  in parliaments: two at first, three later, four and a pair further in (one snowy type since 2026-12-15).
   **Glimmerwing faerie dragons** (2026-12-14) in flights: two darters at first, a spellweaver among them from the second tier on,
   up to two spellweavers further in. **Starfallen ghosts** (2026-12-15) haunt it, hooded Highborne apparitions: two at first, a spectre
   among them from the second tier on, up to three apparitions and two spectres further in. Meant to hold the other Ashenvale folk later (nightsabers).
@@ -1209,8 +1209,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Shadowmaw Worg | 200 | 13 | 0.75 s | 4 | The haunted woods' worgs, in packs of two to four: a wolf grown huge, a great black mane, long legs, jaws agape, pale glowing eyes; quick, a lunging bite. Hitting it interrupts it |
 | Grimhowl Ripper | 190 | 14 | 0.8 s | 4 | The haunted woods' worgen: hunched blue-slate wolf-men with a pale crest, huge clawed hands and a gold loincloth, in bands of two to five; a two-claw rake. Hitting it interrupts it |
 | Grimhowl Nightcaller | 140 | 15 | 1 s | 4 | The Grimhowl's shadow-weavers: pale silver-furred, a tattered violet mantle, orbs of shadow in both hands; keeps about 9 m back and hurls bolts of shadow. Hitting it interrupts it |
-| Gloamfeather Owl | 150 | 13 | 0.8 s | 3 | Moonwood's owls, in parliaments: always on the wing, hovering upright on long barred grey-violet wings, a big round head with a pale face, two glowing yellow eyes, white brows sweeping up into ear tufts and a big blue-green hooked beak, pale streamers under the tail; it rears back, then swoops and rakes with its talons (1.7 m). Hitting it interrupts it |
-| Gloamfeather Screecher | 300 | 19 | 1 s | 5 | The owl drawn bigger in snowy white with an amber beak, among the parliaments from the third tier on: a heavier, wider rake (2.1 m). Can't be interrupted |
+| Gloamfeather Owl | 150 | 13 | 0.8 s | 3 | Moonwood's owls, in parliaments: always on the wing, hovering upright on long snowy wings barred grey-green, a big round head with a pale face, two glowing yellow eyes, white brows sweeping up into ear tufts and a big amber hooked beak, pale streamers under the tail; it rears back, then swoops and rakes with its talons (1.7 m). Hitting it interrupts it |
 | Glimmerwing Darter | 110 | 11 | 0.75 s | 3 | Moonwood's faerie dragons, in flights, leaving you be until one of the flight is hit: always on the wing, a little turquoise lizard with spotted back, yellow belly and a round frog-like head with big glossy eyes, orange cheek frills and crest, a curled spiral tail, on huge butterfly wings (orange-red to rose, a navy border with yellow spots and a crescent moon); rears back and darts in to bite. Hitting it interrupts it |
 | Glimmerwing Spellweaver | 130 | 14 | 1 s | 4 | The faerie dragon drawn bigger in azure with violet and magenta wings, among the flights from the second tier on: keeps about 9 m back and spits bolts of arcane light. Hitting it interrupts it |
 | Starfallen Apparition | 150 | 13 | 0.75 s | 4 | Moonwood's Highborne ghosts: a tall hooded wraith in spectral teal, the hood drawn up to a point and only two glowing eyes in its shadow, long thin arms in ragged sleeves ending in long hooked claws, the body running down into a tail of mist bound by three glowing bands and flaring out in tatters over the ground (it floats; no legs); two or three together; a two-claw rake. Hitting it interrupts it |
