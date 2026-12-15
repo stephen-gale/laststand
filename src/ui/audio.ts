@@ -45,14 +45,14 @@ const SAMPLES: Record<string, string[]> = {
   step_mud: n('step_mud', 5), step_snow: n('step_snow', 7), step_concrete: n('step_concrete', 5),
 };
 /** What's underfoot: the footsteps for each kind of ground (with a second, quieter layer of some). */
-export type Ground = 'town' | 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'savanna' | 'moonwood';
+export type Ground = 'town' | 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood';
 /** The ground of a place (`State.place`: an area's kind, 'town', or `forest:N`). */
 export const groundOf = (place: string | null): Ground => !place || place.startsWith('forest') ? 'forest' : place as Ground;
 const STEPS: Record<Ground, [string, number, string?, number?]> = {
   // (Levels matched by ear-ish: each set's loudness measured and brought to about the grass's.)
   town: ['step_stone', 0.13], forest: ['step', 0.36, 'step_leaves', 0.06], cave: ['step_gravel', 0.24, 'step_stone', 0.05],
   crypt: ['step_concrete', 0.09], swamp: ['step_mud', 0.2, 'step', 0.1], desert: ['step_sand', 0.22], snow: ['step_snow', 0.15],
-  peaks: ['step_gravel', 0.24], haunted: ['step', 0.36, 'step_leaves', 0.1], plains: ['step', 0.36, 'step_leaves', 0.04], jungle: ['step_mud', 0.14, 'step_leaves', 0.08], cove: ['step_sand', 0.22], savanna: ['step_gravel', 0.14, 'step_sand', 0.12], moonwood: ['step', 0.34, 'step_leaves', 0.12],
+  peaks: ['step_gravel', 0.24], haunted: ['step', 0.36, 'step_leaves', 0.1], plains: ['step', 0.36, 'step_leaves', 0.04], jungle: ['step_mud', 0.14, 'step_leaves', 0.08], cove: ['step_sand', 0.22], canyons: ['step_gravel', 0.14, 'step_sand', 0.12], moonwood: ['step', 0.34, 'step_leaves', 0.12],
 };
 const buffers: Record<string, AudioBuffer[]> = {};
 let voices = 0;
@@ -66,6 +66,22 @@ function loadSamples(c: AudioContext) {
       fetch(`${base}${f}.ogg`).then(r => r.arrayBuffer()).then(b => c.decodeAudioData(b)).then(buf => { buffers[key].push(buf); }).catch(() => {});
     }
   }
+  // The premium recordings (scripts/build-sfx.py): one sprite, each cue's takes cut back out of it by sfx.json.
+  Promise.all([fetch(`${base}sfx.json`).then(r => r.json() as Promise<Record<string, [number, number][]>>),
+    fetch(`${base}sfx.ogg`).then(r => r.arrayBuffer()).then(b => c.decodeAudioData(b))]).then(([index, sprite]) => {
+    const data = sprite.getChannelData(0), sr = sprite.sampleRate;
+    const cut = new Map<string, AudioBuffer>(); // (aliases share their takes)
+    for (const [cue, takes] of Object.entries(index)) {
+      buffers[cue] = takes.map(([at, len]) => {
+        const k = `${at}`;
+        if (!cut.has(k)) {
+          const a = Math.round(at * sr), n = Math.max(1, Math.round(len * sr));
+          const buf = c.createBuffer(1, n, sr); buf.copyToChannel(data.subarray(a, a + n), 0); cut.set(k, buf);
+        }
+        return cut.get(k)!;
+      });
+    }
+  }).catch(() => {});
 }
 
 /** Play one of a sound's recordings: `vol`, slightly varied pitch, `wet` of it to the reverb. */
@@ -130,24 +146,56 @@ function tone(type: OscillatorType, from: number, to: number, dur: number, vol: 
   o.start(t); o.stop(t + dur);
 }
 
+/** What a projectile is, for its sound: the Mage's spells and bolt, the Hunter's arrows, and the enemies' throws
+ *  and spells. Each has a cast and a landing; until its recordings are in, the old synthesised sound stands in. */
+export type Missile = 'arcaneBolt' | 'fireBlast' | 'frostbolt' | 'missiles' | 'ignite' | 'iceLance' | 'pyroblast'
+  | 'bow' | 'arcaneShot' | 'killShot' | 'throw' | 'fireball' | 'waterbolt' | 'lightning' | 'shadow' | 'hex' | 'moonfire' | 'rock'
+  | 'holy' | 'hammer';
+/** The casters' spells, by the Hunter ability each is the twin of ('' is the auto attack's bolt). */
+const SPELLS: Record<string, Record<string, Missile>> = {
+  mage: { '': 'arcaneBolt', arcane: 'fireBlast', concussive: 'frostbolt', multishot: 'missiles', sting: 'ignite', rapidfire: 'iceLance', killshot: 'pyroblast' },
+  priest: { '': 'holy', arcane: 'shadow', concussive: 'shadow', multishot: 'holy', sting: 'shadow', rapidfire: 'holy', killshot: 'holy' },
+  warlock: { '': 'shadow', arcane: 'shadow', concussive: 'shadow', multishot: 'fireBlast', sting: 'shadow', rapidfire: 'shadow', killshot: 'shadow' },
+  shaman: { '': 'lightning', arcane: 'lightning', concussive: 'frostbolt', multishot: 'lightning', sting: 'ignite', rapidfire: 'rock', killshot: 'pyroblast' },
+};
+/** A shot's sound, from its kind and ability (see `Shot` in the engine), and for the casters' spells, whose they are. */
+export function missileOf(kind: string, ability?: string, cls = 'mage'): Missile {
+  if (kind === 'spell') { const t = SPELLS[cls] ?? SPELLS.mage; return t[ability ?? ''] ?? t['']; }
+  if (kind === 'arrow') return ability === 'arcane' ? 'arcaneShot' : ability === 'killshot' ? 'killShot' : 'bow';
+  if (kind === 'bolt' || kind === 'axe' || kind === 'spear') return 'throw';
+  return kind as Missile;
+}
+/** Has a sound got recordings loaded? */
+const has = (key: string) => !!buffers[key]?.length;
+/** Each missile's recorded cast and landing: [sound, volume] layers (sounds in SAMPLES, `cast_<missile>` and
+ *  `land_<missile>`, when they're there). */
+const castOf = (m: Missile) => `cast_${m}`, landOf = (m: Missile) => `land_${m}`;
+
 export const sfx = {
   /** The swing: a soft, low whoosh (the finisher a little deeper and longer). */
-  swing(step: number) { if (step === 2) play('swingHeavy', 0.7, { rate: 0.95, wet: 0.08 }); else play('swing', 0.55, { rate: 1 - step * 0.05, vary: 0.08, wet: 0.06 }); },
+  swing(step: number) {
+    if (has('p_swing')) { if (step === 2) play('p_swingHeavy', 0.6, { rate: 0.97, wet: 0.08 }); else play('p_swing', 0.5, { rate: 1 - step * 0.04, vary: 0.07, wet: 0.06 }); return; }
+    if (step === 2) play('swingHeavy', 0.7, { rate: 0.95, wet: 0.08 }); else play('swing', 0.55, { rate: 1 - step * 0.05, vary: 0.08, wet: 0.06 }); },
   /** A sword hit: a meaty punch with the blade's bite (heavy: a heavier one with an armour clank). */
-  hit(heavy: boolean) {
+  hit(heavy: boolean, vol = 1) {
+    if (has('p_hit')) { play(heavy ? 'p_hitHeavy' : 'p_hit', (heavy ? 0.95 : 0.8) * vol, { vary: 0.07, wet: 0.08 }); play(heavy ? 'punchHeavy' : 'punch', 0.35 * vol, { rate: 0.85 }); return; }
     play(heavy ? 'punchHeavy' : 'punch', heavy ? 1.2 : 1.0, { rate: heavy ? 0.9 : 1 });
     play('slice', heavy ? 0.4 : 0.3, { rate: heavy ? 0.85 : 1, vary: 0.1, wet: 0.05 });
     if (heavy) play('plate', 0.55, { rate: 0.85 });
   },
   kill() { play('body', 1.2, { rate: 0.85 }); play('cloth', 0.4); },
   /** The charge: a grunt, a rush of air and armour rattling as he goes. */
-  charge() { play('grunt', 0.3, { vary: 0.04, wet: 0.05 }); play('rush', 0.8, { vary: 0.08, wet: 0.1 }); play('armour', 0.15, { delay: 0.05 }); play('armour', 0.12, { delay: 0.2 }); },
+  charge() {
+    if (has('p_charge')) { play('p_charge', 0.8, { vary: 0.05, wet: 0.1 }); play('armour', 0.15, { delay: 0.05 }); play('armour', 0.12, { delay: 0.2 }); return; }
+    play('grunt', 0.3, { vary: 0.04, wet: 0.05 }); play('rush', 0.8, { vary: 0.08, wet: 0.1 }); play('armour', 0.15, { delay: 0.05 }); play('armour', 0.12, { delay: 0.2 }); },
   /** Slamming into them: a heavy body blow, the shield and a thump. */
-  chargeHit() { play('punchHeavy', 1.4, { rate: 0.8 }); play('shield', 0.7, { rate: 0.9, wet: 0.2 }); play('wood', 0.6, { rate: 0.75 }); },
+  chargeHit() {
+    if (has('p_chargeHit')) { play('p_chargeHit', 1.0, { rate: 0.9, wet: 0.15 }); play('shield', 0.4, { rate: 0.9, wet: 0.2 }); return; }
+    play('punchHeavy', 1.4, { rate: 0.8 }); play('shield', 0.7, { rate: 0.9, wet: 0.2 }); play('wood', 0.6, { rate: 0.75 }); },
   /** A blow caught on the shield. */
-  blocked() { play('shield', 1.0, { wet: 0.2 }); play('metal', 0.5); },
+  blocked() { if (has('p_block')) { play('p_block', 0.85, { wet: 0.2 }); return; } play('shield', 1.0, { wet: 0.2 }); play('metal', 0.5); },
   /** A parry: blade rings on blade, and a bright bell. */
-  parry() { play('clash', 1.2, { wet: 0.3 }); play('bell', 0.55, { rate: 1.15, wet: 0.35 }); },
+  parry() { if (has('p_parry')) { play('p_parry', 0.8, { wet: 0.3 }); return; } play('clash', 1.2, { wet: 0.3 }); play('bell', 0.55, { rate: 1.15, wet: 0.35 }); },
   overpower() { burst('bandpass', 380, 1600, 0.2, 0.25, 1); play('draw', 2); },
   hurt() { play('punch', 1.1, { rate: 0.75 }); play('cloth', 0.5); },
   /** A footstep on whatever's underfoot (the view calls this as the warrior walks). */
@@ -161,9 +209,9 @@ export const sfx = {
   mount() { play('leather', 0.9); play('cloth', 0.5, { delay: 0.04 }); play('belt', 0.5, { delay: 0.08 }); },
   dismount() { play('cloth', 0.6); play('step', 0.5, { rate: 0.8, delay: 0.06 }); },
   /** Menus: putting an item on, learning a talent, a button. */
-  equip() { play('belt', 0.6); play('cloth', 0.35, { delay: 0.05 }); },
-  sell() { play('coins', 0.8); play('leather', 1); },
-  learn() { play('book', 0.6); tone('triangle', 660, 990, 0.12, 0.08, 0.05); },
+  equip() { if (has('u_equip')) { play('u_equip', 0.6, { wet: 0 }); play('belt', 0.4, { delay: 0.05 }); return; } play('belt', 0.6); play('cloth', 0.35, { delay: 0.05 }); },
+  sell() { if (has('u_sell')) { play('u_sell', 0.7, { wet: 0 }); return; } play('coins', 0.8); play('leather', 1); },
+  learn() { play(has('u_learn') ? 'u_learn' : 'book', 0.6, { wet: 0 }); tone('triangle', 660, 990, 0.12, 0.08, 0.05); },
   /** The parry window opening: a short bright tick. */
   cue() { tone('sine', 1320, 1320, 0.06, 0.12); },
   windup() { tone('sine', 220, 330, 0.25, 0.06); },
@@ -208,11 +256,14 @@ export const sfx = {
   fireball() { burst('lowpass', 600, 1800, 0.4, 0.35); },
   /** Thunderclap: the slam on stone and wood, a crack, and a long rumble. */
   thunderclap() {
+    if (has('p_thunderclap')) { play('p_thunderclap', 1.0, { vary: 0.04, wet: 0.35 }); burst('lowpass', 700, 50, 1.0, 0.25); return; }
     play('stone', 1.4, { rate: 0.7, wet: 0.4 }); play('wood', 1.1, { rate: 0.6, wet: 0.3 }); play('punchHeavy', 1.1, { rate: 0.6 });
     burst('lowpass', 900, 50, 1.0, 0.45); // the rumble after
   },
   /** Whirlwind: a whoosh for each turn of the blade, rising a little each time. */
-  whirlwind(hit: number) { burst('bandpass', 420 + hit * 90, 1500 + hit * 200, 0.28, 0.3, 1.2); play('draw', 0.9, { rate: 1 + hit * 0.08 }); },
+  whirlwind(hit: number) {
+    if (has('p_whirlwind')) { play('p_whirlwind', 0.7, { rate: 1 + hit * 0.08, vary: 0.03 }); play('draw', 0.6, { rate: 1 + hit * 0.08 }); return; }
+    burst('bandpass', 420 + hit * 90, 1500 + hit * 200, 0.28, 0.3, 1.2); play('draw', 0.9, { rate: 1 + hit * 0.08 }); },
   /** A skeleton getting up off the crypt floor: a dry rattle of bones. */
   awaken() { play('wood', 0.45, { rate: 1.9, vary: 0.15 }); play('stone', 0.3, { rate: 1.6, delay: 0.12, vary: 0.2 }); },
   /** A quest item: a soft rising chime (a brighter one for the last). */
@@ -225,25 +276,42 @@ export const sfx = {
   /** The Hearthstone's cast: a soft hum that rises with it; stopped short, it drops away. */
   hearth(on: boolean) { if (on) { tone('sine', 220, 440, 2.5, 0.06); tone('triangle', 660, 880, 2.5, 0.025, 0.3); } else tone('sine', 330, 160, 0.25, 0.06); },
   /** Arriving home: a bright shimmer and a whoosh. */
-  hearthed() { burst('bandpass', 400, 3000, 0.7, 0.3, 1.2); [784, 1047, 1319, 1568].forEach((f, k) => tone('sine', f, f, 0.7, 0.06, 0.05 + k * 0.05)); },
-  zap() { burst('highpass', 3000, 6000, 0.12, 0.35, 2); tone('square', 1200, 300, 0.08, 0.05); },
-  shrine() { [523, 659, 784, 1047].forEach((f, k) => tone('sine', f, f, 0.6, 0.12, k * 0.07)); burst('bandpass', 800, 3000, 0.6, 0.2, 2); },
-  drop() { tone('sine', 880, 1320, 0.25, 0.12); tone('triangle', 1320, 1760, 0.3, 0.08, 0.08); },
-  /** An epic (the BiS set) dropping: a deep boom, then a rising chord ringing out over a shimmer. (A placeholder: the
-   *  sound overhaul swaps a recording in under this name.) */
+  hearthed() {
+    if (has('u_hearthed')) { play('u_hearthed', 0.75, { vary: 0, wet: 0.3 }); return; }
+    burst('bandpass', 400, 3000, 0.7, 0.3, 1.2); [784, 1047, 1319, 1568].forEach((f, k) => tone('sine', f, f, 0.7, 0.06, 0.05 + k * 0.05)); },
+  /** A projectile let go: its own recording, else the old twang or whoosh. */
+  cast(m: Missile) {
+    if (has(castOf(m))) { play(castOf(m), 0.6, { vary: 0.05, wet: 0.12 }); return; }
+    if (m === 'bow' || m === 'arcaneShot' || m === 'killShot' || m === 'throw' || m === 'hammer') this.twang(); else this.fireball();
+  },
+  /** A projectile landing (only recorded: the sparks carry it until then). */
+  land(m: Missile) { if (has(landOf(m))) play(landOf(m), 0.7, { vary: 0.05, wet: 0.15 }); },
+  zap() {
+    if (has('land_lightning')) { play('land_lightning', 0.6, { vary: 0.1, wet: 0.1 }); return; } burst('highpass', 3000, 6000, 0.12, 0.35, 2); tone('square', 1200, 300, 0.08, 0.05); },
+  shrine() {
+    if (has('u_shrine')) { play('u_shrine', 0.7, { vary: 0, wet: 0.3 }); return; }
+    [523, 659, 784, 1047].forEach((f, k) => tone('sine', f, f, 0.6, 0.12, k * 0.07)); burst('bandpass', 800, 3000, 0.6, 0.2, 2); },
+  drop() { if (has('u_drop')) { play('u_drop', 0.5, { vary: 0.08, wet: 0.1 }); return; } tone('sine', 880, 1320, 0.25, 0.12); tone('triangle', 1320, 1760, 0.3, 0.08, 0.08); },
+  /** An epic (the BiS set) dropping: a deep boom, a bright rising swell and magic bells ringing out (recorded; the
+   *  synthesised one stands in until it loads). */
   epicDrop() {
+    if (has('u_epicDrop')) { play('u_epicDrop', 1.0, { vary: 0, wet: 0.35 }); return; }
     burst('lowpass', 400, 50, 1.2, 0.7); tone('sine', 65, 45, 1.2, 0.3);
     [392, 494, 587, 784, 988, 1175].forEach((f, k) => { tone('triangle', f, f, 1.6 - k * 0.1, 0.09, 0.15 + k * 0.09); tone('sine', f * 2, f * 2, 1.0, 0.025, 0.15 + k * 0.09); });
     burst('highpass', 5000, 9000, 1.8, 0.06, 0.8);
   },
   /** Picking up an item: leather and a jingle, and a little chime. */
-  pickup() { play('leather', 1.4); play('coins', 0.3, { delay: 0.04 }); tone('triangle', 990, 1320, 0.15, 0.06, 0.06); },
+  pickup() { if (has('u_pickup')) { play('u_pickup', 0.55, { wet: 0 }); play('leather', 0.9); return; } play('leather', 1.4); play('coins', 0.3, { delay: 0.04 }); tone('triangle', 990, 1320, 0.15, 0.06, 0.06); },
   blast() { play('stone', 1.2, { rate: 0.8, wet: 0.3 }); burst('lowpass', 900, 60, 0.6, 0.35); },
   pick() { tone('triangle', 660, 990, 0.12, 0.2); },
   /** The Chieftain rising: a low rumble and a horn-like swell. */
-  bossRises() { burst('lowpass', 300, 60, 1.6, 0.9); tone('sawtooth', 82, 98, 1.4, 0.18); tone('sawtooth', 123, 147, 1.4, 0.1); },
+  bossRises() {
+    if (has('u_bossRises')) { play('u_bossRises', 0.9, { vary: 0, wet: 0.3 }); return; }
+    burst('lowpass', 300, 60, 1.6, 0.9); tone('sawtooth', 82, 98, 1.4, 0.18); tone('sawtooth', 123, 147, 1.4, 0.1); },
   clear() { [523, 659, 784, 1047].forEach((f, k) => tone('triangle', f, f, 0.35, 0.18, k * 0.09)); },
-  die() { play('body', 1.3, { rate: 0.7, wet: 0.3 }); play('plateHeavy', 0.9, { rate: 0.8, delay: 0.25 }); },
+  die() {
+    if (has('u_die')) { play('u_die', 0.8, { vary: 0, wet: 0.3 }); play('plateHeavy', 0.8, { rate: 0.8, delay: 0.35 }); return; }
+    play('body', 1.3, { rate: 0.7, wet: 0.3 }); play('plateHeavy', 0.9, { rate: 0.8, delay: 0.25 }); },
 };
 
 /** Music: a track for each kind of ground, looped, cross-fading when you walk into another (and ducked while
@@ -256,7 +324,7 @@ const MUSIC_VOLUME = 0.32;
 const TRACKS: Partial<Record<Ground, number>> = { forest: 5 };
 const nextTrack: Partial<Record<string, number>> = {};
 /** The newer areas borrow a track that suits them till they have their own. */
-const BORROW: Partial<Record<Ground, Ground>> = { peaks: 'cave', haunted: 'crypt', plains: 'forest', jungle: 'swamp', cove: 'desert', savanna: 'desert', moonwood: 'haunted' };
+const BORROW: Partial<Record<Ground, Ground>> = { peaks: 'cave', haunted: 'crypt', plains: 'forest', jungle: 'swamp', cove: 'desert', canyons: 'desert', moonwood: 'haunted' };
 function startTrack(key: Ground, fadeIn: number) {
   if (!ctx || !musicGain) return;
   key = BORROW[key] ?? key;

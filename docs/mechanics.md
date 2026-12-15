@@ -132,6 +132,7 @@ the band's bottom up to five above it.
   | Worgen Claws | collect | 8 worgen claws | the haunted woods' Grimhowl worgen (rippers and nightcallers) | 55% | 260 |
   | Duskplume Feathers | collect | 8 Duskplume feathers | Moonwood's Duskplume Hippogryphs | 60% | 260 |
   | Striped Pelts | collect | 8 striped pelts | the jungle's Thornstripe Tigers | 60% | 260 |
+  | Silvermane Pelts | collect | 8 Silvermane pelts | the wild plains' highland Silvermane Wolves | 50% | 260 |
   | Gryphon Quills | collect | 6 gryphon quills | the wild plains' Wildcrest Gryphons | 60% | 260 |
   | Panther Pelts | collect | 8 panther pelts | the jungle's Duskclaw Panthers | 60% | 260 |
   | Grizzly Pelts | collect | 6 grizzly pelts | the snowfields' Highland Grizzlies | 60% | 260 |
@@ -153,6 +154,7 @@ the band's bottom up to five above it.
   | Gloamfeather Plumes | collect | 8 Gloamfeather plumes | Moonwood's owls | 60% | 260 |
   | Glimmering Wingscales | collect | 8 glimmering wingscales | Moonwood's faerie dragons (darters) | 60% | 260 |
   | Starfallen Essence | collect | 8 Starfallen essences | Moonwood's Starfallen Apparitions | 60% | 260 |
+  | Owlbeast Talons | collect | 8 owlbeast talons | the wild plains' Highland Owlbeasts | 60% | 260 |
   | Moonkin Feathers | collect | 8 moonkin feathers | Moonwood's moonkin (thrashers and starcallers) | 60% | 260 |
   | Moonpetal Blooms | collect | 8 moonpetal blooms | Moonwood's Grovewild dryads (spearmaidens and thornguards) | 60% | 260 |
   | Satyr Horns | collect | 8 satyr horns | Moonwood's Shadehorn satyrs (ravagers, hellcallers and nightstalkers) | 60% | 260 |
@@ -226,6 +228,7 @@ the band's bottom up to five above it.
   | Hush the Night | slay | slay 10 owls | Moonwood's owls | every kill | 200 |
   | Wings in the Moonlight | slay | slay 10 faerie dragons | Moonwood's faerie dragons (darters) | every kill | 200 |
   | The Restless Highborne | slay | slay 10 Starfallen Apparitions | Moonwood's Starfallen Apparitions | every kill | 200 |
+  | Owlbeast Country | slay | slay 10 owlbeasts | the wild plains' Highland Owlbeasts | every kill | 200 |
   | Clear the Roosts | slay | slay 10 moonkin | Moonwood's moonkin | every kill | 200 |
   | Thorns in the Glade | slay | slay 12 dryads | Moonwood's Grovewild dryads | every kill | 200 |
   | Drive Out the Shadehorn | slay | slay 12 satyrs | Moonwood's Shadehorn satyrs | every kill | 200 |
@@ -255,6 +258,7 @@ the band's bottom up to five above it.
   | Wings over Moonwood | slay | slay 10 hippogryphs | Moonwood's Duskplume Hippogryphs | every kill | 200 |
   | Thin the Pride | slay | slay 10 lions | the wild plains' Sunhide lions and huntresses | every kill | 200 |
   | Tiger Hunt | slay | slay 10 tigers | the jungle's Thornstripe Tigers | every kill | 200 |
+  | Howls in the Hills | slay | slay 10 silvermanes | the wild plains' highland Silvermane Wolves | every kill | 200 |
   | Clipped Wings | slay | slay 8 gryphons | the wild plains' Wildcrest Gryphons | every kill | 200 |
   | Panther Hunt | slay | slay 10 panthers | the jungle's Duskclaw Panthers | every kill | 200 |
   | Bear Country | slay | slay 8 bears | the snowfields' Highland Grizzlies | every kill | 200 |
@@ -467,7 +471,7 @@ the band's bottom up to five above it.
     (peaks; ironguard), and a dragon's clutch of eggs in embers (whelps, drakes); a pirates' jetty over the shallows and
     a dug-up treasure chest with its digger's skeleton (cove); a ruined barn (haunted; zombies) and a ring of black
     pillars round a spectral brazier (wraiths, ghosts); a night elf sentinel tower (Moonwood; sentinels, druids) and a
-    satyrs' fel circle of toppled white stones (satyrs); a centaur barrow ringed with standing stones and a raided
+    satyrs' fel circle of toppled white stones (satyrs and the succubi); a centaur barrow ringed with standing stones and a raided
     caravan (plains; centaurs); a glowing crystal outcrop (cave; rockcallers) and a kobold candle camp (kobolds); a great
     mangrove on arching roots (swamp, shallows allowed; crocolisks, serpents, adders, frogs) and a bubbling ooze pit (oozes, mirefins); a leper
     gnome drilling rig with leaking green barrels (snowfields; gnomes) and a crown of ice spires (snowlings); a fallen
@@ -573,7 +577,7 @@ the band's bottom up to five above it.
 - **The wild plains** (open ground): bright grass under a high sun, ringed by oaks, birches and boulders, with the odd
   tree or boulder to walk round, bushes, flowers and grass. Wild animals, each in its own herd or pack: flocks of
   tallgrass striders (plainstriders; three at first, up to five further out; they leave you be till one is hit), bulls and sounders of ridgeback boars (three at first, up to five further out); prides of Sunhide lions (two huntresses at first, a maned lion leading three or four further out; 2026-12-14) (its stags and foxes are Moonwood's now, its wolves the red canyons'); war bands of centaurs (two at first, up
-  to four further out, a windseer or two and an ironhoof or two among the later ones); rogue harvest golems (2026-12-14, as Classic Westfall's): Haybound Threshers in twos and threes, a Scarewatch or two among the later ones; Wildcrest Gryphons (2026-12-14) in pairs and threes, as the Hinterlands' Razorbeaks, the ring of standing stones in the highlands theirs. Stormback Thunder Lizards (2026-12-14, as the thunder lizards of the Barrens and Durotar's Thunder Ridge) in twos, then threes further out. The grassy one of the two (the red canyons the rugged one): its quillbacks moved there. No lights at its ways in: open country.
+  to four further out, a windseer or two and an ironhoof or two among the later ones); rogue harvest golems (2026-12-14, as Classic Westfall's): Haybound Threshers in twos and threes, a Scarewatch or two among the later ones; Wildcrest Gryphons (2026-12-14) in pairs and threes, as the Hinterlands' Razorbeaks, the ring of standing stones in the highlands theirs. Silvermane Wolves (2026-12-15, the Hinterlands' wolves, parked here until that zone ships) in packs of three to six, only up in the highlands (boars, striders and lion prides keep to the lowland: half their highland camps become silvermane packs, the rest the highlands' other mobs). Stormback Thunder Lizards (2026-12-14, as the thunder lizards of the Barrens and Durotar's Thunder Ridge) in twos, then threes further out. Highland Owlbeasts (2026-12-15, the Hinterlands' red-and-black owlbeasts) only up in the highlands: no lowland camp is theirs, and about a third of the highland camps are (one, then twos and threes). The grassy one of the two (the red canyons the rugged one): its quillbacks moved there. No lights at its ways in: open country.
 - **The pirate cove** (open ground; Quaternius's Pirate Kit): pale sand under a bright tropical sun and a pale sea haze.
   **The sea** runs all along its north edge (a wavy shore 5–9 cells deep, the open sea drawn on to the horizon beyond)
   and reaches in as inlets and lagoons (about 50, 8–19 cells each, none within 18 m of the flight point; whatever they'd
@@ -589,7 +593,7 @@ the band's bottom up to five above it.
   tentacles reach up and stay put and the naga stand guard (tidewardens with tridents, and from the start a tidecaller
   or two among them hurling seawater from range). Its boss
   is Captain Redbrine. Its music is the desert's for now.
-- **The red canyons** (`savanna` in the code; open ground; after WoW's Stonetalon Mountains and the Barrens' rocky
+- **The red canyons** (`canyons` in the code, `savanna` till 2026-12-15; open ground; after WoW's Stonetalon Mountains and the Barrens' rocky
   edges; the rugged one of the two, the wild plains the grassy one): red-brown dirt under a hot, low sun and a dusty
   red haze. **Mesas, ridges and crags** of red sandstone stand all over it (`sv_*` scenery: the KayKit rocks and the Pirate
   Kit's sea cliffs, simplified by `scripts/canyon-cliffs.mjs`, drawn in the canyons' reds), broad and narrow, with **canyons** winding between them, a little thinner by the flight point in
@@ -610,7 +614,8 @@ the band's bottom up to five above it.
   circles and war bands of both, more and bigger further in; and its **wildlife**, each kind in its own herd or pack:
   herds of **Duskhorn Stags** (rebuilt WoW-style, 2026-12-14: three at first, up to five further in) and foxes that leave you be until hit, and nests of **Thornleg Lurkers**, big spiky spiders (its wolves are Gloomwood's and the red canyons' now). **Furbolg dens**
   (2026-12-14): two ravagers at first, up to three and two totemcallers further in. **Shadehorn satyr covens** (2026-12-14):
-  two ravagers at first, then a hellcaller among them, nightstalkers and more hellcallers further in. **Grovewild dryad glades** (2026-12-14): two spearmaidens at first, a
+  two ravagers at first, then a hellcaller among them, nightstalkers and more hellcallers further in. **Shadowlash succubi** (2026-12-15,
+  parked here until Felwood is built): pairs at first, then two with a satyr, three, and three with a hellcaller further in; the fel circle stands behind one of their camps when it can. **Grovewild dryad glades** (2026-12-14): two spearmaidens at first, a
   thornguard among them later, up to five with two thornguards further in. **Moonkin roosts** (2026-12-14):
   two thrashers at first, then a starcaller among them, up to three thrashers and two starcallers further in. Its boss is **the Night Warden**, the sentinels' captain
   (for now the sentinel drawn 3.8 m tall), two sentinels rising with her. Its music is the haunted woods' for now.
@@ -1528,6 +1533,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Skeleton Warrior | 390 | 24 | 1.3 s | 5 | The crypt's heavy: a bigger skeleton in a horned helm, spiked pauldrons and a navy tabard, a leaping falchion chop. Can't be interrupted: block, parry or charge it |
 | Snowling | 60 | 5 | 0.65 s | 1 | The snowfields': a little yeti, in swarms, a bite. Hitting it interrupts it |
 | Canyon Wolf | 80 | 6 | 0.7 s | 2 | The red canyons': the timber wolf in light brown, very fast, in packs, a little tougher than the forest's. Hitting it interrupts it |
+| Silvermane Wolf | 90 | 7 | 0.7 s | 2 | The wild plains' highlands' (the Hinterlands' wolves, until that zone ships): the timber wolf in silver-white, very fast, in packs, a touch tougher than the canyons'. Hitting it interrupts it |
 | Frost Raider | 110 | 9 | 0.85 s | 2 | The snowfields': axe-men in war parties. Hitting it interrupts it |
 | Shadowmaw Worg | 200 | 13 | 0.75 s | 4 | The haunted woods' worgs, in packs of two to four: a wolf grown huge, a great black mane, long legs, jaws agape, pale glowing eyes; quick, a lunging bite. Hitting it interrupts it |
 | Grimhowl Ripper | 190 | 14 | 0.8 s | 4 | The haunted woods' worgen: hunched blue-slate wolf-men with a pale crest, huge clawed hands and a gold loincloth, in bands of two to five; a two-claw rake. Hitting it interrupts it |
@@ -1556,11 +1562,13 @@ items and levels counted before achievements came in count towards them. Defined
 | Nightwood Sentinel | 150 | 12 | 0.85 s | 4 | Moonwood's night elves, in patrols and war bands: quick, silver-plated, a crescent glaive swept down across (1.8 m). Hitting it interrupts it |
 | Nightwood Druid | 110 | 14 | 1 s | 4 | The night elves' casters, in brown hooded robes with long green hair and a leafy staff, with the sentinels: keep about 9 m back and call down bolts of lightning. Hitting it interrupts it |
 | Moonkin Thrasher | 240 | 15 | 0.95 s | 5 | Moonwood's moonkin, in roosts: great pear-shaped owlbeasts on short legs, brown with a cream belly of scaled feathers, an owl's face, a hooked yellow beak and tall antlers; wings hung with long white-tipped feathers, raking with the talons of both hands (2.9 m to the antler tips). Hitting it interrupts it |
+| Highland Owlbeast | 360 | 20 | 1.05 s | 7 | The wild plains' owlbeasts, up in the highlands only (one, then twos and threes): the moonkin's body drawn bigger (3.4 m to the antler tips) in the Hinterlands' red and black, as Classic's Primitive and Vicious Owlbeasts: a blue-black mantle, face and antlers, flame-red arms and legs, a gold-to-orange belly, bone-white charms. A heavier, slower two-talon rake; hits barely shift it. Hitting it interrupts it |
 | Moonkin Starcaller | 150 | 15 | 1.05 s | 4 | The moonkin's oracles, blue and pale cyan with teal antlers and glowing charms, a moon orb in each hand, in the later roosts: keep about 9 m away and call down moonfire. Hitting it interrupts it |
 | Shadehorn Ravager | 150 | 12 | 0.8 s | 4 | Moonwood's Shadehorn satyrs, in covens: crimson goat-legged demons with tall ridged horns, long ears, a goatee and big clawed hands, raking with both claws (2.3 m to the horn tips). Hitting it interrupts it |
 | Shadehorn Hellcaller | 115 | 14 | 1 s | 4 | The satyrs' casters, violet-skinned with hellfire in one hand, in the later covens: keep about 9 m away and hurl fireballs. Hitting it interrupts it |
 | Grovewild Spearmaiden | 120 | 13 | 0.9 s | 4 | Moonwood's dryads, in glades: lilac-skinned maidens to the waist on a spotted fawn's body, mossy curls, long ears, leaf bra and pauldrons, woven shin wraps over cloven hooves. Keeps about 9 m away and throws spears. Hitting it interrupts it |
 | Grovewild Thornguard | 150 | 13 | 0.8 s | 4 | The dryads' fighters, moss-green as Maraudon's, among the later glades: closes in and stabs with her long spear. Hitting it interrupts it |
+| Shadowlash Temptress | 130 | 12 | 0.8 s | 4 | A succubus of the Burning Legion, the first of Felwood's demons, by Moonwood's fel circle for now: lavender skin, great curved horns, bat wings, black leather, spiked greaves on cloven hooves and a spined tail; a long whip cracked down across from her shoulder (2.6 m, a narrow arc). Hitting it interrupts it |
 | Shadehorn Nightstalker | 125 | 11 | 0.75 s | 4 | The satyrs' rogues, slate-blue with ochre fur and a curved dagger in each hand, in the later covens: quick, stabbing with both blades. Hitting it interrupts it |
 | Furbolg Ravager | 230 | 15 | 1 s | 4 | Moonwood's furbolgs, in dens: hunched brown bear-folk with teal-and-orange feathers behind the ears, a claw necklace and a spiked wooden club, brought down overhead (1.9 m). Hitting it interrupts it |
 | Furbolg Totemcaller | 140 | 14 | 1.05 s | 4 | The furbolgs' shamans, a crest of feathers and a totem staff with a green crystal, in the later dens: keep about 9 m away and hurl lightning. Hitting it interrupts it |

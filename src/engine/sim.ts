@@ -829,6 +829,9 @@ function abilityArrow(s: State, sh: Shot, e: Enemy, ev: GameEvent[]) {
   damageEnemy(s, e, m.shotUnit * dmg, dir, RANGED.knock * (big ? 2 : 1), big, big ? 'heroic' : 'strike', big ? STRIKE.hitstop * 1.4 : RANGED.hitstop, ev, { crit: m.shotCrit });
 }
 
+/** A projectile landing (with its ability, if an ability's, so the view can give each its own sound). */
+const shotHit = (sh: Shot): GameEvent => sh.ability ? { type: 'shotHit', kind: sh.kind, pos: { ...sh.pos }, ability: sh.ability } : { type: 'shotHit', kind: sh.kind, pos: { ...sh.pos } };
+
 /** Launch a projectile. */
 function fire(s: State, o: { kind: Shot['kind']; mine: boolean; owner: number; from: Vec; dir: Vec; speed: number; damage: number; pierce?: number; ability?: Shot['ability']; target?: number }, ev: GameEvent[]) {
   const id = s.nextId++;
@@ -837,7 +840,7 @@ function fire(s: State, o: { kind: Shot['kind']; mine: boolean; owner: number; f
   if (o.ability) sh.ability = o.ability;
   if (o.target !== undefined) sh.target = o.target;
   s.shots.push(sh);
-  ev.push({ type: 'shot', id, kind: o.kind, mine: o.mine });
+  ev.push(o.ability ? { type: 'shot', id, kind: o.kind, mine: o.mine, ability: o.ability } : { type: 'shot', id, kind: o.kind, mine: o.mine });
 }
 
 /** Move every projectile; the player's hit enemies, enemies' hit the player, who can block them (holding Block) or
@@ -868,12 +871,12 @@ function updateShots(s: State, ev: GameEvent[]) {
           const through = !sh.ability && !sh.through && m.knows('pierce');
           gone = !through; sh.hit.push(e.id);
           if (sh.through) {
-            ev.push({ type: 'shotHit', kind: sh.kind, pos: { ...sh.pos } });
+            ev.push(shotHit(sh));
             damageEnemy(s, e, sh.damage * ABILITIES.pierce.share, norm(sh.vel), RANGED.knock, false, 'strike', 0, ev, { crit: m.shotCrit });
             gone = true; continue;
           }
           if (through) sh.through = true;
-          ev.push({ type: 'shotHit', kind: sh.kind, pos: { ...sh.pos } });
+          ev.push(shotHit(sh));
           if (sh.ability) { abilityArrow(s, sh, e, ev); continue; }
           if (avoided(s, e, ev)) continue;
           addRage(s, RAGE.swing * m.shotTime * m.speed);
@@ -888,7 +891,7 @@ function updateShots(s: State, ev: GameEvent[]) {
         }
         damageEnemy(s, e, sh.damage, norm(sh.vel), 4, true, 'strike', 0.08, ev);
         sh.hit.push(e.id);
-        ev.push({ type: 'shotHit', kind: sh.kind, pos: { ...sh.pos } });
+        ev.push(shotHit(sh));
         if (sh.pierce-- <= 0) gone = true;
       }
     } else if (!gone && len(sub(p.pos, sh.pos)) < PLAYER.radius + SHOT.radius && s.phase === 'fight') {
@@ -906,7 +909,7 @@ function updateShots(s: State, ev: GameEvent[]) {
         const dmg = Math.round(sh.damage * def * m.taken);
         p.hp -= absorb(s, dmg, ev); p.invuln = PLAYER.hurtInvuln; p.calm = 0;
         addRage(s, RAGE.taken * dmg / p.maxHp);
-        ev.push({ type: 'hurt', damage: dmg }, { type: 'shotHit', kind: sh.kind, pos: { ...sh.pos } });
+        ev.push({ type: 'hurt', damage: dmg }, shotHit(sh));
       }
     }
     if (!gone) keep.push(sh);

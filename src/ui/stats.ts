@@ -40,8 +40,21 @@ export const emptyStats = (): Stats => ({ timePlayed: 0, enemiesDefeated: 0, run
   longestRun: 0, parries: 0, overpowers: 0, charges: 0, crits: 0, damageDealt: 0, damageTaken: 0, kills: {}, itemsFound: 0, shrinesUsed: 0,
   dodges: 0, campsCleared: 0, quests: 0, questZones: {}, zones: {}, blues: 0, earned: {} });
 
+/** Saved stats as they stand now: the red canyons' code name was `savanna` till 2026-12-15 (now `canyons`), so its
+ *  flights, quests handed in and achievement move to the new key. */
+export function migrateStats<T extends Partial<Stats>>(s: T): T {
+  const was = 'savanna', now = 'canyons';
+  for (const m of ['zones', 'questZones'] as const) {
+    const o = s[m];
+    if (o && was in o) { o[now] = (o[now] ?? 0) + o[was]; delete o[was]; }
+  }
+  const e = s.earned;
+  if (e && `zonequests-${was}` in e) { e[`zonequests-${now}`] ??= e[`zonequests-${was}`]; delete e[`zonequests-${was}`]; }
+  return s;
+}
+
 export function loadStats(): Stats {
-  try { return { ...emptyStats(), ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return emptyStats(); }
+  try { return migrateStats({ ...emptyStats(), ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }); } catch { return emptyStats(); }
 }
 
 /** Account-wide stats (`warrior-account`): every character's, rolled up and kept for good, even after a character is
@@ -61,10 +74,10 @@ export function rollUp(into: Stats, s: Partial<Stats>) {
 function loadAccount(): Stats {
   try {
     const kept = localStorage.getItem(ACCOUNT_KEY);
-    if (kept) return { ...emptyStats(), ...JSON.parse(kept) };
+    if (kept) return migrateStats({ ...emptyStats(), ...JSON.parse(kept) });
     const a = rollUp(emptyStats(), loadStats());
     const roster = JSON.parse(localStorage.getItem('warrior-roster') ?? 'null') as { chars?: Record<string, { stats: string | null }> } | null;
-    for (const c of Object.values(roster?.chars ?? {})) if (c.stats) rollUp(a, JSON.parse(c.stats) as Partial<Stats>);
+    for (const c of Object.values(roster?.chars ?? {})) if (c.stats) rollUp(a, migrateStats(JSON.parse(c.stats) as Partial<Stats>));
     localStorage.setItem(ACCOUNT_KEY, JSON.stringify(a));
     return a;
   } catch { return emptyStats(); }
