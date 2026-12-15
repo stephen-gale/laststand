@@ -54,7 +54,9 @@ const HAMLETS = ['Alder Rest', 'Bramblegate', 'Cinderfold', 'Deepwatch', 'Embers
   'Wayfarer\'s Rest', 'Wolfsbane Post', 'Yew Hollow'];
 
 /** Each building's footprint (a radius, in m, at TOWN_SCALE: how much room it wants and what you bump into). */
-const SIZE: Record<string, number> = { home_a: 2.0, home_b: 2.3, tavern: 2.9, blacksmith: 2.9, church: 2.5, market: 3.8, well: 1.5, windmill: 2.4, lumbermill: 3.0, barracks: 4.7, archery: 5.2, sanctum: 4.2 };
+const SIZE: Record<string, number> = { home_a: 2.0, home_b: 2.3, tavern: 2.9, blacksmith: 2.9, church: 2.5, market: 3.8, well: 1.5, windmill: 2.4, lumbermill: 3.0, barracks: 4.7, archery: 5.2, sanctum: 2.9 };
+/** The Wizard's Sanctum's size, drawn (its model is built 24 m tall; Steve found that huge beside the rest). */
+const SANCTUM_SCALE = 0.66;
 /** Buildings drawn bigger than the pack has them (its barracks and archery range are made to fit one hex, as small as a
  *  cottage): how much bigger, and a little taller again so they don't look squat. */
 const GROW: Record<string, number> = { barracks: 1.6, archery: 1.6 };
@@ -242,7 +244,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     }
     if (best) {
       placed.push({ ...best, rr });
-      pieces.push({ kind: 't_sanctum', ...best, rot: face(best), scale: 1, r: rr * 0.85 });
+      pieces.push({ kind: 't_sanctum', ...best, rot: face(best), scale: SANCTUM_SCALE, r: rr * 0.85 });
     }
   }
   // A path from each building's door to the nearest street (it faces it), so every door is reached by one.
