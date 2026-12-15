@@ -155,6 +155,7 @@ the band's bottom up to five above it.
   | Owlbeast Talons | collect | 8 owlbeast talons | the wild plains' Highland Owlbeasts | 60% | 260 |
   | Moonkin Feathers | collect | 8 moonkin feathers | Moonwood's moonkin (thrashers and starcallers) | 60% | 260 |
   | Moonpetal Blooms | collect | 8 moonpetal blooms | Moonwood's Grovewild dryads (spearmaidens and thornguards) | 60% | 260 |
+  | Fel Tendrils | collect | 6 fel tendrils | Moonwood's Spellmaw Felhounds | 60% | 260 |
   | Satyr Horns | collect | 8 satyr horns | Moonwood's Shadehorn satyrs (ravagers, hellcallers and nightstalkers) | 60% | 260 |
   | Claw Necklaces | collect | 8 claw necklaces | Moonwood's furbolgs (ravagers and totemcallers) | 60% | 260 |
   | Moonsilver Sigils | collect | 10 moonsilver sigils | Moonwood's night elves (sentinels and druids) | 55% | 260 |
@@ -231,6 +232,7 @@ the band's bottom up to five above it.
   | Owlbeast Country | slay | slay 10 owlbeasts | the wild plains' Highland Owlbeasts | every kill | 200 |
   | Clear the Roosts | slay | slay 10 moonkin | Moonwood's moonkin | every kill | 200 |
   | Thorns in the Glade | slay | slay 12 dryads | Moonwood's Grovewild dryads | every kill | 200 |
+  | Call Off the Hounds | slay | slay 8 felhounds | Moonwood's Spellmaw Felhounds | every kill | 200 |
   | Drive Out the Shadehorn | slay | slay 12 satyrs | Moonwood's Shadehorn satyrs | every kill | 200 |
   | Trouble in the Dens | slay | slay 12 furbolgs | Moonwood's furbolgs | every kill | 200 |
   | Break the Watch | slay | slay 12 night elves | Moonwood's night elves (sentinels and druids) | every kill | 200 |
@@ -471,7 +473,7 @@ the band's bottom up to five above it.
     (peaks; ironguard), and a dragon's clutch of eggs in embers (whelps, drakes); a pirates' jetty over the shallows and
     a dug-up treasure chest with its digger's skeleton (cove); a ruined barn (haunted; zombies) and a ring of black
     pillars round a spectral brazier (wraiths, ghosts); a night elf sentinel tower (Moonwood; sentinels, druids) and a
-    satyrs' fel circle of toppled white stones (satyrs and the succubi); a centaur barrow ringed with standing stones and a raided
+    satyrs' fel circle of toppled white stones (satyrs, succubi and felhounds); a centaur barrow ringed with standing stones and a raided
     caravan (plains; centaurs); a glowing crystal outcrop (cave; rockcallers) and a kobold candle camp (kobolds); a great
     mangrove on arching roots (swamp, shallows allowed; crocolisks, serpents, adders, frogs) and a bubbling ooze pit (oozes, mirefins); a leper
     gnome drilling rig with leaking green barrels (snowfields; gnomes) and a crown of ice spires (snowlings); a fallen
@@ -621,6 +623,8 @@ the band's bottom up to five above it.
   (for now the sentinel drawn 3.8 m tall), two sentinels rising with her. Its music is the haunted woods' for now.
   **Duskplume hippogryphs** (2026-12-14) in flocks, two at first, up to four further in. **Gloamfeather owls** (2026-12-14)
   in parliaments: two at first, three later, four and a pair further in (one snowy type since 2026-12-15).
+  **Spellmaw Felhounds** (2026-12-15): demon hounds in pairs, threes further in, and at the satyrs' fel circle;
+  parked here until Felwood (the planned demon zone) is built.
   **Glimmerwing faerie dragons** (2026-12-14) in flights of darters (two at first, up to four further in), passive until hit. **Starfallen Apparitions** (2026-12-15) haunt it, hooded Highborne ghosts of light: two at first, up to five
   further in. Meant to hold the other Ashenvale folk later (nightsabers).
 - **The jungle** (open ground among dense thickets of palms, willows and bamboo): a mossy floor in a steamy green shade, walled by palms, bamboo,
@@ -1536,6 +1540,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Silvermane Wolf | 90 | 7 | 0.7 s | 2 | The wild plains' highlands' (the Hinterlands' wolves, until that zone ships): the timber wolf in silver-white, very fast, in packs, a touch tougher than the canyons'. Hitting it interrupts it |
 | Frost Raider | 110 | 9 | 0.85 s | 2 | The snowfields': axe-men in war parties. Hitting it interrupts it |
 | Shadowmaw Worg | 200 | 13 | 0.75 s | 4 | The haunted woods' worgs, in packs of two to four: a wolf grown huge, a great black mane, long legs, jaws agape, pale glowing eyes; quick, a lunging bite. Hitting it interrupts it |
+| Spellmaw Felhound | 210 | 14 | 0.75 s | 5 | Moonwood's demon hounds (Felwood's, parked by the satyrs' fel circle until Felwood is built), in pairs, threes further in: a low orange-red scaly hound netted with dark cracks, an eyeless jaw full of teeth, two bone horns sweeping forward, a black-and-bone banded back with a fringe of quills and two tentacles arching over its head, each ending in a red star; quick, a savage bite. Hitting it interrupts it |
 | Grimhowl Ripper | 190 | 14 | 0.8 s | 4 | The haunted woods' worgen: hunched blue-slate wolf-men with a pale crest, huge clawed hands and a gold loincloth, in bands of two to five; a two-claw rake. Hitting it interrupts it |
 | Grimhowl Nightcaller | 140 | 15 | 1 s | 4 | The Grimhowl's shadow-weavers: pale silver-furred, a tattered violet mantle, orbs of shadow in both hands; keeps about 9 m back and hurls bolts of shadow. Hitting it interrupts it |
 | Gloamfeather Owl | 150 | 13 | 0.8 s | 3 | Moonwood's owls, in parliaments: always on the wing, hovering upright on long snowy wings barred grey-green, a big round head with a pale face, two glowing yellow eyes, white brows sweeping up into ear tufts and a big amber hooked beak, pale streamers under the tail; it rears back, then swoops and rakes with its talons (1.7 m). Hitting it interrupts it |
