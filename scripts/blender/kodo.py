@@ -45,9 +45,9 @@ DROP = 0.3  # the body let down onto bent legs: a lower, heavier stance
 feet0 = {n: rig.pose.bones[n].tail.copy() for n in ('FrontLowerLeg.L', 'FrontLowerLeg.R', 'BackLowerLeg.L', 'BackLowerLeg.R')}
 rig.pose.bones['Body'].location = rig.pose.bones['Body'].bone.matrix_local.inverted().to_3x3() @ V(0, 0, -DROP)
 bpy.context.view_layer.update()
-rig.pose.bones['Tail1'].location = rig.pose.bones['Tail1'].bone.matrix_local.inverted().to_3x3() @ V(0, 0.1, -0.6)
+rig.pose.bones['Tail1'].location = rig.pose.bones['Tail1'].bone.matrix_local.inverted().to_3x3() @ V(0, 0.15, -0.95)
 bpy.context.view_layer.update()
-for n, d in (('Neck1', 40), ('Neck2', 20), ('Neck3', 8), ('Tail2', 15), ('Tail3', 22), ('Tail4', 10)): turn(n, d)
+for n, d in (('Neck1', 40), ('Neck2', 20), ('Neck3', 8), ('Tail2', 12), ('Tail3', 17), ('Tail4', 8)): turn(n, d)
 # The legs bent back onto the ground (each foot where it stood): turned about X, bone by bone, until the foot is home.
 CHAINS = {'FrontLowerLeg.L': ('FrontUpperLeg.L', 'FrontLowerLeg.L'), 'FrontLowerLeg.R': ('FrontUpperLeg.R', 'FrontLowerLeg.R'),
           'BackLowerLeg.L': ('BackLeg.L', 'BackUpperLeg.L', 'BackLowerLeg.L'), 'BackLowerLeg.R': ('BackLeg.R', 'BackUpperLeg.R', 'BackLowerLeg.R')}
@@ -105,12 +105,13 @@ def hp(f, x, u): return H + (F * f * 1.2 + X * x + U * u * 0.92) * HS  # (long a
 mb, mbo = family('KodoBody')
 # Trunk: the hump high over the shoulders, a deep barrel of a chest and belly, the back falling to a low rump.
 blob(mb, V(0, -1.6, 2.3), 1.1, 1.0, 1.08, 1.0)  # chest
-blob(mb, V(0, -1.35, 3.45), 0.86, 1.04, 1.25, 1.15)  # the hump
-blob(mb, V(0, -0.3, 2.95), 0.78, 1.05, 1.3, 0.95)  # the back falling away
-blob(mb, V(0, -0.8, 3.35), 0.74, 1.04, 1.2, 0.95)
-blob(mb, V(0, 0.75, 2.72), 0.76, 1.04, 1.25, 0.95)
+blob(mb, V(0, -1.3, 3.3), 0.9, 1.05, 1.2, 1.0)  # the hump's base
+blob(mb, V(0, -1.05, 3.85), 0.7, 0.98, 1.4, 1.25)  # the hump's peak: a high tent over the shoulders, as the old world's
+blob(mb, V(0, -2.3, 3.25), 0.7, 1.0, 1.0, 1.0)  # its front, falling steeply to the neck
+blob(mb, V(0, -0.15, 3.5), 0.72, 1.04, 1.35, 0.95)  # the back falling away in a straight slope
+blob(mb, V(0, 0.8, 3.0), 0.72, 1.04, 1.3, 0.95)
 blob(mb, V(0, 0.05, 2.25), 1.0, 1.06, 1.2, 0.98)  # belly
-blob(mb, V(0, 1.45, 2.35), 0.82, 1.02, 1.0, 0.95)  # rump
+blob(mb, V(0, 1.5, 2.45), 0.8, 1.02, 1.0, 0.95)  # rump, low
 for s in (1, -1):
     blob(mb, V(0.62 * s, -2.0, 2.1), 0.74, 0.9, 1.0, 1.25)  # shoulder
     blob(mb, V(0.56 * s, 1.6, 2.05), 0.7, 0.9, 1.05, 1.2)  # haunch
@@ -123,9 +124,9 @@ for s in (1, -1):
     sh = B['FrontUpperLeg.L' if s > 0 else 'FrontUpperLeg.R']; lo = B['FrontLowerLeg.L' if s > 0 else 'FrontLowerLeg.R']
     x = 0.7 * s
     a = V(x, sh[0].y, sh[0].z - 0.2); k = V(x, sh[1].y, sh[1].z); f = V(x, lo[1].y - 0.05, 0.35)
-    tube(mb, a, k, 0.62, 0.52, 4)
+    tube(mb, a, k, 0.7, 0.55, 4)
     tube(mb, k, f, 0.52, 0.5, 4)
-    blob(mb, V(x, lo[1].y - 0.08, 0.2), 0.56, 1.0, 1.08, 0.5)  # the foot
+    blob(mb, V(x, lo[1].y - 0.08, 0.2), 0.6, 1.0, 1.1, 0.5)  # the foot
     bl, bu, bw = (B[n + ('.L' if s > 0 else '.R')] for n in ('BackLeg', 'BackUpperLeg', 'BackLowerLeg'))
     x = 0.62 * s
     blob(mb, V(x, bl[1].y + 0.25, bl[1].z + 0.15), 0.62, 0.85, 1.1, 1.1)  # thigh
@@ -133,36 +134,39 @@ for s in (1, -1):
     tube(mb, V(x, bw[0].y, bw[0].z), V(x, bw[1].y, 0.35), 0.46, 0.45, 4)
     blob(mb, V(x, bw[1].y, 0.19), 0.5, 1.0, 1.08, 0.5)
 # The tail: thick at the root, tapering to a point, held out behind and drooping.
-tp = [V(0, 2.2, 2.75)] + [B[n][1] for n in ('Tail1', 'Tail2', 'Tail3', 'Tail4', 'Tail5', 'Tail6', 'Tail7')]
-TAIL_R = [0.6, 0.5, 0.42, 0.34, 0.26, 0.19, 0.13, 0.07]
+tp = [V(0, 2.1, 2.4)] + [B[n][1] for n in ('Tail1', 'Tail2', 'Tail3', 'Tail4', 'Tail5', 'Tail6', 'Tail7')]
+TAIL_R = [0.52, 0.46, 0.42, 0.34, 0.26, 0.19, 0.13, 0.07]
 for i in range(len(tp) - 1):
     for k in range(3):
         t = k / 3; blob(mb, tp[i].lerp(tp[i + 1], t), TAIL_R[i] + (TAIL_R[i + 1] - TAIL_R[i]) * t, 1.0, 1.0, 0.9)
-# Head: huge, broad and blunt; a bony crest over the back of the skull, cheeks, a heavy brow, the snout.
-blob(mb, hp(0.15, 0, 0.1), 0.64 * HS, 1.12, 1.25, 0.85, rot=HQ)  # cranium
-blob(mb, hp(-0.12, 0, 0.5), 0.36 * HS, 1.55, 0.55, 0.75, rot=HQ)  # the crest
+# Head: long, low and wedge-shaped, as the old world's kodo: a broad skull with a bony shelf across its back (the side
+# horns grow from its ends), cheek folds under eyes set on the sides beneath a heavy brow, a long square upper muzzle
+# ending in a blunt, overhanging upper lip like a beak; the lip's sides hang over the jaw.
+blob(mb, hp(0.1, 0, 0.12), 0.6 * HS, 1.2, 1.1, 0.85, rot=HQ)  # cranium
+blob(mb, hp(-0.15, 0, 0.42), 0.34 * HS, 1.9, 0.5, 0.7, rot=HQ)  # the bony shelf
 for s in (1, -1):
-    blob(mb, hp(0.32, 0.42 * s, -0.18), 0.4 * HS, 1.0, 1.0, 1.0, rot=HQ)  # cheeks
-    blob(mb, hp(0.62, 0.34 * s, 0.3), 0.17 * HS, 1.6, 0.85, 0.7, rot=HQ)  # brow
-blob(mb, hp(0.85, 0, 0.0), 0.5 * HS, 1.1, 1.55, 0.76, rot=HQ)  # snout
-blob(mb, hp(1.28, 0, 0.06), 0.4 * HS, 1.1, 1.15, 0.8, rot=HQ)  # nose, blunt and broad
-blob(mb, hp(1.0, 0, 0.3), 0.24 * HS, 1.0, 1.4, 0.7, rot=HQ)  # the bridge under the horn
+    blob(mb, hp(0.35, 0.45 * s, -0.15), 0.36 * HS, 1.0, 1.1, 1.0, rot=HQ)  # cheek folds
+    blob(mb, hp(0.45, 0.4 * s, 0.3), 0.17 * HS, 0.85, 1.5, 0.6, rot=HQ)  # brow ridge
+    blob(mb, hp(0.95, 0.33 * s, -0.3), 0.2 * HS, 0.9, 2.2, 0.7, rot=HQ)  # the upper lip's sides, hanging
+blob(mb, hp(0.8, 0, 0.0), 0.48 * HS, 1.08, 1.6, 0.64, rot=HQ)  # the long square muzzle
+blob(mb, hp(1.26, 0, 0.0), 0.38 * HS, 1.18, 0.85, 0.7, rot=HQ)
+blob(mb, hp(1.4, 0, -0.24), 0.3 * HS, 1.35, 0.7, 0.75, rot=HQ)  # the overhanging upper lip, beak-like
+blob(mb, hp(1.05, 0, 0.24), 0.22 * HS, 1.1, 1.7, 0.6, rot=HQ)  # the bridge under the horns
 for s in (1, -1):
-    blob(mb, hp(1.5, 0.17 * s, 0.1), 0.07 * HS, 1, 1, 1, neg=True)  # nostrils
-    blob(mb, hp(1.14, 0.3 * s, -0.25), 0.2 * HS, 1.0, 1.6, 0.7, rot=HQ)  # the upper lip's corners, hanging
-# Jaw: wide, heavy, hanging open; the mouth's dark inside; the tongue.
-JAW_OPEN = math.radians(30)
+    blob(mb, hp(1.5, 0.16 * s, 0.02), 0.06 * HS, 1, 1, 1, neg=True)  # nostrils
+# Jaw: thick and square, shorter than the muzzle, hanging a little open; the mouth's pink inside; the tongue lying in it.
+JAW_OPEN = math.radians(26)
 hinge = hp(0.05, 0, -0.4)
 jd = (Matrix.Rotation(-JAW_OPEN, 3, X) @ F) if (Matrix.Rotation(-JAW_OPEN, 3, X) @ F).z < F.z else (Matrix.Rotation(JAW_OPEN, 3, X) @ F)
 jb, jbo = family('KodoJaw')
-blob(jb, hinge + jd * 0.68 * HS, 0.34 * HS, 1.3, 2.05, 0.55, rot=along(jd))
-blob(jb, hinge + (jd * 1.18 + U * 0.03) * HS, 0.27 * HS, 1.4, 1.1, 0.72, rot=along(jd))  # the thick lower lip
+blob(jb, hinge + jd * 0.62 * HS, 0.34 * HS, 1.25, 1.9, 0.55, rot=along(jd))
+blob(jb, hinge + (jd * 1.02 + U * 0.03) * HS, 0.26 * HS, 1.3, 0.9, 0.75, rot=along(jd))  # the chin and thick lower lip
 for s in (1, -1): blob(jb, hinge + (jd * 0.1 + X * 0.38 * s) * HS, 0.3 * HS, 1.0, 1.0, 1.0)
 mi, mio = family('KodoMouth')
 md = F.lerp(jd, 0.5).normalized()
-blob(mi, hinge + (md * 0.85 + U * 0.08) * HS, 0.3 * HS, 1.2, 2.5, 0.5, rot=along(md))
+blob(mi, hinge + (md * 0.65 + U * 0.08) * HS, 0.3 * HS, 1.15, 2.0, 0.5, rot=along(md))
 tg, tgo = family('KodoTongue')
-blob(tg, hinge + (jd * 0.85 + U * 0.17) * HS, 0.21 * HS, 1.3, 2.0, 0.42, rot=along(jd))
+blob(tg, hinge + (jd * 0.5 + U * 0.1) * HS, 0.16 * HS, 1.3, 1.6, 0.4, rot=along(jd))
 bpy.context.view_layer.update()
 
 def to_mesh(o, name):
@@ -230,7 +234,7 @@ def cast(o, d):
     hit, n, fi, _ = bvh.ray_cast(o, d.normalized())
     return (hit, n, fi) if hit is not None else None
 
-SKIN, HORN, NAIL, MOUTH, TONGUE, EYE, SHINE = range(7)
+SKIN, HORN, NAIL, MOUTH, TONGUE, EYE, SHINE, PUPIL = range(8)
 class Part:
     def __init__(self, name):
         self.name = name; self.verts = []; self.faces = []; self.wts = []; self.pid = []; self.g = []
@@ -292,22 +296,23 @@ def onto(p, d):
     h = cast(p - d.normalized() * 2.0, d)
     return h
 # The great nose horn, curving up and back, and a lesser horn behind it.
-h = onto(hp(1.12, 0, 0.3), -U)
-if h: bits.horn(h[0] - U * 0.08, U * 1.0 + F * 0.5, 1.35, 0.27, X, HORN, HEADW, bend=-F, bendk=1.0)
-h = onto(hp(0.72, 0, 0.42), -U)
+h = onto(hp(1.3, 0, 0.3), -U)
+if h: bits.horn(h[0] - U * 0.08, U * 1.0 + F * 0.35, 1.45, 0.3, X, HORN, HEADW, bend=-F, bendk=1.25)
+h = onto(hp(0.95, 0, 0.36), -U)
 if h: bits.horn(h[0] - U * 0.06, U * 1.0 + F * 0.25, 0.55, 0.16, X, HORN, HEADW, bend=-F, bendk=0.6)
 # Two horns sweeping forward and up from the sides of the skull.
 for s in (1, -1):
-    h = onto(hp(0.08, 0.5 * s, 0.32), -(X * s * 0.8 + U * 0.5))
-    if h: bits.horn(h[0] - h[1] * 0.06, F * 0.9 + X * s * 0.55 + U * 0.15, 1.3, 0.2, U, HORN, HEADW, bend=U - X * s * 0.4, bendk=1.1)
-# Eyes: small, dark and glossy under the brow, each with a pinpoint of light.
+    h = onto(hp(-0.12, 0.6 * s, 0.4), -(X * s * 0.8 + U * 0.5))
+    if h: bits.horn(h[0] - h[1] * 0.06, F * 0.9 + X * s * 0.35 + U * 0.45, 1.25, 0.22, U, HORN, HEADW, bend=U - X * s * 0.3, bendk=1.0, flat=0.7)
+# Eyes: on the sides of the head under the brow, amber with a dark pupil and a pinpoint of light.
 for s in (1, -1):
-    d = (X * s * 1.0 + F * 0.25 + U * 0.1).normalized()
-    h = onto(hp(0.5, 0.42 * s, 0.17), -d)
+    d = (X * s * 1.0 + F * 0.15 + U * 0.05).normalized()
+    h = onto(hp(0.42, 0.47 * s, 0.17), -d)
     if h:
-        c = h[0] - h[1] * 0.03
-        bits.ball(c, 0.08, EYE, HEADW, sq=(1.0, 1.0, 0.8), seg=10, ring=6)
-        bits.ball(c + (h[1] * 0.8 + U * 0.4 + F * 0.3).normalized() * 0.07, 0.02, SHINE, HEADW, seg=6, ring=4)
+        c = h[0] - h[1] * 0.04
+        bits.ball(c, 0.12, EYE, HEADW, sq=(1.0, 1.0, 0.85), seg=12, ring=8)
+        bits.ball(c + h[1] * 0.085, 0.055, PUPIL, HEADW, seg=8, ring=6)
+        bits.ball(c + (h[1] * 0.85 + U * 0.35 + F * 0.3).normalized() * 0.115, 0.022, SHINE, HEADW, seg=6, ring=4)
 # Toenails: three big blunt pale nails round the front of each foot.
 feet = []
 for s in (1, -1):
@@ -320,7 +325,7 @@ for c, r in feet:
         h = cast(c + d * 2.0 + V(0, 0, 0.0), -d)
         if not h: continue
         hit, n, fi = h
-        bits.horn(hit - d * 0.12 + V(0, 0, 0.02), d + V(0, 0, -0.35), 0.26, 0.15, V(0, 0, 1), NAIL, face_weights(fi, hit), bend=V(0, 0, -1), bendk=0.5, sides=8, rings=4, flat=0.6)
+        bits.horn(hit - d * 0.12 + V(0, 0, 0.02), d + V(0, 0, -0.35), 0.38, 0.2, V(0, 0, 1), NAIL, face_weights(fi, hit), bend=V(0, 0, -1), bendk=0.5, sides=8, rings=4, flat=0.6)
 bo = bits.build()
 print('PARTS tris', tris(bo))
 
@@ -334,7 +339,7 @@ def mask_layer(o): return o.data.color_attributes.new('mask', 'FLOAT_COLOR', 'CO
 def dom(o, v):
     gn = {g.index: g.name for g in o.vertex_groups}
     return gn[max(v.groups, key=lambda g: g.weight).group] if v.groups else ''
-NPART = 8.0
+NPART = 9.0
 LEGB = ('Front', 'Back')
 a_ = mask_layer(body)
 for p in body.data.polygons:
@@ -346,7 +351,7 @@ for p in body.data.polygons:
 for o, pid in ((jaw, SKIN), (mouth, MOUTH), (tongue, TONGUE)):
     a_ = mask_layer(o)
     for p in o.data.polygons:
-        inside = o is jaw and p.normal.dot(U) > 0.5 and (p.center - hinge).dot(jd) < 1.12 * HS
+        inside = o is jaw and p.normal.dot(U) > 0.5 and (p.center - hinge).dot(jd) < 0.98 * HS
         for li in p.loop_indices: a_.data[li].color = ((MOUTH if inside else pid) / NPART, 0, 0, 1)
 a_ = mask_layer(bo); pa = bo.data.attributes['pid'].data; ga = bo.data.attributes['grad'].data
 for p in bo.data.polygons:
@@ -431,7 +436,7 @@ PALETTES = {
     # Variant b, the dusk kodo: violet-grey, plum mottling, a lilac belly.
     'kodo-variant-b': dict(hide=rgb(124, 100, 140), band=rgb(70, 52, 86), belly=rgb(184, 164, 190), seam=rgb(56, 40, 66), leg=rgb(96, 76, 110)),
 }
-COMMON = dict(horn=rgb(238, 226, 196), horn_d=rgb(110, 86, 62), mouth=rgb(150, 64, 72), tongue=rgb(222, 132, 140), eye=rgb(16, 12, 10), shine=rgb(250, 250, 240))
+COMMON = dict(horn=rgb(238, 226, 196), horn_d=rgb(110, 86, 62), mouth=rgb(150, 64, 72), tongue=rgb(222, 132, 140), eye=rgb(150, 92, 34), pupil=rgb(16, 12, 10), shine=rgb(250, 250, 240))
 def paint(P):
     P = {**COMMON, **P}
     up_ = np.clip((top - 0.5) * 2, -1, 1)
@@ -454,6 +459,7 @@ def paint(P):
     col = np.where(sel(MOUTH), P['mouth'] * np.ones_like(col), col)
     col = np.where(sel(TONGUE), P['tongue'] * np.ones_like(col), col)
     col = np.where(sel(EYE), P['eye'] * np.ones_like(col), col)
+    col = np.where(sel(PUPIL), P['pupil'] * np.ones_like(col), col)
     col = np.where(sel(SHINE), P['shine'] * np.ones_like(col), col)
     return np.clip(col * ao, 0, 1)
 def save(col, path):

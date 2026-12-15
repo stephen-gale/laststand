@@ -653,14 +653,14 @@
 ## Crabs (2026-12-14)
 - **Saltshell Crawler** (`scripts/blender/crab.py <Spider.glb> <out>`): Quaternius's Easy Enemy spider rig and its five
   clips kept (renamed `Crab_Idle/_Walk/_Attack/_Hit/_Death`), its mesh set aside (`removed-original-parts`). As the
-  scorpid, each leg chain shrunk toward the ground under its hip (walking legs 0.48-0.52, short and thick: Steve, 2026-12-15,
-  the first long legs looked like a spider's; the front pair 0.66) and nothing weighted to the IK foot bones. The front legs
+  scorpid, each leg chain shrunk toward the ground under its hip (walking legs 0.4-0.44, short and thick: Steve, 2026-12-15,
+  the first long legs looked like a spider's, then chunkier again; the front pair 0.6; a high round dome) and nothing weighted to the IK foot bones. The front legs
   carry the claws, rigid on their bones: on its left a big rounded crusher (tall, narrow hand, thick blunt fingers in a
   C, knobbed teeth), on its right a long slender cutter. A domed shell wider at the front, brow ridges in a V, a
   lavender mouth plate with painted bars, eyestalks with glossy black eyes, spikes at the front corners. Glossy deep
   blue painted in-script (dark sides, pale cyan sheen bands), one 1024 px atlas, one material, about 11,300 triangles.
-  Ivory (Reef Crawler) and teal (Sand Crawler) atlases (`crab-variant-a/b`) on the models branch, unwired. HEIGHT 0.6
-  (knee-high to the knight; Steve asked for them shorter).
+  Ivory (Reef Crawler) and teal (Sand Crawler) atlases (`crab-variant-a/b`) on the models branch, unwired. HEIGHT 0.5
+  (below the knight's knee; Steve asked for them smaller twice). Passive (`PASSIVE`) until hit.
   Brief and census: `mobs/crab/reference-brief.md` on models. Extras: surf crawler (red, round), giant crab.
 
 ## Hippogryphs (2026-12-14)
@@ -880,15 +880,15 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
 - Census and brief: mobs/kodo/reference-brief.md. Extras on the list: Kodo (pack) and Kodo (war), and the matriarch/ancient drawn bigger.
 
 ## Owls (2026-12-14)
-- `owl` (Gloamfeather Owl) and `screecher` (Gloamfeather Screecher = TINTS of owl with owl-screecher.webp, HEIGHT 2.0 vs
-  1.5 (smaller and whiskers removed, Steve 2026-12-15), poise) in Moonwood parliaments; quests `owlplumes` (Gloamfeather Plumes) and `chiefOwls` (Hush the Night);
-  achievements 'beasts'.
-- scripts/blender/owl.py: the vulture's bird rig (short neck, hips/chest, two tail bones, four-bone legs, three-bone
-  wings) and its five clips (Idle hover with the head turning and cocking, Fly, Rake at 55%, Hit, Death), the gryphon's
-  metaball skin (bone heat weights) with plumes laid on it by ray casts (crown, breast, facial ruff, white brows/ear
-  tufts), a metaball bill, eyes as glowing spheres (`owl_glow`). ~12.4k tris, one 512 px atlas, 128 colours.
-- Palettes on one layout: owl (grey-violet), owl-screecher (snowy), owl-variant-a (tawny), owl-variant-b (forest green);
-  a and b on the models branch mobs/owl, unwired. Brief and census: mobs/owl/reference-brief.md on models.
+- `owl` (Gloamfeather Owl), ONE type (Steve 2026-12-15: the screecher's snowy colours at the owl's size, HEIGHT 1.5; the
+  `screecher` type and its owl-screecher tint were removed, its row back to extra). Moonwood parliaments; quests
+  `owlplumes` (Gloamfeather Plumes) and `chiefOwls` (Hush the Night); achievements 'beasts'. Whiskers removed
+  (Steve 2026-12-15: they read as a moustache).
+- scripts/blender/owl.py: the vulture's bird rig and five clips (Idle hover, Fly, Rake at 55%, Hit, Death), the gryphon's
+  metaball skin with ray-cast plumes (crown, breast, facial ruff, white brows/ear tufts), a metaball bill, glowing
+  sphere eyes (`owl_glow`). ~12k tris, one 512 px atlas, 128 colours.
+- Palettes on one layout: owl (snowy), owl-variant-a (tawny), -b (forest green), -c (grey-violet, the first owl's);
+  a-c on the models branch mobs/owl, unwired. Brief and census: mobs/owl/reference-brief.md on models.
 
 ## Mountain giants (2026-12-14)
 - **Rimrock Giant** (type `giant`, `scripts/blender/giant.py` on `elemkit.py`): KayKit Barbarian rig (arms widened and
@@ -901,6 +901,7 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
 - About 13,200 triangles, one 1024 atlas, `giant` + `giant_glow` (eyes, dim). HEIGHT 4.2 (knight 1.9, tauren 2.7, ogre
   3.4). Clips Idle, Running_A (0.6), 2H_Melee_Attack_Chop, Hit_A, Death_A. Spare coat `giant_cliff_texture.png` (Feralas
   grey with yellow-green moss) on the models branch. Brief and census: `mobs/giant/reference-brief.md` there.
+- 2026-12-15 (Steve): light grey coat (`grey` in COATS; the sandstone one is `giant_canyon_texture.png`), face re-sculpted (crown band, sockets, teeth grille, beard locks; the face sheet's back is its rim fanned to one point, so only the front costs triangles), moss fringe = broad flame tufts (tongue flat 0.45) cast onto the mantle's surface, none over the face or off the shoulders' ends (the arms swing those away). About 15,500 triangles.
 - The health bar sits at a fixed 2.15 m for every non-boss, so on the giant (and the ogre, the drake) it crosses the face.
 
 ## Banshees (2026-12-14)
@@ -932,8 +933,8 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   a separate jaw, eye balls cast onto the skin, butterfly wings as thick fans (par a = radius, b = angle) painted with the
   pattern in numpy. Four palettes on one layout: faerie (darter), faerie-weaver (the spellweaver's TINT), variant-a (nether),
   variant-b (deviate). Sources, renders and the brief on the models branch under mobs/faerie.
-- Types `faerie` (Glimmerwing Darter, Bite) and `faerieweaver` (Glimmerwing Spellweaver, Cast clip, moonfire shot). HEIGHT 1.5
-  and 1.95, both including the hover gap (LIFT 0.55 in every clip).
+- Types `faerie` (Glimmerwing Darter, Bite) and `faerieweaver` (Glimmerwing Spellweaver, Cast clip, moonfire shot), both PASSIVE until hit (Steve 2026-12-15). HEIGHT 1.25
+  and 1.6 (Steve 2026-12-15: smaller, more delicate wings, 0.0045 thick), both including the hover gap (LIFT 0.55 in every clip).
 
 ## Thunder lizards (2026-12-14)
 - `thunderlizard` (Stormback Thunder Lizard), wild plains only, hostile, twos in the first two tiers and threes in the last two. Quests `glands` (Lightning Glands) and `chiefLizards` (Thunder on the Plains).
@@ -958,6 +959,9 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   adds a swept vine helix round each arm (glowing). One 1024 atlas painted in numpy (bark ridges = fbm stretched along the
   limb). ~13k / 14k tris (high for a normal mob: trim the leaves first if needed).
 - Attack clips: Unarmed_Melee_Attack_Punch_A (stomper), Spellcast_Shoot with 'hex' green shots (tangler). HEIGHT 3.4.
+- 2026-12-15 Steve: faces less aggressive (the references' 'jaw' is a long beard of bark ridges with a small mouth: fangs
+  and the gaping mouth went, the brow arched not scowling, eyes bigger) and one form in leaf, one bare: `LEAFY = CASTER`
+  (the stomper bare-branched with forked twigs, blunt crooked branches; the tangler leafy).
 - Gloomwood groves in every tier; quests Living Bark + Root and Branch; achievements family 'treants' ('Timber!').
 - Census 31 wiki images (project files treant/census.png); brief at models branch mobs/treant/reference-brief.md.
   Extra: the ancient protector model (bulky, leafy, ape-like). Colour coats seen: green, gold, grey-blue (Deeprot,
