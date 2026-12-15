@@ -49,3 +49,7 @@ Our own name, a peaked hood, no visible face at all, three bands rather than cha
 The spectre dropped. The apparition rebuilt with none of the Rogue's meshes: one smooth metaball body of streaming
 cyan light on her drawn-out rig (cowl with a void and glowing eyes, arms of light with streamers and talons, a banded
 tail flaring in wisps), drawn self-lit and a little see-through in game.
+
+## Revision 2 (2026-12-15, Steve: "Remove the black face and make them look more swirly. But not like an elemental")
+The void removed (two eyes glow out of the cowl), spiral streaks in the light, ribbons of light winding round the
+body and the forearms; kept a hooded figure rather than a vortex.
