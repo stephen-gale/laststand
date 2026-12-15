@@ -724,7 +724,8 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
 | Multi-Shot | 4 | 20 | As Cleave: at once, an arrow each at her target and the 2 nearest others within 7 m of it, each 80% of the shot (about what Cleave gives); no Focus. On the GCD |
 | Poison Sting | 6 | 10 | Poison on her target (its icon as a debuff): 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Hunter's Mark | 8 | 0 | A passive (no button), as Sunder Armour: every Arcane Shot marks its target: it takes 15% more from everything for 20 s (its icon a debuff) |
-| Piercing Shots | 10 | 0 | A passive (no button; her twin of two-handed's swings hitting another): each Auto Shot arrow carries on through its target into the next enemy it meets, for half |
+| Tame Beast | 10 | 0 | A passive (no button; in Piercing Shots' old place): her pet, tamed at the stable master in the city (below, The Hunter's pet) |
+| Piercing Shots | 10 | 0 | No longer hers (the pet took its place); kept as what the Mage's Wand Specialization does: each shot carries on through its target into the next enemy it meets, for half |
 | Frost Trap | 14 | 15 | Set at her feet (one at a time); the first enemy within 2.2 m springs it: everything within 5 m attacks (and does everything) at 55% speed for 10 s. 4 s cooldown |
 | Rapid Fire | 12 | 5 | Ready once she crits (it keeps till used): another instant shot, 1.6 units |
 | Kill Shot | 18 | 15 | Only on a target under 20% health: 3 units |
@@ -756,13 +757,40 @@ time). Drawn as KayKit's Mage: her hat is her helm, her robe her chest piece.
 | Arcane Explosion | 4 | 20 | As Multi-Shot, round her: the 3 enemies nearest her within 8 m each take 80% of a shot at once (each can dodge). On the GCD |
 | Ignite | 6 | 10 | As Poison Sting: her target burns (its icon as a debuff), 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Fire Vulnerability | 8 | 0 | A passive, as Hunter's Mark: every Fireball leaves its target taking 15% more from everything for 20 s |
-| Wand Specialization | 10 | 0 | A passive, as Piercing Shots: each Shoot bolt carries on through its target into the next enemy it meets, for half |
+| Wand Specialization | 10 | 0 | A passive, as Piercing Shots was: each Shoot bolt carries on through its target into the next enemy it meets, for half |
 | Frost Nova | 14 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
 | Pyroblast | 12 | 5 | As Rapid Fire (WoW's Hot Streak): ready once she crits (it keeps till used), a great ball of fire, 1.6 units |
 | Fire Blast | 18 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
 
 - **The off-hand orb** slot (her twin of the quiver) opens at level **16**: an orb carries attributes only, half an
   item's worth. **The horse** at level 20, as everyone's.
+
+### The Hunter's pet
+From level 10 (Tame Beast) the Hunter has a beast at her side. She tames it at the **stable master**, by the archery
+range in the city: any family she has slain at least one of (her kills, as the achievements count them), picked and
+changed there any time. It is her level and draws on her: its health is **her max health** × its family's, and each
+bite (every **1.6 s**) does **35%** of her Auto Shot's damage a second × 1.6 × its family's, so gear and talents that
+raise her damage raise its (crits too; a pet's crit never readies Rapid Fire).
+- It **follows** her (behind, to her right), runs faster when it falls behind, and is at her side at once past 30 m
+  (a flight, the Hearthstone, the horse). It **bites her target** (auto attack on, within 20 m of her), else whatever is
+  fighting it, else what it was biting.
+- **Growl:** a melee enemy it bites turns on the pet and fights it till the pet falls, and takes none of the three
+  turns at her. Ranged enemies keep shooting her.
+- Blows on it can't be dodged, parried or blocked; her armour is its armour. Its health comes back (4% a second) after
+  5 s unhurt.
+- **Fallen**, it lies where it fell until nothing is fighting her, then gets up with at least half its health: no
+  timers. Everything that was fighting it turns back on her.
+
+| Family | Tamed from | Model | Health | Damage | Speed | Its trait |
+|---|---|---|---|---|---|---|
+| Wolf | Timber Wolf, canyon wolves, Shadowmaw Worg | the Timber Wolf | ×1 | ×1 | ×1.3 | Fast |
+| Bear | Highland Grizzly | the grizzly | ×1.5 | ×0.8 | ×0.9 | Its bite's growl also turns everything within 3 m of its target |
+| Cat | tigers, panthers, lions | the Thornstripe Tiger | ×0.85 | ×1.3 | ×1.1 | Bites hardest |
+| Boar | Ridgeback Boar | the boar | ×1.15 | ×0.95 | ×1 | Its first bite on each enemy stuns it 1.1 s (not a boss) |
+| Raptor | Dune Raptor, velociraptors | the raptor | ×0.95 | ×1.05 | ×1.1 | Its bites bleed (3 ticks of 15% of the bite, as Rend, if nothing bleeds it yet) |
+| Spider | Shadeweb Widow, Thornleg Lurker | the widow | ×0.95 | ×1 | ×1 | Its bites slow for 3 s |
+| Crab | Saltshell Crawler | the crawler | ×1.1 | ×0.9 | ×0.9 | Takes 30% less from every blow |
+| Bat | Gloomfang Bat, Pallid Nightwing | the bat | ×0.85 | ×1 | ×1.2 | Each bite catches another enemy within 2 m for half |
 
 ## Fighting styles and weapon types
 Three styles, by the weapons worn, and four weapon types. **Pick one on the Character screen** (home, or pause mid-run):

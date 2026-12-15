@@ -6,13 +6,13 @@ import { gameIcon } from './gameIcons';
 /** What each button is called. */
 export const NAMES: Record<AbilityId, string> = {
   heroic: 'Heroic Strike', charge: 'Charge', cleave: 'Cleave', rend: 'Rend', sunder: 'Sunder Armour', thunderclap: 'Thunder Clap', overpower: 'Overpower', execute: 'Execute',
-  arcane: 'Arcane Shot', concussive: 'Concussive Shot', multishot: 'Multi-Shot', sting: 'Poison Sting', mark: "Hunter's Mark", pierce: 'Piercing Shots', trap: 'Frost Trap', rapidfire: 'Rapid Fire', killshot: 'Kill Shot',
+  arcane: 'Arcane Shot', concussive: 'Concussive Shot', multishot: 'Multi-Shot', sting: 'Poison Sting', mark: "Hunter's Mark", pet: 'Tame Beast', pierce: 'Piercing Shots', trap: 'Frost Trap', rapidfire: 'Rapid Fire', killshot: 'Kill Shot',
   fireball: 'Fireball', frostbolt: 'Frostbolt', explosion: 'Arcane Explosion', ignite: 'Ignite', firevuln: 'Fire Vulnerability', wandspec: 'Wand Specialization', nova: 'Frost Nova', pyroblast: 'Pyroblast', fireblast: 'Fire Blast',
 };
 /** The Archer's moves and the Mage's spells: game-icons glyphs (credited) on a painted ground of each move's colour, till icons are drawn for them. */
 export const ARCHER_GLYPH: Partial<Record<AbilityId, [string, string]>> = {
   arcane: ['#7a4ad8', '#201040'], concussive: ['#c86a2a', '#3a1608'], multishot: ['#3aa86a', '#0c2a18'], sting: ['#6aa82a', '#16280a'],
-  mark: ['#d8a02a', '#3a2606'], trap: ['#6ad8f0', '#0a2a3a'], pierce: ['#2a8ad8', '#0a2040'], rapidfire: ['#e0d040', '#3a3008'], killshot: ['#d83a3a', '#3a0a0a'],
+  mark: ['#d8a02a', '#3a2606'], pet: ['#c8843a', '#2e1a08'], trap: ['#6ad8f0', '#0a2a3a'], pierce: ['#2a8ad8', '#0a2040'], rapidfire: ['#e0d040', '#3a3008'], killshot: ['#d83a3a', '#3a0a0a'],
   // The Mage's: fire orange and red, frost icy blue, arcane violet
   fireball: ['#ff8a2a', '#4a1404'], frostbolt: ['#7ad0ff', '#0a2448'], explosion: ['#c07aff', '#2a0a4a'], ignite: ['#ff5a1a', '#3a0a02'],
   firevuln: ['#ffb02a', '#4a2002'], wandspec: ['#b08aff', '#1e0e40'], nova: ['#a8ecff', '#0a3048'], pyroblast: ['#ffd040', '#5a1a02'], fireblast: ['#ff4a2a', '#4a0602'],
