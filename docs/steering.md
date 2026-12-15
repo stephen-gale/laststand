@@ -1008,6 +1008,17 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   Bound for the planned Hinterlands zone when it ships. Sources and renders: models branch mobs/moonkin (owlbeast.glb,
   renders-owlbeast).
 
+## Succubi (2026-12-15)
+- `scripts/blender/succubus.py <kk> <out>`: KayKit's Rogue, slim_body + ground_head first, then parts fitted to the
+  measured head. The Rogue's boots are cut away (faces on swatch (2,3)) for greaves and cloven hooves; her own belt kept.
+- New bones: `wing.l/.r` + `wingtip.l/.r` (off the chest), `tail_0..3` (off the hips), `whip_0..6` (off handslot.r). Their
+  motion is keyed into the five game clips only: the wings' beat and the tail's sway as functions of t; the lash link by
+  link from the hand's own motion (gravity, lag, wind when running, lying on the ground), cracked straight forward at
+  t = 0.45 of the attack (= clipImpact). Change clipImpact and re-run the script, or the crack lands off the hit.
+- Type 'succubus' (Shadowlash Temptress), Moonwood camps with the satyrs (parked until Felwood), achievements family
+  'demons' (other demons join it). No quest of her own yet. Atlases for the crimson and ivory colour variants on the
+  models branch (mobs/succubus/), not wired.
+
 ## Bound Voidwalker (Classic's voidwalker, 2026-12-15)
 
 - `scripts/blender/voidwalker.py <KayKit Adventurers> <out>`: KayKit's Barbarian rig only (all his meshes set aside),
