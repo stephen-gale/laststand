@@ -901,6 +901,7 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
 - About 13,200 triangles, one 1024 atlas, `giant` + `giant_glow` (eyes, dim). HEIGHT 4.2 (knight 1.9, tauren 2.7, ogre
   3.4). Clips Idle, Running_A (0.6), 2H_Melee_Attack_Chop, Hit_A, Death_A. Spare coat `giant_cliff_texture.png` (Feralas
   grey with yellow-green moss) on the models branch. Brief and census: `mobs/giant/reference-brief.md` there.
+- 2026-12-15 (Steve): light grey coat (`grey` in COATS; the sandstone one is `giant_canyon_texture.png`), face re-sculpted (crown band, sockets, teeth grille, beard locks; the face sheet's back is its rim fanned to one point, so only the front costs triangles), moss fringe = broad flame tufts (tongue flat 0.45) cast onto the mantle's surface, none over the face or off the shoulders' ends (the arms swing those away). About 15,500 triangles.
 - The health bar sits at a fixed 2.15 m for every non-boss, so on the giant (and the ogre, the drake) it crosses the face.
 
 ## Banshees (2026-12-14)
