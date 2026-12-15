@@ -1016,7 +1016,7 @@ each class looks different, piece by piece (our own low-poly sets, `scripts/blen
 | Reinforced (21–25) | armet with a ridge, spiked brow, crimson horsehair | stacked angular plates, two spikes | ridged plate, crimson sash, a skirt of plates | spiked gauntlets | spiked knee cops | spiked, pointed sabatons |
 | Champion's (26–30) | gold winged crown-helm, glowing eyes | huge three-tier gold pauldrons, spikes, glowing gem | gold cuirass, glowing heart-gem, white tabard | gold clawed gauntlets, gem | great gold knee cops | gold, winged spurs |
 
-The Knight's helm (a set's) is always closed or worn; a leather piece on him shows only as the colours.
+The Knight's helm (a set's) is always closed or worn; a leather or cloth piece on him shows only as the colours.
 
 **Trappings** grow on the Archer's leather as its class climbs (our own low-poly pieces, built in code), so the last
 classes are worth chasing: her shoulders get leather pads (Ranger's), with a fur ruff (Hardened), then big dark

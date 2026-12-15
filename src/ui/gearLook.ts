@@ -6,7 +6,7 @@
 // him unarmoured: bare-headed, a brown cloth shirt (no cape), brown cloth trousers, bare hands and sandals; empty
 // hands show the knight's own sword and round shield.
 import * as THREE from 'three';
-import { ARMOUR_SLOTS, bracketOf, type GearSlot, type Item, type Style, type WeaponType } from '../engine/loot';
+import { ARMOUR_SLOTS, armourType, bracketOf, type GearSlot, type Item, type Style, type WeaponType } from '../engine/loot';
 import type { Figure } from './models';
 import { propGroup } from './world';
 
@@ -200,9 +200,8 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
     m.color.setHex(it ? 0xffffff : BARE[slot] ?? 0xffffff);
     m.metalness = it ? m.userData.metal ?? m.metalness : 0; m.roughness = it ? m.userData.rough ?? m.roughness : 0.95;
   }
-  // Each plate piece shows its class's own set (a leather piece he's wearing shows only as the colours). No helm: his
-  // head shows (a plate helm of a set takes the place of his own helmet). No chest piece, or the Recruit's padded
-  // gambeson: no cape.
+  // Each plate piece shows its class's own set (leather or cloth on him shows only as the colours). No helm: his head
+  // shows (a set's helm takes the place of his own helmet). No chest piece, or the Recruit's padded gambeson: no cape.
   const set = plateOf(worn);
   wearPlate(f, set);
   const helm = f.body.getObjectByName('Knight_Helmet'), cape = f.body.getObjectByName('Knight_Cape');
@@ -228,7 +227,7 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
 /** The class (bracket) of each plate piece worn. */
 export function plateOf(worn: Partial<Record<GearSlot, Item>>): Partial<Record<GearSlot, number>> {
   const out: Partial<Record<GearSlot, number>> = {};
-  for (const slot of ARMOUR_SLOTS) { const it = worn[slot]; if (it && it.material !== 'leather') out[slot] = bracketOf(it.level); }
+  for (const slot of ARMOUR_SLOTS) { const it = worn[slot]; if (it && armourType(it) === 'plate') out[slot] = bracketOf(it.level); }
   return out;
 }
 /** Show the plate set's pieces worn (plate<N>_<slot>, every class's pieces in his model, hidden but the ones worn). */
