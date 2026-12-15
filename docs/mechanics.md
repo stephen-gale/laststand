@@ -22,7 +22,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   fewer with abilities).
 - **Talents**: **one point per level up**, the first at level 2 (29 at level 30), spent in a tree of six rows of
   three (below); Reset is free. **They're learnt in your city**: tap the **barracks** (the Warrior), the **archery
-  range** (the Hunter) or the **Wizard's Sanctum** (the Mage: a pale mage tower with a violet spire and a glowing crystal, in the north of the city near the garrison, 16 m tall), from anywhere in the city, for the tree with Learn and Reset; they work straight away. With a point to spend
+  range** (the Hunter) or the **Wizard's Sanctum** (the Mage: a pale mage tower with a spire in the city's roof colour and a glowing crystal, in the north of the city near the garrison, 16 m tall), from anywhere in the city, for the tree with Learn and Reset; they work straight away. With a point to spend
   the building **glows orange** (pulsing), an orange **+** marks it on the maps, and the flight master's list marks the city
   "Talents". The Character screen (its Talents button, from level 2) only shows the tree, with "N points to spend at the
   barracks in your city" (a red dot on the portrait means one is waiting).
