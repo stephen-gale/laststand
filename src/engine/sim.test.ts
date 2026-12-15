@@ -1526,7 +1526,7 @@ describe('the Mage', () => {
 });
 
 describe('the Rogue', () => {
-  const blade = (id: number, level: number, weapon: 'sword' | 'mace' = 'sword'): Item => ({ id, kind: 'one', name: 'b', level, weapon, damage: ratingFor(level), suffixes: [], stats: {} });
+  const blade = (id: number, level: number, weapon: 'sword' | 'mace' | 'dagger' = 'sword'): Item => ({ id, kind: 'one', name: 'b', level, weapon, damage: ratingFor(level), suffixes: [], stats: {} });
   /** A Rogue (or, for comparing, a Warrior) of `level` in the arena, a sword of her level in hand. */
   const rogue = (level: number, ...placed: [EnemyType, number, number][]) => {
     const s = at(level, ...placed); s.cls = 'rogue';
@@ -1567,6 +1567,8 @@ describe('the Rogue', () => {
     const axe = { ...blade(3, 1), weapon: 'axe' } as Item, two = { ...blade(4, 1), kind: 'two' } as Item, shield = { id: 5, kind: 'shield', name: 's', level: 1, suffixes: [], stats: {} } as Item;
     expect([leather, blade(6, 1), blade(7, 1, 'mace')].map(i => usable('rogue', i))).toEqual([true, true, true]);
     expect([plate, axe, two, shield].map(i => usable('rogue', i))).toEqual([false, false, false, false]);
+    const dagger = { ...blade(8, 1), weapon: 'dagger' } as Item;
+    expect([usable('rogue', dagger), usable('knight', dagger)]).toEqual([true, false]); // (daggers: hers alone)
     const kit = kitOf({ main: blade(1, 10), off: blade(2, 10) }, 'rogue');
     expect(stylesOf(kit, 9)).toEqual(['shield']); expect(stylesOf(kit, 10)).toEqual(['shield', 'dual']);
     expect(stylesOf(kitOf({ main: blade(1, 10), off: blade(2, 10) }, 'knight'), 10)).toEqual(['shield']); // (the Warrior's at 16)

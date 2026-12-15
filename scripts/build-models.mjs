@@ -96,7 +96,7 @@ const PROPS = {
   // and the Adventurers and Skeletons packs' own weapons and shields.
   fw_spear: fw('spear_A'), fw_halberd: fw('halberd'), fw_shield_a: fw('shield_A'), fw_shield_b: fw('shield_B'), fw_shield_c: fw('shield_C'),
   aw_sword_1h: advAsset('sword_1handed'), aw_sword_2h: advAsset('sword_2handed'), aw_sword_2h_c: advAsset('sword_2handed_color'),
-  aw_axe_1h: advAsset('axe_1handed'), aw_axe_2h: advAsset('axe_2handed'),
+  aw_axe_1h: advAsset('axe_1handed'), aw_axe_2h: advAsset('axe_2handed'), aw_dagger: advAsset('dagger'), // (the Rogue's daggers)
   aw_shield_round: advAsset('shield_round'), aw_shield_square: advAsset('shield_square'), aw_shield_badge: advAsset('shield_badge'), aw_shield_spikes: advAsset('shield_spikes'),
   sk_axe: skelAsset('Skeleton_Axe'), sk_shield_a: skelAsset('Skeleton_Shield_Large_A'), sk_shield_b: skelAsset('Skeleton_Shield_Large_B'),
   // The Archer's: bows and crossbows.

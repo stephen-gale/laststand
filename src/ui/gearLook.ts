@@ -143,6 +143,7 @@ const ONE: Partial<Record<WeaponType, Look[]>> = {
   axe: [['aw_axe_1h', 1], ['fw_axe_a', 1], ['sk_axe', 1], ['fw_axe_b', 1], ['fw_axe_c', 1], ['fw_axe_c', 1]],
   mace: [['fw_hammer_a', 1], ['fw_hammer_a', 1], ['fw_hammer_b', 1], ['fw_hammer_b', 1], ['fw_hammer_c', 1], ['fw_hammer_c', 1]],
   spear: [['fw_spear', 1], ['fw_spear', 1], ['fw_spear', 1], ['fw_spear', 1], ['fw_spear', 1], ['fw_spear', 1]],
+  dagger: [['aw_dagger', 0.9], ['aw_dagger', 0.95], ['aw_dagger', 1], ['aw_dagger', 1.05], ['aw_dagger', 1.1], ['aw_dagger', 1.15]], // (the Rogue's: KayKit's dagger, growing and tinted by class)
 };
 /** The Archer's ranged weapons, held when she shoots. */
 const RANGED: Partial<Record<WeaponType, Look[]>> = {

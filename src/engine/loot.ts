@@ -34,8 +34,8 @@ export const STYLES: Style[] = ['shield', 'two', 'dual'];
 export const STYLE_NAMES: Record<Style, string> = { shield: 'Weapon and shield', two: 'Two-handed', dual: 'Dual wield' };
 /** Weapon types: swords, axes and maces come one- or two-handed; spears (polearms) only two-handed (all the Knight's);
  *  bows and crossbows are ranged (the Archer's), and so are staves and wands (the Mage's). */
-export type WeaponType = 'sword' | 'axe' | 'mace' | 'spear' | 'bow' | 'crossbow' | 'staff' | 'wand';
-export const ONE_TYPES: WeaponType[] = ['sword', 'axe', 'mace'];
+export type WeaponType = 'sword' | 'axe' | 'mace' | 'spear' | 'dagger' | 'bow' | 'crossbow' | 'staff' | 'wand';
+export const ONE_TYPES: WeaponType[] = ['sword', 'axe', 'mace', 'dagger']; // (daggers: the Rogue's only)
 export const TWO_TYPES: WeaponType[] = ['sword', 'axe', 'mace', 'spear'];
 export const RANGED_TYPES: WeaponType[] = ['bow', 'crossbow', 'staff', 'wand'];
 
@@ -56,8 +56,8 @@ export const CLASS_GEAR: Record<ClassId, { kinds: ItemKind[]; weapons: WeaponTyp
   knight: { kinds: ['head', 'shoulders', 'chest', 'hands', 'legs', 'feet', 'one', 'shield', 'two'], weapons: ['sword', 'axe', 'mace', 'spear'] },
   archer: { kinds: ['head', 'shoulders', 'chest', 'hands', 'legs', 'feet', 'ranged', 'quiver'], weapons: ['bow', 'crossbow'] },
   mage: { kinds: ['head', 'shoulders', 'chest', 'hands', 'legs', 'feet', 'ranged', 'orb'], weapons: ['staff', 'wand'] },
-  // The Rogue: leather, and one-handed swords and maces (one in each hand from level 10); no shields, no two-handers.
-  rogue: { kinds: ['head', 'shoulders', 'chest', 'hands', 'legs', 'feet', 'one'], weapons: ['sword', 'mace'] },
+  // The Rogue: leather, and daggers and one-handed swords and maces (one in each hand from level 10); no shields, no two-handers.
+  rogue: { kinds: ['head', 'shoulders', 'chest', 'hands', 'legs', 'feet', 'one'], weapons: ['dagger', 'sword', 'mace'] },
 };
 /** The level a class learns a fighting style: two-handed at 10 and dual wield at 16 (the Warrior); the Rogue dual
  *  wields from 10, as WoW's. */
@@ -152,7 +152,7 @@ type ArmourKind = Exclude<ItemKind, 'one' | 'two' | 'ranged' | 'quiver' | 'orb'>
 const NOUNS: Record<ArmourKind, string> = { head: 'Helm', shoulders: 'Pauldrons', chest: 'Breastplate', hands: 'Gauntlets', legs: 'Legplates', feet: 'Sabatons', shield: 'Shield' };
 const LEATHER_NOUNS: Record<ArmourKind, string> = { head: 'Hood', shoulders: 'Shoulderpads', chest: 'Jerkin', hands: 'Gloves', legs: 'Breeches', feet: 'Boots', shield: 'Shield' };
 const CLOTH_NOUNS: Record<ArmourKind, string> = { head: 'Cowl', shoulders: 'Mantle', chest: 'Robe', hands: 'Gloves', legs: 'Leggings', feet: 'Slippers', shield: 'Shield' };
-const ONE_NOUNS: Partial<Record<WeaponType, string>> = { sword: 'Sword', axe: 'Axe', mace: 'Mace', spear: 'Spear', bow: 'Bow', crossbow: 'Crossbow', staff: 'Staff', wand: 'Wand' };
+const ONE_NOUNS: Partial<Record<WeaponType, string>> = { sword: 'Sword', axe: 'Axe', mace: 'Mace', spear: 'Spear', dagger: 'Dagger', bow: 'Bow', crossbow: 'Crossbow', staff: 'Staff', wand: 'Wand' };
 const TWO_NOUNS: Partial<Record<WeaponType, string>> = { sword: 'Greatsword', axe: 'Greataxe', mace: 'Maul', spear: 'Spear' };
 /** Whose an item is, by what it's made of: the Archer's (leather, bows, crossbows, quivers), the Mage's (cloth,
  *  staves, wands, orbs), or the Knight's (named by plate's classes). */
@@ -188,7 +188,7 @@ const BLUE_CLOTH: Record<ArmourKind, string[]> = {
 };
 const WEAPON_TAILS: Record<WeaponType, string[]> = {
   sword: ['reaver', 'fang', 'edge', 'brand'], axe: ['splitter', 'cleaver', 'bite', 'hewer'],
-  mace: ['breaker', 'crusher', 'smasher', 'fall'], spear: ['piercer', 'lance', 'spire', 'thorn'],
+  mace: ['breaker', 'crusher', 'smasher', 'fall'], spear: ['piercer', 'lance', 'spire', 'thorn'], dagger: ['shiv', 'stiletto', 'sting', 'whisper'],
   bow: ['string', 'flight', 'song', 'reach'], crossbow: ['bolt', 'quarrel', 'striker', 'shot'],
   staff: ['staff', 'spire', 'stave', 'rod'], wand: ['wand', 'spark', 'gleam', 'twig'],
 };
@@ -242,7 +242,7 @@ export const RARITY_COLOUR: Record<Rarity, number> = { poor: 0x9d9d9d, green: 0x
 export const starterGear = (cls: ClassId = 'knight'): Partial<Record<GearSlot, Item>> => cls === 'mage' ? {
   ranged: { id: 2, kind: 'ranged', name: 'Cracked Wand', level: 1, rarity: 'poor', weapon: 'wand', damage: ratingFor(1), suffixes: [], stats: {} },
 } : cls === 'rogue' ? {
-  main: { id: 1, kind: 'one', name: 'Worn Shortsword', level: 1, rarity: 'poor', weapon: 'sword', damage: ratingFor(1), suffixes: [], stats: {} },
+  main: { id: 1, kind: 'one', name: 'Worn Dagger', level: 1, rarity: 'poor', weapon: 'dagger', damage: ratingFor(1), suffixes: [], stats: {} },
 } : cls === 'archer' ? {
   ranged: { id: 2, kind: 'ranged', name: 'Warped Shortbow', level: 1, rarity: 'poor', weapon: 'bow', damage: ratingFor(1), suffixes: [], stats: {} },
 } : {

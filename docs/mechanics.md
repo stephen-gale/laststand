@@ -795,8 +795,8 @@ raise her damage raise its (crits too; a pet's crit never readies Rapid Fire).
 ## Rogue
 The fourth class (Change character → New character → Rogue), her own character as the others are, and **the Warrior's
 twin move for move**: the same rules and numbers under Classic WoW's rogue moves (`TWIN` in `src/engine/tuning.ts`), as
-the Mage is the Hunter's. She wears **leather** (as the Hunter), fights in melee with **swords and maces, one-handed
-only** (no shield, no two-handers: one blade, or a blade in each hand from **level 10**, six levels before the
+the Mage is the Hunter's. She wears **leather** (as the Hunter), fights in melee with **daggers, swords and maces, one-handed
+only** (she starts with a Worn Dagger) (no shield, no two-handers: one blade, or a blade in each hand from **level 10**, six levels before the
 Warrior), and her main attribute is **Agility** (as the Hunter's). Her rage is **Energy**: a yellow bar, the same rules
 as rage (built by fighting, never draining). Drawn as KayKit's Rogue (the Hunter's figure, a blade in her hand for the
 bow); her hood is her helm. She learns her talents at the **tavern** in the city.
@@ -845,6 +845,7 @@ against Battle and Berserker).
 | Axe | ×1.1 | A second enemy in reach takes half |
 | Mace | ×1.2 | 10% chance to stagger what it hits for 0.8 s, poise or not (not a boss) |
 | Spear | ×1 | 1.2 m more reach |
+| Dagger | ×0.75 | The Rogue's only: quicker, lighter stabs, +3% chance to crit |
 | Bow | ×1 | The Hunter's Auto Shot (below) |
 | Crossbow | ×1.35 | The Hunter's: slower, harder shots, +3% chance to crit |
 | Wand | ×1 | The Mage's Shoot (as a bow) |
@@ -978,8 +979,8 @@ The Warrior wears **plate**, the Hunter **leather** and the Mage **cloth**; each
 quarter of drops, an eighth each: the rest are made for your class), shown with a red ✕ in the bag and "Warrior only",
 "Hunter only" or "Mage only" on its card, but can't wear it. The Warrior's weapons are swords, axes, maces, polearms and
 shields; the Hunter's bows, crossbows and quivers; the Mage's staves, wands and off-hand orbs. The Rogue shares the
-Hunter's leather and the Warrior's one-handed swords and maces (a card names every class that can use it: "Warrior or
-Rogue only"); her own drops are leather and one-handed blades, and the others' finds are drawn as before (she isn't
+Hunter's leather and the Warrior's one-handed swords and maces, and has daggers of her own (a card names every class that can use it: "Warrior or
+Rogue only"); her own drops are leather, daggers and one-handed blades, and the others' finds are drawn as before (she isn't
 among them). Leather's classes:
 Scout's, Hide, Tanned, Ranger's, Hardened, Stalker's (as plate's, every five levels). Cloth's, after WoW's cloths:
 
