@@ -191,50 +191,16 @@ img.pack()
 
 # ---- New parts, in the rig's rest pose (T-pose; Blender Z up, facing -Y; +X is his left) ----
 HB, CB = {'head': 1.0}, {'chest': 1.0}
-# The head: a loft along his facing, from the back of the skull to the face; a broad, round skull narrowing to a small
-# chin. Rings (forward f, height z, half-width, top half-height, bottom half-height), about H0.
+# The head: one smooth skin of soft blobs (scripts/blender/goblinhead.py, shared with the shredder's pilot): a broad
+# round skull, a scowling brow, deep amber eyes, sharp cheekbones, a long hooked nose, a wide grin of big uneven teeth
+# and a small jutting chin.
 H0 = V(0, -0.03, 1.44)
-HR = [(-0.19, 0.06, 0.07, 0.07, 0.06), (-0.15, 0.06, 0.15, 0.16, 0.12), (-0.07, 0.05, 0.2, 0.2, 0.17), (0.03, 0.04, 0.2, 0.19, 0.19),
-      (0.1, 0.03, 0.17, 0.16, 0.2), (0.15, 0.02, 0.12, 0.13, 0.19), (0.18, 0.02, 0.07, 0.09, 0.13)]
-TIP = 0.19
-def ring_at(f):
-    for a, b in zip(HR, HR[1:]):
-        if a[0] <= f <= b[0]:
-            t = (f - a[0]) / (b[0] - a[0]); return [x + (y - x) * t for x, y in zip(a, b)]
-    return list(HR[-1]) if f > HR[-1][0] else list(HR[0])
-head = Part('Goblin_Head')
-loft(head, S_HEAD, HR, H0, HB, ns=16, back=(0, 0.21, 0.06), tip=(0, -TIP, 0.0),
-     uv_fn=lambda p: (min(1, max(0, (-(p.y - H0.y) + 0.21) / (TIP + 0.21))), min(1, max(0, (p.z - (H0.z - 0.2)) / 0.46))))
+import goblinhead
+goblinhead.build('Goblin', H0, 1.0, HB, dict(head=S_HEAD, nose=S_NOSE, eye=S_EYE, tooth=S_TOOTH, gum=S_GUM))
 # The neck: thin, from the top of the chest up into the back of the skull.
-tube(head, S_SKIN, [(0, 0.03, 1.17), (0, 0.0, 1.26), (0, -0.02, 1.34)], [0.085, 0.075, 0.08], [CB, {'chest': 0.5, 'head': 0.5}, HB], sides=8)
-head.build(smooth=True)
-
-face = Part('Goblin_Face')
-def hp(x, f, z): return tuple(H0 + V(x, -f, z))
-# The nose: long, out from between the brows and down to a sharp hooked point, the bridge high.
-tube(face, S_NOSE, [hp(0, 0.15, 0.07), hp(0, 0.22, 0.05), hp(0, 0.3, 0.02), hp(0, 0.36, -0.015), hp(0, 0.38, -0.045), hp(0, 0.365, -0.065)],
-     [0.042, 0.047, 0.04, 0.03, 0.017, 0.0], HB, sides=8)
-for s in (1, -1): ball(face, S_NOSE, hp(s * 0.035, 0.2, 0.0), (0.04, 0.04, 0.035), HB, rings=4, sides=6)  # (nostril wings)
-# A heavy brow, pinched down in the middle; small amber eyes deep under it, either side of the nose.
-for s in (1, -1):
-    tube(face, S_SKIN, [hp(s * 0.02, 0.165, 0.08), hp(s * 0.08, 0.16, 0.11), hp(s * 0.15, 0.115, 0.12)], [0.03, 0.035, 0.022], HB, sides=6)
-    ball(face, S_EYE, hp(s * 0.075, 0.155, 0.055), (0.034, 0.022, 0.028), HB, rings=4, sides=8, front=(s * 0.4, -1, 0))
-# The grin: a wide mouth across the lower face, corners pulled up into the cheeks, a row of square white teeth
-# top and bottom, the lips dark round them.
-for k in range(9):
-    t = (k - 4) / 4
-    x = t * 0.135
-    f = 0.185 - 0.05 * t * t
-    z = -0.105 + 0.045 * t * t
-    if k in (0, 8): continue
-    ball(face, S_GUM, hp(x, f - 0.008, z), (0.026, 0.02, 0.034), HB, rings=3, sides=6)
-    tube(face, S_TOOTH, [hp(x, f + 0.006, z + 0.026), hp(x, f + 0.01, z + 0.003)], [0.016, 0.014], HB, sides=4)
-    tube(face, S_TOOTH, [hp(x, f + 0.006, z - 0.025), hp(x, f + 0.01, z - 0.007)], [0.014, 0.012], HB, sides=4)
-for s in (1, -1):  # (the cheeks bunched up over the grin's corners)
-    ball(face, S_SKIN, hp(s * 0.12, 0.1, -0.02), (0.05, 0.045, 0.04), HB, rings=4, sides=8)
-# A small, pointed chin under the grin.
-ball(face, S_SKIN, hp(0, 0.15, -0.17), (0.055, 0.05, 0.045), HB, rings=4, sides=8)
-face.build(smooth=True)
+neck = Part('Goblin_Neck')
+tube(neck, S_SKIN, [(0, 0.03, 1.17), (0, 0.0, 1.26), (0, -0.02, 1.34)], [0.085, 0.075, 0.08], [CB, {'chest': 0.5, 'head': 0.5}, HB], sides=8)
+neck.build(smooth=True)
 
 # Ears: huge, long and pointed, swept out sideways and a little up and back, thick; the inside a darker pinkish skin.
 ears = Part('Goblin_Ears_L')
