@@ -272,11 +272,15 @@ const HAUNTED_TIERS: EnemyType[][][] = [
 // went to Gloomwood and the red canyons, Steve, 2026-12-14), war bands of centaurs, bigger bands further out, and (2026-12-14) rogue harvest golems, Haybound Threshers with a Scarewatch among the later ones, a windseer or two and an ironhoof among the later ones. (The quillbacks moved to the canyons, Steve, 2026-12-14.)
 // The wild plains' Sunhide lion prides (2026-12-14): huntresses in twos at first, a maned lion leading them further out.
 // Stormback Thunder Lizards (2026-12-14, Steve: WoW-style thunder lizards; the Barrens' and Durotar's): twos, then threes.
+// Highland Owlbeasts (2026-12-15, the Hinterlands' red-and-black owlbeasts): one, then twos and threes, only up in the highlands
+// (`Cave.alt`; farmCountry moves them there).
+// Silvermane Wolf packs (2026-12-15, the Hinterlands' wolves): only up in the highlands too, where the lowland beasts (boars,
+// striders, lion prides) don't go (farmCountry).
 const PLAINS_TIERS: EnemyType[][][] = [
-  [['boar', 'boar', 'boar'], ['strider', 'strider', 'strider'], ['centaur', 'centaur'], ['boar', 'boar'], ['centaur', 'centaur', 'centaurcaster'], ['boar', 'boar', 'boar'], ['gryphon', 'gryphon'], ['harvestgolem', 'harvestgolem'], ['lioness', 'lioness'], ['thunderlizard', 'thunderlizard']],
-  [['boar', 'boar', 'boar', 'boar'], ['strider', 'strider', 'strider'], ['strider', 'strider', 'strider', 'strider'], ['centaur', 'centaur', 'centaur'], ['centaur', 'centaur', 'centaurcaster'], ['boar', 'boar', 'boar'], ['centaur', 'centaur', 'centaur', 'centaurcaster'], ['boar', 'boar', 'boar', 'boar'], ['gryphon', 'gryphon'], ['gryphon', 'gryphon'], ['harvestgolem', 'harvestgolem', 'harvestgolem'], ['harvestgolem', 'harvestwatcher'], ['lion', 'lioness', 'lioness'], ['thunderlizard', 'thunderlizard']],
-  [['boar', 'boar', 'boar', 'boar'], ['strider', 'strider', 'strider', 'strider'], ['strider', 'strider'], ['centaur', 'centaur', 'centaur', 'centaurcaster'], ['boar', 'boar', 'boar', 'boar', 'boar'], ['centaur', 'centaur', 'centaurcaster', 'centaurcaster'], ['centaurbrute', 'centaur', 'centaur', 'centaurcaster'], ['boar', 'boar', 'boar', 'boar'], ['gryphon', 'gryphon', 'gryphon'], ['gryphon', 'gryphon'], ['harvestgolem', 'harvestgolem', 'harvestwatcher'], ['harvestwatcher', 'harvestgolem', 'harvestgolem'], ['lion', 'lioness', 'lioness', 'lioness'], ['thunderlizard', 'thunderlizard', 'thunderlizard']],
-  [['boar', 'boar', 'boar', 'boar', 'boar'], ['strider', 'strider', 'strider', 'strider', 'strider'], ['strider', 'strider', 'strider'], ['centaurbrute', 'centaur', 'centaur', 'centaur', 'centaurcaster'], ['boar', 'boar', 'boar', 'boar', 'boar'], ['centaurbrute', 'centaurbrute', 'centaur', 'centaurcaster'], ['centaurbrute', 'centaurbrute', 'centaur', 'centaur', 'centaurcaster', 'centaurcaster'], ['boar', 'boar', 'boar', 'boar', 'boar', 'boar'], ['gryphon', 'gryphon', 'gryphon'], ['gryphon', 'gryphon', 'gryphon'], ['harvestwatcher', 'harvestwatcher', 'harvestgolem'], ['harvestgolem', 'harvestgolem', 'harvestgolem', 'harvestwatcher'], ['lion', 'lion', 'lioness', 'lioness'], ['thunderlizard', 'thunderlizard', 'thunderlizard']],
+  [['boar', 'boar', 'boar'], ['strider', 'strider', 'strider'], ['centaur', 'centaur'], ['boar', 'boar'], ['centaur', 'centaur', 'centaurcaster'], ['boar', 'boar', 'boar'], ['gryphon', 'gryphon'], ['harvestgolem', 'harvestgolem'], ['lioness', 'lioness'], ['thunderlizard', 'thunderlizard'], ['owlbeast'], ['silvermane', 'silvermane', 'silvermane']],
+  [['boar', 'boar', 'boar', 'boar'], ['strider', 'strider', 'strider'], ['strider', 'strider', 'strider', 'strider'], ['centaur', 'centaur', 'centaur'], ['centaur', 'centaur', 'centaurcaster'], ['boar', 'boar', 'boar'], ['centaur', 'centaur', 'centaur', 'centaurcaster'], ['boar', 'boar', 'boar', 'boar'], ['gryphon', 'gryphon'], ['gryphon', 'gryphon'], ['harvestgolem', 'harvestgolem', 'harvestgolem'], ['harvestgolem', 'harvestwatcher'], ['lion', 'lioness', 'lioness'], ['thunderlizard', 'thunderlizard'], ['owlbeast', 'owlbeast'], ['silvermane', 'silvermane', 'silvermane', 'silvermane'], ['silvermane', 'silvermane', 'silvermane']],
+  [['boar', 'boar', 'boar', 'boar'], ['strider', 'strider', 'strider', 'strider'], ['strider', 'strider'], ['centaur', 'centaur', 'centaur', 'centaurcaster'], ['boar', 'boar', 'boar', 'boar', 'boar'], ['centaur', 'centaur', 'centaurcaster', 'centaurcaster'], ['centaurbrute', 'centaur', 'centaur', 'centaurcaster'], ['boar', 'boar', 'boar', 'boar'], ['gryphon', 'gryphon', 'gryphon'], ['gryphon', 'gryphon'], ['harvestgolem', 'harvestgolem', 'harvestwatcher'], ['harvestwatcher', 'harvestgolem', 'harvestgolem'], ['lion', 'lioness', 'lioness', 'lioness'], ['thunderlizard', 'thunderlizard', 'thunderlizard'], ['owlbeast', 'owlbeast'], ['silvermane', 'silvermane', 'silvermane', 'silvermane'], ['silvermane', 'silvermane', 'silvermane', 'silvermane', 'silvermane']],
+  [['boar', 'boar', 'boar', 'boar', 'boar'], ['strider', 'strider', 'strider', 'strider', 'strider'], ['strider', 'strider', 'strider'], ['centaurbrute', 'centaur', 'centaur', 'centaur', 'centaurcaster'], ['boar', 'boar', 'boar', 'boar', 'boar'], ['centaurbrute', 'centaurbrute', 'centaur', 'centaurcaster'], ['centaurbrute', 'centaurbrute', 'centaur', 'centaur', 'centaurcaster', 'centaurcaster'], ['boar', 'boar', 'boar', 'boar', 'boar', 'boar'], ['gryphon', 'gryphon', 'gryphon'], ['gryphon', 'gryphon', 'gryphon'], ['harvestwatcher', 'harvestwatcher', 'harvestgolem'], ['harvestgolem', 'harvestgolem', 'harvestgolem', 'harvestwatcher'], ['lion', 'lion', 'lioness', 'lioness'], ['thunderlizard', 'thunderlizard', 'thunderlizard'], ['owlbeast', 'owlbeast', 'owlbeast'], ['silvermane', 'silvermane', 'silvermane', 'silvermane', 'silvermane'], ['silvermane', 'silvermane', 'silvermane', 'silvermane', 'silvermane', 'silvermane']],
 ];
 // The jungle: tribesmen's war parties, Vinefang troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses, and its dinosaurs: herds of plant-eaters
 // that leave you be (parasaurolophus, triceratops, stegosaurus, and apatosaurus further in), velociraptor packs, Thornstripe tigers in pairs and threes, and
@@ -625,7 +629,7 @@ function farmCountry(seed: number, cave: Cave, camps: CampDef[]): NonNullable<Ca
   let s = (seed ^ 0x3fa2b71) >>> 0;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const key = (x: number, z: number) => `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`, low = (c: Vec) => !cave.alt?.has(key(c.x, c.z));
-  const golem = (g: EnemyType[]) => g.some(e => e === 'harvestgolem' || e === 'harvestwatcher');
+  const golem = (g: EnemyType[]) => g.some(e => e === 'harvestgolem' || e === 'harvestwatcher'), owl = (g: EnemyType[]) => g.includes('owlbeast'), wolves = (g: EnemyType[]) => g.includes('silvermane');
   const wild = camps.filter(c => !c.boss), start = cave.start;
   const at = wild.filter(c => low(c) && Math.hypot(c.x - start.x, c.z - start.z) > FARM_R + 16)
     .map(c => ({ c, n: wild.filter(o => low(o) && Math.hypot(o.x - c.x, o.z - c.z) < FARM_R).length + r() * 0.5 }))
@@ -644,7 +648,18 @@ function farmCountry(seed: number, cave: Cave, camps: CampDef[]): NonNullable<Ca
   for (const c of wild) {
     const inside = cells.has(key(c.x, c.z)), list = PLAINS_TIERS[c.tier] ?? PLAINS_TIERS[0];
     if (inside && !golem(c.enemies)) c.enemies = [...pick(r(), list.filter(golem))];
-    else if (!inside && golem(c.enemies)) c.enemies = [...pick(r(), list.filter(g => !golem(g)))];
+    else if (!inside && golem(c.enemies)) c.enemies = [...pick(r(), list.filter(g => !golem(g) && !owl(g) && !wolves(g)))];
+  }
+  // The owlbeasts and the Silvermane Wolves (the Hinterlands') keep to the highlands: none down in the lowland; about a
+  // third of the highland camps the owlbeasts', and the lowland beasts (boars, striders, lion prides) don't go up
+  // there: half the camps of theirs left up there become silvermane packs, the rest the highlands' others.
+  const high = (g: EnemyType[]) => owl(g) || wolves(g), lowBeast = (g: EnemyType[]) => g.some(e => e === 'boar' || e === 'strider' || e === 'lion' || e === 'lioness');
+  for (const c of wild) {
+    if (cells.has(key(c.x, c.z))) continue;
+    const list = PLAINS_TIERS[c.tier] ?? PLAINS_TIERS[0];
+    if (low(c) && high(c.enemies)) c.enemies = [...pick(r(), list.filter(g => !golem(g) && !high(g)))];
+    else if (!low(c) && !owl(c.enemies) && r() < 0.34) c.enemies = [...pick(r(), list.filter(owl))];
+    else if (!low(c) && lowBeast(c.enemies)) c.enemies = [...pick(r(), r() < 0.5 ? list.filter(wolves) : list.filter(g => !golem(g) && !high(g) && !lowBeast(g)))];
   }
   return { cells, x: at.x, z: at.z, r: FARM_R };
 }

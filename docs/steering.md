@@ -415,7 +415,10 @@
 - Painted through a gradient atlas (u = shade, v = band: body, hackles, claws, teeth, nose, eyes): each palette is a
   texture on the same layout. `wolf-canyon` is the red canyons' light brown **Canyon Wolf** (type `canyonwolf`, TINTS;
   Steve: no ice wolves, so the Husky and the snowfields' packs went; wolves only in Gloomwood and the canyons);
-  `wolf-variant-a` (prairie tan) and `-variant-b` (black) wait on the models branch for a zone that wants them.
+  `wolf-silvermane` (2026-12-15) is the Hinterlands' silver-white **Silvermane Wolf** (type `silvermane`, TINTS), parked
+  in the wild plains' highlands until that zone ships: `farmCountry` in `world.ts` keeps its packs up there (with the
+  owlbeasts), where half the lowland beasts' camps become theirs. `wolf-variant-a` (prairie tan) and `-variant-b` (black) wait on the models branch for a
+  zone that wants them (`-variant-b` would do for the Silvermane Stalker extra).
 - `scripts/blender/render.py` frames quadrupeds' length with `LONG=1`.
 - Brief, census (40 wiki images: one wolf model in many palettes, plus the bigger worg) and sources: `mobs/wolf/` on the
   models branch. The worg is an extra row in mobs.csv.
@@ -995,6 +998,15 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
 - Census 31 wiki images (project files treant/census.png); brief at models branch mobs/treant/reference-brief.md.
   Extra: the ancient protector model (bulky, leafy, ape-like). Colour coats seen: green, gold, grey-blue (Deeprot,
   Warpwood Guardian), white (Petrified, Withered), orange (Vengeful Ancient): palettes for later.
+
+## Highland Owlbeasts (2026-12-15)
+- `owlbeast` (Highland Owlbeast), the wild plains' highlands only (farmCountry moves any lowland owlbeast camp out and
+  gives about a third of the highland camps to them), hostile; one, then twos and threes. Quests `owlbeasttalons`
+  (Owlbeast Talons) and `chiefOwlbeasts` (Owlbeast Country); achievement family 'moonkin' (Owlbane).
+- Model: a TINT of `moonkin` (src/ui/models.ts), the atlas `moonkin-owlbeast` painted by scripts/blender/moonkin.py
+  (PAL) on the moonkin's own UV layout, so rebuild the moonkin and its tints together. Drawn 3.4 m (the moonkin 2.9).
+  Bound for the planned Hinterlands zone when it ships. Sources and renders: models branch mobs/moonkin (owlbeast.glb,
+  renders-owlbeast).
 
 ## Gorillas (the jungle's Mosscrest troops, 2026-12-15)
 - Types `gorilla` (Mosscrest Gorilla, Unarmed_Melee_Attack_Punch_A) and `silverback` (Mosscrest Silverback, 2H_Melee_Attack_Chop, poise), jungle only; quests `gorillafangs` (Gorilla Fangs) and `chiefGorillas` (Gorilla Hunt), achievements family 'beasts'. HEIGHT 2.2 / 2.7.
