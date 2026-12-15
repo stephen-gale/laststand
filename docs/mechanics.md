@@ -2,7 +2,7 @@
 
 Every rule and number in the game. Numbers live in code (`src/engine/tuning.ts`, `src/engine/talents.ts`,
 `src/engine/loot.ts`, `src/engine/world.ts`); keep this file in step with them. `src/engine/mechanics.test.ts` checks
-the talent, shrine, suffix and enemy tables against the code. Three classes: the Knight, the Archer and the Mage (below). Why things are the way they are: `docs/design.md`.
+the talent, shrine, suffix and enemy tables against the code. Three classes: the Warrior, the Hunter and the Mage (below). Why things are the way they are: `docs/design.md`.
 
 ## The character (kept between runs)
 Early-WoW style: the character levels up for good, talents change the abilities, and gear (greens only, for now) adds
@@ -21,8 +21,8 @@ stats. Everything is saved in the browser (`warrior-character`).
   takes about the same number of hits at every level. A camp mob takes about **sixteen swings' worth** there (enemy health is doubled for the WoW-style fight:
   fewer with abilities).
 - **Talents**: **one point per level up**, the first at level 2 (29 at level 30), spent in a tree of six rows of
-  three (below); Reset is free. **They're learnt in your city**: tap the **barracks** (the Knight), the **archery
-  range** (the Archer) or the **mage tower** (the Mage: the watchtower on the north wall nearest the garrison), from anywhere in the city, for the tree with Learn and Reset; they work straight away. With a point to spend
+  three (below); Reset is free. **They're learnt in your city**: tap the **barracks** (the Warrior), the **archery
+  range** (the Hunter) or the **mage tower** (the Mage: the watchtower on the north wall nearest the garrison), from anywhere in the city, for the tree with Learn and Reset; they work straight away. With a point to spend
   the building **glows orange** (pulsing), an orange **+** marks it on the maps, and the flight master's list marks the city
   "Talents". The Character screen (its Talents button, from level 2) only shows the tree, with "N points to spend at the
   barracks in your city" (a red dot on the portrait means one is waiting).
@@ -39,8 +39,8 @@ stats. Everything is saved in the browser (`warrior-character`).
   Stamina, Agility and Spirit: your level's, and gear's in green), then the **inventory** of **24**: a grid of item
   icons, each with a green ▲ or red ▼ when it's worth more or less than what's worn in its slot (for a one-handed
   weapon, the lesser of the two hands; none when equal; ▲ for an empty slot). Its worth is its item level plus its
-  attributes, weighted by class: each point of the main attribute (a Knight's Strength, an Archer's Agility) 1, of
-  Stamina 0.5, of the other one (a Knight's Agility, an Archer's Strength) 0.3, of Spirit 0.25. Tap one to compare it with
+  attributes, weighted by class: each point of the main attribute (a Warrior's Strength, a Hunter's Agility) 1, of
+  Stamina 0.5, of the other one (a Warrior's Agility, a Hunter's Strength) 0.3, of Spirit 0.25. Tap one to compare it with
   what's worn (base and stat differences) and Equip it (a one-handed weapon: Main hand or Off hand) or Discard it;
   tap a worn piece to see it. **Sell all** empties the
   inventory, blues too (what's worn stays), after an "Are you sure?" (Sell all / Cancel). Changes made from the pause menu work straight away.
@@ -691,19 +691,19 @@ in units of a normal swing (43 at level 1): ×1 with a shield, ×1.3 two-handed,
 
 - **Learning something** at a level up (an ability, a fighting style, the horse) pauses the game on a card: its
   icon, name, one line, and the next thing to come ("Next move learned at level 12: Overpower"); × or OK carries on.
-- **Seven buttons a class at most**: the Knight's Charge (big), Heroic Strike, Cleave, Rend, Thunder Clap,
-  and Overpower and Execute popping up; the Archer's Concussive Shot (big), Arcane Shot, Multi-Shot, Poison Sting, Frost
+- **Seven buttons a class at most**: the Warrior's Charge (big), Heroic Strike, Cleave, Rend, Thunder Clap,
+  and Overpower and Execute popping up; the Hunter's Concussive Shot (big), Arcane Shot, Multi-Shot, Poison Sting, Frost
   Trap, and Rapid Fire and Kill Shot popping up. Sunder Armour and Hunter's Mark come with Heroic Strike and Arcane Shot.
 - **Debuffs** (Rend, Sunder Armour) show as their icons in a row over the enemy's health bar, in the order they went
   on.
 - **Fighting styles** are learned too: **two-handed at level 10**, **dual wield at level 16**. **The horse** at level 20.
 - **No on-next-attack moves**: every ability goes off at once, on the global cooldown, paid when used. Its button is lit
-  only with the rage (or Focus) for it **and an enemy in range** (in reach for the Knight's blows, Thunder Clap's radius,
-  Charge's range, bow range for the Archer's shots; Frost Trap any time), dim otherwise; used, it glows and throws out a
+  only with the rage (or Focus) for it **and an enemy in range** (in reach for the Warrior's blows, Thunder Clap's radius,
+  Charge's range, bow range for the Hunter's shots; Frost Trap any time), dim otherwise; used, it glows and throws out a
   ring in its own colour.
 
-## Archer
-The second class: a separate character (Change character → New character → Knight or Archer), with her own level, gear, bag
+## Hunter
+The second class: a separate character (Change character → New character → Warrior, Hunter or Mage), with her own level, gear, bag
 and talents. She wears **leather** (60% of plate's armour) and fights only from range, with a **bow or crossbow**;
 **no melee moves or weapons**. Her main attribute is **Agility** (below, Gear). Her rage is called **Focus** (the same
 bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her helm.
@@ -713,8 +713,8 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
   damage a second as a one-handed swing). It starts by itself at an enemy fighting her anywhere in range (or one
   tapped); she loses a target past 20 m. An arrow can be dodged, and gives Focus as a swing gives rage.
 - Her moves are instant shots at her target anywhere in range
-  (moving or not; they can be dodged, as the Knight's blows), in units of a normal swing (43), each worth about what
-  its Knight twin is for the same rage. **Concussive Shot is her big button** (her first move, the Focus builder, as Charge is the Knight's); **Rapid Fire** and **Kill Shot** pop up over her head as
+  (moving or not; they can be dodged, as the Warrior's blows), in units of a normal swing (43), each worth about what
+  its Warrior twin is for the same rage. **Concussive Shot is her big button** (her first move, the Focus builder, as Charge is the Warrior's); **Rapid Fire** and **Kill Shot** pop up over her head as
   long as they can be used.
 
 | Ability | Level | Rage | Effect |
@@ -730,22 +730,22 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
 | Kill Shot | 18 | 15 | Only on a target under 20% health: 3 units |
 
 - **The quiver** slot opens at level **16** (no quivers drop before); a quiver carries attributes only, half an item's
-  worth (her twin of the Knight's dual wield, which adds a choice rather than power). **The horse**
-  at level 20, as the Knight's.
+  worth (her twin of the Warrior's dual wield, which adds a choice rather than power). **The horse**
+  at level 20, as the Warrior's.
 
 ## Mage
-The third class (Change character → New character → Mage), her own character as the Archer is, and **the Archer's twin
+The third class (Change character → New character → Mage), her own character as the Hunter is, and **the Hunter's twin
 move for move**: the same rules and numbers under Classic WoW's mage spells, so the two ranged classes match and both
-match the Knight. She wears **cloth** (60% of plate's armour, as leather), fights from range with a **staff or wand**
+match the Warrior. She wears **cloth** (60% of plate's armour, as leather), fights from range with a **staff or wand**
 (no melee), and her main attribute is **Intellect** (1% damage, 0.15% crit and 0.08% dodge a point, +3 a level; the
 other, Agility, a fifth of the damage). Her rage is **Mana**: a blue bar, the same rules as rage and Focus (built by her
 bolts and by being hit, never draining; WoW's mana runs the other way, empty to full, but nothing here may run down with
 time). Drawn as KayKit's Mage: her hat is her helm, her robe her chest piece.
 
-- **Shoot** is her auto attack, the Archer's Auto Shot: an arcane bolt from her wand or staff at her target **anywhere
+- **Shoot** is her auto attack, the Hunter's Auto Shot: an arcane bolt from her wand or staff at her target **anywhere
   within 16 m**, moving or standing, every 2 s × the weapon's speed (a wand ×1, a staff ×1.35 and +3% crit, as bow and
   crossbow), each for 47.8 × the same; it can be dodged and gives Mana.
-- Every spell is **instant** (no cast bars: every move in the game goes off at once) and works as its Archer twin
+- Every spell is **instant** (no cast bars: every move in the game goes off at once) and works as its Hunter twin
   (`TWIN` in `src/engine/tuning.ts`). **Frostbolt is her big button**; **Pyroblast** and **Fire Blast** pop up over her
   head while they can be used.
 
@@ -790,8 +790,8 @@ against Battle and Berserker).
 | Axe | ×1.1 | A second enemy in reach takes half |
 | Mace | ×1.2 | 10% chance to stagger what it hits for 0.8 s, poise or not (not a boss) |
 | Spear | ×1 | 1.2 m more reach |
-| Bow | ×1 | The Archer's Auto Shot (below) |
-| Crossbow | ×1.35 | The Archer's: slower, harder shots, +3% chance to crit |
+| Bow | ×1 | The Hunter's Auto Shot (below) |
+| Crossbow | ×1.35 | The Hunter's: slower, harder shots, +3% chance to crit |
 | Wand | ×1 | The Mage's Shoot (as a bow) |
 | Staff | ×1.35 | The Mage's: slower, harder bolts, +3% chance to crit (as a crossbow) |
 
@@ -799,7 +799,7 @@ A slower weapon's swings take longer by its speed and hit harder by as much.
 
 ## Rage
 - A red bar under the (green) health bar, **0–100**, empty at the start of a run. **At level 1 there's no rage at all** (nothing spends it: the bar is hidden and Charge,
-  swings and hits give none); from level 2 (Heroic Strike, or the Archer's Arcane Shot) it shows, starting from 0.
+  swings and hits give none); from level 2 (Heroic Strike, or the Hunter's Arcane Shot) it shows, starting from 0.
 - Built by your **main-hand swings** (3.2 per second of the swing: 5.8 a swing with a shield, 9 two-handed; the off
   hand half as much), by **being hit** (40 × the share of your max health it took: a tenth of your health gives 4,
   blocked hits too) and by **Charge** (15). Heroic Strike's and Cleave's swings give none.
@@ -807,7 +807,7 @@ A slower weapon's swings take longer by its speed and hit harder by as much.
 - Every ability but Charge costs rage (above); Focused Rage takes 1 off each.
 
 ## Talents
-Each class has its own tree; the Knight's:
+Each class has its own tree; the Warrior's:
 
 | Talent | Row | Effect per rank | Max |
 |---|---|---|---|
@@ -843,12 +843,12 @@ Each class has its own tree; the Knight's:
   all the way round, 1 m further. Charge's cooldown can't go below 40% (2 s). All talent damage, like everything you
   deal, is then multiplied by your level and gear bonus.
 
-**The Archer's tree** is the Knight's slot for slot, each talent the same kind of thing for her (rage is Focus,
+**The Hunter's tree** is the Warrior's slot for slot, each talent the same kind of thing for her (rage is Focus,
 blocking is dodging; Cleave, Charge, Overpower and Thunder Clap are Multi-Shot, Concussive Shot, Rapid Fire and Frost
 Trap).
 Toughness, Fleet Foot and Blood Craze are the same talents in both.
 
-| Talent | Row | Effect per rank | Max | The Knight's twin |
+| Talent | Row | Effect per rank | Max | The Warrior's twin |
 |---|---|---|---|---|
 | Lethal Shots | 1 | +2% chance to crit | 5 | Cruelty |
 | Swift Shots | 2 | +4% attack speed | 5 | Flurry |
@@ -869,11 +869,11 @@ Toughness, Fleet Foot and Blood Craze are the same talents in both.
 - **Mortal Shots** needs all 5 ranks of Lethal Shots, **Concussive Force** all 5 of Improved Concussive Shot. **Barrage:** everything
   within 3.5 m of Rapid Fire's target. **Entrapment** doesn't stun a boss. Concussive Shot's cooldown can't go below 40% (2 s).
 
-**The Mage's tree** is the Archer's slot for slot, with the same effects, under Classic WoW's mage talents' names (Mana
+**The Mage's tree** is the Hunter's slot for slot, with the same effects, under Classic WoW's mage talents' names (Mana
 for Focus; Arcane Explosion, Frostbolt, Pyroblast and Frost Nova for Multi-Shot, Concussive Shot, Rapid Fire and Frost
 Trap). Toughness, Fleet Foot and Blood Craze are the same talents in all three.
 
-| Talent | Row | Effect per rank | Max | The Archer's twin |
+| Talent | Row | Effect per rank | Max | The Hunter's twin |
 |---|---|---|---|---|
 | Critical Mass | 1 | +2% chance to crit | 5 | Lethal Shots |
 | Netherwind Presence | 2 | +4% attack speed | 5 | Swift Shots |
@@ -895,10 +895,10 @@ Trap). Toughness, Fleet Foot and Blood Craze are the same talents in all three.
   everything within 3.5 m of Pyroblast's target. **Frostbite** doesn't freeze a boss.
 
 ## Gear
-The Knight wears **plate**, the Archer **leather** and the Mage **cloth**; each class can find the others' gear (a
-quarter of drops, an eighth each: the rest are made for your class), shown with a red ✕ in the bag and "Knight only",
-"Archer only" or "Mage only" on its card, but can't wear it. The Knight's weapons are swords, axes, maces, polearms and
-shields; the Archer's bows, crossbows and quivers; the Mage's staves, wands and off-hand orbs. Leather's classes:
+The Warrior wears **plate**, the Hunter **leather** and the Mage **cloth**; each class can find the others' gear (a
+quarter of drops, an eighth each: the rest are made for your class), shown with a red ✕ in the bag and "Warrior only",
+"Hunter only" or "Mage only" on its card, but can't wear it. The Warrior's weapons are swords, axes, maces, polearms and
+shields; the Hunter's bows, crossbows and quivers; the Mage's staves, wands and off-hand orbs. Leather's classes:
 Scout's, Hide, Tanned, Ranger's, Hardened, Stalker's (as plate's, every five levels). Cloth's, after WoW's cloths:
 
 | Cloth class | Item levels |
@@ -912,12 +912,12 @@ Scout's, Hide, Tanned, Ranger's, Hardened, Stalker's (as plate's, every five lev
 
 Cloth's names: the class, then Cowl, Mantle, Robe, Gloves, Leggings or Slippers; Staff, Wand or Orb.
 
-**Attributes by class:** each class's main attribute gives **1% damage** a point (the Knight's Strength, the Archer's
-Agility, the Mage's Intellect) and grows by 3 a level; the other grows by 1 and does far less (a Knight's Agility: 0.2% crit and 0.1% dodge;
-an Archer's Strength: 0.2% damage). An Archer's Agility also gives 0.15% crit and 0.08% dodge. Stamina (2 health) and
+**Attributes by class:** each class's main attribute gives **1% damage** a point (the Warrior's Strength, the Hunter's
+Agility, the Mage's Intellect) and grows by 3 a level; the other grows by 1 and does far less (a Warrior's Agility: 0.2% crit and 0.1% dodge;
+a Hunter's Strength: 0.2% damage). A Hunter's Agility also gives 0.15% crit and 0.08% dodge. Stamina (2 health) and
 Spirit (regen) are the same for both.
 
-The Knight's gear: Greens (uncommon) and blues (rare) for now; no prefixes, epics or set bonuses yet. An item
+The Warrior's gear: Greens (uncommon) and blues (rare) for now; no prefixes, epics or set bonuses yet. An item
 has a kind (an armour piece, a one-handed weapon, a shield or a two-handed weapon), an item level, a **class** by its
 item level, a base, and suffixes. Item levels follow the mobs' band: from its bottom (your level − 2 on Normal) up to five above it, at most 30 (`rollItem` in loot.ts).
 
@@ -1005,11 +1005,11 @@ wield: a blade in each hand), a model for each class and weapon type from the Ka
 metal (`src/ui/gearLook.ts`). In the run and on the paper doll.
 
 **Trappings** grow on the armour as its class climbs (our own low-poly pieces, built in code), so the last classes
-are worth chasing. The Knight's shoulders: pauldrons (Knight's, levels 16–20), ridged pauldrons (Reinforced, 21–25),
+are worth chasing. The Warrior's shoulders: pauldrons (Knight's, levels 16–20), ridged pauldrons (Reinforced, 21–25),
 then great gold pauldrons with steel spikes (Champion's, 26–30); his helm: a red crest (Reinforced), then a Viking's
-horns with gold bands (Champion's). The Archer's shoulders: leather pads (Ranger's), with a fur ruff (Hardened), then
+horns with gold bands (Champion's). The Hunter's shoulders: leather pads (Ranger's), with a fur ruff (Hardened), then
 big dark shoulders bristling with bone spikes (Stalker's); her Stalker's jerkin adds a fur mantle. Champion's and
-Stalker's pieces glow faintly. The Knight's helm is always closed and the Archer's hood always up when worn.
+Stalker's pieces glow faintly. The Warrior's helm is always closed and the Hunter's hood always up when worn.
 
 
 ## Achievements

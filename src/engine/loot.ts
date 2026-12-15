@@ -43,7 +43,8 @@ export const RANGED_TYPES: WeaponType[] = ['bow', 'crossbow', 'staff', 'wand'];
 /** The three classes: the Knight (plate, Strength), the Archer (leather, Agility) and the Mage (cloth, Intellect). */
 export type ClassId = 'knight' | 'archer' | 'mage';
 export const CLASSES: ClassId[] = ['knight', 'archer', 'mage'];
-export const CLASS_NAMES: Record<ClassId, string> = { knight: 'Knight', archer: 'Archer', mage: 'Mage' };
+/** The names shown (Steve, 2026-12-15: WoW's Warrior and Hunter); the ids stay knight and archer, so saves carry on. */
+export const CLASS_NAMES: Record<ClassId, string> = { knight: 'Warrior', archer: 'Hunter', mage: 'Mage' };
 /** Whether a class fights from range (the Archer's Auto Shot, the Mage's Shoot: the same rules). */
 export const isRanged = (cls: ClassId | undefined) => cls === 'archer' || cls === 'mage';
 /** Armour types: plate for the Knight, leather for the Archer, cloth for the Mage. */

@@ -36,7 +36,7 @@ export const randomName = (cls: ClassId, not = '') => { const l = NAMES[cls].fil
 /** A name as typed, tidied: trimmed, spaces squeezed, at most NAME_MAX letters. */
 export const cleanName = (s: string) => s.replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
 /** What a character's called (one from before names: their class). */
-export const nameOf = (p: { name?: string | null; cls: ClassId }) => p.name?.trim() || CLASS_NAMES[p.cls] || 'Knight';
+export const nameOf = (p: { name?: string | null; cls: ClassId }) => p.name?.trim() || CLASS_NAMES[p.cls] || 'Warrior';
 
 const fresh = (cls: ClassId = 'knight'): Profile => ({ cls, level: 1, xp: 0, talents: {}, worn: starterGear(cls), bag: [], nextItem: 3, difficulty: NORMAL }); // (a poor sword and shield, or dagger and bow)
 
