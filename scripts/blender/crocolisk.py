@@ -9,7 +9,7 @@
 # head and legs. One smooth body from the tail's tip to the end of the snout (so the head is never a separate piece
 # stuck on), the lower jaw its own smooth piece on the jaw bone, all painted with the same masks.
 #
-#   python scripts/blender/crocolisk.py <out dir> [variant]      (variant: wetlands (default), saltwater, drywallow)
+#   python scripts/blender/crocolisk.py <out dir> [variant]      (variant: green (default), wetlands, saltwater, drywallow)
 #
 # Writes <out>/crocolisk.glb (Idle, Run, Bite, Hit, Death), <out>/crocolisk.blend and <out>/Crocolisk_texture.png.
 import sys, os, math
@@ -22,7 +22,7 @@ from dragonkit import (Part, loft, cone, resample, keyed, build_part, join, eyes
                        R_TRUNK, R_LIMB, R_JAW, R_TOOTH, R_SPIKE, R_HORN, R_MOUTH, R_CLUB)
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
-OUT = args[0]; VARIANT = args[1] if len(args) > 1 else 'wetlands'
+OUT = args[0]; VARIANT = args[1] if len(args) > 1 else 'green'
 NAME = 'Crocolisk'
 rad = math.radians
 X_, Y_, Z_ = (1, 0, 0), (0, 1, 0), (0, 0, 1)
@@ -256,6 +256,14 @@ def make_parts():
 
 # ---------------------------------------------------------------- the paint
 PALETTES = {
+    # The standard crocolisk (Young Wetlands, Sawtooth, Swamp of Sorrows; Steve: "the standard green one"): green all
+    # over, the ribbed back a darker green, the flanks and legs yellower, a pale yellow-green belly, the head the body's
+    # green, cream spikes, a tail ringed dark and light green.
+    'green': dict(stripe=rgb(58, 96, 40), stripe_d=rgb(32, 54, 26), flank=rgb(124, 132, 64), flank_d=rgb(64, 84, 32),
+                  blue=rgb(80, 106, 52), blue_d=rgb(40, 58, 30), belly=rgb(194, 188, 118), belly_d=rgb(130, 126, 60),
+                  spike=rgb(228, 216, 140), spike_d=rgb(120, 110, 56), claw=rgb(236, 230, 206), claw_d=rgb(66, 60, 44),
+                  tooth=rgb(248, 240, 210), tooth_d=rgb(190, 170, 110), mouth=rgb(160, 58, 56), barbel=rgb(70, 96, 42),
+                  eye=(0.95, 0.85, 0.3)),
     # The Wetlands' and Stranglethorn's crocolisks: a teal-green ribbed back, golden scaled flanks, steel-blue head and
     # legs, a pale belly, cream spikes.
     'wetlands': dict(stripe=rgb(46, 150, 120), stripe_d=rgb(20, 84, 74), flank=rgb(196, 162, 70), flank_d=rgb(96, 92, 46),

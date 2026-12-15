@@ -610,11 +610,12 @@
   head's underside held flat at the mouth line), so the head can't look stuck on; the lower jaw is its own loft rigid on
   `jaw`. Eye knobs, a scowling brow ridge running back into a spike, cheek spikes, interlocking teeth with two lower fangs
   jutting past the lip, three barbels a side, two rows of spikes closing into one tail crest. Painted by baked position
-  so the head takes the body's masks: ribbed teal stripe, gold flank scales fading to steel blue towards the head and
-  feet, a ringed tail, pale banded belly. The jaws open by lifting the head (Bite, Idle), so the jaw never digs in.
+  so the head takes the body's masks. Painted the standard green (Steve 2026-12-15: the first teal, gold and blue
+  was too colourful): a darker ribbed stripe, yellower flank scales, the head and legs the body's green, a ringed tail,
+  a pale banded belly. The jaws open by lifting the head (Bite, Idle), so the jaw never digs in.
   Run: a tripod gait with the spine snaking. About 12,500 triangles, one 1024 px atlas + `Crocolisk_glow` eyes.
-  Type `crocolisk` (Mirejaw Crocolisk), HEIGHT 0.8 (about 4.7 m long), the swamp only. Saltwater (blue) and drywallow
-  (bone) palettes on the models branch, unwired. Brief and census: `mobs/crocolisk/reference-brief.md` on models.
+  Type `crocolisk` (Mirejaw Crocolisk), HEIGHT 0.8 (about 4.7 m long), the swamp only. Wetlands (teal, gold and blue),
+  saltwater (blue) and drywallow (bone) palettes in the script, unwired. Brief and census: `mobs/crocolisk/reference-brief.md` on models.
 
 ## Snapjaws (2026-12-14)
 - `scripts/blender/turtle.py <Wolf.gltf> <out>`: the bear's method on Quaternius's wolf rig, all twelve clips kept: the
