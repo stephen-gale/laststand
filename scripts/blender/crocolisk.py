@@ -9,7 +9,7 @@
 # head and legs. One smooth body from the tail's tip to the end of the snout (so the head is never a separate piece
 # stuck on), the lower jaw its own smooth piece on the jaw bone, all painted with the same masks.
 #
-#   python scripts/blender/crocolisk.py <out dir> [variant]      (variant: green (default), wetlands, saltwater, drywallow)
+#   python scripts/blender/crocolisk.py <out dir> [variant]      (variant: ripscale (default), green, wetlands, saltwater, drywallow)
 #
 # Writes <out>/crocolisk.glb (Idle, Run, Bite, Hit, Death), <out>/crocolisk.blend and <out>/Crocolisk_texture.png.
 import sys, os, math
@@ -22,7 +22,7 @@ from dragonkit import (Part, loft, cone, resample, keyed, build_part, join, eyes
                        R_TRUNK, R_LIMB, R_JAW, R_TOOTH, R_SPIKE, R_HORN, R_MOUTH, R_CLUB)
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
-OUT = args[0]; VARIANT = args[1] if len(args) > 1 else 'green'
+OUT = args[0]; VARIANT = args[1] if len(args) > 1 else 'ripscale'
 NAME = 'Crocolisk'
 rad = math.radians
 X_, Y_, Z_ = (1, 0, 0), (0, 1, 0), (0, 0, 1)
@@ -256,6 +256,13 @@ def make_parts():
 
 # ---------------------------------------------------------------- the paint
 PALETTES = {
+    # Ripscale's skin (Steve 2026-12-15: "use Ripscale's colour"): green-grey down the sides, greener but still dull on
+    # top, the head and legs the sides' grey-green, a dull cream belly, tan spikes.
+    'ripscale': dict(stripe=rgb(98, 120, 78), stripe_d=rgb(58, 74, 48), flank=rgb(126, 134, 110), flank_d=rgb(92, 92, 66),
+                     blue=rgb(114, 122, 100), blue_d=rgb(64, 70, 56), belly=rgb(184, 176, 140), belly_d=rgb(126, 118, 88),
+                     spike=rgb(206, 184, 126), spike_d=rgb(118, 100, 64), claw=rgb(230, 224, 204), claw_d=rgb(66, 60, 48),
+                     tooth=rgb(244, 236, 208), tooth_d=rgb(186, 166, 110), mouth=rgb(156, 62, 58), barbel=rgb(94, 102, 82),
+                     eye=(0.95, 0.85, 0.3)),
     # The standard crocolisk (Young Wetlands, Sawtooth, Swamp of Sorrows; Steve: "the standard green one"): green all
     # over, the ribbed back a darker green, the flanks and legs yellower, a pale yellow-green belly, the head the body's
     # green, cream spikes, a tail ringed dark and light green.
