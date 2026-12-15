@@ -42,6 +42,9 @@ const crops = (key, n, count) => Object.fromEntries(Array.from({ length: count }
 // KayKit Halloween Bits and Fantasy Weapons Bits (zips on the `models` branch): HALLOWEEN and WEAPONS point at them.
 const hw = n => `${process.env.HALLOWEEN ?? 'halloween'}/KayKit_HalloweenBits_1.0_FREE/Assets/gltf/${n}.gltf`;
 const fw = n => `${process.env.WEAPONS ?? 'weapons'}/KayKit_FantasyWeaponsBits_1.0_FREE/Assets/gltf/${n}.gltf`;
+// Quaternius's LowPoly Medieval Weapons (CC0; the zip on the `models` branch as quaternius_weapons/, converted to the
+// Fantasy Weapons' layout by scripts/blender/qweapons.py into quaternius_weapons/glb): point QWEAPONS at it.
+const qw = n => `${process.env.QWEAPONS ?? 'quaternius_weapons'}/glb/${n}.glb`;
 const res = n => `${process.env.RESOURCE ?? 'resource'}/KayKit_ResourceBits_1.0_FREE/Assets/gltf/${n}.gltf`;
 // Mobs built in Blender (scripts/blender/*.py), on this repo's `models` branch as mobs/<name>/<name>.glb, each with every
 // KayKit clip: point MOBS at mobs/.
@@ -103,6 +106,8 @@ const PROPS = {
   fw_bow_a: fw('bow_A_withString'), fw_bow_b: fw('bow_B_withString'),
   aw_quiver: advAsset('quiver'), aw_crossbow_1h: advAsset('crossbow_1handed'), aw_crossbow_2h: advAsset('crossbow_2handed'), sk_crossbow: skelAsset('Skeleton_Crossbow'),
   fw_axe_a: fw('axe_A'), fw_axe_b: fw('axe_B'), fw_axe_c: fw('axe_C'), fw_hammer_a: fw('hammer_A'), fw_hammer_b: fw('hammer_B'), fw_hammer_c: fw('hammer_C'),
+  // Quaternius's Medieval Weapons, as qw_*.
+  qw_sword: qw('sword'), qw_sword_2: qw('sword_2'), qw_sword_big: qw('sword_big'), qw_sword_golden: qw('sword_golden'), qw_claymore: qw('claymore'), qw_dagger: qw('dagger'), qw_dagger_2: qw('dagger_2'), qw_axe: qw('axe'), qw_axe_small: qw('axe_small'), qw_axe_double: qw('axe_double'), qw_hammer_small: qw('hammer_small'), qw_hammer_double: qw('hammer_double'), qw_spear: qw('spear'), qw_scythe: qw('scythe'), qw_bow_wooden: qw('bow_wooden'), qw_bow_wooden2: qw('bow_wooden2'), qw_bow_golden: qw('bow_golden'), qw_bow_evil: qw('bow_evil'), qw_shield_round: qw('shield_round'), qw_shield_round_2: qw('shield_round_2'), qw_shield_heater: qw('shield_heater'), qw_shield_heater_2: qw('shield_heater_2'), qw_shield_celtic_golden: qw('shield_celtic_golden'),
   hw_dirt_grave: hw('floor_dirt_grave'),
   // The swamp: reeds (rice), bamboo, berry bushes, mushrooms, palms, grass, flowers and a vine.
   ...crops('sw_reed', 'Rice', 4), ...crops('sw_bamboo', 'Bamboo', 4), ...crops('sw_bush', 'BushBerries', 4), ...crops('sw_mush', 'Mushroom', 4),
@@ -290,8 +295,8 @@ const MODELS = {
   // Moonwood's owls (scripts/blender/owl.py): the vulture's kind of bird rig, a smooth body grown from soft blobs, a big
   // round head with a pale face, glowing eyes, white brows, an amber beak, snowy barred plumage (one type, Steve 2026-12-15).
   // Moonwood's faerie dragons (scripts/blender/faeriedragon.py): a little lizard on butterfly wings, its own rig, always
-  // on the wing; the spellweaver's palette (faerie-weaver) swapped in for the spellweavers (TINTS).
-  faerie: { src: mob('faerie'), clips: ['Idle', 'Fly', 'Bite', 'Cast', 'Hit', 'Death'], tints: ['faerie-weaver'] },
+  // on the wing.
+  faerie: { src: mob('faerie'), clips: ['Idle', 'Fly', 'Bite', 'Cast', 'Hit', 'Death'] },
   owl: { src: mob('owl'), clips: ['Idle', 'Fly', 'Rake', 'Hit', 'Death'] },
   // The jungle's pterrordaxes (scripts/blender/pterrordax.py): a pterrordax on a rig of its own, always on the wing:
   // great tan membrane wings on one long finger, a long toothy beak gaping, a tall swept-back crest; one type, orange.

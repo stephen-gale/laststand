@@ -22,7 +22,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   fewer with abilities).
 - **Talents**: **one point per level up**, the first at level 2 (29 at level 30), spent in a tree of six rows of
   three (below); Reset is free. **They're learnt in your city**: tap the **barracks** (the Warrior), the **archery
-  range** (the Hunter) or the **Wizard's Sanctum** (the Mage: a pale mage tower with a spire in the city's roof colour and a glowing crystal, in the north of the city near the garrison, 16 m tall), from anywhere in the city, for the tree with Learn and Reset; they work straight away. With a point to spend
+  range** (the Hunter) or the **Wizard's Sanctum** (the Mage: a pale mage tower with a spire in the city's roof colour and a glowing crystal, near the garrison (in place of a home, mill or smithy if no open ground is within 18 m of it), 19 m tall), from anywhere in the city, for the tree with Learn and Reset; they work straight away. With a point to spend
   the building **glows orange** (pulsing), an orange **+** marks it on the maps, and the flight master's list marks the city
   "Talents". The Character screen (its Talents button, from level 2) only shows the tree, with "N points to spend at the
   barracks in your city" (a red dot on the portrait means one is waiting).
@@ -138,7 +138,7 @@ the band's bottom up to five above it.
   | Living Stone | collect | 6 living stones | the cave's Cragfist Elementals | 60% | 260 |
   | Candle Stubs | collect | 10 candle stubs | the cave's kobolds (diggers and rockcallers) | 60% | 260 |
   | Gloamfeather Plumes | collect | 8 Gloamfeather plumes | Moonwood's owls | 60% | 260 |
-  | Glimmering Wingscales | collect | 8 glimmering wingscales | Moonwood's faerie dragons (darters and spellweavers) | 60% | 260 |
+  | Glimmering Wingscales | collect | 8 glimmering wingscales | Moonwood's faerie dragons (darters) | 60% | 260 |
   | Starfallen Essence | collect | 8 Starfallen essences | Moonwood's Starfallen ghosts (apparitions and spectres) | 60% | 260 |
   | Moonkin Feathers | collect | 8 moonkin feathers | Moonwood's moonkin (thrashers and starcallers) | 60% | 260 |
   | Moonpetal Blooms | collect | 8 moonpetal blooms | Moonwood's Grovewild dryads (spearmaidens and thornguards) | 60% | 260 |
@@ -211,7 +211,7 @@ the band's bottom up to five above it.
   | Clever Girls | slay | slay 12 velociraptors | the jungle's velociraptors | every kill | 200 |
   | Back to the Deep | slay | lay 10 drowned to rest | the pirate cove's drowned sailors and headless gunners | every kill | 200 |
   | Hush the Night | slay | slay 10 owls | Moonwood's owls | every kill | 200 |
-  | Wings in the Moonlight | slay | slay 10 faerie dragons | Moonwood's faerie dragons (darters and spellweavers) | every kill | 200 |
+  | Wings in the Moonlight | slay | slay 10 faerie dragons | Moonwood's faerie dragons (darters) | every kill | 200 |
   | The Restless Highborne | slay | slay 10 Starfallen ghosts | Moonwood's Starfallen ghosts | every kill | 200 |
   | Clear the Roosts | slay | slay 10 moonkin | Moonwood's moonkin | every kill | 200 |
   | Thorns in the Glade | slay | slay 12 dryads | Moonwood's Grovewild dryads | every kill | 200 |
@@ -593,8 +593,7 @@ the band's bottom up to five above it.
   (for now the sentinel drawn 3.8 m tall), two sentinels rising with her. Its music is the haunted woods' for now.
   **Duskplume hippogryphs** (2026-12-14) in flocks, two at first, up to four further in. **Gloamfeather owls** (2026-12-14)
   in parliaments: two at first, three later, four and a pair further in (one snowy type since 2026-12-15).
-  **Glimmerwing faerie dragons** (2026-12-14) in flights: two darters at first, a spellweaver among them from the second tier on,
-  up to two spellweavers further in. **Starfallen ghosts** (2026-12-15) haunt it, hooded Highborne apparitions: two at first, a spectre
+  **Glimmerwing faerie dragons** (2026-12-14) in flights of darters (two at first, up to four further in), passive until hit. **Starfallen ghosts** (2026-12-15) haunt it, hooded Highborne apparitions: two at first, a spectre
   among them from the second tier on, up to three apparitions and two spectres further in. Meant to hold the other Ashenvale folk later (nightsabers).
 - **The jungle** (open ground among dense thickets of palms, willows and bamboo): a mossy floor in a steamy green shade, walled by palms, bamboo,
   willows and bushes, with flowers, ferns, mushrooms, vines, skull totems and pots, and torches. Tribesmen's war
@@ -1087,8 +1086,11 @@ Each armour piece worn shows on the warrior in its class's colours: the knight's
 Champion's gold) and its cloth too (drab, green, red, royal blue, crimson, white). The arms split at the elbow
 (shoulders, gloves) and the legs at the knee (leggings, boots), so every piece shows on its own; an empty slot shows
 his own steel. He holds the weapons of the style in use (sword and shield: main hand and shield; two-handed; dual
-wield: a blade in each hand), a model for each class and weapon type from the KayKit packs, tinted to the class's
-metal (`src/ui/gearLook.ts`). In the run and on the paper doll.
+wield: a blade in each hand), a model for each class and weapon type, tinted to the class's metal
+(`src/ui/gearLook.ts`): from the KayKit packs and Quaternius's Medieval Weapons (2026-12-15), most classes with two
+models for each kind (swords, axes, maces, polearms, daggers, bows, shields), each item one or the other (by its id),
+so a tier's finds don't all look alike: plain steel and wood early on, a big sword, a claymore, a double axe, a scythe
+and an evil red bow in the dark Reinforced class, a golden sword, bow and celtic shield in Champion's. In the run and on the paper doll.
 
 **Plate sets** (2026-12-15): over those colours, every plate piece the Warrior wears shows its class's own model, so
 each class looks different, piece by piece (our own low-poly sets, `scripts/blender/plate.py`, built into his model):
@@ -1213,7 +1215,6 @@ items and levels counted before achievements came in count towards them. Defined
 | Grimhowl Nightcaller | 140 | 15 | 1 s | 4 | The Grimhowl's shadow-weavers: pale silver-furred, a tattered violet mantle, orbs of shadow in both hands; keeps about 9 m back and hurls bolts of shadow. Hitting it interrupts it |
 | Gloamfeather Owl | 150 | 13 | 0.8 s | 3 | Moonwood's owls, in parliaments: always on the wing, hovering upright on long snowy wings barred grey-green, a big round head with a pale face, two glowing yellow eyes, white brows sweeping up into ear tufts and a big amber hooked beak, pale streamers under the tail; it rears back, then swoops and rakes with its talons (1.7 m). Hitting it interrupts it |
 | Glimmerwing Darter | 110 | 11 | 0.75 s | 3 | Moonwood's faerie dragons, in flights, leaving you be until one of the flight is hit: always on the wing, a little turquoise lizard with spotted back, yellow belly and a round frog-like head with big glossy eyes, orange cheek frills and crest, a curled spiral tail, on huge butterfly wings (orange-red to rose, a navy border with yellow spots and a crescent moon); rears back and darts in to bite. Hitting it interrupts it |
-| Glimmerwing Spellweaver | 130 | 14 | 1 s | 4 | The faerie dragon drawn bigger in azure with violet and magenta wings, among the flights from the second tier on: keeps about 9 m back and spits bolts of arcane light. Hitting it interrupts it |
 | Starfallen Apparition | 150 | 13 | 0.75 s | 4 | Moonwood's Highborne ghosts: a tall hooded wraith in spectral teal, the hood drawn up to a point and only two glowing eyes in its shadow, long thin arms in ragged sleeves ending in long hooked claws, the body running down into a tail of mist bound by three glowing bands and flaring out in tatters over the ground (it floats; no legs); two or three together; a two-claw rake. Hitting it interrupts it |
 | Starfallen Spectre | 125 | 15 | 1 s | 4 | The same ghost in violet, among the later hauntings: keeps about 9 m back and hurls bolts of shadow. Hitting it interrupts it |
 | Mournveil Banshee | 150 | 13 | 0.75 s | 4 | The haunted woods' banshees: the pale blue-white ghost of an elven woman, a great upswept mane of icy hair, long ears, a white gown flaring to the ground in tatters and fading to a cold glow (she floats; no legs), long bell sleeves, clawed hands; in choirs of two to four; a two-claw rake. Hitting it interrupts it |
