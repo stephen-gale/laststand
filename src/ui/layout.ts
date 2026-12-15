@@ -1,15 +1,10 @@
-import type { AbilityId, Weapon } from '../engine/tuning';
+import { ABILITIES, TWIN, type AbilityId, type Weapon } from '../engine/tuning';
 import { gameIcon } from './gameIcons';
 // The button cluster, Diablo Immortal style: Charge big in the bottom-right corner, the other abilities in an arc
 // round it, and the fighting-style button. (Auto attack has no button: it starts by itself.)
 
 /** What each button is called. */
-export const NAMES: Record<AbilityId, string> = {
-  heroic: 'Heroic Strike', charge: 'Charge', cleave: 'Cleave', rend: 'Rend', sunder: 'Sunder Armour', thunderclap: 'Thunder Clap', overpower: 'Overpower', execute: 'Execute',
-  arcane: 'Arcane Shot', concussive: 'Concussive Shot', multishot: 'Multi-Shot', sting: 'Poison Sting', mark: "Hunter's Mark", pet: 'Tame Beast', pierce: 'Piercing Shots', trap: 'Frost Trap', rapidfire: 'Rapid Fire', killshot: 'Kill Shot',
-  fireblast: 'Fire Blast', frostbolt: 'Frostbolt', missiles: 'Arcane Missiles', ignite: 'Ignite', weakness: 'Magic Weakness', wandspec: 'Wand Specialization', nova: 'Frost Nova', icelance: 'Ice Lance', pyroblast: 'Pyroblast',
-  cheapshot: 'Cheap Shot', sinister: 'Sinister Strike', bladeflurry: 'Blade Flurry', garrote: 'Garrote', expose: 'Expose Armour', riposte: 'Riposte', fanofknives: 'Fan of Knives', eviscerate: 'Eviscerate',
-};
+export const NAMES = Object.fromEntries(Object.entries(ABILITIES).map(([k, a]) => [k, a.name])) as Record<AbilityId, string>;
 /** Each ranged or Rogue move's colours: its glyph's ground (game-icons, credited), used for any move not yet in PAINTED_ONE. */
 export const ARCHER_GLYPH: Partial<Record<AbilityId, [string, string]>> = {
   arcane: ['#7a4ad8', '#201040'], concussive: ['#c86a2a', '#3a1608'], multishot: ['#3aa86a', '#0c2a18'], sting: ['#6aa82a', '#16280a'],
@@ -40,7 +35,7 @@ const TWINKLES: [number, number, number][] = [[22, 24, 13], [78, 20, 9], [80, 70
 const star = (x: number, y: number, r: number) => `M${x} ${y - r}Q${x + r * 0.16} ${y - r * 0.16} ${x + r} ${y}Q${x + r * 0.16} ${y + r * 0.16} ${x} ${y + r}Q${x - r * 0.16} ${y + r * 0.16} ${x - r} ${y}Q${x - r * 0.16} ${y - r * 0.16} ${x} ${y - r}Z`;
 const EXTRA: Partial<Record<AbilityId, string>> = { arcane: `<svg class="twinkles" viewBox="0 0 100 100"><path d="${TWINKLES.map(([x, y, r]) => star(x, y, r)).join('')}"/></svg>` };
 
-export const iconFor = (id: AbilityId, weapon: Weapon = 'sword') => { if (PAINTED_ONE.has(id)) return `<img class="paint" src="${ABILITY_ICON(id)}" alt="">`; const g = ARCHER_GLYPH[id], b = BADGE[id]; return g ? `<span class="paint glyph${b ? ' badged' : ''}" style="--a:${g[0]};--b:${g[1]}">${gameIcon(`ab_${id}`)}${b ? gameIcon(b, 'fxbadge') : ''}${EXTRA[id] ?? ''}</span>` : `<img class="paint" src="${ABILITY_ICON(id, weapon)}" alt="">`; };
+export const iconFor = (id: AbilityId, weapon: Weapon = 'sword') => { if (PAINTED_ONE.has(id)) return `<img class="paint" src="${ABILITY_ICON(id)}" alt="">`; const own = ARCHER_GLYPH[id], tw = TWIN[id] as AbilityId | undefined, g = own ?? (tw && ARCHER_GLYPH[tw]), gid = own ? id : tw && ARCHER_GLYPH[tw] ? tw : id, b = BADGE[id]; return g ? `<span class="paint glyph${b ? ' badged' : ''}" style="--a:${g[0]};--b:${g[1]}">${gameIcon(`ab_${gid}`)}${b ? gameIcon(b, 'fxbadge') : ''}${EXTRA[id] ?? ''}</span>` : `<img class="paint" src="${ABILITY_ICON(id, weapon)}" alt="">`; };
 
 /** The cluster sits in the bottom-right corner (300 × 280): Charge big in the corner (dragging it also walks); round
  *  its upper left a fan 120 px out, 34° apart, centred on 135° (straight up-left), so it widens evenly both ways as more

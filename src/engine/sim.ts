@@ -3,11 +3,11 @@
 import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, ATTACKERS, AWAKEN, CAMP, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
-  FRESH, QUEST, TWIN, MOUNT, PET, PET_FAMILIES, type PetFamily, STEALTH, ROGUE_IDS,
+  FRESH, QUEST, TWIN, HAMMER, MOUNT, PET, PET_FAMILIES, type PetFamily, STEALTH, SPRUNG, ownMove,
 } from './tuning';
 import type { Enemy, GameEvent, HitKind, Input, Pet, Player, Shot, Recent, State, Vec } from './types';
 import { DIFFICULTY, EASY, NORMAL, mobBase, MAX_LEVEL, QUESTS, SHRINE, XP, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
-import { LOOT, bracketOf, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
+import { BASE_OF, LOOT, bracketOf, gearFxOf, isCaster, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
 import { along, route } from './nav';
 import { GIVER_SPOTS, inTown } from './town';
 import { BIOME_LABEL } from './names';
@@ -340,11 +340,11 @@ function newTown(s: State, ev: GameEvent[]) {
  *  Knight's blows, Thunder Clap's radius for it, Charge's range (not too close) for it, bow range for the Archer's
  *  shots; Frost Trap any time. */
 export function inRangeFor(s: State, want: AbilityId): boolean {
-  const p = s.player, m = mods(s), id = s.cls === 'rogue' ? TWIN[want] ?? want : want; // (the Rogue's moves: their Warrior twins')
+  const p = s.player, m = mods(s), id = TWIN[want] ?? want; // (a twin class's moves: their Warrior's or Hunter's twins')
   const near = (r: number, min = 0) => s.enemies.some(e => { const d = len(sub(e.pos, p.pos)); return targetable(e) && d <= r + ENEMIES[e.type].radius && d >= min; });
-  if (id === 'trap') return true;
-  if (id === 'nova') return near(ABILITIES.nova.radius); // (the Mage's: round her)
+  if (id === 'trap') return SPRUNG.includes(s.cls ?? 'knight') ? near(ABILITIES.nova.radius) : true; // (Frost Nova, Psychic Scream, Howl of Terror: round them)
   if (isRanged(s.cls)) return near(RANGED.range);
+  if (id === 'charge' && s.cls === 'paladin') return near(CHARGE.range); // (Hammer of Justice: thrown, close up too)
   if (id === 'charge') return near(CHARGE.range + (WEAPON_TYPES[m.weapon].reach ? 3 : 0), CHARGE.min);
   if (id === 'thunderclap') return near(ABILITIES.thunderclap.radius);
   return near(m.reach + PLAYER.radius + 0.5);
@@ -359,8 +359,8 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   const p = s.player, hp0 = p.hp;
   const n0 = ev.length;
   updatePlayer(s, p, input, ev);
-  // The Rogue's moves run as their Warrior twins (TWIN); the buttons hear back under her moves' own names.
-  if (s.cls === 'rogue') for (let k = n0; k < ev.length; k++) { const e = ev[k]; if ((e.type === 'ability' || e.type === 'noRage') && ROGUE_OF[e.id]) e.id = ROGUE_OF[e.id]!; }
+  // A twin class's moves run as their Warrior's or Hunter's (TWIN); the buttons hear back under the class's own names.
+  if (s.cls && BASE_OF[s.cls] !== s.cls) for (let k = n0; k < ev.length; k++) { const e = ev[k]; if (e.type === 'ability' || e.type === 'noRage') e.id = ownMove(s.cls, e.id); }
   if (input.tame) tame(s, input.tame, ev);
   updatePet(s, ev);
   if (input.talk !== undefined && input.talk !== null) talk(s, input.talk, ev);
@@ -419,6 +419,9 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   p.calm += TICK;
   const m = mods(s);
   if (p.calm > m.regenAfter && p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + m.regen * TICK);
+  // Power Word: Shield: whole again whenever nothing is fighting her (no timer: it lasts till broken).
+  if (m.knows('pwshield')) { const full = Math.round(p.maxHp * ABILITIES.pwshield.share); if ((p.shield ?? 0) < full && !s.enemies.some(e => alive(e) && hostile(e))) { p.shield = full; ev.push({ type: 'shieldUp' }); } }
+  else if (p.shield) p.shield = 0;
   // Timers: the swing timers, the GCD and cooldowns run all the time.
   p.swingT = Math.max(0, p.swingT - TICK); p.offT = Math.max(0, p.offT - TICK); p.shotT = Math.max(0, (p.shotT ?? 0) - TICK); p.trapCd = Math.max(0, (p.trapCd ?? 0) - TICK);
   p.gcd = Math.max(0, p.gcd - TICK); p.clapCd = Math.max(0, p.clapCd - TICK);
@@ -468,18 +471,13 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
     if (close) attack(close);
   }
 
-  // Abilities (the Rogue's as their Warrior twins).
+  // Abilities (a twin class's as their Warrior's or Hunter's: the events are renamed back in step).
   const want = input.ability;
   if (want) {
-    const id = s.cls === 'rogue' ? TWIN[want] ?? want : want, cost = mm.cost(id);
+    const id = TWIN[want] ?? want, cost = mm.cost(id);
     const fail = () => ev.push({ type: 'noRage', id });
     if (!mm.knows(id)) { /* not learned yet: the button isn't there */ }
-    else if (archer) {
-      // The Mage's spells run as their Archer twins (TWIN); the buttons hear back under the spell's own name.
-      const n0 = ev.length;
-      archerAbility(s, p, TWIN[id] ?? id, tgt, aim, mm, attack, fail, ev);
-      if (id !== (TWIN[id] ?? id)) for (let k = n0; k < ev.length; k++) { const e = ev[k]; if (e.type === 'ability') e.id = id; }
-    }
+    else if (archer) archerAbility(s, p, id, tgt, aim, mm, attack, fail, ev);
     else if (p.gcd > 0 || busy) { /* on the global cooldown */ }
     else if (id === 'heroic' || id === 'cleave') {
       // A blow of its own straight away, on the global cooldown (paid now; the swing timer carries on as it was).
@@ -490,6 +488,19 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
         p.rage -= cost; p.gcd = GCD; p.facing = angleOf(sub(t.pos, p.pos));
         p.action = { kind: 'swing', hand: 'main', t: 0, target: t.id, hit: false, with: id, n: p.swings++ };
         ev.push({ type: 'ability', id }, { type: 'swing', step: p.swings, hand: 'main', with: id });
+      }
+    }
+    else if (id === 'charge' && s.cls === 'paladin') {
+      // Hammer of Justice: Charge's numbers, thrown (no rush: Steve, paladins don't rush about): it lands a moment later.
+      const t = tgt && len(sub(tgt.pos, p.pos)) <= CHARGE.range + ENEMIES[tgt.type].radius ? tgt : pickTarget(s, CHARGE.range, aim) ?? undefined;
+      if (p.chargeCd > 0 || !t) fail();
+      else {
+        p.chargeCd = mm.chargeCd; p.gcd = GCD; p.facing = angleOf(sub(t.pos, p.pos));
+        p.action = { kind: 'recover', t: 0, dur: HAMMER.recover };
+        addRage(s, -ABILITIES.charge.rage);
+        attack(t);
+        fire(s, { kind: 'hammer', mine: true, owner: 0, from: p.pos, dir: norm(sub(t.pos, p.pos)), speed: HAMMER.speed, damage: 0, ability: 'charge', target: t.id }, ev);
+        ev.push({ type: 'throw' }, { type: 'ability', id });
       }
     }
     else if (id === 'charge') {
@@ -640,7 +651,7 @@ function archerAbility(s: State, p: Player, id: AbilityId, tgt: Enemy | undefine
     // Frost Trap: set at her feet (a fresh one replaces the last), waiting for the first enemy to come near. (The
     // Mage's Frost Nova: the same, sprung at once round her, if anything's in reach of it.)
     if (p.trapCd > 0) { fail(); return; }
-    if (s.cls === 'mage') {
+    if (SPRUNG.includes(s.cls ?? 'knight')) {
       if (!s.enemies.some(e => targetable(e) && len(sub(e.pos, p.pos)) <= ABILITIES.nova.radius + ENEMIES[e.type].radius)) { fail(); return; }
       p.trapCd = ABILITIES.trap.cooldown; p.rage -= cost; p.gcd = GCD;
       ev.push({ type: 'ability', id });
@@ -678,7 +689,7 @@ function archerAbility(s: State, p: Player, id: AbilityId, tgt: Enemy | undefine
 }
 
 /** What the player's shots are: the Archer's arrows, or the Mage's bolts (the same rules; drawn as her spells). */
-const boltOf = (s: State): Shot['kind'] => (s.cls === 'mage' ? 'spell' : 'arrow');
+const boltOf = (s: State): Shot['kind'] => (isCaster(s.cls) ? 'spell' : 'arrow');
 
 /** Frost Trap: sprung by the first enemy fighting her (or not) to come within reach of it, slowing the attacks of all
  *  round it (as Thunder Clap does). */
@@ -752,6 +763,14 @@ function updateShots(s: State, ev: GameEvent[]) {
       for (const e of s.enemies) {
         if (gone || !targetable(e) || sh.hit.includes(e.id)) continue;
         if (len(sub(e.pos, sh.pos)) > ENEMIES[e.type].radius + SHOT.radius) continue;
+        if (sh.kind === 'hammer') {
+          // Hammer of Justice: for its own target (it passes others by); lands as Charge does, round where it strikes.
+          if (sh.target !== undefined && sh.target !== e.id && s.enemies.some(o => o.id === sh.target && targetable(o))) continue;
+          gone = true; aggroCamp(s, e.camp);
+          ev.push({ type: 'shotHit', kind: sh.kind, pos: { ...sh.pos } });
+          chargeImpact(s, p, ev, { ...e.pos });
+          continue;
+        }
         if (sh.kind === 'arrow' || sh.kind === 'spell') {
           // The Archer's arrow: Auto Shot's like a swing (it can be dodged; it gives Focus), only the first enemy it meets;
           // an ability's (for its own target, if it has one) does what the ability does.
@@ -785,12 +804,12 @@ function updateShots(s: State, ev: GameEvent[]) {
       if (how === 'dodge') ev.push({ type: 'dodge', id: sh.owner });
       else if (how === 'block') {
         const dmg = Math.round(sh.damage * def * (1 - m.blockReduce) * m.taken);
-        p.hp -= dmg; p.calm = 0; p.facing = angleOf({ x: -sh.vel.x, z: -sh.vel.z });
+        p.hp -= absorb(s, dmg, ev); p.calm = 0; p.facing = angleOf({ x: -sh.vel.x, z: -sh.vel.z });
         addRage(s, RAGE.taken * dmg / p.maxHp);
         ev.push({ type: 'blocked', id: sh.owner, damage: dmg });
       } else {
         const dmg = Math.round(sh.damage * def * m.taken);
-        p.hp -= dmg; p.invuln = PLAYER.hurtInvuln; p.calm = 0;
+        p.hp -= absorb(s, dmg, ev); p.invuln = PLAYER.hurtInvuln; p.calm = 0;
         addRage(s, RAGE.taken * dmg / p.maxHp);
         ev.push({ type: 'hurt', damage: dmg }, { type: 'shotHit', kind: sh.kind, pos: { ...sh.pos } });
       }
@@ -926,26 +945,24 @@ function abilityHit(s: State, p: Player, e: Enemy, id: 'rend' | 'sunder' | 'over
   aggroCamp(s, e.camp);
 }
 
-function chargeImpact(s: State, p: Player, ev: GameEvent[]) {
+function chargeImpact(s: State, p: Player, ev: GameEvent[], at: Vec = p.pos) {
   let first = true;
   const m = mods(s), shock = m.shock;
-  // Shockwave: everything near where you land is stunned too.
+  // Shockwave: everything near where you land (or the hammer does) is stunned too.
   if (shock) {
-    for (const e of s.enemies) if (targetable(e) && len(sub(e.pos, p.pos)) < shock.radius) { e.state = 'stunned'; e.t = shock.stun; e.token = false; }
-    ev.push({ type: 'shock', pos: { ...p.pos }, radius: shock.radius });
+    for (const e of s.enemies) if (targetable(e) && len(sub(e.pos, at)) < shock.radius) { e.state = 'stunned'; e.t = shock.stun; e.token = false; }
+    ev.push({ type: 'shock', pos: { ...at }, radius: shock.radius });
   }
   for (const e of s.enemies) {
     if (!targetable(e)) continue;
-    const d = sub(e.pos, p.pos);
+    const d = sub(e.pos, at), from = sub(e.pos, p.pos);
     if (len(d) > CHARGE.splash + ENEMIES[e.type].radius) continue;
-    damageEnemy(s, e, m.chargeDamage, norm(d), CHARGE.knock, true, 'charge', first ? CHARGE.hitstop : 0, ev);
+    damageEnemy(s, e, m.chargeDamage, norm(len(d) > 0.01 ? d : from), CHARGE.knock, true, 'charge', first ? CHARGE.hitstop : 0, ev);
     if (alive(e)) { e.state = 'stunned'; e.t = CHARGE.stun; e.token = false; }
     first = false;
   }
 }
 
-/** The other way from TWIN, for the Rogue: the Warrior's move, and hers that works as it. */
-const ROGUE_OF: Partial<Record<AbilityId, AbilityId>> = Object.fromEntries((Object.entries(TWIN) as [AbilityId, AbilityId][]).filter(([r]) => [...ROGUE_IDS, 'expose'].includes(r)).map(([r, k]) => [k, r]));
 
 /** Add rage (Unbridled Wrath adds more), up to the most you can hold. */
 /** Rage (the Archer's Focus): none at all until there's something to spend it on (Heroic Strike or Arcane Shot, level
@@ -1011,6 +1028,16 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   if (d.poise && (e.state === 'windup' || e.state === 'strike')) return;
   e.state = 'hurt'; e.t = d.hurt * (heavy ? 1.6 : 1);
   if (d.poise) e.t = d.hurt;
+}
+
+/** The Priest's Power Word: Shield takes what it can of a blow first (what's left goes on her health). */
+function absorb(s: State, dmg: number, ev: GameEvent[]) {
+  const p = s.player, sh = p.shield ?? 0;
+  if (sh <= 0 || dmg <= 0) return dmg;
+  const took = Math.min(sh, dmg);
+  p.shield = sh - took;
+  ev.push({ type: 'shieldHit', left: p.shield });
+  return dmg - took;
 }
 
 // ------------------------------------------------------------------------------------------------------------------- pet
@@ -1251,7 +1278,7 @@ function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
   if (how === 'block') {
     p.facing = angleOf(sub(e.pos, p.pos));
     const dmg = Math.round(hit * (1 - m.blockReduce) * m.taken);
-    p.hp -= dmg; p.calm = 0;
+    p.hp -= absorb(s, dmg, ev); p.calm = 0;
     // Spiked Shield: blocked hits hurt the attacker.
     if (m.thorns) damageEnemy(s, e, m.thorns, norm(sub(e.pos, p.pos)), 1, false, 'thorns', 0, ev);
     const away = norm(sub(p.pos, e.pos)), push = d.poise ? 4 : 1.5;
@@ -1261,7 +1288,7 @@ function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
     return;
   }
   const dmg = Math.round(hit * m.taken);
-  p.hp -= dmg; p.invuln = PLAYER.hurtInvuln; p.calm = 0;
+  p.hp -= absorb(s, dmg, ev); p.invuln = PLAYER.hurtInvuln; p.calm = 0;
   const away = norm(sub(p.pos, e.pos)), push = d.poise ? 6 : 2;
   p.vel = { x: p.vel.x + away.x * push, z: p.vel.z + away.z * push };
   addRage(s, RAGE.taken * dmg / p.maxHp);
