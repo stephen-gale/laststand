@@ -593,6 +593,9 @@ body.menu #guide { display: none; }
 /* Names: on the home screen, the Character screen and the Change character rows; typed in when a character's made. */
 .cname { font: 700 22px var(--title); color: var(--gold); letter-spacing: .06em; text-transform: none; }
 .figure b.cname { font-size: 20px; }
+.figure .setprog { font-family: var(--body); font-size: 13px; color: var(--muted); }
+.figure .setprog b { color: var(--gold); }
+.figure .setprog.full b { color: #1eff00; }
 #overlay button.charrow b small { display: block; font: 600 12px var(--body); color: var(--muted); letter-spacing: 0; text-transform: none; }
 #overlay button.charrow b { text-align: left; overflow: hidden; text-overflow: ellipsis; }
 #overlay .charrow .edit { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: var(--gold); background: #0006; border: 1px solid var(--bronze); }
@@ -611,8 +614,10 @@ body.menu #guide { display: none; }
 .debuffs .dbg { display: block; overflow: hidden; }
 .debuffs .dbg .paint.glyph { border-radius: 3px; }
 
-/* A wild animal that leaves you be till attacked (foxes, stags, tallgrass striders): its name yellow, as WoW's neutral mobs. */
-#target .info > #tgtname { color: #ff4b3a; } /* hostile, as WoW's */
+/* The target's name in its level's colour (Steve): white within range, green below, red above (grey far below). A wild
+   animal that leaves you be till attacked (foxes, stags, tallgrass striders): yellow, as WoW's neutral mobs. */
+#target .info > #tgtname.con.grey { color: #9d9d9d; } #target .info > #tgtname.con.green { color: #40c040; }
+#target .info > #tgtname.con.white { color: #f2ead8; } #target .info > #tgtname.con.red, #target .info > #tgtname.con.skull { color: #ff4b3a; }
 #target .info > #tgtname.neutral { color: #ffe600; }
 
 /* Achievements (Character → Achievements): time played, then each category folded, its count earned on the right; a

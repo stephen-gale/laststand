@@ -9,7 +9,7 @@ import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, MOB, SHRINE, con, mobScale, questLevel, xpFor, type QuestDef, SHRINE_NAMES, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, ROW_POINTS, DIFFICULTY, NORMAL, spent, tierOpen, xpToNext } from './engine/talents';
-import { ARMOUR_SLOTS, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, isRanged, styleLevel, KIND_NAMES, SLOT_NAMES, STAT_NAMES, STYLE_NAMES, armourType, baseLine, baseStat, gearFxOf, kitOf, onlyFor, slotsFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
+import { ARMOUR_SLOTS, setProgress, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, isRanged, styleLevel, KIND_NAMES, SLOT_NAMES, STAT_NAMES, STYLE_NAMES, armourType, baseLine, baseStat, gearFxOf, kitOf, onlyFor, slotsFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { atQuests, baseOf, flights, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
 import { WORLD_SEED, cellProps, zone, zoneSeed, type ZoneKind } from './engine/world';
 import { BIOME_LABEL } from './engine/names';
@@ -547,7 +547,7 @@ async function start() {
     const armourCut = Math.round((1 - defence(s, s.level)) * 100);
     show(`<button id="chclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Character</h1>
       <div class="doll"><div class="col">${LEFT.map(sl => slot(sl)).join('')}</div>
-        <div class="figure"><canvas class="knight" id="doll3d"></canvas><b class="cname">${esc(nameOf(profile))}</b><b>Level ${s.level}</b>${xpBar()}</div>
+        <div class="figure"><canvas class="knight" id="doll3d"></canvas><b class="cname">${esc(nameOf(profile))}</b><b>Level ${s.level}</b>${xpBar()}${(() => { const sp = setProgress([...Object.values(profile.worn), ...profile.bag], profile.cls, s.level); return `<small class="setprog${sp.have === sp.of ? ' full' : ''}" aria-label="${esc(sp.name)} set: ${sp.have} of ${sp.of} pieces">${esc(sp.name)} set <b>${sp.have}/${sp.of}</b></small>`; })()}</div>
         <div class="col">${RIGHT.map(sl => slot(sl)).join('')}</div></div>
       <div class="wslots">${WEAPON_ROW[profile.cls].filter(sl => (sl !== 'two' || profile.level >= STYLE_LEVEL.two) && (sl !== 'off' || profile.level >= styleLevel(profile.cls, 'dual')) && (sl !== 'quiver' || profile.level >= QUIVER_LEVEL) || profile.worn[sl]).map(sl => { const st = profile.cls === 'knight' || profile.cls === 'rogue' ? profile.cls === 'rogue' && sl === 'main' ? 'shield' : STYLE_OF[sl] : undefined, can = !!st && stylesOf(s.kit, s.level).includes(st);
         return `<div class="wstyle${STYLE_USES[profile.cls][style].includes(sl) ? ' on' : ''}"><small>${profile.cls === 'mage' && sl === 'quiver' ? 'Off hand' : SLOT_NAMES[sl]}</small><div>${slot(sl, 52)}</div>${st ? `<button class="equip${st === style ? ' using' : ''}" data-style="${st}" ${can && st !== style ? '' : 'disabled'}>${st === style ? 'Equipped' : 'Equip'}</button>` : ''}</div>`; }).join('')}</div>
@@ -559,10 +559,8 @@ async function start() {
       ${profile.bag.length ? `<div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
         return `<button class="cell" data-item="${it.id}" aria-label="${it.name}">${itemIcon(it, 52)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}</div>`
         : ''}
-      ${profile.level >= 2 ? `<button id="talbtn" class="alt" style="position:relative">Talents${freePoints() > 0 ? `<i class="badge">${freePoints()}</i>` : ''}</button>` : ''}
       <button id="achbtn" class="alt">Achievements <small>${tally(getStats().earned).earned} / ${ACHIEVEMENTS.length}</small></button>
       <div class="row"><button id="sellall" class="alt half" ${profile.bag.length ? '' : 'disabled'}>Sell all</button><button id="back" class="half">Back</button></div>`, true, refresh);
-    $('talbtn')?.addEventListener('click', () => talentScreen(from)); // (talents live on the Character screen; none till level 2)
     $('achbtn').addEventListener('click', () => achievementScreen(from));
     overlay.querySelectorAll<HTMLElement>('[data-item]').forEach(el => el.addEventListener('click', () => itemTip(el, Number(el.dataset.item))));
     portrait = new Portrait($('doll3d') as HTMLCanvasElement, dollKey === 'knight' ? figureOf(profile.cls, raceOf(profile)) : dollKey, profile.worn, style);
@@ -594,7 +592,7 @@ async function start() {
       if (from === 'pause') pauseMenu(); else title();
     });
   };
-  // Achievements (Character → Achievements, under Talents): the character's own, by category, each category with how
+  // Achievements (Character → Achievements, under the inventory): the character's own, by category, each category with how
   // many are earned; time played at the top. Tap one not yet earned for a bar of how far along it is.
   const openCats = new Set<CategoryId>();
   const achievementScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
@@ -690,7 +688,7 @@ async function start() {
   const TREE = CLASS_TALENTS[CLS]; // (this character's tree)
   let picked = TREE[0].id;
   /** Talents are learnt (and reset) in the city, at the barracks (the Knight) or the archery range (the Archer): they take
-   *  effect straight away. From the Character screen they're only shown. */
+   *  effect straight away. Nowhere else shows them. */
   let inRun = false;
   const applyTalents = () => {
     if (!inRun) return;
@@ -902,11 +900,12 @@ async function start() {
     if (k !== tgtKey) {
       tgtKey = k;
       tface.show(e.type, () => enemyFigure(e.type), idleClip(e.type));
-      tgtName.textContent = ENEMY_NAMES[e.type]; tgtName.classList.toggle('long', ENEMY_NAMES[e.type].length > 13); tgtName.classList.toggle('neutral', PASSIVE.includes(e.type)); // (as WoW's: red for hostile, yellow for those that leave you be)
+      tgtName.textContent = ENEMY_NAMES[e.type];
       targetEl.classList.toggle('elite', e.camp === 0 || isBoss(e.type));
     }
     const c = con(e.level, state.level);
     tgtLvl.textContent = c === 'skull' ? '??' : String(e.level); tgtLvl.className = `con ${c}`;
+    tgtName.className = `${PASSIVE.includes(e.type) ? 'neutral' : `con ${c}`}${ENEMY_NAMES[e.type].length > 13 ? ' long' : ''}`; // (its name in its level's colour, as the level: white in range, green below, red above; yellow for those that leave you be, as WoW's)
     tgtFill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`;
     tgtHp.textContent = `${Math.max(0, Math.ceil(e.hp))} / ${e.maxHp}`;
     // Its debuffs under its health, as over its bar (Rend, Sunder Armour; the Archer's Poison Sting, Hunter's Mark).
@@ -927,10 +926,9 @@ async function start() {
     pauseMenu();
   });
   function pauseMenu() {
-    const free = freePoints();
     show(`<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button><button id="pstats" class="corner right" aria-label="Settings">${SETTINGS_ICON}</button><h1>Paused</h1>
       <div class="runlevel"><div><b>${DIFFICULTY[state.difficulty].name}</b><small class="con ${con(questLevel(baseOf(state)), state.level)}">Mobs level ${baseOf(state)}–${baseOf(state) + MOB.band}</small></div></div><button id="resume">Resume</button>
-      <button id="charbtn" class="alt${profile.upgrade || free > 0 ? ' dot' : ''}">Character</button>
+      <button id="charbtn" class="alt${profile.upgrade ? ' dot' : ''}">Character</button>
       <button id="quit" class="alt">Leave town</button>`);
     $('mute').addEventListener('click', toggleMute);
     $('pstats').addEventListener('click', () => settingsScreen('pause'));
@@ -1098,7 +1096,7 @@ async function start() {
       $('petfill').style.width = `${Math.max(0, pet.hp) / pet.maxHp * 100}%`; pf.classList.toggle('down', pet.state === 'down');
     }
     lvl.textContent = String(state.level); refreshFace(); $('pname').textContent = nameOf(profile);
-    $('face').classList.toggle('dot', freePoints() > 0 || !!profile.upgrade); // (the portrait opens the Character screen, where both are)
+    $('face').classList.toggle('dot', !!profile.upgrade); // (the portrait opens the Character screen; talents are only at the trainer, so no dot for them)
     xpFill.style.width = `${state.xp / xpToNext(state.level) * 100}%`;
     drawNextDing();
     // The quest log, and what each giver has over their head.

@@ -1,5 +1,5 @@
 // Achievements: the character's own (each character earns its own, kept in its stats, `warrior-stats`). They give no
-// points; the Achievements screen (Character → Achievements, under Talents) shows how many of each category are earned,
+// points; the Achievements screen (Character → Achievements, under the inventory) shows how many of each category are earned,
 // time played at the top, and tapping one not yet earned shows how far along it is. Every achievement reads its progress
 // from the lifetime stats (src/ui/stats.ts), so what was counted before achievements came in counts towards them.
 import { BOSSES, ENEMY_NAMES, type EnemyType } from '../engine/tuning';
@@ -32,7 +32,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'outlaws', name: 'Peacekeeper', plural: 'bandits, raiders, tribesmen and centaurs', types: ['bandit', 'woodbandit', 'banditmage', 'raider', 'tribal', 'corsair', 'witch', 'orc', 'orccaster', 'centaur', 'centaurcaster', 'centaurbrute'] },
   { id: 'tauren', name: 'Horn Breaker', plural: 'tauren', types: ['tauren', 'taurencaster'] },
   { id: 'quillbacks', name: 'Boar Breaker', plural: 'quillbacks', types: ['quilboar', 'earthcaller'] },
-  { id: 'undead', name: 'Gravewarden', plural: 'undead', types: ['zombie', 'ghoul', 'banshee', 'apparition', 'spectre', 'minion', 'brute', 'archer', 'skelmage', 'ghost', 'wraith', 'drowned', 'gunner'] },
+  { id: 'undead', name: 'Gravewarden', plural: 'undead', types: ['zombie', 'ghoul', 'banshee', 'apparition', 'minion', 'brute', 'archer', 'skelmage', 'ghost', 'wraith', 'drowned', 'gunner'] },
   { id: 'monsters', name: 'Monster Slayer', plural: 'ogres, yetis, harpies and other monsters', types: ['ogre', 'ogremage', 'yeti', 'prickling', 'thornhulk', 'mushnub', 'mushbrute', 'harpy', 'harpycaster'] },
   { id: 'elementals', name: 'Stone and Slime', plural: 'elementals, giants and oozes', types: ['golemling', 'golem', 'airelemental', 'waterelemental', 'rockelemental', 'giant', 'snowling', 'ooze', 'tarooze', 'spikeooze'] },
   { id: 'sea', name: 'Tidebreaker', plural: 'naga and creatures of the sea', types: ['naga', 'nagacaster', 'mirefin', 'murloc', 'tideseer', 'finback', 'jawbrute', 'tentacle', 'makrura', 'makrurabrute'] },

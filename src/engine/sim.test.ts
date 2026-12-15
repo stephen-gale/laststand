@@ -853,6 +853,15 @@ describe('gear', () => {
     for (let k = 0; k < 600; k++) { let it; [it, seed] = rollItem(seed, 12, k, 'green', 20, 'knight', { ...have, feet: 5 }); if (it.kind === 'feet') feet0++; }
     expect(feet).toBeGreaterThan(feet0 * 2);
   });
+  it('quests below level 6 reward Recruit\'s pieces you\'re missing', () => {
+    const have: Partial<Record<string, number>> = {};
+    let seed = 3;
+    for (let k = 0; k < 6; k++) {
+      let it; [it, seed] = rollItem(seed, 4, k, 'green', 4, 'knight', have, true);
+      expect(it.level).toBeLessThan(6); expect(have[it.kind]).toBeUndefined();
+      have[it.kind] = 0;
+    }
+  });
 
   it('greens: within six item levels from the bottom of the mobs\' band, stats from the suffix, weapons with more', () => {
     let seed = 5;
@@ -968,8 +977,9 @@ describe('gear', () => {
       expect([...r.events, ...p.events].filter(e => e.type === 'pickup')).toHaveLength(1);
       expect(p.s.found).toHaveLength(1);
     }
-    expect(drops).toBeGreaterThan(200 * LOOT.campChance * 0.5);
-    expect(drops).toBeLessThan(200 * LOOT.campChance * 1.6);
+    const chance = LOOT.campChance(arena(['goblin', 0, -1.2]).level);
+    expect(drops).toBeGreaterThan(200 * chance * 0.5);
+    expect(drops).toBeLessThan(200 * chance * 1.6);
   }, 20000);
 });
 
@@ -1044,7 +1054,7 @@ describe('zones', () => {
       cave: ['goblin', 'hobgoblin', 'goblincaster', 'rat', 'spider', 'bat', 'nightwing', 'spikeooze', 'mushnub', 'mushbrute', 'kobold', 'rockcaller', 'rockelemental'], swamp: ['wasp', 'snake', 'serpent', 'frog', 'ooze', 'tarooze', 'mirefin', 'murloc', 'tideseer', 'crocolisk'], desert: ['airelemental', 'scorpid', 'silithid', 'silithidreaver', 'silithidwasp', 'bandit', 'prickling', 'thornhulk', 'raptor', 'sandtroll', 'sandtrollhexer', 'vulture', 'roc'],
       snow: ['snowling', 'raider', 'yeti', 'gnome', 'sparkwright', 'radguard', 'bear'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder'], haunted: ['worg', 'worgen', 'worgencaster', 'banshee', 'gravewarden', 'plaguebrewer', 'deathstalker', 'ghost', 'wraith', 'witch', 'bat', 'zombie', 'ghoul', 'minion', 'archer', 'skelmage', 'brute'], plains: ['thunderlizard', 'lion', 'lioness', 'harvestgolem', 'harvestwatcher', 'gryphon', 'boar', 'strider', 'bull', 'fox', 'stag', 'centaur', 'centaurcaster', 'centaurbrute'],
       jungle: ['pterrordax', 'tiger', 'tribal', 'birb', 'armabee', 'monkroose', 'velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus', 'troll', 'trollaxe', 'trollhexer', 'panther'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul', 'ghost', 'wraith'],
-      cove: ['crab', 'corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster', 'waterelemental', 'turtle', 'makrura', 'makrurabrute'], savanna: ['chimaera', 'giant', 'chimaera', 'kodo', 'chimaera', 'basilisk', 'windserpent', 'skycoil', 'raptor', 'harpy', 'harpycaster', 'quilboar', 'earthcaller', 'tauren', 'taurencaster', 'canyonwolf'], moonwood: ['apparition', 'spectre', 'faerie', 'owl', 'dryad', 'dryadthorn', 'hippogryph', 'nightelf', 'nightelfdruid', 'spiderlurker', 'furbolg', 'furbolgshaman', 'satyr', 'satyrcaster', 'satyrrogue', 'moonkin', 'moonkincaster', 'stag', 'fox', 'wolf'] };
+      cove: ['crab', 'corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster', 'waterelemental', 'turtle', 'makrura', 'makrurabrute'], savanna: ['chimaera', 'giant', 'chimaera', 'kodo', 'chimaera', 'basilisk', 'windserpent', 'skycoil', 'raptor', 'harpy', 'harpycaster', 'quilboar', 'earthcaller', 'tauren', 'taurencaster', 'canyonwolf'], moonwood: ['apparition', 'faerie', 'owl', 'dryad', 'dryadthorn', 'hippogryph', 'nightelf', 'nightelfdruid', 'spiderlurker', 'furbolg', 'furbolgshaman', 'satyr', 'satyrcaster', 'satyrrogue', 'moonkin', 'moonkincaster', 'stag', 'fox', 'wolf'] };
     for (const seed of [7, 101]) {
       for (const k of ZONES.slice(1)) {
         const z = zone(zoneSeed(seed, k)), c = z.dungeons[0];

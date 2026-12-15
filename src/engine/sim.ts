@@ -113,7 +113,7 @@ function rollRewards(s: State): Item[] {
   for (let n = 0; n < CHAIN.rewards; n++) {
     let item!: Item;
     for (let t = 0; t < 8; t++) {
-      [item, s.seed] = rollItem(s.seed, baseOf(s), s.nextId, n === 0 && b < LOOT.blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', s.have);
+      [item, s.seed] = rollItem(s.seed, baseOf(s), s.nextId, n === 0 && b < LOOT.blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', s.have, s.level < LOOT.starterBelow); // (below level 6: Recruit's pieces you're missing, the first set)
       if (!out.some(o => o.kind === item.kind)) break;
     }
     s.nextId++; out.push(item);
@@ -160,8 +160,8 @@ function handIn(s: State, ev: GameEvent[], k: number, pick = 0) {
   ev.push({ type: 'questDone', id: q.id, xp, giver: k, where: g.where });
   gainXp(s, xp, s.player.pos, ev, true);
   const reward = g.rewards?.[pick] ?? g.rewards?.[0];
-  if (reward) dropItem(s, giverAt(s, k), ev, 0, true, reward);
-  else for (let n = 0; n < LOOT.quest; n++) dropItem(s, giverAt(s, k), ev, LOOT.blueChance, true);
+  if (reward) dropItem(s, giverAt(s, k), ev, 0, true, false, reward);
+  else for (let n = 0; n < LOOT.quest; n++) dropItem(s, giverAt(s, k), ev, LOOT.blueChance, true, s.level < LOOT.starterBelow);
   followUp(s, g);
   if (s.givers.every(g => g.status === 'turned')) {
     newQuests(s); s.crumb = s.questZone;
@@ -241,11 +241,11 @@ function updateCave(s: State, ev: GameEvent[]) {
   ev.push({ type: 'cave', enter: !forest && here !== 'town', at: { ...s.player.pos }, name, label: here === 'town' && z.kind !== 'town' ? BIOME_LABEL.settlement : BIOME_LABEL[kind] });
 }
 /** Drop an item on the ground near `at`: a green, or (the Chieftain's, sometimes) a blue. */
-function dropItem(s: State, at: Vec, ev: GameEvent[], blueChance = 0, clear = false, given?: Item) {
+function dropItem(s: State, at: Vec, ev: GameEvent[], blueChance = 0, clear = false, starter = false, given?: Item) {
   let item: Item, a: number, b: number;
   [b, s.seed] = rand(s.seed);
   if (given) item = given;
-  else [item, s.seed] = rollItem(s.seed, baseOf(s), s.nextId++, b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', s.have);
+  else [item, s.seed] = rollItem(s.seed, baseOf(s), s.nextId++, b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', s.have, starter);
   [a, s.seed] = rand(s.seed);
   let pos = { x: at.x + Math.sin(a * 6.283) * 2.5, z: at.z + Math.cos(a * 6.283) * 2.5 };
   // `clear`: land it out of your reach (on the far side of the mob from you), so it's picked up by walking over it, not
@@ -1415,7 +1415,7 @@ function updateCamps(s: State, ev: GameEvent[]) {
         c.status = 'cleared'; c.timer = CAMP.respawn; ev.push({ type: 'campCleared', id: c.id, boss: !!def.boss });
         // Sometimes a green.
         let r: number; [r, s.seed] = rand(s.seed);
-        if (r < LOOT.campChance) dropItem(s, def, ev);
+        if (r < LOOT.campChance(s.level)) dropItem(s, def, ev);
       }
       else if (dist > CAMP.sleep && mine.every(e => e.state === 'idle' || e.state === 'spawn' || e.state === 'home' || e.state === 'lying')) {
         s.enemies = s.enemies.filter(e => e.camp !== c.id);

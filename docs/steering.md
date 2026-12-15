@@ -818,6 +818,8 @@
 - Wild plains camps, quests Rusted Cogs + Scrap the Scarecrows, achievements family 'golems'. Their landmark (2026-12-15):
   'farmstead' on the plains (scripts/blender/lm_farmstead.py → lm_farmstead), behind a golem camp; and fields round
   every golem camp (golemFields in landmarks.ts, FIELD_R 18; lm_field_wheat/furrow/cabbage/pumpkin from the same script).
+  Steve 2026-12-15 ("still feels out of place"): golemFields also puts lm_fence_broken on 40% of the farmland's outer
+  edges and one of FARM_BITS (lm_haybale, lm_haystack, mk_barrel, mk_crate, sack) on 16% of patches over 6 m from the camp.
 
 ## Silithids (2026-12-14)
 - **Sandhive Drone** and **Sandhive Reaver** (`scripts/blender/silithid.py <Spider.glb> <out> drone|reaver`): Quaternius's
@@ -843,7 +845,7 @@
   crawler moved to the extras), `silithidreaver` the **Sandhive Ambusher** (walking legs 0.92-0.94, thin; body raised
   to 1.45, the covers rising to a tall wedge). The stinger's rest pose is pitched upright (`Thorax` turned 58 degrees,
   the abdomen aimed straight down, then `pose.armature_apply`), wings raised in a V facing front, its two front leg
-  pairs long black blades spread wide. HEIGHT 1.05 / 1.5 / 2.4. Later the same day (Steve: ambusher pointed at the top, more triangular; both smaller): the wing covers are two broad triangular plates leaning into an A-frame with a horn at the apex, and HEIGHT is 0.85 / 1.4 / 2.4.
+  pairs long black blades spread wide. HEIGHT 1.05 / 1.5 / 2.4. Later the same day (Steve: ambusher pointed at the top, more triangular; both smaller): the wing covers are two broad triangular plates leaning into an A-frame with a horn at the apex, and HEIGHT is 0.85 / 1.4 / 2.4; then the ambusher down to 1.15 (Steve: smaller).
 
 ## Chimaeras (2026-12-14)
 - **Cliffwing Chimaera** (`scripts/blender/chimaera.py`): new geometry on a rig of its own (no pack has a winged or
@@ -927,18 +929,17 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   with the mane, in CHARACTERS. A choir in every haunted tier. Quests `veils` and `chiefBanshees`. ~9.7k / 10.9k tris.
 - Brief and census: `mobs/banshee/reference-brief.md` on the models branch; sheets and renders in project files `banshee/`.
 
-## Starfallen ghosts (Moonwood's Highborne apparitions, 2026-12-15)
+## Starfallen Apparition (Moonwood's Highborne ghost of light, 2026-12-15)
 
-- `scripts/blender/apparition.py <KayKit Adventurers> <out> apparition|spectre`: KayKit's hooded Rogue, legs and cape set
-  aside, slim_body, then a baked pose (troll.py's `apply_pose`): the hips lifted 0.5 m (the clips key every bone relative
-  to its rest, so they play on the new rest), the spine drawn out 1.14, the head 0.74, the arms stretched. The body cut
-  at the waist and a lofted tail of mist runs to the ground, three glowing bands at its narrowest, wisps flaring at the
-  foot; robe shreds, ragged sleeves, long claws, a peaked hood. No face: the head's skin, brow and eye faces are cut
-  away and a dark bowl fills the hood with two glowing slit eyes, so no ground_head (and not in CHARACTERS).
-- Types `apparition` (Starfallen Apparition, two-claw rake) and `spectre` (Starfallen Spectre, 'shadow' shots), 2.5 m,
-  separate GLBs (each its own atlas and glow colour). Material `<key>_ghost` (0.82 opacity), glows `_glow`. Moonwood
-  hauntings in every tier. Quests `starfallen`, `chiefStarfallen`. ~4.8k tris each.
-- Brief and census: `mobs/apparition/reference-brief.md` on the models branch; renders in project files `apparition/`.
+- `scripts/blender/apparition.py <KayKit Adventurers> <out>`: KayKit's hooded Rogue's rig only (all her meshes set
+  aside). A baked pose first (troll.py's way): hips lifted 0.5 m, spine 1.18, arms 1.2/1.35 (the clips key every bone
+  relative to its rest, so they play on it). Then one body of light from metaballs (trunk chain to a thin tail, mantle,
+  arm chains, peaked cowl), remeshed, smoothed, decimated, UV'd by height round the vertical, weighted to its two
+  nearest bones. Void (opaque) + glowing slit eyes in the cowl, three glow bands, wisps, waist and forearm streamers,
+  talons. Steve had the first, robed version redone the same day ("less like a humanoid ghost and more like energy").
+- Material `apparition_energy_lit`: makeFigure draws `_energy_lit` self-lit (the `_lit` rule) at 0.85 opacity
+  (additive vanished on Moonwood's dark ground). Type `apparition`, 2.5 m, not in CHARACTERS; Moonwood hauntings every tier;
+  quests `starfallen`, `chiefStarfallen`. ~3.8k tris. Brief: `mobs/apparition/reference-brief.md` on the models branch.
 
 ## Goblin shredders (2026-12-14)
 - `scripts/blender/shredder.py <KayKit Adventurers dir> <out>` builds the Timbergrinder Shredder: the Barbarian's rig and
