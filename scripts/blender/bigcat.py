@@ -119,10 +119,10 @@ blob(mb, hp(0.28, 0, 0.09), 0.16 * HK, 1.6, 1.0, 0.55, rot=HQ)  # brow, low over
 for s in (1, -1):
     blob(mb, hp(0.1, 0.22 * s, -0.11), 0.16 * HK, 1.35, 1.0, 1.0, rot=HQ)  # cheek ruffs
     blob(mb, hp(0.0, 0.32 * s, -0.19), 0.085 * HK, 1.5, 0.75, 0.7, rot=HQ @ Quaternion((0, 1, 0), math.radians(-25 * s)))  # their points
-    blob(mb, hp(0.46, 0.1 * s, -0.09), 0.125 * HK, 1.05, 1.3, 1.0, rot=HQ)  # whisker pads, long
+    blob(mb, hp(0.46, 0.098 * s, -0.1), 0.12 * HK, 1.05, 1.3, 0.92, rot=HQ)  # whisker pads, long
     blob(mb, hp(0.29, 0.108 * s, 0.115), 0.08 * HK, 1.5, 0.9, 0.5, rot=HQ @ Quaternion((0, 1, 0), math.radians(28 * s)))  # a scowling brow over each eye
     blob(mb, hp(-0.07, 0.22 * s, 0.24), 0.085 * HK, 0.8, 0.45, 1.3, rot=HQ @ Quaternion((0, 1, 0), math.radians(-42 * s)) @ Quaternion((1, 0, 0), math.radians(-25)))  # ears: small, pointed, laid back
-blob(mb, hp(0.42, 0, 0.0), 0.125 * HK, 1.05, 2.0, 0.68, rot=HQ)  # the bridge, straight on to the nose
+blob(mb, hp(0.4, 0, -0.015), 0.11 * HK, 0.85, 2.2, 0.62, rot=HQ)  # the bridge, narrow and flat, straight on to the nose
 blob(mb, hp(0.58, 0, -0.04), 0.08 * HK, 1.45, 0.9, 0.8, rot=HQ)  # nose tip
 jb, jbo = family('CatJaw', 0.03)
 JAW_OPEN = math.radians(7)
@@ -264,8 +264,8 @@ for (y, s, L) in ((-1.12, 1, 0.26), (-1.12, -1, 0.26), (0.84, 1, 0.18), (0.84, -
 # The nose: a broad pad on the muzzle's tip.
 tip = cast(hp(1.2, 0, -0.03), -HF)
 if tip:
-    st = len(bits.verts); nc = tip[0] - HF * 0.025 + up * 0.02
-    bits.ball(nc, 0.044 * HK, NOSE, HEADW, sq=(1.45, 0.75, 0.6))
+    st = len(bits.verts); nc = tip[0] - HF * 0.025 + up * 0.02; NOSEC = nc
+    bits.ball(nc, 0.058 * HK, NOSE, HEADW, sq=(1.45, 0.55, 0.6))
     for vi in range(st, len(bits.verts)): bits.g[vi] = max(0.0, (bits.verts[vi] - nc).normalized().dot((HF + up * 0.6).normalized()))
 # Eyes: almond-shaped and green under the heavy brow (painted with a dark pupil facing out).
 EYES = []
@@ -287,8 +287,6 @@ for s in (1, -1):
         st = len(bits.verts)
         bits.spike(h[0] + up * 0.03, -up + HF * 0.25, 0.44 * HK, 0.04, 0.034, HF, TOOTH, HEADW, bend=-HF, bendk=0.35, sides=6)
         for vi in range(st, len(bits.verts)): bits.g[vi] = (bits.verts[vi] - h[0]).length / (0.4 * HK)
-    h = cast(hp(0.52, 0.035 * s, -0.5), up)  # and two little incisors between them
-    if h: bits.spike(h[0] + up * 0.02, -up + HF * 0.1, 0.05, 0.016, 0.016, HF, TOOTH, HEADW, sides=5)
 bo = bits.build()
 for p in bo.data.polygons: p.use_smooth = True
 print('PARTS tris', tris(bo))
@@ -432,7 +430,12 @@ for k, c in enumerate(EYES):
     lat = np.abs(d @ np.array(up, np.float32) + back * 0.25)
     lat = np.abs(d @ np.array(up, np.float32) - back * 0.35)
     eyel = np.maximum(eyel, (1 - sstep(0.015, 0.035, lat)) * sstep(0.0, 0.04, back) * sstep(0.26, 0.12, back))
-headst = np.maximum(np.maximum(np.maximum(fore, cheek), eyel), lip)
+nrim = np.zeros_like(x)
+if 'NOSEC' in globals():  # a dark edge round the nose leather, and the line down to the lip
+    dn = P - np.array(NOSEC, np.float32); rn = np.sqrt((dn ** 2).sum(-1))
+    nrim = (1 - sstep(0.06 * HK, 0.068 * HK, rn)) * sstep(0.2, 0.3, f)
+    nrim = np.maximum(nrim, (1 - sstep(0.008, 0.016, np.abs(x))) * sstep(0.04, 0.0, dn @ np.array(up, np.float32)) * (1 - sstep(0.12 * HK, 0.15 * HK, rn)))
+headst = np.maximum(np.maximum(np.maximum(np.maximum(fore, cheek), eyel), lip), nrim)
 stripe = trunk * (1 - leg) * (1 - head) * (1 - tail) + legs * leg * (1 - head) + tl * tail
 stripe = np.clip(stripe, 0, 1)
 facest = np.clip(headst * head * (1 - ear), 0, 1)  # (drawn over the white too)
@@ -455,7 +458,7 @@ def mix(a, b, t): return a * (1 - t[..., None]) + b * t[..., None]
 PALETTES = {
     # Stranglethorn tiger: deep red-orange on the back, warmer and paler down the flanks, black stripes, white undersides.
     'tiger': dict(back=rgb(196, 66, 10), coat=rgb(238, 112, 22), pale=rgb(248, 180, 96), white=rgb(250, 244, 232),
-                  stripe=rgb(22, 16, 14), stripes=1.0, stripe_on_white=0.55, eye=rgb(150, 210, 40), nose=rgb(176, 72, 76),
+                  stripe=rgb(22, 16, 14), stripes=1.0, stripe_on_white=0.55, eye=rgb(150, 210, 40), nose=rgb(214, 96, 110),
                   claw=rgb(46, 46, 54), claw_tip=rgb(208, 210, 220)),
     # Variant a, the white tiger (King Bangalash's kind): white with cool grey shading and black stripes.
     'tiger-variant-a': dict(back=rgb(196, 204, 214), coat=rgb(232, 236, 240), pale=rgb(246, 248, 250), white=rgb(252, 252, 252),
@@ -487,7 +490,7 @@ def paint(Pl):
     if Pl.get('sheen'):  # the panther: the highlight colour broad over the back, shoulders and top of the head
         coat = mix(Pl['coat'], Pl['back'], sstep(0.15, 0.85, nz) * 0.85)
     else:
-        coat = mix(Pl['coat'], Pl['back'], sstep(0.2, 0.9, top) * 0.8)
+        coat = mix(Pl['coat'], Pl['back'], sstep(0.2, 0.9, top) * 0.8 * (1 - 0.7 * head * sstep(0.2, 0.32, f)))  # (not on the face: it blotched the nose)
         coat = mix(coat, Pl['pale'], sstep(0.15, -0.35, nz) * 0.7 * (1 - head))
     coat = mix(coat, Pl['pale'], white * 0.6)
     coat = mix(coat, Pl['white'], sstep(0.35, 0.75, white))
