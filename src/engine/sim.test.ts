@@ -383,6 +383,17 @@ describe('the world', () => {
     }
   });
 
+  it('a thunder lizard throws lightning from beyond its reach, still coming (never backing off), and butts up close', () => {
+    const s = arena(['thunderlizard', 0, 9]); s.enemies[0].cd = 0;
+    const far = (x: State) => Math.hypot(x.enemies[0].pos.x - x.player.pos.x, x.enemies[0].pos.z - x.player.pos.z);
+    const d0 = far(s);
+    let r = run(s, secs(1.5));
+    expect(r.s.shots.some(sh => sh.kind === 'lightning')).toBe(true); // (a bolt, thrown from out of reach)
+    expect(far(r.s)).toBeLessThanOrEqual(d0);
+    r = run(r.s, secs(6));
+    expect(far(r.s)).toBeLessThan(5); // (it came on, to butt)
+  });
+
   it('a camp wakes as you approach: its enemies rise and wait until you come close, then all of them come', () => {
     let s = sleep(newGame(1));
     const id = zone(s.worldSeed).camps.find(x => !x.site && x.enemies.every(e => !PASSIVE.includes(e)))!.id; // (one that comes for you)
@@ -395,7 +406,7 @@ describe('the world', () => {
     expect(r.s.enemies.every(e => e.state === 'idle')).toBe(true);
     s = r.s; s.player.pos = { x: c.x, z: c.z + 7 };
     const st = run(s, 2).s.enemies; // (a caster already in range has begun its first cast)
-    expect(st.every(e => e.state === 'chase' || (!!ENEMIES[e.type].ranged && e.state === 'windup')), st.map(e => e.type + ':' + e.state).join()).toBe(true);
+    expect(st.every(e => e.state === 'chase' || (!!(ENEMIES[e.type].ranged || ENEMIES[e.type].bolt) && e.state === 'windup')), st.map(e => e.type + ':' + e.state).join()).toBe(true);
   });
 
   it('chase too far from their camp and they give up and walk home, healing', () => {

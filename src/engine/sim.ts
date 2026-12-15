@@ -1053,9 +1053,11 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
         if (e.cd <= 0 && dist < want + 4) { e.state = 'windup'; e.t = d.windup; e.facing = face; ev.push({ type: 'windup', id: e.id }); }
         break;
       }
+      // A bolt (a thunder lizard's lightning): out of its reach but in range, it throws one as it comes.
+      if (d.bolt && e.cd <= 0 && dist > d.reach + touch + 1 && dist < d.bolt.range) { e.state = 'windup'; e.t = d.windup; e.facing = face; e.bolting = true; ev.push({ type: 'windup', id: e.id }); break; }
       let goal: Vec;
       if (e.token) {
-        if (dist <= d.reach * 0.8 + touch - 0.4 && e.cd <= 0) { e.state = 'windup'; e.t = d.windup; e.facing = face; ev.push({ type: 'windup', id: e.id }); break; }
+        if (dist <= d.reach * 0.8 + touch - 0.4 && e.cd <= 0) { e.state = 'windup'; e.t = d.windup; e.facing = face; e.bolting = false; ev.push({ type: 'windup', id: e.id }); break; }
         goal = dist > d.reach * 0.7 + touch - 0.4 ? p.pos : e.pos;
       } else {
         // Wait your turn: hold a ring around the player, drifting round it.
@@ -1083,9 +1085,11 @@ function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
   ev.push({ type: 'enemySwing', id: e.id });
   // Attacked: auto attack turns on at the attacker, if it wasn't already on.
   if (!p.auto && s.phase === 'fight') { p.auto = true; p.target = e.id; ev.push({ type: 'autoOn', target: e.id }); }
-  if (d.ranged) {
+  const shot = d.ranged ?? (e.bolting ? d.bolt : undefined);
+  if (shot) {
     // Shoot where you are now (it's up to you to block, parry or step aside).
-    fire(s, { kind: d.ranged.shot, mine: false, owner: e.id, from: e.pos, dir: norm(sub(p.pos, e.pos)), speed: d.ranged.speed, damage: d.damage * mobScale(e.level).damage * takenFrom(e.level, s.level) }, ev);
+    e.bolting = false;
+    fire(s, { kind: shot.shot, mine: false, owner: e.id, from: e.pos, dir: norm(sub(p.pos, e.pos)), speed: shot.speed, damage: d.damage * mobScale(e.level).damage * takenFrom(e.level, s.level) }, ev);
     return;
   }
   const to = sub(p.pos, e.pos), dist = len(to);

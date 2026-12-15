@@ -64,6 +64,7 @@ export interface Enemy {
   markT?: number; // Hunter's Mark: the same, the Archer's
   poison?: boolean; // its damage over time is Poison Sting's (shown so), not Rend's
   wander?: Vec; // waiting at camp: where it's pacing to
+  bolting?: boolean; // this wind-up is for its bolt (EnemyDef.bolt), not a blow
 }
 
 export type Phase = 'fight' | 'dead'; // (a run goes on, quest after quest, until you fall or quit)

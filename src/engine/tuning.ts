@@ -212,6 +212,9 @@ export interface EnemyDef {
   rooted?: boolean;
   /** Ranged enemies keep their distance and shoot: a projectile of this kind, speed (m/s) and preferred range (m). */
   ranged?: { shot: 'spear' | 'bolt' | 'fireball' | 'waterbolt' | 'rock' | 'lightning' | 'axe' | 'hex' | 'shadow' | 'moonfire'; speed: number; range: number };
+  /** A shot it also has, for when you're out of its reach: it doesn't keep its distance (as `ranged` does) but keeps
+   *  coming, and between its blows fires this at you from beyond its reach (a thunder lizard's lightning from its horn). */
+  bolt?: { shot: 'lightning'; speed: number; range: number };
 }
 
 export const ENEMIES: Record<EnemyType, EnemyDef> = {
@@ -405,8 +408,8 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // Thunder lizards (scripts/blender/thunderlizard.py, a new smooth body on Quaternius's bull rig and its clips, the
   // kodo's road): the wild plains' Stormback Thunder Lizard, as the thunder lizards of Classic's Durotar, Barrens and
   // Desolace: a low rhino of a lizard with a double row of crystal plates down its back; heavy and hard to shift, it
-  // lowers its horned head and butts.
-  thunderlizard: { hp: 300, radius: 1.1, speed: 3.5, windup: 0.95, active: 0.1, recover: 0.75, cooldown: 1.5, reach: 2.4, damage: 16, arc: 1.3, poise: true, knockScale: 0.35, spawn: 0.7, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
+  // lowers its horned head and butts, and from further off throws lightning from its horn as it comes (never backing off).
+  thunderlizard: { hp: 300, radius: 1.1, speed: 3.5, windup: 0.95, active: 0.1, recover: 0.75, cooldown: 1.5, reach: 2.4, damage: 16, arc: 1.3, poise: true, knockScale: 0.35, spawn: 0.7, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0, bolt: { shot: 'lightning', speed: 12, range: 11 } },
   // Kodos (scripts/blender/kodo.py, a new smooth body on Quaternius's bull rig and its clips): the red canyons' Ashback
   // Kodo, as the kodos of Classic's Barrens and Desolace: huge, slow and placid (they leave you be until one of the herd
   // is hit), then a lowered head and a heavy swing of the horns (a long reach). Hard to knock about; can't be interrupted.
