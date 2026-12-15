@@ -114,14 +114,24 @@ HQ = along(HF)
 # (Steve: the first head read as a kitty: a round dome, a short snout and big upright ears. Now a long flat wedge as
 # the old world's tigers: the skull low and flat, the bridge running straight on to the nose, small ears set back
 # on the sides, the jaw nearly shut under the fangs.)
-blob(mb, hp(0.06, 0, -0.01), 0.28 * HK, 1.12, 1.25, 0.78, rot=HQ)  # skull, low and flat
+# (CAT=lion, for scripts/blender/lion.py: the lions' head, as the old world's lions and mountain lions: the crown
+# domed up behind the brow, and small rounded ears standing on its back corners, facing forward.)
+LIONHEAD = os.environ.get('CAT') == 'lion'
+if LIONHEAD:
+    blob(mb, hp(0.04, 0, 0.02), 0.28 * HK, 1.0, 1.2, 0.86, rot=HQ)  # skull
+    blob(mb, hp(-0.02, 0, 0.11), 0.19 * HK, 0.88, 1.05, 0.8, rot=HQ)  # the crown, domed up behind the brow
+else:
+    blob(mb, hp(0.06, 0, -0.01), 0.28 * HK, 1.12, 1.25, 0.78, rot=HQ)  # skull, low and flat
 blob(mb, hp(0.28, 0, 0.09), 0.16 * HK, 1.6, 1.0, 0.55, rot=HQ)  # brow, low over the eyes
 for s in (1, -1):
     blob(mb, hp(0.1, 0.22 * s, -0.11), 0.16 * HK, 1.35, 1.0, 1.0, rot=HQ)  # cheek ruffs
     blob(mb, hp(0.0, 0.32 * s, -0.19), 0.085 * HK, 1.5, 0.75, 0.7, rot=HQ @ Quaternion((0, 1, 0), math.radians(-25 * s)))  # their points
     blob(mb, hp(0.46, 0.098 * s, -0.1), 0.12 * HK, 1.05, 1.3, 0.92, rot=HQ)  # whisker pads, long
     blob(mb, hp(0.29, 0.108 * s, 0.115), 0.08 * HK, 1.5, 0.9, 0.5, rot=HQ @ Quaternion((0, 1, 0), math.radians(28 * s)))  # a scowling brow over each eye
-    blob(mb, hp(-0.07, 0.22 * s, 0.24), 0.085 * HK, 0.8, 0.45, 1.3, rot=HQ @ Quaternion((0, 1, 0), math.radians(-42 * s)) @ Quaternion((1, 0, 0), math.radians(-25)))  # ears: small, pointed, laid back
+    if LIONHEAD:  # ears: small and rounded, upright on the crown's back corners, facing forward
+        blob(mb, hp(-0.1, 0.22 * s, 0.29), 0.085 * HK, 0.95, 0.4, 1.35, rot=HQ @ Quaternion((0, 1, 0), math.radians(-24 * s)) @ Quaternion((1, 0, 0), math.radians(-12)), stiff=3.0)
+    else:
+        blob(mb, hp(-0.07, 0.22 * s, 0.24), 0.085 * HK, 0.8, 0.45, 1.3, rot=HQ @ Quaternion((0, 1, 0), math.radians(-42 * s)) @ Quaternion((1, 0, 0), math.radians(-25)))  # ears: small, pointed, laid back
 blob(mb, hp(0.4, 0, -0.015), 0.11 * HK, 0.85, 2.2, 0.62, rot=HQ)  # the bridge, narrow and flat, straight on to the nose
 blob(mb, hp(0.58, 0, -0.04), 0.08 * HK, 1.45, 0.9, 0.8, rot=HQ)  # nose tip
 jb, jbo = family('CatJaw', 0.03)
@@ -390,7 +400,7 @@ dH = P - np.array(H, np.float32)
 f = (dH @ np.array(HF, np.float32)) / HK; hx = x / HK; hu = (dH @ np.array(up, np.float32)) / HK
 nf = NR @ np.array(HF, np.float32)
 # The ears, found by where they stand (the ear bones' weights spread over the crown).
-EARC = [np.array(hp(-0.07, 0.22 * s, 0.26), np.float32) for s in (1, -1)]
+EARC = [np.array(hp(-0.1, 0.24 * s, 0.34) if LIONHEAD else hp(-0.07, 0.22 * s, 0.26), np.float32) for s in (1, -1)]
 ear = head * np.maximum(*[1 - sstep(0.1 * HK, 0.15 * HK, np.sqrt(((P - c) ** 2).sum(-1))) for c in EARC]) * sstep(0.14, 0.2, hu)
 def hashk(k): return np.modf(np.sin(k * 12.9898) * 43758.5453)[0] % 1.0
 def bands(phase, width, soft=0.05):
