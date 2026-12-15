@@ -534,10 +534,8 @@ async function start() {
       ${profile.bag.length ? `<div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
         return `<button class="cell" data-item="${it.id}" aria-label="${it.name}">${itemIcon(it, 52)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}</div>`
         : ''}
-      ${profile.level >= 2 ? `<button id="talbtn" class="alt" style="position:relative">Talents${freePoints() > 0 ? `<i class="badge">${freePoints()}</i>` : ''}</button>` : ''}
       <button id="achbtn" class="alt">Achievements <small>${tally(getStats().earned).earned} / ${ACHIEVEMENTS.length}</small></button>
       <div class="row"><button id="sellall" class="alt half" ${profile.bag.length ? '' : 'disabled'}>Sell all</button><button id="back" class="half">Back</button></div>`, true, refresh);
-    $('talbtn')?.addEventListener('click', () => talentScreen(from)); // (talents live on the Character screen; none till level 2)
     $('achbtn').addEventListener('click', () => achievementScreen(from));
     overlay.querySelectorAll<HTMLElement>('[data-item]').forEach(el => el.addEventListener('click', () => itemTip(el, Number(el.dataset.item))));
     portrait = new Portrait($('doll3d') as HTMLCanvasElement, dollKey === 'knight' ? figureOf(profile.cls, raceOf(profile)) : dollKey, profile.worn, style);
@@ -569,7 +567,7 @@ async function start() {
       if (from === 'pause') pauseMenu(); else title();
     });
   };
-  // Achievements (Character → Achievements, under Talents): the character's own, by category, each category with how
+  // Achievements (Character → Achievements, under the inventory): the character's own, by category, each category with how
   // many are earned; time played at the top. Tap one not yet earned for a bar of how far along it is.
   const openCats = new Set<CategoryId>();
   const achievementScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
@@ -665,7 +663,7 @@ async function start() {
   const TREE = CLASS_TALENTS[CLS]; // (this character's tree)
   let picked = TREE[0].id;
   /** Talents are learnt (and reset) in the city, at the barracks (the Knight) or the archery range (the Archer): they take
-   *  effect straight away. From the Character screen they're only shown. */
+   *  effect straight away. Nowhere else shows them. */
   let inRun = false;
   const applyTalents = () => {
     if (!inRun) return;
@@ -902,10 +900,9 @@ async function start() {
     pauseMenu();
   });
   function pauseMenu() {
-    const free = freePoints();
     show(`<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button><button id="pstats" class="corner right" aria-label="Settings">${SETTINGS_ICON}</button><h1>Paused</h1>
       <div class="runlevel"><div><b>${DIFFICULTY[state.difficulty].name}</b><small class="con ${con(questLevel(baseOf(state)), state.level)}">Mobs level ${baseOf(state)}–${baseOf(state) + MOB.band}</small></div></div><button id="resume">Resume</button>
-      <button id="charbtn" class="alt${profile.upgrade || free > 0 ? ' dot' : ''}">Character</button>
+      <button id="charbtn" class="alt${profile.upgrade ? ' dot' : ''}">Character</button>
       <button id="quit" class="alt">Leave town</button>`);
     $('mute').addEventListener('click', toggleMute);
     $('pstats').addEventListener('click', () => settingsScreen('pause'));
@@ -1068,7 +1065,7 @@ async function start() {
       $('petfill').style.width = `${Math.max(0, pet.hp) / pet.maxHp * 100}%`; pf.classList.toggle('down', pet.state === 'down');
     }
     lvl.textContent = String(state.level); refreshFace(); $('pname').textContent = nameOf(profile);
-    $('face').classList.toggle('dot', freePoints() > 0 || !!profile.upgrade); // (the portrait opens the Character screen, where both are)
+    $('face').classList.toggle('dot', !!profile.upgrade); // (the portrait opens the Character screen; talents are only at the trainer, so no dot for them)
     xpFill.style.width = `${state.xp / xpToNext(state.level) * 100}%`;
     // The quest log, and what each giver has over their head.
     drawQuests();

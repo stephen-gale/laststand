@@ -43,8 +43,8 @@ Mage (`docs/mechanics.md`). Scenery: KayKit Forest Nature Pack (trees, bushes, r
 grass), Medieval Hexagon (camps, the edge), Dungeon Remastered (the ruins).
 
 - **Home:** the character's level, **New town** (starts a run), the **run level** (arrows), **Character** (gear and bag) and
-  **Talents** (with a badge for points to spend); a gear for Settings (and Credits). Achievements (the character's own, with time played at the top) sit on the
-  Character screen under Talents; they replaced the Stats screen.
+  a gear for Settings (and Credits). Talents are reached only at the class trainer in the city. Achievements (the character's own, with time played at the top) sit on the
+  Character screen under the inventory; they replaced the Stats screen.
 
 ## Look
 Polished, not a mobile ad. The scene is a forest at midday (Steve missed the colour of dusk's predecessor): bright sky
@@ -108,6 +108,7 @@ Charge and Overpower are WoW's ability names; rename them if this follows the he
 ## Decisions
 | Date | Decision |
 |---|---|
+| 2026-12-15 | **Talents only at the class trainer** (Steve): the Character screen no longer shows them at all, and no red dot appears when a talent point is earned (the portrait's and the pause menu's red dots are for gear upgrades only). The trainer building's orange glow (and its map marker) stays. |
 | 2026-12-15 | **Painted ability icons** (Steve: an updated icon set; no free pack fits, so we paint our own, WoW-style): the Warrior's moves are painted in Blender from the game's own weapon models (`scripts/blender/ability_icons.py`), one per weapon type as before, each on a dark backdrop glowing in the move's colour, the steel worked (scratches, worn patches, soft dents; Steve asked for more texture), lit edges, hot slashes, and a Kuwahara filter over it so it reads as paint. Sunder Armour is a cracked shield. Then (Steve: "do the same for other classes") the Hunter's, Mage's and Rogue's moves, one icon a move (`PAINTED_ONE` in `src/ui/layout.ts`), in place of their glyphs: her arrows (flying up and to the left, as before) with twinkles, a vortex, poison drops, a reticle, a paw, ice; the Mage's fire, frost and arcane as painted flame, ice shards and violet bolts; the Rogue's daggers. |
 | 2026-12-15 | The flight master's list: the zone with the quests is a **full-width button** on top (Steve) |
 | 2026-12-15 | **The Deathless less frightening** (Steve: less green, a face more like a human's, a different colour and hair): a human face (no bony jaw or bared teeth), ashen lilac-grey skin, dark plum hair, a soft yellow glow in the eyes; lean, a little thinner than the living. **Races per class as in vanilla WoW** (Steve): Warrior and Rogue any race; Hunter only Dwarf or Nightwood Elf; Mage only Human or Deathless (`RACES_FOR` in `src/ui/races.ts`; characters made before keep their race). |

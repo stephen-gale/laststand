@@ -24,8 +24,8 @@ stats. Everything is saved in the browser (`warrior-character`).
   three (below); Reset is free. **They're learnt in your city**: tap the **barracks** (the Warrior), the **archery
   range** (the Hunter) or the **Wizard's Sanctum** (the Mage: a pale mage tower with a spire in the city's roof colour and a glowing crystal, near the garrison (in place of a home, mill or smithy if no open ground is within 18 m of it), 19 m tall), from anywhere in the city, for the tree with Learn and Reset; they work straight away. With a point to spend
   the building **glows orange** (pulsing), an orange **+** marks it on the maps, and the flight master's list marks the city
-  "Talents". The Character screen (its Talents button, from level 2) only shows the tree, with "N points to spend at the
-  barracks in your city" (a red dot on the portrait means one is waiting).
+  "Talents". Talents aren't on the Character screen at all, and no red dot shows for a point to spend: the trainer's
+  orange glow is the only sign.
 - **The horse** (from **level 20**): run for **3 s** (moving, not fighting, not hurt) and
   you're instantly mounted: a horse under you, **60% faster**. You stay up standing still; fighting, any ability, or
   being hurt, puts you straight back on foot (and stopping before you're up starts

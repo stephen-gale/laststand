@@ -1,5 +1,5 @@
 // Achievements: the character's own (each character earns its own, kept in its stats, `warrior-stats`). They give no
-// points; the Achievements screen (Character → Achievements, under Talents) shows how many of each category are earned,
+// points; the Achievements screen (Character → Achievements, under the inventory) shows how many of each category are earned,
 // time played at the top, and tapping one not yet earned shows how far along it is. Every achievement reads its progress
 // from the lifetime stats (src/ui/stats.ts), so what was counted before achievements came in counts towards them.
 import { BOSSES, ENEMY_NAMES, type EnemyType } from '../engine/tuning';
