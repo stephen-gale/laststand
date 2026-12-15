@@ -96,6 +96,32 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
 
 const CELL = 4; // (world.ts's: scenery cells, in metres)
 
+/** Fields under and round the harvest golems' camps (Steve, 2026-12-15: "loads more fields below and around where they
+ *  spawn"): a patchwork of 4 m crop patches, one per scenery cell within FIELD_R of each golem camp, flat enough to fight
+ *  in (no collision). Their cells join `clear`, so the zone's scattered scenery and ground cover leave them be. A random
+ *  stream of its own, so the rest of the zone lays out as before. */
+const FIELD_R = 18;
+const FIELDS: [string, number][] = [['lm_field_wheat', 0.45], ['lm_field_furrow', 0.2], ['lm_field_cabbage', 0.15], ['lm_field_pumpkin', 0.2]];
+export function golemFields(seed: number, cave: Cave, camps: CampDef[], avoid: Vec[], cells: Map<string, Prop[]>, clear: Set<string>): void {
+  let s = (seed ^ 0x5f1e1d5) >>> 0;
+  const r = () => { let v: number; [v, s] = rand(s); return v; };
+  const key = (cx: number, cz: number) => `${cx},${cz}`;
+  for (const c of camps) {
+    if (c.boss || !c.enemies.some(e => e === 'harvestgolem' || e === 'harvestwatcher')) continue;
+    const turn = r() < 0.5 ? 0 : Math.PI / 2; // (each farm's rows one way)
+    for (let cx = Math.floor((c.x - FIELD_R) / CELL); cx <= Math.floor((c.x + FIELD_R) / CELL); cx++) for (let cz = Math.floor((c.z - FIELD_R) / CELL); cz <= Math.floor((c.z + FIELD_R) / CELL); cz++) {
+      const k = key(cx, cz), x = (cx + 0.5) * CELL, z = (cz + 0.5) * CELL;
+      if (Math.hypot(x - c.x, z - c.z) > FIELD_R - r() * 4) continue; // (a ragged edge)
+      if (!cave.open.has(k) || cave.water.has(k) || cave.lava.has(k) || cave.built.has(k) || clear.has(k) || cells.has(k)) continue;
+      if (avoid.some(a => Math.hypot(a.x - x, a.z - z) < 6)) continue;
+      let t = r(), kind = FIELDS[0][0];
+      for (const [f, w] of FIELDS) { if (t < w) { kind = f; break; } t -= w; }
+      cells.set(k, [{ kind, x, z, rot: turn + (r() < 0.5 ? 0 : Math.PI), scale: 1, r: 0 }]);
+      clear.add(k);
+    }
+  }
+}
+
 /** Place a zone's landmarks behind some of its camps, and put their pieces in `cells` (by scenery cell); the cells of
  *  their ground go in `clear`, so the zone's own scattered scenery leaves them to the landmark. Uses a random stream of
  *  its own, so the rest of the zone lays out as it did before. */

@@ -10,7 +10,7 @@ import type { EnemyType } from './tuning';
 import type { Vec } from './types';
 import { SETTLEMENT, TOWN, TOWN_SCALE, gateAt, inTown, layTown, type Side, type Town } from './town';
 import { namer } from './names';
-import { placeMarks, type Mark } from './landmarks';
+import { golemFields, placeMarks, type Mark } from './landmarks';
 
 /** Which stretch of forest a point is in (its index in zone.woods), by its chunk. */
 export function woodAt(z: Zone, p: Vec): number {
@@ -634,6 +634,7 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
   if (kind === 'cove') coveDressing(r, cave, camps, lair, siteCells);
   if (kind === 'plains' || kind === 'savanna') cave.alt = altCountry(seed, cave);
   const siteClear = new Set<string>(), marks = placeMarks(seed, kind, cave, camps, [lair, cave.start, ...shrines], siteCells, siteClear);
+  if (kind === 'plains') golemFields(seed, cave, camps, [lair, cave.start, ...shrines], siteCells, siteClear);
   cave.name = namer(r)(kind);
   // The settlement where you land (its gate on the north, toward the rest), the flight master inside.
   const town = layTown(r, laid.yard, [{ side: 'n', toward: laid.gateTo }], SETTLEMENT.wide, SETTLEMENT.deep, 'settlement');

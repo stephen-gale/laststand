@@ -3,6 +3,10 @@
 # fenced patch of golden wheat, haystacks, a cart heaped with pumpkins and an empty scarecrow post (its scarecrow
 # walked off). The golems' camp stands in front of it.
 #
+# And the fields round the golems' camps (Steve, 2026-12-15: "loads more fields below and around where they spawn"):
+# flat 4 m patches, one per scenery cell, laid in a patchwork (src/engine/landmarks.ts, golemFields): golden wheat,
+# ploughed furrows, cabbage rows and a pumpkin patch. Low, so the golems and you stand in them.
+#
 #   python scripts/blender/lm_farmstead.py <out dir>
 import sys, os, math
 sys.path.insert(0, os.path.dirname(__file__))
@@ -133,4 +137,40 @@ def farmstead():
     k.export(OUT)
 
 
-farmstead()
+def field(name, seed, crop):
+    k = Kit(name, seed=seed)
+    S = 3.96
+    k.box((S, S, 0.06), (0, 0, -0.02), paint=SOIL)
+    if crop == 'wheat':
+        for i in range(5):
+            y = -S / 2 + 0.4 + i * (S - 0.8) / 4
+            k.box((S - 0.25, 0.5, 0.7 + k.r.uniform(-0.08, 0.08)), (0, y, 0.0), paint=WHEAT, taper=0.5, jitter=0.07)
+            for j in range(3):
+                k.cyl(0.08, 0.0, 0.3, (-1.2 + j * 1.2 + k.r.uniform(-0.3, 0.3), y, 0.65), n=4, paint=WHEAT)
+    elif crop == 'furrow':
+        for i in range(7):
+            y = -S / 2 + 0.28 + i * (S - 0.56) / 6
+            k.box((S - 0.1, 0.32, 0.14), (0, y, 0.0), paint=FURROW, taper=0.4, jitter=0.03)
+    elif crop == 'cabbage':
+        for i in range(4):
+            y = -S / 2 + 0.5 + i * (S - 1.0) / 3
+            k.box((S - 0.2, 0.36, 0.1), (0, y, 0.0), paint=FURROW, taper=0.5)
+            for j in range(5):
+                x = -S / 2 + 0.45 + j * (S - 0.9) / 4
+                k.cyl(0.24, 0.1, 0.24, (x + k.r.uniform(-0.06, 0.06), y, 0.06), n=6, paint=CABBAGE)
+    elif crop == 'pumpkin':
+        for i in range(4):
+            y = -S / 2 + 0.5 + i * (S - 1.0) / 3
+            k.box((S - 0.3, 0.42, 0.16), (0, y, 0.0), paint=VINE, taper=0.6, jitter=0.05)
+        for x, y in ((-1.2, -1.3), (0.7, -0.4), (-0.3, 0.6), (1.3, 1.5), (-1.4, 1.4)):
+            k.ball(0.3, (x + k.r.uniform(-0.1, 0.1), y, 0.18), scale=(1.15, 1.1, 0.8), paint=PUMPKIN, sub=1)
+    k.export(OUT)
+
+
+FURROW = Paint('#5a4028', top='#7a5a3a', dark=0.55, blotch=0.4)
+CABBAGE = Paint('#5a8a34', top='#9ac860', dark=0.5, blotch=0.3, smooth=True)
+VINE = Paint('#3e6a26', top='#5e8a34', dark=0.5, blotch=0.4)
+which = ARGS[1:]
+if not which or 'farmstead' in which: farmstead()
+for nm, sd, crop in (('lm_field_wheat', 501, 'wheat'), ('lm_field_furrow', 502, 'furrow'), ('lm_field_cabbage', 503, 'cabbage'), ('lm_field_pumpkin', 504, 'pumpkin')):
+    if not which or crop in which: field(nm, sd, crop)
