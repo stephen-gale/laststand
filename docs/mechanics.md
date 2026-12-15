@@ -1343,7 +1343,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Sandhive Stinger | 85 | 8 | 0.7 s | 2 | The silithids' wasp, hovering over the swarms: upright, facing you, its head on top, four spotted orange wings raised in a V, green flared shoulder plates over long black bladed arms spread wide, a dark banded abdomen hanging straight down to a needle sting; quick, darts in and stings. Hitting it interrupts it |
 | Sandsting Scorpid | 230 | 15 | 0.95 s | 4 | The desert's scorpids, in twos to fours: lilac shell with dark spots, huge pincers, the sting whipping over its head (a 1.6 m reach). Can't be interrupted |
 | Shadeweb Widow | 200 | 14 | 1 s | 4 | The cave's spider: glossy blue-black, red marks on its back; a slow venomous lunge. Can't be interrupted |
-| Thornleg Lurker | 260 | 16 | 0.95 s | 5 | Moonwood's spider, in nests: banded lime and cream, its legs tufted with spikes; bigger than the widow, a heavy lunge (1.8 m). Can't be interrupted |
+| Thornleg Lurker | 260 | 16 | 0.95 s | 5 | Moonwood's spider, in nests: banded lime and cream, its thick legs bristling with short spines; about the widow's size, a heavy lunge (1.6 m). Can't be interrupted |
 | Bog Frog | 70 | 6 | 0.7 s | 1 | The swamp's: hops in, a tongue-lash. Hitting it interrupts it |
 | Marsh Wasp | 50 | 5 | 0.55 s | 2 | The swamp's: very fast and fragile, a sting. Hitting it interrupts it |
 | Bogscale Adder | 140 | 13 | 0.95 s | 4 | The swamp's adders, in twos and threes: a long banded ground snake (brick red, cream rings edged black), the front raised, a broad viper's head; draws back and lunges (a 1.9 m reach). Hitting it interrupts it |
