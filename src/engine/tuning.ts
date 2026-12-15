@@ -504,8 +504,8 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // Lions (the shared big cat, scripts/blender/bigcat.py; the mane by scripts/blender/lion.py): the wild plains' Sunhide
   // prides, as Classic's Barrens and Mulgore lions: the maned Sunhide Lion, heavier, and the lean Sunhide Huntress, quicker;
   // both a pouncing bite.
-  lion: { hp: 210, radius: 0.65, speed: 4.6, windup: 0.8, active: 0.08, recover: 0.55, cooldown: 1.25, reach: 1.8, damage: 14, arc: 1.5, poise: false, knockScale: 0.75, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
-  lioness: { hp: 160, radius: 0.55, speed: 5.0, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.15, reach: 1.75, damage: 11, arc: 1.5, poise: false, knockScale: 0.85, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
+  lion: { hp: 210, radius: 0.5, speed: 4.6, windup: 0.8, active: 0.08, recover: 0.55, cooldown: 1.25, reach: 1.5, damage: 14, arc: 1.5, poise: false, knockScale: 0.75, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
+  lioness: { hp: 160, radius: 0.45, speed: 5.0, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.15, reach: 1.45, damage: 11, arc: 1.5, poise: false, knockScale: 0.85, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   tiger: { hp: 190, radius: 0.6, speed: 4.8, windup: 0.75, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.8, damage: 13, arc: 1.5, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   // Gryphons (scripts/blender/gryphon.py, a rig and body of its own: no pack has a winged quadruped): the wild plains'
   // Wildcrest Gryphon, in the highlands as the Hinterlands' Razorbeaks. It rears up, wings high, and lunges with beak
