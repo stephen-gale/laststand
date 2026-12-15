@@ -42,10 +42,11 @@ const sure = (s: State) => { for (const e of s.enemies) e.level = s.level - 3; s
 /** A character of `level` (abilities known by level), in the arena. */
 const at = (level: number, ...placed: [EnemyType, number, number][]) => { const s = arena(...placed); s.level = level; for (const e of s.enemies) e.level = level; return s; };
 /** Take a quest from the first giver (the others' left on offer), `have` of it done already. */
-const take = (s: State, id: QuestId, have = 0, where = QUESTS.find(q => q.id === id)!.ground ?? 'forest') => { s.givers = [{ quest: id, have, status: 'taken', where }, ...s.givers.slice(1).map(g => ({ ...g, status: 'offer' as const }))]; return s; };
-/** Walk up to a giver and speak to them. */
-/** Speak to a giver (back in town first, as if flown home: givers are only spoken to there). */
-const talkTo = (s: State, k: number) => { home(s); s.player.pos = { ...giverAt(s, k) }; s.enemies = []; return run(s, 1, { talk: k }); };
+const take = (s: State, id: QuestId, have = 0, where = QUESTS.find(q => q.id === id)!.ground ?? 'forest') => { s.questZone = where; s.givers = [{ quest: id, have, status: 'taken', where, at: 0 }, ...s.givers.slice(1).map((g, k) => ({ ...g, status: 'offer' as const, where, at: k + 1 }))]; return s; };
+/** In the quest zone (as if flown there), by its settlement: its givers are only spoken to there. */
+const there = (s: State) => { if (zone(s.worldSeed).kind !== s.questZone) { s.worldSeed = zoneSeed(s.townSeed, s.questZone); s.camps = []; s.shrines = []; s.loot = []; } return s; };
+/** Speak to a giver (in the quest zone first). */
+const talkTo = (s: State, k: number) => { there(s); s.player.pos = { ...giverAt(s, k) }; s.enemies = []; return run(s, 1, { talk: k }); };
 const home = (s: State) => { if (zone(s.worldSeed).kind !== 'town') { s.worldSeed = zoneSeed(s.townSeed, 'town'); s.camps = []; s.shrines = []; s.loot = []; } return s; };
 const press = (id: Input['ability']) => (k: number): Partial<Input> => ({ ability: k === 0 ? id : null });
 
@@ -316,11 +317,12 @@ describe('the world', () => {
     expect(z.woods.map(w => w.name)).toContain(out.name); expect(out.label).toBe('Forest');
   });
 
-  it('every wild zone has a small walled settlement where you land: the flight master inside, its gate open (you can walk out), no quest givers', () => {
+  it('every wild zone has a small walled settlement where you land: the flight master inside, its gate open (you can walk out), three quest givers', () => {
     for (const k of ZONES) for (const seed of [11, 12]) {
       const z = zone(zoneSeed(seed, k)), t = z.town!;
       expect(t, k).toBeTruthy(); expect([t.wide, t.deep]).toEqual([32, 24]);
-      expect(t.givers).toHaveLength(0); expect(t.folk.some(f => f.giver !== undefined)).toBe(false);
+      expect(t.givers).toHaveLength(3); expect(t.folk.filter(f => f.giver !== undefined)).toHaveLength(3);
+      for (const g of t.givers) expect(inTown(t, g, -1), `${k} ${seed}`).toBe(true);
       expect(inTown(t, z.flight.at, -1)).toBe(true); expect(inTown(t, z.start, -1)).toBe(true);
       expect(t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|lumbermill|windmill)_/.test(p.kind)).length, `${k} ${seed}`).toBeGreaterThanOrEqual(4);
       expect(t.pieces.some(p => p.kind === 't_gate')).toBe(true);
@@ -342,7 +344,7 @@ describe('the world', () => {
       expect(t.lanes).toHaveLength(houses.length);
       for (const [door, to] of t.lanes) expect(t.streets.some(([a, b]) => Math.abs(Math.hypot(b.x - a.x, b.z - a.z) - Math.hypot(to.x - a.x, to.z - a.z) - Math.hypot(b.x - to.x, b.z - to.z)) < 1e-6)).toBe(true), expect(Math.hypot(door.x - to.x, door.z - to.z)).toBeLessThan(40);
       expect(t.gates.map(g => g.side).sort()).toEqual(['e', 's', 'w']);
-      expect(t.givers).toHaveLength(6);
+      expect(t.givers).toHaveLength(0); // (no quest givers: they're out in the settlements)
       // Its zone is just the walls and the forest round them (on the maps; no scenery past what you'd see).
       const z = zone(zoneSeed(seed, 'town'));
       expect(z.bounds!.x1 - z.bounds!.x0).toBeLessThan(120); expect(inTown(t, { x: (z.bounds!.x0 + z.bounds!.x1) / 2, z: (z.bounds!.z0 + z.bounds!.z1) / 2 })).toBe(true);
@@ -500,7 +502,7 @@ describe('a run', () => {
     expect(QUESTS.filter(q => q.kind === 'slay').every(q => !q.name.startsWith('The Chieftain'))).toBe(true);
   });
 
-  it('a collect quest: its last item makes it done (nothing yet); handed in to its giver, its XP and a reward, and they offer another', () => {
+  it('a collect quest: its last item makes it done (nothing yet); handed in to its giver, its XP and a reward; all three handed in, three new quests in another zone', () => {
     const q = QUESTS.find(x => x.id === 'ears')!;
     let r!: ReturnType<typeof run>;
     for (let seed = 1; seed < 60; seed++) {
@@ -511,18 +513,26 @@ describe('a run', () => {
     }
     expect(r.s.givers[0].status).toBe('done');
     expect(r.events.some(e => e.type === 'questDone' || e.type === 'drop')).toBe(false);
-    expect(objectives(r.s)).toEqual([zone(r.s.worldSeed).flight.at]); // back to town, by the flight master
-    expect(objectives(home(structuredClone(r.s)))).toEqual([giverAt(r.s, 0)]); // and there, to the giver
-    const h = talkTo(r.s, 0);
+    expect(objectives(r.s)).toEqual([giverAt(r.s, 0)]); // back to the giver, in the settlement
+    expect(objectives(home(structuredClone(r.s)))).toEqual([zone(home(structuredClone(r.s)).worldSeed).flight.at]); // (from the city: the flight master)
+    let h = talkTo(r.s, 0);
     const done = h.events.find(e => e.type === 'questDone');
     expect(done && done.type === 'questDone' && done.xp).toBe(Math.round(q.xp * mobScale(questLevel(1)).xp * xpFor(questLevel(1), 1, true))); // (its level's XP, by how it compares with yours)
     expect(h.events.filter(e => e.type === 'drop')).toHaveLength(LOOT.quest);
     expect(h.s.quests).toBe(1);
-    expect(h.s.givers[0].status).toBe('offer');
-    expect(h.s.givers[0].quest).not.toBe('ears'); // something new on offer
-    const spots = h.s.givers.map((g, k) => g.at ?? k);
-    expect(spots[0]).not.toBe(r.s.givers[0].at ?? 0); expect(new Set(spots).size).toBe(3); // (from someone else, standing elsewhere)
-    expect(h.events.some(e => e.type === 'bossRises')).toBe(false);
+    expect(h.s.givers[0].status).toBe('turned'); expect(h.s.questZone).toBe('forest'); // (nothing more from them; the others still to do)
+    expect(talkTo(h.s, 0).events).toHaveLength(0);
+    expect(h.events.some(e => e.type === 'bossRises' || e.type === 'questsMoved')).toBe(false);
+    h.s.givers[1].status = 'done'; h = talkTo(h.s, 1);
+    expect(h.events.some(e => e.type === 'questsMoved')).toBe(false);
+    h.s.givers[2].status = 'done'; h = talkTo(h.s, 2);
+    const moved = h.events.find(e => e.type === 'questsMoved');
+    expect(moved && moved.type === 'questsMoved' && moved.to).toBe(h.s.questZone); expect(h.s.questZone).not.toBe('forest');
+    expect(h.s.givers).toHaveLength(3); expect(new Set(h.s.givers.map(g => g.quest)).size).toBe(3);
+    expect(h.s.givers.every(g => g.status === 'offer' && g.where === h.s.questZone)).toBe(true);
+    expect(h.s.givers.filter(g => QUESTS.find(q => q.id === g.quest)!.kind === 'boss').length).toBeLessThanOrEqual(1);
+    expect(objectives(h.s)).toEqual([zone(h.s.worldSeed).flight.at]); // (off to the flight master: the quests are elsewhere now)
+    expect(h.s.quests).toBe(3);
   });
 
   it('three givers each offer a quest of their own; one is taken by speaking to them from close by, and any number can be on at once', () => {
@@ -531,9 +541,12 @@ describe('a run', () => {
       expect(s.givers).toHaveLength(3);
       expect(new Set(s.givers.map(g => g.quest)).size).toBe(3);
       expect(s.givers.every(g => g.status === 'offer' && QUESTS.find(q => q.id === g.quest)!.kind !== 'boss')).toBe(true); // (a run starts on ordinary quests)
-      expect(objectives(s)).toEqual(s.givers.map((_, k) => giverAt(s, k))); // (nothing taken yet: the givers)
+      expect(new Set(s.givers.map(g => g.where))).toEqual(new Set([s.questZone])); // (all in one zone)
+      expect(objectives(s)).toEqual([zone(s.worldSeed).flight.at]); // (from the city: the flight master, to fly there)
+      there(s);
+      expect(objectives(s)).toEqual(s.givers.map((_, k) => giverAt(s, k))); // (there, nothing taken yet: the givers)
     }
-    const s = newGame(7, zoneSeed(7, 'town')); s.level = 6;
+    const s = there(newGame(7, zoneSeed(7, 'town'))); s.level = 6;
     { // (just out of reach, somewhere open: not pushed back toward them out of a house)
       const g = giverAt(s, 1), d = HEARTH.talk + 1;
       s.player.pos = [{ x: g.x + d, z: g.z }, { x: g.x - d, z: g.z }, { x: g.x, z: g.z + d }, { x: g.x, z: g.z - d }].find(p => { const v = { ...p }; collide(s.worldSeed, v, PLAYER.radius); return Math.hypot(v.x - p.x, v.z - p.z) < 0.01; })!;
@@ -562,8 +575,13 @@ describe('a run', () => {
     expect(both).toBe(true);
   });
 
-  it('the Hearthstone: a cast, then back in town by the tavern; moving stops it, a hit sets it back, and it can be used again straight away', () => {
+  it('the Hearthstone: a cast, then back by the last flight master flown to (the city\'s tavern, if it was the city\'s); moving stops it, a hit sets it back, and it can be used again straight away', () => {
     const s = arena(), z = zone(s.worldSeed);
+    // (In the zone it binds you to: back to its flight master, the zone as it was.)
+    const same = run(structuredClone(s), secs(HEARTH.cast + 0.2), (n: number) => ({ hearth: n === 0 }));
+    expect(same.s.worldSeed).toBe(s.worldSeed); expect(same.events.some(e => e.type === 'flew')).toBe(false);
+    expect(Math.hypot(same.s.player.pos.x - z.flight.land.x, same.s.player.pos.z - z.flight.land.z)).toBeLessThan(1.5);
+    s.hearthSeed = zoneSeed(s.townSeed, 'town');
     let r = run(s, 1, { hearth: true });
     expect(r.s.player.hearthT).toBeGreaterThan(HEARTH.cast - 0.1);
     r = run(r.s, secs(HEARTH.cast - 0.5));
@@ -630,7 +648,7 @@ describe('a run', () => {
     expect(r.s.phase).toBe('fight');
     const h = talkTo(structuredClone(r.s), 0), done = h.events.find(e => e.type === 'questDone');
     expect([0, 1, 2, 3, 4, 5, 6].map(k => Math.round(q.xp * mobScale(questLevel(mobBase(lvl + k, NORMAL))).xp * xpFor(questLevel(mobBase(lvl + k, NORMAL)), lvl + k, true)))).toContain(done && done.type === 'questDone' && done.xp);
-    expect(h.s.givers[0].quest).not.toBe(q.id);
+    expect(h.s.givers[0].status).toBe('turned');
     expect(run(r.s, 30, { move: { x: 1, z: 0 } }).s.player.pos).not.toEqual(r.s.player.pos);
   });
 
@@ -648,7 +666,7 @@ describe('a run', () => {
     // Each biome's zone too: laid out afresh, the same from the same seed.
     for (const k of ZONES.slice(1)) {
       const c = zone(zoneSeed(101, k)), d = zone(zoneSeed(202, k));
-      expect(c.kind).toBe(k); expect(c.town?.givers).toHaveLength(0);
+      expect(c.kind).toBe(k); expect(c.town?.givers).toHaveLength(3);
       expect([...c.dungeons[0].open].sort()).not.toEqual([...d.dungeons[0].open].sort());
     }
   });
@@ -1046,7 +1064,17 @@ describe('zones', () => {
       // On to another zone, and the Hearthstone home.
       const on = ZONES.find(x => x !== k)!;
       r = run(r.s, 1, { fly: on }); expect(zone(r.s.worldSeed).kind).toBe(on);
+      // The Hearthstone from out in that zone: back to its flight master (the same layout); from the city, back there too.
+      const onSeed = r.s.worldSeed; r.s.player.pos = { x: r.s.player.pos.x + 30, z: r.s.player.pos.z }; r.s.enemies = [];
       r = run(r.s, secs(HEARTH.cast + 0.5), (n: number) => ({ hearth: n === 0 }));
+      expect(r.s.worldSeed).toBe(onSeed); expect(Math.hypot(r.s.player.pos.x - zone(onSeed).flight.land.x, r.s.player.pos.z - zone(onSeed).flight.land.z)).toBeLessThan(1.5);
+      r = run(r.s, 1, { fly: 'town' }); expect(r.s.worldSeed).toBe(town);
+      r = run(r.s, 1, { fly: k }); r = run(r.s, secs(HEARTH.cast + 0.5), (n: number) => ({ hearth: n === 0 }));
+      expect(zone(r.s.worldSeed).kind).toBe(k);
+    }
+    { // (Bound to the city, the Hearthstone brings you home to it, by the tavern.)
+      const c = flyTo(newGame(5, town), 'cave').s; c.hearthSeed = town; c.enemies = [];
+      const r = run(c, secs(HEARTH.cast + 0.5), (n: number) => ({ hearth: n === 0 }));
       expect(r.s.worldSeed).toBe(town);
       expect(Math.hypot(r.s.player.pos.x - townOf(r.s).hearth.x, r.s.player.pos.z - townOf(r.s).hearth.z)).toBeLessThan(1.5);
     }
@@ -1096,9 +1124,9 @@ describe('zones', () => {
     const r = flyTo(take(newGame(1, 7), 'dustpelts', 0, 'savanna'), 'savanna'), z = zone(r.s.worldSeed);
     expect(objectives(r.s).length).toBeGreaterThan(1); // (the canyons' wolf packs: fewer as more kinds share the canyons)
     for (const o of objectives(r.s)) expect(z.camps.some(c => c.x === o.x && c.z === o.z && c.enemies.includes('canyonwolf')) || r.s.enemies.some(e => e.type === 'canyonwolf' && e.pos.x === o.x && e.pos.z === o.z)).toBe(true); // (a pack by the landing may already be up and about)
-    // Done there: back to the flight master, for the town.
+    // Done there: back to its giver, in the canyons' settlement.
     r.s.givers[0].status = 'done';
-    expect(objectives(r.s)).toEqual([z.flight.at]);
+    expect(objectives(r.s)).toEqual([giverAt(r.s, 0)]);
   });
 
   it('the rock is solid: you can\'t walk out of the cave\'s open cells', () => {
@@ -1152,7 +1180,7 @@ describe('levelling pace', () => {
   it('every map\'s first quests are ones their zones have the mobs for, and the guide arrow always points to the nearest of their mobs', () => {
     for (const seed of [7, 101, 202, 303]) {
       const s = newGame(seed, seed);
-      expect(s.givers[0].where).toBe('forest'); // (the first near at hand)
+      expect(s.questZone).toBe('forest'); expect(s.givers.every(g => g.where === 'forest')).toBe(true); // (a new character's first near at hand)
       for (const g of s.givers) {
         const q = QUESTS.find(x => x.id === g.quest)!, z = zone(zoneSeed(seed, g.where));
         expect(z.camps.flatMap(c => c.enemies).filter(e => q.from.includes(e)).length).toBeGreaterThanOrEqual(q.need / q.chance * QUEST.supply);
@@ -1275,7 +1303,7 @@ describe('the ways into the areas', () => {
 describe('quest rewards', () => {
   it('fly out from the giver as the quest is handed in, landing out of reach, and come to you by themselves a moment later', () => {
     const s = newGame(1); s.givers[0] = { quest: 'ears', have: 6, status: 'done', where: 'forest' };
-    const giver = { ...giverAt(s, 0) }, r = talkTo(s, 0);
+    const giver = { ...giverAt(there(s), 0) }, r = talkTo(s, 0);
     const drop = r.events.find(e => e.type === 'drop');
     expect(drop && drop.type === 'drop' && Math.hypot(drop.from.x - giver.x, drop.from.z - giver.z)).toBeLessThan(0.1);
     expect(drop && drop.type === 'drop' && Math.hypot(drop.pos.x - r.s.player.pos.x, drop.pos.z - r.s.player.pos.z)).toBeGreaterThan(LOOT.reach);
@@ -1416,15 +1444,16 @@ describe('fresh quests', () => {
   it('leans offers towards zones not flown to lately and quests not taken lately, at random rather than in a round', () => {
     const offers = (recent?: { zones: ZoneKind[]; quests: QuestId[] }) => {
       const where: Record<string, number> = {}, quests: Record<string, number> = {};
-      for (let seed = 1; seed <= 1200; seed++) for (const g of newGame(seed, 7, { level: 12, xp: 0, recent: recent as never }).givers.slice(1)) { where[g.where] = (where[g.where] ?? 0) + 1; quests[g.quest] = (quests[g.quest] ?? 0) + 1; }
+      for (let seed = 1; seed <= 1200; seed++) { const s = newGame(seed, 7, { level: 12, xp: 0, recent: recent as never }); where[s.questZone] = (where[s.questZone] ?? 0) + 1; for (const g of s.givers) quests[g.quest] = (quests[g.quest] ?? 0) + 1; }
       return { where, quests };
     };
-    const plain = offers(), lately = offers({ zones: ['cave', 'desert', 'swamp'], quests: ['bones', 'ears'] });
+    // (Each set of quests is in one zone; a character never flown anywhere starts in Gloomwood, so both have flown once.)
+    const plain = offers({ zones: ['cove'], quests: [] }), lately = offers({ zones: ['cave', 'desert', 'swamp', 'cove'], quests: ['bones', 'ears'] });
     // The last zone flown to is offered far less, the one before a little more, a zone not flown to lately more often.
     expect(lately.where.cave).toBeLessThan(plain.where.cave * 0.4);
     expect(lately.where.desert).toBeLessThan(plain.where.desert * 0.75);
     expect(lately.where.desert).toBeGreaterThan(lately.where.cave);
-    const others = (w: Record<string, number>) => Object.entries(w).filter(([k]) => !['cave', 'desert', 'swamp'].includes(k)).reduce((a, [, n]) => a + n, 0);
+    const others = (w: Record<string, number>) => Object.entries(w).filter(([k]) => !['cave', 'desert', 'swamp', 'cove'].includes(k)).reduce((a, [, n]) => a + n, 0);
     expect(others(lately.where)).toBeGreaterThan(others(plain.where)); // (summed: one zone alone can tie by chance)
     // Never ruled out: the zone just flown to and the quest just taken still come up now and then.
     expect(lately.where.cave).toBeGreaterThan(0);

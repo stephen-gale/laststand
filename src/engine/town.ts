@@ -18,8 +18,8 @@ export const SIDE_OUT: Record<Side, Vec> = { n: { x: 0, z: -1 }, s: { x: 0, z: 1
 // (Not the world's own Prop, to keep this file free of world.ts: the same shape.)
 interface Piece { kind: string; x: number; z: number; rot: number; scale: number; r: number; sy?: number }
 
-/** How many spots quest givers can stand at (three of them giving quests at a time). */
-export const GIVER_SPOTS = 6;
+/** How many quest givers stand in each settlement out in the wild (the zone's three quests, one each). The city has none. */
+export const GIVER_SPOTS = 3;
 
 export interface Town {
   name: string;
@@ -34,7 +34,7 @@ export interface Town {
   /** The townsfolk (only for show: nothing in the game touches them): where each stands and faces, and for those who
    *  walk the streets, the points they walk between, back and forth. */
   folk: { kind: string; at: Vec; face: number; walk?: Vec[]; giver?: number; flight?: boolean }[];
-  /** Where quest givers can stand (among the folk, `giver` their index): six spots, three in use at a time. */
+  /** Where the quest givers stand (among the folk, `giver` their index): three in a settlement, none in the city. */
   givers: Vec[];
   /** Where the Hearthstone brings you: outside the tavern's door. */
   hearth: Vec;
@@ -86,8 +86,8 @@ export function gateAt(c: Vec, side: Side, toward: Vec, wide = TOWN.wide, deep =
 
 /** Lay out a town round `c` with gates on `sides` (toward the given points; the first is where you start), `wide` by
  *  `deep`. The city: its gates shut (a wall across each, the south one no gap), barracks and an archery range by the
- *  north wall, watchtowers along the walls, more of everything, and quest givers
- *  about the square. A settlement: its gates open, a well, a few homes and a building or two, no givers. */
+ *  north wall (where talents are learnt), watchtowers along the walls, more of everything, no quest givers. A settlement:
+ *  its gates open, a well, a few homes and a building or two, and three quest givers about its square. */
 export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: Vec }[], wide = TOWN.wide, deep = TOWN.deep, kind: TownKind = 'city'): Town {
   const shut = kind === 'city', city = kind === 'city';
   const pick = <T,>(list: T[]) => list[Math.min(list.length - 1, Math.floor(r() * list.length))];
@@ -255,8 +255,8 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     const walk = other ? [from, c, other] : [from, c];
     folk.push({ kind: pick(FOLK), at: walk[0], face: 0, walk });
   }
-  // The quest givers' spots: six about the square, a few steps apart, off the streets and clear of the others, each facing
-  // the square. (Their own random numbers, from where the town is, so adding them changed nothing else.)
+  // The quest givers' spots (a settlement's): three about the square, a few steps apart, off the streets and clear of the
+  // others, each facing the square. (Their own random numbers, from where the town is, so adding them changed nothing else.)
   // The flight master: near the gate you start by, off the street, a flag of the town's colour behind him.
   let fat = { x: start.x + 3, z: start.z };
   for (let k = 0; k < 300; k++) {
@@ -271,12 +271,12 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   let gs = (Math.round(c.x * 7919 + c.z * 104729) >>> 0) || 1;
   const gr = () => { let v: number; [v, gs] = rand(gs); return v; };
   const givers: Vec[] = [], standing = folk.filter(f => !f.walk).map(f => f.at);
-  for (let k = 0; k < 600 && city && givers.length < GIVER_SPOTS; k++) {
-    const a = gr() * 6.28, d = 3 + gr() * (k < 200 ? 5 : 9), p = { x: c.x + Math.cos(a) * d, z: c.z + Math.sin(a) * d };
+  for (let k = 0; k < 600 && !city && givers.length < GIVER_SPOTS; k++) {
+    const a = gr() * 6.28, d = 2.5 + gr() * (k < 200 ? 4 : 6), p = { x: c.x + Math.cos(a) * d, z: c.z + Math.sin(a) * d };
     if (!room(p, k < 200 ? 0.7 : 0.2) || [...givers, ...standing].some(g => Math.hypot(g.x - p.x, g.z - p.z) < (givers.includes(g) ? 4 : 1.8))) continue;
     givers.push(p); placed.push({ ...p, rr: 1.2 });
   }
-  for (let k = givers.length; city && k < GIVER_SPOTS; k++) givers.push({ x: c.x + (k - 2.5) * 2.5, z: c.z + 2.5 }); // (never short of room, but just in case)
+  for (let k = givers.length; !city && k < GIVER_SPOTS; k++) givers.push({ x: c.x + (k - 1) * 2.5, z: c.z + 2.5 }); // (never short of room, but just in case)
   const giverKinds = ['v_elder', 'v_lady', 'v_chef', 'v_worker', 'v_workwoman', 'v_man', 'v_woman', 'v_elder', 'v_lady'];
   givers.forEach((g, k) => folk.push({ kind: giverKinds.splice(Math.floor(gr() * giverKinds.length), 1)[0], at: g, face: Math.atan2(c.x - g.x, c.z - g.z), giver: k }));
   return { name, wide, deep, colour, x: mid.x, z: mid.z, gates, streets, lanes, start, pieces, folk, givers, hearth, flight };

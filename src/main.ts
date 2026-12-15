@@ -10,7 +10,7 @@ import '@fontsource/alegreya-sans/latin-800.css';
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, MOB, SHRINE, con, mobScale, questLevel, xpFor, type QuestDef, SHRINE_NAMES, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, spent, tierOpen, xpToNext } from './engine/talents';
 import { ARMOUR_SLOTS, CLASS_NAMES, QUIVER_LEVEL, CLASSES, KIND_NAMES, SLOT_NAMES, STAT_NAMES, STYLE_NAMES, armourType, baseLine, baseStat, gearFxOf, kitOf, onlyFor, slotsFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
-import { baseOf, flights, giverAt, hereKind, inRangeFor, setStyle, newGame, objective, objectives, questDef, step, townOf } from './engine/sim';
+import { atQuests, baseOf, flights, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, step, townOf } from './engine/sim';
 import { WORLD_SEED, cellProps, zone, zoneSeed, type ZoneKind } from './engine/world';
 import { BIOME_LABEL } from './engine/names';
 import { ABILITIES, CLASS_ABILITIES, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, isBoss, MOUNT_LEVEL, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type Weapon } from './engine/tuning';
@@ -151,19 +151,24 @@ async function start() {
       ...state.loot.filter(l => l.reward === undefined).map(l => ({ x: l.pos.x, z: l.pos.z, kind: 'loot' as const, colour: hex(LOOT_COLOURS[l.item.rarity ?? 'green'].beam) })),
       // The quest givers, as one mark (they stand close together): a gold ? if one has a quest done, else a gold ! if one
       // has a quest you can take, else a grey ? (yours, not yet done).
-      ...(giverGlyph() && hereKind(state) === 'town' ? [{ ...giversAt(), kind: 'giver' as const, ...giverGlyph()! }] : []),
+      ...(giverGlyph() && atQuests(state) ? [{ ...giversAt(), kind: 'giver' as const, ...giverGlyph()! }] : []),
+      // (In the city, with a talent point to spend: the barracks or archery range, in orange, where they're learnt.)
+      ...(trainer() && freePoints() > 0 ? [{ x: trainer()!.x, z: trainer()!.z, kind: 'giver' as const, colour: '#ff9a2a', glyph: '+' }] : []),
       { ...z.flight.at, kind: 'flight' as const, colour: '#ffd200' }, // (the flight master)
     ];
   };
   /** Where to go: the quest's objectives; a giver's shows their ! or ? (so it's clear it's them). */
   const mapGoals = (): Goal[] => {
     const town = zone(state.worldSeed).town, goals = objectives(state, false);
-    const mine = goals.filter(o => !town?.givers.some(g => g.x === o.x && g.z === o.z));
+    const mine = goals.filter(o => !atQuests(state) || !town?.givers.some(g => g.x === o.x && g.z === o.z));
     const g = giverGlyph();
     return mine.length < goals.length && g ? [...mine, { ...giversAt(), glyph: g.glyph }] : mine;
   };
   /** Where the givers stand (their middle), and the mark they share on the maps. */
   const giversAt = () => { const gs = state.givers.map((_, k) => giverAt(state, k)); return { x: gs.reduce((a, g) => a + g.x, 0) / gs.length, z: gs.reduce((a, g) => a + g.z, 0) / gs.length }; };
+  /** The city's building where this class learns its talents (the Knight's barracks, the Archer's archery range), if
+   *  you're in the city. */
+  const trainer = () => { const z = zone(state.worldSeed); return z.kind === 'town' ? z.town?.pieces.find(q => q.kind.startsWith(profile.cls === 'archer' ? 't_archery_' : 't_barracks_')) ?? null : null; };
   const giverGlyph = (): { glyph: string; colour: string } | null =>
     state.givers.some(g => g.status === 'done') ? { glyph: '?', colour: '#ffd200' }
       : state.givers.some(g => g.status === 'offer') ? { glyph: '!', colour: '#ffd200' }
@@ -231,14 +236,19 @@ async function start() {
   controls.enemyAt = (x, y) => view.enemyAt(x, y);
   controls.npcAt = (x, y) => {
     if (paused || state.phase !== 'fight') return false;
-    const spot = view.giverAt(x, y), k = state.givers.findIndex((g, j) => (g.at ?? j) === spot);
+    const spot = view.giverAt(x, y), k = atQuests(state) ? state.givers.findIndex((g, j) => (g.at ?? j) === spot && g.status !== 'turned') : -1;
     if (spot === 'flight') {
       const at = zone(state.worldSeed).flight.at, p = state.player.pos;
       if (Math.hypot(at.x - p.x, at.z - p.z) > HEARTH.talk) showErr('You are too far away!');
       else openFlight();
       return true;
     }
-    if (spot === null || k < 0) return false; // (a giver's spot no one's giving quests at just now)
+    if (spot === null || k < 0) {
+      // The barracks (the Knight's) or the archery range (the Archer's), in the city: its talents.
+      const t = trainer();
+      if (spot === null && t && view.buildingAt(x, y, t)) { paused = true; talentScreen('trainer'); return true; }
+      return false; // (a giver with nothing more to give)
+    }
     const at = giverAt(state, k), p = state.player.pos;
     if (Math.hypot(at.x - p.x, at.z - p.z) > HEARTH.talk) showErr('You are too far away!');
     else openQuest(k, true);
@@ -283,12 +293,13 @@ async function start() {
   /** The flight master's list: your town, and every zone out in the wild (laid out afresh each time you fly there, so
    *  only the town has a name here), those your quests need marked with the quest sword. */
   const openFlight = () => {
-    const need = new Set<ZoneKind>(state.givers.filter(g => g.status === 'taken').map(g => g.where));
-    if (state.givers.some(g => g.status === 'done')) need.add('town'); // (one to hand in)
+    // (Where the quests are, marked and first; the city too, with talent points to spend there.)
+    const need = new Set<ZoneKind>([state.questZone]);
+    if (freePoints() > 0) need.add('town');
     paused = true;
     questCard.innerHTML = `<div class="card flight"><button class="x" aria-label="Close">×</button><p class="kind">Flight master</p><h2>Where to?</h2>`
       // (Two to a row, centred; those a taken quest needs, or the city with one to hand in, first and edged gold.)
-      + '<div class="zones">' + [...flights(state)].sort((a, b) => +need.has(b) - +need.has(a)).map(k => `<button class="zone${need.has(k) ? ' need' : ''}" data-zone="${k}"><b>${BIOME_LABEL[k]}</b>${need.has(k) ? `<span>${k === 'town' ? 'Hand in' : 'Quest'}</span>` : k === 'town' ? `<span>${townOf(state).name}</span>` : ''}</button>`).join('') + '</div>'
+      + '<div class="zones">' + [...flights(state)].sort((a, b) => +need.has(b) - +need.has(a)).map(k => `<button class="zone${need.has(k) ? ' need' : ''}" data-zone="${k}"><b>${BIOME_LABEL[k]}</b>${need.has(k) ? `<span>${k === 'town' ? 'Talents' : 'Quests'}</span>` : k === 'town' ? `<span>${townOf(state).name}</span>` : ''}</button>`).join('') + '</div>'
       + '<hr class="divider"><button class="zone newtown"><b>New town</b></button></div>';
     questCard.hidden = false; cardAt = performance.now();
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
@@ -325,7 +336,7 @@ async function start() {
   /** The quest log, right side: each taken quest's name and how it's going (redrawn only when that changes). */
   let questsKey = '';
   const drawQuests = () => {
-    const list = state.givers.map((g, k) => ({ g, k })).filter(x => x.g.status !== 'offer');
+    const list = state.givers.map((g, k) => ({ g, k })).filter(x => x.g.status === 'taken' || x.g.status === 'done');
     const key = list.map(x => `${x.k}:${x.g.quest}:${x.g.have}:${x.g.status}`).join('|');
     if (key === questsKey) return;
     questsKey = key;
@@ -631,7 +642,8 @@ async function start() {
   // Talents: a point per level past the first. Tap a talent to see it, then Learn; tiers open as points go in above.
   const TREE = CLASS_TALENTS[CLS]; // (this character's tree)
   let picked = TREE[0].id;
-  /** Talents can be spent mid-run too (from the pause menu): they take effect straight away. */
+  /** Talents are learnt (and reset) in the city, at the barracks (the Knight) or the archery range (the Archer): they take
+   *  effect straight away. From the Character screen they're only shown. */
   let inRun = false;
   const applyTalents = () => {
     if (!inRun) return;
@@ -641,32 +653,35 @@ async function start() {
     state.player.hp = Math.min(max, Math.max(1, state.player.hp + max - state.player.maxHp)); state.player.maxHp = max;
     prev = state;
   };
-  const talentScreen = (from: 'home' | 'pause' = 'home', refresh = false) => {
-    inRun = from === 'pause';
+  const TRAINER: Record<ClassId, string> = { knight: 'barracks', archer: 'archery range' };
+  const talentScreen = (from: 'home' | 'pause' | 'trainer' = 'home', refresh = false) => {
+    inRun = from !== 'home';
+    const spend = from === 'trainer';
     statsBtn.classList.add('hidden');
     const t = profile.talents, free = pointsAt(profile.level) - spent(t), d = TREE.find(x => x.id === picked) ?? TREE[0];
     const tiers = [...new Set(TREE.map(x => x.tier))].sort((a, b) => a - b);
     if (!TREE.some(x => x.id === picked)) picked = TREE[0].id;
     show(`<h1>Talents</h1>
-      <small class="hint">${free} point${free === 1 ? '' : 's'} to spend</small>
+      <small class="hint">${free} point${free === 1 ? '' : 's'} to spend${spend || !free ? '' : ` at the ${TRAINER[profile.cls]} in your city`}</small>
       <div class="tree">${tiers.map(tier => {
         // A row of three. A new ability (one rank) is framed in gold. What can't be had yet is greyed out.
         return `<div class="tier${tierOpen(t, tier, profile.cls) ? '' : ' locked'}">${[0, 1, 2].map(col => {
         const x = TREE.find(y => y.tier === tier && y.col === col);
         if (!x) return '<span></span>';
         const r = t[x.id] ?? 0;
-        return `<button class="tal${r ? ' has' : ''}${r === x.max ? ' max' : ''}${x.id === picked ? ' sel' : ''}${canLearn(t, profile.level, x.id, profile.cls) ? ' can' : ''}${x.level ? ' ability' : ''}${x.req ? ' req' : ''}" data-tal="${x.id}" aria-label="${x.name}">${talentIcon(x.id, 46)}<i>${r}/${x.max}</i></button>`;
+        return `<button class="tal${r ? ' has' : ''}${r === x.max ? ' max' : ''}${x.id === picked ? ' sel' : ''}${spend && canLearn(t, profile.level, x.id, profile.cls) ? ' can' : ''}${x.level ? ' ability' : ''}${x.req ? ' req' : ''}" data-tal="${x.id}" aria-label="${x.name}">${talentIcon(x.id, 46)}<i>${r}/${x.max}</i></button>`;
       }).join('')}</div>`; }).join('')}</div>
       <div class="talinfo${refresh ? ' swap' : ''}"><b>${d.name}</b><span>${d.text}${d.max > 1 ? ' per rank' : ''}</span><small>Rank ${t[d.id] ?? 0} / ${d.max}</small></div>
-      <button id="learn" ${canLearn(t, profile.level, picked, profile.cls) ? '' : 'disabled'}>Learn</button>
-      <div class="row"><button id="reset" class="alt half" ${spent(t) ? '' : 'disabled'}>Reset</button><button id="back" class="alt half">Back</button></div>`, true, refresh);
+      ${spend ? `<button id="learn" ${canLearn(t, profile.level, picked, profile.cls) ? '' : 'disabled'}>Learn</button>
+      <div class="row"><button id="reset" class="alt half" ${spent(t) ? '' : 'disabled'}>Reset</button><button id="back" class="alt half">Back</button></div>` : '<button id="back" class="alt">Back</button>'}`, true, refresh);
     overlay.querySelectorAll<HTMLElement>('[data-tal]').forEach(b => b.addEventListener('click', () => { picked = b.dataset.tal!; talentScreen(from, true); }));
-    $('learn').addEventListener('click', () => {
+    $('learn')?.addEventListener('click', () => {
       if (!canLearn(profile.talents, profile.level, picked, profile.cls)) return;
       profile.talents[picked] = (profile.talents[picked] ?? 0) + 1; saveProfile(profile); applyTalents(); sfx.learn(); talentScreen(from, true);
     });
-    $('reset').addEventListener('click', () => { profile.talents = {}; saveProfile(profile); applyTalents(); talentScreen(from, true); });
-    $('back').addEventListener('click', () => characterScreen(from)); // (back to the Character screen it opens from)
+    $('reset')?.addEventListener('click', () => { profile.talents = {}; saveProfile(profile); applyTalents(); talentScreen(from, true); });
+    // (Back to the Character screen it opens from; at the barracks, back to the game.)
+    $('back').addEventListener('click', () => { if (from === 'trainer') { overlay.classList.remove('on', 'page'); inRun = false; paused = false; last = performance.now(); setTimeout(keepRun, 0); } else characterScreen(from); });
   };
   /** Kills by enemy type, in the game's order, leaving out types with none. */
   const ORDER = Object.keys(ENEMY_NAMES) as EnemyType[];
@@ -952,6 +967,8 @@ async function start() {
               setTimeout(() => { keepRun(); void pushNow(); }, 0); // (once this tick's state is in)
               showBanner('Quest complete', `+${e.xp} XP`);
             }
+            // (All three handed in: the quests have moved on; the flight master knows where.)
+            if (e.type === 'questsMoved') setTimeout(() => showBanner('New quests', `${BIOME_LABEL[e.to]} · ask the flight master`), 2200);
             if (e.type === 'questAccept') { const q = questDef(state, e.id), g = state.givers[e.giver]; profile.recent = structuredClone(state.recent); saveProfile(profile); showBanner(q.name, `${askLine(q)} · ${BIOME_LABEL[g.where]}`); setTimeout(keepRun, 0); }
             if (e.type === 'questReady') { const q = questDef(state, e.id); showBanner(q.kind === 'boss' ? `${bossName(lastBoss)} slain!` : q.name, 'Objectives complete'); }
             if (e.type === 'hearth' && !e.on) { castbar.classList.add('stopped'); castbar.querySelector('span')!.textContent = 'Interrupted'; setTimeout(() => { castbar.classList.remove('stopped'); castbar.querySelector('span')!.textContent = 'Hearthstone'; }, 900); }
@@ -1002,10 +1019,11 @@ async function start() {
     // The quest log, and what each giver has over their head.
     drawQuests();
     const marks: GiverMark[] = Array(GIVER_SPOTS).fill(null);
-    state.givers.forEach((g, k) => { marks[g.at ?? k] = g.status === 'offer' ? '!' : g.status === 'done' ? '?' : 'grey?'; });
+    if (atQuests(state)) state.givers.forEach((g, k) => { marks[g.at ?? k] = g.status === 'offer' ? '!' : g.status === 'done' ? '?' : g.status === 'taken' ? 'grey?' : null; });
     view.giverMarks(marks);
+    view.glowBuilding(freePoints() > 0 ? trainer() : null); // (the barracks or archery range glows orange with a talent point to spend)
     // The Hearthstone: out of town; its cast bar while casting.
-    { const z = zone(state.worldSeed), t = z.town; hearthBtn.classList.toggle('hidden', z.kind === 'town' && !!t && inTown(t, p.pos, 2) && p.hearthT <= 0); } // (not in a settlement: home is still a Hearthstone away)
+    { const z = zone(state.worldSeed), t = z.town; hearthBtn.classList.toggle('hidden', state.worldSeed === state.hearthSeed && !!t && inTown(t, p.pos, 2) && p.hearthT <= 0); } // (not where it would bring you back to)
     hearthBtn.classList.toggle('casting', p.hearthT > 0);
     castbar.classList.toggle('on', p.hearthT > 0 || castbar.classList.contains('stopped'));
     if (p.hearthT > 0) (castbar.firstElementChild as HTMLElement).style.width = `${(1 - p.hearthT / HEARTH.cast) * 100}%`;
