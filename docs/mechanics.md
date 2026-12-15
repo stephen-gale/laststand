@@ -122,6 +122,7 @@ the band's bottom up to five above it.
   | Chimaera Horns | collect | 8 chimaera horns | the red canyons' Cliffwing Chimaeras | 60% | 260 |
   | Crystal Harvest | collect | 8 basilisk crystals | the red canyons' Crystalback Basilisks | 60% | 260 |
   | Stonetears | collect | 5 stonetears | the red canyons' Rimrock Giants | 60% | 280 |
+  | Pitch Globs | collect | 6 pitch globs | the jungle's Blackpitch Lurkers | 60% | 270 |
   | Crocolisk Teeth | collect | 8 crocolisk teeth | the swamp's Mirejaw Crocolisks | 60% | 260 |
   | Reefclaw Pincers | collect | 8 makrura pincers | the pirate cove's Reefclaw makrura (pinchers and shellbacks) | 55% | 260 |
   | Snapjaw Scutes | collect | 6 spiked scutes | the pirate cove's Shoalback Snapjaws | 60% | 260 |
@@ -243,6 +244,7 @@ the band's bottom up to five above it.
   | Two Heads, No Mercy | slay | slay 8 chimaeras | the red canyons' Cliffwing Chimaeras | every kill | 200 |
   | Eyes of Stone | slay | slay 10 basilisks | the red canyons' Crystalback Basilisks | every kill | 200 |
   | Felling the Mountain | slay | slay 5 giants | the red canyons' Rimrock Giants | every kill | 220 |
+  | Out of the Pits | slay | slay 6 tar beasts | the jungle's Blackpitch Lurkers | every kill | 220 |
   | Scour the Mire | slay | slay 10 oozes | the swamp's Bog and Tar Oozes | every kill | 200 |
   | Jaws of the Mire | slay | slay 10 crocolisks | the swamp's Mirejaw Crocolisks | every kill | 200 |
   | Clacking on the Shore | slay | slay 10 makrura | the pirate cove's Reefclaw makrura | every kill | 200 |
@@ -470,7 +472,7 @@ the band's bottom up to five above it.
     caravan (plains; centaurs); a glowing crystal outcrop (cave; rockcallers) and a kobold candle camp (kobolds); a great
     mangrove on arching roots (swamp, shallows allowed; crocolisks, serpents, adders, frogs) and a bubbling ooze pit (oozes, mirefins); a leper
     gnome drilling rig with leaking green barrels (snowfields; gnomes) and a crown of ice spires (snowlings); a fallen
-    troll idol's head (jungle; trolls) and a tar pit with a great beast's bones sinking in it (dinosaurs); sandstone
+    troll idol's head (jungle; trolls) and a tar pit with a great beast's bones sinking in it (tar beasts, dinosaurs); sandstone
     temple ruins (desert; sand trolls) and an oasis under palms (pricklings); a raptor nest under a red overhang (red
     canyons; raptors); a Westfall-style farmstead (plains, 2026-12-15; harvest golems): a timber-framed farmhouse under a
     red roof, a windmill, a fenced wheat patch, haystacks, a pumpkin cart and an empty scarecrow post. And the harvest golems keep to
@@ -622,7 +624,8 @@ the band's bottom up to five above it.
   parties, Vinefang troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses; and **dinosaurs** (Quaternius's animated dinosaurs): herds of
   plant-eaters that leave you be until one is hit (parasaurolophus and triceratops near the flight point, stegosauruses
   further in, apatosauruses deepest), velociraptor packs, Thornstripe tigers in pairs and threes (2026-12-14), pterrordax flocks overhead (Amberwing
-  Pterrordaxes, 2026-12-14), and deep in, a devilsaur hunting with raptors.
+  Pterrordaxes, 2026-12-14), and deep in, a devilsaur hunting with raptors. **Blackpitch Lurkers** (2026-12-15, Un'Goro's tar beasts, parked here
+  until an Un'Goro zone ships) keep to the Tar Pits: one at first, in ones and twos further in.
 - Walls are solid (they come from each place's grid) and kept low on the side facing the camera. Both are **well lit,
   like WoW's caves and dungeons** (bright coloured light, a tinted haze, not darkness): the cave warm amber, the crypt
   cool blue-green, with **torches** along the walls (warm flames in the cave, ghostly green in the crypt).
@@ -1491,6 +1494,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Cliffwing Chimaera | 320 | 18 | 1 s | 6 | The red canyons' chimaeras, one at first, then twos and threes: two-headed beasts always on the wing, as Stonetalon's, a black mane over the shoulders, long ridged horns, orange hide, cream fur and broad gold wings ragged at the edge; they rear back, then lunge, both heads snapping (2.4 m). Can't be interrupted |
 | Crystalback Basilisk | 260 | 16 | 1 s | 4 | The red canyons' basilisks, in twos to fours: a low six-legged lizard under a high dark shell spotted gold, teal crystals growing from it; rears back and snaps its jaws shut in a lunge (a 1.9 m reach). Slow. Can't be interrupted |
 | Rimrock Giant | 760 | 32 | 1.45 s | 9 | The red canyons' mountain giants, an elite: a hunched hulk of light grey stone over twice the knight's height, a long stone face under a fluted crown (deep sockets, a grimace of teeth, a beard in great locks down its chest), shaggy yellow-green moss over the shoulders and back and round the face, long arms ending in huge fists; always alone, and passive: it leaves you be until you strike it (Steve). Very slow; a huge overhead two-fisted slam (a 2.7 m reach), barely moved by knockback. Can't be interrupted |
+| Blackpitch Lurker | 480 | 24 | 1.3 s | 7 | The jungle's tar beasts (Un'Goro's, parked by the Tar Pits until an Un'Goro zone ships), alone at first, in twos further in: a hunched hulk of glossy blue-black tar 3 m tall, twisted cords wrapping its limbs, a shaggy green moss mane over head and shoulders sprouting pale flowers, a small sunken face with pale eyes and a beard of moss tendrils, long arms ending in three great hooked claws; a slow two-armed clawing slam. Can't be interrupted |
 | Mirejaw Crocolisk | 210 | 14 | 0.9 s | 4 | The swamp's crocolisks, in twos and threes: long and low on six legs, green-grey down the sides, a duller green ribbed back between rows of tan spikes, a pale belly, a scowling head with whiskered jaws that lunge and snap (a 1.9 m reach). Can't be interrupted |
 | Reefclaw Pincher | 200 | 13 | 0.85 s | 3 | The pirate cove's makrura, two to four together on the sand: lobster-men, squat on four splayed pointed legs under a great red-orange carapace spotted cream, a pale ridged belly, small hooded stalked eyes, horn-like antennae and a beard of feelers, two huge claws held low in front; crushes with both claws at once (1.7 m). Hitting it interrupts it |
 | Reefclaw Shellback | 290 | 17 | 1 s | 5 | The Reefclaws' heavy-shelled kind among the later camps, as the old world's horned makrura: a maroon shell ringed with spiked plates, great red horn antennae with glowing tips, small glowing eyes, four glowing tendrils hanging from the mouth, long hooked claws; slower, tougher, a longer crushing reach (1.9 m). Can't be interrupted |

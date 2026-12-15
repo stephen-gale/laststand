@@ -457,6 +457,8 @@ const MODELS = {
   // his bruiser (iron pauldrons and breastplate, a spiked mace and a buckler).
   goblin: { src: mob('goblin'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   goblincaster: { src: mob('goblin_caster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  // The jungle's tar beasts (scripts/blender/tarbeast.py, Un'Goro's tar beast on the Barbarian's rig; a spare bog-beast atlas).
+  tarbeast: { src: mob('tarbeast'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // Gloomwood's treants (scripts/blender/treant.py stomper|tangler, a walking tree on the Barbarian's rig).
   treant: { src: mob('treant'), clips: ['Idle', 'Running_A', 'Unarmed_Melee_Attack_Punch_A', 'Hit_A', 'Death_A'] },
   treantcaster: { src: mob('treantcaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
