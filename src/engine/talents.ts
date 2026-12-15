@@ -146,13 +146,66 @@ export const ROGUE_TALENTS: Talent[] = [
   { id: 'endurance', name: 'Endurance', text: '+10 max health, +1% chance to dodge', max: 5, tier: 5, col: 1, fx: { hp: 10, dodge: 0.01 } },
   { id: 'adrenaline', name: 'Adrenaline Rush', text: 'Riposte hits everything around you, +10% damage', max: 3, tier: 5, col: 2, fx: { sweep: 1, overpower: 0.1 } },
 ];
+/** A twin class's tree: its twin's, slot for slot (the same effects, ranks, rows and needs), under its own names. */
+const twinTree = (base: Talent[], names: [string, string, string][]): Talent[] => base.map((t, i) => {
+  const [id, name, text] = names[i];
+  const out: Talent = { ...t, id, name, text };
+  if (t.req) out.req = names[base.findIndex(x => x.id === t.req)][0];
+  return out;
+});
+/** The Priest's: the Hunter's (and so the Mage's) tree under Classic WoW priest talents' names. */
+export const PRIEST_TALENTS: Talent[] = twinTree(ARCHER_TALENTS, [
+  ['holySpec', 'Holy Specialization', '+2% chance to crit'], ['toughness', 'Toughness', '+8 max health'], ['fleet', 'Fleet Foot', '+3% move speed'],
+  ['divineFury', 'Divine Fury', '+4% attack speed'], ['martyrdom', 'Martyrdom', '+2% chance to dodge'], ['mentalAgility', 'Mental Agility', 'Spells cost 1 less Mana'],
+  ['impHolyNova', 'Improved Holy Nova', 'Holy Nova hits one more enemy'], ['bloodCraze', 'Blood Craze', 'Heal 1 per hit'], ['silentResolve', 'Silent Resolve', 'Mind Flay cooldown 8% shorter'],
+  ['shadowPower', 'Shadow Power', 'Crits deal +20% more'], ['impScream', 'Improved Psychic Scream', 'Psychic Scream stuns what it catches for 0.5 s'], ['searingLight', 'Searing Light', 'Smite deals +15% more'],
+  ['forceOfWill', 'Force of Will', '+5% damage while at half Mana or more'], ['inspiration', 'Inspiration', 'Psychic Scream heals 5% of max health'], ['impMindFlay', 'Improved Mind Flay', 'Mind Flay deals +12% more'],
+  ['darkness', 'Darkness', '+4% damage'], ['impFortitude', 'Improved Fortitude', '+10 max health, +1% chance to dodge'], ['holyReach', 'Holy Reach', 'Smite bursts on everything near the target, +10% damage'],
+]);
+/** The Warlock's: the Hunter's tree under Classic WoW warlock talents' names. */
+export const WARLOCK_TALENTS: Talent[] = twinTree(ARCHER_TALENTS, [
+  ['devastation', 'Devastation', '+2% chance to crit'], ['toughness', 'Toughness', '+8 max health'], ['fleet', 'Fleet Foot', '+3% move speed'],
+  ['bane', 'Bane', '+4% attack speed'], ['demonicEmbrace', 'Demonic Embrace', '+2% chance to dodge'], ['cataclysm', 'Cataclysm', 'Spells cost 1 less Mana'],
+  ['impRainOfFire', 'Improved Rain of Fire', 'Rain of Fire hits one more enemy'], ['bloodCraze', 'Blood Craze', 'Heal 1 per hit'], ['grimReach', 'Grim Reach', 'Death Coil cooldown 8% shorter'],
+  ['ruin', 'Ruin', 'Crits deal +20% more'], ['impHowl', 'Improved Howl of Terror', 'Howl of Terror stuns what it catches for 0.5 s'], ['nightfall', 'Nightfall', 'Shadowburn deals +15% more'],
+  ['emberstorm', 'Emberstorm', '+5% damage while at half Mana or more'], ['siphonLife', 'Siphon Life', 'Howl of Terror heals 5% of max health'], ['impDeathCoil', 'Improved Death Coil', 'Death Coil deals +12% more'],
+  ['shadowMastery', 'Shadow Mastery', '+4% damage'], ['felStamina', 'Fel Stamina', '+10 max health, +1% chance to dodge'], ['conflagrate', 'Conflagrate', 'Shadowburn bursts on everything near the target, +10% damage'],
+]);
+/** The Shaman's: the Hunter's tree under Classic WoW shaman talents' names. */
+export const SHAMAN_TALENTS: Talent[] = twinTree(ARCHER_TALENTS, [
+  ['thundering', 'Thundering Strikes', '+2% chance to crit'], ['toughness', 'Toughness', '+8 max health'], ['fleet', 'Fleet Foot', '+3% move speed'],
+  ['shFlurry', 'Flurry', '+4% attack speed'], ['anticipation', 'Anticipation', '+2% chance to dodge'], ['convection', 'Convection', 'Spells cost 1 less Mana'],
+  ['impChain', 'Improved Chain Lightning', 'Chain Lightning hits one more enemy'], ['bloodCraze', 'Blood Craze', 'Heal 1 per hit'], ['reverberation', 'Reverberation', 'Frost Shock cooldown 8% shorter'],
+  ['elementalFury', 'Elemental Fury', 'Crits deal +20% more'], ['earthsGrasp', "Earth's Grasp", 'Earthbind Totem stuns what it catches for 0.5 s'], ['concussion', 'Concussion', 'Earth Shock deals +15% more'],
+  ['elemDevastation', 'Elemental Devastation', '+5% damage while at half Mana or more'], ['healingWay', 'Healing Way', 'Earthbind Totem heals 5% of max health when it springs'], ['impFrostShock', 'Improved Frost Shock', 'Frost Shock deals +12% more'],
+  ['callOfThunder', 'Call of Thunder', '+4% damage'], ['ancestral', 'Ancestral Knowledge', '+10 max health, +1% chance to dodge'], ['overload', 'Lightning Overload', 'Earth Shock bursts on everything near the target, +10% damage'],
+]);
+/** The Paladin's: the Warrior's tree under Classic WoW paladin talents' names (he has a shield: blocking stays). */
+export const PALADIN_TALENTS: Talent[] = twinTree(TALENTS, [
+  ['conviction', 'Conviction', '+2% chance to crit'], ['toughness', 'Toughness', '+8 max health'], ['fleet', 'Pursuit of Justice', '+3% move speed'],
+  ['vindication', 'Vindication', '+4% attack speed'], ['redoubt', 'Redoubt', '+2% chance to block'], ['benediction', 'Benediction', 'Abilities cost 1 less Mana'],
+  ['impSealCommand', 'Improved Seal of Command', 'Seal of Command hits one more enemy'], ['bloodCraze', 'Blood Craze', 'Heal 1 per hit'], ['guardiansFavor', "Guardian's Favor", 'Hammer of Justice cooldown 8% shorter'],
+  ['vengeance', 'Vengeance', 'Crits deal +20% more'], ['righteous', 'Hammer of the Righteous', 'Hammer of Justice stuns everything near where it strikes for 0.5 s'], ['impReckoning', 'Improved Reckoning', 'Reckoning deals +15% more'],
+  ['sanctity', 'Sanctity Aura', '+5% damage while at half Mana or more'], ['healingLight', 'Healing Light', 'Holy Wrath heals 5% of max health'], ['impHammer', 'Improved Hammer of Justice', 'Hammer of Justice deals +12% more'],
+  ['twoHandSpec', 'Two-Handed Weapon Specialization', '+4% damage'], ['devotion', 'Improved Devotion Aura', '+10 max health, +1% chance to block'], ['repentance', 'Repentance', 'Reckoning hits everything around you, +10% damage'],
+]);
+/** The Druid's: the Warrior's tree under Classic WoW feral druid talents' names (no shield in his forms: dodging for
+ *  blocking, as the Rogue's). */
+export const DRUID_TALENTS: Talent[] = twinTree(TALENTS, [
+  ['sharpenedClaws', 'Sharpened Claws', '+2% chance to crit'], ['toughness', 'Toughness', '+8 max health'], ['fleet', 'Feline Swiftness', '+3% move speed'],
+  ['bloodFrenzy', 'Blood Frenzy', '+4% attack speed'], ['feralInstinct', 'Feral Instinct', '+2% chance to dodge'], ['ferocity', 'Ferocity', 'Moves cost 1 less Rage or Energy'],
+  ['impSwipe', 'Improved Swipe', 'Swipe hits one more enemy'], ['bloodCraze', 'Blood Craze', 'Heal 1 per hit'], ['feralCharge', 'Feral Charge', 'Pounce cooldown 8% shorter'],
+  ['primalFury', 'Primal Fury', 'Crits deal +20% more'], ['brutalImpact', 'Brutal Impact', 'Pounce stuns everything near where you land for 0.5 s'], ['impShred', 'Improved Shred', 'Shred deals +15% more'],
+  ['savageFury', 'Savage Fury', '+5% damage while at half Rage or Energy or more'], ['furor', 'Furor', 'Demoralizing Roar heals 5% of max health'], ['predatory', 'Predatory Strikes', 'Pounce deals +12% more'],
+  ['heartOfTheWild', 'Heart of the Wild', '+4% damage'], ['thickHide', 'Thick Hide', '+10 max health, +1% chance to dodge'], ['leaderOfThePack', 'Leader of the Pack', 'Shred hits everything around you, +10% damage'],
+]).map(t => ({ ...t, fx: t.fx.block !== undefined ? Object.fromEntries(Object.entries(t.fx).map(([k, v]) => [k === 'block' ? 'dodge' : k, v])) as Effects : t.fx }));
 /** Each class's tree. */
-export const CLASS_TALENTS: Record<ClassId, Talent[]> = { knight: TALENTS, archer: ARCHER_TALENTS, mage: MAGE_TALENTS, rogue: ROGUE_TALENTS };
+export const CLASS_TALENTS: Record<ClassId, Talent[]> = { knight: TALENTS, archer: ARCHER_TALENTS, mage: MAGE_TALENTS, rogue: ROGUE_TALENTS, priest: PRIEST_TALENTS, warlock: WARLOCK_TALENTS, paladin: PALADIN_TALENTS, shaman: SHAMAN_TALENTS, druid: DRUID_TALENTS };
 /** Points that must be spent in the rows above to open each row (per row above). */
 export const ROW_POINTS = 5;
 export type Talents = Record<string, number>;
 
-export const talent = (id: string, cls: ClassId = 'knight') => CLASS_TALENTS[cls].find(t => t.id === id) ?? TALENTS.find(t => t.id === id) ?? ARCHER_TALENTS.find(t => t.id === id) ?? MAGE_TALENTS.find(t => t.id === id) ?? ROGUE_TALENTS.find(t => t.id === id);
+export const talent = (id: string, cls: ClassId = 'knight') => CLASS_TALENTS[cls].find(t => t.id === id) ?? TALENTS.find(t => t.id === id) ?? ARCHER_TALENTS.find(t => t.id === id) ?? MAGE_TALENTS.find(t => t.id === id) ?? ROGUE_TALENTS.find(t => t.id === id) ?? Object.values(CLASS_TALENTS).flat().find(t => t.id === id);
 /** A talent point at every level up (the first at level 2; 29 at level 30). */
 export const pointsAt = (level: number) => Math.max(0, level - 1);
 export const spent = (t: Talents) => Object.values(t).reduce((a, b) => a + b, 0);

@@ -51,6 +51,25 @@ ICONS = {
   'murder': 'lorc/bloody-stash', 'endurance': 'lorc/sprint', 'adrenaline': 'lorc/energise',
   # The classes
   'cls_knight': 'lorc/visored-helm', 'cls_archer': 'lorc/high-shot', 'cls_mage': 'delapouite/wizard-face', 'cls_rogue': 'darkzaitzev/hooded-assassin',
+  # The Priest's spells (Classic WoW's)
+  'ab_mindblast': 'lorc/psychic-waves', 'ab_mindflay': 'lorc/brain-freeze', 'ab_holynova': 'lorc/sun-radiations', 'ab_swpain': 'lorc/shadow-grasp',
+  'ab_weaving': 'lorc/divided-spiral', 'ab_pwshield': 'lorc/shield-echoes', 'ab_psychicscream': 'lorc/screaming', 'ab_smite': 'lorc/sunbeams', 'ab_holyfire': 'lorc/fire-ray',
+  # The Warlock's
+  'ab_shadowbolt': 'lorc/skull-bolt', 'ab_deathcoil': 'lorc/dread-skull', 'ab_rainoffire': 'lorc/meteor-impact', 'ab_corruption': 'lorc/tentacles-skull',
+  'ab_shadowvuln': 'lorc/burning-eye', 'ab_demon': 'lorc/imp-laugh', 'ab_howl': 'lorc/haunting', 'ab_shadowburn': 'skoll/burning-skull', 'ab_drainsoul': 'delapouite/soul-vessel',
+  # The Shaman's
+  'ab_lightningbolt': 'lorc/lightning-arc', 'ab_frostshock': 'lorc/frozen-orb', 'ab_chainlightning': 'willdabeast/chain-lightning', 'ab_flameshock': 'lorc/fire-zone',
+  'ab_stormstrike': 'lorc/lightning-trio', 'ab_searing': 'lorc/totem-head', 'ab_earthbind': 'delapouite/totem', 'ab_earthshock': 'lorc/earth-spit', 'ab_elemastery': 'lorc/lightning-storm',
+  # The Paladin's
+  'ab_judgement': 'lorc/shining-sword', 'ab_hammerjustice': 'delapouite/thor-hammer', 'ab_sealcommand': 'lorc/winged-sword', 'ab_consecration': 'lorc/aura',
+  'ab_crusader': 'lorc/mailed-fist', 'ab_reckoning': 'lorc/shield-reflect', 'ab_holywrath': 'lorc/sun', 'ab_hammerwrath': 'lorc/flat-hammer',
+  # The Druid's
+  'ab_claw': 'lorc/claw-slashes', 'ab_pounce': 'lorc/paw-print', 'ab_swipe': 'lorc/flaming-claw', 'ab_rake': 'sbed/claw',
+  'ab_faeriefire': 'lorc/dripping-star', 'ab_shred': 'lorc/bestial-fangs', 'ab_roar': 'lorc/wolf-howl', 'ab_bite': 'skoll/fangs',
+  'style_bear': 'delapouite/bear-head', 'style_cat': 'lorc/cat',
+  # Mail (the Shaman's)
+  'm_head': 'lorc/visored-helm', 'm_chest': 'lorc/scale-mail', 'm_hands': 'delapouite/gauntlet', 'm_legs': 'delapouite/leg-armor', 'm_feet': 'lorc/boots', 'm_shoulders': 'skoll/pauldrons',
+  'cls_priest': 'delapouite/sun-priest', 'cls_warlock': 'lorc/cultist', 'cls_paladin': 'lorc/holy-grail', 'cls_shaman': 'lorc/totem-head', 'cls_druid': 'delapouite/bear-head',
   # Abilities (the WoW-style kit)
   'heroic': 'lorc/sword-wound', 'cleaveAbility': 'lorc/axe-swing', 'rend': 'lorc/bleeding-wound', 'execute': 'lorc/decapitation',
   # Fighting styles (the style button)

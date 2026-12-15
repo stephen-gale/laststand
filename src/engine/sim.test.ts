@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { giverAt, mobAvoid, townOf, newGame, objective, objectives, questDef, setStyle, step } from './sim';
 import { route } from './nav';
-import { type QuestId, ARCHER_TALENTS, MAGE_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, SHRINE, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
+import { type QuestId, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, SHRINE, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
 import { BRACKETS_OF, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, stylesOf, usable, type Item } from './loot';
 import { CHUNKS, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneSeed, type ZoneKind } from './world';
 import { SIDE_OUT, inTown } from './town';
@@ -1616,6 +1616,50 @@ describe('the Mage', () => {
       let it; [it, seed] = rollItem(seed, 2, k, 'green', 20, 'mage'); if (usable('mage', it)) { own++; expect(it.stats.str).toBeUndefined(); }
     }
     expect(own).toBe(400);
+  });
+});
+
+describe('the Priest', () => {
+  const priest = (level: number, ...placed: [EnemyType, number, number][]) => {
+    const s = at(level, ...placed); s.cls = 'priest';
+    s.kit = kitOf({ ranged: { id: 9, kind: 'ranged', name: 'wand', level, weapon: 'wand', damage: ratingFor(level), suffixes: [], stats: {} } }, 'priest');
+    setStyle(s, 'shield'); s.fx = { ...s.fx, expertise: 1 }; return s;
+  };
+  it('her spells by level (Mind Flay first), each answering under its own name, dealing what the Hunter\'s twin deals', () => {
+    expect(mods(priest(1)).knows('mindflay')).toBe(true); expect(mods(priest(1)).knows('mindblast')).toBe(false);
+    const s = priest(2, ['brute', 0, -10]); s.enemies[0].hp = 99999; s.player.rage = 100;
+    const r = run(s, secs(3), press('mindblast'));
+    expect(r.events.some(e => e.type === 'ability' && e.id === 'mindblast')).toBe(true);
+    expect(r.events.some(e => e.type === 'ability' && e.id === 'arcane')).toBe(false);
+    const dealt = (cls: 'archer' | 'priest', id: AbilityId) => {
+      const t = priest(18, ['brute', 0, -8]); t.cls = cls; t.kit = kitOf({ ranged: { id: 9, kind: 'ranged', name: 'w', level: 18, weapon: cls === 'priest' ? 'wand' : 'bow', damage: ratingFor(18), suffixes: [], stats: {} } }, cls);
+      t.player.rage = 100; t.enemies[0].hp = 99999; t.enemies[0].maxHp = 99999; t.enemies[0].state = 'stunned'; t.enemies[0].t = 99; t.fx = { expertise: 1, crit: -1 };
+      return run(t, secs(2), press(id)).events.filter(e => e.type === 'hit').reduce((a, e) => a + (e as { damage: number }).damage, 0);
+    };
+    for (const [m, a] of [['mindblast', 'arcane'], ['mindflay', 'concussive'], ['holynova', 'multishot']] as const) expect(dealt('priest', m), m).toBe(dealt('archer', a));
+  });
+  it('Psychic Scream goes off round her at once, as Frost Nova', () => {
+    const s = priest(14, ['brute', 0, -3], ['goblin', 1, -3], ['goblin', 0, -14]); s.player.rage = 100;
+    for (const e of s.enemies) { e.hp = 99999; e.maxHp = 99999; }
+    const r = run(s, secs(0.3), press('psychicscream'));
+    expect(r.events.some(e => e.type === 'ability' && e.id === 'psychicscream')).toBe(true);
+    expect(r.s.enemies.filter(e => e.slow > 0).length).toBe(2);
+  });
+  it('Power Word: Shield (from 10): a tenth of her health, full when nothing fights her, taking blows before her health', () => {
+    const s = priest(10, ['brute', 0, -1.5]); s.enemies[0].hp = 99999; s.enemies[0].state = 'idle';
+    const a = run(s, 2);
+    expect(a.s.player.shield).toBe(Math.round(a.s.player.maxHp * ABILITIES.pwshield.share));
+    expect(a.events.some(e => e.type === 'shieldUp')).toBe(true);
+    a.s.enemies[0].state = 'chase'; a.s.enemies[0].cd = 0; a.s.fx = { ...a.s.fx, dodge: -1 };
+    const b = run(a.s, secs(4)); // (it fights her)
+    expect(b.events.some(e => e.type === 'shieldHit')).toBe(true);
+    expect(run(priest(9), 2).s.player.shield ?? 0).toBe(0);
+  });
+  it('cloth, wands and staves; her own tree the Hunter\'s slot for slot', () => {
+    const cloth = { id: 1, kind: 'head', name: 'h', level: 1, material: 'cloth', suffixes: [], stats: {} } as Item;
+    const bow = { id: 4, kind: 'ranged', name: 'b', level: 1, weapon: 'bow', suffixes: [], stats: {} } as Item;
+    expect([cloth, bow].map(i => usable('priest', i))).toEqual([true, false]);
+    for (const c of ['priest', 'warlock', 'shaman'] as const) expect(CLASS_TALENTS[c].map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}${JSON.stringify(x.fx)}`), c).toEqual(ARCHER_TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}${JSON.stringify(x.fx)}`));
   });
 });
 

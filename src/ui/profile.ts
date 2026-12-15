@@ -1,7 +1,7 @@
 import type { PetFamily, RageAbility } from '../engine/tuning';
 // The character, kept between runs in the browser: level and XP, talents, gear worn and the bag (items go in as
 // they're picked up), and the difficulty picked.
-import { ARMOUR_SLOTS, CLASS_NAMES, GEAR_SLOTS, armourType, bracketOf, haveOf, kitOf, starterGear, slotsFor, upgradeItem, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from '../engine/loot';
+import { ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, bracketOf, haveOf, kitOf, starterGear, slotsFor, upgradeItem, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from '../engine/loot';
 import { DIFFICULTY, MAX_LEVEL, NORMAL, validTalents, type Build, type Talents } from '../engine/talents';
 import type { Recent, State } from '../engine/types';
 import { markSaved } from './cloud';
@@ -35,6 +35,11 @@ const NAMES: Record<ClassId, string[]> = {
   knight: ['Aldric', 'Bram', 'Cedric', 'Doran', 'Edwin', 'Gareth', 'Godric', 'Roland', 'Osric', 'Tristan', 'Leofric', 'Alaric', 'Bertram', 'Corwin', 'Darian', 'Rowan', 'Halden', 'Wystan', 'Torvald', 'Emrys', 'Kenric', 'Aldous', 'Merrick', 'Sigurd'],
   archer: ['Elowen', 'Lyra', 'Maren', 'Wren', 'Sylvi', 'Ashlin', 'Brynn', 'Kestra', 'Isolde', 'Tamsin', 'Ysolde', 'Faela', 'Seren', 'Ailith', 'Rhosyn', 'Liesl', 'Nessa', 'Orla', 'Wynne', 'Eira', 'Saoirse', 'Thea', 'Mirren', 'Aveline'],
   rogue: ['Vex', 'Sable', 'Corvin', 'Ravenna', 'Lisette', 'Garret', 'Kael', 'Mireille', 'Dashiell', 'Nyx', 'Silas', 'Talia', 'Quill', 'Rook', 'Jessamy', 'Fennick', 'Shade', 'Ottoline', 'Varek', 'Lark', 'Cassius', 'Isra', 'Wick', 'Moira'],
+  priest: ['Annora', 'Beatrix', 'Cecily', 'Davina', 'Edith', 'Felicity', 'Grace', 'Honora', 'Ida', 'Juliana', 'Katherine', 'Lucia', 'Mabel', 'Agnes', 'Oriel', 'Prudence', 'Rosamund', 'Sybil', 'Theda', 'Ursula', 'Verity', 'Wilmot', 'Ysolt', 'Constance'],
+  warlock: ['Morwen', 'Hexene', 'Lilith', 'Nerys', 'Vesper', 'Zelda', 'Calla', 'Drusilla', 'Ebon', 'Grimelda', 'Hecuba', 'Ismene', 'Jezra', 'Kalyx', 'Lenore', 'Malva', 'Nocturne', 'Ombra', 'Raven', 'Sorcha', 'Thessaly', 'Umbra', 'Wraithe', 'Xanthe'],
+  paladin: ['Anselm', 'Benedict', 'Crispin', 'Eustace', 'Galahad', 'Hugh', 'Jerome', 'Lionel', 'Matthias', 'Norbert', 'Percival', 'Raymond', 'Silvester', 'Theobald', 'Uther', 'Valentine', 'Wilfred', 'Baldwin', 'Gervase', 'Ambrose', 'Lancelyn', 'Odo', 'Reynard', 'Bors'],
+  shaman: ['Thrakka', 'Grommash', 'Durga', 'Mokra', 'Zulgra', 'Rokhan', 'Tarak', 'Ushka', 'Vol', 'Garra', 'Kurn', 'Nazgra', 'Oshka', 'Shagra', 'Tuskar', 'Brakka', 'Drekka', 'Hurra', 'Jorin', 'Marukk', 'Rakha', 'Sena', 'Zukka', 'Orda'],
+  druid: ['Aerith', 'Bryony', 'Celestria', 'Dawnleaf', 'Elune', 'Fernwen', 'Glade', 'Hazel', 'Ivy', 'Juniper', 'Lyria', 'Mossa', 'Nyssa', 'Oakwyn', 'Rowanne', 'Sylvara', 'Thistle', 'Willow', 'Yarrow', 'Aspen', 'Brisa', 'Linden', 'Sorrel', 'Tansy'],
   mage: ['Morgaine', 'Vivienne', 'Rosalind', 'Ysmay', 'Elspeth', 'Gwendolyn', 'Melisande', 'Aurelia', 'Celandine', 'Ottilie', 'Sabine', 'Imelda', 'Briony', 'Lunete', 'Hesper', 'Odile', 'Iolanthe', 'Ermengarde', 'Seraphine', 'Winifred', 'Alys', 'Clemence', 'Esmeray', 'Sidonie'],
 };
 /** A random name for a new character of a class (not `not`, the one just shown). */
@@ -48,7 +53,7 @@ const fresh = (cls: ClassId = 'knight'): Profile => ({ cls, level: 1, xp: 0, tal
 
 export function loadProfile(): Profile {
   try {
-    const stored = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Profile>, cls: ClassId = stored.cls === 'archer' || stored.cls === 'mage' || stored.cls === 'rogue' ? stored.cls : 'knight';
+    const stored = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Profile>, cls: ClassId = CLASSES.includes(stored.cls as ClassId) ? stored.cls as ClassId : 'knight';
     const p = { ...fresh(cls), ...stored, cls } as Profile; // (a new character is stored as just its class: roster.ts)
     p.level = Math.max(1, Math.min(MAX_LEVEL, p.level));
     p.talents = validTalents(p.talents, p.level, p.cls);
@@ -123,6 +128,11 @@ export const STAT_WORTH: Record<ClassId, Record<Stat, number>> = {
   archer: { agi: 1, sta: 0.5, str: 0.3, spi: 0.25, int: 0 },
   mage: { int: 1, sta: 0.5, agi: 0.3, spi: 0.25, str: 0 },
   rogue: { agi: 1, sta: 0.5, str: 0.3, spi: 0.25, int: 0 },
+  priest: { int: 1, sta: 0.5, agi: 0.3, spi: 0.25, str: 0 },
+  warlock: { int: 1, sta: 0.5, agi: 0.3, spi: 0.25, str: 0 },
+  shaman: { int: 1, sta: 0.5, agi: 0.3, spi: 0.25, str: 0 },
+  paladin: { str: 1, sta: 0.5, agi: 0.3, spi: 0.25, int: 0 },
+  druid: { agi: 1, sta: 0.5, str: 0.3, spi: 0.25, int: 0 },
 };
 /** An item's worth to a class: its level (armour and damage go with it) plus its attributes, weighted. */
 export const worth = (cls: ClassId, it: Item) => it.level + (Object.entries(it.stats) as [Stat, number][]).reduce((t, [k, v]) => t + STAT_WORTH[cls][k] * v, 0);

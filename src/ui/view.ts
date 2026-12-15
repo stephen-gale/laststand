@@ -1,13 +1,14 @@
 import { baked } from './bake';
 import { dress } from './gearLook';
-import type { ClassId, GearSlot, Item, Style } from '../engine/loot';
+import { isCaster, type ClassId, type GearSlot, type Item, type Style } from '../engine/loot';
 // Draws the game: interpolates positions between ticks, picks each model's animation from its state (attacks are
 // scrubbed frame-exactly to the combat timings), shows wind-up telegraphs, and turns events into hits you can feel.
 import * as THREE from 'three';
 import { ABILITY_ICON, ARCHER_GLYPH, PAINTED_ONE } from './layout';
 import { bothHands } from './ik';
 import { heightAt, setTerrain } from './terrain';
-import type { Weapon } from '../engine/tuning';
+import { ownMove, type AbilityId, type Weapon } from '../engine/tuning';
+import { CLASS_UI } from './classes';
 import type { ShrineKind } from '../engine/talents';
 import { AWAKEN, ENEMIES, RARE, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS } from '../engine/tuning';
 import { CELL, depthIn, dungeonAt, zone, type Cave, type DungeonKind } from '../engine/world';
@@ -49,17 +50,36 @@ type LootColours = { beam: number; gem: number; head: number; trail: number };
 /** The size of a mob's level by its health bar (m). */
 const LEVEL_TAG = 0.75;
 /** The Mage's bolts, by the Archer move each spell works as (Shoot: none): glow, core and size. */
-const SPELL_LOOK: Partial<Record<NonNullable<Shot['ability']> | 'shoot', [number, number, number]>> = {
-  shoot: [0x9a5aff, 0xf0e0ff, 0.6], // Shoot: an arcane bolt from her wand or staff
-  arcane: [0xff6a10, 0xfff0a0, 1.1], // Fire Blast
-  multishot: [0xb060ff, 0xf4e0ff, 0.7], // Arcane Missiles
-  concussive: [0x40a8ff, 0xe8f8ff, 0.9], // Frostbolt
-  sting: [0xff4a10, 0xffd080, 0.7], // Ignite
-  rapidfire: [0x60c8ff, 0xf0ffff, 1.2], // Ice Lance
-  killshot: [0xff4a10, 0xffe0a0, 1.7], // Pyroblast
+type SpellLook = Partial<Record<NonNullable<Shot['ability']> | 'shoot', [number, number, number]>>;
+/** The casters' spells: [glow, core, size], by the Hunter's move each works as (and 'shoot', the wand's bolt). */
+const SPELL_LOOKS: Partial<Record<ClassId, SpellLook>> = {
+  mage: {
+    shoot: [0x9a5aff, 0xf0e0ff, 0.6], // Shoot: an arcane bolt from her wand or staff
+    arcane: [0xff6a10, 0xfff0a0, 1.1], // Fire Blast
+    multishot: [0xb060ff, 0xf4e0ff, 0.7], // Arcane Missiles
+    concussive: [0x40a8ff, 0xe8f8ff, 0.9], // Frostbolt
+    sting: [0xff4a10, 0xffd080, 0.7], // Ignite
+    rapidfire: [0x60c8ff, 0xf0ffff, 1.2], // Ice Lance
+    killshot: [0xff4a10, 0xffe0a0, 1.7], // Pyroblast
+  },
+  priest: { // holy gold and shadow violet
+    shoot: [0xffe070, 0xfffff0, 0.6], arcane: [0x8a40e0, 0xf0d8ff, 1.1], multishot: [0xffd040, 0xfffff0, 0.7], concussive: [0x6a28c0, 0xe0c8ff, 0.9],
+    sting: [0x5a1aa0, 0xd8b0ff, 0.7], rapidfire: [0xffe060, 0xffffff, 1.2], killshot: [0xff9a20, 0xfff4c0, 1.6],
+  },
+  warlock: { // fel shadow and hellfire
+    shoot: [0x9a40e0, 0xe8c8ff, 0.6], arcane: [0x7020c0, 0xe0b0ff, 1.2], multishot: [0xff6a10, 0xffd080, 0.8], concussive: [0x40a020, 0xd0ffb0, 0.9],
+    sting: [0x60a020, 0xd8ffa0, 0.7], rapidfire: [0x5010a0, 0xff9040, 1.2], killshot: [0x8a30e0, 0xf0d0ff, 1.6],
+  },
+  shaman: { // storm blue, frost and flame
+    shoot: [0x5aa0ff, 0xf0f8ff, 0.6], arcane: [0x6a8cff, 0xf8fcff, 1.0], multishot: [0x7ab0ff, 0xffffff, 0.8], concussive: [0x60d0ff, 0xe8ffff, 0.9],
+    sting: [0xff6a10, 0xffd080, 0.7], rapidfire: [0xa08040, 0xf0e0a0, 1.1], killshot: [0x4a8cff, 0xffffff, 1.7],
+  },
 };
-type Debuff = 'rend' | 'sunder' | 'sting' | 'mark' | 'ignite' | 'weakness'; // (sting and mark: the Archer's; ignite and weakness: the Mage's, their twins)
-const DEBUFFS: Debuff[] = ['rend', 'sunder', 'sting', 'mark', 'ignite', 'weakness'];
+const SPELL_LOOK: SpellLook = SPELL_LOOKS.mage!;
+/** The four debuffs' places over a bar, by the base classes' moves (Rend, Sunder Armour, Poison Sting, Hunter's Mark):
+ *  each class shows its own twin's icon there (the Mage's Ignite for Poison Sting, the Rogue's Garrote for Rend…). */
+type Debuff = 'rend' | 'sunder' | 'sting' | 'mark';
+const DEBUFFS: Debuff[] = ['rend', 'sunder', 'sting', 'mark'];
 /** How far over the warrior's feet his health and rage bars sit (m). */
 const VITALS_HEIGHT = 2.25;
 const GUIDE = { side: 26, top: 110, bottom: 300 };
@@ -437,6 +457,9 @@ export class View {
     this.standY = this.player.body.position.y;
     loop(this.horse, 'Idle');
     this.playerShadow = this.blob(0.55);
+    // The Priest's Power Word: Shield: a faint golden bubble round her while it holds.
+    this.bubble = new THREE.Mesh(new THREE.SphereGeometry(1.05, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffe890, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }));
+    this.bubble.position.y = 0.95; this.bubble.visible = false; this.scene.add(this.bubble);
     loop(this.player, 'Idle');
     this.trail = new SwordTrail(this.player.body.getObjectByName('1H_Sword')!); // (still tracks the hand when another weapon is shown)
     this.scene.add(this.trail.mesh);
@@ -546,19 +569,24 @@ export class View {
    *  a red skull for one 10+ levels above you. */
   /** The debuffs' icons: each ability's own button icon (the same file, so it always matches), in a dark red frame, as
    *  WoW shows a debuff. */
-  private debuffImg: Partial<Record<Debuff, HTMLImageElement>> = {};
-  private debuffMat = Object.fromEntries(DEBUFFS.map(id => {
+  private bubble!: THREE.Mesh;
+  private debuffImg = new Map<AbilityId, HTMLImageElement>();
+  private debuffMats = new Map<AbilityId, THREE.MeshBasicMaterial>();
+  private debuffMat(id: AbilityId) {
+    const had = this.debuffMats.get(id); if (had) return had;
     const cv = document.createElement('canvas'); cv.width = cv.height = 64;
     const g = cv.getContext('2d')!;
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+    const mat = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false });
+    this.debuffMats.set(id, mat);
     const glyph = PAINTED_ONE.has(id) ? undefined : ARCHER_GLYPH[id];
     if (glyph) {
-      // The Archer's: her button's glyph on its colour (layout.ts), in the same frame.
+      // A glyph move: its button's glyph on its colour (layout.ts), in the same frame.
       const grad = g.createRadialGradient(26, 20, 4, 32, 32, 40); grad.addColorStop(0, glyph[0]); grad.addColorStop(1, glyph[1]);
       g.fillStyle = '#0a0607'; g.fillRect(0, 0, 64, 64); g.fillStyle = grad; g.fillRect(5, 5, 54, 54);
-      g.save(); g.translate(12, 12); g.scale(40 / 512, 40 / 512); g.fillStyle = '#fff6e0'; const key = `ab_${id}`, turn = ICON_TURN[key], path = new Path2D(); path.addPath(new Path2D(GAME_ICONS[key]), turn ? new DOMMatrix([...TURN_MATRIX[turn]]) : undefined); g.fill(path); g.restore();
+      g.save(); g.translate(12, 12); g.scale(40 / 512, 40 / 512); g.fillStyle = '#fff6e0'; const key = `ab_${id}`, turn = ICON_TURN[key], path = new Path2D(); path.addPath(new Path2D(GAME_ICONS[key] ?? ''), turn ? new DOMMatrix([...TURN_MATRIX[turn]]) : undefined); g.fill(path); g.restore();
       g.strokeStyle = '#c0281c'; g.lineWidth = 4; g.strokeRect(3, 3, 58, 58);
-      return [id, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false })];
+      return mat;
     }
     const img = new Image();
     img.onload = () => {
@@ -566,12 +594,14 @@ export class View {
       g.strokeStyle = '#c0281c'; g.lineWidth = 4; g.strokeRect(3, 3, 58, 58);
       t.needsUpdate = true;
     };
-    this.debuffImg[id] = img; img.src = ABILITY_ICON(id);
-    return [id, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false })];
-  })) as Record<Debuff, THREE.MeshBasicMaterial>;
+    this.debuffImg.set(id, img); img.src = ABILITY_ICON(id, this.weapon);
+    return mat;
+  }
+  private weapon: Weapon = 'sword';
   /** The debuffs follow their buttons: the icons for the weapon type in your main hand. */
   rendIcon(weapon: Weapon) {
-    for (const [id, img] of Object.entries(this.debuffImg) as [Debuff, HTMLImageElement][]) { const src = ABILITY_ICON(id, weapon); if (!img.src.endsWith(src.replace(/^\.\//, ''))) img.src = src; }
+    this.weapon = weapon;
+    for (const [id, img] of this.debuffImg) { const src = ABILITY_ICON(id, weapon); if (!img.src.endsWith(src.replace(/^\.\//, ''))) img.src = src; }
   }
 
   private levelTag(level: number, c: Con) {
@@ -743,7 +773,7 @@ export class View {
     quest.scale.setScalar(0.8); quest.position.set(-0.4 - LEVEL_TAG * 1.25, 0, 0.002); quest.renderOrder = 12; quest.visible = false;
     // The debuffs (Rend, Sunder Armour): icons in a row on the bar's top edge while they last, in the order they went on.
     const debuffs = Object.fromEntries(DEBUFFS.map(id => {
-      const m = new THREE.Mesh(this.lvlGeo, this.debuffMat[id]);
+      const m = new THREE.Mesh(this.lvlGeo, this.debuffMat(ownMove(this.cls, id)));
       m.scale.setScalar(0.85); m.position.set(0.3, LEVEL_TAG * 0.62, 0.003); m.renderOrder = 12; m.visible = false;
       return [id, m];
     })) as unknown as Record<Debuff, THREE.Mesh>;
@@ -767,6 +797,7 @@ export class View {
     { const pos = { x: px, z: pz }, z = zone(cur.worldSeed), dg = dungeonAt(z, pos); this.caveMode(dg?.kind ?? null, dg ? (z.kind === 'forest' ? depthIn(dg, pos) : 10) : 0); } // (a biome's zone: its own light throughout)
     this.drawCave(px, pz, realDt);
     this.player.root.position.set(px, 0, pz);
+    this.bubble.visible = (p1.shield ?? 0) > 0; if (this.bubble.visible) { this.bubble.position.set(px, 0.95, pz); (this.bubble.material as THREE.MeshBasicMaterial).opacity = 0.12 + 0.05 * Math.sin(this.time * 3); }
     this.player.root.rotation.y = lerpAngle(p0.facing, p1.facing, alpha);
     this.playerShadow.position.set(px, 0.015, pz);
     // Footsteps: one every 1.4 m walked (not while charging).
@@ -815,13 +846,12 @@ export class View {
       v.bar.visible = e.state !== 'dead' && e.state !== 'lying';
       v.barFill.scale.x = Math.max(0.001, e.hp / e.maxHp);
       // Debuffs on: added to the end of the row as they go on, dropped as they wear off.
-      const mage = this.cls === 'mage'; // (her Ignite and Magic Weakness: the Archer's Poison Sting and Hunter's Mark, in her icons)
-      for (const [id, on] of [['rend', e.bleed > 0 && !e.poison], ['sunder', e.sunderT > 0], [mage ? 'ignite' : 'sting', e.bleed > 0 && !!e.poison], [mage ? 'weakness' : 'mark', (e.markT ?? 0) > 0]] as [Debuff, boolean][]) {
+      for (const [id, on] of [['rend', e.bleed > 0 && !e.poison], ['sunder', e.sunderT > 0], ['sting', e.bleed > 0 && !!e.poison], ['mark', (e.markT ?? 0) > 0]] as [Debuff, boolean][]) {
         const k = v.order.indexOf(id);
         if (on && k < 0) v.order.push(id); else if (!on && k >= 0) v.order.splice(k, 1);
       }
       for (const id of DEBUFFS) v.debuffs[id].visible = false;
-      v.order.forEach((id, k) => { const m = v.debuffs[id]; m.visible = true; m.position.x = 0.3 + k * LEVEL_TAG * 0.9; });
+      v.order.forEach((id, k) => { const m = v.debuffs[id]; m.visible = true; m.material = this.debuffMat(ownMove(this.cls, id)); m.position.x = 0.3 + k * LEVEL_TAG * 0.9; });
       v.quest.visible = wanted.includes(e.type) || e.id === cur.boss; // one the quest needs (or the Chieftain, while he's up)
       const c = con(e.level, cur.level), key = `${e.level}|${c}`;
       if (key !== v.lvlKey) { v.lvlKey = key; (v.lvl.material as THREE.MeshBasicMaterial).map = this.levelTag(e.level, c); (v.lvl.material as THREE.MeshBasicMaterial).needsUpdate = true; }
@@ -858,7 +888,7 @@ export class View {
     // The Archer: standing with a target, she shoots (the clip from each arrow loosed) or holds aim; moving, she runs
     // (her arrows fly all the same).
     // The Mage the same way: the cast from each bolt, or standing ready.
-    if (s.cls === 'mage' && p.auto && p.target !== null && a.kind === 'none' && Math.hypot(p.vel.x, p.vel.z) < 0.6) {
+    if (isCaster(s.cls) && p.auto && p.target !== null && a.kind === 'none' && Math.hypot(p.vel.x, p.vel.z) < 0.6) {
       if (this.shotAt >= 0 && this.shotAt < 0.7) { scrub(f, 'Spellcast_Shoot', 0.15 + this.shotAt * 1.1, 0.06); return; }
       loop(f, 'Idle', 0.15); return;
     }
@@ -1071,7 +1101,7 @@ export class View {
     this.standY = this.player.body.position.y;
     loop(this.player, 'Idle');
     this.scene.remove(this.trail.mesh);
-    this.trail = new SwordTrail(this.player.body.getObjectByName(cls === 'archer' || cls === 'rogue' ? 'Knife' : cls === 'mage' ? '2H_Staff' : '1H_Sword')!);
+    this.trail = new SwordTrail(this.player.body.getObjectByName(figureOf(cls).startsWith('rogue') ? 'Knife' : figureOf(cls).startsWith('mage') ? '2H_Staff' : '1H_Sword')!);
     this.scene.add(this.trail.mesh);
   }
 
@@ -1127,17 +1157,20 @@ export class View {
           if (v) v.flashT = 0.06;
           break;
         }
-        case 'overpowerReady': this.fx.text(at(p.pos.x, p.pos.z, 0.4), this.cls === 'archer' ? 'Rapid Fire!' : this.cls === 'mage' ? 'Fingers of Frost!' : this.cls === 'rogue' ? 'Riposte!' : 'Overpower!', 'parry'); buzz(10); break;
-        case 'daze': { const v = this.enemies.get(e.id); this.fx.text(at(e.pos.x, e.pos.z, 0.3), this.cls === 'mage' ? 'Chilled' : 'Dazed', 'parry'); if (v) v.flashT = 0.06; break; }
+        case 'overpowerReady': this.fx.text(at(p.pos.x, p.pos.z, 0.4), CLASS_UI[this.cls].proc, 'parry'); buzz(10); break;
+        case 'daze': { const v = this.enemies.get(e.id); this.fx.text(at(e.pos.x, e.pos.z, 0.3), CLASS_UI[this.cls].daze, 'parry'); if (v) v.flashT = 0.06; break; }
         case 'trap': // Frost Trap springs: a cold ring out to its reach and a flurry of frost
           sfx.blocked(); buzz(20); this.trapMesh.visible = false;
-          this.fx.ring(at(e.pos.x, e.pos.z), e.radius, 0x8ad8ff, 0.5, 0.35);
-          this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.4), new THREE.Vector3(0, 0.8, 0), 22, 0xc8f0ff);
+          this.fx.ring(at(e.pos.x, e.pos.z), e.radius, CLASS_UI[this.cls].spell && this.cls !== 'mage' ? CLASS_UI[this.cls].spell! : 0x8ad8ff, 0.5, 0.35);
+          this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.4), new THREE.Vector3(0, 0.8, 0), 22, CLASS_UI[this.cls].spell && this.cls !== 'mage' ? CLASS_UI[this.cls].spell! : 0xc8f0ff);
           break;
+        case 'shieldUp': { const q = this.player.root.position; this.fx.ring(new THREE.Vector3(q.x, 0.1, q.z), 1.3, 0xffe890, 0.4, 0.3); sfx.equip(); break; }
+        case 'shieldHit': if (e.left <= 0) { const q = this.player.root.position; this.fx.text(new THREE.Vector3(q.x, 2.2, q.z), 'Shield broken', 'miss'); } else { const q = this.player.root.position; this.fx.text(new THREE.Vector3(q.x, 2.0, q.z), 'Absorbed', 'miss'); } break;
+        case 'throw': sfx.swing(1); break;
         case 'ability': if (e.id === 'heroic' || e.id === 'cleave') sfx.equip(); break;
         case 'shock': {
           // (the Mage's: Shatter's burst in frost)
-          const c = this.cls !== 'mage' ? 0xffe0a0 : 0x9ae4ff;
+          const c = CLASS_UI[this.cls].spell ?? 0xffe0a0;
           sfx.blast(); buzz(35); this.fx.kick(0.5);
           this.fx.ring(at(e.pos.x, e.pos.z), e.radius, c, 0.5, 0.35);
           this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.4), new THREE.Vector3(0, 0.8, 0), 18, c);
@@ -1239,17 +1272,17 @@ export class View {
       const p0 = prev.shots.find(x => x.id === sh.id) ?? sh;
       o.position.set(p0.pos.x + (sh.pos.x - p0.pos.x) * alpha, 1.1, p0.pos.z + (sh.pos.z - p0.pos.z) * alpha);
       o.rotation.y = Math.atan2(sh.vel.x, sh.vel.z);
-      if (sh.kind === 'axe') o.children[0].rotation.x += dt * 16; // (a thrown axe tumbles end over end)
+      if (sh.kind === 'axe' || sh.kind === 'hammer') o.children[0].rotation.x += dt * 16; // (a thrown axe tumbles end over end)
       else if (sh.kind !== 'spear') o.rotation.z += dt * 8; // (a thrown spear flies point first)
       if (Math.random() < 0.6) this.fx.sparksAt(o.position.clone(), new THREE.Vector3(-sh.vel.x, 0, -sh.vel.z).normalize().multiplyScalar(0.2), 1,
-        sh.kind === 'spell' ? SPELL_LOOK[sh.ability ?? 'shoot']?.[0] ?? 0xc890ff : sh.kind === 'fireball' ? 0xffa040 : sh.kind === 'waterbolt' ? 0x90ecff : sh.kind === 'lightning' ? 0xd8f8ff : sh.kind === 'rock' ? 0xa8e070 : sh.kind === 'hex' ? 0x90ff70 : sh.kind === 'shadow' ? 0xc080ff : sh.kind === 'moonfire' ? 0xffc0f4 : sh.kind === 'axe' ? 0xd0d0d0 : sh.kind === 'spear' ? 0xc8e070 : 0xfff0c0);
+        sh.kind === 'spell' ? (SPELL_LOOKS[this.cls] ?? SPELL_LOOK)[sh.ability ?? 'shoot']?.[0] ?? 0xc890ff : sh.kind === 'hammer' ? 0xffe080 : sh.kind === 'fireball' ? 0xffa040 : sh.kind === 'waterbolt' ? 0x90ecff : sh.kind === 'lightning' ? 0xd8f8ff : sh.kind === 'rock' ? 0xa8e070 : sh.kind === 'hex' ? 0x90ff70 : sh.kind === 'shadow' ? 0xc080ff : sh.kind === 'moonfire' ? 0xffc0f4 : sh.kind === 'axe' ? 0xd0d0d0 : sh.kind === 'spear' ? 0xc8e070 : 0xfff0c0);
     }
     for (const [id, o] of this.shots) if (!seen.has(id)) { this.scene.remove(o); this.shots.delete(id); }
   }
 
   private makeShot(sh: Shot): THREE.Object3D {
     if (sh.kind === 'spell') { // (the Mage's: Shoot's arcane bolt, or her spell's, by the Archer move it works as)
-      const [colour, core, size] = SPELL_LOOK[sh.ability ?? 'shoot'] ?? SPELL_LOOK.shoot!, g = new THREE.Group();
+      const look = SPELL_LOOKS[this.cls] ?? SPELL_LOOK, [colour, core, size] = look[sh.ability ?? 'shoot'] ?? look.shoot!, g = new THREE.Group();
       g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.3 * size, 0), new THREE.MeshBasicMaterial({ color: core })));
       g.add(new THREE.Mesh(new THREE.SphereGeometry(0.52 * size, 12, 8), new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false })));
       return g;
@@ -1258,6 +1291,14 @@ export class View {
       const g = new THREE.Group(), arrow = makeProp('arrow');
       arrow.scale.setScalar(1.6); arrow.rotation.x = Math.PI / 2; g.add(arrow);
       if (sh.mine && sh.kind === 'bolt') g.add(new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd040, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false })));
+      return g;
+    }
+    if (sh.kind === 'hammer') { // (the Paladin's Hammer of Justice: a golden hammer of light, tumbling end over end)
+      const g = new THREE.Group(), spin = new THREE.Group(), gold = new THREE.MeshBasicMaterial({ color: 0xffe8a0 });
+      const haft = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.8, 6), gold); haft.position.y = -0.1; spin.add(haft);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.24, 0.24), gold); head.position.y = 0.3; spin.add(head);
+      spin.add(new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffc040, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false })));
+      g.add(spin);
       return g;
     }
     if (sh.kind === 'axe') { // (a troll axe thrower's: the axe model, tumbling end over end)
