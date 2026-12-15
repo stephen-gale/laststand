@@ -162,7 +162,7 @@ the band's bottom up to five above it.
   | Tribal Masks | collect | 8 tribal masks | the jungle's tribesmen | 55% | 260 |
   | Bright Feathers | collect | 10 bright feathers | the jungle's shrikebills | 60% | 260 |
   | Harpy Plumes | collect | 10 crimson plumes | the red canyons' harpies (stormcallers too) | 55% | 260 |
-  | Pterrordax Scales | collect | 10 pterrordax scales | the jungle's pterrordaxes (Jadecrest Pterrordaxes and Frenzied Ragewings) | 55% | 260 |
+  | Pterrordax Scales | collect | 10 pterrordax scales | the jungle's Amberwing Pterrordaxes | 55% | 260 |
   | Sickle Claws | collect | 10 sickle claws | the jungle's velociraptors | 55% | 260 |
   | Stegosaur Plates | collect | 5 back plates | the jungle's stegosauruses | 70% | 260 |
   | Stolen Doubloons | collect | 12 doubloons | the pirate cove's crews (corsairs, finbacks, reef brutes) | 50% | 260 |
@@ -202,7 +202,7 @@ the band's bottom up to five above it.
   | Root Them Out | slay | slay 10 boars | the wild plains' ridgeback boars | every kill | 200 |
   | Thin the Herd | slay | slay 4 bulls | the wild plains' bulls | every kill | 200 |
   | Drums in the Jungle | slay | slay 10 tribesmen | the jungle's tribesmen | every kill | 200 |
-  | Beware the Skies | slay | slay 12 pterrordaxes | the jungle's pterrordaxes (Jadecrest Pterrordaxes and Frenzied Ragewings) | every kill | 200 |
+  | Beware the Skies | slay | slay 12 pterrordaxes | the jungle's Amberwing Pterrordaxes | every kill | 200 |
   | Clever Girls | slay | slay 12 velociraptors | the jungle's velociraptors | every kill | 200 |
   | Back to the Deep | slay | lay 10 drowned to rest | the pirate cove's drowned sailors and headless gunners | every kill | 200 |
   | Hush the Night | slay | slay 10 owls | Moonwood's owls (owls and screechers) | every kill | 200 |
@@ -587,8 +587,8 @@ the band's bottom up to five above it.
   willows and bushes, with flowers, ferns, mushrooms, vines, skull totems and pots, and torches. Tribesmen's war
   parties, Vinefang troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses; and **dinosaurs** (Quaternius's animated dinosaurs): herds of
   plant-eaters that leave you be until one is hit (parasaurolophus and triceratops near the flight point, stegosauruses
-  further in, apatosauruses deepest), velociraptor packs, Thornstripe tigers in pairs and threes (2026-12-14), pterrordax flocks overhead (Jadecrest
-  Pterrordaxes, Frenzied Ragewings among the later ones; 2026-12-14), and deep in, a devilsaur hunting with raptors.
+  further in, apatosauruses deepest), velociraptor packs, Thornstripe tigers in pairs and threes (2026-12-14), pterrordax flocks overhead (Amberwing
+  Pterrordaxes, 2026-12-14), and deep in, a devilsaur hunting with raptors.
 - Walls are solid (they come from each place's grid) and kept low on the side facing the camera. Both are **well lit,
   like WoW's caves and dungeons** (bright coloured light, a tinted haze, not darkness): the cave warm amber, the crypt
   cool blue-green, with **torches** along the walls (warm flames in the cave, ghostly green in the crypt).
@@ -993,8 +993,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Redmask Firebrand | 90 | 13 | 1 s | 3 | The outlaws' renegade fire mages, with the cutthroats from the second tier on and at the mill: a crimson robe with a black panel, the red mask, a staff holding an ember; keep about 9 m back and throw fireballs. Hitting it interrupts it |
 | Ogre Bruiser | 720 | 34 | 1.45 s | 10 | The forest's heaviest, worth two goblin bruisers: very slow, a huge, wide swing of an iron-bound maul; barely moved by knockback. Can't be interrupted |
 | Ogre Twinmage | 420 | 22 | 1.2 s | 8 | The ogres' two-headed magi, with the ogres in the last tier and at the tower: slow, keep about 10 m back and hurl fireballs. Hitting it interrupts it |
-| Jadecrest Pterrordax | 130 | 10 | 0.8 s | 3 | The jungle's pterrordaxes, in twos and threes: always on the wing, hovering on great tan membrane wings, green skin over a pale belly, a tall swept-back crest and a long toothy beak gaping; it rears back with its wings high, then lunges in and snaps (1.8 m). Hitting it interrupts it |
-| Frenzied Ragewing | 300 | 18 | 0.95 s | 6 | The pterrordax drawn bigger in ochre with a red crest and rust-red wings, from the third tier on, among the flocks and in pairs: a heavier snap (2.2 m). Can't be interrupted |
+| Amberwing Pterrordax | 130 | 10 | 0.8 s | 3 | The jungle's pterrordaxes, in twos to fours: always on the wing, hovering on great tan membrane wings, burnt-orange skin over a cream belly, a tall swept-back crest and a long toothy beak gaping; it rears back with its wings high, then lunges in and snaps (1.8 m). Hitting it interrupts it |
 | Gloomfang Bat | 80 | 7 | 0.7 s | 2 | The cave's bats, in flocks: always on the wing, hovering on huge wine-brown membrane wings, russet fur and a dark mane, tall ears, a pug snout and a gaping mouth of fangs; it rears back with its wings high, then lunges in and bites (1.5 m). Hitting it interrupts it |
 | Pallid Nightwing | 240 | 15 | 0.9 s | 5 | The bat drawn bigger in ash grey with pale pink wings, from the third tier on, among the bat flocks and in pairs: a heavier bite (1.9 m). Can't be interrupted |
 | Skeleton Rattler | 120 | 9 | 0.95 s | 2 | The crypt's bare skeletons, a rusty sword in hand. Rise from the ground. Hitting it interrupts its swing |

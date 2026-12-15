@@ -757,9 +757,9 @@
   crest doesn't bend with the neck. The jaw is its own metaball mesh rigid on `jaw` (open 24 degrees in the rest);
   teeth, eyes (yellow, slit pupil) and claws are cast onto the skin. Wings: the dragon kit's membrane with one finger
   (the last panel runs from the finger's tip back to the ankle), solidified; three hooked wrist claws.
-- Types `pterrordax` (Jadecrest Pterrordax, 1.6 m rest height, ~4.9 m span) and `ragewing` (Frenzied Ragewing = TINTS
-  of pterrordax with pterrordax-ragewing.webp, 2.1 m, poise), the jungle only. Variants a (blue and red) and b
-  (crimson) on the models branch, unwired. ~12.7k tris, 512 px atlas, one material.
+- One type (Steve, 2026-12-15: "one type in orange"): `pterrordax` (Amberwing Pterrordax, 1.7 m rest height, ~5.2 m
+  span), burnt orange, the jungle only. Variants a (the first build's green) and b (blue with red wings) on the models
+  branch, unwired. ~12.7k tris, 512 px atlas, one material.
 - Brief and census (15 wiki images): `mobs/pterrordax/reference-brief.md` on the models branch.
 
 ## Moonkin (2026-12-14)
