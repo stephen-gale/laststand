@@ -14,8 +14,9 @@
 #
 # Two roles, one script (the same body, so they always match):
 #   makrura      the Reefclaw Pincher: the common makrura, a red-orange shell with cream spots, a pale cream belly.
-#   makrurabrute the Reefclaw Shellback: the old, heavy-shelled kind, a dark slate shell with ochre rims, an ochre belly,
-#                a row of horns along the carapace's rim (its own kit, only in its GLB).
+#   makrurabrute the Reefclaw Shellback: the heavy-shelled kind, slower and tougher, drawn as
+#                the old world's horned makrura (Steve 2026-12-15): a maroon shell ringed with spiked plates, great red horn
+#                antennae with glowing tips, small glowing eyes, four glowing tendrils, long hooked claws (its own kit).
 # Variants (material only, unwired): a green-shelled one (the Drysnap's) and a deep blue one.
 #
 #   python scripts/blender/makrura.py <KayKit Adventurers dir> <out dir>
@@ -51,14 +52,16 @@ removed.hide_render = removed.hide_viewport = True
 # ---- 1. Metaball families, each one piece (pid = what it's painted as) ----------------------------------------------
 # The rest pose here is KayKit's T-pose (facing -Y, Z up, +X his left); the stance (claws forward and low) is posed and
 # made the rest pose in step 4.
-SHELL, BELLY, RIM, CLAW, CLAWTIP, LEG, FACE, EYE, PUPIL, FEELER, ANTENNA, HORN, TAIL = range(13)
+SHELL, BELLY, RIM, CLAW, CLAWTIP, LEG, FACE, EYE, PUPIL, FEELER, ANTENNA, HORN, TAIL, TENDRIL, GLOWEYE, ANTTIP = range(16)
+GLOWS = (TENDRIL, GLOWEYE, ANTTIP)   # (drawn with the glow material)
+ROLE = ''   # '' both roles; 'p' the Pincher only; 'b' the Shellback only
 NPART = 15.0
 X, Y, UP = V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1)); F = -Y
 FAMS = []  # (metaball object, name, pid, rigid bone or None (bone heat), voxel, decimate ratio, mirror)
 def family(name, pid, bone, res=0.014, voxel=0.01, ratio=0.12, mirror=False):
     mb = bpy.data.metaballs.new(name); mb.resolution = res; mb.render_resolution = res; mb.threshold = 0.6
     o = bpy.data.objects.new(name, mb); scene.collection.objects.link(o)
-    FAMS.append((o, name, pid, bone, voxel, ratio, mirror)); return mb
+    FAMS.append((o, name, pid, bone, voxel, ratio, ROLE)); return mb
 def blob(mb, c, r, sx=1, sy=1, sz=1, rot=None, stiff=2.0):
     e = mb.elements.new(type='ELLIPSOID'); e.co = c; e.radius = r / 0.58; e.size_x, e.size_y, e.size_z = sx, sy, sz
     e.stiffness = stiff
@@ -104,7 +107,7 @@ def loft(name, pid, bone, pts, r0, r1, sides=10, flat=1.0):
     ob = bpy.data.objects.new(name, me); scene.collection.objects.link(ob)
     bmx = bmesh.new(); bmx.from_mesh(me); bmesh.ops.recalc_face_normals(bmx, faces=bmx.faces); bmx.to_mesh(me); bmx.free()
     for p in me.polygons: p.use_smooth = True
-    ob['pid'] = pid; ob['bone'] = bone; LOFTS.append(ob); return ob
+    ob['pid'] = pid; ob['bone'] = bone; ob['role'] = ROLE; ob['root'] = list(pts[0]); LOFTS.append(ob); return ob
 
 # The belly: an upright column of ridged segments, pale; broad and deep, pot-bellied low down, narrowing to the neck.
 bm_ = family('Makrura_Belly', BELLY, None, voxel=0.011, ratio=0.1)
@@ -146,13 +149,17 @@ blob(hd, HC + V((0, -0.08, 0.13)), 0.03, 1.0, 1.0, 1.6)          # the rostrum's
 for s in (1, -1):
     blob(hd, HC + V((0.07 * s, -0.02, 0.0)), 0.05, 1.0, 1.0, 1.1)  # cheeks
 # Eyestalks and the eyes: big, round, white-rimmed, on short thick stalks out to the sides and up.
+# (Steve 2026-12-15: the first eyes were too big and bright, comical: now smaller, a dull amber, hooded by a lid.)
+ROLE = 'p'
+st = family('Makrura_Stalks', FACE, 'head', voxel=0.006, ratio=0.16)
 ey = family('Makrura_Eyes', EYE, 'head', voxel=0.006, ratio=0.2)
 pu = family('Makrura_Pupils', PUPIL, 'head', voxel=0.005, ratio=0.3)
 for s in (1, -1):
     base = HC + V((0.05 * s, -0.05, 0.06)); d = V((0.8 * s, -0.25, 1.0)).normalized()
-    tip = chain(hd, base, d, 0.11, 0.032, 0.03, n=4)
-    blob(ey, tip + d * 0.02, 0.05)
-    blob(pu, tip + d * 0.02 + V((0.012 * s, -0.04, 0.01)), 0.024, 1.0, 0.6, 1.0)
+    tip = chain(st, base, d, 0.1, 0.032, 0.03, n=4)
+    blob(ey, tip + d * 0.012, 0.038)
+    blob(st, tip + d * 0.022 + V((0, 0.01, 0.022)), 0.036, 1.15, 1.05, 0.55)            # the lid, heavy over the eye
+    blob(pu, tip + d * 0.012 + V((0.01 * s, -0.032, -0.004)), 0.02, 1.4, 0.55, 0.8)  # a wide dark pupil
 # The antennae: two thick horn-like feelers, up and out, the tips hooking outward (as the Classic makrura's).
 for s in (1, -1):
     loft(f'Makrura_Antenna_{"l" if s > 0 else "r"}', ANTENNA, 'head', path(HC + V((0.03 * s, -0.05, 0.1)), V((0.35 * s, 0.05, 1.0)), 0.3, 12, curl=V((1.3 * s, 0.1, -0.5))),
@@ -166,6 +173,7 @@ for s in (1, -1):  # two short mandible-feelers at the corners
     loft(f'Makrura_Mandible_{"l" if s > 0 else "r"}', FEELER, 'head', path(HC + V((0.07 * s, -0.11, -0.05)), V((0.7 * s, -0.5, -1.0)), 0.14, 6, curl=V((-0.5 * s, 0, 0))),
          0.018, 0.0, sides=8)
 
+ROLE = ''
 # The arms (his left; mirrored): a short thick upper arm, a heavy forearm, and a huge rounded claw on the hand bone.
 for side, s in (('l', 1), ('r', -1)):
     ua = family(f'Makrura_UpperArm_{side}', CLAW, f'upperarm.{side}', voxel=0.009, ratio=0.12)
@@ -178,12 +186,21 @@ for side, s in (('l', 1), ('r', -1)):
     cw = family(f'Makrura_Claw_{side}', CLAW, f'hand.{side}', voxel=0.009, ratio=0.1)
     blob(cw, V((0.87 * s, 0, 1.107)), 0.16, 1.4, 0.8, 1.1)
     blob(cw, V((0.76 * s, 0, 1.1)), 0.095)
-    chain(cw, V((1.0 * s, 0, 1.02)), V((s, 0, -0.15)), 0.3, 0.09, 0.03, n=9, curl=V((-0.1 * s, 0, 1.1)))   # the fixed finger, low
+    ROLE = 'p'
+    cf = family(f'Makrura_ClawFinger_{side}', CLAW, f'hand.{side}', voxel=0.009, ratio=0.1)
+    chain(cf, V((1.0 * s, 0, 1.02)), V((s, 0, -0.15)), 0.3, 0.09, 0.03, n=9, curl=V((-0.1 * s, 0, 1.1)))   # the fixed finger, low
     ct = family(f'Makrura_ClawTip_{side}', CLAWTIP, f'hand.{side}', voxel=0.008, ratio=0.12)
     chain(ct, V((0.99 * s, 0, 1.21)), V((s, 0, 0.25)), 0.3, 0.08, 0.028, n=9, curl=V((-0.15 * s, 0, -1.3)))   # the hinged finger, high
     for k in range(4):
-        blob(cw, V((1.05 * s + 0.045 * k * s, 0, 1.07 + 0.016 * k)), 0.024, 1.0, 1.0, 1.0)   # teeth on the fixed finger
+        blob(cf, V((1.05 * s + 0.045 * k * s, 0, 1.07 + 0.016 * k)), 0.024, 1.0, 1.0, 1.0)   # teeth on the fixed finger
         blob(ct, V((1.04 * s + 0.045 * k * s, 0, 1.19 - 0.012 * k)), 0.022, 1.0, 1.0, 1.0)
+    # The Shellback's claws: long hooked pointed fingers, open, the fixed one low, the hinged one high.
+    ROLE = 'b'
+    loft(f'MakruraB_Finger_{side}', CLAW, f'hand.{side}', path(V((0.97 * s, 0, 1.03)), V((s, 0, -0.45)), 0.5, 12, curl=V((-0.15 * s, 0, 1.6))), 0.13, 0.0, sides=14, flat=0.8)
+    loft(f'MakruraB_Thumb_{side}', CLAW, f'hand.{side}', path(V((0.96 * s, 0, 1.2)), V((s, 0, 0.55)), 0.46, 12, curl=V((-0.15 * s, 0, -1.7))), 0.11, 0.0, sides=14, flat=0.8)
+    for k in range(3):   # spikes along the outside of the forearm and palm
+        loft(f'MakruraB_ArmSpike_{side}{k}', HORN, f'lowerarm.{side}' if k < 2 else f'hand.{side}', path(V(((0.56 + 0.12 * k) * s, 0.06, 1.17)), V((0.4 * s, 0.6, 1.0)), 0.11, 4), 0.035, 0.0, sides=8, flat=0.6)
+    ROLE = ''
     # The legs: two splayed, pointed crab's legs on each side, out from under the shell: the front pair on this
     # side's leg bones, the back pair on the other side's (so they walk in turn).
     for pair, (yy, ang, bones) in enumerate(((-0.06, -25, (f'upperleg.{side}', f'lowerleg.{side}')),
@@ -199,6 +216,31 @@ for side, s in (('l', 1), ('r', -1)):
         d = (foot - knee).normalized()
         loft(f'Makrura_Shin_{side}{pair}', LEG, bones[0], path(knee + d * 0.02, d + out * 0.25, (foot - knee).length, 10, curl=-out * 0.5),
              0.068, 0.0, sides=12, flat=0.8)
+ROLE = ''
+
+# ---- The Shellback (as the old world's horned makrura): no eyestalks but small glowing eyes slanted in the face, great
+# horn antennae curving up with glowing tips, four thick glowing tendrils hanging from the mouth, spiked crest.
+ROLE = 'b'
+ge = family('MakruraB_Eyes', GLOWEYE, 'head', voxel=0.005, ratio=0.3)
+for s in (1, -1):
+    blob(ge, HC + V((0.045 * s, -0.085, 0.035)), 0.02, 1.7, 0.7, 0.75, rot=Quaternion(V((0, 1, 0)), 0.35 * s))
+    blob(hd_b := family(f'MakruraB_Brow_{"l" if s > 0 else "r"}', FACE, 'head', voxel=0.006, ratio=0.2), HC + V((0.045 * s, -0.08, 0.06)), 0.03, 1.6, 0.9, 0.6, rot=Quaternion(V((0, 1, 0)), 0.4 * s))
+    pts = path(HC + V((0.05 * s, -0.04, 0.09)), V((1.1 * s, 0.1, 0.8)), 0.46, 14, curl=V((-1.5 * s, -0.1, 0.9)))   # (out, then up, tips hooking in: a lyre)
+    loft(f'MakruraB_Horn_{"l" if s > 0 else "r"}', ANTENNA, 'head', pts[:11], 0.06, 0.024, sides=12)
+    loft(f'MakruraB_HornTip_{"l" if s > 0 else "r"}', ANTTIP, 'head', pts[10:], 0.024, 0.0, sides=10)
+for k, x in enumerate((-0.075, -0.026, 0.026, 0.075)):   # the glowing tendrils, splayed apart so each reads
+    loft(f'MakruraB_Tendril_{k}', TENDRIL, 'head', path(HC + V((x, -0.12, -0.06)), V((x * 7, -0.35, -1.0)), 0.46 - abs(x) * 1.2, 12, curl=V((-x * 4, 0.45, 0.0))),
+         0.045, 0.0, sides=10)
+for k in range(3):   # a crest of spikes up the face
+    loft(f'MakruraB_Crest_{k}', HORN, 'head', path(HC + V((0, -0.06 + 0.035 * k, 0.12 + 0.02 * k)), V((0, 0.3, 1.0)), 0.12 - 0.02 * k, 4), 0.03, 0.0, sides=8, flat=0.6)
+# Spiked plates round the carapace: blades standing out from the rim, biggest over the shoulders.
+for k in range(9):
+    a = math.radians(-115 + 230 * k / 8)
+    c = V((math.sin(a) * 0.46, 0.08 + math.cos(a) * 0.35, 1.12 - 0.15 * (1 - abs(math.sin(a)))))
+    big = 1.35 if abs(math.sin(a)) > 0.85 else 1.0
+    d = V((math.sin(a) * 0.9, math.cos(a) * 0.7, 0.55)).normalized()
+    loft(f'MakruraB_Spike_{k}', HORN, 'chest', path(c, d, 0.2 * big, 5, curl=V((0, 0, 0.4))), 0.06 * big, 0.0, sides=10, flat=0.45)
+ROLE = ''
 bpy.context.view_layer.update()
 
 def to_mesh(o, name):
@@ -213,9 +255,9 @@ def tidy(o, voxel, ratio):
     for p in o.data.polygons: p.use_smooth = True
 def tris(o): return sum(len(p.vertices) - 2 for p in o.data.polygons)
 PARTS = []   # (object, pid)
-for o, name, pid, bone, voxel, ratio, _ in FAMS:
+for o, name, pid, bone, voxel, ratio, role in FAMS:
     ob = to_mesh(o, name); bpy.data.objects.remove(o)
-    tidy(ob, voxel, ratio * 0.3); ob['pid'] = pid; ob['bone'] = bone or ''
+    tidy(ob, voxel, ratio * 0.3); ob['pid'] = pid; ob['bone'] = bone or ''; ob['role'] = role
     PARTS.append(ob)
 PARTS += LOFTS
 print('TRIS', {o.name: tris(o) for o in PARTS}, 'total', sum(tris(o) for o in PARTS))
@@ -240,18 +282,8 @@ def rigid(o, bone):
 for o in PARTS:
     if o['bone']: rigid(o, o['bone'])
 
-# ---- 3. The Shellback's kit: a row of blunt horns round the carapace's rim -----------------------------------------
-hn = bpy.data.metaballs.new('Makrura_Horns'); hn.resolution = 0.008; hn.threshold = 0.6
-hno = bpy.data.objects.new('Makrura_Horns', hn); scene.collection.objects.link(hno)
-for k in range(7):
-    a = math.radians(-105 + 210 * k / 6)
-    c = V((math.sin(a) * 0.44, 0.08 + math.cos(a) * 0.34, 1.14 - 0.16 * (1 - abs(math.sin(a)))))
-    d = V((math.sin(a) * 0.8, math.cos(a) * 0.6, 0.7)).normalized()
-    chain(hn, c, d, 0.16, 0.04, 0.008, n=6, curl=V((0, 0, 0.6)))
-bpy.context.view_layer.update()
-horns = to_mesh(hno, 'MakruraB_Horns'); bpy.data.objects.remove(hno); tidy(horns, 0.007, 0.14); horns['pid'] = HORN; horns['bone'] = 'chest'
-rigid(horns, 'chest')
-ALL = PARTS + [horns]
+ALL = PARTS
+
 
 # ---- 4. The stance: claws brought forward and low in front of the belly, a slight forward lean; the rest pose -----
 ARM_DOWN, ARM_FWD, ELBOW = (float(x) for x in os.environ.get('ARMS', '0 24 44').split())
@@ -290,11 +322,13 @@ def centre(o): return sum((v.co for v in o.data.vertices), V()) / len(o.data.ver
 for o in ALL:
     pid = o['pid']; c = centre(o)
     far = max((v.co - c).length for v in o.data.vertices)
-    if pid in (LEG, FEELER, ANTENNA, HORN):   # tips: from the root (0) to the far end (1)
-        root = min(o.data.vertices, key=lambda v: (v.co - (V((0, 0, 1.0)) if pid in (FEELER, ANTENNA, HORN) else V((0, 0, 0.5)))).length).co.copy()
+    if pid in (LEG, FEELER, ANTENNA, HORN, TENDRIL, ANTTIP) or 'root' in o:   # tips: from the root (0) to the far end (1)
+        root = min(o.data.vertices, key=lambda v: (v.co - (V((0, 0, 1.0)) if pid in (ANTENNA, HORN) else V((0, 0, 0.5)))).length).co.copy()
+        if pid in (FEELER, TENDRIL): root = max(o.data.vertices, key=lambda v: v.co.z).co.copy()   # (they hang from the mouth)
+        if pid == ANTTIP: root = min(o.data.vertices, key=lambda v: v.co.z).co.copy()
         L = max((v.co - root).length for v in o.data.vertices)
         set_mask(o, lambda o_, v, p, root=root, L=L, pid=pid: (pid / NPART, (v.co - root).length / L, 0.0))
-    elif pid in (CLAW,):   # the claw's tip darkens towards the fingers' points
+    elif pid in (CLAW,) and 'root' not in o:   # the claw's tip darkens towards the fingers' points
         set_mask(o, lambda o_, v, p, c=c, far=far, pid=pid: (pid / NPART, ss(0.55, 1.0, (v.co - c).length / far), 0.0))
     elif pid == CLAWTIP:
         set_mask(o, lambda o_, v, p, c=c, far=far: (CLAW / NPART, ss(0.35, 1.0, (v.co - c).length / far), 0.0))
@@ -311,29 +345,33 @@ PAL = {
     'makrura': dict(shell=rgb(222, 74, 30), shell_d=rgb(122, 26, 14), spot=rgb(252, 226, 170), rim=rgb(246, 168, 66), rim_d=rgb(170, 76, 26),
                     belly=rgb(240, 222, 196), belly_d=rgb(176, 128, 110), claw=rgb(224, 82, 36), claw_d=rgb(110, 22, 16),
                     leg=rgb(214, 70, 30), leg_d=rgb(120, 28, 14), face=rgb(214, 60, 28), feeler=rgb(236, 120, 50), feeler_d=rgb(180, 50, 24),
-                    eye=rgb(250, 246, 226), horn=rgb(240, 200, 150)),
+                    eye=rgb(206, 170, 88), horn=rgb(240, 200, 150)),
     # The Reefclaw Shellback: a dark slate shell with ochre rims and pale spots, an ochre belly, slate claws.
-    'makrurabrute': dict(shell=rgb(78, 76, 118), shell_d=rgb(32, 30, 54), spot=rgb(214, 196, 150), rim=rgb(214, 150, 66), rim_d=rgb(120, 70, 30),
-                         belly=rgb(222, 174, 104), belly_d=rgb(140, 90, 50), claw=rgb(86, 82, 126), claw_d=rgb(34, 30, 54),
-                         leg=rgb(80, 76, 118), leg_d=rgb(36, 32, 58), face=rgb(70, 66, 110), feeler=rgb(110, 100, 150), feeler_d=rgb(50, 44, 80),
-                         eye=rgb(250, 240, 210), horn=rgb(226, 206, 160)),
+    # (Steve 2026-12-15: as the old world's horned makrura: maroon shell, red horns, glowing orange tendrils and eyes.)
+    'makrurabrute': dict(shell=rgb(134, 50, 46), shell_d=rgb(52, 18, 22), spot=rgb(176, 112, 96), spotk=0.25, rim=rgb(156, 70, 58), rim_d=rgb(70, 26, 24),
+                         belly=rgb(166, 116, 104), belly_d=rgb(76, 44, 42), claw=rgb(150, 76, 62), claw_d=rgb(54, 22, 22),
+                         leg=rgb(126, 46, 42), leg_d=rgb(52, 18, 20), face=rgb(110, 74, 66), feeler=rgb(110, 100, 150), feeler_d=rgb(50, 44, 80),
+                         eye=rgb(250, 240, 210), horn=rgb(214, 190, 160), ant=rgb(176, 34, 30), ant_d=rgb(90, 16, 16)),
     # Variants: the Drysnap's green-and-orange, and a deep sea blue.
     'makrura-variant-a': dict(shell=rgb(196, 98, 34), shell_d=rgb(110, 46, 16), spot=rgb(246, 220, 120), rim=rgb(222, 190, 70), rim_d=rgb(130, 96, 30),
                               belly=rgb(170, 190, 110), belly_d=rgb(90, 110, 60), claw=rgb(200, 96, 36), claw_d=rgb(96, 36, 16),
                               leg=rgb(190, 90, 34), leg_d=rgb(100, 40, 16), face=rgb(190, 80, 30), feeler=rgb(214, 120, 50), feeler_d=rgb(150, 60, 24),
-                              eye=rgb(250, 246, 226), horn=rgb(240, 200, 150)),
+                              eye=rgb(206, 170, 88), horn=rgb(240, 200, 150)),
     'makrura-variant-b': dict(shell=rgb(40, 100, 170), shell_d=rgb(16, 40, 80), spot=rgb(180, 220, 250), rim=rgb(90, 170, 210), rim_d=rgb(30, 70, 110),
                               belly=rgb(210, 220, 214), belly_d=rgb(120, 140, 150), claw=rgb(46, 110, 180), claw_d=rgb(16, 36, 76),
                               leg=rgb(40, 96, 166), leg_d=rgb(16, 40, 80), face=rgb(36, 90, 160), feeler=rgb(70, 150, 200), feeler_d=rgb(26, 70, 120),
-                              eye=rgb(250, 246, 226), horn=rgb(220, 230, 240)),
+                              eye=rgb(206, 170, 88), horn=rgb(220, 230, 240)),
 }
 mat = bpy.data.materials.new('makrura'); mat.use_nodes = True
-for o in ALL: o.data.materials.clear(); o.data.materials.append(mat)
+glow = bpy.data.materials.new('makrurabrute_glow'); glow.use_nodes = True
+for o in ALL:
+    o.data.materials.clear(); o.data.materials.append(mat)
+    if o['pid'] in GLOWS: o.data.materials.append(glow)
 if FAST:
     # flat colours by part straight onto the material via the mask attribute: quick shape checks only
     P = PAL['makrura']
     col = {SHELL: P['shell'], BELLY: P['belly'], RIM: P['rim'], CLAW: P['claw'], CLAWTIP: P['claw'], LEG: P['leg'], FACE: P['face'],
-           EYE: P['eye'], PUPIL: rgb(10, 10, 10), FEELER: P['feeler'], ANTENNA: P['face'], HORN: P['horn'], TAIL: P['belly']}
+           EYE: P['eye'], PUPIL: rgb(10, 10, 10), FEELER: P['feeler'], ANTENNA: P['face'], HORN: P['horn'], TAIL: P['belly'], TENDRIL: rgb(255, 150, 40), GLOWEYE: rgb(255, 170, 40), ANTTIP: rgb(255, 200, 80)}
     for o in ALL:
         m = bpy.data.materials.new(o.name); m.use_nodes = True
         m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*[float(x) ** 2.2 for x in col[o['pid']]], 1)
@@ -369,9 +407,10 @@ else:
     bpy.context.view_layer.objects.active = PARTS[0]
     scene.render.bake.margin = 6
     for which in ('mask', 'detail'):
-        graph(mat, which); bpy.ops.object.bake(type='EMIT')
-    for n in mat.node_tree.nodes:
-        if n.type == 'TEX_IMAGE': n.image = imgs['ao']
+        graph(mat, which); graph(glow, which); bpy.ops.object.bake(type='EMIT')
+    for m in (mat, glow):
+        for n in m.node_tree.nodes:
+            if n.type == 'TEX_IMAGE': n.image = imgs['ao']
     scene.cycles.samples = 48
     bpy.ops.object.bake(type='AO')
     def px(k): return np.array(imgs[k].pixels[:], dtype=np.float32).reshape(RES, RES, 4)
@@ -389,7 +428,7 @@ else:
         spots = 1 - np.clip((vor - 0.12) * 18, 0, 1)
         col = np.zeros((RES, RES, 3), np.float32); sel = lambda k: (pid == k)[..., None]
         shell = mix(P['shell_d'], P['shell'], np.clip(0.55 + up_ * 0.6, 0, 1)) * (1 + mo)
-        shell = mix(shell, P['spot'], spots * 0.9)
+        shell = mix(shell, P['spot'], spots * P.get('spotk', 0.9))
         col = np.where(sel(SHELL), shell, col)
         rim = mix(P['rim_d'], P['rim'], np.clip(0.5 + up_ * 0.7, 0, 1)) * (1 + mo)
         col = np.where(sel(RIM), mix(rim, P['spot'], spots * 0.5), col)
@@ -402,12 +441,16 @@ else:
         leg = mix(P['leg_d'], P['leg'], np.clip(0.5 + up_ * 0.7, 0, 1)) * (1 + mo)
         col = np.where(sel(LEG), mix(leg, P['leg_d'] * 0.6, ss_np(0.7, 1.0, grad)), col)
         col = np.where(sel(FACE), P['face'] * (1 + mo), col)
-        col = np.where(sel(ANTENNA), mix(P['face'], P['horn'], ss_np(0.6, 1.0, grad)), col)
+        col = np.where(sel(ANTENNA), mix(P['face'], P['horn'], ss_np(0.6, 1.0, grad)) if 'ant' not in P else mix(P['ant_d'], P['ant'], np.clip(grad * 1.5, 0, 1)), col)
+        col = np.where(sel(TENDRIL), mix(rgb(200, 40, 16), rgb(255, 196, 70), ss_np(0.2, 1.0, grad)), col)
+        col = np.where(sel(ANTTIP), mix(rgb(255, 120, 30), rgb(255, 220, 110), np.clip(grad, 0, 1)), col)
+        col = np.where(sel(GLOWEYE), rgb(255, 170, 40) * np.ones_like(col), col)
         col = np.where(sel(FEELER), mix(P['feeler'], P['feeler_d'], np.clip(grad, 0, 1)), col)
         col = np.where(sel(HORN), mix(P['rim_d'], P['horn'], np.clip(grad * 1.3, 0, 1)), col)
         col = np.where(sel(EYE), P['eye'] * np.ones_like(col), col)
         col = np.where(sel(PUPIL), rgb(14, 12, 10) * np.ones_like(col), col)
-        return np.clip(col * ao, 0, 1)
+        glow = sel(TENDRIL) | sel(ANTTIP) | sel(GLOWEYE)
+        return np.clip(np.where(glow, col, col * ao), 0, 1)
     def ss_np(e0, e1, x): t = np.clip((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t)
     def save(col, path):
         from PIL import Image
@@ -417,14 +460,22 @@ else:
     bsdf = N('ShaderNodeBsdfPrincipled'); bsdf.inputs['Roughness'].default_value = 0.6; bsdf.inputs['Specular IOR Level'].default_value = 0.35
     TEX = N('ShaderNodeTexImage'); TEX.image = bpy.data.images.load(f'{OUT}/makrura_texture.png'); TEX.image.name = 'makrura_texture'
     L(TEX.outputs['Color'], bsdf.inputs['Base Color']); L(bsdf.outputs[0], N('ShaderNodeOutputMaterial').inputs['Surface'])
-    for o in ALL: o.data.color_attributes.remove(o.data.color_attributes['mask'])
+    gn = glow.node_tree; gn.nodes.clear()
+    gb = gn.nodes.new('ShaderNodeBsdfPrincipled'); gt = gn.nodes.new('ShaderNodeTexImage'); gt.image = TEX.image
+    gn.links.new(gt.outputs['Color'], gb.inputs['Base Color']); gn.links.new(gt.outputs['Color'], gb.inputs['Emission Color'])
+    gb.inputs['Emission Strength'].default_value = 0.7
+    gn.links.new(gb.outputs[0], gn.nodes.new('ShaderNodeOutputMaterial').inputs['Surface'])
+    for o in ALL:
+        o.data.color_attributes.remove(o.data.color_attributes['mask'])
+        if o['pid'] in GLOWS:
+            for p in o.data.polygons: p.material_index = 1
 
 # ---- 6. Export each role -------------------------------------------------------------------------------------------
 rig.data.pose_position = 'POSE'
 bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/makrura.blend')
-for key, keep in (('makrura', PARTS), ('makrurabrute', PARTS + [horns])):
+for key, keep in (('makrura', [o for o in ALL if o['role'] in ('', 'p')]), ('makrurabrute', [o for o in ALL if o['role'] in ('', 'b')])):
     if not FAST:
-        img = bpy.data.images.load(f'{OUT}/{key}_texture.png'); img.name = f'{key}_texture'; TEX.image = img
+        img = bpy.data.images.load(f'{OUT}/{key}_texture.png'); img.name = f'{key}_texture'; TEX.image = img; gt.image = img
         mat.name = key
     for o in bpy.data.objects: o.select_set(o in keep or o == rig)
     bpy.ops.export_scene.gltf(filepath=f'{OUT}/{key}.glb', export_format='GLB', use_selection=True, export_animations=True,

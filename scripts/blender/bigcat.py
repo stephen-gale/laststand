@@ -415,6 +415,7 @@ fore = np.maximum(fore, bands(f * 11 + 0.2, 0.42) * sstep(0.15, 0.2, np.abs(hx))
 cheek = bands((hu * 1.0 - f * 0.4) * 13.0 + 0.2, 0.42) * sstep(0.13, 0.19, np.abs(hx)) * sstep(0.3, 0.16, f) * sstep(0.06, -0.02, hu)  # across the cheeks and ruffs
 lip = (1 - sstep(0.012, 0.024, np.abs(hu + 0.145 - (f - 0.3) * 0.12))) * sstep(0.2, 0.3, f) * sstep(0.18, 0.12, np.abs(hx))  # the dark line of the lips
 eyel = np.zeros_like(x)
+eyelion = np.zeros_like(x)  # (the lions' own: a heavy upper lid, a thick scowl line, dark tear lines; no rim below, no streak back)
 for k, c in enumerate(EYES):
     cl = np.array(c, np.float32); d = P - cl
     sk = 1 if k == 0 else -1; upt = Quaternion(HF, math.radians(24)) @ up
@@ -430,6 +431,10 @@ for k, c in enumerate(EYES):
     lat = np.abs(d @ np.array(up, np.float32) + back * 0.25)
     lat = np.abs(d @ np.array(up, np.float32) - back * 0.35)
     eyel = np.maximum(eyel, (1 - sstep(0.015, 0.035, lat)) * sstep(0.0, 0.04, back) * sstep(0.26, 0.12, back))
+    eyelion = np.maximum(eyelion, (1 - sstep(0.058 * HK, 0.08 * HK, r)) * sstep(-0.012, 0.008, lid))  # the upper lid
+    eyelion = np.maximum(eyelion, (1 - sstep(0.012, 0.022, r - 0.052 * HK)) * 0.7)  # a thin rim all round
+    eyelion = np.maximum(eyelion, (1 - sstep(0.014, 0.026, np.abs(lid - 0.062 * HK))) * (1 - sstep(0.08 * HK, 0.115 * HK, r)))  # the scowl, sloping down to the nose
+    eyelion = np.maximum(eyelion, (1 - sstep(0.012, 0.024, np.abs(side - np.abs(cl[0]) + 0.03 - lid * 0.3))) * sstep(-0.01, -0.03, lid) * sstep(-0.17, -0.12, lid) * sstep(-0.03, 0.0, down))  # tear lines, down and in towards the nose
 nrim = np.zeros_like(x)
 if 'NOSEC' in globals():  # a dark edge round the nose leather, and the line down to the lip
     dn = P - np.array(NOSEC, np.float32); rn = np.sqrt((dn ** 2).sum(-1))
@@ -439,19 +444,26 @@ headst = np.maximum(np.maximum(np.maximum(np.maximum(fore, cheek), eyel), lip), 
 stripe = trunk * (1 - leg) * (1 - head) * (1 - tail) + legs * leg * (1 - head) + tl * tail
 stripe = np.clip(stripe, 0, 1)
 facest = np.clip(headst * head * (1 - ear), 0, 1)  # (drawn over the white too)
+# The face's dark marks without its stripes (eye rims, tear lines, brow line, lip line, nose rim), for the stripeless coats.
+marks = np.clip(np.maximum(np.maximum(eyelion, lip), nrim) * head * (1 - ear), 0, 1)
 # White: the belly, the throat and chest, the inner legs and the paws; the muzzle, chin, lower cheeks and ruffs, a spot
 # over each eye, the ears' insides.
 white = sstep(1.85, 2.25, theta) * (1 - head) * (1 - tail) * (1 - leg)
 white = np.maximum(white, sstep(0.25, -0.3, nz) * sstep(-0.95, -1.2, y) * (1 - head) * (1 - leg))  # the throat and chest
 white = np.maximum(white, leg * np.clip(sstep(0.0, -0.5, nx * np.sign(x)) + sstep(0.55, 0.3, z), 0, 1))
 white = np.maximum(white, head * sstep(0.36, 0.44, f) * sstep(-0.02, -0.07, hu))  # the whisker pads
+eyespot = np.zeros_like(x)
 for c in EYES:  # a pale patch over each eye
     spot = np.array(c, np.float32) + np.array(up, np.float32) * 0.075 * HK - np.array(HF, np.float32) * 0.015
-    white = np.maximum(white, head * (1 - sstep(0.025, 0.04, np.sqrt(((P - spot) ** 2).sum(-1)))) * 0.55)
+    eyespot = np.maximum(eyespot, head * (1 - sstep(0.025, 0.04, np.sqrt(((P - spot) ** 2).sum(-1)))) * 0.55)
+
 white = np.maximum(white, head * sstep(-0.08, -0.15, hu) * sstep(0.12, 0.2, np.abs(hx)))  # the lower cheeks and ruffs
 white = np.maximum(white, head * sstep(-0.17, -0.23, hu))  # under the chin
-white = np.maximum(white, ear * sstep(0.45, 0.7, nf) * np.maximum(*[1 - sstep(0.075 * HK, 0.115 * HK, np.sqrt(((P - c) ** 2).sum(-1))) for c in EARC]))
+earw = ear * sstep(0.45, 0.7, nf) * np.maximum(*[1 - sstep(0.075 * HK, 0.115 * HK, np.sqrt(((P - c) ** 2).sum(-1))) for c in EARC])  # the ears' insides
+white = np.maximum(white, earw)
+
 white = np.clip(white, 0, 1)
+WHITE = white
 ao = (0.5 + 0.5 * np.clip(AO, 0, 1))[..., None]
 def rgb(*c): return np.array(c, dtype=np.float32) / 255
 def mix(a, b, t): return a * (1 - t[..., None]) + b * t[..., None]
@@ -477,15 +489,16 @@ PALETTES = {
     # belly, muzzle and paws, amber eyes; and the lioness (Savannah Huntress, the mountain lions) a little paler and
     # tawnier with a darker brown back. No stripes.
     'lion': dict(back=rgb(170, 96, 30), coat=rgb(226, 150, 50), pale=rgb(242, 196, 116), white=rgb(248, 236, 210),
-                  stripe=rgb(70, 40, 20), stripes=0.0, stripe_on_white=0.0, eye=rgb(236, 184, 52), nose=rgb(150, 84, 72),
+                  stripe=rgb(48, 26, 14), stripes=0.0, stripe_on_white=0.0, marks=0.95, nospot=True, ear_in=rgb(222, 170, 120), eye=rgb(236, 184, 52), nose=rgb(150, 84, 72),
                   claw=rgb(70, 58, 50), claw_tip=rgb(226, 222, 210)),
     'lioness': dict(back=rgb(150, 82, 34), coat=rgb(220, 140, 58), pale=rgb(240, 194, 128), white=rgb(248, 238, 218),
-                  stripe=rgb(70, 40, 20), stripes=0.0, stripe_on_white=0.0, eye=rgb(236, 190, 64), nose=rgb(176, 100, 92),
+                  stripe=rgb(56, 30, 16), stripes=0.0, stripe_on_white=0.0, marks=0.9, nospot=True, ear_in=rgb(224, 176, 130), eye=rgb(236, 190, 64), nose=rgb(176, 100, 92),
                   claw=rgb(70, 58, 50), claw_tip=rgb(226, 222, 210)),
 }
 COMMON = dict(fang=rgb(236, 238, 232), fang_root=rgb(200, 190, 160), gum=rgb(96, 22, 30), pupil=rgb(10, 12, 8))
 def paint(Pl):
     Pl = {**COMMON, **Pl}
+    white = WHITE if Pl.get('nospot') else np.maximum(WHITE, eyespot)  # (the lions have no pale spots over the eyes)
     top = np.clip(nz, 0, 1)
     if Pl.get('sheen'):  # the panther: the highlight colour broad over the back, shoulders and top of the head
         coat = mix(Pl['coat'], Pl['back'], sstep(0.15, 0.85, nz) * 0.85)
@@ -496,6 +509,8 @@ def paint(Pl):
     coat = mix(coat, Pl['white'], sstep(0.35, 0.75, white))
     st = np.maximum(stripe * (1 - white * (1 - Pl['stripe_on_white'])), facest) * Pl['stripes']
     coat = mix(coat, Pl['stripe'], st)
+    if Pl.get('ear_in') is not None: coat = mix(coat, Pl['ear_in'], sstep(0.35, 0.75, earw))
+    if Pl.get('marks'): coat = mix(coat, Pl['stripe'], marks * Pl['marks'] * (1 - st))  # (the lions: a fierce face, no stripes)
     col = coat.copy()
     sel = lambda k: (pid == k)[..., None]
     col = np.where(sel(CLAW), mix(Pl['claw'] + 0 * col, Pl['claw_tip'] + 0 * col, sstep(0.45, 1.0, grad)), col)

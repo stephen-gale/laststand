@@ -80,7 +80,8 @@ for kind, kw in (('REMESH', dict(mode='VOXEL', voxel_size=0.03)), ('SMOOTH', dic
 bm = bmesh.new(); bm.from_mesh(rme)
 def hu(p): return (p - H).dot(up) / HK
 # (further forward over the crown, so the ears are hidden in the mane as on WoW's lions; further back under the jaw)
-bmesh.ops.delete(bm, geom=[v for v in bm.verts if fcoord(v.co) > -0.06 - 0.1 * max(0, -hu(v.co)) + 0.6 * max(0, hu(v.co) - 0.18)], context='VERTS')
+# (and close up under the jaw, so no bare throat shows between the fangs and the mane)
+bmesh.ops.delete(bm, geom=[v for v in bm.verts if fcoord(v.co) > -0.06 + 0.12 * min(1.0, max(0, -hu(v.co) - 0.1) / 0.2) + 0.8 * max(0, hu(v.co) - 0.1)], context='VERTS')
 bm.to_mesh(rme); bm.free()
 for p in rme.polygons: p.use_smooth = True
 rme.calc_loop_triangles()
@@ -140,6 +141,15 @@ for p, n in roots:
     shade = R.random()
     if face > 0.6: shade = 0.55 + 0.45 * R.random()  # the locks framing the face run more to rust
     L.lock(p - n * 0.05, d, n, length, width, width * 0.6, shade, w, droop=0.3 - 0.15 * face)
+# A frame round the face: locks along the ruff's open edge, out and back, so the edge never shows.
+bme = bmesh.new(); bme.from_mesh(rme)
+edge = [(v.co.copy(), v.normal.copy()) for v in bme.verts if any(e.is_boundary for e in v.link_edges)]
+bme.free()
+R.shuffle(edge)
+for p, n in spaced(edge, 0.09):
+    w, hit, _ = weights_at(p)
+    out = (p - H); out -= HF * out.dot(HF); out.normalize()
+    L.lock(p - out * 0.02 - HF * 0.02, out * 1.0 - HF * 0.55 + V((0, 0, -0.1)), out, 0.26 + 0.08 * R.random(), 0.09, 0.055, 0.6 + 0.4 * R.random(), w, droop=0.2)
 # A second, outer layer of longer locks round the neck and behind the head, for a full mane.
 for p, n in spaced(cands[len(cands) // 2:], 0.22):
     f = fcoord(p)

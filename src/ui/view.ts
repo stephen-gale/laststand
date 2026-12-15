@@ -110,7 +110,7 @@ export function enemyFigure(type: EnemyType): Figure {
 /** The clip an enemy stands about in. */
 export const idleClip = (type: EnemyType) => CLIPS[type].idle;
 
-const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: string; death: string; spawn?: string; runScale: number }> = {
+const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: string; death: string; spawn?: string; walk?: string; runScale: number }> = {
   archer: { idle: 'Idle_Combat', run: 'Running_C', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 1 },
   skelmage: { idle: 'Idle_Combat', run: 'Running_C', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 1 },
   worg: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.55 },
@@ -178,7 +178,7 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   rimefiend: { idle: 'Idle', run: 'Walk', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.7 },
   orc: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   orccaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
-  stag: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
+  stag: { idle: 'Idle', run: 'Gallop', walk: 'Walk', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 }, // (pacing at a walk: a gallop read as a charge, Steve)
   fox: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   raptor: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.8 },
   ooze: { idle: 'Idle', run: 'Walk', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
@@ -947,7 +947,8 @@ export class View {
       default:
         f.root.scale.setScalar(1);
         // (Pacing about camp at a walk: the run slowed to match, not a sprint on the spot.)
-        if (moved > 0.5) loop(f, c.run, 0.15, c.runScale * (e.state === 'idle' ? Math.max(0.45, Math.min(1, moved / ENEMIES[e.type].speed)) : 1)); else loop(f, c.idle, 0.2);
+        if (moved > 0.5 && e.state === 'idle' && c.walk) loop(f, c.walk, 0.2, 1); // (a grazer pacing about walks)
+        else if (moved > 0.5) loop(f, c.run, 0.15, c.runScale * (e.state === 'idle' ? Math.max(0.45, Math.min(1, moved / ENEMIES[e.type].speed)) : 1)); else loop(f, c.idle, 0.2);
     }
   }
 
