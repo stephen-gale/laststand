@@ -1086,8 +1086,11 @@ Each armour piece worn shows on the warrior in its class's colours: the knight's
 Champion's gold) and its cloth too (drab, green, red, royal blue, crimson, white). The arms split at the elbow
 (shoulders, gloves) and the legs at the knee (leggings, boots), so every piece shows on its own; an empty slot shows
 his own steel. He holds the weapons of the style in use (sword and shield: main hand and shield; two-handed; dual
-wield: a blade in each hand), a model for each class and weapon type from the KayKit packs, tinted to the class's
-metal (`src/ui/gearLook.ts`). In the run and on the paper doll.
+wield: a blade in each hand), a model for each class and weapon type, tinted to the class's metal
+(`src/ui/gearLook.ts`): from the KayKit packs and Quaternius's Medieval Weapons (2026-12-15), most classes with two
+models for each kind (swords, axes, maces, polearms, daggers, bows, shields), each item one or the other (by its id),
+so a tier's finds don't all look alike: plain steel and wood early on, a big sword, a claymore, a double axe, a scythe
+and an evil red bow in the dark Reinforced class, a golden sword, bow and celtic shield in Champion's. In the run and on the paper doll.
 
 **Plate sets** (2026-12-15): over those colours, every plate piece the Warrior wears shows its class's own model, so
 each class looks different, piece by piece (our own low-poly sets, `scripts/blender/plate.py`, built into his model):
