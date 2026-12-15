@@ -8,7 +8,7 @@ import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
-import { MAX_LEVEL, MOB, SHRINE, con, mobScale, questLevel, xpFor, type QuestDef, SHRINE_NAMES, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, ROW_POINTS, DIFFICULTY, NORMAL, spent, tierOpen, xpToNext } from './engine/talents';
+import { MAX_LEVEL, MOB, SHRINE, con, mobScale, questLevel, xpFor, type QuestDef, SHRINE_NAMES, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, spent, tierOpen, xpToNext } from './engine/talents';
 import { ARMOUR_SLOTS, setProgress, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, isRanged, styleLevel, KIND_NAMES, SLOT_NAMES, STAT_NAMES, STYLE_NAMES, armourType, baseLine, baseStat, gearFxOf, kitOf, onlyFor, slotsFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { atQuests, baseOf, flights, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
 import { WORLD_SEED, cellProps, zone, zoneSeed, type ZoneKind } from './engine/world';
@@ -39,7 +39,7 @@ import { characters, deleteCharacter, isStale, newCharacter, renameCharacter, se
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $<HTMLCanvasElement>('game');
 const overlay = $('overlay'), banner = $('banner'), buffEl = $('buff');
-const frames = $('frames'), rageFill = $('ragefill'), hpFill = $('hpfill'), hpText = $('hptext'), lvl = $('lvl'), xpFill = $('xpfill'), xpText = $('xptext');
+const frames = $('frames'), rageFill = $('ragefill'), hpFill = $('hpfill'), hpText = $('hptext'), lvl = $('lvl'), xpFill = $('xpfill');
 const questsEl = $('quests'), hearthBtn = $('hearth'), targetEl = $('target'), tgtFill = $('tgtfill'), tgtHp = $('tgthp'), tgtName = $('tgtname'), tgtLvl = $('tgtlvl'), castbar = $('castbar'), errEl = $('err'), questCard = $('questcard');
 const bStyle = $('b-style'), bStrike = $('b-charge'); // (the big button: Charge)
 const procs = $('procs'), swingBar = document.querySelector('#vitals .swing') as HTMLElement, swingFill = $('swingfill');
@@ -219,19 +219,6 @@ async function start() {
     const all = [...[...MY_IDS, ...PASSIVES[CLS]].map(id => ({ level: ABILITIES[id].level, name: NAMES[id] })),
       ...(isRanged(CLS) || CLS === 'rogue' ? [] : [{ level: STYLE_LEVEL.two, name: STYLE_NAMES.two }]), (isRanged(CLS) ? { level: QUIVER_LEVEL, name: CLS === 'mage' ? 'Off-hand orb' : 'Quiver' } : { level: styleLevel(CLS, 'dual'), name: STYLE_NAMES.dual }), { level: MOUNT_LEVEL, name: 'Riding' }];
     return all.filter(a => a.level > level).sort((a, b) => a.level - b.level)[0];
-  };
-  /** The XP bar's line: what the next level brings and about how many quests off it is (Steve, 2026-12-15: always a
-   *  ding in sight). */
-  let dingKey = '';
-  const drawNextDing = () => {
-    const n = state.level + 1, key = `${state.level}:${state.xp}`;
-    if (key === dingKey) return;
-    dingKey = key;
-    if (state.level >= MAX_LEVEL) { xpText.textContent = ''; return; }
-    const brings = learnedAt(n).map(x => x.kind === 'New fighting style' ? `${x.name} style` : x.name), row = n > 1 && (n - 1) % ROW_POINTS === 0 && (n - 1) / ROW_POINTS < CLASS_TALENTS[CLS].reduce((a, t) => Math.max(a, t.tier + 1), 0);
-    const what = brings.length ? brings.join(', ') : row ? 'a new talent row' : 'a talent point';
-    const quests = Math.max(1, Math.ceil((xpToNext(state.level) - state.xp) / Math.max(1, questXpOf(state, QUEST.xp))));
-    xpText.textContent = `Level ${n}: ${what} · ${quests === 1 ? 'about 1 quest' : `about ${quests} quests`}`;
   };
   const learnQueue: ReturnType<typeof learnedAt> = [];
   let learnOpen = false, learnSoon = false;
@@ -1118,7 +1105,6 @@ async function start() {
     lvl.textContent = String(state.level); refreshFace(); $('pname').textContent = nameOf(profile);
     $('face').classList.toggle('dot', !!profile.upgrade); // (the portrait opens the Character screen; talents are only at the trainer, so no dot for them)
     xpFill.style.width = `${state.xp / xpToNext(state.level) * 100}%`;
-    drawNextDing();
     // The quest log, and what each giver has over their head.
     drawQuests();
     const marks: GiverMark[] = Array(GIVER_SPOTS).fill(null);

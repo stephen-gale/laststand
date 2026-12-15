@@ -339,9 +339,6 @@ the band's bottom up to five above it.
   mill, tower, farmstead and standing stones) brings up "Discovered: [its name]" and gives **0.15 × a quest's XP**
   (`DISCOVER`), once each visit (a zone's laid out afresh each flight, its landmarks with it). Names: `MARK_NAMES` and
   `SITE_NAMES` in `landmarks.ts`.
-- **The XP bar** (along the foot of the screen) says what the next level brings and about how many quests off it is:
-  "Level 10: Two-handed style · about 3 quests" (a new move, style or slot by name, else "a new talent row" or "a talent
-  point"; quests counted at an ordinary quest's XP at your level).
 - Health comes back at **8 per second** after **5 s** without being hurt.
 - **Dying ends the run** (summary: XP gained, kills, time, greens found), back to the home screen. You keep the XP and
   the greens.
