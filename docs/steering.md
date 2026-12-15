@@ -922,7 +922,8 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   and a great upswept mane grown from metaball `lock`s (worg.py's method) then remeshed, smoothed and decimated, rigid
   on `head`. ground_head last. Eyes, gem and the wailer's hem on `_glow` materials; the body material is `<key>_ghost`,
   which makeFigure (src/ui/models.ts) draws at 0.82 opacity.
-- Types `banshee` (Mournveil Wailer, two-claw rake) and `bansheecaster` (Mournveil Shrieker, 'shadow' shots), 2.3 m
+- Type `banshee` (Mournveil Banshee, two-claw rake; Steve 2026-12-15: one form only, melee, light style; the script's
+  `shrieker` role still builds the old caster but it isn't in the game), 2.3 m
   with the mane, in CHARACTERS. A choir in every haunted tier. Quests `veils` and `chiefBanshees`. ~9.7k / 10.9k tris.
 - Brief and census: `mobs/banshee/reference-brief.md` on the models branch; sheets and renders in project files `banshee/`.
 
