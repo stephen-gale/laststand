@@ -468,24 +468,56 @@ def wand(size, tilt, at=(0, 0, 0)):
     return g
 
 
+GAME_ICONS_TS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'ui', 'gameIcons.ts')
+
+
+def glyph(key, size, mat, at=(0, 0, 0), depth=0.16, tilt=0.0, turn=-12):
+    """A game-icons symbol (the one the button used to show; CC BY, credited) raised into a painted relief: its outline
+    extruded and bevelled, standing facing the camera, `size` across its longest side."""
+    import re, tempfile, addon_utils
+    addon_utils.enable('io_curve_svg')
+    m = re.search(r"""['"]?""" + re.escape(key) + r"""['"]?: '([^']+)'""", open(GAME_ICONS_TS).read())
+    svg = os.path.join(tempfile.gettempdir(), f'glyph_{key}.svg')
+    open(svg, 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><path d="{m.group(1)}"/></svg>')
+    before = set(bpy.context.scene.objects)
+    bpy.ops.import_curve.svg(filepath=svg)
+    new = [o for o in bpy.context.scene.objects if o not in before and o.type == 'CURVE']
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in new: o.select_set(True)
+    bpy.context.view_layer.objects.active = new[0]
+    if len(new) > 1: bpy.ops.object.join()
+    o = bpy.context.view_layer.objects.active
+    for c in list(bpy.data.collections):
+        if o.name in c.objects and c != bpy.context.scene.collection: c.objects.unlink(o); bpy.context.scene.collection.objects.link(o)
+    o.data.transform(o.matrix_world); o.matrix_world = Matrix.Identity(4)
+    cu = o.data; cu.dimensions = '2D'; cu.fill_mode = 'BOTH'
+    vs = [p.co for sp in cu.splines for p in sp.bezier_points] + [p.co for sp in cu.splines for p in sp.points]
+    mn = Vector((min(v[0] for v in vs), min(v[1] for v in vs))); mx = Vector((max(v[0] for v in vs), max(v[1] for v in vs)))
+    k = size / max(mx.x - mn.x, mx.y - mn.y); cx, cy = (mn.x + mx.x) / 2, (mn.y + mx.y) / 2
+    o.data.transform(Matrix.Translation((-cx, -cy, 0))); o.data.transform(Matrix.Scale(k, 4))
+    for sp in cu.splines:  # the importer sets each point's radius from its scale, which would swell the bevel
+        for pt in list(sp.bezier_points) + list(sp.points): pt.radius = 1.0
+    cu.extrude = depth / 2; cu.bevel_depth = depth * 0.18; cu.bevel_resolution = 2
+    o.data.materials.clear(); o.data.materials.append(mat)
+    o.rotation_mode = 'ZXY'; o.rotation_euler = (math.radians(90), math.radians(tilt), math.radians(turn)); o.location = at
+    return o
+
+
 HUNTER_ARROW = 'arrow'
 CLASS_MOVES = {
     # The Hunter: her bow and arrows
     'arcane': ('#7a4ad8', '#1a0c3a', '#c090ff', lambda: (
-        weapon(HUNTER_ARROW, 3.2, -45, turn=10), crescent(0.9, 0.18, 200, 340, (0.0, 0.5, 0.0), rgb('#a050ff'), rgb('#f0e0ff'), sx=0.6),
-        [star(x, z, r, rgb('#f0d8ff')) for x, z, r in [(-0.9, 0.9, 0.3), (0.95, 0.85, 0.2), (1.0, -0.6, 0.27), (-0.6, -0.95, 0.18), (0.15, 1.3, 0.14)]])),
-    'concussive': ('#d07a2a', '#3a1406', '#ffc070', lambda: (
-        coil(1.5, 0, 2.6, rgb('#ffd8a0'), 2.4, 0.06, y=0.4), weapon(HUNTER_ARROW, 3.0, -60, turn=10))),
+        star(0, 0, 1.25, rgb('#f4e8ff'), 3.2, y=-0.3), ring(0.95, 0, rgb('#b070ff'), 2.6, thick=0.06, flat=1.0, y=0.1),
+        [star(x, z, r, rgb('#e0c8ff')) for x, z, r in [(-1.0, 0.95, 0.28), (1.05, 0.85, 0.2), (1.0, -0.9, 0.26), (-0.95, -0.95, 0.18)]])),
+    'concussive': ('#2a8ac8', '#061a30', '#c8f4ff', lambda: (
+        coil(1.85, 0, 3.0, rgb('#d8f8ff'), 2.6, 0.11, y=0.0), ball(0, 0, 0.16, glow_mat('eye', rgb('#ffffff'), 3.0), y=-0.1))),
     'multishot': ('#3aa86a', '#0a2a16', '#a0ffc0', lambda: [
         weapon(HUNTER_ARROW, 2.6, -45 + d, at=(0.25 + dx, 0, -0.1 + dz), turn=10) for d, dx, dz in [(-22, -0.5, -0.25), (0, 0, 0), (22, 0.25, -0.55)]]),
     'sting': ('#6aa82a', '#142806', '#c0ff70', lambda: (
-        weapon(HUNTER_ARROW, 3.2, -45, at=(-0.2, 0, 0.2), turn=10),
-        [drop(x, z, k) for x, z, k in [(0.75, -0.5, 0.24), (1.1, -0.95, 0.18), (0.35, -1.1, 0.15)]], tint_drops('#58d020'))),
+        glyph('ab_sting', 2.8, solid('chitin', rgb('#b8822e'), 0.35)), drop(-0.95, 0.85, 0.2), tint_drops('#58d020'))),
     'mark': ('#d8a02a', '#3a2404', '#ffe090', lambda: reticle(1.05, rgb('#ffe8a0'))),
     'pet': ('#c8843a', '#2e1606', '#ffc890', lambda: paw(0, -0.05, 1.45, solid('pawpad', rgb('#4a2c1a'), 0.6))),
-    'trap': ('#6ad8f0', '#082838', '#c0f4ff', lambda: (
-        [crystal(x, z, l, 0.16, a, ice_mat()) for x, z, l, a in [(0, 0.0, 1.9, 90), (-0.55, -0.25, 1.3, 120), (0.55, -0.25, 1.4, 62), (-0.95, -0.55, 0.9, 145), (0.95, -0.55, 0.95, 35)]],
-        ring(1.25, -0.85, rgb('#d8f8ff'), 2.6))),
+    'trap': ('#6ad8f0', '#082838', '#c0f4ff', lambda: glyph('ab_trap', 2.8, ice_mat(), depth=0.22)),
     'pierce': ('#2a8ad8', '#08183a', '#90c8ff', lambda: (
         ring(0.75, 0.05, rgb('#c0e4ff'), 2.4, thick=0.08, flat=0.85, y=0.2), weapon(HUNTER_ARROW, 3.4, -60, turn=10),
         [streak(-2.2, -0.3, z, 0.08, rgb('#d8f0ff'), y=-0.2) for z in []])),
@@ -493,18 +525,17 @@ CLASS_MOVES = {
         [weapon(HUNTER_ARROW, 2.4, -90, at=(-0.3 + dx, 0, z), turn=10) for z, dx in [(0.6, 0.2), (0.0, -0.2), (-0.6, 0.2)]],
         [streak(2.1, 0.95 + dx, z, 0.1, rgb('#fff6c0')) for z, dx in [(0.6, 0.2), (0.0, -0.2), (-0.6, 0.2)]])),
     'killshot': ('#d83a3a', '#3a0808', '#ff8080', lambda: (
-        weapon(HUNTER_ARROW, 3.4, -40, turn=10), crescent(1.55, 0.36, -20, 150, (-0.1, 0.6, -0.15), rgb('#ff2a1a'), rgb('#ffe0c0')))),
+        crescent(1.75, 0.36, -20, 150, (-0.05, 0.8, -0.05), rgb('#ff2a1a'), rgb('#ffe0c0')), glyph('skull', 2.3, solid('bone', rgb('#e8dcc0'), 0.5)))),
     # The Mage: fire orange and red, frost icy blue, arcane violet
     'fireblast': ('#ff8a2a', '#3e1004', '#ffc070', lambda: (spikes(14, 0.5, 1.9, rgb('#ffd890'), at=(0, 1.0, 0), w=0.2), ball(0, 0, 0.75, fire_mat()))),
     'frostbolt': ('#7ad0ff', '#08204a', '#c0ecff', lambda: (
         comet(0.45, 0.35, 0.62, 40, 2.4, ice_mat()), [star(x, z, r, rgb('#e8f8ff')) for x, z, r in [(-0.9, 0.6, 0.18), (0.2, -1.0, 0.22), (1.1, -0.4, 0.14)]])),
-    'missiles': ('#c07aff', '#220840', '#e0b0ff', lambda: [
-        comet(x, z, r, 40, 1.0, solid('arc', rgb('#c070ff'), 0.2, 3.0)) for x, z, r in [(1.0, 1.0, 0.3), (0.05, 0.15, 0.27), (-0.9, -0.75, 0.24)]]),
+    'missiles': ('#c07aff', '#220840', '#e0b0ff', lambda: [  # three bolts fanned out from one point, each to its own mob (Steve)
+        comet(-0.95 + math.cos(math.radians(a)) * 1.95, -0.95 + math.sin(math.radians(a)) * 1.95, 0.27, a, 0.95, solid('arc', rgb('#9a40ff'), 0.2, 1.6))
+        for a in (8, 45, 82)]),
     'ignite': ('#ff5a1a', '#360802', '#ffa060', lambda: [
         flame(x, -1.2, h, w, lean, fire_mat()) for x, h, w, lean in [(0, 2.3, 0.55, -0.25), (-0.65, 1.5, 0.4, 0.3), (0.65, 1.7, 0.42, -0.4), (-1.1, 0.9, 0.28, 0.25), (1.05, 1.0, 0.3, -0.3)]]),
-    'weakness': ('#d070ff', '#240438', '#e8a0ff', lambda: (
-        ball(0, 0, 0.8, solid('void', rgb('#3a0a5a'), 0.2, 0.6)), ring(1.1, 0, rgb('#e0a0ff'), 2.6, thick=0.07, flat=0.35),
-        [crack_line(pts, y=-0.85) for pts in [[(-0.6, 0.5), (-0.2, 0.15), (0.05, 0.35), (0.35, -0.1), (0.6, -0.45)]]])),
+    'weakness': ('#d070ff', '#240438', '#e8a0ff', lambda: glyph('ab_weakness', 2.6, solid('arcsteel', rgb('#9a80c8'), 0.3, 0.15))),
     'wandspec': ('#b08aff', '#1a0a3a', '#d8c0ff', lambda: (
         wand(3.0, 35), [star(x, z, r, rgb('#f0e0ff')) for x, z, r in [(1.25, 1.35, 0.32), (0.5, 1.05, 0.16), (1.35, 0.55, 0.14)]])),
     'nova': ('#a8ecff', '#082a40', '#e0f8ff', lambda: (
@@ -516,17 +547,16 @@ CLASS_MOVES = {
     'pyroblast': ('#ff4a2a', '#400602', '#ffa060', lambda: comet(0.4, 0.35, 0.95, 40, 2.6, fire_mat(hot=4.0))),
     # The Rogue: her daggers
     'cheapshot': ('#f0c86a', '#3a2806', '#ffe8a0', lambda: (
-        weapon('aw_dagger', 2.6, 140, at=(0.3, 0, -0.2), turn=20),
-        [star(x, z, r, rgb('#fff0b0')) for x, z, r in [(-0.7, 0.95, 0.34), (0.1, 1.25, 0.24), (-1.2, 0.35, 0.22), (0.75, 1.0, 0.16)]])),
+        glyph('ab_cheapshot', 2.5, solid('fist', rgb('#d89a6a'), 0.55), at=(0.1, 0, -0.15)),
+        [star(x, z, r, rgb('#fff0b0')) for x, z, r in [(-0.95, 1.0, 0.34), (0.0, 1.3, 0.24), (-1.3, 0.3, 0.22), (0.9, 1.1, 0.18)]])),
     'sinister': ('#c8c8dc', '#1a1c28', '#ffffff', lambda: (
         weapon('aw_dagger', 2.9, -42, at=(0.15, 0, -0.1)), crescent(1.55, 0.36, -20, 150, (-0.15, 0.6, -0.2), rgb('#c0c8e0'), rgb('#ffffff')))),
     'bladeflurry': ('#e0e070', '#2a2a06', '#ffffa0', lambda: (
         weapon('aw_dagger', 2.6, -35, at=(-0.35, 0, 0)), weapon('aw_dagger', 2.6, 35, at=(0.35, 0, 0)),
         crescent(1.75, 0.3, 200, 330, (0, 0.6, 0.35), rgb('#f0f060'), rgb('#ffffe0'), sz=0.6),
         crescent(1.75, 0.3, 20, 150, (0, 0.6, -0.35), rgb('#f0f060'), rgb('#ffffe0'), sz=0.6))),
-    'garrote': ('#d83a3a', '#3a0606', '#ff7070', lambda: (
-        crescent(1.15, 0.2, 200, 520, (0, 0.2, 0.15), rgb('#a07040'), rgb('#ffe0b0'), sz=0.75, core=0.45),
-        [drop(x, z, k) for x, z, k in [(0.25, -0.85, 0.24), (-0.3, -1.2, 0.18), (0.65, -1.25, 0.15)]])),
+    'garrote': ('#8a1c24', '#200406', '#ff7070', lambda: (
+        glyph('ab_garrote', 2.6, solid('wound', rgb('#ff4a4a'), 0.25, 0.5)), [drop(x, z, k) for x, z, k in [(0.95, -1.05, 0.18), (-0.9, -1.15, 0.15)]])),
     'expose': ('#c88a4a', '#2a1404', '#ffc890', lambda: plate()),
     'riposte': ('#f0e0a0', '#2a2410', '#fff4c8', lambda: (
         spikes(10, 0.25, 0.9, rgb('#fff6d0'), at=(0, -0.1, 0.25), w=0.1),

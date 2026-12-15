@@ -24,8 +24,8 @@ stats. Everything is saved in the browser (`warrior-character`).
   three (below); Reset is free. **They're learnt in your city**: tap the **barracks** (the Warrior), the **archery
   range** (the Hunter) or the **Wizard's Sanctum** (the Mage: a pale mage tower with a spire in the city's roof colour and a glowing crystal, near the garrison (in place of a home, mill or smithy if no open ground is within 18 m of it), 19 m tall), from anywhere in the city, for the tree with Learn and Reset; they work straight away. With a point to spend
   the building **glows orange** (pulsing), an orange **+** marks it on the maps, and the flight master's list marks the city
-  "Talents". The Character screen (its Talents button, from level 2) only shows the tree, with "N points to spend at the
-  barracks in your city" (a red dot on the portrait means one is waiting).
+  "Talents". Talents aren't on the Character screen at all, and no red dot shows for a point to spend: the trainer's
+  orange glow is the only sign.
 - **The horse** (from **level 20**): run for **3 s** (moving, not fighting, not hurt) and
   you're instantly mounted: a horse under you, **60% faster**. You stay up standing still; fighting, any ability, or
   being hurt, puts you straight back on foot (and stopping before you're up starts
@@ -62,7 +62,9 @@ difficulty and the band ("Mobs level 8–12", coloured by how its middle compare
 the band's bottom up to five above it.
 
 ## A run
-- The home screen: **Play**, **Select character** and **Settings** (the Character screen is in the pause menu).
+- The home screen: **Enter world**, **Select character** and **Settings** (the Character screen is in the pause menu).
+  Enter world carries on the run left with **Save and quit** (pause menu), just where you were; with none, a new run
+  from your town. Save and quit keeps the run (nothing ends) and goes home; a reload there stays home.
 - You start in **your town**, by its flight master just inside the south gate, at full health, with your level, talents
   and gear; its name comes up. The town is kept from run to run; **New town**, under a divider at the foot of the
   flight master's list, asks "You will leave [the town] forever. Continue?" and, on Continue, lays out a new one and
@@ -313,7 +315,7 @@ the band's bottom up to five above it.
   tavern's door (a short fade while it comes in). **No cooldown.** Moving, attacking, an ability, tapping an
   enemy stops it ("Interrupted"); each hit you take sets it back 1 s. It takes you off the horse and
   turns auto attack off. A cast bar shows over his head.
-- **The run goes on** until you fall or quit (pause → Leave town); either way a summary shows the quests completed, time,
+- **The run goes on** until you fall or quit (pause → Leave town; Save and quit only steps out); either way a summary shows the quests completed, time,
   enemies defeated (and of each type), XP gained and the greens found.
 - **Greens:** a cleared camp drops one **20%** of the time up to level 10, **15%** after (`LOOT.campChance`) (camps no longer count towards anything else). It flies up out of the camp in an arc, trailing green light
   across the sky, and lands up to 2.5 m away under a tall green beam; walk within **2.6 m** to pick it up.
@@ -483,7 +485,7 @@ the band's bottom up to five above it.
   **pace about their spot**, as in WoW: a slow walk (1.1 m/s) to a point 2.5–7 m from home (so a walk crosses the camp), a pause of 2.5–7.5 s,
   and again (a boss waits still in his lair). They notice you
   within **8.5 m**, and once one notices you (or is hit) the whole camp comes. **Gentle wild animals** (foxes, stags,
-  tallgrass striders, Moonwood's faerie dragons, the red canyons' Rimrock Giants, the jungle's plant-eating dinosaurs and the pirate cove's crabs: `PASSIVE` in `src/engine/tuning.ts`) never notice you (their name shows yellow on the target frame, as WoW's neutral mobs; hostile ones show red): they leave you be until you hit one of their camp,
+  tallgrass striders, Moonwood's faerie dragons, the red canyons' Rimrock Giants, the jungle's plant-eating dinosaurs and the pirate cove's crabs: `PASSIVE` in `src/engine/tuning.ts`) never notice you (their name shows yellow on the target frame, as WoW's neutral mobs; a hostile one's name takes its level's colour, as the level does: white within 2 levels of you, green below, red above, grey far below): they leave you be until you hit one of their camp,
   then the whole camp comes; wolves, bulls and the rest come for you unprovoked (and bring any stags in with them). Chase them more than **22 m** from their
   camp and they give up, walk home and heal. An untouched camp goes back to sleep when you're **64 m** away. A cleared
   camp comes back **45 s** later, once you're 52 m away (out of sight).
@@ -1093,8 +1095,8 @@ Champion's gold) and its cloth too (drab, green, red, royal blue, crimson, white
 (shoulders, gloves) and the legs at the knee (leggings, boots), so every piece shows on its own; an empty slot shows
 his own steel. He holds the weapons of the style in use (sword and shield: main hand and shield; two-handed; dual
 wield: a blade in each hand), a model for each class and weapon type, tinted to the class's metal
-(`src/ui/gearLook.ts`): from the KayKit packs and Quaternius's Medieval Weapons (2026-12-15), most classes with two
-models for each kind (swords, axes, maces, polearms, daggers, bows, shields), each item one or the other (by its id),
+(`src/ui/gearLook.ts`): from the KayKit packs (Adventurers 2.0's coloured shields and bow too) and Quaternius's Medieval Weapons (2026-12-15),
+most classes with two or three models for each kind (swords, axes, maces, polearms, daggers, bows, shields), each item one or the other (by its id),
 so a tier's finds don't all look alike: plain steel and wood early on, a big sword, a claymore, a double axe, a scythe
 and an evil red bow in the dark Reinforced class, a golden sword, bow and celtic shield in Champion's. In the run and on the paper doll.
 

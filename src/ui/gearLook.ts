@@ -136,7 +136,7 @@ function prepare(f: Figure): Dressing {
  *  Recruit's, blued for Knight's, dark for Reinforced, gold for Champion's). */
 const METAL = [0xcab8a2, 0xc4c8cc, 0xffffff, 0xd2deff, 0x80848e, 0xffe2a0];
 /** The models for each class (Recruit's … Champion's) of each kind of weapon, and their scales (two-handed versions of
- *  one-handed models are drawn bigger): from KayKit's packs (`aw_`, `fw_`, `sk_`) and Quaternius's Medieval Weapons
+ *  one-handed models are drawn bigger): from KayKit's packs (`aw_`: Adventurers 1.0 and 2.0, `fw_`, `sk_`) and Quaternius's Medieval Weapons
  *  (`qw_`). Where a class has more than one, each item is one of them (by its id), so a tier's finds don't all look alike. */
 type Look = [string, number];
 type Looks = Look[][];
@@ -149,7 +149,7 @@ const ONE: Partial<Record<WeaponType, Looks>> = {
 };
 /** The Archer's ranged weapons, held when she shoots. */
 const RANGED: Partial<Record<WeaponType, Looks>> = {
-  bow: [[['qw_bow_wooden2', 1]], [['fw_bow_a', 1], ['qw_bow_wooden', 1]], [['fw_bow_b', 1], ['qw_bow_wooden', 1]], [['fw_bow_a', 1], ['qw_bow_wooden2', 1]], [['fw_bow_b', 1], ['qw_bow_evil', 1]], [['qw_bow_golden', 1], ['qw_bow_evil', 1]]],
+  bow: [[['qw_bow_wooden2', 1], ['kb_bow', 1]], [['fw_bow_a', 1], ['qw_bow_wooden', 1]], [['fw_bow_b', 1], ['qw_bow_wooden', 1], ['kb_bow', 1]], [['fw_bow_a', 1], ['qw_bow_wooden2', 1]], [['fw_bow_b', 1], ['qw_bow_evil', 1]], [['qw_bow_golden', 1], ['qw_bow_evil', 1]]],
   crossbow: [[['aw_crossbow_1h', 1]], [['aw_crossbow_1h', 1]], [['aw_crossbow_2h', 1]], [['sk_crossbow', 1]], [['aw_crossbow_2h', 1]], [['aw_crossbow_2h', 1]]],
 };
 /** Bows' and crossbows' wood, by class. */
@@ -160,7 +160,7 @@ const TWO: Partial<Record<WeaponType, Looks>> = {
   mace: [[['fw_hammer_a', 1.45]], [['fw_hammer_a', 1.45], ['qw_hammer_small', 1.3]], [['fw_hammer_b', 1.45], ['qw_hammer_double', 1]], [['fw_hammer_b', 1.45], ['qw_hammer_double', 1]], [['fw_hammer_c', 1.45], ['qw_hammer_double', 1.1]], [['fw_hammer_c', 1.45], ['qw_hammer_double', 1.15]]],
   spear: [[['fw_spear', 1]], [['fw_spear', 1], ['qw_spear', 0.9]], [['fw_halberd', 1], ['qw_spear', 1]], [['fw_spear', 1], ['qw_scythe', 1]], [['fw_halberd', 1], ['qw_scythe', 1]], [['fw_halberd', 1], ['qw_spear', 1.05]]],
 };
-const SHIELDS: Looks = [[['aw_shield_round', 1], ['qw_shield_round', 1]], [['aw_shield_square', 1], ['qw_shield_round_2', 1]], [['fw_shield_a', 1], ['qw_shield_heater', 1]], [['aw_shield_badge', 1], ['qw_shield_heater_2', 1]], [['aw_shield_spikes', 1], ['qw_shield_heater', 1]], [['fw_shield_c', 1], ['qw_shield_celtic_golden', 1]]];
+const SHIELDS: Looks = [[['aw_shield_round', 1], ['qw_shield_round', 1], ['aw_shield_round_barbarian', 1]], [['aw_shield_square', 1], ['qw_shield_round_2', 1], ['aw_shield_round_color', 1]], [['fw_shield_a', 1], ['qw_shield_heater', 1], ['aw_shield_square_color', 1]], [['aw_shield_badge', 1], ['qw_shield_heater_2', 1], ['aw_shield_badge_color', 1]], [['aw_shield_spikes', 1], ['qw_shield_heater', 1]], [['fw_shield_c', 1], ['qw_shield_celtic_golden', 1], ['aw_shield_spikes_color', 1]]];
 /** Weapons and shields grow with their class: modest early on, full size only at the end (Reinforced, Champion's), and
  *  a rare (blue) one of those bigger still: the super-sized look is kept for the end game's rare items. */
 const GROWTH = [0.82, 0.85, 0.9, 0.95, 1, 1];
