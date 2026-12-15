@@ -431,3 +431,4 @@ Charge and Overpower are WoW's ability names; rename them if this follows the he
 | 2026-12-15 | Stealth **kept** after all (Steve, on hearing it's a passive with no button or timer: "If so keep it"). |
 | 2026-12-15 | Banshees: one form (Steve: "No just 1 variant. They should melee"): the **Mournveil Banshee** (the Wailer renamed: blue mane, white-lavender gown, a two-claw rake) is the only banshee in the game; the Shrieker (caster) is out of the camps, quests and models, its csv row back to an extra |
 | 2026-12-15 | The **Reefclaw Pincher** made smaller (Steve: "The pincher variant should be smaller"): drawn 1.5 m (was 2.0), about chest-high to the warrior, hit radius 0.55; the Shellback stays 2.35 m |
+| 2026-12-15 | Mountain giants passive and solitary (Steve: "these should be passive and only be in a pack solo"): the Rimrock Giant is in `PASSIVE` (a yellow name; it leaves you be until struck) and every canyon camp of giants holds one. |
