@@ -46,9 +46,9 @@ export interface Player {
   hearthT: number; // > 0: casting the Hearthstone, seconds left (moving or using anything stops it; a hit sets it back)
 }
 
-/** A quest giver in town: the quest they offer (!), or the one you've taken from them (a grey ? till it's done, then a
- *  gold ? to hand it in). */
-export interface Giver { quest: QuestId; have: number; status: 'offer' | 'taken' | 'done'; at?: number; where: ZoneKind } // (at: which of the town's giver spots they stand at; a quest handed in, the next comes from a spot picked afresh. where: the zone it sends you to, whose mobs count)
+/** A quest giver in the quest zone's settlement: the quest they offer (!), the one you've taken from them (a grey ? till
+ *  it's done, then a gold ? to hand it in), or nothing more once it's handed in ('turned'). */
+export interface Giver { quest: QuestId; have: number; status: 'offer' | 'taken' | 'done' | 'turned'; at?: number; where: ZoneKind } // (at: which of the settlement's giver spots they stand at. where: the zone it's in, whose mobs count: the quest zone)
 
 export type EnemyState = 'lying' | 'spawn' | 'idle' | 'home' | 'chase' | 'windup' | 'strike' | 'recover' | 'hurt' | 'stunned' | 'staggered' | 'dead';
 
@@ -87,7 +87,9 @@ export interface State {
   cls: ClassId; // the class: the Knight, the Archer (Auto Shot from range) or the Mage (Shoot from range, the Archer's twin)
   trap?: Vec | null; // the Archer's Frost Trap, set and waiting
   killsBy: Partial<Record<EnemyType, number>>; // this run's kills by type
-  givers: Giver[]; // the town's three quest givers and their quests (how many of its items or kills you have)
+  givers: Giver[]; // the quest zone's three quest givers and their quests (how many of its items or kills you have)
+  questZone: ZoneKind; // where the quests are just now (the flight master says): its settlement's givers have them. All three handed in, the quests move to another zone
+  hearthSeed: number; // the Hearthstone's home: the last flight master flown to (that zone's world seed; the city's if it was the city)
   quests: number; // quests handed in this run
   recent: Recent; // the zones flown to and quests taken lately (kept with the character): offers lean away from them
   boss: number | null; // the Chieftain's id while he's up (a Chieftain quest's kills are done)
@@ -108,7 +110,7 @@ export interface Input {
   swap?: boolean; // the style button pressed this tick: on to the next fighting style you have the weapons for
   target?: number | null; // an enemy tapped this tick: it becomes your target and auto attack turns on at it
   talk?: number | null; // a quest giver spoken to (their index): take their quest, or hand it in
-  hearth?: boolean; // the Hearthstone used this tick: back to town after its cast
+  hearth?: boolean; // the Hearthstone used this tick: back to the last flight master flown to, after its cast
   fly?: ZoneKind | null; // a zone picked from the flight master's list (standing by him): off you fly
   newTown?: boolean; // "New town" on the flight master's list (standing by him): your town left for good, a new one laid out and flown to
 }
@@ -137,10 +139,11 @@ export type GameEvent =
   | { type: 'thunderclap'; pos: Vec; radius: number }
   | { type: 'questItem'; id: QuestId; pos: Vec; have: number; need: number } // one of a collect quest's items from a kill
   | { type: 'questReady'; id: QuestId } // a quest's done: hand it in to its giver
-  | { type: 'questDone'; id: QuestId; xp: number; giver: number } // a quest handed in (its XP, and its reward flies out)
+  | { type: 'questDone'; id: QuestId; xp: number; giver: number; where?: ZoneKind } // a quest handed in (its XP, and its reward flies out)
   | { type: 'questAccept'; id: QuestId; giver: number } // a quest taken from a giver
   | { type: 'hearth'; on: boolean } // the Hearthstone's cast begun (on) or stopped short
-  | { type: 'hearthed'; from: Vec; to: Vec } // its cast done: back in town
+  | { type: 'hearthed'; from: Vec; to: Vec } // its cast done: back by the last flight master flown to (the tavern's door in the city)
+  | { type: 'questsMoved'; to: ZoneKind } // the quest zone's three handed in: three new quests in another zone (ask the flight master)
   | { type: 'flew'; to: ZoneKind; name: string } // flown (or hearthed) to another zone: the view lays it out afresh
   | { type: 'awaken'; id: number } // a skeleton lying on the crypt floor starts to get up
   | { type: 'noRage'; id: AbilityId } // an ability pressed without enough rage (or nothing in reach)

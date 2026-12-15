@@ -110,7 +110,7 @@ export function track(events: GameEvent[], s: State) {
       case 'campCleared': st.campsCleared++; break;
       case 'questDone': {
         st.quests++;
-        const where = s.givers[e.giver]?.where;
+        const where = e.where ?? s.givers[e.giver]?.where;
         if (where) st.questZones[where] = (st.questZones[where] ?? 0) + 1;
         break;
       }

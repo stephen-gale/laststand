@@ -49,13 +49,20 @@ with sync_playwright() as p:
     pg.click('#scredits'); pg.wait_for_timeout(450); pg.screenshot(path='shots/credits.png'); pg.click('#back'); pg.click('#back')
     pg.click('#go'); pg.wait_for_timeout(60); pg.screenshot(path='shots/loading.png')
     pg.wait_for_timeout(2500); pg.screenshot(path='shots/start.png')
-    # The quest givers: a giver's card, then the quest log once it's taken.
+    # In the city: the barracks glowing orange (a talent point to spend), its talents tapped open.
+    b = pg.evaluate("__zone().town.pieces.find(p => p.kind.startsWith('t_barracks_'))")
+    pg.evaluate(f"__tp({b['x']}, {b['z'] + 14})"); pg.wait_for_timeout(1500); pg.screenshot(path='shots/barracks-glow.png')
+    bp = pg.evaluate(f"(() => {{ const p = new __THREE.Vector3({b['x']}, 2, {b['z']}).project(__view.camera); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight]; }})()")
+    pg.mouse.click(bp[0], bp[1]); pg.wait_for_timeout(600); pg.screenshot(path='shots/barracks-talents.png'); pg.click('#back'); pg.wait_for_timeout(300)
+    # The flight master's list (the quest zone first), then off to it.
+    pg.evaluate("__fly(__game().questZone)"); pg.wait_for_timeout(4500)
+    # The quest givers in its settlement: a giver's card, then the quest log once it's taken.
     g0 = pg.evaluate("__zone().town.givers[0]")
     pg.evaluate(f"__tp({g0['x']}, {g0['z'] + 4})"); pg.wait_for_timeout(1500); pg.screenshot(path='shots/givers.png')
     gp = pg.evaluate(f"(() => {{ const p = new __THREE.Vector3({g0['x']}, 0.9, {g0['z']}).project(__view.camera); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight]; }})()")
     pg.mouse.click(gp[0], gp[1]); pg.wait_for_timeout(450); pg.screenshot(path='shots/quest-card.png')
     pg.click('#questcard .ok'); pg.wait_for_timeout(600); pg.screenshot(path='shots/quest-log.png')
-    pg.evaluate("__fly('forest')"); pg.wait_for_timeout(4500); pg.screenshot(path='shots/forest-landing.png') # (out of town: by flight)
+    pg.evaluate("__tp(__zone().flight.land.x, __zone().flight.land.z)"); pg.wait_for_timeout(1500); pg.screenshot(path='shots/forest-landing.png') # (the settlement you land in)
     pg.wait_for_timeout(2500)
     pg.screenshot(path='shots/room.png')
     # Walk up and fight: Attack starts auto attack (level 9: Heroic Strike, Charge, Cleave and Rend known).

@@ -20,10 +20,12 @@ stats. Everything is saved in the browser (`warrior-character`).
 - **Level power:** with that Strength, your damage grows **×1.5 every six levels** (the same as enemies' health over six levels), and the mobs' levels follow yours (the difficulty, below), so a fight
   takes about the same number of hits at every level. A camp mob takes about **sixteen swings' worth** there (enemy health is doubled for the WoW-style fight:
   fewer with abilities).
-- **Talents** (on the Character screen, under the inventory; the button appears at level 2): **one point per level up**, the first at level 2 (29 at level 30), spent in a tree of six rows of
-  three (below); Reset is free.
-  Talents are on the home screen and in the **pause menu**, so a point can be spent mid-run and works straight away
-  (a gold dot on the pause button means one is waiting).
+- **Talents**: **one point per level up**, the first at level 2 (29 at level 30), spent in a tree of six rows of
+  three (below); Reset is free. **They're learnt in your city**: tap the **barracks** (the Knight), the **archery
+  range** (the Archer) or the **mage tower** (the Mage: the watchtower on the north wall nearest the garrison), from anywhere in the city, for the tree with Learn and Reset; they work straight away. With a point to spend
+  the building **glows orange** (pulsing), an orange **+** marks it on the maps, and the flight master's list marks the city
+  "Talents". The Character screen (its Talents button, from level 2) only shows the tree, with "N points to spend at the
+  barracks in your city" (a red dot on the portrait means one is waiting).
 - **The horse** (from **level 20**): run for **3 s** (moving, not fighting, not hurt) and
   you're instantly mounted: a horse under you, **60% faster**. You stay up standing still; fighting, any ability, or
   being hurt, puts you straight back on foot (and stopping before you're up starts
@@ -65,25 +67,27 @@ the band's bottom up to five above it.
   and gear; its name comes up. The town is kept from run to run; **New town**, under a divider at the foot of the
   flight master's list, asks "You will leave [the town] forever. Continue?" and, on Continue, lays out a new one and
   flies you there (your quests carry on), kept from then on. Its gates are shut: the flight master flies you out to the zones.
-- **Quest givers**, as in WoW: **three townsfolk** about the town's square each offer a quest, a gold **!** over their
+- **The quest loop** (Steve, 2026-12-15): the quests are in **one zone at a time** (`State.questZone`), and **the
+  flight master tells you which**: on his list it comes first, edged and lit gold, "Quests" under it. Fly there and
+  **three quest givers** about its **settlement's** square each offer a quest of that zone, a gold **!** over their
   head (and on the maps). **Tap one** within **5 m** to see their quest (its name, what it asks, its reward): **Accept**
   takes it (its name and what it asks show in a banner); further off, "You are too far away!" in red. All three can be on at once, and **every quest taken counts each kill** that it wants (two on goblins both go up). A taken quest's
   giver has a grey **?**; once it's done (a banner: "Objectives complete") a gold **?**: go back and tap them to
-  **Complete Quest** for its XP and reward. The next quest then comes from **someone else**: one of six spots about
-  the square where givers stand, picked at random from those no one's giving quests at (the others are just townsfolk
-  till then). Hand them in one at a time or all together.
-  Below level 6 a quest asks half as many, rounded up. Each is picked at random from those some zone has enough of the
-  right mobs for (at least 0.9 × need ÷ chance across its camps; cleared camps come back), never one another giver has
-  or the one just handed in. **Each quest names its zone** (one of those with enough; a boss's is his own
-  ground). **Offers lean towards the fresh** (`FRESH` in `tuning.ts`): the character remembers the last 5 zones flown
-  to and the last 8 quests taken (kept between runs), and the draw is weighted, never a round: a zone or quest not among
-  them weighs 1, one `rank` places back 1 − (1 − floor) × 0.6^rank (floor 0.15 for zones, 0.1 for quests), so the last
-  zone flown to is about a seventh as likely, the one before about half, and so on. A quest weighs its own freshness
-  times its zones' average; then its zone is drawn by theirs. shown by its kind on its card and its banner ("Collect 5 wolf pelts · Wild Plains"; the made-up names mean nothing till you've been, so the flight master's list leads with the kind too, the name under it): **only kills in that zone count**
-  for it. The first giver's quest of a run is always in Gloomwood, near at hand. Away from a quest's zone, the maps and
-  the arrow lead to the flight master (and from another zone, to him for the town when a quest is done). A boss quest is
-  a quest like any other (every zone has its boss's lair), though the first three never are, and only one giver at a
-  time offers one:
+  **Complete Quest** for its XP and reward; then they've nothing more. Hand them in one at a time or all together.
+  **All three handed in, the quests move**: a new zone is picked (never the one just done) with three new quests, a banner
+  "New quests · [zone] · ask the flight master", and the maps and arrow lead to the flight master.
+  Below level 6 a quest asks half as many, rounded up. A zone is picked from those with at least three quests it has
+  enough of the right mobs for (at least 0.9 × need ÷ chance across its camps, judged from a layout of it from the town's
+  seed; cleared camps come back) or whose boss it is (bosses set aside, `off`, aren't offered); then its three quests, all
+  different, at most one boss, and none in a run's first three. **Offers lean towards the fresh** (`FRESH` in
+  `tuning.ts`): the character remembers the last 5 zones flown to and the last 8 quests taken (kept between runs), and
+  each draw is weighted, never a round: a zone or quest not among them weighs 1, one `rank` places back
+  1 − (1 − floor) × 0.6^rank (floor 0.15 for zones, 0.1 for quests), so the last zone flown to is about a seventh as
+  likely, the one before about half, and so on. A new character, never flown anywhere, gets its first three in
+  Gloomwood, near at hand. A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · Wild Plains"; the
+  made-up names mean nothing till you've been, so the flight master's list leads with the kind too, the name under it):
+  **only kills in that zone count** for it. Out of the quest zone, the maps and the arrow lead to the flight master. A
+  boss quest is a quest like any other (every zone has its boss's lair):
 
   | Quest | Kind | Asks | From | Chance a kill | XP |
   |---|---|---|---|---|---|
@@ -301,8 +305,10 @@ the band's bottom up to five above it.
   landing out of your reach so you see it fall, its colour showing what it is: a **blue
   10%** of the time, else a green (two-handed weapons only drop from level 10, when you can use them). Walk over it to pick it up, or it comes to you by itself 1.6 s after it lands, so
   it's never left behind.
-- **The Hearthstone** (a round button bottom left, shown anywhere but your city, a settlement included): a **5 s** cast, then you're back in town by
-  the tavern's door (a short fade while the town comes in). **No cooldown.** Moving, attacking, an ability, tapping an
+- **The Hearthstone** (a round button bottom left, hidden only inside the walls it would bring you back to): a **5 s**
+  cast, then you're back by **the last flight master you flew to** (`State.hearthSeed`): out in the wild, the quest
+  zone's settlement, the same layout of that zone you left even if you've flown on since; if it was the city, by the
+  tavern's door (a short fade while it comes in). **No cooldown.** Moving, attacking, an ability, tapping an
   enemy stops it ("Interrupted"); each hit you take sets it back 1 s. It takes you off the horse and
   turns auto attack off. A cast bar shows over his head.
 - **The run goes on** until you fall or quit (pause → Leave town); either way a summary shows the quests completed, time,
@@ -334,10 +340,10 @@ the band's bottom up to five above it.
   have enough of a quest's mobs is judged from a layout of each from the town's seed (camps only, no scenery).
 - **The flight master**: one in your city, where you start (a gold **wing** over his head, a flag of the town's
   colour behind him; the wing on the maps too), and one in each wild zone's **settlement**, where you land. **Tap him** within 5 m: a list of
-  the city (with its name) and every zone out in the wild but the one you're in (by kind), two buttons to a row, centred, so all fit; those a taken quest needs (or the city, with a
-  quest to hand in) come first, edged and lit gold, "Quest" (or "Hand in") under their name. Pick one: a short fade while it's laid out, and you land beside its flight master, its camps asleep. Loot lying
+  the city (with its name) and every zone out in the wild but the one you're in (by kind), two buttons to a row, centred, so all fit; the quest zone (and the city, with a
+  talent point to spend) come first, edged and lit gold, "Quests" (or "Talents") under their name. Pick one: a short fade while it's laid out, and you land beside its flight master, its camps asleep. Loot lying
   about comes with you; whatever was fighting you, and a boss, stay behind. Each zone's shrines are fresh each visit.
-- **The Hearthstone** from another zone brings you home to the town (the zone changes, then the tavern's door).
+- **The Hearthstone** brings you back to the last flight master flown to (the zone changes if you've flown on since).
 - **Place names**, new with each layout: each zone, and each separate stretch of the forest, gets a name from its kind's list
   (`src/engine/names.ts`: 20 for the forest, 12 for each biome; the town has its own 24), shuffled, never the same name
   twice in a run. Gloomwood's name is its first stretch's. Walking into somewhere new (a few steps in), or landing in a
@@ -355,7 +361,8 @@ the band's bottom up to five above it.
   `settlement`), laid out afresh with the zone: walls **32 × 24 m** (the first town's size; a tower at each corner, the
   south wall low) with its gates **open**, a well, two homes by the gate, a tavern or blacksmith, a church, lumber mill,
   windmill or blacksmith, and two more homes (as many as fit); two guards inside the first gate, folk at doors and by the
-  well, one or two walking; the **flight master** inside, near the first gate. No quest givers (they're in your city).
+  well, one or two walking; the **flight master** inside, near the first gate; **three quest givers** about its middle,
+  at least 4 m apart (the quests, when the quests are in this zone; otherwise just townsfolk). The city has none.
   One of its north corner towers is a watchtower. A name of its own (one of 22, never a city's), and its own roof colour. No camp within 26 m of its middle or 14 m of
   its walls; the peaks' lava, the cove's sea and the swamp's water keep clear of it too.
   - **In Gloomwood**, in the first chunk, against the north side of the forest's south edge: a gate toward each of its
