@@ -586,7 +586,7 @@ the band's bottom up to five above it.
   tentacles reach up and stay put and the naga stand guard (tidewardens with tridents, and from the start a tidecaller
   or two among them hurling seawater from range). Its boss
   is Captain Redbrine. Its music is the desert's for now.
-- **The red canyons** (`savanna` in the code; open ground; after WoW's Stonetalon Mountains and the Barrens' rocky
+- **The red canyons** (`canyons` in the code, `savanna` till 2026-12-15; open ground; after WoW's Stonetalon Mountains and the Barrens' rocky
   edges; the rugged one of the two, the wild plains the grassy one): red-brown dirt under a hot, low sun and a dusty
   red haze. **Mesas, ridges and crags** of red sandstone stand all over it (`sv_*` scenery: the KayKit rocks and the Pirate
   Kit's sea cliffs, simplified by `scripts/canyon-cliffs.mjs`, drawn in the canyons' reds), broad and narrow, with **canyons** winding between them, a little thinner by the flight point in

@@ -721,7 +721,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // Captain Redbrine (the pirate cove's boss): quick on his feet, a wide cutlass sweep.
   redgale: { hp: 1300, radius: 0.9, speed: 3.1, windup: 1.1, active: 0.12, recover: 0.7, cooldown: 1.3, reach: 2.7, damage: 27, arc: 2.2, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: 'Sword', clipFrom: 0.05, clipImpact: 0.42, clipTo: 0.85 },
   wyrm: { hp: 1550, radius: 1.5, speed: 2.4, windup: 1.6, active: 0.12, recover: 1.1, cooldown: 1.8, reach: 4.2, damage: 36, arc: 2.4, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  // The Storm Matriarch (the savanna's boss): the harpies' queen, the stormcaller grown huge; she keeps her distance
+  // The Storm Matriarch (the red canyons' boss): the harpies' queen, the stormcaller grown huge; she keeps her distance
   // and hurls lightning, two harpy raiders rising with her.
   matriarch: { hp: 1150, radius: 0.85, speed: 3.2, windup: 1.0, active: 0.05, recover: 0.6, cooldown: 1.3, reach: 1.6, damage: 24, arc: 1, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'lightning', speed: 11, range: 9 } },
   // The Night Warden (Moonwood's boss): the sentinels' captain, a sentinel grown huge with a great crescent glaive;
@@ -760,12 +760,12 @@ export const ENEMY_NAMES: Record<EnemyType, string> = {
 
 /** Where you stand when a boss quest's last kill falls decides who rises: each kind of ground has its own boss, and two
  *  of its toughest as his escort (the forest's Chieftain his old guards). */
-export type Ground = 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'savanna' | 'moonwood';
+export type Ground = 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood';
 export const BOSSES: Record<Ground, { boss: EnemyType; escort: EnemyType }> = {
   forest: { boss: 'chieftain', escort: 'guard' }, cave: { boss: 'sporeking', escort: 'spider' }, crypt: { boss: 'lich', escort: 'brute' },
   swamp: { boss: 'bogtyrant', escort: 'murloc' }, desert: { boss: 'sandreaver', escort: 'sandtroll' }, snow: { boss: 'rimefiend', escort: 'bear' },
   peaks: { boss: 'wyrm', escort: 'drake' }, haunted: { boss: 'hag', escort: 'zombie' }, plains: { boss: 'thunderhoof', escort: 'centaur' }, jungle: { boss: 'witchdoctor', escort: 'troll' },
-  cove: { boss: 'redgale', escort: 'naga' }, savanna: { boss: 'matriarch', escort: 'harpy' }, moonwood: { boss: 'nightwarden', escort: 'nightelf' },
+  cove: { boss: 'redgale', escort: 'naga' }, canyons: { boss: 'matriarch', escort: 'harpy' }, moonwood: { boss: 'nightwarden', escort: 'nightelf' },
 };
 export const isBoss = (t: EnemyType) => Object.values(BOSSES).some(b => b.boss === t);
 

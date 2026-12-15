@@ -1095,7 +1095,7 @@ describe('zones', () => {
       cave: ['goblin', 'hobgoblin', 'goblincaster', 'rat', 'spider', 'bat', 'nightwing', 'spikeooze', 'mushnub', 'mushbrute', 'kobold', 'rockcaller', 'rockelemental'], swamp: ['wasp', 'snake', 'serpent', 'frog', 'ooze', 'tarooze', 'mirefin', 'murloc', 'tideseer', 'crocolisk'], desert: ['airelemental', 'scorpid', 'silithid', 'silithidreaver', 'silithidwasp', 'bandit', 'prickling', 'thornhulk', 'raptor', 'sandtroll', 'sandtrollhexer', 'vulture', 'roc'],
       snow: ['snowling', 'raider', 'yeti', 'gnome', 'sparkwright', 'radguard', 'bear'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder'], haunted: ['worg', 'worgen', 'worgencaster', 'banshee', 'gravewarden', 'plaguebrewer', 'deathstalker', 'ghost', 'wraith', 'witch', 'bat', 'zombie', 'ghoul', 'minion', 'archer', 'skelmage', 'brute'], plains: ['thunderlizard', 'lion', 'lioness', 'harvestgolem', 'harvestwatcher', 'gryphon', 'boar', 'strider', 'bull', 'fox', 'stag', 'centaur', 'centaurcaster', 'centaurbrute'],
       jungle: ['pterrordax', 'tiger', 'tribal', 'birb', 'armabee', 'monkroose', 'velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus', 'troll', 'trollaxe', 'trollhexer', 'panther'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul', 'ghost', 'wraith'],
-      cove: ['crab', 'corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster', 'waterelemental', 'turtle', 'makrura', 'makrurabrute'], savanna: ['chimaera', 'giant', 'chimaera', 'kodo', 'chimaera', 'basilisk', 'windserpent', 'skycoil', 'raptor', 'harpy', 'harpycaster', 'quilboar', 'earthcaller', 'tauren', 'taurencaster', 'canyonwolf'], moonwood: ['apparition', 'faerie', 'owl', 'dryad', 'dryadthorn', 'hippogryph', 'nightelf', 'nightelfdruid', 'spiderlurker', 'furbolg', 'furbolgshaman', 'satyr', 'satyrcaster', 'satyrrogue', 'moonkin', 'moonkincaster', 'stag', 'fox', 'wolf'] };
+      cove: ['crab', 'corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster', 'waterelemental', 'turtle', 'makrura', 'makrurabrute'], canyons: ['chimaera', 'giant', 'chimaera', 'kodo', 'chimaera', 'basilisk', 'windserpent', 'skycoil', 'raptor', 'harpy', 'harpycaster', 'quilboar', 'earthcaller', 'tauren', 'taurencaster', 'canyonwolf'], moonwood: ['apparition', 'faerie', 'owl', 'dryad', 'dryadthorn', 'hippogryph', 'nightelf', 'nightelfdruid', 'spiderlurker', 'furbolg', 'furbolgshaman', 'satyr', 'satyrcaster', 'satyrrogue', 'moonkin', 'moonkincaster', 'stag', 'fox', 'wolf'] };
     for (const seed of [7, 101]) {
       for (const k of ZONES.slice(1)) {
         const z = zone(zoneSeed(seed, k)), c = z.dungeons[0];
@@ -1129,7 +1129,7 @@ describe('zones', () => {
           expect(naga.length).toBeGreaterThan(5); expect(naga.filter(x => c.water.has(key(x))).length).toBeGreaterThan(naga.length * 0.3);
           for (const b of c.built) expect(c.open.has(b)).toBe(false);
         }
-        if (k === 'savanna') {
+        if (k === 'canyons') {
           // Mesas and crags of red rock all over, canyons between them, a little thinner by the flight point in the south.
           const inside = (c.box.cx1 - c.box.cx0 + 1) * (c.box.cz1 - c.box.cz0 + 1), mid = (c.box.cz0 + c.box.cz1) / 2;
           let shutN = 0, shutS = 0;
@@ -1213,11 +1213,11 @@ describe('zones', () => {
   }, 30000);
 
   it('a quest names its zone: only kills there count, and away from it the guide leads to the flight master', () => {
-    const s = take(arena(['canyonwolf', 0, -1.2]), 'dustpelts', 0, 'savanna');
+    const s = take(arena(['canyonwolf', 0, -1.2]), 'dustpelts', 0, 'canyons');
     expect(objectives(s)).toEqual([zone(s.worldSeed).flight.at]);
     s.enemies[0].hp = 1;
     expect(run(s, secs(5), { strike: true }).s.givers[0].have).toBe(0); // (a canyon wolf in the forest doesn't count)
-    const r = flyTo(take(newGame(1, 7), 'dustpelts', 0, 'savanna'), 'savanna'), z = zone(r.s.worldSeed);
+    const r = flyTo(take(newGame(1, 7), 'dustpelts', 0, 'canyons'), 'canyons'), z = zone(r.s.worldSeed);
     expect(objectives(r.s).length).toBeGreaterThan(1); // (the canyons' wolf packs: fewer as more kinds share the canyons)
     for (const o of objectives(r.s)) expect(z.camps.some(c => c.x === o.x && c.z === o.z && c.enemies.includes('canyonwolf')) || r.s.enemies.some(e => e.type === 'canyonwolf' && e.pos.x === o.x && e.pos.z === o.z)).toBe(true); // (a pack by the landing may already be up and about)
     // Done there: back to its giver, in the canyons' settlement.
