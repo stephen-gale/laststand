@@ -7,9 +7,14 @@ other) is `docs/sound-libraries.tsv`; this page is the curated part.
 
 ## Where sounds come from
 
-- **In the game now** (`public/sounds/`, `scripts/build-sounds.py`, `public/sounds/CREDITS.md`): CC0 recordings from
-  Kenney and OpenGameArt (the zuujis-cc0 GitHub mirrors): swings, hits, blocks, footsteps, hooves, leather, coins.
-  Spells, bows, Thunderclap, Whirlwind, the Hearthstone and the chimes are still synthesised (`src/ui/audio.ts`).
+- **In the game now:** the premium set (2026-12-15) is one sprite, `public/sounds/sfx.ogg` + `sfx.json`, built by
+  `python3 scripts/build-sfx.py <questfall-sound-src clone> <folder with OGA Bow.wav>`: its `CUES` table says which
+  Sonniss file (and take, start, length, layers) makes each sound; `ALIAS` reuses a cue. Cues: `p_*` melee and the
+  Warrior's moves, `cast_<missile>` / `land_<missile>` for every projectile (`missileOf` in `src/ui/audio.ts` maps a
+  shot's kind, ability and class to its missile), `u_*` loot and UI (`u_epicDrop` the epic drop). Each `sfx` function
+  plays its cue when loaded, else the old CC0 recordings / synth. Still CC0 or synthesised: footsteps, hooves,
+  leather, coins, the level-up fanfare, quest chimes, the Hearthstone's cast hum, Overpower. To add a sound: add a cue
+  to `CUES`, rebuild, play it in `sfx` with a fallback, bump `VERSION` in `public/sw.js`.
 - **Sonniss #GameAudioGDC** (chosen 2026-12-15): professional libraries, free, royalty-free in games, no credit
   needed (licence: sonniss.com/gdc-bundle-license). They may NOT be handed on as loose sound files, so the sources live
   only in the private repo `stephen-gale/questfall-sound-src` (Ogg, the zips' folder layout, `listing.tsv`), never in
@@ -18,8 +23,10 @@ other) is `docs/sound-libraries.tsv`; this page is the curated part.
   Steve downloads a zip in his browser (sonniss.com/gameaudiogdc; 2026 at gdc.sonniss.com) on the Mac, and a Remote
   Control session there converts the wanted libraries into the private repo. Ask for a part by its bundle and number
   (the `bundle` column: `2020/3` = GDC 2020 Part 3; `2023/N` = the 2021-23 bundle's Part N of 14).
-- **Fetched so far:** GDC 2026 Parts 1 to 5 (fantasy-usable libraries; modern ones dropped). Asked for: 2020/3,
-  2023/2, 2024/2. Optional: 2020/1, 2018/3, 2019/5.
+- **Fetched so far:** GDC 2015/5, 2017/4, 2018/1, 2018/3, 2020/2, 2020/3, 2020/12, 2023/2, 2024/2, 2026/1-5
+  (fantasy-usable libraries; modern ones dropped; the zips hold only a few files per library). 2026/5's SoundBits Vox
+  Bestiae failed to decode (re-download). Optional: 2020/1, 2019/5. Gaps: bows (CC0 Bow.wav used), boar/pig, bats,
+  bear and big-cat roars, rodents, cave drips.
 
 ## The player's sounds
 
