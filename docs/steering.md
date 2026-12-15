@@ -735,7 +735,7 @@
 - Paint on baked masks + Voronoi spots + AO: `makrura` (Reefclaw Pincher, red-orange), `makrurabrute` (Reefclaw
   Shellback, maroon), variants a (Drysnap green-orange) and b (sea blue) on the models
   branch, unwired. About 11k / 13.4k triangles, one 512 atlas each.
-- Types `makrura` and `makrurabrute` in the pirate cove (every tier), HEIGHT 2.0 / 2.35; attack Dualwield Chop (both
+- Types `makrura` and `makrurabrute` in the pirate cove (every tier), HEIGHT 1.5 / 2.35 (Steve 2026-12-15: the Pincher smaller); attack Dualwield Chop (both
   claws). Brief and census (27 wiki images): `mobs/makrura/reference-brief.md` on the models branch.
 
 ## Yetis (2026-12-14)
