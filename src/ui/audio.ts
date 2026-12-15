@@ -130,6 +130,24 @@ function tone(type: OscillatorType, from: number, to: number, dur: number, vol: 
   o.start(t); o.stop(t + dur);
 }
 
+/** What a projectile is, for its sound: the Mage's spells and bolt, the Hunter's arrows, and the enemies' throws
+ *  and spells. Each has a cast and a landing; until its recordings are in, the old synthesised sound stands in. */
+export type Missile = 'arcaneBolt' | 'fireBlast' | 'frostbolt' | 'missiles' | 'ignite' | 'iceLance' | 'pyroblast'
+  | 'bow' | 'arcaneShot' | 'killShot' | 'throw' | 'fireball' | 'waterbolt' | 'lightning' | 'shadow' | 'hex' | 'moonfire' | 'rock';
+const MAGE: Record<string, Missile> = { arcane: 'fireBlast', concussive: 'frostbolt', multishot: 'missiles', sting: 'ignite', rapidfire: 'iceLance', killshot: 'pyroblast' };
+/** A shot's sound, from its kind and ability (see `Shot` in the engine). */
+export function missileOf(kind: string, ability?: string): Missile {
+  if (kind === 'spell') return (ability && MAGE[ability]) || 'arcaneBolt';
+  if (kind === 'arrow') return ability === 'arcane' ? 'arcaneShot' : ability === 'killshot' ? 'killShot' : 'bow';
+  if (kind === 'bolt' || kind === 'axe' || kind === 'spear') return 'throw';
+  return kind as Missile;
+}
+/** Has a sound got recordings loaded? */
+const has = (key: string) => !!buffers[key]?.length;
+/** Each missile's recorded cast and landing: [sound, volume] layers (sounds in SAMPLES, `cast_<missile>` and
+ *  `land_<missile>`, when they're there). */
+const castOf = (m: Missile) => `cast_${m}`, landOf = (m: Missile) => `land_${m}`;
+
 export const sfx = {
   /** The swing: a soft, low whoosh (the finisher a little deeper and longer). */
   swing(step: number) { if (step === 2) play('swingHeavy', 0.7, { rate: 0.95, wet: 0.08 }); else play('swing', 0.55, { rate: 1 - step * 0.05, vary: 0.08, wet: 0.06 }); },
@@ -226,6 +244,13 @@ export const sfx = {
   hearth(on: boolean) { if (on) { tone('sine', 220, 440, 2.5, 0.06); tone('triangle', 660, 880, 2.5, 0.025, 0.3); } else tone('sine', 330, 160, 0.25, 0.06); },
   /** Arriving home: a bright shimmer and a whoosh. */
   hearthed() { burst('bandpass', 400, 3000, 0.7, 0.3, 1.2); [784, 1047, 1319, 1568].forEach((f, k) => tone('sine', f, f, 0.7, 0.06, 0.05 + k * 0.05)); },
+  /** A projectile let go: its own recording, else the old twang or whoosh. */
+  cast(m: Missile) {
+    if (has(castOf(m))) { play(castOf(m), 0.8, { vary: 0.05, wet: 0.12 }); return; }
+    if (m === 'bow' || m === 'arcaneShot' || m === 'killShot' || m === 'throw') this.twang(); else this.fireball();
+  },
+  /** A projectile landing (only recorded: the sparks carry it until then). */
+  land(m: Missile) { if (has(landOf(m))) play(landOf(m), 0.8, { vary: 0.05, wet: 0.15 }); },
   zap() { burst('highpass', 3000, 6000, 0.12, 0.35, 2); tone('square', 1200, 300, 0.08, 0.05); },
   shrine() { [523, 659, 784, 1047].forEach((f, k) => tone('sine', f, f, 0.6, 0.12, k * 0.07)); burst('bandpass', 800, 3000, 0.6, 0.2, 2); },
   drop() { tone('sine', 880, 1320, 0.25, 0.12); tone('triangle', 1320, 1760, 0.3, 0.08, 0.08); },
