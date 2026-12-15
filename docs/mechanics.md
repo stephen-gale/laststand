@@ -1046,10 +1046,17 @@ each class looks different, piece by piece (our own low-poly sets, `scripts/blen
 
 The Warrior's helm (a set's) is always closed or worn; a leather or cloth piece on him shows only as the colours.
 
-**Trappings** grow on the Hunter's leather as its class climbs (our own low-poly pieces, built in code), so the last
-classes are worth chasing: her shoulders get leather pads (Ranger's), with a fur ruff (Hardened), then big dark
-shoulders bristling with bone spikes (Stalker's); her Stalker's jerkin adds a fur mantle. Stalker's pieces glow
-faintly. Her hood is always up when worn.
+**Leather sets** (2026-12-15): the Hunter's leather likewise, a set per class over her recoloured leather
+(`scripts/blender/leather.py`, built into her model); her own hood stays off, the set's helm in its place:
+
+| Class | Helm | Shoulders | Chest | Gloves | Leggings | Boots |
+|---|---|---|---|---|---|---|
+| Scout's (1–5) | linen headband with a feather | padded linen caps | linen tunic, rope belt | linen wraps | linen | linen, laced at the ankle |
+| Hide (6–10) | hide cap with a fur brim | hide pads, fur fringe | hide vest, fur collar | leather gloves, fur cuffs | hide | boots with fur tops |
+| Tanned (11–15) | tanned leather hood | two layered pads | jerkin, two straps, belt pouches | laced bracers | leather, knee laces | tall boots |
+| Ranger's (16–20) | forest-green hood, leather mask | pads trimmed green, buckled | dark jerkin, green surcoat, crossed straps | green-cuffed bracers | dark leather, knee guards | boots with green cuffs |
+| Hardened (21–25) | studded cowl, burgundy mask | big studded pads, grey fur ruff | studded brigandine, burgundy sash, steel buckles | studded, spiked bracers | studded, spiked knees | studded, buckled |
+| Stalker's (26–30) | a wolf's pelt, its muzzle and ears, glowing eyes | beasts' skulls, bone spikes, glowing sockets, a fur ruff | black scales, a glowing rune | scaled, bone-clawed | black scales, bone knees | fur-topped, clawed toes |
 
 
 ## Achievements

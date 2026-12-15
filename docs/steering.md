@@ -67,11 +67,10 @@
   (plate_N.glb, Plate_<slot> objects skinned to the Knight's rig: body-fitted pieces are shells of his own meshes,
   the rest one-bone parts placed against his bones' heads, so a reshaped rig carries them). They go on the `models`
   branch under mobs/plate/; `build-models.mjs` merges them into knight.glb as `plate<N>_<slot>` nodes on his skin,
-  hidden till worn (`wearPlate` in `gearLook.ts`).
-- **Armour trappings** in `src/ui/gearLook.ts` (`trappings`, `shoulderPiece`, `mantlePiece`): low-poly
-  pieces built in code that appear as the Archer's leather class climbs: leather pads; then a fur ruff; then
-  bone-spiked shoulders and a fur mantle.
-  - The level 26–30 pieces glow faintly.
+  hidden till worn (`wearSet` in `gearLook.ts`).
+- **Leather sets**: `scripts/blender/leather.py <mobs/rogue/rogue.glb> <out>`, the same way (shared builders in
+  `scripts/blender/armourkit.py`), merged into rogue.glb as `leather<N>_<slot>` (mobs/leather/ on `models`). The code
+  trappings are gone.
 - **Removed** the visor and the hood going up and down with the town: helm and hood just stay on when worn.
 - **Renamed back to Last Stand**, and the repo moved to `laststand`.
 

@@ -1,7 +1,7 @@
 // What the warrior's wearing, on him: each armour piece in its class's colours (the knight's own palette with the
 // metal and cloth recoloured: public/models/armour_N.webp, made by scripts/make-armour.py), plate pieces as their
 // class's own set over that (a helm, pauldrons, chest, gloves, leggings and boots per class, built by
-// scripts/blender/plate.py into his model as plate<N>_<slot>), and the weapons of the
+// scripts/blender/plate.py into his model as plate<N>_<slot>; the Archer's leather likewise, leather.py), and the weapons of the
 // style he's fighting in (a model per class and weapon type, tinted to the class's metal). Empty armour slots show
 // him unarmoured: bare-headed, a brown cloth shirt (no cape), brown cloth trousers, bare hands and sandals; empty
 // hands show the knight's own sword and round shield.
@@ -202,8 +202,8 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
   }
   // Each plate piece shows its class's own set (leather or cloth on him shows only as the colours). No helm: his head
   // shows (a set's helm takes the place of his own helmet). No chest piece, or the Recruit's padded gambeson: no cape.
-  const set = plateOf(worn);
-  wearPlate(f, set);
+  const set = setOf(worn);
+  wearSet(f, 'plate', set);
   const helm = f.body.getObjectByName('Knight_Helmet'), cape = f.body.getObjectByName('Knight_Cape');
   if (helm) helm.visible = !!worn.head && set.head === undefined;
   blackHair(f.body.getObjectByName('Knight_Head') as THREE.Mesh | undefined);
@@ -224,23 +224,25 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
   hold(offRef?.parent ?? left, 'off', style === 'dual' ? worn.off : undefined, offRef, undefined, false, fw);
 }
 
-/** The class (bracket) of each plate piece worn. */
-export function plateOf(worn: Partial<Record<GearSlot, Item>>): Partial<Record<GearSlot, number>> {
+/** The class (bracket) of each piece of `kind` (plate or leather) worn. */
+export function setOf(worn: Partial<Record<GearSlot, Item>>, kind: 'plate' | 'leather' = 'plate'): Partial<Record<GearSlot, number>> {
   const out: Partial<Record<GearSlot, number>> = {};
-  for (const slot of ARMOUR_SLOTS) { const it = worn[slot]; if (it && armourType(it) === 'plate') out[slot] = bracketOf(it.level); }
+  for (const slot of ARMOUR_SLOTS) { const it = worn[slot]; if (it && armourType(it) === kind) out[slot] = bracketOf(it.level); }
   return out;
 }
-/** Show the plate set's pieces worn (plate<N>_<slot>, every class's pieces in his model, hidden but the ones worn). */
-function wearPlate(f: Figure, set: Partial<Record<GearSlot, number>>) {
-  for (const slot of ARMOUR_SLOTS) for (let n = 0; n < PLATE_SETS; n++) {
-    const o = f.body.getObjectByName(`plate${n}_${slot}`);
+/** Show the set pieces worn (<kind><N>_<slot>: every class's pieces are in the model, hidden but the ones worn; built
+ *  by scripts/blender/plate.py and leather.py). */
+function wearSet(f: Figure, kind: 'plate' | 'leather', set: Partial<Record<GearSlot, number>>) {
+  for (const slot of ARMOUR_SLOTS) for (let n = 0; n < SETS; n++) {
+    const o = f.body.getObjectByName(`${kind}${n}_${slot}`);
     if (o) o.visible = set[slot] === n;
   }
 }
-/** How many plate sets his model holds (one per class). */
-export const PLATE_SETS = 6;
+/** How many sets of each kind a model holds (one per class). */
+export const SETS = 6;
 
-/** The Archer: leather on the Rogue (only leather goes on; anything else is ignored), the hood for a helm, her bow (in
+/** The Archer: leather on the Rogue (only leather goes on; anything else is ignored), each piece its class's own set
+ *  over the recoloured body (a headband, a cap or a hood for a helm), her bow (in
  *  her left hand) or crossbow (her right) always in hand, her quiver on her back. */
 function dressArcher(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
   const d = prepare(f), tex = armourTextures('leather');
@@ -251,13 +253,12 @@ function dressArcher(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
     m.color.setHex(it ? 0xffffff : BARE[slot] ?? 0xffffff);
     m.metalness = 0; m.roughness = it ? m.userData.rough ?? m.roughness : 0.95;
   }
-  // A hood: her hooded head in place of her bare one. No chest piece: no cape.
+  // Her helm is her set's (her own hood stays off). No chest piece: no cape.
+  wearSet(f, 'leather', setOf(worn, 'leather'));
   const hood = f.body.getObjectByName('Rogue_Head_Hooded'), head = f.body.getObjectByName('Rogue_Head'), cape = f.body.getObjectByName('Rogue_Cape');
-  const hooded = !!mine(worn.head);
-  if (hood) hood.visible = hooded;
-  if (head) head.visible = !hooded;
+  if (hood) hood.visible = false;
+  if (head) head.visible = true;
   if (cape) cape.visible = !!mine(worn.chest);
-  trappings(f, worn);
   // Her own pieces mark where things go: her off-hand knife (the bow's hand) and two-handed crossbow; none show.
   const knife = f.body.getObjectByName('Knife'), offRef = f.body.getObjectByName('Knife_Offhand');
   const cb1 = f.body.getObjectByName('1H_Crossbow'), cb2 = f.body.getObjectByName('2H_Crossbow');
@@ -350,90 +351,3 @@ function quiverOn(f: Figure, it: Item | undefined) {
 }
 /** Where the quiver sits on the chest bone (its frame: y up the spine, z out of her front). */
 export const QUIVER = { x: 0.1, y: 0.35, z: -0.4, rx: 0, rz: -0.5 };
-
-
-// ── Trappings ────────────────────────────────────────────────────────────────────────────────────────────────────
-/** Pieces of our own (low-poly, built in code) that grow on the Archer's leather as its class climbs, so the late
- *  classes look worth chasing (the Knight's plate has whole sets of its own instead): her shoulders get
- *  leather pads (Ranger's), a fur ruff (Hardened), then big spiked bone-and-fur shoulders (Stalker's) and a fur mantle
- *  with her Stalker's chest. Stalker's pieces have a faint glow in their trim. Each piece is authored in
- *  the figure's own frame (y up, z out of its front, x to its left, metres on a 1.9 m figure) and hung on its bone. */
-const TRIM = {
-  shoulder: { x: 0.1, y: 0.1, z: 0 }, // (from the upper arm's joint)
-  mantle: { y: 0.08, z: -0.03 }, // (from the chest bone)
-};
-const flat = (colour: number, o: { metal?: number; rough?: number; glow?: number } = {}) =>
-  new THREE.MeshStandardMaterial({ color: colour, metalness: o.metal ?? 0, roughness: o.rough ?? 0.8, flatShading: true, emissive: o.glow ?? 0 });
-/** A spike: a low-poly cone pointing along `dir` from `at`. */
-function spike(at: THREE.Vector3, dir: THREE.Vector3, len: number, r: number, mat: THREE.Material) {
-  const m = new THREE.Mesh(new THREE.ConeGeometry(r, len, 5), mat);
-  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
-  m.position.copy(at).addScaledVector(dir.clone().normalize(), len / 2);
-  return m;
-}
-/** A shoulder plate: the top of a squashed dome, the outer side (+x) lower. */
-function pauldron(r: number, mat: THREE.Material, flare = 0.75) {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 8, 4, 0, Math.PI * 2, 0, Math.PI * 0.55), mat);
-  m.scale.set(1.15, flare, 1.05); m.rotation.z = -0.35;
-  return m;
-}
-/** A shaggy ring of fur: a torus, its points pushed in and out a little. */
-function fur(r: number, tube: number, colour: number, arc = Math.PI * 2) {
-  const g = new THREE.TorusGeometry(r, tube, 5, 14, arc), pos = g.getAttribute('position');
-  for (let i = 0; i < pos.count; i++) { const k = 1 + Math.sin(i * 12.9898) * 0.18; pos.setXYZ(i, pos.getX(i) * (1 + (k - 1) * 0.3), pos.getY(i) * k, pos.getZ(i) * (1 + (k - 1) * 0.3)); }
-  g.computeVertexNormals();
-  return new THREE.Mesh(g, flat(colour, { rough: 1 }));
-}
-
-/** The pieces for one of her shoulders (side 1 her left, −1 her right), by bracket; empty below the classes that
- *  have them. */
-function shoulderPiece(b: number, side: number): THREE.Object3D | null {
-  if (b < 3) return null;
-  const g = new THREE.Group();
-  const leather = flat(b >= 5 ? 0x2e2620 : 0x5a3e28, { rough: 0.9, glow: b >= 5 ? 0x0c1a14 : 0 });
-  const p = pauldron(b >= 5 ? 0.22 : 0.18, leather, 0.6); p.rotation.z *= side; g.add(p);
-  if (b >= 4) { const f = fur(0.14, 0.065, b >= 5 ? 0x8a8478 : 0x7a5e44); f.rotation.x = Math.PI / 2; f.position.set(-side * 0.04, 0.05, 0); f.scale.set(1, 1, 0.6); g.add(f); }
-  if (b >= 5) {
-    const bone = flat(0xece4d0, { rough: 0.6, glow: 0x1c2a22 });
-    for (const [x, y, z, l] of [[0.04, 0.13, 0.06, 0.28], [0.04, 0.13, -0.06, 0.28], [0.14, 0.08, 0, 0.22], [0.1, 0.09, 0.13, 0.18], [0.1, 0.09, -0.13, 0.18]] as const)
-      g.add(spike(new THREE.Vector3(side * x, y, z), new THREE.Vector3(side * (0.25 + x * 2.5), 1, z * 2.5), l, 0.04, bone));
-  }
-  return g;
-}
-/** The Archer's Stalker's chest: a fur mantle round her neck and shoulders. */
-function mantlePiece(b: number): THREE.Object3D | null {
-  if (b < 5) return null;
-  const m = fur(0.22, 0.08, 0x8a8478); m.rotation.x = Math.PI / 2 - 0.25; m.scale.set(1.1, 0.95, 1);
-  const g = new THREE.Group(); g.add(m); return g;
-}
-
-/** Hang `piece` on `bone`, in the figure's own frame (undoing the bone's turn and scale at the moment it's hung, so it
- *  rides the bone from there), replacing what was there under `name`. */
-function hang(f: Figure, bone: THREE.Object3D | undefined, name: string, key: string | null, make: () => THREE.Object3D | null, at: THREE.Vector3) {
-  if (!bone) return;
-  if ((bone.userData[name] ?? null) === key) return;
-  bone.userData[name] = key;
-  bone.getObjectByName(name)?.removeFromParent();
-  const piece = key ? make() : null;
-  if (!piece) return;
-  f.root.updateMatrixWorld(true);
-  const rel = new THREE.Matrix4().copy(f.root.matrixWorld).invert().multiply(bone.matrixWorld);
-  const p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(); rel.decompose(p, q, sc);
-  const holder = new THREE.Group(); holder.name = name;
-  holder.matrixAutoUpdate = false;
-  // (bone-local = inverse of the bone's turn and scale, so the piece's axes are the figure's)
-  holder.matrix.compose(new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1));
-  holder.matrix.copy(new THREE.Matrix4().compose(new THREE.Vector3(), q, sc).invert()).multiply(new THREE.Matrix4().makeTranslation(at.x, at.y, at.z));
-  piece.traverse(o => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; });
-  holder.add(piece); bone.add(holder);
-}
-/** Put on (or take off) the Archer's trappings for what's worn. */
-function trappings(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
-  const mine = (it: Item | undefined) => (it && it.material === 'leather' ? it : undefined);
-  const br = (slot: GearSlot) => { const it = mine(worn[slot]); return it ? bracketOf(it.level) : -1; };
-  const sb = br('shoulders'), cb = br('chest');
-  for (const [bone, side] of [['upperarml', 1], ['upperarmr', -1]] as const)
-    hang(f, f.body.getObjectByName(bone), 'trim-shoulder', sb >= 3 ? `${sb}` : null, () => shoulderPiece(sb, side), new THREE.Vector3(side * TRIM.shoulder.x, TRIM.shoulder.y, TRIM.shoulder.z));
-  const chest = f.body.getObjectByName('chest');
-  hang(f, chest, 'trim-mantle', cb >= 5 ? 'mantle' : null, () => mantlePiece(cb), new THREE.Vector3(0, TRIM.mantle.y, TRIM.mantle.z));
-}

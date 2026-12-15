@@ -151,7 +151,7 @@ const MODELS = {
     src: mob('knight'), drop: ['Badge_Shield', 'Rectangle_Shield', 'Spike_Shield'], // (his off-hand and two-handed swords stay, hidden: where gear's weapons go)
     // His plate, a set per class (scripts/blender/plate.py writes mobs/plate/plate_N.glb): each piece added as a node of
     // its own, plate<N>_<slot>, bound to his skin; the game shows the ones worn (src/ui/gearLook.ts).
-    plates: 6,
+    sets: 'plate',
     clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', '1H_Melee_Attack_Slice_Horizontal', '1H_Melee_Attack_Chop',
       '1H_Melee_Attack_Stab', '2H_Melee_Attack_Chop', '2H_Melee_Attack_Spin', '2H_Melee_Attack_Slice', '2H_Melee_Attack_Stab', '2H_Melee_Idle',
       'Dualwield_Melee_Attack_Chop', 'Dualwield_Melee_Attack_Slice', 'Dualwield_Melee_Attack_Stab', 'Blocking', 'Block_Hit', 'Block_Attack', 'Dodge_Forward', 'Hit_A', 'Death_A', 'Cheer', 'Sit_Chair_Pose'], // (Sit_Chair_Pose: in the saddle)
@@ -160,6 +160,7 @@ const MODELS = {
   // Her knife, off-hand knife and crossbows stay, hidden: where gear's weapons go.
   rogue: {
     src: mob('rogue'), hood: mob('rogue_hooded'), drop: ['Throwable'],
+    sets: 'leather', // (her leather, a set per class: scripts/blender/leather.py, mobs/leather/leather_N.glb)
     clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', '1H_Melee_Attack_Slice_Horizontal', '1H_Melee_Attack_Chop',
       '1H_Melee_Attack_Stab', 'Dualwield_Melee_Attack_Chop', 'Dualwield_Melee_Attack_Slice', 'Dualwield_Melee_Attack_Stab',
       '2H_Ranged_Shoot', '2H_Ranged_Aiming', '1H_Ranged_Shoot', 'Blocking', 'Block_Hit', 'Dodge_Forward', 'Hit_A', 'Death_A', 'Cheer', 'Sit_Chair_Pose'],
@@ -524,15 +525,15 @@ for (const [key, m] of Object.entries(MODELS)) {
     head.getParentNode()?.addChild(node);
     await doc.transform(unpartition()); // (one buffer, as a .glb needs)
   }
-  for (let n = 0; n < (m.plates ?? 0); n++) {
-    const pd = await io.read(`${process.env.MOBS ?? 'mobs'}/plate/plate_${n}.glb`);
+  for (let n = 0; m.sets && n < 6; n++) {
+    const pd = await io.read(`${process.env.MOBS ?? 'mobs'}/${m.sets}/${m.sets}_${n}.glb`);
     const body = root.listNodes().find(x => x.getSkin() && x.getMesh());
     const names = sk => sk.listJoints().map(j => j.getName()).join();
     for (const pn of pd.getRoot().listNodes()) {
-      if (!pn.getMesh() || !/^Plate_/.test(pn.getName())) continue;
-      if (names(pn.getSkin()) !== names(body.getSkin())) throw new Error(`plate ${n}: rigs differ`);
+      if (!pn.getMesh() || !/^(Plate|Leather)_/.test(pn.getName())) continue;
+      if (names(pn.getSkin()) !== names(body.getSkin())) throw new Error(`${m.sets} ${n}: rigs differ`);
       const map = copyToDocument(doc, pd, [pn.getMesh()]);
-      const node = doc.createNode(pn.getName().replace('Plate_', `plate${n}_`)).setMesh(map.get(pn.getMesh())).setSkin(body.getSkin())
+      const node = doc.createNode(pn.getName().replace(/^(Plate|Leather)_/, `${m.sets}${n}_`)).setMesh(map.get(pn.getMesh())).setSkin(body.getSkin())
         .setTranslation(pn.getTranslation()).setRotation(pn.getRotation()).setScale(pn.getScale());
       body.getParentNode()?.addChild(node);
     }
