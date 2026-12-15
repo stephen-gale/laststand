@@ -53,6 +53,34 @@ removed.hide_render = True; removed.hide_viewport = True
 def J(name): return rig.matrix_world @ rig.data.bones[name].head_local
 CX = (J('Wing.L').x + J('Wing.R').x) / 2  # (the rig's midline is a little off zero)
 
+# The old world's silithid wasps hover upright, facing you: head on top, abdomen hanging straight down (Steve
+# 2026-12-15: they looked too much like ordinary wasps). The thorax is pitched up in the rest pose and the abdomen
+# aimed straight down (posed, then applied as the rest: the clips act on the upright pose).
+R3 = rig.matrix_world.to_3x3().normalized()
+def turn(bone, q):
+    pb = rig.pose.bones[bone]
+    qa = (R3.inverted() @ q.to_matrix() @ R3).to_4x4()
+    T = Matrix.Translation(pb.head)
+    pb.matrix = T @ qa @ T.inverted() @ pb.matrix
+    bpy.context.view_layer.update()
+def aim(bone, child, want):
+    h, c = J_pose(bone), J_pose(child)
+    turn(bone, (c - h).rotation_difference(want))
+def J_pose(name): return rig.matrix_world @ rig.pose.bones[name].head
+rig.data.pose_position = 'POSE'
+turn('Thorax', Quaternion(V(1, 0, 0), math.radians(-58)))
+aim('Abdomen', 'Abdomen2', V(0, 0.18, -1))
+aim('Abdomen2', 'Abdomen3', V(0, 0.06, -1))
+aim('Abdomen3', 'Sting', V(0, -0.04, -1))
+bpy.context.view_layer.objects.active = rig; rig.select_set(True)
+bpy.ops.object.mode_set(mode='POSE')
+bpy.ops.pose.armature_apply(selected=False)
+bpy.ops.object.mode_set(mode='OBJECT')
+for pb in rig.pose.bones:
+    pb.location = (0, 0, 0); pb.rotation_quaternion = (1, 0, 0, 0); pb.scale = (1, 1, 1)
+rig.data.pose_position = 'REST'
+bpy.context.view_layer.update()
+
 # ---- The atlas ----
 (S_SHELL, S_PLATE, S_ABD, S_LEAF, S_LEG, S_SPIKE, S_BELLY, S_HEAD, S_MAND, S_WING) = \
     (0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (0, 7), (1, 0), (1, 1)
@@ -122,73 +150,86 @@ body, wings, legs, spk, eyes = Part(f'{KEY}_body'), Part(f'{KEY}_wings'), Part(f
 THX, HEAD, NECK = {'Thorax': 1}, {'Head': 1}, {'Neck': 1}
 c = lambda x, y, z: V(CX + x, y, z)
 jt, jn, jh = J('Thorax'), J('Neck'), J('Head')
+UPV = (jh - jt).normalized()  # (the body's long axis, now upright)
 
-# ---- The thorax: a heavy armoured barrel from the neck back to the waist ----
-TZ = jt.z + 0.08
-ty = [jn.y - 0.06, jn.y + 0.06, -0.5, -0.3, -0.12, -0.02]
-sweep(body, S_SHELL, [c(0, y, TZ + 0.1 - 0.05 * i) for i, y in enumerate(ty)], [0.28, 0.4, 0.47, 0.45, 0.36, 0.2],
-      [0.3, 0.42, 0.48, 0.46, 0.38, 0.2], [0.26, 0.36, 0.4, 0.38, 0.3, 0.17], lambda t: lerp_w(NECK, THX, t * 2), sides=12)
+# ---- The thorax: a heavy armoured barrel standing up from the waist to the neck ----
+ja = J('Abdomen')
+tp = [ja + V(0, 0.02, -0.05), ja.lerp(jt, 0.5), jt, jt.lerp(jn, 0.5), jn + UPV * 0.04]
+tp = [V(CX, p.y, p.z) for p in tp]
+sweep(body, S_SHELL, tp, [0.22, 0.38, 0.46, 0.42, 0.26], [0.26, 0.4, 0.46, 0.42, 0.28], [0.22, 0.34, 0.4, 0.36, 0.22],
+      lambda t: lerp_w(THX, NECK, max(0, t - 0.5) * 2), up=V(0, -1, 0), sides=12)
 # A spiked ridge down its back.
-for k, y in enumerate((-0.62, -0.42, -0.22)):
-    spike(spk, S_SPIKE, c(0, y, TZ + 0.42 - 0.06 * k), V(0, 0.6, 1), 0.2, 0.06, THX)
-# The shoulder plates: on each side two great curved leaves, flaring out and down from the top of the thorax, the
-# front one bigger, their lower edges serrated.
+for k, t in enumerate((0.25, 0.55, 0.85)):
+    p = ja.lerp(jn, t); spike(spk, S_SPIKE, V(CX, p.y + 0.36, p.z), V(0, 1, 0.5), 0.2, 0.06, THX)
+# The shoulder plates: on each side two great curved leaves from the top of the thorax, flaring out and down over the
+# arms, the upper one bigger, their lower edges serrated.
 for sx in (-1, 1):
-    for k, (y0, ln, br) in enumerate(((-0.62, 0.95, 0.4), (-0.3, 0.72, 0.3))):
-        a = c(sx * 0.22, y0, TZ + 0.3)
-        b = c(sx * (0.22 + ln * 0.78), y0 - 0.08 + k * 0.08, TZ + 0.3 - ln * 0.66)
-        U = V(0, -1, 0.15)
-        pts, _ = leaf(body, S_LEAF, a, b, br, 0.1, THX, U, profile=(0.6, 0.95, 1.0, 0.85, 0.5, 0.0), bulge=0.0)
+    for k, (dz, ln, br) in enumerate(((0.32, 1.0, 0.42), (0.02, 0.8, 0.34))):
+        a = V(CX + sx * 0.24, jt.y - 0.2, jt.z + dz)
+        b = a + V(sx * ln * 0.82, -0.12, -ln * 0.58)
+        leaf(body, S_LEAF, a, b, br, 0.13, THX, V(0, -1, 0.2), profile=(0.6, 0.95, 1.0, 0.85, 0.5, 0.0))
         for j in range(3):
-            t = 0.35 + 0.2 * j; p = a.lerp(b, t)
-            spike(spk, S_SPIKE, p + V(0, br * 0.7, 0), V(sx * 0.4, 1, -0.5), 0.14, 0.04, THX, sides=5)
-        spike(spk, S_SPIKE, b + (b - a).normalized() * -0.05, (b - a).normalized(), 0.18, 0.05, THX, sides=5)
+            p = a.lerp(b, 0.35 + 0.2 * j)
+            spike(spk, S_SPIKE, p + V(0, 0, -br * 0.7), V(sx * 0.4, -0.2, -1), 0.14, 0.04, THX, sides=5)
+        spike(spk, S_SPIKE, b - (b - a).normalized() * 0.05, (b - a).normalized(), 0.18, 0.05, THX, sides=5)
 
-# ---- The head: round-fronted, big glowing eyes either side, a dark brow line, hooked mandibles ----
-hy = [jn.y - 0.02, jh.y - 0.04, jh.y - 0.2, jh.y - 0.34, jh.y - 0.42]
-sweep(body, S_HEAD, [c(0, y, jh.z + 0.02 - 0.06 * i) for i, y in enumerate(hy)], [0.2, 0.28, 0.28, 0.2, 0.0], [0.2, 0.26, 0.24, 0.14, 0.0],
-      [0.18, 0.22, 0.2, 0.12, 0.0], lambda t: lerp_w(NECK, HEAD, t * 3), sides=10)
+# ---- The head: on top, facing forward; big glowing eyes either side, a dark brow line, mandibles hooking down ----
+hp = [jn - UPV * 0.02, jn.lerp(jh, 0.6), jh + UPV * 0.12, jh + UPV * 0.28, jh + UPV * 0.36]
+hp = [V(CX, p.y, p.z) for p in hp]
+sweep(body, S_HEAD, hp, [0.2, 0.28, 0.28, 0.2, 0.0], [0.24, 0.3, 0.28, 0.18, 0.0], [0.16, 0.2, 0.18, 0.1, 0.0],
+      lambda t: lerp_w(NECK, HEAD, t * 3), up=V(0, -1, 0), sides=10)
+hc = jh + UPV * 0.08
 for sx in (-1, 1):
-    ball(eyes, S_HEAD, c(sx * 0.2, jh.y - 0.16, jh.z + 0.06), (0.1, 0.12, 0.11), HEAD, rings=6, sides=10)
-    r0 = c(sx * 0.12, jh.y - 0.3, jh.z - 0.16)
-    tube(body, S_MAND, [r0, r0 + V(sx * 0.06, -0.12, -0.1), r0 + V(sx * 0.02, -0.2, -0.24), r0 + V(-sx * 0.06, -0.2, -0.34), r0 + V(-sx * 0.12, -0.16, -0.38)],
-         [0.06, 0.055, 0.045, 0.025, 0], HEAD, sides=8)
-    # Two horns sweeping back over the eyes.
-    spike(spk, S_SPIKE, c(sx * 0.12, jh.y - 0.06, jh.z + 0.22), V(sx * 0.25, 0.9, 0.7), 0.3, 0.05, HEAD, bend=V(0, 0.1, 0.1))
+    ball(eyes, S_HEAD, V(CX + sx * 0.2, hc.y - 0.12, hc.z + 0.02), (0.1, 0.11, 0.12), HEAD, rings=6, sides=10)
+    r0 = V(CX + sx * 0.1, hc.y - 0.24, hc.z - 0.14)
+    tube(body, S_MAND, [r0, r0 + V(sx * 0.07, -0.1, -0.1), r0 + V(sx * 0.04, -0.12, -0.26), r0 + V(-sx * 0.04, -0.08, -0.36), r0 + V(-sx * 0.1, -0.04, -0.4)],
+         [0.065, 0.06, 0.048, 0.028, 0], HEAD, sides=8)
+    # Two horns sweeping up and back from the crown.
+    spike(spk, S_SPIKE, V(CX + sx * 0.1, hc.y + 0.02, hc.z + 0.22), V(sx * 0.3, 0.5, 1), 0.34, 0.05, HEAD, bend=V(0, 0.1, 0))
 
-# ---- The abdomen: a long dark banded body hanging down and forward through the rig's abdomen bones to a needle ----
+# ---- The abdomen: long, dark and banded, hanging straight down under the thorax to a needle sting ----
 CH = ['Abdomen', 'Abdomen2', 'Abdomen3', 'Sting']
 jp = [J(n) for n in CH]
 sting_dir = (jp[3] - jp[2]).normalized()
-pts = [jp[0] + V(0, -0.1, 0.12), jp[0], jp[0].lerp(jp[1], 0.5), jp[1], jp[1].lerp(jp[2], 0.5), jp[2], jp[2].lerp(jp[3], 0.5), jp[3]]
+pts = [jp[0] + V(0, 0, 0.12), jp[0], jp[0].lerp(jp[1], 0.5), jp[1], jp[1].lerp(jp[2], 0.5), jp[2], jp[2].lerp(jp[3], 0.5), jp[3]]
 pts = [V(CX, p.y, p.z) for p in pts]
-rad = [0.2, 0.28, 0.38, 0.43, 0.42, 0.34, 0.24, 0.13]
+rad = [0.17, 0.22, 0.28, 0.3, 0.28, 0.23, 0.16, 0.09]
 wts = [THX, lerp_w(THX, {'Abdomen': 1}, 0.6), {'Abdomen': 1}, lerp_w({'Abdomen': 1}, {'Abdomen2': 1}, 0.5), {'Abdomen2': 1},
        lerp_w({'Abdomen2': 1}, {'Abdomen3': 1}, 0.5), {'Abdomen3': 1}, lerp_w({'Abdomen3': 1}, {'Sting': 1}, 0.5)]
-sweep(body, S_ABD, pts, rad, rad, [r * 0.9 for r in rad], wts, up=V(0, -1, 0.3), sides=12, cap=False)
-# The sting: a long dark needle, on past the rig's sting.
+sweep(body, S_ABD, pts, rad, rad, [r * 0.9 for r in rad], wts, up=V(0, -1, 0), sides=12, cap=False)
 s0 = pts[-1]
-tube(body, S_SPIKE, [s0 - sting_dir * 0.04, s0 + sting_dir * 0.2, s0 + sting_dir * 0.45, s0 + sting_dir * 0.7, s0 + sting_dir * 0.85], [0.1, 0.07, 0.045, 0.02, 0],
+tube(body, S_SPIKE, [s0 - sting_dir * 0.04, s0 + sting_dir * 0.2, s0 + sting_dir * 0.45, s0 + sting_dir * 0.7, s0 + sting_dir * 0.85], [0.11, 0.08, 0.05, 0.022, 0],
      {'Sting': 1}, sides=8, up=V(0, -1, 0))
 
-# ---- The wings: four, on the rig's two wing bones; long spotted leaves in a V, the lower pair shorter ----
+# ---- The wings: four, on the rig's two wing bones, raised in a V behind the shoulders, their broad faces to the
+# front (the old world's silithid wasps hold them up and spread, like a butterfly's), the lower pair shorter ----
 for side, sx in (('L', 1), ('R', -1)):
     jw = J(f'Wing.{side}'); W = {f'Wing.{side}': 1}
-    root = V(CX + sx * 0.14, jw.y, jw.z + 0.02)
-    for tipv, br in (((sx * 1.55, 0.25, 1.2), 0.42), ((sx * 1.4, 0.55, 0.35), 0.3)):
-        tip = root + V(*tipv)
-        leaf(wings, S_WING, root, tip, br, 0.025, W, V(0, 1, 0), profile=(0.25, 0.75, 1.0, 1.0, 0.8, 0.0), sides=8)
+    root = V(CX + sx * 0.16, jt.y + 0.22, jt.z + 0.3)
+    for tipv, br in (((sx * 1.55, 0.3, 1.0), 0.46), ((sx * 1.35, 0.35, 0.15), 0.34)):
+        leaf(wings, S_WING, root, root + V(*tipv), br, 0.025, W, V(0, 0, 1), profile=(0.25, 0.75, 1.0, 1.0, 0.8, 0.0), sides=8)
 
-# ---- The legs: six thin dark legs dangling, a spiked green plate on each thigh ----
-for side in 'LR':
-    for leg in ('TopLeg', 'MidLeg', 'BottomLeg'):
-        j1, j2, j3 = J(f'{leg}1.{side}'), J(f'{leg}2.{side}'), J(f'{leg}3.{side}')
+# ---- The arms: the front two pairs of legs are long black blades spread wide and down from under the shoulder
+# plates, like a mantis's held out; the back pair small, tucked under ----
+for side, sx in (('L', 1), ('R', -1)):
+    for leg, (out, down, fwd, L1) in (('TopLeg', (1.0, -0.55, -0.25, 1.35)), ('MidLeg', (0.75, -1.0, -0.1, 1.25))):
         W1, W2, W3 = {f'{leg}1.{side}': 1}, {f'{leg}2.{side}': 1}, {f'{leg}3.{side}': 1}
-        d2 = (j3 - j2); end = j3 + V(d2.x * 0.3, d2.y * 0.6, 0) + V(0, 0, -0.55)
-        tube(legs, S_LEG, [j1, j1.lerp(j2, 0.5), j2, j2.lerp(j3, 0.5), j3, j3.lerp(end, 0.5), end],
-             [0.085, 0.095, 0.085, 0.08, 0.07, 0.05, 0], [W1, W1, lerp_w(W1, W2, 0.5), W2, lerp_w(W2, W3, 0.5), W3, W3], sides=6)
-        U = V(0, 0, 1)
-        leaf(legs, S_LEAF, j1.lerp(j2, 0.1), j2 + (j2 - j1).normalized() * 0.14, 0.16, 0.09, W1, U, profile=(0.6, 1.0, 1.0, 0.8, 0.5, 0.0))
+        sh = V(CX + sx * 0.3, jt.y - 0.12, jt.z + (0.05 if leg == 'TopLeg' else -0.2))
+        el = sh + V(sx * 0.42, -0.08, 0.06 if leg == 'TopLeg' else -0.1)  # (a short thick upper arm out sideways)
+        d = V(sx * out, fwd, down).normalized()
+        tip = el + d * L1
+        tube(legs, S_LEG, [sh, sh.lerp(el, 0.5), el], [0.1, 0.11, 0.1], [W1, W1, lerp_w(W1, W2, 0.5)], sides=7)
+        leaf(legs, S_LEAF, sh.lerp(el, 0.15), el + (el - sh).normalized() * 0.08, 0.16, 0.1, W1, V(0, 0, 1), profile=(0.6, 1.0, 1.0, 0.8, 0.5, 0.0))
+        ball(legs, S_LEG, el, 0.11, lerp_w(W1, W2, 0.5), rings=5, sides=8)
+        tube(legs, S_LEG, [el, el + d * 0.2, el + d * 0.5, el + d * 0.8, tip], [0.12, 0.11, 0.08, 0.045, 0],
+             [W2, W2, lerp_w(W2, W3, 0.5), W3, W3], sides=7, up=V(0, -1, 0))
+        for k in range(3):  # (barbs along the blade's lower edge)
+            p = el + d * (0.3 + 0.18 * k)
+            spike(spk, S_SPIKE, p + V(0, 0, -0.06), V(sx * 0.2, 0, -1) + d * 0.5, 0.12, 0.03, W2 if k < 2 else W3, sides=5)
+    j1, j2, j3 = J(f'BottomLeg1.{side}'), J(f'BottomLeg2.{side}'), J(f'BottomLeg3.{side}')
+    W1, W3 = {f'BottomLeg1.{side}': 1}, {f'BottomLeg3.{side}': 1}
+    a = V(CX + sx * 0.18, ja.y - 0.1, ja.z - 0.05)
+    tube(legs, S_LEG, [a, a + V(sx * 0.2, -0.1, -0.15), a + V(sx * 0.22, -0.05, -0.45), a + V(sx * 0.18, 0.0, -0.7)], [0.075, 0.07, 0.05, 0], [W1, W1, W3, W3], sides=6)
 
 parts = [body.build(), wings.build(), legs.build(), spk.build(subdiv=0), eyes.build(subdiv=0)]
 tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in parts)

@@ -61,7 +61,7 @@ J0 = {b.name: J(b.name) for b in rig.data.bones}
 # Leg chains shrunk toward the ground under their hips (uniformly, so every bone keeps its direction and the clips
 # pose it the same way, only smaller): the spider's legs are longer than a silithid's.
 LEG_SCALE = {'drone': {'FrontLeg': 0.66, 'MidFrontLeg': 0.62, 'MidBackLeg': 0.62, 'BackLeg': 0.64},
-             'reaver': {'FrontLeg': 1.0, 'MidFrontLeg': 0.64, 'MidBackLeg': 0.64, 'BackLeg': 0.66}}[FORM]  # (Steve 2026-12-15: chunkier, shorter legs)
+             'reaver': {'FrontLeg': 1.0, 'MidFrontLeg': 0.92, 'MidBackLeg': 0.92, 'BackLeg': 0.94}}[FORM]  # (Steve 2026-12-15: chunkier, shorter legs)
 bpy.context.view_layer.objects.active = rig; rig.select_set(True)
 bpy.ops.object.mode_set(mode='EDIT')
 inv = rig.matrix_world.inverted()
@@ -117,11 +117,12 @@ def hive(base, light, dark, stripe, belly, eye, leg=None, spike=None, wing=rgb(2
                 spike=spike if spike is not None else light, wing=wing, wing_spot=wing_spot)
 PALETTES = {
     'drone': {
-        # The teal hive of the old world's desert (its drones, workers and defenders): teal shell, black tiger stripes,
-        # pale aqua edges, dark legs' tips, amber eyes.
-        'main': hive(rgb(40, 170, 175), rgb(170, 250, 235), rgb(12, 50, 62), rgb(10, 22, 30), rgb(70, 60, 60), (1.0, 0.55, 0.12)),
-        # variant-a: the copper hive (orange-brown, black stripes).
-        'variant-a': hive(rgb(200, 104, 44), rgb(255, 196, 120), rgb(70, 26, 10), rgb(30, 12, 8), rgb(80, 50, 40), (1.0, 0.85, 0.2)),
+        # The burrower (Steve 2026-12-15: chunkier, like the old world's burrowers and tunnelers): an orange dome with
+        # deep-blue flame markings, brown-orange legs, amber eyes.
+        'main': hive(rgb(226, 128, 40), rgb(255, 214, 120), rgb(90, 40, 12), rgb(26, 50, 130), rgb(80, 50, 40), (1.0, 0.75, 0.2),
+                     leg=rgb(40, 26, 20)),
+        # variant-a: the teal hive (teal, black stripes).
+        'variant-a': hive(rgb(40, 170, 175), rgb(170, 250, 235), rgb(12, 50, 62), rgb(10, 22, 30), rgb(70, 60, 60), (1.0, 0.55, 0.12)),
         # variant-b: the plum hive (violet-red, black stripes).
         'variant-b': hive(rgb(140, 48, 100), rgb(240, 140, 200), rgb(46, 12, 36), rgb(22, 8, 20), rgb(70, 40, 50), (0.4, 1.0, 0.5)),
     },
@@ -152,6 +153,11 @@ def paint_all(P):
         t = top(u); col = shell(u, t) * (0.6 + 0.4 * ss(0.0, 0.3, v))
         col = mix(col, P['light'], ss(0.8, 0.96, v) * ss(0.3, 0.7, t) * 0.6)
         col = mix(col, P['stripe'], tiger(u, v, n=2, width=0.12, seed=5, phase=0.1) * ss(0.3, 0.5, t) * 0.9)
+        if FORM == 'drone':  # (the burrower's dome: a deep-blue stripe down the ridge, flames licking out from it)
+            x = np.abs(u - 0.5)
+            col = mix(col, P['stripe'], ss(0.045, 0.025, x) * 0.95)
+            flame = ss(0.06, 0.02, np.abs(x - 0.05 - (1 - v) * 0.16 - 0.03 * np.sin(v * 9))) * ss(0.25, 0.05, x)
+            col = mix(col, P['stripe'], flame * 0.9)
         return col * blotch(amt=0.05)
     paint(S_PLATE, plate)
     def abd(u, v):  # (the abdomen: banded, a dark crease between bands, tiger stripes over the top)
@@ -218,43 +224,34 @@ def serrate(a, b, U, n, L, r, bones, edge=0.2):
 
 # ======== The body ========
 if FORM == 'drone':
-    CZ = 0.95
-    # The thorax: a low armoured oval over the hips.
-    ys = [-0.62, -0.45, -0.15, 0.15, 0.42, 0.56]
-    sweep(body, S_SHELL, [V(0, y, CZ + 0.04 * i) for i, y in enumerate(ys)], [0.3, 0.5, 0.6, 0.58, 0.48, 0.3],
-          [0.22, 0.34, 0.4, 0.38, 0.3, 0.18], [0.2, 0.28, 0.32, 0.3, 0.26, 0.16], lambda t: lerp_w(HEAD, THX, t * 2.2), sides=12)
-    sweep(body, S_BELLY, [V(0, y, CZ - 0.2) for y in (-0.5, -0.2, 0.2, 0.5)], [0.2, 0.42, 0.4, 0.2], [0.05] * 4, [0.12, 0.16, 0.15, 0.1], THX, sides=10)
-    # Three plates over the back, overlapping like roof tiles, each with a pair of raking spikes.
-    for i, (y0, y1, w) in enumerate([(-0.5, -0.12, 0.6), (-0.2, 0.2, 0.66), (0.12, 0.5, 0.6)]):
-        zz = CZ + 0.12 + i * 0.03
-        sweep(body, S_PLATE, [V(0, y, zz) for y in (y0, y0 + 0.06, (y0 + y1) / 2, y1 - 0.03, y1)], [w * 0.8, w * 0.92, w, w * 0.98, w * 0.86],
-              [0.24, 0.32, 0.36, 0.34, 0.26], [0.16, 0.2, 0.22, 0.2, 0.16], lerp_w(HEAD, THX, 0.5 + i * 0.25), sides=12, cap=False)
+    # The burrower: one great domed shell of overlapping bands over everything, like a pill bug's, from a lip over the
+    # head to a rounded rump; the head tucked under the front, chunky plated legs out from under its rim.
+    CZ = 0.9
+    sweep(body, S_BELLY, [V(0, y, CZ - 0.05) for y in (-0.8, -0.4, 0.2, 0.8, 1.3)], [0.4, 0.62, 0.68, 0.6, 0.3], [0.3] * 5,
+          [0.22, 0.3, 0.32, 0.28, 0.16], lambda t: lerp_w(THX, ABD, t * 2), sides=12)
+    BANDS = [(-0.95, -0.4, 0.78, 0.62), (-0.52, 0.06, 0.92, 0.82), (-0.06, 0.52, 0.98, 0.9), (0.4, 0.98, 0.94, 0.86), (0.86, 1.4, 0.82, 0.72), (1.28, 1.7, 0.6, 0.5)]
+    for i, (y0, y1, w, h) in enumerate(BANDS):
+        t0 = i / len(BANDS)
+        ys = [y0, y0 + 0.06, (y0 + y1) / 2, y1 - 0.04, y1]
+        zz = CZ + 0.02 - abs(i - 2.3) * 0.03
+        sweep(body, S_PLATE, [V(0, y, zz) for y in ys], [w * 0.86, w * 0.95, w, w * 0.98, w * 0.9], [h * 0.82, h * 0.95, h, h * 0.97, h * 0.88],
+              [0.12, 0.16, 0.18, 0.16, 0.12], lambda t, a=t0: lerp_w(HEAD if a < 0.2 else THX, ABD, max(0, a + t / len(BANDS) - 0.3) * 1.6), sides=14, cap=False)
+        # A short blunt spike either side of each band's crest, and one on the ridge.
         for sx in (-1, 1):
-            spike(spk, S_SPIKE, V(sx * 0.2, (y0 + y1) / 2 + 0.05, zz + 0.32), V(sx * 0.35, 0.8, 0.9), 0.26 - i * 0.03, 0.06, lerp_w(HEAD, THX, 0.5 + i * 0.25))
-    # The head: a blunt wedge down in front, a dark line down its brow, two pairs of glowing eyes, hooked mandibles.
-    hy = [-0.5, -0.66, -0.84, -1.0, -1.1]
-    sweep(body, S_HEAD, [V(0, y, CZ - 0.02 - 0.12 * i) for i, y in enumerate(hy)], [0.3, 0.34, 0.32, 0.24, 0.0], [0.24, 0.26, 0.22, 0.14, 0.0],
-          [0.18, 0.2, 0.18, 0.12, 0.0], HEAD, sides=10)
+            spike(spk, S_SPIKE, V(sx * w * 0.55, (y0 + y1) / 2, zz + h * 0.78), V(sx * 0.5, 0.4, 1), 0.16, 0.06, lerp_w(THX, ABD, t0 * 1.6))
+    # The rump: the last band's end closed by a rounded plate.
+    ball(body, S_PLATE, V(0, 1.58, CZ + 0.12), (0.5, 0.26, 0.44), ABD, rings=6, sides=12)
+    # The head: blunt, tucked under the front lip, with glowing eyes and hooked mandibles.
+    hy = [-0.75, -0.95, -1.1, -1.2]
+    sweep(body, S_HEAD, [V(0, y, CZ - 0.1 - 0.06 * i) for i, y in enumerate(hy)], [0.36, 0.4, 0.32, 0.0], [0.24, 0.24, 0.16, 0.0],
+          [0.2, 0.2, 0.14, 0.0], HEAD, sides=10)
     for sx in (-1, 1):
-        ball(eyes, S_HEAD, V(sx * 0.2, -0.8, CZ + 0.04), (0.07, 0.08, 0.06), HEAD)
-        ball(eyes, S_HEAD, V(sx * 0.27, -0.66, CZ + 0.1), (0.045, 0.05, 0.04), HEAD)
-        # A mandible: from the jaw's side, forward and down, hooking in.
-        r0 = V(sx * 0.2, -0.95, CZ - 0.32)
-        tube(body, S_MAND, [r0, r0 + V(sx * 0.06, -0.2, -0.06), r0 + V(sx * 0.02, -0.38, -0.14), r0 + V(-sx * 0.1, -0.48, -0.2), r0 + V(-sx * 0.18, -0.5, -0.22)],
-             [0.08, 0.075, 0.06, 0.035, 0], HEAD, sides=8)
-        # Two short horns above the eyes, raking back.
-        spike(spk, S_SPIKE, V(sx * 0.16, -0.72, CZ + 0.16), V(sx * 0.3, 0.6, 1), 0.24, 0.05, HEAD)
-    # The abdomen: big, banded, raised behind, closing to a blunt point with a short spike.
-    ay = [0.42, 0.6, 0.92, 1.3, 1.66, 1.94, 2.12]
-    az = [CZ + 0.02, CZ + 0.1, CZ + 0.24, CZ + 0.34, CZ + 0.36, CZ + 0.3, CZ + 0.22]
-    sweep(body, S_ABD, [V(0, y, z) for y, z in zip(ay, az)], [0.34, 0.56, 0.7, 0.72, 0.62, 0.4, 0.0],
-          [0.3, 0.48, 0.6, 0.62, 0.52, 0.32, 0.0], [0.26, 0.4, 0.5, 0.5, 0.42, 0.26, 0.0], lambda t: lerp_w(THX, ABD, t * 3), sides=14)
-    spike(spk, S_SPIKE, V(0, 2.08, CZ + 0.24), V(0, 1, -0.2), 0.3, 0.08, ABD)
-    # A ridge of short spikes down the abdomen's back.
-    for k, (y, z) in enumerate(((0.95, CZ + 0.84), (1.3, CZ + 0.95), (1.66, CZ + 0.88))):
-        spike(spk, S_SPIKE, V(0, y, z - 0.04), V(0, 0.6, 1), 0.22, 0.06, ABD)
+        ball(eyes, S_HEAD, V(sx * 0.24, -1.0, CZ + 0.02), (0.07, 0.08, 0.06), HEAD)
+        r0 = V(sx * 0.2, -1.08, CZ - 0.26)
+        tube(body, S_MAND, [r0, r0 + V(sx * 0.06, -0.2, -0.06), r0 + V(sx * 0.02, -0.36, -0.14), r0 + V(-sx * 0.1, -0.44, -0.2), r0 + V(-sx * 0.18, -0.46, -0.22)],
+             [0.1, 0.09, 0.07, 0.04, 0], HEAD, sides=8)
 else:
-    CZ = 1.1
+    CZ = 1.45  # (the ambusher stands high on long legs, Steve 2026-12-15: more nimble)
     # The forebody: a raised armoured dome over the hips, its front lip jutting over the head.
     ys = [-0.86, -0.7, -0.4, -0.05, 0.25, 0.4]
     zs = [CZ - 0.05, CZ + 0.02, CZ + 0.1, CZ + 0.14, CZ + 0.12, CZ + 0.1]
@@ -264,23 +261,23 @@ else:
           [0.14, 0.2, 0.22, 0.18, 0.1], lambda t: lerp_w(THX, ABD, t * 2), sides=10)
     # The abdomen under the wing covers, banded, its end showing behind them with a sting.
     ay = [0.2, 0.5, 0.9, 1.3, 1.7, 2.0, 2.22]
-    az = [CZ, CZ + 0.08, CZ + 0.18, CZ + 0.2, CZ + 0.12, CZ - 0.02, CZ - 0.14]
+    az = [CZ, CZ + 0.12, CZ + 0.3, CZ + 0.42, CZ + 0.44, CZ + 0.36, CZ + 0.26]
     sweep(body, S_ABD, [V(0, y, z) for y, z in zip(ay, az)], [0.4, 0.6, 0.72, 0.72, 0.6, 0.4, 0.0],
           [0.34, 0.5, 0.58, 0.56, 0.46, 0.3, 0.0], [0.3, 0.42, 0.48, 0.46, 0.38, 0.24, 0.0], lambda t: lerp_w(THX, ABD, t * 3), sides=14)
-    spike(spk, S_SPIKE, V(0, 2.16, CZ - 0.12), V(0, 1, -0.5), 0.45, 0.09, ABD, bend=V(0, 0, -0.3))
+    spike(spk, S_SPIKE, V(0, 2.16, CZ + 0.28), V(0, 1, -0.5), 0.45, 0.09, ABD, bend=V(0, 0, -0.3))
     # The wing covers: two great humped shells from the forebody's back over the abdomen, parted a little behind.
     for sx in (-1, 1):
         cy = [0.0, 0.3, 0.7, 1.1, 1.5, 1.8, 1.96]
-        cz = [CZ + 0.5, CZ + 0.66, CZ + 0.76, CZ + 0.74, CZ + 0.62, CZ + 0.44, CZ + 0.32]
+        cz = [CZ + 0.5, CZ + 0.76, CZ + 0.98, CZ + 1.1, CZ + 1.1, CZ + 0.96, CZ + 0.78]  # (the covers rise to a peak behind, a tall wedge)
         cx = [0.18, 0.24, 0.3, 0.33, 0.33, 0.3, 0.26]
         sweep(body, S_PLATE, [V(sx * (x * 0.7 + 0.015 * i), y, z) for i, (x, y, z) in enumerate(zip(cx, cy, cz))],
               [0.22, 0.34, 0.42, 0.44, 0.4, 0.3, 0.0], [0.14, 0.2, 0.24, 0.24, 0.2, 0.14, 0.0], [0.06, 0.1, 0.12, 0.12, 0.1, 0.07, 0.0],
               lambda t: lerp_w(THX, ABD, t * 2.5), sides=12, ups=[V(sx * 0.45, 0, 1).normalized()] * 7)
         # The folded wing between the covers: a long spotted leaf from the shoulder back past the covers' end.
-        leaf(body, S_WING, V(sx * 0.12, 0.1, CZ + 0.62), V(sx * 0.22, 2.35, CZ + 0.4), 0.2, 0.035, lambda t: lerp_w(THX, ABD, t * 2),
+        leaf(body, S_WING, V(sx * 0.12, 0.1, CZ + 0.62), V(sx * 0.22, 2.3, CZ + 1.15), 0.2, 0.035, lambda t: lerp_w(THX, ABD, t * 2),
              V(sx, 0, 0.3), profile=(0.3, 0.8, 1.0, 1.0, 0.85, 0.0), sides=8)
         # A row of spikes along each cover's outer edge.
-        for k, (y, z) in enumerate(((0.45, CZ + 0.62), (0.9, CZ + 0.72), (1.35, CZ + 0.66))):
+        for k, (y, z) in enumerate(((0.45, CZ + 0.78), (0.9, CZ + 1.02), (1.35, CZ + 1.08))):
             spike(spk, S_SPIKE, V(sx * 0.62, y, z - 0.08), V(sx * 0.9, 0.5, 0.6), 0.22, 0.06, lerp_w(THX, ABD, 0.4 + k * 0.25))
     # A crest of three spikes over the forebody, raking back.
     for k, y in enumerate((-0.55, -0.3, -0.05)):
@@ -323,14 +320,14 @@ for leg in WALK:
             # A chunky spiked thigh, then a thin dark spear of a leg.
             U1 = up_of(root, knee)
             if U1.z < 0: U1 = -U1
-            leaf(legs, S_LEAF, root, knee + (knee - root).normalized() * 0.12, 0.3, 0.2, [W1] * 5 + [lerp_w(W1, W2, 0.5)], U1,
+            leaf(legs, S_LEAF, root, knee + (knee - root).normalized() * 0.12, 0.2, 0.11, [W1] * 5 + [lerp_w(W1, W2, 0.5)], U1,
                  profile=(0.7, 1.0, 1.0, 0.85, 0.55, 0.0))
             serrate(root, knee, U1, 2, 0.16, 0.05, W1, edge=0.2)
-            ball(legs, S_LEG, knee, 0.16, lerp_w(W1, W2, 0.5), rings=5, sides=8)
+            ball(legs, S_LEG, knee, 0.1, lerp_w(W1, W2, 0.5), rings=5, sides=8)
             dk = (knee - root).normalized()
             tube(legs, S_LEG, [knee - dk * 0.15, knee, knee.lerp(ank, 0.33), knee.lerp(ank, 0.66), ank, ank.lerp(tip, 0.33), ank.lerp(tip, 0.66), ank.lerp(tip, 0.9), tip],
-                 [0.13, 0.15, 0.14, 0.13, 0.12, 0.11, 0.085, 0.05, 0], [W1, lerp_w(W1, W2, 0.5), W2, W2, lerp_w(W2, W3, 0.5), W3, W3, W3, W3], sides=7)
-            ball(legs, S_LEG, ank, 0.14, lerp_w(W2, W3, 0.5), rings=5, sides=8)
+                 [0.075, 0.085, 0.08, 0.075, 0.07, 0.06, 0.045, 0.025, 0], [W1, lerp_w(W1, W2, 0.5), W2, W2, lerp_w(W2, W3, 0.5), W3, W3, W3, W3], sides=7)
+            ball(legs, S_LEG, ank, 0.085, lerp_w(W2, W3, 0.5), rings=5, sides=8)
 
 # ======== The reaver's scythes (on the front legs: the attack lifts them and swings them down) ========
 if FORM == 'reaver':
@@ -360,7 +357,7 @@ if FORM == 'reaver':
         d3 = (tip - ank)
         U3 = d3.normalized().cross(n)
         if U3.dot(V(0, -1, 0)) < 0: U3 = -U3
-        pts, _ = leaf(legs, S_LEAF, ank - d3.normalized() * 0.1, tip, 0.42, 0.15, W3, U3,
+        pts, _ = leaf(legs, S_LEAF, ank - d3.normalized() * 0.1, tip, 0.34, 0.1, W3, U3,
                       profile=(0.7, 1.0, 1.0, 0.85, 0.5, 0.0), bulge=0.42, sides=8)
         for k in range(4):
             t = 0.2 + 0.17 * k

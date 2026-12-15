@@ -837,6 +837,12 @@
 - 2026-12-15 Steve: chunkier, especially the legs, and smaller. Leg chains shrunk to 0.62-0.66, leg plates about 1.6x
   thicker, the reaver's spear legs and the stinger's legs thicker, the stinger's body fuller; HEIGHT 1.0 (drone), 1.15
   (reaver), 2.1 (stinger), radii 0.5 / 0.65. Don't grow them back without asking.
+- 2026-12-15 Steve, later: one an ambusher (nimble), one a burrower (chunky); the wasps upright as in the references.
+  `silithid` is now the **Sandhive Burrower** (drone form rebuilt as a domed banded shell, orange with blue flames; the
+  crawler moved to the extras), `silithidreaver` the **Sandhive Ambusher** (walking legs 0.92-0.94, thin; body raised
+  to 1.45, the covers rising to a tall wedge). The stinger's rest pose is pitched upright (`Thorax` turned 58 degrees,
+  the abdomen aimed straight down, then `pose.armature_apply`), wings raised in a V facing front, its two front leg
+  pairs long black blades spread wide. HEIGHT 1.05 / 1.5 / 2.4.
 
 ## Chimaeras (2026-12-14)
 - **Cliffwing Chimaera** (`scripts/blender/chimaera.py`): new geometry on a rig of its own (no pack has a winged or
