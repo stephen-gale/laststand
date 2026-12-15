@@ -902,8 +902,8 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
 ## Banshees (2026-12-14)
 - `scripts/blender/banshee.py <KayKit Adventurers> <out> wailer|shrieker`: KayKit's Rogue (rig and every clip kept), her
   legs, cape and weapons set aside; slim_body first (the gown and sleeves are measured on the slim waist), then a lofted
-  two-layer gown from the waist to the ground (twelve folds, a tattered hem; the shrieker's an open black overgown on a
-  red underskirt), bell sleeves hanging from the forearms, hooked claws, a belt with a glowing gem, long ears (nelfkit),
+  two-layer gown from the waist to the ground (twelve folds, a tattered hem; the shrieker's an open lilac overgown on a
+  violet underskirt: Steve, 2026-12-15, the light style only, blue and purple), bell sleeves hanging from the forearms, hooked claws, a belt with a glowing gem, long ears (nelfkit),
   and a great upswept mane grown from metaball `lock`s (worg.py's method) then remeshed, smoothed and decimated, rigid
   on `head`. ground_head last. Eyes, gem and the wailer's hem on `_glow` materials; the body material is `<key>_ghost`,
   which makeFigure (src/ui/models.ts) draws at 0.82 opacity.

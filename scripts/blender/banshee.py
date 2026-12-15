@@ -7,9 +7,10 @@
 #             long swept elf ears, a white-lavender gown that flares to the ground in tattered points and fades to a
 #             cold glow at the hem, long open bell sleeves hanging in tatters, bare clawed hands, a silver belt with a
 #             skull clasp and a blue gem. Rakes with both claws.
-#   shrieker  Mournveil Shrieker (type 'bansheecaster'): the same ghost in black and blood red, after Stratholme's and
-#             the Plaguelands' shriekers: a crimson mane, a black overgown open at the front over a red underskirt, a
-#             tall fan of black spines behind the neck, a red gem. Hurls shadow and shrieks.
+#   shrieker  Mournveil Shrieker (type 'bansheecaster'): the same ghost in pale lavender and violet (Steve, 2026-12-15:
+#             the light style only, blue and purple, as Tirisfal's Lost Souls and the Forlorn Spirits): a violet mane,
+#             a lilac-white overgown open at the front over a violet underskirt, both fading to a violet glow at the
+#             hem, a tall fan of lilac spines behind the neck, a violet gem. Hurls shadow and shrieks.
 #
 # Both: glowing eyes (the head's eye faces moved to `banshee_glow`), smooth shapes (the mane is grown from metaballs,
 # the gown and sleeves lofted and smooth shaded), and one atlas (the Rogue's, repainted). The body material is named
@@ -45,12 +46,12 @@ slim_body(rig, body_meshes)  # (first, so the gown and sleeves are measured on a
 
 # ---- The palette ----
 if DARK:
-    SKIN_D, SKIN_L = rgb(70, 84, 112), rgb(196, 208, 226)        # grey-blue corpse pallor
-    HAIR_D, HAIR_L = rgb(70, 6, 14), rgb(236, 70, 64)            # crimson mane
-    GOWN_D, GOWN_L = rgb(10, 8, 18), rgb(62, 52, 80)             # black gown
-    UNDER_D, UNDER_L = rgb(70, 6, 14), rgb(190, 30, 36)          # blood-red underskirt
-    TRIM_D, TRIM_L = rgb(90, 64, 36), rgb(226, 186, 110)          # tarnished gold
-    GEM = (1.0, 0.16, 0.14); EYE = (1.0, 0.86, 0.8); HEM = None
+    SKIN_D, SKIN_L = rgb(112, 96, 160), rgb(232, 224, 250)       # pale lavender
+    HAIR_D, HAIR_L = rgb(92, 50, 170), rgb(232, 214, 255)        # violet mane, near white at the tips
+    GOWN_D, GOWN_L = rgb(118, 92, 172), rgb(238, 230, 252)       # lilac-white overgown
+    UNDER_D, UNDER_L = rgb(86, 48, 150), rgb(190, 150, 236)      # violet underskirt
+    TRIM_D, TRIM_L = rgb(80, 70, 116), rgb(226, 222, 244)        # silver
+    GEM = (0.72, 0.4, 1.0); EYE = (0.94, 0.9, 1.0); HEM = (0.78, 0.6, 1.0)
 else:
     SKIN_D, SKIN_L = rgb(92, 120, 160), rgb(222, 238, 250)       # cold blue-white
     HAIR_D, HAIR_L = rgb(70, 128, 200), rgb(226, 248, 255)        # icy mane, white at the tips
@@ -178,9 +179,9 @@ gown_rings = [(WAIST_Z + 0.02, wx + 0.02, wyf + 0.02, wyb + 0.02, 0.0), (0.58, W
               (0.2, WR + 0.34, wyf + 0.36, wyb + 0.38, 0.07), (0.1, WR + 0.46, wyf + 0.46, wyb + 0.52, 0.08),
               (0.04, WR + 0.56, wyf + 0.54, wyb + 0.64, 0.08)]
 if DARK:
-    under = gown(f'{P}_Underskirt', S_UNDER, gown_rings, hem_jag=0.06, front_short=0.0)
+    under = gown(f'{P}_Underskirt', S_UNDER, gown_rings, hem_jag=0.06, front_short=0.0, glow_band=(hemglow, 0.11))
     over_rings = [(z, rx + 0.02, ryf + 0.02, ryb + 0.02, fd) for z, rx, ryf, ryb, fd in gown_rings]
-    gown(f'{P}_Gown', S_GOWN, over_rings, open_front=math.radians(28), hem_jag=0.1, front_short=0.0)
+    gown(f'{P}_Gown', S_GOWN, over_rings, open_front=math.radians(28), hem_jag=0.1, front_short=0.0, glow_band=(hemglow, 0.11))
 else:
     gown(f'{P}_Gown', S_GOWN, gown_rings, hem_jag=0.1, front_short=0.05, glow_band=(hemglow, 0.11))
 
@@ -239,7 +240,7 @@ gm = Part(f'{P}_Gem', rig, gem)
 shell(gm, (0, 0), (0, cy - 0.005, cz), (0.045, 0.03, 0.045), {'spine': 0.5, 'hips': 0.5}, lat=(-90, 90), lon=(180, 360), seg=(4, 8), thick=0.01)
 smooth(gm.build())
 
-# A collar of lace at the bodice's neckline, and (shrieker) a tall fan of black spines behind the neck.
+# (shrieker) a tall fan of lilac spines behind the neck.
 if DARK:
     fan = Part(f'{P}_Collar', rig, mat)
     for i, a in enumerate(range(-70, 71, 20)):
