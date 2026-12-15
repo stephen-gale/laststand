@@ -3,11 +3,11 @@
 # paws, the head carried low under high shoulders) and dressed with the look that sells a WoW wolf at phone distance:
 # a tall crest of spiky hackles over the neck and shoulders, a ruff at the cheeks and throat, a ridge down the back, a
 # bushy spiked tail, black claws, fangs over the lip and amber eyes. Painted through a small gradient atlas (dark saddle,
-# pale belly, legs and muzzle; hackles dark at the root, pale at the tip), so the canyons' light brown palette is the same mesh with
+# pale belly, legs and muzzle; hackles dark at the root, pale at the tip), so the canyons' light brown palette and the Hinterlands' silver-white one are the same mesh with
 # another atlas (TINTS in src/ui/models.ts).
 #
 #   python scripts/blender/wolf.py <Wolf.gltf> <out dir>
-# writes <out>/wolf.glb, wolf.blend, wolf_texture.png and the palettes wolf-canyon_texture.png, wolf-variant-a/b_texture.png.
+# writes <out>/wolf.glb, wolf.blend, wolf_texture.png and the palettes wolf-canyon_texture.png, wolf-silvermane_texture.png, wolf-variant-a/b_texture.png.
 import bpy, bmesh, math, random, sys, os
 import numpy as np
 from mathutils import Vector, Matrix
@@ -242,6 +242,8 @@ PALETTES = {
                  claw=['#0d0d10', '#2c2c33'], teeth=['#d9d2b8', '#f4efdd'], nose=['#111114', '#2a2a2e'], eye=['#ffb21e', '#ffd25a']),
     'wolf-canyon': dict(body=['#f0e2c4', '#d9b98a', '#b08a5a', '#86643e', '#5e4429'], mane=['#5a3f26', '#8a6640', '#c7a473', '#f1e2c2'],  # the red canyons' light brown
                  claw=['#0e0b08', '#2e261e'], teeth=['#dcd2b2', '#f6f0dc'], nose=['#120e0b', '#2c2420'], eye=['#ffb21e', '#ffd25a']),
+    'wolf-silvermane': dict(body=['#f6f8fa', '#dde2e7', '#b3bbc4', '#87909b', '#5f6873'], mane=['#59626d', '#8c95a0', '#c6ccd3', '#f7f9fb'],  # the Hinterlands' Silvermane Wolf: silver-white, cool grey streaks
+                 claw=['#0b0c10', '#2a2c33'], teeth=['#dcd6c0', '#f7f3e4'], nose=['#0f1014', '#2a2b30'], eye=['#ffb21e', '#ffd25a']),
     'wolf-variant-a': dict(body=['#e2d2b0', '#bfa275', '#8a6a42', '#5d432a', '#3f2c1c'], mane=['#3e2a1a', '#6b4c2e', '#a7865a', '#dcc79e'],  # prairie / coyote
                  claw=['#0e0b08', '#2e261e'], teeth=['#dcd2b2', '#f6f0dc'], nose=['#120e0b', '#2c2420'], eye=['#ffb21e', '#ffd25a']),
     'wolf-variant-b': dict(body=['#7b7a80', '#4a4a50', '#2c2c32', '#1b1b20', '#121216'], mane=['#141418', '#26262c', '#4a4a52', '#7c7c86'],  # black worg-dark

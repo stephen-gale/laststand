@@ -187,7 +187,7 @@ const MODELS = {
     clips: ['Idle_Combat', 'Walking_D_Skeletons', '1H_Melee_Attack_Jump_Chop', 'Hit_A', 'Block_Hit', 'Death_C_Skeletons', 'Spawn_Ground_Skeletons', 'Skeletons_Inactive_Floor_Pose', 'Skeletons_Awaken_Floor', 'Taunt'],
   },
   // The wolves: Quaternius's wolf rebuilt WoW-style (hackles, claws, fangs; scripts/blender/wolf.py); the red canyons'
-  // Canyon Wolf is the same model in light brown (TINTS in src/ui/models.ts).
+  // Canyon Wolf is the same model in light brown, and the Silvermane Wolf in silver-white (TINTS in src/ui/models.ts).
   // The bear: a new smooth body grown on Quaternius's wolf rig, all its clips kept (scripts/blender/bear.py).
   // The haunted woods' worgs (a new smooth body on the wolf's rig, scripts/blender/worg.py) and worgen (a new smooth body
   // on KayKit's Barbarian rig, both roles from scripts/blender/worgen.py).
@@ -212,7 +212,7 @@ const MODELS = {
   lioness: { src: `${process.env.MOBS ?? 'mobs'}/lion/lioness.glb`, clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   tiger: { src: mob('bigcat'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['panther'] },
   bear: { src: mob('bear'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
-  wolf: { src: mob('wolf'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['wolf-canyon'] },
+  wolf: { src: mob('wolf'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['wolf-canyon', 'wolf-silvermane'] },
   // The cave's vermin.
   rat: { src: easy('Rat'), clips: ['Rat_Idle', 'Rat_Run', 'Rat_Attack', 'Rat_Jump', 'Rat_Death'] },
   // The swamp's creatures.
@@ -367,9 +367,12 @@ const MODELS = {
   dryad: { src: mob('dryad'), clips: ['Idle', 'Running_A', 'Throw', '1H_Melee_Attack_Stab', 'Hit_A', 'Death_A'], tints: ['dryad-moss'] },
   // Moonwood's Shadehorn satyrs: goat legs, ibex horns and claws on KayKit's Barbarian (scripts/blender/satyr.py builds
   // all three roles).
+  // The succubus (the Shadowlash Temptress): KayKit's Rogue with bat wings, horns, hooves, a tail and a whip, the wings',
+  // tail's and lash's motion keyed into her clips (scripts/blender/succubus.py).
+  succubus: { src: mob('succubus'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Death_A'] },
   satyr: { src: mob('satyr'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   // The moonkin: a smooth new body on KayKit's Barbarian rig (scripts/blender/moonkin.py), both roles from one script.
-  moonkin: { src: `${process.env.MOBS ?? 'mobs'}/moonkin/moonkin.glb`, clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
+  moonkin: { src: `${process.env.MOBS ?? 'mobs'}/moonkin/moonkin.glb`, clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'], tints: ['moonkin-owlbeast'] }, // (and the Highland Owlbeast's red-and-black atlas)
   moonkincaster: { src: `${process.env.MOBS ?? 'mobs'}/moonkin/moonkincaster.glb`, clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // The Cackling Imp: the Barbarian's rig, a head, horns, ears, claws, a fur kilt, a tail and fire of its own (scripts/blender/imp.py).
   imp: { src: mob('imp'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
