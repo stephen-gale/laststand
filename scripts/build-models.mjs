@@ -506,6 +506,14 @@ for (const [key, src] of Object.entries(PROPS)) {
   await io.write(`public/models/props/${key}.glb`, doc);
   console.log('prop', key.padEnd(14), `${(statSync(`public/models/props/${key}.glb`).size / 1024).toFixed(0)} KB`);
 }
+// The heroes of the other races (scripts/blender/race.py: mobs/<class>_<race>), each as its Human's entry: the same
+// clips and dropped pieces, the race's own hood, and plate sets fitted to the race's body (scripts/blender/plate.py run
+// on the race's Knight: mobs/plate_<race>).
+for (const race of ['dwarf', 'nightelf', 'deathless']) {
+  MODELS[`knight_${race}`] = { ...MODELS.knight, src: mob(`knight_${race}`), plateDir: `plate_${race}` };
+  MODELS[`rogue_${race}`] = { ...MODELS.rogue, src: mob(`rogue_${race}`), hood: mob(`rogue_hooded_${race}`) };
+  MODELS[`mage_${race}`] = { ...MODELS.mage, src: mob(`mage_${race}`) };
+}
 let total = 0;
 for (const [key, m] of Object.entries(MODELS)) {
   if (only.length && !only.includes(key)) continue;
@@ -525,7 +533,7 @@ for (const [key, m] of Object.entries(MODELS)) {
     await doc.transform(unpartition()); // (one buffer, as a .glb needs)
   }
   for (let n = 0; n < (m.plates ?? 0); n++) {
-    const pd = await io.read(`${process.env.MOBS ?? 'mobs'}/plate/plate_${n}.glb`);
+    const pd = await io.read(`${process.env.MOBS ?? 'mobs'}/${m.plateDir ?? 'plate'}/plate_${n}.glb`);
     const body = root.listNodes().find(x => x.getSkin() && x.getMesh());
     const names = sk => sk.listJoints().map(j => j.getName()).join();
     for (const pn of pd.getRoot().listNodes()) {

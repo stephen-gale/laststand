@@ -26,6 +26,7 @@ import { groundOf, hushAudio, isMuted, setMuted, setMusic, sfx, unlockAudio } fr
 import { Controls } from './ui/input';
 import { ABILITY_ICON, ARC_IDS, ARCHER_ARC, ARCHER_POPUPS, MAGE_ARC, MAGE_POPUPS, NAMES, iconFor, POPUPS, PROCS, STRIKE, STYLE_BTN, VITALS_BELOW, fan } from './ui/layout';
 import { figureOf, loadModels, type ModelKey } from './ui/models';
+import { RACES, RACE_BLURB, RACE_NAMES, raceOf, type RaceId } from './ui/races';
 import { View, SHRINE_COLOUR, LOOT_COLOURS, enemyFigure, idleClip } from './ui/view';
 import { MiniMap, type Goal, type Mark } from './ui/minimap';
 import type { GiverMark } from './ui/folk';
@@ -138,10 +139,11 @@ async function start() {
     const remote = await Promise.race([pullBundle().catch(() => null), new Promise<null>(r => setTimeout(() => r(null), 5000))]);
     if (remote && isNewer(remote)) { applyBundle(remote); location.reload(); return; }
   }
-  await loadModels(import.meta.env.BASE_URL, (d, t) => { $('load').style.width = `${d / t * 100}%`; });
+  const me = loadProfile(), hero = figureOf(me.cls, raceOf(me));
+  await loadModels(import.meta.env.BASE_URL, (d, t) => { $('load').style.width = `${d / t * 100}%`; }, [hero]); // (the hero's race's model, if not Human's)
 
   const view = new View(canvas, $('pops'), WORLD_SEED);
-  view.setClass(loadProfile().cls); // (the Knight, or the Archer)
+  view.setClass(me.cls, raceOf(me)); // (the Knight, the Archer or the Mage, as their race)
   const minimap = new MiniMap($('minimap') as HTMLCanvasElement);
   /** On the maps: shrines not yet used, and loot lying about to pick up (not a quest's reward, which comes to you). */
   const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
@@ -535,7 +537,7 @@ async function start() {
     $('talbtn')?.addEventListener('click', () => talentScreen(from)); // (talents live on the Character screen; none till level 2)
     $('achbtn').addEventListener('click', () => achievementScreen(from));
     overlay.querySelectorAll<HTMLElement>('[data-item]').forEach(el => el.addEventListener('click', () => itemTip(el, Number(el.dataset.item))));
-    portrait = new Portrait($('doll3d') as HTMLCanvasElement, dollKey === 'knight' ? figureOf(profile.cls) : dollKey, profile.worn, style);
+    portrait = new Portrait($('doll3d') as HTMLCanvasElement, dollKey === 'knight' ? figureOf(profile.cls, raceOf(profile)) : dollKey, profile.worn, style);
     overlay.querySelectorAll<HTMLElement>('[data-worn]').forEach(el => el.addEventListener('click', () => wornTip(el, el.dataset.worn as GearSlot)));
     // Equip under a weapon: fight in its style (weapon and shield, two-handed, dual wield), now and in runs to come.
     overlay.querySelectorAll<HTMLElement>('[data-style]').forEach(el => el.addEventListener('click', () => {
@@ -774,7 +776,7 @@ async function start() {
     const rows = characters();
     show(`<h1>Change character</h1><button id="cnew">New character</button>
       <div class="chars">${rows.map(r => `<button class="charrow alt${r.active ? ' on' : ''}" data-id="${r.id}">
-        ${gameIcon(`cls_${r.cls}`, 'clsicon')}<b>${esc(nameOf(r))}<small>Level ${r.level} ${CLASS_NAMES[r.cls]}</small></b><span>Item level ${r.itemLevel ?? '—'}</span><span>${formatTime(r.played)}</span><i class="edit" role="button" aria-label="Edit ${esc(nameOf(r))}">${SETTINGS_ICON}</i></button>`).join('')}</div>
+        ${gameIcon(`cls_${r.cls}`, 'clsicon')}<b>${esc(nameOf(r))}<small>Level ${r.level} ${r.race === 'human' ? '' : `${RACE_NAMES[r.race]} `}${CLASS_NAMES[r.cls]}</small></b><span>Item level ${r.itemLevel ?? '—'}</span><span>${formatTime(r.played)}</span><i class="edit" role="button" aria-label="Edit ${esc(nameOf(r))}">${SETTINGS_ICON}</i></button>`).join('')}</div>
       <button id="back">Back</button>`, true, refresh);
     const reload = () => { freezeStats(); location.reload(); };
     $('back').addEventListener('click', () => title());
@@ -806,16 +808,22 @@ async function start() {
     const BLURB: Record<ClassId, string> = { knight: 'Plate · Strength · melee', archer: 'Leather · Agility · bow', mage: 'Cloth · Intellect · spells' };
     show(`<h1>New character</h1><div class="classes">${CLASSES.map(c => `<button class="classpick alt" data-cls="${c}">${gameIcon(`cls_${c}`)}<b>${CLASS_NAMES[c]}</b><small>${BLURB[c]}</small></button>`).join('')}</div><button id="back" class="alt">Back</button>`);
     $('back').addEventListener('click', () => charactersScreen());
-    for (const el of overlay.querySelectorAll<HTMLElement>('.classpick')) el.addEventListener('click', () => nameScreen(el.dataset.cls as ClassId));
+    for (const el of overlay.querySelectorAll<HTMLElement>('.classpick')) el.addEventListener('click', () => raceScreen(el.dataset.cls as ClassId));
+  };
+  /** New character, then: a race (looks only). */
+  const raceScreen = (cls: ClassId) => {
+    show(`<h1>Choose a race</h1><div class="classes">${RACES.map(r => `<button class="classpick alt" data-race="${r}"><b>${RACE_NAMES[r]}</b><small>${RACE_BLURB[r]}</small></button>`).join('')}</div><button id="back" class="alt">Back</button>`);
+    $('back').addEventListener('click', () => classScreen());
+    for (const el of overlay.querySelectorAll<HTMLElement>('.classpick')) el.addEventListener('click', () => nameScreen(cls, el.dataset.race as RaceId));
   };
   /** New character, then: a name (a random one to start from; edit it, or roll another). */
-  const nameScreen = (cls: ClassId, name = randomName(cls)) => {
-    show(`<h1>Name your ${CLASS_NAMES[cls]}</h1><div class="namerow"><input id="cname" maxlength="${NAME_MAX}" value="${esc(name)}" autocomplete="off" spellcheck="false" aria-label="Name"><button id="croll" class="alt" aria-label="Another name">${DICE_ICON}</button></div>
+  const nameScreen = (cls: ClassId, race: RaceId, name = randomName(cls)) => {
+    show(`<h1>Name your ${race === 'human' ? '' : `${RACE_NAMES[race]} `}${CLASS_NAMES[cls]}</h1><div class="namerow"><input id="cname" maxlength="${NAME_MAX}" value="${esc(name)}" autocomplete="off" spellcheck="false" aria-label="Name"><button id="croll" class="alt" aria-label="Another name">${DICE_ICON}</button></div>
       <button id="cmake">Create</button><button id="back" class="alt">Back</button>`, false, true);
     const input = $('cname') as HTMLInputElement;
     $('croll').addEventListener('click', () => { input.value = randomName(cls, input.value); });
-    $('back').addEventListener('click', () => classScreen());
-    $('cmake').addEventListener('click', () => { saveStats(); newCharacter(cls, cleanName(input.value) || randomName(cls)); freezeStats(); location.reload(); });
+    $('back').addEventListener('click', () => raceScreen(cls));
+    $('cmake').addEventListener('click', () => { saveStats(); newCharacter(cls, cleanName(input.value) || randomName(cls), race); freezeStats(); location.reload(); });
   };
   /** Change a name: a box over the screen, Save or Cancel. */
   const askName = (now: string, cls: ClassId, done: (name: string) => void) => {
@@ -836,7 +844,7 @@ async function start() {
   const face = new Face($('facecv') as HTMLCanvasElement);
   const refreshFace = () => {
     const k = `${state.style}|${Object.values(profile.worn).map(i => i?.id).join(',')}`;
-    if (k !== faceKey) { faceKey = k; face.dressAs(profile.worn, state.style, figureOf(profile.cls)); }
+    if (k !== faceKey) { faceKey = k; face.dressAs(profile.worn, state.style, figureOf(profile.cls, raceOf(profile))); }
     face.tick();
   };
   // The target frame, top middle: what you've targeted (its portrait, level coloured by how it compares with yours,

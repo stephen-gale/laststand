@@ -20,6 +20,7 @@ import { buzz, groundOf, sfx } from './audio';
 import { Fx } from './fx';
 import { attach, figureOf, flash, loop, makeFigure, makeProp, once, scrub, type Figure, type ModelKey } from './models';
 import { SwordTrail } from './trail';
+import type { RaceId } from './races';
 import { Folk, type GiverMark } from './folk';
 import { SEE, WorldView, propGroup } from './world';
 
@@ -339,6 +340,7 @@ export class View {
   private horse: Figure;
   private standY = 0;
   private cls: ClassId = 'knight';
+  private race: RaceId = 'human';
   private shotAt = -1; // seconds since the Archer's last arrow (for the shooting clip)
   /** The Archer's Frost Trap, set on the ground: a frosted ring with a snowflake. */
   private trapMesh = (() => {
@@ -1003,12 +1005,12 @@ export class View {
   /** What's worn, on the warrior, holding the weapons of the style he's fighting in. */
   dress(worn: Partial<Record<GearSlot, Item>>, style: Style) { dress(this.player, worn, style); }
   /** The character's class: the Knight's figure, or the Rogue for the Archer (once, as the game starts). */
-  setClass(cls: ClassId) {
-    if (cls === this.cls) return;
-    this.cls = cls;
+  setClass(cls: ClassId, race: RaceId = 'human') {
+    if (cls === this.cls && race === this.race) return;
+    this.cls = cls; this.race = race;
     const old = this.player;
     this.scene.remove(old.root); old.root.remove(this.horse.root);
-    this.player = makeFigure(figureOf(cls));
+    this.player = makeFigure(figureOf(cls, race));
     this.scene.add(this.player.root);
     this.player.root.add(this.horse.root);
     this.standY = this.player.body.position.y;

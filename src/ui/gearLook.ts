@@ -98,6 +98,18 @@ function blackHair(head: THREE.Mesh | undefined) {
  *  leather sandals. (The helmet is simply hidden.) */
 const BARE: Partial<Record<GearSlot, number>> = { chest: 0x7a5232, shoulders: 0x7a5232, legs: 0x5a3e26, hands: 0xd9a983, feet: 0x8a6440, head: 0xffffff };
 
+/** A race's model carries its skin's colour (and its race) on its rig (glTF extras, scripts/blender/race.py): bare
+ *  hands in that colour; Human's carry none. */
+function raceSkin(f: Figure): { race?: string; skin?: number } {
+  if (!f.body.userData.raceSkin) {
+    let found: { race?: string; skin?: number } = {};
+    f.body.traverse(o => { const u = o.userData as { race?: string; skin?: string }; if (u.race && !found.race) found = { race: u.race, skin: u.skin ? parseInt(u.skin.slice(1), 16) : undefined }; });
+    f.body.userData.raceSkin = found;
+  }
+  return f.body.userData.raceSkin as { race?: string; skin?: number };
+}
+const bare = (f: Figure, slot: GearSlot) => (slot === 'hands' ? raceSkin(f).skin : undefined) ?? BARE[slot] ?? 0xffffff;
+
 interface Dressing { mats: Partial<Record<GearSlot, THREE.MeshStandardMaterial>>; own: THREE.Texture | null }
 /** Give each slot its own material on the knight (once per figure). */
 function prepare(f: Figure): Dressing {
@@ -197,7 +209,7 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
   for (const [slot, m] of Object.entries(d.mats) as [GearSlot, THREE.MeshStandardMaterial][]) {
     const it = worn[slot], map = it ? tex[bracketOf(it.level)] : null;
     if (m.map !== map) { m.map = map; m.needsUpdate = true; }
-    m.color.setHex(it ? 0xffffff : BARE[slot] ?? 0xffffff);
+    m.color.setHex(it ? 0xffffff : bare(f, slot));
     m.metalness = it ? m.userData.metal ?? m.metalness : 0; m.roughness = it ? m.userData.rough ?? m.roughness : 0.95;
   }
   // Each plate piece shows its class's own set (leather or cloth on him shows only as the colours). No helm: his head
@@ -206,7 +218,7 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
   wearPlate(f, set);
   const helm = f.body.getObjectByName('Knight_Helmet'), cape = f.body.getObjectByName('Knight_Cape');
   if (helm) helm.visible = !!worn.head && set.head === undefined;
-  blackHair(f.body.getObjectByName('Knight_Head') as THREE.Mesh | undefined);
+  if (!raceSkin(f).race) blackHair(f.body.getObjectByName('Knight_Head') as THREE.Mesh | undefined); // (a race's hair is painted its own colour)
   if (cape) cape.visible = !!worn.chest && set.chest !== 0;
   // His own pieces mark where things go (three.js loads 'handslot.r' as 'handslotr'); the off-hand and two-handed
   // swords are only markers.
@@ -248,7 +260,7 @@ function dressArcher(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
   for (const [slot, m] of Object.entries(d.mats) as [GearSlot, THREE.MeshStandardMaterial][]) {
     const it = mine(worn[slot]), map = it ? tex[bracketOf(it.level)] : null;
     if (m.map !== map) { m.map = map; m.needsUpdate = true; }
-    m.color.setHex(it ? 0xffffff : BARE[slot] ?? 0xffffff);
+    m.color.setHex(it ? 0xffffff : bare(f, slot));
     m.metalness = 0; m.roughness = it ? m.userData.rough ?? m.roughness : 0.95;
   }
   // A hood: her hooded head in place of her bare one. No chest piece: no cape.
@@ -278,7 +290,7 @@ function dressMage(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
   for (const [slot, m] of Object.entries(d.mats) as [GearSlot, THREE.MeshStandardMaterial][]) {
     const it = mine(worn[slot]), map = it ? tex[bracketOf(it.level)] : null;
     if (m.map !== map) { m.map = map; m.needsUpdate = true; }
-    m.color.setHex(it ? 0xffffff : BARE[slot] ?? 0xffffff);
+    m.color.setHex(it ? 0xffffff : bare(f, slot));
     m.metalness = 0; m.roughness = it ? m.userData.rough ?? m.roughness : 0.95;
   }
   // No hat without a helm; no cape without a robe.

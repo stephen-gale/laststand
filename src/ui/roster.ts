@@ -3,6 +3,7 @@
 // New, select and delete swap saves between them; the caller reloads the game afterwards so everything starts from the
 // character now in play.
 import { markSaved } from './cloud';
+import { raceOf, type RaceId } from './races';
 import type { ClassId } from '../engine/loot';
 
 export const ROSTER_KEY = 'warrior-roster';
@@ -35,18 +36,18 @@ export const isStale = () => { const now = activeId(); return !!(mine && now && 
 const save = (r: Roster) => { mine = r.active; write(ROSTER_KEY, JSON.stringify(r)); markSaved(true); };
 
 /** What a character row shows. */
-export interface CharacterRow { id: string; active: boolean; cls: ClassId; name: string | null; level: number; itemLevel: number | null; played: number }
+export interface CharacterRow { id: string; active: boolean; cls: ClassId; race: RaceId; name: string | null; level: number; itemLevel: number | null; played: number }
 
 function summary(id: string, active: boolean, character: string | null, stats: string | null): CharacterRow {
-  let level = 1, itemLevel: number | null = null, played = 0, cls: CharacterRow['cls'] = 'knight', name: string | null = null;
+  let level = 1, itemLevel: number | null = null, played = 0, cls: CharacterRow['cls'] = 'knight', name: string | null = null, race: RaceId = 'human';
   try {
-    const p = JSON.parse(character ?? '{}') as { level?: number; cls?: string; name?: string; worn?: Record<string, { level: number }> };
-    level = p.level ?? 1; if (p.cls === 'archer' || p.cls === 'mage') cls = p.cls; name = p.name?.trim() || null;
+    const p = JSON.parse(character ?? '{}') as { level?: number; cls?: string; race?: string; name?: string; worn?: Record<string, { level: number }> };
+    race = raceOf(p); level = p.level ?? 1; if (p.cls === 'archer' || p.cls === 'mage') cls = p.cls; name = p.name?.trim() || null;
     const items = Object.values(p.worn ?? {});
     if (items.length) itemLevel = Math.round(items.reduce((a, it) => a + it.level, 0) / items.length);
   } catch { /* defaults */ }
   try { played = (JSON.parse(stats ?? '{}') as { timePlayed?: number }).timePlayed ?? 0; } catch { /* none */ }
-  return { id, active, cls, name, level, itemLevel, played };
+  return { id, active, cls, race, name, level, itemLevel, played };
 }
 
 /** Every character, the one in play first, then oldest first. */
@@ -68,9 +69,9 @@ const bring = (r: Roster, id: string | null) => {
   if (id && c) { r.active = id; r.created = c.created; delete r.chars[id]; } else { r.active = newId(); r.created = new Date().toISOString(); }
 };
 
-/** Start a new level-1 character of a class (the current one is kept): stored as just its class till it's first loaded
- *  (profile.ts gives it its class's starting gear). */
-export function newCharacter(cls: ClassId = 'knight', name?: string) { const r = load(); stash(r); bring(r, null); write(LIVE.character, JSON.stringify({ cls, name })); save(r); }
+/** Start a new level-1 character of a class and race (the current one is kept): stored as just its class, race and name
+ *  till it's first loaded (profile.ts gives it its class's starting gear). */
+export function newCharacter(cls: ClassId = 'knight', name?: string, race: RaceId = 'human') { const r = load(); stash(r); bring(r, null); write(LIVE.character, JSON.stringify({ cls, name, ...(race === 'human' ? {} : { race }) })); save(r); }
 
 /** Rename a character waiting in the roster (the one in play is renamed through its profile). */
 export function renameCharacter(id: string, name: string) {

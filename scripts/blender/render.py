@@ -24,6 +24,10 @@ cam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam')); s.collection.obj
 cam.data.type = 'ORTHO'
 rig = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
 meshes = [o for o in bpy.data.objects if o.type == 'MESH' and o.users_collection and not o.name.startswith('Icosphere')]  # (the importer's own bone widget)
+import re
+if os.environ.get('HIDE'):  # (a regex of mesh names left out, e.g. a hero's spare weapons and helm)
+    for o in [o for o in meshes if re.search(os.environ['HIDE'], o.name)]: bpy.data.objects.remove(o)
+    meshes = [o for o in bpy.data.objects if o.type == 'MESH' and o.users_collection and not o.name.startswith('Icosphere')]
 print('REIMPORT meshes', [o.name for o in meshes], 'bones', len(rig.data.bones), 'clips', len(bpy.data.actions),
       'materials', len({m.name for o in meshes for m in o.data.materials}),
       'triangles', sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in meshes))

@@ -5,12 +5,14 @@ import { CLASS_NAMES, GEAR_SLOTS, kitOf, starterGear, slotsFor, upgradeItem, usa
 import { DIFFICULTY, MAX_LEVEL, NORMAL, validTalents, type Build, type Talents } from '../engine/talents';
 import type { Recent, State } from '../engine/types';
 import { markSaved } from './cloud';
+import type { RaceId } from './races';
 
 const KEY = 'warrior-character';
 export const BAG_SIZE = 24;
 
 export interface Profile {
   cls: ClassId; // Knight or Archer (characters from before classes are Knights)
+  race?: RaceId; // how they look (src/ui/races.ts); none is Human (characters from before races)
   level: number; xp: number; talents: Talents;
   worn: Partial<Record<GearSlot, Item>>; bag: Item[]; nextItem: number;
   runLevel?: number; bestRun?: number; // (no longer used: run levels gave way to the difficulty)
