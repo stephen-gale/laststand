@@ -41,6 +41,7 @@ export const PAINTED_ONE: ReadonlySet<AbilityId> = new Set<AbilityId>([
   'arcane', 'concussive', 'multishot', 'sting', 'mark', 'pet', 'trap', 'pierce', 'rapidfire', 'killshot',
   'fireblast', 'frostbolt', 'missiles', 'ignite', 'weakness', 'wandspec', 'nova', 'icelance', 'pyroblast',
   'cheapshot', 'sinister', 'bladeflurry', 'garrote', 'expose', 'riposte', 'fanofknives', 'eviscerate',
+  'bite', 'chainlightning', 'claw', 'consecration', 'corruption', 'crusader', 'deathcoil', 'demon', 'drainsoul', 'earthbind', 'earthshock', 'elemastery', 'faeriefire', 'flameshock', 'frostshock', 'hammerjustice', 'hammerwrath', 'holyfire', 'holynova', 'holywrath', 'howl', 'judgement', 'lightningbolt', 'mindblast', 'mindflay', 'pounce', 'psychicscream', 'pwshield', 'rainoffire', 'rake', 'reckoning', 'roar', 'sealcommand', 'searing', 'shadowbolt', 'shadowburn', 'shadowvuln', 'shred', 'smite', 'stormstrike', 'swipe', 'swpain', 'weaving',
 ]);
 export const ABILITY_ICON = (id: AbilityId, weapon: Weapon = 'sword') => `${import.meta.env.BASE_URL}abilities/${PAINTED_ONE.has(id) ? id : `${id}_${ICON_WEAPONS.includes(weapon) ? weapon : 'sword'}`}.webp`;
 /** A small second glyph in a move's corner, saying what it does to its target (none now). */

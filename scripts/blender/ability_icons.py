@@ -566,6 +566,98 @@ CLASS_MOVES = {
     'eviscerate': ('#ff4a4a', '#3a0606', '#ff8080', lambda: (
         weapon('aw_dagger', 3.0, -38, at=(0.1, 0, 0.05)), crescent(1.6, 0.4, 120, -40, (0.25, 0.6, -0.1), rgb('#e01818'), rgb('#ffc0a0')),
         [drop(x, z, k) for x, z, k in [(-0.75, -0.75, 0.2), (-1.1, -1.15, 0.15)]])),
+    # The Priest: holy gold and shadow violet
+    'mindblast': ('#b070ff', '#1e0838', '#e0b0ff', lambda: (
+        glyph('ab_mindblast', 2.7, solid('psyche', rgb('#c890ff'), 0.3, 1.2)), [star(x, z, r, rgb('#f0e0ff')) for x, z, r in [(-1.1, 1.0, 0.26), (1.1, -0.9, 0.2)]])),
+    'mindflay': ('#8a5ad8', '#160830', '#d0b0ff', lambda: (
+        coil(1.8, 0, 3.0, rgb('#c8a0ff'), 2.6, 0.1, y=0.0), ball(0, 0, 0.2, glow_mat('eye', rgb('#f0e0ff'), 3.0), y=-0.1))),
+    'holynova': ('#ffe070', '#3a2806', '#fff4c0', lambda: (
+        spikes(16, 0.5, 1.95, rgb('#fff0a0'), at=(0, 1.0, 0), w=0.16), ball(0, 0, 0.62, solid('light', rgb('#fff6d0'), 0.2, 3.0)),
+        ring(1.25, 0, rgb('#fff0a0'), 2.6, thick=0.06, flat=1.0, y=0.1))),
+    'swpain': ('#9a4ae0', '#160428', '#d090ff', lambda: (
+        glyph('ab_swpain', 2.7, solid('shade', rgb('#5a2a8a'), 0.4, 0.5)), [drop(x, z, k) for x, z, k in [(1.0, -1.0, 0.18), (-0.95, -1.1, 0.15)]], tint_drops('#a050ff'))),
+    'weaving': ('#7a3ac8', '#120424', '#c080ff', lambda: (
+        coil(1.6, 0, 2.5, rgb('#9a50e0'), 2.2, 0.09, y=0.0), coil(1.1, 0, 2.0, rgb('#e0b0ff'), 2.0, 0.05, y=-0.2))),
+    'pwshield': ('#fff0a0', '#3a3010', '#fffbe0', lambda: (
+        glyph('ab_pwshield', 2.8, solid('holyshield', rgb('#f0d070'), 0.25, 0.6)), ring(1.5, 0, rgb('#fff4c0'), 2.4, thick=0.05, flat=1.0, y=0.2))),
+    'psychicscream': ('#d08aff', '#26083e', '#f0d0ff', lambda: (
+        glyph('ab_psychicscream', 2.4, solid('pale', rgb('#d8c8f0'), 0.45, 0.3)),
+        [ring(r, 0, rgb('#e0a0ff'), 2.2, thick=0.045, flat=1.0, y=0.25) for r in (1.35, 1.65, 1.95)])),
+    'smite': ('#ffe890', '#3a2c08', '#fffbe0', lambda: (
+        glyph('ab_smite', 2.9, solid('beam', rgb('#ffe890'), 0.2, 2.2)), [star(x, z, r, rgb('#ffffff')) for x, z, r in [(-1.0, -1.0, 0.3), (1.05, -0.95, 0.22)]])),
+    'holyfire': ('#ffa040', '#401604', '#fff0b0', lambda: (
+        spikes(12, 0.4, 1.8, rgb('#fff0a0'), at=(0, 1.0, 0.1), w=0.14),
+        [flame(x, -1.2, h, w, lean, fire_mat(hot=4.0)) for x, h, w, lean in [(0, 2.4, 0.6, -0.2), (-0.7, 1.5, 0.42, 0.3), (0.7, 1.6, 0.42, -0.35)]])),
+    # The Warlock: fel green, shadow and hellfire
+    'shadowbolt': ('#a060ff', '#1a0632', '#d8b0ff', lambda: (
+        comet(0.45, 0.35, 0.7, 40, 2.5, solid('void', rgb('#7020c0'), 0.2, 2.0)), [star(x, z, r, rgb('#e0c0ff')) for x, z, r in [(-0.9, 0.7, 0.18), (0.2, -1.0, 0.2)]])),
+    'deathcoil': ('#70d040', '#0e2604', '#c0ff90', lambda: (
+        coil(1.7, 0, 2.6, rgb('#90ff60'), 2.4, 0.08, y=0.15), glyph('ab_deathcoil', 1.8, solid('bone', rgb('#d8e0c0'), 0.5, 0.2)))),
+    'rainoffire': ('#ff7a2a', '#401004', '#ffc070', lambda: [
+        comet(x, z, 0.32, -65, 1.3, fire_mat()) for x, z in [(-0.9, 1.0), (0.2, 1.3), (1.1, 0.6), (-0.3, -0.2), (0.8, -0.8)]]),
+    'corruption': ('#8ad040', '#162604', '#c8ff80', lambda: (
+        glyph('ab_corruption', 2.7, solid('rot', rgb('#7a9a40'), 0.45, 0.2)), [drop(x, z, k) for x, z, k in [(1.0, -1.05, 0.18), (-1.0, -1.1, 0.15)]], tint_drops('#70e030'))),
+    'shadowvuln': ('#c050ff', '#24043a', '#e8a0ff', lambda: glyph('ab_shadowvuln', 2.8, solid('evil', rgb('#b060e0'), 0.3, 1.0))),
+    'demon': ('#e05a3a', '#360806', '#ffa080', lambda: (
+        glyph('ab_demon', 2.8, solid('impskin', rgb('#c84a2a'), 0.5, 0.15)), spikes(10, 1.3, 1.9, rgb('#ff8040'), at=(0, 1.0, 0), w=0.12))),
+    'howl': ('#b08ad8', '#1c0e2e', '#e0c8ff', lambda: (
+        glyph('ab_howl', 2.6, solid('wraith', rgb('#c8b8e0'), 0.5, 0.4)), [ring(r, 0, rgb('#c090ff'), 2.0, thick=0.045, flat=1.0, y=0.25) for r in (1.45, 1.8)])),
+    'shadowburn': ('#d050ff', '#260038', '#f0a0ff', lambda: (
+        glyph('ab_shadowburn', 2.7, solid('shadowskull', rgb('#d8a0ff'), 0.35, 1.2)), spikes(10, 1.3, 1.9, rgb('#c060ff'), at=(0, 1.0, 0), w=0.12))),
+    'drainsoul': ('#9a7aff', '#120838', '#d0c0ff', lambda: (
+        glyph('ab_drainsoul', 2.7, solid('vessel', rgb('#c8b8ff'), 0.3, 1.4)), [star(x, z, r, rgb('#f0e8ff')) for x, z, r in [(-1.1, 1.0, 0.26), (1.1, 1.05, 0.2), (1.0, -1.0, 0.18)]])),
+    # The Shaman: storm, frost, flame and earth
+    'lightningbolt': ('#7ab0ff', '#081848', '#e0f0ff', lambda: (
+        glyph('ab_lightningbolt', 2.9, solid('bolt', rgb('#d8ecff'), 0.2, 3.0)), [star(x, z, r, rgb('#ffffff')) for x, z, r in [(-1.1, 1.0, 0.24), (1.0, -1.0, 0.2)]])),
+    'frostshock': ('#8ae4ff', '#06264a', '#d8f8ff', lambda: (glyph('ab_frostshock', 2.6, ice_mat(), depth=0.22), ring(1.45, 0, rgb('#d8f8ff'), 2.4, thick=0.05, flat=1.0, y=0.2))),
+    'chainlightning': ('#a0c8ff', '#0c1c48', '#f0f8ff', lambda: glyph('ab_chainlightning', 2.9, solid('chain', rgb('#e0f0ff'), 0.2, 2.6))),
+    'flameshock': ('#ff6a1a', '#360802', '#ffb070', lambda: (
+        [flame(x, -1.2, h, w, lean, fire_mat()) for x, h, w, lean in [(0, 2.2, 0.55, -0.2), (-0.7, 1.4, 0.4, 0.3), (0.7, 1.5, 0.4, -0.35)]],
+        ring(1.4, -1.2, rgb('#ffb060'), 2.6, thick=0.07, flat=0.28))),
+    'stormstrike': ('#90b8ff', '#0a183a', '#e0ecff', lambda: glyph('ab_stormstrike', 2.8, solid('storm', rgb('#c8dcff'), 0.25, 2.0))),
+    'searing': ('#ff9a3a', '#3a1404', '#ffd090', lambda: (
+        glyph('ab_searing', 2.4, solid('totemwood', rgb('#8a5a30'), 0.6), at=(0, 0, -0.25)), flame(0, 0.75, 0.9, 0.3, 0.0, fire_mat(), y=-0.3))),
+    'earthbind': ('#c8a060', '#2a1a06', '#f0d8a0', lambda: (
+        glyph('ab_earthbind', 2.6, solid('earthwood', rgb('#7a6040'), 0.6), at=(0, 0, 0.15)), ring(1.4, -1.1, rgb('#e0c080'), 2.4, thick=0.07, flat=0.28))),
+    'earthshock': ('#b08a50', '#261806', '#f0d8a0', lambda: (
+        glyph('ab_earthshock', 2.8, solid('stone', rgb('#a08868'), 0.7, 0.1)), [star(x, z, r, rgb('#ffe8b0')) for x, z, r in [(-1.0, 1.05, 0.22), (1.1, 0.9, 0.18)]])),
+    'elemastery': ('#60a0ff', '#081a44', '#d0e8ff', lambda: (
+        glyph('ab_elemastery', 2.8, solid('tempest', rgb('#b0d0ff'), 0.25, 1.6)), spikes(12, 1.35, 1.95, rgb('#c0e0ff'), at=(0, 1.0, 0), w=0.1))),
+    # The Paladin: holy gold and white, his mace
+    'judgement': ('#ffe080', '#3a2806', '#fff4c0', lambda: (
+        spikes(14, 0.5, 1.9, rgb('#fff0a0'), at=(0, 1.0, 0), w=0.16), weapon('fw_hammer_a', 2.8, -30, at=(0.1, 0, -0.1)))),
+    'hammerjustice': ('#f0d070', '#362604', '#fff0b0', lambda: (
+        weapon('fw_hammer_a', 2.6, -55, at=(0.25, 0, 0.1)), [streak(-0.4, -2.2, z, 0.08, rgb('#fff0b0')) for z in (-0.35, 0.05, 0.45)],
+        [star(x, z, r, rgb('#ffffff')) for x, z, r in [(1.2, 1.1, 0.3), (0.7, 1.45, 0.16)]])),
+    'sealcommand': ('#ffd060', '#3a2204', '#fff0b0', lambda: (
+        weapon('fw_hammer_a', 2.9, -40, at=(0.15, 0, -0.1)), crescent(1.6, 0.36, -20, 150, (-0.15, 0.6, -0.2), rgb('#ffc030'), rgb('#fff8d0')))),
+    'consecration': ('#fff0a0', '#3a3008', '#fffbe0', lambda: (
+        ring(1.5, -0.9, rgb('#fff0a0'), 3.0, thick=0.08, flat=0.28), ring(1.0, -0.9, rgb('#ffe070'), 2.4, thick=0.05, flat=0.28),
+        spikes(10, 0.2, 1.4, rgb('#fff4c0'), at=(0, 1.0, -0.5), w=0.1), glyph('ab_consecration', 1.6, solid('halo', rgb('#ffe8a0'), 0.3, 1.5), at=(0, 0, 0.4)))),
+    'crusader': ('#f0c060', '#362204', '#fff0c0', lambda: glyph('ab_crusader', 2.8, solid('gauntlet', rgb('#c8b080'), 0.3))),
+    'reckoning': ('#e8e0c0', '#2a2410', '#fffbe8', lambda: (
+        spikes(10, 0.3, 1.0, rgb('#fff6d0'), at=(0, -0.1, 0.25), w=0.1), glyph('ab_reckoning', 2.6, solid('silver', rgb('#c8ccd8'), 0.25)))),
+    'holywrath': ('#fff4b0', '#3a3410', '#fffbe0', lambda: (
+        glyph('ab_holywrath', 2.8, solid('sunface', rgb('#ffe070'), 0.3, 2.0)), ring(1.6, 0, rgb('#fff4c0'), 2.4, thick=0.05, flat=1.0, y=0.2))),
+    'hammerwrath': ('#ffc040', '#3a1c04', '#fff0b0', lambda: (
+        weapon('fw_hammer_b', 3.1, -38, big=False, at=(0.1, 0, 0.05)), crescent(1.6, 0.4, 120, -40, (0.25, 0.6, -0.1), rgb('#ff9a20'), rgb('#fff0c0')))),
+    # The Druid: claws and the wild, Faerie Fire's violet
+    'claw': ('#e0a060', '#3a1806', '#ffd8a0', lambda: (
+        glyph('ab_claw', 2.8, solid('claws', rgb('#e8dcc8'), 0.4)), crescent(1.6, 0.3, -20, 150, (-0.15, 0.6, -0.2), rgb('#e08a40'), rgb('#fff0d0')))),
+    'pounce': ('#d8b070', '#2a1c06', '#fff0c0', lambda: (
+        paw(0.25, 0.1, 1.25, solid('pawpad', rgb('#4a2c1a'), 0.6)), [streak(-0.6, -2.2, z, 0.08, rgb('#fff0c0')) for z in (-0.5, 0.1, 0.7)])),
+    'swipe': ('#e08a40', '#361204', '#ffc080', lambda: (
+        glyph('ab_swipe', 2.6, solid('claw', rgb('#e0d0b0'), 0.4, 0.2)), crescent(1.8, 0.32, 200, 330, (0, 0.6, 0.3), rgb('#ff9a40'), rgb('#fff0d0')))),
+    'rake': ('#e0402a', '#360604', '#ff9080', lambda: (
+        glyph('ab_rake', 2.6, solid('talon', rgb('#e8dcc8'), 0.4)), [drop(x, z, k) for x, z, k in [(0.95, -1.05, 0.18), (-0.9, -1.15, 0.15)]])),
+    'faeriefire': ('#e070ff', '#2c0640', '#f8c0ff', lambda: (
+        glyph('ab_faeriefire', 2.6, solid('faerie', rgb('#f0a0ff'), 0.2, 2.2)), [star(x, z, r, rgb('#ffe0ff')) for x, z, r in [(-1.1, 1.0, 0.3), (1.1, 0.9, 0.22), (-0.9, -1.0, 0.18), (1.0, -1.05, 0.24)]])),
+    'shred': ('#f0b060', '#361a04', '#ffe0a0', lambda: (
+        spikes(10, 0.3, 1.0, rgb('#fff0c0'), at=(0, -0.1, 0.25), w=0.1), glyph('ab_shred', 2.6, solid('fang', rgb('#f0e8d8'), 0.4)))),
+    'roar': ('#c0a070', '#261a08', '#f0dcb0', lambda: (
+        glyph('ab_roar', 2.5, solid('pelt', rgb('#8a6a48'), 0.6)), [ring(r, 0, rgb('#f0d8a0'), 2.0, thick=0.045, flat=1.0, y=0.25) for r in (1.45, 1.8)])),
+    'bite': ('#ff5a3a', '#360806', '#ffa080', lambda: (
+        glyph('ab_bite', 2.6, solid('fang', rgb('#f0e8d8'), 0.4)), [drop(x, z, k) for x, z, k in [(-0.75, -1.05, 0.2), (0.9, -1.1, 0.15)]])),
 }
 
 
@@ -589,7 +681,7 @@ def crack_line(pts, y=-0.5):
 
 # Every icon faces up and to the left (Steve): the buttons sit bottom right, so they face the action, not away from it.
 # Scenes built moving right are mirrored once rendered.
-MIRROR = {'charge', 'cleave', 'frostbolt', 'missiles', 'wandspec', 'icelance', 'pyroblast'}
+MIRROR = {'charge', 'cleave', 'frostbolt', 'missiles', 'wandspec', 'icelance', 'pyroblast', 'shadowbolt', 'pounce', 'hammerjustice'}
 
 
 def mirror(path):
