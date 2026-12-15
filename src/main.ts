@@ -875,11 +875,12 @@ async function start() {
     if (k !== tgtKey) {
       tgtKey = k;
       tface.show(e.type, () => enemyFigure(e.type), idleClip(e.type));
-      tgtName.textContent = ENEMY_NAMES[e.type]; tgtName.classList.toggle('long', ENEMY_NAMES[e.type].length > 13); tgtName.classList.toggle('neutral', PASSIVE.includes(e.type)); // (as WoW's: red for hostile, yellow for those that leave you be)
+      tgtName.textContent = ENEMY_NAMES[e.type];
       targetEl.classList.toggle('elite', e.camp === 0 || isBoss(e.type));
     }
     const c = con(e.level, state.level);
     tgtLvl.textContent = c === 'skull' ? '??' : String(e.level); tgtLvl.className = `con ${c}`;
+    tgtName.className = `${PASSIVE.includes(e.type) ? 'neutral' : `con ${c}`}${ENEMY_NAMES[e.type].length > 13 ? ' long' : ''}`; // (its name in its level's colour, as the level: white in range, green below, red above; yellow for those that leave you be, as WoW's)
     tgtFill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`;
     tgtHp.textContent = `${Math.max(0, Math.ceil(e.hp))} / ${e.maxHp}`;
     // Its debuffs under its health, as over its bar (Rend, Sunder Armour; the Archer's Poison Sting, Hunter's Mark).

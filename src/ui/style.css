@@ -599,8 +599,10 @@ body.menu #guide { display: none; }
 .debuffs .dbg { display: block; overflow: hidden; }
 .debuffs .dbg .paint.glyph { border-radius: 3px; }
 
-/* A wild animal that leaves you be till attacked (foxes, stags, tallgrass striders): its name yellow, as WoW's neutral mobs. */
-#target .info > #tgtname { color: #ff4b3a; } /* hostile, as WoW's */
+/* The target's name in its level's colour (Steve): white within range, green below, red above (grey far below). A wild
+   animal that leaves you be till attacked (foxes, stags, tallgrass striders): yellow, as WoW's neutral mobs. */
+#target .info > #tgtname.con.grey { color: #9d9d9d; } #target .info > #tgtname.con.green { color: #40c040; }
+#target .info > #tgtname.con.white { color: #f2ead8; } #target .info > #tgtname.con.red, #target .info > #tgtname.con.skull { color: #ff4b3a; }
 #target .info > #tgtname.neutral { color: #ffe600; }
 
 /* Achievements (Character → Achievements): time played, then each category folded, its count earned on the right; a
