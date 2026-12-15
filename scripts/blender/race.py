@@ -6,7 +6,7 @@
 #   1. the body: bone lengths (a dwarf's legs shortened, the hips lowered to match, as dwarf.py does) and the shared
 #      body (scripts/blender/body.py) run with the race's own girth (a dwarf broad, the Deathless gaunt);
 #   2. new parts on the head, in KayKit's head units before the head is reshaped (a dwarf's beard and braids, the night
-#      elves' long swept ears, the Deathless's bony jaw and bared teeth), so the shared head warps them with the face;
+#      elves' long swept ears; the Deathless keep a human face), so the shared head warps them with the face;
 #   3. the shared head (scripts/blender/head.py) with the race's numbers, and the head's swatches repainted (skin, hair,
 #      eyes; glowing eyes moved to a `<race>_glow` material the game keeps lit).
 # Armour is fitted later from the reshaped body (the gear overhaul's shells are copied from the body meshes), so
@@ -52,11 +52,11 @@ RACES = {
     ),
     'deathless': dict(
         leg=1.0,
-        body=dict(BODY, torso=(0.62, 0.68), limbs=0.6, hands=0.8),
-        head=dict(HEAD),                                     # (the Deathless mobs' own: the jaw is built for it)
-        skin=(rgb(70, 82, 72), rgb(196, 206, 176)),        # grey-green, a corpse's
-        hair=(rgb(14, 12, 18), rgb(66, 56, 70)),            # lank, near black
-        glow=('deathless_glow', (1.0, 0.82, 0.28), 2.4),    # yellow eyes, as the Deathless mobs'
+        body=dict(BODY, torso=(0.66, 0.72), limbs=0.64, hands=0.82),  # (lean, a little thinner than the living)
+        head=dict(HEAD, width=0.84, jaw=0.72),               # (a human face, a touch narrower in the cheek and jaw)
+        skin=(rgb(92, 94, 110), rgb(214, 212, 222)),       # ashen, a cold lilac-grey (Steve: less green)
+        hair=(rgb(26, 16, 34), rgb(104, 72, 118)),          # dark plum
+        glow=('deathless_glow', (1.0, 0.84, 0.4), 1.4),     # a soft yellow glow in the eyes
     ),
 }
 
@@ -204,23 +204,8 @@ def nightelf_parts(rig, female):
 
 
 def deathless_parts(rig, female):
-    neck0 = bh(rig, 'head')
-    neck = neck0 + V(0, 0.06, 0.02)  # (set back into the face: the Deathless mobs' jaw sits under a stooped head)
-    p = K.Part('Race_Jaw')
-    # the jawbone: a bone bar round the chin from under each ear, standing proud of the skin
-    tube(p, S_BONE, [hp(neck, -0.3, -0.26, 0.13), hp(neck, -0.24, -0.4, 0.06), hp(neck, -0.1, -0.47, 0.02), hp(neck, 0.0, -0.48, 0.02), hp(neck, 0.1, -0.47, 0.02),
-                     hp(neck, 0.24, -0.4, 0.06), hp(neck, 0.3, -0.26, 0.13)], [0.035, 0.045, 0.05, 0.052, 0.05, 0.045, 0.035], HB, sides=6)
-    # the mouth: a dark gap where the lips were, a row of long teeth top and bottom across it
-    ball(p, S_GUM, hp(neck, 0, -0.44, 0.13), (0.17, 0.05, 0.065), HB, rings=4, sides=10)
-    for k in range(8):
-        x = (k - 3.5) * 0.038; y = -0.47 - 0.02 * (1 - abs(x) / 0.16)
-        tube(p, S_TEETH, [hp(neck, x, y + 0.01, 0.06), hp(neck, x, y, 0.12)], [0.017, 0.013], HB, sides=4)
-        tube(p, S_TEETH, [hp(neck, x, y + 0.01, 0.2), hp(neck, x, y, 0.14)], [0.017, 0.012], HB, sides=4)
-    # sunken cheeks: dark hollows under the cheekbones, the cheekbones standing out above them
-    for s in (1, -1):
-        ball(p, S_GUM, hp(neck, s * 0.27, -0.36, 0.2), (0.07, 0.03, 0.06), HB, rings=4, sides=8)
-        tube(p, S_SKIN, [hp(neck, s * 0.14, -0.44, 0.3), hp(neck, s * 0.26, -0.4, 0.28), hp(neck, s * 0.36, -0.3, 0.27)], [0.03, 0.035, 0.025], HB, sides=6)
-    return [p.build(smooth=True)]
+    """None: the Deathless keep a human face (Steve, 2026-12-15: less frightening); their skin, hair and eyes set them apart."""
+    return []
 
 
 PARTS = {'dwarf': dwarf_parts, 'nightelf': nightelf_parts, 'deathless': deathless_parts}
