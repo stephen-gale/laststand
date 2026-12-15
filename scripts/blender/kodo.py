@@ -7,8 +7,8 @@
 # bony crest across the back of the skull, a heavy brow over small eyes, a big curving horn on the nose with a lesser
 # one behind it, two horns sweeping forward from the sides of the skull, and the wide mouth hanging open on a thick
 # lower lip and a pink tongue. Skinned with bone-heat weights, smooth-shaded, and painted on baked masks: plated hide
-# (scales drawn as cells with dark seams), a dark mottled saddle down the back, a paler belly; Desolace's slate grey,
-# with the Barrens' tawny (variant a) and a dusk violet (variant b) on the same layout.
+# (scales drawn as cells with dark seams), a dark mottled saddle down the back, a paler belly; earth brown, with
+# Desolace's slate grey (variant a) and a dusk violet (variant b) on the same layout.
 #
 #   python scripts/blender/kodo.py <Bull.gltf> <out dir>
 # writes <out>/kodo.glb, kodo.blend, kodo_texture.png and kodo-variant-a/b_texture.png.
@@ -428,11 +428,11 @@ ao = (0.42 + 0.58 * np.clip(AO, 0, 1))[..., None]
 def rgb(*c): return np.array(c, dtype=np.float32) / 255
 def mix(a, b, t): return a * (1 - t) + b * t
 PALETTES = {
-    # Desolace's kodo (the canyons' own: grey reads against the red rock, where the Barrens' tawny hide sank into it):
-    # slate grey with a green cast, a dark mottled saddle, a pale belly.
-    'kodo': dict(hide=rgb(128, 136, 126), band=rgb(62, 70, 66), belly=rgb(190, 188, 168), seam=rgb(50, 56, 54), leg=rgb(96, 104, 98)),
-    # Variant a, the Barrens' kodo: tawny ochre hide, dark umber mottling over the back, a sandy belly.
-    'kodo-variant-a': dict(hide=rgb(180, 106, 44), band=rgb(92, 66, 34), belly=rgb(220, 176, 116), seam=rgb(78, 42, 20), leg=rgb(132, 76, 36)),
+    # The brown kodo (Steve, 2026-12-15): a warm earth brown, darker than the Barrens' orange so it stands off the red
+    # rock, a dark umber saddle, a sandy belly.
+    'kodo': dict(hide=rgb(146, 94, 54), band=rgb(78, 52, 32), belly=rgb(206, 170, 122), seam=rgb(64, 40, 22), leg=rgb(108, 70, 40)),
+    # Variant a, Desolace's grey (shipped first): slate grey with a green cast, a dark mottled saddle, a pale belly.
+    'kodo-variant-a': dict(hide=rgb(128, 136, 126), band=rgb(62, 70, 66), belly=rgb(190, 188, 168), seam=rgb(50, 56, 54), leg=rgb(96, 104, 98)),
     # Variant b, the dusk kodo: violet-grey, plum mottling, a lilac belly.
     'kodo-variant-b': dict(hide=rgb(124, 100, 140), band=rgb(70, 52, 86), belly=rgb(184, 164, 190), seam=rgb(56, 40, 66), leg=rgb(96, 76, 110)),
 }
