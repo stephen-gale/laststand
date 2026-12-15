@@ -1019,3 +1019,15 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   'demons' (other demons join it). No quest of her own yet. Atlases for the crimson and ivory colour variants on the
   models branch (mobs/succubus/), not wired.
 
+## Felguards (2026-12-15)
+- `scripts/blender/felguard.py <kk> <out>`: KayKit's Barbarian, not slimmed. Legs 1.4× (upperleg pose-scaled, the hips
+  raised by the same amount, `armature_apply`, as dwarf.py shortens them), the waist (hips/spine) drawn in, the legs
+  drawn in toward their bones, then all-new parts: own demon head (loft), crest horns, back spines on a back plate,
+  pauldrons, vambraces, a belt over the Barbarian's own (his belt is drawn into his torso's swatch, so the torso is
+  painted afresh), cuisses, knees, greaves, sabatons, and a glaive in handslot.r. The fists are the Barbarian's mitts,
+  grown a little and painted as gauntlets. `extent()` measures the body at a height for fitting the armour: the
+  meshes are low-poly, so use a band of ±0.07 m or more, or it finds nothing.
+- Type 'felguard' (Felsworn Legionnaire), 2H: idle clip `2H_Melee_Idle` (the glaive held ready), attack
+  `2H_Melee_Attack_Chop`. Moonwood camps with the succubi (parked until Felwood), achievements family 'demons'. No
+  quest of his own yet. Atlases for the amber and fel-green colour variants on the models branch (mobs/felguard/),
+  not wired.

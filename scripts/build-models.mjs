@@ -369,6 +369,9 @@ const MODELS = {
   // all three roles).
   // The succubus (the Shadowlash Temptress): KayKit's Rogue with bat wings, horns, hooves, a tail and a whip, the wings',
   // tail's and lash's motion keyed into her clips (scripts/blender/succubus.py).
+  // The felguard (the Felsworn Legionnaire): KayKit's Barbarian as a horned blue demon in blood-red plate, with back
+  // spines and a great glaive (scripts/blender/felguard.py).
+  felguard: { src: mob('felguard'), clips: ['2H_Melee_Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   succubus: { src: mob('succubus'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Death_A'] },
   satyr: { src: mob('satyr'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   // The moonkin: a smooth new body on KayKit's Barbarian rig (scripts/blender/moonkin.py), both roles from one script.
