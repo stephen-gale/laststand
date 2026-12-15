@@ -883,15 +883,15 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
 - Census and brief: mobs/kodo/reference-brief.md. Extras on the list: Kodo (pack) and Kodo (war), and the matriarch/ancient drawn bigger.
 
 ## Owls (2026-12-14)
-- `owl` (Gloamfeather Owl) and `screecher` (Gloamfeather Screecher = TINTS of owl with owl-screecher.webp, HEIGHT 2.0 vs
-  1.5 (smaller and whiskers removed, Steve 2026-12-15), poise) in Moonwood parliaments; quests `owlplumes` (Gloamfeather Plumes) and `chiefOwls` (Hush the Night);
-  achievements 'beasts'.
-- scripts/blender/owl.py: the vulture's bird rig (short neck, hips/chest, two tail bones, four-bone legs, three-bone
-  wings) and its five clips (Idle hover with the head turning and cocking, Fly, Rake at 55%, Hit, Death), the gryphon's
-  metaball skin (bone heat weights) with plumes laid on it by ray casts (crown, breast, facial ruff, white brows/ear
-  tufts), a metaball bill, eyes as glowing spheres (`owl_glow`). ~12.4k tris, one 512 px atlas, 128 colours.
-- Palettes on one layout: owl (grey-violet), owl-screecher (snowy), owl-variant-a (tawny), owl-variant-b (forest green);
-  a and b on the models branch mobs/owl, unwired. Brief and census: mobs/owl/reference-brief.md on models.
+- `owl` (Gloamfeather Owl), ONE type (Steve 2026-12-15: the screecher's snowy colours at the owl's size, HEIGHT 1.5; the
+  `screecher` type and its owl-screecher tint were removed, its row back to extra). Moonwood parliaments; quests
+  `owlplumes` (Gloamfeather Plumes) and `chiefOwls` (Hush the Night); achievements 'beasts'. Whiskers removed
+  (Steve 2026-12-15: they read as a moustache).
+- scripts/blender/owl.py: the vulture's bird rig and five clips (Idle hover, Fly, Rake at 55%, Hit, Death), the gryphon's
+  metaball skin with ray-cast plumes (crown, breast, facial ruff, white brows/ear tufts), a metaball bill, glowing
+  sphere eyes (`owl_glow`). ~12k tris, one 512 px atlas, 128 colours.
+- Palettes on one layout: owl (snowy), owl-variant-a (tawny), -b (forest green), -c (grey-violet, the first owl's);
+  a-c on the models branch mobs/owl, unwired. Brief and census: mobs/owl/reference-brief.md on models.
 
 ## Mountain giants (2026-12-14)
 - **Rimrock Giant** (type `giant`, `scripts/blender/giant.py` on `elemkit.py`): KayKit Barbarian rig (arms widened and
