@@ -135,44 +135,50 @@ for s in (-1, 0, 1):
 HC = V((0, -0.1, 1.38))
 F = V((0, -1, 0)); UP = V((0, 0, 1)); X = V((1, 0, 0))
 def hp(f, x, u): return HC + F * f + X * x + UP * u
-hb, hbo = family('YetiHead', 0.007)
-blob(hb, hp(-0.01, 0, 0.0), 0.12, 1.2, 1.0, 0.82)        # the skull: broad and low, flat on top
-blob(hb, hp(-0.06, 0, -0.01), 0.1, 1.1, 1.0, 0.85)
-blob(hb, hp(0.095, 0, 0.045), 0.042, 2.9, 1.0, 0.62)     # the heavy brow ridge, jutting over the eyes
+hb, hbo = family('YetiHead', 0.0065)
+# (Checked against the Classic yetis' faces: a long ape's face, narrower than it is tall; a scowling brow; a long nose
+# ridge down to a big upturned snout with flaring nostrils; a huge, tall gape; small slanted eyes; big pointed ears.)
+blob(hb, hp(-0.02, 0, 0.02), 0.1, 0.95, 1.0, 0.92)         # the skull: narrow, the horns on its top
+blob(hb, hp(-0.07, 0, 0.0), 0.085, 1.0, 1.0, 0.9)
+blob(hb, hp(0.075, 0, 0.048), 0.038, 1.9, 0.9, 0.55)       # the brow ridge, low in the middle (a scowl)
 for s in (1, -1):
-    blob(hb, hp(0.085, 0.07 * s, 0.05), 0.04, 1.2, 1.0, 0.7, rot=along((F + UP * 0.5 * s).normalized()))   # rising outwards
-    blob(hb, hp(0.055, 0.085 * s, -0.04), 0.058, 1.0, 1.05, 1.1)     # heavy cheeks
-    blob(hb, hp(0.135, 0.035 * s, -0.012), 0.026, 1.05, 1.0, 0.85)   # the nostrils' flared wings
-blob(hb, hp(0.12, 0, 0.018), 0.026, 1.3, 1.0, 0.9)       # the bridge of the nose, from the brow
-blob(hb, hp(0.145, 0, -0.012), 0.03, 1.7, 0.85, 0.75)    # the flat, wide nose
-blob(hb, hp(0.1, 0, -0.06), 0.062, 1.7, 1.0, 0.72)       # the muzzle (the upper jaw): broad, short, the lip hanging over the teeth
-for s in (1, -1):  # small pointed ears out to the sides
-    root = hp(-0.02, 0.115 * s, 0.025); d = (X * s + F * -0.35 + UP * 0.35).normalized()
-    for i in range(5):
-        t = i / 4; blob(hb, root + d * (0.1 * t), 0.036 * (1 - 0.7 * t), 0.45, 1.0, 1.15, rot=along(d), stiff=3.0)
-JAW_OPEN = math.radians(42)
-hinge = hp(0.0, 0, -0.085)
+    blob(hb, hp(0.07, 0.04 * s, 0.062), 0.03, 1.3, 0.9, 0.6, rot=along((F - X * 0.3 * s + UP * 0.45).normalized()))   # rising outwards
+    blob(hb, hp(0.055, 0.052 * s, -0.015), 0.036, 1.0, 1.0, 1.15)    # cheekbones
+    blob(hb, hp(0.07, 0.05 * s, -0.065), 0.03, 1.0, 1.0, 1.1)        # the corners of the mouth
+    blob(hb, hp(0.142, 0.026 * s, -0.022), 0.021, 1.0, 1.0, 0.9)     # the nostrils' flared wings
+blob(hb, hp(0.1, 0, 0.02), 0.022, 1.15, 1.0, 1.5)          # the long ridge of the nose, from the brow
+blob(hb, hp(0.138, 0, -0.024), 0.036, 1.45, 0.95, 0.95, rot=along((F + UP * 0.35).normalized()))   # the big upturned snout
+blob(hb, hp(0.11, 0, -0.064), 0.04, 1.75, 0.9, 0.55)       # the upper lip, curled up over the teeth
+for s in (1, -1):  # big pointed ears, out and up from the sides of the head
+    root = hp(-0.01, 0.092 * s, 0.01); d = (X * s + UP * 0.55 - F * 0.25).normalized()
+    for i in range(6):
+        t = i / 5; blob(hb, root + d * (0.13 * t), 0.042 * (1 - 0.78 * t), 0.38, 1.0, 1.2, rot=along(d), stiff=3.0)
+JAW_OPEN = math.radians(66)
+hinge = hp(0.01, 0, -0.07)
 jd = Matrix.Rotation(JAW_OPEN, 3, 'X') @ F   # (F is -Y: a rotation about X by +a tips it down)
-jb, jbo = family('YetiJaw', 0.007)
+jup = Matrix.Rotation(JAW_OPEN, 3, 'X') @ UP
+jb, jbo = family('YetiJaw', 0.0065)
 for s in (1, -1):
-    blob(jb, hinge + jd * 0.06 + X * 0.06 * s, 0.04, 0.9, 1.6, 0.6, rot=along((jd + X * 0.3 * s).normalized()))   # the jaw's two sides
-blob(jb, hinge + jd * 0.115, 0.045, 1.7, 0.9, 0.7, rot=along(jd))                     # the jutting chin, a wide U
-blob(jb, hinge + jd * 0.12 + Matrix.Rotation(JAW_OPEN, 3, 'X') @ UP * 0.02, 0.025, 2.4, 0.8, 0.6, rot=along(jd))   # the lower lip
-mi, mio = family('YetiMouth', 0.008)
+    blob(jb, hinge + jd * 0.06 + X * 0.05 * s, 0.032, 0.9, 1.7, 0.6, rot=along((jd + X * 0.25 * s).normalized()))   # the jaw's two sides
+blob(jb, hinge + jd * 0.12 - jup * 0.008, 0.044, 1.55, 1.0, 0.95, rot=along(jd))                     # the chin, a wide U
+blob(jb, hinge + jd * 0.128 + jup * 0.02, 0.026, 2.0, 0.9, 0.75, rot=along(jd))          # the lower lip
+mi, mio = family('YetiMouth', 0.007)
 md = Matrix.Rotation(JAW_OPEN * 0.5, 3, 'X') @ F
-blob(mi, hinge + md * 0.075 + UP * 0.01, 0.055, 1.35, 1.35, 0.8, rot=along(md))
+blob(mi, hinge + md * 0.03, 0.06, 1.2, 1.1, 1.1, rot=along(md))   # the gape's dark depths, well back
+blob(mi, hp(0.055, 0, -0.125), 0.05, 1.15, 1.0, 1.35)   # the throat, closing the gape behind the teeth
+blob(mi, hinge + jd * 0.07 + jup * 0.012, 0.03, 1.5, 1.5, 0.5, rot=along(jd))   # the tongue, lying in the jaw
 # The ruff and beard: white fur from the cheeks back round the jaw, and a beard spilling from the chin onto the chest.
 rf, rfo = family('YetiRuff', 0.009)
 for s in (1, -1):
     for k in range(4):
         a = math.radians(-20 + 30 * k)
-        p = hp(0.04 - 0.035 * k, 0.1 * s, -0.03 - 0.01 * k)
-        lock(rf, p, X * 0.8 * s + UP * -0.6 + F * -0.3, 0.1, 0.04, n=4, flat=0.7)
-chin = hinge + jd * 0.12 - UP * 0.04
-blob(rf, chin + UP * 0.01 + jd * -0.03, 0.06, 1.7, 0.9, 1.0)   # the beard's root, filling under the jaw
+        p = hp(0.04 - 0.035 * k, 0.075 * s, -0.06 - 0.01 * k)
+        lock(rf, p, X * 0.5 * s + UP * -1.0 + F * -0.2, 0.11, 0.036, n=4, flat=1.0)
+chin = hinge + jd * 0.12 - jup * 0.03
+blob(rf, chin - UP * 0.06 + F * 0.03, 0.045, 1.7, 0.9, 1.0)   # the beard's root, under the chin (clear of the gape)
 for k in range(7):
     x = (k - 3) * 0.025
-    lock(rf, chin + X * x + jd * -0.02 * abs(k - 3) + F * 0.015, V((x * 2.0, -0.55, -1)), 0.19 - 0.022 * abs(k - 3), 0.048, n=5, flat=0.8)
+    lock(rf, chin + X * x + jd * -0.02 * abs(k - 3) + F * 0.035 - UP * 0.03, V((x * 2.0, -1.0, -1)), 0.22 - 0.025 * abs(k - 3), 0.048, n=5, flat=0.8)
 for s in (1, -1):
     lock(rf, hinge + X * 0.075 * s - UP * 0.03 + F * 0.03, V((0.4 * s, -0.2, -1)), 0.14, 0.04, n=4, flat=0.7)
 bpy.context.view_layer.update()
@@ -192,12 +198,14 @@ def skin_body(co):
     hand = ss(0.75, 0.79, abs(co.x) + 0.008 * jag(co)) * ss(0.95, 1.0, co.z)
     foot = (1 - ss(0.085, 0.12, co.z + 0.01 * jag(co, 1.7))) * (1 - ss(0.95, 1.0, co.z))
     return max(chest, hand, foot)
+def dark_body(co):  # the face's darker blue: on the hands and feet too (the chest is paler, with a cyan sheen)
+    return max(ss(0.72, 0.78, abs(co.x)) * ss(0.95, 1.0, co.z), 1 - ss(0.12, 0.2, co.z))
 def skin_head(co):
     f = (co - HC).dot(F); u = (co - HC).dot(UP); x = abs((co - HC).dot(X))
     return 1.0 - 0.6 * ss(-0.02, -0.1, f) * ss(0.0, 0.08, u)   # bare blue all over (as Classic's), a little fur on the back of the crown
 def set_attr(o, name, fn):
     a = o.data.attributes.new(name, 'FLOAT', 'POINT'); a.data.foreach_set('value', [float(fn(v.co)) for v in o.data.vertices])
-set_attr(body, 'skin', skin_body); set_attr(tuft, 'skin', lambda co: 0.0); set_attr(head, 'skin', skin_head); set_attr(jaw, 'skin', lambda co: 1.0)
+set_attr(body, 'skin', skin_body); set_attr(body, 'dark', dark_body); set_attr(tuft, 'dark', lambda co: 0.0); set_attr(tuft, 'skin', lambda co: 0.0); set_attr(head, 'skin', skin_head); set_attr(jaw, 'skin', lambda co: 1.0)
 
 for o in bpy.data.objects: o.select_set(o in (body, tuft))
 bpy.context.view_layer.objects.active = body; bpy.ops.object.join()
@@ -333,31 +341,36 @@ for s in (1, -1):
         up = 0.085 + 0.05 * t - 0.06 * t * t + 0.55 * max(0.0, t - 0.68) ** 2
         back = 0.07 * math.sin(math.pi * min(t, 0.85) / 0.85) - 0.09 * max(0.0, t - 0.75)
         pts.append(HC + X * x + UP * up - F * (back - 0.005))
-        r = 0.045 * (1 - 0.82 * t ** 0.9)
+        r = 0.039 * (1 - 0.8 * t ** 0.9)
         radii.append(r * (1 + 0.1 * (0.5 + 0.5 * math.cos(2 * math.pi * 10 * t)) * (1 - t)))
     sweep(kit, pts, radii, HORN, HW, sides=10)
 # Eyes: small and dark, deep under the brow, each with a catchlight.
 for s in (1, -1):
     dv = (F + X * 0.25 * s).normalized()
-    h = cast(hp(0.0, 0.04 * s, 0.018) + dv * 0.3, -dv, hbvh)
+    h = cast(hp(0.0, 0.034 * s, 0.024) + dv * 0.3, -dv, hbvh)
     if h:
         kit.ball(h[0] - dv * 0.004, 0.024, SOCKET, HW, sq=(1.3, 0.6, 0.75), seg=10, ring=6)   # a deep shadowed socket under the brow
         kit.ball(h[0] - dv * 0.002, 0.0135, EYE, HW, sq=(1.15, 1.0, 0.8), seg=10, ring=6)
         kit.ball(h[0] + dv * 0.006 + UP * 0.005 + X * 0.004 * s, 0.003, GLINT, HW, seg=6, ring=4)
 # Teeth: a row of blunt teeth along the upper lip, a row in the open jaw, and two stout tusks at its corners.
 for k in range(7):
-    x = (k - 3) * 0.021; f = 0.145 - 8.0 * x * x
+    x = (k - 3) * 0.019; f = 0.128 - 7.0 * x * x
     h = cast(hp(f, x, -0.3), UP, hbvh)
-    if h: kit.spike(h[0] + UP * 0.012, -UP + F * 0.1, 0.042 - 0.004 * abs(k - 3), 0.011, 0.01, X, TOOTH, HW, sides=6)
+    if h: kit.ball(h[0] - UP * 0.012, 0.0115, TOOTH, HW, sq=(0.95, 0.75, 1.7 - 0.12 * abs(k - 3)), seg=8, ring=6)   # blunt and blocky, as Classic's
 jdn = Matrix.Rotation(JAW_OPEN, 3, 'X') @ -UP
 for k in range(6):
-    x = (k - 2.5) * 0.02; f = 0.115 - 8.0 * x * x
+    x = (k - 2.5) * 0.018; f = 0.12 - 7.0 * x * x
     h = cast(hinge + jd * f + X * x - jdn * 0.3, jdn, jbvh)
-    if h: kit.spike(h[0] + jdn * 0.01, -jdn + jd * 0.1, 0.03, 0.0095, 0.009, X, TOOTH, HW, sides=6)
+    if h: kit.ball(h[0] - jdn * 0.008, 0.0105, TOOTH, HW, sq=(0.95, 0.75, 1.4), seg=8, ring=6)
 for s in (1, -1):
-    x = 0.055 * s; f = 0.1
+    x = 0.05 * s; f = 0.105
     h = cast(hinge + jd * f + X * x - jdn * 0.3, jdn, jbvh)
     if h: kit.spike(h[0] + jdn * 0.01, -jdn + jd * 0.25 + X * 0.15 * s, 0.06, 0.016, 0.015, X, TOOTH, HW, bend=-jd, bendk=0.3, sides=7)
+# Nostrils: two dark pits flaring on the front of the upturned snout.
+for s in (1, -1):
+    dv = (F + UP * 0.5 + X * 0.35 * s).normalized()
+    h = cast(hp(0.14, 0.018 * s, -0.03) + dv * 0.3, -dv, hbvh)
+    if h: kit.ball(h[0] - dv * 0.004, 0.0105, SOCKET, HW, sq=(1.0, 0.8, 1.0), seg=8, ring=5)
 # Claws: four dark hooked claws from each hand, curving down; four stout toenails on each foot.
 for s, sd in ((1, 'l'), (-1, 'r')):
     for k in range(4):
@@ -411,8 +424,8 @@ def set_mask(o, fn):
         for li in p.loop_indices:
             v = o.data.vertices[o.data.loops[li].vertex_index]; a.data[li].color = (*fn(o, v, p), 1)
 def skin_of(o):
-    sk = o.data.attributes['skin'].data
-    return lambda o_, v, p: (FUR / NPART, sk[v.index].value, 0.0)
+    sk = o.data.attributes['skin'].data; dk = o.data.attributes['dark'].data if 'dark' in o.data.attributes else None
+    return lambda o_, v, p: (FUR / NPART, sk[v.index].value, dk[v.index].value if dk else 1.0)
 set_mask(body, skin_of(body)); set_mask(head, skin_of(head)); set_mask(jaw, skin_of(jaw))
 set_mask(ruff, lambda o, v, p: (HAIR / NPART, 0.0, 0.0))
 set_mask(mouth, lambda o, v, p: (GUM / NPART, 0.0, 0.0))
@@ -472,25 +485,28 @@ def mix(a, b, t): return a * (1 - t) + b * t
 PAL = {
     # The Rimehorn Yeti: white fur shaded blue-grey (Alterac's and Hillsbrad's mountain yetis), bare slate-blue skin
     # with a paler blue chest and belly, tan horns darkening to the tips.
-    'yeti': dict(fur=rgb(226, 232, 238), dark=rgb(128, 146, 172), frost=rgb(250, 252, 255), skin=rgb(66, 92, 146), skin_d=rgb(30, 42, 82),
-                 skin_l=rgb(104, 146, 196), horn=rgb(196, 160, 112), horn_d=rgb(92, 64, 42)),
+    'yeti': dict(fur=rgb(220, 226, 234), dark=rgb(124, 140, 170), frost=rgb(250, 252, 255), skin=rgb(84, 118, 166), skin_d=rgb(30, 44, 80),
+                 skin_l=rgb(116, 192, 214), face=rgb(58, 80, 122), face_l=rgb(110, 136, 172), horn=rgb(196, 160, 112), horn_d=rgb(92, 64, 42)),
     # Variants (material only): an Ice Thistle's lavender fur on violet skin, and a Feral Scar's mossy green.
     'yeti-variant-a': dict(fur=rgb(206, 186, 224), dark=rgb(116, 92, 150), frost=rgb(236, 226, 246), skin=rgb(98, 74, 156), skin_d=rgb(50, 34, 92),
-                           skin_l=rgb(146, 116, 206), horn=rgb(150, 100, 96), horn_d=rgb(70, 40, 44)),
+                           skin_l=rgb(146, 116, 206), face=rgb(76, 56, 124), face_l=rgb(124, 98, 170), horn=rgb(150, 100, 96), horn_d=rgb(70, 40, 44)),
     'yeti-variant-b': dict(fur=rgb(96, 140, 66), dark=rgb(40, 66, 30), frost=rgb(150, 190, 104), skin=rgb(52, 84, 46), skin_d=rgb(24, 40, 22),
-                           skin_l=rgb(92, 140, 70), horn=rgb(120, 96, 66), horn_d=rgb(48, 36, 26)),
+                           skin_l=rgb(92, 140, 70), face=rgb(40, 66, 36), face_l=rgb(76, 112, 60), horn=rgb(120, 96, 66), horn_d=rgb(48, 36, 26)),
 }
-COMMON = dict(claw=rgb(40, 40, 52), claw_l=rgb(196, 170, 120), tooth=rgb(238, 226, 184), tooth_d=rgb(176, 150, 96), gum=rgb(110, 28, 40),
-              eye=rgb(16, 14, 20), glint=rgb(255, 255, 255), nail=rgb(214, 192, 150), nail_d=rgb(110, 90, 66))
+COMMON = dict(claw=rgb(40, 40, 52), claw_l=rgb(196, 170, 120), tooth=rgb(236, 218, 160), tooth_d=rgb(170, 140, 84), gum=rgb(124, 46, 30),
+              eye=rgb(214, 232, 72), glint=rgb(255, 255, 255), nail=rgb(214, 192, 150), nail_d=rgb(110, 90, 66))
 def paint(P):
     P = {**COMMON, **P}
     st = np.clip((streak - 0.5) * 2.4, -1, 1); up_ = np.clip((top - 0.5) * 2, -1, 1)
     fur = mix(P['fur'], P['dark'], np.clip(-up_, 0, 1) * 0.6)
-    fur = mix(fur, P['dark'], np.clip(-st, 0, 1) * 0.35)
+    fur = mix(fur, P['dark'], np.clip(-st, 0, 1) * 0.5)   # strokes of grey-blue through the white, as Classic's coat
     fur = mix(fur, P['frost'], np.clip(up_, 0, 1) * np.clip(0.3 + st, 0, 1) * 0.6)
     fur = fur * (1 + st * 0.08)
-    sk = mix(P['skin'], P['skin_l'], np.clip(up_ * 0.5 + 0.35, 0, 1) * np.clip(mottle * 1.2, 0, 1))
+    sk = mix(P['skin'], P['skin_l'], np.clip(up_ * 0.6 + 0.3, 0, 1) * np.clip(mottle * 1.3, 0, 1))   # the chest: a cyan sheen
     sk = mix(sk, P['skin_d'], np.clip(-up_, 0, 1) * 0.5)
+    fc = mix(P['face'], P['face_l'], np.clip(up_ * 0.8, 0, 1) * 0.7)   # face, hands, feet: darker, lit on the brow and snout
+    fc = mix(fc, P['skin_d'], np.clip(-up_, 0, 1) * 0.45)
+    sk = mix(sk, fc, np.clip(grad, 0, 1))
     # Fur thins into the skin along strokes, so the edge reads as hair, not as a seam.
     edge = np.clip(skin * 1.4 - 0.2 + st * 0.35 * (1 - skin), 0, 1)
     body = mix(fur, sk, edge)
@@ -521,7 +537,7 @@ TEX = N('ShaderNodeTexImage'); TEX.image = bpy.data.images.load(f'{OUT}/yeti_tex
 L(TEX.outputs['Color'], bsdf.inputs['Base Color']); L(bsdf.outputs[0], N('ShaderNodeOutputMaterial').inputs['Surface'])
 for o in parts:
     o.data.color_attributes.remove(o.data.color_attributes['mask'])
-    for k in ('pid', 'grad', 'skin'):
+    for k in ('pid', 'grad', 'skin', 'dark'):
         if k in o.data.attributes: o.data.attributes.remove(o.data.attributes[k])
 
 # ---- 6. Export -------------------------------------------------------------------------------------------------------

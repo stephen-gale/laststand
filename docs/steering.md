@@ -742,6 +742,10 @@
 - A light stoop and long arms/short legs baked into the rest (worgen.py's stretch). About 14,200 triangles, one 512 px
   atlas, one material. In game: `yeti` (HEIGHT 2.8), attack `2H_Melee_Attack_Chop` (a two-fisted smash), walks with
   `Walking_A`. Ice Thistle (violet) and Feral Scar (green) atlases `yeti-variant-a/b` on the models branch, unwired.
+- Face rechecked against the Classic yetis (2026-12-15, Steve): a long ape's face (narrow skull, scowling brow, a long
+  nose ridge to a big upturned snout with nostril pits), a tall gape (jaw open 66°, a throat blob closing it) with blunt
+  blocky teeth top and bottom, small yellow-green eyes in dark sockets, big pointed ears, the beard below the jaw; the
+  face, hands and feet slate-navy (`dark` attribute), the chest paler with a cyan sheen, grey-blue strokes in the fur.
 
 ## Bats (2026-12-14)
 - `scripts/blender/bat.py <out>`: new geometry on a rig of its own (root, hips, chest, neck, head, jaw, two ear bones,
