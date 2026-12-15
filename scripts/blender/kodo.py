@@ -146,7 +146,10 @@ blob(mb, hp(0.1, 0, 0.12), 0.6 * HS, 1.2, 1.1, 0.85, rot=HQ)  # cranium
 blob(mb, hp(-0.15, 0, 0.42), 0.34 * HS, 1.9, 0.5, 0.7, rot=HQ)  # the bony shelf
 for s in (1, -1):
     blob(mb, hp(0.35, 0.45 * s, -0.15), 0.36 * HS, 1.0, 1.1, 1.0, rot=HQ)  # cheek folds
-    blob(mb, hp(0.45, 0.4 * s, 0.3), 0.17 * HS, 0.85, 1.5, 0.6, rot=HQ)  # brow ridge
+    blob(mb, hp(0.42, 0.43 * s, 0.26), 0.19 * HS, 0.9, 1.6, 0.6, rot=HQ)  # brow ridge, low and heavy over the eye
+    blob(mb, hp(0.48, 0.47 * s, 0.2), 0.08 * HS, 1.0, 1.25, 0.55, rot=HQ)  # the heavy upper lid: higher at the front,
+    blob(mb, hp(0.36, 0.47 * s, 0.165), 0.08 * HS, 1.0, 1.25, 0.55, rot=HQ)  # drooping at the back corner (solemn)
+    blob(mb, hp(0.43, 0.47 * s, 0.02), 0.065 * HS, 1.0, 1.5, 0.5, rot=HQ)  # the bag beneath
     blob(mb, hp(0.95, 0.33 * s, -0.3), 0.2 * HS, 0.9, 2.2, 0.7, rot=HQ)  # the upper lip's sides, hanging
 blob(mb, hp(0.8, 0, 0.0), 0.48 * HS, 1.08, 1.6, 0.64, rot=HQ)  # the long square muzzle
 blob(mb, hp(1.26, 0, 0.0), 0.38 * HS, 1.18, 0.85, 0.7, rot=HQ)
@@ -234,7 +237,7 @@ def cast(o, d):
     hit, n, fi, _ = bvh.ray_cast(o, d.normalized())
     return (hit, n, fi) if hit is not None else None
 
-SKIN, HORN, NAIL, MOUTH, TONGUE, EYE, SHINE, PUPIL = range(8)
+SKIN, HORN, NAIL, MOUTH, TONGUE, EYE, SHINE, PUPIL, LID = range(9)
 class Part:
     def __init__(self, name):
         self.name = name; self.verts = []; self.faces = []; self.wts = []; self.pid = []; self.g = []
@@ -260,8 +263,9 @@ class Part:
             for i in range(sides): j = (i + 1) % sides; self.faces.append((a[i], a[j], b[j], b[i]))
         for i in range(sides): self.faces.append((idx[-1][i], idx[-1][(i + 1) % sides], tip))
         self.faces.append(tuple(reversed(idx[0])))
-    def ball(self, c, r, pid, weights, sq=(1, 1, 1), seg=12, ring=8):
-        st = len(self.verts)
+    def ball(self, c, r, pid, weights, sq=(1, 1, 1), seg=12, ring=8, cut=None):
+        """A ball; cut = (point, normal) drops the faces wholly on the normal's side of that plane (the lidded eye)."""
+        st = len(self.verts); nf = len(self.faces)
         for i in range(1, ring):
             th = math.pi * i / ring
             for j in range(seg):
@@ -277,6 +281,24 @@ class Part:
         for j in range(seg):
             self.faces.append((top, st + (j + 1) % seg, st + j))
             l = st + (ring - 2) * seg; self.faces.append((bot, l + j, l + (j + 1) % seg))
+        if cut:
+            keep = lambda f: any((self.verts[i] - cut[0]).dot(cut[1]) < 0 for i in f)
+            self.faces[nf:] = [f for f in self.faces[nf:] if keep(f)]
+    def tube(self, pts, radii, pid, weights, sides=8, flat=1.0, out=None):
+        """A closed tube along pts, radius radii[i] at each (a lid's rim); out flattens it towards that direction."""
+        rings = []
+        for i, p in enumerate(pts):
+            d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+            o = (out - d * out.dot(d)).normalized(); b = d.cross(o)
+            ring = []
+            for k in range(sides):
+                ang = 2 * math.pi * k / sides
+                ring.append(len(self.verts)); self.verts.append(p + (o * math.cos(ang) * flat + b * math.sin(ang)) * radii[i])
+                self.wts.append(weights); self.pid.append(pid); self.g.append(0.5)
+            rings.append(ring)
+        for a, b in zip(rings, rings[1:]):
+            for k in range(sides): j = (k + 1) % sides; self.faces.append((a[k], a[j], b[j], b[k]))
+        self.faces.append(tuple(reversed(rings[0]))); self.faces.append(tuple(rings[-1]))
     def build(self):
         m = bpy.data.meshes.new(self.name); m.from_pydata([tuple(v) for v in self.verts], [], self.faces)
         m.validate(); o = bpy.data.objects.new(self.name, m); scene.collection.objects.link(o)
@@ -304,15 +326,29 @@ if h: bits.horn(h[0] - U * 0.06, U * 1.0 + F * 0.25, 0.55, 0.16, X, HORN, HEADW,
 for s in (1, -1):
     h = onto(hp(-0.12, 0.6 * s, 0.4), -(X * s * 0.8 + U * 0.5))
     if h: bits.horn(h[0] - h[1] * 0.06, F * 0.9 + X * s * 0.35 + U * 0.45, 1.25, 0.22, U, HORN, HEADW, bend=U - X * s * 0.3, bendk=1.0, flat=0.7)
-# Eyes: on the sides of the head under the brow, amber with a dark pupil and a pinpoint of light.
+# Eyes (Steve: solemn, not derpy): small, dark and deep-set on the sides of the head under the brow, half hidden by a
+# heavy upper lid (part of the head's own skin, so no stuck-on piece) drooping towards the back corner, a soft bag of
+# skin beneath; only a faint glint in them.
 for s in (1, -1):
     d = (X * s * 1.0 + F * 0.15 + U * 0.05).normalized()
-    h = onto(hp(0.42, 0.47 * s, 0.17), -d)
+    h = onto(hp(0.42, 0.47 * s, 0.11), -d)
     if h:
-        c = h[0] - h[1] * 0.04
-        bits.ball(c, 0.12, EYE, HEADW, sq=(1.0, 1.0, 0.85), seg=12, ring=8)
-        bits.ball(c + h[1] * 0.085, 0.055, PUPIL, HEADW, seg=8, ring=6)
-        bits.ball(c + (h[1] * 0.85 + U * 0.35 + F * 0.3).normalized() * 0.115, 0.022, SHINE, HEADW, seg=6, ring=4)
+        n = h[1]; R = 0.14; Rn, Ra, Rz = R * 0.8, R * 1.3, R * 0.9  # an almond, long fore and aft
+        c = h[0] - n * 0.05
+        a_ = (F - n * F.dot(n)).normalized(); up = (U - n * U.dot(n) - a_ * U.dot(a_)).normalized()
+        cn = (up - a_ * 0.4).normalized()  # the lid's edge: across the eye's upper third, lower towards the back
+        cp = c + up * Rz * 0.2
+        bits.ball(c, R, EYE, HEADW, sq=(0.8, 1.3, 0.9), seg=16, ring=10, cut=(cp, cn))
+        bits.ball(c + n * Rn * 0.72 - up * 0.012, 0.07, PUPIL, HEADW, sq=(0.55, 0.9, 1.0), seg=10, ring=8, cut=(cp, cn))
+        bits.ball(c + n * Rn * 0.98 - up * 0.045 + a_ * 0.035, 0.012, SHINE, HEADW, seg=6, ring=4)
+        # the heavy upper lid's rim along that edge, thick in the middle and thinning into the skin at the corners
+        pts, rad = [], []
+        for k in range(13):
+            t = -1.0 + 2.0 * k / 12
+            hgt = Rz * 0.2 + t * Ra * 0.4  # on the cut's plane
+            dep = Rn * math.sqrt(max(0.0, 1 - t * t - (hgt / Rz) ** 2))
+            pts.append(c + a_ * t * Ra + up * (hgt + 0.012) + n * (dep + 0.004)); rad.append(0.045 * (1 - t * t) ** 0.5 + 0.008)
+        bits.tube(pts, rad, LID, HEADW, sides=8, flat=0.75, out=n)
 # Toenails: three big blunt pale nails round the front of each foot.
 feet = []
 for s in (1, -1):
@@ -366,8 +402,8 @@ for o in bpy.data.objects: o.select_set(False)
 for o in parts: o.select_set(True)
 bpy.context.view_layer.objects.active = body
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
-bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.003, area_weight=0.0, scale_to_bounds=False)
-bpy.ops.uv.pack_islands(margin=0.003, rotate=True)
+bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.008, area_weight=0.0, scale_to_bounds=False)
+bpy.ops.uv.pack_islands(margin=0.008, rotate=True)
 bpy.ops.object.mode_set(mode='OBJECT')
 
 rig.data.pose_position = 'REST'; bpy.context.view_layer.update()
@@ -436,7 +472,7 @@ PALETTES = {
     # Variant b, the dusk kodo: violet-grey, plum mottling, a lilac belly.
     'kodo-variant-b': dict(hide=rgb(124, 100, 140), band=rgb(70, 52, 86), belly=rgb(184, 164, 190), seam=rgb(56, 40, 66), leg=rgb(96, 76, 110)),
 }
-COMMON = dict(horn=rgb(238, 226, 196), horn_d=rgb(110, 86, 62), mouth=rgb(150, 64, 72), tongue=rgb(222, 132, 140), eye=rgb(150, 92, 34), pupil=rgb(16, 12, 10), shine=rgb(250, 250, 240))
+COMMON = dict(horn=rgb(238, 226, 196), horn_d=rgb(110, 86, 62), mouth=rgb(150, 64, 72), tongue=rgb(222, 132, 140), eye=rgb(92, 56, 28), pupil=rgb(14, 10, 8), shine=rgb(250, 250, 240))
 def paint(P):
     P = {**COMMON, **P}
     up_ = np.clip((top - 0.5) * 2, -1, 1)
@@ -461,7 +497,8 @@ def paint(P):
     col = np.where(sel(EYE), P['eye'] * np.ones_like(col), col)
     col = np.where(sel(PUPIL), P['pupil'] * np.ones_like(col), col)
     col = np.where(sel(SHINE), P['shine'] * np.ones_like(col), col)
-    return np.clip(col * ao, 0, 1)
+    col = np.where(sel(LID), mix(P['hide'], P['seam'], 0.3) * 0.95, col)  # the lid: the hide, a shade darker
+    return np.clip(np.where(sel(LID), col, col * ao), 0, 1)  # (the lid's own colour, not darkened by the AO under it)
 def save(col, path):
     from PIL import Image
     Image.fromarray((np.flipud(col) * 255 + 0.5).astype(np.uint8)).resize((512, 512), Image.LANCZOS).quantize(128, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).convert('RGB').save(path)
