@@ -337,6 +337,13 @@ const COVER: Partial<Record<string, Cover>> = {
     weights: { grass: 5, heather: 1.6, bracken: 1.4, stones: 0.7, white: 0.4 },
     perCell: 8, cluster: ['heather', 'bracken'],
   },
+  // The plains' farmland (`Cave.farm`, Westfall): short dry yellowed grass, stubble, dusty stones, a few dull weeds.
+  plains_farm: {
+    pieces: { grass: v => grass(v, 9, 0.36, '#5a5a2a', '#a8a060', 0.2), stubble: v => grass(v, 7, 0.2, '#6a5a34', '#b8a070', 0.26),
+      stones: v => pebbles(v, 3, 0.09, '#7a6a50', '#b0a080'), weed: v => flowers(v, 3, 0.2, '#c8b850', '#e0d070', '#5a5a2a') },
+    weights: { grass: 4, stubble: 2, stones: 0.8, weed: 0.4 },
+    perCell: 6, cluster: ['weed'],
+  },
   // The red canyons' Desolace (`Cave.alt`): dead grey grass, grey stones, bleached twigs.
   savanna_alt: {
     pieces: { dry: v => grass(v, 9, 0.42, '#4a463e', '#a8a090', 0.2), stones: v => pebbles(v, 3, 0.1, '#5a5856', '#a09c94'),
@@ -410,7 +417,7 @@ export function coverIn(seed: number, z: Zone, cx: number, cz: number): Placed[]
   const out: Placed[] = [], x0 = cx * CELL, z0 = cz * CELL, mid = { x: x0 + CELL / 2, z: z0 + CELL / 2 }, k = `${cx},${cz}`;
   if (z.kind === 'town' || (z.town && inTown(z.town, mid, 4))) return out;
   if (z.siteClear?.has(k) || z.siteCells.has(k)) return out;
-  const dg = dungeonAt(z, mid), kind = dg ? (dg.alt?.has(k) && COVER[`${dg.kind}_alt`] ? `${dg.kind}_alt` : dg.kind) : 'forest', C = COVER[kind];
+  const dg = dungeonAt(z, mid), kind = dg ? (dg.farm?.cells.has(k) && COVER[`${dg.kind}_farm`] ? `${dg.kind}_farm` : dg.alt?.has(k) && COVER[`${dg.kind}_alt`] ? `${dg.kind}_alt` : dg.kind) : 'forest', C = COVER[kind];
   if (!C) return out;
   if (dg && (!dg.open.has(k) || dg.lava.has(k) || dg.built.has(k))) return out;
   let n = 0;

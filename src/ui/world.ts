@@ -250,7 +250,8 @@ export class WorldView {
       // canyons' Desolace grey dust.)
       const ALT_FLOOR: Record<string, [string, string]> = { plains: ['#34442a', '#5e7438'], savanna: ['#3e3c3a', '#858076'] }, alt = dg.alt && ALT_FLOOR[dg.kind];
       if (alt) { s.fillStyle = alt[0]; for (const k of dg.alt!) { if (dg.open.has(k)) continue; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); } }
-      for (const k of dg.open) { s.fillStyle = alt && dg.alt!.has(k) ? alt[1] : FLOOR[dg.kind][1]; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }
+      // (The plains' farmland, `Cave.farm`: a dry, dusty olive, Westfall's; its frayed edge blends it into the grass.)
+      for (const k of dg.open) { s.fillStyle = dg.farm?.cells.has(k) ? '#8e8a52' : alt && dg.alt!.has(k) ? alt[1] : FLOOR[dg.kind][1]; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }
       const c = document.createElement('canvas'); c.width = W * PX; c.height = H * PX;
       const g = c.getContext('2d')!;
       g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(small, 0, 0, c.width, c.height);
