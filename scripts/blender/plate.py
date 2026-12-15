@@ -10,19 +10,16 @@
 #   <out>/plate_N_preview.glb   the Knight wearing it, every clip kept (for scripts/blender/render.py)
 #   <out>/plate_N.png   its atlas
 # Pieces fitted to the body are shells of his own mesh (so they bend as he does); the rest are low-poly parts on one bone.
-import bpy, bmesh, math, os, sys
-import numpy as np
-from mathutils import Vector
+import bpy, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gnollkit as K
-from gnollkit import Part, V, tube, ball, swatch_uv
+from gnollkit import Part, V, tube, ball
+from armourkit import *
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 SRC, OUT = args[0], args[1]
 CLASSES = [int(a) for a in args[2:]] or list(range(6))
-os.makedirs(OUT, exist_ok=True)
 
-def hexc(h): return np.array([(h >> 16) & 255, (h >> 8) & 255, h & 255], dtype=np.float32) / 255
 
 # ── The classes' palettes ─────────────────────────────────────────────────────────────────────────────────────────
 # metal, its trim, leather, cloth, the chainmail's metal, and the glow (Champion's only)
@@ -73,164 +70,6 @@ def paint_atlas(p):
         return q[None, None] * (0.6 + 0.5 * np.clip(seam * 6, 0, 1)) * (0.8 + 0.3 * v)
     K.paint(QUILT, quilt)
 
-
-# ── Scene ─────────────────────────────────────────────────────────────────────────────────────────────────────────
-def load():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.gltf(filepath=SRC)
-    for o in list(bpy.data.objects):
-        if o.name.startswith('Icosphere'): bpy.data.objects.remove(o)
-    rig = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
-    rig.data.pose_position = 'REST'
-    for pb in rig.pose.bones: pb.location = (0, 0, 0); pb.rotation_quaternion = (1, 0, 0, 0); pb.scale = (1, 1, 1)
-    return rig
-
-
-def material(name, image, metal, rough, glow=None):
-    m = bpy.data.materials.new(name); m.use_nodes = True; m.use_backface_culling = False
-    b = m.node_tree.nodes['Principled BSDF']
-    t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = image; t.interpolation = 'Closest'
-    m.node_tree.links.new(t.outputs['Color'], b.inputs['Base Color'])
-    b.inputs['Metallic'].default_value = metal; b.inputs['Roughness'].default_value = rough
-    if glow is not None:
-        b.inputs['Emission Color'].default_value = (*hexc(glow), 1); b.inputs['Emission Strength'].default_value = 0.8
-    return m
-
-
-# ── Builders ──────────────────────────────────────────────────────────────────────────────────────────────────────
-def shell(src, keep, off, sw, mat, name, axis='z', span=None, flat=True):
-    """A shell of his own mesh `src` over the faces whose centre passes keep(c), pushed out `off` along the normals:
-    it keeps his skin weights, so it bends as he does. Its UVs run round (u) and along `axis` (v) the swatch."""
-    s = bpy.data.objects[src]
-    me = s.data.copy(); me.name = name
-    ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
-    ob.parent = s.parent; ob.matrix_world = s.matrix_world.copy()
-    for g in s.vertex_groups: ob.vertex_groups.new(name=g.name)
-    ob.modifiers.new('Armature', 'ARMATURE').object = s.parent
-    bm = bmesh.new(); bm.from_mesh(me)
-    bmesh.ops.delete(bm, geom=[f for f in bm.faces if not keep(s.matrix_world @ f.calc_center_median())], context='FACES')
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.002)
-    bm.normal_update()
-    for v in bm.verts: v.co += v.normal * off
-    lo, hi = span or (min(v.co[{'x': 0, 'y': 1, 'z': 2}[axis]] for v in bm.verts), max(v.co[{'x': 0, 'y': 1, 'z': 2}[axis]] for v in bm.verts))
-    a = {'x': 0, 'y': 1, 'z': 2}[axis]
-    uvl = bm.loops.layers.uv.verify()
-    for f in bm.faces:
-        f.material_index = 0; f.smooth = not flat
-        for l in f.loops:
-            p = l.vert.co
-            if a == 2: u = (math.atan2(p.x, -p.y) / (2 * math.pi)) % 1
-            else: u = (math.atan2(p.z - 1.1, p.y) / (2 * math.pi)) % 1
-            l[uvl].uv = swatch_uv(sw, u, min(1, max(0, (p[a] - lo) / (hi - lo or 1))))
-    bm.to_mesh(me); bm.free()
-    me.materials.clear(); me.materials.append(mat)
-    return ob
-
-
-def box(part, sw, c, h, bones, rot=None, taper=1.0):
-    """A box at c with half-sizes h (x, y, z), optionally turned (a Matrix) and tapered at its top (z) end."""
-    c, h = V(*c), V(*h)
-    pts = []
-    for z in (-1, 1):
-        t = taper if z > 0 else 1
-        for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
-            p = V(x * h.x * t, y * h.y * t, z * h.z)
-            pts.append(c + (rot @ p if rot else p))
-    K.slab(part, sw, pts, bones)
-
-
-def ring_stack(part, sw, cx, cy, rings, bones, ns=12, cap=None, skip=None, v_span=None, cap_xy=(0, 0)):
-    """A helm-like stack of elliptical rings (z, rx, front depth, back depth) round (cx, cy), closed at the top by a
-    point `cap` (a height). skip(k, i) -> True leaves face k of band i out (an open face, a visor slit)."""
-    verts, faces, fuv = [], [], []
-    z0, z1 = v_span or (rings[0][0], cap if cap is not None else rings[-1][0])
-    for z, rx, rf, rb in rings:
-        for k in range(ns):
-            a = 2 * math.pi * k / ns
-            y = -rf * math.cos(a) if math.cos(a) > 0 else -rb * math.cos(a)
-            verts.append(V(cx + rx * math.sin(a), cy + y, z))
-    vv = lambda z: (z - z0) / (z1 - z0 or 1)
-    for i in range(len(rings) - 1):
-        for k in range(ns):
-            if skip and skip(k, i): continue
-            k2 = (k + 1) % ns
-            faces.append((i * ns + k, i * ns + k2, (i + 1) * ns + k2, (i + 1) * ns + k))
-            fuv.append([swatch_uv(sw, k / ns, vv(rings[i][0])), swatch_uv(sw, (k + 1) / ns, vv(rings[i][0])),
-                        swatch_uv(sw, (k + 1) / ns, vv(rings[i + 1][0])), swatch_uv(sw, k / ns, vv(rings[i + 1][0]))])
-    if cap is not None:
-        verts.append(V(cx + cap_xy[0], cy + cap_xy[1], cap)); t = len(verts) - 1; n = len(rings) - 1
-        for k in range(ns):
-            faces.append((n * ns + k, n * ns + (k + 1) % ns, t))
-            fuv.append([swatch_uv(sw, k / ns, vv(rings[-1][0])), swatch_uv(sw, (k + 1) / ns, vv(rings[-1][0])), swatch_uv(sw, 0.5, 1)])
-    part.add(verts, faces, fuv, bones)
-
-
-def dome(part, sw, c, r, bones, axis=V(0, 0, 1), cover=0.55, rings=4, ns=10, side=V(1, 0, 0)):
-    """A cap: the top `cover` of an ellipsoid (radii r along side, side x axis, axis), opening the other way."""
-    c, r = V(*c), V(*r)
-    ax = axis.normalized(); sd = (side - ax * side.dot(ax)).normalized(); fw = ax.cross(sd)
-    verts = [c + ax * r.z]
-    for i in range(1, rings + 1):
-        th = math.pi * cover * i / rings
-        for k in range(ns):
-            ph = 2 * math.pi * k / ns
-            verts.append(c + sd * (r.x * math.sin(th) * math.cos(ph)) + fw * (r.y * math.sin(th) * math.sin(ph)) + ax * (r.z * math.cos(th)))
-    rid = lambda i, k: 1 + (i - 1) * ns + k % ns
-    faces, fuv = [], []
-    for k in range(ns):
-        faces.append((0, rid(1, k), rid(1, k + 1))); fuv.append([swatch_uv(sw, 0.5, 1), swatch_uv(sw, k / ns, 1 - 1 / rings), swatch_uv(sw, (k + 1) / ns, 1 - 1 / rings)])
-        for i in range(1, rings):
-            faces.append((rid(i, k), rid(i + 1, k), rid(i + 1, k + 1), rid(i, k + 1)))
-            fuv.append([swatch_uv(sw, k / ns, 1 - i / rings), swatch_uv(sw, k / ns, 1 - (i + 1) / rings), swatch_uv(sw, (k + 1) / ns, 1 - (i + 1) / rings), swatch_uv(sw, (k + 1) / ns, 1 - i / rings)])
-    part.add(verts, faces, fuv, bones)
-
-
-def spike(part, at, d, length, r, bones, sw=SPIKE, sides=5):
-    at, d = V(*at), V(*d).normalized()
-    tube(part, sw, [at - d * 0.01, at + d * length * 0.45, at + d * length], [r, r * 0.6, 0], bones, sides=sides)
-
-
-def band(part, sw, c, rx, ry, h, bones, ns=12, z_axis=None):
-    """A flat ring (a belt, a cuff's rim): a short tube round c, radii rx and ry, height h along z_axis (default z)."""
-    c = V(*c); za = (z_axis or V(0, 0, 1)).normalized()
-    xa = V(1, 0, 0) if abs(za.x) < 0.9 else V(0, 1, 0); xa = (xa - za * xa.dot(za)).normalized(); ya = za.cross(xa)
-    verts, faces, fuv = [], [], []
-    for j, dz in enumerate((-h / 2, h / 2)):
-        for k in range(ns):
-            a = 2 * math.pi * k / ns
-            verts.append(c + xa * (rx * math.sin(a)) - ya * (ry * math.cos(a)) + za * dz)
-    for k in range(ns):
-        k2 = (k + 1) % ns
-        faces.append((k, k2, ns + k2, ns + k)); fuv.append([swatch_uv(sw, k / ns, 0), swatch_uv(sw, (k + 1) / ns, 0), swatch_uv(sw, (k + 1) / ns, 1), swatch_uv(sw, k / ns, 1)])
-    part.add(verts, faces, fuv, bones)
-
-
-# Bones' weights
-HEAD = {'head': 1.0}
-CHEST = {'chest': 1.0}
-HIPS = {'hips': 1.0}
-def ua(s='l'): return {f'upperarm.{s}': 1.0}
-def la(s='l'): return {f'lowerarm.{s}': 1.0}
-def hand(s='l'): return {f'hand.{s}': 1.0}
-def ul(s='l'): return {f'upperleg.{s}': 1.0}
-def ll(s='l'): return {f'lowerleg.{s}': 1.0}
-def ft(s='l'): return {f'foot.{s}': 1.0}
-
-# Where things are on him (Blender's frame: +x his left, -y his front, z up; metres on the 1.4-tall Knight). The parts
-# are authored against the Knight's bones (REF, their heads); on a rig whose bones have moved (a race's reshaped Knight),
-# each part's points move with the head of the bone they hang on (fit()), so the same sets carry over.
-REF = {'head': V(0, 0, 1.241), 'chest': V(0, 0, 0.973), 'spine': V(0, 0, 0.598), 'hips': V(0, 0, 0.406),
-       'upperarm.l': V(0.212, 0, 1.107), 'lowerarm.l': V(0.454, 0.014, 1.107), 'wrist.l': V(0.713, 0, 1.107), 'hand.l': V(0.787, 0, 1.107),
-       'upperleg.l': V(0.171, 0, 0.519), 'lowerleg.l': V(0.171, -0.008, 0.292), 'foot.l': V(0.171, 0.019, 0.145), 'toes.l': V(0.171, -0.096, 0.026)}
-BONES = {}
-def fit(part):
-    for i, (p, w) in enumerate(zip(part.verts, part.weights)):
-        b = max(w, key=w.get)
-        if b in REF and b in BONES: part.verts[i] = p + (BONES[b] - REF[b])
-SHOULDER = V(0.3, 0.0, 1.2)       # the top of his left shoulder
-ELBOW, WRIST = V(0.454, 0.01, 1.107), V(0.713, 0, 1.107)
-KNEE, ANKLE = V(0.171, -0.008, 0.292), V(0.171, 0.019, 0.145)
-HELM_C = (0.0, -0.04)              # the helm's centre (x, y)
 
 
 # ── The sets ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -465,47 +304,11 @@ def build(c, rig, mats):
         if c == 5: spike(p, ANKLE + V(0.11, 0, 0.06), (1, 0.4, 0.8), 0.16, 0.035, ll(), sw=TRIM)
         done('feet', p, mirror=True)
 
-    # One object per slot, named Plate_<slot>
-    out = []
-    for slot, obs in objs.items():
-        if not obs: continue
-        bpy.ops.object.select_all(action='DESELECT')
-        for o in obs: o.select_set(True)
-        bpy.context.view_layer.objects.active = obs[0]
-        if len(obs) > 1: bpy.ops.object.join()
-        o = bpy.context.view_layer.objects.active; o.name = f'Plate_{slot}'; o.data.name = f'Plate_{slot}'
-        out.append(o)
-    return out
+    return join_slots(objs, 'Plate')
 
 
-for c in CLASSES:
-    rig = load()
-    BONES.clear(); BONES.update({b.name: rig.matrix_world @ b.head_local for b in rig.data.bones})
-    img = bpy.data.images.new(f'plate_{c}', 512, 256)
-    K.setup(rig, img, None)
-    paint_atlas(PAL[c])
-    K.save(f'plate_{c}', f'{OUT}/plate_{c}.png')
-    img = bpy.data.images.load(f'{OUT}/plate_{c}.png'); img.pack()
-    mats = {'metal': material(f'plate_{c}_metal', img, 0.55, 0.38), 'matte': material(f'plate_{c}', img, 0.0, 0.85)}
-    if PAL[c]['glow'] is not None: mats['glow'] = material(f'plate_{c}_glow', img, 0.0, 0.6, PAL[c]['glow'])
-    K.mat = mats['matte']
-    pieces = build(c, rig, mats)
-    rig.data.pose_position = 'POSE'
-    tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in pieces)
-    print(f'PLATE {c} triangles {tris}', {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in pieces})
-    # The armour on its own (what the game loads)
-    bpy.ops.object.select_all(action='DESELECT')
-    for o in pieces: o.select_set(True)
-    rig.select_set(True)  # (so the pieces keep their skin)
-    bpy.ops.export_scene.gltf(filepath=f'{OUT}/plate_{c}.glb', export_format='GLB', use_selection=True, export_animations=False,
-                              export_image_format='AUTO')
-    # The preview: the Knight wearing it (his helmet off under a helm)
-    bpy.data.objects['Knight_Helmet'].hide_render = True
-    for n in ('Badge_Shield', 'Rectangle_Shield', 'Spike_Shield', '1H_Sword_Offhand', '2H_Sword', 'Knight_Helmet'):
-        o = bpy.data.objects.get(n)
-        if o: bpy.data.objects.remove(o)
-    if c == 0 and bpy.data.objects.get('Knight_Cape'): bpy.data.objects.remove(bpy.data.objects['Knight_Cape'])
-    bpy.ops.object.select_all(action='SELECT')
-    bpy.ops.export_scene.gltf(filepath=f'{OUT}/plate_{c}_preview.glb', export_format='GLB', use_selection=True, export_animations=True,
-                              export_animation_mode='ACTIONS', export_image_format='AUTO')
-    print('EXPORTED', c)
+def drop(c):  # the preview: his own helmet off under a helm, his spare weapons gone, no cape over the gambeson
+    return ['Badge_Shield', 'Rectangle_Shield', 'Spike_Shield', '1H_Sword_Offhand', '2H_Sword', 'Knight_Helmet'] + (['Knight_Cape'] if c == 0 else [])
+
+
+make_sets('plate', SRC, OUT, CLASSES, PAL, paint_atlas, build, drop)

@@ -32,7 +32,7 @@ export class Portrait {
     const key1 = new THREE.DirectionalLight(0xffd8a8, 2.6); key1.position.set(2, 3, 4); this.scene.add(key1);
     const rim = new THREE.DirectionalLight(0x8ab0ff, 1.8); rim.position.set(-3, 2.5, -3); this.scene.add(rim);
     const f = makeFigure(key);
-    if (key === 'knight' || key === 'rogue' || key === 'mage') dress(f, worn, style);
+    if (/^(knight|rogue|mage)(_|$)/.test(key)) dress(f, worn, style); // (a hero, of any race)
     f.root.rotation.y = turn; // turned a little, like a character sheet (or as you last left him)
     this.scene.add(f.root);
     if (location.hash.includes('autotest')) (window as unknown as { __dollFig: unknown }).__dollFig = f; // (for checks)
