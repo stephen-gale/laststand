@@ -437,7 +437,7 @@ async function start() {
     ended = false; live = true; runLost = r.runLost; runTime = r.runTime;
     state = r.state; seed = state.seed;
     state.talents = { ...profile.talents }; state.rageAbility = profile.rageAbility ?? state.rageAbility;
-    state.cls = profile.cls; state.player.shotT ??= 0;
+    state.cls = profile.cls; state.player.shotT ??= 0; state.difficulty = profile.difficulty ?? state.difficulty; // (changed in Settings on the home screen, after Save and quit)
     state.kit = kitOf(profile.worn, profile.cls, profile.level); if (!stylesOf(state.kit, state.level).includes(state.style)) state.style = 'shield';
     state.gear = gearFxOf(state.kit, state.style); state.fx = addFx(talentFx(state.talents, profile.cls), state.gear);
     const max = mods(state).maxHp; state.player.maxHp = max; state.player.hp = Math.min(max, state.player.hp);
@@ -494,15 +494,31 @@ async function start() {
     paused = true; questCard.hidden = true;
     pauseBtn.classList.add('hidden');
     show(`<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button><div class="home"><img class="logo" src="${import.meta.env.BASE_URL}logo.webp" alt=""><h1>Questfall</h1><div class="char"><b class="cname">${esc(nameOf(profile))}</b>Level ${profile.level} ${CLASS_NAMES[profile.cls]}${xpBar()}</div></div>
-      <button id="go" class="start">${SWORDS}<span>Play</span></button>
+      <button id="go" class="start">${SWORDS}<span>Enter world</span></button>
       <button id="chars" class="alt">Select character</button>
       <button id="hset" class="alt">Settings</button>`, false, swap);
     $('chars').addEventListener('click', () => charactersScreen());
     $('hset').addEventListener('click', () => settingsScreen());
     document.body.classList.add('menu');
     $('mute').addEventListener('click', toggleMute);
-    $('go').addEventListener('click', startRun);
+    $('go').addEventListener('click', enterWorld);
   };
+  /** Enter world: back into the run left with Save and quit, just where he was (as WoW's logging back in), or, with
+   *  none, a new one from his town. */
+  const enterWorld = () => {
+    const r = loadRun();
+    if (!r) { startRun(); return; }
+    if (starting) return;
+    starting = true; unlockAudio(); atHome(false);
+    show(`<h1 id="loadname">Entering the world</h1><div class="bar"><i class="busy"></i></div>`);
+    requestAnimationFrame(() => setTimeout(() => {
+      zone(r.state.worldSeed); // (lays the zone out)
+      resumeRun(r); last = performance.now(); starting = false;
+    }, 0));
+  };
+  /** Left with Save and quit: kept for this session, so a reload (a new version, a character swapped back) comes back
+   *  to the home screen rather than straight into the world. */
+  const atHome = (on: boolean) => { try { if (on) sessionStorage.setItem('questfall-home', '1'); else sessionStorage.removeItem('questfall-home'); } catch { /* storage unavailable */ } };
 
   // Character (home screen and pause menu): a paper doll with the six slots round the warrior, stats under it, then
   // the inventory as a grid of icons, each with a green up or red down arrow for a higher or lower item level than
@@ -880,7 +896,8 @@ async function start() {
   onSync(() => {});
   checkAchievements(profile.level, profile.worn); // (those already reached by what was counted before: earned quietly)
   const saved = loadRun();
-  if (saved) resumeRun(saved); else title();
+  let home = false; try { home = sessionStorage.getItem('questfall-home') === '1'; } catch { /* storage unavailable */ }
+  if (saved && !home) resumeRun(saved); else title();
   // The HUD's portrait: redrawn when what he wears or his style changes; tapping it opens the Character screen.
   let faceKey = '';
   const face = new Face($('facecv') as HTMLCanvasElement);
@@ -929,12 +946,15 @@ async function start() {
     show(`<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button><button id="pstats" class="corner right" aria-label="Settings">${SETTINGS_ICON}</button><h1>Paused</h1>
       <div class="runlevel"><div><b>${DIFFICULTY[state.difficulty].name}</b><small class="con ${con(questLevel(baseOf(state)), state.level)}">Mobs level ${baseOf(state)}–${baseOf(state) + MOB.band}</small></div></div><button id="resume">Resume</button>
       <button id="charbtn" class="alt${profile.upgrade ? ' dot' : ''}">Character</button>
+      <button id="savequit" class="alt">Save and quit</button>
       <button id="quit" class="alt">Leave town</button>`);
     $('mute').addEventListener('click', toggleMute);
     $('pstats').addEventListener('click', () => settingsScreen('pause'));
     $('charbtn').addEventListener('click', () => characterScreen('pause'));
     $('resume').addEventListener('click', () => { overlay.classList.remove('on', 'page'); inRun = false; charFrom = 'home'; paused = false; last = performance.now(); });
     $('quit').addEventListener('click', () => { inRun = false; charFrom = 'home'; runOver(); });
+    // Save and quit: the run's kept as it is (not ended), and home; Enter world carries it on.
+    $('savequit').addEventListener('click', () => { inRun = false; charFrom = 'home'; keepRun(); void pushNow(); live = false; atHome(true); title(); });
   }
   // Pause by itself when the app goes to the background.
   // Leaving the app: everything's saved here and sent to GitHub.

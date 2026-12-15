@@ -62,7 +62,9 @@ difficulty and the band ("Mobs level 8–12", coloured by how its middle compare
 the band's bottom up to five above it.
 
 ## A run
-- The home screen: **Play**, **Select character** and **Settings** (the Character screen is in the pause menu).
+- The home screen: **Enter world**, **Select character** and **Settings** (the Character screen is in the pause menu).
+  Enter world carries on the run left with **Save and quit** (pause menu), just where you were; with none, a new run
+  from your town. Save and quit keeps the run (nothing ends) and goes home; a reload there stays home.
 - You start in **your town**, by its flight master just inside the south gate, at full health, with your level, talents
   and gear; its name comes up. The town is kept from run to run; **New town**, under a divider at the foot of the
   flight master's list, asks "You will leave [the town] forever. Continue?" and, on Continue, lays out a new one and
@@ -321,7 +323,7 @@ the band's bottom up to five above it.
   tavern's door (a short fade while it comes in). **No cooldown.** Moving, attacking, an ability, tapping an
   enemy stops it ("Interrupted"); each hit you take sets it back 1 s. It takes you off the horse and
   turns auto attack off. A cast bar shows over his head.
-- **The run goes on** until you fall or quit (pause → Leave town); either way a summary shows the quests completed, time,
+- **The run goes on** until you fall or quit (pause → Leave town; Save and quit only steps out); either way a summary shows the quests completed, time,
   enemies defeated (and of each type), XP gained and the greens found.
 - **Greens:** a cleared camp drops one **20%** of the time up to level 10, **15%** after (`LOOT.campChance`) (camps no longer count towards anything else). It flies up out of the camp in an arc, trailing green light
   across the sky, and lands up to 2.5 m away under a tall green beam; walk within **2.6 m** to pick it up.
