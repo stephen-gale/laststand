@@ -13,7 +13,7 @@ import { ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, setProgress, CLASS_NAMES, CLASS_S
 import { atQuests, baseOf, flights, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
 import { WORLD_SEED, cellProps, zone, zoneSeed, type ZoneKind } from './engine/world';
 import { BIOME_LABEL } from './engine/names';
-import { ABILITIES, CHAIN, CLASS_ABILITIES, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, PET_FAMILIES, PET_IDS, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { ABILITIES, CHAIN, CLASS_ABILITIES, TWIN, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, PET_FAMILIES, PET_IDS, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { BAG_SIZE, NAME_MAX, absorb, addItem, buildOf, cleanName, compare, discard, equip, loadProfile, nameOf, randomName, saveProfile, sellAll, against, looksFor, shownWorn } from './ui/profile';
 import { itemIcon, slotIcon } from './ui/itemIcons';
@@ -1179,10 +1179,11 @@ async function start() {
     if (m0.weapon !== iconWeapon) { iconWeapon = m0.weapon; dressButtons(iconWeapon); view.rendIcon(iconWeapon); } // (icons for the weapon in hand)
     for (const id of MY_IDS) {
       const b = abilityBtn[id], known = m0.knows(id);
-      const usable = id === 'overpower' || id === 'riposte' ? p.overpowerT > 0 : id === 'rapidfire' || id === 'icelance' ? p.rapidT > 0 : id === 'execute' || id === 'eviscerate' || id === 'killshot' || id === 'pyroblast' ? !!tgt && tgt.hp <= tgt.maxHp * ABILITIES.execute.below : true;
+      const base = TWIN[id] ?? id; // (a twin class's move: its Warrior's or Hunter's rules)
+      const usable = base === 'overpower' ? p.overpowerT > 0 : base === 'rapidfire' ? p.rapidT > 0 : base === 'execute' || base === 'killshot' ? !!tgt && tgt.hp <= tgt.maxHp * ABILITIES.execute.below : true;
       b.classList.toggle('hidden', !known || (MY_POPS.includes(id) && !usable));
       if (!known) continue;
-      const cd = id === 'charge' || id === 'cheapshot' ? p.chargeCd / m0.chargeCd : id === 'thunderclap' || id === 'fanofknives' ? p.clapCd / ABILITIES.thunderclap.cooldown : id === 'concussive' ? p.chargeCd / m0.concCd : 0;
+      const cd = base === 'charge' ? p.chargeCd / m0.chargeCd : base === 'thunderclap' ? p.clapCd / ABILITIES.thunderclap.cooldown : base === 'concussive' ? p.chargeCd / m0.concCd : 0;
       const gcd = p.gcd / GCD;
       b.style.setProperty('--cd', String(Math.max(cd, gcd)));
       b.classList.toggle('cooling', cd > 0 || gcd > 0);

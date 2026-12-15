@@ -860,16 +860,34 @@ Troll once there is one). She learns her talents at the **church** in the city (
 | Psychic Scream | 14 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
 | Holy Fire | 18 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
 
+## Paladin
+The sixth class, **the Warrior's twin move for move** under Classic WoW's paladin spells (`TWIN`), holy gold. **Plate**,
+**Strength**, a one-handed **mace or sword and a shield**, or a **two-hander** from level 10 (**no dual wield**); his
+rage is **Mana** (a blue bar, the same rules as rage: built by fighting, never draining). Drawn as the Warrior's figure.
+Races: Human or Dwarf. He learns his talents at the **church** in the city.
+
+- **Hammer of Justice is thrown** (Steve: "paladins don't rush around"): Charge's damage, stun and Mana, but he stays
+  where he is and a golden hammer flies to the target at 24 m/s (close up too); it lands as Charge does, everything
+  within 1.6 m of where it strikes stunned 1.1 s. He takes 0.35 s to throw it.
+
+| Ability | Level | Mana | Effect |
+|---|---|---|---|
+| Hammer of Justice | 1 | +15 | His big button, the Mana builder: thrown up to 14 m, 30 damage and a 1.1 s stun round where it strikes. 5 s cooldown |
+| Judgement | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. On the GCD |
+| Seal of Command | 4 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
+| Consecration | 6 | 10 | As Rend: holy fire under his target, 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Judgement of the Crusader | 8 | 0 | A passive, as Sunder Armour: every Judgement leaves its target taking 15% more from everything for 20 s |
+| Reckoning | 12 | 5 | As Overpower: ready once his target dodges or parries, 1.6 units, +25% chance to crit |
+| Holy Wrath | 14 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
+| Hammer of Wrath | 18 | 15 | As Execute: only on a target under 20% health, 3 units |
+
 ## Classes being built
-Steve approved (2026-12-15) four more, built one after another; each is in the code but **not on the New character
+Steve approved (2026-12-15) three more, built one after another; each is in the code but **not on the New character
 screen** until it's done (`OPEN_CLASSES` in `src/engine/loot.ts`). The Warlock and Shaman are Hunter twins (as the
-Priest), the Paladin and Druid Warrior twins (as the Rogue).
+Priest), the Druid the Warrior's (as the Rogue and Paladin).
 
 - **Warlock**: cloth, wand or staff, Intellect, Mana; a **demon** in the Hunter's pet's place (Imp: firebolts from
   range; Voidwalker: the tank); Human or Deathless (Orc and Gnome later); the **Shadowed Hall** trains him.
-- **Paladin**: plate, one-handed mace or sword and shield, or a two-hander (no dual wield), Strength, Mana; **Hammer of
-  Justice is thrown** (Charge's numbers and stun, the hammer flies to the target at 24 m/s and he stays put: Steve,
-  "paladins don't rush around"); Human or Dwarf; the **church** trains him.
 - **Druid**: leather, maces, daggers and staves, Agility; no shield: **Bear Form** in the weapon-and-shield style's
   place (Rage), **Cat Form** in two-handed's (Energy, from 10); Nightwood Elf (and the cattle-folk later); the
   **Moonwell Grove** trains her.
@@ -888,14 +906,6 @@ Priest), the Paladin and Druid Warrior twins (as the Rogue).
 | Shadowburn | 12 | 5 | Warlock, as Rapid Fire (Shadow Trance) |
 | Howl of Terror | 14 | 15 | Warlock, as Frost Trap, sprung at once round him |
 | Drain Soul | 18 | 15 | Warlock, as Kill Shot |
-| Hammer of Justice | 1 | +15 | Paladin, as Charge, **thrown**: the stun lands where the hammer strikes, he doesn't move |
-| Judgement | 2 | 15 | Paladin, as Heroic Strike |
-| Seal of Command | 4 | 20 | Paladin, as Cleave |
-| Consecration | 6 | 10 | Paladin, as Rend: holy ground under his target |
-| Judgement of the Crusader | 8 | 0 | Paladin, a passive, as Sunder Armour (Judgement's target) |
-| Reckoning | 12 | 5 | Paladin, as Overpower |
-| Holy Wrath | 14 | 20 | Paladin, as Thunder Clap |
-| Hammer of Wrath | 18 | 15 | Paladin, as Execute |
 | Frost Shock | 1 | +15 | Shaman, as Concussive Shot |
 | Lightning Bolt | 2 | 15 | Shaman, as Arcane Shot |
 | Chain Lightning | 4 | 20 | Shaman, as Multi-Shot |
@@ -1093,6 +1103,32 @@ Overpower and Thunder Clap). Toughness, Fleet Foot and Blood Craze are the same 
 | Adrenaline Rush | 6 | Riposte hits everything around you, +10% damage | 3 | Sweeping Strikes |
 
 - **Lethality** needs all 5 ranks of Malice, **Initiative** all 5 of Improved Cheap Shot.
+
+**The Paladin's tree** is the Warrior's slot for slot, with the same effects, under Classic WoW's paladin talents'
+names (Mana for rage; he has a shield, so blocking stays; Seal of Command, Hammer of Justice, Reckoning and Holy Wrath
+for Cleave, Charge, Overpower and Thunder Clap). Pursuit of Justice is Fleet Foot under his name.
+
+| Talent | Row | Effect per rank | Max | The Warrior's twin |
+|---|---|---|---|---|
+| Conviction | 1 | +2% chance to crit | 5 | Cruelty |
+| Pursuit of Justice | 1 | +3% move speed | 5 | Fleet Foot |
+| Vindication | 2 | +4% attack speed | 5 | Flurry |
+| Redoubt | 2 | +2% chance to block | 5 | Shield Mastery |
+| Benediction | 2 | Abilities cost 1 less Mana | 3 | Focused Rage |
+| Improved Seal of Command | 3 | Seal of Command hits one more enemy | 3 | Improved Cleave |
+| Guardian's Favor | 3 | Hammer of Justice cooldown 8% shorter | 5 | Improved Charge |
+| Vengeance | 4 | Crits deal +20% more | 5 | Impale |
+| Hammer of the Righteous | 4 | Hammer of Justice stuns everything near where it strikes for 0.5 s | 3 | Shockwave |
+| Improved Reckoning | 4 | Reckoning deals +15% more | 3 | Improved Overpower |
+| Sanctity Aura | 5 | +5% damage while at half Mana or more | 3 | Battle Fury |
+| Healing Light | 5 | Holy Wrath heals 5% of max health | 3 | Fervour |
+| Improved Hammer of Justice | 5 | Hammer of Justice deals +12% more | 5 | Momentum |
+| Two-Handed Weapon Specialization | 6 | +4% damage | 5 | Executioner |
+| Improved Devotion Aura | 6 | +10 max health, +1% chance to block | 5 | Unbreakable |
+| Repentance | 6 | Reckoning hits everything around you, +10% damage | 3 | Sweeping Strikes |
+
+- **Vengeance** needs all 5 ranks of Conviction, **Improved Hammer of Justice** all 5 of Guardian's Favor. **Hammer of
+  the Righteous** stuns round where the hammer strikes (as Shockwave round where Charge lands).
 
 ## Gear
 The Warrior wears **plate**, the Hunter **leather** and the Mage **cloth**. **Every drop is made for your class**

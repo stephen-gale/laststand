@@ -1,6 +1,6 @@
 // docs/mechanics.md must keep up with the game: every talent, shrine and enemy listed, with the real numbers.
 import { describe, expect, it } from 'vitest';
-import { ARCHER_TALENTS, MAGE_TALENTS, PRIEST_TALENTS, ROGUE_TALENTS, SHRINE_NAMES, TALENTS, XP } from './talents';
+import { ARCHER_TALENTS, MAGE_TALENTS, PALADIN_TALENTS, PRIEST_TALENTS, ROGUE_TALENTS, SHRINE_NAMES, TALENTS, XP } from './talents';
 import { BRACKETS, CLOTH_BRACKETS, MAGE_SUFFIXES, STAT_NAMES, SUFFIXES } from './loot';
 import { ABILITIES, DEFENCE, WEAPON_TYPES } from './tuning';
 import { ENEMIES, ENEMY_NAMES, type EnemyType } from './tuning';
@@ -11,7 +11,7 @@ const row = (name: string) => guide.split('\n').find((l: string) => l.startsWith
 
 describe('docs/mechanics.md', () => {
   it('lists every talent with its effect per rank and maximum', () => {
-    for (const t of [...TALENTS, ...ARCHER_TALENTS, ...MAGE_TALENTS, ...ROGUE_TALENTS, ...PRIEST_TALENTS]) {
+    for (const t of [...TALENTS, ...ARCHER_TALENTS, ...MAGE_TALENTS, ...ROGUE_TALENTS, ...PRIEST_TALENTS, ...PALADIN_TALENTS]) {
       const r = row(t.name);
       expect(r, t.name).toBeDefined();
       expect(r!.slice(1, 4)).toEqual([String(t.tier + 1), t.text, String(t.max)]);
