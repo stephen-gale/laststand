@@ -1474,12 +1474,12 @@ describe('the Mage', () => {
     expect(events.some(e => e.type === 'hit' && e.id === 1)).toBe(true);
     expect(events.some(e => e.type === 'swing')).toBe(false);
   });
-  it('her spells by level (Frostbolt first), each answering under its own name; Fireball hits hard', () => {
-    expect(mods(mage(1)).knows('frostbolt')).toBe(true); expect(mods(mage(1)).knows('fireball')).toBe(false); expect(mods(mage(2)).knows('arcane')).toBe(true);
+  it('her spells by level (Frostbolt first), each answering under its own name; Fire Blast hits hard', () => {
+    expect(mods(mage(1)).knows('frostbolt')).toBe(true); expect(mods(mage(1)).knows('fireblast')).toBe(false); expect(mods(mage(2)).knows('arcane')).toBe(true);
     const s = mage(2, ['brute', 0, -10]); s.enemies[0].hp = 99999; s.player.rage = 100;
-    const r = run(s, secs(3), press('fireball'));
+    const r = run(s, secs(3), press('fireblast'));
     expect(r.s.player.rage).toBeLessThan(100);
-    expect(r.events.some(e => e.type === 'ability' && e.id === 'fireball')).toBe(true);
+    expect(r.events.some(e => e.type === 'ability' && e.id === 'fireblast')).toBe(true);
     expect(r.events.some(e => e.type === 'hit' && e.id === 1 && e.kind === 'heroic')).toBe(true);
     const f = run(mage(2, ['brute', 0, -8]), secs(0.6), press('frostbolt'));
     expect(f.s.player.rage).toBeGreaterThanOrEqual(-ABILITIES.frostbolt.rage); expect(f.s.enemies[0].slow).toBeGreaterThan(0); expect(f.s.player.chargeCd).toBeGreaterThan(0);
@@ -1490,13 +1490,13 @@ describe('the Mage', () => {
       s.player.rage = 100; s.enemies[0].hp = 99999; s.enemies[0].maxHp = 99999; s.enemies[0].state = 'stunned'; s.enemies[0].t = 99; s.fx = { expertise: 1, crit: -1 };
       return run(s, secs(2), press(id)).events.filter(e => e.type === 'hit').reduce((a, e) => a + (e as { damage: number }).damage, 0);
     };
-    for (const [m, a] of [['fireball', 'arcane'], ['frostbolt', 'concussive']] as const) expect(dealt('mage', m), m).toBe(dealt('archer', a));
+    for (const [m, a] of [['fireblast', 'arcane'], ['frostbolt', 'concussive'], ['missiles', 'multishot']] as const) expect(dealt('mage', m), m).toBe(dealt('archer', a));
   });
-  it('Arcane Explosion hits the nearest enemies round her; Frost Nova chills everything near her at once', () => {
+  it('Arcane Missiles hit her target and those beside it, as Multi-Shot; Frost Nova chills everything near her at once', () => {
     const s = mage(14, ['brute', 0, -3], ['goblin', 1, -4], ['goblin', -1, -4], ['goblin', 0, -5], ['goblin', 0, -14]); s.player.rage = 100;
     for (const e of s.enemies) { e.hp = 99999; e.maxHp = 99999; e.state = 'stunned'; e.t = 99; }
-    const r = run(s, 1, press('explosion')); // (at once: before her first bolt lands)
-    expect(new Set(r.events.filter(e => e.type === 'hit').map(e => (e as { id: number }).id)).size).toBe(ABILITIES.multishot.targets);
+    const r = run(s, secs(0.5), press('missiles'));
+    expect(r.events.filter(e => e.type === 'shot' && e.mine && e.kind === 'spell').length).toBeGreaterThanOrEqual(ABILITIES.multishot.targets);
     const n = run(r.s, secs(1.5)), nova = run(n.s, secs(0.3), press('nova'));
     expect(nova.events.some(e => e.type === 'ability' && e.id === 'nova')).toBe(true);
     expect(nova.s.enemies.filter(e => e.slow > 0).length).toBeGreaterThanOrEqual(4);

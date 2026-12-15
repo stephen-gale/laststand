@@ -101,7 +101,7 @@ export const ARCHER_TALENTS: Talent[] = [
   { id: 'barrage', name: 'Barrage', text: 'Rapid Fire hits everything near the target, +10% damage', max: 3, tier: 5, col: 2, fx: { barrage: 1, rapidfire: 0.1 } },
 ];
 /** The Mage's: the Archer's tree slot for slot (so the Knight's too), each under a Classic WoW mage talent's name (rage
- *  is Mana; Multi-Shot, Concussive Shot, Rapid Fire and Frost Trap are Arcane Explosion, Frostbolt, Pyroblast and Frost
+ *  is Mana; Multi-Shot, Concussive Shot, Rapid Fire and Frost Trap are Arcane Missiles, Frostbolt, Ice Lance and Frost
  *  Nova). The same effects as the Archer's twins. Toughness, Fleet Foot and Blood Craze are the same talents. */
 export const MAGE_TALENTS: Talent[] = [
   { id: 'criticalMass', name: 'Critical Mass', text: '+2% chance to crit', max: 5, tier: 0, col: 0, fx: { crit: 0.02 } },
@@ -110,18 +110,18 @@ export const MAGE_TALENTS: Talent[] = [
   { id: 'netherwind', name: 'Netherwind Presence', text: '+4% attack speed', max: 5, tier: 1, col: 0, fx: { haste: 0.04 } },
   { id: 'prismaticCloak', name: 'Prismatic Cloak', text: '+2% chance to dodge', max: 5, tier: 1, col: 1, fx: { dodge: 0.02 } },
   { id: 'arcaneFocus', name: 'Arcane Focus', text: 'Spells cost 1 less Mana', max: 3, tier: 1, col: 2, fx: { rageCost: 1 } },
-  { id: 'impExplosion', name: 'Improved Arcane Explosion', text: 'Arcane Explosion hits one more enemy', max: 3, tier: 2, col: 0, fx: { multishot: 1 } },
+  { id: 'impExplosion', name: 'Improved Arcane Missiles', text: 'Arcane Missiles hits one more enemy', max: 3, tier: 2, col: 0, fx: { multishot: 1 } },
   { id: 'bloodCraze', name: 'Blood Craze', text: 'Heal 1 per hit', max: 5, tier: 2, col: 1, fx: { leech: 1 } },
   { id: 'impFrostbolt', name: 'Improved Frostbolt', text: 'Frostbolt cooldown 8% shorter', max: 5, tier: 2, col: 2, fx: { concCd: 0.08 } },
   { id: 'iceShards', name: 'Ice Shards', text: 'Crits deal +20% more', max: 5, tier: 3, col: 0, fx: { critDamage: 0.2 }, req: 'criticalMass' },
   { id: 'frostbite', name: 'Frostbite', text: 'Frost Nova freezes what it catches for 0.5 s', max: 3, tier: 3, col: 1, fx: { trapStun: 0.5 } },
-  { id: 'hotStreak', name: 'Hot Streak', text: 'Pyroblast deals +15% more', max: 3, tier: 3, col: 2, fx: { rapidfire: 0.15 } },
+  { id: 'hotStreak', name: 'Fingers of Frost', text: 'Ice Lance deals +15% more', max: 3, tier: 3, col: 2, fx: { rapidfire: 0.15 } },
   { id: 'arcanePower', name: 'Arcane Power', text: '+5% damage while at half Mana or more', max: 3, tier: 4, col: 0, fx: { rageDamage: 0.05 } },
   { id: 'iceBarrier', name: 'Ice Barrier', text: 'Frost Nova heals 5% of max health', max: 3, tier: 4, col: 1, fx: { trapHeal: 0.05 } },
   { id: 'piercingIce', name: 'Piercing Ice', text: 'Frostbolt deals +12% more', max: 5, tier: 4, col: 2, fx: { concDamage: 0.12 }, req: 'impFrostbolt' },
   { id: 'firePower', name: 'Fire Power', text: '+4% damage', max: 5, tier: 5, col: 0, fx: { damage: 0.04 } },
   { id: 'arcaneFortitude', name: 'Arcane Fortitude', text: '+10 max health, +1% chance to dodge', max: 5, tier: 5, col: 1, fx: { hp: 10, dodge: 0.01 } },
-  { id: 'combustion', name: 'Combustion', text: 'Pyroblast bursts on everything near the target, +10% damage', max: 3, tier: 5, col: 2, fx: { barrage: 1, rapidfire: 0.1 } },
+  { id: 'combustion', name: 'Shatter', text: 'Ice Lance bursts on everything near the target, +10% damage', max: 3, tier: 5, col: 2, fx: { barrage: 1, rapidfire: 0.1 } },
 ];
 /** The Rogue's: the Warrior's tree slot for slot, under Classic WoW rogue talents' names (rage is Energy; Cleave,
  *  Charge, Overpower and Thunder Clap are Blade Flurry, Cheap Shot, Riposte and Fan of Knives). She has no shield, so

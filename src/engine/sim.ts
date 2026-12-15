@@ -343,7 +343,6 @@ export function inRangeFor(s: State, want: AbilityId): boolean {
   const near = (r: number, min = 0) => s.enemies.some(e => { const d = len(sub(e.pos, p.pos)); return targetable(e) && d <= r + ENEMIES[e.type].radius && d >= min; });
   if (id === 'trap') return true;
   if (id === 'nova') return near(ABILITIES.nova.radius); // (the Mage's: round her)
-  if (id === 'explosion') return near(ABILITIES.explosion.radius);
   if (isRanged(s.cls)) return near(RANGED.range);
   if (id === 'charge') return near(CHARGE.range + (WEAPON_TYPES[m.weapon].reach ? 3 : 0), CHARGE.min);
   if (id === 'thunderclap') return near(ABILITIES.thunderclap.radius);
@@ -658,23 +657,6 @@ function archerAbility(s: State, p: Player, id: AbilityId, tgt: Enemy | undefine
   p.rage -= cost; p.gcd = GCD;
   if (id === 'concussive') { p.chargeCd = mm.concCd; addRage(s, -ABILITIES.concussive.rage); } // (gives Focus, as Charge gives rage)
   if (id === 'rapidfire') p.rapidT = 0;
-  if (id === 'multishot' && s.cls === 'mage') {
-    // Arcane Explosion: Multi-Shot's numbers, round her: the nearest enemies within its radius, each hit at once (it can
-    // be dodged, as an arrow can), as many as Multi-Shot's arrows.
-    const d = ABILITIES.multishot, r = ABILITIES.explosion.radius;
-    const hit = s.enemies.filter(o => targetable(o) && len(sub(o.pos, p.pos)) <= r + ENEMIES[o.type].radius)
-      .sort((a, b) => len(sub(a.pos, p.pos)) - len(sub(b.pos, p.pos))).slice(0, mm.multiTargets);
-    if (!hit.length) { fail(); return; }
-    p.rage -= cost; p.gcd = GCD;
-    attack(tgt && hit.includes(tgt) ? tgt : hit[0]);
-    ev.push({ type: 'ability', id }, { type: 'shock', pos: { ...p.pos }, radius: r });
-    for (const o of hit) {
-      aggroCamp(s, o.camp);
-      if (avoided(s, o, ev)) continue;
-      damageEnemy(s, o, mm.shotDamage * d.share, norm(sub(o.pos, p.pos)), RANGED.knock * 2, false, 'strike', o === hit[0] ? RANGED.hitstop * 2 : 0, ev, { crit: mm.shotCrit });
-    }
-    return;
-  }
   if (id === 'arcane' || id === 'multishot') {
     // Arcane Shot: one hard arrow. Multi-Shot: her target and the nearest others round it (Improved Multi-Shot: more).
     const loose = (e: Enemy, damage: number) => fire(s, { kind: boltOf(s), mine: true, owner: 0, from: p.pos, dir: norm(sub(e.pos, p.pos)), speed: RANGED.arrow * 1.2, damage, ability: id, target: e.id }, ev);
