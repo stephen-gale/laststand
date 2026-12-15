@@ -10,7 +10,7 @@ import type { EnemyType } from './tuning';
 import type { Vec } from './types';
 import { SETTLEMENT, TOWN, TOWN_SCALE, gateAt, inTown, layTown, type Side, type Town } from './town';
 import { namer } from './names';
-import { golemFields, placeMarks, type Mark } from './landmarks';
+import { farmFields, placeMarks, type Mark } from './landmarks';
 
 /** Which stretch of forest a point is in (its index in zone.woods), by its chunk. */
 export function woodAt(z: Zone, p: Vec): number {
@@ -117,6 +117,10 @@ export interface Cave {
   /** The zone's second country, by cell (Steve, 2026-12-14): the wild plains' highlands (Arathi, the Hinterlands), the
    *  red canyons' Desolace. Big soft patches over about two fifths of the ground: `altCountry`. */
   alt?: Set<string>;
+  /** The wild plains' farmland (Steve, 2026-12-15: "its own chunk, that gracefully changes to the rest of the zone"):
+   *  one big lowland stretch round (x, z), r m across to where it starts to fray, its cells (the edge dithered into the
+   *  grass), holding every harvest golem camp and the farmstead: `farmCountry`. */
+  farm?: { cells: Set<string>; x: number; z: number; r: number };
 }
 /** A box of scenery cells (inclusive). */
 export interface Box { cx0: number; cx1: number; cz0: number; cz1: number }
@@ -608,6 +612,41 @@ function altCountry(seed: number, cave: Cave): Set<string> {
   return new Set([...v].filter(([, x]) => x > cut).map(([k]) => k));
 }
 
+/** The wild plains' farmland (Steve, 2026-12-15: the golems' fields ran straight up to the centaurs; "its own chunk,
+ *  that gracefully changes to the rest of the zone"), Westfall in the plains: a round stretch of lowland FARM_R m across
+ *  (a soft wobble to its edge), then FARM_FRAY m where it frays into the grass cell by cell, never into the highlands,
+ *  round the lowland camp with the most lowland camps near it, clear of the flight point. Every harvest golem camp is in
+ *  it (any camp in it is the golems'), and none out of it. Its own random stream, so the rest
+ *  of the zone lays out as before. */
+const FARM_R = 60, FARM_FRAY = 16;
+function farmCountry(seed: number, cave: Cave, camps: CampDef[]): NonNullable<Cave['farm']> {
+  let s = (seed ^ 0x3fa2b71) >>> 0;
+  const r = () => { let v: number; [v, s] = rand(s); return v; };
+  const key = (x: number, z: number) => `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`, low = (c: Vec) => !cave.alt?.has(key(c.x, c.z));
+  const golem = (g: EnemyType[]) => g.some(e => e === 'harvestgolem' || e === 'harvestwatcher');
+  const wild = camps.filter(c => !c.boss), start = cave.start;
+  const at = wild.filter(c => low(c) && Math.hypot(c.x - start.x, c.z - start.z) > FARM_R + 16)
+    .map(c => ({ c, n: wild.filter(o => low(o) && Math.hypot(o.x - c.x, o.z - c.z) < FARM_R).length + r() * 0.5 }))
+    .sort((a, b) => b.n - a.n)[0]?.c ?? wild[0];
+  const cells = new Set<string>(), b = cave.box, wob = r() * 6.28;
+  for (let cx = b.cx0; cx <= b.cx1; cx++) for (let cz = b.cz0; cz <= b.cz1; cz++) {
+    const x = (cx + 0.5) * CELL, z = (cz + 0.5) * CELL, k = `${cx},${cz}`;
+    if (cave.alt?.has(k)) continue;
+    const a = Math.atan2(z - at.z, x - at.x), d = Math.hypot(x - at.x, z - at.z) + Math.sin(a * 3 + wob) * 6 + Math.sin(a * 5 - wob) * 3;
+    // (It frays toward the highlands too, rather than stopping dead at them.)
+    let hi = 5;
+    if (cave.alt) for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) if (cave.alt.has(`${cx + i},${cz + j}`)) hi = Math.min(hi, Math.hypot(i, j));
+    const fray = Math.max(0, d - FARM_R) / FARM_FRAY + Math.max(0, 4 - hi) / 4;
+    if (d < FARM_R + FARM_FRAY && (fray <= 0 || r() < 1 - fray)) cells.add(k);
+  }
+  for (const c of wild) {
+    const inside = cells.has(key(c.x, c.z)), list = PLAINS_TIERS[c.tier] ?? PLAINS_TIERS[0];
+    if (inside && !golem(c.enemies)) c.enemies = [...pick(r(), list.filter(golem))];
+    else if (!inside && golem(c.enemies)) c.enemies = [...pick(r(), list.filter(g => !golem(g)))];
+  }
+  return { cells, x: at.x, z: at.z, r: FARM_R };
+}
+
 function biomeZone(seed: number, kind: DungeonKind): Zone {
   let s = seed;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
@@ -640,8 +679,9 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
   const siteCells = new Map<string, Prop[]>();
   if (kind === 'cove') coveDressing(r, cave, camps, lair, siteCells);
   if (kind === 'plains' || kind === 'savanna') cave.alt = altCountry(seed, cave);
+  if (kind === 'plains') cave.farm = farmCountry(seed, cave, camps);
   const siteClear = new Set<string>(), marks = placeMarks(seed, kind, cave, camps, [lair, cave.start, ...shrines], siteCells, siteClear);
-  if (kind === 'plains') golemFields(seed, cave, camps, [lair, cave.start, ...shrines], siteCells, siteClear);
+  if (cave.farm) farmFields(seed, cave, [lair, cave.start, ...shrines], siteCells, siteClear);
   cave.name = namer(r)(kind);
   // The settlement where you land (its gate on the north, toward the rest), the flight master inside.
   const town = layTown(r, laid.yard, [{ side: 'n', toward: laid.gateTo }], SETTLEMENT.wide, SETTLEMENT.deep, 'settlement');
@@ -1457,8 +1497,15 @@ const WILD_ALT: Partial<Record<keyof typeof WILD, (typeof WILD)[keyof typeof WIL
     dress: [['dl_pebble', FOREST * 1.6], ['dl_rock_e', 0.7], ['dl_tuft', FOREST * 1.2], ['hw_bone_a', HW], ['hw_bone_b', HW], ['hw_ribcage', HW * 1.2], ['hw_skull', HW], ['dl_dead_b', 1.2]], dressing: 0.34,
   },
 };
+/** The plains' farmland (`Cave.farm`) between its fields: Westfall's open, tired country, the odd lone oak, hedge
+ *  bushes, a haystack, dry grass, stumps and a fallen log, much barer than the plains round it. */
+const WILD_FARM: (typeof WILD)[keyof typeof WILD] = {
+  low: WILD.plains.low, side: WILD.plains.side, tall: WILD.plains.tall,
+  solid: [['un_oak_5', 2], ['lm_haystack', 1], ['un_oak_2', 1.8]],
+  dress: [['f_grass_1_a', FOREST * 1.1], ['f_bush_2_a', FOREST * 1.3], ['un_stump', 1.6], ['lm_haybale', 1], ['f_rock_2_b', FOREST * 1.4]], dressing: 0.22,
+};
 function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] {
-  const W = (dg.alt?.has(`${cx},${cz}`) && WILD_ALT[dg.kind as keyof typeof WILD]) || WILD[dg.kind as keyof typeof WILD], out: Prop[] = [], has = (i: number, j: number) => dg.open.has(`${i},${j}`);
+  const W = (dg.farm?.cells.has(`${cx},${cz}`) && WILD_FARM) || (dg.alt?.has(`${cx},${cz}`) && WILD_ALT[dg.kind as keyof typeof WILD]) || WILD[dg.kind as keyof typeof WILD], out: Prop[] = [], has = (i: number, j: number) => dg.open.has(`${i},${j}`);
   const x0 = cx * CELL, z0 = cz * CELL, at = (m = 0.5) => ({ x: x0 + m + rnd() * (CELL - 2 * m), z: z0 + m + rnd() * (CELL - 2 * m) });
   const put = ([kind, scale]: [string, number], k = 1, m?: number) => out.push({ kind, ...at(m), rot: rnd() * 6.28, scale: scale * k, r: 0 });
   if (dg.lava.has(`${cx},${cz}`) || dg.built.has(`${cx},${cz}`)) return out; // (the lava's own, and the cove's sea: drawn by the view; a shack's cell: its own)

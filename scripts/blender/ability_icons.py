@@ -338,7 +338,7 @@ MOVES = {
         drop(0.8, -0.5, 0.27), drop(1.2, -1.0, 0.2), drop(0.4, -1.1, 0.17))),
     'sunder': ('#5a6a88', '#10141e', '#c0d8ff', lambda w: plate()),
     'thunderclap': ('#3c82d8', '#081c40', '#90c8ff', lambda w: (
-        weapon(w, 2.7, 180, at=(0, 0, 0.45), turn=30),
+        weapon(w, 2.7, -18, at=(0.1, 0, 0.35), turn=30),
         ring(0.85, -0.85, rgb('#e0f4ff'), 3.0), ring(1.4, -0.95, rgb('#80c0ff'), 1.8, thick=0.045))),
     'overpower': ('#ec8a2a', '#3e1804', '#ffd080', lambda w: (
         spikes(12, 0.55, 1.9, rgb('#fff0b0')),
@@ -587,6 +587,18 @@ def crack_line(pts, y=-0.5):
             bm.faces.new(vv); bm.to_mesh(me); bm.free()
             c = link(bpy.data.objects.new('crack', me)); c.location = (0, y + dy, 0); me.materials.append(glow_mat('crack', col, st))
 
+# Every icon faces up and to the left (Steve): the buttons sit bottom right, so they face the action, not away from it.
+# Scenes built moving right are mirrored once rendered.
+MIRROR = {'charge', 'cleave', 'frostbolt', 'missiles', 'wandspec', 'icelance', 'pyroblast'}
+
+
+def mirror(path):
+    import numpy as np
+    im = bpy.data.images.load(path); w, h = im.size
+    px = np.empty(w * h * 4, dtype=np.float32); im.pixels.foreach_get(px)
+    im.pixels.foreach_set(px.reshape(h, w, 4)[:, ::-1, :].ravel()); im.save(); bpy.data.images.remove(im)
+
+
 os.makedirs(OUT, exist_ok=True)
 for mid, (hot, dark, rim, build) in MOVES.items():
     for w in WEAPONS:
@@ -596,6 +608,7 @@ for mid, (hot, dark, rim, build) in MOVES.items():
         backdrop(rgb(hot), rgb(dark)); lights(rgb(rim)); build(w)
         sc.render.filepath = os.path.join(OUT, name + '.png')
         bpy.ops.render.render(write_still=True)
+        if mid in MIRROR: mirror(sc.render.filepath)
         print('wrote', name)
 
 for mid, (hot, dark, rim, build) in CLASS_MOVES.items():
@@ -604,4 +617,5 @@ for mid, (hot, dark, rim, build) in CLASS_MOVES.items():
     backdrop(rgb(hot), rgb(dark)); lights(rgb(rim)); build()
     sc.render.filepath = os.path.join(OUT, mid + '.png')
     bpy.ops.render.render(write_still=True)
+    if mid in MIRROR: mirror(sc.render.filepath)
     print('wrote', mid)

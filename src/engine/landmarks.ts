@@ -113,44 +113,66 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
 
 const CELL = 4; // (world.ts's: scenery cells, in metres)
 
-/** Fields under and round the harvest golems' camps (Steve, 2026-12-15: "loads more fields below and around where they
- *  spawn"): a patchwork of 4 m crop patches, one per scenery cell within FIELD_R of each golem camp, flat enough to fight
- *  in (no collision). Their cells join `clear`, so the zone's scattered scenery and ground cover leave them be. A random
- *  stream of its own, so the rest of the zone lays out as before. */
-const FIELD_R = 18;
+/** The plains' farmland's fields (Cave.farm, Steve 2026-12-15): Westfall's patchwork. The farmland is cut into plots
+ *  (PLOT cells by PLOT_Z, the last row and column of each left as a grassy track between them), each plot one crop
+ *  turned one way; plots thin out toward the farmland's fraying edge (a patch here and there, then none) so it fades
+ *  into the plains. Broken fences along some of the fields' edges, hay, barrels, crates and sacks about them and on the
+ *  fallow ground. Flat props, no collision; field cells join `clear`, so the zone's own scenery and ground cover leave
+ *  them be (the fallow cells keep the farmland's own: `WILD_FARM`, `plains_farm` cover). A random stream of its own. */
+const PLOT = 5, PLOT_Z = 4;
 const FIELDS: [string, number][] = [['lm_field_wheat', 0.45], ['lm_field_furrow', 0.2], ['lm_field_cabbage', 0.15], ['lm_field_pumpkin', 0.2]];
-export function golemFields(seed: number, cave: Cave, camps: CampDef[], avoid: Vec[], cells: Map<string, Prop[]>, clear: Set<string>): void {
+export function farmFields(seed: number, cave: Cave, avoid: Vec[], cells: Map<string, Prop[]>, clear: Set<string>): void {
+  const farm = cave.farm;
+  if (!farm) return;
   let s = (seed ^ 0x5f1e1d5) >>> 0;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const key = (cx: number, cz: number) => `${cx},${cz}`;
-  for (const c of camps) {
-    if (c.boss || !c.enemies.some(e => e === 'harvestgolem' || e === 'harvestwatcher')) continue;
-    const turn = r() < 0.5 ? 0 : Math.PI / 2; // (each farm's rows one way)
-    const mine: [number, number][] = [];
-    for (let cx = Math.floor((c.x - FIELD_R) / CELL); cx <= Math.floor((c.x + FIELD_R) / CELL); cx++) for (let cz = Math.floor((c.z - FIELD_R) / CELL); cz <= Math.floor((c.z + FIELD_R) / CELL); cz++) {
-      const k = key(cx, cz), x = (cx + 0.5) * CELL, z = (cz + 0.5) * CELL;
-      if (Math.hypot(x - c.x, z - c.z) > FIELD_R - r() * 4) continue; // (a ragged edge)
-      if (!cave.open.has(k) || cave.water.has(k) || cave.lava.has(k) || cave.built.has(k) || clear.has(k) || cells.has(k)) continue;
-      if (avoid.some(a => Math.hypot(a.x - x, a.z - z) < 6)) continue;
-      let t = r(), kind = FIELDS[0][0];
-      for (const [f, w] of FIELDS) { if (t < w) { kind = f; break; } t -= w; }
-      cells.set(k, [{ kind, x, z, rot: turn + (r() < 0.5 ? 0 : Math.PI), scale: 1, r: 0 }]);
-      clear.add(k); mine.push([cx, cz]);
+  const ox = Math.floor(r() * PLOT), oz = Math.floor(r() * PLOT_Z), plots = new Map<string, { crop: string; turn: number; on: boolean }>();
+  const plotOf = (cx: number, cz: number) => {
+    const px = Math.floor((cx + ox) / PLOT), pz = Math.floor((cz + oz) / PLOT_Z), k = key(px, pz);
+    if (!plots.has(k)) {
+      // (Whether the plot's sown at all: all of them in the middle, fewer and fewer out toward the edge.)
+      const mx = (px * PLOT - ox + PLOT / 2) * CELL, mz = (pz * PLOT_Z - oz + PLOT_Z / 2) * CELL, d = Math.hypot(mx - farm.x, mz - farm.z);
+      let t = r(), crop = FIELDS[0][0];
+      for (const [f, w] of FIELDS) { if (t < w) { crop = f; break; } t -= w; }
+      plots.set(k, { crop, turn: r() < 0.5 ? 0 : Math.PI / 2, on: r() < 1.05 - Math.max(0, d - farm.r * 0.45) / (farm.r * 0.6) });
     }
-    // (Steve, 2026-12-15: "a few broken fences and other props like barrels, hay bales": a broken split-rail fence
-    // along some of the farm's outer edges, and hay, barrels, crates and sacks left about the fields, none on the camp.)
-    const field = new Set(mine.map(([a, b]) => key(a, b)));
-    for (const [cx, cz] of mine) {
-      const k = key(cx, cz), x = (cx + 0.5) * CELL, z = (cz + 0.5) * CELL, here = cells.get(k)!;
-      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
-        if (field.has(key(cx + dx, cz + dz)) || r() > 0.4) continue;
-        here.push({ kind: 'lm_fence_broken', x: x + dx * (CELL / 2 - 0.1), z: z + dz * (CELL / 2 - 0.1), rot: (dx ? Math.PI / 2 : 0) + (r() < 0.5 ? 0 : Math.PI), scale: 1, r: 0 });
-      }
-      if (Math.hypot(x - c.x, z - c.z) < 6 || r() > 0.16) continue;
-      const [kind, scale, rad] = pick(r(), FARM_BITS), ox = (r() - 0.5) * 2.4, oz = (r() - 0.5) * 2.4;
-      here.push({ kind, x: x + ox, z: z + oz, rot: r() * 6.28, scale: scale * (0.9 + r() * 0.2), r: rad });
-      if (kind === 'mk_barrel' && r() < 0.6) here.push({ kind: 'mk_barrel', x: x + ox + 0.75, z: z + oz + 0.2, rot: r() * 6.28, scale, r: rad });
+    return plots.get(k)!;
+  };
+  const mod = (n: number, m: number) => ((n % m) + m) % m, track = (cx: number, cz: number) => mod(cx + ox, PLOT) === PLOT - 1 || mod(cz + oz, PLOT_Z) === PLOT_Z - 1;
+  const sown = new Set<string>(), fallow: [number, number][] = [];
+  for (const k of [...farm.cells].sort()) {
+    const [cx, cz] = k.split(',').map(Number), x = (cx + 0.5) * CELL, z = (cz + 0.5) * CELL;
+    if (!cave.open.has(k) || cave.water.has(k) || cave.lava.has(k) || cave.built.has(k) || clear.has(k) || cells.has(k)) continue;
+    if (avoid.some(a => Math.hypot(a.x - x, a.z - z) < 6)) continue;
+    const p = plotOf(cx, cz);
+    // (No field right up against the farmland's edge: a cell of its own grass first, so the fields never stop dead at the plains.)
+    const rim = [-1, 0, 1].some(i => [-1, 0, 1].some(j => !farm.cells.has(key(cx + i, cz + j))));
+    if (track(cx, cz) || !p.on || rim) { fallow.push([cx, cz]); continue; }
+    cells.set(k, [{ kind: p.crop, x, z, rot: p.turn + (r() < 0.5 ? 0 : Math.PI), scale: 1, r: 0 }]);
+    clear.add(k); sown.add(k);
+  }
+  // (Steve, 2026-12-15: "a few broken fences and other props like barrels, hay bales": a broken split-rail fence
+  // along some of the fields' edges, and hay, barrels, crates and sacks left about the fields and the fallow ground.)
+  const bits = (cx: number, cz: number, here: Prop[], odds: number) => {
+    if (r() > odds) return;
+    const x = (cx + 0.5) * CELL, z = (cz + 0.5) * CELL, [kind, scale, rad] = pick(r(), FARM_BITS), dx = (r() - 0.5) * 2.4, dz = (r() - 0.5) * 2.4;
+    here.push({ kind, x: x + dx, z: z + dz, rot: r() * 6.28, scale: scale * (0.9 + r() * 0.2), r: rad });
+    if (kind === 'mk_barrel' && r() < 0.6) here.push({ kind: 'mk_barrel', x: x + dx + 0.75, z: z + dz + 0.2, rot: r() * 6.28, scale, r: rad });
+  };
+  for (const k of sown) {
+    const [cx, cz] = k.split(',').map(Number), x = (cx + 0.5) * CELL, z = (cz + 0.5) * CELL, here = cells.get(k)!;
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      if (sown.has(key(cx + dx, cz + dz)) || r() > 0.3) continue;
+      here.push({ kind: 'lm_fence_broken', x: x + dx * (CELL / 2 - 0.1), z: z + dz * (CELL / 2 - 0.1), rot: (dx ? Math.PI / 2 : 0) + (r() < 0.5 ? 0 : Math.PI), scale: 1, r: 0 });
     }
+    bits(cx, cz, here, 0.07);
+  }
+  // (On the fallow ground and the tracks: the props only, the farmland's own grass and scenery left round them.)
+  for (const [cx, cz] of fallow) {
+    const here: Prop[] = [];
+    bits(cx, cz, here, 0.05);
+    if (here.length) cells.set(key(cx, cz), here);
   }
 }
 
@@ -179,7 +201,9 @@ export function placeMarks(seed: number, kind: DungeonKind, cave: Cave, camps: C
     const country = (c: CampDef) => {
       if (!cave.alt) return 0;
       const d = Math.hypot(cave.start.x - c.x, cave.start.z - c.z) || 1, x = c.x - (cave.start.x - c.x) / d * M.back, z = c.z - (cave.start.z - c.z) / d * M.back;
-      return cave.alt.has(key(Math.floor(x / CELL), Math.floor(z / CELL))) === !!M.alt ? 0 : 2;
+      const k = key(Math.floor(x / CELL), Math.floor(z / CELL));
+      if (cave.farm && (mk === 'farmstead') !== cave.farm.cells.has(k)) return 3;
+      return cave.alt.has(k) === !!M.alt ? 0 : 2;
     };
     const order = camps.filter(c => !c.boss).map(c => ({ c, w: country(c) + (c.enemies.some(e => M.mobs.includes(e)) ? 0 : 1) + r() * 0.9 })).sort((a, b) => a.w - b.w).map(o => o.c);
     for (const c of order) {
@@ -187,6 +211,8 @@ export function placeMarks(seed: number, kind: DungeonKind, cave: Cave, camps: C
       if (d < 40) continue;
       const dir = { x: (start.x - c.x) / d, z: (start.z - c.z) / d }, at = { x: c.x - dir.x * M.back, z: c.z - dir.z * M.back };
       if (!roomFor(at, M.r) || avoid.some(a => Math.hypot(a.x - at.x, a.z - at.z) < M.r + 4)) continue;
+      // (The plains' farmland: the farmstead in it, every other landmark out of it.)
+      if (cave.farm && mk !== 'farmstead' && cave.farm.cells.has(key(Math.floor(at.x / CELL), Math.floor(at.z / CELL)))) continue;
       if (camps.some(o => o !== c && Math.hypot(o.x - at.x, o.z - at.z) < M.r + 5) || marks.some(m => Math.hypot(m.x - at.x, m.z - at.z) < m.r + M.r + 8)) continue;
       // (Its camp's mobs as they were: a camp of the landmark's own people if one had room, any other if not.)
       const m: Mark = { kind: mk, x: at.x, z: at.z, r: M.r, rot: Math.atan2(dir.x, dir.z) };

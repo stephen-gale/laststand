@@ -284,14 +284,20 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   brute: { idle: 'Idle_Combat', run: 'Walking_D_Skeletons', hurt: 'Hit_A', stun: 'Block_Hit', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 1.2 },
 };
 
-/** The behind-the-back camera: how far back and up, where it looks, and how fast it swings round behind him. */
-/** How it swings round behind him, gently enough not to make you queasy (the usual third-person tricks):
- *  - it follows the way he's running (smoothed), not the way he faces, so turning to an enemy never moves it;
- *  - a dead zone: it starts turning only once he's run more than `start` off its line for `wait` s, then keeps on till
+/** The behind-the-back camera, as WoW zoomed right out (Steve): 15 m back and 8.5 m up, about 25° down, with a wide
+ *  lens (`fov`, vertical degrees: held upright a phone's view is narrow, so it's wider than a landscape game's), looking
+ *  at a point `ahead` of him so you see the ground in front and the horizon.
+ *  How it swings round behind him, quickly but never jerking (the usual third-person tricks):
+ *  - while he runs it follows the way he's running (smoothed), not the way he faces, so turning to an enemy mid-run
+ *    never moves it;
+ *  - a small dead zone: it starts turning once he's run more than `start` off its line for `wait` s, then keeps on till
  *    it's within `stop` (so small steering never sways it, and it settles squarely behind him);
- *  - a critically damped spring (`spring`, 1/s) with a top speed (`most`, rad/s): it eases into a turn and out of it,
- *    never jerking. */
-const CAM_BEHIND = { back: 17, up: 14, ahead: 1.5, lookY: 0.4, start: 0.45, stop: 0.05, wait: 0.35, spring: 2.2, most: 1.1, heading: 4 };
+ *  - a critically damped spring (`spring`, 1/s) with a top speed (`most`, rad/s): it eases into a turn and out of it;
+ *  - once he's stood still `settle` s it eases round behind the way he faces (so after stopping, or in a fight, you
+ *    look the way he does without swiping), unless you've turned it by hand since he stopped. */
+const CAM_BEHIND = { back: 15, up: 8.5, ahead: 4, lookY: 1.4, fov: 56, start: 0.12, stop: 0.03, wait: 0.06, spring: 3.2, most: 3.2, heading: 6, settle: 0.5 };
+/** The top-down view's lens (vertical degrees). */
+const TOP_FOV = 44;
 
 /** The swamp's water as masks over the box round its wet cells: the cells' squares, lobed and jittered, blurred, then
  *  cut off with a little noise so the shore wanders instead of running along the grid; the mud's mask the same, wider
@@ -329,7 +335,7 @@ function shoreMask(cells: Set<string>) {
 export class View {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
-  readonly camera = new THREE.PerspectiveCamera(44, 1, 0.3, 140);
+  readonly camera = new THREE.PerspectiveCamera(TOP_FOV, 1, 0.3, 140);
   readonly fx: Fx;
   world: WorldView;
   private folk: Folk;
@@ -830,7 +836,7 @@ export class View {
     this.sun.position.set(sx - 8, 26, sz + 6); // high, a little west: short midday shadows
     this.sun.target.position.set(sx, 0, sz - 4);
     this.fx.update(realDt);
-    this.updateCamera(px, pz, realDt);
+    this.updateCamera(px, pz, this.player.root.rotation.y, realDt);
     this.renderer.render(this.scene, this.camera);
     this.adapt(realDt);
   }
@@ -994,35 +1000,44 @@ export class View {
   camYaw = Math.PI;
   private lastCam = new THREE.Vector3();
   private camH = 0;
-  private heading = Math.PI; private yawVel = 0; private offT = 0; private turning = false;
-  /** Turn the camera round him by hand (a swipe above him): it stays there till he runs off another way. */
+  private heading = Math.PI; private yawVel = 0; private offT = 0; private turning = false; private stillT = 0; private looked = false;
+  /** Turn the camera round him by hand (a swipe above him): it stays there till he runs off another way (it doesn't
+   *  settle back behind him while he stands). */
   look(dYaw: number) {
     if (this.cameraMode !== 'behind') return;
     const wrapA = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
-    this.camYaw = wrapA(this.camYaw + dYaw); this.heading = this.camYaw; this.yawVel = 0; this.turning = false; this.offT = 0;
+    this.camYaw = wrapA(this.camYaw + dYaw); this.heading = this.camYaw; this.yawVel = 0; this.turning = false; this.offT = 0; this.looked = true;
   }
-  private updateCamera(px: number, pz: number, dt: number) {
+  private updateCamera(px: number, pz: number, facing: number, dt: number) {
     // Follow the warrior, eased.
     const k = 1 - Math.exp(-dt * 7);
     this.camPos.x += (px - this.camPos.x) * k;
     this.camPos.z += (pz - this.camPos.z) * k;
     const s = this.fx.shake;
     if (this.cameraMode === 'behind') {
-      // Swing round behind the way he's running (CAM_BEHIND above), then sit 17 m back and 14 m up, looking at a
-      // point just ahead of him.
+      // Swing round behind the way he's running, or once he's stood a moment the way he faces (CAM_BEHIND above),
+      // then sit back and up, looking at a point just ahead of him.
       const C = CAM_BEHIND, mx = px - this.lastCam.x, mz = pz - this.lastCam.z, moving = dt > 0 && Math.hypot(mx, mz) > dt * 1.5;
       this.lastCam.set(px, 0, pz);
       const wrapA = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
-      if (moving) { const h = Math.atan2(mx, mz); this.heading += wrapA(h - this.heading) * (1 - Math.exp(-dt * C.heading)); }
-      const off = wrapA(this.heading - this.camYaw);
-      if (!moving) this.offT = 0;
-      else if (Math.abs(off) > C.start) this.offT += dt; else if (!this.turning) this.offT = 0;
-      if (moving && this.offT >= C.wait) this.turning = true;
-      if (this.turning && (Math.abs(off) < C.stop || !moving)) this.turning = false;
-      const goal = this.turning ? off : 0;
+      if (moving) { const h = Math.atan2(mx, mz); this.heading += wrapA(h - this.heading) * (1 - Math.exp(-dt * C.heading)); this.stillT = 0; this.looked = false; }
+      else { this.heading = this.camYaw; this.stillT += dt; } // (so setting off again starts from where it looks)
+      let goal = 0;
+      if (moving) {
+        const off = wrapA(this.heading - this.camYaw);
+        if (Math.abs(off) > C.start) this.offT += dt; else if (!this.turning) this.offT = 0;
+        if (this.offT >= C.wait) this.turning = true;
+        if (this.turning && Math.abs(off) < C.stop) this.turning = false;
+        goal = this.turning ? off : 0;
+      } else {
+        this.offT = 0; this.turning = false;
+        const off = wrapA(facing - this.camYaw);
+        if (!this.looked && this.stillT >= C.settle && Math.abs(off) > C.stop) goal = off;
+      }
       this.yawVel += (C.spring * C.spring * goal - 2 * C.spring * this.yawVel) * dt;
       this.yawVel = Math.max(-C.most, Math.min(C.most, this.yawVel));
       this.camYaw = wrapA(this.camYaw + this.yawVel * dt);
+      if (this.camera.fov !== C.fov) { this.camera.fov = C.fov; this.camera.updateProjectionMatrix(); }
       const fx = Math.sin(this.camYaw), fz = Math.cos(this.camYaw);
       const z = this.zoom, gh = this.camH = this.camH + (heightAt(this.camPos.x, this.camPos.z) - this.camH) * k; // (rising and falling with the ground, eased)
       this.camera.position.set(this.camPos.x - fx * CAM_BEHIND.back * z + s.x, gh + CAM_BEHIND.up * z + s.y, this.camPos.z - fz * CAM_BEHIND.back * z + s.z);
@@ -1032,6 +1047,7 @@ export class View {
       return;
     }
     this.camYaw = Math.PI; // (looking north)
+    if (this.camera.fov !== TOP_FOV) { this.camera.fov = TOP_FOV; this.camera.updateProjectionMatrix(); }
     SEE.on.value = 0;
     // About 50° down and far back, so characters are small on screen as in Diablo Immortal.
     const gh = this.camH = this.camH + (heightAt(this.camPos.x, this.camPos.z) - this.camH) * k;
