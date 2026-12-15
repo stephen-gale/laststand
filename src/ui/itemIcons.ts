@@ -10,7 +10,7 @@ export const TINT: [string, string][] = [
   ['#c8d8f0', '#3e5272'], ['#8a8e98', '#2a2c32'], ['#f6e0a0', '#8a6420'],
 ];
 /** The icon for an item: its slot's shape, a weapon's by its type. */
-const iconKey = (it: Item) => (it.kind === 'one' ? (it.weapon === 'sword' ? 'weapon' : `one_${it.weapon}`) : it.kind === 'two' ? `two_${it.weapon}` : it.kind === 'ranged' ? `ranged_${it.weapon}` : it.material === 'leather' ? `l_${it.kind}` : it.material === 'cloth' ? `c_${it.kind}` : it.kind);
+const iconKey = (it: Item) => (it.kind === 'one' ? (it.weapon === 'sword' ? 'weapon' : `one_${it.weapon}`) : it.kind === 'two' ? `two_${it.weapon}` : it.kind === 'ranged' ? `ranged_${it.weapon}` : it.material === 'leather' ? `l_${it.kind}` : it.material === 'cloth' ? `c_${it.kind}` : it.material === 'mail' ? `m_${it.kind}` : it.kind);
 const SLOT_ICON: Record<GearSlot, string> = { head: 'head', shoulders: 'shoulders', chest: 'chest', hands: 'hands', legs: 'legs', feet: 'feet', main: 'weapon', off: 'weapon', shield: 'shield', two: 'two_sword', ranged: 'ranged_bow', quiver: 'quiver' };
 
 /** An item's icon, `size` px square. */

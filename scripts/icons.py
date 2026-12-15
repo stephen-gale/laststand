@@ -24,7 +24,7 @@ ICONS = {
   'ab_pet': 'lorc/paw', 'ab_mark': 'lorc/arrow-scope', 'ab_rapidfire': 'lorc/fast-arrow', 'ab_pierce': 'lorc/arrow-flights', 'ab_trap': 'lorc/snowflake-1', 'quiver': 'delapouite/quiver', 'ab_killshot': 'lorc/supersonic-arrow',
   # The Hunter's pets, by family
   'pet_wolf': 'lorc/wolf-head', 'pet_bear': 'delapouite/bear-head', 'pet_cat': 'delapouite/saber-toothed-cat-head', 'pet_boar': 'caro-asercion/boar',
-  'pet_raptor': 'delapouite/velociraptor', 'pet_spider': 'carl-olsen/spider-face', 'pet_crab': 'lorc/crab', 'pet_bat': 'delapouite/bat', 'pet_imp': 'lorc/imp', 'pet_voidwalker': 'lorc/spectre',
+  'pet_raptor': 'delapouite/velociraptor', 'pet_spider': 'carl-olsen/spider-face', 'pet_crab': 'lorc/crab', 'pet_bat': 'delapouite/bat', 'pet_imp': 'lorc/imp', 'pet_voidwalker': 'lorc/spectre', 'pet_searing': 'lorc/totem-head',
   # The Archer's talents
   'lethalShots': 'lorc/arrowhead', 'swiftShots': 'lorc/fast-arrow', 'evasion': 'lorc/dodging', 'focusedAim': 'lorc/archery-target',
   'impMultishot': 'lorc/arrow-cluster', 'impConcussive': 'lorc/heavy-arrow', 'mortalShots': 'lorc/broadhead-arrow', 'entrapment': 'lorc/frozen-block',

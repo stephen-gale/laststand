@@ -295,12 +295,12 @@ function dressArcher(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: St
  *  her own model's, tinted by its class; an orb, glowing in its class's colour, in her left. */
 function dressMage(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
   const d = prepare(f), tex = armourTextures('cloth');
-  const mine = (it: Item | undefined) => (it && it.material === 'cloth' ? it : undefined);
+  const mine = (it: Item | undefined) => (it && (it.material === 'cloth' || it.material === 'mail') ? it : undefined); // (the Shaman's mail: the robes' cut, steel-grey and a little metallic, till mail has looks of its own)
   for (const [slot, m] of Object.entries(d.mats) as [GearSlot, THREE.MeshStandardMaterial][]) {
-    const it = mine(worn[slot]), map = it ? tex[bracketOf(it.level)] : null;
+    const it = mine(worn[slot]), map = it ? tex[bracketOf(it.level)] : null, mail = it?.material === 'mail';
     if (m.map !== map) { m.map = map; m.needsUpdate = true; }
-    m.color.setHex(it ? 0xffffff : bare(f, slot));
-    m.metalness = 0; m.roughness = it ? m.userData.rough ?? m.roughness : 0.95;
+    m.color.setHex(it ? (mail ? 0xa8b4c0 : 0xffffff) : bare(f, slot));
+    m.metalness = mail ? 0.35 : 0; m.roughness = it ? (mail ? 0.55 : m.userData.rough ?? m.roughness) : 0.95;
   }
   // Each cloth piece its class's own set (a set's helm in place of her own hat); no cape without a robe.
   wearSet(f, 'cloth', setOf(worn, 'cloth'));

@@ -1018,6 +1018,15 @@ export class View {
     if (this.pet && (!pt || pt.family !== this.pet.family)) { this.scene.remove(this.pet.fig.root, this.pet.shadow); this.pet = null; }
     if (!pt) return;
     const fam = PET_FAMILIES[pt.family];
+    if (!this.pet && fam.totem) { // (the Shaman's Searing Totem: the red canyons' totem, still, a fire glow at its top)
+      const root = new THREE.Group(), body = new THREE.Group(); root.add(body); this.scene.add(root);
+      void propGroup('lm_totem').then(m => { m.scale.setScalar(0.42); body.add(m); });
+      const glow = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
+      glow.position.y = 1.5; body.add(glow);
+      const fig: Figure = { root, body, mixer: new THREE.AnimationMixer(body), actions: {}, current: null, materials: [] };
+      this.pet = { fig, family: pt.family, shadow: this.blob(fam.radius * 1.4), lastPos: new THREE.Vector2(pt.pos.x, pt.pos.z), biteT: 9, down: false, flashT: 0 };
+    }
+    if (this.pet && fam.totem) { const r = this.pet.fig.root; r.position.set(pt.pos.x, 0, pt.pos.z); r.rotation.y = pt.facing; this.pet.shadow.position.set(pt.pos.x, 0.015, pt.pos.z); return; }
     if (!this.pet) {
       const fig = makeFigure(fam.model as ModelKey, fam.height);
       this.scene.add(fig.root);

@@ -1144,9 +1144,9 @@ const PET_SHOT = -1;
 
 /** Whether the Hunter has her pet out: tamed, and from the level she learns Tame Beast. */
 export const petOut = (s: State) => s.cls === 'archer' ? !!s.petFamily && !PET_FAMILIES[s.petFamily]?.demon && s.level >= ABILITIES.pet.level
-  : s.cls === 'warlock' && s.level >= ABILITIES.demon.level;
+  : s.cls === 'warlock' ? s.level >= ABILITIES.demon.level : s.cls === 'shaman' && s.level >= ABILITIES.searing.level;
 /** Which pet is out: the Hunter's beast, or the Warlock's demon (his Imp till he summons another). */
-const familyOf = (s: State): PetFamily => s.cls === 'warlock' && !(s.petFamily && PET_FAMILIES[s.petFamily]?.demon) ? 'imp' : s.petFamily!;
+const familyOf = (s: State): PetFamily => s.cls === 'shaman' ? 'searing' : s.cls === 'warlock' && !(s.petFamily && PET_FAMILIES[s.petFamily]?.demon) ? 'imp' : s.petFamily!;
 /** The pet, if it's out and on its feet. */
 const petUp = (s: State): Pet | null => (s.pet && s.pet.state !== 'down' && petOut(s) ? s.pet : null);
 /** Where it trots when it has nothing to bite: behind her, a little to her right. */
@@ -1190,6 +1190,13 @@ function updatePet(s: State, ev: GameEvent[]) {
   tgt ??= s.enemies.filter(e => e.onPet && hostile(e) && near(e)).sort((a, b) => len(sub(a.pos, pet.pos)) - len(sub(b.pos, pet.pos)))[0];
   if (!tgt && pet.target !== null) { const o = near(s.enemies.find(e => e.id === pet.target)); if (o && hostile(o)) tgt = o; }
   pet.target = tgt?.id ?? null; pet.state = tgt ? 'attack' : 'follow';
+  // The Searing Totem: planted where he fights; nothing to throw at, it's at his side again.
+  if (f.totem) {
+    if (!tgt || len(sub(tgt.pos, pet.pos)) > (f.ranged ?? 0) + 4) { if (!s.enemies.some(e => alive(e) && hostile(e)) || len(sub(p.pos, pet.pos)) > PET.range) pet.pos = followSpot(p); }
+    if (tgt) pet.facing = angleOf(sub(tgt.pos, pet.pos));
+    if (tgt && len(sub(tgt.pos, pet.pos)) <= (f.ranged ?? 0) + ENEMIES[tgt.type].radius && pet.biteT <= 0) bite(s, pet, tgt, ev);
+    return;
+  }
   // Far behind (a flight, the Hearthstone, a gallop): at her side at once.
   const dp = len(sub(p.pos, pet.pos));
   if (dp > PET.teleport) pet.pos = followSpot(p);

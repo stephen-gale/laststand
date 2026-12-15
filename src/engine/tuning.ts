@@ -807,10 +807,10 @@ export const PET = {
   stun: 1.1, // the boar's: its first bite on a target stuns
   bolt: 18, // the Imp's firebolts, m/s
 };
-export type PetFamily = 'wolf' | 'bear' | 'cat' | 'boar' | 'raptor' | 'spider' | 'crab' | 'bat' | 'imp' | 'voidwalker';
+export type PetFamily = 'wolf' | 'bear' | 'cat' | 'boar' | 'raptor' | 'spider' | 'crab' | 'bat' | 'imp' | 'voidwalker' | 'searing';
 /** Each family: its model (a mob of ours, drawn at `height`), from which mobs she can tame it (one slain is enough),
  *  and its trait. hp, damage and speed multiply PET's; taken multiplies the damage it takes. */
-export const PET_FAMILIES: Record<PetFamily, { name: string; model: EnemyType; from: EnemyType[]; height: number; radius: number; hp: number; damage: number; speed: number; taken: number; trait: string; demon?: true; ranged?: number }> = {
+export const PET_FAMILIES: Record<PetFamily, { name: string; model: EnemyType; from: EnemyType[]; height: number; radius: number; hp: number; damage: number; speed: number; taken: number; trait: string; demon?: true; ranged?: number; totem?: true }> = {
   wolf: { name: 'Wolf', model: 'wolf', from: ['wolf', 'canyonwolf', 'worg'], height: 1.1, radius: 0.45, hp: 1, damage: 1, speed: 1.3, taken: 1, trait: 'Fast: keeps up with you anywhere' },
   bear: { name: 'Bear', model: 'bear', from: ['bear'], height: 1.35, radius: 0.6, hp: 1.5, damage: 0.8, speed: 0.9, taken: 1, trait: 'Tough: more health, and its growl draws others near its bite' },
   cat: { name: 'Cat', model: 'tiger', from: ['tiger', 'panther', 'lion', 'lioness'], height: 1.1, radius: 0.5, hp: 0.85, damage: 1.3, speed: 1.1, taken: 1, trait: 'Fierce: bites hardest' },
@@ -822,9 +822,12 @@ export const PET_FAMILIES: Record<PetFamily, { name: string; model: EnemyType; f
   // The Warlock's demons (summoned at his Shadowed Hall, not tamed: `from` is empty). Drawn for now as mobs of ours
   // that look the part (an ember elemental, a wraith) till they have models of their own.
   imp: { name: 'Imp', model: 'golemling', from: [], height: 0.8, radius: 0.4, hp: 0.7, damage: 1.15, speed: 1.1, taken: 1, trait: 'Throws firebolts from range; never draws enemies off you', demon: true, ranged: 8 },
+  // The Shaman's Searing Totem: planted where he fights (it never moves; out of a fight it's at his side again), throwing
+  // fire at his target within its reach; nothing fights it. Drawn as the red canyons' totem.
+  searing: { name: 'Searing Totem', model: 'golemling', from: [], height: 1, radius: 0.35, hp: 1, damage: 1.25, speed: 0, taken: 1, trait: 'Planted where he fights, it throws fire at his target', ranged: 12, totem: true },
   voidwalker: { name: 'Voidwalker', model: 'wraith', from: [], height: 1.7, radius: 0.55, hp: 1.6, damage: 0.65, speed: 0.95, taken: 0.75, trait: 'The tank: takes less, and its threat draws everything near its target', demon: true },
 };
 /** The Hunter's beasts, tamed from mobs she has slain. */
-export const PET_IDS = (Object.keys(PET_FAMILIES) as PetFamily[]).filter(f => !PET_FAMILIES[f].demon);
+export const PET_IDS = (Object.keys(PET_FAMILIES) as PetFamily[]).filter(f => !PET_FAMILIES[f].demon && !PET_FAMILIES[f].totem);
 /** The Warlock's demons. */
 export const DEMON_IDS = (Object.keys(PET_FAMILIES) as PetFamily[]).filter(f => PET_FAMILIES[f].demon);

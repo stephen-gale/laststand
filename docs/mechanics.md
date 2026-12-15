@@ -929,26 +929,29 @@ Races: Human or Dwarf. He learns his talents at the **church** in the city.
 | Holy Wrath | 14 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Hammer of Wrath | 18 | 15 | As Execute: only on a target under 20% health, 3 units |
 
-## Classes being built
-Steve approved (2026-12-15) one more, built one after another; each is in the code but **not on the New character
-screen** until it's done (`OPEN_CLASSES` in `src/engine/loot.ts`). The Shaman is a Hunter twin (as the Priest and
-Warlock).
-
-- **Shaman**: **mail** (80% of plate: Ringmail, Chainmail, Scalemail, Banded, Wyrmscale, Stormcaller's), staff,
-  Intellect, Mana; **Searing Totem** in the pet's place, **Earthbind Totem** as Frost Trap; Orc, Troll and the
-  cattle-folk only, so he waits for one of them; the **Earthen Lodge** trains him.
+## Shaman
+The ninth class, **the Hunter's twin move for move** under Classic WoW's elemental shaman spells (`TWIN`): storm, frost,
+flame and earth. **Mail** (80% of plate's armour; its classes Ringmail, Chainmail, Scalemail, Banded, Wyrmscale,
+Stormcaller's), a **staff** (he starts with a Gnarled Staff; Shoot as the Mage's, a bolt of lightning), **Intellect**,
+a blue **Mana** bar filled by fighting; the off-hand orb from 16. Drawn as the Mage's figure for now, his mail her robes'
+cut in steel grey. Races: Orc or Troll (and the cattle-folk once there are some). He learns his talents at the
+**Earthen Lodge** in the city (a great hide tent).
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
-| Frost Shock | 1 | +15 | Shaman, as Concussive Shot |
-| Lightning Bolt | 2 | 15 | Shaman, as Arcane Shot |
-| Chain Lightning | 4 | 20 | Shaman, as Multi-Shot |
-| Flame Shock | 6 | 10 | Shaman, as Poison Sting |
-| Stormstrike | 8 | 0 | Shaman, a passive, as Hunter's Mark (Lightning Bolt's target) |
-| Searing Totem | 10 | 0 | Shaman, as Tame Beast: a totem throwing fire |
-| Earth Shock | 12 | 5 | Shaman, as Rapid Fire |
-| Earthbind Totem | 14 | 15 | Shaman, as Frost Trap, set at his feet |
-| Elemental Mastery | 18 | 15 | Shaman, as Kill Shot |
+| Frost Shock | 1 | +15 | His big button, as Concussive Shot: gives Mana, 0.3 units, and its target **frozen** (slowed to 55% for 4 s). 5 s cooldown |
+| Lightning Bolt | 2 | 15 | As Arcane Shot: the shot +0.9 units. On the GCD |
+| Chain Lightning | 4 | 20 | As Multi-Shot: his target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
+| Flame Shock | 6 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Stormstrike | 8 | 0 | A passive, as Hunter's Mark: every Lightning Bolt leaves its target taking 15% more from everything for 20 s |
+| Searing Totem | 10 | 0 | A passive, in Tame Beast's place: a totem planted where he fights (below) |
+| Earth Shock | 12 | 5 | As Rapid Fire: ready once he crits, 1.6 units |
+| Earthbind Totem | 14 | 15 | As Frost Trap: set at his feet, it springs on the first enemy within 5 m: everything within 5 m at 55% speed for 10 s |
+| Elemental Mastery | 18 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
+
+- **The Searing Totem** is a pet that never moves: planted where he is when a fight starts, it throws fire (as the
+  Imp's firebolts, ×1.25 a pet's damage) at his target within **12 m** of it; nothing fights it, so it never falls.
+  Once nothing is fighting him (or he's more than 20 m off) it's at his side again.
 
 ## Fighting styles and weapon types
 Three styles, by the weapons worn, and four weapon types. **Pick one on the Character screen** (home, or pause mid-run):
@@ -1130,6 +1133,31 @@ Frost Trap).
 - **Ruin** needs all 5 ranks of Devastation, **Improved Death Coil** all 5 of Grim Reach. **Conflagrate:** everything
   within 3.5 m of Shadowburn's target. **Improved Howl of Terror** doesn't stun a boss.
 
+**The Shaman's tree** is the Hunter's slot for slot, with the same effects, under Classic WoW's shaman talents' names
+(Chain Lightning, Frost Shock, Earth Shock and Earthbind Totem for Multi-Shot, Concussive Shot, Rapid Fire and Frost
+Trap).
+
+| Talent | Row | Effect per rank | Max | The Hunter's twin |
+|---|---|---|---|---|
+| Thundering Strikes | 1 | +2% chance to crit | 5 | Lethal Shots |
+| Flurry | 2 | +4% attack speed | 5 | Swift Shots |
+| Anticipation | 2 | +2% chance to dodge | 5 | Evasion |
+| Convection | 2 | Spells cost 1 less Mana | 3 | Focused Aim |
+| Improved Chain Lightning | 3 | Chain Lightning hits one more enemy | 3 | Improved Multi-Shot |
+| Reverberation | 3 | Frost Shock cooldown 8% shorter | 5 | Improved Concussive Shot |
+| Elemental Fury | 4 | Crits deal +20% more | 5 | Mortal Shots |
+| Earth's Grasp | 4 | Earthbind Totem stuns what it catches for 0.5 s | 3 | Entrapment |
+| Concussion | 4 | Earth Shock deals +15% more | 3 | Improved Rapid Fire |
+| Elemental Devastation | 5 | +5% damage while at half Mana or more | 3 | Hunter's Fury |
+| Healing Way | 5 | Earthbind Totem heals 5% of max health when it springs | 3 | Frost Ward |
+| Improved Frost Shock | 5 | Frost Shock deals +12% more | 5 | Concussive Force |
+| Call of Thunder | 6 | +4% damage | 5 | Marksman |
+| Ancestral Knowledge | 6 | +10 max health, +1% chance to dodge | 5 | Survivalist |
+| Lightning Overload | 6 | Earth Shock bursts on everything near the target, +10% damage | 3 | Barrage |
+
+- **Elemental Fury** needs all 5 ranks of Thundering Strikes, **Improved Frost Shock** all 5 of Reverberation.
+  **Lightning Overload:** everything within 3.5 m of Earth Shock's target. **Earth's Grasp** doesn't stun a boss.
+
 **The Rogue's tree** is the Warrior's slot for slot, with the same effects, under Classic WoW's rogue talents' names
 (Energy for rage, dodging for blocking; Blade Flurry, Cheap Shot, Riposte and Fan of Knives for Cleave, Charge,
 Overpower and Thunder Clap). Toughness, Fleet Foot and Blood Craze are the same talents in every tree.
@@ -1229,6 +1257,17 @@ Scout's, Hide, Tanned, Ranger's, Hardened, Stalker's (as plate's, every five lev
 | Archmage's | 26–30 |
 
 Cloth's names: the class, then Cowl, Mantle, Robe, Gloves, Leggings or Slippers; Staff, Wand or Orb.
+
+The Shaman's **mail** (80% of plate's armour), after WoW's mail:
+
+| Mail class | Item levels |
+|---|---|
+| Ringmail | 1–5 |
+| Chainmail | 6–10 |
+| Scalemail | 11–15 |
+| Banded | 16–20 |
+| Wyrmscale | 21–25 |
+| Stormcaller's | 26–30 |
 
 **Attributes by class:** each class's main attribute gives **1% damage** a point (the Warrior's Strength, the Hunter's
 Agility, the Mage's Intellect) and grows by 3 a level; the other grows by 1 and does far less (a Warrior's Agility: 0.2% crit and 0.1% dodge;

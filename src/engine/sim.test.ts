@@ -1721,6 +1721,34 @@ describe('the Druid', () => {
   });
 });
 
+describe('the Shaman', () => {
+  const shaman = (level: number, ...placed: [EnemyType, number, number][]) => {
+    const s = at(level, ...placed); s.cls = 'shaman'; s.petFamily = null;
+    s.kit = kitOf({ ranged: { id: 9, kind: 'ranged', name: 'staff', level, weapon: 'staff', damage: ratingFor(level), suffixes: [], stats: {} } }, 'shaman');
+    setStyle(s, 'shield'); s.fx = { ...s.fx, expertise: 1 }; return s;
+  };
+  it('his Searing Totem from 10: planted, it throws fire at his target, and nothing fights it', () => {
+    expect(run(shaman(9), 2).s.pet).toBeNull();
+    const s = shaman(10, ['brute', 0, -8]); s.enemies[0].hp = s.enemies[0].maxHp = 99999; s.enemies[0].cd = 0;
+    s.player.auto = true; s.player.target = 1;
+    const a = run(s, 2), at0 = { ...a.s.pet!.pos };
+    const r = run(a.s, secs(6), k => (k < secs(1) ? { move: { x: 1, z: 0 } } : {}));
+    expect(r.s.pet?.family).toBe('searing');
+    expect(Math.hypot(r.s.pet!.pos.x - at0.x, r.s.pet!.pos.z - at0.z)).toBeLessThan(0.01); // (it never walks)
+    expect(r.events.some(e => e.type === 'hit' && e.kind === 'pet' && e.id === 1)).toBe(true);
+    expect(r.s.enemies[0].onPet).toBeFalsy();
+  });
+  it('mail and staves; his spells under their own names', () => {
+    const mail = { id: 1, kind: 'head', name: 'h', level: 1, material: 'mail', suffixes: [], stats: {} } as Item;
+    const plate = { id: 2, kind: 'head', name: 'h', level: 1, suffixes: [], stats: {} } as Item;
+    expect([mail, plate].map(i => usable('shaman', i))).toEqual([true, false]);
+    let seed = 3;
+    for (let k = 0; k < 60; k++) { let it; [it, seed] = rollItem(seed, 2, k, 'green', 20, 'shaman'); if (['head', 'chest', 'legs'].includes(it.kind)) expect(it.material).toBe('mail'); }
+    const s = shaman(2, ['brute', 0, -10]); s.enemies[0].hp = 99999; s.player.rage = 100;
+    expect(run(s, secs(3), press('lightningbolt')).events.some(e => e.type === 'ability' && e.id === 'lightningbolt')).toBe(true);
+  });
+});
+
 describe('the Paladin', () => {
   const mace = (id: number, level: number, kind: 'one' | 'two' = 'one'): Item => ({ id, kind, name: 'm', level, weapon: 'mace', damage: ratingFor(level), suffixes: [], stats: {} });
   const paladin = (level: number, ...placed: [EnemyType, number, number][]) => {
