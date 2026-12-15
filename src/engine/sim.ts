@@ -3,7 +3,7 @@
 import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, ATTACKERS, AWAKEN, CAMP, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
-  FRESH, QUEST, TWIN, MOUNT, PET, PET_FAMILIES, type PetFamily,
+  FRESH, QUEST, TWIN, MOUNT, PET, PET_FAMILIES, type PetFamily, COMBO, STEALTH, ROGUE_IDS,
 } from './tuning';
 import type { Enemy, GameEvent, HitKind, Input, Pet, Player, Shot, Recent, State, Vec } from './types';
 import { DIFFICULTY, EASY, NORMAL, mobBase, MAX_LEVEL, QUESTS, SHRINE, XP, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
@@ -338,8 +338,8 @@ function newTown(s: State, ev: GameEvent[]) {
 /** Whether an ability has an enemy in range to use it on (its button lit, rage or Focus permitting): in reach for the
  *  Knight's blows, Thunder Clap's radius for it, Charge's range (not too close) for it, bow range for the Archer's
  *  shots; Frost Trap any time. */
-export function inRangeFor(s: State, id: AbilityId): boolean {
-  const p = s.player, m = mods(s);
+export function inRangeFor(s: State, want: AbilityId): boolean {
+  const p = s.player, m = mods(s), id = s.cls === 'rogue' ? TWIN[want] ?? want : want; // (the Rogue's moves: their Warrior twins')
   const near = (r: number, min = 0) => s.enemies.some(e => { const d = len(sub(e.pos, p.pos)); return targetable(e) && d <= r + ENEMIES[e.type].radius && d >= min; });
   if (id === 'trap') return true;
   if (id === 'nova') return near(ABILITIES.nova.radius); // (the Mage's: round her)
@@ -357,7 +357,10 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   s.tick++;
   if (s.phase !== 'fight') return { state: s, events: ev }; // run over
   const p = s.player, hp0 = p.hp;
+  const n0 = ev.length;
   updatePlayer(s, p, input, ev);
+  // The Rogue's moves run as their Warrior twins (TWIN); the buttons hear back under her moves' own names.
+  if (s.cls === 'rogue') for (let k = n0; k < ev.length; k++) { const e = ev[k]; if ((e.type === 'ability' || e.type === 'noRage') && ROGUE_OF[e.id]) e.id = ROGUE_OF[e.id]!; }
   if (input.tame) tame(s, input.tame, ev);
   updatePet(s, ev);
   if (input.talk !== undefined && input.talk !== null) talk(s, input.talk, ev);
@@ -465,10 +468,10 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
     if (close) attack(close);
   }
 
-  // Abilities.
+  // Abilities (the Rogue's as their Warrior twins).
   const want = input.ability;
   if (want) {
-    const id = want, cost = mm.cost(id);
+    const id = s.cls === 'rogue' ? TWIN[want] ?? want : want, cost = mm.cost(id);
     const fail = () => ev.push({ type: 'noRage', id });
     if (!mm.knows(id)) { /* not learned yet: the button isn't there */ }
     else if (archer) {
@@ -508,7 +511,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
       const t = tgt && inReach(tgt, 0.5) ? tgt : pickTarget(s, mm.reach + 1.5, aim) ?? undefined;
       if (id !== 'rend' && id !== 'sunder' && id !== 'overpower' && id !== 'execute') return; // (the Archer's are above)
       const ok = !!t && inReach(t, 0.5) && p.rage >= cost
-        && (id !== 'overpower' || p.overpowerT > 0) && (id !== 'execute' || t.hp <= t.maxHp * ABILITIES.execute.below);
+        && (id !== 'overpower' || p.overpowerT > 0) && (id !== 'execute' || (s.cls === 'rogue' ? (p.combo ?? 0) >= COMBO.max : t.hp <= t.maxHp * ABILITIES.execute.below)); // (the Rogue's Eviscerate: at five combo points)
       if (!ok) fail();
       else {
         attack(t);
@@ -909,6 +912,7 @@ function autoHit(s: State, p: Player, e: Enemy, hand: 'main' | 'off', w: 'auto' 
   }
   if (avoided(s, e, ev)) return;
   const heroic = kind === 'heroic';
+  if (heroic && s.cls === 'rogue') combo(s, COMBO.sinister, ev); // (Sinister Strike: a combo point when it lands)
   if (heroic && m.knows('sunder')) { e.sunderT = ABILITIES.sunder.time; ev.push({ type: 'sunder', id: e.id, pos: { ...e.pos } }); } // (Sunder Armour: Heroic Strike sunders)
   damageEnemy(s, e, base + (heroic ? m.unit * ABILITIES.heroic.bonus : 0), dir, heroic ? SWING.knock * 2 : SWING.knock, heroic, heroic ? 'heroic' : 'strike', heroic ? SWING.hitstop * 1.8 : SWING.hitstop, ev, { crit: m.swingCrit, stagger: m.swingStagger && rnd(s) < m.swingStagger ? 0.8 : 0 });
   // Two-handed swings, and axes, catch others in reach for half.
@@ -931,7 +935,7 @@ function abilityHit(s: State, p: Player, e: Enemy, id: 'rend' | 'sunder' | 'over
     return;
   }
   if (avoided(s, e, ev)) return;
-  if (id === 'execute') { damageEnemy(s, e, m.unit * ABILITIES.execute.damage, dir, STRIKE.knock * 2, true, 'execute', STRIKE.hitstop * 1.6, ev); return; }
+  if (id === 'execute') { if (s.cls === 'rogue') p.combo = 0; damageEnemy(s, e, m.unit * ABILITIES.execute.damage, dir, STRIKE.knock * 2, true, 'execute', STRIKE.hitstop * 1.6, ev); return; } // (Eviscerate spends her combo points)
   // Sunder Armour: its armour cracked, it takes more from everything for a while (a fresh one starts it again).
   if (id === 'sunder') { e.sunderT = ABILITIES.sunder.time; aggroCamp(s, e.camp); ev.push({ type: 'sunder', id: e.id, pos: { ...e.pos } }); return; }
   // Rend: a bleed, ticking every few seconds (a fresh one replaces it).
@@ -954,9 +958,19 @@ function chargeImpact(s: State, p: Player, ev: GameEvent[]) {
     if (len(d) > CHARGE.splash + ENEMIES[e.type].radius) continue;
     damageEnemy(s, e, m.chargeDamage, norm(d), CHARGE.knock, true, 'charge', first ? CHARGE.hitstop : 0, ev);
     if (alive(e)) { e.state = 'stunned'; e.t = CHARGE.stun; e.token = false; }
+    if (first && s.cls === 'rogue') combo(s, COMBO.cheapshot, ev); // (Cheap Shot: two combo points)
     first = false;
   }
 }
+
+/** The Rogue's combo points, up to COMBO.max (kept till Eviscerate spends them); at the full five, Eviscerate pops up. */
+function combo(s: State, n: number, ev: GameEvent[]) {
+  const p = s.player, was = p.combo ?? 0;
+  p.combo = Math.min(COMBO.max, was + n);
+  if (p.combo !== was) ev.push({ type: 'combo', points: p.combo });
+}
+/** The other way from TWIN, for the Rogue: the Warrior's move, and hers that works as it. */
+const ROGUE_OF: Partial<Record<AbilityId, AbilityId>> = Object.fromEntries((Object.entries(TWIN) as [AbilityId, AbilityId][]).filter(([r]) => [...ROGUE_IDS, 'expose'].includes(r)).map(([r, k]) => [k, r]));
 
 /** Add rage (Unbridled Wrath adds more), up to the most you can hold. */
 /** Rage (the Archer's Focus): none at all until there's something to spend it on (Heroic Strike or Arcane Shot, level
@@ -1149,7 +1163,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
     case 'spawn': if (e.t <= 0) { e.state = 'idle'; e.facing = face; } break; // (then waits: a camp, or a boss in his lair)
     case 'idle':
       // Waiting at camp until you come close, pacing about its spot (a boss waits still in his lair).
-      if (s.phase === 'fight' && dist < CAMP.aggro && !PASSIVE.includes(e.type)) { aggroCamp(s, e.camp, false); e.wander = undefined; break; } // (wild things that leave you be don't)
+      if (s.phase === 'fight' && dist < CAMP.aggro * (s.cls === 'rogue' ? STEALTH : 1) && !PASSIVE.includes(e.type)) { aggroCamp(s, e.camp, false); e.wander = undefined; break; } // (wild things that leave you be don't)
       if (e.camp === 0 || isBoss(e.type) || d.rooted) break; // (a tentacle stays where it reaches up)
       if (e.wander) {
         const g = sub(e.wander, e.pos), gl = len(g);

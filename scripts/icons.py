@@ -41,8 +41,16 @@ ICONS = {
   'impExplosion': 'lorc/star-swirl', 'impFrostbolt': 'lorc/frozen-arrow', 'iceShards': 'lorc/crystal-growth', 'frostbite': 'lorc/frozen-block',
   'hotStreak': 'lorc/fire-ray', 'arcanePower': 'lorc/beams-aura', 'iceBarrier': 'lorc/ice-shield', 'piercingIce': 'lorc/ice-cube',
   'firePower': 'lorc/flame-spin', 'arcaneFortitude': 'lorc/brain', 'combustion': 'lorc/fire-bomb',
+  # The Rogue's moves (Classic WoW's)
+  'ab_cheapshot': 'lorc/punch', 'ab_sinister': 'lorc/stiletto', 'ab_bladeflurry': 'lorc/spinning-blades', 'ab_garrote': 'lorc/bleeding-wound',
+  'ab_expose': 'lorc/broken-shield', 'ab_riposte': 'lorc/quick-slash', 'ab_fanofknives': 'lorc/thrown-daggers', 'ab_eviscerate': 'lorc/dripping-knife',
+  # The Rogue's talents
+  'malice': 'lorc/backstab', 'lightningReflexes': 'lorc/lightning-helix', 'deflection': 'lorc/shield-reflect', 'relentless': 'lorc/daggers',
+  'impBladeFlurry': 'lorc/sword-spade', 'impCheapShot': 'lorc/fist', 'lethality': 'lorc/assassin-pocket', 'kidneyShot': 'lorc/knife-thrust',
+  'impRiposte': 'lorc/sword-clash', 'aggression': 'delapouite/robber-mask', 'recuperate': 'lorc/heart-bottle', 'initiative': 'lorc/two-shadows',
+  'murder': 'lorc/bloody-stash', 'endurance': 'lorc/sprint', 'adrenaline': 'lorc/energise',
   # The classes
-  'cls_knight': 'lorc/visored-helm', 'cls_archer': 'lorc/high-shot', 'cls_mage': 'delapouite/wizard-face',
+  'cls_knight': 'lorc/visored-helm', 'cls_archer': 'lorc/high-shot', 'cls_mage': 'delapouite/wizard-face', 'cls_rogue': 'darkzaitzev/hooded-assassin',
   # Abilities (the WoW-style kit)
   'heroic': 'lorc/sword-wound', 'cleaveAbility': 'lorc/axe-swing', 'rend': 'lorc/bleeding-wound', 'execute': 'lorc/decapitation',
   # Fighting styles (the style button)

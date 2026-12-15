@@ -83,7 +83,7 @@ export async function loadModels(base: string, onProgress?: (done: number, total
 }
 
 /** The model a class's character is drawn with: the Knight, the Rogue for the Archer, KayKit's Mage for the Mage. */
-export const figureOf = (cls: ClassId): ModelKey => (cls === 'archer' ? 'rogue' : cls === 'mage' ? 'mage' : 'knight');
+export const figureOf = (cls: ClassId): ModelKey => (cls === 'archer' || cls === 'rogue' ? 'rogue' : cls === 'mage' ? 'mage' : 'knight');
 
 export interface Figure {
   root: THREE.Group; // positioned and turned by the game

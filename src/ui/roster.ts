@@ -41,7 +41,7 @@ function summary(id: string, active: boolean, character: string | null, stats: s
   let level = 1, itemLevel: number | null = null, played = 0, cls: CharacterRow['cls'] = 'knight', name: string | null = null;
   try {
     const p = JSON.parse(character ?? '{}') as { level?: number; cls?: string; name?: string; worn?: Record<string, { level: number }> };
-    level = p.level ?? 1; if (p.cls === 'archer' || p.cls === 'mage') cls = p.cls; name = p.name?.trim() || null;
+    level = p.level ?? 1; if (p.cls === 'archer' || p.cls === 'mage' || p.cls === 'rogue') cls = p.cls; name = p.name?.trim() || null;
     const items = Object.values(p.worn ?? {});
     if (items.length) itemLevel = Math.round(items.reduce((a, it) => a + it.level, 0) / items.length);
   } catch { /* defaults */ }

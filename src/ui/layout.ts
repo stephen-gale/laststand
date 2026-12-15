@@ -8,6 +8,7 @@ export const NAMES: Record<AbilityId, string> = {
   heroic: 'Heroic Strike', charge: 'Charge', cleave: 'Cleave', rend: 'Rend', sunder: 'Sunder Armour', thunderclap: 'Thunder Clap', overpower: 'Overpower', execute: 'Execute',
   arcane: 'Arcane Shot', concussive: 'Concussive Shot', multishot: 'Multi-Shot', sting: 'Poison Sting', mark: "Hunter's Mark", pet: 'Tame Beast', pierce: 'Piercing Shots', trap: 'Frost Trap', rapidfire: 'Rapid Fire', killshot: 'Kill Shot',
   fireball: 'Fireball', frostbolt: 'Frostbolt', explosion: 'Arcane Explosion', ignite: 'Ignite', firevuln: 'Fire Vulnerability', wandspec: 'Wand Specialization', nova: 'Frost Nova', pyroblast: 'Pyroblast', fireblast: 'Fire Blast',
+  cheapshot: 'Cheap Shot', sinister: 'Sinister Strike', bladeflurry: 'Blade Flurry', garrote: 'Garrote', expose: 'Expose Armour', riposte: 'Riposte', fanofknives: 'Fan of Knives', eviscerate: 'Eviscerate',
 };
 /** The Archer's moves and the Mage's spells: game-icons glyphs (credited) on a painted ground of each move's colour, till icons are drawn for them. */
 export const ARCHER_GLYPH: Partial<Record<AbilityId, [string, string]>> = {
@@ -16,6 +17,9 @@ export const ARCHER_GLYPH: Partial<Record<AbilityId, [string, string]>> = {
   // The Mage's: fire orange and red, frost icy blue, arcane violet
   fireball: ['#ff8a2a', '#4a1404'], frostbolt: ['#7ad0ff', '#0a2448'], explosion: ['#c07aff', '#2a0a4a'], ignite: ['#ff5a1a', '#3a0a02'],
   firevuln: ['#ffb02a', '#4a2002'], wandspec: ['#b08aff', '#1e0e40'], nova: ['#a8ecff', '#0a3048'], pyroblast: ['#ffd040', '#5a1a02'], fireblast: ['#ff4a2a', '#4a0602'],
+  // The Rogue's: steel, poison green, blood red, gold
+  cheapshot: ['#f0c86a', '#3a2a08'], sinister: ['#d8d8e8', '#20222e'], bladeflurry: ['#e0e070', '#2e2e08'], garrote: ['#d83a3a', '#3a0606'],
+  expose: ['#c88a4a', '#2e1806'], riposte: ['#f0e0a0', '#2e2810'], fanofknives: ['#9ad8c0', '#0a2a22'], eviscerate: ['#ff4a4a', '#3a0808'],
 };
 /** The buttons' icons: game-icons.net (credited), except Charge's two chevrons, which Steve chose. */
 /** Icons rendered from the game's own low-poly models (`tools/icons.ts`, saved by `scripts/make-ability-icons.py`): one
@@ -57,6 +61,9 @@ export const ARCHER_POPUPS = ['rapidfire', 'killshot'] as const;
 /** The Mage's, the Archer's twins in their places: Frostbolt big, Pyroblast and Fire Blast popping up. */
 export const MAGE_ARC: ArcAbility[] = ['fireball', 'explosion', 'ignite', 'nova'];
 export const MAGE_POPUPS = ['pyroblast', 'fireblast'] as const;
+/** The Rogue's, the Warrior's twins in their places: Cheap Shot big (Charge's), Riposte and Eviscerate popping up. */
+export const ROGUE_ARC: ArcAbility[] = ['sinister', 'bladeflurry', 'garrote', 'fanofknives'];
+export const ROGUE_POPUPS = ['riposte', 'eviscerate'] as const;
 /** All four learned. */
 export const SLOTS = fan(ARC_IDS) as Record<ArcAbility, { x: number; y: number }>;
 /** The pop-ups' row: centred this far (px, to the buttons' centres) under the warrior's feet, 60 px buttons 14 px apart. */

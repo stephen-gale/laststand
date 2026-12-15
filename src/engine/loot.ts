@@ -41,22 +41,27 @@ export const RANGED_TYPES: WeaponType[] = ['bow', 'crossbow', 'staff', 'wand'];
 
 // ── Classes ────────────────────────────────────────────────────────────────────────────────────────────────────────
 /** The three classes: the Knight (plate, Strength), the Archer (leather, Agility) and the Mage (cloth, Intellect). */
-export type ClassId = 'knight' | 'archer' | 'mage';
-export const CLASSES: ClassId[] = ['knight', 'archer', 'mage'];
+export type ClassId = 'knight' | 'archer' | 'mage' | 'rogue';
+export const CLASSES: ClassId[] = ['knight', 'archer', 'mage', 'rogue'];
 /** The names shown (Steve, 2026-12-15: WoW's Warrior and Hunter); the ids stay knight and archer, so saves carry on. */
-export const CLASS_NAMES: Record<ClassId, string> = { knight: 'Warrior', archer: 'Hunter', mage: 'Mage' };
+export const CLASS_NAMES: Record<ClassId, string> = { knight: 'Warrior', archer: 'Hunter', mage: 'Mage', rogue: 'Rogue' };
 /** Whether a class fights from range (the Archer's Auto Shot, the Mage's Shoot: the same rules). */
 export const isRanged = (cls: ClassId | undefined) => cls === 'archer' || cls === 'mage';
 /** Armour types: plate for the Knight, leather for the Archer, cloth for the Mage. */
 export type ArmourType = 'plate' | 'leather' | 'cloth';
-export const ARMOUR_OF: Record<ClassId, ArmourType> = { knight: 'plate', archer: 'leather', mage: 'cloth' };
+export const ARMOUR_OF: Record<ClassId, ArmourType> = { knight: 'plate', archer: 'leather', mage: 'cloth', rogue: 'leather' };
 /** What each class can use: its armour, its weapon types, shields and two-handers (the Knight), the ranged slot and a
  *  quiver (the Archer: no melee weapons at all). */
 export const CLASS_GEAR: Record<ClassId, { kinds: ItemKind[]; weapons: WeaponType[] }> = {
   knight: { kinds: ['head', 'shoulders', 'chest', 'hands', 'legs', 'feet', 'one', 'shield', 'two'], weapons: ['sword', 'axe', 'mace', 'spear'] },
   archer: { kinds: ['head', 'shoulders', 'chest', 'hands', 'legs', 'feet', 'ranged', 'quiver'], weapons: ['bow', 'crossbow'] },
   mage: { kinds: ['head', 'shoulders', 'chest', 'hands', 'legs', 'feet', 'ranged', 'orb'], weapons: ['staff', 'wand'] },
+  // The Rogue: leather, and one-handed swords and maces (one in each hand from level 10); no shields, no two-handers.
+  rogue: { kinds: ['head', 'shoulders', 'chest', 'hands', 'legs', 'feet', 'one'], weapons: ['sword', 'mace'] },
 };
+/** The level a class learns a fighting style: two-handed at 10 and dual wield at 16 (the Warrior); the Rogue dual
+ *  wields from 10, as WoW's. */
+export const styleLevel = (cls: ClassId | undefined, st: Style) => (cls === 'rogue' && st === 'dual' ? 10 : STYLE_LEVEL[st]);
 /** An item's armour type (armour pieces only; items from before leather are plate). */
 export const armourType = (it: Item): ArmourType | undefined => (ARMOUR_KINDS.includes(it.kind) ? it.material ?? 'plate' : undefined);
 const ARMOUR_KINDS: ItemKind[] = ['head', 'shoulders', 'chest', 'hands', 'legs', 'feet'];
@@ -86,21 +91,23 @@ export const CLASS_STAT_FX: Record<ClassId, Record<Stat, Effects>> = {
   knight: { str: { damage: 0.01, parry: 0.0005 }, sta: { hp: 2 }, agi: { crit: 0.002, dodge: 0.001 }, spi: { regen: 0.03 }, int: {} },
   archer: { str: { damage: 0.002 }, sta: { hp: 2 }, agi: { damage: 0.01, crit: 0.0015, dodge: 0.0008 }, spi: { regen: 0.03 }, int: {} },
   mage: { str: {}, sta: { hp: 2 }, agi: { damage: 0.002 }, spi: { regen: 0.03 }, int: { damage: 0.01, crit: 0.0015, dodge: 0.0008 } },
+  rogue: { str: { damage: 0.002 }, sta: { hp: 2 }, agi: { damage: 0.01, crit: 0.0015, dodge: 0.0008 }, spi: { regen: 0.03 }, int: {} },
 };
 /** The Knight's (kept as the default). */
 export const STAT_FX = CLASS_STAT_FX.knight;
 /** Each class's main attribute (the one that grows fastest and gives the damage). */
-export const PRIMARY: Record<ClassId, Stat> = { knight: 'str', archer: 'agi', mage: 'int' };
+export const PRIMARY: Record<ClassId, Stat> = { knight: 'str', archer: 'agi', mage: 'int', rogue: 'agi' };
 /** Each class's other attribute (the one that grows by 1 a level): the Knight's Agility, the Archer's Strength, the
  *  Mage's Agility. */
 /** The attributes a class's Character screen shows, in order. */
-export const CLASS_STATS: Record<ClassId, Stat[]> = { knight: ['str', 'sta', 'agi', 'spi'], archer: ['str', 'sta', 'agi', 'spi'], mage: ['int', 'sta', 'agi', 'spi'] };
+export const CLASS_STATS: Record<ClassId, Stat[]> = { knight: ['str', 'sta', 'agi', 'spi'], archer: ['str', 'sta', 'agi', 'spi'], mage: ['int', 'sta', 'agi', 'spi'], rogue: ['str', 'sta', 'agi', 'spi'] };
 /** The character's own attributes from its level, by class: a value at level 1 and a gain per level. Only what's above
  *  the level-1 value has an effect. The main attribute grows by 3 a level, the other one by 1. */
 export const CLASS_BASE_STATS: Record<ClassId, Record<Stat, { at1: number; per: number }>> = {
   knight: { str: { at1: 20, per: 3 }, sta: { at1: 20, per: 2 }, agi: { at1: 15, per: 1 }, spi: { at1: 15, per: 1 }, int: { at1: 10, per: 0 } },
   archer: { str: { at1: 15, per: 1 }, sta: { at1: 20, per: 2 }, agi: { at1: 20, per: 3 }, spi: { at1: 15, per: 1 }, int: { at1: 10, per: 0 } },
   mage: { str: { at1: 10, per: 0 }, sta: { at1: 20, per: 2 }, agi: { at1: 15, per: 1 }, spi: { at1: 15, per: 1 }, int: { at1: 20, per: 3 } },
+  rogue: { str: { at1: 15, per: 1 }, sta: { at1: 20, per: 2 }, agi: { at1: 20, per: 3 }, spi: { at1: 15, per: 1 }, int: { at1: 10, per: 0 } },
 };
 export const BASE_STATS = CLASS_BASE_STATS.knight;
 export const baseStat = (stat: Stat, level: number, cls: ClassId = 'knight') => CLASS_BASE_STATS[cls][stat].at1 + CLASS_BASE_STATS[cls][stat].per * (level - 1);
@@ -153,7 +160,7 @@ export const ownerOf = (kind: ItemKind, weapon?: WeaponType, material?: ArmourTy
   material === 'leather' || weapon === 'bow' || weapon === 'crossbow' || kind === 'quiver' ? 'archer'
     : material === 'cloth' || weapon === 'staff' || weapon === 'wand' || kind === 'orb' ? 'mage' : 'knight';
 /** Each class's gear's classes (the words before the piece). */
-export const BRACKETS_OF: Record<ClassId, string[]> = { knight: BRACKETS, archer: LEATHER_BRACKETS, mage: CLOTH_BRACKETS };
+export const BRACKETS_OF: Record<ClassId, string[]> = { knight: BRACKETS, archer: LEATHER_BRACKETS, mage: CLOTH_BRACKETS, rogue: LEATHER_BRACKETS };
 export const baseName = (kind: ItemKind, level: number, weapon?: WeaponType, material?: ArmourType) =>
   `${BRACKETS_OF[ownerOf(kind, weapon, material)][bracketOf(level)]} ${kind === 'quiver' ? 'Quiver' : kind === 'orb' ? 'Orb' : kind === 'one' || kind === 'ranged' ? ONE_NOUNS[weapon!] : kind === 'two' ? TWO_NOUNS[weapon!] : (material === 'leather' ? LEATHER_NOUNS : material === 'cloth' ? CLOTH_NOUNS : NOUNS)[kind]}`;
 
@@ -216,6 +223,7 @@ const DROPS: Record<ClassId, [ItemKind, number][]> = {
   knight: [['head', 1], ['shoulders', 1], ['chest', 1], ['hands', 1], ['legs', 1], ['feet', 1], ['one', 1.3], ['shield', 0.7], ['two', 1]],
   archer: [['head', 1], ['shoulders', 1], ['chest', 1], ['hands', 1], ['legs', 1], ['feet', 1], ['ranged', 1.8], ['quiver', 1]],
   mage: [['head', 1], ['shoulders', 1], ['chest', 1], ['hands', 1], ['legs', 1], ['feet', 1], ['ranged', 1.8], ['orb', 1]],
+  rogue: [['head', 1], ['shoulders', 1], ['chest', 1], ['hands', 1], ['legs', 1], ['feet', 1], ['one', 2]],
 };
 
 export type Rarity = 'poor' | 'green' | 'blue';
@@ -233,6 +241,8 @@ export const RARITY_COLOUR: Record<Rarity, number> = { poor: 0x9d9d9d, green: 0x
 /** What a new character starts with: a poor (grey) sword and shield (the Knight), bow (the Archer) or wand (the Mage). */
 export const starterGear = (cls: ClassId = 'knight'): Partial<Record<GearSlot, Item>> => cls === 'mage' ? {
   ranged: { id: 2, kind: 'ranged', name: 'Cracked Wand', level: 1, rarity: 'poor', weapon: 'wand', damage: ratingFor(1), suffixes: [], stats: {} },
+} : cls === 'rogue' ? {
+  main: { id: 1, kind: 'one', name: 'Worn Shortsword', level: 1, rarity: 'poor', weapon: 'sword', damage: ratingFor(1), suffixes: [], stats: {} },
 } : cls === 'archer' ? {
   ranged: { id: 2, kind: 'ranged', name: 'Warped Shortbow', level: 1, rarity: 'poor', weapon: 'bow', damage: ratingFor(1), suffixes: [], stats: {} },
 } : {
@@ -248,7 +258,7 @@ export function rollItem(seed: number, base: number, id: number, rarity: Rarity 
   let s = seed;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const pick = <T>(xs: T[]) => xs[Math.floor(r() * xs.length)];
-  const others = CLASSES.filter(c => c !== cls), mine0 = r() < LOOT.own;
+  const others = CLASSES.filter(c => c !== cls && c !== 'rogue'), mine0 = r() < LOOT.own; // (the Rogue's finds among the others' come from her own share: her gear is the Hunter's leather and the Warrior's blades, so the other classes' rolls stay as they were)
   const forCls: ClassId = mine0 ? cls : others[Math.min(others.length - 1, Math.floor(r() * others.length))];
   const drops = DROPS[forCls].filter(([k]) => (k !== 'two' || charLevel >= STYLE_LEVEL.two) && (k !== 'quiver' && k !== 'orb' || charLevel >= QUIVER_LEVEL));
   let w = r() * drops.reduce((a, [, x]) => a + x, 0), kind: ItemKind = 'head';
@@ -319,16 +329,17 @@ export function kitOf(worn: Partial<Record<GearSlot, Item>>, cls: ClassId = 'kni
   const main = ok(worn.main), off = ok(worn.off), shield = ok(worn.shield), two = ok(worn.two);
   const own: WeaponType = 'sword';
   const styles: Kit['styles'] = {
-    shield: { fx: sum([main, shield].filter((x): x is Item => !!x).map(fx)), weapon: main?.weapon ?? own, rating: main?.damage ?? OWN_RATING, block: SHIELD_BLOCK.base + SHIELD_BLOCK.per * (shield ? bracketOf(shield.level) : 0) },
+    shield: { fx: sum([main, shield].filter((x): x is Item => !!x).map(fx)), weapon: main?.weapon ?? own, rating: main?.damage ?? OWN_RATING, block: cls === 'rogue' ? 0 : SHIELD_BLOCK.base + SHIELD_BLOCK.per * (shield ? bracketOf(shield.level) : 0) }, // (the Rogue: one blade, no shield, no block)
   };
   if (two) styles.two = { fx: fx(two), weapon: two.weapon ?? 'sword', rating: two.damage ?? OWN_RATING };
   if (off) styles.dual = { fx: sum([main, off].filter((x): x is Item => !!x).map(fx)), weapon: main?.weapon ?? own, off: off.weapon ?? own, rating: Math.round(((main?.damage ?? OWN_RATING) + (off.damage ?? OWN_RATING)) / 2) };
-  return { armour, styles };
+  if (cls === 'rogue') delete styles.two; // (no two-handers)
+  return { cls, armour, styles };
 }
 /** The effects of what's worn in a style. */
 export const gearFxOf = (kit: Kit, style: Style): Effects => sum([kit.armour, kit.styles[style]?.fx ?? kit.styles.shield!.fx]);
 /** The styles you can switch between, in order (sword and shield always; two-handed from level 10, dual wield from 18). */
-export const stylesOf = (kit: Kit, level = 99): Style[] => STYLES.filter(s => kit.styles[s] && level >= STYLE_LEVEL[s]);
+export const stylesOf = (kit: Kit, level = 99): Style[] => STYLES.filter(s => kit.styles[s] && level >= styleLevel(kit.cls, s));
 const STYLE_LEVEL: Record<Style, number> = { shield: 1, two: 10, dual: 16 }; // (as in tuning.ts)
 
 /** An item's attributes, for showing: "+5 Strength, +3 Stamina". */

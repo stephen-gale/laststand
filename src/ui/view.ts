@@ -870,6 +870,7 @@ export class View {
     }
     if (a.kind === 'clap') {
       const c = THUNDERCLAP;
+      if (s.cls === 'rogue') { scrub(f, 'Dualwield_Melee_Attack_Slice', clipTime(a.t, c.windup, c.recover, 0.2, 0.55, 1.0), 0.04); return; } // (Fan of Knives: a sweep of both blades; her figure has no two-handed clips)
       scrub(f, c.clip, clipTime(a.t, c.windup, c.recover, c.clipFrom, c.clipImpact, c.clipTo), 0.04);
       return;
     }
@@ -1050,7 +1051,7 @@ export class View {
     this.standY = this.player.body.position.y;
     loop(this.player, 'Idle');
     this.scene.remove(this.trail.mesh);
-    this.trail = new SwordTrail(this.player.body.getObjectByName(cls === 'archer' ? 'Knife' : cls === 'mage' ? '2H_Staff' : '1H_Sword')!);
+    this.trail = new SwordTrail(this.player.body.getObjectByName(cls === 'archer' || cls === 'rogue' ? 'Knife' : cls === 'mage' ? '2H_Staff' : '1H_Sword')!);
     this.scene.add(this.trail.mesh);
   }
 
@@ -1106,7 +1107,7 @@ export class View {
           if (v) v.flashT = 0.06;
           break;
         }
-        case 'overpowerReady': this.fx.text(at(p.pos.x, p.pos.z, 0.4), this.cls === 'archer' ? 'Rapid Fire!' : this.cls === 'mage' ? 'Hot Streak!' : 'Overpower!', 'parry'); buzz(10); break;
+        case 'overpowerReady': this.fx.text(at(p.pos.x, p.pos.z, 0.4), this.cls === 'archer' ? 'Rapid Fire!' : this.cls === 'mage' ? 'Hot Streak!' : this.cls === 'rogue' ? 'Riposte!' : 'Overpower!', 'parry'); buzz(10); break;
         case 'daze': { const v = this.enemies.get(e.id); this.fx.text(at(e.pos.x, e.pos.z, 0.3), this.cls === 'mage' ? 'Chilled' : 'Dazed', 'parry'); if (v) v.flashT = 0.06; break; }
         case 'trap': // Frost Trap springs: a cold ring out to its reach and a flurry of frost
           sfx.blocked(); buzz(20); this.trapMesh.visible = false;
