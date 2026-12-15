@@ -87,7 +87,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   treasure: { r: 7, back: 5.5, mobs: ['drowned', 'corsair'] },
   barn: { r: 9, back: 7, mobs: ['zombie'] },
   wraithstones: { r: 7.5, back: 6, mobs: ['wraith', 'ghost'] },
-  felcircle: { r: 8, back: 6, mobs: ['satyr', 'satyrcaster', 'satyrrogue'] },
+  felcircle: { r: 8, back: 6, mobs: ['succubus', 'satyr', 'satyrcaster', 'satyrrogue', 'felhound'] },
   sentineltower: { r: 7, back: 5.5, mobs: ['nightelf', 'nightelfdruid'] },
   caravan: { r: 8, back: 6, mobs: ['centaur', 'centaurcaster', 'centaurbrute'] },
   barrow: { r: 9.5, back: 7, mobs: ['centaurcaster', 'centaur', 'centaurbrute'] },
@@ -105,7 +105,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   hive: { r: 9, back: 7, mobs: ['silithid', 'silithidwasp', 'silithidreaver'] }, // (Silithus's hive: the Sandhive's silithids keep it)
   twilightcamp: { r: 8, back: 5, mobs: ['bandit'] },
   highkeep: { r: 10, back: 7.5, mobs: ['centaur', 'centaurcaster', 'centaurbrute'], alt: true }, // (the plains' highlands)
-  stonecircle: { r: 8, back: 6, mobs: ['gryphon', 'centaurcaster'], alt: true }, // (the gryphons' standing stones)
+  stonecircle: { r: 8, back: 6, mobs: ['gryphon', 'silvermane', 'centaurcaster'], alt: true }, // (the gryphons' and the silvermanes' standing stones)
   trollterrace: { r: 9, back: 7, mobs: ['centaur', 'centaurbrute'], alt: true },
   farmstead: { r: 9, back: 7, mobs: ['harvestgolem', 'harvestwatcher'] }, // (Westfall's: the harvest golems' farm, Steve 2026-12-15)
   kodograve: { r: 9, back: 7, mobs: ['kodo', 'raptor', 'canyonwolf'], alt: true }, // (the canyons' Desolace)

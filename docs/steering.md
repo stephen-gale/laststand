@@ -415,7 +415,10 @@
 - Painted through a gradient atlas (u = shade, v = band: body, hackles, claws, teeth, nose, eyes): each palette is a
   texture on the same layout. `wolf-canyon` is the red canyons' light brown **Canyon Wolf** (type `canyonwolf`, TINTS;
   Steve: no ice wolves, so the Husky and the snowfields' packs went; wolves only in Gloomwood and the canyons);
-  `wolf-variant-a` (prairie tan) and `-variant-b` (black) wait on the models branch for a zone that wants them.
+  `wolf-silvermane` (2026-12-15) is the Hinterlands' silver-white **Silvermane Wolf** (type `silvermane`, TINTS), parked
+  in the wild plains' highlands until that zone ships: `farmCountry` in `world.ts` keeps its packs up there (with the
+  owlbeasts), where half the lowland beasts' camps become theirs. `wolf-variant-a` (prairie tan) and `-variant-b` (black) wait on the models branch for a
+  zone that wants them (`-variant-b` would do for the Silvermane Stalker extra).
 - `scripts/blender/render.py` frames quadrupeds' length with `LONG=1`.
 - Brief, census (40 wiki images: one wolf model in many palettes, plus the bigger worg) and sources: `mobs/wolf/` on the
   models branch. The worg is an extra row in mobs.csv.
@@ -1004,6 +1007,47 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   (PAL) on the moonkin's own UV layout, so rebuild the moonkin and its tints together. Drawn 3.4 m (the moonkin 2.9).
   Bound for the planned Hinterlands zone when it ships. Sources and renders: models branch mobs/moonkin (owlbeast.glb,
   renders-owlbeast).
+
+## Succubi (2026-12-15)
+- `scripts/blender/succubus.py <kk> <out>`: KayKit's Rogue, slim_body + ground_head first, then parts fitted to the
+  measured head. The Rogue's boots are cut away (faces on swatch (2,3)) for greaves and cloven hooves; her own belt kept.
+- New bones: `wing.l/.r` + `wingtip.l/.r` (off the chest), `tail_0..3` (off the hips), `whip_0..6` (off handslot.r). Their
+  motion is keyed into the five game clips only: the wings' beat and the tail's sway as functions of t; the lash link by
+  link from the hand's own motion (gravity, lag, wind when running, lying on the ground), cracked straight forward at
+  t = 0.45 of the attack (= clipImpact). Change clipImpact and re-run the script, or the crack lands off the hit.
+- Type 'succubus' (Shadowlash Temptress), Moonwood camps with the satyrs (parked until Felwood), achievements family
+  'demons' (other demons join it). No quest of her own yet. Atlases for the crimson and ivory colour variants on the
+  models branch (mobs/succubus/), not wired.
+
+## Blightsworn Necromancer (the Cult of the Damned's caster, 2026-12-15)
+
+- `scripts/blender/necromancer.py <KayKit Adventurers> <out>`: the Mage (cape, wand, books set aside) with the Knight's
+  head (the forsaken brewer's way), slim_body, ground_head last. Her hat kept but reshaped (brim drawn in to half, crown
+  45% taller, tip bent back) and dyed black, crimson band. Robe black, let down to the ground (a skirt from the belt,
+  ivory and violet hem bands), crimson sash, violet cuffs, a high flared collar behind the head, spiked iron pauldrons
+  with bone spikes, a bone skull on the belt, a pointed black goatee, ashen skin. Her 2H staff kept, drawn 1.3x longer
+  and turned in the hand so it stands upright at Idle frame 10 (the slot's up direction there); eyes and crystal on
+  `necromancer_glow` (green, 0.8). ~6k tris.
+- Type `necromancer` (Blightsworn Necromancer), 2.4 m (the hat adds a lot above the head; the body matches the
+  plaguebrewer's), in CHARACTERS. Ranged `shadow` bolts. Haunted woods until the Plaguelands zone: one camp a tier, the
+  necromancer standing among the skeletons and zombies he raised (they lie in the ground, he doesn't). Quest
+  `grimoire` (Forbidden Pages), achievements family 'cult' ('Cult Breaker').
+- Census 30 wiki images (necromancer: Scholomance, Thuzadin, Deatholme, Morbent Fel, Gunther; acolyte: hooded and
+  masked; summoner; liches). Brief: `mobs/necromancer/reference-brief.md` on the models branch. Extras on mobs.csv:
+  acolyte (hooded, masked), dark summoner (spiked pauldrons, skull staff, summons).
+
+## Felhounds (2026-12-15)
+- `scripts/blender/felhound.py <Wolf.gltf> <out>`: the worg's method (worg.py) on Quaternius's wolf rig, all 12 clips kept:
+  a metaball body (deep and heavy, so the long wolf legs read short), a separate plates mesh down the spine (bone heat
+  like the body), jaw and mouth rigid on Head; built parts (Part: spike, path for the tentacles, ball): horns sweeping
+  forward, teeth rows, two tentacles (Bezier path, rigid on Torso3/Neck1, so they ride the body; no sway bones yet) with
+  a five-point star, quills, tail spines, ankle tufts, claws. Painted from baked masks + a baked rest-position image
+  (the plates' bands) + a Voronoi edge bake (the hide's cracks). ~11.9k tris, one 512 atlas, one material.
+- Type `felhound` (Spellmaw Felhound), HEIGHT 2.8 (to the tentacle stars; its back about a worg's), Moonwood tiers and
+  the fel circle (landmarks.ts) until Felwood is built; quests feltendrils, chiefFelhounds; achievements family
+  'demons' (imp and infernal join it). Variants a (violet, fel green) and b (blue-teal, a manahound) unwired.
+- Brief, census (27 wiki images: one melee hound, Classic and Legion models) and renders: `mobs/felhound/` on the models
+  branch.
 
 ## Tar beasts (2026-12-15)
 - **Blackpitch Lurker** (type `tarbeast`, `scripts/blender/tarbeast.py` on `elemkit.py`): KayKit Barbarian rig, arms
