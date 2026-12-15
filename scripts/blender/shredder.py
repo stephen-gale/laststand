@@ -130,9 +130,12 @@ def paint_atlas(T, seed):
     K.paint(S_JOINT, lambda u, v: mix(JD, JM, 0.5 + 0.5 * np.cos((u - 0.25) * 2 * np.pi)) * (0.85 + 0.15 * (np.abs(((v * 5) % 1) - 0.5) > 0.12)))
     K.paint(S_FOOT, lambda u, v: plate(u, v, CD, CM, HORN_L, rivets=False))
     def eye(u, v):
-        d = np.hypot(u - 0.5, v - 0.5) * 2
-        col = mix(rgb(255, 196, 40), rgb(200, 90, 10), ss(0.3, 0.85, d)); col = mix(col, rgb(16, 6, 2), 1 - ss(0.16, 0.25, d))
-        return mix(col, rgb(255, 255, 240), 1 - ss(0.05, 0.1, np.hypot(u - 0.4, v - 0.62) * 2))
+        d = np.hypot((u - 0.5) * 1.2, v - 0.5) * 2
+        col = mix(rgb(244, 232, 186), rgb(196, 176, 120), ss(0.6, 1.0, d))                    # warm cream white
+        iris = np.hypot(u - 0.5, (v - 0.5) * 1.1) * 2
+        col = mix(col, mix(rgb(120, 70, 20), rgb(70, 36, 10), ss(0.2, 0.5, iris)), 1 - ss(0.5, 0.58, iris))  # a big warm brown iris
+        col = mix(col, rgb(14, 8, 4), 1 - ss(0.2, 0.27, iris))                                 # the pupil
+        return mix(col, rgb(255, 255, 245), 1 - ss(0.05, 0.1, np.hypot(u - 0.42, v - 0.62) * 2))
     K.paint(S_EYE, eye)
     K.paint(S_EARIN, lambda u, v: mix(mix(SKIN_D * 0.8, rgb(150, 86, 60), 0.45), rgb(196, 124, 92), ss(0.1, 0.8, v) * (1 - ss(0.3, 0.5, np.abs(u - 0.5)))))
     K.paint(S_LENS, lambda u, v: mix(rgb(20, 40, 30), rgb(120, 200, 170), ss(0.4, 1.0, v)))
@@ -261,7 +264,6 @@ ball(pilot, S_LEATHER, (0, 0.07, 1.28), (0.12, 0.1, 0.08), CH, rings=5, sides=10
 PH = V(0, 0.03, 1.41)
 goblinhead.build('Shredder_Pilot', PH, 0.5, PB, budget=700, sw=dict(head=S_SKIN, nose=S_SKIN, eye=S_EYE, tooth=S_TOOTH, gum=S_SOCKET))
 ball(pilot, S_LEATHER, tuple(PH + V(0, 0.02, 0.085)), (0.098, 0.095, 0.05), PB, rings=5, sides=12)    # a leather skullcap, pushed back
-tube(pilot, S_BRASS, [tuple(PH + V(-0.09, 0.0, 0.065)), tuple(PH + V(0, -0.075, 0.075)), tuple(PH + V(0.09, 0.0, 0.065))], [0.01, 0.012, 0.01], PB, sides=5)  # its brass-studded rim
 for s in (1, -1):
     blade_geo(pilot, S_SKIN, tuple(PH + V(s * 0.08, 0.01, 0.025)), V(s * 1, 0.35, 0.62), V(0, -0.45, 1), 0.25, 0.12, t=0.025, bones=PB,
               bend=V(0, 0.015, 0.03), profile=(1.0, 1.0, 0.7, 0.35, 0.0))

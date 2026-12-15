@@ -3,7 +3,7 @@
 # skull, cheekbones, brow, jaw, chin and nose run into one another instead of reading as stuck-on lumps.
 #
 # The Classic goblin face (reference brief: mobs/goblin/reference-brief.md on the models branch): a broad round skull,
-# a heavy scowling brow pinched down over the nose, deep-set amber eyes under it, high sharp cheekbones, a long hooked
+# a heavy scowling brow pinched down over the nose, deep-set eyes under it, narrowed by heavy lids (Steve 2026-12-15: wide round amber ones looked creepy), high sharp cheekbones, a long hooked
 # nose falling to a point, a wide sly grin cut into the lower face with a few big uneven pointed teeth, and a small
 # pointed chin jutting forward.
 #
@@ -90,8 +90,13 @@ def build(prefix, H0, k, bones, sw, skin_mat=None, eye_mat=None, budget=1600):
     # ---- The face's parts: amber eyes in the sockets, the mouth's dark inside, big uneven pointed teeth ----
     face = Part(prefix + '_Face', skin_mat)
     for s in (1, -1):
-        ball(face, sw['eye'], tuple(P(s * 0.077, 0.166, 0.036)), (0.033 * k, 0.022 * k, 0.026 * k), bones, rings=5, sides=10,
+        ball(face, sw['eye'], tuple(P(s * 0.077, 0.168, 0.034)), (0.03 * k, 0.02 * k, 0.022 * k), bones, rings=5, sides=10,
              front=(s * 0.35, -1, 0))
+        # heavy lids: the upper one low over the eye, dipping to the nose (a sly squint, not a stare); a thin lower one
+        tube(face, sw['nose'], [tuple(P(s * 0.047, 0.18, 0.047)), tuple(P(s * 0.077, 0.183, 0.058)), tuple(P(s * 0.106, 0.168, 0.057))],
+             [0.011 * k, 0.013 * k, 0.01 * k], bones, sides=7)
+        tube(face, sw['nose'], [tuple(P(s * 0.05, 0.177, 0.016)), tuple(P(s * 0.077, 0.178, 0.011)), tuple(P(s * 0.104, 0.166, 0.017))],
+             [0.007 * k, 0.008 * k, 0.006 * k], bones, sides=6)
     for t in (-0.8, -0.4, 0.0, 0.4, 0.8):  # (the mouth's inside, set back in the grin's slot)
         ball(face, sw['gum'], tuple(P(t * 0.1, 0.165 - 0.04 * t * t, -0.09 + 0.04 * t * t)), (0.035 * k, 0.02 * k, 0.022 * k), bones, rings=3, sides=6)
     # Upper teeth: a row of big pointed ones, uneven, the two either side of the middle longest; two small fangs below.
