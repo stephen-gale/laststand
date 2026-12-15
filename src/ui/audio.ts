@@ -6,6 +6,8 @@ let ctx: AudioContext | null = null;
 let master: GainNode;
 let reverb: GainNode; // send to the reverb
 let noise: AudioBuffer;
+import { VOICE } from './voices';
+
 const VOLUME = 0.6;
 
 /** Mute: all the game's sound off (remembered between visits). */
@@ -171,7 +173,20 @@ const has = (key: string) => !!buffers[key]?.length;
  *  `land_<missile>`, when they're there). */
 const castOf = (m: Missile) => `cast_${m}`, landOf = (m: Missile) => `land_${m}`;
 
+let voiceAt = 0; // (when the last mob voice started: at most one every VOICE_GAP s, so a fight isn't a choir)
+const VOICE_GAP = 0.45;
+
 export const sfx = {
+  /** A mob's voice: `a` its camp spotting you, `x` winding up a blow, `d` dying. The ones it lacks fall back on
+   *  another (a death on its call pitched down); families with none of a kind stay quiet for it. */
+  voice(type: string, kind: 'a' | 'x' | 'd') {
+    if (!ctx || ctx.currentTime - voiceAt < (kind === 'd' ? 0.15 : VOICE_GAP)) return;
+    const [fam, rate] = VOICE[type] ?? ['monster', 1];
+    let key = `v_${fam}_${kind}`, r = rate;
+    if (!has(key)) { if (kind === 'd' && has(`v_${fam}_a`)) { key = `v_${fam}_a`; r *= 0.8; } else if (kind === 'x' && has(`v_${fam}_a`)) key = `v_${fam}_a`; else return; }
+    voiceAt = ctx.currentTime;
+    play(key, kind === 'x' ? 0.45 : 0.6, { rate: r, vary: 0.07, wet: 0.12 });
+  },
   /** The swing: a soft, low whoosh (the finisher a little deeper and longer). */
   swing(step: number) {
     if (has('p_swing')) { if (step === 2) play('p_swingHeavy', 0.6, { rate: 0.97, wet: 0.08 }); else play('p_swing', 0.5, { rate: 1 - step * 0.04, vary: 0.07, wet: 0.06 }); return; }

@@ -100,14 +100,17 @@ len_ok = lambda a: a.size > 0
 len_ = lambda a: a.shape[0]
 
 
-def make(take):
-    """One take: a single source or a list of layers, mixed, faded and normalised."""
+def make(take, rms=None):
+    """One take: a single source or a list of layers, mixed, faded and normalised (to -1 dB peak, or with `rms`, to
+    that loudness in dB where the peak allows: voices, so families sit level with each other)."""
     parts = [layer(*s) if isinstance(s, str) else layer(s[0], **s[1]) for s in (take if isinstance(take, list) else [take])]
     y = np.zeros(max(len_(p) for p in parts), np.float32)
     for p in parts: y[:len_(p)] += p
     fi, fo = min(len_(y), int(0.003 * SR)), min(len_(y), int(0.06 * SR))
     y[:fi] *= np.linspace(0, 1, fi); y[-fo:] *= np.linspace(1, 0, fo)
-    return y * 10 ** (-1 / 20) / (np.abs(y).max() + 1e-9)
+    gain = 10 ** (-1 / 20) / (np.abs(y).max() + 1e-9)
+    if rms is not None: gain = min(gain, 10 ** (rms / 20) / (np.sqrt((y ** 2).mean()) + 1e-9))
+    return y * gain
 
 
 S = lambda frag, **o: (frag, o)  # a source with options
@@ -179,6 +182,75 @@ CUES = {
     'u_bossRises': [S('Braam 035', len=3.6, tail=-40)],
     'u_die': [S('voice_male_b_death_low_09', len=2.4)],
 }
+# Mob voices (audio.ts VOICE maps each mob type to a family and a pitch): v_<family>_a when its camp spots you,
+# v_<family>_x as it winds up a blow, v_<family>_d as it dies (a missing one falls back on another in audio.ts).
+V = lambda frag, **o: S(frag, **{'len': 1.2, **o})
+VOICES = {
+    'orc': {'a': [V('Orc Male Attack Long Heavy', len=1.3), V('orc_grunt_003'), V('surprise_2')],
+            'x': [V('attack_7'), V('hit_injured_5')],
+            'd': [V('pain_scream_5', take=0, len=1.3), V('pain_scream_5', take=1, len=1.4)]},
+    'troll': {'a': [V('troll_monster_taunt_03', len=1.6), V('troll_monster_growl_long_05', len=1.4)],
+              'x': [V('troll_monster_hurt_pain_01')], 'd': [V('troll_monster_death_01', len=1.8)]},
+    'small': {'a': [V('Cheeky sneaky find object 04'), V('amused surprised 24'), V('emote_interested_09')],
+              'x': [V('Jaja silly talk gibberish 10', take=0, len=0.8), V('made up language 8', take=0), V('made up language 8', take=1)],
+              'd': [V('emote_sad_02'), V('TinyMonster_Pain_199', take=2, len=1.2)]},
+    'murloc': {'a': [[V('Cheeky sneaky find object 04', rate=1.15), V('Cartoon Bubbles Short', gain=-4, delay=0.05)],
+                     [V('Underwater_Bubbles_Fienup_026', take=1), V('amused surprised 24', rate=1.2, gain=-2)]],
+               'x': [[V('made up language 8', take=1, rate=1.2), V('Cartoon Bubbles Short', take=1, gain=-6)]],
+               'd': [[V('emote_sad_02', rate=1.15), V('Underwater_Bubbles_Fienup_026', take=0, gain=-6)]]},
+    'man': {'a': [V('battle_shout_short_09'), V('Active Yell 19')], 'x': [V("'Ai yah' 2")],
+            'd': [V('voice_male_b_death_low_09', len=1.5)]},
+    'woman': {'a': [V('Warrior Elf Princess Aggressive Yell'), V('Ashley, Woman, Anger Fight Grunt Big 02')],
+              'x': [V('voice_female_a_attack_02'), V('Adult Warrior Breaths 40')], 'd': [V('Schoolgirl Fight Exhale 15', rate=0.85)]},
+    'undead': {'a': [V('Corroded Thorat', len=1.5), V('Talking Mutant 1', len=1.3), V('Exhale,Ghost,Evil', len=1.5)],
+               'x': [V('Screeching Breath Inhale'), V('Monster1_Breathing3')], 'd': [V('Flutter Death Vocal', len=1.6)]},
+    'ghost': {'a': [V('Jumpscare Vocal Aggressive Whisper', len=1.5), V('Eerie ghost scary transition', len=1.8, hit=0.6)],
+              'x': [V('Death Whistle Distortion_02'), V('Death Whistle DryPitch12')], 'd': [V('Reverse_Delay_Demon_03', len=2.0)]},
+    'dog': {'a': [V('Shih Tzu_Growl', take=0), V('Shih Tzu_Growl', take=2), V('Yorkshire Terrier_Growl', take=2)],
+            'x': [V('Dog Barks, Multiple', take=0), V('Dog Barks, Multiple', take=2), V('Dog Barks, Multiple', take=3)],
+            'd': [V('Border Collie Mix_Whining', take=4)]},
+    'worgen': {'a': [V('Werewolf Growl Menacing', len=1.6)], 'x': [V('Werewolf Growl Menacing', at=2.5, hit=0.05, len=0.9)],
+               'd': [V('Monster9_Death10')]},
+    'cat': {'a': [V('LargeMonster11_Roar03'), V('Creature Snarl 2', len=1.4)], 'x': [V('Monster06_Attack13')],
+            'd': [V('Monster09_Death02', len=1.6)]},
+    'bear': {'a': [V('Yeti grumble 02'), V('Yeti groan 21', take=0, hit=0.3, len=1.4)], 'x': [V('Yeti grumble 02', rate=1.1)],
+             'd': [V('bear_pain_hurt_groan_01')]},
+    'boar': {'a': [V('Pig Squeal and Snort-18', len=1.4), V('Pig_Grunt_09', take=0)], 'x': [V('Pig_Grunt_09', take=1, len=0.9)],
+             'd': [V('Piggy bestial sad groan 02', take=0, len=1.5)]},
+    'herd': {'a': [V('Large Herbivore Roar 01', take=1, hit=0.4, len=2.0), V('Large Herbivore Roar 01', take=0, len=1.8)],
+             'd': [V('Large Herbivore Roar 01', take=0, at=1.5, len=1.8)]},
+    'raptor': {'a': [V('DRY_Raptor_roar_08', len=1.4), V('Raptor Flair', len=1.4)], 'x': [V('Raptor Flair', hit=0.1, len=0.8)],
+               'd': [V('Hatchling Calling Out', take=1, rate=0.75)]},
+    'trex': {'a': [V('DRY_T-Rex_roar_03'), V('ANMLRept_T Rex', len=2.0)], 'd': [V('Dinosaur Growl 3', len=2.0)]},
+    'dragon': {'a': [V('Dragon Roaring 4', len=2.0)], 'x': [V('Dragon Short Huff'), V('Dragon Mouth Flutter 2')],
+               'd': [V('Dragon Long Huff 2', len=2.0)]},
+    'snake': {'a': [V('snake_hiss_03', len=1.4)]},
+    'bird': {'a': [V('Red Kite Call', take=0, len=1.2), V('Red Kite Call', take=1, len=1.2)], 'x': [V('bird_crow_call_caw', take=1)],
+             'd': [V('bird_crow_call_caw', take=0, rate=0.85)]},
+    'pterro': {'a': [V('DRY_Pterodactyl_roar_01'), V('DRY_Pterodactyl_roar_07', len=1.4)]},
+    'bat': {'a': [V('Small Species A Voices Skitter Squeak', take=0), V('Small Species A Voices Skitter Squeak', take=1)],
+            'x': [V('One Long Squeal, High 07', len=0.6)]},
+    'bug': {'a': [V('Insect-Ants', len=1.2), V('Small Species A Voices Skitter Squeak', take=0, rate=0.7)],
+            'x': [V('crab_organic_texture_attack_impact_009')], 'd': [V('crab_organic_texture_carapace_crack', take=0)]},
+    'rock': {'a': [V('ELEM027 - Texture - Granular 3', len=1.5)], 'x': [V('Rock_Impact_Slide_Wood_Cave', take=0, len=1.0)],
+             'd': [V('debris_falling_rock_dust_002', len=1.6)]},
+    'air': {'a': [V('WINDInt_Loop Weather Wind Whipping', len=1.6)], 'x': [V('WINDDsgn_Wind, Rush, Whoosh, Long x5 01', len=0.9)]},
+    'water': {'a': [V('Underwater_Bubbles_Fienup_026', take=2, len=1.4)], 'x': [V('Water, Liquid Impact, Bubble, Sci Fi, Hit 04')]},
+    'fire': {'a': [V('FIREWhsh_Whoosh Fire Deep Growl', len=1.4)], 'd': [V('Explosion Small Blast Enemy Death')]},
+    'ooze': {'a': [V('biohazard_creature_organic_texture_041', len=1.5)], 'x': [V('Squishes_Orange_3')],
+             'd': [V('biohazard_creature_organic_texture_analog_002')]},
+    'tree': {'a': [V('forest_tree_wood_texture_creaking_016', take=0, len=1.6)], 'x': [V('creature_wood_attack_impact_dust_006')],
+             'd': [V('creature_wood_texture_crack_heavy_rumble_006', len=2.0)]},
+    'saw': {'a': [V('Chainsaw Working', at=5.0, len=1.4)], 'x': [V('Chainsaw Working', at=12.0, len=0.9)],
+            'd': [V('Drop Fall Metal Rattle Scrap Debris_06')]},
+    'mech': {'a': [V('steampunk_mechanical_mechanism_metal_008', take=0)], 'x': [V('demolisher_pneumatic_texture_007', len=1.0)],
+             'd': [V('Drop Fall Metal Rattle Scrap Debris_06')]},
+    'monster': {'a': [V('Monster4_Call2'), V('Monster10_Call09'), V('GrowlMonster_Roar_26', len=1.4)], 'x': [V('Monster11_Mouth2')],
+                'd': [V('Monster9_Death10')]},
+}
+for fam, cues in VOICES.items():
+    for k, tks in cues.items(): CUES[f'v_{fam}_{k}'] = tks
+
 # Cues that are another cue's takes (no second copy in the sprite).
 ALIAS = {
     'cast_fireball': 'cast_fireBlast', 'land_fireball': 'land_fireBlast', 'cast_arcaneShot': 'cast_bow', 'land_arcaneShot': 'land_arcaneBolt',
@@ -192,14 +264,14 @@ def main():
     for cue, tks in CUES.items():
         index[cue] = []
         for tk in tks:
-            y = make(tk)
+            y = make(tk, -16 if cue.startswith('v_') else None)
             index[cue].append([round(t, 4), round(len_(y) / SR, 4)])
             sprite += [y, np.zeros(int(GAP * SR), np.float32)]
             t += len_(y) / SR + GAP
         print(f'{cue}: {len(tks)} take(s)')
     for a, b in ALIAS.items(): index[a] = index[b]
     x = np.concatenate(sprite)
-    subprocess.run(['ffmpeg', '-v', 'quiet', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libvorbis', '-q:a', '4',
+    subprocess.run(['ffmpeg', '-v', 'quiet', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libvorbis', '-q:a', '3',
                     os.path.join(OUT, 'sfx.ogg')], input=x.astype(np.float32).tobytes(), check=True)
     json.dump(index, open(os.path.join(OUT, 'sfx.json'), 'w'), separators=(',', ':'))
     print(f'sfx.ogg: {t:.1f} s, {os.path.getsize(os.path.join(OUT, "sfx.ogg")) // 1024} KB')
