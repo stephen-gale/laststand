@@ -238,14 +238,14 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
 }
 
 /** The class (bracket) of each piece of `kind` (plate or leather) worn. */
-export function setOf(worn: Partial<Record<GearSlot, Item>>, kind: 'plate' | 'leather' = 'plate'): Partial<Record<GearSlot, number>> {
+export function setOf(worn: Partial<Record<GearSlot, Item>>, kind: 'plate' | 'leather' | 'cloth' = 'plate'): Partial<Record<GearSlot, number>> {
   const out: Partial<Record<GearSlot, number>> = {};
   for (const slot of ARMOUR_SLOTS) { const it = worn[slot]; if (it && armourType(it) === kind) out[slot] = bracketOf(it.level); }
   return out;
 }
 /** Show the set pieces worn (<kind><N>_<slot>: every class's pieces are in the model, hidden but the ones worn; built
- *  by scripts/blender/plate.py and leather.py). */
-function wearSet(f: Figure, kind: 'plate' | 'leather', set: Partial<Record<GearSlot, number>>) {
+ *  by scripts/blender/plate.py, leather.py and cloth.py). */
+function wearSet(f: Figure, kind: 'plate' | 'leather' | 'cloth', set: Partial<Record<GearSlot, number>>) {
   for (const slot of ARMOUR_SLOTS) for (let n = 0; n < SETS; n++) {
     const o = f.body.getObjectByName(`${kind}${n}_${slot}`);
     if (o) o.visible = set[slot] === n;
@@ -299,9 +299,10 @@ function dressMage(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
     m.color.setHex(it ? 0xffffff : bare(f, slot));
     m.metalness = 0; m.roughness = it ? m.userData.rough ?? m.roughness : 0.95;
   }
-  // No hat without a helm; no cape without a robe.
+  // Each cloth piece its class's own set (a set's helm in place of her own hat); no cape without a robe.
+  wearSet(f, 'cloth', setOf(worn, 'cloth'));
   const hat = f.body.getObjectByName('Mage_Hat'), cape = f.body.getObjectByName('Mage_Cape');
-  if (hat) hat.visible = !!mine(worn.head);
+  if (hat) hat.visible = false;
   if (cape) cape.visible = !!mine(worn.chest);
   // Her staff or wand (her own models), the one she fights with showing, in its class's colours and size.
   const r = worn.ranged?.kind === 'ranged' && (worn.ranged.weapon === 'staff' || worn.ranged.weapon === 'wand') ? worn.ranged : undefined;

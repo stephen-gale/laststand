@@ -1114,6 +1114,19 @@ The Warrior's helm (a set's) is always closed or worn; a leather or cloth piece 
 | Stalker's (26–30) | a wolf's pelt, its muzzle and ears, glowing eyes | beasts' skulls, bone spikes, glowing sockets, a fur ruff | black scales, a glowing rune | scaled, bone-clawed | black scales, bone knees | fur-topped, clawed toes |
 
 
+**Cloth sets** (2026-12-15): the Mage's cloth likewise, a set per class over her recoloured cloth, in its colours
+(`scripts/blender/cloth.py`, built into her model and each race's); the set's helm takes the place of her own hat:
+
+| Class | Helm | Shoulders | Chest | Gloves | Leggings | Boots |
+|---|---|---|---|---|---|---|
+| Linen (1–5) | headwrap, its tails behind | linen caps | tunic to mid-thigh, rope belt | linen mitts | linen | sandal ties |
+| Woollen (6–10) | pointed wool cowl | a shawl, moss trim | robe to the shins, moss sash | moss cuffs | wool | wool boots |
+| Silken (11–15) | silver circlet, blue gem | silk pads, silver tassels | blue robe to the ankles, silver hem | silver cuffs | silk | slippers, toes turned up |
+| Mageweave (16–20) | violet wizard's hat, magenta band, gold star | round mantles, magenta rim, gold studs | violet robe, magenta front panel | magenta cuffs | violet | curling slippers |
+| Runecloth (21–25) | crimson cowl, gold horns, a band of runes | mantles swept into gold horns, runes | crimson robe, rune panel, high gold collar | rune cuffs | crimson | curling slippers |
+| Archmage's (26–30) | white crown-cowl, gold spires, floating gem | great gold-rimmed mantles, a glowing orb over each | white robe, gold collar, glowing gem | gold cuffs, gem | white | gold-cuffed curling slippers |
+
+
 ## Achievements
 Each character earns its own (Character → **Achievements**, under Talents; they replaced the Stats screen). They give
 no points: each category shows how many of its achievements are earned, time played is at the top, and tapping one not

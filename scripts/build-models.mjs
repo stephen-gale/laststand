@@ -451,6 +451,7 @@ const MODELS = {
   // The Mage: KayKit's Mage, her staff and wand kept (hidden: gear shows the one she fights with, gearLook.ts).
   mage: {
     src: mob('mage'), drop: ['Spellbook', 'Spellbook_open'],
+    sets: 'cloth', // (her cloth, a set per class: scripts/blender/cloth.py, mobs/cloth/cloth_N.glb)
     clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Spellcast_Raise', 'Spellcast_Long', 'Blocking', 'Block_Hit', 'Dodge_Forward', 'Hit_A', 'Death_A', 'Cheer', 'Sit_Chair_Pose'], // (Sit_Chair_Pose: in the saddle)
   },
   archer: { src: mob('skeleton_archer'), clips: ['Idle_Combat', 'Running_C', '1H_Ranged_Shoot', 'Hit_A', 'Death_C_Skeletons', 'Spawn_Ground_Skeletons', 'Skeletons_Inactive_Floor_Pose', 'Skeletons_Awaken_Floor'] },
@@ -513,7 +514,7 @@ for (const [key, src] of Object.entries(PROPS)) {
 for (const race of ['dwarf', 'nightelf', 'deathless']) {
   MODELS[`knight_${race}`] = { ...MODELS.knight, src: mob(`knight_${race}`), setsDir: `plate_${race}` };
   MODELS[`rogue_${race}`] = { ...MODELS.rogue, src: mob(`rogue_${race}`), hood: mob(`rogue_hooded_${race}`), setsDir: `leather_${race}` };
-  MODELS[`mage_${race}`] = { ...MODELS.mage, src: mob(`mage_${race}`) };
+  MODELS[`mage_${race}`] = { ...MODELS.mage, src: mob(`mage_${race}`), setsDir: `cloth_${race}` };
 }
 let total = 0;
 for (const [key, m] of Object.entries(MODELS)) {
@@ -538,10 +539,10 @@ for (const [key, m] of Object.entries(MODELS)) {
     const body = root.listNodes().find(x => x.getSkin() && x.getMesh());
     const names = sk => sk.listJoints().map(j => j.getName()).join();
     for (const pn of pd.getRoot().listNodes()) {
-      if (!pn.getMesh() || !/^(Plate|Leather)_/.test(pn.getName())) continue;
+      if (!pn.getMesh() || !/^(Plate|Leather|Cloth)_/.test(pn.getName())) continue;
       if (names(pn.getSkin()) !== names(body.getSkin())) throw new Error(`${m.sets} ${n}: rigs differ`);
       const map = copyToDocument(doc, pd, [pn.getMesh()]);
-      const node = doc.createNode(pn.getName().replace(/^(Plate|Leather)_/, `${m.sets}${n}_`)).setMesh(map.get(pn.getMesh())).setSkin(body.getSkin())
+      const node = doc.createNode(pn.getName().replace(/^(Plate|Leather|Cloth)_/, `${m.sets}${n}_`)).setMesh(map.get(pn.getMesh())).setSkin(body.getSkin())
         .setTranslation(pn.getTranslation()).setRotation(pn.getRotation()).setScale(pn.getScale());
       body.getParentNode()?.addChild(node);
     }
