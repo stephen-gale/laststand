@@ -23,6 +23,7 @@ from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gnollkit as K
+import goblinhead
 from gnollkit import V, Part, tube, ball, blade_geo, rgb, ss, mix
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
@@ -58,6 +59,7 @@ glow_mat = K.glow('shredder_glow', (0.3, 1.0, 0.08), strength=0.7)
 # ---- Swatches (row, column) of the 8 x 4 atlas ----
 S_HULL, S_HULL2, S_TRIM, S_HORN, S_SAW, S_SOCKET, S_SKIN, S_LEATHER = (0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (0, 7)
 S_PIPE, S_BRASS, S_TOOTH, S_GRILLE, S_JOINT, S_FOOT, S_LENS, S_FACE = (1, 0), (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7)
+S_EYE, S_EARIN = (2, 0), (2, 1)
 
 PALETTES = {
     # hull (dark, mid, light), joints/pistons (dark, mid), trim (dark, mid, light), foot cap (dark, mid)
@@ -127,6 +129,12 @@ def paint_atlas(T, seed):
     K.paint(S_GRILLE, lambda u, v: mix(rgb(255, 120, 10), rgb(255, 236, 110), 1 - ss(0.2, 0.5, np.abs(v - 0.5))) * (1 - 0.25 * ss(0.3, 0.5, np.abs(u - 0.5))))
     K.paint(S_JOINT, lambda u, v: mix(JD, JM, 0.5 + 0.5 * np.cos((u - 0.25) * 2 * np.pi)) * (0.85 + 0.15 * (np.abs(((v * 5) % 1) - 0.5) > 0.12)))
     K.paint(S_FOOT, lambda u, v: plate(u, v, CD, CM, HORN_L, rivets=False))
+    def eye(u, v):
+        d = np.hypot(u - 0.5, v - 0.5) * 2
+        col = mix(rgb(255, 196, 40), rgb(200, 90, 10), ss(0.3, 0.85, d)); col = mix(col, rgb(16, 6, 2), 1 - ss(0.16, 0.25, d))
+        return mix(col, rgb(255, 255, 240), 1 - ss(0.05, 0.1, np.hypot(u - 0.4, v - 0.62) * 2))
+    K.paint(S_EYE, eye)
+    K.paint(S_EARIN, lambda u, v: mix(mix(SKIN_D * 0.8, rgb(150, 86, 60), 0.45), rgb(196, 124, 92), ss(0.1, 0.8, v) * (1 - ss(0.3, 0.5, np.abs(u - 0.5)))))
     K.paint(S_LENS, lambda u, v: mix(rgb(20, 40, 30), rgb(120, 200, 170), ss(0.4, 1.0, v)))
     return K.px
 
@@ -161,9 +169,27 @@ def hull(part, sw, pts, bones):
     part.add(verts, faces, uvs, bones)
 
 
-def chbox(part, sw, c, h, bones, bev=0.03, top=(1.0, 1.0), front_drop=0.0):
-    """A chamfered box at centre c, half-sizes h; its top face scaled by top=(sx, sy) (a taper); front_drop lowers the
-    front top edge (a sloped roof)."""
+def rbox(part, sw, c, h, bones, p=3.0, top=(1.0, 1.0), front_drop=0.0, nu=12, nv=7):
+    """A rounded box (a superellipsoid of exponent p: 2 a ball, higher towards a box) at centre c, half-sizes h; tapered
+    to top=(sx, sy) at the top, the front top edge lowered by front_drop (a sloped roof)."""
+    c, pts, e = V(*c), [], 2.0 / p
+    sp = lambda x: math.copysign(abs(x) ** e, x)
+    for i in range(nv + 1):
+        th = -math.pi / 2 + math.pi * i / nv
+        for j in range(nu):
+            ph = 2 * math.pi * j / nu
+            x, y, z = sp(math.cos(th)) * sp(math.cos(ph)), sp(math.cos(th)) * sp(math.sin(ph)), sp(math.sin(th))
+            t = (z + 1) / 2
+            kx, ky = 1 + (top[0] - 1) * t, 1 + (top[1] - 1) * t
+            dz = -front_drop * max(0.0, -y) * max(0.0, z)
+            pts.append(c + V(x * h[0] * kx, y * h[1] * ky, z * h[2] + dz))
+    hull(part, sw, pts, bones)
+
+
+def chbox(part, sw, c, h, bones, bev=0.03, top=(1.0, 1.0), front_drop=0.0, p=None):
+    """A box at centre c, half-sizes h; its top face scaled by top=(sx, sy) (a taper); front_drop lowers the front top
+    edge (a sloped roof). Big pieces (bev 0.025 and up) are rounded (rbox), small trim stays chamfered."""
+    if bev >= 0.025 or p: return rbox(part, sw, c, h, bones, p=p or 3.0, top=top, front_drop=front_drop)
     c, pts = V(*c), []
     for sx in (-1, 1):
         for sy in (-1, 1):
@@ -190,9 +216,9 @@ CH, SP, HP = {'chest': 1.0}, {'spine': 1.0}, {'hips': 1.0}
 CAB = {'chest': 0.7, 'spine': 0.3}
 cab = Part('Shredder_Cabin')
 # The cabin: wider than tall, a sloped roof down to the brow, the face plate proud of it
-chbox(cab, S_HULL, (0, 0.02, 0.93), (0.36, 0.3, 0.3), CAB, bev=0.06, top=(0.92, 0.9), front_drop=0.06)
-chbox(cab, S_FACE, (0, -0.27, 0.9), (0.27, 0.06, 0.22), CAB, bev=0.04)                         # the face plate
-chbox(cab, S_TRIM, (0, 0.02, 0.7), (0.38, 0.32, 0.05), {'spine': 0.7, 'hips': 0.3}, bev=0.025)  # a red band round its foot
+chbox(cab, S_HULL, (0, 0.02, 0.94), (0.37, 0.31, 0.32), CAB, p=2.8, top=(0.88, 0.88), front_drop=0.05)
+chbox(cab, S_FACE, (0, -0.25, 0.9), (0.27, 0.07, 0.22), CAB, p=3.2)                         # the face plate
+chbox(cab, S_TRIM, (0, 0.02, 0.72), (0.36, 0.3, 0.05), {'spine': 0.7, 'hips': 0.3}, p=2.8)  # a red band round its foot
 # the brow: two thick plates angled down to a V over the nose, scowling
 for s in (1, -1):
     hull(cab, S_TRIM, [(s * x, y, z + (0.1 if x > 0.1 else 0)) for x in (0.02, 0.29) for y in (-0.35, -0.24) for z in (1.03, 1.09)], CH)
@@ -215,7 +241,7 @@ for s in (1, -1):
     for x in (0.05, 0.11):
         blade_geo(cab, S_TOOTH, (s * x, -0.365, 0.92), V(0, -0.1, -1), V(1, 0, 0), 0.06, 0.035, t=0.02, bones=CAB)
 # the open hatch on top, a rim round it, the goblin pilot in it
-chbox(cab, S_HULL2, (0, 0.06, 1.22), (0.2, 0.17, 0.04), CH, bev=0.015)
+chbox(cab, S_HULL2, (0, 0.06, 1.22), (0.21, 0.18, 0.045), CH, p=3.0)
 chbox(cab, S_SOCKET, (0, 0.06, 1.25), (0.16, 0.13, 0.012), CH, bev=0.004)
 # exhaust stacks behind the hatch, flared and sooty
 for s in (1, -1):
@@ -231,16 +257,17 @@ eyes.build(smooth=True)
 PB = {'chest': 0.75, 'head': 0.25}
 pilot = Part('Shredder_Pilot')
 ball(pilot, S_LEATHER, (0, 0.07, 1.28), (0.12, 0.1, 0.08), CH, rings=5, sides=10)      # his jerkin's shoulders
-ball(pilot, S_SKIN, (0, 0.03, 1.41), (0.1, 0.095, 0.1), PB, rings=7, sides=12)          # his head
-ball(pilot, S_SKIN, (0, -0.07, 1.39), (0.026, 0.05, 0.026), PB, rings=4, sides=6)       # the long hooked nose
-ball(pilot, S_SOCKET, (0, -0.055, 1.345), (0.045, 0.02, 0.012), PB, rings=3, sides=8)   # a grin
-ball(pilot, S_LEATHER, (0, 0.06, 1.465), (0.085, 0.075, 0.05), PB, rings=4, sides=10)   # a leather skullcap, pushed back
-tube(pilot, S_LEATHER, [(-0.1, 0.0, 1.445), (0.0, -0.06, 1.475), (0.1, 0.0, 1.445)], [0.012, 0.012, 0.012], PB, sides=5)
+# his head: the goblins' own (scripts/blender/goblinhead.py), half size: scowling brow, amber eyes, hooked nose, toothy grin
+PH = V(0, 0.03, 1.41)
+goblinhead.build('Shredder_Pilot', PH, 0.5, PB, budget=700, sw=dict(head=S_SKIN, nose=S_SKIN, eye=S_EYE, tooth=S_TOOTH, gum=S_SOCKET))
+ball(pilot, S_LEATHER, tuple(PH + V(0, 0.02, 0.085)), (0.098, 0.095, 0.05), PB, rings=5, sides=12)    # a leather skullcap, pushed back
+tube(pilot, S_BRASS, [tuple(PH + V(-0.09, 0.0, 0.065)), tuple(PH + V(0, -0.075, 0.075)), tuple(PH + V(0.09, 0.0, 0.065))], [0.01, 0.012, 0.01], PB, sides=5)  # its brass-studded rim
 for s in (1, -1):
-    tube(pilot, S_BRASS, [(s * 0.04, -0.045, 1.465), (s * 0.04, -0.08, 1.47)], [0.026, 0.026], PB, sides=8)  # goggles up on his brow
-    ball(pilot, S_LENS, (s * 0.04, -0.082, 1.47), (0.021, 0.006, 0.021), PB, rings=3, sides=8)
-    ball(pilot, S_SOCKET, (s * 0.035, -0.075, 1.405), (0.016, 0.008, 0.012), PB, rings=3, sides=6)           # beady eyes
-    blade_geo(pilot, S_SKIN, (s * 0.085, 0.04, 1.415), V(s * 1, 0.3, 0.25), V(0, -0.3, 1), 0.26, 0.11, t=0.03, bones=PB, bend=V(0, 0.01, 0.04))
+    blade_geo(pilot, S_SKIN, tuple(PH + V(s * 0.08, 0.01, 0.025)), V(s * 1, 0.35, 0.62), V(0, -0.45, 1), 0.25, 0.12, t=0.025, bones=PB,
+              bend=V(0, 0.015, 0.03), profile=(1.0, 1.0, 0.7, 0.35, 0.0))
+    blade_geo(pilot, S_EARIN, tuple(PH + V(s * 0.085, -0.002, 0.025)), V(s * 1, 0.35, 0.62), V(0, -0.45, 1), 0.2, 0.08, t=0.015, bones=PB,
+              bend=V(0, 0.01, 0.025), profile=(1.0, 1.0, 0.65, 0.3, 0.0))
+tube(pilot, S_SKIN, [(0, 0.06, 1.28), (0, 0.04, 1.36)], [0.04, 0.04], PB, sides=8)                   # his neck
 for s in (1, -1):  # his hands on the levers
     tube(pilot, S_LEATHER, [(s * 0.1, 0.03, 1.32), (s * 0.13, -0.05, 1.28)], [0.03, 0.025], CH, sides=6)
     ball(pilot, S_SKIN, (s * 0.135, -0.07, 1.27), 0.028, CH, rings=3, sides=6)
@@ -250,8 +277,8 @@ pilot.build(smooth=True)
 # ---- Shoulder pods: big riveted boxes over the shoulders, a red band, a green lamp, a curving horn ----
 pod = Part('Shredder_Pod_L')
 PD = {'chest': 0.55, 'upperarm.l': 0.45}
-chbox(pod, S_HULL, (0.47, 0.0, 1.12), (0.17, 0.2, 0.18), PD, bev=0.05, top=(0.85, 0.85))
-chbox(pod, S_TRIM, (0.47, 0.0, 1.12), (0.18, 0.21, 0.04), PD, bev=0.015)
+chbox(pod, S_HULL, (0.47, 0.0, 1.13), (0.18, 0.21, 0.19), PD, p=2.5, top=(0.8, 0.8))
+chbox(pod, S_TRIM, (0.47, 0.0, 1.1), (0.186, 0.216, 0.045), PD, p=2.5)
 ball(pod, S_SOCKET, (0.5, -0.2, 1.2), (0.065, 0.025, 0.065), PD, rings=4, sides=10)
 horn(pod, (0.55, 0.0, 1.28), (0.7, 0.0, 1), (0.05, -0.12, 0.08), 0.34, 0.06, PD)
 pod.build()
@@ -269,7 +296,7 @@ def arm_core(part, side):
     chbox(part, S_HULL2, (X(0.4), 0.0, 1.107), (0.07, 0.1, 0.1), UA, bev=0.025)
     ball(part, S_JOINT, (X(0.46), 0.01, 1.107), 0.09, {L('upperarm'): 0.5, L('lowerarm'): 0.5}, rings=5, sides=10)
     chbox(part, S_HULL, (X(0.6), 0.0, 1.107), (0.12, 0.12, 0.12), LA, bev=0.035, top=(1.0, 1.0))
-    chbox(part, S_TRIM, (X(0.68), 0.0, 1.107), (0.03, 0.13, 0.13), LA, bev=0.012)
+    chbox(part, S_TRIM, (X(0.68), 0.0, 1.107), (0.035, 0.13, 0.13), LA, p=2.6)
     tube(part, S_JOINT, [(X(0.72), 0, 1.107), (X(0.8), 0, 1.107)], [0.07, 0.07], {L('wrist'): 1.0}, sides=8)
     return UA, LA, HA
 
@@ -319,7 +346,7 @@ tube(leg, S_JOINT, [(0.17, 0.0, 0.52), (0.17, -0.005, 0.3)], [0.07, 0.07], UL, s
 chbox(leg, S_HULL2, (0.17, 0.0, 0.44), (0.1, 0.1, 0.08), UL, bev=0.025)
 ball(leg, S_JOINT, (0.17, -0.01, 0.29), 0.085, {'upperleg.l': 0.5, 'lowerleg.l': 0.5}, rings=5, sides=10)
 chbox(leg, S_HULL, (0.17, 0.0, 0.2), (0.12, 0.13, 0.11), LL, bev=0.035, top=(0.8, 0.8))
-chbox(leg, S_TRIM, (0.17, 0.0, 0.27), (0.11, 0.115, 0.025), LL, bev=0.01)
+chbox(leg, S_TRIM, (0.17, 0.0, 0.27), (0.112, 0.12, 0.03), LL, p=2.6)
 horn(leg, (0.17, -0.12, 0.26), (0, -1, 0.5), (0, 0, 0.06), 0.13, 0.035, LL)
 # the foot: a wide sole, a pointed prow of a toe cap turned up a little, a heel block
 hull(leg, S_HULL2, [(0.17 + x, y, z) for x in (-0.13, 0.13) for y in (-0.08, 0.14) for z in (0.0, 0.11)], FT)
