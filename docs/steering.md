@@ -63,11 +63,14 @@
   Open-ground areas are listed in `OPEN_KINDS`. The new areas' scenery is the `WILD` table and `wildProps` in
   `world.ts`; their look is `buildWild` in `view.ts`. Their music borrows existing tracks (the `BORROW` map in
   `audio.ts`).
-- **Armour trappings** in `src/ui/gearLook.ts` (`trappings`, `shoulderPiece`, `helmPiece`, `mantlePiece`): low-poly
-  pieces built in code that appear as the armour class climbs.
-  - Knight: pauldrons at levels 16–20; ridged pauldrons and a red crest at 21–25; gold spiked pauldrons and Viking
-    horns at 26–30.
-  - Archer: leather pads; then a fur ruff; then bone-spiked shoulders and a fur mantle.
+- **Plate sets** (2026-12-15): `scripts/blender/plate.py <mobs/knight/knight.glb> <out>` builds a set per class
+  (plate_N.glb, Plate_<slot> objects skinned to the Knight's rig: body-fitted pieces are shells of his own meshes,
+  the rest one-bone parts placed against his bones' heads, so a reshaped rig carries them). They go on the `models`
+  branch under mobs/plate/; `build-models.mjs` merges them into knight.glb as `plate<N>_<slot>` nodes on his skin,
+  hidden till worn (`wearPlate` in `gearLook.ts`).
+- **Armour trappings** in `src/ui/gearLook.ts` (`trappings`, `shoulderPiece`, `mantlePiece`): low-poly
+  pieces built in code that appear as the Archer's leather class climbs: leather pads; then a fur ruff; then
+  bone-spiked shoulders and a fur mantle.
   - The level 26–30 pieces glow faintly.
 - **Removed** the visor and the hood going up and down with the town: helm and hood just stay on when worn.
 - **Renamed back to Last Stand**, and the repo moved to `laststand`.

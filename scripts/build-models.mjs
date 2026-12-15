@@ -149,6 +149,9 @@ const MODELS = {
   // which writes mobs/knight, mobs/rogue, mobs/rogue_hooded and mobs/mage): grounded faces, not KayKit's chibi ones.
   knight: {
     src: mob('knight'), drop: ['Badge_Shield', 'Rectangle_Shield', 'Spike_Shield'], // (his off-hand and two-handed swords stay, hidden: where gear's weapons go)
+    // His plate, a set per class (scripts/blender/plate.py writes mobs/plate/plate_N.glb): each piece added as a node of
+    // its own, plate<N>_<slot>, bound to his skin; the game shows the ones worn (src/ui/gearLook.ts).
+    plates: 6,
     clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', '1H_Melee_Attack_Slice_Horizontal', '1H_Melee_Attack_Chop',
       '1H_Melee_Attack_Stab', '2H_Melee_Attack_Chop', '2H_Melee_Attack_Spin', '2H_Melee_Attack_Slice', '2H_Melee_Attack_Stab', '2H_Melee_Idle',
       'Dualwield_Melee_Attack_Chop', 'Dualwield_Melee_Attack_Slice', 'Dualwield_Melee_Attack_Stab', 'Blocking', 'Block_Hit', 'Block_Attack', 'Dodge_Forward', 'Hit_A', 'Death_A', 'Cheer', 'Sit_Chair_Pose'], // (Sit_Chair_Pose: in the saddle)
@@ -520,6 +523,20 @@ for (const [key, m] of Object.entries(MODELS)) {
       .setTranslation(hn.getTranslation()).setRotation(hn.getRotation()).setScale(hn.getScale());
     head.getParentNode()?.addChild(node);
     await doc.transform(unpartition()); // (one buffer, as a .glb needs)
+  }
+  for (let n = 0; n < (m.plates ?? 0); n++) {
+    const pd = await io.read(`${process.env.MOBS ?? 'mobs'}/plate/plate_${n}.glb`);
+    const body = root.listNodes().find(x => x.getSkin() && x.getMesh());
+    const names = sk => sk.listJoints().map(j => j.getName()).join();
+    for (const pn of pd.getRoot().listNodes()) {
+      if (!pn.getMesh() || !/^Plate_/.test(pn.getName())) continue;
+      if (names(pn.getSkin()) !== names(body.getSkin())) throw new Error(`plate ${n}: rigs differ`);
+      const map = copyToDocument(doc, pd, [pn.getMesh()]);
+      const node = doc.createNode(pn.getName().replace('Plate_', `plate${n}_`)).setMesh(map.get(pn.getMesh())).setSkin(body.getSkin())
+        .setTranslation(pn.getTranslation()).setRotation(pn.getRotation()).setScale(pn.getScale());
+      body.getParentNode()?.addChild(node);
+    }
+    await doc.transform(unpartition());
   }
   // Quaternius's people ship with their skin left near black (to be set): a warm mid tone (the townsfolk get their
   // own tones in the game).
