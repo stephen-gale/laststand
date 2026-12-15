@@ -47,6 +47,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'dryads', name: 'Glade Breaker', plural: 'dryads', types: ['dryad', 'dryadthorn'] },
   { id: 'nightelves', name: 'Moonfall', plural: 'night elves', types: ['nightelf', 'nightelfdruid'] },
   { id: 'deathless', name: 'Rest at Last', plural: 'deathless', types: ['gravewarden', 'plaguebrewer', 'deathstalker'] },
+  { id: 'cult', name: 'Cult Breaker', plural: 'Blightsworn necromancers', types: ['necromancer'] },
   { id: 'gnomes', name: 'Cog Breaker', plural: 'leper gnomes', types: ['gnome', 'sparkwright', 'radguard'] },
   { id: 'gnolls', name: 'Pack Breaker', plural: 'gnolls', types: ['gnoll', 'gnollmystic', 'gnollbrute'] },
   { id: 'dwarves', name: 'Forge Breaker', plural: 'Embervein dwarves', types: ['ironguard', 'firebinder'] },

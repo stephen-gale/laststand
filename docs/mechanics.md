@@ -170,6 +170,7 @@ the band's bottom up to five above it.
   | Smouldering Ingots | collect | 8 smouldering ingots | the dragon peaks' Embervein dwarves (ironguards and firebinders) | 60% | 260 |
   | Smouldering Cores | collect | 8 smouldering cores | the dragon peaks' fire elementals (either kind) | 60% | 260 |
   | Witches' Charms | collect | 6 witch charms | the haunted woods' hedge witches | 60% | 260 |
+  | Forbidden Pages | collect | 8 forbidden pages | the haunted woods' Blightsworn necromancers | 60% | 260 |
   | Plague Vials | collect | 8 plague vials | the haunted woods' deathless (wardens, plaguebrewers and deathstalkers) | 55% | 260 |
   | Bull Horns | collect | 4 bull horns | the wild plains' bulls | 70% | 260 |
   | Sunhide Pelts | collect | 8 Sunhide pelts | the wild plains' Sunhide lions and huntresses | 60% | 260 |
@@ -562,7 +563,7 @@ the band's bottom up to five above it.
 - **The haunted woods** (open ground): dead leaf litter under a violet dusk, walled by dead trees and autumn pines, with
   graves, gravestones, pumpkins, candles, a witch's cauldron, and lantern posts glowing violet along its edge. Ghosts,
   wraiths, hedge witches (hurling fire from range), zombies, skeleton bands (rattlers, archers, mages and warriors) and ghoul packs (the crypt's dead, since it was folded in here), and the deathless (the free
-  risen dead: wardens with cleavers and hooded deathstalkers with two daggers in bands of three or more, plaguebrewers throwing plague among the later ones), worg packs (Shadowmaw Worgs) and Grimhowl worgen bands (rippers, a nightcaller or two among the later ones) and Mournveil banshee choirs in every tier, as Silverpine's, Duskwood's, Tirisfal's and the Plaguelands'. Its ways in: between dead
+  risen dead: wardens with cleavers and hooded deathstalkers with two daggers in bands of three or more, plaguebrewers throwing plague among the later ones), Blightsworn necromancers (living cultists in black robes and pointed hats, throwing shadow bolts) standing among their risen skeletons and zombies, one such camp a tier, worg packs (Shadowmaw Worgs) and Grimhowl worgen bands (rippers, a nightcaller or two among the later ones) and Mournveil banshee choirs in every tier, as Silverpine's, Duskwood's, Tirisfal's and the Plaguelands'. Its ways in: between dead
   trees and gravestones, a lantern post either side. Its landmarks: the ruined chapel, the deathless' plague camp, the
   witch's hut, and since the crypt was folded in, **the graveyard** (the mausoleum inside an iron railing, its gate
   toward its camp with a green lamp either side, rows of headstones over their mounds, dark yews at its corners), the
@@ -1585,6 +1586,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Magma Behemoth | 460 | 26 | 1.4 s | 5 | The dragon peaks': floating slabs of basalt veined with lava, further in; a slow two-fisted slam, very hard to move. Can't be interrupted |
 | Hedge Witch | 115 | 14 | 1 s | 3 | The haunted woods': keeps about 9 m away and hurls fire |
 | Deathless Warden | 160 | 13 | 0.95 s | 3 | The haunted woods': the free risen dead, gaunt and rotting, in a blackened iron helm and heavy spiked pauldrons over a ragged lavender shawl and grey scale mail, bones breaking through at elbow and knee; a cleaver of an axe (1.6 m), in bands of three or more. Hitting it interrupts it |
+| Blightsworn Necromancer | 120 | 15 | 1.05 s | 4 | A living cultist of the plague (after Classic's Cult of the Damned), in the haunted woods' skeleton and zombie camps until the Plaguelands come: a black robe to the ground, a tall pointed hat, spiked pauldrons, a staff with a glowing green crystal. He stands among the dead he raised (they lie in the ground, he doesn't), keeps about 9 m back and throws shadow bolts. Hitting it interrupts it |
 | Deathless Plaguebrewer | 115 | 15 | 1 s | 3 | The deathless's casters, in the later bands: a long dark-green hooded robe, glowing vials at the belt; keep about 9 m away and throw flasks of green plague. Hitting it interrupts it |
 | Deathless Deathstalker | 125 | 11 | 0.75 s | 3 | The deathless's rogues, from the first bands on: a peaked dark-plum hood, studded leathers, a dagger in each hand; quick, a quick stab. Hitting it interrupts it |
 | Wild Bull | 380 | 22 | 1.2 s | 5 | The wild plains' heavy: fast, a heavy charge. Can't be interrupted |
