@@ -31,6 +31,8 @@ import numpy as np
 from mathutils import Vector, Matrix
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from body import slim_body, BODY
+import gnollkit as K
+import trollhead
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 ADV, OUT = args[0], args[1]
@@ -406,81 +408,10 @@ def ball(part, sw, c, r, bones, rings=5, sides=8, front=None):
 
 HB = {'head': 1.0}
 NECK = bone_head('head')
-# The head: a loft of rings along his facing (-Y), from the back of the skull to a jutting muzzle. Each ring (forward
-# f, height z above H0, half-width, half-height). Small for his body (a troll's head is narrow), long from back to
-# front, the muzzle low and forward.
-H0 = NECK + V(0, 0.0, 0.2)
-RINGS = [(-0.16, 0.03, 0.06, 0.06), (-0.13, 0.03, 0.115, 0.125), (-0.06, 0.03, 0.145, 0.15), (0.02, 0.01, 0.145, 0.15),
-         (0.09, -0.03, 0.125, 0.135), (0.15, -0.07, 0.1, 0.11), (0.2, -0.1, 0.08, 0.085), (0.23, -0.11, 0.06, 0.06)]
-TIP = 0.25
-head = Part('Troll_Head')
-NS = 14
-hv, hf = [], []
-def h_uv(p):
-    f = -(p.y - H0.y); return swatch_uv(S_HEAD, min(1, max(0, (f + 0.16) / (TIP + 0.16))), min(1, max(0, (p.z - (H0.z - 0.26)) / 0.45)))
-hv.append(H0 + V(0, 0.18, 0.03))
-for f, z, rx, rz in RINGS:
-    for k in range(NS):
-        a = 2 * math.pi * k / NS
-        zz = math.sin(a) * rz * (0.85 if math.sin(a) < 0 else 1.0)
-        hv.append(H0 + V(math.cos(a) * rx, -f, z + zz))
-hv.append(H0 + V(0, -TIP, -0.11)); tip = len(hv) - 1
-rid = lambda i, k: 1 + i * NS + k % NS
-for k in range(NS):
-    hf.append((0, rid(0, k + 1), rid(0, k)))
-    for i in range(len(RINGS) - 1): hf.append((rid(i, k), rid(i, k + 1), rid(i + 1, k + 1), rid(i + 1, k)))
-    hf.append((rid(len(RINGS) - 1, k), rid(len(RINGS) - 1, k + 1), tip))
-head.add(hv, hf, [[h_uv(hv[x]) for x in f] for f in hf], HB)
-# The neck: a thick column down into the shoulders, so the head never floats when it tips.
-tube(head, S_SKIN, [tuple(NECK + V(0, 0.04, -0.12)), tuple(NECK + V(0, 0.02, 0.0)), tuple(H0 + V(0, 0.04, -0.06))], [0.12, 0.1, 0.1], {'head': 1.0}, sides=10)
-head.build(smooth=True)
-
-face = Part('Troll_Face')
-def hp(x, f, z): return tuple(H0 + V(x, -f, z))
-# The nose: long and hooked, out from between the brows and down over the mouth like a beak.
-tube(face, S_NOSE, [hp(0, 0.13, 0.04), hp(0, 0.22, 0.0), hp(0, 0.3, -0.06), hp(0, 0.33, -0.11), hp(0, 0.31, -0.15)],
-     [0.042, 0.045, 0.038, 0.028, 0.0], HB, sides=8, flat=0.8)
-for s in (1, -1): ball(face, S_NOSE, hp(s * 0.03, 0.29, -0.1), (0.028, 0.03, 0.026), HB, rings=4, sides=6)  # (nostril wings)
-# A heavy brow ridge in a scowl, the inner ends lower; small fierce eyes deep under it.
-for s in (1, -1):
-    tube(face, S_SKIN, [hp(s * 0.02, 0.15, 0.05), hp(s * 0.08, 0.14, 0.085), hp(s * 0.14, 0.09, 0.09)], [0.03, 0.036, 0.02], HB, sides=6)
-    ball(face, S_EYE, hp(s * 0.07, 0.125, 0.04), (0.03, 0.02, 0.022), HB, rings=4, sides=8, front=(s * 0.4, -1, 0))
-# The jaw: jutting forward under the nose, the lower lip thrust up over the tusks' roots; a dark mouth between.
-tube(face, S_SKIN, [hp(0, 0.02, -0.12), hp(0, 0.14, -0.17), hp(0, 0.25, -0.18), hp(0, 0.29, -0.17)], [0.11, 0.095, 0.07, 0.0], HB, sides=10, flat=0.8)
-ball(face, S_GUM, hp(0, 0.22, -0.145), (0.07, 0.05, 0.02), HB, rings=3, sides=8)
-# The tusks: great ivory hooks up from the corners of the jaw, curving out and up past the nose.
-for s in (1, -1):
-    tube(face, S_TUSK, [hp(s * 0.07, 0.21, -0.17), hp(s * 0.1, 0.26, -0.12), hp(s * 0.14, 0.27, -0.04), hp(s * 0.16, 0.24, 0.03)],
-         [0.03, 0.026, 0.018, 0.0], HB, sides=7)
-# A few teeth along the lower lip.
-for k in range(4):
-    x = (k - 1.5) * 0.025
-    tube(face, S_TUSK, [hp(x, 0.255, -0.165), hp(x, 0.26, -0.14)], [0.01, 0.0], HB, sides=4)
-face.build()
-
-# Ears: long and pointed, swept up and out from the sides of the head like horns; thick, the inside darker.
-ears = Part('Troll_Ears_L')
-ER = H0 + V(0.12, 0.03, 0.02)
-blade_geo(ears, S_SKIN, tuple(ER), V(0.75, 0.25, 0.7), V(0, -0.6, 0.6), 0.42, 0.15, t=0.05, bones=HB, bend=V(0.04, 0.04, 0.06),
-          profile=(1.0, 1.0, 0.75, 0.42, 0.0))
-blade_geo(ears, S_EARIN, tuple(ER + V(0.01, -0.02, 0.01)), V(0.75, 0.22, 0.7), V(0, -0.6, 0.6), 0.32, 0.08, t=0.03, bones=HB, bend=V(0.04, 0.02, 0.06),
-          profile=(1.0, 1.0, 0.7, 0.35, 0.0))
-ears.build(); ears.build(mirror=True)
-
-# The mohawk: a tall crest of thick locks along the middle of the skull, brow to nape, swept up and back.
-hair = Part('Troll_Mohawk')
-for k in range(9):
-    t = k / 8
-    f = 0.11 - 0.27 * t
-    z = 0.1 + 0.08 * math.sin(math.pi * min(1, t * 1.25)) - 0.08 * t
-    L = 0.26 + 0.2 * math.sin(math.pi * min(1, t * 1.15)) + 0.02 * ((k * 5) % 3)
-    D = V(0, 0.2 + 0.9 * t, 1.0 - 0.45 * t)
-    blade_geo(hair, S_HAIR, hp(0, f, z + 0.03), D, V(0, 1, 0), L, 0.14, t=0.07, bones=HB, bend=V(0, 0.12 + 0.1 * t, -0.03),
-              profile=(0.9, 1.0, 0.9, 0.6, 0.0))
-    for s in (1, -1):  # (flanking locks, so it's thick from the front)
-        blade_geo(hair, S_HAIR, hp(s * 0.03, f, z), D + V(s * 0.25, 0, 0), V(0, 1, 0), L * 0.8, 0.1, t=0.05, bones=HB, bend=V(s * 0.03, 0.12, -0.03),
-                  profile=(0.9, 1.0, 0.85, 0.5, 0.0))
-hair.build()
+H0 = NECK + V(0, 0.0, 0.2)  # (the head's centre, as trollhead.py's)
+# The head, face, ears and mohawk: the troll's own head (scripts/blender/trollhead.py, shared with the playable trolls).
+K.rig = rig
+trollhead.build(NECK, dict(head=S_HEAD, nose=S_NOSE, skin=S_SKIN, eye=S_EYE, gum=S_GUM, tusk=S_TUSK, earin=S_EARIN, hair=S_HAIR), material=mat)
 
 # A necklace of bone beads and big fangs, slung low on the chest.
 neck = Part('Troll_Necklace')

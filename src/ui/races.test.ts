@@ -17,5 +17,6 @@ describe('races', () => {
     expect(RACES_FOR.mage).not.toContain('dwarf');
     expect(RACES_FOR.archer).toContain('orc');
     expect(RACES_FOR.mage).not.toContain('orc');
+    expect(RACES_FOR.mage).toContain('troll');
   });
 });
