@@ -9,7 +9,7 @@
 #   - a big round head sunk into the shoulders (no neck), a pale round face ringed dark;
 #   - two big glowing yellow eyes close together, looking straight ahead, under shaggy white brows that sweep up and
 #     out into ear tufts;
-#   - a big blue-green hooked beak between the eyes, white whiskers hanging down beside it;
+#   - a big blue-green hooked beak between the eyes (no whiskers: Steve, 2026-12-15, they read as a moustache);
 #   - barred plumage, dark bands across grey-violet feathers; feathered legs, dark talons held forward;
 #   - long wings raised high, rows of thick barred feathers; long pale streamers hanging under the tail.
 #
@@ -269,13 +269,6 @@ for e, n_, _ in EYES:
         L = 0.24 + 0.045 * k
         lay(*h, V(0.75 * X, 0.45 + 0.12 * k, 0.6 + 0.08 * k), L, 0.09, 0.32 + 0.04 * k, kind=K_WHITE, curl=0.05,
             thick=0.028)
-# the whiskers: white bristle-plumes from beside the beak, hanging down and out over the breast
-for X in (1, -1):
-    for k in range(6):
-        h = surface(FACE + V(0.07 * X + 0.03 * X * k, 0, -0.05 - 0.025 * k), V(0.4 * X, -1, -0.2))
-        if not h: continue
-        lay(*h, V(0.3 * X + 0.08 * X * k, -0.3, -1), 0.3 + 0.04 * k, 0.075, 0.25, kind=K_WHITE, curl=-0.06)
-
 # --- the beak: a big hooked bill between and below the eyes, its root sunk into the face, the culmen curving down
 #     into a sharp hook; the lower bill on the jaw, tucked under it
 def grow_bill(bs, k=1.3):
@@ -367,7 +360,7 @@ if STAGE == 'body':
 # ---------------------------------------------------------------- painting
 PALETTES = {
     # The owl (Teldrassil's strigids): grey-violet plumage barred near black, a pale grey face ringed dark, white brows
-    # and whiskers, a blue-green beak, pale streamers.
+    #, a blue-green beak, pale streamers.
     'owl': dict(body=rgb(100, 94, 122), body_d=rgb(22, 18, 32), body_l=rgb(196, 190, 214), belly=rgb(160, 154, 176),
                 face=rgb(236, 236, 244), rim=rgb(40, 34, 52), white=rgb(244, 244, 250), white_d=rgb(150, 150, 170),
                 wing=rgb(98, 90, 120), wing_d=rgb(20, 16, 30), wing_l=rgb(196, 190, 212), prim=rgb(54, 46, 68),
@@ -431,7 +424,7 @@ def paint(maps, PAL):
         sk = mx(sk, PAL['rim'], (1 - ss(ER * 1.0, ER * 1.22, dd)) * 0.85)
     col = np.where((reg == R_SKIN)[..., None], sk, col)
     # -- feathers: dark at the root, the colour down the vane barred across, a lit edge; primaries darker; the white
-    #    brows and whiskers grey only at the root; the streamers pale and barely barred
+    #    brows grey only at the root; the streamers pale and barely barred
     round_ = np.abs(((t + 0.5) % 1.0) - 0.5) * 2
     edge_d = np.abs(round_ - 0.5) * 2
     top = round_ < 0.5
