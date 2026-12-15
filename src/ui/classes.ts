@@ -38,7 +38,7 @@ export const CLASS_UI: Record<ClassId, ClassUi> = {
   mage: { trainer: { piece: 't_sanctum', name: "Wizard's Sanctum" }, blurb: 'Cloth · Intellect · spells', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Fingers of Frost!', daze: 'Chilled', spell: 0x9ae4ff },
   rogue: { trainer: { piece: 't_tavern_', name: 'tavern' }, blurb: 'Leather · Agility · blades', bar: 'energy', weapons: ['main', 'off'],
     uses: { shield: ['main'], two: [], dual: ['main', 'off'] }, proc: 'Riposte!', daze: 'Dazed' },
-  priest: { trainer: { piece: 't_church_', name: 'church' }, blurb: 'Cloth · Intellect · holy and shadow', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Inner Focus!', daze: 'Mind Flay', spell: 0xfff0b0 },
+  priest: { trainer: { piece: 't_church_', name: 'church' }, blurb: 'Cloth · Intellect · holy and shadow', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Surge of Light!', daze: 'Slowed', spell: 0xfff0b0 },
   warlock: { trainer: { piece: 't_crypt', name: 'Shadowed Hall' }, blurb: 'Cloth · Intellect · curses and a demon', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Shadow Trance!', daze: 'Cowering', spell: 0xb070ff },
   paladin: { trainer: { piece: 't_church_', name: 'church' }, blurb: 'Plate · Strength · holy might', bar: 'mana', weapons: ['main', 'shield', 'two'],
     uses: { shield: ['main', 'shield'], two: ['two'], dual: ['main'] }, proc: 'Reckoning!', daze: 'Stunned' },

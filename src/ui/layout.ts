@@ -15,6 +15,21 @@ export const ARCHER_GLYPH: Partial<Record<AbilityId, [string, string]>> = {
   // The Rogue's: steel, poison green, blood red, gold
   cheapshot: ['#f0c86a', '#3a2a08'], sinister: ['#d8d8e8', '#20222e'], bladeflurry: ['#e0e070', '#2e2e08'], garrote: ['#d83a3a', '#3a0606'],
   expose: ['#c88a4a', '#2e1806'], riposte: ['#f0e0a0', '#2e2810'], fanofknives: ['#9ad8c0', '#0a2a22'], eviscerate: ['#ff4a4a', '#3a0808'],
+  // The Priest's: holy gold and shadow violet
+  mindblast: ['#b070ff', '#200a40'], mindflay: ['#8a5ad8', '#1a0a34'], holynova: ['#ffe070', '#3a2a06'], swpain: ['#9a4ae0', '#1a0630'],
+  weaving: ['#7a3ac8', '#160628'], pwshield: ['#fff0a0', '#3a3010'], psychicscream: ['#d08aff', '#2a0a44'], smite: ['#ffe890', '#3a2c08'], holyfire: ['#ffa040', '#4a1a04'],
+  // The Warlock's: fel green, shadow and hellfire
+  shadowbolt: ['#a060ff', '#1e0838'], deathcoil: ['#70d040', '#122a06'], rainoffire: ['#ff7a2a', '#481004'], corruption: ['#8ad040', '#1a2a06'],
+  shadowvuln: ['#c050ff', '#280640'], demon: ['#e05a3a', '#3a0a06'], howl: ['#b08ad8', '#1e1030'], shadowburn: ['#d050ff', '#2a0040'], drainsoul: ['#9a7aff', '#140a3a'],
+  // The Shaman's: storm, frost, flame and earth
+  lightningbolt: ['#7ab0ff', '#0a1a48'], frostshock: ['#8ae4ff', '#06284a'], chainlightning: ['#a0c8ff', '#0e1e48'], flameshock: ['#ff6a1a', '#3a0a02'],
+  stormstrike: ['#90b8ff', '#0a1a3a'], searing: ['#ff9a3a', '#3a1404'], earthbind: ['#c8a060', '#2e1e08'], earthshock: ['#b08a50', '#2a1a06'], elemastery: ['#60a0ff', '#081c48'],
+  // The Paladin's: holy gold and white
+  judgement: ['#ffe080', '#3a2a06'], hammerjustice: ['#f0d070', '#382806'], sealcommand: ['#ffd060', '#3a2404'], consecration: ['#fff0a0', '#3a3008'],
+  crusader: ['#f0c060', '#362204'], reckoning: ['#e8e0c0', '#2e2810'], holywrath: ['#fff4b0', '#3a3410'], hammerwrath: ['#ffc040', '#3a1e04'],
+  // The Druid's: claws and the wild, Faerie Fire's violet
+  claw: ['#e0a060', '#3a1a06'], pounce: ['#d8b070', '#2e2008'], swipe: ['#e08a40', '#3a1404'], rake: ['#e0402a', '#3a0806'],
+  faeriefire: ['#e070ff', '#300840'], shred: ['#f0b060', '#3a1e04'], roar: ['#c0a070', '#2a1e0a'], bite: ['#ff5a3a', '#3a0a06'],
 };
 /** The buttons' icons: game-icons.net (credited), except Charge's two chevrons, which Steve chose. */
 /** Icons painted in Blender from the game's own weapon models (`scripts/blender/ability_icons.py`): one

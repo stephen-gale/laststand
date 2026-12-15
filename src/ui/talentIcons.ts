@@ -1,5 +1,7 @@
 // Talent icons: a game-icons.net glyph (credited) on a painted gradient with a bevelled frame.
 import { GAME_ICONS, iconPath } from './gameIcons';
+import { CLASS_TALENTS } from '../engine/talents';
+import { BASE_OF, CLASSES } from '../engine/loot';
 
 const GLYPH: Record<string, string> = {
   might: '<path d="M19 2l3 0 0 3-9.5 9.5 1.5 1.5-1.5 1.5-1.8-1.8L6 20l-2 2-2-2 2-2 4.3-4.7-1.8-1.8L8 10l1.5 1.5z"/>',
@@ -48,6 +50,9 @@ const FOR: Record<string, string> = {
   malice: 'crit', lightningReflexes: 'fury', deflection: 'bulwark', relentless: 'focus', impBladeFlurry: 'cleave', impCheapShot: 'ram', lethality: 'impale',
   kidneyShot: 'shock', impRiposte: 'execute', aggression: 'bfury', recuperate: 'fervour', initiative: 'ram', murder: 'execute', endurance: 'bulwark', adrenaline: 'sweep',
 };
+
+// The newer classes' trees are their twin's slot for slot: each talent tinted as the one in its place.
+for (const c of CLASSES) CLASS_TALENTS[c].forEach((t, i) => { FOR[t.id] ??= FOR[CLASS_TALENTS[BASE_OF[c]][i]?.id] ?? 'crit'; });
 
 /** A square icon, `size` px. */
 export function talentIcon(talent: string, size = 56): string {

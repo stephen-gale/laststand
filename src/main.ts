@@ -60,6 +60,12 @@ const zoomLevel = () => { const z = Number(localStorage.getItem(ZOOM_KEY)); retu
 const CLS = loadProfile().cls;
 /** Its moves, and its big button's: Charge, the Archer's Concussive Shot or the Mage's Frostbolt (on the same big button). */
 const MY_IDS: readonly AbilityId[] = CLASS_ABILITIES[CLS], BIG: AbilityId = bigOf(CLS);
+// (the newer classes' buttons are made here, not in index.html: their arc in the cluster, their two pop-ups under the hero)
+for (const id of MY_IDS) if (id !== BIG && !document.getElementById(`b-${id}`)) {
+  const b = document.createElement('button'), pop = popsOf(CLS).includes(id);
+  b.id = `b-${id}`; b.className = `btn ab${pop ? ' pop hidden' : ''}`; b.innerHTML = '<b class="cd"></b>';
+  if (pop) $('procs').append(b); else $('b-style').before(b);
+}
 const abilityBtn = Object.fromEntries(MY_IDS.map(id => [id, $(id === BIG ? 'b-charge' : `b-${id}`)])) as Record<AbilityId, HTMLElement>;
 // (the other class's buttons stay hidden)
 for (const el of document.querySelectorAll<HTMLElement>('#buttons .ab, #procs .ab')) if (!Object.values(abilityBtn).includes(el)) el.classList.add('hidden', 'other');
@@ -96,6 +102,7 @@ const RING: Partial<Record<AbilityId, string>> = {
   fireblast: '#ff8a2a', frostbolt: '#7ad0ff', missiles: '#c890ff', ignite: '#ff5a1a', nova: '#a8ecff', icelance: '#9ae4ff', pyroblast: '#ff4a2a', // (the Mage's)
   cheapshot: '#f0c86a', sinister: '#e8e8f0', bladeflurry: '#e0e070', garrote: '#e0302a', fanofknives: '#9ad8c0', riposte: '#f0e0a0', eviscerate: '#ff4a4a', // (the Rogue's)
 };
+for (const [id, [c]] of Object.entries(ARCHER_GLYPH) as [AbilityId, [string, string]][]) RING[id] ??= c; // (the newer classes': their glyph's colour)
 const pressedUntil: Partial<Record<AbilityId, number>> = {};
 function dressButtons(weapon: Weapon = 'sword') {
   for (const id of MY_IDS) {

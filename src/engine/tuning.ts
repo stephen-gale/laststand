@@ -223,7 +223,7 @@ export const ABILITIES = {
   weaving: { name: 'Shadow Weaving', level: 8, rage: 0 }, // a passive, as Hunter's Mark: Mind Blast's target takes more
   pwshield: { name: 'Power Word: Shield', level: 10, rage: 0, share: 0.1 }, // a passive (in Tame Beast's place): a shield of `share` of her max health whenever a fight starts, kept till broken
   psychicscream: { name: 'Psychic Scream', level: 14, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round her (as Frost Nova)
-  smite: { name: 'Smite', level: 12, rage: 5 }, // as Rapid Fire: after a crit (Inner Focus)
+  smite: { name: 'Smite', level: 12, rage: 5 }, // as Rapid Fire: after a crit (Surge of Light)
   holyfire: { name: 'Holy Fire', level: 18, rage: 15 }, // as Kill Shot
   // The Warlock's.
   deathcoil: { name: 'Death Coil', level: 1, rage: -15 }, // as Concussive Shot: his target cowers (slowed)

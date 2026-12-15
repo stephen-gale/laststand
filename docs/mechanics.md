@@ -837,6 +837,79 @@ bow); her hood is her helm. She learns her talents at the **tavern** in the city
 | Fan of Knives | 14 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Eviscerate | 18 | 15 | As Execute: only on a target under 20% health, 3 units |
 
+## Priest
+The fifth class (Change character → New character → Priest), the **Mage's sister in kind: the Hunter's twin move for
+move** under Classic WoW's priest spells (`TWIN` in `src/engine/tuning.ts`), holy gold and shadow violet. **Cloth**,
+a **wand or staff** (Shoot as the Mage's, gold), **Intellect**, a blue **Mana** bar filled by fighting (never draining);
+the off-hand orb from 16. Drawn as the Mage's figure for now. Races: Human, Dwarf, Nightwood Elf, Deathless (and the
+Troll once there is one). She learns her talents at the **church** in the city (every city has one).
+
+| Ability | Level | Mana | Effect |
+|---|---|---|---|
+| Mind Flay | 1 | +15 | Her big button, as Concussive Shot: gives Mana, 0.3 units, and its target **slowed** to 55% for 4 s. 5 s cooldown |
+| Mind Blast | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. On the GCD |
+| Holy Nova | 4 | 20 | As Multi-Shot: light at her target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
+| Shadow Word: Pain | 6 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Shadow Weaving | 8 | 0 | A passive, as Hunter's Mark: every Mind Blast leaves its target taking 15% more from everything for 20 s |
+| Power Word: Shield | 10 | 0 | A passive, in Tame Beast's place: a golden shield worth **10% of her max health**, full again whenever nothing is fighting her, kept till blows break it (it takes them before her health). No timer |
+| Smite | 12 | 5 | As Rapid Fire (WoW's Surge of Light): ready once she crits, 1.6 units |
+| Psychic Scream | 14 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
+| Holy Fire | 18 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
+
+## Classes being built
+Steve approved (2026-12-15) four more, built one after another; each is in the code but **not on the New character
+screen** until it's done (`OPEN_CLASSES` in `src/engine/loot.ts`). The Warlock and Shaman are Hunter twins (as the
+Priest), the Paladin and Druid Warrior twins (as the Rogue).
+
+- **Warlock**: cloth, wand or staff, Intellect, Mana; a **demon** in the Hunter's pet's place (Imp: firebolts from
+  range; Voidwalker: the tank); Human or Deathless (Orc and Gnome later); the **Shadowed Hall** trains him.
+- **Paladin**: plate, one-handed mace or sword and shield, or a two-hander (no dual wield), Strength, Mana; **Hammer of
+  Justice is thrown** (Charge's numbers and stun, the hammer flies to the target at 24 m/s and he stays put: Steve,
+  "paladins don't rush around"); Human or Dwarf; the **church** trains him.
+- **Druid**: leather, maces, daggers and staves, Agility; no shield: **Bear Form** in the weapon-and-shield style's
+  place (Rage), **Cat Form** in two-handed's (Energy, from 10); Nightwood Elf (and the cattle-folk later); the
+  **Moonwell Grove** trains her.
+- **Shaman**: **mail** (80% of plate: Ringmail, Chainmail, Scalemail, Banded, Wyrmscale, Stormcaller's), staff,
+  Intellect, Mana; **Searing Totem** in the pet's place, **Earthbind Totem** as Frost Trap; Orc, Troll and the
+  cattle-folk only, so he waits for one of them; the **Earthen Lodge** trains him.
+
+| Ability | Level | Mana | Effect |
+|---|---|---|---|
+| Death Coil | 1 | +15 | Warlock, as Concussive Shot: his target cowers (slowed) |
+| Shadow Bolt | 2 | 15 | Warlock, as Arcane Shot |
+| Rain of Fire | 4 | 20 | Warlock, as Multi-Shot |
+| Corruption | 6 | 10 | Warlock, as Poison Sting |
+| Shadow Vulnerability | 8 | 0 | Warlock, a passive, as Hunter's Mark (Shadow Bolt's target) |
+| Summon Demon | 10 | 0 | Warlock, as Tame Beast: his demon |
+| Shadowburn | 12 | 5 | Warlock, as Rapid Fire (Shadow Trance) |
+| Howl of Terror | 14 | 15 | Warlock, as Frost Trap, sprung at once round him |
+| Drain Soul | 18 | 15 | Warlock, as Kill Shot |
+| Hammer of Justice | 1 | +15 | Paladin, as Charge, **thrown**: the stun lands where the hammer strikes, he doesn't move |
+| Judgement | 2 | 15 | Paladin, as Heroic Strike |
+| Seal of Command | 4 | 20 | Paladin, as Cleave |
+| Consecration | 6 | 10 | Paladin, as Rend: holy ground under his target |
+| Judgement of the Crusader | 8 | 0 | Paladin, a passive, as Sunder Armour (Judgement's target) |
+| Reckoning | 12 | 5 | Paladin, as Overpower |
+| Holy Wrath | 14 | 20 | Paladin, as Thunder Clap |
+| Hammer of Wrath | 18 | 15 | Paladin, as Execute |
+| Frost Shock | 1 | +15 | Shaman, as Concussive Shot |
+| Lightning Bolt | 2 | 15 | Shaman, as Arcane Shot |
+| Chain Lightning | 4 | 20 | Shaman, as Multi-Shot |
+| Flame Shock | 6 | 10 | Shaman, as Poison Sting |
+| Stormstrike | 8 | 0 | Shaman, a passive, as Hunter's Mark (Lightning Bolt's target) |
+| Searing Totem | 10 | 0 | Shaman, as Tame Beast: a totem throwing fire |
+| Earth Shock | 12 | 5 | Shaman, as Rapid Fire |
+| Earthbind Totem | 14 | 15 | Shaman, as Frost Trap, set at his feet |
+| Elemental Mastery | 18 | 15 | Shaman, as Kill Shot |
+| Pounce | 1 | +15 | Druid, as Charge |
+| Claw | 2 | 15 | Druid, as Heroic Strike |
+| Swipe | 4 | 20 | Druid, as Cleave |
+| Rake | 6 | 10 | Druid, as Rend |
+| Faerie Fire | 8 | 0 | Druid, a passive, as Sunder Armour (Claw's target) |
+| Shred | 12 | 5 | Druid, as Overpower |
+| Demoralizing Roar | 14 | 20 | Druid, as Thunder Clap |
+| Ferocious Bite | 18 | 15 | Druid, as Execute |
+
 ## Fighting styles and weapon types
 Three styles, by the weapons worn, and four weapon types. **Pick one on the Character screen** (home, or pause mid-run):
 the weapon slots under the doll run Main hand, Shield, Off hand, Two-hand, with **Equip** under the shield (weapon and
@@ -967,6 +1040,31 @@ Trap). Toughness, Fleet Foot and Blood Craze are the same talents in all three.
 
 - **Ice Shards** needs all 5 ranks of Critical Mass, **Piercing Ice** all 5 of Improved Frostbolt. **Shatter:**
   everything within 3.5 m of Ice Lance's target. **Frostbite** doesn't freeze a boss.
+
+**The Priest's tree** is the Hunter's slot for slot (so the Mage's too), with the same effects, under Classic WoW's
+priest talents' names (Holy Nova, Mind Flay, Smite and Psychic Scream for Multi-Shot, Concussive Shot, Rapid Fire and
+Frost Trap).
+
+| Talent | Row | Effect per rank | Max | The Hunter's twin |
+|---|---|---|---|---|
+| Holy Specialization | 1 | +2% chance to crit | 5 | Lethal Shots |
+| Divine Fury | 2 | +4% attack speed | 5 | Swift Shots |
+| Martyrdom | 2 | +2% chance to dodge | 5 | Evasion |
+| Mental Agility | 2 | Spells cost 1 less Mana | 3 | Focused Aim |
+| Improved Holy Nova | 3 | Holy Nova hits one more enemy | 3 | Improved Multi-Shot |
+| Silent Resolve | 3 | Mind Flay cooldown 8% shorter | 5 | Improved Concussive Shot |
+| Shadow Power | 4 | Crits deal +20% more | 5 | Mortal Shots |
+| Improved Psychic Scream | 4 | Psychic Scream stuns what it catches for 0.5 s | 3 | Entrapment |
+| Searing Light | 4 | Smite deals +15% more | 3 | Improved Rapid Fire |
+| Force of Will | 5 | +5% damage while at half Mana or more | 3 | Hunter's Fury |
+| Inspiration | 5 | Psychic Scream heals 5% of max health | 3 | Frost Ward |
+| Improved Mind Flay | 5 | Mind Flay deals +12% more | 5 | Concussive Force |
+| Darkness | 6 | +4% damage | 5 | Marksman |
+| Improved Fortitude | 6 | +10 max health, +1% chance to dodge | 5 | Survivalist |
+| Holy Reach | 6 | Smite bursts on everything near the target, +10% damage | 3 | Barrage |
+
+- **Shadow Power** needs all 5 ranks of Holy Specialization, **Improved Mind Flay** all 5 of Silent Resolve. **Holy
+  Reach:** everything within 3.5 m of Smite's target. **Improved Psychic Scream** doesn't stun a boss.
 
 **The Rogue's tree** is the Warrior's slot for slot, with the same effects, under Classic WoW's rogue talents' names
 (Energy for rage, dodging for blocking; Blade Flurry, Cheap Shot, Riposte and Fan of Knives for Cleave, Charge,
