@@ -8,8 +8,7 @@ dark painted backdrop glowing in that colour, then run through a Kuwahara filter
 <weapons dir> holds the game's weapon props decompressed for Blender (the game's are meshopt-compressed):
     for f in aw_sword_1h aw_axe_1h fw_hammer_a fw_spear aw_sword_2h aw_axe_2h fw_hammer_b fw_halberd; do
       npx @gltf-transform/cli copy public/models/props/$f.glb <weapons dir>/$f.glb; done
-Writes <out dir>/<move>_<weapon>.png at 512 px; scripts/make-ability-icons.py --painted <out dir> saves them as the
-game's 128 px webp."""
+Writes <out dir>/<move>_<weapon>.png at 512 px and the game's 128 px webp beside it; copy the webp into public/abilities/."""
 import bpy, bmesh, math, os, sys
 from mathutils import Vector, Matrix
 
@@ -353,4 +352,6 @@ for mid, (hot, dark, rim, build) in MOVES.items():
         backdrop(rgb(hot), rgb(dark)); lights(rgb(rim)); build(w)
         sc.render.filepath = os.path.join(OUT, name + '.png')
         bpy.ops.render.render(write_still=True)
+        from PIL import Image
+        Image.open(sc.render.filepath).convert('RGB').resize((128, 128), Image.LANCZOS).save(os.path.join(OUT, name + '.webp'), quality=90)
         print('wrote', name)

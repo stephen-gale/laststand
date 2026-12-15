@@ -22,7 +22,7 @@ export const ARCHER_GLYPH: Partial<Record<AbilityId, [string, string]>> = {
   expose: ['#c88a4a', '#2e1806'], riposte: ['#f0e0a0', '#2e2810'], fanofknives: ['#9ad8c0', '#0a2a22'], eviscerate: ['#ff4a4a', '#3a0808'],
 };
 /** The buttons' icons: game-icons.net (credited), except Charge's two chevrons, which Steve chose. */
-/** Icons rendered from the game's own low-poly models (`tools/icons.ts`, saved by `scripts/make-ability-icons.py`): one
+/** Icons painted in Blender from the game's own weapon models (`scripts/blender/ability_icons.py`): one
  *  per weapon type (your main hand's type decides). */
 /** (Icons are drawn for the Knight's weapons.) */
 const ICON_WEAPONS: Weapon[] = ['sword', 'axe', 'mace', 'spear'];
