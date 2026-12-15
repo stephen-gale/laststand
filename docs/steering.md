@@ -957,7 +957,7 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   a separate jaw, eye balls cast onto the skin, butterfly wings as thick fans (par a = radius, b = angle) painted with the
   pattern in numpy. Four palettes on one layout: faerie (darter), faerie-weaver (the spellweaver's TINT), variant-a (nether),
   variant-b (deviate). Sources, renders and the brief on the models branch under mobs/faerie.
-- Types `faerie` (Glimmerwing Darter, Bite) and `faerieweaver` (Glimmerwing Spellweaver, Cast clip, moonfire shot), both PASSIVE until hit (Steve 2026-12-15). HEIGHT 1.25
+- Type `faerie` (Glimmerwing Darter, Bite) only (Steve 2026-12-15: one form, the lighter; the Spellweaver TINT and type removed, the Cast clip and faerie-weaver palette kept in the script), PASSIVE until hit (Steve 2026-12-15). HEIGHT 1.25
   and 1.6 (Steve 2026-12-15: smaller, more delicate wings, 0.0045 thick), both including the hover gap (LIFT 0.55 in every clip).
 
 ## Thunder lizards (2026-12-14)
