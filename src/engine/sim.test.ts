@@ -1663,6 +1663,35 @@ describe('the Priest', () => {
   });
 });
 
+describe('the Paladin', () => {
+  const mace = (id: number, level: number, kind: 'one' | 'two' = 'one'): Item => ({ id, kind, name: 'm', level, weapon: 'mace', damage: ratingFor(level), suffixes: [], stats: {} });
+  const paladin = (level: number, ...placed: [EnemyType, number, number][]) => {
+    const s = at(level, ...placed); s.cls = 'paladin';
+    s.kit = kitOf({ main: mace(9, level), shield: { id: 8, kind: 'shield', name: 's', level, armour: 10, suffixes: [], stats: {} } }, 'paladin'); setStyle(s, 'shield'); return s;
+  };
+  it('Hammer of Justice is thrown: he stays put, it flies, stuns where it lands and gives Mana', () => {
+    const s = paladin(2, ['brute', 0, -9]); s.enemies[0].hp = 99999; s.player.rage = 0;
+    const r = run(s, secs(1), press('hammerjustice'));
+    expect(r.events.some(e => e.type === 'ability' && e.id === 'hammerjustice')).toBe(true);
+    expect(r.events.some(e => e.type === 'shot' && e.mine && e.kind === 'hammer')).toBe(true);
+    expect(Math.hypot(r.s.player.pos.x - s.player.pos.x, r.s.player.pos.z - s.player.pos.z)).toBeLessThan(0.5);
+    expect(r.events.some(e => e.type === 'hit' && e.kind === 'charge')).toBe(true);
+    expect(r.s.player.rage).toBeGreaterThan(0);
+    expect(run(paladin(2, ['brute', 0, -1.5]), secs(1), press('hammerjustice')).events.some(e => e.type === 'ability' && e.id === 'hammerjustice')).toBe(true); // (close up too)
+  });
+  it('the Warrior\'s numbers move for move; plate, maces and swords, a shield or a two-hander, never two weapons', () => {
+    const dealt = (cls: 'knight' | 'paladin', id: AbilityId) => {
+      const t = sure(paladin(18, ['brute', 0, -1.6])); t.cls = cls; t.kit = kitOf({ main: mace(9, 18) }, cls); setStyle(t, 'shield');
+      t.player.rage = 100; t.enemies[0].maxHp = 99999; t.enemies[0].hp = 99999; t.enemies[0].state = 'stunned'; t.enemies[0].t = 99; t.fx = { ...t.fx, crit: -1 };
+      return run(t, secs(0.6), press(id)).events.filter(e => e.type === 'hit').reduce((a, e) => a + (e as { damage: number }).damage, 0);
+    };
+    for (const [m, w] of [['judgement', 'heroic'], ['sealcommand', 'cleave']] as const) expect(dealt('paladin', m), m).toBe(dealt('knight', w));
+    expect(usable('paladin', { id: 1, kind: 'head', name: 'h', level: 1, suffixes: [], stats: {} })).toBe(true);
+    expect(stylesOf(kitOf({ main: mace(1, 20), off: mace(2, 20) }, 'paladin'), 20)).not.toContain('dual');
+    expect(CLASS_TALENTS.paladin.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}${JSON.stringify(x.fx)}`)).toEqual(TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}${JSON.stringify(x.fx)}`));
+  });
+});
+
 describe('the Rogue', () => {
   const blade = (id: number, level: number, weapon: 'sword' | 'mace' | 'dagger' = 'sword'): Item => ({ id, kind: 'one', name: 'b', level, weapon, damage: ratingFor(level), suffixes: [], stats: {} });
   /** A Rogue (or, for comparing, a Warrior) of `level` in the arena, a sword of her level in hand. */

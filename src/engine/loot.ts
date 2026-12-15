@@ -44,7 +44,7 @@ export const RANGED_TYPES: WeaponType[] = ['bow', 'crossbow', 'staff', 'wand'];
 export type ClassId = 'knight' | 'archer' | 'mage' | 'rogue' | 'priest' | 'warlock' | 'paladin' | 'shaman' | 'druid';
 export const CLASSES: ClassId[] = ['knight', 'archer', 'mage', 'rogue', 'priest', 'warlock', 'paladin', 'shaman', 'druid'];
 /** The classes a new character can be: the rest are being built (and the Shaman waits for an orc or troll to be). */
-export const OPEN_CLASSES: ClassId[] = ['knight', 'archer', 'mage', 'rogue', 'priest'];
+export const OPEN_CLASSES: ClassId[] = ['knight', 'archer', 'mage', 'rogue', 'priest', 'paladin'];
 /** The names shown (Steve, 2026-12-15: WoW's Warrior and Hunter); the ids stay knight and archer, so saves carry on. */
 export const CLASS_NAMES: Record<ClassId, string> = { knight: 'Warrior', archer: 'Hunter', mage: 'Mage', rogue: 'Rogue', priest: 'Priest', warlock: 'Warlock', paladin: 'Paladin', shaman: 'Shaman', druid: 'Druid' };
 /** The machinery each class runs on: the Warrior's (melee: the Rogue, Paladin and Druid are his twins move for move) or
