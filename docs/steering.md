@@ -817,9 +817,12 @@
   teal) are written for later. Attack clip Dualwield_Melee_Attack_Slice (both claws), walk Walking_A.
 - Wild plains camps, quests Rusted Cogs + Scrap the Scarecrows, achievements family 'golems'. Their landmark (2026-12-15):
   'farmstead' on the plains (scripts/blender/lm_farmstead.py → lm_farmstead), behind a golem camp; and fields round
-  every golem camp (golemFields in landmarks.ts, FIELD_R 18; lm_field_wheat/furrow/cabbage/pumpkin from the same script).
-  Steve 2026-12-15 ("still feels out of place"): golemFields also puts lm_fence_broken on 40% of the farmland's outer
-  edges and one of FARM_BITS (lm_haybale, lm_haystack, mk_barrel, mk_crate, sack) on 16% of patches over 6 m from the camp.
+  the farmland (Steve 2026-12-15: fields straight up to the centaurs felt odd; "its own chunk"): Cave.farm from
+  farmCountry (world.ts, FARM_R 60 + FARM_FRAY 16 dithered, frays toward Cave.alt too) round the lowland camp with the
+  most lowland camps near it; camps inside re-picked to golem groups of their tier, golem camps outside to others (own
+  rng). farmFields (landmarks.ts) sows plots PLOT×PLOT_Z cells with tracks, thinning outward, none on the rim;
+  lm_fence_broken + FARM_BITS props. Between fields: WILD_FARM scenery, `plains_farm` cover (cover.ts), dusty floor
+  (ui/world.ts). placeMarks keeps the farmstead in it and other landmarks out.
 
 ## Silithids (2026-12-14)
 - **Sandhive Drone** and **Sandhive Reaver** (`scripts/blender/silithid.py <Spider.glb> <out> drone|reaver`): Quaternius's

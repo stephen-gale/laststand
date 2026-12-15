@@ -471,11 +471,15 @@ the band's bottom up to five above it.
     troll idol's head (jungle; trolls) and a tar pit with a great beast's bones sinking in it (dinosaurs); sandstone
     temple ruins (desert; sand trolls) and an oasis under palms (pricklings); a raptor nest under a red overhang (red
     canyons; raptors); a Westfall-style farmstead (plains, 2026-12-15; harvest golems): a timber-framed farmhouse under a
-    red roof, a windmill, a fenced wheat patch, haystacks, a pumpkin cart and an empty scarecrow post. And every harvest
-    golem camp stands in farmland (2026-12-15): a patchwork of 4 m patches of bare, dusty farmland thinly sown (wheat, stubble, sprouts, a few pumpkins) out
-    to about 18 m round it, flat (no collision), the zone's own scenery and ground cover kept off them. Broken fences (two or three posts, a snapped
-    rail, a fallen one) stand along some of the farmland's outer edges, and round bales, square bale stacks, barrels,
-    crates and sacks lie about the patches (flat props, no collision).
+    red roof, a windmill, a fenced wheat patch, haystacks, a pumpkin cart and an empty scarecrow post. And the harvest golems keep to
+    **the farmland** (2026-12-15, Steve: "its own chunk, that gracefully changes to the rest of the zone"): one big stretch
+    of lowland per plains map, about 60 m round (never in the highlands, away from the flight point), the farmstead in
+    it, every golem camp in it and no other camp (a camp there is always the golems'; one outside never). Its fields lie
+    in plots, each one crop (bare dusty soil thinly sown: wheat, stubble, sprouts, a few pumpkins), with grassy tracks
+    between them; the plots thin out toward its edge, and the edge frays cell by cell into the plains (and toward the
+    highlands), so it fades in. Between the fields its own ground: a dry, dusty olive floor, short yellowed grass and
+    stubble, the odd lone oak, hedge bush and haystack. Broken fences along some field edges; round bales, square bale
+    stacks, barrels, crates and sacks about the fields and tracks. All flat, no collision; no other landmark stands in it.
   - The peaks also scatter obsidian spires and basalt columns as scenery, and the cove driftwood, seaweed and crab pots.
   - **Vanilla flavours** (Steve, 2026-12-14): the desert is Silithus (an orange dust haze, golden sand, silithid hive
     spikes and arches in the walls and out on the sand; a hive mound, its arches bowed over it, kept by the Sandhive's silithids, and
