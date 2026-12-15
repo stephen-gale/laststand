@@ -415,7 +415,10 @@
 - Painted through a gradient atlas (u = shade, v = band: body, hackles, claws, teeth, nose, eyes): each palette is a
   texture on the same layout. `wolf-canyon` is the red canyons' light brown **Canyon Wolf** (type `canyonwolf`, TINTS;
   Steve: no ice wolves, so the Husky and the snowfields' packs went; wolves only in Gloomwood and the canyons);
-  `wolf-variant-a` (prairie tan) and `-variant-b` (black) wait on the models branch for a zone that wants them.
+  `wolf-silvermane` (2026-12-15) is the Hinterlands' silver-white **Silvermane Wolf** (type `silvermane`, TINTS), parked
+  in the wild plains' highlands until that zone ships: `farmCountry` in `world.ts` keeps its packs up there (with the
+  owlbeasts), where half the lowland beasts' camps become theirs. `wolf-variant-a` (prairie tan) and `-variant-b` (black) wait on the models branch for a
+  zone that wants them (`-variant-b` would do for the Silvermane Stalker extra).
 - `scripts/blender/render.py` frames quadrupeds' length with `LONG=1`.
 - Brief, census (40 wiki images: one wolf model in many palettes, plus the bigger worg) and sources: `mobs/wolf/` on the
   models branch. The worg is an extra row in mobs.csv.
