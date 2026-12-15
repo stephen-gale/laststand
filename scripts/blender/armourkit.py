@@ -161,10 +161,18 @@ REF = {'head': V(0, 0, 1.241), 'chest': V(0, 0, 0.973), 'spine': V(0, 0, 0.598),
        'upperarm.l': V(0.212, 0, 1.107), 'lowerarm.l': V(0.454, 0.014, 1.107), 'wrist.l': V(0.713, 0, 1.107), 'hand.l': V(0.787, 0, 1.107),
        'upperleg.l': V(0.171, 0, 0.519), 'lowerleg.l': V(0.171, -0.008, 0.292), 'foot.l': V(0.171, 0.019, 0.145), 'toes.l': V(0.171, -0.096, 0.026)}
 BONES = {}
+FIT = {'bend': {}, 'helm': [1.0, 0.0, 0.0]}  # (a race's body: scripts/blender/race.py writes it on the rig, rig['fit'])
 def fit(part):
+    from mathutils import Matrix
+    s, fwd, up = FIT['helm']
     for i, (p, w) in enumerate(zip(part.verts, part.weights)):
         b = max(w, key=w.get)
-        if b in REF and b in BONES: part.verts[i] = p + (BONES[b] - REF[b])
+        if b in REF and b in BONES:
+            d = p - REF[b]
+            if b == 'head': d = d * s + V(0, -fwd, up)  # (the helm sized and set for the race's own head)
+            a = FIT['bend'].get(b, 0.0)
+            if a: d = Matrix.Rotation(math.radians(a), 3, 'X') @ d  # (bent forward with a hunched body)
+            part.verts[i] = BONES[b] + d
 SHOULDER = V(0.3, 0.0, 1.2)       # the top of his left shoulder
 ELBOW, WRIST = V(0.454, 0.01, 1.107), V(0.713, 0, 1.107)
 KNEE, ANKLE = V(0.171, -0.008, 0.292), V(0.171, 0.019, 0.145)
@@ -179,6 +187,8 @@ def make_sets(name, src, out, classes, pal, paint_atlas, build, drop=()):
     for c in classes:
         rig = load(src)
         BONES.clear(); BONES.update({b.name: rig.matrix_world @ b.head_local for b in rig.data.bones})
+        import json
+        FIT.clear(); FIT.update({'bend': {}, 'helm': [1.0, 0.0, 0.0]}, **(json.loads(rig['fit']) if 'fit' in rig else {}))
         img = bpy.data.images.new(f'{name}_{c}', 512, 256)
         K.setup(rig, img, None)
         paint_atlas(pal[c])

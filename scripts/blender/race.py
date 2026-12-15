@@ -9,11 +9,15 @@
 #      elves' long swept ears; the Deathless keep a human face), so the shared head warps them with the face;
 #   3. the shared head (scripts/blender/head.py) with the race's numbers, and the head's swatches repainted (skin, hair,
 #      eyes; glowing eyes moved to a `<race>_glow` material the game keeps lit).
+# A race whose face isn't a human's (`own_head`: the orcs) skips 2 and 3: KayKit's head mesh is emptied and the race's
+# own head (the one its enemy version wears, e.g. scripts/blender/orchead.py) built into it, so the game still finds it
+# by name. A race may also stand hunched (`hunch`: spine, chest and head bent, made the rest pose, so every clip plays
+# that way, as the mobs do), and grow its forearms and hands (`grow`).
 # Armour is fitted later from the reshaped body (the gear overhaul's shells are copied from the body meshes), so
 # nothing here is armour.
 #
 #   pip install bpy   (Python 3.11; Blender 5.0 as a module)
-#   python scripts/blender/race.py <KayKit Adventurers dir> <out dir> <dwarf|nightelf|deathless> [Knight Rogue Rogue_Hooded Mage]
+#   python scripts/blender/race.py <KayKit Adventurers dir> <out dir> <dwarf|nightelf|deathless|orc> [Knight Rogue Rogue_Hooded Mage]
 #
 # Writes <out>/<name>_<race>/<name>_<race>.glb (lower case, e.g. knight_dwarf) for each, with every clip
 # (scripts/build-models.mjs keeps the game's), and a .blend beside it. scripts/blender/render.py renders them.
@@ -22,6 +26,7 @@ import numpy as np
 from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gnollkit as K
+import orchead
 from gnollkit import V, rgb, ss, mix, tube, ball, blade_geo
 from body import slim_body, BODY
 from head import ground_head, HEAD
@@ -30,6 +35,7 @@ from head import ground_head, HEAD
 S_SKIN, S_HAIR, S_EYES = (0, 0), (0, 1), (0, 2)
 S_BEARD, S_BRAID, S_BRASS, S_EAR, S_BONE, S_GUM, S_TEETH = (3, 0), (3, 1), (3, 2), (3, 3), (3, 4), (3, 5), (3, 6)
 HB = {'head': 1.0}
+S_OWN, S_OWN_EYE = (3, 0), (3, 7)  # (an own-head race: its head's loft on the beard's swatch, its eyes on the free one)
 
 # Each race: its body, its head, its colours. `female` is the Rogue and the Mage (KayKit's women), `male` the Knight.
 RACES = {
@@ -49,6 +55,21 @@ RACES = {
         skin=(rgb(92, 66, 150), rgb(196, 168, 236)),       # violet
         hair=(rgb(14, 66, 104), rgb(84, 206, 206)),         # teal
         glow=('nightelf_glow', (0.82, 0.9, 1.0), 2.0),      # silver eyes
+    ),
+    'orc': dict(
+        leg=1.0,
+        body=dict(BODY, torso=(0.9, 0.86), limbs=0.88, hands=1.0),          # (bulk is an orc's look)
+        body_f=dict(BODY, torso=(0.76, 0.8), limbs=0.76, hands=0.88),
+        grow=dict(lowerarm=1.2, upperarm=1.08, hand=1.15), grow_f=dict(lowerarm=1.06, hand=1.05),
+        hunch=dict(spine=7, chest=7, head=-14), hunch_f=dict(spine=3, chest=3, head=-6),
+        own_head=('orc', 1.55),                                              # (KayKit-sized: the game shrinks heroes' heads)
+        helm=(0.8, 0.03, -0.03),                            # the helmet or hat: its size, moved forward, up
+        skin=(rgb(52, 80, 34), rgb(176, 206, 116)),        # green
+        skin_m=rgb(108, 146, 60),
+        hair=(rgb(14, 12, 14), rgb(104, 98, 108)),          # black
+        brass=(rgb(86, 14, 12), rgb(226, 90, 64)),          # (the topknot's band: red leather)
+        eye=(rgb(255, 196, 60), rgb(200, 60, 10)),          # amber
+        glow=None,
     ),
     'deathless': dict(
         leg=1.0,
@@ -125,6 +146,26 @@ def paint(R):
     K.paint(S_BONE, lambda u, v: mix(rgb(132, 118, 92), rgb(220, 208, 176), ss(0, 0.6, v)) + (rgb(250, 244, 222) - rgb(220, 208, 176))[None, None] * ss(0.85, 1, v) * 0.8)
     K.paint(S_TEETH, lambda u, v: mix(rgb(150, 130, 90), rgb(236, 226, 190), ss(0, 0.7, v)))
     K.paint(S_GUM, lambda u, v: mix(rgb(18, 10, 14), rgb(70, 30, 40), ss(0, 0.9, v)))
+    if R.get('own_head'):
+        SM = R['skin_m']
+        # The own head's loft: u from the back of the skull (0) to the face (1), v from under the jaw (0) to the crown
+        # (1); a darker jaw and a band of shadow under the brow, a lit forehead (orc.py's).
+        def head_fn(u, v):
+            col = mix(SD, SM, ss(0.05, 0.5, v)); col = mix(col, SL, ss(0.6, 0.95, v) * 0.35)
+            col = col * (1 - 0.25 * ss(0.7, 0.85, u) * ss(0.45, 0.55, v) * (1 - ss(0.62, 0.7, v)))
+            return col * mot(0.05)
+        K.paint(S_OWN, head_fn)
+        K.paint(S_EAR, lambda u, v: mix(SD * 0.7, SM * 0.85, ss(0, 0.8, v)))
+        K.paint(S_TEETH, lambda u, v: mix(rgb(150, 130, 92), rgb(236, 224, 192), ss(0, 0.5, v)))  # (the tusks: ivory)
+        HM = HD * 0.65 + HL * 0.35
+        K.paint(S_HAIR, lambda u, v: mix(HD, HM, ss(0.05, 0.8, v)) * (1 - 0.35 * ss(0.4, 1, np.abs(u - 0.5) * 2))
+                + (HL - HM)[None, None] * 0.6 * (np.abs(u - 0.42) < 0.05) * ss(0.3, 1, v))
+        E, ED = R['eye']
+        def eye_fn(u, v):
+            d = np.hypot(u - 0.5, v - 0.5) * 2
+            col = mix(E, ED, ss(0.3, 0.85, d)); col = mix(col, rgb(20, 6, 2), 1 - ss(0.12, 0.2, d))
+            return mix(col, rgb(255, 255, 240), 1 - ss(0.05, 0.1, np.hypot(u - 0.42, v - 0.62) * 2))
+        K.paint(S_OWN_EYE, eye_fn)
     if R['glow'] is None:
         K.paint(S_EYES, lambda u, v: mix(rgb(16, 12, 10), rgb(46, 34, 28), ss(0, 1, v)))
     else:
@@ -209,6 +250,73 @@ def deathless_parts(rig, female):
 
 
 PARTS = {'dwarf': dwarf_parts, 'nightelf': nightelf_parts, 'deathless': deathless_parts}
+OWN_HEADS = {'orc': orchead}
+
+
+def own_head(rig, head, R, female):
+    """Empty KayKit's head mesh and build the race's own head into it (the same object, so its name, material and
+    skin stay as the game expects)."""
+    kind, k = R['own_head']
+    me = head.data
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.delete(bm, geom=list(bm.verts), context='VERTS'); bm.to_mesh(me); bm.free()
+    sw = dict(head=S_OWN, skin=S_SKIN, eye=S_OWN_EYE, gum=S_GUM, tusk=S_TEETH, earin=S_EAR, hair=S_HAIR, band=S_BRASS)
+    parts = OWN_HEADS[kind].build(bh(rig, 'head'), sw, female=female, k=k, prefix='Race')
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in parts:
+        for m in list(o.modifiers): o.modifiers.remove(m)
+        o.select_set(True)
+    head.select_set(True)
+    bpy.context.view_layer.objects.active = head
+    bpy.ops.object.join()
+    for p in head.data.polygons: p.use_smooth = True
+    # What's worn on the head (the Knight's helmet, the Mage's hat) shaped as on a human's head, then fitted to this one.
+    worn = [o for o in bpy.data.objects if o.type == 'MESH' and o.parent == rig and o.parent_type == 'BONE' and o.parent_bone == 'head']
+    if worn:
+        ground_head(rig, worn, HEAD)
+        s, fwd, up = R['helm']
+        neck = bh(rig, 'head')
+        for o in worn:
+            mw, mi = o.matrix_world, o.matrix_world.inverted()
+            for v in o.data.vertices: v.co = mi @ (neck + (mw @ v.co - neck) * s + V(0, -fwd, up))
+            o.data.update()
+
+
+def grow_arms(skinned, g):
+    """Forearms, upper arms and hands grown about their bones (orc.py's huge fists and forearms, toned down)."""
+    rig = K.rig
+    bones = {b.name: (rig.matrix_world @ b.head_local, rig.matrix_world @ b.tail_local) for b in rig.data.bones}
+    for o in skinned:
+        for s in ('l', 'r'):
+            if 'hand' in g: K.grow(o, {f'hand.{s}', f'wrist.{s}', f'handslot.{s}'}, bones[f'wrist.{s}'][0], g['hand'])
+            if 'lowerarm' in g: K.grow(o, {f'lowerarm.{s}'}, (bones[f'lowerarm.{s}'][0] + bones[f'lowerarm.{s}'][1]) / 2, g['lowerarm'])
+            if 'upperarm' in g: K.grow(o, {f'upperarm.{s}'}, (bones[f'upperarm.{s}'][0] + bones[f'upperarm.{s}'][1]) / 2, g['upperarm'])
+
+
+def hunch(rig, skinned, bends):
+    """Each bone bent about the world's X (degrees, forward positive), baked into the meshes and made the rest pose
+    (gnollkit.rest_pose_apply's way, on these meshes)."""
+    from mathutils import Matrix
+    rig.data.pose_position = 'POSE'
+    for pb in rig.pose.bones:
+        pb.rotation_mode = 'QUATERNION'; pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0); pb.scale = (1, 1, 1)
+    for bone, deg in bends.items():
+        M = rig.data.bones[bone].matrix_local.to_3x3()
+        rig.pose.bones[bone].rotation_quaternion = (M.inverted() @ Matrix.Rotation(math.radians(deg), 3, 'X') @ M).to_quaternion()
+    bpy.context.view_layer.update()
+    for ob in skinned:
+        with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
+            bpy.ops.object.modifier_apply(modifier='Armature')
+    bpy.context.view_layer.objects.active = rig
+    rig.select_set(True)
+    bpy.ops.object.mode_set(mode='POSE')
+    bpy.ops.pose.select_all(action='SELECT')
+    bpy.ops.pose.armature_apply(selected=False)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    for ob in skinned: ob.modifiers.new('Armature', 'ARMATURE').object = rig
+    for pb in rig.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0)
+    rig.data.pose_position = 'REST'
+    bpy.context.view_layer.update()
 
 
 def build(adv, out, race, name):
@@ -224,12 +332,20 @@ def build(adv, out, race, name):
 
     # 1. The body.
     if R['leg'] != 1.0: shorten_legs(rig, skinned, R['leg'])
-    slim_body(rig, None, R['body'])
-    # 2. The parts on the head (warped with it below).
-    parts = PARTS[race](rig, female)
-    # 3. The head, its swatches repainted, glowing eyes.
-    ground_head(rig, None, R['head'])
+    slim_body(rig, None, R['body_f'] if female and 'body_f' in R else R['body'])
+    g = R.get('grow_f' if female else 'grow')
+    if g: grow_arms(skinned, g)
+    if R.get('own_head'):
+        # 2-3. A head of the race's own in place of KayKit's.
+        own_head(rig, head, R, female)
+    else:
+        # 2. The parts on the head (warped with it below).
+        parts = PARTS[race](rig, female)
+        # 3. The head, its swatches repainted, glowing eyes.
+        ground_head(rig, None, R['head'])
     paint(R)
+    bends = R.get('hunch_f' if female else 'hunch')
+    if bends: hunch(rig, [o for o in bpy.data.objects if o.type == 'MESH' and any(m.type == 'ARMATURE' for m in o.modifiers)], bends)
     K.finish_atlas(f'{name.lower()}_{race}_texture', f'{out}/{name.lower()}_{race}_texture.png')
     if R['glow']:
         g = K.glow(*R['glow'])
@@ -240,6 +356,16 @@ def build(adv, out, race, name):
             if (3 - int(v * 4), int(u * 8)) == S_EYES: p.material_index = 1
     # The race, and its skin's colour for the bare hands, for the game (glTF extras on the rig: the node's userData).
     rig['race'] = race
+    # How the armour's parts (authored on the human Knight, scripts/blender/armourkit.py fit()) follow this body: each
+    # bone's total forward bend from the hunch, and the helm's fit (its size, moved forward, up).
+    import json
+    bends = R.get('hunch_f' if female else 'hunch') or {}
+    total = {}
+    for b in rig.data.bones:
+        a, q = 0.0, b
+        while q: a += bends.get(q.name, 0.0); q = q.parent
+        if a: total[b.name] = a
+    rig['fit'] = json.dumps({'bend': total, 'helm': list(R.get('helm', (1.0, 0.0, 0.0)))})
     rig['skin'] = '#%02x%02x%02x' % tuple(int(round(c * 255)) for c in (R['skin'][0] * 0.35 + R['skin'][1] * 0.65))
 
     key = f'{name.lower()}_{race}'
