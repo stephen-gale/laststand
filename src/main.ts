@@ -13,7 +13,7 @@ import { ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, setProgress, CLASS_NAMES, CLASS_S
 import { atQuests, baseOf, flights, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
 import { WORLD_SEED, cellProps, zone, zoneSeed, type ZoneKind } from './engine/world';
 import { BIOME_LABEL } from './engine/names';
-import { ABILITIES, CHAIN, CLASS_ABILITIES, TWIN, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, PET_FAMILIES, PET_IDS, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { ABILITIES, CHAIN, CLASS_ABILITIES, TWIN, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, PET_FAMILIES, PET_IDS, DEMON_IDS, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { BAG_SIZE, NAME_MAX, absorb, addItem, buildOf, cleanName, compare, discard, equip, loadProfile, nameOf, randomName, saveProfile, sellAll, against, looksFor, shownWorn } from './ui/profile';
 import { itemIcon, slotIcon } from './ui/itemIcons';
@@ -784,12 +784,14 @@ async function start() {
   /** The stable master (by the archery range, the Hunter's): tame a beast of any family she has slain one of, from
    *  level 10 (Tame Beast). Picking one goes back to the game, where it comes to her side. */
   const stableScreen = () => {
-    const kills = getStats().kills, ready = profile.level >= ABILITIES.pet.level;
-    const slain = (f: PetFamily) => PET_FAMILIES[f].from.some(t => (kills[t] ?? 0) > 0);
-    show(`<h1>Stable Master</h1>
-      <small class="hint">${ready ? 'Tame a beast you have slain one of: it fights at your side' : `Tame a beast from level ${ABILITIES.pet.level}`}</small>
-      <div class="stable">${PET_IDS.map(f => { const d = PET_FAMILIES[f], ok = ready && slain(f), mine = profile.pet === f;
-        return `<button class="petpick alt${mine ? ' mine' : ''}" data-pet="${f}" ${ok && !mine ? '' : 'disabled'}>${gameIcon(`pet_${f}`)}<b>${d.name}${mine ? ' <small class="gold">Yours</small>' : ''}</b><small>${ok || mine ? d.trait : `Slay a ${ENEMY_NAMES[d.from[0]]} first`}</small></button>`; }).join('')}</div>
+    const demons = profile.cls === 'warlock', lvl = demons ? ABILITIES.demon.level : ABILITIES.pet.level;
+    const kills = getStats().kills, ready = profile.level >= lvl;
+    const slain = (f: PetFamily) => demons || PET_FAMILIES[f].from.some(t => (kills[t] ?? 0) > 0);
+    const mineOf = (f: PetFamily) => profile.pet === f || (demons && f === 'imp' && !(profile.pet && PET_FAMILIES[profile.pet]?.demon)); // (the Warlock's Imp till he summons another)
+    show(`<h1>${demons ? 'Summon Demon' : 'Stable Master'}</h1>
+      <small class="hint">${demons ? (ready ? 'Bind a demon to fight at your side' : `Demons answer you from level ${lvl}`) : ready ? 'Tame a beast you have slain one of: it fights at your side' : `Tame a beast from level ${lvl}`}</small>
+      <div class="stable">${(demons ? DEMON_IDS : PET_IDS).map(f => { const d = PET_FAMILIES[f], ok = ready && slain(f), mine = mineOf(f);
+        return `<button class="petpick alt${mine ? ' mine' : ''}" data-pet="${f}" ${ok && !mine ? '' : 'disabled'}>${gameIcon(`pet_${f}`)}<b>${d.name}${mine ? ' <small class="gold">Yours</small>' : ''}</b><small>${ok || mine ? d.trait : demons ? `From level ${lvl}` : `Slay a ${ENEMY_NAMES[d.from[0]]} first`}</small></button>`; }).join('')}</div>
       <button id="back" class="alt">Back</button>`, true);
     for (const b of overlay.querySelectorAll<HTMLElement>('[data-pet]')) b.addEventListener('click', () => {
       pendingTame = b.dataset.pet as PetFamily; overlay.classList.remove('on', 'page'); inRun = false; paused = false; last = performance.now(); setTimeout(keepRun, 0);
@@ -1088,7 +1090,7 @@ async function start() {
               slowmo = Math.max(slowmo, 0.5); profile.level = state.level; profile.xp = state.xp; saveProfile(profile);
               learnQueue.push(...learnedAt(e.level)); }
             if (e.type === 'shrine') showBanner(SHRINE_NAMES[e.kind].name);
-            if (e.type === 'tamed') { profile.pet = e.family; saveProfile(profile); sfx.learn(); showBanner(`${PET_FAMILIES[e.family].name} tamed`, PET_FAMILIES[e.family].trait); setTimeout(keepRun, 0); }
+            if (e.type === 'tamed') { profile.pet = e.family; saveProfile(profile); sfx.learn(); showBanner(`${PET_FAMILIES[e.family].name} ${PET_FAMILIES[e.family].demon ? 'bound' : 'tamed'}`, PET_FAMILIES[e.family].trait); setTimeout(keepRun, 0); }
             if (e.type === 'petDown') showBanner('Your pet has fallen', 'It gets up once the fight is over');
             if (e.type === 'questDone') {
               setTimeout(() => { keepRun(); void pushNow(); }, 0); // (once this tick's state is in)

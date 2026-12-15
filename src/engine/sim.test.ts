@@ -341,11 +341,13 @@ describe('the world', () => {
       for (const k of ['barracks', 'archery']) { const b = t.pieces.find(p => p.kind.startsWith(`t_${k}_`)); expect(b, `${seed} ${k}`).toBeTruthy(); expect(b!.scale).toBeGreaterThan(4); }
       expect(t.pieces.filter(p => p.kind.startsWith('t_watch_')).length).toBeGreaterThanOrEqual(4);
       // A path from each building's door to a street.
-      const houses = t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum)(_|$)/.test(p.kind));
-      // The Wizard's Sanctum (the Mage's trainer), clear of every other building.
-      const sanc = t.pieces.filter(p => p.kind.startsWith('t_sanctum_'));
-      expect(sanc, `${seed}`).toHaveLength(1);
-      for (const h of houses) if (h !== sanc[0]) expect(Math.hypot(h.x - sanc[0].x, h.z - sanc[0].z), `${seed} ${h.kind}`).toBeGreaterThan(sanc[0].r + h.r);
+      const houses = t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum|hall)(_|$)/.test(p.kind));
+      // The Wizard's Sanctum (the Mage's trainer) and the Shadowed Hall (the Warlock's), each clear of every other building.
+      for (const k of ['t_sanctum_', 't_hall_']) {
+        const sanc = t.pieces.filter(p => p.kind.startsWith(k));
+        expect(sanc, `${seed} ${k}`).toHaveLength(1);
+        for (const h of houses) if (h !== sanc[0]) expect(Math.hypot(h.x - sanc[0].x, h.z - sanc[0].z), `${seed} ${h.kind}`).toBeGreaterThan(sanc[0].r + h.r);
+      }
       expect(t.lanes).toHaveLength(houses.length);
       for (const [door, to] of t.lanes) expect(t.streets.some(([a, b]) => Math.abs(Math.hypot(b.x - a.x, b.z - a.z) - Math.hypot(to.x - a.x, to.z - a.z) - Math.hypot(b.x - to.x, b.z - to.z)) < 1e-6)).toBe(true), expect(Math.hypot(door.x - to.x, door.z - to.z)).toBeLessThan(40);
       expect(t.gates.map(g => g.side).sort()).toEqual(['e', 's', 'w']);
@@ -1660,6 +1662,40 @@ describe('the Priest', () => {
     const bow = { id: 4, kind: 'ranged', name: 'b', level: 1, weapon: 'bow', suffixes: [], stats: {} } as Item;
     expect([cloth, bow].map(i => usable('priest', i))).toEqual([true, false]);
     for (const c of ['priest', 'warlock', 'shaman'] as const) expect(CLASS_TALENTS[c].map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}${JSON.stringify(x.fx)}`), c).toEqual(ARCHER_TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}${JSON.stringify(x.fx)}`));
+  });
+});
+
+describe('the Warlock', () => {
+  const warlock = (level: number, ...placed: [EnemyType, number, number][]) => {
+    const s = at(level, ...placed); s.cls = 'warlock'; s.petFamily = null;
+    s.kit = kitOf({ ranged: { id: 9, kind: 'ranged', name: 'wand', level, weapon: 'wand', damage: ratingFor(level), suffixes: [], stats: {} } }, 'warlock');
+    setStyle(s, 'shield'); s.fx = { ...s.fx, expertise: 1 }; return s;
+  };
+  it('his Imp from 10 (none before): it keeps its distance and throws firebolts, and never draws enemies off him', () => {
+    expect(run(warlock(9), 2).s.pet).toBeNull();
+    const s = warlock(10, ['brute', 0, -6]); s.enemies[0].hp = s.enemies[0].maxHp = 99999; s.enemies[0].cd = 0;
+    s.player.auto = true; s.player.target = 1;
+    const r = run(s, secs(8));
+    expect(r.s.pet?.family).toBe('imp');
+    expect(r.events.some(e => e.type === 'shot' && e.mine && e.kind === 'fireball')).toBe(true);
+    expect(r.events.some(e => e.type === 'hit' && e.kind === 'pet' && e.id === 1)).toBe(true);
+    expect(r.s.enemies[0].onPet).toBeFalsy();
+    expect(r.events.some(e => e.type === 'shot' && e.mine && e.kind === 'spell')).toBe(true); // (and his own Shoot)
+  });
+  it('the Voidwalker: bound at his Shadowed Hall in the city (no Hunter can), it tanks', () => {
+    const s = warlock(10); s.enemies = [];
+    expect(run(s, 1, { tame: 'voidwalker' }).s.petFamily).toBeNull(); // (out in the forest)
+    const t = newGame(7, zoneSeed(7, 'town'), { level: 10, xp: 0, cls: 'warlock' });
+    const r = run(t, 2, { tame: 'voidwalker' });
+    expect(r.s.petFamily).toBe('voidwalker'); expect(r.s.pet?.family).toBe('voidwalker');
+    expect(run(newGame(7, zoneSeed(7, 'town'), { level: 10, xp: 0, cls: 'archer' }), 1, { tame: 'imp' }).s.petFamily).toBeNull();
+    expect(run(r.s, 1, { tame: 'wolf' }).s.petFamily).toBe('voidwalker');
+  });
+  it('his spells as the Hunter\'s moves, under their own names', () => {
+    const s = warlock(2, ['brute', 0, -10]); s.enemies[0].hp = 99999; s.player.rage = 100;
+    const r = run(s, secs(3), press('shadowbolt'));
+    expect(r.events.some(e => e.type === 'ability' && e.id === 'shadowbolt')).toBe(true);
+    expect(r.events.some(e => e.type === 'hit' && e.id === 1 && e.kind === 'heroic')).toBe(true);
   });
 });
 

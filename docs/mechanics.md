@@ -860,6 +860,34 @@ Troll once there is one). She learns her talents at the **church** in the city (
 | Psychic Scream | 14 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
 | Holy Fire | 18 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
 
+## Warlock
+The seventh class, **the Hunter's twin move for move** under Classic WoW's warlock spells (`TWIN`), fel shadow and
+hellfire. **Cloth**, a **wand or staff** (Shoot as the Mage's, violet), **Intellect**, a blue **Mana** bar filled by
+fighting; the off-hand orb from 16. Drawn as the Mage's figure for now. Races: Human, Deathless, Orc (and the Gnome
+once there is one). He learns his talents at the **Shadowed Hall** in the city (a great dark crypt, placed by the
+garrison as the Wizard's Sanctum is, `trainerHall` in `src/engine/town.ts`).
+
+| Ability | Level | Mana | Effect |
+|---|---|---|---|
+| Death Coil | 1 | +15 | His big button, as Concussive Shot: gives Mana, 0.3 units, and its target **cowers** (slowed to 55% for 4 s). 5 s cooldown |
+| Shadow Bolt | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. On the GCD |
+| Rain of Fire | 4 | 20 | As Multi-Shot: fire on his target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
+| Corruption | 6 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Shadow Vulnerability | 8 | 0 | A passive, as Hunter's Mark: every Shadow Bolt leaves its target taking 15% more from everything for 20 s |
+| Summon Demon | 10 | 0 | A passive, as Tame Beast: his demon at his side (below) |
+| Shadowburn | 12 | 5 | As Rapid Fire (WoW's Shadow Trance): ready once he crits, 1.6 units |
+| Howl of Terror | 14 | 15 | As Frost Trap, sprung at once round him (only with an enemy within 5 m): everything within 5 m cowers at 55% speed for 10 s. 4 s cooldown |
+| Drain Soul | 18 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
+
+- **His demon** works as the Hunter's pet (its health and damage drawn on his, it falls and gets up the same way), but
+  is summoned, not tamed: the **Imp** comes at level 10 by itself; the **Voidwalker** is bound at the Shadowed Hall
+  ("Summon demon" under its talents), and he can swap back any time. Drawn for now as an ember elemental and a wraith.
+
+| Demon | Health | Damage | Speed | Its way |
+|---|---|---|---|---|
+| Imp | ×0.7 | ×1.15 | ×1.1 | Keeps 8 m off and throws firebolts (18 m/s) at his target; never draws an enemy off him |
+| Voidwalker | ×1.6 | ×0.65 | ×0.95 | The tank: takes 25% less, and every blow's threat turns everything within 3 m of its target on it (as the bear's growl) |
+
 ## Paladin
 The sixth class, **the Warrior's twin move for move** under Classic WoW's paladin spells (`TWIN`), holy gold. **Plate**,
 **Strength**, a one-handed **mace or sword and a shield**, or a **two-hander** from level 10 (**no dual wield**); his
@@ -882,12 +910,10 @@ Races: Human or Dwarf. He learns his talents at the **church** in the city.
 | Hammer of Wrath | 18 | 15 | As Execute: only on a target under 20% health, 3 units |
 
 ## Classes being built
-Steve approved (2026-12-15) three more, built one after another; each is in the code but **not on the New character
-screen** until it's done (`OPEN_CLASSES` in `src/engine/loot.ts`). The Warlock and Shaman are Hunter twins (as the
-Priest), the Druid the Warrior's (as the Rogue and Paladin).
+Steve approved (2026-12-15) two more, built one after another; each is in the code but **not on the New character
+screen** until it's done (`OPEN_CLASSES` in `src/engine/loot.ts`). The Shaman is a Hunter twin (as the Priest and
+Warlock), the Druid the Warrior's (as the Rogue and Paladin).
 
-- **Warlock**: cloth, wand or staff, Intellect, Mana; a **demon** in the Hunter's pet's place (Imp: firebolts from
-  range; Voidwalker: the tank); Human or Deathless (Orc and Gnome later); the **Shadowed Hall** trains him.
 - **Druid**: leather, maces, daggers and staves, Agility; no shield: **Bear Form** in the weapon-and-shield style's
   place (Rage), **Cat Form** in two-handed's (Energy, from 10); Nightwood Elf (and the cattle-folk later); the
   **Moonwell Grove** trains her.
@@ -897,15 +923,6 @@ Priest), the Druid the Warrior's (as the Rogue and Paladin).
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
-| Death Coil | 1 | +15 | Warlock, as Concussive Shot: his target cowers (slowed) |
-| Shadow Bolt | 2 | 15 | Warlock, as Arcane Shot |
-| Rain of Fire | 4 | 20 | Warlock, as Multi-Shot |
-| Corruption | 6 | 10 | Warlock, as Poison Sting |
-| Shadow Vulnerability | 8 | 0 | Warlock, a passive, as Hunter's Mark (Shadow Bolt's target) |
-| Summon Demon | 10 | 0 | Warlock, as Tame Beast: his demon |
-| Shadowburn | 12 | 5 | Warlock, as Rapid Fire (Shadow Trance) |
-| Howl of Terror | 14 | 15 | Warlock, as Frost Trap, sprung at once round him |
-| Drain Soul | 18 | 15 | Warlock, as Kill Shot |
 | Frost Shock | 1 | +15 | Shaman, as Concussive Shot |
 | Lightning Bolt | 2 | 15 | Shaman, as Arcane Shot |
 | Chain Lightning | 4 | 20 | Shaman, as Multi-Shot |
@@ -1079,6 +1096,30 @@ Frost Trap).
 
 - **Shadow Power** needs all 5 ranks of Holy Specialization, **Improved Mind Flay** all 5 of Silent Resolve. **Holy
   Reach:** everything within 3.5 m of Smite's target. **Improved Psychic Scream** doesn't stun a boss.
+
+**The Warlock's tree** is the Hunter's slot for slot, with the same effects, under Classic WoW's warlock talents' names
+(Rain of Fire, Death Coil, Shadowburn and Howl of Terror for Multi-Shot, Concussive Shot, Rapid Fire and Frost Trap).
+
+| Talent | Row | Effect per rank | Max | The Hunter's twin |
+|---|---|---|---|---|
+| Devastation | 1 | +2% chance to crit | 5 | Lethal Shots |
+| Bane | 2 | +4% attack speed | 5 | Swift Shots |
+| Demonic Embrace | 2 | +2% chance to dodge | 5 | Evasion |
+| Cataclysm | 2 | Spells cost 1 less Mana | 3 | Focused Aim |
+| Improved Rain of Fire | 3 | Rain of Fire hits one more enemy | 3 | Improved Multi-Shot |
+| Grim Reach | 3 | Death Coil cooldown 8% shorter | 5 | Improved Concussive Shot |
+| Ruin | 4 | Crits deal +20% more | 5 | Mortal Shots |
+| Improved Howl of Terror | 4 | Howl of Terror stuns what it catches for 0.5 s | 3 | Entrapment |
+| Nightfall | 4 | Shadowburn deals +15% more | 3 | Improved Rapid Fire |
+| Emberstorm | 5 | +5% damage while at half Mana or more | 3 | Hunter's Fury |
+| Siphon Life | 5 | Howl of Terror heals 5% of max health | 3 | Frost Ward |
+| Improved Death Coil | 5 | Death Coil deals +12% more | 5 | Concussive Force |
+| Shadow Mastery | 6 | +4% damage | 5 | Marksman |
+| Fel Stamina | 6 | +10 max health, +1% chance to dodge | 5 | Survivalist |
+| Conflagrate | 6 | Shadowburn bursts on everything near the target, +10% damage | 3 | Barrage |
+
+- **Ruin** needs all 5 ranks of Devastation, **Improved Death Coil** all 5 of Grim Reach. **Conflagrate:** everything
+  within 3.5 m of Shadowburn's target. **Improved Howl of Terror** doesn't stun a boss.
 
 **The Rogue's tree** is the Warrior's slot for slot, with the same effects, under Classic WoW's rogue talents' names
 (Energy for rage, dodging for blocking; Blade Flurry, Cheap Shot, Riposte and Fan of Knives for Cleave, Charge,

@@ -54,9 +54,11 @@ const HAMLETS = ['Alder Rest', 'Bramblegate', 'Cinderfold', 'Deepwatch', 'Embers
   'Wayfarer\'s Rest', 'Wolfsbane Post', 'Yew Hollow'];
 
 /** Each building's footprint (a radius, in m, at TOWN_SCALE: how much room it wants and what you bump into). */
-const SIZE: Record<string, number> = { home_a: 2.0, home_b: 2.3, tavern: 2.9, blacksmith: 2.9, church: 2.5, market: 3.8, well: 1.5, windmill: 2.4, lumbermill: 3.0, barracks: 4.7, archery: 5.2, sanctum: 3.5 };
+const SIZE: Record<string, number> = { home_a: 2.0, home_b: 2.3, tavern: 2.9, blacksmith: 2.9, church: 2.5, market: 3.8, well: 1.5, windmill: 2.4, lumbermill: 3.0, barracks: 4.7, archery: 5.2, sanctum: 3.5, hall: 3.2 };
 /** The Wizard's Sanctum's size, drawn (its model is built 24 m tall; Steve found that huge beside the rest, then two thirds small beside the barracks). */
 const SANCTUM_SCALE = 0.8;
+/** The Shadowed Hall's (the Halloween pack's crypt, drawn big and dark). */
+const HALL_SCALE = 1.5;
 /** How far from the garrison's middle an open spot for it may be (m) before a nearer home, mill or smithy makes way. */
 const SANCTUM_NEAR = 18;
 /** Buildings drawn bigger than the pack has them (its barracks and archery range are made to fit one hex, as small as a
@@ -217,8 +219,8 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   // (The city: the Wizard's Sanctum, the mage tower where the Mage learns her talents (scripts/blender/sanctum.py): the
   // open spot nearest the garrison; failing that, in place of the home nearest it. No random numbers, so adding it moved
   // nothing else.)
-  if (city) {
-    const rr = SIZE.sanctum, gar = pieces.filter(q => /^t_(barracks|archery)_/.test(q.kind));
+  const trainerHall = (kind: string, rr: number, scale: number) => {
+    const gar = pieces.filter(q => /^t_(barracks|archery)_/.test(q.kind));
     const m = gar.length ? { x: gar.reduce((a, q) => a + q.x, 0) / gar.length, z: gar.reduce((a, q) => a + q.z, 0) / gar.length } : { x: c.x, z: z0 + 10 };
     let best: Vec | null = null, bd = Infinity;
     for (let x = x0 + rr; x < x1 - rr; x += 0.5) for (let z = z0 + rr; z < z1 - rr; z += 0.5) {
@@ -249,12 +251,15 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     best ??= open;
     if (best) {
       placed.push({ ...best, rr });
-      pieces.push({ kind: `t_sanctum_${colour}`, ...best, rot: face(best), scale: SANCTUM_SCALE, r: rr * 0.85 });
+      pieces.push({ kind, ...best, rot: face(best), scale, r: rr * 0.85 });
     }
-  }
+  };
+  if (city) trainerHall(`t_sanctum_${colour}`, SIZE.sanctum, SANCTUM_SCALE);
+  // (The city: the Shadowed Hall, where the Warlock learns his talents: a dark crypt, placed the same way.)
+  if (city) trainerHall('t_hall_dark', SIZE.hall, HALL_SCALE);
   // A path from each building's door to the nearest street (it faces it), so every door is reached by one.
   for (const q of pieces) {
-    const k = /^t_(home_a|home_b|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum)(?:_|$)/.exec(q.kind)?.[1];
+    const k = /^t_(home_a|home_b|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum|hall)(?:_|$)/.exec(q.kind)?.[1];
     if (!k) continue;
     const door = { x: q.x + Math.sin(q.rot) * (SIZE[k] - 0.4), z: q.z + Math.cos(q.rot) * (SIZE[k] - 0.4) };
     let best = c, bd = Infinity;

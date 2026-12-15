@@ -805,11 +805,12 @@ export const PET = {
   bleed: 0.15, // the raptor's: each bite's bleed, a share of the bite a tick (3 ticks, as Rend)
   slow: 3, // the spider's: seconds its bite slows
   stun: 1.1, // the boar's: its first bite on a target stuns
+  bolt: 18, // the Imp's firebolts, m/s
 };
-export type PetFamily = 'wolf' | 'bear' | 'cat' | 'boar' | 'raptor' | 'spider' | 'crab' | 'bat';
+export type PetFamily = 'wolf' | 'bear' | 'cat' | 'boar' | 'raptor' | 'spider' | 'crab' | 'bat' | 'imp' | 'voidwalker';
 /** Each family: its model (a mob of ours, drawn at `height`), from which mobs she can tame it (one slain is enough),
  *  and its trait. hp, damage and speed multiply PET's; taken multiplies the damage it takes. */
-export const PET_FAMILIES: Record<PetFamily, { name: string; model: EnemyType; from: EnemyType[]; height: number; radius: number; hp: number; damage: number; speed: number; taken: number; trait: string }> = {
+export const PET_FAMILIES: Record<PetFamily, { name: string; model: EnemyType; from: EnemyType[]; height: number; radius: number; hp: number; damage: number; speed: number; taken: number; trait: string; demon?: true; ranged?: number }> = {
   wolf: { name: 'Wolf', model: 'wolf', from: ['wolf', 'canyonwolf', 'worg'], height: 1.1, radius: 0.45, hp: 1, damage: 1, speed: 1.3, taken: 1, trait: 'Fast: keeps up with you anywhere' },
   bear: { name: 'Bear', model: 'bear', from: ['bear'], height: 1.35, radius: 0.6, hp: 1.5, damage: 0.8, speed: 0.9, taken: 1, trait: 'Tough: more health, and its growl draws others near its bite' },
   cat: { name: 'Cat', model: 'tiger', from: ['tiger', 'panther', 'lion', 'lioness'], height: 1.1, radius: 0.5, hp: 0.85, damage: 1.3, speed: 1.1, taken: 1, trait: 'Fierce: bites hardest' },
@@ -818,5 +819,12 @@ export const PET_FAMILIES: Record<PetFamily, { name: string; model: EnemyType; f
   spider: { name: 'Spider', model: 'spider', from: ['spider', 'spiderlurker'], height: 0.8, radius: 0.5, hp: 0.95, damage: 1, speed: 1, taken: 1, trait: 'Venomous: its bites slow' },
   crab: { name: 'Crab', model: 'crab', from: ['crab'], height: 0.7, radius: 0.5, hp: 1.1, damage: 0.9, speed: 0.9, taken: 0.7, trait: 'Armoured: takes less from every blow' },
   bat: { name: 'Bat', model: 'bat', from: ['bat', 'nightwing'], height: 1.2, radius: 0.45, hp: 0.85, damage: 1, speed: 1.2, taken: 1, trait: 'On the wing: each bite catches another nearby for half' },
+  // The Warlock's demons (summoned at his Shadowed Hall, not tamed: `from` is empty). Drawn for now as mobs of ours
+  // that look the part (an ember elemental, a wraith) till they have models of their own.
+  imp: { name: 'Imp', model: 'golemling', from: [], height: 0.8, radius: 0.4, hp: 0.7, damage: 1.15, speed: 1.1, taken: 1, trait: 'Throws firebolts from range; never draws enemies off you', demon: true, ranged: 8 },
+  voidwalker: { name: 'Voidwalker', model: 'wraith', from: [], height: 1.7, radius: 0.55, hp: 1.6, damage: 0.65, speed: 0.95, taken: 0.75, trait: 'The tank: takes less, and its threat draws everything near its target', demon: true },
 };
-export const PET_IDS = Object.keys(PET_FAMILIES) as PetFamily[];
+/** The Hunter's beasts, tamed from mobs she has slain. */
+export const PET_IDS = (Object.keys(PET_FAMILIES) as PetFamily[]).filter(f => !PET_FAMILIES[f].demon);
+/** The Warlock's demons. */
+export const DEMON_IDS = (Object.keys(PET_FAMILIES) as PetFamily[]).filter(f => PET_FAMILIES[f].demon);

@@ -880,6 +880,12 @@ function updateShots(s: State, ev: GameEvent[]) {
           damageEnemy(s, e, sh.damage, norm(sh.vel), RANGED.knock, false, 'strike', RANGED.hitstop, ev, { crit: m.shotCrit });
           continue;
         }
+        if (sh.owner === PET_SHOT) { // (the Imp's firebolt: its own target, a pet's blow, no taunt)
+          if (sh.target !== undefined && sh.target !== e.id && s.enemies.some(o => o.id === sh.target && targetable(o))) continue;
+          gone = true; ev.push({ type: 'shotHit', kind: sh.kind, pos: { ...sh.pos } });
+          damageEnemy(s, e, sh.damage, norm(sh.vel), 1, false, 'pet', 0, ev);
+          continue;
+        }
         damageEnemy(s, e, sh.damage, norm(sh.vel), 4, true, 'strike', 0.08, ev);
         sh.hit.push(e.id);
         ev.push({ type: 'shotHit', kind: sh.kind, pos: { ...sh.pos } });
@@ -1133,8 +1139,14 @@ function absorb(s: State, dmg: number, ev: GameEvent[]) {
 
 // ------------------------------------------------------------------------------------------------------------------- pet
 
+/** A shot's owner when the Warlock's Imp threw it (not an enemy's id). */
+const PET_SHOT = -1;
+
 /** Whether the Hunter has her pet out: tamed, and from the level she learns Tame Beast. */
-export const petOut = (s: State) => s.cls === 'archer' && !!s.petFamily && s.level >= ABILITIES.pet.level;
+export const petOut = (s: State) => s.cls === 'archer' ? !!s.petFamily && !PET_FAMILIES[s.petFamily]?.demon && s.level >= ABILITIES.pet.level
+  : s.cls === 'warlock' && s.level >= ABILITIES.demon.level;
+/** Which pet is out: the Hunter's beast, or the Warlock's demon (his Imp till he summons another). */
+const familyOf = (s: State): PetFamily => s.cls === 'warlock' && !(s.petFamily && PET_FAMILIES[s.petFamily]?.demon) ? 'imp' : s.petFamily!;
 /** The pet, if it's out and on its feet. */
 const petUp = (s: State): Pet | null => (s.pet && s.pet.state !== 'down' && petOut(s) ? s.pet : null);
 /** Where it trots when it has nothing to bite: behind her, a little to her right. */
@@ -1143,7 +1155,7 @@ const petMaxHp = (s: State, family: PetFamily) => Math.round(mods(s).maxHp * PET
 
 /** A beast picked at the stable master: her pet from now on (only the Hunter, in the city). */
 function tame(s: State, family: PetFamily, ev: GameEvent[]) {
-  if (s.cls !== 'archer' || hereKind(s) !== 'town' || !PET_FAMILIES[family]) return;
+  if (hereKind(s) !== 'town' || !PET_FAMILIES[family] || !(s.cls === 'archer' && !PET_FAMILIES[family].demon || s.cls === 'warlock' && PET_FAMILIES[family].demon)) return;
   s.petFamily = family; s.pet = null;
   ev.push({ type: 'tamed', family });
 }
@@ -1157,7 +1169,7 @@ function petDown(s: State, pet: Pet, ev: GameEvent[]) {
 /** The pet: at her side, going for her target (or whatever is biting it), biting on its own timer. */
 function updatePet(s: State, ev: GameEvent[]) {
   if (!petOut(s)) { s.pet = null; return; }
-  const p = s.player, family = s.petFamily!, f = PET_FAMILIES[family];
+  const p = s.player, family = familyOf(s), f = PET_FAMILIES[family];
   if (!s.pet || s.pet.family !== family) {
     const hp = petMaxHp(s, family);
     s.pet = { family, pos: followSpot(p), facing: p.facing, hp, maxHp: hp, state: 'follow', target: null, biteT: 0, calm: 99, charged: [] };
@@ -1181,7 +1193,7 @@ function updatePet(s: State, ev: GameEvent[]) {
   // Far behind (a flight, the Hearthstone, a gallop): at her side at once.
   const dp = len(sub(p.pos, pet.pos));
   if (dp > PET.teleport) pet.pos = followSpot(p);
-  const goal = tgt ? tgt.pos : followSpot(p), stop = tgt ? f.radius + ENEMIES[tgt.type].radius + PET.reach * 0.8 : 0.3;
+  const goal = tgt ? tgt.pos : followSpot(p), stop = tgt ? (f.ranged ?? f.radius + ENEMIES[tgt.type].radius + PET.reach * 0.8) : 0.3; // (the Imp keeps its distance)
   const g = sub(goal, pet.pos), gl = len(g);
   const sp = PET.speed * f.speed * (tgt ? 1 : Math.min(2, 1 + Math.max(0, dp - 4) / 6) * (p.mounted ? 1 + MOUNT.speed : 1));
   if (gl > stop) {
@@ -1200,6 +1212,7 @@ function bite(s: State, pet: Pet, e: Enemy, ev: GameEvent[]) {
   pet.biteT = PET.swing;
   const dmg = mm.shotDamage / mm.shotTime * PET.swing * PET.share * f.damage, dir = norm(sub(e.pos, pet.pos));
   ev.push({ type: 'petBite', target: e.id });
+  if (f.ranged) { fire(s, { kind: 'fireball', mine: true, owner: PET_SHOT, from: pet.pos, dir, speed: PET.bolt, damage: dmg, target: e.id }, ev); return; } // (the Imp's firebolt: lands in updateShots)
   const first = !pet.charged.includes(e.id);
   damageEnemy(s, e, dmg, dir, 1, false, 'pet', 0, ev);
   const growl = (o: Enemy) => { if (alive(o) && !ENEMIES[o.type].ranged) o.onPet = true; };
@@ -1215,7 +1228,7 @@ function bite(s: State, pet: Pet, e: Enemy, ev: GameEvent[]) {
     const o = s.enemies.find(o => o !== e && hostile(o) && targetable(o) && len(sub(o.pos, e.pos)) < 2);
     if (o) { damageEnemy(s, o, dmg / 2, norm(sub(o.pos, pet.pos)), 1, false, 'pet', 0, ev); growl(o); }
   }
-  if (pet.family === 'bear') for (const o of s.enemies) if (o !== e && hostile(o) && len(sub(o.pos, e.pos)) < PET.growl) growl(o);
+  if (pet.family === 'bear' || pet.family === 'voidwalker') for (const o of s.enemies) if (o !== e && hostile(o) && len(sub(o.pos, e.pos)) < PET.growl) growl(o);
 }
 
 // --------------------------------------------------------------------------------------------------------------- enemies
