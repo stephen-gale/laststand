@@ -345,14 +345,14 @@ const COVER: Partial<Record<string, Cover>> = {
     perCell: 6, cluster: ['weed'],
   },
   // The red canyons' Desolace (`Cave.alt`): dead grey grass, grey stones, bleached twigs.
-  savanna_alt: {
+  canyons_alt: {
     pieces: { dry: v => grass(v, 9, 0.42, '#4a463e', '#a8a090', 0.2), stones: v => pebbles(v, 3, 0.1, '#5a5856', '#a09c94'),
       twigs: v => twigs(v, 4, 0.4, '#6a6660', '#b0aaa0') },
     weights: { dry: 2, stones: 1.4, twigs: 0.6 },
     perCell: 4,
   },
   // The red canyons: the rugged one (minimal foliage): golden dry grass, thorny scrub, red stones.
-  savanna: {
+  canyons: {
     pieces: { dry: v => grass(v, 12, 0.5, '#6a4418', '#e8c060', 0.24), shrub: v => twigs(v, 9, 0.36, '#4a2a1c', '#8a5a3a', true),
       stones: v => pebbles(v, 3, 0.1, '#7a3a22', '#c07850'), twigs: v => twigs(v, 3, 0.4, '#4a2a1c', '#8a6040') },
     weights: { dry: 2.6, shrub: 1, stones: 1.2, twigs: 0.3 },

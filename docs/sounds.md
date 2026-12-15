@@ -7,9 +7,14 @@ other) is `docs/sound-libraries.tsv`; this page is the curated part.
 
 ## Where sounds come from
 
-- **In the game now** (`public/sounds/`, `scripts/build-sounds.py`, `public/sounds/CREDITS.md`): CC0 recordings from
-  Kenney and OpenGameArt (the zuujis-cc0 GitHub mirrors): swings, hits, blocks, footsteps, hooves, leather, coins.
-  Spells, bows, Thunderclap, Whirlwind, the Hearthstone and the chimes are still synthesised (`src/ui/audio.ts`).
+- **In the game now:** the premium set (2026-12-15) is one sprite, `public/sounds/sfx.ogg` + `sfx.json`, built by
+  `python3 scripts/build-sfx.py <questfall-sound-src clone> <folder with OGA Bow.wav>`: its `CUES` table says which
+  Sonniss file (and take, start, length, layers) makes each sound; `ALIAS` reuses a cue. Cues: `p_*` melee and the
+  Warrior's moves, `cast_<missile>` / `land_<missile>` for every projectile (`missileOf` in `src/ui/audio.ts` maps a
+  shot's kind, ability and class to its missile), `u_*` loot and UI (`u_epicDrop` the epic drop). Each `sfx` function
+  plays its cue when loaded, else the old CC0 recordings / synth. Still CC0 or synthesised: footsteps, hooves,
+  leather, coins, the level-up fanfare, quest chimes, the Hearthstone's cast hum, Overpower. To add a sound: add a cue
+  to `CUES`, rebuild, play it in `sfx` with a fallback, bump `VERSION` in `public/sw.js`.
 - **Sonniss #GameAudioGDC** (chosen 2026-12-15): professional libraries, free, royalty-free in games, no credit
   needed (licence: sonniss.com/gdc-bundle-license). They may NOT be handed on as loose sound files, so the sources live
   only in the private repo `stephen-gale/questfall-sound-src` (Ogg, the zips' folder layout, `listing.tsv`), never in
@@ -18,8 +23,10 @@ other) is `docs/sound-libraries.tsv`; this page is the curated part.
   Steve downloads a zip in his browser (sonniss.com/gameaudiogdc; 2026 at gdc.sonniss.com) on the Mac, and a Remote
   Control session there converts the wanted libraries into the private repo. Ask for a part by its bundle and number
   (the `bundle` column: `2020/3` = GDC 2020 Part 3; `2023/N` = the 2021-23 bundle's Part N of 14).
-- **Fetched so far:** GDC 2026 Parts 1 to 5 (fantasy-usable libraries; modern ones dropped). Asked for: 2020/3,
-  2023/2, 2024/2. Optional: 2020/1, 2018/3, 2019/5.
+- **Fetched so far:** GDC 2015/5, 2017/4, 2018/1, 2018/3, 2020/2, 2020/3, 2020/12, 2023/2, 2024/2, 2026/1-5
+  (fantasy-usable libraries; modern ones dropped; the zips hold only a few files per library). 2026/5's SoundBits Vox
+  Bestiae failed to decode (re-download). Optional: 2020/1, 2019/5. Gaps: bows (CC0 Bow.wav used), boar/pig, bats,
+  bear and big-cat roars, rodents, cave drips.
 
 ## The player's sounds
 
@@ -51,10 +58,10 @@ moonfire, rock). Mobs share a voice family, pitched and layered to tell them apa
 | Orcs, ogres, trolls, big brutes | orc, orccaster, ogre, ogremage, troll, trollaxe, trollhexer, foresttroll, foresttrollaxe, sandtroll, sandtrollhexer, hobgoblin | Sounds Great Orc Creature Library (2020/12); Bluezone Mountain Dweller Orc (2020/2); Gamemaster Troll Monster Vocalizations (2017/4); SpillAudio Character Troll (2023/13); ESM Humanoid Creatures 4 (2026/2) |
 | Beast-headed humanoids | gnoll, gnollbrute, gnollmystic, quilboar, tauren, taurencaster, centaur, centaurbrute, centaurcaster, satyr, satyrcaster, satyrrogue, makrura, makrurabrute | the orc family pitched, with Dogs (gnolls), Pig (quilboar: Coll Anderson Pig 2015/1, Pig Farm Groan 2020/1), Camel Growl (tauren, centaurs: 2020/1), Farm Animals (satyrs: Mechanical Wave 2024/2) |
 | Small and squeaky | goblin, goblincaster, kobold, murloc, tideseer, gnome, sparkwright, leper gnomes | Articulated Fun Monsters (2018/1); Chris Alan Little Fighter Guy (2018/6); Gamemaster Fun Character Voices (2017/4); murlocs add bubbles (Articulated Bubbles 2020/1) |
-| People (bandits, elves, dwarves) | bandit, banditmage, woodbandit, nightelf, nightelfdruid, ironguard, firebinder, dryad, dryadthorn, archer | Vox Hominis (2026/5); Pole Position Grunts Library (2023/7); Articulated Fight Vocalizations (2019/1); Chris Alan Hand-to-Hand Combat (2018/6) |
+| People (bandits, elves, dwarves) | bandit, banditmage, woodbandit, nightelf, nightelfdruid, ironguard, firebinder, dryad, dryadthorn, archer, succubus (a whip's crack for her attack) | Vox Hominis (2026/5); Pole Position Grunts Library (2023/7); Articulated Fight Vocalizations (2019/1); Chris Alan Hand-to-Hand Combat (2018/6) |
 | Undead | gravewarden, plaguebrewer, deathstalker, ghoul, zombie, bones_sword, minion, brute, skelmage | Coll Anderson Monster Zombie Vocal (2015/1); 344 Zombie Specimens 2 (2023/1); Glitchedtones Zombie (2019/2); ESM Humanoid Creatures 4 (2026/2); bones: Membrans Bone Crackings (2015/3) |
 | Ghosts | banshee, apparition | Articulated Ghosts (2017/1), Ghosts Return (2019/1); 344 Supernatural Ghosts (2020/1), Ghostly Presences (2026/1); Fox Ghost Whoosh (2020/4) |
-| Wolves and worgen | wolf, canyonwolf, worg, worgen, worgencaster | 344 Dog Vocalisations (2026/1); Bart Kamski Dogs (2019/1); Soundopolis Dogs (2020/12); worgen add ESM Halloween's werewolf (2026/2) |
+| Wolves and worgen | wolf, canyonwolf, silvermane, worg, worgen, worgencaster | 344 Dog Vocalisations (2026/1); Bart Kamski Dogs (2019/1); Soundopolis Dogs (2020/12); worgen add ESM Halloween's werewolf (2026/2) |
 | Big cats | tiger, panther, lion, lioness | SoundBits Collected Animals (2020/12); Phase 4 Monster Roars (2020/5) pitched (no real big-cat library found yet) |
 | Bears and big furry | bear, yeti, furbolg, furbolgshaman, moonkin, moonkincaster | Articulated Yeti Monster (2018/1); Bluezone Forest Creature (2020/2); Olivier Girardot Monsters (2018/4) |
 | Hooved beasts | boar, kodo, stag, strider | Roaring Stags (2016/5); Ivo Vicic Red Deer (2018/4); Camel Growl (2020/1); Pig (2015/1); hooves: Animal Footsteps Foley Hooves (2023/13) |

@@ -26,7 +26,7 @@ const LOOK: Record<WildKind, { top: string; low: string; ground: string; name: s
   snow: { top: '#46566c', low: '#b9c8d6', ground: '#dfe8ef', name: 'The Snowfields' },
   peaks: { top: '#24161a', low: '#8a5a48', ground: '#4a3530', name: 'Dragon Peaks' },
   cove: { top: '#2a5068', low: '#bcd8d6', ground: '#c7b28a', name: 'Pirate Cove' },
-  savanna: { top: '#5a3428', low: '#d9a27a', ground: '#9a5c3e', name: 'Red Canyons' },
+  canyons: { top: '#5a3428', low: '#d9a27a', ground: '#9a5c3e', name: 'Red Canyons' },
   moonwood: { top: '#151632', low: '#4e4f86', ground: '#2f3550', name: 'Moonwood' },
 };
 

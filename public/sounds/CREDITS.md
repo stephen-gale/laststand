@@ -1,6 +1,13 @@
 # Sound and music credits
 
-All CC0 (public domain). Built by `scripts/build-sounds.py`; the OpenGameArt packs come from the zuujis-cc0 GitHub mirrors.
+`sfx.ogg` / `sfx.json` (the premium combat, spell and loot sounds, `scripts/build-sfx.py`): trimmed takes from the Sonniss
+#GameAudioGDC bundles (royalty-free licence, sonniss.com/gdc-bundle-license; no attribution required; not for reuse
+as sound effects outside this game), libraries by David Dumais Audio, Epic Stock Media, 344 Audio, Gamemaster Audio,
+Timothy McHugh (Gorification), Justsoundeffects, Bluezone, Cinematic Sound Design, CB Sounddesign, Glitchedtones,
+Airborne Sound, Hzandbits, SoundFxwizard, InMotionAudio, Eneas Mentzel, Antisample, Gregor Quendel, DsoundE and
+Federico Soler Fernandez; plus OpenGameArt's battle sound effects Bow.wav (CC0).
+
+Everything else is CC0 (public domain). Built by `scripts/build-sounds.py`; the OpenGameArt packs come from the zuujis-cc0 GitHub mirrors.
 
 - Kenney (kenney.nl): Impact Sounds, RPG Audio — hits, thuds, leather, coins, grass, concrete and snow footsteps
 - MedicineStorm: Medieval sound effects — Weapon Textures and Weapon Impacts (opengameart.org/content/medieval-sound-effects-weapon-textures, …-weapon-impacts) — sword swings, blade clashes
