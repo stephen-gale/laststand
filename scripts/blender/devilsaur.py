@@ -452,21 +452,24 @@ attr = N('ShaderNodeAttribute'); attr.attribute_name = 'mask'
 sep = N('ShaderNodeSeparateColor'); L(attr.outputs['Color'], sep.inputs[0])
 tc = N('ShaderNodeTexCoord'); mp = N('ShaderNodeMapping'); mp.inputs['Rotation'].default_value = (math.radians(-20), 0, 0)
 L(tc.outputs['Object'], mp.inputs['Vector'])
-wave = N('ShaderNodeTexWave'); wave.wave_type = 'BANDS'; wave.bands_direction = 'Y'
-# The old world's devilsaur stripes: bold black tiger bands across the back, flanks and tail, wide at the spine and
-# tapering to ragged points down the sides, and bands round the thighs. A band wave along the body (round the leg on
-# the thighs: a second wave up Z, picked by the part id), kept where it rises above a threshold that climbs from the
-# spine (dorsal 1) to the flank (dorsal 0): so each band narrows.
-wave.inputs['Scale'].default_value = 0.7; wave.inputs['Distortion'].default_value = 3.2; wave.inputs['Detail'].default_value = 3
-wave.inputs['Detail Scale'].default_value = 0.6; L(mp.outputs['Vector'], wave.inputs['Vector'])
-wz = N('ShaderNodeTexWave'); wz.wave_type = 'BANDS'; wz.bands_direction = 'Z'
-wz.inputs['Scale'].default_value = 0.8; wz.inputs['Distortion'].default_value = 3.0; wz.inputs['Detail'].default_value = 2
-L(tc.outputs['Object'], wz.inputs['Vector'])
-islimb = N('ShaderNodeMath'); islimb.operation = 'COMPARE'; L(sep.outputs[0], islimb.inputs[0]); islimb.inputs[1].default_value = LIMB / 15; islimb.inputs[2].default_value = 0.02
-wmix = N('ShaderNodeMix'); wmix.data_type = 'FLOAT'; L(islimb.outputs[0], wmix.inputs['Factor']); L(wave.outputs['Fac'], wmix.inputs['A']); L(wz.outputs['Fac'], wmix.inputs['B'])
-thr = N('ShaderNodeMath'); thr.operation = 'MULTIPLY_ADD'; L(sep.outputs[2], thr.inputs[0]); thr.inputs[1].default_value = -0.55; thr.inputs[2].default_value = 1.02
-dif = N('ShaderNodeMath'); dif.operation = 'SUBTRACT'; L(wmix.outputs['Result'], dif.inputs[0]); L(thr.outputs[0], dif.inputs[1])
-mul = N('ShaderNodeMath'); mul.operation = 'MULTIPLY'; mul.use_clamp = True; L(dif.outputs[0], mul.inputs[0]); mul.inputs[1].default_value = 22
+# The hide's markings (Steve: no stripes, "not like a tiger"): irregular dark blotches down the spine, smaller as they
+# run down the flanks and gone before the belly, with fine freckles among them. Voronoi cells (their centres) on object
+# coordinates warped by noise so no blotch is round, kept where they rise above a threshold that climbs from the spine
+# (dorsal 1) to the flank (dorsal 0).
+nz_ = N('ShaderNodeTexNoise'); nz_.inputs['Scale'].default_value = 3.0; nz_.inputs['Detail'].default_value = 2
+L(tc.outputs['Object'], nz_.inputs['Vector'])
+warp = N('ShaderNodeVectorMath'); warp.operation = 'MULTIPLY_ADD'; L(nz_.outputs['Color'], warp.inputs[0])
+warp.inputs[1].default_value = (0.5, 0.5, 0.5); L(tc.outputs['Object'], warp.inputs[2])
+def spots(scale, k, gain):
+    v = N('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = scale; L(warp.outputs[0], v.inputs['Vector'])
+    m = N('ShaderNodeMath'); m.operation = 'MULTIPLY_ADD'; L(v.outputs['Distance'], m.inputs[0]); m.inputs[1].default_value = -k; m.inputs[2].default_value = 1.0
+    g = N('ShaderNodeMath'); g.operation = 'MULTIPLY'; L(m.outputs[0], g.inputs[0]); g.inputs[1].default_value = gain
+    return g
+big, small = spots(1.5, 1.5, 1.0), spots(4.5, 2.4, 0.8)
+spot = N('ShaderNodeMath'); spot.operation = 'MAXIMUM'; L(big.outputs[0], spot.inputs[0]); L(small.outputs[0], spot.inputs[1])
+thr = N('ShaderNodeMath'); thr.operation = 'MULTIPLY_ADD'; L(sep.outputs[2], thr.inputs[0]); thr.inputs[1].default_value = -0.5; thr.inputs[2].default_value = 0.98
+dif = N('ShaderNodeMath'); dif.operation = 'SUBTRACT'; L(spot.outputs[0], dif.inputs[0]); L(thr.outputs[0], dif.inputs[1])
+mul = N('ShaderNodeMath'); mul.operation = 'MULTIPLY'; mul.use_clamp = True; L(dif.outputs[0], mul.inputs[0]); mul.inputs[1].default_value = 14
 comb = N('ShaderNodeCombineColor'); L(sep.outputs[0], comb.inputs[0]); L(sep.outputs[1], comb.inputs[1]); L(mul.outputs[0], comb.inputs[2])
 em = N('ShaderNodeEmission'); L(comb.outputs[0], em.inputs[0])
 outn = N('ShaderNodeOutputMaterial'); L(em.outputs[0], outn.inputs['Surface'])
@@ -500,10 +503,11 @@ AO = box(AO)
 # ---- The palettes, painted on the masks ----
 def rgb(*c): return np.array(c, dtype=np.float32) / 255
 PALETTES = {
-    # Tyrant (variant): burnt orange, darker red-brown down the back, black tiger stripes, a pale cream-yellow belly.
-    'devilsaur-tyrant': dict(skin=rgb(214, 92, 28), skin_d=rgb(150, 46, 18), belly=rgb(232, 218, 146), stripe=rgb(30, 18, 14)),
-    # The Ironhide Devilsaur (in game; Steve: orange and stripes read as a tiger hybrid): dark jungle green, darker stripes, ochre belly.
-    'devilsaur': dict(skin=rgb(72, 98, 46), skin_d=rgb(34, 48, 26), belly=rgb(212, 178, 86), stripe=rgb(26, 32, 20)),
+    # The Tyrant Devilsaur (in game; Steve: orange, but no tiger stripes): burnt orange, a dark red-brown saddle, dark
+    # brown blotches and freckles down the back, a pale cream belly.
+    'devilsaur': dict(skin=rgb(214, 98, 34), skin_d=rgb(136, 46, 20), belly=rgb(236, 214, 150), stripe=rgb(98, 34, 18)),
+    # The Ironhide Devilsaur (variant): dark jungle green, darker blotches, ochre belly.
+    'devilsaur-ironhide': dict(skin=rgb(72, 98, 46), skin_d=rgb(34, 48, 26), belly=rgb(212, 178, 86), stripe=rgb(26, 32, 20)),
     # A colour variant: pale violet-blue with purple stripes and an ice-white belly.
     'devilsaur-variant-a': dict(skin=rgb(140, 160, 224), skin_d=rgb(88, 90, 176), belly=rgb(226, 232, 250), stripe=rgb(96, 54, 146)),
 }
@@ -529,8 +533,8 @@ def paint(P):
     # Lighter and warmer down the flanks, darker along the back, the belly and throat pale, the stripes over all.
     dors = np.clip(DORS, 0, 1)
     skin = mix(np.clip(P['skin'] * 1.12 + 0.03, 0, 1), P['skin'], np.clip(dors * 2, 0, 1))
-    skin = mix(skin, P['skin_d'], np.clip(dors * 1.4 - 0.4, 0, 1) * 0.75)
-    sc = (0.92 + 0.08 * SCALE) * (1 + 0.05 * np.clip(dors, 0, 1) * SCALE)  # (the scales: darker seams, lit tops)
+    skin = mix(skin, P['skin_d'], np.clip(dors * 1.6 - 0.55, 0, 1) * 0.9)  # (a dark saddle down the back)
+    sc = (0.86 + 0.14 * SCALE) * (1 + 0.05 * np.clip(dors, 0, 1) * SCALE)  # (the scales: darker seams, lit tops)
     hskin = mix(skin, P['stripe'], st) * BL * sc * (1 - 0.8 * g)[..., :1]  # (the head: g is its painted shadow)
     skin = mix(skin, P['belly'], np.clip(g, 0, 1) ** 0.8)
     stripes = st * (1 - g)
