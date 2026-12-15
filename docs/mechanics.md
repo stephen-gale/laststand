@@ -459,7 +459,9 @@ the band's bottom up to five above it.
     canyons; raptors); a Westfall-style farmstead (plains, 2026-12-15; harvest golems): a timber-framed farmhouse under a
     red roof, a windmill, a fenced wheat patch, haystacks, a pumpkin cart and an empty scarecrow post. And every harvest
     golem camp stands in farmland (2026-12-15): a patchwork of 4 m patches of bare, dusty farmland thinly sown (wheat, stubble, sprouts, a few pumpkins) out
-    to about 18 m round it, flat (no collision), the zone's own scenery and ground cover kept off them.
+    to about 18 m round it, flat (no collision), the zone's own scenery and ground cover kept off them. Broken fences (two or three posts, a snapped
+    rail, a fallen one) stand along some of the farmland's outer edges, and round bales, square bale stacks, barrels,
+    crates and sacks lie about the patches (flat props, no collision).
   - The peaks also scatter obsidian spires and basalt columns as scenery, and the cove driftwood, seaweed and crab pots.
   - **Vanilla flavours** (Steve, 2026-12-14): the desert is Silithus (an orange dust haze, golden sand, silithid hive
     spikes and arches in the walls and out on the sand; a hive mound, its arches bowed over it, kept by the Sandhive's silithids, and

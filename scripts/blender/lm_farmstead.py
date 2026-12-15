@@ -164,6 +164,40 @@ def field(name, seed, crop):
     k.export(OUT)
 
 
+def fence_broken():
+    """A 4 m run of weathered split-rail fence along a field's edge: three posts, one leaning, a rail snapped and
+    hanging, another fallen in the dirt."""
+    k = Kit('lm_fence_broken', seed=611)
+    xs = (-1.9, 0.0, 1.9)
+    for x, lean in zip(xs, (0, 9, -4)):
+        k.box((0.16, 0.16, 1.15), (x, 0, 0), rot=(0, lean, k.r.uniform(-8, 8)), paint=WOOD, jitter=0.02)
+    k.tube([(-1.9, 0, 0.85), (0.05, 0.02, 0.83)], 0.05, WOOD, n=5)                    # (top rail, left half)
+    k.tube([(0.05, 0.0, 0.82), (1.1, 0.04, 0.55), (1.3, 0.05, 0.38)], 0.05, WOOD, n=5)  # (snapped, hanging)
+    k.tube([(-1.9, 0, 0.45), (0.0, 0.0, 0.47), (1.9, 0.02, 0.44)], 0.05, WOOD, n=5)    # (low rail)
+    k.tube([(0.6, -0.35, 0.05), (1.9, -0.55, 0.05)], 0.05, WOOD_D, n=5)                # (one fallen)
+    k.export(OUT)
+
+
+def hay_bale():
+    """A round bale of hay on its side, twine round it."""
+    k = Kit('lm_haybale', seed=612)
+    k.cyl(0.6, 0.6, 1.0, (0, 0.5, 0.58), rot=(90, 0, 0), n=12, paint=BALE, jitter=0.03)
+    for y in (-0.25, 0.25): k.cyl(0.615, 0.615, 0.05, (0, y + 0.025, 0.58), rot=(90, 0, 0), n=12, paint=TWINE)
+    k.export(OUT)
+
+
+def hay_stack():
+    """Square bales stacked two high, a loose one tipped beside them."""
+    k = Kit('lm_haystack', seed=613)
+    for x, y, z, r in ((-0.5, 0, 0, 3), (0.5, 0.05, 0, -4), (0.0, 0.02, 0.5, 8)):
+        k.box((0.95, 0.6, 0.5), (x, y, z), rot=(0, 0, r), paint=BALE, jitter=0.03)
+    k.box((0.95, 0.6, 0.5), (0.3, -0.9, 0), rot=(0, 0, 60), paint=BALE, jitter=0.03)
+    k.export(OUT)
+
+
+BALE = Paint('#a08a54', top='#bca468', dark=0.55, blotch=0.4, var='#8e7c48', freq=1.6)
+TWINE = Paint('#5a4630', dark=0.7, smooth=True)
+
 F_SOIL = Paint('#ac9670', top='#b29c76', dark=1.0, blotch=0.25, freq=0.8)
 F_RIDGE = Paint('#c8b28a', top='#d0ba90', dark=1.0, blotch=0.25)
 F_STRAW = Paint('#8e7c52', top='#a69462', dark=0.45, blotch=0.3, var='#7e7448')
@@ -172,5 +206,7 @@ F_VINE = Paint('#585a34', top='#666840', dark=0.45, blotch=0.3)
 F_PUMPKIN = Paint('#8a5a2e', top='#a06c38', dark=0.5, blotch=0.3, smooth=True)
 which = ARGS[1:]
 if not which or 'farmstead' in which: farmstead()
+for nm, fn in (('fence', fence_broken), ('bale', hay_bale), ('stack', hay_stack)):
+    if not which or nm in which: fn()
 for nm, sd, crop in (('lm_field_wheat', 501, 'wheat'), ('lm_field_furrow', 502, 'furrow'), ('lm_field_cabbage', 503, 'cabbage'), ('lm_field_pumpkin', 504, 'pumpkin')):
     if not which or crop in which: field(nm, sd, crop)

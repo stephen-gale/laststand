@@ -109,6 +109,7 @@ export function golemFields(seed: number, cave: Cave, camps: CampDef[], avoid: V
   for (const c of camps) {
     if (c.boss || !c.enemies.some(e => e === 'harvestgolem' || e === 'harvestwatcher')) continue;
     const turn = r() < 0.5 ? 0 : Math.PI / 2; // (each farm's rows one way)
+    const mine: [number, number][] = [];
     for (let cx = Math.floor((c.x - FIELD_R) / CELL); cx <= Math.floor((c.x + FIELD_R) / CELL); cx++) for (let cz = Math.floor((c.z - FIELD_R) / CELL); cz <= Math.floor((c.z + FIELD_R) / CELL); cz++) {
       const k = key(cx, cz), x = (cx + 0.5) * CELL, z = (cz + 0.5) * CELL;
       if (Math.hypot(x - c.x, z - c.z) > FIELD_R - r() * 4) continue; // (a ragged edge)
@@ -117,7 +118,21 @@ export function golemFields(seed: number, cave: Cave, camps: CampDef[], avoid: V
       let t = r(), kind = FIELDS[0][0];
       for (const [f, w] of FIELDS) { if (t < w) { kind = f; break; } t -= w; }
       cells.set(k, [{ kind, x, z, rot: turn + (r() < 0.5 ? 0 : Math.PI), scale: 1, r: 0 }]);
-      clear.add(k);
+      clear.add(k); mine.push([cx, cz]);
+    }
+    // (Steve, 2026-12-15: "a few broken fences and other props like barrels, hay bales": a broken split-rail fence
+    // along some of the farm's outer edges, and hay, barrels, crates and sacks left about the fields, none on the camp.)
+    const field = new Set(mine.map(([a, b]) => key(a, b)));
+    for (const [cx, cz] of mine) {
+      const k = key(cx, cz), x = (cx + 0.5) * CELL, z = (cz + 0.5) * CELL, here = cells.get(k)!;
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        if (field.has(key(cx + dx, cz + dz)) || r() > 0.4) continue;
+        here.push({ kind: 'lm_fence_broken', x: x + dx * (CELL / 2 - 0.1), z: z + dz * (CELL / 2 - 0.1), rot: (dx ? Math.PI / 2 : 0) + (r() < 0.5 ? 0 : Math.PI), scale: 1, r: 0 });
+      }
+      if (Math.hypot(x - c.x, z - c.z) < 6 || r() > 0.16) continue;
+      const [kind, scale, rad] = pick(r(), FARM_BITS), ox = (r() - 0.5) * 2.4, oz = (r() - 0.5) * 2.4;
+      here.push({ kind, x: x + ox, z: z + oz, rot: r() * 6.28, scale: scale * (0.9 + r() * 0.2), r: rad });
+      if (kind === 'mk_barrel' && r() < 0.6) here.push({ kind: 'mk_barrel', x: x + ox + 0.75, z: z + oz + 0.2, rot: r() * 6.28, scale, r: rad });
     }
   }
 }
@@ -171,6 +186,8 @@ export function placeMarks(seed: number, kind: DungeonKind, cave: Cave, camps: C
 
 const pick = <T,>(r: number, list: T[]) => list[Math.min(list.length - 1, Math.floor(r * list.length))];
 const HW = 0.9, MK = 1.1, FOREST_K = 0.73; // (the Halloween Bits' and the Props MegaKit's sizes, as world.ts draws them)
+/** What's left lying about the golems' fields: kind, size, collision radius. */
+const FARM_BITS: [string, number, number][] = [['lm_haybale', 1, 0.6], ['lm_haybale', 1, 0.6], ['lm_haystack', 1, 0.9], ['mk_barrel', MK, 0.4], ['mk_crate', MK, 0.45], ['sack', 1, 0]];
 
 /** A landmark's pieces, round its middle, its front (rot) toward its camp and the flight point beyond. */
 export function markProps(m: Mark, r: () => number): Prop[] {

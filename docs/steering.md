@@ -818,6 +818,8 @@
 - Wild plains camps, quests Rusted Cogs + Scrap the Scarecrows, achievements family 'golems'. Their landmark (2026-12-15):
   'farmstead' on the plains (scripts/blender/lm_farmstead.py → lm_farmstead), behind a golem camp; and fields round
   every golem camp (golemFields in landmarks.ts, FIELD_R 18; lm_field_wheat/furrow/cabbage/pumpkin from the same script).
+  Steve 2026-12-15 ("still feels out of place"): golemFields also puts lm_fence_broken on 40% of the farmland's outer
+  edges and one of FARM_BITS (lm_haybale, lm_haystack, mk_barrel, mk_crate, sack) on 16% of patches over 6 m from the camp.
 
 ## Silithids (2026-12-14)
 - **Sandhive Drone** and **Sandhive Reaver** (`scripts/blender/silithid.py <Spider.glb> <out> drone|reaver`): Quaternius's
