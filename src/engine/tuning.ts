@@ -474,8 +474,8 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // Sandhive, as the hives of Classic Silithus, Tanaris and Un'Goro. Drones swarm in threes and fours (eight bladed legs,
   // quick, easily knocked about); a reaver leads the bigger swarms (great scythes raised, a slow, wide double cut that can't
   // be interrupted); stingers hover over them and dart in with the sting.
-  silithid: { hp: 150, radius: 0.6, speed: 3.9, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.7, damage: 11, arc: 1.4, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.3, clipAttack: 'Silithid_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
-  silithidreaver: { hp: 320, radius: 0.75, speed: 3.4, windup: 1.05, active: 0.1, recover: 0.75, cooldown: 1.5, reach: 2.1, damage: 19, arc: 1.7, poise: true, knockScale: 0.4, spawn: 0.6, hurt: 0.25, clipAttack: 'Reaver_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
+  silithid: { hp: 150, radius: 0.5, speed: 3.9, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.7, damage: 11, arc: 1.4, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.3, clipAttack: 'Silithid_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
+  silithidreaver: { hp: 320, radius: 0.65, speed: 3.4, windup: 1.05, active: 0.1, recover: 0.75, cooldown: 1.5, reach: 2.1, damage: 19, arc: 1.7, poise: true, knockScale: 0.4, spawn: 0.6, hurt: 0.25, clipAttack: 'Reaver_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   silithidwasp: { hp: 85, radius: 0.5, speed: 4.4, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.1, reach: 1.6, damage: 8, arc: 1.3, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.3, clipAttack: 'Stinger_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   scorpid: { hp: 230, radius: 0.55, speed: 3.6, windup: 0.95, active: 0.1, recover: 0.7, cooldown: 1.4, reach: 1.6, damage: 15, arc: 1.3, poise: true, knockScale: 0.55, spawn: 0.6, hurt: 0.25, clipAttack: 'Scorpid_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   // Worgs (scripts/blender/worg.py, a new body on Quaternius's wolf rig): the haunted woods' Shadowmaw Worg, as Classic

@@ -60,8 +60,8 @@ J0 = {b.name: J(b.name) for b in rig.data.bones}
 
 # Leg chains shrunk toward the ground under their hips (uniformly, so every bone keeps its direction and the clips
 # pose it the same way, only smaller): the spider's legs are longer than a silithid's.
-LEG_SCALE = {'drone': {'FrontLeg': 0.8, 'MidFrontLeg': 0.78, 'MidBackLeg': 0.78, 'BackLeg': 0.8},
-             'reaver': {'FrontLeg': 1.0, 'MidFrontLeg': 0.8, 'MidBackLeg': 0.8, 'BackLeg': 0.82}}[FORM]
+LEG_SCALE = {'drone': {'FrontLeg': 0.66, 'MidFrontLeg': 0.62, 'MidBackLeg': 0.62, 'BackLeg': 0.64},
+             'reaver': {'FrontLeg': 1.0, 'MidFrontLeg': 0.64, 'MidBackLeg': 0.64, 'BackLeg': 0.66}}[FORM]  # (Steve 2026-12-15: chunkier, shorter legs)
 bpy.context.view_layer.objects.active = rig; rig.select_set(True)
 bpy.ops.object.mode_set(mode='EDIT')
 inv = rig.matrix_world.inverted()
@@ -309,28 +309,28 @@ for leg in WALK:
             # Three leaf plates, each pointed at its far end and spurred past the joint; joints dark knobs.
             U1 = up_of(root, knee)
             if U1.z < 0: U1 = -U1
-            leaf(legs, S_LEAF, root, knee + (knee - root).normalized() * 0.18, 0.2, 0.085, [W1] * 5 + [lerp_w(W1, W2, 0.5)], U1)
+            leaf(legs, S_LEAF, root, knee + (knee - root).normalized() * 0.18, 0.28, 0.15, [W1] * 5 + [lerp_w(W1, W2, 0.5)], U1)
             U2 = up_of(knee, ank)
             if U2.z < 0: U2 = -U2
-            leaf(legs, S_LEAF, knee - (ank - knee).normalized() * 0.08, ank + (ank - knee).normalized() * 0.3, 0.3, 0.09,
+            leaf(legs, S_LEAF, knee - (ank - knee).normalized() * 0.08, ank + (ank - knee).normalized() * 0.3, 0.38, 0.16,
                  [lerp_w(W1, W2, 0.5), W2, W2, W2, W2, W3], U2, profile=(0.5, 0.92, 1.0, 0.85, 0.55, 0.0), bulge=0.08)
-            serrate(knee, ank, U2, 4, 0.2, 0.05, W2, edge=0.3)
-            ball(legs, S_LEG, knee, 0.12, lerp_w(W1, W2, 0.5), rings=5, sides=8)
-            ball(legs, S_LEG, ank, 0.1, lerp_w(W2, W3, 0.5), rings=5, sides=8)
+            serrate(knee, ank, U2, 3, 0.22, 0.06, W2, edge=0.38)
+            ball(legs, S_LEG, knee, 0.17, lerp_w(W1, W2, 0.5), rings=5, sides=8)
+            ball(legs, S_LEG, ank, 0.15, lerp_w(W2, W3, 0.5), rings=5, sides=8)
             U3 = up_of(ank, tip)
-            leaf(legs, S_LEAF, ank, tip, 0.15, 0.075, W3, U3, profile=(0.8, 1.0, 0.85, 0.6, 0.32, 0.0))
+            leaf(legs, S_LEAF, ank, tip, 0.22, 0.13, W3, U3, profile=(0.8, 1.0, 0.85, 0.6, 0.32, 0.0))
         else:
             # A chunky spiked thigh, then a thin dark spear of a leg.
             U1 = up_of(root, knee)
             if U1.z < 0: U1 = -U1
-            leaf(legs, S_LEAF, root, knee + (knee - root).normalized() * 0.12, 0.2, 0.12, [W1] * 5 + [lerp_w(W1, W2, 0.5)], U1,
+            leaf(legs, S_LEAF, root, knee + (knee - root).normalized() * 0.12, 0.3, 0.2, [W1] * 5 + [lerp_w(W1, W2, 0.5)], U1,
                  profile=(0.7, 1.0, 1.0, 0.85, 0.55, 0.0))
             serrate(root, knee, U1, 2, 0.16, 0.05, W1, edge=0.2)
-            ball(legs, S_LEG, knee, 0.1, lerp_w(W1, W2, 0.5), rings=5, sides=8)
+            ball(legs, S_LEG, knee, 0.16, lerp_w(W1, W2, 0.5), rings=5, sides=8)
             dk = (knee - root).normalized()
             tube(legs, S_LEG, [knee - dk * 0.15, knee, knee.lerp(ank, 0.33), knee.lerp(ank, 0.66), ank, ank.lerp(tip, 0.33), ank.lerp(tip, 0.66), ank.lerp(tip, 0.9), tip],
-                 [0.08, 0.09, 0.085, 0.08, 0.075, 0.065, 0.05, 0.03, 0], [W1, lerp_w(W1, W2, 0.5), W2, W2, lerp_w(W2, W3, 0.5), W3, W3, W3, W3], sides=7)
-            ball(legs, S_LEG, ank, 0.09, lerp_w(W2, W3, 0.5), rings=5, sides=8)
+                 [0.13, 0.15, 0.14, 0.13, 0.12, 0.11, 0.085, 0.05, 0], [W1, lerp_w(W1, W2, 0.5), W2, W2, lerp_w(W2, W3, 0.5), W3, W3, W3, W3], sides=7)
+            ball(legs, S_LEG, ank, 0.14, lerp_w(W2, W3, 0.5), rings=5, sides=8)
 
 # ======== The reaver's scythes (on the front legs: the attack lifts them and swings them down) ========
 if FORM == 'reaver':
@@ -345,13 +345,13 @@ if FORM == 'reaver':
         # The upper arm: thick, plated, up from the shoulder to the elbow.
         U1 = (knee - root).normalized().cross(n)
         if U1.z < 0: U1 = -U1
-        leaf(legs, S_LEAF, root, knee + (knee - root).normalized() * 0.2, 0.3, 0.2, [W1] * 5 + [lerp_w(W1, W2, 0.5)], U1,
+        leaf(legs, S_LEAF, root, knee + (knee - root).normalized() * 0.2, 0.36, 0.26, [W1] * 5 + [lerp_w(W1, W2, 0.5)], U1,
              profile=(0.75, 1.0, 1.0, 0.9, 0.6, 0.0))
         ball(legs, S_LEG, knee, 0.16, lerp_w(W1, W2, 0.5), rings=6, sides=10)
         # The forearm: a broad blade from the elbow to the wrist, its cutting edge underneath, serrated.
         U2 = (ank - knee).normalized().cross(n)
         if U2.z < 0: U2 = -U2
-        leaf(legs, S_LEAF, knee - (ank - knee).normalized() * 0.1, ank + (ank - knee).normalized() * 0.1, 0.32, 0.14,
+        leaf(legs, S_LEAF, knee - (ank - knee).normalized() * 0.1, ank + (ank - knee).normalized() * 0.1, 0.38, 0.2,
              [lerp_w(W1, W2, 0.5), W2, W2, W2, W2, lerp_w(W2, W3, 0.5)], U2, profile=(0.6, 0.95, 1.0, 1.0, 0.8, 0.3), bulge=0.1)
         serrate(knee, ank, -U2, 4, 0.16, 0.045, W2, edge=0.32)
         spike(spk, S_SPIKE, knee + U2 * 0.15, U2 + (knee - root).normalized() * 0.6, 0.3, 0.07, W2)
@@ -360,7 +360,7 @@ if FORM == 'reaver':
         d3 = (tip - ank)
         U3 = d3.normalized().cross(n)
         if U3.dot(V(0, -1, 0)) < 0: U3 = -U3
-        pts, _ = leaf(legs, S_LEAF, ank - d3.normalized() * 0.1, tip, 0.36, 0.09, W3, U3,
+        pts, _ = leaf(legs, S_LEAF, ank - d3.normalized() * 0.1, tip, 0.42, 0.15, W3, U3,
                       profile=(0.7, 1.0, 1.0, 0.85, 0.5, 0.0), bulge=0.42, sides=8)
         for k in range(4):
             t = 0.2 + 0.17 * k

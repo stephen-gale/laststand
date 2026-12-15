@@ -126,8 +126,8 @@ jt, jn, jh = J('Thorax'), J('Neck'), J('Head')
 # ---- The thorax: a heavy armoured barrel from the neck back to the waist ----
 TZ = jt.z + 0.08
 ty = [jn.y - 0.06, jn.y + 0.06, -0.5, -0.3, -0.12, -0.02]
-sweep(body, S_SHELL, [c(0, y, TZ + 0.1 - 0.05 * i) for i, y in enumerate(ty)], [0.24, 0.34, 0.4, 0.38, 0.3, 0.16],
-      [0.26, 0.36, 0.42, 0.4, 0.32, 0.16], [0.22, 0.3, 0.34, 0.32, 0.26, 0.14], lambda t: lerp_w(NECK, THX, t * 2), sides=12)
+sweep(body, S_SHELL, [c(0, y, TZ + 0.1 - 0.05 * i) for i, y in enumerate(ty)], [0.28, 0.4, 0.47, 0.45, 0.36, 0.2],
+      [0.3, 0.42, 0.48, 0.46, 0.38, 0.2], [0.26, 0.36, 0.4, 0.38, 0.3, 0.17], lambda t: lerp_w(NECK, THX, t * 2), sides=12)
 # A spiked ridge down its back.
 for k, y in enumerate((-0.62, -0.42, -0.22)):
     spike(spk, S_SPIKE, c(0, y, TZ + 0.42 - 0.06 * k), V(0, 0.6, 1), 0.2, 0.06, THX)
@@ -162,7 +162,7 @@ jp = [J(n) for n in CH]
 sting_dir = (jp[3] - jp[2]).normalized()
 pts = [jp[0] + V(0, -0.1, 0.12), jp[0], jp[0].lerp(jp[1], 0.5), jp[1], jp[1].lerp(jp[2], 0.5), jp[2], jp[2].lerp(jp[3], 0.5), jp[3]]
 pts = [V(CX, p.y, p.z) for p in pts]
-rad = [0.16, 0.22, 0.3, 0.34, 0.33, 0.27, 0.19, 0.1]
+rad = [0.2, 0.28, 0.38, 0.43, 0.42, 0.34, 0.24, 0.13]
 wts = [THX, lerp_w(THX, {'Abdomen': 1}, 0.6), {'Abdomen': 1}, lerp_w({'Abdomen': 1}, {'Abdomen2': 1}, 0.5), {'Abdomen2': 1},
        lerp_w({'Abdomen2': 1}, {'Abdomen3': 1}, 0.5), {'Abdomen3': 1}, lerp_w({'Abdomen3': 1}, {'Sting': 1}, 0.5)]
 sweep(body, S_ABD, pts, rad, rad, [r * 0.9 for r in rad], wts, up=V(0, -1, 0.3), sides=12, cap=False)
@@ -186,9 +186,9 @@ for side in 'LR':
         W1, W2, W3 = {f'{leg}1.{side}': 1}, {f'{leg}2.{side}': 1}, {f'{leg}3.{side}': 1}
         d2 = (j3 - j2); end = j3 + V(d2.x * 0.3, d2.y * 0.6, 0) + V(0, 0, -0.55)
         tube(legs, S_LEG, [j1, j1.lerp(j2, 0.5), j2, j2.lerp(j3, 0.5), j3, j3.lerp(end, 0.5), end],
-             [0.05, 0.055, 0.05, 0.045, 0.04, 0.03, 0], [W1, W1, lerp_w(W1, W2, 0.5), W2, lerp_w(W2, W3, 0.5), W3, W3], sides=6)
+             [0.085, 0.095, 0.085, 0.08, 0.07, 0.05, 0], [W1, W1, lerp_w(W1, W2, 0.5), W2, lerp_w(W2, W3, 0.5), W3, W3], sides=6)
         U = V(0, 0, 1)
-        leaf(legs, S_LEAF, j1.lerp(j2, 0.1), j2 + (j2 - j1).normalized() * 0.1, 0.1, 0.05, W1, U, profile=(0.6, 1.0, 1.0, 0.8, 0.5, 0.0))
+        leaf(legs, S_LEAF, j1.lerp(j2, 0.1), j2 + (j2 - j1).normalized() * 0.14, 0.16, 0.09, W1, U, profile=(0.6, 1.0, 1.0, 0.8, 0.5, 0.0))
 
 parts = [body.build(), wings.build(), legs.build(), spk.build(subdiv=0), eyes.build(subdiv=0)]
 tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in parts)

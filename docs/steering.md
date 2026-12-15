@@ -823,6 +823,9 @@
   plum drones; yellow and copper reavers; crimson and gold stingers) on the models branch, unwired. Sources, renders,
   brief and census table: `mobs/silithid/` on models. Extras on the mob list: tunneler beetle (Qiraji royalty share
   it), creeper, grub/scarab swarm. The desert's boss is still the old Sand Reaver (off); a silithid hive lord would suit.
+- 2026-12-15 Steve: chunkier, especially the legs, and smaller. Leg chains shrunk to 0.62-0.66, leg plates about 1.6x
+  thicker, the reaver's spear legs and the stinger's legs thicker, the stinger's body fuller; HEIGHT 1.0 (drone), 1.15
+  (reaver), 2.1 (stinger), radii 0.5 / 0.65. Don't grow them back without asking.
 
 ## Chimaeras (2026-12-14)
 - **Cliffwing Chimaera** (`scripts/blender/chimaera.py`): new geometry on a rig of its own (no pack has a winged or
