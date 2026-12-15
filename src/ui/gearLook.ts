@@ -1,10 +1,12 @@
 // What the warrior's wearing, on him: each armour piece in its class's colours (the knight's own palette with the
-// metal and cloth recoloured: public/models/armour_N.webp, made by scripts/make-armour.py), and the weapons of the
+// metal and cloth recoloured: public/models/armour_N.webp, made by scripts/make-armour.py), plate pieces as their
+// class's own set over that (a helm, pauldrons, chest, gloves, leggings and boots per class, built by
+// scripts/blender/plate.py into his model as plate<N>_<slot>), and the weapons of the
 // style he's fighting in (a model per class and weapon type, tinted to the class's metal). Empty armour slots show
 // him unarmoured: bare-headed, a brown cloth shirt (no cape), brown cloth trousers, bare hands and sandals; empty
 // hands show the knight's own sword and round shield.
 import * as THREE from 'three';
-import { bracketOf, type GearSlot, type Item, type Style, type WeaponType } from '../engine/loot';
+import { ARMOUR_SLOTS, bracketOf, type GearSlot, type Item, type Style, type WeaponType } from '../engine/loot';
 import type { Figure } from './models';
 import { propGroup } from './world';
 
@@ -198,12 +200,15 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
     m.color.setHex(it ? 0xffffff : BARE[slot] ?? 0xffffff);
     m.metalness = it ? m.userData.metal ?? m.metalness : 0; m.roughness = it ? m.userData.rough ?? m.roughness : 0.95;
   }
-  // No helm: his head shows. No chest piece: no cape either.
+  // Each plate piece shows its class's own set (a leather piece he's wearing shows only as the colours). No helm: his
+  // head shows (a plate helm of a set takes the place of his own helmet). No chest piece, or the Recruit's padded
+  // gambeson: no cape.
+  const set = plateOf(worn);
+  wearPlate(f, set);
   const helm = f.body.getObjectByName('Knight_Helmet'), cape = f.body.getObjectByName('Knight_Cape');
-  if (helm) helm.visible = !!worn.head;
+  if (helm) helm.visible = !!worn.head && set.head === undefined;
   blackHair(f.body.getObjectByName('Knight_Head') as THREE.Mesh | undefined);
-  if (cape) cape.visible = !!worn.chest;
-  trappings(f, worn, false);
+  if (cape) cape.visible = !!worn.chest && set.chest !== 0;
   // His own pieces mark where things go (three.js loads 'handslot.r' as 'handslotr'); the off-hand and two-handed
   // swords are only markers.
   const sword = f.body.getObjectByName('1H_Sword'), shield = f.body.getObjectByName('Round_Shield');
@@ -219,6 +224,22 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
   hold(left, 'shield', style === 'shield' ? worn.shield : undefined, shield, shield, style === 'shield', fw);
   hold(offRef?.parent ?? left, 'off', style === 'dual' ? worn.off : undefined, offRef, undefined, false, fw);
 }
+
+/** The class (bracket) of each plate piece worn. */
+export function plateOf(worn: Partial<Record<GearSlot, Item>>): Partial<Record<GearSlot, number>> {
+  const out: Partial<Record<GearSlot, number>> = {};
+  for (const slot of ARMOUR_SLOTS) { const it = worn[slot]; if (it && it.material !== 'leather') out[slot] = bracketOf(it.level); }
+  return out;
+}
+/** Show the plate set's pieces worn (plate<N>_<slot>, every class's pieces in his model, hidden but the ones worn). */
+function wearPlate(f: Figure, set: Partial<Record<GearSlot, number>>) {
+  for (const slot of ARMOUR_SLOTS) for (let n = 0; n < PLATE_SETS; n++) {
+    const o = f.body.getObjectByName(`plate${n}_${slot}`);
+    if (o) o.visible = set[slot] === n;
+  }
+}
+/** How many plate sets his model holds (one per class). */
+export const PLATE_SETS = 6;
 
 /** The Archer: leather on the Rogue (only leather goes on; anything else is ignored), the hood for a helm, her bow (in
  *  her left hand) or crossbow (her right) always in hand, her quiver on her back. */
@@ -237,7 +258,7 @@ function dressArcher(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
   if (hood) hood.visible = hooded;
   if (head) head.visible = !hooded;
   if (cape) cape.visible = !!mine(worn.chest);
-  trappings(f, worn, true);
+  trappings(f, worn);
   // Her own pieces mark where things go: her off-hand knife (the bow's hand) and two-handed crossbow; none show.
   const knife = f.body.getObjectByName('Knife'), offRef = f.body.getObjectByName('Knife_Offhand');
   const cb1 = f.body.getObjectByName('1H_Crossbow'), cb2 = f.body.getObjectByName('2H_Crossbow');
@@ -333,11 +354,10 @@ export const QUIVER = { x: 0.1, y: 0.35, z: -0.4, rx: 0, rz: -0.5 };
 
 
 // ── Trappings ────────────────────────────────────────────────────────────────────────────────────────────────────
-/** Pieces of our own (low-poly, built in code) that grow on the armour as its class climbs, so the late classes look
- *  worth chasing: the Knight's shoulders get pauldrons (Knight's), ridged (Reinforced), then great gold pauldrons with
- *  spikes (Champion's), and his helm a crest (Reinforced), then a Viking's horns (Champion's); the Archer's shoulders get
+/** Pieces of our own (low-poly, built in code) that grow on the Archer's leather as its class climbs, so the late
+ *  classes look worth chasing (the Knight's plate has whole sets of its own instead): her shoulders get
  *  leather pads (Ranger's), a fur ruff (Hardened), then big spiked bone-and-fur shoulders (Stalker's) and a fur mantle
- *  with her Stalker's chest. Champion's and Stalker's pieces have a faint glow in their trim. Each piece is authored in
+ *  with her Stalker's chest. Stalker's pieces have a faint glow in their trim. Each piece is authored in
  *  the figure's own frame (y up, z out of its front, x to its left, metres on a 1.9 m figure) and hung on its bone. */
 const TRIM = {
   shoulder: { x: 0.1, y: 0.1, z: 0 }, // (from the upper arm's joint)
@@ -345,24 +365,6 @@ const TRIM = {
 };
 const flat = (colour: number, o: { metal?: number; rough?: number; glow?: number } = {}) =>
   new THREE.MeshStandardMaterial({ color: colour, metalness: o.metal ?? 0, roughness: o.rough ?? 0.8, flatShading: true, emissive: o.glow ?? 0 });
-/** A tapered, curved horn: a ring of `sides` swept along `path` from r0 to r1. */
-function horn(path: THREE.Vector3[], r0: number, r1: number, sides = 6) {
-  const curve = new THREE.CatmullRomCurve3(path), n = 10, P: number[] = [], I: number[] = [];
-  for (let i = 0; i <= n; i++) {
-    const t = i / n, c = curve.getPoint(t), tan = curve.getTangent(t), r = r0 + (r1 - r0) * t;
-    const a = new THREE.Vector3(0, 1, 0); if (Math.abs(tan.dot(a)) > 0.9) a.set(1, 0, 0);
-    const u = new THREE.Vector3().crossVectors(tan, a).normalize(), v = new THREE.Vector3().crossVectors(tan, u);
-    for (let k = 0; k < sides; k++) { const q = (k / sides) * Math.PI * 2; P.push(...c.clone().addScaledVector(u, Math.cos(q) * r).addScaledVector(v, Math.sin(q) * r).toArray()); }
-  }
-  for (let i = 0; i < n; i++) for (let k = 0; k < sides; k++) {
-    const a = i * sides + k, b = i * sides + (k + 1) % sides, c = a + sides, d = b + sides;
-    I.push(a, c, b, b, c, d);
-  }
-  const tip = P.length / 3; P.push(...curve.getPoint(1).toArray());
-  for (let k = 0; k < sides; k++) I.push(n * sides + k, tip, n * sides + (k + 1) % sides);
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
-  return g;
-}
 /** A spike: a low-poly cone pointing along `dir` from `at`. */
 function spike(at: THREE.Vector3, dir: THREE.Vector3, len: number, r: number, mat: THREE.Material) {
   const m = new THREE.Mesh(new THREE.ConeGeometry(r, len, 5), mat);
@@ -384,22 +386,11 @@ function fur(r: number, tube: number, colour: number, arc = Math.PI * 2) {
   return new THREE.Mesh(g, flat(colour, { rough: 1 }));
 }
 
-/** The pieces for one shoulder (side 1 his left, −1 his right), by class and bracket; empty below the classes that
+/** The pieces for one of her shoulders (side 1 her left, −1 her right), by bracket; empty below the classes that
  *  have them. */
-function shoulderPiece(archer: boolean, b: number, side: number): THREE.Object3D | null {
+function shoulderPiece(b: number, side: number): THREE.Object3D | null {
   if (b < 3) return null;
-  const g = new THREE.Group(), out = new THREE.Vector3(side, 0, 0);
-  if (!archer) {
-    const metal = b >= 5 ? flat(0xd8a840, { metal: 0.85, rough: 0.35, glow: 0x3a2400 }) : flat(b >= 4 ? 0x7c808a : 0xc4c8d0, { metal: 0.8, rough: 0.4 });
-    const p = pauldron(b >= 5 ? 0.26 : b >= 4 ? 0.23 : 0.2, metal); p.rotation.z *= side; g.add(p);
-    if (b >= 4) { const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.07, b >= 5 ? 0.42 : 0.34), metal); ridge.position.set(side * 0.05, (b >= 5 ? 0.2 : 0.17), 0); ridge.rotation.z = -0.35 * side; g.add(ridge); }
-    if (b >= 5) {
-      const steel = flat(0xe8e4dc, { metal: 0.9, rough: 0.3, glow: 0x2a1c00 });
-      for (const [x, y, z, l] of [[0.03, 0.18, 0, 0.26], [0.13, 0.11, 0.11, 0.2], [0.13, 0.11, -0.11, 0.2]] as const)
-        g.add(spike(new THREE.Vector3(side * x, y, z), new THREE.Vector3(side * (0.5 + x * 3), 1, z * 2), l, 0.05, steel));
-    }
-    return g;
-  }
+  const g = new THREE.Group();
   const leather = flat(b >= 5 ? 0x2e2620 : 0x5a3e28, { rough: 0.9, glow: b >= 5 ? 0x0c1a14 : 0 });
   const p = pauldron(b >= 5 ? 0.22 : 0.18, leather, 0.6); p.rotation.z *= side; g.add(p);
   if (b >= 4) { const f = fur(0.14, 0.065, b >= 5 ? 0x8a8478 : 0x7a5e44); f.rotation.x = Math.PI / 2; f.position.set(-side * 0.04, 0.05, 0); f.scale.set(1, 1, 0.6); g.add(f); }
@@ -408,28 +399,11 @@ function shoulderPiece(archer: boolean, b: number, side: number): THREE.Object3D
     for (const [x, y, z, l] of [[0.04, 0.13, 0.06, 0.28], [0.04, 0.13, -0.06, 0.28], [0.14, 0.08, 0, 0.22], [0.1, 0.09, 0.13, 0.18], [0.1, 0.09, -0.13, 0.18]] as const)
       g.add(spike(new THREE.Vector3(side * x, y, z), new THREE.Vector3(side * (0.25 + x * 2.5), 1, z * 2.5), l, 0.04, bone));
   }
-  g.position.add(out.multiplyScalar(0)); return g;
-}
-/** The helm's: a crest (Reinforced) or a Viking's horns (Champion's), in the helmet's own space (about a unit across). */
-function helmPiece(b: number): THREE.Object3D | null {
-  if (b < 4) return null;
-  const g = new THREE.Group();
-  if (b === 4) {
-    // (a horsehair crest: a fan of red plumes from brow to nape)
-    const red = flat(0xb02a1e, { rough: 0.95 });
-    for (let k = 0; k < 7; k++) { const a = -0.9 + k * 0.3, m = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.7, 0.3), red); m.position.set(0, 0.75 + Math.cos(a) * 0.45, Math.sin(a) * 0.75 - 0.15); m.rotation.x = a; g.add(m); }
-    return g;
-  }
-  const ivory = flat(0xeee2c4, { rough: 0.55 }), band = flat(0xd8a840, { metal: 0.85, rough: 0.35, glow: 0x3a2400 });
-  for (const side of [-1, 1]) {
-    g.add(new THREE.Mesh(horn([new THREE.Vector3(side * 0.7, 0.5, 0), new THREE.Vector3(side * 1.2, 0.7, 0.1), new THREE.Vector3(side * 1.5, 1.15, 0.25), new THREE.Vector3(side * 1.45, 1.75, 0.35)], 0.3, 0.04), ivory));
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.08, 4, 8), band); ring.position.set(side * 0.78, 0.58, 0); ring.rotation.y = Math.PI / 2; ring.rotation.x = 0.4 * side; g.add(ring);
-  }
   return g;
 }
 /** The Archer's Stalker's chest: a fur mantle round her neck and shoulders. */
-function mantlePiece(archer: boolean, b: number): THREE.Object3D | null {
-  if (!archer || b < 5) return null;
+function mantlePiece(b: number): THREE.Object3D | null {
+  if (b < 5) return null;
   const m = fur(0.22, 0.08, 0x8a8478); m.rotation.x = Math.PI / 2 - 0.25; m.scale.set(1.1, 0.95, 1);
   const g = new THREE.Group(); g.add(m); return g;
 }
@@ -454,23 +428,13 @@ function hang(f: Figure, bone: THREE.Object3D | undefined, name: string, key: st
   piece.traverse(o => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; });
   holder.add(piece); bone.add(holder);
 }
-/** Put on (or take off) the trappings for what's worn. */
-function trappings(f: Figure, worn: Partial<Record<GearSlot, Item>>, archer: boolean) {
-  const mine = (it: Item | undefined) => (it && (!archer || it.material === 'leather') ? it : undefined);
+/** Put on (or take off) the Archer's trappings for what's worn. */
+function trappings(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
+  const mine = (it: Item | undefined) => (it && it.material === 'leather' ? it : undefined);
   const br = (slot: GearSlot) => { const it = mine(worn[slot]); return it ? bracketOf(it.level) : -1; };
-  const sb = br('shoulders'), hb = br('head'), cb = br('chest');
+  const sb = br('shoulders'), cb = br('chest');
   for (const [bone, side] of [['upperarml', 1], ['upperarmr', -1]] as const)
-    hang(f, f.body.getObjectByName(bone), 'trim-shoulder', sb >= 3 ? `${archer}:${sb}` : null, () => shoulderPiece(archer, sb, side), new THREE.Vector3(side * TRIM.shoulder.x, TRIM.shoulder.y, TRIM.shoulder.z));
+    hang(f, f.body.getObjectByName(bone), 'trim-shoulder', sb >= 3 ? `${sb}` : null, () => shoulderPiece(sb, side), new THREE.Vector3(side * TRIM.shoulder.x, TRIM.shoulder.y, TRIM.shoulder.z));
   const chest = f.body.getObjectByName('chest');
-  hang(f, chest, 'trim-mantle', archer && cb >= 5 ? 'mantle' : null, () => mantlePiece(archer, cb), new THREE.Vector3(0, TRIM.mantle.y, TRIM.mantle.z));
-  // (The helm's ride on the helmet itself, in its own space, hidden with it.)
-  const helm = f.body.getObjectByName('Knight_Helmet');
-  if (helm && !archer) {
-    const key = hb >= 4 ? `${hb}` : null;
-    if ((helm.userData.trim ?? null) !== key) {
-      helm.userData.trim = key; helm.getObjectByName('trim-helm')?.removeFromParent();
-      const p = hb >= 4 ? helmPiece(hb) : null;
-      if (p) { p.name = 'trim-helm'; p.traverse(o => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; }); helm.add(p); }
-    }
-  }
+  hang(f, chest, 'trim-mantle', cb >= 5 ? 'mantle' : null, () => mantlePiece(cb), new THREE.Vector3(0, TRIM.mantle.y, TRIM.mantle.z));
 }

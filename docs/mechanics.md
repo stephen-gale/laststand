@@ -1004,12 +1004,24 @@ his own steel. He holds the weapons of the style in use (sword and shield: main 
 wield: a blade in each hand), a model for each class and weapon type from the KayKit packs, tinted to the class's
 metal (`src/ui/gearLook.ts`). In the run and on the paper doll.
 
-**Trappings** grow on the armour as its class climbs (our own low-poly pieces, built in code), so the last classes
-are worth chasing. The Knight's shoulders: pauldrons (Knight's, levels 16–20), ridged pauldrons (Reinforced, 21–25),
-then great gold pauldrons with steel spikes (Champion's, 26–30); his helm: a red crest (Reinforced), then a Viking's
-horns with gold bands (Champion's). The Archer's shoulders: leather pads (Ranger's), with a fur ruff (Hardened), then
-big dark shoulders bristling with bone spikes (Stalker's); her Stalker's jerkin adds a fur mantle. Champion's and
-Stalker's pieces glow faintly. The Knight's helm is always closed and the Archer's hood always up when worn.
+**Plate sets** (2026-12-15): over those colours, every plate piece the Knight wears shows its class's own model, so
+each class looks different, piece by piece (our own low-poly sets, `scripts/blender/plate.py`, built into his model):
+
+| Class | Helm | Shoulders | Chest | Gloves | Leggings | Boots |
+|---|---|---|---|---|---|---|
+| Recruit's (1–5) | padded leather cap with ear flaps | leather caps | quilted gambeson, belt (no cape) | leather wraps | cloth, leather knee pads | leather boots, turned-down cuffs |
+| Iron (6–10) | conical nasal helm over a mail coif | small round spaulders | mail hauberk, belt | mail mittens, leather cuffs | mail chausses | boots with iron toecaps |
+| Steel (11–15) | bascinet with a pointed visor, mail aventail | three overlapping lames | breastplate over mail, faulds | gauntlets with flared cuffs | cuisses and knee cops | sabatons |
+| Knight's (16–20) | great helm, eye slit, gold trim, blue plume | big round pauldrons, gold rim and rivets | blue tabard with a gold cross | gauntlets, gold cuffs | gold knee cops | pointed sabatons, gold cuffs |
+| Reinforced (21–25) | armet with a ridge, spiked brow, crimson horsehair | stacked angular plates, two spikes | ridged plate, crimson sash, a skirt of plates | spiked gauntlets | spiked knee cops | spiked, pointed sabatons |
+| Champion's (26–30) | gold winged crown-helm, glowing eyes | huge three-tier gold pauldrons, spikes, glowing gem | gold cuirass, glowing heart-gem, white tabard | gold clawed gauntlets, gem | great gold knee cops | gold, winged spurs |
+
+The Knight's helm (a set's) is always closed or worn; a leather piece on him shows only as the colours.
+
+**Trappings** grow on the Archer's leather as its class climbs (our own low-poly pieces, built in code), so the last
+classes are worth chasing: her shoulders get leather pads (Ranger's), with a fur ruff (Hardened), then big dark
+shoulders bristling with bone spikes (Stalker's); her Stalker's jerkin adds a fur mantle. Stalker's pieces glow
+faintly. Her hood is always up when worn.
 
 
 ## Achievements
