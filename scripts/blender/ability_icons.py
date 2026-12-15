@@ -120,8 +120,52 @@ def paint(m):
     L(tz.outputs['Result'], tint.inputs[0])
     m3 = nt.nodes.new('ShaderNodeMix'); m3.data_type = 'RGBA'; m3.blend_type = 'MULTIPLY'; m3.inputs['Factor'].default_value = 1
     L(m2.outputs['Result'], m3.inputs['A']); L(tint.outputs[0], m3.inputs['B'])
-    L(m3.outputs['Result'], base)
-    bsdf.inputs['Metallic'].default_value = 0.25; bsdf.inputs['Roughness'].default_value = 0.42
+    # worked steel, only where the colour is a grey (low saturation, not dark): hammer dents, scratches, worn patches
+    hsv = nt.nodes.new('ShaderNodeSeparateColor'); hsv.mode = 'HSV'; L(src, hsv.inputs[0])
+    sat = nt.nodes.new('ShaderNodeMapRange'); sat.inputs['From Min'].default_value = 0.38; sat.inputs['From Max'].default_value = 0.6
+    sat.inputs['To Min'].default_value = 1; sat.inputs['To Max'].default_value = 0; L(hsv.outputs['Green'], sat.inputs['Value'])
+    val = nt.nodes.new('ShaderNodeMapRange'); val.inputs['From Min'].default_value = 0.03; val.inputs['From Max'].default_value = 0.1
+    L(hsv.outputs['Blue'], val.inputs['Value'])
+    metal = nt.nodes.new('ShaderNodeMath'); metal.operation = 'MULTIPLY'; L(sat.outputs['Result'], metal.inputs[0]); L(val.outputs['Result'], metal.inputs[1])
+    # hammer dents: voronoi cells, each a shallow dish with its own shade
+    dm = nt.nodes.new('ShaderNodeMapping'); dm.inputs['Scale'].default_value = (4, 4, 4); L(tc.outputs['Object'], dm.inputs[0])
+    vo = nt.nodes.new('ShaderNodeTexVoronoi'); vo.feature = 'F1'; vo.inputs['Randomness'].default_value = 0.9; L(dm.outputs[0], vo.inputs['Vector'])
+    vo2 = nt.nodes.new('ShaderNodeTexVoronoi'); vo2.feature = 'DISTANCE_TO_EDGE'; L(dm.outputs[0], vo2.inputs['Vector'])
+    # scratches: thin stretched noise in two directions
+    def scratches(rot, scale):
+        sm = nt.nodes.new('ShaderNodeMapping'); sm.inputs['Rotation'].default_value = rot; sm.inputs['Scale'].default_value = scale
+        L(tc.outputs['Object'], sm.inputs[0])
+        sn = nt.nodes.new('ShaderNodeTexNoise'); sn.inputs['Scale'].default_value = 1; sn.inputs['Detail'].default_value = 2; L(sm.outputs[0], sn.inputs['Vector'])
+        sr = nt.nodes.new('ShaderNodeMapRange'); sr.inputs['From Min'].default_value = 0.485; sr.inputs['From Max'].default_value = 0.5
+        sr2 = nt.nodes.new('ShaderNodeMapRange'); sr2.inputs['From Min'].default_value = 0.515; sr2.inputs['From Max'].default_value = 0.5
+        mn = nt.nodes.new('ShaderNodeMath'); mn.operation = 'MINIMUM'
+        L(sn.outputs['Fac'], sr.inputs['Value']); L(sn.outputs['Fac'], sr2.inputs['Value']); L(sr.outputs['Result'], mn.inputs[0]); L(sr2.outputs['Result'], mn.inputs[1])
+        return mn.outputs[0]
+    sa = scratches((0.3, 0.2, 0.7), (90, 1.6, 1.6)); sb = scratches((-0.4, 0.5, -0.6), (80, 1.4, 1.4))
+    sc_ = nt.nodes.new('ShaderNodeMath'); sc_.operation = 'MAXIMUM'; L(sa, sc_.inputs[0]); L(sb, sc_.inputs[1])
+    # worn patches: big soft noise, darker and warmer
+    wm = nt.nodes.new('ShaderNodeTexNoise'); wm.inputs['Scale'].default_value = 1.6; wm.inputs['Detail'].default_value = 6; L(tc.outputs['Object'], wm.inputs['Vector'])
+    wr = nt.nodes.new('ShaderNodeMapRange'); wr.inputs['From Min'].default_value = 0.45; wr.inputs['From Max'].default_value = 0.7; L(wm.outputs['Fac'], wr.inputs['Value'])
+    t1 = nt.nodes.new('ShaderNodeMix'); t1.data_type = 'RGBA'; t1.blend_type = 'MULTIPLY'; t1.inputs['B'].default_value = (0.55, 0.48, 0.42, 1)
+    L(wr.outputs['Result'], t1.inputs['Factor']); L(m3.outputs['Result'], t1.inputs['A'])
+    # dents shade: darker in the middle of each cell, a light rim at its edge
+    dsh = nt.nodes.new('ShaderNodeMapRange'); dsh.inputs['To Min'].default_value = 0.78; dsh.inputs['To Max'].default_value = 1.12
+    L(vo.outputs['Color'], dsh.inputs['Value'])
+    t2 = nt.nodes.new('ShaderNodeMix'); t2.data_type = 'RGBA'; t2.blend_type = 'MULTIPLY'; t2.inputs['Factor'].default_value = 1
+    L(t1.outputs['Result'], t2.inputs['A']); L(dsh.outputs['Result'], t2.inputs['B'])
+    t3 = nt.nodes.new('ShaderNodeMix'); t3.data_type = 'RGBA'; t3.blend_type = 'SCREEN'; t3.inputs['B'].default_value = (1, 0.97, 0.9, 1)
+    sf = nt.nodes.new('ShaderNodeMath'); sf.operation = 'MULTIPLY'; sf.inputs[1].default_value = 0.6; L(sc_.outputs[0], sf.inputs[0])
+    L(sf.outputs[0], t3.inputs['Factor']); L(t2.outputs['Result'], t3.inputs['A'])
+    fin = nt.nodes.new('ShaderNodeMix'); fin.data_type = 'RGBA'
+    L(metal.outputs[0], fin.inputs['Factor']); L(m3.outputs['Result'], fin.inputs['A']); L(t3.outputs['Result'], fin.inputs['B'])
+    L(fin.outputs['Result'], base)
+    # and the same dents and scratches in the surface, so the light catches them
+    hb = nt.nodes.new('ShaderNodeMath'); hb.operation = 'ADD'; L(vo.outputs['Distance'], hb.inputs[0])
+    sneg = nt.nodes.new('ShaderNodeMath'); sneg.operation = 'MULTIPLY'; sneg.inputs[1].default_value = -0.05; L(sc_.outputs[0], sneg.inputs[0]); L(sneg.outputs[0], hb.inputs[1])
+    hm = nt.nodes.new('ShaderNodeMath'); hm.operation = 'MULTIPLY'; L(hb.outputs[0], hm.inputs[0]); L(metal.outputs[0], hm.inputs[1])
+    bump = nt.nodes.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.08; bump.inputs['Distance'].default_value = 0.04
+    L(hm.outputs[0], bump.inputs['Height']); L(bump.outputs['Normal'], bsdf.inputs['Normal'])
+    bsdf.inputs['Metallic'].default_value = 0.4; bsdf.inputs['Roughness'].default_value = 0.32
     if 'Specular IOR Level' in bsdf.inputs: bsdf.inputs['Specular IOR Level'].default_value = 0.7
 
 
