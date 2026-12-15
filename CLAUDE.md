@@ -19,7 +19,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
   every control reachable by one thumb: a Diablo Immortal-style cluster in the bottom-right corner (big Strike, ability
   slots round it, positions in `src/ui/layout.ts`); drag above it to move.
 - Run `npm test` before shipping, and check visual changes with `npm run shot` (builds, plays a few seconds headlessly
-  at 393 × 744, screenshots into `shots/`). `#autotest` in the URL exposes `__game()`, `__set(fn)` and `__tp(x, z)`.
+  at 393 × 744, screenshots into `shots/`). Zone showcase images (every camp mob of each wild zone in its idle pose, marketplace-style): `npm run showcase [zone ...]` into `shots/showcase/` (`showcase.html`, `src/showcase.ts`; re-run after mob changes). `#autotest` in the URL exposes `__game()`, `__set(fn)` and `__tp(x, z)`.
 - Keep `docs/mechanics.md` in step with the engine: every change to abilities, talents, gear, shrines, run levels, enemies, camps, the rift or
   XP (`src/engine/mechanics.test.ts` checks the talent, shrine, suffix and enemy tables against the code). Record Steve's decisions in
   the table in `docs/design.md`.

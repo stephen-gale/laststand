@@ -329,6 +329,14 @@ const COVE_TIERS: EnemyType[][][] = [
   [['naga', 'naga', 'naga', 'nagacaster', 'nagacaster'], ['naga', 'naga', 'naga', 'naga', 'naga', 'nagacaster'], ['waterelemental', 'waterelemental', 'waterelemental'], ['waterelemental', 'waterelemental', 'naga', 'naga'], ['naga', 'naga', 'naga', 'naga', 'nagacaster'], ['naga', 'naga', 'nagacaster', 'nagacaster', 'nagacaster'], ['turtle', 'turtle', 'turtle'], ['turtle', 'turtle', 'turtle'], ['crab', 'crab', 'crab', 'crab'], ['crab', 'crab', 'crab'], ['makrura', 'makrura', 'makrurabrute', 'makrurabrute'], ['makrurabrute', 'makrura', 'makrura', 'makrura']],
 ];
 
+/** Every mob type a wild zone's camps can hold, in the order its tables first name them (the forest's landmarks' camps
+ *  too); used by the zone showcase images (scripts/showcase.py). */
+export function campTypes(kind: WildKind): EnemyType[] {
+  const tables: EnemyType[][][][] = kind === 'forest' ? [TIERS, ...Object.values(SITE_TIERS)]
+    : [{ cave: MINE_TIERS, crypt: CRYPT_TIERS, swamp: SWAMP_TIERS, desert: DESERT_TIERS, snow: SNOW_TIERS, peaks: PEAKS_TIERS, haunted: HAUNTED_TIERS, plains: PLAINS_TIERS, jungle: JUNGLE_TIERS, cove: COVE_TIERS, savanna: SAVANNA_TIERS, moonwood: MOONWOOD_TIERS }[kind]];
+  return [...new Set(tables.flat(3))];
+}
+
 /** Lay out a biome's zone in its box from the zone's random stream: open ground, as the forest is (Steve, 2026-12-14: no
  *  more rooms and tunnels, so every zone has room for landmarks), the whole box inside a wavy rim, with its own stands,
  *  thickets, rock masses or stone blocks to walk round; a yard for the settlement where you land (`land`, near the middle
