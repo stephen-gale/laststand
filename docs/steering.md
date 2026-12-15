@@ -1060,3 +1060,21 @@ and ears. ~7.7k tris, one 512 atlas. Palettes `hyena`, `hyena-variant-a` (purple
 textures; only `hyena` is wired. Wild plains packs (PLAINS_TIERS); quests Bristly Manes + The Laughing Pack; beasts
 achievements. Census (48 wiki images, models branch mobs/hyena/reference-brief.md): one Classic model in many coats,
 plus the newer chunky retail model (not used). When the plains split, the hyenas go to the Barrens-like zone.
+
+## The Ebonpact (our Shadow Council, 2026-12-15)
+
+- Types `pactwarlock` (Ebonpact Warlock, 'shadow' shots) and `pactenforcer` (Ebonpact Enforcer, mace chop), both from
+  `scripts/blender/pact.py <dir holding human.blend> <out> warlock|enforcer`, layered on the Redmask Cutthroat's
+  human.blend (human.py), so body, face and head carry over. Warlock: the mask and sword set aside, a long violet robe
+  with a pointed ragged hem and a green rune band, a black tabard with a green eye sigil, a fan of black spikes behind
+  the neck, iron pauldrons with bone horns, a black goatee, staff with two horns round a fel-green orb, fel fire in the
+  left hand. Enforcer: the mask dyed violet, charcoal leathers, iron pauldrons with spikes, a violet eye tabard front
+  and back, a flanged spiked mace. Eyes on `pact_<form>_glow` (fel green, strength 0.8). ~5.4k / 6.4k tris.
+- Census (40 wiki images: Shadowsworn, Jaedenar, Dark Strand, Burning and Searing Blade, Shadow Council Warlock and
+  Enforcer, the demon lords): robed casters lead (about 22), armoured enforcers and thugs next (about 11): those two
+  are the core. Extras on mobs.csv: summoner (with a voidwalker or felhunter), assassin, shadow lord (Fel'dan,
+  Banehollow). Brief at models branch mobs/pact/reference-brief.md.
+- Parked in Moonwood (cult camps in every tier; the Fel Circle landmark may stand behind one) until the planned Felwood
+  zone ships: move them there then, beside the demons. Quests Sigils of the Pact + Break the Ebonpact; achievements
+  family 'ebonpact' (Pactbreaker).
+
