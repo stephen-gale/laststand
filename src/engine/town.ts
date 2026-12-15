@@ -54,9 +54,11 @@ const HAMLETS = ['Alder Rest', 'Bramblegate', 'Cinderfold', 'Deepwatch', 'Embers
   'Wayfarer\'s Rest', 'Wolfsbane Post', 'Yew Hollow'];
 
 /** Each building's footprint (a radius, in m, at TOWN_SCALE: how much room it wants and what you bump into). */
-const SIZE: Record<string, number> = { home_a: 2.0, home_b: 2.3, tavern: 2.9, blacksmith: 2.9, church: 2.5, market: 3.8, well: 1.5, windmill: 2.4, lumbermill: 3.0, barracks: 4.7, archery: 5.2, sanctum: 2.9 };
-/** The Wizard's Sanctum's size, drawn (its model is built 24 m tall; Steve found that huge beside the rest). */
-const SANCTUM_SCALE = 0.66;
+const SIZE: Record<string, number> = { home_a: 2.0, home_b: 2.3, tavern: 2.9, blacksmith: 2.9, church: 2.5, market: 3.8, well: 1.5, windmill: 2.4, lumbermill: 3.0, barracks: 4.7, archery: 5.2, sanctum: 3.5 };
+/** The Wizard's Sanctum's size, drawn (its model is built 24 m tall; Steve found that huge beside the rest, then two thirds small beside the barracks). */
+const SANCTUM_SCALE = 0.8;
+/** How far from the garrison's middle an open spot for it may be (m) before a nearer home, mill or smithy makes way. */
+const SANCTUM_NEAR = 18;
 /** Buildings drawn bigger than the pack has them (its barracks and archery range are made to fit one hex, as small as a
  *  cottage): how much bigger, and a little taller again so they don't look squat. */
 const GROW: Record<string, number> = { barracks: 1.6, archery: 1.6 };
@@ -223,7 +225,9 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       const d = Math.hypot(x - m.x, z - m.z);
       if (d < bd && room({ x, z }, rr)) { best = { x, z }; bd = d; }
     }
-    if (!best) {
+    const open = best; // (an open spot far from the garrison only if nothing nearer can make way for it)
+    if (!best || bd > SANCTUM_NEAR) {
+      best = null;
       // (In place of the nearest home, mill or smithy, and any others of those in its way.)
       const spare = (q: Piece) => /^t_(home_a|home_b|lumbermill|windmill|blacksmith)_/.test(q.kind);
       const cands = pieces.filter(spare).sort((a, b) => Math.hypot(a.x - m.x, a.z - m.z) - Math.hypot(b.x - m.x, b.z - m.z));
@@ -233,7 +237,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
         if (gone.some(b => !b || !spare(b))) continue;
         const keep = placed.filter(q => !hit.includes(q));
         placed.length = 0; placed.push(...keep);
-        if (!room(h, rr)) { placed.push(...hit); continue; }
+        if (!room(h, rr) || Math.hypot(h.x - m.x, h.z - m.z) > bd) { placed.push(...hit); continue; }
         best = { x: h.x, z: h.z };
         for (let n = pieces.length - 1; n >= 0; n--) {
           const q = pieces[n];
@@ -242,6 +246,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
         break;
       }
     }
+    best ??= open;
     if (best) {
       placed.push({ ...best, rr });
       pieces.push({ kind: `t_sanctum_${colour}`, ...best, rot: face(best), scale: SANCTUM_SCALE, r: rr * 0.85 });
