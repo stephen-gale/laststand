@@ -1232,7 +1232,12 @@ it's sold or discarded; what's worn and in the bag count too. **Tap the city's b
 Wizard's Sanctum never takes its place) for the **Wardrobe**: the doll, "Looks collected: N / 36", and for each armour
 slot its own look and every look collected for it; tap one and it shows over what's worn there (`mog`), on the doll and
 in the game at once. Only how it looks: the stats are the piece's own. As WoW, a look shows only over something worn in
-that slot.
+that slot. Looks are **each character's own** (Steve): they're kept on the character, so another character, even of the
+same class, starts with none.
+
+**Loot pools** (Steve, 2026-12-15): nothing a class can't use ever drops for it (no plate for the Mage, no bow for the
+Warrior): camp drops, rare elites' blues, quest rewards, epics and starting gear all come from the class's own tables
+(`DROPS`, `CLASS_GEAR`, `EPIC_SETS`); `lootpool.test.ts` rolls every class's pools to check.
 
 ## Rare elites
 Steve, 2026-12-15: a camp waking has a **5%** chance (`RARE.chance`) that one of its mobs (not a boss or his guards, nor a
