@@ -391,7 +391,7 @@ export function pickTarget(s: State, range: number, aim: number, ok: (e: Enemy) 
     if (!targetable(e) || !ok(e)) continue;
     const d = sub(e.pos, s.player.pos), dist = len(d);
     if (dist > range) continue;
-    const score = dist + Math.abs(wrap(angleOf(d) - aim)) * 1.6;
+    const score = dist + Math.abs(wrap(angleOf(d) - aim)) * 1.6 + (PASSIVE.includes(e.type) && (e.state === 'idle' || e.state === 'home') ? 8 : 0); // (a grazing stag isn't struck by a swing meant for the wolf beside it)
     if (score < bestScore) { bestScore = score; best = e; }
   }
   return best;
