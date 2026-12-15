@@ -860,8 +860,8 @@
 ## Lions (2026-12-14)
 
 The wild plains' Sunhide prides. Both forms are the shared big cat (scripts/blender/bigcat.py, the tiger thread's body):
-the Sunhide Huntress is its 'lioness' palette drawn as a tint of the tiger (public/models/lioness.webp); the Sunhide Lion
-is scripts/blender/lion.py, run on bigcat's output: bigcat.blend in the 'lion' palette plus a smooth dark ruff round the
+the Sunhide Huntress is its 'lioness' palette on the lions' own head (lion.py writes lioness.glb too); the Sunhide Lion
+is scripts/blender/lion.py, run on bigcat's output with CAT=lion (a domed crown, small rounded ears upright on it: Steve, 2026-12-15): bigcat.blend in the 'lion' palette plus a smooth dark ruff round the
 neck, crown, throat and chest, about 150 chunky pointed locks grown out of it (framing the face, sweeping back, a crest
 along the spine), and a tuft on the tail, all in a second material (lion_mane, a 256 px gradient). Rebuild the lion after
 any change to bigcat.py. Reference census and brief: models branch mobs/lion. Extras: black, white and blue-green coats.
