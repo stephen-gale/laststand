@@ -1,9 +1,11 @@
 # The Wizard's Sanctum: the city's mage tower, where the Mage learns her talents (Steve, 2026-12-15). An original design
-# in the spirit of a WoW mage quarter: a pale stone drum hall with buttresses round a tall octagonal tower, violet
-# slate roofs, gold trim, windows lit violet, and a spire crowned by a glowing crystal with three smaller ones floating
-# round it. Its door faces Blender's -Y (the game's +Z, the way the town turns a building to its street).
+# in the spirit of a WoW mage quarter: a pale stone drum hall with buttresses round a tall octagonal tower, slate roofs
+# in the city's colour (blue, green, red or yellow, sampled from the Medieval Hexagon buildings' roofs, as Steve asked),
+# gold trim, lit windows, and a spire crowned by a glowing crystal with three smaller ones floating round it. Its door
+# faces Blender's -Y (the game's +Z, the way the town turns a building to its street). One GLB per colour,
+# t_sanctum_<colour>.glb; ship with `node scripts/landmarks.mjs <out dir>`.
 #
-#   python3.11 scripts/blender/sanctum.py public/models/props
+#   python3.11 scripts/blender/sanctum.py <out dir>
 import sys, os, math
 sys.path.insert(0, os.path.dirname(__file__))
 from propkit import Kit, Paint
@@ -13,11 +15,12 @@ OUT = ARGS[0] if ARGS else 'public/models/props'
 
 STONE = Paint('#b8ae9c', top='#e2d9c6', dark=0.5, blotch=0.3, var='#a8a4a0', freq=0.9)
 STONE_D = Paint('#7e766a', top='#a09888', dark=0.5, blotch=0.3)
-SLATE = Paint('#4a3a8a', top='#7a64c8', dark=0.55, blotch=0.3, var='#3a3a7a', freq=1.1)
+# The roofs, by the city's colour: (base, top) from the pack's roofs (its 50th and 80th percentile).
+ROOFS = {'blue': ('#2368aa', '#2790cc'), 'green': ('#007951', '#008f57'), 'red': ('#c6202b', '#da3539'), 'yellow': ('#f89f48', '#fab555')}
 GOLD = Paint('#c8a040', top='#f0d27a', dark=0.7, blotch=0.15, smooth=True)
 DOOR = Paint('#2a1a3a', dark=0.8, blotch=0.1)
-WINDOW = Paint('#b080ff', dark=1.0, glow=('#a070ff', 2.4))
-CRYSTAL = Paint('#c8a0ff', dark=1.0, glow=('#b48cff', 3.2))
+WINDOW = Paint('#ffe0a0', dark=1.0, glow=('#ffc870', 1.6))
+CRYSTAL = Paint('#e8f4ff', dark=1.0, glow=('#cfe8ff', 2.4))
 
 
 def ring_of(n, r, fn, phase=0.0):
@@ -26,8 +29,10 @@ def ring_of(n, r, fn, phase=0.0):
         fn(a, math.cos(a) * r, math.sin(a) * r)
 
 
-def sanctum():
-    k = Kit('t_sanctum', seed=77)
+def sanctum(colour):
+    base, top = ROOFS[colour]
+    SLATE = Paint(base, top=top, dark=0.6, blotch=0.25, freq=1.1)
+    k = Kit(f't_sanctum_{colour}', seed=77)
     # The plinth, two steps of it, and stairs up to the door.
     k.cyl(4.4, 4.3, 0.35, (0, 0, 0), n=16, paint=STONE_D)
     k.cyl(4.0, 3.95, 0.3, (0, 0, 0.35), n=16, paint=STONE)
@@ -80,4 +85,4 @@ def sanctum():
     k.export(OUT)
 
 
-sanctum()
+for c in ROOFS: sanctum(c)
