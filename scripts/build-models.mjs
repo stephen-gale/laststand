@@ -371,6 +371,8 @@ const MODELS = {
   // The moonkin: a smooth new body on KayKit's Barbarian rig (scripts/blender/moonkin.py), both roles from one script.
   moonkin: { src: `${process.env.MOBS ?? 'mobs'}/moonkin/moonkin.glb`, clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   moonkincaster: { src: `${process.env.MOBS ?? 'mobs'}/moonkin/moonkincaster.glb`, clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  // The Cackling Imp: the Barbarian's rig, a head, horns, ears, claws, a fur kilt, a tail and fire of its own (scripts/blender/imp.py).
+  imp: { src: mob('imp'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   satyrcaster: { src: mob('satyrcaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   satyrrogue: { src: mob('satyrrogue'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Stab', 'Hit_A', 'Death_A'] },
   furbolg: { src: mob('furbolg'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },

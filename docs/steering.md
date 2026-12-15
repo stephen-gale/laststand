@@ -932,6 +932,18 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   with the mane, in CHARACTERS. A choir in every haunted tier. Quests `veils` and `chiefBanshees`. ~9.7k / 10.9k tris.
 - Brief and census: `mobs/banshee/reference-brief.md` on the models branch; sheets and renders in project files `banshee/`.
 
+## Imps (2026-12-15)
+
+- **Cackling Imp** (`imp`, `scripts/blender/imp.py <KayKit Adventurers> <out>`): the Barbarian's rig, body, arms,
+  legs and belt and every clip kept; head, hat, cape, weapons set aside. Slimmed past the goblin (`slim_body` torso
+  0.52/0.6, limbs 0.48), arms stretched, hands grown. Its own metaball head (round skull, slanted brow, snub nose,
+  ear-to-ear grin of little teeth, pointed chin), ringed horns swept back, broad ears, claws, a fur kilt, shoulder
+  tufts, a barbed tail, glowing eyes and fire (`imp_glow`): flame tongues round the legs from the knee down and a
+  flame in the left hand. The arm bracers' faces are moved onto the skin swatch (bare arms). Hunch baked as the goblin.
+- About 8k tris, one 1024 px atlas plus the glow. Palettes `imp-variant-a` (fel green) and `-b` (slate blue) on the
+  models branch, unwired. 1.2 m. Also the Warlock's Imp pet's model (PET_FAMILIES.imp). Brief and census:
+  `mobs/imp/reference-brief.md` on the models branch. Extras: fel imp (winged, TBC-style), imp lord.
+
 ## Starfallen Apparition (Moonwood's Highborne ghost of light, 2026-12-15)
 
 - `scripts/blender/apparition.py <KayKit Adventurers> <out>`: KayKit's hooded Rogue's rig only (all her meshes set
