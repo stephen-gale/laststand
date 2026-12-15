@@ -4,7 +4,7 @@ import type { QuestId } from './talents';
 import type { AbilityId, RageAbility } from './tuning';
 import type { ClassId, Item, Kit, Style } from './loot';
 import type { Effects, ShrineKind, Talents } from './talents';
-import type { EnemyType, Ground } from './tuning';
+import type { EnemyType, Ground, PetFamily } from './tuning';
 
 export interface Vec { x: number; z: number }
 
@@ -65,6 +65,17 @@ export interface Enemy {
   poison?: boolean; // its damage over time is Poison Sting's (shown so), not Rend's
   wander?: Vec; // waiting at camp: where it's pacing to
   bolting?: boolean; // this wind-up is for its bolt (EnemyDef.bolt), not a blow
+  onPet?: boolean; // the Hunter's pet bit it (Growl): it fights the pet till the pet falls
+}
+
+/** The Hunter's pet (PET): following her, going for her target, or fallen (it gets up once the fight is over). */
+export interface Pet {
+  family: PetFamily; pos: Vec; facing: number; hp: number; maxHp: number;
+  state: 'follow' | 'attack' | 'down';
+  target: number | null; // whom it's biting
+  biteT: number; // seconds to its next bite
+  calm: number; // seconds since it was last hurt
+  charged: number[]; // (the boar's: targets it has already stunned with a first bite)
 }
 
 export type Phase = 'fight' | 'dead'; // (a run goes on, quest after quest, until you fall or quit)
@@ -86,6 +97,8 @@ export interface State {
   kit: Kit; style: Style;
   cls: ClassId; // the class: the Knight, the Archer (Auto Shot from range) or the Mage (Shoot from range, the Archer's twin)
   trap?: Vec | null; // the Archer's Frost Trap, set and waiting
+  petFamily?: PetFamily | null; // the Hunter's tamed beast (kept with the character), and the pet itself while it's out
+  pet?: Pet | null;
   killsBy: Partial<Record<EnemyType, number>>; // this run's kills by type
   givers: Giver[]; // the quest zone's three quest givers and their quests (how many of its items or kills you have)
   questZone: ZoneKind; // where the quests are just now (the flight master says): its settlement's givers have them. All three handed in, the quests move to another zone
@@ -112,12 +125,17 @@ export interface Input {
   talk?: number | null; // a quest giver spoken to (their index): take their quest, or hand it in
   hearth?: boolean; // the Hearthstone used this tick: back to the last flight master flown to, after its cast
   fly?: ZoneKind | null; // a zone picked from the flight master's list (standing by him): off you fly
+  tame?: PetFamily | null; // a beast picked at the stable master (the Hunter, in the city): her pet from now on
   newTown?: boolean; // "New town" on the flight master's list (standing by him): your town left for good, a new one laid out and flown to
 }
 
 export type GameEvent =
   | { type: 'swing'; step: number; hand: 'main' | 'off'; with: 'auto' | 'heroic' | 'cleave' }
   | { type: 'shoot' } // the Archer looses an arrow (Auto Shot)
+  | { type: 'petBite'; target: number } // the Hunter's pet bites
+  | { type: 'petHurt'; damage: number; by: number }
+  | { type: 'petDown' } | { type: 'petUp' } // fallen; up again once the fight's over
+  | { type: 'tamed'; family: PetFamily }
   | { type: 'hit'; id: number; damage: number; pos: Vec; heavy: boolean; hitstop: number; kind: HitKind; crit: boolean }
   | { type: 'shot'; id: number; kind: Shot['kind']; mine: boolean }
   | { type: 'shotHit'; kind: Shot['kind']; pos: Vec }
@@ -166,4 +184,4 @@ export type GameEvent =
   | { type: 'campWoke'; id: number }
   | { type: 'die' };
 
-export type HitKind = 'strike' | 'heroic' | 'cleave' | 'rend' | 'bleed' | 'execute' | 'charge' | 'overpower' | 'thorns' | 'zap' | 'clap';
+export type HitKind = 'pet' | 'strike' | 'heroic' | 'cleave' | 'rend' | 'bleed' | 'execute' | 'charge' | 'overpower' | 'thorns' | 'zap' | 'clap';

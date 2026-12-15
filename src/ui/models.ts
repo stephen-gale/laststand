@@ -62,8 +62,8 @@ export async function loadModels(base: string, onProgress?: (done: number, total
     const g = await loader.loadAsync(`${base}models/${k}.glb`);
     // The head's size is ours to set (PROPORTIONS), so drop the clips' scale keys for the head bone.
     for (const clip of g.animations) clip.tracks = clip.tracks.filter(tr => !/^head\.scale$/i.test(tr.name));
-    // (The Knight's plate sets, every class's in his model: hidden until worn, src/ui/gearLook.ts.)
-    g.scene.traverse(o => { if (/^plate\d_/.test(o.name)) o.visible = false; });
+    // (The Knight's plate sets and the Archer's leather, every class's in the model: hidden until worn, src/ui/gearLook.ts.)
+    g.scene.traverse(o => { if (/^(plate|leather)\d_/.test(o.name)) o.visible = false; });
     loaded.set(k, g);
     onProgress?.(++done, KEYS.length + extra.length);
   }));

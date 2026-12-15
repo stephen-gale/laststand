@@ -113,7 +113,7 @@ export const SWING_CLIPS: Record<Style, { main: Clip[]; off?: Clip; heroic: Clip
  *  style's `ABILITY_SCALE`). Heroic Strike and Cleave go on your next main-hand swing (no rage from that swing); the
  *  rest are instant on the GCD. */
 export type AbilityId = 'heroic' | 'charge' | 'cleave' | 'rend' | 'sunder' | 'thunderclap' | 'overpower' | 'execute'
-  | 'arcane' | 'concussive' | 'multishot' | 'sting' | 'mark' | 'pierce' | 'trap' | 'rapidfire' | 'killshot' // (the Archer's)
+  | 'arcane' | 'concussive' | 'multishot' | 'sting' | 'mark' | 'pierce' | 'pet' | 'trap' | 'rapidfire' | 'killshot' // (the Archer's; pierce now only as the Mage's Wand Specialization's twin)
   | 'fireball' | 'frostbolt' | 'explosion' | 'ignite' | 'firevuln' | 'wandspec' | 'nova' | 'pyroblast' | 'fireblast'; // (the Mage's)
 export const ABILITY_IDS: AbilityId[] = ['heroic', 'charge', 'cleave', 'rend', 'thunderclap', 'overpower', 'execute']; // (the buttons; Sunder Armour is a passive, below)
 /** The Archer's, in the order of the keys 1–8 (as ABILITY_IDS is the Knight's). */
@@ -129,9 +129,9 @@ export const TWIN: Partial<Record<AbilityId, AbilityId>> = {
 };
 /** The other way: the Archer's move, and the Mage's spell that works as it. */
 export const MAGE_OF: Partial<Record<AbilityId, AbilityId>> = Object.fromEntries(Object.entries(TWIN).map(([m, a]) => [a, m]));
-/** Learned by level but with no button: Sunder Armour (Heroic Strike sunders), Hunter's Mark (Arcane Shot marks),
- *  Piercing Shots (Auto Shot carries on into the next enemy). */
-export const PASSIVES = { knight: ['sunder'] as AbilityId[], archer: ['mark', 'pierce'] as AbilityId[], mage: ['firevuln', 'wandspec'] as AbilityId[] } as const;
+/** Learned by level but with no button: Sunder Armour (Heroic Strike sunders), Hunter's Mark (Arcane Shot marks), Tame
+ *  Beast (the Hunter's pet, in Piercing Shots' old place; the Mage's Wand Specialization still works as Piercing Shots). */
+export const PASSIVES = { knight: ['sunder'] as AbilityId[], archer: ['mark', 'pet'] as AbilityId[], mage: ['firevuln', 'wandspec'] as AbilityId[] } as const;
 export const ABILITIES = {
   heroic: { name: 'Heroic Strike', level: 2, rage: 15, bonus: 0.9 }, // + this many swings' damage
   charge: { name: 'Charge', level: 1, rage: -15 }, // gives rage (the resource builder, from level 1)
@@ -148,7 +148,8 @@ export const ABILITIES = {
   multishot: { name: 'Multi-Shot', level: 4, rage: 20, share: 0.8, targets: 3, radius: 7 }, // on her next Auto Shot (as Cleave): an arrow each at her target and the nearest others round it, each `share` of the shot
   sting: { name: 'Poison Sting', level: 6, rage: 10, ticks: 3, every: 3, damage: 0.4 }, // poison: each tick (as Rend)
   mark: { name: "Hunter's Mark", level: 8, rage: 0, bonus: 0.15, time: 20 }, // a passive, as Sunder Armour: Arcane Shot's target takes +bonus for `time` s
-  pierce: { name: 'Piercing Shots', level: 10, rage: 0, share: 0.5 }, // a passive (as two-handed's splash): Auto Shot's arrow carries on into the next enemy for `share`
+  pet: { name: 'Tame Beast', level: 10, rage: 0 }, // a passive: her pet (PET), tamed at the stable master in the city
+  pierce: { name: 'Piercing Shots', level: 10, rage: 0, share: 0.5 }, // (the Mage's Wand Specialization works as it) a passive (as two-handed's splash): Auto Shot's arrow carries on into the next enemy for `share`
   trap: { name: 'Frost Trap', level: 14, rage: 15, trigger: 2.2, radius: 5, slow: 10, cooldown: 4 }, // set at her feet: the first enemy to come within `trigger` m springs it, slowing the attacks of all within `radius` m for `slow` s (as Thunder Clap)
   rapidfire: { name: 'Rapid Fire', level: 12, rage: 5, damage: 1.6, barrage: 3.5 }, // after she crits: another instant shot (barrage: the Barrage talent's reach round the target, m)
   killshot: { name: 'Kill Shot', level: 18, rage: 15, below: 0.2, damage: 3 }, // a target under 20% health (as Execute)
@@ -672,3 +673,39 @@ export const RANGED = { range: 16, lose: 20, speed: 2.0, damage: 47.8, arrow: 30
 /** The horse, once Riding is learned (a talent, from level 20): run (moving, not fighting) for `after` seconds and you're
  *  instantly mounted, `speed` faster (a fraction); attacking, blocking or being hurt puts you back on foot. */
 export const MOUNT = { after: 3, speed: 0.6 };
+
+/** The Hunter's pet (from level 10, ABILITIES.pet): a beast she tames at the stable master in the city, from the
+ *  families she has slain. It follows her, bites her target (or whatever is biting it), and what it bites turns on it
+ *  (Growl: melee mobs only). It's her level; its health a share of hers, its damage a share of her Auto Shot's damage
+ *  a second (her gear and talents count). Fallen, it lies there and gets up (at `getUp` of its health) once nothing is
+ *  fighting her: no timers. */
+export const PET = {
+  share: 0.35, // its damage a second, of her Auto Shot's
+  hp: 1, // its health, of hers
+  swing: 1.6, // seconds between bites
+  speed: 6.2, // m/s (faster still when it's fallen behind)
+  reach: 0.6, // m past the two bodies
+  range: 20, // goes for her target this far from her
+  follow: 2.2, // m behind her, to one side
+  teleport: 30, // further than this from her (a flight, the horse), it's at her side at once
+  regenAfter: 5, regen: 0.04, // its health comes back (a share of it a second) after this long unhurt
+  getUp: 0.5,
+  growl: 3, // the bear's: what's within this many m of its bite turns on it too
+  bleed: 0.15, // the raptor's: each bite's bleed, a share of the bite a tick (3 ticks, as Rend)
+  slow: 3, // the spider's: seconds its bite slows
+  stun: 1.1, // the boar's: its first bite on a target stuns
+};
+export type PetFamily = 'wolf' | 'bear' | 'cat' | 'boar' | 'raptor' | 'spider' | 'crab' | 'bat';
+/** Each family: its model (a mob of ours, drawn at `height`), from which mobs she can tame it (one slain is enough),
+ *  and its trait. hp, damage and speed multiply PET's; taken multiplies the damage it takes. */
+export const PET_FAMILIES: Record<PetFamily, { name: string; model: EnemyType; from: EnemyType[]; height: number; radius: number; hp: number; damage: number; speed: number; taken: number; trait: string }> = {
+  wolf: { name: 'Wolf', model: 'wolf', from: ['wolf', 'canyonwolf', 'worg'], height: 1.1, radius: 0.45, hp: 1, damage: 1, speed: 1.3, taken: 1, trait: 'Fast: keeps up with you anywhere' },
+  bear: { name: 'Bear', model: 'bear', from: ['bear'], height: 1.35, radius: 0.6, hp: 1.5, damage: 0.8, speed: 0.9, taken: 1, trait: 'Tough: more health, and its growl draws others near its bite' },
+  cat: { name: 'Cat', model: 'tiger', from: ['tiger', 'panther', 'lion', 'lioness'], height: 1.1, radius: 0.5, hp: 0.85, damage: 1.3, speed: 1.1, taken: 1, trait: 'Fierce: bites hardest' },
+  boar: { name: 'Boar', model: 'boar', from: ['boar'], height: 1.1, radius: 0.5, hp: 1.15, damage: 0.95, speed: 1, taken: 1, trait: 'Charges in: its first bite stuns' },
+  raptor: { name: 'Raptor', model: 'raptor', from: ['raptor', 'velociraptor'], height: 1.4, radius: 0.5, hp: 0.95, damage: 1.05, speed: 1.1, taken: 1, trait: 'Savage: its bites bleed' },
+  spider: { name: 'Spider', model: 'spider', from: ['spider', 'spiderlurker'], height: 0.8, radius: 0.5, hp: 0.95, damage: 1, speed: 1, taken: 1, trait: 'Venomous: its bites slow' },
+  crab: { name: 'Crab', model: 'crab', from: ['crab'], height: 0.7, radius: 0.5, hp: 1.1, damage: 0.9, speed: 0.9, taken: 0.7, trait: 'Armoured: takes less from every blow' },
+  bat: { name: 'Bat', model: 'bat', from: ['bat', 'nightwing'], height: 1.2, radius: 0.45, hp: 0.85, damage: 1, speed: 1.2, taken: 1, trait: 'On the wing: each bite catches another nearby for half' },
+};
+export const PET_IDS = Object.keys(PET_FAMILIES) as PetFamily[];

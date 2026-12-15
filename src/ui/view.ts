@@ -9,7 +9,7 @@ import { bothHands } from './ik';
 import { heightAt, setTerrain } from './terrain';
 import type { Weapon } from '../engine/tuning';
 import type { ShrineKind } from '../engine/talents';
-import { ABILITIES, AWAKEN, ENEMIES, isBoss, THUNDERCLAP, type EnemyType, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS } from '../engine/tuning';
+import { ABILITIES, AWAKEN, ENEMIES, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS } from '../engine/tuning';
 import { CELL, depthIn, dungeonAt, zone, type Cave, type DungeonKind } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
 import { QUESTS, con, type Con } from '../engine/talents';
@@ -355,6 +355,8 @@ export class View {
   })();
   private seat = { y: 0.9, z: 0.38 };
   private playerShadow: THREE.Mesh;
+  /** The Hunter's pet: its beast's model at a companion's size. biteT: seconds since its last bite (its attack clip plays). */
+  private pet: { fig: Figure; family: PetFamily; shadow: THREE.Mesh; lastPos: THREE.Vector2; biteT: number; down: boolean; flashT: number } | null = null;
   private enemies = new Map<number, EnemyView>();
   private camPos = new THREE.Vector3();
   private playerFlash = 0;
@@ -789,6 +791,7 @@ export class View {
     this.playerFlash = Math.max(0, this.playerFlash - realDt);
     flash(this.player, this.playerFlash > 0 ? 0.9 : 0, 0xff2020);
 
+    this.drawPet(prev, cur, alpha, dt, realDt);
     const seen = new Set<number>(), wanted = cur.boss === null ? cur.givers.filter(g => g.status === 'taken').flatMap(g => QUESTS.find(q => q.id === g.quest)?.from ?? []) : []; // (with the Chieftain up, he alone)
     for (const e of cur.enemies) {
       seen.add(e.id);
@@ -946,6 +949,39 @@ export class View {
     }
   }
 
+  /** The Hunter's pet: made when it's out (again if she tames another), running, biting, lying where it fell. */
+  private drawPet(prev: State, cur: State, alpha: number, dt: number, realDt: number) {
+    const pt = cur.pet;
+    if (this.pet && (!pt || pt.family !== this.pet.family)) { this.scene.remove(this.pet.fig.root, this.pet.shadow); this.pet = null; }
+    if (!pt) return;
+    const fam = PET_FAMILIES[pt.family];
+    if (!this.pet) {
+      const fig = makeFigure(fam.model as ModelKey, fam.height);
+      this.scene.add(fig.root);
+      const shadow = this.blob(fam.radius * 1.1);
+      this.pet = { fig, family: pt.family, shadow, lastPos: new THREE.Vector2(pt.pos.x, pt.pos.z), biteT: 9, down: false, flashT: 0 };
+    }
+    const v = this.pet, f = v.fig, p0 = prev.pet ?? pt, jump = Math.hypot(pt.pos.x - p0.pos.x, pt.pos.z - p0.pos.z) > 8;
+    const x = jump ? pt.pos.x : lerp(p0.pos.x, pt.pos.x, alpha), z = jump ? pt.pos.z : lerp(p0.pos.z, pt.pos.z, alpha);
+    f.root.position.set(x, 0, z); f.root.rotation.y = lerpAngle(p0.facing, pt.facing, alpha);
+    v.shadow.position.set(x, 0.015, z);
+    const moved = Math.hypot(x - v.lastPos.x, z - v.lastPos.y) / Math.max(dt, 1e-4);
+    v.lastPos.set(x, z);
+    const c = CLIPS[fam.model], d = ENEMIES[fam.model];
+    v.biteT += dt;
+    if (pt.state === 'down') { if (!v.down) once(f, c.death, 0.05, 1.3); v.down = true; }
+    else {
+      v.down = false;
+      const clip = f.actions[d.clipAttack]?.getClip().duration ?? 0.6, len = Math.max(0.3, (d.clipTo - d.clipFrom) || clip);
+      if (v.biteT < len) scrub(f, d.clipAttack, Math.min(clip - 0.01, (d.clipFrom || 0) + v.biteT), 0.06);
+      else if (moved > 0.5) loop(f, c.run, 0.15, c.runScale * Math.min(1.6, Math.max(0.6, moved / 6)));
+      else loop(f, c.idle, 0.2);
+    }
+    f.mixer.update(dt);
+    v.flashT = Math.max(0, v.flashT - realDt);
+    flash(f, v.flashT > 0 ? 0.5 : 0, 0xff3020);
+  }
+
   /** 'behind': WoW's third person, the camera following behind him as he turns; 'top': the original high Diablo
    *  Immortal view, always looking north. A setting (Settings → Camera), so it's one tap back. */
   cameraMode: 'behind' | 'top' = 'behind';
@@ -1030,6 +1066,14 @@ export class View {
         case 'hit': {
           const v = this.enemies.get(e.id);
           if (v) v.flashT = e.heavy ? 0.1 : 0.07;
+          if (e.kind === 'pet') {
+            // Her pet's bite: smaller, softer than her own hits (no shake or buzz), its number in a pet's colour.
+            const w = at(e.pos.x, e.pos.z, 1);
+            this.fx.sparksAt(w, new THREE.Vector3(0, 0.4, 0), 5, 0xffd8a0);
+            this.fx.text(w, e.crit ? `${e.damage}!` : String(e.damage), e.crit ? 'pet crit' : 'pet');
+            sfx.hit(false);
+            break;
+          }
           const dir = new THREE.Vector3(e.pos.x - p.pos.x, 0, e.pos.z - p.pos.z).normalize();
           const where = at(e.pos.x, e.pos.z, 1);
           this.fx.sparksAt(where, dir, e.heavy ? 14 : 7, e.kind === 'overpower' ? 0xffd27a : 0xfff0c0);
@@ -1041,6 +1085,9 @@ export class View {
           hitstop = Math.max(hitstop, e.hitstop);
           break;
         }
+        case 'petBite': if (this.pet) this.pet.biteT = 0; break;
+        case 'petHurt': if (this.pet) this.pet.flashT = 0.08; break;
+        case 'petDown': this.fx.text(at(s.pet?.pos.x ?? p.pos.x, s.pet?.pos.z ?? p.pos.z, 1.4), 'Your pet has fallen', ''); break;
         case 'kill': sfx.kill(); break;
         case 'charge': sfx.charge(); this.fx.ring(at(p.pos.x, p.pos.z), 0.9, 0xffffff, 0.25, 0.1, 0.5); break;
         case 'shot': if (!e.mine) { if (e.kind === 'bolt' || e.kind === 'axe' || e.kind === 'spear') sfx.twang(); else sfx.fireball(); } else if (e.kind === 'arrow') sfx.twang(); else if (e.kind === 'spell') sfx.fireball(); break;

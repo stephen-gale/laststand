@@ -5,7 +5,7 @@ repo, so progress survives a cleared browser and moves between devices, a run in
 
 | What | Browser key | Code |
 |---|---|---|
-| The character: its name, class (Knight or Archer) and race (`race`, none for Human; a new one is stored as just `{ cls, name, race }` till first loaded), level, XP, talents, gear worn, bag, difficulty, rage ability, the upgrade dot, their town's seed (`townSeed`), the zones flown to and quests taken lately (`recent`) | `warrior-character` | `src/ui/profile.ts` |
+| The character: its name and class (Warrior, Hunter or Mage, ids `knight`, `archer`, `mage`) and race (`race`, none for Human; a new one is stored as just `{ cls, name, race }` till first loaded), level, XP, talents, gear worn, bag, difficulty, rage ability, the upgrade dot, their town's seed (`townSeed`), the Hunter's tamed beast (`pet`), the zones flown to and quests taken lately (`recent`) | `warrior-character` | `src/ui/profile.ts` |
 | The camera: behind him or top-down (Settings → Camera) | `warrior-camera` | `src/main.ts` |
 | Camera zoom, 70–160%, more is closer (Settings → Zoom) | `warrior-zoom` | `src/main.ts` |
 | Mini map: turns, or north up (Settings → Mini map) | `warrior-mapnorth` | `src/main.ts` |

@@ -3,9 +3,9 @@
 import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, ATTACKERS, AWAKEN, CAMP, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
-  FRESH, QUEST, TWIN,
+  FRESH, QUEST, TWIN, MOUNT, PET, PET_FAMILIES, type PetFamily,
 } from './tuning';
-import type { Enemy, GameEvent, HitKind, Input, Player, Shot, Recent, State, Vec } from './types';
+import type { Enemy, GameEvent, HitKind, Input, Pet, Player, Shot, Recent, State, Vec } from './types';
 import { DIFFICULTY, EASY, NORMAL, mobBase, MAX_LEVEL, QUESTS, SHRINE, XP, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
 import { LOOT, gearFxOf, isRanged, kitOf, rollItem, stylesOf } from './loot';
 import { along, route } from './nav';
@@ -47,10 +47,11 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   const difficulty = DIFFICULTY[build.difficulty ?? NORMAL] ? build.difficulty ?? NORMAL : NORMAL, talents = validTalents(build.talents, level, cls);
   const s: State = { tick: 0, seed, worldSeed, townSeed: runSeed(worldSeed), shots: [], phase: 'fight', player: { ...newPlayer(z.start), facing: landFacing(z) }, enemies: [], nextId: 1,
     camps: z.camps.map(c => ({ id: c.id, status: 'dormant', timer: 0 })),
-    level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, loot: [], found: [],
+    level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, petFamily: build.pet ?? null, pet: null, loot: [], found: [],
     kills: 0, killsBy: {}, givers: [], questZone: 'forest', hearthSeed: worldSeed, quests: 0, boss: null, recent: { zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests) },
     shrines: z.shrines.map(sh => ({ id: sh.id, kind: sh.kind, used: false })), buff: null, zapT: 0, place: z.kind === 'town' ? 'town' : null };
   s.player.hp = s.player.maxHp = mods(s).maxHp;
+  updatePet(s, []); // (her pet at her side from the start)
   // (The first quests from numbers of their own, so the run's own come out as they would.)
   const keep = s.seed; s.seed = (seed ^ 0x5bd1e995) | 0;
   newQuests(s, true);
@@ -357,6 +358,8 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   if (s.phase !== 'fight') return { state: s, events: ev }; // run over
   const p = s.player, hp0 = p.hp;
   updatePlayer(s, p, input, ev);
+  if (input.tame) tame(s, input.tame, ev);
+  updatePet(s, ev);
   if (input.talk !== undefined && input.talk !== null) talk(s, input.talk, ev);
   if (input.fly) fly(s, input.fly, ev);
   if (input.newTown) newTown(s, ev);
@@ -972,10 +975,10 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   const crit = kind !== 'thorns' && kind !== 'bleed' && r < m.crit + (extra.crit ?? 0);
   if (kind !== 'bleed') damage = Math.round(damage * m.out * dealtBy(e.level, s.level) * (crit ? m.critMult : 1));
   // Rapid Fire: an Archer's crit readies another quick shot.
-  if (crit && m.archer && m.knows('rapidfire') && s.player.rapidT <= 0) { s.player.rapidT = 1; ev.push({ type: 'overpowerReady' }); } // (harder on lower-level mobs, softer on higher; a bleed was worked out when applied)
+  if (crit && kind !== 'pet' && m.archer && m.knows('rapidfire') && s.player.rapidT <= 0) { s.player.rapidT = 1; ev.push({ type: 'overpowerReady' }); } // (harder on lower-level mobs, softer on higher; a bleed was worked out when applied)
   if (e.sunderT > 0) damage = Math.round(damage * (1 + ABILITIES.sunder.bonus));
   if ((e.markT ?? 0) > 0) damage = Math.round(damage * (1 + ABILITIES.mark.bonus)); // (Hunter's Mark: the same, the Archer's) // (Sunder Armour: everything hits it harder)
-  if (kind !== 'thorns' && kind !== 'bleed' && m.leech) s.player.hp = Math.min(s.player.maxHp, s.player.hp + m.leech);
+  if (kind !== 'thorns' && kind !== 'bleed' && kind !== 'pet' && m.leech) s.player.hp = Math.min(s.player.maxHp, s.player.hp + m.leech);
   e.hp -= damage;
   const k = knock * d.knockScale;
   e.knock = { x: e.knock.x + dir.x * k, z: e.knock.z + dir.z * k };
@@ -1021,6 +1024,93 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   if (d.poise) e.t = d.hurt;
 }
 
+// ------------------------------------------------------------------------------------------------------------------- pet
+
+/** Whether the Hunter has her pet out: tamed, and from the level she learns Tame Beast. */
+export const petOut = (s: State) => s.cls === 'archer' && !!s.petFamily && s.level >= ABILITIES.pet.level;
+/** The pet, if it's out and on its feet. */
+const petUp = (s: State): Pet | null => (s.pet && s.pet.state !== 'down' && petOut(s) ? s.pet : null);
+/** Where it trots when it has nothing to bite: behind her, a little to her right. */
+const followSpot = (p: Player): Vec => { const a = p.facing + Math.PI - 0.6; return { x: p.pos.x + Math.sin(a) * PET.follow, z: p.pos.z + Math.cos(a) * PET.follow }; };
+const petMaxHp = (s: State, family: PetFamily) => Math.round(mods(s).maxHp * PET.hp * PET_FAMILIES[family].hp);
+
+/** A beast picked at the stable master: her pet from now on (only the Hunter, in the city). */
+function tame(s: State, family: PetFamily, ev: GameEvent[]) {
+  if (s.cls !== 'archer' || hereKind(s) !== 'town' || !PET_FAMILIES[family]) return;
+  s.petFamily = family; s.pet = null;
+  ev.push({ type: 'tamed', family });
+}
+
+function petDown(s: State, pet: Pet, ev: GameEvent[]) {
+  pet.hp = 0; pet.state = 'down'; pet.target = null;
+  for (const e of s.enemies) e.onPet = false; // (all back on her)
+  ev.push({ type: 'petDown' });
+}
+
+/** The pet: at her side, going for her target (or whatever is biting it), biting on its own timer. */
+function updatePet(s: State, ev: GameEvent[]) {
+  if (!petOut(s)) { s.pet = null; return; }
+  const p = s.player, family = s.petFamily!, f = PET_FAMILIES[family];
+  if (!s.pet || s.pet.family !== family) {
+    const hp = petMaxHp(s, family);
+    s.pet = { family, pos: followSpot(p), facing: p.facing, hp, maxHp: hp, state: 'follow', target: null, biteT: 0, calm: 99, charged: [] };
+  }
+  const pet = s.pet, maxHp = petMaxHp(s, family);
+  if (maxHp !== pet.maxHp) { pet.hp = pet.hp * maxHp / pet.maxHp; pet.maxHp = maxHp; } // (she levelled, or changed gear)
+  // Fallen: it lies there till nothing is fighting her, then gets up.
+  if (pet.state === 'down') {
+    if (s.enemies.some(e => alive(e) && hostile(e))) return;
+    pet.state = 'follow'; pet.hp = Math.max(pet.hp, pet.maxHp * PET.getUp);
+    ev.push({ type: 'petUp' });
+  }
+  pet.calm += TICK; pet.biteT = Math.max(0, pet.biteT - TICK);
+  if (pet.calm > PET.regenAfter) pet.hp = Math.min(pet.maxHp, pet.hp + pet.maxHp * PET.regen * TICK);
+  // Whom to bite: her target, else whatever is fighting it, else what it was already on.
+  const near = (e: Enemy | undefined) => (e && targetable(e) && len(sub(e.pos, p.pos)) < PET.range ? e : undefined);
+  let tgt = p.auto && p.target !== null ? near(s.enemies.find(e => e.id === p.target)) : undefined;
+  tgt ??= s.enemies.filter(e => e.onPet && hostile(e) && near(e)).sort((a, b) => len(sub(a.pos, pet.pos)) - len(sub(b.pos, pet.pos)))[0];
+  if (!tgt && pet.target !== null) { const o = near(s.enemies.find(e => e.id === pet.target)); if (o && hostile(o)) tgt = o; }
+  pet.target = tgt?.id ?? null; pet.state = tgt ? 'attack' : 'follow';
+  // Far behind (a flight, the Hearthstone, a gallop): at her side at once.
+  const dp = len(sub(p.pos, pet.pos));
+  if (dp > PET.teleport) pet.pos = followSpot(p);
+  const goal = tgt ? tgt.pos : followSpot(p), stop = tgt ? f.radius + ENEMIES[tgt.type].radius + PET.reach * 0.8 : 0.3;
+  const g = sub(goal, pet.pos), gl = len(g);
+  const sp = PET.speed * f.speed * (tgt ? 1 : Math.min(2, 1 + Math.max(0, dp - 4) / 6) * (p.mounted ? 1 + MOUNT.speed : 1));
+  if (gl > stop) {
+    const m = Math.min(sp * TICK, gl - stop);
+    pet.pos = { x: pet.pos.x + g.x / gl * m, z: pet.pos.z + g.z / gl * m };
+    pet.facing = turnTo(pet.facing, angleOf(g), 10 * TICK);
+  } else if (tgt) pet.facing = turnTo(pet.facing, angleOf(g), 10 * TICK);
+  else if (len(p.vel) < 0.5) pet.facing = turnTo(pet.facing, p.facing, 3 * TICK);
+  collide(s.worldSeed, pet.pos, f.radius);
+  if (tgt && gl <= stop + PET.reach && pet.biteT <= 0) bite(s, pet, tgt, ev);
+}
+
+/** A bite: a share of her Auto Shot's damage a second, its family's trait, and Growl (what it bites turns on it). */
+function bite(s: State, pet: Pet, e: Enemy, ev: GameEvent[]) {
+  const f = PET_FAMILIES[pet.family], mm = mods(s);
+  pet.biteT = PET.swing;
+  const dmg = mm.shotDamage / mm.shotTime * PET.swing * PET.share * f.damage, dir = norm(sub(e.pos, pet.pos));
+  ev.push({ type: 'petBite', target: e.id });
+  const first = !pet.charged.includes(e.id);
+  damageEnemy(s, e, dmg, dir, 1, false, 'pet', 0, ev);
+  const growl = (o: Enemy) => { if (alive(o) && !ENEMIES[o.type].ranged) o.onPet = true; };
+  growl(e);
+  if (!alive(e)) return;
+  if (pet.family === 'boar' && first) {
+    pet.charged = [...pet.charged.slice(-15), e.id];
+    if (!isBoss(e.type)) { e.state = 'stunned'; e.t = PET.stun; e.token = false; }
+  }
+  if (pet.family === 'raptor' && e.bleed <= 0) { e.bleed = ABILITIES.rend.ticks; e.bleedT = ABILITIES.rend.every; e.bleedDmg = Math.round(dmg * PET.bleed * mm.out); e.poison = false; }
+  if (pet.family === 'spider') e.slow = Math.max(e.slow, PET.slow);
+  if (pet.family === 'bat') {
+    const o = s.enemies.find(o => o !== e && hostile(o) && targetable(o) && len(sub(o.pos, e.pos)) < 2);
+    if (o) { damageEnemy(s, o, dmg / 2, norm(sub(o.pos, pet.pos)), 1, false, 'pet', 0, ev); growl(o); }
+  }
+  if (pet.family === 'bear') for (const o of s.enemies) if (o !== e && hostile(o) && len(sub(o.pos, e.pos)) < PET.growl) growl(o);
+}
+
 // --------------------------------------------------------------------------------------------------------------- enemies
 
 function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
@@ -1042,8 +1132,11 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
   }
   e.t -= TICK * pace; e.cd -= TICK * pace;
   if (e.state === 'dead') { e.t += TICK * (2 + pace); return; }
-  const to = sub(p.pos, e.pos), dist = len(to), face = angleOf(to);
-  const touch = d.radius + PLAYER.radius;
+  // Whom it's after: you, or the Hunter's pet once it has bitten it (Growl), till the pet falls.
+  const pet = e.onPet ? petUp(s) : null;
+  if (e.onPet && !pet) e.onPet = false;
+  const to = sub(pet ? pet.pos : p.pos, e.pos), dist = len(to), face = angleOf(to);
+  const touch = d.radius + (pet ? PET_FAMILIES[pet.family].radius : PLAYER.radius);
   switch (e.state) {
     case 'lying':
       // On the crypt floor among the bones: you come close and the whole camp gets up.
@@ -1074,6 +1167,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
     case 'home': {
       // Gave up the chase: walk home, healing on the way.
       const g = sub(e.home, e.pos), gl = len(g);
+      e.onPet = false;
       e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.5 * TICK);
       if (gl < 0.3) { e.state = 'idle'; e.hp = e.maxHp; break; }
       const m = Math.min(d.speed * 1.2 * TICK, gl);
@@ -1103,7 +1197,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
         break;
       }
       // A bolt (a thunder lizard's lightning): out of its reach but in range, it throws one as it comes.
-      if (d.bolt && e.cd <= 0 && dist > d.reach + touch + 1 && dist < d.bolt.range) { e.state = 'windup'; e.t = d.windup; e.facing = face; e.bolting = true; ev.push({ type: 'windup', id: e.id }); break; }
+      if (d.bolt && !pet && e.cd <= 0 && dist > d.reach + touch + 1 && dist < d.bolt.range) { e.state = 'windup'; e.t = d.windup; e.facing = face; e.bolting = true; ev.push({ type: 'windup', id: e.id }); break; }
       let goal: Vec;
       if (e.token) {
         if (dist <= d.reach * 0.8 + touch - 0.4 && e.cd <= 0) { e.state = 'windup'; e.t = d.windup; e.facing = face; e.bolting = false; ev.push({ type: 'windup', id: e.id }); break; }
@@ -1135,6 +1229,17 @@ function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
   // Attacked: auto attack turns on at the attacker, if it wasn't already on.
   if (!p.auto && s.phase === 'fight') { p.auto = true; p.target = e.id; ev.push({ type: 'autoOn', target: e.id }); }
   const shot = d.ranged ?? (e.bolting ? d.bolt : undefined);
+  // At the Hunter's pet: its blow lands on the pet (no dodge, parry or block: her armour is its armour).
+  const pet = e.onPet ? petUp(s) : null;
+  if (pet && !shot) {
+    const f = PET_FAMILIES[pet.family], to = sub(pet.pos, e.pos);
+    if (len(to) > d.reach + f.radius || Math.abs(wrap(angleOf(to) - e.facing)) > d.arc / 2) return;
+    const dmg = Math.max(1, Math.round(d.damage * mobScale(e.level).damage * takenFrom(e.level, s.level) * defence(s, e.level) * f.taken));
+    pet.hp -= dmg; pet.calm = 0;
+    ev.push({ type: 'petHurt', damage: dmg, by: e.id });
+    if (pet.hp <= 0) petDown(s, pet, ev);
+    return;
+  }
   if (shot) {
     // Shoot where you are now (it's up to you to block, parry or step aside).
     e.bolting = false;
@@ -1187,10 +1292,12 @@ function defend(s: State, melee: boolean): 'dodge' | 'parry' | 'block' | null {
 function assignTokens(s: State) {
   const p = s.player;
   const ready = s.enemies.filter(e => alive(e) && e.state !== 'spawn' && e.state !== 'lying');
-  const keep = ready.filter(e => e.token && (e.state === 'windup' || e.state === 'strike' || e.state === 'recover'));
-  const rest = ready.filter(e => !keep.includes(e) && e.state === 'chase' && !ENEMIES[e.type].ranged)
+  // (Those fighting the Hunter's pet all go at it, and take none of the turns at you.)
+  const mine = ready.filter(e => !e.onPet);
+  const keep = mine.filter(e => e.token && (e.state === 'windup' || e.state === 'strike' || e.state === 'recover'));
+  const rest = mine.filter(e => !keep.includes(e) && e.state === 'chase' && !ENEMIES[e.type].ranged)
     .sort((a, b) => len(sub(a.pos, p.pos)) - len(sub(b.pos, p.pos)));
-  for (const e of ready) e.token = keep.includes(e);
+  for (const e of ready) e.token = keep.includes(e) || !!e.onPet;
   for (const e of rest.slice(0, Math.max(0, ATTACKERS - keep.length))) e.token = true;
 }
 

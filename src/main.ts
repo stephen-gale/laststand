@@ -13,7 +13,7 @@ import { ARMOUR_SLOTS, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, isRanged
 import { atQuests, baseOf, flights, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, step, townOf } from './engine/sim';
 import { WORLD_SEED, cellProps, zone, zoneSeed, type ZoneKind } from './engine/world';
 import { BIOME_LABEL } from './engine/names';
-import { ABILITIES, CLASS_ABILITIES, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, isBoss, MOUNT_LEVEL, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type Weapon } from './engine/tuning';
+import { ABILITIES, CLASS_ABILITIES, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, isBoss, MOUNT_LEVEL, PET_FAMILIES, PET_IDS, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { BAG_SIZE, NAME_MAX, absorb, addItem, buildOf, cleanName, compare, discard, equip, loadProfile, nameOf, randomName, saveProfile, sellAll, against } from './ui/profile';
 import { itemIcon, slotIcon } from './ui/itemIcons';
@@ -198,7 +198,7 @@ async function start() {
     heroic: 'Your next swing hits harder', charge: 'Rush an enemy and stun it', cleave: 'Your next swing hits two',
     rend: 'Your target bleeds', thunderclap: 'Hit and slow all around you', overpower: 'After a dodge or parry: a heavy blow',
     arcane: 'An instant, heavy shot', concussive: 'Slow your target and gain Focus', multishot: 'Shoot your target and two near it', sting: 'Your target is poisoned',
-    mark: 'Arcane Shot makes its target take more damage', rapidfire: 'After a crit: another quick shot', pierce: 'Auto Shot carries on into the next enemy', sunder: 'Heroic Strike makes its target take more damage', killshot: 'Finish a target under 20% health', trap: 'A trap that slows enemies\' attacks', quiver: 'Wear a quiver',
+    mark: 'Arcane Shot makes its target take more damage', rapidfire: 'After a crit: another quick shot', pierce: 'Auto Shot carries on into the next enemy', pet: 'A beast at your side: tame one at the archery range', sunder: 'Heroic Strike makes its target take more damage', killshot: 'Finish a target under 20% health', trap: 'A trap that slows enemies\' attacks', quiver: 'Wear a quiver',
     execute: 'Finish a target under 20% health', two: 'Two-handed weapons', dual: 'A weapon in each hand', riding: 'Run a moment to mount up',
     // The Mage's
     fireball: 'An instant, heavy bolt of fire', frostbolt: 'Chill your target and gain Mana', explosion: 'Blast the three enemies nearest you', ignite: 'Your target burns',
@@ -305,7 +305,7 @@ async function start() {
   const goalLine = (q: QuestDef, have: number) => q.kind === 'boss' ? `${q.item} slain: ${have}/1` : `${q.items}: ${Math.min(have, q.need)}/${q.need}`;
   const questXp = (q: QuestDef) => { const ql = questLevel(baseOf(state)); return Math.round(q.xp * mobScale(ql).xp * xpFor(ql, state.level, true)); };
   /** Inputs from the HUD, handed to the next tick: a giver spoken to, the Hearthstone used, a zone to fly to. */
-  let pendingTalk: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingNewTown = false;
+  let pendingTalk: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingNewTown = false, pendingTame: PetFamily | null = null;
   const whereLine = (k: ZoneKind) => BIOME_LABEL[k]; // (the zone's kind: its made-up name means nothing till you've been)
   /** The flight master's list: your town, and every zone out in the wild (laid out afresh each time you fly there, so
    *  only the town has a name here), those your quests need marked with the quest sword. */
@@ -692,7 +692,8 @@ async function start() {
       }).join('')}</div>`; }).join('')}</div>
       <div class="talinfo${refresh ? ' swap' : ''}"><b>${d.name}</b><span>${d.text}${d.max > 1 ? ' per rank' : ''}</span><small>Rank ${t[d.id] ?? 0} / ${d.max}</small></div>
       ${spend ? `<button id="learn" ${canLearn(t, profile.level, picked, profile.cls) ? '' : 'disabled'}>Learn</button>
-      <div class="row"><button id="reset" class="alt half" ${spent(t) ? '' : 'disabled'}>Reset</button><button id="back" class="alt half">Back</button></div>` : '<button id="back" class="alt">Back</button>'}`, true, refresh);
+      <div class="row"><button id="reset" class="alt half" ${spent(t) ? '' : 'disabled'}>Reset</button><button id="back" class="alt half">Back</button></div>${profile.cls === 'archer' ? '<button id="stable" class="alt">Stable master</button>' : ''}` : '<button id="back" class="alt">Back</button>'}`, true, refresh);
+    $('stable')?.addEventListener('click', () => stableScreen());
     overlay.querySelectorAll<HTMLElement>('[data-tal]').forEach(b => b.addEventListener('click', () => { picked = b.dataset.tal!; talentScreen(from, true); }));
     $('learn')?.addEventListener('click', () => {
       if (!canLearn(profile.talents, profile.level, picked, profile.cls)) return;
@@ -701,6 +702,21 @@ async function start() {
     $('reset')?.addEventListener('click', () => { profile.talents = {}; saveProfile(profile); applyTalents(); talentScreen(from, true); });
     // (Back to the Character screen it opens from; at the barracks, back to the game.)
     $('back').addEventListener('click', () => { if (from === 'trainer') { overlay.classList.remove('on', 'page'); inRun = false; paused = false; last = performance.now(); setTimeout(keepRun, 0); } else characterScreen(from); });
+  };
+  /** The stable master (by the archery range, the Hunter's): tame a beast of any family she has slain one of, from
+   *  level 10 (Tame Beast). Picking one goes back to the game, where it comes to her side. */
+  const stableScreen = () => {
+    const kills = getStats().kills, ready = profile.level >= ABILITIES.pet.level;
+    const slain = (f: PetFamily) => PET_FAMILIES[f].from.some(t => (kills[t] ?? 0) > 0);
+    show(`<h1>Stable Master</h1>
+      <small class="hint">${ready ? 'Tame a beast you have slain one of: it fights at your side' : `Tame a beast from level ${ABILITIES.pet.level}`}</small>
+      <div class="stable">${PET_IDS.map(f => { const d = PET_FAMILIES[f], ok = ready && slain(f), mine = profile.pet === f;
+        return `<button class="petpick alt${mine ? ' mine' : ''}" data-pet="${f}" ${ok && !mine ? '' : 'disabled'}>${gameIcon(`pet_${f}`)}<b>${d.name}${mine ? ' <small class="gold">Yours</small>' : ''}</b><small>${ok || mine ? d.trait : `Slay a ${ENEMY_NAMES[d.from[0]]} first`}</small></button>`; }).join('')}</div>
+      <button id="back" class="alt">Back</button>`, true);
+    for (const b of overlay.querySelectorAll<HTMLElement>('[data-pet]')) b.addEventListener('click', () => {
+      pendingTame = b.dataset.pet as PetFamily; overlay.classList.remove('on', 'page'); inRun = false; paused = false; last = performance.now(); setTimeout(keepRun, 0);
+    });
+    $('back').addEventListener('click', () => talentScreen('trainer'));
   };
   /** Kills by enemy type, in the game's order, leaving out types with none. */
   const ORDER = Object.keys(ENEMY_NAMES) as EnemyType[];
@@ -969,6 +985,7 @@ async function start() {
           if (pendingHearth) { inp.hearth = true; pendingHearth = false; }
           if (pendingFly) { inp.fly = pendingFly; pendingFly = null; }
           if (pendingNewTown) { inp.newTown = true; pendingNewTown = false; }
+          if (pendingTame) { inp.tame = pendingTame; pendingTame = null; }
           const r = step(state, inp);
           state = r.state;
           acc -= TICK;
@@ -988,6 +1005,8 @@ async function start() {
               slowmo = Math.max(slowmo, 0.5); profile.level = state.level; profile.xp = state.xp; saveProfile(profile);
               learnQueue.push(...learnedAt(e.level)); }
             if (e.type === 'shrine') showBanner(SHRINE_NAMES[e.kind].name);
+            if (e.type === 'tamed') { profile.pet = e.family; saveProfile(profile); sfx.learn(); showBanner(`${PET_FAMILIES[e.family].name} tamed`, PET_FAMILIES[e.family].trait); setTimeout(keepRun, 0); }
+            if (e.type === 'petDown') showBanner('Your pet has fallen', 'It gets up once the fight is over');
             if (e.type === 'questDone') {
               setTimeout(() => { keepRun(); void pushNow(); }, 0); // (once this tick's state is in)
               showBanner('Quest complete', `+${e.xp} XP`);
@@ -1038,6 +1057,13 @@ async function start() {
     const p = state.player, hp = Math.max(0, p.hp);
     hpFill.style.width = `${hp / p.maxHp * 100}%`; hpText.textContent = `${Math.ceil(hp)} / ${p.maxHp}`;
     hpFill.parentElement!.classList.toggle('low', hp < p.maxHp * 0.3);
+    // The Hunter's pet: its family's icon and its health under hers (greyed while it's fallen).
+    const pet = state.pet, pf = $('petframe');
+    pf.hidden = !pet;
+    if (pet) {
+      if (pf.dataset.fam !== pet.family) { pf.dataset.fam = pet.family; pf.querySelector('.pi')!.innerHTML = gameIcon(`pet_${pet.family}`); }
+      $('petfill').style.width = `${Math.max(0, pet.hp) / pet.maxHp * 100}%`; pf.classList.toggle('down', pet.state === 'down');
+    }
     lvl.textContent = String(state.level); refreshFace(); $('pname').textContent = nameOf(profile);
     $('face').classList.toggle('dot', freePoints() > 0 || !!profile.upgrade); // (the portrait opens the Character screen, where both are)
     xpFill.style.width = `${state.xp / xpToNext(state.level) * 100}%`;

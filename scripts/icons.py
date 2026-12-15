@@ -21,7 +21,10 @@ ICONS = {
   'l_head': 'lorc/hood', 'l_chest': 'lorc/leather-vest', 'l_hands': 'delapouite/gloves', 'l_legs': 'lorc/trousers', 'l_feet': 'lorc/leather-boot', 'l_shoulders': 'delapouite/shoulder-armor',
   # The Archer's moves
   'ab_arcane': 'lorc/broadhead-arrow', 'ab_concussive': 'lorc/heavy-arrow', 'ab_multishot': 'lorc/striking-arrows', 'ab_sting': 'lorc/scorpion-tail',
-  'ab_mark': 'lorc/arrow-scope', 'ab_rapidfire': 'lorc/fast-arrow', 'ab_pierce': 'lorc/arrow-flights', 'ab_trap': 'lorc/snowflake-1', 'quiver': 'delapouite/quiver', 'ab_killshot': 'lorc/supersonic-arrow',
+  'ab_pet': 'lorc/paw', 'ab_mark': 'lorc/arrow-scope', 'ab_rapidfire': 'lorc/fast-arrow', 'ab_pierce': 'lorc/arrow-flights', 'ab_trap': 'lorc/snowflake-1', 'quiver': 'delapouite/quiver', 'ab_killshot': 'lorc/supersonic-arrow',
+  # The Hunter's pets, by family
+  'pet_wolf': 'lorc/wolf-head', 'pet_bear': 'delapouite/bear-head', 'pet_cat': 'delapouite/saber-toothed-cat-head', 'pet_boar': 'caro-asercion/boar',
+  'pet_raptor': 'delapouite/velociraptor', 'pet_spider': 'carl-olsen/spider-face', 'pet_crab': 'lorc/crab', 'pet_bat': 'delapouite/bat',
   # The Archer's talents
   'lethalShots': 'lorc/arrowhead', 'swiftShots': 'lorc/fast-arrow', 'evasion': 'lorc/dodging', 'focusedAim': 'lorc/archery-target',
   'impMultishot': 'lorc/arrow-cluster', 'impConcussive': 'lorc/heavy-arrow', 'mortalShots': 'lorc/broadhead-arrow', 'entrapment': 'lorc/frozen-block',

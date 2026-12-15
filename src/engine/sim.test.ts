@@ -1380,12 +1380,44 @@ describe('the Archer', () => {
     expect(r.s.enemies[0].slow).toBeGreaterThan(0);
     expect(r.s.player.chargeCd).toBeGreaterThan(0);
   });
-  it('Piercing Shots (a passive from 10): an Auto Shot arrow carries on into the next enemy', () => {
-    for (const [lv, want] of [[9, false], [10, true]] as const) {
-      const s = archer(lv, ['brute', 0, -5], ['brute', 0, -9]); for (const e of s.enemies) { e.hp = 99999; e.maxHp = 99999; e.state = 'stunned'; e.t = 99; }
-      s.player.auto = true; s.player.target = 1; s.fx = { ...s.fx, expertise: 1 }; for (const e of s.enemies) e.level = lv - 3;
-      expect(run(s, secs(1.5)).events.some(e => e.type === 'hit' && e.id === 2), `level ${lv}`).toBe(want);
+  it('Tame Beast (from 10): her tamed pet at her side, none before or untamed', () => {
+    for (const [lv, fam, want] of [[9, 'wolf', false], [10, null, false], [10, 'wolf', true]] as const) {
+      const s = archer(lv); s.petFamily = fam;
+      expect(!!run(s, 2).s.pet, `level ${lv}, ${fam}`).toBe(want);
     }
+  });
+  it('her pet bites her target, and what it bites turns on it (Growl)', () => {
+    const s = archer(10, ['brute', 0, -5]); s.petFamily = 'wolf'; s.enemies[0].hp = s.enemies[0].maxHp = 99999; s.enemies[0].cd = 0;
+    s.player.auto = true; s.player.target = 1;
+    const r = run(s, secs(8));
+    expect(r.events.some(e => e.type === 'hit' && e.kind === 'pet' && e.id === 1)).toBe(true);
+    expect(r.events.some(e => e.type === 'petHurt')).toBe(true); // (the brute fights the wolf)
+    expect(r.events.some(e => e.type === 'hurt')).toBe(false); // (and leaves her be)
+  });
+  it('a fallen pet lies there till the fight is over, then gets up (no timers)', () => {
+    const s = archer(10, ['brute', 0, -5]); s.petFamily = 'wolf'; s.enemies[0].hp = s.enemies[0].maxHp = 99999; s.enemies[0].cd = 0;
+    s.player.auto = true; s.player.target = 1;
+    let r = run(s, 2); r.s.pet!.hp = 1;
+    r = run(r.s, secs(8));
+    expect(r.events.some(e => e.type === 'petDown')).toBe(true);
+    expect(r.s.pet!.state).toBe('down');
+    expect(run(r.s, secs(30)).s.pet!.state).toBe('down'); // (still fighting her)
+    for (const e of r.s.enemies) { e.state = 'dead'; e.t = 99; }
+    const up = run(r.s, 3);
+    expect(up.events.some(e => e.type === 'petUp')).toBe(true);
+    expect(up.s.pet!.hp).toBeGreaterThanOrEqual(up.s.pet!.maxHp * 0.5 - 1);
+  });
+  it('a pet adds about a third of her Auto Shot damage', () => {
+    const s = archer(10, ['brute', 0, -5]); s.petFamily = 'wolf';
+    for (const e of s.enemies) { e.hp = e.maxHp = 999999; e.state = 'stunned'; e.t = 999; e.level = 7; }
+    s.player.auto = true; s.player.target = 1;
+    const ev = run(s, secs(60)).events.filter(e => e.type === 'hit') as Extract<GameEvent, { type: 'hit' }>[];
+    const pet = ev.filter(e => e.kind === 'pet').reduce((a, e) => a + e.damage, 0), shots = ev.filter(e => e.kind !== 'pet').reduce((a, e) => a + e.damage, 0);
+    expect(pet / shots).toBeGreaterThan(0.28); expect(pet / shots).toBeLessThan(0.42);
+  });
+  it('only a Hunter can tame, only in the city', () => {
+    const s = archer(10); s.petFamily = null;
+    expect(run(s, 1, { tame: 'bear' }).s.petFamily).toBe(null); // (out in the forest)
   });
   it("Hunter's Mark (a passive from 8): Arcane Shot marks its target", () => {
     const s = archer(8, ['brute', 0, -8]); s.enemies[0].hp = 99999; s.player.rage = 100;

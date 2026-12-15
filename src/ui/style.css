@@ -628,3 +628,18 @@ button.ach.open .achbar { display: flex; }
 .achbar > div i { display: block; height: 100%; background: linear-gradient(#e3c07a, #9a7630); }
 .achbar > span { font: 600 12px var(--body); color: var(--text); white-space: nowrap; }
 #overlay h1.achh { font-size: 26px; }
+.pop.pet { font-size: 12px; color: #e8c890; }
+/* The Hunter's pet under her frame: its family's icon and a thin health bar. */
+#petframe { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+#petframe[hidden] { display: none; }
+#petframe .pi { width: 16px; height: 16px; color: #e8c890; flex: none; filter: drop-shadow(0 1px 1px #000); }
+#petframe .pi svg { width: 100%; height: 100%; fill: currentColor; }
+#petframe .hp { flex: 1; height: 7px; }
+#petframe.down { opacity: .45; }
+/* The stable master's beasts. */
+.stable { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(100%, 360px); margin: 6px auto 12px; }
+#overlay .petpick { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; min-height: 96px; min-width: 0; width: auto; text-transform: none; letter-spacing: 0; }
+#overlay .petpick svg { width: 34px; height: 34px; fill: currentColor; }
+#overlay .petpick b { font-size: 14px; }
+#overlay .petpick small { font-size: 11px; line-height: 1.2; opacity: .85; white-space: normal; }
+#overlay .petpick.mine { box-shadow: 0 0 0 2px var(--gold); }
