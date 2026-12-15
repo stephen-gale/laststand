@@ -959,6 +959,9 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   adds a swept vine helix round each arm (glowing). One 1024 atlas painted in numpy (bark ridges = fbm stretched along the
   limb). ~13k / 14k tris (high for a normal mob: trim the leaves first if needed).
 - Attack clips: Unarmed_Melee_Attack_Punch_A (stomper), Spellcast_Shoot with 'hex' green shots (tangler). HEIGHT 3.4.
+- 2026-12-15 Steve: faces less aggressive (the references' 'jaw' is a long beard of bark ridges with a small mouth: fangs
+  and the gaping mouth went, the brow arched not scowling, eyes bigger) and one form in leaf, one bare: `LEAFY = CASTER`
+  (the stomper bare-branched with forked twigs, blunt crooked branches; the tangler leafy).
 - Gloomwood groves in every tier; quests Living Bark + Root and Branch; achievements family 'treants' ('Timber!').
 - Census 31 wiki images (project files treant/census.png); brief at models branch mobs/treant/reference-brief.md.
   Extra: the ancient protector model (bulky, leafy, ape-like). Colour coats seen: green, gold, grey-blue (Deeprot,

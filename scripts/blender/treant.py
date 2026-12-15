@@ -27,6 +27,7 @@ from elemkit import V, Part, BODY, EYE, rgb, mix, ss, fbm
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 KK, OUT, KIND = args[0], args[1], (args[2] if len(args) > 2 else 'stomper')
 CASTER = KIND == 'tangler'
+LEAFY = CASTER   # (Steve, 2026-12-15: one form in leaf, one bare: the tangler leafy, the stomper bare-branched)
 NAME = 'treantcaster' if CASTER else 'treant'
 
 FACE, BRANCH, LEAF, CLAW, ROOT, AMULET, CORD, VINE, TOOTH, MOUTH = 2, 3, 4, 6, 7, 8, 9, 10, 11, 12
@@ -116,7 +117,7 @@ tree0 = K.surface([body])
 FTOP = HT.z + 0.05
 FBOT = SP.lerp(CH, 0.75).z
 FH = FTOP - FBOT
-M0, M1 = 0.16, 0.5            # (the mouth's span of t: the jaw's teeth)
+M0, M1 = 0.17, 0.26           # (the mouth's span of t: a small dark slot low in the beard)
 
 
 def face_w(t):
@@ -128,18 +129,20 @@ def face_w(t):
 
 def face_off(u, t):
     d = 0.045 * (1 - u * u) ** 0.6                                           # rounded across
-    d += 0.05 * math.exp(-((t - 0.8) / 0.03) ** 2) * (1 - 0.5 * u * u)       # the brow ridge
-    d += 0.02 * math.exp(-((t - 0.81) / 0.03) ** 2) * ss(0.2, 0.0, abs(u)) * -1   # a notch where the brows meet
+    d += 0.032 * math.exp(-((t - 0.8 - 0.03 * (1 - u * u)) / 0.035) ** 2) * (1 - 0.4 * u * u)   # the brow, arched up in the middle (no scowl)
     for e in (-0.5, 0.5):                                                    # the sockets: big, round, deep
         d -= 0.11 * math.exp(-((u - e) / 0.24) ** 2 - ((t - 0.69) / 0.055) ** 2)
     d += 0.035 * math.exp(-(u / 0.16) ** 2) * ss(0.54, 0.6, t) * ss(0.72, 0.66, t)   # the nose: a flat stub
     for e in (-0.12, 0.12):
         d -= 0.012 * math.exp(-((u - e) / 0.06) ** 2 - ((t - 0.56) / 0.015) ** 2)    # nostrils
-    if M0 < t < M1:   # the mouth: sunk, with ridges of teeth standing in it (upper row and lower row)
-        inside = ss(M0, M0 + 0.04, t) * ss(M1, M1 - 0.04, t) * ss(0.92, 0.75, abs(u))
-        d -= 0.07 * inside   # (the teeth are their own pieces, standing in this hollow)
-    d += 0.025 * math.exp(-((t - 0.52) / 0.02) ** 2) * (1 - u * u)          # the upper lip's ridge
-    d += 0.02 * math.exp(-((t - 0.14) / 0.02) ** 2) * (1 - u * u)           # the lower lip
+    # The beard: long rounded ridges of bark hanging from under the nose to the chin (the references' long wooden
+    # 'moustache'), calm, not a gaping jaw.
+    if t < 0.54:
+        ridge = (0.5 + 0.5 * math.cos(u * math.pi * 4.5)) ** 1.5
+        d += 0.032 * ridge * ss(0.54, 0.46, t) * ss(0.0, 0.08, t) * (1 - 0.5 * u * u)
+    if M0 < t < M1:   # the mouth: a small slot sunk in the beard
+        inside = ss(M0, M0 + 0.02, t) * ss(M1, M1 - 0.02, t) * ss(0.62, 0.48, abs(u))
+        d -= 0.045 * inside
     if t > 0.84: d += 0.01 * math.sin((u + 1) * math.pi * 2.5) * (1 - u * u)  # forehead ridges
     return d
 
@@ -192,23 +195,22 @@ ftree = K.surface([face])
 for s in (1, -1):
     zt = FBOT + FH * 0.7
     loc, n = K.hit(ftree, V((0.5 * face_w(0.7) * s, -2, zt)), V((0, 1, 0)))
-    K.ellipsoid(bits, loc + V((0, 0.012, 0)), (0.04, 0.02, 0.036), EYE, 'head', seg=10, rings=6, g=1.0)
+    K.ellipsoid(bits, loc + V((0, 0.012, 0)), (0.048, 0.022, 0.042), EYE, 'head', seg=10, rings=6, g=1.0)
 
-# ---- Teeth: long wooden pegs, a row hanging from the upper lip, a row rising from the lower, in the dark mouth ----
+# ---- Eye positions (for the sockets' paint), and teeth: a few blunt pegs in the small mouth ----
 EYES = []
 for s_ in (1, -1):
     zt = FBOT + FH * 0.69
     loc, n = K.hit(ftree, V((0.5 * face_w(0.69) * s_, -2, zt)), V((0, 1, 0)))
     EYES.append(loc)
-for row, (t0, dz) in enumerate(((M1 + 0.005, -1), (M0 - 0.005, 1))):
-    for k in range(6):
-        u = -0.72 + 1.44 * k / 5
-        zt = FBOT + FH * t0
-        loc, n = K.hit(ftree, V((u * face_w(t0), -2, zt + 0.01 * dz)), V((0, 1, 0)))
-        if not loc: continue
-        ln = FH * (0.15 if row == 0 else 0.12) * (1.0 - 0.25 * abs(u))
-        K.tongue(bits, loc + V((0, 0.012, 0)), V((0, -0.12, dz)), ln, 0.03, TOOTH, 'head', sides=5, rings=4, flat=0.7,
-                 g0=0.0, g1=1.0)
+for k in range(4):   # a few short blunt pegs along the slot's top edge
+    u = -0.36 + 0.72 * k / 3
+    t0 = M1 - 0.01
+    zt = FBOT + FH * t0
+    loc, n = K.hit(ftree, V((u * face_w(t0), -2, zt)), V((0, 1, 0)))
+    if not loc: continue
+    K.tongue(bits, loc + V((0, 0.012, 0)), V((0, -0.15, -1)), FH * 0.04, 0.022, TOOTH, 'head', sides=5, rings=3, flat=0.8,
+             g0=0.0, g1=1.0, profile=lambda t: 1.0 - 0.2 * t)
 
 # ---- The cord and amulet on the chest ----
 tree = K.surface([body])
@@ -248,7 +250,9 @@ tips = []   # (point, bone, size) for leaf clumps
 
 
 def branch(base, d, ln, w, bone, bendv, bk=0.4, twigs=2, leaf=1.0):
-    K.tongue(br, base, d, ln, w, BRANCH, bone, bend=bendv, bendk=bk, sides=7, rings=6, flat=0.85, g0=0.0, g1=1.0)
+    if not LEAFY: ln, bk = ln * 1.2, bk * 1.8   # (bare: longer, more crooked, and blunt-ended, not spikes)
+    K.tongue(br, base, d, ln, w, BRANCH, bone, bend=bendv, bendk=bk, sides=7, rings=6, flat=0.85, g0=0.0, g1=1.0,
+             profile=None if LEAFY else (lambda t: 1.0 - 0.6 * t))
     # walk the same path to know where the tip and the forks are
     p = base.copy(); dd = d.normalized(); step = ln / 5; path = []
     for i in range(6):
@@ -287,7 +291,7 @@ for s in (1, -1):
         a = k / 6 * math.pi * 2
         c = la.lerp(le, 0.8) + V((0, math.cos(a) * 0.12, math.sin(a) * 0.12))
         groups.setdefault(f'lowerarm.{side}', []).append((c, 0.55))
-for bone, pts in groups.items():
+for bone, pts in (groups.items() if LEAFY else []):
     lm, lmo = K.family(f'treant_leaves_{bone}', 0.018)
     for p, size in pts:
         for k in range(8 if size > 0.7 else 4):
@@ -342,7 +346,28 @@ if CASTER:
         bits.add(verts, faces, VINE, [0.5] * len(verts), bones_)
 bits = bits.build()
 roots = roots.build()
-leaf_objs.append(blades.build())
+if LEAFY: leaf_objs.append(blades.build())
+else:
+    # Bare: a spray of crooked twigs at every branch tip, short spurs at the wrists (the references' Warpwood and Irontree
+    # stompers: bare, forked branches).
+    tw = Part('treant_twigs')
+    for p, bone, size in tips:
+        for k in range(3 if size > 0.7 else 2):
+            d = V((R.uniform(-1, 1), R.uniform(-1, 1), R.uniform(0.2, 1.2))).normalized()
+            ln = R.uniform(0.15, 0.24) * size
+            K.tongue(tw, p, d, ln, 0.032 * size + 0.006, BRANCH, bone, bend=V((R.uniform(-1, 1), R.uniform(-1, 1), 0.5)),
+                     bendk=0.8, sides=5, rings=4, flat=0.9)
+            q = p + d * ln * 0.55; d2 = (d + V((R.uniform(-1, 1), R.uniform(-1, 1), 0)).normalized() * 0.9).normalized()
+            K.tongue(tw, q, d2, ln * 0.55, 0.012 * size + 0.004, BRANCH, bone, sides=4, rings=3)
+    for s in (1, -1):
+        side = 'l' if s > 0 else 'r'
+        la, le = bh(f'lowerarm.{side}'), bt(f'lowerarm.{side}')
+        for k in range(3):
+            a = (k / 3 + 0.1) * math.pi * 2
+            c = la.lerp(le, 0.75) + V((0, math.cos(a) * 0.09, math.sin(a) * 0.09))
+            d = V((0.4 * s, math.cos(a), math.sin(a) + 0.3)).normalized()
+            K.tongue(tw, c, d, 0.11, 0.025, BRANCH, f'lowerarm.{side}', bend=V((s, 0, 0)), bendk=0.5, sides=5, rings=3)
+    leaf_objs.append(tw.build())
 
 parts = [body] + legs + [face, roots, branches, bits] + leaf_objs
 print('TRIS', {o.name: K.tris(o) for o in parts}, sum(K.tris(o) for o in parts))
@@ -382,7 +407,13 @@ def paint(Pt, C):
     facec = mix(C['face'], C['light'], np.clip(up + 0.3, 0, 1) * 0.45 + (n1 - 0.5) * 0.3)
     fst = fbm(pos * np.array([1, 1, 0.2], np.float32), 14.0, 2, 6)[..., None]
     facec = mix(facec, C['dark'], ss(0.58, 0.72, fst) * 0.5)
-    inmouth = ss(M0 + 0.0, M0 + 0.03, g) * ss(M1 + 0.0, M1 - 0.03, g) * ss(0.15, 0.11, np.abs(x))
+    inmouth = ss(M0 + 0.0, M0 + 0.02, g) * ss(M1 + 0.0, M1 - 0.02, g) * ss(0.1, 0.075, np.abs(x))
+    # the beard's ridges: dark grooves between them, lit crowns, fading out at the sides and under the nose
+    uu = np.clip(x / 0.155, -1, 1)
+    rid = 0.5 + 0.5 * np.cos(uu * np.pi * 4.5)
+    bmask = ss(0.54, 0.44, g) * ss(0.02, 0.1, g) * ss(1.0, 0.7, np.abs(uu))
+    facec = mix(facec, C['groove'], ss(0.35, 0.05, rid) * bmask * 0.75)
+    facec = mix(facec, C['light'], ss(0.7, 1.0, rid) * bmask * 0.3)
     facec = mix(facec, C['mouth'], inmouth * 0.95)
     for e in EYES:   # the sockets: dark round the eye
         dd = np.sqrt(((pos - np.array(e, np.float32)) ** 2).sum(-1))[..., None]
