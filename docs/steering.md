@@ -935,8 +935,9 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   aside). A baked pose first (troll.py's way): hips lifted 0.5 m, spine 1.18, arms 1.2/1.35 (the clips key every bone
   relative to its rest, so they play on it). Then one body of light from metaballs (trunk chain to a thin tail, mantle,
   arm chains, peaked cowl), remeshed, smoothed, decimated, UV'd by height round the vertical, weighted to its two
-  nearest bones. Void (opaque) + glowing slit eyes in the cowl, three glow bands, wisps, waist and forearm streamers,
-  talons. Steve had the first, robed version redone the same day ("less like a humanoid ghost and more like energy").
+  nearest bones. Glowing slit eyes on the cowl (no face: Steve had the dark void removed), spiral streaks in the
+  atlas, `ribbon()` strips winding round the trunk (three, following its radius) and each forearm, three glow bands,
+  wisps, waist and forearm streamers, talons. Kept a hooded figure so it doesn't read as an elemental (Steve). Steve had the first, robed version redone the same day ("less like a humanoid ghost and more like energy").
 - Material `apparition_energy_lit`: makeFigure draws `_energy_lit` self-lit (the `_lit` rule) at 0.85 opacity
   (additive vanished on Moonwood's dark ground). Type `apparition`, 2.5 m, not in CHARACTERS; Moonwood hauntings every tier;
   quests `starfallen`, `chiefStarfallen`. ~3.8k tris. Brief: `mobs/apparition/reference-brief.md` on the models branch.
