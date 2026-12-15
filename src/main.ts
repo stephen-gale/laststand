@@ -314,10 +314,11 @@ async function start() {
     // (Where the quests are, marked and first; the city too, with talent points to spend there.)
     const need = new Set<ZoneKind>([state.questZone]);
     if (freePoints() > 0) need.add('town');
+    const rank = (k: ZoneKind) => (k === state.questZone ? 2 : need.has(k) ? 1 : 0); // (the quests' zone on top, a row to itself)
     paused = true;
     questCard.innerHTML = `<div class="card flight"><button class="x" aria-label="Close">×</button><p class="kind">Flight master</p><h2>Where to?</h2>`
       // (Two to a row, centred; those a taken quest needs, or the city with one to hand in, first and edged gold.)
-      + '<div class="zones">' + [...flights(state)].sort((a, b) => +need.has(b) - +need.has(a)).map(k => `<button class="zone${need.has(k) ? ' need' : ''}" data-zone="${k}"><b>${BIOME_LABEL[k]}</b>${need.has(k) ? `<span>${k === 'town' ? 'Talents' : 'Quests'}</span>` : k === 'town' ? `<span>${townOf(state).name}</span>` : ''}</button>`).join('') + '</div>'
+      + '<div class="zones">' + [...flights(state)].sort((a, b) => rank(b) - rank(a)).map(k => `<button class="zone${need.has(k) ? ' need' : ''}${k === state.questZone ? ' quest' : ''}" data-zone="${k}"><b>${BIOME_LABEL[k]}</b>${need.has(k) ? `<span>${k === 'town' ? 'Talents' : 'Quests'}</span>` : k === 'town' ? `<span>${townOf(state).name}</span>` : ''}</button>`).join('') + '</div>'
       + '<hr class="divider"><button class="zone newtown"><b>New town</b></button></div>';
     questCard.hidden = false; cardAt = performance.now();
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
