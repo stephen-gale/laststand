@@ -162,9 +162,12 @@ paint(S_HAIR, lambda u, v: mix(HAIR_D, HAIR, ss(0.05, 0.85, v)) * (1 - 0.3 * ss(
       + (HAIR_L - HAIR)[None, None] * (np.abs(u - 0.42) < 0.05) * ss(0.3, 0.9, v))
 paint(S_TOOTH, lambda u, v: mix(TOOTH_D, TOOTH, ss(0.0, 0.55, v)) + 0.06 * (np.abs(u - 0.3) < 0.06))
 def eye_fn(u, v):
-    d = np.hypot(u - 0.5, v - 0.5) * 2
-    col = mix(EYE, EYE_D, ss(0.3, 0.85, d)); col = mix(col, rgb(16, 6, 2), 1 - ss(0.16, 0.25, d))
-    return mix(col, rgb(255, 255, 240), 1 - ss(0.05, 0.1, np.hypot(u - 0.4, v - 0.62) * 2))
+    d = np.hypot((u - 0.5) * 1.2, v - 0.5) * 2
+    col = mix(rgb(244, 232, 186), rgb(196, 176, 120), ss(0.6, 1.0, d))                    # warm cream white
+    iris = np.hypot(u - 0.5, (v - 0.5) * 1.1) * 2
+    col = mix(col, mix(rgb(120, 70, 20), rgb(70, 36, 10), ss(0.2, 0.5, iris)), 1 - ss(0.5, 0.58, iris))  # a big warm brown iris
+    col = mix(col, rgb(14, 8, 4), 1 - ss(0.2, 0.27, iris))                                 # the pupil
+    return mix(col, rgb(255, 255, 245), 1 - ss(0.05, 0.1, np.hypot(u - 0.42, v - 0.62) * 2))
 paint(S_EYE, eye_fn)
 paint(S_GUM, lambda u, v: mix(rgb(40, 10, 14), rgb(130, 42, 50), ss(0, 0.9, v)))
 paint(S_NAIL, lambda u, v: mix(rgb(60, 50, 30), rgb(220, 210, 170), ss(0.1, 0.9, v)))
