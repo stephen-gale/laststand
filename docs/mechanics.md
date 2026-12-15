@@ -128,6 +128,7 @@ the band's bottom up to five above it.
   | Sandhive Chitin | collect | 10 chitin shards | the desert's Sandhive silithids (drones, reavers, stingers) | 55% | 260 |
   | Scorpid Venom | collect | 8 venom sacs | the desert's Sandsting Scorpids | 60% | 260 |
   | Worg Pelts | collect | 6 worg pelts | the haunted woods' Shadowmaw Worgs | 60% | 260 |
+  | Gargoyle Talons | collect | 8 gargoyle talons | the haunted woods' Blightwing Gargoyles | 60% | 260 |
   | Shreds of the Veil | collect | 8 banshee veils | the haunted woods' Mournveil banshees | 55% | 260 |
   | Worgen Claws | collect | 8 worgen claws | the haunted woods' Grimhowl worgen (rippers and nightcallers) | 55% | 260 |
   | Duskplume Feathers | collect | 8 Duskplume feathers | Moonwood's Duskplume Hippogryphs | 60% | 260 |
@@ -250,6 +251,7 @@ the band's bottom up to five above it.
   | Break the Swarm | slay | slay 12 hive insects | the desert's Sandhive silithids | every kill | 200 |
   | Sting of the Sands | slay | slay 10 scorpids | the desert's Sandsting Scorpids | every kill | 200 |
   | Worg Hunt | slay | slay 8 worgs | the haunted woods' Shadowmaw Worgs | every kill | 200 |
+  | Ground the Blightwings | slay | slay 10 gargoyles | the haunted woods' Blightwing Gargoyles | every kill | 200 |
   | Hush the Wailing | slay | slay 10 banshees | the haunted woods' Mournveil banshees | every kill | 200 |
   | The Grimhowl Pack | slay | slay 10 worgen | the haunted woods' Grimhowl worgen | every kill | 200 |
   | Wings over Moonwood | slay | slay 10 hippogryphs | Moonwood's Duskplume Hippogryphs | every kill | 200 |
@@ -564,7 +566,7 @@ the band's bottom up to five above it.
 - **The haunted woods** (open ground): dead leaf litter under a violet dusk, walled by dead trees and autumn pines, with
   graves, gravestones, pumpkins, candles, a witch's cauldron, and lantern posts glowing violet along its edge. Ghosts,
   wraiths, hedge witches (hurling fire from range), zombies, skeleton bands (rattlers, archers, mages and warriors) and ghoul packs (the crypt's dead, since it was folded in here), and the deathless (the free
-  risen dead: wardens with cleavers and hooded deathstalkers with two daggers in bands of three or more, plaguebrewers throwing plague among the later ones), worg packs (Shadowmaw Worgs) and Grimhowl worgen bands (rippers, a nightcaller or two among the later ones) and Mournveil banshee choirs in every tier, as Silverpine's, Duskwood's, Tirisfal's and the Plaguelands'. Its ways in: between dead
+  risen dead: wardens with cleavers and hooded deathstalkers with two daggers in bands of three or more, plaguebrewers throwing plague among the later ones), worg packs (Shadowmaw Worgs) and Grimhowl worgen bands (rippers, a nightcaller or two among the later ones) and Mournveil banshee choirs and Blightwing Gargoyle roosts (twos to fours; the Plaguelands' gargoyles, here until that zone ships) in every tier, as Silverpine's, Duskwood's, Tirisfal's and the Plaguelands'. Its ways in: between dead
   trees and gravestones, a lantern post either side. Its landmarks: the ruined chapel, the deathless' plague camp, the
   witch's hut, and since the crypt was folded in, **the graveyard** (the mausoleum inside an iron railing, its gate
   toward its camp with a green lamp either side, rows of headstones over their mounds, dark yews at its corners), the
@@ -1534,6 +1536,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Gloamfeather Owl | 150 | 13 | 0.8 s | 3 | Moonwood's owls, in parliaments: always on the wing, hovering upright on long snowy wings barred grey-green, a big round head with a pale face, two glowing yellow eyes, white brows sweeping up into ear tufts and a big amber hooked beak, pale streamers under the tail; it rears back, then swoops and rakes with its talons (1.7 m). Hitting it interrupts it |
 | Glimmerwing Darter | 110 | 11 | 0.75 s | 3 | Moonwood's faerie dragons, in flights, leaving you be until one of the flight is hit: always on the wing, a little turquoise lizard with spotted back, yellow belly and a round frog-like head with big glossy eyes, orange cheek frills and crest, a curled spiral tail, on huge butterfly wings (orange-red to rose, a navy border with yellow spots and a crescent moon); rears back and darts in to bite. Hitting it interrupts it |
 | Starfallen Apparition | 150 | 13 | 0.75 s | 4 | Moonwood's Highborne ghosts, made of light rather than flesh (Steve: "more like energy"): a tall peaked cowl with no face, only two glowing eyes, a body of cyan light streaked in spirals and wound round with ribbons of light (Steve: "more swirly, but not like an elemental") drawn in at the waist and running down into a tail bound by three glowing bands that sweeps back low over the ground and curls up to a point like a wisp of smoke (it floats; no legs), long thin arms of light trailing streamers and ending in long talons; drawn self-lit and see-through; two to five together; a two-talon rake. Hitting it interrupts it |
+| Blightwing Gargoyle | 210 | 14 | 0.85 s | 4 | The haunted woods' gargoyles (the Scourge's, of the Plaguelands, Stratholme and Naxxramas; here until the Plaguelands zone ships), in roosts of two to four: gaunt, hunched, long-armed fiends of cracked blue-grey stone, great dusky bat's wings held high, a bat's pug-nosed face with an underbite of fangs, big pointed ears, plague-green eyes, a shaggy white mane, a whip of a tail with a spade; quick on the ground, a two-claw rake |
 | Mournveil Banshee | 150 | 13 | 0.75 s | 4 | The haunted woods' banshees: the pale blue-white ghost of an elven woman, a great upswept mane of icy hair, long ears, a white gown flaring to the ground in tatters and fading to a cold glow (she floats; no legs), long bell sleeves, clawed hands; in choirs of two to four; a two-claw rake. Hitting it interrupts it |
 | Duskplume Hippogryph | 230 | 15 | 0.9 s | 5 | Moonwood's hippogryphs, in flocks of two to four: a great raptor's head with a hooked beak, a swept crest and antlers, sapphire plumage on the neck and breast, green wings held high, taloned forelegs and a stag's tan hindquarters; a stabbing peck (2.1 m). Hitting it interrupts it |
 | Sunhide Lion | 210 | 14 | 0.8 s | 4 | The wild plains' maned lions, leading the later prides: a golden cat with a great shaggy dark-brown mane of pointed locks running down the spine, a tufted tail, long sabre fangs and hooked claws; a pouncing bite. Hitting it interrupts it |

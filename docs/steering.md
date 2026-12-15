@@ -1004,3 +1004,18 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   (PAL) on the moonkin's own UV layout, so rebuild the moonkin and its tints together. Drawn 3.4 m (the moonkin 2.9).
   Bound for the planned Hinterlands zone when it ships. Sources and renders: models branch mobs/moonkin (owlbeast.glb,
   renders-owlbeast).
+
+## Gargoyles (2026-12-15)
+- `gargoyle` (Blightwing Gargoyle), the haunted woods, roosts of two to four in every tier, hostile; bound for the
+  planned Plaguelands zone when it ships. Quests `gargoyletalons` (Gargoyle Talons) and `chiefGargoyles` (Ground the
+  Blightwings); achievement family 'undead'. Drawn 2.6 m to the wing tips (the body about 2 m).
+- Model: scripts/blender/gargoyle.py. KayKit's Barbarian rig with every clip kept and his meshes set aside; a new body
+  of metaballs (body, tail, head, ears, jaw, mane) skinned by bone heat (tail on the hips, mane head to chest), hunched
+  by armature_apply. The wings are dragonkit.py's membranes on new bones (`wing1/wing2/finger0-3.L/R` on the chest),
+  added after the hunch, and their motion is keyed into Idle, Running_A, Dualwield_Melee_Attack_Slice, Hit_A and
+  Death_A (other clips leave the wings at rest, raised and spread). One textured material plus `gargoyle_glow` (eyes).
+- Paint: masks and Voronoi plate edges baked in Cycles, painted in numpy. Don't quantise the atlas: median-cut merged
+  the white mane with the green eyes (it came out lime).
+- Colour variants `gargoyle-variant-a` (dusk violet, Gargoyle Sentry) and `-b` (sandstone, Stonespine) as textures on
+  the models branch, unwired (TINTS could). Brief and census: `mobs/gargoyle/reference-brief.md` on models. Extras:
+  acid spitter, stoneskin elite (mobs.csv).
