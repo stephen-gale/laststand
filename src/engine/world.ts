@@ -651,9 +651,9 @@ function farmCountry(seed: number, cave: Cave, camps: CampDef[]): NonNullable<Ca
     else if (!inside && golem(c.enemies)) c.enemies = [...pick(r(), list.filter(g => !golem(g) && !owl(g) && !wolves(g)))];
   }
   // The owlbeasts and the Silvermane Wolves (the Hinterlands') keep to the highlands: none down in the lowland; about a
-  // third of the highland camps the owlbeasts', and the lowland beasts (boars, striders, lion prides) don't go up
+  // third of the highland camps the owlbeasts', and the lowland beasts (boars, striders, lion prides, hyena packs) don't go up
   // there: half the camps of theirs left up there become silvermane packs, the rest the highlands' others.
-  const high = (g: EnemyType[]) => owl(g) || wolves(g), lowBeast = (g: EnemyType[]) => g.some(e => e === 'boar' || e === 'strider' || e === 'lion' || e === 'lioness');
+  const high = (g: EnemyType[]) => owl(g) || wolves(g), lowBeast = (g: EnemyType[]) => g.some(e => e === 'boar' || e === 'strider' || e === 'lion' || e === 'lioness' || e === 'hyena');
   for (const c of wild) {
     if (cells.has(key(c.x, c.z))) continue;
     const list = PLAINS_TIERS[c.tier] ?? PLAINS_TIERS[0];
