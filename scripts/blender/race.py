@@ -17,7 +17,7 @@
 # nothing here is armour.
 #
 #   pip install bpy   (Python 3.11; Blender 5.0 as a module)
-#   python scripts/blender/race.py <KayKit Adventurers dir> <out dir> <dwarf|nightelf|deathless|orc> [Knight Rogue Rogue_Hooded Mage]
+#   python scripts/blender/race.py <KayKit Adventurers dir> <out dir> <dwarf|nightelf|deathless|orc|troll> [Knight Rogue Rogue_Hooded Mage]
 #
 # Writes <out>/<name>_<race>/<name>_<race>.glb (lower case, e.g. knight_dwarf) for each, with every clip
 # (scripts/build-models.mjs keeps the game's), and a .blend beside it. scripts/blender/render.py renders them.
@@ -27,6 +27,7 @@ from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gnollkit as K
 import orchead
+import trollhead
 from gnollkit import V, rgb, ss, mix, tube, ball, blade_geo
 from body import slim_body, BODY
 from head import ground_head, HEAD
@@ -69,6 +70,21 @@ RACES = {
         hair=(rgb(14, 12, 14), rgb(104, 98, 108)),          # black
         brass=(rgb(86, 14, 12), rgb(226, 90, 64)),          # (the topknot's band: red leather)
         eye=(rgb(255, 196, 60), rgb(200, 60, 10)),          # amber
+        glow=None,
+    ),
+    'troll': dict(
+        leg=1.0,
+        body=dict(BODY, torso=(0.62, 0.68), limbs=0.64, hands=1.0),        # (lanky)
+        body_f=dict(BODY, torso=(0.6, 0.68), limbs=0.6, hands=0.9),
+        stretch=dict(upperarm=1.14, lowerarm=1.18, hand=1.18), stretch_f=dict(upperarm=1.08, lowerarm=1.1, hand=1.08),
+        hunch=dict(spine=12, chest=10, head=-22), hunch_f=dict(spine=6, chest=5, head=-11),
+        own_head=('troll', 1.5),
+        helm=(0.8, 0.05, -0.02),
+        skin=(rgb(46, 98, 128), rgb(176, 226, 240)),       # sky blue, as the jungle trolls
+        skin_m=rgb(104, 172, 204),
+        hair=(rgb(110, 14, 10), rgb(236, 64, 38)),          # a red crest
+        brass=(rgb(110, 70, 26), rgb(240, 196, 100)),
+        eye=(rgb(255, 214, 70), rgb(210, 90, 10)),
         glow=None,
     ),
     'deathless': dict(
@@ -155,6 +171,7 @@ def paint(R):
             col = col * (1 - 0.25 * ss(0.7, 0.85, u) * ss(0.45, 0.55, v) * (1 - ss(0.62, 0.7, v)))
             return col * mot(0.05)
         K.paint(S_OWN, head_fn)
+        K.paint(S_BONE, lambda u, v: mix(SD, SM, ss(0, 0.7, v)) * mot(0.04) + (SL - SM)[None, None] * 0.25 * ss(0.85, 1, v))  # (an own head's nose)
         K.paint(S_EAR, lambda u, v: mix(SD * 0.7, SM * 0.85, ss(0, 0.8, v)))
         K.paint(S_TEETH, lambda u, v: mix(rgb(150, 130, 92), rgb(236, 224, 192), ss(0, 0.5, v)))  # (the tusks: ivory)
         HM = HD * 0.65 + HL * 0.35
@@ -250,7 +267,7 @@ def deathless_parts(rig, female):
 
 
 PARTS = {'dwarf': dwarf_parts, 'nightelf': nightelf_parts, 'deathless': deathless_parts}
-OWN_HEADS = {'orc': orchead}
+OWN_HEADS = {'orc': orchead, 'troll': trollhead}
 
 
 def own_head(rig, head, R, female):
@@ -260,7 +277,7 @@ def own_head(rig, head, R, female):
     me = head.data
     import bmesh
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.delete(bm, geom=list(bm.verts), context='VERTS'); bm.to_mesh(me); bm.free()
-    sw = dict(head=S_OWN, skin=S_SKIN, eye=S_OWN_EYE, gum=S_GUM, tusk=S_TEETH, earin=S_EAR, hair=S_HAIR, band=S_BRASS)
+    sw = dict(head=S_OWN, skin=S_SKIN, eye=S_OWN_EYE, gum=S_GUM, tusk=S_TEETH, earin=S_EAR, hair=S_HAIR, band=S_BRASS, nose=S_BONE)
     parts = OWN_HEADS[kind].build(bh(rig, 'head'), sw, female=female, k=k, prefix='Race')
     bpy.ops.object.select_all(action='DESELECT')
     for o in parts:
@@ -291,6 +308,35 @@ def grow_arms(skinned, g):
             if 'hand' in g: K.grow(o, {f'hand.{s}', f'wrist.{s}', f'handslot.{s}'}, bones[f'wrist.{s}'][0], g['hand'])
             if 'lowerarm' in g: K.grow(o, {f'lowerarm.{s}'}, (bones[f'lowerarm.{s}'][0] + bones[f'lowerarm.{s}'][1]) / 2, g['lowerarm'])
             if 'upperarm' in g: K.grow(o, {f'upperarm.{s}'}, (bones[f'upperarm.{s}'][0] + bones[f'upperarm.{s}'][1]) / 2, g['upperarm'])
+
+
+def stretch_arms(rig, skinned, st):
+    """The arms' bones (and the meshes on them) made longer, the hands bigger (troll.py's way, toned down); made the
+    rest pose."""
+    rig.data.pose_position = 'POSE'
+    for side in ('l', 'r'):
+        for b, k in st.items():
+            n = f'{b}.{side}'
+            sc = (1, k, 1) if b != 'hand' else (k, k, k)
+            for m in ([n] if b != 'hand' else [n, f'wrist.{side}']):
+                if m != f'upperarm.{side}': rig.data.bones[m].inherit_scale = 'NONE'
+                rig.pose.bones[m].scale = sc if m == n else (1 + (k - 1) * 0.5,) * 3
+        rig.data.bones[f'handslot.{side}'].inherit_scale = 'NONE'
+    bpy.context.view_layer.update()
+    for ob in skinned:
+        with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
+            bpy.ops.object.modifier_apply(modifier='Armature')
+    bpy.context.view_layer.objects.active = rig
+    rig.select_set(True)
+    bpy.ops.object.mode_set(mode='POSE')
+    bpy.ops.pose.select_all(action='SELECT')
+    bpy.ops.pose.armature_apply(selected=False)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    for ob in skinned: ob.modifiers.new('Armature', 'ARMATURE').object = rig
+    for pb in rig.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0); pb.scale = (1, 1, 1)
+    for b in rig.data.bones: b.inherit_scale = 'FULL'
+    rig.data.pose_position = 'REST'
+    bpy.context.view_layer.update()
 
 
 def hunch(rig, skinned, bends):
@@ -333,6 +379,8 @@ def build(adv, out, race, name):
     # 1. The body.
     if R['leg'] != 1.0: shorten_legs(rig, skinned, R['leg'])
     slim_body(rig, None, R['body_f'] if female and 'body_f' in R else R['body'])
+    st = R.get('stretch_f' if female else 'stretch')
+    if st: stretch_arms(rig, skinned, st)
     g = R.get('grow_f' if female else 'grow')
     if g: grow_arms(skinned, g)
     if R.get('own_head'):
