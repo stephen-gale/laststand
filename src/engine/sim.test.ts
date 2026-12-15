@@ -6,7 +6,8 @@ import { BRACKETS_OF, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf,
 import { CHUNKS, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneSeed, type ZoneKind } from './world';
 import { SIDE_OUT, inTown } from './town';
 import { PLACE_NAMES } from './names';
-import { HEARTH, PASSIVE, QUEST, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, TICK, WANDER, WEAPON_TYPES, type AbilityId, type EnemyType } from './tuning';
+import { MARK_NAMES } from './landmarks';
+import { HEARTH, PASSIVE, QUEST, CHAIN, DISCOVER, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, TICK, WANDER, WEAPON_TYPES, type AbilityId, type EnemyType } from './tuning';
 import type { Enemy, GameEvent, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -42,11 +43,11 @@ const sure = (s: State) => { for (const e of s.enemies) e.level = s.level - 3; s
 /** A character of `level` (abilities known by level), in the arena. */
 const at = (level: number, ...placed: [EnemyType, number, number][]) => { const s = arena(...placed); s.level = level; for (const e of s.enemies) e.level = level; return s; };
 /** Take a quest from the first giver (the others' left on offer), `have` of it done already. */
-const take = (s: State, id: QuestId, have = 0, where = QUESTS.find(q => q.id === id)!.ground ?? 'forest') => { s.questZone = where; s.givers = [{ quest: id, have, status: 'taken', where, at: 0 }, ...s.givers.slice(1).map((g, k) => ({ ...g, status: 'offer' as const, where, at: k + 1 }))]; return s; };
+const take = (s: State, id: QuestId, have = 0, where = QUESTS.find(q => q.id === id)!.ground ?? 'forest') => { s.questZone = where; s.givers = [{ ...s.givers[0], quest: id, have, status: 'taken', where, at: 0 }, ...s.givers.slice(1).map((g, k) => ({ ...g, status: 'offer' as const, where, at: k + 1 }))]; return s; };
 /** In the quest zone (as if flown there), by its settlement: its givers are only spoken to there. */
 const there = (s: State) => { if (zone(s.worldSeed).kind !== s.questZone) { s.worldSeed = zoneSeed(s.townSeed, s.questZone); s.camps = []; s.shrines = []; s.loot = []; } return s; };
 /** Speak to a giver (in the quest zone first). */
-const talkTo = (s: State, k: number) => { there(s); s.player.pos = { ...giverAt(s, k) }; s.enemies = []; return run(s, 1, { talk: k }); };
+const talkTo = (s: State, k: number, pick = 0) => { there(s); s.player.pos = { ...giverAt(s, k) }; s.enemies = []; return run(s, 1, { talk: k, pick }); };
 const home = (s: State) => { if (zone(s.worldSeed).kind !== 'town') { s.worldSeed = zoneSeed(s.townSeed, 'town'); s.camps = []; s.shrines = []; s.loot = []; } return s; };
 const press = (id: Input['ability']) => (k: number): Partial<Input> => ({ ability: k === 0 ? id : null });
 
@@ -524,19 +525,52 @@ describe('a run', () => {
     expect(done && done.type === 'questDone' && done.xp).toBe(Math.round(q.xp * mobScale(questLevel(1)).xp * xpFor(questLevel(1), 1, true))); // (its level's XP, by how it compares with yours)
     expect(h.events.filter(e => e.type === 'drop')).toHaveLength(LOOT.quest);
     expect(h.s.quests).toBe(1);
-    expect(h.s.givers[0].status).toBe('turned'); expect(h.s.questZone).toBe('forest'); // (nothing more from them; the others still to do)
-    expect(talkTo(h.s, 0).events).toHaveLength(0);
+    const drop = h.events.find(e => e.type === 'drop');
+    expect(drop && drop.type === 'drop' && drop.item.id).toBe(r.s.givers[0].rewards![0].id); // (the reward picked: the first, by default)
+    // A follow-up from them straight away: a fresh quest of the zone, with rewards of its own.
+    expect(h.s.givers[0].status).toBe('offer'); expect(h.s.givers[0].step).toBe(2); expect(h.s.questZone).toBe('forest');
+    expect(h.s.givers[0].quest).not.toBe('ears'); expect(h.s.givers.map(g => g.quest)).toHaveLength(new Set(h.s.givers.map(g => g.quest)).size);
+    expect(h.s.givers[0].rewards).toHaveLength(CHAIN.rewards);
     expect(h.events.some(e => e.type === 'bossRises' || e.type === 'questsMoved')).toBe(false);
-    h.s.givers[1].status = 'done'; h = talkTo(h.s, 1);
+    // The last of a giver's follow-ups handed in: nothing more from them.
+    h.s.givers[0].status = 'done'; h.s.givers[0].step = CHAIN.steps; h = talkTo(h.s, 0);
+    expect(h.s.givers[0].status).toBe('turned');
+    expect(talkTo(h.s, 0).events).toHaveLength(0);
+    h.s.givers[1].status = 'done'; h.s.givers[1].step = CHAIN.steps; h = talkTo(h.s, 1);
     expect(h.events.some(e => e.type === 'questsMoved')).toBe(false);
-    h.s.givers[2].status = 'done'; h = talkTo(h.s, 2);
+    h.s.givers[2].status = 'done'; h.s.givers[2].step = CHAIN.steps; const third = h.s.givers[2].rewards![2]; h = talkTo(h.s, 2, 2);
+    const picked = h.events.find(e => e.type === 'drop');
+    expect(picked && picked.type === 'drop' && picked.item).toEqual(third); // (the one picked)
     const moved = h.events.find(e => e.type === 'questsMoved');
     expect(moved && moved.type === 'questsMoved' && moved.to).toBe(h.s.questZone); expect(h.s.questZone).not.toBe('forest');
+    expect(h.s.crumb).toBe(h.s.questZone); // (a breadcrumb: paid on reaching it)
     expect(h.s.givers).toHaveLength(3); expect(new Set(h.s.givers.map(g => g.quest)).size).toBe(3);
     expect(h.s.givers.every(g => g.status === 'offer' && g.where === h.s.questZone)).toBe(true);
     expect(h.s.givers.filter(g => QUESTS.find(q => q.id === g.quest)!.kind === 'boss').length).toBeLessThanOrEqual(1);
     expect(objectives(h.s)).toEqual([zone(h.s.worldSeed).flight.at]); // (off to the flight master: the quests are elsewhere now)
-    expect(h.s.quests).toBe(3);
+    expect(h.s.quests).toBe(4);
+  });
+
+  it('a quest card shows a choice of rewards from the start, of your own class and different pieces; reaching the zone the quests moved to pays a breadcrumb', () => {
+    const s = newGame(7, zoneSeed(7, 'town'), { level: 12, xp: 0, cls: 'mage' });
+    for (const g of s.givers) {
+      expect(g.rewards).toHaveLength(CHAIN.rewards);
+      expect(g.rewards!.every(i => usable('mage', i))).toBe(true);
+      expect(new Set(g.rewards!.map(i => i.kind)).size).toBeGreaterThan(1);
+    }
+    const t = structuredClone(s); there(t); t.crumb = t.questZone; t.enemies = [];
+    const r = run(t, 1), paid = r.events.find(e => e.type === 'crumb');
+    expect(paid && paid.type === 'crumb' && paid.xp).toBeGreaterThan(0); expect(r.s.crumb).toBeNull();
+    expect(run(r.s, 1).events.some(e => e.type === 'crumb')).toBe(false); // (once)
+  });
+
+  it('a landmark found gives XP and its name, once a visit', () => {
+    const seed = zoneSeed(7, 'moonwood'), z = zone(seed), m = z.marks![0];
+    const s = newGame(7, seed); s.enemies = []; s.camps = []; s.player.pos = { x: m.x + m.r + DISCOVER.reach - 1, z: m.z };
+    const r = run(s, 16), found = r.events.find(e => e.type === 'discover');
+    expect(found && found.type === 'discover' && found.name).toBe(MARK_NAMES[m.kind]);
+    expect(found && found.type === 'discover' && found.xp).toBeGreaterThan(0);
+    expect(run(r.s, 32).events.some(e => e.type === 'discover' && e.name === (found as { name: string }).name)).toBe(false);
   });
 
   it('three givers each offer a quest of their own; one is taken by speaking to them from close by, and any number can be on at once', () => {
@@ -652,7 +686,7 @@ describe('a run', () => {
     expect(r.s.phase).toBe('fight');
     const h = talkTo(structuredClone(r.s), 0), done = h.events.find(e => e.type === 'questDone');
     expect([0, 1, 2, 3, 4, 5, 6].map(k => Math.round(q.xp * mobScale(questLevel(mobBase(lvl + k, NORMAL))).xp * xpFor(questLevel(mobBase(lvl + k, NORMAL)), lvl + k, true)))).toContain(done && done.type === 'questDone' && done.xp);
-    expect(h.s.givers[0].status).toBe('turned');
+    expect(h.s.givers[0].status).not.toBe('done');
     expect(run(r.s, 30, { move: { x: 1, z: 0 } }).s.player.pos).not.toEqual(r.s.player.pos);
   });
 

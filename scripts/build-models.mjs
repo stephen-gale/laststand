@@ -44,6 +44,9 @@ const hw = n => `${process.env.HALLOWEEN ?? 'halloween'}/KayKit_HalloweenBits_1.
 const fw = n => `${process.env.WEAPONS ?? 'weapons'}/KayKit_FantasyWeaponsBits_1.0_FREE/Assets/gltf/${n}.gltf`;
 // Quaternius's LowPoly Medieval Weapons (CC0; the zip on the `models` branch as quaternius_weapons/, converted to the
 // Fantasy Weapons' layout by scripts/blender/qweapons.py into quaternius_weapons/glb): point QWEAPONS at it.
+// KayKit Adventurers 2.0 (CC0; the zip on the `models` branch): its new weapons and shields, laid out as 1.0's (so held
+// as the `aw_` ones): point ADV2 at the unzipped folder.
+const adv2 = n => `${process.env.ADV2 ?? 'adventurers2'}/KayKit_Adventurers_2.0_FREE/Assets/gltf/${n}.gltf`;
 const qw = n => `${process.env.QWEAPONS ?? 'quaternius_weapons'}/glb/${n}.glb`;
 const res = n => `${process.env.RESOURCE ?? 'resource'}/KayKit_ResourceBits_1.0_FREE/Assets/gltf/${n}.gltf`;
 // Mobs built in Blender (scripts/blender/*.py), on this repo's `models` branch as mobs/<name>/<name>.glb, each with every
@@ -106,6 +109,9 @@ const PROPS = {
   fw_bow_a: fw('bow_A_withString'), fw_bow_b: fw('bow_B_withString'),
   aw_quiver: advAsset('quiver'), aw_crossbow_1h: advAsset('crossbow_1handed'), aw_crossbow_2h: advAsset('crossbow_2handed'), sk_crossbow: skelAsset('Skeleton_Crossbow'),
   fw_axe_a: fw('axe_A'), fw_axe_b: fw('axe_B'), fw_axe_c: fw('axe_C'), fw_hammer_a: fw('hammer_A'), fw_hammer_b: fw('hammer_B'), fw_hammer_c: fw('hammer_C'),
+  // Adventurers 2.0's coloured shields and its bow.
+  aw_shield_round_color: adv2('shield_round_color'), aw_shield_square_color: adv2('shield_square_color'), aw_shield_badge_color: adv2('shield_badge_color'), aw_shield_spikes_color: adv2('shield_spikes_color'),
+  aw_shield_round_barbarian: adv2('shield_round_barbarian'), kb_bow: adv2('bow_withString'), // (kb_: turned to lie as Fantasy Weapons' bows do, and held as they are)
   // Quaternius's Medieval Weapons, as qw_*.
   qw_sword: qw('sword'), qw_sword_2: qw('sword_2'), qw_sword_big: qw('sword_big'), qw_sword_golden: qw('sword_golden'), qw_claymore: qw('claymore'), qw_dagger: qw('dagger'), qw_dagger_2: qw('dagger_2'), qw_axe: qw('axe'), qw_axe_small: qw('axe_small'), qw_axe_double: qw('axe_double'), qw_hammer_small: qw('hammer_small'), qw_hammer_double: qw('hammer_double'), qw_spear: qw('spear'), qw_scythe: qw('scythe'), qw_bow_wooden: qw('bow_wooden'), qw_bow_wooden2: qw('bow_wooden2'), qw_bow_golden: qw('bow_golden'), qw_bow_evil: qw('bow_evil'), qw_shield_round: qw('shield_round'), qw_shield_round_2: qw('shield_round_2'), qw_shield_heater: qw('shield_heater'), qw_shield_heater_2: qw('shield_heater_2'), qw_shield_celtic_golden: qw('shield_celtic_golden'),
   hw_dirt_grave: hw('floor_dirt_grave'),
@@ -487,6 +493,12 @@ for (const [key, src] of Object.entries(PROPS)) {
   if (key === 't_gate') for (const n of doc.getRoot().listNodes()) {
     const s = /door_left/.test(n.getName()) ? 1 : /door_right/.test(n.getName()) ? -1 : 0, a = s * 1.9 / 2;
     if (s) n.setRotation([0, Math.sin(a), 0, Math.cos(a)]);
+  }
+  // Adventurers 2.0's bow stands along Z: turned a quarter about Y to lie along X, as Fantasy Weapons' bows.
+  if (key === 'kb_bow') for (const sc of doc.getRoot().listScenes()) {
+    const pivot = doc.createNode('turn').setRotation([0, -Math.SQRT1_2, 0, Math.SQRT1_2]);
+    for (const n of sc.listChildren()) { sc.removeChild(n); pivot.addChild(n); }
+    sc.addChild(pivot);
   }
   // The FBX-converted nature models come out part metal (dull and dark under our light): matte, a little brighter.
   // Their leaves made a touch greener (closer to the KayKit trees beside them), and their meshes simplified to about half

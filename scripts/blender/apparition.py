@@ -4,8 +4,9 @@
 # energy"). The rig is drawn out tall first (the hips lifted, the spine and arms lengthened, baked into the rest pose as
 # the troll's), then one smooth body of light is grown round it from metaballs: a peaked cowl, a chest of light drawn
 # in at the waist and running down into a tail that narrows to three glowing bands and flares out over the ground in
-# wisps, long thin arms of light ending in long talons, streamers trailing from the forearms and the waist. In the cowl
-# a void (opaque, dark) with two glowing eyes. The body's material is `apparition_energy_lit`: the game draws it
+# wisps, long thin arms of light ending in long talons, streamers trailing from the forearms and the waist, ribbons of
+# light winding round the body and the forearms, the light streaked in spirals (Steve: "more swirly, but not like an
+# elemental": still a hooded figure). No face: two eyes glow out of the cowl's light. The body's material is `apparition_energy_lit`: the game draws it
 # self-lit and a little see-through (src/ui/models.ts).
 # (Reference brief: mobs/apparition/reference-brief.md on the models branch.)
 #
@@ -71,11 +72,13 @@ def put(sw, col):  # (row 0 of the image is the atlas's top: v = 1)
 def mix(a, b, t): return a[None, None] * (1 - t[..., None]) + b[None, None] * t[..., None]
 def streaks(n, warp, ph=0.0):
     return 0.5 + 0.5 * np.sin(uu * 2 * math.pi * n + warp * np.sin(vv * 9 + ph) + ph)
-S_BODY, S_TRAIL, S_CLAW, S_VOID = (0, 0), (0, 1), (0, 2), (0, 3)
+def spiral(n, twist, ph=0.0):  # (bands winding round the body as they rise: u runs round it, v up it)
+    return 0.5 + 0.5 * np.sin(2 * math.pi * (uu * n + vv * twist) + ph)
+S_BODY, S_TRAIL, S_CLAW, S_RIBBON = (0, 0), (0, 1), (0, 2), (0, 3)
 # the body (v = height, 0 at the ground, 1 at the cowl's tip): streaks of light running up it, brightest at the flare,
 # the chest and the cowl, dimmest through the tail, where it is most see-through
-st = streaks(9, 2.5) * streaks(4, 1.5, 1.7)
-level = 0.7 + 0.45 * (1 - ss(0.0, 0.16, vv)) - 0.25 * ss(0.12, 0.25, vv) * (1 - ss(0.3, 0.5, vv)) + 0.1 * ss(0.5, 0.7, vv)
+st = 0.1 + 0.9 * spiral(3, 4.0) ** 2 * (0.55 + 0.45 * spiral(7, 6.0, 1.3))
+level = 0.6 + 0.45 * (1 - ss(0.0, 0.16, vv)) - 0.25 * ss(0.12, 0.25, vv) * (1 - ss(0.3, 0.5, vv)) + 0.1 * ss(0.5, 0.7, vv)
 t = np.clip(level * (0.45 + 0.8 * st), 0, 1.2)
 col = mix(DEEP, MID, np.clip(t * 1.6, 0, 1)) * (1 - ss(0.6, 1.0, t))[..., None] + mix(MID, BRIGHT, ss(0.6, 1.0, t)) * ss(0.6, 1.0, t)[..., None]
 col = col + (WHITE[None, None] - col) * ss(0.95, 1.2, t)[..., None]
@@ -84,7 +87,9 @@ put(S_BODY, col)
 t = (1 - ss(0.2, 1.0, vv)) * (0.6 + 0.4 * streaks(3, 1.0))
 put(S_TRAIL, mix(DEEP, BRIGHT, np.clip(t * 1.2, 0, 1)))
 put(S_CLAW, mix(BRIGHT, WHITE, ss(0.3, 1.0, vv) + 0 * uu))
-put(S_VOID, mix(rgb(0, 4, 10), rgb(6, 26, 40), ss(0.6, 1.0, np.abs(uu - 0.5) * 2) + 0 * vv))
+# ribbons: bright down the middle, fading at the edges and at both ends (u across, v along)
+t = (1 - ss(0.55, 1.0, np.abs(uu - 0.5) * 2)) * ss(0.0, 0.15, vv) * (1 - ss(0.75, 1.0, vv))
+put(S_RIBBON, mix(MID, WHITE, np.clip(t * 1.1, 0, 1)))
 from PIL import Image
 Image.fromarray((img * 255 + 0.5).astype(np.uint8)).save(f'{OUT}/{NAME}_texture.png')
 tex = bpy.data.images.load(os.path.abspath(f'{OUT}/{NAME}_texture.png')); tex.name = f'{NAME}_texture'; tex.pack()
@@ -98,8 +103,7 @@ def textured(n, strength):
     L(b.outputs[0], N('ShaderNodeOutputMaterial').inputs['Surface'])
     return m
 energy = textured(f'{NAME}_energy_lit', 1.0)
-void = textured(f'{NAME}_void', 0)
-eyes = glow_material(f'{NAME}_eye_glow', (0.8, 1.0, 0.96), 1.4)
+eyes = glow_material(f'{NAME}_eye_glow', (1.0, 1.0, 1.0), 1.6)
 bands = glow_material(f'{NAME}_glow', (0.35, 1.0, 0.9), 1.0)
 
 def smooth(ob):
@@ -177,13 +181,10 @@ for v in body.data.vertices:
 body.parent = rig
 body.modifiers.new('Armature', 'ARMATURE').object = rig
 
-# ---- The void in the cowl, and two eyes in it ----
-vd = Part(f'{P}_Void', rig, void)
+# ---- Two eyes glowing out of the cowl's light (no face) ----
 FZ = HC.z - 0.04
-shell(vd, S_VOID, (0, front + 0.06, FZ), (0.15, 0.08, 0.19), {'head': 1.0}, lat=(-90, 90), lon=(180, 360), seg=(6, 10), thick=0.015)
-smooth(vd.build())
 ey = Part(f'{P}_Eye_L', rig, eyes)
-blade(ey, (3, 7), (0.025, front - 0.035, FZ + 0.03), V(1, 0.2, 0.35), V(0, 0, 1), 0.09, 0.035, t=0.02, bones={'head': 1.0},
+blade(ey, (3, 7), (0.03, front - 0.01, FZ + 0.03), V(1, 0.25, 0.35), V(0, 0, 1), 0.13, 0.05, t=0.03, bones={'head': 1.0},
       bend=V(0, 0.02, 0), profile=(0.7, 1.0, 0.9, 0.5, 0.0))
 smooth(ey.build()); smooth(ey.build(mirror=True))
 
@@ -209,8 +210,57 @@ sw = Part(f'{P}_Streamers_L', rig, energy)
 for j, f in enumerate((0.35, 0.6, 0.85)):
     root = EL.lerp(WR, f) + V(0, 0.01, -0.03)
     blade(sw, S_TRAIL, tuple(root), V(-0.25, 0.2, -1), V(1, 0, 0), 0.34 - 0.06 * j, 0.09, t=0.02, bones={'lowerarm.l': 1.0},
-          bend=V(-0.06, 0.08, 0), profile=(0.9, 1.0, 0.7, 0.4, 0.0))
+          bend=V(0.12, 0.18, 0.05), profile=(0.9, 1.0, 0.7, 0.4, 0.0))
 smooth(sw.build()); smooth(sw.build(mirror=True))
+
+# ---- Swirls: ribbons of light winding round the body down to the tail, and round each forearm ----
+PROFILE = [(CHEST.z + 0.16, 0.24, 0.0), (CHEST.z - 0.05, 0.22, 0.0), (HIPS.z + 0.05, 0.16, 0.02), (HIPS.z - 0.3, 0.12, 0.05),
+           (0.62, 0.09, 0.08), (0.36, 0.07, 0.08), (0.2, 0.06, 0.07)]
+def around(z):  # (the body's radius and its centre's y at height z)
+    for (za, ra, ya), (zb, rb, yb) in zip(PROFILE, PROFILE[1:]):
+        if zb <= z <= za:
+            t = (za - z) / (za - zb); return ra + (rb - ra) * t, ya + (yb - ya) * t
+    return PROFILE[-1][1], PROFILE[-1][2]
+def ribbon(part, pts, outs, width, weights, n_cross=4):
+    """A thick strip along pts, lying flat against the body (outs: the outward direction at each point)."""
+    verts, faces, fuv, wts = [], [], [], []
+    N = len(pts)
+    for i, (p, o) in enumerate(zip(pts, outs)):
+        tg = (pts[min(i + 1, N - 1)] - pts[max(i - 1, 0)]).normalized()
+        w = tg.cross(o).normalized(); f = math.sin(math.pi * i / (N - 1)) ** 0.6
+        hw, th = width / 2 * f + 0.004, 0.012 * f + 0.003
+        verts += [p - w * hw, p + o * th, p + w * hw, p - o * th]; wts += [weights(p)] * 4
+    U = [0, 0.5, 1, 0.5]
+    for i in range(N - 1):
+        for k in range(4):
+            k2 = (k + 1) % 4; a, b = i * 4, (i + 1) * 4
+            faces.append((a + k, a + k2, b + k2, b + k))
+            fuv.append([swatch_uv(S_RIBBON, U[k], i / (N - 1)), swatch_uv(S_RIBBON, U[k2], i / (N - 1)), swatch_uv(S_RIBBON, U[k2], (i + 1) / (N - 1)), swatch_uv(S_RIBBON, U[k], (i + 1) / (N - 1))])
+    part.add(verts, faces, fuv, wts)
+def trunk_w(p):
+    if p.z < HIPS.z: return {'hips': 1.0}
+    if p.z < CHEST.z: return {'hips': 0.4, 'spine': 0.6}
+    return {'spine': 0.4, 'chest': 0.6}
+sp = Part(f'{P}_Swirls', rig, energy)
+for k, (z0, z1, turns, gap) in enumerate(((CHEST.z + 0.05, 0.3, 1.6, 0.05), (HIPS.z + 0.15, 0.24, 1.3, 0.08), (HIPS.z - 0.1, 0.18, 1.0, 0.1))):
+    pts, outs = [], []
+    for i in range(40):
+        t = i / 39; z = z0 + (z1 - z0) * t; r, yc = around(z)
+        a = 2 * math.pi * (k / 3 + turns * t)
+        o = V(math.cos(a), math.sin(a), 0)
+        pts.append(V(0, yc, z) + o * (r + gap)); outs.append(o)
+    ribbon(sp, pts, outs, 0.09 - 0.015 * k, trunk_w)
+smooth(sp.build())
+sa = Part(f'{P}_ArmSwirl_L', rig, energy)
+for k in range(2):
+    pts, outs = [], []
+    for i in range(30):
+        t = i / 29; c = EL.lerp(WR, 0.05 + 0.9 * t)
+        a = 2 * math.pi * (k / 2 + 1.5 * t)
+        o = V(0, math.cos(a), math.sin(a))
+        pts.append(c + o * (0.075 - 0.02 * t)); outs.append(o)
+    ribbon(sa, pts, outs, 0.05, lambda p: {'lowerarm.l': 1.0})
+smooth(sa.build()); smooth(sa.build(mirror=True))
 
 # ---- Long talons of light: four off each hand and a thumb ----
 cl = Part(f'{P}_Claws_L', rig, energy)

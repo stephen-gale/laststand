@@ -13,7 +13,15 @@ export const AWAKEN = { range: 9.5, time: 1.5, stagger: 0.45 };
 export const HEARTH = { cast: 5, pushback: 1, talk: 5 };
 
 /** Quests: a zone offers one only if it holds `supply` × enough of its mobs; `easy`: the share of the count asked below level 6. */
-export const QUEST = { supply: 0.9, easy: 0.5 };
+export const QUEST = { supply: 0.9, easy: 0.5, xp: 260 }; // (xp: an ordinary quest's, before its level: the breadcrumb and discoveries are shares of it)
+/** Never a clean place to stop (Steve, 2026-12-15): a giver whose quest is handed in offers a follow-up at once (a fresh
+ *  quest of the zone), up to `steps` in all while the zone has fresh ones; the quests move on once every giver has none
+ *  left. Then a breadcrumb: reaching the zone they've moved to pays `crumb` × a quest's XP. Each reward is a choice of
+ *  `rewards` items, shown on the quest's card before you take it (pick one on handing it in, WoW-style). */
+export const CHAIN = { steps: 3, crumb: 0.35, rewards: 3 };
+/** Discovery XP (Steve, 2026-12-15): coming within `reach` m of a landmark's edge gives `xp` × a quest's XP and its name
+ *  in a banner, once each visit (a zone's laid out afresh each flight, its landmarks with it). */
+export const DISCOVER = { reach: 6, xp: 0.15 };
 
 /** How quest offers lean towards what you haven't done lately: a zone or quest's weight is 1 if it isn't among the
  *  last few (`zones`, `quests` long, most recent first), else 1 − (1 − floor) × regrow^rank, so the last one flown to

@@ -31,6 +31,7 @@ export interface Stats {
   questZones: Record<string, number>; // quests handed in, by the zone they sent you to
   zones: Record<string, number>; // flights to each zone (and hearths home to the city)
   blues: number; // rare items picked up
+  discovered?: number; // landmarks discovered (once a visit each)
   earned: Record<string, number>; // achievements earned: when (ms since 1970); the character's only
 }
 
@@ -115,6 +116,7 @@ export function track(events: GameEvent[], s: State) {
         break;
       }
       case 'flew': st.zones[e.to] = (st.zones[e.to] ?? 0) + 1; break;
+      case 'discover': st.discovered = (st.discovered ?? 0) + 1; break;
       default: continue;
     }
     dirty = true;

@@ -8,7 +8,7 @@
 #   widow:  the Shadeweb Widow (EnemyType 'spider'). A big round glossy blue-black abdomen with red markings on its
 #           back, a small cephalothorax, a cluster of glowing red eyes, curved fangs and long thin knobbed legs.
 #   lurker: the Thornleg Lurker (EnemyType 'spiderlurker'). Chunkier: a banded ovoid abdomen, cream and olive
-#           stripes, a shield-like carapace, thick legs flaring at every joint into tufts of thick lime spikes, and
+#           stripes, a shield-like carapace, very chunky legs (Steve, 2026-12-15: "a lot thicker") flaring at every joint into tufts of thick lime spikes, and
 #           big black hooked claws at the tips; pale fangs and amber eyes.
 #
 # One material per form: a 1024 px atlas of 8 x 4 swatches painted here from a palette (WoW-style painted shading:
@@ -400,7 +400,7 @@ if LURK:
 # and flaring at the knees and shins into tufts of spikes, with a big black hooked claw at the tip. ----
 LEGS = [('FrontLeg', 'FrontFoot.L', 'FrontFoot2.R'), ('MidFrontLeg', 'MidFrontFoot.L', 'MidFrontFoot.R'),
         ('MidBackLeg', 'MidBackFoot.L', 'MidBackFoot.R'), ('BackLeg', 'BackFoot.L', 'BackFoot.R')]
-R = [0.16, 0.13, 0.1, 0.05] if LURK else [0.09, 0.075, 0.055, 0.025]
+R = [0.32, 0.28, 0.22, 0.1] if LURK else [0.09, 0.075, 0.055, 0.025]
 for li, (leg, fl, fr) in enumerate(LEGS):
     for side, foot in (('L', fl), ('R', fr)):
         b1, b2, b3 = f'{leg}.{side}', f'{leg}2.{side}', f'{leg}3.{side}'
@@ -414,20 +414,20 @@ for li, (leg, fl, fr) in enumerate(LEGS):
         if LURK:  # the last stretch is the claw: its own swatch
             tube(legs, S_LEG, pts[:6], rad[:6], wts[:6], sides=8, v0=0, v1=0.86, up=V(0, 0, 1))
             claw_root = pts[5]
-            tube(legs, S_CLAW, [claw_root, pts[6] + out * 0.08, tip + V(0, 0, 0.02)], [R[2] * 1.5, R[2] * 1.05, 0], [wts[5], wts[6], WF], sides=7)
+            tube(legs, S_CLAW, [claw_root, pts[6] + out * 0.08, tip + V(0, 0, 0.02)], [R[2] * 1.25, R[2] * 0.7, 0], [wts[5], wts[6], WF], sides=7)
         else:
             tube(legs, S_LEG, pts, rad, wts, sides=7, up=V(0, 0, 1))
         # Knobs at the knee and ankle.
-        for p, r, w in ((knee, R[0] * 1.3, wts[2]), (ank, R[1] * 1.3, wts[4])):
+        for p, r, w in ((knee, R[0] * (1.15 if LURK else 1.3), wts[2]), (ank, R[1] * (1.15 if LURK else 1.3), wts[4])):
             ball(legs, S_LEG, p, r, w, rings=4, sides=6)
         if LURK:
             # Tufts: a fan of thick spikes at the knee (up and back), along the shin's outside and at the ankle.
             back = V(0, 1, 0)
-            for (p, w, n, L) in ((knee.lerp(hip, 0.12), wts[2], 3, 0.85), (knee.lerp(ank, 0.5), W2, 3, 0.75), (ank, wts[4], 2, 0.6)):
+            for (p, w, n, L, r) in ((knee.lerp(hip, 0.12), wts[2], 3, 0.85, R[0]), (knee.lerp(ank, 0.5), W2, 3, 0.75, R[1]), (ank, wts[4], 2, 0.6, R[1])):
                 for j in range(n):
                     a = (j - (n - 1) / 2) * 0.7
                     D = (V(0, 0, 1) * math.cos(a) + out * 0.9 + back * (0.5 + 0.35 * math.sin(a)) + out * math.sin(a) * 0.3)
-                    blade(legs, S_TUFT, p + out * 0.04, D, V(0, 0, 1).cross(D) if j % 2 else out, L * (1 - 0.15 * abs(a)), 0.34, 0.12, w,
+                    blade(legs, S_TUFT, p + out * r * 0.5, D, V(0, 0, 1).cross(D) if j % 2 else out, L * 1.2 * (1 - 0.15 * abs(a)), 0.34, 0.12, w,
                           bend=out * 0.25 + back * 0.15)
 
 parts = [body.build(), legs.build(), eyes.build(smooth=True)]
