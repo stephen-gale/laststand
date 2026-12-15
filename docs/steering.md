@@ -1004,3 +1004,15 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   (PAL) on the moonkin's own UV layout, so rebuild the moonkin and its tints together. Drawn 3.4 m (the moonkin 2.9).
   Bound for the planned Hinterlands zone when it ships. Sources and renders: models branch mobs/moonkin (owlbeast.glb,
   renders-owlbeast).
+
+## Sniggerjaw Hyenas (2026-12-15)
+
+`scripts/blender/hyena.py <Wolf.gltf> <out>` builds type 'hyena' (Sniggerjaw Hyena) on Quaternius's wolf rig with
+bigcat.py's metaball road: the wolf's 12 clips kept, the head carried low and the short tail hung down baked into the
+rest; a sloping body (high shoulder hump, small low rump), long thin legs, a big blunt head with the jaws open in a
+snarl (upper and lower teeth as spikes), big rounded ears, a crest of dark 4-sided bristles cast down the neck to
+mid-back. Painted from baked rest positions: tawny coat, jittered-grid dark spots, dark barred stockings, black muzzle
+and ears. ~7.7k tris, one 512 atlas. Palettes `hyena`, `hyena-variant-a` (purple) and `-b` (grey-white) are written as
+textures; only `hyena` is wired. Wild plains packs (PLAINS_TIERS); quests Bristly Manes + The Laughing Pack; beasts
+achievements. Census (48 wiki images, models branch mobs/hyena/reference-brief.md): one Classic model in many coats,
+plus the newer chunky retail model (not used). When the plains split, the hyenas go to the Barrens-like zone.
