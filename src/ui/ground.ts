@@ -70,6 +70,32 @@ const soil: Paint = (g, S, r) => {
   for (let k = 0; k < 5; k++) { const x = r() * S, y = r() * S, a = r() * 6.28, l = 5 + r() * 8; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
 };
 
+/** Cobbles: the city's paving (Steve, 2026-12-16: "the main city should look as such"), rows of worn grey setts, each
+ *  a rounded stone of its own shade with a lit top and a dark joint round it, the odd one mossy or cracked. One tile is
+ *  1.6 m square (ten rows of stones about 16 cm). */
+const cobble: Paint = (g, S, r) => {
+  g.fillStyle = '#3e3834'; g.fillRect(0, 0, S, S); // (the joints)
+  const rows = 10, h = S / rows;
+  for (let j = 0; j < rows; j++) {
+    let x = (j % 2) * h * 0.6 - r() * h * 0.4;
+    while (x < S) {
+      const w = h * (0.75 + r() * 0.6), y = j * h, v = 92 + r() * 44, warm = r() * 16, m = 1.1;
+      const sx = x + m, sy = y + m, sw = w - m * 2, sh = h - m * 2, rad = Math.min(sw, sh) * 0.32;
+      const path = () => { g.beginPath(); g.roundRect(sx, sy, sw, sh, rad); };
+      g.fillStyle = rgb([v + warm, v + warm * 0.6, v - 4]); path(); g.fill();
+      g.fillStyle = 'rgba(255,248,230,.2)'; g.beginPath(); g.roundRect(sx + 1, sy + 1, sw - 2, sh * 0.45, rad); g.fill(); // (the top, catching the light)
+      g.fillStyle = 'rgba(30,26,22,.28)'; g.beginPath(); g.roundRect(sx + 1, sy + sh * 0.62, sw - 2, sh * 0.36, rad); g.fill(); // (its foot in shadow)
+      for (let k = 0; k < 6; k++) { g.fillStyle = r() < 0.5 ? 'rgba(40,36,32,.25)' : 'rgba(230,224,210,.18)'; g.fillRect(sx + r() * sw, sy + r() * sh, 1.2, 1.2); }
+      if (r() < 0.08) { g.fillStyle = 'rgba(80,110,50,.45)'; blob(g, sx + r() * sw, sy + sh * 0.8, sw * 0.3, sh * 0.2); } // (moss in a joint)
+      if (r() < 0.1) { g.strokeStyle = 'rgba(40,34,30,.6)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(sx + sw * 0.2, sy + sh * 0.3); g.lineTo(sx + sw * 0.5, sy + sh * 0.55); g.lineTo(sx + sw * 0.7, sy + sh * 0.5); g.stroke(); }
+      x += w;
+    }
+  }
+};
+/** The cobbles' tile (made once). */
+let cobbles: THREE.Texture | null = null;
+export const cobbleTile = () => cobbles ??= tile(256, 41, '#4a4440', cobble);
+
 /** Soft noise (grey), for breaking up edges and big patches of light and dark. */
 const noise: Paint = (g, S, r) => {
   g.filter = 'blur(6px)';
