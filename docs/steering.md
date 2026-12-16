@@ -1062,6 +1062,17 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
 - Brief, census (27 wiki images: one melee hound, Classic and Legion models) and renders: `mobs/felhound/` on the models
   branch.
 
+## Runescar Plaguehounds (2026-12-16)
+- `scripts/blender/plaguehound.py <Wolf.gltf> <out>`: felhound.py's road on Quaternius's wolf rig, all 12 clips kept: a
+  lean metaball body (deep chest, tucked waist, long legs), jaw and mouth rigid on Head; built parts: tall ears and brow
+  horns and jaw spurs (rigid on Head), a mane of pale spikes cast down onto the neck (bone-heat weights of the face hit),
+  a tail tuft, teeth rows, nose, claws; eyes and paw fire a second material `plaguehound_glow` (0.6). Runes are painted
+  from a baked rest-position image (rings on the shoulders, haunches and neck, bars down the forelegs). UVs: hide islands
+  scaled up before packing so the mane's many spikes don't take the atlas. ~10.4k tris, one 512 atlas + glow.
+- Type `plaguehound` (Runescar Plaguehound), HEIGHT 1.9 (to the ear tips), haunted tiers (packs of 2, 3, 3, 4) until the
+  Plaguelands ship; quest plaguefangs, and chiefBlight takes it; achievements family 'beasts'. Variants a (cursed
+  darkhound, lavender) and b (bloodhound, red) unwired. Brief, census and renders: `mobs/plaguehound/` on the models branch.
+
 ## Sniggerjaw Hyenas (2026-12-15)
 
 `scripts/blender/hyena.py <Wolf.gltf> <out>` builds type 'hyena' (Sniggerjaw Hyena) on Quaternius's wolf rig with
@@ -1170,6 +1181,21 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
 - Census 19 wiki images (Voidwalker_Minion.jpg, Summoned_Voidwalker.jpg, Zar'shuul.jpg etc.); brief at models branch
   mobs/voidwalker/reference-brief.md. Extra: Outland's shadeplate voidwalker (smoky black, stone pauldrons).
 
+## Dreadlords (2026-12-16)
+- `scripts/blender/dreadlord.py <KayKit Adventurers> <out>`: KayKit's Barbarian, hat/cape/weapons/legs set aside; the
+  satyr's long goat legs (leg bones scaled 1.45, hips raised, `armature_apply`); `slim_body` then `ground_head` (jaw 0.62,
+  lower 1.18, ears 0.01: his own long ears); the Barbarian's hair and beard painted skin (bald, a pointed chin). Parts:
+  horns, ears, fangs, claws, bracers, pauldrons (gem on `dreadlord_glow`), collar, sternum ridge, belt gem, violet tabard
+  (skull painted, corrected for the panel's aspect), tassets, goat legs with cuisses and knee spikes. Bat wings: new bones
+  wing1/wing2/finger0-3 per side on the chest and dragonkit's membranes (the gargoyle's way), the kit's region UVs mapped
+  onto atlas swatches so it stays one material; wings keyed in Idle, Running_A, Dualwield_Melee_Attack_Slice, Hit_A,
+  Death_A. ~9.8k tris (elite budget). Spare atlases `dreadlord-variant-a` (red wings, gold plate) and `-b` (dark,
+  Balnazzar's) on the models branch.
+- Type `dreadlord` (Duskmantle Dreadlord), HEIGHT 3.7 (to the wing tips; his body a head over the felguards), in
+  CHARACTERS (head rescaled in game). Moonwood tiers 2-4 with felguards, Fel Circle mobs; quests `dreadsignets` and
+  `chiefDreadlords`; achievements family 'demons'.
+- Census 33 wiki images (project files dreadlord/census.png); brief at models branch mobs/dreadlord/reference-brief.md.
+
 ## Infernals (2026-12-15)
 - `scripts/blender/infernal.py <KayKit Adventurers> <out>` on `elemkit.py` (the stone elementals' kit): the Barbarian's rig,
   arms widened and stretched, spine and chest bent forward and the head back, the legs scaled 1.45 from the hip and the
@@ -1192,3 +1218,25 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
   gash, chains, kit in the hand slots, a third arm rigid on the chest. Painted: Voronoi hides with stitched seams.
   Both forms are baked together; each form's own parts are moved aside during the bake so their AO doesn't mix.
 - Sources, census and brief: models branch `mobs/abomination/`. Extra on the mob list: the boss (Patchwerk-like).
+
+## Charnel grubs (2026-12-16)
+- Types `grub` (Charnel Grub, 0.95 m tall) and `grubdevourer` (Charnel Devourer, 1.35 m, TINTS `grub-devourer`), the
+  carrion grubs, in the haunted woods' tiers until the Plaguelands zone ships (then move them there). Bite clip, slow.
+- `scripts/blender/grub.py`: new geometry on a rig of its own (body in the middle, chest/neck/head forward, tail0/tail1
+  back, jaw_L/jaw_R mandibles), one lathed body (oval section, flat belly, eleven telescoping ridged rolls, pointed
+  tail, open front closed by a lathed lip ring, throat funnel and tooth ring), elemkit for the bake, paint and export.
+  Clips Idle, Crawl (a squeeze wave tail to head, bone scale keys), Bite (rears, mandibles spread, lunges at 0.5),
+  Hit, Death (rolls onto its side and curls). About 7k triangles, one material.
+- Sources, census and brief: models branch `mobs/grub/`. Palettes variant-a (pink rot worm) and variant-b (pale
+  ravager grub) on the models branch, unwired. Extras on the mob list: the Silithid grub (desert) and the giant
+  burrowing worm.
+
+## Gravelback troggs (2026-12-16)
+- Types `trogg` (Gravelback Skullbasher, 1H chop with a club) and `troggcaster` (Gravelback Geomancer, 'rock' shots,
+  Spellcast_Shoot), both HEIGHT 1.75, in the cave's tiers (bands of three to six; two bands in the later tiers).
+- `scripts/blender/trogg.py`: gnollkit's road on the Barbarian (as gnoll.py): slim_body, arms lengthened by pose-scaling
+  (troll.py's way) and the forearms thickened, own head (no ground_head), stone-shard crest and growths, the Barbarian's
+  chest strap bared (leather faces above the belt moved to hide), hunch made the rest pose. Writes two colour variants
+  (slate-blue Rockjaw, violet Caverndeep); `trogg_caster.py` opens trogg.blend and uses variant a for the Geomancer.
+- Sources, census table and brief: models branch `mobs/trogg/`. Extras on the mob list: backbreaker, ambusher, digger,
+  irradiated (a palette).
