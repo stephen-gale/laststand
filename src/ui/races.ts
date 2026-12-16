@@ -39,7 +39,7 @@ export const RACES_FOR: Record<ClassId, readonly RaceId[]> = {
 };
 /** The races a new character may be for now: the Alliance's (Steve, 2026-12-16: the Horde out of the game until its
  *  towns are built; characters made as Horde races before keep them). */
-export const ALLIANCE: readonly RaceId[] = ['human', 'dwarf', 'nightelf', 'gnome'];
+export const ALLIANCE: readonly RaceId[] = FACTIONS.alliance.races;
 export const HORDE_OPEN = false;
 /** The races a class may pick on the New character screen (vanilla's, less the Horde's while it's out). */
 export const racesFor = (cls: ClassId): readonly RaceId[] => RACES_FOR[cls].filter(r => HORDE_OPEN || ALLIANCE.includes(r));

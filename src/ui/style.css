@@ -572,20 +572,21 @@ body.menu #guide { display: none; }
 /* New character: the classes two to a row (an odd one out the same size, on the left). */
 .classes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(340px, 92vw); }
 #overlay button.classpick { min-width: 0; min-height: 160px; display: grid; justify-items: center; align-content: center; gap: 6px; padding: 14px 8px; text-transform: none; letter-spacing: 0; }
-.classpick svg { width: 64px; height: 64px; fill: var(--gold); }
+#overlay button.classpick .gi { width: 56px; height: 56px; margin: 0; fill: var(--gold); }
 .classpick b { font: 700 18px var(--title); letter-spacing: .1em; text-transform: uppercase; color: var(--text); }
 .classpick small { font: 600 13px var(--body); color: var(--muted); }
 /* Then a race: the Alliance down the left, the Horde down the right, each race with its side's emblem over its name;
    those the class can't be dimmed. */
 .races { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(352px, 94vw); }
 .races .side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.races.one { grid-template-columns: 1fr; } .races.one .side { display: grid; grid-template-columns: 1fr 1fr; } .races.one h2 { grid-column: span 2; }
 .races h2 { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; font: 700 14px var(--title); letter-spacing: .12em; text-transform: uppercase; }
-.races h2 svg { width: 20px; height: 20px; }
+.races h2 .gi { width: 20px; height: 20px; }
 .races .alliance h2 { color: #8db4ff; } .races .alliance h2 svg { fill: #8db4ff; }
 .races .horde h2 { color: #ff8a70; } .races .horde h2 svg { fill: #ff8a70; }
 #overlay button.racepick { min-width: 0; min-height: 112px; display: grid; justify-items: center; align-content: center; gap: 3px; padding: 8px 6px; text-transform: none; letter-spacing: 0; }
-.racepick svg { width: 30px; height: 30px; }
-.racepick.alliance svg { fill: #6f9cf0; } .racepick.horde svg { fill: #e0604a; }
+#overlay button.racepick .gi { width: 32px; height: 32px; margin: 0; }
+#overlay button.racepick.alliance .gi { fill: #6f9cf0; } #overlay button.racepick.horde .gi { fill: #e0604a; }
 .racepick b { font: 700 15px var(--title); letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
 .racepick small { font: 600 11.5px/1.25 var(--body); color: var(--muted); }
 #overlay button.racepick.no { opacity: .38; filter: grayscale(.7); }
