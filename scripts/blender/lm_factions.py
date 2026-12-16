@@ -96,15 +96,25 @@ def ice_troll_den():
 # ---------------------------------------------------------------- Blighted Marches
 
 def crusade_bastion():
-    """A crusade's forward bastion: a stone watchtower (the game's v_tower), crimson banners with white bands hung down its
+    """A crusade's forward bastion: a square stone tower, crenellated, crimson banners with white bands hung down its
     face, a low walled yard before it with a gate arch, two crimson-and-white tents, a weapon rack and a brazier."""
     k = Kit('lm_crusade_bastion', seed=932)
-    # (The tower at the back is the Medieval Village kit's watchtower (scripts/blender/village.py, v_tower), set in place
-    # by the game; the banners hang on its face, 1.6 m in front of the bastion's middle.)
+    # (The tower, at the back.)
+    k.box((3.6, 3.6, 9.0), (0, 3.2, 0), paint=STONE, jitter=0.02)
+    k.box((4.2, 4.2, 0.4), (0, 3.2, 9.0), paint=STONE_D)
     for s in (-1, 1):
-        k.box((0.9, 0.08, 4.0), (s * 1.0, 1.33, 3.0), paint=CRIMSON)
-        k.box((0.9, 0.1, 0.5), (s * 1.0, 1.29, 4.8), paint=WHITE)
-        k.box((0.3, 0.12, 0.3), (s * 1.0, 1.27, 4.9), paint=GOLD)
+        crenels(k, -1.8, 1.8, 3.2 + s * 1.85, 9.4, STONE, step=0.9)
+    for s in (-1, 1):
+        for t in (-1.4, -0.45, 0.45, 1.4): k.box((0.5, 0.5, 0.55), (s * 1.85, 3.2 + t, 9.4), paint=STONE)
+    k.box((1.1, 0.2, 2.0), (0, 1.35, 0), paint=WOOD_D)
+    for s in (-1, 1):
+        k.box((0.9, 0.08, 4.0), (s * 1.0, 1.36, 3.2), paint=CRIMSON)
+        k.box((0.9, 0.1, 0.5), (s * 1.0, 1.32, 5.0), paint=WHITE)
+        k.box((0.3, 0.12, 0.3), (s * 1.0, 1.3, 5.1), paint=GOLD)
+    k.box((0.5, 0.15, 0.6), (0, 1.33, 6.6), paint=Paint('#ffd070', dark=1.0, glow=('#ffb040', 0.8)))
+    # (A flag on the top.)
+    k.cyl(0.07, 0.06, 2.4, (1.2, 4.2, 9.4), n=5, paint=WOOD_D)
+    k.box((1.4, 0.06, 0.8), (1.9, 4.2, 10.9), paint=CRIMSON)
     # (The yard wall: low stone, open at the front through a gate arch.)
     for s in (-1, 1):
         k.box((0.6, 6.0, 1.6), (s * 5.4, 0.8, 0), paint=STONE_D, jitter=0.02)

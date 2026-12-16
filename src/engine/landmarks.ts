@@ -722,8 +722,6 @@ export function markProps(m: Mark, r: () => number): Prop[] {
       ring(3, 7.5, m.r - 0.5, [['rb_stone_l', 0.9], ['hw_bone_a', HW]], 0.3, 1.0); break;
     case 'crusade':
       // (The tower at the back, the yard's walls round three sides, the gate open at the front, tents in the yard.)
-      // (Its tower the Medieval Village kit's watchtower, crimson banners hung on its face by the model.)
-      out.push({ kind: 'v_tower', x: m.x - 3.2 * Math.sin(f), z: m.z - 3.2 * Math.cos(f), rot: f, scale: 0.9, r: 0 });
       model('lm_crusade_bastion', [[0, -3.2, 2.5], ...[-3.6, -2, 0, 2].map(z => [-5.4, z, 0.5] as [number, number, number]), ...[-3.6, -2, 0, 2].map(z => [5.4, z, 0.5] as [number, number, number]),
         [-4.5, 2.2, 0.6], [-3.2, 2.2, 0.6], [-1.6, 2.2, 0.6], [1.6, 2.2, 0.6], [3.2, 2.2, 0.6], [4.5, 2.2, 0.6], [-3.4, -0.6, 1.4], [3.4, -0.8, 1.4]]);
       ring(3, 7.5, m.r - 0.5, [['mk_barrel', MK], ['rb_stone_l', 0.9]], 0.3, 1.2); break;
@@ -786,8 +784,7 @@ function forestMark(m: Mark, r: () => number): Prop[] {
     for (let k = 0; k < 7; k++) put('un_stump', r() * 6.28, 8 + r() * 4, 2 * (0.9 + r() * 0.3), 0.5, r() * 6.28);
   } else if (m.kind === 'tower') {
     // The abandoned tower: tall and dark among its own fallen stones, a broken wall round it.
-    put('t_tower_dark', 0, 0, 0.85, 0, f + Math.PI); // (the Medieval Village kit's watchtower, gone dark; its door away from the camp)
-    for (const [lx, lz] of [[-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9]]) out.push({ kind: '_block', x: m.x + lx, z: m.z + lz, rot: 0, scale: 1, r: 1.0 });
+    put(`t_tower_${colour}`, 0, 0, S * 1.25, 2.2, r() * 6.28);
     for (let k = 0; k < 9; k++) {
       const a = Math.PI * 0.35 + k / 8 * Math.PI * 1.3; // (open toward the front)
       if (r() < 0.25) continue;

@@ -1,4 +1,5 @@
-# The towns' houses, inns and towers, put together from Quaternius's Medieval Village MegaKit (CC0; the glTF is on this
+# NOT IN THE GAME (Steve rolled it back, 2026-12-16: the kit's textures clash with the flat KayKit towns). Kept in case
+# a flat-coloured version is tried. The towns' houses, inns and towers, put together from Quaternius's Medieval Village MegaKit (CC0; the glTF is on this
 # repo's `models` branch as medieval_village/glTF): the kit is modular (2 m wall panels a storey (3.12 m) high, corner
 # posts, gable ends, tiled roofs sized to the walls, doors, windows, shutters, balconies, chimneys), so each building
 # here is laid out panel by panel and joined into one model. Each stands on the ground at the origin, its door toward

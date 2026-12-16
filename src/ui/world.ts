@@ -33,12 +33,7 @@ export const loadProp = (kind: string) => {
  *  grass the wheat and tufts gone to straw. `mul` tints every material; `colour` sets a material's own by its name. */
 const SANDSTONE: [number, number, number] = [1.45, 0.78, 0.5], DUST: [number, number, number] = [0.86, 0.87, 0.9], BLIGHT: [number, number, number] = [0.82, 0.84, 0.7];
 const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colour?: Record<string, [number, number, number]>; squash?: [number, number, number]; glow?: Record<string, [number, number, number]>; maps?: Record<string, string> }> = {
-  // The towns' houses, inn and watchtowers (Quaternius's Medieval Village MegaKit, put together by
-  // scripts/blender/village.py): one model each, its roof tiles swapped for the town's colour (`maps`: a material's map
-  // swapped for props/<name>.webp; the kit's own are terracotta, the red towns').
-  ...Object.fromEntries((['blue', 'red', 'green', 'yellow'] as const).flatMap(c => ([['home_a', 'v_house'], ['home_b', 'v_cottage'], ['home_c', 'v_house_b'], ['tavern', 'v_inn'], ['watch', 'v_tower']] as const).map(([k, file]) =>
-    [`t_${k}_${c}`, { file, ...(c === 'red' ? {} : { maps: { MI_RoundTiles: `v_roof_${c}` } }) }]))),
-  t_tower_dark: { file: 'v_tower', mul: [0.55, 0.55, 0.62] }, // (Gloomwood's abandoned tower)
+  // (`maps`: a material's texture swapped for props/<name>.webp, to recolour a textured model: see swapMap.)
   ...Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map(k => [`sv_rock_${k}`, { file: `rock_${k}`, mul: SANDSTONE }])),
   // Moonwood: the Ultimate Nature trees in violet and teal leaf, its grass blue-green, glowing pale mushrooms, and old
   // elven ruins in moon-white stone.
