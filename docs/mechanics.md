@@ -158,6 +158,7 @@ the band's bottom up to five above it.
   | Glimmering Wingscales | collect | 8 glimmering wingscales | Moonwood's faerie dragons (darters) | 60% | 260 |
   | Essence of the Void | collect | 8 void essences | Moonwood's Bound Voidwalkers | 60% | 260 |
   | Starfallen Essence | collect | 8 Starfallen essences | Moonwood's Starfallen Apparitions | 60% | 260 |
+  | Smouldering Fel Cores | collect | 5 fel cores | Moonwood's Shardfall Infernals | 70% | 260 |
   | Owlbeast Talons | collect | 8 owlbeast talons | the wild plains' Highland Owlbeasts | 60% | 260 |
   | Moonkin Feathers | collect | 8 moonkin feathers | Moonwood's moonkin (thrashers and starcallers) | 60% | 260 |
   | Moonpetal Blooms | collect | 8 moonpetal blooms | Moonwood's Grovewild dryads (spearmaidens and thornguards) | 60% | 260 |
@@ -238,6 +239,7 @@ the band's bottom up to five above it.
   | Wings in the Moonlight | slay | slay 10 faerie dragons | Moonwood's faerie dragons (darters) | every kill | 200 |
   | Banish the Bound | slay | banish 10 Bound Voidwalkers | Moonwood's Bound Voidwalkers | every kill | 200 |
   | The Restless Highborne | slay | slay 10 Starfallen Apparitions | Moonwood's Starfallen Apparitions | every kill | 200 |
+  | Stones from the Sky | slay | shatter 6 Shardfall Infernals | Moonwood's Shardfall Infernals | every kill | 200 |
   | Owlbeast Country | slay | slay 10 owlbeasts | the wild plains' Highland Owlbeasts | every kill | 200 |
   | Clear the Roosts | slay | slay 10 moonkin | Moonwood's moonkin | every kill | 200 |
   | Thorns in the Glade | slay | slay 12 dryads | Moonwood's Grovewild dryads | every kill | 200 |
@@ -640,7 +642,7 @@ the band's bottom up to five above it.
   **Spellmaw Felhounds** (2026-12-15): demon hounds in pairs, threes further in, and at the satyrs' fel circle;
   parked here until Felwood (the planned demon zone) is built.
   **Glimmerwing faerie dragons** (2026-12-14) in flights of darters (two at first, up to four further in), passive until hit. **Starfallen Apparitions** (2026-12-15) haunt it, hooded Highborne ghosts of light: two at first, up to five
-  further in. **Bound Voidwalkers** (2026-12-15), demons of shadow, each called up by a satyr hellcaller beside it: one and one at first, two and two further in, and they stand guard at the Fel Circle. Meant to hold the other Ashenvale folk later (nightsabers).
+  further in. **Bound Voidwalkers** (2026-12-15), demons of shadow, each called up by a satyr hellcaller beside it: one and one at first, two and two further in, and they stand guard at the Fel Circle. **Shardfall Infernals** (2026-12-15), demons of stone and fel fire, by the Fel Circle until Felwood is built: one alone at first, then called down beside the satyrs' hellcallers, two together further in. Meant to hold the other Ashenvale folk later (nightsabers).
 - **The jungle** (open ground among dense thickets of palms, willows and bamboo): a mossy floor in a steamy green shade, walled by palms, bamboo,
   willows and bushes, with flowers, ferns, mushrooms, vines, skull totems and pots, and torches. Tribesmen's war
   parties, Vinefang troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses; and **dinosaurs** (Quaternius's animated dinosaurs): herds of
@@ -1625,6 +1627,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Embervein Firebinder | 150 | 16 | 1.05 s | 4 | The ironguards' fire priests: a crimson robe, a caged-ember staff; keep back and cast fireballs from range |
 | Ember Elemental | 190 | 12 | 0.9 s | 2 | The dragon peaks': a brute of living flame (a broad burning chest, black-bronze bracers, a tail of fire), in twos and threes; a hard punch. Hitting it interrupts it |
 | Magma Behemoth | 460 | 26 | 1.4 s | 5 | The dragon peaks': floating slabs of basalt veined with lava, further in; a slow two-fisted slam, very hard to move. Can't be interrupted |
+| Shardfall Infernal | 420 | 24 | 1.3 s | 6 | Moonwood's, by the Fel Circle (parked there until Felwood is built): a demon of separate grey boulders held together by fel fire, each stone glowing green where it faces the joint, a small skull sunk between huge shoulder stones under a crown of green flame, a Y of fel light down its chest; one alone at first, then beside the satyrs' hellcallers, two together further in. A slow two-fisted smash; can't be interrupted |
 | Hedge Witch | 115 | 14 | 1 s | 3 | The haunted woods': keeps about 9 m away and hurls fire |
 | Deathless Warden | 160 | 13 | 0.95 s | 3 | The haunted woods': the free risen dead, gaunt and rotting, in a blackened iron helm and heavy spiked pauldrons over a ragged lavender shawl and grey scale mail, bones breaking through at elbow and knee; a cleaver of an axe (1.6 m), in bands of three or more. Hitting it interrupts it |
 | Blightsworn Necromancer | 120 | 15 | 1.05 s | 4 | A living cultist of the plague (after Classic's Cult of the Damned), in the haunted woods' skeleton and zombie camps until the Plaguelands come: a black robe to the ground, a tall pointed hat, spiked pauldrons, a staff with a glowing green crystal. He stands among the dead he raised (they lie in the ground, he doesn't), keeps about 9 m back and throws shadow bolts. Hitting it interrupts it |
