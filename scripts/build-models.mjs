@@ -201,6 +201,8 @@ const MODELS = {
   gargoyle: { src: mob('gargoyle'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   banshee: { src: mob('banshee'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   // Moonwood's Starfallen Apparition (a body of light on KayKit's hooded Rogue's rig drawn out tall: scripts/blender/apparition.py).
+  // The Bound Voidwalker (a body of shadow on KayKit's Barbarian's rig, hunched, with a tail of smoke: scripts/blender/voidwalker.py).
+  voidwalker: { src: mob('voidwalker'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   apparition: { src: mob('apparition'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   // The big cats: a new lean cat body on the wolf's rig (scripts/blender/bigcat.py), painted as the jungle's tiger; the
   // panther's navy-black atlas (panther) is swapped in for the panthers (TINTS in src/ui/models.ts).

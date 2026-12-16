@@ -1151,3 +1151,20 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
 - Colour variants `gargoyle-variant-a` (dusk violet, Gargoyle Sentry) and `-b` (sandstone, Stonespine) as textures on
   the models branch, unwired (TINTS could). Brief and census: `mobs/gargoyle/reference-brief.md` on models. Extras:
   acid spitter, stoneskin elite (mobs.csv).
+
+## Bound Voidwalker (Classic's voidwalker, 2026-12-15)
+
+- `scripts/blender/voidwalker.py <KayKit Adventurers> <out>`: KayKit's Barbarian rig only (all his meshes set aside),
+  baked as the apparition's: hips +0.3, spine bowed 16° forward and widened, head sunk 0.1 and kept looking ahead, arms
+  1.2/1.3 long. Body = metaballs (chest, hump, deltoids, traps, arms, broad hands, a small low head with brow and jaw, the
+  waist into a tail of smoke to a point at the ground), voxel-remeshed, smoothed, decimated; UVs cylindrical (trunk:
+  u round from the front at 0.75, v up; arms round and along; head faces spherical from the face's middle, darkening to
+  a crease so the head stands out of the shoulders). Weighted to the two nearest bones (tail on hips).
+- Parts: bronze bracers (tubes, rims, a diamond setting, three spikes), green stones on `voidwalker_gem_glow`, pale eyes
+  on `voidwalker_eye_glow`, three talons and a thumb per hand. Body material `voidwalker_body_lit` (self-lit 0.35, so it
+  never sinks into Moonwood's dark). ~3.9k tris, one 1024 atlas.
+- Type `voidwalker` (Bound Voidwalker), 2.5 m, poise, Dualwield_Melee_Attack_Chop (both fists). Moonwood: a hellcaller and
+  voidwalker camp in every tier, Fel Circle guards; quests `voidessence`, `chiefVoidwalkers`; achievements family 'demons'.
+  PET_FAMILIES.voidwalker draws this model (height 2.0).
+- Census 19 wiki images (Voidwalker_Minion.jpg, Summoned_Voidwalker.jpg, Zar'shuul.jpg etc.); brief at models branch
+  mobs/voidwalker/reference-brief.md. Extra: Outland's shadeplate voidwalker (smoky black, stone pauldrons).
