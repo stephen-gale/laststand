@@ -1116,9 +1116,9 @@ describe('zones', () => {
   it('each biome is a zone of its own, as big as the forest: dozens of camps of its own mobs, harder further from the flight point, all reachable from it', () => {
     const MOBS: Record<string, string[]> = {
       cave: ['goblin', 'hobgoblin', 'goblincaster', 'rat', 'spider', 'bat', 'nightwing', 'spikeooze', 'mushnub', 'mushbrute', 'kobold', 'rockcaller', 'rockelemental'], swamp: ['wasp', 'snake', 'serpent', 'frog', 'ooze', 'tarooze', 'mirefin', 'murloc', 'tideseer', 'crocolisk'], desert: ['airelemental', 'scorpid', 'silithid', 'silithidreaver', 'silithidwasp', 'bandit', 'prickling', 'thornhulk', 'raptor', 'sandtroll', 'sandtrollhexer', 'vulture', 'roc'],
-      snow: ['snowling', 'raider', 'yeti', 'gnome', 'sparkwright', 'radguard', 'bear'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder'], haunted: ['abomination', 'abomspewer', 'worg', 'worgen', 'worgencaster', 'banshee', 'gravewarden', 'plaguebrewer', 'deathstalker', 'ghost', 'wraith', 'witch', 'bat', 'zombie', 'ghoul', 'minion', 'archer', 'skelmage', 'brute'], plains: ['silvermane', 'owlbeast', 'thunderlizard', 'lion', 'lioness', 'harvestgolem', 'harvestwatcher', 'gryphon', 'boar', 'strider', 'bull', 'fox', 'stag', 'centaur', 'centaurcaster', 'centaurbrute'],
-      jungle: ['pterrordax', 'tiger', 'tribal', 'birb', 'armabee', 'monkroose', 'velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus', 'troll', 'trollaxe', 'trollhexer', 'panther'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul', 'ghost', 'wraith'],
-      cove: ['crab', 'corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster', 'waterelemental', 'turtle', 'makrura', 'makrurabrute'], canyons: ['chimaera', 'giant', 'chimaera', 'kodo', 'chimaera', 'basilisk', 'windserpent', 'skycoil', 'raptor', 'harpy', 'harpycaster', 'quilboar', 'earthcaller', 'tauren', 'taurencaster', 'canyonwolf'], moonwood: ['apparition', 'faerie', 'owl', 'dryad', 'dryadthorn', 'hippogryph', 'nightelf', 'nightelfdruid', 'spiderlurker', 'furbolg', 'furbolgshaman', 'satyr', 'satyrcaster', 'satyrrogue', 'moonkin', 'moonkincaster', 'stag', 'fox', 'wolf'] };
+      snow: ['snowling', 'raider', 'yeti', 'gnome', 'sparkwright', 'radguard', 'bear'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder'], haunted: ['abomination', 'abomspewer', 'gargoyle', 'plaguebear', 'plagueboar', 'worg', 'worgen', 'worgencaster', 'banshee', 'gravewarden', 'plaguebrewer', 'necromancer', 'deathstalker', 'ghost', 'wraith', 'witch', 'bat', 'zombie', 'ghoul', 'minion', 'archer', 'skelmage', 'brute'], plains: ['silvermane', 'owlbeast', 'thunderlizard', 'lion', 'lioness', 'harvestgolem', 'harvestwatcher', 'gryphon', 'boar', 'strider', 'bull', 'fox', 'stag', 'centaur', 'centaurcaster', 'centaurbrute', 'hyena'],
+      jungle: ['pterrordax', 'tiger', 'tribal', 'birb', 'armabee', 'monkroose', 'velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus', 'troll', 'trollaxe', 'trollhexer', 'panther', 'gorilla', 'silverback', 'tarbeast'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul', 'ghost', 'wraith'],
+      cove: ['crab', 'corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster', 'waterelemental', 'turtle', 'makrura', 'makrurabrute'], canyons: ['chimaera', 'giant', 'chimaera', 'kodo', 'chimaera', 'basilisk', 'windserpent', 'skycoil', 'raptor', 'harpy', 'harpycaster', 'quilboar', 'earthcaller', 'tauren', 'taurencaster', 'canyonwolf'], moonwood: ['infernal', 'felhound', 'apparition', 'faerie', 'owl', 'dryad', 'dryadthorn', 'hippogryph', 'nightelf', 'nightelfdruid', 'spiderlurker', 'furbolg', 'furbolgshaman', 'satyr', 'satyrcaster', 'satyrrogue', 'imp', 'succubus', 'felguard', 'moonkin', 'moonkincaster', 'stag', 'fox', 'wolf', 'pactwarlock', 'pactenforcer', 'voidwalker'] };
     for (const seed of [7, 101]) {
       for (const k of ZONES.slice(1)) {
         const z = zone(zoneSeed(seed, k)), c = z.dungeons[0];
@@ -1670,15 +1670,15 @@ describe('the Priest', () => {
     expect(r.events.some(e => e.type === 'ability' && e.id === 'psychicscream')).toBe(true);
     expect(r.s.enemies.filter(e => e.slow > 0).length).toBe(2);
   });
-  it('Power Word: Shield (from 10): a tenth of her health, full when nothing fights her, taking blows before her health', () => {
-    const s = priest(10, ['brute', 0, -1.5]); s.enemies[0].hp = 99999; s.enemies[0].state = 'idle';
+  it('Power Word: Shield (from 4): a tenth of her health, full when nothing fights her, taking blows before her health', () => {
+    const s = priest(4, ['brute', 0, -1.5]); s.enemies[0].hp = 99999; s.enemies[0].state = 'idle';
     const a = run(s, 2);
     expect(a.s.player.shield).toBe(Math.round(a.s.player.maxHp * ABILITIES.pwshield.share));
     expect(a.events.some(e => e.type === 'shieldUp')).toBe(true);
     a.s.enemies[0].state = 'chase'; a.s.enemies[0].cd = 0; a.s.fx = { ...a.s.fx, dodge: -1 };
     const b = run(a.s, secs(4)); // (it fights her)
     expect(b.events.some(e => e.type === 'shieldHit')).toBe(true);
-    expect(run(priest(9), 2).s.player.shield ?? 0).toBe(0);
+    expect(run(priest(3), 2).s.player.shield ?? 0).toBe(0);
   });
   it('cloth, wands and staves; her own tree the Hunter\'s slot for slot', () => {
     const cloth = { id: 1, kind: 'head', name: 'h', level: 1, material: 'cloth', suffixes: [], stats: {} } as Item;
@@ -1694,25 +1694,29 @@ describe('the Warlock', () => {
     s.kit = kitOf({ ranged: { id: 9, kind: 'ranged', name: 'wand', level, weapon: 'wand', damage: ratingFor(level), suffixes: [], stats: {} } }, 'warlock');
     setStyle(s, 'shield'); s.fx = { ...s.fx, expertise: 1 }; return s;
   };
-  it('his Imp from 10 (none before): it keeps its distance and throws firebolts, and never draws enemies off him', () => {
-    expect(run(warlock(9), 2).s.pet).toBeNull();
-    const s = warlock(10, ['brute', 0, -6]); s.enemies[0].hp = s.enemies[0].maxHp = 99999; s.enemies[0].cd = 0;
+  it('his Voidwalker from 4 (none before), by itself: it tanks, drawing his foes off him', () => {
+    expect(run(warlock(3), 2).s.pet).toBeNull();
+    const s = warlock(4, ['brute', 0, -6]); s.enemies[0].hp = s.enemies[0].maxHp = 99999; s.enemies[0].cd = 0;
     s.player.auto = true; s.player.target = 1;
     const r = run(s, secs(8));
-    expect(r.s.pet?.family).toBe('imp');
-    expect(r.events.some(e => e.type === 'shot' && e.mine && e.kind === 'fireball')).toBe(true);
+    expect(r.s.pet?.family).toBe('voidwalker');
     expect(r.events.some(e => e.type === 'hit' && e.kind === 'pet' && e.id === 1)).toBe(true);
-    expect(r.s.enemies[0].onPet).toBeFalsy();
     expect(r.events.some(e => e.type === 'shot' && e.mine && e.kind === 'spell')).toBe(true); // (and his own Shoot)
   });
-  it('the Voidwalker: bound at his Shadowed Hall in the city (no Hunter can), it tanks', () => {
+  it('the Imp: bound at his Shadowed Hall in the city (no Hunter can), it keeps its distance and throws firebolts, never drawing enemies off him', () => {
     const s = warlock(10); s.enemies = [];
-    expect(run(s, 1, { tame: 'voidwalker' }).s.petFamily).toBeNull(); // (out in the forest)
+    expect(run(s, 1, { tame: 'imp' }).s.petFamily).toBeNull(); // (out in the forest)
     const t = newGame(7, zoneSeed(7, 'town'), { level: 10, xp: 0, cls: 'warlock' });
-    const r = run(t, 2, { tame: 'voidwalker' });
-    expect(r.s.petFamily).toBe('voidwalker'); expect(r.s.pet?.family).toBe('voidwalker');
+    const b = run(t, 2, { tame: 'imp' });
+    expect(b.s.petFamily).toBe('imp'); expect(b.s.pet?.family).toBe('imp');
+    const f = warlock(10, ['brute', 0, -6]); f.petFamily = 'imp'; f.enemies[0].hp = f.enemies[0].maxHp = 99999; f.enemies[0].cd = 0;
+    f.player.auto = true; f.player.target = 1;
+    const r = run(f, secs(8));
+    expect(r.s.pet?.family).toBe('imp');
+    expect(r.events.some(e => e.type === 'shot' && e.mine && e.kind === 'fireball')).toBe(true);
+    expect(r.s.enemies[0].onPet).toBeFalsy();
     expect(run(newGame(7, zoneSeed(7, 'town'), { level: 10, xp: 0, cls: 'archer' }), 1, { tame: 'imp' }).s.petFamily).toBeNull();
-    expect(run(r.s, 1, { tame: 'wolf' }).s.petFamily).toBe('voidwalker');
+    expect(run(b.s, 1, { tame: 'wolf' }).s.petFamily).toBe('imp');
   });
   it('his spells as the Hunter\'s moves, under their own names', () => {
     const s = warlock(2, ['brute', 0, -10]); s.enemies[0].hp = 99999; s.player.rage = 100;

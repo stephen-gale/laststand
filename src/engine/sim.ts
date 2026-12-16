@@ -1149,7 +1149,7 @@ const PET_SHOT = -1;
 export const petOut = (s: State) => s.cls === 'archer' ? !!s.petFamily && !PET_FAMILIES[s.petFamily]?.demon && s.level >= ABILITIES.pet.level
   : s.cls === 'warlock' ? s.level >= ABILITIES.demon.level : s.cls === 'shaman' && s.level >= ABILITIES.searing.level;
 /** Which pet is out: the Hunter's beast, or the Warlock's demon (his Imp till he summons another). */
-const familyOf = (s: State): PetFamily => s.cls === 'shaman' ? 'searing' : s.cls === 'warlock' && !(s.petFamily && PET_FAMILIES[s.petFamily]?.demon) ? 'imp' : s.petFamily!;
+const familyOf = (s: State): PetFamily => s.cls === 'shaman' ? 'searing' : s.cls === 'warlock' && !(s.petFamily && PET_FAMILIES[s.petFamily]?.demon) ? 'voidwalker' : s.petFamily!;
 /** The pet, if it's out and on its feet. */
 const petUp = (s: State): Pet | null => (s.pet && s.pet.state !== 'down' && petOut(s) ? s.pet : null);
 /** Where it trots when it has nothing to bite: behind her, a little to her right. */

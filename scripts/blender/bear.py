@@ -388,6 +388,11 @@ for m in (mat, glow):
         if n.type == 'TEX_IMAGE': n.image = imgs['ao']
 scene.cycles.samples = 48
 bpy.ops.object.bake(type='AO')
+# The plagued bear's marks: world position and normal baked too (plaguekit.py), the sores and gashes laid on in numpy.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import plaguekit as PK
+POS = PK.bake_vec(bpy, (mat, glow), bake_img('pos'), 'Position')
+NRM = PK.bake_vec(bpy, (mat, glow), bake_img('nrm'), 'Normal')
 rig.data.pose_position = 'POSE'
 def px(k): return np.array(imgs[k].pixels[:], dtype=np.float32).reshape(RES, RES, 4)
 M, D, AO = px('mask'), px('detail'), px('ao')[..., 0]
@@ -408,6 +413,11 @@ PALETTES = {
     'bear-variant-a': dict(fur=rgb(44, 44, 56), dark=rgb(20, 20, 28), frost=rgb(104, 106, 124), leg=rgb(18, 18, 24), muzzle=rgb(176, 136, 94)),
     # Variant b, a white bear (the frozen north's): cream, cool shadows, a pale grey muzzle.
     'bear-variant-b': dict(fur=rgb(222, 218, 206), dark=rgb(150, 150, 156), frost=rgb(250, 250, 246), leg=rgb(176, 172, 166), muzzle=rgb(200, 196, 188)),
+    # The plagued bear (the Plaguelands' Diseased Grizzlies, Felwood's Angerclaws): a washed-out mauve-grey coat, pale lilac
+    # tips, a dark grey muzzle, round sores (dark-red rims, yellow-green pus) and raw red gashes down the flanks with
+    # the ribs showing through (the marks: plaguekit.py).
+    'bear-plagued': dict(fur=rgb(100, 86, 100), dark=rgb(52, 40, 56), frost=rgb(170, 156, 166), leg=rgb(130, 106, 116), muzzle=rgb(70, 62, 72),
+                         plague=dict(rim=rgb(60, 26, 36), raw=rgb(112, 38, 48), pus=rgb(214, 196, 110), pit=rgb(120, 70, 44), wound=rgb(150, 34, 46), bone=rgb(220, 186, 176))),
 }
 COMMON = dict(claw=rgb(236, 226, 196), claw_d=rgb(70, 54, 42), tooth=rgb(246, 238, 212), gum=rgb(150, 30, 42), nose=rgb(30, 24, 24), eye=rgb(14, 11, 11))
 def paint(P):
@@ -431,7 +441,20 @@ def paint(P):
 def save(col, path):
     from PIL import Image
     Image.fromarray((np.flipud(col) * 255 + 0.5).astype(np.uint8)).resize((512, 512), Image.LANCZOS).quantize(128, dither=Image.Dither.NONE).convert('RGB').save(path)
-for k, P in PALETTES.items(): save(paint(P), f'{OUT}/{k}_texture.png')
+# Where the marks go: sores over the coat (none on the face), four gashes down each flank behind the shoulder.
+furpx = (pid == FUR) & (POS[..., 2] > -1.9)  # (the atlas's gaps read as pid 0 too: the position bake leaves them at -2)
+FA = Vector((HF.x, HF.y, 0)).normalized(); FA = np.array(FA, np.float32)
+fz = POS[furpx]; fp = fz @ FA; zlo, zhi = np.percentile(fz[:, 2], (1, 99)); fa, fb = np.percentile(fp, (1, 99)); BL_ = fb - fa
+H_ = np.array(H, np.float32)
+MARKS = PK.sores(POS, furpx, 14, 0.05 * BL_, 0.085 * BL_, seed=11, keep_out=lambda p: np.linalg.norm(p - H_) < 0.3 * BL_)
+f0 = fa + 0.40 * BL_; f1 = fa + 0.58 * BL_
+zm = 0.45 * (zlo + 0.6 * (zhi - zlo))  # (the gashes lean back: f is measured along them at mid-flank)
+GASH, BAR = PK.gashes(POS, NRM, furpx, FA, f0 + zm, f1 + zm, zlo + 0.5 * (zhi - zlo), zlo + 0.82 * (zhi - zlo), 3, 0.022 * BL_)
+print('PLAGUE bear length', BL_, 'height', zlo, zhi, 'f', fa, fb)
+for k, P in PALETTES.items():
+    col = paint(P)
+    if 'plague' in P: col = PK.overlay(col, ao, MARKS, GASH, BAR, P['plague'])
+    save(col, f'{OUT}/{k}_texture.png')
 
 # ---- The game's material: the atlas (matte; the glow material is left unused since the eyes went black) ----
 nt = mat.node_tree; nt.nodes.clear(); N = nt.nodes.new; L = nt.links.new

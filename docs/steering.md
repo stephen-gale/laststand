@@ -935,6 +935,18 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   with the mane, in CHARACTERS. A choir in every haunted tier. Quests `veils` and `chiefBanshees`. ~9.7k / 10.9k tris.
 - Brief and census: `mobs/banshee/reference-brief.md` on the models branch; sheets and renders in project files `banshee/`.
 
+## Imps (2026-12-15)
+
+- **Cackling Imp** (`imp`, `scripts/blender/imp.py <KayKit Adventurers> <out>`): the Barbarian's rig, body, arms,
+  legs and belt and every clip kept; head, hat, cape, weapons set aside. Slimmed past the goblin (`slim_body` torso
+  0.52/0.6, limbs 0.48), arms stretched, hands grown. Its own metaball head (round skull, slanted brow, snub nose,
+  ear-to-ear grin of little teeth, pointed chin), ringed horns swept back, broad ears, claws, a fur kilt, shoulder
+  tufts, a barbed tail, glowing eyes and fire (`imp_glow`): flame tongues round the legs from the knee down and a
+  flame in the left hand. The arm bracers' faces are moved onto the skin swatch (bare arms). Hunch baked as the goblin.
+- About 8k tris, one 1024 px atlas plus the glow. Palettes `imp-variant-a` (fel green) and `-b` (slate blue) on the
+  models branch, unwired. 1.2 m. Also the Warlock's Imp pet's model (PET_FAMILIES.imp). Brief and census:
+  `mobs/imp/reference-brief.md` on the models branch. Extras: fel imp (winged, TBC-style), imp lord.
+
 ## Starfallen Apparition (Moonwood's Highborne ghost of light, 2026-12-15)
 
 - `scripts/blender/apparition.py <KayKit Adventurers> <out>`: KayKit's hooded Rogue's rig only (all her meshes set
@@ -1007,6 +1019,168 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   (PAL) on the moonkin's own UV layout, so rebuild the moonkin and its tints together. Drawn 3.4 m (the moonkin 2.9).
   Bound for the planned Hinterlands zone when it ships. Sources and renders: models branch mobs/moonkin (owlbeast.glb,
   renders-owlbeast).
+
+## Succubi (2026-12-15)
+- `scripts/blender/succubus.py <kk> <out>`: KayKit's Rogue, slim_body + ground_head first, then parts fitted to the
+  measured head. The Rogue's boots are cut away (faces on swatch (2,3)) for greaves and cloven hooves; her own belt kept.
+- New bones: `wing.l/.r` + `wingtip.l/.r` (off the chest), `tail_0..3` (off the hips), `whip_0..6` (off handslot.r). Their
+  motion is keyed into the five game clips only: the wings' beat and the tail's sway as functions of t; the lash link by
+  link from the hand's own motion (gravity, lag, wind when running, lying on the ground), cracked straight forward at
+  t = 0.45 of the attack (= clipImpact). Change clipImpact and re-run the script, or the crack lands off the hit.
+- Type 'succubus' (Shadowlash Temptress), Moonwood camps with the satyrs (parked until Felwood), achievements family
+  'demons' (other demons join it). No quest of her own yet. Atlases for the crimson and ivory colour variants on the
+  models branch (mobs/succubus/), not wired.
+
+## Blightsworn Necromancer (the Cult of the Damned's caster, 2026-12-15)
+
+- `scripts/blender/necromancer.py <KayKit Adventurers> <out>`: the Mage (cape, wand, books set aside) with the Knight's
+  head (the forsaken brewer's way), slim_body, ground_head last. Her hat kept but reshaped (brim drawn in to half, crown
+  45% taller, tip bent back) and dyed black, crimson band. Robe black, let down to the ground (a skirt from the belt,
+  ivory and violet hem bands), crimson sash, violet cuffs, a high flared collar behind the head, spiked iron pauldrons
+  with bone spikes, a bone skull on the belt, a pointed black goatee, ashen skin. Her 2H staff kept, drawn 1.3x longer
+  and turned in the hand so it stands upright at Idle frame 10 (the slot's up direction there); eyes and crystal on
+  `necromancer_glow` (green, 0.8). ~6k tris.
+- Type `necromancer` (Blightsworn Necromancer), 2.4 m (the hat adds a lot above the head; the body matches the
+  plaguebrewer's), in CHARACTERS. Ranged `shadow` bolts. Haunted woods until the Plaguelands zone: one camp a tier, the
+  necromancer standing among the skeletons and zombies he raised (they lie in the ground, he doesn't). Quest
+  `grimoire` (Forbidden Pages), achievements family 'cult' ('Cult Breaker').
+- Census 30 wiki images (necromancer: Scholomance, Thuzadin, Deatholme, Morbent Fel, Gunther; acolyte: hooded and
+  masked; summoner; liches). Brief: `mobs/necromancer/reference-brief.md` on the models branch. Extras on mobs.csv:
+  acolyte (hooded, masked), dark summoner (spiked pauldrons, skull staff, summons).
+
+## Felhounds (2026-12-15)
+- `scripts/blender/felhound.py <Wolf.gltf> <out>`: the worg's method (worg.py) on Quaternius's wolf rig, all 12 clips kept:
+  a metaball body (deep and heavy, so the long wolf legs read short), a separate plates mesh down the spine (bone heat
+  like the body), jaw and mouth rigid on Head; built parts (Part: spike, path for the tentacles, ball): horns sweeping
+  forward, teeth rows, two tentacles (Bezier path, rigid on Torso3/Neck1, so they ride the body; no sway bones yet) with
+  a five-point star, quills, tail spines, ankle tufts, claws. Painted from baked masks + a baked rest-position image
+  (the plates' bands) + a Voronoi edge bake (the hide's cracks). ~11.9k tris, one 512 atlas, one material.
+- Type `felhound` (Spellmaw Felhound), HEIGHT 2.8 (to the tentacle stars; its back about a worg's), Moonwood tiers and
+  the fel circle (landmarks.ts) until Felwood is built; quests feltendrils, chiefFelhounds; achievements family
+  'demons' (imp and infernal join it). Variants a (violet, fel green) and b (blue-teal, a manahound) unwired.
+- Brief, census (27 wiki images: one melee hound, Classic and Legion models) and renders: `mobs/felhound/` on the models
+  branch.
+
+## Sniggerjaw Hyenas (2026-12-15)
+
+`scripts/blender/hyena.py <Wolf.gltf> <out>` builds type 'hyena' (Sniggerjaw Hyena) on Quaternius's wolf rig with
+bigcat.py's metaball road: the wolf's 12 clips kept, the head carried low and the short tail hung down baked into the
+rest; a sloping body (high shoulder hump, small low rump), long thin legs, a big blunt head with the jaws open in a
+snarl (upper and lower teeth as spikes), big rounded ears, a crest of dark 4-sided bristles cast down the neck to
+mid-back. Painted from baked rest positions: tawny coat, jittered-grid dark spots, dark barred stockings, black muzzle
+and ears. ~7.7k tris, one 512 atlas. Palettes `hyena`, `hyena-variant-a` (purple) and `-b` (grey-white) are written as
+textures; only `hyena` is wired. Wild plains packs (PLAINS_TIERS); quests Bristly Manes + The Laughing Pack; beasts
+achievements. Census (48 wiki images, models branch mobs/hyena/reference-brief.md): one Classic model in many coats,
+plus the newer chunky retail model (not used). When the plains split, the hyenas go to the Barrens-like zone.
+
+## The Ebonpact (our Shadow Council, 2026-12-15)
+
+- Types `pactwarlock` (Ebonpact Warlock, 'shadow' shots) and `pactenforcer` (Ebonpact Enforcer, mace chop), both from
+  `scripts/blender/pact.py <dir holding human.blend> <out> warlock|enforcer`, layered on the Redmask Cutthroat's
+  human.blend (human.py), so body, face and head carry over. Warlock: the mask and sword set aside, a long violet robe
+  with a pointed ragged hem and a green rune band, a black tabard with a green eye sigil, a fan of black spikes behind
+  the neck, iron pauldrons with bone horns, a black goatee, staff with two horns round a fel-green orb, fel fire in the
+  left hand. Enforcer: the mask dyed violet, charcoal leathers, iron pauldrons with spikes, a violet eye tabard front
+  and back, a flanged spiked mace. Eyes on `pact_<form>_glow` (fel green, strength 0.8). ~5.4k / 6.4k tris.
+- Census (40 wiki images: Shadowsworn, Jaedenar, Dark Strand, Burning and Searing Blade, Shadow Council Warlock and
+  Enforcer, the demon lords): robed casters lead (about 22), armoured enforcers and thugs next (about 11): those two
+  are the core. Extras on mobs.csv: summoner (with a voidwalker or felhunter), assassin, shadow lord (Fel'dan,
+  Banehollow). Brief at models branch mobs/pact/reference-brief.md.
+- Parked in Moonwood (cult camps in every tier; the Fel Circle landmark may stand behind one) until the planned Felwood
+  zone ships: move them there then, beside the demons. Quests Sigils of the Pact + Break the Ebonpact; achievements
+  family 'ebonpact' (Pactbreaker).
+
+## Plagued beasts (2026-12-15)
+
+- **Blightfur Grizzly** (`plaguebear`) and **Blightback Swine** (`plagueboar`): the grizzly and the Ridgeback Boar in
+  plagued atlases (TINTS `bear-plagued`, `boar-plagued`), as Classic's Diseased Grizzlies, Mange and the Angerclaws, and
+  Plagued Swine, Hamhide and Varah. Parked in the haunted woods until the Plaguelands zone comes; move them there then.
+- The marks are painted, no new geometry: `scripts/blender/plaguekit.py` bakes the world position and normal into the
+  atlas (so a mark runs across UV seams) and lays on ragged sores crowded with yellow blisters, claw-rake gashes with
+  a pale rib bar (the bear) or bare ribs on rotted hide (the boar), and dark hollows round the boar's eyes. bear.py and
+  boar.py write `bear-plagued_texture.png` / `boar-plagued_texture.png` beside their other palettes (same UV layout:
+  both builds are deterministic, checked pixel-identical against the shipped atlases).
+- The bear keeps its glossy black eyes (Steve: no glowing eyes on the bear), though the references have pale ones.
+- Quests: Blighted Pelts, Rotten Tusks (collect), Cull the Blighted (slay either). Pet families: bear and boar.
+
+## Gorillas (the jungle's Mosscrest troops, 2026-12-15)
+- Types `gorilla` (Mosscrest Gorilla, Unarmed_Melee_Attack_Punch_A) and `silverback` (Mosscrest Silverback, 2H_Melee_Attack_Chop, poise), jungle only; quests `gorillafangs` (Gorilla Fangs) and `chiefGorillas` (Gorilla Hunt), achievements family 'beasts'. HEIGHT 2.2 / 2.7.
+- Model: scripts/blender/gorilla.py <KayKit Adventurers dir> <out>, the yeti's method on KayKit's Barbarian (his meshes set aside, a metaball body with bone heat on 20 deform bones, head/jaw/mouth/crest/beard rigid on the head bone, a stoop and long arms baked into the rest). The head is laid out then scaled 1.12 about HC (HS), so casts and head masks go through HS. One atlas layout, four palettes: gorilla, silverback (adds the 'silver' saddle mask and the beard object, exported only in silverback.glb), variant-a (Un'Goro slate teal), variant-b (Groddoc rust). Sources, brief and renders: models branch mobs/gorilla.
+- No knuckle-walking clip on the KayKit rig: the gorillas stand stooped, arms hanging, and run on Running_A.
+
+## Felguards (2026-12-15)
+- `scripts/blender/felguard.py <kk> <out>`: KayKit's Barbarian, not slimmed. Legs 1.4× (upperleg pose-scaled, the hips
+  raised by the same amount, `armature_apply`, as dwarf.py shortens them), the waist (hips/spine) drawn in, the legs
+  drawn in toward their bones, then all-new parts: own demon head (loft), crest horns, back spines on a back plate,
+  pauldrons, vambraces, a belt over the Barbarian's own (his belt is drawn into his torso's swatch, so the torso is
+  painted afresh), cuisses, knees, greaves, sabatons, and a glaive in handslot.r. The fists are the Barbarian's mitts,
+  grown a little and painted as gauntlets. `extent()` measures the body at a height for fitting the armour: the
+  meshes are low-poly, so use a band of ±0.07 m or more, or it finds nothing.
+- Type 'felguard' (Felsworn Legionnaire), 2H: idle clip `2H_Melee_Idle` (the glaive held ready), attack
+  `2H_Melee_Attack_Chop`. Moonwood camps with the succubi (parked until Felwood), achievements family 'demons'. No
+  quest of his own yet. Atlases for the amber and fel-green colour variants on the models branch (mobs/felguard/),
+  not wired.
+
+## Tar beasts (2026-12-15)
+- **Blackpitch Lurker** (type `tarbeast`, `scripts/blender/tarbeast.py` on `elemkit.py`): KayKit Barbarian rig, arms
+  stretched (ARM_K 1.6) and the spine/chest bent forward, head back, applied as the rest pose before any mesh (giant.py's
+  way). Body metaballs (torso + arms one mass, each leg its own stump); cords are tubes swept round the limbs on the
+  surface (`wrap`); the mane a metaball mantle cast onto the shoulders and lifted into a dome over crown and hump, drooping
+  lobes at its edge, with thick hanging locks (a ring round the hem, more down the chest beside the face); the face a
+  small oval displaced sheet (brow, sockets, a long drooping nose) with a beard of moss tendrils; pale flowers + leaf
+  stars on the crown; three hooked claws and a thumb a hand; tar drips at the elbows and belly.
+- About 19,000 triangles (over the elite budget; strands and sprouts are where to trim), one 1024 atlas, `tarbeast`
+  (roughness 0.5, wet tar) + `tarbeast_glow` (eyes, petals). HEIGHT 3.0. Clips: Idle, Running_A, 2H_Melee_Attack_Chop,
+  Hit_A, Death_A (the Barbarian's).
+- Coats: `tar` (the game's) and `bog` (tarbeast_bog_texture.png, brown-green mud and yellow-green moss, on the models
+  branch, unwired: the Bog beast row could be a TINT of this model). Camps: jungle, one then ones and twos; the Tar Pits
+  landmark draws their camp. Parked there until an Un'Goro zone ships.
+- Brief and census: `mobs/tarbeast/reference-brief.md` on models. Extra: Tar beast (lord), the elite.
+
+## Gargoyles (2026-12-15)
+- `gargoyle` (Blightwing Gargoyle), the haunted woods, roosts of two to four in every tier, hostile; bound for the
+  planned Plaguelands zone when it ships. Quests `gargoyletalons` (Gargoyle Talons) and `chiefGargoyles` (Ground the
+  Blightwings); achievement family 'undead'. Drawn 2.6 m to the wing tips (the body about 2 m).
+- Model: scripts/blender/gargoyle.py. KayKit's Barbarian rig with every clip kept and his meshes set aside; a new body
+  of metaballs (body, tail, head, ears, jaw, mane) skinned by bone heat (tail on the hips, mane head to chest), hunched
+  by armature_apply. The wings are dragonkit.py's membranes on new bones (`wing1/wing2/finger0-3.L/R` on the chest),
+  added after the hunch, and their motion is keyed into Idle, Running_A, Dualwield_Melee_Attack_Slice, Hit_A and
+  Death_A (other clips leave the wings at rest, raised and spread). One textured material plus `gargoyle_glow` (eyes).
+- Paint: masks and Voronoi plate edges baked in Cycles, painted in numpy. Don't quantise the atlas: median-cut merged
+  the white mane with the green eyes (it came out lime).
+- Colour variants `gargoyle-variant-a` (dusk violet, Gargoyle Sentry) and `-b` (sandstone, Stonespine) as textures on
+  the models branch, unwired (TINTS could). Brief and census: `mobs/gargoyle/reference-brief.md` on models. Extras:
+  acid spitter, stoneskin elite (mobs.csv).
+
+## Bound Voidwalker (Classic's voidwalker, 2026-12-15)
+
+- `scripts/blender/voidwalker.py <KayKit Adventurers> <out>`: KayKit's Barbarian rig only (all his meshes set aside),
+  baked as the apparition's: hips +0.3, spine bowed 16° forward and widened, head sunk 0.1 and kept looking ahead, arms
+  1.2/1.3 long. Body = metaballs (chest, hump, deltoids, traps, arms, broad hands, a small low head with brow and jaw, the
+  waist into a tail of smoke to a point at the ground), voxel-remeshed, smoothed, decimated; UVs cylindrical (trunk:
+  u round from the front at 0.75, v up; arms round and along; head faces spherical from the face's middle, darkening to
+  a crease so the head stands out of the shoulders). Weighted to the two nearest bones (tail on hips).
+- Parts: bronze bracers (tubes, rims, a diamond setting, three spikes), green stones on `voidwalker_gem_glow`, pale eyes
+  on `voidwalker_eye_glow`, three talons and a thumb per hand. Body material `voidwalker_body_lit` (self-lit 0.35, so it
+  never sinks into Moonwood's dark). ~3.9k tris, one 1024 atlas.
+- Type `voidwalker` (Bound Voidwalker), 2.5 m, poise, Dualwield_Melee_Attack_Chop (both fists). Moonwood: a hellcaller and
+  voidwalker camp in every tier, Fel Circle guards; quests `voidessence`, `chiefVoidwalkers`; achievements family 'demons'.
+  PET_FAMILIES.voidwalker draws this model (height 2.0).
+- Census 19 wiki images (Voidwalker_Minion.jpg, Summoned_Voidwalker.jpg, Zar'shuul.jpg etc.); brief at models branch
+  mobs/voidwalker/reference-brief.md. Extra: Outland's shadeplate voidwalker (smoky black, stone pauldrons).
+
+## Infernals (2026-12-15)
+- `scripts/blender/infernal.py <KayKit Adventurers> <out>` on `elemkit.py` (the stone elementals' kit): the Barbarian's rig,
+  arms widened and stretched, spine and chest bent forward and the head back, the legs scaled 1.45 from the hip and the
+  hips raised to the ground (pose, then `armature_apply`, so every clip plays hunched on longer legs). Every piece is a
+  rigid boulder on one bone (chipped facets); `rock(..., fel=[dirs], felk)` turns the vertices facing a joint into part
+  `FEL` with a 0..1 grade, so the stone's own cap glows (`infernal_glow`) and the paint greens the rock toward it.
+  Glowing knots (`CORE`) at the joints, a crack of fel beads ray-cast onto the chest in a Y, eye slits tilted angry, a
+  grin, a crown of flame tongues. ~10k tris, one 1024 atlas; spare coats `infernal-variant-a` (slate blue, the Sentry)
+  and `-b` (violet, the Warbringer) as textures on the models branch.
+- Type `infernal` (Shardfall Infernal), HEIGHT 3.2, `2H_Melee_Attack_Chop`, poise. Moonwood camps every tier (with
+  satyr hellcallers later), and the Fel Circle landmark prefers its camps. Move to Felwood when that zone exists.
+- Census 29 wiki images (project files infernal/census.png); brief at models branch mobs/infernal/reference-brief.md.
 
 ## Gutstitch abominations (2026-12-15)
 - Types `abomination` (Gutstitch Butcher, 1H chop with a cleaver) and `abomspewer` (Gutstitch Spewer, 'hex' shots as bile,
