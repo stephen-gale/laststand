@@ -110,7 +110,8 @@ for o in BASE[:3]:
     for s in ('l', 'r'):
         K.grow(o, {f'hand.{s}', f'wrist.{s}', f'handslot.{s}'}, B[f'wrist.{s}'][0], 1.3)
     K.grow(o, {'chest'}, B['chest'][0] + V(0, 0.02, 0.0), 1.08)
-ground_head(rig, BASE, dict(HEAD, ear=0.01, jaw=0.62, lower=1.18))  # (a gaunt, pointed jaw; his own long ears)
+ground_head(rig, BASE, dict(HEAD, ear=0.01, jaw=0.62, lower=1.18, scale=0.6))  # (a gaunt, pointed jaw; his own long
+# ears; the head much smaller than the shared one (Steve, 2026-12-16), so the horns and wings dominate)
 for o in BASE: o.data.update()
 
 # ---- Palettes (from the census sheet: the commonest look is the violet one) ----
@@ -250,12 +251,13 @@ def extent(z, dz=0.07):
         if abs(p.z - z) < dz: xs.append(abs(p.x)); ys.append(p.y)
     return (max(xs), min(ys), max(ys)) if xs else (0.2, -0.15, 0.15)
 
-# ---- The horns: long, from the top of the brow back over the skull and sweeping up, the tips hooking forward ----
+# ---- The horns (Steve, 2026-12-16: bigger, bending outwards and up): great horns from the top of the temples, out to
+# the sides, then curving up, the tips turning a little in and back ----
 horns = Part('Dreadlord_Horns_L')
-p0 = V(0.06, EYE_Y + 0.08, HTOP - 0.05)
-pts = [p0, p0 + V(0.04, 0.1, 0.08), p0 + V(0.09, 0.24, 0.1), p0 + V(0.13, 0.38, 0.16), p0 + V(0.15, 0.5, 0.3),
-       p0 + V(0.15, 0.53, 0.46), p0 + V(0.14, 0.47, 0.58)]
-tube(horns, S_HORN, [tuple(p) for p in pts], [0.085, 0.078, 0.068, 0.056, 0.042, 0.026, 0.0], HB, sides=9)
+p0 = V(HX * 0.55, (EYE_Y + HBACK) / 2 - 0.02, HTOP - 0.04)
+pts = [p0, p0 + V(0.1, 0.02, 0.03), p0 + V(0.22, 0.05, 0.05), p0 + V(0.33, 0.08, 0.13), p0 + V(0.39, 0.1, 0.27),
+       p0 + V(0.39, 0.11, 0.43), p0 + V(0.34, 0.14, 0.58), p0 + V(0.27, 0.18, 0.68)]
+tube(horns, S_HORN, [tuple(p) for p in pts], [0.1, 0.095, 0.085, 0.072, 0.058, 0.044, 0.026, 0.0], HB, sides=10)
 horns.build(smooth=True); horns.build(mirror=True, smooth=True)
 
 # ---- Ears: long, pointed, swept up and back ----

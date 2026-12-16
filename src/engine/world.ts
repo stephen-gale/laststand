@@ -9,7 +9,7 @@ import type { ShrineKind } from './talents';
 import type { EnemyType } from './tuning';
 import type { Vec } from './types';
 import { SETTLEMENT, TOWN, TOWN_SCALE, gateAt, inTown, layTown, type Side, type Town } from './town';
-import { namer } from './names';
+import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { farmFields, markMobs, markRadius, placeMarks, placeMarksAt, type Mark, type MarkKind } from './landmarks';
 import { layChunks, type ChunkDef } from './chunks';
 import { CANYON_CHUNKS } from './chunks/canyons';
@@ -167,11 +167,12 @@ let lastSeed = -1, lastZone: Zone | null = null;
 // (Redmask cutthroats in gangs, a firebrand or two with them later; an ogre counts as two goblin bruisers; a twinmage joins the ogres in the last tier.)
 // (2026-12-14: Timbergrinder Shredders, the goblins' logging walkers, work with their crews from the second tier on.)
 // (2026-12-14: Oldbough treant groves, as Feralas's and Dire Maul's: two stompers, a tangler with them from the second tier on.)
+// (2026-12-16: Deepmoss Flayers, Feralas's and Dire Maul's bog beasts, lumber alone or in pairs among the groves.)
 const TIERS: EnemyType[][][] = [
-  [['treant', 'treant'], ['goblin', 'goblin', 'goblin'], ['wolf', 'wolf', 'wolf'], ['woodbandit', 'woodbandit', 'woodbandit'], ['gnoll', 'gnoll', 'gnoll'], ['goblin', 'goblin', 'goblin', 'goblin']],
-  [['treant', 'treant', 'treantcaster'], ['wolf', 'wolf', 'wolf'], ['goblin', 'goblin', 'goblin', 'goblincaster'], ['hobgoblin', 'goblin', 'goblin'], ['shredder', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'banditmage'], ['orc', 'orccaster', 'wolf'], ['gnoll', 'gnoll', 'gnoll', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttrollaxe']],
-  [['treant', 'treant', 'treantcaster'], ['hobgoblin', 'goblin', 'goblin', 'goblin'], ['shredder', 'goblin', 'goblin', 'goblincaster'], ['goblin', 'goblin', 'goblin', 'goblin', 'goblincaster'], ['ogre', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'banditmage'], ['wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orccaster', 'wolf'], ['gnollbrute', 'gnoll', 'gnoll', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe']],
-  [['treant', 'treant', 'treantcaster', 'treantcaster'], ['hobgoblin', 'hobgoblin', 'goblin', 'goblincaster'], ['shredder', 'shredder', 'goblin', 'goblin'], ['ogre', 'goblin', 'goblin', 'goblin'], ['ogre', 'ogremage'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'banditmage', 'banditmage'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orc', 'orccaster', 'wolf'], ['gnollbrute', 'gnoll', 'gnoll', 'gnoll', 'gnollmystic', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe']],
+  [['treant', 'treant'], ['goblin', 'goblin', 'goblin'], ['wolf', 'wolf', 'wolf'], ['woodbandit', 'woodbandit', 'woodbandit'], ['gnoll', 'gnoll', 'gnoll'], ['goblin', 'goblin', 'goblin', 'goblin'], ['bogbeast']],
+  [['treant', 'treant', 'treantcaster'], ['wolf', 'wolf', 'wolf'], ['goblin', 'goblin', 'goblin', 'goblincaster'], ['hobgoblin', 'goblin', 'goblin'], ['shredder', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'banditmage'], ['orc', 'orccaster', 'wolf'], ['gnoll', 'gnoll', 'gnoll', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttrollaxe'], ['bogbeast']],
+  [['treant', 'treant', 'treantcaster'], ['hobgoblin', 'goblin', 'goblin', 'goblin'], ['shredder', 'goblin', 'goblin', 'goblincaster'], ['goblin', 'goblin', 'goblin', 'goblin', 'goblincaster'], ['ogre', 'goblin', 'goblin'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'banditmage'], ['wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orccaster', 'wolf'], ['gnollbrute', 'gnoll', 'gnoll', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe'], ['bogbeast', 'bogbeast']],
+  [['treant', 'treant', 'treantcaster', 'treantcaster'], ['hobgoblin', 'hobgoblin', 'goblin', 'goblincaster'], ['shredder', 'shredder', 'goblin', 'goblin'], ['ogre', 'goblin', 'goblin', 'goblin'], ['ogre', 'ogremage'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'banditmage', 'banditmage'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orc', 'orccaster', 'wolf'], ['gnollbrute', 'gnoll', 'gnoll', 'gnoll', 'gnollmystic', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe'], ['bogbeast', 'bogbeast']],
 ];
 // The landmarks' camps: the mill's Redmask outlaws, the tower's ogres (and the goblins that serve them), the farmstead's
 // squatters (goblins, then an orc warband), and the wolves that den in the stones.
@@ -775,9 +776,10 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
   // (The bridges over a chunked zone's chasms, as scenery of their own.)
   for (const b of cave.bridges ?? []) { const k = `${Math.floor(b.x / CELL)},${Math.floor(b.z / CELL)}`; siteCells.set(k, [...(siteCells.get(k) ?? []), { kind: 'lm_rope_bridge', x: b.x, z: b.z, rot: b.rot, scale: b.len / BRIDGE_LEN, r: 0 }]); }
   if (cave.farm) farmFields(seed, cave, [lair, cave.start, ...shrines], siteCells, siteClear);
-  cave.name = namer(r)(kind);
+  cave.name = BIOME_LABEL[kind];
   // The settlement where you land (its gate on the north, toward the rest), the flight master inside.
   const town = layTown(r, laid.yard, [{ side: 'n', toward: laid.gateTo }], SETTLEMENT.wide, SETTLEMENT.deep, 'settlement');
+  town.name = SETTLEMENT_NAME[kind];
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill(kind));
   return { kind, name: cave.name, start: { ...town.flight.land }, flight: town.flight, paths: town.streets.map(([a, b]) => [a, b]), camps, ruins: { x: 1e5, z: 1e5, r: 0 }, shrines, dungeons: [cave], startIn: kind, town,
     townCells: cellsOf(town), woods: [], lairs: { [kind]: lair }, woodOf: new Map(), chunks, ridges: [], sites: [], siteCells, marks, siteClear };
@@ -890,6 +892,7 @@ function forestZone(seed: number): Zone {
   const L = layChunks(r, FOREST_CHUNKS, box, k => SITE_R[k as SiteKind] ?? 8, 5), yard = L.yard;
   const gateTo = { x: yard.x, z: yard.z - SETTLEMENT.deep / 2 - 3 * CELL };
   const town = layTown(r, yard, [{ side: 'n', toward: gateTo }], SETTLEMENT.wide, SETTLEMENT.deep, 'settlement'), flight = town.flight;
+  town.name = SETTLEMENT_NAME.forest;
   const start = { ...flight.land };
   // How far into the woods each cell is (0 in a glade): a two-pass chamfer over the zone's cells.
   const W = box.cx1 - box.cx0 + 1, H = box.cz1 - box.cz0 + 1, d = new Float32Array(W * H).fill(1e4);
@@ -928,10 +931,10 @@ function forestZone(seed: number): Zone {
   // The paths: the roads, and out of the settlement's north gate onto them.
   const gate = town.gates.find(g => g.side === 'n')!.at, paths: Vec[][] = L.routes.map(l => [...l]);
   if (paths[0]?.length) paths.push([gate, paths.reduce((b, l) => Math.hypot(l[0].x - gate.x, l[0].z - gate.z) < Math.hypot(b.x - gate.x, b.z - gate.z) ? l[0] : b, paths[0][0])]);
-  // Names: three stretches of wood, west to east, each its own.
-  const nameNext = namer(r), woods = [{ name: nameNext('forest') }, { name: nameNext('forest') }, { name: nameNext('forest') }];
+  // Its name: the zone's, the same all through.
+  const woods = [{ name: BIOME_LABEL.forest }];
   const woodOf = new Map<string, number>(), grid = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill('forest'));
-  for (let i = 0; i < CHUNKS.w; i++) for (let j = 0; j < CHUNKS.h; j++) woodOf.set(`${i},${j}`, Math.min(2, Math.floor(i * 3 / CHUNKS.w)));
+  for (let i = 0; i < CHUNKS.w; i++) for (let j = 0; j < CHUNKS.h; j++) woodOf.set(`${i},${j}`, 0);
   const siteCells = new Map<string, Prop[]>();
   for (const st of sites) for (const p of siteProps(st, r)) { const key = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`; siteCells.set(key, [...(siteCells.get(key) ?? []), p]); }
   return { kind: 'forest', name: woods[woodAt0(woodOf, start)].name, start, flight, startIn: 'forest', town, townCells: cellsOf(town), woods, woodOf, lairs: { forest: { x: ruins.x, z: ruins.z } },

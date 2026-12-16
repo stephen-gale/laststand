@@ -14,20 +14,20 @@ import { loadModels } from './ui/models';
 import { enemyFigure, idleClip } from './ui/view';
 
 /** Each zone's backdrop: sky at the top, haze at the horizon, the ground under the mobs. Muted, so the mobs stand out. */
-const LOOK: Record<WildKind, { top: string; low: string; ground: string; name: string }> = {
-  forest: { top: '#2d3b2c', low: '#8ea583', ground: '#55663f', name: 'Gloomwood' },
-  plains: { top: '#4f6a82', low: '#c9d3b0', ground: '#7d8a4e', name: 'Wild Plains' },
-  cave: { top: '#16161c', low: '#4a4652', ground: '#3b3734', name: 'The Cave' },
-  swamp: { top: '#1f2a24', low: '#6e7d5e', ground: '#44482e', name: 'The Swamp' },
-  crypt: { top: '#1b1c24', low: '#5c5f6c', ground: '#3e3e44', name: 'The Graveyard' },
-  desert: { top: '#6c5a45', low: '#e3cfa0', ground: '#b49565', name: 'The Desert' },
-  haunted: { top: '#17161f', low: '#5a5868', ground: '#35333a', name: 'Haunted Woods' },
-  jungle: { top: '#1d3226', low: '#7fa07a', ground: '#3f5a2c', name: 'The Jungle' },
-  snow: { top: '#46566c', low: '#b9c8d6', ground: '#dfe8ef', name: 'The Snowfields' },
-  peaks: { top: '#24161a', low: '#8a5a48', ground: '#4a3530', name: 'Dragon Peaks' },
-  cove: { top: '#2a5068', low: '#bcd8d6', ground: '#c7b28a', name: 'Pirate Cove' },
-  canyons: { top: '#5a3428', low: '#d9a27a', ground: '#9a5c3e', name: 'Red Canyons' },
-  moonwood: { top: '#151632', low: '#4e4f86', ground: '#2f3550', name: 'Moonwood' },
+const LOOK: Record<WildKind, { top: string; low: string; ground: string }> = {
+  forest: { top: '#2d3b2c', low: '#8ea583', ground: '#55663f' },
+  plains: { top: '#4f6a82', low: '#c9d3b0', ground: '#7d8a4e' },
+  cave: { top: '#16161c', low: '#4a4652', ground: '#3b3734' },
+  swamp: { top: '#1f2a24', low: '#6e7d5e', ground: '#44482e' },
+  crypt: { top: '#1b1c24', low: '#5c5f6c', ground: '#3e3e44' },
+  desert: { top: '#6c5a45', low: '#e3cfa0', ground: '#b49565' },
+  haunted: { top: '#17161f', low: '#5a5868', ground: '#35333a' },
+  jungle: { top: '#1d3226', low: '#7fa07a', ground: '#3f5a2c' },
+  snow: { top: '#46566c', low: '#b9c8d6', ground: '#dfe8ef' },
+  peaks: { top: '#24161a', low: '#8a5a48', ground: '#4a3530' },
+  cove: { top: '#2a5068', low: '#bcd8d6', ground: '#c7b28a' },
+  canyons: { top: '#5a3428', low: '#d9a27a', ground: '#9a5c3e' },
+  moonwood: { top: '#151632', low: '#4e4f86', ground: '#2f3550' },
 };
 
 declare global { interface Window { __ready?: boolean; __error?: string } }
@@ -40,7 +40,7 @@ const W = stage.clientWidth, H = stage.clientHeight;
 
 async function main() {
   const types = campTypes(zone);
-  document.getElementById('title')!.innerHTML = `${look.name}<small>${look.name.replace(/^The /, '') === BIOME_LABEL[zone] ? '' : `${BIOME_LABEL[zone]} · `}${types.length} mobs</small>`;
+  document.getElementById('title')!.innerHTML = `${BIOME_LABEL[zone]}<small>${types.length} mobs</small>`;
   await loadModels(import.meta.env.BASE_URL);
   await document.fonts.ready;
 

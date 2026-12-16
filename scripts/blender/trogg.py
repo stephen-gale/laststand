@@ -6,7 +6,8 @@
 #   - a deep ape hunch (spine and chest bent well forward, the head tipped back up to look ahead), made the rest pose;
 #   - very long, thick arms, so his great clawed hands hang to his knees; broad three-clawed feet;
 #   - a head of his own (not head.py): a low skull under a heavy brow, small fierce eyes, a big hooked nose, a jutting
-#     underbite jaw lined with jagged teeth, two tusks, little pointed ears and a shaggy beard and side whiskers;
+#     underbite jaw lined with jagged teeth, two tusks, little pointed ears and a short tuft of beard on the chin
+#     (Steve: not so hairy: no whiskers, a single row of crest shards);
 #   - a crest of stone shards from the brow over the skull and down the neck, and jagged stone growths on the
 #     shoulders, elbows and calves; warts and stony bumps over his hide;
 #   - a hide loincloth under the Barbarian's belt, and a crude wooden club studded with stone.
@@ -162,7 +163,7 @@ def paint_skin(P):
     paint(S_HAIR, lambda u, v: mix(hd, h, ss(0.0, 0.9, v)) * (1 - 0.3 * ss(0.5, 1, np.abs(u - 0.5) * 2)))
 
 recolour(0, 6, LEATHER_D, LEATHER, 0.05)   # strap, belt and bracers: dark leather
-recolour(0, 3, BRASS_D, BRASS)             # the buckle: dull brass
+recolour(0, 3, LEATHER_D, LEATHER)         # the buckle and studs: the belt's leather (Steve: no brass discs)
 paint(S_TOOTH, lambda u, v: mix(TOOTH_D, TOOTH, ss(0.0, 0.7, v)))
 def eye_fn(u, v):
     d = np.hypot(u - 0.5, v - 0.5) * 2
@@ -270,12 +271,12 @@ blade_geo(ears, S_EAR, tuple(H0 + V(0.18, 0.0, 0.03)), V(1, 0.35, 0.25), V(0, -0
           bend=V(0, 0.02, 0.03), profile=(0.8, 1.0, 0.9, 0.6, 0.0))
 ears.build(); ears.build(mirror=True)
 
-# The beard: shaggy tufts hanging from the jaw and the cheeks, whiskers flaring out to the sides.
+# The beard: a short tuft on the chin.
 beard = Part('Trogg_Beard')
-for k, a in enumerate(np.linspace(-1.2, 1.2, 7)):
+for k, a in enumerate(np.linspace(-0.5, 0.5, 3)):
     root = H0 + V(math.sin(a) * 0.14, -0.15 - math.cos(a) * 0.08, JZ - 0.06)
-    blade_geo(beard, S_HAIR, tuple(root), V(math.sin(a) * 0.3, -0.25, -1), V(math.cos(a), math.sin(a), 0), 0.17 + 0.05 * (1 - abs(a) / 1.2), 0.1, t=0.05, bones=HB, bend=V(0, 0.04, 0.02))
-for s in (1, -1):
+    blade_geo(beard, S_HAIR, tuple(root), V(math.sin(a) * 0.3, -0.25, -1), V(math.cos(a), math.sin(a), 0), 0.1 + 0.03 * (1 - abs(a) / 0.5), 0.09, t=0.05, bones=HB, bend=V(0, 0.04, 0.02))
+for s in ():  # (no side whiskers)
     for k in range(3):
         root = H0 + V(s * 0.17, -0.08 + 0.05 * k, -0.07 + 0.03 * k)
         blade_geo(beard, S_HAIR, tuple(root), V(s * 1, 0.2, -0.6 + 0.2 * k), V(0, 0, 1), 0.14, 0.08, t=0.045, bones=HB, bend=V(0, 0.02, -0.03))
@@ -289,15 +290,15 @@ neck.build(smooth=True)
 # Stone growths: a crest of shards from the brow over the skull and down the neck; clusters on the shoulders, elbows
 # and calves. Thick, blunt-pointed, so they read as stone, not fur.
 crest = Part('Trogg_Crest')
-for k, f in enumerate(np.linspace(0.13, -0.17, 7)):
+for k, f in enumerate(np.linspace(0.1, -0.14, 5)):
     _, z, rx, rt, rb = rx_at(f)
     root = H0 + V(0, -f, z + rt - 0.04)
-    L = 0.16 + 0.1 * (1 - abs(k - 3) / 3)
+    L = 0.16 + 0.1 * (1 - abs(k - 2) / 2)
     blade_geo(crest, S_STONE, tuple(root), V(0, 0.45 + 0.12 * k, 1), V(1, 0, 0), L, 0.11, t=0.08, bones=HB, bend=V(0, 0.05, -0.02))
-    if 1 <= k <= 5:
+    if False:  # (no side rows: Steve found them too hairy)
         for s in (1, -1):
             blade_geo(crest, S_STONE, tuple(root + V(s * rx * 0.5, 0, -0.03)), V(s * 0.6, 0.5 + 0.1 * k, 0.8), V(0, 1, 0), L * 0.7, 0.09, t=0.07, bones=HB, bend=V(0, 0.03, -0.02))
-for k, (y, z) in enumerate([(0.12, 1.3), (0.14, 1.2), (0.14, 1.1)]):  # (down the back of the neck)
+for k, (y, z) in enumerate([(0.12, 1.3), (0.14, 1.18)]):  # (down the back of the neck)
     blade_geo(crest, S_STONE, (0, y, z), V(0, 1, 0.6 - 0.2 * k), V(1, 0, 0), 0.2 - 0.03 * k, 0.12, t=0.08, bones=CB, bend=V(0, 0.03, -0.03))
 crest.build()
 

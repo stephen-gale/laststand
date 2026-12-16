@@ -133,6 +133,17 @@ for o in BODY:
             out += ((c + (p - c) * 0.75) - p) * g.weight
         v.co = o.matrix_world.inverted() @ out
     o.data.update()
+# The Barbarian's great mound of neck and upper back (his mantle's bulk) brought down and in, so the shoulders slope
+# from the neck as an athlete's do and the head isn't sunk in a hump (Steve 2026-12-16).
+body = BODY[0]
+mw, mi = body.matrix_world, body.matrix_world.inverted()
+Z0 = bones['chest'][0].z + 0.17
+for v in body.data.vertices:
+    p = mw @ v.co
+    if p.z <= Z0: continue
+    t = min(1.0, (p.z - Z0) / 0.2)
+    v.co = mi @ V(p.x * (1 - 0.15 * t), p.y * (1 - (0.35 if p.y > 0 else 0.2) * t), Z0 + (p.z - Z0) * 0.65)
+body.data.update()
 handslot_r = rig.matrix_world @ rig.data.bones['handslot.r'].matrix_local
 
 # The body's half-width and half-depth round a height (for fitting the armour round it).
@@ -235,14 +246,17 @@ CB = {'chest': 1.0}
 NECK = bones['head'][0]
 CH = bones['chest'][0]
 
-# Muscle: a great slab of trapezius from the neck out to the shoulders (the head sits down in it), and pecs.
+# Muscle (Steve 2026-12-16: the pecs and shoulders looked odd): trapezius sloping from the neck down to each shoulder
+# (not a hump the head sinks into), and two broad, flat pecs high on the chest, a groove between them, their outer
+# edges sweeping up into the armpits.
 mus = Part('Felguard_Muscle')
-ball(mus, S_SKIN, tuple(NECK + V(0, 0.05, -0.07)), (0.24, 0.13, 0.1), CB, rings=5, sides=12)
 cx, cy0, cy1 = extent(1.1, None, 0.06, BODY[:1])
 for s in (1, -1):
     side = 'l' if s > 0 else 'r'
-    ball(mus, S_SKIN, tuple(NECK + V(s * 0.19, 0.02, -0.12)), (0.12, 0.12, 0.1), {'chest': 0.6, f'upperarm.{side}': 0.4}, rings=5, sides=8)
-    ball(mus, S_SKIN, (s * 0.11, cy0 + 0.05, 1.1), (0.13, 0.07, 0.1), CB, rings=5, sides=10)
+    tube(mus, S_SKIN, [tuple(NECK + V(s * 0.05, 0.03, -0.02)), tuple(NECK + V(s * 0.13, 0.03, -0.07)), tuple(NECK + V(s * 0.21, 0.02, -0.12))],
+         [0.065, 0.06, 0.05], [CB, CB, {'chest': 0.6, f'upperarm.{side}': 0.4}], sides=8, squash=(1.0, 0.7))
+    ball(mus, S_SKIN, (s * 0.105, cy0 + 0.04, 1.13), (0.115, 0.05, 0.085), CB, rings=5, sides=10)
+    tube(mus, S_SKIN, [(s * 0.15, cy0 + 0.05, 1.1), (s * 0.21, cy0 + 0.09, 1.15), (s * 0.24, cy0 + 0.13, 1.17)], [0.06, 0.05, 0.035], CB, sides=7)
 mus.build(smooth=True)
 
 # The head: a small demon's skull sunk low between the shoulders, a loft from the back of the skull to the face.
@@ -304,27 +318,32 @@ def spikes(part, sw, pts_dirs, L, w, bones_):
         d = V(*d).normalized()
         tube(part, sw, [tuple(p), tuple(p + d * L * 0.5), tuple(p + d * L)], [w, w * 0.55, 0.0], bones_, sides=5)
 
-# Pauldrons: a huge one on the right shoulder (layered, gold-rimmed, three spikes), a smaller one on the left.
-for s, k in ((-1, 1.0), (1, 0.72)):
+# Pauldrons: a huge one on the right shoulder, a smaller one on the left: each a deep dome that wraps over the
+# shoulder and the top of the arm, a lower lame below it, gold bands round both, spikes out to the side and jagged
+# gold teeth hanging from the lame.
+def band_round(part, c, rx, ry, w, bones_, n=14):
+    pts = [tuple(c + V(math.cos(2 * math.pi * i / n) * rx, math.sin(2 * math.pi * i / n) * ry, 0)) for i in range(n + 1)]
+    tube(part, S_GOLD, pts, [w] * (n + 1), bones_, sides=5)
+for s, k in ((-1, 1.0), (1, 0.75)):
     side = 'l' if s > 0 else 'r'
     SHL = bones[f'upperarm.{side}'][0]
-    PB = {f'upperarm.{side}': 0.75, 'chest': 0.25}
-    PC = SHL + V(s * 0.1, 0.0, 0.11)
-    ball(arm, S_PLATE, tuple(PC), (0.24 * k, 0.24 * k, 0.13 * k), PB, rings=5, sides=12)
-    tube(arm, S_GOLD, [tuple(PC + V(0, 0, -0.03 * k)), tuple(PC + V(0, 0, -0.005 * k))], [0.245 * k, 0.245 * k], PB, sides=12)
-    ball(arm, S_PLATE, tuple(PC + V(s * 0.1 * k, 0, -0.1 * k)), (0.2 * k, 0.21 * k, 0.1 * k), PB, rings=4, sides=12)
-    tube(arm, S_GOLD, [tuple(PC + V(s * 0.1 * k, 0, -0.12 * k)), tuple(PC + V(s * 0.1 * k, 0, -0.1 * k))], [0.205 * k, 0.205 * k], PB, sides=12)
+    PB = {f'upperarm.{side}': 0.8, 'chest': 0.2}
+    PC = SHL + V(s * 0.08 * k, 0.0, 0.03)
+    ball(arm, S_PLATE, tuple(PC), (0.19 * k, 0.19 * k, 0.17 * k), PB, rings=6, sides=12)
+    band_round(arm, PC + V(0, 0, -0.03 * k), 0.185 * k, 0.185 * k, 0.018, PB)
+    LC = PC + V(s * 0.09 * k, 0, -0.1 * k)
+    ball(arm, S_PLATE, tuple(LC), (0.15 * k, 0.17 * k, 0.1 * k), PB, rings=5, sides=12)
+    band_round(arm, LC + V(0, 0, -0.04 * k), 0.14 * k, 0.16 * k, 0.016, PB)
     n_sp = 3 if k == 1.0 else 2
     for i in range(n_sp):
-        a = (i - (n_sp - 1) / 2) * 0.55
-        p0 = PC + V(s * 0.05 * k, math.sin(a) * 0.1 * k, 0.09 * k)
-        tube(arm, S_HORN, [tuple(p0), tuple(p0 + V(s * 0.12, math.sin(a) * 0.06, 0.12 * k)), tuple(p0 + V(s * 0.3, math.sin(a) * 0.1, 0.2 * k))],
-             [0.05 * k, 0.03 * k, 0.0], PB, sides=6)
-    # jagged gold teeth hanging from the rim, over the arm
+        a = (i - (n_sp - 1) / 2) * 0.6
+        p0 = PC + V(s * 0.08 * k, math.sin(a) * 0.1 * k, 0.1 * k)
+        tube(arm, S_HORN, [tuple(p0), tuple(p0 + V(s * 0.1, math.sin(a) * 0.05, 0.1 * k)), tuple(p0 + V(s * 0.26, math.sin(a) * 0.08, 0.16 * k))],
+             [0.045 * k, 0.028 * k, 0.0], PB, sides=6)
     for i in range(5):
-        a = math.pi * (0.15 + 0.7 * i / 4)
-        p0 = PC + V(s * (0.1 * k + math.sin(a) * 0.17 * k), math.cos(a) * 0.2 * k, -0.13 * k)
-        tube(arm, S_GOLD, [tuple(p0), tuple(p0 + V(s * 0.03, 0, -0.07 * k))], [0.03 * k, 0.0], PB, sides=4)
+        a = math.pi * (0.2 + 0.6 * i / 4)
+        p0 = LC + V(s * math.sin(a) * 0.12 * k, math.cos(a) * 0.16 * k, -0.07 * k)
+        tube(arm, S_GOLD, [tuple(p0), tuple(p0 + V(s * 0.02, 0, -0.06 * k))], [0.025 * k, 0.0], PB, sides=4)
 
 # Vambraces: red plate round each forearm, flared at the elbow with a spike back, a gold cuff at the wrist.
 for s in (1, -1):

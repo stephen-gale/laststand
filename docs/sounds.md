@@ -51,7 +51,15 @@ other) is `docs/sound-libraries.tsv`; this page is the curated part.
 
 Each mob wants up to four sounds: **notices you** (`campWoke`), **attacks** (`windup`), **hurt** (`hit`, a few at
 most), **dies** (`kill`); casters also need their spell (`shot` by kind: fireball, waterbolt, lightning, shadow, hex,
-moonfire, rock). Mobs share a voice family, pitched and layered to tell them apart. None have voices yet.
+moonfire, rock). Mobs share a voice family, pitched and layered to tell them apart.
+
+**In the game (2026-12-15):** `src/ui/voices.ts` maps every mob type to a family and pitch; `VOICES` in
+`scripts/build-sfx.py` gives each family's cues (`v_<family>_a` the camp turning on you, `_x` a blow winding up (about a
+third of them), `_d` dying). The camp's call is the nearest of it, once each time it turns on you (`campCalls` in
+view.ts); at most one voice every 0.45 s. No hurt sounds yet. Families from the fetched libraries: orc, troll, small,
+murloc, man, woman, undead, ghost, dog, worgen, cat, bear, boar, herd, raptor, trex, dragon, snake, bird, pterro, bat, bug,
+rock, air, water, fire, ooze, tree, saw (shredder chainsaw), mech, monster (anything unlisted). A new mob: add its type
+to `VOICE`. The table below is the wish list for richer families (most libraries fetched hold only a few files).
 
 | Family | Mobs (type ids) | Library (bundle) |
 |---|---|---|
@@ -71,7 +79,7 @@ moonfire, rock). Mobs share a voice family, pitched and layered to tell them apa
 | Birds and flyers | harpy, harpycaster, owl, vulture, roc, gryphon, hippogryph, pterrordax, faerie | Soundmind Predatory Birds (2019/6); Discover Oregon Ravens (2018/2); Jake Fielding Red Kite (2024/2); wings: Joshua Reinhardt Creature Footstep and Movement (2020/5) |
 | Bats | bat, nightwing | Bluezone Cave Creature (2020/2) pitched up; wings as birds |
 | Bugs, spiders, crabs | spider, spiderlurker, scorpid, silithid, silithidreaver, silithidwasp, crab | Red Libraries Mutant Insects (FLYING) (2020/9); Bluezone Crab Creature (2020/2); Animal Footsteps Arachnids / Insects / Crustaceans (2023/13); SoundHolder Beehive (2017/8) |
-| Elementals and golems | airelemental, waterelemental, rockelemental, earthcaller, rockcaller, golem, golemling, giant | DD Air / Water Magic (2020/3); Gregor Quendel Designed Fire and Rocks (2018/3); PMSFX Rocky Impacts (2020/5); Mattia Cellotto Rocks Momentum (2016/2); giant's steps: Colossal Impacts (2026/2) |
+| Elementals and golems | airelemental, waterelemental, rockelemental, earthcaller, rockcaller, golem, golemling, giant, bogbeast | DD Air / Water Magic (2020/3); Gregor Quendel Designed Fire and Rocks (2018/3); PMSFX Rocky Impacts (2020/5); Mattia Cellotto Rocks Momentum (2016/2); giant's steps: Colossal Impacts (2026/2) |
 | Oozes | ooze, tarooze | Articulated Bubbles (2020/1); BluezoneCorp Biohazard Organic Textures (2023/2); GAF Liquids Materials (2016/2) |
 | Trees | treant, treantcaster | Effectsworks Creaks, Squeaks & Squeals (2018/3); Gibson and Ansell Got Wood (2018/3); BluezoneCorp Forest Textures (2023/2) |
 | Machines | shredder, harvestgolem, harvestwatcher | Shredder: Mechanical Wave Lumberjack (2024/2), SoundHolder Chainsaw (2016/5); golems: BluezoneCorp Steampunk Mechanical Sounds (2023/2), Steampunk Machines (2024/1), Antique Mills (2017/8) |
