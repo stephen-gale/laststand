@@ -116,7 +116,7 @@ export interface State {
   buff: { kind: ShrineKind; kills: number } | null; // kills left before it wears off
   zapT: number; // Shrine of Storms: seconds to the next lightning strike
   /** Items lying on the ground (walk over one to pick it up), and those picked up this run. */
-  loot: { id: number; pos: Vec; item: Item; reward?: number }[]; found: Item[]; have: Partial<Record<ItemKind, number>>; // have: the best class (bracket) of each kind of your own gear you hold, for drops to fill in (loot.ts, haveOf); reward: a quest's, seconds till it comes to you by itself
+  loot: { id: number; pos: Vec; item: Item; reward?: number; full?: boolean }[]; found: Item[]; have: Partial<Record<ItemKind, number>>; // have: the best class (bracket) of each kind of your own gear you hold, for drops to fill in (loot.ts, haveOf); reward: a quest's, seconds till it comes to you by itself
   player: Player; enemies: Enemy[]; nextId: number;
   place: string | null; // where you are, named as you walk in: an area's kind, 'town', or `forest:N` (a stretch of forest)
 }
@@ -129,6 +129,7 @@ export interface Input {
   target?: number | null; // an enemy tapped this tick: it becomes your target and auto attack turns on at it
   talk?: number | null; // a quest giver spoken to (their index): take their quest, or hand it in
   pick?: number; // handing in: which of the quest's rewards you chose (its index)
+  bagFull?: boolean; // no room in your bag: a quest's reward is dropped at your feet, and items on the ground stay there
   hearth?: boolean; // the Hearthstone used this tick: back to the last flight master flown to, after its cast
   fly?: ZoneKind | null; // a zone picked from the flight master's list (standing by him): off you fly
   tame?: PetFamily | null; // a beast picked at the stable master (the Hunter, in the city): her pet from now on
@@ -137,6 +138,7 @@ export interface Input {
 
 export type GameEvent =
   | { type: 'swing'; step: number; hand: 'main' | 'off'; with: 'auto' | 'heroic' | 'cleave' }
+  | { type: 'bagFull' } // walked onto an item with no room for it in the bag (it stays on the ground)
   | { type: 'shoot' } // the Archer looses an arrow (Auto Shot)
   | { type: 'petBite'; target: number } // the Hunter's pet bites
   | { type: 'petHurt'; damage: number; by: number }
@@ -163,7 +165,7 @@ export type GameEvent =
   | { type: 'ability'; id: AbilityId } // an ability used (Heroic Strike and Cleave: queued)
   | { type: 'autoOn'; target: number } // auto attack started (or turned on someone new)
   | { type: 'thunderclap'; pos: Vec; radius: number }
-  | { type: 'questItem'; id: QuestId; pos: Vec; have: number; need: number } // one of a collect quest's items from a kill
+  | { type: 'questItem'; id: QuestId; pos: Vec; have: number; need: number } // one more for a quest's count from a kill: a collect quest's item, or a slay quest's kill
   | { type: 'questReady'; id: QuestId } // a quest's done: hand it in to its giver
   | { type: 'questDone'; id: QuestId; xp: number; giver: number; where?: ZoneKind } // a quest handed in (its XP, and its reward flies out)
   | { type: 'questAccept'; id: QuestId; giver: number } // a quest taken from a giver

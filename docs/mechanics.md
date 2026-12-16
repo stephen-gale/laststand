@@ -87,9 +87,9 @@ the band's bottom up to five above it.
   master. A **breadcrumb** stands at the top of the quest log ("Report to the [zone] · Fly there · +N XP"): landing there
   pays **0.35 × a quest's XP** (`CHAIN.crumb`) and a banner.
   **Rewards to choose** (WoW's): every quest offers **3 items** (`CHAIN.rewards`), rolled when it's offered and shown on its
-  card from the start (icons with the green ▲ or red ▼ against what's worn; tap one to see it), of your own class, each a
+  card from the start under "Possible rewards:", none picked (icons with the green ▲ or red ▼ against what's worn; tap one to see it, again to close it), of your own class, each a
   different kind of piece where it can be (pieces you're missing likelier, as drops), the first a blue 10% of the time.
-  Handing it in, **tap the one you want** (Complete Quest waits till you do); it's flung from the giver as before.
+  Handing it in ("Choose your reward:", none picked), **tap the one you want** (Complete Quest waits till you do); it goes straight into your bag.
   Below level 6 a quest asks half as many, rounded up. A zone is picked from those with at least three quests it has
   enough of the right mobs for (at least 0.9 × need ÷ chance across its camps, judged from a layout of it from the town's
   seed; cleared camps come back) or whose boss it is (bosses set aside, `off`, aren't offered); then its three quests, all
@@ -356,9 +356,9 @@ the band's bottom up to five above it.
   | The desert | The Sand Reaver | two thornhulks | quick: short wind-ups and lighter hits, coming often |
   | The snowfields | The Rime Fiend | two yetis | the toughest: a wide, crushing blow |
   | Moonwood | The Night Warden | two Nightwood Sentinels | the sentinels' captain, a sentinel grown huge: a long, sweeping glaive slash (3.2 m, a broad arc) |
-- **A quest handed in** gives its XP (by its level, as below) and the **reward you picked** of its three: flung from its giver,
-  landing out of your reach so you see it fall, its colour showing what it is (two-handed weapons only from level 10, when you can use them). Walk over it to pick it up, or it comes to you by itself 1.6 s after it lands, so
-  it's never left behind.
+- **A quest handed in** gives its XP (by its level, as below) and the **reward you picked** of its three, **straight into your
+  bag** (two-handed weapons only from level 10, when you can use them). With the bag full it drops at your feet instead, and
+  stays there (as any loot does while the bag's full: "Bag full" as you reach it) till you've made room and walk over it.
 - **The Hearthstone** (a round button bottom left, hidden only inside the walls it would bring you back to): a **5 s**
   cast, then you're back by **the last flight master you flew to** (`State.hearthSeed`): out in the wild, the quest
   zone's settlement, the same layout of that zone you left even if you've flown on since; if it was the city, by the
@@ -760,7 +760,10 @@ the band's bottom up to five above it.
   an empty slot; that slot wears a red dot too on the Character screen); leaving the Character screen clears them; tap
   it for the Character screen (the game waits).
 - **The quest log** (right side, under the mini map; pause and mute top left): each taken quest's name over how it's going ("Wolf pelts: 5/10",
-  "Goblins slain: 4/8", "Chieftain slain: 0/1"; "Complete" in green once done). Tap one for its card.
+  "Goblins slain: 4/8", "Chieftain slain: 0/1"; "Complete" in green once done). Tap one for its card. As a count goes up its
+  number pops: the old one swells to twice its size, glowing gold, turns to the new one at its biggest and shrinks back over a
+  second (the last one shows its full count popping before the line reads Complete). Every kill that counts (a slay quest's
+  as well as a collect quest's item) floats up in quest yellow from the mob ("Goblin ear 3/12", "Bat slain 5/12").
 - **The target frame** (on the right, mirrored: its portrait, then name and health under it, the health draining toward the right): what you've targeted, its portrait (live,
   framed on its head), its level coloured by how it compares with yours (?? for a skull), its name and its health (with
   numbers). A boss's and his escort's portrait has a gold, winged frame, as WoW's elites. Its debuffs (Rend, Sunder Armour, Poison Sting, Hunter's Mark) show as icons under its health, as over its health bar; his own frame has a row for his (none yet).
