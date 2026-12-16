@@ -14,7 +14,7 @@
 # and the variants' textures (gorilla-variant-a: Un'Goro's slate teal, gorilla-variant-b: Feralas's Groddoc rust).
 import bpy, bmesh, math, random, sys, os
 import numpy as np
-from mathutils import Vector, Matrix
+from mathutils import Vector, Matrix, Quaternion
 from mathutils.bvhtree import BVHTree
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
@@ -381,11 +381,17 @@ ko = kit.build()
 # ---- 4. The stoop: shoulders rolled well forward, the head lifted to look ahead; very long arms and huge hands; short
 # legs; baked into the rest pose so every clip plays on the gorilla's own build ----------------------------------------
 rig.data.pose_position = 'POSE'
+# (Steve, 2026-12-16: "almost round in shape", and if they can't run on all fours they must look as if they do: the
+# trunk pitched far forward so the back is a round hump, the head lifted to look ahead, the arms long enough that the
+# knuckles come down by the feet.)
+SPINE, CHEST, HEAD = float(os.environ.get('G_SPINE', 26)), float(os.environ.get('G_CHEST', 34)), float(os.environ.get('G_HEAD', -56))
+ARM = tuple(float(x) for x in os.environ.get('G_ARM', '1.25,1.5').split(','))
+LEG = tuple(float(x) for x in os.environ.get('G_LEG', '0.78,0.72').split(','))
 def bend(bone, deg):
     M = rig.data.bones[bone].matrix_local.to_3x3(); Rm = Matrix.Rotation(math.radians(deg), 3, 'X')
     rig.pose.bones[bone].rotation_quaternion = (M.inverted() @ Rm @ M).to_quaternion()
-bend('spine', 12); bend('chest', 18); bend('head', -26)
-STRETCH = {'upperarm': (1, 1.15, 1), 'lowerarm': (1, 1.32, 1), 'hand': (1.4, 1.4, 1.4), 'upperleg': (1, 0.84, 1), 'lowerleg': (1, 0.78, 1), 'foot': (1.15, 1.15, 1.15)}
+bend('spine', SPINE); bend('chest', CHEST); bend('head', HEAD)
+STRETCH = {'upperarm': (1, ARM[0], 1), 'lowerarm': (1, ARM[1], 1), 'hand': (1.4, 1.4, 1.4), 'upperleg': (1, LEG[0], 1), 'lowerleg': (1, LEG[1], 1), 'foot': (1.15, 1.15, 1.15)}
 for side in ('l', 'r'):
     for b_, sc in STRETCH.items():
         rig.data.bones[f'{b_}.{side}'].inherit_scale = 'FULL' if b_ in ('upperarm', 'upperleg') else 'NONE'
@@ -407,6 +413,46 @@ for side in ('l', 'r'):
     for b_ in STRETCH: rig.data.bones[f'{b_}.{side}'].inherit_scale = 'FULL'
 for pb in rig.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0); pb.scale = (1, 1, 1)
 lowest = min((o.matrix_world @ v.co).z for o in MESHES for v in o.data.vertices)
+
+# A knuckle-walk for the run (Steve, 2026-12-16): KayKit's Running_A pumps the arms up like a sprinter's, so its arm keys
+# are replaced: the arms hang to the ground as in the idle and swing fore and aft from the shoulder, each with the
+# opposite leg, the hands planted low, so the gorilla reads as running on all fours.
+def knuckle_run(name, amp=22.0, back=16.0):
+    act = bpy.data.actions[name]; cb = act.layers[0].strips[0].channelbags[0]
+    idle = bpy.data.actions['Unarmed_Idle'].layers[0].strips[0].channelbags[0]
+    def idle_q(bone):
+        fc = {f.array_index: f for f in idle.fcurves if f.data_path == f'pose.bones["{bone}"].rotation_quaternion'}
+        return Quaternion([fc[i].evaluate(10) for i in range(4)]) if fc else Quaternion()
+    L = int(act.frame_range[1])
+    # The leg's phase: where the left foot is furthest forward (-Y), read off the clip itself.
+    rig.animation_data_create(); rig.animation_data.action = act
+    if act.slots: rig.animation_data.action_slot = act.slots[0]
+    fwd = []
+    for f in range(L + 1):
+        scene.frame_set(f); fwd.append(-(rig.matrix_world @ rig.pose.bones['foot.l'].head).y)
+    fl = max(range(L + 1), key=lambda f: fwd[f])
+    rig.animation_data.action = None
+    for side, sgn in (('l', -1.0), ('r', 1.0)):   # the left arm swings back as the left foot comes forward
+        for bone in (f'upperarm.{side}', f'lowerarm.{side}', f'wrist.{side}', f'hand.{side}'):
+            q0 = idle_q(bone); M = rig.data.bones[bone].matrix_local.to_3x3()
+            fcs = {f.array_index: f for f in cb.fcurves if f.data_path == f'pose.bones["{bone}"].rotation_quaternion'}
+            for i in range(4):
+                if i not in fcs: fcs[i] = cb.fcurves.new(f'pose.bones["{bone}"].rotation_quaternion', index=i)
+                fcs[i].keyframe_points.clear()
+            for f in range(0, L + 1):
+                ph = math.cos(2 * math.pi * (f - fl) / L)
+                if bone.startswith('upperarm'):
+                    k = sgn * ph   # (+ swings the hanging arm back, - forward: reaching far forward, only a little behind)
+                    Rm = Matrix.Rotation(-math.radians(back * k if k > 0 else amp * k), 3, 'X')   # (+X lifts a hanging arm forward on this rig)
+                    q = (M.inverted() @ Rm @ M).to_quaternion() @ q0
+                elif bone.startswith('lowerarm'):   # the elbow gives a little as the hand comes forward to plant
+                    Rm = Matrix.Rotation(math.radians(-10 * max(0.0, -sgn * ph)), 3, 'X')
+                    q = (M.inverted() @ Rm @ M).to_quaternion() @ q0
+                else: q = q0
+                for i in range(4): fcs[i].keyframe_points.insert(f, q[i], options={'FAST'})
+            for i in range(4): fcs[i].update()
+    print('KNUCKLE RUN', name, 'frames', L, 'left foot forward at', fl)
+knuckle_run('Running_A')
 print('LOWEST point', round(lowest, 3))
 
 # ---- 5. Paint: masks baked in Cycles, the palettes laid on them in numpy ------------------------------------------
