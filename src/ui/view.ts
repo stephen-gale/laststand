@@ -124,7 +124,7 @@ export const SHRINE_COLOUR: Record<ShrineKind, number> = { power: 0xff4030, fren
  *  too. The skeletons hold weapons built into their models; the archer is given his crossbow. */
 export function enemyFigure(type: EnemyType): Figure {
   const fig = type === 'chieftain' ? makeFigure('brute', 3.6) : type === 'guard' ? makeFigure('brute', 2.8)
-    : type === 'lich' ? makeFigure('skelmage', 4.2) : type === 'wyrm' ? makeFigure('wyrm', 8.0) : type === 'hag' ? makeFigure('witch', 3.6) : type === 'thunderhoof' ? makeFigure('bull', 3.4) : type === 'witchdoctor' ? makeFigure('tribal', 3.6) : type === 'matriarch' ? makeFigure('harpycaster', 3.9) : type === 'tyrantking' ? makeFigure('trex', 6.2) : type === 'nightwarden' ? makeFigure('nightelf', 3.8) : isBoss(type) ? makeFigure(type as ModelKey, 3.6) : makeFigure(type as ModelKey);
+    : type === 'lich' ? makeFigure('skelmage', 4.2) : type === 'wyrm' ? makeFigure('wyrm', 8.0) : type === 'hag' ? makeFigure('witch', 3.6) : type === 'thunderhoof' ? makeFigure('bull', 3.4) : type === 'witchdoctor' ? makeFigure('tribal', 3.6) : type === 'matriarch' ? makeFigure('harpycaster', 3.9) : type === 'tyrantking' ? makeFigure('trex', 6.2) : type === 'nightwarden' ? makeFigure('nightelf', 3.8) : type === 'warlord' ? makeFigure('foresttroll', 3.8) : isBoss(type) ? makeFigure(type as ModelKey, 3.6) : makeFigure(type as ModelKey);
   if (type === 'raider') attach(fig, 'Fist.R', makeProp('axe'));
   if (type === 'archer') attach(fig, 'handslot.r', makeProp('crossbow'));
   return fig;
@@ -288,6 +288,8 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   tideseer: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.1 },
   kobold: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.15 },
   harpycaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  warlord: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.6 },
+  foresttrollhexer: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.95 },
   nightwarden: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.6 },
   matriarch: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.55 },
   drakonidcaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
@@ -1471,10 +1473,12 @@ export class View {
     plains: [0xb4c8b0, 54, 118, 1.5, 0xf0f4ff, 3.0, 0xfff0c8], // wide open, a bright sun and a soft haze
     jungle: [0x24382a, 42, 94, 1.5, 0xd0ecc0, 2.0, 0xf8f0c8], // a green, steamy shade
     cove: [0xa8d4e0, 54, 118, 1.6, 0xf0f8ff, 3.0, 0xfff2d8], // a bright tropical sun, a pale sea haze
+    hinterlands: [0xa8c4c0, 54, 118, 1.5, 0xeef6ff, 2.9, 0xfff2d4], // sunny open highlands, a cool blue-green hill haze
     moonwood: [0x2c3058, 44, 98, 1.8, 0xc8c4ff, 1.9, 0xd8e0ff], // night under a big moon: a blue-violet haze, silver moonlight
     canyons: [0xc89068, 54, 118, 1.45, 0xffe8d0, 3.0, 0xffd0a0], // a hot, low sun and a dusty red haze
     crater: [0x9aa874, 50, 110, 1.8, 0xf4f4d8, 3.0, 0xfff0c0], // a warm, steamy haze, yellow-green, a high hot sun
     plague: [0x9c9a58, 40, 92, 1.5, 0xe8e4c0, 2.2, 0xf4eca0], // daylight through a sickly yellow-green plague fog
+    barrens: [0xd2bc88, 54, 120, 1.5, 0xfff0d0, 3.1, 0xffe0a8], // the savanna: a high, hot sun through a pale golden haze
   };
   private lightKey = '';
   private caveMode(under: DungeonKind | null, depth: number) {
@@ -1680,7 +1684,7 @@ export class View {
     if (c.kind === 'swamp') { this.buildSwamp(c); return; }
     if (c.kind === 'desert') { this.buildDesert(c, torch); return; }
     if (c.kind === 'snow') { this.buildSnow(c, torch); return; }
-    if (c.kind === 'peaks' || c.kind === 'haunted' || c.kind === 'plains' || c.kind === 'jungle' || c.kind === 'cove' || c.kind === 'canyons' || c.kind === 'moonwood' || c.kind === 'crater' || c.kind === 'plague') { this.buildWild(c, torch); return; }
+    if (c.kind === 'peaks' || c.kind === 'haunted' || c.kind === 'plains' || c.kind === 'jungle' || c.kind === 'cove' || c.kind === 'canyons' || c.kind === 'moonwood' || c.kind === 'crater' || c.kind === 'plague' || c.kind === 'hinterlands' || c.kind === 'barrens') { this.buildWild(c, torch); return; }
     for (const t of c.torches) torch(t.x, t.z);
     // The settlement where you land (round the start): a soft glow over its yard and a torch inside each corner of its walls.
     { const d = pool(15, 0xffd8a8, 0.16); d.position.set(c.start.x, 0.05, c.start.z); this.caveBits.add(d); }

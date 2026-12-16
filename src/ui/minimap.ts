@@ -29,8 +29,10 @@ const AREA: Record<string, { open: string; shut: string }> = {
   cove: { open: '#e0cc94', shut: '#6a7a40' },
   moonwood: { open: '#4e6a66', shut: '#1c2438' },
   plague: { open: '#6a6448', shut: '#24221a' },
+  hinterlands: { open: '#7a9a58', shut: '#3a4634' },
   canyons: { open: '#c08a58', shut: '#6e321c' },
   crater: { open: '#7e8a44', shut: '#2a2014' },
+  barrens: { open: '#c8b070', shut: '#6e5a2a' },
 };
 
 /** The full map's fog: every place of the zone (explore.ts) and those not yet found this visit. */
