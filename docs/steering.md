@@ -1168,3 +1168,16 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
   PET_FAMILIES.voidwalker draws this model (height 2.0).
 - Census 19 wiki images (Voidwalker_Minion.jpg, Summoned_Voidwalker.jpg, Zar'shuul.jpg etc.); brief at models branch
   mobs/voidwalker/reference-brief.md. Extra: Outland's shadeplate voidwalker (smoky black, stone pauldrons).
+
+## Infernals (2026-12-15)
+- `scripts/blender/infernal.py <KayKit Adventurers> <out>` on `elemkit.py` (the stone elementals' kit): the Barbarian's rig,
+  arms widened and stretched, spine and chest bent forward and the head back, the legs scaled 1.45 from the hip and the
+  hips raised to the ground (pose, then `armature_apply`, so every clip plays hunched on longer legs). Every piece is a
+  rigid boulder on one bone (chipped facets); `rock(..., fel=[dirs], felk)` turns the vertices facing a joint into part
+  `FEL` with a 0..1 grade, so the stone's own cap glows (`infernal_glow`) and the paint greens the rock toward it.
+  Glowing knots (`CORE`) at the joints, a crack of fel beads ray-cast onto the chest in a Y, eye slits tilted angry, a
+  grin, a crown of flame tongues. ~10k tris, one 1024 atlas; spare coats `infernal-variant-a` (slate blue, the Sentry)
+  and `-b` (violet, the Warbringer) as textures on the models branch.
+- Type `infernal` (Shardfall Infernal), HEIGHT 3.2, `2H_Melee_Attack_Chop`, poise. Moonwood camps every tier (with
+  satyr hellcallers later), and the Fel Circle landmark prefers its camps. Move to Felwood when that zone exists.
+- Census 29 wiki images (project files infernal/census.png); brief at models branch mobs/infernal/reference-brief.md.
