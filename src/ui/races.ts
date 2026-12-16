@@ -7,7 +7,7 @@ export const RACE_NAMES: Record<RaceId, string> = { human: 'Human', dwarf: 'Dwar
 export const RACE_BLURB: Record<RaceId, string> = {
   human: 'Steady and stubborn, from the city.',
   dwarf: 'Short, broad and bearded, from the mountain halls.',
-  nightelf: 'Tall, violet-skinned and long-eared, from Ashenglade.',
+  nightelf: 'Tall, violet-skinned and long-eared, from Mistvale.',
   deathless: 'Risen dead, free of their masters: ashen skin, eyes aglow.',
   orc: 'Green-skinned, tusked and broad, born to the war-drum.',
   troll: 'Tall, blue-skinned and tusked, a crest of red hair, from the jungle isles.',
