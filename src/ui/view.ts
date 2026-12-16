@@ -23,7 +23,7 @@ import { attach, figureOf, flash, loop, makeFigure, makeProp, once, scrub, type 
 import { SwordTrail } from './trail';
 import type { RaceId } from './races';
 import { Folk, type GiverMark } from './folk';
-import { SEE, WorldView, propGroup } from './world';
+import { SEE, SIGHT, WorldView, propGroup } from './world';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const lerpAngle = (a: number, b: number, t: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
@@ -462,7 +462,7 @@ export class View {
     // slow on phones).
     const mist = 0x9cb8ac;
     this.scene.background = new THREE.Color(mist);
-    this.scene.fog = new THREE.Fog(mist, 48, 100);
+    this.scene.fog = new THREE.Fog(mist, 48 * SIGHT.k, 100 * SIGHT.k);
     this.hemi = new THREE.HemisphereLight(0xe8f0ff, 0x4a5638, 1.45);
     this.scene.add(this.hemi);
     const sun = new THREE.DirectionalLight(0xffe8c4, 2.9);
@@ -728,6 +728,15 @@ export class View {
   prepare(s: State) { return Promise.all([this.world.whenReady(s.player.pos.x, s.player.pos.z), this.folk.loaded]).then(() => {}); }
 
   /** A fresh room: drop the old enemies' models. */
+  /** How far you can see (1: the original view; Settings → View distance): the haze, the scenery built round you and
+   *  the camera's far plane all scale with it. */
+  setSight(k: number) {
+    SIGHT.k = k; this.lightKey = '';
+    this.camera.far = Math.max(140, 118 * k + 30); this.camera.updateProjectionMatrix();
+    const fog = this.scene.fog as THREE.Fog; fog.near = 48 * k; fog.far = 100 * k;
+    this.world.refresh();
+  }
+
   reset(s: State) {
     // Each run has its own map: rebuild the world when the seed changes.
     if (s.worldSeed !== this.worldSeed) {
@@ -1436,7 +1445,7 @@ export class View {
     const a = View.LIGHT.forest, b = View.LIGHT[under ?? 'forest'], mix = (i: number) => a[i] + (b[i] - a[i]) * t;
     const col = (i: number, out: THREE.Color) => out.setHex(a[i]).lerp(new THREE.Color(b[i]), t);
     const fog = this.scene.fog as THREE.Fog;
-    col(0, fog.color); col(0, this.scene.background as THREE.Color); fog.near = mix(1); fog.far = mix(2);
+    col(0, fog.color); col(0, this.scene.background as THREE.Color); fog.near = mix(1) * SIGHT.k; fog.far = mix(2) * SIGHT.k;
     this.hemi.intensity = mix(3); col(4, this.hemi.color); this.sun.intensity = mix(5); col(6, this.sun.color);
     if (this.lantern) this.lantern.visible = t > 0.4 && (under === 'cave' || under === 'crypt');
   }
