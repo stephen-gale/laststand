@@ -56,6 +56,12 @@ const guideOn = () => localStorage.getItem(GUIDE_KEY) === '1';
 const mapNorth = () => localStorage.getItem(MAP_KEY) === '1';
 const ZOOM_KEY = 'warrior-zoom', ZOOM = { min: 0.7, max: 1.6, step: 0.1 };
 const zoomLevel = () => { const z = Number(localStorage.getItem(ZOOM_KEY)); return z >= ZOOM.min && z <= ZOOM.max ? z : 1; };
+/** How far you can see (Settings → View distance): Normal (the original 100 m haze), Far (1.5×, the default) or
+ *  Farthest (2×); and the frame-rate counter (Settings → Frame rate), to see what the distance costs on a phone. */
+const SIGHT_KEY = 'warrior-sight', SIGHTS = [{ name: 'Normal', k: 1 }, { name: 'Far', k: 1.5 }, { name: 'Farthest', k: 2 }];
+const sightIndex = () => { const i = SIGHTS.findIndex(o => String(o.k) === localStorage.getItem(SIGHT_KEY)); return i < 0 ? 1 : i; };
+const FPS_KEY = 'warrior-fps', fpsEl = $('fps');
+const fpsOn = () => localStorage.getItem(FPS_KEY) === '1';
 /** The class being played (fixed for the page: switching characters reloads). */
 const CLS = loadProfile().cls;
 /** Its moves, and its big button's: Charge, the Archer's Concussive Shot or the Mage's Frostbolt (on the same big button). */
@@ -264,7 +270,7 @@ async function start() {
     const close = () => { learnEl.hidden = true; if (learnQueue.length) { learnOpen = false; paused = false; showLearned(); return; } learnOpen = false; paused = false; last = performance.now(); };
     learnEl.querySelector('.x')!.addEventListener('click', close); learnEl.querySelector('.ok')!.addEventListener('click', close);
   }
-  view.cameraMode = cameraMode(); view.zoom = 1 / zoomLevel();
+  view.cameraMode = cameraMode(); view.zoom = 1 / zoomLevel(); view.setSight(SIGHTS[sightIndex()].k); fpsEl.hidden = !fpsOn();
   /** The stick pushes relative to the camera: up the screen is the way it looks (north, top-down). The camera's way is
    *  taken when the push starts and kept till you let go, so as the camera swings round behind him a held push keeps
    *  him running straight, never chasing the camera round in circles. */
@@ -820,9 +826,11 @@ async function start() {
     .map(t => `<span>${ENEMY_NAMES[t]}</span><b>${by[t]!.toLocaleString('en-GB')}</b>`).join('');
   const settingsScreen = (from: 'home' | 'pause' = 'home') => {
     statsBtn.classList.add('hidden');
-    show(`<h1>Settings</h1><button id="sdiff" class="alt">${gameIcon('skull')}<span>Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</span></button><button id="scam" class="alt">${gameIcon('camera')}<span>Camera: ${cameraMode() === 'behind' ? 'Behind' : 'Top-down'}</span></button><button id="sguide" class="alt">${gameIcon('waypoint')}<span>Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</span></button><button id="smap" class="alt">${gameIcon('map')}<span>Mini map: ${mapNorth() ? 'North up' : 'Turns'}</span></button><div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div><button id="sgit" class="alt">${gameIcon('cloud')}<span>Cloud save</span></button><button id="scredits" class="alt">${gameIcon('credits')}<span>Credits</span></button><button id="back">Back</button><div class="build">${location.pathname.replace(/\/$/, '').split('/').pop() || 'farstead'} · ${new Date(__BUILT_AT__).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>`);
+    show(`<h1>Settings</h1><button id="sdiff" class="alt">${gameIcon('skull')}<span>Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</span></button><button id="scam" class="alt">${gameIcon('camera')}<span>Camera: ${cameraMode() === 'behind' ? 'Behind' : 'Top-down'}</span></button><button id="ssight" class="alt">${gameIcon('map')}<span>View distance: ${SIGHTS[sightIndex()].name}</span></button><button id="sfps" class="alt">${gameIcon('stats')}<span>Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</span></button><button id="sguide" class="alt">${gameIcon('waypoint')}<span>Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</span></button><button id="smap" class="alt">${gameIcon('map')}<span>Mini map: ${mapNorth() ? 'North up' : 'Turns'}</span></button><div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div><button id="sgit" class="alt">${gameIcon('cloud')}<span>Cloud save</span></button><button id="scredits" class="alt">${gameIcon('credits')}<span>Credits</span></button><button id="back">Back</button><div class="build">${location.pathname.replace(/\/$/, '').split('/').pop() || 'farstead'} · ${new Date(__BUILT_AT__).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>`);
     const zoomBy = (d: number) => { const z = Math.round(Math.min(ZOOM.max, Math.max(ZOOM.min, zoomLevel() + d)) * 10) / 10; localStorage.setItem(ZOOM_KEY, String(z)); view.zoom = 1 / z; settingsScreen(from); };
     $('zin').addEventListener('click', () => zoomBy(ZOOM.step)); $('zout').addEventListener('click', () => zoomBy(-ZOOM.step));
+    $('ssight').addEventListener('click', () => { const o = SIGHTS[(sightIndex() + 1) % SIGHTS.length]; localStorage.setItem(SIGHT_KEY, String(o.k)); view.setSight(o.k); settingsScreen(from); });
+    $('sfps').addEventListener('click', () => { localStorage.setItem(FPS_KEY, fpsOn() ? '0' : '1'); fpsEl.hidden = !fpsOn(); settingsScreen(from); });
     $('sguide').addEventListener('click', () => { localStorage.setItem(GUIDE_KEY, guideOn() ? '0' : '1'); settingsScreen(from); });
     $('smap').addEventListener('click', () => { localStorage.setItem(MAP_KEY, mapNorth() ? '0' : '1'); settingsScreen(from); });
     $('scam').addEventListener('click', () => { localStorage.setItem(CAMERA_KEY, cameraMode() === 'behind' ? 'top' : 'behind'); view.cameraMode = cameraMode(); settingsScreen(from); });
@@ -1068,7 +1076,11 @@ async function start() {
 
   let last = performance.now();
   let goal: ReturnType<typeof objective> = null, goalAt = 0, goalQuest = '';
+  // The frame-rate counter (Settings → Frame rate): frames a second over each half second, and the resolution the
+  // adaptive scaling has settled on (a slow phone drops resolution before it drops frames).
+  let fpsN = 0, fpsT = performance.now();
   const frame = (now: number) => {
+    if (fpsOn() && ++fpsN && now - fpsT >= 500) { fpsEl.textContent = `${Math.round(fpsN * 1000 / (now - fpsT))} fps · ${view.renderer.getPixelRatio().toFixed(2)}×`; fpsN = 0; fpsT = now; }
     const realDt = Math.min(0.05, (now - last) / 1000);
     last = now;
     let animDt = 0;

@@ -165,8 +165,8 @@ def tip_of(leg, side):
     return Q + (J0[FEET[leg][0 if side == 'L' else 1]] - Q) * s
 
 # ---- The atlas ----
-(S_BAND, S_BONE, S_HAIR, S_QUILL, S_BELLY, S_HEAD, S_FACE, S_CLAW, S_SKIN, S_SASH, S_LOCK) = \
-    (0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (0, 7), (1, 0), (1, 1), (1, 2)
+(S_BAND, S_BONE, S_HAIR, S_QUILL, S_BELLY, S_HEAD, S_FACE, S_CLAW, S_SKIN, S_SASH, S_LOCK, S_FANG) = \
+    (0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (0, 7), (1, 0), (1, 1), (1, 2), (1, 3)
 
 def fiend(band, band_lt, bone, bone_dk, hair, belly, skin, sash, eye):
     return dict(band=band, band_lt=band_lt, bone=bone, bone_dk=bone_dk, hair=hair, belly=belly, skin=skin, sash=sash, eye=eye)
@@ -216,11 +216,15 @@ def paint_all(P):
     paint(S_BELLY, belly)
     def head(u, v):  # (the skull: bone white over the top, a violet stripe down the brow, shaded under)
         t = top(u)
-        col = mix(P['bone_dk'], P['bone'], ss(0.1, 0.6, t))
-        col = mix(col, P['band'], ss(0.06, 0.02, np.abs(u - 0.5)) * ss(0.15, 0.35, v) * 0.85)
+        col = mix(P['bone_dk'] * 0.5 + P['bone'] * 0.5, P['bone'], ss(0.0, 0.5, t))
+        col = mix(col, P['band'], ss(0.05, 0.02, np.abs(u - 0.5)) * ss(0.15, 0.3, v) * ss(0.75, 0.6, v) * 0.8)
         return col * blotch(amt=0.04)
     paint(S_HEAD, head)
-    paint(S_FACE, lambda u, v: mix(P['hair'] * 0.6, P['band'] * 0.45, ss(0.0, 1.0, v)) * blotch(amt=0.05))
+    def eye(u, v):  # (the eye domes: glossy black-violet, a painted highlight up and to one side, a dark rim)
+        d = np.sqrt((u - 0.5) ** 2 + (v - 0.5) ** 2)
+        col = mix(P['band'] * 0.35, P['hair'] * 0.25, ss(0.15, 0.42, d))
+        return mix(col, rgb(235, 245, 230), ss(0.09, 0.03, np.sqrt((u - 0.4) ** 2 + (v - 0.66) ** 2)) * 0.8)
+    paint(S_FACE, eye)
     paint(S_CLAW, lambda u, v: mix(P['bone'], P['bone_dk'] * 0.45, ss(0.35, 1.0, v)) + 0.08 * ss(0.15, 0.0, np.abs(u - 0.5)) * (1 - v))
     def skin(u, v):  # (the gaunt torso's skin: mauve, shaded under, a sheen over the top)
         t = top(u)
@@ -236,6 +240,11 @@ def paint_all(P):
         col = mix(P['hair'] * 0.7, P['hair'] * 1.6 + P['band'] * 0.35, ss(0.15, 1.0, v))
         return col * (0.85 + 0.25 * streak) * blotch(amt=0.05)
     paint(S_LOCK, lock)
+    def fang(u, v):  # (the hanging mandibles: the bands' colour, furred in soft streaks down their length, pale tips)
+        streak = 0.5 + 0.5 * np.cos(u * 2 * math.pi * 4 + v * 3)
+        col = mix(P['band'] * 0.6, P['band_lt'], ss(0.4, 1.0, streak) * 0.45) * (0.8 + 0.2 * ss(0.0, 0.5, top(u)))
+        return mix(col, P['bone'] * 0.9, ss(0.82, 0.97, v)) * blotch(amt=0.05)
+    paint(S_FANG, fang)
 
 for vname in ('variant-a', 'variant-b'):
     paint_all(PALETTES[vname]); K.save_png(f'{KEY}_{vname}', f'{OUT}/{KEY}-{vname}_texture.png')
@@ -308,18 +317,32 @@ for sx in (-1, 1):
 NECK0, NECK1 = TP[4], V(0, -0.94, CZ + 2.2)
 tube(body, S_SKIN, [NECK0, NECK0.lerp(NECK1, 0.5) + V(0, 0, 0.02), NECK1, NECK1 + V(0, -0.1, 0.24)], [0.21, 0.16, 0.15, 0.14], BODY, sides=8)  # (on up into the skull)
 hd = Part(f'{KEY}_head')
-# The skull: one long pale form, domed over the back, drooping forward to a blunt muzzle.
-SK = [(-0.84, 2.36), (-0.92, 2.44), (-1.04, 2.46), (-1.17, 2.4), (-1.28, 2.27), (-1.35, 2.14), (-1.38, 2.06)]
-sweep(hd, S_HEAD, [V(0, y, CZ + z) for y, z in SK], [0.0, 0.21, 0.25, 0.23, 0.18, 0.12, 0.0], [0.0, 0.15, 0.17, 0.14, 0.1, 0.06, 0.0],
-      [0.0, 0.15, 0.17, 0.16, 0.13, 0.08, 0.0], HEAD, sides=12)
+# (Steve 2026-12-16: "improve the head and face design, check census": the census faces share a broad pale hood with a
+# flat face, a cluster of big dark spider's eyes glowing green, a gem on the brow, and two long furred mandibles
+# hanging down over the chest like a moustache.)
+# The hood: a broad pale dome over the back of the head, ending in a flat face.
+SK = [(-0.8, 2.3), (-0.86, 2.42), (-0.98, 2.47), (-1.1, 2.45), (-1.2, 2.36), (-1.26, 2.28), (-1.28, 2.27), (-1.285, 2.27)]
+sweep(hd, S_HEAD, [V(0, y, CZ + z) for y, z in SK], [0.0, 0.22, 0.29, 0.31, 0.3, 0.27, 0.24, 0.0], [0.0, 0.14, 0.18, 0.18, 0.16, 0.13, 0.11, 0.0],
+      [0.0, 0.14, 0.2, 0.24, 0.26, 0.25, 0.22, 0.0], HEAD, sides=12)
+# The eyes: three pairs of dark glossy domes across the face (the biggest high in the middle), each with a green glow.
 for sx in (-1, 1):
-    # Deep dark eye sockets on the front of the skull, a green eye glowing in each.
-    ball(hd, S_FACE, V(sx * 0.1, -1.28, CZ + 2.3), (0.1, 0.08, 0.08), HEAD)
-    ball(eyes, S_FACE, V(sx * 0.11, -1.33, CZ + 2.31), (0.06, 0.045, 0.05), HEAD)
-    # Mandibles: hooked, down and in from under the muzzle.
-    r0 = V(sx * 0.1, -1.3, CZ + 2.06)
-    tube(hd, S_CLAW, [r0, r0 + V(sx * 0.05, -0.06, -0.1), r0 + V(sx * 0.02, -0.1, -0.22), r0 + V(-sx * 0.06, -0.08, -0.3)],
-         [0.055, 0.05, 0.035, 0], HEAD, sides=7)
+    for ex, ey, ez, er in ((0.085, -1.275, 2.32, 0.105), (0.2, -1.215, 2.27, 0.08), (0.07, -1.28, 2.19, 0.06)):
+        ball(hd, S_FACE, V(sx * ex, ey, CZ + ez), (er, er * 0.7, er), HEAD, rings=5, sides=8)
+        ball(eyes, S_FACE, V(sx * ex, ey - er * 0.5, CZ + ez + er * 0.05), (er * 0.32, er * 0.22, er * 0.32), HEAD)
+ball(eyes, S_FACE, V(0, -1.25, CZ + 2.46), (0.045, 0.035, 0.045), HEAD)  # (the gem on the brow)
+# A brow ridge over the eyes, and the hood's sides flaring down and out past the cheeks (the census heads' wide,
+# six-sided outline from the front).
+tube(hd, S_HEAD, [V(-0.27, -1.2, CZ + 2.36), V(-0.12, -1.29, CZ + 2.42), V(0, -1.3, CZ + 2.43), V(0.12, -1.29, CZ + 2.42), V(0.27, -1.2, CZ + 2.36)],
+     [0.03, 0.045, 0.05, 0.045, 0.03], HEAD, sides=8)
+for sx in (-1, 1):
+    leaf(hd, S_HEAD, V(sx * 0.17, -1.04, CZ + 2.38), V(sx * 0.46, -1.08, CZ + 2.08), 0.24, 0.06, HEAD, V(0, -1, 0),
+         profile=(0.8, 1.0, 1.0, 0.85, 0.55, 0.15), bulge=0.04, sides=6)
+# The mandibles: two long, broad, furred chelicerae from under the face, hanging down over the chest and curling in.
+for sx in (-1, 1):
+    r0 = V(sx * 0.14, -1.22, CZ + 2.14)  # (rooted well inside the face's lower edge)
+    pts = [r0, r0 + V(sx * 0.02, -0.06, -0.14), r0 + V(sx * 0.01, -0.08, -0.3), r0 + V(-sx * 0.01, -0.06, -0.46), r0 + V(-sx * 0.03, -0.01, -0.58)]
+    sweep(hd, S_FANG, pts, [0.09, 0.1, 0.09, 0.065, 0.0], [0.055, 0.06, 0.055, 0.04, 0.0], [0.055, 0.06, 0.055, 0.04, 0.0], HEAD,
+          up=V(0, -1, 0), sides=8)
 # The mane (as the reference's): a crest of dark locks from the crown sweeping back and down the back of the neck.
 mane = Part(f'{KEY}_mane')
 for k in range(7):

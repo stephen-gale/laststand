@@ -457,12 +457,13 @@ COATS = {
                 claw=rgb(150, 140, 100), claw_t=rgb(230, 222, 190), petal=rgb(255, 236, 160), core=rgb(250, 150, 60),
                 leaf=rgb(110, 200, 50), leaf_t=rgb(220, 250, 120), eye=rgb(255, 230, 150)),
     # The moss flayer (FORM=flayer; Feralas's Warpwood moss flayers, and most of Classic's bog beasts): a dark, mossy
-    # green-brown hide, a deep green mane, crimson bark plating, yellow flowers.
-    'moss': dict(tar=rgb(42, 54, 30), sheen=rgb(116, 140, 80), dark=rgb(12, 16, 8), cord=rgb(70, 46, 30),
-                 moss=rgb(24, 88, 50), moss_l=rgb(78, 168, 92), moss_d=rgb(6, 38, 22), face=rgb(40, 88, 58),
-                 claw=rgb(150, 136, 110), claw_t=rgb(236, 226, 196), petal=rgb(255, 220, 90), core=rgb(250, 140, 50),
-                 leaf=rgb(70, 190, 70), leaf_t=rgb(200, 250, 120), eye=rgb(240, 255, 170),
-                 bark=rgb(150, 34, 30), bark_l=rgb(232, 96, 70), bark_d=rgb(54, 10, 10)),
+    # green-brown hide, a deep green mane, crimson bark plating, yellow flowers. Darker (Steve, 2026-12-16: "the darker
+    # color style", as the Warpwood moss flayer's own near-black hide and shadowed mane).
+    'moss': dict(tar=rgb(24, 30, 18), sheen=rgb(70, 86, 52), dark=rgb(6, 8, 4), cord=rgb(46, 30, 20),
+                 moss=rgb(18, 52, 30), moss_l=rgb(52, 104, 58), moss_d=rgb(4, 20, 12), face=rgb(28, 58, 38),
+                 claw=rgb(130, 118, 96), claw_t=rgb(220, 210, 182), petal=rgb(230, 196, 80), core=rgb(230, 120, 40),
+                 leaf=rgb(50, 130, 50), leaf_t=rgb(140, 200, 90), eye=rgb(240, 255, 170),
+                 bark=rgb(112, 22, 20), bark_l=rgb(186, 62, 46), bark_d=rgb(36, 6, 6)),
 }
 
 
