@@ -33,6 +33,11 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
   checks it's still installable.
 - Every wild zone, and any new one, needs **at least 3 landmarks** (Steve): set pieces in `ZONE_MARKS` (`src/engine/landmarks.ts`,
   models by `scripts/blender/lm_*.py`); `src/engine/landmarks.test.ts` fails if a zone has fewer or they don't fit.
+- Every wild zone, and any new one, has **one fixed name** (Steve), the same every visit, and so does its settlement
+  (`BIOME_LABEL` and `SETTLEMENT_NAME` in `src/engine/names.ts`, table in `docs/mechanics.md`): a genuine name in WoW's
+  style that keeps the mood of the WoW zone it's closest to (Silverpine: Duskpine Forest; the Barrens: The Sunparched
+  Wilds), the settlement likewise after that zone's best-known town. Never the WoW name itself, and never a near-miss
+  spelling of it (Steve turned down "Silverfir" and "Elderwyn" as parodies).
 - Sounds: what the game and each mob family need and which free library has them: `docs/sounds.md` (every Sonniss
   #GameAudioGDC library: `docs/sound-libraries.tsv`). Licensed sources live only in the private repo
   `stephen-gale/questfall-sound-src`, never in this public repo. A new mob gets its voice family there.

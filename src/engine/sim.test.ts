@@ -325,11 +325,11 @@ describe('the world', () => {
   it('arriving in the forest names its settlement, with the zone under it, and walking out of the gate the zone', () => {
     const z = zone(7), s = newGame(1, 7); s.enemies = []; s.camps.forEach(c => { c.status = 'cleared'; c.timer = 1e9; });
     const r = run(s, 2), e = r.events.find(x => x.type === 'cave');
-    expect(e).toMatchObject({ name: 'Goldshire', label: 'Elwynn Forest' });
+    expect(e).toMatchObject({ name: 'Lionsford', label: 'Brightwood Forest' });
     r.s.player.pos = { ...z.town!.start };
     const g = z.town!.gates[0], out = run(r.s, secs(4), { move: SIDE_OUT[g.side] }).events.find(x => x.type === 'cave');
     if (out?.type !== 'cave') throw new Error('no name on the way out');
-    expect(out.name).toBe('Elwynn Forest'); expect(out.label).toBe('');
+    expect(out.name).toBe('Brightwood Forest'); expect(out.label).toBe('');
   });
 
   it('every wild zone has a small walled settlement where you land: the flight master inside, its gate open (you can walk out), three quest givers', () => {

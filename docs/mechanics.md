@@ -95,7 +95,7 @@ the band's bottom up to five above it.
   each draw is weighted, never a round: a zone or quest not among them weighs 1, one `rank` places back
   1 − (1 − floor) × 0.6^rank (floor 0.15 for zones, 0.1 for quests), so the last zone flown to is about a seventh as
   likely, the one before about half, and so on. A new character, never flown anywhere, gets its first three in
-  Gloomwood, near at hand. A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · The Barrens"):
+  Gloomwood, near at hand. A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · The Sunparched Wilds"):
   **only kills in that zone count** for it. Out of the quest zone, the maps and the arrow lead to the flight master. A
   boss quest is a quest like any other (every zone has its boss's lair):
 
@@ -400,22 +400,23 @@ the band's bottom up to five above it.
   about comes with you; whatever was fighting you, and a boss, stay behind. Each zone's shrines are fresh each visit.
 - **The Hearthstone** brings you back to the last flight master flown to (the zone changes if you've flown on since).
 - **Place names** (`src/engine/names.ts`), the same every visit (Steve: no made-up names drawn afresh): each wild zone
-  goes by the WoW zone it is closest to, and its settlement by that zone's best-known town:
+  has a name in WoW's style with the mood of the WoW zone it is closest to (familiar, but genuine alternatives,
+  not parodies: Steve), and its settlement one in the spirit of that zone's best-known town:
 
   | Zone (code) | Name | Settlement |
   |---|---|---|
-  | forest | Elwynn Forest | Goldshire |
-  | cave | Uldaman | Hammertoe's Digsite |
-  | swamp | Swamp of Sorrows | Stonard |
-  | desert | Tanaris | Gadgetzan |
-  | snow | Dun Morogh | Kharanos |
-  | peaks | Burning Steppes | Morgan's Vigil |
-  | haunted | Silverpine Forest | The Sepulcher |
-  | plains | The Barrens | The Crossroads |
-  | jungle | Stranglethorn Vale | Booty Bay |
-  | cove | Azshara | Talrendis Point |
-  | canyons | Thousand Needles | Freewind Post |
-  | moonwood | Ashenvale | Astranaar |
+  | forest | Brightwood Forest | Lionsford |
+  | cave | Ironvault Deeps | Stonebeard Dig |
+  | swamp | The Weeping Fen | Blackfen Hold |
+  | desert | The Sunscorch Expanse | Rustwater |
+  | snow | Dun Khaldar | Brewhold |
+  | peaks | The Ashen Steppes | Emberwatch |
+  | haunted | Duskpine Forest | The Ossuary |
+  | plains | The Sunparched Wilds | Southwind Crossing |
+  | jungle | Thornmaw Jungle | Smuggler's Hook |
+  | cove | The Sorrowtide Coast | Moonspray Point |
+  | canyons | The Skyspire Canyons | Windcrest Post |
+  | moonwood | Mistvale | Elunara |
 
   Only the city has a name of its own (one of 24, kept from run to run). Landing in a wild zone brings up its
   settlement's name with the zone's under it, and walking out of the gate the zone's name alone (every stretch of the
