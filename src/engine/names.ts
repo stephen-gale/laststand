@@ -1,7 +1,7 @@
 // Place names: every run's places are named afresh (each area, each separate stretch of forest, and the town, whose
 // names live in town.ts), drawn from these lists without repeats in a run. Our own names throughout.
 
-export const PLACE_NAMES: Record<'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood', string[]> = {
+export const PLACE_NAMES: Record<'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'plague', string[]> = {
   forest: ['Gloomwood', 'Thornwood', 'Briarholt', 'Mossvale', 'Ravenholt', 'Fernhollow', 'Ashgrove', 'Blackthorn', 'Whisperwood', 'Oldbark',
     'Hazelwick', 'Bramblewood', 'Wychwood', 'Greenmantle', 'Hollowoak', 'Shadebrook', 'Owlsreach', 'Elmshade', 'Rookwood', 'Tanglewild'],
   cave: ['The Hollows', 'Deepmaw', 'Gloamdeep', 'Stonegullet', 'The Burrows', 'Echoing Delve', 'Blackvein', 'Drip Hollow', 'Grimdelve',
@@ -27,12 +27,13 @@ export const PLACE_NAMES: Record<'forest' | 'cave' | 'crypt' | 'swamp' | 'desert
   moonwood: ['Moonshade Glade', 'The Silverleaf', 'Starfall Hollow', 'Nightsong Woods', 'Elune\'s Rest', 'Shadowthicket',
     'The Whispering Boughs', 'Moonbrook Vale', 'Duskwillow Dell', 'The Old Watch', 'Lunarglen', 'Starbreeze Wood'],
   canyons: ['The Scorchveld', 'Redmesa Canyons', 'Thornreach Flats', 'Dustwind Gulch', 'Highcrag Pass', 'Kestrel Bluffs',
-    'The Ochre Wastes', 'Sunbleached Steppe', 'The Windscar', 'Rattlethorn Plain', 'Shrieking Crags', 'Talonridge'],
+    'The Ochre Wastes', 'Sunbleached Steppe', 'The Windscar', 'Rattlethorn Plain', 'Shrieking Crags', 'Talonridge'],  plague: ['The Blighted Reach', 'Rotfield', 'The Ashen Orchards', 'Corpsemoor', 'Gravenhollow Fields', 'The Sickened Vale',
+    'Darrowmoor', 'Plaguewood', 'The Withering', 'Thornpall Fields', 'Blightwater Downs', 'The Pallid Marches'],
 };
 
 /** What kind of place each is, shown under its name. */
-export const BIOME_LABEL: Record<'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'town' | 'settlement', string> = {
-  forest: 'Forest', cave: 'Cave', crypt: 'Graveyard', swamp: 'Swamp', desert: 'Desert', snow: 'Snowfields', peaks: 'Dragon Peaks', haunted: 'Haunted Woods', plains: 'Wild Plains', jungle: 'Jungle', cove: 'Pirate Cove', canyons: 'Red Canyons', moonwood: 'Moonwood', town: 'City', settlement: 'Settlement',
+export const BIOME_LABEL: Record<'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'plague' | 'town' | 'settlement', string> = {
+  forest: 'Forest', cave: 'Cave', crypt: 'Graveyard', swamp: 'Swamp', desert: 'Desert', snow: 'Snowfields', peaks: 'Dragon Peaks', haunted: 'Haunted Woods', plains: 'Wild Plains', jungle: 'Jungle', cove: 'Pirate Cove', canyons: 'Red Canyons', moonwood: 'Moonwood', plague: 'Plaguelands', town: 'City', settlement: 'Settlement',
 };
 
 /** A namer for one run: each call gives the next name of that kind, in a shuffled order, never the same twice. */

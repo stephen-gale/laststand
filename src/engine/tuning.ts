@@ -773,12 +773,12 @@ export const ENEMY_NAMES: Record<EnemyType, string> = {
 
 /** Where you stand when a boss quest's last kill falls decides who rises: each kind of ground has its own boss, and two
  *  of its toughest as his escort (the forest's Chieftain his old guards). */
-export type Ground = 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood';
+export type Ground = 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'plague';
 export const BOSSES: Record<Ground, { boss: EnemyType; escort: EnemyType }> = {
   forest: { boss: 'chieftain', escort: 'guard' }, cave: { boss: 'sporeking', escort: 'spider' }, crypt: { boss: 'lich', escort: 'brute' },
   swamp: { boss: 'bogtyrant', escort: 'murloc' }, desert: { boss: 'sandreaver', escort: 'sandtroll' }, snow: { boss: 'rimefiend', escort: 'bear' },
   peaks: { boss: 'wyrm', escort: 'drake' }, haunted: { boss: 'hag', escort: 'zombie' }, plains: { boss: 'thunderhoof', escort: 'centaur' }, jungle: { boss: 'witchdoctor', escort: 'troll' },
-  cove: { boss: 'redgale', escort: 'naga' }, canyons: { boss: 'matriarch', escort: 'harpy' }, moonwood: { boss: 'nightwarden', escort: 'nightelf' },
+  cove: { boss: 'redgale', escort: 'naga' }, canyons: { boss: 'matriarch', escort: 'harpy' }, moonwood: { boss: 'nightwarden', escort: 'nightelf' }, plague: { boss: 'lich', escort: 'ghoul' },
 };
 export const isBoss = (t: EnemyType) => Object.values(BOSSES).some(b => b.boss === t);
 

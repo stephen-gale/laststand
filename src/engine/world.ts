@@ -84,12 +84,12 @@ export interface Zone {
  *  plains and the jungle): each fills a 2 × 2 block of chunks, walled in, with two
  *  mouths on its edges where it meets the forest (`entrance` the one nearer the start). A trail leaves the forest's
  *  paths for each mouth, and a passage carries on from it to the rooms inside, joined by tunnels. */
-export type DungeonKind = 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood';
+export type DungeonKind = 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'plague';
 /** The zones: the forest (Gloomwood, with the town) and each biome, in the order the flight master lists them. */
 export type WildKind = 'forest' | DungeonKind;
 export type ZoneKind = WildKind | 'town';
 /** The zones out in the wild (the town's flight master lists these). */
-const SEED_ORDER: WildKind[] = ['forest', 'plains', 'cave', 'swamp', 'crypt', 'desert', 'haunted', 'jungle', 'snow', 'peaks', 'cove', 'canyons', 'moonwood'];
+const SEED_ORDER: WildKind[] = ['forest', 'plains', 'cave', 'swamp', 'crypt', 'desert', 'haunted', 'jungle', 'snow', 'peaks', 'cove', 'canyons', 'moonwood', 'plague'];
 /** The zones you can fly to. (The crypt, a graveyard last, is folded into the haunted woods (Steve, 2026-12-14): its
  *  dead live there and its graveyard is one of their landmarks. It keeps its place in SEED_ORDER so every other zone's,
  *  and your city's, seed stays put.) */
@@ -257,17 +257,27 @@ const PEAKS_TIERS: EnemyType[][][] = [
   [['drake', 'whelp', 'whelp', 'whelp'], ['golem', 'golemling', 'golemling'], ['drakonid', 'drakonid', 'drakonidcaster', 'whelp'], ['ironguard', 'ironguard', 'ironguard', 'firebinder'], ['golem', 'ironguard', 'firebinder']],
   [['drake', 'drake', 'whelp', 'whelp'], ['golem', 'golemling', 'golemling'], ['drake', 'drakonid', 'drakonid', 'drakonidcaster'], ['drakonid', 'drakonid', 'drakonidcaster', 'drakonidcaster'], ['ironguard', 'ironguard', 'firebinder', 'firebinder'], ['golem', 'ironguard', 'ironguard', 'firebinder']],
 ];
-// The haunted woods: ghosts and wraiths among the dead trees, hedge witches, zombies risen from the graves, skeleton
-// bands and ghoul packs (the graveyard's dead, folded in here with it, Steve, 2026-12-14), and the deathless (the free
-// risen dead: wardens with cleavers, deathstalkers with daggers, a plaguebrewer or two among the later ones).
+// The haunted woods (Duskwood and Silverpine since the Plaguelands took the Scourge, Steve 2026-12-15): ghosts and wraiths
+// among the dead trees, hedge witches, skeleton bands (Raven Hill's, shared with the Plaguelands) and the deathless (the
+// free risen dead: wardens with cleavers, deathstalkers with daggers, a plaguebrewer or two among the later ones).
 // Worg packs and Grimhowl worgen bands (rippers, a nightcaller or two among the later ones) in every tier, as Silverpine's and Duskwood's.
-// And a Mournveil choir of banshees in every tier, as Tirisfal's and the Plaguelands'. And (2026-12-15) a Blightsworn
-// Necromancer among the dead he raised, one camp a tier (two necromancers in the later ones), until the Plaguelands come.
+// (Its zombies, ghouls and banshees went to the Plaguelands with the Scourge.)
 const HAUNTED_TIERS: EnemyType[][][] = [
-  [['zombie', 'zombie', 'zombie'], ['minion', 'minion', 'minion'], ['ghoul', 'ghoul', 'ghoul'], ['archer', 'archer', 'minion'], ['gravewarden', 'gravewarden', 'deathstalker'], ['worg', 'worg'], ['worgen', 'worgen'], ['banshee', 'banshee'], ['necromancer', 'minion', 'minion']],
-  [['zombie', 'zombie', 'zombie', 'zombie'], ['minion', 'minion', 'archer', 'skelmage'], ['ghoul', 'ghoul', 'ghoul', 'ghoul'], ['brute', 'archer', 'archer'], ['gravewarden', 'deathstalker', 'plaguebrewer'], ['worg', 'worg', 'worg'], ['worgen', 'worgen', 'worgencaster'], ['zombie', 'zombie', 'zombie', 'ghoul'], ['banshee', 'banshee', 'banshee'], ['necromancer', 'zombie', 'zombie', 'minion']],
-  [['zombie', 'zombie', 'zombie', 'zombie', 'zombie'], ['brute', 'minion', 'minion', 'archer'], ['archer', 'archer', 'skelmage', 'minion'], ['ghoul', 'ghoul', 'ghoul', 'ghoul', 'ghoul'], ['gravewarden', 'gravewarden', 'gravewarden', 'plaguebrewer'], ['gravewarden', 'gravewarden', 'deathstalker', 'deathstalker', 'plaguebrewer'], ['worg', 'worg', 'worgen'], ['worgen', 'worgen', 'worgen', 'worgencaster'], ['banshee', 'banshee', 'banshee', 'banshee'], ['necromancer', 'necromancer', 'minion', 'minion', 'archer']],
-  [['zombie', 'zombie', 'zombie', 'zombie', 'zombie'], ['brute', 'brute', 'skelmage'], ['skelmage', 'skelmage', 'archer', 'archer', 'brute'], ['brute', 'ghoul', 'ghoul', 'ghoul', 'ghoul'], ['gravewarden', 'gravewarden', 'deathstalker', 'deathstalker', 'plaguebrewer', 'plaguebrewer'], ['worg', 'worg', 'worg', 'worg'], ['worgen', 'worgen', 'worgencaster', 'worgencaster', 'worg'], ['banshee', 'banshee', 'banshee', 'banshee'], ['necromancer', 'necromancer', 'brute', 'zombie', 'zombie']],
+  [['minion', 'minion', 'minion'], ['archer', 'archer', 'minion'], ['gravewarden', 'gravewarden', 'deathstalker'], ['gravewarden', 'deathstalker'], ['worg', 'worg'], ['worg', 'worg', 'worg'], ['worgen', 'worgen']],
+  [['minion', 'minion', 'archer', 'skelmage'], ['brute', 'archer', 'archer'], ['gravewarden', 'deathstalker', 'plaguebrewer'], ['gravewarden', 'gravewarden', 'deathstalker'], ['worg', 'worg', 'worg'], ['worgen', 'worgen', 'worgencaster'], ['worgen', 'worgen', 'worg']],
+  [['brute', 'minion', 'minion', 'archer'], ['archer', 'archer', 'skelmage', 'minion'], ['gravewarden', 'gravewarden', 'gravewarden', 'plaguebrewer'], ['gravewarden', 'gravewarden', 'deathstalker', 'deathstalker', 'plaguebrewer'], ['worg', 'worg', 'worgen'], ['worgen', 'worgen', 'worgen', 'worgencaster'], ['worg', 'worg', 'worg', 'worg']],
+  [['brute', 'brute', 'skelmage'], ['skelmage', 'skelmage', 'archer', 'archer', 'brute'], ['gravewarden', 'gravewarden', 'deathstalker', 'deathstalker', 'plaguebrewer', 'plaguebrewer'], ['deathstalker', 'deathstalker', 'deathstalker', 'plaguebrewer'], ['worg', 'worg', 'worg', 'worg'], ['worgen', 'worgen', 'worgencaster', 'worgencaster', 'worg'], ['worgen', 'worgen', 'worgen', 'worgen']],
+];
+// The Plaguelands (Steve, 2026-12-15: "quintessential WoW"; Eastern and Western Plaguelands, Tirisfal's edge): the Scourge
+// in the blight. Shambling packs of the Mouldering Dead, Gravegnaw ghoul packs, Mournveil banshee choirs drifting over the
+// dead orchards, and skeleton bands (Rattlers and warriors, archers, a mage or two further in; shared with the haunted
+// woods' Raven Hill), more and bigger further in; and Blightsworn Necromancers, the Cult of the Damned, among the dead
+// they raised (one camp a tier, two necromancers in the later ones).
+const PLAGUE_TIERS: EnemyType[][][] = [
+  [['zombie', 'zombie', 'zombie'], ['ghoul', 'ghoul', 'ghoul'], ['minion', 'minion', 'minion'], ['banshee', 'banshee'], ['zombie', 'zombie', 'ghoul'], ['archer', 'archer', 'minion'], ['zombie', 'zombie'], ['necromancer', 'minion', 'minion']],
+  [['zombie', 'zombie', 'zombie', 'zombie'], ['ghoul', 'ghoul', 'ghoul', 'ghoul'], ['minion', 'minion', 'archer', 'skelmage'], ['banshee', 'banshee', 'banshee'], ['zombie', 'zombie', 'zombie', 'ghoul'], ['brute', 'archer', 'archer'], ['ghoul', 'ghoul', 'banshee'], ['zombie', 'zombie', 'zombie'], ['necromancer', 'zombie', 'zombie', 'minion']],
+  [['zombie', 'zombie', 'zombie', 'zombie', 'zombie'], ['ghoul', 'ghoul', 'ghoul', 'ghoul', 'ghoul'], ['brute', 'minion', 'minion', 'archer'], ['archer', 'archer', 'skelmage', 'minion'], ['banshee', 'banshee', 'banshee', 'banshee'], ['brute', 'ghoul', 'ghoul', 'ghoul'], ['zombie', 'zombie', 'zombie', 'banshee'], ['ghoul', 'ghoul', 'zombie', 'zombie', 'zombie'], ['necromancer', 'necromancer', 'zombie', 'zombie', 'minion']],
+  [['zombie', 'zombie', 'zombie', 'zombie', 'zombie', 'ghoul'], ['ghoul', 'ghoul', 'ghoul', 'ghoul', 'ghoul', 'brute'], ['brute', 'brute', 'skelmage'], ['skelmage', 'skelmage', 'archer', 'archer', 'brute'], ['banshee', 'banshee', 'banshee', 'banshee'], ['banshee', 'banshee', 'ghoul', 'ghoul'], ['zombie', 'zombie', 'zombie', 'zombie', 'banshee'], ['ghoul', 'ghoul', 'ghoul', 'ghoul'], ['necromancer', 'necromancer', 'brute', 'minion', 'minion']],
 ];
 // The wild plains: wild animals, each kind in its own herd (flocks of tallgrass striders, sounders of ridgeback boars; the wolves
 // went to Gloomwood and the red canyons, Steve, 2026-12-14), war bands of centaurs, bigger bands further out, and (2026-12-14) rogue harvest golems, Haybound Threshers with a Scarewatch among the later ones, a windseer or two and an ironhoof among the later ones. (The quillbacks moved to the canyons, Steve, 2026-12-14.)
@@ -341,7 +351,7 @@ const COVE_TIERS: EnemyType[][][] = [
  *  too); used by the zone showcase images (scripts/showcase.py). */
 export function campTypes(kind: WildKind): EnemyType[] {
   const tables: EnemyType[][][][] = kind === 'forest' ? [TIERS, ...Object.values(SITE_TIERS)]
-    : [{ cave: MINE_TIERS, crypt: CRYPT_TIERS, swamp: SWAMP_TIERS, desert: DESERT_TIERS, snow: SNOW_TIERS, peaks: PEAKS_TIERS, haunted: HAUNTED_TIERS, plains: PLAINS_TIERS, jungle: JUNGLE_TIERS, cove: COVE_TIERS, canyons: CANYON_TIERS, moonwood: MOONWOOD_TIERS }[kind]];
+    : [{ cave: MINE_TIERS, crypt: CRYPT_TIERS, swamp: SWAMP_TIERS, desert: DESERT_TIERS, snow: SNOW_TIERS, peaks: PEAKS_TIERS, haunted: HAUNTED_TIERS, plains: PLAINS_TIERS, jungle: JUNGLE_TIERS, cove: COVE_TIERS, canyons: CANYON_TIERS, moonwood: MOONWOOD_TIERS, plague: PLAGUE_TIERS }[kind]];
   return [...new Set(tables.flat(3))];
 }
 
@@ -385,7 +395,7 @@ function layCave(r: () => number, kind: DungeonKind, box: Box, land: { cx: numbe
   for (const k of [...open].sort()) {
     const [cx, cz] = k.split(',').map(Number);
     const walls = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dz]) => !open.has(key(cx + dx, cz + dz)) && cellInBox(box, cx + dx, cz + dz));
-    if (walls.length && r() < 0.3 && !['desert', 'snow', 'peaks', 'plains', 'cove', 'canyons', 'moonwood', 'crypt'].includes(kind)) { // (the desert, snowfields, peaks, plains, cove and canyons are light enough: no torches)
+    if (walls.length && r() < 0.3 && !['desert', 'snow', 'peaks', 'plains', 'cove', 'canyons', 'moonwood', 'plague', 'crypt'].includes(kind)) { // (the desert, snowfields, peaks, plains, cove and canyons are light enough: no torches)
       const [dx, dz] = walls[0];
       torches.push({ x: (cx + 0.5 + dx * 0.38) * CELL, z: (cz + 0.5 + dz * 0.38) * CELL });
     }
@@ -460,6 +470,7 @@ function layCave(r: () => number, kind: DungeonKind, box: Box, land: { cx: numbe
   const CLUMPS: Partial<Record<DungeonKind, { n: number; size: number; brush: number }>> = {
     moonwood: { n: 5.5, size: 12, brush: 0 }, cave: { n: 3.2, size: 10, brush: 0.5 }, swamp: { n: 3.5, size: 10, brush: 0 },
     jungle: { n: 5, size: 12, brush: 0.2 }, snow: { n: 3, size: 10, brush: 0.3 },
+    plague: { n: 1.6, size: 7, brush: 0.3 }, // (the Plaguelands' few stands of dead wood, the blight open between them)
   };
   const clear = (cx: number, cz: number) => { const c = { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL }; return inner.every(q => Math.hypot(q.x - c.x, q.z - c.z) > 20); };
   const cl = CLUMPS[kind];
@@ -669,7 +680,7 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
   const box: Box = { cx0: -WORLD.hw / CELL, cx1: WORLD.hw / CELL - 1, cz0: -WORLD.hh / CELL, cz1: WORLD.hh / CELL - 1 };
   const land = { cx: Math.floor((box.cx0 + box.cx1) / 2) + Math.floor((r() - 0.5) * 2 * CC), cz: box.cz1 - 5 };
   const laid = layCave(r, kind, box, land), cave = laid.cave;
-  const list = { cave: MINE_TIERS, crypt: CRYPT_TIERS, swamp: SWAMP_TIERS, desert: DESERT_TIERS, snow: SNOW_TIERS, peaks: PEAKS_TIERS, haunted: HAUNTED_TIERS, plains: PLAINS_TIERS, jungle: JUNGLE_TIERS, cove: COVE_TIERS, canyons: CANYON_TIERS, moonwood: MOONWOOD_TIERS }[kind];
+  const list = { cave: MINE_TIERS, crypt: CRYPT_TIERS, swamp: SWAMP_TIERS, desert: DESERT_TIERS, snow: SNOW_TIERS, peaks: PEAKS_TIERS, haunted: HAUNTED_TIERS, plains: PLAINS_TIERS, jungle: JUNGLE_TIERS, cove: COVE_TIERS, canyons: CANYON_TIERS, moonwood: MOONWOOD_TIERS, plague: PLAGUE_TIERS }[kind];
   // Harder the further you walk from the flight point: four tiers over the walk to the furthest camp.
   const dist = walkDist(cave.open, cave.start), far = (p: Vec) => dist.get(`${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`) ?? 0;
   const most = Math.max(1, ...laid.camps.map(far));
@@ -1108,7 +1119,8 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
   if (edge < 6 && open > 7) {
     // The edge of the world: mountains (not to the south, behind the camera, where they'd block the view, nor where a
     // trail goes through to an area).
-    if (z.kind === 'canyons') { if (rnd() < 0.6) out.push({ kind: pick(rnd(), ['sv_rock_b', 'sv_rock_c', 'sv_rock_d']), x: p.x, z: p.z, rot, scale: 8 + rnd() * 4, r: 5 }); } // (the red canyons: great red crags, no green hills)
+    if (z.kind === 'plague') { if (rnd() < 0.6) out.push({ kind: pick(rnd(), ['pl_rock_b', 'pl_rock_c', 'pl_rock_d']), x: p.x, z: p.z, rot, scale: 8 + rnd() * 4, r: 5 }); } // (the Plaguelands: grey blighted crags, no green hills)
+    else if (z.kind === 'canyons') { if (rnd() < 0.6) out.push({ kind: pick(rnd(), ['sv_rock_b', 'sv_rock_c', 'sv_rock_d']), x: p.x, z: p.z, rot, scale: 8 + rnd() * 4, r: 5 }); } // (the red canyons: great red crags, no green hills)
     else if (rnd() < 0.55) out.push({ kind: 'mountain', x: p.x, z: p.z, rot, scale: 6 + rnd() * 2, r: 5 });
   } else if (ridge && open > 1.5) {
     // A ridge between two forest chunks that aren't joined: a wall of rock (with a gap in the middle, sometimes).
@@ -1209,7 +1221,7 @@ function caveProps(z: Zone, cx: number, cz: number, rnd: () => number): Prop[] {
   if (dg.kind === 'swamp') return swampProps(dg, cx, cz, rnd);
   if (dg.kind === 'desert') return desertProps(dg, cx, cz, rnd);
   if (dg.kind === 'snow') return snowProps(dg, cx, cz, rnd);
-  if (dg.kind === 'peaks' || dg.kind === 'haunted' || dg.kind === 'plains' || dg.kind === 'jungle' || dg.kind === 'cove' || dg.kind === 'canyons' || dg.kind === 'moonwood') return wildProps(dg, cx, cz, rnd);
+  if (dg.kind === 'peaks' || dg.kind === 'haunted' || dg.kind === 'plains' || dg.kind === 'jungle' || dg.kind === 'cove' || dg.kind === 'canyons' || dg.kind === 'moonwood' || dg.kind === 'plague') return wildProps(dg, cx, cz, rnd);
   const out: Prop[] = [], open = dg.open, has = (i: number, j: number) => open.has(`${i},${j}`);
   if (!has(cx, cz)) {
     let near = false;
@@ -1458,8 +1470,10 @@ function snowProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
  *  - The red canyons (`canyons`): red sandstone (`sv_*`: the KayKit rocks and Pirate Kit cliffs drawn in the canyons' reds
  *    by the view) for its walls, mesas and crags; little grows: the odd thorny dead tree or lone acacia, dry tufts, pebbles, bones.
  *  - Moonwood: great oaks, willows and pines in violet and teal leaf (`mw_*`, recoloured by the view), blue-green grass,
- *    pale-glowing mushrooms and flowers, and the white stone of old elven ruins (columns, pillars, broken walls). */
-const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood', { low: [string, number][]; side: [string, number][]; tall: [string, number][]; solid: [string, number][]; dress: [string, number][]; dressing: number }> = {
+ *    pale-glowing mushrooms and flowers, and the white stone of old elven ruins (columns, pillars, broken walls)
+ *  - The Plaguelands: the blight (`pl_*`, recoloured by the view): dead trees bleached grey-brown, the dead orchards'
+ *    fruit trees bare and sickly, grey crags, broken fences and farm walls, graves, bones and dead tufts. */
+const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'plague', { low: [string, number][]; side: [string, number][]; tall: [string, number][]; solid: [string, number][]; dress: [string, number][]; dressing: number }> = {
   peaks: {
     low: [['rock_a', 1.6], ['rock_c', 1.5], ['rock_e', 1.6], ['f_rock_3_a', 0.9]], side: [['rock_a', 3.2], ['rock_b', 3.4], ['rock_d', 3.2]],
     tall: [['rock_a', 5.5], ['rock_b', 6], ['rock_c', 6], ['rock_d', 5.5], ['mountain', 2.4], ['lm_basalt', 1.3], ['lm_obsidian_a', 1.2]], solid: [['rock_b', 3.6], ['rock_d', 3.4], ['un_dead_1', 2], ['lm_obsidian_a', 0.8], ['lm_obsidian_b', 0.8], ['lm_basalt', 0.7]],
@@ -1494,6 +1508,11 @@ const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons
     low: [['mw_bush', FOREST * 1.6], ['mw_rock', 1.6], ['mw_bush_b', FOREST * 1.6]], side: [['mw_oak_2', 2.2], ['mw_willow', 2.2], ['mw_rock', 3]],
     tall: [['mw_oak_1', 2.8], ['mw_oak_3', 2.8], ['mw_oak_4', 2.6], ['mw_willow', 2.6], ['mw_pine', 2.6]], solid: [['mw_oak_5', 2.4], ['mw_column', 1.4], ['mw_pillar', 1.3]],
     dress: [['mw_grass', FOREST * 1.3], ['mw_grass', FOREST * 1.1], ['mw_mush', 3], ['mw_mush_b', 3], ['mw_flower', 3], ['mw_ruin_wall', 0.5], ['mw_column', 1.0], ['mw_mush', 2.4], ['mw_rock', 0.8]], dressing: 0.45,
+  },
+  plague: {
+    low: [['pl_rock_a', 1.8], ['pl_rock_c', 1.6], ['hw_fence_broken', HW * 1.2], ['pl_dead_s', HW * 1.3]], side: [['pl_dead', 2], ['pl_orchard', 1.8], ['pl_rock_b', 3.2]],
+    tall: [['pl_dead_b', 2.4], ['pl_orchard_b', 2.2], ['pl_dead', 2.3], ['pl_rock_d', 5.2], ['pl_rock_c', 5.6]], solid: [['pl_orchard', 1.9], ['pl_dead', 2.1], ['pl_orchard_b', 2], ['pl_rock_b', 2.6], ['wall_broken', 0.7]],
+    dress: [['pl_tuft', FOREST * 1.2], ['pl_tuft', FOREST * 1.0], ['hw_bone_a', HW], ['hw_ribcage', HW * 1.2], ['hw_skull', HW], ['hw_grave_a', HW * 1.2], ['hw_fence_broken', HW * 1.1], ['pl_pebble', FOREST * 1.6], ['un_stump', 1.6], ['pl_dead_s', HW * 1.2], ['rubble_half', 0.5]], dressing: 0.36,
   },
 };
 /** The second countries' scenery (`Cave.alt`), in place of the zone's own:
@@ -1552,7 +1571,7 @@ function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
   const c = { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL };
   if (W.solid.length && rnd() < 0.035 && dg.mouths.every(m => Math.hypot(m.at.x - c.x, m.at.z - c.z) > 14)) {
     const [kind, scale] = pick(rnd(), W.solid);
-    out.push({ kind, x: c.x, z: c.z, rot: rnd() * 6.28, scale: scale * (0.9 + rnd() * 0.2), r: kind.startsWith('rock') || kind.startsWith('dl_rock') ? 1.6 : kind === 'lm_hillock' ? 2.6 * scale : kind === 'lm_drystone' ? 0.5 : kind.startsWith('lm_') ? 1.2 : 0.7 });
+    out.push({ kind, x: c.x, z: c.z, rot: rnd() * 6.28, scale: scale * (0.9 + rnd() * 0.2), r: kind.startsWith('rock') || kind.startsWith('dl_rock') || kind.startsWith('pl_rock') ? 1.6 : kind === 'lm_hillock' ? 2.6 * scale : kind === 'lm_drystone' ? 0.5 : kind.startsWith('lm_') ? 1.2 : 0.7 });
     return out;
   }
   if (rnd() < W.dressing) put(pick(rnd(), W.dress), 0.9 + rnd() * 0.2, 0.8);
