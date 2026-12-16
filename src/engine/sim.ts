@@ -1132,7 +1132,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
       if (q.chance < 1) [r, s.seed] = rand(s.seed);
       if (r >= q.chance) continue;
       g.have++;
-      if (q.kind === 'collect') ev.push({ type: 'questItem', id: q.id, pos: { ...e.pos }, have: g.have, need: q.need });
+      ev.push({ type: 'questItem', id: q.id, pos: { ...e.pos }, have: g.have, need: q.need }); // (a slay quest's kill pops up like an item: "Bat slain 2/12")
       if (g.have >= q.need) questReady(g, ev);
     }
     // A boss: a strong mob like any other (his quest, handed in, gives the reward).
