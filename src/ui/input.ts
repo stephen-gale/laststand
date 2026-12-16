@@ -1,7 +1,10 @@
 // One-thumb touch controls. The big Charge button doubles as the movement wheel: tap it to Charge, or press and drag
 // it to walk that way. Dragging anywhere else below the top of his head also moves (a floating stick appears under
-// your thumb); swiping left or right above him turns the camera round him instead (he stays put). The ability buttons are taps. Keyboard for testing on a computer (WASD move, J attack, 1–7 the
-// abilities in ABILITY_IDS order, O the style button).
+// your thumb); swiping left or right above him turns the camera round him instead (he stays put). The ability buttons are taps
+// (they go off as the thumb lifts); holding one (or Charge, without dragging) for HOLD_MS shows its tooltip instead, gone
+// as the thumb lifts, with nothing used. The next and previous target buttons act as they're touched. Keyboard for
+// testing on a computer (WASD move, J attack, 1–7 the abilities in ABILITY_IDS order, O the style button, Tab and
+// Shift+Tab the next and previous target).
 import type { Input, Vec } from '../engine/types';
 import { ABILITY_IDS, type AbilityId } from '../engine/tuning';
 
@@ -10,6 +13,8 @@ export const LOOK_SWIPE = Math.PI * 1.1;
 /** Pixels the thumb must move before the warrior runs (then always at full speed). */
 const STICK_DEAD = 8;
 const STICK_R = 56; // px the knob can travel
+/** How long a button is held before its tooltip shows (ms); lifting sooner is a tap. */
+export const HOLD_MS = 420;
 
 export class Controls {
   private move: Vec = { x: 0, z: 0 };
@@ -19,6 +24,7 @@ export class Controls {
   private pressed = { style: false, strike: false };
   private ability: AbilityId | null = null; // (the last tapped, kept until a tick uses it)
   private target: number | null = null; // (an enemy tapped, kept until a tick uses it)
+  private cycle: 1 | -1 | null = null; // (the next or previous target button, kept until a tick uses it)
   private tapAt = { x: 0, y: 0, t: 0 };
   /** A tap on the world (not a drag): the enemy there, if any (main.ts finds it on screen). */
   enemyAt: (x: number, y: number) => number | null = () => null;
@@ -30,7 +36,12 @@ export class Controls {
   onLook: (dYaw: number) => void = () => {};
   private looking = false; private lookX = 0;
   // Strike's wheel: 'pending' until the thumb either lifts (a tap), stays put (a held combo) or drags (walking).
-  private wheel: { id: number; x: number; y: number; t: number; mode: 'pending' | 'hold' | 'move' } | null = null;
+  private wheel: { id: number; x: number; y: number; t: number; mode: 'pending' | 'tip' | 'move' } | null = null;
+  /** Holding a button: its timer till the tooltip shows, and whether it has. */
+  private holdTimer = 0; private tipShown = false;
+  /** Show a button's tooltip (held: `big` is Charge's, else the ability's id), and hide it. */
+  onHold: (name: string, el: HTMLElement) => void = () => {};
+  onHoldEnd: () => void = () => {};
   private wheelMove: Vec = { x: 0, z: 0 };
   private keys = new Set<string>();
   onFirstTouch: () => void = () => {};
@@ -38,7 +49,7 @@ export class Controls {
   /** The class's moves, for the keys 1–8, and the big button's (Charge, or the Archer's Arcane Shot). */
   keyIds: readonly AbilityId[] = ABILITY_IDS;
   big: AbilityId = 'charge';
-  constructor(zone: HTMLElement, private base: HTMLElement, private knob: HTMLElement, buttons: Partial<Record<'big' | 'style' | AbilityId, HTMLElement>>) {
+  constructor(zone: HTMLElement, private base: HTMLElement, private knob: HTMLElement, buttons: Partial<Record<'big' | 'style' | 'next' | 'prev' | AbilityId, HTMLElement>>) {
     zone.addEventListener('pointerdown', e => this.stickDown(e));
     window.addEventListener('pointermove', e => this.stickMove(e));
     window.addEventListener('pointerup', e => this.stickUp(e));
@@ -50,13 +61,20 @@ export class Controls {
         e.preventDefault(); this.onFirstTouch();
         el.setPointerCapture(e.pointerId);
         el.classList.add('down');
-        if (name === 'style') this.pressed.style = true; else this.ability = name;
+        if (name === 'next' || name === 'prev') { this.cycle = name === 'next' ? 1 : -1; return; } // (at once, no tooltip)
+        this.startHold(name, el);
       };
-      const up = () => { el.classList.remove('down'); };
+      // Lifted before the tooltip showed: a tap, so it goes off (a cancelled touch or a held one doesn't).
+      const up = (tap: boolean) => {
+        if (!el.classList.contains('down')) return;
+        el.classList.remove('down');
+        const held = this.endHold();
+        if (tap && !held && name !== 'next' && name !== 'prev') { if (name === 'style') this.pressed.style = true; else this.ability = name; }
+      };
       el.addEventListener('pointerdown', down);
-      el.addEventListener('pointerup', up);
-      el.addEventListener('pointercancel', up);
-      el.addEventListener('lostpointercapture', up);
+      el.addEventListener('pointerup', () => up(true));
+      el.addEventListener('pointercancel', () => up(false));
+      el.addEventListener('lostpointercapture', () => up(false));
     }
     window.addEventListener('keydown', e => {
       if (e.repeat) return;
@@ -66,6 +84,7 @@ export class Controls {
       if (n >= 1 && n <= this.keyIds.length) this.ability = this.keyIds[n - 1];
       if (e.code === 'KeyJ') this.pressed.strike = true;
       if (e.code === 'KeyO') this.pressed.style = true;
+      if (e.code === 'Tab') { e.preventDefault(); this.cycle = e.shiftKey ? -1 : 1; }
     });
     window.addEventListener('keyup', e => this.keys.delete(e.code));
     window.addEventListener('blur', () => this.releaseAll());
@@ -80,12 +99,14 @@ export class Controls {
       el.setPointerCapture(e.pointerId);
       el.classList.add('down');
       this.wheel = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), mode: 'pending' };
+      const w = this.wheel;
+      this.startHold('big', el, () => { if (this.wheel === w && w.mode === 'pending') { w.mode = 'tip'; return true; } return false; });
     });
     el.addEventListener('pointermove', e => {
       const w = this.wheel;
       if (!w || e.pointerId !== w.id) return;
       const dx = e.clientX - w.x, dy = e.clientY - w.y, d = Math.hypot(dx, dy);
-      if (w.mode !== 'move' && d > 14) { w.mode = 'move'; this.held.strike = false; el.classList.add('steer'); }
+      if (w.mode !== 'move' && d > 14) { w.mode = 'move'; this.endHold(); this.held.strike = false; el.classList.add('steer'); }
       if (w.mode !== 'move') return;
       const m = 1; // (once it's steering, full speed: a nudge is a run)
       this.wheelMove = { x: dx / (d || 1) * m, z: dy / (d || 1) * m };
@@ -97,12 +118,31 @@ export class Controls {
     const up = (e: PointerEvent) => {
       const w = this.wheel;
       if (!w || e.pointerId !== w.id) return;
-      if (w.mode !== 'move') this.ability = this.big; // a tap (not a drag): Charge (the Archer: Arcane Shot)
+      this.endHold();
+      if (w.mode === 'pending') this.ability = this.big; // a tap (not a drag, nor held for its tooltip): Charge (the Archer: Concussive Shot)
       this.wheel = null; this.held.strike = false; this.wheelMove = { x: 0, z: 0 };
       el.classList.remove('down', 'steer'); for (const v of ['--tx', '--ty', '--wa', '--wm']) el.style.removeProperty(v);
     };
     el.addEventListener('pointerup', up);
     el.addEventListener('pointercancel', up);
+  }
+
+  /** Start a button's hold: after HOLD_MS still down (and `still()` agreeing), its tooltip shows, with a tiny buzz. */
+  private startHold(name: string, el: HTMLElement, still: () => boolean = () => el.classList.contains('down')) {
+    this.endHold();
+    this.holdTimer = window.setTimeout(() => {
+      this.holdTimer = 0;
+      if (!still()) return;
+      this.tipShown = true; this.onHold(name, el);
+      try { navigator.vibrate?.(8); } catch { /* not supported */ }
+    }, HOLD_MS);
+  }
+  /** End a hold: hide its tooltip. Whether the tooltip had shown (so the lift isn't a tap). */
+  private endHold(): boolean {
+    if (this.holdTimer) { clearTimeout(this.holdTimer); this.holdTimer = 0; }
+    const was = this.tipShown;
+    if (was) { this.tipShown = false; this.onHoldEnd(); }
+    return was;
   }
 
   private stickDown(e: PointerEvent) {
@@ -159,7 +199,7 @@ export class Controls {
    *  to the background, so no lift or key-up will come). */
   private releaseAll() {
     this.keys.clear(); this.held.strike = false; this.release();
-    this.wheel = null; this.wheelMove = { x: 0, z: 0 };
+    this.wheel = null; this.wheelMove = { x: 0, z: 0 }; this.endHold();
     document.querySelectorAll('#buttons .down, #buttons .steer').forEach(el => el.classList.remove('down', 'steer'));
   }
 
@@ -180,8 +220,9 @@ export class Controls {
       ability: this.ability,
       swap: this.pressed.style,
       target: this.target,
+      ...(this.cycle ? { cycle: this.cycle } : {}),
     };
-    this.pressed.style = this.pressed.strike = false; this.ability = null; this.target = null;
+    this.pressed.style = this.pressed.strike = false; this.ability = null; this.target = null; this.cycle = null;
     return input;
   }
 }

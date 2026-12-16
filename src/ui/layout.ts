@@ -53,11 +53,11 @@ const EXTRA: Partial<Record<AbilityId, string>> = { arcane: `<svg class="twinkle
 
 export const iconFor = (id: AbilityId, weapon: Weapon = 'sword') => { if (PAINTED_ONE.has(id)) return `<img class="paint" src="${ABILITY_ICON(id)}" alt="">`; const own = ARCHER_GLYPH[id], tw = TWIN[id] as AbilityId | undefined, g = own ?? (tw && ARCHER_GLYPH[tw]), gid = own ? id : tw && ARCHER_GLYPH[tw] ? tw : id, b = BADGE[id]; return g ? `<span class="paint glyph${b ? ' badged' : ''}" style="--a:${g[0]};--b:${g[1]}">${gameIcon(`ab_${gid}`)}${b ? gameIcon(b, 'fxbadge') : ''}${EXTRA[id] ?? ''}</span>` : `<img class="paint" src="${ABILITY_ICON(id, weapon)}" alt="">`; };
 
-/** The cluster sits in the bottom-right corner (300 × 280): Charge big in the corner (dragging it also walks); round
+/** The cluster sits in the bottom-right corner (300 × 360): Charge big in the corner (dragging it also walks); round
  *  its upper left a fan 120 px out, 34° apart, centred on 135° (straight up-left), so it widens evenly both ways as more
  *  are learned (all four: Heroic Strike 186°, Rend 152°, Cleave 118°, Thunder Clap 84°), 60 px buttons;
  *  the style button (52 px) at the far left. Positions are centres in px from the cluster's bottom-left corner. */
-export const CLUSTER = { w: 300, h: 280 };
+export const CLUSTER = { w: 300, h: 360 };
 export const STRIKE = { x: 222, y: 80, size: 104 };
 export const SLOT_SIZE = 60;
 const at = (r: number, deg: number) => ({ x: Math.round(STRIKE.x + Math.cos(deg * Math.PI / 180) * r), y: Math.round(STRIKE.y + Math.sin(deg * Math.PI / 180) * r) });
@@ -88,3 +88,7 @@ export const PROCS = { below: 90, gap: 14 }; // (under his bars, clear of his fe
 export const VITALS_BELOW = -34;
 /** The fighting-style button (shown once you have a second style's weapons and level): tap for the next style. */
 export const STYLE_BTN = { x: 30, y: 192, size: 52 };
+/** The previous and next target buttons (48 px), for going round a pack without tapping the mobs themselves (as WoW's
+ *  Tab): side by side at the right edge, high enough to clear the target's frame beside his legs (VITALS_BELOW) and so
+ *  in the thumb's easy reach mid-screen, clear of the fan however many abilities are in it. */
+export const TARGET_BTNS = { prev: { x: 216, y: 334 }, next: { x: 274, y: 334 }, size: 48 };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ARC_IDS, ARCHER_ARC, ARCHER_POPUPS, CLUSTER, POPUPS, SLOTS, SLOT_SIZE, STRIKE, STYLE_BTN, fan } from './layout';
+import { ARC_IDS, ARCHER_ARC, ARCHER_POPUPS, CLUSTER, POPUPS, SLOTS, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, fan } from './layout';
 import { ABILITY_IDS, ARCHER_IDS } from '../engine/tuning';
 
 describe('button layout', () => {
@@ -20,7 +20,8 @@ describe('button layout', () => {
   });
 
   it('every button fits in the cluster and clears Strike and every other by 8 px, all at least 44 px', () => {
-    const all = [...Object.values(SLOTS).map(p => ({ ...p, r: SLOT_SIZE / 2 })), { ...STYLE_BTN, r: STYLE_BTN.size / 2 }];
+    const all = [...Object.values(SLOTS).map(p => ({ ...p, r: SLOT_SIZE / 2 })), { ...STYLE_BTN, r: STYLE_BTN.size / 2 },
+      ...[TARGET_BTNS.prev, TARGET_BTNS.next].map(p => ({ ...p, r: TARGET_BTNS.size / 2 }))];
     all.forEach((p, i) => {
       expect(p.x - p.r).toBeGreaterThanOrEqual(0);
       expect(p.x + p.r).toBeLessThanOrEqual(CLUSTER.w);
@@ -30,5 +31,11 @@ describe('button layout', () => {
       expect(Math.hypot(p.x - STRIKE.x, p.y - STRIKE.y)).toBeGreaterThanOrEqual(STRIKE.size / 2 + p.r + 8);
       for (const q of all.slice(i + 1)) expect(Math.hypot(p.x - q.x, p.y - q.y)).toBeGreaterThanOrEqual(p.r + q.r + 8);
     });
+  });
+
+  it('the target buttons clear the fan by 8 px however many abilities are in it', () => {
+    for (let n = 1; n <= ARC_IDS.length; n++)
+      for (const p of Object.values(fan(ARC_IDS.slice(0, n))))
+        for (const t of [TARGET_BTNS.prev, TARGET_BTNS.next]) expect(Math.hypot(p!.x - t.x, p!.y - t.y)).toBeGreaterThanOrEqual(SLOT_SIZE / 2 + TARGET_BTNS.size / 2 + 8);
   });
 });

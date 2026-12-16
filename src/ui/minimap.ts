@@ -4,10 +4,11 @@
 import { CELL, CHUNKS, WORLD, openness, type Zone } from '../engine/world';
 import { inTown } from '../engine/town';
 import type { Vec } from '../engine/types';
+import type { Place } from '../engine/explore';
 import { GAME_ICONS } from './gameIcons';
 
-/** Something else worth going to: an unused shrine (its colour) or loot lying about (its rarity's colour). */
-export interface Mark { x: number; z: number; kind: 'shrine' | 'loot' | 'giver' | 'flight'; colour: string; glyph?: string }
+/** Something else worth going to: an unused shrine (its colour), loot lying about (its rarity's colour) or a rare elite (silver). */
+export interface Mark { x: number; z: number; kind: 'shrine' | 'loot' | 'giver' | 'flight' | 'rare'; colour: string; glyph?: string }
 /** An objective: where to go (a quest giver's shows their ! or ? in place of the sword). */
 export type Goal = Vec & { glyph?: string };
 
@@ -27,8 +28,17 @@ const AREA: Record<string, { open: string; shut: string }> = {
   jungle: { open: '#4e6e38', shut: '#14240f' },
   cove: { open: '#e0cc94', shut: '#6a7a40' },
   moonwood: { open: '#4e6a66', shut: '#1c2438' },
+  plague: { open: '#6a6448', shut: '#24221a' },
+  hinterlands: { open: '#7a9a58', shut: '#3a4634' },
+  felwood: { open: '#4a5a2c', shut: '#141a10' },
   canyons: { open: '#c08a58', shut: '#6e321c' },
+  crater: { open: '#7e8a44', shut: '#2a2014' },
+  barrens: { open: '#c8b070', shut: '#6e5a2a' },
 };
+
+/** The full map's fog: every place of the zone (explore.ts) and those not yet found this visit. */
+export interface Fog { all: Place[]; hidden: Place[] }
+const FOG = '#14110cf5';
 
 /** How far the window reaches in a zone with bounds (the city): it's small, so closer in. */
 const SPAN_SMALL = 50;
@@ -71,7 +81,7 @@ export class MiniMap {
       for (const k of d.open) {
         const [cx, cz] = k.split(',').map(Number);
         const [px, py] = at(cx * CELL, cz * CELL);
-        g.fillStyle = d.water.has(k) ? (d.kind === 'cove' ? '#8ccfc8' : '#3f6878') : c.open; g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5);
+        g.fillStyle = d.water.has(k) ? (d.kind === 'cove' ? '#8ccfc8' : d.kind === 'crater' ? '#141010' : '#3f6878') : c.open; g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5);
       }
       // (The cove's sea.)
       if (d.kind === 'cove') for (const k of d.lava) { const [cx, cz] = k.split(',').map(Number), [px, py] = at(cx * CELL, cz * CELL); g.fillStyle = '#2a7a94'; g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5); }
@@ -150,7 +160,7 @@ export class MiniMap {
   }
 
   /** The whole world, north up, fitted to a canvas (the full map), him the arrow. */
-  drawAll(el: HTMLCanvasElement, p: Vec, facing: number, goals: Goal[] = [], marks: Mark[] = []) {
+  drawAll(el: HTMLCanvasElement, p: Vec, facing: number, goals: Goal[] = [], marks: Mark[] = [], fog?: Fog) {
     const dpr = Math.min(devicePixelRatio, 2), w = Math.round(el.clientWidth * dpr), h = Math.round(el.clientHeight * dpr);
     if (el.width !== w || el.height !== h) { el.width = w; el.height = h; }
     // (Just the zone's bounds: all the grid, or the city's stretch.)
@@ -160,6 +170,23 @@ export class MiniMap {
     g.clearRect(0, 0, w, h);
     g.imageSmoothingEnabled = false;
     g.drawImage(m, sx, sy, sw, sh, ox, oy, sw * k, sh * k);
+    // The places not yet found this visit: under a soft dark fog, as WoW's unexplored map (the marks still show on it).
+    if (fog?.hidden.length) {
+      const f = document.createElement('canvas'); f.width = w; f.height = h;
+      const fg = f.getContext('2d')!, mpx = PX * k; // (screen pixels a metre)
+      fg.fillStyle = FOG; fg.fillRect(ox, oy, sw * k, sh * k);
+      // (Each known place cut out, reaching on out to the map's edge where it lies on the grid's: the rock round the zone with it.)
+      const gx0 = Math.min(...fog.all.map(q => q.x0)), gz0 = Math.min(...fog.all.map(q => q.z0)), gx1 = Math.max(...fog.all.map(q => q.x1)), gz1 = Math.max(...fog.all.map(q => q.z1));
+      fg.globalCompositeOperation = 'destination-out'; fg.fillStyle = '#000';
+      for (const q of fog.all) {
+        if (fog.hidden.includes(q)) continue;
+        const x0 = q.x0 <= gx0 ? b.x0 : q.x0, z0 = q.z0 <= gz0 ? b.z0 : q.z0, x1 = q.x1 >= gx1 ? b.x1 : q.x1, z1 = q.z1 >= gz1 ? b.z1 : q.z1;
+        fg.fillRect(X(x0) - 2 * mpx, Y(z0) - 2 * mpx, (x1 - x0 + 4) * mpx, (z1 - z0 + 4) * mpx);
+      }
+      g.save(); g.beginPath(); g.rect(ox, oy, sw * k, sh * k); g.clip();
+      g.filter = `blur(${Math.max(2, 10 * mpx)}px)`; g.drawImage(f, 0, 0); g.filter = 'none';
+      g.restore();
+    }
     g.strokeStyle = '#b08a4a'; g.lineWidth = 2 * dpr; g.strokeRect(ox, oy, sw * k, sh * k);
     for (const m of marks) mark(g, X(m.x), Y(m.z), 13 * dpr, m);
     for (const o of goals) if (o.glyph) glyphMark(g, X(o.x), Y(o.z), 26 * dpr, o.glyph); else questMark(g, X(o.x), Y(o.z), 18 * dpr);
@@ -205,6 +232,14 @@ function mark(g: CanvasRenderingContext2D, x: number, y: number, size: number, m
     g.restore(); return;
   }
   const h = size / 2;
+  if (m.kind === 'rare') {
+    // A rare elite: a silver star, glowing (as the silver wings round its portrait).
+    g.save(); g.translate(x, y); g.lineJoin = 'round'; g.beginPath();
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, l = (i % 2 ? 0.45 : 1) * h * 1.15; g.lineTo(Math.cos(a) * l, Math.sin(a) * l); }
+    g.closePath(); g.shadowColor = '#ffffff'; g.shadowBlur = size * 0.7; g.fillStyle = m.colour; g.fill();
+    g.shadowBlur = 0; g.lineWidth = Math.max(1.5, size * 0.13); g.strokeStyle = '#000000d0'; g.stroke();
+    g.restore(); return;
+  }
   g.save(); g.translate(x, y); g.lineJoin = 'round';
   g.shadowColor = m.colour; g.shadowBlur = size * 0.6;
   g.beginPath();

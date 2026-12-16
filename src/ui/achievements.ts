@@ -54,7 +54,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'troggs', name: 'Trogg Smasher', plural: 'troggs', types: ['trogg', 'troggcaster'] },
   { id: 'gnolls', name: 'Pack Breaker', plural: 'gnolls', types: ['gnoll', 'gnollmystic', 'gnollbrute'] },
   { id: 'dwarves', name: 'Forge Breaker', plural: 'Embervein dwarves', types: ['ironguard', 'firebinder'] },
-  { id: 'trolls', name: 'Troll Hunter', plural: 'trolls', types: ['troll', 'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'sandtroll', 'sandtrollhexer', 'mossflayer', 'mosscannibal'] },
+  { id: 'trolls', name: 'Troll Hunter', plural: 'trolls', types: ['troll', 'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'sandtroll', 'sandtrollhexer', 'mossflayer', 'mosscannibal'] },
   { id: 'golems', name: 'Scrap Dealer', plural: 'harvest golems', types: ['harvestgolem', 'harvestwatcher'] },
   { id: 'dinosaurs', name: 'Extinction Event', plural: 'dinosaurs', types: ['velociraptor', 'trex', 'pterrordax', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'] },
 ];
@@ -75,8 +75,11 @@ function build(): Achievement[] {
 
   // Character: levels.
   for (const l of [5, 10, 15, 20, 25, MAX_LEVEL]) add('character', `level${l}`, l === MAX_LEVEL ? 'Champion' : `Level ${l}`, `Reach level ${l}`, l, p => Math.max(p.level, p.stats.bestLevel));
-  // Exploration: landmarks discovered; shrines. (Flying to each zone went: Steve, 2026-12-15, quests in each zone instead.)
-  for (const n of [10, 50, 200]) add('exploration', `discover${n}`, n === 10 ? 'Wanderer' : n === 50 ? 'Pathfinder' : 'Cartographer', `Discover ${n} landmarks`, n, p => p.stats.discovered ?? 0);
+  // Exploration: places discovered; each zone explored all over in one visit (Steve, 2026-12-16), then every one; shrines.
+  // (Flying to each zone went: Steve, 2026-12-15, quests in each zone instead.)
+  for (const n of [10, 50, 200]) add('exploration', `discover${n}`, n === 10 ? 'Wanderer' : n === 50 ? 'Pathfinder' : 'Cartographer', `Discover ${n} places`, n, p => p.stats.discovered ?? 0);
+  for (const z of ZONES) add('exploration', `explore-${z}`, `Explore ${BIOME_LABEL[z]}`, `Discover every place in ${BIOME_LABEL[z]} in one visit`, 1, p => Math.min(1, p.stats.explored?.[z] ?? 0));
+  add('exploration', 'explore-all', 'Seasoned Explorer', 'Explore every zone', ZONES.length, p => ZONES.filter(z => p.stats.explored?.[z]).length);
   for (const n of [10, 100]) add('exploration', `shrines${n}`, n === 10 ? 'Pilgrim' : 'Devout', `Use ${n} shrines`, n, p => p.stats.shrinesUsed);
   // Quests: how many, and one in every zone.
   for (const n of [1, 10, 25, 50, 100, 250]) add('quests', `quests${n}`, n === 1 ? 'Odd Jobs' : `${num(n)} Quests`, n === 1 ? 'Hand in a quest' : `Hand in ${num(n)} quests`, n, p => p.stats.quests);

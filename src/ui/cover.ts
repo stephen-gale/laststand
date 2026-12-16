@@ -270,16 +270,18 @@ const merge = (ps: Piece[]): Piece => ({ pos: ps.flatMap(p => p.pos), nrm: ps.fl
  *  average (patchy: thick in drifts, thin between), and which pieces come in clusters (flowers in drifts). */
 interface Cover { pieces: Record<string, (v: number) => Piece>; weights: Record<string, number>; perCell: number; cluster?: string[] }
 const COVER: Partial<Record<string, Cover>> = {
-  // Gloomwood: grass, ferns and clover under the trees, the odd flower, pebble, twig, fallen leaves and red toadstool.
+  // Brightwood (Feralas): lush grass, big ferns, moss and clover under the trees, the odd flower, pebble, twig, fallen leaves and red toadstool.
   forest: {
-    pieces: { grass: v => grass(v, 10, 0.45, '#2c4a1c', '#7fae48'), tall: v => grass(v + 9, 13, 0.62, '#2a4418', '#8cb850', 0.26),
-      fern: v => fern(v, 6, 0.55, '#1f4a1c', '#5c9a3a'), clover: v => rosette(v, 4, 0.08, '#2a5420', '#5f9a3c'),
+    pieces: { grass: v => grass(v, 10, 0.45, '#20441a', '#6a9c3e'), tall: v => grass(v + 9, 13, 0.62, '#1e4016', '#78a846', 0.26),
+      fern: v => fern(v, 6, 0.6, '#143c12', '#4c8a30'), bigfern: v => fern(v + 5, 8, 0.95, '#12360f', '#46822c'), clover: v => rosette(v, 4, 0.08, '#2a5c20', '#66a83e'),
+      moss: v => rosette(v + 2, 5, 0.1, '#2a5a1a', '#7cb840'),
       white: v => flowers(v, 3, 0.26, '#f4f2e8', '#f0c830'), yellow: v => flowers(v, 3, 0.24, '#f2cc30', '#c07818'),
-      pebbles: v => pebbles(v, 3, 0.09, '#4e4c46', '#8c8a80'), twigs: v => twigs(v, 3, 0.4, '#3a2a1c', '#6a5038'),
-      leaves: v => litter(v, 7, 0.15, ['#6a5a28', '#7a6a30', '#5a4a24']), toadstool: v => mushrooms(v, 3, 0.12, '#b83020', '#e8e0d0') },
-    weights: { grass: 5, tall: 1.5, fern: 2.2, clover: 1.4, white: 0.6, yellow: 0.5, pebbles: 0.7, twigs: 0.5, leaves: 0.6, toadstool: 0.25 },
-    perCell: 7, cluster: ['white', 'yellow', 'fern'],
+      pebbles: v => pebbles(v, 3, 0.09, '#4e5a40', '#8c9a70'), twigs: v => twigs(v, 3, 0.4, '#3a2a1c', '#6a5038'),
+      leaves: v => litter(v, 7, 0.15, ['#5a6a24', '#6a7a2c', '#4a5a20']), toadstool: v => mushrooms(v, 3, 0.12, '#b83020', '#e8e0d0') },
+    weights: { grass: 4.5, tall: 1.6, fern: 3, bigfern: 1.4, clover: 1.4, moss: 1.2, white: 0.5, yellow: 0.5, pebbles: 0.4, twigs: 0.4, leaves: 0.4, toadstool: 0.2 },
+    perCell: 8, cluster: ['white', 'yellow', 'fern', 'bigfern'],
   },
+
   // The wild plains: the grassy zone, thick with tall grass and drifts of wildflowers.
   plains: {
     pieces: { grass: v => grass(v, 12, 0.5, '#4a6a22', '#b4d060'), tall: v => grass(v + 9, 15, 0.72, '#4a6420', '#c8d870', 0.28),
@@ -298,6 +300,23 @@ const COVER: Partial<Record<string, Cover>> = {
     weights: { grass: 4, fern: 2, violetfern: 1, blue: 0.8, violet: 0.6, glowcap: 0.45, leaves: 0.7, moss: 0.8 },
     perCell: 6, cluster: ['blue', 'violet', 'glowcap'],
   },
+  // The crater (Un'Goro): lush yellow-green grass, big ferns, bright tropical flowers, black volcanic pebbles.
+  crater: {
+    pieces: { grass: v => grass(v, 10, 0.5, '#3a5a1a', '#a8c848'), tall: v => grass(v + 9, 13, 0.68, '#3a5418', '#b8d050', 0.28),
+      fern: v => fern(v, 6, 0.5, '#1e4a18', '#6aaa30'), red: v => flowers(v, 3, 0.32, '#e8402a', '#f8d040', '#3a6a22'),
+      orange: v => flowers(v, 3, 0.3, '#f09020', '#f8e060', '#3a6a22'), pebbles: v => pebbles(v, 3, 0.1, '#1e1814', '#4a3a30'),
+      moss: v => rosette(v, 4, 0.09, '#2a4a18', '#6a9a30') },
+    weights: { grass: 4, tall: 2, fern: 2.4, red: 0.6, orange: 0.5, pebbles: 0.8, moss: 0.8 },
+    perCell: 8, cluster: ['red', 'orange', 'fern'],
+  },
+  // The Jadeblight Weald: sickly olive grass, black twigs and ash-grey leaf litter, fel-green toadstools and flowers glowing.
+  felwood: {
+    pieces: { grass: v => grass(v, 7, 0.42, '#1e2a10', '#6a7a28'), twigs: v => twigs(v, 4, 0.45, '#100e10', '#2a2628'),
+      leaves: v => litter(v, 8, 0.15, ['#3a3a22', '#2a2a20', '#4a4426', '#1e2416']), felcap: v => mushrooms(v, 3, 0.14, '#7aff3a', '#c8e0a0', 0.85),
+      jade: v => flowers(v, 3, 0.27, '#80ff50', '#f0ffd0', '#1e2a12', 0.9), moss: v => rosette(v, 4, 0.08, '#1a2a10', '#4a6a20') },
+    weights: { grass: 3.5, twigs: 1.4, leaves: 1.6, felcap: 0.5, jade: 0.5, moss: 0.8 },
+    perCell: 5, cluster: ['felcap', 'jade'],
+  },
   // The haunted woods: dead grey grass, drifts of fallen leaves, twigs and pale toadstools.
   haunted: {
     pieces: { grass: v => grass(v, 7, 0.4, '#3a3428', '#8a7a5a'), leaves: v => litter(v, 9, 0.16, ['#8a4a1c', '#a8661e', '#6a3418', '#7a2a1a', '#5a4a2a']),
@@ -305,6 +324,14 @@ const COVER: Partial<Record<string, Cover>> = {
       pebbles: v => pebbles(v, 2, 0.09, '#3a3640', '#6a6670') },
     weights: { grass: 3.5, leaves: 3, twigs: 1.2, pale: 0.5, pebbles: 0.4 },
     perCell: 6, cluster: ['pale'],
+  },
+  // The Plaguelands: the blight's dead yellow-grey grass, sickly tufts, twigs, grey pebbles and the odd pale toadstool.
+  plague: {
+    pieces: { grass: v => grass(v, 6, 0.38, '#3a3624', '#8a8250'), tall: v => grass(v + 9, 8, 0.55, '#3e3a22', '#9a9050', 0.24),
+      twigs: v => twigs(v, 4, 0.45, '#2a2418', '#5a5040'), pale: v => mushrooms(v, 3, 0.13, '#b8c090', '#d0d0b0'),
+      leaves: v => litter(v, 6, 0.14, ['#5a5030', '#6a5a2a', '#4a4228']), pebbles: v => pebbles(v, 2, 0.09, '#3e3c34', '#6e6c60') },
+    weights: { grass: 3.5, tall: 1.2, twigs: 1.2, pale: 0.4, leaves: 1.2, pebbles: 0.6 },
+    perCell: 5, cluster: ['pale'],
   },
   // The swamp: dark sedge, ferns and moss on the mud, brown toadstools; lily pads out on the water (below).
   swamp: {
@@ -337,6 +364,16 @@ const COVER: Partial<Record<string, Cover>> = {
     weights: { grass: 5, heather: 1.6, bracken: 1.4, stones: 0.7, white: 0.4 },
     perCell: 8, cluster: ['heather', 'bracken'],
   },
+  // The Hinterlands (the Highwold): a fresher, longer green than the plains, heather and bracken on the slopes, harebells
+  // and white daisies, grey stones.
+  hinterlands: {
+    pieces: { grass: v => grass(v, 11, 0.48, '#2e4a1c', '#7aa04a'), tall: v => grass(v + 5, 13, 0.66, '#34501e', '#9ab858', 0.24),
+      heather: v => flowers(v, 5, 0.22, '#8a4a90', '#c080c0', '#3a4a24'), bracken: v => fern(v, 6, 0.55, '#3a4a1c', '#8a8a3a'),
+      bell: v => flowers(v, 3, 0.26, '#6a80e0', '#e0e8ff', '#3a5a24'), white: v => flowers(v, 3, 0.24, '#f4f2e8', '#f0c830', '#3a5a24'),
+      stones: v => pebbles(v, 3, 0.1, '#5a5a56', '#9a9890') },
+    weights: { grass: 5, tall: 2.5, heather: 1.2, bracken: 1.2, bell: 0.6, white: 0.6, stones: 0.5 },
+    perCell: 10, cluster: ['heather', 'bracken', 'bell'],
+  },
   // The plains' farmland (`Cave.farm`, Westfall): short dry yellowed grass, stubble, dusty stones, a few dull weeds.
   plains_farm: {
     pieces: { grass: v => grass(v, 9, 0.36, '#5a5a2a', '#a8a060', 0.2), stubble: v => grass(v, 7, 0.2, '#6a5a34', '#b8a070', 0.26),
@@ -350,6 +387,14 @@ const COVER: Partial<Record<string, Cover>> = {
       twigs: v => twigs(v, 4, 0.4, '#6a6660', '#b0aaa0') },
     weights: { dry: 2, stones: 1.4, twigs: 0.6 },
     perCell: 4,
+  },
+  // The Barrens: the savanna, tall straw-gold grass in drifts, dry tufts, thorn scrub, tan stones, the odd dull flower.
+  barrens: {
+    pieces: { grass: v => grass(v, 12, 0.6, '#6a5a24', '#e0c870', 0.26), tall: v => grass(v + 9, 15, 0.85, '#6a5420', '#ecd488', 0.3),
+      tuft: v => grass(v + 4, 8, 0.32, '#5a4a20', '#c8a858', 0.18), shrub: v => twigs(v, 8, 0.34, '#4a3420', '#8a6a44', true),
+      stones: v => pebbles(v, 3, 0.1, '#7a6a48', '#c8b488'), weed: v => flowers(v, 3, 0.26, '#e8b040', '#a06018', '#6a5a24') },
+    weights: { grass: 4, tall: 3, tuft: 1.4, shrub: 0.6, stones: 0.6, weed: 0.3 },
+    perCell: 9, cluster: ['tall', 'weed'],
   },
   // The red canyons: the rugged one (minimal foliage): golden dry grass, thorny scrub, red stones.
   canyons: {

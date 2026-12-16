@@ -51,15 +51,18 @@ export interface ChunkLayout {
   rooms: { x: number; z: number; w: number; h: number }[];
 }
 
-/** A design's map turned and mirrored (memoised). */
-const turned = new Map<string, string[]>();
+/** A design's map turned and mirrored (memoised per design: ids like 'lair' or 'round' recur from deck to deck, so keyed
+ *  by id alone one zone's chunk would be drawn in another's and a seed's layout would hang on which zone was laid first). */
+const turned = new WeakMap<ChunkDef, Map<string, string[]>>();
 export function chunkMap(def: ChunkDef, rot: number, flip: boolean): string[] {
-  const key = `${def.id}:${rot}:${flip}`, hit = turned.get(key);
+  let mine = turned.get(def);
+  if (!mine) turned.set(def, mine = new Map());
+  const key = `${rot}:${flip}`, hit = mine.get(key);
   if (hit) return hit;
   const N = CHUNK_CELLS, src = def.map;
   let m = flip ? src.map(r => [...r].reverse().join('')) : [...src];
   for (let k = 0; k < rot; k++) m = Array.from({ length: N }, (_, y) => Array.from({ length: N }, (_, x) => m[N - 1 - x][y]).join('')); // (a quarter turn clockwise)
-  turned.set(key, m);
+  mine.set(key, m);
   return m;
 }
 

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { CELL, standable, zone, zoneSeed, type ZoneKind } from './world';
+import { CELL, ZONES, cellProps, standable, zone, zoneSeed, type ZoneKind } from './world';
 
 // Every zone laid out from hand-built chunks (chunks.ts): you can walk from where you land to the boss's lair and to
 // every camp, however the chunks fell.
 describe('hand-built chunks', () => {
   it('every chunked zone\'s lair and camps can be walked to from the settlement', () => {
-    for (const kind of ['forest', 'cave', 'swamp', 'snow', 'jungle', 'desert', 'peaks', 'haunted', 'plains', 'moonwood', 'cove', 'canyons'] as ZoneKind[]) for (let seed = 1; seed <= 4; seed++) {
+    for (const kind of ['forest', 'cave', 'swamp', 'snow', 'jungle', 'desert', 'peaks', 'haunted', 'plains', 'moonwood', 'cove', 'canyons', 'barrens', 'felwood'] as ZoneKind[]) for (let seed = 1; seed <= 4; seed++) {
       const z = zone(zoneSeed(seed * 53, kind)), key = (x: number, zz: number) => `${Math.floor(x / CELL)},${Math.floor(zz / CELL)}`;
       const ok = (cx: number, cz: number) => standable(z, { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL });
       const start = key(z.start.x, z.start.z), seen = new Set([start]), todo = [start];
@@ -13,6 +13,24 @@ describe('hand-built chunks', () => {
       const lair = z.lairs[kind]!;
       expect(seen.has(key(lair.x, lair.z)), `${kind} ${seed} lair`).toBe(true);
       for (const c of z.camps) expect(seen.has(key(c.x, c.z)), `${kind} ${seed} camp ${c.id}`).toBe(true);
+    }
+  }, 60000);
+
+  // (Steve, 2026-12-16: no invisible walls.) Every solid cell beside open ground shows it's in the way: a tree, rock,
+  // bush, cliff or the like, not bare ground or only grass and pebbles. (The sea, chasms and shacks draw their own.)
+  it('every solid cell you can walk up to has something standing in it', () => {
+    const SMALL = /^(f_grass|f_rock_2|sv_pebble|dl_pebble|sv_tuft|dl_tuft|mw_grass|sw_grass|ds_grass|hw_skull|hw_bone)/;
+    for (const kind of ZONES) for (let seed = 1; seed <= 2; seed++) {
+      const ws = zoneSeed(seed * 71, kind), dg = zone(ws).dungeons[0], bare: string[] = [];
+      for (const k of dg.open) {
+        const [cx, cz] = k.split(',').map(Number);
+        for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const n = `${cx + dx},${cz + dz}`;
+          if (dg.open.has(n) || dg.lava.has(n) || dg.built.has(n) || dg.chasm?.has(n)) continue;
+          if (!cellProps(ws, cx + dx, cz + dz).some(p => !SMALL.test(p.kind))) bare.push(n);
+        }
+      }
+      expect(bare.slice(0, 5), `${kind} ${seed}: ${bare.length} bare`).toEqual([]);
     }
   }, 60000);
 });
