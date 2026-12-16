@@ -456,6 +456,9 @@ const MODELS = {
   // hunched (scripts/blender/kobold.py).
   kobold: { src: mob('kobold'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The kobolds' caster, built on the kobold (scripts/blender/kobold_geomancer.py): a staff with a glowing crystal.
+  // The cave's troggs (scripts/blender/trogg.py) and their geomancer built on him (trogg_caster.py).
+  trogg: { src: mob('trogg'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  troggcaster: { src: mob('troggcaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   rockcaller: { src: mob('kobold_geomancer'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // The wild plains' quillbacks: KayKit's Barbarian rebuilt in Blender as a hunched boar-folk brute with a crest of
   // quills, tusks, hooves and a thorn club (scripts/blender/quilboar.py), and their earthcaller in a red robe with a

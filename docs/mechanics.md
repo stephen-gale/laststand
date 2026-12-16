@@ -155,6 +155,7 @@ the band's bottom up to five above it.
   | Blackmane Fetishes | collect | 8 totem fetishes | the red canyons' Blackmane tauren (hornbreakers and spiritcallers) | 60% | 260 |
   | Quillback Quills | collect | 10 barbed quills | the red canyons' quillbacks (tuskers and earthcallers) | 60% | 260 |
   | Living Stone | collect | 6 living stones | the cave's Cragfist Elementals | 60% | 260 |
+  | Trogg Stones | collect | 10 stone shards | the cave's Gravelback troggs (skullbashers and geomancers) | 55% | 260 |
   | Candle Stubs | collect | 10 candle stubs | the cave's kobolds (diggers and rockcallers) | 60% | 260 |
   | Gloamfeather Plumes | collect | 8 Gloamfeather plumes | Moonwood's owls | 60% | 260 |
   | Glimmering Wingscales | collect | 8 glimmering wingscales | Moonwood's faerie dragons (darters) | 60% | 260 |
@@ -274,6 +275,7 @@ the band's bottom up to five above it.
   | Worg Hunt | slay | slay 8 worgs | the haunted woods' Shadowmaw Worgs | every kill | 200 |
   | Ground the Blightwings | slay | slay 10 gargoyles | the haunted woods' Blightwing Gargoyles | every kill | 200 |
   | Hush the Wailing | slay | slay 10 banshees | the haunted woods' Mournveil banshees | every kill | 200 |
+  | Back into the Deep | slay | slay 10 troggs | the cave's Gravelback troggs | every kill | 200 |
   | Unstitched | slay | slay 6 abominations | the haunted woods' Gutstitch abominations | every kill | 200 |
   | The Grimhowl Pack | slay | slay 10 worgen | the haunted woods' Grimhowl worgen | every kill | 200 |
   | Wings over Moonwood | slay | slay 10 hippogryphs | Moonwood's Duskplume Hippogryphs | every kill | 200 |
@@ -659,7 +661,7 @@ the band's bottom up to five above it.
 - Walls are solid (they come from each place's grid) and kept low on the side facing the camera. Both are **well lit,
   like WoW's caves and dungeons** (bright coloured light, a tinted haze, not darkness): the cave warm amber, the crypt
   cool blue-green, with **torches** along the walls (warm flames in the cave, ghostly green in the crypt).
-- **The cave** is the goblins' mine gone to the vermin: rock walls, ore, stone and old timber, lanterns on the walls, crates, barrels, chains and the odd anvil; rats (in swarms), Shadeweb Widows (big spiders), bat flocks (Gloomfang Bats; Pallid Nightwings among the later ones, and in pairs), spiked oozes and mushnubs (with a grown one now and then), kobold diggers in gangs of three to six (rockcallers among the later ones), Cragfist Elementals (living stone, in ones to threes further in), among rock masses heaped up all over its floor (its goblin crews keep to Gloomwood now). **The crypt is gone as a zone** (Steve, 2026-12-14): it was made a graveyard, then folded into the haunted woods,
+- **The cave** is the goblins' mine gone to the vermin: rock walls, ore, stone and old timber, lanterns on the walls, crates, barrels, chains and the odd anvil; rats (in swarms), Shadeweb Widows (big spiders), bat flocks (Gloomfang Bats; Pallid Nightwings among the later ones, and in pairs), spiked oozes and mushnubs (with a grown one now and then), kobold diggers in gangs of three to six (rockcallers among the later ones), Cragfist Elementals (living stone, in ones to threes further in), Gravelback trogg bands (skullbashers with clubs, geomancers hurling rocks among the later ones), among rock masses heaped up all over its floor (its goblin crews keep to Gloomwood now). **The crypt is gone as a zone** (Steve, 2026-12-14): it was made a graveyard, then folded into the haunted woods,
   two night-time undead zones being too alike; its dead (skeletons and ghoul packs) live there now and its graveyard is
   one of their landmarks. (Its code stays, unflown: `crypt` keeps its place in the zones' seed order so the others' and
   your city's seeds stay put; the Lich and his quest wait unused.) The forest keeps woodland things (goblins, gnolls, orcs, wolves).
@@ -1679,6 +1681,8 @@ items and levels counted before achievements came in count towards them. Defined
 | Blackmane Spiritcaller | 170 | 16 | 1.05 s | 4 | The red canyons' tauren shamans, in green robes with a horned-skull staff, in the later Blackmane bands: keep about 9 m away and hurl lightning. Hitting it interrupts it |
 | Quillback Tusker | 120 | 11 | 0.9 s | 3 | The red canyons': hunched boar-folk brutes with a crest of quills, tusks and a thorn club, in war bands of three to six; an overhead club chop (1.5 m). Hitting it interrupts it |
 | Quillback Earthcaller | 110 | 14 | 1 s | 3 | The red canyons' quillback casters, in red robes, in the later war bands: keep about 9 m away and hurl glowing rocks. Hitting it interrupts it |
+| Gravelback Skullbasher | 130 | 12 | 0.95 s | 3 | The cave's troggs: hunched, long-armed brutes in tan hide crusted with stone shards (a crest down the skull, growths on shoulders, elbows and calves), a hooked nose and an underbite of jagged teeth, a stone-studded club; in bands of three to six; an overhead club chop (1.6 m) |
+| Gravelback Geomancer | 105 | 13 | 1 s | 3 | The troggs' earth-casters, slate-blue with white stone, a hide mantle and glowing rocks hanging over their shoulders, in the later trogg bands: keep about 9 m away and hurl rocks. Hitting it interrupts it |
 | Kobold Digger | 85 | 8 | 0.85 s | 2 | The cave's: small, hunched, pink-skinned rat-folk with a candle on a tin cap and a pickaxe, quick, in gangs of three to six; an overhead pick chop (1.35 m). Hitting it interrupts it |
 | Cragfist Elemental | 330 | 20 | 1.25 s | 5 | The cave's living stone: floating slabs of sandstone, a little head crowned with a flame, great stone forearms banded with glowing runes; in ones to threes further in, a slow overhead slam. Can't be interrupted |
 | Kobold Rockcaller | 90 | 12 | 1 s | 3 | The cave's kobold casters, in the later kobold gangs: keep about 9 m away and hurl glowing rocks. Hitting it interrupts it |

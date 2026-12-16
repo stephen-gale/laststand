@@ -1219,3 +1219,13 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
 - Sources, census and brief: models branch `mobs/grub/`. Palettes variant-a (pink rot worm) and variant-b (pale
   ravager grub) on the models branch, unwired. Extras on the mob list: the Silithid grub (desert) and the giant
   burrowing worm.
+
+## Gravelback troggs (2026-12-16)
+- Types `trogg` (Gravelback Skullbasher, 1H chop with a club) and `troggcaster` (Gravelback Geomancer, 'rock' shots,
+  Spellcast_Shoot), both HEIGHT 1.75, in the cave's tiers (bands of three to six; two bands in the later tiers).
+- `scripts/blender/trogg.py`: gnollkit's road on the Barbarian (as gnoll.py): slim_body, arms lengthened by pose-scaling
+  (troll.py's way) and the forearms thickened, own head (no ground_head), stone-shard crest and growths, the Barbarian's
+  chest strap bared (leather faces above the belt moved to hide), hunch made the rest pose. Writes two colour variants
+  (slate-blue Rockjaw, violet Caverndeep); `trogg_caster.py` opens trogg.blend and uses variant a for the Geomancer.
+- Sources, census table and brief: models branch `mobs/trogg/`. Extras on the mob list: backbreaker, ambusher, digger,
+  irradiated (a palette).
