@@ -1069,7 +1069,7 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   a tail tuft, teeth rows, nose, claws; eyes and paw fire a second material `plaguehound_glow` (0.6). Runes are painted
   from a baked rest-position image (rings on the shoulders, haunches and neck, bars down the forelegs). UVs: hide islands
   scaled up before packing so the mane's many spikes don't take the atlas. ~10.4k tris, one 512 atlas + glow.
-- Type `plaguehound` (Runescar Plaguehound), HEIGHT 1.9 (to the ear tips), haunted tiers (packs of 2, 3, 3, 4) until the
+- Type `plaguehound` (Runescar Plaguehound), HEIGHT 1.4 (to the ear tips; Steve 2026-12-16: smaller, about a Timber Wolf), haunted tiers (packs of 2, 3, 3, 4) until the
   Plaguelands ship; quest plaguefangs, and chiefBlight takes it; achievements family 'beasts'. Variants a (cursed
   darkhound, lavender) and b (bloodhound, red) unwired. Brief, census and renders: `mobs/plaguehound/` on the models branch.
 
@@ -1121,7 +1121,7 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
 - No knuckle-walking clip on the KayKit rig, so (Steve 2026-12-16: much smaller, almost round, look as if on all fours) the trunk is baked pitched far forward (spine 26°, chest 34°, head -56°, G_SPINE/G_CHEST/G_HEAD), arms stretched (1.25, 1.5) so the knuckles reach the ground in the idle, and knuckle_run() rewrites Running_A's arm keys: arms hanging from the idle pose, swinging 22° forward / 16° back with the opposite leg. HEIGHT 1.3 / 1.6.
 
 ## Felguards (2026-12-15)
-- `scripts/blender/felguard.py <kk> <out>`: KayKit's Barbarian, slimmed (Steve 2026-12-16: slim and athletic; slim_body torso 0.78/0.8, limbs 0.8, then muscle back on arms/chest). The belly under the waist plate is drawn in to `taper(z)` (hips, narrow waist, chest) and the plate fitted to that taper, so it reads as a V; only the pecs show. Legs 1.4× (upperleg pose-scaled, the hips
+- `scripts/blender/felguard.py <kk> <out>`: KayKit's Barbarian, slimmed (Steve 2026-12-16: slim and athletic; slim_body torso 0.78/0.8, limbs 0.8, then muscle back on arms/chest). The belly under the waist plate is drawn in to `taper(z)` (hips, narrow waist, chest) and the plate fitted to that taper, so it reads as a V; only the pecs show. Steve 2026-12-16 ("pecs and shoulders look odd"): the Barbarian's neck/upper-back mound is brought down and in, trapezius slopes neck to shoulder, flat pecs high on the chest sweeping into the armpits, pauldrons are deep domes over the shoulder + a lower lame with gold bands (no flat discs). Legs 1.4× (upperleg pose-scaled, the hips
   raised by the same amount, `armature_apply`, as dwarf.py shortens them), the waist (hips/spine) drawn in, the legs
   drawn in toward their bones, then all-new parts: own demon head (loft), crest horns, back spines on a back plate,
   pauldrons, vambraces, a belt over the Barbarian's own (his belt is drawn into his torso's swatch, so the torso is
