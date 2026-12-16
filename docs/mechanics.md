@@ -594,7 +594,7 @@ the band's bottom up to five above it.
   camp comes back **45 s** later, once you're 52 m away (out of sight).
 - **Mob areas, no packs** (Steve, 2026-12-16: as in WoW, mobs don't walk in packs but alone, each kind in an area of its
   own, about ten of them, so a gathering quest is done in one place without travelling; `spreadCamps` in `world.ts`,
-  `SPREAD` in `tuning.ts`). In every chunked wild zone each chunk is one **mob area**: its camps all take one kind (one
+  `SPREAD` in `tuning.ts`). In every wild zone each chunk is one **mob area**: its camps all take one kind (one
   of its tier's groups, the zone's least used yet so every kind has its areas; a set piece's its landmark's people), at
   the tier of the chunk's middling walk from the settlement. Those camps are only the spots it's spread round: **10**
   lone wanderers (fewer where there's no room, as in the cove's shallows), each **a camp of its own** (one mob), at least
@@ -605,7 +605,9 @@ the band's bottom up to five above it.
   Pull one and only it comes, unless another of its area has wandered within **5 m** of it (WoW's social pull: that one
   comes too, and any within 5 m of it). Each comes back by itself 45 s after it falls, once you're 52 m off. A lone one
   drops a green **0.3 ×** as often as a camp did, and is a rare elite 0.3 × as often; the cheer (and the achievement's
-  camp cleared) is for clearing a whole area. Gloomwood keeps its packs until it moves onto chunks.
+  camp cleared) is for clearing a whole area. Gloomwood the same (on its glades, off its roads, clear of its landmarks and
+  the ruins; a landmark's chunk its landmark's people); only the ruins' camp stays a camp. Lone wanderers get no tents
+  or campfire.
 
 ## The biomes' zones: the cave, the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild plains, the jungle, the pirate cove and the red canyons
 - **Only mobs rebuilt WoW-style are laid in camps** (Steve, 2026-12-14, "remove mobs we haven't wowified"; the mob list's

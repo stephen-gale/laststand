@@ -47,9 +47,6 @@ export const WORLD = { hw: CHUNKS.w * CHUNKS.size / 2, hh: CHUNKS.h * CHUNKS.siz
  *  edge stays out of sight. */
 export const SOUTH = WORLD.hh - 16;
 
-<<<<<<< HEAD
-export interface CampDef { id: number; x: number; z: number; enemies: EnemyType[]; tier: number; boss?: boolean; side?: boolean; cave?: boolean; site?: SiteKind; area?: number } // site: held at a landmark. area: one of a mob area's lone wanderers (spreadCamps), its chunk
-=======
 /** The folk who keep a fire in the middle of their camp (Steve 2026-12-15: "campfires for mobs to sit around"); beasts,
  *  the dead and spirits don't. */
 const FIRE_KIN = new Set<EnemyType>(['orc', 'orccaster', 'ogre', 'ogremage', 'hobgoblin', 'gnoll', 'gnollbrute', 'gnollmystic', 'quilboar', 'troll',
@@ -57,10 +54,9 @@ const FIRE_KIN = new Set<EnemyType>(['orc', 'orccaster', 'ogre', 'ogremage', 'ho
   'goblincaster', 'tauren', 'taurencaster', 'trogg', 'troggcaster', 'mosscannibal', 'mossflayer', 'ironguard', 'firebinder', 'corsair', 'gunner',
   'tribal', 'raider', 'pactwarlock', 'pactenforcer', 'centaur', 'centaurbrute', 'centaurcaster', 'witchdoctor'] as EnemyType[]);
 /** Whether a camp has a fire in its middle (a fire pit the view lights and the sound crackles round). */
-export const campFire = (c: CampDef) => !c.boss && !c.cave && !c.site && c.enemies.some(t => FIRE_KIN.has(t));
+export const campFire = (c: CampDef) => !c.boss && !c.cave && !c.site && c.area === undefined && c.enemies.some(t => FIRE_KIN.has(t));
 
-export interface CampDef { id: number; x: number; z: number; enemies: EnemyType[]; tier: number; boss?: boolean; side?: boolean; cave?: boolean; site?: SiteKind } // site: held at a landmark
->>>>>>> origin/main
+export interface CampDef { id: number; x: number; z: number; enemies: EnemyType[]; tier: number; boss?: boolean; side?: boolean; cave?: boolean; site?: SiteKind; area?: number } // site: held at a landmark. area: one of a mob area's lone wanderers (spreadCamps), its chunk
 
 /** The forest's landmarks, one to a chunk now and then: a lumber mill the woodland bandits have taken, an abandoned tower
  *  with an ogre's camp in its ruins, a ruined farmstead, and a ring of standing stones where wolves den. */
@@ -751,15 +747,12 @@ function chunkCave(r: () => number, kind: DungeonKind, box: Box, deck: ChunkDef[
   const cave: Cave = { kind, name: '', box, mouths: [], entrance: yard, exit: yard, start: yard, end: yard, rooms: L.rooms, open: L.open, torches, water, lava, built: new Set(),
     alt: L.alt, road: L.road, chasm: L.chasm, bridges: L.bridges,
     chunks: { origin: L.origin, placed: L.placed.map(p => ({ id: p.def.id, name: p.def.name, i: p.i, j: p.j })) } };
-<<<<<<< HEAD
-  const camps: (Omit<CampDef, 'id' | 'enemies' | 'tier'> & { mark?: MarkKind })[] = L.camps.map(c => ({ x: c.x, z: c.z, cave: true, area: c.chunk, ...(c.mark ? { mark: c.mark } : {}) }));
-  return { cave, camps, yard, gateTo: { x: yard.x, z: yard.z - SETTLEMENT.deep / 2 - 3 * CELL }, lair: L.lair as Vec | undefined, anchors: L.anchors.map(a => ({ kind: a.kind, x: a.x, z: a.z, rot: a.rot })) };
-=======
-  const camps: (Omit<CampDef, 'id' | 'enemies' | 'tier'> & { mark?: MarkKind })[] = L.camps.map(c => ({ x: c.x, z: c.z, cave: true, ...(c.mark ? { mark: c.mark as MarkKind } : {}) }));
+  const camps: (Omit<CampDef, 'id' | 'enemies' | 'tier'> & { mark?: MarkKind })[] = L.camps.map(c => ({ x: c.x, z: c.z, cave: true, area: c.chunk, ...(c.mark ? { mark: c.mark as MarkKind } : {}) }));
   return { cave, camps, yard, gateTo: { x: yard.x, z: yard.z - SETTLEMENT.deep / 2 - 3 * CELL }, lair: L.lair as Vec | undefined, anchors: L.anchors.map(a => ({ kind: a.kind as MarkKind, x: a.x, z: a.z, rot: a.rot })) };
->>>>>>> origin/main
 }
 
+/** Whether a point is in or just outside a settlement whose yard's middle is `yard`. */
+const nearYard = (yard: Vec, p: Vec) => Math.hypot(yard.x - p.x, yard.z - p.z) < Math.max(SETTLEMENT.wide, SETTLEMENT.deep) / 2 + 3 * CELL;
 const tagOf = (c: CampDef) => [...new Set(c.enemies)].sort().join('+');
 /** The kinds an area's lone wanderers are: those of the most of its camps. */
 function areaKindOf(camps: CampDef[]): EnemyType[] {
@@ -771,19 +764,10 @@ function areaKindOf(camps: CampDef[]): EnemyType[] {
  *  Each area's camps (a chunk's, all one kind) are the spots they're spread round: every lone one is a camp of its own
  *  (woken, pulled, cleared and back again by itself), on open ground off the roads, the water's edge, the landmarks'
  *  footings, the shrines, the lair and the settlement. A camp that isn't an area's (the boss's) stays as it is. */
-export function spreadCamps(seed: number, cave: Cave, camps: CampDef[], avoid: Vec[], clear: Set<string>, nearYard: (p: Vec) => boolean): CampDef[] {
+export function spreadCamps(seed: number, camps: CampDef[], ok: (p: Vec, home: CampDef) => boolean): CampDef[] {
   let s = (seed ^ 0x5bd1e995) >>> 0;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
-  const out: CampDef[] = [], key = (p: Vec) => `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
-  const ok = (p: Vec, home: CampDef) => {
-    const k = key(p);
-    if (!cave.open.has(k) || cave.lava.has(k) || cave.built.has(k) || cave.road?.has(k) || clear.has(k) || nearYard(p)) return false;
-    // (The same country as its spot: the shallows or dry ground, the highlands or the lowland, the farmland or not, so the
-    // naga keep to the water, the owlbeasts to the heights and the harvest golems to the fields.)
-    const h = key(home);
-    if (cave.water.has(k) !== cave.water.has(h) || !!cave.alt?.has(k) !== !!cave.alt?.has(h) || !!cave.farm?.cells.has(k) !== !!cave.farm?.cells.has(h)) return false;
-    return avoid.every((a, n) => Math.hypot(a.x - p.x, a.z - p.z) > (n === 0 ? SPREAD.lair : SPREAD.shrine));
-  };
+  const out: CampDef[] = [];
   const areas = new Map<number, CampDef[]>();
   for (const c of camps) if (c.area === undefined || c.boss) out.push(c); else areas.set(c.area, [...(areas.get(c.area) ?? []), c]);
   for (const [area, all] of [...areas].sort((a, b) => a[0] - b[0])) {
@@ -796,7 +780,7 @@ export function spreadCamps(seed: number, cave: Cave, camps: CampDef[], avoid: V
       for (let gap = SPREAD.gap, done = false; gap > SPREAD.gap * 0.5 && !done; gap *= 0.8) for (let t = 0; t < 14 && !done; t++) {
         const a = r() * Math.PI * 2, d = Math.sqrt(r()) * SPREAD.reach, p = { x: home.x + Math.cos(a) * d, z: home.z + Math.sin(a) * d };
         if (!ok(p, home) || placed.some(o => Math.hypot(o.x - p.x, o.z - p.z) < gap) || out.some(o => o.area !== undefined && o.area !== area && Math.hypot(o.x - p.x, o.z - p.z) < SPREAD.gap)) continue;
-        placed.push({ id: 0, x: p.x, z: p.z, enemies: [pick(r(), home.enemies)], tier: home.tier, cave: home.cave, area, ...(home.site ? { site: home.site } : {}) });
+        placed.push({ id: 0, x: p.x, z: p.z, enemies: [pick(r(), home.enemies)], tier: home.tier, ...(home.cave ? { cave: true } : {}), area, ...(home.site ? { site: home.site } : {}) });
         done = true;
       }
     }
@@ -864,13 +848,17 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
   // (The bridges over a chunked zone's chasms, as scenery of their own.)
   for (const b of cave.bridges ?? []) { const k = `${Math.floor(b.x / CELL)},${Math.floor(b.z / CELL)}`; siteCells.set(k, [...(siteCells.get(k) ?? []), { kind: 'lm_rope_bridge', x: b.x, z: b.z, rot: b.rot, scale: b.len / BRIDGE_LEN, r: 0 }]); }
   if (cave.farm) farmFields(seed, cave, [lair, cave.start, ...shrines], siteCells, siteClear);
-<<<<<<< HEAD
   // WoW's way (Steve, 2026-12-16): no packs; each area's camps become its kind's lone wanderers spread over it.
-  const spread = deck ? spreadCamps(seed, cave, camps, [lair, ...shrines], siteClear, yard => Math.hypot(yard.x - laid.yard.x, yard.z - laid.yard.z) < Math.max(SETTLEMENT.wide, SETTLEMENT.deep) / 2 + 3 * CELL) : camps;
-  cave.name = namer(r)(kind);
-=======
+  const key = (p: Vec) => `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`, avoid = [lair, ...shrines];
+  const spread = deck ? spreadCamps(seed, camps, (p, home) => {
+    const k = key(p), h = key(home);
+    if (!cave.open.has(k) || cave.lava.has(k) || cave.built.has(k) || cave.road?.has(k) || siteClear.has(k) || nearYard(laid.yard, p)) return false;
+    // (The same country as its spot: the shallows or dry ground, the highlands or the lowland, the farmland or not, so the
+    // naga keep to the water, the owlbeasts to the heights and the harvest golems to the fields.)
+    if (cave.water.has(k) !== cave.water.has(h) || !!cave.alt?.has(k) !== !!cave.alt?.has(h) || !!cave.farm?.cells.has(k) !== !!cave.farm?.cells.has(h)) return false;
+    return avoid.every((a, n) => Math.hypot(a.x - p.x, a.z - p.z) > (n === 0 ? SPREAD.lair : SPREAD.shrine));
+  }) : camps;
   cave.name = BIOME_LABEL[kind];
->>>>>>> origin/main
   // The settlement where you land (its gate on the north, toward the rest), the flight master inside.
   const town = layTown(r, laid.yard, [{ side: 'n', toward: laid.gateTo }], SETTLEMENT.wide, SETTLEMENT.deep, 'settlement');
   town.name = SETTLEMENT_NAME[kind];
@@ -1005,11 +993,25 @@ function forestZone(seed: number): Zone {
   // (Each landmark's own camp: the nearest in its chunk, its people.)
   const siteCamp = new Map<typeof wild[number], SiteKind>();
   for (const st of sites) { const c = wild.filter(c => !siteCamp.has(c)).sort((a, b) => Math.hypot(a.x - st.x, a.z - st.z) - Math.hypot(b.x - st.x, b.z - st.z))[0]; if (c) siteCamp.set(c, st.kind); }
-  const camps: CampDef[] = wild.map((c, n) => {
-    const t = Math.min(TIERS.length - 1, Math.floor(far(c) / most * TIERS.length * 0.999)), kind = siteCamp.get(c);
-    return { id: n + 1, x: c.x, z: c.z, enemies: pickOf((kind ? SITE_TIERS[kind] : TIERS)[t]), tier: t, ...(kind ? { site: kind } : {}) };
+  // (Each chunk one mob area, as the wild zones' (spreadCamps): one kind all through it, the zone's least used yet, at
+  // the tier of its middling walk; a landmark's chunk its landmark's people.)
+  const used = new Map<EnemyType, number>(), areaOf = new Map<number, { t: number; g: EnemyType[]; site?: SiteKind }>();
+  for (const c of wild) if (!areaOf.has(c.chunk)) {
+    const of = wild.filter(o => o.chunk === c.chunk), t = Math.min(TIERS.length - 1, Math.floor(of.reduce((a, o) => a + far(o), 0) / of.length / most * TIERS.length * 0.999));
+    const site = of.map(o => siteCamp.get(o)).find(k => k);
+    let g: EnemyType[];
+    if (site) g = pickOf(SITE_TIERS[site][t]);
+    else { const score = (x: EnemyType[]) => Math.max(...x.map(e => used.get(e) ?? 0)), low = Math.min(...TIERS[t].map(score)); g = pickOf(TIERS[t].filter(x => score(x) === low)); }
+    for (const e of new Set(g)) used.set(e, (used.get(e) ?? 0) + 1);
+    areaOf.set(c.chunk, { t, g, ...(site ? { site } : {}) });
+  }
+  const homes: CampDef[] = wild.map((c, n) => { const a = areaOf.get(c.chunk)!; return { id: n + 1, x: c.x, z: c.z, enemies: [...a.g], tier: a.t, area: c.chunk, ...(a.site ? { site: a.site } : {}) }; });
+  homes.push({ id: homes.length + 1, x: ruins.x, z: ruins.z - 2, enemies: pickOf(TIERS[TIERS.length - 1]), tier: TIERS.length - 1 }); // (the ruins' camp stays a camp, in no area)
+  // (On open ground off the roads, clear of the landmarks, the ruins and the settlement.)
+  const camps = spreadCamps(seed, homes, p => {
+    const k = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
+    return L.open.has(k) && !L.road.has(k) && !nearYard(yard, p) && Math.hypot(p.x - ruins.x, p.z - ruins.z) > ruins.r + 6 && sites.every(st => Math.hypot(p.x - st.x, p.z - st.z) > st.r + 2);
   });
-  camps.push({ id: camps.length + 1, x: ruins.x, z: ruins.z - 2, enemies: pickOf(TIERS[TIERS.length - 1]), tier: TIERS.length - 1 });
   // Four shrines, each in a chunk of its own (not the settlement's, the ruins' or a landmark's), on open ground away from the camps.
   const shrineKinds: ShrineKind[] = ['power', 'frenzy', 'warding', 'storm'], shrines: Zone['shrines'] = [];
   const rooms = L.rooms.filter((_, n) => L.placed[n].def.role === 'link');
@@ -1224,7 +1226,7 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
   const byMouth = z.dungeons.some(g => [g.entrance, g.exit].some(m => Math.hypot(p.x - m.x, p.z - m.z) < (g.kind === 'crypt' ? GRAVEYARD + 1 : 7)));
   out.push(...(z.siteCells.get(`${cx},${cz}`) ?? [])); // (a landmark's pieces)
   for (const c of z.camps) {
-    if (c.boss || c.cave || c.site || byMouth) continue;
+    if (c.boss || c.cave || c.site || c.area !== undefined || byMouth) continue; // (a lone wanderer has no camp to dress)
     if (campFire(c) && Math.floor(c.x / CELL) === cx && Math.floor(c.z / CELL) === cz) out.push({ kind: 'lm_firepit', x: c.x, z: c.z, rot: c.id, scale: 1, r: 0 }); // (no collision: the fights' footwork round the middle of a camp stays as it was)
     const d = Math.hypot(p.x - c.x, p.z - c.z);
     if (d > 4.5 && d < 7.5 && rnd() < 0.45) {
