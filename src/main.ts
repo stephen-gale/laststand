@@ -11,6 +11,7 @@ import '@fontsource/alegreya-sans/latin-800.css';
 import { MAX_LEVEL, MOB, SHRINE, con, mobScale, questLevel, xpFor, type QuestDef, SHRINE_NAMES, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, spent, tierOpen, xpToNext } from './engine/talents';
 import { ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, setProgress, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, kitOf, onlyFor, slotsFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { atQuests, baseOf, flights, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
+import { landingPlace, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { BIOME_LABEL } from './engine/names';
 import { ABILITIES, CHAIN, CLASS_ABILITIES, TWIN, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, PET_FAMILIES, PET_IDS, DEMON_IDS, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
@@ -200,12 +201,17 @@ async function start() {
     state.givers.some(g => g.status === 'done') ? { glyph: '?', colour: '#ffd200' }
       : state.givers.some(g => g.status === 'offer') ? { glyph: '!', colour: '#ffd200' }
       : state.givers.some(g => g.status === 'taken') ? { glyph: '?', colour: '#a8a8a8' } : null;
+  /** The places of the zone not yet found this visit (the full map hides them: explore.ts). */
+  const fogOf = () => {
+    const z = zone(state.worldSeed), all = placesOf(z), known = state.seen?.seed === state.worldSeed ? state.seen.areas : [landingPlace(z)];
+    return { all, hidden: all.filter((_, k) => !known.includes(k)) };
+  };
   // Tap the mini map: the whole map takes over the screen (the game waits); × or a tap closes it.
   const worldmap = $('worldmap');
   $('minimap').addEventListener('click', () => {
     if (paused || state.phase !== 'fight') return;
     paused = true; worldmap.hidden = false;
-    minimap.drawAll(worldmap.querySelector('canvas')!, state.player.pos, state.player.facing, mapGoals(), mapMarks());
+    minimap.drawAll(worldmap.querySelector('canvas')!, state.player.pos, state.player.facing, mapGoals(), mapMarks(), fogOf());
   });
   worldmap.addEventListener('click', () => { worldmap.hidden = true; paused = false; last = performance.now(); });
   /** What a level brings that you didn't have: an ability, a fighting style or the horse. */
@@ -1165,6 +1171,7 @@ async function start() {
             if (e.type === 'drop' && e.item.rarity === 'epic') { showBanner(`<span class="epic">${esc(e.item.name)}</span>`, 'Epic!'); document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding'); }
             if (e.type === 'rare') showBanner(`<span class="silver">${esc(e.name)}</span>`, 'A rare elite is near');
             if (e.type === 'discover') { showBanner(`Discovered: ${e.name}`, `+${e.xp} XP`); sfx.learn(); setTimeout(keepRun, 0); }
+            if (e.type === 'explored') setTimeout(() => showBanner(`${BIOME_LABEL[e.zone]} explored`, 'Every place found'), 2200);
             if (e.type === 'questAccept') { const q = questDef(state, e.id), g = state.givers[e.giver]; profile.recent = structuredClone(state.recent); saveProfile(profile); showBanner(q.name, `${askLine(q)} · ${BIOME_LABEL[g.where]}`); setTimeout(keepRun, 0); }
             if (e.type === 'questReady') { const q = questDef(state, e.id); showBanner(q.kind === 'boss' ? `${bossName(lastBoss)} slain!` : q.name, 'Objectives complete'); }
             if (e.type === 'hearth' && !e.on) { castbar.classList.add('stopped'); castbar.querySelector('span')!.textContent = 'Interrupted'; setTimeout(() => { castbar.classList.remove('stopped'); castbar.querySelector('span')!.textContent = 'Hearthstone'; }, 900); }

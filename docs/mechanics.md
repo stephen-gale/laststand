@@ -377,10 +377,14 @@ the band's bottom up to five above it.
   up, or the nearest camp of them), or a giver with a quest done (or, with nothing taken, one with a quest on offer), **down the way you'd walk**: it finds the shortest way along the paths and trails
   and through the areas' passages and open cells (Gloomwood's glades and the woods' edges too; never across an area's wall) and points at a spot 12 m
   along it, worked out four times a second. While a boss is up it points to him. Hidden once the target's on screen, or within 12 m.
-- **Discovery XP** (Steve, 2026-12-15): coming within **6 m** of a landmark's ground (a wild zone's landmarks, the forest's
-  mill, tower, farmstead and standing stones) brings up "Discovered: [its name]" and gives **0.15 × a quest's XP**
-  (`DISCOVER`), once each visit (a zone's laid out afresh each flight, its landmarks with it). Names: `MARK_NAMES` and
-  `SITE_NAMES` in `landmarks.ts`.
+- **Exploring** (Steve, 2026-12-16, as WoW; it took over the 2026-12-15 landmark discovery XP): each of a wild zone's
+  chunks is a **place** (`src/engine/explore.ts`), named after its landmark if it holds one (`MARK_NAMES` in
+  `landmarks.ts`) or else after its design ("The Long Grass"; a design laid twice in a zone gets the way it lies from the
+  zone's middle in front: "The Northern Long Grass"). You land knowing only the settlement's place; walking into another
+  brings up "Discovered: [its name]" and gives **0.1 × a quest's XP** (`DISCOVER`), once each visit (a zone's laid out
+  afresh each flight). The full map hides places not yet found under a soft dark fog; shrines, quest objectives, givers,
+  the flight master and loot show on it all the same, and the mini map is never fogged (as WoW's). Every place found
+  in one visit: "[zone] explored" (and its achievement). Not in the city.
 - Health comes back at **8 per second** after **5 s** without being hurt.
 - **Dying ends the run** (summary: XP gained, kills, time, greens found), back to the home screen. You keep the XP and
   the greens.
@@ -1571,7 +1575,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Category | Achievements |
 |---|---|
 | Character | Reach level 5, 10, 15, 20, 25 and 30 |
-| Exploration | Discover 10, 50 and 200 landmarks; use 10 and 100 shrines (flying to each zone went, 2026-12-15) |
+| Exploration | Discover 10, 50 and 200 places; explore each wild zone (every place in one visit: "Explore [zone]") and all of them ("Seasoned Explorer"); use 10 and 100 shrines (flying to each zone went, 2026-12-15) |
 | Quests | Hand in 1, 10, 25, 50, 100 and 250 quests; a quest for every zone; 25 quests in each zone ("Friend of the [zone]") |
 | Bosses | Defeat each of the 11 bosses, all of them, 10 and 50 bosses |
 | Slayer | Defeat 100, 1,000, 5,000 and 10,000 enemies; 100 of each family (beasts, vermin, goblins and kobolds, quillbacks, bandits and raiders, undead, monsters, elementals and oozes, sea folk, dragonkin, gnolls, leper gnomes, harvest golems, dinosaurs); one of every kind of foe |

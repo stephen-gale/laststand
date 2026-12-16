@@ -11,7 +11,7 @@ import { BASE_OF, LOOT, EPIC, isCaster, epicItem, epicsLeft, heldBracket, type I
 import { along, route } from './nav';
 import { GIVER_SPOTS, inTown } from './town';
 import { BIOME_LABEL } from './names';
-import { MARK_NAMES } from './landmarks';
+import { landingPlace, placeAt, placesOf } from './explore';
 import { CHUNKS, WORLD, WORLD_SEED, ZONES, ZONE_STRIDE, runSeed, zoneMobs, woodAt, collide, depthIn, dungeonAt, standable, zone, zoneKind, zoneSeed, type ZoneKind, type CampDef, type Zone } from './world';
 
 /** The zone you're in, and your city (its tavern, where the Hearthstone brings you when the city was the last flight). */
@@ -203,22 +203,23 @@ function updateCrumb(s: State, ev: GameEvent[]) {
   gainXp(s, xp, s.player.pos, ev, true);
 }
 
-/** A landmark found (coming within DISCOVER.reach of its ground): its name and some XP, once each visit (a zone's laid
- *  out afresh each flight). Looked at four times a second. */
+/** Exploring (explore.ts): walking into a place of the zone not yet found this visit shows it on the map and brings up
+ *  "Discovered: [its name]" with some XP; the place you land in is known from the start. Every place found: the zone
+ *  explored. Looked at four times a second. */
 function updateDiscover(s: State, ev: GameEvent[]) {
   if (s.tick % 15) return;
   const z = zone(s.worldSeed);
   if (z.kind === 'town') return;
-  if (s.seen?.seed !== s.worldSeed) s.seen = { seed: s.worldSeed, ids: [] };
-  const p = s.player.pos, seen = s.seen;
-  const all = [...(z.marks ?? []).map((m, i) => ({ id: `m${i}`, name: MARK_NAMES[m.kind], at: m }))];
-  for (const m of all) {
-    if (seen.ids.includes(m.id) || Math.hypot(m.at.x - p.x, m.at.z - p.z) > m.at.r + DISCOVER.reach) continue;
-    seen.ids.push(m.id);
-    const xp = questXpOf(s, QUEST.xp * DISCOVER.xp);
-    ev.push({ type: 'discover', name: m.name, xp, pos: { ...p } });
-    gainXp(s, xp, p, ev, true);
-  }
+  const places = placesOf(z);
+  if (!places.length) return;
+  if (s.seen?.seed !== s.worldSeed || !s.seen.areas) { const l = landingPlace(z); s.seen = { seed: s.worldSeed, areas: l >= 0 ? [l] : [] }; }
+  const p = s.player.pos, seen = s.seen, k = placeAt(z, p);
+  if (k < 0 || seen.areas.includes(k)) return;
+  seen.areas.push(k);
+  const xp = questXpOf(s, QUEST.xp * DISCOVER.xp);
+  ev.push({ type: 'discover', name: places[k].name, xp, pos: { ...p } });
+  gainXp(s, xp, p, ev, true);
+  if (seen.areas.length === places.length) ev.push({ type: 'explored', zone: z.kind });
 }
 
 /** A taken quest's done: back to its giver to hand it in. */
