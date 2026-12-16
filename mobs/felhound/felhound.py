@@ -71,22 +71,22 @@ V = Vector
 X = V((1, 0, 0)); Y = V((0, 1, 0)); Z = V((0, 0, 1))
 mb, mbo = family('FelBody')
 # Trunk: lean and low, a deep narrow chest under the withers, a tucked waist, strong hips.
-blob(mb, V((0, -0.84, 1.5)), 0.45, 1.0, 1.25, 1.12)  # (deep and heavy, so the legs read short, as a lizard's)
+blob(mb, V((0, -0.84, 1.44)), 0.48, 1.02, 1.25, 1.15)  # (deep and heavy, so the legs read short, as a lizard's)
 blob(mb, V((0, -0.98, 1.86)), 0.33, 1.15, 1.2, 0.9)
-blob(mb, V((0, -0.36, 1.56)), 0.39, 0.98, 1.25, 1.02)
+blob(mb, V((0, -0.36, 1.5)), 0.41, 0.98, 1.25, 1.05)
 blob(mb, V((0, 0.14, 1.66)), 0.31, 0.95, 1.2, 0.95)
 blob(mb, V((0, 0.58, 1.66)), 0.34, 1.05, 1.05, 1.0)
-blob(mb, V((0, -1.36, 1.8)), 0.3, 1.0, 1.2, 1.0)   # the neck, thick and short
-blob(mb, V((0, -1.62, 1.9)), 0.25, 1.1, 1.0, 0.95)
+blob(mb, V((0, -1.36, 1.8)), 0.34, 1.05, 1.2, 1.0)   # the neck, thick and short
+blob(mb, V((0, -1.62, 1.9)), 0.3, 1.15, 1.0, 0.95)
 # Legs: strong forearms, lean shanks, the hocks far back.
 for s in (1, -1):
-    blob(mb, V((0.3 * s, -0.9, 1.34)), 0.3, 0.85, 1.05, 1.3)  # the shoulder
-    tube(mb, V((0.32 * s, -0.86, 1.1)), V((0.33 * s, -0.9, 0.42)), 0.2, 0.11, 7)
-    blob(mb, V((0.33 * s, -0.95, 0.24)), 0.125)
+    blob(mb, V((0.3 * s, -0.9, 1.3)), 0.34, 0.88, 1.1, 1.3)  # the shoulder
+    tube(mb, V((0.32 * s, -0.86, 1.1)), V((0.33 * s, -0.9, 0.42)), 0.25, 0.14, 7)
+    blob(mb, V((0.33 * s, -0.95, 0.24)), 0.145)
     blob(mb, V((0.33 * s, -1.06, 0.08)), 0.15, 1.05, 1.5, 0.5)
     blob(mb, V((0.3 * s, 0.56, 1.38)), 0.34, 0.85, 1.15, 1.2)  # the haunch
-    tube(mb, V((0.33 * s, 0.45, 1.28)), V((0.34 * s, 1.16, 0.86)), 0.24, 0.13, 7)
-    tube(mb, V((0.34 * s, 1.2, 0.8)), V((0.34 * s, 1.0, 0.24)), 0.11, 0.1, 5)
+    tube(mb, V((0.33 * s, 0.45, 1.28)), V((0.34 * s, 1.16, 0.86)), 0.28, 0.16, 7)
+    tube(mb, V((0.34 * s, 1.2, 0.8)), V((0.34 * s, 1.0, 0.24)), 0.14, 0.12, 5)
     blob(mb, V((0.34 * s, 0.9, 0.08)), 0.15, 1.05, 1.5, 0.5)
 # The tail: long and thin, straight out behind and tapering to a point.
 tb = [B[f'Tail{i}'][0] for i in range(1, 9)] + [B['Tail8'][1]]
@@ -96,7 +96,7 @@ for i in range(len(tb) - 1):
 # Head: low, wide and flat, mostly jaw; no eyes; heavy brows over where the eyes would be.
 up = HF.cross(X).normalized()
 if up.z < 0: up = -up
-HS = 1.38
+HS = 1.78  # (Steve 2026-12-16: the head bigger, as the references': nearly a third of the body)
 def hp(f, x, u): return H + (HF * f + V((x, 0, 0)) + up * u) * HS
 HQ = along(HF)
 blob(mb, hp(0.02, 0, 0.03), 0.22 * HS, 1.3, 1.15, 0.82)
@@ -141,9 +141,9 @@ def tidy(o, voxel, ratio):
     m = o.modifiers.new('Decimate', 'DECIMATE'); m.ratio = ratio
     bpy.ops.object.modifier_apply(modifier=m.name)
     for p in o.data.polygons: p.use_smooth = True
-tidy(body, 0.03, 0.062)
-tidy(jaw, 0.022, 0.2)
-tidy(mouth, 0.025, 0.2)
+tidy(body, 0.03, 0.05)
+tidy(jaw, 0.022, 0.11)
+tidy(mouth, 0.025, 0.1)
 tidy(plates, 0.025, 0.11)
 def tris(o): return sum(len(p.vertices) - 2 for p in o.data.polygons)
 print('BODY tris', tris(body), 'jaw', tris(jaw), 'mouth', tris(mouth), 'plates', tris(plates))
@@ -263,17 +263,17 @@ LONGRING = [(0.0, 1.0), (0.15, 0.97), (0.3, 0.9), (0.45, 0.8), (0.6, 0.66), (0.7
 # Horns: two great bone horns from behind the jaw, sweeping out and then forward along the sides of the head.
 for s in (1, -1):
     root = hp(-0.04, 0.19 * s, -0.02)
-    bits.spike(root, X * s * 0.7 + HF * 0.55 + up * 0.1, 1.25, 0.12, 0.1, HF, HORN, HEADW,
-               bend=HF * 0.6 - X * s * 0.8 + up * 0.45, bendk=1.0, sides=9, rings=LONGRING)
+    bits.spike(root, X * s * 0.5 + HF * 0.7 + up * 0.05, 1.9, 0.17, 0.145, HF, HORN, HEADW,
+               bend=HF * 0.4 - X * s * 0.65 + up * 0.6, bendk=1.0, sides=9, rings=LONGRING)
 # Teeth: a full row of long teeth along both jaws, the front ones longest, jutting over the lips.
 for s in (1, -1):
     for k in range(8):
-        f = 0.66 - k * 0.075; L = 0.12 - k * 0.006 + (0.04 if k == 0 else 0)
+        f = 0.66 - k * 0.075; L = (0.12 - k * 0.006 + (0.04 if k == 0 else 0)) * HS / 1.38
         h = cast(hp(f, 0.12 * s * (1 - 0.25 * (k == 0)), -0.6), up)
-        if h: bits.spike(h[0] + up * 0.035, -up + HF * 0.15 + X * s * 0.15, L, 0.026, 0.024, HF, TOOTH, HEADW, sides=6)
+        if h: bits.spike(h[0] + up * 0.035, -up + HF * 0.15 + X * s * 0.15, L, 0.033, 0.03, HF, TOOTH, HEADW, sides=6)
         jdn = (Matrix.Rotation(JAW_OPEN, 3, 'X') @ -up)
         h2 = cast(hinge + jd * ((f - 0.02) * HS * 0.95) + X * 0.11 * s * (1 - 0.25 * (k == 0)) - jdn * 0.6, jdn, jbvh)
-        if h2: bits.spike(h2[0] + jdn * 0.035, -jdn + jd * 0.1 + X * s * 0.15, L * 0.9, 0.024, 0.022, jd, TOOTH, HEADW, sides=6)
+        if h2: bits.spike(h2[0] + jdn * 0.035, -jdn + jd * 0.1 + X * s * 0.15, L * 0.9, 0.031, 0.028, jd, TOOTH, HEADW, sides=6)
 # The tentacles: from the top of the shoulders, rising and arching forward over the head; banded; a star sucker at the end.
 def bez(p0, p1, p2, p3, t): u = 1 - t; return p0 * u ** 3 + p1 * 3 * u * u * t + p2 * 3 * u * t * t + p3 * t ** 3
 TENTW = lambda i: [('Torso3', 1.0)] if i < 4 else [('Torso3', 0.6), ('Neck1', 0.4)]
@@ -418,7 +418,7 @@ def mix(a, b, t): return a * (1 - t) + b * t
 PALETTES = {
     # Classic's felhound: orange-red scaly hide netted with dark crimson cracks, a paler belly; the back's plates banded
     # black and bone; bone horns, black at the root; the tentacles banded black and bone, the stars red.
-    'felhound': dict(hide=rgb(184, 60, 30), hide_lt=rgb(232, 112, 52), crack=rgb(72, 14, 12), belly=rgb(222, 128, 76),
+    'felhound': dict(hide=rgb(220, 104, 42), hide_lt=rgb(248, 158, 78), crack=rgb(110, 30, 16), belly=rgb(244, 168, 104),
                      plate=rgb(34, 28, 30), band=rgb(222, 204, 166), star=rgb(196, 36, 40), star_lt=rgb(250, 120, 110), tuft=rgb(236, 222, 190)),
     # Variant a, a voidhound: the hide dusky violet, the stars and cracks fel green.
     'felhound-variant-a': dict(hide=rgb(104, 62, 128), hide_lt=rgb(150, 104, 180), crack=rgb(52, 140, 40), belly=rgb(150, 120, 170),

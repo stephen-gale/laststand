@@ -18,7 +18,7 @@ Blackrock Depths (Mistress Nagmara), Scholomance (Blood Steward of Kirtonos), th
 2. Two great curved horns from the brow, back and up.
 3. Lavender skin deepening to magenta down the limbs.
 4. Black hair to the shoulders; glowing pale eyes.
-5. Black leather top and harness, teal-green accents.
+5. Little clothing: a black leather top and high-cut bottom with teal-green accents, bare midriff and thighs.
 6. Dark greaves from the knee, spiked, on cloven hooves.
 7. A thin spined tail.
 8. A whip (coiled at her side, cracked in the attack).
@@ -63,4 +63,6 @@ Idle (whip lying by her hooves, wings breathing), run (wings and lash streaming)
 
 ## Familiarity and originality
 Anyone knows a horned, bat-winged demon temptress with a whip. Our own: the name, the Rogue-based chibi-heroic body,
-a modest full bodice instead of the Classic bikini top, our own palette and parts.
+our own palette and parts. Clothing as the census (Steve, 2026-12-16): a leather top over the bust with teal rims and
+shoulder straps, bare midriff, back, shoulders and thighs, a high-cut bottom with short front and back flaps, a choker,
+arm bands and bracers.
