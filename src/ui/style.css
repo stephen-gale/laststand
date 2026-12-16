@@ -763,6 +763,24 @@ body.ghost #vignette { background: radial-gradient(ellipse 80% 70% at 50% 45%, t
 body.fallen #game { filter: grayscale(.5) brightness(.8); transition: filter 1.2s ease; }
 body.ghost #buttons, body.fallen #buttons, body.ghost #procs, body.fallen #procs, body.ghost #target, body.fallen #target, body.ghost #hearth, body.fallen #hearth { display: none; }
 body.menu #deathbox { display: none; }
+/* A held button's tooltip, as WoW's: dark, a thin bronze edge, the icon and gold name, cost and range on one row,
+   cast and cooldown on the next, then what it does. Above the button held, clear of the thumb; touches pass through. */
+#tip { position: fixed; z-index: 40; width: min(280px, calc(100vw - 16px)); padding: 10px 12px 8px; border-radius: 5px; pointer-events: none;
+  background: linear-gradient(#15192ef2, #0b0d1af2); box-shadow: 0 0 0 1px #000, 0 0 0 2px #8a7a5a, 0 8px 24px #000c; color: #fff; font: 500 14px/1.3 var(--body); animation: tipin .12s ease-out; }
+#tip[hidden] { display: none; }
+@keyframes tipin { from { opacity: 0; transform: translateY(6px) scale(.97); } }
+#tip .head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+#tip .ic { flex: none; position: relative; width: 44px; height: 44px; border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 1px #000, 0 0 0 2px #6a5a3a; }
+#tip .ic img.paint, #tip .ic .paint.glyph { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
+#tip .ic.hs { background: #1a1f2a; display: grid; place-items: center; }
+#tip .ic.hs svg { width: 86%; height: 86%; }
+#tip h3 { margin: 0; font: 700 17px var(--title); color: #f2d48a; letter-spacing: .03em; }
+#tip small { color: #9a9a9a; font-size: 12px; }
+#tip .row { display: flex; justify-content: space-between; gap: 12px; color: #fff; }
+#tip p { margin: 6px 0 0; }
+#tip p.what { color: #ffd200; }
+#tip p.num { color: #d8d0c0; font-size: 13px; }
+#tip p.need { color: #ff4040; font-size: 13px; }
 .charsel > .selroster, .charsel > #go { position: relative; }
 /* The card explaining talents: wider, the trainer's building turning and glowing in place of an icon. */
 #learned .card.talents { width: min(320px, 88vw); }
