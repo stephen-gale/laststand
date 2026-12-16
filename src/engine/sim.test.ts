@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { giverAt, mobAvoid, townOf, newGame, objective, objectives, questDef, setStyle, step } from './sim';
+import { cycleTargets, giverAt, mobAvoid, townOf, newGame, objective, objectives, questDef, setStyle, step } from './sim';
 import { route } from './nav';
 import { type QuestId, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, SHRINE, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
 import { BRACKETS_OF, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, stylesOf, usable, type Item } from './loot';
@@ -110,6 +110,25 @@ describe('combat', () => {
     r = run(r.s, secs(2), k => ({ target: k === 0 ? 2 : null }));
     expect(r.s.player.target).toBe(2); expect(r.s.player.auto).toBe(true);
     expect(r.events.some(e => e.type === 'hit' && e.id === 2)).toBe(true);
+  });
+
+  it('the next and previous target buttons go round the pack you are fighting, left to right on screen, and back to the first', () => {
+    // Four goblins round you (screen up is -z): ahead-left, ahead, ahead-right, and one behind; a fifth asleep further off.
+    const s = sure(arena(['goblin', -3, -3], ['goblin', 0, -4], ['goblin', 3, -3], ['goblin', 0, 4], ['goblin', 8, 0]));
+    s.enemies.forEach(e => { e.cd = 99; e.hp = 9999; e.pos = { ...e.home }; }); s.enemies[4].state = 'idle';
+    expect(cycleTargets(s).map(e => e.id)).toEqual([1, 2, 3, 4]); // (left to right ahead, then the one behind: the sleeper isn't in it)
+    const press = (st: State, cycle: 1 | -1) => { st.enemies[4].state = 'idle'; return run(st, 1, { cycle }).s; }; // (kept asleep)
+    let t = press(s, 1);
+    expect(t.player.target).toBe(2); expect(t.player.auto).toBe(true); // (none yet: the nearest)
+    const seen: number[] = [];
+    for (let k = 0; k < 4; k++) { t = press(t, 1); seen.push(t.player.target!); }
+    expect(seen).toEqual([3, 4, 1, 2]); // (each once, then round again)
+    t = press(t, -1); expect(t.player.target).toBe(1);
+    t = press(t, -1); expect(t.player.target).toBe(4);
+    // Nobody fighting you: the sleeping ones near enough are in it.
+    const calm = sure(arena(['goblin', -3, -3], ['goblin', 3, -3], ['goblin', 30, 0]));
+    calm.enemies.forEach(e => { e.state = 'idle'; e.cd = 99; });
+    expect(cycleTargets(calm).map(e => e.id)).toEqual([1, 2]);
   });
 
   it('with the target dead, auto attack turns on the next enemy fighting you, or stops', () => {
