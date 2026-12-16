@@ -1205,7 +1205,7 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
   Glowing knots (`CORE`) at the joints, a crack of fel beads ray-cast onto the chest in a Y, eye slits tilted angry, a
   grin, a crown of flame tongues. ~10k tris, one 1024 atlas; spare coats `infernal-variant-a` (slate blue, the Sentry)
   and `-b` (violet, the Warbringer) as textures on the models branch.
-- Type `infernal` (Shardfall Infernal), HEIGHT 3.2, `2H_Melee_Attack_Chop`, poise. Moonwood camps every tier (with
+- Type `infernal` (Shardfall Infernal), HEIGHT 4.4 (Steve 2026-12-16: "make them bigger"; was 3.2), radius 1.1, reach 2.9, `2H_Melee_Attack_Chop`, poise. Moonwood camps every tier (with
   satyr hellcallers later), and the Fel Circle landmark prefers its camps. Move to Felwood when that zone exists.
 - Census 29 wiki images (project files infernal/census.png); brief at models branch mobs/infernal/reference-brief.md.
 

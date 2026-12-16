@@ -779,7 +779,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // The Shardfall Infernal (scripts/blender/infernal.py: separate boulders on KayKit's Barbarian rig, held together by fel
   // fire): Classic's infernal, the demon of stone that falls from the sky, parked by Moonwood's Fel Circle (the satyrs
   // call them down) until Felwood is built. One at a time; a slow two-fisted smash, can't be interrupted.
-  infernal: { hp: 420, radius: 0.85, speed: 2.3, windup: 1.3, active: 0.12, recover: 0.85, cooldown: 1.9, reach: 2.3, damage: 24, arc: 1.8, poise: true, knockScale: 0.25, spawn: 0.6, hurt: 0.2, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
+  infernal: { hp: 420, radius: 1.1, speed: 2.3, windup: 1.3, active: 0.12, recover: 0.85, cooldown: 1.9, reach: 2.9, damage: 24, arc: 1.8, poise: true, knockScale: 0.25, spawn: 0.6, hurt: 0.2, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   witch: { hp: 115, radius: 0.42, speed: 2.8, windup: 1.0, active: 0.05, recover: 0.6, cooldown: 2.0, reach: 1.2, damage: 14, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Shoot_OneHanded', clipFrom: 0, clipImpact: 0.3, clipTo: 0.54, ranged: { shot: 'fireball', speed: 8.5, range: 9 } },
   bull: { hp: 380, radius: 0.7, speed: 3.8, windup: 1.2, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.2, damage: 22, arc: 1.2, poise: true, knockScale: 0.3, spawn: 0.5, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
   // The wild plains' boars (scripts/blender/boar.py, on the pack's bull): low, heavy-fronted, a tall black crest; in
