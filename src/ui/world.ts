@@ -29,7 +29,7 @@ export const loadProp = (kind: string) => {
 /** Scenery drawn from another model, recoloured (and reshaped): the red canyons' sandstone is the KayKit rocks and the
  *  Pirate Kit's cliffs in the canyons' reds, its acacias the oaks squashed flat and wide with olive-gold leaves, its
  *  grass the wheat and tufts gone to straw. `mul` tints every material; `colour` sets a material's own by its name. */
-const SANDSTONE: [number, number, number] = [1.45, 0.78, 0.5], DUST: [number, number, number] = [0.86, 0.87, 0.9];
+const SANDSTONE: [number, number, number] = [1.45, 0.78, 0.5], DUST: [number, number, number] = [0.86, 0.87, 0.9], BLIGHT: [number, number, number] = [0.82, 0.84, 0.7];
 const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colour?: Record<string, [number, number, number]>; squash?: [number, number, number] }> = {
   ...Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map(k => [`sv_rock_${k}`, { file: `rock_${k}`, mul: SANDSTONE }])),
   // Moonwood: the Ultimate Nature trees in violet and teal leaf, its grass blue-green, glowing pale mushrooms, and old
@@ -79,6 +79,16 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   dl_dead: { file: 'un_dead_1', colour: { Wood: [0.42, 0.41, 0.39] } },
   dl_dead_b: { file: 'un_dead_2', colour: { Wood: [0.34, 0.33, 0.32] } },
   dl_tuft: { file: 'f_grass_1_a', mul: [1.5, 1.0, 0.8] },
+  // The Plaguelands' blight: dead trees bleached a grey-brown, the dead orchards' fruit trees (the oaks, pared down) with
+  // a few sick yellow-brown leaves left, grey-green crags, dead tufts.
+  ...Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map(k => [`pl_rock_${k}`, { file: `rock_${k}`, mul: BLIGHT }])),
+  pl_pebble: { file: 'f_rock_2_b', mul: BLIGHT },
+  pl_dead: { file: 'un_dead_1', colour: { Wood: [0.3, 0.27, 0.22] } },
+  pl_dead_b: { file: 'un_dead_2', colour: { Wood: [0.24, 0.22, 0.18] } },
+  pl_dead_s: { file: 'hw_dead_s', mul: [0.8, 0.78, 0.72] },
+  pl_orchard: { file: 'un_oak_2', colour: { Green: [0.36, 0.33, 0.12], DarkGreen: [0.26, 0.22, 0.1], Wood: [0.22, 0.18, 0.14] }, squash: [0.75, 0.8, 0.75] },
+  pl_orchard_b: { file: 'un_oak_4', colour: { Green: [0.3, 0.3, 0.1], DarkGreen: [0.22, 0.2, 0.08], Wood: [0.2, 0.16, 0.13] }, squash: [0.7, 0.85, 0.7] },
+  pl_tuft: { file: 'f_grass_1_a', mul: [1.35, 1.15, 0.55] },
 };
 
 /** The meshes inside a prop model, each with its transform relative to the model's root. */
@@ -256,7 +266,7 @@ export class WorldView {
       // (Each area's rock, then its open ground: the swamp brown mud, the peaks dark ash, the haunted woods dead leaf
       // litter, the plains bright grass, the jungle a mossy floor.)
       const FLOOR: Record<string, [string, string]> = { forest: ['#172c10', '#3f6a24'], cave: ['#1e1610', '#6e5a46'], swamp: ['#141c10', '#4c4630'], desert: ['#7a5630', '#c49a5c'], snow: ['#8c98a6', '#e2e8f0'],
-        crypt: ['#141a16', '#4a5846'], peaks: ['#1a1210', '#4a3e3a'], haunted: ['#1c1a20', '#4e4436'], plains: ['#4a5e2c', '#7e9a48'], jungle: ['#16240f', '#46562c'], cove: ['#a8905c', '#dcc896'], canyons: ['#7a3a22', '#b07a48'], moonwood: ['#1e2a2c', '#3a5a52'], crater: ['#2a2016', '#6a6a34'], hinterlands: ['#2e3a26', '#56763a'] };
+        crypt: ['#141a16', '#4a5846'], peaks: ['#1a1210', '#4a3e3a'], haunted: ['#1c1a20', '#4e4436'], plains: ['#4a5e2c', '#7e9a48'], jungle: ['#16240f', '#46562c'], cove: ['#a8905c', '#dcc896'], canyons: ['#7a3a22', '#b07a48'], moonwood: ['#1e2a2c', '#3a5a52'], crater: ['#2a2016', '#6a6a34'], plague: ['#26231c', '#5a5440'], hinterlands: ['#2e3a26', '#56763a'] };
       s.fillStyle = FLOOR[dg.kind][0]; s.fillRect(0, 0, small.width, small.height);
       // (The zone's second country, `Cave.alt`, in its own colours: the plains' highlands a darker moorland green, the
       // canyons' Desolace grey dust.)
