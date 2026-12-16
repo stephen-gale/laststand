@@ -121,7 +121,7 @@ the band's bottom up to five above it.
   | Chimaera Horns | collect | 8 chimaera horns | the red canyons' Cliffwing Chimaeras | 60% | 260 |
   | Crystal Harvest | collect | 8 basilisk crystals | the red canyons' Crystalback Basilisks | 60% | 260 |
   | Stonetears | collect | 5 stonetears | the red canyons' Rimrock Giants | 60% | 280 |
-  | Living Moss | collect | 6 clumps of living moss | Gloomwood's Deepmoss Flayers | 60% | 270 |
+  | Living Moss | collect | 6 clumps of living moss | Moonwood's Rotroot Flayers (Felwood's, once it's built) | 60% | 270 |
   | Pitch Globs | collect | 6 pitch globs | the jungle's Blackpitch Lurkers | 60% | 270 |
   | Crocolisk Teeth | collect | 8 crocolisk teeth | the swamp's Mirejaw Crocolisks | 60% | 260 |
   | Reefclaw Pincers | collect | 8 makrura pincers | the pirate cove's Reefclaw makrura (pinchers and shellbacks) | 55% | 260 |
@@ -268,7 +268,7 @@ the band's bottom up to five above it.
   | Two Heads, No Mercy | slay | slay 8 chimaeras | the red canyons' Cliffwing Chimaeras | every kill | 200 |
   | Eyes of Stone | slay | slay 10 basilisks | the red canyons' Crystalback Basilisks | every kill | 200 |
   | Felling the Mountain | slay | slay 5 giants | the red canyons' Rimrock Giants | every kill | 220 |
-  | Weeding the Wood | slay | slay 6 moss flayers | Gloomwood's Deepmoss Flayers | every kill | 220 |
+  | Weeding the Wood | slay | slay 6 moss flayers | Moonwood's Rotroot Flayers (Felwood's, once it's built) | every kill | 220 |
   | Out of the Pits | slay | slay 6 tar beasts | the jungle's Blackpitch Lurkers | every kill | 220 |
   | Scour the Mire | slay | slay 10 oozes | the swamp's Bog and Tar Oozes | every kill | 200 |
   | Jaws of the Mire | slay | slay 10 crocolisks | the swamp's Mirejaw Crocolisks | every kill | 200 |
@@ -388,7 +388,7 @@ the band's bottom up to five above it.
 - **Zones**, each its own map (a zone's seed is a seed of its own under 2²⁴ plus its place in the list times 2²⁴,
   `zoneSeed` in `src/engine/world.ts`): **the town**, kept from run to run (its seed is the character's, `townSeed`,
   changed only by New town), and the zones out in the wild, **laid out afresh every time you fly there** (a new
-  seed from the run's random numbers; a few tried, for one with enough of the mobs each quest taken for it wants):
+  seed from the run's random numbers; four tried, for one with enough of the mobs each quest taken for it wants, else the town-seed layout the quests were judged on, which has them):
   **Gloomwood** (the forest) and a zone for each biome: the wild plains, cave, swamp, crypt, desert, haunted woods,
   jungle, snowfields, dragon peaks, pirate cove, red canyons and Moonwood (a new zone goes on the end of `ZONES`). Each is the same size:
   **7 × 6 chunks** of 64 m (448 × 384 m). **Only the zone you're in is laid out in the view and drawn**; which zones
@@ -711,7 +711,7 @@ the band's bottom up to five above it.
   herds of **Duskhorn Stags** (rebuilt WoW-style, 2026-12-14: three at first, up to five further in) and foxes that leave you be until hit, and nests of **Thornleg Lurkers**, big spiky spiders (its wolves are Gloomwood's and the red canyons' now). **Furbolg dens**
   (2026-12-14): two ravagers at first, up to three and two totemcallers further in. **Shadehorn satyr covens** (2026-12-14):
   two ravagers at first, then a hellcaller among them, nightstalkers and more hellcallers further in. **Ebonpact cults** (2026-12-15; our Shadow Council, parked here for the planned Felwood zone, often guarding the Fel Circle): an enforcer and a warlock at first, up to two enforcers and three warlocks further in. **Shadowlash succubi** (2026-12-15,
-  parked here until Felwood is built): pairs at first, then two with a satyr, three, and three with a hellcaller further in; the fel circle stands behind one of their camps when it can. **Duskmantle Dreadlords** (2026-12-16, parked here until Felwood is built): a dreadlord commanding felguards, one at first, two further in, a succubus with them deepest; the fel circle lists them. **Felsworn Legionnaires** (2026-12-15, parked here until Felwood is built too): one with a succubus at first, then one with two satyrs, two with a succubus, and two with a succubus and a hellcaller further in. **Grovewild dryad glades** (2026-12-14): two spearmaidens at first, a
+  parked here until Felwood is built): pairs at first, then two with a satyr, three, and three with a hellcaller further in; the fel circle stands behind one of their camps when it can. **Duskmantle Dreadlords** (2026-12-16, parked here until Felwood is built): a dreadlord commanding felguards, one at first, two further in, a succubus with them deepest; the fel circle lists them. **Felsworn Legionnaires** (2026-12-15, parked here until Felwood is built too): one with a succubus at first, then one with two satyrs, two with a succubus, and two with a succubus and a hellcaller further in. **Rotroot Flayers** (2026-12-16, moss-flayer bog beasts moved from Gloomwood, parked here until Felwood is built): alone at first, then in pairs. **Grovewild dryad glades** (2026-12-14): two spearmaidens at first, a
   thornguard among them later, up to five with two thornguards further in. **Moonkin roosts** (2026-12-14):
   two thrashers at first, then a starcaller among them, up to three thrashers and two starcallers further in. Its boss is **the Night Warden**, the sentinels' captain
   (for now the sentinel drawn 3.8 m tall), two sentinels rising with her. Its music is the haunted woods' for now.
@@ -974,8 +974,8 @@ Troll once there is one). She learns her talents at the **church** in the city (
 The seventh class, **the Hunter's twin move for move** under Classic WoW's warlock spells (`TWIN`), fel shadow and
 hellfire. **Cloth**, a **wand or staff** (Shoot as the Mage's, violet), **Intellect**, a blue **Mana** bar filled by
 fighting; the off-hand orb from 16. Drawn as the Mage's figure for now. Races: Human, Deathless, Orc (and the Gnome
-once there is one). He learns his talents at the **Shadowed Hall** in the city (a great dark crypt, placed by the
-garrison as the Wizard's Sanctum is, `trainerHall` in `src/engine/town.ts`).
+once there is one). He learns his talents at the **Shadowed Hall** in the city (a small dark crypt tucked into a north corner by
+the walls, `src/engine/town.ts`).
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
@@ -1005,7 +1005,7 @@ block (dodging instead, as the Rogue). **Her forms are her fighting styles**: **
 place (one weapon; from level 1; Rage, red) and **Cat Form** in two-handed's (a two-hander; from **level 10**;
 Energy, yellow), switched with the style button (a bear's head or a cat's) and drawn as the Highland Grizzly or the
 Thornstripe Tiger in her place (herself again on the horse, on the Character screen and in her portrait). Races:
-Nightwood Elf (and the cattle-folk once there are some). She learns her talents at the **Moonwell Grove** in the city.
+Nightwood Elf (and the cattle-folk once there are some). She learns her talents at the **Tree Shrine** in the city (a great old oak with a small altar under it).
 
 | Ability | Level | Rage | Effect |
 |---|---|---|---|
@@ -1045,7 +1045,7 @@ flame and earth. **Mail** (80% of plate's armour; its classes Ringmail, Chainmai
 Stormcaller's), a **staff** (he starts with a Gnarled Staff; Shoot as the Mage's, a bolt of lightning), **Intellect**,
 a blue **Mana** bar filled by fighting; the off-hand orb from 16. Drawn as the Mage's figure for now, his mail her robes'
 cut in steel grey. Races: Orc or Troll (and the cattle-folk once there are some). He learns his talents at the
-**Earthen Lodge** in the city (a great hide tent).
+**Tree Shrine** in the city, as the Druid (his hide tent went with the Horde, out for now; the Shaman can't be made until it's back).
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
@@ -1600,7 +1600,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Crystalback Basilisk | 260 | 16 | 1 s | 4 | The red canyons' basilisks, in twos to fours: a low six-legged lizard under a high dark shell spotted gold, teal crystals growing from it; rears back and snaps its jaws shut in a lunge (a 1.9 m reach). Slow. Can't be interrupted |
 | Rimrock Giant | 760 | 32 | 1.45 s | 9 | The red canyons' mountain giants, an elite: a hunched hulk of light grey stone over twice the knight's height, a long stone face under a fluted crown (deep sockets, a grimace of teeth, a beard in great locks down its chest), shaggy yellow-green moss over the shoulders and back and round the face, long arms ending in huge fists; always alone, and passive: it leaves you be until you strike it (Steve). Very slow; a huge overhead two-fisted slam (a 2.7 m reach), barely moved by knockback. Can't be interrupted |
 | Blackpitch Lurker | 260 | 16 | 1.1 s | 4 | The jungle's tar beasts (Un'Goro's, parked by the Tar Pits until an Un'Goro zone ships), alone at first, in twos further in: a hunched hulk of glossy blue-black tar 3 m tall, cords round its forearms and thighs, green moss only on top (head, shoulders and back) sprouting pale flowers, a small sunken face with pale eyes and a beard of moss tendrils, long arms ending in three great hooked claws; a normal mob, not an elite: a slow two-armed clawing slam. Hitting it interrupts it |
-| Deepmoss Flayer | 520 | 25 | 1.3 s | 7 | A bog beast, Gloomwood's (Feralas's and Dire Maul's Warpwood moss flayers): the tar beast's hunched hulk, 2.4 m (Steve: smaller) in a dark mossy hide, a deep green mane over its head and back with yellow flowers, a small sunken face with a moss beard, and great shards of crimson bark plating its arms and legs; a slow, heavy slam (1.8 m). Alone or in pairs among the treant groves. Staggers only now and then |
+| Rotroot Flayer | 520 | 25 | 1.3 s | 7 | A bog beast (Dire Maul's Warpwood moss flayers, Felwood's corrupted bog beasts), parked in Moonwood until Felwood is built: the tar beast's hunched hulk, 2.4 m (Steve: smaller) in a dark mossy hide, a deep green mane over its head and back with yellow flowers, a small sunken face with a moss beard, and great shards of crimson bark plating its arms and legs; a slow, heavy slam (1.8 m). Alone at first, then in pairs. Staggers only now and then |
 | Mirejaw Crocolisk | 210 | 14 | 0.9 s | 4 | The swamp's crocolisks, in twos and threes: long and low on six legs, green-grey down the sides, a duller green ribbed back between rows of tan spikes, a pale belly, a scowling head with whiskered jaws that lunge and snap (a 1.9 m reach). Can't be interrupted |
 | Reefclaw Pincher | 200 | 13 | 0.85 s | 3 | The pirate cove's makrura, two to four together on the sand: lobster-men, squat on four splayed pointed legs under a great red-orange carapace spotted cream, a pale ridged belly, small hooded stalked eyes, horn-like antennae and a beard of feelers, two huge claws held low in front; crushes with both claws at once (1.7 m). Hitting it interrupts it |
 | Reefclaw Shellback | 290 | 17 | 1 s | 5 | The Reefclaws' heavy-shelled kind among the later camps, as the old world's horned makrura: a maroon shell ringed with spiked plates, great red horn antennae with glowing tips, small glowing eyes, four glowing tendrils hanging from the mouth, long hooked claws; slower, tougher, a longer crushing reach (1.9 m). Can't be interrupted |
@@ -1652,7 +1652,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Glimmerwing Darter | 110 | 11 | 0.75 s | 3 | Moonwood's faerie dragons, in flights, leaving you be until one of the flight is hit: always on the wing, a little turquoise lizard with spotted back, yellow belly and a round frog-like head with big glossy eyes, orange cheek frills and crest, a curled spiral tail, on huge butterfly wings (orange-red to rose, a navy border with yellow spots and a crescent moon); rears back and darts in to bite. Hitting it interrupts it |
 | Bound Voidwalker | 260 | 13 | 1.05 s | 5 | Classic's voidwalker, called up by Moonwood's satyr hellcallers (one beside each hellcaller, two and two further in; the Fel Circle's guards): a hulking demon of deep-blue shadow with no legs, its waist running down into a tail of smoke that floats it over the ground, a great humped back with the shoulders rising round a small low head (two pale eyes under a heavy brow), long thick arms with three-taloned hands, chunky bronze bracers set with green stones; slow and hard to shift, it clubs down with both fists (2.5 m). It finishes its swing when hit (poise) |
 | Starfallen Apparition | 150 | 13 | 0.75 s | 4 | Moonwood's Highborne ghosts, made of light rather than flesh (Steve: "more like energy"): a tall peaked cowl with no face, only two glowing eyes, a body of cyan light streaked in spirals and wound round with ribbons of light (Steve: "more swirly, but not like an elemental") drawn in at the waist and running down into a tail bound by three glowing bands that sweeps back low over the ground and curls up to a point like a wisp of smoke (it floats; no legs), long thin arms of light trailing streamers and ending in long talons; drawn self-lit and see-through; two to five together; a two-talon rake. Hitting it interrupts it |
-| Gravespinner Fiend | 300 | 18 | 0.95 s | 6 | The haunted woods' crypt fiends (the Scourge's raised nerubians, of the Plaguelands, Stratholme, Razorfen Downs and Naxxramas; here until the Plaguelands zone ships), alone, in pairs and threes: a gaunt hunched torso standing up out of a spider's body, six banded legs with round bone knee caps and hooked feet, a great dark shaggy abdomen behind, a long pale skull of its own on a neck with a dark mane down its back, green eyes in dark sockets, mandibles; purple wrappings, an olive ribbed belly, a gold sash; big and slow to turn, a lunging rake of both talons |
+| Gravespinner Fiend | 300 | 18 | 0.95 s | 6 | The haunted woods' crypt fiends (the Scourge's raised nerubians, of the Plaguelands, Stratholme, Razorfen Downs and Naxxramas; here until the Plaguelands zone ships), alone, in pairs and threes: a gaunt hunched torso standing up out of a spider's body, six banded legs with round bone knee caps and hooked feet, a great dark shaggy abdomen behind, a grey hooded head of its own on a neck (a flat face, a cluster of six dark spider's eyes glowing green, a gem on the brow, two long furred mandibles hanging over the chest, a dark mane down its back); purple wrappings, an olive ribbed belly, a gold sash; big and slow to turn, a lunging rake of both talons |
 | Blightwing Gargoyle | 210 | 14 | 0.85 s | 4 | The haunted woods' gargoyles (the Scourge's, of the Plaguelands, Stratholme and Naxxramas; here until the Plaguelands zone ships), in roosts of two to four: gaunt, hunched, long-armed fiends of cracked blue-grey stone, great dusky bat's wings held high, a bat's pug-nosed face with an underbite of fangs, big pointed ears, plague-green eyes, a shaggy white mane, a whip of a tail with a spade; quick on the ground, a two-claw rake |
 | Mournveil Banshee | 150 | 13 | 0.75 s | 4 | The haunted woods' banshees: the pale blue-white ghost of an elven woman, a great upswept mane of icy hair, long ears, a white gown flaring to the ground in tatters and fading to a cold glow (she floats; no legs), long bell sleeves, clawed hands; in choirs of two to four; a two-claw rake. Hitting it interrupts it |
 | Duskplume Hippogryph | 230 | 15 | 0.9 s | 5 | Moonwood's hippogryphs, in flocks of two to four: a great raptor's head with a hooked beak, a swept crest and antlers, sapphire plumage on the neck and breast, green wings held high, taloned forelegs and a stag's tan hindquarters; a stabbing peck (2.1 m). Hitting it interrupts it |

@@ -357,11 +357,19 @@ describe('the world', () => {
       // A path from each building's door to a street.
       const houses = t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum|hall|lodge)(_|$)/.test(p.kind));
       // The Wizard's Sanctum (the Mage's trainer) and the Shadowed Hall (the Warlock's), each clear of every other building.
-      for (const k of ['t_sanctum_', 't_hall_', 't_grove_', 't_lodge_']) {
+      for (const k of ['t_sanctum_', 't_hall_', 't_grove_']) {
         const sanc = t.pieces.filter(p => p.kind.startsWith(k));
         expect(sanc, `${seed} ${k}`).toHaveLength(1);
         for (const h of houses) if (h !== sanc[0]) expect(Math.hypot(h.x - sanc[0].x, h.z - sanc[0].z), `${seed} ${h.kind}`).toBeGreaterThan(sanc[0].r + h.r);
       }
+      // The Shadowed Hall small and tucked into a north corner; no Shaman's tent (the Horde's, out for now); nothing built
+      // in front of the barracks' door.
+      const hall = t.pieces.find(p => p.kind.startsWith('t_hall_'))!;
+      expect(hall.scale).toBeLessThan(1); expect(hall.z - (t.z - t.deep / 2), `${seed}`).toBeLessThan(8);
+      expect(Math.min(Math.abs(hall.x - (t.x - t.wide / 2)), Math.abs(hall.x - (t.x + t.wide / 2))), `${seed}`).toBeLessThan(14);
+      expect(t.pieces.some(p => p.kind.startsWith('t_lodge_'))).toBe(false);
+      const bar = t.pieces.find(p => p.kind.startsWith('t_barracks_'))!, door = { x: bar.x + Math.sin(bar.rot) * (bar.r / 0.85 + 2), z: bar.z + Math.cos(bar.rot) * (bar.r / 0.85 + 2) };
+      for (const h of t.pieces.filter(p => p.r > 0.6 && p !== bar && !p.kind.startsWith('_'))) expect(Math.hypot(h.x - door.x, h.z - door.z), `${seed} ${h.kind}`).toBeGreaterThan(h.r + 1);
       expect(t.lanes).toHaveLength(houses.length);
       for (const [door, to] of t.lanes) expect(t.streets.some(([a, b]) => Math.abs(Math.hypot(b.x - a.x, b.z - a.z) - Math.hypot(to.x - a.x, to.z - a.z) - Math.hypot(b.x - to.x, b.z - to.z)) < 1e-6)).toBe(true), expect(Math.hypot(door.x - to.x, door.z - to.z)).toBeLessThan(40);
       expect(t.gates.map(g => g.side).sort()).toEqual(['e', 's', 'w']);
@@ -1138,7 +1146,7 @@ describe('zones', () => {
       cave: ['goblin', 'hobgoblin', 'goblincaster', 'rat', 'spider', 'bat', 'nightwing', 'spikeooze', 'mushnub', 'mushbrute', 'kobold', 'rockcaller', 'rockelemental', 'trogg', 'troggcaster'], swamp: ['wasp', 'snake', 'serpent', 'frog', 'ooze', 'tarooze', 'mirefin', 'murloc', 'tideseer', 'crocolisk'], desert: ['airelemental', 'scorpid', 'silithid', 'silithidreaver', 'silithidwasp', 'bandit', 'prickling', 'thornhulk', 'raptor', 'sandtroll', 'sandtrollhexer', 'vulture', 'roc'],
       snow: ['snowling', 'raider', 'yeti', 'gnome', 'sparkwright', 'radguard', 'bear'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder'], haunted: ['mossflayer', 'mosscannibal', 'cryptfiend', 'mossflayer', 'mosscannibal', 'plaguehound', 'grub', 'grubdevourer', 'abomination', 'abomspewer', 'gargoyle', 'plaguebear', 'plagueboar', 'worg', 'worgen', 'worgencaster', 'banshee', 'gravewarden', 'plaguebrewer', 'necromancer', 'deathstalker', 'ghost', 'wraith', 'witch', 'bat', 'zombie', 'ghoul', 'minion', 'archer', 'skelmage', 'brute'], plains: ['silvermane', 'owlbeast', 'thunderlizard', 'lion', 'lioness', 'harvestgolem', 'harvestwatcher', 'gryphon', 'boar', 'strider', 'bull', 'fox', 'stag', 'centaur', 'centaurcaster', 'centaurbrute', 'hyena'],
       jungle: ['pterrordax', 'tiger', 'tribal', 'birb', 'armabee', 'monkroose', 'velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus', 'troll', 'trollaxe', 'trollhexer', 'panther', 'gorilla', 'silverback', 'tarbeast'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul', 'ghost', 'wraith'],
-      cove: ['crab', 'corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster', 'waterelemental', 'turtle', 'makrura', 'makrurabrute'], canyons: ['chimaera', 'giant', 'chimaera', 'kodo', 'chimaera', 'basilisk', 'windserpent', 'skycoil', 'raptor', 'harpy', 'harpycaster', 'quilboar', 'earthcaller', 'tauren', 'taurencaster', 'canyonwolf'], moonwood: ['dreadlord', 'infernal', 'felhound', 'apparition', 'faerie', 'owl', 'dryad', 'dryadthorn', 'hippogryph', 'nightelf', 'nightelfdruid', 'spiderlurker', 'furbolg', 'furbolgshaman', 'satyr', 'satyrcaster', 'satyrrogue', 'imp', 'succubus', 'felguard', 'moonkin', 'moonkincaster', 'stag', 'fox', 'wolf', 'pactwarlock', 'pactenforcer', 'voidwalker'] };
+      cove: ['crab', 'corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster', 'waterelemental', 'turtle', 'makrura', 'makrurabrute'], canyons: ['chimaera', 'giant', 'chimaera', 'kodo', 'chimaera', 'basilisk', 'windserpent', 'skycoil', 'raptor', 'harpy', 'harpycaster', 'quilboar', 'earthcaller', 'tauren', 'taurencaster', 'canyonwolf'], moonwood: ['bogbeast', 'dreadlord', 'infernal', 'felhound', 'apparition', 'faerie', 'owl', 'dryad', 'dryadthorn', 'hippogryph', 'nightelf', 'nightelfdruid', 'spiderlurker', 'furbolg', 'furbolgshaman', 'satyr', 'satyrcaster', 'satyrrogue', 'imp', 'succubus', 'felguard', 'moonkin', 'moonkincaster', 'stag', 'fox', 'wolf', 'pactwarlock', 'pactenforcer', 'voidwalker'] };
     for (const seed of [7, 101]) {
       for (const k of ZONES.slice(1)) {
         const z = zone(zoneSeed(seed, k)), c = z.dungeons[0];
@@ -1187,7 +1195,7 @@ describe('zones', () => {
         expect(z.camps.flatMap(x => x.enemies).every(e => MOBS[k].includes(e)), k).toBe(true);
       }
       const f = zone(seed);
-      expect(f.camps.flatMap(k => k.enemies).every(e => ['bogbeast', 'treant', 'treantcaster', 'shredder', 'goblin', 'goblincaster', 'wolf', 'hobgoblin', 'woodbandit', 'banditmage', 'ogre', 'ogremage', 'orc', 'orccaster', 'stag', 'fox', 'gnoll', 'gnollmystic', 'gnollbrute', 'foresttroll', 'foresttrollaxe'].includes(e))).toBe(true);
+      expect(f.camps.flatMap(k => k.enemies).every(e => ['treant', 'treantcaster', 'shredder', 'goblin', 'goblincaster', 'wolf', 'hobgoblin', 'woodbandit', 'banditmage', 'ogre', 'ogremage', 'orc', 'orccaster', 'stag', 'fox', 'gnoll', 'gnollmystic', 'gnollbrute', 'foresttroll', 'foresttrollaxe'].includes(e))).toBe(true);
       // Wild beasts keep to their own packs: no wolf, stag or fox in with goblins or bandits.
       for (const k of f.camps) if (k.enemies.some(e => ['shredder', 'goblin', 'goblincaster', 'hobgoblin', 'woodbandit', 'banditmage', 'ogre', 'ogremage', 'gnoll', 'gnollmystic', 'gnollbrute'].includes(e))) expect(k.enemies.some(e => ['wolf', 'stag', 'fox'].includes(e)), k.enemies.join()).toBe(false);
     }

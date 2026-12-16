@@ -1267,6 +1267,10 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
   anywhere (Steve: they threw the silhouette off), knees are round bone caps. Then (Steve, same day: "add some hair
   back", from the reference) a shaggy coat of thick bent locks over the abdomen (`lock()`: 5-sided tapered sweeps that
   stand off the surface and curl down, longest on the ridge) and a dark mane from the crown down the back of the neck.
+  The head is painted grey, not white (Steve, same day). The face (Steve: "improve the head and face design, check
+  census"): from the census faces, a broad hood with a
+  flat face, its sides flaring down past the cheeks, a brow ridge, three pairs of glossy dark eye domes (painted
+  highlight, small green glow in each), a gem on the brow, and two long furred mandibles (S_FANG) hanging over the chest.
 - Clips: Idle, Walk, Attack kept; Hit made from Spider_Jump's crouch (frames 0 to 4 and back); Death rekeyed (body
   pitched 24 degrees and dropped 0.6 m, each leg turned up at the hip by the same, arms/head/abdomen 60% of the spider's
   death): the spider's own rolls onto its back and buried the torso.
@@ -1275,8 +1279,8 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
   elite, crypt lord (mobs.csv). About 7k triangles.
 
 ## Moss flayers (bog beasts) (2026-12-16)
-- Steve's "Warpwood moss flayers" (Dire Maul): type `bogbeast`, Deepmoss Flayer, 2.4 m (Steve: smaller; was 3.4), Gloomwood's TIERS
-  (one, then pairs, beside the treant groves). Quests Living Moss (collect), Weeding the Wood (slay).
+- Steve's "Warpwood moss flayers" (Dire Maul): type `bogbeast`, Rotroot Flayer, 2.4 m (Steve: smaller; was 3.4), Moonwood's tiers until Felwood is built (moved out of
+  Gloomwood 2026-12-16: Steve "looks out of place but may look ok in felwood"; one, then pairs; move to Felwood then). Quests Living Moss (collect), Weeding the Wood (slay).
 - `FORM=flayer python scripts/blender/tarbeast.py <kk> <out>` writes bogbeast.glb: the tar beast's body and mane plus
   `shard()` bark plates (part id BARK) on the forearms, upper arms, thighs and shins, the 'moss' coat. Pass an
   absolute out dir: with a relative one the atlas isn't embedded in the GLB (it exports white).
