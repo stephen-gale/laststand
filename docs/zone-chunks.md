@@ -26,5 +26,5 @@ that script and re-run it rather than the .ts files. Gloomwood is chunked too (f
 ## Order (Steve's pick: the canyons first)
 
 Red canyons (done), then every other wild zone (done, 2026-12-16: Steve "do this for all zones"), then Gloomwood (done), then the zone plan's zones as they're built (starting zone and Barrens, Gloomwood as Feralas,
-Un'Goro, Hinterlands, Plaguelands (done 2026-12-16: `plague` in chunk-decks.py, its plague camp, bone pit and ritual circle out of the haunted woods' deck), Felwood), then the rest. The paused zone threads finish mobs, quests, light and
+Un'Goro (done 2026-12-16: Emberfern Crater, `crater`), Hinterlands, Plaguelands (done 2026-12-16: `plague`, The Blighted Marches), Felwood), then the rest. The paused zone threads finish mobs, quests, light and
 sound, but leave layout to chunks.

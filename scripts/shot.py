@@ -110,7 +110,7 @@ with sync_playwright() as p:
     # The zones: fly to each from the flight master; where you land, then a room (or a stretch of open ground) inside.
     def fly(k):
         pg.evaluate(f"__fly('{k}')"); pg.wait_for_timeout(4500)
-    for k in ['cave', 'crypt', 'swamp', 'desert', 'snow', 'peaks', 'plains', 'cove', 'canyons', 'moonwood', 'plague']:
+    for k in ['cave', 'crypt', 'swamp', 'desert', 'snow', 'peaks', 'plains', 'cove', 'canyons', 'moonwood', 'crater', 'plague']:
         fly(k); pg.screenshot(path=f'shots/{k}-landing.png')
         q = pg.evaluate("__zone().dungeons[0].rooms[8]")
         pg.evaluate(f"__tp({(q['x'] + q['w'] / 2) * 4}, {(q['z'] + q['h']) * 4 - 2})"); pg.wait_for_timeout(1800); pg.screenshot(path=f'shots/{k}.png')
