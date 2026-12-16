@@ -15,7 +15,7 @@ import { WORLD_SEED, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKin
 import { BIOME_LABEL } from './engine/names';
 import { ABILITIES, CHAIN, CLASS_ABILITIES, TWIN, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, PET_FAMILIES, PET_IDS, DEMON_IDS, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
-import { BAG_SIZE, NAME_MAX, absorb, addItem, buildOf, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellAll, against, looksFor, shownWorn } from './ui/profile';
+import { BAG_SIZE, NAME_MAX, absorb, addItem, buildOf, hasNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellAll, against, looksFor, shownWorn } from './ui/profile';
 import { itemIcon, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
 import { Face, Portrait, TargetFace } from './ui/portrait';
@@ -650,7 +650,7 @@ async function start() {
     const tot: Record<Stat, number> = { str: 0, sta: 0, agi: 0, spi: 0, int: 0 };
     const counted = [...ARMOUR_SLOTS, ...STYLE_USES[profile.cls][style]];
     for (const sl of counted) { const it = profile.worn[sl]; if (it && usable(profile.cls, it)) for (const [k, v] of Object.entries(it.stats)) tot[k as Stat] += v as number; }
-    const slot = (sl: GearSlot, size = 60) => { const it = profile.worn[sl]; return `<button class="slot" ${it ? `data-worn="${sl}"` : 'disabled'} aria-label="${SLOT_NAMES[sl]}">${it ? itemIcon(it, size) : slotIcon(sl, size, isCaster(profile.cls))}</button>`; };
+    const slot = (sl: GearSlot, size = 60) => { const it = profile.worn[sl]; return `<button class="slot${it && profile.fresh?.includes(it.id) ? ' dot' : ''}" ${it ? `data-worn="${sl}"` : 'disabled'} aria-label="${SLOT_NAMES[sl]}">${it ? itemIcon(it, size) : slotIcon(sl, size, isCaster(profile.cls))}</button>`; };
     // Armour against a mob of your own level, as the share of a hit it takes off.
     const armourCut = Math.round((1 - defence(s, s.level)) * 100);
     show(`<button id="chclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Character</h1>
@@ -696,7 +696,7 @@ async function start() {
     $('chclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => {
       // Leaving the Character screen: whatever was new has been seen, so the dot goes.
-      if (profile.upgrade) { profile.upgrade = false; saveProfile(profile); }
+      if (hasNews(profile)) { profile.upgrade = false; profile.fresh = []; saveProfile(profile); }
       if (from === 'pause') pauseMenu(); else title();
     });
   };
@@ -1054,7 +1054,7 @@ async function start() {
   function pauseMenu() {
     show(`<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button><button id="pstats" class="corner right" aria-label="Settings">${SETTINGS_ICON}</button><h1>Paused</h1>
       <div class="runlevel"><div><b>${DIFFICULTY[state.difficulty].name}</b><small class="con ${con(questLevel(baseOf(state)), state.level)}">Mobs level ${baseOf(state)}–${baseOf(state) + MOB.band}</small></div></div><button id="resume">Resume</button>
-      <button id="charbtn" class="alt${profile.upgrade ? ' dot' : ''}">Character</button>
+      <button id="charbtn" class="alt${hasNews(profile) ? ' dot' : ''}">Character</button>
       <button id="savequit" class="alt">Save and quit</button>
       <button id="quit" class="alt">Leave town</button>`);
     $('mute').addEventListener('click', toggleMute);
@@ -1234,7 +1234,7 @@ async function start() {
       $('petfill').style.width = `${Math.max(0, pet.hp) / pet.maxHp * 100}%`; pf.classList.toggle('down', pet.state === 'down');
     }
     lvl.textContent = String(state.level); refreshFace(); $('pname').textContent = nameOf(profile);
-    $('face').classList.toggle('dot', !!profile.upgrade); // (the portrait opens the Character screen; talents are only at the trainer, so no dot for them)
+    $('face').classList.toggle('dot', hasNews(profile)); // (the portrait opens the Character screen; talents are only at the trainer, so no dot for them)
     xpFill.style.width = `${state.xp / xpToNext(state.level) * 100}%`;
     // The quest log, and what each giver has over their head.
     drawQuests();

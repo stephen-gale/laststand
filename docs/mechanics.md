@@ -756,8 +756,9 @@ the band's bottom up to five above it.
   grass stays within about 40 m). Settings → Frame rate shows frames a second and the adaptive resolution top middle (`warrior-fps`).
 
 - **His frame** (beside and under him, on the left, 112 px wide and inset from the edge, as WoW's player frame: his portrait, with his name, health, rage and swing timer stacked under it; his target's frame mirrored on the right, both aligned at the top). His portrait: his head as he's dressed (live: idling, blinking, now and then rolling his neck), the level on the frame's lower left, a red dot
-  on its upper right when there's a talent point to spend or an upgrade in the inventory; tap it for the Character
-  screen (the game waits).
+  on its upper right when there's an upgrade in the inventory or a piece of gear has gone on by itself (picked up into
+  an empty slot; that slot wears a red dot too on the Character screen); leaving the Character screen clears them; tap
+  it for the Character screen (the game waits).
 - **The quest log** (right side, under the mini map; pause and mute top left): each taken quest's name over how it's going ("Wolf pelts: 5/10",
   "Goblins slain: 4/8", "Chieftain slain: 0/1"; "Complete" in green once done). Tap one for its card.
 - **The target frame** (on the right, mirrored: its portrait, then name and health under it, the health draining toward the right): what you've targeted, its portrait (live,
