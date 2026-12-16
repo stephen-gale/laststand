@@ -431,7 +431,7 @@ the band's bottom up to five above it.
   | swamp | The Weeping Fen | Blackfen Hold |
   | desert | The Sunscorch Expanse | Rustwater |
   | snow | Dun Khaldar | Brewhold |
-  | peaks | The Ashen Steppes | Emberwatch |
+  | peaks | The Ashen Steppes | Cinderwatch |
   | haunted | Duskpine Forest | The Ossuary |
   | plains | Brightwood Forest (the starting zone: Elwynn and Westfall) | Lionsford |
   | barrens | The Sunparched Wilds (the Barrens) | Southwind Crossing |
