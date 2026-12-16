@@ -218,7 +218,6 @@ def paint_all(P):
         t = top(u)
         col = mix(P['bone_dk'], P['bone'], ss(0.1, 0.6, t))
         col = mix(col, P['band'], ss(0.06, 0.02, np.abs(u - 0.5)) * ss(0.15, 0.35, v) * 0.85)
-        col = mix(col, P['band'] * 0.8, ss(0.08, 0.04, np.abs(np.abs(u - 0.5) - 0.12)) * ss(0.3, 0.5, v) * 0.6)
         return col * blotch(amt=0.04)
     paint(S_HEAD, head)
     paint(S_FACE, lambda u, v: mix(P['hair'] * 0.6, P['band'] * 0.45, ss(0.0, 1.0, v)) * blotch(amt=0.05))
@@ -251,34 +250,13 @@ CZ = 1.05
 # The cephalothorax: low and broad between the legs' roots, under the torso.
 sweep(body, S_HAIR, [V(0, y, CZ + dz) for y, dz in ((-0.6, -0.05), (-0.35, 0.02), (0.05, 0.05), (0.45, 0.02), (0.7, 0.05))],
       [0.3, 0.52, 0.6, 0.52, 0.3], [0.26, 0.4, 0.44, 0.38, 0.3], [0.2, 0.3, 0.34, 0.3, 0.2], BODY, sides=10)
-# A skirt of pale pointed plates round the waist, hanging out and down over the legs' roots.
-for k in range(7):
-    a = math.radians(-120 + 240 * k / 6)  # (round the front and sides only: the abdomen covers the back)
-    d = V(math.sin(a), -math.cos(a), 0)
-    root = V(0, -0.2, CZ + 0.3) + d * 0.42
-    leaf(body, S_BONE, root, root + d * 0.42 + V(0, 0, -0.38), 0.2, 0.06, BODY, Z,
-         profile=(0.7, 1.0, 0.95, 0.7, 0.4, 0.0), bulge=0.05, sides=6)
-
-# The abdomen: a great round dark bulb behind, hairy, rising a little toward its back.
+# The abdomen: a great round dark bulb behind, its hair only painted on, rising a little toward its back. (Steve
+# 2026-12-16: the quills, the pale horns and every white spike threw it off: none now.)
 ay = [0.25, 0.5, 0.9, 1.35, 1.8, 2.15, 2.35]
 az = [CZ + 0.15, CZ + 0.25, CZ + 0.45, CZ + 0.55, CZ + 0.5, CZ + 0.35, CZ + 0.2]
 sweep(body, S_HAIR, [V(0, y, z) for y, z in zip(ay, az)], [0.35, 0.6, 0.8, 0.86, 0.78, 0.52, 0.0],
       [0.32, 0.5, 0.7, 0.76, 0.66, 0.42, 0.0], [0.28, 0.42, 0.55, 0.58, 0.5, 0.32, 0.0],
       lambda t: lerp_w(BODY, ABD, min(1, t * 3)), sides=12)
-# Its bristles: thick dark quills over the top and sides, raking back (thick enough not to shimmer).
-rq = np.random.default_rng(5)
-for k in range(22):
-    t = 0.12 + 0.8 * rq.random()
-    ang = (rq.random() - 0.5) * 2.4  # (round from the top toward the sides)
-    y = 0.4 + 1.75 * t
-    zc = np.interp(y, ay, az); rx = np.interp(y, ay, [0.35, 0.6, 0.8, 0.86, 0.78, 0.52, 0.0]); ru = np.interp(y, ay, [0.32, 0.5, 0.7, 0.76, 0.66, 0.42, 0.0])
-    p = V(math.sin(ang) * rx * 0.92, y, zc + math.cos(ang) * ru * 0.92)
-    d = V(math.sin(ang) * 0.8, 0.9 + rq.random() * 0.4, math.cos(ang) * 0.9 + 0.4)
-    spike(spk, S_QUILL, p, d, 0.38 + 0.3 * rq.random(), 0.07, lerp_w(BODY, ABD, min(1, (y - 0.25) / 0.8)), bend=V(0, 0.25, -0.15), sides=5)
-# Two great pale horns off the front of the back, curving up and back over the abdomen.
-for sx in (-1, 1):
-    spike(spk, S_CLAW, V(sx * 0.3, 0.15, CZ + 0.55), V(sx * 0.25, 0.35, 1.0), 1.5, 0.13, BODY, bend=V(0, 0.75, -0.1), sides=7)
-
 # ======== The torso: gaunt, hunched forward, standing up out of the spider body ========
 TP = [V(0, -0.25, CZ + 0.3), V(0, -0.38, CZ + 0.8), V(0, -0.52, CZ + 1.25), V(0, -0.64, CZ + 1.6), V(0, -0.7, CZ + 1.82)]
 sweep(body, S_SKIN, TP, [0.34, 0.27, 0.4, 0.56, 0.4], [0.28, 0.24, 0.3, 0.36, 0.26], [0.28, 0.24, 0.3, 0.36, 0.26], BODY,
@@ -287,47 +265,28 @@ sweep(body, S_SKIN, TP, [0.34, 0.27, 0.4, 0.56, 0.4], [0.28, 0.24, 0.3, 0.36, 0.
 sweep(body, S_BELLY, [V(0, -0.47, CZ + 0.35), V(0, -0.58, CZ + 0.7), V(0, -0.7, CZ + 1.1), V(0, -0.8, CZ + 1.32)],
       [0.2, 0.22, 0.27, 0.2], [0.08, 0.1, 0.1, 0.06], [0.02] * 4, BODY, up=V(0, -1, 0.3), sides=10)
 sweep(body, S_SASH, [V(0, -0.3, CZ + 0.42), V(0, -0.33, CZ + 0.56)], [0.37, 0.35], [0.31, 0.3], [0.31, 0.3], BODY, sides=10, cap=False)
-# Bone chest plates and heavy bone shoulders, each with a spike.
+# Bone shoulders.
 for sx in (-1, 1):
-    leaf(body, S_BONE, V(sx * 0.08, -0.86, CZ + 1.62), V(sx * 0.42, -0.82, CZ + 1.32), 0.2, 0.06, BODY, V(0, -1, 0.3),
-         profile=(0.8, 1.0, 0.95, 0.75, 0.45, 0.0), sides=6)
     sh = SHOULDER['L' if sx > 0 else 'R']
-    ball(body, S_BONE, sh + V(sx * 0.02, 0.02, 0.14), (0.28, 0.3, 0.2), BODY, rings=5, sides=10)
-    spike(spk, S_CLAW, sh + V(sx * 0.1, 0.06, 0.26), V(sx * 0.5, 0.4, 1.0), 0.42, 0.1, BODY, bend=V(0, 0.2, 0), sides=6)
-# The spine: a ridge of pale spikes down the hunched back.
-for k, t in enumerate((0.3, 0.5, 0.7)):
-    p = TP[1].lerp(TP[4], t) + V(0, 0.3 - 0.02 * k, 0.0)
-    spike(spk, S_CLAW, p, V(0, 1.0, 0.5), 0.28, 0.07, BODY, sides=5)
-
-# ======== The head: a long beetle skull, thrust forward on a short neck ========
-NECK = V(0, -0.76, CZ + 1.92)
-HC = V(0, -0.95, CZ + 1.72)  # (the head's parts are laid out round HC, then lifted to the neck and grown 1.25 times)
-tube(body, S_SKIN, [TP[4], NECK + V(0, -0.1, 0.06)], [0.2, 0.16], BODY, sides=8)
-hd, hsp = Part(f'{KEY}_head'), Part(f'{KEY}_crest')
-HY = [(-0.62, CZ + 1.88), (-0.78, CZ + 1.9), (-0.98, CZ + 1.84), (-1.16, CZ + 1.72), (-1.3, CZ + 1.56), (-1.36, CZ + 1.44)]
-sweep(hd, S_HEAD, [V(0, y, z) for y, z in HY], [0.22, 0.3, 0.3, 0.25, 0.17, 0.0], [0.2, 0.24, 0.22, 0.16, 0.1, 0.0],
-      [0.14, 0.2, 0.2, 0.16, 0.1, 0.0], HEAD, sides=12)
-# The face under the skull's brow: dark, with the eyes in it.
-sweep(hd, S_FACE, [V(0, -0.82, CZ + 1.7), V(0, -1.0, CZ + 1.62), V(0, -1.16, CZ + 1.5)], [0.22, 0.22, 0.14], [0.12, 0.12, 0.08],
-      [0.14, 0.13, 0.08], HEAD, sides=10)
+    ball(body, S_BONE, sh + V(sx * 0.02, 0.02, 0.08), (0.22, 0.24, 0.16), BODY, rings=5, sides=10)
+# ======== The head: a long skull of its own on a neck, held up clear of the shoulders (Steve 2026-12-16: a distinct head) ========
+NECK0, NECK1 = TP[4], V(0, -0.94, CZ + 2.2)
+tube(body, S_SKIN, [NECK0, NECK0.lerp(NECK1, 0.5) + V(0, 0, 0.02), NECK1, NECK1 + V(0, -0.1, 0.24)], [0.21, 0.16, 0.15, 0.14], BODY, sides=8)  # (on up into the skull)
+hd = Part(f'{KEY}_head')
+# The skull: one long pale form, domed over the back, drooping forward to a blunt muzzle.
+SK = [(-0.84, 2.36), (-0.92, 2.44), (-1.04, 2.46), (-1.17, 2.4), (-1.28, 2.27), (-1.35, 2.14), (-1.38, 2.06)]
+sweep(hd, S_HEAD, [V(0, y, CZ + z) for y, z in SK], [0.0, 0.21, 0.25, 0.23, 0.18, 0.12, 0.0], [0.0, 0.15, 0.17, 0.14, 0.1, 0.06, 0.0],
+      [0.0, 0.15, 0.17, 0.16, 0.13, 0.08, 0.0], HEAD, sides=12)
 for sx in (-1, 1):
-    ball(eyes, S_FACE, V(sx * 0.15, -1.13, CZ + 1.66), (0.055, 0.05, 0.045), HEAD)
-    ball(eyes, S_FACE, V(sx * 0.1, -1.2, CZ + 1.58), (0.035, 0.03, 0.03), HEAD)
-    # Side plates flaring out and back from the cheeks, like a hood.
-    leaf(hd, S_BONE, V(sx * 0.2, -0.95, CZ + 1.78), V(sx * 0.46, -0.6, CZ + 1.88), 0.12, 0.05, HEAD, Z,
-         profile=(0.7, 1.0, 0.9, 0.6, 0.3, 0.0), sides=6)
-    # Mandibles: hooked down and in from under the face.
-    r0 = V(sx * 0.13, -1.1, CZ + 1.46)
-    tube(hd, S_CLAW, [r0, r0 + V(sx * 0.06, -0.1, -0.12), r0 + V(sx * 0.03, -0.18, -0.28), r0 + V(-sx * 0.05, -0.2, -0.38), r0 + V(-sx * 0.11, -0.16, -0.42)],
-         [0.06, 0.055, 0.045, 0.025, 0], HEAD, sides=7)
-# The crest: dark quills from the crown sweeping back.
-for k in range(7):
-    t = k / 6
-    p = V(0, -1.0 + 0.4 * t, CZ + 1.98 - 0.08 * t)
-    spike(hsp, S_QUILL, p, V((k % 2 - 0.5) * 0.4, 0.8, 0.6 - 0.2 * t), 0.4 + 0.12 * math.sin(t * math.pi), 0.06, HEAD, bend=V(0, 0.2, -0.2), sides=5)
-
-for part in (hd, hsp, eyes):
-    part.verts = [V(0, -0.95, CZ + 2.02) + (v - HC) * 1.25 for v in part.verts]
+    # Deep dark eye sockets on the front of the skull, a green eye glowing in each.
+    ball(hd, S_FACE, V(sx * 0.1, -1.28, CZ + 2.3), (0.1, 0.08, 0.08), HEAD)
+    ball(eyes, S_FACE, V(sx * 0.11, -1.33, CZ + 2.31), (0.06, 0.045, 0.05), HEAD)
+    # Mandibles: hooked, down and in from under the muzzle.
+    r0 = V(sx * 0.1, -1.3, CZ + 2.06)
+    tube(hd, S_CLAW, [r0, r0 + V(sx * 0.05, -0.06, -0.1), r0 + V(sx * 0.02, -0.1, -0.22), r0 + V(-sx * 0.06, -0.08, -0.3)],
+         [0.055, 0.05, 0.035, 0], HEAD, sides=7)
+for part in (hd, eyes):  # (the head drawn big, as WoW draws heads, grown about the top of the neck)
+    part.verts = [NECK1 + (v - NECK1) * 1.35 for v in part.verts]
 
 # ======== The six legs: wrapped, pale bone at the knees, pale hooked feet ========
 for leg in ('MidFrontLeg', 'MidBackLeg', 'BackLeg'):
@@ -343,10 +302,8 @@ for leg in ('MidFrontLeg', 'MidBackLeg', 'BackLeg'):
         tube(limbs, S_BAND, [knee, knee.lerp(ank, 0.5), ank], [0.12, 0.11, 0.1], W2, sides=8)
         ball(limbs, S_BAND, knee, 0.13, W2, rings=5, sides=8)
         ball(limbs, S_BAND, ank, 0.105, W3, rings=5, sides=8)
-        # The knee: a pale plate over the joint, its point standing up past it.
-        out = V(dk.x, dk.y, 0).normalized()
-        leaf(limbs, S_BONE, knee - dk * 0.3, knee + dk * 0.12 + V(0, 0, 0.5), 0.2, 0.1, W1, out,
-             profile=(0.6, 1.0, 0.95, 0.7, 0.4, 0.0), sides=8)
+        # The knee: a rounded pale cap over the joint.
+        ball(limbs, S_BONE, knee + V(0, 0, 0.04), (0.17, 0.17, 0.15), W1, rings=5, sides=8)
         # The foot: a long pale claw from the ankle to the ground.
         n = V(tip.x - ank.x, tip.y - ank.y, 0).normalized().cross(Z)
         leaf(limbs, S_CLAW, ank - (tip - ank).normalized() * 0.08, tip, 0.13, 0.09, W3, (tip - ank).normalized().cross(n),
@@ -361,7 +318,6 @@ for side in 'LR':
     tube(limbs, S_BAND, [sh, sh.lerp(el, 0.5), el], [0.15, 0.13, 0.12], W1, sides=8)
     tube(limbs, S_BAND, [el, el.lerp(wr, 0.5), wr], [0.12, 0.11, 0.09], W2, sides=8)
     ball(limbs, S_BONE, el, 0.15, W2, rings=5, sides=8)
-    spike(spk, S_CLAW, el + (el - sh).normalized() * 0.08, (el - sh).normalized() + V(0, 0.3, 0), 0.3, 0.08, W2, sides=5)
     d = (wr - el).normalized()
     leaf(limbs, S_BONE, el + d * 0.05, wr + d * 0.1, 0.17, 0.08, W2, V(sx, 0, 0.6), profile=(0.6, 1.0, 1.0, 0.85, 0.55, 0.2), sides=8)
     ball(limbs, S_SKIN, wr + d * 0.06, (0.11, 0.12, 0.09), W3, rings=5, sides=8)
@@ -369,7 +325,7 @@ for side in 'LR':
         dd = (d + V(sx * 0.0 + k * 0.25, 0, -0.15)).normalized()
         spike(spk, S_CLAW, wr + d * 0.12 + V(k * 0.05, 0, 0), dd, 0.62 - abs(k) * 0.1, 0.05, W3, bend=V(0, 0, -0.5), sides=5)
 
-parts = [body.build(), hd.build(), limbs.build(subdiv=0), spk.build(subdiv=0), hsp.build(subdiv=0), eyes.build(subdiv=0)]
+parts = [body.build(), hd.build(), limbs.build(subdiv=0), spk.build(subdiv=0), eyes.build(subdiv=0)]
 tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in parts)
 print(KEY.upper(), 'triangles', tris, [(o.name, sum(len(p.vertices) - 2 for p in o.data.polygons)) for o in parts])
 

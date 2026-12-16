@@ -95,8 +95,7 @@ the band's bottom up to five above it.
   each draw is weighted, never a round: a zone or quest not among them weighs 1, one `rank` places back
   1 − (1 − floor) × 0.6^rank (floor 0.15 for zones, 0.1 for quests), so the last zone flown to is about a seventh as
   likely, the one before about half, and so on. A new character, never flown anywhere, gets its first three in
-  Gloomwood, near at hand. A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · Wild Plains"; the
-  made-up names mean nothing till you've been, so the flight master's list leads with the kind too, the name under it):
+  Gloomwood, near at hand. A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · The Barrens"):
   **only kills in that zone count** for it. Out of the quest zone, the maps and the arrow lead to the flight master. A
   boss quest is a quest like any other (every zone has its boss's lair):
 
@@ -122,6 +121,7 @@ the band's bottom up to five above it.
   | Chimaera Horns | collect | 8 chimaera horns | the red canyons' Cliffwing Chimaeras | 60% | 260 |
   | Crystal Harvest | collect | 8 basilisk crystals | the red canyons' Crystalback Basilisks | 60% | 260 |
   | Stonetears | collect | 5 stonetears | the red canyons' Rimrock Giants | 60% | 280 |
+  | Living Moss | collect | 6 clumps of living moss | Gloomwood's Deepmoss Flayers | 60% | 270 |
   | Pitch Globs | collect | 6 pitch globs | the jungle's Blackpitch Lurkers | 60% | 270 |
   | Crocolisk Teeth | collect | 8 crocolisk teeth | the swamp's Mirejaw Crocolisks | 60% | 260 |
   | Reefclaw Pincers | collect | 8 makrura pincers | the pirate cove's Reefclaw makrura (pinchers and shellbacks) | 55% | 260 |
@@ -268,6 +268,7 @@ the band's bottom up to five above it.
   | Two Heads, No Mercy | slay | slay 8 chimaeras | the red canyons' Cliffwing Chimaeras | every kill | 200 |
   | Eyes of Stone | slay | slay 10 basilisks | the red canyons' Crystalback Basilisks | every kill | 200 |
   | Felling the Mountain | slay | slay 5 giants | the red canyons' Rimrock Giants | every kill | 220 |
+  | Weeding the Wood | slay | slay 6 moss flayers | Gloomwood's Deepmoss Flayers | every kill | 220 |
   | Out of the Pits | slay | slay 6 tar beasts | the jungle's Blackpitch Lurkers | every kill | 220 |
   | Scour the Mire | slay | slay 10 oozes | the swamp's Bog and Tar Oozes | every kill | 200 |
   | Jaws of the Mire | slay | slay 10 crocolisks | the swamp's Mirejaw Crocolisks | every kill | 200 |
@@ -371,7 +372,7 @@ the band's bottom up to five above it.
 - **The arrow** (off unless switched on: Settings → Waypoint arrow, `warrior-guide`) is a guide, as in Diablo III, sitting at the edge of the screen on the side the target is (clear of the
   bars at the top and the buttons at the bottom). It **always** points to the nearest of the taken quests' mobs (one already
   up, or the nearest camp of them), or a giver with a quest done (or, with nothing taken, one with a quest on offer), **down the way you'd walk**: it finds the shortest way along the paths and trails
-  and through the areas' passages and open cells (never across a ridge or an area's wall) and points at a spot 12 m
+  and through the areas' passages and open cells (Gloomwood's glades and the woods' edges too; never across an area's wall) and points at a spot 12 m
   along it, worked out four times a second. While a boss is up it points to him. Hidden once the target's on screen, or within 12 m.
 - **Discovery XP** (Steve, 2026-12-15): coming within **6 m** of a landmark's ground (a wild zone's landmarks, the forest's
   mill, tower, farmstead and standing stones) brings up "Discovered: [its name]" and gives **0.15 × a quest's XP**
@@ -394,25 +395,45 @@ the band's bottom up to five above it.
   have enough of a quest's mobs is judged from a layout of each from the town's seed (camps only, no scenery).
 - **The flight master**: one in your city, where you start (a gold **wing** over his head, a flag of the town's
   colour behind him; the wing on the maps too), and one in each wild zone's **settlement**, where you land. **Tap him** within 5 m: a list of
-  the city (with its name) and every zone out in the wild but the one you're in (by kind), two buttons to a row, centred, so all fit, but the quest zone on top, a full-width button of its own; it (and the city, with a
+  the city (with its name) and every zone out in the wild but the one you're in (by name), two buttons to a row, centred, so all fit, but the quest zone on top, a full-width button of its own; it (and the city, with a
   talent point to spend) come first, edged and lit gold, "Quests" (or "Talents") under their name. Pick one: a short fade while it's laid out, and you land beside its flight master, its camps asleep. Loot lying
   about comes with you; whatever was fighting you, and a boss, stay behind. Each zone's shrines are fresh each visit.
 - **The Hearthstone** brings you back to the last flight master flown to (the zone changes if you've flown on since).
-- **Place names**, new with each layout: each zone, and each separate stretch of the forest, gets a name from its kind's list
-  (`src/engine/names.ts`: 20 for the forest, 12 for each biome; the town has its own 24), shuffled, never the same name
-  twice in a run. Gloomwood's name is its first stretch's. Walking into somewhere new (a few steps in), or landing in a
-  zone, brings up its name with what kind of place it is under it (Forest, Cave, Crypt, Swamp, Desert, Snowfields,
-  Dragon Peaks, Haunted Woods, Wild Plains, Jungle, Pirate Cove, Red Canyons, City, Settlement): landing in a wild zone names its
-  settlement, and walking out of the gate names the zone.
+- **Place names** (`src/engine/names.ts`), the same every visit (Steve: no made-up names drawn afresh): each wild zone
+  goes by the WoW zone it is closest to, and its settlement by that zone's best-known town:
+
+  | Zone (code) | Name | Settlement |
+  |---|---|---|
+  | forest | Elwynn Forest | Goldshire |
+  | cave | Uldaman | Hammertoe's Digsite |
+  | swamp | Swamp of Sorrows | Stonard |
+  | desert | Tanaris | Gadgetzan |
+  | snow | Dun Morogh | Kharanos |
+  | peaks | Burning Steppes | Morgan's Vigil |
+  | haunted | Silverpine Forest | The Sepulcher |
+  | plains | The Barrens | The Crossroads |
+  | jungle | Stranglethorn Vale | Booty Bay |
+  | cove | Azshara | Talrendis Point |
+  | canyons | Thousand Needles | Freewind Post |
+  | moonwood | Ashenvale | Astranaar |
+
+  Only the city has a name of its own (one of 24, kept from run to run). Landing in a wild zone brings up its
+  settlement's name with the zone's under it, and walking out of the gate the zone's name alone (every stretch of the
+  forest is the one zone, so walking between them names nothing). The city comes up with "City" under it.
 - **Rolling ground** (`src/ui/terrain.ts`), only for show: the forest rises and falls in gentle hills and hollows (up to
   about 8 m from top to bottom, new every run), easing down over 12 m to the town and the areas, which stay flat. The
   rules stay on the flat: walking, reach and range ignore the hills.
-- **Gloomwood is laid out afresh every run**, as Torchlight II lays out its overworlds: a grid of **7 × 6
-  chunks**, each 64 m square (448 × 384 m in all), all forest. Chunks are big so the grid doesn't show: each holds two or three
-  camps (or a landmark), paths bend through them, and ridges wander either side of the borders. The forest's south edge stays out of sight: you can't go further south than
+- **Gloomwood is laid out afresh every run** from hand-built chunks like every wild zone (below; Steve, 2026-12-16): open
+  woodland, not a maze. Its deck (`src/engine/chunks/forest.ts`) is glades and deep woods: the Woodgate (the settlement),
+  the Old Ruins (the boss's lair, 17 m round, in a great glade), the Lumber Mill, the Old Tower, the Farmstead and the
+  Standing Stones in chunks of their own, and links (twin woods, glades, the deep wood, long rides, a meadow, a round
+  glade). Glades and paths are open ground; the woods thicken from their edge in (`woodDepth`: how far a point is into
+  the woods, worked out once per layout), the odd lone tree out in a glade, no rock ridges. Camps by walk from the
+  settlement (each landmark's nearest camp its own people), the ruins' camp the hardest; four shrines in link chunks;
+  three named stretches of wood, west to east. The forest's south edge stays out of sight: you can't go further south than
   near it.
 - **Hand-built chunks** (Steve, 2026-12-16; `src/engine/chunks.ts`, plan: `docs/zone-chunks.md`): **every wild zone**
-  (Gloomwood apart) is laid out from a deck of designed chunks instead (`src/engine/chunks/<zone>.ts`; the red canyons'
+  (Gloomwood too) is laid out from a deck of designed chunks instead (`src/engine/chunks/<zone>.ts`; the red canyons'
   hand-drawn, the rest drawn by `scripts/chunk-decks.py` from shared shapes: a hollow, a ring, a ridge, a mass at one
   side or open ground round each landmark; twin masses, scattered spires or copses, one great mass, broken ridges,
   open flats or a round hollow for links). Each zone's own country fills the rock: the cave's rock masses, the swamp's
@@ -1573,7 +1594,8 @@ items and levels counted before achievements came in count towards them. Defined
 | Cliffwing Chimaera | 320 | 18 | 1 s | 6 | The red canyons' chimaeras, one at first, then twos and threes: two-headed beasts always on the wing, as Stonetalon's, a black mane over the shoulders, long ridged horns, orange hide, cream fur and broad gold wings ragged at the edge; they rear back, then lunge, both heads snapping (2.4 m). Can't be interrupted |
 | Crystalback Basilisk | 260 | 16 | 1 s | 4 | The red canyons' basilisks, in twos to fours: a low six-legged lizard under a high dark shell spotted gold, teal crystals growing from it; rears back and snaps its jaws shut in a lunge (a 1.9 m reach). Slow. Can't be interrupted |
 | Rimrock Giant | 760 | 32 | 1.45 s | 9 | The red canyons' mountain giants, an elite: a hunched hulk of light grey stone over twice the knight's height, a long stone face under a fluted crown (deep sockets, a grimace of teeth, a beard in great locks down its chest), shaggy yellow-green moss over the shoulders and back and round the face, long arms ending in huge fists; always alone, and passive: it leaves you be until you strike it (Steve). Very slow; a huge overhead two-fisted slam (a 2.7 m reach), barely moved by knockback. Can't be interrupted |
-| Blackpitch Lurker | 480 | 24 | 1.3 s | 7 | The jungle's tar beasts (Un'Goro's, parked by the Tar Pits until an Un'Goro zone ships), alone at first, in twos further in: a hunched hulk of glossy blue-black tar 3 m tall, twisted cords wrapping its limbs, a shaggy green moss mane over head and shoulders sprouting pale flowers, a small sunken face with pale eyes and a beard of moss tendrils, long arms ending in three great hooked claws; a slow two-armed clawing slam. Can't be interrupted |
+| Blackpitch Lurker | 260 | 16 | 1.1 s | 4 | The jungle's tar beasts (Un'Goro's, parked by the Tar Pits until an Un'Goro zone ships), alone at first, in twos further in: a hunched hulk of glossy blue-black tar 3 m tall, cords round its forearms and thighs, green moss only on top (head, shoulders and back) sprouting pale flowers, a small sunken face with pale eyes and a beard of moss tendrils, long arms ending in three great hooked claws; a normal mob, not an elite: a slow two-armed clawing slam. Hitting it interrupts it |
+| Deepmoss Flayer | 520 | 25 | 1.3 s | 7 | A bog beast, Gloomwood's (Feralas's and Dire Maul's Warpwood moss flayers): the tar beast's hunched 3.4 m hulk in a dark mossy hide, a deep green mane over its head and back with yellow flowers, a small sunken face with a moss beard, and great shards of crimson bark plating its arms and legs; a slow, heavy slam (2.3 m). Alone or in pairs among the treant groves. Staggers only now and then |
 | Mirejaw Crocolisk | 210 | 14 | 0.9 s | 4 | The swamp's crocolisks, in twos and threes: long and low on six legs, green-grey down the sides, a duller green ribbed back between rows of tan spikes, a pale belly, a scowling head with whiskered jaws that lunge and snap (a 1.9 m reach). Can't be interrupted |
 | Reefclaw Pincher | 200 | 13 | 0.85 s | 3 | The pirate cove's makrura, two to four together on the sand: lobster-men, squat on four splayed pointed legs under a great red-orange carapace spotted cream, a pale ridged belly, small hooded stalked eyes, horn-like antennae and a beard of feelers, two huge claws held low in front; crushes with both claws at once (1.7 m). Hitting it interrupts it |
 | Reefclaw Shellback | 290 | 17 | 1 s | 5 | The Reefclaws' heavy-shelled kind among the later camps, as the old world's horned makrura: a maroon shell ringed with spiked plates, great red horn antennae with glowing tips, small glowing eyes, four glowing tendrils hanging from the mouth, long hooked claws; slower, tougher, a longer crushing reach (1.9 m). Can't be interrupted |
@@ -1613,7 +1635,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Silvermane Wolf | 90 | 7 | 0.7 s | 2 | The wild plains' highlands' (the Hinterlands' wolves, until that zone ships): the timber wolf in silver-white, very fast, in packs, a touch tougher than the canyons'. Hitting it interrupts it |
 | Frost Raider | 110 | 9 | 0.85 s | 2 | The snowfields': axe-men in war parties. Hitting it interrupts it |
 | Shadowmaw Worg | 200 | 13 | 0.75 s | 4 | The haunted woods' worgs, in packs of two to four: a wolf grown huge, a great black mane, long legs, jaws agape, pale glowing eyes; quick, a lunging bite. Hitting it interrupts it |
-| Runescar Plaguehound | 170 | 12 | 0.7 s | 4 | The haunted woods' plague dogs (the Plaguelands' darkhounds, here until that zone comes), in packs of two to four: a lean, deep-chested teal hound on long legs, a long snout bared in a grin of teeth, tall swept-back ears, a ragged bone-white mane, glowing green rune circles on its shoulders and haunches, its paws wrapped in green plague fire; a snapping bite. Hitting it interrupts it |
+| Runescar Plaguehound | 170 | 12 | 0.7 s | 4 | The haunted woods' plague dogs (the Plaguelands' darkhounds, here until that zone comes), in packs of two to four: a lean, deep-chested slate-grey hound on long legs, a long snout bared in a grin of teeth, tall swept-back ears, a ragged bone-white mane, glowing green rune circles on its shoulders and haunches, its paws wrapped in green plague fire; a snapping bite. Hitting it interrupts it |
 | Spellmaw Felhound | 210 | 14 | 0.75 s | 5 | Moonwood's demon hounds (Felwood's, parked by the satyrs' fel circle until Felwood is built), in pairs, threes further in: a low orange-red scaly hound netted with dark cracks, an eyeless jaw full of teeth, two bone horns sweeping forward, a black-and-bone banded back with a fringe of quills and two tentacles arching over its head, each ending in a red star; quick, a savage bite. Hitting it interrupts it |
 | Gutstitch Butcher | 420 | 26 | 1.3 s | 6 | The abomination: a 3 m hulk of stitched dead flesh, its belly split open (ribs across the gash, guts spilling, an iron band riveted over it), a cleaver, a meat hook and a third arm with another cleaver; slow, with a heavy chop (2.1 m). The Plaguelands' brute, in the haunted woods till that zone ships, leading zombies. Staggers only a little when hit |
 | Gutstitch Spewer | 340 | 20 | 1.2 s | 6 | The Butcher's bile-bloated kin: sallow green hides, the gash and the boils on its back full of glowing bile; keeps about 9 m back and spits bile. Among the later abomination camps |
@@ -1625,7 +1647,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Glimmerwing Darter | 110 | 11 | 0.75 s | 3 | Moonwood's faerie dragons, in flights, leaving you be until one of the flight is hit: always on the wing, a little turquoise lizard with spotted back, yellow belly and a round frog-like head with big glossy eyes, orange cheek frills and crest, a curled spiral tail, on huge butterfly wings (orange-red to rose, a navy border with yellow spots and a crescent moon); rears back and darts in to bite. Hitting it interrupts it |
 | Bound Voidwalker | 260 | 13 | 1.05 s | 5 | Classic's voidwalker, called up by Moonwood's satyr hellcallers (one beside each hellcaller, two and two further in; the Fel Circle's guards): a hulking demon of deep-blue shadow with no legs, its waist running down into a tail of smoke that floats it over the ground, a great humped back with the shoulders rising round a small low head (two pale eyes under a heavy brow), long thick arms with three-taloned hands, chunky bronze bracers set with green stones; slow and hard to shift, it clubs down with both fists (2.5 m). It finishes its swing when hit (poise) |
 | Starfallen Apparition | 150 | 13 | 0.75 s | 4 | Moonwood's Highborne ghosts, made of light rather than flesh (Steve: "more like energy"): a tall peaked cowl with no face, only two glowing eyes, a body of cyan light streaked in spirals and wound round with ribbons of light (Steve: "more swirly, but not like an elemental") drawn in at the waist and running down into a tail bound by three glowing bands that sweeps back low over the ground and curls up to a point like a wisp of smoke (it floats; no legs), long thin arms of light trailing streamers and ending in long talons; drawn self-lit and see-through; two to five together; a two-talon rake. Hitting it interrupts it |
-| Gravespinner Fiend | 300 | 18 | 0.95 s | 6 | The haunted woods' crypt fiends (the Scourge's raised nerubians, of the Plaguelands, Stratholme, Razorfen Downs and Naxxramas; here until the Plaguelands zone ships), alone, in pairs and threes: a gaunt hunched torso standing up out of a spider's body, six banded legs with pale bone knees and hooked feet, a dark quilled abdomen and two pale horns behind, a long beetle skull with a dark crest, mandibles and green eyes; purple wrappings, an olive ribbed belly, a gold sash; big and slow to turn, a lunging rake of both talons |
+| Gravespinner Fiend | 300 | 18 | 0.95 s | 6 | The haunted woods' crypt fiends (the Scourge's raised nerubians, of the Plaguelands, Stratholme, Razorfen Downs and Naxxramas; here until the Plaguelands zone ships), alone, in pairs and threes: a gaunt hunched torso standing up out of a spider's body, six banded legs with round bone knee caps and hooked feet, a great dark abdomen behind, a long pale skull of its own on a neck, green eyes in dark sockets, mandibles; purple wrappings, an olive ribbed belly, a gold sash; big and slow to turn, a lunging rake of both talons |
 | Blightwing Gargoyle | 210 | 14 | 0.85 s | 4 | The haunted woods' gargoyles (the Scourge's, of the Plaguelands, Stratholme and Naxxramas; here until the Plaguelands zone ships), in roosts of two to four: gaunt, hunched, long-armed fiends of cracked blue-grey stone, great dusky bat's wings held high, a bat's pug-nosed face with an underbite of fangs, big pointed ears, plague-green eyes, a shaggy white mane, a whip of a tail with a spade; quick on the ground, a two-claw rake |
 | Mournveil Banshee | 150 | 13 | 0.75 s | 4 | The haunted woods' banshees: the pale blue-white ghost of an elven woman, a great upswept mane of icy hair, long ears, a white gown flaring to the ground in tatters and fading to a cold glow (she floats; no legs), long bell sleeves, clawed hands; in choirs of two to four; a two-claw rake. Hitting it interrupts it |
 | Duskplume Hippogryph | 230 | 15 | 0.9 s | 5 | Moonwood's hippogryphs, in flocks of two to four: a great raptor's head with a hooked beak, a swept crest and antlers, sapphire plumage on the neck and breast, green wings held high, taloned forelegs and a stag's tan hindquarters; a stabbing peck (2.1 m). Hitting it interrupts it |
@@ -1654,7 +1676,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Highland Owlbeast | 360 | 20 | 1.05 s | 7 | The wild plains' owlbeasts, up in the highlands only (one, then twos and threes): the moonkin's body drawn bigger (3.4 m to the antler tips) in the Hinterlands' red and black, as Classic's Primitive and Vicious Owlbeasts: a blue-black mantle, face and antlers, flame-red arms and legs, a gold-to-orange belly, bone-white charms. A heavier, slower two-talon rake; hits barely shift it. Hitting it interrupts it |
 | Moonkin Starcaller | 150 | 15 | 1.05 s | 4 | The moonkin's oracles, blue and pale cyan with teal antlers and glowing charms, a moon orb in each hand, in the later roosts: keep about 9 m away and call down moonfire. Hitting it interrupts it |
 | Shadehorn Ravager | 150 | 12 | 0.8 s | 4 | Moonwood's Shadehorn satyrs, in covens: crimson goat-legged demons with tall ridged horns, long ears, a goatee and big clawed hands, raking with both claws (2.3 m to the horn tips). Hitting it interrupts it |
-| Cackling Imp | 80 | 11 | 0.85 s | 3 | Small red demons with long ridged horns swept back, broad ears and a grin of little teeth, their legs wreathed in fire and a flame in one hand; in Moonwood's later covens, by the satyrs' fel circle (a hellcaller with them, or a pack on their own): keep about 9 m away and throw firebolts. Hitting it interrupts it |
+| Cackling Imp | 80 | 11 | 0.85 s | 3 | Small pale-grey demons with long ridged horns swept back, broad ears and a grin of little teeth, their legs wreathed in yellow fire and a flame in one hand; in Moonwood's later covens, by the satyrs' fel circle (a hellcaller with them, or a pack on their own): keep about 9 m away and throw firebolts. Hitting it interrupts it |
 | Shadehorn Hellcaller | 115 | 14 | 1 s | 4 | The satyrs' casters, violet-skinned with hellfire in one hand, in the later covens: keep about 9 m away and hurl fireballs. Hitting it interrupts it |
 | Grovewild Spearmaiden | 120 | 13 | 0.9 s | 4 | Moonwood's dryads, in glades: lilac-skinned maidens to the waist on a spotted fawn's body, mossy curls, long ears, leaf bra and pauldrons, woven shin wraps over cloven hooves. Keeps about 9 m away and throws spears. Hitting it interrupts it |
 | Grovewild Thornguard | 150 | 13 | 0.8 s | 4 | The dryads' fighters, moss-green as Maraudon's, among the later glades: closes in and stabs with her long spear. Hitting it interrupts it |
@@ -1732,7 +1754,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Blackmane Spiritcaller | 170 | 16 | 1.05 s | 4 | The red canyons' tauren shamans, in green robes with a horned-skull staff, in the later Blackmane bands: keep about 9 m away and hurl lightning. Hitting it interrupts it |
 | Quillback Tusker | 120 | 11 | 0.9 s | 3 | The red canyons': hunched boar-folk brutes with a crest of quills, tusks and a thorn club, in war bands of three to six; an overhead club chop (1.5 m). Hitting it interrupts it |
 | Quillback Earthcaller | 110 | 14 | 1 s | 3 | The red canyons' quillback casters, in red robes, in the later war bands: keep about 9 m away and hurl glowing rocks. Hitting it interrupts it |
-| Gravelback Skullbasher | 130 | 12 | 0.95 s | 3 | The cave's troggs: hunched, long-armed brutes in tan hide crusted with stone shards (a crest down the skull, growths on shoulders, elbows and calves), a hooked nose and an underbite of jagged teeth, a stone-studded club; in bands of three to six; an overhead club chop (1.6 m) |
+| Gravelback Skullbasher | 130 | 12 | 0.95 s | 3 | The cave's troggs: hunched, scrawny, long-armed brutes in tan hide crusted with stone shards (a crest down the skull, growths on shoulders, elbows and calves), a hooked nose and an underbite of jagged teeth, a stone-studded club; in bands of three to six; an overhead club chop (1.6 m) |
 | Gravelback Geomancer | 105 | 13 | 1 s | 3 | The troggs' earth-casters, slate-blue with white stone, a hide mantle and a rough stone in the fist, in the later trogg bands: keep about 9 m away and hurl rocks. Hitting it interrupts it |
 | Kobold Digger | 85 | 8 | 0.85 s | 2 | The cave's: small, hunched, pink-skinned rat-folk with a candle on a tin cap and a pickaxe, quick, in gangs of three to six; an overhead pick chop (1.35 m). Hitting it interrupts it |
 | Cragfist Elemental | 330 | 20 | 1.25 s | 5 | The cave's living stone: floating slabs of sandstone, a little head crowned with a flame, great stone forearms banded with glowing runes; in ones to threes further in, a slow overhead slam. Can't be interrupted |

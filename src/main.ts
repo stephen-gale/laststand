@@ -11,7 +11,7 @@ import '@fontsource/alegreya-sans/latin-800.css';
 import { MAX_LEVEL, MOB, SHRINE, con, mobScale, questLevel, xpFor, type QuestDef, SHRINE_NAMES, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, spent, tierOpen, xpToNext } from './engine/talents';
 import { ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, setProgress, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, kitOf, onlyFor, slotsFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { atQuests, baseOf, flights, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
-import { WORLD_SEED, cellProps, zone, zoneSeed, type ZoneKind } from './engine/world';
+import { WORLD_SEED, campFire, cellProps, zone, zoneSeed, type ZoneKind } from './engine/world';
 import { BIOME_LABEL } from './engine/names';
 import { ABILITIES, CHAIN, CLASS_ABILITIES, TWIN, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, PET_FAMILIES, PET_IDS, DEMON_IDS, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
@@ -22,7 +22,7 @@ import { Face, Portrait, TargetFace } from './ui/portrait';
 import { checkAchievements, formatTime, freezeStats, getStats, saveStats, track, trackRunEnd, trackRunStart, trackTime } from './ui/stats';
 import { ACHIEVEMENTS, CATEGORIES, progressOf, tally, type Achievement, type CategoryId } from './ui/achievements';
 import type { Input, State } from './engine/types';
-import { groundOf, hushAudio, isMuted, setMuted, setMusic, sfx, unlockAudio } from './ui/audio';
+import { groundOf, hushAudio, isMuted, setMuted, setAmbience, setMusic, sfx, unlockAudio } from './ui/audio';
 import { Controls } from './ui/input';
 import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, PROCS, STRIKE, STYLE_BTN, VITALS_BELOW, fan } from './ui/layout';
 import { CLASS_UI, arcOf, barOf, bigOf, popsOf } from './ui/classes';
@@ -316,6 +316,20 @@ async function start() {
   let lastBoss: EnemyType = 'chieftain';
   const bossName = (b: EnemyType) => (ENEMY_NAMES[b].startsWith('The ') ? ENEMY_NAMES[b] : `The ${ENEMY_NAMES[b]}`);
   view.reset(state);
+  /** For the ambience: how far the nearest camp fire and church are. */
+  let soundSpots: { seed: number; fires: { x: number; z: number }[]; churches: { x: number; z: number }[] } | null = null;
+  const nearSounds = () => {
+    if (soundSpots?.seed !== state.worldSeed) {
+      const z = zone(state.worldSeed);
+      soundSpots = { seed: state.worldSeed, fires: z.camps.filter(campFire).map(c => ({ x: c.x, z: c.z })),
+        churches: [...z.townCells.values()].flat().filter(q => q.kind.startsWith('t_church')).map(q => ({ x: q.x, z: q.z })) };
+    }
+    const p = state.player.pos, d = (q: { x: number; z: number }) => Math.hypot(q.x - p.x, q.z - p.z);
+    let fire = Infinity, church = Infinity;
+    for (const f of soundSpots.fires) fire = Math.min(fire, d(f));
+    for (const c of soundSpots.churches) church = Math.min(church, d(c));
+    return { fire, church };
+  };
   if (location.hash.includes('autotest')) { window.__game = () => state; (window as unknown as { __view: unknown; __THREE: unknown }).__view = view; (window as unknown as { __THREE: unknown }).__THREE = THREE; window.__set = fn => { fn(state); prev = state; }; window.__tp = (x, z) => { state.player.pos = { x, z }; prev = state; view.reset(state); }; window.__zone = () => zone(state.worldSeed); (window as unknown as { __fly: unknown }).__fly = (k: ZoneKind) => { state.player.pos = { ...zone(state.worldSeed).flight.at }; prev = state; pendingFly = k; }; (window as unknown as { __h: unknown }).__h = heightAt; (window as unknown as { __props: unknown }).__props = (cx: number, cz: number) => cellProps(state.worldSeed, cx, cz);
     // A green dropping 6 m ahead of the warrior, to see its flight.
     window.__doll = (k: string) => { dollKey = k as ModelKey; characterScreen(); };
@@ -339,7 +353,7 @@ async function start() {
   const questXp = (q: QuestDef) => { const ql = questLevel(baseOf(state)); return Math.round(q.xp * mobScale(ql).xp * xpFor(ql, state.level, true)); };
   /** Inputs from the HUD, handed to the next tick: a giver spoken to, the Hearthstone used, a zone to fly to. */
   let pendingTalk: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingNewTown = false, pendingTame: PetFamily | null = null;
-  const whereLine = (k: ZoneKind) => BIOME_LABEL[k]; // (the zone's kind: its made-up name means nothing till you've been)
+  const whereLine = (k: ZoneKind) => BIOME_LABEL[k]; // (each zone goes by its WoW namesake)
   /** The flight master's list: your town, and every zone out in the wild (laid out afresh each time you fly there, so
    *  only the town has a name here), those your quests need marked with the quest sword. */
   const openFlight = () => {
@@ -403,7 +417,7 @@ async function start() {
     if (key === questsKey) return;
     questsKey = key;
     // (The quests moved: a breadcrumb to the zone they're in, paid on getting there.)
-    questsEl.innerHTML = (state.crumb ? `<button class="q crumb"><b>Report to the ${BIOME_LABEL[state.crumb]}</b><span>Fly there · +${questXpOf(state, QUEST.xp * CHAIN.crumb)} XP</span></button>` : '') + list.map(({ g, k }) => { const q = questDef(state, g.quest); return `<button class="q${g.status === 'done' ? ' done' : ''}" data-giver="${k}"><b>${q.name}</b><span>${g.status === 'done' ? 'Complete' : goalLine(q, g.have)}</span></button>`; }).join('');
+    questsEl.innerHTML = (state.crumb ? `<button class="q crumb"><b>Report to ${BIOME_LABEL[state.crumb]}</b><span>Fly there · +${questXpOf(state, QUEST.xp * CHAIN.crumb)} XP</span></button>` : '') + list.map(({ g, k }) => { const q = questDef(state, g.quest); return `<button class="q${g.status === 'done' ? ' done' : ''}" data-giver="${k}"><b>${q.name}</b><span>${g.status === 'done' ? 'Complete' : goalLine(q, g.have)}</span></button>`; }).join('');
   };
   questsEl.addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-giver]'); if (b && !paused && state.phase === 'fight') openQuest(Number(b.dataset.giver), false); });
   hearthBtn.innerHTML = HEARTH_ICON;
@@ -1103,7 +1117,7 @@ async function start() {
             }
             // (All three handed in: the quests have moved on; the flight master knows where.)
             if (e.type === 'questsMoved') setTimeout(() => showBanner('New quests', `${BIOME_LABEL[e.to]} · fly there for +${e.xp} XP`), 2200);
-            if (e.type === 'crumb') { setTimeout(() => showBanner(`Quests in the ${BIOME_LABEL[e.to]}`, `+${e.xp} XP · see the settlement's givers`), 2600); setTimeout(keepRun, 0); }
+            if (e.type === 'crumb') { setTimeout(() => showBanner(`Quests in ${BIOME_LABEL[e.to]}`, `+${e.xp} XP · see the settlement's givers`), 2600); setTimeout(keepRun, 0); }
             if (e.type === 'drop' && e.item.rarity === 'epic') { showBanner(`<span class="epic">${esc(e.item.name)}</span>`, 'Epic!'); document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding'); }
             if (e.type === 'rare') showBanner(`<span class="silver">${esc(e.name)}</span>`, 'A rare elite is near');
             if (e.type === 'discover') { showBanner(`Discovered: ${e.name}`, `+${e.xp} XP`); sfx.learn(); setTimeout(keepRun, 0); }
@@ -1147,6 +1161,7 @@ async function start() {
     // The music of the ground you're on (none on the home screen; quieter while paused or fallen).
     const home = document.body.classList.contains('menu');
     setMusic(home ? null : groundOf(state.place), paused || state.phase === 'dead');
+    setAmbience(home ? null : groundOf(state.place), nearSounds(), paused || state.phase === 'dead');
     // HUD.
     const p = state.player, hp = Math.max(0, p.hp);
     hpFill.style.width = `${hp / p.maxHp * 100}%`; hpText.textContent = `${Math.ceil(hp)} / ${p.maxHp}`;

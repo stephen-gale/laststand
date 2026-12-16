@@ -34,7 +34,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'quillbacks', name: 'Boar Breaker', plural: 'quillbacks', types: ['quilboar', 'earthcaller'] },
   { id: 'undead', name: 'Gravewarden', plural: 'undead', types: ['zombie', 'ghoul', 'cryptfiend', 'abomination', 'abomspewer', 'gargoyle', 'banshee', 'apparition', 'minion', 'brute', 'archer', 'skelmage', 'ghost', 'wraith', 'drowned', 'gunner'] },
   { id: 'monsters', name: 'Monster Slayer', plural: 'ogres, yetis, harpies and other monsters', types: ['ogre', 'ogremage', 'yeti', 'prickling', 'thornhulk', 'mushnub', 'mushbrute', 'harpy', 'harpycaster'] },
-  { id: 'elementals', name: 'Stone and Slime', plural: 'elementals, giants, oozes and tar beasts', types: ['tarbeast', 'golemling', 'golem', 'airelemental', 'waterelemental', 'rockelemental', 'giant', 'snowling', 'ooze', 'tarooze', 'spikeooze'] },
+  { id: 'elementals', name: 'Stone and Slime', plural: 'elementals, giants, oozes, tar beasts and moss flayers', types: ['bogbeast', 'tarbeast', 'golemling', 'golem', 'airelemental', 'waterelemental', 'rockelemental', 'giant', 'snowling', 'ooze', 'tarooze', 'spikeooze'] },
   { id: 'sea', name: 'Tidebreaker', plural: 'naga and creatures of the sea', types: ['naga', 'nagacaster', 'mirefin', 'murloc', 'tideseer', 'finback', 'jawbrute', 'tentacle', 'makrura', 'makrurabrute'] },
   { id: 'dragonkin', name: 'Dragonslayer', plural: 'dragonkin', types: ['faerie', 'whelp', 'drake', 'drakonid', 'drakonidcaster'] },
   { id: 'moonkin', name: 'Owlbane', plural: 'moonkin', types: ['moonkin', 'moonkincaster', 'owlbeast'] },
@@ -82,7 +82,7 @@ function build(): Achievement[] {
   for (const n of [1, 10, 25, 50, 100, 250]) add('quests', `quests${n}`, n === 1 ? 'Odd Jobs' : `${num(n)} Quests`, n === 1 ? 'Hand in a quest' : `Hand in ${num(n)} quests`, n, p => p.stats.quests);
   add('quests', 'quests-zones', 'Known Everywhere', 'Hand in a quest for every zone', ZONES.length, p => ZONES.filter(z => p.stats.questZones[z]).length);
   // (Steve, 2026-12-15: so many quests in each zone, in place of flying to each.)
-  for (const z of ZONES) add('quests', `zonequests-${z}`, `Friend of the ${BIOME_LABEL[z]}`, `Hand in ${ZONE_QUESTS} quests in the ${BIOME_LABEL[z]}`, ZONE_QUESTS, p => p.stats.questZones[z] ?? 0);
+  for (const z of ZONES) add('quests', `zonequests-${z}`, `Friend of ${BIOME_LABEL[z]}`, `Hand in ${ZONE_QUESTS} quests in ${BIOME_LABEL[z]}`, ZONE_QUESTS, p => p.stats.questZones[z] ?? 0);
   // Bosses: each one, then how many.
   for (const b of BOSS_TYPES) add('bosses', `boss-${b}`, `${ENEMY_NAMES[b].replace(/^The /, '')} Defeated`, `Defeat ${ENEMY_NAMES[b]}`, 1, p => Math.min(1, p.stats.kills[b] ?? 0));
   add('bosses', 'bosses-all', 'Bane of Bosses', 'Defeat every boss', BOSS_TYPES.length, p => BOSS_TYPES.filter(b => p.stats.kills[b]).length);

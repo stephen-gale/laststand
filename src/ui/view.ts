@@ -11,7 +11,7 @@ import { ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import type { ShrineKind } from '../engine/talents';
 import { AWAKEN, ENEMIES, RARE, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS } from '../engine/tuning';
-import { CELL, depthIn, dungeonAt, zone, type Cave, type DungeonKind } from '../engine/world';
+import { CELL, campFire, depthIn, dungeonAt, zone, type Cave, type DungeonKind } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
 import { QUESTS, con, type Con } from '../engine/talents';
 import { GAME_ICONS, ICON_TURN, TURN_MATRIX } from './gameIcons';
@@ -230,6 +230,7 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   whelp: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.2 },
   drake: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.8 },
   golemling: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.8 },
+  bogbeast: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.6 },
   tarbeast: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.6 },
   giant: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.6 },
   rockelemental: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
@@ -439,7 +440,7 @@ export class View {
   private hemi: THREE.HemisphereLight;
   private under: DungeonKind | null = null; // in the cave, crypt or swamp (their own light and haze), and which
   private caveBits = new THREE.Group(); // torch flames and their glow, the cave mouths, the lantern
-  private flames: { s: THREE.Sprite; pool: THREE.Mesh; k: number }[] = [];
+  private flames: { s: THREE.Sprite; pool: THREE.Mesh; k: number; sz?: number }[] = [];
   private lantern!: THREE.Mesh;
   private lastStep: { x: number; z: number; walked: number } | null = null; // the shrine buff, round the warrior's feet
   private shots = new Map<number, THREE.Object3D>();
@@ -1167,6 +1168,21 @@ export class View {
     this.scene.add(this.trail.mesh);
   }
 
+  /** Camps that have called out at you (cleared once all of them are back at rest, so a camp that leashes home calls
+   *  again next time). */
+  private called = new Set<number>();
+  /** A camp turning on you: the nearest of it calls out (its family's voice). */
+  private campCalls(s: State) {
+    const busy = new Map<number, Enemy>();
+    for (const e of s.enemies) {
+      if (e.state === 'dead' || e.state === 'lying' || e.state === 'spawn' || e.state === 'idle' || e.state === 'home') continue;
+      const o = busy.get(e.camp), d = (x: Enemy) => Math.hypot(x.pos.x - s.player.pos.x, x.pos.z - s.player.pos.z);
+      if (!o || d(e) < d(o)) busy.set(e.camp, e);
+    }
+    for (const c of this.called) if (!busy.has(c)) this.called.delete(c);
+    for (const [c, e] of busy) if (!this.called.has(c)) { this.called.add(c); sfx.voice(e.type, 'a'); }
+  }
+
   handle(events: GameEvent[], s: State): { hitstop: number; slowmo: boolean } {
     let hitstop = 0, slowmo = false;
     const at = (x: number, z: number, y = 1) => new THREE.Vector3(x, y, z);
@@ -1199,7 +1215,7 @@ export class View {
         case 'petBite': if (this.pet) this.pet.biteT = 0; break;
         case 'petHurt': if (this.pet) this.pet.flashT = 0.08; break;
         case 'petDown': this.fx.text(at(s.pet?.pos.x ?? p.pos.x, s.pet?.pos.z ?? p.pos.z, 1.4), 'Your pet has fallen', ''); break;
-        case 'kill': sfx.kill(); break;
+        case 'kill': { sfx.kill(); const k = s.enemies.find(x => x.id === e.id); if (k) sfx.voice(k.type, 'd'); break; }
         case 'charge': sfx.charge(); this.fx.ring(at(p.pos.x, p.pos.z), 0.9, 0xffffff, 0.25, 0.1, 0.5); break;
         case 'shot': if (e.mine && e.kind !== 'arrow' && e.kind !== 'spell' && e.kind !== 'hammer') break; sfx.cast(missileOf(e.kind, e.ability, this.cls)); break; // (a reflected shot makes no new sound)
         case 'shoot': this.shotAt = 0; break;
@@ -1295,7 +1311,12 @@ export class View {
         case 'noRage': sfx.noRage(); break;
         case 'overpower': sfx.overpower(); break;
         case 'swapStyle': sfx.equip(); break;
-        case 'windup': if (this.enemies.get(e.id)?.type === 'brute') sfx.windup(); break;
+        case 'windup': {
+          const k = s.enemies.find(x => x.id === e.id);
+          if (k?.type === 'brute') sfx.windup();
+          if (k && Math.random() < 0.35) sfx.voice(k.type, 'x'); // (a grunt on some blows, not all)
+          break;
+        }
         case 'hurt': sfx.hurt(); buzz(40); this.playerFlash = 0.15; this.fx.kick(0.35); this.fx.text(at(p.pos.x, p.pos.z), `-${e.damage}`, 'hurt');
           if (p.action.kind === 'none') once(this.player, 'Hit_A', 0.05, 1.5);
           break;
@@ -1321,6 +1342,7 @@ export class View {
         case 'die': sfx.die(); buzz([60, 40, 120]); break;
       }
     }
+    this.campCalls(s);
     return { hitstop, slowmo };
   }
 
@@ -1427,6 +1449,14 @@ export class View {
     this.caveBits = new THREE.Group(); this.flames = [];
     this.scene.add(this.caveBits);
     for (const c of zone(s.worldSeed).dungeons) this.buildDungeonBits(c);
+    // The camps' fires (campFire): a flickering flame over each fire pit and a warm pool of light round it.
+    for (const c of zone(s.worldSeed).camps) {
+      if (!campFire(c)) continue;
+      const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: 0xffa040, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+      f.position.set(c.x, 0.75, c.z);
+      const p = this.pool(4.5, 0xff9a40, 0.4); p.position.set(c.x, 0.05, c.z);
+      this.caveBits.add(f, p); this.flames.push({ s: f, pool: p, k: Math.random() * 10, sz: 1.5 });
+    }
     this.lantern = this.pool(5.5, 0xffc890, 0.18); this.lantern.visible = this.under === 'cave' || this.under === 'crypt'; this.caveBits.add(this.lantern);
   }
 
@@ -1652,7 +1682,7 @@ export class View {
     for (const f of this.flames) {
       f.k += dt * 9;
       const flick = 0.85 + Math.sin(f.k) * 0.08 + Math.sin(f.k * 2.3) * 0.06;
-      f.s.scale.setScalar(0.9 * flick); (f.pool.material as THREE.MeshBasicMaterial).opacity = 0.5 * flick;
+      f.s.scale.setScalar((f.sz ?? 0.9) * flick); (f.pool.material as THREE.MeshBasicMaterial).opacity = 0.5 * flick;
     }
     if (this.lantern) this.lantern.position.set(px, 0.04, pz);
   }

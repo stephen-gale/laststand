@@ -252,10 +252,12 @@ function updateCave(s: State, ev: GameEvent[]) {
   if (here !== 'town' && z.town && inTown(z.town, p, 2.5)) return; // (just out of the gate: a few steps more)
   // (Between two stretches of forest: named once you're a few steps into the new one's chunk.)
   if (here.startsWith('forest:') && s.place?.startsWith('forest:')) { const C = CHUNKS.size, fx = (((p.x + WORLD.hw) % C) + C) % C, fz = (((p.z + WORLD.hh) % C) + C) % C; if (Math.min(fx, C - fx, fz, C - fz) < 3) return; }
+  const forest = here.startsWith('forest:');
+  const wasForest = s.place?.startsWith('forest:');
   s.place = here;
-  const forest = here.startsWith('forest:'), kind = forest ? 'forest' : here as keyof typeof BIOME_LABEL;
+  if (forest && wasForest) return; // (every stretch of forest goes by the zone's one name: nothing new to show)
   const name = forest ? z.woods[woodAt(z, p)].name : here === 'town' ? z.town!.name : z.dungeons.find(g => g.kind === here)!.name;
-  ev.push({ type: 'cave', enter: !forest && here !== 'town', at: { ...s.player.pos }, name, label: here === 'town' && z.kind !== 'town' ? BIOME_LABEL.settlement : BIOME_LABEL[kind] });
+  ev.push({ type: 'cave', enter: !forest && here !== 'town', at: { ...s.player.pos }, name, label: here === 'town' ? (z.kind === 'town' ? BIOME_LABEL.town : BIOME_LABEL[z.kind]) : '' });
 }
 /** Drop an item on the ground near `at`: a green, or (the Chieftain's, sometimes) a blue. */
 function dropItem(s: State, at: Vec, ev: GameEvent[], blueChance = 0, clear = false, starter = false, given?: Item) {

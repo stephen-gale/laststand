@@ -943,8 +943,8 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   ear-to-ear grin of little teeth, pointed chin), ringed horns swept back, broad ears, claws, a fur kilt, shoulder
   tufts, a barbed tail, glowing eyes and fire (`imp_glow`): flame tongues round the legs from the knee down and a
   flame in the left hand. The arm bracers' faces are moved onto the skin swatch (bare arms). Hunch baked as the goblin.
-- About 8k tris, one 1024 px atlas plus the glow. Palettes `imp-variant-a` (fel green) and `-b` (slate blue) on the
-  models branch, unwired. 1.2 m. Also the Warlock's Imp pet's model (PET_FAMILIES.imp). Brief and census:
+- About 8k tris, one 1024 px atlas plus the glow. Palettes `imp-variant-a` (fel green) and `-b` (brick red) on the
+  models branch, unwired (variant-b is now the old brick red). 0.9 m, pale grey with yellow fire (Steve 2026-12-16: smaller, the classic grey and yellow; was 1.2 m and red). Also the Warlock's Imp pet's model (PET_FAMILIES.imp). Brief and census:
   `mobs/imp/reference-brief.md` on the models branch. Extras: fel imp (winged, TBC-style), imp lord.
 
 ## Starfallen Apparition (Moonwood's Highborne ghost of light, 2026-12-15)
@@ -1069,7 +1069,7 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   a tail tuft, teeth rows, nose, claws; eyes and paw fire a second material `plaguehound_glow` (0.6). Runes are painted
   from a baked rest-position image (rings on the shoulders, haunches and neck, bars down the forelegs). UVs: hide islands
   scaled up before packing so the mane's many spikes don't take the atlas. ~10.4k tris, one 512 atlas + glow.
-- Type `plaguehound` (Runescar Plaguehound), HEIGHT 1.4 (to the ear tips; Steve 2026-12-16: smaller, about a Timber Wolf), haunted tiers (packs of 2, 3, 3, 4) until the
+- Coat slate-grey (Steve 2026-12-16: grey, the commonest darkhound coat), green runes and fire kept. Type `plaguehound` (Runescar Plaguehound), HEIGHT 1.4 (to the ear tips; Steve 2026-12-16: smaller, about a Timber Wolf), haunted tiers (packs of 2, 3, 3, 4) until the
   Plaguelands ship; quest plaguefangs, and chiefBlight takes it; achievements family 'beasts'. Variants a (cursed
   darkhound, lavender) and b (bloodhound, red) unwired. Brief, census and renders: `mobs/plaguehound/` on the models branch.
 
@@ -1138,10 +1138,10 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
   stretched (ARM_K 1.6) and the spine/chest bent forward, head back, applied as the rest pose before any mesh (giant.py's
   way). Body metaballs (torso + arms one mass, each leg its own stump); cords are tubes swept round the limbs on the
   surface (`wrap`); the mane a metaball mantle cast onto the shoulders and lifted into a dome over crown and hump, drooping
-  lobes at its edge, with thick hanging locks (a ring round the hem, more down the chest beside the face); the face a
+  lobes at its edge and a short fringe (Steve: mossy on top only, no hanging locks); the face a
   small oval displaced sheet (brow, sockets, a long drooping nose) with a beard of moss tendrils; pale flowers + leaf
   stars on the crown; three hooked claws and a thumb a hand; tar drips at the elbows and belly.
-- About 19,000 triangles (over the elite budget; strands and sprouts are where to trim), one 1024 atlas, `tarbeast`
+- About 7,600 triangles (a normal mob: Steve 2026-12-16, moss only on top, no hanging locks), one 1024 atlas, `tarbeast`
   (roughness 0.5, wet tar) + `tarbeast_glow` (eyes, petals). HEIGHT 3.0. Clips: Idle, Running_A, 2H_Melee_Attack_Chop,
   Hit_A, Death_A (the Barbarian's).
 - Coats: `tar` (the game's) and `bog` (tarbeast_bog_texture.png, brown-green mud and yellow-green moss, on the models
@@ -1257,15 +1257,26 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
 ## Gravespinner Fiends (Classic's crypt fiends, 2026-12-16)
 - `cryptfiend` (Gravespinner Fiend), the haunted woods, nests in every tier (one, two with two ghouls, three), hostile;
   bound for the Plaguelands zone when it ships. Quests `fiendcarapace` (Fiend Carapace) and `chiefCryptfiends` (Cut the
-  Threads); achievement family 'undead'. HEIGHT 2.6, radius 0.85.
+  Threads); achievement family 'undead'. HEIGHT 1.9, radius 0.65 (Steve 2026-12-16: smaller, was 2.6).
 - Model: `scripts/blender/cryptfiend.py <Spider.glb> <out>` on Quaternius's Easy Enemy spider rig (models branch
   easy_enemy/glb/Spider.glb), bugkit.py's part builders. The front legs are moved up to the shoulders in edit mode
   (chain shortened to 0.72) and turned down-and-forward by pose + armature_apply: the clips swing them as arms. Legs:
   each segment rigid on its own bone with a ball over the joint (the spider's knees fold so far that a ring blended
-  between two bones pinches to nothing). Head parts are built round a centre and then grown 1.25x.
+  between two bones pinches to nothing). The head (Steve 2026-12-16: "there should be a distinct head") is one long
+  pale skull on a neck held clear of the shoulders, grown 1.35x about the neck's top; no white spikes, horns or quills
+  anywhere (Steve: they threw the silhouette off), knees are round bone caps.
 - Clips: Idle, Walk, Attack kept; Hit made from Spider_Jump's crouch (frames 0 to 4 and back); Death rekeyed (body
   pitched 24 degrees and dropped 0.6 m, each leg turned up at the hip by the same, arms/head/abdomen 60% of the spider's
   death): the spider's own rolls onto its back and buried the torso.
 - One material plus `cryptfiend_glow` (eyes). Colour variants `cryptfiend-variant-a` (teal) and `-b` (gold) as textures
   on the models branch, unwired. Brief and census: `mobs/cryptfiend/reference-brief.md` on models. Extras: overseer
-  elite, crypt lord (mobs.csv). About 11k triangles (trim later if needed).
+  elite, crypt lord (mobs.csv). About 7k triangles.
+
+## Moss flayers (bog beasts) (2026-12-16)
+- Steve's "Warpwood moss flayers" (Dire Maul): type `bogbeast`, Deepmoss Flayer, 3.4 m, Gloomwood's TIERS
+  (one, then pairs, beside the treant groves). Quests Living Moss (collect), Weeding the Wood (slay).
+- `FORM=flayer python scripts/blender/tarbeast.py <kk> <out>` writes bogbeast.glb: the tar beast's body and mane plus
+  `shard()` bark plates (part id BARK) on the forearms, upper arms, thighs and shins, the 'moss' coat. Pass an
+  absolute out dir: with a relative one the atlas isn't embedded in the GLB (it exports white).
+- Census 32 wiki images (project files bogbeast/census.jpg): palettes for later TINTS (blue-black Fen/Lake/Mire,
+  teal mane with red bark, yellow-green Shadethicket/Swampwalker). Sources models branch `mobs/bogbeast/`.
