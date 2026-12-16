@@ -63,8 +63,8 @@ moonfire, rock). Mobs share a voice family, pitched and layered to tell them apa
 | Ghosts | banshee, apparition | Articulated Ghosts (2017/1), Ghosts Return (2019/1); 344 Supernatural Ghosts (2020/1), Ghostly Presences (2026/1); Fox Ghost Whoosh (2020/4) |
 | Wolves and worgen | wolf, canyonwolf, silvermane, worg, worgen, worgencaster | 344 Dog Vocalisations (2026/1); Bart Kamski Dogs (2019/1); Soundopolis Dogs (2020/12); worgen add ESM Halloween's werewolf (2026/2) |
 | Big cats | tiger, panther, lion, lioness | SoundBits Collected Animals (2020/12); Phase 4 Monster Roars (2020/5) pitched (no real big-cat library found yet) |
-| Bears and big furry | bear, yeti, furbolg, furbolgshaman, moonkin, moonkincaster | Articulated Yeti Monster (2018/1); Bluezone Forest Creature (2020/2); Olivier Girardot Monsters (2018/4) |
-| Hooved beasts | boar, kodo, stag, strider | Roaring Stags (2016/5); Ivo Vicic Red Deer (2018/4); Camel Growl (2020/1); Pig (2015/1); hooves: Animal Footsteps Foley Hooves (2023/13) |
+| Bears and big furry | bear, plaguebear, yeti, furbolg, furbolgshaman, moonkin, moonkincaster | Articulated Yeti Monster (2018/1); Bluezone Forest Creature (2020/2); Olivier Girardot Monsters (2018/4) |
+| Hooved beasts | boar, plagueboar, kodo, stag, strider | Roaring Stags (2016/5); Ivo Vicic Red Deer (2018/4); Camel Growl (2020/1); Pig (2015/1); hooves: Animal Footsteps Foley Hooves (2023/13) |
 | Dinosaurs and reptiles | raptor, velociraptor, trex, thunderlizard, basilisk, crocolisk, turtle | 344 Dinosaurs 1-2 (2026/1); Fox Dino Roars & Growls (2018/3) |
 | Dragons | whelp, drake, drakonid, drakonidcaster, chimaera, windserpent, skycoil | Varazuvi Hollywood Dragons (2015/5); Fox Dino Roars; Phase 4 Monster Roars (2020/5) |
 | Snakes and naga | serpent, snake, naga, nagacaster | Dinosaurs (hisses), Bluezone Cave Creature (2020/2); naga add water magic |
