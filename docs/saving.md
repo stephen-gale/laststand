@@ -22,8 +22,8 @@ repo, so progress survives a cleared browser and moves between devices, a run in
 
 ## The run in progress
 
-- Saved when you pause or leave the app, after each quest taken or handed in, each Hearthstone home and each item picked up, and every 10 s of play; cleared
-  when the run ends (you fall or exit). Opening the game with a run saved puts you straight back in it, exactly
+- Saved when you pause or leave the app, after each quest taken or handed in, each Hearthstone home and each item picked up, each fall, release and resurrection, and every 10 s of play; cleared
+  when the run ends (you leave town). Fallen or a ghost is kept too: you come back to the Release Spirit box, or as the ghost. Opening the game with a run saved puts you straight back in it, exactly
   where you were (same map, enemies, quests (the givers' and how far along) and health), with the character's talents and gear as they are now,
   playing at once (paused on the pause menu only if something was fighting you). Coming back to the app while it's still
   open in the background is the same: it paused itself on the way out and carries straight on if you're safe.

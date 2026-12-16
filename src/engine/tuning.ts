@@ -11,6 +11,10 @@ export const AWAKEN = { range: 9.5, time: 1.5, stagger: 0.45 };
 /** The Hearthstone: its cast (seconds; no cooldown), and how far a hit sets the cast back. Quest givers are spoken to
  *  from within `talk` m. */
 export const HEARTH = { cast: 5, pushback: 1, talk: 5 };
+/** Falling, as WoW: Release Spirit and you rise as a ghost at the zone's graveyard (by its flight master; the
+ *  tavern's door in the city), run back (`speed` × your pace, nothing sees you) and come back to life where you stand
+ *  within `reach` m of your corpse, with `hp` of your health. No timer, no sickness. */
+export const GHOST = { speed: 1.5, reach: 14, hp: 0.5 };
 
 /** Quests: a zone offers one only if it holds `supply` × enough of its mobs; `easy`: the share of the count asked below level 6. */
 export const QUEST = { supply: 0.9, easy: 0.5, xp: 260 }; // (xp: an ordinary quest's, before its level: the breadcrumb and discoveries are shares of it)

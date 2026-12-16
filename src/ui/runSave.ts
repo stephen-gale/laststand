@@ -21,13 +21,13 @@ export function loadRun(): RunSave | null {
   try {
     const r = JSON.parse(localStorage.getItem(KEY) ?? 'null') as RunSave | null;
     const me = activeId();
-    return r && r.v === RUN_VERSION && r.state?.phase === 'fight' && !(r.char && me && r.char !== me) ? r : null; // (another character's: never)
+    return r && r.v === RUN_VERSION && !!r.state?.phase && !(r.char && me && r.char !== me) ? r : null; // (another character's: never)
   } catch { return null; }
 }
 
 /** Where a stored run left its character (the character select's line under their name), or null with none to go back to. */
 export function whereOf(json: string | null): string | null {
-  try { const r = JSON.parse(json ?? 'null') as RunSave | null; return r && r.v === RUN_VERSION && r.state?.phase === 'fight' ? r.where ?? null : null; } catch { return null; }
+  try { const r = JSON.parse(json ?? 'null') as RunSave | null; return r && r.v === RUN_VERSION && !!r.state?.phase ? r.where ?? null : null; } catch { return null; }
 }
 
 export function clearRun() {

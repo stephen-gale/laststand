@@ -19,6 +19,7 @@ import type { Rarity } from '../engine/loot';
 import type { Enemy, GameEvent, Shot, State, Vec } from '../engine/types';
 import { buzz, groundOf, missileOf, sfx } from './audio';
 import { Fx } from './fx';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { attach, figureOf, flash, loop, makeFigure, makeProp, once, scrub, type Figure, type ModelKey } from './models';
 import { SwordTrail } from './trail';
 import type { RaceId } from './races';
@@ -423,6 +424,8 @@ export class View {
   private playerFlash = 0;
   private cheer = false;
   private dead = false;
+  private corpse: THREE.Object3D | null = null; // (a ghost's body, lying where it fell)
+  private ghosted: Map<THREE.Mesh, THREE.Material | THREE.Material[]> | null = null; // (a ghost: its own materials, kept to put back)
   private sun!: THREE.DirectionalLight;
   private beams = new Map<number, THREE.Group>(); // items on the ground
   // Greens on their way down: a glowing comet arcing through the sky from where it dropped, trailing green light.
@@ -850,9 +853,10 @@ export class View {
       if (d > 3) this.lastStep = { x: px, z: pz, walked: 0 }; // a teleport or a new run
       else if (p1.action.kind !== 'charge') {
         this.lastStep.walked += d; this.lastStep.x = px; this.lastStep.z = pz;
-        if (this.lastStep.walked > (p1.mounted ? 1.1 : 1.4)) { this.lastStep.walked = 0; const g = groundOf(cur.place); if (p1.mounted) sfx.hoof(g); else sfx.step(g); } // (hooves on the horse)
+        if (this.lastStep.walked > (p1.mounted ? 1.1 : 1.4) && cur.phase === 'fight') { this.lastStep.walked = 0; const g = groundOf(cur.place); if (p1.mounted) sfx.hoof(g); else sfx.step(g); } // (hooves on the horse)
       } else { this.lastStep.x = px; this.lastStep.z = pz; }
     } else this.lastStep = { x: px, z: pz, walked: 0 };
+    this.ghostly(cur);
     this.lastDt = dt; this.animatePlayer(cur);
     this.player.mixer.update(dt);
     if (this.shotAt >= 0) this.shotAt += dt;
@@ -915,8 +919,37 @@ export class View {
     this.adapt(realDt);
   }
 
+  /** Fallen and released, as WoW: your body lies where it fell (its death's last frame) and you're a pale see-through
+   *  ghost; back to life, both go. */
+  private ghostly(s: State) {
+    const ghost = s.phase === 'ghost' && !!s.corpse;
+    if (ghost && !this.corpse) {
+      const f = this.form?.fig ?? this.player, src = f.body, clip = f.actions[this.form ? CLIPS[this.form.model as 'bear' | 'tiger'].death : 'Death_A']?.getClip();
+      const body = cloneSkinned(src), g = new THREE.Group();
+      if (clip) { const mx = new THREE.AnimationMixer(body), a = mx.clipAction(clip); a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; a.play(); mx.setTime(clip.duration - 0.01); }
+      g.add(body); g.position.set(s.corpse!.x, 0, s.corpse!.z); g.rotation.y = this.player.root.rotation.y;
+      this.scene.add(g); this.corpse = g;
+    } else if (!ghost && this.corpse) { this.scene.remove(this.corpse); this.corpse = null; }
+    if (ghost && !this.ghosted) {
+      const kept = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
+      const pale = (m: THREE.Material) => {
+        const c = m.clone() as THREE.MeshStandardMaterial;
+        c.transparent = true; c.opacity = 0.45; c.depthWrite = false;
+        if (c.color) c.color.lerp(new THREE.Color(0xd8ecff), 0.6);
+        if (c.emissive) { c.emissive.setHex(0x6f9fd0); c.emissiveIntensity = 0.6; }
+        return c;
+      };
+      this.player.root.traverse(o => { const m = o as THREE.Mesh; if (!m.isMesh || !m.material) return; kept.set(m, m.material); m.material = Array.isArray(m.material) ? m.material.map(pale) : pale(m.material); });
+      this.ghosted = kept; this.playerShadow.visible = false;
+    } else if (!ghost && this.ghosted) {
+      for (const [m, mat] of this.ghosted) { const old = m.material; for (const x of Array.isArray(old) ? old : [old]) x.dispose(); m.material = mat; }
+      this.ghosted = null; this.playerShadow.visible = true;
+    }
+  }
+
   private animatePlayer(s: State) {
     const p = s.player, a = p.action, f = this.player;
+    if (s.phase !== 'dead') this.dead = false;
     // The Druid in a form: the beast in her place (back to herself on the horse).
     const want = s.cls === 'druid' && !p.mounted ? (s.style === 'two' ? 'tiger' : 'bear') : null;
     if (this.form && this.form.model !== want) { f.root.remove(this.form.fig.root); this.form = null; f.body.visible = true; }
