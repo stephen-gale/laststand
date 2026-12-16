@@ -1069,7 +1069,7 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   a tail tuft, teeth rows, nose, claws; eyes and paw fire a second material `plaguehound_glow` (0.6). Runes are painted
   from a baked rest-position image (rings on the shoulders, haunches and neck, bars down the forelegs). UVs: hide islands
   scaled up before packing so the mane's many spikes don't take the atlas. ~10.4k tris, one 512 atlas + glow.
-- Type `plaguehound` (Runescar Plaguehound), HEIGHT 1.9 (to the ear tips), haunted tiers (packs of 2, 3, 3, 4) until the
+- Type `plaguehound` (Runescar Plaguehound), HEIGHT 1.4 (to the ear tips; Steve 2026-12-16: smaller, about a Timber Wolf), haunted tiers (packs of 2, 3, 3, 4) until the
   Plaguelands ship; quest plaguefangs, and chiefBlight takes it; achievements family 'beasts'. Variants a (cursed
   darkhound, lavender) and b (bloodhound, red) unwired. Brief, census and renders: `mobs/plaguehound/` on the models branch.
 

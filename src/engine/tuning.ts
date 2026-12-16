@@ -606,7 +606,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // The plaguehound (scripts/blender/plaguehound.py, a new body on Quaternius's wolf rig): Classic's Eastern Plaguelands
   // darkhounds, a lean teal hound with glowing green runes, a pale spiky mane and paws in plague fire; in packs in the
   // haunted woods until the Plaguelands come. Quick, a snapping bite.
-  plaguehound: { hp: 170, radius: 0.55, speed: 4.7, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.15, reach: 1.7, damage: 12, arc: 1.5, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
+  plaguehound: { hp: 170, radius: 0.5, speed: 4.7, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.15, reach: 1.7, damage: 12, arc: 1.5, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   felhound: { hp: 210, radius: 0.6, speed: 4.4, windup: 0.75, active: 0.08, recover: 0.55, cooldown: 1.25, reach: 1.75, damage: 14, arc: 1.5, poise: false, knockScale: 0.75, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   worg: { hp: 200, radius: 0.6, speed: 4.6, windup: 0.75, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.7, damage: 13, arc: 1.5, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   // Worgen (scripts/blender/worgen.py, a new body on KayKit's Barbarian rig, both roles in one script): the haunted woods'
