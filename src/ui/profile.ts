@@ -18,7 +18,9 @@ export interface Profile {
   runLevel?: number; bestRun?: number; // (no longer used: run levels gave way to the difficulty)
   difficulty?: number; // Easy, Normal or Hard (DIFFICULTY's index; Settings): how far the mobs' levels sit from yours
   rageAbility?: RageAbility; // which rage ability sits in the fourth slot (Whirlwind, the only one for now)
+  toldTalents?: boolean; // the card explaining talents has been shown (with the first talent point)
   upgrade?: boolean; // an item better than what's worn has gone in the bag since the Character screen was last open (the dot)
+  fresh?: number[]; // items put on by themselves (into an empty slot) since the Character screen was last open: a dot on each, and on the portrait
   style?: Style; // the fighting style last used (a run starts in it if its weapons are still worn)
   name?: string; // the character's name (chosen when made; editable by the cog on the character select)
   recent?: Recent; // the zones flown to and quests taken lately, most recent first (quest offers lean away from them)
@@ -79,6 +81,10 @@ export function saveProfile(p: Profile) {
   try { localStorage.setItem(KEY, JSON.stringify(p)); markSaved(true); } catch { /* storage unavailable */ }
 }
 
+/** Something new to see on the Character screen (the dot on the portrait and the Character button): a better item in
+ *  the bag, or one that's gone on by itself. */
+export const hasNews = (p: Profile) => !!p.upgrade || !!p.fresh?.length;
+
 export const worn = (p: Profile) => GEAR_SLOTS.map(s => p.worn[s]).filter((x): x is Item => !!x);
 
 /** What the character takes into a run. */
@@ -92,7 +98,7 @@ export function addItem(p: Profile, it: Item): 'worn' | 'bag' | 'lost' {
   learnLook(p, item); // (its look collected for good, whatever becomes of it)
   let where: 'worn' | 'bag' | 'lost' = 'lost';
   const empty = item.kind === 'one' || !usable(p.cls, item, p.level) ? undefined : slotsFor(item.kind).find(sl => !p.worn[sl]);
-  if (empty) { p.worn[empty] = item; where = 'worn'; }
+  if (empty) { p.worn[empty] = item; where = 'worn'; p.fresh = [...(p.fresh ?? []), item.id]; }
   else if (p.bag.length < BAG_SIZE) { p.bag.push(item); where = 'bag'; if (compare(p, item) === 'up') p.upgrade = true; }
   saveProfile(p);
   return where;

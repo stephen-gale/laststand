@@ -14,6 +14,14 @@ export const RACE_BLURB: Record<RaceId, string> = {
   gnome: 'Small and clever, big-eared and bright-haired, from the tinkers\' halls.',
   tauren: 'Huge, horned and hoofed, calm as the plains they roam.',
 };
+/** The two sides, as vanilla WoW's: on the race screen the Alliance down the left, the Horde down the right, each in
+ *  WoW's order (Steve, 2026-12-15). Looks only, for now: nothing in play is split by side. */
+export type Faction = 'alliance' | 'horde';
+export const FACTIONS: Record<Faction, { name: string; races: readonly RaceId[] }> = {
+  alliance: { name: 'Alliance', races: ['human', 'dwarf', 'nightelf', 'gnome'] },
+  horde: { name: 'Horde', races: ['orc', 'deathless', 'tauren', 'troll'] },
+};
+export const factionOf = (r: RaceId): Faction => FACTIONS.alliance.races.includes(r) ? 'alliance' : 'horde';
 /** A stored race, or Human for characters made before races (or anything unknown). */
 export const raceOf = (p: { race?: string | null }): RaceId => (RACES as readonly string[]).includes(p.race ?? '') ? p.race as RaceId : 'human';
 /** Which races can be each class, as in vanilla WoW (Steve, 2026-12-15): Hunters only dwarves, elves, orcs and trolls,
@@ -31,7 +39,7 @@ export const RACES_FOR: Record<ClassId, readonly RaceId[]> = {
 };
 /** The races a new character may be for now: the Alliance's (Steve, 2026-12-16: the Horde out of the game until its
  *  towns are built; characters made as Horde races before keep them). */
-export const ALLIANCE: readonly RaceId[] = ['human', 'dwarf', 'nightelf', 'gnome'];
+export const ALLIANCE: readonly RaceId[] = FACTIONS.alliance.races;
 export const HORDE_OPEN = false;
 /** The races a class may pick on the New character screen (vanilla's, less the Horde's while it's out). */
 export const racesFor = (cls: ClassId): readonly RaceId[] => RACES_FOR[cls].filter(r => HORDE_OPEN || ALLIANCE.includes(r));
