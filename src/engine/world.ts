@@ -1203,7 +1203,16 @@ function forestProps(z: Zone, dg: Cave, cx: number, cz: number, rnd: () => numbe
     // Feralas (Steve, 2026-12-15): tall, deep green trees with mossy trunks, and the ancient giants rising over them all
     // through the woods, not only deep in; ferns and mossy boulders between.
     const density = Math.min(0.75, 0.12 + open * 0.09), k = rnd();
-    if (open > 5 && k < 0.06) {
+    if (open < CELL) {
+      // The wood's edge (any cell touching a glade, corners too): the woods are solid, so every cell you can walk up to
+      // shows it (Steve, 2026-12-16: invisible walls where the edge cells were left bare): a tree, and a bush or rock in
+      // its gaps.
+      const kind = pick(rnd(), rnd() < 0.03 ? BARE : FE_TREES);
+      out.push({ kind, x: p.x, z: p.z, rot, scale: tree(kind, 0.95 + rnd() * 0.4), r: 0 });
+      const q = { x: x0 + 0.6 + rnd() * (CELL - 1.2), z: z0 + 0.6 + rnd() * (CELL - 1.2) };
+      if (rnd() < 0.8) out.push({ kind: pick(rnd(), BUSHES), ...q, rot: rnd() * 6.28, scale: FOREST * (1.4 + rnd() * 0.9), r: 0 });
+      else out.push({ kind: pick(rnd(), FE_ROCKS), ...q, rot: rnd() * 6.28, scale: FOREST * (1.1 + rnd() * 0.9), r: 0 });
+    } else if (open > 5 && k < 0.06) {
       out.push({ kind: 'lm_giant_tree', x: p.x, z: p.z, rot, scale: 0.6 + rnd() * 0.18, r: 1.4 });
     } else if (open > 6 && open < 13 && k > 0.994) {
       // And the Highborne's ruins in the wood: a pale arch still standing among broken columns, a stretch of carved wall.

@@ -434,7 +434,8 @@ the band's bottom up to five above it.
   ruins' broken wall, 17 m round, and tiled floor round it), the Lumber Mill, the Old Tower, the Farmstead and the
   Standing Stones in chunks of their own (landmarks in `ZONE_MARKS`, as every zone's, built from the town's and the
   forest's pieces), and links (twin woods, glades, the deep wood, long rides, a meadow, a round glade). Glades and roads
-  are open ground; the woods thicken from their edge in (by the distance to the nearest glade: Ultimate Nature oaks,
+  are open ground; the woods are solid, so every wood cell touching a glade (corners too) always gets a tree and a bush
+  or rock, never left bare (no invisible walls); they thicken from their edge in (by the distance to the nearest glade: Ultimate Nature oaks,
   birches and pines near the edge, the lighter pines further in, now and then one of the ancient giant trees or a
   Highborne ruin deep in), the odd lone tree out in a glade. Its mobs (`TIERS`) are in mob areas like every zone's, a
   landmark's chunk its landmark's people. One name, Gloomwood, all through.
@@ -793,6 +794,11 @@ block button, no parry window.
   fighting you (within 4.5 m), or stops. A red arrow bobs slowly over your target. A thin white line under the rage bar fills up
   to your next swing. **Tap an enemy** to make it your target (auto attack turns on at it). A red
   glow breathes round the screen's edge while it's on.
+- **Next and previous target** (two small chevron buttons at the right edge, over the ability fan; Tab and Shift+Tab
+  on a keyboard): as a tap on the next enemy round you clockwise (to the right on screen), or the previous one. They go
+  round every enemy you could keep as a target (14 m, the ranged classes' 20 m) but only those fighting you while any
+  are, ordered by bearing from you, not distance, so the order holds as you turn; each once, then back to the first.
+  With no target, either takes the nearest. Shown only while there's someone other than your target to go to.
 - **Auto attack by style** (sword; damage at level 1, before level power and gear):
 
 | Style | Swing | Damage | Damage a second |
