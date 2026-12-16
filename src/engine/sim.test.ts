@@ -741,7 +741,7 @@ describe('a run', () => {
     r = run(r.s, secs(3));
     expect(['spawn', 'idle']).toContain(r.s.enemies.find(e => e.id === r.s.boss)!.state);
     // Leave him be and he sinks back; come back and he's there again.
-    const away = run({ ...r.s, player: { ...r.s.player, pos: { x: z.lairs.forest!.x, z: z.lairs.forest!.z - 70 } } }, 2); // (north: the ruins may be on the south edge)
+    const away = run({ ...r.s, player: { ...r.s.player, pos: { x: z.lairs.forest!.x, z: z.lairs.forest!.z + (z.lairs.forest!.z < 0 ? 70 : -70) } } }, 2); // (toward the middle: the ruins are near an edge)
     expect(away.s.boss).toBeNull(); expect(away.s.enemies.filter(e => e.camp === 0)).toHaveLength(0);
     const t = r.s, lvl = t.level; t.enemies = [{ ...boss, pos: { x: t.player.pos.x, z: t.player.pos.z - 1.6 }, state: 'chase', hp: 1 }];
     r = run(t, secs(5), { strike: true });

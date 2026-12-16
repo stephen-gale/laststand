@@ -150,6 +150,7 @@ def deck(zone, entries):
         opts = e[7] if len(e) > 7 else {}
         m = layout(F, extra)
         if zone in DENSE: thicken(m)
+        if zone == 'forest': thicken(m)  # (Gloomwood: the deepest woods)
         check(f'{zone}.{id_}', m)
         d = {'id': id_, 'name': name, 'role': role, 'note': note, 'map': m.rows()}
         d.update(opts)
@@ -367,7 +368,31 @@ deck('cove', [
 ])
 
 
-TITLE = {'cave': 'the cave', 'swamp': 'the swamp', 'snow': 'the snowfields', 'jungle': 'the jungle', 'desert': 'the desert', 'peaks': 'the dragon peaks', 'haunted': 'the haunted woods', 'plains': 'the wild plains', 'moonwood': 'Moonwood', 'cove': 'the pirate cove'}
+# ---------------- Gloomwood, the forest (Feralas-like: deep woods, glades between) ----------------
+def ruins_lair(F, extra=None):  # the ruins (17 m round) in a great glade ringed by wood, open to the south
+    m = M()
+    m.blob(11, 9, 10.5, 9.5, F, 0.06).blob(11, 10, 7, 6.5, '.')
+    m.rect(8, 14, 14, 21, '.')
+    if extra: extra(m)
+    m.at([(11, 9)], 'B'); m.at([(3, 20), (19, 20), (4, 4)], 'C')
+    return m
+DENSE.add('forest')
+deck('forest', [
+    ('settle', 'settle', 'The Woodgate', 'the landing in a glade, the woods round it', settle, '#', None),
+    ('lair', 'lair', 'The Old Ruins', 'the ruins in a great glade ringed by deep wood', ruins_lair, '#', None),
+    ('mill', 'piece', 'The Lumber Mill', 'the mill against the wood it cuts', side, '#', None, {'mark': 'mill'}),
+    ('tower', 'piece', 'The Old Tower', 'the tower in the lee of a crescent of wood', hollow, '#', None, {'mark': 'tower'}),
+    ('farm', 'piece', 'The Farmstead', 'the farmstead out in a wide clearing', open_piece, '#', None, {'mark': 'farm'}),
+    ('stones', 'piece', 'The Standing Stones', 'the stones in a ring of trees', ring, '#', None, {'mark': 'stones'}),
+    ('twin', 'link', 'Twin Woods', 'two great woods, a glade between', twin, '#', None),
+    ('glades', 'link', 'The Glades', 'stands of trees all over', scatter, '#', None),
+    ('deep', 'link', 'The Deep Wood', 'one great wood, a glade below', big, '#', None),
+    ('rides', 'link', 'The Long Rides', 'two long woods, offset', broken, '#', None),
+    ('meadow', 'link', 'The Meadow', 'open grass, a few copses', flats, '#', None),
+    ('round', 'link', 'The Round Glade', 'a ring of wood round a glade', ring_link, '#', None, {'max': 2}),
+])
+
+TITLE = {'forest': 'Gloomwood', 'cave': 'the cave', 'swamp': 'the swamp', 'snow': 'the snowfields', 'jungle': 'the jungle', 'desert': 'the desert', 'peaks': 'the dragon peaks', 'haunted': 'the haunted woods', 'plains': 'the wild plains', 'moonwood': 'Moonwood', 'cove': 'the pirate cove'}
 for z, ds in DECKS.items():
     var = z.upper() + '_CHUNKS'
     L = [f"// {TITLE[z][0].upper() + TITLE[z][1:]}'s chunks (docs/zone-chunks.md): open country, each map 22 x 22 cells (4 m each), north at the top;",

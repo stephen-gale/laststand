@@ -371,7 +371,7 @@ the band's bottom up to five above it.
 - **The arrow** (off unless switched on: Settings → Waypoint arrow, `warrior-guide`) is a guide, as in Diablo III, sitting at the edge of the screen on the side the target is (clear of the
   bars at the top and the buttons at the bottom). It **always** points to the nearest of the taken quests' mobs (one already
   up, or the nearest camp of them), or a giver with a quest done (or, with nothing taken, one with a quest on offer), **down the way you'd walk**: it finds the shortest way along the paths and trails
-  and through the areas' passages and open cells (never across a ridge or an area's wall) and points at a spot 12 m
+  and through the areas' passages and open cells (Gloomwood's glades and the woods' edges too; never across an area's wall) and points at a spot 12 m
   along it, worked out four times a second. While a boss is up it points to him. Hidden once the target's on screen, or within 12 m.
 - **Discovery XP** (Steve, 2026-12-15): coming within **6 m** of a landmark's ground (a wild zone's landmarks, the forest's
   mill, tower, farmstead and standing stones) brings up "Discovered: [its name]" and gives **0.15 × a quest's XP**
@@ -407,12 +407,17 @@ the band's bottom up to five above it.
 - **Rolling ground** (`src/ui/terrain.ts`), only for show: the forest rises and falls in gentle hills and hollows (up to
   about 8 m from top to bottom, new every run), easing down over 12 m to the town and the areas, which stay flat. The
   rules stay on the flat: walking, reach and range ignore the hills.
-- **Gloomwood is laid out afresh every run**, as Torchlight II lays out its overworlds: a grid of **7 × 6
-  chunks**, each 64 m square (448 × 384 m in all), all forest. Chunks are big so the grid doesn't show: each holds two or three
-  camps (or a landmark), paths bend through them, and ridges wander either side of the borders. The forest's south edge stays out of sight: you can't go further south than
+- **Gloomwood is laid out afresh every run** from hand-built chunks like every wild zone (below; Steve, 2026-12-16): open
+  woodland, not a maze. Its deck (`src/engine/chunks/forest.ts`) is glades and deep woods: the Woodgate (the settlement),
+  the Old Ruins (the boss's lair, 17 m round, in a great glade), the Lumber Mill, the Old Tower, the Farmstead and the
+  Standing Stones in chunks of their own, and links (twin woods, glades, the deep wood, long rides, a meadow, a round
+  glade). Glades and paths are open ground; the woods thicken from their edge in (`woodDepth`: how far a point is into
+  the woods, worked out once per layout), the odd lone tree out in a glade, no rock ridges. Camps by walk from the
+  settlement (each landmark's nearest camp its own people), the ruins' camp the hardest; four shrines in link chunks;
+  three named stretches of wood, west to east. The forest's south edge stays out of sight: you can't go further south than
   near it.
 - **Hand-built chunks** (Steve, 2026-12-16; `src/engine/chunks.ts`, plan: `docs/zone-chunks.md`): **every wild zone**
-  (Gloomwood apart) is laid out from a deck of designed chunks instead (`src/engine/chunks/<zone>.ts`; the red canyons'
+  (Gloomwood too) is laid out from a deck of designed chunks instead (`src/engine/chunks/<zone>.ts`; the red canyons'
   hand-drawn, the rest drawn by `scripts/chunk-decks.py` from shared shapes: a hollow, a ring, a ridge, a mass at one
   side or open ground round each landmark; twin masses, scattered spires or copses, one great mass, broken ridges,
   open flats or a round hollow for links). Each zone's own country fills the rock: the cave's rock masses, the swamp's

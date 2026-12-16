@@ -1,7 +1,7 @@
 // The mini map: a round window in the top-right corner, north always up, the warrior a dot in the middle with an
 // arrow the way he faces, showing the paths, the town and the areas round him. The whole world is drawn once per
 // world (2 px a metre) and the window just shows the part round him each frame.
-import { CELL, CHUNKS, WORLD, openness, type Zone } from '../engine/world';
+import { CELL, CHUNKS, WORLD, woodDepth as openness, type Zone } from '../engine/world';
 import { inTown } from '../engine/town';
 import type { Vec } from '../engine/types';
 import { GAME_ICONS } from './gameIcons';
