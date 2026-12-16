@@ -18,6 +18,7 @@ import { copyToDocument, dedup, meshopt, prune, resample, simplify, textureCompr
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
 import { statSync } from 'node:fs';
+import { addUal, isKayKit, ualFor } from './ual.mjs';
 
 const [RAW, ADV, SKEL, HEX, DUN, FOREST] = process.argv.slice(2, 8);
 const raw = n => `${RAW}/${n}`;
@@ -599,7 +600,7 @@ const UNARMED = ['1H_Sword_Offhand', 'Badge_Shield', 'Rectangle_Shield', 'Round_
 for (const race of ['dwarf', 'nightelf', 'gnome']) for (const cls of ['knight', 'rogue', 'mage']) {
   MODELS[`folk_${cls}_${race}`] = { src: mob(`${cls}_${race}`), drop: UNARMED, clips: ['Idle', 'Walking_A'] };
 }
-let total = 0;
+let total = 0, ual = null;
 for (const [key, m] of Object.entries(MODELS)) {
   if (only.length && !only.includes(key)) continue;
   const doc = await io.read(m.src);
@@ -664,6 +665,10 @@ for (const [key, m] of Object.entries(MODELS)) {
   }
   const missing = m.clips.filter(c => !kept.some(a => a.getName() === c));
   if (missing.length) throw new Error(`${key}: missing clips ${missing.join(', ')}`);
+  // The Universal Animation Library's clips (Quaternius, CC0; on the `models` branch as universal_animation/: point UAL
+  // at it), retargeted onto a KayKit-rigged model by what it already does (scripts/ual.mjs).
+  const extra = isKayKit(doc) ? ualFor(key, m.clips) : [];
+  if (extra.length) { ual ??= await io.read(`${process.env.UAL ?? 'universal_animation'}/Unreal-Godot/UAL1_Standard.glb`); addUal(doc, ual, extra); }
   if (m.simplify) { await MeshoptSimplifier.ready; await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: m.simplify, error: 0.005 })); } // (the Pirate Kit's people: 10,000–15,000 triangles each)
   await doc.transform(resample(), prune(), dedup(), weld(),
     textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [512, 512], lossless: true }), prune());
@@ -671,7 +676,7 @@ for (const [key, m] of Object.entries(MODELS)) {
   const out = `public/models/${key}.glb`;
   await io.write(out, doc);
   const size = statSync(out).size; total += size;
-  console.log(key.padEnd(8), `${(size / 1024).toFixed(0)} KB`.padStart(7), kept.map(a => a.getName()).join(' '));
+  console.log(key.padEnd(8), `${(size / 1024).toFixed(0)} KB`.padStart(7), [...kept.map(a => a.getName()), ...extra].join(' '));
   // A tribe's palette: the same model's atlas painted in other colours (<mob dir>/<name>_texture.png), as the game's
   // texture would be (512 px webp), swapped in for its material's map.
   for (const t of m.tints ?? []) {
