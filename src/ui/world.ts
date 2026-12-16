@@ -13,8 +13,10 @@ import { CELL, CHUNKS, WORLD, cellProps, openness, zone, type Prop } from '../en
 const CHUNK = 24; // metres; 6 × 6 scenery cells (bigger chunks, fewer draw calls)
 /** Props shorter than this (metres) don't cast shadows. */
 const SHADOW_HEIGHT = 1.3;
-const LOAD = 68; // build chunks whose centre is this close (past the fog's start, so nothing pops in where you can see it)
-const UNLOAD = 88; // drop chunks further than this
+/** How far you can see, as a multiple of the original view (the haze and the scenery built round you both scale with it). */
+export const SIGHT = { k: 1 };
+const LOAD = () => 68 * SIGHT.k; // build chunks whose centre is this close (past the fog's start, so nothing pops in where you can see it)
+const UNLOAD = () => 88 * SIGHT.k; // drop chunks further than this
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const props = new Map<string, Promise<GLTF>>();
@@ -299,23 +301,26 @@ export class WorldView {
     }
   }
 
+  /** Rebuild what's in range next frame (after the view distance changes). */
+  refresh() { this.last = ''; }
+
   /** Call every frame with the warrior's position: builds chunks coming into range and drops ones left behind. */
   update(x: number, z: number) {
     this.cover.update(x, z, performance.now());
     const key = `${Math.floor(x / CHUNK)}:${Math.floor(z / CHUNK)}`;
     if (key === this.last) return;
     this.last = key;
-    const r = Math.ceil(LOAD / CHUNK) + 1;
+    const r = Math.ceil(LOAD() / CHUNK) + 1;
     const cx0 = Math.floor(x / CHUNK), cz0 = Math.floor(z / CHUNK);
     for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) {
       const cx = cx0 + i, cz = cz0 + j, k = `${cx}:${cz}`;
       if (this.chunks.has(k)) continue;
-      if (Math.hypot((cx + 0.5) * CHUNK - x, (cz + 0.5) * CHUNK - z) > LOAD) continue;
+      if (Math.hypot((cx + 0.5) * CHUNK - x, (cz + 0.5) * CHUNK - z) > LOAD()) continue;
       this.build(cx, cz, k);
     }
     for (const [k, c] of this.chunks) {
       const [cx, cz] = k.split(':').map(Number);
-      if (Math.hypot((cx + 0.5) * CHUNK - x, (cz + 0.5) * CHUNK - z) > UNLOAD) {
+      if (Math.hypot((cx + 0.5) * CHUNK - x, (cz + 0.5) * CHUNK - z) > UNLOAD()) {
         this.group.remove(c.group);
         c.group.traverse(o => { if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose(); });
         this.chunks.delete(k);
