@@ -1007,3 +1007,13 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   (PAL) on the moonkin's own UV layout, so rebuild the moonkin and its tints together. Drawn 3.4 m (the moonkin 2.9).
   Bound for the planned Hinterlands zone when it ships. Sources and renders: models branch mobs/moonkin (owlbeast.glb,
   renders-owlbeast).
+
+## Gutstitch abominations (2026-12-15)
+- Types `abomination` (Gutstitch Butcher, 1H chop with a cleaver) and `abomspewer` (Gutstitch Spewer, 'hex' shots as bile,
+  Throw clip), both 3.0 m, in the haunted woods' tiers until the Plaguelands zone ships (then move them there).
+- `scripts/blender/abomination.py`: elemkit's metaball road on the Barbarian rig (giant.py's method): hunch made the rest
+  pose, one body mass with a negative blob carving the belly gash, legs each their own mass, a metaball head per form
+  (underbite, crooked teeth, tusks, the Butcher's tongue, the Spewer's gape and drool), ribs, iron band and guts on the
+  gash, chains, kit in the hand slots, a third arm rigid on the chest. Painted: Voronoi hides with stitched seams.
+  Both forms are baked together; each form's own parts are moved aside during the bake so their AO doesn't mix.
+- Sources, census and brief: models branch `mobs/abomination/`. Extra on the mob list: the boss (Patchwerk-like).
