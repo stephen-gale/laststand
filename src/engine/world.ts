@@ -9,7 +9,7 @@ import type { ShrineKind } from './talents';
 import type { EnemyType } from './tuning';
 import type { Vec } from './types';
 import { SETTLEMENT, TOWN, TOWN_SCALE, gateAt, inTown, layTown, type Side, type Town } from './town';
-import { namer } from './names';
+import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { farmFields, markMobs, markRadius, placeMarks, placeMarksAt, type Mark, type MarkKind } from './landmarks';
 import { layChunks, type ChunkDef } from './chunks';
 import { CANYON_CHUNKS } from './chunks/canyons';
@@ -776,9 +776,10 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
   // (The bridges over a chunked zone's chasms, as scenery of their own.)
   for (const b of cave.bridges ?? []) { const k = `${Math.floor(b.x / CELL)},${Math.floor(b.z / CELL)}`; siteCells.set(k, [...(siteCells.get(k) ?? []), { kind: 'lm_rope_bridge', x: b.x, z: b.z, rot: b.rot, scale: b.len / BRIDGE_LEN, r: 0 }]); }
   if (cave.farm) farmFields(seed, cave, [lair, cave.start, ...shrines], siteCells, siteClear);
-  cave.name = namer(r)(kind);
+  cave.name = BIOME_LABEL[kind];
   // The settlement where you land (its gate on the north, toward the rest), the flight master inside.
   const town = layTown(r, laid.yard, [{ side: 'n', toward: laid.gateTo }], SETTLEMENT.wide, SETTLEMENT.deep, 'settlement');
+  town.name = SETTLEMENT_NAME[kind];
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill(kind));
   return { kind, name: cave.name, start: { ...town.flight.land }, flight: town.flight, paths: town.streets.map(([a, b]) => [a, b]), camps, ruins: { x: 1e5, z: 1e5, r: 0 }, shrines, dungeons: [cave], startIn: kind, town,
     townCells: cellsOf(town), woods: [], lairs: { [kind]: lair }, woodOf: new Map(), chunks, ridges: [], sites: [], siteCells, marks, siteClear };
@@ -980,6 +981,7 @@ function forestZone(seed: number): Zone {
   }
   gateSides.sort((a, b) => (a.side === 'n' ? -1 : 0) - (b.side === 'n' ? -1 : 0));
   const town = layTown(r, townC, gateSides, SETTLEMENT.wide, SETTLEMENT.deep, 'settlement'), flight = town.flight;
+  town.name = SETTLEMENT_NAME.forest;
   const gateOn = (side: Side) => town.gates.find(g => g.side === side)!.at;
   const start = { ...flight.land };
   const paths: Vec[][] = [];
@@ -1049,13 +1051,12 @@ function forestZone(seed: number): Zone {
     return { id: n + 1, x: nd.x + Math.cos(best) * 6, z: nd.z + Math.sin(best) * 6, kind: shrineKinds[n] };
   });
   const dungeons: Cave[] = [], trails: Vec[][] = []; // (no areas in the forest now: each biome is a zone of its own)
-  // Names: each area, and each separate stretch of forest.
-  const nameNext = namer(r);
-  for (const d of dungeons) d.name = nameNext(d.kind);
+  // Names: the zone's, the same for every stretch of forest.
+  for (const d of dungeons) d.name = BIOME_LABEL[d.kind];
   const woodOf = new Map<string, number>(), woods: { name: string }[] = [];
   for (const [i0, j0] of F) {
     if (isHome(i0, j0) || woodOf.has(`${i0},${j0}`)) continue;
-    const n = woods.length; woods.push({ name: nameNext('forest') });
+    const n = woods.length; woods.push({ name: BIOME_LABEL.forest });
     const q = [[i0, j0]]; woodOf.set(`${i0},${j0}`, n);
     while (q.length) {
       const [i, j] = q.pop()!;
@@ -1068,7 +1069,7 @@ function forestZone(seed: number): Zone {
   }
   { // (the flight point's chunk: with the stretch its first open edge leads to)
     const near = [[hi, hj - 1], [hi + 1, hj], [hi - 1, hj]].find(([a, b]) => woodOf.has(`${a},${b}`) && openE.has(ek([hi, hj], [a, b]))) ?? [[hi, hj - 1], [hi + 1, hj], [hi - 1, hj]].find(([a, b]) => woodOf.has(`${a},${b}`));
-    woodOf.set(`${hi},${hj}`, near ? woodOf.get(`${near[0]},${near[1]}`)! : woods.push({ name: nameNext('forest') }) - 1);
+    woodOf.set(`${hi},${hj}`, near ? woodOf.get(`${near[0]},${near[1]}`)! : woods.push({ name: BIOME_LABEL.forest }) - 1);
   }
   const lairs = { forest: { x: ruins.x, z: ruins.z } } as Zone['lairs'];
   for (const d of dungeons) {

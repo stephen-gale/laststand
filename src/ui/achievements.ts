@@ -82,7 +82,7 @@ function build(): Achievement[] {
   for (const n of [1, 10, 25, 50, 100, 250]) add('quests', `quests${n}`, n === 1 ? 'Odd Jobs' : `${num(n)} Quests`, n === 1 ? 'Hand in a quest' : `Hand in ${num(n)} quests`, n, p => p.stats.quests);
   add('quests', 'quests-zones', 'Known Everywhere', 'Hand in a quest for every zone', ZONES.length, p => ZONES.filter(z => p.stats.questZones[z]).length);
   // (Steve, 2026-12-15: so many quests in each zone, in place of flying to each.)
-  for (const z of ZONES) add('quests', `zonequests-${z}`, `Friend of the ${BIOME_LABEL[z]}`, `Hand in ${ZONE_QUESTS} quests in the ${BIOME_LABEL[z]}`, ZONE_QUESTS, p => p.stats.questZones[z] ?? 0);
+  for (const z of ZONES) add('quests', `zonequests-${z}`, `Friend of ${BIOME_LABEL[z]}`, `Hand in ${ZONE_QUESTS} quests in ${BIOME_LABEL[z]}`, ZONE_QUESTS, p => p.stats.questZones[z] ?? 0);
   // Bosses: each one, then how many.
   for (const b of BOSS_TYPES) add('bosses', `boss-${b}`, `${ENEMY_NAMES[b].replace(/^The /, '')} Defeated`, `Defeat ${ENEMY_NAMES[b]}`, 1, p => Math.min(1, p.stats.kills[b] ?? 0));
   add('bosses', 'bosses-all', 'Bane of Bosses', 'Defeat every boss', BOSS_TYPES.length, p => BOSS_TYPES.filter(b => p.stats.kills[b]).length);

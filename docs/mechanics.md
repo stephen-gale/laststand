@@ -95,8 +95,7 @@ the band's bottom up to five above it.
   each draw is weighted, never a round: a zone or quest not among them weighs 1, one `rank` places back
   1 − (1 − floor) × 0.6^rank (floor 0.15 for zones, 0.1 for quests), so the last zone flown to is about a seventh as
   likely, the one before about half, and so on. A new character, never flown anywhere, gets its first three in
-  Gloomwood, near at hand. A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · Wild Plains"; the
-  made-up names mean nothing till you've been, so the flight master's list leads with the kind too, the name under it):
+  Gloomwood, near at hand. A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · The Barrens"):
   **only kills in that zone count** for it. Out of the quest zone, the maps and the arrow lead to the flight master. A
   boss quest is a quest like any other (every zone has its boss's lair):
 
@@ -394,16 +393,31 @@ the band's bottom up to five above it.
   have enough of a quest's mobs is judged from a layout of each from the town's seed (camps only, no scenery).
 - **The flight master**: one in your city, where you start (a gold **wing** over his head, a flag of the town's
   colour behind him; the wing on the maps too), and one in each wild zone's **settlement**, where you land. **Tap him** within 5 m: a list of
-  the city (with its name) and every zone out in the wild but the one you're in (by kind), two buttons to a row, centred, so all fit, but the quest zone on top, a full-width button of its own; it (and the city, with a
+  the city (with its name) and every zone out in the wild but the one you're in (by name), two buttons to a row, centred, so all fit, but the quest zone on top, a full-width button of its own; it (and the city, with a
   talent point to spend) come first, edged and lit gold, "Quests" (or "Talents") under their name. Pick one: a short fade while it's laid out, and you land beside its flight master, its camps asleep. Loot lying
   about comes with you; whatever was fighting you, and a boss, stay behind. Each zone's shrines are fresh each visit.
 - **The Hearthstone** brings you back to the last flight master flown to (the zone changes if you've flown on since).
-- **Place names**, new with each layout: each zone, and each separate stretch of the forest, gets a name from its kind's list
-  (`src/engine/names.ts`: 20 for the forest, 12 for each biome; the town has its own 24), shuffled, never the same name
-  twice in a run. Gloomwood's name is its first stretch's. Walking into somewhere new (a few steps in), or landing in a
-  zone, brings up its name with what kind of place it is under it (Forest, Cave, Crypt, Swamp, Desert, Snowfields,
-  Dragon Peaks, Haunted Woods, Wild Plains, Jungle, Pirate Cove, Red Canyons, City, Settlement): landing in a wild zone names its
-  settlement, and walking out of the gate names the zone.
+- **Place names** (`src/engine/names.ts`), the same every visit (Steve: no made-up names drawn afresh): each wild zone
+  goes by the WoW zone it is closest to, and its settlement by that zone's best-known town:
+
+  | Zone (code) | Name | Settlement |
+  |---|---|---|
+  | forest | Elwynn Forest | Goldshire |
+  | cave | Uldaman | Hammertoe's Digsite |
+  | swamp | Swamp of Sorrows | Stonard |
+  | desert | Tanaris | Gadgetzan |
+  | snow | Dun Morogh | Kharanos |
+  | peaks | Burning Steppes | Morgan's Vigil |
+  | haunted | Silverpine Forest | The Sepulcher |
+  | plains | The Barrens | The Crossroads |
+  | jungle | Stranglethorn Vale | Booty Bay |
+  | cove | Azshara | Talrendis Point |
+  | canyons | Thousand Needles | Freewind Post |
+  | moonwood | Ashenvale | Astranaar |
+
+  Only the city has a name of its own (one of 24, kept from run to run). Landing in a wild zone brings up its
+  settlement's name with the zone's under it, and walking out of the gate the zone's name alone (every stretch of the
+  forest is the one zone, so walking between them names nothing). The city comes up with "City" under it.
 - **Rolling ground** (`src/ui/terrain.ts`), only for show: the forest rises and falls in gentle hills and hollows (up to
   about 8 m from top to bottom, new every run), easing down over 12 m to the town and the areas, which stay flat. The
   rules stay on the flat: walking, reach and range ignore the hills.
