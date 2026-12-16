@@ -10,7 +10,7 @@ import { heightAt, setTerrain } from './terrain';
 import { ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import type { ShrineKind } from '../engine/talents';
-import { AWAKEN, ENEMIES, RARE, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS } from '../engine/tuning';
+import { AWAKEN, ENEMIES, RARE, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
 import { CELL, campFire, dungeonAt, zone, type Cave, type DungeonKind } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
 import { QUESTS, con, type Con } from '../engine/talents';
@@ -40,7 +40,16 @@ interface EnemyView {
   zone: THREE.Group; zoneFill: THREE.Mesh;
   stars: THREE.Group; bar: THREE.Group; barFill: THREE.Mesh; lvl: THREE.Mesh; lvlKey: string; quest: THREE.Mesh; debuffs: Record<Debuff, THREE.Mesh>; order: Debuff[]; // debuffs: Rend's and Sunder Armour's icons over the bar, in the order they went on // quest: the sword by its level (one of the quest's mobs)
   flashT: number; last: string; lastPos: THREE.Vector2; deadT: number; spawnT: number; lain: boolean; // lain: was lying on the crypt floor (so it gets up rather than climbing out)
+  /** Its own idle and death (its type's, or the Universal Animation Library's: scripts/ual.mjs), and how many blows it
+   *  has struck and taken (its attacks and hit reactions take turns), and the attack it's striking with now. */
+  idle: string; death: string; blows: number; hits: number; atk: Clip | null;
 }
+
+/** A model's clip, or its type's own if the model hasn't that one. */
+const has = (f: Figure, clip: string, or: string) => f.actions[clip] ? clip : or;
+/** The hit reactions a figure takes turns through: its own, then the library's two. */
+const HURTS = ['UAL_Hit_Chest', 'UAL_Hit_Head'];
+const hurtClip = (f: Figure, own: string, n: number) => { const all = [own, ...HURTS.filter(h => f.actions[h])]; return all[n % all.length]; };
 
 /** Loot's colours by rarity: the beam, the gem, the comet's head and its trail in the sky. */
 type LootColours = { beam: number; gem: number; head: number; trail: number };
@@ -436,6 +445,10 @@ export class View {
   private playerFlash = 0;
   private cheer = false;
   private dead = false;
+  /** How the hero fell (its own death or the Universal Animation Library's), so its corpse lies the same way; how many blows
+   *  he's taken (his hit reactions take turns). */
+  private fall = 'Death_A';
+  private hits = 0;
   private corpse: THREE.Object3D | null = null; // (a ghost's body, lying where it fell)
   private ghosted: Map<THREE.Mesh, THREE.Material | THREE.Material[]> | null = null; // (a ghost: its own materials, kept to put back)
   private sun!: THREE.DirectionalLight;
@@ -812,7 +825,11 @@ export class View {
     bar.position.y = stars.position.y + 0.25;
     bar.visible = false;
     fig.root.add(bar);
-    const v: EnemyView = { fig, type: e.type, shadow: this.blob(d.radius * 1.15), zone, zoneFill, stars, bar, barFill, flashT: 0, last: '', lastPos: new THREE.Vector2(e.pos.x, e.pos.z), deadT: 0, spawnT: 0, lain: false, lvl, lvlKey: '', quest, debuffs, order: [] };
+    const v: EnemyView = { fig, type: e.type, shadow: this.blob(d.radius * 1.15), zone, zoneFill, stars, bar, barFill, flashT: 0, last: '', lastPos: new THREE.Vector2(e.pos.x, e.pos.z), deadT: 0, spawnT: 0, lain: false, lvl, lvlKey: '', quest, debuffs, order: [],
+      // (Half of each kind stand about in the library's idle and half in their own, and half fall its way: by id, so a
+      // mob keeps its ways while in sight.)
+      idle: CLIPS[e.type].idle === 'Idle' && e.id % 2 ? has(fig, 'UAL_Idle', 'Idle') : CLIPS[e.type].idle,
+      death: (e.id >> 1) % 2 ? has(fig, 'UAL_Death', CLIPS[e.type].death) : CLIPS[e.type].death, blows: 0, hits: 0, atk: null };
     this.enemies.set(e.id, v);
     return v;
   }
@@ -908,7 +925,7 @@ export class View {
   private ghostly(s: State) {
     const ghost = s.phase === 'ghost' && !!s.corpse;
     if (ghost && !this.corpse) {
-      const f = this.form?.fig ?? this.player, src = f.body, clip = f.actions[this.form ? CLIPS[this.form.model as 'bear' | 'tiger'].death : 'Death_A']?.getClip();
+      const f = this.form?.fig ?? this.player, src = f.body, clip = f.actions[this.form ? CLIPS[this.form.model as 'bear' | 'tiger'].death : this.fall]?.getClip();
       const body = cloneSkinned(src), g = new THREE.Group();
       if (clip) { const mx = new THREE.AnimationMixer(body), a = mx.clipAction(clip); a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; a.play(); mx.setTime(clip.duration - 0.01); }
       g.add(body); g.position.set(s.corpse!.x, 0, s.corpse!.z); g.rotation.y = this.player.root.rotation.y;
@@ -964,7 +981,7 @@ export class View {
       if (speed > 0.6) loop(this.horse, 'Gallop', 0.15, Math.max(0.7, speed / 9)); else loop(this.horse, 'Idle', 0.2);
       return;
     }
-    if (s.phase === 'dead') { if (!this.dead) { this.dead = true; once(f, 'Death_A', 0.1); } return; }
+    if (s.phase === 'dead') { if (!this.dead) { this.dead = true; this.fall = Math.random() < 0.5 ? has(f, 'UAL_Death', 'Death_A') : 'Death_A'; once(f, this.fall, 0.1); } return; }
     // The Archer: her bow out while she shoots, or has a target out of reach and stands to shoot it.
     // The Archer: standing with a target, she shoots (the clip from each arrow loosed) or holds aim; moving, she runs
     // (her arrows fly all the same).
@@ -1000,7 +1017,7 @@ export class View {
     if (f.current === f.actions.Cheer && f.actions.Cheer.isRunning() && Math.hypot(p.vel.x, p.vel.z) < 0.2) return;
     const speed = Math.hypot(p.vel.x, p.vel.z);
     if (speed > 0.6) loop(f, 'Running_A', 0.12, Math.max(0.7, speed / 5.6 * 1.15));
-    else if (f.current === f.actions.Hit_A && f.actions.Hit_A.isRunning()) return;
+    else if (f.current && /^(Hit_A|UAL_Hit_)/.test(f.current.getClip().name) && f.current.isRunning()) return;
     else loop(f, s.style === 'two' ? '2H_Melee_Idle' : 'Idle', 0.18); // (two-handed: the weapon held ready)
   }
 
@@ -1037,14 +1054,20 @@ export class View {
           break;
         }
         if (c.spawn) scrub(f, c.spawn, Math.min(3.5, v.spawnT / d.spawn * 2.2), 0);
-        else loop(f, c.idle, 0);
+        else loop(f, v.idle, 0);
         f.root.scale.setScalar(c.spawn ? 1 : Math.min(1, 0.3 + v.spawnT / d.spawn));
         break;
       }
       case 'windup': case 'strike': case 'recover': {
         f.root.scale.setScalar(1);
+        if (changed && e.state === 'windup') {
+          // Every other blow, the library's own attack in place of its type's, where the model has one.
+          const alts = (UAL_ATTACKS[d.clipAttack] ?? []).filter(k => f.actions[k.clip]), n = v.blows++;
+          v.atk = alts.length && n % 2 ? alts[(n >> 1) % alts.length] : null;
+        }
+        const k = v.atk ?? { clip: d.clipAttack, from: d.clipFrom, impact: d.clipImpact, to: d.clipTo };
         const t = e.state === 'windup' ? d.windup - e.t : e.state === 'strike' ? d.windup + (d.active - e.t) : d.windup + d.active + (d.recover - e.t);
-        scrub(f, d.clipAttack, clipTime(t, d.windup, d.active + d.recover, d.clipFrom, d.clipImpact, d.clipTo), 0.08);
+        scrub(f, k.clip, clipTime(t, d.windup, d.active + d.recover, k.from, k.impact, k.to), 0.08);
         if (e.state === 'windup') {
           v.zone.position.set(x, 0.03, z);
           v.zone.rotation.y = e.facing;
@@ -1052,10 +1075,10 @@ export class View {
         }
         break;
       }
-      case 'hurt': if (changed) once(f, c.hurt, 0.04, 1.4); break;
+      case 'hurt': if (changed) once(f, hurtClip(f, c.hurt, v.hits++), 0.04, 1.4); break;
       case 'stunned': case 'staggered': if (changed) once(f, c.stun, 0.05, 0.7); break;
       case 'dead':
-        if (changed) { once(f, c.death, 0.05, e.type === 'goblin' ? 1.6 : 1.3); v.deadT = 0; }
+        if (changed) { once(f, v.death, 0.05, (e.type === 'goblin' ? 1.6 : 1.3) * (v.death === 'UAL_Death' ? 1.6 : 1)); v.deadT = 0; } // (the library's fall is long: quickened)
         v.deadT += dt;
         if (!f.actions[c.death]) { v.shadow.visible = false; f.root.position.y = -v.deadT * 2.2; break; } // (a tentacle sinks back under the water)
         v.shadow.visible = v.deadT < 2.5;
@@ -1065,7 +1088,7 @@ export class View {
         f.root.scale.setScalar(1);
         // (Pacing about camp at a walk: the run slowed to match, not a sprint on the spot.)
         if (moved > 0.5 && e.state === 'idle' && c.walk) loop(f, c.walk, 0.2, 1); // (a grazer pacing about walks)
-        else if (moved > 0.5) loop(f, c.run, 0.15, c.runScale * (e.state === 'idle' ? Math.max(0.45, Math.min(1, moved / ENEMIES[e.type].speed)) : 1)); else loop(f, c.idle, 0.2);
+        else if (moved > 0.5) loop(f, c.run, 0.15, c.runScale * (e.state === 'idle' ? Math.max(0.45, Math.min(1, moved / ENEMIES[e.type].speed)) : 1)); else loop(f, v.idle, 0.2);
     }
   }
 
@@ -1345,7 +1368,7 @@ export class View {
           break;
         }
         case 'hurt': sfx.hurt(); buzz(40); this.playerFlash = 0.15; this.fx.kick(0.35); this.fx.text(at(p.pos.x, p.pos.z), `-${e.damage}`, 'hurt');
-          if (p.action.kind === 'none') once(this.player, 'Hit_A', 0.05, 1.5);
+          if (p.action.kind === 'none') once(this.player, hurtClip(this.player, 'Hit_A', this.hits++), 0.05, 1.5);
           break;
         case 'blocked': sfx.blocked(); buzz(12); this.fx.kick(0.15); this.fx.sparksAt(at(p.pos.x, p.pos.z, 1.1), new THREE.Vector3(0, 0, -1), 5, 0xc8d8ff);
           once(this.player, 'Block_Hit', 0.04, 1.6); break;

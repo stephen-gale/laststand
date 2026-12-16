@@ -141,9 +141,20 @@ export const WEAPON_TYPES: Record<Weapon, { speed: number; crit: number; splash:
 };
 /** The swings' animations by style (they take turns; the off hand has its own), and Heroic Strike's and Cleave's. */
 export interface Clip { clip: string; from: number; impact: number; to: number }
+/** The Universal Animation Library's attacks, retargeted onto KayKit's rig (scripts/ual.mjs): its overhand sword cut
+ *  (the second flourish after `to` left out), and its cross and jab. */
+const UAL_SWORD: Clip = { clip: 'UAL_Sword_Attack', from: 0.05, impact: 0.46, to: 0.78 };
+const UAL_CROSS: Clip = { clip: 'UAL_Punch_Cross', from: 0.1, impact: 0.24, to: 0.85 };
+const UAL_JAB: Clip = { clip: 'UAL_Punch_Jab', from: 0.08, impact: 0.18, to: 0.75 };
+/** What a mob's own attack clip gives way to every other blow (src/ui/view.ts), where its model has the clip. */
+export const UAL_ATTACKS: Record<string, Clip[]> = {
+  '1H_Melee_Attack_Chop': [UAL_SWORD], '1H_Melee_Attack_Slice_Diagonal': [UAL_SWORD], '1H_Melee_Attack_Stab': [UAL_SWORD],
+  Dualwield_Melee_Attack_Slice: [UAL_SWORD], Dualwield_Melee_Attack_Chop: [UAL_SWORD], Dualwield_Melee_Attack_Stab: [UAL_SWORD],
+  Unarmed_Melee_Attack_Punch_A: [UAL_CROSS, UAL_JAB],
+};
 export const SWING_CLIPS: Record<Style, { main: Clip[]; off?: Clip; heroic: Clip; cleave: Clip }> = {
   shield: {
-    main: [{ clip: '1H_Melee_Attack_Slice_Diagonal', from: 0.2, impact: 0.42, to: 0.85 }, { clip: '1H_Melee_Attack_Slice_Horizontal', from: 0.1, impact: 0.3, to: 0.8 }],
+    main: [{ clip: '1H_Melee_Attack_Slice_Diagonal', from: 0.2, impact: 0.42, to: 0.85 }, { clip: '1H_Melee_Attack_Slice_Horizontal', from: 0.1, impact: 0.3, to: 0.8 }, UAL_SWORD],
     heroic: { clip: '1H_Melee_Attack_Chop', from: 0.2, impact: 0.55, to: 1.0 }, cleave: { clip: '1H_Melee_Attack_Slice_Horizontal', from: 0.05, impact: 0.28, to: 0.85 },
   },
   two: {
@@ -151,7 +162,7 @@ export const SWING_CLIPS: Record<Style, { main: Clip[]; off?: Clip; heroic: Clip
     heroic: { clip: '2H_Melee_Attack_Chop', from: 0.3, impact: 0.72, to: 1.35 }, cleave: { clip: '2H_Melee_Attack_Slice', from: 0.05, impact: 0.38, to: 0.9 },
   },
   dual: {
-    main: [{ clip: 'Dualwield_Melee_Attack_Slice', from: 0.3, impact: 0.55, to: 0.95 }, { clip: 'Dualwield_Melee_Attack_Chop', from: 0.3, impact: 0.55, to: 0.8 }],
+    main: [{ clip: 'Dualwield_Melee_Attack_Slice', from: 0.3, impact: 0.55, to: 0.95 }, { clip: 'Dualwield_Melee_Attack_Chop', from: 0.3, impact: 0.55, to: 0.8 }, UAL_SWORD],
     off: { clip: 'Dualwield_Melee_Attack_Chop', from: 0.62, impact: 0.85, to: 1.15 },
     heroic: { clip: 'Dualwield_Melee_Attack_Stab', from: 0.15, impact: 0.38, to: 0.8 }, cleave: { clip: 'Dualwield_Melee_Attack_Slice', from: 0.2, impact: 0.55, to: 1.0 },
   },

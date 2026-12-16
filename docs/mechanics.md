@@ -511,7 +511,8 @@ the band's bottom up to five above it.
   windmill or blacksmith, and two more homes (as many as fit); two guards inside the first gate, folk at doors and by the
   well, one or two walking; the **flight master** inside, near the first gate; **three quest givers** about its middle,
   at least 4 m apart (the quests, when the quests are in this zone; otherwise just townsfolk). The city has none.
-  One of its north corner towers is a watchtower. A name of its own (one of 22, never a city's), and its own roof colour. No camp within 26 m of its middle or 14 m of
+  One of its north corner towers is a watchtower. Homes are one of three (the two-storey house, the cottage, the broad
+  house) and the tavern is the inn (see the city's buildings below). A name of its own (one of 22, never a city's), and its own roof colour. No camp within 26 m of its middle or 14 m of
   its walls; the peaks' lava, the cove's sea and the swamp's water keep clear of it too.
   - **In Gloomwood**, in the first chunk, against the north side of the forest's south edge: a gate toward each of its
     chunk's open edges (the north one first), the paths leaving through them. That chunk counts as the start for
@@ -525,6 +526,16 @@ the band's bottom up to five above it.
     **watchtowers** (the pack's tall tower with a lookout) at the north corners and every other joint along the north and side walls, towers at the south corners; the south
     side, facing the camera, low. A gate near the middle of the south, east and west sides (a banner either side), all **shut** (the south
     one a plain wall; the others' doors drawn closed). Streets from each gate meet at a square where they cross, worn to soil.
+  - **The houses, the inn and the watchtowers** are put together from Quaternius's Medieval Village MegaKit (CC0;
+    `scripts/blender/village.py`, panel by panel: 2 m wall panels a storey (3.1 m) high, gable ends, tiled roofs),
+    drawn at 0.9 of the kit's size (`VILLAGE_SCALE`), their roof tiles in the town's colour (the kit's terracotta for red,
+    `v_roof_<colour>.webp` swapped in for the rest): `home_a` the two-storey house (stone below, plaster and timber
+    above, a balcony over the door; 4 × 6 m, gable end to the street), `home_b` the cottage (one storey, 4 × 6 m),
+    `home_c` the broad house (two storeys, 6 × 4 m broadside on, settlements and the city's east end), the **tavern** the
+    inn (10 × 6 m broadside on, two storeys, dormers, a balcony over its studded door), the **watchtowers** a 4 × 4 m
+    three-storey stone tower with a pointed roof (14.5 m tall), set square to the walls, its door inward. Their walls are
+    solid all along (invisible posts down the long way), not just a circle round the middle. The rest of the buildings
+    (barracks, archery range, market, smithy, church, lumber mill, windmill, well) are still the Medieval Hexagon's.
   - **Its zone is just the city in the forest**: the maps show the walls and 16 m of forest round them (the rest dark,
     the minimap zoomed in to 50 m), and no scenery stands past 40 m beyond that (as far as the camera sees from inside).
   - **Barracks** (a weapon rack either side of the door) and an **archery range** (three targets out in front) by the

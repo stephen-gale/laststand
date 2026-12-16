@@ -44,7 +44,9 @@ const TINTS: Partial<Record<ModelKey, { from: ModelKey; tex: string }>> = {
 
 const loaded = new Map<ModelKey, GLTF>();
 /** The townsfolk: loaded when a run starts (not with the rest, to keep the first load short). */
-export type FolkKey = 'v_chef' | 'v_elder' | 'v_lady' | 'v_worker' | 'v_workwoman' | 'v_man' | 'v_woman' | 'v_lass' | 'v_guard' | RaceFolk;
+export type FolkKey = 'v_chef' | 'v_lady' | 'v_workwoman' | 'v_woman' | 'v_lass' | ModMen | RaceFolk;
+/** The men, in outfits put together from Quaternius's Modular Men (scripts/blender/modmen.py). */
+type ModMen = `mm_${'farmer' | 'labourer' | 'traveller' | 'elder' | 'townsman' | 'lad' | 'smith' | 'guard'}`;
 /** The other Alliance races' townsfolk (the races' figures without armour or weapons: scripts/build-models.mjs). */
 type RaceFolk = `folk_${'knight' | 'rogue' | 'mage'}_${'dwarf' | 'gnome' | 'nightelf'}`;
 /** How tall each race's townsfolk stand (m): their heroes' heights. */

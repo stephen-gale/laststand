@@ -5,12 +5,14 @@
 #   crusader    the Crimson Oath Crusader (mobs/crusader): opens human.blend, sets the mask aside (bare-faced, his
 #               chestnut hair showing), a crimson tunic and trousers, crimson pauldrons with gold rims, and a long
 #               white tabard from the collar to the knees, front and back, edged crimson, our own crest on it (a
-#               crimson rising sun), and a bright longsword.
+#               crimson rising sun), and a bright longsword; and from Quaternius's Modular Men (the King's armour,
+#               fitted to our rig by outfitkit.py), steel vambraces on his forearms, knee cops, greaves and sabatons.
 #   inquisitor  the Crimson Oath Inquisitor (mobs/inquisitor): opens human_caster.blend (the Firebrand's robe and
 #               staff), sets the mask aside, the robe crimson with a white panel down its front and the sun on it,
 #               a white tabard on his chest, the mantle crimson and gold. He keeps back and throws holy fire.
 #
 #   python scripts/blender/crusade.py <dir holding human.blend and human_caster.blend> <out dir> crusader|inquisitor
+#     [<modular_men dir> (models branch modular_men/; default: beside the mobs dir)]
 #
 # Writes <out>/<form>.glb (every clip), .blend and _texture.png.
 import bpy, math, sys, os
@@ -20,9 +22,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gnollkit as K
 from gnollkit import V, Part, rgb, ss, mix, paint, recolour, blade_geo, tube, ball, slab, swatch_uv
 import humankit as H
+import outfitkit as O
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 SRC, OUT, FORM = args[0], args[1], args[2]
+MODMEN = args[3] if len(args) > 3 else os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(SRC))), 'modular_men')
 assert FORM in ('crusader', 'inquisitor')
 NAME = FORM
 os.makedirs(OUT, exist_ok=True)
@@ -81,6 +85,11 @@ else:
     paint(S_MANTLE, lambda u, v: mix(mix(CRIM_D, CRIM, ss(0.2, 1.0, v)), GOLD[None, None] * np.ones((1, 1, 3)), 1 - ss(0.1, 0.16, v)) * blot(0.04))
     paint((1, 4), lambda u, v: mix(rgb(120, 84, 40), rgb(236, 210, 150), 0.5 + 0.5 * np.sin(u * 9 + np.sin(v * 7) * 2)) * (0.75 + 0.25 * ss(0, 0.6, v)))  # a pale ash staff
     paint((1, 5), lambda u, v: mix(rgb(255, 170, 60), rgb(255, 246, 200), ss(0.2, 1.0, v)))
+S_PLATE, S_PLATE_D = (0, 6), (0, 7)  # (the Modular Men armour's swatches)
+paint(S_PLATE, lambda u, v: mix(STEEL_D, STEEL, ss(0.0, 0.8, v)) * blot(0.03) + (STEEL_L - STEEL)[None, None] * 0.4 * ss(0.7, 1.0, v))
+paint(S_PLATE_D, lambda u, v: mix(STEEL_D * 0.7, STEEL_D, ss(0.0, 0.9, v)) * blot(0.03))
+if FORM == 'crusader':
+    recolour(2, 3, STEEL_D * 0.8, STEEL * 0.85, 0.03)  # (his boots steel, under the sabatons)
 K.finish_atlas(f'{NAME}_texture', f'{OUT}/{NAME}_texture.png')
 if FORM == 'inquisitor':
     for m in bpy.data.materials:
@@ -103,5 +112,16 @@ H.tabard(tb, S_TABARD, BODY, rows, widths, front=True, v0=0.04 if FORM == 'crusa
 if FORM == 'crusader':
     H.tabard(tb, S_TABARD, BODY, rows, widths, front=False, v0=0.04, v1=0.42)  # (the back: plain white, crimson edge)
 tb.build()
+
+if FORM == 'crusader':
+    # ---- Plate from the King of Quaternius's Modular Men: vambraces (his breastplate and pauldrons are left: the
+    # tabard and our pauldrons have those places), knee cops and greaves, sabatons ----
+    LIMBS = [bpy.data.objects[n] for n in ('Human_Body', 'Human_ArmLeft', 'Human_ArmRight', 'Human_LegLeft', 'Human_LegRight')]
+    SW = {'Metal': S_PLATE, 'Metal_Dark': S_PLATE_D}
+    king = f'{MODMEN}/King.gltf'
+    O.transfer(king, 'King_Body', rig, LIMBS, keep=['Metal', 'Metal_Dark'], swatches={'Metal': S_PLATE, 'Metal_Dark': S_PLATE}, material=mat, name='Human_Vambraces',
+               cut=lambda c: abs(c.x) < 0.42)  # (only the forearms')
+    O.transfer(king, 'King_Legs', rig, LIMBS, keep=['Metal', 'Metal_Dark'], swatches=SW, material=mat, name='Human_Greaves')
+    O.transfer(king, 'King_Feet', rig, LIMBS, keep=['Metal'], swatches=SW, material=mat, name='Human_Sabatons', margin=0.02)
 
 K.export('Human', OUT, NAME)

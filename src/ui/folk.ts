@@ -9,10 +9,12 @@ import { FOLK_HEIGHT, loadFolk, loop, makeFigure, type Figure, type FolkKey } fr
 
 /** How they move: walking pace, a pause at each end of a walk, how near you come before they look round. */
 const FOLK = { walk: 1.2, pause: 2.5, look: 6 };
+/** The idles townsfolk may stand in besides their own (the races' figures have them: scripts/ual.mjs). */
+const IDLES = ['UAL_Idle', 'UAL_Idle_Talk'];
 /** Skin tones (linear colour), pale to dark. */
 const SKIN: [number, number, number][] = [[0.88, 0.6, 0.42], [0.8, 0.5, 0.32], [0.7, 0.42, 0.25], [0.52, 0.28, 0.15], [0.34, 0.17, 0.08], [0.2, 0.09, 0.04]];
 
-interface One { giver?: number; flight?: boolean; fig: Figure; at: Vec; face: number; walk?: Vec[]; leg: number; dir: 1 | -1; wait: number; yaw: number; stride: string }
+interface One { giver?: number; flight?: boolean; fig: Figure; at: Vec; face: number; walk?: Vec[]; leg: number; dir: 1 | -1; wait: number; yaw: number; stride: string; idle: string }
 
 /** What floats over a quest giver, as in WoW: a gold ! (a quest to take), a gold ? (one to hand in), a grey ? (yours,
  *  not done yet), or nothing. */
@@ -63,26 +65,28 @@ export class Folk {
   get loaded() { return this.ready; }
 
   reset(z: Zone) {
-    const town: { x: number; z: number; folk: Town['folk'] } = z.town ?? { x: z.flight.at.x, z: z.flight.at.z, folk: [{ kind: 'v_man', at: z.flight.at, face: z.flight.face, flight: true }] };
+    const town: { x: number; z: number; folk: Town['folk'] } = z.town ?? { x: z.flight.at.x, z: z.flight.at.z, folk: [{ kind: 'mm_townsman', at: z.flight.at, face: z.flight.face, flight: true }] };
     this.town = town; this.reach = z.town ? Math.hypot(z.town.wide, z.town.deep) / 2 : 0;
     for (const o of this.list) this.group.remove(o.fig.root);
     for (const m of this.marks) this.group.remove(m);
     for (const w of this.group.children.filter(o => o.name === 'flight')) this.group.remove(w); // (the flight master's wing)
     this.list = []; this.marks = [];
-    this.ready = loadFolk(import.meta.env.BASE_URL, [...town.folk.map(f => f.kind as FolkKey), 'v_guard', 'v_man']).then(() => {
+    this.ready = loadFolk(import.meta.env.BASE_URL, [...town.folk.map(f => f.kind as FolkKey), 'mm_guard', 'mm_townsman']).then(() => {
       if (this.town !== town) return; // (another run started meanwhile)
       for (const f of town.folk) {
         const h = ((f.at.x * 7.3 + f.at.z * 3.1) % 1 + 1) % 1, race = FOLK_HEIGHT[f.kind.split('_')[2] ?? ''];
-        const fig = makeFigure(f.kind as FolkKey, f.kind === 'v_guard' ? 1.9 : race ? race * (0.96 + h * 0.08) : 1.6 + h * 0.2);
+        const fig = makeFigure(f.kind as FolkKey, f.kind === 'mm_guard' ? 1.9 : race ? race * (0.96 + h * 0.08) : 1.6 + h * 0.2);
         // (The models' skin is left near black, to be set: a range of skin tones.)
         const tone = SKIN[Math.floor(h * 997) % SKIN.length];
         for (const m of fig.materials) if (m.name === 'Skin') m.color.setRGB(tone[0], tone[1], tone[2]);
         fig.root.position.set(f.at.x, 0, f.at.z); fig.root.rotation.y = f.face;
         this.group.add(fig.root);
         const stride = fig.actions.Walk ? 'Walk' : 'Walking_A'; // (the villagers' clip, or the races' figures')
-        loop(fig, f.walk ? stride : 'Idle', 0);
+        // (The races' townsfolk stand about in KayKit's idle, or the Universal Animation Library's, or talk: scripts/ual.mjs.)
+        const idles = ['Idle', ...IDLES.filter(c => fig.actions[c])], idle = idles[Math.floor(h * 31) % idles.length];
+        loop(fig, f.walk ? stride : idle, 0);
         fig.mixer.update(Math.random() * 2); // (not all in step)
-        this.list.push({ fig, at: { ...f.at }, face: f.face, walk: f.walk, leg: 0, dir: 1, wait: 0, yaw: f.face, stride, giver: f.giver, flight: f.flight });
+        this.list.push({ fig, at: { ...f.at }, face: f.face, walk: f.walk, leg: 0, dir: 1, wait: 0, yaw: f.face, stride, idle, giver: f.giver, flight: f.flight });
         if (f.flight) {
           const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: markTexture('wing'), transparent: true, depthWrite: false, depthTest: false }));
           sp.scale.set(MARK.size * 1.3, MARK.size * 1.95, 1); sp.renderOrder = 5; sp.position.set(f.at.x, MARK.y, f.at.z); sp.name = 'flight';
@@ -138,7 +142,7 @@ export class Folk {
         const tx = to.x - o.at.x, tz = to.z - o.at.z, td = Math.hypot(tx, tz);
         if (td < 0.1) {
           o.leg += o.dir;
-          if (o.leg + o.dir < 0 || o.leg + o.dir >= o.walk.length) { o.dir = o.dir === 1 ? -1 : 1; o.wait = FOLK.pause; loop(o.fig, 'Idle'); }
+          if (o.leg + o.dir < 0 || o.leg + o.dir >= o.walk.length) { o.dir = o.dir === 1 ? -1 : 1; o.wait = FOLK.pause; loop(o.fig, o.idle); }
         } else {
           const step = Math.min(td, FOLK.walk * dt);
           o.at.x += tx / td * step; o.at.z += tz / td * step;

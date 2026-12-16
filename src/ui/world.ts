@@ -32,7 +32,13 @@ export const loadProp = (kind: string) => {
  *  Pirate Kit's cliffs in the canyons' reds, its acacias the oaks squashed flat and wide with olive-gold leaves, its
  *  grass the wheat and tufts gone to straw. `mul` tints every material; `colour` sets a material's own by its name. */
 const SANDSTONE: [number, number, number] = [1.45, 0.78, 0.5], DUST: [number, number, number] = [0.86, 0.87, 0.9], BLIGHT: [number, number, number] = [0.82, 0.84, 0.7];
-const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colour?: Record<string, [number, number, number]>; squash?: [number, number, number]; glow?: Record<string, [number, number, number]> }> = {
+const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colour?: Record<string, [number, number, number]>; squash?: [number, number, number]; glow?: Record<string, [number, number, number]>; maps?: Record<string, string> }> = {
+  // The towns' houses, inn and watchtowers (Quaternius's Medieval Village MegaKit, put together by
+  // scripts/blender/village.py): one model each, its roof tiles swapped for the town's colour (`maps`: a material's map
+  // swapped for props/<name>.webp; the kit's own are terracotta, the red towns').
+  ...Object.fromEntries((['blue', 'red', 'green', 'yellow'] as const).flatMap(c => ([['home_a', 'v_house'], ['home_b', 'v_cottage'], ['home_c', 'v_house_b'], ['tavern', 'v_inn'], ['watch', 'v_tower']] as const).map(([k, file]) =>
+    [`t_${k}_${c}`, { file, ...(c === 'red' ? {} : { maps: { MI_RoundTiles: `v_roof_${c}` } }) }]))),
+  t_tower_dark: { file: 'v_tower', mul: [0.55, 0.55, 0.62] }, // (Gloomwood's abandoned tower)
   ...Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map(k => [`sv_rock_${k}`, { file: `rock_${k}`, mul: SANDSTONE }])),
   // Moonwood: the Ultimate Nature trees in violet and teal leaf, its grass blue-green, glowing pale mushrooms, and old
   // elven ruins in moon-white stone.
@@ -195,6 +201,19 @@ function masonry(mat: THREE.Material) {
   };
 }
 
+/** A texture swapped in for a model's own (`maps` in ALIAS), set up as the glTF loader sets up its own. */
+const swapped = new Map<string, THREE.Texture>();
+function swapMap(name: string, like: THREE.Texture | null) {
+  let t = swapped.get(name);
+  if (!t) {
+    t = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}models/props/${name}.webp`);
+    t.flipY = false; t.colorSpace = THREE.SRGBColorSpace;
+    if (like) { t.wrapS = like.wrapS; t.wrapT = like.wrapT; t.anisotropy = like.anisotropy; }
+    swapped.set(name, t);
+  }
+  return t;
+}
+
 const partsCache = new Map<string, { geometry: THREE.BufferGeometry; material: THREE.Material; matrix: THREE.Matrix4 }[]>();
 function parts(kind: string, g: GLTF) {
   let p = partsCache.get(kind);
@@ -210,6 +229,8 @@ function parts(kind: string, g: GLTF) {
       material = material.clone();
       const c = (material as THREE.MeshStandardMaterial).color, own = al.colour?.[material.name];
       if (own) c.setRGB(...own); else if (al.mul) c.setRGB(c.r * al.mul[0], c.g * al.mul[1], c.b * al.mul[2]);
+      const map = al.maps?.[material.name];
+      if (map) (material as THREE.MeshStandardMaterial).map = swapMap(map, (material as THREE.MeshStandardMaterial).map);
       const glow = al.glow?.[material.name];
       if (glow) (material as THREE.MeshStandardMaterial).emissive.setRGB(...glow);
     }
