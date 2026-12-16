@@ -5,7 +5,9 @@
 as sound effects outside this game), libraries by David Dumais Audio, Epic Stock Media, 344 Audio, Gamemaster Audio,
 Timothy McHugh (Gorification), Justsoundeffects, Bluezone, Cinematic Sound Design, CB Sounddesign, Glitchedtones,
 Airborne Sound, Hzandbits, SoundFxwizard, InMotionAudio, Eneas Mentzel, Antisample, Gregor Quendel, DsoundE and
-Federico Soler Fernandez; plus OpenGameArt's battle sound effects Bow.wav (CC0).
+Federico Soler Fernandez; the mob voices and the ambience (`amb_*.ogg`) from the same bundles (Sounds Great,
+Articulated Sounds, Varazuvi, Fox Audio, Soundopolis, Justsoundeffects, InMotionAudio, Ivo Vicic, InspectorJ,
+Soundholder, Hzandbits, SoundFxwizard, Sound Spark, Mechanical Wave and others); plus OpenGameArt's battle sound effects Bow.wav (CC0).
 
 Everything else is CC0 (public domain). Built by `scripts/build-sounds.py`; the OpenGameArt packs come from the zuujis-cc0 GitHub mirrors.
 

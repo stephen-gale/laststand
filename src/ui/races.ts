@@ -7,7 +7,7 @@ export const RACE_NAMES: Record<RaceId, string> = { human: 'Human', dwarf: 'Dwar
 export const RACE_BLURB: Record<RaceId, string> = {
   human: 'Steady and stubborn, from the city.',
   dwarf: 'Short, broad and bearded, from the mountain halls.',
-  nightelf: 'Tall, violet-skinned and long-eared, from Moonwood.',
+  nightelf: 'Tall, violet-skinned and long-eared, from Mistvale.',
   deathless: 'Risen dead, free of their masters: ashen skin, eyes aglow.',
   orc: 'Green-skinned, tusked and broad, born to the war-drum.',
   troll: 'Tall, blue-skinned and tusked, a crest of red hair, from the jungle isles.',
@@ -29,3 +29,9 @@ export const RACES_FOR: Record<ClassId, readonly RaceId[]> = {
   shaman: ['orc', 'troll', 'tauren'],
   druid: ['nightelf', 'tauren'],
 };
+/** The races a new character may be for now: the Alliance's (Steve, 2026-12-16: the Horde out of the game until its
+ *  towns are built; characters made as Horde races before keep them). */
+export const ALLIANCE: readonly RaceId[] = ['human', 'dwarf', 'nightelf', 'gnome'];
+export const HORDE_OPEN = false;
+/** The races a class may pick on the New character screen (vanilla's, less the Horde's while it's out). */
+export const racesFor = (cls: ClassId): readonly RaceId[] => RACES_FOR[cls].filter(r => HORDE_OPEN || ALLIANCE.includes(r));

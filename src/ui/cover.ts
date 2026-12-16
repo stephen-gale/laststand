@@ -419,14 +419,14 @@ export function coverIn(seed: number, z: Zone, cx: number, cz: number): Placed[]
   if (z.siteClear?.has(k) || z.siteCells.has(k)) return out;
   const dg = dungeonAt(z, mid), kind = dg ? (dg.farm?.cells.has(k) && COVER[`${dg.kind}_farm`] ? `${dg.kind}_farm` : dg.alt?.has(k) && COVER[`${dg.kind}_alt`] ? `${dg.kind}_alt` : dg.kind) : 'forest', C = COVER[kind];
   if (!C) return out;
-  if (dg && (!dg.open.has(k) || dg.lava.has(k) || dg.built.has(k))) return out;
+  if (dg && (!dg.open.has(k) || dg.lava.has(k) || dg.built.has(k) || dg.road?.has(k) || dg.bridges?.some(b => b.cells.includes(k)))) return out; // (nor on a chunked zone's roads and bridges)
   let n = 0;
   const r = () => hash(seed, cx, cz, n++);
   if (dg?.water.has(k)) {
     if (kind === 'swamp' && r() < 0.45) out.push({ kind: 'swamp', name: '_lily', v: Math.floor(r() * VARIANTS), x: x0 + 0.5 + r() * 3, z: z0 + 0.5 + r() * 3, rot: r() * 6.28, scale: 0.9 + r() * 0.4, tint: 0.9 + r() * 0.2 });
     return out;
   }
-  if (z.ruins.r && !dg && Math.hypot(mid.x - z.ruins.x, mid.z - z.ruins.z) < z.ruins.r + 2) return out;
+  if (z.ruins.r && Math.hypot(mid.x - z.ruins.x, mid.z - z.ruins.z) < z.ruins.r + 2) return out;
   const solid = cellProps(seed, cx, cz).filter(p => p.r > 0);
   const names = Object.keys(C.weights), total = names.reduce((s, m) => s + C.weights[m], 0);
   const thick = patch(seed, mid.x, mid.z, 11) * 1.6 + patch(seed + 5, mid.x, mid.z, 4) * 0.4; // (0..2)

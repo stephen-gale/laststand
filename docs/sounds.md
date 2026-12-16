@@ -51,34 +51,51 @@ other) is `docs/sound-libraries.tsv`; this page is the curated part.
 
 Each mob wants up to four sounds: **notices you** (`campWoke`), **attacks** (`windup`), **hurt** (`hit`, a few at
 most), **dies** (`kill`); casters also need their spell (`shot` by kind: fireball, waterbolt, lightning, shadow, hex,
-moonfire, rock). Mobs share a voice family, pitched and layered to tell them apart. None have voices yet.
+moonfire, rock). Mobs share a voice family, pitched and layered to tell them apart.
+
+**In the game (2026-12-15):** `src/ui/voices.ts` maps every mob type to a family and pitch; `VOICES` in
+`scripts/build-sfx.py` gives each family's cues (`v_<family>_a` the camp turning on you, `_x` a blow winding up (about a
+third of them), `_d` dying). The camp's call is the nearest of it, once each time it turns on you (`campCalls` in
+view.ts); at most one voice every 0.45 s. No hurt sounds yet. Families from the fetched libraries: orc, troll, small,
+murloc, man, woman, undead, ghost, dog, worgen, cat, bear, boar, herd, raptor, trex, dragon, snake, bird, pterro, bat, bug,
+rock, air, water, fire, ooze, tree, saw (shredder chainsaw), mech, monster (anything unlisted). A new mob: add its type
+to `VOICE`. The table below is the wish list for richer families (most libraries fetched hold only a few files).
 
 | Family | Mobs (type ids) | Library (bundle) |
 |---|---|---|
-| Orcs, ogres, trolls, big brutes | orc, orccaster, ogre, ogremage, troll, trollaxe, trollhexer, foresttroll, foresttrollaxe, sandtroll, sandtrollhexer, hobgoblin | Sounds Great Orc Creature Library (2020/12); Bluezone Mountain Dweller Orc (2020/2); Gamemaster Troll Monster Vocalizations (2017/4); SpillAudio Character Troll (2023/13); ESM Humanoid Creatures 4 (2026/2) |
+| Orcs, ogres, trolls, big brutes | trogg, troggcaster, orc, orccaster, ogre, ogremage, troll, trollaxe, trollhexer, foresttroll, foresttrollaxe, sandtroll, sandtrollhexer, mosscannibal, hobgoblin | Sounds Great Orc Creature Library (2020/12); Bluezone Mountain Dweller Orc (2020/2); Gamemaster Troll Monster Vocalizations (2017/4); SpillAudio Character Troll (2023/13); ESM Humanoid Creatures 4 (2026/2) |
 | Beast-headed humanoids | gnoll, gnollbrute, gnollmystic, quilboar, tauren, taurencaster, centaur, centaurbrute, centaurcaster, satyr, satyrcaster, satyrrogue, makrura, makrurabrute | the orc family pitched, with Dogs (gnolls), Pig (quilboar: Coll Anderson Pig 2015/1, Pig Farm Groan 2020/1), Camel Growl (tauren, centaurs: 2020/1), Farm Animals (satyrs: Mechanical Wave 2024/2) |
 | Small and squeaky | goblin, goblincaster, kobold, murloc, tideseer, gnome, sparkwright, leper gnomes | Articulated Fun Monsters (2018/1); Chris Alan Little Fighter Guy (2018/6); Gamemaster Fun Character Voices (2017/4); murlocs add bubbles (Articulated Bubbles 2020/1) |
-| People (bandits, elves, dwarves) | bandit, banditmage, woodbandit, nightelf, nightelfdruid, ironguard, firebinder, dryad, dryadthorn, archer, succubus (a whip's crack for her attack) | Vox Hominis (2026/5); Pole Position Grunts Library (2023/7); Articulated Fight Vocalizations (2019/1); Chris Alan Hand-to-Hand Combat (2018/6) |
-| Undead | gravewarden, plaguebrewer, deathstalker, ghoul, zombie, bones_sword, minion, brute, skelmage | Coll Anderson Monster Zombie Vocal (2015/1); 344 Zombie Specimens 2 (2023/1); Glitchedtones Zombie (2019/2); ESM Humanoid Creatures 4 (2026/2); bones: Membrans Bone Crackings (2015/3) |
+| People (bandits, elves, dwarves) | bandit, banditmage, woodbandit, pactwarlock, pactenforcer, nightelf, nightelfdruid, ironguard, firebinder, dryad, dryadthorn, archer, succubus (a whip's crack for her attack) | Vox Hominis (2026/5); Pole Position Grunts Library (2023/7); Articulated Fight Vocalizations (2019/1); Chris Alan Hand-to-Hand Combat (2018/6) |
+| Undead | gravewarden, plaguebrewer, deathstalker, ghoul, mossflayer, zombie, abomination, abomspewer, bones_sword, minion, brute, skelmage | Coll Anderson Monster Zombie Vocal (2015/1); 344 Zombie Specimens 2 (2023/1); Glitchedtones Zombie (2019/2); ESM Humanoid Creatures 4 (2026/2); bones: Membrans Bone Crackings (2015/3) |
 | Ghosts | banshee, apparition | Articulated Ghosts (2017/1), Ghosts Return (2019/1); 344 Supernatural Ghosts (2020/1), Ghostly Presences (2026/1); Fox Ghost Whoosh (2020/4) |
 | Wolves and worgen | wolf, canyonwolf, silvermane, worg, worgen, worgencaster | 344 Dog Vocalisations (2026/1); Bart Kamski Dogs (2019/1); Soundopolis Dogs (2020/12); worgen add ESM Halloween's werewolf (2026/2) |
 | Big cats | tiger, panther, lion, lioness | SoundBits Collected Animals (2020/12); Phase 4 Monster Roars (2020/5) pitched (no real big-cat library found yet) |
-| Bears and big furry | bear, yeti, furbolg, furbolgshaman, moonkin, moonkincaster | Articulated Yeti Monster (2018/1); Bluezone Forest Creature (2020/2); Olivier Girardot Monsters (2018/4) |
-| Hooved beasts | boar, kodo, stag, strider | Roaring Stags (2016/5); Ivo Vicic Red Deer (2018/4); Camel Growl (2020/1); Pig (2015/1); hooves: Animal Footsteps Foley Hooves (2023/13) |
+| Bears and big furry | bear, plaguebear, yeti, furbolg, furbolgshaman, moonkin, moonkincaster | Articulated Yeti Monster (2018/1); Bluezone Forest Creature (2020/2); Olivier Girardot Monsters (2018/4) |
+| Hooved beasts | boar, plagueboar, kodo, stag, strider | Roaring Stags (2016/5); Ivo Vicic Red Deer (2018/4); Camel Growl (2020/1); Pig (2015/1); hooves: Animal Footsteps Foley Hooves (2023/13) |
 | Dinosaurs and reptiles | raptor, velociraptor, trex, thunderlizard, basilisk, crocolisk, turtle | 344 Dinosaurs 1-2 (2026/1); Fox Dino Roars & Growls (2018/3) |
 | Dragons | whelp, drake, drakonid, drakonidcaster, chimaera, windserpent, skycoil | Varazuvi Hollywood Dragons (2015/5); Fox Dino Roars; Phase 4 Monster Roars (2020/5) |
 | Snakes and naga | serpent, snake, naga, nagacaster | Dinosaurs (hisses), Bluezone Cave Creature (2020/2); naga add water magic |
 | Birds and flyers | harpy, harpycaster, owl, vulture, roc, gryphon, hippogryph, pterrordax, faerie | Soundmind Predatory Birds (2019/6); Discover Oregon Ravens (2018/2); Jake Fielding Red Kite (2024/2); wings: Joshua Reinhardt Creature Footstep and Movement (2020/5) |
 | Bats | bat, nightwing | Bluezone Cave Creature (2020/2) pitched up; wings as birds |
 | Bugs, spiders, crabs | spider, spiderlurker, scorpid, silithid, silithidreaver, silithidwasp, crab | Red Libraries Mutant Insects (FLYING) (2020/9); Bluezone Crab Creature (2020/2); Animal Footsteps Arachnids / Insects / Crustaceans (2023/13); SoundHolder Beehive (2017/8) |
-| Elementals and golems | airelemental, waterelemental, rockelemental, earthcaller, rockcaller, golem, golemling, giant | DD Air / Water Magic (2020/3); Gregor Quendel Designed Fire and Rocks (2018/3); PMSFX Rocky Impacts (2020/5); Mattia Cellotto Rocks Momentum (2016/2); giant's steps: Colossal Impacts (2026/2) |
+| Elementals and golems | airelemental, waterelemental, rockelemental, earthcaller, rockcaller, golem, golemling, giant, bogbeast | DD Air / Water Magic (2020/3); Gregor Quendel Designed Fire and Rocks (2018/3); PMSFX Rocky Impacts (2020/5); Mattia Cellotto Rocks Momentum (2016/2); giant's steps: Colossal Impacts (2026/2) |
 | Oozes | ooze, tarooze | Articulated Bubbles (2020/1); BluezoneCorp Biohazard Organic Textures (2023/2); GAF Liquids Materials (2016/2) |
 | Trees | treant, treantcaster | Effectsworks Creaks, Squeaks & Squeals (2018/3); Gibson and Ansell Got Wood (2018/3); BluezoneCorp Forest Textures (2023/2) |
 | Machines | shredder, harvestgolem, harvestwatcher | Shredder: Mechanical Wave Lumberjack (2024/2), SoundHolder Chainsaw (2016/5); golems: BluezoneCorp Steampunk Mechanical Sounds (2023/2), Steampunk Machines (2024/1), Antique Mills (2017/8) |
 
 ## Ambience (Steve, 2026-12-15)
 
-A layer the game doesn't have yet: a campfire crackle near camps, bells at the abbey, wind and storms by zone.
+**In the game (2026-12-16):** `setAmbience` in `src/ui/audio.ts`, called each frame from main.ts with the ground and
+how far the nearest camp fire and church are. Each kind of ground loops a 30 s bed (`public/sounds/amb_<ground>.ogg`,
+32 kHz mono, cut and cross-faded by `AMBIENCE` in `scripts/build-sfx.py`; loaded when first needed); `amb_fire.ogg`
+crackles louder within 16 m of a camp fire; the abbey bells (`a_bells`) ring every 1-2 minutes in the city, louder by
+the church; thunder (`a_thunder`) rolls over the haunted woods' rain every half minute or so. Camps of fire-keeping folk
+(`FIRE_KIN`, `campFire` in world.ts: orcs, trolls, bandits, gnolls, goblins, ogres...) have a fire pit in the middle
+(`lm_firepit`, no collision) that the view lights with a flickering flame. Beds: town countryside birds, Gloomwood
+deciduous forest (JSE), Moonwood owls and crickets, haunted woods a rainstorm with an evil drone under it, cave trickle,
+swamp insects and water, jungle night, desert wind, snow blizzard, peaks volcanic rumble and wind, plains grassland
+wind, cove waves, canyons howling wind. The table below lists more to fetch.
 
 | Where | Library (bundle) |
 |---|---|
