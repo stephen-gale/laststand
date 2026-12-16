@@ -197,6 +197,8 @@ const MODELS = {
   worgen: { src: mob('worgen'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   worgencaster: { src: `${process.env.MOBS ?? 'mobs'}/worgen/worgencaster.glb`, clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // The haunted woods' Mournveil banshees (KayKit's Rogue floating on a gown, scripts/blender/banshee.py wailer).
+  // The gargoyle: a smooth new body on KayKit's Barbarian rig with bat's wings on new bones (scripts/blender/gargoyle.py).
+  gargoyle: { src: mob('gargoyle'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   banshee: { src: mob('banshee'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   // Moonwood's Starfallen Apparition (a body of light on KayKit's hooded Rogue's rig drawn out tall: scripts/blender/apparition.py).
   apparition: { src: mob('apparition'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
@@ -479,6 +481,8 @@ const MODELS = {
   // his bruiser (iron pauldrons and breastplate, a spiked mace and a buckler).
   goblin: { src: mob('goblin'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   goblincaster: { src: mob('goblin_caster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  // The jungle's tar beasts (scripts/blender/tarbeast.py, Un'Goro's tar beast on the Barbarian's rig; a spare bog-beast atlas).
+  tarbeast: { src: mob('tarbeast'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // Gloomwood's treants (scripts/blender/treant.py stomper|tangler, a walking tree on the Barbarian's rig).
   treant: { src: mob('treant'), clips: ['Idle', 'Running_A', 'Unarmed_Melee_Attack_Punch_A', 'Hit_A', 'Death_A'] },
   treantcaster: { src: mob('treantcaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
