@@ -595,7 +595,7 @@ body.menu #guide { display: none; }
    those the class can't be dimmed. */
 .races { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(352px, 94vw); }
 .races .side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.races.one { grid-template-columns: 1fr; } .races.one .side { display: grid; grid-template-columns: 1fr 1fr; } .races.one h2 { grid-column: span 2; }
+.races.one { grid-template-columns: 1fr 1fr; }
 .races h2 { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; font: 700 14px var(--title); letter-spacing: .12em; text-transform: uppercase; }
 .races h2 .gi { width: 20px; height: 20px; }
 .races .alliance h2 { color: #8db4ff; } .races .alliance h2 svg { fill: #8db4ff; }

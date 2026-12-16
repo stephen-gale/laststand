@@ -1065,11 +1065,11 @@ async function start() {
   const raceScreen = (cls: ClassId) => {
     const tile = (r: RaceId) => {
       const ok = racesFor(cls).includes(r), f = factionOf(r);
-      return `<button class="racepick alt ${f}${ok ? '' : ' no'}" data-race="${r}"${ok ? '' : ' disabled'}>${gameIcon(`faction_${f}`)}<b>${RACE_NAMES[r]}</b><small>${ok ? RACE_BLURB[r] : `Can't be a ${CLASS_NAMES[cls]}`}</small></button>`;
+      return `<button class="racepick alt ${f}${ok ? '' : ' no'}" data-race="${r}"${ok ? '' : ' disabled'}>${HORDE_OPEN ? gameIcon(`faction_${f}`) : ''}<b>${RACE_NAMES[r]}</b><small>${ok ? RACE_BLURB[r] : `Can't be a ${CLASS_NAMES[cls]}`}</small></button>`;
     };
     const side = (f: Faction) => `<div class="side ${f}"><h2>${gameIcon(`faction_${f}`)}${FACTIONS[f].name}</h2>${FACTIONS[f].races.map(tile).join('')}</div>`;
-    // (while the Horde is out of the game, the Alliance alone, two to a row)
-    show(`<h1>Choose a race</h1>${HORDE_OPEN ? `<div class="races">${side('alliance')}${side('horde')}</div>` : `<div class="races one">${side('alliance')}</div>`}<button id="back" class="alt">Back</button>`);
+    // (while the Horde is out of the game, no sides at all: the open races, two to a row, no emblems; Steve 2026-12-16)
+    show(`<h1>Choose a race</h1>${HORDE_OPEN ? `<div class="races">${side('alliance')}${side('horde')}</div>` : `<div class="races one">${FACTIONS.alliance.races.map(tile).join('')}</div>`}<button id="back" class="alt">Back</button>`);
     $('back').addEventListener('click', () => classScreen());
     for (const el of overlay.querySelectorAll<HTMLButtonElement>('.racepick:not(.no)')) el.addEventListener('click', () => nameScreen(cls, el.dataset.race as RaceId));
   };
