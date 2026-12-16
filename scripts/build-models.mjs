@@ -191,6 +191,8 @@ const MODELS = {
   // The bear: a new smooth body grown on Quaternius's wolf rig, all its clips kept (scripts/blender/bear.py).
   // The haunted woods' worgs (a new smooth body on the wolf's rig, scripts/blender/worg.py) and worgen (a new smooth body
   // on KayKit's Barbarian rig, both roles from scripts/blender/worgen.py).
+  // The haunted woods' plaguehounds (a new smooth body on the wolf's rig, scripts/blender/plaguehound.py): the Plaguelands' darkhounds.
+  plaguehound: { src: mob('plaguehound'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   // Moonwood's felhound (a new smooth body on the wolf's rig, scripts/blender/felhound.py): parked by the satyrs' fel circle.
   felhound: { src: mob('felhound'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   worg: { src: mob('worg'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
@@ -331,6 +333,9 @@ const MODELS = {
   // under the trex key the jungle's camps already use.
   trex: { src: mob('devilsaur'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   // The swamp's oozes (scripts/blender/ooze.py): a skull-crowned mound on a rig of its own; the Tar Ooze is its atlas in black.
+  // The carrion grubs (scripts/blender/grub.py): a fat segmented maggot on a rig of its own; the Charnel Devourer is its
+  // atlas in amber, drawn bigger.
+  grub: { src: mob('grub'), clips: ['Idle', 'Crawl', 'Bite', 'Hit', 'Death'], tints: ['grub-devourer'] },
   ooze: { src: mob('ooze'), clips: ['Idle', 'Walk', 'Slam', 'Hit', 'Death'], tints: ['ooze-tar'] },
   spikeooze: { src: raw('blob__GreenSpikyBlob.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
   mushnub: { src: raw('blob__Mushnub.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
@@ -388,6 +393,9 @@ const MODELS = {
   // tail's and lash's motion keyed into her clips (scripts/blender/succubus.py).
   // The felguard (the Felsworn Legionnaire): KayKit's Barbarian as a horned blue demon in blood-red plate, with back
   // spines and a great glaive (scripts/blender/felguard.py).
+  // The dreadlord (the Duskmantle Dreadlord): KayKit's Barbarian as a nathrezim, bat wings on new bones keyed into
+  // his clips, swept horns, dark teal plate, goat legs, long claws (scripts/blender/dreadlord.py).
+  dreadlord: { src: mob('dreadlord'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   felguard: { src: mob('felguard'), clips: ['2H_Melee_Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   succubus: { src: mob('succubus'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Death_A'] },
   satyr: { src: mob('satyr'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
@@ -452,6 +460,9 @@ const MODELS = {
   // hunched (scripts/blender/kobold.py).
   kobold: { src: mob('kobold'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The kobolds' caster, built on the kobold (scripts/blender/kobold_geomancer.py): a staff with a glowing crystal.
+  // The cave's troggs (scripts/blender/trogg.py) and their geomancer built on him (trogg_caster.py).
+  trogg: { src: mob('trogg'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  troggcaster: { src: mob('troggcaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   rockcaller: { src: mob('kobold_geomancer'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // The wild plains' quillbacks: KayKit's Barbarian rebuilt in Blender as a hunched boar-folk brute with a crest of
   // quills, tusks, hooves and a thorn club (scripts/blender/quilboar.py), and their earthcaller in a red robe with a
