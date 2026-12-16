@@ -1220,7 +1220,7 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
 - Sources, census and brief: models branch `mobs/abomination/`. Extra on the mob list: the boss (Patchwerk-like).
 
 ## Charnel grubs (2026-12-16)
-- Types `grub` (Charnel Grub, 0.95 m tall) and `grubdevourer` (Charnel Devourer, 1.35 m, TINTS `grub-devourer`), the
+- Types `grub` (Charnel Grub, 0.6 m tall; was 0.95, Steve: smaller) and `grubdevourer` (Charnel Devourer, 0.9 m, TINTS `grub-devourer`), the
   carrion grubs, in the haunted woods' tiers until the Plaguelands zone ships (then move them there). Bite clip, slow.
 - `scripts/blender/grub.py`: new geometry on a rig of its own (body in the middle, chest/neck/head forward, tail0/tail1
   back, jaw_L/jaw_R mandibles), one lathed body (oval section, flat belly, eleven telescoping ridged rolls, pointed
