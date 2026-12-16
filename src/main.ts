@@ -177,6 +177,11 @@ async function start() {
       // (In the city, with a talent point to spend: the barracks or archery range, in orange, where they're learnt.)
       ...(trainer() && freePoints() > 0 ? [{ x: trainer()!.x, z: trainer()!.z, kind: 'giver' as const, colour: '#ff9a2a', glyph: '+' }] : []),
       { ...z.flight.at, kind: 'flight' as const, colour: '#ffd200' }, // (the flight master)
+      // Rare elites (Steve): a silver star where one is, on the mini map and the full map, till it's slain.
+      ...state.camps.filter(c => c.rare && c.status !== 'cleared').map(c => {
+        const e = state.enemies.find(o => o.camp === c.id && o.rare && o.hp > 0), at = e?.pos ?? z.camps.find(d => d.id === c.id)!;
+        return { x: at.x, z: at.z, kind: 'rare' as const, colour: '#dfe6ee' };
+      }),
     ];
   };
   /** Where to go: the quest's objectives; a giver's shows their ! or ? (so it's clear it's them). */

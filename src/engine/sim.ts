@@ -5,7 +5,7 @@ import {
   ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   FRESH, QUEST, CHAIN, DISCOVER, RARE, TWIN, HAMMER, MOUNT, PET, PET_FAMILIES, type PetFamily, STEALTH, SPRUNG, ownMove,
 } from './tuning';
-import type { Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, Shot, Recent, State, Vec } from './types';
+import type { CampState, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, Shot, Recent, State, Vec } from './types';
 import { DIFFICULTY, EASY, NORMAL, mobBase, MAX_LEVEL, QUESTS, SHRINE, XP, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
 import { BASE_OF, LOOT, EPIC, isCaster, epicItem, epicsLeft, heldBracket, type Item, type ItemKind, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
 import { along, route } from './nav';
@@ -47,7 +47,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   const level = Math.max(1, Math.min(MAX_LEVEL, build.level)), z = zone(worldSeed), kit = build.kit ?? kitOf({}, cls), style = build.style && stylesOf(kit, level).includes(build.style) ? build.style : 'shield', gear = gearFxOf(kit, style);
   const difficulty = DIFFICULTY[build.difficulty ?? NORMAL] ? build.difficulty ?? NORMAL : NORMAL, talents = validTalents(build.talents, level, cls);
   const s: State = { tick: 0, seed, worldSeed, townSeed: runSeed(worldSeed), shots: [], phase: 'fight', player: { ...newPlayer(z.start), facing: landFacing(z) }, enemies: [], nextId: 1,
-    camps: z.camps.map(c => ({ id: c.id, status: 'dormant', timer: 0 })),
+    camps: freshCamps(worldSeed, z),
     level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, petFamily: build.pet ?? null, pet: null, loot: [], found: [], have: { ...build.have },
     kills: 0, killsBy: {}, givers: [], questZone: 'forest', hearthSeed: worldSeed, quests: 0, boss: null, recent: { zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests) },
     shrines: z.shrines.map(sh => ({ id: sh.id, kind: sh.kind, used: false })), buff: null, zapT: 0, place: z.kind === 'town' ? 'town' : null };
@@ -423,7 +423,7 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[], seed?: number) {
   if (to !== 'town') remember(s.recent.zones, to, FRESH.zones);
   s.hearthSeed = s.worldSeed; // (the flight master you've come to: the Hearthstone brings you back here)
   const z = zone(s.worldSeed), p = s.player;
-  s.camps = z.camps.map(c => ({ id: c.id, status: 'dormant', timer: 0 }));
+  s.camps = freshCamps(s.worldSeed, z);
   s.shrines = z.shrines.map(sh => ({ id: sh.id, kind: sh.kind, used: false }));
   s.enemies = []; s.shots = []; s.boss = null; s.trap = null; s.place = null;
   p.pos = { ...z.flight.land }; p.facing = landFacing(z); p.vel = { x: 0, z: 0 }; p.auto = false; p.target = null; p.next = null; p.hearthT = 0; p.action = { kind: 'none' };
@@ -1112,7 +1112,10 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     e.hp = 0; e.state = 'dead'; e.t = 0; e.token = false;
     e.knock = { x: e.knock.x * 1.6, z: e.knock.z * 1.6 };
     ev.push({ type: 'kill', id: e.id, pos: { ...e.pos } });
-    if (e.rare) dropItem(s, e.pos, ev, 1, true); // (a rare elite: always a blue)
+    if (e.rare) { // (a rare elite: always a blue; and gone from the maps)
+      dropItem(s, e.pos, ev, 1, true);
+      const c = s.camps.find(o => o.id === e.camp); if (c) delete c.rare;
+    }
     rollEpic(s, e.pos, ev, e.rare ? EPIC.rare : EPIC.kill);
     s.kills++;
     s.killsBy[e.type] = (s.killsBy[e.type] ?? 0) + 1;
@@ -1487,6 +1490,21 @@ function campsOf(z: Zone) {
   if (!m) { m = new Map(z.camps.map(c => [c.id, c])); campIndex.set(z, m); }
   return m;
 }
+/** A camp's rare elite (RARE), if it has one, decided as the camp is laid out or comes back so the maps can show it
+ *  before you're near (Steve): never at a boss's lair, nor a beast that leaves you be. From numbers of its own (the
+ *  world's seed, the camp, `gen`), so the run's own come out as they would. */
+function rareFor(worldSeed: number, def: CampDef, gen: number): CampState['rare'] {
+  const can = def.boss ? [] : def.enemies.map((t, k) => ({ t, k })).filter(({ t }) => !isBoss(t) && !PASSIVE.includes(t));
+  if (!can.length) return undefined;
+  let sd = (Math.imul(worldSeed, 31) ^ Math.imul(def.id + 1, 0x9e3779b1) ^ Math.imul(gen + 1, 0x85ebca6b)) | 0, a: number, b: number, n: number;
+  [, sd] = rand(sd); [a, sd] = rand(sd); [b, sd] = rand(sd); [n, sd] = rand(sd);
+  if (a >= RARE.chance * (def.area !== undefined ? SPREAD.rare : 1)) return undefined;
+  return { slot: can[Math.floor(b * can.length)].k, name: RARE.names[Math.floor(n * RARE.names.length)] };
+}
+/** A zone's camps as you arrive: all asleep, some with a rare elite among them. */
+function freshCamps(worldSeed: number, z: Zone): CampState[] {
+  return z.camps.map(c => { const rare = rareFor(worldSeed, c, 0); return { id: c.id, status: 'dormant' as const, timer: 0, ...(rare ? { rare } : {}) }; });
+}
 function updateCamps(s: State, ev: GameEvent[]) {
   const z = zone(s.worldSeed), p = s.player, defs = campsOf(z), living = new Map<number, Enemy[]>();
   for (const e of s.enemies) if (e.camp && alive(e)) living.set(e.camp, [...(living.get(e.camp) ?? []), e]);
@@ -1495,7 +1513,7 @@ function updateCamps(s: State, ev: GameEvent[]) {
     const dist = Math.hypot(p.pos.x - def.x, p.pos.z - def.z);
     const mine = living.get(c.id) ?? [];
     if (c.status === 'dormant' && dist < CAMP.wake && s.phase === 'fight') {
-      const ground = def.cave ? dungeonAt(z, def)?.kind : undefined, lying = ground === 'crypt' || ground === 'haunted'; // the graveyard's dead lie in the ground till you come close (its spirits and the living drift about)
+      const first = s.nextId, ground = def.cave ? dungeonAt(z, def)?.kind : undefined, lying = ground === 'crypt' || ground === 'haunted'; // the graveyard's dead lie in the ground till you come close (its spirits and the living drift about)
       def.enemies.forEach((type, k) => {
         const a = (k / def.enemies.length) * Math.PI * 2 + 0.4;
         let r: number; [r, s.seed] = rand(s.seed);
@@ -1506,13 +1524,10 @@ function updateCamps(s: State, ev: GameEvent[]) {
           hp, maxHp: hp, state: lying && RISEN.includes(type) ? 'lying' : 'idle', t: 0, cd: 0.5 + r * 0.5, token: false, orbit: r < 0.5 ? -1 : 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
         // (No spawning in: the camp wakes out of sight, so they're simply standing there when you come into view.)
       });
-      // Now and then one of them is a rare elite (RARE): never at a boss's lair, nor a beast that leaves you be.
-      let rr: number; [rr, s.seed] = rand(s.seed);
-      const can = s.enemies.filter(e => e.camp === c.id && !isBoss(e.type) && !PASSIVE.includes(e.type));
-      if (!def.boss && can.length && rr < RARE.chance * (def.area !== undefined ? SPREAD.rare : 1)) {
-        let a: number, n: number; [a, s.seed] = rand(s.seed); [n, s.seed] = rand(s.seed);
-        const e = can[Math.floor(a * can.length)];
-        e.rare = RARE.names[Math.floor(n * RARE.names.length)]; e.level += RARE.levels;
+      // Now and then one of them is a rare elite (RARE), decided already (rareFor) so the maps show it.
+      const e = c.rare ? s.enemies.find(o => o.camp === c.id && o.id === first + c.rare!.slot) : undefined;
+      if (e && c.rare) {
+        e.rare = c.rare.name; e.level += RARE.levels;
         e.hp = e.maxHp = Math.round(ENEMIES[e.type].hp * mobScale(e.level).hp * RARE.hp);
         ev.push({ type: 'rare', id: e.id, name: e.rare });
       }
@@ -1534,7 +1549,11 @@ function updateCamps(s: State, ev: GameEvent[]) {
       }
     } else if (c.status === 'cleared') {
       c.timer -= TICK;
-      if (c.timer <= 0 && dist > CAMP.away) c.status = 'dormant'; // (back once you're out of sight of it)
+      if (c.timer <= 0 && dist > CAMP.away) { // (back once you're out of sight of it, maybe with a rare elite of its own)
+        c.status = 'dormant';
+        const rare = rareFor(s.worldSeed, def, s.tick);
+        if (rare) c.rare = rare; else delete c.rare;
+      }
     }
   }
 }

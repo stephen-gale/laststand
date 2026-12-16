@@ -270,6 +270,8 @@ body.menu #procs { display: none; }
   background: conic-gradient(from -40deg, var(--gold) 0deg, var(--gold) 80deg, transparent 80deg);
   mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); transition: opacity .1s; }
 .strike.steer .tilt { opacity: calc(.35 + var(--wm, 0) * .65); }
+/* Held or steered with no enemy in its reach, it stays dim: it lights up only when it can be used (Steve). */
+#buttons .strike.poor.down, #buttons .strike.poor.steer { filter: brightness(.38) saturate(.4); }
 /* The fighting-style button: smaller, steel; its icon shows the style in use. */
 .style { width: 52px; height: 52px; background: radial-gradient(circle at 50% 30%, #5a6068, #1c2026 75%); }
 .style svg { width: 84%; height: 84%; }
