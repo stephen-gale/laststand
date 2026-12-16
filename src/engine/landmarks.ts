@@ -229,6 +229,8 @@ export function placeMarks(seed: number, kind: DungeonKind, cave: Cave, camps: C
 
 /** The mobs whose camps a landmark would rather stand behind. */
 export const markMobs = (k: MarkKind): EnemyType[] => MARK[k].mobs;
+/** How much ground a landmark keeps clear round it (m). */
+export const markRadius = (k: MarkKind): number => MARK[k].r;
 
 /** A hand-built chunk's landmarks (chunks.ts), each where its chunk put it, facing its camp: their pieces and their
  *  cleared ground, as `placeMarks` lays them. */

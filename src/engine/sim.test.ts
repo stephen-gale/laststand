@@ -629,7 +629,9 @@ describe('a run', () => {
     for (let seed = 1; seed <= 60 && !found; seed++) {
       const s = newGame(seed, zoneSeed(seed, 'moonwood'), { level: 12, xp: 0 });
       for (const c of zone(s.worldSeed).camps.slice(0, 40)) {
-        const t = structuredClone(s); t.player.pos = { x: c.x, z: c.z + 30 };
+        const off = [30, -30, 26, -26, 34, -34].map(d => ({ x: c.x, z: c.z + d })).find(p => standable(zone(s.worldSeed), p)); // (30 m off, on open ground)
+        if (!off) continue;
+        const t = structuredClone(s); t.player.pos = off;
         const r = run(t, 2), rare = r.events.find(e => e.type === 'rare');
         if (rare && rare.type === 'rare') { const e = r.s.enemies.find(x => x.id === rare.id)!; expect(RARE.names).toContain(e.rare); expect(e.maxHp).toBeGreaterThan(ENEMIES[e.type].hp * 2); found++; break; }
       }

@@ -10,9 +10,19 @@ import type { EnemyType } from './tuning';
 import type { Vec } from './types';
 import { SETTLEMENT, TOWN, TOWN_SCALE, gateAt, inTown, layTown, type Side, type Town } from './town';
 import { namer } from './names';
-import { farmFields, markMobs, placeMarks, placeMarksAt, type Mark, type MarkKind } from './landmarks';
+import { farmFields, markMobs, markRadius, placeMarks, placeMarksAt, type Mark, type MarkKind } from './landmarks';
 import { layChunks, type ChunkDef } from './chunks';
 import { CANYON_CHUNKS } from './chunks/canyons';
+import { CAVE_CHUNKS } from './chunks/cave';
+import { SWAMP_CHUNKS } from './chunks/swamp';
+import { SNOW_CHUNKS } from './chunks/snow';
+import { JUNGLE_CHUNKS } from './chunks/jungle';
+import { DESERT_CHUNKS } from './chunks/desert';
+import { PEAKS_CHUNKS } from './chunks/peaks';
+import { HAUNTED_CHUNKS } from './chunks/haunted';
+import { PLAINS_CHUNKS } from './chunks/plains';
+import { MOONWOOD_CHUNKS } from './chunks/moonwood';
+import { COVE_CHUNKS } from './chunks/cove';
 
 /** Which stretch of forest a point is in (its index in zone.woods), by its chunk. */
 export function woodAt(z: Zone, p: Vec): number {
@@ -129,8 +139,8 @@ export interface Cave {
   bridges?: { x: number; z: number; rot: number; len: number; cells: string[] }[];
   chunks?: { origin: { cx: number; cz: number }; placed: { id: string; name: string; i: number; j: number }[] };
 }
-/** The zones laid out from hand-built chunks (Steve, 2026-12-16), and their decks; the rest are still `layCave`'s. */
-const CHUNK_DECKS: Partial<Record<DungeonKind, ChunkDef[]>> = { canyons: CANYON_CHUNKS };
+/** The zones laid out from hand-built chunks (Steve, 2026-12-16: every wild zone), and their decks; the crypt (no longer flown to) is still `layCave`'s. */
+const CHUNK_DECKS: Partial<Record<DungeonKind, ChunkDef[]>> = { canyons: CANYON_CHUNKS, cave: CAVE_CHUNKS, swamp: SWAMP_CHUNKS, snow: SNOW_CHUNKS, jungle: JUNGLE_CHUNKS, desert: DESERT_CHUNKS, peaks: PEAKS_CHUNKS, haunted: HAUNTED_CHUNKS, plains: PLAINS_CHUNKS, moonwood: MOONWOOD_CHUNKS, cove: COVE_CHUNKS };
 /** A box of scenery cells (inclusive). */
 export interface Box { cx0: number; cx1: number; cz0: number; cz1: number }
 const inBox = (b: Box, p: Vec) => p.x >= b.cx0 * CELL && p.x < (b.cx1 + 1) * CELL && p.z >= b.cz0 * CELL && p.z < (b.cz1 + 1) * CELL;
@@ -658,19 +668,20 @@ function altCountry(seed: number, cave: Cave): Set<string> {
  *  it (any camp in it is the golems'), and none out of it. Its own random stream, so the rest
  *  of the zone lays out as before. */
 const FARM_R = 60, FARM_FRAY = 16;
-function farmCountry(seed: number, cave: Cave, camps: CampDef[]): NonNullable<Cave['farm']> {
+function farmCountry(seed: number, cave: Cave, camps: CampDef[], anchors?: { kind: MarkKind; x: number; z: number }[]): NonNullable<Cave['farm']> {
   let s = (seed ^ 0x3fa2b71) >>> 0;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const key = (x: number, z: number) => `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`, low = (c: Vec) => !cave.alt?.has(key(c.x, c.z));
   const golem = (g: EnemyType[]) => g.some(e => e === 'harvestgolem' || e === 'harvestwatcher'), owl = (g: EnemyType[]) => g.includes('owlbeast'), wolves = (g: EnemyType[]) => g.includes('silvermane');
   const wild = camps.filter(c => !c.boss), start = cave.start;
-  const at = wild.filter(c => low(c) && Math.hypot(c.x - start.x, c.z - start.z) > FARM_R + 16)
+  const home = anchors?.find(a => a.kind === 'farmstead'), others = anchors?.filter(a => a.kind !== 'farmstead') ?? [];
+  const at: Vec = home ? { x: home.x, z: home.z } : wild.filter(c => low(c) && Math.hypot(c.x - start.x, c.z - start.z) > FARM_R + 16)
     .map(c => ({ c, n: wild.filter(o => low(o) && Math.hypot(o.x - c.x, o.z - c.z) < FARM_R).length + r() * 0.5 }))
     .sort((a, b) => b.n - a.n)[0]?.c ?? wild[0];
   const cells = new Set<string>(), b = cave.box, wob = r() * 6.28;
   for (let cx = b.cx0; cx <= b.cx1; cx++) for (let cz = b.cz0; cz <= b.cz1; cz++) {
     const x = (cx + 0.5) * CELL, z = (cz + 0.5) * CELL, k = `${cx},${cz}`;
-    if (cave.alt?.has(k)) continue;
+    if (cave.alt?.has(k) || others.some(o => Math.hypot(o.x - x, o.z - z) < 16)) continue; // (a chunked zone's farmland round its farmstead, off the other landmarks)
     const a = Math.atan2(z - at.z, x - at.x), d = Math.hypot(x - at.x, z - at.z) + Math.sin(a * 3 + wob) * 6 + Math.sin(a * 5 - wob) * 3;
     // (It frays toward the highlands too, rather than stopping dead at them.)
     let hi = 5;
@@ -703,8 +714,22 @@ const BRIDGE_LEN = 16;
 /** A zone laid out from its deck of hand-built chunks (chunks.ts) instead of `layCave`: the same open, solid and
  *  chasm cells, camps and settlement yard, plus its roads, bridges, landmarks' places and the boss's lair. */
 function chunkCave(r: () => number, kind: DungeonKind, box: Box, deck: ChunkDef[]) {
-  const L = layChunks(r, deck, box), yard = L.yard;
-  const cave: Cave = { kind, name: '', box, mouths: [], entrance: yard, exit: yard, start: yard, end: yard, rooms: L.rooms, open: L.open, torches: [], water: new Set(), lava: new Set(L.chasm), built: new Set(),
+  const L = layChunks(r, deck, box, markRadius), yard = L.yard, key = (cx: number, cz: number) => `${cx},${cz}`;
+  const lava = new Set([...L.chasm, ...L.lava]), water = new Set(L.water);
+  // The cove's sea runs on past the chunks to the zone's north edge, and the sand along it is the shallows.
+  if (kind === 'cove') {
+    for (let cx = box.cx0; cx <= box.cx1; cx++) for (let cz = box.cz0; cz < L.origin.cz + 2; cz++) if (!L.open.has(key(cx, cz))) lava.add(key(cx, cz));
+    for (const k of L.open) { const [cx, cz] = k.split(',').map(Number); if (DIRS.some(([dx, dz]) => lava.has(key(cx + dx, cz + dz)))) water.add(k); }
+  }
+  // Torches on open cells against the rock now and then (the cave's, the swamp's toadstools, the haunted woods' wisps, the jungle's), none in the yard.
+  const torches: Vec[] = [];
+  if (['cave', 'swamp', 'haunted', 'jungle'].includes(kind)) for (const k of [...L.open].sort()) {
+    const [cx, cz] = k.split(',').map(Number), walls = DIRS.filter(([dx, dz]) => !L.open.has(key(cx + dx, cz + dz)) && !lava.has(key(cx + dx, cz + dz)) && cellInBox(box, cx + dx, cz + dz));
+    if (!walls.length || r() >= 0.12 || L.yardCells.has(k) || L.road.has(k) || water.has(k)) continue;
+    const [dx, dz] = walls[0], t = { x: (cx + 0.5 + dx * 0.38) * CELL, z: (cz + 0.5 + dz * 0.38) * CELL };
+    if (Math.abs(t.x - yard.x) > SETTLEMENT.wide / 2 + 2 * CELL || Math.abs(t.z - yard.z) > SETTLEMENT.deep / 2 + 2 * CELL) torches.push(t);
+  }
+  const cave: Cave = { kind, name: '', box, mouths: [], entrance: yard, exit: yard, start: yard, end: yard, rooms: L.rooms, open: L.open, torches, water, lava, built: new Set(),
     alt: L.alt, road: L.road, chasm: L.chasm, bridges: L.bridges,
     chunks: { origin: L.origin, placed: L.placed.map(p => ({ id: p.def.id, name: p.def.name, i: p.i, j: p.j })) } };
   const camps: (Omit<CampDef, 'id' | 'enemies' | 'tier'> & { mark?: MarkKind })[] = L.camps.map(c => ({ x: c.x, z: c.z, cave: true, ...(c.mark ? { mark: c.mark } : {}) }));
@@ -746,7 +771,7 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
   const siteCells = new Map<string, Prop[]>();
   if (kind === 'cove') coveDressing(r, cave, camps, lair, siteCells);
   if ((kind === 'plains' || kind === 'canyons') && !deck) cave.alt = altCountry(seed, cave);
-  if (kind === 'plains') cave.farm = farmCountry(seed, cave, camps);
+  if (kind === 'plains') cave.farm = farmCountry(seed, cave, camps, laid.anchors);
   const siteClear = new Set<string>(), marks = laid.anchors ? placeMarksAt(seed, laid.anchors, siteCells, siteClear) : placeMarks(seed, kind, cave, camps, [lair, cave.start, ...shrines], siteCells, siteClear);
   // (The bridges over a chunked zone's chasms, as scenery of their own.)
   for (const b of cave.bridges ?? []) { const k = `${Math.floor(b.x / CELL)},${Math.floor(b.z / CELL)}`; siteCells.set(k, [...(siteCells.get(k) ?? []), { kind: 'lm_rope_bridge', x: b.x, z: b.z, rot: b.rot, scale: b.len / BRIDGE_LEN, r: 0 }]); }
@@ -1275,7 +1300,7 @@ function caveProps(z: Zone, cx: number, cz: number, rnd: () => number): Prop[] {
     if (!near && !edgeWall(dg, cx, cz)) return out;
     // Walls south of open ground stand between it and the camera, so they're kept low; those beside it (east or west)
     // are middling, so a wall never hides you; only walls to the north stand tall.
-    const camSide = has(cx, cz - 1) || has(cx - 1, cz - 1) || has(cx + 1, cz - 1), beside = has(cx - 1, cz) || has(cx + 1, cz);
+    const camSide = !dg.chunks && (has(cx, cz - 1) || has(cx - 1, cz - 1) || has(cx + 1, cz - 1)), beside = !dg.chunks && (has(cx - 1, cz) || has(cx + 1, cz));
     for (let k = 0; k < 3; k++) {
       out.push({ kind: pick(rnd(), ['rock_a', 'rock_b', 'rock_c', 'rock_d', 'rock_e']), x: x0 + 0.5 + rnd() * (CELL - 1), z: z0 + 0.5 + rnd() * (CELL - 1),
         rot: rnd() * 6.28, scale: PROP_SCALE * (camSide ? 0.55 + rnd() * 0.35 : beside ? 0.6 + rnd() * 0.3 : 1.0 + rnd() * 0.6), r: 0 });
@@ -1387,7 +1412,7 @@ function swampProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[]
       return out;
     }
     if (!near && !edgeWall(dg, cx, cz)) return out;
-    const camSide = has(cx, cz - 1) || has(cx - 1, cz - 1) || has(cx + 1, cz - 1), beside = has(cx - 1, cz) || has(cx + 1, cz);
+    const camSide = !dg.chunks && (has(cx, cz - 1) || has(cx - 1, cz - 1) || has(cx + 1, cz - 1)), beside = !dg.chunks && (has(cx - 1, cz) || has(cx + 1, cz));
     for (let k = 0; k < 3; k++) {
       const kind = camSide ? pick(rnd(), ['sw_bush_3', 'sw_bush_4', 'sw_reed_4', 'sw_reed_3'])
         : beside ? pick(rnd(), ['sw_bush_4', 'sw_bamboo_3', 'sw_bush_4', 'sw_palm_3'])
@@ -1426,8 +1451,9 @@ function desertProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[
   const put = (kind: string, scale: number, m?: number) => out.push({ kind, ...at(m), rot: rnd() * 6.28, scale, r: 0 });
   if (!has(cx, cz)) {
     const near = [-1, 0, 1].some(i => [-1, 0, 1].some(j => has(cx + i, cz + j)));
+    if (!near && dg.chunks && cellInBox(dg.box, cx, cz)) { if (rnd() < 0.6) put(pick(rnd(), ['rock_a', 'rock_b', 'rock_c', 'rock_d']), PROP_SCALE * (1.2 + rnd() * 0.6), 1); return out; } // (a chunked zone's outcrop: heaped through)
     if (!near && !edgeWall(dg, cx, cz)) return out;
-    const camSide = has(cx, cz - 1) || has(cx - 1, cz - 1) || has(cx + 1, cz - 1), beside = has(cx - 1, cz) || has(cx + 1, cz);
+    const camSide = !dg.chunks && (has(cx, cz - 1) || has(cx - 1, cz - 1) || has(cx + 1, cz - 1)), beside = !dg.chunks && (has(cx - 1, cz) || has(cx + 1, cz));
     for (let k = 0; k < 3; k++) {
       const w = rnd();
       if (camSide) { if (w < 0.5) put(pick(rnd(), ['rock_a', 'rock_c', 'rock_e']), PROP_SCALE * (0.28 + rnd() * 0.14)); else { const kind = pick(rnd(), ['ds_grass_3', 'ds_grass_4', 'ds_cactus_1']); put(kind, DESERT_SCALE[kind]); } }
@@ -1479,7 +1505,7 @@ function snowProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
       return out;
     }
     if (!near && !edgeWall(dg, cx, cz)) return out;
-    const camSide = has(cx, cz - 1) || has(cx - 1, cz - 1) || has(cx + 1, cz - 1), beside = has(cx - 1, cz) || has(cx + 1, cz);
+    const camSide = !dg.chunks && (has(cx, cz - 1) || has(cx - 1, cz - 1) || has(cx + 1, cz - 1)), beside = !dg.chunks && (has(cx - 1, cz) || has(cx + 1, cz));
     for (let k = 0; k < 3; k++) {
       const w = rnd();
       if (camSide) { if (w < 0.55) put(pick(rnd(), ROCK), 1.6 + rnd() * 0.8); else put(pick(rnd(), ['sn_bush_1', 'sn_bush_2']), 1.2 + rnd() * 0.4); }

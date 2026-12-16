@@ -411,8 +411,16 @@ the band's bottom up to five above it.
   chunks**, each 64 m square (448 × 384 m in all), all forest. Chunks are big so the grid doesn't show: each holds two or three
   camps (or a landmark), paths bend through them, and ridges wander either side of the borders. The forest's south edge stays out of sight: you can't go further south than
   near it.
-- **Hand-built chunks** (Steve, 2026-12-16; `src/engine/chunks.ts`, plan: `docs/zone-chunks.md`): the **red canyons**
-  are laid out from a deck of designed chunks instead (`src/engine/chunks/canyons.ts`), the other wild zones to follow.
+- **Hand-built chunks** (Steve, 2026-12-16; `src/engine/chunks.ts`, plan: `docs/zone-chunks.md`): **every wild zone**
+  (Gloomwood apart) is laid out from a deck of designed chunks instead (`src/engine/chunks/<zone>.ts`; the red canyons'
+  hand-drawn, the rest drawn by `scripts/chunk-decks.py` from shared shapes: a hollow, a ring, a ridge, a mass at one
+  side or open ground round each landmark; twin masses, scattered spires or copses, one great mass, broken ridges,
+  open flats or a round hollow for links). Each zone's own country fills the rock: the cave's rock masses, the swamp's
+  thickets with pools of water, the snowfields' pine stands, the jungle's and Moonwood's thick groves, the desert's
+  outcrops, the dragon peaks' black crags with lava pools, the haunted woods' dead wood, the plains' copses and
+  highland chunks (the farmland round its farmstead, off the other landmarks), and the pirate cove's palms and rocks,
+  its north row all shore chunks with the sea (never turned; the lair the row below), the sand along the sea its
+  shallows. Map letters `~` (shallow water, walkable) and `v` (deep water or lava, not walkable) besides the canyons'.
   Each chunk is a 22 × 22 cell map (**88 m** square) of open country: rock, open ground, chasm, bridge, camps, its
   landmark, the boss's lair, the settlement's yard. A zone is **5 × 4 chunks** (440 × 352 m), dealt afresh every flight:
   the settlement on the south edge (never turned), the lair in the north row, **every** set piece (none beside another)
