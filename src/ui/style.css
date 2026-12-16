@@ -103,7 +103,9 @@ body.menu #castbar { display: none; }
 #questcard .zones .zone { width: 100%; margin: 0; } /* (one to a row, full width: Steve 2026-12-16) */
 #questcard .zones .zone.quest { width: 100%; min-height: 56px; font-size: 1.1em; } /* (where the quests are: full width, on top) */
 #questcard .zone.need { border: 2px solid #ffd200; background: linear-gradient(#3a2c12, #1b1612); box-shadow: 0 0 8px #ffd20066; }
-#questcard .zone.locked { opacity: .45; filter: grayscale(1); } /* (not open yet: the level it opens at under its name) */
+#questcard .zone.locked { opacity: .45; filter: grayscale(1); flex-direction: row; justify-content: space-between; gap: 8px; padding: 6px 14px; } /* (not open yet: "Unlocks at level N" on the right, beside its name) */
+#questcard .zone.locked b { text-align: left; }
+#questcard .zone.locked span { flex: none; }
 #questcard .zone.need span { color: #ffd200; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
 #questcard .zone span { font-weight: 500; font-size: 12px; color: #c9b48a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 #questcard .divider { border: 0; border-top: 1px solid #6b5434; margin: 12px 0 6px; }
