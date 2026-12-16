@@ -3,7 +3,7 @@ import { baked } from './bake';
 // 16 m chunks around the warrior. Each chunk draws its trees, rocks and ruins as instanced meshes (one draw per kind
 // of model), built when you come near and thrown away once you're well past.
 import * as THREE from 'three';
-import type { Town } from '../engine/town';
+import { inTown, type Town } from '../engine/town';
 import type { Vec } from '../engine/types';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -237,7 +237,9 @@ function groundTexture(seed: number): THREE.Texture {
     const open = openness(z, { x, z: zz });
     const ruin = Math.hypot(x - z.ruins.x, zz - z.ruins.z) < z.ruins.r;
     const n = (Math.sin(x * 0.37 + zz * 0.21) + Math.sin(x * 0.11 - zz * 0.29) * 1.4) * 0.5;
-    const dirt = ruin ? 1 : Math.max(0, Math.min(1, 1 - open / 1.6 + n * 0.15));
+    // (Inside the city's walls, no worn soil: its streets are cobbled and grass meets them cleanly.)
+    const city = z.kind === 'town' && z.town && inTown(z.town, { x, z: zz }, 1);
+    const dirt = ruin ? 1 : city ? 0 : Math.max(0, Math.min(1, 1 - open / 1.6 + n * 0.15));
     const grass = [74 + n * 10, 104 + n * 14, 52 + n * 6], soil = ruin ? [96, 92, 98] : [122 + n * 8, 98 + n * 6, 70 + n * 4];
     const k = (j * NX + i) * 4;
     for (let ch = 0; ch < 3; ch++) img.data[k + ch] = grass[ch] * (1 - dirt) + soil[ch] * dirt;
@@ -255,7 +257,7 @@ function groundTexture(seed: number): THREE.Texture {
 }
 
 /** How wide the city's paving is (m): its streets and the paths to its doors. */
-const PAVE = { street: 3.6, lane: 1.6, px: 8, edge: 0.35 };
+const PAVE = { street: 3.6, lane: 1.6, px: 8, edge: 0.08 }; // (a crisp edge: Steve found a soft one into dirt cheap)
 /** The city's cobbles: a sheet over the walls' ground, its stones the cobble tile repeated every 2.4 m, a mask (8 px a
  *  metre, edges a little soft) where the streets, the square and the door paths are. */
 function cobbleSheet(t: Town): THREE.Mesh {
