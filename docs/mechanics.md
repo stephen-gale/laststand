@@ -433,7 +433,8 @@ the band's bottom up to five above it.
   ruins' broken wall, 17 m round, and tiled floor round it), the Lumber Mill, the Old Tower, the Farmstead and the
   Standing Stones in chunks of their own (landmarks in `ZONE_MARKS`, as every zone's, built from the town's and the
   forest's pieces), and links (twin woods, glades, the deep wood, long rides, a meadow, a round glade). Glades and roads
-  are open ground; the woods thicken from their edge in (by the distance to the nearest glade: Ultimate Nature oaks,
+  are open ground; the woods are solid, so every wood cell touching a glade (corners too) always gets a tree and a bush
+  or rock, never left bare (no invisible walls); they thicken from their edge in (by the distance to the nearest glade: Ultimate Nature oaks,
   birches and pines near the edge, the lighter pines further in, now and then one of the ancient giant trees or a
   Highborne ruin deep in), the odd lone tree out in a glade. Its mobs (`TIERS`) are in mob areas like every zone's, a
   landmark's chunk its landmark's people. One name, Gloomwood, all through.
