@@ -29,6 +29,7 @@ const LOOK: Record<WildKind, { top: string; low: string; ground: string }> = {
   canyons: { top: '#5a3428', low: '#d9a27a', ground: '#9a5c3e' },
   barrens: { top: '#6a5a3a', low: '#e0cc98', ground: '#b49a58' },
   moonwood: { top: '#151632', low: '#4e4f86', ground: '#2f3550' },
+  crater: { top: '#3a3020', low: '#b8a070', ground: '#5a5030' },
 };
 
 declare global { interface Window { __ready?: boolean; __error?: string } }

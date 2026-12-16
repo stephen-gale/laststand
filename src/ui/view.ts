@@ -123,7 +123,7 @@ export const SHRINE_COLOUR: Record<ShrineKind, number> = { power: 0xff4030, fren
  *  too. The skeletons hold weapons built into their models; the archer is given his crossbow. */
 export function enemyFigure(type: EnemyType): Figure {
   const fig = type === 'chieftain' ? makeFigure('brute', 3.6) : type === 'guard' ? makeFigure('brute', 2.8)
-    : type === 'lich' ? makeFigure('skelmage', 4.2) : type === 'wyrm' ? makeFigure('wyrm', 8.0) : type === 'hag' ? makeFigure('witch', 3.6) : type === 'thunderhoof' ? makeFigure('bull', 3.4) : type === 'witchdoctor' ? makeFigure('tribal', 3.6) : type === 'matriarch' ? makeFigure('harpycaster', 3.9) : type === 'nightwarden' ? makeFigure('nightelf', 3.8) : isBoss(type) ? makeFigure(type as ModelKey, 3.6) : makeFigure(type as ModelKey);
+    : type === 'lich' ? makeFigure('skelmage', 4.2) : type === 'wyrm' ? makeFigure('wyrm', 8.0) : type === 'hag' ? makeFigure('witch', 3.6) : type === 'thunderhoof' ? makeFigure('bull', 3.4) : type === 'witchdoctor' ? makeFigure('tribal', 3.6) : type === 'matriarch' ? makeFigure('harpycaster', 3.9) : type === 'tyrantking' ? makeFigure('trex', 6.2) : type === 'nightwarden' ? makeFigure('nightelf', 3.8) : isBoss(type) ? makeFigure(type as ModelKey, 3.6) : makeFigure(type as ModelKey);
   if (type === 'raider') attach(fig, 'Fist.R', makeProp('axe'));
   if (type === 'archer') attach(fig, 'handslot.r', makeProp('crossbow'));
   return fig;
@@ -320,6 +320,7 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   roc: { idle: 'Idle', run: 'Fly', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.8 },
   velociraptor: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.8 }, // (the raptor's model, jungle colours)
   trex: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.7 },
+  tyrantking: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.7 },
   triceratops: { idle: 'Triceratops_Idle', run: 'Triceratops_Run', hurt: 'Triceratops_Idle', stun: 'Triceratops_Idle', death: 'Triceratops_Death', runScale: 0.8 },
   stegosaurus: { idle: 'Stegosaurus_Idle', run: 'Stegosaurus_Run', hurt: 'Stegosaurus_Idle', stun: 'Stegosaurus_Idle', death: 'Stegosaurus_Death', runScale: 0.7 },
   parasaurolophus: { idle: 'Parasaurolophus_Idle', run: 'Parasaurolophus_Run', hurt: 'Parasaurolophus_Idle', stun: 'Parasaurolophus_Idle', death: 'Parasaurolophus_Death', runScale: 0.8 },
@@ -1294,7 +1295,7 @@ export class View {
         case 'hearth': sfx.hearth(e.on); this.hearthGlow = e.on ? 0.001 : 0; break;
         case 'hearthed': sfx.hearthed(); buzz([20, 40, 20]); this.hearthGlow = 0; this.fx.ding(at(e.to.x, e.to.z, 0), 0x7fb8ff); this.fx.ring(at(e.to.x, e.to.z, 0.05), 2.2, 0x7fb8ff, 0.7, 0.3); break;
         case 'questItem': {
-          // One of the quest's items: its name floats up gold from the kill, with a soft chime.
+          // One of the quest's items (or a slay quest's kill, "Bat slain"): its name floats up gold from the kill, with a soft chime.
           const q = QUESTS.find(x => x.id === e.id)!;
           this.fx.text(at(e.pos.x, e.pos.z, 0.6), `${q.item} ${e.have}/${e.need}`, 'quest');
           sfx.questItem(e.have >= e.need);
@@ -1423,7 +1424,7 @@ export class View {
    *  torches as warm accents), blending from one to the other over the first 10 m you walk into an area. (The camera
    *  sits about 29 m away.) */
   private static LIGHT: Record<'forest' | DungeonKind, [fog: number, near: number, far: number, hemi: number, hemiColour: number, sun: number, sunColour: number]> = {
-    forest: [0x8aac94, 48, 100, 1.45, 0xe8f4e8, 2.8, 0xffe8c4], // midday under the great trees (Feralas): a high warm sun, a deep green haze
+    forest: [0x86a070, 48, 100, 1.4, 0xf0f2d8, 3.0, 0xffd898], // Brightwood (Feralas): a golden afternoon sun through the great trees, a warm green-gold haze
     cave: [0x2a2018, 46, 100, 1.8, 0xe0c49c, 2.2, 0xffd8a8], // warm amber
     crypt: [0x1c2830, 46, 100, 1.9, 0x9cc4d4, 2.0, 0xc8e4f0], // cool blue-green
     swamp: [0x1f2c22, 42, 92, 1.25, 0xc8d4b8, 1.6, 0xf0ecd0], // a green murk under a dull sky
@@ -1436,6 +1437,7 @@ export class View {
     cove: [0xa8d4e0, 54, 118, 1.6, 0xf0f8ff, 3.0, 0xfff2d8], // a bright tropical sun, a pale sea haze
     moonwood: [0x2c3058, 44, 98, 1.8, 0xc8c4ff, 1.9, 0xd8e0ff], // night under a big moon: a blue-violet haze, silver moonlight
     canyons: [0xc89068, 54, 118, 1.45, 0xffe8d0, 3.0, 0xffd0a0], // a hot, low sun and a dusty red haze
+    crater: [0x9aa874, 50, 110, 1.8, 0xf4f4d8, 3.0, 0xfff0c0], // a warm, steamy haze, yellow-green, a high hot sun
     barrens: [0xd2bc88, 54, 120, 1.5, 0xfff0d0, 3.1, 0xffe0a8], // the savanna: a high, hot sun through a pale golden haze
   };
   private lightKey = '';
@@ -1566,6 +1568,15 @@ export class View {
     if (c.kind !== 'haunted') for (const t of c.torches) torch(t.x, t.z);
     else for (const t of c.torches) { const p = this.pool(3.6, 0xa890ff, 0.35); p.position.set(t.x, 0.05, t.z); this.caveBits.add(p); }
     if (c.kind === 'cove') { this.buildSea(c); return; }
+    // The crater's tar pits (its `water`): black and glossy, a band of dark tarry mud round them.
+    if (c.kind === 'crater' && c.water.size) {
+      const sh = shoreMask(c.water), g = new THREE.PlaneGeometry(sh.w, sh.h); g.rotateX(-Math.PI / 2);
+      const mud = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x1a120c, roughness: 0.7, alphaMap: sh.mud, transparent: true, depthWrite: false }));
+      const tar = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x060505, emissive: 0x020101, roughness: 0.05, metalness: 0.6, alphaMap: sh.water, transparent: true, depthWrite: false }));
+      mud.position.set(sh.x + sh.w / 2, 0.035, sh.z + sh.h / 2); tar.position.set(sh.x + sh.w / 2, 0.05, sh.z + sh.h / 2);
+      mud.renderOrder = 1; tar.renderOrder = 2;
+      this.caveBits.add(mud, tar);
+    }
     const molten = c.chasm?.size ? new Set([...c.lava].filter(k => !c.chasm!.has(k))) : c.lava; // (a chunked zone's chasms are cut into its floor: world.ts)
     if (molten.size) {
       const sh = shoreMask(molten), g = new THREE.PlaneGeometry(sh.w, sh.h); g.rotateX(-Math.PI / 2);
@@ -1633,7 +1644,7 @@ export class View {
     if (c.kind === 'swamp') { this.buildSwamp(c); return; }
     if (c.kind === 'desert') { this.buildDesert(c, torch); return; }
     if (c.kind === 'snow') { this.buildSnow(c, torch); return; }
-    if (c.kind === 'peaks' || c.kind === 'haunted' || c.kind === 'plains' || c.kind === 'jungle' || c.kind === 'cove' || c.kind === 'canyons' || c.kind === 'moonwood' || c.kind === 'barrens') { this.buildWild(c, torch); return; }
+    if (c.kind === 'peaks' || c.kind === 'haunted' || c.kind === 'plains' || c.kind === 'jungle' || c.kind === 'cove' || c.kind === 'canyons' || c.kind === 'moonwood' || c.kind === 'crater' || c.kind === 'barrens') { this.buildWild(c, torch); return; }
     for (const t of c.torches) torch(t.x, t.z);
     // The settlement where you land (round the start): a soft glow over its yard and a torch inside each corner of its walls.
     { const d = pool(15, 0xffd8a8, 0.16); d.position.set(c.start.x, 0.05, c.start.z); this.caveBits.add(d); }

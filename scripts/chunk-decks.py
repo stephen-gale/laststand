@@ -226,15 +226,29 @@ deck('jungle', [
     ('settle', 'settle', 'The Clearing', 'the landing in a cut clearing, jungle walls round it', settle, J, None),
     ('lair', 'lair', 'The Overgrown Court', 'a horseshoe of thicket round the boss', lair, J, None),
     ('ziggurat', 'piece', 'The Ziggurat', 'the ziggurat in a wide clearing', open_piece, J, None, {'mark': 'ziggurat'}),
-    ('dinonest', 'piece', 'The Nesting Ground', 'the nest in the lee of a thicket', hollow, J, None, {'mark': 'dinonest'}),
     ('junglehut', 'piece', 'The Hut Village', 'huts against a wall of jungle', side, J, None, {'mark': 'junglehut'}),
     ('idolhead', 'piece', 'The Fallen Idol', 'the idol head in a ring of trees', ring, J, None, {'mark': 'idolhead'}),
-    ('tarpit', 'piece', 'The Tar Pits', 'the pits along a long thicket', ridge, J, None, {'mark': 'tarpit'}),
     ('thickets', 'link', 'Twin Thickets', 'two great thickets', twin, J, None),
     ('wall', 'link', 'The Green Wall', 'one huge thicket, open ground below', big, J, None),
     ('glades', 'link', 'The Glades', 'small stands everywhere', scatter, J, None),
     ('runs', 'link', 'Game Runs', 'two long thickets, offset', broken, J, None),
     ('round', 'link', 'The Round Glade', 'a ring of thicket round a glade', ring_link, J, None, {'max': 2}),
+])
+
+# ---------------- the crater (Un'Goro: an open crater floor, fern brakes and crags, tar pits, the Fire Plume) ----------------
+X = '#'
+deck('crater', [
+    ('settle', 'settle', 'The Landing Ledge', 'the landing on firm ground, fern brakes round it', settle, X, None),
+    ('lair', 'lair', "The Tyrant's Hollow", 'a horseshoe of crags and ferns, the boss in its hollow, tar beside', lair, X, pools((18, 19, 2.5, 1.5))),
+    ('fireplume', 'piece', 'The Fire Plume', 'the volcano out on open ground, lava pools at its corners', open_piece, X, lavas((17, 16, 1.4, 1.1), (4, 5, 1.2, 1.2)), {'mark': 'fireplume'}),
+    ('tarpit', 'piece', 'The Tar Pits', 'the pits beside a long ridge, tar pools all round', ridge, X, pools((6, 9, 2, 1.5), (17, 16, 2, 1.5)), {'mark': 'tarpit'}),
+    ('dinonest', 'piece', 'The Nesting Ground', 'the great nest in the lee of a crescent of crags', hollow, X, None, {'mark': 'dinonest'}),
+    ('pylon', 'piece', 'The Crystal Pylon', 'the pylon in a ring of crags and ferns', ring, X, None, {'mark': 'pylon'}),
+    ('tarflats', 'link', 'The Tar Flats', 'open ground, tar pools all over', flats, X, pools((11, 8, 3, 2), (14, 15, 2, 1.5), (4, 13, 1.5, 1.5))),
+    ('brakes', 'link', 'Fern Brakes', 'two great brakes of tree ferns', twin, X, None),
+    ('crags', 'link', 'Crystal Crags', 'crags scattered over the floor', scatter, X, None),
+    ('wall', 'link', 'The Crater Wall', 'one great crag, open ground below', big, X, pools((5, 19, 1.5, 1.2))),
+    ('steam', 'link', 'Steam Fields', 'two long ridges, offset, a tar pool between', broken, X, pools((11, 11, 2.5, 1.5))),
 ])
 
 # ---------------- the desert ----------------
@@ -406,7 +420,7 @@ deck('forest', [
     ('round', 'link', 'The Round Glade', 'a ring of wood round a glade', ring_link, '#', None, {'max': 2}),
 ])
 
-TITLE = {'forest': 'Gloomwood', 'cave': 'the cave', 'swamp': 'the swamp', 'snow': 'the snowfields', 'jungle': 'the jungle', 'desert': 'the desert', 'peaks': 'the dragon peaks', 'haunted': 'the haunted woods', 'plains': 'the starting zone', 'barrens': 'the Barrens', 'moonwood': 'Moonwood', 'cove': 'the pirate cove'}
+TITLE = {'forest': 'Gloomwood', 'cave': 'the cave', 'swamp': 'the swamp', 'snow': 'the snowfields', 'jungle': 'the jungle', 'desert': 'the desert', 'peaks': 'the dragon peaks', 'haunted': 'the haunted woods', 'plains': 'the starting zone', 'barrens': 'the Barrens', 'moonwood': 'Moonwood', 'cove': 'the pirate cove', 'crater': 'the crater'}
 for z, ds in DECKS.items():
     var = z.upper() + '_CHUNKS'
     L = [f"// {TITLE[z][0].upper() + TITLE[z][1:]}'s chunks (docs/zone-chunks.md): open country, each map 22 x 22 cells (4 m each), north at the top;",

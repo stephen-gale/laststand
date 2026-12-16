@@ -5,6 +5,7 @@ import type { GearSlot, Item, Style } from '../engine/loot';
 // second small renderer costs little.
 import * as THREE from 'three';
 import { loop, makeFigure, type ModelKey } from './models';
+import { propGroup } from './world';
 
 /** Spinning the doll: radians per pixel dragged, and how much of its spin it keeps each second after you let go. */
 const SPIN = { perPx: 0.014, slow: 0.04 };
@@ -247,5 +248,72 @@ export class TargetFace {
     this.renderer.render(this.scene, this.camera);
     const S = this.out.width = this.out.height = 112;
     this.g.clearRect(0, 0, S, S); this.g.drawImage(this.gl, 0, 0);
+  }
+}
+
+/** A building of the city in a small view of its own, turning slowly and glowing orange as it does in the city when a
+ *  talent point is waiting there: for the talents pop-up, so you know which building to look for. Made when the pop-up
+ *  opens and thrown away when it closes (the game is paused then). */
+export class BuildingPortrait {
+  private renderer: THREE.WebGLRenderer | null = null;
+  private scene = new THREE.Scene();
+  private camera = new THREE.PerspectiveCamera(30, 1, 0.1, 400);
+  private raf = 0;
+  private gone = false;
+
+  constructor(canvas: HTMLCanvasElement, b: { kind: string; scale: number; sy?: number }) {
+    try { this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch { return; }
+    const r = this.renderer;
+    r.setPixelRatio(Math.min(devicePixelRatio, 2));
+    r.outputColorSpace = THREE.SRGBColorSpace;
+    r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.1;
+    const w = canvas.clientWidth || 200, h = canvas.clientHeight || 150;
+    r.setSize(w, h, false);
+    this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
+    this.scene.add(new THREE.HemisphereLight(0xd8e0f0, 0x3a2a18, 1.4));
+    const sun = new THREE.DirectionalLight(0xffe0b8, 2.4); sun.position.set(3, 5, 4); this.scene.add(sun);
+    const spin = new THREE.Group(); this.scene.add(spin);
+    const mats: THREE.MeshBasicMaterial[] = [];
+    void propGroup(b.kind).then(src => {
+      if (this.gone) return;
+      const g = new THREE.Group();
+      g.add(src);
+      // The glow, as in the city: a copy tinting it orange, and a shell a little bigger glowing round it.
+      for (const [scale, side] of [[1.005, THREE.FrontSide], [1.08, THREE.BackSide]] as const) {
+        const layer = src.clone(true), mat = new THREE.MeshBasicMaterial({ color: 0xff5a00, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side });
+        mats.push(mat);
+        layer.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) m.material = mat; });
+        layer.scale.setScalar(scale);
+        g.add(layer);
+      }
+      g.scale.set(b.scale, b.scale * (b.sy ?? 1), b.scale);
+      // Centred on the spot it turns round, and framed whole from a little above.
+      const box = new THREE.Box3().setFromObject(g, true), mid = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+      g.position.set(-mid.x, -box.min.y, -mid.z);
+      spin.add(g);
+      const reach = Math.max(size.x, size.z) * 0.62, tall = size.y;
+      const fit = Math.max(reach / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) / Math.min(1, this.camera.aspect), tall * 1.1 / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)));
+      const look = new THREE.Vector3(0, tall * 0.42, 0);
+      this.camera.position.set(0, look.y + fit * 0.26, fit * 0.6);
+      this.camera.lookAt(look);
+    });
+    let last = performance.now();
+    spin.rotation.y = -0.6;
+    const tick = () => {
+      if (this.gone || !this.renderer) return;
+      const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+      spin.rotation.y += dt * 0.35;
+      const t = 0.5 + 0.5 * Math.sin(now / 1000 * 2.4);
+      mats.forEach((m, k) => { m.opacity = k ? 0.5 + 0.35 * t : 0.22 + 0.2 * t; });
+      this.renderer.render(this.scene, this.camera);
+      this.raf = requestAnimationFrame(tick);
+    };
+    tick();
+  }
+
+  dispose() {
+    this.gone = true;
+    cancelAnimationFrame(this.raf);
+    this.renderer?.dispose(); this.renderer?.forceContextLoss();
   }
 }
