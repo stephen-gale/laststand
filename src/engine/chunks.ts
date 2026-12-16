@@ -170,7 +170,18 @@ export function layChunks(r: () => number, deck: ChunkDef[], box: { cx0: number;
   // Whatever can't be walked to from the settlement is rock.
   const DIR = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   const cellOf = (p: Vec) => `${Math.floor(p.x / C)},${Math.floor(p.z / C)}`, startK = cellOf(yard), seen = new Set([startK]), todo = [startK];
-  while (todo.length) { const [x, y] = todo.pop()!.split(',').map(Number); for (const [dx, dz] of DIR) { const k = `${x + dx},${y + dz}`; if (open.has(k) && !seen.has(k)) { seen.add(k); todo.push(k); } } }
+  const flood = () => { while (todo.length) { const [x, y] = todo.pop()!.split(',').map(Number); for (const [dx, dz] of DIR) { const k = `${x + dx},${y + dz}`; if (open.has(k) && !seen.has(k)) { seen.add(k); todo.push(k); } } } };
+  flood();
+  // (The lair must be reached: if the warp shut it in, a way two cells wide is cut to the nearest ground that is.)
+  const lairAt = lair as Vec | null;
+  if (lairAt && !seen.has(cellOf(lairAt))) {
+    const [lx, lz] = cellOf(lairAt).split(',').map(Number);
+    let best = startK, bd = Infinity;
+    for (const k of seen) { const [x, z] = k.split(',').map(Number), d = Math.hypot(x - lx, z - lz); if (d < bd) { bd = d; best = k; } }
+    const [bx, bz] = best.split(',').map(Number), n = Math.ceil(bd);
+    for (let t = 0; t <= n; t++) { const x = Math.round(lx + (bx - lx) * t / n), z = Math.round(lz + (bz - lz) * t / n); for (const [dx, dz] of [[0, 0], [1, 0], [0, 1]]) { const k = `${x + dx},${z + dz}`; if (!chasm.has(k)) { open.add(k); lava.delete(k); if (!seen.has(k)) { seen.add(k); todo.push(k); } } } }
+    flood();
+  }
   for (const k of [...open]) if (!seen.has(k)) open.delete(k);
   const reached = (p: Vec) => open.has(cellOf(p));
   // Each landmark faces its nearest camp in its own chunk.
