@@ -1144,9 +1144,9 @@ describe('zones', () => {
   it('each biome is a zone of its own, as big as the forest: dozens of camps of its own mobs, harder further from the flight point, all reachable from it', () => {
     const MOBS: Record<string, string[]> = {
       cave: ['goblin', 'hobgoblin', 'goblincaster', 'rat', 'spider', 'bat', 'nightwing', 'spikeooze', 'mushnub', 'mushbrute', 'kobold', 'rockcaller', 'rockelemental', 'trogg', 'troggcaster'], swamp: ['wasp', 'snake', 'serpent', 'frog', 'ooze', 'tarooze', 'mirefin', 'murloc', 'tideseer', 'crocolisk'], desert: ['airelemental', 'scorpid', 'silithid', 'silithidreaver', 'silithidwasp', 'bandit', 'prickling', 'thornhulk', 'raptor', 'sandtroll', 'sandtrollhexer', 'vulture', 'roc'],
-      snow: ['snowling', 'raider', 'yeti', 'gnome', 'sparkwright', 'radguard', 'bear'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder'], haunted: ['mossflayer', 'mosscannibal', 'cryptfiend', 'mossflayer', 'mosscannibal', 'plaguehound', 'grub', 'grubdevourer', 'abomination', 'abomspewer', 'gargoyle', 'plaguebear', 'plagueboar', 'worg', 'worgen', 'worgencaster', 'banshee', 'gravewarden', 'plaguebrewer', 'necromancer', 'deathstalker', 'ghost', 'wraith', 'witch', 'bat', 'zombie', 'ghoul', 'minion', 'archer', 'skelmage', 'brute'], plains: ['silvermane', 'owlbeast', 'thunderlizard', 'lion', 'lioness', 'harvestgolem', 'harvestwatcher', 'gryphon', 'boar', 'strider', 'bull', 'fox', 'stag', 'centaur', 'centaurcaster', 'centaurbrute', 'hyena'],
+      snow: ['snowling', 'raider', 'yeti', 'gnome', 'sparkwright', 'radguard', 'bear'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder'], haunted: ['bat', 'nightwing', 'mossflayer', 'mosscannibal', 'cryptfiend', 'mossflayer', 'mosscannibal', 'plaguehound', 'grub', 'grubdevourer', 'abomination', 'abomspewer', 'gargoyle', 'plaguebear', 'plagueboar', 'worg', 'worgen', 'worgencaster', 'banshee', 'gravewarden', 'plaguebrewer', 'necromancer', 'deathstalker', 'ghost', 'wraith', 'witch', 'bat', 'zombie', 'ghoul', 'minion', 'archer', 'skelmage', 'brute'], plains: ['silvermane', 'owlbeast', 'thunderlizard', 'lion', 'lioness', 'harvestgolem', 'harvestwatcher', 'gryphon', 'boar', 'strider', 'bull', 'fox', 'stag', 'centaur', 'centaurcaster', 'centaurbrute', 'hyena'],
       jungle: ['pterrordax', 'tiger', 'tribal', 'birb', 'armabee', 'monkroose', 'velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus', 'troll', 'trollaxe', 'trollhexer', 'panther', 'gorilla', 'silverback', 'tarbeast'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul', 'ghost', 'wraith'],
-      cove: ['crab', 'corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster', 'waterelemental', 'turtle', 'makrura', 'makrurabrute'], canyons: ['chimaera', 'giant', 'chimaera', 'kodo', 'chimaera', 'basilisk', 'windserpent', 'skycoil', 'raptor', 'harpy', 'harpycaster', 'quilboar', 'earthcaller', 'tauren', 'taurencaster', 'canyonwolf'], moonwood: ['bogbeast', 'dreadlord', 'infernal', 'felhound', 'apparition', 'faerie', 'owl', 'dryad', 'dryadthorn', 'hippogryph', 'nightelf', 'nightelfdruid', 'spiderlurker', 'furbolg', 'furbolgshaman', 'satyr', 'satyrcaster', 'satyrrogue', 'imp', 'succubus', 'felguard', 'moonkin', 'moonkincaster', 'stag', 'fox', 'wolf', 'pactwarlock', 'pactenforcer', 'voidwalker'] };
+      cove: ['crab', 'corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster', 'waterelemental', 'turtle', 'makrura', 'makrurabrute'], canyons: ['trogg', 'troggcaster', 'rockelemental', 'chimaera', 'giant', 'chimaera', 'kodo', 'chimaera', 'basilisk', 'windserpent', 'skycoil', 'raptor', 'harpy', 'harpycaster', 'quilboar', 'earthcaller', 'tauren', 'taurencaster', 'canyonwolf'], moonwood: ['bogbeast', 'dreadlord', 'infernal', 'felhound', 'apparition', 'faerie', 'owl', 'dryad', 'dryadthorn', 'hippogryph', 'nightelf', 'nightelfdruid', 'spiderlurker', 'furbolg', 'furbolgshaman', 'satyr', 'satyrcaster', 'satyrrogue', 'imp', 'succubus', 'felguard', 'moonkin', 'moonkincaster', 'stag', 'fox', 'wolf', 'pactwarlock', 'pactenforcer', 'voidwalker'] };
     for (const seed of [7, 101]) {
       for (const k of ZONES.slice(1)) {
         const z = zone(zoneSeed(seed, k)), c = z.dungeons[0];
@@ -1189,13 +1189,13 @@ describe('zones', () => {
           expect(c.chunks!.placed.find(p => p.id === 'settle')!.j).toBe(3);
           expect(c.road!.size).toBeGreaterThan(200); for (const r of c.road!) expect(seen.has(r)).toBe(true);
           for (const l of c.chasm!) { expect(c.open.has(l)).toBe(false); expect(c.lava.has(l)).toBe(true); }
-          expect(new Set(z.marks!.map(m => m.kind))).toEqual(new Set(['roost', 'greattotem', 'brambleden', 'wolfden', 'raptornest', 'kodograve']));
+          expect(new Set(z.marks!.map(m => m.kind))).toEqual(new Set(['roost', 'greattotem', 'brambleden', 'wolfden', 'raptornest', 'kodograve', 'crystals']));
           expect(z.camps.some(x => x.enemies.includes('harpy'))).toBe(true);
         }
         expect(z.camps.flatMap(x => x.enemies).every(e => MOBS[k].includes(e)), k).toBe(true);
       }
       const f = zone(seed);
-      expect(f.camps.flatMap(k => k.enemies).every(e => ['treant', 'treantcaster', 'shredder', 'goblin', 'goblincaster', 'wolf', 'hobgoblin', 'woodbandit', 'banditmage', 'ogre', 'ogremage', 'orc', 'orccaster', 'stag', 'fox', 'gnoll', 'gnollmystic', 'gnollbrute', 'foresttroll', 'foresttrollaxe'].includes(e))).toBe(true);
+      expect(f.camps.flatMap(k => k.enemies).every(e => ['treant', 'treantcaster', 'shredder', 'goblin', 'goblincaster', 'wolf', 'hobgoblin', 'woodbandit', 'banditmage', 'ogre', 'ogremage', 'orc', 'orccaster', 'stag', 'fox', 'gnoll', 'gnollmystic', 'gnollbrute', 'foresttroll', 'foresttrollaxe', 'kobold', 'rockcaller', 'spider'].includes(e))).toBe(true);
       // Wild beasts keep to their own packs: no wolf, stag or fox in with goblins or bandits.
       for (const k of f.camps) if (k.enemies.some(e => ['shredder', 'goblin', 'goblincaster', 'hobgoblin', 'woodbandit', 'banditmage', 'ogre', 'ogremage', 'gnoll', 'gnollmystic', 'gnollbrute'].includes(e))) expect(k.enemies.some(e => ['wolf', 'stag', 'fox'].includes(e)), k.enemies.join()).toBe(false);
     }
@@ -1203,7 +1203,7 @@ describe('zones', () => {
 
   it('the flight master flies you to any zone (only from beside him), laid out afresh every time; you land by its own, its camps asleep, its name comes up; the Hearthstone (or a flight) brings you home to the same town', () => {
     const town = zoneSeed(5, 'town'), s = newGame(5, town); s.player.pos = { ...zone(s.worldSeed).flight.at, z: zone(s.worldSeed).flight.at.z + 12 };
-    expect(run(s, 1, { fly: 'cave' }).s.worldSeed).toBe(town); // (too far from him)
+    expect(run(s, 1, { fly: 'jungle' }).s.worldSeed).toBe(town); // (too far from him)
     for (const k of ZONES) {
       let r = flyTo(newGame(5, town), k);
       const z = zone(r.s.worldSeed);
@@ -1224,7 +1224,7 @@ describe('zones', () => {
       expect(zone(r.s.worldSeed).kind).toBe(k);
     }
     { // (Bound to the city, the Hearthstone brings you home to it, by the tavern.)
-      const c = flyTo(newGame(5, town), 'cave').s; c.hearthSeed = town; c.enemies = [];
+      const c = flyTo(newGame(5, town), 'jungle').s; c.hearthSeed = town; c.enemies = [];
       const r = run(c, secs(HEARTH.cast + 0.5), (n: number) => ({ hearth: n === 0 }));
       expect(r.s.worldSeed).toBe(town);
       expect(Math.hypot(r.s.player.pos.x - townOf(r.s).hearth.x, r.s.player.pos.z - townOf(r.s).hearth.z)).toBeLessThan(1.5);
@@ -1903,13 +1903,13 @@ describe('the Rogue', () => {
 describe('fresh quests', () => {
   it('remembers the zones flown to and the quests taken, most recent first, and carries them into the next run', () => {
     let s = newGame(7, 7); home(s);
-    s = flyTo(s, 'cave').s; s = flyTo(s, 'desert').s; s = flyTo(s, 'cave').s; s = flyTo(s, 'town').s;
-    expect(s.recent.zones).toEqual(['cave', 'desert']); // (the town isn't a zone you're sent to)
+    s = flyTo(s, 'jungle').s; s = flyTo(s, 'desert').s; s = flyTo(s, 'jungle').s; s = flyTo(s, 'town').s;
+    expect(s.recent.zones).toEqual(['jungle', 'desert']); // (the town isn't a zone you're sent to)
     const q = s.givers[0].quest; s = talkTo(s, 0).s;
     expect(s.recent.quests[0]).toBe(q);
     const next = newGame(8, 7, { level: 1, xp: 0, recent: s.recent });
     expect(next.recent).toEqual(s.recent);
-    expect(newGame(8, 7, { level: 1, xp: 0, recent: { zones: ['nowhere' as 'cave', 'cave'], quests: ['gone' as QuestId] } }).recent).toEqual({ zones: ['cave'], quests: [] });
+    expect(newGame(8, 7, { level: 1, xp: 0, recent: { zones: ['nowhere' as 'jungle', 'jungle'], quests: ['gone' as QuestId] } }).recent).toEqual({ zones: ['jungle'], quests: [] });
   });
 
   it('leans offers towards zones not flown to lately and quests not taken lately, at random rather than in a round', () => {
@@ -1919,15 +1919,15 @@ describe('fresh quests', () => {
       return { where, quests };
     };
     // (Each set of quests is in one zone; a character never flown anywhere starts in Gloomwood, so both have flown once.)
-    const plain = offers({ zones: ['cove'], quests: [] }), lately = offers({ zones: ['cave', 'desert', 'swamp', 'cove'], quests: ['bones', 'ears'] });
+    const plain = offers({ zones: ['cove'], quests: [] }), lately = offers({ zones: ['jungle', 'desert', 'swamp', 'cove'], quests: ['bones', 'ears'] });
     // The last zone flown to is offered far less, the one before a little more, a zone not flown to lately more often.
-    expect(lately.where.cave).toBeLessThan(plain.where.cave * 0.4);
+    expect(lately.where.jungle).toBeLessThan(plain.where.jungle * 0.4);
     expect(lately.where.desert).toBeLessThan(plain.where.desert * 0.75);
-    expect(lately.where.desert).toBeGreaterThan(lately.where.cave);
-    const others = (w: Record<string, number>) => Object.entries(w).filter(([k]) => !['cave', 'desert', 'swamp', 'cove'].includes(k)).reduce((a, [, n]) => a + n, 0);
+    expect(lately.where.desert).toBeGreaterThan(lately.where.jungle);
+    const others = (w: Record<string, number>) => Object.entries(w).filter(([k]) => !['jungle', 'desert', 'swamp', 'cove'].includes(k)).reduce((a, [, n]) => a + n, 0);
     expect(others(lately.where)).toBeGreaterThan(others(plain.where)); // (summed: one zone alone can tie by chance)
     // Never ruled out: the zone just flown to and the quest just taken still come up now and then.
-    expect(lately.where.cave).toBeGreaterThan(0);
+    expect(lately.where.jungle).toBeGreaterThan(0);
     expect(lately.quests.bones ?? 0).toBeLessThan((plain.quests.bones ?? 0) * 0.4);
     expect(lately.quests.bones).toBeGreaterThan(0);
   }, 60000); // (2,400 new games: fewer can tie the desert with the cave by chance)
