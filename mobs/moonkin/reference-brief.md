@@ -61,3 +61,27 @@ Idle hunched with arms hanging; a two-talon rake (Dualwield_Melee_Attack_Slice);
 ## Familiarity and originality
 An antlered owl-bear reads at once as a fantasy owlbeast to anyone. Our own: a new body, our own charm design, our own
 palettes and names (Moonkin Thrasher, Moonkin Starcaller); no Blizzard mesh or texture used.
+
+## The Highland Owlbeast (2026-12-15)
+Built for the planned Hinterlands zone, parked in the wild plains' highlands until it ships. A fresh owlbeast census
+from the wiki's image host (static.wikia.nocookie.net/wowpedia), 12 images, all one melee model in different coats:
+
+| Image | Zone | Coat |
+|---|---|---|
+| Primitive_Owlbeast.jpg | Hinterlands | black mantle and face, flame-red arms and legs, gold-to-orange belly, black antlers |
+| Vicious_Owlbeast.jpg | Hinterlands | the same red and black |
+| Savage_Owlbeast.jpg | Hinterlands | dark navy and brown, pale belly |
+| Rampaging_Owlbeast.png | Hinterlands | brown, tan belly, orange charms |
+| Aberrant_Owlbeast.jpg | Felwood | brown and gold, white belly, white skull charms |
+| Berserk_Owlbeast.jpg | Winterspring | navy mantle, brown and lilac |
+| Crazed_Owlbeast.jpg | Winterspring | white and navy, teal antlers |
+| Moontouched_Owlbeast.jpg | Winterspring | white and navy, teal antlers |
+| Raging_Owlbeast.jpg / Ragged_Owlbeast.jpg | Winterspring | pale pink-white |
+| Razortalon.jpg | Hinterlands (named) | olive and teal |
+| Ragebeak.jpg | Hinterlands (named) | grey and white |
+
+Picked the red and black (Primitive, Vicious): the Hinterlands' signature and the furthest from the Moonwood moonkin's
+brown and blue. Same model, rig and clips as the Moonkin Thrasher (a TINT in game), its atlas moonkin-owlbeast painted
+by moonkin.py's PAL: blue-black mantle, grey-blue face and beard, flame-red flanks with black-tipped wing feathers, gold
+belly shading to orange, dark grey beak (as the references) and bone-white charms. Drawn 3.4 m (the moonkin 2.9).
+Role variants: none in the census (every owlbeast is the melee model); the white Winterspring coat stays variant-a.
