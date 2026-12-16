@@ -270,16 +270,18 @@ const merge = (ps: Piece[]): Piece => ({ pos: ps.flatMap(p => p.pos), nrm: ps.fl
  *  average (patchy: thick in drifts, thin between), and which pieces come in clusters (flowers in drifts). */
 interface Cover { pieces: Record<string, (v: number) => Piece>; weights: Record<string, number>; perCell: number; cluster?: string[] }
 const COVER: Partial<Record<string, Cover>> = {
-  // Gloomwood: grass, ferns and clover under the trees, the odd flower, pebble, twig, fallen leaves and red toadstool.
+  // Brightwood (Feralas): lush grass, big ferns, moss and clover under the trees, the odd flower, pebble, twig, fallen leaves and red toadstool.
   forest: {
-    pieces: { grass: v => grass(v, 10, 0.45, '#2c4a1c', '#7fae48'), tall: v => grass(v + 9, 13, 0.62, '#2a4418', '#8cb850', 0.26),
-      fern: v => fern(v, 6, 0.55, '#1f4a1c', '#5c9a3a'), clover: v => rosette(v, 4, 0.08, '#2a5420', '#5f9a3c'),
+    pieces: { grass: v => grass(v, 10, 0.45, '#20441a', '#6a9c3e'), tall: v => grass(v + 9, 13, 0.62, '#1e4016', '#78a846', 0.26),
+      fern: v => fern(v, 6, 0.6, '#143c12', '#4c8a30'), bigfern: v => fern(v + 5, 8, 0.95, '#12360f', '#46822c'), clover: v => rosette(v, 4, 0.08, '#2a5c20', '#66a83e'),
+      moss: v => rosette(v + 2, 5, 0.1, '#2a5a1a', '#7cb840'),
       white: v => flowers(v, 3, 0.26, '#f4f2e8', '#f0c830'), yellow: v => flowers(v, 3, 0.24, '#f2cc30', '#c07818'),
-      pebbles: v => pebbles(v, 3, 0.09, '#4e4c46', '#8c8a80'), twigs: v => twigs(v, 3, 0.4, '#3a2a1c', '#6a5038'),
-      leaves: v => litter(v, 7, 0.15, ['#6a5a28', '#7a6a30', '#5a4a24']), toadstool: v => mushrooms(v, 3, 0.12, '#b83020', '#e8e0d0') },
-    weights: { grass: 5, tall: 1.5, fern: 2.2, clover: 1.4, white: 0.6, yellow: 0.5, pebbles: 0.7, twigs: 0.5, leaves: 0.6, toadstool: 0.25 },
-    perCell: 7, cluster: ['white', 'yellow', 'fern'],
+      pebbles: v => pebbles(v, 3, 0.09, '#4e5a40', '#8c9a70'), twigs: v => twigs(v, 3, 0.4, '#3a2a1c', '#6a5038'),
+      leaves: v => litter(v, 7, 0.15, ['#5a6a24', '#6a7a2c', '#4a5a20']), toadstool: v => mushrooms(v, 3, 0.12, '#b83020', '#e8e0d0') },
+    weights: { grass: 4.5, tall: 1.6, fern: 3, bigfern: 1.4, clover: 1.4, moss: 1.2, white: 0.5, yellow: 0.5, pebbles: 0.4, twigs: 0.4, leaves: 0.4, toadstool: 0.2 },
+    perCell: 8, cluster: ['white', 'yellow', 'fern', 'bigfern'],
   },
+
   // The wild plains: the grassy zone, thick with tall grass and drifts of wildflowers.
   plains: {
     pieces: { grass: v => grass(v, 12, 0.5, '#4a6a22', '#b4d060'), tall: v => grass(v + 9, 15, 0.72, '#4a6420', '#c8d870', 0.28),

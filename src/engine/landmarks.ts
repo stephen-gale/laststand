@@ -52,7 +52,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   // serving him), the ruined farmstead's squatters (goblins, then an orc warband), and the stones where wolves den.
   mill: { r: 13, back: 7, mobs: ['woodbandit', 'banditmage'] },
   tower: { r: 11, back: 6.5, mobs: ['ogre', 'ogremage'] },
-  farm: { r: 12, back: 6, mobs: ['orc', 'orccaster', 'goblin'] },
+  farm: { r: 12, back: 6, mobs: ['orc', 'orccaster'] },
   stones: { r: 11, back: 0, mobs: ['wolf'] },
   dragon: { r: 13, back: 10, mobs: ['drake', 'drakonid', 'drakonidcaster', 'whelp'] },
   forge: { r: 8, back: 6.5, mobs: ['ironguard', 'firebinder'] },

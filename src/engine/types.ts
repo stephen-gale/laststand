@@ -83,7 +83,7 @@ export interface Pet {
 export type Phase = 'fight' | 'dead'; // (a run goes on, quest after quest, until you fall or quit)
 
 /** A camp sleeps until you come near, wakes (its enemies rise), and once cleared comes back after a while. */
-export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number }
+export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number; rare?: { slot: number; name: string } } // rare: its rare elite, decided as it (re)appears so the maps can show it (the `slot`th of its enemies)
 
 /** The zones flown to and quests taken lately, most recent first (kept with the character). */
 export interface Recent { zones: Ground[]; quests: QuestId[] }
@@ -108,7 +108,7 @@ export interface State {
   quests: number; // quests handed in this run
   zoneQuests?: QuestId[]; // the quests the givers have given in this zone (since the quests moved here): their follow-ups are fresh ones
   crumb?: ZoneKind | null; // the quests have moved: a breadcrumb, paid on reaching that zone (CHAIN.crumb)
-  seen?: { seed: number; ids: string[] }; // the landmarks discovered in this layout of the zone (DISCOVER): each gives XP once a visit
+  seen?: { seed: number; areas: number[] }; // the places (chunks, `placesOf` in explore.ts) found in this layout of the zone: shown on the map, each gives XP (DISCOVER) once a visit
   recent: Recent; // the zones flown to and quests taken lately (kept with the character): offers lean away from them
   boss: number | null; // the Chieftain's id while he's up (a Chieftain quest's kills are done)
   /** This run's shrines (where they are comes from the zone) and the buff from the last one used. */
@@ -116,7 +116,7 @@ export interface State {
   buff: { kind: ShrineKind; kills: number } | null; // kills left before it wears off
   zapT: number; // Shrine of Storms: seconds to the next lightning strike
   /** Items lying on the ground (walk over one to pick it up), and those picked up this run. */
-  loot: { id: number; pos: Vec; item: Item; reward?: number }[]; found: Item[]; have: Partial<Record<ItemKind, number>>; // have: the best class (bracket) of each kind of your own gear you hold, for drops to fill in (loot.ts, haveOf); reward: a quest's, seconds till it comes to you by itself
+  loot: { id: number; pos: Vec; item: Item; reward?: number; full?: boolean }[]; found: Item[]; have: Partial<Record<ItemKind, number>>; // have: the best class (bracket) of each kind of your own gear you hold, for drops to fill in (loot.ts, haveOf); reward: a quest's, seconds till it comes to you by itself
   player: Player; enemies: Enemy[]; nextId: number;
   place: string | null; // where you are, named as you walk in: an area's kind, 'town', or `forest:N` (a stretch of forest)
 }
@@ -127,8 +127,10 @@ export interface Input {
   ability?: AbilityId | null; // an ability's button pressed this tick
   swap?: boolean; // the style button pressed this tick: on to the next fighting style you have the weapons for
   target?: number | null; // an enemy tapped this tick: it becomes your target and auto attack turns on at it
+  cycle?: 1 | -1; // the next (1, clockwise: to the right on screen) or previous (-1) target button pressed this tick: as a tap on that enemy
   talk?: number | null; // a quest giver spoken to (their index): take their quest, or hand it in
   pick?: number; // handing in: which of the quest's rewards you chose (its index)
+  bagFull?: boolean; // no room in your bag: a quest's reward is dropped at your feet, and items on the ground stay there
   hearth?: boolean; // the Hearthstone used this tick: back to the last flight master flown to, after its cast
   fly?: ZoneKind | null; // a zone picked from the flight master's list (standing by him): off you fly
   tame?: PetFamily | null; // a beast picked at the stable master (the Hunter, in the city): her pet from now on
@@ -137,6 +139,7 @@ export interface Input {
 
 export type GameEvent =
   | { type: 'swing'; step: number; hand: 'main' | 'off'; with: 'auto' | 'heroic' | 'cleave' }
+  | { type: 'bagFull' } // walked onto an item with no room for it in the bag (it stays on the ground)
   | { type: 'shoot' } // the Archer looses an arrow (Auto Shot)
   | { type: 'petBite'; target: number } // the Hunter's pet bites
   | { type: 'petHurt'; damage: number; by: number }
@@ -163,7 +166,7 @@ export type GameEvent =
   | { type: 'ability'; id: AbilityId } // an ability used (Heroic Strike and Cleave: queued)
   | { type: 'autoOn'; target: number } // auto attack started (or turned on someone new)
   | { type: 'thunderclap'; pos: Vec; radius: number }
-  | { type: 'questItem'; id: QuestId; pos: Vec; have: number; need: number } // one of a collect quest's items from a kill
+  | { type: 'questItem'; id: QuestId; pos: Vec; have: number; need: number } // one more for a quest's count from a kill: a collect quest's item, or a slay quest's kill
   | { type: 'questReady'; id: QuestId } // a quest's done: hand it in to its giver
   | { type: 'questDone'; id: QuestId; xp: number; giver: number; where?: ZoneKind } // a quest handed in (its XP, and its reward flies out)
   | { type: 'questAccept'; id: QuestId; giver: number } // a quest taken from a giver
@@ -172,7 +175,8 @@ export type GameEvent =
   | { type: 'questsMoved'; to: ZoneKind; xp: number } // (xp: the breadcrumb's, paid on reaching it)
   | { type: 'crumb'; to: ZoneKind; xp: number } // the breadcrumb paid: you've reached the zone the quests moved to
   | { type: 'rare'; id: number; name: string } // a rare elite among a camp waking
-  | { type: 'discover'; name: string; xp: number; pos: Vec } // a landmark found (once a visit): its name and XP // the quest zone's three handed in: three new quests in another zone (ask the flight master)
+  | { type: 'discover'; name: string; xp: number; pos: Vec } // a place found (once a visit): its name and XP
+  | { type: 'explored'; zone: ZoneKind } // every place in the zone found this visit
   | { type: 'flew'; to: ZoneKind; name: string } // flown (or hearthed) to another zone: the view lays it out afresh
   | { type: 'awaken'; id: number } // a skeleton lying on the crypt floor starts to get up
   | { type: 'noRage'; id: AbilityId } // an ability pressed without enough rage (or nothing in reach)
