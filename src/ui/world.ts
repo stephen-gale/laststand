@@ -54,6 +54,9 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   t_hall_dark: { file: 'hw_crypt', mul: [0.42, 0.34, 0.55] }, // (the city's Shadowed Hall, where the Warlock trains: the crypt, small and violet-dark, in a corner)
   gy_lamp: { file: 'hw_post_lantern', mul: [0.7, 1.15, 0.95] }, // (the graveyard's lamps: a ghostly green, not the haunted woods' violet)
   sv_pebble: { file: 'f_rock_2_b', mul: SANDSTONE },
+  // The Barrens: the KayKit rocks in a dusty tan.
+  ...Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map(k => [`bn_rock_${k}`, { file: `rock_${k}`, mul: [1.25, 1.02, 0.7] as [number, number, number] }])),
+  bn_pebble: { file: 'f_rock_2_b', mul: [1.25, 1.02, 0.7] },
   sv_wolf_den: { file: 'lm_wolf_den', mul: SANDSTONE }, // (the red canyons' wolf den, in their stone)
   ...Object.fromEntries([2, 3, 4].map(k => [`sv_cliff_${k}`, { file: `sv_cliff_${k}`, mul: [1.3, 0.72, 0.5] as [number, number, number] }])), // (the Pirate Kit's sea cliffs, simplified: scripts/canyon-cliffs.mjs; red)
   sv_acacia: { file: 'un_oak_2', colour: { Green: [0.24, 0.2, 0.04], Wood: [0.2, 0.12, 0.08] }, squash: [1.35, 0.6, 1.35] },
@@ -248,7 +251,7 @@ export class WorldView {
       // (Each area's rock, then its open ground: the swamp brown mud, the peaks dark ash, the haunted woods dead leaf
       // litter, the plains bright grass, the jungle a mossy floor.)
       const FLOOR: Record<string, [string, string]> = { forest: ['#26331a', '#5c7a34'], cave: ['#1e1610', '#6e5a46'], swamp: ['#141c10', '#4c4630'], desert: ['#7a5630', '#c49a5c'], snow: ['#8c98a6', '#e2e8f0'],
-        crypt: ['#141a16', '#4a5846'], peaks: ['#1a1210', '#4a3e3a'], haunted: ['#1c1a20', '#4e4436'], plains: ['#4a5e2c', '#7e9a48'], jungle: ['#16240f', '#46562c'], cove: ['#a8905c', '#dcc896'], canyons: ['#7a3a22', '#b07a48'], moonwood: ['#1e2a2c', '#3a5a52'] };
+        crypt: ['#141a16', '#4a5846'], peaks: ['#1a1210', '#4a3e3a'], haunted: ['#1c1a20', '#4e4436'], plains: ['#4a5e2c', '#7e9a48'], jungle: ['#16240f', '#46562c'], cove: ['#a8905c', '#dcc896'], canyons: ['#7a3a22', '#b07a48'], moonwood: ['#1e2a2c', '#3a5a52'], barrens: ['#6e5a2a', '#b49a58'] };
       s.fillStyle = FLOOR[dg.kind][0]; s.fillRect(0, 0, small.width, small.height);
       // (The zone's second country, `Cave.alt`, in its own colours: the plains' highlands a darker moorland green, the
       // canyons' Desolace grey dust.)
@@ -261,7 +264,7 @@ export class WorldView {
         for (const k of dg.open) { s.fillStyle = alt && dg.alt!.has(k) ? alt[1] : FLOOR[dg.kind][1]; dot(k, 1.1); }
         for (const k of dg.open) { s.fillStyle = alt && dg.alt!.has(k) ? alt[1] : FLOOR[dg.kind][1]; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }
         // (Roads: the zone's ground trodden paler, or darker where it's soft.)
-        const ROAD: Record<string, string> = { forest: '#8a7450', cave: '#8a735a', swamp: '#6e6040', desert: '#dfbe84', snow: '#b8c0c8', peaks: '#655650', haunted: '#6e5e46', plains: '#a89462', jungle: '#6e6440', cove: '#ecdcac', canyons: '#d2a26c', moonwood: '#4f6a5e' };
+        const ROAD: Record<string, string> = { forest: '#8a7450', cave: '#8a735a', swamp: '#6e6040', desert: '#dfbe84', snow: '#b8c0c8', peaks: '#655650', haunted: '#6e5e46', plains: '#a89462', jungle: '#6e6440', cove: '#ecdcac', canyons: '#d2a26c', barrens: '#d8c48a', moonwood: '#4f6a5e' };
         const ALT_ROAD: Record<string, string> = { plains: '#7e7c5a', canyons: '#a8a294' };
         for (const k of dg.road ?? []) { s.fillStyle = alt && dg.alt!.has(k) ? ALT_ROAD[dg.kind] : ROAD[dg.kind] ?? '#a08a66'; dot(k, 0.85); }
         for (const k of dg.chasm ?? []) { s.fillStyle = '#2e140c'; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }

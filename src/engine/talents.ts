@@ -479,7 +479,7 @@ export const QUESTS: QuestDef[] = [
   { id: 'chiefRaptors', kind: 'slay', name: 'Clever Girls', item: 'Velociraptor slain', items: 'Velociraptors slain', need: 12, chance: 1, from: ['velociraptor'], xp: 200 },
   { id: 'bossPeaks', kind: 'boss', name: 'The Ember Wyrm', item: 'Ember Wyrm', items: 'The Ember Wyrm', need: 1, chance: 1, from: ['wyrm'], xp: 320, ground: 'peaks' },
   { id: 'bossHaunted', kind: 'boss', name: 'The Hollow Hag', item: 'Hollow Hag', items: 'The Hollow Hag', need: 1, chance: 1, from: ['hag'], xp: 320, ground: 'haunted', off: true },
-  { id: 'bossPlains', kind: 'boss', name: 'Old Thunderhoof', item: 'Thunderhoof', items: 'Old Thunderhoof', need: 1, chance: 1, from: ['thunderhoof'], xp: 320, ground: 'plains', off: true },
+  { id: 'bossPlains', kind: 'boss', name: 'Old Thunderhoof', item: 'Thunderhoof', items: 'Old Thunderhoof', need: 1, chance: 1, from: ['thunderhoof'], xp: 320, ground: 'barrens', off: true },
   { id: 'bossJungle', kind: 'boss', name: 'The Witch Doctor', item: 'Witch Doctor', items: 'The Witch Doctor', need: 1, chance: 1, from: ['witchdoctor'], xp: 320, ground: 'jungle', off: true },
   { id: 'chiefHobs', kind: 'slay', name: 'Break the Warband', item: 'Goblin Bruiser slain', items: 'Goblin Bruisers slain', need: 6, chance: 1, from: ['hobgoblin'], xp: 200 },
   // The red canyons' (its harpies' Harpy Plumes is above).

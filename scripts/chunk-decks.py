@@ -246,7 +246,6 @@ deck('desert', [
     ('banditcamp', 'piece', 'Bandit Bluff', 'the camp against a bluff', side, S, None, {'mark': 'banditcamp'}),
     ('trollaltar', 'piece', 'The Troll Altar', 'the altar in a ring of stones', ring, S, None, {'mark': 'trollaltar'}),
     ('ruins', 'piece', 'The Sand Ruins', 'ruins in the lee of a crescent of rock', hollow, S, None, {'mark': 'ruins'}),
-    ('oasis', 'piece', 'The Oasis', 'the oasis in the open, rocks at the corners', open_piece, S, None, {'mark': 'oasis'}),
     ('hive', 'piece', 'The Hive Mound', 'the hive along a broken ridge', ridge, S, None, {'mark': 'hive'}),
     ('twilightcamp', 'piece', 'The Twilight Camp', 'the cult camp in a ring of stones', ring, S, None, {'mark': 'twilightcamp'}),
     ('dunes', 'link', 'The Dune Sea', 'wide sand, a few rocks', flats, S, None),
@@ -290,25 +289,41 @@ deck('haunted', [
     ('hollowroad', 'link', 'The Hollow Road', 'two long woods, offset', broken, H, None),
 ])
 
-# ---------------- the wild plains ----------------
+# ---------------- the starting zone (code name plains: Elwynn and Westfall) ----------------
 G = '#'
 deck('plains', [
     ('settle', 'settle', 'The Crossroads', 'the landing on open grass, copses round it', settle, G, None),
     ('lair', 'lair', 'The Barrow Hill', 'a horseshoe of rock and trees round the boss', lair, G, None),
     ('farmstead', 'piece', 'The Farmstead', 'the farmstead out on open ground (its fields round it)', open_piece, G, None, {'mark': 'farmstead'}),
-    ('centaurcamp', 'piece', 'The Centaur Camp', 'the camp in a ring of copses', ring, G, None, {'mark': 'centaurcamp'}),
-    ('beastbones', 'piece', 'The Great Bones', 'the bones beside a long ridge', ridge, G, None, {'mark': 'beastbones'}),
-    ('waterhole', 'piece', 'The Waterhole', 'the waterhole in the lee of a crescent of trees', hollow, G, None, {'mark': 'waterhole'}),
-    ('barrow', 'piece', 'The Barrow', 'the barrow against a rise', side, G, None, {'mark': 'barrow'}),
-    ('caravan', 'piece', 'The Wrecked Caravan', 'the caravan out on the grass', open_piece, G, None, {'mark': 'caravan'}),
+    ('mill', 'piece', 'The Lumber Mill', "the outlaws' mill against the copse it cuts", side, G, None, {'mark': 'mill'}),
+    ('minehead', 'piece', 'The Mine Head', "the kobolds' mine in the lee of a crescent of rock", hollow, G, None, {'mark': 'minehead'}),
     ('highkeep', 'piece', 'The Highland Keep', 'the keep against a crag in the highlands', side, G, None, {'mark': 'highkeep', 'alt': True}),
     ('stonecircle', 'piece', 'The Stone Circle', 'the circle on a highland moor', ring, G, None, {'mark': 'stonecircle', 'alt': True}),
     ('trollterrace', 'piece', 'The Troll Terraces', 'the terraces in the lee of a highland crescent', hollow, G, None, {'mark': 'trollterrace', 'alt': True}),
     ('grass', 'link', 'The Long Grass', 'open grass, a few copses', flats, G, None),
     ('copses', 'link', 'Copse Country', 'copses scattered over the grass', scatter, G, None),
     ('woods', 'link', 'Twin Woods', 'two woods', twin, G, None),
+    ('wood', 'link', 'The Old Wood', 'one big wood, a meadow below', big, G, None),
     ('moor', 'link', 'The High Moor', 'a highland moor, crags at its edges', broken, G, None, {'alt': True}),
     ('fells', 'link', 'The Fells', 'highland fells, one big crag', big, G, None, {'alt': True}),
+])
+
+# ---------------- the Barrens (savanna) ----------------
+V = '#'
+deck('barrens', [
+    ('settle', 'settle', 'The Crossroads', 'the landing on the open savanna, acacias round it', settle, V, None),
+    ('lair', 'lair', 'Thunder Ridge', 'a horseshoe of bluffs round the boss', lair, V, None),
+    ('oasis', 'piece', 'The Oasis', "the centaurs' oasis in a ring of acacias", ring, V, None, {'mark': 'oasis'}),
+    ('centaurcamp', 'piece', 'The Centaur Camp', 'the camp out on the grass', open_piece, V, None, {'mark': 'centaurcamp'}),
+    ('beastbones', 'piece', 'The Great Bones', 'the bones beside a long ridge', ridge, V, None, {'mark': 'beastbones'}),
+    ('waterhole', 'piece', 'The Waterhole', 'the waterhole in the lee of a crescent of bluffs', hollow, V, None, {'mark': 'waterhole'}),
+    ('caravan', 'piece', 'The Wrecked Caravan', 'the caravan out on the grass', open_piece, V, None, {'mark': 'caravan'}),
+    ('barrow', 'piece', 'The Barrow', 'the barrow against a rise', side, V, None, {'mark': 'barrow'}),
+    ('brambleden', 'piece', 'The Bramble Den', "the quillbacks' den against a bluff", side, V, None, {'mark': 'brambleden'}),
+    ('raptornest', 'piece', 'The Raptor Nest', 'the nest in a ring of rocks', ring, V, None, {'mark': 'raptornest'}),
+    ('flats', 'link', 'The Long Flats', 'open savanna, a few acacias', flats, V, None),
+    ('scrub', 'link', 'Thornscrub', 'acacias and scrub scattered over the grass', scatter, V, None),
+    ('bluffs', 'link', 'The Bluffs', 'two low bluffs, offset', broken, V, None),
 ])
 
 # ---------------- Moonwood ----------------
@@ -380,8 +395,7 @@ DENSE.add('forest')
 deck('forest', [
     ('settle', 'settle', 'The Woodgate', 'the landing in a glade, the woods round it', settle, '#', None),
     ('lair', 'lair', 'The Old Ruins', 'the ruins in a great glade ringed by deep wood', ruins_lair, '#', None),
-    ('mill', 'piece', 'The Lumber Mill', 'the mill against the wood it cuts', side, '#', None, {'mark': 'mill'}),
-    ('tower', 'piece', 'The Old Tower', 'the tower in the lee of a crescent of wood', hollow, '#', None, {'mark': 'tower'}),
+        ('tower', 'piece', 'The Old Tower', 'the tower in the lee of a crescent of wood', hollow, '#', None, {'mark': 'tower'}),
     ('farm', 'piece', 'The Farmstead', 'the farmstead out in a wide clearing', open_piece, '#', None, {'mark': 'farm'}),
     ('stones', 'piece', 'The Standing Stones', 'the stones in a ring of trees', ring, '#', None, {'mark': 'stones'}),
     ('twin', 'link', 'Twin Woods', 'two great woods, a glade between', twin, '#', None),
@@ -392,7 +406,7 @@ deck('forest', [
     ('round', 'link', 'The Round Glade', 'a ring of wood round a glade', ring_link, '#', None, {'max': 2}),
 ])
 
-TITLE = {'forest': 'Gloomwood', 'cave': 'the cave', 'swamp': 'the swamp', 'snow': 'the snowfields', 'jungle': 'the jungle', 'desert': 'the desert', 'peaks': 'the dragon peaks', 'haunted': 'the haunted woods', 'plains': 'the wild plains', 'moonwood': 'Moonwood', 'cove': 'the pirate cove'}
+TITLE = {'forest': 'Gloomwood', 'cave': 'the cave', 'swamp': 'the swamp', 'snow': 'the snowfields', 'jungle': 'the jungle', 'desert': 'the desert', 'peaks': 'the dragon peaks', 'haunted': 'the haunted woods', 'plains': 'the starting zone', 'barrens': 'the Barrens', 'moonwood': 'Moonwood', 'cove': 'the pirate cove'}
 for z, ds in DECKS.items():
     var = z.upper() + '_CHUNKS'
     L = [f"// {TITLE[z][0].upper() + TITLE[z][1:]}'s chunks (docs/zone-chunks.md): open country, each map 22 x 22 cells (4 m each), north at the top;",

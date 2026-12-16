@@ -351,6 +351,14 @@ const COVER: Partial<Record<string, Cover>> = {
     weights: { dry: 2, stones: 1.4, twigs: 0.6 },
     perCell: 4,
   },
+  // The Barrens: the savanna, tall straw-gold grass in drifts, dry tufts, thorn scrub, tan stones, the odd dull flower.
+  barrens: {
+    pieces: { grass: v => grass(v, 12, 0.6, '#6a5a24', '#e0c870', 0.26), tall: v => grass(v + 9, 15, 0.85, '#6a5420', '#ecd488', 0.3),
+      tuft: v => grass(v + 4, 8, 0.32, '#5a4a20', '#c8a858', 0.18), shrub: v => twigs(v, 8, 0.34, '#4a3420', '#8a6a44', true),
+      stones: v => pebbles(v, 3, 0.1, '#7a6a48', '#c8b488'), weed: v => flowers(v, 3, 0.26, '#e8b040', '#a06018', '#6a5a24') },
+    weights: { grass: 4, tall: 3, tuft: 1.4, shrub: 0.6, stones: 0.6, weed: 0.3 },
+    perCell: 9, cluster: ['tall', 'weed'],
+  },
   // The red canyons: the rugged one (minimal foliage): golden dry grass, thorny scrub, red stones.
   canyons: {
     pieces: { dry: v => grass(v, 12, 0.5, '#6a4418', '#e8c060', 0.24), shrub: v => twigs(v, 9, 0.36, '#4a2a1c', '#8a5a3a', true),

@@ -75,7 +75,7 @@ function zoneQuests(s: State, k: ZoneKind) {
 
 /** The quests move: a zone picked (at random, leaning hard away from those flown to lately, FRESH, and never the one
  *  they were just in), and three quests from its settlement's three givers (`freshQuest`). A new character, never flown
- *  anywhere yet, starts in Gloomwood, near at hand. */
+ *  anywhere yet, starts in the starting zone (code name plains: Elwynn and Westfall's, Steve 2026-12-15). */
 function newQuests(s: State, first = false) {
   const can = (k: ZoneKind) => zoneQuests(s, k).filter(q => !first || q.kind !== 'boss');
   const was = first ? null : s.questZone;
@@ -83,7 +83,7 @@ function newQuests(s: State, first = false) {
   if (!zones.length) zones = ZONES.filter(k => k !== was && can(k).length);
   const zw = (k: ZoneKind) => freshness(s.recent.zones.indexOf(k as Recent['zones'][number]), FRESH.zoneFloor);
   let r: number; [r, s.seed] = rand(s.seed);
-  const to = first && !s.recent.zones.length ? 'forest' : zones[pickWeighted(zones.map(zw), r)] ?? 'forest';
+  const to = first && !s.recent.zones.length ? 'plains' : zones[pickWeighted(zones.map(zw), r)] ?? 'forest';
   s.questZone = to; s.zoneQuests = []; s.givers = [];
   for (let k = 0; k < GIVER_SPOTS; k++) {
     const quest = freshQuest(s, to);
@@ -256,7 +256,7 @@ function updateCave(s: State, ev: GameEvent[]) {
   const wasForest = s.place?.startsWith('forest:');
   s.place = here;
   if (forest && wasForest) return; // (every stretch of forest goes by the zone's one name: nothing new to show)
-  const name = forest ? z.woods[woodAt(z, p)].name : here === 'town' ? z.town!.name : z.dungeons.find(g => g.kind === here)!.name;
+  const name = forest ? (z.woods[woodAt(z, p)]?.name ?? z.name) : here === 'town' ? z.town!.name : z.dungeons.find(g => g.kind === here)!.name;
   ev.push({ type: 'cave', enter: !forest && here !== 'town', at: { ...s.player.pos }, name, label: here === 'town' ? (z.kind === 'town' ? BIOME_LABEL.town : BIOME_LABEL[z.kind]) : '' });
 }
 /** Drop an item on the ground near `at`: a green, or (the Chieftain's, sometimes) a blue. */

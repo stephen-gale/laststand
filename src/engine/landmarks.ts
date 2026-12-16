@@ -20,11 +20,11 @@ export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: nu
 /** Each zone's landmarks, in the order they're placed (each once). Every wild zone has at least three (Steve's rule, for
  *  new zones too: landmarks.test.ts). */
 export const ZONE_MARKS: Partial<Record<DungeonKind, MarkKind[]>> = {
-  forest: ['mill', 'tower', 'farm', 'stones'],
+  forest: ['tower', 'farm', 'stones'], // (its lumber mill went to the starting zone with the Redmask outlaws, 2026-12-15)
   peaks: ['dragon', 'forge', 'emberaltar', 'dwarfgate', 'eggclutch'], cove: ['wreck', 'nagashrine', 'lookout', 'jetty', 'treasure'], haunted: ['chapel', 'plaguecamp', 'witchhut', 'graveyard', 'bonepit', 'ritual', 'wraithstones', 'barn'], // (the graveyard's, with its dead, since the crypt was folded in: Steve, 2026-12-14)
-  moonwood: ['moonwell', 'furbolgden', 'webnest', 'sentineltower', 'felcircle'], plains: ['farmstead', 'centaurcamp', 'beastbones', 'waterhole', 'barrow', 'caravan', 'highkeep', 'stonecircle', 'trollterrace'], cave: ['minehead', 'shrooms', 'spidernest', 'crystals', 'koboldcamp'],
+  moonwood: ['moonwell', 'furbolgden', 'webnest', 'sentineltower', 'felcircle'], plains: ['farmstead', 'mill', 'minehead', 'highkeep', 'stonecircle', 'trollterrace'], barrens: ['oasis', 'centaurcamp', 'beastbones', 'waterhole', 'caravan', 'barrow', 'brambleden', 'raptornest'], cave: ['minehead', 'shrooms', 'spidernest', 'crystals', 'koboldcamp'],
   crypt: ['mausoleum', 'bonepit', 'ritual'], swamp: ['sunken', 'wasphive', 'stilthut', 'mangrove', 'oozepit'], snow: ['gnomewreck', 'longhouse', 'yeticave', 'gnomedrill', 'icespire'],
-  jungle: ['ziggurat', 'dinonest', 'junglehut', 'idolhead', 'tarpit'], desert: ['statue', 'banditcamp', 'trollaltar', 'ruins', 'oasis', 'hive', 'twilightcamp'], canyons: ['roost', 'greattotem', 'brambleden', 'wolfden', 'raptornest', 'kodograve'],
+  jungle: ['ziggurat', 'dinonest', 'junglehut', 'idolhead', 'tarpit'], desert: ['statue', 'banditcamp', 'trollaltar', 'ruins', 'hive', 'twilightcamp'], canyons: ['roost', 'greattotem', 'wolfden', 'kodograve'],
 };
 /** Each landmark's name, as it comes up when you find it (discovery XP, DISCOVER in tuning.ts). */
 export const MARK_NAMES: Record<MarkKind, string> = {
@@ -70,8 +70,8 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   witchhut: { r: 7, back: 5.5, mobs: ['witch'] },
   furbolgden: { r: 8, back: 6.5, mobs: ['furbolg', 'furbolgshaman'] },
   webnest: { r: 7, back: 5.5, mobs: ['spiderlurker'] },
-  beastbones: { r: 9, back: 6.5, mobs: ['bull', 'strider'] },
-  waterhole: { r: 9, back: 6.5, mobs: ['bull', 'strider'] },
+  beastbones: { r: 9, back: 6.5, mobs: ['kodo', 'thunderlizard', 'strider'] },
+  waterhole: { r: 9, back: 6.5, mobs: ['strider', 'kodo', 'lion', 'lioness', 'hyena'] },
   wolfden: { r: 8, back: 6.5, mobs: ['wolf', 'canyonwolf'] }, // (the red canyons': in their red stone)
   shrooms: { r: 8, back: 6, mobs: ['mushnub', 'mushbrute'] },
   spidernest: { r: 7, back: 5.5, mobs: ['spider'] },
@@ -107,14 +107,14 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   gnomedrill: { r: 7, back: 5.5, mobs: ['gnome', 'radguard', 'sparkwright'] },
   idolhead: { r: 7, back: 5.5, mobs: ['troll', 'trollaxe', 'trollhexer'] },
   tarpit: { r: 7, back: 5.5, mobs: ['tarbeast', 'trex', 'stegosaurus', 'apatosaurus', 'velociraptor'] },
-  oasis: { r: 7.5, back: 6, mobs: ['prickling', 'thornhulk'] },
+  oasis: { r: 7.5, back: 6, mobs: ['centaur', 'centaurcaster', 'centaurbrute'] }, // (the Barrens' centaur oasis, moved from the desert, 2026-12-15)
   ruins: { r: 9, back: 6.5, mobs: ['sandtroll', 'sandtrollhexer'] },
   raptornest: { r: 7.5, back: 6, mobs: ['raptor'] },
   hive: { r: 9, back: 7, mobs: ['silithid', 'silithidwasp', 'silithidreaver'] }, // (Silithus's hive: the Sandhive's silithids keep it)
   twilightcamp: { r: 8, back: 5, mobs: ['bandit'] },
-  highkeep: { r: 10, back: 7.5, mobs: ['centaur', 'centaurcaster', 'centaurbrute'], alt: true }, // (the plains' highlands)
-  stonecircle: { r: 8, back: 6, mobs: ['gryphon', 'silvermane', 'centaurcaster'], alt: true }, // (the gryphons' and the silvermanes' standing stones)
-  trollterrace: { r: 9, back: 7, mobs: ['centaur', 'centaurbrute'], alt: true },
+  highkeep: { r: 10, back: 7.5, mobs: ['gnoll', 'gnollmystic', 'gnollbrute', 'woodbandit'], alt: true }, // (the plains' highlands)
+  stonecircle: { r: 8, back: 6, mobs: ['gryphon', 'silvermane'], alt: true }, // (the gryphons' and the silvermanes' standing stones)
+  trollterrace: { r: 9, back: 7, mobs: ['owlbeast', 'silvermane', 'gryphon'], alt: true },
   farmstead: { r: 9, back: 7, mobs: ['harvestgolem', 'harvestwatcher'] }, // (Westfall's: the harvest golems' farm, Steve 2026-12-15)
   kodograve: { r: 9, back: 7, mobs: ['kodo', 'raptor', 'canyonwolf'], alt: true }, // (the canyons' Desolace)
 };
@@ -477,7 +477,7 @@ export function markProps(m: Mark, r: () => number): Prop[] {
       ring(4, 4.5, m.r - 0.5, [['lm_cog', 0.8], ['rb_iron', 0.9 * 1.4], ['mk_crate', MK]], 0.4, 1.0); break;
     case 'idolhead': model('lm_idol_head', [[0, 0, 2.3]]); ring(4, 4.5, m.r - 0.5, [['sw_palm_3', 2.2], ['sw_bush_4', 1.6], ['lm_tiki', 0.8]], 0.4, 1.0); break;
     case 'tarpit': model('lm_tar_pit', [[0, 0, 2.6]]); ring(3, 5, m.r - 0.5, [['sw_bush_4', 1.6], ['hw_bone_a', HW]], 0, 1.0); break;
-    case 'oasis': model('lm_oasis', [[0, 0, 3.0], [-0.4, -4.4, 0.3], [-3.8, 2.2, 0.3], [-0.5, 4.4, 0.3]]); ring(3, 5.5, m.r - 0.5, [['ds_grass_3', 2.4], ['ds_cactus_2', 2.2]], 0.3, 1.0); break;
+    case 'oasis': model('lm_oasis', [[0, 0, 3.0], [-0.4, -4.4, 0.3], [-3.8, 2.2, 0.3], [-0.5, 4.4, 0.3]]); ring(3, 5.5, m.r - 0.5, [['sv_grass_b', 2.4], ['sv_acacia', 1.6], ['sv_bush', 1.2]], 0.3, 1.0); break;
     case 'ruins':
       model('lm_desert_ruins', [[-1.6, 0, 0.7], [1.6, 0, 0.7], [-4.4, -2.4, 0.6], [4.2, -2.6, 0.6], [-4.6, -5.0, 0.6], [4.4, -5.2, 0.6]]);
       ring(3, 6, m.r - 0.5, [['ds_cactus_4', 2], ['hw_skull', HW]], 0.3, 1.2); break;

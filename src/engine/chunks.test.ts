@@ -5,7 +5,7 @@ import { CELL, standable, zone, zoneSeed, type ZoneKind } from './world';
 // every camp, however the chunks fell.
 describe('hand-built chunks', () => {
   it('every chunked zone\'s lair and camps can be walked to from the settlement', () => {
-    for (const kind of ['forest', 'cave', 'swamp', 'snow', 'jungle', 'desert', 'peaks', 'haunted', 'plains', 'moonwood', 'cove', 'canyons'] as ZoneKind[]) for (let seed = 1; seed <= 4; seed++) {
+    for (const kind of ['forest', 'cave', 'swamp', 'snow', 'jungle', 'desert', 'peaks', 'haunted', 'plains', 'moonwood', 'cove', 'canyons', 'barrens'] as ZoneKind[]) for (let seed = 1; seed <= 4; seed++) {
       const z = zone(zoneSeed(seed * 53, kind)), key = (x: number, zz: number) => `${Math.floor(x / CELL)},${Math.floor(zz / CELL)}`;
       const ok = (cx: number, cz: number) => standable(z, { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL });
       const start = key(z.start.x, z.start.z), seen = new Set([start]), todo = [start];
