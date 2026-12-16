@@ -83,7 +83,7 @@ export interface Pet {
 export type Phase = 'fight' | 'dead'; // (a run goes on, quest after quest, until you fall or quit)
 
 /** A camp sleeps until you come near, wakes (its enemies rise), and once cleared comes back after a while. */
-export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number }
+export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number; rare?: { slot: number; name: string } } // rare: its rare elite, decided as it (re)appears so the maps can show it (the `slot`th of its enemies)
 
 /** The zones flown to and quests taken lately, most recent first (kept with the character). */
 export interface Recent { zones: Ground[]; quests: QuestId[] }
