@@ -259,6 +259,52 @@ ALIAS = {
 }
 
 
+# Ambience (2026-12-16): one bed per kind of ground, looped under the music (amb_<ground>.ogg, audio.ts setAmbience),
+# and loops for things you walk up to (amb_fire.ogg: a camp's fire). Each is BED seconds cut from its sources'
+# middles (layers mixed at their gains), its end cross-faded into its start so it loops without a seam, levelled to
+# BED_RMS. Their one-shots (abbey bells, thunder) are cues in the sprite (a_*).
+BED, XF, BED_RMS = 30.0, 3.0, -22
+B = lambda frag, at, gain=0.0: S(frag, at=at, len=BED + XF, gain=gain, tail=-120)
+AMBIENCE = {
+    'town': [B('Amb_Countryside_Day_Flying_Insects_Birds_LP', 10)],
+    'forest': [B('Spring Noon Deciduous Forest Gentle Wind Leaves Rustling', 10)],
+    'moonwood': [B('Spring Night Deciduous Forest Many Tawny Owls', 5), B('20 meadow night ambience, crickets', 20, -6)],
+    'haunted': [B('StormAmbience13_InMotionAudio', 20), B('Evil Spell Ambience', 30, -10)],
+    'cave': [B('cave_trickle_002', 0), B('Ocean_Cave_Resonant_Hole', 20, -10)],
+    'swamp': [B('organic_insect_ambience_001', 0), B('WATRMvmt_Soft Movement 01', 0, -8), B('AMBTrop_Loop Ambience Jungle Night', 5, -10)],
+    'jungle': [B('AMBTrop_Loop Ambience Jungle Night', 5), B('Cicadas, Crickets, Insects, Birds', 30, -6)],
+    'desert': [B('Desert_Atmos_5', 5)],
+    'snow': [B('WINTER Forest windy whistling blizzard', 30)],
+    'peaks': [B('Volcanic_Eruption', 20, -4), B('Wind_Heavy_Fienup_001', 30, -6)],
+    'plains': [B('Wind,Ext,Gust,Grasslands,Rustle', 20), B('Amb_Countryside_Day_Flying_Insects_Birds_LP', 40, -6)],
+    'cove': [B('Beach_Ocean_Waves_Fienup_001', 20)],
+    'canyons': [B('Wind,Ext,Whoosh,Whistle,Howl,Ringing', 20), B('Desert_Atmos_5', 20, -6)],
+    'fire': [B('24 Campfire, Dropping Fresh Pine Branches', 30)],
+}
+CUES['a_bells'] = [S('04 Church Bells, Near Distance', at=2, len=9, tail=-120), S('25 Church Bells, Far Distance', at=10, len=9, tail=-120)]
+CUES['a_thunder'] = [S('THUN_InsJ_Thunder_Distant_01', hit=0.5, len=6, tail=-60), S('ambient thunder clap distant with rain', hit=0.5, len=6, tail=-60)]
+
+
+def bed(layers):
+    """A seamless loop: the mix's last XF seconds faded over its first."""
+    parts = [layer(s[0], **s[1]) for s in layers]
+    y = np.zeros(int((BED + XF) * SR), np.float32)
+    for p in parts: y[:len_(p)] += p[:len_(y)]
+    n, k = int(BED * SR), int(XF * SR)
+    out = y[:n].copy(); fade = np.linspace(0, 1, k, dtype=np.float32)
+    out[:k] = out[:k] * fade + y[n:n + k] * (1 - fade)
+    out *= 10 ** (BED_RMS / 20) / (np.sqrt((out ** 2).mean()) + 1e-9)
+    return np.clip(out, -0.98, 0.98)
+
+
+def beds():
+    for g, layers in AMBIENCE.items():
+        x = bed(layers)
+        subprocess.run(['ffmpeg', '-v', 'quiet', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-ar', '32000', '-c:a', 'libvorbis', '-q:a', '0',
+                        os.path.join(OUT, f'amb_{g}.ogg')], input=x.tobytes(), check=True)
+        print(f'amb_{g}.ogg: {os.path.getsize(os.path.join(OUT, f"amb_{g}.ogg")) // 1024} KB')
+
+
 def main():
     sprite, index, t = [], {}, 0.0
     for cue, tks in CUES.items():
@@ -278,3 +324,4 @@ def main():
 
 
 main()
+beds()

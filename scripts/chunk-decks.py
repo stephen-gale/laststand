@@ -149,8 +149,8 @@ def deck(zone, entries):
         id_, role, name, note, layout, F, extra = e[:7]
         opts = e[7] if len(e) > 7 else {}
         m = layout(F, extra)
-        if zone in DENSE: thicken(m)
-        if zone == 'forest': thicken(m)  # (Gloomwood: the deepest woods)
+        if zone in DENSE and role != 'lair': thicken(m)
+        if zone == 'forest' and role != 'lair': thicken(m)  # (Gloomwood: the deepest woods; never the lair's way in)
         check(f'{zone}.{id_}', m)
         d = {'id': id_, 'name': name, 'role': role, 'note': note, 'map': m.rows()}
         d.update(opts)

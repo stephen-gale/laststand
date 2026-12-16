@@ -371,6 +371,55 @@ export function setMusic(key: Ground | null, ducked = false) {
   startTrack(key, 3);
 }
 
+/** Ambience (scripts/build-sfx.py): a looping bed for each kind of ground under the music (amb_<ground>.ogg, loaded when
+ *  first wanted), a camp's fire crackling louder as you near it, the abbey's bells now and then in the city (louder by
+ *  the church), and thunder rolling over the haunted woods' storm. */
+const AMB_VOLUME = 0.55, FIRE_NEAR = 16;
+const AMB_OF: Partial<Record<Ground, string>> = { crypt: 'haunted' };
+const beds: Record<string, Promise<AudioBuffer | null>> = {};
+const bedOf = (key: string) => beds[key] ??= fetch(`${import.meta.env.BASE_URL}sounds/amb_${key}.ogg`).then(r => r.arrayBuffer()).then(b => ctx!.decodeAudioData(b)).catch(() => null);
+type Loop = { key: string; gain: GainNode; src?: AudioBufferSourceNode; dead?: boolean };
+let ambGain: GainNode | null = null, bed: Loop | null = null, fire: Loop | null = null, nextBells = 0, nextThunder = 0;
+function loop(key: string, into: GainNode, fadeIn: number, level = 1): Loop {
+  const t = ctx!.currentTime, gain = ctx!.createGain(); gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(level, t + fadeIn); gain.connect(into);
+  const l: Loop = { key, gain };
+  void bedOf(key).then(buf => {
+    if (!buf || !ctx || l.dead) return;
+    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(gain);
+    src.start(ctx.currentTime, Math.random() * buf.duration); l.src = src; // (from anywhere in it, so it never sounds the same twice)
+  });
+  return l;
+}
+function stop(l: Loop, fade: number) {
+  l.dead = true;
+  const t = ctx!.currentTime; l.gain.gain.cancelScheduledValues(t); l.gain.gain.setValueAtTime(l.gain.gain.value, t); l.gain.gain.linearRampToValueAtTime(0, t + fade);
+  setTimeout(() => { try { l.src?.stop(); } catch { /* (never started) */ } l.gain.disconnect(); }, fade * 1000 + 200);
+}
+/** Each frame: the ground you're on (null: none, on the home screen), how far the nearest camp fire and church are
+ *  (Infinity: none), and whether it's hushed (paused or fallen). */
+export function setAmbience(ground: Ground | null, near: { fire: number; church: number }, ducked = false) {
+  if (!ctx) return;
+  if (!ambGain) { ambGain = ctx.createGain(); ambGain.gain.value = AMB_VOLUME; ambGain.connect(master); }
+  const t = ctx.currentTime;
+  ambGain.gain.setTargetAtTime(ducked ? AMB_VOLUME * 0.35 : AMB_VOLUME, t, 0.3);
+  const key = ground ? AMB_OF[ground] ?? ground : null;
+  if ((bed?.key ?? null) !== key) { if (bed) stop(bed, 2.5); bed = key ? loop(key, ambGain, 3) : null; }
+  if (!key) { if (fire) { stop(fire, 1); fire = null; } return; }
+  // The fire: started on first coming near one, its level following the nearest.
+  const f = Math.max(0, 1 - near.fire / FIRE_NEAR);
+  if (!fire && f > 0) fire = loop('fire', ambGain, 0.5, 0);
+  if (fire) fire.gain.gain.setTargetAtTime(f * f * 1.4, t, 0.25);
+  if (ducked) return;
+  if (key === 'town') {
+    if (!nextBells) nextBells = t + 20 + Math.random() * 30;
+    else if (t > nextBells) { nextBells = t + 70 + Math.random() * 60; play('a_bells', Math.max(0.18, Math.min(0.8, 1 - near.church / 90)), { vary: 0, wet: 0.2 }); }
+  } else nextBells = 0;
+  if (key === 'haunted') {
+    if (!nextThunder) nextThunder = t + 15 + Math.random() * 20;
+    else if (t > nextThunder) { nextThunder = t + 25 + Math.random() * 40; play('a_thunder', 0.5, { vary: 0.1, wet: 0.2 }); }
+  } else nextThunder = 0;
+}
+
 /** Short buzzes on Android (ignored where unsupported). */
 export function buzz(pattern: number | number[]) {
   try { navigator.vibrate?.(pattern); } catch { /* not supported */ }
