@@ -4,6 +4,7 @@
 import { CELL, CHUNKS, WORLD, openness, type Zone } from '../engine/world';
 import { inTown } from '../engine/town';
 import type { Vec } from '../engine/types';
+import type { Place } from '../engine/explore';
 import { GAME_ICONS } from './gameIcons';
 
 /** Something else worth going to: an unused shrine (its colour), loot lying about (its rarity's colour) or a rare elite (silver). */
@@ -29,6 +30,10 @@ const AREA: Record<string, { open: string; shut: string }> = {
   moonwood: { open: '#4e6a66', shut: '#1c2438' },
   canyons: { open: '#c08a58', shut: '#6e321c' },
 };
+
+/** The full map's fog: every place of the zone (explore.ts) and those not yet found this visit. */
+export interface Fog { all: Place[]; hidden: Place[] }
+const FOG = '#14110cf5';
 
 /** How far the window reaches in a zone with bounds (the city): it's small, so closer in. */
 const SPAN_SMALL = 50;
@@ -150,7 +155,7 @@ export class MiniMap {
   }
 
   /** The whole world, north up, fitted to a canvas (the full map), him the arrow. */
-  drawAll(el: HTMLCanvasElement, p: Vec, facing: number, goals: Goal[] = [], marks: Mark[] = []) {
+  drawAll(el: HTMLCanvasElement, p: Vec, facing: number, goals: Goal[] = [], marks: Mark[] = [], fog?: Fog) {
     const dpr = Math.min(devicePixelRatio, 2), w = Math.round(el.clientWidth * dpr), h = Math.round(el.clientHeight * dpr);
     if (el.width !== w || el.height !== h) { el.width = w; el.height = h; }
     // (Just the zone's bounds: all the grid, or the city's stretch.)
@@ -160,6 +165,23 @@ export class MiniMap {
     g.clearRect(0, 0, w, h);
     g.imageSmoothingEnabled = false;
     g.drawImage(m, sx, sy, sw, sh, ox, oy, sw * k, sh * k);
+    // The places not yet found this visit: under a soft dark fog, as WoW's unexplored map (the marks still show on it).
+    if (fog?.hidden.length) {
+      const f = document.createElement('canvas'); f.width = w; f.height = h;
+      const fg = f.getContext('2d')!, mpx = PX * k; // (screen pixels a metre)
+      fg.fillStyle = FOG; fg.fillRect(ox, oy, sw * k, sh * k);
+      // (Each known place cut out, reaching on out to the map's edge where it lies on the grid's: the rock round the zone with it.)
+      const gx0 = Math.min(...fog.all.map(q => q.x0)), gz0 = Math.min(...fog.all.map(q => q.z0)), gx1 = Math.max(...fog.all.map(q => q.x1)), gz1 = Math.max(...fog.all.map(q => q.z1));
+      fg.globalCompositeOperation = 'destination-out'; fg.fillStyle = '#000';
+      for (const q of fog.all) {
+        if (fog.hidden.includes(q)) continue;
+        const x0 = q.x0 <= gx0 ? b.x0 : q.x0, z0 = q.z0 <= gz0 ? b.z0 : q.z0, x1 = q.x1 >= gx1 ? b.x1 : q.x1, z1 = q.z1 >= gz1 ? b.z1 : q.z1;
+        fg.fillRect(X(x0) - 2 * mpx, Y(z0) - 2 * mpx, (x1 - x0 + 4) * mpx, (z1 - z0 + 4) * mpx);
+      }
+      g.save(); g.beginPath(); g.rect(ox, oy, sw * k, sh * k); g.clip();
+      g.filter = `blur(${Math.max(2, 10 * mpx)}px)`; g.drawImage(f, 0, 0); g.filter = 'none';
+      g.restore();
+    }
     g.strokeStyle = '#b08a4a'; g.lineWidth = 2 * dpr; g.strokeRect(ox, oy, sw * k, sh * k);
     for (const m of marks) mark(g, X(m.x), Y(m.z), 13 * dpr, m);
     for (const o of goals) if (o.glyph) glyphMark(g, X(o.x), Y(o.z), 26 * dpr, o.glyph); else questMark(g, X(o.x), Y(o.z), 18 * dpr);

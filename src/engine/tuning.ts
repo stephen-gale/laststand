@@ -31,7 +31,8 @@ export const CHAIN = { steps: 3, crumb: 0.35, rewards: 3 };
 export const RARE = { chance: 0.05, levels: 1, hp: 3, damage: 1.35, size: 1.2,
   names: ['Gorefang', 'Old Vicejaw', 'Ashmaw', 'Gnarlhide', 'Bloodscar', 'Thornclaw', 'Grimtusk', 'Mournhowl', 'Sludgeback', 'Ironjaw', 'Duskreaver', 'Rotbelly',
     'Scarhide', 'Blackmaw', 'Stonegrip', 'Venomspite', 'Ragehorn', 'Hollowgaze', 'Frostmane', 'Cinderjaw', 'Mirescale', 'Bonegnaw', 'Skullsplitter', 'Nightfang'] };
-export const DISCOVER = { reach: 6, xp: 0.15 };
+/** Exploring (src/engine/explore.ts): each of a wild zone's places (its chunks) found gives this share of a quest's XP, once a visit. */
+export const DISCOVER = { xp: 0.1 };
 
 /** How quest offers lean towards what you haven't done lately: a zone or quest's weight is 1 if it isn't among the
  *  last few (`zones`, `quests` long, most recent first), else 1 − (1 − floor) × regrow^rank, so the last one flown to
