@@ -83,7 +83,7 @@ export interface Pet {
 export type Phase = 'fight' | 'dead'; // (a run goes on, quest after quest, until you fall or quit)
 
 /** A camp sleeps until you come near, wakes (its enemies rise), and once cleared comes back after a while. */
-export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number }
+export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number; rare?: { slot: number; name: string } } // rare: its rare elite, decided as it (re)appears so the maps can show it (the `slot`th of its enemies)
 
 /** The zones flown to and quests taken lately, most recent first (kept with the character). */
 export interface Recent { zones: Ground[]; quests: QuestId[] }
@@ -116,7 +116,7 @@ export interface State {
   buff: { kind: ShrineKind; kills: number } | null; // kills left before it wears off
   zapT: number; // Shrine of Storms: seconds to the next lightning strike
   /** Items lying on the ground (walk over one to pick it up), and those picked up this run. */
-  loot: { id: number; pos: Vec; item: Item; reward?: number }[]; found: Item[]; have: Partial<Record<ItemKind, number>>; // have: the best class (bracket) of each kind of your own gear you hold, for drops to fill in (loot.ts, haveOf); reward: a quest's, seconds till it comes to you by itself
+  loot: { id: number; pos: Vec; item: Item; reward?: number; full?: boolean }[]; found: Item[]; have: Partial<Record<ItemKind, number>>; // have: the best class (bracket) of each kind of your own gear you hold, for drops to fill in (loot.ts, haveOf); reward: a quest's, seconds till it comes to you by itself
   player: Player; enemies: Enemy[]; nextId: number;
   place: string | null; // where you are, named as you walk in: an area's kind, 'town', or `forest:N` (a stretch of forest)
 }
@@ -129,6 +129,7 @@ export interface Input {
   target?: number | null; // an enemy tapped this tick: it becomes your target and auto attack turns on at it
   talk?: number | null; // a quest giver spoken to (their index): take their quest, or hand it in
   pick?: number; // handing in: which of the quest's rewards you chose (its index)
+  bagFull?: boolean; // no room in your bag: a quest's reward is dropped at your feet, and items on the ground stay there
   hearth?: boolean; // the Hearthstone used this tick: back to the last flight master flown to, after its cast
   fly?: ZoneKind | null; // a zone picked from the flight master's list (standing by him): off you fly
   tame?: PetFamily | null; // a beast picked at the stable master (the Hunter, in the city): her pet from now on
@@ -137,6 +138,7 @@ export interface Input {
 
 export type GameEvent =
   | { type: 'swing'; step: number; hand: 'main' | 'off'; with: 'auto' | 'heroic' | 'cleave' }
+  | { type: 'bagFull' } // walked onto an item with no room for it in the bag (it stays on the ground)
   | { type: 'shoot' } // the Archer looses an arrow (Auto Shot)
   | { type: 'petBite'; target: number } // the Hunter's pet bites
   | { type: 'petHurt'; damage: number; by: number }

@@ -5,7 +5,7 @@ import {
   ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   FRESH, QUEST, CHAIN, DISCOVER, RARE, TWIN, HAMMER, MOUNT, PET, PET_FAMILIES, type PetFamily, STEALTH, SPRUNG, ownMove,
 } from './tuning';
-import type { Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, Shot, Recent, State, Vec } from './types';
+import type { CampState, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, Shot, Recent, State, Vec } from './types';
 import { DIFFICULTY, EASY, NORMAL, mobBase, MAX_LEVEL, QUESTS, SHRINE, XP, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
 import { BASE_OF, LOOT, EPIC, isCaster, epicItem, epicsLeft, heldBracket, type Item, type ItemKind, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
 import { along, route } from './nav';
@@ -47,7 +47,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   const level = Math.max(1, Math.min(MAX_LEVEL, build.level)), z = zone(worldSeed), kit = build.kit ?? kitOf({}, cls), style = build.style && stylesOf(kit, level).includes(build.style) ? build.style : 'shield', gear = gearFxOf(kit, style);
   const difficulty = DIFFICULTY[build.difficulty ?? NORMAL] ? build.difficulty ?? NORMAL : NORMAL, talents = validTalents(build.talents, level, cls);
   const s: State = { tick: 0, seed, worldSeed, townSeed: runSeed(worldSeed), shots: [], phase: 'fight', player: { ...newPlayer(z.start), facing: landFacing(z) }, enemies: [], nextId: 1,
-    camps: z.camps.map(c => ({ id: c.id, status: 'dormant', timer: 0 })),
+    camps: freshCamps(worldSeed, z),
     level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, petFamily: build.pet ?? null, pet: null, loot: [], found: [], have: { ...build.have },
     kills: 0, killsBy: {}, givers: [], questZone: 'forest', hearthSeed: worldSeed, quests: 0, boss: null, recent: { zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests) },
     shrines: z.shrines.map(sh => ({ id: sh.id, kind: sh.kind, used: false })), buff: null, zapT: 0, place: z.kind === 'town' ? 'town' : null };
@@ -161,24 +161,25 @@ export const atQuests = (s: State) => hereKind(s) === s.questZone;
 
 /** Speak to a quest giver (within reach): take the quest they offer, or hand in the one that's done (with the reward
  *  picked: `pick`). */
-function talk(s: State, k: number, ev: GameEvent[], pick = 0) {
+function talk(s: State, k: number, ev: GameEvent[], pick = 0, bagFull = false) {
   const g = s.givers[k], at = g && atQuests(s) && giverAt(s, k);
   if (!g || !at || len(sub(at, s.player.pos)) > HEARTH.talk) return;
   if (g.status === 'offer') { g.status = 'taken'; g.have = 0; remember(s.recent.quests, g.quest, FRESH.quests); ev.push({ type: 'questAccept', id: g.quest, giver: k }); }
-  else if (g.status === 'done') handIn(s, ev, k, pick);
+  else if (g.status === 'done') handIn(s, ev, k, pick, bagFull);
 }
 
-/** A quest handed in: its XP, and the reward you picked (flung from the giver, landing by you and coming to you a
- *  moment later). The giver then offers a follow-up at once (CHAIN), while the zone has fresh quests; once every giver
+/** A quest handed in: its XP, and the reward you picked, straight into your bag (or, the bag full, dropped at your
+ *  feet to pick up once there's room). The giver then offers a follow-up at once (CHAIN), while the zone has fresh quests; once every giver
  *  has none left, the quests move to another zone, with a breadcrumb paid on reaching it. */
-function handIn(s: State, ev: GameEvent[], k: number, pick = 0) {
+function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false) {
   const g = s.givers[k], q = questDef(s, g.quest), xp = questXpOf(s, q.xp);
   s.quests++;
   ev.push({ type: 'questDone', id: q.id, xp, giver: k, where: g.where });
   gainXp(s, xp, s.player.pos, ev, true);
   const reward = g.rewards?.[pick] ?? g.rewards?.[0];
-  if (reward) dropItem(s, giverAt(s, k), ev, 0, true, false, reward);
-  else for (let n = 0; n < LOOT.quest; n++) dropItem(s, giverAt(s, k), ev, LOOT.blueChance, true, s.level < LOOT.starterBelow);
+  const give = (item?: Item) => bagFull ? dropItem(s, s.player.pos, ev, LOOT.blueChance, false, s.level < LOOT.starterBelow, item, true) : take(s, item ?? rollDrop(s, LOOT.blueChance, s.level < LOOT.starterBelow), ev);
+  if (reward) give(reward);
+  else for (let n = 0; n < LOOT.quest; n++) give();
   followUp(s, g);
   if (s.givers.every(g => g.status === 'turned')) {
     newQuests(s); s.crumb = s.questZone;
@@ -260,13 +261,13 @@ function updateCave(s: State, ev: GameEvent[]) {
   ev.push({ type: 'cave', enter: !forest && here !== 'town', at: { ...s.player.pos }, name, label: here === 'town' ? (z.kind === 'town' ? BIOME_LABEL.town : BIOME_LABEL[z.kind]) : '' });
 }
 /** Drop an item on the ground near `at`: a green, or (the Chieftain's, sometimes) a blue. */
-function dropItem(s: State, at: Vec, ev: GameEvent[], blueChance = 0, clear = false, starter = false, given?: Item) {
-  let item: Item, a: number, b: number;
+function dropItem(s: State, at: Vec, ev: GameEvent[], blueChance = 0, clear = false, starter = false, given?: Item, near = false) {
+  let a: number, b: number;
   [b, s.seed] = rand(s.seed);
-  if (given) item = given;
-  else [item, s.seed] = rollItem(s.seed, baseOf(s), s.nextId++, b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', s.have, starter);
+  const item = given ?? rollDrop(s, blueChance, starter, b);
   [a, s.seed] = rand(s.seed);
-  let pos = { x: at.x + Math.sin(a * 6.283) * 2.5, z: at.z + Math.cos(a * 6.283) * 2.5 };
+  // (`near`: by your feet, a quest's reward that wouldn't fit in your bag.)
+  let pos = near ? { x: at.x + Math.sin(a * 6.283) * 1.2, z: at.z + Math.cos(a * 6.283) * 1.2 } : { x: at.x + Math.sin(a * 6.283) * 2.5, z: at.z + Math.cos(a * 6.283) * 2.5 };
   // `clear`: land it out of your reach (on the far side of the mob from you), so it's picked up by walking over it, not
   // the moment it drops.
   const p = s.player.pos;
@@ -280,15 +281,30 @@ function dropItem(s: State, at: Vec, ev: GameEvent[], blueChance = 0, clear = fa
   ev.push({ type: 'drop', id: item.id, from: { x: at.x, z: at.z }, pos: { ...pos }, item });
 }
 
+/** A fresh item for you: a green, or (by `blueChance`) a blue; `b` a roll already made for it. */
+function rollDrop(s: State, blueChance = 0, starter = false, b?: number): Item {
+  let item: Item;
+  if (b === undefined) [b, s.seed] = rand(s.seed);
+  [item, s.seed] = rollItem(s.seed, baseOf(s), s.nextId++, b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', s.have, starter);
+  return item;
+}
+
+/** An item yours: found this run, filling in what you have, and into the bag (the UI's pickup). */
+function take(s: State, item: Item, ev: GameEvent[], id = item.id) {
+  s.found.push(item);
+  if (usable(s.cls ?? 'knight', item)) s.have[item.kind] = Math.max(s.have[item.kind] ?? -1, heldBracket(item));
+  ev.push({ type: 'pickup', id, item });
+}
+
 /** Walk over an item to pick it up. A quest's reward comes to you by itself a moment after it lands, so it's never
  *  left behind. */
-function updateLoot(s: State, ev: GameEvent[], all = false) {
+function updateLoot(s: State, ev: GameEvent[], all = false, bagFull = false) {
   s.loot = s.loot.filter(l => {
     if (l.reward !== undefined) l.reward -= TICK;
-    if (!all && len(sub(l.pos, s.player.pos)) > LOOT.reach && !(l.reward !== undefined && l.reward <= 0)) return true;
-    s.found.push(l.item);
-    if (usable(s.cls ?? 'knight', l.item)) s.have[l.item.kind] = Math.max(s.have[l.item.kind] ?? -1, heldBracket(l.item));
-    ev.push({ type: 'pickup', id: l.id, item: l.item });
+    if (!all && len(sub(l.pos, s.player.pos)) > LOOT.reach && !(l.reward !== undefined && l.reward <= 0)) { l.full = false; return true; }
+    // The bag full: it stays where it lies (told once, as you reach it).
+    if (!all && bagFull) { if (!l.full) ev.push({ type: 'bagFull' }); l.full = true; return true; }
+    take(s, l.item, ev, l.id);
     return false;
   });
 }
@@ -407,7 +423,7 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[], seed?: number) {
   if (to !== 'town') remember(s.recent.zones, to, FRESH.zones);
   s.hearthSeed = s.worldSeed; // (the flight master you've come to: the Hearthstone brings you back here)
   const z = zone(s.worldSeed), p = s.player;
-  s.camps = z.camps.map(c => ({ id: c.id, status: 'dormant', timer: 0 }));
+  s.camps = freshCamps(s.worldSeed, z);
   s.shrines = z.shrines.map(sh => ({ id: sh.id, kind: sh.kind, used: false }));
   s.enemies = []; s.shots = []; s.boss = null; s.trap = null; s.place = null;
   p.pos = { ...z.flight.land }; p.facing = landFacing(z); p.vel = { x: 0, z: 0 }; p.auto = false; p.target = null; p.next = null; p.hearthT = 0; p.action = { kind: 'none' };
@@ -457,7 +473,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   if (s.cls && BASE_OF[s.cls] !== s.cls) for (let k = n0; k < ev.length; k++) { const e = ev[k]; if (e.type === 'ability' || e.type === 'noRage') e.id = ownMove(s.cls, e.id); }
   if (input.tame) tame(s, input.tame, ev);
   updatePet(s, ev);
-  if (input.talk !== undefined && input.talk !== null) talk(s, input.talk, ev, input.pick ?? 0);
+  if (input.talk !== undefined && input.talk !== null) talk(s, input.talk, ev, input.pick ?? 0, input.bagFull);
   if (input.fly) fly(s, input.fly, ev);
   if (input.newTown) newTown(s, ev);
   for (const e of s.enemies) updateEnemy(s, e, ev);
@@ -469,7 +485,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   s.enemies = s.enemies.filter(e => !(e.state === 'dead' && e.t > 4));
   updateCamps(s, ev);
   updateLair(s, ev);
-  if (s.phase === 'fight') { updateShrines(s, ev); updateLoot(s, ev); updateCave(s, ev); updateCrumb(s, ev); updateDiscover(s, ev); }
+  if (s.phase === 'fight') { updateShrines(s, ev); updateLoot(s, ev, false, input.bagFull); updateCave(s, ev); updateCrumb(s, ev); updateDiscover(s, ev); }
   if (p.hp <= 0) { s.phase = 'dead'; ev.push({ type: 'die' }); }
   return { state: s, events: ev };
 }
@@ -1096,7 +1112,10 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     e.hp = 0; e.state = 'dead'; e.t = 0; e.token = false;
     e.knock = { x: e.knock.x * 1.6, z: e.knock.z * 1.6 };
     ev.push({ type: 'kill', id: e.id, pos: { ...e.pos } });
-    if (e.rare) dropItem(s, e.pos, ev, 1, true); // (a rare elite: always a blue)
+    if (e.rare) { // (a rare elite: always a blue; and gone from the maps)
+      dropItem(s, e.pos, ev, 1, true);
+      const c = s.camps.find(o => o.id === e.camp); if (c) delete c.rare;
+    }
     rollEpic(s, e.pos, ev, e.rare ? EPIC.rare : EPIC.kill);
     s.kills++;
     s.killsBy[e.type] = (s.killsBy[e.type] ?? 0) + 1;
@@ -1471,6 +1490,21 @@ function campsOf(z: Zone) {
   if (!m) { m = new Map(z.camps.map(c => [c.id, c])); campIndex.set(z, m); }
   return m;
 }
+/** A camp's rare elite (RARE), if it has one, decided as the camp is laid out or comes back so the maps can show it
+ *  before you're near (Steve): never at a boss's lair, nor a beast that leaves you be. From numbers of its own (the
+ *  world's seed, the camp, `gen`), so the run's own come out as they would. */
+function rareFor(worldSeed: number, def: CampDef, gen: number): CampState['rare'] {
+  const can = def.boss ? [] : def.enemies.map((t, k) => ({ t, k })).filter(({ t }) => !isBoss(t) && !PASSIVE.includes(t));
+  if (!can.length) return undefined;
+  let sd = (Math.imul(worldSeed, 31) ^ Math.imul(def.id + 1, 0x9e3779b1) ^ Math.imul(gen + 1, 0x85ebca6b)) | 0, a: number, b: number, n: number;
+  [, sd] = rand(sd); [a, sd] = rand(sd); [b, sd] = rand(sd); [n, sd] = rand(sd);
+  if (a >= RARE.chance * (def.area !== undefined ? SPREAD.rare : 1)) return undefined;
+  return { slot: can[Math.floor(b * can.length)].k, name: RARE.names[Math.floor(n * RARE.names.length)] };
+}
+/** A zone's camps as you arrive: all asleep, some with a rare elite among them. */
+function freshCamps(worldSeed: number, z: Zone): CampState[] {
+  return z.camps.map(c => { const rare = rareFor(worldSeed, c, 0); return { id: c.id, status: 'dormant' as const, timer: 0, ...(rare ? { rare } : {}) }; });
+}
 function updateCamps(s: State, ev: GameEvent[]) {
   const z = zone(s.worldSeed), p = s.player, defs = campsOf(z), living = new Map<number, Enemy[]>();
   for (const e of s.enemies) if (e.camp && alive(e)) living.set(e.camp, [...(living.get(e.camp) ?? []), e]);
@@ -1479,7 +1513,7 @@ function updateCamps(s: State, ev: GameEvent[]) {
     const dist = Math.hypot(p.pos.x - def.x, p.pos.z - def.z);
     const mine = living.get(c.id) ?? [];
     if (c.status === 'dormant' && dist < CAMP.wake && s.phase === 'fight') {
-      const ground = def.cave ? dungeonAt(z, def)?.kind : undefined, lying = ground === 'crypt' || ground === 'haunted'; // the graveyard's dead lie in the ground till you come close (its spirits and the living drift about)
+      const first = s.nextId, ground = def.cave ? dungeonAt(z, def)?.kind : undefined, lying = ground === 'crypt' || ground === 'haunted'; // the graveyard's dead lie in the ground till you come close (its spirits and the living drift about)
       def.enemies.forEach((type, k) => {
         const a = (k / def.enemies.length) * Math.PI * 2 + 0.4;
         let r: number; [r, s.seed] = rand(s.seed);
@@ -1490,13 +1524,10 @@ function updateCamps(s: State, ev: GameEvent[]) {
           hp, maxHp: hp, state: lying && RISEN.includes(type) ? 'lying' : 'idle', t: 0, cd: 0.5 + r * 0.5, token: false, orbit: r < 0.5 ? -1 : 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
         // (No spawning in: the camp wakes out of sight, so they're simply standing there when you come into view.)
       });
-      // Now and then one of them is a rare elite (RARE): never at a boss's lair, nor a beast that leaves you be.
-      let rr: number; [rr, s.seed] = rand(s.seed);
-      const can = s.enemies.filter(e => e.camp === c.id && !isBoss(e.type) && !PASSIVE.includes(e.type));
-      if (!def.boss && can.length && rr < RARE.chance * (def.area !== undefined ? SPREAD.rare : 1)) {
-        let a: number, n: number; [a, s.seed] = rand(s.seed); [n, s.seed] = rand(s.seed);
-        const e = can[Math.floor(a * can.length)];
-        e.rare = RARE.names[Math.floor(n * RARE.names.length)]; e.level += RARE.levels;
+      // Now and then one of them is a rare elite (RARE), decided already (rareFor) so the maps show it.
+      const e = c.rare ? s.enemies.find(o => o.camp === c.id && o.id === first + c.rare!.slot) : undefined;
+      if (e && c.rare) {
+        e.rare = c.rare.name; e.level += RARE.levels;
         e.hp = e.maxHp = Math.round(ENEMIES[e.type].hp * mobScale(e.level).hp * RARE.hp);
         ev.push({ type: 'rare', id: e.id, name: e.rare });
       }
@@ -1518,7 +1549,11 @@ function updateCamps(s: State, ev: GameEvent[]) {
       }
     } else if (c.status === 'cleared') {
       c.timer -= TICK;
-      if (c.timer <= 0 && dist > CAMP.away) c.status = 'dormant'; // (back once you're out of sight of it)
+      if (c.timer <= 0 && dist > CAMP.away) { // (back once you're out of sight of it, maybe with a rare elite of its own)
+        c.status = 'dormant';
+        const rare = rareFor(s.worldSeed, def, s.tick);
+        if (rare) c.rare = rare; else delete c.rare;
+      }
     }
   }
 }
