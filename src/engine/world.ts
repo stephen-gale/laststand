@@ -24,6 +24,7 @@ import { HAUNTED_CHUNKS } from './chunks/haunted';
 import { PLAINS_CHUNKS } from './chunks/plains';
 import { MOONWOOD_CHUNKS } from './chunks/moonwood';
 import { COVE_CHUNKS } from './chunks/cove';
+import { CRATER_CHUNKS } from './chunks/crater';
 
 /** Which stretch of forest a point is in (its index in zone.woods), by its chunk. */
 export function woodAt(z: Zone, p: Vec): number {
@@ -101,12 +102,12 @@ export interface Zone {
  *  plains and the jungle): each fills a 2 × 2 block of chunks, walled in, with two
  *  mouths on its edges where it meets the forest (`entrance` the one nearer the start). A trail leaves the forest's
  *  paths for each mouth, and a passage carries on from it to the rooms inside, joined by tunnels. */
-export type DungeonKind = 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood';
+export type DungeonKind = 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'crater';
 /** The zones: the forest (Gloomwood, with the town) and each biome, in the order the flight master lists them. */
 export type WildKind = DungeonKind; // (Gloomwood, 'forest', a zone like the rest since 2026-12-16)
 export type ZoneKind = WildKind | 'town';
 /** The zones out in the wild (the town's flight master lists these). */
-const SEED_ORDER: WildKind[] = ['forest', 'plains', 'cave', 'swamp', 'crypt', 'desert', 'haunted', 'jungle', 'snow', 'peaks', 'cove', 'canyons', 'moonwood'];
+const SEED_ORDER: WildKind[] = ['forest', 'plains', 'cave', 'swamp', 'crypt', 'desert', 'haunted', 'jungle', 'snow', 'peaks', 'cove', 'canyons', 'moonwood', 'crater'];
 /** The zones you can fly to. (The crypt, a graveyard last, is folded into the haunted woods (Steve, 2026-12-14): its
  *  dead live there and its graveyard is one of their landmarks. It keeps its place in SEED_ORDER so every other zone's,
  *  and your city's, seed stays put.) */
@@ -145,7 +146,7 @@ export interface Cave {
   chunks?: { origin: { cx: number; cz: number }; placed: { id: string; name: string; i: number; j: number }[] };
 }
 /** The zones laid out from hand-built chunks (Steve, 2026-12-16: every wild zone), and their decks; the crypt (no longer flown to) is still `layCave`'s. */
-const CHUNK_DECKS: Partial<Record<DungeonKind, ChunkDef[]>> = { forest: FOREST_CHUNKS, canyons: CANYON_CHUNKS, cave: CAVE_CHUNKS, swamp: SWAMP_CHUNKS, snow: SNOW_CHUNKS, jungle: JUNGLE_CHUNKS, desert: DESERT_CHUNKS, peaks: PEAKS_CHUNKS, haunted: HAUNTED_CHUNKS, plains: PLAINS_CHUNKS, moonwood: MOONWOOD_CHUNKS, cove: COVE_CHUNKS };
+const CHUNK_DECKS: Partial<Record<DungeonKind, ChunkDef[]>> = { forest: FOREST_CHUNKS, canyons: CANYON_CHUNKS, cave: CAVE_CHUNKS, swamp: SWAMP_CHUNKS, snow: SNOW_CHUNKS, jungle: JUNGLE_CHUNKS, desert: DESERT_CHUNKS, peaks: PEAKS_CHUNKS, haunted: HAUNTED_CHUNKS, plains: PLAINS_CHUNKS, moonwood: MOONWOOD_CHUNKS, cove: COVE_CHUNKS , crater: CRATER_CHUNKS };
 /** A box of scenery cells (inclusive). */
 export interface Box { cx0: number; cx1: number; cz0: number; cz1: number }
 const inBox = (b: Box, p: Vec) => p.x >= b.cx0 * CELL && p.x < (b.cx1 + 1) * CELL && p.z >= b.cz0 * CELL && p.z < (b.cz1 + 1) * CELL;
@@ -185,13 +186,13 @@ const MINE_TIERS: EnemyType[][][] = [
   [['kobold', 'kobold', 'kobold', 'kobold', 'rockcaller', 'rockcaller'], ['spider', 'spider', 'spider', 'spider', 'spider'], ['nightwing', 'bat', 'bat', 'bat', 'bat'], ['nightwing', 'nightwing'], ['spider', 'spider', 'spider', 'spider'], ['rockelemental', 'rockelemental'], ['rockelemental', 'rockelemental', 'rockelemental'], ['kobold', 'kobold', 'kobold', 'kobold', 'kobold', 'rockcaller'], ['kobold', 'kobold', 'kobold', 'rockcaller', 'rockelemental'], ['trogg', 'trogg', 'trogg', 'trogg', 'troggcaster', 'troggcaster'], ['trogg', 'trogg', 'trogg', 'trogg', 'troggcaster', 'troggcaster']],
 ];
 // The swamp (Mirejaw Crocolisks in twos and threes in every tier; Bogscale Adders in twos and threes, a hooded Bogscale Serpent
-// with them, in every tier): frogs in the reeds, wasps over the water, snakes in the mud, Bog Oozes in twos and threes in every tier (Tar Oozes among them from the second on), mirefin shoals, and
+// with them, in every tier): frogs in the reeds, wasps over the water, snakes in the mud, Bog Oozes in twos and threes in every tier (its Tar Oozes moved to the crater, 2026-12-16), mirefin shoals, and
 // murloc shoals (shorerunners with spears, a tideseer or two among the later ones).
 const SWAMP_TIERS: EnemyType[][][] = [
   [['murloc', 'murloc', 'murloc'], ['murloc', 'murloc', 'murloc'], ['murloc', 'murloc', 'murloc', 'murloc'], ['murloc', 'murloc', 'tideseer'], ['murloc', 'murloc', 'murloc'], ['crocolisk', 'crocolisk'], ['crocolisk', 'crocolisk'], ['ooze', 'ooze'], ['ooze', 'ooze'], ['snake', 'snake'], ['serpent', 'snake']],
-  [['murloc', 'murloc', 'murloc', 'murloc'], ['murloc', 'murloc', 'murloc', 'tideseer'], ['murloc', 'murloc', 'murloc', 'murloc'], ['murloc', 'murloc', 'tideseer', 'tideseer'], ['murloc', 'murloc', 'murloc', 'murloc', 'murloc'], ['crocolisk', 'crocolisk', 'crocolisk'], ['crocolisk', 'crocolisk'], ['ooze', 'ooze', 'ooze'], ['ooze', 'ooze', 'tarooze'], ['snake', 'snake', 'snake'], ['serpent', 'snake', 'snake']],
-  [['murloc', 'murloc', 'murloc', 'murloc', 'murloc'], ['murloc', 'murloc', 'murloc', 'murloc', 'tideseer'], ['murloc', 'murloc', 'murloc', 'tideseer', 'tideseer'], ['murloc', 'murloc', 'murloc', 'murloc', 'tideseer'], ['murloc', 'murloc', 'murloc', 'murloc', 'murloc', 'tideseer'], ['crocolisk', 'crocolisk', 'crocolisk'], ['crocolisk', 'crocolisk'], ['crocolisk', 'crocolisk', 'crocolisk'], ['ooze', 'ooze', 'tarooze'], ['tarooze', 'tarooze'], ['ooze', 'ooze', 'ooze'], ['snake', 'snake', 'snake'], ['serpent', 'serpent'], ['serpent', 'snake', 'snake']],
-  [['murloc', 'murloc', 'murloc', 'murloc', 'murloc', 'murloc'], ['murloc', 'murloc', 'murloc', 'murloc', 'tideseer', 'tideseer'], ['murloc', 'murloc', 'murloc', 'murloc', 'murloc', 'tideseer'], ['murloc', 'murloc', 'murloc', 'tideseer', 'tideseer', 'tideseer'], ['murloc', 'murloc', 'murloc', 'murloc', 'murloc', 'murloc', 'tideseer'], ['crocolisk', 'crocolisk', 'crocolisk'], ['crocolisk', 'crocolisk', 'crocolisk'], ['crocolisk', 'crocolisk', 'crocolisk'], ['tarooze', 'tarooze', 'ooze'], ['ooze', 'ooze', 'ooze', 'tarooze'], ['tarooze', 'tarooze', 'tarooze'], ['snake', 'snake', 'snake'], ['serpent', 'serpent', 'snake'], ['serpent', 'snake', 'snake']],
+  [['murloc', 'murloc', 'murloc', 'murloc'], ['murloc', 'murloc', 'murloc', 'tideseer'], ['murloc', 'murloc', 'murloc', 'murloc'], ['murloc', 'murloc', 'tideseer', 'tideseer'], ['murloc', 'murloc', 'murloc', 'murloc', 'murloc'], ['crocolisk', 'crocolisk', 'crocolisk'], ['crocolisk', 'crocolisk'], ['ooze', 'ooze', 'ooze'], ['snake', 'snake', 'snake'], ['serpent', 'snake', 'snake']],
+  [['murloc', 'murloc', 'murloc', 'murloc', 'murloc'], ['murloc', 'murloc', 'murloc', 'murloc', 'tideseer'], ['murloc', 'murloc', 'murloc', 'tideseer', 'tideseer'], ['murloc', 'murloc', 'murloc', 'murloc', 'tideseer'], ['murloc', 'murloc', 'murloc', 'murloc', 'murloc', 'tideseer'], ['crocolisk', 'crocolisk', 'crocolisk'], ['crocolisk', 'crocolisk'], ['crocolisk', 'crocolisk', 'crocolisk'], ['ooze', 'ooze', 'ooze'], ['snake', 'snake', 'snake'], ['serpent', 'serpent'], ['serpent', 'snake', 'snake']],
+  [['murloc', 'murloc', 'murloc', 'murloc', 'murloc', 'murloc'], ['murloc', 'murloc', 'murloc', 'murloc', 'tideseer', 'tideseer'], ['murloc', 'murloc', 'murloc', 'murloc', 'murloc', 'tideseer'], ['murloc', 'murloc', 'murloc', 'tideseer', 'tideseer', 'tideseer'], ['murloc', 'murloc', 'murloc', 'murloc', 'murloc', 'murloc', 'tideseer'], ['crocolisk', 'crocolisk', 'crocolisk'], ['crocolisk', 'crocolisk', 'crocolisk'], ['crocolisk', 'crocolisk', 'crocolisk'], ['snake', 'snake', 'snake'], ['serpent', 'serpent', 'snake'], ['serpent', 'snake', 'snake']],
 ];
 // The crypt: the dead, bare bones and gnawing (skeletons of every kind and ghoul packs; its zombies and spirits are the haunted woods').
 const CRYPT_TIERS: EnemyType[][][] = [
@@ -263,18 +264,27 @@ const PLAINS_TIERS: EnemyType[][][] = [
   [['boar', 'boar', 'boar', 'boar'], ['strider', 'strider', 'strider', 'strider'], ['strider', 'strider'], ['centaur', 'centaur', 'centaur', 'centaurcaster'], ['boar', 'boar', 'boar', 'boar', 'boar'], ['centaur', 'centaur', 'centaurcaster', 'centaurcaster'], ['centaurbrute', 'centaur', 'centaur', 'centaurcaster'], ['boar', 'boar', 'boar', 'boar'], ['gryphon', 'gryphon', 'gryphon'], ['gryphon', 'gryphon'], ['harvestgolem', 'harvestgolem', 'harvestwatcher'], ['harvestwatcher', 'harvestgolem', 'harvestgolem'], ['lion', 'lioness', 'lioness', 'lioness'], ['thunderlizard', 'thunderlizard', 'thunderlizard'], ['owlbeast', 'owlbeast'], ['silvermane', 'silvermane', 'silvermane', 'silvermane'], ['silvermane', 'silvermane', 'silvermane', 'silvermane', 'silvermane'], ['hyena', 'hyena', 'hyena', 'hyena'], ['hyena', 'hyena', 'hyena']],
   [['boar', 'boar', 'boar', 'boar', 'boar'], ['strider', 'strider', 'strider', 'strider', 'strider'], ['strider', 'strider', 'strider'], ['centaurbrute', 'centaur', 'centaur', 'centaur', 'centaurcaster'], ['boar', 'boar', 'boar', 'boar', 'boar'], ['centaurbrute', 'centaurbrute', 'centaur', 'centaurcaster'], ['centaurbrute', 'centaurbrute', 'centaur', 'centaur', 'centaurcaster', 'centaurcaster'], ['boar', 'boar', 'boar', 'boar', 'boar', 'boar'], ['gryphon', 'gryphon', 'gryphon'], ['gryphon', 'gryphon', 'gryphon'], ['harvestwatcher', 'harvestwatcher', 'harvestgolem'], ['harvestgolem', 'harvestgolem', 'harvestgolem', 'harvestwatcher'], ['lion', 'lion', 'lioness', 'lioness'], ['thunderlizard', 'thunderlizard', 'thunderlizard'], ['owlbeast', 'owlbeast', 'owlbeast'], ['silvermane', 'silvermane', 'silvermane', 'silvermane', 'silvermane'], ['silvermane', 'silvermane', 'silvermane', 'silvermane', 'silvermane', 'silvermane'], ['hyena', 'hyena', 'hyena', 'hyena', 'hyena'], ['hyena', 'hyena', 'hyena', 'hyena']],
 ];
-// The jungle: tribesmen's war parties, Vinefang troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses, and its dinosaurs: herds of plant-eaters
-// that leave you be (parasaurolophus, triceratops, stegosaurus, and apatosaurus further in), velociraptor packs, Thornstripe tigers in pairs and threes, and
-// deep in, devilsaurs hunting with them; and Duskclaw Panthers prowling in pairs and threes.
+// The jungle (Stranglethorn): tribesmen's war parties, Vinefang troll war bands (headhunters, axe throwers, witch
+// doctors), shrikebills, armabees and monkrooses, Thornstripe tigers in pairs and threes, and Duskclaw Panthers prowling
+// in pairs and threes. (Its dinosaurs and tar beasts went to the crater, 2026-12-15.)
 // Mosscrest gorillas (2026-12-15, Steve: WoW-style gorillas, as Stranglethorn's): troops of two or three, a Silverback
 // leading the later ones, two Silverbacks together deepest in.
-// Tar beasts (2026-12-15: Blackpitch Lurkers, Un'Goro's tar beasts, parked in the jungle by the Tar Pits until an Un'Goro
-// zone ships): one at first, in ones and twos further in.
 const JUNGLE_TIERS: EnemyType[][][] = [
-  [['pterrordax', 'pterrordax'], ['troll', 'troll', 'trollaxe'], ['velociraptor', 'velociraptor', 'velociraptor'], ['troll', 'troll', 'troll'], ['velociraptor', 'velociraptor'], ['troll', 'trollaxe', 'trollaxe'], ['tiger', 'tiger'], ['panther', 'panther'], ['gorilla', 'gorilla'], ['tarbeast']],
-  [['pterrordax', 'pterrordax', 'pterrordax'], ['troll', 'troll', 'trollaxe', 'trollhexer'], ['velociraptor', 'velociraptor', 'velociraptor', 'velociraptor'], ['troll', 'troll', 'troll', 'trollaxe'], ['velociraptor', 'velociraptor', 'velociraptor'], ['troll', 'troll', 'trollhexer'], ['trollaxe', 'trollaxe', 'trollaxe'], ['tiger', 'tiger'], ['tiger', 'tiger', 'tiger'], ['panther', 'panther'], ['panther', 'panther', 'panther'], ['gorilla', 'gorilla', 'gorilla'], ['silverback', 'gorilla'], ['tarbeast'], ['tarbeast', 'tarbeast']],
-  [['pterrordax', 'pterrordax', 'pterrordax'], ['troll', 'troll', 'trollaxe', 'trollaxe', 'trollhexer'], ['trex', 'velociraptor', 'velociraptor'], ['velociraptor', 'velociraptor', 'velociraptor', 'velociraptor', 'velociraptor'], ['troll', 'troll', 'troll', 'troll', 'trollhexer'], ['velociraptor', 'velociraptor', 'velociraptor', 'velociraptor'], ['trollaxe', 'trollaxe', 'trollaxe', 'trollhexer'], ['tiger', 'tiger', 'tiger'], ['tiger', 'tiger'], ['panther', 'panther', 'panther'], ['silverback', 'gorilla', 'gorilla'], ['gorilla', 'gorilla', 'gorilla'], ['tarbeast', 'tarbeast'], ['tarbeast']],
-  [['pterrordax', 'pterrordax', 'pterrordax', 'pterrordax'], ['troll', 'troll', 'troll', 'trollaxe', 'trollhexer', 'trollhexer'], ['trex', 'velociraptor', 'velociraptor', 'velociraptor'], ['velociraptor', 'velociraptor', 'velociraptor', 'velociraptor', 'velociraptor', 'velociraptor'], ['troll', 'troll', 'troll', 'troll', 'trollaxe', 'trollhexer'], ['trex', 'velociraptor', 'velociraptor'], ['trollaxe', 'trollaxe', 'trollaxe', 'trollhexer', 'trollhexer'], ['tiger', 'tiger', 'tiger'], ['tiger', 'tiger', 'tiger'], ['panther', 'panther', 'panther'], ['panther', 'panther', 'panther', 'panther'], ['silverback', 'gorilla', 'gorilla', 'gorilla'], ['silverback', 'silverback'], ['tarbeast', 'tarbeast'], ['tarbeast', 'tarbeast']],
+  [['troll', 'troll', 'trollaxe'], ['troll', 'troll', 'troll'], ['troll', 'trollaxe', 'trollaxe'], ['tiger', 'tiger'], ['panther', 'panther'], ['gorilla', 'gorilla']],
+  [['troll', 'troll', 'trollaxe', 'trollhexer'], ['troll', 'troll', 'troll', 'trollaxe'], ['troll', 'troll', 'trollhexer'], ['trollaxe', 'trollaxe', 'trollaxe'], ['tiger', 'tiger'], ['tiger', 'tiger', 'tiger'], ['panther', 'panther'], ['panther', 'panther', 'panther'], ['gorilla', 'gorilla', 'gorilla'], ['silverback', 'gorilla']],
+  [['troll', 'troll', 'trollaxe', 'trollaxe', 'trollhexer'], ['troll', 'troll', 'troll', 'troll', 'trollhexer'], ['trollaxe', 'trollaxe', 'trollaxe', 'trollhexer'], ['tiger', 'tiger', 'tiger'], ['tiger', 'tiger'], ['panther', 'panther', 'panther'], ['silverback', 'gorilla', 'gorilla'], ['gorilla', 'gorilla', 'gorilla']],
+  [['troll', 'troll', 'troll', 'trollaxe', 'trollhexer', 'trollhexer'], ['troll', 'troll', 'troll', 'troll', 'trollaxe', 'trollhexer'], ['trollaxe', 'trollaxe', 'trollaxe', 'trollhexer', 'trollhexer'], ['tiger', 'tiger', 'tiger'], ['tiger', 'tiger', 'tiger'], ['panther', 'panther', 'panther'], ['panther', 'panther', 'panther', 'panther'], ['silverback', 'gorilla', 'gorilla', 'gorilla'], ['silverback', 'silverback']],
+];
+// The crater (Steve, 2026-12-15: Un'Goro, split off the jungle, which keeps Stranglethorn): its dinosaurs (velociraptor
+// packs, pterrordaxes on the wing, Tyrant Devilsaurs hunting with the raptors further in), Tar Oozes (moved from the
+// swamp, whose Bog Oozes stay) and Blackpitch Lurkers (tar beasts) by the tar pits, fire elementals (Ember Elementals, a
+// Magma Behemoth further in) round the Fire Plume (shared with the dragon peaks), and Mosscrest gorilla troops (shared
+// with the jungle, as Un'Goro's).
+const CRATER_TIERS: EnemyType[][][] = [
+  [['velociraptor', 'velociraptor', 'velociraptor'], ['pterrordax', 'pterrordax'], ['tarooze', 'tarooze'], ['tarbeast'], ['golemling', 'golemling'], ['gorilla', 'gorilla']],
+  [['velociraptor', 'velociraptor', 'velociraptor', 'velociraptor'], ['pterrordax', 'pterrordax', 'pterrordax'], ['tarooze', 'tarooze', 'tarooze'], ['tarbeast', 'tarbeast'], ['golemling', 'golemling', 'golemling'], ['silverback', 'gorilla', 'gorilla'], ['trex', 'velociraptor', 'velociraptor']],
+  [['trex', 'velociraptor', 'velociraptor'], ['velociraptor', 'velociraptor', 'velociraptor', 'velociraptor', 'velociraptor'], ['pterrordax', 'pterrordax', 'pterrordax'], ['tarooze', 'tarooze', 'tarooze'], ['tarbeast', 'tarbeast'], ['golem', 'golemling', 'golemling'], ['silverback', 'gorilla', 'gorilla']],
+  [['trex', 'velociraptor', 'velociraptor', 'velociraptor'], ['trex', 'trex'], ['pterrordax', 'pterrordax', 'pterrordax', 'pterrordax'], ['tarooze', 'tarooze', 'tarooze'], ['tarbeast', 'tarbeast'], ['golem', 'golemling', 'golemling'], ['golem', 'golem'], ['silverback', 'gorilla', 'gorilla', 'gorilla']],
 ];
 
 // The red canyons (code name `canyons`, once `savanna`: rugged rock, little growing): raptor packs hunting the canyon floors, quillback war
@@ -337,7 +347,7 @@ const COVE_TIERS: EnemyType[][][] = [
 /** Every mob type a wild zone's camps can hold, in the order its tables first name them (the forest's landmarks' camps
  *  too); used by the zone showcase images (scripts/showcase.py). */
 /** Each wild zone's camps, by tier (`TIERS` is Gloomwood's). */
-const TIER_TABLES: Record<DungeonKind, EnemyType[][][]> = { forest: TIERS, cave: MINE_TIERS, crypt: CRYPT_TIERS, swamp: SWAMP_TIERS, desert: DESERT_TIERS, snow: SNOW_TIERS, peaks: PEAKS_TIERS, haunted: HAUNTED_TIERS, plains: PLAINS_TIERS, jungle: JUNGLE_TIERS, cove: COVE_TIERS, canyons: CANYON_TIERS, moonwood: MOONWOOD_TIERS };
+const TIER_TABLES: Record<DungeonKind, EnemyType[][][]> = { forest: TIERS, cave: MINE_TIERS, crypt: CRYPT_TIERS, swamp: SWAMP_TIERS, desert: DESERT_TIERS, snow: SNOW_TIERS, peaks: PEAKS_TIERS, haunted: HAUNTED_TIERS, plains: PLAINS_TIERS, jungle: JUNGLE_TIERS, cove: COVE_TIERS, canyons: CANYON_TIERS, moonwood: MOONWOOD_TIERS, crater: CRATER_TIERS };
 export function campTypes(kind: WildKind): EnemyType[] {
   const tables: EnemyType[][][][] = [TIER_TABLES[kind]];
   return [...new Set(tables.flat(3))];
@@ -1014,7 +1024,8 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
   if (edge < 6 && open > 7) {
     // The edge of the world: mountains (not to the south, behind the camera, where they'd block the view, nor where a
     // trail goes through to an area).
-    if (z.kind === 'canyons') { if (rnd() < 0.6) out.push({ kind: pick(rnd(), ['sv_rock_b', 'sv_rock_c', 'sv_rock_d']), x: p.x, z: p.z, rot, scale: 8 + rnd() * 4, r: 5 }); } // (the red canyons: great red crags, no green hills)
+    if (z.kind === 'crater') { if (rnd() < 0.6) out.push({ kind: pick(rnd(), ['cr_rock_a', 'cr_rock_b', 'cr_rock_d']), x: p.x, z: p.z, rot, scale: 8 + rnd() * 4, r: 5 }); } // (the crater's rim: great dark crags)
+    else if (z.kind === 'canyons') { if (rnd() < 0.6) out.push({ kind: pick(rnd(), ['sv_rock_b', 'sv_rock_c', 'sv_rock_d']), x: p.x, z: p.z, rot, scale: 8 + rnd() * 4, r: 5 }); } // (the red canyons: great red crags, no green hills)
     else if (rnd() < 0.55) out.push({ kind: 'mountain', x: p.x, z: p.z, rot, scale: 6 + rnd() * 2, r: 5 });
   } else if (ridge && open > 1.5) {
     // A ridge between two forest chunks that aren't joined: a wall of rock (with a gap in the middle, sometimes).
@@ -1117,7 +1128,7 @@ function caveProps(z: Zone, cx: number, cz: number, rnd: () => number): Prop[] {
   if (dg.kind === 'swamp') return swampProps(dg, cx, cz, rnd);
   if (dg.kind === 'desert') return desertProps(dg, cx, cz, rnd);
   if (dg.kind === 'snow') return snowProps(dg, cx, cz, rnd);
-  if (dg.kind === 'peaks' || dg.kind === 'haunted' || dg.kind === 'plains' || dg.kind === 'jungle' || dg.kind === 'cove' || dg.kind === 'canyons' || dg.kind === 'moonwood') return wildProps(dg, cx, cz, rnd);
+  if (dg.kind === 'peaks' || dg.kind === 'haunted' || dg.kind === 'plains' || dg.kind === 'jungle' || dg.kind === 'cove' || dg.kind === 'canyons' || dg.kind === 'moonwood' || dg.kind === 'crater') return wildProps(dg, cx, cz, rnd);
   const out: Prop[] = [], open = dg.open, has = (i: number, j: number) => open.has(`${i},${j}`);
   if (!has(cx, cz)) {
     let near = false;
@@ -1435,8 +1446,11 @@ function snowProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
  *  - The red canyons (`canyons`): red sandstone (`sv_*`: the KayKit rocks and Pirate Kit cliffs drawn in the canyons' reds
  *    by the view) for its walls, mesas and crags; little grows: the odd thorny dead tree or lone acacia, dry tufts, pebbles, bones.
  *  - Moonwood: great oaks, willows and pines in violet and teal leaf (`mw_*`, recoloured by the view), blue-green grass,
- *    pale-glowing mushrooms and flowers, and the white stone of old elven ruins (columns, pillars, broken walls). */
-const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood', { low: [string, number][]; side: [string, number][]; tall: [string, number][]; solid: [string, number][]; dress: [string, number][]; dressing: number }> = {
+ *    pale-glowing mushrooms and flowers, and the white stone of old elven ruins (columns, pillars, broken walls).
+ *  - The crater (Un'Goro): giant tree ferns and dark crags (`cr_*`: the KayKit rocks in its brown-black) for its rock,
+ *    clusters of glowing crystal shards and the odd steam vent to walk round, ground ferns, flowers and bones; its tar
+ *    pits (`water`) drawn by the view. */
+const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'crater', { low: [string, number][]; side: [string, number][]; tall: [string, number][]; solid: [string, number][]; dress: [string, number][]; dressing: number }> = {
   peaks: {
     low: [['rock_a', 1.6], ['rock_c', 1.5], ['rock_e', 1.6], ['f_rock_3_a', 0.9]], side: [['rock_a', 3.2], ['rock_b', 3.4], ['rock_d', 3.2]],
     tall: [['rock_a', 5.5], ['rock_b', 6], ['rock_c', 6], ['rock_d', 5.5], ['mountain', 2.4], ['lm_basalt', 1.3], ['lm_obsidian_a', 1.2]], solid: [['rock_b', 3.6], ['rock_d', 3.4], ['un_dead_1', 2], ['lm_obsidian_a', 0.8], ['lm_obsidian_b', 0.8], ['lm_basalt', 0.7]],
@@ -1466,6 +1480,11 @@ const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons
     low: [['sv_rock_a', 2.8], ['sv_rock_c', 2.4], ['sv_rock_e', 2.6], ['sv_rock_b', 2.4]], side: [['sv_rock_b', 3.4], ['sv_rock_d', 3.4], ['sv_rock_e', 3], ['sv_rock_c', 3.2]],
     tall: [['sv_cliff_2', 1.0], ['sv_cliff_3', 1.0], ['sv_cliff_4', 1.0], ['sv_rock_c', 6.5], ['sv_rock_b', 6]], solid: [['sv_rock_d', 3.2], ['sv_rock_b', 2.8], ['sv_thorn', 2], ['sv_dead', 1.6], ['sv_acacia', 1.9]],
     dress: [['sv_pebble', FOREST * 1.6], ['sv_pebble', FOREST * 1.3], ['sv_rock_e', 0.7], ['sv_tuft', FOREST * 1.2], ['sv_grass_b', 1.8], ['hw_bone_a', HW], ['hw_ribcage', HW * 1.2], ['hw_skull', HW]], dressing: 0.3,
+  },
+  crater: {
+    low: [['lm_fern_low', 1.3], ['cr_rock_c', 2.2], ['lm_fern_low', 1.1], ['sw_bush_4', 1.6]], side: [['lm_tree_fern', 1.0], ['cr_rock_b', 3.2], ['lm_tree_fern', 1.15], ['sw_palm_3', 2.4]],
+    tall: [['lm_tree_fern', 1.25], ['lm_tree_fern', 1.4], ['cr_rock_a', 5.5], ['cr_rock_d', 5.5], ['sw_palm_4', 2.6], ['lm_tree_fern', 1.3]], solid: [['lm_shards_a', 1.1], ['lm_shards_b', 1.1], ['lm_steam_vent', 1], ['lm_tree_fern', 1.2], ['cr_rock_d', 2.8]],
+    dress: [['lm_fern_low', 1], ['lm_fern_low', 0.8], ['sw_flower_4', 3], ['sw_flower_3', 3], ['cr_pebble', FOREST * 1.6], ['hw_bone_a', HW], ['hw_ribcage', HW * 1.2], ['lm_shards_b', 0.45], ['lm_shards_a', 0.45], ['sw_grass_3', 2.2]], dressing: 0.42,
   },
   moonwood: {
     low: [['mw_bush', FOREST * 1.6], ['mw_rock', 1.6], ['mw_bush_b', FOREST * 1.6]], side: [['mw_oak_2', 2.2], ['mw_willow', 2.2], ['mw_rock', 3]],
@@ -1514,6 +1533,11 @@ function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
       put(pick(rnd(), [['sw_palm_4', 2.6], ['sw_palm_3', 3], ['un_willow_1', 2.4], ['un_willow_3', 2.4], ['sw_bamboo_4', 2.4]] as [string, number][]), 0.9 + rnd() * 0.3, 1);
       return out;
     }
+    if (!near && dg.kind === 'crater' && cellInBox(dg.box, cx, cz)) {
+      // (A brake's heart: tree ferns and crags packed close.)
+      put(pick(rnd(), [['lm_tree_fern', 1.4], ['lm_tree_fern', 1.25], ['cr_rock_b', 4.5], ['sw_palm_4', 2.6]] as [string, number][]), 0.9 + rnd() * 0.3, 1);
+      return out;
+    }
     if (!near && dg.kind === 'canyons' && cellInBox(dg.box, cx, cz)) {
       // (A mesa's body, behind its faces: rock heaped up all through it, so it stands as a mass rather than a rim.)
       // (Every other cell or so: the cliffs are broad.)
@@ -1536,10 +1560,11 @@ function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
     for (let k = 0; k < 2; k++) out.push({ kind: pick(rnd(), ['sv_rock_e', 'sv_pebble', 'sv_rock_e']), x: c.x + dx * 1.5 + (rnd() - 0.5) * (dz ? 3 : 0.8), z: c.z + dz * 1.5 + (rnd() - 0.5) * (dx ? 3 : 0.8), rot: rnd() * 6.28, scale: 1.4 + rnd() * 1.2, r: 0 });
     return out;
   }
+  if (dg.kind === 'crater' && dg.water.has(`${cx},${cz}`)) return out; // (a tar pit: the view's)
   if (dg.road?.has(`${cx},${cz}`)) { if (rnd() < 0.12) put(pick(rnd(), PEBBLES.map(k => [k, FOREST * 1.3] as [string, number])), 1, 0.8); return out; }
   if (W.solid.length && rnd() < 0.035 && dg.mouths.every(m => Math.hypot(m.at.x - c.x, m.at.z - c.z) > 14)) {
     const [kind, scale] = pick(rnd(), W.solid);
-    out.push({ kind, x: c.x, z: c.z, rot: rnd() * 6.28, scale: scale * (0.9 + rnd() * 0.2), r: kind.startsWith('rock') || kind.startsWith('dl_rock') ? 1.6 : kind === 'lm_hillock' ? 2.6 * scale : kind === 'lm_drystone' ? 0.5 : kind.startsWith('lm_') ? 1.2 : 0.7 });
+    out.push({ kind, x: c.x, z: c.z, rot: rnd() * 6.28, scale: scale * (0.9 + rnd() * 0.2), r: kind.startsWith('rock') || kind.startsWith('dl_rock') || kind.startsWith('cr_rock') ? 1.6 : kind === 'lm_hillock' ? 2.6 * scale : kind === 'lm_drystone' ? 0.5 : kind.startsWith('lm_') ? 1.2 : 0.7 });
     return out;
   }
   if (rnd() < W.dressing) put(pick(rnd(), W.dress), 0.9 + rnd() * 0.2, 0.8);

@@ -29,6 +29,7 @@ const AREA: Record<string, { open: string; shut: string }> = {
   cove: { open: '#e0cc94', shut: '#6a7a40' },
   moonwood: { open: '#4e6a66', shut: '#1c2438' },
   canyons: { open: '#c08a58', shut: '#6e321c' },
+  crater: { open: '#7e8a44', shut: '#2a2014' },
 };
 
 /** The full map's fog: every place of the zone (explore.ts) and those not yet found this visit. */
@@ -76,7 +77,7 @@ export class MiniMap {
       for (const k of d.open) {
         const [cx, cz] = k.split(',').map(Number);
         const [px, py] = at(cx * CELL, cz * CELL);
-        g.fillStyle = d.water.has(k) ? (d.kind === 'cove' ? '#8ccfc8' : '#3f6878') : c.open; g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5);
+        g.fillStyle = d.water.has(k) ? (d.kind === 'cove' ? '#8ccfc8' : d.kind === 'crater' ? '#141010' : '#3f6878') : c.open; g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5);
       }
       // (The cove's sea.)
       if (d.kind === 'cove') for (const k of d.lava) { const [cx, cz] = k.split(',').map(Number), [px, py] = at(cx * CELL, cz * CELL); g.fillStyle = '#2a7a94'; g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5); }
