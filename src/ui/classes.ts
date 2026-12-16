@@ -47,4 +47,8 @@ export const CLASS_UI: Record<ClassId, ClassUi> = {
     uses: { shield: ['main'], two: ['two'], dual: ['main'] }, proc: 'Shred!', daze: 'Dazed' },
 };
 /** The class's bar in a style (the Druid's: Rage as a bear, Energy as a cat). */
+/** Each class's colour, as WoW's: their name on the character select, and the light round their feet there. */
+export const CLASS_COLOUR: Record<ClassId, string> = {
+  knight: '#c69b6d', archer: '#aad372', mage: '#3fc7eb', rogue: '#fff468', priest: '#f4f4f4', paladin: '#f48cba', warlock: '#8788ee', druid: '#ff7c0a', shaman: '#3a8cf0',
+};
 export const barOf = (c: ClassId, style: Style) => (c === 'druid' && style === 'two' ? 'energy' : CLASS_UI[c].bar);

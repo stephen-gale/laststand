@@ -20,12 +20,13 @@ export interface Profile {
   rageAbility?: RageAbility; // which rage ability sits in the fourth slot (Whirlwind, the only one for now)
   upgrade?: boolean; // an item better than what's worn has gone in the bag since the Character screen was last open (the dot)
   style?: Style; // the fighting style last used (a run starts in it if its weapons are still worn)
-  name?: string; // the character's name (chosen when made; editable on the Change character screen)
+  name?: string; // the character's name (chosen when made; editable by the cog on the character select)
   recent?: Recent; // the zones flown to and quests taken lately, most recent first (quest offers lean away from them)
   pet?: PetFamily | null; // the Hunter's tamed beast (from level 10; tamed at the stable master by the archery range)
   looks?: string[]; // transmog: the armour looks collected (`slot:class`, LOOK_KEY), kept for good even once the item's sold
   mog?: Partial<Record<GearSlot, number>>; // transmog: the class (bracket) of look shown in each armour slot over what's worn
   townSeed?: number; // their town's seed (kept from run to run till "Go to new town"; none yet: one's made at the first run)
+  city?: string; // their city's name (learnt on setting out from it): where the character select says they are with no run to go back to
 }
 
 /** The longest a name may be. */
@@ -52,8 +53,14 @@ export const nameOf = (p: { name?: string | null; cls: ClassId }) => p.name?.tri
 const fresh = (cls: ClassId = 'knight'): Profile => ({ cls, level: 1, xp: 0, talents: {}, worn: starterGear(cls), bag: [], nextItem: 3, difficulty: NORMAL }); // (a poor sword and shield, or dagger and bow)
 
 export function loadProfile(): Profile {
+  let json: string | null = null;
+  try { json = localStorage.getItem(KEY); } catch { /* storage unavailable */ }
+  return parseProfile(json);
+}
+/** A character as stored (this one's, or one waiting in the roster: the character select shows them all). */
+export function parseProfile(json: string | null): Profile {
   try {
-    const stored = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Profile>, cls: ClassId = CLASSES.includes(stored.cls as ClassId) ? stored.cls as ClassId : 'knight';
+    const stored = JSON.parse(json ?? '{}') as Partial<Profile>, cls: ClassId = CLASSES.includes(stored.cls as ClassId) ? stored.cls as ClassId : 'knight';
     const p = { ...fresh(cls), ...stored, cls } as Profile; // (a new character is stored as just its class: roster.ts)
     p.level = Math.max(1, Math.min(MAX_LEVEL, p.level));
     p.talents = validTalents(p.talents, p.level, p.cls);

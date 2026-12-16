@@ -11,11 +11,11 @@ import '@fontsource/alegreya-sans/latin-800.css';
 import { MAX_LEVEL, MOB, SHRINE, con, mobScale, questLevel, xpFor, type QuestDef, SHRINE_NAMES, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, spent, tierOpen, xpToNext } from './engine/talents';
 import { ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, setProgress, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, kitOf, onlyFor, slotsFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { atQuests, baseOf, flights, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
-import { WORLD_SEED, campFire, cellProps, zone, zoneSeed, type ZoneKind } from './engine/world';
+import { WORLD_SEED, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { BIOME_LABEL } from './engine/names';
 import { ABILITIES, CHAIN, CLASS_ABILITIES, TWIN, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, PET_FAMILIES, PET_IDS, DEMON_IDS, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
-import { BAG_SIZE, NAME_MAX, absorb, addItem, buildOf, cleanName, compare, discard, equip, loadProfile, nameOf, randomName, saveProfile, sellAll, against, looksFor, shownWorn } from './ui/profile';
+import { BAG_SIZE, NAME_MAX, absorb, addItem, buildOf, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellAll, against, looksFor, shownWorn } from './ui/profile';
 import { itemIcon, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
 import { Face, Portrait, TargetFace } from './ui/portrait';
@@ -25,7 +25,7 @@ import type { Input, State } from './engine/types';
 import { groundOf, hushAudio, isMuted, setMuted, setAmbience, setMusic, sfx, unlockAudio } from './ui/audio';
 import { Controls } from './ui/input';
 import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, PROCS, STRIKE, STYLE_BTN, VITALS_BELOW, fan } from './ui/layout';
-import { CLASS_UI, arcOf, barOf, bigOf, popsOf } from './ui/classes';
+import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigOf, popsOf } from './ui/classes';
 import { figureOf, loadModels, type ModelKey } from './ui/models';
 import { racesFor, RACE_BLURB, RACE_NAMES, raceOf, type RaceId } from './ui/races';
 import { View, SHRINE_COLOUR, LOOT_COLOURS, enemyFigure, idleClip } from './ui/view';
@@ -34,7 +34,8 @@ import type { GiverMark } from './ui/folk';
 import { GIVER_SPOTS, inTown } from './engine/town';
 import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type SyncResult } from './ui/cloud';
 import { checkToken, getToken, setToken } from './ui/github';
-import { clearRun, loadRun, saveRun, type RunSave } from './ui/runSave';
+import { clearRun, loadRun, saveRun, whereOf, type RunSave } from './ui/runSave';
+import { CharStage } from './ui/charStage';
 import { characters, deleteCharacter, isStale, newCharacter, renameCharacter, selectCharacter } from './ui/roster';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -157,7 +158,8 @@ async function start() {
     if (remote && isNewer(remote)) { applyBundle(remote); location.reload(); return; }
   }
   const me = loadProfile(), hero = figureOf(me.cls, raceOf(me));
-  await loadModels(import.meta.env.BASE_URL, (d, t) => { $('load').style.width = `${d / t * 100}%`; }, [hero]); // (the hero's race's model, if not Human's)
+  const heroes = [hero, ...characters().map(r => figureOf(r.cls, r.race))]; // (every character's, for the character select's dais)
+  await loadModels(import.meta.env.BASE_URL, (d, t) => { $('load').style.width = `${d / t * 100}%`; }, [...new Set(heroes)]); // (the heroes' races' models, if not Human's)
 
   const view = new View(canvas, $('pops'), WORLD_SEED);
   view.setClass(me.cls, raceOf(me)); // (the Knight, the Archer or the Mage, as their race)
@@ -446,11 +448,12 @@ async function start() {
   };
   // (The one in a run, beside pause.)
   { const g = $('gmute'); g.innerHTML = SPEAKER(isMuted()); g.setAttribute('aria-label', isMuted() ? 'Unmute' : 'Mute'); g.addEventListener('click', toggleMute); }
+  let stage: CharStage | null = null; // the character select's dais, while the home screen is up
   let portrait: Portrait | null = null; // the paper doll's 3D knight, while the Character screen is up
   /** `refresh`: the same screen updated (a talent picked, an item equipped): no entrance animation, and it stays
    *  scrolled where it was. */
   const show = (html: string, page = false, refresh = false) => {
-    portrait?.dispose(); portrait = null;
+    portrait?.dispose(); portrait = null; stage?.dispose(); stage = null;
     const scroll = overlay.scrollTop;
     overlay.innerHTML = html; overlay.classList.add('on'); overlay.classList.toggle('page', page);
     overlay.scrollTop = refresh ? scroll : 0;
@@ -464,7 +467,16 @@ async function start() {
   // level over the other character's (an Archer once came back level 17 with the Knight's run that way).
   const stale = () => { if (isStale()) { location.reload(); return true; } return false; };
   window.addEventListener('storage', e => { if (e.key === 'warrior-roster') stale(); });
-  const keepRun = () => { if (live && !ended && state.phase === 'fight' && !stale()) saveRun({ state, runTime, runLost }); };
+  const keepRun = () => { if (live && !ended && state.phase === 'fight' && !stale()) saveRun({ state, runTime, runLost, where: placeNow() }); };
+  /** Where he is, for the character select: his city by name (learnt for the profile, for when there's no run to go back
+   *  to), or the zone out in the wild. */
+  const placeNow = () => {
+    const k = zoneKind(state.worldSeed);
+    if (k !== 'town') return BIOME_LABEL[k];
+    const n = townOf(state).name;
+    if (profile.city !== n) { profile.city = n; saveProfile(profile); }
+    return n;
+  };
   // If the phone takes the graphics away (WebGL context lost: low memory, or the app left in the background), the scene
   // goes black. Keep the run, and reload once the graphics come back, carrying on where you were.
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); keepRun(); });
@@ -518,7 +530,7 @@ async function start() {
     trackRunStart();
     overlay.classList.remove('on', 'page'); document.body.classList.remove('menu'); pauseBtn.classList.remove('hidden'); paused = false;
     // The town you're setting out from.
-    showBanner(townOf(state).name, 'Town');
+    showBanner(placeNow(), 'Town');
   };
   /** The run is over (complete, died or quit): the character keeps its XP and what it found. */
   let ended = false;
@@ -527,20 +539,58 @@ async function start() {
   const xpBar = () => profile.level >= MAX_LEVEL ? '' : `<div class="bar lvlbar"><i style="width:${profile.xp / xpToNext(profile.level) * 100}%"></i></div>`;
   /** An item's name in its rarity's colour (green, or blue for the Chieftain's rares). */
   const green = (it: Item) => `<b class="${it.rarity ?? 'green'}">${it.name}</b>`;
-  // Home: the character's level, then Play, Select character and Settings.
+  /** The style a character stands in (the one they last fought in, if their weapons still make it). */
+  const restStyle = (p: typeof profile): Style => { const k = kitOf(p.worn, p.cls, p.level); return stylesOf(k, p.level).includes(p.style ?? 'shield') ? p.style ?? 'shield' : 'shield'; };
+  /** The character picked on the character select (kept for the session; the one in play till another's tapped). */
+  const PICK_KEY = 'questfall-pick', ENTER_KEY = 'questfall-enter';
+  const session = (k: string, v?: string | null) => { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch { /* storage unavailable */ } return null; };
+  // Home: the character select, as WoW's. The picked character on a dais (swipe to spin them), their name in their
+  // class's colour, level, race and class and where they are; every character in a strip under them (tap to pick, the
+  // last card makes a new one) and Enter world at the bottom. Mute top left, Settings top right; the cog by the name
+  // renames or deletes.
   const title = (swap = false) => {
     if (updateReady) { location.reload(); return; } // (a newer version: loaded now, between runs)
     paused = true; questCard.hidden = true;
     pauseBtn.classList.add('hidden');
-    show(`<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button><div class="home"><img class="logo" src="${import.meta.env.BASE_URL}logo.webp" alt=""><h1>Questfall</h1><div class="char"><b class="cname">${esc(nameOf(profile))}</b>Level ${profile.level} ${CLASS_NAMES[profile.cls]}${xpBar()}</div></div>
-      <button id="go" class="start">${SWORDS}<span>Enter world</span></button>
-      <button id="chars" class="alt">Select character</button>
-      <button id="hset" class="alt">Settings</button>`, false, swap);
-    $('chars').addEventListener('click', () => charactersScreen());
+    saveStats(); // (so the one in play shows their time so far)
+    const rows = characters();
+    let picked = rows.find(r => r.id === session(PICK_KEY)) ?? rows[0];
+    const profileOf = (r: typeof picked) => (r.active ? profile : parseProfile(r.character));
+    show(`<div class="charsel">
+      <button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button>
+      <button id="hset" class="corner right" aria-label="Settings">${SETTINGS_ICON}</button>
+      <div class="selstage"><canvas id="selcv"></canvas><h1 class="seltitle">Questfall</h1>
+        <div class="selwho"><div class="selname"><b class="cname" id="selname"></b><i id="seledit" class="edit" role="button" aria-label="Rename or delete">${SETTINGS_ICON}</i></div><span id="selline"></span><small id="selwhere"></small></div></div>
+      <div class="selroster" id="selroster">${rows.map(r => `<button class="selcard alt" data-id="${r.id}" style="--cc:${CLASS_COLOUR[r.cls]}">${gameIcon(`cls_${r.cls}`, 'clsicon')}<b>${esc(nameOf(r))}</b><small>Level ${r.level}</small></button>`).join('')}
+        <button class="selcard selnew alt" id="cnew" aria-label="New character"><i>+</i><small>New</small></button></div>
+      <button id="go" class="start">${SWORDS}<span>Enter world</span></button></div>`, false, swap);
+    stage = new CharStage($('selcv') as HTMLCanvasElement);
+    const pick = (r: typeof picked) => {
+      picked = r; session(PICK_KEY, r.id);
+      const p = profileOf(r), race = raceOf(p);
+      stage?.show(figureOf(p.cls, race), shownWorn(p), restStyle(p), CLASS_COLOUR[p.cls]);
+      overlay.querySelector<HTMLElement>('.charsel')!.style.setProperty('--cc', CLASS_COLOUR[p.cls]);
+      const name = $('selname'); name.textContent = nameOf(p); name.style.color = CLASS_COLOUR[p.cls];
+      $('selline').textContent = `Level ${p.level} ${RACE_NAMES[race]} ${CLASS_NAMES[p.cls]}`;
+      $('selwhere').textContent = whereOf(r.run) ?? p.city ?? 'Yet to set out';
+      for (const el of overlay.querySelectorAll<HTMLElement>('.selcard[data-id]')) el.classList.toggle('on', el.dataset.id === r.id);
+    };
+    pick(picked);
+    overlay.querySelector('.selcard.on')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+    for (const el of overlay.querySelectorAll<HTMLElement>('.selcard[data-id]')) el.addEventListener('click', () => {
+      const r = rows.find(x => x.id === el.dataset.id)!;
+      if (r !== picked) { pick(r); sfx.pick(); }
+    });
+    $('cnew').addEventListener('click', () => classScreen());
+    $('seledit').addEventListener('click', () => editCharacter(picked, rows.length, () => { freezeStats(); location.reload(); }));
     $('hset').addEventListener('click', () => settingsScreen());
     document.body.classList.add('menu');
     $('mute').addEventListener('click', toggleMute);
-    $('go').addEventListener('click', enterWorld);
+    // Enter world as the one picked: straight in if they're in play, else swapped in first (the page reloads, then goes in).
+    $('go').addEventListener('click', () => {
+      if (picked.active) { enterWorld(); return; }
+      saveStats(); selectCharacter(picked.id); session(ENTER_KEY, '1'); freezeStats(); location.reload();
+    });
   };
   /** Enter world: back into the run left with Save and quit, just where he was (as WoW's logging back in), or, with
    *  none, a new one from his town. */
@@ -888,37 +938,17 @@ async function start() {
     $('gunlink').addEventListener('click', () => { setToken(null); githubScreen(from); });
   };
   let confirmLoad = false;
-  /** Characters: New character, then a row each (level, average item level, time played; tap one to play it), then
-   *  Delete character, which puts a bin on each row; a bin asks first. */
-  const charactersScreen = (refresh = false) => {
-    statsBtn.classList.add('hidden');
-    saveStats(); // (so the one in play shows its time so far)
-    const rows = characters();
-    show(`<h1>Change character</h1><button id="cnew">New character</button>
-      <div class="chars">${rows.map(r => `<button class="charrow alt${r.active ? ' on' : ''}" data-id="${r.id}">
-        ${gameIcon(`cls_${r.cls}`, 'clsicon')}<b>${esc(nameOf(r))}<small>Level ${r.level} ${r.race === 'human' ? '' : `${RACE_NAMES[r.race]} `}${CLASS_NAMES[r.cls]}</small></b><span>Item level ${r.itemLevel ?? '—'}</span><span>${formatTime(r.played)}</span><i class="edit" role="button" aria-label="Edit ${esc(nameOf(r))}">${SETTINGS_ICON}</i></button>`).join('')}</div>
-      <button id="back">Back</button>`, true, refresh);
-    const reload = () => { freezeStats(); location.reload(); };
-    $('back').addEventListener('click', () => title());
-    $('cnew').addEventListener('click', () => classScreen());
-    for (const el of overlay.querySelectorAll<HTMLElement>('.charrow')) el.addEventListener('click', e => {
-      const id = el.dataset.id!, r = rows.find(x => x.id === id)!;
-      if ((e.target as HTMLElement).closest('.edit')) { editCharacter(r, rows.length, reload); return; }
-      if (el.classList.contains('on')) { title(); return; }
-      saveStats(); selectCharacter(id); reload();
-    });
-  };
   /** A character's cog: change their name, or delete them (asked again first). */
   const editCharacter = (r: ReturnType<typeof characters>[number], count: number, reload: () => void) => {
     const box = document.createElement('div'); box.className = 'confirm';
     const menu = () => {
       box.innerHTML = `<div><h2>${esc(nameOf(r))}</h2><button id="ename">Change name</button>${count > 1 ? '<button id="edel" class="danger">Delete character</button>' : ''}<button id="eno" class="alt">Cancel</button></div>`;
       box.querySelector('#eno')!.addEventListener('click', () => box.remove());
-      box.querySelector('#ename')!.addEventListener('click', () => { box.remove(); askName(nameOf(r), r.cls, name => { if (r.active) { profile.name = name; saveProfile(profile); } else renameCharacter(r.id, name); charactersScreen(true); }); });
+      box.querySelector('#ename')!.addEventListener('click', () => { box.remove(); askName(nameOf(r), r.cls, name => { if (r.active) { profile.name = name; saveProfile(profile); } else renameCharacter(r.id, name); title(true); }); });
       box.querySelector('#edel')?.addEventListener('click', () => {
         box.innerHTML = `<div><h2>Delete ${esc(nameOf(r))}?</h2><button id="cyes" class="danger">Delete</button><button id="cno" class="alt">Cancel</button></div>`;
         box.querySelector('#cno')!.addEventListener('click', menu);
-        box.querySelector('#cyes')!.addEventListener('click', () => { saveStats(); deleteCharacter(r.id); if (r.active) reload(); else { box.remove(); charactersScreen(true); } });
+        box.querySelector('#cyes')!.addEventListener('click', () => { saveStats(); deleteCharacter(r.id); if (r.active) reload(); else { box.remove(); title(true); } });
       });
     };
     menu(); overlay.appendChild(box);
@@ -927,7 +957,7 @@ async function start() {
   const classScreen = () => {
     const BLURB: Record<ClassId, string> = Object.fromEntries(CLASSES.map(c => [c, CLASS_UI[c].blurb])) as Record<ClassId, string>;
     show(`<h1>New character</h1><div class="classes">${OPEN_CLASSES.filter(c => racesFor(c).length).map(c => `<button class="classpick alt" data-cls="${c}">${gameIcon(`cls_${c}`)}<b>${CLASS_NAMES[c]}</b><small>${BLURB[c]}</small></button>`).join('')}</div><button id="back" class="alt">Back</button>`);
-    $('back').addEventListener('click', () => charactersScreen());
+    $('back').addEventListener('click', () => title());
     for (const el of overlay.querySelectorAll<HTMLElement>('.classpick')) el.addEventListener('click', () => raceScreen(el.dataset.cls as ClassId));
   };
   /** New character, then: a race (looks only). */
@@ -943,7 +973,7 @@ async function start() {
     const input = $('cname') as HTMLInputElement;
     $('croll').addEventListener('click', () => { input.value = randomName(cls, input.value); });
     $('back').addEventListener('click', () => raceScreen(cls));
-    $('cmake').addEventListener('click', () => { saveStats(); newCharacter(cls, cleanName(input.value) || randomName(cls), race); freezeStats(); location.reload(); });
+    $('cmake').addEventListener('click', () => { saveStats(); newCharacter(cls, cleanName(input.value) || randomName(cls), race); session(PICK_KEY, null); freezeStats(); location.reload(); });
   };
   /** Change a name: a box over the screen, Save or Cancel. */
   const askName = (now: string, cls: ClassId, done: (name: string) => void) => {
@@ -959,7 +989,9 @@ async function start() {
   checkAchievements(profile.level, profile.worn); // (those already reached by what was counted before: earned quietly)
   const saved = loadRun();
   let home = false; try { home = sessionStorage.getItem('questfall-home') === '1'; } catch { /* storage unavailable */ }
-  if (saved && !home) resumeRun(saved); else title();
+  // (Enter world as another character: swapped in, the page reloaded, and in they go.)
+  const enter = session(ENTER_KEY) === '1'; session(ENTER_KEY, null);
+  if (saved && !home) resumeRun(saved); else if (enter) enterWorld(); else title();
   // The HUD's portrait: redrawn when what he wears or his style changes; tapping it opens the Character screen.
   let faceKey = '';
   const face = new Face($('facecv') as HTMLCanvasElement);
