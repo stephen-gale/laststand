@@ -301,14 +301,9 @@ deck('plains', [
     ('waterhole', 'piece', 'The Waterhole', 'the waterhole in the lee of a crescent of trees', hollow, G, None, {'mark': 'waterhole'}),
     ('barrow', 'piece', 'The Barrow', 'the barrow against a rise', side, G, None, {'mark': 'barrow'}),
     ('caravan', 'piece', 'The Wrecked Caravan', 'the caravan out on the grass', open_piece, G, None, {'mark': 'caravan'}),
-    ('highkeep', 'piece', 'The Highland Keep', 'the keep against a crag in the highlands', side, G, None, {'mark': 'highkeep', 'alt': True}),
-    ('stonecircle', 'piece', 'The Stone Circle', 'the circle on a highland moor', ring, G, None, {'mark': 'stonecircle', 'alt': True}),
-    ('trollterrace', 'piece', 'The Troll Terraces', 'the terraces in the lee of a highland crescent', hollow, G, None, {'mark': 'trollterrace', 'alt': True}),
     ('grass', 'link', 'The Long Grass', 'open grass, a few copses', flats, G, None),
     ('copses', 'link', 'Copse Country', 'copses scattered over the grass', scatter, G, None),
     ('woods', 'link', 'Twin Woods', 'two woods', twin, G, None),
-    ('moor', 'link', 'The High Moor', 'a highland moor, crags at its edges', broken, G, None, {'alt': True}),
-    ('fells', 'link', 'The Fells', 'highland fells, one big crag', big, G, None, {'alt': True}),
 ])
 
 # ---------------- Moonwood ----------------
@@ -367,6 +362,39 @@ deck('cove', [
     ('rocks', 'link', 'Tumbled Rocks', 'rocks scattered over the sand', scatter, C_, None),
 ])
 
+# ---------------- the Hinterlands (the Highwold: rolling hills, crags and pines, the gryphons' great crag) ----------------
+def aerie(F, extra=None):  # the gryphons' aerie at the foot of a great crag filling the chunk's north half
+    m = M()
+    m.blob(11, 4, 9.5, 5.5, F, 0.12, 0.7).blob(3, 9, 2.5, 2, F, 0.2).blob(19, 8, 2.2, 2.5, F, 0.2, 1)
+    m.blob(3, 19, 1.5, 1.5, F, 0.2)
+    if extra: extra(m)
+    m.at([(11, 12)], 'L'); m.at([(6, 14), (16, 14), (11, 18), (18, 19)], 'C')
+    return m
+def gorge(F, extra=None):  # a gorge cut across the hills, a rope bridge over it (as the canyons' Rope Bridge Gorge)
+    m = M()
+    for y, (x0, x1) in zip(range(8, 12), ((2, 20), (1, 20), (1, 20), (2, 20))): m.rect(x0, y, x1, y, '_')
+    m.rect(10, 8, 11, 11, 'b')
+    m.blob(6, 4, 1.8, 1.4, F, 0.2).blob(15, 15, 2, 1.5, F, 0.2, 1)
+    if extra: extra(m)
+    m.at([(3, 2), (16, 3), (3, 16), (19, 17)], 'C')
+    return m
+H_ = '#'
+deck('hinterlands', [
+    ('settle', 'settle', 'The Gryphon Landing', 'the landing on a green rise, crags and pines round it', settle, H_, None),
+    ('lair', 'lair', "The Warlord's Seat", "a horseshoe of crag round the troll warlord's high seat", lair, H_, None),
+    ('aerie', 'piece', 'The Aerie', "the gryphons' aerie at the foot of the great crag", aerie, H_, None, {'mark': 'aerie'}),
+    ('highkeep', 'piece', 'The Highland Keep', 'the ruined keep against a crag', side, H_, None, {'mark': 'highkeep'}),
+    ('stonecircle', 'piece', 'The Stone Circle', 'the circle on a hilltop ringed by crags', ring, H_, None, {'mark': 'stonecircle'}),
+    ('trollterrace', 'piece', 'The Troll Terraces', 'the terraces in the lee of a crescent of crag', hollow, H_, None, {'mark': 'trollterrace'}),
+    ('trollcamp', 'piece', 'The Troll Village', 'troll huts round a bonfire beside a long ridge', ridge, H_, None, {'mark': 'trollcamp'}),
+    ('fells', 'link', 'The Fells', 'open fells, one big crag', big, H_, None),
+    ('crags', 'link', 'Crag Country', 'crags and pines scattered over the hills', scatter, H_, None),
+    ('pinewoods', 'link', 'Twin Pinewoods', 'two pinewoods on the slopes', twin, H_, None),
+    ('moor', 'link', 'The High Moor', 'open moor, a few crags', flats, H_, None),
+    ('ridges', 'link', 'Broken Ridges', 'two long ridges, offset', broken, H_, None),
+    ('gorge', 'link', 'Gorge Bridge', 'a gorge cut across the hills, a rope bridge over it', gorge, H_, None, {'max': 2}),
+])
+
 
 # ---------------- Gloomwood, the forest (Feralas-like: deep woods, glades between) ----------------
 def ruins_lair(F, extra=None):  # the ruins (17 m round) in a great glade ringed by wood, open to the south
@@ -392,7 +420,7 @@ deck('forest', [
     ('round', 'link', 'The Round Glade', 'a ring of wood round a glade', ring_link, '#', None, {'max': 2}),
 ])
 
-TITLE = {'forest': 'Gloomwood', 'cave': 'the cave', 'swamp': 'the swamp', 'snow': 'the snowfields', 'jungle': 'the jungle', 'desert': 'the desert', 'peaks': 'the dragon peaks', 'haunted': 'the haunted woods', 'plains': 'the wild plains', 'moonwood': 'Moonwood', 'cove': 'the pirate cove'}
+TITLE = {'forest': 'Gloomwood', 'cave': 'the cave', 'swamp': 'the swamp', 'snow': 'the snowfields', 'jungle': 'the jungle', 'desert': 'the desert', 'peaks': 'the dragon peaks', 'haunted': 'the haunted woods', 'plains': 'the wild plains', 'moonwood': 'Moonwood', 'cove': 'the pirate cove', 'hinterlands': 'the Hinterlands'}
 for z, ds in DECKS.items():
     var = z.upper() + '_CHUNKS'
     L = [f"// {TITLE[z][0].upper() + TITLE[z][1:]}'s chunks (docs/zone-chunks.md): open country, each map 22 x 22 cells (4 m each), north at the top;",

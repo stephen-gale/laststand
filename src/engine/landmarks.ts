@@ -13,7 +13,7 @@ export type MarkKind = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine
   | 'gnomewreck' | 'longhouse' | 'yeticave' | 'ziggurat' | 'dinonest' | 'junglehut' | 'statue' | 'banditcamp' | 'trollaltar' | 'roost' | 'greattotem' | 'brambleden' | 'graveyard'
   | 'eggclutch' | 'dwarfgate' | 'jetty' | 'treasure' | 'barn' | 'wraithstones' | 'felcircle' | 'sentineltower' | 'caravan' | 'barrow' | 'crystals' | 'koboldcamp'
   | 'mangrove' | 'oozepit' | 'icespire' | 'gnomedrill' | 'idolhead' | 'tarpit' | 'oasis' | 'ruins' | 'raptornest'
-  | 'hive' | 'twilightcamp' | 'highkeep' | 'stonecircle' | 'trollterrace' | 'kodograve' | 'farmstead'
+  | 'hive' | 'twilightcamp' | 'highkeep' | 'stonecircle' | 'trollterrace' | 'kodograve' | 'farmstead' | 'aerie' | 'trollcamp'
   | 'mill' | 'tower' | 'farm' | 'stones'; // (Gloomwood's)
 export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: number }
 
@@ -22,7 +22,8 @@ export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: nu
 export const ZONE_MARKS: Partial<Record<DungeonKind, MarkKind[]>> = {
   forest: ['mill', 'tower', 'farm', 'stones'],
   peaks: ['dragon', 'forge', 'emberaltar', 'dwarfgate', 'eggclutch'], cove: ['wreck', 'nagashrine', 'lookout', 'jetty', 'treasure'], haunted: ['chapel', 'plaguecamp', 'witchhut', 'graveyard', 'bonepit', 'ritual', 'wraithstones', 'barn'], // (the graveyard's, with its dead, since the crypt was folded in: Steve, 2026-12-14)
-  moonwood: ['moonwell', 'furbolgden', 'webnest', 'sentineltower', 'felcircle'], plains: ['farmstead', 'centaurcamp', 'beastbones', 'waterhole', 'barrow', 'caravan', 'highkeep', 'stonecircle', 'trollterrace'], cave: ['minehead', 'shrooms', 'spidernest', 'crystals', 'koboldcamp'],
+  hinterlands: ['aerie', 'highkeep', 'stonecircle', 'trollterrace', 'trollcamp'], // (the Hinterlands': the plains' highland three moved here, 2026-12-16)
+  moonwood: ['moonwell', 'furbolgden', 'webnest', 'sentineltower', 'felcircle'], plains: ['farmstead', 'centaurcamp', 'beastbones', 'waterhole', 'barrow', 'caravan'], cave: ['minehead', 'shrooms', 'spidernest', 'crystals', 'koboldcamp'],
   crypt: ['mausoleum', 'bonepit', 'ritual'], swamp: ['sunken', 'wasphive', 'stilthut', 'mangrove', 'oozepit'], snow: ['gnomewreck', 'longhouse', 'yeticave', 'gnomedrill', 'icespire'],
   jungle: ['ziggurat', 'dinonest', 'junglehut', 'idolhead', 'tarpit'], desert: ['statue', 'banditcamp', 'trollaltar', 'ruins', 'oasis', 'hive', 'twilightcamp'], canyons: ['roost', 'greattotem', 'brambleden', 'wolfden', 'raptornest', 'kodograve'],
 };
@@ -33,7 +34,7 @@ export const MARK_NAMES: Record<MarkKind, string> = {
   wreck: 'The Shipwreck', nagashrine: 'The Naga Shrine', lookout: "The Smugglers' Lookout", jetty: 'The Old Jetty', treasure: 'The Buried Hoard',
   chapel: 'The Ruined Chapel', plaguecamp: 'The Plague Camp', witchhut: "The Witch's Hut", graveyard: 'The Graveyard', bonepit: 'The Bone Pit', ritual: 'The Ritual Circle', wraithstones: 'The Wraith Stones', barn: 'The Abandoned Barn',
   moonwell: 'The Moonwell', furbolgden: 'The Furbolg Den', webnest: 'The Web Nest', sentineltower: "The Sentinels' Tower", felcircle: 'The Fel Circle',
-  farmstead: 'The Farmstead', centaurcamp: 'The Centaur Camp', beastbones: 'The Great Bones', waterhole: 'The Waterhole', barrow: 'The Barrow', caravan: 'The Wrecked Caravan', highkeep: 'The Highland Keep', stonecircle: 'The Stone Circle', trollterrace: 'The Troll Terraces',
+  farmstead: 'The Farmstead', centaurcamp: 'The Centaur Camp', beastbones: 'The Great Bones', waterhole: 'The Waterhole', barrow: 'The Barrow', caravan: 'The Wrecked Caravan', highkeep: 'The Highland Keep', stonecircle: 'The Stone Circle', trollterrace: 'The Troll Terraces', aerie: 'The Aerie', trollcamp: 'The Troll Village',
   minehead: 'The Mine Head', shrooms: 'The Glowcap Grotto', spidernest: "The Widows' Nest", crystals: 'The Crystal Field', koboldcamp: 'The Kobold Camp',
   mausoleum: 'The Mausoleum',
   sunken: 'The Sunken Temple', wasphive: 'The Wasp Hive', stilthut: 'The Stilt Huts', mangrove: 'The Great Mangrove', oozepit: 'The Ooze Pit',
@@ -112,9 +113,11 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   raptornest: { r: 7.5, back: 6, mobs: ['raptor'] },
   hive: { r: 9, back: 7, mobs: ['silithid', 'silithidwasp', 'silithidreaver'] }, // (Silithus's hive: the Sandhive's silithids keep it)
   twilightcamp: { r: 8, back: 5, mobs: ['bandit'] },
-  highkeep: { r: 10, back: 7.5, mobs: ['centaur', 'centaurcaster', 'centaurbrute'], alt: true }, // (the plains' highlands)
-  stonecircle: { r: 8, back: 6, mobs: ['gryphon', 'silvermane', 'centaurcaster'], alt: true }, // (the gryphons' and the silvermanes' standing stones)
-  trollterrace: { r: 9, back: 7, mobs: ['centaur', 'centaurbrute'], alt: true },
+  highkeep: { r: 10, back: 7.5, mobs: ['silvermane', 'owlbeast'] }, // (the Hinterlands' ruined keep, Quel'Danil's or Stromgarde's)
+  stonecircle: { r: 8, back: 6, mobs: ['gryphon', 'silvermane'] }, // (the gryphons' and the silvermanes' standing stones)
+  trollterrace: { r: 9, back: 7, mobs: ['foresttroll', 'foresttrollaxe', 'foresttrollhexer'] }, // (Jintha'Alor's and Shadra'Alor's)
+  aerie: { r: 10, back: 7, mobs: ['gryphon'] }, // (Aerie Peak's: the gryphons' nests at the foot of a great crag)
+  trollcamp: { r: 9, back: 6.5, mobs: ['foresttroll', 'foresttrollaxe', 'foresttrollhexer'] }, // (a forest troll village, as the Hinterlands' Vilebranch and Witherbark camps)
   farmstead: { r: 9, back: 7, mobs: ['harvestgolem', 'harvestwatcher'] }, // (Westfall's: the harvest golems' farm, Steve 2026-12-15)
   kodograve: { r: 9, back: 7, mobs: ['kodo', 'raptor', 'canyonwolf'], alt: true }, // (the canyons' Desolace)
 };
@@ -496,6 +499,18 @@ export function markProps(m: Mark, r: () => number): Prop[] {
     case 'trollterrace':
       model('lm_troll_terrace', [[-3, -0.6, 2.2], [3, -0.6, 2.2], [0, -1.6, 2.0], [-4.3, 2.6, 0.4], [4.3, 2.6, 0.4]]);
       ring(4, 7, m.r - 0.5, [['un_pine_1', 2.2], ['un_pine_3', 2.2], ['hw_post_skull', HW * 1.2]], 0.5, 1.2); break;
+    case 'aerie':
+      // (The aerie built into the foot of the crag: its rock and stairs behind, the nests on its ledges; feed troughs,
+      // a hay pile and saddle racks out front.)
+      model('lm_aerie', [[0, -5.6, 3.8], [-3.4, -5.0, 2.6], [3.6, -4.8, 2.6], [0.6, 0.2, 1.9], [-2.2, 1.6, 0.6], [3.4, 1.8, 0.8], [-4.2, 0.6, 0.5]]);
+      ring(5, 7.5, m.r - 0.5, [['lm_haystack', 0.8], ['mk_barrel', MK], ['mk_crate', MK], ['f_rock_3_b', 1], ['hw_bone_a', HW]], 0.4, 1.1); break;
+    case 'trollcamp':
+      // (Thatched troll huts round a bonfire, skull posts at its way in, a drying rack and a totem.)
+      put('lm_firepit', 0, 0, 1, 0.8, r() * 6.28);
+      for (let k = 0; k < 4; k++) { const a = Math.PI * 0.5 + k * Math.PI / 3; put('lm_troll_hut', a, 6 + r() * 0.6, 0.95 + r() * 0.15, 1.7, f + a + Math.PI); }
+      put('hw_post_skull', 0.5, 4.6, HW * 1.3, 0.3, f); put('hw_post_skull', -0.5, 4.6, HW * 1.3, 0.3, f);
+      put('lm_totem', Math.PI, 3, 1, 0.4, f);
+      ring(3, 7.5, m.r - 0.5, [['un_pine_1', 2.2], ['mk_pot', MK], ['hw_skull', HW]], 0.4, 1.4); break;
     case 'kodograve': model('lm_kodo_graveyard', [[0.5, -0.5, 1.6], [-3.2, 2.8, 1.2]]); ring(4, 6.5, m.r - 0.5, [['dl_rock_e', 2.4], ['dl_dead', 1.6], ['hw_ribcage', HW * 1.2]], 0.5, 1.0); break;
     case 'farmstead':
       // (The farmhouse back left, the windmill back right, the fenced wheat in front of it, haystacks and the pumpkin cart.)

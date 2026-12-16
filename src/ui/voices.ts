@@ -12,7 +12,7 @@ export const VOICE: Record<string, [VoiceFamily, number]> = Object.fromEntries([
   ...F('orc', 'orc orccaster hobgoblin gnoll gnollbrute gnollmystic centaur centaurbrute centaurcaster tribal raider jawbrute'),
   ...F('orc', 'ogre ogremage tauren taurencaster makrurabrute', 0.8),
   ...F('orc', 'satyr satyrcaster satyrrogue makrura', 1.12),
-  ...F('troll', 'troll trollaxe trollhexer foresttroll foresttrollaxe sandtroll sandtrollhexer witchdoctor'),
+  ...F('troll', 'troll trollaxe trollhexer foresttroll foresttrollaxe foresttrollhexer warlord sandtroll sandtrollhexer witchdoctor'),
   ...F('small', 'goblin goblincaster kobold gnome sparkwright snowling mushnub prickling monkroose birb rat'),
   ...F('murloc', 'murloc tideseer mirefin'),
   ...F('man', 'bandit banditmage woodbandit ironguard firebinder gunner corsair guard necromancer'),
