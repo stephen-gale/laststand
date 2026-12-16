@@ -79,7 +79,7 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   bn_pebble: { file: 'f_rock_2_b', mul: [1.25, 1.02, 0.7] },
   sv_wolf_den: { file: 'lm_wolf_den', mul: SANDSTONE }, // (the red canyons' wolf den, in their stone)
   ...Object.fromEntries([2, 3, 4].map(k => [`sv_cliff_${k}`, { file: `sv_cliff_${k}`, mul: [1.3, 0.72, 0.5] as [number, number, number] }])), // (the Pirate Kit's sea cliffs, simplified: scripts/canyon-cliffs.mjs; red)
-  // Brightwood (Feralas, Steve 2026-12-15: "rich in green, not gloomy"): the oaks and willows drawn tall in a deep,
+  // Highbough (Feralas, Steve 2026-12-15: "rich in green, not gloomy"): the oaks and willows drawn tall in a deep,
   // warm green, their trunks gone mossy, and mossy boulders between.
   ...Object.fromEntries([1, 2, 3, 4, 5].map(k => [`fe_oak_${k}`, { file: `un_oak_${k}`, colour: { Green: [0.045, 0.2, 0.03], DarkGreen: [0.022, 0.11, 0.018], Wood: [0.13, 0.12, 0.05] } as Record<string, [number, number, number]>, squash: [1, 1.45, 1] as [number, number, number] }])),
   ...Object.fromEntries([1, 3].map(k => [`fe_willow_${k}`, { file: `un_willow_${k}`, colour: { DarkGreen: [0.035, 0.16, 0.025], Wood: [0.13, 0.12, 0.05] } as Record<string, [number, number, number]>, squash: [1, 1.3, 1] as [number, number, number] }])),

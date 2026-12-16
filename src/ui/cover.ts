@@ -270,7 +270,7 @@ const merge = (ps: Piece[]): Piece => ({ pos: ps.flatMap(p => p.pos), nrm: ps.fl
  *  average (patchy: thick in drifts, thin between), and which pieces come in clusters (flowers in drifts). */
 interface Cover { pieces: Record<string, (v: number) => Piece>; weights: Record<string, number>; perCell: number; cluster?: string[] }
 const COVER: Partial<Record<string, Cover>> = {
-  // Brightwood (Feralas): lush grass, big ferns, moss and clover under the trees, the odd flower, pebble, twig, fallen leaves and red toadstool.
+  // Highbough (Feralas): lush grass, big ferns, moss and clover under the trees, the odd flower, pebble, twig, fallen leaves and red toadstool.
   forest: {
     pieces: { grass: v => grass(v, 10, 0.45, '#20441a', '#6a9c3e'), tall: v => grass(v + 9, 13, 0.62, '#1e4016', '#78a846', 0.26),
       fern: v => fern(v, 6, 0.6, '#143c12', '#4c8a30'), bigfern: v => fern(v + 5, 8, 0.95, '#12360f', '#46822c'), clover: v => rosette(v, 4, 0.08, '#2a5c20', '#66a83e'),
