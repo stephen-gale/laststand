@@ -87,9 +87,9 @@ the band's bottom up to five above it.
   master. A **breadcrumb** stands at the top of the quest log ("Report to the [zone] · Fly there · +N XP"): landing there
   pays **0.35 × a quest's XP** (`CHAIN.crumb`) and a banner.
   **Rewards to choose** (WoW's): every quest offers **3 items** (`CHAIN.rewards`), rolled when it's offered and shown on its
-  card from the start (icons with the green ▲ or red ▼ against what's worn; tap one to see it), of your own class, each a
+  card from the start under "Possible rewards:", none picked (icons with the green ▲ or red ▼ against what's worn; tap one to see it, again to close it), of your own class, each a
   different kind of piece where it can be (pieces you're missing likelier, as drops), the first a blue 10% of the time.
-  Handing it in, **tap the one you want** (Complete Quest waits till you do); it's flung from the giver as before.
+  Handing it in ("Choose your reward:", none picked), **tap the one you want** (Complete Quest waits till you do); it goes straight into your bag.
   Below level 6 a quest asks half as many, rounded up. A zone is picked from those with at least three quests it has
   enough of the right mobs for (at least 0.9 × need ÷ chance across its camps, judged from a layout of it from the town's
   seed; cleared camps come back) or whose boss it is (bosses set aside, `off`, aren't offered); then its three quests, all
@@ -138,7 +138,7 @@ the band's bottom up to five above it.
   | Grave-Moss Charms | collect | 8 grave-moss charms | the Plaguelands' Mossrot trolls (shamblers and cannibals) | 60% | 260 |
   | Butcher's Hooks | collect | 6 rusted meat hooks | the Plaguelands' Gutstitch abominations (butchers and spewers) | 60% | 260 |
   | Worgen Claws | collect | 8 worgen claws | the haunted woods' Grimhowl worgen (rippers and nightcallers) | 55% | 260 |
-  | Duskplume Feathers | collect | 8 Duskplume feathers | Moonwood's Duskplume Hippogryphs | 60% | 260 |
+  | Duskplume Feathers | collect | 8 Duskplume feathers | Brightwood's Duskplume Hippogryphs | 60% | 260 |
   | Striped Pelts | collect | 8 striped pelts | the jungle's Thornstripe Tigers | 60% | 260 |
   | Silvermane Pelts | collect | 8 Silvermane pelts | the wild plains' highland Silvermane Wolves | 50% | 260 |
   | Gryphon Quills | collect | 6 gryphon quills | the wild plains' Wildcrest Gryphons | 60% | 260 |
@@ -164,7 +164,7 @@ the band's bottom up to five above it.
   | Trogg Stones | collect | 10 stone shards | the cave's Gravelback troggs (skullbashers and geomancers) | 55% | 260 |
   | Candle Stubs | collect | 10 candle stubs | the cave's kobolds (diggers and rockcallers) | 60% | 260 |
   | Gloamfeather Plumes | collect | 8 Gloamfeather plumes | Moonwood's owls | 60% | 260 |
-  | Glimmering Wingscales | collect | 8 glimmering wingscales | Moonwood's faerie dragons (darters) | 60% | 260 |
+  | Glimmering Wingscales | collect | 8 glimmering wingscales | Brightwood's faerie dragons (darters) | 60% | 260 |
   | Essence of the Void | collect | 8 void essences | Moonwood's Bound Voidwalkers | 60% | 260 |
   | Starfallen Essence | collect | 8 Starfallen essences | Moonwood's Starfallen Apparitions | 60% | 260 |
   | Signets of Dread | collect | 4 dread signets | Moonwood's Duskmantle Dreadlords | 75% | 280 |
@@ -223,9 +223,9 @@ the band's bottom up to five above it.
   | Cut Their Strings | collect | 8 gut bowstrings | the crypt's Rattlers (skeleton archers) | 60% | 260 |
   | Moonbloom Seeds | collect | 8 moonbloom seeds | Moonwood's night elf druids | 60% | 260 |
   | Living Bark | collect | 6 strips of living bark | Gloomwood's Oldbough treants (stompers and tanglers) | 60% | 270 |
-  | Bent Sawblades | collect | 5 bent sawblades | Gloomwood's goblin shredders | 60% | 260 |
+  | Bent Sawblades | collect | 5 bent sawblades | the red canyons' goblin shredders | 60% | 260 |
   | Root and Branch | slay | fell 6 treants | Gloomwood's Oldbough treants | every kill | 210 |
-  | Stop the Logging | slay | wreck 6 shredders | Gloomwood's goblin shredders | every kill | 200 |
+  | Stop the Logging | slay | wreck 6 shredders | the red canyons' goblin shredders | every kill | 200 |
   | Thin the Rabble | slay | slay 15 goblins | goblin prospectors and fireslingers | every kill | 200 |
   | Wolves at the Door | slay | slay 10 wolves | Gloomwood's timber wolves | every kill | 200 |
   | Lay Them to Rest | slay | slay 12 skeletons | the crypt's skeletons | every kill | 200 |
@@ -246,7 +246,7 @@ the band's bottom up to five above it.
   | Clever Girls | slay | slay 12 velociraptors | the jungle's velociraptors | every kill | 200 |
   | Back to the Deep | slay | lay 10 drowned to rest | the pirate cove's drowned sailors and headless gunners | every kill | 200 |
   | Hush the Night | slay | slay 10 owls | Moonwood's owls | every kill | 200 |
-  | Wings in the Moonlight | slay | slay 10 faerie dragons | Moonwood's faerie dragons (darters) | every kill | 200 |
+  | Wings in the Canopy | slay | slay 10 faerie dragons | Brightwood's faerie dragons (darters) | every kill | 200 |
   | Banish the Bound | slay | banish 10 Bound Voidwalkers | Moonwood's Bound Voidwalkers | every kill | 200 |
   | The Restless Highborne | slay | slay 10 Starfallen Apparitions | Moonwood's Starfallen Apparitions | every kill | 200 |
   | Lords of the Dusk | slay | slay 4 Duskmantle Dreadlords | Moonwood's Duskmantle Dreadlords | every kill | 220 |
@@ -287,7 +287,7 @@ the band's bottom up to five above it.
   | Lay Them Down | slay | slay 10 Mossrot trolls | the Plaguelands' Mossrot trolls | every kill | 200 |
   | Unstitched | slay | slay 6 abominations | the Plaguelands' Gutstitch abominations | every kill | 200 |
   | The Grimhowl Pack | slay | slay 10 worgen | the haunted woods' Grimhowl worgen | every kill | 200 |
-  | Wings over Moonwood | slay | slay 10 hippogryphs | Moonwood's Duskplume Hippogryphs | every kill | 200 |
+  | Wings over the Treetops | slay | slay 10 hippogryphs | Brightwood's Duskplume Hippogryphs | every kill | 200 |
   | The Laughing Pack | slay | slay 12 hyenas | the wild plains' Sniggerjaw Hyenas | every kill | 200 |
   | Thin the Pride | slay | slay 10 lions | the wild plains' Sunhide lions and huntresses | every kill | 200 |
   | Tiger Hunt | slay | slay 10 tigers | the jungle's Thornstripe Tigers | every kill | 200 |
@@ -356,9 +356,9 @@ the band's bottom up to five above it.
   | The desert | The Sand Reaver | two thornhulks | quick: short wind-ups and lighter hits, coming often |
   | The snowfields | The Rime Fiend | two yetis | the toughest: a wide, crushing blow |
   | Moonwood | The Night Warden | two Nightwood Sentinels | the sentinels' captain, a sentinel grown huge: a long, sweeping glaive slash (3.2 m, a broad arc) |
-- **A quest handed in** gives its XP (by its level, as below) and the **reward you picked** of its three: flung from its giver,
-  landing out of your reach so you see it fall, its colour showing what it is (two-handed weapons only from level 10, when you can use them). Walk over it to pick it up, or it comes to you by itself 1.6 s after it lands, so
-  it's never left behind.
+- **A quest handed in** gives its XP (by its level, as below) and the **reward you picked** of its three, **straight into your
+  bag** (two-handed weapons only from level 10, when you can use them). With the bag full it drops at your feet instead, and
+  stays there (as any loot does while the bag's full: "Bag full" as you reach it) till you've made room and walk over it.
 - **The Hearthstone** (a round button bottom left, hidden only inside the walls it would bring you back to): a **5 s**
   cast, then you're back by **the last flight master you flew to** (`State.hearthSeed`): out in the wild, the quest
   zone's settlement, the same layout of that zone you left even if you've flown on since; if it was the city, by the
@@ -510,20 +510,25 @@ the band's bottom up to five above it.
 - **Camps:** the ruins sit in the forest chunk furthest from the start, with a camp inside; every other forest chunk
   (but the town's) has **two or three camps** (three in two chunks in five, and in every dead end) round its node,
   14–21 m out and at least 17 m apart, each down a short bending trail of its own. What a camp holds depends on how far
-  the chunk is from the start along the paths: goblins, Redmask cutthroats, gnoll scavengers and wolves near
-  the start (goblin crews of prospectors, a fireslinger among the bigger ones, a Timbergrinder Shredder with the crews from the second tier on), then goblin bruisers with their crews, Redmask gangs with a firebrand, orc warbands (orc grunts and a doomcaller, with the wolves they keep) and gnoll packs with a spirithowler, then
-  ogres (an ogre bruiser takes the place of two goblin bruisers, an ogre twinmage with him in one camp) and gnoll packs led by a mauler; from the second tier on, Mossjaw
-  troll war bands (headhunters and axe throwers); and Oldbough treant groves (2026-12-14, as Feralas's Wandering Forest Walkers and Dire
-  Maul's Warpwood treants: two stompers, a tangler with them from the second tier on, two in the last).
-  Wolf packs keep to themselves, never mixed in with goblins or bandits (the forest's stags and foxes moved to Moonwood, 2026-12-14). Shrines go in four forest chunks
+  the chunk is from the start along the paths. Brightwood is Feralas (Steve, 2026-12-15): Oldbough treant groves (two
+  stompers, tanglers with them from the second tier on), ogre camps (bruisers, a twinmage among the bigger ones), Redmask
+  cutthroats (a firebrand with them from the second tier on; until the starting zone takes them), gnoll packs (a
+  spirithowler, then a mauler leading), orc warbands (grunts and a doomcaller, with the wolves they keep), Mossjaw troll
+  war bands from the second tier on, flocks of Duskplume hippogryphs and flights of Glimmerwing faerie dragons (both
+  moved from Moonwood, as Feralas's Frayfeathers and sprite darters; the darters passive until hit), and wolf packs. Its
+  goblin crews and their shredders moved to the red canyons (Venture Co.). The look: tall oaks and willows in a deep,
+  warm green with mossy trunks (`fe_*` in `src/ui/world.ts`'s ALIAS), the ancient giant trees rising through the woods
+  (about one cell in sixteen past 5 m from a glade), mossy boulders, thick ferns and moss underfoot, under a golden
+  afternoon sun and a green-gold haze.
+  Wolf packs keep to themselves, never mixed in with ogres or bandits (the forest's stags and foxes moved to Moonwood, 2026-12-14). Shrines go in four forest chunks
   without a landmark, by the node, on the side away from its camps.
 - **Landmarks:** four forest chunks (not the town's or the ruins') each have one, a kind to each, as one of their
   camps' spots, in a clearing of its own, its front toward the node and its camp in front of it:
   - **Lumber mill** (13 m clearing): the mill, log piles, lumber and a wheelbarrow, the stumps of felled trees round
     it. Redmask outlaws, 3 to 6 (cutthroats, with a firebrand or two from the second tier on).
   - **Abandoned tower** (11 m): a tall tower among fallen stones, a broken wall round it open at the front. An ogre
-    (with goblins from the second tier; a twinmage with them in the third; two bruisers and a twinmage in the last).
-  - **Ruined farmstead** (12 m): the house fallen in, a well, broken fencing, a barrow, sacks and barrels. Goblins, then an
+    (two from the second tier; a twinmage with them in the third; two bruisers and a twinmage in the last).
+  - **Ruined farmstead** (12 m): the house fallen in, a well, broken fencing, a barrow, sacks and barrels. Orc grunts, then an
     orc warband (grunts, a doomcaller and a wolf), 3 to 5.
   - **Standing stones** (11 m): a ring of tall rocks, open front and back. A wolf den, 3 to 6 wolves.
 - **The wild zones' landmarks** (`src/engine/landmarks.ts`, models by `scripts/blender/lm_*.py`): every wild zone has at
@@ -596,7 +601,7 @@ the band's bottom up to five above it.
   **pace about their spot**, as in WoW: a slow walk (1.1 m/s) to a point 2.5–7 m from home (so a walk crosses the camp), a pause of 2.5–7.5 s,
   and again (a boss waits still in his lair). They notice you
   within **8.5 m**, and once one notices you (or is hit) the whole camp comes. **Gentle wild animals** (foxes, stags,
-  tallgrass striders, Moonwood's faerie dragons, the red canyons' Rimrock Giants, the jungle's plant-eating dinosaurs and the pirate cove's crabs: `PASSIVE` in `src/engine/tuning.ts`) never notice you (their name shows yellow on the target frame, as WoW's neutral mobs; a hostile one's name takes its level's colour, as the level does: white within 2 levels of you, green below, red above, grey far below): they leave you be until you hit one of their camp,
+  tallgrass striders, Brightwood's faerie dragons, the red canyons' Rimrock Giants, the jungle's plant-eating dinosaurs and the pirate cove's crabs: `PASSIVE` in `src/engine/tuning.ts`) never notice you (their name shows yellow on the target frame, as WoW's neutral mobs; a hostile one's name takes its level's colour, as the level does: white within 2 levels of you, green below, red above, grey far below): they leave you be until you hit one of their camp,
   then the whole camp comes; wolves, bulls and the rest come for you unprovoked (and bring any stags in with them). Chase them more than **22 m** from their
   camp and they give up, walk home and heal. An untouched camp goes back to sleep when you're **64 m** away. A cleared
   camp comes back **45 s** later, once you're 52 m away (out of sight).
@@ -723,11 +728,11 @@ the band's bottom up to five above it.
   thornguard among them later, up to five with two thornguards further in. **Moonkin roosts** (2026-12-14):
   two thrashers at first, then a starcaller among them, up to three thrashers and two starcallers further in. Its boss is **the Night Warden**, the sentinels' captain
   (for now the sentinel drawn 3.8 m tall), two sentinels rising with her. Its music is the haunted woods' for now.
-  **Duskplume hippogryphs** (2026-12-14) in flocks, two at first, up to four further in. **Gloamfeather owls** (2026-12-14)
+  (Its Duskplume hippogryphs and Glimmerwing faerie dragons moved to Brightwood, 2026-12-15.) **Gloamfeather owls** (2026-12-14)
   in parliaments: two at first, three later, four and a pair further in (one snowy type since 2026-12-15).
   **Spellmaw Felhounds** (2026-12-15): demon hounds in pairs, threes further in, and at the satyrs' fel circle;
   parked here until Felwood (the planned demon zone) is built.
-  **Glimmerwing faerie dragons** (2026-12-14) in flights of darters (two at first, up to four further in), passive until hit. **Starfallen Apparitions** (2026-12-15) haunt it, hooded Highborne ghosts of light: two at first, up to five
+  **Starfallen Apparitions** (2026-12-15) haunt it, hooded Highborne ghosts of light: two at first, up to five
   further in. **Bound Voidwalkers** (2026-12-15), demons of shadow, each called up by a satyr hellcaller beside it: one and one at first, two and two further in, and they stand guard at the Fel Circle. **Shardfall Infernals** (2026-12-15), demons of stone and fel fire, by the Fel Circle until Felwood is built: one alone at first, then called down beside the satyrs' hellcallers, two together further in. **Cackling Imps** (2026-12-15) from the second tier on, three or four with a Shadehorn Hellcaller who called them, or in packs of their own, the fel circle's camps among them (parked here till a Felwood zone is built). Meant to hold the other Ashenvale folk later (nightsabers).
 - **The jungle** (open ground among dense thickets of palms, willows and bamboo): a mossy floor in a steamy green shade, walled by palms, bamboo,
   willows and bushes, with flowers, ferns, mushrooms, vines, skull totems and pots, and torches. Tribesmen's war
@@ -742,7 +747,7 @@ the band's bottom up to five above it.
 - **The cave** is the goblins' mine gone to the vermin: rock walls, ore, stone and old timber, lanterns on the walls, crates, barrels, chains and the odd anvil; rats (in swarms), Shadeweb Widows (big spiders), bat flocks (Gloomfang Bats; Pallid Nightwings among the later ones, and in pairs), spiked oozes and mushnubs (with a grown one now and then), kobold diggers in gangs of three to six (rockcallers among the later ones), Cragfist Elementals (living stone, in ones to threes further in), Gravelback trogg bands (skullbashers with clubs, geomancers hurling rocks among the later ones), among rock masses heaped up all over its floor (its goblin crews keep to Gloomwood now). **The crypt is gone as a zone** (Steve, 2026-12-14): it was made a graveyard, then folded into the haunted woods,
   two night-time undead zones being too alike; its dead (skeletons and ghoul packs) live there now and its graveyard is
   one of their landmarks. (Its code stays, unflown: `crypt` keeps its place in the zones' seed order so the others' and
-  your city's seeds stay put; the Lich and his quest wait unused.) The forest keeps woodland things (goblins, gnolls, orcs, wolves).
+  your city's seeds stay put; the Lich is the Plaguelands' boss now.) The forest keeps woodland things (ogres, gnolls, orcs, wolves).
 - **The Plaguelands** (`plague`, The Blighted Marches; settlement Dawn's Vigil; Steve 2026-12-15: "quintessential
   WoW", after the Eastern and Western Plaguelands and Tirisfal's edge; open ground from its own chunk deck): daylight
   through a sickly yellow-green fog over grey-brown blight, stands of dead wood, the dead orchards' rows of bare fruit
@@ -773,10 +778,14 @@ the band's bottom up to five above it.
   grass stays within about 40 m). Settings → Frame rate shows frames a second and the adaptive resolution top middle (`warrior-fps`).
 
 - **His frame** (beside and under him, on the left, 112 px wide and inset from the edge, as WoW's player frame: his portrait, with his name, health, rage and swing timer stacked under it; his target's frame mirrored on the right, both aligned at the top). His portrait: his head as he's dressed (live: idling, blinking, now and then rolling his neck), the level on the frame's lower left, a red dot
-  on its upper right when there's a talent point to spend or an upgrade in the inventory; tap it for the Character
-  screen (the game waits).
+  on its upper right when there's an upgrade in the inventory or a piece of gear has gone on by itself (picked up into
+  an empty slot; that slot wears a red dot too on the Character screen); leaving the Character screen clears them; tap
+  it for the Character screen (the game waits).
 - **The quest log** (right side, under the mini map; pause and mute top left): each taken quest's name over how it's going ("Wolf pelts: 5/10",
-  "Goblins slain: 4/8", "Chieftain slain: 0/1"; "Complete" in green once done). Tap one for its card.
+  "Goblins slain: 4/8", "Chieftain slain: 0/1"; "Complete" in green once done). Tap one for its card. As a count goes up its
+  number pops: the old one swells to twice its size, glowing gold, turns to the new one at its biggest and shrinks back over a
+  second (the last one shows its full count popping before the line reads Complete). Every kill that counts (a slay quest's
+  as well as a collect quest's item) floats up in quest yellow from the mob ("Goblin ear 3/12", "Bat slain 5/12").
 - **The target frame** (on the right, mirrored: its portrait, then name and health under it, the health draining toward the right): what you've targeted, its portrait (live,
   framed on its head), its level coloured by how it compares with yours (?? for a skull), its name and its health (with
   numbers). A boss's and his escort's portrait has a gold, winged frame, as WoW's elites. Its debuffs (Rend, Sunder Armour, Poison Sting, Hunter's Mark) show as icons under its health, as over its health bar; his own frame has a row for his (none yet).
@@ -800,6 +809,11 @@ block button, no parry window.
   fighting you (within 4.5 m), or stops. A red arrow bobs slowly over your target. A thin white line under the rage bar fills up
   to your next swing. **Tap an enemy** to make it your target (auto attack turns on at it). A red
   glow breathes round the screen's edge while it's on.
+- **Next and previous target** (two small chevron buttons at the right edge, over the ability fan; Tab and Shift+Tab
+  on a keyboard): as a tap on the next enemy round you clockwise (to the right on screen), or the previous one. They go
+  round every enemy you could keep as a target (14 m, the ranged classes' 20 m) but only those fighting you while any
+  are, ordered by bearing from you, not distance, so the order holds as you turn; each once, then back to the first.
+  With no target, either takes the nearest. Shown only while there's someone other than your target to go to.
 - **Auto attack by style** (sword; damage at level 1, before level power and gear):
 
 | Style | Swing | Damage | Damage a second |
@@ -1525,6 +1539,9 @@ beast that leaves you be) is a **rare elite**: a name of its own ("Gorefang", "O
 **3×** the health and **1.35×** the blows, drawn **1.2×** bigger, with a **silver** winged frame on its portrait (as WoW's
 rares; bosses' are gold). A banner says one is near. It **always drops a blue**, and at level 30 has a **10%** chance of an
 epic piece (25× a common mob's).
+Which camps hold one is decided as the zone is laid out (and again each time a cleared camp comes back), from numbers of
+its own, so the **mini map and the full map show a silver star** where each rare elite is (Steve, 2026-12-16), following
+it once its camp is awake, until it's slain.
 
 ## Gear you can see
 Each armour piece worn shows on the warrior in its class's colours: the knight's own plate with its metal recoloured
@@ -1606,7 +1623,7 @@ items and levels counted before achievements came in count towards them. Defined
 ## Enemies
 | Enemy | Health | Hit | Wind-up | XP | Notes |
 |---|---|---|---|---|---|
-| Goblin Prospector | 84 | 6 | 0.85 s | 2 | The forest's: a wiry green goblin with huge ears, a hooked nose and a toothy grin, in a mustard work vest, swinging a pickaxe; fast, in crews. Hitting it interrupts its swing |
+| Goblin Prospector | 84 | 6 | 0.85 s | 2 | The red canyons' (Venture Co., moved from the forest 2026-12-15): a wiry green goblin with huge ears, a hooked nose and a toothy grin, in a mustard work vest, swinging a pickaxe; fast, in crews. Hitting it interrupts its swing |
 | Goblin Fireslinger | 90 | 13 | 1 s | 3 | The goblin crews' caster (rust-orange vest, goggles, a satchel of bombs): keeps about 9 m away and hurls fireballs. Hitting it interrupts it |
 | Timber Wolf | 66 | 5 | 0.7 s | 2 | Gloomwood's: grey, very fast, in packs, a short bite. Hitting it interrupts it |
 | Rat | 45 | 4 | 0.6 s | 1 | The cave's: quick, in swarms, a nip. Hitting it interrupts it |
@@ -1644,7 +1661,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Sunscorch Roc | 280 | 17 | 1 s | 5 | The vulture drawn half as big again in crimson, from the third tier on, among the vulture flocks: a heavier, wider rake (2.1 m). Can't be interrupted |
 | Oldbough Stomper | 400 | 22 | 1.2 s | 6 | Gloomwood's treants, in groves of two to four: a walking tree the knight's height (Steve, 2026-12-15), olive-gold bark in long ridges, the trunk flaring at the foot into clawed roots, a long calm face of wood with glowing pale eyes in deep sockets and a beard of bark ridges round a small mouth, bare crooked branches rising from its crown, twigs at its wrists, three long claws on each hand, an amulet on a cord; slow, a clawed swipe (1.6 m). Can't be interrupted |
 | Oldbough Tangler | 300 | 18 | 1.15 s | 6 | The groves' casters, from the second tier on: the stomper's build in dark brown bark, in leaf (violet clumps on its branches and wrists), amber eyes, glowing green vines wound round its arms; keeps back and hurls green bolts of the wild (10 m). Can't be interrupted |
-| Timbergrinder Shredder | 460 | 26 | 1.2 s | 7 | The goblin crews' logging walker, with them from Gloomwood's second tier on (two in the last), as Classic's Stonetalon and Ashenvale shredders: a squat riveted tan cabin with a scowling face (a V brow, green lamp eyes, a glowing furnace grille with ivory tusks), a goblin pilot in the hatch on top, two exhaust stacks, horned shoulder pods with green lamps, a buzz saw on the right arm and a three-hook grapple on the left, huge pointed feet. Slow; a long, heavy saw chop (2.4 m). Can't be interrupted |
+| Timbergrinder Shredder | 460 | 26 | 1.2 s | 7 | The goblin crews' logging walker, with them in the red canyons from the first tier on (two in the last), as Classic's Stonetalon and Ashenvale shredders: a squat riveted tan cabin with a scowling face (a V brow, green lamp eyes, a glowing furnace grille with ivory tusks), a goblin pilot in the hatch on top, two exhaust stacks, horned shoulder pods with green lamps, a buzz saw on the right arm and a three-hook grapple on the left, huge pointed feet. Slow; a long, heavy saw chop (2.4 m). Can't be interrupted |
 | Goblin Bruiser | 360 | 22 | 1.25 s | 5 | The goblins' heavy, the crew's hired muscle: drawn bigger, in spiked iron pauldrons and a breastplate, a spiked mace and a buckler. Can't be interrupted |
 | Redmask Cutthroat | 95 | 8 | 0.8 s | 2 | The forest's outlaws: a red cloth mask over the lower face, a brown leather jerkin, studded pauldrons, a broad short sword; quick, in gangs. Hitting it interrupts it |
 | Redmask Firebrand | 90 | 13 | 1 s | 3 | The outlaws' renegade fire mages, with the cutthroats from the second tier on and at the mill: a crimson robe with a black panel, the red mask, a staff holding an ember; keep about 9 m back and throw fireballs. Hitting it interrupts it |
