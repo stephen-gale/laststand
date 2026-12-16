@@ -84,7 +84,7 @@ for s in (1, -1):
     K.tube(mb, la, le, 0.16, 0.23, 6)                                       # forearm, thickening toward the wrist
     B(mb, la.lerp(le, 0.72), 0.23, 1.15, 1.05, 1.0)
     B(mb, ha.lerp(he, 0.45), 0.19, 1.3, 1.2, 0.85, stiff=3.0)             # the hand, broad
-body = K.to_mesh(mbo, 'tarbeast_body', voxel=0.02, ratio=0.07)
+body = K.to_mesh(mbo, 'tarbeast_body', voxel=0.025, ratio=0.06)
 K.soft_weights(body, TORSO, t0=T0)
 print('BODY tris', K.tris(body))
 
@@ -101,14 +101,14 @@ for s in (1, -1):
     B(lm, ule + V((0, -0.03, 0)), 0.16, 1.05, 1.0, 1.0)                    # the knee
     K.tube(lm, lla, V((lle.x + 0.02 * s, lle.y, 0.12)), 0.16, 0.2, 5)       # the shin, flaring
     B(lm, V((fa.x + 0.02 * s, fa.y - 0.04, 0.07)), 0.22, 1.25, 1.35, 0.45)  # the foot: a broad round stump
-    leg = K.to_mesh(lmo, f'tarbeast_leg.{side}', voxel=0.018, ratio=0.08)
+    leg = K.to_mesh(lmo, f'tarbeast_leg.{side}', voxel=0.022, ratio=0.06)
     K.soft_weights(leg, ['hips', f'upperleg.{side}', f'lowerleg.{side}', f'foot.{side}'], t0={f'upperleg.{side}': 0.15})
     legs.append(leg)
 
 
 # ---- Cords: twisted bands of tar wrapping the forearms, the upper arms and the thighs, as the roots that wrap the
 # bog beast's limbs ----------------------------------------------------------------------------------------------------
-def sweep(part, pts, r, pid, bones_, sides=5, flat=0.7, taper=True):
+def sweep(part, pts, r, pid, bones_, sides=4, flat=0.7, taper=True):
     """A tube along a polyline (closed at both ends), each ring weighted to its nearest bone."""
     verts = []; faces = []; gs = []; bl = []
     n = len(pts)
@@ -138,7 +138,7 @@ btree = K.surface([body] + legs)
 cords = Part('tarbeast_cords')
 
 
-def wrap(a, b, turns, phase, r, bones_, lift=0.012, steps=16):
+def wrap(a, b, turns, phase, r, bones_, lift=0.012, steps=12):
     """A cord spiralling round the limb from a to b, laid on the surface (cast in from outside)."""
     ax = (b - a); L = ax.length; ax = ax.normalized()
     u, w = K.frame(ax)
@@ -158,15 +158,13 @@ for s in (1, -1):
     side = 'l' if s > 0 else 'r'
     la, le = bh(f'lowerarm.{side}'), bt(f'lowerarm.{side}')
     ua, ue = bh(f'upperarm.{side}'), bt(f'upperarm.{side}')
-    for ph in (0.0, 2.6):
+    for ph in (0.0,):
         wrap(la.lerp(le, 0.05), le.lerp(la, -0.05), 0.85, ph + (0.4 if s < 0 else 0), 0.045, [f'lowerarm.{side}', f'hand.{side}'])
-    wrap(ua.lerp(ue, 0.35), ue, 0.6, 1.0, 0.04, [f'upperarm.{side}', f'lowerarm.{side}'])
     ula, ule = bh(f'upperleg.{side}'), bt(f'upperleg.{side}')
     lla, lle = bh(f'lowerleg.{side}'), bt(f'lowerleg.{side}')
     wrap(ula.lerp(ule, 0.15), ule, 0.7, 0.5 * s, 0.045, ['hips', f'upperleg.{side}', f'lowerleg.{side}'])
-    wrap(lla, V((lle.x, lle.y, 0.1)), 0.55, 2.0 * s, 0.045, [f'lowerleg.{side}', f'foot.{side}'])
 # A sash of cord round the belly and hips (the reference's wrapped waist).
-for k, z0 in enumerate((HP.z + 0.12,)):
+for k, z0 in enumerate(()):
     pts = []
     for i in range(25):
         a = 2 * math.pi * i / 24
@@ -199,7 +197,7 @@ def face_off(u, t):
 
 
 face = Part('tarbeast_face')
-NU, NT = 13, 26
+NU, NT = 11, 20
 verts = []; gs = []; bones = []; pids = []
 for j in range(NT):
     t = j / (NT - 1)
@@ -247,15 +245,15 @@ for s in (1, -1):
 
 # The beard: thick moss tendrils hanging from the nose and the muzzle, down over the chest.
 beard = Part('tarbeast_beard')
-for k in range(11):
-    u = -0.85 + 1.7 * k / 10
+for k in range(7):
+    u = -0.8 + 1.6 * k / 6
     t = 0.12 + 0.2 * (1 - abs(u))
     loc, n = K.hit(ftree, V((u * face_w(t) * 0.9, -2, FBOT + FH * t)), V((0, 1, 0)))
     if not loc: continue
     L = 0.4 + 0.25 * (1 - abs(u)) + R.uniform(-0.05, 0.05)
     d = V((u * 0.25, -0.25, -1)).normalized()
     K.tongue(beard, loc + V((0, 0.02, 0)), d, L, 0.05 - 0.01 * abs(u), BEARD, 'head', bend=V((0, 0.6, -0.4)), bendk=0.5,
-             sides=6, rings=6, flat=0.6, twist=R.uniform(-1, 1), g0=0.0, g1=1.0)
+             sides=5, rings=4, flat=0.6, twist=R.uniform(-1, 1), g0=0.0, g1=1.0)
 beard = beard.build()
 # (the beard rides the head at its root, the chest below)
 for v in beard.data.vertices:
@@ -284,7 +282,7 @@ for ix in range(-10, 11):
         if lift > 0.05: B(mm, loc + V((0, 0, lift * 0.5)), r + 0.02, 1.2, 1.2, 1.0)   # (filled beneath)
         if n.z < 0.75 and R.random() < 0.5:   # (the edge: lobes drooping over it)
             out = V((n.x, n.y, 0)).normalized() if V((n.x, n.y, 0)).length > 0.05 else V((0, 1, 0))
-            B(mm, loc + out * 0.07 + V((0, 0, -0.1)), 0.07 + 0.03 * R.random(), 1.0, 1.0, 1.6)
+            B(mm, loc + out * 0.05 + V((0, 0, -0.04)), 0.06 + 0.02 * R.random(), 1.0, 1.0, 1.2)
 for k in range(5):   # a cowl over the crown, overhanging the brow
     x = -0.14 + 0.07 * k
     B(mm, V((x, HT.y - 0.04, FTOP + 0.05)), 0.075, 1.2, 1.1, 0.8)
@@ -292,7 +290,7 @@ for s in (1, -1):    # the hood's sides, framing the face
     for k in range(6):
         t = 0.05 + 0.2 * k
         B(mm, V((s * (face_w(min(t, 1.0)) + 0.08), HD.y - 0.06 - 0.03 * (1 - t), FBOT + FH * t)), 0.09, 1.0, 1.2, 1.0)
-moss = K.to_mesh(mmo, 'tarbeast_moss', voxel=0.02, ratio=0.09, smooth_it=4)
+moss = K.to_mesh(mmo, 'tarbeast_moss', voxel=0.025, ratio=0.07, smooth_it=4)
 pa = moss.data.attributes['pid'].data
 for i in range(len(moss.data.vertices)): pa[i].value = MOSS
 K.soft_weights(moss, ['chest', 'head', 'upperarm.l', 'upperarm.r', 'spine'], t0=T0, bias={'head': 1.4})
@@ -303,43 +301,17 @@ mtree = K.surface([moss])
 strands = Part('tarbeast_strands')
 edge = [(l, n) for l, n in mantle if n.z < 0.8 and not (abs(l.x) < 0.17 and l.y < 0)]
 R.shuffle(edge)
-for loc0, n0 in edge[:30]:
+for loc0, n0 in edge[:26]:
     d = V((n0.x, n0.y, 0)); d = d.normalized() if d.length > 0.05 else V((0, 1, 0))
     loc, n = K.hit(mtree, loc0 + d * 0.5 + V((0, 0, 0.02)), -d)   # (out on the mantle's own surface)
     if not loc: continue
     if abs(loc.x) > 0.5: continue                  # (off the shoulders' ends the arms swing them away)
     front = max(0.0, -d.y)
-    L = 0.28 + 0.3 * front + R.uniform(-0.06, 0.08)
+    L = 0.12 + 0.06 * front + R.uniform(-0.03, 0.04)   # (a short fringe: the moss stays on top, Steve)
     dd = V((d.x * 0.3, d.y * 0.3, -1)).normalized()
     bone = 'chest' if abs(loc.x) < 0.36 else ('upperarm.l' if loc.x > 0 else 'upperarm.r')
-    K.tongue(strands, loc - n * 0.03, dd, L, 0.06, STRAND, bone, bend=V((d.x, d.y, -0.2)), bendk=0.25, sides=5, rings=5,
+    K.tongue(strands, loc - n * 0.03, dd, L, 0.06, STRAND, bone, bend=V((d.x, d.y, -0.2)), bendk=0.25, sides=4, rings=3,
              flat=0.45, twist=R.uniform(-1, 1), g0=0.0, g1=1.0)
-for s, off in [(1, 0.1), (-1, 0.1), (1, 0.22), (-1, 0.22), (1, 0.33), (-1, 0.33)]:
-    for k in range(7):
-        t = 0.15 + 0.12 * k
-        x = s * (face_w(min(t, 1.0)) + off + 0.04 * R.random())
-        loc, n = K.hit(mtree, V((x, -2, FBOT + FH * t)), V((0, 1, 0)))
-        if not loc: continue
-        L = 0.45 + 0.25 * (1 - t) + R.uniform(-0.05, 0.08)
-        K.tongue(strands, loc + V((0, 0.03, 0)), V((s * 0.15, -0.2, -1)).normalized(), L, 0.065, STRAND, 'chest',
-                 bend=V((s * 0.3, 0.2, -0.2)), bendk=0.3, sides=5, rings=5, flat=0.45, twist=R.uniform(-1, 1), g0=0.0, g1=1.0)
-# A ring of locks all round the mane's hem (sides and back; the front's are above), so it hangs as a shaggy shroud.
-mz0 = min((moss.matrix_world @ v.co).z for v in moss.data.vertices)
-for k in range(90):
-    a = 2 * math.pi * k / 90 + R.uniform(-0.02, 0.02)
-    d = V((math.sin(a), -math.cos(a), 0))
-    if -d.y > 0.55: continue                        # (the front: the face and the hood's own locks)
-    best = None
-    for zz in [mz0 + 0.03 + 0.04 * i for i in range(8)]:
-        loc, n = K.hit(mtree, V((0, DOME_Y - 0.05, zz)) + d * 1.5, -d)
-        if loc: best = (loc, n); break
-    if not best: continue
-    loc, n = best
-    if abs(loc.x) > 0.52: continue
-    L = 0.3 + 0.2 * R.random() + 0.12 * max(0.0, d.y)
-    bone = 'chest' if abs(loc.x) < 0.36 else ('upperarm.l' if loc.x > 0 else 'upperarm.r')
-    K.tongue(strands, loc - d * 0.03, V((d.x * 0.6, d.y * 0.6, -1)).normalized(), L, 0.065, STRAND, bone,
-             bend=V((0, 0, -1)), bendk=0.5, sides=4, rings=5, flat=0.45, twist=R.uniform(-1, 1), g0=0.0, g1=1.0)
 strands = strands.build()
 
 # Sprouts: pale blue flowers and bright star-leaves on the crown and the shoulders, and a few on the body.
@@ -373,18 +345,9 @@ for l, n in tops:
     ml, mn = K.hit(mtree, V((l.x, l.y, 3)), V((0, 0, -1)))
     if not ml or abs(ml.x) > 0.4: continue
     bone = 'head' if (abs(ml.x) < 0.18 and ml.y < HT.y + 0.12) else 'chest'
-    if fl < 7: flower(ml, mn, bone, R.uniform(0.9, 1.3)); fl += 1
-    elif lv < 9: leaves(ml, mn, bone, R.uniform(0.8, 1.2)); lv += 1
+    if fl < 4: flower(ml, mn, bone, R.uniform(0.9, 1.3)); fl += 1
+    elif lv < 5: leaves(ml, mn, bone, R.uniform(0.8, 1.2)); lv += 1
     else: break
-for s in (1, -1):   # a leaf-star on each knee and forearm, a flower on a foot
-    side = 'l' if s > 0 else 'r'
-    lle = bh(f'lowerleg.{side}')
-    loc, n = K.hit(btree, lle + V((0, -1, 0.05)), V((0, 1, 0)))
-    if loc: leaves(loc, n, f'lowerleg.{side}', 0.8)
-    la, le = bh(f'lowerarm.{side}'), bt(f'lowerarm.{side}')
-    loc, n = K.hit(btree, la.lerp(le, 0.4) + V((0, 0, 1)), V((0, 0, -1)))
-    if loc: leaves(loc, n, f'lowerarm.{side}', 0.8)
-
 # ---- Claws: three huge hooked claws and a thumb on each hand; three blunt toe claws on each foot -------------------
 for s in (1, -1):
     side = 'l' if s > 0 else 'r'
@@ -393,7 +356,7 @@ for s in (1, -1):
     for k, dy in enumerate((-0.08, 0.0, 0.08)):
         d = V((1.0 * s, dy * 1.8, -0.2)).normalized()
         K.tongue(bits, root + V((0, dy, 0)), d, 0.48 - 0.06 * abs(k - 1), 0.075, CLAW, f'hand.{side}', bend=V((0, 0, -1)),
-                 bendk=1.0, sides=7, rings=7, flat=0.6, g0=0.0, g1=1.0)
+                 bendk=1.0, sides=5, rings=5, flat=0.6, g0=0.0, g1=1.0)
     K.tongue(bits, ha.lerp(he, 0.3) + V((0, -0.1, 0)), V((0.4 * s, -0.8, -0.3)), 0.22, 0.05, CLAW, f'hand.{side}',
              bend=V((0, 0, -1)), bendk=0.6, sides=6, rings=5, flat=0.6)
     fa = bh(f'foot.{side}')
@@ -409,7 +372,7 @@ for s in (1, -1):
         loc, n = K.hit(btree, le + V((s * 0.05 * k, 0.02, -1)), V((0, 0, 1)))
         if loc: K.tongue(bits, loc + V((0, 0, 0.02)), V((0, 0, -1)), 0.12 + 0.06 * k, 0.04, DRIP, f'lowerarm.{side}', sides=6, rings=5,
                          profile=lambda t: 0.55 + 0.5 * math.sin(t * math.pi * 0.9))
-for x in (-0.18, 0.05, 0.2):
+for x in (0.05,):
     loc, n = K.hit(btree, V((x, -1, SP.z - 0.05)), V((0, 1, 0)))
     if loc: K.tongue(bits, loc + V((0, 0.01, 0)), V((0, -0.2, -1)).normalized(), 0.14, 0.04, DRIP, 'spine', sides=6, rings=5,
                      profile=lambda t: 0.55 + 0.5 * math.sin(t * math.pi * 0.9))

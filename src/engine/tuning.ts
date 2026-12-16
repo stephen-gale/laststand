@@ -761,9 +761,9 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // The cave's Cragfist Elemental (elemental.py earth): floating slabs of sandstone, a little head crowned with a flame,
   // great stone forearms in bands of glowing runes; in pairs, a slow overhead slam.
   // Tar beasts (scripts/blender/tarbeast.py, a smooth hunched body on KayKit's Barbarian rig): the jungle's Blackpitch
-  // Lurker, as Un'Goro's tar beasts of the Lakkari Tar Pits (Classic's bog beast in tar). A hulking brute in ones and twos,
-  // slow, a heavy two-armed clawing slam; can't be interrupted.
-  tarbeast: { hp: 480, radius: 0.85, speed: 2.3, windup: 1.3, active: 0.1, recover: 0.85, cooldown: 1.9, reach: 2.2, damage: 24, arc: 1.7, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
+  // Lurker, as Un'Goro's tar beasts of the Lakkari Tar Pits (Classic's bog beast in tar). A normal mob, not an elite (Steve),
+  // in ones and twos: slow, a two-armed clawing slam; hitting it interrupts it.
+  tarbeast: { hp: 260, radius: 0.8, speed: 2.4, windup: 1.1, active: 0.1, recover: 0.75, cooldown: 1.7, reach: 2.0, damage: 16, arc: 1.6, poise: false, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   // Mountain giants (scripts/blender/giant.py, a smooth stone body on KayKit's Barbarian rig): the red canyons' Rimrock
   // Giant, as Classic's sandstone giants of Desolace and the Badlands. An elite, not a boss: always alone and passive (Steve), very slow, a
   // huge overhead two-fisted slam with a long reach; barely moved by knockback. Can't be interrupted.
