@@ -197,6 +197,8 @@ const MODELS = {
   worgen: { src: mob('worgen'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   worgencaster: { src: `${process.env.MOBS ?? 'mobs'}/worgen/worgencaster.glb`, clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // The haunted woods' Mournveil banshees (KayKit's Rogue floating on a gown, scripts/blender/banshee.py wailer).
+  // The crypt fiend: a new body on Quaternius's spider rig, the arms its front legs moved up (scripts/blender/cryptfiend.py).
+  cryptfiend: { src: mob('cryptfiend'), clips: ['Cryptfiend_Idle', 'Cryptfiend_Walk', 'Cryptfiend_Attack', 'Cryptfiend_Hit', 'Cryptfiend_Death'] },
   // The gargoyle: a smooth new body on KayKit's Barbarian rig with bat's wings on new bones (scripts/blender/gargoyle.py).
   gargoyle: { src: mob('gargoyle'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   banshee: { src: mob('banshee'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
