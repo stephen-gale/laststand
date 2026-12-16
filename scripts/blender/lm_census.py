@@ -2,7 +2,7 @@
 # Classic that we had no set piece for, in our own design. Each piece stands on the ground at the origin, its front
 # (where its camp stands) toward -Y.
 #
-#   Brightwood Forest:  windmill (Westfall's mills), burnt village (Moonbrook), gnoll camp (the Riverpaw's)
+#   The Goldmeadows:  windmill (Westfall's mills), burnt village (Moonbrook), gnoll camp (the Riverpaw's)
 #   Highbough Wilds:    great ruin (Dire Maul's gate), ogre camp (the Gordunni's)
 #   Blighted Marches:   Scourge ziggurat, plague cauldron, fallen town gate (Stratholme, Andorhal)
 #   Thornmaw Jungle:    troll arena (the Gurubashi Arena), hunters' camp (Nesingwary's)
@@ -77,7 +77,7 @@ def fire(k, x, y, r=0.7):
     k.cyl(r * 0.45, 0.0, 0.9, (x, y, 0.08), n=6, paint=FIRE)
 
 
-# ---------------------------------------------------------------- Brightwood Forest
+# ---------------------------------------------------------------- The Goldmeadows
 
 def windmill():
     """Westfall's windmill: a tapering round tower of fieldstone with a timber cap, four lattice sails with patched canvas

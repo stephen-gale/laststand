@@ -5,7 +5,7 @@
 /** Each zone's name: in the spirit of the WoW zone it is closest to (the graveyard, folded into the haunted woods, is never flown to). */
 export const BIOME_LABEL: Record<'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'crater' | 'plague' | 'hinterlands' | 'barrens' | 'felwood' | 'town' | 'settlement', string> = {
   forest: 'The Highbough Wilds', cave: 'Ironvault Deeps', crypt: 'Ravenhold Cemetery', swamp: 'The Weeping Fen', desert: 'The Sunscorch Expanse', snow: 'Dun Khaldar',
-  peaks: 'The Ashen Steppes', haunted: 'Duskpine Forest', plains: 'Brightwood Forest', jungle: 'Thornmaw Jungle', cove: 'The Sorrowtide Coast',
+  peaks: 'The Ashen Steppes', haunted: 'Duskpine Forest', plains: 'The Goldmeadows', jungle: 'Thornmaw Jungle', cove: 'The Sorrowtide Coast',
   canyons: 'The Skyspire Canyons', moonwood: 'Mistvale', crater: 'Emberfern Crater', plague: 'The Blighted Marches', hinterlands: 'The Verdant Fells', barrens: 'The Sunparched Wilds', felwood: 'The Jadeblight Weald', town: 'City', settlement: 'Settlement',
 };
 

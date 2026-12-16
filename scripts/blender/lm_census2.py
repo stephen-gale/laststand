@@ -1,5 +1,5 @@
 # The census's second batch of landmarks (2026-12-16): polish for zones already well furnished, and set pieces standing
-# in for the WoW zones Steve folded into ours (Redridge and Loch Modan into Brightwood, the Wetlands into the Weeping
+# in for the WoW zones Steve folded into ours (Redridge and Loch Modan into the Goldmeadows, the Wetlands into the Weeping
 # Fen, Alterac into Dun Khaldar). Our own designs; each piece's front (where its camp stands) toward -Y.
 #
 #   watchpost (the Barrens' Far Watch), hotsprings (Un'Goro's Golakka), burntinn (Dustwallow's Shady Rest),

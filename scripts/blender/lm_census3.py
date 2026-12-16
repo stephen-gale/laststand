@@ -2,7 +2,7 @@
 # sweep through every Classic zone's named places found these still missing. Our own designs; each piece stands on the
 # ground at the origin, its front (where its camp stands) toward -Y.
 #
-#   Brightwood Forest:  abbey (Northshire), mage tower (Azora)
+#   The Goldmeadows:  abbey (Northshire), mage tower (Azora)
 #   Highbough Wilds:    twin colossi (the Twin Colossals), dream gate (the Emerald portal trees)
 #   Mistvale:           great moon tree (Raynewood, Aessina's tree)
 #   Duskpine Forest:    dark spire (Karazhan from outside)
@@ -49,7 +49,7 @@ def spire(k, x, y, z, r, h, n, paint):
     k.cyl(r, 0.0, h, (x, y, z), n=n, paint=paint)
 
 
-# ---------------------------------------------------------------- Brightwood Forest
+# ---------------------------------------------------------------- The Goldmeadows
 
 def abbey():
     """Northshire in our own design: a long stone abbey with a steep slate roof, a square bell tower with a spire at its
