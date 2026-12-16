@@ -394,12 +394,15 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[], seed?: number) {
   else if (to === 'town') s.worldSeed = zoneSeed(s.townSeed, 'town');
   else {
     const want = s.givers.filter(g => g.status === 'taken' && g.where === to).map(g => questDef(s, g.quest)).filter(q => q.kind !== 'boss');
-    for (let k = 0; k < 4; k++) {
+    const enough = (seed: number) => { const mobs = zoneMobs(seed); return want.every(q => mobs.filter(e => q.from.includes(e)).length >= q.need / q.chance * QUEST.supply); };
+    let found = false;
+    for (let k = 0; k < 4 && !found; k++) {
       let r: number; [r, s.seed] = rand(s.seed);
       s.worldSeed = zoneSeed(1 + Math.floor(r * (ZONE_STRIDE - 2)), to);
-      const mobs = zoneMobs(s.worldSeed);
-      if (want.every(q => mobs.filter(e => q.from.includes(e)).length >= q.need / q.chance * QUEST.supply)) break;
+      found = enough(s.worldSeed);
     }
+    // (None did: the layout the quests were offered on, which has enough of them: zoneQuests.)
+    if (!found && enough(zoneSeed(s.townSeed, to))) s.worldSeed = zoneSeed(s.townSeed, to);
   }
   if (to !== 'town') remember(s.recent.zones, to, FRESH.zones);
   s.hearthSeed = s.worldSeed; // (the flight master you've come to: the Hearthstone brings you back here)

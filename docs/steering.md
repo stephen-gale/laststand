@@ -1278,8 +1278,8 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
   elite, crypt lord (mobs.csv). About 7k triangles.
 
 ## Moss flayers (bog beasts) (2026-12-16)
-- Steve's "Warpwood moss flayers" (Dire Maul): type `bogbeast`, Deepmoss Flayer, 2.4 m (Steve: smaller; was 3.4), Gloomwood's TIERS
-  (one, then pairs, beside the treant groves). Quests Living Moss (collect), Weeding the Wood (slay).
+- Steve's "Warpwood moss flayers" (Dire Maul): type `bogbeast`, Rotroot Flayer, 2.4 m (Steve: smaller; was 3.4), Moonwood's tiers until Felwood is built (moved out of
+  Gloomwood 2026-12-16: Steve "looks out of place but may look ok in felwood"; one, then pairs; move to Felwood then). Quests Living Moss (collect), Weeding the Wood (slay).
 - `FORM=flayer python scripts/blender/tarbeast.py <kk> <out>` writes bogbeast.glb: the tar beast's body and mane plus
   `shard()` bark plates (part id BARK) on the forearms, upper arms, thighs and shins, the 'moss' coat. Pass an
   absolute out dir: with a relative one the atlas isn't embedded in the GLB (it exports white).
