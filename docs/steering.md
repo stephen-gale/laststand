@@ -1078,15 +1078,15 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
   zone ships: move them there then, beside the demons. Quests Sigils of the Pact + Break the Ebonpact; achievements
   family 'ebonpact' (Pactbreaker).
 
-## Felguards (2026-12-15)
-- `scripts/blender/felguard.py <kk> <out>`: KayKit's Barbarian, not slimmed. Legs 1.4× (upperleg pose-scaled, the hips
-  raised by the same amount, `armature_apply`, as dwarf.py shortens them), the waist (hips/spine) drawn in, the legs
-  drawn in toward their bones, then all-new parts: own demon head (loft), crest horns, back spines on a back plate,
-  pauldrons, vambraces, a belt over the Barbarian's own (his belt is drawn into his torso's swatch, so the torso is
-  painted afresh), cuisses, knees, greaves, sabatons, and a glaive in handslot.r. The fists are the Barbarian's mitts,
-  grown a little and painted as gauntlets. `extent()` measures the body at a height for fitting the armour: the
-  meshes are low-poly, so use a band of ±0.07 m or more, or it finds nothing.
-- Type 'felguard' (Felsworn Legionnaire), 2H: idle clip `2H_Melee_Idle` (the glaive held ready), attack
-  `2H_Melee_Attack_Chop`. Moonwood camps with the succubi (parked until Felwood), achievements family 'demons'. No
-  quest of his own yet. Atlases for the amber and fel-green colour variants on the models branch (mobs/felguard/),
-  not wired.
+## Plagued beasts (2026-12-15)
+
+- **Blightfur Grizzly** (`plaguebear`) and **Blightback Swine** (`plagueboar`): the grizzly and the Ridgeback Boar in
+  plagued atlases (TINTS `bear-plagued`, `boar-plagued`), as Classic's Diseased Grizzlies, Mange and the Angerclaws, and
+  Plagued Swine, Hamhide and Varah. Parked in the haunted woods until the Plaguelands zone comes; move them there then.
+- The marks are painted, no new geometry: `scripts/blender/plaguekit.py` bakes the world position and normal into the
+  atlas (so a mark runs across UV seams) and lays on ragged sores crowded with yellow blisters, claw-rake gashes with
+  a pale rib bar (the bear) or bare ribs on rotted hide (the boar), and dark hollows round the boar's eyes. bear.py and
+  boar.py write `bear-plagued_texture.png` / `boar-plagued_texture.png` beside their other palettes (same UV layout:
+  both builds are deterministic, checked pixel-identical against the shipped atlases).
+- The bear keeps its glossy black eyes (Steve: no glowing eyes on the bear), though the references have pale ones.
+- Quests: Blighted Pelts, Rotten Tusks (collect), Cull the Blighted (slay either). Pet families: bear and boar.
