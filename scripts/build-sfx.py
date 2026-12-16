@@ -18,6 +18,8 @@ Each cue is a list of takes (the game picks one at random each time); each take 
   hit=pre  start pre seconds before the loudest moment (skips a long whoosh before an impact)
   gain=db  this layer's level against the others  delay=s   start the layer s seconds in
   rate=r   resample (r>1 higher and shorter)
+  hp=hz    high-pass: cut what's below hz (an impact's boom out of an icy crack)
+A cue whose sources aren't to hand (the CC0 folder left out) keeps its takes from the sprite already built.
 Every take is faded, normalised to -1 dB peak and written mono 44.1 kHz; loudness against other sounds is set in
 audio.ts (play's volume).
 """
@@ -78,7 +80,7 @@ def trim_tail(x, thr_db=-50):
     return x[:min(len(x), (loud[-1] + 2) * hop)] if len(loud) else x
 
 
-def layer(frag, take=None, at=None, len=None, hit=None, gain=0.0, delay=0.0, rate=1.0, tail=-50):
+def layer(frag, take=None, at=None, len=None, hit=None, gain=0.0, delay=0.0, rate=1.0, tail=-50, hp=None):
     x = load(find(frag))
     if take is not None:
         a, b = takes(x)[take]; x = x[a:b + int(0.4 * SR)]  # (a little past the take's end: room for the tail fade)
@@ -90,6 +92,9 @@ def layer(frag, take=None, at=None, len=None, hit=None, gain=0.0, delay=0.0, rat
         if len_ok(on): x = x[max(0, on[0] - int(0.005 * SR)):]
     x = x[:int((len if len is not None else MAXLEN) * SR)]
     x = trim_tail(x, tail)
+    if hp is not None:  # (a soft high-pass, in the frequency domain: an octave's roll-off below hz)
+        F = np.fft.rfft(x); f = np.fft.rfftfreq(len_(x), 1 / SR)
+        x = np.fft.irfft(F * np.clip(np.log2(np.maximum(f, 1) / (hp / 2)), 0, 1), len_(x)).astype(np.float32)
     if rate != 1.0:
         idx = np.arange(0, len_(x) - 1, rate); x = np.interp(idx, np.arange(len_(x)), x).astype(np.float32)
     x = x * 10 ** (gain / 20) / (np.abs(x).max() + 1e-9)
@@ -144,8 +149,11 @@ CUES = {
     'land_arcaneBolt': [S('Magic_Spells_Impact_Creation20', hit=0.03, len=1.0)],
     'cast_fireBlast': [S('FIREWhsh_Whoosh Fire Deep Growl', hit=0.25, len=1.0)],
     'land_fireBlast': [S('explosion_med_long_tail_01', len=1.4)],
-    'cast_frostbolt': [S('CastShort_Ice_General24', hit=0.2, len=1.2)],
-    'land_frostbolt': [S('Magic_Spells_Impact_Ice13', hit=0.03, len=1.2)],
+    # Frostbolt (Steve, 2026-12-16: "sounds more like an explosion"): a crystalline frost cast with glassy shards over
+    # it, and a landing of cracking, shattering ice, the impact's low boom filtered out (hp).
+    'cast_frostbolt': [[S('CastLong_Frost03', hit=0.15, len=1.1), S('GLASMvmt_Whoosh Glass Crystal', hit=0.35, len=0.9, gain=-7, delay=0.05)]],
+    'land_frostbolt': [[S('Magic_Spells_Impact_Ice13', hit=0.02, len=1.1, hp=900), S('Ice Crack hammer pull short', hit=0.02, len=1.0, gain=-3),
+                        S('Designed Ice - RAW07', hit=0.05, len=0.9, gain=-9, delay=0.04)]],
     'cast_missiles': [S('CastShort_Push14', len=1.1)],
     'land_missiles': [S('Magic_Explosion_Short19', len=1.0)],
     'cast_ignite': [S('mountain_dweller_texture_fire_whoosh_003', hit=0.25, len=1.0)],
@@ -305,12 +313,22 @@ def beds():
         print(f'amb_{g}.ogg: {os.path.getsize(os.path.join(OUT, f"amb_{g}.ogg")) // 1024} KB')
 
 
+def old_takes(cue):
+    """A cue's takes as the sprite already built has them (for a cue whose sources aren't to hand)."""
+    ogg, js = os.path.join(OUT, 'sfx.ogg'), os.path.join(OUT, 'sfx.json')
+    if not hasattr(old_takes, 'x'):
+        old_takes.x = load(ogg) if os.path.exists(ogg) else None; old_takes.i = json.load(open(js)) if os.path.exists(js) else {}
+    assert old_takes.x is not None and cue in old_takes.i, f'no sources for {cue} and no built sprite to keep it from'
+    return [old_takes.x[int(a * SR):int((a + n) * SR)] for a, n in old_takes.i[cue]]
+
+
 def main():
     sprite, index, t = [], {}, 0.0
     for cue, tks in CUES.items():
         index[cue] = []
-        for tk in tks:
-            y = make(tk, -16 if cue.startswith('v_') else None)
+        try: ys = [make(tk, -16 if cue.startswith('v_') else None) for tk in tks]
+        except AssertionError: ys = old_takes(cue); print(f'{cue}: kept from the built sprite')
+        for y in ys:
             index[cue].append([round(t, 4), round(len_(y) / SR, 4)])
             sprite += [y, np.zeros(int(GAP * SR), np.float32)]
             t += len_(y) / SR + GAP

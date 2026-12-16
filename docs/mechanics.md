@@ -1509,6 +1509,9 @@ beast that leaves you be) is a **rare elite**: a name of its own ("Gorefang", "O
 **3×** the health and **1.35×** the blows, drawn **1.2×** bigger, with a **silver** winged frame on its portrait (as WoW's
 rares; bosses' are gold). A banner says one is near. It **always drops a blue**, and at level 30 has a **10%** chance of an
 epic piece (25× a common mob's).
+Which camps hold one is decided as the zone is laid out (and again each time a cleared camp comes back), from numbers of
+its own, so the **mini map and the full map show a silver star** where each rare elite is (Steve, 2026-12-16), following
+it once its camp is awake, until it's slain.
 
 ## Gear you can see
 Each armour piece worn shows on the warrior in its class's colours: the knight's own plate with its metal recoloured
