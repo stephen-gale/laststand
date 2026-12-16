@@ -7,12 +7,12 @@
 #     pointed chin;
 #   - two long ridged horns rising from the brow and sweeping back, banded dark and pale;
 #   - broad flat ears, wider than his shoulders, swept out sideways, the tips turned up;
-#   - brick-red bare skin, a shaggy dark-brown fur kilt on a leather belt;
+#   - pale grey bare skin (the classic imp's), a shaggy dark-brown fur kilt on a leather belt;
 #   - his legs wreathed in fire from the knees down, a long thin tail with a barbed tip, and a flame cupped in his
 #     left hand (the firebolt he throws).
 #
 # One material plus the glow (eyes and fire): the Barbarian's colour atlas, repainted (gnollkit's painter and part
-# builders). Colour variants (material only): a fel-green imp and a slate-blue one, as extra atlases.
+# builders). Colour variants (material only): a fel-green imp and a red one, as extra atlases.
 #
 #   pip install bpy   (Python 3.11; Blender 5.0 as a module, renders with Cycles on the CPU)
 #   python scripts/blender/imp.py <KayKit Adventurers dir> <out dir>
@@ -114,16 +114,16 @@ px = K.setup(rig, src_img, mat)
 SW, SH = K.SW, K.SH
 blotch = lambda amt=0.06: K.blotch(SH, SW, amt=amt)
 
-# The palette: brick-red skin (main), dark-brown fur and leather (supporting), horns banded near-black and bone, and
-# the yellow-orange of his eyes and fire (accent, on the glow material).
-PAL = dict(skin=(rgb(96, 22, 16), rgb(192, 58, 36), rgb(246, 128, 84)), fur=(rgb(34, 18, 12), rgb(104, 62, 36), rgb(170, 120, 78)),
-           horn=(rgb(30, 20, 18), rgb(92, 66, 50), rgb(226, 206, 160)))
+# The palette: pale grey skin (main), dark-brown fur and leather (supporting), horns banded near-black and bone, and
+# the yellow of his eyes and fire (accent, on the glow material).
+PAL = dict(skin=(rgb(62, 60, 60), rgb(150, 146, 140), rgb(222, 218, 208)), fur=(rgb(36, 32, 30), rgb(96, 88, 80), rgb(168, 158, 142)),
+           horn=(rgb(26, 24, 24), rgb(74, 70, 66), rgb(214, 206, 180)))  # (the classic imp: pale grey, Steve 2026-12-16; was brick red)
 # Colour variants (material only), as the wiki's imps run: a fel-green imp (the Felwood and Dire Maul ones) and a
-# slate-blue one (the Burning Blade's familiars), each with their own fur.
+# brick-red one (the Warlock's imp of later years), each with their own fur.
 VARIANTS = {'variant-a': dict(skin=(rgb(30, 62, 22), rgb(84, 150, 54), rgb(182, 226, 120)), fur=(rgb(40, 24, 14), rgb(110, 50, 28), rgb(176, 104, 64)),
                               horn=(rgb(22, 20, 16), rgb(70, 64, 48), rgb(210, 204, 150))),
-            'variant-b': dict(skin=(rgb(26, 40, 74), rgb(66, 104, 170), rgb(150, 190, 236)), fur=(rgb(36, 26, 22), rgb(96, 76, 62), rgb(166, 144, 120)),
-                              horn=(rgb(24, 22, 26), rgb(74, 70, 80), rgb(214, 210, 200)))}
+            'variant-b': dict(skin=(rgb(96, 22, 16), rgb(192, 58, 36), rgb(246, 128, 84)), fur=(rgb(34, 18, 12), rgb(104, 62, 36), rgb(170, 120, 78)),
+                              horn=(rgb(30, 20, 18), rgb(92, 66, 50), rgb(226, 206, 160)))}
 LEATHER_D, LEATHER = rgb(30, 18, 12), rgb(92, 56, 32)
 BRASS_D, BRASS = rgb(110, 70, 20), rgb(236, 196, 96)
 TOOTH_D, TOOTH = rgb(180, 160, 112), rgb(252, 246, 222)
@@ -184,7 +184,7 @@ img = K.save('imp_texture', f'{OUT}/imp_texture.png')
 for n in mat.node_tree.nodes:
     if n.type == 'TEX_IMAGE': n.image = img
 img.pack()
-GLOW = K.glow('imp_glow', (1.0, 0.62, 0.12), 0.75)  # (the eyes and the fire: yellow-orange; above ~1 the game washes it white)
+GLOW = K.glow('imp_glow', (1.0, 0.78, 0.06), 0.7)  # (the eyes and the fire: yellow, as the classic imp's; above ~1 the game washes it white)
 
 # ---- New parts, in the rig's rest pose (T-pose; Blender Z up, facing -Y; +X is his left) ----
 HB, CB = {'head': 1.0}, {'chest': 1.0}
