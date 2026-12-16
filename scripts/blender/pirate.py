@@ -4,12 +4,15 @@
 #
 #   buccaneer  the Redwake Buccaneer (mobs/buccaneer): opens human.blend, sets the mask and the pauldrons aside, a
 #              loose white shirt, a crimson sash, crimson breeches, black sea boots, a crimson headscarf knotted
-#              behind with its tails hanging, a black eye patch, and a curved cutlass with a brass guard.
+#              behind with its tails hanging, a black eye patch, and a curved cutlass with a brass guard; over the
+#              shirt, the open sleeveless vest of Quaternius's Modular Men's Punk (fitted to our rig by outfitkit.py),
+#              in dark tarred leather.
 #   magus      the Redwake Magus (mobs/magus): opens human_caster.blend (the Firebrand's robe and staff), sets the mask
 #              aside, the robe black with a crimson panel and gold trim, the crimson headscarf, and a sea-green
 #              glowing orb on his staff. He keeps back and throws bolts of brine.
 #
 #   python scripts/blender/pirate.py <dir holding human.blend and human_caster.blend> <out dir> buccaneer|magus
+#     [<modular_men dir> (models branch modular_men/; default: beside the mobs dir)]
 #
 # Writes <out>/<form>.glb (every clip), .blend and _texture.png.
 import bpy, math, sys, os
@@ -19,9 +22,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gnollkit as K
 from gnollkit import V, Part, rgb, ss, mix, paint, recolour, blade_geo, tube, ball, slab, swatch_uv
 import humankit as H
+import outfitkit as O
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 SRC, OUT, FORM = args[0], args[1], args[2]
+MODMEN = args[3] if len(args) > 3 else os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(SRC))), 'modular_men')
 assert FORM in ('buccaneer', 'magus')
 NAME = FORM
 os.makedirs(OUT, exist_ok=True)
@@ -81,6 +86,9 @@ else:
     paint((3, 7), lambda u, v: mix(mix(RED_D, RED, ss(0.2, 1.0, v)), GOLD[None, None] * np.ones((1, 1, 3)), 1 - ss(0.1, 0.16, v)) * blot(0.04))
     paint((1, 4), lambda u, v: mix(rgb(70, 60, 50), rgb(170, 156, 134), 0.5 + 0.5 * np.sin(u * 9 + np.sin(v * 7) * 2)) * (0.75 + 0.25 * ss(0, 0.6, v)))  # driftwood
     paint((1, 5), lambda u, v: mix(SEA, SEA_L, ss(0.2, 1.0, v)))
+S_VEST = (0, 6)  # (the Modular Men vest's swatch)
+VEST_D, VEST = rgb(34, 22, 18), rgb(88, 56, 40)
+paint(S_VEST, lambda u, v: mix(VEST_D, VEST, ss(0.0, 0.9, v)) * blot(0.05))
 K.finish_atlas(f'{NAME}_texture', f'{OUT}/{NAME}_texture.png')
 if FORM == 'magus':
     for m in bpy.data.materials:
@@ -131,5 +139,10 @@ if FORM == 'buccaneer':
     across = V(*hl(1, 0, 0)) - V(*hl(0, 0, 0)); across.normalize()
     blade_geo(cu, (3, 3), hl(0, 0.2, 0), ax, side, 0.95, 0.16, t=0.03, bones=RH, bend=side * 0.22, profile=(1.0, 1.05, 1.15, 0.9, 0.0))
     cu.build()
+
+    # ---- The open vest, from the Punk of Quaternius's Modular Men, over his shirt ----
+    TORSO = [bpy.data.objects[n] for n in ('Human_Body', 'Human_ArmLeft', 'Human_ArmRight', 'Human_LegLeft', 'Human_LegRight')]
+    O.transfer(f'{MODMEN}/Punk.gltf', 'Punk_Body', rig, TORSO, keep=['Black'], swatches={'Black': S_VEST}, material=mat,
+               name='Human_Vest', margin=0.02)
 
 K.export('Human', OUT, NAME)

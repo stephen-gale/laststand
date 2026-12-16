@@ -65,17 +65,17 @@ export class Folk {
   get loaded() { return this.ready; }
 
   reset(z: Zone) {
-    const town: { x: number; z: number; folk: Town['folk'] } = z.town ?? { x: z.flight.at.x, z: z.flight.at.z, folk: [{ kind: 'v_man', at: z.flight.at, face: z.flight.face, flight: true }] };
+    const town: { x: number; z: number; folk: Town['folk'] } = z.town ?? { x: z.flight.at.x, z: z.flight.at.z, folk: [{ kind: 'mm_townsman', at: z.flight.at, face: z.flight.face, flight: true }] };
     this.town = town; this.reach = z.town ? Math.hypot(z.town.wide, z.town.deep) / 2 : 0;
     for (const o of this.list) this.group.remove(o.fig.root);
     for (const m of this.marks) this.group.remove(m);
     for (const w of this.group.children.filter(o => o.name === 'flight')) this.group.remove(w); // (the flight master's wing)
     this.list = []; this.marks = [];
-    this.ready = loadFolk(import.meta.env.BASE_URL, [...town.folk.map(f => f.kind as FolkKey), 'v_guard', 'v_man']).then(() => {
+    this.ready = loadFolk(import.meta.env.BASE_URL, [...town.folk.map(f => f.kind as FolkKey), 'mm_guard', 'mm_townsman']).then(() => {
       if (this.town !== town) return; // (another run started meanwhile)
       for (const f of town.folk) {
         const h = ((f.at.x * 7.3 + f.at.z * 3.1) % 1 + 1) % 1, race = FOLK_HEIGHT[f.kind.split('_')[2] ?? ''];
-        const fig = makeFigure(f.kind as FolkKey, f.kind === 'v_guard' ? 1.9 : race ? race * (0.96 + h * 0.08) : 1.6 + h * 0.2);
+        const fig = makeFigure(f.kind as FolkKey, f.kind === 'mm_guard' ? 1.9 : race ? race * (0.96 + h * 0.08) : 1.6 + h * 0.2);
         // (The models' skin is left near black, to be set: a range of skin tones.)
         const tone = SKIN[Math.floor(h * 997) % SKIN.length];
         for (const m of fig.materials) if (m.name === 'Skin') m.color.setRGB(tone[0], tone[1], tone[2]);

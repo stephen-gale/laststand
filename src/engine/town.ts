@@ -43,9 +43,11 @@ export interface Town {
   flight: { at: Vec; face: number; land: Vec };
 }
 
-/** The townsfolk: Alliance folk (Steve, 2026-12-16), humans (Quaternius's villagers) and as many dwarves, gnomes and
- *  Nightwood Elves (the playable races' figures, light: `folk_<figure>_<race>`). */
-export const FOLK = ['v_chef', 'v_elder', 'v_lady', 'v_worker', 'v_workwoman', 'v_man', 'v_woman', 'v_lass',
+/** The townsfolk: Alliance folk (Steve, 2026-12-16), humans (Quaternius's villagers, the men in medieval outfits put
+ *  together from his Modular Men: `mm_<outfit>`, scripts/blender/modmen.py) and as many dwarves, gnomes and Nightwood
+ *  Elves (the playable races' figures, light: `folk_<figure>_<race>`). */
+export const FOLK = ['v_chef', 'mm_elder', 'v_lady', 'mm_labourer', 'v_workwoman', 'mm_townsman', 'v_woman', 'v_lass',
+  'mm_farmer', 'mm_traveller', 'mm_lad', 'mm_smith',
   'folk_knight_dwarf', 'folk_rogue_dwarf', 'folk_mage_dwarf', 'folk_knight_gnome', 'folk_rogue_gnome', 'folk_mage_gnome',
   'folk_rogue_nightelf', 'folk_mage_nightelf', 'folk_knight_nightelf'];
 
@@ -305,7 +307,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   const o0 = SIDE_OUT[g0.side], al = { x: -o0.z, z: o0.x };
   for (const s of [-1, 1]) {
     const at = { x: g0.at.x - o0.x * 1.4 + al.x * 2.6 * s, z: g0.at.z - o0.z * 1.4 + al.z * 2.6 * s };
-    folk.push({ kind: 'v_guard', at, face: Math.atan2(-o0.x, -o0.z) });
+    folk.push({ kind: 'mm_guard', at, face: Math.atan2(-o0.x, -o0.z) });
   }
   for (const p of pieces.filter(q => /^t_(home|tavern|blacksmith|church|lumbermill)/.test(q.kind))) {
     if (r() > 0.45) continue;
@@ -335,7 +337,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   const fface = Math.atan2(start.x - fat.x, start.z - fat.z), flight = { at: fat, face: fface, land: { x: fat.x + Math.sin(fface) * 1.8, z: fat.z + Math.cos(fface) * 1.8 } };
   placed.push({ ...fat, rr: 1.4 });
   pieces.push({ kind: `t_flag_${colour}`, x: fat.x - Math.sin(fface) * 1.1, z: fat.z - Math.cos(fface) * 1.1, rot: fface + Math.PI / 2, scale: S * 2.2, r: 0 });
-  folk.push({ kind: 'v_man', at: fat, face: fface, flight: true });
+  folk.push({ kind: 'mm_townsman', at: fat, face: fface, flight: true });
   let gs = (Math.round(c.x * 7919 + c.z * 104729) >>> 0) || 1;
   const gr = () => { let v: number; [v, gs] = rand(gs); return v; };
   const givers: Vec[] = [], standing = folk.filter(f => !f.walk).map(f => f.at);
@@ -345,7 +347,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     givers.push(p); placed.push({ ...p, rr: 1.2 });
   }
   for (let k = givers.length; !city && k < GIVER_SPOTS; k++) givers.push({ x: c.x + (k - 1) * 2.5, z: c.z + 2.5 }); // (never short of room, but just in case)
-  const giverKinds = ['v_elder', 'v_lady', 'v_chef', 'folk_mage_dwarf', 'folk_rogue_gnome', 'v_man', 'folk_mage_nightelf', 'v_elder', 'folk_knight_dwarf'];
+  const giverKinds = ['mm_elder', 'v_lady', 'v_chef', 'folk_mage_dwarf', 'folk_rogue_gnome', 'mm_farmer', 'folk_mage_nightelf', 'mm_elder', 'folk_knight_dwarf'];
   givers.forEach((g, k) => folk.push({ kind: giverKinds.splice(Math.floor(gr() * giverKinds.length), 1)[0], at: g, face: Math.atan2(c.x - g.x, c.z - g.z), giver: k }));
   return { name, wide, deep, colour, x: mid.x, z: mid.z, gates, streets, lanes, start, pieces, folk, givers, hearth, flight };
 }
