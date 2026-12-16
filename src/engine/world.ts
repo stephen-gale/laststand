@@ -1600,8 +1600,8 @@ function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
     if (!near && !edgeWall(dg, cx, cz)) return out;
     const camSide = has(cx, cz - 1) || has(cx - 1, cz - 1) || has(cx + 1, cz - 1), beside = has(cx - 1, cz) || has(cx + 1, cz);
     // (A chunked zone's rock is laid out by hand, spires and all: heaped up high wherever it is, so none of it reads as
-    // bare ground; only what stands between you and the camera is kept a little lower.)
-    if (dg.chunks) { for (let k = 0; k < 2; k++) put(pick(rnd(), camSide ? W.side : W.tall), 0.95 + rnd() * 0.3, 0.8); return out; }
+    // bare ground; what stands between you and the camera only half as high.)
+    if (dg.chunks) { put(pick(rnd(), W.tall), 0.95 + rnd() * 0.3, 0.8); put(pick(rnd(), camSide ? W.side : W.tall), 0.95 + rnd() * 0.3, 0.8); return out; }
     for (let k = 0; k < 3; k++) put(pick(rnd(), camSide ? W.low : beside ? W.side : W.tall), 0.9 + rnd() * 0.3);
     return out;
   }

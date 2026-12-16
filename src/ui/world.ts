@@ -241,7 +241,7 @@ export class WorldView {
       const Z0 = b.cz0, Z1 = b.cz1;
       // The open ground drawn a few pixels to the cell, then scaled up smoothly for soft edges (a canvas blur filter
       // per cell took seconds on a phone), with a scatter of specks for grain.
-      const W = X1 - X0 + 1, H = Z1 - Z0 + 1, PX = Math.max(4, Math.min(16, Math.floor(1120 / Math.max(W, H)))), LO = 4; // (a zone's floor: about 1100 pixels across)
+      const W = X1 - X0 + 1, H = Z1 - Z0 + 1, PX = Math.max(4, Math.min(16, Math.floor(1120 / Math.max(W, H)))), LO = dg.chunks ? 8 : 4; // (a zone's floor: about 1100 pixels across; a chunked zone's finer, its roads and rock drawn round)
       const small = document.createElement('canvas'); small.width = W * LO; small.height = H * LO;
       const s = small.getContext('2d')!;
       // (Each area's rock, then its open ground: the swamp brown mud, the peaks dark ash, the haunted woods dead leaf
@@ -253,11 +253,15 @@ export class WorldView {
       // canyons' Desolace grey dust.)
       const ALT_FLOOR: Record<string, [string, string]> = { plains: ['#34442a', '#5e7438'], canyons: ['#3e3c3a', '#858076'] }, alt = dg.alt && ALT_FLOOR[dg.kind];
       if (alt) { s.fillStyle = alt[0]; for (const k of dg.alt!) { if (dg.open.has(k)) continue; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); } }
-      // (The plains' farmland, `Cave.farm`: a dry, dusty olive, Westfall's; its frayed edge blends it into the grass.)
-      for (const k of dg.open) { s.fillStyle = dg.farm?.cells.has(k) ? '#8e8a52' : alt && dg.alt!.has(k) ? alt[1] : FLOOR[dg.kind][1]; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }
-      // (A chunked zone's roads, packed paler dirt, and its chasms, dark at the bottom.)
-      for (const k of dg.road ?? []) { s.fillStyle = alt && dg.alt!.has(k) ? '#a8a294' : '#d2a26c'; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }
-      for (const k of dg.chasm ?? []) { s.fillStyle = '#2e140c'; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }
+      // (A blob round a cell, so a chunked zone's ground has no square corners.)
+      const dot = (k: string, r: number) => { const [cx, cz] = k.split(',').map(Number); s.beginPath(); s.arc((cx - X0 + 0.5) * LO, (cz - Z0 + 0.5) * LO, LO * r, 0, Math.PI * 2); s.fill(); };
+      if (dg.chunks) {
+        // (Open ground everywhere first, then the rock's floor as blobs under its heaps: the rocks give the shape.)
+        for (const k of dg.open) { s.fillStyle = alt && dg.alt!.has(k) ? alt[1] : FLOOR[dg.kind][1]; dot(k, 1.1); }
+        for (const k of dg.open) { s.fillStyle = alt && dg.alt!.has(k) ? alt[1] : FLOOR[dg.kind][1]; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }
+        for (const k of dg.road ?? []) { s.fillStyle = alt && dg.alt!.has(k) ? '#a8a294' : '#d2a26c'; dot(k, 0.85); }
+        for (const k of dg.chasm ?? []) { s.fillStyle = '#2e140c'; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }
+      } else for (const k of dg.open) { s.fillStyle = dg.farm?.cells.has(k) ? '#8e8a52' : alt && dg.alt!.has(k) ? alt[1] : FLOOR[dg.kind][1]; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }
       const c = document.createElement('canvas'); c.width = W * PX; c.height = H * PX;
       const g = c.getContext('2d')!;
       g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(small, 0, 0, c.width, c.height);

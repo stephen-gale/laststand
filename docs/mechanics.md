@@ -413,19 +413,24 @@ the band's bottom up to five above it.
   near it.
 - **Hand-built chunks** (Steve, 2026-12-16; `src/engine/chunks.ts`, plan: `docs/zone-chunks.md`): the **red canyons**
   are laid out from a deck of designed chunks instead (`src/engine/chunks/canyons.ts`), the other wild zones to follow.
-  Each chunk is a 22 × 22 cell map (**88 m** square): rock, open ground, road, chasm, bridge, camps, its landmark, the
-  boss's lair, the settlement's yard. A zone is **5 × 4 chunks** (440 × 352 m, rock round it to the zone's edge), fitted
-  afresh every flight: a random tree of ways between chunks from the settlement (south edge, open north only), about one
-  in five other borders opened too for loops, then the settlement, the lair (north half), **every** set piece (spread
-  out) and links (least used first, a link at most its `max` times) each turned and mirrored to fit. A chunk's side is
-  read in thirds; in the canyons only the middle third is ever open, so it's a maze of canyons with the road running
-  through every chunk. A set piece's camps are its landmark's people (`markMobs`) when its tier has any; camps' tiers
-  go by the walk from the settlement as elsewhere. **Chasms** can't be walked into; the ground is cut 7 m deep under them
-  (`groundAt` in `terrain.ts`: only where every cell a point touches is chasm, so the lip stays at the top), and a
-  **rope bridge** (`lm_rope_bridge`, 16 m, stretched to the span) crosses each. The canyons' deck: the Landing, the
-  Matriarch's Crag (lair), six landmark chunks (roost, wolf den, great totem, bramble den, raptor nest, kodo graveyard
-  on grey Desolace ground) and seven links (canyon run, bend, fork, four ways, rope bridge gorge, box canyon (at most
-  twice), grey flats).
+  Each chunk is a 22 × 22 cell map (**88 m** square) of open country: rock, open ground, chasm, bridge, camps, its
+  landmark, the boss's lair, the settlement's yard. A zone is **5 × 4 chunks** (440 × 352 m), dealt afresh every flight:
+  the settlement on the south edge (never turned), the lair in the north row, **every** set piece (none beside another)
+  and links for the rest (least used first), each turned and mirrored at random. Open world, not a maze (Steve: "not
+  obvious it's made up by a grid ... not a labyrinth"): chunks open into each other on every side; the ground is read
+  through a smooth **warp** (up to 3.5 cells), so seams and straight edges bend away, lone crumbs of rock are tidied, a
+  rim of rock 1 to 4 cells deep (by noise) closes the zone, and the second country (Desolace) lies in a ragged round
+  patch on its chunk. Camps, landmarks, the lair and the yard stay where the map puts them with clear ground round
+  them; whatever can't be walked to from the settlement becomes rock. **Roads** aren't in the maps: they're found after,
+  from the settlement's gate to each landmark and the lair (nearest first), the cheapest walk over open ground (dearer
+  beside rock, a little wander, cheaper along a road already laid and over bridges), two cells wide, drawn as soft
+  paler dirt. A set piece's camps are its landmark's people (`markMobs`) when its tier has any; camps' tiers go by the
+  walk from the settlement as elsewhere. **Chasms** can't be walked into (the warp fades out near a bridge so the gorge
+  meets it square); the ground is cut 7 m deep under them (`groundAt` in `terrain.ts`: only where every cell a point
+  touches is chasm, so the lip stays at the top), and a **rope bridge** (`lm_rope_bridge`, 16 m) crosses each; a gorge
+  can also be walked round. The canyons' deck: the Landing, the Matriarch's Crag (lair), six landmark chunks (Harpy
+  Roost Crag, Wolf Den Hollow, Totem Ground, Bramble Hollow, Raptor Ridge, Bone Flats on grey Desolace ground) and
+  seven links (Twin Mesas, Spire Field, the Great Mesa, Broken Ridge, Rope Bridge Gorge, Red Flats, Grey Flats).
 - **Settlements:** every wild zone has a small walled one where you land (`layTown` in `src/engine/town.ts`, kind
   `settlement`), laid out afresh with the zone: walls **32 × 24 m** (the first town's size; a tower at each corner, the
   south wall low) with its gates **open**, a well, two homes by the gate, a tavern or blacksmith, a church, lumber mill,

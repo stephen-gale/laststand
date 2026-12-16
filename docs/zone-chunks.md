@@ -8,10 +8,12 @@ and the props it needs) is the Claude Doc "Questfall hand-built zone chunks plan
 ## Adding a zone's deck
 
 1. Write its chunks in `src/engine/chunks/<zone>.ts`: 22 × 22 character maps, north at the top (letters in
-   `chunks.ts`). One `settle` (open north only, its 10 × 8 `T` yard), one `lair` (a `B`), a `piece` per landmark
-   (`mark`, an `L` with a `C` near it) and links. Keep corners rock; a side's middle third is where it opens.
+   `chunks.ts`). One `settle` (its 10 × 8 `T` yard), one `lair` (a `B`), a `piece` per landmark (`mark`, an `L` with a
+   `C` near it) and links. Open country (Steve: open world, never a maze): edges open, rock as masses standing in the
+   ground (mesas, spires, ridges), no roads drawn (they're found across the zone). Chasms (`_`) shouldn't touch the
+   map's edge except where a gorge may run on; put a bridge (`b`, 2 cells wide, 4 long) across each.
 2. Add the deck to `CHUNK_DECKS` in `src/engine/world.ts`.
-3. Draw it and a few assembled zones as pictures for Steve before it goes in game (a throwaway script: bundle the deck
+3. Draw it and a few laid-out zones (from the layout's open/road/chasm cells, not the raw maps) as pictures for Steve before it goes in game (a throwaway script: bundle the deck
    with `npx rolldown` and draw it with Python, as the canyons' were).
 4. In-game shots at every landmark and bridge, then `npm test`, then ship.
 
