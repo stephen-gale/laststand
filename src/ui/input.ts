@@ -1,7 +1,7 @@
 // One-thumb touch controls. The big Charge button doubles as the movement wheel: tap it to Charge, or press and drag
 // it to walk that way. Dragging anywhere else below the top of his head also moves (a floating stick appears under
 // your thumb); swiping left or right above him turns the camera round him instead (he stays put). The ability buttons are taps. Keyboard for testing on a computer (WASD move, J attack, 1–7 the
-// abilities in ABILITY_IDS order, O the style button).
+// abilities in ABILITY_IDS order, O the style button, Tab and Shift+Tab the next and previous target).
 import type { Input, Vec } from '../engine/types';
 import { ABILITY_IDS, type AbilityId } from '../engine/tuning';
 
@@ -19,6 +19,7 @@ export class Controls {
   private pressed = { style: false, strike: false };
   private ability: AbilityId | null = null; // (the last tapped, kept until a tick uses it)
   private target: number | null = null; // (an enemy tapped, kept until a tick uses it)
+  private cycle: 1 | -1 | null = null; // (the next or previous target button, kept until a tick uses it)
   private tapAt = { x: 0, y: 0, t: 0 };
   /** A tap on the world (not a drag): the enemy there, if any (main.ts finds it on screen). */
   enemyAt: (x: number, y: number) => number | null = () => null;
@@ -38,7 +39,7 @@ export class Controls {
   /** The class's moves, for the keys 1–8, and the big button's (Charge, or the Archer's Arcane Shot). */
   keyIds: readonly AbilityId[] = ABILITY_IDS;
   big: AbilityId = 'charge';
-  constructor(zone: HTMLElement, private base: HTMLElement, private knob: HTMLElement, buttons: Partial<Record<'big' | 'style' | AbilityId, HTMLElement>>) {
+  constructor(zone: HTMLElement, private base: HTMLElement, private knob: HTMLElement, buttons: Partial<Record<'big' | 'style' | 'next' | 'prev' | AbilityId, HTMLElement>>) {
     zone.addEventListener('pointerdown', e => this.stickDown(e));
     window.addEventListener('pointermove', e => this.stickMove(e));
     window.addEventListener('pointerup', e => this.stickUp(e));
@@ -50,7 +51,9 @@ export class Controls {
         e.preventDefault(); this.onFirstTouch();
         el.setPointerCapture(e.pointerId);
         el.classList.add('down');
-        if (name === 'style') this.pressed.style = true; else this.ability = name;
+        if (name === 'style') this.pressed.style = true;
+        else if (name === 'next' || name === 'prev') this.cycle = name === 'next' ? 1 : -1;
+        else this.ability = name;
       };
       const up = () => { el.classList.remove('down'); };
       el.addEventListener('pointerdown', down);
@@ -66,6 +69,7 @@ export class Controls {
       if (n >= 1 && n <= this.keyIds.length) this.ability = this.keyIds[n - 1];
       if (e.code === 'KeyJ') this.pressed.strike = true;
       if (e.code === 'KeyO') this.pressed.style = true;
+      if (e.code === 'Tab') { e.preventDefault(); this.cycle = e.shiftKey ? -1 : 1; }
     });
     window.addEventListener('keyup', e => this.keys.delete(e.code));
     window.addEventListener('blur', () => this.releaseAll());
@@ -180,8 +184,9 @@ export class Controls {
       ability: this.ability,
       swap: this.pressed.style,
       target: this.target,
+      ...(this.cycle ? { cycle: this.cycle } : {}),
     };
-    this.pressed.style = this.pressed.strike = false; this.ability = null; this.target = null;
+    this.pressed.style = this.pressed.strike = false; this.ability = null; this.target = null; this.cycle = null;
     return input;
   }
 }
