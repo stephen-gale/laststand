@@ -323,7 +323,7 @@ export const RAGE_ABILITIES: RageAbility[] = ['thunderclap'];
  * level meant for its run level (your level's power keeps pace with the run levels: talents.ts levelPower); one- and
  * two-hit kills are for going back to lower runs. The Chieftain and his guards have twice their old health, and the
  * big hits (Charge, Overpower, Thunderclap, Whirlwind, shrine lightning) were raised to match. */
-export type EnemyType = 'abomination' | 'abomspewer' | 'imp' | 'infernal' | 'imp' | 'plaguebear' | 'plagueboar' | 'pactwarlock' | 'pactenforcer' | 'chimaera' | 'treant' | 'treantcaster' | 'faerie' | 'shredder' | 'pterrordax' | 'owl' | 'chimaera' | 'nightwing' | 'windserpent' | 'skycoil' | 'deathstalker' | 'vulture' | 'roc' | 'goblincaster' | 'gravewarden' | 'plaguebrewer' | 'necromancer' | 'goblin' | 'minion' | 'brute' | 'chieftain' | 'archer' | 'skelmage' | 'guard' | 'wolf' | 'hobgoblin' | 'rat' | 'spider' | 'spiderlurker' | 'wasp' | 'snake' | 'frog' | 'zombie' | 'bandit' | 'thornhulk' | 'prickling' | 'woodbandit' | 'banditmage' | 'ogre' | 'ogremage' | 'bat'
+export type EnemyType = 'grub' | 'grubdevourer' | 'abomination' | 'abomspewer' | 'imp' | 'infernal' | 'imp' | 'plaguebear' | 'plagueboar' | 'pactwarlock' | 'pactenforcer' | 'chimaera' | 'treant' | 'treantcaster' | 'faerie' | 'shredder' | 'pterrordax' | 'owl' | 'chimaera' | 'nightwing' | 'windserpent' | 'skycoil' | 'deathstalker' | 'vulture' | 'roc' | 'goblincaster' | 'gravewarden' | 'plaguebrewer' | 'necromancer' | 'goblin' | 'minion' | 'brute' | 'chieftain' | 'archer' | 'skelmage' | 'guard' | 'wolf' | 'hobgoblin' | 'rat' | 'spider' | 'spiderlurker' | 'wasp' | 'snake' | 'frog' | 'zombie' | 'bandit' | 'thornhulk' | 'prickling' | 'woodbandit' | 'banditmage' | 'ogre' | 'ogremage' | 'bat'
   | 'snowling' | 'canyonwolf' | 'silvermane' | 'boar' | 'raider' | 'yeti' | 'sporeking' | 'lich' | 'bogtyrant' | 'sandreaver' | 'rimefiend'
   | 'orc' | 'stag' | 'fox' | 'raptor' | 'ooze' | 'spikeooze' | 'tarooze' | 'mushnub' | 'mushbrute' | 'mirefin' | 'ghost' | 'wraith'
   | 'whelp' | 'drake' | 'golemling' | 'golem' | 'witch' | 'bull' | 'strider' | 'armabee' | 'tribal' | 'monkroose' | 'birb' | 'wyrm' | 'hag' | 'thunderhoof' | 'witchdoctor'
@@ -357,6 +357,10 @@ export interface EnemyDef {
 }
 
 export const ENEMIES: Record<EnemyType, EnemyDef> = {
+  // The carrion grubs (Steve, 2026-12-16; the Plaguelands' fat maggots, parked in the haunted woods till that zone
+  // ships): slow crawlers that rear up and lunge with a bite of their mandibles. The Devourer is the bigger, tougher one.
+  grub: { hp: 150, radius: 0.6, speed: 2.4, windup: 0.95, active: 0.08, recover: 0.6, cooldown: 1.4, reach: 1.6, damage: 11, arc: 1.3, poise: false, knockScale: 0.7, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.62, clipTo: 1.2 },
+  grubdevourer: { hp: 260, radius: 0.8, speed: 2.3, windup: 1.0, active: 0.08, recover: 0.65, cooldown: 1.5, reach: 2.0, damage: 17, arc: 1.4, poise: false, knockScale: 0.45, spawn: 0.6, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.62, clipTo: 1.2 },
   // The haunted woods' deathless (built in Blender, scripts/blender/forsaken.py): the free risen dead, gaunt and rotting in
   // their old gear. Wardens in an iron helm and spiked pauldrons with a cleaver; plaguebrewers in long dark-green hooded
   // robes, throwing flasks of glowing green plague from range; deathstalkers, hooded, quick, a dagger in each hand.
@@ -814,7 +818,7 @@ export const CIRCLE_DIST = 2.8;
 
 /** What each enemy is called on screen and in docs/mechanics.md. */
 export const ENEMY_NAMES: Record<EnemyType, string> = {
-  abomination: 'Gutstitch Butcher', abomspewer: 'Gutstitch Spewer',
+  grub: 'Charnel Grub', grubdevourer: 'Charnel Devourer', abomination: 'Gutstitch Butcher', abomspewer: 'Gutstitch Spewer',
   imp: 'Cackling Imp', treant: 'Oldbough Stomper', treantcaster: 'Oldbough Tangler', shredder: 'Timbergrinder Shredder', faerie: 'Glimmerwing Darter', pterrordax: 'Amberwing Pterrordax', gravewarden: 'Deathless Warden', plaguebrewer: 'Deathless Plaguebrewer', necromancer: 'Blightsworn Necromancer', deathstalker: 'Deathless Deathstalker', rat: 'Rat', spider: 'Shadeweb Widow', spiderlurker: 'Thornleg Lurker', wasp: 'Marsh Wasp', snake: 'Bogscale Adder', serpent: 'Bogscale Serpent', frog: 'Bog Frog', zombie: 'Mouldering Dead', bandit: 'Dune Bandit', woodbandit: 'Redmask Cutthroat', banditmage: 'Redmask Firebrand', ogre: 'Ogre Bruiser', ogremage: 'Ogre Twinmage', bat: 'Gloomfang Bat', nightwing: 'Pallid Nightwing', prickling: 'Prickling', thornhulk: 'Thornhulk', vulture: 'Sandscour Vulture', owl: 'Gloamfeather Owl', chimaera: 'Cliffwing Chimaera', windserpent: 'Windfang Serpent', skycoil: 'Elder Skycoil', roc: 'Sunscorch Roc', goblin: 'Goblin Prospector', minion: 'Skeleton Rattler', brute: 'Skeleton Warrior', chieftain: 'Chieftain', guard: 'Chieftain\'s Guard', wolf: 'Timber Wolf', hobgoblin: 'Goblin Bruiser', goblincaster: 'Goblin Fireslinger', archer: 'Skeleton Archer', skelmage: 'Skeleton Mage',
   snowling: 'Snowling', canyonwolf: 'Canyon Wolf', silvermane: 'Silvermane Wolf', boar: 'Ridgeback Boar', raider: 'Frost Raider', yeti: 'Rimehorn Yeti', sporeking: 'The Hollow King', lich: 'The Lich', bogtyrant: 'The Bog Tyrant', sandreaver: 'The Sand Reaver', rimefiend: 'The Rime Fiend',
   orc: 'Orc Grunt', stag: 'Duskhorn Stag', fox: 'Fox', raptor: 'Dune Raptor', ooze: 'Bog Ooze', spikeooze: 'Spiked Ooze', tarooze: 'Tar Ooze', mushnub: 'Mushnub', mushbrute: 'Grown Mushnub', mirefin: 'Mirefin', ghost: 'Ghost', wraith: 'Wraith',

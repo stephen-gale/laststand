@@ -329,6 +329,9 @@ const MODELS = {
   // under the trex key the jungle's camps already use.
   trex: { src: mob('devilsaur'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   // The swamp's oozes (scripts/blender/ooze.py): a skull-crowned mound on a rig of its own; the Tar Ooze is its atlas in black.
+  // The carrion grubs (scripts/blender/grub.py): a fat segmented maggot on a rig of its own; the Charnel Devourer is its
+  // atlas in amber, drawn bigger.
+  grub: { src: mob('grub'), clips: ['Idle', 'Crawl', 'Bite', 'Hit', 'Death'], tints: ['grub-devourer'] },
   ooze: { src: mob('ooze'), clips: ['Idle', 'Walk', 'Slam', 'Hit', 'Death'], tints: ['ooze-tar'] },
   spikeooze: { src: raw('blob__GreenSpikyBlob.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
   mushnub: { src: raw('blob__Mushnub.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
