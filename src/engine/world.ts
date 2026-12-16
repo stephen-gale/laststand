@@ -25,6 +25,7 @@ import { PLAGUE_CHUNKS } from './chunks/plague';
 import { PLAINS_CHUNKS } from './chunks/plains';
 import { MOONWOOD_CHUNKS } from './chunks/moonwood';
 import { BARRENS_CHUNKS } from './chunks/barrens';
+import { HINTERLANDS_CHUNKS } from './chunks/hinterlands';
 import { COVE_CHUNKS } from './chunks/cove';
 import { CRATER_CHUNKS } from './chunks/crater';
 
@@ -104,12 +105,12 @@ export interface Zone {
  *  plains and the jungle): each fills a 2 × 2 block of chunks, walled in, with two
  *  mouths on its edges where it meets the forest (`entrance` the one nearer the start). A trail leaves the forest's
  *  paths for each mouth, and a passage carries on from it to the rooms inside, joined by tunnels. */
-export type DungeonKind = 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'crater' | 'plague' | 'barrens';
+export type DungeonKind = 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'crater' | 'plague' | 'hinterlands' | 'barrens';
 /** The zones: the forest (Gloomwood, with the town) and each biome, in the order the flight master lists them. */
 export type WildKind = DungeonKind; // (Gloomwood, 'forest', a zone like the rest since 2026-12-16)
 export type ZoneKind = WildKind | 'town';
 /** The zones out in the wild (the town's flight master lists these). */
-const SEED_ORDER: WildKind[] = ['forest', 'plains', 'cave', 'swamp', 'crypt', 'desert', 'haunted', 'jungle', 'snow', 'peaks', 'cove', 'canyons', 'moonwood', 'crater', 'plague', 'barrens'];
+const SEED_ORDER: WildKind[] = ['forest', 'plains', 'cave', 'swamp', 'crypt', 'desert', 'haunted', 'jungle', 'snow', 'peaks', 'cove', 'canyons', 'moonwood', 'crater', 'plague', 'hinterlands', 'barrens'];
 /** The zones you can fly to. (The crypt, a graveyard last, is folded into the haunted woods (Steve, 2026-12-14): its
  *  dead live there and its graveyard is one of their landmarks. The cave went too (Steve, 2026-12-16): its mobs and
  *  landmarks live in Brightwood, the red canyons and the haunted woods. Both keep their places in SEED_ORDER so every
@@ -147,9 +148,12 @@ export interface Cave {
   road?: Set<string>; chasm?: Set<string>;
   bridges?: { x: number; z: number; rot: number; len: number; cells: string[] }[];
   chunks?: { origin: { cx: number; cz: number }; placed: { id: string; name: string; i: number; j: number }[] };
+  /** The Hinterlands' great crag behind the gryphons' aerie (round the aerie landmark, m): its solid cells drawn as grey
+   *  pinnacles rather than the pines of the zone's other crags. */
+  peak?: { x: number; z: number; r: number };
 }
 /** The zones laid out from hand-built chunks (Steve, 2026-12-16: every wild zone), and their decks; the crypt (no longer flown to) is still `layCave`'s. */
-const CHUNK_DECKS: Partial<Record<DungeonKind, ChunkDef[]>> = { forest: FOREST_CHUNKS, canyons: CANYON_CHUNKS, cave: CAVE_CHUNKS, swamp: SWAMP_CHUNKS, snow: SNOW_CHUNKS, jungle: JUNGLE_CHUNKS, desert: DESERT_CHUNKS, peaks: PEAKS_CHUNKS, haunted: HAUNTED_CHUNKS, plains: PLAINS_CHUNKS, moonwood: MOONWOOD_CHUNKS, cove: COVE_CHUNKS, crater: CRATER_CHUNKS, plague: PLAGUE_CHUNKS, barrens: BARRENS_CHUNKS };
+const CHUNK_DECKS: Partial<Record<DungeonKind, ChunkDef[]>> = { forest: FOREST_CHUNKS, canyons: CANYON_CHUNKS, cave: CAVE_CHUNKS, swamp: SWAMP_CHUNKS, snow: SNOW_CHUNKS, jungle: JUNGLE_CHUNKS, desert: DESERT_CHUNKS, peaks: PEAKS_CHUNKS, haunted: HAUNTED_CHUNKS, plains: PLAINS_CHUNKS, moonwood: MOONWOOD_CHUNKS, cove: COVE_CHUNKS, crater: CRATER_CHUNKS, plague: PLAGUE_CHUNKS, hinterlands: HINTERLANDS_CHUNKS, barrens: BARRENS_CHUNKS };
 /** A box of scenery cells (inclusive). */
 export interface Box { cx0: number; cx1: number; cz0: number; cz1: number }
 const inBox = (b: Box, p: Vec) => p.x >= b.cx0 * CELL && p.x < (b.cx1 + 1) * CELL && p.z >= b.cz0 * CELL && p.z < (b.cz1 + 1) * CELL;
@@ -260,15 +264,14 @@ const PLAGUE_TIERS: EnemyType[][][] = [
 // STARTING zone, Elwynn Forest and Westfall): sounders of ridgeback boars and timber wolf packs in the meadows, Redmask
 // outlaw gangs (cutthroats, firebrands with them later: our Defias, moved from Gloomwood with their lumber mill), gnoll
 // packs (scavengers, then spirithowlers and maulers: Westfall's Riverpaw, shared with Gloomwood), kobold diggers by the
-// mine (rockcallers among the later ones: Elwynn's, shared with the cave), and rogue harvest golems (Haybound Threshers, a
+// mine and their camp (rockcallers among the later ones: Elwynn's, from the cave by way of Brightwood), and rogue harvest golems (Haybound Threshers, a
 // Scarewatch among the later ones) in the farmland (`Cave.farm`, farmCountry).
-// Up in the highlands round its rim (`Cave.alt`): gryphons, Highland Owlbeasts and Silvermane Wolf packs (the Hinterlands'
-// till that zone ships), where the lowland beasts (boars, timber wolves) don't go (farmCountry).
+// (Its highlands, the gryphons, owlbeasts and Silvermane Wolves among them, became the Hinterlands, 2026-12-16.)
 const PLAINS_TIERS: EnemyType[][][] = [
-  [['boar', 'boar', 'boar'], ['wolf', 'wolf'], ['woodbandit', 'woodbandit', 'woodbandit'], ['gnoll', 'gnoll', 'gnoll'], ['kobold', 'kobold', 'kobold'], ['harvestgolem', 'harvestgolem'], ['boar', 'boar'], ['wolf', 'wolf', 'wolf'], ['gryphon', 'gryphon'], ['owlbeast'], ['silvermane', 'silvermane', 'silvermane'], ['woodbandit', 'woodbandit']],
-  [['boar', 'boar', 'boar', 'boar'], ['wolf', 'wolf', 'wolf'], ['woodbandit', 'woodbandit', 'woodbandit', 'banditmage'], ['gnoll', 'gnoll', 'gnoll', 'gnollmystic'], ['kobold', 'kobold', 'kobold', 'rockcaller'], ['harvestgolem', 'harvestgolem', 'harvestgolem'], ['harvestgolem', 'harvestwatcher'], ['boar', 'boar', 'boar'], ['wolf', 'wolf', 'wolf', 'wolf'], ['gryphon', 'gryphon'], ['gryphon', 'gryphon'], ['owlbeast', 'owlbeast'], ['silvermane', 'silvermane', 'silvermane', 'silvermane'], ['silvermane', 'silvermane', 'silvermane'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit']],
-  [['boar', 'boar', 'boar', 'boar'], ['wolf', 'wolf', 'wolf', 'wolf'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'banditmage'], ['gnollbrute', 'gnoll', 'gnoll', 'gnollmystic'], ['kobold', 'kobold', 'kobold', 'kobold', 'rockcaller'], ['harvestgolem', 'harvestgolem', 'harvestwatcher'], ['harvestwatcher', 'harvestgolem', 'harvestgolem'], ['boar', 'boar', 'boar', 'boar', 'boar'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['gryphon', 'gryphon', 'gryphon'], ['gryphon', 'gryphon'], ['owlbeast', 'owlbeast'], ['silvermane', 'silvermane', 'silvermane', 'silvermane'], ['silvermane', 'silvermane', 'silvermane', 'silvermane', 'silvermane'], ['woodbandit', 'woodbandit', 'woodbandit', 'banditmage', 'banditmage']],
-  [['boar', 'boar', 'boar', 'boar', 'boar'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'banditmage', 'banditmage'], ['gnollbrute', 'gnoll', 'gnoll', 'gnoll', 'gnollmystic', 'gnollmystic'], ['kobold', 'kobold', 'kobold', 'kobold', 'rockcaller', 'rockcaller'], ['harvestwatcher', 'harvestwatcher', 'harvestgolem'], ['harvestgolem', 'harvestgolem', 'harvestgolem', 'harvestwatcher'], ['boar', 'boar', 'boar', 'boar', 'boar', 'boar'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['gryphon', 'gryphon', 'gryphon'], ['gryphon', 'gryphon', 'gryphon'], ['owlbeast', 'owlbeast', 'owlbeast'], ['silvermane', 'silvermane', 'silvermane', 'silvermane', 'silvermane'], ['silvermane', 'silvermane', 'silvermane', 'silvermane', 'silvermane', 'silvermane'], ['gnollbrute', 'gnollbrute', 'gnollmystic']],
+  [['boar', 'boar', 'boar'], ['wolf', 'wolf'], ['woodbandit', 'woodbandit', 'woodbandit'], ['gnoll', 'gnoll', 'gnoll'], ['kobold', 'kobold', 'kobold'], ['harvestgolem', 'harvestgolem'], ['boar', 'boar'], ['wolf', 'wolf', 'wolf'], ['woodbandit', 'woodbandit']],
+  [['boar', 'boar', 'boar', 'boar'], ['wolf', 'wolf', 'wolf'], ['woodbandit', 'woodbandit', 'woodbandit', 'banditmage'], ['gnoll', 'gnoll', 'gnoll', 'gnollmystic'], ['kobold', 'kobold', 'kobold', 'rockcaller'], ['harvestgolem', 'harvestgolem', 'harvestgolem'], ['harvestgolem', 'harvestwatcher'], ['boar', 'boar', 'boar'], ['wolf', 'wolf', 'wolf', 'wolf'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit']],
+  [['boar', 'boar', 'boar', 'boar'], ['wolf', 'wolf', 'wolf', 'wolf'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'banditmage'], ['gnollbrute', 'gnoll', 'gnoll', 'gnollmystic'], ['kobold', 'kobold', 'kobold', 'kobold', 'rockcaller'], ['harvestgolem', 'harvestgolem', 'harvestwatcher'], ['harvestwatcher', 'harvestgolem', 'harvestgolem'], ['boar', 'boar', 'boar', 'boar', 'boar'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['woodbandit', 'woodbandit', 'woodbandit', 'banditmage', 'banditmage']],
+  [['boar', 'boar', 'boar', 'boar', 'boar'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'banditmage', 'banditmage'], ['gnollbrute', 'gnoll', 'gnoll', 'gnoll', 'gnollmystic', 'gnollmystic'], ['kobold', 'kobold', 'kobold', 'kobold', 'rockcaller', 'rockcaller'], ['harvestwatcher', 'harvestwatcher', 'harvestgolem'], ['harvestgolem', 'harvestgolem', 'harvestgolem', 'harvestwatcher'], ['boar', 'boar', 'boar', 'boar', 'boar', 'boar'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['gnollbrute', 'gnollbrute', 'gnollmystic']],
 ];
 // The Barrens (code name `barrens`; Steve, 2026-12-15: the savanna half of the old wild plains): centaur war bands (a
 // windseer or two, an ironhoof among the later ones) round their oasis, Sunhide lion prides (huntresses in twos, a maned
@@ -364,10 +367,20 @@ const COVE_TIERS: EnemyType[][][] = [
   [['naga', 'naga', 'naga', 'nagacaster', 'nagacaster'], ['naga', 'naga', 'naga', 'naga', 'naga', 'nagacaster'], ['waterelemental', 'waterelemental', 'waterelemental'], ['waterelemental', 'waterelemental', 'naga', 'naga'], ['naga', 'naga', 'naga', 'naga', 'nagacaster'], ['naga', 'naga', 'nagacaster', 'nagacaster', 'nagacaster'], ['turtle', 'turtle', 'turtle'], ['turtle', 'turtle', 'turtle'], ['crab', 'crab', 'crab', 'crab'], ['crab', 'crab', 'crab'], ['makrura', 'makrura', 'makrurabrute', 'makrurabrute'], ['makrurabrute', 'makrura', 'makrura', 'makrura']],
 ];
 
+// The Hinterlands (2026-12-16, Steve: a zone of its own, after Classic's Hinterlands and Arathi's hills): Mossjaw forest
+// trolls (headhunters with spears, axe throwers, witch doctors further in), as the Witherbark and Vilebranch trolls;
+// Wildcrest Gryphons round the crags, as Aerie Peak's wild gryphons; Highland Owlbeasts; and Silvermane Wolves.
+const HINTERLANDS_TIERS: EnemyType[][][] = [
+  [['foresttroll', 'foresttroll', 'foresttrollaxe'], ['foresttrollaxe', 'foresttrollaxe'], ['gryphon', 'gryphon'], ['owlbeast'], ['silvermane', 'silvermane', 'silvermane']],
+  [['foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer'], ['foresttrollaxe', 'foresttrollaxe', 'foresttrollhexer'], ['gryphon', 'gryphon', 'gryphon'], ['owlbeast', 'owlbeast'], ['silvermane', 'silvermane', 'silvermane', 'silvermane']],
+  [['foresttroll', 'foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer'], ['foresttrollhexer', 'foresttrollhexer', 'foresttroll', 'foresttroll'], ['gryphon', 'gryphon', 'gryphon'], ['owlbeast', 'owlbeast', 'owlbeast'], ['silvermane', 'silvermane', 'silvermane', 'silvermane', 'silvermane']],
+  [['foresttroll', 'foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'foresttrollhexer'], ['foresttrollaxe', 'foresttrollaxe', 'foresttrollaxe', 'foresttrollhexer'], ['gryphon', 'gryphon', 'gryphon', 'gryphon'], ['owlbeast', 'owlbeast', 'owlbeast'], ['silvermane', 'silvermane', 'silvermane', 'silvermane', 'silvermane', 'silvermane']],
+];
+
 /** Every mob type a wild zone's camps can hold, in the order its tables first name them (the forest's landmarks' camps
  *  too); used by the zone showcase images (scripts/showcase.py). */
 /** Each wild zone's camps, by tier (`TIERS` is Gloomwood's). */
-const TIER_TABLES: Record<DungeonKind, EnemyType[][][]> = { forest: TIERS, cave: MINE_TIERS, crypt: CRYPT_TIERS, swamp: SWAMP_TIERS, desert: DESERT_TIERS, snow: SNOW_TIERS, peaks: PEAKS_TIERS, haunted: HAUNTED_TIERS, plains: PLAINS_TIERS, jungle: JUNGLE_TIERS, cove: COVE_TIERS, canyons: CANYON_TIERS, moonwood: MOONWOOD_TIERS, crater: CRATER_TIERS, plague: PLAGUE_TIERS, barrens: BARRENS_TIERS };
+const TIER_TABLES: Record<DungeonKind, EnemyType[][][]> = { forest: TIERS, cave: MINE_TIERS, crypt: CRYPT_TIERS, swamp: SWAMP_TIERS, desert: DESERT_TIERS, snow: SNOW_TIERS, peaks: PEAKS_TIERS, haunted: HAUNTED_TIERS, plains: PLAINS_TIERS, jungle: JUNGLE_TIERS, cove: COVE_TIERS, canyons: CANYON_TIERS, moonwood: MOONWOOD_TIERS, crater: CRATER_TIERS, plague: PLAGUE_TIERS, hinterlands: HINTERLANDS_TIERS, barrens: BARRENS_TIERS };
 export function campTypes(kind: WildKind): EnemyType[] {
   const tables: EnemyType[][][][] = [TIER_TABLES[kind]];
   return [...new Set(tables.flat(3))];
@@ -413,7 +426,7 @@ function layCave(r: () => number, kind: DungeonKind, box: Box, land: { cx: numbe
   for (const k of [...open].sort()) {
     const [cx, cz] = k.split(',').map(Number);
     const walls = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dz]) => !open.has(key(cx + dx, cz + dz)) && cellInBox(box, cx + dx, cz + dz));
-    if (walls.length && r() < 0.3 && !['desert', 'snow', 'peaks', 'plains', 'cove', 'canyons', 'moonwood', 'crypt', 'barrens'].includes(kind)) { // (the desert, snowfields, peaks, plains, cove and canyons are light enough: no torches)
+    if (walls.length && r() < 0.3 && !['desert', 'snow', 'peaks', 'plains', 'cove', 'canyons', 'moonwood', 'hinterlands', 'crypt', 'barrens'].includes(kind)) { // (the desert, snowfields, peaks, plains, cove and canyons are light enough: no torches)
       const [dx, dz] = walls[0];
       torches.push({ x: (cx + 0.5 + dx * 0.38) * CELL, z: (cz + 0.5 + dz * 0.38) * CELL });
     }
@@ -656,7 +669,7 @@ function farmCountry(seed: number, cave: Cave, camps: CampDef[], anchors?: { kin
   let s = (seed ^ 0x3fa2b71) >>> 0;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const key = (x: number, z: number) => `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`, low = (c: Vec) => !cave.alt?.has(key(c.x, c.z));
-  const golem = (g: EnemyType[]) => g.some(e => e === 'harvestgolem' || e === 'harvestwatcher'), owl = (g: EnemyType[]) => g.includes('owlbeast'), wolves = (g: EnemyType[]) => g.includes('silvermane');
+  const golem = (g: EnemyType[]) => g.some(e => e === 'harvestgolem' || e === 'harvestwatcher');
   const wild = camps.filter(c => !c.boss), start = cave.start;
   const home = anchors?.find(a => a.kind === 'farmstead'), others = anchors?.filter(a => a.kind !== 'farmstead') ?? [];
   const at: Vec = home ? { x: home.x, z: home.z } : wild.filter(c => low(c) && Math.hypot(c.x - start.x, c.z - start.z) > FARM_R + 16)
@@ -676,24 +689,7 @@ function farmCountry(seed: number, cave: Cave, camps: CampDef[], anchors?: { kin
   for (const c of wild) {
     const inside = cells.has(key(c.x, c.z)), list = PLAINS_TIERS[c.tier] ?? PLAINS_TIERS[0];
     if (inside && !golem(c.enemies)) c.enemies = [...pick(r(), list.filter(golem))];
-    else if (!inside && golem(c.enemies)) c.enemies = [...pick(r(), list.filter(g => !golem(g) && !owl(g) && !wolves(g)))];
-  }
-  // The owlbeasts and the Silvermane Wolves (the Hinterlands') keep to the highlands: none down in the lowland; about a
-  // third of the highland camps the owlbeasts', and the lowland beasts (boars, timber wolves) don't go up
-  // there: half the camps of theirs left up there become silvermane packs, the rest the highlands' others.
-  const high = (g: EnemyType[]) => owl(g) || wolves(g), lowBeast = (g: EnemyType[]) => g.some(e => e === 'boar' || e === 'wolf');
-  for (const c of wild) {
-    if (cells.has(key(c.x, c.z))) continue;
-    const list = PLAINS_TIERS[c.tier] ?? PLAINS_TIERS[0];
-    if (low(c) && high(c.enemies)) c.enemies = [...pick(r(), list.filter(g => !golem(g) && !high(g)))];
-    else if (!low(c) && !owl(c.enemies) && r() < 0.34) c.enemies = [...pick(r(), list.filter(owl))];
-    else if (!low(c) && lowBeast(c.enemies)) c.enemies = [...pick(r(), r() < 0.5 ? list.filter(wolves) : list.filter(g => !golem(g) && !high(g) && !lowBeast(g)))];
-  }
-  // (Every map has its Silvermane Wolves: with a zone's camps in a score of areas, if none came out theirs, a highland
-  // area that isn't the owlbeasts' becomes theirs, all of it.)
-  if (!wild.some(c => wolves(c.enemies) && (c.area === undefined || areaKindOf(wild.filter(o => o.area === c.area)).every(e => e === 'silvermane')))) {
-    const up = wild.filter(c => !low(c) && !owl(c.enemies)), c = up[Math.floor(r() * up.length)];
-    if (c) for (const o of wild) if (o === c || (c.area !== undefined && o.area === c.area)) o.enemies = [...pick(r(), (PLAINS_TIERS[o.tier] ?? PLAINS_TIERS[0]).filter(wolves))];
+    else if (!inside && golem(c.enemies)) c.enemies = [...pick(r(), list.filter(g => !golem(g)))];
   }
   return { cells, x: at.x, z: at.z, r: FARM_R };
 }
@@ -820,6 +816,9 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
   if ((kind === 'plains' || kind === 'canyons') && !deck) cave.alt = altCountry(seed, cave);
   if (kind === 'plains') cave.farm = farmCountry(seed, cave, camps, laid.anchors);
   const siteClear = new Set<string>(), marks = laid.anchors ? placeMarksAt(seed, laid.anchors, siteCells, siteClear) : placeMarks(seed, kind, cave, camps, [lair, cave.start, ...shrines], siteCells, siteClear);
+  // (The Hinterlands' great crag, round the gryphons' aerie.)
+  const aerie = marks.find(m => m.kind === 'aerie');
+  if (aerie) cave.peak = { x: aerie.x, z: aerie.z, r: 46 };
   // (The bridges over a chunked zone's chasms, as scenery of their own.)
   for (const b of cave.bridges ?? []) { const k = `${Math.floor(b.x / CELL)},${Math.floor(b.z / CELL)}`; siteCells.set(k, [...(siteCells.get(k) ?? []), { kind: 'lm_rope_bridge', x: b.x, z: b.z, rot: b.rot, scale: b.len / BRIDGE_LEN, r: 0 }]); }
   if (cave.farm) farmFields(seed, cave, [lair, cave.start, ...shrines], siteCells, siteClear);
@@ -1150,7 +1149,7 @@ function caveProps(z: Zone, cx: number, cz: number, rnd: () => number): Prop[] {
   if (dg.kind === 'swamp') return swampProps(dg, cx, cz, rnd);
   if (dg.kind === 'desert') return desertProps(dg, cx, cz, rnd);
   if (dg.kind === 'snow') return snowProps(dg, cx, cz, rnd);
-  if (dg.kind === 'peaks' || dg.kind === 'haunted' || dg.kind === 'plains' || dg.kind === 'jungle' || dg.kind === 'cove' || dg.kind === 'canyons' || dg.kind === 'moonwood' || dg.kind === 'crater' || dg.kind === 'plague' || dg.kind === 'barrens') return wildProps(dg, cx, cz, rnd);
+  if (dg.kind === 'peaks' || dg.kind === 'haunted' || dg.kind === 'plains' || dg.kind === 'jungle' || dg.kind === 'cove' || dg.kind === 'canyons' || dg.kind === 'moonwood' || dg.kind === 'crater' || dg.kind === 'plague' || dg.kind === 'hinterlands' || dg.kind === 'barrens') return wildProps(dg, cx, cz, rnd);
   const out: Prop[] = [], open = dg.open, has = (i: number, j: number) => open.has(`${i},${j}`);
   if (!has(cx, cz)) {
     let near = false;
@@ -1476,7 +1475,7 @@ function snowProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
  *    pits (`water`) drawn by the view.
  *  - The Plaguelands: the blight (`pl_*`, recoloured by the view): dead trees bleached grey-brown, the dead orchards'
  *    fruit trees bare and sickly, grey crags, broken fences and farm walls, graves, bones and dead tufts. */
-const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'crater' | 'plague' | 'barrens', { low: [string, number][]; side: [string, number][]; tall: [string, number][]; solid: [string, number][]; dress: [string, number][]; dressing: number }> = {
+const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'crater' | 'plague' | 'hinterlands' | 'barrens', { low: [string, number][]; side: [string, number][]; tall: [string, number][]; solid: [string, number][]; dress: [string, number][]; dressing: number }> = {
   peaks: {
     low: [['rock_a', 1.6], ['rock_c', 1.5], ['rock_e', 1.6], ['f_rock_3_a', 0.9]], side: [['rock_a', 3.2], ['rock_b', 3.4], ['rock_d', 3.2]],
     tall: [['rock_a', 5.5], ['rock_b', 6], ['rock_c', 6], ['rock_d', 5.5], ['mountain', 2.4], ['lm_basalt', 1.3], ['lm_obsidian_a', 1.2]], solid: [['rock_b', 3.6], ['rock_d', 3.4], ['un_dead_1', 2], ['lm_obsidian_a', 0.8], ['lm_obsidian_b', 0.8], ['lm_basalt', 0.7]],
@@ -1527,6 +1526,11 @@ const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons
     tall: [['pl_dead_b', 2.4], ['pl_orchard_b', 2.2], ['pl_dead', 2.3], ['pl_orchard', 2.1], ['pl_dead_b', 2.2], ['pl_rock_d', 4.6]], solid: [['pl_orchard', 1.9], ['pl_dead', 2.1], ['pl_orchard_b', 2], ['pl_rock_b', 2.6], ['wall_broken', 0.7]],
     dress: [['pl_tuft', FOREST * 1.2], ['pl_tuft', FOREST * 1.0], ['hw_bone_a', HW], ['hw_ribcage', HW * 1.2], ['hw_skull', HW], ['hw_grave_a', HW * 1.2], ['hw_fence_broken', HW * 1.1], ['pl_pebble', FOREST * 1.6], ['un_stump', 1.6], ['pl_dead_s', HW * 1.2], ['rubble_half', 0.5]], dressing: 0.36,
   },
+  hinterlands: {
+    low: [['f_rock_3_b', 1], ['f_bush_2_a', FOREST * 1.5], ['rock_e', 1.5], ['f_bush_4_a', FOREST * 1.5]], side: [['un_pine_2', 2], ['un_pine_4', 2], ['rock_b', 3], ['un_oak_2', 1.8]],
+    tall: [['un_pine_1', 2.5], ['un_pine_3', 2.6], ['un_pine_5', 2.5], ['rock_a', 4.8], ['rock_d', 4.4], ['un_pine_1', 2.3]], solid: [['lm_hillock', 1.1], ['lm_hillock', 1.3], ['lm_drystone', 1], ['rock_d', 2.6], ['un_pine_2', 2], ['un_pine_4', 2.1], ['wall_broken', 0.75], ['un_oak_5', 2]],
+    dress: [['f_grass_1_a', FOREST * 1.2], ['f_grass_2_a', FOREST * 1.2], ['f_bush_3_a', FOREST * 1.2], ['f_rock_2_b', FOREST * 1.6], ['f_rock_2_d', FOREST * 1.6], ['lm_drystone', 1], ['sw_flower_3', 3], ['un_stump', 1.6], ['rubble_half', 0.5]], dressing: 0.45,
+  },
 };
 /** The second countries' scenery (`Cave.alt`), in place of the zone's own:
  *  - The plains' highlands (Arathi, the Hinterlands): dark pines and grey crags for walls, grassy knolls, standing stones
@@ -1559,6 +1563,14 @@ function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
   if (dg.lava.has(`${cx},${cz}`) || dg.built.has(`${cx},${cz}`)) return out; // (the lava's own, and the cove's sea: drawn by the view; a shack's cell: its own)
   if (!has(cx, cz)) {
     const near = [-1, 0, 1].some(i => [-1, 0, 1].some(j => has(cx + i, cz + j)));
+    if (!near && dg.kind === 'hinterlands' && cellInBox(dg.box, cx, cz)) {
+      // (The Aerie's great crag: grey pinnacles heaped up, tallest toward its heart; any other crag's: dark pines packed
+      // close among boulders, so it stands as a wooded crag.)
+      const pk = dg.peak, d = pk ? Math.hypot((cx + 0.5) * CELL - pk.x, (cz + 0.5) * CELL - pk.z) : 1e9;
+      if (pk && d < pk.r) { const k = rnd(); if (k < 0.3) put(['mountain', 3], 1 + (1 - d / pk.r) * 0.6 + rnd() * 0.3, 1); else if (k < 0.75) put(pick(rnd(), [['rock_a', 9], ['rock_c', 10], ['rock_b', 10], ['rock_d', 9]] as [string, number][]), 1 + (1 - d / pk.r) * 0.8 + rnd() * 0.3, 1); }
+      else put(pick(rnd(), [['un_pine_1', 2.6], ['un_pine_3', 2.7], ['un_pine_5', 2.6], ['rock_a', 4.6], ['un_pine_2', 2.3]] as [string, number][]), 0.9 + rnd() * 0.3, 1);
+      return out;
+    }
     if (!near && dg.kind === 'moonwood' && cellInBox(dg.box, cx, cz)) {
       // (A grove's heart: great trees packed close, so it stands as a wood rather than a ring.)
       put(pick(rnd(), [['mw_oak_1', 2.9], ['mw_oak_3', 2.9], ['mw_oak_5', 2.6], ['mw_pine', 2.8]] as [string, number][]), 0.9 + rnd() * 0.3, 1);
@@ -1582,6 +1594,11 @@ function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
       return out;
     }
     if (!near && !edgeWall(dg, cx, cz)) return out;
+    if (dg.peak && Math.hypot((cx + 0.5) * CELL - dg.peak.x, (cz + 0.5) * CELL - dg.peak.z) < dg.peak.r) {
+      // (The Aerie's crag's faces: sheer grey rock, even on the camera's side.)
+      put(pick(rnd(), [['rock_a', 7], ['rock_c', 7.5], ['rock_b', 7], ['rock_d', 7]] as [string, number][]), 0.9 + rnd() * 0.3);
+      return out;
+    }
     const camSide = has(cx, cz - 1) || has(cx - 1, cz - 1) || has(cx + 1, cz - 1), beside = has(cx - 1, cz) || has(cx + 1, cz);
     // (A chunked zone's rock is laid out by hand, spires and all: heaped up high wherever it is, so none of it reads as
     // bare ground; what stands between you and the camera only half as high.)

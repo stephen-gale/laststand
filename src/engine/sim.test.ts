@@ -55,25 +55,19 @@ const talkTo = (s: State, k: number, pick = 0) => { there(s); s.player.pos = { .
 const home = (s: State) => { if (zone(s.worldSeed).kind !== 'town') { s.worldSeed = zoneSeed(s.townSeed, 'town'); s.camps = []; s.shrines = []; s.loot = []; } return s; };
 const press = (id: Input['ability']) => (k: number): Partial<Input> => ({ ability: k === 0 ? id : null });
 
-describe('the highland owlbeasts', () => {
-  it('camp only up in the wild plains\' highlands, and are there on every map', () => {
+describe('the Hinterlands (the Highwold)', () => {
+  it('holds the highland mobs on every map (forest trolls, gryphons, owlbeasts, Silvermane Wolves), and the plains none of them', () => {
     for (let seed = 1; seed <= 6; seed++) {
-      const z = zone(zoneSeed(seed, 'plains')), cave = z.dungeons[0];
-      const owls = z.camps.filter(c => c.enemies.includes('owlbeast'));
-      expect(owls.length, `seed ${seed}`).toBeGreaterThan(0);
-      for (const c of owls) expect(cave.alt?.has(`${Math.floor(c.x / CELL)},${Math.floor(c.z / CELL)}`), `seed ${seed}`).toBe(true);
+      const mobs = zone(zoneSeed(seed, 'hinterlands')).camps.flatMap(c => c.enemies);
+      for (const t of ['foresttroll', 'gryphon', 'owlbeast', 'silvermane'] as const) expect(mobs.includes(t), `seed ${seed} ${t}`).toBe(true);
+      const plains = zone(zoneSeed(seed, 'plains')).camps.flatMap(c => c.enemies);
+      for (const t of ['gryphon', 'owlbeast', 'silvermane'] as const) expect(plains.includes(t), `seed ${seed} ${t}`).toBe(false);
     }
   });
-});
-
-describe('the Silvermane Wolves', () => {
-  it('camp in packs of their own only up in the wild plains\' highlands, on every map, where the lowland beasts never go', () => {
+  it('has the great crag behind the gryphons\' aerie', () => {
     for (let seed = 1; seed <= 6; seed++) {
-      const z = zone(zoneSeed(seed, 'plains')), cave = z.dungeons[0], high = (c: { x: number; z: number }) => !!cave.alt?.has(`${Math.floor(c.x / CELL)},${Math.floor(c.z / CELL)}`);
-      const wolves = z.camps.filter(c => c.enemies.includes('silvermane'));
-      expect(wolves.length, `seed ${seed}`).toBeGreaterThan(0);
-      for (const c of wolves) { expect(high(c), `seed ${seed}`).toBe(true); expect(c.enemies.every(e => e === 'silvermane')).toBe(true); }
-      for (const c of z.camps.filter(c => !c.boss && high(c))) expect(c.enemies.some(e => ['boar', 'strider', 'lion', 'lioness'].includes(e)), c.enemies.join()).toBe(false);
+      const z = zone(zoneSeed(seed, 'hinterlands')), a = z.marks!.find(m => m.kind === 'aerie')!;
+      expect(z.dungeons[0].peak).toEqual({ x: a.x, z: a.z, r: 46 });
     }
   });
 });
@@ -1181,14 +1175,18 @@ describe('mob areas (WoW-style, Steve 2026-12-16)', () => {
   });
   it('pulling one brings only it (and any of its area that wandered within reach), not the next one along', () => {
     const s = flyTo(newGame(7, 7), 'plains').s, z = zone(s.worldSeed);
-    const c = z.camps.find(c => c.area !== undefined && !PASSIVE.includes(c.enemies[0]))!, sib = z.camps.filter(o => o.area === c.area && o !== c);
+    // (A wanderer with room round it to come at it from a side where no other of its area can see you.)
+    const ring = (c: { x: number; z: number }) => Array.from({ length: 16 }, (_, k) => ({ x: c.x + Math.sin(k / 16 * 6.28) * CAMP.aggro * 0.8, z: c.z + Math.cos(k / 16 * 6.28) * CAMP.aggro * 0.8 }));
+    const sibOf = (c: typeof z.camps[number]) => z.camps.filter(o => o.area === c.area && o !== c);
+    const clearOf = (c: typeof z.camps[number], p: { x: number; z: number }) => sibOf(c).slice(1).every(o => Math.hypot(o.x - p.x, o.z - p.z) > CAMP.aggro + 1);
+    const c = z.camps.find(c => c.area !== undefined && !PASSIVE.includes(c.enemies[0]) && sibOf(c).length > 1 && ring(c).some(p => clearOf(c, p)))!, sib = sibOf(c);
     s.enemies = [c, ...sib].map((d, k): Enemy => ({ id: 900 + k, type: d.enemies[0], level: s.level, camp: d.id, home: { x: d.x, z: d.z }, pos: { x: d.x, z: d.z }, knock: { x: 0, z: 0 }, facing: 0,
       hp: 50, maxHp: 50, state: 'idle', t: 99, cd: 99, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 }));
     for (const x of s.camps) x.status = [c, ...sib].some(d => d.id === x.id) ? 'awake' : 'cleared';
     // One stands right beside it: it comes too; the rest, further off, stay.
     s.enemies[1].pos = { x: c.x + SPREAD.link * 0.5, z: c.z }; s.enemies[1].home = { ...s.enemies[1].pos };
     // (You come at it from the side away from the rest.)
-    s.player.pos = Array.from({ length: 16 }, (_, k) => ({ x: c.x + Math.sin(k / 16 * 6.28) * CAMP.aggro * 0.8, z: c.z + Math.cos(k / 16 * 6.28) * CAMP.aggro * 0.8 }))
+    s.player.pos = ring(c).filter(p => clearOf(c, p))
       .sort((a, b) => Math.min(...sib.map(o => Math.hypot(o.x - b.x, o.z - b.z))) - Math.min(...sib.map(o => Math.hypot(o.x - a.x, o.z - a.z))))[0];
     const r = run(s, 2).s;
     expect(r.enemies[0].state).toBe('chase'); expect(r.enemies[1].state).toBe('chase');
@@ -1223,8 +1221,8 @@ describe('zones', () => {
   it('each biome is a zone of its own, as big as the forest: dozens of camps of its own mobs, harder further from the flight point, all reachable from it', () => {
     const MOBS: Record<string, string[]> = {
       cave: ['goblin', 'hobgoblin', 'goblincaster', 'rat', 'spider', 'bat', 'nightwing', 'spikeooze', 'mushnub', 'mushbrute', 'kobold', 'rockcaller', 'rockelemental', 'trogg', 'troggcaster'], swamp: ['wasp', 'snake', 'serpent', 'frog', 'ooze', 'tarooze', 'mirefin', 'murloc', 'tideseer', 'crocolisk'], desert: ['airelemental', 'scorpid', 'silithid', 'silithidreaver', 'silithidwasp', 'bandit', 'prickling', 'thornhulk', 'raptor', 'sandtroll', 'sandtrollhexer', 'vulture', 'roc'],
-      snow: ['snowling', 'raider', 'yeti', 'gnome', 'sparkwright', 'radguard', 'bear'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder'], haunted: ['bat', 'nightwing', 'mossflayer', 'mosscannibal', 'cryptfiend', 'mossflayer', 'mosscannibal', 'plaguehound', 'grub', 'grubdevourer', 'abomination', 'abomspewer', 'gargoyle', 'plaguebear', 'plagueboar', 'worg', 'worgen', 'worgencaster', 'banshee', 'gravewarden', 'plaguebrewer', 'necromancer', 'deathstalker', 'ghost', 'wraith', 'witch', 'bat', 'zombie', 'ghoul', 'minion', 'archer', 'skelmage', 'brute'], plains: ['silvermane', 'owlbeast', 'harvestgolem', 'harvestwatcher', 'gryphon', 'boar', 'wolf', 'woodbandit', 'banditmage', 'gnoll', 'gnollmystic', 'gnollbrute', 'kobold', 'rockcaller'], barrens: ['thunderlizard', 'lion', 'lioness', 'strider', 'kodo', 'centaur', 'centaurcaster', 'centaurbrute', 'hyena', 'raptor', 'quilboar', 'earthcaller'],
-      jungle: ['tiger', 'tribal', 'birb', 'armabee', 'monkroose', 'troll', 'trollaxe', 'trollhexer', 'panther', 'gorilla', 'silverback'], crater: ['velociraptor', 'trex', 'pterrordax', 'tarooze', 'tarbeast', 'golemling', 'golem', 'gorilla', 'silverback', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul', 'ghost', 'wraith'], plague: ['zombie', 'ghoul', 'banshee', 'necromancer', 'minion', 'archer', 'skelmage', 'brute', 'plaguebear', 'plagueboar', 'plaguehound', 'gargoyle', 'abomination', 'abomspewer', 'grub', 'grubdevourer', 'mossflayer', 'mosscannibal', 'cryptfiend'],
+      snow: ['snowling', 'raider', 'yeti', 'gnome', 'sparkwright', 'radguard', 'bear'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder'], haunted: ['bat', 'nightwing', 'mossflayer', 'mosscannibal', 'cryptfiend', 'mossflayer', 'mosscannibal', 'plaguehound', 'grub', 'grubdevourer', 'abomination', 'abomspewer', 'gargoyle', 'plaguebear', 'plagueboar', 'worg', 'worgen', 'worgencaster', 'banshee', 'gravewarden', 'plaguebrewer', 'necromancer', 'deathstalker', 'ghost', 'wraith', 'witch', 'bat', 'zombie', 'ghoul', 'minion', 'archer', 'skelmage', 'brute'], plains: ['harvestgolem', 'harvestwatcher', 'boar', 'wolf', 'woodbandit', 'banditmage', 'gnoll', 'gnollmystic', 'gnollbrute', 'kobold', 'rockcaller'], barrens: ['thunderlizard', 'lion', 'lioness', 'strider', 'kodo', 'centaur', 'centaurcaster', 'centaurbrute', 'hyena', 'raptor', 'quilboar', 'earthcaller'],
+      jungle: ['tiger', 'tribal', 'birb', 'armabee', 'monkroose', 'troll', 'trollaxe', 'trollhexer', 'panther', 'gorilla', 'silverback'], hinterlands: ['foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'gryphon', 'owlbeast', 'silvermane'], crater: ['velociraptor', 'trex', 'pterrordax', 'tarooze', 'tarbeast', 'golemling', 'golem', 'gorilla', 'silverback', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul', 'ghost', 'wraith'], plague: ['zombie', 'ghoul', 'banshee', 'necromancer', 'minion', 'archer', 'skelmage', 'brute', 'plaguebear', 'plagueboar', 'plaguehound', 'gargoyle', 'abomination', 'abomspewer', 'grub', 'grubdevourer', 'mossflayer', 'mosscannibal', 'cryptfiend'],
       cove: ['crab', 'corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster', 'waterelemental', 'turtle', 'makrura', 'makrurabrute'], canyons: ['trogg', 'troggcaster', 'rockelemental', 'goblin', 'goblincaster', 'hobgoblin', 'shredder', 'chimaera', 'giant', 'chimaera', 'kodo', 'chimaera', 'basilisk', 'windserpent', 'skycoil', 'harpy', 'harpycaster', 'tauren', 'taurencaster', 'canyonwolf'], moonwood: ['bogbeast', 'dreadlord', 'infernal', 'felhound', 'apparition', 'faerie', 'owl', 'dryad', 'dryadthorn', 'hippogryph', 'nightelf', 'nightelfdruid', 'spiderlurker', 'furbolg', 'furbolgshaman', 'satyr', 'satyrcaster', 'satyrrogue', 'imp', 'succubus', 'felguard', 'moonkin', 'moonkincaster', 'stag', 'fox', 'wolf', 'pactwarlock', 'pactenforcer', 'voidwalker'] };
     for (const seed of [7, 101]) {
       for (const k of ZONES.slice(1)) {
