@@ -8,6 +8,8 @@ repo, so progress survives a cleared browser and moves between devices, a run in
 | The character: its name and class (Warrior, Hunter or Mage, ids `knight`, `archer`, `mage`) and race (`race`, none for Human; a new one is stored as just `{ cls, name, race }` till first loaded), level, XP, talents, gear worn, bag, difficulty, rage ability, the upgrade dot, their town's seed (`townSeed`), the Hunter's tamed beast (`pet`), the zones flown to and quests taken lately (`recent`), transmog's looks collected (`looks`) and looks picked (`mog`) | `warrior-character` | `src/ui/profile.ts` |
 | The camera: behind him or top-down (Settings → Camera) | `warrior-camera` | `src/main.ts` |
 | Camera zoom, 70–160%, more is closer (Settings → Zoom) | `warrior-zoom` | `src/main.ts` |
+| View distance: 1, 1.5 or 2 (Normal, Far, Farthest; Settings → View distance; Far by default) | `warrior-sight` | `src/main.ts` |
+| The frame-rate counter, shown or hidden (Settings → Frame rate; hidden by default) | `warrior-fps` | `src/main.ts` |
 | Mini map: turns, or north up (Settings → Mini map) | `warrior-mapnorth` | `src/main.ts` |
 | The waypoint arrow, on or off (Settings → Waypoint arrow; off by default) | `warrior-guide` | `src/main.ts` |
 | Lifetime stats (the character's), which feed its achievements, and the achievements it has earned (`earned`: id → when) | `warrior-stats` | `src/ui/stats.ts` |

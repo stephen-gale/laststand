@@ -732,7 +732,10 @@ the band's bottom up to five above it.
   when it started until you let go, so he runs straight while the camera comes round; the stick pushes relative to the view (up is the way the camera looks). **Top-down**: the original high
   view, always looking north. With the behind camera, scenery standing between it and him dithers away round the line
   to him, so he's never hidden. Settings → Camera switches between them (kept in the browser, `warrior-camera`); Settings → Zoom brings either closer
-  or further out, 70–160%, more is closer (`warrior-zoom`).
+  or further out, 70–160%, more is closer (`warrior-zoom`). Settings → View distance: Normal (the haze from 48 to 100 m
+  from the camera, scenery built round him to 68 m), Far (the default, 1.5×) or Farthest (2×): the haze, the scenery
+  built round him and the camera's far plane all scale with it (`SIGHT` in `src/ui/world.ts`; `warrior-sight`; the
+  grass stays within about 40 m). Settings → Frame rate shows frames a second and the adaptive resolution top middle (`warrior-fps`).
 
 - **His frame** (beside and under him, on the left, 112 px wide and inset from the edge, as WoW's player frame: his portrait, with his name, health, rage and swing timer stacked under it; his target's frame mirrored on the right, both aligned at the top). His portrait: his head as he's dressed (live: idling, blinking, now and then rolling his neck), the level on the frame's lower left, a red dot
   on its upper right when there's a talent point to spend or an upgrade in the inventory; tap it for the Character

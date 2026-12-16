@@ -61,6 +61,8 @@ body.menu #castbar { display: none; }
 /* WoW's red error line near the top. */
 #err { position: fixed; left: 20px; right: 20px; top: 21%; text-align: center; font: 700 16px var(--body); color: #ff2a1a; text-shadow: 0 1px 2px #000, 0 0 6px #000; opacity: 0; pointer-events: none; z-index: 4; }
 #err.show { animation: errfade 1.6s ease-out forwards; }
+#fps { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 10px); font: 700 12px var(--body); color: #fff; background: #0008; padding: 2px 7px; border-radius: 9px; pointer-events: none; z-index: 4; }
+#fps[hidden] { display: none; }
 @keyframes errfade { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
 /* A quest's card (the learned card's look): what it asks, how far along, and its reward. */
 #questcard .prog { margin: -6px 0 12px; font-weight: 700; color: #f2ead8; }
