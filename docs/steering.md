@@ -1267,7 +1267,8 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
   anywhere (Steve: they threw the silhouette off), knees are round bone caps. Then (Steve, same day: "add some hair
   back", from the reference) a shaggy coat of thick bent locks over the abdomen (`lock()`: 5-sided tapered sweeps that
   stand off the surface and curl down, longest on the ridge) and a dark mane from the crown down the back of the neck.
-  The face (Steve: "improve the head and face design, check census"): from the census faces, a broad pale hood with a
+  The head is painted grey, not white (Steve, same day). The face (Steve: "improve the head and face design, check
+  census"): from the census faces, a broad hood with a
   flat face, its sides flaring down past the cheeks, a brow ridge, three pairs of glossy dark eye domes (painted
   highlight, small green glow in each), a gem on the brow, and two long furred mandibles (S_FANG) hanging over the chest.
 - Clips: Idle, Walk, Attack kept; Hit made from Spider_Jump's crouch (frames 0 to 4 and back); Death rekeyed (body
