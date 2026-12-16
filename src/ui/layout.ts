@@ -86,6 +86,9 @@ export const PROCS = { below: 90, gap: 14 }; // (under his bars, clear of his fe
 /** His frame and his target's (their tops): this many px under his feet (negative: beside his legs, so their bars clear the
  *  ability cluster). */
 export const VITALS_BELOW = -34;
+/** ...but always at least this many px above the cluster's top button (main.ts lifts them), so the target's bar never
+ *  covers an ability, however the camera puts him on screen. */
+export const FRAMES_CLEAR = 8;
 /** The fighting-style button (shown once you have a second style's weapons and level): tap for the next style. */
 export const STYLE_BTN = { x: 30, y: 192, size: 52 };
 /** The previous and next target buttons: bare chevrons (no disc), either side of the screen's middle this far out (px,
