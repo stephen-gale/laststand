@@ -691,23 +691,24 @@ def mirror(path):
     im.pixels.foreach_set(px.reshape(h, w, 4)[:, ::-1, :].ravel()); im.save(); bpy.data.images.remove(im)
 
 
-os.makedirs(OUT, exist_ok=True)
-for mid, (hot, dark, rim, build) in MOVES.items():
-    for w in WEAPONS:
-        name = f'{mid}_{w}'
-        if ONLY and name not in ONLY and mid not in ONLY: continue
+if __name__ == '__main__':  # (zone_icons.py imports the kit above)
+    os.makedirs(OUT, exist_ok=True)
+    for mid, (hot, dark, rim, build) in MOVES.items():
+        for w in WEAPONS:
+            name = f'{mid}_{w}'
+            if ONLY and name not in ONLY and mid not in ONLY: continue
+            sc = reset()
+            backdrop(rgb(hot), rgb(dark)); lights(rgb(rim)); build(w)
+            sc.render.filepath = os.path.join(OUT, name + '.png')
+            bpy.ops.render.render(write_still=True)
+            if mid in MIRROR: mirror(sc.render.filepath)
+            print('wrote', name)
+
+    for mid, (hot, dark, rim, build) in CLASS_MOVES.items():
+        if ONLY and mid not in ONLY: continue
         sc = reset()
-        backdrop(rgb(hot), rgb(dark)); lights(rgb(rim)); build(w)
-        sc.render.filepath = os.path.join(OUT, name + '.png')
+        backdrop(rgb(hot), rgb(dark)); lights(rgb(rim)); build()
+        sc.render.filepath = os.path.join(OUT, mid + '.png')
         bpy.ops.render.render(write_still=True)
         if mid in MIRROR: mirror(sc.render.filepath)
-        print('wrote', name)
-
-for mid, (hot, dark, rim, build) in CLASS_MOVES.items():
-    if ONLY and mid not in ONLY: continue
-    sc = reset()
-    backdrop(rgb(hot), rgb(dark)); lights(rgb(rim)); build()
-    sc.render.filepath = os.path.join(OUT, mid + '.png')
-    bpy.ops.render.render(write_still=True)
-    if mid in MIRROR: mirror(sc.render.filepath)
-    print('wrote', mid)
+        print('wrote', mid)

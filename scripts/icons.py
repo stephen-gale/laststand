@@ -76,6 +76,10 @@ ICONS = {
   'style_shield': 'lorc/checked-shield', 'style_two': 'lorc/broadsword', 'style_dual': 'lorc/crossed-swords',
   # The factions (above each race's name on New character): a lion for the Alliance, crossed axes for the Horde
   'faction_alliance': 'lorc/lion', 'faction_horde': 'lorc/crossed-axes',
+  # The zones (their painted icons on the flight master's list: scripts/blender/zone_icons.py)
+  'zone_plains': 'lorc/wheat', 'zone_barrens': 'delapouite/oasis', 'zone_haunted': 'lorc/wolf-howl', 'zone_canyons': 'lorc/harpy', 'zone_moonwood': 'lorc/owl',
+  'zone_jungle': 'delapouite/tiger-head', 'zone_swamp': 'lorc/frog', 'zone_hinterlands': 'delapouite/griffin-symbol', 'zone_forest': 'lorc/oak', 'zone_desert': 'lorc/scorpion',
+  'zone_cove': 'lorc/anchor', 'zone_crater': 'lorc/dinosaur-rex', 'zone_felwood': 'lorc/burning-tree', 'zone_peaks': 'faithtoken/dragon-head', 'zone_plague': 'sbed/death-skull', 'zone_snow': 'lorc/snowflake-1',
   # Menus
   'settings': 'lorc/cog', 'stats': 'delapouite/histogram', 'sound': 'delapouite/speaker', 'muted': 'delapouite/speaker-off', 'start': 'lorc/crossed-swords', 'cloud': 'delapouite/cloud-upload', 'credits': 'delapouite/scroll-quill', 'camera': 'delapouite/video-camera', 'waypoint': 'delapouite/position-marker', 'map': 'lorc/treasure-map', 'trash': 'delapouite/trash-can',
 }
@@ -99,12 +103,20 @@ def dripping(d):
     q.reify()
     return re.sub(r'(\d+\.\d)\d+', r'\1', q.d().replace(' ', ' ')).replace(', ', ',')
 
+def absolute(d):
+    """A zone's path in absolute cubics only (no arcs or shorthand): Blender's SVG importer misreads some of those into
+    a spike, a stray line across the painted icon (scripts/blender/zone_icons.py). Needs svgelements."""
+    from svgelements import Path
+    p = Path(d); p.approximate_arcs_with_cubics()
+    return re.sub(r'\d+\.\d+', lambda m: f'{float(m.group()):.3f}'.rstrip('0').rstrip('.'), p.d(relative=False, smooth=False)).replace(', ', ',')
+
 out, authors = {}, set()
 for key, path in ICONS.items():
     svg = subprocess.run(['git', '-C', REPO, 'show', f'HEAD:{path}.svg'], capture_output=True, text=True, check=True).stdout
     ds = [d for d in re.findall(r'<path[^>]*\sd="([^"]+)"', svg) if d != 'M0 0h512v512H0z']
     out[key] = ' '.join(ds)
     if key in DRIPPING: out[key] = dripping(out[key])
+    if key.startswith('zone_'): out[key] = absolute(out[key])
     authors.add(path.split('/')[0])
 lines = ['// Icons from game-icons.net (CC BY 3.0), by ' + ', '.join(sorted(authors)) + '. Built by scripts/icons.py; credited in the game.',
          '// Each is a glyph path on a 512 × 512 view box, drawn in whatever colour the button wants.',
