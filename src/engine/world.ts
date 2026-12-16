@@ -13,6 +13,7 @@ import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { farmFields, markMobs, markRadius, placeMarks, placeMarksAt, type Mark, type MarkKind } from './landmarks';
 import { layChunks, type ChunkDef } from './chunks';
 import { CANYON_CHUNKS } from './chunks/canyons';
+import { FOREST_CHUNKS } from './chunks/forest';
 import { CAVE_CHUNKS } from './chunks/cave';
 import { SWAMP_CHUNKS } from './chunks/swamp';
 import { SNOW_CHUNKS } from './chunks/snow';
@@ -99,6 +100,9 @@ export interface Zone {
   siteCells: Map<string, Prop[]>;
   /** A wild zone's landmarks (landmarks.ts), and the cells of their ground, which its own scattered scenery leaves to them. */
   marks?: Mark[]; siteClear?: Set<string>;
+  /** Gloomwood laid out from hand-built chunks: how far each cell is into the woods (m, 0 in a glade), over the zone's
+   *  cells from (x0, z0), w wide. Open ground is a glade or near a path, camp or landmark (`woodDepth`). */
+  glade?: { x0: number; z0: number; w: number; h: number; d: Float32Array };
 }
 
 /** The areas (the cave, the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild
@@ -160,9 +164,6 @@ export const dungeonAt = (z: Zone, p: Vec) => z.dungeons.find(d => inBox(d.box, 
 export const depthIn = (d: Cave, p: Vec) => Math.max(0, Math.min(p.x - d.box.cx0 * CELL, (d.box.cx1 + 1) * CELL - p.x, p.z - d.box.cz0 * CELL, (d.box.cz1 + 1) * CELL - p.z));
 /** How far a point is from an area's box (0 inside it). */
 const boxDist = (b: Box, p: Vec) => Math.hypot(Math.max(b.cx0 * CELL - p.x, 0, p.x - (b.cx1 + 1) * CELL), Math.max(b.cz0 * CELL - p.z, 0, p.z - (b.cz1 + 1) * CELL));
-/** A chunk's top-left corner and centre (m). */
-const chunkAt = (i: number, j: number) => ({ x: -WORLD.hw + i * CHUNKS.size, z: -WORLD.hh + j * CHUNKS.size });
-const chunkMid = (i: number, j: number) => ({ x: -WORLD.hw + (i + 0.5) * CHUNKS.size, z: -WORLD.hh + (j + 0.5) * CHUNKS.size });
 
 /** The zones laid out lately (the town and the last few flown to: older ones are forgotten, scenery and all). */
 const cached = new Map<number, Zone>();
@@ -190,11 +191,9 @@ const SITE_TIERS: Record<SiteKind, EnemyType[][][]> = {
   farm: [[['goblin', 'goblin', 'goblin']], [['orc', 'orccaster', 'wolf']], [['orc', 'orc', 'orccaster', 'wolf']], [['orc', 'orc', 'orc', 'orccaster', 'wolf']]],
   stones: [[['wolf', 'wolf', 'wolf']], [['wolf', 'wolf', 'wolf', 'wolf']], [['wolf', 'wolf', 'wolf', 'wolf', 'wolf']], [['wolf', 'wolf', 'wolf', 'wolf', 'wolf', 'wolf']]],
 };
-/** Each landmark's clearing (m), and how far in front of it its camp stands. */
+/** Each landmark's clearing (m). */
 const SITE_R: Record<SiteKind, number> = { mill: 13, tower: 11, farm: 12, stones: 11 };
-const SITE_CAMP: Record<SiteKind, number> = { mill: 7, tower: 6.5, farm: 6, stones: 0 };
-/** How far (m) a ridge wanders either side of its chunk border. */
-const RIDGE_WANDER = 3.5;
+
 
 /** A landmark's pieces, round its middle, its front (rot) toward its chunk's node. */
 function siteProps(st: Site, r: () => number): Prop[] {
@@ -605,7 +604,7 @@ function openCamps(r: () => number, rooms: Cave['rooms'], inner: Vec[], open: Se
 /** Whether a point is open ground in an area (on an open cell). */
 export const caveOpenAt = (z: Zone, p: Vec) => !!dungeonAt(z, p)?.open.has(`${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`);
 /** Whether a body could stand here: open ground in the forest, or an open cell in an area. */
-export const standable = (z: Zone, p: Vec) => (dungeonAt(z, p) ? caveOpenAt(z, p) : openness(z, p) <= 0);
+export const standable = (z: Zone, p: Vec) => (dungeonAt(z, p) ? caveOpenAt(z, p) : woodDepth(z, p) <= 0);
 
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 /** How open the world is: the chance a border between forest chunks off the spanning tree opens too (the rest are
@@ -724,7 +723,7 @@ const BRIDGE_LEN = 16;
 /** A zone laid out from its deck of hand-built chunks (chunks.ts) instead of `layCave`: the same open, solid and
  *  chasm cells, camps and settlement yard, plus its roads, bridges, landmarks' places and the boss's lair. */
 function chunkCave(r: () => number, kind: DungeonKind, box: Box, deck: ChunkDef[]) {
-  const L = layChunks(r, deck, box, markRadius), yard = L.yard, key = (cx: number, cz: number) => `${cx},${cz}`;
+  const L = layChunks(r, deck, box, k => markRadius(k as MarkKind)), yard = L.yard, key = (cx: number, cz: number) => `${cx},${cz}`;
   const lava = new Set([...L.chasm, ...L.lava]), water = new Set(L.water);
   // The cove's sea runs on past the chunks to the zone's north edge, and the sand along it is the shallows.
   if (kind === 'cove') {
@@ -742,8 +741,8 @@ function chunkCave(r: () => number, kind: DungeonKind, box: Box, deck: ChunkDef[
   const cave: Cave = { kind, name: '', box, mouths: [], entrance: yard, exit: yard, start: yard, end: yard, rooms: L.rooms, open: L.open, torches, water, lava, built: new Set(),
     alt: L.alt, road: L.road, chasm: L.chasm, bridges: L.bridges,
     chunks: { origin: L.origin, placed: L.placed.map(p => ({ id: p.def.id, name: p.def.name, i: p.i, j: p.j })) } };
-  const camps: (Omit<CampDef, 'id' | 'enemies' | 'tier'> & { mark?: MarkKind })[] = L.camps.map(c => ({ x: c.x, z: c.z, cave: true, ...(c.mark ? { mark: c.mark } : {}) }));
-  return { cave, camps, yard, gateTo: { x: yard.x, z: yard.z - SETTLEMENT.deep / 2 - 3 * CELL }, lair: L.lair as Vec | undefined, anchors: L.anchors.map(a => ({ kind: a.kind, x: a.x, z: a.z, rot: a.rot })) };
+  const camps: (Omit<CampDef, 'id' | 'enemies' | 'tier'> & { mark?: MarkKind })[] = L.camps.map(c => ({ x: c.x, z: c.z, cave: true, ...(c.mark ? { mark: c.mark as MarkKind } : {}) }));
+  return { cave, camps, yard, gateTo: { x: yard.x, z: yard.z - SETTLEMENT.deep / 2 - 3 * CELL }, lair: L.lair as Vec | undefined, anchors: L.anchors.map(a => ({ kind: a.kind as MarkKind, x: a.x, z: a.z, rot: a.rot })) };
 }
 
 function biomeZone(seed: number, kind: DungeonKind): Zone {
@@ -895,200 +894,69 @@ function coveDressing(r: () => number, cave: Cave, camps: CampDef[], lair: Vec, 
 function forestZone(seed: number): Zone {
   let s = seed;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
-  const W = CHUNKS.w, H = CHUNKS.h, si = 1 + Math.floor(r() * (W - 2));
-  const kinds: DungeonKind[] = [];
-  let grid: (DungeonKind | 'forest')[][] = [], blocks: Record<string, { i: number; j: number }> = {};
-  const forestAdj = (g: typeof grid, i: number, j: number) => {
-    // The block's edge segments (each a chunk long) that face forest.
-    const out: { i: number; j: number; fi: number; fj: number; dir: Vec }[] = [];
-    for (let a = 0; a < 2; a++) {
-      for (const [ci, cj, fi, fj, dir] of [[i + a, j, i + a, j - 1, { x: 0, z: 1 }], [i + a, j + 1, i + a, j + 2, { x: 0, z: -1 }], [i, j + a, i - 1, j + a, { x: 1, z: 0 }], [i + 1, j + a, i + 2, j + a, { x: -1, z: 0 }]] as const) {
-        if (fi >= 0 && fi < W && fj >= 0 && fj < H && g[fi][fj] === 'forest') out.push({ i: ci, j: cj, fi, fj, dir });
-      }
-    }
-    return out;
-  };
-  for (let tries = 0; ; tries++) {
-    grid = Array.from({ length: W }, () => Array<DungeonKind | 'forest'>(H).fill('forest')); blocks = {};
-    let ok = true;
-    for (const k of kinds) {
-      const spots: { i: number; j: number }[] = [];
-      for (let i = 0; i < W - 1; i++) for (let j = 0; j < H - 1; j++) {
-        if ([0, 1].some(a => [0, 1].some(b => grid[i + a][j + b] !== 'forest' || (i + a === si && j + b >= H - 2)))) continue;
-        spots.push({ i, j });
-      }
-      if (!spots.length) { ok = false; break; }
-      const sp = spots[Math.floor(r() * spots.length)];
-      for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) grid[sp.i + a][sp.j + b] = k;
-      blocks[k] = sp;
-    }
-    if (ok) {
-      // The forest must stay in one piece, and each area meet it on two edges.
-      const seen = new Set([`${si},${H - 1}`]), todo = [[si, H - 1]];
-      while (todo.length) { const [i, j] = todo.pop()!; for (const [dx, dz] of DIRS) { const a = i + dx, b = j + dz; if (a >= 0 && a < W && b >= 0 && b < H && grid[a][b] === 'forest' && !seen.has(`${a},${b}`)) { seen.add(`${a},${b}`); todo.push([a, b]); } } }
-      const forest = grid.flat().filter(c => c === 'forest').length;
-      ok = seen.size === forest && kinds.every(k => forestAdj(grid, blocks[k].i, blocks[k].j).length >= 2);
-    }
-    if (ok || tries > 400) break;
-  }
-  // Where the run starts: the forest's south edge, or just inside one of the areas (then the forest is laid out from the
-  // chunk outside that area's way in, which is the start for everything that grows harder further off).
-  const startIn = pick(r(), ['forest', ...kinds] as (DungeonKind | 'forest')[]);
-  let homeSeg: ReturnType<typeof forestAdj>[number] | null = null;
-  if (startIn !== 'forest') { const adj = forestAdj(grid, blocks[startIn].i, blocks[startIn].j); homeSeg = adj[Math.floor(r() * adj.length)]; }
-  const hi = homeSeg ? homeSeg.fi : si, hj = homeSeg ? homeSeg.fj : H - 1, isHome = (i: number, j: number) => i === hi && j === hj;
-  // The forest's edges: a random spanning tree from the start (open), plus a few more.
-  const F: [number, number][] = [];
-  for (let i = 0; i < W; i++) for (let j = 0; j < H; j++) if (grid[i][j] === 'forest') F.push([i, j]);
-  const isF = (i: number, j: number) => i >= 0 && i < W && j >= 0 && j < H && grid[i][j] === 'forest';
-  const ek = (a: number[], b: number[]) => (a[0] * H + a[1] < b[0] * H + b[1] ? `${a}|${b}` : `${b}|${a}`);
-  const openE = new Set<string>(), depth = new Map<string, number>([[`${hi},${hj}`, 0]]), parent = new Map<string, string>();
-  const frontier: [number[], number[]][] = [];
-  const grow = (i: number, j: number) => { for (const [dx, dz] of DIRS) if (isF(i + dx, j + dz) && !depth.has(`${i + dx},${j + dz}`)) frontier.push([[i, j], [i + dx, j + dz]]); };
-  grow(hi, hj);
-  while (frontier.length) {
-    const [a, b] = frontier.splice(Math.floor(r() * frontier.length), 1)[0];
-    if (depth.has(`${b}`)) continue;
-    depth.set(`${b}`, depth.get(`${a}`)! + 1); parent.set(`${b}`, `${a}`); openE.add(ek(a, b));
-    grow(b[0], b[1]);
-  }
-  const ridges: Zone['ridges'] = [];
-  for (const [i, j] of F) for (const [dx, dz] of [[1, 0], [0, 1]]) {
-    if (!isF(i + dx, j + dz)) continue;
-    const k = ek([i, j], [i + dx, j + dz]);
-    if (!openE.has(k) && r() < OPEN_EDGES) openE.add(k);
-    if (openE.has(k)) continue;
-    const c = chunkAt(i + dx, j + dz); // the border's start: the far chunk's top-left
-    const a = { x: c.x, z: c.z }, b = dx ? { x: c.x, z: c.z + CHUNKS.size } : { x: c.x + CHUNKS.size, z: c.z };
-    // (It wanders a few metres either side of the border, so it doesn't read as a straight line; the gap stays put.)
-    const pts = [a, ...[0.2, 0.4, 0.6, 0.8].map(f => { const w = (r() - 0.5) * RIDGE_WANDER * 2; return { x: a.x + (b.x - a.x) * f + (dx ? w : 0), z: a.z + (b.z - a.z) * f + (dx ? 0 : w) }; }), b];
-    ridges.push({ a, b, pts, gap: r() < 0.5 });
-  }
-  // Nodes, the start, and the paths across open edges.
-  const maxDepth = Math.max(...depth.values());
-  const far = F.filter(([i, j]) => !isHome(i, j)).sort((a, b) => depth.get(`${b}`)! - depth.get(`${a}`)!)[0];
-  const node = new Map<string, Vec>();
-  for (const [i, j] of F) {
-    const m = chunkMid(i, j), still = (i === far[0] && j === far[1]) || isHome(i, j);
-    node.set(`${i},${j}`, still ? m : { x: m.x + (r() - 0.5) * 20, z: m.z + (r() - 0.5) * 20 });
-  }
-  // The town, in the first chunk (on the forest's south edge, against its north side; or the chunk outside the start
-  // area's way in, in its middle): a gate toward each open edge, and one toward the area, which is where you start.
-  const borders = new Map<string, Vec>();
-  for (const k of [...openE].sort()) {
-    const [a, b] = k.split('|').map(x => x.split(',').map(Number));
-    borders.set(k, a[0] !== b[0] ? { x: chunkAt(Math.max(a[0], b[0]), 0).x, z: chunkMid(0, a[1]).z + (r() - 0.5) * 26 } : { x: chunkMid(a[0], 0).x + (r() - 0.5) * 26, z: chunkAt(0, Math.max(a[1], b[1])).z });
-  }
-  // The settlement where you land, in the first chunk (on the forest's south edge, against its north side, in sight):
-  // a gate toward each of its chunk's open edges (the north one first), the flight master inside.
-  const sideTo = (i: number, j: number): Side => (i > hi ? 'e' : i < hi ? 'w' : j > hj ? 's' : 'n');
-  const hm = chunkMid(hi, hj), townC = { x: hm.x + CELL / 2, z: chunkAt(0, hj).z + 2 + SETTLEMENT.deep / 2 };
-  node.set(`${hi},${hj}`, townC);
-  const gateSides: { side: Side; toward: Vec }[] = [];
-  for (const k of [...borders.keys()].filter(k => k.split('|').includes(`${hi},${hj}`))) {
-    const o = k.split('|').find(x => x !== `${hi},${hj}`)!.split(',').map(Number), side = sideTo(o[0], o[1]);
-    if (!gateSides.some(g => g.side === side)) gateSides.push({ side, toward: borders.get(k)! });
-  }
-  gateSides.sort((a, b) => (a.side === 'n' ? -1 : 0) - (b.side === 'n' ? -1 : 0));
-  const town = layTown(r, townC, gateSides, SETTLEMENT.wide, SETTLEMENT.deep, 'settlement'), flight = town.flight;
+  const box: Box = { cx0: -WORLD.hw / CELL, cx1: WORLD.hw / CELL - 1, cz0: -WORLD.hh / CELL, cz1: WORLD.hh / CELL - 1 };
+  // Laid out from its deck of hand-built chunks (chunks.ts, Steve 2026-12-16: open woodland, not a maze of ridges):
+  // glades and the woods between, its landmarks (the mill, tower, farmstead, standing stones) in their own chunks, the
+  // ruins in the lair's, the roads from the settlement to each.
+  const L = layChunks(r, FOREST_CHUNKS, box, k => SITE_R[k as SiteKind] ?? 8, 5), yard = L.yard;
+  const gateTo = { x: yard.x, z: yard.z - SETTLEMENT.deep / 2 - 3 * CELL };
+  const town = layTown(r, yard, [{ side: 'n', toward: gateTo }], SETTLEMENT.wide, SETTLEMENT.deep, 'settlement'), flight = town.flight;
   town.name = SETTLEMENT_NAME.forest;
-  const gateOn = (side: Side) => town.gates.find(g => g.side === side)!.at;
   const start = { ...flight.land };
-  const paths: Vec[][] = [];
-  // A bend in a path between two points in chunk c: their middle pushed aside (kept well inside the chunk), so paths
-  // curve instead of running ruler-straight between chunk middles.
-  const bend = (p: Vec, q: Vec, c: number[]): Vec => {
-    const len = Math.hypot(q.x - p.x, q.z - p.z) || 1, w = (r() - 0.5) * len * 0.6, m = chunkMid(c[0], c[1]), lim = CHUNKS.size / 2 - 6;
-    const x = (p.x + q.x) / 2 - (q.z - p.z) / len * w, z = (p.z + q.z) / 2 + (q.x - p.x) / len * w;
-    return { x: Math.max(m.x - lim, Math.min(m.x + lim, x)), z: Math.max(m.z - lim, Math.min(m.z + lim, z)) };
-  };
-  for (const k of [...openE].sort()) {
-    const [a, b] = k.split('|').map(x => x.split(',').map(Number));
-    const na = node.get(`${a}`)!, nb = node.get(`${b}`)!, border = borders.get(k)!;
-    // (Out of the settlement, through its gate.)
-    if (isHome(a[0], a[1])) paths.push([na, gateOn(sideTo(b[0], b[1])), border, bend(border, nb, b), nb]);
-    else if (isHome(b[0], b[1])) paths.push([na, bend(na, border, a), border, gateOn(sideTo(a[0], a[1])), nb]);
-    else paths.push([na, bend(na, border, a), border, bend(border, nb, b), nb]);
-  }
-  // The ruins, camps (harder further from the start), landmarks and shrines. Each forest chunk holds two or three
-  // camps (round its node, apart, each down a short trail of its own), one of them perhaps at a landmark.
-  const ruinsAt = node.get(`${far}`)!, ruins = { x: ruinsAt.x, z: ruinsAt.z, r: 17 };
-  const tierOf = (i: number, j: number) => Math.min(TIERS.length - 1, Math.floor((depth.get(`${i},${j}`) ?? 0) / Math.max(1, maxDepth) * TIERS.length));
-  const camps: CampDef[] = [], sites: Site[] = [], spurs: Vec[][] = [];
+  // How far into the woods each cell is (0 in a glade): a two-pass chamfer over the zone's cells.
+  const W = box.cx1 - box.cx0 + 1, H = box.cz1 - box.cz0 + 1, d = new Float32Array(W * H).fill(1e4);
+  for (const k of L.open) { const [cx, cz] = k.split(',').map(Number); d[(cz - box.cz0) * W + cx - box.cx0] = 0; }
+  const D = CELL, DD = CELL * 1.414;
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const n = j * W + i; let v = d[n]; if (i > 0) v = Math.min(v, d[n - 1] + D); if (j > 0) { v = Math.min(v, d[n - W] + D); if (i > 0) v = Math.min(v, d[n - W - 1] + DD); if (i < W - 1) v = Math.min(v, d[n - W + 1] + DD); } d[n] = v; }
+  for (let j = H - 1; j >= 0; j--) for (let i = W - 1; i >= 0; i--) { const n = j * W + i; let v = d[n]; if (i < W - 1) v = Math.min(v, d[n + 1] + D); if (j < H - 1) { v = Math.min(v, d[n + W] + D); if (i < W - 1) v = Math.min(v, d[n + W + 1] + DD); if (i > 0) v = Math.min(v, d[n + W - 1] + DD); } d[n] = v; }
+  const glade = { x0: box.cx0, z0: box.cz0, w: W, h: H, d };
+  // The ruins (the boss's lair), the landmarks, the camps: harder the further you walk from the settlement.
+  const ruins = { x: L.lair.x, z: L.lair.z, r: 17 };
+  const sites: Site[] = L.anchors.map(a => ({ kind: a.kind as SiteKind, x: a.x, z: a.z, r: SITE_R[a.kind as SiteKind], rot: a.rot }));
+  const dist = walkDist(L.open, yard), far = (p: Vec) => dist.get(`${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`) ?? 0;
+  const wild = L.camps.filter(c => Math.hypot(c.x - ruins.x, c.z - ruins.z) > ruins.r + 5 && sites.every(st => Math.hypot(c.x - st.x, c.z - st.z) > st.r - 2));
+  const most = Math.max(1, ...wild.map(far));
   const pickOf = (list: EnemyType[][]) => [...list[Math.floor(r() * list.length)]];
-  // The landmarks: in a few chunks (not the town's or the ruins'), each kind once, the rest of their chunk camps as usual.
-  const siteKinds: SiteKind[] = ['mill', 'tower', 'farm', 'stones'];
-  const siteChunks = F.filter(([i, j]) => !isHome(i, j) && !(i === far[0] && j === far[1]));
-  for (let k = siteChunks.length - 1; k > 0; k--) { const q = Math.floor(r() * (k + 1)); [siteChunks[k], siteChunks[q]] = [siteChunks[q], siteChunks[k]]; }
-  const siteAt = new Map(siteChunks.slice(0, siteKinds.length).map(([i, j], n) => [`${i},${j}`, siteKinds[n]]));
-  const taken = new Map<string, Vec[]>(); // each chunk's camp spots (for shrines)
-  for (const [i, j] of F) {
-    if (isHome(i, j) || (i === far[0] && j === far[1])) continue;
-    const leaf = ![...openE].some(k => k !== ek([i, j], parent.get(`${i},${j}`)!.split(',').map(Number)) && k.split('|').includes(`${i},${j}`));
-    const n = node.get(`${i},${j}`)!, t = tierOf(i, j), m = chunkMid(i, j), lim = CHUNKS.size / 2 - 11; // (well inside its chunk)
-    const site = siteAt.get(`${i},${j}`), count = (r() < 0.4 || leaf ? 3 : 2);
-    const spots: Vec[] = [], a0 = r() * Math.PI * 2;
-    // (Spots round the node, spread out; not across a path, which bends through the chunk, nor too near each other.)
-    for (let k = 0; k < count; k++) {
-      for (let tries = 0; tries < 12; tries++) {
-        const a = a0 + (k + (r() - 0.5) * 0.5) * Math.PI * 2 / count, d = 14 + r() * 7;
-        const p = { x: Math.max(m.x - lim, Math.min(m.x + lim, n.x + Math.cos(a) * d)), z: Math.max(m.z - lim, Math.min(m.z + lim, n.z + Math.sin(a) * d)) };
-        if (spots.some(q => Math.hypot(q.x - p.x, q.z - p.z) < 17) || Math.hypot(p.x - n.x, p.z - n.z) < 11) continue;
-        spots.push(p); break;
-      }
-    }
-    taken.set(`${i},${j}`, spots);
-    spots.forEach((p, k) => {
-      const kind = site && k === 0 ? site : undefined;
-      if (kind) sites.push({ kind, x: p.x, z: p.z, r: SITE_R[kind], rot: Math.atan2(n.x - p.x, n.z - p.z) });
-      // (A landmark's camp stands in front of it, toward the node.)
-      const at = kind ? { x: p.x + (n.x - p.x) / Math.hypot(n.x - p.x, n.z - p.z) * SITE_CAMP[kind], z: p.z + (n.z - p.z) / Math.hypot(n.x - p.x, n.z - p.z) * SITE_CAMP[kind] } : p;
-      camps.push({ id: camps.length + 1, x: at.x, z: at.z, enemies: pickOf((kind ? SITE_TIERS[kind] : TIERS)[t]), tier: t, ...(leaf && k === count - 1 ? { side: true } : {}), ...(kind ? { site: kind } : {}) });
-      spurs.push([n, bend(n, at, [i, j]), at]);
-    });
-  }
-  camps.push({ id: camps.length + 1, x: ruins.x, z: ruins.z - 2, enemies: pickOf(TIERS[TIERS.length - 1]), tier: TIERS.length - 1 });
-  paths.push(...spurs);
-  const shrineKinds: ShrineKind[] = ['power', 'frenzy', 'warding', 'storm'];
-  for (let k = shrineKinds.length - 1; k > 0; k--) { const q = Math.floor(r() * (k + 1)); [shrineKinds[k], shrineKinds[q]] = [shrineKinds[q], shrineKinds[k]]; }
-  const shrineChunks = F.filter(([i, j]) => !isHome(i, j) && !(i === far[0] && j === far[1]) && !siteAt.has(`${i},${j}`));
-  for (let k = shrineChunks.length - 1; k > 0; k--) { const q = Math.floor(r() * (k + 1)); [shrineChunks[k], shrineChunks[q]] = [shrineChunks[q], shrineChunks[k]]; }
-  const shrines = shrineChunks.slice(0, 4).map(([i, j], n) => {
-    // (By the node, on the side away from its camps.)
-    const nd = node.get(`${i},${j}`)!, spots = taken.get(`${i},${j}`) ?? [];
-    let best = 0, bd = -1;
-    for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, q = { x: nd.x + Math.cos(a) * 6, z: nd.z + Math.sin(a) * 6 }, d = Math.min(99, ...spots.map(c => Math.hypot(c.x - q.x, c.z - q.z))); if (d > bd) { bd = d; best = a; } }
-    return { id: n + 1, x: nd.x + Math.cos(best) * 6, z: nd.z + Math.sin(best) * 6, kind: shrineKinds[n] };
+  // (Each landmark's own camp: the nearest in its chunk, its people.)
+  const siteCamp = new Map<typeof wild[number], SiteKind>();
+  for (const st of sites) { const c = wild.filter(c => !siteCamp.has(c)).sort((a, b) => Math.hypot(a.x - st.x, a.z - st.z) - Math.hypot(b.x - st.x, b.z - st.z))[0]; if (c) siteCamp.set(c, st.kind); }
+  const camps: CampDef[] = wild.map((c, n) => {
+    const t = Math.min(TIERS.length - 1, Math.floor(far(c) / most * TIERS.length * 0.999)), kind = siteCamp.get(c);
+    return { id: n + 1, x: c.x, z: c.z, enemies: pickOf((kind ? SITE_TIERS[kind] : TIERS)[t]), tier: t, ...(kind ? { site: kind } : {}) };
   });
-  const dungeons: Cave[] = [], trails: Vec[][] = []; // (no areas in the forest now: each biome is a zone of its own)
-  // Names: the zone's, the same for every stretch of forest.
-  for (const d of dungeons) d.name = BIOME_LABEL[d.kind];
-  const woodOf = new Map<string, number>(), woods: { name: string }[] = [];
-  for (const [i0, j0] of F) {
-    if (isHome(i0, j0) || woodOf.has(`${i0},${j0}`)) continue;
-    const n = woods.length; woods.push({ name: BIOME_LABEL.forest });
-    const q = [[i0, j0]]; woodOf.set(`${i0},${j0}`, n);
-    while (q.length) {
-      const [i, j] = q.pop()!;
-      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const a = i + di, b = j + dj;
-        if (grid[a]?.[b] !== 'forest' || isHome(a, b) || woodOf.has(`${a},${b}`)) continue;
-        woodOf.set(`${a},${b}`, n); q.push([a, b]);
-      }
+  camps.push({ id: camps.length + 1, x: ruins.x, z: ruins.z - 2, enemies: pickOf(TIERS[TIERS.length - 1]), tier: TIERS.length - 1 });
+  // Four shrines, each in a chunk of its own (not the settlement's, the ruins' or a landmark's), on open ground away from the camps.
+  const shrineKinds: ShrineKind[] = ['power', 'frenzy', 'warding', 'storm'], shrines: Zone['shrines'] = [];
+  const rooms = L.rooms.filter((_, n) => L.placed[n].def.role === 'link');
+  for (let k = rooms.length - 1; k > 0; k--) { const q = Math.floor(r() * (k + 1)); [rooms[k], rooms[q]] = [rooms[q], rooms[k]]; }
+  for (const q of rooms) {
+    if (shrines.length >= shrineKinds.length) break;
+    for (let t = 0; t < 40; t++) {
+      const cx = q.x + Math.floor(r() * q.w), cz = q.z + Math.floor(r() * q.h), p = { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL };
+      if (!L.open.has(`${cx},${cz}`) || L.road.has(`${cx},${cz}`) || camps.some(c => Math.hypot(c.x - p.x, c.z - p.z) < 10)) continue;
+      shrines.push({ id: shrines.length + 1, ...p, kind: shrineKinds[shrines.length] }); break;
     }
   }
-  { // (the flight point's chunk: with the stretch its first open edge leads to)
-    const near = [[hi, hj - 1], [hi + 1, hj], [hi - 1, hj]].find(([a, b]) => woodOf.has(`${a},${b}`) && openE.has(ek([hi, hj], [a, b]))) ?? [[hi, hj - 1], [hi + 1, hj], [hi - 1, hj]].find(([a, b]) => woodOf.has(`${a},${b}`));
-    woodOf.set(`${hi},${hj}`, near ? woodOf.get(`${near[0]},${near[1]}`)! : woods.push({ name: BIOME_LABEL.forest }) - 1);
-  }
-  const lairs = { forest: { x: ruins.x, z: ruins.z } } as Zone['lairs'];
-  for (const d of dungeons) {
-    const m = d.mouths[0].at, mid = (q: Cave['rooms'][number]) => ({ x: (q.x + q.w / 2) * CELL, z: (q.z + q.h / 2) * CELL });
-    lairs[d.kind] = mid([...d.rooms].sort((a, b) => Math.hypot(mid(b).x - m.x, mid(b).z - m.z) - Math.hypot(mid(a).x - m.x, mid(a).z - m.z))[0]);
-  }
+  // The paths: the roads, and out of the settlement's north gate onto them.
+  const gate = town.gates.find(g => g.side === 'n')!.at, paths: Vec[][] = L.routes.map(l => [...l]);
+  if (paths[0]?.length) paths.push([gate, paths.reduce((b, l) => Math.hypot(l[0].x - gate.x, l[0].z - gate.z) < Math.hypot(b.x - gate.x, b.z - gate.z) ? l[0] : b, paths[0][0])]);
+  // Its name: the zone's, the same all through.
+  const woods = [{ name: BIOME_LABEL.forest }];
+  const woodOf = new Map<string, number>(), grid = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill('forest'));
+  for (let i = 0; i < CHUNKS.w; i++) for (let j = 0; j < CHUNKS.h; j++) woodOf.set(`${i},${j}`, 0);
   const siteCells = new Map<string, Prop[]>();
   for (const st of sites) for (const p of siteProps(st, r)) { const key = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`; siteCells.set(key, [...(siteCells.get(key) ?? []), p]); }
-  return { kind: 'forest', name: woods[woodOf.get(`${hi},${hj}`) ?? 0].name, start, flight, startIn, town, townCells: cellsOf(town), woods, woodOf, lairs, paths: [...paths, ...trails], camps, ruins, shrines, dungeons, chunks: grid, ridges, sites, siteCells };
+  return { kind: 'forest', name: woods[woodAt0(woodOf, start)].name, start, flight, startIn: 'forest', town, townCells: cellsOf(town), woods, woodOf, lairs: { forest: { x: ruins.x, z: ruins.z } },
+    paths, camps, ruins, shrines, dungeons: [], chunks: grid, ridges: [], sites, siteCells, glade };
+}
+const woodAt0 = (woodOf: Map<string, number>, p: Vec) => woodOf.get(`${Math.max(0, Math.min(CHUNKS.w - 1, Math.floor((p.x + WORLD.hw) / CHUNKS.size)))},${Math.max(0, Math.min(CHUNKS.h - 1, Math.floor((p.z + WORLD.hh) / CHUNKS.size)))}`) ?? 0;
+
+/** How far a point is into Gloomwood's woods (m): 0 in a glade or on open ground (`openness`); every other zone, just its openness. */
+export function woodDepth(z: Zone, p: Vec): number {
+  const o = openness(z, p), g = z.glade;
+  if (!g || o <= 0) return o;
+  const i = Math.floor(p.x / CELL) - g.x0, j = Math.floor(p.z / CELL) - g.z0;
+  return i < 0 || j < 0 || i >= g.w || j >= g.h ? o : Math.min(o, g.d[j * g.w + i]);
 }
 
 function segDist(p: Vec, a: Vec, b: Vec): number {
@@ -1191,7 +1059,7 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
   const rot = rnd() * Math.PI * 2;
   // The world's edge (not the south, behind the camera) and the areas' walls are ringed with mountains.
   const edge = Math.min(p.z < SOUTH ? Math.min(WORLD.hw - Math.abs(p.x), WORLD.hh - Math.abs(p.z)) : 99, ...z.dungeons.map(d => boxDist(d.box, p) + 1));
-  const open = openness(z, p);
+  const open = woodDepth(z, p); // (Gloomwood's glades open too: chunks)
   const ruin = Math.hypot(p.x - z.ruins.x, p.z - z.ruins.z);
   const ridge = z.ridges.find(rg => { const d = Math.min(...rg.pts.slice(1).map((q, k) => segDist(p, rg.pts[k], q))), l = Math.hypot(rg.b.x - rg.a.x, rg.b.z - rg.a.z), f = ((p.x - rg.a.x) * (rg.b.x - rg.a.x) + (p.z - rg.a.z) * (rg.b.z - rg.a.z)) / (l * l); return d < 2.6 && !(rg.gap && f > 0.38 && f < 0.62); });
   if (edge < 6 && open > 7) {
@@ -1224,12 +1092,14 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
     // The graveyard round the crypt.
     out.push(...graveyardProps(z, p, rnd));
   } else if (open <= 0) {
-    // Open ground: now and then a pebble or a tuft at the edge of the path.
-    if (rnd() < 0.08) out.push({ kind: pick(rnd(), PEBBLES), x: p.x, z: p.z, rot, scale: FOREST * 1.4, r: 0 });
+    // Open ground: now and then a pebble or a tuft at the edge of the path (and in Gloomwood's glades, away from the
+    // paths and camps, the odd lone tree).
+    if (z.glade && rnd() < 0.035 && openness(z, p) > 4) { const kind = pick(rnd(), NEAR_TREES); out.push({ kind, x: p.x, z: p.z, rot, scale: tree(kind, 0.9 + rnd() * 0.35), r: 0.7 }); }
+    else if (rnd() < 0.08) out.push({ kind: pick(rnd(), PEBBLES), x: p.x, z: p.z, rot, scale: FOREST * 1.4, r: 0 });
   } else {
     // The forest: open glades near the paths and camps (the odd tree), thickening further off (two trees to a cell deep
     // in), with bushes, rocks and the odd dead tree between.
-    const density = open < 3 ? 0.04 : Math.min(0.7, 0.04 + (open - 3) * 0.045);
+    const density = z.glade ? Math.min(0.75, 0.12 + open * 0.09) : open < 3 ? 0.04 : Math.min(0.7, 0.04 + (open - 3) * 0.045); // (Gloomwood's woods thick from their edge in)
     const k = rnd();
     if (open > 14 && k < 0.014) {
       // Feralas (Steve, 2026-12-14): now and then deep in the wood, one of the ancient giants, its canopy high over the rest.

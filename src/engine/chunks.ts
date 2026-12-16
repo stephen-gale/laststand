@@ -22,7 +22,7 @@ import type { Vec } from './types';
 /** One designed chunk. `role`: the settlement where you land (on the zone's south edge, never turned), the boss's lair
  *  (in the north row), a set piece (once each, holding a landmark), or a link (as often as needed, between the rest;
  *  at most `max` times). */
-export interface ChunkDef { id: string; name: string; role: 'settle' | 'lair' | 'piece' | 'link'; mark?: MarkKind; alt?: boolean; map: string[]; max?: number;
+export interface ChunkDef { id: string; name: string; role: 'settle' | 'lair' | 'piece' | 'link'; mark?: MarkKind | string; alt?: boolean; map: string[]; max?: number;
   /** A shore chunk (the cove's): only on the zone's north edge, never turned (only mirrored), its sea to the north. When
    *  a deck has any, the north row is all shore and the lair goes in the row below. */
   edge?: 'north' }
@@ -42,8 +42,10 @@ export interface ChunkLayout {
   origin: { cx: number; cz: number };
   open: Set<string>; road: Set<string>; chasm: Set<string>; alt: Set<string>; water: Set<string>; lava: Set<string>;
   bridges: { cells: string[]; x: number; z: number; rot: number; len: number }[];
-  camps: { x: number; z: number; chunk: number; mark?: MarkKind }[];
-  anchors: { kind: MarkKind; x: number; z: number; rot: number; chunk: number }[];
+  camps: { x: number; z: number; chunk: number; mark?: string }[];
+  anchors: { kind: string; x: number; z: number; rot: number; chunk: number }[];
+  /** The roads as walked: each a line of cell middles, from the settlement's gate out. */
+  routes: Vec[][];
   lair: Vec; yard: Vec; yardCells: Set<string>;
   /** Each chunk's box in cells, inset (for shrines and the like), in `placed` order. */
   rooms: { x: number; z: number; w: number; h: number }[];
@@ -114,7 +116,7 @@ function smooth(seed: number, g: number) {
 
 /** Lay a zone out from its deck: the chunks dealt, the ground read through the warp, the rock round the edge, the
  *  roads found. The grid sits in the middle of the zone's box (`box` in cells), whatever's round it rock. */
-export function layChunks(r: () => number, deck: ChunkDef[], box: { cx0: number; cx1: number; cz0: number; cz1: number }, markR: (k: MarkKind) => number = () => 8): ChunkLayout {
+export function layChunks(r: () => number, deck: ChunkDef[], box: { cx0: number; cx1: number; cz0: number; cz1: number }, markR: (k: string) => number = () => 8, lairR = 3): ChunkLayout {
   const N = CHUNK_CELLS, W = CHUNK_GRID.w, H = CHUNK_GRID.h, C = CHUNK_CELL, GW = W * N, GH = H * N;
   const placed = assemble(r, deck), maps = placed.map(p => chunkMap(p.def, p.rot, p.flip));
   const origin = { cx: Math.floor((box.cx0 + box.cx1 + 1 - GW) / 2), cz: Math.floor((box.cz0 + box.cz1 + 1 - GH) / 2) };
@@ -150,7 +152,7 @@ export function layChunks(r: () => number, deck: ChunkDef[], box: { cx0: number;
   const tidy = rock.map((v, n) => { if (fixed[n]) return v; const gx = n % GW, gy = Math.floor(n / GW), m = near(gx, gy); return v ? m >= 2 : m >= 7; });
   for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) { const n = gy * GW + gx, k = key(gx, gy); if (chasm.has(k) || lava.has(k)) continue; if (!tidy[n]) open.add(k); else water.delete(k); }
   // Clear ground round every camp, landmark and the lair, where the map put them (not warped), and the yard.
-  const camps: ChunkLayout['camps'] = [], marks: { kind: MarkKind; x: number; z: number; chunk: number }[] = [], rooms: ChunkLayout['rooms'] = [];
+  const camps: ChunkLayout['camps'] = [], marks: { kind: string; x: number; z: number; chunk: number }[] = [], rooms: ChunkLayout['rooms'] = [];
   let lair: Vec | null = null;
   const mid = (gx: number, gy: number) => ({ x: (origin.cx + gx + 0.5) * C, z: (origin.cz + gy + 0.5) * C });
   const clear = (gx: number, gy: number, rad: number, dry = true) => { for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) if (dx * dx + dy * dy <= rad * rad + 1) { const x = gx + dx, y = gy + dy, k = key(x, y); if (x > 0 && y > 0 && x < GW - 1 && y < GH - 1 && !chasm.has(k) && !(lava.has(k) && !dry)) { open.add(k); lava.delete(k); if (dry) water.delete(k); } } };
@@ -159,7 +161,7 @@ export function layChunks(r: () => number, deck: ChunkDef[], box: { cx0: number;
     const { n, ch } = at(gx, gy), def = placed[n].def;
     if (ch === 'C') { clear(gx, gy, 1); clear(gx, gy, 2, false); camps.push({ ...mid(gx, gy), chunk: n, ...(def.mark ? { mark: def.mark } : {}) }); }
     else if (ch === 'L' && def.mark) { clear(gx, gy, Math.ceil(markR(def.mark) / C) + 1, false); marks.push({ kind: def.mark, ...mid(gx, gy), chunk: n }); }
-    else if (ch === 'B') { clear(gx, gy, 3); lair = mid(gx, gy); }
+    else if (ch === 'B') { clear(gx, gy, lairR); lair = mid(gx, gy); }
     else if (ch === 'T') clear(gx, gy, 1);
   }
   // The settlement's yard: the middle of its cells.
@@ -186,15 +188,15 @@ export function layChunks(r: () => number, deck: ChunkDef[], box: { cx0: number;
     const sx = Math.max(...xs) - Math.min(...xs) + 1, sz = Math.max(...zs) - Math.min(...zs) + 1;
     bridges.push({ cells: run, x: (Math.min(...xs) + Math.max(...xs) + 1) / 2 * C, z: (Math.min(...zs) + Math.max(...zs) + 1) / 2 * C, rot: sz >= sx ? 0 : Math.PI / 2, len: Math.max(sx, sz) * C });
   }
-  const road = roads([{ x: yard.x, z: yard.z - (Math.max(...ys.map(a => a[1])) - Math.min(...ys.map(a => a[1])) + 1) / 2 * C - C }, ...anchors, ...(lair ? [lair] : [])], open, bridgeCells, water, smooth(seed ^ 0x7f4a7c15, 4), origin, GW, GH);
-  return { placed, origin, open, road, chasm, alt, water, lava, bridges, camps: camps.filter(reached), anchors, lair: lair ?? yard, yard, yardCells, rooms };
+  const { road, routes } = roads([{ x: yard.x, z: yard.z - (Math.max(...ys.map(a => a[1])) - Math.min(...ys.map(a => a[1])) + 1) / 2 * C - C }, ...anchors, ...(lair ? [lair] : [])], open, bridgeCells, water, smooth(seed ^ 0x7f4a7c15, 4), origin, GW, GH);
+  return { placed, origin, open, road, routes, chasm, alt, water, lava, bridges, camps: camps.filter(reached), anchors, lair: lair ?? yard, yard, yardCells, rooms };
 }
 
 /** The roads: from the first point (the settlement's gate) to each of the rest in turn, nearest first, each the
- *  cheapest walk over open ground (dear beside rock, a little wander from noise, cheap along a road already laid and
- *  over bridges, dear through water), so they join into one network and keep to the middle of the ground; two cells
- *  wide. (On flat arrays over the grid: it runs every flight.) */
-function roads(stops: Vec[], open: Set<string>, bridges: Set<string>, water: Set<string>, wander: (x: number, z: number) => number, origin: { cx: number; cz: number }, GW: number, GH: number): Set<string> {
+ *  cheapest walk over open ground (dear beside rock, a little wander from noise, cheap over bridges, dear through
+ *  water), each walked back from its end to the nearest road already laid, so they join
+ *  into one network and keep to the middle of the ground; two cells wide. (On flat arrays over the grid: it runs every flight.) */
+function roads(stops: Vec[], open: Set<string>, bridges: Set<string>, water: Set<string>, wander: (x: number, z: number) => number, origin: { cx: number; cz: number }, GW: number, GH: number): { road: Set<string>; routes: Vec[][] } {
   const C = CHUNK_CELL, n = GW * GH, idx = (p: Vec) => { const x = Math.floor(p.x / C) - origin.cx, y = Math.floor(p.z / C) - origin.cz; return x < 0 || y < 0 || x >= GW || y >= GH ? -1 : y * GW + x; };
   const key = (i: number) => `${origin.cx + i % GW},${origin.cz + Math.floor(i / GW)}`;
   const ok = new Uint8Array(n);
@@ -214,35 +216,41 @@ function roads(stops: Vec[], open: Set<string>, bridges: Set<string>, water: Set
   const push = (d: number, i: number) => { heapD.push(d); heapI.push(i); let c = heapD.length - 1; while (c > 0) { const p = (c - 1) >> 1; if (heapD[p] <= heapD[c]) break; [heapD[p], heapD[c]] = [heapD[c], heapD[p]]; [heapI[p], heapI[c]] = [heapI[c], heapI[p]]; c = p; } };
   const pop = () => { const d = heapD[0], i = heapI[0], ld = heapD.pop()!, li = heapI.pop()!; if (heapD.length) { heapD[0] = ld; heapI[0] = li; let c = 0; for (;;) { const a = 2 * c + 1, b = a + 1; let m = c; if (a < heapD.length && heapD[a] < heapD[m]) m = a; if (b < heapD.length && heapD[b] < heapD[m]) m = b; if (m === c) break; [heapD[m], heapD[c]] = [heapD[c], heapD[m]]; [heapI[m], heapI[c]] = [heapI[c], heapI[m]]; c = m; } } return [d, i]; };
   const STEP = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
-  const road = new Set<string>();
-  if (from < 0 || !ok[from]) return road;
+  const road = new Set<string>(), routes: Vec[][] = [], mid = (i: number): Vec => ({ x: (origin.cx + i % GW + 0.5) * C, z: (origin.cz + Math.floor(i / GW) + 0.5) * C });
+  if (from < 0 || !ok[from]) return { road, routes };
+  onRoad[from] = 1;
   for (const goal of rest) {
+    // (From the goal back to the nearest of the roads laid so far, the settlement's gate first: they join up.)
     const g = idx(goal);
     if (g < 0 || !ok[g]) continue;
     dist.fill(Infinity); prev.fill(-1); heapD.length = 0; heapI.length = 0;
-    dist[from] = 0; push(0, from);
+    dist[g] = 0; push(0, g);
+    let hit = -1;
     while (heapD.length) {
       const [d, i] = pop();
       if (d > dist[i]) continue;
-      if (i === g) break;
+      if (onRoad[i]) { hit = i; break; }
       const x = i % GW, y = Math.floor(i / GW);
       for (const [dx, dy] of STEP) {
         const X = x + dx, Y = y + dy;
         if (X < 0 || Y < 0 || X >= GW || Y >= GH) continue;
         const j = Y * GW + X;
         if (!ok[j] || (dx && dy && (!ok[y * GW + X] || !ok[Y * GW + x]))) continue;
-        const nd = d + (onRoad[j] ? Math.min(base[j], 0.35) : base[j]) * (dx && dy ? 1.414 : 1);
+        const nd = d + base[j] * (dx && dy ? 1.414 : 1);
         if (nd < dist[j]) { dist[j] = nd; prev[j] = i; push(nd, j); }
       }
     }
-    if (dist[g] === Infinity) continue;
-    for (let i = g; i >= 0; i = prev[i]) {
+    if (hit < 0) continue;
+    const line: Vec[] = [];
+    for (let i = hit, n = 0; i >= 0; i = prev[i], n++) {
+      if (n % 2 === 0 || i === g) line.push(mid(i));
       onRoad[i] = 1; road.add(key(i));
       // (Two cells wide: the neighbour on the side the noise leans to.)
       const x = i % GW, y = Math.floor(i / GW), sx = x + (wander((origin.cx + x) * 3, (origin.cz + y) * 3) > 0 ? 1 : 0), sy = y + (sx === x ? 1 : 0);
       if (sx < GW && sy < GH && ok[sy * GW + sx]) { onRoad[sy * GW + sx] = 1; road.add(key(sy * GW + sx)); }
-      if (i === from) break;
+      if (i === g) break;
     }
+    routes.push(line);
   }
-  return road;
+  return { road, routes };
 }
