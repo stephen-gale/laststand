@@ -1,50 +1,17 @@
-// Place names: every run's places are named afresh (each area, each separate stretch of forest, and the town, whose
-// names live in town.ts), drawn from these lists without repeats in a run. Our own names throughout.
+// Place names: each wild zone has one name, in WoW's style and with the mood of the WoW zone it's closest to (Steve: no
+// names drawn afresh each visit; familiar, but genuine alternatives, not parodies), and so does its settlement. Only your city has a name of its
+// own (in town.ts, kept from run to run).
 
-export const PLACE_NAMES: Record<'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood', string[]> = {
-  forest: ['Gloomwood', 'Thornwood', 'Briarholt', 'Mossvale', 'Ravenholt', 'Fernhollow', 'Ashgrove', 'Blackthorn', 'Whisperwood', 'Oldbark',
-    'Hazelwick', 'Bramblewood', 'Wychwood', 'Greenmantle', 'Hollowoak', 'Shadebrook', 'Owlsreach', 'Elmshade', 'Rookwood', 'Tanglewild'],
-  cave: ['The Hollows', 'Deepmaw', 'Gloamdeep', 'Stonegullet', 'The Burrows', 'Echoing Delve', 'Blackvein', 'Drip Hollow', 'Grimdelve',
-    'The Underhang', 'Copperdeep', 'Shalecrawl'],
-  crypt: ['Mournfield', 'Lichgate Yard', 'Greymourn Cemetery', 'Stillwater Graves', 'The Quiet Acre', 'Ashen Rest', 'Bonegate', 'Yew Hollow Cemetery',
-    'Saint Corwin\'s Yard', 'Duskbarrow', 'Whitestone Graves', 'The Last Acre'],
-  swamp: ['Blackwater Mire', 'Sludgemire', 'Rotfen', 'Mirefall', 'Bogmoor', 'Murkwallow', 'Stinkwater', "Toad's Edge", 'Greyfen', 'Wailing Marsh',
-    'Gloomfen', 'Sallowmere'],
-  desert: ['The Searing Sands', 'Sunscald', 'Dustreach', 'Bleakdune', 'Scorchwaste', 'The Salt Pans', 'Ember Flats', 'Drywell Wastes',
-    'The Bonedunes', 'Glarewind', 'Redsand Expanse', 'Thirstmoor'],
-  snow: ['The Frostmarch', 'Rimeholt', 'Whitepeak Fields', 'Shiverdeep', 'Icemantle', 'Frostfang Reach', 'Hoarvale', 'Snowmere', 'Glacierside',
-    'The Pale Wastes', 'Brumevale', 'Coldcairn'],
-  peaks: ['The Ember Peaks', 'Cindercrag', 'Wyrmrest Heights', 'Ashfang Ridge', 'The Burning Steps', 'Smoulderhorn', 'Drakescar',
-    'Blackflame Tor', 'Scaldspire', 'The Molten Climb', 'Firebrood Crags', 'Slagmoor'],
-  haunted: ['The Weeping Wood', 'Hollowmere', 'Grimshade', 'The Withered Grove', 'Duskhallow', 'Crowsbane Wood', 'Mournwood',
-    'The Pale Thicket', 'Witchbriar', 'Ghostlight Glade', 'Sorrowmoor', 'Nightbloom Hollow'],
-  plains: ['The Golden Reach', 'Windmere Plains', 'Longgrass', 'Thunder Downs', 'The Open Wold', 'Hartfield', 'Bramblemead',
-    'Highmeadow', 'Sunward Steppe', 'The Rolling Leas', 'Herdsrest', 'Wildrun Vale'],
-  jungle: ['The Tangle', 'Vinehollow', 'Emerald Deep', 'Drumbeat Wilds', 'Steamroot', 'The Greenmaw', 'Monsoon Reach', 'Fernshadow',
-    'The Choking Green', 'Totem Vale', 'Shriekwood', 'Mossgut Thicket'],
-  cove: ['Brinehollow Cove', 'Gullwreck Bay', 'Saltmarrow Strand', 'The Rumbling Shoals', 'Driftbone Beach', 'Cutlass Point',
-    "Wrecker's Reach", 'Rumsand Inlet', 'Tidegrave Cove', 'The Sunken Sands', 'Parrot Rock', 'Kelpshade Bay'],
-  moonwood: ['Moonshade Glade', 'The Silverleaf', 'Starfall Hollow', 'Nightsong Woods', 'Elune\'s Rest', 'Shadowthicket',
-    'The Whispering Boughs', 'Moonbrook Vale', 'Duskwillow Dell', 'The Old Watch', 'Lunarglen', 'Starbreeze Wood'],
-  canyons: ['The Scorchveld', 'Redmesa Canyons', 'Thornreach Flats', 'Dustwind Gulch', 'Highcrag Pass', 'Kestrel Bluffs',
-    'The Ochre Wastes', 'Sunbleached Steppe', 'The Windscar', 'Rattlethorn Plain', 'Shrieking Crags', 'Talonridge'],
-};
-
-/** What kind of place each is, shown under its name. */
+/** Each zone's name: in the spirit of the WoW zone it is closest to (the graveyard, folded into the haunted woods, is never flown to). */
 export const BIOME_LABEL: Record<'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'town' | 'settlement', string> = {
-  forest: 'Forest', cave: 'Cave', crypt: 'Graveyard', swamp: 'Swamp', desert: 'Desert', snow: 'Snowfields', peaks: 'Dragon Peaks', haunted: 'Haunted Woods', plains: 'Wild Plains', jungle: 'Jungle', cove: 'Pirate Cove', canyons: 'Red Canyons', moonwood: 'Moonwood', town: 'City', settlement: 'Settlement',
+  forest: 'Brightwood Forest', cave: 'Ironvault Deeps', crypt: 'Ravenhold Cemetery', swamp: 'The Weeping Fen', desert: 'The Sunscorch Expanse', snow: 'Dun Khaldar',
+  peaks: 'The Ashen Steppes', haunted: 'Duskpine Forest', plains: 'The Sunparched Wilds', jungle: 'Thornmaw Jungle', cove: 'The Sorrowtide Coast',
+  canyons: 'The Skyspire Canyons', moonwood: 'Mistvale', town: 'City', settlement: 'Settlement',
 };
 
-/** A namer for one run: each call gives the next name of that kind, in a shuffled order, never the same twice. */
-export function namer(r: () => number) {
-  const left = new Map<string, string[]>();
-  return (kind: keyof typeof PLACE_NAMES) => {
-    let l = left.get(kind);
-    if (!l || !l.length) {
-      l = [...PLACE_NAMES[kind]];
-      for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
-      left.set(kind, l);
-    }
-    return l.pop()!;
-  };
-}
+/** The settlement where you land in each zone: in the spirit of that zone's best-known town in WoW. */
+export const SETTLEMENT_NAME: Record<'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood', string> = {
+  forest: 'Lionsford', cave: 'Stonebeard Dig', crypt: 'Darkholme', swamp: 'Blackfen Hold', desert: 'Rustwater', snow: 'Brewhold',
+  peaks: 'Emberwatch', haunted: 'The Ossuary', plains: 'Southwind Crossing', jungle: "Smuggler's Hook", cove: 'Moonspray Point',
+  canyons: 'Windcrest Post', moonwood: 'Elunara',
+};

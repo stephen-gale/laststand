@@ -8,11 +8,12 @@
 // portrait and the character screen's figure have renderers of their own, and stay level).
 import * as THREE from 'three';
 import { CELL, type Zone } from '../engine/world';
+import { CHASM_DEPTH } from '../engine/chunks';
 
 /** How high the hills go (m), how quickly they ease down to the flat places (m). */
 const HILLS = { height: 3.6, fade: 12 };
 
-interface Terrain { key: string; phase: number[]; boxes: [number, number, number, number][] }
+interface Terrain { key: string; phase: number[]; boxes: [number, number, number, number][]; chasm: Set<string> | null }
 let T: Terrain | null = null;
 let main: THREE.WebGLRenderer | null = null;
 
@@ -28,6 +29,16 @@ export function heightAt(x: number, z: number): number {
     const u = Math.min(1, d / HILLS.fade); m = Math.min(m, u * u * (3 - 2 * u));
   }
   return HILLS.height * h * m;
+}
+
+/** The ground itself (the floor's mesh, not what stands on it): a chunked zone's chasms cut down into it. A point
+ *  sinks only where every cell it touches is chasm, so a gorge's lip stays at the top and its walls fall within its
+ *  own cells (nothing walks there: the chasm isn't open ground), and the ground under a bridge stays deep. */
+export function groundAt(x: number, z: number): number {
+  const h = heightAt(x, z), c = T?.chasm;
+  if (!c?.size) return h;
+  const e = 0.01, cells = new Set([[x - e, z - e], [x + e, z - e], [x - e, z + e], [x + e, z + e]].map(([a, b]) => `${Math.floor(a / CELL)},${Math.floor(b / CELL)}`));
+  return [...cells].every(k => c.has(k)) ? h - CHASM_DEPTH : h;
 }
 
 const glsl = (t: Terrain) => {
@@ -50,7 +61,7 @@ export function setTerrain(renderer: THREE.WebGLRenderer, seed: number, z: Zone)
   const r = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
   const boxes: Terrain['boxes'] = z.town ? [[z.town.x - z.town.wide / 2 - 3, z.town.z - z.town.deep / 2 - 3, z.town.x + z.town.wide / 2 + 3, z.town.z + z.town.deep / 2 + 3]] : [];
   for (const d of z.dungeons) boxes.push([d.box.cx0 * CELL - 1, d.box.cz0 * CELL - 1, (d.box.cx1 + 1) * CELL + 1, (d.box.cz1 + 1) * CELL + 1]);
-  T = { key: `t${seed}`, phase: [r() * 6.28, r() * 6.28, r() * 6.28, r() * 6.28], boxes };
+  T = { key: `t${seed}`, phase: [r() * 6.28, r() * 6.28, r() * 6.28, r() * 6.28], boxes, chasm: z.dungeons.find(d => d.chasm?.size)?.chasm ?? null };
   // (Every shader built with the last world's hills again, including the cached models' shared materials that aren't in
   // the scene just now: left alone, the next run's scenery and mobs stood on the old hills, floating or sunk.)
   for (const m of lifted) m.needsUpdate = true;

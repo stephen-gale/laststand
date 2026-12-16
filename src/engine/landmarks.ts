@@ -3,6 +3,7 @@
 // standing behind one of the zone's camps (that camp's mobs guarding it), dressed round with its own clutter. The
 // models are built in headless Blender (scripts/blender/lm_*.py) as `lm_*` scenery.
 import { rand } from './rng';
+import { TOWN_SCALE } from './town';
 import type { EnemyType } from './tuning';
 import type { Vec } from './types';
 import type { CampDef, Cave, DungeonKind, Prop } from './world';
@@ -12,12 +13,14 @@ export type MarkKind = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine
   | 'gnomewreck' | 'longhouse' | 'yeticave' | 'ziggurat' | 'dinonest' | 'junglehut' | 'statue' | 'banditcamp' | 'trollaltar' | 'roost' | 'greattotem' | 'brambleden' | 'graveyard'
   | 'eggclutch' | 'dwarfgate' | 'jetty' | 'treasure' | 'barn' | 'wraithstones' | 'felcircle' | 'sentineltower' | 'caravan' | 'barrow' | 'crystals' | 'koboldcamp'
   | 'mangrove' | 'oozepit' | 'icespire' | 'gnomedrill' | 'idolhead' | 'tarpit' | 'oasis' | 'ruins' | 'raptornest'
-  | 'hive' | 'twilightcamp' | 'highkeep' | 'stonecircle' | 'trollterrace' | 'kodograve' | 'farmstead';
+  | 'hive' | 'twilightcamp' | 'highkeep' | 'stonecircle' | 'trollterrace' | 'kodograve' | 'farmstead'
+  | 'mill' | 'tower' | 'farm' | 'stones'; // (Gloomwood's)
 export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: number }
 
 /** Each zone's landmarks, in the order they're placed (each once). Every wild zone has at least three (Steve's rule, for
  *  new zones too: landmarks.test.ts). */
 export const ZONE_MARKS: Partial<Record<DungeonKind, MarkKind[]>> = {
+  forest: ['mill', 'tower', 'farm', 'stones'],
   peaks: ['dragon', 'forge', 'emberaltar', 'dwarfgate', 'eggclutch'], cove: ['wreck', 'nagashrine', 'lookout', 'jetty', 'treasure'], haunted: ['chapel', 'plaguecamp', 'witchhut', 'graveyard', 'bonepit', 'ritual', 'wraithstones', 'barn'], // (the graveyard's, with its dead, since the crypt was folded in: Steve, 2026-12-14)
   moonwood: ['moonwell', 'furbolgden', 'webnest', 'sentineltower', 'felcircle'], plains: ['farmstead', 'centaurcamp', 'beastbones', 'waterhole', 'barrow', 'caravan', 'highkeep', 'stonecircle', 'trollterrace'], cave: ['minehead', 'shrooms', 'spidernest', 'crystals', 'koboldcamp'],
   crypt: ['mausoleum', 'bonepit', 'ritual'], swamp: ['sunken', 'wasphive', 'stilthut', 'mangrove', 'oozepit'], snow: ['gnomewreck', 'longhouse', 'yeticave', 'gnomedrill', 'icespire'],
@@ -25,6 +28,7 @@ export const ZONE_MARKS: Partial<Record<DungeonKind, MarkKind[]>> = {
 };
 /** Each landmark's name, as it comes up when you find it (discovery XP, DISCOVER in tuning.ts). */
 export const MARK_NAMES: Record<MarkKind, string> = {
+  mill: 'The Lumber Mill', tower: 'The Old Tower', farm: 'The Farmstead', stones: 'The Standing Stones',
   dragon: "The Dragon's Bones", forge: 'The Embervein Forge', emberaltar: 'The Ember Altar', dwarfgate: 'The Dwarven Gate', eggclutch: 'The Egg Clutch',
   wreck: 'The Shipwreck', nagashrine: 'The Naga Shrine', lookout: "The Smugglers' Lookout", jetty: 'The Old Jetty', treasure: 'The Buried Hoard',
   chapel: 'The Ruined Chapel', plaguecamp: 'The Plague Camp', witchhut: "The Witch's Hut", graveyard: 'The Graveyard', bonepit: 'The Bone Pit', ritual: 'The Ritual Circle', wraithstones: 'The Wraith Stones', barn: 'The Abandoned Barn',
@@ -38,11 +42,15 @@ export const MARK_NAMES: Record<MarkKind, string> = {
   statue: 'The Fallen Statue', banditcamp: 'The Bandit Camp', trollaltar: 'The Troll Altar', ruins: 'The Sand-Swept Ruins', oasis: 'The Oasis', hive: 'The Hive', twilightcamp: 'The Twilight Camp',
   roost: 'The Harpy Roost', greattotem: 'The Great Totem', brambleden: 'The Bramble Den', wolfden: 'The Wolf Den', raptornest: 'The Raptor Nest', kodograve: 'The Kodo Graveyard',
 };
-/** The forest's landmarks' names (its sites, world.ts). */
-export const SITE_NAMES = { mill: 'The Lumber Mill', tower: 'The Old Tower', farm: 'The Farmstead', stones: 'The Standing Stones' } as const;
 /** Each landmark's ground (m: kept clear of the zone's own scenery), how far behind its camp it stands, and the mobs
  *  whose camp it would rather stand behind (any camp will do if none of theirs has room). */
 const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?: boolean; alt?: boolean }> = {
+  // Gloomwood's: the mill the Redmask outlaws have taken, the abandoned tower with an ogre's camp in its ruins (goblins
+  // serving him), the ruined farmstead's squatters (goblins, then an orc warband), and the stones where wolves den.
+  mill: { r: 13, back: 7, mobs: ['woodbandit', 'banditmage'] },
+  tower: { r: 11, back: 6.5, mobs: ['ogre', 'ogremage'] },
+  farm: { r: 12, back: 6, mobs: ['orc', 'orccaster', 'goblin'] },
+  stones: { r: 11, back: 0, mobs: ['wolf'] },
   dragon: { r: 13, back: 10, mobs: ['drake', 'drakonid', 'drakonidcaster', 'whelp'] },
   forge: { r: 8, back: 6.5, mobs: ['ironguard', 'firebinder'] },
   wreck: { r: 12, back: 9, mobs: ['drowned', 'gunner', 'corsair'] },
@@ -87,7 +95,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   treasure: { r: 7, back: 5.5, mobs: ['drowned', 'corsair'] },
   barn: { r: 9, back: 7, mobs: ['zombie'] },
   wraithstones: { r: 7.5, back: 6, mobs: ['wraith', 'ghost'] },
-  felcircle: { r: 8, back: 6, mobs: ['succubus', 'satyr', 'satyrcaster', 'satyrrogue'] },
+  felcircle: { r: 8, back: 6, mobs: ['dreadlord', 'infernal', 'voidwalker', 'felguard', 'succubus', 'satyr', 'satyrcaster', 'satyrrogue', 'felhound', 'pactwarlock', 'pactenforcer', 'imp'] },
   sentineltower: { r: 7, back: 5.5, mobs: ['nightelf', 'nightelfdruid'] },
   caravan: { r: 8, back: 6, mobs: ['centaur', 'centaurcaster', 'centaurbrute'] },
   barrow: { r: 9.5, back: 7, mobs: ['centaurcaster', 'centaur', 'centaurbrute'] },
@@ -98,7 +106,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   icespire: { r: 7, back: 5.5, mobs: ['snowling'] },
   gnomedrill: { r: 7, back: 5.5, mobs: ['gnome', 'radguard', 'sparkwright'] },
   idolhead: { r: 7, back: 5.5, mobs: ['troll', 'trollaxe', 'trollhexer'] },
-  tarpit: { r: 7, back: 5.5, mobs: ['trex', 'stegosaurus', 'apatosaurus', 'velociraptor'] },
+  tarpit: { r: 7, back: 5.5, mobs: ['tarbeast', 'trex', 'stegosaurus', 'apatosaurus', 'velociraptor'] },
   oasis: { r: 7.5, back: 6, mobs: ['prickling', 'thornhulk'] },
   ruins: { r: 9, back: 6.5, mobs: ['sandtroll', 'sandtrollhexer'] },
   raptornest: { r: 7.5, back: 6, mobs: ['raptor'] },
@@ -227,6 +235,27 @@ export function placeMarks(seed: number, kind: DungeonKind, cave: Cave, camps: C
   return marks;
 }
 
+/** The mobs whose camps a landmark would rather stand behind. */
+export const markMobs = (k: MarkKind): EnemyType[] => MARK[k].mobs;
+/** How much ground a landmark keeps clear round it (m). */
+export const markRadius = (k: MarkKind): number => MARK[k].r;
+
+/** A hand-built chunk's landmarks (chunks.ts), each where its chunk put it, facing its camp: their pieces and their
+ *  cleared ground, as `placeMarks` lays them. */
+export function placeMarksAt(seed: number, anchors: { kind: MarkKind; x: number; z: number; rot: number }[], cells: Map<string, Prop[]>, clear: Set<string>): Mark[] {
+  let s = (seed ^ 0x2c1b3c6d) >>> 0;
+  const r = () => { let v: number; [v, s] = rand(s); return v; };
+  const key = (cx: number, cz: number) => `${cx},${cz}`;
+  return anchors.map(a => {
+    const M = MARK[a.kind], m: Mark = { kind: a.kind, x: a.x, z: a.z, r: M.r, rot: a.rot };
+    for (const p of markProps(m, r)) { const k = key(Math.floor(p.x / CELL), Math.floor(p.z / CELL)); cells.set(k, [...(cells.get(k) ?? []), p]); }
+    for (let cx = Math.floor((a.x - M.r) / CELL); cx <= Math.floor((a.x + M.r) / CELL); cx++) for (let cz = Math.floor((a.z - M.r) / CELL); cz <= Math.floor((a.z + M.r) / CELL); cz++) {
+      if (Math.hypot((cx + 0.5) * CELL - a.x, (cz + 0.5) * CELL - a.z) < M.r) clear.add(key(cx, cz));
+    }
+    return m;
+  });
+}
+
 const pick = <T,>(r: number, list: T[]) => list[Math.min(list.length - 1, Math.floor(r * list.length))];
 const HW = 0.9, MK = 1.1, FOREST_K = 0.73; // (the Halloween Bits' and the Props MegaKit's sizes, as world.ts draws them)
 /** What's left lying about the golems' fields: kind, size, collision radius. */
@@ -252,6 +281,7 @@ export function markProps(m: Mark, r: () => number): Prop[] {
     out.push({ kind, x: m.x, z: m.z, rot: f + turn, scale: 1, r: 0 });
     for (const [lx, lz, rad] of blocks) local(f + turn, lx, lz, rad);
   };
+  if (m.kind === 'mill' || m.kind === 'tower' || m.kind === 'farm' || m.kind === 'stones') return forestMark(m, r);
   switch (m.kind) {
     case 'dragon': {
       // (Broadside on to the camp, its skull to one side; you can walk among the ribs but not through the skull or spine.)
@@ -472,6 +502,47 @@ export function markProps(m: Mark, r: () => number): Prop[] {
       model('lm_farmstead', [[-3.2, -2.4, 2.9], [4.2, -3.2, 1.5], [4.4, 2.6, 1.9], [-6.4, 0.6, 0.9], [-6.0, -1.3, 0.8], [0.9, -4.6, 0.9], [-1.2, 2.8, 0.9]]);
       ring(4, 7.5, m.r - 0.3, [['hw_pumpkin', HW], ['sack', 1], ['f_bush_2_a', 1.2]], 0.3, 1.0); break;
     case 'raptornest': model('lm_raptor_nest', [[-2.4, -1.6, 1.8], [2.4, -1.8, 2.0], [0, -3.0, 2.2]]); ring(3, 5, m.r - 0.5, [['hw_bone_a', HW], ['sv_rock_e', 2.4], ['sv_tuft', FOREST_K * 1.2]], 0.3, 1.0); break;
+  }
+  return out;
+}
+
+/** Gloomwood's landmarks, built from the town's and the forest's own pieces (no model of their own): `put` as markProps's. */
+function forestMark(m: Mark, r: () => number): Prop[] {
+  const out: Prop[] = [], S = TOWN_SCALE, f = m.rot;
+  const at = (a: number, d: number) => ({ x: m.x + Math.sin(f + a) * d, z: m.z + Math.cos(f + a) * d });
+  const put = (kind: string, a: number, d: number, scale: number, rad: number, rot = f + a, sy?: number) => out.push({ kind, ...at(a, d), rot, scale, r: rad, ...(sy ? { sy } : {}) });
+  const colour = ['blue', 'red', 'green', 'yellow'][Math.floor(r() * 4)];
+  if (m.kind === 'mill') {
+    // The lumber mill, with log piles and lumber stacked beside it, a barrow, and the stumps of the trees it felled.
+    put(`t_lumbermill_${colour}`, 0, 0, S, 2.6, f);
+    for (const a of [1.6, 2.0, -1.7]) { const logs = r() < 0.5; put(logs ? 'rb_logs' : 't_lumber', a, 5 + r(), logs ? 0.9 * 1.4 : S, 0.6, r() * 6.28); }
+    put('t_wheelbarrow', -1.1, 5.2, S, 0, r() * 6.28);
+    put('lumber', 2.6, 6, 5, 0.5, r() * 6.28);
+    for (let k = 0; k < 7; k++) put('un_stump', r() * 6.28, 8 + r() * 4, 2 * (0.9 + r() * 0.3), 0.5, r() * 6.28);
+  } else if (m.kind === 'tower') {
+    // The abandoned tower: tall and dark among its own fallen stones, a broken wall round it.
+    put(`t_tower_${colour}`, 0, 0, S * 1.25, 2.2, r() * 6.28);
+    for (let k = 0; k < 9; k++) {
+      const a = Math.PI * 0.35 + k / 8 * Math.PI * 1.3; // (open toward the front)
+      if (r() < 0.25) continue;
+      put(r() < 0.55 ? 'wall_broken' : 'rubble_half', a, 7 + r() * 0.8, k % 2 ? 0.75 : 0.75 * 0.8, 1.2, -(f + a));
+    }
+    for (let k = 0; k < 4; k++) put('rubble_half', r() * 6.28, 3.5 + r() * 2, 0.5, 0, r() * 6.28);
+    put('bones_sword', 0.6, 4, 0.6, 0, r() * 6.28);
+  } else if (m.kind === 'farm') {
+    // The ruined farmstead: its house fallen in, the well, broken fencing and the yard's clutter.
+    put('ruin_house', 0, 0, S, 2.2, f);
+    put(`t_well_${colour}`, 1.3, 6, S, 1.2, r() * 6.28);
+    for (let k = 0; k < 6; k++) { if (r() < 0.3) continue; const a = -2.2 + k * 0.42; put('t_fence', a, 9.5, S, 0, f + a + Math.PI / 2); }
+    put('t_wheelbarrow', -1.3, 5, S, 0, r() * 6.28); put('t_sack', -0.8, 3.6, S, 0, r() * 6.28); put('t_barrel', 0.9, 3.8, S, 0, r() * 6.28);
+  } else {
+    // The standing stones: a ring of tall, narrow rocks (the Forest Nature Pack's tallest), open toward the front.
+    for (let k = 0; k < 9; k++) {
+      const a = k / 9 * Math.PI * 2 + 0.35;
+      if (Math.abs(Math.sin(a / 2)) < 0.2) continue; // (the way in)
+      put(['f_rock_1_n', 'f_rock_1_o', 'f_rock_1_p', 'f_rock_1_q'][k % 4], a, 7.5, FOREST_K * (1.1 + r() * 0.2), 1.1, r() * 6.28, 1.3);
+    }
+    for (let k = 0; k < 5; k++) put(`f_rock_2_${'abcdefgh'[Math.floor(r() * 8)]}`, r() * 6.28, r() * 4, FOREST_K * 1.6, 0, r() * 6.28);
   }
   return out;
 }
