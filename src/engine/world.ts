@@ -21,6 +21,7 @@ import { JUNGLE_CHUNKS } from './chunks/jungle';
 import { DESERT_CHUNKS } from './chunks/desert';
 import { PEAKS_CHUNKS } from './chunks/peaks';
 import { HAUNTED_CHUNKS } from './chunks/haunted';
+import { PLAGUE_CHUNKS } from './chunks/plague';
 import { PLAINS_CHUNKS } from './chunks/plains';
 import { MOONWOOD_CHUNKS } from './chunks/moonwood';
 import { COVE_CHUNKS } from './chunks/cove';
@@ -102,12 +103,12 @@ export interface Zone {
  *  plains and the jungle): each fills a 2 × 2 block of chunks, walled in, with two
  *  mouths on its edges where it meets the forest (`entrance` the one nearer the start). A trail leaves the forest's
  *  paths for each mouth, and a passage carries on from it to the rooms inside, joined by tunnels. */
-export type DungeonKind = 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'crater';
+export type DungeonKind = 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'crater' | 'plague';
 /** The zones: the forest (Gloomwood, with the town) and each biome, in the order the flight master lists them. */
 export type WildKind = DungeonKind; // (Gloomwood, 'forest', a zone like the rest since 2026-12-16)
 export type ZoneKind = WildKind | 'town';
 /** The zones out in the wild (the town's flight master lists these). */
-const SEED_ORDER: WildKind[] = ['forest', 'plains', 'cave', 'swamp', 'crypt', 'desert', 'haunted', 'jungle', 'snow', 'peaks', 'cove', 'canyons', 'moonwood', 'crater'];
+const SEED_ORDER: WildKind[] = ['forest', 'plains', 'cave', 'swamp', 'crypt', 'desert', 'haunted', 'jungle', 'snow', 'peaks', 'cove', 'canyons', 'moonwood', 'crater', 'plague'];
 /** The zones you can fly to. (The crypt, a graveyard last, is folded into the haunted woods (Steve, 2026-12-14): its
  *  dead live there and its graveyard is one of their landmarks. The cave went too (Steve, 2026-12-16): its mobs and
  *  landmarks live in Brightwood, the red canyons and the haunted woods. Both keep their places in SEED_ORDER so every
@@ -147,7 +148,7 @@ export interface Cave {
   chunks?: { origin: { cx: number; cz: number }; placed: { id: string; name: string; i: number; j: number }[] };
 }
 /** The zones laid out from hand-built chunks (Steve, 2026-12-16: every wild zone), and their decks; the crypt (no longer flown to) is still `layCave`'s. */
-const CHUNK_DECKS: Partial<Record<DungeonKind, ChunkDef[]>> = { forest: FOREST_CHUNKS, canyons: CANYON_CHUNKS, cave: CAVE_CHUNKS, swamp: SWAMP_CHUNKS, snow: SNOW_CHUNKS, jungle: JUNGLE_CHUNKS, desert: DESERT_CHUNKS, peaks: PEAKS_CHUNKS, haunted: HAUNTED_CHUNKS, plains: PLAINS_CHUNKS, moonwood: MOONWOOD_CHUNKS, cove: COVE_CHUNKS , crater: CRATER_CHUNKS };
+const CHUNK_DECKS: Partial<Record<DungeonKind, ChunkDef[]>> = { forest: FOREST_CHUNKS, canyons: CANYON_CHUNKS, cave: CAVE_CHUNKS, swamp: SWAMP_CHUNKS, snow: SNOW_CHUNKS, jungle: JUNGLE_CHUNKS, desert: DESERT_CHUNKS, peaks: PEAKS_CHUNKS, haunted: HAUNTED_CHUNKS, plains: PLAINS_CHUNKS, moonwood: MOONWOOD_CHUNKS, cove: COVE_CHUNKS, crater: CRATER_CHUNKS, plague: PLAGUE_CHUNKS };
 /** A box of scenery cells (inclusive). */
 export interface Box { cx0: number; cx1: number; cz0: number; cz1: number }
 const inBox = (b: Box, p: Vec) => p.x >= b.cx0 * CELL && p.x < (b.cx1 + 1) * CELL && p.z >= b.cz0 * CELL && p.z < (b.cz1 + 1) * CELL;
@@ -174,10 +175,10 @@ let lastSeed = -1, lastZone: Zone | null = null;
 // (2026-12-16, from the cave: kobold diggers in gangs, rockcallers among the later ones, until the starting zone takes them
 // as Elwynn's; Shadeweb Widows in twos to fives.)
 const TIERS: EnemyType[][][] = [
-  [['treant', 'treant'], ['ogre'], ['wolf', 'wolf', 'wolf'], ['woodbandit', 'woodbandit', 'woodbandit'], ['gnoll', 'gnoll', 'gnoll'], ['hippogryph', 'hippogryph'], ['faerie', 'faerie'], ['treant', 'treant'], ['kobold', 'kobold', 'kobold'], ['spider', 'spider']],
-  [['treant', 'treant', 'treantcaster'], ['wolf', 'wolf', 'wolf'], ['ogre', 'ogre'], ['ogre', 'ogremage'], ['woodbandit', 'woodbandit', 'woodbandit', 'banditmage'], ['orc', 'orccaster', 'wolf'], ['gnoll', 'gnoll', 'gnoll', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttrollaxe'], ['hippogryph', 'hippogryph', 'hippogryph'], ['faerie', 'faerie', 'faerie'], ['kobold', 'kobold', 'kobold', 'rockcaller'], ['spider', 'spider', 'spider'], ['kobold', 'kobold', 'kobold', 'kobold']],
-  [['treant', 'treant', 'treantcaster'], ['treant', 'treantcaster', 'treantcaster'], ['ogre', 'ogre', 'ogremage'], ['ogre', 'ogre'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'banditmage'], ['wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orccaster', 'wolf'], ['gnollbrute', 'gnoll', 'gnoll', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe'], ['hippogryph', 'hippogryph', 'hippogryph'], ['faerie', 'faerie', 'faerie'], ['kobold', 'kobold', 'kobold', 'kobold', 'rockcaller'], ['spider', 'spider', 'spider', 'spider'], ['kobold', 'kobold', 'kobold', 'rockcaller', 'rockcaller']],
-  [['treant', 'treant', 'treantcaster', 'treantcaster'], ['treant', 'treant', 'treant', 'treantcaster'], ['ogre', 'ogre', 'ogremage'], ['ogre', 'ogre', 'ogre', 'ogremage'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'banditmage', 'banditmage'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orc', 'orccaster', 'wolf'], ['gnollbrute', 'gnoll', 'gnoll', 'gnoll', 'gnollmystic', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe'], ['hippogryph', 'hippogryph', 'hippogryph', 'hippogryph'], ['faerie', 'faerie', 'faerie', 'faerie'], ['kobold', 'kobold', 'kobold', 'kobold', 'rockcaller', 'rockcaller'], ['spider', 'spider', 'spider', 'spider', 'spider'], ['kobold', 'kobold', 'kobold', 'kobold', 'kobold', 'rockcaller']],
+  [['treant', 'treant'], ['ogre'], ['wolf', 'wolf', 'wolf'], ['woodbandit', 'woodbandit', 'woodbandit'], ['gnoll', 'gnoll', 'gnoll'], ['hippogryph', 'hippogryph'], ['faerie', 'faerie'], ['treant', 'treant']],
+  [['treant', 'treant', 'treantcaster'], ['wolf', 'wolf', 'wolf'], ['ogre', 'ogre'], ['ogre', 'ogremage'], ['woodbandit', 'woodbandit', 'woodbandit', 'banditmage'], ['orc', 'orccaster', 'wolf'], ['gnoll', 'gnoll', 'gnoll', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttrollaxe'], ['hippogryph', 'hippogryph', 'hippogryph'], ['faerie', 'faerie', 'faerie']],
+  [['treant', 'treant', 'treantcaster'], ['treant', 'treantcaster', 'treantcaster'], ['ogre', 'ogre', 'ogremage'], ['ogre', 'ogre'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'banditmage'], ['wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orccaster', 'wolf'], ['gnollbrute', 'gnoll', 'gnoll', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe'], ['hippogryph', 'hippogryph', 'hippogryph'], ['faerie', 'faerie', 'faerie']],
+  [['treant', 'treant', 'treantcaster', 'treantcaster'], ['treant', 'treant', 'treant', 'treantcaster'], ['ogre', 'ogre', 'ogremage'], ['ogre', 'ogre', 'ogre', 'ogremage'], ['woodbandit', 'woodbandit', 'woodbandit', 'woodbandit', 'banditmage', 'banditmage'], ['wolf', 'wolf', 'wolf', 'wolf', 'wolf'], ['orc', 'orc', 'orc', 'orccaster', 'wolf'], ['gnollbrute', 'gnoll', 'gnoll', 'gnoll', 'gnollmystic', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe'], ['hippogryph', 'hippogryph', 'hippogryph', 'hippogryph'], ['faerie', 'faerie', 'faerie', 'faerie']],
 ];
 // (Steve, 2026-12-14: only mobs rebuilt WoW-style go in camps; the tables below hold just those. The older mobs the comments
 // still name (rats, frogs, pirates, snowlings...) are out until rebuilt: docs/mechanics.md lists them.)
@@ -230,28 +231,30 @@ const PEAKS_TIERS: EnemyType[][][] = [
   [['drake', 'whelp', 'whelp', 'whelp'], ['golem', 'golemling', 'golemling'], ['drakonid', 'drakonid', 'drakonidcaster', 'whelp'], ['ironguard', 'ironguard', 'ironguard', 'firebinder'], ['golem', 'ironguard', 'firebinder']],
   [['drake', 'drake', 'whelp', 'whelp'], ['golem', 'golemling', 'golemling'], ['drake', 'drakonid', 'drakonid', 'drakonidcaster'], ['drakonid', 'drakonid', 'drakonidcaster', 'drakonidcaster'], ['ironguard', 'ironguard', 'firebinder', 'firebinder'], ['golem', 'ironguard', 'ironguard', 'firebinder']],
 ];
-// The haunted woods: ghosts and wraiths among the dead trees, hedge witches, zombies risen from the graves, skeleton
-// bands and ghoul packs (the graveyard's dead, folded in here with it, Steve, 2026-12-14), and the deathless (the free
-// risen dead: wardens with cleavers, deathstalkers with daggers, a plaguebrewer or two among the later ones).
-// Worg packs and Grimhowl worgen bands (rippers, a nightcaller or two among the later ones) in every tier, as Silverpine's and Duskwood's.
-// And a Mournveil choir of banshees in every tier, as Tirisfal's and the Plaguelands'. And (2026-12-15) a Blightsworn
-// Necromancer among the dead he raised, one camp a tier (two necromancers in the later ones), until the Plaguelands come.
-// And the plague's beasts (parked here until the Plaguelands come): Blightfur Grizzlies in pairs and threes, sounders of Blightback Swine,
-// packs of Runescar Plaguehounds (2026-12-16: twos, threes, fours further in).
+// The haunted woods (Duskwood and Silverpine since the Plaguelands took the Scourge, Steve 2026-12-15): skeleton bands
+// (Raven Hill's, shared with the Plaguelands) and the deathless (the free risen dead: wardens with cleavers,
+// deathstalkers with daggers, a plaguebrewer or two among the later ones); worg packs and Grimhowl worgen bands
+// (rippers, a nightcaller or two among the later ones) in every tier, as Silverpine's and Duskwood's. (Its zombies,
+// ghouls, banshees, necromancers, abominations, gargoyles, crypt fiends, grubs, plague beasts and Mossrot trolls went to the
+// Plaguelands with the Scourge; its ghosts and witches wait to be rebuilt.)
 // Gloomfang Bat flocks (Pallid Nightwings among the later ones) in every tier (2026-12-16, from the cave: as Duskwood's and Tirisfal's bats).
-// Gravespinner Fiend nests in every tier (2026-12-16: the Plaguelands' crypt fiends, parked here until that zone ships).
-// Blightwing Gargoyle roosts in every tier (2026-12-15: the Plaguelands' gargoyles, parked here until that zone ships).
-// And (2026-12-15) the Gutstitch abominations, the Plaguelands' brutes parked here till that zone ships: a Butcher with
-// the zombies he herds, then Butchers with a Spewer among the later ones.
-// And (2026-12-16) Charnel Grub broods, the Plaguelands' carrion maggots parked here till that zone ships: threes, then
-// fours, a Charnel Devourer among the later ones.
-// And (2026-12-16) the Mossrot trolls, the Plaguelands' Zul'Mashar tribe parked here till that zone ships: risen
-// Shamblers with a living Cannibal or two hexing behind them, a camp a tier.
 const HAUNTED_TIERS: EnemyType[][][] = [
-  [['zombie', 'zombie', 'zombie'], ['minion', 'minion', 'minion'], ['ghoul', 'ghoul', 'ghoul'], ['archer', 'archer', 'minion'], ['gravewarden', 'gravewarden', 'deathstalker'], ['worg', 'worg'], ['worgen', 'worgen'], ['banshee', 'banshee'], ['necromancer', 'minion', 'minion'], ['plaguebear', 'plaguebear'], ['plagueboar', 'plagueboar', 'plagueboar'], ['plaguehound', 'plaguehound'], ['gargoyle', 'gargoyle'], ['abomination', 'zombie', 'zombie'], ['grub', 'grub', 'grub'], ['mossflayer', 'mossflayer', 'mosscannibal'], ['cryptfiend'], ['bat', 'bat', 'bat']],
-  [['zombie', 'zombie', 'zombie', 'zombie'], ['minion', 'minion', 'archer', 'skelmage'], ['ghoul', 'ghoul', 'ghoul', 'ghoul'], ['brute', 'archer', 'archer'], ['gravewarden', 'deathstalker', 'plaguebrewer'], ['worg', 'worg', 'worg'], ['worgen', 'worgen', 'worgencaster'], ['zombie', 'zombie', 'zombie', 'ghoul'], ['banshee', 'banshee', 'banshee'], ['necromancer', 'zombie', 'zombie', 'minion'], ['plaguebear', 'plaguebear'], ['plagueboar', 'plagueboar', 'plagueboar', 'plagueboar'], ['plaguehound', 'plaguehound', 'plaguehound'], ['gargoyle', 'gargoyle', 'gargoyle'], ['abomination', 'abomspewer', 'zombie'], ['grub', 'grub', 'grub', 'grub'], ['mossflayer', 'mossflayer', 'mossflayer', 'mosscannibal'], ['cryptfiend', 'cryptfiend'], ['bat', 'bat', 'bat', 'bat']],
-  [['zombie', 'zombie', 'zombie', 'zombie', 'zombie'], ['brute', 'minion', 'minion', 'archer'], ['archer', 'archer', 'skelmage', 'minion'], ['ghoul', 'ghoul', 'ghoul', 'ghoul', 'ghoul'], ['gravewarden', 'gravewarden', 'gravewarden', 'plaguebrewer'], ['gravewarden', 'gravewarden', 'deathstalker', 'deathstalker', 'plaguebrewer'], ['worg', 'worg', 'worgen'], ['worgen', 'worgen', 'worgen', 'worgencaster'], ['banshee', 'banshee', 'banshee', 'banshee'], ['necromancer', 'necromancer', 'minion', 'minion', 'archer'], ['plaguebear', 'plaguebear', 'plaguebear'], ['plagueboar', 'plagueboar', 'plagueboar', 'plagueboar'], ['plaguehound', 'plaguehound', 'plaguehound'], ['gargoyle', 'gargoyle', 'gargoyle'], ['abomination', 'abomspewer', 'zombie', 'zombie'], ['grub', 'grub', 'grub', 'grubdevourer'], ['grub', 'grub', 'grub'], ['mossflayer', 'mossflayer', 'mossflayer', 'mosscannibal', 'mosscannibal'], ['cryptfiend', 'cryptfiend', 'ghoul', 'ghoul'], ['nightwing', 'bat', 'bat', 'bat']],
-  [['zombie', 'zombie', 'zombie', 'zombie', 'zombie'], ['brute', 'brute', 'skelmage'], ['skelmage', 'skelmage', 'archer', 'archer', 'brute'], ['brute', 'ghoul', 'ghoul', 'ghoul', 'ghoul'], ['gravewarden', 'gravewarden', 'deathstalker', 'deathstalker', 'plaguebrewer', 'plaguebrewer'], ['worg', 'worg', 'worg', 'worg'], ['worgen', 'worgen', 'worgencaster', 'worgencaster', 'worg'], ['banshee', 'banshee', 'banshee', 'banshee'], ['necromancer', 'necromancer', 'brute', 'zombie', 'zombie'], ['plaguebear', 'plaguebear', 'plaguebear'], ['plagueboar', 'plagueboar', 'plagueboar', 'plagueboar', 'plagueboar'], ['plaguehound', 'plaguehound', 'plaguehound', 'plaguehound'], ['gargoyle', 'gargoyle', 'gargoyle', 'gargoyle'], ['abomination', 'abomination', 'abomspewer'], ['grubdevourer', 'grub', 'grub', 'grub'], ['grubdevourer', 'grubdevourer', 'grub'], ['mossflayer', 'mossflayer', 'mossflayer', 'mossflayer', 'mosscannibal', 'mosscannibal'], ['cryptfiend', 'cryptfiend', 'cryptfiend'], ['nightwing', 'bat', 'bat', 'bat', 'bat'], ['nightwing', 'nightwing']],
+  [['minion', 'minion', 'minion'], ['archer', 'archer', 'minion'], ['gravewarden', 'gravewarden', 'deathstalker'], ['worg', 'worg'], ['worgen', 'worgen']],
+  [['minion', 'minion', 'archer', 'skelmage'], ['brute', 'archer', 'archer'], ['gravewarden', 'deathstalker', 'plaguebrewer'], ['worg', 'worg', 'worg'], ['worgen', 'worgen', 'worgencaster']],
+  [['brute', 'minion', 'minion', 'archer'], ['archer', 'archer', 'skelmage', 'minion'], ['gravewarden', 'gravewarden', 'gravewarden', 'plaguebrewer'], ['gravewarden', 'gravewarden', 'deathstalker', 'deathstalker', 'plaguebrewer'], ['worg', 'worg', 'worgen'], ['worgen', 'worgen', 'worgen', 'worgencaster']],
+  [['brute', 'brute', 'skelmage'], ['skelmage', 'skelmage', 'archer', 'archer', 'brute'], ['gravewarden', 'gravewarden', 'deathstalker', 'deathstalker', 'plaguebrewer', 'plaguebrewer'], ['worg', 'worg', 'worg', 'worg'], ['worgen', 'worgen', 'worgencaster', 'worgencaster', 'worg']],
+];
+// The Plaguelands (Steve, 2026-12-15: "quintessential WoW"; the Eastern and Western Plaguelands, Tirisfal's edge): the
+// Scourge in the blight. The Mouldering Dead, Gravegnaw ghouls, Mournveil banshees, skeletons (shared with the haunted
+// woods), Blightsworn Necromancers (the Cult of the Damned) among the dead they raised, Gutstitch abominations (a
+// Butcher with his zombies, a Spewer among the later ones), Blightwing gargoyles, Gravespinner crypt fiends, Charnel
+// grubs (a Devourer among the later ones), and the plague's beasts: Blightfur Grizzlies, Blightback Swine, Runescar
+// Plaguehounds; and the Mossrot trolls (Zul'Mashar's: risen Shamblers, a living Cannibal or two hexing behind them).
+const PLAGUE_TIERS: EnemyType[][][] = [
+  [['zombie', 'zombie', 'zombie'], ['minion', 'minion', 'minion'], ['ghoul', 'ghoul', 'ghoul'], ['archer', 'archer', 'minion'], ['banshee', 'banshee'], ['necromancer', 'minion', 'minion'], ['plaguebear', 'plaguebear'], ['plagueboar', 'plagueboar', 'plagueboar'], ['plaguehound', 'plaguehound'], ['gargoyle', 'gargoyle'], ['abomination', 'zombie', 'zombie'], ['grub', 'grub', 'grub'], ['mossflayer', 'mossflayer', 'mosscannibal'], ['cryptfiend']],
+  [['zombie', 'zombie', 'zombie', 'zombie'], ['minion', 'minion', 'archer', 'skelmage'], ['ghoul', 'ghoul', 'ghoul', 'ghoul'], ['brute', 'archer', 'archer'], ['zombie', 'zombie', 'zombie', 'ghoul'], ['banshee', 'banshee', 'banshee'], ['necromancer', 'zombie', 'zombie', 'minion'], ['plaguebear', 'plaguebear'], ['plagueboar', 'plagueboar', 'plagueboar', 'plagueboar'], ['plaguehound', 'plaguehound', 'plaguehound'], ['gargoyle', 'gargoyle', 'gargoyle'], ['abomination', 'abomspewer', 'zombie'], ['grub', 'grub', 'grub', 'grub'], ['mossflayer', 'mossflayer', 'mossflayer', 'mosscannibal'], ['cryptfiend', 'cryptfiend']],
+  [['zombie', 'zombie', 'zombie', 'zombie', 'zombie'], ['brute', 'minion', 'minion', 'archer'], ['archer', 'archer', 'skelmage', 'minion'], ['ghoul', 'ghoul', 'ghoul', 'ghoul', 'ghoul'], ['banshee', 'banshee', 'banshee', 'banshee'], ['necromancer', 'necromancer', 'minion', 'minion', 'archer'], ['plaguebear', 'plaguebear', 'plaguebear'], ['plagueboar', 'plagueboar', 'plagueboar', 'plagueboar'], ['plaguehound', 'plaguehound', 'plaguehound'], ['gargoyle', 'gargoyle', 'gargoyle'], ['abomination', 'abomspewer', 'zombie', 'zombie'], ['grub', 'grub', 'grub', 'grubdevourer'], ['grub', 'grub', 'grub'], ['mossflayer', 'mossflayer', 'mossflayer', 'mosscannibal', 'mosscannibal'], ['cryptfiend', 'cryptfiend', 'ghoul', 'ghoul']],
+  [['zombie', 'zombie', 'zombie', 'zombie', 'zombie'], ['brute', 'brute', 'skelmage'], ['skelmage', 'skelmage', 'archer', 'archer', 'brute'], ['brute', 'ghoul', 'ghoul', 'ghoul', 'ghoul'], ['banshee', 'banshee', 'banshee', 'banshee'], ['necromancer', 'necromancer', 'brute', 'zombie', 'zombie'], ['plaguebear', 'plaguebear', 'plaguebear'], ['plagueboar', 'plagueboar', 'plagueboar', 'plagueboar', 'plagueboar'], ['plaguehound', 'plaguehound', 'plaguehound', 'plaguehound'], ['gargoyle', 'gargoyle', 'gargoyle', 'gargoyle'], ['abomination', 'abomination', 'abomspewer'], ['grubdevourer', 'grub', 'grub', 'grub'], ['grubdevourer', 'grubdevourer', 'grub'], ['mossflayer', 'mossflayer', 'mossflayer', 'mossflayer', 'mosscannibal', 'mosscannibal'], ['cryptfiend', 'cryptfiend', 'cryptfiend']],
 ];
 // The wild plains: wild animals, each kind in its own herd (flocks of tallgrass striders, sounders of ridgeback boars; the wolves
 // went to Gloomwood and the red canyons, Steve, 2026-12-14), war bands of centaurs, bigger bands further out, and (2026-12-14) rogue harvest golems, Haybound Threshers with a Scarewatch among the later ones, a windseer or two and an ironhoof among the later ones. (The quillbacks moved to the canyons, Steve, 2026-12-14.)
@@ -304,10 +307,10 @@ const CRATER_TIERS: EnemyType[][][] = [
 // Venture Co. logging crews (moved from Brightwood, 2026-12-15, as Stonetalon's): goblin prospectors, a fireslinger and
 // bruisers among the bigger ones, and Timbergrinder Shredders working with them from the first tier on.
 const CANYON_TIERS: EnemyType[][][] = [
-  [['raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar'], ['harpy', 'harpy', 'harpycaster'], ['harpy', 'harpy', 'harpy'], ['tauren', 'tauren'], ['canyonwolf', 'canyonwolf', 'canyonwolf'], ['basilisk', 'basilisk'], ['windserpent', 'windserpent'], ['chimaera'], ['kodo', 'kodo'], ['giant'], ['goblin', 'goblin', 'goblin'], ['shredder', 'goblin', 'goblin'], ['trogg', 'trogg', 'trogg'], ['rockelemental']],
-  [['raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpycaster'], ['quilboar', 'quilboar', 'quilboar', 'quilboar'], ['tauren', 'tauren', 'taurencaster'], ['canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf'], ['basilisk', 'basilisk', 'basilisk'], ['windserpent', 'windserpent', 'windserpent'], ['chimaera', 'chimaera'], ['kodo', 'kodo', 'kodo'], ['giant'], ['goblin', 'goblin', 'goblin', 'goblincaster'], ['shredder', 'goblin', 'goblin'], ['hobgoblin', 'goblin', 'goblin'], ['trogg', 'trogg', 'trogg', 'troggcaster'], ['rockelemental']],
-  [['raptor', 'raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'earthcaller', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpycaster', 'harpycaster'], ['harpy', 'harpy', 'harpycaster', 'raptor', 'raptor'], ['tauren', 'tauren', 'tauren', 'taurencaster'], ['canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf'], ['basilisk', 'basilisk', 'basilisk'], ['windserpent', 'windserpent', 'skycoil'], ['windserpent', 'windserpent', 'windserpent'], ['chimaera', 'chimaera'], ['kodo', 'kodo', 'kodo'], ['giant'], ['shredder', 'goblin', 'goblin', 'goblincaster'], ['hobgoblin', 'goblin', 'goblin', 'goblin'], ['goblin', 'goblin', 'goblin', 'goblin', 'goblincaster'], ['trogg', 'trogg', 'trogg', 'troggcaster', 'troggcaster'], ['rockelemental', 'rockelemental']],
-  [['raptor', 'raptor', 'raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'quilboar', 'earthcaller', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpy', 'harpycaster', 'harpycaster'], ['harpycaster', 'harpycaster', 'harpy', 'harpy', 'harpy'], ['tauren', 'tauren', 'tauren', 'taurencaster', 'taurencaster'], ['canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf'], ['basilisk', 'basilisk', 'basilisk', 'basilisk'], ['skycoil', 'windserpent', 'windserpent', 'windserpent'], ['skycoil', 'skycoil'], ['chimaera', 'chimaera', 'chimaera'], ['kodo', 'kodo', 'kodo', 'kodo'], ['giant'], ['shredder', 'shredder', 'goblin', 'goblin'], ['hobgoblin', 'hobgoblin', 'goblin', 'goblincaster'], ['shredder', 'goblin', 'goblin', 'goblincaster'], ['trogg', 'trogg', 'trogg', 'trogg', 'troggcaster', 'troggcaster'], ['rockelemental', 'rockelemental', 'rockelemental']],
+  [['raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar'], ['harpy', 'harpy', 'harpycaster'], ['harpy', 'harpy', 'harpy'], ['tauren', 'tauren'], ['canyonwolf', 'canyonwolf', 'canyonwolf'], ['basilisk', 'basilisk'], ['windserpent', 'windserpent'], ['chimaera'], ['kodo', 'kodo'], ['giant'], ['goblin', 'goblin', 'goblin'], ['shredder', 'goblin', 'goblin']],
+  [['raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpycaster'], ['quilboar', 'quilboar', 'quilboar', 'quilboar'], ['tauren', 'tauren', 'taurencaster'], ['canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf'], ['basilisk', 'basilisk', 'basilisk'], ['windserpent', 'windserpent', 'windserpent'], ['chimaera', 'chimaera'], ['kodo', 'kodo', 'kodo'], ['giant'], ['goblin', 'goblin', 'goblin', 'goblincaster'], ['shredder', 'goblin', 'goblin'], ['hobgoblin', 'goblin', 'goblin']],
+  [['raptor', 'raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'earthcaller', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpycaster', 'harpycaster'], ['harpy', 'harpy', 'harpycaster', 'raptor', 'raptor'], ['tauren', 'tauren', 'tauren', 'taurencaster'], ['canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf'], ['basilisk', 'basilisk', 'basilisk'], ['windserpent', 'windserpent', 'skycoil'], ['windserpent', 'windserpent', 'windserpent'], ['chimaera', 'chimaera'], ['kodo', 'kodo', 'kodo'], ['giant'], ['shredder', 'goblin', 'goblin', 'goblincaster'], ['hobgoblin', 'goblin', 'goblin', 'goblin'], ['goblin', 'goblin', 'goblin', 'goblin', 'goblincaster']],
+  [['raptor', 'raptor', 'raptor', 'raptor', 'raptor', 'raptor'], ['quilboar', 'quilboar', 'quilboar', 'quilboar', 'earthcaller', 'earthcaller'], ['harpy', 'harpy', 'harpy', 'harpy', 'harpycaster', 'harpycaster'], ['harpycaster', 'harpycaster', 'harpy', 'harpy', 'harpy'], ['tauren', 'tauren', 'tauren', 'taurencaster', 'taurencaster'], ['canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf', 'canyonwolf'], ['basilisk', 'basilisk', 'basilisk', 'basilisk'], ['skycoil', 'windserpent', 'windserpent', 'windserpent'], ['skycoil', 'skycoil'], ['chimaera', 'chimaera', 'chimaera'], ['kodo', 'kodo', 'kodo', 'kodo'], ['giant'], ['shredder', 'shredder', 'goblin', 'goblin'], ['hobgoblin', 'hobgoblin', 'goblin', 'goblincaster'], ['shredder', 'goblin', 'goblin', 'goblincaster']],
 ];
 
 // Moonwood (Steve, 2026-12-14: a zone of its own for the night elves, after WoW's Ashenvale and Darkshore): Nightwood
@@ -354,7 +357,7 @@ const COVE_TIERS: EnemyType[][][] = [
 /** Every mob type a wild zone's camps can hold, in the order its tables first name them (the forest's landmarks' camps
  *  too); used by the zone showcase images (scripts/showcase.py). */
 /** Each wild zone's camps, by tier (`TIERS` is Gloomwood's). */
-const TIER_TABLES: Record<DungeonKind, EnemyType[][][]> = { forest: TIERS, cave: MINE_TIERS, crypt: CRYPT_TIERS, swamp: SWAMP_TIERS, desert: DESERT_TIERS, snow: SNOW_TIERS, peaks: PEAKS_TIERS, haunted: HAUNTED_TIERS, plains: PLAINS_TIERS, jungle: JUNGLE_TIERS, cove: COVE_TIERS, canyons: CANYON_TIERS, moonwood: MOONWOOD_TIERS, crater: CRATER_TIERS };
+const TIER_TABLES: Record<DungeonKind, EnemyType[][][]> = { forest: TIERS, cave: MINE_TIERS, crypt: CRYPT_TIERS, swamp: SWAMP_TIERS, desert: DESERT_TIERS, snow: SNOW_TIERS, peaks: PEAKS_TIERS, haunted: HAUNTED_TIERS, plains: PLAINS_TIERS, jungle: JUNGLE_TIERS, cove: COVE_TIERS, canyons: CANYON_TIERS, moonwood: MOONWOOD_TIERS, crater: CRATER_TIERS, plague: PLAGUE_TIERS };
 export function campTypes(kind: WildKind): EnemyType[] {
   const tables: EnemyType[][][][] = [TIER_TABLES[kind]];
   return [...new Set(tables.flat(3))];
@@ -1031,7 +1034,8 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
   if (edge < 6 && open > 7) {
     // The edge of the world: mountains (not to the south, behind the camera, where they'd block the view, nor where a
     // trail goes through to an area).
-    if (z.kind === 'crater') { if (rnd() < 0.6) out.push({ kind: pick(rnd(), ['cr_rock_a', 'cr_rock_b', 'cr_rock_d']), x: p.x, z: p.z, rot, scale: 8 + rnd() * 4, r: 5 }); } // (the crater's rim: great dark crags)
+    if (z.kind === 'plague') { if (rnd() < 0.6) out.push({ kind: pick(rnd(), ['pl_rock_b', 'pl_rock_c', 'pl_rock_d']), x: p.x, z: p.z, rot, scale: 8 + rnd() * 4, r: 5 }); } // (the Plaguelands: grey blighted crags, no green hills)
+    else if (z.kind === 'crater') { if (rnd() < 0.6) out.push({ kind: pick(rnd(), ['cr_rock_a', 'cr_rock_b', 'cr_rock_d']), x: p.x, z: p.z, rot, scale: 8 + rnd() * 4, r: 5 }); } // (the crater's rim: great dark crags)
     else if (z.kind === 'canyons') { if (rnd() < 0.6) out.push({ kind: pick(rnd(), ['sv_rock_b', 'sv_rock_c', 'sv_rock_d']), x: p.x, z: p.z, rot, scale: 8 + rnd() * 4, r: 5 }); } // (the red canyons: great red crags, no green hills)
     else if (rnd() < 0.55) out.push({ kind: 'mountain', x: p.x, z: p.z, rot, scale: 6 + rnd() * 2, r: 5 });
   } else if (ridge && open > 1.5) {
@@ -1135,7 +1139,7 @@ function caveProps(z: Zone, cx: number, cz: number, rnd: () => number): Prop[] {
   if (dg.kind === 'swamp') return swampProps(dg, cx, cz, rnd);
   if (dg.kind === 'desert') return desertProps(dg, cx, cz, rnd);
   if (dg.kind === 'snow') return snowProps(dg, cx, cz, rnd);
-  if (dg.kind === 'peaks' || dg.kind === 'haunted' || dg.kind === 'plains' || dg.kind === 'jungle' || dg.kind === 'cove' || dg.kind === 'canyons' || dg.kind === 'moonwood' || dg.kind === 'crater') return wildProps(dg, cx, cz, rnd);
+  if (dg.kind === 'peaks' || dg.kind === 'haunted' || dg.kind === 'plains' || dg.kind === 'jungle' || dg.kind === 'cove' || dg.kind === 'canyons' || dg.kind === 'moonwood' || dg.kind === 'crater' || dg.kind === 'plague') return wildProps(dg, cx, cz, rnd);
   const out: Prop[] = [], open = dg.open, has = (i: number, j: number) => open.has(`${i},${j}`);
   if (!has(cx, cz)) {
     let near = false;
@@ -1456,8 +1460,10 @@ function snowProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
  *    pale-glowing mushrooms and flowers, and the white stone of old elven ruins (columns, pillars, broken walls).
  *  - The crater (Un'Goro): giant tree ferns and dark crags (`cr_*`: the KayKit rocks in its brown-black) for its rock,
  *    clusters of glowing crystal shards and the odd steam vent to walk round, ground ferns, flowers and bones; its tar
- *    pits (`water`) drawn by the view. */
-const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'crater', { low: [string, number][]; side: [string, number][]; tall: [string, number][]; solid: [string, number][]; dress: [string, number][]; dressing: number }> = {
+ *    pits (`water`) drawn by the view.
+ *  - The Plaguelands: the blight (`pl_*`, recoloured by the view): dead trees bleached grey-brown, the dead orchards'
+ *    fruit trees bare and sickly, grey crags, broken fences and farm walls, graves, bones and dead tufts. */
+const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'crater' | 'plague', { low: [string, number][]; side: [string, number][]; tall: [string, number][]; solid: [string, number][]; dress: [string, number][]; dressing: number }> = {
   peaks: {
     low: [['rock_a', 1.6], ['rock_c', 1.5], ['rock_e', 1.6], ['f_rock_3_a', 0.9]], side: [['rock_a', 3.2], ['rock_b', 3.4], ['rock_d', 3.2]],
     tall: [['rock_a', 5.5], ['rock_b', 6], ['rock_c', 6], ['rock_d', 5.5], ['mountain', 2.4], ['lm_basalt', 1.3], ['lm_obsidian_a', 1.2]], solid: [['rock_b', 3.6], ['rock_d', 3.4], ['un_dead_1', 2], ['lm_obsidian_a', 0.8], ['lm_obsidian_b', 0.8], ['lm_basalt', 0.7]],
@@ -1497,6 +1503,11 @@ const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons
     low: [['mw_bush', FOREST * 1.6], ['mw_rock', 1.6], ['mw_bush_b', FOREST * 1.6]], side: [['mw_oak_2', 2.2], ['mw_willow', 2.2], ['mw_rock', 3]],
     tall: [['mw_oak_1', 2.8], ['mw_oak_3', 2.8], ['mw_oak_4', 2.6], ['mw_willow', 2.6], ['mw_pine', 2.6]], solid: [['mw_oak_5', 2.4], ['mw_column', 1.4], ['mw_pillar', 1.3]],
     dress: [['mw_grass', FOREST * 1.3], ['mw_grass', FOREST * 1.1], ['mw_mush', 3], ['mw_mush_b', 3], ['mw_flower', 3], ['mw_ruin_wall', 0.5], ['mw_column', 1.0], ['mw_mush', 2.4], ['mw_rock', 0.8]], dressing: 0.45,
+  },
+  plague: {
+    low: [['pl_rock_a', 1.8], ['pl_rock_c', 1.6], ['hw_fence_broken', HW * 1.2], ['pl_dead_s', HW * 1.3]], side: [['pl_dead', 2], ['pl_orchard', 1.8], ['pl_rock_b', 3.2]],
+    tall: [['pl_dead_b', 2.4], ['pl_orchard_b', 2.2], ['pl_dead', 2.3], ['pl_orchard', 2.1], ['pl_dead_b', 2.2], ['pl_rock_d', 4.6]], solid: [['pl_orchard', 1.9], ['pl_dead', 2.1], ['pl_orchard_b', 2], ['pl_rock_b', 2.6], ['wall_broken', 0.7]],
+    dress: [['pl_tuft', FOREST * 1.2], ['pl_tuft', FOREST * 1.0], ['hw_bone_a', HW], ['hw_ribcage', HW * 1.2], ['hw_skull', HW], ['hw_grave_a', HW * 1.2], ['hw_fence_broken', HW * 1.1], ['pl_pebble', FOREST * 1.6], ['un_stump', 1.6], ['pl_dead_s', HW * 1.2], ['rubble_half', 0.5]], dressing: 0.36,
   },
 };
 /** The second countries' scenery (`Cave.alt`), in place of the zone's own:
@@ -1571,7 +1582,7 @@ function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
   if (dg.road?.has(`${cx},${cz}`)) { if (rnd() < 0.12) put(pick(rnd(), PEBBLES.map(k => [k, FOREST * 1.3] as [string, number])), 1, 0.8); return out; }
   if (W.solid.length && rnd() < 0.035 && dg.mouths.every(m => Math.hypot(m.at.x - c.x, m.at.z - c.z) > 14)) {
     const [kind, scale] = pick(rnd(), W.solid);
-    out.push({ kind, x: c.x, z: c.z, rot: rnd() * 6.28, scale: scale * (0.9 + rnd() * 0.2), r: kind.startsWith('rock') || kind.startsWith('dl_rock') || kind.startsWith('cr_rock') ? 1.6 : kind === 'lm_hillock' ? 2.6 * scale : kind === 'lm_drystone' ? 0.5 : kind.startsWith('lm_') ? 1.2 : 0.7 });
+    out.push({ kind, x: c.x, z: c.z, rot: rnd() * 6.28, scale: scale * (0.9 + rnd() * 0.2), r: kind.startsWith('rock') || kind.startsWith('dl_rock') || kind.startsWith('cr_rock') || kind.startsWith('pl_rock') ? 1.6 : kind === 'lm_hillock' ? 2.6 * scale : kind === 'lm_drystone' ? 0.5 : kind.startsWith('lm_') ? 1.2 : 0.7 });
     return out;
   }
   if (rnd() < W.dressing) put(pick(rnd(), W.dress), 0.9 + rnd() * 0.2, 0.8);

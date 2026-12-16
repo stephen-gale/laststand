@@ -21,7 +21,7 @@ export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: nu
  *  new zones too: landmarks.test.ts). */
 export const ZONE_MARKS: Partial<Record<DungeonKind, MarkKind[]>> = {
   forest: ['mill', 'tower', 'farm', 'stones', 'minehead', 'koboldcamp', 'spidernest'], // (the mine, kobold camp and widows' nest from the cave, 2026-12-16)
-  peaks: ['dragon', 'forge', 'emberaltar', 'dwarfgate', 'eggclutch'], cove: ['wreck', 'nagashrine', 'lookout', 'jetty', 'treasure'], haunted: ['chapel', 'plaguecamp', 'witchhut', 'graveyard', 'bonepit', 'ritual', 'wraithstones', 'barn'], // (the graveyard's, with its dead, since the crypt was folded in: Steve, 2026-12-14)
+  peaks: ['dragon', 'forge', 'emberaltar', 'dwarfgate', 'eggclutch'], cove: ['wreck', 'nagashrine', 'lookout', 'jetty', 'treasure'], haunted: ['chapel', 'witchhut', 'graveyard', 'wraithstones', 'barn'], plague: ['plaguecamp', 'bonepit', 'ritual'], // (the graveyard's, with its dead, since the crypt was folded in: Steve, 2026-12-14)
   moonwood: ['moonwell', 'furbolgden', 'webnest', 'sentineltower', 'felcircle'], plains: ['farmstead', 'centaurcamp', 'beastbones', 'waterhole', 'barrow', 'caravan', 'highkeep', 'stonecircle', 'trollterrace'], cave: ['minehead', 'shrooms', 'spidernest', 'crystals', 'koboldcamp'],
   crypt: ['mausoleum', 'bonepit', 'ritual'], swamp: ['sunken', 'wasphive', 'stilthut', 'mangrove', 'oozepit'], snow: ['gnomewreck', 'longhouse', 'yeticave', 'gnomedrill', 'icespire'],
   jungle: ['ziggurat', 'junglehut', 'idolhead'], crater: ['fireplume', 'tarpit', 'dinonest', 'pylon'], // (the tar pits and the great nest went with the dinosaurs to the crater, 2026-12-16)
@@ -57,7 +57,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   forge: { r: 8, back: 6.5, mobs: ['ironguard', 'firebinder'] },
   wreck: { r: 12, back: 9, mobs: ['drowned', 'gunner', 'corsair'] },
   chapel: { r: 11, back: 8.5, mobs: ['ghost', 'wraith', 'witch'] },
-  plaguecamp: { r: 9, back: 5, mobs: ['plaguebrewer', 'gravewarden', 'deathstalker'] },
+  plaguecamp: { r: 9, back: 5, mobs: ['necromancer', 'zombie', 'ghoul'] }, // (the Plaguelands': the Cult of the Damned's, its dead about it)
   moonwell: { r: 9, back: 6.5, mobs: ['nightelfdruid', 'nightelf'] },
   centaurcamp: { r: 10, back: 4, mobs: ['centaur', 'centaurcaster', 'centaurbrute'] },
   minehead: { r: 9, back: 6.5, mobs: ['kobold', 'rockcaller', 'goblin'] },
@@ -97,7 +97,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   dwarfgate: { r: 9, back: 7, mobs: ['ironguard', 'firebinder'] },
   jetty: { r: 8, back: 6, mobs: ['crab', 'corsair', 'gunner'], wet: true },
   treasure: { r: 7, back: 5.5, mobs: ['drowned', 'corsair'] },
-  barn: { r: 9, back: 7, mobs: ['zombie'] },
+  barn: { r: 9, back: 7, mobs: ['worgen', 'worg'] }, // (Duskwood's: the worgen's)
   wraithstones: { r: 7.5, back: 6, mobs: ['wraith', 'ghost'] },
   felcircle: { r: 8, back: 6, mobs: ['dreadlord', 'infernal', 'voidwalker', 'felguard', 'succubus', 'satyr', 'satyrcaster', 'satyrrogue', 'felhound', 'pactwarlock', 'pactenforcer', 'imp'] },
   sentineltower: { r: 7, back: 5.5, mobs: ['nightelf', 'nightelfdruid'] },
