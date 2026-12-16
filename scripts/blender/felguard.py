@@ -26,6 +26,7 @@ from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gnollkit as K
 from gnollkit import V, Part, rgb, ss, mix, paint, recolour, blade_geo, tube, ball, loft
+from body import slim_body
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 ADV, OUT = args[0], args[1]
@@ -97,17 +98,20 @@ rig.data.pose_position = 'REST'
 bpy.context.view_layer.update()
 print('FELGUARD legs', LEG, 'lift', round(lift, 3), 'hips', tuple(round(x, 3) for x in bh('hips')), 'foot', tuple(round(x, 3) for x in bh('foot.l')))
 
+# Slim and athletic (Steve, 2026-12-16): the shared body, slimmed a little less than a man's (S3), then muscle put
+# back where an athlete has it (shoulders, arms, chest), the waist kept narrow.
+slim_body(rig, BODY, dict(torso=(0.78, 0.8), limbs=0.8, hands=0.9))
 bones = {b.name: (rig.matrix_world @ b.head_local, rig.matrix_world @ b.tail_local) for b in rig.data.bones}
 def mid(n): return (bones[n][0] + bones[n][1]) / 2
 # Bulk: big arms (biceps and forearms), a broad chest, heavy fists and feet.
 for o in BODY:
     for s in ('l', 'r'):
-        K.grow(o, {f'upperarm.{s}'}, mid(f'upperarm.{s}'), 1.3)
-        K.grow(o, {f'lowerarm.{s}'}, mid(f'lowerarm.{s}'), 1.25)
+        K.grow(o, {f'upperarm.{s}'}, mid(f'upperarm.{s}'), 1.15)
+        K.grow(o, {f'lowerarm.{s}'}, mid(f'lowerarm.{s}'), 1.12)
         K.grow(o, {f'hand.{s}', f'wrist.{s}', f'handslot.{s}'}, bones[f'wrist.{s}'][0], 1.08)
-        K.grow(o, {f'foot.{s}', f'toes.{s}'}, bones[f'foot.{s}'][0] + V(0, 0, -0.12), 1.2)
+        K.grow(o, {f'foot.{s}', f'toes.{s}'}, bones[f'foot.{s}'][0] + V(0, 0, -0.12), 1.05)
     # the waist drawn in (the Barbarian's belly), the chest kept broad
-    for bn, k in (('hips', 0.8), ('spine', 0.72)):
+    for bn, k in (('hips', 0.92), ('spine', 0.85)):
         c = bones[bn][0]; names = {g.index: g.name for g in o.vertex_groups}
         for v in o.data.vertices:
             w = sum(g.weight for g in v.groups if names[g.group] == bn)
@@ -116,7 +120,7 @@ for o in BODY:
             q = V(c.x + (p.x - c.x) * (1 + (k - 1) * w), c.y + (p.y - c.y) * (1 + (k - 1) * w), p.z)
             v.co = o.matrix_world.inverted() @ q
         o.data.update()
-    K.grow(o, {'chest'}, bones['chest'][0] + V(0, 0.02, 0.0), 1.08)
+    K.grow(o, {'chest'}, bones['chest'][0] + V(0, 0.02, 0.0), 1.12)
     # the legs drawn in toward their bones (the Barbarian's baggy trousers), so the plate over them isn't a barrel
     names = {g.index: g.name for g in o.vertex_groups}
     for v in o.data.vertices:
@@ -223,7 +227,7 @@ img.pack()
 GLOW = K.glow('felguard_glow', FEL, 2.0)
 
 # The chest harness strap: bare skin above the belt (a felguard's torso is bare); the boots' fur tops plate-red.
-K.move_faces(bpy.data.objects['Felguard_Body'], lambda b, sw: S_TORSO if (sw in (S_STRAP, S_STRAP2, S_TRIM) and b in ('chest', 'spine')) else None)
+K.move_faces(bpy.data.objects['Felguard_Body'], lambda b, sw: S_TORSO if (sw in (S_STRAP, S_STRAP2, S_TRIM) and b in ('chest', 'spine')) else S_TROUSER if b in ('hips', 'upperleg.l', 'upperleg.r') else None)
 
 # ---- New parts, in the rig's rest pose (T-pose; Blender Z up, facing -Y; +X is his left) ----
 HB = {'head': 1.0}
@@ -233,12 +237,12 @@ CH = bones['chest'][0]
 
 # Muscle: a great slab of trapezius from the neck out to the shoulders (the head sits down in it), and pecs.
 mus = Part('Felguard_Muscle')
-ball(mus, S_SKIN, tuple(NECK + V(0, 0.05, -0.06)), (0.3, 0.17, 0.13), CB, rings=5, sides=12)
+ball(mus, S_SKIN, tuple(NECK + V(0, 0.05, -0.07)), (0.24, 0.13, 0.1), CB, rings=5, sides=12)
 cx, cy0, cy1 = extent(1.1, None, 0.06, BODY[:1])
 for s in (1, -1):
     side = 'l' if s > 0 else 'r'
-    ball(mus, S_SKIN, tuple(NECK + V(s * 0.22, 0.02, -0.12)), (0.15, 0.15, 0.12), {'chest': 0.6, f'upperarm.{side}': 0.4}, rings=5, sides=8)
-    ball(mus, S_SKIN, (s * 0.12, cy0 + 0.06, 1.1), (0.14, 0.08, 0.11), CB, rings=5, sides=10)
+    ball(mus, S_SKIN, tuple(NECK + V(s * 0.19, 0.02, -0.12)), (0.12, 0.12, 0.1), {'chest': 0.6, f'upperarm.{side}': 0.4}, rings=5, sides=8)
+    ball(mus, S_SKIN, (s * 0.11, cy0 + 0.05, 1.1), (0.13, 0.07, 0.1), CB, rings=5, sides=10)
 mus.build(smooth=True)
 
 # The head: a small demon's skull sunk low between the shoulders, a loft from the back of the skull to the face.
@@ -335,23 +339,71 @@ for s in (1, -1):
         tube(arm, S_GOLD, [tuple(p0), tuple(p0 + V(-s * 0.04, 0.08, math.sin(ang) * 0.06))], [0.03, 0.0], LB, sides=4)
     tube(arm, S_HORN, [tuple(a0 + V(0, 0.08, 0)), tuple(a0 + V(-s * 0.06, 0.16, 0)), tuple(a0 + V(-s * 0.12, 0.22, 0.02))], [0.04, 0.025, 0.0], LB, sides=6)
 
-# The belt: broad, red, gold-edged, round the hips, a gold demon-face buckle in front; hanging plates (a fauld) in
-# front and behind and over each hip, gold-tipped.
-BZ = 0.72  # (over the Barbarian's own belt, painted in his torso's swatch)
-hx, hy0, hy1 = extent(BZ, None, 0.07, BODY[:1])
-print('FELGUARD belt extent', round(hx, 3), round(hy0, 3), round(hy1, 3), 'chest', round(cx, 3), round(cy0, 3), round(cy1, 3))
-def ring(z, rx, ry0, ry1, n=14):
+# The waist plate (Steve, 2026-12-16: "a belt or something so only their pecs show"): a tall band of red plate from the
+# hips up to just under the pecs, fitted ring by ring round the body, gold-rimmed top and bottom with jagged gold points
+# up along its top edge, a gold chevron up the front, a gold demon-face buckle; hanging plates (a fauld) in front and
+# behind and over each hip.
+BZ = 0.6 + lift * 0.3    # (the plate's lower edge, over the hips)
+TOPZ = 1.0               # (its top edge, under the pecs)
+ZS = list(np.linspace(BZ, TOPZ, 6))
+# The Barbarian's belly drawn in under it to an athlete's taper (narrow at the waist, widening to the chest), so the
+# plate fitted over it makes a V, not a barrel.
+EX0 = [extent(z, None, 0.07, BODY[:1]) for z in ZS]
+def taper(z):
+    t = min(1.0, max(0.0, (z - BZ) / (TOPZ - BZ)))
+    w = 0.25 - 0.06 * ss(0.0, 0.4, t) + 0.05 * ss(0.4, 1.0, t)   # (hips, a narrow waist, the chest)
+    return (w, -(0.165 + 0.035 * t), 0.155 + 0.035 * t)
+body = BODY[0]
+mw, mi = body.matrix_world, body.matrix_world.inverted()
+for v in body.data.vertices:
+    p = mw @ v.co
+    if p.z < BZ - 0.06 or p.z > TOPZ + 0.03: continue
+    zc = min(TOPZ, max(BZ, p.z))
+    k = min(len(ZS) - 2, int((zc - BZ) / (TOPZ - BZ) * (len(ZS) - 1))); f = (zc - ZS[k]) / (ZS[k + 1] - ZS[k])
+    ex = [EX0[k][j] * (1 - f) + EX0[k + 1][j] * f for j in range(3)]
+    tx_, ty0_, ty1_ = taper(zc)
+    edge = 1.0 if BZ <= p.z <= TOPZ else 0.5  # (eased just past the plate's edges)
+    sx = 1 + (min(1.0, tx_ / ex[0]) - 1) * edge
+    sy = 1 + (min(1.0, (ty0_ / ex[1]) if p.y < 0 else (ty1_ / ex[2])) - 1) * edge
+    v.co = mi @ V(p.x * sx, p.y * sy, p.z)
+body.data.update()
+EX = [taper(z) for z in ZS]
+hx, hy0, hy1 = EX[0]
+print('FELGUARD waist', [tuple(round(x, 3) for x in e) for e in EX], 'chest', round(cx, 3), round(cy0, 3), round(cy1, 3))
+def ring(z, rx, ry0, ry1, n=16):
     return [V(math.cos(2 * math.pi * i / n) * rx, (ry0 if math.sin(2 * math.pi * i / n) < 0 else ry1) * abs(math.sin(2 * math.pi * i / n)), z) for i in range(n)]
-for z0, z1, sw, g in ((BZ - 0.1, BZ + 0.1, S_PLATE, 0.025), (BZ + 0.09, BZ + 0.11, S_GOLD, 0.03), (BZ - 0.12, BZ - 0.1, S_GOLD, 0.03)):
-    rx, r0, r1 = hx + g, hy0 - g, hy1 + g
-    n = 14
-    lo, hi = ring(z0, rx, r0, r1, n), ring(z1, rx, r0, r1, n)
-    verts = lo + hi
-    faces = [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
-    arm.add(verts, faces, [[K.swatch_uv(sw, i / n, 0), K.swatch_uv(sw, (i + 1) / n, 0), K.swatch_uv(sw, (i + 1) / n, 1), K.swatch_uv(sw, i / n, 1)] for i in range(n)], {'hips': 0.6, 'spine': 0.4})
-ball(arm, S_BUCKLEFACE, (0, hy0 - 0.045, BZ), (0.1, 0.04, 0.1), {'hips': 0.6, 'spine': 0.4}, rings=4, sides=10, front=(0, -1, 0))
+def wbones(z):
+    t = (z - BZ) / (TOPZ - BZ)
+    return {'hips': max(0.0, 0.6 - 0.6 * t), 'spine': 0.4 + 0.2 * t, 'chest': max(0.0, 0.4 * t - 0.0)}
+def band(zs, exs, sw, g):
+    n = 16
+    rings = [ring(z, e[0] + g, e[1] - g, e[2] + g, n) for z, e in zip(zs, exs)]
+    verts, faces, uvs, ws = [], [], [], []
+    for k, r in enumerate(rings): verts += r; ws += [wbones(zs[k])] * n
+    for k in range(len(rings) - 1):
+        for i in range(n):
+            a, b = k * n + i, k * n + (i + 1) % n
+            faces.append((a, b, b + n, a + n))
+            v0, v1 = k / (len(rings) - 1), (k + 1) / (len(rings) - 1)
+            uvs.append([K.swatch_uv(sw, i / n, v0), K.swatch_uv(sw, (i + 1) / n, v0), K.swatch_uv(sw, (i + 1) / n, v1), K.swatch_uv(sw, i / n, v1)])
+    arm.add(verts, faces, uvs, ws)
+band(ZS, EX, S_PLATE, 0.03)
+band([TOPZ - 0.015, TOPZ + 0.015], [EX[-1], EX[-1]], S_GOLD, 0.04)
+band([BZ - 0.015, BZ + 0.02], [EX[0], EX[0]], S_GOLD, 0.04)
+band([ZS[2] - 0.012, ZS[2] + 0.012], [EX[2], EX[2]], S_GOLD, 0.035)
+tx, ty0, ty1 = EX[-1]
+for i in range(16):
+    a = 2 * math.pi * (i + 0.5) / 16
+    p0 = V(math.cos(a) * (tx + 0.035), (ty0 - 0.035 if math.sin(a) < 0 else ty1 + 0.035) * abs(math.sin(a)), TOPZ + 0.01)
+    tube(arm, S_GOLD, [tuple(p0), tuple(p0 + V(math.cos(a) * 0.03, math.sin(a) * 0.03, 0.06))], [0.026, 0.0], wbones(TOPZ), sides=4)
+# the chevron up the front: two gold bars meeting in a point under the breastbone
+my = EX[3][1] - 0.04
+for sgn in (1, -1):
+    tube(arm, S_GOLD, [(sgn * 0.17, EX[1][1] - 0.035, ZS[1]), (sgn * 0.08, EX[3][1] - 0.04, ZS[3]), (0, EX[4][1] - 0.042, ZS[4] + 0.02)],
+         [0.022, 0.022, 0.022], [wbones(ZS[1]), wbones(ZS[3]), wbones(ZS[4])], sides=5)
+ball(arm, S_BUCKLEFACE, (0, hy0 - 0.05, BZ + 0.03), (0.09, 0.04, 0.09), wbones(BZ), rings=4, sides=10, front=(0, -1, 0))
 for x, y, L, w, D in ((0, hy0 - 0.03, 0.3, 0.26, (0, -0.15, -1)), (0, hy1 + 0.03, 0.26, 0.28, (0, 0.2, -1))):
-    blade_geo(arm, S_PLATE, (x, y, BZ - 0.1), V(*D), V(1, 0, 0), L, w, t=0.05, bones={'hips': 0.6, 'spine': 0.4}, bend=V(0, -0.03 if y < 0 else 0.03, 0),
+    blade_geo(arm, S_PLATE, (x, y, BZ - 0.01), V(*D), V(1, 0, 0), L, w, t=0.05, bones={'hips': 1.0}, bend=V(0, -0.03 if y < 0 else 0.03, 0),
               profile=(1.0, 1.0, 0.95, 0.8, 0.0))
 
 # Thighs: red plate cuisses, a gold band and jagged gold edge at the knee; knee guards with a forward spike; flared
@@ -366,7 +418,7 @@ for s in (1, -1):
     LB = {f'lowerleg.{side}': 1.0}
     tube(arm, S_PLATE, [tuple(u0 + V(s * 0.02, 0, 0.0)), tuple(u0 + (u1 - u0) * 0.5 + V(s * 0.01, 0, 0)), tuple(u1 + V(0, 0, 0.03))], [rr * 1.1, rr * 1.0, rr * 0.9], UB, sides=10)
     # the tasset over the hip, gold-edged
-    blade_geo(arm, S_PLATE, tuple(V(s * (hx - 0.02), -0.02, BZ - 0.06)), V(s * 0.35, -0.1, -1), V(0, 1, 0), 0.24, 0.26, t=0.05,
+    blade_geo(arm, S_PLATE, tuple(V(s * (hx - 0.01), -0.02, BZ + 0.02)), V(s * 0.35, -0.1, -1), V(0, 1, 0), 0.24, 0.26, t=0.05,
               bones={'hips': 0.4, f'upperleg.{side}': 0.6}, bend=V(s * 0.04, 0, 0), profile=(1.0, 1.0, 0.95, 0.8, 0.0))
     # the knee: a gold band, a spiked guard, jagged gold teeth hanging over the shin
     K0 = u1 + V(0, -rr * 0.7, 0.01)

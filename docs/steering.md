@@ -1110,7 +1110,7 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
 - No knuckle-walking clip on the KayKit rig: the gorillas stand stooped, arms hanging, and run on Running_A.
 
 ## Felguards (2026-12-15)
-- `scripts/blender/felguard.py <kk> <out>`: KayKit's Barbarian, not slimmed. Legs 1.4× (upperleg pose-scaled, the hips
+- `scripts/blender/felguard.py <kk> <out>`: KayKit's Barbarian, slimmed (Steve 2026-12-16: slim and athletic; slim_body torso 0.78/0.8, limbs 0.8, then muscle back on arms/chest). The belly under the waist plate is drawn in to `taper(z)` (hips, narrow waist, chest) and the plate fitted to that taper, so it reads as a V; only the pecs show. Legs 1.4× (upperleg pose-scaled, the hips
   raised by the same amount, `armature_apply`, as dwarf.py shortens them), the waist (hips/spine) drawn in, the legs
   drawn in toward their bones, then all-new parts: own demon head (loft), crest horns, back spines on a back plate,
   pauldrons, vambraces, a belt over the Barbarian's own (his belt is drawn into his torso's swatch, so the torso is
