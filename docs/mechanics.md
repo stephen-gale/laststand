@@ -137,6 +137,8 @@ the band's bottom up to five above it.
   | Gryphon Quills | collect | 6 gryphon quills | the wild plains' Wildcrest Gryphons | 60% | 260 |
   | Panther Pelts | collect | 8 panther pelts | the jungle's Duskclaw Panthers | 60% | 260 |
   | Grizzly Pelts | collect | 6 grizzly pelts | the snowfields' Highland Grizzlies | 60% | 260 |
+  | Blighted Pelts | collect | 6 blighted pelts | the haunted woods' Blightfur Grizzlies | 60% | 260 |
+  | Rotten Tusks | collect | 8 rotten tusks | the haunted woods' Blightback Swine | 55% | 260 |
   | Yeti Furs | collect | 6 yeti furs | the snowfields' yetis | 60% | 260 |
   | Raider Axes | collect | 10 raider axes | the snowfields' frost raiders | 55% | 260 |
   | Brass Knuckles | collect | 3 brass knuckles | goblin bruisers | 60% | 260 |
@@ -269,6 +271,7 @@ the band's bottom up to five above it.
   | Clipped Wings | slay | slay 8 gryphons | the wild plains' Wildcrest Gryphons | every kill | 200 |
   | Panther Hunt | slay | slay 10 panthers | the jungle's Duskclaw Panthers | every kill | 200 |
   | Bear Country | slay | slay 8 bears | the snowfields' Highland Grizzlies | every kill | 200 |
+  | Cull the Blighted | slay | slay 10 blighted beasts | the haunted woods' Blightfur Grizzlies and Blightback Swine | every kill | 200 |
   | Yeti Hunt | slay | slay 6 yetis | the snowfields' yetis | every kill | 200 |
   | Gnomes Gone Bad | slay | slay 12 leper gnomes | the snowfields' leper gnomes | every kill | 200 |
   | Repel Boarders | slay | slay 15 pirates | the pirate cove's crews (corsairs, finbacks, reef brutes) | every kill | 200 |
@@ -575,7 +578,7 @@ the band's bottom up to five above it.
 - **The haunted woods** (open ground): dead leaf litter under a violet dusk, walled by dead trees and autumn pines, with
   graves, gravestones, pumpkins, candles, a witch's cauldron, and lantern posts glowing violet along its edge. Ghosts,
   wraiths, hedge witches (hurling fire from range), zombies, skeleton bands (rattlers, archers, mages and warriors) and ghoul packs (the crypt's dead, since it was folded in here), and the deathless (the free
-  risen dead: wardens with cleavers and hooded deathstalkers with two daggers in bands of three or more, plaguebrewers throwing plague among the later ones), Blightsworn necromancers (living cultists in black robes and pointed hats, throwing shadow bolts) standing among their risen skeletons and zombies, one such camp a tier, worg packs (Shadowmaw Worgs) and Grimhowl worgen bands (rippers, a nightcaller or two among the later ones) and Mournveil banshee choirs in every tier, as Silverpine's, Duskwood's, Tirisfal's and the Plaguelands'. Its ways in: between dead
+  risen dead: wardens with cleavers and hooded deathstalkers with two daggers in bands of three or more, plaguebrewers throwing plague among the later ones), Blightsworn necromancers (living cultists in black robes and pointed hats, throwing shadow bolts) standing among their risen skeletons and zombies, one such camp a tier, worg packs (Shadowmaw Worgs) and Grimhowl worgen bands (rippers, a nightcaller or two among the later ones) and Mournveil banshee choirs in every tier, and the plague's beasts (Blightfur Grizzlies in pairs and threes, sounders of Blightback Swine: parked here until the Plaguelands come), as Silverpine's, Duskwood's, Tirisfal's and the Plaguelands'. Its ways in: between dead
   trees and gravestones, a lantern post either side. Its landmarks: the ruined chapel, the deathless' plague camp, the
   witch's hut, and since the crypt was folded in, **the graveyard** (the mausoleum inside an iron railing, its gate
   toward its camp with a green lamp either side, rows of headstones over their mounds, dark yews at its corners), the
@@ -826,9 +829,9 @@ raise her damage raise its (crits too; a pet's crit never readies Rapid Fire).
 | Family | Tamed from | Model | Health | Damage | Speed | Its trait |
 |---|---|---|---|---|---|---|
 | Wolf | Timber Wolf, canyon wolves, Shadowmaw Worg | the Timber Wolf | ×1 | ×1 | ×1.3 | Fast |
-| Bear | Highland Grizzly | the grizzly | ×1.5 | ×0.8 | ×0.9 | Its bite's growl also turns everything within 3 m of its target |
+| Bear | Highland Grizzly, Blightfur Grizzly | the grizzly | ×1.5 | ×0.8 | ×0.9 | Its bite's growl also turns everything within 3 m of its target |
 | Cat | tigers, panthers, lions | the Thornstripe Tiger | ×0.85 | ×1.3 | ×1.1 | Bites hardest |
-| Boar | Ridgeback Boar | the boar | ×1.15 | ×0.95 | ×1 | Its first bite on each enemy stuns it 1.1 s (not a boss) |
+| Boar | Ridgeback Boar, Blightback Swine | the boar | ×1.15 | ×0.95 | ×1 | Its first bite on each enemy stuns it 1.1 s (not a boss) |
 | Raptor | Dune Raptor, velociraptors | the raptor | ×0.95 | ×1.05 | ×1.1 | Its bites bleed (3 ticks of 15% of the bite, as Rend, if nothing bleeds it yet) |
 | Spider | Shadeweb Widow, Thornleg Lurker | the widow | ×0.95 | ×1 | ×1 | Its bites slow for 3 s |
 | Crab | Saltshell Crawler | the crawler | ×1.1 | ×0.9 | ×0.9 | Takes 30% less from every blow |
@@ -1561,6 +1564,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Wildcrest Gryphon | 280 | 17 | 0.95 s | 5 | The wild plains' gryphons, in pairs and threes (by the highlands' standing stones): eagle before, lion behind, a white shaggy head and great golden beak, brown wings held high in a V; it rears up, wings thrown high, and lunges with beak and talons (a 2 m reach). Can't be interrupted |
 | Duskclaw Panther | 150 | 10 | 0.7 s | 3 | The jungle's panthers, in pairs and threes (more further in): a sabre-fanged black cat with a blue sheen, prowling low, quick to close; a pouncing bite and swipe. Hitting it interrupts it |
 | Highland Grizzly | 260 | 16 | 0.85 s | 5 | The snowfields' bears, in pairs and threes: a great brown grizzly, hump-shouldered, snarling, quick for its bulk; a lunging bite. Hitting it interrupts it |
+| Blightfur Grizzly | 280 | 16 | 0.85 s | 5 | The haunted woods' diseased bears, in pairs and threes: the grizzly in a sickly mauve-grey coat, crusted with blistered sores and raked down the flanks to the ribs, a little tougher; a lunging bite. Hitting it interrupts it |
 | Rimehorn Yeti | 380 | 22 | 1.25 s | 5 | The snowfields' heavy, in twos and threes: a hulking white-furred ape with a bare blue face, chest and hands, a white beard, long ridged horns swept out sideways; a slow two-fisted smash. Can't be interrupted |
 | Orc Grunt | 170 | 13 | 0.95 s | 3 | The forest's: hulking green orcs in Horde-red harness, a war axe and a round shield, in warbands with the wolves they keep (the farmstead's squatters later on); an overhead chop (1.6 m). Hitting it interrupts it |
 | Orc Doomcaller | 125 | 15 | 1.05 s | 3 | The orcs' warlocks, one in each warband: a maroon robe, a horned-skull staff with a violet orb; keep about 9 m back and hurl shadow bolts. Hitting it interrupts it |
@@ -1620,6 +1624,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Haybound Thresher | 220 | 15 | 0.95 s | 4 | The wild plains' rogue harvest golems, in twos and threes: a stout iron farm machine dressed as a scarecrow (patched olive burlap shirt, green trousers, a stiff mustard yoke, a floppy hat, glowing red eyes) with three long scythe claws on each hand; a slow, wide two-claw slash |
 | Haybound Scarewatch | 320 | 20 | 1.05 s | 6 | The bigger, tougher harvest golem, among the later threshers: the same machine in a brick-red shirt and plum trousers; a heavier slash, and it doesn't flinch |
 | Ridgeback Boar | 125 | 10 | 0.85 s | 2 | The wild plains': low, heavy-fronted boars with a tall black crest and a great pair of tusks, in sounders of three to five; a dip of the head and a hooking toss of the tusks. Hitting it interrupts it |
+| Blightback Swine | 140 | 10 | 0.85 s | 2 | The haunted woods' plagued boars, in sounders of three to five: the boar corpse-grey, dark hollows round its eyes, its ribs bare through rotted hide, a few sores; a dip of the head and a hooking toss of the tusks. Hitting it interrupts it |
 | Tallgrass Strider | 115 | 9 | 0.85 s | 2 | The wild plains' plainstriders: big flightless birds, an egg of a body on long banded legs, a long red-and-blue neck, a tall blue casque and a hooked beak, in flocks of two to five; leave you be till one of their flock is hit, then rear the neck back and stab down with the beak (1.6 m). Hitting it interrupts it |
 | Armabee | 90 | 7 | 0.7 s | 2 | The jungle's: armoured bees, quick, in swarms. Hitting it interrupts it |
 | Vinefang Headhunter | 140 | 12 | 0.9 s | 3 | The jungle's trolls: lanky, hunched and tusked, sky-blue with a red crest, in war bands of three to six; a long spear that reaches 2.2 m. Hitting it interrupts it |

@@ -1078,6 +1078,19 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
   zone ships: move them there then, beside the demons. Quests Sigils of the Pact + Break the Ebonpact; achievements
   family 'ebonpact' (Pactbreaker).
 
+## Plagued beasts (2026-12-15)
+
+- **Blightfur Grizzly** (`plaguebear`) and **Blightback Swine** (`plagueboar`): the grizzly and the Ridgeback Boar in
+  plagued atlases (TINTS `bear-plagued`, `boar-plagued`), as Classic's Diseased Grizzlies, Mange and the Angerclaws, and
+  Plagued Swine, Hamhide and Varah. Parked in the haunted woods until the Plaguelands zone comes; move them there then.
+- The marks are painted, no new geometry: `scripts/blender/plaguekit.py` bakes the world position and normal into the
+  atlas (so a mark runs across UV seams) and lays on ragged sores crowded with yellow blisters, claw-rake gashes with
+  a pale rib bar (the bear) or bare ribs on rotted hide (the boar), and dark hollows round the boar's eyes. bear.py and
+  boar.py write `bear-plagued_texture.png` / `boar-plagued_texture.png` beside their other palettes (same UV layout:
+  both builds are deterministic, checked pixel-identical against the shipped atlases).
+- The bear keeps its glossy black eyes (Steve: no glowing eyes on the bear), though the references have pale ones.
+- Quests: Blighted Pelts, Rotten Tusks (collect), Cull the Blighted (slay either). Pet families: bear and boar.
+
 ## Tar beasts (2026-12-15)
 - **Blackpitch Lurker** (type `tarbeast`, `scripts/blender/tarbeast.py` on `elemkit.py`): KayKit Barbarian rig, arms
   stretched (ARM_K 1.6) and the spine/chest bent forward, head back, applied as the rest pose before any mesh (giant.py's
