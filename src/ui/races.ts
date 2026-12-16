@@ -14,6 +14,14 @@ export const RACE_BLURB: Record<RaceId, string> = {
   gnome: 'Small and clever, big-eared and bright-haired, from the tinkers\' halls.',
   tauren: 'Huge, horned and hoofed, calm as the plains they roam.',
 };
+/** The two sides, as vanilla WoW's: on the race screen the Alliance down the left, the Horde down the right, each in
+ *  WoW's order (Steve, 2026-12-15). Looks only, for now: nothing in play is split by side. */
+export type Faction = 'alliance' | 'horde';
+export const FACTIONS: Record<Faction, { name: string; races: readonly RaceId[] }> = {
+  alliance: { name: 'Alliance', races: ['human', 'dwarf', 'nightelf', 'gnome'] },
+  horde: { name: 'Horde', races: ['orc', 'deathless', 'tauren', 'troll'] },
+};
+export const factionOf = (r: RaceId): Faction => FACTIONS.alliance.races.includes(r) ? 'alliance' : 'horde';
 /** A stored race, or Human for characters made before races (or anything unknown). */
 export const raceOf = (p: { race?: string | null }): RaceId => (RACES as readonly string[]).includes(p.race ?? '') ? p.race as RaceId : 'human';
 /** Which races can be each class, as in vanilla WoW (Steve, 2026-12-15): Hunters only dwarves, elves, orcs and trolls,
