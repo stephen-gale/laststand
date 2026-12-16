@@ -65,7 +65,8 @@ the band's bottom up to five above it.
 - The home screen is a **character select**, as WoW's: the picked character on a dais (swipe to spin), their name in
   their class's colour (`CLASS_COLOUR` in `src/ui/classes.ts`), level, race and class and where they are (the zone their
   run is in, or their city); a strip of every character (tap to pick; the last card, **+ New**, makes one) and
-  **Enter world** (Settings top right, the Character screen in the pause menu). Picking only shows them; Enter world as
+  **Enter world**. Behind the dais, their race's homeland (`RACE_SCENE` in `src/ui/charStage.ts`: scenery, sky, light,
+  snow, fireflies or motes, and the ambience of the matching zone). (Settings top right, the Character screen in the pause menu). Picking only shows them; Enter world as
   another character swaps them in first (a reload, then straight in). Enter world carries on the run left with **Save and quit** (pause menu), just where you were; with none, a new run
   from your town. Save and quit keeps the run (nothing ends) and goes home; a reload there stays home.
 - You start in **your town**, by its flight master just inside the south gate, at full health, with your level, talents
