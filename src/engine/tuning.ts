@@ -772,7 +772,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // The moss flayer (Steve, 2026-12-16: "the Warpwood moss flayers... a large elemental"; Classic's bog beasts, as Dire
   // Maul's Warpwood Moss Flayers): the tar beast's body plated in crimson bark (tarbeast.py, FORM=flayer), drawn bigger;
   // in Gloomwood's treant groves. A slow, heavy two-handed slam, staggers only when it means to.
-  bogbeast: { hp: 520, radius: 0.9, speed: 2.4, windup: 1.3, active: 0.1, recover: 0.85, cooldown: 1.9, reach: 2.3, damage: 25, arc: 1.7, poise: true, knockScale: 0.25, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
+  bogbeast: { hp: 520, radius: 0.65, speed: 2.4, windup: 1.3, active: 0.1, recover: 0.85, cooldown: 1.9, reach: 1.8, damage: 25, arc: 1.7, poise: true, knockScale: 0.25, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   tarbeast: { hp: 260, radius: 0.8, speed: 2.4, windup: 1.1, active: 0.1, recover: 0.75, cooldown: 1.7, reach: 2.0, damage: 16, arc: 1.6, poise: false, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   // Mountain giants (scripts/blender/giant.py, a smooth stone body on KayKit's Barbarian rig): the red canyons' Rimrock
   // Giant, as Classic's sandstone giants of Desolace and the Badlands. An elite, not a boss: always alone and passive (Steve), very slow, a
