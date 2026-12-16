@@ -161,24 +161,25 @@ export const atQuests = (s: State) => hereKind(s) === s.questZone;
 
 /** Speak to a quest giver (within reach): take the quest they offer, or hand in the one that's done (with the reward
  *  picked: `pick`). */
-function talk(s: State, k: number, ev: GameEvent[], pick = 0) {
+function talk(s: State, k: number, ev: GameEvent[], pick = 0, bagFull = false) {
   const g = s.givers[k], at = g && atQuests(s) && giverAt(s, k);
   if (!g || !at || len(sub(at, s.player.pos)) > HEARTH.talk) return;
   if (g.status === 'offer') { g.status = 'taken'; g.have = 0; remember(s.recent.quests, g.quest, FRESH.quests); ev.push({ type: 'questAccept', id: g.quest, giver: k }); }
-  else if (g.status === 'done') handIn(s, ev, k, pick);
+  else if (g.status === 'done') handIn(s, ev, k, pick, bagFull);
 }
 
-/** A quest handed in: its XP, and the reward you picked (flung from the giver, landing by you and coming to you a
- *  moment later). The giver then offers a follow-up at once (CHAIN), while the zone has fresh quests; once every giver
+/** A quest handed in: its XP, and the reward you picked, straight into your bag (or, the bag full, dropped at your
+ *  feet to pick up once there's room). The giver then offers a follow-up at once (CHAIN), while the zone has fresh quests; once every giver
  *  has none left, the quests move to another zone, with a breadcrumb paid on reaching it. */
-function handIn(s: State, ev: GameEvent[], k: number, pick = 0) {
+function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false) {
   const g = s.givers[k], q = questDef(s, g.quest), xp = questXpOf(s, q.xp);
   s.quests++;
   ev.push({ type: 'questDone', id: q.id, xp, giver: k, where: g.where });
   gainXp(s, xp, s.player.pos, ev, true);
   const reward = g.rewards?.[pick] ?? g.rewards?.[0];
-  if (reward) dropItem(s, giverAt(s, k), ev, 0, true, false, reward);
-  else for (let n = 0; n < LOOT.quest; n++) dropItem(s, giverAt(s, k), ev, LOOT.blueChance, true, s.level < LOOT.starterBelow);
+  const give = (item?: Item) => bagFull ? dropItem(s, s.player.pos, ev, LOOT.blueChance, false, s.level < LOOT.starterBelow, item, true) : take(s, item ?? rollDrop(s, LOOT.blueChance, s.level < LOOT.starterBelow), ev);
+  if (reward) give(reward);
+  else for (let n = 0; n < LOOT.quest; n++) give();
   followUp(s, g);
   if (s.givers.every(g => g.status === 'turned')) {
     newQuests(s); s.crumb = s.questZone;
@@ -260,13 +261,13 @@ function updateCave(s: State, ev: GameEvent[]) {
   ev.push({ type: 'cave', enter: !forest && here !== 'town', at: { ...s.player.pos }, name, label: here === 'town' ? (z.kind === 'town' ? BIOME_LABEL.town : BIOME_LABEL[z.kind]) : '' });
 }
 /** Drop an item on the ground near `at`: a green, or (the Chieftain's, sometimes) a blue. */
-function dropItem(s: State, at: Vec, ev: GameEvent[], blueChance = 0, clear = false, starter = false, given?: Item) {
-  let item: Item, a: number, b: number;
+function dropItem(s: State, at: Vec, ev: GameEvent[], blueChance = 0, clear = false, starter = false, given?: Item, near = false) {
+  let a: number, b: number;
   [b, s.seed] = rand(s.seed);
-  if (given) item = given;
-  else [item, s.seed] = rollItem(s.seed, baseOf(s), s.nextId++, b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', s.have, starter);
+  const item = given ?? rollDrop(s, blueChance, starter, b);
   [a, s.seed] = rand(s.seed);
-  let pos = { x: at.x + Math.sin(a * 6.283) * 2.5, z: at.z + Math.cos(a * 6.283) * 2.5 };
+  // (`near`: by your feet, a quest's reward that wouldn't fit in your bag.)
+  let pos = near ? { x: at.x + Math.sin(a * 6.283) * 1.2, z: at.z + Math.cos(a * 6.283) * 1.2 } : { x: at.x + Math.sin(a * 6.283) * 2.5, z: at.z + Math.cos(a * 6.283) * 2.5 };
   // `clear`: land it out of your reach (on the far side of the mob from you), so it's picked up by walking over it, not
   // the moment it drops.
   const p = s.player.pos;
@@ -280,15 +281,30 @@ function dropItem(s: State, at: Vec, ev: GameEvent[], blueChance = 0, clear = fa
   ev.push({ type: 'drop', id: item.id, from: { x: at.x, z: at.z }, pos: { ...pos }, item });
 }
 
+/** A fresh item for you: a green, or (by `blueChance`) a blue; `b` a roll already made for it. */
+function rollDrop(s: State, blueChance = 0, starter = false, b?: number): Item {
+  let item: Item;
+  if (b === undefined) [b, s.seed] = rand(s.seed);
+  [item, s.seed] = rollItem(s.seed, baseOf(s), s.nextId++, b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', s.have, starter);
+  return item;
+}
+
+/** An item yours: found this run, filling in what you have, and into the bag (the UI's pickup). */
+function take(s: State, item: Item, ev: GameEvent[], id = item.id) {
+  s.found.push(item);
+  if (usable(s.cls ?? 'knight', item)) s.have[item.kind] = Math.max(s.have[item.kind] ?? -1, heldBracket(item));
+  ev.push({ type: 'pickup', id, item });
+}
+
 /** Walk over an item to pick it up. A quest's reward comes to you by itself a moment after it lands, so it's never
  *  left behind. */
-function updateLoot(s: State, ev: GameEvent[], all = false) {
+function updateLoot(s: State, ev: GameEvent[], all = false, bagFull = false) {
   s.loot = s.loot.filter(l => {
     if (l.reward !== undefined) l.reward -= TICK;
-    if (!all && len(sub(l.pos, s.player.pos)) > LOOT.reach && !(l.reward !== undefined && l.reward <= 0)) return true;
-    s.found.push(l.item);
-    if (usable(s.cls ?? 'knight', l.item)) s.have[l.item.kind] = Math.max(s.have[l.item.kind] ?? -1, heldBracket(l.item));
-    ev.push({ type: 'pickup', id: l.id, item: l.item });
+    if (!all && len(sub(l.pos, s.player.pos)) > LOOT.reach && !(l.reward !== undefined && l.reward <= 0)) { l.full = false; return true; }
+    // The bag full: it stays where it lies (told once, as you reach it).
+    if (!all && bagFull) { if (!l.full) ev.push({ type: 'bagFull' }); l.full = true; return true; }
+    take(s, l.item, ev, l.id);
     return false;
   });
 }
@@ -457,7 +473,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   if (s.cls && BASE_OF[s.cls] !== s.cls) for (let k = n0; k < ev.length; k++) { const e = ev[k]; if (e.type === 'ability' || e.type === 'noRage') e.id = ownMove(s.cls, e.id); }
   if (input.tame) tame(s, input.tame, ev);
   updatePet(s, ev);
-  if (input.talk !== undefined && input.talk !== null) talk(s, input.talk, ev, input.pick ?? 0);
+  if (input.talk !== undefined && input.talk !== null) talk(s, input.talk, ev, input.pick ?? 0, input.bagFull);
   if (input.fly) fly(s, input.fly, ev);
   if (input.newTown) newTown(s, ev);
   for (const e of s.enemies) updateEnemy(s, e, ev);
@@ -469,7 +485,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   s.enemies = s.enemies.filter(e => !(e.state === 'dead' && e.t > 4));
   updateCamps(s, ev);
   updateLair(s, ev);
-  if (s.phase === 'fight') { updateShrines(s, ev); updateLoot(s, ev); updateCave(s, ev); updateCrumb(s, ev); updateDiscover(s, ev); }
+  if (s.phase === 'fight') { updateShrines(s, ev); updateLoot(s, ev, false, input.bagFull); updateCave(s, ev); updateCrumb(s, ev); updateDiscover(s, ev); }
   if (p.hp <= 0) { s.phase = 'dead'; ev.push({ type: 'die' }); }
   return { state: s, events: ev };
 }
@@ -495,6 +511,28 @@ export function pickTarget(s: State, range: number, aim: number, ok: (e: Enemy) 
 /** How far a target can get before you lose it. */
 const LOSE_TARGET = 14;
 
+/** What the next and previous target buttons go round: every enemy you could tap, as near as you'd keep it as a target,
+ *  but only those fighting you while any are (the camp beyond isn't in the pack you're fighting), in order round you
+ *  clockwise (to the right on screen, whichever way the camera looks). Order round you, not by distance, so it holds
+ *  still as you turn and walk: pressing next goes on round the pack, each once, and back to the first. */
+export function cycleTargets(s: State): Enemy[] {
+  const p = s.player, lose = isRanged(s.cls) ? RANGED.lose : LOSE_TARGET;
+  const near = s.enemies.filter(e => targetable(e) && len(sub(e.pos, p.pos)) < lose);
+  const fighting = near.filter(hostile);
+  const ring = (fighting.length ? fighting : near).map(e => ({ e, a: Math.atan2(e.pos.x - p.pos.x, -(e.pos.z - p.pos.z)), d: len(sub(e.pos, p.pos)) }));
+  ring.sort((u, v) => u.a - v.a || u.d - v.d || u.e.id - v.e.id);
+  return ring.map(r => r.e);
+}
+
+/** The next (1) or previous (-1) target round you from yours (with none, or yours not in the ring: the nearest). */
+export function cycleTarget(s: State, dir: 1 | -1): Enemy | null {
+  const ring = cycleTargets(s);
+  if (!ring.length) return null;
+  const i = ring.findIndex(e => e.id === s.player.target);
+  if (i < 0) return ring.reduce((a, b) => len(sub(b.pos, s.player.pos)) < len(sub(a.pos, s.player.pos)) ? b : a);
+  return ring[(i + dir + ring.length) % ring.length];
+}
+
 function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   const mv = len(input.move) > 0.12 ? input.move : { x: 0, z: 0 };
   const moving = len(mv) > 0;
@@ -504,7 +542,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
     p.hearthT = HEARTH.cast; p.auto = false; p.next = null;
     if (p.mounted) { p.mounted = false; p.runT = 0; ev.push({ type: 'mount', on: false }); }
     ev.push({ type: 'hearth', on: true });
-  } else if (p.hearthT > 0 && (moving || input.strike || input.ability || input.swap || (input.target !== undefined && input.target !== null))) {
+  } else if (p.hearthT > 0 && (moving || input.strike || input.ability || input.swap || (input.target !== undefined && input.target !== null) || input.cycle)) {
     p.hearthT = 0; ev.push({ type: 'hearth', on: false });
   }
   p.chargeCd = Math.max(0, p.chargeCd - TICK);
@@ -556,7 +594,8 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
 
   // Auto attack (no button: J on a keyboard, for testing): it starts by itself once an enemy fighting you is in reach
   // (or attacks you, below).
-  const tapped = input.target != null ? s.enemies.find(e => e.id === input.target && targetable(e) && len(sub(e.pos, p.pos)) < lose) : undefined;
+  const tapped = input.target != null ? s.enemies.find(e => e.id === input.target && targetable(e) && len(sub(e.pos, p.pos)) < lose)
+    : input.cycle ? cycleTarget(s, input.cycle) ?? undefined : undefined; // (the next or previous target button: as a tap on it)
   if (tapped) attack(tapped); // (tapped: your target now, and auto attack on it)
   else if (input.strike) attack(pickTarget(s, AIM_RANGE, aim) ?? undefined);
   else if (!p.auto && s.phase === 'fight') {
@@ -1116,7 +1155,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
       if (q.chance < 1) [r, s.seed] = rand(s.seed);
       if (r >= q.chance) continue;
       g.have++;
-      if (q.kind === 'collect') ev.push({ type: 'questItem', id: q.id, pos: { ...e.pos }, have: g.have, need: q.need });
+      ev.push({ type: 'questItem', id: q.id, pos: { ...e.pos }, have: g.have, need: q.need }); // (a slay quest's kill pops up like an item: "Bat slain 2/12")
       if (g.have >= q.need) questReady(g, ev);
     }
     // A boss: a strong mob like any other (his quest, handed in, gives the reward).
