@@ -1062,6 +1062,17 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
 - Brief, census (27 wiki images: one melee hound, Classic and Legion models) and renders: `mobs/felhound/` on the models
   branch.
 
+## Runescar Plaguehounds (2026-12-16)
+- `scripts/blender/plaguehound.py <Wolf.gltf> <out>`: felhound.py's road on Quaternius's wolf rig, all 12 clips kept: a
+  lean metaball body (deep chest, tucked waist, long legs), jaw and mouth rigid on Head; built parts: tall ears and brow
+  horns and jaw spurs (rigid on Head), a mane of pale spikes cast down onto the neck (bone-heat weights of the face hit),
+  a tail tuft, teeth rows, nose, claws; eyes and paw fire a second material `plaguehound_glow` (0.6). Runes are painted
+  from a baked rest-position image (rings on the shoulders, haunches and neck, bars down the forelegs). UVs: hide islands
+  scaled up before packing so the mane's many spikes don't take the atlas. ~10.4k tris, one 512 atlas + glow.
+- Type `plaguehound` (Runescar Plaguehound), HEIGHT 1.9 (to the ear tips), haunted tiers (packs of 2, 3, 3, 4) until the
+  Plaguelands ship; quest plaguefangs, and chiefBlight takes it; achievements family 'beasts'. Variants a (cursed
+  darkhound, lavender) and b (bloodhound, red) unwired. Brief, census and renders: `mobs/plaguehound/` on the models branch.
+
 ## Sniggerjaw Hyenas (2026-12-15)
 
 `scripts/blender/hyena.py <Wolf.gltf> <out>` builds type 'hyena' (Sniggerjaw Hyena) on Quaternius's wolf rig with
