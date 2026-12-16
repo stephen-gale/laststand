@@ -620,7 +620,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // Gravespinner Fiend (scripts/blender/cryptfiend.py, a new body on Quaternius's spider rig): the Scourge's crypt fiends
   // (nerubians raised) of the Plaguelands, Stratholme, Razorfen Downs and Naxxramas, parked in the haunted woods until the
   // Plaguelands zone ships. Big and slow to turn: a gaunt torso on six legs, the arms lunging down with their talons.
-  cryptfiend: { hp: 300, radius: 0.85, speed: 3.6, windup: 0.95, active: 0.1, recover: 0.65, cooldown: 1.45, reach: 2.1, damage: 18, arc: 1.6, poise: true, knockScale: 0.4, spawn: 0.6, hurt: 0.3, clipAttack: 'Cryptfiend_Attack', clipFrom: 0.05, clipImpact: 0.62, clipTo: 0.95 },
+  cryptfiend: { hp: 300, radius: 0.65, speed: 3.6, windup: 0.95, active: 0.1, recover: 0.65, cooldown: 1.45, reach: 1.8, damage: 18, arc: 1.6, poise: true, knockScale: 0.4, spawn: 0.6, hurt: 0.3, clipAttack: 'Cryptfiend_Attack', clipFrom: 0.05, clipImpact: 0.62, clipTo: 0.95 },
   // Blightwing Gargoyle (scripts/blender/gargoyle.py, a smooth new body on KayKit's Barbarian rig, bat's wings on new bones):
   // the Scourge's gargoyles of the Plaguelands, Stratholme and Naxxramas, parked in the haunted woods until the Plaguelands
   // zone ships. Stone-skinned and tough for their size, quick on the ground, raking with both claws.

@@ -1257,15 +1257,17 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
 ## Gravespinner Fiends (Classic's crypt fiends, 2026-12-16)
 - `cryptfiend` (Gravespinner Fiend), the haunted woods, nests in every tier (one, two with two ghouls, three), hostile;
   bound for the Plaguelands zone when it ships. Quests `fiendcarapace` (Fiend Carapace) and `chiefCryptfiends` (Cut the
-  Threads); achievement family 'undead'. HEIGHT 2.6, radius 0.85.
+  Threads); achievement family 'undead'. HEIGHT 1.9, radius 0.65 (Steve 2026-12-16: smaller, was 2.6).
 - Model: `scripts/blender/cryptfiend.py <Spider.glb> <out>` on Quaternius's Easy Enemy spider rig (models branch
   easy_enemy/glb/Spider.glb), bugkit.py's part builders. The front legs are moved up to the shoulders in edit mode
   (chain shortened to 0.72) and turned down-and-forward by pose + armature_apply: the clips swing them as arms. Legs:
   each segment rigid on its own bone with a ball over the joint (the spider's knees fold so far that a ring blended
-  between two bones pinches to nothing). Head parts are built round a centre and then grown 1.25x.
+  between two bones pinches to nothing). The head (Steve 2026-12-16: "there should be a distinct head") is one long
+  pale skull on a neck held clear of the shoulders, grown 1.35x about the neck's top; no white spikes, horns or quills
+  anywhere (Steve: they threw the silhouette off), knees are round bone caps.
 - Clips: Idle, Walk, Attack kept; Hit made from Spider_Jump's crouch (frames 0 to 4 and back); Death rekeyed (body
   pitched 24 degrees and dropped 0.6 m, each leg turned up at the hip by the same, arms/head/abdomen 60% of the spider's
   death): the spider's own rolls onto its back and buried the torso.
 - One material plus `cryptfiend_glow` (eyes). Colour variants `cryptfiend-variant-a` (teal) and `-b` (gold) as textures
   on the models branch, unwired. Brief and census: `mobs/cryptfiend/reference-brief.md` on models. Extras: overseer
-  elite, crypt lord (mobs.csv). About 11k triangles (trim later if needed).
+  elite, crypt lord (mobs.csv). About 7k triangles.
