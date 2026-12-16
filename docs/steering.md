@@ -1184,7 +1184,8 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
 ## Dreadlords (2026-12-16)
 - `scripts/blender/dreadlord.py <KayKit Adventurers> <out>`: KayKit's Barbarian, hat/cape/weapons/legs set aside; the
   satyr's long goat legs (leg bones scaled 1.45, hips raised, `armature_apply`); `slim_body` then `ground_head` (jaw 0.62,
-  lower 1.18, ears 0.01: his own long ears); the Barbarian's hair and beard painted skin (bald, a pointed chin). Parts:
+  lower 1.18, scale 0.6: a much smaller head than the shared one, Steve 2026-12-16; ears 0.01: his own long ears;
+  horns big, out to the sides then up); the Barbarian's hair and beard painted skin (bald, a pointed chin). Parts:
   horns, ears, fangs, claws, bracers, pauldrons (gem on `dreadlord_glow`), collar, sternum ridge, belt gem, violet tabard
   (skull painted, corrected for the panel's aspect), tassets, goat legs with cuisses and knee spikes. Bat wings: new bones
   wing1/wing2/finger0-3 per side on the chest and dragonkit's membranes (the gargoyle's way), the kit's region UVs mapped
