@@ -94,7 +94,16 @@ the band's bottom up to five above it.
   Below level 6 a quest asks half as many, rounded up. A zone is picked from those with at least three quests it has
   enough of the right mobs for (at least 0.9 × need ÷ chance across its camps, judged from a layout of it from the town's
   seed; cleared camps come back) or whose boss it is (bosses set aside, `off`, aren't offered); then its three quests, all
-  different, at most one boss, and none in a run's first three. **Offers lean towards the fresh** (`FRESH` in
+  different, at most one boss, and none in a run's first three. **Zones open by level** (`ZONE_LEVEL` in `tuning.ts`,
+  Steve 2026-12-16), in the order of the WoW zones they stand for, WoW's levels roughly halved: Brightwood Forest (Elwynn) 1,
+  the Sunparched Wilds (Barrens) 5, Duskpine Forest (Silverpine, Duskwood) 6, the Skyspire Canyons (Stonetalon, Thousand
+  Needles) 8, Mistvale (Ashenvale) 9, Thornmaw Jungle (Stranglethorn) 15, the Weeping Fen (Dustwallow, Swamp of Sorrows)
+  17, the Highwold (Hinterlands) 20, the Highbough Wilds (Feralas) 21, the Sunscorch Expanse (Tanaris) 22, the Sorrowtide
+  Coast (Azshara) 23, Emberfern Crater (Un'Goro) 24, the Jadeblight Weald (Felwood) 25, the Ashen Steppes (Burning
+  Steppes) 26, the Blighted Marches (Plaguelands) 27, Dun Khaldar (Winterspring) 28. Quests only go to open zones (levels
+  1–4: the starting zone's, over and over), and **a zone the quests have never been in for this character goes first**
+  (`recent.been`, kept with the character; the earliest-opening first), so a zone newly opened is where they go next; once
+  every open zone has had them, **offers lean towards the fresh** (`FRESH` in
   `tuning.ts`): the character remembers the last 5 zones flown to and the last 8 quests taken (kept between runs), and
   each draw is weighted, never a round: a zone or quest not among them weighs 1, one `rank` places back
   1 − (1 − floor) × 0.6^rank (floor 0.15 for zones, 0.1 for quests), so the last zone flown to is about a seventh as
@@ -415,7 +424,7 @@ the band's bottom up to five above it.
   have enough of a quest's mobs is judged from a layout of each from the town's seed (camps only, no scenery).
 - **The flight master**: one in your city, where you start (a gold **wing** over his head, a flag of the town's
   colour behind him; the wing on the maps too), and one in each wild zone's **settlement**, where you land. **Tap him** within 5 m: a list of
-  the city (with its name) and every zone out in the wild but the one you're in (by name), two buttons to a row, centred, so all fit, but the quest zone on top, a full-width button of its own; it (and the city, with a
+  the city (with its name) and every zone out in the wild open at your level but the one you're in (by name; those not open yet greyed at the foot, "Level N" under the name, and the level-up banner names a zone opening at that level), two buttons to a row, centred, so all fit, but the quest zone on top, a full-width button of its own; it (and the city, with a
   talent point to spend) come first, edged and lit gold, "Quests" (or "Talents") under their name. Pick one: a short fade while it's laid out, and you land beside its flight master, its camps asleep. Loot lying
   about comes with you; whatever was fighting you, and a boss, stay behind. Each zone's shrines are fresh each visit.
 - **The Hearthstone** brings you back to the last flight master flown to (the zone changes if you've flown on since).

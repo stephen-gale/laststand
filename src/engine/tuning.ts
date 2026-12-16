@@ -39,6 +39,27 @@ export const DISCOVER = { xp: 0.1 };
  *  or taken is still possible, just much less likely, and each step further back counts for less. Weighted at random,
  *  never a round: what comes next can't be read off what came before. */
 export const FRESH = { zones: 5, quests: 8, zoneFloor: 0.15, questFloor: 0.1, regrow: 0.6 };
+/** The level each wild zone opens at (Steve, 2026-12-16): in the order of the WoW zone it stands for, WoW's 1–60 roughly
+ *  halved to our 30 (the level a WoW zone's quests start at). Until then the flight master won't fly you there and no
+ *  quests go there; once open, the quests go to a zone they've never been in before any other (lowest first). */
+export const ZONE_LEVEL = {
+  plains: 1,       // Elwynn Forest (1)
+  barrens: 5,      // the Barrens (10)
+  haunted: 6,      // Silverpine and Duskwood (10, 18)
+  canyons: 8,      // Stonetalon and Thousand Needles (15, 25)
+  moonwood: 9,     // Ashenvale (18)
+  jungle: 15,      // Stranglethorn Vale (30)
+  swamp: 17,       // Dustwallow Marsh and the Swamp of Sorrows (35)
+  hinterlands: 20, // the Hinterlands (40)
+  forest: 21,      // Feralas (40)
+  desert: 22,      // Tanaris (40)
+  cove: 23,        // Azshara (45)
+  crater: 24,      // Un'Goro Crater (48)
+  felwood: 25,     // Felwood (48)
+  peaks: 26,       // Searing Gorge and the Burning Steppes (43, 50)
+  plague: 27,      // the Plaguelands (51)
+  snow: 28,        // Winterspring (55)
+} as const;
 
 export const WANDER = { radius: 7, near: 0.35, speed: 1.1, wait: 2.5, waitMore: 5 }; // (each walk goes to a spot `near`..1 × radius from home)
 /** WoW's mob areas (Steve, 2026-12-16): each kind wanders alone, `count` to an area (a chunk), at least `gap` m apart where
