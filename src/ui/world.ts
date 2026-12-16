@@ -1,4 +1,5 @@
 import { baked } from './bake';
+import { isBuilt, isGear, paintDetail, paintHeights } from './paint';
 // The world on screen: a painted ground (grass, with the path and clearings worn to dirt) and scenery streamed in
 // 16 m chunks around the warrior. Each chunk draws its trees, rocks and ruins as instanced meshes (one draw per kind
 // of model), built when you come near and thrown away once you're well past.
@@ -173,29 +174,6 @@ function seeThrough(mat: THREE.Material) {
   mat.needsUpdate = true;
 }
 
-/** The town's walls and gates: their flat grey faces drawn as laid stone (courses of blocks, staggered, each a shade
- *  of its own, in darker mortar), worked out from where each point is in the world, so it lines up across sections. Only
- *  the stone (the palette's greys) is dressed; wood, banners and roofs keep their colours. */
-const MASONRY = new Set(['t_gate', 't_gate_shut', 't_wall']);
-function masonry(mat: THREE.Material) {
-  mat.onBeforeCompile = sh => {
-    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-  {
-    vec3 mc = diffuseColor.rgb, wn = normalize(cross(dFdx(vSeeWorld), dFdy(vSeeWorld)));
-    float sat = max(mc.r, max(mc.g, mc.b)) - min(mc.r, min(mc.g, mc.b)), lum = dot(mc, vec3(0.299, 0.587, 0.114));
-    if (sat < 0.14 && lum > 0.12 && abs(wn.y) < 0.6) {
-      vec2 uv = vec2(abs(wn.x) > abs(wn.z) ? vSeeWorld.z : vSeeWorld.x, vSeeWorld.y) / vec2(1.05, 0.5);
-      float row = floor(uv.y); uv.x += mod(row, 2.0) * 0.5;
-      vec2 cell = floor(uv), f = fract(uv);
-      float id = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
-      float edge = min(min(f.x, 1.0 - f.x) * 1.05, min(f.y, 1.0 - f.y) * 0.5);
-      float mortar = 1.0 - smoothstep(0.012, 0.03, edge);
-      diffuseColor.rgb *= (0.9 + id * 0.16) * mix(1.0, 0.68, mortar);
-    }
-  }`);
-  };
-}
-
 /** A texture swapped in for a model's own (`maps` in ALIAS), set up as the glTF loader sets up its own. */
 const swapped = new Map<string, THREE.Texture>();
 function swapMap(name: string, like: THREE.Texture | null) {
@@ -231,14 +209,16 @@ function parts(kind: string, g: GLTF) {
     }
     // Models shipped without normals (the simplified nature trees) are drawn flat-shaded: faceted, as made.
     if (!m.geometry.attributes.normal) { material = material.clone(); (material as THREE.MeshStandardMaterial).flatShading = true; }
-    const dressed = MASONRY.has(kind);
-    if (dressed) { material = material.clone(); masonry(material); }
+    // (Painted detail over the flat colours: paint.ts. Its own material per kind, as built and grown things differ.)
+    const built = isBuilt(kind, al?.file ?? kind), painted = !isGear(kind);
+    if (painted) { material = material.clone(); paintDetail(material, built); }
     seeThrough(material);
-    if (dressed) material.customProgramCacheKey = () => 'see-masonry';
+    if (painted) material.customProgramCacheKey = () => built ? 'see-paint-built' : 'see-paint';
     const matrix = m.matrixWorld.clone();
     if (al?.squash) matrix.premultiply(new THREE.Matrix4().makeScale(...al.squash));
     list.push({ geometry: m.geometry, material, matrix });
   });
+  if (!isGear(kind)) paintHeights(list);
   partsCache.set(kind, list);
   return list;
 }
