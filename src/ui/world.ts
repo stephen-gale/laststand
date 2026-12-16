@@ -307,9 +307,9 @@ export class WorldView {
       g.globalCompositeOperation = 'source-over';
       const tex = baked(c); tex.colorSpace = THREE.SRGBColorSpace;
       // (Flat, or with a chunked zone's chasms cut into it: a 2 m grid, its heights baked in as the ground's are.)
-      const fgeo = dg.chasm?.size ? new THREE.PlaneGeometry(W * CELL, H * CELL, W * 2, H * 2) : new THREE.PlaneGeometry(W * CELL, H * CELL);
+      const fgeo = new THREE.PlaneGeometry(W * CELL, H * CELL, W * 2, H * 2); // (2 m squares: the hills and chasms baked into it, terrain.ts)
       fgeo.rotateX(-Math.PI / 2);
-      if (dg.chasm?.size) { const fp = fgeo.getAttribute('position'), ox = (X0 + W / 2) * CELL, oz = (Z0 + H / 2) * CELL; for (let k = 0; k < fp.count; k++) fp.setY(k, groundAt(fp.getX(k) + ox, fp.getZ(k) + oz)); fgeo.computeVertexNormals(); }
+      { const fp = fgeo.getAttribute('position'), ox = (X0 + W / 2) * CELL, oz = (Z0 + H / 2) * CELL; for (let k = 0; k < fp.count; k++) fp.setY(k, groundAt(fp.getX(k) + ox, fp.getZ(k) + oz)); fgeo.computeVertexNormals(); }
       const floor = new THREE.Mesh(fgeo, new THREE.MeshStandardMaterial({ map: tex, roughness: 1, transparent: true }));
       grainFloor(floor.material as THREE.MeshStandardMaterial, dg.kind);
       floor.position.set((X0 + W / 2) * CELL, 0.02, (Z0 + H / 2) * CELL); // (over the forest's ground; the crypt's tiles are lifted over it) // (under the crypt's tiles, so they don't flicker against it)

@@ -354,6 +354,9 @@ const TOP_FOV = 44;
 /** The swamp's water as masks over the box round its wet cells: the cells' squares, lobed and jittered, blurred, then
  *  cut off with a little noise so the shore wanders instead of running along the grid; the mud's mask the same, wider
  *  and softer. White where there's water (alphaMap reads green). */
+/** A sheet of water, mud or lava: in 4 m squares, so where it reaches over the hills (terrain.ts) it bends with them
+ *  rather than tilting on its corners (its water itself lies on level ground). */
+const sheet = (w: number, h: number) => new THREE.PlaneGeometry(w, h, Math.max(1, Math.ceil(w / 4)), Math.max(1, Math.ceil(h / 4)));
 function shoreMask(cells: Set<string>) {
   const ks = [...cells].map(k => k.split(',').map(Number));
   const x0 = Math.min(...ks.map(k => k[0])) - 1, z0 = Math.min(...ks.map(k => k[1])) - 1, x1 = Math.max(...ks.map(k => k[0])) + 2, z1 = Math.max(...ks.map(k => k[1])) + 2;
@@ -1524,7 +1527,7 @@ export class View {
     if (c.water.size) {
       const sh = shoreMask(c.water);
       const plane = (y: number, mat: THREE.Material) => {
-        const g = new THREE.PlaneGeometry(sh.w, sh.h); g.rotateX(-Math.PI / 2);
+        const g = sheet(sh.w, sh.h); g.rotateX(-Math.PI / 2);
         const m = new THREE.Mesh(g, mat); m.position.set(sh.x + sh.w / 2, y, sh.z + sh.h / 2); m.receiveShadow = true;
         this.caveBits.add(m);
       };
@@ -1603,7 +1606,7 @@ export class View {
     if (c.kind === 'cove') { this.buildSea(c); return; }
     // The crater's tar pits (its `water`): black and glossy, a band of dark tarry mud round them.
     if (c.kind === 'crater' && c.water.size) {
-      const sh = shoreMask(c.water), g = new THREE.PlaneGeometry(sh.w, sh.h); g.rotateX(-Math.PI / 2);
+      const sh = shoreMask(c.water), g = sheet(sh.w, sh.h); g.rotateX(-Math.PI / 2);
       const mud = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x1a120c, roughness: 0.7, alphaMap: sh.mud, transparent: true, depthWrite: false }));
       const tar = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x060505, emissive: 0x020101, roughness: 0.05, metalness: 0.6, alphaMap: sh.water, transparent: true, depthWrite: false }));
       mud.position.set(sh.x + sh.w / 2, 0.035, sh.z + sh.h / 2); tar.position.set(sh.x + sh.w / 2, 0.05, sh.z + sh.h / 2);
@@ -1612,7 +1615,7 @@ export class View {
     }
     const molten = c.chasm?.size ? new Set([...c.lava].filter(k => !c.chasm!.has(k))) : c.lava; // (a chunked zone's chasms are cut into its floor: world.ts)
     if (molten.size) {
-      const sh = shoreMask(molten), g = new THREE.PlaneGeometry(sh.w, sh.h); g.rotateX(-Math.PI / 2);
+      const sh = shoreMask(molten), g = sheet(sh.w, sh.h); g.rotateX(-Math.PI / 2);
       const crust = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x140a08, roughness: 0.9, alphaMap: sh.mud, transparent: true, depthWrite: false }));
       crust.position.set(sh.x + sh.w / 2, 0.035, sh.z + sh.h / 2);
       const lava = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xff6a1a, alphaMap: sh.water, transparent: true, depthWrite: false }));
@@ -1652,10 +1655,10 @@ export class View {
   private buildSea(c: Cave) {
     for (const t of c.torches) { const p = this.pool(3, 0xffc070, 0.25); p.position.set(t.x, 0.05, t.z); this.caveBits.add(p); }
     if (!c.lava.size) return;
-    const sh = shoreMask(c.lava), g = new THREE.PlaneGeometry(sh.w, sh.h); g.rotateX(-Math.PI / 2);
+    const sh = shoreMask(c.lava), g = sheet(sh.w, sh.h); g.rotateX(-Math.PI / 2);
     const at = (m: THREE.Mesh, y: number) => { m.position.set(sh.x + sh.w / 2, y, sh.z + sh.h / 2); m.renderOrder = y > 0.04 ? 2 : 1; this.caveBits.add(m); }; // (drawn after the zone's floor, whatever their distance)
     // The shallows: pale turquoise over the sand along the water (its own mask, the sea's cells in it too so the two meet).
-    const sw = shoreMask(new Set([...c.water, ...c.lava])), gw = new THREE.PlaneGeometry(sw.w, sw.h); gw.rotateX(-Math.PI / 2);
+    const sw = shoreMask(new Set([...c.water, ...c.lava])), gw = sheet(sw.w, sw.h); gw.rotateX(-Math.PI / 2);
     const shallow = new THREE.Mesh(gw, new THREE.MeshBasicMaterial({ color: 0x7ed4cc, alphaMap: sw.water, transparent: true, opacity: 0.7, depthWrite: false }));
     shallow.position.set(sw.x + sw.w / 2, 0.035, sw.z + sw.h / 2); shallow.renderOrder = 1; this.caveBits.add(shallow);
     at(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x1f7a96, emissive: 0x0a3442, roughness: 0.15, metalness: 0.2, alphaMap: sh.water, transparent: true, depthWrite: false })), 0.05);

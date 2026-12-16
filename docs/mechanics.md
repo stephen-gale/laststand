@@ -439,9 +439,14 @@ the band's bottom up to five above it.
   Only the city has a name of its own (one of 24, kept from run to run). Landing in a wild zone brings up its
   settlement's name with the zone's under it, and walking out of the gate the zone's name alone (every stretch of the
   forest is the one zone, so walking between them names nothing). The city comes up with "City" under it.
-- **Rolling ground** (`src/ui/terrain.ts`), only for show: the forest rises and falls in gentle hills and hollows (up to
-  about 8 m from top to bottom, new every run), easing down over 12 m to the town and the areas, which stay flat. The
-  rules stay on the flat: walking, reach and range ignore the hills.
+- **Rolling ground** (`src/ui/terrain.ts`), only for show: every wild zone rises and falls in hills and hollows (up to
+  about 8 m from top to bottom, new every flight; Steve, 2026-12-16: "not all one flat surface"), and a zone's second
+  country (the plains' highlands, the canyons' Desolace) stands **4.5 m** up on an upland with slopes a few cells wide.
+  The hills ease down over 12 m to what's built level: the settlement or town, water, lava and the sea, an 8 m band
+  inside the zone's rim, the rope bridges and each landmark's ground (which keep no upland either, bar the landmarks).
+  Where they may rise and the upland's lift are a map, a texel a cell, that the shaders and `heightAt` read alike; the
+  floors are baked from it in 2 m squares, and water and lava sheets are cut in 4 m squares. The rules stay on the
+  flat: walking, reach and range ignore the hills.
 - **Gloomwood is a wild zone like the rest** (Steve, 2026-12-16: "It should just be another zone"): laid out by the same
   code (`biomeZone`, its ground a `Cave` like the others', the woods its solid cells), with its own deck
   (`src/engine/chunks/forest.ts`): the Woodgate (the settlement), the Old Ruins (the boss's lair, in a great glade; the
