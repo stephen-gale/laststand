@@ -1053,8 +1053,9 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   a metaball body (deep and heavy, so the long wolf legs read short), a separate plates mesh down the spine (bone heat
   like the body), jaw and mouth rigid on Head; built parts (Part: spike, path for the tentacles, ball): horns sweeping
   forward, teeth rows, two tentacles (Bezier path, rigid on Torso3/Neck1, so they ride the body; no sway bones yet) with
-  a five-point star, quills, tail spines, ankle tufts, claws. Painted from baked masks + a baked rest-position image
-  (the plates' bands) + a Voronoi edge bake (the hide's cracks). ~11.9k tris, one 512 atlas, one material.
+  a five-point star, quills, tail spines, ankle tufts, claws. Steve 2026-12-16: head bigger (HS 1.78), horns bigger
+  (1.9 long), legs thicker, hide lighter and more orange. Painted from baked masks + a baked rest-position image
+  (the plates' bands) + a Voronoi edge bake (the hide's cracks). ~12.2k tris, one 512 atlas, one material.
 - Type `felhound` (Spellmaw Felhound), HEIGHT 2.8 (to the tentacle stars; its back about a worg's), Moonwood tiers and
   the fel circle (landmarks.ts) until Felwood is built; quests feltendrils, chiefFelhounds; achievements family
   'demons' (imp and infernal join it). Variants a (violet, fel green) and b (blue-teal, a manahound) unwired.
