@@ -780,8 +780,10 @@ the band's bottom up to five above it.
   further in. Its Shadehorn satyrs and the demons parked here while they were built moved to the Jadeblight Weald
   (2026-12-16). Meant to hold the other Ashenvale folk later (nightsabers).
 - **The Jadeblight Weald** (`felwood`, settlement Thornbough Glade; 2026-12-16, Steve's zone plan: after WoW's Felwood,
-  with the Blasted Lands' infernals): a corrupted wood in a sickly jade haze, black dead trees and the odd oak in
-  sickly olive leaf (`fw_*` scenery, recoloured by the view), dark rock, fel-green toadstools and flowers glowing, and
+  with the Blasted Lands' infernals): a corrupted wood in a sickly jade haze, its own sickly trees (Steve, 2026-12-16:
+  `lm_feltree_*` by `scripts/blender/lm_feltrees.py`: great pale trunks with thin withered crowns, dark twisted trees
+  hung with rotten strands, blighted weepers trailing yellowing leaf, rust-brown trees thinning, dead snags with
+  fel-green bracket fungus), black dead brush (`fw_*` scenery, recoloured by the view), dark rock, fel-green toadstools and flowers glowing, and
   **jadefire pools** (its chunks' `v` cells, drawn as the dragon peaks' lava in fel green; you can't walk in them). Its
   chunk deck (`src/engine/chunks/felwood.ts`, from `scripts/chunk-decks.py`): Thornbough Glade, the Jadefire Throne
   (the lair), five landmark pieces and five links (Twin Blights, the Withered Stands, the Rotwood, the Jadefire Pools,
