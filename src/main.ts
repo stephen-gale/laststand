@@ -360,7 +360,7 @@ async function start() {
   const goalLine = (q: QuestDef, have: number) => q.kind === 'boss' ? `${q.item} slain: ${have}/1` : `${q.items}: ${Math.min(have, q.need)}/${q.need}`;
   const questXp = (q: QuestDef) => { const ql = questLevel(baseOf(state)); return Math.round(q.xp * mobScale(ql).xp * xpFor(ql, state.level, true)); };
   /** Inputs from the HUD, handed to the next tick: a giver spoken to, the Hearthstone used, a zone to fly to. */
-  let pendingTalk: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingNewTown = false, pendingTame: PetFamily | null = null;
+  let pendingTalk: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingTame: PetFamily | null = null;
   const whereLine = (k: ZoneKind) => BIOME_LABEL[k]; // (each zone goes by its WoW namesake)
   /** The flight master's list: your town, and every zone out in the wild (laid out afresh each time you fly there, so
    *  only the town has a name here), those your quests need marked with the quest sword. */
@@ -372,21 +372,11 @@ async function start() {
     paused = true;
     questCard.innerHTML = `<div class="card flight"><button class="x" aria-label="Close">×</button><p class="kind">Flight master</p><h2>Where to?</h2>`
       // (Two to a row, centred; those a taken quest needs, or the city with one to hand in, first and edged gold.)
-      + '<div class="zones">' + [...flights(state)].sort((a, b) => rank(b) - rank(a)).map(k => `<button class="zone${need.has(k) ? ' need' : ''}${k === state.questZone ? ' quest' : ''}" data-zone="${k}"><b>${BIOME_LABEL[k]}</b>${need.has(k) ? `<span>${k === 'town' ? 'Talents' : 'Quests'}</span>` : k === 'town' ? `<span>${townOf(state).name}</span>` : ''}</button>`).join('') + '</div>'
-      + '<hr class="divider"><button class="zone newtown"><b>New town</b></button></div>';
+      + '<div class="zones">' + [...flights(state)].sort((a, b) => rank(b) - rank(a)).map(k => `<button class="zone${need.has(k) ? ' need' : ''}${k === state.questZone ? ' quest' : ''}" data-zone="${k}"><b>${BIOME_LABEL[k]}</b>${need.has(k) ? `<span>${k === 'town' ? 'Talents' : 'Quests'}</span>` : k === 'town' ? `<span>${townOf(state).name}</span>` : ''}</button>`).join('') + '</div></div>'; // (no "New town": the city is one, hand-built, Steve 2026-12-16)
     questCard.hidden = false; cardAt = performance.now();
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
     for (const b of questCard.querySelectorAll<HTMLElement>('[data-zone]')) b.addEventListener('click', () => { pendingFly = b.dataset.zone as ZoneKind; sfx.pick(); closeQuest(); });
-    questCard.querySelector('.newtown')!.addEventListener('click', () => { sfx.pick(); askNewTown(); });
     sfx.learn();
-  };
-  /** New town: are you sure? (The old one's gone for good.) */
-  const askNewTown = () => {
-    questCard.innerHTML = `<div class="card flight"><p class="kind">New town</p><h2>Leave for good?</h2><p>You will leave ${esc(townOf(state).name)} forever. Continue?</p>`
-      + '<div class="row"><button class="alt no">Cancel</button><button class="ok yes">Continue</button></div></div>';
-    cardAt = performance.now();
-    questCard.querySelector('.no')!.addEventListener('click', () => { sfx.pick(); openFlight(); });
-    questCard.querySelector('.yes')!.addEventListener('click', () => { pendingNewTown = true; sfx.pick(); closeQuest(); });
   };
   // The tap that opens a card ends on its pointerup, and the browser's click comes just after, onto whatever button the
   // card has put under the finger (a zone on the flight master's list, flying you off unasked): swallow clicks for a moment.
@@ -1129,7 +1119,6 @@ async function start() {
           if (pendingTalk !== null) { inp.talk = pendingTalk; inp.pick = pendingPick; pendingTalk = null; pendingPick = 0; }
           if (pendingHearth) { inp.hearth = true; pendingHearth = false; }
           if (pendingFly) { inp.fly = pendingFly; pendingFly = null; }
-          if (pendingNewTown) { inp.newTown = true; pendingNewTown = false; }
           if (pendingTame) { inp.tame = pendingTame; pendingTame = null; }
           const r = step(state, inp);
           state = r.state;
