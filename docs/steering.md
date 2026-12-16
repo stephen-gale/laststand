@@ -1264,7 +1264,9 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
   each segment rigid on its own bone with a ball over the joint (the spider's knees fold so far that a ring blended
   between two bones pinches to nothing). The head (Steve 2026-12-16: "there should be a distinct head") is one long
   pale skull on a neck held clear of the shoulders, grown 1.35x about the neck's top; no white spikes, horns or quills
-  anywhere (Steve: they threw the silhouette off), knees are round bone caps.
+  anywhere (Steve: they threw the silhouette off), knees are round bone caps. Then (Steve, same day: "add some hair
+  back", from the reference) a shaggy coat of thick bent locks over the abdomen (`lock()`: 5-sided tapered sweeps that
+  stand off the surface and curl down, longest on the ridge) and a dark mane from the crown down the back of the neck.
 - Clips: Idle, Walk, Attack kept; Hit made from Spider_Jump's crouch (frames 0 to 4 and back); Death rekeyed (body
   pitched 24 degrees and dropped 0.6 m, each leg turned up at the hip by the same, arms/head/abdomen 60% of the spider's
   death): the spider's own rolls onto its back and buried the torso.
