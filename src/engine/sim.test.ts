@@ -55,7 +55,7 @@ const talkTo = (s: State, k: number, pick = 0) => { there(s); s.player.pos = { .
 const home = (s: State) => { if (zone(s.worldSeed).kind !== 'town') { s.worldSeed = zoneSeed(s.townSeed, 'town'); s.camps = []; s.shrines = []; s.loot = []; } return s; };
 const press = (id: Input['ability']) => (k: number): Partial<Input> => ({ ability: k === 0 ? id : null });
 
-describe('the Hinterlands (the Highwold)', () => {
+describe('the Hinterlands (the Greycrag Fells)', () => {
   it('holds the highland mobs on every map (forest trolls, gryphons, owlbeasts, Silvermane Wolves), and the plains none of them', () => {
     for (let seed = 1; seed <= 6; seed++) {
       const mobs = zone(zoneSeed(seed, 'hinterlands')).camps.flatMap(c => c.enemies);
