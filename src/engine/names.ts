@@ -3,15 +3,15 @@
 // own (in town.ts, kept from run to run).
 
 /** Each zone's name: in the spirit of the WoW zone it is closest to (the graveyard, folded into the haunted woods, is never flown to). */
-export const BIOME_LABEL: Record<'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'hinterlands' | 'town' | 'settlement', string> = {
+export const BIOME_LABEL: Record<'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'crater' | 'hinterlands' | 'town' | 'settlement', string> = {
   forest: 'Brightwood Forest', cave: 'Ironvault Deeps', crypt: 'Ravenhold Cemetery', swamp: 'The Weeping Fen', desert: 'The Sunscorch Expanse', snow: 'Dun Khaldar',
   peaks: 'The Ashen Steppes', haunted: 'Duskpine Forest', plains: 'The Sunparched Wilds', jungle: 'Thornmaw Jungle', cove: 'The Sorrowtide Coast',
-  canyons: 'The Skyspire Canyons', moonwood: 'Mistvale', hinterlands: 'The Highwold', town: 'City', settlement: 'Settlement',
+  canyons: 'The Skyspire Canyons', moonwood: 'Mistvale', crater: 'Emberfern Crater', hinterlands: 'The Highwold', town: 'City', settlement: 'Settlement',
 };
 
 /** The settlement where you land in each zone: in the spirit of that zone's best-known town in WoW. */
-export const SETTLEMENT_NAME: Record<'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'hinterlands', string> = {
+export const SETTLEMENT_NAME: Record<'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'crater' | 'hinterlands', string> = {
   forest: 'Lionsford', cave: 'Stonebeard Dig', crypt: 'Darkholme', swamp: 'Blackfen Hold', desert: 'Rustwater', snow: 'Brewhold',
   peaks: 'Emberwatch', haunted: 'The Ossuary', plains: 'Southwind Crossing', jungle: "Smuggler's Hook", cove: 'Moonspray Point',
-  canyons: 'Windcrest Post', moonwood: 'Elunara', hinterlands: 'Highnest',
+  canyons: 'Windcrest Post', moonwood: 'Elunara', crater: "Pathfinder's Refuge", hinterlands: 'Highnest',
 };

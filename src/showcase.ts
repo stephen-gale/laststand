@@ -28,6 +28,7 @@ const LOOK: Record<WildKind, { top: string; low: string; ground: string }> = {
   cove: { top: '#2a5068', low: '#bcd8d6', ground: '#c7b28a' },
   canyons: { top: '#5a3428', low: '#d9a27a', ground: '#9a5c3e' },
   moonwood: { top: '#151632', low: '#4e4f86', ground: '#2f3550' },
+  crater: { top: '#3a3020', low: '#b8a070', ground: '#5a5030' },
   hinterlands: { top: '#6a90b0', low: '#c8dce0', ground: '#4e6a3a' },
 };
 
