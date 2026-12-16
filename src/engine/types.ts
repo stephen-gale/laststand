@@ -127,6 +127,7 @@ export interface Input {
   ability?: AbilityId | null; // an ability's button pressed this tick
   swap?: boolean; // the style button pressed this tick: on to the next fighting style you have the weapons for
   target?: number | null; // an enemy tapped this tick: it becomes your target and auto attack turns on at it
+  cycle?: 1 | -1; // the next (1, clockwise: to the right on screen) or previous (-1) target button pressed this tick: as a tap on that enemy
   talk?: number | null; // a quest giver spoken to (their index): take their quest, or hand it in
   pick?: number; // handing in: which of the quest's rewards you chose (its index)
   hearth?: boolean; // the Hearthstone used this tick: back to the last flight master flown to, after its cast

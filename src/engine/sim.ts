@@ -495,6 +495,28 @@ export function pickTarget(s: State, range: number, aim: number, ok: (e: Enemy) 
 /** How far a target can get before you lose it. */
 const LOSE_TARGET = 14;
 
+/** What the next and previous target buttons go round: every enemy you could tap, as near as you'd keep it as a target,
+ *  but only those fighting you while any are (the camp beyond isn't in the pack you're fighting), in order round you
+ *  clockwise (to the right on screen, whichever way the camera looks). Order round you, not by distance, so it holds
+ *  still as you turn and walk: pressing next goes on round the pack, each once, and back to the first. */
+export function cycleTargets(s: State): Enemy[] {
+  const p = s.player, lose = isRanged(s.cls) ? RANGED.lose : LOSE_TARGET;
+  const near = s.enemies.filter(e => targetable(e) && len(sub(e.pos, p.pos)) < lose);
+  const fighting = near.filter(hostile);
+  const ring = (fighting.length ? fighting : near).map(e => ({ e, a: Math.atan2(e.pos.x - p.pos.x, -(e.pos.z - p.pos.z)), d: len(sub(e.pos, p.pos)) }));
+  ring.sort((u, v) => u.a - v.a || u.d - v.d || u.e.id - v.e.id);
+  return ring.map(r => r.e);
+}
+
+/** The next (1) or previous (-1) target round you from yours (with none, or yours not in the ring: the nearest). */
+export function cycleTarget(s: State, dir: 1 | -1): Enemy | null {
+  const ring = cycleTargets(s);
+  if (!ring.length) return null;
+  const i = ring.findIndex(e => e.id === s.player.target);
+  if (i < 0) return ring.reduce((a, b) => len(sub(b.pos, s.player.pos)) < len(sub(a.pos, s.player.pos)) ? b : a);
+  return ring[(i + dir + ring.length) % ring.length];
+}
+
 function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   const mv = len(input.move) > 0.12 ? input.move : { x: 0, z: 0 };
   const moving = len(mv) > 0;
@@ -504,7 +526,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
     p.hearthT = HEARTH.cast; p.auto = false; p.next = null;
     if (p.mounted) { p.mounted = false; p.runT = 0; ev.push({ type: 'mount', on: false }); }
     ev.push({ type: 'hearth', on: true });
-  } else if (p.hearthT > 0 && (moving || input.strike || input.ability || input.swap || (input.target !== undefined && input.target !== null))) {
+  } else if (p.hearthT > 0 && (moving || input.strike || input.ability || input.swap || (input.target !== undefined && input.target !== null) || input.cycle)) {
     p.hearthT = 0; ev.push({ type: 'hearth', on: false });
   }
   p.chargeCd = Math.max(0, p.chargeCd - TICK);
@@ -556,7 +578,8 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
 
   // Auto attack (no button: J on a keyboard, for testing): it starts by itself once an enemy fighting you is in reach
   // (or attacks you, below).
-  const tapped = input.target != null ? s.enemies.find(e => e.id === input.target && targetable(e) && len(sub(e.pos, p.pos)) < lose) : undefined;
+  const tapped = input.target != null ? s.enemies.find(e => e.id === input.target && targetable(e) && len(sub(e.pos, p.pos)) < lose)
+    : input.cycle ? cycleTarget(s, input.cycle) ?? undefined : undefined; // (the next or previous target button: as a tap on it)
   if (tapped) attack(tapped); // (tapped: your target now, and auto attack on it)
   else if (input.strike) attack(pickTarget(s, AIM_RANGE, aim) ?? undefined);
   else if (!p.auto && s.phase === 'fight') {
