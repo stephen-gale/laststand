@@ -1,34 +1,44 @@
-// Rolling ground: gentle hills and hollows over the forest, so the world isn't one flat plane. It's only for show: the
-// game's rules stay on the flat (the engine is 2D), and the drawing lifts everything (the ground, scenery, characters,
-// effects, health bars) by the height under it, in the vertex shader. The town and the areas stay flat (their floors,
-// walls and water are built level), the hills easing down to them over 12 m.
+// Rolling ground: hills and hollows, and in the wild zones' second countries (the plains' highlands, the canyons'
+// Desolace) a raised upland, so no zone is one flat plane (Steve, 2026-12-16: "ensure there's some elevation differences
+// for all zones"). It's only for show: the game's rules stay on the flat (the engine is 2D), and the drawing lifts
+// everything (the ground, scenery, characters, effects, health bars) by the height under it, in the vertex shader. What
+// is built level stays flat, the hills easing down to it over 12 m: the town or settlement, water, lava and the sea,
+// a zone's rim, the rope bridges, and each landmark's ground.
 //
-// The same height comes from `heightAt` (for the camera and anything placed on screen from a world position) and from
-// the GLSL below, written out for each world with its numbers baked in; only the game's own renderer uses it (the
-// portrait and the character screen's figure have renderers of their own, and stay level).
+// The same height comes from `heightAt` (for the camera and anything placed on screen from a world position, and the
+// floors' meshes, baked) and from the GLSL below: the sine hills times a map of where they may rise (red) plus the
+// upland's lift (green), one texel a cell, both sampled the same way. Only the game's own renderer uses it (the portrait
+// and the character screen's figure have renderers of their own, and stay level).
 import * as THREE from 'three';
-import { CELL, type Zone } from '../engine/world';
+import { CELL, WORLD, type Zone } from '../engine/world';
 import { CHASM_DEPTH } from '../engine/chunks';
 
-/** How high the hills go (m), how quickly they ease down to the flat places (m). */
-const HILLS = { height: 3.6, fade: 12 };
+/** How high the hills go (m), how quickly they ease down to the flat places (m), how high the uplands stand (m) and
+ *  how wide their slopes are (cells), and the flat band round a wild zone's rim (m). */
+const HILLS = { height: 3.6, fade: 12, upland: 4.5, slope: 3, rim: 8 };
 
-interface Terrain { key: string; phase: number[]; boxes: [number, number, number, number][]; chasm: Set<string> | null }
+interface Terrain { key: string; phase: number[]; chasm: Set<string> | null; x0: number; z0: number; nx: number; nz: number; hill: Float32Array; lift: Float32Array; tex: THREE.DataTexture }
 let T: Terrain | null = null;
 let main: THREE.WebGLRenderer | null = null;
+/** The hills' map, shared by every lifted shader (its value swapped for each world). */
+const MAP = { value: null as THREE.DataTexture | null };
+
+/** The sine hills (before the map says where they may rise). */
+function waves(p: number[], x: number, z: number) {
+  return 0.5 * Math.sin(x * 0.09 + p[0]) * Math.sin(z * 0.08 + p[1]) + 0.2 * Math.sin((x * 0.6 + z * 0.8) * 0.06 + p[2])
+    + 0.35 * Math.sin((x * -0.8 + z * 0.5) * 0.17 + p[3]) + 0.2 * Math.sin((x * 0.3 - z * 0.9) * 0.26 + p[0] + p[2]) + 0.3;
+}
+/** The map at a point, as the GPU's linear filter reads it (texel k's middle at x0 + (k + 0.5) cells). */
+function sample(t: Terrain, a: Float32Array, x: number, z: number) {
+  const u = Math.max(0, Math.min(t.nx - 1, (x - t.x0) / CELL - 0.5)), v = Math.max(0, Math.min(t.nz - 1, (z - t.z0) / CELL - 0.5));
+  const i = Math.min(t.nx - 2, Math.floor(u)), j = Math.min(t.nz - 2, Math.floor(v)), fu = u - i, fv = v - j, at = (ii: number, jj: number) => a[jj * t.nx + ii];
+  return (at(i, j) * (1 - fu) + at(i + 1, j) * fu) * (1 - fv) + (at(i, j + 1) * (1 - fu) + at(i + 1, j + 1) * fu) * fv;
+}
 
 /** The height (m) at a point. */
 export function heightAt(x: number, z: number): number {
   if (!T) return 0;
-  const p = T.phase;
-  const h = 0.5 * Math.sin(x * 0.09 + p[0]) * Math.sin(z * 0.08 + p[1]) + 0.2 * Math.sin((x * 0.6 + z * 0.8) * 0.06 + p[2])
-    + 0.35 * Math.sin((x * -0.8 + z * 0.5) * 0.17 + p[3]) + 0.2 * Math.sin((x * 0.3 - z * 0.9) * 0.26 + p[0] + p[2]) + 0.3;
-  let m = 1;
-  for (const [x0, z0, x1, z1] of T.boxes) {
-    const dx = Math.max(x0 - x, 0, x - x1), dz = Math.max(z0 - z, 0, z - z1), d = Math.hypot(dx, dz);
-    const u = Math.min(1, d / HILLS.fade); m = Math.min(m, u * u * (3 - 2 * u));
-  }
-  return HILLS.height * h * m;
+  return HILLS.height * waves(T.phase, x, z) * sample(T, T.hill, x, z) + HILLS.upland * sample(T, T.lift, x, z);
 }
 
 /** The ground itself (the floor's mesh, not what stands on it): a chunked zone's chasms cut down into it. A point
@@ -41,15 +51,72 @@ export function groundAt(x: number, z: number): number {
   return [...cells].every(k => c.has(k)) ? h - CHASM_DEPTH : h;
 }
 
+/** Where the hills may rise (0 flat .. 1) and the uplands' lift (0 .. 1), a texel a cell over the whole world. */
+function hillMap(z: Zone) {
+  const x0 = -WORLD.hw - 4 * CELL, z0 = -WORLD.hh - 4 * CELL, nx = Math.ceil(WORLD.hw * 2 / CELL) + 8, nz = Math.ceil(WORLD.hh * 2 / CELL) + 8, N = nx * nz;
+  const flat = new Uint8Array(N), hard = new Uint8Array(N), up = new Float32Array(N); // flat: no hills; hard: no upland either
+  const idx = (cx: number, cz: number) => { const i = cx - Math.floor(x0 / CELL), j = cz - Math.floor(z0 / CELL); return i < 0 || j < 0 || i >= nx || j >= nz ? -1 : j * nx + i; };
+  const disc = (x: number, zz: number, r: number, both: boolean) => {
+    for (let cx = Math.floor((x - r) / CELL); cx <= Math.floor((x + r) / CELL); cx++) for (let cz = Math.floor((zz - r) / CELL); cz <= Math.floor((zz + r) / CELL); cz++) {
+      const k = idx(cx, cz); if (k < 0 || Math.hypot((cx + 0.5) * CELL - x, (cz + 0.5) * CELL - zz) > r + CELL * 0.7) continue;
+      flat[k] = 1; if (both) hard[k] = 1;
+    }
+  };
+  const cell = (key: string, both = true) => { const [cx, cz] = key.split(',').map(Number), k = idx(cx, cz); if (k >= 0) { flat[k] = 1; if (both) hard[k] = 1; } };
+  if (z.town) { const t = z.town; for (let x = t.x - t.wide / 2 - 3; x <= t.x + t.wide / 2 + 3; x += CELL / 2) for (let zz = t.z - t.deep / 2 - 3; zz <= t.z + t.deep / 2 + 3; zz += CELL / 2) disc(x, zz, 0, true); }
+  for (const d of z.dungeons) {
+    for (const k of d.water) cell(k); for (const k of d.lava) cell(k); for (const k of d.built) cell(k);
+    for (const k of d.alt ?? []) { const [cx, cz] = k.split(',').map(Number), i = idx(cx, cz); if (i >= 0) up[i] = 1; }
+    for (const b of d.bridges ?? []) disc(b.x, b.z, b.len / 2 + 8, true);
+    // (The rim: a band just inside the zone's box, so the water's and sea's sheets meet level ground at their edges.)
+    const b = d.box, rim = Math.ceil(HILLS.rim / CELL);
+    for (let cx = b.cx0 - 4; cx <= b.cx1 + 4; cx++) for (let cz = b.cz0 - 4; cz <= b.cz1 + 4; cz++) {
+      const inner = Math.min(cx - b.cx0, b.cx1 - cx, cz - b.cz0, b.cz1 - cz);
+      if (inner < rim) { const k = idx(cx, cz); if (k >= 0) { flat[k] = 1; hard[k] = 1; } }
+    }
+  }
+  for (const m of z.marks ?? []) disc(m.x, m.z, m.r + 2, false);
+  if (z.dungeons.length && z.ruins.r) disc(z.ruins.x, z.ruins.z, z.ruins.r + 2, false);
+  // Distance (m) to the nearest flat cell (a chamfer pass each way), eased to 0..1 over the fade.
+  const dist = (src: Uint8Array) => {
+    const d = new Float32Array(N).fill(1e9);
+    for (let k = 0; k < N; k++) if (src[k]) d[k] = 0;
+    const D = CELL, D2 = CELL * Math.SQRT2;
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i; let v = d[k];
+      if (i > 0) v = Math.min(v, d[k - 1] + D); if (j > 0) { v = Math.min(v, d[k - nx] + D); if (i > 0) v = Math.min(v, d[k - nx - 1] + D2); if (i < nx - 1) v = Math.min(v, d[k - nx + 1] + D2); } d[k] = v; }
+    for (let j = nz - 1; j >= 0; j--) for (let i = nx - 1; i >= 0; i--) { const k = j * nx + i; let v = d[k];
+      if (i < nx - 1) v = Math.min(v, d[k + 1] + D); if (j < nz - 1) { v = Math.min(v, d[k + nx] + D); if (i < nx - 1) v = Math.min(v, d[k + nx + 1] + D2); if (i > 0) v = Math.min(v, d[k + nx - 1] + D2); } d[k] = v; }
+    return d;
+  };
+  const ease = (v: number) => { const u = Math.max(0, Math.min(1, v)); return u * u * (3 - 2 * u); };
+  const df = dist(flat), dh = dist(hard), hill = new Float32Array(N), lift = new Float32Array(N);
+  // The uplands: blurred to slopes a few cells wide (a box blur each way, twice), then kept off the hard-flat places.
+  let a = up;
+  for (let pass = 0; pass < 2; pass++) {
+    const R = HILLS.slope, h1 = new Float32Array(N), h2 = new Float32Array(N);
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { let s = 0, n = 0; for (let o = -R; o <= R; o++) { const ii = i + o; if (ii >= 0 && ii < nx) { s += a[j * nx + ii]; n++; } } h1[j * nx + i] = s / n; }
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { let s = 0, n = 0; for (let o = -R; o <= R; o++) { const jj = j + o; if (jj >= 0 && jj < nz) { s += h1[jj * nx + i]; n++; } } h2[j * nx + i] = s / n; }
+    a = h2;
+  }
+  for (let k = 0; k < N; k++) { hill[k] = ease(df[k] / HILLS.fade); lift[k] = ease(a[k] * 1.6 - 0.3) * ease(dh[k] / HILLS.fade); }
+  const data = new Uint8Array(N * 4);
+  for (let k = 0; k < N; k++) { data[k * 4] = Math.round(hill[k] * 255); data[k * 4 + 1] = Math.round(lift[k] * 255); data[k * 4 + 3] = 255; }
+  // (Kept as the bytes the GPU reads, so heightAt and the shader agree exactly.)
+  for (let k = 0; k < N; k++) { hill[k] = data[k * 4] / 255; lift[k] = data[k * 4 + 1] / 255; }
+  const tex = new THREE.DataTexture(data, nx, nz, THREE.RGBAFormat);
+  tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false; tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.needsUpdate = true;
+  return { x0, z0, nx, nz, hill, lift, tex };
+}
+
 const glsl = (t: Terrain) => {
   const f = (v: number) => v.toFixed(4);
   return `
+uniform sampler2D terrainMap;
 float terrainH(vec2 q) {
   float h = 0.5 * sin(q.x * 0.09 + ${f(t.phase[0])}) * sin(q.y * 0.08 + ${f(t.phase[1])}) + 0.2 * sin((q.x * 0.6 + q.y * 0.8) * 0.06 + ${f(t.phase[2])})
     + 0.35 * sin((q.x * -0.8 + q.y * 0.5) * 0.17 + ${f(t.phase[3])}) + 0.2 * sin((q.x * 0.3 - q.y * 0.9) * 0.26 + ${f(t.phase[0] + t.phase[2])}) + 0.3;
-  float m = 1.0;
-${t.boxes.map(([x0, z0, x1, z1]) => `  { vec2 d = max(max(vec2(${f(x0)}, ${f(z0)}) - q, q - vec2(${f(x1)}, ${f(z1)})), 0.0); m = min(m, smoothstep(0.0, ${f(HILLS.fade)}, length(d))); }`).join('\n')}
-  return ${f(HILLS.height)} * h * m;
+  vec4 m = texture2D(terrainMap, (q - vec2(${f(t.x0)}, ${f(t.z0)})) / vec2(${f(t.nx * CELL)}, ${f(t.nz * CELL)}));
+  return ${f(HILLS.height)} * h * m.r + ${f(HILLS.upland)} * m.g;
 }
 `;
 };
@@ -59,9 +126,10 @@ export function setTerrain(renderer: THREE.WebGLRenderer, seed: number, z: Zone)
   main = renderer;
   let s = (seed * 2654435761) >>> 0;
   const r = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-  const boxes: Terrain['boxes'] = z.town ? [[z.town.x - z.town.wide / 2 - 3, z.town.z - z.town.deep / 2 - 3, z.town.x + z.town.wide / 2 + 3, z.town.z + z.town.deep / 2 + 3]] : [];
-  for (const d of z.dungeons) boxes.push([d.box.cx0 * CELL - 1, d.box.cz0 * CELL - 1, (d.box.cx1 + 1) * CELL + 1, (d.box.cz1 + 1) * CELL + 1]);
-  T = { key: `t${seed}`, phase: [r() * 6.28, r() * 6.28, r() * 6.28, r() * 6.28], boxes, chasm: z.dungeons.find(d => d.chasm?.size)?.chasm ?? null };
+  const phase = [r() * 6.28, r() * 6.28, r() * 6.28, r() * 6.28];
+  T?.tex.dispose();
+  T = { key: `t${seed}`, phase, chasm: z.dungeons.find(d => d.chasm?.size)?.chasm ?? null, ...hillMap(z) };
+  MAP.value = T.tex;
   // (Every shader built with the last world's hills again, including the cached models' shared materials that aren't in
   // the scene just now: left alone, the next run's scenery and mobs stood on the old hills, floating or sunk.)
   for (const m of lifted) m.needsUpdate = true;
@@ -76,9 +144,10 @@ const baseKey = proto.customProgramCacheKey;
 proto.customProgramCacheKey = function (this: THREE.Material) { return baseKey.call(this) + (T?.key ?? ''); };
 proto.onBeforeCompile = function (this: THREE.Material, sh, renderer) { if (renderer === main) lifted.add(this); lift(sh, renderer); };
 /** Put the hills into a shader (materials with an onBeforeCompile of their own call this too). */
-export function lift(sh: { vertexShader: string }, renderer: THREE.WebGLRenderer) {
+export function lift(sh: { vertexShader: string; uniforms?: Record<string, THREE.IUniform> }, renderer: THREE.WebGLRenderer) {
   if (!T || renderer !== main) return;
   let v = sh.vertexShader;
+  if (sh.uniforms) sh.uniforms.terrainMap = MAP;
   if (v.includes('terrainH')) return;
   v = v.replace('#include <common>', `#include <common>\n#define TERRAIN 1\n${glsl(T)}`)
     .replace('#include <project_vertex>', `vec4 mvPosition = vec4( transformed, 1.0 );

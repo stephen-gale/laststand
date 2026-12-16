@@ -18,7 +18,7 @@ const HEIGHT: Partial<Record<ModelKey, number>> = { cryptfiend: 1.9, mossflayer:
 
 /** The trolls: three models (the headhunter, the axe thrower, the witch doctor) and the forest and sand tribes, drawn
  *  as those models with their atlas swapped for the tribe's (TINTS). */
-type TrollKey = 'troll' | 'trollaxe' | 'trollhexer' | 'foresttroll' | 'foresttrollaxe' | 'sandtroll' | 'sandtrollhexer' | 'mosscannibal';
+type TrollKey = 'troll' | 'trollaxe' | 'trollhexer' | 'foresttroll' | 'foresttrollaxe' | 'foresttrollhexer' | 'sandtroll' | 'sandtrollhexer' | 'mosscannibal';
 /** Models that are another model in other colours: its GLB, its atlas swapped for models/<tex>.webp (painted on the
  *  same layout: scripts/blender/troll.py writes them, scripts/build-models.mjs converts them). */
 const TINTS: Partial<Record<ModelKey, { from: ModelKey; tex: string }>> = {
@@ -27,7 +27,7 @@ const TINTS: Partial<Record<ModelKey, { from: ModelKey; tex: string }>> = {
   plaguebear: { from: 'bear', tex: 'bear-plagued' }, // (the haunted woods' Blightfur Grizzly: the grizzly sickly mauve, sores, gashes)
   plagueboar: { from: 'boar', tex: 'boar-plagued' }, // (the haunted woods' Blightback Swine: the boar corpse-grey, ribs bare, sores)
   panther: { from: 'tiger', tex: 'panther' }, // (the jungle's Duskclaw Panther: the big cat in its panther coat)
-  foresttroll: { from: 'troll', tex: 'troll-forest' }, foresttrollaxe: { from: 'trollaxe', tex: 'troll-forest' },
+  foresttroll: { from: 'troll', tex: 'troll-forest' }, foresttrollaxe: { from: 'trollaxe', tex: 'troll-forest' }, foresttrollhexer: { from: 'trollhexer', tex: 'troll-forest' },
   bandit: { from: 'woodbandit', tex: 'human-sand' }, // (the desert's Dune Bandits: the Redmask Cutthroat in sand colours)
   canyonwolf: { from: 'wolf', tex: 'wolf-canyon' }, // (the red canyons' Canyon Wolf: the Timber Wolf in light brown)
   silvermane: { from: 'wolf', tex: 'wolf-silvermane' }, // (the Hinterlands' Silvermane Wolf, in the plains' highlands for now: the Timber Wolf in silver-white)

@@ -19,6 +19,7 @@ import type { Rarity } from '../engine/loot';
 import type { Enemy, GameEvent, Shot, State, Vec } from '../engine/types';
 import { buzz, groundOf, missileOf, sfx } from './audio';
 import { Fx } from './fx';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { attach, figureOf, flash, loop, makeFigure, makeProp, once, scrub, type Figure, type ModelKey } from './models';
 import { SwordTrail } from './trail';
 import type { RaceId } from './races';
@@ -123,7 +124,7 @@ export const SHRINE_COLOUR: Record<ShrineKind, number> = { power: 0xff4030, fren
  *  too. The skeletons hold weapons built into their models; the archer is given his crossbow. */
 export function enemyFigure(type: EnemyType): Figure {
   const fig = type === 'chieftain' ? makeFigure('brute', 3.6) : type === 'guard' ? makeFigure('brute', 2.8)
-    : type === 'lich' ? makeFigure('skelmage', 4.2) : type === 'wyrm' ? makeFigure('wyrm', 8.0) : type === 'hag' ? makeFigure('witch', 3.6) : type === 'thunderhoof' ? makeFigure('bull', 3.4) : type === 'witchdoctor' ? makeFigure('tribal', 3.6) : type === 'matriarch' ? makeFigure('harpycaster', 3.9) : type === 'tyrantking' ? makeFigure('trex', 6.2) : type === 'nightwarden' ? makeFigure('nightelf', 3.8) : type === 'jadelord' ? makeFigure('satyr', 3.8) : isBoss(type) ? makeFigure(type as ModelKey, 3.6) : makeFigure(type as ModelKey);
+    : type === 'lich' ? makeFigure('skelmage', 4.2) : type === 'wyrm' ? makeFigure('wyrm', 8.0) : type === 'hag' ? makeFigure('witch', 3.6) : type === 'thunderhoof' ? makeFigure('bull', 3.4) : type === 'witchdoctor' ? makeFigure('tribal', 3.6) : type === 'matriarch' ? makeFigure('harpycaster', 3.9) : type === 'tyrantking' ? makeFigure('trex', 6.2) : type === 'nightwarden' ? makeFigure('nightelf', 3.8) : type === 'warlord' ? makeFigure('foresttroll', 3.8) : type === 'jadelord' ? makeFigure('satyr', 3.8) : isBoss(type) ? makeFigure(type as ModelKey, 3.6) : makeFigure(type as ModelKey);
   if (type === 'raider') attach(fig, 'Fist.R', makeProp('axe'));
   if (type === 'archer') attach(fig, 'handslot.r', makeProp('crossbow'));
   return fig;
@@ -287,6 +288,8 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   tideseer: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.1 },
   kobold: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.15 },
   harpycaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  warlord: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.6 },
+  foresttrollhexer: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.95 },
   nightwarden: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.6 },
   jadelord: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.6 },
   matriarch: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.55 },
@@ -354,6 +357,9 @@ const TOP_FOV = 44;
 /** The swamp's water as masks over the box round its wet cells: the cells' squares, lobed and jittered, blurred, then
  *  cut off with a little noise so the shore wanders instead of running along the grid; the mud's mask the same, wider
  *  and softer. White where there's water (alphaMap reads green). */
+/** A sheet of water, mud or lava: in 4 m squares, so where it reaches over the hills (terrain.ts) it bends with them
+ *  rather than tilting on its corners (its water itself lies on level ground). */
+const sheet = (w: number, h: number) => new THREE.PlaneGeometry(w, h, Math.max(1, Math.ceil(w / 4)), Math.max(1, Math.ceil(h / 4)));
 function shoreMask(cells: Set<string>) {
   const ks = [...cells].map(k => k.split(',').map(Number));
   const x0 = Math.min(...ks.map(k => k[0])) - 1, z0 = Math.min(...ks.map(k => k[1])) - 1, x1 = Math.max(...ks.map(k => k[0])) + 2, z1 = Math.max(...ks.map(k => k[1])) + 2;
@@ -424,6 +430,8 @@ export class View {
   private playerFlash = 0;
   private cheer = false;
   private dead = false;
+  private corpse: THREE.Object3D | null = null; // (a ghost's body, lying where it fell)
+  private ghosted: Map<THREE.Mesh, THREE.Material | THREE.Material[]> | null = null; // (a ghost: its own materials, kept to put back)
   private sun!: THREE.DirectionalLight;
   private beams = new Map<number, THREE.Group>(); // items on the ground
   // Greens on their way down: a glowing comet arcing through the sky from where it dropped, trailing green light.
@@ -851,9 +859,10 @@ export class View {
       if (d > 3) this.lastStep = { x: px, z: pz, walked: 0 }; // a teleport or a new run
       else if (p1.action.kind !== 'charge') {
         this.lastStep.walked += d; this.lastStep.x = px; this.lastStep.z = pz;
-        if (this.lastStep.walked > (p1.mounted ? 1.1 : 1.4)) { this.lastStep.walked = 0; const g = groundOf(cur.place); if (p1.mounted) sfx.hoof(g); else sfx.step(g); } // (hooves on the horse)
+        if (this.lastStep.walked > (p1.mounted ? 1.1 : 1.4) && cur.phase === 'fight') { this.lastStep.walked = 0; const g = groundOf(cur.place); if (p1.mounted) sfx.hoof(g); else sfx.step(g); } // (hooves on the horse)
       } else { this.lastStep.x = px; this.lastStep.z = pz; }
     } else this.lastStep = { x: px, z: pz, walked: 0 };
+    this.ghostly(cur);
     this.lastDt = dt; this.animatePlayer(cur);
     this.player.mixer.update(dt);
     if (this.shotAt >= 0) this.shotAt += dt;
@@ -916,8 +925,37 @@ export class View {
     this.adapt(realDt);
   }
 
+  /** Fallen and released, as WoW: your body lies where it fell (its death's last frame) and you're a pale see-through
+   *  ghost; back to life, both go. */
+  private ghostly(s: State) {
+    const ghost = s.phase === 'ghost' && !!s.corpse;
+    if (ghost && !this.corpse) {
+      const f = this.form?.fig ?? this.player, src = f.body, clip = f.actions[this.form ? CLIPS[this.form.model as 'bear' | 'tiger'].death : 'Death_A']?.getClip();
+      const body = cloneSkinned(src), g = new THREE.Group();
+      if (clip) { const mx = new THREE.AnimationMixer(body), a = mx.clipAction(clip); a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; a.play(); mx.setTime(clip.duration - 0.01); }
+      g.add(body); g.position.set(s.corpse!.x, 0, s.corpse!.z); g.rotation.y = this.player.root.rotation.y;
+      this.scene.add(g); this.corpse = g;
+    } else if (!ghost && this.corpse) { this.scene.remove(this.corpse); this.corpse = null; }
+    if (ghost && !this.ghosted) {
+      const kept = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
+      const pale = (m: THREE.Material) => {
+        const c = m.clone() as THREE.MeshStandardMaterial;
+        c.transparent = true; c.opacity = 0.45; c.depthWrite = false;
+        if (c.color) c.color.lerp(new THREE.Color(0xd8ecff), 0.6);
+        if (c.emissive) { c.emissive.setHex(0x6f9fd0); c.emissiveIntensity = 0.6; }
+        return c;
+      };
+      this.player.root.traverse(o => { const m = o as THREE.Mesh; if (!m.isMesh || !m.material) return; kept.set(m, m.material); m.material = Array.isArray(m.material) ? m.material.map(pale) : pale(m.material); });
+      this.ghosted = kept; this.playerShadow.visible = false;
+    } else if (!ghost && this.ghosted) {
+      for (const [m, mat] of this.ghosted) { const old = m.material; for (const x of Array.isArray(old) ? old : [old]) x.dispose(); m.material = mat; }
+      this.ghosted = null; this.playerShadow.visible = true;
+    }
+  }
+
   private animatePlayer(s: State) {
     const p = s.player, a = p.action, f = this.player;
+    if (s.phase !== 'dead') this.dead = false;
     // The Druid in a form: the beast in her place (back to herself on the horse).
     const want = s.cls === 'druid' && !p.mounted ? (s.style === 'two' ? 'tiger' : 'bear') : null;
     if (this.form && this.form.model !== want) { f.root.remove(this.form.fig.root); this.form = null; f.body.visible = true; }
@@ -1436,11 +1474,13 @@ export class View {
     plains: [0xb4c8b0, 54, 118, 1.5, 0xf0f4ff, 3.0, 0xfff0c8], // wide open, a bright sun and a soft haze
     jungle: [0x24382a, 42, 94, 1.5, 0xd0ecc0, 2.0, 0xf8f0c8], // a green, steamy shade
     cove: [0xa8d4e0, 54, 118, 1.6, 0xf0f8ff, 3.0, 0xfff2d8], // a bright tropical sun, a pale sea haze
+    hinterlands: [0xa8c4c0, 54, 118, 1.5, 0xeef6ff, 2.9, 0xfff2d4], // sunny open highlands, a cool blue-green hill haze
     moonwood: [0x2c3058, 44, 98, 1.8, 0xc8c4ff, 1.9, 0xd8e0ff], // night under a big moon: a blue-violet haze, silver moonlight
     felwood: [0x22361a, 40, 90, 1.35, 0xb4dc90, 1.15, 0xc8e890], // Felwood: a sickly jade haze, a dim green-gold light over black trees
     canyons: [0xc89068, 54, 118, 1.45, 0xffe8d0, 3.0, 0xffd0a0], // a hot, low sun and a dusty red haze
     crater: [0x9aa874, 50, 110, 1.8, 0xf4f4d8, 3.0, 0xfff0c0], // a warm, steamy haze, yellow-green, a high hot sun
     plague: [0x9c9a58, 40, 92, 1.5, 0xe8e4c0, 2.2, 0xf4eca0], // daylight through a sickly yellow-green plague fog
+    barrens: [0xd2bc88, 54, 120, 1.5, 0xfff0d0, 3.1, 0xffe0a8], // the savanna: a high, hot sun through a pale golden haze
   };
   private lightKey = '';
   private caveMode(under: DungeonKind | null, depth: number) {
@@ -1493,7 +1533,7 @@ export class View {
     if (c.water.size) {
       const sh = shoreMask(c.water);
       const plane = (y: number, mat: THREE.Material) => {
-        const g = new THREE.PlaneGeometry(sh.w, sh.h); g.rotateX(-Math.PI / 2);
+        const g = sheet(sh.w, sh.h); g.rotateX(-Math.PI / 2);
         const m = new THREE.Mesh(g, mat); m.position.set(sh.x + sh.w / 2, y, sh.z + sh.h / 2); m.receiveShadow = true;
         this.caveBits.add(m);
       };
@@ -1572,7 +1612,7 @@ export class View {
     if (c.kind === 'cove') { this.buildSea(c); return; }
     // The crater's tar pits (its `water`): black and glossy, a band of dark tarry mud round them.
     if (c.kind === 'crater' && c.water.size) {
-      const sh = shoreMask(c.water), g = new THREE.PlaneGeometry(sh.w, sh.h); g.rotateX(-Math.PI / 2);
+      const sh = shoreMask(c.water), g = sheet(sh.w, sh.h); g.rotateX(-Math.PI / 2);
       const mud = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x1a120c, roughness: 0.7, alphaMap: sh.mud, transparent: true, depthWrite: false }));
       const tar = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x060505, emissive: 0x020101, roughness: 0.05, metalness: 0.6, alphaMap: sh.water, transparent: true, depthWrite: false }));
       mud.position.set(sh.x + sh.w / 2, 0.035, sh.z + sh.h / 2); tar.position.set(sh.x + sh.w / 2, 0.05, sh.z + sh.h / 2);
@@ -1583,7 +1623,7 @@ export class View {
     if (molten.size) {
       // (The Jadeblight Weald's pools are jadefire: the same, in fel green, a black-green crust round them.)
       const fel = c.kind === 'felwood';
-      const sh = shoreMask(molten), g = new THREE.PlaneGeometry(sh.w, sh.h); g.rotateX(-Math.PI / 2);
+      const sh = shoreMask(molten), g = sheet(sh.w, sh.h); g.rotateX(-Math.PI / 2);
       const crust = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: fel ? 0x0a120a : 0x140a08, roughness: 0.9, alphaMap: sh.mud, transparent: true, depthWrite: false }));
       crust.position.set(sh.x + sh.w / 2, 0.035, sh.z + sh.h / 2);
       const lava = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: fel ? 0x5cff2a : 0xff6a1a, alphaMap: sh.water, transparent: true, depthWrite: false }));
@@ -1623,10 +1663,10 @@ export class View {
   private buildSea(c: Cave) {
     for (const t of c.torches) { const p = this.pool(3, 0xffc070, 0.25); p.position.set(t.x, 0.05, t.z); this.caveBits.add(p); }
     if (!c.lava.size) return;
-    const sh = shoreMask(c.lava), g = new THREE.PlaneGeometry(sh.w, sh.h); g.rotateX(-Math.PI / 2);
+    const sh = shoreMask(c.lava), g = sheet(sh.w, sh.h); g.rotateX(-Math.PI / 2);
     const at = (m: THREE.Mesh, y: number) => { m.position.set(sh.x + sh.w / 2, y, sh.z + sh.h / 2); m.renderOrder = y > 0.04 ? 2 : 1; this.caveBits.add(m); }; // (drawn after the zone's floor, whatever their distance)
     // The shallows: pale turquoise over the sand along the water (its own mask, the sea's cells in it too so the two meet).
-    const sw = shoreMask(new Set([...c.water, ...c.lava])), gw = new THREE.PlaneGeometry(sw.w, sw.h); gw.rotateX(-Math.PI / 2);
+    const sw = shoreMask(new Set([...c.water, ...c.lava])), gw = sheet(sw.w, sw.h); gw.rotateX(-Math.PI / 2);
     const shallow = new THREE.Mesh(gw, new THREE.MeshBasicMaterial({ color: 0x7ed4cc, alphaMap: sw.water, transparent: true, opacity: 0.7, depthWrite: false }));
     shallow.position.set(sw.x + sw.w / 2, 0.035, sw.z + sw.h / 2); shallow.renderOrder = 1; this.caveBits.add(shallow);
     at(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x1f7a96, emissive: 0x0a3442, roughness: 0.15, metalness: 0.2, alphaMap: sh.water, transparent: true, depthWrite: false })), 0.05);
@@ -1648,7 +1688,7 @@ export class View {
     if (c.kind === 'swamp') { this.buildSwamp(c); return; }
     if (c.kind === 'desert') { this.buildDesert(c, torch); return; }
     if (c.kind === 'snow') { this.buildSnow(c, torch); return; }
-    if (c.kind === 'peaks' || c.kind === 'haunted' || c.kind === 'plains' || c.kind === 'jungle' || c.kind === 'cove' || c.kind === 'canyons' || c.kind === 'moonwood' || c.kind === 'crater' || c.kind === 'plague' || c.kind === 'felwood') { this.buildWild(c, torch); return; }
+    if (c.kind === 'peaks' || c.kind === 'haunted' || c.kind === 'plains' || c.kind === 'jungle' || c.kind === 'cove' || c.kind === 'canyons' || c.kind === 'moonwood' || c.kind === 'crater' || c.kind === 'plague' || c.kind === 'hinterlands' || c.kind === 'barrens' || c.kind === 'felwood') { this.buildWild(c, torch); return; }
     for (const t of c.torches) torch(t.x, t.z);
     // The settlement where you land (round the start): a soft glow over its yard and a torch inside each corner of its walls.
     { const d = pool(15, 0xffd8a8, 0.16); d.position.set(c.start.x, 0.05, c.start.z); this.caveBits.add(d); }

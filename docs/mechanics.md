@@ -99,7 +99,7 @@ the band's bottom up to five above it.
   each draw is weighted, never a round: a zone or quest not among them weighs 1, one `rank` places back
   1 − (1 − floor) × 0.6^rank (floor 0.15 for zones, 0.1 for quests), so the last zone flown to is about a seventh as
   likely, the one before about half, and so on. A new character, never flown anywhere, gets its first three in
-  Gloomwood, near at hand. A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · The Sunparched Wilds"):
+  the starting zone, the Amber Vale (code name `plains`; Steve, 2026-12-15). A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · The Sunparched Wilds"):
   **only kills in that zone count** for it. Out of the quest zone, the maps and the arrow lead to the flight master. A
   boss quest is a quest like any other (every zone has its boss's lair):
 
@@ -109,7 +109,7 @@ the band's bottom up to five above it.
   | Goblin Trophies | collect | 12 goblin ears | goblin prospectors and fireslingers | 45% | 260 |
   | Grey Pelts | collect | 8 wolf pelts | Gloomwood's timber wolves | 50% | 260 |
   | Rat Tails | collect | 10 rat tails | the cave's rats | 65% | 260 |
-  | Spider Silk | collect | 5 silk glands | spiders: the cave's widows and Moonwood's lurkers | 70% | 260 |
+  | Spider Silk | collect | 5 silk glands | spiders: Brightwood's widows and Moonwood's lurkers | 70% | 260 |
   | Wasp Stingers | collect | 10 stingers | the swamp's wasps | 60% | 260 |
   | Hood Scales | collect | 6 hood scales | the swamp's Bogscale Serpents | 60% | 260 |
   | Venom Fangs | collect | 6 adder fangs | the swamp's Bogscale Adders | 60% | 260 |
@@ -120,7 +120,7 @@ the band's bottom up to five above it.
   | Motes of Wind | collect | 6 motes of wind | the desert's Dustwhirl Elementals | 60% | 260 |
   | Crests of the Wind | collect | 8 serpent crests | the red canyons' wind serpents (Windfangs and Elder Skycoils) | 55% | 260 |
   | Chimaera Horns | collect | 8 chimaera horns | the red canyons' Cliffwing Chimaeras | 60% | 260 |
-  | Lightning Glands | collect | 6 lightning glands | the wild plains' Stormback Thunder Lizards | 60% | 260 |
+  | Lightning Glands | collect | 6 lightning glands | the Barrens' Stormback Thunder Lizards | 60% | 260 |
   | Kodo Horns | collect | 6 kodo horns | the red canyons' Ashback Kodos | 60% | 260 |
   | Chimaera Horns | collect | 8 chimaera horns | the red canyons' Cliffwing Chimaeras | 60% | 260 |
   | Crystal Harvest | collect | 8 basilisk crystals | the red canyons' Crystalback Basilisks | 60% | 260 |
@@ -141,8 +141,8 @@ the band's bottom up to five above it.
   | Worgen Claws | collect | 8 worgen claws | the haunted woods' Grimhowl worgen (rippers and nightcallers) | 55% | 260 |
   | Duskplume Feathers | collect | 8 Duskplume feathers | Brightwood's Duskplume Hippogryphs | 60% | 260 |
   | Striped Pelts | collect | 8 striped pelts | the jungle's Thornstripe Tigers | 60% | 260 |
-  | Silvermane Pelts | collect | 8 Silvermane pelts | the wild plains' highland Silvermane Wolves | 50% | 260 |
-  | Gryphon Quills | collect | 6 gryphon quills | the wild plains' Wildcrest Gryphons | 60% | 260 |
+  | Silvermane Pelts | collect | 8 Silvermane pelts | the Highwold's Silvermane Wolves | 50% | 260 |
+  | Gryphon Quills | collect | 6 gryphon quills | the Highwold's Wildcrest Gryphons | 60% | 260 |
   | Gorilla Fangs | collect | 8 gorilla fangs | the jungle's and Emberfern Crater's Mosscrest gorillas and silverbacks | 60% | 260 |
   | Panther Pelts | collect | 8 panther pelts | the jungle's Duskclaw Panthers | 60% | 260 |
   | Grizzly Pelts | collect | 6 grizzly pelts | the snowfields' Highland Grizzlies | 60% | 260 |
@@ -154,23 +154,23 @@ the band's bottom up to five above it.
   | Raider Axes | collect | 10 raider axes | the snowfields' frost raiders | 55% | 260 |
   | Brass Knuckles | collect | 3 brass knuckles | goblin bruisers | 60% | 260 |
   | Ogre Hides | collect | 2 ogre hides | the forest's ogres (bruisers and twinmages) | 80% | 260 |
-  | Bat Wings | collect | 10 bat wings | the cave's bats (Gloomfang Bats and Pallid Nightwings) | 60% | 260 |
+  | Bat Wings | collect | 10 bat wings | the haunted woods' bats (Gloomfang Bats and Pallid Nightwings) | 60% | 260 |
   | Orcish War Beads | collect | 8 war beads | the forest's orcs | 55% | 260 |
   | A Fine Rack | collect | 5 antlers | Moonwood's Duskhorn Stags | 70% | 260 |
-  | Raptor Claws | collect | 10 raptor claws | the red canyons' raptors | 55% | 260 |
+  | Raptor Claws | collect | 10 raptor claws | the Barrens' raptors | 55% | 260 |
   | Ooze Samples | collect | 10 ooze samples | the swamp's Bog Oozes and Emberfern Crater's Tar Oozes | 60% | 260 |
   | Blackmane Fetishes | collect | 8 totem fetishes | the red canyons' Blackmane tauren (hornbreakers and spiritcallers) | 60% | 260 |
-  | Quillback Quills | collect | 10 barbed quills | the red canyons' quillbacks (tuskers and earthcallers) | 60% | 260 |
-  | Living Stone | collect | 6 living stones | the cave's Cragfist Elementals | 60% | 260 |
-  | Trogg Stones | collect | 10 stone shards | the cave's Gravelback troggs (skullbashers and geomancers) | 55% | 260 |
-  | Candle Stubs | collect | 10 candle stubs | the cave's kobolds (diggers and rockcallers) | 60% | 260 |
+  | Quillback Quills | collect | 10 barbed quills | the Barrens' quillbacks (tuskers and earthcallers) | 60% | 260 |
+  | Living Stone | collect | 6 living stones | the red canyons' Cragfist Elementals | 60% | 260 |
+  | Trogg Stones | collect | 10 stone shards | the red canyons' Gravelback troggs (skullbashers and geomancers) | 55% | 260 |
+  | Candle Stubs | collect | 10 candle stubs | the Amber Vale's kobolds (diggers and rockcallers) | 60% | 260 |
   | Gloamfeather Plumes | collect | 8 Gloamfeather plumes | Moonwood's owls | 60% | 260 |
   | Glimmering Wingscales | collect | 8 glimmering wingscales | Brightwood's faerie dragons (darters) | 60% | 260 |
   | Essence of the Void | collect | 8 void essences | The Jadeblight Weald's Bound Voidwalkers | 60% | 260 |
   | Starfallen Essence | collect | 8 Starfallen essences | Moonwood's Starfallen Apparitions | 60% | 260 |
   | Signets of Dread | collect | 4 dread signets | The Jadeblight Weald's Duskmantle Dreadlords | 75% | 280 |
   | Smouldering Fel Cores | collect | 5 fel cores | The Jadeblight Weald's Shardfall Infernals | 70% | 260 |
-  | Owlbeast Talons | collect | 8 owlbeast talons | the wild plains' Highland Owlbeasts | 60% | 260 |
+  | Owlbeast Talons | collect | 8 owlbeast talons | the Highwold's Highland Owlbeasts | 60% | 260 |
   | Moonkin Feathers | collect | 8 moonkin feathers | Moonwood's moonkin (thrashers and starcallers) | 60% | 260 |
   | Moonpetal Blooms | collect | 8 moonpetal blooms | Moonwood's Grovewild dryads (spearmaidens and thornguards) | 60% | 260 |
   | Fel Tendrils | collect | 6 fel tendrils | The Jadeblight Weald's Spellmaw Felhounds | 60% | 260 |
@@ -182,10 +182,10 @@ the band's bottom up to five above it.
   | Glowing Cogs | collect | 10 glowing cogs | the snowfields' leper gnomes (scrappers, sparkwrights and radguards) | 55% | 260 |
   | Gnoll Manes | collect | 10 mane tufts | Gloomwood's gnolls (scavengers, spirithowlers and maulers) | 55% | 260 |
   | Mushnub Caps | collect | 10 mushnub caps | the cave's mushnubs (either kind) | 60% | 260 |
-  | Troll Tusks | collect | 10 troll tusks | trolls (the jungle's Vinefang, the forest's Mossjaw, the desert's Dustmane) | 55% | 260 |
+  | Troll Tusks | collect | 10 troll tusks | trolls (the jungle's Vinefang, the Highwold's Mossjaw, the desert's Dustmane) | 55% | 260 |
   | Murloc Fins | collect | 10 murloc fins | the swamp's murlocs (shorerunners and tideseers) | 55% | 260 |
-  | Rusted Cogs | collect | 8 rusted cogs | the wild plains' harvest golems (threshers and scarewatches) | 60% | 260 |
-  | Centaur Tail Tufts | collect | 8 tail tufts | the wild plains' centaurs (warhoofs, windseers and ironhoofs) | 60% | 260 |
+  | Rusted Cogs | collect | 8 rusted cogs | the Amber Vale's harvest golems (threshers and scarewatches) | 60% | 260 |
+  | Centaur Tail Tufts | collect | 8 tail tufts | the Barrens' centaurs (warhoofs, windseers and ironhoofs) | 60% | 260 |
   | Mirefin Scales | collect | 10 mirefin scales | the swamp's mirefins | 55% | 260 |
   | Ectoplasm | collect | 8 ectoplasm | the haunted woods' ghosts and wraiths | 60% | 260 |
   | Dragon Scales | collect | 8 dragon scales | the dragon peaks' whelps, drakes and drakonid | 60% | 260 |
@@ -195,11 +195,11 @@ the band's bottom up to five above it.
   | Witches' Charms | collect | 6 witch charms | the haunted woods' hedge witches | 60% | 260 |
   | Forbidden Pages | collect | 8 forbidden pages | the Plaguelands' Blightsworn necromancers | 60% | 260 |
   | Plague Vials | collect | 8 plague vials | the haunted woods' deathless (wardens, plaguebrewers and deathstalkers) | 55% | 260 |
-  | Bull Horns | collect | 4 bull horns | the wild plains' bulls | 70% | 260 |
-  | Bristly Manes | collect | 8 Bristly manes | the wild plains' Sniggerjaw Hyenas | 60% | 240 |
-  | Sunhide Pelts | collect | 8 Sunhide pelts | the wild plains' Sunhide lions and huntresses | 60% | 260 |
-  | Ridgeback Tusks | collect | 8 boar tusks | the wild plains' ridgeback boars | 55% | 260 |
-  | Strider Beaks | collect | 8 strider beaks | the wild plains' tallgrass striders | 55% | 260 |
+  | Bull Horns | collect | 4 bull horns | the Barrens' bulls | 70% | 260 |
+  | Bristly Manes | collect | 8 Bristly manes | the Barrens' Sniggerjaw Hyenas | 60% | 240 |
+  | Sunhide Pelts | collect | 8 Sunhide pelts | the Barrens' Sunhide lions and huntresses | 60% | 260 |
+  | Ridgeback Tusks | collect | 8 boar tusks | the Amber Vale's ridgeback boars | 55% | 260 |
+  | Strider Beaks | collect | 8 strider beaks | the Barrens' tallgrass striders | 55% | 260 |
   | Tribal Masks | collect | 8 tribal masks | the jungle's tribesmen | 55% | 260 |
   | Bright Feathers | collect | 10 bright feathers | the jungle's shrikebills | 60% | 260 |
   | Harpy Plumes | collect | 10 crimson plumes | the red canyons' harpies (stormcallers too) | 55% | 260 |
@@ -230,7 +230,7 @@ the band's bottom up to five above it.
   | Thin the Rabble | slay | slay 15 goblins | goblin prospectors and fireslingers | every kill | 200 |
   | Wolves at the Door | slay | slay 10 wolves | Gloomwood's timber wolves | every kill | 200 |
   | Lay Them to Rest | slay | slay 12 skeletons | the crypt's skeletons | every kill | 200 |
-  | Clear the Webs | slay | slay 10 spiders | spiders: the cave's widows and Moonwood's lurkers | every kill | 200 |
+  | Clear the Webs | slay | slay 10 spiders | spiders: Brightwood's widows and Moonwood's lurkers | every kill | 200 |
   | The Hooded Ones | slay | slay 6 serpents | the swamp's Bogscale Serpents | every kill | 200 |
   | Cold Blood | slay | slay 8 adders | the swamp's Bogscale Adders | every kill | 200 |
   | Sand and Steel | slay | slay 12 bandits | bandits (the desert's Dune Bandits, or the forest's Redmask cutthroats and firebrands) | every kill | 200 |
@@ -239,9 +239,9 @@ the band's bottom up to five above it.
   | The Orcish Threat | slay | slay 10 orcs | the forest's orcs | every kill | 200 |
   | Restless Spirits | slay | lay 10 spirits to rest | the haunted woods' ghosts and wraiths | every kill | 200 |
   | Snuff the Brood | slay | slay 10 whelps | the dragon peaks' whelps | every kill | 200 |
-  | Thin the Flock | slay | slay 10 striders | the wild plains' tallgrass striders | every kill | 200 |
-  | Root Them Out | slay | slay 10 boars | the wild plains' ridgeback boars | every kill | 200 |
-  | Thin the Herd | slay | slay 4 bulls | the wild plains' bulls | every kill | 200 |
+  | Thin the Flock | slay | slay 10 striders | the Barrens' tallgrass striders | every kill | 200 |
+  | Root Them Out | slay | slay 10 boars | the Amber Vale's ridgeback boars | every kill | 200 |
+  | Thin the Herd | slay | slay 4 bulls | the Barrens' bulls | every kill | 200 |
   | Drums in the Jungle | slay | slay 10 tribesmen | the jungle's tribesmen | every kill | 200 |
   | Beware the Skies | slay | slay 12 pterrordaxes | Emberfern Crater's Amberwing Pterrordaxes | every kill | 200 |
   | Clever Girls | slay | slay 12 velociraptors | Emberfern Crater's velociraptors | every kill | 200 |
@@ -252,7 +252,7 @@ the band's bottom up to five above it.
   | The Restless Highborne | slay | slay 10 Starfallen Apparitions | Moonwood's Starfallen Apparitions | every kill | 200 |
   | Lords of the Dusk | slay | slay 4 Duskmantle Dreadlords | The Jadeblight Weald's Duskmantle Dreadlords | every kill | 220 |
   | Stones from the Sky | slay | shatter 6 Shardfall Infernals | The Jadeblight Weald's Shardfall Infernals | every kill | 200 |
-  | Owlbeast Country | slay | slay 10 owlbeasts | the wild plains' Highland Owlbeasts | every kill | 200 |
+  | Owlbeast Country | slay | slay 10 owlbeasts | the Highwold's Highland Owlbeasts | every kill | 200 |
   | Clear the Roosts | slay | slay 10 moonkin | Moonwood's moonkin | every kill | 200 |
   | Thorns in the Glade | slay | slay 12 dryads | Moonwood's Grovewild dryads | every kill | 200 |
   | Call Off the Hounds | slay | slay 8 felhounds | The Jadeblight Weald's Spellmaw Felhounds | every kill | 200 |
@@ -262,12 +262,12 @@ the band's bottom up to five above it.
   | Break the Watch | slay | slay 12 night elves | Moonwood's night elves (sentinels and druids) | every kill | 200 |
   | Clip Their Wings | slay | slay 12 harpies | the red canyons' harpies (raiders and stormcallers) | every kill | 200 |
   | Clear the Skies | slay | slay 12 carrion birds | the desert's vultures and rocs | every kill | 200 |
-  | Clear the Roost | slay | slay 12 bats | the cave's bats (Gloomfang Bats and Pallid Nightwings) | every kill | 200 |
+  | Clear the Roost | slay | slay 12 bats | the haunted woods' bats (Gloomfang Bats and Pallid Nightwings) | every kill | 200 |
   | Ogre Hunt | slay | slay 2 ogres | the forest's ogres (bruisers and twinmages) | every kill | 200 |
   | Still the Storm | slay | slay 8 Dustwhirl Elementals | the desert's Dustwhirl Elementals | every kill | 200 |
   | Ground the Serpents | slay | slay 10 wind serpents | the red canyons' Windfangs and Elder Skycoils | every kill | 200 |
   | Two Heads, No Mercy | slay | slay 8 chimaeras | the red canyons' Cliffwing Chimaeras | every kill | 200 |
-  | Thunder on the Plains | slay | slay 8 thunder lizards | the wild plains' Stormback Thunder Lizards | every kill | 200 |
+  | Thunder on the Plains | slay | slay 8 thunder lizards | the Barrens' Stormback Thunder Lizards | every kill | 200 |
   | The Kodo Herds | slay | slay 8 kodos | the red canyons' Ashback Kodos | every kill | 200 |
   | Two Heads, No Mercy | slay | slay 8 chimaeras | the red canyons' Cliffwing Chimaeras | every kill | 200 |
   | Eyes of Stone | slay | slay 10 basilisks | the red canyons' Crystalback Basilisks | every kill | 200 |
@@ -284,16 +284,16 @@ the band's bottom up to five above it.
   | Cut the Threads | slay | slay 8 crypt fiends | the Plaguelands' Gravespinner Fiends | every kill | 200 |
   | Ground the Blightwings | slay | slay 10 gargoyles | the Plaguelands' Blightwing Gargoyles | every kill | 200 |
   | Hush the Wailing | slay | slay 10 banshees | the Plaguelands' Mournveil banshees | every kill | 200 |
-  | Back into the Deep | slay | slay 10 troggs | the cave's Gravelback troggs | every kill | 200 |
+  | Back into the Deep | slay | slay 10 troggs | the red canyons' Gravelback troggs | every kill | 200 |
   | Lay Them Down | slay | slay 10 Mossrot trolls | the Plaguelands' Mossrot trolls | every kill | 200 |
   | Unstitched | slay | slay 6 abominations | the Plaguelands' Gutstitch abominations | every kill | 200 |
   | The Grimhowl Pack | slay | slay 10 worgen | the haunted woods' Grimhowl worgen | every kill | 200 |
   | Wings over the Treetops | slay | slay 10 hippogryphs | Brightwood's Duskplume Hippogryphs | every kill | 200 |
-  | The Laughing Pack | slay | slay 12 hyenas | the wild plains' Sniggerjaw Hyenas | every kill | 200 |
-  | Thin the Pride | slay | slay 10 lions | the wild plains' Sunhide lions and huntresses | every kill | 200 |
+  | The Laughing Pack | slay | slay 12 hyenas | the Barrens' Sniggerjaw Hyenas | every kill | 200 |
+  | Thin the Pride | slay | slay 10 lions | the Barrens' Sunhide lions and huntresses | every kill | 200 |
   | Tiger Hunt | slay | slay 10 tigers | the jungle's Thornstripe Tigers | every kill | 200 |
-  | Howls in the Hills | slay | slay 10 silvermanes | the wild plains' highland Silvermane Wolves | every kill | 200 |
-  | Clipped Wings | slay | slay 8 gryphons | the wild plains' Wildcrest Gryphons | every kill | 200 |
+  | Howls in the Hills | slay | slay 10 silvermanes | the Highwold's Silvermane Wolves | every kill | 200 |
+  | Clipped Wings | slay | slay 8 gryphons | the Highwold's Wildcrest Gryphons | every kill | 200 |
   | Gorilla Hunt | slay | slay 10 gorillas | the jungle's and Emberfern Crater's Mosscrest gorillas and silverbacks | every kill | 200 |
   | Panther Hunt | slay | slay 10 panthers | the jungle's Duskclaw Panthers | every kill | 200 |
   | Bear Country | slay | slay 8 bears | the snowfields' Highland Grizzlies | every kill | 200 |
@@ -306,18 +306,18 @@ the band's bottom up to five above it.
   | Shell Shock | slay | slay 10 crawlers | the pirate cove's Saltshell Crawlers | every kill | 200 |
   | Turn the Tide | slay | slay 10 naga | the pirate cove's naga | every kill | 200 |
   | Troll Trouble | slay | slay 12 trolls | trolls (Vinefang, Mossjaw or Dustmane) | every kill | 200 |
-  | Raptor Hunt | slay | slay 12 raptors | the red canyons' raptors | every kill | 200 |
+  | Raptor Hunt | slay | slay 12 raptors | the Barrens' raptors | every kill | 200 |
   | Douse the Forges | slay | slay 10 Embervein dwarves | the dragon peaks' dwarves | every kill | 200 |
   | Cinders to Ash | slay | slay 10 fire elementals | the dragon peaks' fire elementals | every kill | 200 |
-  | Bristles and Tusks | slay | slay 12 quillbacks | the red canyons' quillbacks | every kill | 200 |
+  | Bristles and Tusks | slay | slay 12 quillbacks | the Barrens' quillbacks | every kill | 200 |
   | The Blackmane Feud | slay | slay 10 Blackmane | the red canyons' tauren | every kill | 200 |
   | Feed the Pyre | slay | burn 12 corpses | the crypt's ghouls and the Plaguelands' zombies | every kill | 200 |
   | Muddy Waters | slay | slay 12 murlocs | the swamp's murlocs | every kill | 200 |
   | The Deathless Watch | slay | slay 10 Deathless | the haunted woods' deathless | every kill | 200 |
-  | Scrap the Scarecrows | slay | scrap 8 golems | the wild plains' harvest golems | every kill | 200 |
-  | Hooves of War | slay | slay 8 centaurs | the wild plains' centaurs | every kill | 200 |
-  | Breaking the Stone | slay | slay 8 Cragfist Elementals | the cave's Cragfist Elementals | every kill | 200 |
-  | Snuff the Candles | slay | slay 12 kobolds | the cave's kobolds | every kill | 200 |
+  | Scrap the Scarecrows | slay | scrap 8 golems | the Amber Vale's harvest golems | every kill | 200 |
+  | Hooves of War | slay | slay 8 centaurs | the Barrens' centaurs | every kill | 200 |
+  | Breaking the Stone | slay | slay 8 Cragfist Elementals | the red canyons' Cragfist Elementals | every kill | 200 |
+  | Snuff the Candles | slay | slay 12 kobolds | the Amber Vale's kobolds | every kill | 200 |
   | Gnolls in the Wood | slay | slay 12 gnolls | Gloomwood's gnolls | every kill | 200 |
   | Silence the Bonecallers | slay | slay 8 mages | the crypt's skeleton mages | every kill | 200 |
   | Gnawing Hunger | slay | slay 12 ghouls | the crypt's ghouls | every kill | 200 |
@@ -333,9 +333,10 @@ the band's bottom up to five above it.
   | The Hollow Hag | boss | not offered (not rebuilt WoW-style yet); defeat her in her lair | the haunted woods' far quarter | — | 320 |
   | Captain Redbrine | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair (by his hoard) | the pirate cove's far quarter | — | 320 |
   | The Night Warden | boss | defeat her in her lair | Moonwood's far quarter | — | 320 |
+  | The Mossjaw Warlord | boss | defeat him in his lair | the Highwold's far quarter | — | 320 |
   | The Jadefire Lord | boss | defeat him in his lair | the Jadeblight Weald's far quarter | — | 330 |
   | The Storm Matriarch | boss | defeat her in her lair | the red canyons' far quarter | — | 320 |
-  | Old Thunderhoof | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the wild plains' far quarter | — | 320 |
+  | Old Thunderhoof | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the Barrens' far quarter | — | 320 |
   | The Witch Doctor | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the jungle's far chunk | — | 320 |
 
   A collect quest's items float up in quest yellow from the kill with a chime; the bar at the top counts them
@@ -358,6 +359,7 @@ the band's bottom up to five above it.
   | The desert | The Sand Reaver | two thornhulks | quick: short wind-ups and lighter hits, coming often |
   | The snowfields | The Rime Fiend | two yetis | the toughest: a wide, crushing blow |
   | Moonwood | The Night Warden | two Nightwood Sentinels | the sentinels' captain, a sentinel grown huge: a long, sweeping glaive slash (3.2 m, a broad arc) |
+  | Highwold | The Mossjaw Warlord | two Mossjaw Headhunters | the forest trolls' warlord, a headhunter grown huge: a long, heavy spear thrust (3.4 m) that hits hard but turns slowly (a narrow arc): step aside and it misses |
   | The Jadeblight Weald | The Jadefire Lord | two Shadehorn Ravagers | the satyrs' lord, a ravager grown huge: both claws raked through a wide arc (3 m) |
 - **A quest handed in** gives its XP (by its level, as below) and the **reward you picked** of its three, **straight into your
   bag** (two-handed weapons only from level 10, when you can use them). With the bag full it drops at your feet instead, and
@@ -368,8 +370,16 @@ the band's bottom up to five above it.
   tavern's door (a short fade while it comes in). **No cooldown.** Moving, attacking, an ability, tapping an
   enemy stops it ("Interrupted"); each hit you take sets it back 1 s. It takes you off the horse and
   turns auto attack off. A cast bar shows over his head.
-- **The run goes on** until you fall or quit (pause → Leave town; Save and quit only steps out); either way a summary shows the quests completed, time,
+- **The run goes on** until you quit (pause → Leave town; Save and quit only steps out); a summary shows the quests completed, time,
   enemies defeated (and of each type), XP gained and the greens found.
+- **Falling** (2026-12-16, Steve: "run back to their corpse like in WoW") doesn't end it. You lie where you fell and
+  everything that was after you gives up and walks home, healing (a boss too); "You died." and **Release Spirit**. You
+  rise as a **ghost** at the zone's graveyard (by its flight master; in the city, the tavern's door), the world grey and
+  cold, a pale see-through ghost of yourself, running **1.5×** your pace (`GHOST` in `tuning.ts`). Nothing sees you or
+  wakes for you; no abilities, Hearthstone, quests or flights. The waypoint arrow (always, whatever Settings say) and a
+  skull on the maps lead back to your body. Within **14 m** of it, **Resurrect** brings you back where you stand, with
+  **half** your health (rage, Focus, Mana and Energy as they were); the Hunter's pet comes to your side. No timer, no
+  spirit healer, no sickness (nothing may run out with time). Each fall counts towards Deaths.
 - **Greens:** a cleared camp drops one **20%** of the time up to level 10, **15%** after (`LOOT.campChance`) (camps no longer count towards anything else). It flies up out of the camp in an arc, trailing green light
   across the sky, and lands up to 2.5 m away under a tall green beam; walk within **2.6 m** to pick it up.
 - **Shrines:** four per map, one of each kind, on the path (halfway along three of its legs and at the bend of a side
@@ -399,8 +409,8 @@ the band's bottom up to five above it.
   `zoneSeed` in `src/engine/world.ts`): **the town**, kept from run to run (its seed is the character's, `townSeed`,
   changed only by New town), and the zones out in the wild, **laid out afresh every time you fly there** (a new
   seed from the run's random numbers; four tried, for one with enough of the mobs each quest taken for it wants, else the town-seed layout the quests were judged on, which has them):
-  **Gloomwood** (the forest) and a zone for each biome: the wild plains, cave, swamp, crypt, desert, haunted woods,
-  jungle, snowfields, dragon peaks, pirate cove, red canyons, Moonwood, Emberfern Crater and the Jadeblight Weald (a new zone goes on the end of `ZONES`). Each is the same size:
+  **Gloomwood** (the forest) and a zone for each biome: the Amber Vale (the starting zone), cave, swamp, crypt, desert, haunted woods,
+  jungle, snowfields, dragon peaks, pirate cove, red canyons, Moonwood, Emberfern Crater, the Barrens and the Jadeblight Weald (a new zone goes on the end of `ZONES`). Each is the same size:
   **7 × 6 chunks** of 64 m (448 × 384 m). **Only the zone you're in is laid out in the view and drawn**; which zones
   have enough of a quest's mobs is judged from a layout of each from the town's seed (camps only, no scenery).
 - **The flight master**: one in your city, where you start (a gold **wing** over his head, a flag of the town's
@@ -422,21 +432,28 @@ the band's bottom up to five above it.
   | snow | Dun Khaldar | Brewhold |
   | peaks | The Ashen Steppes | Emberwatch |
   | haunted | Duskpine Forest | The Ossuary |
-  | plains | The Sunparched Wilds | Southwind Crossing |
+  | plains | The Amber Vale (the starting zone: Elwynn and Westfall) | Vigil Hill |
+  | barrens | The Sunparched Wilds (the Barrens) | Southwind Crossing |
   | jungle | Thornmaw Jungle | Smuggler's Hook |
   | cove | The Sorrowtide Coast | Moonspray Point |
   | canyons | The Skyspire Canyons | Windcrest Post |
   | moonwood | Mistvale | Elunara |
   | crater | Emberfern Crater | Pathfinder's Refuge |
   | plague | The Blighted Marches | Dawn's Vigil |
+  | hinterlands | The Highwold | Highnest |
   | felwood | The Jadeblight Weald | Thornbough Glade |
 
   Only the city has a name of its own (one of 24, kept from run to run). Landing in a wild zone brings up its
   settlement's name with the zone's under it, and walking out of the gate the zone's name alone (every stretch of the
   forest is the one zone, so walking between them names nothing). The city comes up with "City" under it.
-- **Rolling ground** (`src/ui/terrain.ts`), only for show: the forest rises and falls in gentle hills and hollows (up to
-  about 8 m from top to bottom, new every run), easing down over 12 m to the town and the areas, which stay flat. The
-  rules stay on the flat: walking, reach and range ignore the hills.
+- **Rolling ground** (`src/ui/terrain.ts`), only for show: every wild zone rises and falls in hills and hollows (up to
+  about 8 m from top to bottom, new every flight; Steve, 2026-12-16: "not all one flat surface"), and a zone's second
+  country (the plains' highlands, the canyons' Desolace) stands **4.5 m** up on an upland with slopes a few cells wide.
+  The hills ease down over 12 m to what's built level: the settlement or town, water, lava and the sea, an 8 m band
+  inside the zone's rim, the rope bridges and each landmark's ground (which keep no upland either, bar the landmarks).
+  Where they may rise and the upland's lift are a map, a texel a cell, that the shaders and `heightAt` read alike; the
+  floors are baked from it in 2 m squares, and water and lava sheets are cut in 4 m squares. The rules stay on the
+  flat: walking, reach and range ignore the hills.
 - **Gloomwood is a wild zone like the rest** (Steve, 2026-12-16: "It should just be another zone"): laid out by the same
   code (`biomeZone`, its ground a `Cave` like the others', the woods its solid cells), with its own deck
   (`src/engine/chunks/forest.ts`): the Woodgate (the settlement), the Old Ruins (the boss's lair, in a great glade; the
@@ -599,13 +616,10 @@ the band's bottom up to five above it.
   - The peaks also scatter obsidian spires and basalt columns as scenery, and the cove driftwood, seaweed and crab pots.
   - **Vanilla flavours** (Steve, 2026-12-14): the desert is Silithus (an orange dust haze, golden sand, silithid hive
     spikes and arches in the walls and out on the sand; a hive mound, its arches bowed over it, kept by the Sandhive's silithids, and
-    a Twilight's Hammer camp of dark tents round a violet-glowing obelisk). The wild plains and the red canyons each have
+    a Twilight's Hammer camp of dark tents round a violet-glowing obelisk). The red canyons have
     a **second country** over about two fifths of their ground, in big soft patches (`Cave.alt`, `altCountry` in
-    `world.ts`, its own hash of the seed): the plains' **highlands** (Arathi, the Hinterlands: a darker moorland floor,
-    heather and bracken, dark pines and grey crags for walls, grassy knolls, runs of dry-stone wall and standing stones to
-    walk round, a ruined keep, a ring of standing stones round a rune altar and troll terraces with a great carved head),
-    and the canyons' **Desolace** (grey dust, the rocks and cliffs in a dead grey, bleached trees, bones, the kodo
-    graveyard). A landmark marked `alt` stands in the second country, the zone's others out of it. Gloomwood is Feralas:
+    `world.ts`, its own hash of the seed): the canyons' **Desolace** (grey dust, the rocks and cliffs in a dead grey, bleached trees, bones, the kodo
+    graveyard). A landmark marked `alt` stands in the second country, the zone's others out of it. (The plains' highlands, Arathi and the Hinterlands, became the Highwold, 2026-12-16.) Gloomwood is Feralas:
     now and then deep in the wood an ancient giant tree (about 14 m, its canopy over the rest), and near the paths the
     odd Highborne ruin (a pale pointed arch among broken columns), under a deeper green haze.
 - Mountains ring the world's edge (not the south, behind the camera) and the areas' outer walls, leaving gaps where
@@ -637,6 +651,11 @@ the band's bottom up to five above it.
   camp cleared) is for clearing a whole area. Lone wanderers get no tents or campfire.
 
 ## The biomes' zones: the cave, the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild plains, the jungle, the pirate cove, the red canyons, Moonwood and the Plaguelands
+- **The cave is no longer a zone** (Steve, 2026-12-16: a whole zone of cave with a settlement inside was odd). Its
+  kobold diggers and rockcallers (with the Mine Head and Kobold Camp landmarks) and Shadeweb Widows (with the Widows'
+  Nest) moved to **Brightwood** (the kobolds until the starting zone takes them, as Elwynn's); its Gravelback troggs and Cragfist Elementals
+  (with the Crystal Field) to the **red canyons**, as the Badlands'; its bats to the **haunted woods**. Like the crypt
+  it keeps its place in SEED_ORDER (and its layout code) so every other zone's seed stays put; it's never flown to.
 - **Only mobs rebuilt WoW-style are laid in camps** (Steve, 2026-12-14, "remove mobs we haven't wowified"; the mob list's
   rows marked done). Out of every camp for now, though their stats, models and quests stay in the code for when they're
   rebuilt: the cave's rats, mushnubs and spiked oozes; the swamp's frogs, wasps, snakes, bog oozes and mirefins (the
@@ -699,10 +718,23 @@ the band's bottom up to five above it.
   witch's hut, and since the crypt was folded in, **the graveyard** (the mausoleum inside an iron railing, its gate
   toward its camp with a green lamp either side, rows of headstones over their mounds, dark yews at its corners), the
   bone pit and the ritual circle.
-- **The wild plains** (open ground): bright grass under a high sun, ringed by oaks, birches and boulders, with the odd
-  tree or boulder to walk round, bushes, flowers and grass. Wild animals, each in its own herd or pack: flocks of
-  tallgrass striders (plainstriders; three at first, up to five further out; they leave you be till one is hit), bulls and sounders of ridgeback boars (three at first, up to five further out); prides of Sunhide lions (two huntresses at first, a maned lion leading three or four further out; 2026-12-14); packs of Sniggerjaw Hyenas (three at first, four or five further out; 2026-12-15) (its stags and foxes are Moonwood's now, its wolves the red canyons'); war bands of centaurs (two at first, up
-  to four further out, a windseer or two and an ironhoof or two among the later ones); rogue harvest golems (2026-12-14, as Classic Westfall's): Haybound Threshers in twos and threes, a Scarewatch or two among the later ones; Wildcrest Gryphons (2026-12-14) in pairs and threes, as the Hinterlands' Razorbeaks, the ring of standing stones in the highlands theirs. Silvermane Wolves (2026-12-15, the Hinterlands' wolves, parked here until that zone ships) in packs of three to six, only up in the highlands (boars, striders and lion prides keep to the lowland: half their highland camps become silvermane packs, the rest the highlands' other mobs). Stormback Thunder Lizards (2026-12-14, as the thunder lizards of the Barrens and Durotar's Thunder Ridge) in twos, then threes further out. Highland Owlbeasts (2026-12-15, the Hinterlands' red-and-black owlbeasts) only up in the highlands: no lowland camp is theirs, and about a third of the highland camps are (one, then twos and threes). The grassy one of the two (the red canyons the rugged one): its quillbacks moved there. No lights at its ways in: open country.
+- **The Amber Vale** (code name `plains`, the starting zone, Elwynn Forest and Westfall; Steve, 2026-12-15: the wild
+  plains split in two): bright grass under a high sun, copses of oaks and birches, boulders, flowers and grass. Sounders
+  of ridgeback boars and timber wolf packs in the meadows; Redmask outlaw gangs (cutthroats, firebrands among the later
+  ones) at their **lumber mill** (both moved here from Gloomwood); gnoll packs (scavengers, then spirithowlers and maulers;
+  shared with Gloomwood); kobold diggers by **the mine head** and at their **kobold camp** (rockcallers among the later ones; the cave's, by way of Brightwood);
+  rogue harvest golems (Haybound Threshers, a Scarewatch or two among the later ones) only in the farmland round **the
+  farmstead**. (Its highlands went to the Highwold, 2026-12-16.) A new character's first quests are here. Its boss is a stand-in (`BOSSES.plains`, no boss
+  quest) until one is built. No lights at its ways in: open country.
+- **The Barrens** (code name `barrens`, The Sunparched Wilds; Steve, 2026-12-15: the savanna half of the old wild
+  plains): flat yellow-tan savanna under a high hot sun and a pale golden haze, flat-topped acacias in stands, thorn
+  scrub, tan boulders and bluffs (`bn_rock_*`), tall straw-gold grass. Centaur war bands (two at first, up to four
+  further out, windseers and ironhoofs among the later ones) round **the oasis** (moved from the desert) and their camp;
+  Sunhide lion prides; Stormback Thunder Lizards in twos and threes; flocks of tallgrass striders; Ashback Kodo herds
+  (shared with the red canyons); quillback war bands at **the bramble den** and raptor packs at **the raptor nest** (both
+  moved from the red canyons); Sniggerjaw Hyena packs (three, then four or five). Landmarks: the oasis, centaur camp,
+  great bones, waterhole, wrecked caravan, barrow, bramble den and raptor nest. Its boss is Old Thunderhoof (not offered
+  till rebuilt).
 - **The pirate cove** (open ground; Quaternius's Pirate Kit): pale sand under a bright tropical sun and a pale sea haze.
   **The sea** runs all along its north edge (a wavy shore 5–9 cells deep, the open sea drawn on to the horizon beyond)
   and reaches in as inlets and lagoons (about 50, 8–19 cells each, none within 18 m of the flight point; whatever they'd
@@ -725,8 +757,8 @@ the band's bottom up to five above it.
   the south (no rock within 20 m of it; a canyon is two cells wide at least, and whatever the rock would cut off is rock
   too; rock heaped behind each face so a mesa reads as a mass). Walled by the same rock (low on the side facing the
   camera, middling at the sides, tall crags to the north) and red mountains beyond. Little grows: the odd thorny dead
-  tree or lone flat-topped acacia, dry tufts, pebbles and bleached bones. Raptor packs, **canyon wolf** packs (light brown, as the Barrens' prairie wolves; Steve, 2026-12-14), quillback war bands (tuskers in
-  threes to sixes, earthcallers among the later ones; moved here from the wild plains), **Ashback Kodo** herds of two to four (2026-12-14, as the kodos of the Barrens and Desolace; they leave you be until one is hit, and keep the kodo graveyard), **Crystalback Basilisks** in twos to fours (2026-12-14, as the basilisks of the Badlands, Blasted Lands and Desolace), **Cliffwing Chimaeras** on the wing (2026-12-14, one at first, then twos and threes, as Stonetalon's), **Rimrock Giants** (2026-12-14, mountain giants as Classic's (grey stone, yellow-green moss): elites, always alone and passive), **Cliffwing Chimaeras** on the wing (2026-12-14, one at first, then twos and threes, as Stonetalon's), **wind serpents** in twos and threes (2026-12-14: Windfang Serpents, an Elder Skycoil breathing lightning among the later ones, as the cloud serpents of Thousand Needles and Stonetalon) and **harpy flocks** (raiders
+  tree or lone flat-topped acacia, dry tufts, pebbles and bleached bones. **Canyon wolf** packs (light brown, as the Barrens' prairie wolves; Steve, 2026-12-14) (its raptor packs and quillback war bands went
+  to the Barrens, 2026-12-15), **Ashback Kodo** herds of two to four (2026-12-14, as the kodos of the Barrens and Desolace; they leave you be until one is hit, and keep the kodo graveyard), **Crystalback Basilisks** in twos to fours (2026-12-14, as the basilisks of the Badlands, Blasted Lands and Desolace), **Cliffwing Chimaeras** on the wing (2026-12-14, one at first, then twos and threes, as Stonetalon's), **Rimrock Giants** (2026-12-14, mountain giants as Classic's (grey stone, yellow-green moss): elites, always alone and passive), **Cliffwing Chimaeras** on the wing (2026-12-14, one at first, then twos and threes, as Stonetalon's), **wind serpents** in twos and threes (2026-12-14: Windfang Serpents, an Elder Skycoil breathing lightning among the later ones, as the cloud serpents of Thousand Needles and Stonetalon) and **harpy flocks** (raiders
   with a stormcaller or two among them, more and bigger further in). Its boss is **the Storm Matriarch**, the harpies'
   queen (for now the stormcaller drawn 3.9 m tall), hurling lightning, two harpy raiders rising with her. Its music is
   the desert's for now.
@@ -760,6 +792,18 @@ the band's bottom up to five above it.
   **Rotroot Flayers** (Felwood's corrupted bog beasts), each kind in its own chunk as everywhere. Its boss is **the
   Jadefire Lord**, the satyrs' lord (a Shadehorn Ravager drawn 3.8 m tall), raking both claws through a wide arc, two
   satyrs rising with him. Its music and ambience are the haunted woods' for now.
+- **The Highwold** (`hinterlands`; Steve, 2026-12-16: a zone of its own after Classic's Hinterlands, with a touch of
+  Arathi; its settlement Highnest, after Aerie Peak): sunny open highlands under a cool blue-green haze, a fresh green
+  floor, heather, bracken, harebells and daisies. Its chunk deck (`chunks/hinterlands.ts`, from `scripts/chunk-decks.py`):
+  crags of grey rock packed with dark pines, pinewoods, open fells and moor, broken ridges, a gorge with a rope bridge,
+  and its five landmarks: **the Aerie** (the gryphons' timber decks and nests built into the foot of a great pine-clad crag,
+  a green and gold banner over them; the crag round it, `Cave.peak`, is drawn as high cliffs and grey pinnacles),
+  the **Highland Keep**, the **Stone Circle** and the **Troll Terraces** (moved here from the plains' highlands, which
+  went with them) and **the Troll Village** (thatched forest troll huts round a bonfire, skull posts at its way in). Its
+  mobs, each area one kind: **Mossjaw forest trolls** (headhunters, axe throwers, and from the second tier on **Mossjaw
+  Witch Doctors**, the jungle's witch doctor in the forest tribe's colours), **Wildcrest Gryphons**, **Highland
+  Owlbeasts** and **Silvermane Wolves** (all three moved here from the plains' highlands). Its boss is **the Mossjaw
+  Warlord** (a forest troll headhunter drawn 3.8 m tall), two headhunters rising with him. Its music is the plains' for now.
 - **The jungle** (open ground among dense thickets of palms, willows and bamboo): a mossy floor in a steamy green shade, walled by palms, bamboo,
   willows and bushes, with flowers, ferns, mushrooms, vines, skull totems and pots, and torches. Tribesmen's war
   parties, Vinefang troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses; and **dinosaurs** (Quaternius's animated dinosaurs): herds of
@@ -1666,7 +1710,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Windfang Serpent | 120 | 10 | 0.8 s | 3 | The red canyons' wind serpents, in twos and threes: always on the wing, a long green serpent hanging upright under big wings of scale-feathers paling to gold, a pale ridged belly, a crown of spiky plumes; it rears back and strikes in with a bite (1.7 m). Hitting it interrupts it |
 | Elder Skycoil | 250 | 18 | 1.1 s | 6 | The wind serpent drawn half as big again in lilac and white, among the serpents from the second tier on: keeps about 9 m away and breathes lightning. Can't be interrupted |
 | Cliffwing Chimaera | 320 | 18 | 1 s | 6 | The red canyons' chimaeras, one at first, then twos and threes: two-headed beasts always on the wing, as Stonetalon's, a black mane over the shoulders, long ridged horns, orange hide, cream fur and broad gold wings ragged at the edge; they rear back, then lunge, both heads snapping (2.4 m). Can't be interrupted |
-| Stormback Thunder Lizard | 300 | 16 | 0.95 s | 5 | The wild plains' thunder lizards, in twos and threes: a heavy rhino of a lizard covered in big domed blue scales, with a double row of jade crystal plates down the back, a great horn on the nose, tusks and a spiked tail; lowers its head and butts (a 2.4 m reach), and from further off (up to 11 m) throws lightning from its horn as it comes on, never backing away. Hard to knock back. Can't be interrupted |
+| Stormback Thunder Lizard | 300 | 16 | 0.95 s | 5 | The Barrens' thunder lizards, in twos and threes: a heavy rhino of a lizard covered in big domed blue scales, with a double row of jade crystal plates down the back, a great horn on the nose, tusks and a spiked tail; lowers its head and butts (a 2.4 m reach), and from further off (up to 11 m) throws lightning from its horn as it comes on, never backing away. Hard to knock back. Can't be interrupted |
 | Ashback Kodo | 360 | 18 | 1.05 s | 6 | The red canyons' kodos, in herds of two to four: huge and slow, a hump over the shoulders, a long low head with a great nose horn, two horns sweeping forward and the mouth hanging open; they leave you be until one of the herd is hit, then lower the head and swing the horns (a 2.6 m reach). Hard to knock back. Can't be interrupted |
 | Cliffwing Chimaera | 320 | 18 | 1 s | 6 | The red canyons' chimaeras, one at first, then twos and threes: two-headed beasts always on the wing, as Stonetalon's, a black mane over the shoulders, long ridged horns, orange hide, cream fur and broad gold wings ragged at the edge; they rear back, then lunge, both heads snapping (2.4 m). Can't be interrupted |
 | Crystalback Basilisk | 260 | 16 | 1 s | 4 | The red canyons' basilisks, in twos to fours: a low six-legged lizard under a high dark shell spotted gold, teal crystals growing from it; rears back and snaps its jaws shut in a lunge (a 1.9 m reach). Slow. Can't be interrupted |
@@ -1681,7 +1725,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Sandhive Ambusher | 320 | 19 | 1.05 s | 6 | The silithids' ambusher, leading the bigger swarms from the second tier on: high on long legs of broad serrated crimson chitin plates, wing covers standing in a tall spiked triangle, striped black, two serrated scythes held up like a mantis's; a slow, wide double cut (2.1 m). Can't be interrupted |
 | Sandhive Stinger | 85 | 8 | 0.7 s | 2 | The silithids' wasp, hovering over the swarms: upright, facing you, its head on top, four spotted orange wings raised in a V, green flared shoulder plates over long black bladed arms spread wide, a dark banded abdomen hanging straight down to a needle sting; quick, darts in and stings. Hitting it interrupts it |
 | Sandsting Scorpid | 230 | 15 | 0.95 s | 4 | The desert's scorpids, in twos to fours: lilac shell with dark spots, huge pincers, the sting whipping over its head (a 1.6 m reach). Can't be interrupted |
-| Shadeweb Widow | 200 | 14 | 1 s | 4 | The cave's spider: glossy blue-black, red marks on its back; a slow venomous lunge. Can't be interrupted |
+| Shadeweb Widow | 200 | 14 | 1 s | 4 | Brightwood's spider (the cave's until 2026-12-16): glossy blue-black, red marks on its back; a slow venomous lunge. Can't be interrupted |
 | Thornleg Lurker | 260 | 16 | 0.95 s | 5 | Moonwood's spider, in nests: banded lime and cream, its thick legs bristling with short spines; about the widow's size, a heavy lunge (1.6 m). Can't be interrupted |
 | Bog Frog | 70 | 6 | 0.7 s | 1 | The swamp's: hops in, a tongue-lash. Hitting it interrupts it |
 | Marsh Wasp | 50 | 5 | 0.55 s | 2 | The swamp's: very fast and fragile, a sting. Hitting it interrupts it |
@@ -1703,13 +1747,13 @@ items and levels counted before achievements came in count towards them. Defined
 | Ogre Bruiser | 720 | 34 | 1.45 s | 10 | The forest's heaviest, worth two goblin bruisers: very slow, a huge, wide swing of an iron-bound maul; barely moved by knockback. Can't be interrupted |
 | Ogre Twinmage | 420 | 22 | 1.2 s | 8 | The ogres' two-headed magi, with the ogres in the last tier and at the tower: slow, keep about 10 m back and hurl fireballs. Hitting it interrupts it |
 | Amberwing Pterrordax | 130 | 10 | 0.8 s | 3 | The jungle's pterrordaxes, in twos to fours: always on the wing, hovering on great tan membrane wings, burnt-orange skin over a cream belly, a tall swept-back crest and a long toothy beak gaping; it rears back with its wings high, then lunges in and snaps (1.8 m). Hitting it interrupts it |
-| Gloomfang Bat | 80 | 7 | 0.7 s | 2 | The cave's bats, in flocks: always on the wing, hovering on huge wine-brown membrane wings, russet fur and a dark mane, tall ears, a pug snout and a gaping mouth of fangs; it rears back with its wings high, then lunges in and bites (1.5 m). Hitting it interrupts it |
+| Gloomfang Bat | 80 | 7 | 0.7 s | 2 | The haunted woods' bats (the cave's until 2026-12-16), in flocks: always on the wing, hovering on huge wine-brown membrane wings, russet fur and a dark mane, tall ears, a pug snout and a gaping mouth of fangs; it rears back with its wings high, then lunges in and bites (1.5 m). Hitting it interrupts it |
 | Pallid Nightwing | 240 | 15 | 0.9 s | 5 | The bat drawn bigger in ash grey with pale pink wings, from the third tier on, among the bat flocks and in pairs: a heavier bite (1.9 m). Can't be interrupted |
 | Skeleton Rattler | 120 | 9 | 0.95 s | 2 | The crypt's bare skeletons, a rusty sword in hand. Rise from the ground. Hitting it interrupts its swing |
 | Skeleton Warrior | 390 | 24 | 1.3 s | 5 | The crypt's heavy: a bigger skeleton in a horned helm, spiked pauldrons and a navy tabard, a leaping falchion chop. Can't be interrupted: block, parry or charge it |
 | Snowling | 60 | 5 | 0.65 s | 1 | The snowfields': a little yeti, in swarms, a bite. Hitting it interrupts it |
 | Canyon Wolf | 80 | 6 | 0.7 s | 2 | The red canyons': the timber wolf in light brown, very fast, in packs, a little tougher than the forest's. Hitting it interrupts it |
-| Silvermane Wolf | 90 | 7 | 0.7 s | 2 | The wild plains' highlands' (the Hinterlands' wolves, until that zone ships): the timber wolf in silver-white, very fast, in packs, a touch tougher than the canyons'. Hitting it interrupts it |
+| Silvermane Wolf | 90 | 7 | 0.7 s | 2 | The Highwold's (the Hinterlands' wolves): the timber wolf in silver-white, very fast, in packs, a touch tougher than the canyons'. Hitting it interrupts it |
 | Frost Raider | 110 | 9 | 0.85 s | 2 | The snowfields': axe-men in war parties. Hitting it interrupts it |
 | Shadowmaw Worg | 200 | 13 | 0.75 s | 4 | The haunted woods' worgs, in packs of two to four: a wolf grown huge, a great black mane, long legs, jaws agape, pale glowing eyes; quick, a lunging bite. Hitting it interrupts it |
 | Runescar Plaguehound | 170 | 12 | 0.7 s | 4 | The Plaguelands' plague dogs (its darkhounds), in packs of two to four: a lean, deep-chested slate-grey hound on long legs, a long snout bared in a grin of teeth, tall swept-back ears, a ragged bone-white mane, glowing green rune circles on its shoulders and haunches, its paws wrapped in green plague fire; a snapping bite. Hitting it interrupts it |
@@ -1728,11 +1772,11 @@ items and levels counted before achievements came in count towards them. Defined
 | Blightwing Gargoyle | 210 | 14 | 0.85 s | 4 | The Plaguelands' gargoyles (the Scourge's, of the Plaguelands, Stratholme and Naxxramas), in roosts of two to four: gaunt, hunched, long-armed fiends of cracked blue-grey stone, great dusky bat's wings held high, a bat's pug-nosed face with an underbite of fangs, big pointed ears, plague-green eyes, a shaggy white mane, a whip of a tail with a spade; quick on the ground, a two-claw rake |
 | Mournveil Banshee | 150 | 13 | 0.75 s | 4 | The Plaguelands' banshees: the pale blue-white ghost of an elven woman, a great upswept mane of icy hair, long ears, a white gown flaring to the ground in tatters and fading to a cold glow (she floats; no legs), long bell sleeves, clawed hands; in choirs of two to four; a two-claw rake. Hitting it interrupts it |
 | Duskplume Hippogryph | 230 | 15 | 0.9 s | 5 | Moonwood's hippogryphs, in flocks of two to four: a great raptor's head with a hooked beak, a swept crest and antlers, sapphire plumage on the neck and breast, green wings held high, taloned forelegs and a stag's tan hindquarters; a stabbing peck (2.1 m). Hitting it interrupts it |
-| Sniggerjaw Hyena | 130 | 9 | 0.65 s | 3 | The wild plains' pack hunters, in packs of three to five: lanky and sloping, tawny with dark spots, a stiff dark crest down the neck, a black muzzle snarling with white teeth, dark stockings; weak alone, quick, a snapping bite. Hitting it interrupts it |
-| Sunhide Lion | 210 | 14 | 0.8 s | 4 | The wild plains' maned lions, leading the later prides: a golden cat with a great shaggy dark-brown mane of pointed locks running down the spine, a tufted tail, long sabre fangs and hooked claws; a pouncing bite. Hitting it interrupts it |
-| Sunhide Huntress | 160 | 11 | 0.7 s | 3 | The wild plains' lionesses, in prides of two to four: lean, tawny gold with a browner back and cream belly, sabre-fanged; quick, a pouncing bite. Hitting it interrupts it |
+| Sniggerjaw Hyena | 130 | 9 | 0.65 s | 3 | The Barrens' pack hunters, in packs of three to five: lanky and sloping, tawny with dark spots, a stiff dark crest down the neck, a black muzzle snarling with white teeth, dark stockings; weak alone, quick, a snapping bite. Hitting it interrupts it |
+| Sunhide Lion | 210 | 14 | 0.8 s | 4 | The Barrens' maned lions, leading the later prides: a golden cat with a great shaggy dark-brown mane of pointed locks running down the spine, a tufted tail, long sabre fangs and hooked claws; a pouncing bite. Hitting it interrupts it |
+| Sunhide Huntress | 160 | 11 | 0.7 s | 3 | The Barrens' lionesses, in prides of two to four: lean, tawny gold with a browner back and cream belly, sabre-fanged; quick, a pouncing bite. Hitting it interrupts it |
 | Thornstripe Tiger | 190 | 13 | 0.75 s | 4 | The jungle's tigers, in pairs and threes: a lean orange cat striped black, white-bellied, prowling low with long sabre fangs and hooked claws; a pouncing bite. Hitting it interrupts it |
-| Wildcrest Gryphon | 280 | 17 | 0.95 s | 5 | The wild plains' gryphons, in pairs and threes (by the highlands' standing stones): eagle before, lion behind, a white shaggy head and great golden beak, brown wings held high in a V; it rears up, wings thrown high, and lunges with beak and talons (a 2 m reach). Can't be interrupted |
+| Wildcrest Gryphon | 280 | 17 | 0.95 s | 5 | The Highwold's gryphons, round the crags (by the Aerie and the standing stones): eagle before, lion behind, a white shaggy head and great golden beak, brown wings held high in a V; it rears up, wings thrown high, and lunges with beak and talons (a 2 m reach). Can't be interrupted |
 | Duskclaw Panther | 150 | 10 | 0.7 s | 3 | The jungle's panthers, in pairs and threes (more further in): a sabre-fanged black cat with a blue sheen, prowling low, quick to close; a pouncing bite and swipe. Hitting it interrupts it |
 | Mosscrest Gorilla | 240 | 15 | 0.85 s | 4 | The jungle's gorillas, in troops of two or three: a blue-black ape with a colossal hump of shoulders, the small head sunk low before it under a tall crest of fur, a bare grey face of heavy brow, broad flat nose and an underbite of two great tusks; huge long arms shaggy at the forearms, pale knuckled hands; a big swinging punch. Hitting it interrupts it |
 | Mosscrest Silverback | 400 | 24 | 1.2 s | 6 | The gorillas' elders, leading the later troops: bigger, charcoal with a silver saddle over the hump and back, a white crest, beard and sideburns; brings both fists down in a slow crushing smash and finishes it whatever you do (poise) |
@@ -1750,7 +1794,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Nightwood Sentinel | 150 | 12 | 0.85 s | 4 | Moonwood's night elves, in patrols and war bands: quick, silver-plated, a crescent glaive swept down across (1.8 m). Hitting it interrupts it |
 | Nightwood Druid | 110 | 14 | 1 s | 4 | The night elves' casters, in brown hooded robes with long green hair and a leafy staff, with the sentinels: keep about 9 m back and call down bolts of lightning. Hitting it interrupts it |
 | Moonkin Thrasher | 240 | 15 | 0.95 s | 5 | Moonwood's moonkin, in roosts: great pear-shaped owlbeasts on short legs, brown with a cream belly of scaled feathers, an owl's face, a hooked yellow beak and tall antlers; wings hung with long white-tipped feathers, raking with the talons of both hands (2.9 m to the antler tips). Hitting it interrupts it |
-| Highland Owlbeast | 360 | 20 | 1.05 s | 7 | The wild plains' owlbeasts, up in the highlands only (one, then twos and threes): the moonkin's body drawn bigger (3.4 m to the antler tips) in the Hinterlands' red and black, as Classic's Primitive and Vicious Owlbeasts: a blue-black mantle, face and antlers, flame-red arms and legs, a gold-to-orange belly, bone-white charms. A heavier, slower two-talon rake; hits barely shift it. Hitting it interrupts it |
+| Highland Owlbeast | 360 | 20 | 1.05 s | 7 | The Highwold's owlbeasts: the moonkin's body drawn bigger (3.4 m to the antler tips) in the Hinterlands' red and black, as Classic's Primitive and Vicious Owlbeasts: a blue-black mantle, face and antlers, flame-red arms and legs, a gold-to-orange belly, bone-white charms. A heavier, slower two-talon rake; hits barely shift it. Hitting it interrupts it |
 | Moonkin Starcaller | 150 | 15 | 1.05 s | 4 | The moonkin's oracles, blue and pale cyan with teal antlers and glowing charms, a moon orb in each hand, in the later roosts: keep about 9 m away and call down moonfire. Hitting it interrupts it |
 | Shadehorn Ravager | 150 | 12 | 0.8 s | 4 | The Jadeblight Weald's Shadehorn satyrs, in covens: crimson goat-legged demons with tall ridged horns, long ears, a goatee and big clawed hands, raking with both claws (2.3 m to the horn tips). Hitting it interrupts it |
 | Cackling Imp | 80 | 11 | 0.85 s | 3 | Small pale-grey demons with long ridged horns swept back, broad ears and a grin of little teeth, their legs wreathed in yellow fire and a flame in one hand; in the Jadeblight Weald's later covens, by the satyrs' fel circle (a hellcaller with them, or a pack on their own): keep about 9 m away and throw firebolts. Hitting it interrupts it |
@@ -1794,23 +1838,24 @@ items and levels counted before achievements came in count towards them. Defined
 | Blightsworn Necromancer | 120 | 15 | 1.05 s | 4 | A living cultist of the plague (after Classic's Cult of the Damned), among the Plaguelands' skeletons and zombies: a black robe to the ground, a tall pointed hat, spiked pauldrons, a staff with a glowing green crystal. He stands among the dead he raised (they lie in the ground, he doesn't), keeps about 9 m back and throws shadow bolts. Hitting it interrupts it |
 | Deathless Plaguebrewer | 115 | 15 | 1 s | 3 | The deathless's casters, in the later bands: a long dark-green hooded robe, glowing vials at the belt; keep about 9 m away and throw flasks of green plague. Hitting it interrupts it |
 | Deathless Deathstalker | 125 | 11 | 0.75 s | 3 | The deathless's rogues, from the first bands on: a peaked dark-plum hood, studded leathers, a dagger in each hand; quick, a quick stab. Hitting it interrupts it |
-| Wild Bull | 380 | 22 | 1.2 s | 5 | The wild plains' heavy: fast, a heavy charge. Can't be interrupted |
-| Centaur Warhoof | 240 | 16 | 1 s | 5 | The wild plains': a man's torso on a horse's body, in war bands; rears up as the axe goes back and stamps down as it lands (2.1 m, a wide arc). Quick. Can't be interrupted |
+| Wild Bull | 380 | 22 | 1.2 s | 5 | The Amber Vale's heavy: fast, a heavy charge. Can't be interrupted |
+| Centaur Warhoof | 240 | 16 | 1 s | 5 | The Barrens': a man's torso on a horse's body, in war bands; rears up as the axe goes back and stamps down as it lands (2.1 m, a wide arc). Quick. Can't be interrupted |
 | Centaur Windseer | 150 | 15 | 1 s | 4 | The centaurs' casters, in the later war bands: pale, blonde, a tall blue plume and a golden staff with a storm orb; keep about 9 m away and hurl bolts of lightning. Hitting it interrupts it |
 | Centaur Ironhoof | 340 | 24 | 1.2 s | 7 | The centaurs' brutes, in the later war bands: a red leather cap with a spike, red plate on the torso, the horse's chest and every leg, and a great two-handed warhammer; rears as it goes up and slams it down (2.3 m, a wide arc). Slow. Can't be interrupted |
-| Haybound Thresher | 220 | 15 | 0.95 s | 4 | The wild plains' rogue harvest golems, in twos and threes: a stout iron farm machine dressed as a scarecrow (patched olive burlap shirt, green trousers, a stiff mustard yoke, a floppy hat, glowing red eyes) with three long scythe claws on each hand; a slow, wide two-claw slash |
+| Haybound Thresher | 220 | 15 | 0.95 s | 4 | The Amber Vale's rogue harvest golems, in twos and threes: a stout iron farm machine dressed as a scarecrow (patched olive burlap shirt, green trousers, a stiff mustard yoke, a floppy hat, glowing red eyes) with three long scythe claws on each hand; a slow, wide two-claw slash |
 | Haybound Scarewatch | 320 | 20 | 1.05 s | 6 | The bigger, tougher harvest golem, among the later threshers: the same machine in a brick-red shirt and plum trousers; a heavier slash, and it doesn't flinch |
-| Ridgeback Boar | 125 | 10 | 0.85 s | 2 | The wild plains': low, heavy-fronted boars with a tall black crest and a great pair of tusks, in sounders of three to five; a dip of the head and a hooking toss of the tusks. Hitting it interrupts it |
+| Ridgeback Boar | 125 | 10 | 0.85 s | 2 | The Amber Vale's: low, heavy-fronted boars with a tall black crest and a great pair of tusks, in sounders of three to five; a dip of the head and a hooking toss of the tusks. Hitting it interrupts it |
 | Charnel Grub | 150 | 11 | 0.95 s | 3 | The Plaguelands' carrion grubs, in broods of three and four: a fat golden maggot about 1.4 m long and knee-high, eleven ridged segments, a blunt eyeless head with a round pink sucker of a mouth ringed with teeth and two hooked mandibles; slow, rears up and lunges with a bite. The Plaguelands' grubs, here till that zone ships. Hitting it interrupts it |
 | Charnel Devourer | 260 | 17 | 1 s | 5 | The bigger, tougher grub among the later broods: the same maggot half as big again, in amber and blood-brown. Hitting it interrupts it |
 | Blightback Swine | 140 | 10 | 0.85 s | 2 | The Plaguelands' plagued boars, in sounders of three to five: the boar corpse-grey, dark hollows round its eyes, its ribs bare through rotted hide, a few sores; a dip of the head and a hooking toss of the tusks. Hitting it interrupts it |
-| Tallgrass Strider | 115 | 9 | 0.85 s | 2 | The wild plains' plainstriders: big flightless birds, an egg of a body on long banded legs, a long red-and-blue neck, a tall blue casque and a hooked beak, in flocks of two to five; leave you be till one of their flock is hit, then rear the neck back and stab down with the beak (1.6 m). Hitting it interrupts it |
+| Tallgrass Strider | 115 | 9 | 0.85 s | 2 | The Barrens' plainstriders: big flightless birds, an egg of a body on long banded legs, a long red-and-blue neck, a tall blue casque and a hooked beak, in flocks of two to five; leave you be till one of their flock is hit, then rear the neck back and stab down with the beak (1.6 m). Hitting it interrupts it |
 | Armabee | 90 | 7 | 0.7 s | 2 | The jungle's: armoured bees, quick, in swarms. Hitting it interrupts it |
 | Vinefang Headhunter | 140 | 12 | 0.9 s | 3 | The jungle's trolls: lanky, hunched and tusked, sky-blue with a red crest, in war bands of three to six; a long spear that reaches 2.2 m. Hitting it interrupts it |
 | Vinefang Axe Thrower | 110 | 12 | 0.9 s | 3 | In the Vinefang war bands: keeps about 8 m away and hurls spinning axes. Hitting it interrupts it |
 | Vinefang Witch Doctor | 110 | 15 | 1.05 s | 3 | In the later Vinefang war bands: a carved mask and a grass skirt; keeps about 9 m away and casts bolts of green hex from a staff with a shrunken head. Hitting it interrupts it |
-| Mossjaw Headhunter | 150 | 13 | 0.9 s | 3 | Gloomwood's trolls (green, an orange crest), from the second tier on: the Vinefang headhunter, a little tougher. Hitting it interrupts it |
+| Mossjaw Headhunter | 150 | 13 | 0.9 s | 3 | The Highwold's forest trolls (green, an orange crest): the Vinefang headhunter, a little tougher. Hitting it interrupts it |
 | Mossjaw Axe Thrower | 120 | 13 | 0.9 s | 3 | With the Mossjaw headhunters: hurls spinning axes from about 8 m. Hitting it interrupts it |
+| Mossjaw Witch Doctor | 120 | 15 | 1.05 s | 3 | The Highwold's, from the second tier on: the Vinefang witch doctor in the forest tribe's colours, casting hexes from about 9 m. Hitting it interrupts it |
 | Dustmane Headhunter | 150 | 13 | 0.85 s | 3 | The desert's trolls (sand-pale, a blue-black crest), from the second tier on: quicker spears. Hitting it interrupts it |
 | Dustmane Hexer | 120 | 16 | 1.05 s | 3 | With the Dustmane headhunters: casts bolts of green hex from about 9 m. Hitting it interrupts it |
 | Jungle Tribesman | 130 | 10 | 0.85 s | 2 | The jungle's: spearmen in war parties. Hitting it interrupts it |
@@ -1844,11 +1889,12 @@ items and levels counted before achievements came in count towards them. Defined
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |
 | The Night Warden | 1250 | 27 | 1.05 s | 60 | Moonwood's boss: the sentinels' captain, a sentinel drawn 3.8 m tall, a long sweeping glaive slash (3.2 m); two sentinels rise with her. Can't be interrupted |
 | The Tyrant King | 1450 | 34 | 1.45 s | 60 | Emberfern Crater's boss: the oldest devilsaur in the crater, a Tyrant Devilsaur drawn 6.2 m tall, a slow sweeping bite (4 m); two velociraptors rise with him. Can't be interrupted |
+| The Mossjaw Warlord | 1300 | 30 | 1.15 s | 60 | The Highwold's boss: the forest trolls' warlord, a headhunter drawn 3.8 m tall, a long, heavy spear thrust (3.4 m) in a narrow arc: step aside and it misses; two headhunters rise with him. Can't be interrupted |
 | The Jadefire Lord | 1300 | 28 | 1 s | 62 | The Jadeblight Weald's boss: the satyrs' lord, a Shadehorn Ravager drawn 3.8 m tall, both claws raked through a wide arc (3 m); two satyrs rise with him. Can't be interrupted |
 | The Storm Matriarch | 1150 | 24 | 1 s | 60 | The red canyons' boss: the harpies' queen, keeping her distance and hurling lightning; two harpy raiders rise with her. Can't be interrupted |
 | The Ember Wyrm | 1550 | 36 | 1.6 s | 60 | The dragon peaks' boss: the hardest hitter, a huge, wide bite. Can't be interrupted |
 | The Hollow Hag | 1050 | 20 | 0.9 s | 60 | The haunted woods' boss: keeps about 8 m away and throws fire quickly. Can't be interrupted |
-| Old Thunderhoof | 1350 | 30 | 1.2 s | 60 | The wild plains' boss: a great bull that charges in from far off, often. Can't be interrupted |
+| Old Thunderhoof | 1350 | 30 | 1.2 s | 60 | The Barrens' boss: a great bull that charges in from far off, often. Can't be interrupted |
 | The Witch Doctor | 1250 | 26 | 1.1 s | 60 | The jungle's boss: quick for his size, a wide sweep. Can't be interrupted |
 | Chieftain | 1300 | 30 | 1.4 s | 60 | The forest's boss: waits in the ruins for his quest. Can't be interrupted |
 | The Hollow King | 1400 | 32 | 1.6 s | 60 | The cave's boss: a huge, wide slam. Can't be interrupted |

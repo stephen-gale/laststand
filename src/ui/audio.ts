@@ -47,14 +47,14 @@ const SAMPLES: Record<string, string[]> = {
   step_mud: n('step_mud', 5), step_snow: n('step_snow', 7), step_concrete: n('step_concrete', 5),
 };
 /** What's underfoot: the footsteps for each kind of ground (with a second, quieter layer of some). */
-export type Ground = 'town' | 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'crater' | 'plague' | 'felwood';
+export type Ground = 'town' | 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'crater' | 'plague' | 'hinterlands' | 'barrens' | 'felwood';
 /** The ground of a place (`State.place`: an area's kind, 'town', or `forest:N`). */
 export const groundOf = (place: string | null): Ground => !place || place.startsWith('forest') ? 'forest' : place as Ground;
 const STEPS: Record<Ground, [string, number, string?, number?]> = {
   // (Levels matched by ear-ish: each set's loudness measured and brought to about the grass's.)
   town: ['step_stone', 0.13], forest: ['step', 0.36, 'step_leaves', 0.06], cave: ['step_gravel', 0.24, 'step_stone', 0.05],
   crypt: ['step_concrete', 0.09], swamp: ['step_mud', 0.2, 'step', 0.1], desert: ['step_sand', 0.22], snow: ['step_snow', 0.15],
-  peaks: ['step_gravel', 0.24], haunted: ['step', 0.36, 'step_leaves', 0.1], plains: ['step', 0.36, 'step_leaves', 0.04], jungle: ['step_mud', 0.14, 'step_leaves', 0.08], cove: ['step_sand', 0.22], canyons: ['step_gravel', 0.14, 'step_sand', 0.12], moonwood: ['step', 0.34, 'step_leaves', 0.12], crater: ['step_mud', 0.14, 'step_leaves', 0.06], plague: ['step', 0.36, 'step_gravel', 0.08], felwood: ['step', 0.34, 'step_leaves', 0.08],
+  peaks: ['step_gravel', 0.24], haunted: ['step', 0.36, 'step_leaves', 0.1], plains: ['step', 0.36, 'step_leaves', 0.04], jungle: ['step_mud', 0.14, 'step_leaves', 0.08], cove: ['step_sand', 0.22], canyons: ['step_gravel', 0.14, 'step_sand', 0.12], moonwood: ['step', 0.34, 'step_leaves', 0.12], crater: ['step_mud', 0.14, 'step_leaves', 0.06], plague: ['step', 0.36, 'step_gravel', 0.08], hinterlands: ['step', 0.36, 'step_gravel', 0.05], barrens: ['step', 0.3, 'step_sand', 0.1], felwood: ['step', 0.34, 'step_leaves', 0.08],
 };
 const buffers: Record<string, AudioBuffer[]> = {};
 let voices = 0;
@@ -327,6 +327,10 @@ export const sfx = {
   die() {
     if (has('u_die')) { play('u_die', 0.8, { vary: 0, wet: 0.3 }); play('plateHeavy', 0.8, { rate: 0.8, delay: 0.35 }); return; }
     play('body', 1.3, { rate: 0.7, wet: 0.3 }); play('plateHeavy', 0.9, { rate: 0.8, delay: 0.25 }); },
+  /** Release Spirit: a soft airy fall of high, hollow notes (synthesised). */
+  release() { burst('bandpass', 1800, 600, 1.4, 0.12); [1175, 988, 784, 587].forEach((f, k) => tone('sine', f, f * 0.98, 0.9, 0.07, k * 0.16)); },
+  /** Resurrect: a warm rising chord, back among the living. */
+  revive() { burst('lowpass', 500, 1600, 0.8, 0.15); [392, 494, 587, 784].forEach((f, k) => tone('triangle', f, f, 0.7, 0.12, k * 0.07)); },
 };
 
 /** Music: a track for each kind of ground, looped, cross-fading when you walk into another (and ducked while
@@ -339,7 +343,7 @@ const MUSIC_VOLUME = 0.32;
 const TRACKS: Partial<Record<Ground, number>> = { forest: 5 };
 const nextTrack: Partial<Record<string, number>> = {};
 /** The newer areas borrow a track that suits them till they have their own. */
-const BORROW: Partial<Record<Ground, Ground>> = { peaks: 'cave', haunted: 'crypt', plains: 'forest', jungle: 'swamp', cove: 'desert', canyons: 'desert', moonwood: 'haunted', crater: 'jungle', plague: 'crypt', felwood: 'haunted' };
+const BORROW: Partial<Record<Ground, Ground>> = { peaks: 'cave', haunted: 'crypt', plains: 'forest', jungle: 'swamp', cove: 'desert', canyons: 'desert', moonwood: 'haunted', crater: 'jungle', plague: 'crypt', hinterlands: 'plains', barrens: 'desert', felwood: 'haunted' };
 function startTrack(key: Ground, fadeIn: number) {
   if (!ctx || !musicGain) return;
   key = BORROW[key] ?? key;

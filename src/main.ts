@@ -10,7 +10,7 @@ import '@fontsource/alegreya-sans/latin-800.css';
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, MOB, SHRINE, con, mobScale, questLevel, xpFor, type QuestDef, SHRINE_NAMES, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, spent, tierOpen, xpToNext } from './engine/talents';
 import { ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, setProgress, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, kitOf, onlyFor, slotsFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
-import { atQuests, baseOf, cycleTargets, flights, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
+import { atQuests, baseOf, canRevive, cycleTargets, flights, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
 import { landingPlace, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './engine/names';
@@ -20,7 +20,7 @@ import { BAG_SIZE, NAME_MAX, absorb, addItem, buildOf, hasNews, cleanName, compa
 import { itemIcon, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
 import { BuildingPortrait, Face, Portrait, TargetFace } from './ui/portrait';
-import { checkAchievements, formatTime, freezeStats, getStats, saveStats, track, trackRunEnd, trackRunStart, trackTime } from './ui/stats';
+import { checkAchievements, formatTime, freezeStats, getStats, saveStats, track, trackDeath, trackRunEnd, trackRunStart, trackTime } from './ui/stats';
 import { ACHIEVEMENTS, CATEGORIES, progressOf, tally, type Achievement, type CategoryId } from './ui/achievements';
 import type { Input, State } from './engine/types';
 import { buzz, groundOf, hushAudio, isMuted, setMuted, setAmbience, setMusic, sfx, unlockAudio } from './ui/audio';
@@ -43,7 +43,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const canvas = $<HTMLCanvasElement>('game');
 const overlay = $('overlay'), banner = $('banner'), buffEl = $('buff');
 const frames = $('frames'), rageFill = $('ragefill'), hpFill = $('hpfill'), hpText = $('hptext'), lvl = $('lvl'), xpFill = $('xpfill');
-const questsEl = $('quests'), hearthBtn = $('hearth'), targetEl = $('target'), tgtFill = $('tgtfill'), tgtHp = $('tgthp'), tgtName = $('tgtname'), tgtLvl = $('tgtlvl'), castbar = $('castbar'), errEl = $('err'), questCard = $('questcard');
+const questsEl = $('quests'), hearthBtn = $('hearth'), targetEl = $('target'), tgtFill = $('tgtfill'), tgtHp = $('tgthp'), tgtName = $('tgtname'), tgtLvl = $('tgtlvl'), castbar = $('castbar'), errEl = $('err'), questCard = $('questcard'), deathBox = $('deathbox');
 const bStyle = $('b-style'), bStrike = $('b-charge'), bPrev = $('b-tprev'), bNext = $('b-tnext'); // (the big button: Charge)
 const procs = $('procs'), swingBar = document.querySelector('#vitals .swing') as HTMLElement, swingFill = $('swingfill');
 /** Camera: behind him (WoW's third person) or the original top-down view; kept in the browser (Settings → Camera). */
@@ -188,6 +188,7 @@ async function start() {
   };
   /** Where to go: the quest's objectives; a giver's shows their ! or ? (so it's clear it's them). */
   const mapGoals = (): Goal[] => {
+    if (state.phase !== 'fight' && state.corpse) return [{ ...state.corpse, glyph: '\u2620\ufe0e' }]; // (a ghost: its corpse, a skull)
     const town = zone(state.worldSeed).town, goals = objectives(state, false);
     const mine = goals.filter(o => !atQuests(state) || !town?.givers.some(g => g.x === o.x && g.z === o.z));
     const g = giverGlyph();
@@ -438,7 +439,7 @@ async function start() {
   const goalLine = (q: QuestDef, have: number) => q.kind === 'boss' ? `${q.item} slain: <i class="n">${have}</i>/1` : `${q.items}: <i class="n">${Math.min(have, q.need)}</i>/${q.need}`;
   const questXp = (q: QuestDef) => { const ql = questLevel(baseOf(state)); return Math.round(q.xp * mobScale(ql).xp * xpFor(ql, state.level, true)); };
   /** Inputs from the HUD, handed to the next tick: a giver spoken to, the Hearthstone used, a zone to fly to. */
-  let pendingTalk: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingNewTown = false, pendingTame: PetFamily | null = null;
+  let pendingTalk: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingNewTown = false, pendingTame: PetFamily | null = null, pendingRelease = false, pendingRevive = false;
   const whereLine = (k: ZoneKind) => BIOME_LABEL[k]; // (each zone goes by its WoW namesake)
   /** The flight master's list: your town, and every zone out in the wild (laid out afresh each time you fly there, so
    *  only the town has a name here), those your quests need marked with the quest sword. */
@@ -531,6 +532,7 @@ async function start() {
   };
   questsEl.addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-giver]'); if (b && !paused && state.phase === 'fight') openQuest(Number(b.dataset.giver), false); });
   hearthBtn.innerHTML = HEARTH_ICON;
+  deathBox.addEventListener('click', e => { if (!(e.target as HTMLElement).closest('button') || paused) return; if (state.phase === 'dead') pendingRelease = true; else if (canRevive(state)) pendingRevive = true; });
   // A tap casts it; held, its tooltip shows instead (and lifting then doesn't cast).
   let hearthHold = 0, hearthTipped = false;
   hearthBtn.addEventListener('pointerdown', () => { hearthTipped = false; clearTimeout(hearthHold); hearthHold = window.setTimeout(() => { if (state.phase !== 'fight' || paused) return; hearthTipped = true; showTip(hearthTip(), hearthBtn); buzz(8); }, HOLD_MS); });
@@ -574,7 +576,7 @@ async function start() {
   // level over the other character's (an Archer once came back level 17 with the Knight's run that way).
   const stale = () => { if (isStale()) { location.reload(); return true; } return false; };
   window.addEventListener('storage', e => { if (e.key === 'warrior-roster') stale(); });
-  const keepRun = () => { if (live && !ended && state.phase === 'fight' && !stale()) saveRun({ state, runTime, runLost, where: placeNow() }); };
+  const keepRun = () => { if (live && !ended && !stale()) saveRun({ state, runTime, runLost, where: placeNow() }); };
   /** Where he is, for the character select: his city by name (learnt for the profile, for when there's no run to go back
    *  to), or the zone out in the wild. */
   const placeNow = () => {
@@ -1147,7 +1149,7 @@ async function start() {
     characterScreen('pause');
   });
   pauseBtn.addEventListener('click', () => {
-    if (paused || state.phase === 'dead') return;
+    if (paused) return;
     paused = true;
     keepRun(); void pushNow();
     pauseMenu();
@@ -1173,11 +1175,11 @@ async function start() {
     hushAudio(document.hidden); // (no music playing on in the background)
     if (!document.hidden) {
       void checkVersion();
-      if (autoPaused && live && state.phase === 'fight' && !fighting()) { overlay.classList.remove('on', 'page'); document.body.classList.remove('menu'); inRun = false; charFrom = 'home'; paused = false; last = performance.now(); }
+      if (autoPaused && live && !fighting()) { overlay.classList.remove('on', 'page'); document.body.classList.remove('menu'); inRun = false; charFrom = 'home'; paused = false; last = performance.now(); }
       autoPaused = false;
       return;
     }
-    if (!paused && state.phase !== 'dead') { paused = true; autoPaused = true; pauseMenu(); }
+    if (!paused) { paused = true; autoPaused = true; pauseMenu(); }
     keepRun(); void pushNow();
   });
   /** Back from the background (a phone keeps the old page alive, so it never reloads by itself): if a newer version
@@ -1197,20 +1199,15 @@ async function start() {
   /** What a run brought: XP and the greens found (and any that didn't fit in a full bag). */
   const haul = () => `${state.found.length ? `<div class="loot">${state.found.map(green).join('')}</div>` : ''}
     ${runLost ? `<small class="hint">Bag full: ${runLost} left behind</small>` : ''}`;
+  // Fallen, as WoW: the run goes on. Release Spirit (a ghost at the zone's graveyard), run back to the corpse and
+  // Resurrect by it (the box over the screen's middle, driven by the state each frame).
   const died = () => {
     questCard.hidden = true;
-    trackRunEnd(state, runTime, true);
-    endRun();
-    setTimeout(() => {
-      paused = true;
-      pauseBtn.classList.add('hidden');
-      document.body.classList.add('menu');
-      show(`<h1>You fell</h1><div class="statlist"><span>Quests completed</span><b>${state.quests}</b><span>XP gained</span><b>${state.xpRun}</b><span>Enemies defeated</span><b>${state.kills}</b><span>Time</span><b>${formatTime(runTime)}</b></div>${haul()}<button id="go">Home</button>`);
-      $('go').addEventListener('click', () => title());
-    }, 1400);
+    trackDeath();
+    setTimeout(keepRun, 0);
   };
 
-  // Quitting: the run's over (it goes on quest after quest until you fall or quit); a summary, then home.
+  // Quitting: the run's over (it goes on quest after quest until you quit; falling, you run back as a ghost); a summary, then home.
   const runOver = () => {
     trackRunEnd(state, runTime, false);
     endRun();
@@ -1247,6 +1244,8 @@ async function start() {
           if (pendingFly) { inp.fly = pendingFly; pendingFly = null; }
           if (pendingNewTown) { inp.newTown = true; pendingNewTown = false; }
           if (pendingTame) { inp.tame = pendingTame; pendingTame = null; }
+          if (pendingRelease) { inp.release = true; pendingRelease = false; }
+          if (pendingRevive) { inp.revive = true; pendingRevive = false; }
           const r = step(state, inp);
           state = r.state;
           acc -= TICK;
@@ -1268,6 +1267,8 @@ async function start() {
               if (!profile.toldTalents && pointsAt(e.level) > 0) { const c = talentsCard(); if (c) learnQueue.push(c); } }
             if (e.type === 'shrine') showBanner(SHRINE_NAMES[e.kind].name);
             if (e.type === 'tamed') { profile.pet = e.family; saveProfile(profile); sfx.learn(); showBanner(`${PET_FAMILIES[e.family].name} ${PET_FAMILIES[e.family].demon ? 'bound' : 'tamed'}`, PET_FAMILIES[e.family].trait); setTimeout(keepRun, 0); }
+            if (e.type === 'release') { sfx.release(); setTimeout(keepRun, 0); }
+            if (e.type === 'revive') { sfx.revive(); showBanner('Resurrected'); setTimeout(keepRun, 0); }
             if (e.type === 'petDown') showBanner('Your pet has fallen', 'It gets up once the fight is over');
             if (e.type === 'questDone') {
               setTimeout(() => { keepRun(); void pushNow(); }, 0); // (once this tick's state is in)
@@ -1323,8 +1324,8 @@ async function start() {
     if (!(paused && document.body.classList.contains('menu'))) view.render(prev, state, Math.min(1, acc / TICK), animDt, realDt);
     // The music of the ground you're on (none on the home screen; quieter while paused or fallen).
     const home = document.body.classList.contains('menu');
-    setMusic(home ? null : groundOf(state.place), paused || state.phase === 'dead');
-    setAmbience(home ? homeScene?.amb ?? null : groundOf(state.place), home ? { fire: homeScene?.braziers ? 7 : Infinity, church: Infinity } : nearSounds(), home ? false : paused || state.phase === 'dead'); // (on the home screens, the homeland's, with the braziers' crackle)
+    setMusic(home ? null : groundOf(state.place), paused || state.phase !== 'fight');
+    setAmbience(home ? homeScene?.amb ?? null : groundOf(state.place), home ? { fire: homeScene?.braziers ? 7 : Infinity, church: Infinity } : nearSounds(), home ? false : paused || state.phase !== 'fight'); // (on the home screens, the homeland's, with the braziers' crackle)
     // HUD.
     const p = state.player, hp = Math.max(0, p.hp);
     hpFill.style.width = `${hp / p.maxHp * 100}%`; hpText.textContent = `${Math.ceil(hp)} / ${p.maxHp}`;
@@ -1347,7 +1348,16 @@ async function start() {
     view.glowBuilding(freePoints() > 0 ? trainer() : null); // (the barracks or archery range glows orange with a talent point to spend)
     // The Hearthstone: out of town; its cast bar while casting.
     { const z = zone(state.worldSeed), t = z.town; hearthBtn.classList.toggle('hidden', state.worldSeed === state.hearthSeed && !!t && inTown(t, p.pos, 2) && p.hearthT <= 0); } // (not where it would bring you back to)
+    if (state.phase !== 'fight') hearthBtn.classList.add('hidden'); // (not as a ghost)
     hearthBtn.classList.toggle('casting', p.hearthT > 0);
+    // Fallen: Release Spirit; a ghost (the world grey, as WoW's) by its corpse: Resurrect.
+    { const dead = state.phase === 'dead', ghost = state.phase === 'ghost', near = ghost && canRevive(state);
+      document.body.classList.toggle('fallen', dead); document.body.classList.toggle('ghost', ghost);
+      const want = dead ? 'release' : near ? 'revive' : '';
+      if (deathBox.dataset.kind !== want) {
+        deathBox.dataset.kind = want; deathBox.hidden = !want;
+        deathBox.innerHTML = dead ? '<p>You died.</p><button>Release Spirit</button>' : near ? '<p>Resurrect now?</p><button>Resurrect</button>' : '';
+      } }
     castbar.classList.toggle('on', p.hearthT > 0 || castbar.classList.contains('stopped'));
     if (p.hearthT > 0) (castbar.firstElementChild as HTMLElement).style.width = `${(1 - p.hearthT / HEARTH.cast) * 100}%`;
     // The abilities: learned ones shown (by level), greyed without the rage or on the global cooldown, Charge's and
@@ -1394,9 +1404,9 @@ async function start() {
     view.marker(p.auto ? p.target : null, false); // (your target, marked)
     minimap.setWorld(state.worldSeed, zone(state.worldSeed)); minimap.draw(p.pos, p.facing, mapNorth() ? Math.PI : view.camYaw, mapGoals(), mapMarks());
     // The way to the quest's mobs, worked out four times a second (routing over the paths is too much for every frame).
-    const gk = `${state.givers.map(g => `${g.quest}:${g.status}`).join(',')}:${state.boss}`;
+    const gk = `${state.givers.map(g => `${g.quest}:${g.status}`).join(',')}:${state.boss}:${state.phase}`;
     if (now - goalAt > 250 || goalQuest !== gk) { goal = objective(state); goalAt = now; goalQuest = gk; }
-    view.pointTo(guideOn() ? goal : null, state.phase === 'dead'); // (the waypoint arrow, if switched on in Settings)
+    view.pointTo(guideOn() || state.phase === 'ghost' ? goal : null, state.phase === 'dead'); // (the waypoint arrow, if switched on in Settings; a ghost's always, to its corpse)
     // The shrine buff under his bars: its name (Power, Frenzy, Warding, Storms) and how many kills it has left.
     buffEl.classList.toggle('on', !!state.buff);
     if (state.buff) { buffEl.dataset.kind = state.buff.kind; const k = Math.max(0, state.buff.kills); buffEl.textContent = `${SHRINE_NAMES[state.buff.kind].name.replace(/^Shrine of /, '')} · ${k} left`; buffEl.style.setProperty('--left', String(k / SHRINE.kills)); }

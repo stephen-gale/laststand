@@ -364,6 +364,16 @@ const COVER: Partial<Record<string, Cover>> = {
     weights: { grass: 5, heather: 1.6, bracken: 1.4, stones: 0.7, white: 0.4 },
     perCell: 8, cluster: ['heather', 'bracken'],
   },
+  // The Hinterlands (the Highwold): a fresher, longer green than the plains, heather and bracken on the slopes, harebells
+  // and white daisies, grey stones.
+  hinterlands: {
+    pieces: { grass: v => grass(v, 11, 0.48, '#2e4a1c', '#7aa04a'), tall: v => grass(v + 5, 13, 0.66, '#34501e', '#9ab858', 0.24),
+      heather: v => flowers(v, 5, 0.22, '#8a4a90', '#c080c0', '#3a4a24'), bracken: v => fern(v, 6, 0.55, '#3a4a1c', '#8a8a3a'),
+      bell: v => flowers(v, 3, 0.26, '#6a80e0', '#e0e8ff', '#3a5a24'), white: v => flowers(v, 3, 0.24, '#f4f2e8', '#f0c830', '#3a5a24'),
+      stones: v => pebbles(v, 3, 0.1, '#5a5a56', '#9a9890') },
+    weights: { grass: 5, tall: 2.5, heather: 1.2, bracken: 1.2, bell: 0.6, white: 0.6, stones: 0.5 },
+    perCell: 10, cluster: ['heather', 'bracken', 'bell'],
+  },
   // The plains' farmland (`Cave.farm`, Westfall): short dry yellowed grass, stubble, dusty stones, a few dull weeds.
   plains_farm: {
     pieces: { grass: v => grass(v, 9, 0.36, '#5a5a2a', '#a8a060', 0.2), stubble: v => grass(v, 7, 0.2, '#6a5a34', '#b8a070', 0.26),
@@ -377,6 +387,14 @@ const COVER: Partial<Record<string, Cover>> = {
       twigs: v => twigs(v, 4, 0.4, '#6a6660', '#b0aaa0') },
     weights: { dry: 2, stones: 1.4, twigs: 0.6 },
     perCell: 4,
+  },
+  // The Barrens: the savanna, tall straw-gold grass in drifts, dry tufts, thorn scrub, tan stones, the odd dull flower.
+  barrens: {
+    pieces: { grass: v => grass(v, 12, 0.6, '#6a5a24', '#e0c870', 0.26), tall: v => grass(v + 9, 15, 0.85, '#6a5420', '#ecd488', 0.3),
+      tuft: v => grass(v + 4, 8, 0.32, '#5a4a20', '#c8a858', 0.18), shrub: v => twigs(v, 8, 0.34, '#4a3420', '#8a6a44', true),
+      stones: v => pebbles(v, 3, 0.1, '#7a6a48', '#c8b488'), weed: v => flowers(v, 3, 0.26, '#e8b040', '#a06018', '#6a5a24') },
+    weights: { grass: 4, tall: 3, tuft: 1.4, shrub: 0.6, stones: 0.6, weed: 0.3 },
+    perCell: 9, cluster: ['tall', 'weed'],
   },
   // The red canyons: the rugged one (minimal foliage): golden dry grass, thorny scrub, red stones.
   canyons: {
