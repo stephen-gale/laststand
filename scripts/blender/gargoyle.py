@@ -69,7 +69,7 @@ def lock(mb, a, d, L, r0, n=4, curl=V((0, 0, 0)), flat=0.8, taper=0.72):
 F = V((0, -1, 0)); UP = V((0, 0, 1)); X = V((1, 0, 0)); BK = V((0, 1, 0))
 mb, mbo = family('GargBody')
 # The trunk: gaunt and hunched, a narrow waist under a deep ribcage, the shoulders humped up round a thick neck.
-blob(mb, V((0, 0.01, 0.52)), 0.12, 1.2, 0.95, 0.8)        # the pelvis
+blob(mb, V((0, 0.01, 0.53)), 0.11, 1.15, 0.95, 0.8)       # the pelvis
 blob(mb, V((0, 0.02, 0.67)), 0.1, 1.2, 0.9, 1.0)          # the narrow waist
 blob(mb, V((0, -0.01, 0.78)), 0.115, 1.15, 0.95, 1.0)
 blob(mb, V((0, 0.0, 0.92)), 0.16, 1.3, 1.0, 1.05)         # the ribcage
@@ -90,12 +90,13 @@ for s in (1, -1):
         tube(mb, V((0.84 * s, y, 1.1)), V((0.95 * s, y * 1.35, 1.08)), 0.026, 0.019, 4)
     tube(mb, V((0.79 * s, -0.06, 1.1)), V((0.84 * s, -0.12, 1.085)), 0.025, 0.019, 3)   # the thumb
     # Legs: a heavy thigh, a thin shin raked back to a high hock (a beast's leg), a long foot, three toes and a spur.
-    blob(mb, V((0.165 * s, -0.03, 0.42)), 0.1, 0.85, 1.05, 1.35)
-    blob(mb, V((0.17 * s, -0.045, 0.3)), 0.068)
-    tube(mb, V((0.17 * s, -0.035, 0.28)), V((0.17 * s, 0.045, 0.14)), 0.055, 0.04, 4)
-    blob(mb, V((0.17 * s, 0.05, 0.125)), 0.045)                            # the hock
-    tube(mb, V((0.17 * s, 0.045, 0.12)), V((0.17 * s, -0.08, 0.04)), 0.04, 0.042, 4)
-    blob(mb, V((0.17 * s, -0.09, 0.035)), 0.045, 1.3, 1.1, 0.7)
+    # (Steve 2026-12-16: smaller legs: thinner here, and shorter in the posture below)
+    blob(mb, V((0.165 * s, -0.025, 0.42)), 0.078, 0.8, 1.0, 1.35)
+    blob(mb, V((0.17 * s, -0.04, 0.3)), 0.052)
+    tube(mb, V((0.17 * s, -0.035, 0.28)), V((0.17 * s, 0.045, 0.14)), 0.042, 0.032, 4)
+    blob(mb, V((0.17 * s, 0.05, 0.125)), 0.036)                            # the hock
+    tube(mb, V((0.17 * s, 0.045, 0.12)), V((0.17 * s, -0.08, 0.04)), 0.031, 0.034, 4)
+    blob(mb, V((0.17 * s, -0.09, 0.035)), 0.04, 1.3, 1.1, 0.7)
     for dx in (-0.055, 0.0, 0.055):
         tube(mb, V((0.17 * s, -0.1, 0.033)), V((0.17 * s + dx * 1.4, -0.2, 0.022)), 0.03, 0.022, 4)
 bpy.context.view_layer.update()
@@ -319,6 +320,14 @@ def bend(bone, deg):
     M = rig.data.bones[bone].matrix_local.to_3x3(); Rm = Matrix.Rotation(math.radians(deg), 3, 'X')
     rig.pose.bones[bone].rotation_quaternion = (M.inverted() @ Rm @ M).to_quaternion()
 bend('spine', 9); bend('chest', 17); bend('head', -20)
+# Shorter legs: thigh and shin shrunk to LEG (the feet kept their size), the hips lowered to keep the feet on the ground.
+LEG = 0.8
+for side in ('l', 'r'):
+    rig.data.bones[f'upperleg.{side}'].inherit_scale = 'FULL'; rig.data.bones[f'lowerleg.{side}'].inherit_scale = 'FULL'
+    rig.data.bones[f'foot.{side}'].inherit_scale = 'NONE'
+    rig.pose.bones[f'upperleg.{side}'].scale = (1, LEG, 1)
+drop = (rig.data.bones['upperleg.l'].head_local.z - rig.data.bones['foot.l'].head_local.z) * (1 - LEG)
+rig.pose.bones['hips'].location = rig.data.bones['hips'].matrix_local.to_3x3().inverted() @ V((0, 0, -drop))
 STRETCH = {'upperarm': (1, 1.06, 1), 'lowerarm': (1, 1.15, 1), 'hand': (1.25, 1.25, 1.25)}
 for side in ('l', 'r'):
     for b_, sc in STRETCH.items():
@@ -334,6 +343,7 @@ bpy.ops.object.mode_set(mode='POSE'); bpy.ops.pose.select_all(action='SELECT'); 
 for ob in MESHES: ob.modifiers.new('Armature', 'ARMATURE').object = rig
 for side in ('l', 'r'):
     for b_ in STRETCH: rig.data.bones[f'{b_}.{side}'].inherit_scale = 'FULL'
+    rig.data.bones[f'foot.{side}'].inherit_scale = 'FULL'
 for pb in rig.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0); pb.scale = (1, 1, 1)
 
 # ---- 5. The wings: new bones from the shoulder blades (arm, forearm and four fingers each, on the chest), and the
