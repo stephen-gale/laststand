@@ -487,7 +487,7 @@ the band's bottom up to five above it.
     (peaks; ironguard), and a dragon's clutch of eggs in embers (whelps, drakes); a pirates' jetty over the shallows and
     a dug-up treasure chest with its digger's skeleton (cove); a ruined barn (haunted; zombies) and a ring of black
     pillars round a spectral brazier (wraiths, ghosts); a night elf sentinel tower (Moonwood; sentinels, druids) and a
-    satyrs' fel circle of toppled white stones (satyrs, succubi and felhounds); a centaur barrow ringed with standing stones and a raided
+    satyrs' fel circle of toppled white stones (satyrs, succubi, felhounds and imps); a centaur barrow ringed with standing stones and a raided
     caravan (plains; centaurs); a glowing crystal outcrop (cave; rockcallers) and a kobold candle camp (kobolds); a great
     mangrove on arching roots (swamp, shallows allowed; crocolisks, serpents, adders, frogs) and a bubbling ooze pit (oozes, mirefins); a leper
     gnome drilling rig with leaking green barrels (snowfields; gnomes) and a crown of ice spires (snowlings); a fallen
@@ -640,7 +640,7 @@ the band's bottom up to five above it.
   **Spellmaw Felhounds** (2026-12-15): demon hounds in pairs, threes further in, and at the satyrs' fel circle;
   parked here until Felwood (the planned demon zone) is built.
   **Glimmerwing faerie dragons** (2026-12-14) in flights of darters (two at first, up to four further in), passive until hit. **Starfallen Apparitions** (2026-12-15) haunt it, hooded Highborne ghosts of light: two at first, up to five
-  further in. **Bound Voidwalkers** (2026-12-15), demons of shadow, each called up by a satyr hellcaller beside it: one and one at first, two and two further in, and they stand guard at the Fel Circle. Meant to hold the other Ashenvale folk later (nightsabers).
+  further in. **Bound Voidwalkers** (2026-12-15), demons of shadow, each called up by a satyr hellcaller beside it: one and one at first, two and two further in, and they stand guard at the Fel Circle. **Cackling Imps** (2026-12-15) from the second tier on, three or four with a Shadehorn Hellcaller who called them, or in packs of their own, the fel circle's camps among them (parked here till a Felwood zone is built). Meant to hold the other Ashenvale folk later (nightsabers).
 - **The jungle** (open ground among dense thickets of palms, willows and bamboo): a mossy floor in a steamy green shade, walled by palms, bamboo,
   willows and bushes, with flowers, ferns, mushrooms, vines, skull totems and pots, and torches. Tribesmen's war
   parties, Vinefang troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses; and **dinosaurs** (Quaternius's animated dinosaurs): herds of
