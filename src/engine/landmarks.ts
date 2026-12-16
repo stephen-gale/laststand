@@ -87,7 +87,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   treasure: { r: 7, back: 5.5, mobs: ['drowned', 'corsair'] },
   barn: { r: 9, back: 7, mobs: ['zombie'] },
   wraithstones: { r: 7.5, back: 6, mobs: ['wraith', 'ghost'] },
-  felcircle: { r: 8, back: 6, mobs: ['succubus', 'satyr', 'satyrcaster', 'satyrrogue', 'imp'] },
+  felcircle: { r: 8, back: 6, mobs: ['succubus', 'satyr', 'satyrcaster', 'satyrrogue', 'felhound', 'imp'] },
   sentineltower: { r: 7, back: 5.5, mobs: ['nightelf', 'nightelfdruid'] },
   caravan: { r: 8, back: 6, mobs: ['centaur', 'centaurcaster', 'centaurbrute'] },
   barrow: { r: 9.5, back: 7, mobs: ['centaurcaster', 'centaur', 'centaurbrute'] },
