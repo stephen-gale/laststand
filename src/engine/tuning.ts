@@ -36,6 +36,12 @@ export const DISCOVER = { reach: 6, xp: 0.15 };
 export const FRESH = { zones: 5, quests: 8, zoneFloor: 0.15, questFloor: 0.1, regrow: 0.6 };
 
 export const WANDER = { radius: 7, near: 0.35, speed: 1.1, wait: 2.5, waitMore: 5 }; // (each walk goes to a spot `near`..1 × radius from home)
+/** WoW's mob areas (Steve, 2026-12-16): each kind wanders alone, `count` to an area (a chunk), at least `gap` m apart where
+ *  there's room, within `reach` m of the area's camp spots; none within `lair` m of the boss's lair or `shrine` m of a shrine.
+ *  One that notices you or is hit brings any of its area within `link` m (WoW's social pull: two that wandered close
+ *  come together). They pace further about their spot than a camp's (`wander`). A lone one cleared drops a green `loot` ×
+ *  as often as a camp did, and turns out a rare elite `rare` × as often; the area's cheer is for clearing all of it. */
+export const SPREAD = { count: 10, gap: 12, reach: 20, lair: 18, shrine: 8, link: 5, wander: 9, loot: 0.3, rare: 0.3 };
 export const CAMP = { wake: 48, sleep: 64, aggro: 8.5, leash: 22, respawn: 45, away: 52 }; // (wake: well out of sight, so camps are already standing there when they come into view; they come back after clearing only once you're further off than that) // respawn: s after clearing, once you're `away` m off
 
 export const PLAYER = {

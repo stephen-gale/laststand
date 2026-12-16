@@ -6,7 +6,7 @@
 // which is what lets the game load it lazily as you move.
 import { rand } from './rng';
 import type { ShrineKind } from './talents';
-import type { EnemyType } from './tuning';
+import { SPREAD, type EnemyType } from './tuning';
 import type { Vec } from './types';
 import { SETTLEMENT, TOWN, TOWN_SCALE, gateAt, inTown, layTown, type Side, type Town } from './town';
 import { namer } from './names';
@@ -46,7 +46,7 @@ export const WORLD = { hw: CHUNKS.w * CHUNKS.size / 2, hh: CHUNKS.h * CHUNKS.siz
  *  edge stays out of sight. */
 export const SOUTH = WORLD.hh - 16;
 
-export interface CampDef { id: number; x: number; z: number; enemies: EnemyType[]; tier: number; boss?: boolean; side?: boolean; cave?: boolean; site?: SiteKind } // site: held at a landmark
+export interface CampDef { id: number; x: number; z: number; enemies: EnemyType[]; tier: number; boss?: boolean; side?: boolean; cave?: boolean; site?: SiteKind; area?: number } // site: held at a landmark. area: one of a mob area's lone wanderers (spreadCamps), its chunk
 
 /** The forest's landmarks, one to a chunk now and then: a lumber mill the woodland bandits have taken, an abandoned tower
  *  with an ogre's camp in its ruins, a ruined farmstead, and a ring of standing stones where wolves den. */
@@ -705,6 +705,12 @@ function farmCountry(seed: number, cave: Cave, camps: CampDef[], anchors?: { kin
     else if (!low(c) && !owl(c.enemies) && r() < 0.34) c.enemies = [...pick(r(), list.filter(owl))];
     else if (!low(c) && lowBeast(c.enemies)) c.enemies = [...pick(r(), r() < 0.5 ? list.filter(wolves) : list.filter(g => !golem(g) && !high(g) && !lowBeast(g)))];
   }
+  // (Every map has its Silvermane Wolves: with a zone's camps in a score of areas, if none came out theirs, a highland
+  // area that isn't the owlbeasts' becomes theirs, all of it.)
+  if (!wild.some(c => wolves(c.enemies) && (c.area === undefined || areaKindOf(wild.filter(o => o.area === c.area)).every(e => e === 'silvermane')))) {
+    const up = wild.filter(c => !low(c) && !owl(c.enemies)), c = up[Math.floor(r() * up.length)];
+    if (c) for (const o of wild) if (o === c || (c.area !== undefined && o.area === c.area)) o.enemies = [...pick(r(), (PLAINS_TIERS[o.tier] ?? PLAINS_TIERS[0]).filter(wolves))];
+  }
   return { cells, x: at.x, z: at.z, r: FARM_R };
 }
 
@@ -732,8 +738,58 @@ function chunkCave(r: () => number, kind: DungeonKind, box: Box, deck: ChunkDef[
   const cave: Cave = { kind, name: '', box, mouths: [], entrance: yard, exit: yard, start: yard, end: yard, rooms: L.rooms, open: L.open, torches, water, lava, built: new Set(),
     alt: L.alt, road: L.road, chasm: L.chasm, bridges: L.bridges,
     chunks: { origin: L.origin, placed: L.placed.map(p => ({ id: p.def.id, name: p.def.name, i: p.i, j: p.j })) } };
-  const camps: (Omit<CampDef, 'id' | 'enemies' | 'tier'> & { mark?: MarkKind })[] = L.camps.map(c => ({ x: c.x, z: c.z, cave: true, ...(c.mark ? { mark: c.mark } : {}) }));
+  const camps: (Omit<CampDef, 'id' | 'enemies' | 'tier'> & { mark?: MarkKind })[] = L.camps.map(c => ({ x: c.x, z: c.z, cave: true, area: c.chunk, ...(c.mark ? { mark: c.mark } : {}) }));
   return { cave, camps, yard, gateTo: { x: yard.x, z: yard.z - SETTLEMENT.deep / 2 - 3 * CELL }, lair: L.lair as Vec | undefined, anchors: L.anchors.map(a => ({ kind: a.kind, x: a.x, z: a.z, rot: a.rot })) };
+}
+
+const tagOf = (c: CampDef) => [...new Set(c.enemies)].sort().join('+');
+/** The kinds an area's lone wanderers are: those of the most of its camps. */
+function areaKindOf(camps: CampDef[]): EnemyType[] {
+  const count = (t: string) => camps.filter(c => tagOf(c) === t).length;
+  return camps.map(tagOf).sort((a, b) => count(b) - count(a))[0].split('+') as EnemyType[];
+}
+/** WoW's way of peopling the wild (Steve, 2026-12-16): no packs walking together, but each kind in an area of its own,
+ *  some `SPREAD.count` of them wandering alone a little way apart, so a quest for their drops is done in the one place.
+ *  Each area's camps (a chunk's, all one kind) are the spots they're spread round: every lone one is a camp of its own
+ *  (woken, pulled, cleared and back again by itself), on open ground off the roads, the water's edge, the landmarks'
+ *  footings, the shrines, the lair and the settlement. A camp that isn't an area's (the boss's) stays as it is. */
+export function spreadCamps(seed: number, cave: Cave, camps: CampDef[], avoid: Vec[], clear: Set<string>, nearYard: (p: Vec) => boolean): CampDef[] {
+  let s = (seed ^ 0x5bd1e995) >>> 0;
+  const r = () => { let v: number; [v, s] = rand(s); return v; };
+  const out: CampDef[] = [], key = (p: Vec) => `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
+  const ok = (p: Vec, home: CampDef) => {
+    const k = key(p);
+    if (!cave.open.has(k) || cave.lava.has(k) || cave.built.has(k) || cave.road?.has(k) || clear.has(k) || nearYard(p)) return false;
+    // (The same country as its spot: the shallows or dry ground, the highlands or the lowland, the farmland or not, so the
+    // naga keep to the water, the owlbeasts to the heights and the harvest golems to the fields.)
+    const h = key(home);
+    if (cave.water.has(k) !== cave.water.has(h) || !!cave.alt?.has(k) !== !!cave.alt?.has(h) || !!cave.farm?.cells.has(k) !== !!cave.farm?.cells.has(h)) return false;
+    return avoid.every((a, n) => Math.hypot(a.x - p.x, a.z - p.z) > (n === 0 ? SPREAD.lair : SPREAD.shrine));
+  };
+  const areas = new Map<number, CampDef[]>();
+  for (const c of camps) if (c.area === undefined || c.boss) out.push(c); else areas.set(c.area, [...(areas.get(c.area) ?? []), c]);
+  for (const [area, all] of [...areas].sort((a, b) => a[0] - b[0])) {
+    // (One kind to an area: where the plains' farmland or highlands swapped some of its camps for another, the most of them win.)
+    const most = areaKindOf(all).join('+'), homes = all.filter(c => tagOf(c) === most);
+    const placed: CampDef[] = [];
+    for (let n = 0; n < SPREAD.count; n++) {
+      const home = homes[n % homes.length];
+      // (The furthest apart it can be, within reach of its spot: a few tries each at a closer and closer spacing.)
+      for (let gap = SPREAD.gap, done = false; gap > SPREAD.gap * 0.5 && !done; gap *= 0.8) for (let t = 0; t < 14 && !done; t++) {
+        const a = r() * Math.PI * 2, d = Math.sqrt(r()) * SPREAD.reach, p = { x: home.x + Math.cos(a) * d, z: home.z + Math.sin(a) * d };
+        if (!ok(p, home) || placed.some(o => Math.hypot(o.x - p.x, o.z - p.z) < gap) || out.some(o => o.area !== undefined && o.area !== area && Math.hypot(o.x - p.x, o.z - p.z) < SPREAD.gap)) continue;
+        placed.push({ id: 0, x: p.x, z: p.z, enemies: [pick(r(), home.enemies)], tier: home.tier, cave: home.cave, area, ...(home.site ? { site: home.site } : {}) });
+        done = true;
+      }
+    }
+    // (Every kind in the area's mix shows up at least once: the leader or caster among them.)
+    for (const e of new Set(homes.flatMap(h => h.enemies))) if (placed.length && !placed.some(c => c.enemies[0] === e)) {
+      const twice = placed.filter(c => placed.filter(o => o.enemies[0] === c.enemies[0]).length > 1);
+      if (twice.length) twice[Math.floor(r() * twice.length)].enemies = [e];
+    }
+    out.push(...placed);
+  }
+  return out.map((c, n) => ({ ...c, id: n + 1 }));
 }
 
 function biomeZone(seed: number, kind: DungeonKind): Zone {
@@ -746,11 +802,25 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
   // Harder the further you walk from the flight point: four tiers over the walk to the furthest camp.
   const dist = walkDist(cave.open, cave.start), far = (p: Vec) => dist.get(`${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`) ?? 0;
   const most = Math.max(1, ...laid.camps.map(far));
+  // (A chunked zone's chunk is one mob area: every camp in it the same kind, at the tier of the chunk's middling walk.)
+  // (Its kind the one the zone has fewest areas of yet, so with only a score of areas every kind still has its own somewhere.)
+  const areaTier = new Map<number, number>(), areaKind = new Map<number, EnemyType[]>(), used = new Map<EnemyType, number>();
+  const leastUsed = (groups: EnemyType[][]) => {
+    const score = (g: EnemyType[]) => Math.max(...g.map(e => used.get(e) ?? 0)), low = Math.min(...groups.map(score));
+    return pick(r(), groups.filter(g => score(g) === low));
+  };
+  for (const c of laid.camps) if (c.area !== undefined && !areaTier.has(c.area)) {
+    const of = laid.camps.filter(o => o.area === c.area), mean = of.reduce((t, o) => t + far(o), 0) / of.length;
+    areaTier.set(c.area, Math.min(list.length - 1, Math.floor(mean / most * list.length * 0.999)));
+  }
   const camps: CampDef[] = laid.camps.map(({ mark, ...c }, n) => {
-    const tier = Math.min(list.length - 1, Math.floor(far(c) / most * list.length * 0.999));
+    const tier = c.area !== undefined ? areaTier.get(c.area)! : Math.min(list.length - 1, Math.floor(far(c) / most * list.length * 0.999));
     // (A landmark chunk's camps are its landmark's own people, where the tier has any.)
     const own = mark ? list[tier].filter(g => g.some(e => markMobs(mark).includes(e))) : [];
-    return { id: n + 1, ...c, enemies: [...pick(r(), own.length ? own : list[tier])], tier };
+    const enemies = (c.area !== undefined && areaKind.get(c.area)) || [...(c.area !== undefined ? leastUsed(own.length ? own : list[tier]) : pick(r(), own.length ? own : list[tier]))];
+    if (c.area !== undefined && !areaKind.has(c.area)) for (const e of new Set(enemies)) used.set(e, (used.get(e) ?? 0) + 1);
+    if (c.area !== undefined && !areaKind.has(c.area)) areaKind.set(c.area, enemies);
+    return { id: n + 1, ...c, enemies: [...enemies], tier };
   });
   // The lair: the room the longest walk from the flight point (or the chunked zone's own lair, in its room).
   const mid = (q: Cave['rooms'][number]) => ({ x: (q.x + q.w / 2) * CELL, z: (q.z + q.h / 2) * CELL });
@@ -776,11 +846,13 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
   // (The bridges over a chunked zone's chasms, as scenery of their own.)
   for (const b of cave.bridges ?? []) { const k = `${Math.floor(b.x / CELL)},${Math.floor(b.z / CELL)}`; siteCells.set(k, [...(siteCells.get(k) ?? []), { kind: 'lm_rope_bridge', x: b.x, z: b.z, rot: b.rot, scale: b.len / BRIDGE_LEN, r: 0 }]); }
   if (cave.farm) farmFields(seed, cave, [lair, cave.start, ...shrines], siteCells, siteClear);
+  // WoW's way (Steve, 2026-12-16): no packs; each area's camps become its kind's lone wanderers spread over it.
+  const spread = deck ? spreadCamps(seed, cave, camps, [lair, ...shrines], siteClear, yard => Math.hypot(yard.x - laid.yard.x, yard.z - laid.yard.z) < Math.max(SETTLEMENT.wide, SETTLEMENT.deep) / 2 + 3 * CELL) : camps;
   cave.name = namer(r)(kind);
   // The settlement where you land (its gate on the north, toward the rest), the flight master inside.
   const town = layTown(r, laid.yard, [{ side: 'n', toward: laid.gateTo }], SETTLEMENT.wide, SETTLEMENT.deep, 'settlement');
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill(kind));
-  return { kind, name: cave.name, start: { ...town.flight.land }, flight: town.flight, paths: town.streets.map(([a, b]) => [a, b]), camps, ruins: { x: 1e5, z: 1e5, r: 0 }, shrines, dungeons: [cave], startIn: kind, town,
+  return { kind, name: cave.name, start: { ...town.flight.land }, flight: town.flight, paths: town.streets.map(([a, b]) => [a, b]), camps: spread, ruins: { x: 1e5, z: 1e5, r: 0 }, shrines, dungeons: [cave], startIn: kind, town,
     townCells: cellsOf(town), woods: [], lairs: { [kind]: lair }, woodOf: new Map(), chunks, ridges: [], sites: [], siteCells, marks, siteClear };
 }
 

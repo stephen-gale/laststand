@@ -7,7 +7,7 @@ import { CELL, CHUNKS, WORLD, ZONES, cellProps, collide, dungeonAt, standable, z
 import { SIDE_OUT, inTown } from './town';
 import { PLACE_NAMES } from './names';
 import { MARK_NAMES } from './landmarks';
-import { HEARTH, PASSIVE, QUEST, CHAIN, DISCOVER, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, TICK, WANDER, WEAPON_TYPES, type AbilityId, type EnemyType } from './tuning';
+import { HEARTH, PASSIVE, QUEST, CHAIN, DISCOVER, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, type AbilityId, type EnemyType } from './tuning';
 import type { Enemy, GameEvent, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -1092,6 +1092,39 @@ describe('shrines', () => {
 /** Fly from the town's flight master to a zone. */
 const flyTo = (s: State, k: ZoneKind) => { s.player.pos = { ...zone(s.worldSeed).flight.at }; return run(s, 1, { fly: k }); };
 
+describe('mob areas (WoW-style, Steve 2026-12-16)', () => {
+  it('no packs: every wild zone is areas of one kind each, some ten of them wandering alone, spread apart', () => {
+    for (const k of ZONES) {
+      if (k === 'forest') continue; // (Gloomwood moves onto chunks next)
+      const z = zone(zoneSeed(3, k)), areas = new Map<number, typeof z.camps>();
+      for (const c of z.camps) if (!c.boss) { expect(c.area, k).toBeDefined(); expect(c.enemies, k).toHaveLength(1); areas.set(c.area!, [...(areas.get(c.area!) ?? []), c]); }
+      expect(areas.size, k).toBeGreaterThan(12);
+      const sizes = [...areas.values()].map(a => a.length);
+      expect(sizes.filter(n => n >= SPREAD.count - 2).length, k).toBeGreaterThan(areas.size * 0.75); // (the cove's shallows are tight)
+      for (const a of areas.values()) {
+        const tier = a[0].tier; expect(a.every(c => c.tier === tier)).toBe(true);
+        const near = a.map(c => Math.min(...a.filter(o => o !== c).map(o => Math.hypot(o.x - c.x, o.z - c.z))));
+        expect(near.filter(d => d >= SPREAD.gap * 0.6).length, k).toBeGreaterThan(a.length * 0.6); // (mostly well apart)
+      }
+    }
+  });
+  it('pulling one brings only it (and any of its area that wandered within reach), not the next one along', () => {
+    const s = flyTo(newGame(7, 7), 'plains').s, z = zone(s.worldSeed);
+    const c = z.camps.find(c => c.area !== undefined && !PASSIVE.includes(c.enemies[0]))!, sib = z.camps.filter(o => o.area === c.area && o !== c);
+    s.enemies = [c, ...sib].map((d, k): Enemy => ({ id: 900 + k, type: d.enemies[0], level: s.level, camp: d.id, home: { x: d.x, z: d.z }, pos: { x: d.x, z: d.z }, knock: { x: 0, z: 0 }, facing: 0,
+      hp: 50, maxHp: 50, state: 'idle', t: 99, cd: 99, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 }));
+    for (const x of s.camps) x.status = [c, ...sib].some(d => d.id === x.id) ? 'awake' : 'cleared';
+    // One stands right beside it: it comes too; the rest, further off, stay.
+    s.enemies[1].pos = { x: c.x + SPREAD.link * 0.5, z: c.z }; s.enemies[1].home = { ...s.enemies[1].pos };
+    // (You come at it from the side away from the rest.)
+    s.player.pos = Array.from({ length: 16 }, (_, k) => ({ x: c.x + Math.sin(k / 16 * 6.28) * CAMP.aggro * 0.8, z: c.z + Math.cos(k / 16 * 6.28) * CAMP.aggro * 0.8 }))
+      .sort((a, b) => Math.min(...sib.map(o => Math.hypot(o.x - b.x, o.z - b.z))) - Math.min(...sib.map(o => Math.hypot(o.x - a.x, o.z - a.z))))[0];
+    const r = run(s, 2).s;
+    expect(r.enemies[0].state).toBe('chase'); expect(r.enemies[1].state).toBe('chase');
+    expect(r.enemies.slice(2).every(e => e.state === 'idle' || Math.hypot(e.pos.x - c.x, e.pos.z - c.z) < SPREAD.link + 1)).toBe(true);
+  });
+});
+
 describe('zones', () => {
   it("the haunted woods' skeletons and the rotting dead lie in the ground (out of reach) until you come close, then all get up", () => {
     const s = flyTo(newGame(7, 7), 'haunted').s, z = zone(s.worldSeed), crypt = z.dungeons[0];
@@ -1183,7 +1216,7 @@ describe('zones', () => {
       const z = zone(r.s.worldSeed);
       expect(z.kind).toBe(k); expect(r.events.some(e => e.type === 'flew' && e.to === k && e.name === z.name)).toBe(true);
       expect(r.s.player.pos).toEqual(z.flight.land);
-      expect(r.s.camps).toHaveLength(z.camps.length); expect(r.s.camps.filter(c => c.status !== 'dormant').length).toBeLessThan(8); // (only those near enough to wake)
+      expect(r.s.camps).toHaveLength(z.camps.length); expect(r.s.camps.filter(c => c.status !== 'dormant').length).toBeLessThan(25); // (only those near enough to wake)
       const landed = r.events; r = run(r.s, secs(0.5));
       expect([...landed, ...r.events].some(e => e.type === 'cave' && e.name === z.town!.name)).toBe(true); // (its settlement)
       // On to another zone, and the Hearthstone home.
@@ -1208,7 +1241,7 @@ describe('zones', () => {
     expect(flyTo(structuredClone(a), 'town').s.worldSeed).toBe(town);
     expect(b.worldSeed).not.toBe(a.worldSeed); expect(zone(b.worldSeed).kind).toBe('plains');
     expect(zone(b.worldSeed).camps.map(c => c.x)).not.toEqual(zone(a.worldSeed).camps.map(c => c.x));
-  });
+  }, 20000); // (lays out every zone in turn)
 
   it('New town, from beside a flight master: a new town laid out and flown to, kept from then on; the quests carry on', () => {
     const town = zoneSeed(5, 'town'), s = take(newGame(5, town), 'ears', 2, 'forest');

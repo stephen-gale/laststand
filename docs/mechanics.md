@@ -571,6 +571,20 @@ the band's bottom up to five above it.
   then the whole camp comes; wolves, bulls and the rest come for you unprovoked (and bring any stags in with them). Chase them more than **22 m** from their
   camp and they give up, walk home and heal. An untouched camp goes back to sleep when you're **64 m** away. A cleared
   camp comes back **45 s** later, once you're 52 m away (out of sight).
+- **Mob areas, no packs** (Steve, 2026-12-16: as in WoW, mobs don't walk in packs but alone, each kind in an area of its
+  own, about ten of them, so a gathering quest is done in one place without travelling; `spreadCamps` in `world.ts`,
+  `SPREAD` in `tuning.ts`). In every chunked wild zone each chunk is one **mob area**: its camps all take one kind (one
+  of its tier's groups, the zone's least used yet so every kind has its areas; a set piece's its landmark's people), at
+  the tier of the chunk's middling walk from the settlement. Those camps are only the spots it's spread round: **10**
+  lone wanderers (fewer where there's no room, as in the cove's shallows), each **a camp of its own** (one mob), at least
+  **12 m** apart where there's room (no closer than 6), within **20 m** of the area's spots, on open ground in the same
+  country as its spot (shallows or dry ground, highlands or lowland, farmland or not), never on a road, a landmark's
+  footing or the settlement, nor within 18 m of the lair or 8 m of a shrine. The area's mix is kept (casters and leaders
+  among the rest: every kind of its group shows up at least once). A lone one paces further about its spot (up to **9 m**).
+  Pull one and only it comes, unless another of its area has wandered within **5 m** of it (WoW's social pull: that one
+  comes too, and any within 5 m of it). Each comes back by itself 45 s after it falls, once you're 52 m off. A lone one
+  drops a green **0.3 ×** as often as a camp did, and is a rare elite 0.3 × as often; the cheer (and the achievement's
+  camp cleared) is for clearing a whole area. Gloomwood keeps its packs until it moves onto chunks.
 
 ## The biomes' zones: the cave, the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild plains, the jungle, the pirate cove and the red canyons
 - **Only mobs rebuilt WoW-style are laid in camps** (Steve, 2026-12-14, "remove mobs we haven't wowified"; the mob list's
