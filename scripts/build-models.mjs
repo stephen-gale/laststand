@@ -416,6 +416,8 @@ const MODELS = {
   zombie: { src: mob('zombie'), clips: ['Idle', 'Walking_D_Skeletons', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The abominations (scripts/blender/abomination.py, both from one build): the Gutstitch Butcher (cleaver, hook, a third
   // arm) and the Gutstitch Spewer (bile).
+  // The Mossrot Shambler (scripts/blender/mossflayer.py on the troll's build): a risen troll of the Mossrot tribe.
+  mossflayer: { src: mob('mossflayer'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   abomination: { src: mob('abomination'), clips: ['Idle', 'Walking_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   abomspewer: { src: `${process.env.MOBS ?? 'mobs'}/abomination/abomspewer.glb`, clips: ['Idle', 'Walking_A', 'Throw', 'Hit_A', 'Death_A'] },
   ghoul: { src: mob('ghoul'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
@@ -483,7 +485,7 @@ const MODELS = {
   // which writes all three roles from one body): the headhunter with a spear, the axe thrower, the witch doctor with a
   // mask and a staff whose charm glows. One atlas for all three; the forest and sand tribes' atlases are written beside
   // the models as webp and swapped in by the game (TINTS in src/ui/models.ts).
-  troll: { src: mob('troll'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Stab', 'Hit_A', 'Death_A'], tints: ['troll-forest', 'troll-sand'] },
+  troll: { src: mob('troll'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Stab', 'Hit_A', 'Death_A'], tints: ['troll-forest', 'troll-sand', 'troll-moss'] },
   trollaxe: { src: `${process.env.MOBS ?? 'mobs'}/troll/trollaxe.glb`, clips: ['Idle', 'Running_A', 'Throw', 'Hit_A', 'Death_A'] },
   // The ogres (scripts/blender/ogre.py, both from one build): the Bruiser and the two-headed Twinmage.
   ogre: { src: mob('ogre'), clips: ['Idle', 'Walking_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
