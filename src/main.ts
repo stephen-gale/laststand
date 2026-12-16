@@ -11,6 +11,7 @@ import '@fontsource/alegreya-sans/latin-800.css';
 import { MAX_LEVEL, MOB, SHRINE, con, mobScale, questLevel, xpFor, type QuestDef, SHRINE_NAMES, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, spent, tierOpen, xpToNext } from './engine/talents';
 import { ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, setProgress, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, kitOf, onlyFor, slotsFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { atQuests, baseOf, cycleTargets, flights, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
+import { landingPlace, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './engine/names';
 import { ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, PET_FAMILIES, PET_IDS, DEMON_IDS, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
@@ -35,7 +36,7 @@ import { GIVER_SPOTS, inTown } from './engine/town';
 import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type SyncResult } from './ui/cloud';
 import { checkToken, getToken, setToken } from './ui/github';
 import { clearRun, loadRun, saveRun, whereOf, type RunSave } from './ui/runSave';
-import { CharStage } from './ui/charStage';
+import { CharStage, RACE_SCENE, type RaceScene } from './ui/charStage';
 import { characters, deleteCharacter, isStale, newCharacter, renameCharacter, selectCharacter } from './ui/roster';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -206,12 +207,17 @@ async function start() {
     state.givers.some(g => g.status === 'done') ? { glyph: '?', colour: '#ffd200' }
       : state.givers.some(g => g.status === 'offer') ? { glyph: '!', colour: '#ffd200' }
       : state.givers.some(g => g.status === 'taken') ? { glyph: '?', colour: '#a8a8a8' } : null;
+  /** The places of the zone not yet found this visit (the full map hides them: explore.ts). */
+  const fogOf = () => {
+    const z = zone(state.worldSeed), all = placesOf(z), known = state.seen?.seed === state.worldSeed ? state.seen.areas : [landingPlace(z)];
+    return { all, hidden: all.filter((_, k) => !known.includes(k)) };
+  };
   // Tap the mini map: the whole map takes over the screen (the game waits); × or a tap closes it.
   const worldmap = $('worldmap');
   $('minimap').addEventListener('click', () => {
     if (paused || state.phase !== 'fight') return;
     paused = true; worldmap.hidden = false;
-    minimap.drawAll(worldmap.querySelector('canvas')!, state.player.pos, state.player.facing, mapGoals(), mapMarks());
+    minimap.drawAll(worldmap.querySelector('canvas')!, state.player.pos, state.player.facing, mapGoals(), mapMarks(), fogOf());
   });
   worldmap.addEventListener('click', () => { worldmap.hidden = true; paused = false; last = performance.now(); });
   /** What a level brings that you didn't have: an ability, a fighting style or the horse. */
@@ -549,6 +555,7 @@ async function start() {
   // (The one in a run, beside pause.)
   { const g = $('gmute'); g.innerHTML = SPEAKER(isMuted()); g.setAttribute('aria-label', isMuted() ? 'Unmute' : 'Mute'); g.addEventListener('click', toggleMute); }
   let stage: CharStage | null = null; // the character select's dais, while the home screen is up
+  let homeScene: RaceScene | null = null; // the picked character's homeland: its ambience heard on the home screens
   let portrait: Portrait | null = null; // the paper doll's 3D knight, while the Character screen is up
   /** `refresh`: the same screen updated (a talent picked, an item equipped): no entrance animation, and it stays
    *  scrolled where it was. */
@@ -668,8 +675,10 @@ async function start() {
     const pick = (r: typeof picked) => {
       picked = r; session(PICK_KEY, r.id);
       const p = profileOf(r), race = raceOf(p);
-      stage?.show(figureOf(p.cls, race), shownWorn(p), restStyle(p), CLASS_COLOUR[p.cls]);
-      overlay.querySelector<HTMLElement>('.charsel')!.style.setProperty('--cc', CLASS_COLOUR[p.cls]);
+      stage?.show(figureOf(p.cls, race), shownWorn(p), restStyle(p), CLASS_COLOUR[p.cls], race);
+      const sel = overlay.querySelector<HTMLElement>('.charsel')!, sc = RACE_SCENE[race];
+      sel.style.setProperty('--cc', CLASS_COLOUR[p.cls]); sel.style.setProperty('--sky', sc.sky[0]); sel.style.setProperty('--hz', sc.sky[1]);
+      homeScene = sc; // (their homeland's ambience)
       const name = $('selname'); name.textContent = nameOf(p); name.style.color = CLASS_COLOUR[p.cls];
       $('selline').textContent = `Level ${p.level} ${RACE_NAMES[race]} ${CLASS_NAMES[p.cls]}`;
       $('selwhere').textContent = whereOf(r.run) ?? p.city ?? 'Yet to set out';
@@ -1273,6 +1282,7 @@ async function start() {
             if (e.type === 'drop' && e.item.rarity === 'epic') { showBanner(`<span class="epic">${esc(e.item.name)}</span>`, 'Epic!'); document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding'); }
             if (e.type === 'rare') showBanner(`<span class="silver">${esc(e.name)}</span>`, 'A rare elite is near');
             if (e.type === 'discover') { showBanner(`Discovered: ${e.name}`, `+${e.xp} XP`); sfx.learn(); setTimeout(keepRun, 0); }
+            if (e.type === 'explored') setTimeout(() => showBanner(`${BIOME_LABEL[e.zone]} explored`, 'Every place found'), 2200);
             if (e.type === 'questAccept') { const q = questDef(state, e.id), g = state.givers[e.giver]; profile.recent = structuredClone(state.recent); saveProfile(profile); showBanner(q.name, `${askLine(q)} · ${BIOME_LABEL[g.where]}`); setTimeout(keepRun, 0); }
             if (e.type === 'questReady') { const q = questDef(state, e.id); showBanner(q.kind === 'boss' ? `${bossName(lastBoss)} slain!` : q.name, 'Objectives complete'); }
             if (e.type === 'hearth' && !e.on) { castbar.classList.add('stopped'); castbar.querySelector('span')!.textContent = 'Interrupted'; setTimeout(() => { castbar.classList.remove('stopped'); castbar.querySelector('span')!.textContent = 'Hearthstone'; }, 900); }
@@ -1314,7 +1324,7 @@ async function start() {
     // The music of the ground you're on (none on the home screen; quieter while paused or fallen).
     const home = document.body.classList.contains('menu');
     setMusic(home ? null : groundOf(state.place), paused || state.phase === 'dead');
-    setAmbience(home ? null : groundOf(state.place), nearSounds(), paused || state.phase === 'dead');
+    setAmbience(home ? homeScene?.amb ?? null : groundOf(state.place), home ? { fire: homeScene?.braziers ? 7 : Infinity, church: Infinity } : nearSounds(), home ? false : paused || state.phase === 'dead'); // (on the home screens, the homeland's, with the braziers' crackle)
     // HUD.
     const p = state.player, hp = Math.max(0, p.hp);
     hpFill.style.width = `${hp / p.maxHp * 100}%`; hpText.textContent = `${Math.ceil(hp)} / ${p.maxHp}`;
