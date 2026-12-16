@@ -84,12 +84,12 @@ export interface Zone {
  *  plains and the jungle): each fills a 2 × 2 block of chunks, walled in, with two
  *  mouths on its edges where it meets the forest (`entrance` the one nearer the start). A trail leaves the forest's
  *  paths for each mouth, and a passage carries on from it to the rooms inside, joined by tunnels. */
-export type DungeonKind = 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood';
+export type DungeonKind = 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'hinterlands';
 /** The zones: the forest (Gloomwood, with the town) and each biome, in the order the flight master lists them. */
 export type WildKind = 'forest' | DungeonKind;
 export type ZoneKind = WildKind | 'town';
 /** The zones out in the wild (the town's flight master lists these). */
-const SEED_ORDER: WildKind[] = ['forest', 'plains', 'cave', 'swamp', 'crypt', 'desert', 'haunted', 'jungle', 'snow', 'peaks', 'cove', 'canyons', 'moonwood'];
+const SEED_ORDER: WildKind[] = ['forest', 'plains', 'cave', 'swamp', 'crypt', 'desert', 'haunted', 'jungle', 'snow', 'peaks', 'cove', 'canyons', 'moonwood', 'hinterlands'];
 /** The zones you can fly to. (The crypt, a graveyard last, is folded into the haunted woods (Steve, 2026-12-14): its
  *  dead live there and its graveyard is one of their landmarks. It keeps its place in SEED_ORDER so every other zone's,
  *  and your city's, seed stays put.) */
@@ -121,6 +121,9 @@ export interface Cave {
    *  one big lowland stretch round (x, z), r m across to where it starts to fray, its cells (the edge dithered into the
    *  grass), holding every harvest golem camp and the farmstead: `farmCountry`. */
   farm?: { cells: Set<string>; x: number; z: number; r: number };
+  /** The Hinterlands' Aerie crag: a great mass of solid rock (its middle, and about how far it reaches, m), the
+   *  gryphons' aerie at its foot. */
+  peak?: { x: number; z: number; r: number };
 }
 /** A box of scenery cells (inclusive). */
 export interface Box { cx0: number; cx1: number; cz0: number; cz1: number }
@@ -337,11 +340,22 @@ const COVE_TIERS: EnemyType[][][] = [
   [['naga', 'naga', 'naga', 'nagacaster', 'nagacaster'], ['naga', 'naga', 'naga', 'naga', 'naga', 'nagacaster'], ['waterelemental', 'waterelemental', 'waterelemental'], ['waterelemental', 'waterelemental', 'naga', 'naga'], ['naga', 'naga', 'naga', 'naga', 'nagacaster'], ['naga', 'naga', 'nagacaster', 'nagacaster', 'nagacaster'], ['turtle', 'turtle', 'turtle'], ['turtle', 'turtle', 'turtle'], ['crab', 'crab', 'crab', 'crab'], ['crab', 'crab', 'crab'], ['makrura', 'makrura', 'makrurabrute', 'makrurabrute'], ['makrurabrute', 'makrura', 'makrura', 'makrura']],
 ];
 
+// The Hinterlands (2026-12-15, Steve: a zone of its own after Classic's Hinterlands and Arathi's hills): Mossjaw forest
+// troll war bands (headhunters with spears, axe throwers, a witch doctor among the later ones), as the Witherbark and
+// Vilebranch trolls; Wildcrest Gryphons wheeling round the crags in twos and threes, as Aerie Peak's wild gryphons;
+// Highland Owlbeasts, one at first, then twos and threes; and Silvermane Wolf packs, three at first, up to six further in.
+const HINTERLANDS_TIERS: EnemyType[][][] = [
+  [['foresttroll', 'foresttroll', 'foresttrollaxe'], ['foresttroll', 'foresttroll', 'foresttroll'], ['foresttrollaxe', 'foresttrollaxe'], ['gryphon', 'gryphon'], ['owlbeast'], ['silvermane', 'silvermane', 'silvermane'], ['silvermane', 'silvermane']],
+  [['foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer'], ['foresttroll', 'foresttroll', 'foresttroll', 'foresttrollaxe'], ['foresttrollaxe', 'foresttrollaxe', 'foresttrollhexer'], ['gryphon', 'gryphon'], ['gryphon', 'gryphon', 'gryphon'], ['owlbeast', 'owlbeast'], ['silvermane', 'silvermane', 'silvermane', 'silvermane'], ['silvermane', 'silvermane', 'silvermane']],
+  [['foresttroll', 'foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer'], ['foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollaxe'], ['foresttrollhexer', 'foresttrollhexer', 'foresttroll', 'foresttroll'], ['gryphon', 'gryphon', 'gryphon'], ['gryphon', 'gryphon'], ['owlbeast', 'owlbeast'], ['owlbeast', 'owlbeast', 'owlbeast'], ['silvermane', 'silvermane', 'silvermane', 'silvermane', 'silvermane'], ['silvermane', 'silvermane', 'silvermane', 'silvermane']],
+  [['foresttroll', 'foresttroll', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'foresttrollhexer'], ['foresttroll', 'foresttroll', 'foresttroll', 'foresttroll', 'foresttrollaxe'], ['foresttrollaxe', 'foresttrollaxe', 'foresttrollaxe', 'foresttrollhexer'], ['gryphon', 'gryphon', 'gryphon'], ['gryphon', 'gryphon', 'gryphon'], ['owlbeast', 'owlbeast', 'owlbeast'], ['owlbeast', 'owlbeast'], ['silvermane', 'silvermane', 'silvermane', 'silvermane', 'silvermane', 'silvermane'], ['silvermane', 'silvermane', 'silvermane', 'silvermane']],
+];
+
 /** Every mob type a wild zone's camps can hold, in the order its tables first name them (the forest's landmarks' camps
  *  too); used by the zone showcase images (scripts/showcase.py). */
 export function campTypes(kind: WildKind): EnemyType[] {
   const tables: EnemyType[][][][] = kind === 'forest' ? [TIERS, ...Object.values(SITE_TIERS)]
-    : [{ cave: MINE_TIERS, crypt: CRYPT_TIERS, swamp: SWAMP_TIERS, desert: DESERT_TIERS, snow: SNOW_TIERS, peaks: PEAKS_TIERS, haunted: HAUNTED_TIERS, plains: PLAINS_TIERS, jungle: JUNGLE_TIERS, cove: COVE_TIERS, canyons: CANYON_TIERS, moonwood: MOONWOOD_TIERS }[kind]];
+    : [{ cave: MINE_TIERS, crypt: CRYPT_TIERS, swamp: SWAMP_TIERS, desert: DESERT_TIERS, snow: SNOW_TIERS, peaks: PEAKS_TIERS, haunted: HAUNTED_TIERS, plains: PLAINS_TIERS, jungle: JUNGLE_TIERS, cove: COVE_TIERS, canyons: CANYON_TIERS, moonwood: MOONWOOD_TIERS, hinterlands: HINTERLANDS_TIERS }[kind]];
   return [...new Set(tables.flat(3))];
 }
 
@@ -385,7 +399,7 @@ function layCave(r: () => number, kind: DungeonKind, box: Box, land: { cx: numbe
   for (const k of [...open].sort()) {
     const [cx, cz] = k.split(',').map(Number);
     const walls = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dz]) => !open.has(key(cx + dx, cz + dz)) && cellInBox(box, cx + dx, cz + dz));
-    if (walls.length && r() < 0.3 && !['desert', 'snow', 'peaks', 'plains', 'cove', 'canyons', 'moonwood', 'crypt'].includes(kind)) { // (the desert, snowfields, peaks, plains, cove and canyons are light enough: no torches)
+    if (walls.length && r() < 0.3 && !['desert', 'snow', 'peaks', 'plains', 'cove', 'canyons', 'moonwood', 'hinterlands', 'crypt'].includes(kind)) { // (the desert, snowfields, peaks, plains, cove and canyons are light enough: no torches)
       const [dx, dz] = walls[0];
       torches.push({ x: (cx + 0.5 + dx * 0.38) * CELL, z: (cz + 0.5 + dz * 0.38) * CELL });
     }
@@ -453,13 +467,26 @@ function layCave(r: () => number, kind: DungeonKind, box: Box, land: { cx: numbe
     const seen = reach(open, inner[0]);
     for (const k of [...open]) if (!seen.has(k)) open.delete(k);
   }
+  // The Hinterlands' Aerie crag (as Aerie Peak): one great mass of rock standing up out of the hills in the north half
+  // of the zone, well away from the flight point, the gryphons' aerie (a landmark) at its foot. (Solid cells: its
+  // scenery stacks the rock up into pinnacles.)
+  let peak: Cave['peak'];
+  if (kind === 'hinterlands') {
+    const w = box.cx1 - box.cx0 + 1, d = box.cz1 - box.cz0 + 1, R = 5.5 + r() * 1.5, ph = r() * 6.28;
+    const pcx = box.cx0 + Math.floor(w * (0.25 + r() * 0.5)), pcz = box.cz0 + Math.floor(d * (0.22 + r() * 0.16));
+    for (let cx = pcx - 10; cx <= pcx + 10; cx++) for (let cz = pcz - 10; cz <= pcz + 10; cz++) {
+      const a = Math.atan2(cz - pcz, cx - pcx), rr = R * (1 + 0.22 * Math.sin(3 * a + ph) + 0.1 * Math.sin(5 * a - ph));
+      if (Math.hypot(cx - pcx, cz - pcz) < rr && open.has(key(cx, cz))) open.delete(key(cx, cz));
+    }
+    peak = { x: (pcx + 0.5) * CELL, z: (pcz + 0.5) * CELL, r: R * CELL };
+  }
   // Stands of growth and masses of rock all through the open ground, the glades and paths winding between them, none
   // within 20 m of the flight point; whatever they'd cut off is filled in too (solid cells: their scenery packs them).
   // Moonwood's groves of great violet trees; the cave's rock masses (its caverns between); the swamp's and jungle's
   // thickets; the snowfields' pine stands and outcrops. The crypt is a walled graveyard instead (below).
   const CLUMPS: Partial<Record<DungeonKind, { n: number; size: number; brush: number }>> = {
     moonwood: { n: 5.5, size: 12, brush: 0 }, cave: { n: 3.2, size: 10, brush: 0.5 }, swamp: { n: 3.5, size: 10, brush: 0 },
-    jungle: { n: 5, size: 12, brush: 0.2 }, snow: { n: 3, size: 10, brush: 0.3 },
+    jungle: { n: 5, size: 12, brush: 0.2 }, snow: { n: 3, size: 10, brush: 0.3 }, hinterlands: { n: 2.4, size: 9, brush: 0.45 },
   };
   const clear = (cx: number, cz: number) => { const c = { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL }; return inner.every(q => Math.hypot(q.x - c.x, q.z - c.z) > 20); };
   const cl = CLUMPS[kind];
@@ -504,7 +531,7 @@ function layCave(r: () => number, kind: DungeonKind, box: Box, land: { cx: numbe
   }
   const at = yard, lit = torches.filter(t => Math.abs(t.x - yard.x) > SETTLEMENT.wide / 2 + CELL || Math.abs(t.z - yard.z) > SETTLEMENT.deep / 2 + CELL); // (none in the yard: its own pieces only)
   torches.length = 0; torches.push(...lit);
-  return { cave: { kind, name: '' /* (named in zone) */, box, mouths: [], entrance: at, exit: at, start: at, end: at, rooms, open, torches, water, lava, built: new Set() }, camps, yard, gateTo };
+  return { cave: { kind, name: '' /* (named in zone) */, box, mouths: [], entrance: at, exit: at, start: at, end: at, rooms, open, torches, water, lava, built: new Set(), peak }, camps, yard, gateTo };
 }
 
 /** The graveyard (the crypt's zone): its walled square inside the zone's box (GRAVE_MARGIN cells in from the west, east
@@ -669,7 +696,7 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
   const box: Box = { cx0: -WORLD.hw / CELL, cx1: WORLD.hw / CELL - 1, cz0: -WORLD.hh / CELL, cz1: WORLD.hh / CELL - 1 };
   const land = { cx: Math.floor((box.cx0 + box.cx1) / 2) + Math.floor((r() - 0.5) * 2 * CC), cz: box.cz1 - 5 };
   const laid = layCave(r, kind, box, land), cave = laid.cave;
-  const list = { cave: MINE_TIERS, crypt: CRYPT_TIERS, swamp: SWAMP_TIERS, desert: DESERT_TIERS, snow: SNOW_TIERS, peaks: PEAKS_TIERS, haunted: HAUNTED_TIERS, plains: PLAINS_TIERS, jungle: JUNGLE_TIERS, cove: COVE_TIERS, canyons: CANYON_TIERS, moonwood: MOONWOOD_TIERS }[kind];
+  const list = { cave: MINE_TIERS, crypt: CRYPT_TIERS, swamp: SWAMP_TIERS, desert: DESERT_TIERS, snow: SNOW_TIERS, peaks: PEAKS_TIERS, haunted: HAUNTED_TIERS, plains: PLAINS_TIERS, jungle: JUNGLE_TIERS, cove: COVE_TIERS, canyons: CANYON_TIERS, moonwood: MOONWOOD_TIERS, hinterlands: HINTERLANDS_TIERS }[kind];
   // Harder the further you walk from the flight point: four tiers over the walk to the furthest camp.
   const dist = walkDist(cave.open, cave.start), far = (p: Vec) => dist.get(`${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`) ?? 0;
   const most = Math.max(1, ...laid.camps.map(far));
@@ -1209,7 +1236,7 @@ function caveProps(z: Zone, cx: number, cz: number, rnd: () => number): Prop[] {
   if (dg.kind === 'swamp') return swampProps(dg, cx, cz, rnd);
   if (dg.kind === 'desert') return desertProps(dg, cx, cz, rnd);
   if (dg.kind === 'snow') return snowProps(dg, cx, cz, rnd);
-  if (dg.kind === 'peaks' || dg.kind === 'haunted' || dg.kind === 'plains' || dg.kind === 'jungle' || dg.kind === 'cove' || dg.kind === 'canyons' || dg.kind === 'moonwood') return wildProps(dg, cx, cz, rnd);
+  if (dg.kind === 'peaks' || dg.kind === 'haunted' || dg.kind === 'plains' || dg.kind === 'jungle' || dg.kind === 'cove' || dg.kind === 'canyons' || dg.kind === 'moonwood' || dg.kind === 'hinterlands') return wildProps(dg, cx, cz, rnd);
   const out: Prop[] = [], open = dg.open, has = (i: number, j: number) => open.has(`${i},${j}`);
   if (!has(cx, cz)) {
     let near = false;
@@ -1219,9 +1246,22 @@ function caveProps(z: Zone, cx: number, cz: number, rnd: () => number): Prop[] {
       if (rnd() < 0.6) out.push({ kind: pick(rnd(), ['rock_a', 'rock_b', 'rock_c', 'rock_d']), x: x0 + 1 + rnd() * (CELL - 2), z: z0 + 1 + rnd() * (CELL - 2), rot: rnd() * 6.28, scale: PROP_SCALE * (1.2 + rnd() * 0.6), r: 0 });
       return out;
     }
+    if (!near && dg.kind === 'hinterlands' && cellInBox(dg.box, cx, cz)) {
+      // (The Aerie crag's body: great grey pinnacles heaped up, tallest in the middle; an outcrop's: dark pines packed
+      // close among boulders, so it stands as a wooded crag.)
+      const pk = dg.peak, inPeak = pk && Math.hypot((cx + 0.5) * CELL - pk.x, (cz + 0.5) * CELL - pk.z) < pk.r * 1.35;
+      if (inPeak) { const mid = 1 - Math.hypot((cx + 0.5) * CELL - pk!.x, (cz + 0.5) * CELL - pk!.z) / (pk!.r * 1.35); if (rnd() < 0.7) put(pick(rnd(), [['rock_a', 6], ['rock_c', 6.5], ['rock_b', 6.5], ['rock_d', 6]] as [string, number][]), 1 + mid * 0.9 + rnd() * 0.3, 1); }
+      else put(pick(rnd(), [['un_pine_1', 2.6], ['un_pine_3', 2.7], ['un_pine_5', 2.6], ['rock_a', 4.6], ['un_pine_2', 2.3]] as [string, number][]), 0.9 + rnd() * 0.3, 1);
+      return out;
+    }
     if (!near && !edgeWall(dg, cx, cz)) return out;
     // Walls south of open ground stand between it and the camera, so they're kept low; those beside it (east or west)
     // are middling, so a wall never hides you; only walls to the north stand tall.
+    if (dg.peak && Math.hypot((cx + 0.5) * CELL - dg.peak.x, (cz + 0.5) * CELL - dg.peak.z) < dg.peak.r * 1.35) {
+      // (The Aerie crag's faces: sheer grey rock, even on the camera's side.)
+      for (let k = 0; k < 2; k++) put(pick(rnd(), [['rock_a', 4.6], ['rock_c', 4.8], ['rock_b', 4.4], ['rock_d', 4.4]] as [string, number][]), 0.9 + rnd() * 0.3);
+      return out;
+    }
     const camSide = has(cx, cz - 1) || has(cx - 1, cz - 1) || has(cx + 1, cz - 1), beside = has(cx - 1, cz) || has(cx + 1, cz);
     for (let k = 0; k < 3; k++) {
       out.push({ kind: pick(rnd(), ['rock_a', 'rock_b', 'rock_c', 'rock_d', 'rock_e']), x: x0 + 0.5 + rnd() * (CELL - 1), z: z0 + 0.5 + rnd() * (CELL - 1),
@@ -1459,7 +1499,7 @@ function snowProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
  *    by the view) for its walls, mesas and crags; little grows: the odd thorny dead tree or lone acacia, dry tufts, pebbles, bones.
  *  - Moonwood: great oaks, willows and pines in violet and teal leaf (`mw_*`, recoloured by the view), blue-green grass,
  *    pale-glowing mushrooms and flowers, and the white stone of old elven ruins (columns, pillars, broken walls). */
-const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood', { low: [string, number][]; side: [string, number][]; tall: [string, number][]; solid: [string, number][]; dress: [string, number][]; dressing: number }> = {
+const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'hinterlands', { low: [string, number][]; side: [string, number][]; tall: [string, number][]; solid: [string, number][]; dress: [string, number][]; dressing: number }> = {
   peaks: {
     low: [['rock_a', 1.6], ['rock_c', 1.5], ['rock_e', 1.6], ['f_rock_3_a', 0.9]], side: [['rock_a', 3.2], ['rock_b', 3.4], ['rock_d', 3.2]],
     tall: [['rock_a', 5.5], ['rock_b', 6], ['rock_c', 6], ['rock_d', 5.5], ['mountain', 2.4], ['lm_basalt', 1.3], ['lm_obsidian_a', 1.2]], solid: [['rock_b', 3.6], ['rock_d', 3.4], ['un_dead_1', 2], ['lm_obsidian_a', 0.8], ['lm_obsidian_b', 0.8], ['lm_basalt', 0.7]],
@@ -1494,6 +1534,11 @@ const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons
     low: [['mw_bush', FOREST * 1.6], ['mw_rock', 1.6], ['mw_bush_b', FOREST * 1.6]], side: [['mw_oak_2', 2.2], ['mw_willow', 2.2], ['mw_rock', 3]],
     tall: [['mw_oak_1', 2.8], ['mw_oak_3', 2.8], ['mw_oak_4', 2.6], ['mw_willow', 2.6], ['mw_pine', 2.6]], solid: [['mw_oak_5', 2.4], ['mw_column', 1.4], ['mw_pillar', 1.3]],
     dress: [['mw_grass', FOREST * 1.3], ['mw_grass', FOREST * 1.1], ['mw_mush', 3], ['mw_mush_b', 3], ['mw_flower', 3], ['mw_ruin_wall', 0.5], ['mw_column', 1.0], ['mw_mush', 2.4], ['mw_rock', 0.8]], dressing: 0.45,
+  },
+  hinterlands: {
+    low: [['f_rock_3_b', 1], ['f_bush_2_a', FOREST * 1.5], ['rock_e', 1.5], ['f_bush_4_a', FOREST * 1.5]], side: [['un_pine_2', 2], ['un_pine_4', 2], ['rock_b', 3], ['un_oak_2', 1.8]],
+    tall: [['un_pine_1', 2.5], ['un_pine_3', 2.6], ['un_pine_5', 2.5], ['rock_a', 4.8], ['rock_d', 4.4], ['un_pine_1', 2.3]], solid: [['lm_hillock', 1.1], ['lm_hillock', 1.3], ['lm_drystone', 1], ['rock_d', 2.6], ['un_pine_2', 2], ['un_pine_4', 2.1], ['wall_broken', 0.75], ['un_oak_5', 2]],
+    dress: [['f_grass_1_a', FOREST * 1.2], ['f_grass_2_a', FOREST * 1.2], ['f_bush_3_a', FOREST * 1.2], ['f_rock_2_b', FOREST * 1.6], ['f_rock_2_d', FOREST * 1.6], ['lm_drystone', 1], ['sw_flower_3', 3], ['un_stump', 1.6], ['rubble_half', 0.5]], dressing: 0.45,
   },
 };
 /** The second countries' scenery (`Cave.alt`), in place of the zone's own:
