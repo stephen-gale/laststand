@@ -958,10 +958,10 @@ describe('gear', () => {
     for (let seed = 1; seed <= 300; seed++) {
       const s = structuredClone(base); s.seed = seed; s.givers[0] = { quest: 'ears', have: 6, status: 'done', where: 'forest' };
       const r = talkTo(s, 0);
-      const drops = r.events.filter(e => e.type === 'drop');
+      const drops = r.events.filter(e => e.type === 'pickup');
       if (!drops.length) continue;
       n++; expect(drops).toHaveLength(LOOT.quest);
-      if (drops.some(e => e.type === 'drop' && e.item.rarity === 'blue')) blues++;
+      if (drops.some(e => e.type === 'pickup' && e.item.rarity === 'blue')) blues++;
     }
     expect(n).toBeGreaterThan(250);
     expect(blues / n).toBeGreaterThan(0.05); expect(blues / n).toBeLessThan(0.16);
@@ -1467,7 +1467,7 @@ describe('quest rewards', () => {
     expect(r.s.loot).toHaveLength(LOOT.quest);
     const wait = run(r.s, secs(3), { bagFull: true });
     expect(wait.events.some(e => e.type === 'pickup')).toBe(false);
-    expect(wait.events.filter(e => e.type === 'bagFull')).toHaveLength(1); // (told once)
+    expect([...r.events, ...wait.events].filter(e => e.type === 'bagFull')).toHaveLength(1); // (told once)
     expect(wait.s.loot).toHaveLength(LOOT.quest);
     const room = run(wait.s, 1);
     expect(room.events.some(e => e.type === 'pickup')).toBe(true);
