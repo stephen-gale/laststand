@@ -403,9 +403,9 @@ const MODELS = {
   // whelp.py, drake.py, dragon.py), with their own clips; the dragon is the Ember Wyrm. And the drakonid: KayKit's
   // Barbarian rebuilt with a dragon's head, a crest of horns, gold pauldrons, a tail and a glaive (drakonid.py).
   ...Object.fromEntries([['whelp', 'whelp'], ['drake', 'drake'], ['wyrm', 'dragon']].map(([k, n]) => [k, { src: mob(n), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] }])),
-  // Gloomwood's gnolls: KayKit's Barbarian rebuilt in Blender with a hyena's head, a mane and a hump, hunched
+  // The Highbough Wilds' gnolls: KayKit's Barbarian rebuilt in Blender with a hyena's head, a mane and a hump, hunched
   // (scripts/blender/gnoll.py); the Spirithowler and Mauler built on him (gnoll_mystic.py, gnoll_brute.py).
-  // Gloomwood's orc warbands (scripts/blender/orc.py and orc_caster.py): the Orc Grunt (axe and shield) and the Orc
+  // The Highbough Wilds' orc warbands (scripts/blender/orc.py and orc_caster.py): the Orc Grunt (axe and shield) and the Orc
   // Doomcaller (the warlock: robe, skull staff, shadow bolts).
   orc: { src: mob('orc'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   orccaster: { src: mob('orc_caster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
@@ -536,10 +536,10 @@ const MODELS = {
   goblin: { src: mob('goblin'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   goblincaster: { src: mob('goblin_caster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // The jungle's tar beasts (scripts/blender/tarbeast.py, Un'Goro's tar beast on the Barbarian's rig; a spare bog-beast atlas).
-  // The moss flayer (tarbeast.py with FORM=flayer: the bog beast plated in crimson bark), Gloomwood's groves.
+  // The moss flayer (tarbeast.py with FORM=flayer: the bog beast plated in crimson bark), the Highbough Wilds' groves.
   bogbeast: { src: mob('bogbeast'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   tarbeast: { src: mob('tarbeast'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
-  // Gloomwood's treants (scripts/blender/treant.py stomper|tangler, a walking tree on the Barbarian's rig).
+  // The Highbough Wilds' treants (scripts/blender/treant.py stomper|tangler, a walking tree on the Barbarian's rig).
   treant: { src: mob('treant'), clips: ['Idle', 'Running_A', 'Unarmed_Melee_Attack_Punch_A', 'Hit_A', 'Death_A'] },
   treantcaster: { src: mob('treantcaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // The goblin shredder (scripts/blender/shredder.py): a logging walker on the Barbarian's rig, the saw on its right arm.

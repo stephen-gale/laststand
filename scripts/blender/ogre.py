@@ -17,7 +17,7 @@
 # The heads are pieces of their own, not the shared humanoid head: an ogre's face is a brute's, not a person's.
 # The body is not slimmed (scripts/blender/body.py): the bulk is the point.
 #
-# Palettes (material only, the same meshes), each a whole atlas: ogre_texture.png (Gloomwood's ogres: tan-gold skin,
+# Palettes (material only, the same meshes), each a whole atlas: ogre_texture.png (The Highbough Wilds' ogres: tan-gold skin,
 # royal blue bands and loincloth with white stripes, blue tattoos and war paint), ogremage_texture.png (the magi: blue
 # skin, a crimson robe with gold trim), and two colour variants for later: ogre-variant-a (bone-white skin, red bands,
 # as the desert clans) and ogre-variant-b (red skin, charcoal bands, as the fire clans).

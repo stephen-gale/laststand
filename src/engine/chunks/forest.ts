@@ -1,4 +1,4 @@
-// Gloomwood's chunks (docs/zone-chunks.md): open country, each map 22 x 22 cells (4 m each), north at the top;
+// The Highbough Wilds' chunks (docs/zone-chunks.md): open country, each map 22 x 22 cells (4 m each), north at the top;
 // chunks.ts explains the letters. Edges are open: chunks sit beside anything and the warp bends the seams away.
 import type { ChunkDef } from '../chunks';
 

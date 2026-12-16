@@ -21,10 +21,10 @@ and the props it needs) is the Claude Doc "Questfall hand-built zone chunks plan
 
 The red canyons' deck is hand-drawn (`src/engine/chunks/canyons.ts`). The other wild zones' are drawn by
 `python3 scripts/chunk-decks.py` from shared shapes and each zone's features (pools, lava, the cove's shore chunks); edit
-that script and re-run it rather than the .ts files. Gloomwood is chunked too (forest.ts), through the same `biomeZone` as the rest: its woods are the `#` cells (solid), `forestProps` in world.ts thickens trees into them by the distance to the nearest glade.
+that script and re-run it rather than the .ts files. The Highbough Wilds is chunked too (forest.ts), through the same `biomeZone` as the rest: its woods are the `#` cells (solid), `forestProps` in world.ts thickens trees into them by the distance to the nearest glade.
 
 ## Order (Steve's pick: the canyons first)
 
-Red canyons (done), then every other wild zone (done, 2026-12-16: Steve "do this for all zones"), then Gloomwood (done), then the zone plan's zones as they're built (starting zone and Barrens, Gloomwood as Feralas,
+Red canyons (done), then every other wild zone (done, 2026-12-16: Steve "do this for all zones"), then the Highbough Wilds (done), then the zone plan's zones as they're built (starting zone and Barrens, the Highbough Wilds as Feralas,
 Un'Goro (done 2026-12-16: Emberfern Crater, `crater`), Hinterlands (done 2026-12-16: the Verdant Fells, `hinterlands`), Plaguelands (done 2026-12-16: `plague`, The Blighted Marches), Felwood), then the rest. The paused zone threads finish mobs, quests, light and
 sound, but leave layout to chunks.

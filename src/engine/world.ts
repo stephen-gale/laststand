@@ -1,5 +1,5 @@
 // The world: zones, each its own map. The town is a zone of its own, kept from run to run (its seed changes only with
-// "Go to new town"); every other zone is laid out afresh each time you fly there. Gloomwood is the forest: a path winds
+// "Go to new town"); every other zone is laid out afresh each time you fly there. The Highbough Wilds is the forest: a path winds
 // north from its flight point past camps to old ruins, side trails lead to more camps for grinding. Each biome (the cave,
 // the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild plains, the jungle and
 // the pirate cove) is a zone as big as the forest. Only the zone you're in is laid out and drawn. Scenery is worked out cell by cell (a pure function of the zone's seed and the cell),
@@ -68,7 +68,7 @@ export interface CampDef { id: number; x: number; z: number; enemies: EnemyType[
 export interface Prop { kind: string; x: number; z: number; rot: number; scale: number; r: number; sy?: number } // sy: squash the height (low walls)
 
 export interface Zone {
-  /** Which zone this is (the forest, Gloomwood, or a biome), and its name for this run. */
+  /** Which zone this is (the forest, the Highbough Wilds, or a biome), and its name for this run. */
   kind: ZoneKind; name: string;
   /** Where you arrive: the forest's town gate, or a biome's flight point. */
   start: Vec;
@@ -107,8 +107,8 @@ export interface Zone {
  *  mouths on its edges where it meets the forest (`entrance` the one nearer the start). A trail leaves the forest's
  *  paths for each mouth, and a passage carries on from it to the rooms inside, joined by tunnels. */
 export type DungeonKind = 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'crater' | 'plague' | 'hinterlands' | 'barrens' | 'felwood';
-/** The zones: the forest (Gloomwood, with the town) and each biome, in the order the flight master lists them. */
-export type WildKind = DungeonKind; // (Gloomwood, 'forest', a zone like the rest since 2026-12-16)
+/** The zones: the forest (The Highbough Wilds, with the town) and each biome, in the order the flight master lists them. */
+export type WildKind = DungeonKind; // (The Highbough Wilds, 'forest', a zone like the rest since 2026-12-16)
 export type ZoneKind = WildKind | 'town';
 /** The zones out in the wild (the town's flight master lists these). */
 const SEED_ORDER: WildKind[] = ['forest', 'plains', 'cave', 'swamp', 'crypt', 'desert', 'haunted', 'jungle', 'snow', 'peaks', 'cove', 'canyons', 'moonwood', 'crater', 'plague', 'hinterlands', 'barrens', 'felwood'];
@@ -263,8 +263,8 @@ const PLAGUE_TIERS: EnemyType[][][] = [
 ];
 // The starting zone (code name `plains`, once the wild plains; Steve, 2026-12-15: the plains split in two, this the green
 // STARTING zone, Elwynn Forest and Westfall): sounders of ridgeback boars and timber wolf packs in the meadows, Redmask
-// outlaw gangs (cutthroats, firebrands with them later: our Defias, moved from Gloomwood with their lumber mill), gnoll
-// packs (scavengers, then spirithowlers and maulers: Westfall's Riverpaw, shared with Gloomwood), kobold diggers by the
+// outlaw gangs (cutthroats, firebrands with them later: our Defias, moved from the Highbough Wilds with their lumber mill), gnoll
+// packs (scavengers, then spirithowlers and maulers: Westfall's Riverpaw, shared with the Highbough Wilds), kobold diggers by the
 // mine and their camp (rockcallers among the later ones: Elwynn's, from the cave by way of Highbough), and rogue harvest golems (Haybound Threshers, a
 // Scarewatch among the later ones) in the farmland (`Cave.farm`, farmCountry).
 // (Its highlands, the gryphons, owlbeasts and Silvermane Wolves among them, became the Hinterlands, 2026-12-16.)
@@ -382,7 +382,7 @@ const HINTERLANDS_TIERS: EnemyType[][][] = [
 
 /** Every mob type a wild zone's camps can hold, in the order its tables first name them (the forest's landmarks' camps
  *  too); used by the zone showcase images (scripts/showcase.py). */
-/** Each wild zone's camps, by tier (`TIERS` is Gloomwood's). */
+/** Each wild zone's camps, by tier (`TIERS` is the Highbough Wilds'). */
 const TIER_TABLES: Record<DungeonKind, EnemyType[][][]> = { forest: TIERS, cave: MINE_TIERS, crypt: CRYPT_TIERS, swamp: SWAMP_TIERS, desert: DESERT_TIERS, snow: SNOW_TIERS, peaks: PEAKS_TIERS, haunted: HAUNTED_TIERS, plains: PLAINS_TIERS, jungle: JUNGLE_TIERS, cove: COVE_TIERS, canyons: CANYON_TIERS, moonwood: MOONWOOD_TIERS, crater: CRATER_TIERS, plague: PLAGUE_TIERS, hinterlands: HINTERLANDS_TIERS, barrens: BARRENS_TIERS, felwood: FELWOOD_TIERS };
 export function campTypes(kind: WildKind): EnemyType[] {
   const tables: EnemyType[][][][] = [TIER_TABLES[kind]];
@@ -1207,9 +1207,9 @@ function caveProps(z: Zone, cx: number, cz: number, rnd: () => number): Prop[] {
   return out;
 }
 
-/** Gloomwood's old ruins round the boss's lair (m). */
+/** The Highbough Wilds' old ruins round the boss's lair (m). */
 const RUINS_R = 17;
-/** Gloomwood's scenery for one cell (a zone like the rest, from its chunks: glades open, the woods between solid). The
+/** The Highbough Wilds' scenery for one cell (a zone like the rest, from its chunks: glades open, the woods between solid). The
  *  woods thicken with distance from the glades (two trees to a cell deep in: the Ultimate Nature Pack's oaks, birches and
  *  pines near the edge, the lighter Forest Nature Pack and Medieval Hexagon pines further in), with bushes, rocks, stumps
  *  and the odd dead tree between; now and then deep in, one of Feralas's ancient giants or a Highborne ruin. The glades

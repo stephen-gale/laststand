@@ -498,7 +498,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   bat: { hp: 80, radius: 0.5, speed: 4.6, windup: 0.7, active: 0.08, recover: 0.45, cooldown: 1.1, reach: 1.5, damage: 7, arc: 1.4, poise: false, knockScale: 1.3, spawn: 0.5, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.5, clipTo: 1.0 },
   nightwing: { hp: 240, radius: 0.7, speed: 4.0, windup: 0.9, active: 0.1, recover: 0.6, cooldown: 1.5, reach: 1.9, damage: 15, arc: 1.5, poise: true, knockScale: 0.6, spawn: 0.6, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.0, clipImpact: 0.5, clipTo: 1.0 },
   // The goblins' heavy, the crew's hired muscle in iron with a spiked mace and a buckler (the brute's job up top).
-  // Gloomwood's treants (scripts/blender/treant.py, a smooth walking tree on KayKit's Barbarian rig), as Classic's Warpwood
+  // The Highbough Wilds' treants (scripts/blender/treant.py, a smooth walking tree on KayKit's Barbarian rig), as Classic's Warpwood
   // treants of Dire Maul, Feralas's Wandering Forest Walkers and Felwood's Irontree Stompers: the Oldbough Stomper, slow and
   // heavy, a long clawed swipe; the Oldbough Tangler (violet leaves, vines round its arms) keeps back and hurls green bolts
   // of the wild. Both barely moved by knockback; can't be interrupted.
@@ -599,7 +599,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // Their earth-casters (scripts/blender/trogg_caster.py, on the trogg): Gravelback Geomancers, slate-blue, in a hide
   // mantle, a rough stone in the fist; keep back and hurl rocks.
   troggcaster: { hp: 105, radius: 0.5, speed: 3.0, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 13, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'rock', speed: 9, range: 9 } },
-  // Gloomwood's gnolls (built in Blender on KayKit's Barbarian, scripts/blender/gnoll.py): hunched hyena-men in packs.
+  // The Highbough Wilds' gnolls (built in Blender on KayKit's Barbarian, scripts/blender/gnoll.py): hunched hyena-men in packs.
   // Scavengers: a crude cleaver brought down overhead (the one-handed chop), a little tougher than a kobold.
   orccaster: { hp: 125, radius: 0.5, speed: 2.9, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 15, arc: 1, poise: false, knockScale: 0.95, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'shadow', speed: 9, range: 9 } },
   gnoll: { hp: 110, radius: 0.45, speed: 3.6, windup: 0.85, active: 0.08, recover: 0.5, cooldown: 1.3, reach: 1.5, damage: 10, arc: 1.3, poise: false, knockScale: 1.0, spawn: 0.5, hurt: 0.4, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
@@ -808,7 +808,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // in ones and twos: slow, a two-armed clawing slam; hitting it interrupts it.
   // The moss flayer (Steve, 2026-12-16: "the Warpwood moss flayers... a large elemental"; Classic's bog beasts, as Dire
   // Maul's Warpwood Moss Flayers): the tar beast's body plated in crimson bark (tarbeast.py, FORM=flayer), drawn bigger;
-  // in Gloomwood's treant groves. A slow, heavy two-handed slam, staggers only when it means to.
+  // in the Highbough Wilds' treant groves. A slow, heavy two-handed slam, staggers only when it means to.
   bogbeast: { hp: 520, radius: 0.65, speed: 2.4, windup: 1.3, active: 0.1, recover: 0.85, cooldown: 1.9, reach: 1.8, damage: 25, arc: 1.7, poise: true, knockScale: 0.25, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   tarbeast: { hp: 260, radius: 0.8, speed: 2.4, windup: 1.1, active: 0.1, recover: 0.75, cooldown: 1.7, reach: 2.0, damage: 16, arc: 1.6, poise: false, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   // Mountain giants (scripts/blender/giant.py, a smooth stone body on KayKit's Barbarian rig): the red canyons' Rimrock

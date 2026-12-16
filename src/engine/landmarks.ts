@@ -1,4 +1,4 @@
-// The wild zones' landmarks, as Gloomwood has its mill, tower, farmstead and stones: one or two great set pieces in each
+// The wild zones' landmarks, as the Highbough Wilds has its mill, tower, farmstead and stones: one or two great set pieces in each
 // zone (the bones of a dragon on the peaks, a wreck on the cove's sand, a ruined chapel in the haunted woods...), each
 // standing behind one of the zone's camps (that camp's mobs guarding it), dressed round with its own clutter. The
 // models are built in headless Blender (scripts/blender/lm_*.py) as `lm_*` scenery.
@@ -21,7 +21,7 @@ export type MarkKind = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine
   | 'slagpit' | 'blackcrag' | 'ashpillar' | 'searuins' | 'lighthouse' | 'sharkarch' | 'shadowhold' | 'violetdome' | 'loggingcamp' | 'digsite'
   | 'greatlift' | 'derrick' | 'racetrack' // (the WoW zone census's, 2026-12-16)
   | 'icetrolls' | 'crusade' | 'piratelanding' // (the census's, built with their people, 2026-12-16)
-  | 'mill' | 'tower' | 'farm' | 'stones'; // (Gloomwood's)
+  | 'mill' | 'tower' | 'farm' | 'stones'; // (The Highbough Wilds')
 export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: number }
 
 /** Each zone's landmarks, in the order they're placed (each once). Every wild zone has at least three (Steve's rule, for
@@ -69,7 +69,7 @@ export const MARK_NAMES: Record<MarkKind, string> = {
 /** Each landmark's ground (m: kept clear of the zone's own scenery), how far behind its camp it stands, and the mobs
  *  whose camp it would rather stand behind (any camp will do if none of theirs has room). */
 const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?: boolean; alt?: boolean }> = {
-  // Gloomwood's: the mill the Redmask outlaws have taken, the abandoned tower with an ogre's camp in its ruins (goblins
+  // The Highbough Wilds': the mill the Redmask outlaws have taken, the abandoned tower with an ogre's camp in its ruins (goblins
   // serving him), the ruined farmstead's squatters (goblins, then an orc warband), and the stones where wolves den.
   mill: { r: 13, back: 7, mobs: ['woodbandit', 'banditmage'] },
   tower: { r: 11, back: 6.5, mobs: ['ogre', 'ogremage'] },
@@ -769,7 +769,7 @@ export function markProps(m: Mark, r: () => number): Prop[] {
   return out;
 }
 
-/** Gloomwood's landmarks, built from the town's and the forest's own pieces (no model of their own): `put` as markProps's. */
+/** The Highbough Wilds' landmarks, built from the town's and the forest's own pieces (no model of their own): `put` as markProps's. */
 function forestMark(m: Mark, r: () => number): Prop[] {
   const out: Prop[] = [], S = TOWN_SCALE, f = m.rot;
   const at = (a: number, d: number) => ({ x: m.x + Math.sin(f + a) * d, z: m.z + Math.cos(f + a) * d });
