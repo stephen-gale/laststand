@@ -631,8 +631,8 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // The jungle's gorillas (2026-12-15, Steve: WoW-style gorillas; Classic Stranglethorn's Mistvale gorillas, Feralas's
   // Groddoc apes and Un'Goro's): scripts/blender/gorilla.py on KayKit's Barbarian rig. The Mosscrest Gorilla throws big
   // punches; the Mosscrest Silverback, an elder, brings both fists down in a slow, crushing smash and finishes it.
-  gorilla: { hp: 240, radius: 0.6, speed: 3.6, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 1.8, damage: 15, arc: 1.5, poise: false, knockScale: 0.6, spawn: 0.5, hurt: 0.35, clipAttack: 'Unarmed_Melee_Attack_Punch_A', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.2 },
-  silverback: { hp: 400, radius: 0.7, speed: 2.8, windup: 1.2, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.0, damage: 24, arc: 1.5, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.12, clipImpact: 0.56, clipTo: 0.85 },
+  gorilla: { hp: 240, radius: 0.5, speed: 3.6, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 1.6, damage: 15, arc: 1.5, poise: false, knockScale: 0.6, spawn: 0.5, hurt: 0.35, clipAttack: 'Unarmed_Melee_Attack_Punch_A', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.2 },
+  silverback: { hp: 400, radius: 0.6, speed: 2.8, windup: 1.2, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 1.8, damage: 24, arc: 1.5, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.12, clipImpact: 0.56, clipTo: 0.85 },
   // Gryphons (scripts/blender/gryphon.py, a rig and body of its own: no pack has a winged quadruped): the wild plains'
   // Wildcrest Gryphon, in the highlands as the Hinterlands' Razorbeaks. It rears up, wings high, and lunges with beak
   // and talons. Big and strong; can't be interrupted.
