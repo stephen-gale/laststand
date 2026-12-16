@@ -25,7 +25,7 @@ import { ACHIEVEMENTS, CATEGORIES, progressOf, tally, type Achievement, type Cat
 import type { Input, State } from './engine/types';
 import { buzz, groundOf, hushAudio, isMuted, setMuted, setAmbience, setMusic, sfx, unlockAudio } from './ui/audio';
 import { Controls, HOLD_MS } from './ui/input';
-import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, PROCS, STRIKE, STYLE_BTN, TARGET_BTNS, VITALS_BELOW, fan } from './ui/layout';
+import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, FRAMES_CLEAR, PROCS, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, VITALS_BELOW, fan } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigOf, popsOf } from './ui/classes';
 import { figureOf, loadModels, type ModelKey } from './ui/models';
 import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_NAMES, factionOf, raceOf, racesFor, type Faction, type RaceId } from './ui/races';
@@ -42,7 +42,7 @@ import { characters, deleteCharacter, isStale, newCharacter, renameCharacter, se
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $<HTMLCanvasElement>('game');
 const overlay = $('overlay'), banner = $('banner'), buffEl = $('buff');
-const frames = $('frames'), rageFill = $('ragefill'), hpFill = $('hpfill'), hpText = $('hptext'), lvl = $('lvl'), xpFill = $('xpfill');
+const buttonsEl = $('buttons'), frames = $('frames'), rageFill = $('ragefill'), hpFill = $('hpfill'), hpText = $('hptext'), lvl = $('lvl'), xpFill = $('xpfill');
 const questsEl = $('quests'), hearthBtn = $('hearth'), targetEl = $('target'), tgtFill = $('tgtfill'), tgtHp = $('tgthp'), tgtName = $('tgtname'), tgtLvl = $('tgtlvl'), castbar = $('castbar'), errEl = $('err'), questCard = $('questcard'), deathBox = $('deathbox');
 const bStyle = $('b-style'), bStrike = $('b-charge'), bPrev = $('b-tprev'), bNext = $('b-tnext'), tcycle = $('tcycle'); // (the big button: Charge)
 const procs = $('procs'), swingBar = document.querySelector('#vitals .swing') as HTMLElement, swingFill = $('swingfill');
@@ -130,9 +130,12 @@ const at = (el: HTMLElement, x: number, y: number) => { el.style.left = `${x}px`
  *  learned, Heroic Strike takes the big button's place and size; when Charge comes, it glides out to its place in the
  *  fan (the buttons ease between places: `#buttons.anim`). */
 let arcKey = '';
+/** How high the cluster's buttons reach (px over its bottom, their rims included): the frames keep above it. */
+let fanTop = STRIKE.y + STRIKE.size / 2 + 5;
 function placeArc(known: AbilityId[], heroicBig = false) {
   const k = `${known.join()}|${heroicBig}`; if (k === arcKey) return; arcKey = k;
   const inFan = heroicBig ? known.filter(id => id !== 'heroic') : known, pos = fan(inFan);
+  fanTop = Math.max(STRIKE.y + STRIKE.size / 2, ...inFan.map(id => pos[id]!.y + SLOT_SIZE / 2)) + 5;
   for (const id of inFan) { at(abilityBtn[id], pos[id]!.x, pos[id]!.y); abilityBtn[id].classList.remove('big'); }
   if (heroicBig) { at(abilityBtn.heroic, STRIKE.x, STRIKE.y); abilityBtn.heroic.classList.add('big'); }
 }
@@ -1379,7 +1382,9 @@ async function start() {
     const bar = barOf(CLS, state.style); // (the Hunter's Focus, the casters' and Paladin's Mana blue, the Rogue's Energy yellow, as WoW's)
     for (const k of ['focus', 'mana', 'energy'] as const) rageFill.parentElement!.classList.toggle(k, bar === k);
     // Health and rage over his head.
-    const uf = view.underFeet(), oh = view.overHead(); frames.style.transform = `translateY(${Math.round(uf.y + VITALS_BELOW)}px)`; // (under him: his frame and his target's)
+    // (under him: his frame and his target's, but never down over the ability fan: the target's would cover its top button)
+    const uf = view.underFeet(), oh = view.overHead(), clear = buttonsEl.getBoundingClientRect().bottom - fanTop - FRAMES_CLEAR - frames.offsetHeight;
+    frames.style.transform = `translateY(${Math.round(Math.min(uf.y + VITALS_BELOW, clear))}px)`;
     castbar.style.transform = `translate(${Math.round(oh.x - 70)}px, ${Math.round(oh.y - 30)}px)`; // (over his head)
     drawTarget(tgt);
     // Overpower and Execute over his head.

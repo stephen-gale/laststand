@@ -1134,12 +1134,12 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
   // (Round the Jadeblight Weald, the forest beyond its rim is dead too: its trees black and blighted, its hills dark.)
   if (z.kind === 'felwood') for (const q of out) {
     if (q.kind === 'mountain') q.kind = 'fw_mountain';
-    else if (/^(f_tree|tree_|un_oak|un_birch|un_pine|un_dead)/.test(q.kind)) { q.kind = FEL_TREES[Math.floor((q.x * 7.3 + q.z * 3.1) & 0xffff) % FEL_TREES.length]; q.scale = 2.2 + (q.scale % 0.5); }
+    else if (/^(f_tree|tree_|un_oak|un_birch|un_pine|un_dead)/.test(q.kind)) { q.kind = FEL_TREES[Math.floor((q.x * 7.3 + q.z * 3.1) & 0xffff) % FEL_TREES.length]; q.scale = 1 + (q.scale % 0.3); }
   }
   propCache.set(key, out);
   return out;
 }
-const FEL_TREES = ['fw_dead_1', 'fw_dead_2', 'fw_willow', 'fw_dead_1', 'fw_oak_1', 'fw_dead_2'];
+const FEL_TREES = ['lm_feltree_giant', 'lm_feltree_twisted', 'lm_feltree_rust', 'lm_feltree_weeping', 'lm_feltree_giant', 'lm_feltree_snag']; // (the Weald's own sickly trees: scripts/blender/lm_feltrees.py)
 
 /** Whether a solid cell is part of an area's outer wall near one of its mouths (dressed, as the rest of the outside of an
  *  area hides behind the mountains round it). */
@@ -1486,7 +1486,7 @@ function snowProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
  *    pits (`water`) drawn by the view.
  *  - The Plaguelands: the blight (`pl_*`, recoloured by the view): dead trees bleached grey-brown, the dead orchards'
  *    fruit trees bare and sickly, grey crags, broken fences and farm walls, graves, bones and dead tufts.
- *  - The Jadeblight Weald (`felwood`): black dead trees and the odd oak in sickly olive leaf (`fw_*`, recoloured by the
+ *  - The Jadeblight Weald (`felwood`): sickly trees of its own (`lm_feltree_*`: great pale trunks, twisted and weeping trees, withered olive and rust crowns, dead snags with fel-green fungus) and other `fw_*` scenery (recoloured by the
  *    view), dark rock, fel-green toadstools and flowers glowing, stained elven ruins, bones; jadefire pools (its `lava`). */
 const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'crater' | 'plague' | 'hinterlands' | 'barrens' | 'felwood', { low: [string, number][]; side: [string, number][]; tall: [string, number][]; solid: [string, number][]; dress: [string, number][]; dressing: number }> = {
   peaks: {
@@ -1535,8 +1535,8 @@ const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons
     dress: [['mw_grass', FOREST * 1.3], ['mw_grass', FOREST * 1.1], ['mw_mush', 3], ['mw_mush_b', 3], ['mw_flower', 3], ['mw_ruin_wall', 0.5], ['mw_column', 1.0], ['mw_mush', 2.4], ['mw_rock', 0.8]], dressing: 0.45,
   },
   felwood: {
-    low: [['fw_bush', FOREST * 1.5], ['fw_rock', 1.6], ['fw_dead_s', HW * 1.4]], side: [['fw_dead_m', HW * 1.6], ['fw_dead_1', 2.2], ['fw_dead_2', 2.2], ['fw_oak_2', 2.1], ['fw_rock', 3]],
-    tall: [['fw_dead_l', HW * 2], ['fw_dead_2', 2.6], ['fw_willow', 2.4], ['fw_dead_1', 2.6], ['fw_oak_1', 2.6], ['fw_pine', 2.5]], solid: [['fw_dead_l', HW * 1.7], ['fw_dead_1', 2.2], ['fw_column', 1.3], ['fw_rock', 2.8]],
+    low: [['fw_bush', FOREST * 1.5], ['fw_rock', 1.6], ['fw_dead_s', HW * 1.4]], side: [['fw_dead_m', HW * 1.6], ['lm_feltree_snag', 1.0], ['lm_feltree_rust', 0.9], ['lm_feltree_twisted', 0.85], ['fw_rock', 3]],
+    tall: [['lm_feltree_giant', 1.0], ['lm_feltree_twisted', 1.1], ['lm_feltree_weeping', 1.15], ['lm_feltree_rust', 1.15], ['lm_feltree_giant', 0.85], ['fw_dead_l', HW * 2]], solid: [['lm_feltree_snag', 1.1], ['lm_feltree_weeping', 1.0], ['fw_column', 1.3], ['fw_rock', 2.8]],
     dress: [['fw_grass', FOREST * 1.2], ['fw_mush', 3], ['fw_mush_b', 3], ['fw_flower', 3], ['fw_dead_s', HW * 1.2], ['fw_ruin_wall', 0.5], ['un_stump', 1.6], ['hw_bone_a', HW], ['hw_skull', HW], ['fw_mush', 2.4], ['fw_rock', 0.8]], dressing: 0.4,
   },
   plague: {
@@ -1596,7 +1596,7 @@ function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
     }
     if (!near && dg.kind === 'felwood' && cellInBox(dg.box, cx, cz)) {
       // (A stand's heart: black dead trees and sick oaks packed close.)
-      put(pick(rnd(), [['fw_dead_l', HW * 2.1], ['fw_dead_2', 2.8], ['fw_dead_1', 2.8], ['fw_oak_1', 2.8], ['fw_oak_5', 2.5], ['fw_willow', 2.6]] as [string, number][]), 0.9 + rnd() * 0.3, 1);
+      put(pick(rnd(), [['lm_feltree_giant', 1.1], ['lm_feltree_twisted', 1.2], ['lm_feltree_rust', 1.2], ['lm_feltree_weeping', 1.2], ['lm_feltree_giant', 0.95], ['fw_dead_l', HW * 2.1]] as [string, number][]), 0.9 + rnd() * 0.3, 1);
       return out;
     }
     if (!near && dg.kind === 'jungle' && cellInBox(dg.box, cx, cz)) {

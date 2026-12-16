@@ -49,16 +49,11 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   mw_column: { file: 'column', mul: [0.95, 0.95, 1.15] },
   mw_pillar: { file: 'pillar_dec', mul: [0.95, 0.95, 1.15] },
   mw_ruin_wall: { file: 'wall_broken', mul: [0.95, 0.95, 1.15] },
-  // The Jadeblight Weald (Felwood): the dead trees black, the few living oaks and pines in a sickly olive, the rock dark, toadstools
+  // The Jadeblight Weald (Felwood; its trees are its own, lm_feltree_*): the dead brush black, the rock dark, toadstools
   // and flowers glowing fel green (`glow`: a material's own light), the elven ruins stained green-grey.
-  fw_dead_1: { file: 'un_dead_1', colour: { Wood: [0.045, 0.04, 0.045] } },
-  fw_dead_2: { file: 'un_dead_2', colour: { Wood: [0.05, 0.045, 0.05] } },
-  fw_willow: { file: 'un_willow_dead', colour: { Wood: [0.05, 0.045, 0.05] } },
   fw_dead_l: { file: 'hw_dead_l', mul: [0.3, 0.32, 0.3] },
   fw_dead_m: { file: 'hw_dead_m', mul: [0.3, 0.32, 0.3] },
   fw_dead_s: { file: 'hw_dead_s', mul: [0.32, 0.36, 0.3] },
-  ...Object.fromEntries([1, 2, 3, 5].map(k => [`fw_oak_${k}`, { file: `un_oak_${k}`, colour: { Green: [0.13, 0.12, 0.025], Wood: [0.05, 0.045, 0.05] } as Record<string, [number, number, number]> }])),
-  fw_pine: { file: 'un_pine_2', colour: { Green: [0.07, 0.08, 0.025], Wood: [0.05, 0.045, 0.05] } },
   fw_bush: { file: 'f_bush_2_a', mul: [0.55, 0.7, 0.25] },
   fw_grass: { file: 'f_grass_1_a', mul: [0.6, 0.78, 0.28] },
   fw_rock: { file: 'rock_c', mul: [0.5, 0.56, 0.48] },
