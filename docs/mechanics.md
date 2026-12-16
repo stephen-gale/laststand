@@ -793,11 +793,11 @@ time). Drawn as KayKit's Mage: her hat is her helm, her robe her chest piece.
 |---|---|---|---|
 | Fire Blast | 2 | 15 | As Arcane Shot: an instant blast of fire, the shot +0.9 units; it gives no Mana. On the GCD |
 | Frostbolt | 1 | +15 | As Concussive Shot: costs none, gives 15 Mana (from level 2). 0.3 units, and the target is **chilled**: everything it does at 55% speed for 4 s. 5 s cooldown |
-| Arcane Missiles | 4 | 20 | As Multi-Shot: violet missiles at her target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
+| Arcane Missiles | 10 | 20 | As Multi-Shot: violet missiles at her target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
 | Ignite | 6 | 10 | As Poison Sting: her target burns (its icon as a debuff), 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Magic Weakness | 8 | 0 | A passive, as Hunter's Mark: every Fire Blast leaves its target taking 15% more from everything (her spells and bolts alike) for 20 s |
-| Wand Specialization | 10 | 0 | A passive, as Piercing Shots was: each Shoot bolt carries on through its target into the next enemy it meets, for half |
-| Frost Nova | 14 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
+| Wand Specialization | 14 | 0 | A passive, as Piercing Shots was: each Shoot bolt carries on through its target into the next enemy it meets, for half |
+| Frost Nova | 4 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
 | Ice Lance | 12 | 5 | As Rapid Fire (WoW's Fingers of Frost): ready once she crits (it keeps till used), a lance of ice, 1.6 units |
 | Pyroblast | 18 | 15 | As Kill Shot: a great ball of fire, only on a target under 20% health, 3 units |
 
@@ -866,10 +866,10 @@ Troll once there is one). She learns her talents at the **church** in the city (
 |---|---|---|---|
 | Mind Flay | 1 | +15 | Her big button, as Concussive Shot: gives Mana, 0.3 units, and its target **slowed** to 55% for 4 s. 5 s cooldown |
 | Mind Blast | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. On the GCD |
-| Holy Nova | 4 | 20 | As Multi-Shot: light at her target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
+| Holy Nova | 10 | 20 | As Multi-Shot: light at her target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
 | Shadow Word: Pain | 6 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Shadow Weaving | 8 | 0 | A passive, as Hunter's Mark: every Mind Blast leaves its target taking 15% more from everything for 20 s |
-| Power Word: Shield | 10 | 0 | A passive, in Tame Beast's place: a golden shield worth **10% of her max health**, full again whenever nothing is fighting her, kept till blows break it (it takes them before her health). No timer |
+| Power Word: Shield | 4 | 0 | A passive, in Tame Beast's place: a golden shield worth **10% of her max health**, full again whenever nothing is fighting her, kept till blows break it (it takes them before her health). No timer |
 | Smite | 12 | 5 | As Rapid Fire (WoW's Surge of Light): ready once she crits, 1.6 units |
 | Psychic Scream | 14 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
 | Holy Fire | 18 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
@@ -885,16 +885,16 @@ garrison as the Wizard's Sanctum is, `trainerHall` in `src/engine/town.ts`).
 |---|---|---|---|
 | Death Coil | 1 | +15 | His big button, as Concussive Shot: gives Mana, 0.3 units, and its target **cowers** (slowed to 55% for 4 s). 5 s cooldown |
 | Shadow Bolt | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. On the GCD |
-| Rain of Fire | 4 | 20 | As Multi-Shot: fire on his target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
+| Rain of Fire | 10 | 20 | As Multi-Shot: fire on his target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
 | Corruption | 6 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Shadow Vulnerability | 8 | 0 | A passive, as Hunter's Mark: every Shadow Bolt leaves its target taking 15% more from everything for 20 s |
-| Summon Demon | 10 | 0 | A passive, as Tame Beast: his demon at his side (below) |
+| Summon Demon | 4 | 0 | A passive, as Tame Beast: his demon at his side (below) |
 | Shadowburn | 12 | 5 | As Rapid Fire (WoW's Shadow Trance): ready once he crits, 1.6 units |
 | Howl of Terror | 14 | 15 | As Frost Trap, sprung at once round him (only with an enemy within 5 m): everything within 5 m cowers at 55% speed for 10 s. 4 s cooldown |
 | Drain Soul | 18 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
 
 - **His demon** works as the Hunter's pet (its health and damage drawn on his, it falls and gets up the same way), but
-  is summoned, not tamed: the **Imp** comes at level 10 by itself; the **Voidwalker** is bound at the Shadowed Hall
+  is summoned, not tamed: the **Voidwalker** (the tank) comes at level 4 by itself; the **Imp** is bound at the Shadowed Hall
   ("Summon demon" under its talents), and he can swap back any time. Drawn for now as an ember elemental and a wraith.
 
 | Demon | Health | Damage | Speed | Its way |

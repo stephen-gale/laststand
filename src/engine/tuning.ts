@@ -204,11 +204,11 @@ export const ABILITIES = {
   // instant (no cast bars, as every move in the game). Here for their names and levels.
   fireblast: { name: 'Fire Blast', level: 2, rage: 15 }, // as Arcane Shot: instant
   frostbolt: { name: 'Frostbolt', level: 1, rage: -15 }, // as Concussive Shot: gives Mana, chills (slows) her target
-  missiles: { name: 'Arcane Missiles', level: 4, rage: 20 }, // as Multi-Shot: her target and the nearest others round it
+  missiles: { name: 'Arcane Missiles', level: 10, rage: 20 }, // as Multi-Shot: her target and the nearest others round it
   ignite: { name: 'Ignite', level: 6, rage: 10 }, // as Poison Sting: her target burns
   weakness: { name: 'Magic Weakness', level: 8, rage: 0 }, // a passive, as Hunter's Mark: Fire Blast's target takes more from everything
-  wandspec: { name: 'Wand Specialization', level: 10, rage: 0 }, // a passive, as Piercing Shots: Shoot's bolts carry on
-  nova: { name: 'Frost Nova', level: 14, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round her
+  wandspec: { name: 'Wand Specialization', level: 14, rage: 0 }, // a passive, as Piercing Shots: Shoot's bolts carry on
+  nova: { name: 'Frost Nova', level: 4, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round her
   icelance: { name: 'Ice Lance', level: 12, rage: 5 }, // as Rapid Fire: after a crit (WoW's Fingers of Frost)
   pyroblast: { name: 'Pyroblast', level: 18, rage: 15 }, // as Kill Shot: a target under 20% health
   // The Rogue's (Energy for rage; Classic WoW's rogue moves): each works as its Warrior twin (TWIN), with its numbers.
@@ -224,20 +224,20 @@ export const ABILITIES = {
   // The Priest's (Mana; Classic WoW's priest spells), each as its Hunter twin.
   mindflay: { name: 'Mind Flay', level: 1, rage: -15 }, // as Concussive Shot: gives Mana, her target slowed
   mindblast: { name: 'Mind Blast', level: 2, rage: 15 }, // as Arcane Shot
-  holynova: { name: 'Holy Nova', level: 4, rage: 20 }, // as Multi-Shot: light bursts on her target and those beside it
+  holynova: { name: 'Holy Nova', level: 10, rage: 20 }, // as Multi-Shot: light bursts on her target and those beside it
   swpain: { name: 'Shadow Word: Pain', level: 6, rage: 10 }, // as Poison Sting
   weaving: { name: 'Shadow Weaving', level: 8, rage: 0 }, // a passive, as Hunter's Mark: Mind Blast's target takes more
-  pwshield: { name: 'Power Word: Shield', level: 10, rage: 0, share: 0.1 }, // a passive (in Tame Beast's place): a shield of `share` of her max health whenever a fight starts, kept till broken
+  pwshield: { name: 'Power Word: Shield', level: 4, rage: 0, share: 0.1 }, // a passive (in Tame Beast's place): a shield of `share` of her max health whenever a fight starts, kept till broken
   psychicscream: { name: 'Psychic Scream', level: 14, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round her (as Frost Nova)
   smite: { name: 'Smite', level: 12, rage: 5 }, // as Rapid Fire: after a crit (Surge of Light)
   holyfire: { name: 'Holy Fire', level: 18, rage: 15 }, // as Kill Shot
   // The Warlock's.
   deathcoil: { name: 'Death Coil', level: 1, rage: -15 }, // as Concussive Shot: his target cowers (slowed)
   shadowbolt: { name: 'Shadow Bolt', level: 2, rage: 15 }, // as Arcane Shot
-  rainoffire: { name: 'Rain of Fire', level: 4, rage: 20 }, // as Multi-Shot
+  rainoffire: { name: 'Rain of Fire', level: 10, rage: 20 }, // as Multi-Shot
   corruption: { name: 'Corruption', level: 6, rage: 10 }, // as Poison Sting
   shadowvuln: { name: 'Shadow Vulnerability', level: 8, rage: 0 }, // a passive, as Hunter's Mark: Shadow Bolt's target takes more
-  demon: { name: 'Summon Demon', level: 10, rage: 0 }, // a passive, as Tame Beast: his demon (PET_FAMILIES' demons), picked at his trainer
+  demon: { name: 'Summon Demon', level: 4, rage: 0 }, // a passive, as Tame Beast: his demon (PET_FAMILIES' demons), picked at his trainer
   howl: { name: 'Howl of Terror', level: 14, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round him
   shadowburn: { name: 'Shadowburn', level: 12, rage: 5 }, // as Rapid Fire: after a crit (Shadow Trance)
   drainsoul: { name: 'Drain Soul', level: 18, rage: 15 }, // as Kill Shot
