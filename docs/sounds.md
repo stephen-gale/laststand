@@ -51,7 +51,15 @@ other) is `docs/sound-libraries.tsv`; this page is the curated part.
 
 Each mob wants up to four sounds: **notices you** (`campWoke`), **attacks** (`windup`), **hurt** (`hit`, a few at
 most), **dies** (`kill`); casters also need their spell (`shot` by kind: fireball, waterbolt, lightning, shadow, hex,
-moonfire, rock). Mobs share a voice family, pitched and layered to tell them apart. None have voices yet.
+moonfire, rock). Mobs share a voice family, pitched and layered to tell them apart.
+
+**In the game (2026-12-15):** `src/ui/voices.ts` maps every mob type to a family and pitch; `VOICES` in
+`scripts/build-sfx.py` gives each family's cues (`v_<family>_a` the camp turning on you, `_x` a blow winding up (about a
+third of them), `_d` dying). The camp's call is the nearest of it, once each time it turns on you (`campCalls` in
+view.ts); at most one voice every 0.45 s. No hurt sounds yet. Families from the fetched libraries: orc, troll, small,
+murloc, man, woman, undead, ghost, dog, worgen, cat, bear, boar, herd, raptor, trex, dragon, snake, bird, pterro, bat, bug,
+rock, air, water, fire, ooze, tree, saw (shredder chainsaw), mech, monster (anything unlisted). A new mob: add its type
+to `VOICE`. The table below is the wish list for richer families (most libraries fetched hold only a few files).
 
 | Family | Mobs (type ids) | Library (bundle) |
 |---|---|---|

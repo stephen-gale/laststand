@@ -553,8 +553,8 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // The cave's troggs (scripts/blender/trogg.py, on KayKit's Barbarian): Gravelback Skullbashers, hunched, long-armed
   // cave brutes crusted with stone, in bands; a stone-studded club brought down overhead (the barbarian's one-handed chop).
   trogg: { hp: 130, radius: 0.5, speed: 3.3, windup: 0.95, active: 0.08, recover: 0.55, cooldown: 1.4, reach: 1.6, damage: 12, arc: 1.3, poise: false, knockScale: 0.9, spawn: 0.5, hurt: 0.4, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  // Their earth-casters (scripts/blender/trogg_caster.py, on the trogg): Gravelback Geomancers, slate-blue, with glowing
-  // rocks hanging over their shoulders; keep back and hurl rocks.
+  // Their earth-casters (scripts/blender/trogg_caster.py, on the trogg): Gravelback Geomancers, slate-blue, in a hide
+  // mantle, a rough stone in the fist; keep back and hurl rocks.
   troggcaster: { hp: 105, radius: 0.5, speed: 3.0, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 13, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'rock', speed: 9, range: 9 } },
   // Gloomwood's gnolls (built in Blender on KayKit's Barbarian, scripts/blender/gnoll.py): hunched hyena-men in packs.
   // Scavengers: a crude cleaver brought down overhead (the one-handed chop), a little tougher than a kobold.
