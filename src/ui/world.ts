@@ -7,7 +7,7 @@ import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { paintGround, grainFloor } from './ground';
 import { CoverView } from './cover';
-import { heightAt } from './terrain';
+import { groundAt } from './terrain';
 import { CELL, CHUNKS, WORLD, cellProps, openness, zone, type Prop } from '../engine/world';
 
 const CHUNK = 24; // metres; 6 × 6 scenery cells (bigger chunks, fewer draw calls)
@@ -228,7 +228,7 @@ export class WorldView {
     const geo = new THREE.PlaneGeometry(GROUND.w, GROUND.h, Math.round(GROUND.w / 2), Math.round(GROUND.h / 2));
     geo.rotateX(-Math.PI / 2);
     const gp = geo.getAttribute('position');
-    for (let k = 0; k < gp.count; k++) gp.setY(k, heightAt(gp.getX(k), gp.getZ(k)));
+    for (let k = 0; k < gp.count; k++) gp.setY(k, groundAt(gp.getX(k), gp.getZ(k)));
     geo.computeVertexNormals();
     const ground = new THREE.Mesh(geo, mat); // (east and west of it are the areas, with floors of their own)
     ground.receiveShadow = true;
@@ -255,6 +255,9 @@ export class WorldView {
       if (alt) { s.fillStyle = alt[0]; for (const k of dg.alt!) { if (dg.open.has(k)) continue; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); } }
       // (The plains' farmland, `Cave.farm`: a dry, dusty olive, Westfall's; its frayed edge blends it into the grass.)
       for (const k of dg.open) { s.fillStyle = dg.farm?.cells.has(k) ? '#8e8a52' : alt && dg.alt!.has(k) ? alt[1] : FLOOR[dg.kind][1]; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }
+      // (A chunked zone's roads, packed paler dirt, and its chasms, dark at the bottom.)
+      for (const k of dg.road ?? []) { s.fillStyle = alt && dg.alt!.has(k) ? '#a8a294' : '#d2a26c'; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }
+      for (const k of dg.chasm ?? []) { s.fillStyle = '#2e140c'; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }
       const c = document.createElement('canvas'); c.width = W * PX; c.height = H * PX;
       const g = c.getContext('2d')!;
       g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(small, 0, 0, c.width, c.height);
@@ -277,9 +280,12 @@ export class WorldView {
       }
       g.globalCompositeOperation = 'source-over';
       const tex = baked(c); tex.colorSpace = THREE.SRGBColorSpace;
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(W * CELL, H * CELL), new THREE.MeshStandardMaterial({ map: tex, roughness: 1, transparent: true }));
+      // (Flat, or with a chunked zone's chasms cut into it: a 2 m grid, its heights baked in as the ground's are.)
+      const fgeo = dg.chasm?.size ? new THREE.PlaneGeometry(W * CELL, H * CELL, W * 2, H * 2) : new THREE.PlaneGeometry(W * CELL, H * CELL);
+      fgeo.rotateX(-Math.PI / 2);
+      if (dg.chasm?.size) { const fp = fgeo.getAttribute('position'), ox = (X0 + W / 2) * CELL, oz = (Z0 + H / 2) * CELL; for (let k = 0; k < fp.count; k++) fp.setY(k, groundAt(fp.getX(k) + ox, fp.getZ(k) + oz)); fgeo.computeVertexNormals(); }
+      const floor = new THREE.Mesh(fgeo, new THREE.MeshStandardMaterial({ map: tex, roughness: 1, transparent: true }));
       grainFloor(floor.material as THREE.MeshStandardMaterial, dg.kind);
-      floor.rotation.x = -Math.PI / 2;
       floor.position.set((X0 + W / 2) * CELL, 0.02, (Z0 + H / 2) * CELL); // (over the forest's ground; the crypt's tiles are lifted over it) // (under the crypt's tiles, so they don't flicker against it)
       floor.receiveShadow = true;
       this.group.add(floor);

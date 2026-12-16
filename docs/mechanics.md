@@ -400,6 +400,21 @@ the band's bottom up to five above it.
   chunks**, each 64 m square (448 × 384 m in all), all forest. Chunks are big so the grid doesn't show: each holds two or three
   camps (or a landmark), paths bend through them, and ridges wander either side of the borders. The forest's south edge stays out of sight: you can't go further south than
   near it.
+- **Hand-built chunks** (Steve, 2026-12-16; `src/engine/chunks.ts`, plan: `docs/zone-chunks.md`): the **red canyons**
+  are laid out from a deck of designed chunks instead (`src/engine/chunks/canyons.ts`), the other wild zones to follow.
+  Each chunk is a 22 × 22 cell map (**88 m** square): rock, open ground, road, chasm, bridge, camps, its landmark, the
+  boss's lair, the settlement's yard. A zone is **5 × 4 chunks** (440 × 352 m, rock round it to the zone's edge), fitted
+  afresh every flight: a random tree of ways between chunks from the settlement (south edge, open north only), about one
+  in five other borders opened too for loops, then the settlement, the lair (north half), **every** set piece (spread
+  out) and links (least used first, a link at most its `max` times) each turned and mirrored to fit. A chunk's side is
+  read in thirds; in the canyons only the middle third is ever open, so it's a maze of canyons with the road running
+  through every chunk. A set piece's camps are its landmark's people (`markMobs`) when its tier has any; camps' tiers
+  go by the walk from the settlement as elsewhere. **Chasms** can't be walked into; the ground is cut 7 m deep under them
+  (`groundAt` in `terrain.ts`: only where every cell a point touches is chasm, so the lip stays at the top), and a
+  **rope bridge** (`lm_rope_bridge`, 16 m, stretched to the span) crosses each. The canyons' deck: the Landing, the
+  Matriarch's Crag (lair), six landmark chunks (roost, wolf den, great totem, bramble den, raptor nest, kodo graveyard
+  on grey Desolace ground) and seven links (canyon run, bend, fork, four ways, rope bridge gorge, box canyon (at most
+  twice), grey flats).
 - **Settlements:** every wild zone has a small walled one where you land (`layTown` in `src/engine/town.ts`, kind
   `settlement`), laid out afresh with the zone: walls **32 × 24 m** (the first town's size; a tower at each corner, the
   south wall low) with its gates **open**, a well, two homes by the gate, a tavern or blacksmith, a church, lumber mill,

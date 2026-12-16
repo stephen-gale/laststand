@@ -1127,16 +1127,16 @@ describe('zones', () => {
         expect(z.camps.length).toBeGreaterThanOrEqual(40);
         expect(new Set(z.camps.map(x => x.tier))).toEqual(new Set([0, 1, 2, 3]));
         expect(z.shrines).toHaveLength(4);
-        // Harder further off: the nearest camps the easiest.
-        const near = [...z.camps].sort((a, b) => Math.hypot(a.x - z.start.x, a.z - z.start.z) - Math.hypot(b.x - z.start.x, b.z - z.start.z)).slice(0, 3);
-        expect(near.every(x => x.tier <= 1)).toBe(true);
         // Everything inside is reachable from where you land.
         const key = (p: { x: number; z: number }) => `${Math.floor(p.x / 4)},${Math.floor(p.z / 4)}`;
-        const seen = new Set([key(c.start)]), todo = [key(c.start)];
-        while (todo.length) {
-          const [x, y] = todo.pop()!.split(',').map(Number);
-          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = `${x + dx},${y + dy}`; if (c.open.has(n) && !seen.has(n)) { seen.add(n); todo.push(n); } }
+        const seen = new Map([[key(c.start), 0]]), todo = [key(c.start)];
+        for (let i = 0; i < todo.length; i++) {
+          const [x, y] = todo[i].split(',').map(Number);
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = `${x + dx},${y + dy}`; if (c.open.has(n) && !seen.has(n)) { seen.set(n, seen.get(todo[i])! + 1); todo.push(n); } }
         }
+        // Harder further off: the nearest camps (on foot) the easiest.
+        const near = [...z.camps].sort((a, b) => (seen.get(key(a)) ?? 1e9) - (seen.get(key(b)) ?? 1e9)).slice(0, 3);
+        expect(near.every(x => x.tier <= 1)).toBe(true);
         for (const x of [...z.camps, ...z.shrines, z.lairs[k]!, z.flight.land]) expect(seen.has(key(x)), `${seed} ${k}`).toBe(true);
         if (k === 'peaks') { expect(c.lava.size).toBeGreaterThan(50); for (const l of c.lava) expect(c.open.has(l)).toBe(false); for (const x of z.camps) expect(c.lava.has(key(x))).toBe(false); }
         if (k === 'swamp') { expect(c.water.size).toBeGreaterThan(50); for (const w of c.water) expect(c.open.has(w)).toBe(true); }
@@ -1153,11 +1153,15 @@ describe('zones', () => {
           for (const b of c.built) expect(c.open.has(b)).toBe(false);
         }
         if (k === 'canyons') {
-          // Mesas and crags of red rock all over, canyons between them, a little thinner by the flight point in the south.
-          const inside = (c.box.cx1 - c.box.cx0 + 1) * (c.box.cz1 - c.box.cz0 + 1), mid = (c.box.cz0 + c.box.cz1) / 2;
-          let shutN = 0, shutS = 0;
-          for (let cx = c.box.cx0 + 3; cx <= c.box.cx1 - 3; cx++) for (let cz = c.box.cz0 + 3; cz <= c.box.cz1 - 3; cz++) if (!c.open.has(`${cx},${cz}`)) { if (cz < mid) shutN++; else shutS++; }
-          expect(c.open.size).toBeLessThan(inside * 0.8); expect(shutN).toBeGreaterThan(shutS);
+          // Laid out from its hand-built chunks (Steve, 2026-12-16): a maze of canyons between red rock, the landing on
+          // the south edge, the road through every chunk, chasms you can't walk into, and every landmark in.
+          const inside = (c.box.cx1 - c.box.cx0 + 1) * (c.box.cz1 - c.box.cz0 + 1);
+          expect(c.open.size).toBeLessThan(inside * 0.8);
+          expect(c.chunks!.placed).toHaveLength(20);
+          expect(c.chunks!.placed.find(p => p.id === 'settle')!.j).toBe(3);
+          expect(c.road!.size).toBeGreaterThan(200); for (const r of c.road!) expect(seen.has(r)).toBe(true);
+          for (const l of c.chasm!) { expect(c.open.has(l)).toBe(false); expect(c.lava.has(l)).toBe(true); }
+          expect(new Set(z.marks!.map(m => m.kind))).toEqual(new Set(['roost', 'greattotem', 'brambleden', 'wolfden', 'raptornest', 'kodograve']));
           expect(z.camps.some(x => x.enemies.includes('harpy'))).toBe(true);
         }
         expect(z.camps.flatMap(x => x.enemies).every(e => MOBS[k].includes(e)), k).toBe(true);

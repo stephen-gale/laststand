@@ -227,6 +227,25 @@ export function placeMarks(seed: number, kind: DungeonKind, cave: Cave, camps: C
   return marks;
 }
 
+/** The mobs whose camps a landmark would rather stand behind. */
+export const markMobs = (k: MarkKind): EnemyType[] => MARK[k].mobs;
+
+/** A hand-built chunk's landmarks (chunks.ts), each where its chunk put it, facing its camp: their pieces and their
+ *  cleared ground, as `placeMarks` lays them. */
+export function placeMarksAt(seed: number, anchors: { kind: MarkKind; x: number; z: number; rot: number }[], cells: Map<string, Prop[]>, clear: Set<string>): Mark[] {
+  let s = (seed ^ 0x2c1b3c6d) >>> 0;
+  const r = () => { let v: number; [v, s] = rand(s); return v; };
+  const key = (cx: number, cz: number) => `${cx},${cz}`;
+  return anchors.map(a => {
+    const M = MARK[a.kind], m: Mark = { kind: a.kind, x: a.x, z: a.z, r: M.r, rot: a.rot };
+    for (const p of markProps(m, r)) { const k = key(Math.floor(p.x / CELL), Math.floor(p.z / CELL)); cells.set(k, [...(cells.get(k) ?? []), p]); }
+    for (let cx = Math.floor((a.x - M.r) / CELL); cx <= Math.floor((a.x + M.r) / CELL); cx++) for (let cz = Math.floor((a.z - M.r) / CELL); cz <= Math.floor((a.z + M.r) / CELL); cz++) {
+      if (Math.hypot((cx + 0.5) * CELL - a.x, (cz + 0.5) * CELL - a.z) < M.r) clear.add(key(cx, cz));
+    }
+    return m;
+  });
+}
+
 const pick = <T,>(r: number, list: T[]) => list[Math.min(list.length - 1, Math.floor(r * list.length))];
 const HW = 0.9, MK = 1.1, FOREST_K = 0.73; // (the Halloween Bits' and the Props MegaKit's sizes, as world.ts draws them)
 /** What's left lying about the golems' fields: kind, size, collision radius. */

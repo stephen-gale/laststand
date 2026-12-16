@@ -10,7 +10,9 @@ import type { EnemyType } from './tuning';
 import type { Vec } from './types';
 import { SETTLEMENT, TOWN, TOWN_SCALE, gateAt, inTown, layTown, type Side, type Town } from './town';
 import { namer } from './names';
-import { farmFields, placeMarks, type Mark } from './landmarks';
+import { farmFields, markMobs, placeMarks, placeMarksAt, type Mark, type MarkKind } from './landmarks';
+import { layChunks, type ChunkDef } from './chunks';
+import { CANYON_CHUNKS } from './chunks/canyons';
 
 /** Which stretch of forest a point is in (its index in zone.woods), by its chunk. */
 export function woodAt(z: Zone, p: Vec): number {
@@ -121,7 +123,14 @@ export interface Cave {
    *  one big lowland stretch round (x, z), r m across to where it starts to fray, its cells (the edge dithered into the
    *  grass), holding every harvest golem camp and the farmstead: `farmCountry`. */
   farm?: { cells: Set<string>; x: number; z: number; r: number };
+  /** A zone laid out from hand-built chunks (chunks.ts): its roads (cells drawn as road), its chasms (also in `lava`, so
+   *  not walkable: drawn as deep gorges by the view), the bridges over them, and which chunk is where. */
+  road?: Set<string>; chasm?: Set<string>;
+  bridges?: { x: number; z: number; rot: number; len: number; cells: string[] }[];
+  chunks?: { origin: { cx: number; cz: number }; placed: { id: string; name: string; i: number; j: number }[] };
 }
+/** The zones laid out from hand-built chunks (Steve, 2026-12-16), and their decks; the rest are still `layCave`'s. */
+const CHUNK_DECKS: Partial<Record<DungeonKind, ChunkDef[]>> = { canyons: CANYON_CHUNKS };
 /** A box of scenery cells (inclusive). */
 export interface Box { cx0: number; cx1: number; cz0: number; cz1: number }
 const inBox = (b: Box, p: Vec) => p.x >= b.cx0 * CELL && p.x < (b.cx1 + 1) * CELL && p.z >= b.cz0 * CELL && p.z < (b.cz1 + 1) * CELL;
@@ -366,7 +375,7 @@ export function campTypes(kind: WildKind): EnemyType[] {
  *  more rooms and tunnels, so every zone has room for landmarks), the whole box inside a wavy rim, with its own stands,
  *  thickets, rock masses or stone blocks to walk round; a yard for the settlement where you land (`land`, near the middle
  *  of its south edge); two camps to each chunk. */
-function layCave(r: () => number, kind: DungeonKind, box: Box, land: { cx: number; cz: number }): { cave: Cave; camps: Omit<CampDef, 'id' | 'enemies' | 'tier'>[]; yard: Vec; gateTo: Vec } {
+function layCave(r: () => number, kind: DungeonKind, box: Box, land: { cx: number; cz: number }): { cave: Cave; camps: (Omit<CampDef, 'id' | 'enemies' | 'tier'> & { mark?: MarkKind })[]; yard: Vec; gateTo: Vec; lair?: Vec; anchors?: { kind: MarkKind; x: number; z: number; rot: number }[] } {
   const open = new Set<string>(), key = (cx: number, cz: number) => `${cx},${cz}`, carve = (cx: number, cz: number) => open.add(key(cx, cz));
   const nW = (box.cx1 - box.cx0 + 1) / CC, nH = (box.cz1 - box.cz0 + 1) / CC, rooms: Cave['rooms'] = [];
   const roomOf = (cx: number, cz: number) => Math.floor((cz - box.cz0) / CC) * nW + Math.floor((cx - box.cx0) / CC);
@@ -680,23 +689,40 @@ function farmCountry(seed: number, cave: Cave, camps: CampDef[]): NonNullable<Ca
   return { cells, x: at.x, z: at.z, r: FARM_R };
 }
 
+/** How long the rope bridge model is (m), end to end: it's stretched to each bridge's span. */
+const BRIDGE_LEN = 16;
+
+/** A zone laid out from its deck of hand-built chunks (chunks.ts) instead of `layCave`: the same open, solid and
+ *  chasm cells, camps and settlement yard, plus its roads, bridges, landmarks' places and the boss's lair. */
+function chunkCave(r: () => number, kind: DungeonKind, box: Box, deck: ChunkDef[]) {
+  const L = layChunks(r, deck, box), yard = L.yard;
+  const cave: Cave = { kind, name: '', box, mouths: [], entrance: yard, exit: yard, start: yard, end: yard, rooms: L.rooms, open: L.open, torches: [], water: new Set(), lava: new Set(L.chasm), built: new Set(),
+    alt: L.alt, road: L.road, chasm: L.chasm, bridges: L.bridges,
+    chunks: { origin: L.origin, placed: L.placed.map(p => ({ id: p.def.id, name: p.def.name, i: p.i, j: p.j })) } };
+  const camps: (Omit<CampDef, 'id' | 'enemies' | 'tier'> & { mark?: MarkKind })[] = L.camps.map(c => ({ x: c.x, z: c.z, cave: true, ...(c.mark ? { mark: c.mark } : {}) }));
+  return { cave, camps, yard, gateTo: { x: yard.x, z: yard.z - SETTLEMENT.deep / 2 - 3 * CELL }, lair: L.lair as Vec | undefined, anchors: L.anchors.map(a => ({ kind: a.kind, x: a.x, z: a.z, rot: a.rot })) };
+}
+
 function biomeZone(seed: number, kind: DungeonKind): Zone {
   let s = seed;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const box: Box = { cx0: -WORLD.hw / CELL, cx1: WORLD.hw / CELL - 1, cz0: -WORLD.hh / CELL, cz1: WORLD.hh / CELL - 1 };
-  const land = { cx: Math.floor((box.cx0 + box.cx1) / 2) + Math.floor((r() - 0.5) * 2 * CC), cz: box.cz1 - 5 };
-  const laid = layCave(r, kind, box, land), cave = laid.cave;
+  const deck = CHUNK_DECKS[kind], land = { cx: Math.floor((box.cx0 + box.cx1) / 2) + Math.floor((r() - 0.5) * 2 * CC), cz: box.cz1 - 5 };
+  const laid = deck ? chunkCave(r, kind, box, deck) : layCave(r, kind, box, land), cave = laid.cave;
   const list = { cave: MINE_TIERS, crypt: CRYPT_TIERS, swamp: SWAMP_TIERS, desert: DESERT_TIERS, snow: SNOW_TIERS, peaks: PEAKS_TIERS, haunted: HAUNTED_TIERS, plains: PLAINS_TIERS, jungle: JUNGLE_TIERS, cove: COVE_TIERS, canyons: CANYON_TIERS, moonwood: MOONWOOD_TIERS }[kind];
   // Harder the further you walk from the flight point: four tiers over the walk to the furthest camp.
   const dist = walkDist(cave.open, cave.start), far = (p: Vec) => dist.get(`${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`) ?? 0;
   const most = Math.max(1, ...laid.camps.map(far));
-  const camps: CampDef[] = laid.camps.map((c, n) => {
+  const camps: CampDef[] = laid.camps.map(({ mark, ...c }, n) => {
     const tier = Math.min(list.length - 1, Math.floor(far(c) / most * list.length * 0.999));
-    return { id: n + 1, ...c, enemies: [...pick(r(), list[tier])], tier };
+    // (A landmark chunk's camps are its landmark's own people, where the tier has any.)
+    const own = mark ? list[tier].filter(g => g.some(e => markMobs(mark).includes(e))) : [];
+    return { id: n + 1, ...c, enemies: [...pick(r(), own.length ? own : list[tier])], tier };
   });
-  // The lair: the room the longest walk from the flight point.
+  // The lair: the room the longest walk from the flight point (or the chunked zone's own lair, in its room).
   const mid = (q: Cave['rooms'][number]) => ({ x: (q.x + q.w / 2) * CELL, z: (q.z + q.h / 2) * CELL });
-  const lairRoom = [...cave.rooms].sort((a, b) => far(mid(b)) - far(mid(a)))[0], lair = snapOpen(cave, mid(lairRoom));
+  const inRoom = (q: Cave['rooms'][number], p: Vec) => p.x >= (q.x - 3) * CELL && p.x < (q.x + q.w + 3) * CELL && p.z >= (q.z - 3) * CELL && p.z < (q.z + q.h + 3) * CELL;
+  const lairRoom = laid.lair ? cave.rooms.find(q => inRoom(q, laid.lair!))! : [...cave.rooms].sort((a, b) => far(mid(b)) - far(mid(a)))[0], lair = laid.lair ?? snapOpen(cave, mid(lairRoom));
   // Four shrines, in rooms of their own (not the lair's or the flight point's), on open ground away from the camps.
   const shrineKinds: ShrineKind[] = ['power', 'frenzy', 'warding', 'storm'], shrines: Zone['shrines'] = [];
   const rooms = cave.rooms.filter(q => q !== lairRoom && far(mid(q)) > 40);
@@ -711,9 +737,11 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
   }
   const siteCells = new Map<string, Prop[]>();
   if (kind === 'cove') coveDressing(r, cave, camps, lair, siteCells);
-  if (kind === 'plains' || kind === 'canyons') cave.alt = altCountry(seed, cave);
+  if ((kind === 'plains' || kind === 'canyons') && !deck) cave.alt = altCountry(seed, cave);
   if (kind === 'plains') cave.farm = farmCountry(seed, cave, camps);
-  const siteClear = new Set<string>(), marks = placeMarks(seed, kind, cave, camps, [lair, cave.start, ...shrines], siteCells, siteClear);
+  const siteClear = new Set<string>(), marks = laid.anchors ? placeMarksAt(seed, laid.anchors, siteCells, siteClear) : placeMarks(seed, kind, cave, camps, [lair, cave.start, ...shrines], siteCells, siteClear);
+  // (The bridges over a chunked zone's chasms, as scenery of their own.)
+  for (const b of cave.bridges ?? []) { const k = `${Math.floor(b.x / CELL)},${Math.floor(b.z / CELL)}`; siteCells.set(k, [...(siteCells.get(k) ?? []), { kind: 'lm_rope_bridge', x: b.x, z: b.z, rot: b.rot, scale: b.len / BRIDGE_LEN, r: 0 }]); }
   if (cave.farm) farmFields(seed, cave, [lair, cave.start, ...shrines], siteCells, siteClear);
   cave.name = namer(r)(kind);
   // The settlement where you land (its gate on the north, toward the rest), the flight master inside.
@@ -1563,10 +1591,20 @@ function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
     }
     if (!near && !edgeWall(dg, cx, cz)) return out;
     const camSide = has(cx, cz - 1) || has(cx - 1, cz - 1) || has(cx + 1, cz - 1), beside = has(cx - 1, cz) || has(cx + 1, cz);
+    // (A chunked zone's rock is laid out by hand, spires and all: heaped up high wherever it is, so none of it reads as
+    // bare ground; only what stands between you and the camera is kept a little lower.)
+    if (dg.chunks) { for (let k = 0; k < 2; k++) put(pick(rnd(), camSide ? W.side : W.tall), 0.95 + rnd() * 0.3, 0.8); return out; }
     for (let k = 0; k < 3; k++) put(pick(rnd(), camSide ? W.low : beside ? W.side : W.tall), 0.9 + rnd() * 0.3);
     return out;
   }
   const c = { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL };
+  // (A chunked zone's chasm: broken rock along its lip, and its roads kept clear of anything in the way.)
+  if (dg.chasm?.size && DIRS.some(([dx, dz]) => dg.chasm!.has(`${cx + dx},${cz + dz}`)) && !dg.bridges?.some(b => Math.abs(b.x - c.x) < CELL * 1.6 && Math.abs(b.z - c.z) < b.len / 2 + CELL || Math.abs(b.z - c.z) < CELL * 1.6 && Math.abs(b.x - c.x) < b.len / 2 + CELL)) {
+    const [dx, dz] = DIRS.find(([dx, dz]) => dg.chasm!.has(`${cx + dx},${cz + dz}`))!;
+    for (let k = 0; k < 2; k++) out.push({ kind: pick(rnd(), ['sv_rock_e', 'sv_pebble', 'sv_rock_e']), x: c.x + dx * 1.5 + (rnd() - 0.5) * (dz ? 3 : 0.8), z: c.z + dz * 1.5 + (rnd() - 0.5) * (dx ? 3 : 0.8), rot: rnd() * 6.28, scale: 1.4 + rnd() * 1.2, r: 0 });
+    return out;
+  }
+  if (dg.road?.has(`${cx},${cz}`)) { if (rnd() < 0.12) put(pick(rnd(), PEBBLES.map(k => [k, FOREST * 1.3] as [string, number])), 1, 0.8); return out; }
   if (W.solid.length && rnd() < 0.035 && dg.mouths.every(m => Math.hypot(m.at.x - c.x, m.at.z - c.z) > 14)) {
     const [kind, scale] = pick(rnd(), W.solid);
     out.push({ kind, x: c.x, z: c.z, rot: rnd() * 6.28, scale: scale * (0.9 + rnd() * 0.2), r: kind.startsWith('rock') || kind.startsWith('dl_rock') ? 1.6 : kind === 'lm_hillock' ? 2.6 * scale : kind === 'lm_drystone' ? 0.5 : kind.startsWith('lm_') ? 1.2 : 0.7 });
