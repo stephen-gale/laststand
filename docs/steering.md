@@ -1095,3 +1095,16 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
 - Types `gorilla` (Mosscrest Gorilla, Unarmed_Melee_Attack_Punch_A) and `silverback` (Mosscrest Silverback, 2H_Melee_Attack_Chop, poise), jungle only; quests `gorillafangs` (Gorilla Fangs) and `chiefGorillas` (Gorilla Hunt), achievements family 'beasts'. HEIGHT 2.2 / 2.7.
 - Model: scripts/blender/gorilla.py <KayKit Adventurers dir> <out>, the yeti's method on KayKit's Barbarian (his meshes set aside, a metaball body with bone heat on 20 deform bones, head/jaw/mouth/crest/beard rigid on the head bone, a stoop and long arms baked into the rest). The head is laid out then scaled 1.12 about HC (HS), so casts and head masks go through HS. One atlas layout, four palettes: gorilla, silverback (adds the 'silver' saddle mask and the beard object, exported only in silverback.glb), variant-a (Un'Goro slate teal), variant-b (Groddoc rust). Sources, brief and renders: models branch mobs/gorilla.
 - No knuckle-walking clip on the KayKit rig: the gorillas stand stooped, arms hanging, and run on Running_A.
+
+## Felguards (2026-12-15)
+- `scripts/blender/felguard.py <kk> <out>`: KayKit's Barbarian, not slimmed. Legs 1.4× (upperleg pose-scaled, the hips
+  raised by the same amount, `armature_apply`, as dwarf.py shortens them), the waist (hips/spine) drawn in, the legs
+  drawn in toward their bones, then all-new parts: own demon head (loft), crest horns, back spines on a back plate,
+  pauldrons, vambraces, a belt over the Barbarian's own (his belt is drawn into his torso's swatch, so the torso is
+  painted afresh), cuisses, knees, greaves, sabatons, and a glaive in handslot.r. The fists are the Barbarian's mitts,
+  grown a little and painted as gauntlets. `extent()` measures the body at a height for fitting the armour: the
+  meshes are low-poly, so use a band of ±0.07 m or more, or it finds nothing.
+- Type 'felguard' (Felsworn Legionnaire), 2H: idle clip `2H_Melee_Idle` (the glaive held ready), attack
+  `2H_Melee_Attack_Chop`. Moonwood camps with the succubi (parked until Felwood), achievements family 'demons'. No
+  quest of his own yet. Atlases for the amber and fel-green colour variants on the models branch (mobs/felguard/),
+  not wired.
