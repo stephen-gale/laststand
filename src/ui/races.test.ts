@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { OPEN_CLASSES } from '../engine/loot';
-import { RACES, RACES_FOR, RACE_BLURB, RACE_NAMES, raceOf } from './races';
+import { ALLIANCE, RACES, RACES_FOR, racesFor, RACE_BLURB, RACE_NAMES, raceOf } from './races';
 
 describe('races', () => {
   it('reads a stored race, and anything else (or none) as Human', () => {
@@ -21,5 +21,10 @@ describe('races', () => {
     expect(RACES_FOR.archer).not.toContain('gnome');
     expect(RACES_FOR.druid).toContain('tauren');
     expect(RACES_FOR.rogue).not.toContain('tauren');
+  });
+  it('offers only Alliance races while the Horde is out (and no Shaman, a Horde-only class)', () => {
+    for (const c of OPEN_CLASSES) for (const r of racesFor(c)) expect(ALLIANCE).toContain(r);
+    expect(racesFor('shaman')).toEqual([]);
+    expect(racesFor('druid')).toEqual(['nightelf']);
   });
 });

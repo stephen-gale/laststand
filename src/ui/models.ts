@@ -43,15 +43,26 @@ const TINTS: Partial<Record<ModelKey, { from: ModelKey; tex: string }>> = {
 
 const loaded = new Map<ModelKey, GLTF>();
 /** The townsfolk: loaded when a run starts (not with the rest, to keep the first load short). */
-export type FolkKey = 'v_chef' | 'v_elder' | 'v_lady' | 'v_worker' | 'v_workwoman' | 'v_man' | 'v_woman' | 'v_lass' | 'v_guard';
-let more: Promise<void> | null = null;
-export function loadFolk(base: string): Promise<void> {
-  const keys: FolkKey[] = ['v_chef', 'v_elder', 'v_lady', 'v_worker', 'v_workwoman', 'v_man', 'v_woman', 'v_lass', 'v_guard'];
-  more ??= (async () => {
-    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    await Promise.all(keys.map(async k => { loaded.set(k, await loader.loadAsync(`${base}models/${k}.glb`)); }));
-  })().catch(() => { more = null; });
-  return more;
+export type FolkKey = 'v_chef' | 'v_elder' | 'v_lady' | 'v_worker' | 'v_workwoman' | 'v_man' | 'v_woman' | 'v_lass' | 'v_guard' | RaceFolk;
+/** The other Alliance races' townsfolk (the races' figures without armour or weapons: scripts/build-models.mjs). */
+type RaceFolk = `folk_${'knight' | 'rogue' | 'mage'}_${'dwarf' | 'gnome' | 'nightelf'}`;
+/** How tall each race's townsfolk stand (m): their heroes' heights. */
+export const FOLK_HEIGHT: Record<string, number> = { dwarf: 1.45, gnome: 1.2, nightelf: 2.0 };
+const folkLoads = new Map<FolkKey, Promise<void>>();
+/** Load the townsfolk models a town needs (each once). */
+export function loadFolk(base: string, keys: FolkKey[]): Promise<void> {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  return Promise.all([...new Set(keys)].map(k => {
+    let p = folkLoads.get(k);
+    if (!p) {
+      p = loader.loadAsync(`${base}models/${k}.glb`).then(g => {
+        for (const clip of g.animations) clip.tracks = clip.tracks.filter(tr => !/^head\.scale$/i.test(tr.name)); // (as the heroes')
+        loaded.set(k, g);
+      }).catch(() => { folkLoads.delete(k); });
+      folkLoads.set(k, p);
+    }
+    return p;
+  })).then(() => undefined);
 }
 
 /** Less chunky than the packs' own proportions: smaller heads, and bodies a little taller and slimmer. */

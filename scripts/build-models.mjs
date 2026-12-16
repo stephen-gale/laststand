@@ -588,6 +588,13 @@ for (const race of ['dwarf', 'nightelf', 'deathless', 'orc', 'troll', 'gnome', '
   MODELS[`rogue_${race}`] = { ...MODELS.rogue, src: mob(`rogue_${race}`), hood: mob(`rogue_hooded_${race}`), setsDir: `leather_${race}` };
   MODELS[`mage_${race}`] = { ...MODELS.mage, src: mob(`mage_${race}`), setsDir: `cloth_${race}` };
 }
+// The townsfolk of the other Alliance races (dwarves, gnomes, Nightwood Elves about the city and the settlements): the
+// races' heroes again, light (no armour sets, no weapons) and with only what townsfolk do, stand and walk.
+const UNARMED = ['1H_Sword_Offhand', 'Badge_Shield', 'Rectangle_Shield', 'Round_Shield', 'Spike_Shield', '1H_Sword', '2H_Sword',
+  'Knife_Offhand', '1H_Crossbow', '2H_Crossbow', 'Knife', 'Throwable', 'Spellbook', 'Spellbook_open', '1H_Wand', '2H_Staff'];
+for (const race of ['dwarf', 'nightelf', 'gnome']) for (const cls of ['knight', 'rogue', 'mage']) {
+  MODELS[`folk_${cls}_${race}`] = { src: mob(`${cls}_${race}`), drop: UNARMED, clips: ['Idle', 'Walking_A'] };
+}
 let total = 0;
 for (const [key, m] of Object.entries(MODELS)) {
   if (only.length && !only.includes(key)) continue;
