@@ -387,11 +387,8 @@ const MODELS = {
   rimefiend: { src: raw('big__BlueDemon.gltf'), clips: ['Idle', 'Walk', 'Weapon', 'HitReact', 'Death'] },
   // The town's folk (Quaternius's characters): loaded when a run starts, standing about, chatting and walking the
   // streets, and a guard by the gate.
-  ...Object.fromEntries([['v_chef', 'Chef_Male'], ['v_lady', 'OldClassy_Female'], ['v_workwoman', 'Worker_Female'],
-    ['v_woman', 'Casual_Female'], ['v_lass', 'Casual2_Female']].map(([k, n]) => [k, { src: raw(`char__${n}.gltf`), clips: ['Idle', 'Walk', 'Victory'] }])),
-  // The men of the town and the city guard: outfits put together from Quaternius's Ultimate Modular Men (CC0; models
-  // branch modular_men/) by scripts/blender/modmen.py, medieval colours, the pack's own rig and clips.
-  ...Object.fromEntries(['farmer', 'labourer', 'traveller', 'elder', 'townsman', 'lad', 'smith', 'guard'].map(n => [`mm_${n}`, { src: mob(`mm_${n}`), clips: ['Idle', 'Walk'] }])),
+  ...Object.fromEntries([['v_chef', 'Chef_Male'], ['v_elder', 'OldClassy_Male'], ['v_lady', 'OldClassy_Female'], ['v_worker', 'Worker_Male'], ['v_workwoman', 'Worker_Female'],
+    ['v_man', 'Casual_Male'], ['v_woman', 'Casual_Female'], ['v_lass', 'Casual2_Female'], ['v_guard', 'BlueSoldier_Male']].map(([k, n]) => [k, { src: raw(`char__${n}.gltf`), clips: ['Idle', 'Walk', 'Victory'] }])),
   // The dragon peaks' harpies: KayKit's Rogue rebuilt in Blender with wings, crest, tail and talons (scripts/blender/harpy.py).
   // The pirate cove's (the Pirate Kit's characters, each with the weapon it comes with): corsairs (Anne, a double axe),
   // finbacks (Sharky), reef brutes (Mako), drowned sailors and headless gunners (its two skeletons), the sea tentacle,
