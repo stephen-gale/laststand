@@ -10,11 +10,11 @@ import '@fontsource/alegreya-sans/latin-800.css';
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, MOB, SHRINE, con, mobScale, questLevel, xpFor, type QuestDef, SHRINE_NAMES, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, spent, tierOpen, xpToNext } from './engine/talents';
 import { ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, setProgress, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, kitOf, onlyFor, slotsFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
-import { atQuests, baseOf, canRevive, cycleTargets, flights, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
+import { atQuests, baseOf, canRevive, cycleTargets, flights, zoneOpen, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
 import { landingPlace, placesOf } from './engine/explore';
-import { WORLD_SEED, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
+import { WORLD_SEED, ZONES, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './engine/names';
-import { ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, PET_FAMILIES, PET_IDS, DEMON_IDS, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, PET_FAMILIES, PET_IDS, DEMON_IDS, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { BAG_SIZE, NAME_MAX, absorb, addItem, buildOf, hasNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellAll, against, looksFor, shownWorn } from './ui/profile';
 import { itemIcon, slotIcon } from './ui/itemIcons';
@@ -25,7 +25,7 @@ import { ACHIEVEMENTS, CATEGORIES, progressOf, tally, type Achievement, type Cat
 import type { Input, State } from './engine/types';
 import { buzz, groundOf, hushAudio, isMuted, setMuted, setAmbience, setMusic, sfx, unlockAudio } from './ui/audio';
 import { Controls, HOLD_MS } from './ui/input';
-import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, PROCS, STRIKE, STYLE_BTN, TARGET_BTNS, VITALS_BELOW, fan } from './ui/layout';
+import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, FRAMES_CLEAR, PROCS, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, VITALS_BELOW, fan } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigOf, popsOf } from './ui/classes';
 import { figureOf, loadModels, type ModelKey } from './ui/models';
 import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_NAMES, factionOf, raceOf, racesFor, type Faction, type RaceId } from './ui/races';
@@ -42,7 +42,7 @@ import { characters, deleteCharacter, isStale, newCharacter, renameCharacter, se
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $<HTMLCanvasElement>('game');
 const overlay = $('overlay'), banner = $('banner'), buffEl = $('buff');
-const frames = $('frames'), rageFill = $('ragefill'), hpFill = $('hpfill'), hpText = $('hptext'), lvl = $('lvl'), xpFill = $('xpfill');
+const buttonsEl = $('buttons'), frames = $('frames'), rageFill = $('ragefill'), hpFill = $('hpfill'), hpText = $('hptext'), lvl = $('lvl'), xpFill = $('xpfill');
 const questsEl = $('quests'), hearthBtn = $('hearth'), targetEl = $('target'), tgtFill = $('tgtfill'), tgtHp = $('tgthp'), tgtName = $('tgtname'), tgtLvl = $('tgtlvl'), castbar = $('castbar'), errEl = $('err'), questCard = $('questcard'), deathBox = $('deathbox');
 const bStyle = $('b-style'), bStrike = $('b-charge'), bPrev = $('b-tprev'), bNext = $('b-tnext'), tcycle = $('tcycle'); // (the big button: Charge)
 const procs = $('procs'), swingBar = document.querySelector('#vitals .swing') as HTMLElement, swingFill = $('swingfill');
@@ -130,9 +130,12 @@ const at = (el: HTMLElement, x: number, y: number) => { el.style.left = `${x}px`
  *  learned, Heroic Strike takes the big button's place and size; when Charge comes, it glides out to its place in the
  *  fan (the buttons ease between places: `#buttons.anim`). */
 let arcKey = '';
+/** How high the cluster's buttons reach (px over its bottom, their rims included): the frames keep above it. */
+let fanTop = STRIKE.y + STRIKE.size / 2 + 5;
 function placeArc(known: AbilityId[], heroicBig = false) {
   const k = `${known.join()}|${heroicBig}`; if (k === arcKey) return; arcKey = k;
   const inFan = heroicBig ? known.filter(id => id !== 'heroic') : known, pos = fan(inFan);
+  fanTop = Math.max(STRIKE.y + STRIKE.size / 2, ...inFan.map(id => pos[id]!.y + SLOT_SIZE / 2)) + 5;
   for (const id of inFan) { at(abilityBtn[id], pos[id]!.x, pos[id]!.y); abilityBtn[id].classList.remove('big'); }
   if (heroicBig) { at(abilityBtn.heroic, STRIKE.x, STRIKE.y); abilityBtn.heroic.classList.add('big'); }
 }
@@ -415,7 +418,7 @@ async function start() {
     for (const c of soundSpots.churches) church = Math.min(church, d(c));
     return { fire, church };
   };
-  if (location.hash.includes('autotest')) { window.__game = () => state; (window as unknown as { __view: unknown; __THREE: unknown }).__view = view; (window as unknown as { __THREE: unknown }).__THREE = THREE; window.__set = fn => { fn(state); prev = state; }; window.__tp = (x, z) => { state.player.pos = { x, z }; prev = state; view.reset(state); }; window.__zone = () => zone(state.worldSeed); (window as unknown as { __fly: unknown }).__fly = (k: ZoneKind) => { state.player.pos = { ...zone(state.worldSeed).flight.at }; prev = state; pendingFly = k; }; (window as unknown as { __h: unknown }).__h = heightAt; (window as unknown as { __props: unknown }).__props = (cx: number, cz: number) => cellProps(state.worldSeed, cx, cz);
+  if (location.hash.includes('autotest')) { window.__game = () => state; (window as unknown as { __view: unknown; __THREE: unknown }).__view = view; (window as unknown as { __THREE: unknown }).__THREE = THREE; window.__set = fn => { fn(state); prev = state; }; window.__tp = (x, z) => { state.player.pos = { x, z }; prev = state; view.reset(state); }; window.__zone = () => zone(state.worldSeed); (window as unknown as { __fly: unknown }).__fly = (k: ZoneKind) => { state.player.pos = { ...zone(state.worldSeed).flight.at }; if (!zoneOpen(state.level, k)) state.level = ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]; /* (a zone not open yet: up to its level) */ prev = state; pendingFly = k; }; (window as unknown as { __h: unknown }).__h = heightAt; (window as unknown as { __props: unknown }).__props = (cx: number, cz: number) => cellProps(state.worldSeed, cx, cz);
     // A green dropping 6 m ahead of the warrior, to see its flight.
     window.__doll = (k: string) => { dollKey = k as ModelKey; characterScreen(); };
     (window as unknown as { __char: unknown }).__char = () => characterScreen(); // (the home screen has no Character button now)
@@ -450,7 +453,9 @@ async function start() {
     paused = true;
     questCard.innerHTML = `<div class="card flight"><button class="x" aria-label="Close">×</button><p class="kind">Flight master</p><h2>Where to?</h2>`
       // (Two to a row, centred; those a taken quest needs, or the city with one to hand in, first and edged gold.)
-      + '<div class="zones">' + [...flights(state)].sort((a, b) => rank(b) - rank(a)).map(k => `<button class="zone${need.has(k) ? ' need' : ''}${k === state.questZone ? ' quest' : ''}" data-zone="${k}"><b>${BIOME_LABEL[k]}</b>${need.has(k) ? `<span>${k === 'town' ? 'Talents' : 'Quests'}</span>` : k === 'town' ? `<span>${townOf(state).name}</span>` : ''}</button>`).join('') + '</div></div>'; // (no "New town": the city is one, hand-built, Steve 2026-12-16)
+      + '<div class="zones">' + [...flights(state)].sort((a, b) => rank(b) - rank(a) || (ZONE_LEVEL[a as keyof typeof ZONE_LEVEL] ?? 0) - (ZONE_LEVEL[b as keyof typeof ZONE_LEVEL] ?? 0)).map(k => `<button class="zone${need.has(k) ? ' need' : ''}${k === state.questZone ? ' quest' : ''}" data-zone="${k}"><b>${BIOME_LABEL[k]}</b>${need.has(k) ? `<span>${k === 'town' ? 'Talents' : 'Quests'}</span>` : k === 'town' ? `<span>${townOf(state).name}</span>` : ''}</button>`).join('')
+      // (Then those not open yet, greyed, by the level they open at: ZONE_LEVEL.)
+      + ZONES.filter(k => !zoneOpen(state.level, k)).sort((a, b) => ZONE_LEVEL[a as keyof typeof ZONE_LEVEL] - ZONE_LEVEL[b as keyof typeof ZONE_LEVEL]).map(k => `<button class="zone locked" disabled><b>${BIOME_LABEL[k]}</b><span>Level ${ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]}</span></button>`).join('') + '</div></div>'; // (no "New town": the city is one, hand-built, Steve 2026-12-16)
     questCard.hidden = false; cardAt = performance.now();
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
     for (const b of questCard.querySelectorAll<HTMLElement>('[data-zone]')) b.addEventListener('click', () => { pendingFly = b.dataset.zone as ZoneKind; sfx.pick(); closeQuest(); });
@@ -1248,7 +1253,8 @@ async function start() {
             if (e.type === 'hurt') { document.body.classList.remove('hurt'); void document.body.offsetWidth; document.body.classList.add('hurt'); }
             if (e.type === 'levelUp') {
               // The ding: a big banner, a golden flash over the screen and a moment of slow motion.
-              showBanner(`Level ${e.level}`, 'Talent point gained');
+              const opened = ZONES.filter(k => ZONE_LEVEL[k as keyof typeof ZONE_LEVEL] === e.level); // (a zone opening at this level: ZONE_LEVEL)
+              showBanner(`Level ${e.level}`, opened.length ? `${opened.map(k => BIOME_LABEL[k]).join(', ')} now open` : 'Talent point gained');
               document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding');
               slowmo = Math.max(slowmo, 0.5); profile.level = state.level; profile.xp = state.xp; saveProfile(profile);
               learnQueue.push(...learnedAt(e.level));
@@ -1376,7 +1382,9 @@ async function start() {
     const bar = barOf(CLS, state.style); // (the Hunter's Focus, the casters' and Paladin's Mana blue, the Rogue's Energy yellow, as WoW's)
     for (const k of ['focus', 'mana', 'energy'] as const) rageFill.parentElement!.classList.toggle(k, bar === k);
     // Health and rage over his head.
-    const uf = view.underFeet(), oh = view.overHead(); frames.style.transform = `translateY(${Math.round(uf.y + VITALS_BELOW)}px)`; // (under him: his frame and his target's)
+    // (under him: his frame and his target's, but never down over the ability fan: the target's would cover its top button)
+    const uf = view.underFeet(), oh = view.overHead(), clear = buttonsEl.getBoundingClientRect().bottom - fanTop - FRAMES_CLEAR - frames.offsetHeight;
+    frames.style.transform = `translateY(${Math.round(Math.min(uf.y + VITALS_BELOW, clear))}px)`;
     castbar.style.transform = `translate(${Math.round(oh.x - 70)}px, ${Math.round(oh.y - 30)}px)`; // (over his head)
     drawTarget(tgt);
     // Overpower and Execute over his head.

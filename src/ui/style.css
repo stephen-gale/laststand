@@ -103,6 +103,7 @@ body.menu #castbar { display: none; }
 #questcard .zones .zone { width: calc(50% - 3px); margin: 0; }
 #questcard .zones .zone.quest { width: 100%; min-height: 56px; font-size: 1.1em; } /* (where the quests are: full width, on top) */
 #questcard .zone.need { border: 2px solid #ffd200; background: linear-gradient(#3a2c12, #1b1612); box-shadow: 0 0 8px #ffd20066; }
+#questcard .zone.locked { opacity: .45; filter: grayscale(1); } /* (not open yet: the level it opens at under its name) */
 #questcard .zone.need span { color: #ffd200; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
 #questcard .zone span { font-weight: 500; font-size: 12px; color: #c9b48a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 #questcard .divider { border: 0; border-top: 1px solid #6b5434; margin: 12px 0 6px; }

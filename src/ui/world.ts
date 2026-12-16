@@ -49,16 +49,11 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   mw_column: { file: 'column', mul: [0.95, 0.95, 1.15] },
   mw_pillar: { file: 'pillar_dec', mul: [0.95, 0.95, 1.15] },
   mw_ruin_wall: { file: 'wall_broken', mul: [0.95, 0.95, 1.15] },
-  // The Jadeblight Weald (Felwood): the dead trees black, the few living oaks and pines in a sickly olive, the rock dark, toadstools
+  // The Jadeblight Weald (Felwood; its trees are its own, lm_feltree_*): the dead brush black, the rock dark, toadstools
   // and flowers glowing fel green (`glow`: a material's own light), the elven ruins stained green-grey.
-  fw_dead_1: { file: 'un_dead_1', colour: { Wood: [0.045, 0.04, 0.045] } },
-  fw_dead_2: { file: 'un_dead_2', colour: { Wood: [0.05, 0.045, 0.05] } },
-  fw_willow: { file: 'un_willow_dead', colour: { Wood: [0.05, 0.045, 0.05] } },
   fw_dead_l: { file: 'hw_dead_l', mul: [0.3, 0.32, 0.3] },
   fw_dead_m: { file: 'hw_dead_m', mul: [0.3, 0.32, 0.3] },
   fw_dead_s: { file: 'hw_dead_s', mul: [0.32, 0.36, 0.3] },
-  ...Object.fromEntries([1, 2, 3, 5].map(k => [`fw_oak_${k}`, { file: `un_oak_${k}`, colour: { Green: [0.13, 0.12, 0.025], Wood: [0.05, 0.045, 0.05] } as Record<string, [number, number, number]> }])),
-  fw_pine: { file: 'un_pine_2', colour: { Green: [0.07, 0.08, 0.025], Wood: [0.05, 0.045, 0.05] } },
   fw_bush: { file: 'f_bush_2_a', mul: [0.55, 0.7, 0.25] },
   fw_grass: { file: 'f_grass_1_a', mul: [0.6, 0.78, 0.28] },
   fw_rock: { file: 'rock_c', mul: [0.5, 0.56, 0.48] },
@@ -257,7 +252,7 @@ function groundTexture(seed: number): THREE.Texture {
 
 /** How wide the city's paving is (m): its streets and the paths to its doors. */
 const PAVE = { street: 3.6, lane: 1.6, px: 8, edge: 0.35 };
-/** The city's cobbles: a sheet over the walls' ground, its stones the cobble tile repeated every 1.6 m, a mask (8 px a
+/** The city's cobbles: a sheet over the walls' ground, its stones the cobble tile repeated every 2.4 m, a mask (8 px a
  *  metre, edges a little soft) where the streets, the square and the door paths are. */
 function cobbleSheet(t: Town): THREE.Mesh {
   const W = t.wide + 8, H = t.deep + 8, x0 = t.x - W / 2, z0 = t.z - H / 2;
@@ -269,7 +264,7 @@ function cobbleSheet(t: Town): THREE.Mesh {
   for (const [a, b] of t.streets) line(a, b, PAVE.street);
   for (const [a, b] of t.lanes) line(a, b, PAVE.lane);
   const mask = new THREE.CanvasTexture(c);
-  const stones = cobbleTile().clone(); stones.repeat.set(W / 1.6, H / 1.6); stones.needsUpdate = true;
+  const stones = cobbleTile().clone(); stones.repeat.set(W / 2.4, H / 2.4); stones.needsUpdate = true;
   const geo = new THREE.PlaneGeometry(W, H, Math.round(W / 2), Math.round(H / 2));
   geo.rotateX(-Math.PI / 2); geo.translate(t.x, 0, t.z);
   const gp = geo.getAttribute('position');

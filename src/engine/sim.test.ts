@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cycleTargets, giverAt, mobAvoid, townOf, newGame, objective, objectives, questDef, setStyle, step } from './sim';
+import { cycleTargets, flights, giverAt, mobAvoid, townOf, newGame, objective, objectives, questDef, setStyle, step } from './sim';
 import { route } from './nav';
 import { type QuestId, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, SHRINE, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
 import { BRACKETS_OF, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, stylesOf, usable, type Item } from './loot';
@@ -8,7 +8,7 @@ import { CITY_NAME, SIDE_OUT, inTown } from './town';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { MARK_NAMES } from './landmarks';
 import { landingPlace, placesOf } from './explore';
-import { GHOST, HEARTH, PASSIVE, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, type AbilityId, type EnemyType } from './tuning';
+import { GHOST, HEARTH, PASSIVE, ZONE_LEVEL, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, type AbilityId, type EnemyType } from './tuning';
 import type { Enemy, GameEvent, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -55,7 +55,7 @@ const talkTo = (s: State, k: number, pick = 0) => { there(s); s.player.pos = { .
 const home = (s: State) => { if (zone(s.worldSeed).kind !== 'town') { s.worldSeed = zoneSeed(s.townSeed, 'town'); s.camps = []; s.shrines = []; s.loot = []; } return s; };
 const press = (id: Input['ability']) => (k: number): Partial<Input> => ({ ability: k === 0 ? id : null });
 
-describe('the Hinterlands (the Greycrag Fells)', () => {
+describe('the Hinterlands (the Verdant Fells)', () => {
   it('holds the highland mobs on every map (forest trolls, gryphons, owlbeasts, Silvermane Wolves), and the plains none of them', () => {
     for (let seed = 1; seed <= 6; seed++) {
       const mobs = zone(zoneSeed(seed, 'hinterlands')).camps.flatMap(c => c.enemies);
@@ -1156,7 +1156,8 @@ describe('shrines', () => {
 });
 
 /** Fly from the town's flight master to a zone. */
-const flyTo = (s: State, k: ZoneKind) => { s.player.pos = { ...zone(s.worldSeed).flight.at }; return run(s, 1, { fly: k }); };
+const flyTo = (s: State, k: ZoneKind) => { s.player.pos = { ...zone(s.worldSeed).flight.at }; if (k !== 'town') s.level = Math.max(s.level, ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]); // (up to the zone's level: ZONE_LEVEL)
+  return run(s, 1, { fly: k }); };
 
 describe('mob areas (WoW-style, Steve 2026-12-16)', () => {
   it('no packs: every wild zone is areas of one kind each, some ten of them wandering alone, spread apart', () => {
@@ -1282,7 +1283,7 @@ describe('zones', () => {
     const town = zoneSeed(5, 'town'), s = newGame(5, town); s.player.pos = { ...zone(s.worldSeed).flight.at, z: zone(s.worldSeed).flight.at.z + 12 };
     expect(run(s, 1, { fly: 'jungle' }).s.worldSeed).toBe(town); // (too far from him)
     for (const k of ZONES) {
-      let r = flyTo(newGame(5, town), k);
+      let r = flyTo(newGame(5, town, { level: 30, xp: 0 }), k); // (level 30: every zone open)
       const z = zone(r.s.worldSeed);
       expect(z.kind).toBe(k); expect(r.events.some(e => e.type === 'flew' && e.to === k && e.name === z.name)).toBe(true);
       expect(r.s.player.pos).toEqual(z.flight.land);
@@ -1981,13 +1982,32 @@ describe('fresh quests', () => {
     expect(s.recent.quests[0]).toBe(q);
     const next = newGame(8, 7, { level: 1, xp: 0, recent: s.recent });
     expect(next.recent).toEqual(s.recent);
-    expect(newGame(8, 7, { level: 1, xp: 0, recent: { zones: ['nowhere' as 'jungle', 'jungle'], quests: ['gone' as QuestId] } }).recent).toEqual({ zones: ['jungle'], quests: [] });
+    expect(newGame(8, 7, { level: 1, xp: 0, recent: { zones: ['nowhere' as 'jungle', 'jungle'], quests: ['gone' as QuestId] } }).recent).toEqual({ zones: ['jungle'], quests: [], been: ['jungle', 'plains'] }); // (level 1: the quests in the starting zone, never been in before);
+  });
+
+  it('opens zones by level in WoW\'s order (ZONE_LEVEL): the flight master flies only to open ones, and the quests go to a newly opened zone first', () => {
+    expect(Object.keys(ZONE_LEVEL).sort()).toEqual([...ZONES].sort()); // (every wild zone has its level)
+    expect(ZONE_LEVEL.plains).toBe(1); expect(ZONE_LEVEL.plague).toBeGreaterThanOrEqual(25); expect(ZONE_LEVEL.snow).toBeGreaterThanOrEqual(ZONE_LEVEL.plague);
+    const town = zoneSeed(5, 'town'), s = newGame(5, town, { level: 1, xp: 0 });
+    expect(flights(s)).toEqual(['plains']);
+    s.player.pos = { ...zone(s.worldSeed).flight.at }; expect(run(s, 1, { fly: 'jungle' }).s.worldSeed).toBe(town); // (not open yet: he won't)
+    expect(flights(newGame(5, town, { level: 30, xp: 0 }))).toHaveLength(ZONES.length);
+    // Level 1–4: only the starting zone open, so the quests stay there.
+    for (let seed = 1; seed <= 20; seed++) expect(newGame(seed, 7, { level: 3, xp: 0, recent: { zones: ['plains'], quests: [], been: ['plains'] } }).questZone).toBe('plains');
+    // Just opened, never quested in: the quests go there, every time.
+    for (let seed = 1; seed <= 20; seed++) {
+      const g = newGame(seed, 7, { level: 6, xp: 0, recent: { zones: ['plains'], quests: [], been: ['plains'] } });
+      expect(g.questZone).toBe('barrens'); expect(g.recent.been).toEqual(['plains', 'barrens']);
+    }
+    for (let seed = 1; seed <= 20; seed++) expect(newGame(seed, 7, { level: 6, xp: 0, recent: { zones: ['barrens', 'plains'], quests: [], been: ['plains', 'barrens'] } }).questZone).toBe('haunted');
+    // Never offered a zone that isn't open.
+    for (let seed = 1; seed <= 40; seed++) { const g = newGame(seed, 7, { level: 10, xp: 0, recent: { zones: ['moonwood'], quests: [], been: ['plains', 'barrens', 'haunted', 'canyons', 'moonwood'] } }); expect(ZONE_LEVEL[g.questZone as keyof typeof ZONE_LEVEL]).toBeLessThanOrEqual(10); }
   });
 
   it('leans offers towards zones not flown to lately and quests not taken lately, at random rather than in a round', () => {
     const offers = (recent?: { zones: ZoneKind[]; quests: QuestId[] }) => {
       const where: Record<string, number> = {}, quests: Record<string, number> = {};
-      for (let seed = 1; seed <= 1200; seed++) { const s = newGame(seed, 7, { level: 12, xp: 0, recent: recent as never }); where[s.questZone] = (where[s.questZone] ?? 0) + 1; for (const g of s.givers) quests[g.quest] = (quests[g.quest] ?? 0) + 1; }
+      for (let seed = 1; seed <= 1200; seed++) { const s = newGame(seed, 7, { level: 30, xp: 0, recent: { ...recent, been: [...ZONES] } as never }); /* (level 30, been everywhere: no zone newly open) */ where[s.questZone] = (where[s.questZone] ?? 0) + 1; for (const g of s.givers) quests[g.quest] = (quests[g.quest] ?? 0) + 1; }
       return { where, quests };
     };
     // (Each set of quests is in one zone; a character never flown anywhere starts in Gloomwood, so both have flown once.)

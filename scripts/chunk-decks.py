@@ -411,7 +411,7 @@ deck('cove', [
     ('rocks', 'link', 'Tumbled Rocks', 'rocks scattered over the sand', scatter, C_, None),
 ])
 
-# ---------------- the Hinterlands (the Greycrag Fells: rolling hills, crags and pines, the gryphons' great crag) ----------------
+# ---------------- the Hinterlands (the Verdant Fells: rolling hills, crags and pines, the gryphons' great crag) ----------------
 def aerie(F, extra=None):  # the gryphons' aerie at the foot of a great crag filling the chunk's north half
     m = M()
     m.blob(11, 4, 9.5, 5.5, F, 0.12, 0.7).blob(3, 9, 2.5, 2, F, 0.2).blob(19, 8, 2.2, 2.5, F, 0.2, 1)
