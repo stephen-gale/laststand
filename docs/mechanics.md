@@ -888,8 +888,8 @@ block button, no parry window.
   fighting you (within 4.5 m), or stops. A red arrow bobs slowly over your target. A thin white line under the rage bar fills up
   to your next swing. **Tap an enemy** to make it your target (auto attack turns on at it). A red
   glow breathes round the screen's edge while it's on.
-- **Next and previous target** (two small chevron buttons at the right edge, over the ability fan; Tab and Shift+Tab
-  on a keyboard): as a tap on the next enemy round you clockwise (to the right on screen), or the previous one. They go
+- **Next and previous target** (two bare chevrons either side of the screen's middle, over his head; Tab and
+  Shift+Tab on a keyboard): as a tap on the next enemy round you clockwise (to the right on screen), or the previous one. They go
   round every enemy you could keep as a target (14 m, the ranged classes' 20 m) but only those fighting you while any
   are, ordered by bearing from you, not distance, so the order holds as you turn; each once, then back to the first.
   With no target, either takes the nearest. Shown only while there's someone other than your target to go to.
