@@ -15,20 +15,28 @@ export type MarkKind = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine
   | 'mangrove' | 'oozepit' | 'icespire' | 'gnomedrill' | 'idolhead' | 'tarpit' | 'oasis' | 'ruins' | 'raptornest'
   | 'hive' | 'twilightcamp' | 'highkeep' | 'stonecircle' | 'trollterrace' | 'kodograve' | 'farmstead' | 'fireplume' | 'pylon' | 'aerie' | 'trollcamp'
   | 'demonportal' | 'corruptwell' | 'infernalcrater' | 'jadesprings'
+  | 'windmill' | 'burntvillage' | 'gnollcamp' | 'lakekeep' | 'dam' | 'abbey' | 'magetower' | 'greatruin' | 'ogrecamp' | 'colossi' | 'dreamgate'
+  | 'scourgespire' | 'cauldron' | 'towngate' | 'herotomb' | 'necropolis' | 'arena' | 'huntcamp' | 'darkkeep' | 'darkspire' | 'starfallruins' | 'glaive'
+  | 'moontree' | 'scarabgate' | 'hourglass' | 'watchpost' | 'hotsprings' | 'burntinn' | 'dragoncave' | 'mountaingate' | 'snowruins' | 'frozenlake'
+  | 'slagpit' | 'blackcrag' | 'ashpillar' | 'searuins' | 'lighthouse' | 'sharkarch' | 'shadowhold' | 'violetdome' | 'loggingcamp' | 'digsite'
+  | 'greatlift' | 'derrick' | 'racetrack' // (the WoW zone census's, 2026-12-16)
   | 'mill' | 'tower' | 'farm' | 'stones'; // (Gloomwood's)
 export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: number }
 
 /** Each zone's landmarks, in the order they're placed (each once). Every wild zone has at least three (Steve's rule, for
  *  new zones too: landmarks.test.ts). */
 export const ZONE_MARKS: Partial<Record<DungeonKind, MarkKind[]>> = {
-  forest: ['tower', 'farm', 'stones', 'spidernest'], // (its lumber mill went to the starting zone with the Redmask outlaws, 2026-12-15; the widows' nest from the cave, 2026-12-16, its mine and kobold camp on to the starting zone)
-  peaks: ['dragon', 'forge', 'emberaltar', 'dwarfgate', 'eggclutch'], cove: ['wreck', 'nagashrine', 'lookout', 'jetty', 'treasure'], haunted: ['chapel', 'witchhut', 'graveyard', 'wraithstones', 'barn'], plague: ['plaguecamp', 'bonepit', 'ritual'], // (the graveyard's, with its dead, since the crypt was folded in: Steve, 2026-12-14)
-  hinterlands: ['aerie', 'highkeep', 'stonecircle', 'trollterrace', 'trollcamp'], // (the Hinterlands': the plains' highland three moved here, 2026-12-16)
-  moonwood: ['moonwell', 'furbolgden', 'webnest', 'sentineltower'], felwood: ['felcircle', 'demonportal', 'corruptwell', 'infernalcrater', 'jadesprings'], // (the fel circle moved to the Jadeblight Weald with its satyrs, 2026-12-16)
-  plains: ['farmstead', 'mill', 'minehead', 'koboldcamp'], barrens: ['oasis', 'centaurcamp', 'beastbones', 'waterhole', 'caravan', 'barrow', 'brambleden', 'raptornest'], cave: ['minehead', 'shrooms', 'spidernest', 'crystals', 'koboldcamp'],
-  crypt: ['mausoleum', 'bonepit', 'ritual'], swamp: ['sunken', 'wasphive', 'stilthut', 'mangrove', 'oozepit'], snow: ['gnomewreck', 'longhouse', 'yeticave', 'gnomedrill', 'icespire'],
-  jungle: ['ziggurat', 'junglehut', 'idolhead'], crater: ['fireplume', 'tarpit', 'dinonest', 'pylon'], // (the tar pits and the great nest went with the dinosaurs to the crater, 2026-12-16)
-  desert: ['statue', 'banditcamp', 'trollaltar', 'ruins', 'hive', 'twilightcamp'], canyons: ['roost', 'greattotem', 'wolfden', 'kodograve', 'crystals'],
+  forest: ['tower', 'farm', 'stones', 'spidernest', 'greatruin', 'ogrecamp', 'colossi', 'dreamgate'], // (its lumber mill went to the starting zone with the Redmask outlaws, 2026-12-15; the widows' nest from the cave, 2026-12-16, its mine and kobold camp on to the starting zone)
+  peaks: ['dragon', 'forge', 'emberaltar', 'dwarfgate', 'eggclutch', 'slagpit', 'blackcrag', 'ashpillar'], cove: ['wreck', 'nagashrine', 'lookout', 'jetty', 'treasure', 'searuins', 'lighthouse', 'sharkarch'], haunted: ['chapel', 'witchhut', 'graveyard', 'wraithstones', 'barn', 'darkkeep', 'darkspire'], plague: ['plaguecamp', 'bonepit', 'ritual', 'scourgespire', 'cauldron', 'towngate', 'herotomb', 'necropolis'], // (the graveyard's, with its dead, since the crypt was folded in: Steve, 2026-12-14)
+  hinterlands: ['aerie', 'highkeep', 'stonecircle', 'trollterrace', 'trollcamp', 'violetdome'], // (the Hinterlands': the plains' highland three moved here, 2026-12-16)
+  moonwood: ['moonwell', 'furbolgden', 'webnest', 'sentineltower', 'starfallruins', 'glaive', 'moontree'], felwood: ['felcircle', 'demonportal', 'corruptwell', 'infernalcrater', 'jadesprings', 'shadowhold'], // (the fel circle moved to the Jadeblight Weald with its satyrs, 2026-12-16)
+  plains: ['farmstead', 'mill', 'minehead', 'koboldcamp', 'windmill', 'burntvillage', 'gnollcamp', 'lakekeep', 'dam', 'abbey', 'magetower'], barrens: ['oasis', 'centaurcamp', 'beastbones', 'waterhole', 'caravan', 'barrow', 'brambleden', 'raptornest', 'watchpost'], cave: ['minehead', 'shrooms', 'spidernest', 'crystals', 'koboldcamp'],
+  crypt: ['mausoleum', 'bonepit', 'ritual'], swamp: ['sunken', 'wasphive', 'stilthut', 'mangrove', 'oozepit', 'burntinn', 'dragoncave'], snow: ['gnomewreck', 'longhouse', 'yeticave', 'gnomedrill', 'icespire', 'mountaingate', 'snowruins', 'frozenlake'],
+  jungle: ['ziggurat', 'junglehut', 'idolhead', 'arena', 'huntcamp'], crater: ['fireplume', 'tarpit', 'dinonest', 'pylon', 'hotsprings', 'shrooms'], // (the tar pits and the great nest went with the dinosaurs to the crater, 2026-12-16)
+  desert: ['statue', 'banditcamp', 'trollaltar', 'ruins', 'hive', 'twilightcamp', 'scarabgate', 'hourglass'], canyons: ['roost', 'greattotem', 'wolfden', 'kodograve', 'crystals', 'loggingcamp', 'digsite', 'greatlift', 'derrick', 'racetrack'],
+  // (The WoW zone census, 2026-12-16: every named place outside a dungeon in Classic's outdoor zones, each zone's best-known
+  // sights given a set piece of our own design: scripts/blender/lm_census*.py. Steve: "all 22, polish too", then "ensure all
+  // WoW landmarks outside of dungeons are considered".)
 };
 /** Each landmark's name, as it comes up when you find it (discovery XP, DISCOVER in tuning.ts). */
 export const MARK_NAMES: Record<MarkKind, string> = {
@@ -46,6 +54,15 @@ export const MARK_NAMES: Record<MarkKind, string> = {
   fireplume: 'The Fire Plume', pylon: 'The Crystal Pylon',
   ziggurat: 'The Troll Ziggurat', dinonest: 'The Great Nest', junglehut: 'The Jungle Huts', idolhead: 'The Idol Head', tarpit: 'The Tar Pits',
   statue: 'The Fallen Statue', banditcamp: 'The Bandit Camp', trollaltar: 'The Troll Altar', ruins: 'The Sand-Swept Ruins', oasis: 'The Oasis', hive: 'The Hive', twilightcamp: 'The Twilight Camp',
+  windmill: 'The Old Windmill', burntvillage: 'The Burnt Village', gnollcamp: 'The Gnoll Camp', lakekeep: 'The Lakeside Keep', dam: 'The Old Dam', abbey: 'The Abbey', magetower: "The Mage's Tower",
+  greatruin: 'The Fallen Citadel', ogrecamp: 'The Ogre Camp', colossi: 'The Twin Colossi', dreamgate: 'The Dream Gate',
+  scourgespire: 'The Scourge Ziggurat', cauldron: 'The Plague Cauldron', towngate: 'The Fallen Gate', herotomb: "The Hero's Tomb", necropolis: 'The Necropolis',
+  arena: 'The Blood Arena', huntcamp: "The Hunters' Camp", darkkeep: 'The Dark Keep', darkspire: 'The Dark Spire',
+  starfallruins: 'The Starfallen Ruins', glaive: 'The Great Glaive', moontree: 'The Moon Tree', scarabgate: 'The Scarab Gate', hourglass: 'The Hourglass Cave',
+  watchpost: 'The Watch Post', hotsprings: 'The Hot Springs', burntinn: 'The Burnt Inn', dragoncave: "The Dragon's Cave",
+  mountaingate: 'The Mountain Gate', snowruins: 'The Snowbound Ruins', frozenlake: 'The Frozen Lake', slagpit: 'The Slag Pit', blackcrag: 'The Black Crag', ashpillar: 'The Ash Pillar',
+  searuins: 'The Drowned Ruins', lighthouse: 'The Lighthouse', sharkarch: "The Shark's Maw", shadowhold: 'The Shadow Hold', violetdome: 'The Violet Dome',
+  loggingcamp: 'The Logging Camp', digsite: 'The Dig Site', greatlift: 'The Great Lift', derrick: 'The Oil Derrick', racetrack: 'The Salt Flats Track',
   roost: 'The Harpy Roost', greattotem: 'The Great Totem', brambleden: 'The Bramble Den', wolfden: 'The Wolf Den', raptornest: 'The Raptor Nest', kodograve: 'The Kodo Graveyard',
 };
 /** Each landmark's ground (m: kept clear of the zone's own scenery), how far behind its camp it stands, and the mobs
@@ -79,7 +96,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   beastbones: { r: 9, back: 6.5, mobs: ['kodo', 'thunderlizard', 'strider'] },
   waterhole: { r: 9, back: 6.5, mobs: ['strider', 'kodo', 'lion', 'lioness', 'hyena'] },
   wolfden: { r: 8, back: 6.5, mobs: ['wolf', 'canyonwolf'] }, // (the red canyons': in their red stone)
-  shrooms: { r: 8, back: 6, mobs: ['mushnub', 'mushbrute'] },
+  shrooms: { r: 8, back: 6, mobs: ['mushnub', 'mushbrute', 'tarooze'] }, // (the crater's fungal rock since 2026-12-16)
   spidernest: { r: 7, back: 5.5, mobs: ['spider'] },
   bonepit: { r: 7, back: 5.5, mobs: ['ghoul'] },
   ritual: { r: 8, back: 6, mobs: ['skelmage', 'minion', 'brute'] },
@@ -131,6 +148,52 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   infernalcrater: { r: 9, back: 6.5, mobs: ['infernal', 'felhound'] },
   jadesprings: { r: 8, back: 6, mobs: ['bogbeast', 'felhound', 'succubus'] },
   kodograve: { r: 9, back: 7, mobs: ['kodo', 'raptor', 'canyonwolf'], alt: true }, // (the canyons' Desolace)
+  // The WoW zone census's (2026-12-16), each after the Classic place named beside it:
+  windmill: { r: 9, back: 7, mobs: ['harvestgolem', 'harvestwatcher'] }, // (Westfall's mills)
+  burntvillage: { r: 12, back: 8, mobs: ['woodbandit', 'banditmage'] }, // (Moonbrook)
+  gnollcamp: { r: 9, back: 5, mobs: ['gnoll', 'gnollmystic', 'gnollbrute'] }, // (the Riverpaw's, Redridge's)
+  lakekeep: { r: 10, back: 7, mobs: ['gnoll', 'gnollbrute', 'gnollmystic'] }, // (Lakeshire and Stonewatch, Redridge folded in)
+  dam: { r: 11, back: 8, mobs: ['kobold', 'rockcaller'] }, // (Loch Modan's dam, Loch Modan folded in)
+  abbey: { r: 11, back: 8, mobs: ['wolf', 'boar'] }, // (Northshire)
+  magetower: { r: 8, back: 6, mobs: ['banditmage', 'woodbandit'] }, // (Azora, Ilgalar's tower)
+  greatruin: { r: 13, back: 9, mobs: ['ogre', 'ogremage'] }, // (Dire Maul's broken gate)
+  ogrecamp: { r: 9, back: 6, mobs: ['ogre', 'ogremage'] }, // (the Gordunni's)
+  colossi: { r: 11, back: 8, mobs: ['hippogryph', 'treant', 'treantcaster'] }, // (the Twin Colossals)
+  dreamgate: { r: 10, back: 7, mobs: ['faerie', 'treant', 'treantcaster'] }, // (the Emerald portal trees)
+  scourgespire: { r: 11, back: 8, mobs: ['necromancer', 'abomination', 'abomspewer', 'gargoyle'] }, // (the Scourge's ziggurats)
+  cauldron: { r: 8, back: 6, mobs: ['zombie', 'ghoul', 'necromancer'] }, // (the plague cauldrons)
+  towngate: { r: 11, back: 8, mobs: ['ghoul', 'zombie', 'banshee'] }, // (Stratholme's and Andorhal's gates)
+  herotomb: { r: 9, back: 7, mobs: ['banshee', 'zombie'] }, // (Uther's tomb)
+  necropolis: { r: 9, back: 7, mobs: ['gargoyle', 'cryptfiend', 'necromancer'] }, // (Naxxramas overhead)
+  arena: { r: 13, back: 9, mobs: ['troll', 'trollaxe', 'trollhexer'] }, // (the Gurubashi Arena)
+  huntcamp: { r: 9, back: 5, mobs: ['tiger', 'panther', 'gorilla'] }, // (Nesingwary's)
+  darkkeep: { r: 13, back: 9, mobs: ['worgen', 'worgencaster', 'worg'] }, // (Shadowfang Keep from outside)
+  darkspire: { r: 11, back: 8, mobs: ['skelmage', 'archer', 'minion', 'brute'] }, // (Karazhan from outside)
+  starfallruins: { r: 10, back: 7, mobs: ['apparition'] }, // (Bashal'Aran, Ameth'Aran)
+  glaive: { r: 8, back: 6, mobs: ['moonkin', 'moonkincaster'] }, // (the Master's Glaive)
+  moontree: { r: 10, back: 7, mobs: ['dryad', 'nightelfdruid'] }, // (Raynewood, Aessina's tree)
+  scarabgate: { r: 12, back: 8, mobs: ['silithid', 'silithidreaver', 'silithidwasp'] }, // (the Scarab Wall and gong)
+  hourglass: { r: 10, back: 7, mobs: ['scorpid', 'airelemental'] }, // (the Caverns of Time's mouth)
+  watchpost: { r: 8, back: 6, mobs: ['centaur', 'centaurcaster', 'centaurbrute'] }, // (the Far Watch)
+  hotsprings: { r: 8, back: 6, mobs: ['gorilla', 'silverback', 'pterrordax'] }, // (Golakka)
+  burntinn: { r: 10, back: 7, mobs: ['crocolisk', 'snake', 'serpent'] }, // (Shady Rest)
+  dragoncave: { r: 9, back: 7, mobs: ['crocolisk', 'serpent'] }, // (Onyxia's lair, Grim Batol: the Wetlands folded in)
+  mountaingate: { r: 12, back: 9, mobs: ['gnome', 'radguard', 'sparkwright'] }, // (the Gates of Ironforge)
+  snowruins: { r: 10, back: 7, mobs: ['bear', 'yeti'] }, // (the Ruins of Alterac)
+  frozenlake: { r: 10, back: 7, mobs: ['yeti', 'bear'] }, // (Lake Kel'Theril)
+  slagpit: { r: 9, back: 7, mobs: ['ironguard', 'firebinder', 'golem', 'golemling'] }, // (Searing Gorge's Cauldron)
+  blackcrag: { r: 10, back: 8, mobs: ['ironguard', 'firebinder'] }, // (Blackrock Mountain's chain bridge)
+  ashpillar: { r: 8, back: 6, mobs: ['golem', 'golemling'] }, // (the Pillar of Ash)
+  searuins: { r: 9, back: 7, mobs: ['naga', 'nagacaster'], wet: true }, // (the Ruins of Eldarath)
+  lighthouse: { r: 9, back: 7, mobs: ['naga', 'nagacaster', 'crab'] }, // (Westfall's lighthouse, Sentry Point)
+  sharkarch: { r: 9, back: 7, mobs: ['makrura', 'crab'] }, // (Booty Bay's jaws)
+  shadowhold: { r: 10, back: 8, mobs: ['pactwarlock', 'pactenforcer', 'voidwalker'] }, // (Jaedenar)
+  violetdome: { r: 11, back: 8, mobs: ['owlbeast', 'silvermane'] }, // (Dalaran under its dome)
+  loggingcamp: { r: 11, back: 7, mobs: ['goblin', 'goblincaster', 'shredder', 'hobgoblin'] }, // (Windshear Crag's)
+  digsite: { r: 10, back: 7, mobs: ['trogg', 'troggcaster'] }, // (Uldaman's and Bael Modan's digs)
+  greatlift: { r: 10, back: 7, mobs: ['windserpent', 'basilisk'] }, // (the Great Lift)
+  derrick: { r: 9, back: 6, mobs: ['goblin', 'goblincaster', 'shredder'] }, // (the Sludge Fen)
+  racetrack: { r: 10, back: 7, mobs: ['basilisk', 'kodo'] }, // (the Shimmering Flats)
 };
 
 const CELL = 4; // (world.ts's: scenery cells, in metres)
@@ -548,6 +611,144 @@ export function markProps(m: Mark, r: () => number): Prop[] {
       model('lm_farmstead', [[-3.2, -2.4, 2.9], [4.2, -3.2, 1.5], [4.4, 2.6, 1.9], [-6.4, 0.6, 0.9], [-6.0, -1.3, 0.8], [0.9, -4.6, 0.9], [-1.2, 2.8, 0.9]]);
       ring(4, 7.5, m.r - 0.3, [['hw_pumpkin', HW], ['sack', 1], ['f_bush_2_a', 1.2]], 0.3, 1.0); break;
     case 'raptornest': model('lm_raptor_nest', [[-2.4, -1.6, 1.8], [2.4, -1.8, 2.0], [0, -3.0, 2.2]]); ring(3, 5, m.r - 0.5, [['hw_bone_a', HW], ['sv_rock_e', 2.4], ['sv_tuft', FOREST_K * 1.2]], 0.3, 1.0); break;
+    // The WoW zone census's (2026-12-16): each its own model (scripts/blender/lm_census*.py), solid where it stands.
+    case 'windmill':
+      model('lm_windmill', [[0, 0, 2.6], [1.4, 2.4, 0.6]]);
+      ring(4, 6, m.r - 0.5, [['lm_haybale', 1], ['sack', 1], ['f_bush_2_a', 1.2], ['mk_barrel', MK]], 0.4, 1.0); break;
+    case 'burntvillage':
+      model('lm_burnt_village', [[-5, 2, 2.2], [1, 5.6, 2.4], [6, 1.4, 2.0], [0, -0.4, 1.0]]);
+      ring(4, 9, m.r - 0.5, [['hw_dead_s', HW * 1.3], ['f_bush_2_a', 1.2], ['rubble_half', 0.6]], 0.4, 1.0); break;
+    case 'gnollcamp':
+      model('lm_gnoll_camp', [[0, 0, 0.8], [-2.65, -2.43, 1.4], [2.63, -2.46, 1.4], ...[0, 1, 2, 3, 4].map(i => { const a = Math.PI * (0.15 + 0.7 * i / 4); return [Math.cos(a) * 5.4, -Math.sin(a) * 5.4, 0.6] as [number, number, number]; })]);
+      ring(3, 6.5, m.r - 0.5, [['f_bush_2_a', 1.2], ['hw_bone_a', HW], ['mk_crate', MK]], 0.4, 1.2); break;
+    case 'lakekeep':
+      model('lm_lake_keep', [[0, -4.2, 2.5], [-1.0, -1.9, 0.5], [1.0, -1.9, 0.5]]);
+      ring(3, 7.5, m.r - 0.5, [['f_bush_2_a', 1.2], ['sw_reed_3', 2.4], ['mk_barrel', MK]], 0.4, 1.2); break;
+    case 'dam':
+      model('lm_dam', [...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => { const t = (i - 4) / 9; return [t * 16, -(2 + 8.8 * t * t), 1.3] as [number, number, number]; }), [8.4, -4, 1.7]]);
+      ring(3, 6, m.r - 0.5, [['rb_stone_l', 0.9], ['f_bush_2_a', 1.2]], 0.4, 1.4); break;
+    case 'abbey':
+      model('lm_abbey', [[0, -0.5, 2.6], [0, -3, 2.6], [0, -5.5, 2.6], [3.8, 0.6, 1.7], [-4.2, 2.6, 1.0], ...[-1, 1].flatMap(s => [2, 3.5, 5].map(x => [s * x, 4.8, 0.5] as [number, number, number]))]);
+      ring(4, 8, m.r - 0.5, [['f_bush_2_a', 1.2], ['hw_gravestone', HW * 1.2], ['mk_barrel', MK]], 0.4, 1.2); break;
+    case 'magetower':
+      model('lm_mage_tower', [[0, 0, 2.3]]);
+      ring(4, 5, m.r - 0.5, [['f_bush_2_a', 1.2], ['mk_crate', MK], ['rb_stone_l', 0.9]], 0.4, 1.2); break;
+    case 'greatruin':
+      model('lm_great_ruin', [...[-6, -3, 0, 3, 6].flatMap(x => [[x, -1.6, 1.8], [x, -4.2, 1.8]] as [number, number, number][])]);
+      ring(4, 9, m.r - 0.5, [['rubble_half', 0.6], ['un_pine_2', 1.9], ['f_bush_2_a', 1.2]], 0.4, 1.2); break;
+    case 'ogrecamp':
+      model('lm_ogre_camp', [[0, -3.5, 3.2], [0, 1.4, 1.0]]);
+      ring(4, 6.5, m.r - 0.5, [['hw_bone_a', HW], ['mk_barrel', MK], ['rb_logs', 1.2]], 0.4, 1.0); break;
+    case 'colossi':
+      model('lm_twin_colossi', [[-4.6, 0, 3.2], [4.6, 0, 3.2], [-3.6, -0.4, 2.4], [3.6, 0.4, 2.4]]);
+      ring(4, 7.5, m.r - 0.5, [['f_rock_3_b', 1], ['un_pine_2', 1.9], ['f_bush_2_a', 1.2]], 0.4, 1.4); break;
+    case 'dreamgate':
+      model('lm_dream_gate', [[3.7, 3.7, 1.0], [-3.7, 3.7, 1.0], [3.7, -3.7, 1.0], [-3.7, -3.7, 1.0]]);
+      ring(4, 7.5, m.r - 0.5, [['mw_mush', 2.4], ['f_bush_2_a', 1.2], ['mw_flower', 2.6]], 0, 1.2); break;
+    case 'scourgespire':
+      model('lm_scourge_ziggurat', [[0, 0, 4.6]]);
+      ring(4, 7.5, m.r - 0.5, [['hw_skull', HW], ['hw_bone_a', HW], ['hw_post_skull', HW * 1.2]], 0.3, 1.0); break;
+    case 'cauldron':
+      model('lm_plague_cauldron', [[0, 0, 2.5], [3.5, -0.6, 1.2], [-3.1, 0.8, 0.6]]);
+      ring(3, 5.5, m.r - 0.5, [['hw_skull', HW], ['mk_barrel', MK], ['hw_bone_a', HW]], 0.3, 1.0); break;
+    case 'towngate':
+      model('lm_town_gate', [[-6.8, 0, 1], [-5, 0, 1], [-2.6, -0.2, 1.6], [2.6, -0.2, 1.6], [5, 0, 1], [6.8, 0, 1]]);
+      ring(4, 7.5, m.r - 0.5, [['rubble_half', 0.6], ['hw_dead_s', HW * 1.3], ['hw_skull', HW]], 0.3, 1.2); break;
+    case 'herotomb':
+      model('lm_hero_tomb', [[0, -1, 3.6], [0, 3.6, 0.8], [-3.4, 2.6, 0.4], [3.4, 2.6, 0.4]]);
+      ring(4, 6.5, m.r - 0.5, [['f_bush_2_a', 1.2], ['hw_dead_s', HW * 1.3]], 0.3, 1.2); break;
+    case 'necropolis':
+      // (Overhead on its chains, over a ring of jagged rock round a blight pool nobody can walk into.)
+      model('lm_necropolis', [[0, 0, 4.4]]);
+      ring(3, 6.5, m.r - 0.5, [['hw_skull', HW], ['hw_bone_a', HW]], 0.3, 1.0); break;
+    case 'arena':
+      model('lm_troll_arena', [...Array.from({ length: 16 }, (_, i) => i / 16 * Math.PI * 2).filter(a => Math.abs(Math.atan2(Math.sin(a), Math.cos(a)) - Math.PI / 2) > 0.6).map(a => [Math.cos(a) * 8.9, Math.sin(a) * 8.9, 1.9] as [number, number, number])]);
+      ring(4, 11, m.r - 0.3, [['sw_palm_3', 2.4], ['sw_bush_4', 1.6], ['lm_tiki', 0.8]], 0.4, 1.0); break;
+    case 'huntcamp':
+      model('lm_hunt_camp', [[-3, -2, 1.8], [3.2, -2, 1.8]]);
+      ring(4, 6, m.r - 0.5, [['sw_palm_3', 2.4], ['sw_bush_4', 1.6], ['mk_crate', MK]], 0.4, 1.0); break;
+    case 'loggingcamp':
+      model('lm_logging_camp', [[0.2, -0.4, 1.6], [-1.8, -0.4, 1.2], [5.2, 3.1, 1.5], [-0.8, -2.2, 1.6], [3.8, -3.2, 1.8], [-3.8, 2.8, 1.0]]);
+      ring(4, 8, m.r - 0.5, [['un_stump', 1.8], ['rb_logs', 1.2], ['sv_rock_e', 2.4]], 0.4, 1.0); break;
+    case 'darkkeep':
+      model('lm_dark_keep', [[0, -1.2, 5.0], [-3.5, 2, 2.2], [3.5, 2, 2.2]]);
+      ring(4, 9, m.r - 0.5, [['hw_dead_s', HW * 1.3], ['hw_dead_l', HW * 1.3], ['hw_grave_broken', HW * 1.2]], 0.4, 1.0); break;
+    case 'darkspire':
+      model('lm_dark_spire', [[0, 0, 3.5], [-2, 6, 0.9], [2, 6, 0.9], [-5, 5.8, 1.2], [5, 5.8, 1.2], [4.2, 4.2, 0.5], [-4.2, 4.2, 0.5], [4.2, -4.2, 0.5], [-4.2, -4.2, 0.5]]);
+      ring(4, 7.5, m.r - 0.5, [['hw_dead_s', HW * 1.3], ['hw_grave_broken', HW * 1.2]], 0.4, 1.2); break;
+    case 'starfallruins':
+      model('lm_highborne_ruins', [[3.6, -4.2, 2.0], [-3.2, -2.2, 0.9], [-2, -5.3, 0.5], [2, -5.3, 0.5]]);
+      ring(4, 7, m.r - 0.5, [['mw_column', 1.0], ['mw_flower', 3], ['mw_bush', 1.2]], 0.3, 1.0); break;
+    case 'glaive':
+      model('lm_great_glaive', [[0, 0, 1.6]]);
+      ring(4, 4.5, m.r - 0.5, [['mw_mush', 3], ['mw_flower', 3], ['mw_bush', 1.2]], 0.3, 1.0); break;
+    case 'moontree':
+      model('lm_moon_tree', [[0, 0, 2.8], [0, 2.9, 0.6]]);
+      ring(4, 7, m.r - 0.5, [['mw_mush', 3], ['mw_flower', 3], ['mw_column', 1.0]], 0, 1.0); break;
+    case 'scarabgate':
+      model('lm_scarab_gate', [...[-8, -6, -4, -2, 0, 2, 4, 6, 8].map(x => [x, -2, 1.6] as [number, number, number]), [-1.9, 4.2, 0.4], [1.9, 4.2, 0.4]]);
+      ring(4, 8, m.r - 0.5, [['lm_hive_spike', 1.0], ['ds_cactus_4', 2], ['hw_skull', HW]], 0.4, 1.0); break;
+    case 'hourglass':
+      model('lm_hourglass_cave', [[0, -3.6, 4.2], [-3.8, -2.5, 2.5], [3.8, -2.5, 2.5], [-1.9, 0, 0.6], [1.9, 0, 0.6], [0, -0.8, 1.2]]);
+      ring(3, 7, m.r - 0.5, [['ds_cactus_4', 2], ['ds_grass_3', 2.4], ['hw_skull', HW]], 0.4, 1.0); break;
+    case 'watchpost':
+      model('lm_watch_post', [[0, 0, 2.0], ...[0, 1, 2, 3, 4].map(i => { const a = Math.PI * (0.05 + 0.9 * i / 4); return [Math.cos(a) * 4, -Math.sin(a) * 4, 0.4] as [number, number, number]; })]);
+      ring(3, 6, m.r - 0.5, [['sv_grass_b', 2.4], ['sv_acacia', 1.4]], 0.4, 1.0); break;
+    case 'hotsprings':
+      model('lm_hot_springs', [[-0.8, -1.8, 2.2], [1.6, 0, 1.6]]);
+      ring(4, 5, m.r - 0.5, [['lm_fern_low', 1.2], ['lm_tree_fern', 1.0], ['lm_steam_vent', 0.9]], 0.3, 1.0); break;
+    case 'burntinn':
+      model('lm_burnt_inn', [[-2, -1, 2.4], [2, -1, 2.4], [3.9, -1.4, 0.8], [2.6, 3, 0.8]]);
+      ring(4, 7, m.r - 0.5, [['sw_reed_3', 2.6], ['sw_bush_3', 1.6], ['hw_dead_s', HW * 1.3]], 0.4, 1.0); break;
+    case 'dragoncave':
+      model('lm_dragon_cave', [[0, -3.5, 4.5], [-4.5, -2.5, 2.5], [4.5, -2.5, 2.5], [0, -1.2, 2.2]]);
+      ring(3, 6.5, m.r - 0.5, [['hw_bone_a', HW], ['hw_skull', HW], ['sw_reed_3', 2.4]], 0.3, 1.0); break;
+    case 'mountaingate':
+      model('lm_mountain_gate', [...[-8, -6, -4, -2, 0, 2, 4, 6, 8].map(x => [x, -4.2, 2.6] as [number, number, number]), [0, -2.2, 4.5], [-4, 0.6, 1.4], [4, 0.6, 1.4]]);
+      ring(3, 8, m.r - 0.5, [['rb_stone_l', 0.9], ['mk_barrel', MK]], 0.4, 1.4); break;
+    case 'snowruins':
+      model('lm_alterac_ruins', [[-3.2, -2.4, 2.0], [0.6, -3, 0.9], [2.4, -3, 0.9], [4.2, -3, 0.9]]);
+      ring(3, 7, m.r - 0.5, [['rb_stone_l', 0.9], ['hw_bone_a', HW]], 0.3, 1.0); break;
+    case 'frozenlake':
+      model('lm_frozen_lake', [[-3, -3.6, 0.6], [-1, -4.4, 0.6], [1.8, -4.2, 0.6], [3.8, -2, 0.6], [-4.2, -0.6, 0.6], [1.2, 0.2, 0.8]]);
+      ring(3, 8, m.r - 0.5, [['rb_stone_l', 0.9]], 0.3, 1.0); break;
+    case 'slagpit':
+      model('lm_slag_pit', [[0, 0, 5.2]]);
+      ring(3, 7, m.r - 0.5, [['lm_obsidian_b', 0.7], ['lm_basalt', 0.6]], 1.0, 1.0); break;
+    case 'blackcrag':
+      // (The crag behind its lava moat, the chain bridge the only way across to its gate.)
+      model('lm_black_crag', [[0, -3.4, 4.2], [0, -5.4, 3.0], ...Array.from({ length: 9 }, (_, i) => Math.PI * (1.1 + 0.8 * i / 8)).filter(a => Math.abs(Math.cos(a)) > 0.3).map(a => [Math.cos(a) * 4, -(2.4 + Math.sin(a) * 4), 1.3] as [number, number, number])]);
+      ring(3, 7.5, m.r - 0.5, [['lm_obsidian_a', 0.8], ['lm_basalt', 0.7]], 1.0, 1.2); break;
+    case 'ashpillar':
+      model('lm_ash_pillar', [[0, 0, 2.6]]);
+      ring(4, 5, m.r - 0.5, [['lm_obsidian_b', 0.6], ['lm_basalt', 0.6]], 0.8, 1.0); break;
+    case 'searuins':
+      model('lm_sea_ruins', [[-3.8, 0, 0.6], [-1.8, -3.2, 0.6], [1.8, -3.2, 0.6], [3.8, 0, 0.6], [3.8, -3.4, 0.6]]);
+      ring(4, 7, m.r - 0.5, [['lm_seaweed', 1.2], ['lm_driftwood', 1], ['pk_rock_3', 1.6]], 0, 1.0); break;
+    case 'lighthouse':
+      model('lm_lighthouse', [[0, 0, 3.0], [3.8, 1.6, 1.6]]);
+      ring(3, 6, m.r - 0.5, [['lm_driftwood', 1], ['lm_crabpot', 1], ['pk_rock_3', 1.6]], 0.3, 1.0); break;
+    case 'sharkarch':
+      model('lm_shark_arch', [[-4.4, -0.4, 1.6], [4.4, -0.4, 1.6]]);
+      ring(3, 6.5, m.r - 0.5, [['pk_barrel', 1.3], ['lm_crabpot', 1], ['lm_seaweed', 1]], 0.3, 1.2); break;
+    case 'shadowhold':
+      model('lm_shadow_hold', [[-2.5, -2.2, 2.6], [2.5, -2.2, 2.6], [-4.2, 0.6, 1.1], [4.2, 0.6, 1.1]]);
+      ring(4, 7, m.r - 0.5, [['fw_dead_s', 1.2], ['fw_mush', 2.6], ['hw_skull', HW]], 0.3, 1.0); break;
+    case 'violetdome':
+      model('lm_violet_dome', [[0, -1.4, 1.0], [-2.6, 0.6, 1.0], [2.8, 0.2, 1.0], ...Array.from({ length: 12 }, (_, i) => i / 12 * Math.PI * 2).filter(a => Math.abs(Math.sin(a) + 1) >= 0.3).map(a => [Math.cos(a) * 7.2, -Math.sin(a) * 7.2, 1.5] as [number, number, number])]);
+      ring(3, 9.5, m.r - 0.3, [['un_pine_2', 1.9], ['f_rock_3_b', 0.9]], 0.4, 1.4); break;
+    case 'digsite':
+      model('lm_dig_site', [[0, -3, 2.0], [2.6, 0.6, 0.6], [-3.4, 2, 1.2], [-1.4, 3.2, 0.6]]);
+      ring(3, 7, m.r - 0.5, [['sv_rock_e', 2.4], ['rb_stone_l', 0.9]], 0.4, 1.0); break;
+    case 'greatlift':
+      model('lm_great_lift', [...[0, 1, 2, 3, 4, 5, 6].map(i => [-7.2 + i * 2.4, -3.6, 2.2] as [number, number, number]), [0, -1.2, 2.0]]);
+      ring(3, 7, m.r - 0.5, [['sv_rock_e', 2.4], ['mk_crate', MK]], 0.4, 1.4); break;
+    case 'derrick':
+      model('lm_oil_derrick', [[0, 0, 1.8], [-3.6, -0.6, 0.8], [4.2, -1.8, 1.3], [4.6, 1.4, 1.3], [2.4, 2.8, 0.9]]);
+      ring(3, 6.5, m.r - 0.5, [['mk_barrel', MK], ['sv_rock_e', 2.4], ['mk_crate', MK]], 0.4, 1.0); break;
+    case 'racetrack':
+      model('lm_racetrack', [[-1.6, -7, 1.4], [1.6, -7, 1.4], [-4, 0.5, 0.8], [-4, -0.8, 0.8]]);
+      ring(3, 9.3, m.r - 0.2, [['sv_rock_e', 2.0], ['mk_barrel', MK]], 0.4, 1.2); break;
   }
   return out;
 }

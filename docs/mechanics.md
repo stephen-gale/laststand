@@ -624,6 +624,26 @@ the band's bottom up to five above it.
     stubble, the odd lone oak, hedge bush and haystack. Broken fences along some field edges; round bales, square bale
     stacks, barrels, crates and sacks about the fields and tracks. All flat, no collision; no other landmark stands in it.
   - The peaks also scatter obsidian spires and basalt columns as scenery, and the cove driftwood, seaweed and crab pots.
+  - **The WoW zone census's** (2026-12-16, Steve: "ensure all WoW landmarks outside of dungeons are considered"; the
+    census doc lists every Classic zone's named places and what became of each): 45 more, each a set piece chunk of its
+    zone's deck and a model of its own (`scripts/blender/lm_census.py`, `lm_census2.py`, `lm_census3.py`), camp mobs in
+    brackets. **Brightwood Forest** (Elwynn and Westfall, Redridge and Loch Modan folded in): the Old Windmill (harvest
+    golems), the Burnt Village (Redmask outlaws), the Gnoll Camp, the Lakeside Keep with its bridge (gnolls), the Old Dam
+    (kobolds), the Abbey (wolves, boars), the Mage's Tower (outlaws). **Highbough Wilds:** the Fallen Citadel and the Ogre
+    Camp (ogres), the Twin Colossi (hippogryphs, treants), the Dream Gate (faerie dragons, treants). **Blighted Marches:**
+    the Scourge Ziggurat, the Plague Cauldron, the Fallen Gate, the Hero's Tomb, the Necropolis hanging overhead on chains
+    over a ring of rock (the Scourge). **Thornmaw Jungle:** the Blood Arena (trolls), the Hunters' Camp (tigers, panthers,
+    gorillas). **Duskpine Forest:** the Dark Keep (worgen), the Dark Spire (skeletons). **Mistvale:** the Starfallen Ruins
+    (apparitions), the Great Glaive (moonkin), the Moon Tree with its stair (dryads, druids). **Sunscorch Expanse:** the
+    Scarab Gate (silithids), the Hourglass Cave (scorpids, air elementals). **The Barrens:** the Watch Post (centaurs).
+    **Emberfern Crater:** the Hot Springs (gorillas, pterrordaxes), the Fungal Rock (the giant mushrooms). **Weeping Fen**
+    (Wetlands folded in): the Burnt Inn (crocolisks, serpents), the Dragon's Cave. **Dun Khaldar:** the Mountain Gate (leper
+    gnomes), the Snowbound Ruins (Alterac's; bears, yetis), the Frozen Lake (yetis). **Ashen Steppes:** the Slag Pit (dwarves,
+    fire elementals), the Black Crag behind a lava moat with its chain bridge (dwarves), the Ash Pillar (fire elementals).
+    **Sorrowtide Coast:** the Drowned Ruins (a shore chunk; naga), the Lighthouse (crabs, snapjaws), the Shark's Maw
+    (makrura, crabs). **Jadeblight Weald:** the Shadow Hold (the Ebonpact). **Greycrag Fells:** the Violet Dome (owlbeasts,
+    silvermanes). **Skyspire Canyons:** the Logging Camp (goblins), the Dig Site (troggs), the Great Lift (wind serpents,
+    basilisks), the Oil Derrick (goblins), the Salt Flats Track (basilisks, kodos).
   - **Vanilla flavours** (Steve, 2026-12-14): the desert is Silithus (an orange dust haze, golden sand, silithid hive
     spikes and arches in the walls and out on the sand; a hive mound, its arches bowed over it, kept by the Sandhive's silithids, and
     a Twilight's Hammer camp of dark tents round a violet-glowing obelisk). The red canyons have

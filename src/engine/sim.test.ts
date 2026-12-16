@@ -1267,7 +1267,7 @@ describe('zones', () => {
           expect(c.chunks!.placed.find(p => p.id === 'settle')!.j).toBe(3);
           expect(c.road!.size).toBeGreaterThan(200); for (const r of c.road!) expect(seen.has(r)).toBe(true);
           for (const l of c.chasm!) { expect(c.open.has(l)).toBe(false); expect(c.lava.has(l)).toBe(true); }
-          expect(new Set(z.marks!.map(m => m.kind))).toEqual(new Set(['roost', 'greattotem', 'wolfden', 'kodograve', 'crystals']));
+          expect(new Set(z.marks!.map(m => m.kind))).toEqual(new Set(['roost', 'greattotem', 'wolfden', 'kodograve', 'crystals', 'loggingcamp', 'digsite', 'greatlift', 'derrick', 'racetrack']));
           expect(z.camps.some(x => x.enemies.includes('harpy'))).toBe(true);
         }
         expect(z.camps.flatMap(x => x.enemies).every(e => MOBS[k].includes(e)), k).toBe(true);
