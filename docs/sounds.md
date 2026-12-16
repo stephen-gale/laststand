@@ -86,7 +86,16 @@ to `VOICE`. The table below is the wish list for richer families (most libraries
 
 ## Ambience (Steve, 2026-12-15)
 
-A layer the game doesn't have yet: a campfire crackle near camps, bells at the abbey, wind and storms by zone.
+**In the game (2026-12-16):** `setAmbience` in `src/ui/audio.ts`, called each frame from main.ts with the ground and
+how far the nearest camp fire and church are. Each kind of ground loops a 30 s bed (`public/sounds/amb_<ground>.ogg`,
+32 kHz mono, cut and cross-faded by `AMBIENCE` in `scripts/build-sfx.py`; loaded when first needed); `amb_fire.ogg`
+crackles louder within 16 m of a camp fire; the abbey bells (`a_bells`) ring every 1-2 minutes in the city, louder by
+the church; thunder (`a_thunder`) rolls over the haunted woods' rain every half minute or so. Camps of fire-keeping folk
+(`FIRE_KIN`, `campFire` in world.ts: orcs, trolls, bandits, gnolls, goblins, ogres...) have a fire pit in the middle
+(`lm_firepit`, no collision) that the view lights with a flickering flame. Beds: town countryside birds, Gloomwood
+deciduous forest (JSE), Moonwood owls and crickets, haunted woods a rainstorm with an evil drone under it, cave trickle,
+swamp insects and water, jungle night, desert wind, snow blizzard, peaks volcanic rumble and wind, plains grassland
+wind, cove waves, canyons howling wind. The table below lists more to fetch.
 
 | Where | Library (bundle) |
 |---|---|

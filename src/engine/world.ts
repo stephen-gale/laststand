@@ -47,6 +47,15 @@ export const WORLD = { hw: CHUNKS.w * CHUNKS.size / 2, hh: CHUNKS.h * CHUNKS.siz
  *  edge stays out of sight. */
 export const SOUTH = WORLD.hh - 16;
 
+/** The folk who keep a fire in the middle of their camp (Steve 2026-12-15: "campfires for mobs to sit around"); beasts,
+ *  the dead and spirits don't. */
+const FIRE_KIN = new Set<EnemyType>(['orc', 'orccaster', 'ogre', 'ogremage', 'hobgoblin', 'gnoll', 'gnollbrute', 'gnollmystic', 'quilboar', 'troll',
+  'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'sandtroll', 'sandtrollhexer', 'bandit', 'banditmage', 'woodbandit', 'kobold', 'goblin',
+  'goblincaster', 'tauren', 'taurencaster', 'trogg', 'troggcaster', 'mosscannibal', 'mossflayer', 'ironguard', 'firebinder', 'corsair', 'gunner',
+  'tribal', 'raider', 'pactwarlock', 'pactenforcer', 'centaur', 'centaurbrute', 'centaurcaster', 'witchdoctor'] as EnemyType[]);
+/** Whether a camp has a fire in its middle (a fire pit the view lights and the sound crackles round). */
+export const campFire = (c: CampDef) => !c.boss && !c.cave && !c.site && c.enemies.some(t => FIRE_KIN.has(t));
+
 export interface CampDef { id: number; x: number; z: number; enemies: EnemyType[]; tier: number; boss?: boolean; side?: boolean; cave?: boolean; site?: SiteKind } // site: held at a landmark
 
 /** The forest's landmarks, one to a chunk now and then: a lumber mill the woodland bandits have taken, an abandoned tower
@@ -1131,6 +1140,7 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
   out.push(...(z.siteCells.get(`${cx},${cz}`) ?? [])); // (a landmark's pieces)
   for (const c of z.camps) {
     if (c.boss || c.cave || c.site || byMouth) continue;
+    if (campFire(c) && Math.floor(c.x / CELL) === cx && Math.floor(c.z / CELL) === cz) out.push({ kind: 'lm_firepit', x: c.x, z: c.z, rot: c.id, scale: 1, r: 0 }); // (no collision: the fights' footwork round the middle of a camp stays as it was)
     const d = Math.hypot(p.x - c.x, p.z - c.z);
     if (d > 4.5 && d < 7.5 && rnd() < 0.45) {
       const kind = pick(rnd(), ['tent', 'tent', 'crate', 'barrel', 'sack', 'weaponrack', 'lumber', 'mk_crate', 'mk_barrel', 'mk_weaponstand']); // no flags: they looked like objectives

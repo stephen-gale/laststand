@@ -66,5 +66,5 @@ export const VOICE: Record<string, [VoiceFamily, number]> = Object.fromEntries([
   ...F('bear', 'gorilla silverback plaguebear', 0.95),
   ...F('boar', 'plagueboar', 0.9),
   ...F('dog', 'plaguehound', 0.8),
-  ...F('ooze', 'tarbeast', 0.7),
+  ...F('ooze', 'tarbeast bogbeast', 0.7),
 ]);
