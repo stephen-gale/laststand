@@ -736,3 +736,9 @@ button.ach.open .achbar { display: flex; }
 #overlay button.selnew i { font: 400 34px var(--title); font-style: normal; line-height: 30px; }
 .charsel #go { flex: none; }
 .charsel button.corner { z-index: 2; }
+/* The card explaining talents: wider, the trainer's building turning and glowing in place of an icon. */
+#learned .card.talents { width: min(320px, 88vw); }
+#learned .card.talents canvas.hall { display: block; width: 100%; height: 170px; margin: 8px 0 2px;
+  background: radial-gradient(ellipse at 50% 70%, #ff6a1a33, transparent 65%); }
+#learned .card.talents p { font-size: 14px; line-height: 1.35; }
+#learned .card.talents p b { color: #ffb060; }

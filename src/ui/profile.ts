@@ -18,6 +18,7 @@ export interface Profile {
   runLevel?: number; bestRun?: number; // (no longer used: run levels gave way to the difficulty)
   difficulty?: number; // Easy, Normal or Hard (DIFFICULTY's index; Settings): how far the mobs' levels sit from yours
   rageAbility?: RageAbility; // which rage ability sits in the fourth slot (Whirlwind, the only one for now)
+  toldTalents?: boolean; // the card explaining talents has been shown (with the first talent point)
   upgrade?: boolean; // an item better than what's worn has gone in the bag since the Character screen was last open (the dot)
   fresh?: number[]; // items put on by themselves (into an empty slot) since the Character screen was last open: a dot on each, and on the portrait
   style?: Style; // the fighting style last used (a run starts in it if its weapons are still worn)
