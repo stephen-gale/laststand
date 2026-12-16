@@ -100,7 +100,7 @@ body.menu #castbar { display: none; }
 #questcard .zones { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
 #questcard .zone { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; width: 100%; min-height: 48px; margin: 6px 0 0; padding: 6px 8px; border-radius: 4px;
   background: #1b1612; border: 1px solid #6b5434; color: #f2ead8; font: 700 14px var(--body); text-align: center; }
-#questcard .zones .zone { width: calc(50% - 3px); margin: 0; }
+#questcard .zones .zone { width: 100%; margin: 0; } /* (one to a row, full width: Steve 2026-12-16) */
 #questcard .zones .zone.quest { width: 100%; min-height: 56px; font-size: 1.1em; } /* (where the quests are: full width, on top) */
 #questcard .zone.need { border: 2px solid #ffd200; background: linear-gradient(#3a2c12, #1b1612); box-shadow: 0 0 8px #ffd20066; }
 #questcard .zone.locked { opacity: .45; filter: grayscale(1); } /* (not open yet: the level it opens at under its name) */

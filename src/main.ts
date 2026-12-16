@@ -452,7 +452,7 @@ async function start() {
     const rank = (k: ZoneKind) => (k === state.questZone ? 2 : need.has(k) ? 1 : 0); // (the quests' zone on top, a row to itself)
     paused = true;
     questCard.innerHTML = `<div class="card flight"><button class="x" aria-label="Close">×</button><p class="kind">Flight master</p><h2>Where to?</h2>`
-      // (Two to a row, centred; those a taken quest needs, or the city with one to hand in, first and edged gold.)
+      // (One to a row, full width; those a taken quest needs, or the city with one to hand in, first and edged gold.)
       + '<div class="zones">' + [...flights(state)].sort((a, b) => rank(b) - rank(a) || (ZONE_LEVEL[a as keyof typeof ZONE_LEVEL] ?? 0) - (ZONE_LEVEL[b as keyof typeof ZONE_LEVEL] ?? 0)).map(k => `<button class="zone${need.has(k) ? ' need' : ''}${k === state.questZone ? ' quest' : ''}" data-zone="${k}"><b>${BIOME_LABEL[k]}</b>${need.has(k) ? `<span>${k === 'town' ? 'Talents' : 'Quests'}</span>` : k === 'town' ? `<span>${townOf(state).name}</span>` : ''}</button>`).join('')
       // (Then those not open yet, greyed, by the level they open at: ZONE_LEVEL.)
       + ZONES.filter(k => !zoneOpen(state.level, k)).sort((a, b) => ZONE_LEVEL[a as keyof typeof ZONE_LEVEL] - ZONE_LEVEL[b as keyof typeof ZONE_LEVEL]).map(k => `<button class="zone locked" disabled><b>${BIOME_LABEL[k]}</b><span>Level ${ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]}</span></button>`).join('') + '</div></div>'; // (no "New town": the city is one, hand-built, Steve 2026-12-16)
