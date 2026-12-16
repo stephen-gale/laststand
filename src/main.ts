@@ -27,7 +27,7 @@ import { Controls } from './ui/input';
 import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, PROCS, STRIKE, STYLE_BTN, VITALS_BELOW, fan } from './ui/layout';
 import { CLASS_UI, arcOf, barOf, bigOf, popsOf } from './ui/classes';
 import { figureOf, loadModels, type ModelKey } from './ui/models';
-import { RACES_FOR, RACE_BLURB, RACE_NAMES, raceOf, type RaceId } from './ui/races';
+import { racesFor, RACE_BLURB, RACE_NAMES, raceOf, type RaceId } from './ui/races';
 import { View, SHRINE_COLOUR, LOOT_COLOURS, enemyFigure, idleClip } from './ui/view';
 import { MiniMap, type Goal, type Mark } from './ui/minimap';
 import type { GiverMark } from './ui/folk';
@@ -918,13 +918,13 @@ async function start() {
   /** New character: pick a class. */
   const classScreen = () => {
     const BLURB: Record<ClassId, string> = Object.fromEntries(CLASSES.map(c => [c, CLASS_UI[c].blurb])) as Record<ClassId, string>;
-    show(`<h1>New character</h1><div class="classes">${OPEN_CLASSES.map(c => `<button class="classpick alt" data-cls="${c}">${gameIcon(`cls_${c}`)}<b>${CLASS_NAMES[c]}</b><small>${BLURB[c]}</small></button>`).join('')}</div><button id="back" class="alt">Back</button>`);
+    show(`<h1>New character</h1><div class="classes">${OPEN_CLASSES.filter(c => racesFor(c).length).map(c => `<button class="classpick alt" data-cls="${c}">${gameIcon(`cls_${c}`)}<b>${CLASS_NAMES[c]}</b><small>${BLURB[c]}</small></button>`).join('')}</div><button id="back" class="alt">Back</button>`);
     $('back').addEventListener('click', () => charactersScreen());
     for (const el of overlay.querySelectorAll<HTMLElement>('.classpick')) el.addEventListener('click', () => raceScreen(el.dataset.cls as ClassId));
   };
   /** New character, then: a race (looks only). */
   const raceScreen = (cls: ClassId) => {
-    show(`<h1>Choose a race</h1><div class="classes">${RACES_FOR[cls].map(r => `<button class="classpick alt" data-race="${r}"><b>${RACE_NAMES[r]}</b><small>${RACE_BLURB[r]}</small></button>`).join('')}</div><button id="back" class="alt">Back</button>`);
+    show(`<h1>Choose a race</h1><div class="classes">${racesFor(cls).map(r => `<button class="classpick alt" data-race="${r}"><b>${RACE_NAMES[r]}</b><small>${RACE_BLURB[r]}</small></button>`).join('')}</div><button id="back" class="alt">Back</button>`);
     $('back').addEventListener('click', () => classScreen());
     for (const el of overlay.querySelectorAll<HTMLElement>('.classpick')) el.addEventListener('click', () => nameScreen(cls, el.dataset.race as RaceId));
   };

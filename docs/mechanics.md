@@ -956,8 +956,8 @@ Troll once there is one). She learns her talents at the **church** in the city (
 The seventh class, **the Hunter's twin move for move** under Classic WoW's warlock spells (`TWIN`), fel shadow and
 hellfire. **Cloth**, a **wand or staff** (Shoot as the Mage's, violet), **Intellect**, a blue **Mana** bar filled by
 fighting; the off-hand orb from 16. Drawn as the Mage's figure for now. Races: Human, Deathless, Orc (and the Gnome
-once there is one). He learns his talents at the **Shadowed Hall** in the city (a great dark crypt, placed by the
-garrison as the Wizard's Sanctum is, `trainerHall` in `src/engine/town.ts`).
+once there is one). He learns his talents at the **Shadowed Hall** in the city (a small dark crypt tucked into a north corner by
+the walls, `src/engine/town.ts`).
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
@@ -987,7 +987,7 @@ block (dodging instead, as the Rogue). **Her forms are her fighting styles**: **
 place (one weapon; from level 1; Rage, red) and **Cat Form** in two-handed's (a two-hander; from **level 10**;
 Energy, yellow), switched with the style button (a bear's head or a cat's) and drawn as the Highland Grizzly or the
 Thornstripe Tiger in her place (herself again on the horse, on the Character screen and in her portrait). Races:
-Nightwood Elf (and the cattle-folk once there are some). She learns her talents at the **Moonwell Grove** in the city.
+Nightwood Elf (and the cattle-folk once there are some). She learns her talents at the **Tree Shrine** in the city (a great old oak with a small altar under it).
 
 | Ability | Level | Rage | Effect |
 |---|---|---|---|
@@ -1027,7 +1027,7 @@ flame and earth. **Mail** (80% of plate's armour; its classes Ringmail, Chainmai
 Stormcaller's), a **staff** (he starts with a Gnarled Staff; Shoot as the Mage's, a bolt of lightning), **Intellect**,
 a blue **Mana** bar filled by fighting; the off-hand orb from 16. Drawn as the Mage's figure for now, his mail her robes'
 cut in steel grey. Races: Orc or Troll (and the cattle-folk once there are some). He learns his talents at the
-**Earthen Lodge** in the city (a great hide tent).
+**Tree Shrine** in the city, as the Druid (his hide tent went with the Horde, out for now; the Shaman can't be made until it's back).
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|

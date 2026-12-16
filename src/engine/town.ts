@@ -43,7 +43,11 @@ export interface Town {
   flight: { at: Vec; face: number; land: Vec };
 }
 
-export const FOLK = ['v_chef', 'v_elder', 'v_lady', 'v_worker', 'v_workwoman', 'v_man', 'v_woman', 'v_lass'];
+/** The townsfolk: Alliance folk (Steve, 2026-12-16), humans (Quaternius's villagers) and as many dwarves, gnomes and
+ *  Nightwood Elves (the playable races' figures, light: `folk_<figure>_<race>`). */
+export const FOLK = ['v_chef', 'v_elder', 'v_lady', 'v_worker', 'v_workwoman', 'v_man', 'v_woman', 'v_lass',
+  'folk_knight_dwarf', 'folk_rogue_dwarf', 'folk_mage_dwarf', 'folk_knight_gnome', 'folk_rogue_gnome', 'folk_mage_gnome',
+  'folk_rogue_nightelf', 'folk_mage_nightelf', 'folk_knight_nightelf'];
 
 const NAMES = ['Ashford', 'Brindlemere', 'Cobble Hythe', 'Dunwick', 'Elderholt', 'Fallowmere', 'Greystone', 'Hollowbrook', 'Ivyreach',
   'Kestrel Cross', 'Larkspur', 'Millbridge', 'Northfold', 'Oakhollow', 'Pennycross', 'Quillford', 'Ravensmoor', 'Saltmarsh', 'Thornbury',
@@ -54,13 +58,13 @@ const HAMLETS = ['Alder Rest', 'Bramblegate', 'Cinderfold', 'Deepwatch', 'Embers
   'Wayfarer\'s Rest', 'Wolfsbane Post', 'Yew Hollow'];
 
 /** Each building's footprint (a radius, in m, at TOWN_SCALE: how much room it wants and what you bump into). */
-const SIZE: Record<string, number> = { home_a: 2.0, home_b: 2.3, tavern: 2.9, blacksmith: 2.9, church: 2.5, market: 3.8, well: 1.5, windmill: 2.4, lumbermill: 3.0, barracks: 4.7, archery: 5.2, sanctum: 3.5, hall: 3.2, grove: 3.4, lodge: 3.2 };
+const SIZE: Record<string, number> = { home_a: 2.0, home_b: 2.3, tavern: 2.9, blacksmith: 2.9, church: 2.5, market: 3.8, well: 1.5, windmill: 2.4, lumbermill: 3.0, barracks: 4.7, archery: 5.2, sanctum: 3.5, hall: 2.8, grove: 3.4 };
 /** The Wizard's Sanctum's size, drawn (its model is built 24 m tall; Steve found that huge beside the rest, then two thirds small beside the barracks). */
 const SANCTUM_SCALE = 0.8;
-/** The Shadowed Hall's (the Halloween pack's crypt, drawn big and dark). */
-const HALL_SCALE = 1.5;
-/** The Earthen Lodge's (the red canyons' hide tent, drawn big). */
-const LODGE_SCALE = 1.9;
+/** The Shadowed Hall's (the Halloween pack's crypt, dark): just bigger than a house (Steve, 2026-12-16), about 4.5 by 6 m and 6 m tall. */
+const HALL_SCALE = 0.75;
+/** How far in front of the barracks' and archery range's doors nothing else is built (m), so their way in is clear. */
+const APRON = 2.4;
 /** How far from the garrison's middle an open spot for it may be (m) before a nearer home, mill or smithy makes way. */
 const SANCTUM_NEAR = 18;
 /** Buildings drawn bigger than the pack has them (its barracks and archery range are made to fit one hex, as small as a
@@ -201,6 +205,25 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     };
     put('barracks', { x: c.x - 15, z: z0 + 8 }, 7, 160); near('barracks', 2, SIZE.barracks + 1.8, ['t_weaponrack'], 5.5); // (either side of its door)
     put('archery', { x: c.x + 15, z: z0 + 8 }, 7, 160); near('archery', 3, SIZE.archery + 3.5, ['t_target'], 2.2);
+    // (Their doors kept clear: nothing built in front of them, Steve found the barracks' blocked.)
+    for (const q of pieces.filter(b => /^t_(barracks|archery)_/.test(b.kind))) {
+      const k = q.kind.split('_')[1], d = SIZE[k] + APRON;
+      placed.push({ x: q.x + Math.sin(q.rot) * d, z: q.z + Math.cos(q.rot) * d, rr: APRON });
+    }
+    // The Shadowed Hall, where the Warlock learns his talents: a small dark crypt tucked into a north corner, by the
+    // walls and behind the houses (Steve: not out in the open). No random numbers.
+    const rr = SIZE.hall;
+    let best: Vec | null = null, bd = Infinity;
+    for (const cx of [x0, x1]) for (let x = Math.min(cx, cx + (cx === x0 ? 1 : -1) * 20); x <= Math.max(cx, cx + (cx === x0 ? 1 : -1) * 20); x += 0.5) {
+      for (let z = z0; z < z0 + 16; z += 0.5) {
+        const p = { x, z }, d = Math.hypot(x - cx, z - z0) + Math.abs(z - z0); // (as near the corner as fits, and right up to the north wall)
+        if (d < bd && room(p, rr)) { best = p; bd = d; }
+      }
+    }
+    if (best) {
+      placed.push({ ...best, rr });
+      pieces.push({ kind: 't_hall_dark', ...best, rot: face(best), scale: HALL_SCALE, r: rr * 0.85 });
+    }
   }
   put(pick(['home_a', 'home_b']), start, 7); put(pick(['home_a', 'home_b']), start, 8);
   if (big >= 3) { put('market', c, 8); put('well', c, 7); } else put(city && r() < 0.25 ? 'market' : 'well', c, 5);
@@ -257,11 +280,9 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     }
   };
   if (city) trainerHall(`t_sanctum_${colour}`, SIZE.sanctum, SANCTUM_SCALE);
-  // (The city: the Shadowed Hall, where the Warlock learns his talents: a dark crypt, placed the same way.)
-  if (city) trainerHall('t_hall_dark', SIZE.hall, HALL_SCALE);
-  // (The Druid's Moonwell Grove (Moonwood's moonwell) and the Shaman's Earthen Lodge (a great hide tent), the same way.)
-  if (city) trainerHall('t_grove_moon', SIZE.grove, 1);
-  if (city) trainerHall('t_lodge_hide', SIZE.lodge, LODGE_SCALE);
+  // (The Tree Shrine, where the Druid learns her talents: a great old oak with a small altar under it, placed the same
+  // way. It took the Moonwell Grove's place, and the Shaman's hide tent went with the Horde, Steve 2026-12-16.)
+  if (city) trainerHall('t_grove_oak', SIZE.grove, 1);
   // A path from each building's door to the nearest street (it faces it), so every door is reached by one.
   for (const q of pieces) {
     const k = /^t_(home_a|home_b|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum|hall|lodge)(?:_|$)/.exec(q.kind)?.[1];
@@ -329,7 +350,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     givers.push(p); placed.push({ ...p, rr: 1.2 });
   }
   for (let k = givers.length; !city && k < GIVER_SPOTS; k++) givers.push({ x: c.x + (k - 1) * 2.5, z: c.z + 2.5 }); // (never short of room, but just in case)
-  const giverKinds = ['v_elder', 'v_lady', 'v_chef', 'v_worker', 'v_workwoman', 'v_man', 'v_woman', 'v_elder', 'v_lady'];
+  const giverKinds = ['v_elder', 'v_lady', 'v_chef', 'folk_mage_dwarf', 'folk_rogue_gnome', 'v_man', 'folk_mage_nightelf', 'v_elder', 'folk_knight_dwarf'];
   givers.forEach((g, k) => folk.push({ kind: giverKinds.splice(Math.floor(gr() * giverKinds.length), 1)[0], at: g, face: Math.atan2(c.x - g.x, c.z - g.z), giver: k }));
   return { name, wide, deep, colour, x: mid.x, z: mid.z, gates, streets, lanes, start, pieces, folk, givers, hearth, flight };
 }
