@@ -28,7 +28,7 @@ from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gnollkit as K
 from gnollkit import V, Part, rgb, ss, mix, paint, recolour, blade_geo, tube, ball, slab, loft
-from body import slim_body
+from body import slim_body, BODY as SLIM
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 ADV, OUT = args[0], args[1]
@@ -61,8 +61,9 @@ for a, b in [('Barbarian_Body', 'Trogg_Body'), ('Barbarian_ArmLeft', 'Trogg_ArmL
     bpy.data.objects[a].name = b
 BODY = [bpy.data.objects[n] for n in ['Trogg_Body', 'Trogg_ArmLeft', 'Trogg_ArmRight', 'Trogg_LegLeft', 'Trogg_LegRight']]
 
-# ---- The shared slim body (S3), then an ape's arms: much longer, thick in the forearm, with great hands ----
-slim_body(rig, BODY)
+# ---- Slimmer than the shared S3 body (Steve: troggs are scrawny, as WoW's look half-starved), then an ape's arms:
+# much longer, with great hands ----
+slim_body(rig, BODY, dict(SLIM, torso=(0.54, 0.6), limbs=0.58, hands=0.9))
 K.rig = rig
 def apply_pose(objs):
     """Bake the rig's current pose into the meshes and make it the rest pose (clearing the pose after)."""
@@ -97,8 +98,7 @@ bones = {b.name: (rig.matrix_world @ b.head_local, rig.matrix_world @ b.tail_loc
 handslot_mw = rig.matrix_world @ rig.data.bones['handslot.r'].matrix_local  # (the club is built in its frame)
 for o in BODY:
     for s in ('l', 'r'):
-        K.grow(o, {f'lowerarm.{s}'}, (bones[f'lowerarm.{s}'][0] + bones[f'lowerarm.{s}'][1]) / 2, 1.35)
-        K.grow(o, {f'upperarm.{s}'}, (bones[f'upperarm.{s}'][0] + bones[f'upperarm.{s}'][1]) / 2, 1.2)
+        K.grow(o, {f'lowerarm.{s}'}, (bones[f'lowerarm.{s}'][0] + bones[f'lowerarm.{s}'][1]) / 2, 1.1)
         K.grow(o, {f'foot.{s}', f'toes.{s}'}, bones[f'foot.{s}'][0] + V(0, 0, -0.12), 1.3)
 print('TROGG wrist.l', tuple(round(x, 3) for x in bones['wrist.l'][0]), 'hand.l', tuple(round(x, 3) for x in bones['hand.l'][1]))
 
@@ -284,7 +284,7 @@ beard.build()
 
 # The neck: short and thick, from the top of the chest up into the back of the skull.
 neck = Part('Trogg_Neck')
-tube(neck, S_HIDE, [(0, 0.03, 1.13), (0, 0.01, 1.22), (0, -0.02, 1.3)], [0.15, 0.15, 0.14], [CB, {'chest': 0.5, 'head': 0.5}, HB], sides=10)
+tube(neck, S_HIDE, [(0, 0.03, 1.13), (0, 0.01, 1.22), (0, -0.02, 1.3)], [0.11, 0.11, 0.105], [CB, {'chest': 0.5, 'head': 0.5}, HB], sides=10)
 neck.build(smooth=True)
 
 # Stone growths: a crest of shards from the brow over the skull and down the neck; clusters on the shoulders, elbows
@@ -303,7 +303,7 @@ for k, (y, z) in enumerate([(0.12, 1.3), (0.14, 1.18)]):  # (down the back of th
 crest.build()
 
 growth = Part('Trogg_Growths_L')
-SH0 = bones['upperarm.l'][0] + V(0.08, 0.02, 0.1)
+SH0 = bones['upperarm.l'][0] + V(0.06, 0.02, 0.06)
 for d, L in [(V(0.2, 0.3, 1), 0.24), (V(0.7, 0.4, 0.8), 0.2), (V(-0.2, 0.7, 0.7), 0.2), (V(0.5, -0.3, 0.8), 0.16)]:
     blade_geo(growth, S_STONE, tuple(SH0 + V(d.x * 0.04, d.y * 0.04, 0)), d, V(0, 1, -0.2) if abs(d.y) < 0.6 else V(1, 0, 0), L, 0.13, t=0.09,
               bones={'upperarm.l': 0.6, 'chest': 0.4}, bend=V(0, 0.02, -0.02))
@@ -316,7 +316,7 @@ for k, t in enumerate((0.15, 0.6)):  # (on the calves, outward and back)
     p = kn + (an - kn) * t + V(0.05, 0.05, 0)
     blade_geo(growth, S_STONE, tuple(p), V(0.6, 0.8, 0.3), V(0, 0, 1), 0.13 - 0.02 * k, 0.09, t=0.07, bones={'lowerleg.l': 1.0}, bend=V(0, 0, 0.02))
 # Stony warts: knobs on the shoulders and upper arms.
-for p, r in [(V(0.3, 0.06, 1.16), 0.035), (V(0.38, -0.03, 1.12), 0.03), (V(0.48, 0.05, 1.12), 0.03), (V(0.12, 0.13, 1.08), 0.035)]:
+for p, r in [(V(0.3, 0.04, 1.14), 0.03), (V(0.38, -0.02, 1.1), 0.025), (V(0.48, 0.04, 1.1), 0.025), (V(0.1, 0.1, 1.06), 0.03)]:
     ball(growth, S_HIDE, tuple(p), r, {'upperarm.l': 0.7, 'chest': 0.3} if p.x > 0.25 else CB, rings=4, sides=6)
 growth.build(); growth.build(mirror=True)
 
