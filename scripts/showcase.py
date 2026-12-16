@@ -8,7 +8,7 @@
 import os, signal, socket, subprocess, sys, time
 from playwright.sync_api import sync_playwright
 
-ZONES = ['forest', 'plains', 'cave', 'swamp', 'desert', 'haunted', 'jungle', 'snow', 'peaks', 'cove', 'canyons', 'moonwood', 'crater', 'barrens']
+ZONES = ['forest', 'plains', 'cave', 'swamp', 'desert', 'haunted', 'jungle', 'snow', 'peaks', 'cove', 'canyons', 'moonwood', 'crater', 'plague', 'barrens']
 zones = sys.argv[1:] or ZONES
 out = os.environ.get('OUT', 'shots/showcase')
 os.makedirs(out, exist_ok=True)

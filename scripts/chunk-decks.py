@@ -291,16 +291,36 @@ deck('haunted', [
     ('settle', 'settle', 'The Lantern Gate', 'the landing in a clearing, dead wood round it', settle, H, None),
     ('lair', 'lair', 'The Black Hollow', 'a horseshoe of dead wood round the boss', lair, H, None),
     ('chapel', 'piece', 'The Ruined Chapel', 'the chapel against the wood', side, H, None, {'mark': 'chapel'}),
-    ('plaguecamp', 'piece', 'The Plague Camp', 'the camp out in a clearing', open_piece, H, None, {'mark': 'plaguecamp'}),
     ('witchhut', 'piece', "The Witch's Hollow", 'the hut in the lee of a crescent of dead trees', hollow, H, None, {'mark': 'witchhut'}),
     ('graveyard', 'piece', 'The Graveyard', 'the walled graveyard in a wide clearing', open_piece, H, None, {'mark': 'graveyard'}),
-    ('bonepit', 'piece', 'The Bone Pit', 'the pit beside a long wood', ridge, H, None, {'mark': 'bonepit'}),
-    ('ritual', 'piece', 'The Ritual Circle', 'the circle ringed by dead trees', ring, H, None, {'mark': 'ritual'}),
     ('wraithstones', 'piece', 'The Wraith Stones', 'the stones ringed by dead trees', ring, H, None, {'mark': 'wraithstones'}),
     ('barn', 'piece', 'The Abandoned Farm', 'the barn against the wood', side, H, None, {'mark': 'barn'}),
     ('deadwood', 'link', 'The Dead Wood', 'two big stands of dead wood', twin, H, None),
     ('misty', 'link', 'Misty Glades', 'small stands everywhere', scatter, H, None),
     ('hollowroad', 'link', 'The Hollow Road', 'two long woods, offset', broken, H, None),
+])
+
+# ---------------- the Plaguelands ----------------
+# (Its plague camp, bone pit and ritual circle came from the haunted woods with the Scourge, 2026-12-15.) Open blighted
+# country: the masses are stands of dead wood and the dead orchards' rows.
+def orchard(F, extra=None):  # the dead orchards: rows of small stands, the rides open between them
+    m = M()
+    for y in (4, 10, 16):
+        for x in (3, 8, 13, 18): m.blob(x + (y % 4), y, 1.3, 1.0, F, 0.15, x)
+    if extra: extra(m)
+    m.at([(6, 7), (15, 13), (10, 19), (19, 7)], 'C'); return m
+P = '#'
+deck('plague', [
+    ('settle', 'settle', "Dawn's Vigil", 'the landing on a rise of blighted grass, dead wood round it', settle, P, None),
+    ('lair', 'lair', "The Lich's Barrow", 'a horseshoe of dead wood round the boss', lair, P, None),
+    ('plaguecamp', 'piece', 'The Plague Camp', 'the camp out in the blight', open_piece, P, None, {'mark': 'plaguecamp'}),
+    ('bonepit', 'piece', 'The Bone Pit', 'the pit beside a long stand of dead wood', ridge, P, None, {'mark': 'bonepit'}),
+    ('ritual', 'piece', 'The Ritual Circle', 'the circle ringed by dead trees', ring, P, None, {'mark': 'ritual'}),
+    ('orchards', 'link', 'The Dead Orchards', 'rows of dead fruit trees', orchard, P, None),
+    ('fields', 'link', 'The Blighted Fields', 'open blight, a few dead stands', flats, P, None),
+    ('copses', 'link', 'Rotting Copses', 'small stands of dead wood everywhere', scatter, P, None),
+    ('twin', 'link', 'The Two Woods', 'two big stands of dead wood', twin, P, None),
+    ('rides', 'link', 'The Long Hedges', 'two long dead woods, offset', broken, P, None),
 ])
 
 # ---------------- the starting zone (code name plains: Elwynn and Westfall) ----------------
@@ -420,7 +440,7 @@ deck('forest', [
     ('round', 'link', 'The Round Glade', 'a ring of wood round a glade', ring_link, '#', None, {'max': 2}),
 ])
 
-TITLE = {'forest': 'Gloomwood', 'cave': 'the cave', 'swamp': 'the swamp', 'snow': 'the snowfields', 'jungle': 'the jungle', 'desert': 'the desert', 'peaks': 'the dragon peaks', 'haunted': 'the haunted woods', 'plains': 'the starting zone', 'barrens': 'the Barrens', 'moonwood': 'Moonwood', 'cove': 'the pirate cove', 'crater': 'the crater'}
+TITLE = {'forest': 'Gloomwood', 'cave': 'the cave', 'swamp': 'the swamp', 'snow': 'the snowfields', 'jungle': 'the jungle', 'desert': 'the desert', 'peaks': 'the dragon peaks', 'haunted': 'the haunted woods', 'plains': 'the starting zone', 'barrens': 'the Barrens', 'moonwood': 'Moonwood', 'cove': 'the pirate cove', 'crater': 'the crater', 'plague': 'the Plaguelands'}
 for z, ds in DECKS.items():
     var = z.upper() + '_CHUNKS'
     L = [f"// {TITLE[z][0].upper() + TITLE[z][1:]}'s chunks (docs/zone-chunks.md): open country, each map 22 x 22 cells (4 m each), north at the top;",
