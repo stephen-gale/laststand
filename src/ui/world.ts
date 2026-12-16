@@ -3,9 +3,11 @@ import { baked } from './bake';
 // 16 m chunks around the warrior. Each chunk draws its trees, rocks and ruins as instanced meshes (one draw per kind
 // of model), built when you come near and thrown away once you're well past.
 import * as THREE from 'three';
+import type { Town } from '../engine/town';
+import type { Vec } from '../engine/types';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { paintGround, grainFloor } from './ground';
+import { cobbleTile, paintGround, grainFloor } from './ground';
 import { CoverView } from './cover';
 import { groundAt } from './terrain';
 import { CELL, CHUNKS, WORLD, cellProps, openness, zone, type Prop } from '../engine/world';
@@ -79,7 +81,7 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   bn_pebble: { file: 'f_rock_2_b', mul: [1.25, 1.02, 0.7] },
   sv_wolf_den: { file: 'lm_wolf_den', mul: SANDSTONE }, // (the red canyons' wolf den, in their stone)
   ...Object.fromEntries([2, 3, 4].map(k => [`sv_cliff_${k}`, { file: `sv_cliff_${k}`, mul: [1.3, 0.72, 0.5] as [number, number, number] }])), // (the Pirate Kit's sea cliffs, simplified: scripts/canyon-cliffs.mjs; red)
-  // Brightwood (Feralas, Steve 2026-12-15: "rich in green, not gloomy"): the oaks and willows drawn tall in a deep,
+  // Highbough (Feralas, Steve 2026-12-15: "rich in green, not gloomy"): the oaks and willows drawn tall in a deep,
   // warm green, their trunks gone mossy, and mossy boulders between.
   ...Object.fromEntries([1, 2, 3, 4, 5].map(k => [`fe_oak_${k}`, { file: `un_oak_${k}`, colour: { Green: [0.045, 0.2, 0.03], DarkGreen: [0.022, 0.11, 0.018], Wood: [0.13, 0.12, 0.05] } as Record<string, [number, number, number]>, squash: [1, 1.45, 1] as [number, number, number] }])),
   ...Object.fromEntries([1, 3].map(k => [`fe_willow_${k}`, { file: `un_willow_${k}`, colour: { DarkGreen: [0.035, 0.16, 0.025], Wood: [0.13, 0.12, 0.05] } as Record<string, [number, number, number]>, squash: [1, 1.3, 1] as [number, number, number] }])),
@@ -252,6 +254,31 @@ function groundTexture(seed: number): THREE.Texture {
   return t;
 }
 
+/** How wide the city's paving is (m): its streets and the paths to its doors. */
+const PAVE = { street: 3.6, lane: 1.6, px: 8, edge: 0.35 };
+/** The city's cobbles: a sheet over the walls' ground, its stones the cobble tile repeated every 1.6 m, a mask (8 px a
+ *  metre, edges a little soft) where the streets, the square and the door paths are. */
+function cobbleSheet(t: Town): THREE.Mesh {
+  const W = t.wide + 8, H = t.deep + 8, x0 = t.x - W / 2, z0 = t.z - H / 2;
+  const c = document.createElement('canvas'); c.width = Math.round(W * PAVE.px); c.height = Math.round(H * PAVE.px);
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+  g.filter = `blur(${PAVE.edge * PAVE.px}px)`; g.strokeStyle = '#fff'; g.lineCap = 'round';
+  const line = (a: Vec, b: Vec, w: number) => { g.lineWidth = w * PAVE.px; g.beginPath(); g.moveTo((a.x - x0) * PAVE.px, (a.z - z0) * PAVE.px); g.lineTo((b.x - x0) * PAVE.px, (b.z - z0) * PAVE.px); g.stroke(); };
+  for (const [a, b] of t.streets) line(a, b, PAVE.street);
+  for (const [a, b] of t.lanes) line(a, b, PAVE.lane);
+  const mask = new THREE.CanvasTexture(c);
+  const stones = cobbleTile().clone(); stones.repeat.set(W / 1.6, H / 1.6); stones.needsUpdate = true;
+  const geo = new THREE.PlaneGeometry(W, H, Math.round(W / 2), Math.round(H / 2));
+  geo.rotateX(-Math.PI / 2); geo.translate(t.x, 0, t.z);
+  const gp = geo.getAttribute('position');
+  for (let k = 0; k < gp.count; k++) gp.setY(k, groundAt(gp.getX(k), gp.getZ(k)) + 0.03);
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: stones, alphaMap: mask, transparent: true, depthWrite: false, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2 }));
+  mesh.receiveShadow = true; mesh.renderOrder = 1;
+  return mesh;
+}
+
 interface Chunk { group: THREE.Group; ready: boolean }
 
 export class WorldView {
@@ -277,6 +304,10 @@ export class WorldView {
     const ground = new THREE.Mesh(geo, mat); // (east and west of it are the areas, with floors of their own)
     ground.receiveShadow = true;
     this.group.add(ground);
+    // The city's streets, its square and the paths to its doors paved with cobbles (a sheet over the ground there,
+    // the stones repeating, a soft-edged mask saying where).
+    const tz = zone(seed);
+    if (tz.kind === 'town' && tz.town) this.group.add(cobbleSheet(tz.town));
     // Underground floors: rough dark stone in the cave, cold grey flagstones under the crypt's tiles; black rock
     // elsewhere, with soft edges.
     for (const dg of zone(seed).dungeons) {
