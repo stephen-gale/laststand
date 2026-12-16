@@ -1170,6 +1170,21 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
 - Census 19 wiki images (Voidwalker_Minion.jpg, Summoned_Voidwalker.jpg, Zar'shuul.jpg etc.); brief at models branch
   mobs/voidwalker/reference-brief.md. Extra: Outland's shadeplate voidwalker (smoky black, stone pauldrons).
 
+## Dreadlords (2026-12-16)
+- `scripts/blender/dreadlord.py <KayKit Adventurers> <out>`: KayKit's Barbarian, hat/cape/weapons/legs set aside; the
+  satyr's long goat legs (leg bones scaled 1.45, hips raised, `armature_apply`); `slim_body` then `ground_head` (jaw 0.62,
+  lower 1.18, ears 0.01: his own long ears); the Barbarian's hair and beard painted skin (bald, a pointed chin). Parts:
+  horns, ears, fangs, claws, bracers, pauldrons (gem on `dreadlord_glow`), collar, sternum ridge, belt gem, violet tabard
+  (skull painted, corrected for the panel's aspect), tassets, goat legs with cuisses and knee spikes. Bat wings: new bones
+  wing1/wing2/finger0-3 per side on the chest and dragonkit's membranes (the gargoyle's way), the kit's region UVs mapped
+  onto atlas swatches so it stays one material; wings keyed in Idle, Running_A, Dualwield_Melee_Attack_Slice, Hit_A,
+  Death_A. ~9.8k tris (elite budget). Spare atlases `dreadlord-variant-a` (red wings, gold plate) and `-b` (dark,
+  Balnazzar's) on the models branch.
+- Type `dreadlord` (Duskmantle Dreadlord), HEIGHT 3.7 (to the wing tips; his body a head over the felguards), in
+  CHARACTERS (head rescaled in game). Moonwood tiers 2-4 with felguards, Fel Circle mobs; quests `dreadsignets` and
+  `chiefDreadlords`; achievements family 'demons'.
+- Census 33 wiki images (project files dreadlord/census.png); brief at models branch mobs/dreadlord/reference-brief.md.
+
 ## Infernals (2026-12-15)
 - `scripts/blender/infernal.py <KayKit Adventurers> <out>` on `elemkit.py` (the stone elementals' kit): the Barbarian's rig,
   arms widened and stretched, spine and chest bent forward and the head back, the legs scaled 1.45 from the hip and the
