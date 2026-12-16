@@ -133,6 +133,10 @@ const PROPS = {
     ['home_A', 'home_a'], ['home_B', 'home_b'], ['tavern', 'tavern'], ['blacksmith', 'blacksmith'], ['church', 'church'], ['market', 'market'], ['well', 'well'], ['windmill', 'windmill'], ['tower_base', 'tower'], ['lumbermill', 'lumbermill'],
     ['barracks', 'barracks'], ['archeryrange', 'archery'], ['tower_B', 'watch'], ['tower_catapult', 'catapult'],
   ].map(([n, k]) => [`t_${k}_${c}`, town(`${c}/building_${n}_${c}`)]).concat([[`t_flag_${c}`, townDeco(`flag_${c}`)]]))),
+  // The towns' houses, inn and watchtowers, put together from Quaternius's Medieval Village MegaKit (CC0; the glTF on the
+  // `models` branch as medieval_village/) by scripts/blender/village.py: its GLBs (and the roof tiles in the towns' other
+  // colours, v_roof_<colour>.png) on the `models` branch as mobs/village/: point VILLAGE at it.
+  ...Object.fromEntries(['v_cottage', 'v_house', 'v_house_b', 'v_inn', 'v_tower'].map(k => [k, `${process.env.VILLAGE ?? 'village'}/${k}.glb`])),
   t_wall: town('neutral/wall_straight'), t_gate: town('neutral/wall_straight_gate'), t_gate_shut: town('neutral/wall_straight_gate'), t_fence: town('neutral/fence_wood_straight'), t_stage: town('neutral/building_stage_A'),
   t_barrel: townDeco('barrel'), t_crate: townDeco('crate_A_big'), t_crate_b: townDeco('crate_B_small'), t_sack: townDeco('sack'), t_bucket: townDeco('bucket_water'), t_lumber: townDeco('resource_lumber'), t_crates_long: townDeco('crate_long_A'), t_wheelbarrow: townDeco('wheelbarrow'), t_tent: townDeco('tent'), t_weaponrack: townDeco('weaponrack'), t_target: townDeco('target'), t_stage_b: town('neutral/building_stage_B'),
   // The snowfields: the same pack's snowy pines, oaks, birches, dead trees, rocks, bushes, a stump and a log.
@@ -579,10 +583,13 @@ for (const [key, src] of Object.entries(PROPS)) {
     const tris = doc.getRoot().listMeshes().flatMap(m => m.listPrimitives()).reduce((n, p) => n + (p.getIndices()?.getCount() ?? 0) / 3, 0);
     if (tris > 2500) await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: tris > 15000 ? 0.25 : 0.45, error: 0.01 }));
   }
-  const big = key.startsWith('mk_'); // (the MegaKit's trim sheets)
-  await doc.transform(prune(), dedup(), weld(), textureCompress({ encoder: sharp, targetFormat: 'webp', resize: big ? [256, 256] : [512, 512], lossless: !big, quality: 80 }), prune());
+  const big = key.startsWith('mk_') || key.startsWith('v_'); // (the MegaKits' trim sheets)
+  await doc.transform(prune(), dedup(), weld(), textureCompress({ encoder: sharp, targetFormat: 'webp', resize: big && !key.startsWith('v_') ? [256, 256] : [512, 512], lossless: !big, quality: 80 }), prune());
   await doc.transform(meshopt({ encoder: MeshoptEncoder }));
   await io.write(`public/models/props/${key}.glb`, doc);
+  // (The village's roof tiles in the towns' other colours, swapped in by the game: `maps` in src/ui/world.ts.)
+  if (key === 'v_house') for (const c of ['blue', 'green', 'yellow'])
+    await sharp(`${process.env.VILLAGE ?? 'village'}/v_roof_${c}.png`).webp({ quality: 80 }).toFile(`public/models/props/v_roof_${c}.webp`);
   console.log('prop', key.padEnd(14), `${(statSync(`public/models/props/${key}.glb`).size / 1024).toFixed(0)} KB`);
 }
 // The heroes of the other races (scripts/blender/race.py: mobs/<class>_<race>), each as its Human's entry: the same
