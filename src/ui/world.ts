@@ -256,7 +256,7 @@ function groundTexture(seed: number): THREE.Texture {
 
 /** How wide the city's paving is (m): its streets and the paths to its doors. */
 const PAVE = { street: 3.6, lane: 1.6, px: 8, edge: 0.35 };
-/** The city's cobbles: a sheet over the walls' ground, its stones the cobble tile repeated every 1.6 m, a mask (8 px a
+/** The city's cobbles: a sheet over the walls' ground, its stones the cobble tile repeated every 2.4 m, a mask (8 px a
  *  metre, edges a little soft) where the streets, the square and the door paths are. */
 function cobbleSheet(t: Town): THREE.Mesh {
   const W = t.wide + 8, H = t.deep + 8, x0 = t.x - W / 2, z0 = t.z - H / 2;
@@ -268,7 +268,7 @@ function cobbleSheet(t: Town): THREE.Mesh {
   for (const [a, b] of t.streets) line(a, b, PAVE.street);
   for (const [a, b] of t.lanes) line(a, b, PAVE.lane);
   const mask = new THREE.CanvasTexture(c);
-  const stones = cobbleTile().clone(); stones.repeat.set(W / 1.6, H / 1.6); stones.needsUpdate = true;
+  const stones = cobbleTile().clone(); stones.repeat.set(W / 2.4, H / 2.4); stones.needsUpdate = true;
   const geo = new THREE.PlaneGeometry(W, H, Math.round(W / 2), Math.round(H / 2));
   geo.rotateX(-Math.PI / 2); geo.translate(t.x, 0, t.z);
   const gp = geo.getAttribute('position');

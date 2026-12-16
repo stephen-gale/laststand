@@ -364,7 +364,7 @@ const COVER: Partial<Record<string, Cover>> = {
     weights: { grass: 5, heather: 1.6, bracken: 1.4, stones: 0.7, white: 0.4 },
     perCell: 8, cluster: ['heather', 'bracken'],
   },
-  // The Hinterlands (the Highwold): a fresher, longer green than the plains, heather and bracken on the slopes, harebells
+  // The Hinterlands (the Verdant Fells): a fresher, longer green than the plains, heather and bracken on the slopes, harebells
   // and white daisies, grey stones.
   hinterlands: {
     pieces: { grass: v => grass(v, 11, 0.48, '#2e4a1c', '#7aa04a'), tall: v => grass(v + 5, 13, 0.66, '#34501e', '#9ab858', 0.24),
