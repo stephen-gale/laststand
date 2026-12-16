@@ -7,7 +7,7 @@ import { CELL, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zon
 import { SIDE_OUT, inTown } from './town';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { MARK_NAMES } from './landmarks';
-import { HEARTH, PASSIVE, QUEST, CHAIN, DISCOVER, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, type AbilityId, type EnemyType } from './tuning';
+import { GHOST, HEARTH, PASSIVE, QUEST, CHAIN, DISCOVER, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, type AbilityId, type EnemyType } from './tuning';
 import type { Enemy, GameEvent, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -478,12 +478,49 @@ describe('the world', () => {
     expect(run(s, secs(8)).s.player.hp).toBeGreaterThan(60);
   });
 
-  it('dying ends the run', () => {
-    const s = arena(['brute', 0, -1.5]);
+  it('falling leaves your corpse where you fell, and everything after you goes home', () => {
+    const s = arena(['brute', 0, -1.5], ['goblin', 1.5, 0]);
     s.player.hp = 0;
     const dead = run(s, 1);
     expect(dead.events.some(e => e.type === 'die')).toBe(true);
     expect(dead.s.phase).toBe('dead');
+    expect(dead.s.corpse).toEqual(s.player.pos);
+    expect(dead.s.enemies.every(e => e.state === 'home')).toBe(true);
+    // Lying there, nothing happens till you release (and they walk home, whole again).
+    const later = run(dead.s, secs(10));
+    expect(later.s.phase).toBe('dead');
+    expect(later.s.enemies.every(e => e.state === 'idle' && e.hp === e.maxHp)).toBe(true);
+  });
+
+  it('Release Spirit: a ghost at the zone\'s graveyard (its flight master), running back faster, unseen', () => {
+    const s = arena(['goblin', 0, -1.5]); s.player.hp = 0;
+    const r = run(run(s, 1).s, 1, { release: true });
+    expect(r.s.phase).toBe('ghost');
+    expect(r.events.some(e => e.type === 'release')).toBe(true);
+    const land = zone(r.s.worldSeed).flight.land;
+    expect(Math.hypot(r.s.player.pos.x - land.x, r.s.player.pos.z - land.z)).toBeLessThan(1.5);
+    // Faster than alive, on open ground by the corpse.
+    const g = r.s; g.player.pos = { x: O.x, z: O.z + 6 }; g.player.vel = { x: 0, z: 0 };
+    const alive = arena(); alive.player.pos = { ...g.player.pos };
+    const ran = (x: State) => { const e = run(x, secs(1), { move: { x: 0, z: -1 } }).s.player.pos; return Math.hypot(e.x - O.x, e.z - O.z - 6); };
+    expect(ran(structuredClone(g))).toBeGreaterThan(ran(alive) * 1.3);
+    // Walking through their camp, they don't see you.
+    const after = run(g, secs(2), { move: { x: 0, z: -0.5 } }).s;
+    expect(after.enemies.every(e => e.state !== 'chase' && e.state !== 'windup')).toBe(true);
+    expect(after.player.hp).toBe(0);
+  });
+
+  it('a ghost comes back to life by its corpse, with half its health; not from far off', () => {
+    const s = arena(); s.player.hp = 0;
+    const g = run(run(s, 1).s, 1, { release: true }).s;
+    expect(run(g, 1, { revive: true }).s.phase).toBe('ghost'); // (at the graveyard: too far)
+    g.player.pos = { x: O.x + GHOST.reach - 1, z: O.z };
+    const r = run(g, 1, { revive: true });
+    expect(r.s.phase).toBe('fight');
+    expect(r.events.some(e => e.type === 'revive')).toBe(true);
+    expect(r.s.player.hp).toBe(Math.round(r.s.player.maxHp * GHOST.hp));
+    expect(r.s.corpse).toBeNull();
+    expect(Math.hypot(r.s.player.pos.x - O.x - GHOST.reach + 1, r.s.player.pos.z - O.z)).toBeLessThan(0.2); // (where you stand)
   });
 
   it('the sim is deterministic for a seed', () => {

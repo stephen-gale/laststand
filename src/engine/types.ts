@@ -80,7 +80,7 @@ export interface Pet {
   charged: number[]; // (the boar's: targets it has already stunned with a first bite)
 }
 
-export type Phase = 'fight' | 'dead'; // (a run goes on, quest after quest, until you fall or quit)
+export type Phase = 'fight' | 'dead' | 'ghost'; // (a run goes on, quest after quest, until you quit: fallen ('dead'), you release your spirit and run back to your corpse as a ghost, as WoW)
 
 /** A camp sleeps until you come near, wakes (its enemies rise), and once cleared comes back after a while. */
 export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number }
@@ -119,6 +119,7 @@ export interface State {
   loot: { id: number; pos: Vec; item: Item; reward?: number }[]; found: Item[]; have: Partial<Record<ItemKind, number>>; // have: the best class (bracket) of each kind of your own gear you hold, for drops to fill in (loot.ts, haveOf); reward: a quest's, seconds till it comes to you by itself
   player: Player; enemies: Enemy[]; nextId: number;
   place: string | null; // where you are, named as you walk in: an area's kind, 'town', or `forest:N` (a stretch of forest)
+  corpse?: Vec | null; // fallen ('dead' or 'ghost'): where your body lies
 }
 
 export interface Input {
@@ -132,6 +133,8 @@ export interface Input {
   hearth?: boolean; // the Hearthstone used this tick: back to the last flight master flown to, after its cast
   fly?: ZoneKind | null; // a zone picked from the flight master's list (standing by him): off you fly
   tame?: PetFamily | null; // a beast picked at the stable master (the Hunter, in the city): her pet from now on
+  release?: boolean; // fallen: Release Spirit (you rise as a ghost at the zone's graveyard)
+  revive?: boolean; // a ghost by your corpse: Resurrect (back to life where you stand)
   newTown?: boolean; // "New town" on the flight master's list (standing by him): your town left for good, a new one laid out and flown to
 }
 
@@ -193,6 +196,8 @@ export type GameEvent =
   | { type: 'bossRises'; id: number; pos: Vec }
   | { type: 'bossDown'; pos: Vec; boss: EnemyType }
   | { type: 'campWoke'; id: number }
-  | { type: 'die' };
+  | { type: 'die'; pos: Vec } // you fell (pos: your corpse)
+  | { type: 'release'; from: Vec; to: Vec } // Release Spirit: a ghost at the graveyard
+  | { type: 'revive'; pos: Vec }; // back to life by your corpse
 
 export type HitKind = 'pet' | 'strike' | 'heroic' | 'cleave' | 'rend' | 'bleed' | 'execute' | 'charge' | 'overpower' | 'thorns' | 'zap' | 'clap';

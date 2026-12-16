@@ -718,3 +718,17 @@ button.ach.open .achbar { display: flex; }
 #overlay button.selnew i { font: 400 34px var(--title); font-style: normal; line-height: 30px; }
 .charsel #go { flex: none; }
 .charsel button.corner { z-index: 2; }
+
+/* Fallen, as WoW: the box near the top (Release Spirit; Resurrect by your corpse). A ghost sees the world grey and
+   cold; no fighting buttons, no Hearthstone, no target. */
+#deathbox { position: fixed; left: 50%; top: 24%; transform: translateX(-50%); width: min(300px, 82vw); padding: 14px 16px 16px; z-index: 6; text-align: center;
+  background: linear-gradient(#1b1512f2, #0c0a09f2); border: 1px solid var(--bronze-hi); border-radius: 6px; box-shadow: 0 0 0 2px #000, 0 6px 24px #000c; animation: popin .25s ease-out; }
+#deathbox[hidden] { display: none; }
+#deathbox p { margin: 0 0 12px; font: 700 17px var(--title); color: #f2d48a; letter-spacing: .05em; text-shadow: 0 1px 2px #000; }
+#deathbox button { min-width: 190px; height: 50px; font: 700 16px var(--title); letter-spacing: .1em; color: #f2d48a; border: 1px solid #b08a4a; border-radius: 4px; background: linear-gradient(#7a1c12, #3a0a06); box-shadow: 0 0 0 1px #000; }
+#deathbox button:active { transform: translateY(1px); filter: brightness(1.2); }
+body.ghost #game { filter: grayscale(.92) brightness(1.06) contrast(.9); }
+body.ghost #vignette { background: radial-gradient(ellipse 80% 70% at 50% 45%, transparent 45%, #1a2e4a99 100%); }
+body.fallen #game { filter: grayscale(.5) brightness(.8); transition: filter 1.2s ease; }
+body.ghost #buttons, body.fallen #buttons, body.ghost #procs, body.fallen #procs, body.ghost #target, body.fallen #target, body.ghost #hearth, body.fallen #hearth { display: none; }
+body.menu #deathbox { display: none; }

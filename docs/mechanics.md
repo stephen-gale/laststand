@@ -365,8 +365,16 @@ the band's bottom up to five above it.
   tavern's door (a short fade while it comes in). **No cooldown.** Moving, attacking, an ability, tapping an
   enemy stops it ("Interrupted"); each hit you take sets it back 1 s. It takes you off the horse and
   turns auto attack off. A cast bar shows over his head.
-- **The run goes on** until you fall or quit (pause → Leave town; Save and quit only steps out); either way a summary shows the quests completed, time,
+- **The run goes on** until you quit (pause → Leave town; Save and quit only steps out); a summary shows the quests completed, time,
   enemies defeated (and of each type), XP gained and the greens found.
+- **Falling** (2026-12-16, Steve: "run back to their corpse like in WoW") doesn't end it. You lie where you fell and
+  everything that was after you gives up and walks home, healing (a boss too); "You died." and **Release Spirit**. You
+  rise as a **ghost** at the zone's graveyard (by its flight master; in the city, the tavern's door), the world grey and
+  cold, a pale see-through ghost of yourself, running **1.5×** your pace (`GHOST` in `tuning.ts`). Nothing sees you or
+  wakes for you; no abilities, Hearthstone, quests or flights. The waypoint arrow (always, whatever Settings say) and a
+  skull on the maps lead back to your body. Within **14 m** of it, **Resurrect** brings you back where you stand, with
+  **half** your health (rage, Focus, Mana and Energy as they were); the Hunter's pet comes to your side. No timer, no
+  spirit healer, no sickness (nothing may run out with time). Each fall counts towards Deaths.
 - **Greens:** a cleared camp drops one **20%** of the time up to level 10, **15%** after (`LOOT.campChance`) (camps no longer count towards anything else). It flies up out of the camp in an arc, trailing green light
   across the sky, and lands up to 2.5 m away under a tall green beam; walk within **2.6 m** to pick it up.
 - **Shrines:** four per map, one of each kind, on the path (halfway along three of its legs and at the bend of a side
