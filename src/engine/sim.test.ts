@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { giverAt, mobAvoid, townOf, newGame, objective, objectives, questDef, setStyle, step } from './sim';
+import { cycleTargets, giverAt, mobAvoid, townOf, newGame, objective, objectives, questDef, setStyle, step } from './sim';
 import { route } from './nav';
 import { type QuestId, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, SHRINE, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
 import { BRACKETS_OF, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, stylesOf, usable, type Item } from './loot';
@@ -110,6 +110,25 @@ describe('combat', () => {
     r = run(r.s, secs(2), k => ({ target: k === 0 ? 2 : null }));
     expect(r.s.player.target).toBe(2); expect(r.s.player.auto).toBe(true);
     expect(r.events.some(e => e.type === 'hit' && e.id === 2)).toBe(true);
+  });
+
+  it('the next and previous target buttons go round the pack you are fighting, left to right on screen, and back to the first', () => {
+    // Four goblins round you (screen up is -z): ahead-left, ahead, ahead-right, and one behind; a fifth asleep further off.
+    const s = sure(arena(['goblin', -3, -3], ['goblin', 0, -4], ['goblin', 3, -3], ['goblin', 0, 4], ['goblin', 8, 0]));
+    s.enemies.forEach(e => { e.cd = 99; e.hp = 9999; e.pos = { ...e.home }; }); s.enemies[4].state = 'idle';
+    expect(cycleTargets(s).map(e => e.id)).toEqual([1, 2, 3, 4]); // (left to right ahead, then the one behind: the sleeper isn't in it)
+    const press = (st: State, cycle: 1 | -1) => { st.enemies[4].state = 'idle'; return run(st, 1, { cycle }).s; }; // (kept asleep)
+    let t = press(s, 1);
+    expect(t.player.target).toBe(2); expect(t.player.auto).toBe(true); // (none yet: the nearest)
+    const seen: number[] = [];
+    for (let k = 0; k < 4; k++) { t = press(t, 1); seen.push(t.player.target!); }
+    expect(seen).toEqual([3, 4, 1, 2]); // (each once, then round again)
+    t = press(t, -1); expect(t.player.target).toBe(1);
+    t = press(t, -1); expect(t.player.target).toBe(4);
+    // Nobody fighting you: the sleeping ones near enough are in it.
+    const calm = sure(arena(['goblin', -3, -3], ['goblin', 3, -3], ['goblin', 30, 0]));
+    calm.enemies.forEach(e => { e.state = 'idle'; e.cd = 99; });
+    expect(cycleTargets(calm).map(e => e.id)).toEqual([1, 2]);
   });
 
   it('with the target dead, auto attack turns on the next enemy fighting you, or stops', () => {
@@ -541,10 +560,10 @@ describe('a run', () => {
     let h = talkTo(r.s, 0);
     const done = h.events.find(e => e.type === 'questDone');
     expect(done && done.type === 'questDone' && done.xp).toBe(Math.round(q.xp * mobScale(questLevel(1)).xp * xpFor(questLevel(1), 1, true))); // (its level's XP, by how it compares with yours)
-    expect(h.events.filter(e => e.type === 'drop')).toHaveLength(LOOT.quest);
+    expect(h.events.filter(e => e.type === 'pickup')).toHaveLength(LOOT.quest);
     expect(h.s.quests).toBe(1);
-    const drop = h.events.find(e => e.type === 'drop');
-    expect(drop && drop.type === 'drop' && drop.item.id).toBe(r.s.givers[0].rewards![0].id); // (the reward picked: the first, by default)
+    const drop = h.events.find(e => e.type === 'pickup');
+    expect(drop && drop.type === 'pickup' && drop.item.id).toBe(r.s.givers[0].rewards![0].id); // (the reward picked: the first, by default)
     // A follow-up from them straight away: a fresh quest of the zone, with rewards of its own.
     expect(h.s.givers[0].status).toBe('offer'); expect(h.s.givers[0].step).toBe(2); expect(h.s.questZone).toBe('forest');
     expect(h.s.givers[0].quest).not.toBe('ears'); expect(h.s.givers.map(g => g.quest)).toHaveLength(new Set(h.s.givers.map(g => g.quest)).size);
@@ -557,8 +576,8 @@ describe('a run', () => {
     h.s.givers[1].status = 'done'; h.s.givers[1].step = CHAIN.steps; h = talkTo(h.s, 1);
     expect(h.events.some(e => e.type === 'questsMoved')).toBe(false);
     h.s.givers[2].status = 'done'; h.s.givers[2].step = CHAIN.steps; const third = h.s.givers[2].rewards![2]; h = talkTo(h.s, 2, 2);
-    const picked = h.events.find(e => e.type === 'drop');
-    expect(picked && picked.type === 'drop' && picked.item).toEqual(third); // (the one picked)
+    const picked = h.events.find(e => e.type === 'pickup');
+    expect(picked && picked.type === 'pickup' && picked.item).toEqual(third); // (the one picked)
     const moved = h.events.find(e => e.type === 'questsMoved');
     expect(moved && moved.type === 'questsMoved' && moved.to).toBe(h.s.questZone); expect(h.s.questZone).not.toBe('forest');
     expect(h.s.crumb).toBe(h.s.questZone); // (a breadcrumb: paid on reaching it)
@@ -958,10 +977,10 @@ describe('gear', () => {
     for (let seed = 1; seed <= 300; seed++) {
       const s = structuredClone(base); s.seed = seed; s.givers[0] = { quest: 'ears', have: 6, status: 'done', where: 'forest' };
       const r = talkTo(s, 0);
-      const drops = r.events.filter(e => e.type === 'drop');
+      const drops = r.events.filter(e => e.type === 'pickup');
       if (!drops.length) continue;
       n++; expect(drops).toHaveLength(LOOT.quest);
-      if (drops.some(e => e.type === 'drop' && e.item.rarity === 'blue')) blues++;
+      if (drops.some(e => e.type === 'pickup' && e.item.rarity === 'blue')) blues++;
     }
     expect(n).toBeGreaterThan(250);
     expect(blues / n).toBeGreaterThan(0.05); expect(blues / n).toBeLessThan(0.16);
@@ -1145,9 +1164,8 @@ describe('zones', () => {
     const MOBS: Record<string, string[]> = {
       cave: ['goblin', 'hobgoblin', 'goblincaster', 'rat', 'spider', 'bat', 'nightwing', 'spikeooze', 'mushnub', 'mushbrute', 'kobold', 'rockcaller', 'rockelemental', 'trogg', 'troggcaster'], swamp: ['wasp', 'snake', 'serpent', 'frog', 'ooze', 'tarooze', 'mirefin', 'murloc', 'tideseer', 'crocolisk'], desert: ['airelemental', 'scorpid', 'silithid', 'silithidreaver', 'silithidwasp', 'bandit', 'prickling', 'thornhulk', 'raptor', 'sandtroll', 'sandtrollhexer', 'vulture', 'roc'],
       snow: ['snowling', 'raider', 'yeti', 'gnome', 'sparkwright', 'radguard', 'bear'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder'], haunted: ['mossflayer', 'mosscannibal', 'cryptfiend', 'mossflayer', 'mosscannibal', 'plaguehound', 'grub', 'grubdevourer', 'abomination', 'abomspewer', 'gargoyle', 'plaguebear', 'plagueboar', 'worg', 'worgen', 'worgencaster', 'banshee', 'gravewarden', 'plaguebrewer', 'necromancer', 'deathstalker', 'ghost', 'wraith', 'witch', 'bat', 'zombie', 'ghoul', 'minion', 'archer', 'skelmage', 'brute'], plains: ['silvermane', 'owlbeast', 'thunderlizard', 'lion', 'lioness', 'harvestgolem', 'harvestwatcher', 'gryphon', 'boar', 'strider', 'bull', 'fox', 'stag', 'centaur', 'centaurcaster', 'centaurbrute', 'hyena'],
-      jungle: ['tiger', 'tribal', 'birb', 'armabee', 'monkroose', 'troll', 'trollaxe', 'trollhexer', 'panther', 'gorilla', 'silverback'],
-      crater: ['velociraptor', 'trex', 'pterrordax', 'tarooze', 'tarbeast', 'golemling', 'golem', 'gorilla', 'silverback', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul', 'ghost', 'wraith'],
-      cove: ['crab', 'corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster', 'waterelemental', 'turtle', 'makrura', 'makrurabrute'], canyons: ['chimaera', 'giant', 'chimaera', 'kodo', 'chimaera', 'basilisk', 'windserpent', 'skycoil', 'raptor', 'harpy', 'harpycaster', 'quilboar', 'earthcaller', 'tauren', 'taurencaster', 'canyonwolf'], moonwood: ['bogbeast', 'dreadlord', 'infernal', 'felhound', 'apparition', 'faerie', 'owl', 'dryad', 'dryadthorn', 'hippogryph', 'nightelf', 'nightelfdruid', 'spiderlurker', 'furbolg', 'furbolgshaman', 'satyr', 'satyrcaster', 'satyrrogue', 'imp', 'succubus', 'felguard', 'moonkin', 'moonkincaster', 'stag', 'fox', 'wolf', 'pactwarlock', 'pactenforcer', 'voidwalker'] };
+      jungle: ['tiger', 'tribal', 'birb', 'armabee', 'monkroose', 'troll', 'trollaxe', 'trollhexer', 'panther', 'gorilla', 'silverback'], crater: ['velociraptor', 'trex', 'pterrordax', 'tarooze', 'tarbeast', 'golemling', 'golem', 'gorilla', 'silverback', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul', 'ghost', 'wraith'],
+      cove: ['crab', 'corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster', 'waterelemental', 'turtle', 'makrura', 'makrurabrute'], canyons: ['goblin', 'goblincaster', 'hobgoblin', 'shredder', 'chimaera', 'giant', 'chimaera', 'kodo', 'chimaera', 'basilisk', 'windserpent', 'skycoil', 'raptor', 'harpy', 'harpycaster', 'quilboar', 'earthcaller', 'tauren', 'taurencaster', 'canyonwolf'], moonwood: ['bogbeast', 'dreadlord', 'infernal', 'felhound', 'apparition', 'faerie', 'owl', 'dryad', 'dryadthorn', 'hippogryph', 'nightelf', 'nightelfdruid', 'spiderlurker', 'furbolg', 'furbolgshaman', 'satyr', 'satyrcaster', 'satyrrogue', 'imp', 'succubus', 'felguard', 'moonkin', 'moonkincaster', 'stag', 'fox', 'wolf', 'pactwarlock', 'pactenforcer', 'voidwalker'] };
     for (const seed of [7, 101]) {
       for (const k of ZONES.slice(1)) {
         const z = zone(zoneSeed(seed, k)), c = z.dungeons[0];
@@ -1196,7 +1214,7 @@ describe('zones', () => {
         expect(z.camps.flatMap(x => x.enemies).every(e => MOBS[k].includes(e)), k).toBe(true);
       }
       const f = zone(seed);
-      expect(f.camps.flatMap(k => k.enemies).every(e => ['treant', 'treantcaster', 'shredder', 'goblin', 'goblincaster', 'wolf', 'hobgoblin', 'woodbandit', 'banditmage', 'ogre', 'ogremage', 'orc', 'orccaster', 'stag', 'fox', 'gnoll', 'gnollmystic', 'gnollbrute', 'foresttroll', 'foresttrollaxe'].includes(e))).toBe(true);
+      expect(f.camps.flatMap(k => k.enemies).every(e => ['treant', 'treantcaster', 'hippogryph', 'faerie', 'wolf', 'woodbandit', 'banditmage', 'ogre', 'ogremage', 'orc', 'orccaster', 'stag', 'fox', 'gnoll', 'gnollmystic', 'gnollbrute', 'foresttroll', 'foresttrollaxe'].includes(e))).toBe(true);
       // Wild beasts keep to their own packs: no wolf, stag or fox in with goblins or bandits.
       for (const k of f.camps) if (k.enemies.some(e => ['shredder', 'goblin', 'goblincaster', 'hobgoblin', 'woodbandit', 'banditmage', 'ogre', 'ogremage', 'gnoll', 'gnollmystic', 'gnollbrute'].includes(e))) expect(k.enemies.some(e => ['wolf', 'stag', 'fox'].includes(e)), k.enemies.join()).toBe(false);
     }
@@ -1453,16 +1471,26 @@ describe('the ways into the areas', () => {
 });
 
 describe('quest rewards', () => {
-  it('fly out from the giver as the quest is handed in, landing out of reach, and come to you by themselves a moment later', () => {
+  it('go straight into your bag as the quest is handed in', () => {
     const s = newGame(1); s.givers[0] = { quest: 'ears', have: 6, status: 'done', where: 'forest' };
-    const giver = { ...giverAt(there(s), 0) }, r = talkTo(s, 0);
-    const drop = r.events.find(e => e.type === 'drop');
-    expect(drop && drop.type === 'drop' && Math.hypot(drop.from.x - giver.x, drop.from.z - giver.z)).toBeLessThan(0.1);
-    expect(drop && drop.type === 'drop' && Math.hypot(drop.pos.x - r.s.player.pos.x, drop.pos.z - r.s.player.pos.z)).toBeGreaterThan(LOOT.reach);
-    // Never left behind: it's yours within a moment, wherever you are.
-    const got = run(r.s, secs(LOOT.rewardAfter + 0.2));
-    expect([...r.events, ...got.events].some(e => e.type === 'pickup')).toBe(true);
-    expect(got.s.loot).toHaveLength(0);
+    const r = talkTo(s, 0);
+    expect(r.events.some(e => e.type === 'drop')).toBe(false);
+    expect(r.events.filter(e => e.type === 'pickup')).toHaveLength(LOOT.quest);
+    expect(r.s.loot).toHaveLength(0);
+  });
+  it('with the bag full, land at your feet and stay there till there\'s room', () => {
+    const s = newGame(1); s.givers[0] = { quest: 'ears', have: 6, status: 'done', where: 'forest' };
+    there(s); s.player.pos = { ...giverAt(s, 0) }; s.enemies = [];
+    const r = run(s, 1, { talk: 0, bagFull: true });
+    expect(r.events.some(e => e.type === 'pickup')).toBe(false);
+    expect(r.s.loot).toHaveLength(LOOT.quest);
+    const wait = run(r.s, secs(3), { bagFull: true });
+    expect(wait.events.some(e => e.type === 'pickup')).toBe(false);
+    expect([...r.events, ...wait.events].filter(e => e.type === 'bagFull')).toHaveLength(1); // (told once)
+    expect(wait.s.loot).toHaveLength(LOOT.quest);
+    const room = run(wait.s, 1);
+    expect(room.events.some(e => e.type === 'pickup')).toBe(true);
+    expect(room.s.loot).toHaveLength(0);
   });
 });
 

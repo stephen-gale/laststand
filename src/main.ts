@@ -10,24 +10,24 @@ import '@fontsource/alegreya-sans/latin-800.css';
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, MOB, SHRINE, con, mobScale, questLevel, xpFor, type QuestDef, SHRINE_NAMES, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, spent, tierOpen, xpToNext } from './engine/talents';
 import { ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, setProgress, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, kitOf, onlyFor, slotsFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
-import { atQuests, baseOf, flights, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
+import { atQuests, baseOf, cycleTargets, flights, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
 import { WORLD_SEED, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { BIOME_LABEL } from './engine/names';
 import { ABILITIES, CHAIN, CLASS_ABILITIES, TWIN, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, PET_FAMILIES, PET_IDS, DEMON_IDS, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
-import { BAG_SIZE, NAME_MAX, absorb, addItem, buildOf, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellAll, against, looksFor, shownWorn } from './ui/profile';
+import { BAG_SIZE, NAME_MAX, absorb, addItem, buildOf, hasNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellAll, against, looksFor, shownWorn } from './ui/profile';
 import { itemIcon, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
-import { Face, Portrait, TargetFace } from './ui/portrait';
+import { BuildingPortrait, Face, Portrait, TargetFace } from './ui/portrait';
 import { checkAchievements, formatTime, freezeStats, getStats, saveStats, track, trackRunEnd, trackRunStart, trackTime } from './ui/stats';
 import { ACHIEVEMENTS, CATEGORIES, progressOf, tally, type Achievement, type CategoryId } from './ui/achievements';
 import type { Input, State } from './engine/types';
 import { groundOf, hushAudio, isMuted, setMuted, setAmbience, setMusic, sfx, unlockAudio } from './ui/audio';
 import { Controls } from './ui/input';
-import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, PROCS, STRIKE, STYLE_BTN, VITALS_BELOW, fan } from './ui/layout';
+import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, PROCS, STRIKE, STYLE_BTN, TARGET_BTNS, VITALS_BELOW, fan } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigOf, popsOf } from './ui/classes';
 import { figureOf, loadModels, type ModelKey } from './ui/models';
-import { racesFor, RACE_BLURB, RACE_NAMES, raceOf, type RaceId } from './ui/races';
+import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_NAMES, factionOf, raceOf, racesFor, type Faction, type RaceId } from './ui/races';
 import { View, SHRINE_COLOUR, LOOT_COLOURS, enemyFigure, idleClip } from './ui/view';
 import { MiniMap, type Goal, type Mark } from './ui/minimap';
 import type { GiverMark } from './ui/folk';
@@ -43,7 +43,7 @@ const canvas = $<HTMLCanvasElement>('game');
 const overlay = $('overlay'), banner = $('banner'), buffEl = $('buff');
 const frames = $('frames'), rageFill = $('ragefill'), hpFill = $('hpfill'), hpText = $('hptext'), lvl = $('lvl'), xpFill = $('xpfill');
 const questsEl = $('quests'), hearthBtn = $('hearth'), targetEl = $('target'), tgtFill = $('tgtfill'), tgtHp = $('tgthp'), tgtName = $('tgtname'), tgtLvl = $('tgtlvl'), castbar = $('castbar'), errEl = $('err'), questCard = $('questcard');
-const bStyle = $('b-style'), bStrike = $('b-charge'); // (the big button: Charge)
+const bStyle = $('b-style'), bStrike = $('b-charge'), bPrev = $('b-tprev'), bNext = $('b-tnext'); // (the big button: Charge)
 const procs = $('procs'), swingBar = document.querySelector('#vitals .swing') as HTMLElement, swingFill = $('swingfill');
 /** Camera: behind him (WoW's third person) or the original top-down view; kept in the browser (Settings → Camera). */
 const CAMERA_KEY = 'warrior-camera';
@@ -141,6 +141,7 @@ function placeButtons() {
   placeArc([...MY_ARC]);
   procs.style.gap = `${PROCS.gap}px`;
   at(bStyle, STYLE_BTN.x, STYLE_BTN.y);
+  at(bPrev, TARGET_BTNS.prev.x, TARGET_BTNS.prev.y); at(bNext, TARGET_BTNS.next.x, TARGET_BTNS.next.y);
 }
 placeButtons();
 
@@ -177,6 +178,11 @@ async function start() {
       // (In the city, with a talent point to spend: the barracks or archery range, in orange, where they're learnt.)
       ...(trainer() && freePoints() > 0 ? [{ x: trainer()!.x, z: trainer()!.z, kind: 'giver' as const, colour: '#ff9a2a', glyph: '+' }] : []),
       { ...z.flight.at, kind: 'flight' as const, colour: '#ffd200' }, // (the flight master)
+      // Rare elites (Steve): a silver star where one is, on the mini map and the full map, till it's slain.
+      ...state.camps.filter(c => c.rare && c.status !== 'cleared').map(c => {
+        const e = state.enemies.find(o => o.camp === c.id && o.rare && o.hp > 0), at = e?.pos ?? z.camps.find(d => d.id === c.id)!;
+        return { x: at.x, z: at.z, kind: 'rare' as const, colour: '#dfe6ee' };
+      }),
     ];
   };
   /** Where to go: the quest's objectives; a giver's shows their ! or ? (so it's clear it's them). */
@@ -257,7 +263,18 @@ async function start() {
       ...(isRanged(CLS) ? [{ level: QUIVER_LEVEL, name: CLS === 'archer' ? 'Quiver' : 'Off-hand orb' }] : (STYLES_OF[CLS] ?? []).filter(st => st !== 'shield').map(st => ({ level: styleLevel(CLS, st), name: styleName(CLS, st) }))), { level: MOUNT_LEVEL, name: 'Riding' }];
     return all.filter(a => a.level > level).sort((a, b) => a.level - b.level)[0];
   };
-  const learnQueue: ReturnType<typeof learnedAt> = [];
+  /** What a ding brings, shown one card at a time; the first talent point brings a card explaining talents too, with the
+   *  building where this class learns them, glowing (`building`). */
+  type Learned = ReturnType<typeof learnedAt>[number] & { building?: { kind: string; scale: number; sy?: number } };
+  const learnQueue: Learned[] = [];
+  let learnArt: BuildingPortrait | null = null;
+  /** The card that explains talents (Steve, 2026-12-16): once per character, with their first talent point. */
+  const talentsCard = (): Learned | null => {
+    const b = townOf(state).pieces.find(q => q.kind.startsWith(CLASS_UI[CLS].trainer.piece));
+    const where = CLASS_UI[CLS].trainer.name;
+    return { icon: '', name: 'Talents', kind: 'Talent point', building: b,
+      line: `Every level from now on brings a talent point. Talents make your abilities stronger or change how they work.<br><br>Spend them at the <b>${where}</b> in your city, glowing orange until you do: fly back from any flight master or use your Hearthstone.` };
+  };
   let learnOpen = false, learnSoon = false;
   const learnEl = $('learned');
   /** Pause and show the next thing learned; × or OK carries on (or shows the next). */
@@ -267,9 +284,10 @@ async function start() {
     if (paused && !learnOpen) { learnQueue.unshift(n); setTimeout(showLearned, 500); return; } // (a menu's open: wait)
     learnOpen = true; paused = true;
     const nx = nextLearned(state.level);
-    learnEl.innerHTML = `<div class="card"><button class="x" aria-label="Close">×</button><p class="kind">${n.kind}</p><div class="ic">${n.icon}</div><h2>${n.name}</h2><p>${n.line}</p>${nx ? `<p class="next">Next move learned at level ${nx.level}: ${nx.name}</p>` : ''}<button class="ok">OK</button></div>`;
+    learnEl.innerHTML = `<div class="card${n.building ? ' talents' : ''}"><button class="x" aria-label="Close">×</button><p class="kind">${n.kind}</p>${n.building ? '<canvas class="hall"></canvas>' : `<div class="ic">${n.icon}</div>`}<h2>${n.name}</h2><p>${n.line}</p>${nx && !n.building ? `<p class="next">Next move learned at level ${nx.level}: ${nx.name}</p>` : ''}<button class="ok">OK</button></div>`;
     learnEl.hidden = false;
-    const close = () => { learnEl.hidden = true; if (learnQueue.length) { learnOpen = false; paused = false; showLearned(); return; } learnOpen = false; paused = false; last = performance.now(); };
+    if (n.building) { learnArt = new BuildingPortrait(learnEl.querySelector('canvas')!, n.building); profile.toldTalents = true; saveProfile(profile); }
+    const close = () => { learnEl.hidden = true; learnArt?.dispose(); learnArt = null; if (learnQueue.length) { learnOpen = false; paused = false; showLearned(); return; } learnOpen = false; paused = false; last = performance.now(); };
     learnEl.querySelector('.x')!.addEventListener('click', close); learnEl.querySelector('.ok')!.addEventListener('click', close);
   }
   view.cameraMode = cameraMode(); view.zoom = 1 / zoomLevel(); view.setSight(SIGHTS[sightIndex()].k); fpsEl.hidden = !fpsOn();
@@ -285,7 +303,7 @@ async function start() {
     return { ...i, move: { x: -fz * x - fx * z, z: fx * x - fz * z } };
   };
   const taps = Object.fromEntries(MY_IDS.filter(id => id !== BIG).map(id => [id, abilityBtn[id]]));
-  const controls = new Controls($('stickzone'), $('stick'), $('knob'), { big: bStrike, style: bStyle, ...taps });
+  const controls = new Controls($('stickzone'), $('stick'), $('knob'), { big: bStrike, style: bStyle, prev: bPrev, next: bNext, ...taps });
   controls.keyIds = MY_IDS; controls.big = BIG;
   controls.onFirstTouch = unlockAudio;
   controls.enemyAt = (x, y) => view.enemyAt(x, y);
@@ -357,7 +375,8 @@ async function start() {
   // giver till done, then a gold ? to hand it in). Tap a giver to see theirs: Accept, or Complete Quest.
   /** What a quest asks, and how far along it is. */
   const askLine = (q: QuestDef) => q.kind === 'collect' ? `Collect ${q.need} ${q.items.toLowerCase()}` : q.kind === 'slay' ? `Slay ${q.need} ${q.items.split(' ')[0].toLowerCase()}` : `Defeat ${q.items.replace(/^The /, 'the ')}`;
-  const goalLine = (q: QuestDef, have: number) => q.kind === 'boss' ? `${q.item} slain: ${have}/1` : `${q.items}: ${Math.min(have, q.need)}/${q.need}`;
+  // (The count is its own span, so the quest log can make it pop as it ticks up.)
+  const goalLine = (q: QuestDef, have: number) => q.kind === 'boss' ? `${q.item} slain: <i class="n">${have}</i>/1` : `${q.items}: <i class="n">${Math.min(have, q.need)}</i>/${q.need}`;
   const questXp = (q: QuestDef) => { const ql = questLevel(baseOf(state)); return Math.round(q.xp * mobScale(ql).xp * xpFor(ql, state.level, true)); };
   /** Inputs from the HUD, handed to the next tick: a giver spoken to, the Hearthstone used, a zone to fly to. */
   let pendingTalk: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingNewTown = false, pendingTame: PetFamily | null = null;
@@ -394,7 +413,8 @@ async function start() {
   questCard.addEventListener('click', e => { if (performance.now() - cardAt < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
   const closeQuest = () => { questCard.hidden = true; paused = false; last = performance.now(); };
   /** A quest's card: what it asks (and how far along, if taken) and its rewards, a choice of items shown from the start
-   *  (tap one to see it; handing it in, tap the one you want first, WoW-style); by its giver, Accept or Complete Quest. */
+   *  under "Possible rewards:", none picked (tap one to see it); handing it in, "Choose your reward:", tap the one you
+   *  want first, WoW-style; by its giver, Accept or Complete Quest. */
   let pendingPick = 0;
   const openQuest = (k: number, byGiver: boolean) => {
     const g = state.givers[k], q = questDef(state, g.quest), rewards = g.rewards ?? [];
@@ -402,30 +422,53 @@ async function start() {
     const choose = act === 'Complete Quest' && rewards.length > 1;
     let picked = choose ? -1 : 0;
     paused = true;
+    const label = rewards.length > 1 ? (g.status === 'done' ? 'Choose your reward:' : 'Possible rewards:') : 'You will receive:';
     const tiles = rewards.map((it, j) => { const c = compare(profile, it); return `<button class="rw" data-rw="${j}" aria-label="${esc(it.name)}">${itemIcon(it, 48)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('');
     questCard.innerHTML = `<div class="card"><button class="x" aria-label="Close">×</button><p class="kind">${g.status === 'done' ? 'Quest complete' : 'Quest'}${(g.step ?? 1) > 1 ? ` · part ${g.step}` : ''}</p><h2>${q.name}</h2>`
       + `<p>${askLine(q)}</p><p class="where">${whereLine(g.where)}</p>${g.status !== 'offer' ? `<p class="prog${g.status === 'done' ? ' done' : ''}">${goalLine(q, g.have)}</p>` : ''}`
-      + `<p class="reward">Reward: <b>${questXp(q)} XP</b>${rewards.length ? ` and ${rewards.length > 1 ? `your choice of:` : ':'}` : ' and an item'}</p>`
-      + (rewards.length ? `<div class="rewards">${tiles}</div><div class="rwinfo">${choose ? '<p class="hint">Tap the reward you want</p>' : itemCard(rewards[0])}</div>` : '')
+      + `<p class="reward">Reward: <b>${questXp(q)} XP</b>${rewards.length ? '' : ' and an item'}</p>`
+      + (rewards.length ? `<p class="rwlabel">${label}</p><div class="rewards">${tiles}</div><div class="rwinfo">${choose ? '<p class="hint">Tap the reward you want</p>' : ''}</div>` : '')
       + `<button class="ok"${choose ? ' disabled' : ''}>${act || 'OK'}</button></div>`;
     questCard.hidden = false; cardAt = performance.now();
     const ok = questCard.querySelector<HTMLButtonElement>('.ok')!, info = questCard.querySelector('.rwinfo');
-    const show = (j: number) => { questCard.querySelectorAll('.rw').forEach((b, i) => b.classList.toggle('sel', i === j)); if (info) info.innerHTML = itemCard(rewards[j]); };
-    if (!choose && rewards.length) show(0);
-    for (const b of questCard.querySelectorAll<HTMLElement>('[data-rw]')) b.addEventListener('click', () => { const j = Number(b.dataset.rw); show(j); sfx.pick(); if (choose) { picked = j; ok.disabled = false; } });
+    // Tap a reward to see it (again to close it, unless it's the one you're choosing).
+    let open = -1;
+    const show = (j: number) => { open = j; questCard.querySelectorAll('.rw').forEach((b, i) => b.classList.toggle('sel', i === j)); if (info) info.innerHTML = j < 0 ? (choose ? '<p class="hint">Tap the reward you want</p>' : '') : itemCard(rewards[j]); };
+    for (const b of questCard.querySelectorAll<HTMLElement>('[data-rw]')) b.addEventListener('click', () => { const j = Number(b.dataset.rw); sfx.pick(); if (choose) { show(j); picked = j; ok.disabled = false; } else show(open === j ? -1 : j); });
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
     ok.addEventListener('click', () => { if (act) { pendingTalk = k; pendingPick = Math.max(0, picked); } else sfx.pick(); closeQuest(); });
     sfx.learn();
   };
   /** The quest log, right side: each taken quest's name and how it's going (redrawn only when that changes). */
+  // A count going up (a goblin slain, an ear picked up) pops (Steve): the old number swells bright, turns to the new one
+  // at its biggest and shrinks back; the last one shows its full count popping before the line reads Complete.
+  const QUEST_TICK_MS = 1000; // (how long a count's pop lasts)
   let questsKey = '';
+  const questHad = new Map<string, number>(), countUntil = new Map<string, number>();
   const drawQuests = () => {
     const list = state.givers.map((g, k) => ({ g, k })).filter(x => x.g.status === 'taken' || x.g.status === 'done');
-    const key = list.map(x => `${x.k}:${x.g.quest}:${x.g.have}:${x.g.status}`).join('|') + `|${state.crumb ?? ''}`;
+    const now = performance.now();
+    const counting = (id: string) => (countUntil.get(id) ?? 0) > now;
+    const key = list.map(x => `${x.k}:${x.g.quest}:${x.g.have}:${x.g.status}:${counting(`${x.k}:${x.g.quest}`)}`).join('|') + `|${state.crumb ?? ''}`;
     if (key === questsKey) return;
     questsKey = key;
+    const ticks: [HTMLElement, number][] = [];
     // (The quests moved: a breadcrumb to the zone they're in, paid on getting there.)
-    questsEl.innerHTML = (state.crumb ? `<button class="q crumb"><b>Report to ${BIOME_LABEL[state.crumb]}</b><span>Fly there · +${questXpOf(state, QUEST.xp * CHAIN.crumb)} XP</span></button>` : '') + list.map(({ g, k }) => { const q = questDef(state, g.quest); return `<button class="q${g.status === 'done' ? ' done' : ''}" data-giver="${k}"><b>${q.name}</b><span>${g.status === 'done' ? 'Complete' : goalLine(q, g.have)}</span></button>`; }).join('');
+    questsEl.innerHTML = (state.crumb ? `<button class="q crumb"><b>Report to ${BIOME_LABEL[state.crumb]}</b><span>Fly there · +${questXpOf(state, QUEST.xp * CHAIN.crumb)} XP</span></button>` : '') + list.map(({ g, k }) => {
+      const q = questDef(state, g.quest), id = `${k}:${g.quest}`, had = questHad.get(id);
+      const up = had !== undefined && g.have > had && q.kind !== 'boss';
+      if (up && g.status === 'done') countUntil.set(id, now + QUEST_TICK_MS + 500);
+      return `<button class="q${g.status === 'done' ? ' done' : ''}" data-giver="${k}"${up ? ` data-tick="${Math.min(had, q.need)}"` : ''}><b>${q.name}</b><span>${g.status === 'done' && !counting(id) ? 'Complete' : goalLine(q, g.have)}</span></button>`;
+    }).join('');
+    questHad.clear();
+    for (const { g, k } of list) questHad.set(`${k}:${g.quest}`, g.have);
+    for (const b of questsEl.querySelectorAll<HTMLElement>('[data-tick]')) {
+      const n = b.querySelector<HTMLElement>('.n');
+      if (!n) continue;
+      ticks.push([n, Number(n.textContent)]);
+      n.textContent = b.dataset.tick!; n.style.animationDuration = `${QUEST_TICK_MS}ms`; n.classList.add('tick'); // (the old number first, swelling…)
+    }
+    if (ticks.length) setTimeout(() => { for (const [n, v] of ticks) n.textContent = String(v); }, QUEST_TICK_MS * 0.2); // (…turning at its biggest)
   };
   questsEl.addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-giver]'); if (b && !paused && state.phase === 'fight') openQuest(Number(b.dataset.giver), false); });
   hearthBtn.innerHTML = HEARTH_ICON;
@@ -642,7 +685,7 @@ async function start() {
     const tot: Record<Stat, number> = { str: 0, sta: 0, agi: 0, spi: 0, int: 0 };
     const counted = [...ARMOUR_SLOTS, ...STYLE_USES[profile.cls][style]];
     for (const sl of counted) { const it = profile.worn[sl]; if (it && usable(profile.cls, it)) for (const [k, v] of Object.entries(it.stats)) tot[k as Stat] += v as number; }
-    const slot = (sl: GearSlot, size = 60) => { const it = profile.worn[sl]; return `<button class="slot" ${it ? `data-worn="${sl}"` : 'disabled'} aria-label="${SLOT_NAMES[sl]}">${it ? itemIcon(it, size) : slotIcon(sl, size, isCaster(profile.cls))}</button>`; };
+    const slot = (sl: GearSlot, size = 60) => { const it = profile.worn[sl]; return `<button class="slot${it && profile.fresh?.includes(it.id) ? ' dot' : ''}" ${it ? `data-worn="${sl}"` : 'disabled'} aria-label="${SLOT_NAMES[sl]}">${it ? itemIcon(it, size) : slotIcon(sl, size, isCaster(profile.cls))}</button>`; };
     // Armour against a mob of your own level, as the share of a hit it takes off.
     const armourCut = Math.round((1 - defence(s, s.level)) * 100);
     show(`<button id="chclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Character</h1>
@@ -688,7 +731,7 @@ async function start() {
     $('chclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => {
       // Leaving the Character screen: whatever was new has been seen, so the dot goes.
-      if (profile.upgrade) { profile.upgrade = false; saveProfile(profile); }
+      if (hasNews(profile)) { profile.upgrade = false; profile.fresh = []; saveProfile(profile); }
       if (from === 'pause') pauseMenu(); else title();
     });
   };
@@ -953,18 +996,24 @@ async function start() {
     };
     menu(); overlay.appendChild(box);
   };
-  /** New character: pick a class. */
+  /** New character: pick a class (in alphabetical order, Steve 2026-12-15). */
   const classScreen = () => {
     const BLURB: Record<ClassId, string> = Object.fromEntries(CLASSES.map(c => [c, CLASS_UI[c].blurb])) as Record<ClassId, string>;
-    show(`<h1>New character</h1><div class="classes">${OPEN_CLASSES.filter(c => racesFor(c).length).map(c => `<button class="classpick alt" data-cls="${c}">${gameIcon(`cls_${c}`)}<b>${CLASS_NAMES[c]}</b><small>${BLURB[c]}</small></button>`).join('')}</div><button id="back" class="alt">Back</button>`);
+    show(`<h1>New character</h1><div class="classes">${OPEN_CLASSES.filter(c => racesFor(c).length).sort((a, b) => CLASS_NAMES[a].localeCompare(CLASS_NAMES[b])).map(c => `<button class="classpick alt" data-cls="${c}">${gameIcon(`cls_${c}`)}<b>${CLASS_NAMES[c]}</b><small>${BLURB[c]}</small></button>`).join('')}</div><button id="back" class="alt">Back</button>`);
     $('back').addEventListener('click', () => title());
     for (const el of overlay.querySelectorAll<HTMLElement>('.classpick')) el.addEventListener('click', () => raceScreen(el.dataset.cls as ClassId));
   };
   /** New character, then: a race (looks only). */
   const raceScreen = (cls: ClassId) => {
-    show(`<h1>Choose a race</h1><div class="classes">${racesFor(cls).map(r => `<button class="classpick alt" data-race="${r}"><b>${RACE_NAMES[r]}</b><small>${RACE_BLURB[r]}</small></button>`).join('')}</div><button id="back" class="alt">Back</button>`);
+    const tile = (r: RaceId) => {
+      const ok = racesFor(cls).includes(r), f = factionOf(r);
+      return `<button class="racepick alt ${f}${ok ? '' : ' no'}" data-race="${r}"${ok ? '' : ' disabled'}>${gameIcon(`faction_${f}`)}<b>${RACE_NAMES[r]}</b><small>${ok ? RACE_BLURB[r] : `Can't be a ${CLASS_NAMES[cls]}`}</small></button>`;
+    };
+    const side = (f: Faction) => `<div class="side ${f}"><h2>${gameIcon(`faction_${f}`)}${FACTIONS[f].name}</h2>${FACTIONS[f].races.map(tile).join('')}</div>`;
+    // (while the Horde is out of the game, the Alliance alone, two to a row)
+    show(`<h1>Choose a race</h1>${HORDE_OPEN ? `<div class="races">${side('alliance')}${side('horde')}</div>` : `<div class="races one">${side('alliance')}</div>`}<button id="back" class="alt">Back</button>`);
     $('back').addEventListener('click', () => classScreen());
-    for (const el of overlay.querySelectorAll<HTMLElement>('.classpick')) el.addEventListener('click', () => nameScreen(cls, el.dataset.race as RaceId));
+    for (const el of overlay.querySelectorAll<HTMLButtonElement>('.racepick:not(.no)')) el.addEventListener('click', () => nameScreen(cls, el.dataset.race as RaceId));
   };
   /** New character, then: a name (a random one to start from; edit it, or roll another). */
   const nameScreen = (cls: ClassId, race: RaceId, name = randomName(cls)) => {
@@ -1040,7 +1089,7 @@ async function start() {
   function pauseMenu() {
     show(`<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button><button id="pstats" class="corner right" aria-label="Settings">${SETTINGS_ICON}</button><h1>Paused</h1>
       <div class="runlevel"><div><b>${DIFFICULTY[state.difficulty].name}</b><small class="con ${con(questLevel(baseOf(state)), state.level)}">Mobs level ${baseOf(state)}–${baseOf(state) + MOB.band}</small></div></div><button id="resume">Resume</button>
-      <button id="charbtn" class="alt${profile.upgrade ? ' dot' : ''}">Character</button>
+      <button id="charbtn" class="alt${hasNews(profile) ? ' dot' : ''}">Character</button>
       <button id="savequit" class="alt">Save and quit</button>
       <button id="quit" class="alt">Leave town</button>`);
     $('mute').addEventListener('click', toggleMute);
@@ -1126,6 +1175,7 @@ async function start() {
         while (acc >= TICK) {
           prev = state;
           const inp = toWorld(controls.read());
+          inp.bagFull = profile.bag.length >= BAG_SIZE; // (a quest's reward then lands at your feet, and loot stays on the ground)
           if (pendingTalk !== null) { inp.talk = pendingTalk; inp.pick = pendingPick; pendingTalk = null; pendingPick = 0; }
           if (pendingHearth) { inp.hearth = true; pendingHearth = false; }
           if (pendingFly) { inp.fly = pendingFly; pendingFly = null; }
@@ -1148,7 +1198,8 @@ async function start() {
               showBanner(`Level ${e.level}`, 'Talent point gained');
               document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding');
               slowmo = Math.max(slowmo, 0.5); profile.level = state.level; profile.xp = state.xp; saveProfile(profile);
-              learnQueue.push(...learnedAt(e.level)); }
+              learnQueue.push(...learnedAt(e.level));
+              if (!profile.toldTalents && pointsAt(e.level) > 0) { const c = talentsCard(); if (c) learnQueue.push(c); } }
             if (e.type === 'shrine') showBanner(SHRINE_NAMES[e.kind].name);
             if (e.type === 'tamed') { profile.pet = e.family; saveProfile(profile); sfx.learn(); showBanner(`${PET_FAMILIES[e.family].name} ${PET_FAMILIES[e.family].demon ? 'bound' : 'tamed'}`, PET_FAMILIES[e.family].trait); setTimeout(keepRun, 0); }
             if (e.type === 'petDown') showBanner('Your pet has fallen', 'It gets up once the fight is over');
@@ -1186,6 +1237,7 @@ async function start() {
             }
             if (learnQueue.length && !learnOpen && !learnSoon) { learnSoon = true; setTimeout(() => { learnSoon = false; showLearned(); }, 700); } // (after the ding's moment)
             if (e.type === 'noRage') { const b = abilityBtn[e.id]; b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); setTimeout(() => b.classList.remove('nope'), 300); } // (taken off after its shake: left on, it overrode the glow's pulse for good)
+            if (e.type === 'bagFull') showBanner('Bag full');
             if (e.type === 'pickup') {
               setTimeout(keepRun, 0); // (so a closed app can't hand the same item over twice)
               const where = addItem(profile, e.item);
@@ -1218,7 +1270,7 @@ async function start() {
       $('petfill').style.width = `${Math.max(0, pet.hp) / pet.maxHp * 100}%`; pf.classList.toggle('down', pet.state === 'down');
     }
     lvl.textContent = String(state.level); refreshFace(); $('pname').textContent = nameOf(profile);
-    $('face').classList.toggle('dot', !!profile.upgrade); // (the portrait opens the Character screen; talents are only at the trainer, so no dot for them)
+    $('face').classList.toggle('dot', hasNews(profile)); // (the portrait opens the Character screen; talents are only at the trainer, so no dot for them)
     xpFill.style.width = `${state.xp / xpToNext(state.level) * 100}%`;
     // The quest log, and what each giver has over their head.
     drawQuests();
@@ -1269,6 +1321,9 @@ async function start() {
     const styles = stylesOf(state.kit, state.level);
     bStyle.classList.add('hidden'); void styles; // (no style button in the game view: styles are picked on the Character screen)
     if (bStyle.dataset.style !== state.style) { bStyle.dataset.style = state.style; bStyle.innerHTML = gameIcon(styleIcon(state.style)); bStyle.setAttribute('aria-label', styleName(CLS, state.style)); }
+    // The previous and next target buttons: while there's someone to go round to (one other than yours, at least).
+    const ring = state.phase === 'fight' ? cycleTargets(state) : [], cycling = ring.some(e => e.id !== p.target);
+    bPrev.classList.toggle('hidden', !cycling); bNext.classList.toggle('hidden', !cycling);
     view.marker(p.auto ? p.target : null, false); // (your target, marked)
     minimap.setWorld(state.worldSeed, zone(state.worldSeed)); minimap.draw(p.pos, p.facing, mapNorth() ? Math.PI : view.camYaw, mapGoals(), mapMarks());
     // The way to the quest's mobs, worked out four times a second (routing over the paths is too much for every frame).
