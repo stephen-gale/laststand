@@ -7,7 +7,9 @@
 #   - two great curved horns from the brow, back and up; small pointed ears;
 #   - big bat wings off her shoulder blades (on new wing bones, their beat keyed into the clips the game plays),
 #     purple membrane with paler spots between dark finger bones, the top finger rising above her head;
-#   - a black leather bodice with a teal trim and a harness, a short loincloth, bracers on both forearms;
+#   - as the census dresses them: a black leather top over the bust (teal rims, straps over the shoulders), her
+#     midriff, back, shoulders and thighs bare, a high-cut bottom with short flaps front and back, a teal choker, arm
+#     bands, bracers on both forearms;
 #   - black greaves from the knee down studded with spikes, ending in big cloven hooves;
 #   - a long thin tail with a row of spines and a spade tip (new tail bones, its sway keyed);
 #   - a whip in her right hand: a short grip and a long lash on a chain of new bones, its swing keyed from the hand's
@@ -82,6 +84,7 @@ S_SKIN, S_HAIR, S_BROW, S_BUCKLE, S_STRAP, S_BELT = (0, 0), (0, 1), (0, 2), (0, 
 S_TUNIC, S_SLEEVE, S_TROUSER, S_BOOT, S_GLOVE = (1, 0), (1, 1), (1, 7), (2, 3), (2, 5)
 S_HORN, S_WING, S_FINGER, S_HOOF, S_SPIKE, S_LASH, S_GRIP, S_TRIM, S_LEATHER, S_TAIL, S_LOCK = \
     (2, 0), (2, 1), (2, 2), (2, 4), (2, 6), (2, 7), (3, 0), (3, 1), (3, 2), (3, 3), (3, 4)
+S_TOP, S_BIKINI = (3, 5), (3, 6)
 
 def paint_atlas(Pl):
     SD, SL = Pl['skin']; LD, LL = Pl['limb']; HD, HL = Pl['hair']; ED, EL = Pl['leather']; TD, TL = Pl['trim']
@@ -96,13 +99,18 @@ def paint_atlas(Pl):
     K.recolour(*S_BROW, HD, HL * 0.7)
     K.recolour(*S_STRAP, ED, EL, 0.05); K.recolour(*S_BELT, ED, EL, 0.05)
     K.recolour(*S_BUCKLE, TD, TL)
-    # The tunic is her bodice: black leather, a teal piping edge either side and stitched seams.
-    def bodice(u, v):
-        col = mix(ED, EL * 0.9, ss(0.0, 1.0, v) * 0.7)
-        seam = (np.abs(((u * 4) % 1) - 0.5) < 0.03)
-        edge = 1 - ss(0.04, 0.09, np.minimum(u, 1 - u))
-        return mix(col * (1 - 0.25 * seam), TL * 0.9, edge * 0.9) * K.blotch(SH, SW, amt=0.05)
-    K.paint(S_TUNIC, bodice)
+    # The tunic is bare skin (the census' succubi wear only a leather top and a high-cut bottom): her midriff, back
+    # and shoulders. The top and the bottom are faces moved onto swatches of their own (below).
+    K.paint(S_TUNIC, lambda u, v: mix(SD, SL, 0.55 + 0.3 * ss(0.0, 1.0, v)) * K.blotch(SH, SW, amt=0.03))
+    # The top: black leather, teal scrollwork curling over it, a teal rim top and bottom.
+    def top(u, v):
+        col = mix(ED, EL, 0.15 + 0.3 * ss(0.3, 1.0, v))
+        sc = np.abs(np.sin(u * np.pi * 6 + np.sin(v * np.pi * 2) * 1.2)) < 0.06
+        col = mix(col, TL * 0.8, sc * 0.5 * ss(0.2, 0.5, v) * (1 - ss(0.75, 0.85, v)))
+        rim = 1 - ss(0.04, 0.1, np.minimum(v, 1 - v))
+        return mix(col, TL, rim * 0.9) * K.blotch(SH, SW, amt=0.05)
+    K.paint(S_TOP, top)
+    K.paint(S_BIKINI, lambda u, v: mix(mix(ED, EL, 0.1 + 0.3 * ss(0.0, 1.0, v)), TL, (1 - ss(0.06, 0.14, 1 - v)) * 0.85) * K.blotch(SH, SW, amt=0.05))
     # The boots are her greaves: black lacquer, banded, a teal rim at the top.
     K.paint(S_BOOT, lambda u, v: mix(HOOF_D, HOOF_L, ss(0.0, 1.0, v) * 0.8) * (0.8 + 0.2 * ss(0.3, 0.7, np.abs(((v * 5) % 1) - 0.5) * 2))
             + (TL - HOOF_D)[None, None] * ss(0.9, 0.97, v) * 0.7)
@@ -196,6 +204,98 @@ blade_geo(ears, S_SKIN, tuple(V(HX - 0.06, EYE_Y + 0.24, EYE_Z - 0.02)), V(1, 0.
           bend=V(0, 0.03, 0.03), profile=(0.9, 1.0, 0.75, 0.45, 0.0))
 ears.build(); ears.build(mirror=True)
 
+# ---- Her outfit, as the census: a leather top over the bust, her midriff, back and shoulders bare, a high-cut bottom.
+# The Rogue's tunic is bare skin (above); her belt, pouches and bandolier are cut away; the top and the bottom are new
+# bands wrapped round the measured body (rays cast out from the spine onto it) ----
+import bmesh
+from mathutils.bvhtree import BVHTree
+body_obj = bpy.data.objects[f'{P}_Body']
+bm = bmesh.new(); bm.from_mesh(body_obj.data); uvb = bm.loops.layers.uv.active
+cut = []
+for f in bm.faces:
+    u = sum(l[uvb].uv.x for l in f.loops) / len(f.loops); v = sum(l[uvb].uv.y for l in f.loops) / len(f.loops)
+    sw_ = (3 - int(v * 4), int(u * 8))
+    if sw_ in (S_BELT, S_BUCKLE): cut.append(f)
+    elif sw_ in (S_SLEEVE, S_STRAP):  # (her collar and her belt: bare skin, the bottom's waistband is its own)
+        for l in f.loops: l[uvb].uv.x += (S_TUNIC[1] - sw_[1]) / 8; l[uvb].uv.y -= (S_TUNIC[0] - sw_[0]) / 4
+bmesh.ops.delete(bm, geom=cut, context='FACES'); bm.to_mesh(body_obj.data); bm.free(); body_obj.data.update()
+for a_ in ('ArmLeft', 'ArmRight'):  # (the arms' sleeves: bare skin too)
+    o = bpy.data.objects[f'{P}_{a_}']; uv = o.data.uv_layers.active.data
+    for p in o.data.polygons:
+        u = sum(uv[i].uv.x for i in p.loop_indices) / p.loop_total; v = sum(uv[i].uv.y for i in p.loop_indices) / p.loop_total
+        sw = (3 - int(v * 4), int(u * 8))
+        if sw == S_SLEEVE:
+            for i in p.loop_indices: uv[i].uv.x += (S_TUNIC[1] - sw[1]) / 8; uv[i].uv.y -= (S_TUNIC[0] - sw[0]) / 4
+print('SUCCUBUS outfit: cut', len(cut), 'pouch and bandolier faces')
+# a waist: the barrel of the Rogue's torso drawn in above the hips and below the bust
+for v_ in body_obj.data.vertices:
+    k = 1 - 0.12 * math.exp(-((v_.co.z - 0.74) / 0.1) ** 2)  # (the body's object frame is the world's)
+    v_.co.x *= k; v_.co.y *= k
+body_obj.data.update()
+bpy.context.view_layer.update()
+dg = bpy.context.evaluated_depsgraph_get()
+bvh = BVHTree.FromObject(body_obj, dg)
+def surface(z, ang, off):
+    d = V(math.cos(ang), math.sin(ang), 0)
+    o = V(0, 0, z)
+    hit = bvh.ray_cast(o + d * 0.8, -d, 0.8)
+    if hit[0] is None: return o + d * 0.15
+    return body_obj.matrix_world @ hit[0] + d * off
+def wrap(part, sw, z_of, nz=4, na=24, off=0.022, bulge=None, arc=None, weights=None):
+    """A band wrapped round the body: z_of(t, ang) gives each ring's height (t 0 at the bottom edge, 1 the top);
+    bulge(t, ang) pushes it out (the cups); arc (a0, a1) for a strip that doesn't go all round."""
+    verts, faces, uvs, ws = [], [], [], []
+    a0, a1 = arc or (0, 2 * math.pi)
+    closed = arc is None
+    cols = na if closed else na + 1
+    for j in range(nz + 1):
+        t = j / nz
+        for i in range(cols):
+            ang = a0 + (a1 - a0) * i / na
+            p = surface(z_of(t, ang), ang, off)
+            if bulge: p = p + V(math.cos(ang), math.sin(ang), 0) * bulge(t, ang)
+            verts.append(p); ws.append(weights(p) if weights else {'chest': 1.0})
+    for j in range(nz):
+        for i in range(na):
+            i2 = (i + 1) % cols
+            faces.append((j * cols + i, j * cols + i2, (j + 1) * cols + i2, (j + 1) * cols + i))
+            uvs.append([K.swatch_uv(sw, i / na, j / nz), K.swatch_uv(sw, (i + 1) / na, j / nz), K.swatch_uv(sw, (i + 1) / na, (j + 1) / nz), K.swatch_uv(sw, i / na, (j + 1) / nz)])
+    part.add(verts, faces, uvs, ws)
+    return verts
+outfit = Part(f'{P}_Outfit')
+FRONT = -math.pi / 2  # (she faces -Y)
+def adiff(a, b): return (a - b + math.pi) % (2 * math.pi) - math.pi
+def cup(t, ang):
+    # two rounded cups either side of the front, a dip between them
+    out = 0.0
+    for c in (FRONT - 0.42, FRONT + 0.42):
+        out += 0.065 * math.exp(-(adiff(ang, c) / 0.32) ** 2) * math.sin(math.pi * min(1, max(0, t)) * 0.9 + 0.15)
+    return out
+def top_z(t, ang):
+    f = math.exp(-(adiff(ang, FRONT) / 0.9) ** 2)  # (deeper at the front, a narrow band behind)
+    lo, hi = 0.83 - 0.02 * f, 0.92 + 0.1 * f
+    return lo + (hi - lo) * t
+def chest_w(p): return {'chest': 1.0} if p.z > 0.95 else {'chest': 0.6, 'spine': 0.4}
+wrap(outfit, S_TOP, top_z, nz=5, na=28, off=0.028, bulge=cup, weights=chest_w)
+# straps from the top over the shoulders, down to its back band
+for sx in (1, -1):
+    fr = surface(0.99, FRONT + sx * 0.45, 0.08); bk = surface(0.94, math.pi / 2 - sx * 0.45, 0.025)
+    sh_ = V(sx * 0.16, 0.0, 1.235)
+    tube(outfit, S_TRIM, [tuple(fr), tuple(fr.lerp(sh_, 0.6) + V(0, -0.02, 0.02)), tuple(sh_), tuple(sh_.lerp(bk, 0.4) + V(0, 0.02, 0.02)), tuple(bk)],
+         [0.018] * 5, {'chest': 1.0}, sides=5)
+# the bottom: high-cut, low at the front and back (between the legs), up over the hips at the sides
+def bottom_z(t, ang):
+    side = abs(math.cos(ang))  # (1 at the hips, 0 front and back)
+    lo = 0.395 + 0.135 * side ** 0.4
+    hi = 0.56
+    return lo + (hi - lo) * t
+def hip_w(p):
+    if p.z > 0.5: return {'hips': 0.7, 'spine': 0.3}
+    return {'hips': 1.0}
+wrap(outfit, S_BIKINI, bottom_z, nz=3, na=28, off=0.02, weights=hip_w)
+CB = {'chest': 1.0}
+outfit.build(smooth=True)
+
 # ---- The harness: shoulder straps, a teal-trimmed collar, a belt with a buckle, and a short loincloth ----
 CH, SP, HIPS = bh('chest'), bh('spine'), bh('hips')
 body_obj = bpy.data.objects[f'{P}_Body']
@@ -206,18 +306,20 @@ def half_width(z, dz=0.04):
 harness = Part(f'{P}_Harness')
 def ring(rx, yf, yb, z):
     return [(rx * math.cos(math.radians(a)), (yb if math.sin(math.radians(a)) > 0 else -yf) * abs(math.sin(math.radians(a))), z) for a in range(0, 361, 30)]
-for ang, w, L in ((0, 0.22, 0.3), (math.pi, 0.24, 0.32)):
+for ang, w, L in ((0, 0.14, 0.22), (math.pi, 0.16, 0.24)):  # (a short flap front and back)
     rad = V(math.sin(ang), -math.cos(ang), 0)
-    y0 = -0.23 if ang == 0 else 0.23  # (hung from her own belt, the Rogue's, repainted)
-    blade_geo(harness, S_LEATHER, (0, y0, 0.53), rad * 0.15 + V(0, 0, -1), V(1, 0, 0), L, w, t=0.03,
+    p0 = surface(0.52, FRONT if ang == 0 else -FRONT, 0.035)  # (hung from the bottom's waistband)
+    blade_geo(harness, S_LEATHER, tuple(p0), rad * 0.15 + V(0, 0, -1), V(1, 0, 0), L, w, t=0.03,
               bones={'hips': 1.0}, bend=rad * 0.04, profile=(1.0, 1.0, 0.95, 0.75, 0.3))
-CX, CF, CBk = half_width(1.15, 0.03)
-collar = ring(CX * 0.72, -CF * 1.04, CBk * 1.04, 1.17)
-tube(harness, S_TRIM, collar, [0.03] * len(collar), CB, sides=5)
+# a teal choker round her neck, and a band round each upper arm
+choker = [(0.085 * math.cos(math.radians(a)), 0.08 * math.sin(math.radians(a)), 1.215) for a in range(0, 361, 30)]
+tube(harness, S_TRIM, choker, [0.02] * len(choker), {'chest': 0.5, 'head': 0.5}, sides=5)
 harness.build()
 
-# ---- Bracers on both forearms, teal-rimmed ----
+# ---- Bracers on both forearms, teal-rimmed, and a band round each upper arm ----
 br = Part(f'{P}_Bracer_L')
+ua = bh('upperarm.l').lerp(bt('upperarm.l'), 0.55)
+tube(br, S_TRIM, [tuple(ua + V(-0.015, 0, 0)), tuple(ua + V(0.015, 0, 0))], [0.072, 0.072], {'upperarm.l': 1.0}, sides=8)
 tube(br, S_LEATHER, [tuple(bh('lowerarm.l').lerp(bh('wrist.l'), t)) for t in (0.35, 0.7, 1.0)], [0.065, 0.07, 0.068], {'lowerarm.l': 1.0}, sides=8)
 for t in (0.35, 1.0):
     c = bh('lowerarm.l').lerp(bh('wrist.l'), t)

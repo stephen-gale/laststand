@@ -629,7 +629,9 @@ describe('a run', () => {
     for (let seed = 1; seed <= 60 && !found; seed++) {
       const s = newGame(seed, zoneSeed(seed, 'moonwood'), { level: 12, xp: 0 });
       for (const c of zone(s.worldSeed).camps.slice(0, 40)) {
-        const t = structuredClone(s); t.player.pos = { x: c.x, z: c.z + 30 };
+        const off = [30, -30, 26, -26, 34, -34].map(d => ({ x: c.x, z: c.z + d })).find(p => standable(zone(s.worldSeed), p)); // (30 m off, on open ground)
+        if (!off) continue;
+        const t = structuredClone(s); t.player.pos = off;
         const r = run(t, 2), rare = r.events.find(e => e.type === 'rare');
         if (rare && rare.type === 'rare') { const e = r.s.enemies.find(x => x.id === rare.id)!; expect(RARE.names).toContain(e.rare); expect(e.maxHp).toBeGreaterThan(ENEMIES[e.type].hp * 2); found++; break; }
       }
@@ -1115,10 +1117,10 @@ describe('zones', () => {
 
   it('each biome is a zone of its own, as big as the forest: dozens of camps of its own mobs, harder further from the flight point, all reachable from it', () => {
     const MOBS: Record<string, string[]> = {
-      cave: ['goblin', 'hobgoblin', 'goblincaster', 'rat', 'spider', 'bat', 'nightwing', 'spikeooze', 'mushnub', 'mushbrute', 'kobold', 'rockcaller', 'rockelemental'], swamp: ['wasp', 'snake', 'serpent', 'frog', 'ooze', 'tarooze', 'mirefin', 'murloc', 'tideseer', 'crocolisk'], desert: ['airelemental', 'scorpid', 'silithid', 'silithidreaver', 'silithidwasp', 'bandit', 'prickling', 'thornhulk', 'raptor', 'sandtroll', 'sandtrollhexer', 'vulture', 'roc'],
-      snow: ['snowling', 'raider', 'yeti', 'gnome', 'sparkwright', 'radguard', 'bear'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder'], haunted: ['worg', 'worgen', 'worgencaster', 'banshee', 'gravewarden', 'plaguebrewer', 'necromancer', 'deathstalker', 'ghost', 'wraith', 'witch', 'bat', 'zombie', 'ghoul', 'minion', 'archer', 'skelmage', 'brute'], plains: ['silvermane', 'owlbeast', 'thunderlizard', 'lion', 'lioness', 'harvestgolem', 'harvestwatcher', 'gryphon', 'boar', 'strider', 'bull', 'fox', 'stag', 'centaur', 'centaurcaster', 'centaurbrute', 'hyena'],
-      jungle: ['pterrordax', 'tiger', 'tribal', 'birb', 'armabee', 'monkroose', 'velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus', 'troll', 'trollaxe', 'trollhexer', 'panther'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul', 'ghost', 'wraith'],
-      cove: ['crab', 'corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster', 'waterelemental', 'turtle', 'makrura', 'makrurabrute'], canyons: ['chimaera', 'giant', 'chimaera', 'kodo', 'chimaera', 'basilisk', 'windserpent', 'skycoil', 'raptor', 'harpy', 'harpycaster', 'quilboar', 'earthcaller', 'tauren', 'taurencaster', 'canyonwolf'], moonwood: ['felhound', 'apparition', 'faerie', 'owl', 'dryad', 'dryadthorn', 'hippogryph', 'nightelf', 'nightelfdruid', 'spiderlurker', 'furbolg', 'furbolgshaman', 'satyr', 'satyrcaster', 'satyrrogue', 'succubus', 'moonkin', 'moonkincaster', 'stag', 'fox', 'wolf'] };
+      cave: ['goblin', 'hobgoblin', 'goblincaster', 'rat', 'spider', 'bat', 'nightwing', 'spikeooze', 'mushnub', 'mushbrute', 'kobold', 'rockcaller', 'rockelemental', 'trogg', 'troggcaster'], swamp: ['wasp', 'snake', 'serpent', 'frog', 'ooze', 'tarooze', 'mirefin', 'murloc', 'tideseer', 'crocolisk'], desert: ['airelemental', 'scorpid', 'silithid', 'silithidreaver', 'silithidwasp', 'bandit', 'prickling', 'thornhulk', 'raptor', 'sandtroll', 'sandtrollhexer', 'vulture', 'roc'],
+      snow: ['snowling', 'raider', 'yeti', 'gnome', 'sparkwright', 'radguard', 'bear'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder'], haunted: ['cryptfiend', 'mossflayer', 'mosscannibal', 'plaguehound', 'grub', 'grubdevourer', 'abomination', 'abomspewer', 'gargoyle', 'plaguebear', 'plagueboar', 'worg', 'worgen', 'worgencaster', 'banshee', 'gravewarden', 'plaguebrewer', 'necromancer', 'deathstalker', 'ghost', 'wraith', 'witch', 'bat', 'zombie', 'ghoul', 'minion', 'archer', 'skelmage', 'brute'], plains: ['silvermane', 'owlbeast', 'thunderlizard', 'lion', 'lioness', 'harvestgolem', 'harvestwatcher', 'gryphon', 'boar', 'strider', 'bull', 'fox', 'stag', 'centaur', 'centaurcaster', 'centaurbrute', 'hyena'],
+      jungle: ['pterrordax', 'tiger', 'tribal', 'birb', 'armabee', 'monkroose', 'velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus', 'troll', 'trollaxe', 'trollhexer', 'panther', 'gorilla', 'silverback', 'tarbeast'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul', 'ghost', 'wraith'],
+      cove: ['crab', 'corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster', 'waterelemental', 'turtle', 'makrura', 'makrurabrute'], canyons: ['chimaera', 'giant', 'chimaera', 'kodo', 'chimaera', 'basilisk', 'windserpent', 'skycoil', 'raptor', 'harpy', 'harpycaster', 'quilboar', 'earthcaller', 'tauren', 'taurencaster', 'canyonwolf'], moonwood: ['dreadlord', 'infernal', 'felhound', 'apparition', 'faerie', 'owl', 'dryad', 'dryadthorn', 'hippogryph', 'nightelf', 'nightelfdruid', 'spiderlurker', 'furbolg', 'furbolgshaman', 'satyr', 'satyrcaster', 'satyrrogue', 'imp', 'succubus', 'felguard', 'moonkin', 'moonkincaster', 'stag', 'fox', 'wolf', 'pactwarlock', 'pactenforcer', 'voidwalker'] };
     for (const seed of [7, 101]) {
       for (const k of ZONES.slice(1)) {
         const z = zone(zoneSeed(seed, k)), c = z.dungeons[0];
@@ -1127,16 +1129,16 @@ describe('zones', () => {
         expect(z.camps.length).toBeGreaterThanOrEqual(40);
         expect(new Set(z.camps.map(x => x.tier))).toEqual(new Set([0, 1, 2, 3]));
         expect(z.shrines).toHaveLength(4);
-        // Harder further off: the nearest camps the easiest.
-        const near = [...z.camps].sort((a, b) => Math.hypot(a.x - z.start.x, a.z - z.start.z) - Math.hypot(b.x - z.start.x, b.z - z.start.z)).slice(0, 3);
-        expect(near.every(x => x.tier <= 1)).toBe(true);
         // Everything inside is reachable from where you land.
         const key = (p: { x: number; z: number }) => `${Math.floor(p.x / 4)},${Math.floor(p.z / 4)}`;
-        const seen = new Set([key(c.start)]), todo = [key(c.start)];
-        while (todo.length) {
-          const [x, y] = todo.pop()!.split(',').map(Number);
-          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = `${x + dx},${y + dy}`; if (c.open.has(n) && !seen.has(n)) { seen.add(n); todo.push(n); } }
+        const seen = new Map([[key(c.start), 0]]), todo = [key(c.start)];
+        for (let i = 0; i < todo.length; i++) {
+          const [x, y] = todo[i].split(',').map(Number);
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = `${x + dx},${y + dy}`; if (c.open.has(n) && !seen.has(n)) { seen.set(n, seen.get(todo[i])! + 1); todo.push(n); } }
         }
+        // Harder further off: the nearest camps (on foot) the easiest.
+        const near = [...z.camps].sort((a, b) => (seen.get(key(a)) ?? 1e9) - (seen.get(key(b)) ?? 1e9)).slice(0, 3);
+        expect(near.every(x => x.tier <= 1)).toBe(true);
         for (const x of [...z.camps, ...z.shrines, z.lairs[k]!, z.flight.land]) expect(seen.has(key(x)), `${seed} ${k}`).toBe(true);
         if (k === 'peaks') { expect(c.lava.size).toBeGreaterThan(50); for (const l of c.lava) expect(c.open.has(l)).toBe(false); for (const x of z.camps) expect(c.lava.has(key(x))).toBe(false); }
         if (k === 'swamp') { expect(c.water.size).toBeGreaterThan(50); for (const w of c.water) expect(c.open.has(w)).toBe(true); }
@@ -1153,11 +1155,15 @@ describe('zones', () => {
           for (const b of c.built) expect(c.open.has(b)).toBe(false);
         }
         if (k === 'canyons') {
-          // Mesas and crags of red rock all over, canyons between them, a little thinner by the flight point in the south.
-          const inside = (c.box.cx1 - c.box.cx0 + 1) * (c.box.cz1 - c.box.cz0 + 1), mid = (c.box.cz0 + c.box.cz1) / 2;
-          let shutN = 0, shutS = 0;
-          for (let cx = c.box.cx0 + 3; cx <= c.box.cx1 - 3; cx++) for (let cz = c.box.cz0 + 3; cz <= c.box.cz1 - 3; cz++) if (!c.open.has(`${cx},${cz}`)) { if (cz < mid) shutN++; else shutS++; }
-          expect(c.open.size).toBeLessThan(inside * 0.8); expect(shutN).toBeGreaterThan(shutS);
+          // Laid out from its hand-built chunks (Steve, 2026-12-16): a maze of canyons between red rock, the landing on
+          // the south edge, the road through every chunk, chasms you can't walk into, and every landmark in.
+          const inside = (c.box.cx1 - c.box.cx0 + 1) * (c.box.cz1 - c.box.cz0 + 1);
+          expect(c.open.size).toBeLessThan(inside * 0.8);
+          expect(c.chunks!.placed).toHaveLength(20);
+          expect(c.chunks!.placed.find(p => p.id === 'settle')!.j).toBe(3);
+          expect(c.road!.size).toBeGreaterThan(200); for (const r of c.road!) expect(seen.has(r)).toBe(true);
+          for (const l of c.chasm!) { expect(c.open.has(l)).toBe(false); expect(c.lava.has(l)).toBe(true); }
+          expect(new Set(z.marks!.map(m => m.kind))).toEqual(new Set(['roost', 'greattotem', 'brambleden', 'wolfden', 'raptornest', 'kodograve']));
           expect(z.camps.some(x => x.enemies.includes('harpy'))).toBe(true);
         }
         expect(z.camps.flatMap(x => x.enemies).every(e => MOBS[k].includes(e)), k).toBe(true);
@@ -1670,15 +1676,15 @@ describe('the Priest', () => {
     expect(r.events.some(e => e.type === 'ability' && e.id === 'psychicscream')).toBe(true);
     expect(r.s.enemies.filter(e => e.slow > 0).length).toBe(2);
   });
-  it('Power Word: Shield (from 10): a tenth of her health, full when nothing fights her, taking blows before her health', () => {
-    const s = priest(10, ['brute', 0, -1.5]); s.enemies[0].hp = 99999; s.enemies[0].state = 'idle';
+  it('Power Word: Shield (from 4): a tenth of her health, full when nothing fights her, taking blows before her health', () => {
+    const s = priest(4, ['brute', 0, -1.5]); s.enemies[0].hp = 99999; s.enemies[0].state = 'idle';
     const a = run(s, 2);
     expect(a.s.player.shield).toBe(Math.round(a.s.player.maxHp * ABILITIES.pwshield.share));
     expect(a.events.some(e => e.type === 'shieldUp')).toBe(true);
     a.s.enemies[0].state = 'chase'; a.s.enemies[0].cd = 0; a.s.fx = { ...a.s.fx, dodge: -1 };
     const b = run(a.s, secs(4)); // (it fights her)
     expect(b.events.some(e => e.type === 'shieldHit')).toBe(true);
-    expect(run(priest(9), 2).s.player.shield ?? 0).toBe(0);
+    expect(run(priest(3), 2).s.player.shield ?? 0).toBe(0);
   });
   it('cloth, wands and staves; her own tree the Hunter\'s slot for slot', () => {
     const cloth = { id: 1, kind: 'head', name: 'h', level: 1, material: 'cloth', suffixes: [], stats: {} } as Item;
@@ -1694,25 +1700,29 @@ describe('the Warlock', () => {
     s.kit = kitOf({ ranged: { id: 9, kind: 'ranged', name: 'wand', level, weapon: 'wand', damage: ratingFor(level), suffixes: [], stats: {} } }, 'warlock');
     setStyle(s, 'shield'); s.fx = { ...s.fx, expertise: 1 }; return s;
   };
-  it('his Imp from 10 (none before): it keeps its distance and throws firebolts, and never draws enemies off him', () => {
-    expect(run(warlock(9), 2).s.pet).toBeNull();
-    const s = warlock(10, ['brute', 0, -6]); s.enemies[0].hp = s.enemies[0].maxHp = 99999; s.enemies[0].cd = 0;
+  it('his Voidwalker from 4 (none before), by itself: it tanks, drawing his foes off him', () => {
+    expect(run(warlock(3), 2).s.pet).toBeNull();
+    const s = warlock(4, ['brute', 0, -6]); s.enemies[0].hp = s.enemies[0].maxHp = 99999; s.enemies[0].cd = 0;
     s.player.auto = true; s.player.target = 1;
     const r = run(s, secs(8));
-    expect(r.s.pet?.family).toBe('imp');
-    expect(r.events.some(e => e.type === 'shot' && e.mine && e.kind === 'fireball')).toBe(true);
+    expect(r.s.pet?.family).toBe('voidwalker');
     expect(r.events.some(e => e.type === 'hit' && e.kind === 'pet' && e.id === 1)).toBe(true);
-    expect(r.s.enemies[0].onPet).toBeFalsy();
     expect(r.events.some(e => e.type === 'shot' && e.mine && e.kind === 'spell')).toBe(true); // (and his own Shoot)
   });
-  it('the Voidwalker: bound at his Shadowed Hall in the city (no Hunter can), it tanks', () => {
+  it('the Imp: bound at his Shadowed Hall in the city (no Hunter can), it keeps its distance and throws firebolts, never drawing enemies off him', () => {
     const s = warlock(10); s.enemies = [];
-    expect(run(s, 1, { tame: 'voidwalker' }).s.petFamily).toBeNull(); // (out in the forest)
+    expect(run(s, 1, { tame: 'imp' }).s.petFamily).toBeNull(); // (out in the forest)
     const t = newGame(7, zoneSeed(7, 'town'), { level: 10, xp: 0, cls: 'warlock' });
-    const r = run(t, 2, { tame: 'voidwalker' });
-    expect(r.s.petFamily).toBe('voidwalker'); expect(r.s.pet?.family).toBe('voidwalker');
+    const b = run(t, 2, { tame: 'imp' });
+    expect(b.s.petFamily).toBe('imp'); expect(b.s.pet?.family).toBe('imp');
+    const f = warlock(10, ['brute', 0, -6]); f.petFamily = 'imp'; f.enemies[0].hp = f.enemies[0].maxHp = 99999; f.enemies[0].cd = 0;
+    f.player.auto = true; f.player.target = 1;
+    const r = run(f, secs(8));
+    expect(r.s.pet?.family).toBe('imp');
+    expect(r.events.some(e => e.type === 'shot' && e.mine && e.kind === 'fireball')).toBe(true);
+    expect(r.s.enemies[0].onPet).toBeFalsy();
     expect(run(newGame(7, zoneSeed(7, 'town'), { level: 10, xp: 0, cls: 'archer' }), 1, { tame: 'imp' }).s.petFamily).toBeNull();
-    expect(run(r.s, 1, { tame: 'wolf' }).s.petFamily).toBe('voidwalker');
+    expect(run(b.s, 1, { tame: 'wolf' }).s.petFamily).toBe('imp');
   });
   it('his spells as the Hunter\'s moves, under their own names', () => {
     const s = warlock(2, ['brute', 0, -10]); s.enemies[0].hp = 99999; s.player.rage = 100;

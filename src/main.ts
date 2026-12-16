@@ -789,7 +789,7 @@ async function start() {
     const demons = profile.cls === 'warlock', lvl = demons ? ABILITIES.demon.level : ABILITIES.pet.level;
     const kills = getStats().kills, ready = profile.level >= lvl;
     const slain = (f: PetFamily) => demons || PET_FAMILIES[f].from.some(t => (kills[t] ?? 0) > 0);
-    const mineOf = (f: PetFamily) => profile.pet === f || (demons && f === 'imp' && !(profile.pet && PET_FAMILIES[profile.pet]?.demon)); // (the Warlock's Imp till he summons another)
+    const mineOf = (f: PetFamily) => profile.pet === f || (demons && f === 'voidwalker' && !(profile.pet && PET_FAMILIES[profile.pet]?.demon)); // (the Warlock's Voidwalker till he summons another)
     show(`<h1>${demons ? 'Summon Demon' : 'Stable Master'}</h1>
       <small class="hint">${demons ? (ready ? 'Bind a demon to fight at your side' : `Demons answer you from level ${lvl}`) : ready ? 'Tame a beast you have slain one of: it fights at your side' : `Tame a beast from level ${lvl}`}</small>
       <div class="stable">${(demons ? DEMON_IDS : PET_IDS).map(f => { const d = PET_FAMILIES[f], ok = ready && slain(f), mine = mineOf(f);

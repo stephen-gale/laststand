@@ -54,4 +54,17 @@ export const VOICE: Record<string, [VoiceFamily, number]> = Object.fromEntries([
   ...F('tree', 'treant treantcaster thornhulk sporeking mushbrute'),
   ...F('saw', 'shredder'),
   ...F('mech', 'harvestgolem harvestwatcher'),
+  // Later mobs (2026-12-16).
+  ...F('orc', 'felguard pactenforcer trogg troggcaster mosscannibal mossflayer', 0.85),
+  ...F('orc', 'abomination abomspewer', 0.7),
+  ...F('man', 'pactwarlock'),
+  ...F('undead', 'dreadlord', 0.8),
+  ...F('small', 'imp', 1.1),
+  ...F('ghost', 'voidwalker', 0.7),
+  ...F('rock', 'infernal gargoyle', 0.8),
+  ...F('bug', 'cryptfiend grub grubdevourer', 0.8),
+  ...F('bear', 'gorilla silverback plaguebear', 0.95),
+  ...F('boar', 'plagueboar', 0.9),
+  ...F('dog', 'plaguehound', 0.8),
+  ...F('ooze', 'tarbeast', 0.7),
 ]);

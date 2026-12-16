@@ -419,7 +419,7 @@ export function coverIn(seed: number, z: Zone, cx: number, cz: number): Placed[]
   if (z.siteClear?.has(k) || z.siteCells.has(k)) return out;
   const dg = dungeonAt(z, mid), kind = dg ? (dg.farm?.cells.has(k) && COVER[`${dg.kind}_farm`] ? `${dg.kind}_farm` : dg.alt?.has(k) && COVER[`${dg.kind}_alt`] ? `${dg.kind}_alt` : dg.kind) : 'forest', C = COVER[kind];
   if (!C) return out;
-  if (dg && (!dg.open.has(k) || dg.lava.has(k) || dg.built.has(k))) return out;
+  if (dg && (!dg.open.has(k) || dg.lava.has(k) || dg.built.has(k) || dg.road?.has(k) || dg.bridges?.some(b => b.cells.includes(k)))) return out; // (nor on a chunked zone's roads and bridges)
   let n = 0;
   const r = () => hash(seed, cx, cz, n++);
   if (dg?.water.has(k)) {

@@ -87,7 +87,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   treasure: { r: 7, back: 5.5, mobs: ['drowned', 'corsair'] },
   barn: { r: 9, back: 7, mobs: ['zombie'] },
   wraithstones: { r: 7.5, back: 6, mobs: ['wraith', 'ghost'] },
-  felcircle: { r: 8, back: 6, mobs: ['succubus', 'satyr', 'satyrcaster', 'satyrrogue', 'felhound'] },
+  felcircle: { r: 8, back: 6, mobs: ['dreadlord', 'infernal', 'voidwalker', 'felguard', 'succubus', 'satyr', 'satyrcaster', 'satyrrogue', 'felhound', 'pactwarlock', 'pactenforcer', 'imp'] },
   sentineltower: { r: 7, back: 5.5, mobs: ['nightelf', 'nightelfdruid'] },
   caravan: { r: 8, back: 6, mobs: ['centaur', 'centaurcaster', 'centaurbrute'] },
   barrow: { r: 9.5, back: 7, mobs: ['centaurcaster', 'centaur', 'centaurbrute'] },
@@ -98,7 +98,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   icespire: { r: 7, back: 5.5, mobs: ['snowling'] },
   gnomedrill: { r: 7, back: 5.5, mobs: ['gnome', 'radguard', 'sparkwright'] },
   idolhead: { r: 7, back: 5.5, mobs: ['troll', 'trollaxe', 'trollhexer'] },
-  tarpit: { r: 7, back: 5.5, mobs: ['trex', 'stegosaurus', 'apatosaurus', 'velociraptor'] },
+  tarpit: { r: 7, back: 5.5, mobs: ['tarbeast', 'trex', 'stegosaurus', 'apatosaurus', 'velociraptor'] },
   oasis: { r: 7.5, back: 6, mobs: ['prickling', 'thornhulk'] },
   ruins: { r: 9, back: 6.5, mobs: ['sandtroll', 'sandtrollhexer'] },
   raptornest: { r: 7.5, back: 6, mobs: ['raptor'] },
@@ -225,6 +225,27 @@ export function placeMarks(seed: number, kind: DungeonKind, cave: Cave, camps: C
     }
   }
   return marks;
+}
+
+/** The mobs whose camps a landmark would rather stand behind. */
+export const markMobs = (k: MarkKind): EnemyType[] => MARK[k].mobs;
+/** How much ground a landmark keeps clear round it (m). */
+export const markRadius = (k: MarkKind): number => MARK[k].r;
+
+/** A hand-built chunk's landmarks (chunks.ts), each where its chunk put it, facing its camp: their pieces and their
+ *  cleared ground, as `placeMarks` lays them. */
+export function placeMarksAt(seed: number, anchors: { kind: MarkKind; x: number; z: number; rot: number }[], cells: Map<string, Prop[]>, clear: Set<string>): Mark[] {
+  let s = (seed ^ 0x2c1b3c6d) >>> 0;
+  const r = () => { let v: number; [v, s] = rand(s); return v; };
+  const key = (cx: number, cz: number) => `${cx},${cz}`;
+  return anchors.map(a => {
+    const M = MARK[a.kind], m: Mark = { kind: a.kind, x: a.x, z: a.z, r: M.r, rot: a.rot };
+    for (const p of markProps(m, r)) { const k = key(Math.floor(p.x / CELL), Math.floor(p.z / CELL)); cells.set(k, [...(cells.get(k) ?? []), p]); }
+    for (let cx = Math.floor((a.x - M.r) / CELL); cx <= Math.floor((a.x + M.r) / CELL); cx++) for (let cz = Math.floor((a.z - M.r) / CELL); cz <= Math.floor((a.z + M.r) / CELL); cz++) {
+      if (Math.hypot((cx + 0.5) * CELL - a.x, (cz + 0.5) * CELL - a.z) < M.r) clear.add(key(cx, cz));
+    }
+    return m;
+  });
 }
 
 const pick = <T,>(r: number, list: T[]) => list[Math.min(list.length - 1, Math.floor(r * list.length))];
