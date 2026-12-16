@@ -24,6 +24,15 @@ button { font-family: var(--body); }
 #quests .q b { font: 600 12px var(--title); letter-spacing: .04em; color: #f2d48a; text-shadow: 0 1px 2px #000, 0 0 6px #000; }
 #quests .q span { font: 600 13px var(--body); color: var(--text); text-shadow: 0 1px 2px #000, 0 0 6px #000; }
 #quests .q.done span { color: #6cff5a; }
+/* A count ticking up: swells big and bright (turning to the new number at its biggest), then settles back. */
+#quests .q .n { display: inline-block; font-style: normal; transform-origin: 50% 60%; }
+#quests .q .n.tick { animation: qtick 1s ease-out; }
+@keyframes qtick {
+  0% { transform: scale(1); }
+  18% { transform: scale(2.2); color: #ffe45c; text-shadow: 0 0 4px #ffd100, 0 0 10px #ffb000, 0 0 18px #ff9a00, 0 1px 2px #000; }
+  55% { transform: scale(2); color: #ffe45c; text-shadow: 0 0 4px #ffd100, 0 0 10px #ffb000, 0 0 18px #ff9a00, 0 1px 2px #000; }
+  100% { transform: scale(1); }
+}
 body.menu #quests { display: none; }
 /* The Hearthstone: a round button on the right, in reach of the thumb; glowing while it's cast. */
 #hearth { position: fixed; left: 14px; bottom: calc(env(safe-area-inset-bottom) + 22px); width: 54px; height: 54px; padding: 4px; border-radius: 50%; z-index: 3;
@@ -70,14 +79,16 @@ body.menu #castbar { display: none; }
 #questcard .reward { margin: 0 0 16px; font-size: 14px; color: #c9b48a; }
 #questcard .reward b { color: #f2ead8; }
 #questcard .where { margin: -4px 0 10px; font-size: 14px; color: #c9b48a; }
-/* A quest's rewards: a choice of items (WoW's), tap one to see it (handing in, to pick it). */
+/* A quest's rewards: a choice of items (WoW's) under "Possible rewards:" ("Choose your reward:" handing in), none
+   picked; tap one to see it (handing in, to pick it). */
 #questcard .reward { margin-bottom: 8px; }
 #questcard .rewards { display: flex; gap: 10px; justify-content: center; margin: 0 0 10px; }
 #questcard .rw { position: relative; display: grid; place-items: center; width: 56px; height: 56px; min-height: 0; padding: 0; border-radius: 4px; background: #0d0b0c; border: 1px solid #6b5434; }
 #questcard .rw.sel { border-color: #ffd200; box-shadow: 0 0 0 1px #ffd200, 0 0 10px #ffd20088; }
 #questcard .rw i { position: absolute; right: -4px; bottom: -4px; font-style: normal; font-size: 10px; line-height: 1; padding: 2px 3px; border-radius: 2px; background: #0b0a0c; border: 1px solid currentColor; }
 #questcard .rw i.up { color: #3ee03a; } #questcard .rw i.down, #questcard .rw i.no { color: #e04a3a; }
-#questcard .rwinfo { min-height: 64px; margin: 0 0 12px; }
+#questcard .rwinfo { min-height: 64px; margin: 0 0 12px; } #questcard .rwinfo:empty { min-height: 0; margin: 0 0 6px; }
+#questcard .rwlabel { margin: 0 0 8px; font-size: 14px; color: #c9b48a; }
 #questcard .rwinfo .itemcard { width: auto; box-sizing: border-box; padding: 8px 10px; gap: 8px; } #questcard .rwinfo .itemcard b { font-size: 14px; }
 #questcard .rwinfo .hint { margin: 18px 0 0; font-size: 14px; color: #c9b48a; }
 #questcard .ok:disabled { opacity: .45; }
@@ -139,7 +150,7 @@ body.menu #face { display: none; }
 .rage i { display: block; height: 100%; width: 0; background: linear-gradient(#c8321e, #6a1008); transition: width .15s; }
 .rage.focus i { background: linear-gradient(#f0c040, #8a6010); } /* (the Archer's Focus: amber) */
 .rage.mana i { background: linear-gradient(#5aa8ff, #10388a); } /* (the Mage's Mana: blue, as WoW's) */
-.rage.energy i { background: linear-gradient(#ffe85a, #b08a10); } /* (the Rogue's Energy: yellow, as WoW's) */
+.rage.energy i { background: linear-gradient(#fff66a, #d6c400); } /* (the Rogue's Energy: yellow, as WoW's) */
 .xp { height: 3px; border-radius: 1px; background: #0d0b0c; overflow: hidden; }
 .xp i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .3s; }
 /* Pause (and Stats on the home screen): a dark square with a bronze edge, top right. */

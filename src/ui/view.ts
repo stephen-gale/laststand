@@ -1294,7 +1294,7 @@ export class View {
         case 'hearth': sfx.hearth(e.on); this.hearthGlow = e.on ? 0.001 : 0; break;
         case 'hearthed': sfx.hearthed(); buzz([20, 40, 20]); this.hearthGlow = 0; this.fx.ding(at(e.to.x, e.to.z, 0), 0x7fb8ff); this.fx.ring(at(e.to.x, e.to.z, 0.05), 2.2, 0x7fb8ff, 0.7, 0.3); break;
         case 'questItem': {
-          // One of the quest's items: its name floats up gold from the kill, with a soft chime.
+          // One of the quest's items (or a slay quest's kill, "Bat slain"): its name floats up gold from the kill, with a soft chime.
           const q = QUESTS.find(x => x.id === e.id)!;
           this.fx.text(at(e.pos.x, e.pos.z, 0.6), `${q.item} ${e.have}/${e.need}`, 'quest');
           sfx.questItem(e.have >= e.need);

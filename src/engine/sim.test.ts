@@ -560,10 +560,10 @@ describe('a run', () => {
     let h = talkTo(r.s, 0);
     const done = h.events.find(e => e.type === 'questDone');
     expect(done && done.type === 'questDone' && done.xp).toBe(Math.round(q.xp * mobScale(questLevel(1)).xp * xpFor(questLevel(1), 1, true))); // (its level's XP, by how it compares with yours)
-    expect(h.events.filter(e => e.type === 'drop')).toHaveLength(LOOT.quest);
+    expect(h.events.filter(e => e.type === 'pickup')).toHaveLength(LOOT.quest);
     expect(h.s.quests).toBe(1);
-    const drop = h.events.find(e => e.type === 'drop');
-    expect(drop && drop.type === 'drop' && drop.item.id).toBe(r.s.givers[0].rewards![0].id); // (the reward picked: the first, by default)
+    const drop = h.events.find(e => e.type === 'pickup');
+    expect(drop && drop.type === 'pickup' && drop.item.id).toBe(r.s.givers[0].rewards![0].id); // (the reward picked: the first, by default)
     // A follow-up from them straight away: a fresh quest of the zone, with rewards of its own.
     expect(h.s.givers[0].status).toBe('offer'); expect(h.s.givers[0].step).toBe(2); expect(h.s.questZone).toBe('forest');
     expect(h.s.givers[0].quest).not.toBe('ears'); expect(h.s.givers.map(g => g.quest)).toHaveLength(new Set(h.s.givers.map(g => g.quest)).size);
@@ -576,8 +576,8 @@ describe('a run', () => {
     h.s.givers[1].status = 'done'; h.s.givers[1].step = CHAIN.steps; h = talkTo(h.s, 1);
     expect(h.events.some(e => e.type === 'questsMoved')).toBe(false);
     h.s.givers[2].status = 'done'; h.s.givers[2].step = CHAIN.steps; const third = h.s.givers[2].rewards![2]; h = talkTo(h.s, 2, 2);
-    const picked = h.events.find(e => e.type === 'drop');
-    expect(picked && picked.type === 'drop' && picked.item).toEqual(third); // (the one picked)
+    const picked = h.events.find(e => e.type === 'pickup');
+    expect(picked && picked.type === 'pickup' && picked.item).toEqual(third); // (the one picked)
     const moved = h.events.find(e => e.type === 'questsMoved');
     expect(moved && moved.type === 'questsMoved' && moved.to).toBe(h.s.questZone); expect(h.s.questZone).not.toBe('forest');
     expect(h.s.crumb).toBe(h.s.questZone); // (a breadcrumb: paid on reaching it)
@@ -977,10 +977,10 @@ describe('gear', () => {
     for (let seed = 1; seed <= 300; seed++) {
       const s = structuredClone(base); s.seed = seed; s.givers[0] = { quest: 'ears', have: 6, status: 'done', where: 'forest' };
       const r = talkTo(s, 0);
-      const drops = r.events.filter(e => e.type === 'drop');
+      const drops = r.events.filter(e => e.type === 'pickup');
       if (!drops.length) continue;
       n++; expect(drops).toHaveLength(LOOT.quest);
-      if (drops.some(e => e.type === 'drop' && e.item.rarity === 'blue')) blues++;
+      if (drops.some(e => e.type === 'pickup' && e.item.rarity === 'blue')) blues++;
     }
     expect(n).toBeGreaterThan(250);
     expect(blues / n).toBeGreaterThan(0.05); expect(blues / n).toBeLessThan(0.16);
@@ -1471,16 +1471,26 @@ describe('the ways into the areas', () => {
 });
 
 describe('quest rewards', () => {
-  it('fly out from the giver as the quest is handed in, landing out of reach, and come to you by themselves a moment later', () => {
+  it('go straight into your bag as the quest is handed in', () => {
     const s = newGame(1); s.givers[0] = { quest: 'ears', have: 6, status: 'done', where: 'forest' };
-    const giver = { ...giverAt(there(s), 0) }, r = talkTo(s, 0);
-    const drop = r.events.find(e => e.type === 'drop');
-    expect(drop && drop.type === 'drop' && Math.hypot(drop.from.x - giver.x, drop.from.z - giver.z)).toBeLessThan(0.1);
-    expect(drop && drop.type === 'drop' && Math.hypot(drop.pos.x - r.s.player.pos.x, drop.pos.z - r.s.player.pos.z)).toBeGreaterThan(LOOT.reach);
-    // Never left behind: it's yours within a moment, wherever you are.
-    const got = run(r.s, secs(LOOT.rewardAfter + 0.2));
-    expect([...r.events, ...got.events].some(e => e.type === 'pickup')).toBe(true);
-    expect(got.s.loot).toHaveLength(0);
+    const r = talkTo(s, 0);
+    expect(r.events.some(e => e.type === 'drop')).toBe(false);
+    expect(r.events.filter(e => e.type === 'pickup')).toHaveLength(LOOT.quest);
+    expect(r.s.loot).toHaveLength(0);
+  });
+  it('with the bag full, land at your feet and stay there till there\'s room', () => {
+    const s = newGame(1); s.givers[0] = { quest: 'ears', have: 6, status: 'done', where: 'forest' };
+    there(s); s.player.pos = { ...giverAt(s, 0) }; s.enemies = [];
+    const r = run(s, 1, { talk: 0, bagFull: true });
+    expect(r.events.some(e => e.type === 'pickup')).toBe(false);
+    expect(r.s.loot).toHaveLength(LOOT.quest);
+    const wait = run(r.s, secs(3), { bagFull: true });
+    expect(wait.events.some(e => e.type === 'pickup')).toBe(false);
+    expect([...r.events, ...wait.events].filter(e => e.type === 'bagFull')).toHaveLength(1); // (told once)
+    expect(wait.s.loot).toHaveLength(LOOT.quest);
+    const room = run(wait.s, 1);
+    expect(room.events.some(e => e.type === 'pickup')).toBe(true);
+    expect(room.s.loot).toHaveLength(0);
   });
 });
 
