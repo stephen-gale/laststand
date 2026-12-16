@@ -98,7 +98,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   icespire: { r: 7, back: 5.5, mobs: ['snowling'] },
   gnomedrill: { r: 7, back: 5.5, mobs: ['gnome', 'radguard', 'sparkwright'] },
   idolhead: { r: 7, back: 5.5, mobs: ['troll', 'trollaxe', 'trollhexer'] },
-  tarpit: { r: 7, back: 5.5, mobs: ['trex', 'stegosaurus', 'apatosaurus', 'velociraptor'] },
+  tarpit: { r: 7, back: 5.5, mobs: ['tarbeast', 'trex', 'stegosaurus', 'apatosaurus', 'velociraptor'] },
   oasis: { r: 7.5, back: 6, mobs: ['prickling', 'thornhulk'] },
   ruins: { r: 9, back: 6.5, mobs: ['sandtroll', 'sandtrollhexer'] },
   raptornest: { r: 7.5, back: 6, mobs: ['raptor'] },

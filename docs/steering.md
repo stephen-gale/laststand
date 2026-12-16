@@ -1109,6 +1109,22 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
   quest of his own yet. Atlases for the amber and fel-green colour variants on the models branch (mobs/felguard/),
   not wired.
 
+## Tar beasts (2026-12-15)
+- **Blackpitch Lurker** (type `tarbeast`, `scripts/blender/tarbeast.py` on `elemkit.py`): KayKit Barbarian rig, arms
+  stretched (ARM_K 1.6) and the spine/chest bent forward, head back, applied as the rest pose before any mesh (giant.py's
+  way). Body metaballs (torso + arms one mass, each leg its own stump); cords are tubes swept round the limbs on the
+  surface (`wrap`); the mane a metaball mantle cast onto the shoulders and lifted into a dome over crown and hump, drooping
+  lobes at its edge, with thick hanging locks (a ring round the hem, more down the chest beside the face); the face a
+  small oval displaced sheet (brow, sockets, a long drooping nose) with a beard of moss tendrils; pale flowers + leaf
+  stars on the crown; three hooked claws and a thumb a hand; tar drips at the elbows and belly.
+- About 19,000 triangles (over the elite budget; strands and sprouts are where to trim), one 1024 atlas, `tarbeast`
+  (roughness 0.5, wet tar) + `tarbeast_glow` (eyes, petals). HEIGHT 3.0. Clips: Idle, Running_A, 2H_Melee_Attack_Chop,
+  Hit_A, Death_A (the Barbarian's).
+- Coats: `tar` (the game's) and `bog` (tarbeast_bog_texture.png, brown-green mud and yellow-green moss, on the models
+  branch, unwired: the Bog beast row could be a TINT of this model). Camps: jungle, one then ones and twos; the Tar Pits
+  landmark draws their camp. Parked there until an Un'Goro zone ships.
+- Brief and census: `mobs/tarbeast/reference-brief.md` on models. Extra: Tar beast (lord), the elite.
+
 ## Gargoyles (2026-12-15)
 - `gargoyle` (Blightwing Gargoyle), the haunted woods, roosts of two to four in every tier, hostile; bound for the
   planned Plaguelands zone when it ships. Quests `gargoyletalons` (Gargoyle Talons) and `chiefGargoyles` (Ground the
