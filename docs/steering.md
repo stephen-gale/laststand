@@ -943,8 +943,8 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   ear-to-ear grin of little teeth, pointed chin), ringed horns swept back, broad ears, claws, a fur kilt, shoulder
   tufts, a barbed tail, glowing eyes and fire (`imp_glow`): flame tongues round the legs from the knee down and a
   flame in the left hand. The arm bracers' faces are moved onto the skin swatch (bare arms). Hunch baked as the goblin.
-- About 8k tris, one 1024 px atlas plus the glow. Palettes `imp-variant-a` (fel green) and `-b` (slate blue) on the
-  models branch, unwired. 1.2 m. Also the Warlock's Imp pet's model (PET_FAMILIES.imp). Brief and census:
+- About 8k tris, one 1024 px atlas plus the glow. Palettes `imp-variant-a` (fel green) and `-b` (brick red) on the
+  models branch, unwired (variant-b is now the old brick red). 0.9 m, pale grey with yellow fire (Steve 2026-12-16: smaller, the classic grey and yellow; was 1.2 m and red). Also the Warlock's Imp pet's model (PET_FAMILIES.imp). Brief and census:
   `mobs/imp/reference-brief.md` on the models branch. Extras: fel imp (winged, TBC-style), imp lord.
 
 ## Starfallen Apparition (Moonwood's Highborne ghost of light, 2026-12-15)

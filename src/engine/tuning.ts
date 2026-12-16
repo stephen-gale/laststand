@@ -533,7 +533,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   earthcaller: { hp: 110, radius: 0.5, speed: 2.9, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 14, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'rock', speed: 9, range: 9 } },
   // The kobolds' earth-caster (scripts/blender/kobold_geomancer.py, on the kobold): keeps back and hurls glowing rocks.
   // The goblins' caster: keeps his distance and hurls fireballs.
-  // The Cackling Imp (scripts/blender/imp.py, KayKit Barbarian rig): a small red demon with long ridged horns, broad
+  // The Cackling Imp (scripts/blender/imp.py, KayKit Barbarian rig): a small pale-grey demon with long ridged horns, broad
   // ears and a grin of little teeth, legs wreathed in fire; as Classic's imps, it keeps its distance and throws firebolts.
   imp: { hp: 80, radius: 0.35, speed: 3.6, windup: 0.85, active: 0.05, recover: 0.55, cooldown: 1.8, reach: 1.1, damage: 11, arc: 1, poise: false, knockScale: 1.4, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 10, range: 9 } },
   goblincaster: { hp: 90, radius: 0.4, speed: 3.2, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 13, arc: 1, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 8.5, range: 9 } },
