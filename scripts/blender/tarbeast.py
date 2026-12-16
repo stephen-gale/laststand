@@ -28,6 +28,11 @@ from elemkit import V, Part, BODY, EYE, rgb, mix, ss, fbm
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 KK, OUT = args[0], args[1]
+# FORM=flayer builds the bog beast proper instead (bogbeast.glb: the moss flayer, Steve's "Warpwood moss flayers"): the
+# same body with great shards of crimson bark plating the arms and legs, in the 'moss' coat.
+FLAYER = os.environ.get('FORM') == 'flayer'
+NAME = 'bogbeast' if FLAYER else 'tarbeast'
+BARK = 15
 
 FACE, MOSS, STRAND, CLAW, CORD, PETAL, LEAF, DRIP, BEARD, CORE = 2, 13, 14, 9, 3, 6, 7, 8, 10, 11
 
@@ -176,6 +181,63 @@ for k, z0 in enumerate((HP.z + 0.12,)):
         if loc: pts.append(loc + n * 0.03)
     if len(pts) > 8: sweep(cords, pts + pts[:1], 0.035, CORD, ['hips', 'spine'], taper=False)
 cords = cords.build()
+
+
+# ---- The moss flayer's bark: thick curved shards plating the limbs, each a strip of shell round part of the limb that
+# narrows to a point and flares out at its end (Classic's bog beasts' angular red bark armour) ----------------------
+def shard(part, a, b, r, centre, half, th, bones_, flare=0.08, nt=5, na=6, twist=0.0):
+    ax = (b - a); L = ax.length; ax = ax.normalized()
+    u, w = K.frame(ax)
+    verts, faces, gs, bl = [], [], [], []
+    for i in range(nt + 1):
+        t = i / nt
+        hw = half * (1 - 0.85 * t ** 1.6)                                   # (narrowing to the point)
+        rr = r + flare * t * t                                              # (the end lifts away from the limb)
+        c = a + ax * L * t
+        for side in (0, 1):
+            for k in range(na + 1):
+                ang = centre + twist * t + hw * (2 * k / na - 1)
+                d = u * math.cos(ang) + w * math.sin(ang)
+                verts.append(c + d * (rr + (th if side == 0 else 0.0) * (1 - 0.5 * t)))
+                gs.append(0.9 if side == 0 else 0.2)
+                bl.append(min(bones_, key=lambda nm: K.dist_seg(c, bh(nm), bt(nm))))
+    row = 2 * (na + 1)
+    idx = lambda i, side, k: i * row + side * (na + 1) + k
+    for i in range(nt):
+        for k in range(na):
+            faces.append((idx(i, 0, k), idx(i, 0, k + 1), idx(i + 1, 0, k + 1), idx(i + 1, 0, k)))   # outer
+            faces.append((idx(i, 1, k), idx(i + 1, 1, k), idx(i + 1, 1, k + 1), idx(i, 1, k + 1)))   # inner
+        for k in (0, na):                                                                          # the edges
+            faces.append((idx(i, 0, k), idx(i + 1, 0, k), idx(i + 1, 1, k), idx(i, 1, k)))
+    for k in range(na):                                                                            # the root's lip
+        faces.append((idx(0, 0, k), idx(0, 1, k), idx(0, 1, k + 1), idx(0, 0, k + 1)))
+        faces.append((idx(nt, 0, k), idx(nt, 0, k + 1), idx(nt, 1, k + 1), idx(nt, 1, k)))
+    part.add(verts, faces, BARK, gs, bl)
+
+
+parts_bark = []
+if FLAYER:
+    bark = Part('bogbeast_bark')
+    for s in (1, -1):
+        side = 'l' if s > 0 else 'r'
+        la, le = bh(f'lowerarm.{side}'), bt(f'lowerarm.{side}')
+        ua, ue = bh(f'upperarm.{side}'), bt(f'upperarm.{side}')
+        ula, ule = bh(f'upperleg.{side}'), bt(f'upperleg.{side}')
+        lla, lle = bh(f'lowerleg.{side}'), bt(f'lowerleg.{side}')
+        FA = [f'lowerarm.{side}', f'hand.{side}']; UA = [f'upperarm.{side}', f'lowerarm.{side}']
+        # the forearm: a big shard on the top and one down the outer side, pointing out over the hand; a third
+        # underneath pointing back at the elbow
+        shard(bark, la.lerp(le, 0.1), le.lerp(la, -0.12), 0.25, math.pi / 2, 0.9, 0.05, FA, flare=0.1)
+        shard(bark, la.lerp(le, 0.2), le.lerp(la, -0.02), 0.26, math.pi / 2 - 1.5 * s, 0.6, 0.05, FA, flare=0.12, twist=0.3 * s)
+        shard(bark, le.lerp(la, 0.15), la.lerp(le, -0.05), 0.24, -math.pi / 2, 0.7, 0.045, FA, flare=0.1)
+        # the upper arm: one plate over the top, pointing at the shoulder
+        shard(bark, ue.lerp(ua, 0.05), ua.lerp(ue, 0.25), 0.19, math.pi / 2, 0.8, 0.045, UA, flare=0.08)
+        # the thigh and shin: plates down the front and outer side
+        shard(bark, ula.lerp(ule, 0.05), ule.lerp(ula, -0.1), 0.23, -math.pi / 2 + 0.9 * s, 0.85, 0.045,
+              ['hips', f'upperleg.{side}', f'lowerleg.{side}'], flare=0.07)
+        shard(bark, V((lle.x, lle.y, 0.12)), lla.lerp(lle, -0.1), 0.23, -math.pi / 2 - 0.4 * s, 0.95, 0.05,
+              [f'lowerleg.{side}', f'foot.{side}'], flare=0.08)
+    parts_bark = [bark.build(smooth=False)]
 
 # ---- The face: small and sunken under the mane, a heavy brow, deep sockets, a long drooping nose ----------------------
 tree0 = K.surface([body])
@@ -415,7 +477,7 @@ for x in (-0.18, 0.05, 0.2):
                      profile=lambda t: 0.55 + 0.5 * math.sin(t * math.pi * 0.9))
 bits = bits.build(); spr = spr.build()
 
-parts = [body] + legs + [cords, face, beard, moss, strands, spr, bits]
+parts = [body] + legs + [cords, face, beard, moss, strands, spr, bits] + parts_bark
 print('TRIS', {o.name: K.tris(o) for o in parts}, sum(K.tris(o) for o in parts))
 
 
@@ -431,6 +493,13 @@ COATS = {
                 moss=rgb(86, 132, 30), moss_l=rgb(176, 214, 70), moss_d=rgb(30, 60, 12), face=rgb(92, 120, 40),
                 claw=rgb(150, 140, 100), claw_t=rgb(230, 222, 190), petal=rgb(255, 236, 160), core=rgb(250, 150, 60),
                 leaf=rgb(110, 200, 50), leaf_t=rgb(220, 250, 120), eye=rgb(255, 230, 150)),
+    # The moss flayer (FORM=flayer; Feralas's Warpwood moss flayers, and most of Classic's bog beasts): a dark, mossy
+    # green-brown hide, a deep green mane, crimson bark plating, yellow flowers.
+    'moss': dict(tar=rgb(42, 54, 30), sheen=rgb(116, 140, 80), dark=rgb(12, 16, 8), cord=rgb(70, 46, 30),
+                 moss=rgb(24, 88, 50), moss_l=rgb(78, 168, 92), moss_d=rgb(6, 38, 22), face=rgb(40, 88, 58),
+                 claw=rgb(150, 136, 110), claw_t=rgb(236, 226, 196), petal=rgb(255, 220, 90), core=rgb(250, 140, 50),
+                 leaf=rgb(70, 190, 70), leaf_t=rgb(200, 250, 120), eye=rgb(240, 255, 170),
+                 bark=rgb(150, 34, 30), bark_l=rgb(232, 96, 70), bark_d=rgb(54, 10, 10)),
 }
 
 
@@ -476,16 +545,21 @@ def paint(Pt, C):
     col = np.where(S(LEAF), leaf, col); col = np.where(S(DRIP), drip, col)
     col = np.where(S(PETAL), C['petal'] * (0.75 + 0.25 * ao), col); col = np.where(S(CORE), C['core'] * np.ones_like(col), col)
     col = np.where(S(EYE), C['eye'] * np.ones_like(col), col)
+    if 'bark' in C:  # (the moss flayer's bark plates: crimson, grooved along their length, lit edges, dark beneath)
+        gr = np.sin((pos[..., 0:1] * 7 + pos[..., 1:2] * 7 + pos[..., 2:3] * 22 + n1 * 5) * 1.5)
+        bk = mix(C['bark'], C['bark_l'], ss(0.1, 0.9, up) * 0.45 + ss(0.6, 0.95, g) * 0.25)
+        bk = mix(bk, C['bark_d'], ss(0.55, 0.95, gr) * 0.6 + ss(0.5, 0.1, g) * 0.6) * (0.45 + 0.55 * ao)
+        col = np.where(S(BARK), bk, col)
     return col
 
 
 P = K.bake(parts, ao=True)
-for coat in ('tar', 'bog'):
-    K.save_tex(paint(P, COATS[coat]), f'{OUT}/tarbeast{"" if coat == "tar" else "_" + coat}_texture.png')
+for coat in (('moss',) if FLAYER else ('tar', 'bog')):
+    K.save_tex(paint(P, COATS[coat]), f'{OUT}/{NAME}{"" if coat in ("tar", "moss") else "_" + coat}_texture.png')
 for o in parts: o.data.materials.clear()
-mats = K.materials('tarbeast', parts, f'{OUT}/tarbeast_texture.png',
-                   {'': ([BODY, FACE, MOSS, STRAND, CLAW, CORD, LEAF, DRIP, BEARD], 0, None), '_glow': ([EYE, PETAL, CORE], 0.4, None)})
-mats[0].node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.5   # (wet tar: a little gloss)
+mats = K.materials(NAME, parts, f'{OUT}/{NAME}_texture.png',
+                   {'': ([BODY, FACE, MOSS, STRAND, CLAW, CORD, LEAF, DRIP, BEARD, BARK], 0, None), '_glow': ([EYE, PETAL, CORE], 0.4, None)})
+mats[0].node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.8 if FLAYER else 0.5   # (wet tar: a little gloss)
 K.strip_attrs(parts)
-obj = K.join(parts, 'Tar_Beast')
-K.export([obj], 'tarbeast')
+obj = K.join(parts, 'Bog_Beast' if FLAYER else 'Tar_Beast')
+K.export([obj], NAME)

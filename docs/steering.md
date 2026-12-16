@@ -1269,3 +1269,12 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
 - One material plus `cryptfiend_glow` (eyes). Colour variants `cryptfiend-variant-a` (teal) and `-b` (gold) as textures
   on the models branch, unwired. Brief and census: `mobs/cryptfiend/reference-brief.md` on models. Extras: overseer
   elite, crypt lord (mobs.csv). About 11k triangles (trim later if needed).
+
+## Moss flayers (bog beasts) (2026-12-16)
+- Steve's "Warpwood moss flayers" (Dire Maul): type `bogbeast`, Deepmoss Flayer, 3.4 m, Gloomwood's TIERS
+  (one, then pairs, beside the treant groves). Quests Living Moss (collect), Weeding the Wood (slay).
+- `FORM=flayer python scripts/blender/tarbeast.py <kk> <out>` writes bogbeast.glb: the tar beast's body and mane plus
+  `shard()` bark plates (part id BARK) on the forearms, upper arms, thighs and shins, the 'moss' coat. Pass an
+  absolute out dir: with a relative one the atlas isn't embedded in the GLB (it exports white).
+- Census 32 wiki images (project files bogbeast/census.jpg): palettes for later TINTS (blue-black Fen/Lake/Mire,
+  teal mane with red bark, yellow-green Shadethicket/Swampwalker). Sources models branch `mobs/bogbeast/`.
