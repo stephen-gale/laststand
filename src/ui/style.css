@@ -24,6 +24,15 @@ button { font-family: var(--body); }
 #quests .q b { font: 600 12px var(--title); letter-spacing: .04em; color: #f2d48a; text-shadow: 0 1px 2px #000, 0 0 6px #000; }
 #quests .q span { font: 600 13px var(--body); color: var(--text); text-shadow: 0 1px 2px #000, 0 0 6px #000; }
 #quests .q.done span { color: #6cff5a; }
+/* A count ticking up: swells big and bright (turning to the new number at its biggest), then settles back. */
+#quests .q .n { display: inline-block; font-style: normal; transform-origin: 50% 60%; }
+#quests .q .n.tick { animation: qtick 1s ease-out; }
+@keyframes qtick {
+  0% { transform: scale(1); }
+  18% { transform: scale(2.2); color: #ffe45c; text-shadow: 0 0 4px #ffd100, 0 0 10px #ffb000, 0 0 18px #ff9a00, 0 1px 2px #000; }
+  55% { transform: scale(2); color: #ffe45c; text-shadow: 0 0 4px #ffd100, 0 0 10px #ffb000, 0 0 18px #ff9a00, 0 1px 2px #000; }
+  100% { transform: scale(1); }
+}
 body.menu #quests { display: none; }
 /* The Hearthstone: a round button on the right, in reach of the thumb; glowing while it's cast. */
 #hearth { position: fixed; left: 14px; bottom: calc(env(safe-area-inset-bottom) + 22px); width: 54px; height: 54px; padding: 4px; border-radius: 50%; z-index: 3;
