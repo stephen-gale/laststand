@@ -272,14 +272,14 @@ interface Cover { pieces: Record<string, (v: number) => Piece>; weights: Record<
 const COVER: Partial<Record<string, Cover>> = {
   // Highbough (Feralas): lush grass, big ferns, moss and clover under the trees, the odd flower, pebble, twig, fallen leaves and red toadstool.
   forest: {
-    pieces: { grass: v => grass(v, 10, 0.45, '#20441a', '#6a9c3e'), tall: v => grass(v + 9, 13, 0.62, '#1e4016', '#78a846', 0.26),
-      fern: v => fern(v, 6, 0.6, '#143c12', '#4c8a30'), bigfern: v => fern(v + 5, 8, 0.95, '#12360f', '#46822c'), clover: v => rosette(v, 4, 0.08, '#2a5c20', '#66a83e'),
-      moss: v => rosette(v + 2, 5, 0.1, '#2a5a1a', '#7cb840'),
+    pieces: { grass: v => grass(v, 11, 0.5, '#12300f', '#3f7a2a'), tall: v => grass(v + 9, 14, 0.75, '#102c0e', '#4a8430', 0.28),
+      fern: v => fern(v, 7, 0.7, '#0e300e', '#3a7426'), bigfern: v => fern(v + 5, 9, 1.2, '#0c2c0c', '#357022'), clover: v => rosette(v, 4, 0.08, '#2a5c20', '#66a83e'),
+      moss: v => rosette(v + 2, 5, 0.1, '#163c10', '#3e7a24'),
       white: v => flowers(v, 3, 0.26, '#f4f2e8', '#f0c830'), yellow: v => flowers(v, 3, 0.24, '#f2cc30', '#c07818'),
       pebbles: v => pebbles(v, 3, 0.09, '#4e5a40', '#8c9a70'), twigs: v => twigs(v, 3, 0.4, '#3a2a1c', '#6a5038'),
       leaves: v => litter(v, 7, 0.15, ['#5a6a24', '#6a7a2c', '#4a5a20']), toadstool: v => mushrooms(v, 3, 0.12, '#b83020', '#e8e0d0') },
-    weights: { grass: 4.5, tall: 1.6, fern: 3, bigfern: 1.4, clover: 1.4, moss: 1.2, white: 0.5, yellow: 0.5, pebbles: 0.4, twigs: 0.4, leaves: 0.4, toadstool: 0.2 },
-    perCell: 8, cluster: ['white', 'yellow', 'fern', 'bigfern'],
+    weights: { grass: 4, tall: 2.2, fern: 3.6, bigfern: 2.4, clover: 1.2, moss: 1.4, white: 0.3, yellow: 0.3, pebbles: 0.2, twigs: 0.3, leaves: 0.3, toadstool: 0.2 },
+    perCell: 12, cluster: ['white', 'yellow', 'fern', 'bigfern'],
   },
 
   // The wild plains: the grassy zone, thick with tall grass and drifts of wildflowers.

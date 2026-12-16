@@ -544,9 +544,9 @@ the band's bottom up to five above it.
   spirithowler, then a mauler leading), orc warbands (grunts and a doomcaller, with the wolves they keep), Mossjaw troll
   war bands from the second tier on, flocks of Duskplume hippogryphs and flights of Glimmerwing faerie dragons (both
   moved from Moonwood, as Feralas's Frayfeathers and sprite darters; the darters passive until hit), and wolf packs. Its
-  goblin crews and their shredders moved to the red canyons (Venture Co.). The look: tall oaks and willows in a deep,
+  goblin crews and their shredders moved to the red canyons (Venture Co.). The look (deeper green than any other zone, and thick, Steve 2026-12-16): tall oaks and willows in a deep emerald,
   warm green with mossy trunks (`fe_*` in `src/ui/world.ts`'s ALIAS), the ancient giant trees rising through the woods
-  (about one cell in sixteen past 5 m from a glade), mossy boulders, thick ferns and moss underfoot, under a golden
+  (about one cell in sixteen past 5 m from a glade), mossy boulders, dark-green undergrowth even in the glades, waist-high ferns and grass and moss underfoot, under a golden
   afternoon sun and a green-gold haze.
   Wolf packs keep to themselves, never mixed in with ogres or bandits (the forest's stags and foxes moved to Moonwood, 2026-12-14). Shrines go in four forest chunks
   without a landmark, by the node, on the side away from its camps.
