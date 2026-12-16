@@ -1167,6 +1167,21 @@ export class View {
     this.scene.add(this.trail.mesh);
   }
 
+  /** Camps that have called out at you (cleared once all of them are back at rest, so a camp that leashes home calls
+   *  again next time). */
+  private called = new Set<number>();
+  /** A camp turning on you: the nearest of it calls out (its family's voice). */
+  private campCalls(s: State) {
+    const busy = new Map<number, Enemy>();
+    for (const e of s.enemies) {
+      if (e.state === 'dead' || e.state === 'lying' || e.state === 'spawn' || e.state === 'idle' || e.state === 'home') continue;
+      const o = busy.get(e.camp), d = (x: Enemy) => Math.hypot(x.pos.x - s.player.pos.x, x.pos.z - s.player.pos.z);
+      if (!o || d(e) < d(o)) busy.set(e.camp, e);
+    }
+    for (const c of this.called) if (!busy.has(c)) this.called.delete(c);
+    for (const [c, e] of busy) if (!this.called.has(c)) { this.called.add(c); sfx.voice(e.type, 'a'); }
+  }
+
   handle(events: GameEvent[], s: State): { hitstop: number; slowmo: boolean } {
     let hitstop = 0, slowmo = false;
     const at = (x: number, z: number, y = 1) => new THREE.Vector3(x, y, z);
@@ -1199,7 +1214,7 @@ export class View {
         case 'petBite': if (this.pet) this.pet.biteT = 0; break;
         case 'petHurt': if (this.pet) this.pet.flashT = 0.08; break;
         case 'petDown': this.fx.text(at(s.pet?.pos.x ?? p.pos.x, s.pet?.pos.z ?? p.pos.z, 1.4), 'Your pet has fallen', ''); break;
-        case 'kill': sfx.kill(); break;
+        case 'kill': { sfx.kill(); const k = s.enemies.find(x => x.id === e.id); if (k) sfx.voice(k.type, 'd'); break; }
         case 'charge': sfx.charge(); this.fx.ring(at(p.pos.x, p.pos.z), 0.9, 0xffffff, 0.25, 0.1, 0.5); break;
         case 'shot': if (e.mine && e.kind !== 'arrow' && e.kind !== 'spell' && e.kind !== 'hammer') break; sfx.cast(missileOf(e.kind, e.ability, this.cls)); break; // (a reflected shot makes no new sound)
         case 'shoot': this.shotAt = 0; break;
@@ -1295,7 +1310,12 @@ export class View {
         case 'noRage': sfx.noRage(); break;
         case 'overpower': sfx.overpower(); break;
         case 'swapStyle': sfx.equip(); break;
-        case 'windup': if (this.enemies.get(e.id)?.type === 'brute') sfx.windup(); break;
+        case 'windup': {
+          const k = s.enemies.find(x => x.id === e.id);
+          if (k?.type === 'brute') sfx.windup();
+          if (k && Math.random() < 0.35) sfx.voice(k.type, 'x'); // (a grunt on some blows, not all)
+          break;
+        }
         case 'hurt': sfx.hurt(); buzz(40); this.playerFlash = 0.15; this.fx.kick(0.35); this.fx.text(at(p.pos.x, p.pos.z), `-${e.damage}`, 'hurt');
           if (p.action.kind === 'none') once(this.player, 'Hit_A', 0.05, 1.5);
           break;
@@ -1321,6 +1341,7 @@ export class View {
         case 'die': sfx.die(); buzz([60, 40, 120]); break;
       }
     }
+    this.campCalls(s);
     return { hitstop, slowmo };
   }
 
