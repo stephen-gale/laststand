@@ -5,7 +5,7 @@ import { type QuestId, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENT
 import { BRACKETS_OF, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, stylesOf, usable, type Item } from './loot';
 import { CELL, CHUNKS, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneSeed, type ZoneKind } from './world';
 import { SIDE_OUT, inTown } from './town';
-import { PLACE_NAMES } from './names';
+import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { MARK_NAMES } from './landmarks';
 import { HEARTH, PASSIVE, QUEST, CHAIN, DISCOVER, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, TICK, WANDER, WEAPON_TYPES, type AbilityId, type EnemyType } from './tuning';
 import type { Enemy, GameEvent, Input, State } from './types';
@@ -311,34 +311,25 @@ describe('the world', () => {
     expect(JSON.stringify(zone(zoneSeed(77, 'town')).town!.pieces.slice(0, 40))).toBe(JSON.stringify(zone(zoneSeed(77, 'town')).town!.pieces.slice(0, 40)));
   });
 
-  it('names every zone afresh each run, from its kind\'s names, and each separate stretch of forest (no name twice in a run)', () => {
-    const seenNames = new Set<string>();
-    for (let seed = 1; seed < 30; seed++) {
-      const names: string[] = [];
-      for (const k of ZONES) {
-        const z = zone(zoneSeed(seed * 37, k));
-        if (k === 'forest') {
-          for (const w of z.woods) expect(PLACE_NAMES.forest).toContain(w.name);
-          expect(z.woods.map(w => w.name)).toContain(z.name);
-          names.push(...z.woods.map(w => w.name));
-          // Every forest chunk belongs to a stretch.
-          for (let i = 0; i < CHUNKS.w; i++) for (let j = 0; j < CHUNKS.h; j++) expect(z.woodOf.has(`${i},${j}`)).toBe(true);
-        } else { expect(PLACE_NAMES[k]).toContain(z.name); expect(z.dungeons[0].name).toBe(z.name); names.push(z.name); }
-      }
-      expect(new Set(names).size).toBe(names.length);
-      names.forEach(n => seenNames.add(n));
+  it('names every zone after its WoW namesake, the same every visit, and its settlement after that zone\'s town', () => {
+    for (const seed of [3, 41]) for (const k of ZONES) {
+      const z = zone(zoneSeed(seed * 37, k));
+      expect(z.name).toBe(BIOME_LABEL[k]);
+      expect(z.town!.name).toBe(SETTLEMENT_NAME[k]);
+      if (k === 'forest') expect(z.woods.every(w => w.name === BIOME_LABEL.forest)).toBe(true);
+      else expect(z.dungeons[0].name).toBe(z.name);
     }
-    expect(seenNames.size).toBeGreaterThan(40); // (different every run)
-  }, 30000); // (eleven zones laid out for each of 29 runs)
+    expect(new Set(ZONES.map(k => BIOME_LABEL[k])).size).toBe(ZONES.length);
+  }, 30000);
 
-  it('arriving in the forest names its settlement, and walking out of the gate the forest, with what kind of place each is under it', () => {
+  it('arriving in the forest names its settlement, with the zone under it, and walking out of the gate the zone', () => {
     const z = zone(7), s = newGame(1, 7); s.enemies = []; s.camps.forEach(c => { c.status = 'cleared'; c.timer = 1e9; });
     const r = run(s, 2), e = r.events.find(x => x.type === 'cave');
-    expect(e).toMatchObject({ name: z.town!.name, label: 'Settlement' });
+    expect(e).toMatchObject({ name: 'Goldshire', label: 'Elwynn Forest' });
     r.s.player.pos = { ...z.town!.start };
     const g = z.town!.gates[0], out = run(r.s, secs(4), { move: SIDE_OUT[g.side] }).events.find(x => x.type === 'cave');
     if (out?.type !== 'cave') throw new Error('no name on the way out');
-    expect(z.woods.map(w => w.name)).toContain(out.name); expect(out.label).toBe('Forest');
+    expect(out.name).toBe('Elwynn Forest'); expect(out.label).toBe('');
   });
 
   it('every wild zone has a small walled settlement where you land: the flight master inside, its gate open (you can walk out), three quest givers', () => {

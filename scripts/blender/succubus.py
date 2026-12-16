@@ -30,7 +30,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gnollkit as K
 from gnollkit import V, Part, rgb, ss, mix, blade_geo, tube, ball, slab
 from nelfkit import load, set_aside
-from body import slim_body
+from body import slim_body, BODY
 from head import ground_head, HEAD
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
@@ -55,7 +55,7 @@ def bh(n): return rig.matrix_world @ rig.data.bones[n].head_local
 def bt(n): return rig.matrix_world @ rig.data.bones[n].tail_local
 
 # ---- The shared slim body and head first; her new parts are fitted to the measured result ----
-slim_body(rig, BASE)
+slim_body(rig, BASE, dict(BODY, torso=(0.6, 0.66), limbs=0.6, hands=0.76))  # (Steve 2026-12-16: skinnier than the shared S3)
 ground_head(rig, BASE, dict(HEAD, ear=0.6))
 for o in BASE: o.data.update()
 
@@ -229,7 +229,7 @@ for a_ in ('ArmLeft', 'ArmRight'):  # (the arms' sleeves: bare skin too)
 print('SUCCUBUS outfit: cut', len(cut), 'pouch and bandolier faces')
 # a waist: the barrel of the Rogue's torso drawn in above the hips and below the bust
 for v_ in body_obj.data.vertices:
-    k = 1 - 0.12 * math.exp(-((v_.co.z - 0.74) / 0.1) ** 2)  # (the body's object frame is the world's)
+    k = 1 - 0.16 * math.exp(-((v_.co.z - 0.74) / 0.11) ** 2)  # (the body's object frame is the world's)
     v_.co.x *= k; v_.co.y *= k
 body_obj.data.update()
 bpy.context.view_layer.update()
@@ -319,11 +319,11 @@ harness.build()
 # ---- Bracers on both forearms, teal-rimmed, and a band round each upper arm ----
 br = Part(f'{P}_Bracer_L')
 ua = bh('upperarm.l').lerp(bt('upperarm.l'), 0.55)
-tube(br, S_TRIM, [tuple(ua + V(-0.015, 0, 0)), tuple(ua + V(0.015, 0, 0))], [0.072, 0.072], {'upperarm.l': 1.0}, sides=8)
-tube(br, S_LEATHER, [tuple(bh('lowerarm.l').lerp(bh('wrist.l'), t)) for t in (0.35, 0.7, 1.0)], [0.065, 0.07, 0.068], {'lowerarm.l': 1.0}, sides=8)
+tube(br, S_TRIM, [tuple(ua + V(-0.015, 0, 0)), tuple(ua + V(0.015, 0, 0))], [0.06, 0.06], {'upperarm.l': 1.0}, sides=8)
+tube(br, S_LEATHER, [tuple(bh('lowerarm.l').lerp(bh('wrist.l'), t)) for t in (0.35, 0.7, 1.0)], [0.056, 0.06, 0.058], {'lowerarm.l': 1.0}, sides=8)
 for t in (0.35, 1.0):
     c = bh('lowerarm.l').lerp(bh('wrist.l'), t)
-    tube(br, S_TRIM, [tuple(c + V(-0.012, 0, 0)), tuple(c + V(0.012, 0, 0))], [0.074, 0.074], {'lowerarm.l': 1.0}, sides=8)
+    tube(br, S_TRIM, [tuple(c + V(-0.012, 0, 0)), tuple(c + V(0.012, 0, 0))], [0.064, 0.064], {'lowerarm.l': 1.0}, sides=8)
 br.build(); br.build(mirror=True)
 
 # ---- Legs: spiked greaves over the knees and shins (the Rogue's boots, recoloured, under them) and cloven hooves ----
@@ -337,8 +337,8 @@ KN, ANK, TOE = bh('lowerleg.l'), bh('foot.l'), bt('toes.l')
 LL, FT, TS = {'lowerleg.l': 1.0}, {'foot.l': 1.0}, {'toes.l': 1.0}
 x = KN.x
 # the greave: black lacquer from below the knee to the ankle, flaring at the top
-tube(leg, S_BOOT, [tuple(KN + V(0, 0, -0.03)), tuple(KN.lerp(ANK, 0.5)), tuple(ANK + V(0, 0, -0.01))], [0.095, 0.075, 0.068], [{'upperleg.l': 0.2, 'lowerleg.l': 0.8}, LL, {'lowerleg.l': 0.5, 'foot.l': 0.5}], sides=9, v0=0.1, v1=0.9)
-tube(leg, S_TRIM, [tuple(KN + V(0, 0, -0.02)), tuple(KN + V(0, 0, -0.045))], [0.1, 0.1], LL, sides=9)
+tube(leg, S_BOOT, [tuple(KN + V(0, 0, -0.03)), tuple(KN.lerp(ANK, 0.5)), tuple(ANK + V(0, 0, -0.01))], [0.085, 0.066, 0.06], [{'upperleg.l': 0.2, 'lowerleg.l': 0.8}, LL, {'lowerleg.l': 0.5, 'foot.l': 0.5}], sides=9, v0=0.1, v1=0.9)
+tube(leg, S_TRIM, [tuple(KN + V(0, 0, -0.02)), tuple(KN + V(0, 0, -0.045))], [0.09, 0.09], LL, sides=9)
 # a knee cop with a spike forward
 ball(leg, S_BOOT, tuple(KN + V(0, -0.05, 0.02)), (0.07, 0.06, 0.07), {'upperleg.l': 0.4, 'lowerleg.l': 0.6}, rings=4, sides=8)
 tube(leg, S_SPIKE, [tuple(KN + V(0, -0.1, 0.04)), tuple(KN + V(0, -0.17, 0.08)), tuple(KN + V(0, -0.21, 0.13))], [0.03, 0.018, 0.0], LL, sides=5)
