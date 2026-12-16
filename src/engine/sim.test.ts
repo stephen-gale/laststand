@@ -1119,9 +1119,9 @@ describe('mob areas (WoW-style, Steve 2026-12-16)', () => {
 });
 
 describe('zones', () => {
-  it("the haunted woods' skeletons and the rotting dead lie in the ground (out of reach) until you come close, then all get up", () => {
-    const s = flyTo(newGame(7, 7), 'haunted').s, z = zone(s.worldSeed), crypt = z.dungeons[0];
-    const camp = z.camps.find(k => k.enemies.every(e => ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul'].includes(e)))!;
+  it("the Plaguelands' skeletons and the rotting dead lie in the ground (out of reach) until you come close, then all get up", () => {
+    const s = flyTo(newGame(7, 7), 'plague').s, z = zone(s.worldSeed), crypt = z.dungeons[0];
+    const camp = z.camps.find(k => k.enemies.every(e => ['zombie', 'ghoul'].includes(e)))!;
     // Somewhere open, near enough to wake the camp but not to stir it.
     const spot = [...crypt.open].map(k => k.split(',').map(Number)).map(([cx, cz]) => ({ x: (cx + 0.5) * 4, z: (cz + 0.5) * 4 }))
       .find(p => { const d = Math.hypot(p.x - camp.x, p.z - camp.z); return d > AWAKEN.range + 5 && d < CAMP.wake - 2 && z.camps.every(c => Math.hypot(p.x - c.x, p.z - c.z) > AWAKEN.range + 5); })!;
@@ -1135,7 +1135,8 @@ describe('zones', () => {
     // Walk up: they all start to get up, and stand ready once the awakening is done.
     r.s.player.pos = { x: camp.x, z: camp.z + AWAKEN.range - 1 };
     r = run(r.s, 2);
-    expect(r.events.filter(e => e.type === 'awaken')).toHaveLength(camp.enemies.length);
+    const ids = new Set(mine.map(e => e.id)); // (a neighbouring wanderer may get up too)
+    expect(r.events.filter(e => e.type === 'awaken' && ids.has(e.id))).toHaveLength(camp.enemies.length);
     expect(r.s.enemies.filter(e => e.camp === camp.id).every(e => e.state === 'spawn')).toBe(true);
     r = run(r.s, secs(AWAKEN.time + AWAKEN.stagger + 0.2));
     expect(r.s.enemies.filter(e => e.camp === camp.id).every(e => e.state !== 'lying' && e.state !== 'spawn')).toBe(true);
@@ -1145,7 +1146,7 @@ describe('zones', () => {
     const MOBS: Record<string, string[]> = {
       cave: ['goblin', 'hobgoblin', 'goblincaster', 'rat', 'spider', 'bat', 'nightwing', 'spikeooze', 'mushnub', 'mushbrute', 'kobold', 'rockcaller', 'rockelemental', 'trogg', 'troggcaster'], swamp: ['wasp', 'snake', 'serpent', 'frog', 'ooze', 'tarooze', 'mirefin', 'murloc', 'tideseer', 'crocolisk'], desert: ['airelemental', 'scorpid', 'silithid', 'silithidreaver', 'silithidwasp', 'bandit', 'prickling', 'thornhulk', 'raptor', 'sandtroll', 'sandtrollhexer', 'vulture', 'roc'],
       snow: ['snowling', 'raider', 'yeti', 'gnome', 'sparkwright', 'radguard', 'bear'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder'], haunted: ['mossflayer', 'mosscannibal', 'cryptfiend', 'mossflayer', 'mosscannibal', 'plaguehound', 'grub', 'grubdevourer', 'abomination', 'abomspewer', 'gargoyle', 'plaguebear', 'plagueboar', 'worg', 'worgen', 'worgencaster', 'banshee', 'gravewarden', 'plaguebrewer', 'necromancer', 'deathstalker', 'ghost', 'wraith', 'witch', 'bat', 'zombie', 'ghoul', 'minion', 'archer', 'skelmage', 'brute'], plains: ['silvermane', 'owlbeast', 'thunderlizard', 'lion', 'lioness', 'harvestgolem', 'harvestwatcher', 'gryphon', 'boar', 'strider', 'bull', 'fox', 'stag', 'centaur', 'centaurcaster', 'centaurbrute', 'hyena'],
-      jungle: ['pterrordax', 'tiger', 'tribal', 'birb', 'armabee', 'monkroose', 'velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus', 'troll', 'trollaxe', 'trollhexer', 'panther', 'gorilla', 'silverback', 'tarbeast'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul', 'ghost', 'wraith'],
+      jungle: ['pterrordax', 'tiger', 'tribal', 'birb', 'armabee', 'monkroose', 'velociraptor', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus', 'troll', 'trollaxe', 'trollhexer', 'panther', 'gorilla', 'silverback', 'tarbeast'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul', 'ghost', 'wraith'], plague: ['zombie', 'ghoul', 'banshee', 'necromancer', 'minion', 'archer', 'skelmage', 'brute', 'plaguebear', 'plagueboar', 'plaguehound', 'gargoyle', 'abomination', 'abomspewer', 'grub', 'grubdevourer', 'mossflayer', 'mosscannibal', 'cryptfiend'],
       cove: ['crab', 'corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster', 'waterelemental', 'turtle', 'makrura', 'makrurabrute'], canyons: ['chimaera', 'giant', 'chimaera', 'kodo', 'chimaera', 'basilisk', 'windserpent', 'skycoil', 'raptor', 'harpy', 'harpycaster', 'quilboar', 'earthcaller', 'tauren', 'taurencaster', 'canyonwolf'], moonwood: ['bogbeast', 'dreadlord', 'infernal', 'felhound', 'apparition', 'faerie', 'owl', 'dryad', 'dryadthorn', 'hippogryph', 'nightelf', 'nightelfdruid', 'spiderlurker', 'furbolg', 'furbolgshaman', 'satyr', 'satyrcaster', 'satyrrogue', 'imp', 'succubus', 'felguard', 'moonkin', 'moonkincaster', 'stag', 'fox', 'wolf', 'pactwarlock', 'pactenforcer', 'voidwalker'] };
     for (const seed of [7, 101]) {
       for (const k of ZONES.slice(1)) {

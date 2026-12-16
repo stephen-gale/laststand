@@ -112,7 +112,7 @@ the band's bottom up to five above it.
   | Wasp Stingers | collect | 10 stingers | the swamp's wasps | 60% | 260 |
   | Hood Scales | collect | 6 hood scales | the swamp's Bogscale Serpents | 60% | 260 |
   | Venom Fangs | collect | 6 adder fangs | the swamp's Bogscale Adders | 60% | 260 |
-  | Rotting Hearts | collect | 8 rotting hearts | the haunted woods' zombies (Mouldering Dead) | 60% | 260 |
+  | Rotting Hearts | collect | 8 rotting hearts | the Plaguelands' zombies (Mouldering Dead) | 60% | 260 |
   | Ghoul Talons | collect | 10 ghoul talons | the crypt's Gravegnaw Ghouls | 60% | 260 |
   | Bandit Colours | collect | 10 bandit scarves | bandits (the desert's Dune Bandits, or the forest's Redmask cutthroats and firebrands) | 55% | 260 |
   | Cactus Spines | collect | 10 spines | the desert's pricklings | 65% | 260 |
@@ -132,11 +132,11 @@ the band's bottom up to five above it.
   | Sandhive Chitin | collect | 10 chitin shards | the desert's Sandhive silithids (drones, reavers, stingers) | 55% | 260 |
   | Scorpid Venom | collect | 8 venom sacs | the desert's Sandsting Scorpids | 60% | 260 |
   | Worg Pelts | collect | 6 worg pelts | the haunted woods' Shadowmaw Worgs | 60% | 260 |
-  | Fiend Carapace | collect | 8 carapace shards | the haunted woods' Gravespinner Fiends | 60% | 260 |
-  | Gargoyle Talons | collect | 8 gargoyle talons | the haunted woods' Blightwing Gargoyles | 60% | 260 |
-  | Shreds of the Veil | collect | 8 banshee veils | the haunted woods' Mournveil banshees | 55% | 260 |
-  | Grave-Moss Charms | collect | 8 grave-moss charms | the haunted woods' Mossrot trolls (shamblers and cannibals) | 60% | 260 |
-  | Butcher's Hooks | collect | 6 rusted meat hooks | the haunted woods' Gutstitch abominations (butchers and spewers) | 60% | 260 |
+  | Fiend Carapace | collect | 8 carapace shards | the Plaguelands' Gravespinner Fiends | 60% | 260 |
+  | Gargoyle Talons | collect | 8 gargoyle talons | the Plaguelands' Blightwing Gargoyles | 60% | 260 |
+  | Shreds of the Veil | collect | 8 banshee veils | the Plaguelands' Mournveil banshees | 55% | 260 |
+  | Grave-Moss Charms | collect | 8 grave-moss charms | the Plaguelands' Mossrot trolls (shamblers and cannibals) | 60% | 260 |
+  | Butcher's Hooks | collect | 6 rusted meat hooks | the Plaguelands' Gutstitch abominations (butchers and spewers) | 60% | 260 |
   | Worgen Claws | collect | 8 worgen claws | the haunted woods' Grimhowl worgen (rippers and nightcallers) | 55% | 260 |
   | Duskplume Feathers | collect | 8 Duskplume feathers | Moonwood's Duskplume Hippogryphs | 60% | 260 |
   | Striped Pelts | collect | 8 striped pelts | the jungle's Thornstripe Tigers | 60% | 260 |
@@ -145,10 +145,10 @@ the band's bottom up to five above it.
   | Gorilla Fangs | collect | 8 gorilla fangs | the jungle's Mosscrest gorillas and silverbacks | 60% | 260 |
   | Panther Pelts | collect | 8 panther pelts | the jungle's Duskclaw Panthers | 60% | 260 |
   | Grizzly Pelts | collect | 6 grizzly pelts | the snowfields' Highland Grizzlies | 60% | 260 |
-  | Grub Ichor | collect | 8 vials of grub ichor | the haunted woods' Charnel Grubs and Devourers | 60% | 260 |
-  | Blighted Pelts | collect | 6 blighted pelts | the haunted woods' Blightfur Grizzlies | 60% | 260 |
-  | Plaguehound Fangs | collect | 8 plaguehound fangs | the haunted woods' Runescar Plaguehounds | 55% | 260 |
-  | Rotten Tusks | collect | 8 rotten tusks | the haunted woods' Blightback Swine | 55% | 260 |
+  | Grub Ichor | collect | 8 vials of grub ichor | the Plaguelands' Charnel Grubs and Devourers | 60% | 260 |
+  | Blighted Pelts | collect | 6 blighted pelts | the Plaguelands' Blightfur Grizzlies | 60% | 260 |
+  | Plaguehound Fangs | collect | 8 plaguehound fangs | the Plaguelands' Runescar Plaguehounds | 55% | 260 |
+  | Rotten Tusks | collect | 8 rotten tusks | the Plaguelands' Blightback Swine | 55% | 260 |
   | Yeti Furs | collect | 6 yeti furs | the snowfields' yetis | 60% | 260 |
   | Raider Axes | collect | 10 raider axes | the snowfields' frost raiders | 55% | 260 |
   | Brass Knuckles | collect | 3 brass knuckles | goblin bruisers | 60% | 260 |
@@ -192,7 +192,7 @@ the band's bottom up to five above it.
   | Smouldering Ingots | collect | 8 smouldering ingots | the dragon peaks' Embervein dwarves (ironguards and firebinders) | 60% | 260 |
   | Smouldering Cores | collect | 8 smouldering cores | the dragon peaks' fire elementals (either kind) | 60% | 260 |
   | Witches' Charms | collect | 6 witch charms | the haunted woods' hedge witches | 60% | 260 |
-  | Forbidden Pages | collect | 8 forbidden pages | the haunted woods' Blightsworn necromancers | 60% | 260 |
+  | Forbidden Pages | collect | 8 forbidden pages | the Plaguelands' Blightsworn necromancers | 60% | 260 |
   | Plague Vials | collect | 8 plague vials | the haunted woods' deathless (wardens, plaguebrewers and deathstalkers) | 55% | 260 |
   | Bull Horns | collect | 4 bull horns | the wild plains' bulls | 70% | 260 |
   | Bristly Manes | collect | 8 Bristly manes | the wild plains' Sniggerjaw Hyenas | 60% | 240 |
@@ -280,12 +280,12 @@ the band's bottom up to five above it.
   | Break the Swarm | slay | slay 12 hive insects | the desert's Sandhive silithids | every kill | 200 |
   | Sting of the Sands | slay | slay 10 scorpids | the desert's Sandsting Scorpids | every kill | 200 |
   | Worg Hunt | slay | slay 8 worgs | the haunted woods' Shadowmaw Worgs | every kill | 200 |
-  | Cut the Threads | slay | slay 8 crypt fiends | the haunted woods' Gravespinner Fiends | every kill | 200 |
-  | Ground the Blightwings | slay | slay 10 gargoyles | the haunted woods' Blightwing Gargoyles | every kill | 200 |
-  | Hush the Wailing | slay | slay 10 banshees | the haunted woods' Mournveil banshees | every kill | 200 |
+  | Cut the Threads | slay | slay 8 crypt fiends | the Plaguelands' Gravespinner Fiends | every kill | 200 |
+  | Ground the Blightwings | slay | slay 10 gargoyles | the Plaguelands' Blightwing Gargoyles | every kill | 200 |
+  | Hush the Wailing | slay | slay 10 banshees | the Plaguelands' Mournveil banshees | every kill | 200 |
   | Back into the Deep | slay | slay 10 troggs | the cave's Gravelback troggs | every kill | 200 |
-  | Lay Them Down | slay | slay 10 Mossrot trolls | the haunted woods' Mossrot trolls | every kill | 200 |
-  | Unstitched | slay | slay 6 abominations | the haunted woods' Gutstitch abominations | every kill | 200 |
+  | Lay Them Down | slay | slay 10 Mossrot trolls | the Plaguelands' Mossrot trolls | every kill | 200 |
+  | Unstitched | slay | slay 6 abominations | the Plaguelands' Gutstitch abominations | every kill | 200 |
   | The Grimhowl Pack | slay | slay 10 worgen | the haunted woods' Grimhowl worgen | every kill | 200 |
   | Wings over Moonwood | slay | slay 10 hippogryphs | Moonwood's Duskplume Hippogryphs | every kill | 200 |
   | The Laughing Pack | slay | slay 12 hyenas | the wild plains' Sniggerjaw Hyenas | every kill | 200 |
@@ -296,8 +296,8 @@ the band's bottom up to five above it.
   | Gorilla Hunt | slay | slay 10 gorillas | the jungle's Mosscrest gorillas and silverbacks | every kill | 200 |
   | Panther Hunt | slay | slay 10 panthers | the jungle's Duskclaw Panthers | every kill | 200 |
   | Bear Country | slay | slay 8 bears | the snowfields' Highland Grizzlies | every kill | 200 |
-  | Crush the Brood | slay | slay 10 charnel grubs | the haunted woods' Charnel Grubs and Devourers | every kill | 200 |
-  | Cull the Blighted | slay | slay 10 blighted beasts | the haunted woods' Blightfur Grizzlies, Blightback Swine and Runescar Plaguehounds | every kill | 200 |
+  | Crush the Brood | slay | slay 10 charnel grubs | the Plaguelands' Charnel Grubs and Devourers | every kill | 200 |
+  | Cull the Blighted | slay | slay 10 blighted beasts | the Plaguelands' Blightfur Grizzlies, Blightback Swine and Runescar Plaguehounds | every kill | 200 |
   | Yeti Hunt | slay | slay 6 yetis | the snowfields' yetis | every kill | 200 |
   | Gnomes Gone Bad | slay | slay 12 leper gnomes | the snowfields' leper gnomes | every kill | 200 |
   | Repel Boarders | slay | slay 15 pirates | the pirate cove's crews (corsairs, finbacks, reef brutes) | every kill | 200 |
@@ -310,7 +310,7 @@ the band's bottom up to five above it.
   | Cinders to Ash | slay | slay 10 fire elementals | the dragon peaks' fire elementals | every kill | 200 |
   | Bristles and Tusks | slay | slay 12 quillbacks | the red canyons' quillbacks | every kill | 200 |
   | The Blackmane Feud | slay | slay 10 Blackmane | the red canyons' tauren | every kill | 200 |
-  | Feed the Pyre | slay | burn 12 corpses | the crypt's ghouls and the haunted woods' zombies | every kill | 200 |
+  | Feed the Pyre | slay | burn 12 corpses | the crypt's ghouls and the Plaguelands' zombies | every kill | 200 |
   | Muddy Waters | slay | slay 12 murlocs | the swamp's murlocs | every kill | 200 |
   | The Deathless Watch | slay | slay 10 Deathless | the haunted woods' deathless | every kill | 200 |
   | Scrap the Scarecrows | slay | scrap 8 golems | the wild plains' harvest golems | every kill | 200 |
@@ -324,7 +324,7 @@ the band's bottom up to five above it.
   | The Moonlit Hunt | slay | slay 6 stags | Moonwood's Duskhorn Stags | every kill | 200 |
   | The Chieftain | boss | defeat him in his lair | the forest's ruins | — | 320 |
   | The Hollow King | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the cave's far chunk | — | 320 |
-  | The Lich | boss | defeat him in his lair | the crypt's far chunk (not offered: the crypt is folded into the haunted woods) | — | 320 |
+  | The Lich | boss | defeat him in his lair (the Plaguelands' boss since 2026-12-15; the crypt's is never offered) | the Plaguelands' lair, The Lich's Barrow | — | 320 |
   | The Bog Tyrant | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the swamp's far chunk | — | 320 |
   | The Sand Reaver | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the desert's far chunk | — | 320 |
   | The Rime Fiend | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the snowfields' far room | — | 320 |
@@ -420,6 +420,7 @@ the band's bottom up to five above it.
   | cove | The Sorrowtide Coast | Moonspray Point |
   | canyons | The Skyspire Canyons | Windcrest Post |
   | moonwood | Mistvale | Elunara |
+  | plague | The Blighted Marches | Dawn's Vigil |
 
   Only the city has a name of its own (one of 24, kept from run to run). Landing in a wild zone brings up its
   settlement's name with the zone's under it, and walking out of the gate the zone's name alone (every stretch of the
@@ -536,7 +537,9 @@ the band's bottom up to five above it.
   - **Pirate cove:** a shipwreck rolled on the sand, her mast down (12 m; the drowned or corsairs), barrels, chests,
     driftwood, crab pots, a rowing boat, nets.
   - **Haunted woods:** a ruined chapel with its bell tower (11 m; ghosts, wraiths or witches), a lych-gate and graves
-    in front, a gallows; the Deathless plague camp (9 m): ragged tents, glowing vats, a plague cart, a cauldron.
+    in front, a gallows.
+  - **Plaguelands:** the plague camp (9 m; the Cult of the Damned's, necromancers, zombies or ghouls): ragged tents,
+    glowing vats, a plague cart, a cauldron; the bone pit and the ritual circle.
   - **Moonwood:** a moonwell (9 m; druids or sentinels), glowing, curved spires over it, columns and an elven arch.
   - **Wild plains:** a centaur camp (10 m): hide tents round a fire pit, bone fences, two skull totems.
   - **Cave:** a mine head in a heap of rock, rails, a loaded cart (9 m; kobolds). **Crypt:** a mausoleum with obelisks
@@ -612,7 +615,7 @@ the band's bottom up to five above it.
   drops a green **0.3 ×** as often as a camp did, and is a rare elite 0.3 × as often; the cheer (and the achievement's
   camp cleared) is for clearing a whole area. Lone wanderers get no tents or campfire.
 
-## The biomes' zones: the cave, the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild plains, the jungle, the pirate cove and the red canyons
+## The biomes' zones: the cave, the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild plains, the jungle, the pirate cove, the red canyons, Moonwood and the Plaguelands
 - **Only mobs rebuilt WoW-style are laid in camps** (Steve, 2026-12-14, "remove mobs we haven't wowified"; the mob list's
   rows marked done). Out of every camp for now, though their stats, models and quests stay in the code for when they're
   rebuilt: the cave's rats, mushnubs and spiked oozes; the swamp's frogs, wasps, snakes, bog oozes and mirefins (the
@@ -665,10 +668,12 @@ the band's bottom up to five above it.
   the open ground (glowing, a few cells each, never by a way in; you can't walk on them, and nothing they'd cut off is
   left open), bones and charred trees. Dragon whelps (spitting fire from range), drakes, drakonid broodguards (further in, with the drakes, flamecallers among them casting fireballs from range) and fire elementals (Ember Elementals, and Magma Behemoths further in; its harpies moved to the red canyons). Its ways in:
   ash running out between crags and bones, a torch either side.
-- **The haunted woods** (open ground): dead leaf litter under a violet dusk, walled by dead trees and autumn pines, with
-  graves, gravestones, pumpkins, candles, a witch's cauldron, and lantern posts glowing violet along its edge. Ghosts,
-  wraiths, hedge witches (hurling fire from range), zombies, skeleton bands (rattlers, archers, mages and warriors) and ghoul packs (the crypt's dead, since it was folded in here), and the deathless (the free
-  risen dead: wardens with cleavers and hooded deathstalkers with two daggers in bands of three or more, plaguebrewers throwing plague among the later ones), Blightsworn necromancers (living cultists in black robes and pointed hats, throwing shadow bolts) standing among their risen skeletons and zombies, one such camp a tier, worg packs (Shadowmaw Worgs) and Grimhowl worgen bands (rippers, a nightcaller or two among the later ones) and Mournveil banshee choirs and Gravespinner Fiend nests (the Plaguelands' crypt fiends: one, then twos and threes, two ghouls with the pair in the third tier; here until that zone ships) and Blightwing Gargoyle roosts (twos to fours; the Plaguelands' gargoyles, here until that zone ships) in every tier, and the plague's beasts (Blightfur Grizzlies in pairs and threes, sounders of Blightback Swine, packs of Runescar Plaguehounds: parked here until the Plaguelands come), and Gutstitch abominations (a Butcher herding zombies, then Butchers with a bile-spitting Spewer among the later ones; the Plaguelands' brutes, here till that zone ships), and a Mossrot troll camp a tier (risen Shamblers with a living Cannibal or two hexing behind them; the Plaguelands' Zul'Mashar trolls, here till that zone ships), Charnel Grub broods (fat yellow maggots in threes and fours, an amber Charnel Devourer among the later ones; the Plaguelands' carrion grubs, here till that zone ships), as Silverpine's, Duskwood's, Tirisfal's and the Plaguelands'. Its ways in: between dead
+- **The haunted woods** (Duskwood and Silverpine; open ground): dead leaf litter under a violet dusk, walled by dead trees and autumn pines, with
+  graves, gravestones, pumpkins, candles, a witch's cauldron, and lantern posts glowing violet along its edge. Skeleton
+  bands (rattlers, archers, mages and warriors; shared with the Plaguelands), the deathless (the free risen dead: wardens
+  with cleavers and hooded deathstalkers with two daggers in bands of three or more, plaguebrewers throwing plague among
+  the later ones), worg packs (Shadowmaw Worgs) and Grimhowl worgen bands (rippers, a nightcaller or two among the later
+  ones); its ghosts, wraiths and hedge witches wait to be rebuilt. (The Scourge moved to the Plaguelands, 2026-12-15.) Its ways in: between dead
   trees and gravestones, a lantern post either side. Its landmarks: the ruined chapel, the deathless' plague camp, the
   witch's hut, and since the crypt was folded in, **the graveyard** (the mausoleum inside an iron railing, its gate
   toward its camp with a green lamp either side, rows of headstones over their mounds, dark yews at its corners), the
@@ -738,7 +743,19 @@ the band's bottom up to five above it.
   two night-time undead zones being too alike; its dead (skeletons and ghoul packs) live there now and its graveyard is
   one of their landmarks. (Its code stays, unflown: `crypt` keeps its place in the zones' seed order so the others' and
   your city's seeds stay put; the Lich and his quest wait unused.) The forest keeps woodland things (goblins, gnolls, orcs, wolves).
-- **The haunted woods' risen dead lie in the ground** (skeletons as heaps of bones, zombies and ghouls where they fell; its ghosts, witches and the deathless don't) until you come within **9.5 m** of one, then the whole
+- **The Plaguelands** (`plague`, The Blighted Marches; settlement Dawn's Vigil; Steve 2026-12-15: "quintessential
+  WoW", after the Eastern and Western Plaguelands and Tirisfal's edge; open ground from its own chunk deck): daylight
+  through a sickly yellow-green fog over grey-brown blight, stands of dead wood, the dead orchards' rows of bare fruit
+  trees in sick yellow leaf, grey crags, broken fences and farm walls, graves and bones; ringed by grey crags. The
+  Scourge, moved in from the haunted woods: the Mouldering Dead, Gravegnaw ghoul packs, Mournveil banshee choirs,
+  skeleton bands (shared with the haunted woods), Blightsworn necromancers among the dead they raised, Gutstitch
+  abominations (Butchers with their zombies, a Spewer among the later ones), Blightwing Gargoyle roosts, Gravespinner
+  Fiend nests, Charnel Grub broods (a Devourer among the later ones), the plague's beasts (Blightfur Grizzlies,
+  Blightback Swine, Runescar Plaguehounds) and the Mossrot trolls (risen Shamblers, living Cannibals hexing behind
+  them). Landmarks: the plague camp (the Cult of the Damned's: necromancers, zombies or ghouls keep it), the bone pit
+  and the ritual circle (all three from the haunted woods). Its boss is the Lich (the skeleton mage drawn 4.2 m) in The
+  Lich's Barrow, with ghouls rising at his side. Music: the graveyard's for now.
+- **The haunted woods' and the Plaguelands' risen dead lie in the ground** (skeletons as heaps of bones, zombies and ghouls where they fell; ghosts, witches and the deathless don't) until you come within **9.5 m** of one, then the whole
   camp gets up (**1.5 s**, up to 0.45 s apart) before fighting. Lying or getting up, they can't be hit.
 - **A boss** waits in his lair on his own ground for his quest: the forest's in the ruins, each zone's in its far chunk.
 
@@ -1618,7 +1635,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Marsh Wasp | 50 | 5 | 0.55 s | 2 | The swamp's: very fast and fragile, a sting. Hitting it interrupts it |
 | Bogscale Adder | 140 | 13 | 0.95 s | 4 | The swamp's adders, in twos and threes: a long banded ground snake (brick red, cream rings edged black), the front raised, a broad viper's head; draws back and lunges (a 1.9 m reach). Hitting it interrupts it |
 | Bogscale Serpent | 250 | 17 | 1 s | 5 | The swamp's hooded serpents, one or two with the adders: rears 2.6 m tall into a huge ribbed hood edged with a flame-coloured frill of spines, a crested lizard's head on top; draws the hood back and strikes down (a 2.3 m reach). Can't be interrupted |
-| Mouldering Dead | 150 | 11 | 1 s | 3 | The zombie, the haunted woods': slow and sturdy, shambling, both fists brought down overhead. Hitting it interrupts it |
+| Mouldering Dead | 150 | 11 | 1 s | 3 | The zombie, the Plaguelands': slow and sturdy, shambling, both fists brought down overhead. Hitting it interrupts it |
 | Gravegnaw Ghoul | 100 | 9 | 0.7 s | 3 | The ghoul, the crypt's: quick and frail, hunched and long-armed, in packs; it lopes in and rakes with both claws (1.5 m). Lies on the floor in the crypt till you come close. Hitting it interrupts it |
 | Dune Bandit | 95 | 8 | 0.8 s | 2 | The desert's: the Redmask Cutthroat in sun-bleached sand and rust, quick, in gangs, a short sword. Hitting it interrupts it |
 | Prickling | 60 | 5 | 0.65 s | 1 | The desert's: a small biting cactus. Hitting it interrupts it |
@@ -1643,11 +1660,11 @@ items and levels counted before achievements came in count towards them. Defined
 | Silvermane Wolf | 90 | 7 | 0.7 s | 2 | The wild plains' highlands' (the Hinterlands' wolves, until that zone ships): the timber wolf in silver-white, very fast, in packs, a touch tougher than the canyons'. Hitting it interrupts it |
 | Frost Raider | 110 | 9 | 0.85 s | 2 | The snowfields': axe-men in war parties. Hitting it interrupts it |
 | Shadowmaw Worg | 200 | 13 | 0.75 s | 4 | The haunted woods' worgs, in packs of two to four: a wolf grown huge, a great black mane, long legs, jaws agape, pale glowing eyes; quick, a lunging bite. Hitting it interrupts it |
-| Runescar Plaguehound | 170 | 12 | 0.7 s | 4 | The haunted woods' plague dogs (the Plaguelands' darkhounds, here until that zone comes), in packs of two to four: a lean, deep-chested slate-grey hound on long legs, a long snout bared in a grin of teeth, tall swept-back ears, a ragged bone-white mane, glowing green rune circles on its shoulders and haunches, its paws wrapped in green plague fire; a snapping bite. Hitting it interrupts it |
+| Runescar Plaguehound | 170 | 12 | 0.7 s | 4 | The Plaguelands' plague dogs (its darkhounds), in packs of two to four: a lean, deep-chested slate-grey hound on long legs, a long snout bared in a grin of teeth, tall swept-back ears, a ragged bone-white mane, glowing green rune circles on its shoulders and haunches, its paws wrapped in green plague fire; a snapping bite. Hitting it interrupts it |
 | Spellmaw Felhound | 210 | 14 | 0.75 s | 5 | Moonwood's demon hounds (Felwood's, parked by the satyrs' fel circle until Felwood is built), in pairs, threes further in: a low orange-red scaly hound netted with dark cracks, an eyeless jaw full of teeth, two bone horns sweeping forward, a black-and-bone banded back with a fringe of quills and two tentacles arching over its head, each ending in a red star; quick, a savage bite. Hitting it interrupts it |
-| Gutstitch Butcher | 420 | 26 | 1.3 s | 6 | The abomination: a 3 m hulk of stitched dead flesh, its belly split open (ribs across the gash, guts spilling, an iron band riveted over it), a cleaver, a meat hook and a third arm with another cleaver; slow, with a heavy chop (2.1 m). The Plaguelands' brute, in the haunted woods till that zone ships, leading zombies. Staggers only a little when hit |
+| Gutstitch Butcher | 420 | 26 | 1.3 s | 6 | The abomination: a 3 m hulk of stitched dead flesh, its belly split open (ribs across the gash, guts spilling, an iron band riveted over it), a cleaver, a meat hook and a third arm with another cleaver; slow, with a heavy chop (2.1 m). The Plaguelands' brute, leading zombies. Staggers only a little when hit |
 | Gutstitch Spewer | 340 | 20 | 1.2 s | 6 | The Butcher's bile-bloated kin: sallow green hides, the gash and the boils on its back full of glowing bile; keeps about 9 m back and spits bile. Among the later abomination camps |
-| Mossrot Shambler | 170 | 13 | 0.85 s | 4 | A risen troll of the Mossrot tribe (the Plaguelands' Zul'Mashar trolls, in the haunted woods till that zone ships): hunched, bleached parchment skin bound in grave wraps, a dead-white mohawk and muttonchops, moss-green feet, a mossy hide over one shoulder, eyes a dim green glow; rakes with both claws (1.6 m). Hitting it interrupts it |
+| Mossrot Shambler | 170 | 13 | 0.85 s | 4 | A risen troll of the Mossrot tribe (the Plaguelands' Zul'Mashar trolls): hunched, bleached parchment skin bound in grave wraps, a dead-white mohawk and muttonchops, moss-green feet, a mossy hide over one shoulder, eyes a dim green glow; rakes with both claws (1.6 m). Hitting it interrupts it |
 | Mossrot Cannibal | 120 | 16 | 1.05 s | 3 | One of the Mossrot living: the troll witch doctor in yellow-green with a crimson crest; casts bolts of green hex from about 9 m behind the shamblers. Hitting it interrupts it |
 | Grimhowl Ripper | 190 | 14 | 0.8 s | 4 | The haunted woods' worgen: hunched blue-slate wolf-men with a pale crest, huge clawed hands and a gold loincloth, in bands of two to five; a two-claw rake. Hitting it interrupts it |
 | Grimhowl Nightcaller | 140 | 15 | 1 s | 4 | The Grimhowl's shadow-weavers: pale silver-furred, a tattered violet mantle, orbs of shadow in both hands; keeps about 9 m back and hurls bolts of shadow. Hitting it interrupts it |
@@ -1655,9 +1672,9 @@ items and levels counted before achievements came in count towards them. Defined
 | Glimmerwing Darter | 110 | 11 | 0.75 s | 3 | Moonwood's faerie dragons, in flights, leaving you be until one of the flight is hit: always on the wing, a little turquoise lizard with spotted back, yellow belly and a round frog-like head with big glossy eyes, orange cheek frills and crest, a curled spiral tail, on huge butterfly wings (orange-red to rose, a navy border with yellow spots and a crescent moon); rears back and darts in to bite. Hitting it interrupts it |
 | Bound Voidwalker | 260 | 13 | 1.05 s | 5 | Classic's voidwalker, called up by Moonwood's satyr hellcallers (one beside each hellcaller, two and two further in; the Fel Circle's guards): a hulking demon of deep-blue shadow with no legs, its waist running down into a tail of smoke that floats it over the ground, a great humped back with the shoulders rising round a small low head (two pale eyes under a heavy brow), long thick arms with three-taloned hands, chunky bronze bracers set with green stones; slow and hard to shift, it clubs down with both fists (2.5 m). It finishes its swing when hit (poise) |
 | Starfallen Apparition | 150 | 13 | 0.75 s | 4 | Moonwood's Highborne ghosts, made of light rather than flesh (Steve: "more like energy"): a tall peaked cowl with no face, only two glowing eyes, a body of cyan light streaked in spirals and wound round with ribbons of light (Steve: "more swirly, but not like an elemental") drawn in at the waist and running down into a tail bound by three glowing bands that sweeps back low over the ground and curls up to a point like a wisp of smoke (it floats; no legs), long thin arms of light trailing streamers and ending in long talons; drawn self-lit and see-through; two to five together; a two-talon rake. Hitting it interrupts it |
-| Gravespinner Fiend | 300 | 18 | 0.95 s | 6 | The haunted woods' crypt fiends (the Scourge's raised nerubians, of the Plaguelands, Stratholme, Razorfen Downs and Naxxramas; here until the Plaguelands zone ships), alone, in pairs and threes: a gaunt hunched torso standing up out of a spider's body, six banded legs with round bone knee caps and hooked feet, a great dark shaggy abdomen behind, a grey hooded head of its own on a neck (a flat face, a cluster of six dark spider's eyes glowing green, a gem on the brow, two long furred mandibles hanging over the chest, a dark mane down its back); purple wrappings, an olive ribbed belly, a gold sash; big and slow to turn, a lunging rake of both talons |
-| Blightwing Gargoyle | 210 | 14 | 0.85 s | 4 | The haunted woods' gargoyles (the Scourge's, of the Plaguelands, Stratholme and Naxxramas; here until the Plaguelands zone ships), in roosts of two to four: gaunt, hunched, long-armed fiends of cracked blue-grey stone, great dusky bat's wings held high, a bat's pug-nosed face with an underbite of fangs, big pointed ears, plague-green eyes, a shaggy white mane, a whip of a tail with a spade; quick on the ground, a two-claw rake |
-| Mournveil Banshee | 150 | 13 | 0.75 s | 4 | The haunted woods' banshees: the pale blue-white ghost of an elven woman, a great upswept mane of icy hair, long ears, a white gown flaring to the ground in tatters and fading to a cold glow (she floats; no legs), long bell sleeves, clawed hands; in choirs of two to four; a two-claw rake. Hitting it interrupts it |
+| Gravespinner Fiend | 300 | 18 | 0.95 s | 6 | The Plaguelands' crypt fiends (the Scourge's raised nerubians, of the Plaguelands, Stratholme, Razorfen Downs and Naxxramas), alone, in pairs and threes: a gaunt hunched torso standing up out of a spider's body, six banded legs with round bone knee caps and hooked feet, a great dark shaggy abdomen behind, a grey hooded head of its own on a neck (a flat face, a cluster of six dark spider's eyes glowing green, a gem on the brow, two long furred mandibles hanging over the chest, a dark mane down its back); purple wrappings, an olive ribbed belly, a gold sash; big and slow to turn, a lunging rake of both talons |
+| Blightwing Gargoyle | 210 | 14 | 0.85 s | 4 | The Plaguelands' gargoyles (the Scourge's, of the Plaguelands, Stratholme and Naxxramas), in roosts of two to four: gaunt, hunched, long-armed fiends of cracked blue-grey stone, great dusky bat's wings held high, a bat's pug-nosed face with an underbite of fangs, big pointed ears, plague-green eyes, a shaggy white mane, a whip of a tail with a spade; quick on the ground, a two-claw rake |
+| Mournveil Banshee | 150 | 13 | 0.75 s | 4 | The Plaguelands' banshees: the pale blue-white ghost of an elven woman, a great upswept mane of icy hair, long ears, a white gown flaring to the ground in tatters and fading to a cold glow (she floats; no legs), long bell sleeves, clawed hands; in choirs of two to four; a two-claw rake. Hitting it interrupts it |
 | Duskplume Hippogryph | 230 | 15 | 0.9 s | 5 | Moonwood's hippogryphs, in flocks of two to four: a great raptor's head with a hooked beak, a swept crest and antlers, sapphire plumage on the neck and breast, green wings held high, taloned forelegs and a stag's tan hindquarters; a stabbing peck (2.1 m). Hitting it interrupts it |
 | Sniggerjaw Hyena | 130 | 9 | 0.65 s | 3 | The wild plains' pack hunters, in packs of three to five: lanky and sloping, tawny with dark spots, a stiff dark crest down the neck, a black muzzle snarling with white teeth, dark stockings; weak alone, quick, a snapping bite. Hitting it interrupts it |
 | Sunhide Lion | 210 | 14 | 0.8 s | 4 | The wild plains' maned lions, leading the later prides: a golden cat with a great shaggy dark-brown mane of pointed locks running down the spine, a tufted tail, long sabre fangs and hooked claws; a pouncing bite. Hitting it interrupts it |
@@ -1668,7 +1685,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Mosscrest Gorilla | 240 | 15 | 0.85 s | 4 | The jungle's gorillas, in troops of two or three: a blue-black ape with a colossal hump of shoulders, the small head sunk low before it under a tall crest of fur, a bare grey face of heavy brow, broad flat nose and an underbite of two great tusks; huge long arms shaggy at the forearms, pale knuckled hands; a big swinging punch. Hitting it interrupts it |
 | Mosscrest Silverback | 400 | 24 | 1.2 s | 6 | The gorillas' elders, leading the later troops: bigger, charcoal with a silver saddle over the hump and back, a white crest, beard and sideburns; brings both fists down in a slow crushing smash and finishes it whatever you do (poise) |
 | Highland Grizzly | 260 | 16 | 0.85 s | 5 | The snowfields' bears, in pairs and threes: a great brown grizzly, hump-shouldered, snarling, quick for its bulk; a lunging bite. Hitting it interrupts it |
-| Blightfur Grizzly | 280 | 16 | 0.85 s | 5 | The haunted woods' diseased bears, in pairs and threes: the grizzly in a sickly mauve-grey coat, crusted with blistered sores and raked down the flanks to the ribs, a little tougher; a lunging bite. Hitting it interrupts it |
+| Blightfur Grizzly | 280 | 16 | 0.85 s | 5 | The Plaguelands' diseased bears, in pairs and threes: the grizzly in a sickly mauve-grey coat, crusted with blistered sores and raked down the flanks to the ribs, a little tougher; a lunging bite. Hitting it interrupts it |
 | Rimehorn Yeti | 380 | 22 | 1.25 s | 5 | The snowfields' heavy, in twos and threes: a hulking white-furred ape with a bare blue face, chest and hands, a white beard, long ridged horns swept out sideways; a slow two-fisted smash. Can't be interrupted |
 | Orc Grunt | 170 | 13 | 0.95 s | 3 | The forest's: hulking green orcs in Horde-red harness, a war axe and a round shield, in warbands with the wolves they keep (the farmstead's squatters later on); an overhead chop (1.6 m). Hitting it interrupts it |
 | Orc Doomcaller | 125 | 15 | 1.05 s | 3 | The orcs' warlocks, one in each warband: a maroon robe, a horned-skull staff with a violet orb; keep about 9 m back and hurl shadow bolts. Hitting it interrupts it |
@@ -1722,7 +1739,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Shardfall Infernal | 420 | 24 | 1.3 s | 6 | Moonwood's, by the Fel Circle (parked there until Felwood is built): a demon of separate grey boulders held together by fel fire, each stone glowing green where it faces the joint, a small skull sunk between huge shoulder stones under a crown of green flame, a Y of fel light down its chest; one alone at first, then beside the satyrs' hellcallers, two together further in. A slow two-fisted smash; can't be interrupted |
 | Hedge Witch | 115 | 14 | 1 s | 3 | The haunted woods': keeps about 9 m away and hurls fire |
 | Deathless Warden | 160 | 13 | 0.95 s | 3 | The haunted woods': the free risen dead, gaunt and rotting, in a blackened iron helm and heavy spiked pauldrons over a ragged lavender shawl and grey scale mail, bones breaking through at elbow and knee; a cleaver of an axe (1.6 m), in bands of three or more. Hitting it interrupts it |
-| Blightsworn Necromancer | 120 | 15 | 1.05 s | 4 | A living cultist of the plague (after Classic's Cult of the Damned), in the haunted woods' skeleton and zombie camps until the Plaguelands come: a black robe to the ground, a tall pointed hat, spiked pauldrons, a staff with a glowing green crystal. He stands among the dead he raised (they lie in the ground, he doesn't), keeps about 9 m back and throws shadow bolts. Hitting it interrupts it |
+| Blightsworn Necromancer | 120 | 15 | 1.05 s | 4 | A living cultist of the plague (after Classic's Cult of the Damned), among the Plaguelands' skeletons and zombies: a black robe to the ground, a tall pointed hat, spiked pauldrons, a staff with a glowing green crystal. He stands among the dead he raised (they lie in the ground, he doesn't), keeps about 9 m back and throws shadow bolts. Hitting it interrupts it |
 | Deathless Plaguebrewer | 115 | 15 | 1 s | 3 | The deathless's casters, in the later bands: a long dark-green hooded robe, glowing vials at the belt; keep about 9 m away and throw flasks of green plague. Hitting it interrupts it |
 | Deathless Deathstalker | 125 | 11 | 0.75 s | 3 | The deathless's rogues, from the first bands on: a peaked dark-plum hood, studded leathers, a dagger in each hand; quick, a quick stab. Hitting it interrupts it |
 | Wild Bull | 380 | 22 | 1.2 s | 5 | The wild plains' heavy: fast, a heavy charge. Can't be interrupted |
@@ -1732,9 +1749,9 @@ items and levels counted before achievements came in count towards them. Defined
 | Haybound Thresher | 220 | 15 | 0.95 s | 4 | The wild plains' rogue harvest golems, in twos and threes: a stout iron farm machine dressed as a scarecrow (patched olive burlap shirt, green trousers, a stiff mustard yoke, a floppy hat, glowing red eyes) with three long scythe claws on each hand; a slow, wide two-claw slash |
 | Haybound Scarewatch | 320 | 20 | 1.05 s | 6 | The bigger, tougher harvest golem, among the later threshers: the same machine in a brick-red shirt and plum trousers; a heavier slash, and it doesn't flinch |
 | Ridgeback Boar | 125 | 10 | 0.85 s | 2 | The wild plains': low, heavy-fronted boars with a tall black crest and a great pair of tusks, in sounders of three to five; a dip of the head and a hooking toss of the tusks. Hitting it interrupts it |
-| Charnel Grub | 150 | 11 | 0.95 s | 3 | The haunted woods' carrion grubs, in broods of three and four: a fat golden maggot about 1.4 m long and knee-high, eleven ridged segments, a blunt eyeless head with a round pink sucker of a mouth ringed with teeth and two hooked mandibles; slow, rears up and lunges with a bite. The Plaguelands' grubs, here till that zone ships. Hitting it interrupts it |
+| Charnel Grub | 150 | 11 | 0.95 s | 3 | The Plaguelands' carrion grubs, in broods of three and four: a fat golden maggot about 1.4 m long and knee-high, eleven ridged segments, a blunt eyeless head with a round pink sucker of a mouth ringed with teeth and two hooked mandibles; slow, rears up and lunges with a bite. The Plaguelands' grubs, here till that zone ships. Hitting it interrupts it |
 | Charnel Devourer | 260 | 17 | 1 s | 5 | The bigger, tougher grub among the later broods: the same maggot half as big again, in amber and blood-brown. Hitting it interrupts it |
-| Blightback Swine | 140 | 10 | 0.85 s | 2 | The haunted woods' plagued boars, in sounders of three to five: the boar corpse-grey, dark hollows round its eyes, its ribs bare through rotted hide, a few sores; a dip of the head and a hooking toss of the tusks. Hitting it interrupts it |
+| Blightback Swine | 140 | 10 | 0.85 s | 2 | The Plaguelands' plagued boars, in sounders of three to five: the boar corpse-grey, dark hollows round its eyes, its ribs bare through rotted hide, a few sores; a dip of the head and a hooking toss of the tusks. Hitting it interrupts it |
 | Tallgrass Strider | 115 | 9 | 0.85 s | 2 | The wild plains' plainstriders: big flightless birds, an egg of a body on long banded legs, a long red-and-blue neck, a tall blue casque and a hooked beak, in flocks of two to five; leave you be till one of their flock is hit, then rear the neck back and stab down with the beak (1.6 m). Hitting it interrupts it |
 | Armabee | 90 | 7 | 0.7 s | 2 | The jungle's: armoured bees, quick, in swarms. Hitting it interrupts it |
 | Vinefang Headhunter | 140 | 12 | 0.9 s | 3 | The jungle's trolls: lanky, hunched and tusked, sky-blue with a red crest, in war bands of three to six; a long spear that reaches 2.2 m. Hitting it interrupts it |

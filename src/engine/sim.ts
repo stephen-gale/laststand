@@ -1479,7 +1479,7 @@ function updateCamps(s: State, ev: GameEvent[]) {
     const dist = Math.hypot(p.pos.x - def.x, p.pos.z - def.z);
     const mine = living.get(c.id) ?? [];
     if (c.status === 'dormant' && dist < CAMP.wake && s.phase === 'fight') {
-      const ground = def.cave ? dungeonAt(z, def)?.kind : undefined, lying = ground === 'crypt' || ground === 'haunted'; // the graveyard's dead lie in the ground till you come close (its spirits and the living drift about)
+      const ground = def.cave ? dungeonAt(z, def)?.kind : undefined, lying = ground === 'crypt' || ground === 'haunted' || ground === 'plague'; // the graveyard's dead lie in the ground till you come close (its spirits and the living drift about)
       def.enemies.forEach((type, k) => {
         const a = (k / def.enemies.length) * Math.PI * 2 + 0.4;
         let r: number; [r, s.seed] = rand(s.seed);
