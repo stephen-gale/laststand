@@ -165,8 +165,8 @@ def tip_of(leg, side):
     return Q + (J0[FEET[leg][0 if side == 'L' else 1]] - Q) * s
 
 # ---- The atlas ----
-(S_BAND, S_BONE, S_HAIR, S_QUILL, S_BELLY, S_HEAD, S_FACE, S_CLAW, S_SKIN, S_SASH) = \
-    (0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (0, 7), (1, 0), (1, 1)
+(S_BAND, S_BONE, S_HAIR, S_QUILL, S_BELLY, S_HEAD, S_FACE, S_CLAW, S_SKIN, S_SASH, S_LOCK) = \
+    (0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (0, 7), (1, 0), (1, 1), (1, 2)
 
 def fiend(band, band_lt, bone, bone_dk, hair, belly, skin, sash, eye):
     return dict(band=band, band_lt=band_lt, bone=bone, bone_dk=bone_dk, hair=hair, belly=belly, skin=skin, sash=sash, eye=eye)
@@ -231,6 +231,11 @@ def paint_all(P):
         f = (v * 3) % 1
         return mix(P['sash'] * 0.55, P['sash'], ss(0.0, 0.3, f) * ss(1.0, 0.7, f)) * (0.8 + 0.2 * ss(0.0, 0.5, top(u)))
     paint(S_SASH, sash)
+    def lock(u, v):  # (a lock of hair: dark at the root, a violet sheen toward the tip, two soft streaks along it)
+        streak = 0.5 + 0.5 * np.cos(u * 2 * math.pi * 3)
+        col = mix(P['hair'] * 0.7, P['hair'] * 1.6 + P['band'] * 0.35, ss(0.15, 1.0, v))
+        return col * (0.85 + 0.25 * streak) * blotch(amt=0.05)
+    paint(S_LOCK, lock)
 
 for vname in ('variant-a', 'variant-b'):
     paint_all(PALETTES[vname]); K.save_png(f'{KEY}_{vname}', f'{OUT}/{KEY}-{vname}_texture.png')
@@ -250,13 +255,43 @@ CZ = 1.05
 # The cephalothorax: low and broad between the legs' roots, under the torso.
 sweep(body, S_HAIR, [V(0, y, CZ + dz) for y, dz in ((-0.6, -0.05), (-0.35, 0.02), (0.05, 0.05), (0.45, 0.02), (0.7, 0.05))],
       [0.3, 0.52, 0.6, 0.52, 0.3], [0.26, 0.4, 0.44, 0.38, 0.3], [0.2, 0.3, 0.34, 0.3, 0.2], BODY, sides=10)
-# The abdomen: a great round dark bulb behind, its hair only painted on, rising a little toward its back. (Steve
-# 2026-12-16: the quills, the pale horns and every white spike threw it off: none now.)
+# The abdomen: a great round dark bulb behind, rising a little toward its back, under a shaggy coat (below). (Steve
+# 2026-12-16: the quills, the pale horns and every white spike threw it off: none now; then "add some hair back".)
 ay = [0.25, 0.5, 0.9, 1.35, 1.8, 2.15, 2.35]
 az = [CZ + 0.15, CZ + 0.25, CZ + 0.45, CZ + 0.55, CZ + 0.5, CZ + 0.35, CZ + 0.2]
 sweep(body, S_HAIR, [V(0, y, z) for y, z in zip(ay, az)], [0.35, 0.6, 0.8, 0.86, 0.78, 0.52, 0.0],
       [0.32, 0.5, 0.7, 0.76, 0.66, 0.42, 0.0], [0.28, 0.42, 0.55, 0.58, 0.5, 0.32, 0.0],
       lambda t: lerp_w(BODY, ABD, min(1, t * 3)), sides=12)
+# Its coat (Steve 2026-12-16: "add some hair back", as the reference's shaggy abdomen): broad, thick locks lying along
+# the surface and drooping back and down, rows overlapping from the waist to the rump; flat locks, not spikes.
+fur = Part(f'{KEY}_fur')
+ARX, ARU = [0.35, 0.6, 0.8, 0.86, 0.78, 0.52, 0.0], [0.32, 0.5, 0.7, 0.76, 0.66, 0.42, 0.0]
+def lock(part, root, n, d, L, broad, bones, droop=0.35, lift=0.5):
+    """A lock of hair from root (on a surface of normal n) along d, standing off the surface by `lift` and curling
+    down at the end (a bent clump, thick enough not to shimmer)."""
+    d = (d - n * d.dot(n)).normalized()
+    a = root - n * 0.04
+    mid = root + d * (L * 0.5) + n * (L * lift * 0.6)
+    tip = root + d * L + n * (L * lift * 0.7) - V(0, 0, L * droop)
+    w = [broad * k for k in (0.75, 1.0, 0.85, 0.6, 0.3, 0.0)]
+    pts = [a, a.lerp(mid, 0.5), mid, mid.lerp(tip, 0.4), mid.lerp(tip, 0.75), tip]
+    up = n.cross(d)
+    sweep(part, S_LOCK, pts, [x * 0.45 for x in w], w, w, bones, up=up, sides=5)
+rf = np.random.default_rng(11)
+for row, y in enumerate((0.42, 0.68, 0.94, 1.2, 1.46, 1.72, 1.98)):
+    zc = float(np.interp(y, ay, az)); rx = float(np.interp(y, ay, ARX)); ru = float(np.interp(y, ay, ARU))
+    for k in range(9):
+        ang = math.radians(-100 + 200 * k / 8 + (rf.random() - 0.5) * 12 + (row % 2) * 11)
+        n = V(math.sin(ang) / rx, 0, math.cos(ang) / ru).normalized()
+        root = V(math.sin(ang) * rx * 0.97, y, zc + math.cos(ang) * ru * 0.97)
+        side = V(math.sin(ang), 0, 0)
+        top = math.cos(ang)  # (1 on the ridge: the longest, shaggiest locks stand there)
+        lock(fur, root, n, V(0, 1, 0) + side * 0.3, 0.5 + 0.3 * top + 0.15 * rf.random(), 0.1 + 0.03 * rf.random(),
+             lerp_w(BODY, ABD, min(1, (y - 0.25) / 0.8)), droop=0.2 + 0.25 * abs(math.sin(ang)), lift=0.35 + 0.4 * max(0, top))
+# A tuft over the rump, hanging.
+for sx in (-0.2, 0.0, 0.2):
+    lock(fur, V(sx, 2.15, float(np.interp(2.15, ay, az)) + 0.3), V(0, 0.6, 0.8).normalized(), V(sx, 1, -0.4), 0.45, 0.16, ABD, droop=0.3)
+
 # ======== The torso: gaunt, hunched forward, standing up out of the spider body ========
 TP = [V(0, -0.25, CZ + 0.3), V(0, -0.38, CZ + 0.8), V(0, -0.52, CZ + 1.25), V(0, -0.64, CZ + 1.6), V(0, -0.7, CZ + 1.82)]
 sweep(body, S_SKIN, TP, [0.34, 0.27, 0.4, 0.56, 0.4], [0.28, 0.24, 0.3, 0.36, 0.26], [0.28, 0.24, 0.3, 0.36, 0.26], BODY,
@@ -285,7 +320,17 @@ for sx in (-1, 1):
     r0 = V(sx * 0.1, -1.3, CZ + 2.06)
     tube(hd, S_CLAW, [r0, r0 + V(sx * 0.05, -0.06, -0.1), r0 + V(sx * 0.02, -0.1, -0.22), r0 + V(-sx * 0.06, -0.08, -0.3)],
          [0.055, 0.05, 0.035, 0], HEAD, sides=7)
-for part in (hd, eyes):  # (the head drawn big, as WoW draws heads, grown about the top of the neck)
+# The mane (as the reference's): a crest of dark locks from the crown sweeping back and down the back of the neck.
+mane = Part(f'{KEY}_mane')
+for k in range(7):
+    t = k / 6
+    y = -1.14 + 0.36 * t
+    zc = float(np.interp(y, [s_[0] for s_ in SK][::-1], [s_[1] for s_ in SK][::-1]))
+    for sx in ((0,) if k % 2 == 0 else (-0.06, 0.06)):
+        root = V(sx, y, CZ + zc + 0.13 - 0.05 * t)
+        n = V(sx * 3, 0.3, 1).normalized()
+        lock(mane, root, n, V(sx * 2, 1, 0.6 - 0.6 * t), 0.4 + 0.18 * t, 0.1 + 0.02 * t, HEAD, droop=0.12 + 0.2 * t, lift=0.6)
+for part in (hd, eyes, mane):  # (the head drawn big, as WoW draws heads, grown about the top of the neck)
     part.verts = [NECK1 + (v - NECK1) * 1.35 for v in part.verts]
 
 # ======== The six legs: wrapped, pale bone at the knees, pale hooked feet ========
@@ -325,7 +370,11 @@ for side in 'LR':
         dd = (d + V(sx * 0.0 + k * 0.25, 0, -0.15)).normalized()
         spike(spk, S_CLAW, wr + d * 0.12 + V(k * 0.05, 0, 0), dd, 0.62 - abs(k) * 0.1, 0.05, W3, bend=V(0, 0, -0.5), sides=5)
 
-parts = [body.build(), hd.build(), limbs.build(subdiv=0), spk.build(subdiv=0), eyes.build(subdiv=0)]
+for k in range(4):  # (the mane runs on down the back of the neck to between the shoulders)
+    t = k / 3
+    root = NECK1.lerp(NECK0, t) + V(0, 0.12 + 0.06 * t, 0.02)
+    lock(mane, root, V(0, 1, 0.3).normalized(), V(0, 0.8, -0.3 - 0.3 * t), 0.42, 0.12, BODY, droop=0.25, lift=0.4)
+parts = [body.build(), hd.build(), limbs.build(subdiv=0), fur.build(subdiv=0), mane.build(subdiv=0), spk.build(subdiv=0), eyes.build(subdiv=0)]
 tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in parts)
 print(KEY.upper(), 'triangles', tris, [(o.name, sum(len(p.vertices) - 2 for p in o.data.polygons)) for o in parts])
 
