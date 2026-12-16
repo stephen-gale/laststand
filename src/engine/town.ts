@@ -49,6 +49,8 @@ export const FOLK = ['v_chef', 'v_elder', 'v_lady', 'v_worker', 'v_workwoman', '
   'folk_knight_dwarf', 'folk_rogue_dwarf', 'folk_mage_dwarf', 'folk_knight_gnome', 'folk_rogue_gnome', 'folk_mage_gnome',
   'folk_rogue_nightelf', 'folk_mage_nightelf', 'folk_knight_nightelf'];
 
+/** The city's name (it's one city, the same for everyone: Steve, 2026-12-16). */
+export const CITY_NAME = 'Kingsreach';
 const NAMES = ['Ashford', 'Brindlemere', 'Cobble Hythe', 'Dunwick', 'Elderholt', 'Fallowmere', 'Greystone', 'Hollowbrook', 'Ivyreach',
   'Kestrel Cross', 'Larkspur', 'Millbridge', 'Northfold', 'Oakhollow', 'Pennycross', 'Quillford', 'Ravensmoor', 'Saltmarsh', 'Thornbury',
   'Underhill', 'Vale End', 'Westmere', 'Wyncombe', 'Yarrowby'];
@@ -63,10 +65,6 @@ const SIZE: Record<string, number> = { home_a: 2.0, home_b: 2.3, tavern: 2.9, bl
 const SANCTUM_SCALE = 0.8;
 /** The Shadowed Hall's (the Halloween pack's crypt, dark): just bigger than a house (Steve, 2026-12-16), about 4.5 by 6 m and 6 m tall. */
 const HALL_SCALE = 0.75;
-/** How far in front of the barracks' and archery range's doors nothing else is built (m), so their way in is clear. */
-const APRON = 2.4;
-/** How far from the garrison's middle an open spot for it may be (m) before a nearer home, mill or smithy makes way. */
-const SANCTUM_NEAR = 18;
 /** Buildings drawn bigger than the pack has them (its barracks and archery range are made to fit one hex, as small as a
  *  cottage): how much bigger, and a little taller again so they don't look squat. */
 const GROW: Record<string, number> = { barracks: 1.6, archery: 1.6 };
@@ -75,6 +73,42 @@ const GROW_TALL = 1.15;
 export const SETTLEMENT = { wide: 32, deep: 24 };
 /** What's being laid out: your city, or a wild zone's settlement. */
 export type TownKind = 'city' | 'settlement';
+
+/** Which way a building's door faces: south (toward the camera), north, east or west. */
+const DOOR = { s: 0, n: Math.PI, e: Math.PI / 2, w: -Math.PI / 2 } as const;
+/** The city's own streets beyond the gates' (in plan metres from the walls' middle, x mirrored: the plan has its main
+ *  avenue at x -4, the game's south gate at +4): the square, the avenue on north to the Wizard's Sanctum, the street along the
+ *  garrison's front, a lane down each side and a street along the south. */
+const CITY_STREETS: [[number, number], [number, number]][] = [
+  [[-4, 4], [-4, -12]], [[-29, -7], [26, -7]], [[-9, 1.5], [1, 1.5]], [[-9, 4.5], [1, 4.5]], [[-9, 7], [1, 7]], // (the square: its well in the middle)
+  [[-20, -7], [-20, 15]], [[16, -7], [16, 15]], [[-29, 15], [29, 15]],
+];
+/** The city, building by building (Steve, 2026-12-16: hand-built, one city for everyone). In plan metres (see
+ *  CITY_STREETS) and the way each door faces. North (the top): the garrison: the barracks, the Wizard's Sanctum at the
+ *  avenue's head and the archery range, catapults in the north-east corner, the Shadowed Hall tucked into the north-west
+ *  one. Between the garrison street and the gates' street: the market by the square, the tavern, the smithy, the
+ *  lumber mill and houses. South of it: the church facing the square, the Tree Shrine by the west gate, and rows of
+ *  houses facing their streets. */
+const CITY_PLAN: [string, number, number, keyof typeof DOOR][] = [
+  // The garrison.
+  ['t_sanctum_colour', -4, -16.5, 's'], ['t_barracks_colour', -18, -15.5, 's'], ['t_archery_colour', 10, -16.5, 's'],
+  ['t_weaponrack', -21, -9.6, 's'], ['t_weaponrack', -15, -9.6, 's'], ['t_target', 7, -9.6, 's'], ['t_target', 10, -9.6, 's'], ['t_target', 13, -9.6, 's'],
+  ['t_catapult_colour', 21.5, -19, 'n'], ['t_catapult_colour', 27, -19, 'n'], ['t_hall_dark', -27.5, -18, 's'],
+  ['tree_b', -10.5, -14, 's'], ['tree_a', -10.5, -19.5, 's'], ['tree_a', 1.5, -12.5, 's'], ['tree_b', 2, -18.5, 's'],
+  // Between the garrison street and the gates' street.
+  ['t_market_colour', -13, -1.5, 's'], ['t_tavern_colour', 3.5, -1.5, 's'], ['t_blacksmith_colour', 10, -1.5, 's'],
+  ['t_lumbermill_colour', 22.5, -1.5, 's'], ['t_home_a_colour', 28.2, -1.5, 's'], ['t_home_b_colour', -25.5, -3.6, 'e'], ['t_home_a_colour', -25.5, 1, 'e'],
+  ['t_well_colour', -4, 4, 's'],
+  // South of the gates' street: the church on the square, the Tree Shrine by the west gate, a row of houses.
+  ['t_church_colour', -13, 8.8, 'n'], ['t_grove_oak', -25, 10, 'e'], ['tree_a', -8.5, 10.6, 's'], ['tree_b', 0.5, 10.6, 's'],
+  ['t_home_a_colour', 5.4, 8, 'n'], ['t_home_b_colour', 9.6, 8.2, 'n'],
+  ['t_home_b_colour', 19.6, 8.2, 'n'], ['t_home_a_colour', 23.8, 8, 'n'], ['t_home_b_colour', 28, 8.2, 'n'],
+  ['tree_a', 13.5, 11.5, 's'], ['tree_b', -17, 12, 's'],
+  // Along the south street.
+  ['t_home_b_colour', -26.6, 19.4, 'n'], ['t_home_a_colour', -22.4, 19.4, 'n'], ['t_home_b_colour', -18.4, 19.4, 'n'], ['t_home_a_colour', -14.2, 19.4, 'n'], ['t_home_b_colour', -10.2, 19.4, 'n'],
+  ['t_home_b_colour', 0.4, 19.4, 'n'], ['t_home_a_colour', 4.6, 19.4, 'n'], ['t_home_b_colour', 8.8, 19.4, 'n'], ['t_home_a_colour', 13, 19.4, 'n'],
+  ['t_home_b_colour', 17.2, 19.4, 'n'], ['t_home_a_colour', 21.4, 19.4, 'n'], ['t_home_b_colour', 25.6, 19.4, 'n'],
+];
 
 const segDist = (p: Vec, a: Vec, b: Vec) => {
   const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz, t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / l2)) : 0;
@@ -103,7 +137,8 @@ export function gateAt(c: Vec, side: Side, toward: Vec, wide = TOWN.wide, deep =
 export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: Vec }[], wide = TOWN.wide, deep = TOWN.deep, kind: TownKind = 'city'): Town {
   const shut = kind === 'city', city = kind === 'city';
   const pick = <T,>(list: T[]) => list[Math.min(list.length - 1, Math.floor(r() * list.length))];
-  const colour = pick(['blue', 'red', 'green', 'yellow'] as const), name = pick(kind === 'city' ? NAMES : HAMLETS);
+  const picked = pick(['blue', 'red', 'green', 'yellow'] as const), hamlet = pick(kind === 'city' ? NAMES : HAMLETS);
+  const colour = kind === 'city' ? 'blue' : picked, name = kind === 'city' ? CITY_NAME : hamlet; // (the city's own: always the same)
   const { seg } = TOWN, S = TOWN_SCALE, pieces: Piece[] = [], big = wide * deep / (32 * 24);
   const gates = sides.map(s => ({ side: s.side, at: gateAt(mid, s.side, s.toward, wide, deep) }));
   const x0 = mid.x - wide / 2, x1 = mid.x + wide / 2, z0 = mid.z - deep / 2, z1 = mid.z + deep / 2;
@@ -173,6 +208,16 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     }
     return Math.atan2(best.x - p.x, best.z - p.z);
   };
+  // Clutter by a door: a barrel, crates or sacks (nothing to bump into).
+  const clutter = (p: Vec, rot: number, rr: number) => {
+    const a = rot + (r() - 0.5) * 1.6, d = rr + 0.6;
+    for (let n = 0; n < 1 + Math.floor(r() * 3); n++) {
+      let b = a + (r() - 0.5) * 2.2; const kd = pick(['t_barrel', 't_crate', 't_crate_b', 't_sack', 't_bucket', 't_barrel']);
+      const off = Math.atan2(Math.sin(b - rot), Math.cos(b - rot)); // (kept off the path to the door)
+      if (Math.abs(off) < 0.6) b = rot + (off < 0 ? -0.6 : 0.6);
+      pieces.push({ kind: kd, x: p.x + Math.sin(b) * d, z: p.z + Math.cos(b) * d, rot: r() * 6.28, scale: S, r: 0 });
+    }
+  };
   const put = (kind: string, near: Vec | null, spread: number, tries = 60) => {
     const rr = SIZE[kind];
     for (let k = 0; k < tries; k++) {
@@ -180,109 +225,34 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       if (!room(p, rr)) continue;
       placed.push({ ...p, rr });
       pieces.push({ kind: `t_${kind}_${colour}`, ...p, rot: face(p), scale: S * (GROW[kind] ?? 1), r: rr * 0.85, ...(GROW[kind] ? { sy: GROW_TALL } : {}) });
-      // Clutter by its door: a barrel, crates or sacks (nothing to bump into).
-      const a = face(p) + (r() - 0.5) * 1.6, d = rr + 0.6;
-      for (let n = 0; n < 1 + Math.floor(r() * 3); n++) {
-        let b = a + (r() - 0.5) * 2.2; const kd = pick(['t_barrel', 't_crate', 't_crate_b', 't_sack', 't_bucket', 't_barrel']);
-        const off = Math.atan2(Math.sin(b - face(p)), Math.cos(b - face(p))); // (kept off the path to the door)
-        if (Math.abs(off) < 0.6) b = face(p) + (off < 0 ? -0.6 : 0.6);
-        pieces.push({ kind: kd, x: p.x + Math.sin(b) * d, z: p.z + Math.cos(b) * d, rot: r() * 6.28, scale: S, r: 0 });
-      }
+      clutter(p, face(p), rr);
       return true;
     }
     return false;
   };
   if (city) {
-    // The garrison, by the north wall either side of the main street: barracks with weapon racks, an archery range with its targets out in front.
-    const near = (kind: string, n: number, d: number, what: string[], sp = 1.6) => {
-      const b = pieces.find(q => q.kind.startsWith(`t_${kind}_`));
-      if (!b) return;
-      for (let k = 0; k < n; k++) {
-        const a = b.rot + (k - (n - 1) / 2) * sp / d, p = { x: b.x + Math.sin(a) * d, z: b.z + Math.cos(a) * d };
-        if (!room(p, 0.6)) continue;
-        pieces.push({ kind: what[k % what.length], ...p, rot: b.rot, scale: S, r: 0.5 });
-      }
-    };
-    put('barracks', { x: c.x - 15, z: z0 + 8 }, 7, 160); near('barracks', 2, SIZE.barracks + 1.8, ['t_weaponrack'], 5.5); // (either side of its door)
-    put('archery', { x: c.x + 15, z: z0 + 8 }, 7, 160); near('archery', 3, SIZE.archery + 3.5, ['t_target'], 2.2);
-    // (Their doors kept clear: nothing built in front of them, Steve found the barracks' blocked.)
-    for (const q of pieces.filter(b => /^t_(barracks|archery)_/.test(b.kind))) {
-      const k = q.kind.split('_')[1], d = SIZE[k] + APRON;
-      placed.push({ x: q.x + Math.sin(q.rot) * d, z: q.z + Math.cos(q.rot) * d, rr: APRON });
+    // The city is hand-built (Steve, 2026-12-16: one fixed city, the same for everyone, like Stormwind): CITY_PLAN's
+    // streets and buildings, drawn with the main avenue west of the middle and mirrored onto the gates.
+    const at = (dx: number, dz: number): Vec => ({ x: mid.x - dx, z: mid.z + dz });
+    for (const [a, b] of CITY_STREETS) streets.push([at(a[0], a[1]), at(b[0], b[1])]);
+    for (const [kind, dx, dz, door] of CITY_PLAN) {
+      const p = at(dx, dz), rot = -DOOR[door], k = kind.replace(/^t_/, '').replace(/_(colour|dark|oak)$/, '');
+      const rr = SIZE[k] ?? (kind.startsWith('tree') ? 0.7 : kind === 't_catapult' ? 1.6 : 0.5);
+      const scale = k === 'sanctum' ? SANCTUM_SCALE : k === 'hall' ? HALL_SCALE : k === 'grove' ? 1 : S * (GROW[k] ?? 1);
+      if (rr > 0.6) placed.push({ ...p, rr });
+      pieces.push({ kind: kind.replace('_colour', `_${colour}`), ...p, rot, scale, r: SIZE[k] ? rr * 0.85 : kind === 't_target' || kind === 't_weaponrack' ? 0.5 : rr, ...(GROW[k] ? { sy: GROW_TALL } : {}) });
+      if (/^t_(home|tavern|blacksmith|lumbermill|market)/.test(kind)) clutter(p, rot, rr);
     }
-    // The Shadowed Hall, where the Warlock learns his talents: a small dark crypt tucked into a north corner, by the
-    // walls and behind the houses (Steve: not out in the open). No random numbers.
-    const rr = SIZE.hall;
-    let best: Vec | null = null, bd = Infinity;
-    for (const cx of [x0, x1]) for (let x = Math.min(cx, cx + (cx === x0 ? 1 : -1) * 20); x <= Math.max(cx, cx + (cx === x0 ? 1 : -1) * 20); x += 0.5) {
-      for (let z = z0; z < z0 + 16; z += 0.5) {
-        const p = { x, z }, d = Math.hypot(x - cx, z - z0) + Math.abs(z - z0); // (as near the corner as fits, and right up to the north wall)
-        if (d < bd && room(p, rr)) { best = p; bd = d; }
-      }
-    }
-    if (best) {
-      placed.push({ ...best, rr });
-      pieces.push({ kind: 't_hall_dark', ...best, rot: face(best), scale: HALL_SCALE, r: rr * 0.85 });
-    }
+  } else {
+    put(pick(['home_a', 'home_b']), start, 7); put(pick(['home_a', 'home_b']), start, 8);
+    if (big >= 3) { put('market', c, 8); put('well', c, 7); } else put(city && r() < 0.25 ? 'market' : 'well', c, 5);
+    if (city) put('tavern', big >= 3 ? c : null, big >= 3 ? 14 : 0);
+    const extras = big >= 3
+      ? ['blacksmith', 'church', 'lumbermill', 'windmill', ...Array.from({ length: Math.round(big * 4.5) }, (_, k) => (k % 2 ? 'home_a' : 'home_b'))]
+      : city ? ['home_a', 'home_b', 'home_a', 'home_b', pick(['blacksmith', 'church', 'lumbermill', 'blacksmith']), 'home_a', r() < 0.4 ? 'windmill' : 'home_b', 'home_a', 'home_b']
+        : [pick(['tavern', 'blacksmith', 'tavern']), 'home_a', 'home_b', pick(['church', 'lumbermill', 'windmill', 'blacksmith']), 'home_a'];
+    for (const k of extras) put(k, null, 0, big >= 3 ? 120 : 30);
   }
-  put(pick(['home_a', 'home_b']), start, 7); put(pick(['home_a', 'home_b']), start, 8);
-  if (big >= 3) { put('market', c, 8); put('well', c, 7); } else put(city && r() < 0.25 ? 'market' : 'well', c, 5);
-  if (city) put('tavern', big >= 3 ? c : null, big >= 3 ? 14 : 0);
-  const extras = big >= 3
-    ? ['blacksmith', 'church', 'lumbermill', 'windmill', ...Array.from({ length: Math.round(big * 4.5) }, (_, k) => (k % 2 ? 'home_a' : 'home_b'))]
-    : city ? ['home_a', 'home_b', 'home_a', 'home_b', pick(['blacksmith', 'church', 'lumbermill', 'blacksmith']), 'home_a', r() < 0.4 ? 'windmill' : 'home_b', 'home_a', 'home_b']
-      : [pick(['tavern', 'blacksmith', 'tavern']), 'home_a', 'home_b', pick(['church', 'lumbermill', 'windmill', 'blacksmith']), 'home_a'];
-  for (const k of extras) put(k, null, 0, big >= 3 ? 120 : 30);
-  // (The city: a catapult on each side of the main street, by the north wall.)
-  if (city) for (const s of [-1, 1]) {
-    for (let k = 0; k < 40; k++) {
-      const p = { x: c.x + s * (3 + r() * 24), z: z0 + 3.2 + r() * 2 };
-      if (!room(p, 1.6)) continue;
-      placed.push({ ...p, rr: 1.6 }); pieces.push({ kind: `t_catapult_${colour}`, ...p, rot: Math.PI + (r() - 0.5) * 0.4, scale: S, r: 1.4 }); break;
-    }
-  }
-  // (The city: the Wizard's Sanctum, the mage tower where the Mage learns her talents (scripts/blender/sanctum.py): the
-  // open spot nearest the garrison; failing that, in place of the home nearest it. No random numbers, so adding it moved
-  // nothing else.)
-  const trainerHall = (kind: string, rr: number, scale: number) => {
-    const gar = pieces.filter(q => /^t_(barracks|archery)_/.test(q.kind));
-    const m = gar.length ? { x: gar.reduce((a, q) => a + q.x, 0) / gar.length, z: gar.reduce((a, q) => a + q.z, 0) / gar.length } : { x: c.x, z: z0 + 10 };
-    let best: Vec | null = null, bd = Infinity;
-    for (let x = x0 + rr; x < x1 - rr; x += 0.5) for (let z = z0 + rr; z < z1 - rr; z += 0.5) {
-      const d = Math.hypot(x - m.x, z - m.z);
-      if (d < bd && room({ x, z }, rr)) { best = { x, z }; bd = d; }
-    }
-    const open = best; // (an open spot far from the garrison only if nothing nearer can make way for it)
-    if (!best || bd > SANCTUM_NEAR) {
-      best = null;
-      // (In place of the nearest home or mill, and any others of those in its way.)
-      const spare = (q: Piece) => /^t_(home_a|home_b|lumbermill|windmill)_/.test(q.kind); // (never the smithy: transmog is there)
-      const cands = pieces.filter(spare).sort((a, b) => Math.hypot(a.x - m.x, a.z - m.z) - Math.hypot(b.x - m.x, b.z - m.z));
-      for (const h of cands) {
-        const hit = placed.filter(q => Math.hypot(q.x - h.x, q.z - h.z) <= q.rr + rr + 0.8);
-        const gone = hit.map(q => pieces.find(b => b.x === q.x && b.z === q.z && /^t_/.test(b.kind) && b.r > 0));
-        if (gone.some(b => !b || !spare(b))) continue;
-        const keep = placed.filter(q => !hit.includes(q));
-        placed.length = 0; placed.push(...keep);
-        if (!room(h, rr) || Math.hypot(h.x - m.x, h.z - m.z) > bd) { placed.push(...hit); continue; }
-        best = { x: h.x, z: h.z };
-        for (let n = pieces.length - 1; n >= 0; n--) {
-          const q = pieces[n];
-          if (gone.includes(q) || (q.r === 0 && gone.some(b => Math.hypot(q.x - b!.x, q.z - b!.z) < SIZE[b!.kind.split('_').slice(1, -1).join('_')] + 1.5))) pieces.splice(n, 1);
-        }
-        break;
-      }
-    }
-    best ??= open;
-    if (best) {
-      placed.push({ ...best, rr });
-      pieces.push({ kind, ...best, rot: face(best), scale, r: rr * 0.85 });
-    }
-  };
-  if (city) trainerHall(`t_sanctum_${colour}`, SIZE.sanctum, SANCTUM_SCALE);
-  // (The Tree Shrine, where the Druid learns her talents: a great old oak with a small altar under it, placed the same
-  // way. It took the Moonwell Grove's place, and the Shaman's hide tent went with the Horde, Steve 2026-12-16.)
-  if (city) trainerHall('t_grove_oak', SIZE.grove, 1);
   // A path from each building's door to the nearest street (it faces it), so every door is reached by one.
   for (const q of pieces) {
     const k = /^t_(home_a|home_b|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum|hall|lodge)(?:_|$)/.exec(q.kind)?.[1];

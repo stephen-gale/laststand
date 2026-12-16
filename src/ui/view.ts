@@ -541,34 +541,6 @@ export class View {
     return ray.ray.intersectsBox(new THREE.Box3(new THREE.Vector3(b.x - half, y0, b.z - half), new THREE.Vector3(b.x + half, y0 + 8, b.z + half)));
   }
 
-  /** A building glowing orange (the barracks or archery range, with a talent point to learn there), or none: a copy of
-   *  it tinting it orange, and a shell a little bigger glowing round it, both pulsing. */
-  private glow: { key: string; g: THREE.Group; mats: THREE.MeshBasicMaterial[] } | null = null;
-  glowBuilding(b: { kind: string; x: number; z: number; rot: number; scale: number; sy?: number } | null) {
-    const key = b ? `${b.kind}:${b.x}:${b.z}` : '';
-    if ((this.glow?.key ?? '') !== key) {
-      if (this.glow) this.scene.remove(this.glow.g);
-      this.glow = null;
-      if (b) {
-        const g = new THREE.Group(), mats: THREE.MeshBasicMaterial[] = [], mine = { key, g, mats };
-        this.glow = mine;
-        void propGroup(b.kind).then(src => {
-          if (this.glow !== mine) return;
-          for (const [scale, side] of [[1.005, THREE.FrontSide], [1.08, THREE.BackSide]] as const) {
-            const layer = src.clone(true), mat = new THREE.MeshBasicMaterial({ color: 0xff5a00, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side });
-            mats.push(mat);
-            layer.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { m.material = mat; m.castShadow = false; m.receiveShadow = false; } });
-            layer.scale.setScalar(scale);
-            g.add(layer);
-          }
-          g.position.set(b.x, 0, b.z); g.rotation.y = b.rot; g.scale.set(b.scale, b.scale * (b.sy ?? 1), b.scale); // (as the town's pieces are drawn)
-          this.scene.add(g);
-        });
-      }
-    }
-    if (this.glow) { const t = 0.5 + 0.5 * Math.sin(performance.now() / 1000 * 2.4); this.glow.mats.forEach((m, k) => { m.opacity = k ? 0.5 + 0.35 * t : 0.22 + 0.2 * t; }); }
-  }
-
   /** The enemy drawn nearest a point on the screen (within 56 px of its body), for tapping one to target it. */
   enemyAt(x: number, y: number): number | null {
     const c = this.renderer.domElement;
@@ -1463,7 +1435,7 @@ export class View {
    *  torches as warm accents), blending from one to the other over the first 10 m you walk into an area. (The camera
    *  sits about 29 m away.) */
   private static LIGHT: Record<'forest' | DungeonKind, [fog: number, near: number, far: number, hemi: number, hemiColour: number, sun: number, sunColour: number]> = {
-    forest: [0x86a070, 48, 100, 1.4, 0xf0f2d8, 3.0, 0xffd898], // Brightwood (Feralas): a golden afternoon sun through the great trees, a warm green-gold haze
+    forest: [0x86a070, 48, 100, 1.4, 0xf0f2d8, 3.0, 0xffd898], // Highbough (Feralas): a golden afternoon sun through the great trees, a warm green-gold haze
     cave: [0x2a2018, 46, 100, 1.8, 0xe0c49c, 2.2, 0xffd8a8], // warm amber
     crypt: [0x1c2830, 46, 100, 1.9, 0x9cc4d4, 2.0, 0xc8e4f0], // cool blue-green
     swamp: [0x1f2c22, 42, 92, 1.25, 0xc8d4b8, 1.6, 0xf0ecd0], // a green murk under a dull sky

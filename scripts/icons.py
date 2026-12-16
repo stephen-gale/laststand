@@ -69,7 +69,7 @@ ICONS = {
   'style_bear': 'delapouite/bear-head', 'style_cat': 'lorc/cat',
   # Mail (the Shaman's)
   'm_head': 'lorc/visored-helm', 'm_chest': 'lorc/scale-mail', 'm_hands': 'delapouite/gauntlet', 'm_legs': 'delapouite/leg-armor', 'm_feet': 'lorc/boots', 'm_shoulders': 'skoll/pauldrons',
-  'cls_priest': 'delapouite/sun-priest', 'cls_warlock': 'lorc/cultist', 'cls_paladin': 'lorc/holy-grail', 'cls_shaman': 'lorc/totem-head', 'cls_druid': 'delapouite/bear-head',
+  'cls_priest': 'delapouite/sun-priest', 'cls_warlock': 'lorc/cultist', 'cls_paladin': 'lorc/sunbeams', 'cls_shaman': 'lorc/totem-head', 'cls_druid': 'delapouite/bear-head',
   # Abilities (the WoW-style kit)
   'heroic': 'lorc/sword-wound', 'cleaveAbility': 'lorc/axe-swing', 'rend': 'lorc/bleeding-wound', 'execute': 'lorc/decapitation',
   # Fighting styles (the style button)

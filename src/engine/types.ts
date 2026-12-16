@@ -137,7 +137,6 @@ export interface Input {
   tame?: PetFamily | null; // a beast picked at the stable master (the Hunter, in the city): her pet from now on
   release?: boolean; // fallen: Release Spirit (you rise as a ghost at the zone's graveyard)
   revive?: boolean; // a ghost by your corpse: Resurrect (back to life where you stand)
-  newTown?: boolean; // "New town" on the flight master's list (standing by him): your town left for good, a new one laid out and flown to
 }
 
 export type GameEvent =

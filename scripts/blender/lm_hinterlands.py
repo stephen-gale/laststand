@@ -1,4 +1,4 @@
-# The Hinterlands' (the Highwold's) own landmarks (2026-12-16): the gryphons' aerie at the foot of the great crag (as
+# The Hinterlands' (the Verdant Fells's) own landmarks (2026-12-16): the gryphons' aerie at the foot of the great crag (as
 # Aerie Peak's: timber platforms and nests built into a grey crag, a green banner over them) and the forest trolls'
 # thatched huts (as the Vilebranch and Witherbark villages). The highland keep, stone circle and troll terraces are
 # lm_more4.py's.

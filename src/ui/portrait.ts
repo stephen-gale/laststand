@@ -251,8 +251,8 @@ export class TargetFace {
   }
 }
 
-/** A building of the city in a small view of its own, turning slowly and glowing orange as it does in the city when a
- *  talent point is waiting there: for the talents pop-up, so you know which building to look for. Made when the pop-up
+/** A building of the city in a small view of its own, turning slowly: for the talents pop-up, so you know which
+ *  building to look for. Made when the pop-up
  *  opens and thrown away when it closes (the game is paused then). */
 export class BuildingPortrait {
   private renderer: THREE.WebGLRenderer | null = null;
@@ -273,19 +273,10 @@ export class BuildingPortrait {
     this.scene.add(new THREE.HemisphereLight(0xd8e0f0, 0x3a2a18, 1.4));
     const sun = new THREE.DirectionalLight(0xffe0b8, 2.4); sun.position.set(3, 5, 4); this.scene.add(sun);
     const spin = new THREE.Group(); this.scene.add(spin);
-    const mats: THREE.MeshBasicMaterial[] = [];
     void propGroup(b.kind).then(src => {
       if (this.gone) return;
       const g = new THREE.Group();
       g.add(src);
-      // The glow, as in the city: a copy tinting it orange, and a shell a little bigger glowing round it.
-      for (const [scale, side] of [[1.005, THREE.FrontSide], [1.08, THREE.BackSide]] as const) {
-        const layer = src.clone(true), mat = new THREE.MeshBasicMaterial({ color: 0xff5a00, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side });
-        mats.push(mat);
-        layer.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) m.material = mat; });
-        layer.scale.setScalar(scale);
-        g.add(layer);
-      }
       g.scale.set(b.scale, b.scale * (b.sy ?? 1), b.scale);
       // Centred on the spot it turns round, and framed whole from a little above.
       const box = new THREE.Box3().setFromObject(g, true), mid = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
@@ -303,8 +294,6 @@ export class BuildingPortrait {
       if (this.gone || !this.renderer) return;
       const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
       spin.rotation.y += dt * 0.35;
-      const t = 0.5 + 0.5 * Math.sin(now / 1000 * 2.4);
-      mats.forEach((m, k) => { m.opacity = k ? 0.5 + 0.35 * t : 0.22 + 0.2 * t; });
       this.renderer.render(this.scene, this.camera);
       this.raf = requestAnimationFrame(tick);
     };

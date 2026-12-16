@@ -270,7 +270,7 @@ const merge = (ps: Piece[]): Piece => ({ pos: ps.flatMap(p => p.pos), nrm: ps.fl
  *  average (patchy: thick in drifts, thin between), and which pieces come in clusters (flowers in drifts). */
 interface Cover { pieces: Record<string, (v: number) => Piece>; weights: Record<string, number>; perCell: number; cluster?: string[] }
 const COVER: Partial<Record<string, Cover>> = {
-  // Brightwood (Feralas): lush grass, big ferns, moss and clover under the trees, the odd flower, pebble, twig, fallen leaves and red toadstool.
+  // Highbough (Feralas): lush grass, big ferns, moss and clover under the trees, the odd flower, pebble, twig, fallen leaves and red toadstool.
   forest: {
     pieces: { grass: v => grass(v, 10, 0.45, '#20441a', '#6a9c3e'), tall: v => grass(v + 9, 13, 0.62, '#1e4016', '#78a846', 0.26),
       fern: v => fern(v, 6, 0.6, '#143c12', '#4c8a30'), bigfern: v => fern(v + 5, 8, 0.95, '#12360f', '#46822c'), clover: v => rosette(v, 4, 0.08, '#2a5c20', '#66a83e'),
@@ -364,7 +364,7 @@ const COVER: Partial<Record<string, Cover>> = {
     weights: { grass: 5, heather: 1.6, bracken: 1.4, stones: 0.7, white: 0.4 },
     perCell: 8, cluster: ['heather', 'bracken'],
   },
-  // The Hinterlands (the Highwold): a fresher, longer green than the plains, heather and bracken on the slopes, harebells
+  // The Hinterlands (the Verdant Fells): a fresher, longer green than the plains, heather and bracken on the slopes, harebells
   // and white daisies, grey stones.
   hinterlands: {
     pieces: { grass: v => grass(v, 11, 0.48, '#2e4a1c', '#7aa04a'), tall: v => grass(v + 5, 13, 0.66, '#34501e', '#9ab858', 0.24),

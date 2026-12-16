@@ -49,7 +49,7 @@ with sync_playwright() as p:
     pg.click('#scredits'); pg.wait_for_timeout(450); pg.screenshot(path='shots/credits.png'); pg.click('#back'); pg.click('#back')
     pg.click('#go'); pg.wait_for_timeout(60); pg.screenshot(path='shots/loading.png')
     pg.wait_for_timeout(2500); pg.screenshot(path='shots/start.png')
-    # In the city: the barracks glowing orange (a talent point to spend), its talents tapped open.
+    # In the city: the barracks (a talent point to spend), its talents tapped open.
     b = pg.evaluate("__zone().town.pieces.find(p => p.kind.startsWith('t_barracks_'))")
     pg.evaluate(f"__tp({b['x']}, {b['z'] + 14})"); pg.wait_for_timeout(1500); pg.screenshot(path='shots/barracks-glow.png')
     bp = pg.evaluate(f"(() => {{ const p = new __THREE.Vector3({b['x']}, 2, {b['z']}).project(__view.camera); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight]; }})()")

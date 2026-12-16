@@ -4,7 +4,7 @@ import { route } from './nav';
 import { type QuestId, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, SHRINE, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
 import { BRACKETS_OF, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, stylesOf, usable, type Item } from './loot';
 import { CELL, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneSeed, type ZoneKind } from './world';
-import { SIDE_OUT, inTown } from './town';
+import { CITY_NAME, SIDE_OUT, inTown } from './town';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { MARK_NAMES } from './landmarks';
 import { landingPlace, placesOf } from './explore';
@@ -55,7 +55,7 @@ const talkTo = (s: State, k: number, pick = 0) => { there(s); s.player.pos = { .
 const home = (s: State) => { if (zone(s.worldSeed).kind !== 'town') { s.worldSeed = zoneSeed(s.townSeed, 'town'); s.camps = []; s.shrines = []; s.loot = []; } return s; };
 const press = (id: Input['ability']) => (k: number): Partial<Input> => ({ ability: k === 0 ? id : null });
 
-describe('the Hinterlands (the Highwold)', () => {
+describe('the Hinterlands (the Verdant Fells)', () => {
   it('holds the highland mobs on every map (forest trolls, gryphons, owlbeasts, Silvermane Wolves), and the plains none of them', () => {
     for (let seed = 1; seed <= 6; seed++) {
       const mobs = zone(zoneSeed(seed, 'hinterlands')).camps.flatMap(c => c.enemies);
@@ -302,13 +302,13 @@ describe('the world', () => {
   const near = (s: State, id: number, d: number) => { const c = zone(s.worldSeed).camps.find(x => x.id === id)!; s.player.pos = { x: c.x, z: c.z + d }; return c; };
   const sleep = (s: State) => { for (const c of s.camps) { c.status = 'cleared'; c.timer = 999; } return s; };
 
-  it('starts in your town, a zone of its own, by its flight master; the same town from its seed every time, a big one', () => {
+  it('starts in your town, a zone of its own, by its flight master; one hand-built city, the same whatever the seed', () => {
     const s = newGame(3, zoneSeed(3, 'town'));
     expect(zone(s.worldSeed).kind).toBe('town'); expect(s.townSeed).toBe(3);
     expect(s.player.pos).toEqual(zone(s.worldSeed).start);
     expect(s.enemies).toHaveLength(0); expect(s.camps).toHaveLength(0);
     const names = new Set<string>(), colours = new Set<string>();
-    for (let seed = 1; seed < 60; seed++) {
+    for (let seed = 1; seed < 4; seed++) {
       const ws = zoneSeed(seed * 31, 'town'), z = zone(ws), t = z.town!;
       expect(z.kind).toBe('town'); expect(z.camps).toHaveLength(0); expect(z.shrines).toHaveLength(0);
       names.add(t.name); colours.add(t.colour);
@@ -323,7 +323,7 @@ describe('the world', () => {
       expect(t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|market|well|windmill|lumbermill)/.test(p.kind)).length).toBeGreaterThanOrEqual(18);
       expect(t.pieces.filter(p => p.kind.startsWith('t_tavern'))).toHaveLength(1);
     }
-    expect(names.size).toBeGreaterThan(10); expect(colours.size).toBe(4); // (a new town, a different one)
+    expect([...names]).toEqual([CITY_NAME]); expect([...colours]).toEqual(['blue']); // (one city, Steve 2026-12-16)
     // The same seed, the same town.
     expect(JSON.stringify(zone(zoneSeed(77, 'town')).town!.pieces.slice(0, 40))).toBe(JSON.stringify(zone(zoneSeed(77, 'town')).town!.pieces.slice(0, 40)));
   });
@@ -342,11 +342,11 @@ describe('the world', () => {
   it('arriving in the forest names its settlement, with the zone under it, and walking out of the gate the zone', () => {
     const z = zone(7), s = newGame(1, 7); s.enemies = []; s.camps.forEach(c => { c.status = 'cleared'; c.timer = 1e9; });
     const r = run(s, 2), e = r.events.find(x => x.type === 'cave');
-    expect(e).toMatchObject({ name: 'Lionsford', label: 'Brightwood Forest' });
+    expect(e).toMatchObject({ name: 'Starplume Hold', label: 'The Highbough Wilds' });
     r.s.player.pos = { ...z.town!.start };
     const g = z.town!.gates[0], out = run(r.s, secs(4), { move: SIDE_OUT[g.side] }).events.find(x => x.type === 'cave');
     if (out?.type !== 'cave') throw new Error('no name on the way out');
-    expect(out.name).toBe('Brightwood Forest'); expect(out.label).toBe('');
+    expect(out.name).toBe('The Highbough Wilds'); expect(out.label).toBe('');
   });
 
   it('every wild zone has a small walled settlement where you land: the flight master inside, its gate open (you can walk out), three quest givers', () => {
@@ -862,20 +862,20 @@ describe('rage', () => {
 });
 
 describe('talents', () => {
-  it('a point every level up (the first at level 2); rows of three, each opening after 5 points per row above (so a row opens all at once); some talents need every rank of one above', () => {
+  it('a point every level up (the first at level 10); rows of three, each opening after 3 points per row above (so a row opens all at once); some talents need every rank of one above', () => {
     expect(TALENTS.every(x => TALENTS.filter(y => y.tier === x.tier).length === 3)).toBe(true);
     expect(TALENTS.every(x => !x.level)).toBe(true); // (nothing on a row waits for a level of its own)
-    expect(canLearn({}, 1, 'cruelty')).toBe(false); // no point at level 1
-    expect(canLearn({}, 2, 'cruelty')).toBe(true); // the first at level 2
-    expect(canLearn({ cruelty: 4 }, 6, 'flurry')).toBe(false); // row 2 needs 5 points above
-    expect(canLearn({ cruelty: 2, toughness: 3 }, 7, 'flurry')).toBe(true); // (any of the rows above count)
+    expect(canLearn({}, 9, 'cruelty')).toBe(false); // no point before level 10
+    expect(canLearn({}, 10, 'cruelty')).toBe(true); // the first at level 10
+    expect(canLearn({ cruelty: 2 }, 14, 'flurry')).toBe(false); // row 2 needs 3 points above
+    expect(canLearn({ cruelty: 1, toughness: 2 }, 13, 'flurry')).toBe(true); // (any of the rows above count)
     expect(talent('cleave')!.max).toBe(3);
     // Impale needs every rank of Cruelty.
     const base = { toughness: 5, flurry: 5, cleave: 3, bloodCraze: 2 };
-    expect(canLearn({ ...base, cruelty: 4 }, 22, 'impale')).toBe(false);
-    expect(canLearn({ ...base, cruelty: 5 }, 22, 'impale')).toBe(true);
-    expect(canLearn({ cruelty: 5 }, 10, 'cruelty')).toBe(false);
-    expect(validTalents({ cruelty: 2, whirlwind: 1 }, 9)).toEqual({ cruelty: 2 }); // (talents that went are given back)
+    expect(canLearn({ ...base, cruelty: 4 }, 30, 'impale')).toBe(false);
+    expect(canLearn({ ...base, cruelty: 5 }, 30, 'impale')).toBe(true);
+    expect(canLearn({ cruelty: 5 }, 20, 'cruelty')).toBe(false);
+    expect(validTalents({ cruelty: 2, whirlwind: 1 }, 12)).toEqual({ cruelty: 2 }); // (talents that went are given back)
   });
 
   it('there are more ranks than points, so the tree is a choice', () => {
@@ -885,8 +885,8 @@ describe('talents', () => {
   it('talents do what they say', () => {
     const fx = talentFx({ toughness: 5, cruelty: 3 });
     expect(fx.hp).toBe(40); expect(fx.crit).toBeCloseTo(0.06);
-    const s = newGame(1, 7, { level: 6, xp: 0, talents: { toughness: 5 } });
-    expect(s.player.maxHp).toBe(100 + 40 + 20);
+    const s = newGame(1, 7, { level: 14, xp: 0, talents: { toughness: 5 } });
+    expect(s.player.maxHp).toBe(100 + 40 + 52);
   });
 
   it('Shockwave: Charge stuns everything near where you land', () => {
@@ -1313,21 +1313,6 @@ describe('zones', () => {
     expect(zone(b.worldSeed).camps.map(c => c.x)).not.toEqual(zone(a.worldSeed).camps.map(c => c.x));
   }, 20000); // (lays out every zone in turn)
 
-  it('New town, from beside a flight master: a new town laid out and flown to, kept from then on; the quests carry on', () => {
-    const town = zoneSeed(5, 'town'), s = take(newGame(5, town), 'ears', 2, 'forest');
-    const far = structuredClone(s); far.player.pos = { ...zone(s.worldSeed).flight.at, z: zone(s.worldSeed).flight.at.z + 12 };
-    expect(run(far, 1, { newTown: true }).s.townSeed).toBe(5); // (too far from him)
-    s.player.pos = { ...zone(s.worldSeed).flight.at };
-    const r = run(s, 1, { newTown: true });
-    expect(r.s.townSeed).not.toBe(5); expect(r.s.worldSeed).toBe(zoneSeed(r.s.townSeed, 'town'));
-    expect(townOf(r.s).name === townOf(s).name && townOf(r.s).colour === townOf(s).colour && townOf(r.s).x === townOf(s).x && JSON.stringify(townOf(r.s).givers) === JSON.stringify(townOf(s).givers)).toBe(false);
-    expect(r.events.some(e => e.type === 'flew' && e.to === 'town')).toBe(true);
-    expect(r.s.givers[0]).toMatchObject({ quest: 'ears', have: 2, status: 'taken' });
-    // Out in the wild and back: the new town.
-    const back = flyTo(flyTo(r.s, 'cave').s, 'town').s;
-    expect(back.worldSeed).toBe(r.s.worldSeed);
-  });
-
   it('flown to, a quest\'s zone has enough of its mobs (a few layouts tried for one that does)', () => {
     let short = 0;
     for (let seed = 1; seed < 25; seed++) {
@@ -1685,7 +1670,7 @@ describe('the Archer', () => {
   });
   it('her own talent tree, the Knight\'s slot for slot; its talents work on her moves', () => {
     expect(ARCHER_TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}`)).toEqual(TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}`));
-    expect(validTalents({ cruelty: 5, lethalShots: 3 }, 10, 'archer')).toEqual({ lethalShots: 3 }); // (the Knight's don't carry over)
+    expect(validTalents({ cruelty: 5, lethalShots: 3 }, 14, 'archer')).toEqual({ lethalShots: 3 }); // (the Knight's don't carry over)
     const s = archer(4, ['brute', 0, -8], ['goblin', 1, -9], ['goblin', -1, -9], ['goblin', 0, -10]); s.player.rage = 100;
     for (const e of s.enemies) { e.hp = 99999; e.state = 'stunned'; e.t = 99; }
     s.talents = { impMultishot: 1 }; s.fx = addFx(talentFx(s.talents, 'archer'), s.gear);

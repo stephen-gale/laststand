@@ -114,7 +114,7 @@ export type ZoneKind = WildKind | 'town';
 const SEED_ORDER: WildKind[] = ['forest', 'plains', 'cave', 'swamp', 'crypt', 'desert', 'haunted', 'jungle', 'snow', 'peaks', 'cove', 'canyons', 'moonwood', 'crater', 'plague', 'hinterlands', 'barrens', 'felwood'];
 /** The zones you can fly to. (The crypt, a graveyard last, is folded into the haunted woods (Steve, 2026-12-14): its
  *  dead live there and its graveyard is one of their landmarks. The cave went too (Steve, 2026-12-16): its mobs and
- *  landmarks live in Brightwood, the red canyons and the haunted woods. Both keep their places in SEED_ORDER so every
+ *  landmarks live in Highbough, the red canyons and the haunted woods. Both keep their places in SEED_ORDER so every
  *  other zone's, and your city's, seed stays put.) */
 export const ZONES: WildKind[] = SEED_ORDER.filter(k => k !== 'crypt' && k !== 'cave'); // (a new zone goes on the end: each zone's seed comes from its place here)
 /** A zone's seed is the run's seed plus its place in ZONES times this (the run's seeds stay under it), so everything
@@ -171,7 +171,7 @@ const cached = new Map<number, Zone>();
 const KEEP_ZONES = 4;
 let lastSeed = -1, lastZone: Zone | null = null;
 
-/** What camps hold, by how far along the zone they are (0 near the start, 1 by the ruins). Brightwood is Feralas now
+/** What camps hold, by how far along the zone they are (0 near the start, 1 by the ruins). Highbough is Feralas now
  *  (Steve, 2026-12-15): Oldbough treant groves, Gordunni-style ogre camps (a twinmage among the bigger ones), Woodpaw-style gnoll
  *  packs (scavengers, then spirithowlers and maulers), orc warbands (grunts and a doomcaller) with the wolves they keep,
  *  Mossjaw troll war bands (headhunters and axe throwers) from the second tier on, flocks of Duskplume hippogryphs
@@ -188,7 +188,7 @@ const TIERS: EnemyType[][][] = [
 // (Steve, 2026-12-14: only mobs rebuilt WoW-style go in camps; the tables below hold just those. The older mobs the comments
 // still name (rats, frogs, pirates, snowlings...) are out until rebuilt: docs/mechanics.md lists them.)
 // The cave (no longer flown to, Steve, 2026-12-16: a whole zone of cave with a settlement in it was odd; its kobolds,
-// rockcallers and spiders went to Brightwood, its troggs and Cragfist Elementals to the red canyons, its bats to the haunted woods): rats, spiders and bat flocks (Gloomfang Bats, Pallid Nightwings among the later ones) in the dark, mushnubs and spiked oozes in the damp, and kobold diggers (candles on their heads, pickaxes in hand) in gangs among the rocks, rockcallers among the later ones, and Cragfist Elementals (living stone) in ones, twos and threes further in, and trogg bands (Gravelback Skullbashers, geomancers among the later ones; two bands in the later tiers).
+// rockcallers and spiders went to Highbough, its troggs and Cragfist Elementals to the red canyons, its bats to the haunted woods): rats, spiders and bat flocks (Gloomfang Bats, Pallid Nightwings among the later ones) in the dark, mushnubs and spiked oozes in the damp, and kobold diggers (candles on their heads, pickaxes in hand) in gangs among the rocks, rockcallers among the later ones, and Cragfist Elementals (living stone) in ones, twos and threes further in, and trogg bands (Gravelback Skullbashers, geomancers among the later ones; two bands in the later tiers).
 const MINE_TIERS: EnemyType[][][] = [
   [['kobold', 'kobold', 'kobold'], ['spider', 'spider'], ['bat', 'bat', 'bat'], ['kobold', 'kobold', 'kobold', 'kobold'], ['spider', 'spider', 'spider'], ['kobold', 'kobold', 'kobold'], ['trogg', 'trogg', 'trogg']],
   [['kobold', 'kobold', 'rockcaller'], ['spider', 'spider', 'spider'], ['bat', 'bat', 'bat', 'bat'], ['kobold', 'kobold', 'kobold', 'rockcaller'], ['rockelemental'], ['spider', 'spider', 'spider', 'spider'], ['kobold', 'kobold', 'kobold', 'kobold'], ['trogg', 'trogg', 'trogg', 'troggcaster']],
@@ -265,7 +265,7 @@ const PLAGUE_TIERS: EnemyType[][][] = [
 // STARTING zone, Elwynn Forest and Westfall): sounders of ridgeback boars and timber wolf packs in the meadows, Redmask
 // outlaw gangs (cutthroats, firebrands with them later: our Defias, moved from Gloomwood with their lumber mill), gnoll
 // packs (scavengers, then spirithowlers and maulers: Westfall's Riverpaw, shared with Gloomwood), kobold diggers by the
-// mine and their camp (rockcallers among the later ones: Elwynn's, from the cave by way of Brightwood), and rogue harvest golems (Haybound Threshers, a
+// mine and their camp (rockcallers among the later ones: Elwynn's, from the cave by way of Highbough), and rogue harvest golems (Haybound Threshers, a
 // Scarewatch among the later ones) in the farmland (`Cave.farm`, farmCountry).
 // (Its highlands, the gryphons, owlbeasts and Silvermane Wolves among them, became the Hinterlands, 2026-12-16.)
 const PLAINS_TIERS: EnemyType[][][] = [
@@ -318,7 +318,7 @@ const CRATER_TIERS: EnemyType[][][] = [
 // Gravelback trogg bands (skullbashers, geomancers among the later ones) and Cragfist Elementals (living stone) in ones to threes
 // (2026-12-16, from the cave: as the Badlands' troggs and rock elementals).
 // Ashback Kodo herds (2026-12-14, Steve: WoW-style kodos; the Barrens' and Desolace's kodos): two to four, placid until hit.
-// Venture Co. logging crews (moved from Brightwood, 2026-12-15, as Stonetalon's): goblin prospectors, a fireslinger and
+// Venture Co. logging crews (moved from Highbough, 2026-12-15, as Stonetalon's): goblin prospectors, a fireslinger and
 // bruisers among the bigger ones, and Timbergrinder Shredders working with them from the first tier on.
 const CANYON_TIERS: EnemyType[][][] = [
   [['harpy', 'harpy', 'harpycaster'], ['harpy', 'harpy', 'harpy'], ['tauren', 'tauren'], ['canyonwolf', 'canyonwolf', 'canyonwolf'], ['basilisk', 'basilisk'], ['windserpent', 'windserpent'], ['chimaera'], ['kodo', 'kodo'], ['giant'], ['goblin', 'goblin', 'goblin'], ['shredder', 'goblin', 'goblin']],
@@ -857,8 +857,10 @@ export const CITY_MARGIN = 16, CITY_SCENERY = 40;
 
 /** Your city: a zone of its own, the big walled town in the middle of the grid with the forest thick all round it (its
  *  gates shut: you leave by the flight master, by the south gate inside, where you land; its barracks and archery range by the north wall). */
-function townZone(seed: number): Zone {
-  let s = seed;
+/** The city's own seed, whatever the character's town seed (its clutter, its townsfolk). */
+const CITY_SEED = 4242;
+function townZone(_seed: number): Zone {
+  let s = CITY_SEED; // (one city for everyone, whatever its seed: Steve, 2026-12-16)
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const c = { x: CELL / 2, z: CELL * 4 };
   const town = layTown(r, c, (['s', 'e', 'w'] as Side[]).map(side => ({ side, toward: c })), TOWN.wide, TOWN.deep, 'city');
@@ -1008,7 +1010,7 @@ const NEAR_TREES = [...Array.from({ length: 5 }, (_, k) => `un_oak_${k + 1}`), .
 const TREES = ['f_tree_4_a', 'f_tree_4_b', 'f_tree_4_a', 'f_tree_4_b', 'f_tree_4_c', 'tree_a', 'tree_b', 'tree_b'];
 const TREE_SCALE: Record<string, number> = { tree_a: 3.6 / FOREST, tree_b: 3.6 / FOREST, f_tree_4_c: 0.8 };
 const tree = (kind: string, k: number) => (kind.startsWith('un_') ? 2 * k : kind.startsWith('fe_') ? 2.5 * k : FOREST * k * (TREE_SCALE[kind] ?? 1));
-// Brightwood's (Feralas): tall oaks and willows in deep green with mossy trunks (fe_* in ui/world.ts's ALIAS), and mossy boulders.
+// Highbough's (Feralas): tall oaks and willows in deep green with mossy trunks (fe_* in ui/world.ts's ALIAS), and mossy boulders.
 const FE_TREES = [...[1, 2, 3, 4, 5].map(k => `fe_oak_${k}`), 'fe_oak_1', 'fe_oak_3', 'fe_willow_1', 'fe_willow_3'];
 const FE_ROCKS = ['a', 'b', 'c', 'd', 'e'].map(k => `fe_rock_${k}`);
 const BARE = ['un_dead_1', 'un_dead_2']; // (dead trees, now and then)

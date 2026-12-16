@@ -70,6 +70,38 @@ const soil: Paint = (g, S, r) => {
   for (let k = 0; k < 5; k++) { const x = r() * S, y = r() * S, a = r() * 6.28, l = 5 + r() * 8; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
 };
 
+/** Cobbles: the city's paving (Steve, 2026-12-16: "the main city should look as such"; then bigger, and uneven, not in
+ *  neat rows): worn grey stones about 40 cm across, each an irregular rounded shape of its own size, turn and shade,
+ *  set on a jittered grid with dark joints between, lit on top and shadowed at the foot, the odd one mossy or cracked.
+ *  One tile is 2.4 m square. */
+const cobble: Paint = (g, S, r) => {
+  g.fillStyle = '#3a3430'; g.fillRect(0, 0, S, S); // (the joints)
+  const n = 6, cell = S / n;
+  const stone = (cx: number, cy: number, rad: number, rot: number, grow: number) => {
+    const k = 8, pts: [number, number][] = [];
+    for (let i = 0; i < k; i++) { const a = rot + i / k * Math.PI * 2, d = rad * (0.78 + r() * 0.3) * grow; pts.push([cx + Math.cos(a) * d * 1.08, cy + Math.sin(a) * d * 0.92]); }
+    g.beginPath();
+    const mid = (i: number) => [(pts[i][0] + pts[(i + 1) % k][0]) / 2, (pts[i][1] + pts[(i + 1) % k][1]) / 2];
+    g.moveTo(mid(k - 1)[0], mid(k - 1)[1]);
+    for (let i = 0; i < k; i++) { const m = mid(i); g.quadraticCurveTo(pts[i][0], pts[i][1], m[0], m[1]); }
+    g.closePath();
+  };
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const cx = (i + 0.5 + (j % 2) * 0.5 + (r() - 0.5) * 0.35) * cell, cy = (j + 0.5 + (r() - 0.5) * 0.35) * cell;
+    const rad = cell * (0.48 + r() * 0.1), rot = r() * 6.28, v = 80 + r() * 42, warm = r() * 18, seed = r();
+    const shape = (grow: number, dx = 0, dy = 0) => { const keep = r; let t = seed * 1e6 + 1; r = () => { t = (t * 16807) % 2147483647; return t / 2147483647; }; stone(cx + dx, cy + dy, rad, rot, grow); r = keep; };
+    g.fillStyle = rgb([v + warm, v + warm * 0.6, v - 4]); shape(1); g.fill();
+    g.fillStyle = 'rgba(255,248,230,.2)'; shape(0.7, -rad * 0.12, -rad * 0.18); g.fill(); // (its top, catching the light)
+    g.strokeStyle = 'rgba(30,26,22,.45)'; g.lineWidth = 2; shape(1); g.stroke(); // (a dark rim into the joint)
+    for (let k = 0; k < 14; k++) { g.fillStyle = r() < 0.5 ? 'rgba(40,36,32,.25)' : 'rgba(230,224,210,.18)'; g.fillRect(cx + (r() - 0.5) * rad, cy + (r() - 0.5) * rad, 2, 2); }
+    if (r() < 0.1) { g.fillStyle = 'rgba(80,110,50,.45)'; blob(g, cx + (r() - 0.5) * rad, cy + rad * 0.75, rad * 0.4, rad * 0.18); } // (moss in a joint)
+    if (r() < 0.1) { g.strokeStyle = 'rgba(40,34,30,.6)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(cx - rad * 0.4, cy - rad * 0.2); g.lineTo(cx, cy + rad * 0.1); g.lineTo(cx + rad * 0.3, cy); g.stroke(); }
+  }
+};
+/** The cobbles' tile (made once). */
+let cobbles: THREE.Texture | null = null;
+export const cobbleTile = () => { if (!cobbles) { cobbles = tile(512, 41, '#3e3834', cobble); cobbles.anisotropy = 16; } return cobbles; };
+
 /** Soft noise (grey), for breaking up edges and big patches of light and dark. */
 const noise: Paint = (g, S, r) => {
   g.filter = 'blur(6px)';
