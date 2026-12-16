@@ -12,8 +12,8 @@ import { MAX_LEVEL, MOB, SHRINE, con, mobScale, questLevel, xpFor, type QuestDef
 import { ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, setProgress, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, kitOf, onlyFor, slotsFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { atQuests, baseOf, flights, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
 import { WORLD_SEED, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
-import { BIOME_LABEL } from './engine/names';
-import { ABILITIES, CHAIN, CLASS_ABILITIES, TWIN, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, PET_FAMILIES, PET_IDS, DEMON_IDS, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { BIOME_LABEL, SETTLEMENT_NAME } from './engine/names';
+import { ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, PET_FAMILIES, PET_IDS, DEMON_IDS, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { BAG_SIZE, NAME_MAX, absorb, addItem, buildOf, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellAll, against, looksFor, shownWorn } from './ui/profile';
 import { itemIcon, slotIcon } from './ui/itemIcons';
@@ -22,8 +22,8 @@ import { Face, Portrait, TargetFace } from './ui/portrait';
 import { checkAchievements, formatTime, freezeStats, getStats, saveStats, track, trackRunEnd, trackRunStart, trackTime } from './ui/stats';
 import { ACHIEVEMENTS, CATEGORIES, progressOf, tally, type Achievement, type CategoryId } from './ui/achievements';
 import type { Input, State } from './engine/types';
-import { groundOf, hushAudio, isMuted, setMuted, setAmbience, setMusic, sfx, unlockAudio } from './ui/audio';
-import { Controls } from './ui/input';
+import { buzz, groundOf, hushAudio, isMuted, setMuted, setAmbience, setMusic, sfx, unlockAudio } from './ui/audio';
+import { Controls, HOLD_MS } from './ui/input';
 import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, PROCS, STRIKE, STYLE_BTN, VITALS_BELOW, fan } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigOf, popsOf } from './ui/classes';
 import { figureOf, loadModels, type ModelKey } from './ui/models';
@@ -257,6 +257,57 @@ async function start() {
       ...(isRanged(CLS) ? [{ level: QUIVER_LEVEL, name: CLS === 'archer' ? 'Quiver' : 'Off-hand orb' }] : (STYLES_OF[CLS] ?? []).filter(st => st !== 'shield').map(st => ({ level: styleLevel(CLS, st), name: styleName(CLS, st) }))), { level: MOUNT_LEVEL, name: 'Riding' }];
     return all.filter(a => a.level > level).sort((a, b) => a.level - b.level)[0];
   };
+  /** Hold a button: its tooltip, as WoW's (Steve): the icon and name, what it costs, its range, cast and cooldown, and
+   *  what it does (the learned card's line, then its numbers as they stand with your talents). */
+  const RES = { rage: 'Rage', focus: 'Focus', mana: 'Mana', energy: 'Energy' } as const;
+  const pc = (x: number) => `${Math.round(x * 100)}%`;
+  const abilityTip = (id: AbilityId) => {
+    const a = ABILITIES[id], base = TWIN[id] ?? id, m = mods(state), res = RES[barOf(CLS, state.style)];
+    const unit = isRanged(CLS) ? 'a shot' : 'a swing', cost = m.cost(id);
+    const costLine = a.rage < 0 ? `Generates ${-a.rage} ${res}` : cost > 0 ? `${cost} ${res}` : 'No cost';
+    const sprung = SPRUNG.includes(CLS);
+    const range = base === 'charge' ? `${CHARGE.range} m range` : base === 'thunderclap' || (base === 'trap' && sprung) ? 'Around you'
+      : base === 'trap' ? 'At your feet' : isRanged(CLS) ? `${RANGED.range} m range` : 'Melee range';
+    const cd = base === 'charge' ? m.chargeCd : base === 'concussive' ? m.concCd : base === 'thunderclap' ? ABILITIES.thunderclap.cooldown : base === 'trap' ? ABILITIES.trap.cooldown : 0;
+    const A = ABILITIES;
+    const detail: Partial<Record<AbilityId, string>> = {
+      charge: id === 'hammerjustice' ? `Thrown at an enemy up to ${CHARGE.range} m away: a ${CHARGE.stun} sec stun.` : `Rushes an enemy up to ${CHARGE.range} m away: a ${CHARGE.stun} sec stun to all within ${CHARGE.splash} m, and starts your attacks.`,
+      heroic: `An extra ${pc(A.heroic.bonus)} of ${unit}'s damage.`,
+      cleave: `Hits ${m.cleaveTargets} enemies, each for an extra ${pc(A.cleave.bonus)} of ${unit}.`,
+      rend: `${A.rend.ticks} hits over ${A.rend.ticks * A.rend.every} sec, each ${pc(A.rend.damage)} of ${unit}.`,
+      overpower: `${pc(m.overpower)} of ${unit}, with ${pc(A.overpower.crit)} more chance to crit. Only after your target dodges or parries.`,
+      thunderclap: `${pc(A.thunderclap.damage)} of ${unit} to everything within ${A.thunderclap.radius} m, their attacks slowed for ${A.thunderclap.slow} sec.`,
+      execute: `${pc(A.execute.damage)} of ${unit}. Only on a target under ${pc(A.execute.below)} health.`,
+      arcane: `An extra ${pc(A.arcane.bonus)} of a shot's damage.`,
+      concussive: `${pc(m.concDamage)} of a shot, and your target slowed for ${A.concussive.daze} sec.`,
+      multishot: `Also hits up to ${m.multiTargets - 1} enemies near your target, each for ${pc(A.multishot.share)} of a shot.`,
+      sting: `${A.sting.ticks} hits over ${A.sting.ticks * A.sting.every} sec, each ${pc(A.sting.damage)} of a shot.`,
+      trap: sprung ? `Goes off at once: everything within ${A.trap.radius} m has its attacks slowed for ${A.trap.slow} sec.`
+        : `Springs when an enemy comes within ${A.trap.trigger} m: everything within ${A.trap.radius} m has its attacks slowed for ${A.trap.slow} sec.`,
+      rapidfire: `${pc(m.rapidfire)} of a shot. Only after a critical strike.`,
+      killshot: `${pc(A.killshot.damage)} of a shot. Only on a target under ${pc(A.killshot.below)} health.`,
+    };
+    const learned = m.knows(id) ? '' : `<p class="need">Learned at level ${a.level}</p>`;
+    return `<div class="head"><div class="ic">${iconFor(id, m.weapon)}</div><div><h3>${NAMES[id]}</h3><small>${MY_POPS.includes(id) ? 'Ability · pops up when usable' : 'Ability'}</small></div></div>`
+      + `<div class="row"><span>${costLine}</span><span>${range}</span></div>`
+      + `<div class="row"><span>Instant</span><span>${cd ? `${+cd.toFixed(1)} sec cooldown` : ''}</span></div>`
+      + `<p class="what">${LEARN_LINE[id] ?? ''}.</p>${detail[base] ? `<p class="num">${detail[base]}</p>` : ''}${learned}`;
+  };
+  const hearthTip = () => {
+    const k = zoneKind(state.hearthSeed), where = k === 'town' ? townOf(state).name : SETTLEMENT_NAME[k as keyof typeof SETTLEMENT_NAME] ?? BIOME_LABEL[k];
+    return `<div class="head"><div class="ic hs">${HEARTH_ICON}</div><div><h3>Hearthstone</h3><small>Item</small></div></div>`
+      + `<div class="row"><span>${HEARTH.cast} sec cast</span><span>No cooldown</span></div>`
+      + `<p class="what">Returns you to ${esc(where)}, the last flight master you flew to.</p><p class="num">Being hit sets the cast back ${HEARTH.pushback} sec.</p>`;
+  };
+  const tipEl = $('tip');
+  /** Show a tooltip above the button held (clear of the thumb), kept on screen. */
+  const showTip = (html: string, el: HTMLElement) => {
+    tipEl.innerHTML = html; tipEl.hidden = false;
+    const r = el.getBoundingClientRect(), w = tipEl.offsetWidth;
+    tipEl.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
+    tipEl.style.bottom = `${Math.min(innerHeight - tipEl.offsetHeight - 8, innerHeight - r.top + 14)}px`;
+  };
+  const hideTip = () => { tipEl.hidden = true; };
   const learnQueue: ReturnType<typeof learnedAt> = [];
   let learnOpen = false, learnSoon = false;
   const learnEl = $('learned');
@@ -288,6 +339,8 @@ async function start() {
   const controls = new Controls($('stickzone'), $('stick'), $('knob'), { big: bStrike, style: bStyle, ...taps });
   controls.keyIds = MY_IDS; controls.big = BIG;
   controls.onFirstTouch = unlockAudio;
+  controls.onHold = (name, el) => { if (state.phase === 'fight' && !paused) showTip(abilityTip(name === 'big' ? BIG : name as AbilityId), el); };
+  controls.onHoldEnd = hideTip;
   controls.enemyAt = (x, y) => view.enemyAt(x, y);
   controls.npcAt = (x, y) => {
     if (paused || state.phase !== 'fight') return false;
@@ -429,7 +482,11 @@ async function start() {
   };
   questsEl.addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-giver]'); if (b && !paused && state.phase === 'fight') openQuest(Number(b.dataset.giver), false); });
   hearthBtn.innerHTML = HEARTH_ICON;
-  hearthBtn.addEventListener('click', () => { if (!paused && state.phase === 'fight') pendingHearth = true; });
+  // A tap casts it; held, its tooltip shows instead (and lifting then doesn't cast).
+  let hearthHold = 0, hearthTipped = false;
+  hearthBtn.addEventListener('pointerdown', () => { hearthTipped = false; clearTimeout(hearthHold); hearthHold = window.setTimeout(() => { if (state.phase !== 'fight' || paused) return; hearthTipped = true; showTip(hearthTip(), hearthBtn); buzz(8); }, HOLD_MS); });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave'] as const) hearthBtn.addEventListener(ev, () => { clearTimeout(hearthHold); if (hearthTipped) hideTip(); });
+  hearthBtn.addEventListener('click', () => { if (hearthTipped) { hearthTipped = false; return; } if (!paused && state.phase === 'fight') pendingHearth = true; });
 
   const pauseBtn = $('pause'), statsBtn = $('statsbtn');
   // Stats: a bar-chart button in the top right of the home screen.
