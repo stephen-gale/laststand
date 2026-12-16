@@ -1192,3 +1192,15 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
   gash, chains, kit in the hand slots, a third arm rigid on the chest. Painted: Voronoi hides with stitched seams.
   Both forms are baked together; each form's own parts are moved aside during the bake so their AO doesn't mix.
 - Sources, census and brief: models branch `mobs/abomination/`. Extra on the mob list: the boss (Patchwerk-like).
+
+## Charnel grubs (2026-12-16)
+- Types `grub` (Charnel Grub, 0.95 m tall) and `grubdevourer` (Charnel Devourer, 1.35 m, TINTS `grub-devourer`), the
+  carrion grubs, in the haunted woods' tiers until the Plaguelands zone ships (then move them there). Bite clip, slow.
+- `scripts/blender/grub.py`: new geometry on a rig of its own (body in the middle, chest/neck/head forward, tail0/tail1
+  back, jaw_L/jaw_R mandibles), one lathed body (oval section, flat belly, eleven telescoping ridged rolls, pointed
+  tail, open front closed by a lathed lip ring, throat funnel and tooth ring), elemkit for the bake, paint and export.
+  Clips Idle, Crawl (a squeeze wave tail to head, bone scale keys), Bite (rears, mandibles spread, lunges at 0.5),
+  Hit, Death (rolls onto its side and curls). About 7k triangles, one material.
+- Sources, census and brief: models branch `mobs/grub/`. Palettes variant-a (pink rot worm) and variant-b (pale
+  ravager grub) on the models branch, unwired. Extras on the mob list: the Silithid grub (desert) and the giant
+  burrowing worm.

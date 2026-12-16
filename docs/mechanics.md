@@ -140,6 +140,7 @@ the band's bottom up to five above it.
   | Gorilla Fangs | collect | 8 gorilla fangs | the jungle's Mosscrest gorillas and silverbacks | 60% | 260 |
   | Panther Pelts | collect | 8 panther pelts | the jungle's Duskclaw Panthers | 60% | 260 |
   | Grizzly Pelts | collect | 6 grizzly pelts | the snowfields' Highland Grizzlies | 60% | 260 |
+  | Grub Ichor | collect | 8 vials of grub ichor | the haunted woods' Charnel Grubs and Devourers | 60% | 260 |
   | Blighted Pelts | collect | 6 blighted pelts | the haunted woods' Blightfur Grizzlies | 60% | 260 |
   | Rotten Tusks | collect | 8 rotten tusks | the haunted woods' Blightback Swine | 55% | 260 |
   | Yeti Furs | collect | 6 yeti furs | the snowfields' yetis | 60% | 260 |
@@ -282,6 +283,7 @@ the band's bottom up to five above it.
   | Gorilla Hunt | slay | slay 10 gorillas | the jungle's Mosscrest gorillas and silverbacks | every kill | 200 |
   | Panther Hunt | slay | slay 10 panthers | the jungle's Duskclaw Panthers | every kill | 200 |
   | Bear Country | slay | slay 8 bears | the snowfields' Highland Grizzlies | every kill | 200 |
+  | Crush the Brood | slay | slay 10 charnel grubs | the haunted woods' Charnel Grubs and Devourers | every kill | 200 |
   | Cull the Blighted | slay | slay 10 blighted beasts | the haunted woods' Blightfur Grizzlies and Blightback Swine | every kill | 200 |
   | Yeti Hunt | slay | slay 6 yetis | the snowfields' yetis | every kill | 200 |
   | Gnomes Gone Bad | slay | slay 12 leper gnomes | the snowfields' leper gnomes | every kill | 200 |
@@ -589,7 +591,7 @@ the band's bottom up to five above it.
 - **The haunted woods** (open ground): dead leaf litter under a violet dusk, walled by dead trees and autumn pines, with
   graves, gravestones, pumpkins, candles, a witch's cauldron, and lantern posts glowing violet along its edge. Ghosts,
   wraiths, hedge witches (hurling fire from range), zombies, skeleton bands (rattlers, archers, mages and warriors) and ghoul packs (the crypt's dead, since it was folded in here), and the deathless (the free
-  risen dead: wardens with cleavers and hooded deathstalkers with two daggers in bands of three or more, plaguebrewers throwing plague among the later ones), Blightsworn necromancers (living cultists in black robes and pointed hats, throwing shadow bolts) standing among their risen skeletons and zombies, one such camp a tier, worg packs (Shadowmaw Worgs) and Grimhowl worgen bands (rippers, a nightcaller or two among the later ones) and Mournveil banshee choirs and Blightwing Gargoyle roosts (twos to fours; the Plaguelands' gargoyles, here until that zone ships) in every tier, and the plague's beasts (Blightfur Grizzlies in pairs and threes, sounders of Blightback Swine: parked here until the Plaguelands come), and Gutstitch abominations (a Butcher herding zombies, then Butchers with a bile-spitting Spewer among the later ones; the Plaguelands' brutes, here till that zone ships), as Silverpine's, Duskwood's, Tirisfal's and the Plaguelands'. Its ways in: between dead
+  risen dead: wardens with cleavers and hooded deathstalkers with two daggers in bands of three or more, plaguebrewers throwing plague among the later ones), Blightsworn necromancers (living cultists in black robes and pointed hats, throwing shadow bolts) standing among their risen skeletons and zombies, one such camp a tier, worg packs (Shadowmaw Worgs) and Grimhowl worgen bands (rippers, a nightcaller or two among the later ones) and Mournveil banshee choirs and Blightwing Gargoyle roosts (twos to fours; the Plaguelands' gargoyles, here until that zone ships) in every tier, and the plague's beasts (Blightfur Grizzlies in pairs and threes, sounders of Blightback Swine: parked here until the Plaguelands come), and Gutstitch abominations (a Butcher herding zombies, then Butchers with a bile-spitting Spewer among the later ones; the Plaguelands' brutes, here till that zone ships), Charnel Grub broods (fat yellow maggots in threes and fours, an amber Charnel Devourer among the later ones; the Plaguelands' carrion grubs, here till that zone ships), as Silverpine's, Duskwood's, Tirisfal's and the Plaguelands'. Its ways in: between dead
   trees and gravestones, a lantern post either side. Its landmarks: the ruined chapel, the deathless' plague camp, the
   witch's hut, and since the crypt was folded in, **the graveyard** (the mausoleum inside an iron railing, its gate
   toward its camp with a green lamp either side, rows of headstones over their mounds, dark yews at its corners), the
@@ -1644,6 +1646,8 @@ items and levels counted before achievements came in count towards them. Defined
 | Haybound Thresher | 220 | 15 | 0.95 s | 4 | The wild plains' rogue harvest golems, in twos and threes: a stout iron farm machine dressed as a scarecrow (patched olive burlap shirt, green trousers, a stiff mustard yoke, a floppy hat, glowing red eyes) with three long scythe claws on each hand; a slow, wide two-claw slash |
 | Haybound Scarewatch | 320 | 20 | 1.05 s | 6 | The bigger, tougher harvest golem, among the later threshers: the same machine in a brick-red shirt and plum trousers; a heavier slash, and it doesn't flinch |
 | Ridgeback Boar | 125 | 10 | 0.85 s | 2 | The wild plains': low, heavy-fronted boars with a tall black crest and a great pair of tusks, in sounders of three to five; a dip of the head and a hooking toss of the tusks. Hitting it interrupts it |
+| Charnel Grub | 150 | 11 | 0.95 s | 3 | The haunted woods' carrion grubs, in broods of three and four: a fat golden maggot about 2 m long, eleven ridged segments, a blunt eyeless head with a round pink sucker of a mouth ringed with teeth and two hooked mandibles; slow, rears up and lunges with a bite. The Plaguelands' grubs, here till that zone ships. Hitting it interrupts it |
+| Charnel Devourer | 260 | 17 | 1 s | 5 | The bigger, tougher grub among the later broods: the same maggot half as big again, in amber and blood-brown. Hitting it interrupts it |
 | Blightback Swine | 140 | 10 | 0.85 s | 2 | The haunted woods' plagued boars, in sounders of three to five: the boar corpse-grey, dark hollows round its eyes, its ribs bare through rotted hide, a few sores; a dip of the head and a hooking toss of the tusks. Hitting it interrupts it |
 | Tallgrass Strider | 115 | 9 | 0.85 s | 2 | The wild plains' plainstriders: big flightless birds, an egg of a body on long banded legs, a long red-and-blue neck, a tall blue casque and a hooked beak, in flocks of two to five; leave you be till one of their flock is hit, then rear the neck back and stab down with the beak (1.6 m). Hitting it interrupts it |
 | Armabee | 90 | 7 | 0.7 s | 2 | The jungle's: armoured bees, quick, in swarms. Hitting it interrupts it |
