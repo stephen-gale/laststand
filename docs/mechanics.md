@@ -126,7 +126,7 @@ the band's bottom up to five above it.
   | Crystal Harvest | collect | 8 basilisk crystals | the red canyons' Crystalback Basilisks | 60% | 260 |
   | Stonetears | collect | 5 stonetears | the red canyons' Rimrock Giants | 60% | 280 |
   | Living Moss | collect | 6 clumps of living moss | Moonwood's Rotroot Flayers (Felwood's, once it's built) | 60% | 270 |
-  | Pitch Globs | collect | 6 pitch globs | the jungle's Blackpitch Lurkers | 60% | 270 |
+  | Pitch Globs | collect | 6 pitch globs | Emberfern Crater's Blackpitch Lurkers | 60% | 270 |
   | Crocolisk Teeth | collect | 8 crocolisk teeth | the swamp's Mirejaw Crocolisks | 60% | 260 |
   | Reefclaw Pincers | collect | 8 makrura pincers | the pirate cove's Reefclaw makrura (pinchers and shellbacks) | 55% | 260 |
   | Snapjaw Scutes | collect | 6 spiked scutes | the pirate cove's Shoalback Snapjaws | 60% | 260 |
@@ -143,7 +143,7 @@ the band's bottom up to five above it.
   | Striped Pelts | collect | 8 striped pelts | the jungle's Thornstripe Tigers | 60% | 260 |
   | Silvermane Pelts | collect | 8 Silvermane pelts | the wild plains' highland Silvermane Wolves | 50% | 260 |
   | Gryphon Quills | collect | 6 gryphon quills | the wild plains' Wildcrest Gryphons | 60% | 260 |
-  | Gorilla Fangs | collect | 8 gorilla fangs | the jungle's Mosscrest gorillas and silverbacks | 60% | 260 |
+  | Gorilla Fangs | collect | 8 gorilla fangs | the jungle's and Emberfern Crater's Mosscrest gorillas and silverbacks | 60% | 260 |
   | Panther Pelts | collect | 8 panther pelts | the jungle's Duskclaw Panthers | 60% | 260 |
   | Grizzly Pelts | collect | 6 grizzly pelts | the snowfields' Highland Grizzlies | 60% | 260 |
   | Grub Ichor | collect | 8 vials of grub ichor | the haunted woods' Charnel Grubs and Devourers | 60% | 260 |
@@ -158,7 +158,7 @@ the band's bottom up to five above it.
   | Orcish War Beads | collect | 8 war beads | the forest's orcs | 55% | 260 |
   | A Fine Rack | collect | 5 antlers | Moonwood's Duskhorn Stags | 70% | 260 |
   | Raptor Claws | collect | 10 raptor claws | the red canyons' raptors | 55% | 260 |
-  | Ooze Samples | collect | 10 ooze samples | the swamp's Bog and Tar Oozes | 60% | 260 |
+  | Ooze Samples | collect | 10 ooze samples | the swamp's Bog Oozes and Emberfern Crater's Tar Oozes | 60% | 260 |
   | Blackmane Fetishes | collect | 8 totem fetishes | the red canyons' Blackmane tauren (hornbreakers and spiritcallers) | 60% | 260 |
   | Quillback Quills | collect | 10 barbed quills | the red canyons' quillbacks (tuskers and earthcallers) | 60% | 260 |
   | Living Stone | collect | 6 living stones | the red canyons' Cragfist Elementals | 60% | 260 |
@@ -203,8 +203,8 @@ the band's bottom up to five above it.
   | Tribal Masks | collect | 8 tribal masks | the jungle's tribesmen | 55% | 260 |
   | Bright Feathers | collect | 10 bright feathers | the jungle's shrikebills | 60% | 260 |
   | Harpy Plumes | collect | 10 crimson plumes | the red canyons' harpies (stormcallers too) | 55% | 260 |
-  | Pterrordax Scales | collect | 10 pterrordax scales | the jungle's Amberwing Pterrordaxes | 55% | 260 |
-  | Sickle Claws | collect | 10 sickle claws | the jungle's velociraptors | 55% | 260 |
+  | Pterrordax Scales | collect | 10 pterrordax scales | Emberfern Crater's Amberwing Pterrordaxes | 55% | 260 |
+  | Sickle Claws | collect | 10 sickle claws | Emberfern Crater's velociraptors | 55% | 260 |
   | Stegosaur Plates | collect | 5 back plates | the jungle's stegosauruses | 70% | 260 |
   | Stolen Doubloons | collect | 12 doubloons | the pirate cove's crews (corsairs, finbacks, reef brutes) | 50% | 260 |
   | Ink from the Deep | collect | 5 ink sacs | the pirate cove's sea tentacles | 70% | 260 |
@@ -243,8 +243,8 @@ the band's bottom up to five above it.
   | Root Them Out | slay | slay 10 boars | the wild plains' ridgeback boars | every kill | 200 |
   | Thin the Herd | slay | slay 4 bulls | the wild plains' bulls | every kill | 200 |
   | Drums in the Jungle | slay | slay 10 tribesmen | the jungle's tribesmen | every kill | 200 |
-  | Beware the Skies | slay | slay 12 pterrordaxes | the jungle's Amberwing Pterrordaxes | every kill | 200 |
-  | Clever Girls | slay | slay 12 velociraptors | the jungle's velociraptors | every kill | 200 |
+  | Beware the Skies | slay | slay 12 pterrordaxes | Emberfern Crater's Amberwing Pterrordaxes | every kill | 200 |
+  | Clever Girls | slay | slay 12 velociraptors | Emberfern Crater's velociraptors | every kill | 200 |
   | Back to the Deep | slay | lay 10 drowned to rest | the pirate cove's drowned sailors and headless gunners | every kill | 200 |
   | Hush the Night | slay | slay 10 owls | Moonwood's owls | every kill | 200 |
   | Wings in the Canopy | slay | slay 10 faerie dragons | Brightwood's faerie dragons (darters) | every kill | 200 |
@@ -273,8 +273,8 @@ the band's bottom up to five above it.
   | Eyes of Stone | slay | slay 10 basilisks | the red canyons' Crystalback Basilisks | every kill | 200 |
   | Felling the Mountain | slay | slay 5 giants | the red canyons' Rimrock Giants | every kill | 220 |
   | Weeding the Wood | slay | slay 6 moss flayers | Moonwood's Rotroot Flayers (Felwood's, once it's built) | every kill | 220 |
-  | Out of the Pits | slay | slay 6 tar beasts | the jungle's Blackpitch Lurkers | every kill | 220 |
-  | Scour the Mire | slay | slay 10 oozes | the swamp's Bog and Tar Oozes | every kill | 200 |
+  | Out of the Pits | slay | slay 6 tar beasts | Emberfern Crater's Blackpitch Lurkers | every kill | 220 |
+  | Scour the Mire | slay | slay 10 oozes | the swamp's Bog Oozes and Emberfern Crater's Tar Oozes | every kill | 200 |
   | Jaws of the Mire | slay | slay 10 crocolisks | the swamp's Mirejaw Crocolisks | every kill | 200 |
   | Clacking on the Shore | slay | slay 10 makrura | the pirate cove's Reefclaw makrura | every kill | 200 |
   | Shell Game | slay | slay 8 snapjaws | the pirate cove's Shoalback Snapjaws | every kill | 200 |
@@ -294,7 +294,7 @@ the band's bottom up to five above it.
   | Tiger Hunt | slay | slay 10 tigers | the jungle's Thornstripe Tigers | every kill | 200 |
   | Howls in the Hills | slay | slay 10 silvermanes | the wild plains' highland Silvermane Wolves | every kill | 200 |
   | Clipped Wings | slay | slay 8 gryphons | the wild plains' Wildcrest Gryphons | every kill | 200 |
-  | Gorilla Hunt | slay | slay 10 gorillas | the jungle's Mosscrest gorillas and silverbacks | every kill | 200 |
+  | Gorilla Hunt | slay | slay 10 gorillas | the jungle's and Emberfern Crater's Mosscrest gorillas and silverbacks | every kill | 200 |
   | Panther Hunt | slay | slay 10 panthers | the jungle's Duskclaw Panthers | every kill | 200 |
   | Bear Country | slay | slay 8 bears | the snowfields' Highland Grizzlies | every kill | 200 |
   | Crush the Brood | slay | slay 10 charnel grubs | the haunted woods' Charnel Grubs and Devourers | every kill | 200 |
@@ -398,7 +398,7 @@ the band's bottom up to five above it.
   changed only by New town), and the zones out in the wild, **laid out afresh every time you fly there** (a new
   seed from the run's random numbers; four tried, for one with enough of the mobs each quest taken for it wants, else the town-seed layout the quests were judged on, which has them):
   **Gloomwood** (the forest) and a zone for each biome: the wild plains, cave, swamp, crypt, desert, haunted woods,
-  jungle, snowfields, dragon peaks, pirate cove, red canyons and Moonwood (a new zone goes on the end of `ZONES`). Each is the same size:
+  jungle, snowfields, dragon peaks, pirate cove, red canyons, Moonwood and Emberfern Crater (a new zone goes on the end of `ZONES`). Each is the same size:
   **7 × 6 chunks** of 64 m (448 × 384 m). **Only the zone you're in is laid out in the view and drawn**; which zones
   have enough of a quest's mobs is judged from a layout of each from the town's seed (camps only, no scenery).
 - **The flight master**: one in your city, where you start (a gold **wing** over his head, a flag of the town's
@@ -425,6 +425,7 @@ the band's bottom up to five above it.
   | cove | The Sorrowtide Coast | Moonspray Point |
   | canyons | The Skyspire Canyons | Windcrest Post |
   | moonwood | Mistvale | Elunara |
+  | crater | Emberfern Crater | Pathfinder's Refuge |
 
   Only the city has a name of its own (one of 24, kept from run to run). Landing in a wild zone brings up its
   settlement's name with the zone's under it, and walking out of the gate the zone's name alone (every stretch of the
@@ -560,7 +561,7 @@ the band's bottom up to five above it.
     spiders' web nest (Moonwood's lurkers; the cave's spiders, among rocks); a great beast's bones and a watering hole
     (plains; bulls and plainstriders); a grove of giant glowing mushrooms (cave; mushnubs); a bone pit (crypt; ghouls) and a ritual circle of
     rune stones (bonecallers); a wasps' hive in a dead tree and a fisher's stilt hut (swamp); a raiders' longhouse and a
-    yeti's cave (snowfields); a dinosaur nest of eggs and a tribal hut (jungle); a colossal statue buried in the sand,
+    yeti's cave (snowfields); a tribal hut (jungle); a colossal statue buried in the sand,
     a bandit camp of striped awnings round a fire and a sand troll altar (desert); a harpy roost on a crag, a Blackmane
     great totem, a quillback bramble den and a wolf den in red stone (red canyons).
   - **And more (five to a zone, the graveyard aside):** an Embervein gate cut into a basalt crag, stone dwarves guarding it
@@ -571,7 +572,7 @@ the band's bottom up to five above it.
     caravan (plains; centaurs); a glowing crystal outcrop (cave; rockcallers) and a kobold candle camp (kobolds); a great
     mangrove on arching roots (swamp, shallows allowed; crocolisks, serpents, adders, frogs) and a bubbling ooze pit (oozes, mirefins); a leper
     gnome drilling rig with leaking green barrels (snowfields; gnomes) and a crown of ice spires (snowlings); a fallen
-    troll idol's head (jungle; trolls) and a tar pit with a great beast's bones sinking in it (tar beasts, dinosaurs); sandstone
+    troll idol's head (jungle; trolls); sandstone
     temple ruins (desert; sand trolls) and an oasis under palms (pricklings); a raptor nest under a red overhang (red
     canyons; raptors); a Westfall-style farmstead (plains, 2026-12-15; harvest golems): a timber-framed farmhouse under a
     red roof, a windmill, a fenced wheat patch, haystacks, a pumpkin cart and an empty scarecrow post. And the harvest golems keep to
@@ -676,7 +677,7 @@ the band's bottom up to five above it.
   berry bushes and reeds on the side facing the camera, bamboo and bushes at the sides, palms and tall bamboo to the
   north), with shallow pools of murky water you can wade through (about half the open ground; never by the flight point or round a camp), reeds round
   the water, grass, flowers, vines and mushrooms on the mud, now and then a cauldron or pots, and glowing toadstools; a dim green haze under a dull sky.
-  Frogs, wasps, snakes, Bog Oozes in twos and threes in every tier with Tar Oozes among them from the second (2026-12-14, the old world's skull-crowned oozes of Dustwallow, Felwood and Un'Goro), mirefin shoals and murloc shoals (shorerunners with fishing spears, tideseers among the later ones), and Mirejaw Crocolisks in twos and threes in every tier (2026-12-14), and Bogscale Adders in twos and threes with a hooded Bogscale Serpent among them in every tier (2026-12-14), as the crocolisks of the Wetlands, Stranglethorn and Dustwallow, lurking by the mangroves and the mire pit.
+  Frogs, wasps, snakes, Bog Oozes in twos and threes in every tier (their Tar Oozes moved to Emberfern Crater, 2026-12-16), mirefin shoals and murloc shoals (shorerunners with fishing spears, tideseers among the later ones), and Mirejaw Crocolisks in twos and threes in every tier (2026-12-14), and Bogscale Adders in twos and threes with a hooded Bogscale Serpent among them in every tier (2026-12-14), as the crocolisks of the Wetlands, Stranglethorn and Dustwallow, lurking by the mangroves and the mire pit.
 - **The dragon peaks** (open ground): dark ash under a smoky red haze, walled by dark crags; **pools of lava** out on
   the open ground (glowing, a few cells each, never by a way in; you can't walk on them, and nothing they'd cut off is
   left open), bones and charred trees. Dragon whelps (spitting fire from range), drakes, drakonid broodguards (further in, with the drakes, flamecallers among them casting fireballs from range) and fire elementals (Ember Elementals, and Magma Behemoths further in; its harpies moved to the red canyons). Its ways in:
@@ -744,9 +745,18 @@ the band's bottom up to five above it.
   willows and bushes, with flowers, ferns, mushrooms, vines, skull totems and pots, and torches. Tribesmen's war
   parties, Vinefang troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses; and **dinosaurs** (Quaternius's animated dinosaurs): herds of
   plant-eaters that leave you be until one is hit (parasaurolophus and triceratops near the flight point, stegosauruses
-  further in, apatosauruses deepest), velociraptor packs, Thornstripe tigers in pairs and threes (2026-12-14), pterrordax flocks overhead (Amberwing
-  Pterrordaxes, 2026-12-14), Mosscrest gorilla troops (2026-12-15: two or three, a Silverback leading the later ones), and deep in, a devilsaur hunting with raptors. **Blackpitch Lurkers** (2026-12-15, Un'Goro's tar beasts, parked here
-  until an Un'Goro zone ships) keep to the Tar Pits: one at first, in ones and twos further in.
+  further in, apatosauruses deepest), Thornstripe tigers in pairs and threes (2026-12-14) and Mosscrest gorilla troops (2026-12-15: two or three, a Silverback leading the later ones). Its velociraptors, devilsaurs, pterrordaxes and Blackpitch Lurkers moved to Emberfern Crater (2026-12-16), leaving the jungle Stranglethorn's.
+- **Emberfern Crater** (`crater`; open ground; 2026-12-16, Steve's zone plan: Un'Goro split from the jungle; settlement
+  Pathfinder's Refuge): an open crater floor of ochre earth and moss under a bright hazy sky, tree ferns and palms in
+  brakes, low ferns, red, gold, blue and green crystal clusters, steam vents, and black **tar pools** (the deck's
+  shallow-water cells, drawn as glossy tar with a mud rim; nothing grows in them), walled by big red rocks. Laid out
+  from its own chunk deck (`scripts/chunk-decks.py`, `src/engine/chunks/crater.ts`). Mobs: velociraptor packs, Amberwing
+  Pterrordaxes, Tar Oozes, Blackpitch Lurkers, fire elementals (cinder golems and golemlings, as on the peaks) round the
+  Fire Plume, Mosscrest gorillas and silverbacks (shared with the jungle), and devilsaurs hunting with raptors.
+  Landmarks: **the Fire Plume** (a black volcano 18 m across, a glowing lava mouth and lava runnels; fire elementals),
+  **the Tar Pits** and **the Dinosaur Nest** (both moved from the jungle), and **the Crystal Pylon** (a stone obelisk
+  crowned with a glowing crystal; pterrordaxes, raptors). Boss: **the Tyrant King** in the Tyrant's Hollow (quest
+  bossCrater; two velociraptors rise with him).
 - Walls are solid (they come from each place's grid) and kept low on the side facing the camera. Both are **well lit,
   like WoW's caves and dungeons** (bright coloured light, a tinted haze, not darkness): the cave warm amber, the crypt
   cool blue-green, with **torches** along the walls (warm flames in the cave, ghostly green in the crypt).
@@ -1802,6 +1812,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Sea Tentacle | 300 | 18 | 1.15 s | 4 | The pirate cove's: rooted in the shallows (never moves, can't be pushed or knocked back; you go to it), a long, sweeping slap (3.4 m). Sinks back under when it dies. Can't be interrupted |
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |
 | The Night Warden | 1250 | 27 | 1.05 s | 60 | Moonwood's boss: the sentinels' captain, a sentinel drawn 3.8 m tall, a long sweeping glaive slash (3.2 m); two sentinels rise with her. Can't be interrupted |
+| The Tyrant King | 1450 | 34 | 1.45 s | 60 | Emberfern Crater's boss: the oldest devilsaur in the crater, a Tyrant Devilsaur drawn 6.2 m tall, a slow sweeping bite (4 m); two velociraptors rise with him. Can't be interrupted |
 | The Storm Matriarch | 1150 | 24 | 1 s | 60 | The red canyons' boss: the harpies' queen, keeping her distance and hurling lightning; two harpy raiders rise with her. Can't be interrupted |
 | The Ember Wyrm | 1550 | 36 | 1.6 s | 60 | The dragon peaks' boss: the hardest hitter, a huge, wide bite. Can't be interrupted |
 | The Hollow Hag | 1050 | 20 | 0.9 s | 60 | The haunted woods' boss: keeps about 8 m away and throws fire quickly. Can't be interrupted |

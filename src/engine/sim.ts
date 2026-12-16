@@ -246,7 +246,7 @@ function gainXp(s: State, amount: number, at: Vec, ev: GameEvent[], quest = fals
 /** Walking into an area or back out to the forest: its name comes up (nothing moves you: the areas are joined to the
  *  forest by their passages). */
 function updateCave(s: State, ev: GameEvent[]) {
-  const z = zone(s.worldSeed), here: string = z.town && inTown(z.town, s.player.pos) ? 'town' : dungeonAt(z, s.player.pos)?.kind ?? `forest:${woodAt(z, s.player.pos)}`;
+  const z = zone(s.worldSeed), here: string = z.town && inTown(z.town, s.player.pos) ? 'town' : dungeonAt(z, s.player.pos)?.kind ?? (z.woods?.length || !z.dungeons.length ? `forest:${woodAt(z, s.player.pos)}` : z.dungeons[0].kind); // (pushed past a wild zone's edge: still its ground)
   if (here === s.place) return;
   // Named once you're a few steps in (or out), so wavering at the edge doesn't flash it back and forth.
   const p = s.player.pos, inside = here !== 'town' && dungeonAt(z, p);
