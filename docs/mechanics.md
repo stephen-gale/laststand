@@ -99,7 +99,7 @@ the band's bottom up to five above it.
   Steve 2026-12-16), in the order of the WoW zones they stand for, WoW's levels roughly halved: Brightwood Forest (Elwynn) 1,
   the Sunparched Wilds (Barrens) 5, Duskpine Forest (Silverpine, Duskwood) 6, the Skyspire Canyons (Stonetalon, Thousand
   Needles) 8, Mistvale (Ashenvale) 9, Thornmaw Jungle (Stranglethorn) 15, the Weeping Fen (Dustwallow, Swamp of Sorrows)
-  17, the Highwold (Hinterlands) 20, the Highbough Wilds (Feralas) 21, the Sunscorch Expanse (Tanaris) 22, the Sorrowtide
+  17, the Verdant Fells (Hinterlands) 20, the Highbough Wilds (Feralas) 21, the Sunscorch Expanse (Tanaris) 22, the Sorrowtide
   Coast (Azshara) 23, Emberfern Crater (Un'Goro) 24, the Jadeblight Weald (Felwood) 25, the Ashen Steppes (Burning
   Steppes) 26, the Blighted Marches (Plaguelands) 27, Dun Khaldar (Winterspring) 28. Quests only go to open zones (levels
   1–4: the starting zone's, over and over), and **a zone the quests have never been in for this character goes first**
