@@ -317,6 +317,14 @@ const COVER: Partial<Record<string, Cover>> = {
     weights: { grass: 3.5, leaves: 3, twigs: 1.2, pale: 0.5, pebbles: 0.4 },
     perCell: 6, cluster: ['pale'],
   },
+  // The Plaguelands: the blight's dead yellow-grey grass, sickly tufts, twigs, grey pebbles and the odd pale toadstool.
+  plague: {
+    pieces: { grass: v => grass(v, 6, 0.38, '#3a3624', '#8a8250'), tall: v => grass(v + 9, 8, 0.55, '#3e3a22', '#9a9050', 0.24),
+      twigs: v => twigs(v, 4, 0.45, '#2a2418', '#5a5040'), pale: v => mushrooms(v, 3, 0.13, '#b8c090', '#d0d0b0'),
+      leaves: v => litter(v, 6, 0.14, ['#5a5030', '#6a5a2a', '#4a4228']), pebbles: v => pebbles(v, 2, 0.09, '#3e3c34', '#6e6c60') },
+    weights: { grass: 3.5, tall: 1.2, twigs: 1.2, pale: 0.4, leaves: 1.2, pebbles: 0.6 },
+    perCell: 5, cluster: ['pale'],
+  },
   // The swamp: dark sedge, ferns and moss on the mud, brown toadstools; lily pads out on the water (below).
   swamp: {
     pieces: { sedge: v => grass(v, 8, 0.5, '#1e2a12', '#6a7a32', 0.16, 0.03), fern: v => fern(v, 5, 0.5, '#1a3016', '#4a6a2a'),
