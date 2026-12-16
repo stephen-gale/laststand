@@ -111,9 +111,10 @@ export type ZoneKind = WildKind | 'town';
 /** The zones out in the wild (the town's flight master lists these). */
 const SEED_ORDER: WildKind[] = ['forest', 'plains', 'cave', 'swamp', 'crypt', 'desert', 'haunted', 'jungle', 'snow', 'peaks', 'cove', 'canyons', 'moonwood', 'crater', 'plague', 'barrens'];
 /** The zones you can fly to. (The crypt, a graveyard last, is folded into the haunted woods (Steve, 2026-12-14): its
- *  dead live there and its graveyard is one of their landmarks. It keeps its place in SEED_ORDER so every other zone's,
- *  and your city's, seed stays put.) */
-export const ZONES: WildKind[] = SEED_ORDER.filter(k => k !== 'crypt'); // (a new zone goes on the end: each zone's seed comes from its place here)
+ *  dead live there and its graveyard is one of their landmarks. The cave went too (Steve, 2026-12-16): its mobs and
+ *  landmarks live in Brightwood, the red canyons and the haunted woods. Both keep their places in SEED_ORDER so every
+ *  other zone's, and your city's, seed stays put.) */
+export const ZONES: WildKind[] = SEED_ORDER.filter(k => k !== 'crypt' && k !== 'cave'); // (a new zone goes on the end: each zone's seed comes from its place here)
 /** A zone's seed is the run's seed plus its place in ZONES times this (the run's seeds stay under it), so everything
  *  that takes a world seed (scenery, collisions, the view) works on whichever zone you're in. */
 export const ZONE_STRIDE = 1 << 24;
@@ -170,8 +171,9 @@ let lastSeed = -1, lastZone: Zone | null = null;
  *  packs (scavengers, then spirithowlers and maulers), orc warbands (grunts and a doomcaller) with the wolves they keep,
  *  Mossjaw troll war bands (headhunters and axe throwers) from the second tier on, flocks of Duskplume hippogryphs
  *  (Feralas's Frayfeathers) and Glimmerwing faerie dragons (its sprite darters), both moved from Mistvale, and its wolf
- *  packs on their own. Redmask outlaws stay until the starting zone takes them; the goblin crews and their shredders went
+ *  packs on their own. the Redmask outlaws went to the starting zone; the goblin crews and their shredders went
  *  to the red canyons (Venture Co.). (Each mob kind keeps to one zone unless it'd be odd missing from more: Steve, 2026-12-14.) */
+// (2026-12-16, from the cave: Shadeweb Widows in twos to fives at the Widows' Hollow; its kobolds went on to the starting zone.)
 const TIERS: EnemyType[][][] = [
   [['treant', 'treant'], ['ogre'], ['wolf', 'wolf', 'wolf'], ['gnoll', 'gnoll', 'gnoll'], ['hippogryph', 'hippogryph'], ['faerie', 'faerie'], ['treant', 'treant']],
   [['treant', 'treant', 'treantcaster'], ['wolf', 'wolf', 'wolf'], ['ogre', 'ogre'], ['ogre', 'ogremage'], ['orc', 'orccaster', 'wolf'], ['gnoll', 'gnoll', 'gnoll', 'gnollmystic'], ['foresttroll', 'foresttroll', 'foresttrollaxe'], ['hippogryph', 'hippogryph', 'hippogryph'], ['faerie', 'faerie', 'faerie']],
@@ -180,7 +182,8 @@ const TIERS: EnemyType[][][] = [
 ];
 // (Steve, 2026-12-14: only mobs rebuilt WoW-style go in camps; the tables below hold just those. The older mobs the comments
 // still name (rats, frogs, pirates, snowlings...) are out until rebuilt: docs/mechanics.md lists them.)
-// The cave: rats, spiders and bat flocks (Gloomfang Bats, Pallid Nightwings among the later ones) in the dark, mushnubs and spiked oozes in the damp, and kobold diggers (candles on their heads, pickaxes in hand) in gangs among the rocks, rockcallers among the later ones, and Cragfist Elementals (living stone) in ones, twos and threes further in, and trogg bands (Gravelback Skullbashers, geomancers among the later ones; two bands in the later tiers).
+// The cave (no longer flown to, Steve, 2026-12-16: a whole zone of cave with a settlement in it was odd; its kobolds,
+// rockcallers and spiders went to Brightwood, its troggs and Cragfist Elementals to the red canyons, its bats to the haunted woods): rats, spiders and bat flocks (Gloomfang Bats, Pallid Nightwings among the later ones) in the dark, mushnubs and spiked oozes in the damp, and kobold diggers (candles on their heads, pickaxes in hand) in gangs among the rocks, rockcallers among the later ones, and Cragfist Elementals (living stone) in ones, twos and threes further in, and trogg bands (Gravelback Skullbashers, geomancers among the later ones; two bands in the later tiers).
 const MINE_TIERS: EnemyType[][][] = [
   [['kobold', 'kobold', 'kobold'], ['spider', 'spider'], ['bat', 'bat', 'bat'], ['kobold', 'kobold', 'kobold', 'kobold'], ['spider', 'spider', 'spider'], ['kobold', 'kobold', 'kobold'], ['trogg', 'trogg', 'trogg']],
   [['kobold', 'kobold', 'rockcaller'], ['spider', 'spider', 'spider'], ['bat', 'bat', 'bat', 'bat'], ['kobold', 'kobold', 'kobold', 'rockcaller'], ['rockelemental'], ['spider', 'spider', 'spider', 'spider'], ['kobold', 'kobold', 'kobold', 'kobold'], ['trogg', 'trogg', 'trogg', 'troggcaster']],
@@ -234,6 +237,7 @@ const PEAKS_TIERS: EnemyType[][][] = [
 // (rippers, a nightcaller or two among the later ones) in every tier, as Silverpine's and Duskwood's. (Its zombies,
 // ghouls, banshees, necromancers, abominations, gargoyles, crypt fiends, grubs, plague beasts and Mossrot trolls went to the
 // Plaguelands with the Scourge; its ghosts and witches wait to be rebuilt.)
+// Gloomfang Bat flocks (Pallid Nightwings among the later ones) in every tier (2026-12-16, from the cave: as Duskwood's and Tirisfal's bats).
 const HAUNTED_TIERS: EnemyType[][][] = [
   [['minion', 'minion', 'minion'], ['archer', 'archer', 'minion'], ['gravewarden', 'gravewarden', 'deathstalker'], ['worg', 'worg'], ['worgen', 'worgen']],
   [['minion', 'minion', 'archer', 'skelmage'], ['brute', 'archer', 'archer'], ['gravewarden', 'deathstalker', 'plaguebrewer'], ['worg', 'worg', 'worg'], ['worgen', 'worgen', 'worgencaster']],
@@ -307,6 +311,8 @@ const CRATER_TIERS: EnemyType[][][] = [
 // canyon wolves (Steve, 2026-12-14: as the Barrens' prairie wolves), and Crystalback Basilisks in twos to fours (as the basilisks of
 // the Badlands, Blasted Lands and Desolace), Cliffwing Chimaeras on the wing (one, then two or three, as Stonetalon's), and wind serpents in twos and threes (Windfang Serpents, an Elder Skycoil among
 // the later ones, as the cloud serpents of Thousand Needles and Stonetalon), more and bigger further in. (The grazers and the centaurs keep to the Barrens.)
+// Gravelback trogg bands (skullbashers, geomancers among the later ones) and Cragfist Elementals (living stone) in ones to threes
+// (2026-12-16, from the cave: as the Badlands' troggs and rock elementals).
 // Ashback Kodo herds (2026-12-14, Steve: WoW-style kodos; the Barrens' and Desolace's kodos): two to four, placid until hit.
 // Venture Co. logging crews (moved from Brightwood, 2026-12-15, as Stonetalon's): goblin prospectors, a fireslinger and
 // bruisers among the bigger ones, and Timbergrinder Shredders working with them from the first tier on.

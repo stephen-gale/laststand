@@ -3,7 +3,7 @@
 import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
-  FRESH, QUEST, CHAIN, DISCOVER, RARE, TWIN, HAMMER, MOUNT, PET, PET_FAMILIES, type PetFamily, STEALTH, SPRUNG, ownMove,
+  FRESH, QUEST, CHAIN, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, type PetFamily, STEALTH, SPRUNG, ownMove,
 } from './tuning';
 import type { CampState, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, Shot, Recent, State, Vec } from './types';
 import { DIFFICULTY, EASY, NORMAL, mobBase, MAX_LEVEL, QUESTS, SHRINE, XP, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
@@ -246,7 +246,7 @@ function gainXp(s: State, amount: number, at: Vec, ev: GameEvent[], quest = fals
 /** Walking into an area or back out to the forest: its name comes up (nothing moves you: the areas are joined to the
  *  forest by their passages). */
 function updateCave(s: State, ev: GameEvent[]) {
-  const z = zone(s.worldSeed), here: string = z.town && inTown(z.town, s.player.pos) ? 'town' : dungeonAt(z, s.player.pos)?.kind ?? `forest:${woodAt(z, s.player.pos)}`;
+  const z = zone(s.worldSeed), here: string = z.town && inTown(z.town, s.player.pos) ? 'town' : dungeonAt(z, s.player.pos)?.kind ?? (z.woods?.length || !z.dungeons.length ? `forest:${woodAt(z, s.player.pos)}` : z.dungeons[0].kind); // (pushed past a wild zone's edge: still its ground)
   if (here === s.place) return;
   // Named once you're a few steps in (or out), so wavering at the edge doesn't flash it back and forth.
   const p = s.player.pos, inside = here !== 'town' && dungeonAt(z, p);
@@ -466,7 +466,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   const s: State = structuredClone(prev);
   const ev: GameEvent[] = [];
   s.tick++;
-  if (s.phase !== 'fight') return { state: s, events: ev }; // run over
+  if (s.phase !== 'fight') { fallen(s, input, ev); return { state: s, events: ev }; }
   const p = s.player, hp0 = p.hp;
   const n0 = ev.length;
   updatePlayer(s, p, input, ev);
@@ -487,9 +487,59 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   updateCamps(s, ev);
   updateLair(s, ev);
   if (s.phase === 'fight') { updateShrines(s, ev); updateLoot(s, ev, false, input.bagFull); updateCave(s, ev); updateCrumb(s, ev); updateDiscover(s, ev); }
-  if (p.hp <= 0) { s.phase = 'dead'; ev.push({ type: 'die' }); }
+  if (p.hp <= 0) die(s, ev);
   return { state: s, events: ev };
 }
+
+// ------------------------------------------------------------------------------------------------------- death (WoW's)
+
+/** You fall: your body lies where you fell, and everything that was after you gives up and goes home (healing as it
+ *  goes, as WoW's mobs evade). The run goes on: Release Spirit, run back as a ghost, and get up again. */
+function die(s: State, ev: GameEvent[]) {
+  const p = s.player;
+  s.phase = 'dead'; p.hp = 0; s.corpse = { ...p.pos };
+  p.auto = false; p.target = null; p.next = null; p.vel = { x: 0, z: 0 }; p.action = { kind: 'none' }; p.hearthT = 0; p.runT = 0; p.shield = 0;
+  if (p.mounted) { p.mounted = false; ev.push({ type: 'mount', on: false }); }
+  for (const e of s.enemies) if (alive(e) && e.state !== 'idle' && e.state !== 'lying' && e.state !== 'spawn') { e.state = 'home'; e.token = false; e.onPet = false; e.bolting = false; if (e.camp === 0) e.hp = e.maxHp; }
+  s.shots = s.shots.filter(sh => sh.mine);
+  ev.push({ type: 'die', pos: { ...s.corpse } });
+}
+
+/** Fallen or a ghost: the world goes on about you (they walk home, camps keep), but nothing sees you. Fallen, Release
+ *  Spirit puts you at the zone's graveyard; a ghost runs (faster than you do) and, within reach of the corpse, comes
+ *  back to life where it stands. */
+function fallen(s: State, input: Input, ev: GameEvent[]) {
+  const p = s.player;
+  s.corpse ??= { ...p.pos };
+  if (s.phase === 'dead' && input.release) {
+    const z = zone(s.worldSeed), to = z.kind === 'town' ? { ...townOf(s).hearth } : { ...z.flight.land };
+    collide(s.worldSeed, to, PLAYER.radius);
+    ev.push({ type: 'release', from: { ...p.pos }, to: { ...to } });
+    s.phase = 'ghost'; p.pos = to; p.vel = { x: 0, z: 0 };
+  } else if (s.phase === 'ghost') {
+    const mv = len(input.move) > 0.12 ? input.move : { x: 0, z: 0 }, moving = len(mv) > 0;
+    const want = { x: mv.x * PLAYER.speed * GHOST.speed, z: mv.z * PLAYER.speed * GHOST.speed };
+    const dv = sub(want, p.vel), dl = len(dv), rate = (moving ? PLAYER.accel : PLAYER.decel) * TICK;
+    p.vel = dl <= rate ? want : { x: p.vel.x + dv.x / dl * rate, z: p.vel.z + dv.z / dl * rate };
+    if (moving) p.facing = turnTo(p.facing, angleOf(mv), PLAYER.turn * TICK);
+    p.pos = { x: p.pos.x + p.vel.x * TICK, z: p.pos.z + p.vel.z * TICK };
+    collide(s.worldSeed, p.pos, PLAYER.radius);
+    if (input.revive && canRevive(s)) {
+      s.phase = 'fight'; s.corpse = null;
+      p.hp = Math.max(1, Math.round(p.maxHp * GHOST.hp)); p.calm = 0; p.invuln = 1; p.vel = { x: 0, z: 0 };
+      if (s.pet) { s.pet.pos = { x: p.pos.x + Math.sin(p.facing + 2.4) * 1.4, z: p.pos.z + Math.cos(p.facing + 2.4) * 1.4 }; s.pet.target = null; }
+      ev.push({ type: 'revive', pos: { ...p.pos } });
+    }
+  }
+  for (const e of s.enemies) updateEnemy(s, e, ev);
+  updateShots(s, ev);
+  separate(s);
+  s.enemies = s.enemies.filter(e => !(e.state === 'dead' && e.t > 4));
+  if (s.phase === 'ghost') updateCave(s, ev);
+}
+
+/** A ghost close enough to its corpse to come back to life. */
+export const canRevive = (s: State) => s.phase === 'ghost' && !!s.corpse && len(sub(s.player.pos, s.corpse)) <= GHOST.reach;
 
 // ---------------------------------------------------------------------------------------------------------------- player
 
@@ -969,6 +1019,7 @@ function updateShots(s: State, ev: GameEvent[]) {
 /** Where the quest can be done: the boss if he's up, his lair for a boss quest, else the camps (not cleared) with its
  *  mobs. (Also what the maps mark.) */
 export function objectives(s: State, mobs = true): Vec[] {
+  if (s.phase !== 'fight' && s.corpse) return [{ ...s.corpse }]; // (a ghost: the way back to your body)
   const z = zone(s.worldSeed);
   const boss = s.boss === null ? undefined : s.enemies.find(e => e.id === s.boss && alive(e));
   if (boss) return [boss.pos];
@@ -1355,7 +1406,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
     }
     case 'hurt': case 'stunned': case 'staggered': if (e.t <= 0) { e.state = 'chase'; e.cd = Math.max(e.cd, 0.3); } break;
     case 'chase': {
-      if (s.phase === 'dead') break;
+      if (s.phase !== 'fight') { e.state = 'home'; e.token = false; break; }
       // Too far from home: the whole camp gives up and goes back.
       if (e.camp !== 0 && Math.hypot(p.pos.x - e.home.x, p.pos.z - e.home.z) > CAMP.leash) {
         for (const o of s.enemies) if (o.camp === e.camp && o.state === 'chase') { o.state = 'home'; o.token = false; }
@@ -1493,7 +1544,7 @@ function separate(s: State) {
       }
     }
     const p = s.player, d = sub(a.pos, p.pos), dist = len(d) || 0.01, min = ra + PLAYER.radius;
-    if (dist < min && p.action.kind !== 'charge') {
+    if (dist < min && p.action.kind !== 'charge' && s.phase !== 'ghost') { // (a ghost passes through)
       const push = min - dist, k = ENEMIES[a.type].rooted ? 0 : 0.75;
       a.pos.x += d.x / dist * push * k; a.pos.z += d.z / dist * push * k;
       p.pos.x -= d.x / dist * push * (1 - k); p.pos.z -= d.z / dist * push * (1 - k);
