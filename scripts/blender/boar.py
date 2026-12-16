@@ -440,6 +440,11 @@ L(mx.outputs[0], em.inputs[0]); tex.image = simg; scene.cycles.samples = 4
 bpy.ops.object.bake(type='EMIT')
 tex.image = aoimg; scene.cycles.samples = 48
 bpy.ops.object.bake(type='AO')
+# The plagued boar's marks: world position and normal baked too (plaguekit.py), the ribs and sores laid on in numpy.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import plaguekit as PK
+POS = PK.bake_vec(bpy, (mat,), bake_img('pos'), 'Position')
+NRM = PK.bake_vec(bpy, (mat,), bake_img('nrm'), 'Normal')
 rig.data.pose_position = 'POSE'
 M = np.array(mimg.pixels[:], dtype=np.float32).reshape(RES, RES, 4)
 SP = np.array(simg.pixels[:], dtype=np.float32).reshape(RES, RES, 4)[..., 0]
@@ -462,6 +467,12 @@ PALETTES = {
     # The goretusks': tawny orange, a darker back, a crest dark plum.
     'boar-variant-b': dict(snout=rgb(196, 130, 110), skin=rgb(214, 150, 70), skin_d=rgb(164, 96, 44), belly=rgb(240, 206, 140), spot=rgb(150, 86, 40),
                            leg_d=rgb(90, 52, 30), mane=rgb(46, 28, 36), mane_t=rgb(120, 72, 80), spots=0.5),
+    # The plagued boar (the Plaguelands' Plagued Swine, Hamhide, Varah): pale corpse grey-violet, a black crest, dark
+    # hollows round the eyes, the ribs bare through rotted hide down each flank, a few sores (the marks: plaguekit.py).
+    'boar-plagued': dict(snout=rgb(196, 150, 160), skin=rgb(168, 160, 178), skin_d=rgb(104, 96, 120), belly=rgb(198, 192, 200), spot=rgb(126, 112, 134),
+                         leg_d=rgb(70, 62, 78), mane=rgb(22, 24, 34), mane_t=rgb(66, 76, 98), spots=0.6, ear=rgb(196, 150, 166),
+                         plague=dict(rim=rgb(70, 40, 58), raw=rgb(116, 50, 64), pus=rgb(206, 200, 124), pit=rgb(110, 76, 60),
+                                     wound=rgb(64, 34, 46), bone=rgb(226, 216, 196), socket=rgb(36, 30, 44))),
 }
 COMMON = dict(hoof=rgb(26, 24, 26), tusk=rgb(244, 236, 212), tusk_d=rgb(170, 150, 118), nose=rgb(226, 150, 160), nose_d=rgb(176, 104, 118),
               nostril=rgb(60, 24, 32), ear=rgb(230, 156, 164), eye=rgb(20, 12, 10), mouth=rgb(150, 52, 64), eyew=rgb(220, 206, 170), tooth=rgb(240, 232, 210))
@@ -501,7 +512,28 @@ def paint(P):
 def save(col, path):
     from PIL import Image
     Image.fromarray((np.flipud(col) * 255 + 0.5).astype(np.uint8)).resize((512, 512), Image.LANCZOS).quantize(128, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).convert('RGB').save(path)
-for k, P in PALETTES.items(): save(paint(P), f'{OUT}/{k}_texture.png')
+# Where the marks go: four ribs down each flank behind the shoulder, sores over the hide (none on the face), hollows
+# round the eyes.
+hide = np.isin(pid, (SKIN, LEG)) & (POS[..., 2] > -1.9)  # (the atlas's gaps: the position bake leaves them at -2)
+FA = np.array((0, -1, 0), np.float32)
+hz = POS[hide & (pid == SKIN)]; fp = hz @ FA; zlo, zhi = np.percentile(hz[:, 2], (1, 99)); fa, fb = np.percentile(fp, (1, 99)); BL_ = fb - fa
+eyes = POS[(pid == EYE) & (POS[..., 2] > -1.9)]
+EYES = [eyes[eyes[:, 0] * sd > 0].mean(axis=0) for sd in (1, -1)]
+MARKS = PK.sores(POS, hide, 10, 0.06 * BL_, 0.09 * BL_, seed=4, keep_out=lambda p: min(np.linalg.norm(p - e) for e in EYES) < 0.25 * BL_)
+zm = 0.15 * (zlo + 0.68 * (zhi - zlo))
+RIB, BONE = PK.gashes(POS, NRM, hide & (pid == SKIN), FA, fa + 0.42 * BL_ + zm, fa + 0.64 * BL_ + zm,
+                      zlo + 0.5 * (zhi - zlo), zlo + 0.86 * (zhi - zlo), 4, 0.036 * BL_, slant=0.15, seed=6)
+BONE = np.clip(BONE * 1.6, 0, 1)  # (the ribs show broader than a claw-rake's bar)
+SOCK = np.zeros(POS.shape[:2], np.float32)
+for e in EYES: SOCK = np.maximum(SOCK, np.clip((0.12 * BL_ - np.linalg.norm(POS - e, axis=-1)) / (0.06 * BL_), 0, 1))
+SOCK *= np.isin(pid, (SKIN, SNOUT))
+print('PLAGUE boar length', BL_, 'height', zlo, zhi, 'f', fa, fb, 'eyes', EYES)
+for k, P in PALETTES.items():
+    col = paint(P)
+    if 'plague' in P:
+        Q = P['plague']; col = mix(col, Q['socket'] * ao, SOCK[..., None] * 0.85)
+        col = PK.overlay(col, ao, MARKS, RIB, BONE, Q)
+    save(col, f'{OUT}/{k}_texture.png')
 
 nt.nodes.clear()
 bsdf = N('ShaderNodeBsdfPrincipled'); bsdf.inputs['Roughness'].default_value = 0.85; bsdf.inputs['Specular IOR Level'].default_value = 0.2
