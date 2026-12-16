@@ -28,6 +28,7 @@ const AREA: Record<string, { open: string; shut: string }> = {
   jungle: { open: '#4e6e38', shut: '#14240f' },
   cove: { open: '#e0cc94', shut: '#6a7a40' },
   moonwood: { open: '#4e6a66', shut: '#1c2438' },
+  plague: { open: '#6a6448', shut: '#24221a' },
   felwood: { open: '#4a5a2c', shut: '#141a10' },
   canyons: { open: '#c08a58', shut: '#6e321c' },
   crater: { open: '#7e8a44', shut: '#2a2014' },
