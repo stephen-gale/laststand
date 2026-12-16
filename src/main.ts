@@ -27,7 +27,7 @@ import { Controls } from './ui/input';
 import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, PROCS, STRIKE, STYLE_BTN, VITALS_BELOW, fan } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigOf, popsOf } from './ui/classes';
 import { figureOf, loadModels, type ModelKey } from './ui/models';
-import { racesFor, RACE_BLURB, RACE_NAMES, raceOf, type RaceId } from './ui/races';
+import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_NAMES, factionOf, raceOf, racesFor, type Faction, type RaceId } from './ui/races';
 import { View, SHRINE_COLOUR, LOOT_COLOURS, enemyFigure, idleClip } from './ui/view';
 import { MiniMap, type Goal, type Mark } from './ui/minimap';
 import type { GiverMark } from './ui/folk';
@@ -961,18 +961,24 @@ async function start() {
     };
     menu(); overlay.appendChild(box);
   };
-  /** New character: pick a class. */
+  /** New character: pick a class (in alphabetical order, Steve 2026-12-15). */
   const classScreen = () => {
     const BLURB: Record<ClassId, string> = Object.fromEntries(CLASSES.map(c => [c, CLASS_UI[c].blurb])) as Record<ClassId, string>;
-    show(`<h1>New character</h1><div class="classes">${OPEN_CLASSES.filter(c => racesFor(c).length).map(c => `<button class="classpick alt" data-cls="${c}">${gameIcon(`cls_${c}`)}<b>${CLASS_NAMES[c]}</b><small>${BLURB[c]}</small></button>`).join('')}</div><button id="back" class="alt">Back</button>`);
+    show(`<h1>New character</h1><div class="classes">${OPEN_CLASSES.filter(c => racesFor(c).length).sort((a, b) => CLASS_NAMES[a].localeCompare(CLASS_NAMES[b])).map(c => `<button class="classpick alt" data-cls="${c}">${gameIcon(`cls_${c}`)}<b>${CLASS_NAMES[c]}</b><small>${BLURB[c]}</small></button>`).join('')}</div><button id="back" class="alt">Back</button>`);
     $('back').addEventListener('click', () => title());
     for (const el of overlay.querySelectorAll<HTMLElement>('.classpick')) el.addEventListener('click', () => raceScreen(el.dataset.cls as ClassId));
   };
   /** New character, then: a race (looks only). */
   const raceScreen = (cls: ClassId) => {
-    show(`<h1>Choose a race</h1><div class="classes">${racesFor(cls).map(r => `<button class="classpick alt" data-race="${r}"><b>${RACE_NAMES[r]}</b><small>${RACE_BLURB[r]}</small></button>`).join('')}</div><button id="back" class="alt">Back</button>`);
+    const tile = (r: RaceId) => {
+      const ok = racesFor(cls).includes(r), f = factionOf(r);
+      return `<button class="racepick alt ${f}${ok ? '' : ' no'}" data-race="${r}"${ok ? '' : ' disabled'}>${gameIcon(`faction_${f}`)}<b>${RACE_NAMES[r]}</b><small>${ok ? RACE_BLURB[r] : `Can't be a ${CLASS_NAMES[cls]}`}</small></button>`;
+    };
+    const side = (f: Faction) => `<div class="side ${f}"><h2>${gameIcon(`faction_${f}`)}${FACTIONS[f].name}</h2>${FACTIONS[f].races.map(tile).join('')}</div>`;
+    // (while the Horde is out of the game, the Alliance alone, two to a row)
+    show(`<h1>Choose a race</h1>${HORDE_OPEN ? `<div class="races">${side('alliance')}${side('horde')}</div>` : `<div class="races one">${side('alliance')}</div>`}<button id="back" class="alt">Back</button>`);
     $('back').addEventListener('click', () => classScreen());
-    for (const el of overlay.querySelectorAll<HTMLElement>('.classpick')) el.addEventListener('click', () => nameScreen(cls, el.dataset.race as RaceId));
+    for (const el of overlay.querySelectorAll<HTMLButtonElement>('.racepick:not(.no)')) el.addEventListener('click', () => nameScreen(cls, el.dataset.race as RaceId));
   };
   /** New character, then: a name (a random one to start from; edit it, or roll another). */
   const nameScreen = (cls: ClassId, race: RaceId, name = randomName(cls)) => {
