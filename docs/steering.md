@@ -1049,6 +1049,53 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
 - Brief, census (27 wiki images: one melee hound, Classic and Legion models) and renders: `mobs/felhound/` on the models
   branch.
 
+## Sniggerjaw Hyenas (2026-12-15)
+
+`scripts/blender/hyena.py <Wolf.gltf> <out>` builds type 'hyena' (Sniggerjaw Hyena) on Quaternius's wolf rig with
+bigcat.py's metaball road: the wolf's 12 clips kept, the head carried low and the short tail hung down baked into the
+rest; a sloping body (high shoulder hump, small low rump), long thin legs, a big blunt head with the jaws open in a
+snarl (upper and lower teeth as spikes), big rounded ears, a crest of dark 4-sided bristles cast down the neck to
+mid-back. Painted from baked rest positions: tawny coat, jittered-grid dark spots, dark barred stockings, black muzzle
+and ears. ~7.7k tris, one 512 atlas. Palettes `hyena`, `hyena-variant-a` (purple) and `-b` (grey-white) are written as
+textures; only `hyena` is wired. Wild plains packs (PLAINS_TIERS); quests Bristly Manes + The Laughing Pack; beasts
+achievements. Census (48 wiki images, models branch mobs/hyena/reference-brief.md): one Classic model in many coats,
+plus the newer chunky retail model (not used). When the plains split, the hyenas go to the Barrens-like zone.
+
+## The Ebonpact (our Shadow Council, 2026-12-15)
+
+- Types `pactwarlock` (Ebonpact Warlock, 'shadow' shots) and `pactenforcer` (Ebonpact Enforcer, mace chop), both from
+  `scripts/blender/pact.py <dir holding human.blend> <out> warlock|enforcer`, layered on the Redmask Cutthroat's
+  human.blend (human.py), so body, face and head carry over. Warlock: the mask and sword set aside, a long violet robe
+  with a pointed ragged hem and a green rune band, a black tabard with a green eye sigil, a fan of black spikes behind
+  the neck, iron pauldrons with bone horns, a black goatee, staff with two horns round a fel-green orb, fel fire in the
+  left hand. Enforcer: the mask dyed violet, charcoal leathers, iron pauldrons with spikes, a violet eye tabard front
+  and back, a flanged spiked mace. Eyes on `pact_<form>_glow` (fel green, strength 0.8). ~5.4k / 6.4k tris.
+- Census (40 wiki images: Shadowsworn, Jaedenar, Dark Strand, Burning and Searing Blade, Shadow Council Warlock and
+  Enforcer, the demon lords): robed casters lead (about 22), armoured enforcers and thugs next (about 11): those two
+  are the core. Extras on mobs.csv: summoner (with a voidwalker or felhunter), assassin, shadow lord (Fel'dan,
+  Banehollow). Brief at models branch mobs/pact/reference-brief.md.
+- Parked in Moonwood (cult camps in every tier; the Fel Circle landmark may stand behind one) until the planned Felwood
+  zone ships: move them there then, beside the demons. Quests Sigils of the Pact + Break the Ebonpact; achievements
+  family 'ebonpact' (Pactbreaker).
+
+## Plagued beasts (2026-12-15)
+
+- **Blightfur Grizzly** (`plaguebear`) and **Blightback Swine** (`plagueboar`): the grizzly and the Ridgeback Boar in
+  plagued atlases (TINTS `bear-plagued`, `boar-plagued`), as Classic's Diseased Grizzlies, Mange and the Angerclaws, and
+  Plagued Swine, Hamhide and Varah. Parked in the haunted woods until the Plaguelands zone comes; move them there then.
+- The marks are painted, no new geometry: `scripts/blender/plaguekit.py` bakes the world position and normal into the
+  atlas (so a mark runs across UV seams) and lays on ragged sores crowded with yellow blisters, claw-rake gashes with
+  a pale rib bar (the bear) or bare ribs on rotted hide (the boar), and dark hollows round the boar's eyes. bear.py and
+  boar.py write `bear-plagued_texture.png` / `boar-plagued_texture.png` beside their other palettes (same UV layout:
+  both builds are deterministic, checked pixel-identical against the shipped atlases).
+- The bear keeps its glossy black eyes (Steve: no glowing eyes on the bear), though the references have pale ones.
+- Quests: Blighted Pelts, Rotten Tusks (collect), Cull the Blighted (slay either). Pet families: bear and boar.
+
+## Gorillas (the jungle's Mosscrest troops, 2026-12-15)
+- Types `gorilla` (Mosscrest Gorilla, Unarmed_Melee_Attack_Punch_A) and `silverback` (Mosscrest Silverback, 2H_Melee_Attack_Chop, poise), jungle only; quests `gorillafangs` (Gorilla Fangs) and `chiefGorillas` (Gorilla Hunt), achievements family 'beasts'. HEIGHT 2.2 / 2.7.
+- Model: scripts/blender/gorilla.py <KayKit Adventurers dir> <out>, the yeti's method on KayKit's Barbarian (his meshes set aside, a metaball body with bone heat on 20 deform bones, head/jaw/mouth/crest/beard rigid on the head bone, a stoop and long arms baked into the rest). The head is laid out then scaled 1.12 about HC (HS), so casts and head masks go through HS. One atlas layout, four palettes: gorilla, silverback (adds the 'silver' saddle mask and the beard object, exported only in silverback.glb), variant-a (Un'Goro slate teal), variant-b (Groddoc rust). Sources, brief and renders: models branch mobs/gorilla.
+- No knuckle-walking clip on the KayKit rig: the gorillas stand stooped, arms hanging, and run on Running_A.
+
 ## Bound Voidwalker (Classic's voidwalker, 2026-12-15)
 
 - `scripts/blender/voidwalker.py <KayKit Adventurers> <out>`: KayKit's Barbarian rig only (all his meshes set aside),
