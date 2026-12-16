@@ -473,8 +473,8 @@ the band's bottom up to five above it.
   Standing Stones in chunks of their own (landmarks in `ZONE_MARKS`, as every zone's, built from the town's and the
   forest's pieces), and links (twin woods, glades, the deep wood, long rides, a meadow, a round glade). Glades and roads
   are open ground; the woods are solid, so every wood cell touching a glade (corners too) always gets a tree and a bush
-  or rock, never left bare (no invisible walls); they thicken from their edge in (by the distance to the nearest glade: Ultimate Nature oaks,
-  birches and pines near the edge, the lighter pines further in, now and then one of the ancient giant trees or a
+  or rock, never left bare (no invisible walls); they thicken from their edge in (by the distance to the nearest glade: Stylized Nature oaks,
+  Ultimate Nature birches and Stylized Nature pines near the edge, the lighter pines further in, now and then one of the ancient giant trees or a
   Highborne ruin deep in), the odd lone tree out in a glade. Its mobs (`TIERS`) are in mob areas like every zone's, a
   landmark's chunk its landmark's people. One name, Gloomwood, all through.
 - **Hand-built chunks** (Steve, 2026-12-16; `src/engine/chunks.ts`, plan: `docs/zone-chunks.md`): **every wild zone**
@@ -796,8 +796,8 @@ the band's bottom up to five above it.
   the desert's for now.
 - **Moonwood** (`moonwood`; open ground; Steve, 2026-12-14: a zone of its own for the night elves, after WoW's
   Ashenvale and Darkshore): forever night under a big moon, a blue-violet haze and silver moonlight over blue-green
-  grass. **Groves** of great trees in violet and teal leaf (oaks, willows, pines: `mw_*` scenery, the Ultimate Nature
-  trees recoloured by the view) stand all through it, glades and paths winding between them (none within 20 m of the
+  grass. **Groves** of great trees in violet and teal leaf (oaks, willows, pines and the great twisted trees: `mw_*` scenery, the
+  Stylized Nature and Ultimate Nature trees recoloured by the view) stand all through it, glades and paths winding between them (none within 20 m of the
   flight point; whatever a grove would cut off is grove too); pale-glowing mushrooms and flowers, and the white stone
   of old elven ruins (columns, carved pillars, broken walls). **Night elves**: Nightwood sentinel patrols, druid
   circles and war bands of both, more and bigger further in; and its **wildlife**, each kind in its own herd or pack:

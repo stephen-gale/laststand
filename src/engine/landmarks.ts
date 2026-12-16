@@ -590,13 +590,13 @@ export function markProps(m: Mark, r: () => number): Prop[] {
       ring(3, 6, m.r - 0.5, [['mk_crate', MK], ['mk_barrel', MK], ['lm_hive_spike', 0.7]], 0.4, 1.0); break;
     case 'highkeep':
       model('lm_highkeep', [[0, -2.0, 2.6], ...[-1, 1].flatMap(s => [0, 1, 2, 3].map(j => [s * (3 + j * 1.6), -1.6, 0.8] as [number, number, number])), [-1.6, 4.5, 0.6], [1.6, 4.5, 0.6]]);
-      ring(4, 7.5, m.r - 0.5, [['un_pine_2', 1.9], ['rubble_half', 0.6], ['lm_drystone', 1]], 0.5, 1.2); break;
+      ring(4, 7.5, m.r - 0.5, [['sz_pine_2', 1.9], ['rubble_half', 0.6], ['lm_drystone', 1]], 0.5, 1.2); break;
     case 'stonecircle':
       model('lm_stone_circle', [[0, 0, 0.9], ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => [Math.cos(i / 9 * Math.PI * 2 + 0.2) * 4, -Math.sin(i / 9 * Math.PI * 2 + 0.2) * 4, 0.5] as [number, number, number])]);
-      ring(3, 6.5, m.r - 0.5, [['un_pine_4', 1.8], ['f_rock_3_b', 0.9]], 0.4, 1.2); break;
+      ring(3, 6.5, m.r - 0.5, [['sz_pine_4', 1.8], ['f_rock_3_b', 0.9]], 0.4, 1.2); break;
     case 'trollterrace':
       model('lm_troll_terrace', [[-3, -0.6, 2.2], [3, -0.6, 2.2], [0, -1.6, 2.0], [-4.3, 2.6, 0.4], [4.3, 2.6, 0.4]]);
-      ring(4, 7, m.r - 0.5, [['un_pine_1', 2.2], ['un_pine_3', 2.2], ['hw_post_skull', HW * 1.2]], 0.5, 1.2); break;
+      ring(4, 7, m.r - 0.5, [['sz_pine_1', 2.2], ['sz_pine_3', 2.2], ['hw_post_skull', HW * 1.2]], 0.5, 1.2); break;
     case 'aerie':
       // (The aerie built into the foot of the crag: its rock and stairs behind, the nests on its ledges; feed troughs,
       // a hay pile and saddle racks out front.)
@@ -608,7 +608,7 @@ export function markProps(m: Mark, r: () => number): Prop[] {
       for (let k = 0; k < 4; k++) { const a = Math.PI * 0.5 + k * Math.PI / 3; put('lm_troll_hut', a, 6 + r() * 0.6, 0.95 + r() * 0.15, 1.7, f + a + Math.PI); }
       put('hw_post_skull', 0.5, 4.6, HW * 1.3, 0.3, f); put('hw_post_skull', -0.5, 4.6, HW * 1.3, 0.3, f);
       put('lm_totem', Math.PI, 3, 1, 0.4, f);
-      ring(3, 7.5, m.r - 0.5, [['un_pine_1', 2.2], ['mk_pot', MK], ['hw_skull', HW]], 0.4, 1.4); break;
+      ring(3, 7.5, m.r - 0.5, [['sz_pine_1', 2.2], ['mk_pot', MK], ['hw_skull', HW]], 0.4, 1.4); break;
     case 'kodograve': model('lm_kodo_graveyard', [[0.5, -0.5, 1.6], [-3.2, 2.8, 1.2]]); ring(4, 6.5, m.r - 0.5, [['dl_rock_e', 2.4], ['dl_dead', 1.6], ['hw_ribcage', HW * 1.2]], 0.5, 1.0); break;
     case 'farmstead':
       // (The farmhouse back left, the windmill back right, the fenced wheat in front of it, haystacks and the pumpkin cart.)
@@ -639,13 +639,13 @@ export function markProps(m: Mark, r: () => number): Prop[] {
       ring(4, 5, m.r - 0.5, [['f_bush_2_a', 1.2], ['mk_crate', MK], ['rb_stone_l', 0.9]], 0.4, 1.2); break;
     case 'greatruin':
       model('lm_great_ruin', [...[-6, -3, 0, 3, 6].flatMap(x => [[x, -1.6, 1.8], [x, -4.2, 1.8]] as [number, number, number][])]);
-      ring(4, 9, m.r - 0.5, [['rubble_half', 0.6], ['un_pine_2', 1.9], ['f_bush_2_a', 1.2]], 0.4, 1.2); break;
+      ring(4, 9, m.r - 0.5, [['rubble_half', 0.6], ['sz_pine_2', 1.9], ['f_bush_2_a', 1.2]], 0.4, 1.2); break;
     case 'ogrecamp':
       model('lm_ogre_camp', [[0, -3.5, 3.2], [0, 1.4, 1.0]]);
       ring(4, 6.5, m.r - 0.5, [['hw_bone_a', HW], ['mk_barrel', MK], ['rb_logs', 1.2]], 0.4, 1.0); break;
     case 'colossi':
       model('lm_twin_colossi', [[-4.6, 0, 3.2], [4.6, 0, 3.2], [-3.6, -0.4, 2.4], [3.6, 0.4, 2.4]]);
-      ring(4, 7.5, m.r - 0.5, [['f_rock_3_b', 1], ['un_pine_2', 1.9], ['f_bush_2_a', 1.2]], 0.4, 1.4); break;
+      ring(4, 7.5, m.r - 0.5, [['f_rock_3_b', 1], ['sz_pine_2', 1.9], ['f_bush_2_a', 1.2]], 0.4, 1.4); break;
     case 'dreamgate':
       model('lm_dream_gate', [[3.7, 3.7, 1.0], [-3.7, 3.7, 1.0], [3.7, -3.7, 1.0], [-3.7, -3.7, 1.0]]);
       ring(4, 7.5, m.r - 0.5, [['mw_mush', 2.4], ['f_bush_2_a', 1.2], ['mw_flower', 2.6]], 0, 1.2); break;
@@ -752,7 +752,7 @@ export function markProps(m: Mark, r: () => number): Prop[] {
       ring(4, 7, m.r - 0.5, [['fw_dead_s', 1.2], ['fw_mush', 2.6], ['hw_skull', HW]], 0.3, 1.0); break;
     case 'violetdome':
       model('lm_violet_dome', [[0, -1.4, 1.0], [-2.6, 0.6, 1.0], [2.8, 0.2, 1.0], ...Array.from({ length: 12 }, (_, i) => i / 12 * Math.PI * 2).filter(a => Math.abs(Math.sin(a) + 1) >= 0.3).map(a => [Math.cos(a) * 7.2, -Math.sin(a) * 7.2, 1.5] as [number, number, number])]);
-      ring(3, 9.5, m.r - 0.3, [['un_pine_2', 1.9], ['f_rock_3_b', 0.9]], 0.4, 1.4); break;
+      ring(3, 9.5, m.r - 0.3, [['sz_pine_2', 1.9], ['f_rock_3_b', 0.9]], 0.4, 1.4); break;
     case 'digsite':
       model('lm_dig_site', [[0, -3, 2.0], [2.6, 0.6, 0.6], [-3.4, 2, 1.2], [-1.4, 3.2, 0.6]]);
       ring(3, 7, m.r - 0.5, [['sv_rock_e', 2.4], ['rb_stone_l', 0.9]], 0.4, 1.0); break;

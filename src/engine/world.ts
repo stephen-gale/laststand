@@ -1006,15 +1006,16 @@ const letters = (base: string, n: number) => Array.from({ length: n }, (_, k) =>
 // Deep in the woods (two to a cell, so many more of them): the lighter Forest Nature Pack and Medieval Hexagon pines,
 // the tallest now and then. (The pack's blob- and box-topped broadleaves looked like placeholders.) TREE_SCALE sizes
 // each to the forest.
-const NEAR_TREES = [...Array.from({ length: 5 }, (_, k) => `un_oak_${k + 1}`), ...Array.from({ length: 5 }, (_, k) => `un_birch_${k + 1}`), ...Array.from({ length: 5 }, (_, k) => `un_pine_${k + 1}`)];
+const NEAR_TREES = [...Array.from({ length: 5 }, (_, k) => `sz_oak_${k + 1}`), ...Array.from({ length: 5 }, (_, k) => `un_birch_${k + 1}`), ...Array.from({ length: 5 }, (_, k) => `sz_pine_${k + 1}`)];
 const TREES = ['f_tree_4_a', 'f_tree_4_b', 'f_tree_4_a', 'f_tree_4_b', 'f_tree_4_c', 'tree_a', 'tree_b', 'tree_b'];
 const TREE_SCALE: Record<string, number> = { tree_a: 3.6 / FOREST, tree_b: 3.6 / FOREST, f_tree_4_c: 0.8 };
-const tree = (kind: string, k: number) => (kind.startsWith('un_') ? 2 * k : kind.startsWith('fe_') ? 2.5 * k : FOREST * k * (TREE_SCALE[kind] ?? 1));
-// Highbough's (Feralas): tall oaks and willows in deep green with mossy trunks (fe_* in ui/world.ts's ALIAS), and mossy boulders.
-const FE_TREES = [...[1, 2, 3, 4, 5].map(k => `fe_oak_${k}`), 'fe_oak_1', 'fe_oak_3', 'fe_willow_1', 'fe_willow_3'];
-const FE_ROCKS = ['a', 'b', 'c', 'd', 'e'].map(k => `fe_rock_${k}`);
-const FE_BUSHES = ['a', 'b', 'c', 'd', 'e', 'f'].map(k => `fe_bush_${k}`); // (the undergrowth in Feralas's deeper green)
-const BARE = ['un_dead_1', 'un_dead_2']; // (dead trees, now and then)
+const tree = (kind: string, k: number) => (/^(un|sz)_/.test(kind) ? 2 * k : kind.startsWith('fe_great') ? 1.45 * k : kind.startsWith('fe_') ? 2.5 * k : FOREST * k * (TREE_SCALE[kind] ?? 1));
+// Highbough's (Feralas): tall oaks and willows in deep green with mossy trunks (fe_* in ui/world.ts's ALIAS), now and
+// then a great twisted tree (`fe_great_*`, the Stylized Nature MegaKit's), and mossy boulders.
+const FE_TREES = [...[1, 2, 3, 4, 5].map(k => `fe_oak_${k}`), 'fe_oak_1', 'fe_oak_3', 'fe_willow_1', 'fe_willow_3', 'fe_great_1'];
+const FE_ROCKS = [...['a', 'b', 'c', 'd', 'e'].map(k => `fe_rock_${k}`), 'fe_boulder_1', 'fe_boulder_2', 'fe_boulder_3'];
+const FE_BUSHES = [...['a', 'b', 'c', 'd', 'e', 'f'].map(k => `fe_bush_${k}`), 'fe_fern', 'fe_fern', 'fe_leafy', 'fe_bush_sz']; // (the undergrowth in Feralas's deeper green, ferns among it)
+const BARE = ['sz_dead_1', 'sz_dead_2', 'sz_dead_3']; // (dead trees, now and then)
 const BUSHES = [...letters('f_bush_1', 7), ...letters('f_bush_2', 6), ...letters('f_bush_3', 3), ...letters('f_bush_4', 6)];
 const ROCKS = [...letters('f_rock_1', 17), ...letters('f_rock_3', 18)];
 const PEBBLES = letters('f_rock_2', 8);
@@ -1135,7 +1136,7 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
   // (Round the Jadeblight Weald, the forest beyond its rim is dead too: its trees black and blighted, its hills dark.)
   if (z.kind === 'felwood') for (const q of out) {
     if (q.kind === 'mountain') q.kind = 'fw_mountain';
-    else if (/^(f_tree|tree_|un_oak|un_birch|un_pine|un_dead)/.test(q.kind)) { q.kind = FEL_TREES[Math.floor((q.x * 7.3 + q.z * 3.1) & 0xffff) % FEL_TREES.length]; q.scale = 1 + (q.scale % 0.3); }
+    else if (/^(f_tree|tree_|sz_oak|un_birch|sz_pine|sz_dead)/.test(q.kind)) { q.kind = FEL_TREES[Math.floor((q.x * 7.3 + q.z * 3.1) & 0xffff) % FEL_TREES.length]; q.scale = 1 + (q.scale % 0.3); }
   }
   propCache.set(key, out);
   return out;
@@ -1493,23 +1494,25 @@ function snowProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
 const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'crater' | 'plague' | 'hinterlands' | 'barrens' | 'felwood', { low: [string, number][]; side: [string, number][]; tall: [string, number][]; solid: [string, number][]; dress: [string, number][]; dressing: number }> = {
   peaks: {
     low: [['rock_a', 1.6], ['rock_c', 1.5], ['rock_e', 1.6], ['f_rock_3_a', 0.9]], side: [['rock_a', 3.2], ['rock_b', 3.4], ['rock_d', 3.2]],
-    tall: [['rock_a', 5.5], ['rock_b', 6], ['rock_c', 6], ['rock_d', 5.5], ['mountain', 2.4], ['lm_basalt', 1.3], ['lm_obsidian_a', 1.2]], solid: [['rock_b', 3.6], ['rock_d', 3.4], ['un_dead_1', 2], ['lm_obsidian_a', 0.8], ['lm_obsidian_b', 0.8], ['lm_basalt', 0.7]],
-    dress: [['hw_bone_a', HW], ['hw_ribcage', HW * 1.2], ['hw_skull', HW], ['rb_stone_s', RB * 0.8], ['rb_stone_l', RB * 0.7], ['f_rock_2_a', FOREST * 1.6], ['f_rock_2_c', FOREST * 1.6], ['un_dead_2', 1.5], ['lm_obsidian_b', 0.45]], dressing: 0.3,
+    tall: [['rock_a', 5.5], ['rock_b', 6], ['rock_c', 6], ['rock_d', 5.5], ['mountain', 2.4], ['lm_basalt', 1.3], ['lm_obsidian_a', 1.2]], solid: [['rock_b', 3.6], ['rock_d', 3.4], ['sz_dead_1', 2], ['lm_obsidian_a', 0.8], ['lm_obsidian_b', 0.8], ['lm_basalt', 0.7]],
+    dress: [['hw_bone_a', HW], ['hw_ribcage', HW * 1.2], ['hw_skull', HW], ['rb_stone_s', RB * 0.8], ['rb_stone_l', RB * 0.7], ['f_rock_2_a', FOREST * 1.6], ['f_rock_2_c', FOREST * 1.6], ['sz_dead_2', 1.5], ['lm_obsidian_b', 0.45]], dressing: 0.3,
   },
   haunted: {
-    low: [['hw_dead_s', HW * 1.3], ['hw_fence_broken', HW * 1.2], ['f_bush_1_a', FOREST * 1.3]], side: [['hw_dead_m', HW * 1.5], ['hw_pine_o', HW * 1.6], ['un_dead_1', 2]],
-    tall: [['hw_dead_l', HW * 1.8], ['hw_pine_o', HW * 2.1], ['hw_pine_y', HW * 2.1], ['un_dead_2', 2.4], ['un_willow_dead', 2.2]], solid: [['hw_dead_l', HW * 1.6], ['un_dead_1', 2.1], ['hw_pine_o', HW * 1.8]],
-    dress: [['hw_grave_a', HW * 1.2], ['hw_grave_b', HW * 1.2], ['hw_gravestone', HW * 1.2], ['hw_pumpkin', HW], ['hw_post_lantern', HW * 1.2], ['hw_candles', HW], ['hw_skull', HW], ['mk_cauldron', MK], ['un_stump', 1.8], ['hw_dead_s', HW * 1.3], ['hw_dead_m', HW * 1.3]], dressing: 0.34,
+    low: [['hw_dead_s', HW * 1.3], ['hw_fence_broken', HW * 1.2], ['f_bush_1_a', FOREST * 1.3], ['hn_rock', 1.6]], side: [['hw_dead_m', HW * 1.5], ['hw_pine_o', HW * 1.6], ['sz_dead_1', 2], ['hn_pine_2', 2]],
+    tall: [['hw_dead_l', HW * 1.8], ['hw_pine_o', HW * 2.1], ['hw_pine_y', HW * 2.1], ['sz_dead_2', 2.4], ['un_willow_dead', 2.2], ['hn_pine_1', 2.5], ['hn_pine_4', 2.4], ['sz_dead_4', 2.3]], solid: [['hw_dead_l', HW * 1.6], ['sz_dead_1', 2.1], ['hw_pine_o', HW * 1.8], ['hn_pine_3', 2.3]],
+    dress: [['hw_grave_a', HW * 1.2], ['hw_grave_b', HW * 1.2], ['hw_gravestone', HW * 1.2], ['hw_pumpkin', HW], ['hw_post_lantern', HW * 1.2], ['hw_candles', HW], ['hw_skull', HW], ['mk_cauldron', MK], ['un_stump', 1.8], ['hw_dead_s', HW * 1.3], ['hw_dead_m', HW * 1.3], ['hn_shelf', 1], ['hn_mush', 1]], dressing: 0.34,
   },
   plains: {
-    low: [['f_rock_3_b', 0.9], ['f_bush_2_a', FOREST * 1.6], ['f_bush_4_a', FOREST * 1.6]], side: [['un_oak_2', 1.8], ['un_birch_3', 1.9], ['rock_b', 2.4]],
-    tall: [['un_oak_1', 2.2], ['un_oak_3', 2.2], ['un_oak_4', 2.1], ['un_birch_1', 2.1], ['rock_a', 4]], solid: [['un_oak_5', 2], ['rock_d', 2.6], ['un_birch_2', 2]],
-    dress: [['f_grass_1_a', FOREST * 1.2], ['f_grass_2_a', FOREST * 1.2], ['f_grass_1_b', FOREST * 1.2], ['f_bush_3_a', FOREST * 1.3], ['f_rock_2_b', FOREST * 1.6], ['sw_flower_3', 3], ['un_log', 1.8]], dressing: 0.6,
+    low: [['f_rock_3_b', 0.9], ['sz_bush', 1.3], ['sz_bush_flowers', 1.3], ['f_bush_4_a', FOREST * 1.6], ['sz_rock_2', 1.6]], side: [['sz_oak_2', 1.8], ['un_birch_3', 1.9], ['sz_rock_1', 2.2], ['sz_oak_4', 1.9]],
+    tall: [['sz_oak_1', 2.2], ['sz_oak_3', 2.2], ['sz_oak_4', 2.1], ['un_birch_1', 2.1], ['sz_rock_3', 3.4]], solid: [['sz_oak_5', 2], ['sz_rock_1', 2.6], ['un_birch_2', 2]],
+    dress: [['sz_grass_tall', 1.1], ['sz_grass_short', 1.2], ['sz_wispy_short', 1.1], ['f_grass_1_a', FOREST * 1.2], ['sz_flower_3', 1], ['sz_flower_4s', 1], ['sz_clover_1', 1.1], ['sz_pebble_r1', 1],
+      ['sz_pebble_s2', 1.1], ['sz_mush', 0.9], ['sz_petal_2', 1], ['sz_plant_low', 1.2], ['f_bush_3_a', FOREST * 1.3], ['sw_flower_3', 3], ['un_log', 1.8]], dressing: 0.6,
   },
   jungle: {
-    low: [['sw_bush_3', 1.6], ['sw_bush_4', 1.3], ['sw_grass_3', 1.8]], side: [['sw_bamboo_3', 2.2], ['sw_palm_3', 2.4], ['sw_bush_4', 1.6]],
+    low: [['sw_bush_3', 1.6], ['sw_bush_4', 1.3], ['sw_grass_3', 1.8], ['jg_plant', 2], ['jg_fern', 2]], side: [['sw_bamboo_3', 2.2], ['sw_palm_3', 2.4], ['sw_bush_4', 1.6]],
     tall: [['sw_palm_4', 2.4], ['sw_bamboo_4', 2.2], ['un_willow_1', 2.2], ['un_willow_3', 2.2], ['sw_palm_3', 2.8]], solid: [],
-    dress: [['sw_flower_3', 3], ['sw_flower_4', 3], ['sw_grass_3', 2.4], ['sw_grass_4', 2.2], ['sw_mush_3', 3], ['sw_vine', 2], ['hw_post_skull', HW * 1.2], ['mk_pot', MK]], dressing: 0.34,
+    dress: [['sw_flower_3', 3], ['sw_flower_4', 3], ['sw_grass_3', 2.4], ['sw_grass_4', 2.2], ['sw_mush_3', 3], ['sw_vine', 2], ['hw_post_skull', HW * 1.2], ['mk_pot', MK],
+      ['jg_fern', 1.6], ['jg_plant', 1.5], ['jg_plant_low', 1.6], ['sz_flower_4', 1.1]], dressing: 0.34,
   },
   cove: {
     low: [['pk_rock_1', 3], ['pk_rock_3', 3], ['pk_rock_4', 2.6], ['pk_palm_2', 1.4]], side: [['pk_palm_1', 2], ['pk_palm_2', 2.2], ['pk_rock_2', 3.4], ['pk_palm_3', 2.2]],
@@ -1517,24 +1520,25 @@ const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons
     dress: [['pk_barrel', 1.3], ['pk_chest', 1.2], ['pk_bucket', 1.2], ['pk_bomb', 1.3], ['pk_cannonball', 1.3], ['pk_anchor', 1.8], ['pk_skull', 1.2], ['pk_rock_5', 2.2], ['pk_rock_3', 1.6], ['pk_palm_2', 1.2], ['lm_driftwood', 1], ['lm_driftwood', 1.2], ['lm_seaweed', 1], ['lm_crabpot', 1]], dressing: 0.3,
   },
   canyons: {
-    low: [['sv_rock_a', 2.8], ['sv_rock_c', 2.4], ['sv_rock_e', 2.6], ['sv_rock_b', 2.4]], side: [['sv_rock_b', 3.4], ['sv_rock_d', 3.4], ['sv_rock_e', 3], ['sv_rock_c', 3.2]],
+    low: [['sv_rock_a', 2.8], ['sv_rock_c', 2.4], ['sv_rock_e', 2.6], ['sv_rock_b', 2.4], ['sv_boulder_1', 1.8], ['sv_boulder_3', 1.6]], side: [['sv_rock_b', 3.4], ['sv_rock_d', 3.4], ['sv_rock_e', 3], ['sv_rock_c', 3.2]],
     tall: [['sv_cliff_2', 1.0], ['sv_cliff_3', 1.0], ['sv_cliff_4', 1.0], ['sv_rock_c', 6.5], ['sv_rock_b', 6]], solid: [['sv_rock_d', 3.2], ['sv_rock_b', 2.8], ['sv_thorn', 2], ['sv_dead', 1.6], ['sv_acacia', 1.9]],
     dress: [['sv_pebble', FOREST * 1.6], ['sv_pebble', FOREST * 1.3], ['sv_rock_e', 0.7], ['sv_tuft', FOREST * 1.2], ['sv_grass_b', 1.8], ['hw_bone_a', HW], ['hw_ribcage', HW * 1.2], ['hw_skull', HW]], dressing: 0.3,
   },
   barrens: {
-    low: [['sv_bush', FOREST * 1.6], ['bn_rock_e', 2.2], ['sv_grass_b', 2]], side: [['sv_acacia', 1.9], ['bn_rock_b', 2.8], ['sv_bush', FOREST * 1.8]],
+    low: [['sv_bush', FOREST * 1.6], ['bn_rock_e', 2.2], ['sv_grass_b', 2], ['bn_boulder_1', 1.6]], side: [['sv_acacia', 1.9], ['bn_rock_b', 2.8], ['sv_bush', FOREST * 1.8], ['bn_boulder_2', 2.4]],
     tall: [['sv_acacia', 2.3], ['sv_acacia_b', 2.3], ['bn_rock_a', 4.6], ['bn_rock_c', 4.2], ['sv_acacia_b', 2.0]], solid: [['sv_acacia', 2.1], ['sv_acacia_b', 2.2], ['sv_acacia', 1.8], ['bn_rock_d', 2.6], ['sv_thorn', 1.8]],
-    dress: [['sv_tuft', FOREST * 1.3], ['sv_grass_a', 2], ['sv_grass_b', 2], ['sv_bush', FOREST * 1.3], ['bn_pebble', FOREST * 1.6], ['hw_bone_a', HW], ['sv_dead', 1.3]], dressing: 0.45,
+    dress: [['sv_tuft', FOREST * 1.3], ['sv_grass_a', 2], ['sv_grass_b', 2], ['sv_bush', FOREST * 1.3], ['bn_pebble', FOREST * 1.6], ['hw_bone_a', HW], ['sv_dead', 1.3], ['bn_wispy', 1.2], ['bn_boulder_3', 0.9]], dressing: 0.45,
   },
   crater: {
     low: [['lm_fern_low', 1.3], ['cr_rock_c', 2.2], ['lm_fern_low', 1.1], ['sw_bush_4', 1.6]], side: [['lm_tree_fern', 1.0], ['cr_rock_b', 3.2], ['lm_tree_fern', 1.15], ['sw_palm_3', 2.4]],
     tall: [['lm_tree_fern', 1.25], ['lm_tree_fern', 1.4], ['cr_rock_a', 5.5], ['cr_rock_d', 5.5], ['sw_palm_4', 2.6], ['lm_tree_fern', 1.3]], solid: [['lm_shards_a', 1.1], ['lm_shards_b', 1.1], ['lm_steam_vent', 1], ['lm_tree_fern', 1.2], ['cr_rock_d', 2.8]],
-    dress: [['lm_fern_low', 1], ['lm_fern_low', 0.8], ['sw_flower_4', 3], ['sw_flower_3', 3], ['cr_pebble', FOREST * 1.6], ['hw_bone_a', HW], ['hw_ribcage', HW * 1.2], ['lm_shards_b', 0.45], ['lm_shards_a', 0.45], ['sw_grass_3', 2.2]], dressing: 0.42,
+    dress: [['lm_fern_low', 1], ['lm_fern_low', 0.8], ['sw_flower_4', 3], ['sw_flower_3', 3], ['cr_pebble', FOREST * 1.6], ['jg_plant', 1.4], ['jg_plant_low', 1.5], ['hw_bone_a', HW], ['hw_ribcage', HW * 1.2], ['lm_shards_b', 0.45], ['lm_shards_a', 0.45], ['sw_grass_3', 2.2]], dressing: 0.42,
   },
   moonwood: {
-    low: [['mw_bush', FOREST * 1.6], ['mw_rock', 1.6], ['mw_bush_b', FOREST * 1.6]], side: [['mw_oak_2', 2.2], ['mw_willow', 2.2], ['mw_rock', 3]],
-    tall: [['mw_oak_1', 2.8], ['mw_oak_3', 2.8], ['mw_oak_4', 2.6], ['mw_willow', 2.6], ['mw_pine', 2.6]], solid: [['mw_oak_5', 2.4], ['mw_column', 1.4], ['mw_pillar', 1.3]],
-    dress: [['mw_grass', FOREST * 1.3], ['mw_grass', FOREST * 1.1], ['mw_mush', 3], ['mw_mush_b', 3], ['mw_flower', 3], ['mw_ruin_wall', 0.5], ['mw_column', 1.0], ['mw_mush', 2.4], ['mw_rock', 0.8]], dressing: 0.45,
+    low: [['mw_bush', FOREST * 1.6], ['mw_rock', 1.6], ['mw_bush_b', FOREST * 1.6], ['mw_fern', 1.4], ['mw_boulder', 1.8]], side: [['mw_oak_2', 2.2], ['mw_willow', 2.2], ['mw_rock', 3]],
+    tall: [['mw_oak_1', 2.8], ['mw_oak_3', 2.8], ['mw_oak_4', 2.6], ['mw_willow', 2.6], ['mw_pine', 2.6], ['mw_great_1', 1.25]], solid: [['mw_oak_5', 2.4], ['mw_column', 1.4], ['mw_pillar', 1.3], ['mw_boulder', 3]],
+    dress: [['mw_grass', FOREST * 1.3], ['mw_grass', FOREST * 1.1], ['mw_mush', 3], ['mw_mush_b', 3], ['mw_flower', 3], ['mw_ruin_wall', 0.5], ['mw_column', 1.0], ['mw_mush', 2.4], ['mw_rock', 0.8],
+      ['mw_fern', 1.1], ['mw_clover', 1.1], ['mw_wispy', 1.1], ['mw_shelf', 1]], dressing: 0.45,
   },
   felwood: {
     low: [['fw_bush', FOREST * 1.5], ['fw_rock', 1.6], ['fw_dead_s', HW * 1.4]], side: [['fw_dead_m', HW * 1.6], ['lm_feltree_snag', 1.0], ['lm_feltree_rust', 0.9], ['lm_feltree_twisted', 0.85], ['fw_rock', 3]],
@@ -1543,13 +1547,13 @@ const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons
   },
   plague: {
     low: [['pl_rock_a', 1.8], ['pl_rock_c', 1.6], ['hw_fence_broken', HW * 1.2], ['pl_dead_s', HW * 1.3]], side: [['pl_dead', 2], ['pl_orchard', 1.8], ['pl_rock_b', 3.2]],
-    tall: [['pl_dead_b', 2.4], ['pl_orchard_b', 2.2], ['pl_dead', 2.3], ['pl_orchard', 2.1], ['pl_dead_b', 2.2], ['pl_rock_d', 4.6]], solid: [['pl_orchard', 1.9], ['pl_dead', 2.1], ['pl_orchard_b', 2], ['pl_rock_b', 2.6], ['wall_broken', 0.7]],
+    tall: [['pl_dead_b', 2.4], ['pl_orchard_b', 2.2], ['pl_dead', 2.3], ['pl_orchard', 2.1], ['pl_dead_c', 2.2], ['pl_rock_d', 4.6], ['pl_dead_d', 2.3]], solid: [['pl_orchard', 1.9], ['pl_dead', 2.1], ['pl_orchard_b', 2], ['pl_rock_b', 2.6], ['wall_broken', 0.7]],
     dress: [['pl_tuft', FOREST * 1.2], ['pl_tuft', FOREST * 1.0], ['hw_bone_a', HW], ['hw_ribcage', HW * 1.2], ['hw_skull', HW], ['hw_grave_a', HW * 1.2], ['hw_fence_broken', HW * 1.1], ['pl_pebble', FOREST * 1.6], ['un_stump', 1.6], ['pl_dead_s', HW * 1.2], ['rubble_half', 0.5]], dressing: 0.36,
   },
   hinterlands: {
-    low: [['f_rock_3_b', 1], ['f_bush_2_a', FOREST * 1.5], ['rock_e', 1.5], ['f_bush_4_a', FOREST * 1.5]], side: [['un_pine_2', 2], ['un_pine_4', 2], ['rock_b', 3], ['un_oak_2', 1.8]],
-    tall: [['un_pine_1', 2.5], ['un_pine_3', 2.6], ['un_pine_5', 2.5], ['rock_a', 4.8], ['rock_d', 4.4], ['un_pine_1', 2.3]], solid: [['lm_hillock', 1.1], ['lm_hillock', 1.3], ['lm_drystone', 1], ['rock_d', 2.6], ['un_pine_2', 2], ['un_pine_4', 2.1], ['wall_broken', 0.75], ['un_oak_5', 2]],
-    dress: [['f_grass_1_a', FOREST * 1.2], ['f_grass_2_a', FOREST * 1.2], ['f_bush_3_a', FOREST * 1.2], ['f_rock_2_b', FOREST * 1.6], ['f_rock_2_d', FOREST * 1.6], ['lm_drystone', 1], ['sw_flower_3', 3], ['un_stump', 1.6], ['rubble_half', 0.5]], dressing: 0.45,
+    low: [['f_rock_3_b', 1], ['sz_bush', 1.3], ['sz_rock_2', 1.8], ['sz_fern', 1.3], ['f_bush_4_a', FOREST * 1.5]], side: [['sz_pine_2', 2], ['sz_pine_4', 2], ['sz_rock_1', 2.8], ['sz_oak_2', 1.8]],
+    tall: [['sz_pine_1', 2.5], ['sz_pine_3', 2.6], ['sz_pine_5', 2.5], ['sz_rock_3', 4.2], ['rock_d', 4.4], ['sz_pine_1', 2.3]], solid: [['lm_hillock', 1.1], ['lm_hillock', 1.3], ['lm_drystone', 1], ['sz_rock_1', 2.6], ['sz_pine_2', 2], ['sz_pine_4', 2.1], ['wall_broken', 0.75], ['sz_oak_5', 2]],
+    dress: [['sz_grass_tall', 1.1], ['sz_wispy_tall', 1.1], ['f_grass_1_a', FOREST * 1.2], ['sz_fern', 1], ['sz_flower_4s', 1], ['sz_clover_2', 1], ['sz_pebble_s1', 1.1], ['f_rock_2_d', FOREST * 1.6], ['lm_drystone', 1], ['sz_flower_3s', 1], ['un_stump', 1.6], ['rubble_half', 0.5]], dressing: 0.45,
   },
 };
 /** The second countries' scenery (`Cave.alt`), in place of the zone's own:
@@ -1559,8 +1563,8 @@ const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons
  *    everywhere, dust. */
 const WILD_ALT: Partial<Record<keyof typeof WILD, (typeof WILD)[keyof typeof WILD]>> = {
   plains: {
-    low: [['f_rock_3_b', 0.9], ['f_bush_2_a', FOREST * 1.4], ['rock_e', 1.4]], side: [['un_pine_2', 1.9], ['un_pine_4', 1.9], ['rock_b', 2.8]],
-    tall: [['un_pine_1', 2.3], ['un_pine_3', 2.4], ['un_pine_5', 2.3], ['rock_a', 4.6], ['rock_d', 4.2]], solid: [['lm_hillock', 1], ['lm_hillock', 1.2], ['lm_drystone', 1], ['f_rock_1_n', FOREST * 1.2], ['f_rock_1_p', FOREST * 1.2], ['un_pine_2', 1.9], ['wall_broken', 0.75]],
+    low: [['f_rock_3_b', 0.9], ['f_bush_2_a', FOREST * 1.4], ['rock_e', 1.4]], side: [['sz_pine_2', 1.9], ['sz_pine_4', 1.9], ['rock_b', 2.8]],
+    tall: [['sz_pine_1', 2.3], ['sz_pine_3', 2.4], ['sz_pine_5', 2.3], ['rock_a', 4.6], ['rock_d', 4.2]], solid: [['lm_hillock', 1], ['lm_hillock', 1.2], ['lm_drystone', 1], ['f_rock_1_n', FOREST * 1.2], ['f_rock_1_p', FOREST * 1.2], ['sz_pine_2', 1.9], ['wall_broken', 0.75]],
     dress: [['f_grass_1_a', FOREST * 1.1], ['f_bush_3_a', FOREST * 1.2], ['f_rock_2_b', FOREST * 1.6], ['f_rock_2_d', FOREST * 1.6], ['lm_drystone', 1], ['rubble_half', 0.5], ['un_stump', 1.6]], dressing: 0.4,
   },
   canyons: {
@@ -1573,8 +1577,8 @@ const WILD_ALT: Partial<Record<keyof typeof WILD, (typeof WILD)[keyof typeof WIL
  *  bushes, a haystack, dry grass, stumps and a fallen log, much barer than the plains round it. */
 const WILD_FARM: (typeof WILD)[keyof typeof WILD] = {
   low: WILD.plains.low, side: WILD.plains.side, tall: WILD.plains.tall,
-  solid: [['un_oak_5', 2], ['lm_haystack', 1], ['un_oak_2', 1.8]],
-  dress: [['f_grass_1_a', FOREST * 1.1], ['f_bush_2_a', FOREST * 1.3], ['un_stump', 1.6], ['lm_haybale', 1], ['f_rock_2_b', FOREST * 1.4]], dressing: 0.22,
+  solid: [['sz_oak_5', 2], ['lm_haystack', 1], ['sz_oak_2', 1.8]],
+  dress: [['f_grass_1_a', FOREST * 1.1], ['sz_wispy_tall', 1.1], ['sz_bush', 1.1], ['un_stump', 1.6], ['lm_haybale', 1], ['sz_pebble_r3', 1], ['sz_flower_3s', 1]], dressing: 0.22,
 };
 function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] {
   const W = (dg.farm?.cells.has(`${cx},${cz}`) && WILD_FARM) || (dg.alt?.has(`${cx},${cz}`) && WILD_ALT[dg.kind as keyof typeof WILD]) || WILD[dg.kind as keyof typeof WILD], out: Prop[] = [], has = (i: number, j: number) => dg.open.has(`${i},${j}`);
@@ -1588,12 +1592,12 @@ function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
       // close among boulders, so it stands as a wooded crag.)
       const pk = dg.peak, d = pk ? Math.hypot((cx + 0.5) * CELL - pk.x, (cz + 0.5) * CELL - pk.z) : 1e9;
       if (pk && d < pk.r) { const k = rnd(); if (k < 0.3) put(['mountain', 3], 1 + (1 - d / pk.r) * 0.6 + rnd() * 0.3, 1); else if (k < 0.75) put(pick(rnd(), [['rock_a', 9], ['rock_c', 10], ['rock_b', 10], ['rock_d', 9]] as [string, number][]), 1 + (1 - d / pk.r) * 0.8 + rnd() * 0.3, 1); }
-      else put(pick(rnd(), [['un_pine_1', 2.6], ['un_pine_3', 2.7], ['un_pine_5', 2.6], ['rock_a', 4.6], ['un_pine_2', 2.3]] as [string, number][]), 0.9 + rnd() * 0.3, 1);
+      else put(pick(rnd(), [['sz_pine_1', 2.6], ['sz_pine_3', 2.7], ['sz_pine_5', 2.6], ['sz_rock_3', 4], ['sz_pine_2', 2.3]] as [string, number][]), 0.9 + rnd() * 0.3, 1);
       return out;
     }
     if (!near && dg.kind === 'moonwood' && cellInBox(dg.box, cx, cz)) {
       // (A grove's heart: great trees packed close, so it stands as a wood rather than a ring.)
-      put(pick(rnd(), [['mw_oak_1', 2.9], ['mw_oak_3', 2.9], ['mw_oak_5', 2.6], ['mw_pine', 2.8]] as [string, number][]), 0.9 + rnd() * 0.3, 1);
+      put(pick(rnd(), [['mw_oak_1', 2.9], ['mw_oak_3', 2.9], ['mw_oak_5', 2.6], ['mw_pine', 2.8], ['mw_great_3', 1.3], ['mw_great_5', 1.2]] as [string, number][]), 0.9 + rnd() * 0.3, 1);
       return out;
     }
     if (!near && dg.kind === 'felwood' && cellInBox(dg.box, cx, cz)) {

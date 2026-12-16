@@ -36,9 +36,14 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   ...Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map(k => [`sv_rock_${k}`, { file: `rock_${k}`, mul: SANDSTONE }])),
   // Moonwood: the Ultimate Nature trees in violet and teal leaf, its grass blue-green, glowing pale mushrooms, and old
   // elven ruins in moon-white stone.
-  ...Object.fromEntries([1, 2, 3, 4, 5].map(k => [`mw_oak_${k}`, { file: `un_oak_${k}`, colour: { Green: [0.2, 0.08, 0.36], DarkGreen: [0.12, 0.05, 0.24], Wood: [0.12, 0.08, 0.12] } as Record<string, [number, number, number]> }])),
+  ...Object.fromEntries([1, 2, 3, 4, 5].map(k => [`mw_oak_${k}`, { file: `sz_oak_${k}`, colour: { Leaves_NormalTree: [0.2, 0.08, 0.36], Bark_NormalTree: [0.46, 0.8, 2.1] } as Record<string, [number, number, number]> }])),
+  // (and the Stylized Nature MegaKit's great twisted trees, in violet and teal by turns, its ferns, clover, wispy grass,
+  // shelf fungus and mossy boulders gone blue)
+  ...Object.fromEntries([1, 3, 5].map(k => [`mw_great_${k}`, { file: `sz_twisted_${k}`, colour: { Leaves_TwistedTree: (k % 2 ? [0.16, 0.06, 0.3] : [0.03, 0.12, 0.17]), Bark_TwistedTree: [1.2, 1.1, 1.6] } as Record<string, [number, number, number]> }])),
+  mw_fern: { file: 'sz_fern', mul: [0.45, 0.8, 1.3] }, mw_clover: { file: 'sz_clover_1', mul: [0.5, 0.75, 1.4] }, mw_wispy: { file: 'sz_wispy_short', mul: [0.55, 0.85, 1.25] },
+  mw_shelf: { file: 'sz_shelf', mul: [0.8, 0.85, 1.3] }, mw_boulder: { file: 'sz_rock_2', mul: [0.8, 0.85, 1.15] },
   mw_willow: { file: 'un_willow_2', colour: { DarkGreen: [0.05, 0.22, 0.26], Wood: [0.12, 0.08, 0.12] } },
-  mw_pine: { file: 'un_pine_2', colour: { Green: [0.06, 0.16, 0.24], Wood: [0.12, 0.08, 0.12] } },
+  mw_pine: { file: 'sz_pine_2', colour: { Leaves_Pine: [0.06, 0.16, 0.24], Bark_NormalTree: [0.46, 0.8, 2.1] } },
   mw_bush: { file: 'f_bush_2_a', mul: [0.95, 0.45, 1.6] },
   mw_bush_b: { file: 'f_bush_4_a', mul: [0.5, 0.75, 1.5] },
   mw_grass: { file: 'f_grass_1_a', mul: [0.55, 0.85, 1.25] },
@@ -65,7 +70,7 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   fw_mountain: { file: 'mountain', mul: [0.32, 0.36, 0.26] },
   fw_moonwell: { file: 'lm_moonwell', mul: [0.55, 1.0, 0.45], colour: { lm_moonwell_glow: [0.3, 0.9, 0.15] }, glow: { lm_moonwell_glow: [0.18, 0.6, 0.05] } }, // (the Tainted Moonwell: Moonwood's well gone fel green)
   // The graveyard (the crypt's zone): dark yews, tall and narrow, in rows round its wall and here and there inside.
-  ...Object.fromEntries([1, 3, 5].map((k, n) => [`gy_yew_${n + 1}`, { file: `un_pine_${k}`, colour: { Green: [0.05, 0.13, 0.1], Wood: [0.1, 0.08, 0.07] } as Record<string, [number, number, number]>, squash: [0.7, 1.35, 0.7] as [number, number, number] }])),
+  ...Object.fromEntries([1, 3, 5].map((k, n) => [`gy_yew_${n + 1}`, { file: `sz_pine_${k}`, colour: { Leaves_Pine: [0.05, 0.13, 0.1], Bark_NormalTree: [0.38, 0.8, 1.25] } as Record<string, [number, number, number]>, squash: [0.7, 1.35, 0.7] as [number, number, number] }])),
   gy_mausoleum: { file: 'hw_crypt', mul: [0.62, 0.74, 0.86] },
   t_grove_oak: { file: 'lm_tree_shrine' }, // (the Druid's Tree Shrine: scripts/blender/tree_shrine.py)
   t_hall_dark: { file: 'hw_crypt', mul: [0.42, 0.34, 0.55] }, // (the city's Shadowed Hall, where the Warlock trains: the crypt, small and violet-dark, in a corner)
@@ -78,14 +83,22 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   ...Object.fromEntries([2, 3, 4].map(k => [`sv_cliff_${k}`, { file: `sv_cliff_${k}`, mul: [1.3, 0.72, 0.5] as [number, number, number] }])), // (the Pirate Kit's sea cliffs, simplified: scripts/canyon-cliffs.mjs; red)
   // Highbough (Feralas, Steve 2026-12-15: "rich in green, not gloomy"): the oaks and willows drawn tall in a deep,
   // warm green, their trunks gone mossy, and mossy boulders between.
-  ...Object.fromEntries([1, 2, 3, 4, 5].map(k => [`fe_oak_${k}`, { file: `un_oak_${k}`, colour: { Green: [0.022, 0.12, 0.022], DarkGreen: [0.01, 0.065, 0.014], Wood: [0.1, 0.1, 0.04] } as Record<string, [number, number, number]>, squash: [1, 1.45, 1] as [number, number, number] }])),
+  ...Object.fromEntries([1, 2, 3, 4, 5].map(k => [`fe_oak_${k}`, { file: `sz_oak_${k}`, colour: { Leaves_NormalTree: [0.03, 0.15, 0.025], Bark_NormalTree: [0.38, 1.0, 0.7] } as Record<string, [number, number, number]>, squash: [1, 1.45, 1] as [number, number, number] }])),
+  // (and the great twisted trees, their ferns, leafy plants, bushes and mossy boulders, in the same deep green)
+  ...Object.fromEntries([1].map(k => [`fe_great_${k}`, { file: `sz_twisted_${k}`, colour: { Leaves_TwistedTree: [0.035, 0.17, 0.03], Bark_TwistedTree: [1.0, 1.25, 0.8] } as Record<string, [number, number, number]> }])),
+  fe_fern: { file: 'sz_fern', mul: [0.6, 0.85, 0.55] }, fe_leafy: { file: 'sz_plant_big', mul: [0.55, 0.8, 0.5] }, fe_bush_sz: { file: 'sz_bush', colour: { Leaves_TwistedTree: [0.03, 0.14, 0.025] } },
+  ...Object.fromEntries([1, 2, 3].map(k => [`fe_boulder_${k}`, { file: `sz_rock_${k}`, mul: [0.8, 1, 0.7] as [number, number, number] }])),
   ...Object.fromEntries([1, 3].map(k => [`fe_willow_${k}`, { file: `un_willow_${k}`, colour: { DarkGreen: [0.016, 0.09, 0.016], Wood: [0.1, 0.1, 0.04] } as Record<string, [number, number, number]>, squash: [1, 1.3, 1] as [number, number, number] }])),
   ...Object.fromEntries(['a', 'b', 'c', 'd', 'e', 'f'].map(k => [`fe_bush_${k}`, { file: `f_bush_4_${k}`, mul: [0.34, 0.55, 0.32] as [number, number, number] }])),
   ...Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map(k => [`fe_rock_${k}`, { file: `f_rock_1_${k}`, mul: [0.45, 0.85, 0.32] as [number, number, number] }])),
-  sv_acacia: { file: 'un_oak_2', colour: { Green: [0.24, 0.2, 0.04], Wood: [0.2, 0.12, 0.08] }, squash: [1.35, 0.6, 1.35] },
-  sv_acacia_b: { file: 'un_oak_4', colour: { Green: [0.22, 0.2, 0.05], Wood: [0.2, 0.12, 0.08] }, squash: [1.45, 0.55, 1.45] },
-  sv_thorn: { file: 'un_dead_2', colour: { Wood: [0.14, 0.1, 0.07] } },
-  sv_dead: { file: 'un_dead_1', colour: { Wood: [0.32, 0.24, 0.17] } },
+  sv_acacia: { file: 'sz_oak_2', colour: { Leaves_NormalTree: [0.24, 0.2, 0.04], Bark_NormalTree: [0.77, 1.2, 1.4] }, squash: [1.35, 0.6, 1.35] },
+  sv_acacia_b: { file: 'sz_oak_4', colour: { Leaves_NormalTree: [0.22, 0.2, 0.05], Bark_NormalTree: [0.77, 1.2, 1.4] }, squash: [1.45, 0.55, 1.45] },
+  sv_thorn: { file: 'sz_dead_2', mul: [0.47, 0.33, 0.23] },
+  sv_dead: { file: 'sz_dead_1', mul: [1.07, 0.8, 0.57] },
+  // (The Stylized Nature MegaKit's boulders in its own sandstone, warmed red for the canyons and dusty tan for the Barrens, and its wispy grass gone to straw.)
+  ...Object.fromEntries([1, 2, 3].map(k => [`sv_boulder_${k}`, { file: `sz_drock_${k}`, mul: [1.25, 0.72, 0.55] as [number, number, number] }])),
+  ...Object.fromEntries([1, 2, 3].map(k => [`bn_boulder_${k}`, { file: `sz_drock_${k}`, mul: [1.05, 0.95, 0.8] as [number, number, number] }])),
+  bn_wispy: { file: 'sz_wispy_tall', mul: [1.6, 1.1, 0.45] },
   sv_bush: { file: 'f_bush_2_a', mul: [1.9, 1.0, 0.3] },
   sv_tuft: { file: 'f_grass_1_a', mul: [2.1, 1.25, 0.35] },
   sv_grass_a: { file: 'ds_grass_2', colour: { Green: [0.62, 0.48, 0.2] } },
@@ -97,19 +110,27 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   // The crater: the KayKit rocks in its dark volcanic brown-black.
   ...Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map(k => [`cr_rock_${k}`, { file: `rock_${k}`, mul: [0.62, 0.5, 0.44] as [number, number, number] }])),
   cr_pebble: { file: 'f_rock_2_b', mul: [0.62, 0.5, 0.44] },
-  dl_dead: { file: 'un_dead_1', colour: { Wood: [0.42, 0.41, 0.39] } },
-  dl_dead_b: { file: 'un_dead_2', colour: { Wood: [0.34, 0.33, 0.32] } },
+  dl_dead: { file: 'sz_dead_1', mul: [1.4, 1.37, 1.3] },
+  dl_dead_b: { file: 'sz_dead_2', mul: [1.13, 1.1, 1.07] },
   dl_tuft: { file: 'f_grass_1_a', mul: [1.5, 1.0, 0.8] },
   // The Plaguelands' blight: dead trees bleached a grey-brown, the dead orchards' fruit trees (the oaks, pared down) with
   // a few sick yellow-brown leaves left, grey-green crags, dead tufts.
   ...Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map(k => [`pl_rock_${k}`, { file: `rock_${k}`, mul: BLIGHT }])),
   pl_pebble: { file: 'f_rock_2_b', mul: BLIGHT },
-  pl_dead: { file: 'un_dead_1', colour: { Wood: [0.3, 0.27, 0.22] } },
-  pl_dead_b: { file: 'un_dead_2', colour: { Wood: [0.24, 0.22, 0.18] } },
+  pl_dead: { file: 'sz_dead_1', mul: [1.0, 0.9, 0.73] },
+  pl_dead_b: { file: 'sz_dead_2', mul: [0.8, 0.73, 0.6] },
+  pl_dead_c: { file: 'sz_dead_3', mul: [0.9, 0.82, 0.66] },
+  pl_dead_d: { file: 'sz_dead_5', mul: [0.85, 0.8, 0.68] },
   pl_dead_s: { file: 'hw_dead_s', mul: [0.8, 0.78, 0.72] },
-  pl_orchard: { file: 'un_oak_2', colour: { Green: [0.36, 0.33, 0.12], DarkGreen: [0.26, 0.22, 0.1], Wood: [0.22, 0.18, 0.14] }, squash: [0.75, 0.8, 0.75] },
-  pl_orchard_b: { file: 'un_oak_4', colour: { Green: [0.3, 0.3, 0.1], DarkGreen: [0.22, 0.2, 0.08], Wood: [0.2, 0.16, 0.13] }, squash: [0.7, 0.85, 0.7] },
+  pl_orchard: { file: 'sz_oak_2', colour: { Leaves_NormalTree: [0.36, 0.33, 0.12], Bark_NormalTree: [0.85, 1.8, 2.5] }, squash: [0.75, 0.8, 0.75] },
+  pl_orchard_b: { file: 'sz_oak_4', colour: { Leaves_NormalTree: [0.3, 0.3, 0.1], Bark_NormalTree: [0.8, 1.6, 2.3] }, squash: [0.7, 0.85, 0.7] },
   pl_tuft: { file: 'f_grass_1_a', mul: [1.35, 1.15, 0.55] },
+  // Duskpine (the haunted woods): the Stylized Nature MegaKit's pines in a dark, cold blue-green, grey boulders, pale
+  // toadstools and shelf fungus.
+  ...Object.fromEntries([1, 2, 3, 4].map(k => [`hn_pine_${k}`, { file: `sz_pine_${k}`, colour: { Leaves_Pine: [0.03, 0.07, 0.065], Bark_NormalTree: [0.35, 0.6, 0.85] } as Record<string, [number, number, number]> }])),
+  hn_rock: { file: 'sz_rock_2', mul: [0.7, 0.7, 0.8] }, hn_mush: { file: 'sz_mush', mul: [0.75, 0.8, 0.9] }, hn_shelf: { file: 'sz_shelf', mul: [0.7, 0.72, 0.7] },
+  // The jungle (and the crater's undergrowth): its ferns and broad-leaved plants in a rich jungle green.
+  jg_fern: { file: 'sz_fern', mul: [0.75, 1.0, 0.55] }, jg_plant: { file: 'sz_plant_big', mul: [0.75, 1.0, 0.6] }, jg_plant_low: { file: 'sz_plant_low_big', mul: [0.8, 1.0, 0.6] },
 };
 
 /** The meshes inside a prop model, each with its transform relative to the model's root. */

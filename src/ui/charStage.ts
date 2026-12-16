@@ -24,7 +24,7 @@ export interface RaceScene {
 export const RACE_SCENE: Record<RaceId, RaceScene> = {
   // Northshire: an abbey's stone pillars and old oaks in the evening, braziers lit.
   human: { sky: ['#3a3048', '#7a5a4a'], fog: 0x4a3c40, ground: 0x3c4a2c, light: 0xffd8a8, key: 2.6, air: 'motes', braziers: true, amb: 'forest',
-    props: [['un_oak_2', -3.4, -5, 5.5, 1], ['un_oak_4', 3.6, -6, 6, 2], ['t_church_blue', 0.6, -15, 9, 0.3], ['un_oak_1', -5, -12, 7], ['t_flag_blue', 2.2, -3.4, 2.6, 0.4], ['f_bush_1_a', -2.2, -2.6, 0.8]] },
+    props: [['sz_oak_2', -3.4, -5, 5.5, 1], ['sz_oak_4', 3.6, -6, 6, 2], ['t_church_blue', 0.6, -15, 9, 0.3], ['sz_oak_1', -5, -12, 7], ['t_flag_blue', 2.2, -3.4, 2.6, 0.4], ['f_bush_1_a', -2.2, -2.6, 0.8]] },
   // Dun Morogh: snowy pines and rocks, snow falling, a cold blue dusk, braziers against it.
   dwarf: { sky: ['#1c2a40', '#6a7c96'], fog: 0x5a6a80, ground: 0xc8d2de, light: 0xd8e4ff, key: 2.2, air: 'snow', braziers: true, amb: 'snow',
     props: [['sn_pine_1', -2.8, -3.8, 4.6], ['sn_pine_3', 3, -4.6, 5.2, 1], ['sn_rock_2', -2, -2, 0.9, 0.5], ['sn_pine_2', -5, -9, 6], ['sn_pine_4', 4.4, -11, 7, 2], ['lm_dwarf_gate', 0, -14, 6.5], ['sn_rock_1', 2.2, -2.4, 0.7, 2]] },
@@ -45,7 +45,7 @@ export const RACE_SCENE: Record<RaceId, RaceScene> = {
     props: [['pk_palm_1', -3, -4, 5.4], ['pk_palm_2', 3.2, -4.6, 5.8, 1], ['lm_tiki', -2, -2.2, 1.8, 0.4], ['lm_troll_altar', 0, -11, 4], ['pk_palm_3', 4.8, -10, 6.5]] },
   // Mulgore: a great totem on the plains at golden hour, hide tents, leaves on the wind.
   tauren: { sky: ['#3a4a6a', '#e0b070'], fog: 0x9a8a6a, ground: 0x6a7a3a, light: 0xffe0a8, key: 2.6, air: 'leaves', braziers: true, amb: 'plains',
-    props: [['lm_great_totem', -2.8, -4.5, 5.5], ['lm_hidetent', 3, -4.4, 2.8, 0.8], ['lm_totem', 1.8, -2.4, 2, -0.3], ['hill', -2, -13, 4], ['un_oak_5', 5, -10, 6]] },
+    props: [['lm_great_totem', -2.8, -4.5, 5.5], ['lm_hidetent', 3, -4.4, 2.8, 0.8], ['lm_totem', 1.8, -2.4, 2, -0.3], ['hill', -2, -13, 4], ['sz_oak_5', 5, -10, 6]] },
 };
 
 /** How the stage is framed and moves (m, radians, seconds). */
