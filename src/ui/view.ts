@@ -11,7 +11,7 @@ import { ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import type { ShrineKind } from '../engine/talents';
 import { AWAKEN, ENEMIES, RARE, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS } from '../engine/tuning';
-import { CELL, depthIn, dungeonAt, zone, type Cave, type DungeonKind } from '../engine/world';
+import { CELL, campFire, depthIn, dungeonAt, zone, type Cave, type DungeonKind } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
 import { QUESTS, con, type Con } from '../engine/talents';
 import { GAME_ICONS, ICON_TURN, TURN_MATRIX } from './gameIcons';
@@ -439,7 +439,7 @@ export class View {
   private hemi: THREE.HemisphereLight;
   private under: DungeonKind | null = null; // in the cave, crypt or swamp (their own light and haze), and which
   private caveBits = new THREE.Group(); // torch flames and their glow, the cave mouths, the lantern
-  private flames: { s: THREE.Sprite; pool: THREE.Mesh; k: number }[] = [];
+  private flames: { s: THREE.Sprite; pool: THREE.Mesh; k: number; sz?: number }[] = [];
   private lantern!: THREE.Mesh;
   private lastStep: { x: number; z: number; walked: number } | null = null; // the shrine buff, round the warrior's feet
   private shots = new Map<number, THREE.Object3D>();
@@ -1448,6 +1448,14 @@ export class View {
     this.caveBits = new THREE.Group(); this.flames = [];
     this.scene.add(this.caveBits);
     for (const c of zone(s.worldSeed).dungeons) this.buildDungeonBits(c);
+    // The camps' fires (campFire): a flickering flame over each fire pit and a warm pool of light round it.
+    for (const c of zone(s.worldSeed).camps) {
+      if (!campFire(c)) continue;
+      const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: 0xffa040, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+      f.position.set(c.x, 0.75, c.z);
+      const p = this.pool(4.5, 0xff9a40, 0.4); p.position.set(c.x, 0.05, c.z);
+      this.caveBits.add(f, p); this.flames.push({ s: f, pool: p, k: Math.random() * 10, sz: 1.5 });
+    }
     this.lantern = this.pool(5.5, 0xffc890, 0.18); this.lantern.visible = this.under === 'cave' || this.under === 'crypt'; this.caveBits.add(this.lantern);
   }
 
@@ -1673,7 +1681,7 @@ export class View {
     for (const f of this.flames) {
       f.k += dt * 9;
       const flick = 0.85 + Math.sin(f.k) * 0.08 + Math.sin(f.k * 2.3) * 0.06;
-      f.s.scale.setScalar(0.9 * flick); (f.pool.material as THREE.MeshBasicMaterial).opacity = 0.5 * flick;
+      f.s.scale.setScalar((f.sz ?? 0.9) * flick); (f.pool.material as THREE.MeshBasicMaterial).opacity = 0.5 * flick;
     }
     if (this.lantern) this.lantern.position.set(px, 0.04, pz);
   }

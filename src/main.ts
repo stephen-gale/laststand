@@ -11,7 +11,7 @@ import '@fontsource/alegreya-sans/latin-800.css';
 import { MAX_LEVEL, MOB, SHRINE, con, mobScale, questLevel, xpFor, type QuestDef, SHRINE_NAMES, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, spent, tierOpen, xpToNext } from './engine/talents';
 import { ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, setProgress, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, kitOf, onlyFor, slotsFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { atQuests, baseOf, flights, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
-import { WORLD_SEED, cellProps, zone, zoneSeed, type ZoneKind } from './engine/world';
+import { WORLD_SEED, campFire, cellProps, zone, zoneSeed, type ZoneKind } from './engine/world';
 import { BIOME_LABEL } from './engine/names';
 import { ABILITIES, CHAIN, CLASS_ABILITIES, TWIN, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, PET_FAMILIES, PET_IDS, DEMON_IDS, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
@@ -22,7 +22,7 @@ import { Face, Portrait, TargetFace } from './ui/portrait';
 import { checkAchievements, formatTime, freezeStats, getStats, saveStats, track, trackRunEnd, trackRunStart, trackTime } from './ui/stats';
 import { ACHIEVEMENTS, CATEGORIES, progressOf, tally, type Achievement, type CategoryId } from './ui/achievements';
 import type { Input, State } from './engine/types';
-import { groundOf, hushAudio, isMuted, setMuted, setMusic, sfx, unlockAudio } from './ui/audio';
+import { groundOf, hushAudio, isMuted, setMuted, setAmbience, setMusic, sfx, unlockAudio } from './ui/audio';
 import { Controls } from './ui/input';
 import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, PROCS, STRIKE, STYLE_BTN, VITALS_BELOW, fan } from './ui/layout';
 import { CLASS_UI, arcOf, barOf, bigOf, popsOf } from './ui/classes';
@@ -316,6 +316,20 @@ async function start() {
   let lastBoss: EnemyType = 'chieftain';
   const bossName = (b: EnemyType) => (ENEMY_NAMES[b].startsWith('The ') ? ENEMY_NAMES[b] : `The ${ENEMY_NAMES[b]}`);
   view.reset(state);
+  /** For the ambience: how far the nearest camp fire and church are. */
+  let soundSpots: { seed: number; fires: { x: number; z: number }[]; churches: { x: number; z: number }[] } | null = null;
+  const nearSounds = () => {
+    if (soundSpots?.seed !== state.worldSeed) {
+      const z = zone(state.worldSeed);
+      soundSpots = { seed: state.worldSeed, fires: z.camps.filter(campFire).map(c => ({ x: c.x, z: c.z })),
+        churches: [...z.townCells.values()].flat().filter(q => q.kind.startsWith('t_church')).map(q => ({ x: q.x, z: q.z })) };
+    }
+    const p = state.player.pos, d = (q: { x: number; z: number }) => Math.hypot(q.x - p.x, q.z - p.z);
+    let fire = Infinity, church = Infinity;
+    for (const f of soundSpots.fires) fire = Math.min(fire, d(f));
+    for (const c of soundSpots.churches) church = Math.min(church, d(c));
+    return { fire, church };
+  };
   if (location.hash.includes('autotest')) { window.__game = () => state; (window as unknown as { __view: unknown; __THREE: unknown }).__view = view; (window as unknown as { __THREE: unknown }).__THREE = THREE; window.__set = fn => { fn(state); prev = state; }; window.__tp = (x, z) => { state.player.pos = { x, z }; prev = state; view.reset(state); }; window.__zone = () => zone(state.worldSeed); (window as unknown as { __fly: unknown }).__fly = (k: ZoneKind) => { state.player.pos = { ...zone(state.worldSeed).flight.at }; prev = state; pendingFly = k; }; (window as unknown as { __h: unknown }).__h = heightAt; (window as unknown as { __props: unknown }).__props = (cx: number, cz: number) => cellProps(state.worldSeed, cx, cz);
     // A green dropping 6 m ahead of the warrior, to see its flight.
     window.__doll = (k: string) => { dollKey = k as ModelKey; characterScreen(); };
@@ -1147,6 +1161,7 @@ async function start() {
     // The music of the ground you're on (none on the home screen; quieter while paused or fallen).
     const home = document.body.classList.contains('menu');
     setMusic(home ? null : groundOf(state.place), paused || state.phase === 'dead');
+    setAmbience(home ? null : groundOf(state.place), nearSounds(), paused || state.phase === 'dead');
     // HUD.
     const p = state.player, hp = Math.max(0, p.hp);
     hpFill.style.width = `${hp / p.maxHp * 100}%`; hpText.textContent = `${Math.ceil(hp)} / ${p.maxHp}`;
