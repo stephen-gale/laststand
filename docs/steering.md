@@ -1138,10 +1138,10 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
   stretched (ARM_K 1.6) and the spine/chest bent forward, head back, applied as the rest pose before any mesh (giant.py's
   way). Body metaballs (torso + arms one mass, each leg its own stump); cords are tubes swept round the limbs on the
   surface (`wrap`); the mane a metaball mantle cast onto the shoulders and lifted into a dome over crown and hump, drooping
-  lobes at its edge, with thick hanging locks (a ring round the hem, more down the chest beside the face); the face a
+  lobes at its edge and a short fringe (Steve: mossy on top only, no hanging locks); the face a
   small oval displaced sheet (brow, sockets, a long drooping nose) with a beard of moss tendrils; pale flowers + leaf
   stars on the crown; three hooked claws and a thumb a hand; tar drips at the elbows and belly.
-- About 19,000 triangles (over the elite budget; strands and sprouts are where to trim), one 1024 atlas, `tarbeast`
+- About 7,600 triangles (a normal mob: Steve 2026-12-16, moss only on top, no hanging locks), one 1024 atlas, `tarbeast`
   (roughness 0.5, wet tar) + `tarbeast_glow` (eyes, petals). HEIGHT 3.0. Clips: Idle, Running_A, 2H_Melee_Attack_Chop,
   Hit_A, Death_A (the Barbarian's).
 - Coats: `tar` (the game's) and `bog` (tarbeast_bog_texture.png, brown-green mud and yellow-green moss, on the models
@@ -1221,7 +1221,7 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
 - Sources, census and brief: models branch `mobs/abomination/`. Extra on the mob list: the boss (Patchwerk-like).
 
 ## Charnel grubs (2026-12-16)
-- Types `grub` (Charnel Grub, 0.95 m tall) and `grubdevourer` (Charnel Devourer, 1.35 m, TINTS `grub-devourer`), the
+- Types `grub` (Charnel Grub, 0.6 m tall; was 0.95, Steve: smaller) and `grubdevourer` (Charnel Devourer, 0.9 m, TINTS `grub-devourer`), the
   carrion grubs, in the haunted woods' tiers until the Plaguelands zone ships (then move them there). Bite clip, slow.
 - `scripts/blender/grub.py`: new geometry on a rig of its own (body in the middle, chest/neck/head forward, tail0/tail1
   back, jaw_L/jaw_R mandibles), one lathed body (oval section, flat belly, eleven telescoping ridged rolls, pointed

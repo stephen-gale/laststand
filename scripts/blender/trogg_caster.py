@@ -3,8 +3,7 @@
 # and gives him what the wiki's trogg geomancers, shamans, seers and oracles share (reference brief:
 # mobs/trogg/reference-brief.md on the models branch): the same hunched body, in the slate-blue hide and white stone
 # of the wiki's Stonesplinter Geomancer, a ragged hide mantle over his shoulders, a necklace of rough stones and
-# bones, and the earth answering him: a glowing amber rock in his fist and two more hanging in the air over his
-# shoulders. He keeps back and hurls rocks.
+# bones, and a rough stone in his fist. He keeps back and hurls rocks.
 #
 #   python scripts/blender/trogg_caster.py <dir holding trogg.blend and trogg-variant-a_texture.png> <out dir>
 #
@@ -35,7 +34,6 @@ paint(S_BONE, lambda u, v: mix(rgb(150, 136, 104), rgb(240, 230, 204), ss(0.0, 0
 paint(S_PEBBLE, lambda u, v: mix(rgb(70, 60, 56), rgb(150, 136, 120), ss(0.0, 0.9, v)) * blot(0.12))
 paint(S_ROCK, lambda u, v: mix(rgb(120, 60, 20), rgb(255, 200, 110), ss(0.0, 0.9, v)) * blot(0.1))
 K.finish_atlas('troggcaster_texture', f'{OUT}/troggcaster_texture.png')
-glow = K.glow('troggcaster_glow', (1.0, 0.5, 0.12), 0.7)
 
 CB = {'chest': 1.0}
 # The mantle: a thick roll of hide round his neck and shoulders, and ragged flaps hanging from it over his back and
@@ -58,15 +56,10 @@ for k, a in enumerate(np.linspace(-1.0, 1.0, 7)):
     else: ball(nk, S_PEBBLE, tuple(p + V(0, -0.01, -0.03)), (0.04, 0.03, 0.045), CB, rings=3, sides=6)
 nk.build(carry=True)
 
-# The earth answering him: a glowing amber rock in his right fist, two more hanging over his shoulders.
-rk = Part('Trogg_Rocks', glow)
+# A rough stone in his right fist, the next one he'll throw (Steve: no glowing yellow rocks).
+rk = Part('Trogg_Rock')
 def hl(x, y, z): return tuple(handslot_mw @ V(x, y, z))
-ball(rk, S_ROCK, hl(0, 0.06, 0.0), (0.14, 0.12, 0.12), {'hand.r': 1.0}, rings=4, sides=7)
+ball(rk, S_PEBBLE, hl(0, 0.06, 0.0), (0.14, 0.12, 0.12), {'hand.r': 1.0}, rings=4, sides=7)
 rk.build()
-fl = Part('Trogg_Floaters', glow)
-for s in (1, -1):
-    ball(fl, S_ROCK, (s * 0.44, 0.1, 1.5), (0.12, 0.1, 0.095), CB, rings=4, sides=7)
-    ball(fl, S_ROCK, (s * 0.32, 0.2, 1.7), (0.07, 0.06, 0.06), CB, rings=3, sides=6)
-fl.build(carry=True)
 
 K.export('Trogg', OUT, 'troggcaster')

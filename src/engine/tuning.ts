@@ -360,8 +360,8 @@ export interface EnemyDef {
 export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // The carrion grubs (Steve, 2026-12-16; the Plaguelands' fat maggots, parked in the haunted woods till that zone
   // ships): slow crawlers that rear up and lunge with a bite of their mandibles. The Devourer is the bigger, tougher one.
-  grub: { hp: 150, radius: 0.6, speed: 2.4, windup: 0.95, active: 0.08, recover: 0.6, cooldown: 1.4, reach: 1.6, damage: 11, arc: 1.3, poise: false, knockScale: 0.7, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.62, clipTo: 1.2 },
-  grubdevourer: { hp: 260, radius: 0.8, speed: 2.3, windup: 1.0, active: 0.08, recover: 0.65, cooldown: 1.5, reach: 2.0, damage: 17, arc: 1.4, poise: false, knockScale: 0.45, spawn: 0.6, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.62, clipTo: 1.2 },
+  grub: { hp: 150, radius: 0.42, speed: 2.4, windup: 0.95, active: 0.08, recover: 0.6, cooldown: 1.4, reach: 1.3, damage: 11, arc: 1.3, poise: false, knockScale: 0.7, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.62, clipTo: 1.2 },
+  grubdevourer: { hp: 260, radius: 0.58, speed: 2.3, windup: 1.0, active: 0.08, recover: 0.65, cooldown: 1.5, reach: 1.6, damage: 17, arc: 1.4, poise: false, knockScale: 0.45, spawn: 0.6, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.62, clipTo: 1.2 },
   // The haunted woods' deathless (built in Blender, scripts/blender/forsaken.py): the free risen dead, gaunt and rotting in
   // their old gear. Wardens in an iron helm and spiked pauldrons with a cleaver; plaguebrewers in long dark-green hooded
   // robes, throwing flasks of glowing green plague from range; deathstalkers, hooded, quick, a dagger in each hand.
@@ -553,8 +553,8 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // The cave's troggs (scripts/blender/trogg.py, on KayKit's Barbarian): Gravelback Skullbashers, hunched, long-armed
   // cave brutes crusted with stone, in bands; a stone-studded club brought down overhead (the barbarian's one-handed chop).
   trogg: { hp: 130, radius: 0.5, speed: 3.3, windup: 0.95, active: 0.08, recover: 0.55, cooldown: 1.4, reach: 1.6, damage: 12, arc: 1.3, poise: false, knockScale: 0.9, spawn: 0.5, hurt: 0.4, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  // Their earth-casters (scripts/blender/trogg_caster.py, on the trogg): Gravelback Geomancers, slate-blue, with glowing
-  // rocks hanging over their shoulders; keep back and hurl rocks.
+  // Their earth-casters (scripts/blender/trogg_caster.py, on the trogg): Gravelback Geomancers, slate-blue, in a hide
+  // mantle, a rough stone in the fist; keep back and hurl rocks.
   troggcaster: { hp: 105, radius: 0.5, speed: 3.0, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 13, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'rock', speed: 9, range: 9 } },
   // Gloomwood's gnolls (built in Blender on KayKit's Barbarian, scripts/blender/gnoll.py): hunched hyena-men in packs.
   // Scavengers: a crude cleaver brought down overhead (the one-handed chop), a little tougher than a kobold.
@@ -761,13 +761,13 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // The cave's Cragfist Elemental (elemental.py earth): floating slabs of sandstone, a little head crowned with a flame,
   // great stone forearms in bands of glowing runes; in pairs, a slow overhead slam.
   // Tar beasts (scripts/blender/tarbeast.py, a smooth hunched body on KayKit's Barbarian rig): the jungle's Blackpitch
-  // Lurker, as Un'Goro's tar beasts of the Lakkari Tar Pits (Classic's bog beast in tar). A hulking brute in ones and twos,
-  // slow, a heavy two-armed clawing slam; can't be interrupted.
+  // Lurker, as Un'Goro's tar beasts of the Lakkari Tar Pits (Classic's bog beast in tar). A normal mob, not an elite (Steve),
+  // in ones and twos: slow, a two-armed clawing slam; hitting it interrupts it.
   // The moss flayer (Steve, 2026-12-16: "the Warpwood moss flayers... a large elemental"; Classic's bog beasts, as Dire
   // Maul's Warpwood Moss Flayers): the tar beast's body plated in crimson bark (tarbeast.py, FORM=flayer), drawn bigger;
   // in Gloomwood's treant groves. A slow, heavy two-handed slam, staggers only when it means to.
   bogbeast: { hp: 520, radius: 0.9, speed: 2.4, windup: 1.3, active: 0.1, recover: 0.85, cooldown: 1.9, reach: 2.3, damage: 25, arc: 1.7, poise: true, knockScale: 0.25, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
-  tarbeast: { hp: 480, radius: 0.85, speed: 2.3, windup: 1.3, active: 0.1, recover: 0.85, cooldown: 1.9, reach: 2.2, damage: 24, arc: 1.7, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
+  tarbeast: { hp: 260, radius: 0.8, speed: 2.4, windup: 1.1, active: 0.1, recover: 0.75, cooldown: 1.7, reach: 2.0, damage: 16, arc: 1.6, poise: false, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   // Mountain giants (scripts/blender/giant.py, a smooth stone body on KayKit's Barbarian rig): the red canyons' Rimrock
   // Giant, as Classic's sandstone giants of Desolace and the Badlands. An elite, not a boss: always alone and passive (Steve), very slow, a
   // huge overhead two-fisted slam with a long reach; barely moved by knockback. Can't be interrupted.
