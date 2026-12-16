@@ -7,7 +7,8 @@ import { CELL, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zon
 import { SIDE_OUT, inTown } from './town';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { MARK_NAMES } from './landmarks';
-import { HEARTH, PASSIVE, QUEST, CHAIN, DISCOVER, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, type AbilityId, type EnemyType } from './tuning';
+import { landingPlace, placesOf } from './explore';
+import { HEARTH, PASSIVE, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, type AbilityId, type EnemyType } from './tuning';
 import type { Enemy, GameEvent, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -21,6 +22,7 @@ const C3 = [...zone(7).camps].filter(c => !c.boss).sort((a, b) => Math.hypot(a.x
 function arena(...placed: [EnemyType, number, number][]): State {
   const s = newGame(1);
   s.shrines.forEach(sh => { sh.used = true; }); // no shrine buffs unless a test wants one
+  s.seen = { seed: s.worldSeed, areas: placesOf(zone(s.worldSeed)).map((_, k) => k) }; // (the zone explored: no discovery XP unless a test wants it)
   for (const c of s.camps) { c.status = 'cleared'; c.timer = 999; }
   s.player.pos = { ...O }; s.player.facing = Math.PI;
   s.enemies = placed.map(([type, x, z], k): Enemy => ({ id: k + 1, type, level: s.level, camp: C3.id, home: { x: O.x + x, z: O.z + z }, pos: { x: O.x + x, z: O.z + z }, knock: { x: 0, z: 0 }, facing: 0, hp: ENEMIES[type].hp, maxHp: ENEMIES[type].hp, state: 'chase', t: 0, cd: 99, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 }));
@@ -601,13 +603,30 @@ describe('a run', () => {
     expect(run(r.s, 1).events.some(e => e.type === 'crumb')).toBe(false); // (once)
   });
 
-  it('a landmark found gives XP and its name, once a visit', () => {
-    const seed = zoneSeed(7, 'moonwood'), z = zone(seed), m = z.marks![0];
-    const s = newGame(7, seed); s.enemies = []; s.camps = []; s.player.pos = { x: m.x + m.r + DISCOVER.reach - 1, z: m.z };
+  it('exploring: the landing place known, each other place found once a visit for XP and its name, then the zone explored', () => {
+    const seed = zoneSeed(7, 'moonwood'), z = zone(seed), places = placesOf(z);
+    expect(places.length).toBeGreaterThanOrEqual(15);
+    expect(new Set(places.map(p => p.name)).size).toBe(places.length); // (no two of one name)
+    // (Somewhere open in a place, nearest its middle.)
+    const inPlace = (p: typeof places[number]) => [...z.dungeons[0].open].map(k => k.split(',').map(Number)).map(([cx, cz]) => ({ x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL }))
+      .filter(q => q.x >= p.x0 && q.x < p.x1 && q.z >= p.z0 && q.z < p.z1).sort((a, b) => Math.hypot(a.x - (p.x0 + p.x1) / 2, a.z - (p.z0 + p.z1) / 2) - Math.hypot(b.x - (p.x0 + p.x1) / 2, b.z - (p.z0 + p.z1) / 2))[0];
+    const m = z.marks![0], withMark = places.find(p => m.x >= p.x0 && m.x < p.x1 && m.z >= p.z0 && m.z < p.z1)!;
+    expect(withMark.name).toBe(MARK_NAMES[m.kind]);
+    let s = newGame(7, seed); s.enemies = []; s.camps = [];
+    s = run(s, 16).s;
+    expect(s.seen!.areas).toEqual([landingPlace(z)]);
+    const k = places.indexOf(withMark);
+    s.player.pos = inPlace(withMark);
     const r = run(s, 16), found = r.events.find(e => e.type === 'discover');
-    expect(found && found.type === 'discover' && found.name).toBe(MARK_NAMES[m.kind]);
+    expect(found && found.type === 'discover' && found.name).toBe(withMark.name);
     expect(found && found.type === 'discover' && found.xp).toBeGreaterThan(0);
-    expect(run(r.s, 32).events.some(e => e.type === 'discover' && e.name === (found as { name: string }).name)).toBe(false);
+    expect(r.s.seen!.areas).toContain(k);
+    expect(run(r.s, 32).events.some(e => e.type === 'discover')).toBe(false);
+    // (Every other place: the zone explored, once.)
+    let t = r.s, explored = 0;
+    for (const p of places) { t.player.pos = inPlace(p); const q = run(t, 16); explored += q.events.filter(e => e.type === 'explored').length; t = q.s; }
+    expect(t.seen!.areas.length).toBe(places.length);
+    expect(explored).toBe(1);
   });
 
   it('epic set pieces drop only at level 30, from kills (likelier from a rare elite, which always drops a blue) and quests, never one you hold', () => {

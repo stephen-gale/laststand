@@ -108,7 +108,7 @@ export interface State {
   quests: number; // quests handed in this run
   zoneQuests?: QuestId[]; // the quests the givers have given in this zone (since the quests moved here): their follow-ups are fresh ones
   crumb?: ZoneKind | null; // the quests have moved: a breadcrumb, paid on reaching that zone (CHAIN.crumb)
-  seen?: { seed: number; ids: string[] }; // the landmarks discovered in this layout of the zone (DISCOVER): each gives XP once a visit
+  seen?: { seed: number; areas: number[] }; // the places (chunks, `placesOf` in explore.ts) found in this layout of the zone: shown on the map, each gives XP (DISCOVER) once a visit
   recent: Recent; // the zones flown to and quests taken lately (kept with the character): offers lean away from them
   boss: number | null; // the Chieftain's id while he's up (a Chieftain quest's kills are done)
   /** This run's shrines (where they are comes from the zone) and the buff from the last one used. */
@@ -175,7 +175,8 @@ export type GameEvent =
   | { type: 'questsMoved'; to: ZoneKind; xp: number } // (xp: the breadcrumb's, paid on reaching it)
   | { type: 'crumb'; to: ZoneKind; xp: number } // the breadcrumb paid: you've reached the zone the quests moved to
   | { type: 'rare'; id: number; name: string } // a rare elite among a camp waking
-  | { type: 'discover'; name: string; xp: number; pos: Vec } // a landmark found (once a visit): its name and XP // the quest zone's three handed in: three new quests in another zone (ask the flight master)
+  | { type: 'discover'; name: string; xp: number; pos: Vec } // a place found (once a visit): its name and XP
+  | { type: 'explored'; zone: ZoneKind } // every place in the zone found this visit
   | { type: 'flew'; to: ZoneKind; name: string } // flown (or hearthed) to another zone: the view lays it out afresh
   | { type: 'awaken'; id: number } // a skeleton lying on the crypt floor starts to get up
   | { type: 'noRage'; id: AbilityId } // an ability pressed without enough rage (or nothing in reach)
