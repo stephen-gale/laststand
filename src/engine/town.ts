@@ -60,7 +60,14 @@ const HAMLETS = ['Alder Rest', 'Bramblegate', 'Cinderfold', 'Deepwatch', 'Embers
   'Wayfarer\'s Rest', 'Wolfsbane Post', 'Yew Hollow'];
 
 /** Each building's footprint (a radius, in m, at TOWN_SCALE: how much room it wants and what you bump into). */
-const SIZE: Record<string, number> = { home_a: 2.0, home_b: 2.3, tavern: 2.9, blacksmith: 2.9, church: 2.5, market: 3.8, well: 1.5, windmill: 2.4, lumbermill: 3.0, barracks: 4.7, archery: 5.2, sanctum: 3.5, hall: 2.8, grove: 3.4 };
+const SIZE: Record<string, number> = { home_a: 2.7, home_b: 2.6, home_c: 3.0, tavern: 3.9, blacksmith: 2.9, church: 2.5, market: 3.8, well: 1.5, windmill: 2.4, lumbermill: 3.0, barracks: 4.7, archery: 5.2, sanctum: 3.5, hall: 2.8, grove: 3.4 };
+/** The houses, the inn and the watchtowers are Quaternius's Medieval Village MegaKit's (put together by
+ *  scripts/blender/village.py, in metres as the kit has them: a storey 3.1 m, a door 2.1 m): drawn a touch smaller. */
+export const VILLAGE_SCALE = 0.9;
+/** Their footprints, drawn (half across, half deep, the door on the front): the two-storey house and the cottage 4 × 6 m
+ *  gable-end on to the street, the broad house 6 × 4 m broadside on, the inn 10 × 6 m broadside on. Corners and long walls
+ *  are solid (invisible posts), not just a circle round the middle. */
+const FOOT: Record<string, [number, number]> = { home_a: [1.8, 2.7], home_b: [1.8, 2.7], home_c: [2.7, 1.8], tavern: [4.5, 2.7] };
 /** The Wizard's Sanctum's size, drawn (its model is built 24 m tall; Steve found that huge beside the rest, then two thirds small beside the barracks). */
 const SANCTUM_SCALE = 0.8;
 /** The Shadowed Hall's (the Halloween pack's crypt, dark): just bigger than a house (Steve, 2026-12-16), about 4.5 by 6 m and 6 m tall. */
@@ -96,18 +103,18 @@ const CITY_PLAN: [string, number, number, keyof typeof DOOR][] = [
   ['t_catapult_colour', 21.5, -19, 'n'], ['t_catapult_colour', 27, -19, 'n'], ['t_hall_dark', -27.5, -18, 's'],
   ['tree_b', -10.5, -14, 's'], ['tree_a', -10.5, -19.5, 's'], ['tree_a', 1.5, -12.5, 's'], ['tree_b', 2, -18.5, 's'],
   // Between the garrison street and the gates' street.
-  ['t_market_colour', -13, -1.5, 's'], ['t_tavern_colour', 3.5, -1.5, 's'], ['t_blacksmith_colour', 10, -1.5, 's'],
-  ['t_lumbermill_colour', 22.5, -1.5, 's'], ['t_home_a_colour', 28.2, -1.5, 's'], ['t_home_b_colour', -25.5, -3.6, 'e'], ['t_home_a_colour', -25.5, 1, 'e'],
+  ['t_market_colour', -13, -1.5, 's'], ['t_tavern_colour', 4, -1.5, 's'], ['t_blacksmith_colour', 12, -1.5, 's'],
+  ['t_lumbermill_colour', 22.5, -1.5, 's'], ['t_home_c_colour', 28.2, -2, 's'], ['t_home_b_colour', -25.5, -4, 'e'], ['t_home_a_colour', -25.5, 1, 'e'],
   ['t_well_colour', -4, 4, 's'],
   // South of the gates' street: the church on the square, the Tree Shrine by the west gate, a row of houses.
   ['t_church_colour', -13, 8.8, 'n'], ['t_grove_oak', -25, 10, 'e'], ['tree_a', -8.5, 10.6, 's'], ['tree_b', 0.5, 10.6, 's'],
-  ['t_home_a_colour', 5.4, 8, 'n'], ['t_home_b_colour', 9.6, 8.2, 'n'],
-  ['t_home_b_colour', 19.6, 8.2, 'n'], ['t_home_a_colour', 23.8, 8, 'n'], ['t_home_b_colour', 28, 8.2, 'n'],
+  ['t_home_a_colour', 5.2, 8.2, 'n'], ['t_home_b_colour', 10.6, 8.2, 'n'],
+  ['t_home_b_colour', 20.4, 8.2, 'n'], ['t_home_a_colour', 25.8, 8.2, 'n'],
   ['tree_a', 13.5, 11.5, 's'], ['tree_b', -17, 12, 's'],
   // Along the south street.
-  ['t_home_b_colour', -26.6, 19.4, 'n'], ['t_home_a_colour', -22.4, 19.4, 'n'], ['t_home_b_colour', -18.4, 19.4, 'n'], ['t_home_a_colour', -14.2, 19.4, 'n'], ['t_home_b_colour', -10.2, 19.4, 'n'],
-  ['t_home_b_colour', 0.4, 19.4, 'n'], ['t_home_a_colour', 4.6, 19.4, 'n'], ['t_home_b_colour', 8.8, 19.4, 'n'], ['t_home_a_colour', 13, 19.4, 'n'],
-  ['t_home_b_colour', 17.2, 19.4, 'n'], ['t_home_a_colour', 21.4, 19.4, 'n'], ['t_home_b_colour', 25.6, 19.4, 'n'],
+  ['t_home_b_colour', -27, 19.4, 'n'], ['t_home_a_colour', -21.6, 19.4, 'n'], ['t_home_b_colour', -16.2, 19.4, 'n'], ['t_home_a_colour', -10.8, 19.4, 'n'],
+  ['t_home_a_colour', 1.4, 19.4, 'n'], ['t_home_b_colour', 6.8, 19.4, 'n'], ['t_home_a_colour', 12.2, 19.4, 'n'],
+  ['t_home_b_colour', 17.6, 19.4, 'n'], ['t_home_a_colour', 23, 19.4, 'n'], ['t_home_b_colour', 28.4, 19.4, 'n'],
 ];
 
 const segDist = (p: Vec, a: Vec, b: Vec) => {
@@ -165,14 +172,19 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   // A tower at each corner, the south ones low; the north ones watchtowers (a settlement's: one of them); banners in the
   // town's colour either side of each gate.
   const watch = city ? [x0, x1] : [r() < 0.5 ? x0 : x1];
-  for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) pieces.push({ kind: z === z0 && watch.includes(x) ? `t_watch_${colour}` : `t_tower_${colour}`, x, z, rot: r() * 6.28, scale: S, r: 2, ...(z === z1 ? { sy: 0.45 } : {}) });
+  // (The watchtowers are the Medieval Village kit's, square: set square to the walls, facing in.)
+  const square = (x: number, z: number) => { r(); return Math.abs(x - mid.x) / wide > Math.abs(z - mid.z) / deep ? (x < mid.x ? Math.PI / 2 : -Math.PI / 2) : z < mid.z ? 0 : Math.PI; }; // (r(): as many draws as before)
+  for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) {
+    const w = z === z0 && watch.includes(x);
+    pieces.push(w ? { kind: `t_watch_${colour}`, x, z, rot: square(x, z), scale: VILLAGE_SCALE, r: 2.2 } : { kind: `t_tower_${colour}`, x, z, rot: r() * 6.28, scale: S, r: 2, ...(z === z1 ? { sy: 0.45 } : {}) });
+  }
   // (The city: watchtowers along its north and side walls too, every other joint, clear of the gates.)
   if (city) for (const side of ['n', 'w', 'e'] as Side[]) {
     const ns = side === 'n', n = (ns ? wide : deep) / seg;
     for (let k = 2; k < n - 1; k += 2) {
       const at = ns ? { x: x0 + k * seg, z: z0 } : { x: side === 'w' ? x0 : x1, z: z0 + k * seg };
       if (gates.some(g => Math.hypot(g.at.x - at.x, g.at.z - at.z) < seg)) continue;
-      pieces.push({ kind: `t_watch_${colour}`, ...at, rot: r() * 6.28, scale: S, r: 2.2 });
+      pieces.push({ kind: `t_watch_${colour}`, ...at, rot: square(at.x, at.z), scale: VILLAGE_SCALE, r: 2.2 });
     }
   }
   for (const g of gates) {
@@ -208,6 +220,17 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     }
     return Math.atan2(best.x - p.x, best.z - p.z);
   };
+  // The village buildings' walls, solid: invisible posts down the middle of the long way, each as wide as the short way.
+  const solid = (kind: string, p: Vec, rot: number) => {
+    const f = FOOT[kind];
+    if (!f) return;
+    const [hw, hd] = f, along = hw > hd, half = along ? hw : hd, rad = Math.min(hw, hd) * 0.92, n = Math.max(1, Math.ceil((half - rad) / rad * 1.4) + 1);
+    for (let k = 0; k < n; k++) {
+      const t = n === 1 ? 0 : -(half - rad) + (2 * (half - rad)) * k / (n - 1);
+      const lx = along ? t : 0, lz = along ? 0 : t; // (in the building's own frame: x across, z toward its door)
+      pieces.push({ kind: '_wall', x: p.x + lx * Math.cos(rot) + lz * Math.sin(rot), z: p.z - lx * Math.sin(rot) + lz * Math.cos(rot), rot: 0, scale: 1, r: rad });
+    }
+  };
   // Clutter by a door: a barrel, crates or sacks (nothing to bump into).
   const clutter = (p: Vec, rot: number, rr: number) => {
     const a = rot + (r() - 0.5) * 1.6, d = rr + 0.6;
@@ -224,7 +247,8 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       const p = near ? { x: near.x + (r() - 0.5) * spread * 2, z: near.z + (r() - 0.5) * spread * 2 } : { x: x0 + r() * wide, z: z0 + r() * deep };
       if (!room(p, rr)) continue;
       placed.push({ ...p, rr });
-      pieces.push({ kind: `t_${kind}_${colour}`, ...p, rot: face(p), scale: S * (GROW[kind] ?? 1), r: rr * 0.85, ...(GROW[kind] ? { sy: GROW_TALL } : {}) });
+      pieces.push({ kind: `t_${kind}_${colour}`, ...p, rot: face(p), scale: FOOT[kind] ? VILLAGE_SCALE : S * (GROW[kind] ?? 1), r: FOOT[kind] ? 0 : rr * 0.85, ...(GROW[kind] ? { sy: GROW_TALL } : {}) });
+      solid(kind, p, face(p));
       clutter(p, face(p), rr);
       return true;
     }
@@ -238,26 +262,27 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     for (const [kind, dx, dz, door] of CITY_PLAN) {
       const p = at(dx, dz), rot = -DOOR[door], k = kind.replace(/^t_/, '').replace(/_(colour|dark|oak)$/, '');
       const rr = SIZE[k] ?? (kind.startsWith('tree') ? 0.7 : kind === 't_catapult' ? 1.6 : 0.5);
-      const scale = k === 'sanctum' ? SANCTUM_SCALE : k === 'hall' ? HALL_SCALE : k === 'grove' ? 1 : S * (GROW[k] ?? 1);
+      const scale = k === 'sanctum' ? SANCTUM_SCALE : k === 'hall' ? HALL_SCALE : k === 'grove' ? 1 : FOOT[k] ? VILLAGE_SCALE : S * (GROW[k] ?? 1);
       if (rr > 0.6) placed.push({ ...p, rr });
-      pieces.push({ kind: kind.replace('_colour', `_${colour}`), ...p, rot, scale, r: SIZE[k] ? rr * 0.85 : kind === 't_target' || kind === 't_weaponrack' ? 0.5 : rr, ...(GROW[k] ? { sy: GROW_TALL } : {}) });
+      pieces.push({ kind: kind.replace('_colour', `_${colour}`), ...p, rot, scale, r: FOOT[k] ? 0 : SIZE[k] ? rr * 0.85 : kind === 't_target' || kind === 't_weaponrack' ? 0.5 : rr, ...(GROW[k] ? { sy: GROW_TALL } : {}) });
+      solid(k, p, rot);
       if (/^t_(home|tavern|blacksmith|lumbermill|market)/.test(kind)) clutter(p, rot, rr);
     }
   } else {
-    put(pick(['home_a', 'home_b']), start, 7); put(pick(['home_a', 'home_b']), start, 8);
+    put(pick(['home_a', 'home_b', 'home_c']), start, 7); put(pick(['home_a', 'home_b', 'home_c']), start, 8);
     if (big >= 3) { put('market', c, 8); put('well', c, 7); } else put(city && r() < 0.25 ? 'market' : 'well', c, 5);
     if (city) put('tavern', big >= 3 ? c : null, big >= 3 ? 14 : 0);
     const extras = big >= 3
       ? ['blacksmith', 'church', 'lumbermill', 'windmill', ...Array.from({ length: Math.round(big * 4.5) }, (_, k) => (k % 2 ? 'home_a' : 'home_b'))]
       : city ? ['home_a', 'home_b', 'home_a', 'home_b', pick(['blacksmith', 'church', 'lumbermill', 'blacksmith']), 'home_a', r() < 0.4 ? 'windmill' : 'home_b', 'home_a', 'home_b']
-        : [pick(['tavern', 'blacksmith', 'tavern']), 'home_a', 'home_b', pick(['church', 'lumbermill', 'windmill', 'blacksmith']), 'home_a'];
+        : [pick(['tavern', 'blacksmith', 'tavern']), 'home_c', 'home_b', pick(['church', 'lumbermill', 'windmill', 'blacksmith']), 'home_a'];
     for (const k of extras) put(k, null, 0, big >= 3 ? 120 : 30);
   }
   // A path from each building's door to the nearest street (it faces it), so every door is reached by one.
   for (const q of pieces) {
-    const k = /^t_(home_a|home_b|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum|hall|lodge)(?:_|$)/.exec(q.kind)?.[1];
+    const k = /^t_(home_a|home_b|home_c|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum|hall|lodge)(?:_|$)/.exec(q.kind)?.[1];
     if (!k) continue;
-    const door = { x: q.x + Math.sin(q.rot) * (SIZE[k] - 0.4), z: q.z + Math.cos(q.rot) * (SIZE[k] - 0.4) };
+    const dd = FOOT[k] ? FOOT[k][1] : SIZE[k] - 0.4, door = { x: q.x + Math.sin(q.rot) * dd, z: q.z + Math.cos(q.rot) * dd };
     let best = c, bd = Infinity;
     for (const [a, b] of streets) {
       const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz, t = l2 ? Math.max(0, Math.min(1, ((door.x - a.x) * dx + (door.z - a.z) * dz) / l2)) : 0;
@@ -276,7 +301,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   // chatting by the square; two or three walking the streets between the gates and the square.
   const folk: Town['folk'] = [];
   // (The tavern's door: where the Hearthstone brings you.)
-  const tav = pieces.find(q => q.kind.startsWith('t_tavern_')), hearth = tav ? { x: tav.x + Math.sin(tav.rot) * (SIZE.tavern + 1.6), z: tav.z + Math.cos(tav.rot) * (SIZE.tavern + 1.6) } : { ...c };
+  const tav = pieces.find(q => q.kind.startsWith('t_tavern_')), hearth = tav ? { x: tav.x + Math.sin(tav.rot) * (FOOT.tavern[1] + 1.8), z: tav.z + Math.cos(tav.rot) * (FOOT.tavern[1] + 1.8) } : { ...c };
   const o0 = SIDE_OUT[g0.side], al = { x: -o0.z, z: o0.x };
   for (const s of [-1, 1]) {
     const at = { x: g0.at.x - o0.x * 1.4 + al.x * 2.6 * s, z: g0.at.z - o0.z * 1.4 + al.z * 2.6 * s };
@@ -284,7 +309,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   }
   for (const p of pieces.filter(q => /^t_(home|tavern|blacksmith|church|lumbermill)/.test(q.kind))) {
     if (r() > 0.45) continue;
-    const rr = SIZE[p.kind.split('_').slice(1, -1).join('_')] ?? 2, at = { x: p.x + Math.sin(p.rot) * (rr + 1.1), z: p.z + Math.cos(p.rot) * (rr + 1.1) };
+    const fk = p.kind.split('_').slice(1, -1).join('_'), rr = FOOT[fk]?.[1] ?? SIZE[fk] ?? 2, at = { x: p.x + Math.sin(p.rot) * (rr + 1.1), z: p.z + Math.cos(p.rot) * (rr + 1.1) };
     if (Math.hypot(at.x - start.x, at.z - start.z) < 2.5) continue;
     folk.push({ kind: pick(FOLK), at, face: p.rot + (r() - 0.5) * 1.2 });
   }
