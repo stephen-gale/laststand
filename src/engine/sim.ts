@@ -3,7 +3,7 @@
 import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
-  FRESH, QUEST, CHAIN, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, type PetFamily, STEALTH, SPRUNG, ownMove,
+  FRESH, ZONE_LEVEL, QUEST, CHAIN, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, type PetFamily, STEALTH, SPRUNG, ownMove,
 } from './tuning';
 import type { CampState, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, Shot, Recent, State, Vec } from './types';
 import { DIFFICULTY, EASY, NORMAL, mobBase, MAX_LEVEL, QUESTS, SHRINE, XP, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
@@ -18,7 +18,10 @@ import { CHUNKS, WORLD, WORLD_SEED, ZONES, ZONE_STRIDE, runSeed, zoneMobs, woodA
 export const hereKind = (s: State): ZoneKind => zoneKind(s.worldSeed);
 export const townOf = (s: State) => zone(zoneSeed(s.townSeed, 'town')).town!;
 /** Where the flight master flies: the town, and every zone out in the wild (not the one you're in). */
-export const flights = (s: State): ZoneKind[] => (['town', ...ZONES] as ZoneKind[]).filter(k => k !== hereKind(s));
+/** Whether a zone is open to you yet (the city always is): ZONE_LEVEL. */
+export const zoneOpen = (level: number, k: ZoneKind) => k === 'town' || level >= (ZONE_LEVEL[k as keyof typeof ZONE_LEVEL] ?? 1);
+/** Where the flight master will fly you: the city and every zone open at your level, but not where you are. */
+export const flights = (s: State): ZoneKind[] => (['town', ...ZONES] as ZoneKind[]).filter(k => k !== hereKind(s) && zoneOpen(s.level, k));
 
 const len = (v: Vec) => Math.hypot(v.x, v.z);
 const sub = (a: Vec, b: Vec): Vec => ({ x: a.x - b.x, z: a.z - b.z });
@@ -49,7 +52,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   const s: State = { tick: 0, seed, worldSeed, townSeed: runSeed(worldSeed), shots: [], phase: 'fight', player: { ...newPlayer(z.start), facing: landFacing(z) }, enemies: [], nextId: 1,
     camps: freshCamps(worldSeed, z),
     level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, petFamily: build.pet ?? null, pet: null, loot: [], found: [], have: { ...build.have },
-    kills: 0, killsBy: {}, givers: [], questZone: 'forest', hearthSeed: worldSeed, quests: 0, boss: null, recent: { zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests) },
+    kills: 0, killsBy: {}, givers: [], questZone: 'forest', hearthSeed: worldSeed, quests: 0, boss: null, recent: { zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)) }, // (been: a character from before it was kept starts with the zones flown to lately)
     shrines: z.shrines.map(sh => ({ id: sh.id, kind: sh.kind, used: false })), buff: null, zapT: 0, place: z.kind === 'town' ? 'town' : null };
   s.player.hp = s.player.maxHp = mods(s).maxHp;
   updatePet(s, []); // (her pet at her side from the start)
@@ -73,17 +76,22 @@ function zoneQuests(s: State, k: ZoneKind) {
   return QUESTS.filter(q => q.kind === 'boss' ? !q.off && q.ground === k : mobs.filter(e => q.from.includes(e)).length >= q.need / q.chance * QUEST.supply);
 }
 
-/** The quests move: a zone picked (at random, leaning hard away from those flown to lately, FRESH, and never the one
- *  they were just in), and three quests from its settlement's three givers (`freshQuest`). A new character, never flown
- *  anywhere yet, starts in the starting zone (code name plains: Elwynn and Westfall's, Steve 2026-12-15). */
+/** The quests move: to a zone open at your level (ZONE_LEVEL) they've never been in, if there is one (the one opened
+ *  earliest: a zone newly opened is where they go next, WoW's way on); else one picked at random, leaning hard away from
+ *  those flown to lately (FRESH), never the one they were just in while another is open; and three quests from its
+ *  settlement's three givers (`freshQuest`). A new character, never flown anywhere yet, starts in the starting zone
+ *  (code name plains: Elwynn and Westfall's, Steve 2026-12-15). */
 function newQuests(s: State, first = false) {
   const can = (k: ZoneKind) => zoneQuests(s, k).filter(q => !first || q.kind !== 'boss');
-  const was = first ? null : s.questZone;
-  let zones = ZONES.filter(k => k !== was && can(k).length >= GIVER_SPOTS);
-  if (!zones.length) zones = ZONES.filter(k => k !== was && can(k).length);
+  const was = first ? null : s.questZone, open = ZONES.filter(k => zoneOpen(s.level, k));
+  let zones = open.filter(k => k !== was && can(k).length >= GIVER_SPOTS);
+  if (!zones.length) zones = open.filter(k => k !== was && can(k).length);
+  if (!zones.length) zones = open.filter(k => can(k).length); // (only one open: the quests stay)
+  const been = s.recent.been ??= [], fresh = zones.filter(k => !been.includes(k as Ground)).sort((a, b) => ZONE_LEVEL[a as keyof typeof ZONE_LEVEL] - ZONE_LEVEL[b as keyof typeof ZONE_LEVEL]);
   const zw = (k: ZoneKind) => freshness(s.recent.zones.indexOf(k as Recent['zones'][number]), FRESH.zoneFloor);
   let r: number; [r, s.seed] = rand(s.seed);
-  const to = first && !s.recent.zones.length ? 'plains' : zones[pickWeighted(zones.map(zw), r)] ?? 'forest';
+  const to = first && !s.recent.zones.length ? 'plains' : fresh[0] ?? zones[pickWeighted(zones.map(zw), r)] ?? 'plains';
+  if (!been.includes(to as Ground)) been.push(to as Ground);
   s.questZone = to; s.zoneQuests = []; s.givers = [];
   for (let k = 0; k < GIVER_SPOTS; k++) {
     const quest = freshQuest(s, to);

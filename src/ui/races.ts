@@ -18,8 +18,8 @@ export const RACE_BLURB: Record<RaceId, string> = {
  *  WoW's order (Steve, 2026-12-15). Named as our own, not WoW's (Steve, 2026-12-16): ids stay `alliance`/`horde`. Looks only, for now: nothing in play is split by side. */
 export type Faction = 'alliance' | 'horde';
 export const FACTIONS: Record<Faction, { name: string; races: readonly RaceId[] }> = {
-  alliance: { name: 'The Concord', races: ['human', 'dwarf', 'nightelf', 'gnome'] },
-  horde: { name: 'The Warhost', races: ['orc', 'deathless', 'tauren', 'troll'] },
+  alliance: { name: 'The Commonwealth', races: ['human', 'dwarf', 'nightelf', 'gnome'] },
+  horde: { name: 'The Blood Pact', races: ['orc', 'deathless', 'tauren', 'troll'] },
 };
 export const factionOf = (r: RaceId): Faction => FACTIONS.alliance.races.includes(r) ? 'alliance' : 'horde';
 /** A stored race, or Human for characters made before races (or anything unknown). */

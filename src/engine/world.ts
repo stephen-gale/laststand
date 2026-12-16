@@ -1013,6 +1013,7 @@ const tree = (kind: string, k: number) => (kind.startsWith('un_') ? 2 * k : kind
 // Highbough's (Feralas): tall oaks and willows in deep green with mossy trunks (fe_* in ui/world.ts's ALIAS), and mossy boulders.
 const FE_TREES = [...[1, 2, 3, 4, 5].map(k => `fe_oak_${k}`), 'fe_oak_1', 'fe_oak_3', 'fe_willow_1', 'fe_willow_3'];
 const FE_ROCKS = ['a', 'b', 'c', 'd', 'e'].map(k => `fe_rock_${k}`);
+const FE_BUSHES = ['a', 'b', 'c', 'd', 'e', 'f'].map(k => `fe_bush_${k}`); // (the undergrowth in Feralas's deeper green)
 const BARE = ['un_dead_1', 'un_dead_2']; // (dead trees, now and then)
 const BUSHES = [...letters('f_bush_1', 7), ...letters('f_bush_2', 6), ...letters('f_bush_3', 3), ...letters('f_bush_4', 6)];
 const ROCKS = [...letters('f_rock_1', 17), ...letters('f_rock_3', 18)];
@@ -1240,12 +1241,13 @@ function forestProps(z: Zone, dg: Cave, cx: number, cz: number, rnd: () => numbe
     return out;
   } else if (!solid) {
     // A glade: the odd lone tree, off the roads and well clear of the camps, or a pebble.
-    if (!dg.road?.has(k0) && rnd() < 0.035 && z.camps.every(c => Math.hypot(c.x - p.x, c.z - p.z) > 6)) { const kind = pick(rnd(), FE_TREES); out.push({ kind, x: p.x, z: p.z, rot, scale: tree(kind, 0.9 + rnd() * 0.35), r: 0.7 }); }
-    else if (rnd() < 0.08) out.push({ kind: pick(rnd(), PEBBLES), x: p.x, z: p.z, rot, scale: FOREST * 1.4, r: 0 });
+    const g = rnd();
+    if (!dg.road?.has(k0) && g < 0.045 && z.camps.every(c => Math.hypot(c.x - p.x, c.z - p.z) > 6)) { const kind = pick(rnd(), FE_TREES); out.push({ kind, x: p.x, z: p.z, rot, scale: tree(kind, 0.9 + rnd() * 0.35), r: 0.7 }); }
+    else if (!dg.road?.has(k0) && g < 0.2 && z.camps.every(c => Math.hypot(c.x - p.x, c.z - p.z) > 5)) out.push({ kind: pick(rnd(), FE_BUSHES), x: p.x, z: p.z, rot, scale: FOREST * (1.5 + rnd() * 1.1), r: 0 }); // (Feralas's thick undergrowth, even in the glades)
   } else {
     // Feralas (Steve, 2026-12-15): tall, deep green trees with mossy trunks, and the ancient giants rising over them all
     // through the woods, not only deep in; ferns and mossy boulders between.
-    const density = Math.min(0.75, 0.12 + open * 0.09), k = rnd();
+    const density = Math.min(0.82, 0.3 + open * 0.1), k = rnd();
     if (open < CELL) {
       // The wood's edge (any cell touching a glade, corners too): the woods are solid, so every cell you can walk up to
       // shows it (Steve, 2026-12-16: invisible walls where the edge cells were left bare): a tree, and a bush or rock in
@@ -1253,7 +1255,7 @@ function forestProps(z: Zone, dg: Cave, cx: number, cz: number, rnd: () => numbe
       const kind = pick(rnd(), rnd() < 0.03 ? BARE : FE_TREES);
       out.push({ kind, x: p.x, z: p.z, rot, scale: tree(kind, 0.95 + rnd() * 0.4), r: 0 });
       const q = { x: x0 + 0.6 + rnd() * (CELL - 1.2), z: z0 + 0.6 + rnd() * (CELL - 1.2) };
-      if (rnd() < 0.8) out.push({ kind: pick(rnd(), BUSHES), ...q, rot: rnd() * 6.28, scale: FOREST * (1.4 + rnd() * 0.9), r: 0 });
+      if (rnd() < 0.8) out.push({ kind: pick(rnd(), FE_BUSHES), ...q, rot: rnd() * 6.28, scale: FOREST * (1.5 + rnd() * 1.1), r: 0 });
       else out.push({ kind: pick(rnd(), FE_ROCKS), ...q, rot: rnd() * 6.28, scale: FOREST * (1.1 + rnd() * 0.9), r: 0 });
     } else if (open > 5 && k < 0.06) {
       out.push({ kind: 'lm_giant_tree', x: p.x, z: p.z, rot, scale: 0.6 + rnd() * 0.18, r: 1.4 });
@@ -1263,8 +1265,8 @@ function forestProps(z: Zone, dg: Cave, cx: number, cz: number, rnd: () => numbe
     } else if (k < density) {
       const kind = pick(rnd(), rnd() < 0.03 ? BARE : FE_TREES);
       out.push({ kind, x: p.x, z: p.z, rot, scale: tree(kind, 0.95 + rnd() * 0.4), r: 0 });
-      if (open > 14 && rnd() < 0.5) { const k2 = pick(rnd(), FE_TREES); out.push({ kind: k2, x: x0 + rnd() * CELL, z: z0 + rnd() * CELL, rot: rnd() * 6.28, scale: tree(k2, 0.85 + rnd() * 0.35), r: 0 }); }
-    } else if (k < density + 0.17) out.push({ kind: pick(rnd(), BUSHES), x: p.x, z: p.z, rot, scale: FOREST * (1.4 + rnd() * 0.9), r: 0 });
+      if (open > 6 && rnd() < 0.6) { const k2 = pick(rnd(), FE_TREES); out.push({ kind: k2, x: x0 + rnd() * CELL, z: z0 + rnd() * CELL, rot: rnd() * 6.28, scale: tree(k2, 0.85 + rnd() * 0.35), r: 0 }); }
+    } else if (k < density + 0.17) out.push({ kind: pick(rnd(), FE_BUSHES), x: p.x, z: p.z, rot, scale: FOREST * (1.5 + rnd() * 1.1), r: 0 });
     else if (k < density + 0.23) out.push({ kind: pick(rnd(), FE_ROCKS), x: p.x, z: p.z, rot, scale: FOREST * (0.9 + rnd() * 1.0), r: 0 });
     else if (k < density + 0.26) out.push({ kind: pick(rnd(), ['un_stump', 'un_log']), x: p.x, z: p.z, rot, scale: 2 * (0.9 + rnd() * 0.3), r: 0 });
   }
