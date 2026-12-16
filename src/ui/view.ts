@@ -11,7 +11,7 @@ import { ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import type { ShrineKind } from '../engine/talents';
 import { AWAKEN, ENEMIES, RARE, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS } from '../engine/tuning';
-import { CELL, depthIn, dungeonAt, zone, type Cave, type DungeonKind } from '../engine/world';
+import { CELL, campFire, dungeonAt, zone, type Cave, type DungeonKind } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
 import { QUESTS, con, type Con } from '../engine/talents';
 import { GAME_ICONS, ICON_TURN, TURN_MATRIX } from './gameIcons';
@@ -23,7 +23,7 @@ import { attach, figureOf, flash, loop, makeFigure, makeProp, once, scrub, type 
 import { SwordTrail } from './trail';
 import type { RaceId } from './races';
 import { Folk, type GiverMark } from './folk';
-import { SEE, WorldView, propGroup } from './world';
+import { SEE, SIGHT, WorldView, propGroup } from './world';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const lerpAngle = (a: number, b: number, t: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
@@ -132,22 +132,35 @@ export function enemyFigure(type: EnemyType): Figure {
 export const idleClip = (type: EnemyType) => CLIPS[type].idle;
 
 const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: string; death: string; spawn?: string; walk?: string; runScale: number }> = {
+  grub: { idle: 'Idle', run: 'Crawl', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
+  grubdevourer: { idle: 'Idle', run: 'Crawl', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.8 },
   archer: { idle: 'Idle_Combat', run: 'Running_C', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 1 },
   skelmage: { idle: 'Idle_Combat', run: 'Running_C', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 1 },
+  plaguehound: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
+  felhound: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.55 },
   worg: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.55 },
   worgen: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.95 },
   worgencaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.95 },
+  cryptfiend: { idle: 'Cryptfiend_Idle', run: 'Cryptfiend_Walk', hurt: 'Cryptfiend_Hit', stun: 'Cryptfiend_Idle', death: 'Cryptfiend_Death', runScale: 0.8 },
+  gargoyle: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
+  mossflayer: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.05 },
+  mosscannibal: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.95 },
+  abomination: { idle: 'Idle', run: 'Walking_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
+  abomspewer: { idle: 'Idle', run: 'Walking_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
   banshee: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
+  voidwalker: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.8 },
   apparition: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   hippogryph: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.9 }, // (the dragon kit's clips: a trot, the wings beating)
   harvestgolem: { idle: 'Idle', run: 'Walking_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   harvestwatcher: { idle: 'Idle', run: 'Walking_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   lion: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
+  hyena: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   lioness: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   tiger: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   gryphon: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.7 }, // (wings up in a V standing; beating as it lopes)
   panther: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   bear: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.55 },
+  plaguebear: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.55 },
   wolf: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   rat: { idle: 'Rat_Idle', run: 'Rat_Run', hurt: 'Rat_Jump', stun: 'Rat_Idle', death: 'Rat_Death', runScale: 0.7 },
   wasp: { idle: 'Wasp_Flying', run: 'Wasp_Flying', hurt: 'Wasp_Flying', stun: 'Wasp_Flying', death: 'Wasp_Death', runScale: 1 },
@@ -192,6 +205,8 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   canyonwolf: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   silvermane: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   raider: { idle: 'Idle', run: 'Run', hurt: 'RecieveHit', stun: 'RecieveHit', death: 'Death', runScale: 1.0 },
+  gorilla: { idle: 'Unarmed_Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  silverback: { idle: 'Unarmed_Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   yeti: { idle: 'Idle', run: 'Walking_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   sporeking: { idle: 'Idle', run: 'Walk', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.7 },
   lich: { idle: 'Idle_Combat', run: 'Running_C', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 0.7 },
@@ -215,17 +230,21 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   whelp: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.2 },
   drake: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.8 },
   golemling: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.8 },
+  bogbeast: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.6 },
+  tarbeast: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.6 },
   giant: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.6 },
   rockelemental: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
   waterelemental: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.8 },
   airelemental: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   golem: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
+  infernal: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.75 },
   strider: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.75 },
   armabee: { idle: 'Flying_Idle', run: 'Fast_Flying', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.0 },
   wyrm: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.6 },
   witch: { idle: 'Idle', run: 'Run', hurt: 'RecieveHit', stun: 'RecieveHit', death: 'Death', runScale: 1.0 },
   hag: { idle: 'Idle', run: 'Run', hurt: 'RecieveHit', stun: 'RecieveHit', death: 'Death', runScale: 0.7 },
   boar: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.75 },
+  plagueboar: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.75 },
   bull: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   thunderhoof: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.45 },
   tribal: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.0 },
@@ -240,15 +259,22 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   moonkin: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
   owlbeast: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.8 },
   moonkincaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
+  imp: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.3 },
   satyrcaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   dryad: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.75 },
   dryadthorn: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.75 },
+  dreadlord: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
+  felguard: { idle: '2H_Melee_Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
   succubus: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  pactwarlock: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  pactenforcer: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   satyrrogue: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   furbolg: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   furbolgshaman: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   taurencaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
   earthcaller: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  trogg: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  troggcaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   rockcaller: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.1 },
   murloc: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.2 },
   troll: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
@@ -414,7 +440,7 @@ export class View {
   private hemi: THREE.HemisphereLight;
   private under: DungeonKind | null = null; // in the cave, crypt or swamp (their own light and haze), and which
   private caveBits = new THREE.Group(); // torch flames and their glow, the cave mouths, the lantern
-  private flames: { s: THREE.Sprite; pool: THREE.Mesh; k: number }[] = [];
+  private flames: { s: THREE.Sprite; pool: THREE.Mesh; k: number; sz?: number }[] = [];
   private lantern!: THREE.Mesh;
   private lastStep: { x: number; z: number; walked: number } | null = null; // the shrine buff, round the warrior's feet
   private shots = new Map<number, THREE.Object3D>();
@@ -436,7 +462,7 @@ export class View {
     // slow on phones).
     const mist = 0x9cb8ac;
     this.scene.background = new THREE.Color(mist);
-    this.scene.fog = new THREE.Fog(mist, 48, 100);
+    this.scene.fog = new THREE.Fog(mist, 48 * SIGHT.k, 100 * SIGHT.k);
     this.hemi = new THREE.HemisphereLight(0xe8f0ff, 0x4a5638, 1.45);
     this.scene.add(this.hemi);
     const sun = new THREE.DirectionalLight(0xffe8c4, 2.9);
@@ -702,6 +728,15 @@ export class View {
   prepare(s: State) { return Promise.all([this.world.whenReady(s.player.pos.x, s.player.pos.z), this.folk.loaded]).then(() => {}); }
 
   /** A fresh room: drop the old enemies' models. */
+  /** How far you can see (1: the original view; Settings → View distance): the haze, the scenery built round you and
+   *  the camera's far plane all scale with it. */
+  setSight(k: number) {
+    SIGHT.k = k; this.lightKey = '';
+    this.camera.far = Math.max(140, 118 * k + 30); this.camera.updateProjectionMatrix();
+    const fog = this.scene.fog as THREE.Fog; fog.near = 48 * k; fog.far = 100 * k;
+    this.world.refresh();
+  }
+
   reset(s: State) {
     // Each run has its own map: rebuild the world when the seed changes.
     if (s.worldSeed !== this.worldSeed) {
@@ -802,7 +837,7 @@ export class View {
     const jump = Math.hypot(p1.pos.x - p0.pos.x, p1.pos.z - p0.pos.z) > 8;
     const px = jump ? p1.pos.x : lerp(p0.pos.x, p1.pos.x, alpha), pz = jump ? p1.pos.z : lerp(p0.pos.z, p1.pos.z, alpha);
     if (jump || Math.hypot(this.camPos.x - px, this.camPos.z - pz) > 30) this.camPos.set(px, 0, pz);
-    { const pos = { x: px, z: pz }, z = zone(cur.worldSeed), dg = dungeonAt(z, pos); this.caveMode(dg?.kind ?? null, dg ? (z.kind === 'forest' ? depthIn(dg, pos) : 10) : 0); } // (a biome's zone: its own light throughout)
+    { const pos = { x: px, z: pz }, z = zone(cur.worldSeed), dg = dungeonAt(z, pos); this.caveMode(dg?.kind ?? null, dg ? 10 : 0); } // (a biome's zone: its own light throughout)
     this.drawCave(px, pz, realDt);
     this.player.root.position.set(px, 0, pz);
     this.bubble.visible = (p1.shield ?? 0) > 0; if (this.bubble.visible) { this.bubble.position.set(px, 0.95, pz); (this.bubble.material as THREE.MeshBasicMaterial).opacity = 0.12 + 0.05 * Math.sin(this.time * 3); }
@@ -1142,6 +1177,21 @@ export class View {
     this.scene.add(this.trail.mesh);
   }
 
+  /** Camps that have called out at you (cleared once all of them are back at rest, so a camp that leashes home calls
+   *  again next time). */
+  private called = new Set<number>();
+  /** A camp turning on you: the nearest of it calls out (its family's voice). */
+  private campCalls(s: State) {
+    const busy = new Map<number, Enemy>();
+    for (const e of s.enemies) {
+      if (e.state === 'dead' || e.state === 'lying' || e.state === 'spawn' || e.state === 'idle' || e.state === 'home') continue;
+      const o = busy.get(e.camp), d = (x: Enemy) => Math.hypot(x.pos.x - s.player.pos.x, x.pos.z - s.player.pos.z);
+      if (!o || d(e) < d(o)) busy.set(e.camp, e);
+    }
+    for (const c of this.called) if (!busy.has(c)) this.called.delete(c);
+    for (const [c, e] of busy) if (!this.called.has(c)) { this.called.add(c); sfx.voice(e.type, 'a'); }
+  }
+
   handle(events: GameEvent[], s: State): { hitstop: number; slowmo: boolean } {
     let hitstop = 0, slowmo = false;
     const at = (x: number, z: number, y = 1) => new THREE.Vector3(x, y, z);
@@ -1174,7 +1224,7 @@ export class View {
         case 'petBite': if (this.pet) this.pet.biteT = 0; break;
         case 'petHurt': if (this.pet) this.pet.flashT = 0.08; break;
         case 'petDown': this.fx.text(at(s.pet?.pos.x ?? p.pos.x, s.pet?.pos.z ?? p.pos.z, 1.4), 'Your pet has fallen', ''); break;
-        case 'kill': sfx.kill(); break;
+        case 'kill': { sfx.kill(); const k = s.enemies.find(x => x.id === e.id); if (k) sfx.voice(k.type, 'd'); break; }
         case 'charge': sfx.charge(); this.fx.ring(at(p.pos.x, p.pos.z), 0.9, 0xffffff, 0.25, 0.1, 0.5); break;
         case 'shot': if (e.mine && e.kind !== 'arrow' && e.kind !== 'spell' && e.kind !== 'hammer') break; sfx.cast(missileOf(e.kind, e.ability, this.cls)); break; // (a reflected shot makes no new sound)
         case 'shoot': this.shotAt = 0; break;
@@ -1270,7 +1320,12 @@ export class View {
         case 'noRage': sfx.noRage(); break;
         case 'overpower': sfx.overpower(); break;
         case 'swapStyle': sfx.equip(); break;
-        case 'windup': if (this.enemies.get(e.id)?.type === 'brute') sfx.windup(); break;
+        case 'windup': {
+          const k = s.enemies.find(x => x.id === e.id);
+          if (k?.type === 'brute') sfx.windup();
+          if (k && Math.random() < 0.35) sfx.voice(k.type, 'x'); // (a grunt on some blows, not all)
+          break;
+        }
         case 'hurt': sfx.hurt(); buzz(40); this.playerFlash = 0.15; this.fx.kick(0.35); this.fx.text(at(p.pos.x, p.pos.z), `-${e.damage}`, 'hurt');
           if (p.action.kind === 'none') once(this.player, 'Hit_A', 0.05, 1.5);
           break;
@@ -1296,6 +1351,7 @@ export class View {
         case 'die': sfx.die(); buzz([60, 40, 120]); break;
       }
     }
+    this.campCalls(s);
     return { hitstop, slowmo };
   }
 
@@ -1380,7 +1436,6 @@ export class View {
     cove: [0xa8d4e0, 54, 118, 1.6, 0xf0f8ff, 3.0, 0xfff2d8], // a bright tropical sun, a pale sea haze
     moonwood: [0x2c3058, 44, 98, 1.8, 0xc8c4ff, 1.9, 0xd8e0ff], // night under a big moon: a blue-violet haze, silver moonlight
     canyons: [0xc89068, 54, 118, 1.45, 0xffe8d0, 3.0, 0xffd0a0], // a hot, low sun and a dusty red haze
-    plague: [0x9c9a58, 40, 92, 1.5, 0xe8e4c0, 2.2, 0xf4eca0], // daylight through a sickly yellow-green plague fog
   };
   private lightKey = '';
   private caveMode(under: DungeonKind | null, depth: number) {
@@ -1390,7 +1445,7 @@ export class View {
     const a = View.LIGHT.forest, b = View.LIGHT[under ?? 'forest'], mix = (i: number) => a[i] + (b[i] - a[i]) * t;
     const col = (i: number, out: THREE.Color) => out.setHex(a[i]).lerp(new THREE.Color(b[i]), t);
     const fog = this.scene.fog as THREE.Fog;
-    col(0, fog.color); col(0, this.scene.background as THREE.Color); fog.near = mix(1); fog.far = mix(2);
+    col(0, fog.color); col(0, this.scene.background as THREE.Color); fog.near = mix(1) * SIGHT.k; fog.far = mix(2) * SIGHT.k;
     this.hemi.intensity = mix(3); col(4, this.hemi.color); this.sun.intensity = mix(5); col(6, this.sun.color);
     if (this.lantern) this.lantern.visible = t > 0.4 && (under === 'cave' || under === 'crypt');
   }
@@ -1403,6 +1458,14 @@ export class View {
     this.caveBits = new THREE.Group(); this.flames = [];
     this.scene.add(this.caveBits);
     for (const c of zone(s.worldSeed).dungeons) this.buildDungeonBits(c);
+    // The camps' fires (campFire): a flickering flame over each fire pit and a warm pool of light round it.
+    for (const c of zone(s.worldSeed).camps) {
+      if (!campFire(c)) continue;
+      const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: 0xffa040, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+      f.position.set(c.x, 0.75, c.z);
+      const p = this.pool(4.5, 0xff9a40, 0.4); p.position.set(c.x, 0.05, c.z);
+      this.caveBits.add(f, p); this.flames.push({ s: f, pool: p, k: Math.random() * 10, sz: 1.5 });
+    }
     this.lantern = this.pool(5.5, 0xffc890, 0.18); this.lantern.visible = this.under === 'cave' || this.under === 'crypt'; this.caveBits.add(this.lantern);
   }
 
@@ -1502,8 +1565,9 @@ export class View {
     if (c.kind !== 'haunted') for (const t of c.torches) torch(t.x, t.z);
     else for (const t of c.torches) { const p = this.pool(3.6, 0xa890ff, 0.35); p.position.set(t.x, 0.05, t.z); this.caveBits.add(p); }
     if (c.kind === 'cove') { this.buildSea(c); return; }
-    if (c.lava.size) {
-      const sh = shoreMask(c.lava), g = new THREE.PlaneGeometry(sh.w, sh.h); g.rotateX(-Math.PI / 2);
+    const molten = c.chasm?.size ? new Set([...c.lava].filter(k => !c.chasm!.has(k))) : c.lava; // (a chunked zone's chasms are cut into its floor: world.ts)
+    if (molten.size) {
+      const sh = shoreMask(molten), g = new THREE.PlaneGeometry(sh.w, sh.h); g.rotateX(-Math.PI / 2);
       const crust = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x140a08, roughness: 0.9, alphaMap: sh.mud, transparent: true, depthWrite: false }));
       crust.position.set(sh.x + sh.w / 2, 0.035, sh.z + sh.h / 2);
       const lava = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xff6a1a, alphaMap: sh.water, transparent: true, depthWrite: false }));
@@ -1511,7 +1575,7 @@ export class View {
       this.caveBits.add(crust, lava);
       // (A warm glow over each pool's cells, now and then.)
       let k = 0;
-      for (const cell of [...c.lava].sort()) { if (k++ % 3) continue; const [cx, cz] = cell.split(',').map(Number), p = this.pool(5, 0xff7a30, 0.28); p.position.set((cx + 0.5) * CELL, 0.06, (cz + 0.5) * CELL); this.caveBits.add(p); this.flames.push({ s: new THREE.Sprite(), pool: p, k: Math.random() * 10 }); }
+      for (const cell of [...molten].sort()) { if (k++ % 3) continue; const [cx, cz] = cell.split(',').map(Number), p = this.pool(5, 0xff7a30, 0.28); p.position.set((cx + 0.5) * CELL, 0.06, (cz + 0.5) * CELL); this.caveBits.add(p); this.flames.push({ s: new THREE.Sprite(), pool: p, k: Math.random() * 10 }); }
     }
     const MOUTH: Record<string, { ground: number; props: [string, number][]; lights: boolean }> = {
       peaks: { ground: 0x4a3e3a, props: [['rock_b', 0.9], ['rock_d', 0.8], ['rock_a', 1.1], ['rock_c', 1], ['hw_ribcage', 1.1], ['un_dead_1', 1.8]], lights: true },
@@ -1568,7 +1632,7 @@ export class View {
     if (c.kind === 'swamp') { this.buildSwamp(c); return; }
     if (c.kind === 'desert') { this.buildDesert(c, torch); return; }
     if (c.kind === 'snow') { this.buildSnow(c, torch); return; }
-    if (c.kind === 'peaks' || c.kind === 'haunted' || c.kind === 'plains' || c.kind === 'jungle' || c.kind === 'cove' || c.kind === 'canyons' || c.kind === 'moonwood' || c.kind === 'plague') { this.buildWild(c, torch); return; }
+    if (c.kind === 'peaks' || c.kind === 'haunted' || c.kind === 'plains' || c.kind === 'jungle' || c.kind === 'cove' || c.kind === 'canyons' || c.kind === 'moonwood') { this.buildWild(c, torch); return; }
     for (const t of c.torches) torch(t.x, t.z);
     // The settlement where you land (round the start): a soft glow over its yard and a torch inside each corner of its walls.
     { const d = pool(15, 0xffd8a8, 0.16); d.position.set(c.start.x, 0.05, c.start.z); this.caveBits.add(d); }
@@ -1627,7 +1691,7 @@ export class View {
     for (const f of this.flames) {
       f.k += dt * 9;
       const flick = 0.85 + Math.sin(f.k) * 0.08 + Math.sin(f.k * 2.3) * 0.06;
-      f.s.scale.setScalar(0.9 * flick); (f.pool.material as THREE.MeshBasicMaterial).opacity = 0.5 * flick;
+      f.s.scale.setScalar((f.sz ?? 0.9) * flick); (f.pool.material as THREE.MeshBasicMaterial).opacity = 0.5 * flick;
     }
     if (this.lantern) this.lantern.position.set(px, 0.04, pz);
   }

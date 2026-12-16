@@ -2,7 +2,7 @@
 // happened, for the UI to turn into animation, sound and screen effects. No DOM, no timing, no Math.random.
 import { rand } from './rng';
 import {
-  ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, ATTACKERS, AWAKEN, CAMP, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   FRESH, QUEST, CHAIN, DISCOVER, RARE, TWIN, HAMMER, MOUNT, PET, PET_FAMILIES, type PetFamily, STEALTH, SPRUNG, ownMove,
 } from './tuning';
 import type { Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, Shot, Recent, State, Vec } from './types';
@@ -11,8 +11,8 @@ import { BASE_OF, LOOT, EPIC, isCaster, epicItem, epicsLeft, heldBracket, type I
 import { along, route } from './nav';
 import { GIVER_SPOTS, inTown } from './town';
 import { BIOME_LABEL } from './names';
-import { MARK_NAMES, SITE_NAMES } from './landmarks';
-import { CHUNKS, WORLD, WORLD_SEED, ZONES, ZONE_STRIDE, runSeed, zoneMobs, woodAt, collide, depthIn, dungeonAt, standable, zone, zoneKind, zoneSeed, type ZoneKind } from './world';
+import { MARK_NAMES } from './landmarks';
+import { CHUNKS, WORLD, WORLD_SEED, ZONES, ZONE_STRIDE, runSeed, zoneMobs, woodAt, collide, depthIn, dungeonAt, standable, zone, zoneKind, zoneSeed, type ZoneKind, type CampDef, type Zone } from './world';
 
 /** The zone you're in, and your city (its tavern, where the Hearthstone brings you when the city was the last flight). */
 export const hereKind = (s: State): ZoneKind => zoneKind(s.worldSeed);
@@ -211,7 +211,7 @@ function updateDiscover(s: State, ev: GameEvent[]) {
   if (z.kind === 'town') return;
   if (s.seen?.seed !== s.worldSeed) s.seen = { seed: s.worldSeed, ids: [] };
   const p = s.player.pos, seen = s.seen;
-  const all = [...(z.marks ?? []).map((m, i) => ({ id: `m${i}`, name: MARK_NAMES[m.kind], at: m })), ...z.sites.map((m, i) => ({ id: `s${i}`, name: SITE_NAMES[m.kind], at: m }))];
+  const all = [...(z.marks ?? []).map((m, i) => ({ id: `m${i}`, name: MARK_NAMES[m.kind], at: m }))];
   for (const m of all) {
     if (seen.ids.includes(m.id) || Math.hypot(m.at.x - p.x, m.at.z - p.z) > m.at.r + DISCOVER.reach) continue;
     seen.ids.push(m.id);
@@ -252,10 +252,12 @@ function updateCave(s: State, ev: GameEvent[]) {
   if (here !== 'town' && z.town && inTown(z.town, p, 2.5)) return; // (just out of the gate: a few steps more)
   // (Between two stretches of forest: named once you're a few steps into the new one's chunk.)
   if (here.startsWith('forest:') && s.place?.startsWith('forest:')) { const C = CHUNKS.size, fx = (((p.x + WORLD.hw) % C) + C) % C, fz = (((p.z + WORLD.hh) % C) + C) % C; if (Math.min(fx, C - fx, fz, C - fz) < 3) return; }
+  const forest = here.startsWith('forest:');
+  const wasForest = s.place?.startsWith('forest:');
   s.place = here;
-  const forest = here.startsWith('forest:'), kind = forest ? 'forest' : here as keyof typeof BIOME_LABEL;
+  if (forest && wasForest) return; // (every stretch of forest goes by the zone's one name: nothing new to show)
   const name = forest ? z.woods[woodAt(z, p)].name : here === 'town' ? z.town!.name : z.dungeons.find(g => g.kind === here)!.name;
-  ev.push({ type: 'cave', enter: !forest && here !== 'town', at: { ...s.player.pos }, name, label: here === 'town' && z.kind !== 'town' ? BIOME_LABEL.settlement : BIOME_LABEL[kind] });
+  ev.push({ type: 'cave', enter: !forest && here !== 'town', at: { ...s.player.pos }, name, label: here === 'town' ? (z.kind === 'town' ? BIOME_LABEL.town : BIOME_LABEL[z.kind]) : '' });
 }
 /** Drop an item on the ground near `at`: a green, or (the Chieftain's, sometimes) a blue. */
 function dropItem(s: State, at: Vec, ev: GameEvent[], blueChance = 0, clear = false, starter = false, given?: Item) {
@@ -392,12 +394,15 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[], seed?: number) {
   else if (to === 'town') s.worldSeed = zoneSeed(s.townSeed, 'town');
   else {
     const want = s.givers.filter(g => g.status === 'taken' && g.where === to).map(g => questDef(s, g.quest)).filter(q => q.kind !== 'boss');
-    for (let k = 0; k < 4; k++) {
+    const enough = (seed: number) => { const mobs = zoneMobs(seed); return want.every(q => mobs.filter(e => q.from.includes(e)).length >= q.need / q.chance * QUEST.supply); };
+    let found = false;
+    for (let k = 0; k < 4 && !found; k++) {
       let r: number; [r, s.seed] = rand(s.seed);
       s.worldSeed = zoneSeed(1 + Math.floor(r * (ZONE_STRIDE - 2)), to);
-      const mobs = zoneMobs(s.worldSeed);
-      if (want.every(q => mobs.filter(e => q.from.includes(e)).length >= q.need / q.chance * QUEST.supply)) break;
+      found = enough(s.worldSeed);
     }
+    // (None did: the layout the quests were offered on, which has enough of them: zoneQuests.)
+    if (!found && enough(zoneSeed(s.townSeed, to))) s.worldSeed = zoneSeed(s.townSeed, to);
   }
   if (to !== 'town') remember(s.recent.zones, to, FRESH.zones);
   s.hearthSeed = s.worldSeed; // (the flight master you've come to: the Hearthstone brings you back here)
@@ -1149,7 +1154,7 @@ const PET_SHOT = -1;
 export const petOut = (s: State) => s.cls === 'archer' ? !!s.petFamily && !PET_FAMILIES[s.petFamily]?.demon && s.level >= ABILITIES.pet.level
   : s.cls === 'warlock' ? s.level >= ABILITIES.demon.level : s.cls === 'shaman' && s.level >= ABILITIES.searing.level;
 /** Which pet is out: the Hunter's beast, or the Warlock's demon (his Imp till he summons another). */
-const familyOf = (s: State): PetFamily => s.cls === 'shaman' ? 'searing' : s.cls === 'warlock' && !(s.petFamily && PET_FAMILIES[s.petFamily]?.demon) ? 'imp' : s.petFamily!;
+const familyOf = (s: State): PetFamily => s.cls === 'shaman' ? 'searing' : s.cls === 'warlock' && !(s.petFamily && PET_FAMILIES[s.petFamily]?.demon) ? 'voidwalker' : s.petFamily!;
 /** The pet, if it's out and on its feet. */
 const petUp = (s: State): Pet | null => (s.pet && s.pet.state !== 'down' && petOut(s) ? s.pet : null);
 /** Where it trots when it has nothing to bite: behind her, a little to her right. */
@@ -1289,7 +1294,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
         e.facing = turnTo(e.facing, angleOf(g), 5 * TICK);
       } else if (e.t <= 0) {
         let a: number, r: number, w: number; [a, s.seed] = rand(s.seed); [r, s.seed] = rand(s.seed); [w, s.seed] = rand(s.seed);
-        const rr = WANDER.radius * (WANDER.near + (1 - WANDER.near) * Math.sqrt(r)), to = { x: e.home.x + Math.cos(a * Math.PI * 2) * rr, z: e.home.z + Math.sin(a * Math.PI * 2) * rr };
+        const rr = (campsOf(zone(s.worldSeed)).get(e.camp)?.area !== undefined ? SPREAD.wander : WANDER.radius) * (WANDER.near + (1 - WANDER.near) * Math.sqrt(r)), to = { x: e.home.x + Math.cos(a * Math.PI * 2) * rr, z: e.home.z + Math.sin(a * Math.PI * 2) * rr };
         if (w < 0.25 || !standable(zone(s.worldSeed), to)) e.t = WANDER.wait * w * 2; // (now and then it stays put a while longer; not into a wall)
         else e.wander = to;
       }
@@ -1459,18 +1464,26 @@ function separate(s: State) {
  *  notice when one is cleared, and bring cleared ones back after a while once you're out of sight. */
 /** The dead that lie in the ground (bones, the rotting and the gnawing) till you come close. */
 const RISEN: EnemyType[] = ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul'];
+/** A zone's camps by id (looked up every tick: a zone of lone wanderers has a couple of hundred). */
+const campIndex = new WeakMap<Zone, Map<number, CampDef>>();
+function campsOf(z: Zone) {
+  let m = campIndex.get(z);
+  if (!m) { m = new Map(z.camps.map(c => [c.id, c])); campIndex.set(z, m); }
+  return m;
+}
 function updateCamps(s: State, ev: GameEvent[]) {
-  const z = zone(s.worldSeed), p = s.player;
+  const z = zone(s.worldSeed), p = s.player, defs = campsOf(z), living = new Map<number, Enemy[]>();
+  for (const e of s.enemies) if (e.camp && alive(e)) living.set(e.camp, [...(living.get(e.camp) ?? []), e]);
   for (const c of s.camps) {
-    const def = z.camps.find(d => d.id === c.id)!;
+    const def = defs.get(c.id)!;
     const dist = Math.hypot(p.pos.x - def.x, p.pos.z - def.z);
-    const mine = s.enemies.filter(e => e.camp === c.id && alive(e));
+    const mine = living.get(c.id) ?? [];
     if (c.status === 'dormant' && dist < CAMP.wake && s.phase === 'fight') {
-      const ground = def.cave ? dungeonAt(z, def)?.kind : undefined, lying = ground === 'crypt' || ground === 'haunted' || ground === 'plague'; // the graveyard's dead lie in the ground till you come close (its spirits and the living drift about)
+      const ground = def.cave ? dungeonAt(z, def)?.kind : undefined, lying = ground === 'crypt' || ground === 'haunted'; // the graveyard's dead lie in the ground till you come close (its spirits and the living drift about)
       def.enemies.forEach((type, k) => {
         const a = (k / def.enemies.length) * Math.PI * 2 + 0.4;
         let r: number; [r, s.seed] = rand(s.seed);
-        const ring = isBoss(type) ? 0 : 2.4 + r * 1.2;
+        const ring = isBoss(type) || def.area !== undefined ? 0 : 2.4 + r * 1.2; // (a lone wanderer stands on its own spot)
         const home = { x: def.x + Math.sin(a) * ring, z: def.z + Math.cos(a) * ring };
         const d = ENEMIES[type], level = campLevel(baseOf(s), def.tier, !!d.poise), hp = Math.round(d.hp * mobScale(level).hp);
         s.enemies.push({ id: s.nextId++, type, level, camp: c.id, home: { ...home }, pos: { ...home }, knock: { x: 0, z: 0 }, facing: r * 6.28,
@@ -1480,7 +1493,7 @@ function updateCamps(s: State, ev: GameEvent[]) {
       // Now and then one of them is a rare elite (RARE): never at a boss's lair, nor a beast that leaves you be.
       let rr: number; [rr, s.seed] = rand(s.seed);
       const can = s.enemies.filter(e => e.camp === c.id && !isBoss(e.type) && !PASSIVE.includes(e.type));
-      if (!def.boss && can.length && rr < RARE.chance) {
+      if (!def.boss && can.length && rr < RARE.chance * (def.area !== undefined ? SPREAD.rare : 1)) {
         let a: number, n: number; [a, s.seed] = rand(s.seed); [n, s.seed] = rand(s.seed);
         const e = can[Math.floor(a * can.length)];
         e.rare = RARE.names[Math.floor(n * RARE.names.length)]; e.level += RARE.levels;
@@ -1491,10 +1504,13 @@ function updateCamps(s: State, ev: GameEvent[]) {
       ev.push({ type: 'campWoke', id: c.id });
     } else if (c.status === 'awake') {
       if (!mine.length) {
-        c.status = 'cleared'; c.timer = CAMP.respawn; ev.push({ type: 'campCleared', id: c.id, boss: !!def.boss });
+        c.status = 'cleared'; c.timer = CAMP.respawn;
+        // (A lone wanderer's area cheers once all of it is down.)
+        const area = def.area, whole = area === undefined || s.camps.every(o => o.status === 'cleared' || defs.get(o.id)!.area !== area);
+        if (whole) ev.push({ type: 'campCleared', id: c.id, boss: !!def.boss });
         // Sometimes a green.
         let r: number; [r, s.seed] = rand(s.seed);
-        if (r < LOOT.campChance(s.level)) dropItem(s, def, ev);
+        if (r < LOOT.campChance(s.level) * (area !== undefined ? SPREAD.loot : 1)) dropItem(s, def, ev);
       }
       else if (dist > CAMP.sleep && mine.every(e => e.state === 'idle' || e.state === 'spawn' || e.state === 'home' || e.state === 'lying')) {
         s.enemies = s.enemies.filter(e => e.camp !== c.id);
@@ -1510,7 +1526,14 @@ function updateCamps(s: State, ev: GameEvent[]) {
 /** A camp's enemies all join in once one of them notices you or gets hit; the wild things that leave you be (PASSIVE)
  *  only once one of the camp is hit (`provoked`). */
 function aggroCamp(s: State, camp: number, provoked = true) {
-  for (const e of s.enemies) if (e.camp === camp && (e.state === 'idle' || e.state === 'home') && (provoked || !PASSIVE.includes(e.type))) e.state = 'chase';
+  const def = camp ? campsOf(zone(s.worldSeed)).get(camp) : undefined, area = def?.area;
+  const pulled = s.enemies.filter(e => e.camp === camp && (e.state === 'idle' || e.state === 'home') && (provoked || !PASSIVE.includes(e.type)));
+  for (const e of pulled) e.state = 'chase';
+  // A lone wanderer brings any of its area's that wandered close (WoW's social pull), and they theirs.
+  if (area === undefined || !pulled.length) return;
+  const defs = campsOf(zone(s.worldSeed));
+  for (const o of s.enemies) if (o.camp !== camp && o.state === 'idle' && !PASSIVE.includes(o.type) && defs.get(o.camp)?.area === area
+    && pulled.some(e => Math.hypot(o.pos.x - e.pos.x, o.pos.z - e.pos.z) < SPREAD.link)) aggroCamp(s, o.camp, provoked);
 }
 
 export type { EnemyType };

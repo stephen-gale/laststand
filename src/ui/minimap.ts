@@ -15,6 +15,7 @@ const PX = 2; // map pixels a metre
 const SPAN = 126; // metres from the middle to the window's edge (zoomed out: most of the world at a glance)
 const FOREST = '#24361f', PATH = '#9a8556', TOWN = '#b3a78c', WALL = '#4a4236', RIDGE = '#14130e';
 const AREA: Record<string, { open: string; shut: string }> = {
+  forest: { open: '#5e7a3c', shut: '#24361f' },
   cave: { open: '#77746c', shut: '#26241f' },
   crypt: { open: '#6a7a64', shut: '#1c2420' },
   swamp: { open: '#66753d', shut: '#1e2916' },
@@ -26,7 +27,6 @@ const AREA: Record<string, { open: string; shut: string }> = {
   jungle: { open: '#4e6e38', shut: '#14240f' },
   cove: { open: '#e0cc94', shut: '#6a7a40' },
   moonwood: { open: '#4e6a66', shut: '#1c2438' },
-  plague: { open: '#6a6448', shut: '#24221a' },
   canyons: { open: '#c08a58', shut: '#6e321c' },
 };
 
@@ -57,7 +57,7 @@ export class MiniMap {
     const step = 2;
     g.fillStyle = PATH;
     for (let i = 0; i < CHUNKS.w; i++) for (let j = 0; j < CHUNKS.h; j++) {
-      if (z.chunks[i][j] !== 'forest' || z.bounds) continue; // (the city: just its walls in the forest)
+      if (z.chunks[i][j] !== 'forest' || z.bounds || z.dungeons.length) continue; // (the city: just its walls in the forest)
       const x0 = -WORLD.hw + i * CHUNKS.size, z0 = -WORLD.hh + j * CHUNKS.size;
       for (let x = x0; x < x0 + CHUNKS.size; x += step) for (let zz = z0; zz < z0 + CHUNKS.size; zz += step) {
         if (openness(z, { x: x + step / 2, z: zz + step / 2 }) <= 0) { const [px, py] = at(x, zz); g.fillRect(px, py, step * PX + 0.5, step * PX + 0.5); }

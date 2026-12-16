@@ -8,6 +8,8 @@ repo, so progress survives a cleared browser and moves between devices, a run in
 | The character: its name and class (Warrior, Hunter or Mage, ids `knight`, `archer`, `mage`) and race (`race`, none for Human; a new one is stored as just `{ cls, name, race }` till first loaded), level, XP, talents, gear worn, bag, difficulty, rage ability, the upgrade dot, their town's seed (`townSeed`), the Hunter's tamed beast (`pet`), the zones flown to and quests taken lately (`recent`), transmog's looks collected (`looks`) and looks picked (`mog`) | `warrior-character` | `src/ui/profile.ts` |
 | The camera: behind him or top-down (Settings → Camera) | `warrior-camera` | `src/main.ts` |
 | Camera zoom, 70–160%, more is closer (Settings → Zoom) | `warrior-zoom` | `src/main.ts` |
+| View distance: 1, 1.5 or 2 (Normal, Far, Farthest; Settings → View distance; Far by default) | `warrior-sight` | `src/main.ts` |
+| The frame-rate counter, shown or hidden (Settings → Frame rate; hidden by default) | `warrior-fps` | `src/main.ts` |
 | Mini map: turns, or north up (Settings → Mini map) | `warrior-mapnorth` | `src/main.ts` |
 | The waypoint arrow, on or off (Settings → Waypoint arrow; off by default) | `warrior-guide` | `src/main.ts` |
 | Lifetime stats (the character's), which feed its achievements, and the achievements it has earned (`earned`: id → when) | `warrior-stats` | `src/ui/stats.ts` |
@@ -53,8 +55,9 @@ repo, so progress survives a cleared browser and moves between devices, a run in
 ## Characters
 
 The character being played lives in `warrior-character`, `warrior-stats` and `warrior-run`; the others wait in
-`warrior-roster`. Home → **Change character** lists them all (level, average item level of what's worn, time played), the one
-in play edged in gold. **New character** puts the current one away and starts a level-1; tapping a row swaps to that
-character; each row's **cog** offers **Change name** and **Delete character**, which asks again first (the last character can't be deleted). Deleting the character
+`warrior-roster`. Home is the character select: a card for each (class, name, level), the one picked edged in gold (kept
+for the session in `questfall-pick`; Enter world as another sets `questfall-enter`, swaps them in, reloads and goes
+straight in). The run's save also holds `where` (the place it was left in) and the profile `city` (their city's name),
+for the line under the name. **+ New** puts the current one away and starts a level-1; the **cog** by the name offers **Change name** and **Delete character**, which asks again first (the last character can't be deleted). Deleting the character
 in play brings in the oldest other, or a new level-1 if it was the only one. Each swap reloads the game. The roster is
 part of the GitHub save bundle.

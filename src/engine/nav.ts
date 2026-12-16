@@ -84,7 +84,7 @@ function cellWalk(dg: Cave, from: Vec) {
 /** Where a point joins the graph: forest points in its chunk (walked straight to), or its area's passage ends (walked
  *  over the cells). Each with its cost and the way there. */
 function anchors(z: Zone, g: Graph, p: Vec): { n: number; d: number; way: Vec[] }[] {
-  const dg = dungeonAt(z, p);
+  const dg = areaAt(z, p);
   if (dg) {
     const walk = cellWalk(dg, p);
     return (g.ends.get(dg) ?? []).flatMap(n => { const w = walk(g.pts[n]); return w ? [{ n, d: w.d, way: w.way.slice(1) }] : []; });
@@ -96,10 +96,13 @@ function anchors(z: Zone, g: Graph, p: Vec): { n: number; d: number; way: Vec[] 
 }
 const MOUTH_REACH = 10;
 
+/** The area a point is in, for finding the way. */
+const areaAt = (z: Zone, p: Vec) => dungeonAt(z, p);
+
 /** The way from one point to the nearest of some targets: the target reached and the points to walk through (ending at
  *  it), or null if none can be reached. */
 export function route(z: Zone, from: Vec, targets: Vec[]): { target: Vec; way: Vec[]; d: number } | null {
-  const g = graph(z), here = dungeonAt(z, from), walk = here ? cellWalk(here, from) : null;
+  const g = graph(z), here = areaAt(z, from), walk = here ? cellWalk(here, from) : null;
   const sameChunk = (a: Vec, b: Vec) => chunkKey(a)[0] === chunkKey(b)[0];
   // Dijkstra from where you are.
   const best = new Map<number, number>(), prev = new Map<number, number>(), firstWay = new Map<number, Vec[]>();
@@ -118,7 +121,7 @@ export function route(z: Zone, from: Vec, targets: Vec[]): { target: Vec; way: V
   };
   let out: { target: Vec; way: Vec[]; d: number } | null = null;
   for (const t of targets) {
-    const there = dungeonAt(z, t);
+    const there = areaAt(z, t);
     // Straight there (same chunk of forest, or the same area over its cells)...
     if (!here && !there && sameChunk(from, t)) { const d = dist(from, t); if (!out || d < out.d) out = { target: t, way: [t], d }; continue; }
     if (here && there === here) { const w = walk!(t); if (w && (!out || w.d < out.d)) out = { target: t, way: w.way.slice(1), d: w.d }; continue; }
