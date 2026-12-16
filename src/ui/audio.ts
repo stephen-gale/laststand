@@ -327,6 +327,10 @@ export const sfx = {
   die() {
     if (has('u_die')) { play('u_die', 0.8, { vary: 0, wet: 0.3 }); play('plateHeavy', 0.8, { rate: 0.8, delay: 0.35 }); return; }
     play('body', 1.3, { rate: 0.7, wet: 0.3 }); play('plateHeavy', 0.9, { rate: 0.8, delay: 0.25 }); },
+  /** Release Spirit: a soft airy fall of high, hollow notes (synthesised). */
+  release() { burst('bandpass', 1800, 600, 1.4, 0.12); [1175, 988, 784, 587].forEach((f, k) => tone('sine', f, f * 0.98, 0.9, 0.07, k * 0.16)); },
+  /** Resurrect: a warm rising chord, back among the living. */
+  revive() { burst('lowpass', 500, 1600, 0.8, 0.15); [392, 494, 587, 784].forEach((f, k) => tone('triangle', f, f, 0.7, 0.12, k * 0.07)); },
 };
 
 /** Music: a track for each kind of ground, looped, cross-fading when you walk into another (and ducked while

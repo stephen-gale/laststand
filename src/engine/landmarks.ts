@@ -20,13 +20,13 @@ export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: nu
 /** Each zone's landmarks, in the order they're placed (each once). Every wild zone has at least three (Steve's rule, for
  *  new zones too: landmarks.test.ts). */
 export const ZONE_MARKS: Partial<Record<DungeonKind, MarkKind[]>> = {
-  forest: ['mill', 'tower', 'farm', 'stones'],
+  forest: ['mill', 'tower', 'farm', 'stones', 'minehead', 'koboldcamp', 'spidernest'], // (the mine, kobold camp and widows' nest from the cave, 2026-12-16)
   peaks: ['dragon', 'forge', 'emberaltar', 'dwarfgate', 'eggclutch'], cove: ['wreck', 'nagashrine', 'lookout', 'jetty', 'treasure'], haunted: ['chapel', 'witchhut', 'graveyard', 'wraithstones', 'barn'], plague: ['plaguecamp', 'bonepit', 'ritual'], // (the graveyard's, with its dead, since the crypt was folded in: Steve, 2026-12-14)
   hinterlands: ['aerie', 'highkeep', 'stonecircle', 'trollterrace', 'trollcamp'], // (the Hinterlands': the plains' highland three moved here, 2026-12-16)
   moonwood: ['moonwell', 'furbolgden', 'webnest', 'sentineltower', 'felcircle'], plains: ['farmstead', 'centaurcamp', 'beastbones', 'waterhole', 'barrow', 'caravan'], cave: ['minehead', 'shrooms', 'spidernest', 'crystals', 'koboldcamp'],
   crypt: ['mausoleum', 'bonepit', 'ritual'], swamp: ['sunken', 'wasphive', 'stilthut', 'mangrove', 'oozepit'], snow: ['gnomewreck', 'longhouse', 'yeticave', 'gnomedrill', 'icespire'],
   jungle: ['ziggurat', 'junglehut', 'idolhead'], crater: ['fireplume', 'tarpit', 'dinonest', 'pylon'], // (the tar pits and the great nest went with the dinosaurs to the crater, 2026-12-16)
-  desert: ['statue', 'banditcamp', 'trollaltar', 'ruins', 'oasis', 'hive', 'twilightcamp'], canyons: ['roost', 'greattotem', 'brambleden', 'wolfden', 'raptornest', 'kodograve'],
+  desert: ['statue', 'banditcamp', 'trollaltar', 'ruins', 'oasis', 'hive', 'twilightcamp'], canyons: ['roost', 'greattotem', 'brambleden', 'wolfden', 'raptornest', 'kodograve', 'crystals'],
 };
 /** Each landmark's name, as it comes up when you find it (discovery XP, DISCOVER in tuning.ts). */
 export const MARK_NAMES: Record<MarkKind, string> = {
@@ -104,7 +104,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   sentineltower: { r: 7, back: 5.5, mobs: ['nightelf', 'nightelfdruid'] },
   caravan: { r: 8, back: 6, mobs: ['centaur', 'centaurcaster', 'centaurbrute'] },
   barrow: { r: 9.5, back: 7, mobs: ['centaurcaster', 'centaur', 'centaurbrute'] },
-  crystals: { r: 7, back: 5.5, mobs: ['rockcaller', 'kobold'] },
+  crystals: { r: 7, back: 5.5, mobs: ['troggcaster', 'trogg', 'rockelemental'] }, // (the red canyons' since the cave went: the troggs' crystal field)
   koboldcamp: { r: 7, back: 5.5, mobs: ['kobold'] },
   mangrove: { r: 7, back: 5.5, mobs: ['crocolisk', 'serpent', 'snake', 'frog'], wet: true },
   oozepit: { r: 7, back: 5.5, mobs: ['crocolisk', 'ooze', 'tarooze'], wet: true },
