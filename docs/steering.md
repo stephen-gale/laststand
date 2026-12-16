@@ -1192,3 +1192,15 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
   gash, chains, kit in the hand slots, a third arm rigid on the chest. Painted: Voronoi hides with stitched seams.
   Both forms are baked together; each form's own parts are moved aside during the bake so their AO doesn't mix.
 - Sources, census and brief: models branch `mobs/abomination/`. Extra on the mob list: the boss (Patchwerk-like).
+
+## Mossrot trolls (2026-12-16)
+- Steve's "moss flayers": Classic's Mossflayer trolls (Zul'Mashar, Eastern Plaguelands). Types `mossflayer` (Mossrot
+  Shambler, one of their risen dead, claws: the ghoul's Dualwield slice, 2.4 m) and `mosscannibal` (Mossrot Cannibal,
+  the troll witch doctor's model with the `troll-moss` atlas, 'hex' shots, 2.6 m). A camp a tier in the haunted woods
+  until the Plaguelands zone ships (then move them there). Own quests: Grave-Moss Charms (collect), Lay Them Down (slay).
+- `scripts/blender/mossflayer.py` opens troll.py's troll.blend: every role kit set aside, hunched further (spine 10,
+  chest 8, head -18), atlas repainted (wraps on the sleeve swatch run diagonally so they ring both the arms, whose UVs
+  run along u, and the shins, along v), beard locks hung from the measured jaw, a mossy hide on the right shoulder,
+  rags at the belt, the eye faces on a `mossflayer_glow` material. The Cannibal's palette is the `moss` entry in
+  troll.py's TRIBES. Rebuild troll.blend first, then mossflayer.py.
+- Sources, census and brief: models branch `mobs/mossflayer/`. Extras on the mob list: shadowhunter, warlord.

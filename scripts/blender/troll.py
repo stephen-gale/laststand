@@ -18,8 +18,9 @@
 #
 # Palettes (material only, the same meshes): the atlas is painted three times, for the jungle trolls (sky-blue skin,
 # red mohawk, crimson cloth), the forest trolls (moss green, rust-orange mohawk, ochre and dark leather) and the sand
-# trolls (pale dun skin, blue-black mohawk, purple and black); troll_texture.png is the jungle's, and
-# troll-forest_texture.png and troll-sand_texture.png are swapped in by the game (TINTS in src/ui/models.ts).
+# trolls (pale dun skin, blue-black mohawk, purple and black), and the Mossrot trolls (yellow-green, crimson mohawk,
+# rust-orange cloth); troll_texture.png is the jungle's, and troll-forest_texture.png, troll-sand_texture.png and
+# troll-moss_texture.png are swapped in by the game (TINTS in src/ui/models.ts).
 #
 #   pip install bpy   (Python 3.11; Blender 5.0 as a module, renders with Cycles on the CPU)
 #   python scripts/blender/troll.py <KayKit Adventurers dir> <out dir>
@@ -118,6 +119,12 @@ TRIBES = {
     'sand': dict(skin=(rgb(120, 98, 70), rgb(200, 172, 128), rgb(240, 220, 178)), paint=rgb(40, 48, 110), paint2=rgb(200, 70, 40),
                  hair=(rgb(14, 18, 50), rgb(60, 90, 190)), cloth=(rgb(44, 22, 60), rgb(118, 68, 150)), trim=rgb(220, 176, 70),
                  leather=(rgb(30, 24, 22), rgb(84, 62, 46)), feather=(rgb(40, 30, 80), rgb(220, 200, 120))),
+    # The Mossrot tribe's living (Classic's Mossflayer Cannibals and Shadowhunters): a brighter yellow-green than the
+    # forest trolls, crimson crests, rust-orange cloth, bone-white paint; drawn in the haunted woods beside their dead
+    # (the Mossrot Shambler, scripts/blender/mossflayer.py).
+    'moss': dict(skin=(rgb(66, 96, 24), rgb(150, 186, 64), rgb(212, 232, 140)), paint=rgb(240, 236, 220), paint2=rgb(120, 20, 20),
+                 hair=(rgb(100, 8, 8), rgb(226, 40, 30)), cloth=(rgb(96, 40, 14), rgb(196, 104, 44)), trim=rgb(236, 220, 180),
+                 leather=(rgb(36, 26, 20), rgb(96, 66, 44)), feather=(rgb(110, 20, 14), rgb(240, 150, 60))),
 }
 
 def paint_atlas(T, seed):
