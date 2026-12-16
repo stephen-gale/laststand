@@ -1036,6 +1036,48 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   masked; summoner; liches). Brief: `mobs/necromancer/reference-brief.md` on the models branch. Extras on mobs.csv:
   acolyte (hooded, masked), dark summoner (spiked pauldrons, skull staff, summons).
 
+## Felhounds (2026-12-15)
+- `scripts/blender/felhound.py <Wolf.gltf> <out>`: the worg's method (worg.py) on Quaternius's wolf rig, all 12 clips kept:
+  a metaball body (deep and heavy, so the long wolf legs read short), a separate plates mesh down the spine (bone heat
+  like the body), jaw and mouth rigid on Head; built parts (Part: spike, path for the tentacles, ball): horns sweeping
+  forward, teeth rows, two tentacles (Bezier path, rigid on Torso3/Neck1, so they ride the body; no sway bones yet) with
+  a five-point star, quills, tail spines, ankle tufts, claws. Painted from baked masks + a baked rest-position image
+  (the plates' bands) + a Voronoi edge bake (the hide's cracks). ~11.9k tris, one 512 atlas, one material.
+- Type `felhound` (Spellmaw Felhound), HEIGHT 2.8 (to the tentacle stars; its back about a worg's), Moonwood tiers and
+  the fel circle (landmarks.ts) until Felwood is built; quests feltendrils, chiefFelhounds; achievements family
+  'demons' (imp and infernal join it). Variants a (violet, fel green) and b (blue-teal, a manahound) unwired.
+- Brief, census (27 wiki images: one melee hound, Classic and Legion models) and renders: `mobs/felhound/` on the models
+  branch.
+
+## Sniggerjaw Hyenas (2026-12-15)
+
+`scripts/blender/hyena.py <Wolf.gltf> <out>` builds type 'hyena' (Sniggerjaw Hyena) on Quaternius's wolf rig with
+bigcat.py's metaball road: the wolf's 12 clips kept, the head carried low and the short tail hung down baked into the
+rest; a sloping body (high shoulder hump, small low rump), long thin legs, a big blunt head with the jaws open in a
+snarl (upper and lower teeth as spikes), big rounded ears, a crest of dark 4-sided bristles cast down the neck to
+mid-back. Painted from baked rest positions: tawny coat, jittered-grid dark spots, dark barred stockings, black muzzle
+and ears. ~7.7k tris, one 512 atlas. Palettes `hyena`, `hyena-variant-a` (purple) and `-b` (grey-white) are written as
+textures; only `hyena` is wired. Wild plains packs (PLAINS_TIERS); quests Bristly Manes + The Laughing Pack; beasts
+achievements. Census (48 wiki images, models branch mobs/hyena/reference-brief.md): one Classic model in many coats,
+plus the newer chunky retail model (not used). When the plains split, the hyenas go to the Barrens-like zone.
+
+## The Ebonpact (our Shadow Council, 2026-12-15)
+
+- Types `pactwarlock` (Ebonpact Warlock, 'shadow' shots) and `pactenforcer` (Ebonpact Enforcer, mace chop), both from
+  `scripts/blender/pact.py <dir holding human.blend> <out> warlock|enforcer`, layered on the Redmask Cutthroat's
+  human.blend (human.py), so body, face and head carry over. Warlock: the mask and sword set aside, a long violet robe
+  with a pointed ragged hem and a green rune band, a black tabard with a green eye sigil, a fan of black spikes behind
+  the neck, iron pauldrons with bone horns, a black goatee, staff with two horns round a fel-green orb, fel fire in the
+  left hand. Enforcer: the mask dyed violet, charcoal leathers, iron pauldrons with spikes, a violet eye tabard front
+  and back, a flanged spiked mace. Eyes on `pact_<form>_glow` (fel green, strength 0.8). ~5.4k / 6.4k tris.
+- Census (40 wiki images: Shadowsworn, Jaedenar, Dark Strand, Burning and Searing Blade, Shadow Council Warlock and
+  Enforcer, the demon lords): robed casters lead (about 22), armoured enforcers and thugs next (about 11): those two
+  are the core. Extras on mobs.csv: summoner (with a voidwalker or felhunter), assassin, shadow lord (Fel'dan,
+  Banehollow). Brief at models branch mobs/pact/reference-brief.md.
+- Parked in Moonwood (cult camps in every tier; the Fel Circle landmark may stand behind one) until the planned Felwood
+  zone ships: move them there then, beside the demons. Quests Sigils of the Pact + Break the Ebonpact; achievements
+  family 'ebonpact' (Pactbreaker).
+
 ## Plagued beasts (2026-12-15)
 
 - **Blightfur Grizzly** (`plaguebear`) and **Blightback Swine** (`plagueboar`): the grizzly and the Ridgeback Boar in

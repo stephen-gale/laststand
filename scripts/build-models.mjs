@@ -191,6 +191,8 @@ const MODELS = {
   // The bear: a new smooth body grown on Quaternius's wolf rig, all its clips kept (scripts/blender/bear.py).
   // The haunted woods' worgs (a new smooth body on the wolf's rig, scripts/blender/worg.py) and worgen (a new smooth body
   // on KayKit's Barbarian rig, both roles from scripts/blender/worgen.py).
+  // Moonwood's felhound (a new smooth body on the wolf's rig, scripts/blender/felhound.py): parked by the satyrs' fel circle.
+  felhound: { src: mob('felhound'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   worg: { src: mob('worg'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   worgen: { src: mob('worgen'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   worgencaster: { src: `${process.env.MOBS ?? 'mobs'}/worgen/worgencaster.glb`, clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
@@ -210,6 +212,8 @@ const MODELS = {
   lion: { src: mob('lion'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   // The Sunhide Huntress: the lions' body without the mane (lion.py writes both; the lions' own head, domed with upright ears).
   lioness: { src: `${process.env.MOBS ?? 'mobs'}/lion/lioness.glb`, clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
+  // The wild plains' Sniggerjaw Hyena (scripts/blender/hyena.py): the big cats' road on the wolf's rig, lanky, spotted, crested.
+  hyena: { src: mob('hyena'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   tiger: { src: mob('bigcat'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['panther'] },
   // (The haunted woods' Blightfur Grizzly: the bear's plagued atlas, bear-plagued, swapped in (TINTS); its sores and gashes by plaguekit.py.)
   bear: { src: mob('bear'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['bear-plagued'] },
@@ -377,6 +381,8 @@ const MODELS = {
   moonkin: { src: `${process.env.MOBS ?? 'mobs'}/moonkin/moonkin.glb`, clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'], tints: ['moonkin-owlbeast'] }, // (and the Highland Owlbeast's red-and-black atlas)
   moonkincaster: { src: `${process.env.MOBS ?? 'mobs'}/moonkin/moonkincaster.glb`, clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   satyrcaster: { src: mob('satyrcaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  pactwarlock: { src: mob('pact_warlock'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  pactenforcer: { src: mob('pact_enforcer'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   satyrrogue: { src: mob('satyrrogue'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Stab', 'Hit_A', 'Death_A'] },
   furbolg: { src: mob('furbolg'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   furbolgshaman: { src: mob('furbolgshaman'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
