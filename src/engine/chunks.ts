@@ -185,7 +185,7 @@ export function layChunks(r: () => number, deck: ChunkDef[], box: { cx0: number;
     for (let t = 0; t <= n; t++) { const x = Math.round(lx + (bx - lx) * t / n), z = Math.round(lz + (bz - lz) * t / n); for (const [dx, dz] of [[0, 0], [1, 0], [0, 1]]) { const k = `${x + dx},${z + dz}`; if (!chasm.has(k)) { open.add(k); lava.delete(k); if (!seen.has(k)) { seen.add(k); todo.push(k); } } } }
     flood();
   }
-  for (const k of [...open]) if (!seen.has(k)) open.delete(k);
+  for (const k of [...open]) if (!seen.has(k)) { open.delete(k); water.delete(k); } // (shallows cut off go with them)
   const reached = (p: Vec) => open.has(cellOf(p));
   // Each landmark faces its nearest camp in its own chunk.
   const anchors = marks.filter(reached).map(mk => {

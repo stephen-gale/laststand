@@ -30,6 +30,8 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'vermin', name: 'Pest Control', plural: 'vermin', types: ['rat', 'wasp', 'frog', 'armabee'] },
   { id: 'goblinoids', name: 'Goblin Bane', plural: 'goblins and kobolds', types: ['goblin', 'shredder', 'hobgoblin', 'goblincaster', 'guard', 'kobold', 'rockcaller'] },
   { id: 'outlaws', name: 'Peacekeeper', plural: 'bandits, raiders, tribesmen and centaurs', types: ['bandit', 'woodbandit', 'banditmage', 'raider', 'tribal', 'corsair', 'witch', 'orc', 'orccaster', 'centaur', 'centaurcaster', 'centaurbrute'] },
+  { id: 'crusade', name: 'Oath Breaker', plural: 'crusaders', types: ['crusader', 'inquisitor'] },
+  { id: 'pirates', name: 'Scourge of the Seas', plural: 'pirates', types: ['buccaneer', 'magus'] },
   { id: 'tauren', name: 'Horn Breaker', plural: 'tauren', types: ['tauren', 'taurencaster'] },
   { id: 'quillbacks', name: 'Boar Breaker', plural: 'quillbacks', types: ['quilboar', 'earthcaller'] },
   { id: 'undead', name: 'Gravewarden', plural: 'undead', types: ['zombie', 'ghoul', 'cryptfiend', 'abomination', 'abomspewer', 'gargoyle', 'banshee', 'apparition', 'minion', 'brute', 'archer', 'skelmage', 'ghost', 'wraith', 'drowned', 'gunner'] },
@@ -54,7 +56,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'troggs', name: 'Trogg Smasher', plural: 'troggs', types: ['trogg', 'troggcaster'] },
   { id: 'gnolls', name: 'Pack Breaker', plural: 'gnolls', types: ['gnoll', 'gnollmystic', 'gnollbrute'] },
   { id: 'dwarves', name: 'Forge Breaker', plural: 'Embervein dwarves', types: ['ironguard', 'firebinder'] },
-  { id: 'trolls', name: 'Troll Hunter', plural: 'trolls', types: ['troll', 'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'sandtroll', 'sandtrollhexer', 'mossflayer', 'mosscannibal'] },
+  { id: 'trolls', name: 'Troll Hunter', plural: 'trolls', types: ['troll', 'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'sandtroll', 'sandtrollhexer', 'icetroll', 'icetrollhexer', 'mossflayer', 'mosscannibal'] },
   { id: 'golems', name: 'Scrap Dealer', plural: 'harvest golems', types: ['harvestgolem', 'harvestwatcher'] },
   { id: 'dinosaurs', name: 'Extinction Event', plural: 'dinosaurs', types: ['velociraptor', 'trex', 'pterrordax', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'] },
 ];

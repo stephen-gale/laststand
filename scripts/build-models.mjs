@@ -267,6 +267,10 @@ const MODELS = {
   // Dune Bandits are the cutthroat in sand colours, human-sand).
   woodbandit: { src: mob('human'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'], tints: ['human-sand'] },
   banditmage: { src: mob('human_caster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  crusader: { src: mob('crusader'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] }, // (scripts/blender/crusade.py)
+  inquisitor: { src: mob('inquisitor'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  buccaneer: { src: mob('buccaneer'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] }, // (scripts/blender/pirate.py)
+  magus: { src: mob('magus'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   ogre: { src: raw('big__Orc.gltf'), clips: ['Idle', 'Walk', 'Weapon', 'HitReact', 'Death'] },
   thornhulk: { src: raw('big__Cactoro.gltf'), clips: ['Idle', 'Walk', 'Punch', 'HitReact', 'Death'] },
   prickling: { src: raw('blob__Cactoro.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
@@ -485,7 +489,7 @@ const MODELS = {
   // which writes all three roles from one body): the headhunter with a spear, the axe thrower, the witch doctor with a
   // mask and a staff whose charm glows. One atlas for all three; the forest and sand tribes' atlases are written beside
   // the models as webp and swapped in by the game (TINTS in src/ui/models.ts).
-  troll: { src: mob('troll'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Stab', 'Hit_A', 'Death_A'], tints: ['troll-forest', 'troll-sand', 'troll-moss'] },
+  troll: { src: mob('troll'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Stab', 'Hit_A', 'Death_A'], tints: ['troll-forest', 'troll-sand', 'troll-moss', 'troll-ice'] },
   trollaxe: { src: `${process.env.MOBS ?? 'mobs'}/troll/trollaxe.glb`, clips: ['Idle', 'Running_A', 'Throw', 'Hit_A', 'Death_A'] },
   // The ogres (scripts/blender/ogre.py, both from one build): the Bruiser and the two-headed Twinmage.
   ogre: { src: mob('ogre'), clips: ['Idle', 'Walking_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },

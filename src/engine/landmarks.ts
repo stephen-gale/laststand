@@ -20,6 +20,7 @@ export type MarkKind = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine
   | 'moontree' | 'scarabgate' | 'hourglass' | 'watchpost' | 'hotsprings' | 'burntinn' | 'dragoncave' | 'mountaingate' | 'snowruins' | 'frozenlake'
   | 'slagpit' | 'blackcrag' | 'ashpillar' | 'searuins' | 'lighthouse' | 'sharkarch' | 'shadowhold' | 'violetdome' | 'loggingcamp' | 'digsite'
   | 'greatlift' | 'derrick' | 'racetrack' // (the WoW zone census's, 2026-12-16)
+  | 'icetrolls' | 'crusade' | 'piratelanding' // (the census's, built with their people, 2026-12-16)
   | 'mill' | 'tower' | 'farm' | 'stones'; // (Gloomwood's)
 export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: number }
 
@@ -27,11 +28,11 @@ export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: nu
  *  new zones too: landmarks.test.ts). */
 export const ZONE_MARKS: Partial<Record<DungeonKind, MarkKind[]>> = {
   forest: ['tower', 'farm', 'stones', 'spidernest', 'greatruin', 'ogrecamp', 'colossi', 'dreamgate'], // (its lumber mill went to the starting zone with the Redmask outlaws, 2026-12-15; the widows' nest from the cave, 2026-12-16, its mine and kobold camp on to the starting zone)
-  peaks: ['dragon', 'forge', 'emberaltar', 'dwarfgate', 'eggclutch', 'slagpit', 'blackcrag', 'ashpillar'], cove: ['wreck', 'nagashrine', 'lookout', 'jetty', 'treasure', 'searuins', 'lighthouse', 'sharkarch'], haunted: ['chapel', 'witchhut', 'graveyard', 'wraithstones', 'barn', 'darkkeep', 'darkspire'], plague: ['plaguecamp', 'bonepit', 'ritual', 'scourgespire', 'cauldron', 'towngate', 'herotomb', 'necropolis'], // (the graveyard's, with its dead, since the crypt was folded in: Steve, 2026-12-14)
+  peaks: ['dragon', 'forge', 'emberaltar', 'dwarfgate', 'eggclutch', 'slagpit', 'blackcrag', 'ashpillar'], cove: ['wreck', 'nagashrine', 'lookout', 'jetty', 'treasure', 'searuins', 'lighthouse', 'sharkarch', 'piratelanding'], haunted: ['chapel', 'witchhut', 'graveyard', 'wraithstones', 'barn', 'darkkeep', 'darkspire'], plague: ['plaguecamp', 'bonepit', 'ritual', 'scourgespire', 'cauldron', 'towngate', 'herotomb', 'necropolis', 'crusade'], // (the graveyard's, with its dead, since the crypt was folded in: Steve, 2026-12-14)
   hinterlands: ['aerie', 'highkeep', 'stonecircle', 'trollterrace', 'trollcamp', 'violetdome'], // (the Hinterlands': the plains' highland three moved here, 2026-12-16)
   moonwood: ['moonwell', 'furbolgden', 'webnest', 'sentineltower', 'starfallruins', 'glaive', 'moontree'], felwood: ['felcircle', 'demonportal', 'corruptwell', 'infernalcrater', 'jadesprings', 'shadowhold'], // (the fel circle moved to the Jadeblight Weald with its satyrs, 2026-12-16)
   plains: ['farmstead', 'mill', 'minehead', 'koboldcamp', 'windmill', 'burntvillage', 'gnollcamp', 'lakekeep', 'dam', 'abbey', 'magetower'], barrens: ['oasis', 'centaurcamp', 'beastbones', 'waterhole', 'caravan', 'barrow', 'brambleden', 'raptornest', 'watchpost'], cave: ['minehead', 'shrooms', 'spidernest', 'crystals', 'koboldcamp'],
-  crypt: ['mausoleum', 'bonepit', 'ritual'], swamp: ['sunken', 'wasphive', 'stilthut', 'mangrove', 'oozepit', 'burntinn', 'dragoncave'], snow: ['gnomewreck', 'longhouse', 'yeticave', 'gnomedrill', 'icespire', 'mountaingate', 'snowruins', 'frozenlake'],
+  crypt: ['mausoleum', 'bonepit', 'ritual'], swamp: ['sunken', 'wasphive', 'stilthut', 'mangrove', 'oozepit', 'burntinn', 'dragoncave'], snow: ['gnomewreck', 'longhouse', 'yeticave', 'gnomedrill', 'icespire', 'mountaingate', 'snowruins', 'frozenlake', 'icetrolls'],
   jungle: ['ziggurat', 'junglehut', 'idolhead', 'arena', 'huntcamp'], crater: ['fireplume', 'tarpit', 'dinonest', 'pylon', 'hotsprings', 'shrooms'], // (the tar pits and the great nest went with the dinosaurs to the crater, 2026-12-16)
   desert: ['statue', 'banditcamp', 'trollaltar', 'ruins', 'hive', 'twilightcamp', 'scarabgate', 'hourglass'], canyons: ['roost', 'greattotem', 'wolfden', 'kodograve', 'crystals', 'loggingcamp', 'digsite', 'greatlift', 'derrick', 'racetrack'],
   // (The WoW zone census, 2026-12-16: every named place outside a dungeon in Classic's outdoor zones, each zone's best-known
@@ -60,7 +61,7 @@ export const MARK_NAMES: Record<MarkKind, string> = {
   arena: 'The Blood Arena', huntcamp: "The Hunters' Camp", darkkeep: 'The Dark Keep', darkspire: 'The Dark Spire',
   starfallruins: 'The Starfallen Ruins', glaive: 'The Great Glaive', moontree: 'The Moon Tree', scarabgate: 'The Scarab Gate', hourglass: 'The Hourglass Cave',
   watchpost: 'The Watch Post', hotsprings: 'The Hot Springs', burntinn: 'The Burnt Inn', dragoncave: "The Dragon's Cave",
-  mountaingate: 'The Mountain Gate', snowruins: 'The Snowbound Ruins', frozenlake: 'The Frozen Lake', slagpit: 'The Slag Pit', blackcrag: 'The Black Crag', ashpillar: 'The Ash Pillar',
+  mountaingate: 'The Mountain Gate', snowruins: 'The Snowbound Ruins', frozenlake: 'The Frozen Lake', icetrolls: 'Icetusk Hollow', crusade: 'The Crimson Bastion', piratelanding: 'Redwake Landing', slagpit: 'The Slag Pit', blackcrag: 'The Black Crag', ashpillar: 'The Ash Pillar',
   searuins: 'The Drowned Ruins', lighthouse: 'The Lighthouse', sharkarch: "The Shark's Maw", shadowhold: 'The Shadow Hold', violetdome: 'The Violet Dome',
   loggingcamp: 'The Logging Camp', digsite: 'The Dig Site', greatlift: 'The Great Lift', derrick: 'The Oil Derrick', racetrack: 'The Salt Flats Track',
   roost: 'The Harpy Roost', greattotem: 'The Great Totem', brambleden: 'The Bramble Den', wolfden: 'The Wolf Den', raptornest: 'The Raptor Nest', kodograve: 'The Kodo Graveyard',
@@ -181,6 +182,9 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   mountaingate: { r: 12, back: 9, mobs: ['gnome', 'radguard', 'sparkwright'] }, // (the Gates of Ironforge)
   snowruins: { r: 10, back: 7, mobs: ['bear', 'yeti'] }, // (the Ruins of Alterac)
   frozenlake: { r: 10, back: 7, mobs: ['yeti', 'bear'] }, // (Lake Kel'Theril)
+  icetrolls: { r: 9, back: 7, mobs: ['icetroll', 'icetrollhexer'] }, // (Frostmane Hold: the ice trolls' cave)
+  crusade: { r: 9, back: 7, mobs: ['crusader', 'inquisitor'] }, // (the Scarlet Crusade's towers, Hearthglen, Tyr's Hand)
+  piratelanding: { r: 9, back: 6.5, mobs: ['buccaneer', 'magus'] }, // (Lost Rigger Cove, the Bloodsail camps)
   slagpit: { r: 9, back: 7, mobs: ['ironguard', 'firebinder', 'golem', 'golemling'] }, // (Searing Gorge's Cauldron)
   blackcrag: { r: 10, back: 8, mobs: ['ironguard', 'firebinder'] }, // (Blackrock Mountain's chain bridge)
   ashpillar: { r: 8, back: 6, mobs: ['golem', 'golemling'] }, // (the Pillar of Ash)
@@ -712,6 +716,18 @@ export function markProps(m: Mark, r: () => number): Prop[] {
     case 'frozenlake':
       model('lm_frozen_lake', [[-3, -3.6, 0.6], [-1, -4.4, 0.6], [1.8, -4.2, 0.6], [3.8, -2, 0.6], [-4.2, -0.6, 0.6], [1.2, 0.2, 0.8]]);
       ring(3, 8, m.r - 0.5, [['rb_stone_l', 0.9]], 0.3, 1.0); break;
+    case 'icetrolls':
+      // (The crag behind with the cave in it, a hut, the totem and the hide rack before it.)
+      model('lm_ice_troll_den', [[0, -3.8, 4.2], [-3.6, -3.4, 2.2], [3.6, -3.4, 2.2], [-4.8, -1.6, 1.6], [4.8, -1.6, 1.6], [-4.6, 1.8, 1.8], [3.4, 2.4, 0.4], [5.4, -0.2, 0.6]]);
+      ring(3, 7.5, m.r - 0.5, [['rb_stone_l', 0.9], ['hw_bone_a', HW]], 0.3, 1.0); break;
+    case 'crusade':
+      // (The tower at the back, the yard's walls round three sides, the gate open at the front, tents in the yard.)
+      model('lm_crusade_bastion', [[0, -3.2, 2.5], ...[-3.6, -2, 0, 2].map(z => [-5.4, z, 0.5] as [number, number, number]), ...[-3.6, -2, 0, 2].map(z => [5.4, z, 0.5] as [number, number, number]),
+        [-4.5, 2.2, 0.6], [-3.2, 2.2, 0.6], [-1.6, 2.2, 0.6], [1.6, 2.2, 0.6], [3.2, 2.2, 0.6], [4.5, 2.2, 0.6], [-3.4, -0.6, 1.4], [3.4, -0.8, 1.4]]);
+      ring(3, 7.5, m.r - 0.5, [['mk_barrel', MK], ['rb_stone_l', 0.9]], 0.3, 1.2); break;
+    case 'piratelanding':
+      model('lm_pirate_landing', [[0, -2.2, 1.4], [0, -4, 1.4], [-5.6, -0.6, 0.8], [3.4, 1.6, 0.8], [-2.4, -3.6, 0.2], [2.7, -3.3, 0.9], [4.2, -1.6, 0.6]]);
+      ring(3, 7, m.r - 0.5, [['pk_barrel', 1.3], ['lm_driftwood', 1], ['pk_rock_3', 1.6]], 0.3, 1.2); break;
     case 'slagpit':
       model('lm_slag_pit', [[0, 0, 5.2]]);
       ring(3, 7, m.r - 0.5, [['lm_obsidian_b', 0.7], ['lm_basalt', 0.6]], 1.0, 1.0); break;

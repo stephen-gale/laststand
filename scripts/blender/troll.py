@@ -125,6 +125,12 @@ TRIBES = {
     'moss': dict(skin=(rgb(66, 96, 24), rgb(150, 186, 64), rgb(212, 232, 140)), paint=rgb(240, 236, 220), paint2=rgb(120, 20, 20),
                  hair=(rgb(100, 8, 8), rgb(226, 40, 30)), cloth=(rgb(96, 40, 14), rgb(196, 104, 44)), trim=rgb(236, 220, 180),
                  leather=(rgb(36, 26, 20), rgb(96, 66, 44)), feather=(rgb(110, 20, 14), rgb(240, 150, 60))),
+    # The Icetusk tribe, our ice trolls (Classic's Frostmane of Dun Morogh: mobs/troll/ice-census.jpg on the models
+    # branch): a deep cobalt-to-cyan skin, darker and more saturated than the jungle's sky blue, navy-black crests,
+    # plum and charcoal cloth, frost-white fur trim, pale ice-blue paint.
+    'ice': dict(skin=(rgb(22, 50, 140), rgb(52, 120, 220), rgb(140, 210, 250)), paint=rgb(214, 240, 255), paint2=rgb(40, 20, 70),
+                hair=(rgb(8, 14, 50), rgb(36, 70, 170)), cloth=(rgb(40, 22, 46), rgb(100, 62, 110)), trim=rgb(236, 244, 250),
+                leather=(rgb(34, 30, 34), rgb(92, 82, 90)), feather=(rgb(200, 220, 240), rgb(250, 252, 255))),
 }
 
 def paint_atlas(T, seed):
