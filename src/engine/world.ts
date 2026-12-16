@@ -857,8 +857,10 @@ export const CITY_MARGIN = 16, CITY_SCENERY = 40;
 
 /** Your city: a zone of its own, the big walled town in the middle of the grid with the forest thick all round it (its
  *  gates shut: you leave by the flight master, by the south gate inside, where you land; its barracks and archery range by the north wall). */
-function townZone(seed: number): Zone {
-  let s = seed;
+/** The city's own seed, whatever the character's town seed (its clutter, its townsfolk). */
+const CITY_SEED = 4242;
+function townZone(_seed: number): Zone {
+  let s = CITY_SEED; // (one city for everyone, whatever its seed: Steve, 2026-12-16)
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const c = { x: CELL / 2, z: CELL * 4 };
   const town = layTown(r, c, (['s', 'e', 'w'] as Side[]).map(side => ({ side, toward: c })), TOWN.wide, TOWN.deep, 'city');

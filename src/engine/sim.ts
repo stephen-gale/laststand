@@ -438,15 +438,6 @@ function fly(s: State, to: ZoneKind, ev: GameEvent[]) {
   travel(s, to, ev);
 }
 
-/** "New town", from a flight master (within reach of him): the old town left for good, a new one laid out from a fresh
- *  seed, and flown to. The givers keep their quests (and where they stand, in the new town's spots). */
-function newTown(s: State, ev: GameEvent[]) {
-  if (len(sub(zone(s.worldSeed).flight.at, s.player.pos)) > HEARTH.talk + 1 || s.phase !== 'fight') return;
-  const old = s.townSeed;
-  for (let k = 0; k < 4 && s.townSeed === old; k++) { let r: number; [r, s.seed] = rand(s.seed); s.townSeed = 1 + Math.floor(r * 999999); }
-  travel(s, 'town', ev);
-}
-
 /** Whether an ability has an enemy in range to use it on (its button lit, rage or Focus permitting): in reach for the
  *  Knight's blows, Thunder Clap's radius for it, Charge's range (not too close) for it, bow range for the Archer's
  *  shots; Frost Trap any time. */
@@ -476,7 +467,6 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   updatePet(s, ev);
   if (input.talk !== undefined && input.talk !== null) talk(s, input.talk, ev, input.pick ?? 0, input.bagFull);
   if (input.fly) fly(s, input.fly, ev);
-  if (input.newTown) newTown(s, ev);
   for (const e of s.enemies) updateEnemy(s, e, ev);
   updateShots(s, ev);
   updateHearth(s, hp0, ev);
