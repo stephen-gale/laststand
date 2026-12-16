@@ -425,11 +425,11 @@ legmark = ((np.abs(((pz - 0.5) / 0.12) % 1.0 - 0.5) < 0.12) * (pz > 0.45) * (pz 
 RUNES = np.maximum(RUNES, legmark * np.clip((sidev - 0.5) / 0.2, 0, 1))
 low = np.clip((0.95 - pz) / 0.45, 0, 1)  # (the lower legs darken towards the paws)
 PALETTES = {
-    # The Plaguelands' plaguehound: a dark teal-green hide, paler on the back's light, glowing green runes; dark legs;
-    # the mane bone-white, grey at the roots.
-    'plaguehound': dict(hide=rgb(34, 76, 72), hide_lt=rgb(92, 150, 112), belly=rgb(96, 146, 116), leg=rgb(18, 32, 36),
-                        rune=rgb(150, 255, 150), rune_k=1.0, mane=rgb(236, 232, 208), mane_d=rgb(132, 136, 118),
-                        ear=rgb(40, 70, 66), earin=rgb(26, 44, 44)),
+    # The Plaguelands' plaguehound: a slate-grey hide (Steve 2026-12-16: grey, the darkhounds' commonest coat), paler on
+    # the back's light, glowing green runes; near-black legs; the mane pale ash-grey, dark at the roots.
+    'plaguehound': dict(hide=rgb(92, 94, 100), hide_lt=rgb(150, 152, 156), belly=rgb(128, 128, 132), leg=rgb(30, 30, 36),
+                        rune=rgb(150, 255, 150), rune_k=1.0, mane=rgb(214, 214, 210), mane_d=rgb(70, 70, 76),
+                        ear=rgb(84, 86, 92), earin=rgb(40, 38, 44)),
     # Variant a, a cursed darkhound (Tirisfal's): pale lavender hide, dark violet legs, a magenta mane, no runes.
     'plaguehound-variant-a': dict(hide=rgb(160, 160, 206), hide_lt=rgb(200, 200, 236), belly=rgb(190, 186, 222), leg=rgb(56, 40, 78),
                                   rune=rgb(0, 0, 0), rune_k=0.0, mane=rgb(176, 66, 120), mane_d=rgb(90, 30, 70),
