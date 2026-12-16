@@ -522,7 +522,7 @@ export const QUESTS: QuestDef[] = [
   { id: 'chiefMossrot', kind: 'slay', name: 'Lay Them Down', item: 'Mossrot slain', items: 'Mossrots slain', need: 10, chance: 1, from: ['mossflayer', 'mosscannibal'], xp: 200 },
   { id: 'chiefAboms', kind: 'slay', name: 'Unstitched', item: 'Abomination slain', items: 'Abominations slain', need: 6, chance: 1, from: ['abomination', 'abomspewer'], xp: 200 },
   { id: 'chiefWorgen', kind: 'slay', name: 'The Grimhowl Pack', item: 'Worgen slain', items: 'Worgen slain', need: 10, chance: 1, from: ['worgen', 'worgencaster'], xp: 200 },
-  { id: 'chiefHippogryphs', kind: 'slay', name: 'Wings over Ashenvale', item: 'Hippogryph slain', items: 'Hippogryphs slain', need: 10, chance: 1, from: ['hippogryph'], xp: 200 },
+  { id: 'chiefHippogryphs', kind: 'slay', name: 'Wings over Ashenglade', item: 'Hippogryph slain', items: 'Hippogryphs slain', need: 10, chance: 1, from: ['hippogryph'], xp: 200 },
   { id: 'chiefHyenas', kind: 'slay', name: 'The Laughing Pack', item: 'Hyena slain', items: 'Hyenas slain', need: 12, chance: 1, from: ['hyena'], xp: 200 },
   { id: 'chiefLions', kind: 'slay', name: 'Thin the Pride', item: 'Lion slain', items: 'Lions slain', need: 10, chance: 1, from: ['lion', 'lioness'], xp: 200 },
   { id: 'chiefTigers', kind: 'slay', name: 'Tiger Hunt', item: 'Tiger slain', items: 'Tigers slain', need: 10, chance: 1, from: ['tiger'], xp: 200 },
