@@ -300,6 +300,15 @@ const COVER: Partial<Record<string, Cover>> = {
     weights: { grass: 4, fern: 2, violetfern: 1, blue: 0.8, violet: 0.6, glowcap: 0.45, leaves: 0.7, moss: 0.8 },
     perCell: 6, cluster: ['blue', 'violet', 'glowcap'],
   },
+  // The crater (Un'Goro): lush yellow-green grass, big ferns, bright tropical flowers, black volcanic pebbles.
+  crater: {
+    pieces: { grass: v => grass(v, 10, 0.5, '#3a5a1a', '#a8c848'), tall: v => grass(v + 9, 13, 0.68, '#3a5418', '#b8d050', 0.28),
+      fern: v => fern(v, 6, 0.5, '#1e4a18', '#6aaa30'), red: v => flowers(v, 3, 0.32, '#e8402a', '#f8d040', '#3a6a22'),
+      orange: v => flowers(v, 3, 0.3, '#f09020', '#f8e060', '#3a6a22'), pebbles: v => pebbles(v, 3, 0.1, '#1e1814', '#4a3a30'),
+      moss: v => rosette(v, 4, 0.09, '#2a4a18', '#6a9a30') },
+    weights: { grass: 4, tall: 2, fern: 2.4, red: 0.6, orange: 0.5, pebbles: 0.8, moss: 0.8 },
+    perCell: 8, cluster: ['red', 'orange', 'fern'],
+  },
   // The Jadeblight Weald: sickly olive grass, black twigs and ash-grey leaf litter, fel-green toadstools and flowers glowing.
   felwood: {
     pieces: { grass: v => grass(v, 7, 0.42, '#1e2a10', '#6a7a28'), twigs: v => twigs(v, 4, 0.45, '#100e10', '#2a2628'),
