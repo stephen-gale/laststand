@@ -298,6 +298,14 @@ const COVER: Partial<Record<string, Cover>> = {
     weights: { grass: 4, fern: 2, violetfern: 1, blue: 0.8, violet: 0.6, glowcap: 0.45, leaves: 0.7, moss: 0.8 },
     perCell: 6, cluster: ['blue', 'violet', 'glowcap'],
   },
+  // The Jadeblight Weald: sickly olive grass, black twigs and ash-grey leaf litter, fel-green toadstools and flowers glowing.
+  felwood: {
+    pieces: { grass: v => grass(v, 7, 0.42, '#1e2a10', '#6a7a28'), twigs: v => twigs(v, 4, 0.45, '#100e10', '#2a2628'),
+      leaves: v => litter(v, 8, 0.15, ['#3a3a22', '#2a2a20', '#4a4426', '#1e2416']), felcap: v => mushrooms(v, 3, 0.14, '#7aff3a', '#c8e0a0', 0.85),
+      jade: v => flowers(v, 3, 0.27, '#80ff50', '#f0ffd0', '#1e2a12', 0.9), moss: v => rosette(v, 4, 0.08, '#1a2a10', '#4a6a20') },
+    weights: { grass: 3.5, twigs: 1.4, leaves: 1.6, felcap: 0.5, jade: 0.5, moss: 0.8 },
+    perCell: 5, cluster: ['felcap', 'jade'],
+  },
   // The haunted woods: dead grey grass, drifts of fallen leaves, twigs and pale toadstools.
   haunted: {
     pieces: { grass: v => grass(v, 7, 0.4, '#3a3428', '#8a7a5a'), leaves: v => litter(v, 9, 0.16, ['#8a4a1c', '#a8661e', '#6a3418', '#7a2a1a', '#5a4a2a']),

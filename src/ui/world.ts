@@ -30,7 +30,7 @@ export const loadProp = (kind: string) => {
  *  Pirate Kit's cliffs in the canyons' reds, its acacias the oaks squashed flat and wide with olive-gold leaves, its
  *  grass the wheat and tufts gone to straw. `mul` tints every material; `colour` sets a material's own by its name. */
 const SANDSTONE: [number, number, number] = [1.45, 0.78, 0.5], DUST: [number, number, number] = [0.86, 0.87, 0.9];
-const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colour?: Record<string, [number, number, number]>; squash?: [number, number, number] }> = {
+const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colour?: Record<string, [number, number, number]>; squash?: [number, number, number]; glow?: Record<string, [number, number, number]> }> = {
   ...Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map(k => [`sv_rock_${k}`, { file: `rock_${k}`, mul: SANDSTONE }])),
   // Moonwood: the Ultimate Nature trees in violet and teal leaf, its grass blue-green, glowing pale mushrooms, and old
   // elven ruins in moon-white stone.
@@ -47,6 +47,26 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   mw_column: { file: 'column', mul: [0.95, 0.95, 1.15] },
   mw_pillar: { file: 'pillar_dec', mul: [0.95, 0.95, 1.15] },
   mw_ruin_wall: { file: 'wall_broken', mul: [0.95, 0.95, 1.15] },
+  // The Jadeblight Weald (Felwood): the dead trees black, the few living oaks and pines in a sickly olive, the rock dark, toadstools
+  // and flowers glowing fel green (`glow`: a material's own light), the elven ruins stained green-grey.
+  fw_dead_1: { file: 'un_dead_1', colour: { Wood: [0.045, 0.04, 0.045] } },
+  fw_dead_2: { file: 'un_dead_2', colour: { Wood: [0.05, 0.045, 0.05] } },
+  fw_willow: { file: 'un_willow_dead', colour: { Wood: [0.05, 0.045, 0.05] } },
+  fw_dead_l: { file: 'hw_dead_l', mul: [0.3, 0.32, 0.3] },
+  fw_dead_m: { file: 'hw_dead_m', mul: [0.3, 0.32, 0.3] },
+  fw_dead_s: { file: 'hw_dead_s', mul: [0.32, 0.36, 0.3] },
+  ...Object.fromEntries([1, 2, 3, 5].map(k => [`fw_oak_${k}`, { file: `un_oak_${k}`, colour: { Green: [0.13, 0.12, 0.025], Wood: [0.05, 0.045, 0.05] } as Record<string, [number, number, number]> }])),
+  fw_pine: { file: 'un_pine_2', colour: { Green: [0.07, 0.08, 0.025], Wood: [0.05, 0.045, 0.05] } },
+  fw_bush: { file: 'f_bush_2_a', mul: [0.55, 0.7, 0.25] },
+  fw_grass: { file: 'f_grass_1_a', mul: [0.6, 0.78, 0.28] },
+  fw_rock: { file: 'rock_c', mul: [0.5, 0.56, 0.48] },
+  fw_mush: { file: 'sw_mush_3', colour: { Mushroom1: [0.3, 0.75, 0.15], Red: [0.06, 0.3, 0.04] }, glow: { Mushroom1: [0.12, 0.45, 0.04] } },
+  fw_mush_b: { file: 'sw_mush_1', colour: { Mushroom1: [0.5, 0.7, 0.2], Red: [0.15, 0.6, 0.06] }, glow: { Red: [0.08, 0.4, 0.02] } },
+  fw_flower: { file: 'sw_flower_3', colour: { Cyan: [0.3, 1.0, 0.2], DarkGreen2: [0.04, 0.08, 0.03] }, glow: { Cyan: [0.15, 0.6, 0.05] } },
+  fw_column: { file: 'column', mul: [0.62, 0.72, 0.58] },
+  fw_ruin_wall: { file: 'wall_broken', mul: [0.62, 0.72, 0.58] },
+  fw_mountain: { file: 'mountain', mul: [0.32, 0.36, 0.26] },
+  fw_moonwell: { file: 'lm_moonwell', mul: [0.55, 1.0, 0.45], colour: { lm_moonwell_glow: [0.3, 0.9, 0.15] }, glow: { lm_moonwell_glow: [0.18, 0.6, 0.05] } }, // (the Tainted Moonwell: Moonwood's well gone fel green)
   // The graveyard (the crypt's zone): dark yews, tall and narrow, in rows round its wall and here and there inside.
   ...Object.fromEntries([1, 3, 5].map((k, n) => [`gy_yew_${n + 1}`, { file: `un_pine_${k}`, colour: { Green: [0.05, 0.13, 0.1], Wood: [0.1, 0.08, 0.07] } as Record<string, [number, number, number]>, squash: [0.7, 1.35, 0.7] as [number, number, number] }])),
   gy_mausoleum: { file: 'hw_crypt', mul: [0.62, 0.74, 0.86] },
@@ -150,6 +170,8 @@ function parts(kind: string, g: GLTF) {
       material = material.clone();
       const c = (material as THREE.MeshStandardMaterial).color, own = al.colour?.[material.name];
       if (own) c.setRGB(...own); else if (al.mul) c.setRGB(c.r * al.mul[0], c.g * al.mul[1], c.b * al.mul[2]);
+      const glow = al.glow?.[material.name];
+      if (glow) (material as THREE.MeshStandardMaterial).emissive.setRGB(...glow);
     }
     // Models shipped without normals (the simplified nature trees) are drawn flat-shaded: faceted, as made.
     if (!m.geometry.attributes.normal) { material = material.clone(); (material as THREE.MeshStandardMaterial).flatShading = true; }
@@ -248,7 +270,7 @@ export class WorldView {
       // (Each area's rock, then its open ground: the swamp brown mud, the peaks dark ash, the haunted woods dead leaf
       // litter, the plains bright grass, the jungle a mossy floor.)
       const FLOOR: Record<string, [string, string]> = { forest: ['#26331a', '#5c7a34'], cave: ['#1e1610', '#6e5a46'], swamp: ['#141c10', '#4c4630'], desert: ['#7a5630', '#c49a5c'], snow: ['#8c98a6', '#e2e8f0'],
-        crypt: ['#141a16', '#4a5846'], peaks: ['#1a1210', '#4a3e3a'], haunted: ['#1c1a20', '#4e4436'], plains: ['#4a5e2c', '#7e9a48'], jungle: ['#16240f', '#46562c'], cove: ['#a8905c', '#dcc896'], canyons: ['#7a3a22', '#b07a48'], moonwood: ['#1e2a2c', '#3a5a52'] };
+        crypt: ['#141a16', '#4a5846'], peaks: ['#1a1210', '#4a3e3a'], haunted: ['#1c1a20', '#4e4436'], plains: ['#4a5e2c', '#7e9a48'], jungle: ['#16240f', '#46562c'], cove: ['#a8905c', '#dcc896'], canyons: ['#7a3a22', '#b07a48'], moonwood: ['#1e2a2c', '#3a5a52'], felwood: ['#141a10', '#3a4424'] };
       s.fillStyle = FLOOR[dg.kind][0]; s.fillRect(0, 0, small.width, small.height);
       // (The zone's second country, `Cave.alt`, in its own colours: the plains' highlands a darker moorland green, the
       // canyons' Desolace grey dust.)

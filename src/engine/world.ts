@@ -23,6 +23,7 @@ import { PEAKS_CHUNKS } from './chunks/peaks';
 import { HAUNTED_CHUNKS } from './chunks/haunted';
 import { PLAINS_CHUNKS } from './chunks/plains';
 import { MOONWOOD_CHUNKS } from './chunks/moonwood';
+import { FELWOOD_CHUNKS } from './chunks/felwood';
 import { COVE_CHUNKS } from './chunks/cove';
 
 /** Which stretch of forest a point is in (its index in zone.woods), by its chunk. */
@@ -101,12 +102,12 @@ export interface Zone {
  *  plains and the jungle): each fills a 2 × 2 block of chunks, walled in, with two
  *  mouths on its edges where it meets the forest (`entrance` the one nearer the start). A trail leaves the forest's
  *  paths for each mouth, and a passage carries on from it to the rooms inside, joined by tunnels. */
-export type DungeonKind = 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood';
+export type DungeonKind = 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'felwood';
 /** The zones: the forest (Gloomwood, with the town) and each biome, in the order the flight master lists them. */
 export type WildKind = DungeonKind; // (Gloomwood, 'forest', a zone like the rest since 2026-12-16)
 export type ZoneKind = WildKind | 'town';
 /** The zones out in the wild (the town's flight master lists these). */
-const SEED_ORDER: WildKind[] = ['forest', 'plains', 'cave', 'swamp', 'crypt', 'desert', 'haunted', 'jungle', 'snow', 'peaks', 'cove', 'canyons', 'moonwood'];
+const SEED_ORDER: WildKind[] = ['forest', 'plains', 'cave', 'swamp', 'crypt', 'desert', 'haunted', 'jungle', 'snow', 'peaks', 'cove', 'canyons', 'moonwood', 'felwood'];
 /** The zones you can fly to. (The crypt, a graveyard last, is folded into the haunted woods (Steve, 2026-12-14): its
  *  dead live there and its graveyard is one of their landmarks. It keeps its place in SEED_ORDER so every other zone's,
  *  and your city's, seed stays put.) */
@@ -145,7 +146,7 @@ export interface Cave {
   chunks?: { origin: { cx: number; cz: number }; placed: { id: string; name: string; i: number; j: number }[] };
 }
 /** The zones laid out from hand-built chunks (Steve, 2026-12-16: every wild zone), and their decks; the crypt (no longer flown to) is still `layCave`'s. */
-const CHUNK_DECKS: Partial<Record<DungeonKind, ChunkDef[]>> = { forest: FOREST_CHUNKS, canyons: CANYON_CHUNKS, cave: CAVE_CHUNKS, swamp: SWAMP_CHUNKS, snow: SNOW_CHUNKS, jungle: JUNGLE_CHUNKS, desert: DESERT_CHUNKS, peaks: PEAKS_CHUNKS, haunted: HAUNTED_CHUNKS, plains: PLAINS_CHUNKS, moonwood: MOONWOOD_CHUNKS, cove: COVE_CHUNKS };
+const CHUNK_DECKS: Partial<Record<DungeonKind, ChunkDef[]>> = { forest: FOREST_CHUNKS, canyons: CANYON_CHUNKS, cave: CAVE_CHUNKS, swamp: SWAMP_CHUNKS, snow: SNOW_CHUNKS, jungle: JUNGLE_CHUNKS, desert: DESERT_CHUNKS, peaks: PEAKS_CHUNKS, haunted: HAUNTED_CHUNKS, plains: PLAINS_CHUNKS, moonwood: MOONWOOD_CHUNKS, felwood: FELWOOD_CHUNKS, cove: COVE_CHUNKS };
 /** A box of scenery cells (inclusive). */
 export interface Box { cx0: number; cx1: number; cz0: number; cz1: number }
 const inBox = (b: Box, p: Vec) => p.x >= b.cx0 * CELL && p.x < (b.cx1 + 1) * CELL && p.z >= b.cz0 * CELL && p.z < (b.cz1 + 1) * CELL;
@@ -293,32 +294,34 @@ const CANYON_TIERS: EnemyType[][][] = [
 // Moonwood (Steve, 2026-12-14: a zone of its own for the night elves, after WoW's Ashenvale and Darkshore): Nightwood
 // sentinel patrols, druid circles, and war bands of both, more and bigger further in; and its wildlife, each kind
 // on its own: Duskhorn Stags in herds (rebuilt WoW-style, 2026-12-14: three at first, up to five further in) that leave
-// you be until hit; and furbolg dens (ravagers, a totemcaller
-// among the later ones), as the bear-folk of Classic Ashenvale; and Shadehorn satyr covens (ravagers, then nightstalkers
-// and hellcallers), as Classic Ashenvale's demon-corrupted satyrs; and flocks of Duskplume hippogryphs, two at first,
-// up to four further in.
+// you be until hit; and furbolg dens (ravagers, a totemcaller among the later ones), as the bear-folk of Classic
+// Ashenvale; and flocks of Duskplume hippogryphs, two at first, up to four further in.
 // And Grovewild dryad glades (spearmaidens, then thornguards among them), as the dryads of Classic Ashenvale and Maraudon.
 // Glimmerwing faerie dragons (2026-12-14) in flights of darters, as Classic Feralas's sprite darters (passive until hit).
 // Gloamfeather owls (2026-12-14; one snowy type since 2026-12-15) in parliaments: two at first, three later, four and a
 // pair further in, as Classic Teldrassil's strigid owls.
-// Cackling Imps (2026-12-15) with a Shadehorn Hellcaller who summoned them, from the second tier on, beside the
-// satyrs' fel circle (as Classic Felwood's and Ashenvale's imps; parked here till Felwood is built).
 // Starfallen Apparitions (2026-12-15): hooded Highborne ghosts of light haunting the ruins, two at first, up to five
-// further in, as Classic's Highborne apparitions of Darkshore and Dire Maul. Satyr hellcallers with the voidwalkers they
-// call up (Bound Voidwalkers, as Classic Ashenvale's), one of each at first, two and two further in.
-// Spellmaw Felhounds (2026-12-15): demon hounds in pairs, threes further in, as Classic Felwood's; parked here (and
-// at the satyrs' fel circle) until Felwood is built.
-// Duskmantle Dreadlords (2026-12-16): Classic's nathrezim, the Legion's lords, each commanding felguards (as the Tainted
-// Scar's Dreadlords their doomguard), parked here by the Fel Circle until Felwood is built.
-// Shardfall Infernals (2026-12-15): Classic's infernals, demons of stone and fel fire, parked here by the Fel Circle
-// until Felwood is built: one alone at first, then called down beside the satyrs' hellcallers, two together further in.
-// Rotroot Flayers (2026-12-16, Steve: out of place in Gloomwood, "may look ok in felwood"): corrupted bog beasts, as
-// Felwood's; parked here, one then pairs, until Felwood is built.
+// further in, as Classic's Highborne apparitions of Darkshore and Dire Maul.
+// (Its Shadehorn satyrs, and the demons parked here while they were built, moved out to the Jadeblight Weald when it
+// was built, 2026-12-16.)
 const MOONWOOD_TIERS: EnemyType[][][] = [
-  [['satyrcaster', 'voidwalker'], ['nightelf', 'nightelf'], ['nightelf', 'nightelf', 'nightelfdruid'], ['nightelfdruid', 'nightelfdruid'], ['nightelf', 'nightelf', 'nightelf'], ['furbolg', 'furbolg'], ['spiderlurker', 'spiderlurker'], ['satyr', 'satyr'], ['pactenforcer', 'pactwarlock'], ['succubus', 'succubus'], ['felguard', 'succubus'], ['hippogryph', 'hippogryph'], ['moonkin', 'moonkin'], ['dryad', 'dryad'], ['owl', 'owl'], ['faerie', 'faerie'], ['stag', 'stag', 'stag'], ['apparition', 'apparition'], ['felhound', 'felhound'], ['infernal'], ['bogbeast']],
-  [['satyrcaster', 'voidwalker', 'satyr'], ['nightelf', 'nightelf', 'nightelf'], ['nightelf', 'nightelf', 'nightelfdruid'], ['nightelfdruid', 'nightelfdruid', 'nightelf'], ['nightelfdruid', 'nightelfdruid', 'nightelfdruid'], ['furbolg', 'furbolg', 'furbolgshaman'], ['spiderlurker', 'spiderlurker', 'spiderlurker'], ['satyr', 'satyr', 'satyrcaster'], ['pactenforcer', 'pactwarlock', 'pactwarlock'], ['succubus', 'succubus', 'satyr'], ['felguard', 'satyr', 'satyr'], ['dreadlord', 'felguard'], ['hippogryph', 'hippogryph', 'hippogryph'], ['moonkin', 'moonkin', 'moonkincaster'], ['dryad', 'dryad', 'dryadthorn'], ['owl', 'owl', 'owl'], ['faerie', 'faerie', 'faerie'], ['faerie', 'faerie'], ['stag', 'stag', 'stag'], ['stag', 'stag'], ['apparition', 'apparition', 'apparition'], ['felhound', 'felhound'], ['satyrcaster', 'imp', 'imp'], ['infernal'], ['satyrcaster', 'infernal'], ['bogbeast']],
-  [['satyrcaster', 'satyrcaster', 'voidwalker', 'voidwalker'], ['nightelf', 'nightelf', 'nightelf', 'nightelfdruid'], ['nightelf', 'nightelf', 'nightelf', 'nightelf'], ['nightelfdruid', 'nightelfdruid', 'nightelfdruid', 'nightelf'], ['furbolg', 'furbolg', 'furbolg', 'furbolgshaman'], ['spiderlurker', 'spiderlurker', 'spiderlurker', 'spiderlurker'], ['satyr', 'satyrrogue', 'satyrrogue', 'satyrcaster'], ['pactenforcer', 'pactenforcer', 'pactwarlock', 'pactwarlock'], ['succubus', 'succubus', 'succubus'], ['felguard', 'felguard', 'succubus'], ['dreadlord', 'felguard', 'felguard'], ['hippogryph', 'hippogryph', 'hippogryph'], ['hippogryph', 'hippogryph'], ['moonkin', 'moonkin', 'moonkin', 'moonkincaster'], ['dryadthorn', 'dryad', 'dryad', 'dryad'], ['owl', 'owl', 'owl'], ['faerie', 'faerie', 'faerie'], ['faerie', 'faerie', 'faerie'], ['stag', 'stag', 'stag', 'stag'], ['stag', 'stag', 'stag'], ['apparition', 'apparition', 'apparition'], ['apparition', 'apparition', 'apparition'], ['felhound', 'felhound', 'felhound'], ['satyrcaster', 'imp', 'imp', 'imp'], ['imp', 'imp', 'imp'], ['infernal', 'infernal'], ['satyrcaster', 'satyrcaster', 'infernal'], ['bogbeast', 'bogbeast']],
-  [['satyrcaster', 'satyrcaster', 'voidwalker', 'voidwalker', 'satyrrogue'], ['nightelf', 'nightelf', 'nightelf', 'nightelfdruid', 'nightelfdruid'], ['nightelf', 'nightelf', 'nightelf', 'nightelf', 'nightelf'], ['nightelfdruid', 'nightelfdruid', 'nightelfdruid', 'nightelf', 'nightelf'], ['nightelf', 'nightelf', 'nightelf', 'nightelfdruid'], ['furbolg', 'furbolg', 'furbolg', 'furbolgshaman', 'furbolgshaman'], ['spiderlurker', 'spiderlurker', 'spiderlurker', 'spiderlurker', 'spiderlurker'], ['satyr', 'satyr', 'satyrrogue', 'satyrcaster', 'satyrcaster'], ['pactenforcer', 'pactenforcer', 'pactwarlock', 'pactwarlock', 'pactwarlock'], ['succubus', 'succubus', 'succubus', 'satyrcaster'], ['felguard', 'felguard', 'succubus', 'satyrcaster'], ['dreadlord', 'felguard', 'felguard', 'succubus'], ['hippogryph', 'hippogryph', 'hippogryph', 'hippogryph'], ['hippogryph', 'hippogryph', 'hippogryph'], ['moonkin', 'moonkin', 'moonkin', 'moonkincaster', 'moonkincaster'], ['dryadthorn', 'dryadthorn', 'dryad', 'dryad', 'dryad'], ['owl', 'owl', 'owl', 'owl'], ['owl', 'owl'], ['faerie', 'faerie', 'faerie', 'faerie'], ['faerie', 'faerie', 'faerie'], ['stag', 'stag', 'stag', 'stag', 'stag'], ['stag', 'stag', 'stag'], ['apparition', 'apparition', 'apparition', 'apparition', 'apparition'], ['apparition', 'apparition', 'apparition'], ['felhound', 'felhound', 'felhound'], ['satyrcaster', 'satyrcaster', 'imp', 'imp', 'imp'], ['imp', 'imp', 'imp', 'imp'], ['satyrcaster', 'infernal', 'infernal'], ['infernal', 'infernal'], ['bogbeast', 'bogbeast']],
+  [['nightelf', 'nightelf'], ['nightelf', 'nightelf', 'nightelfdruid'], ['nightelfdruid', 'nightelfdruid'], ['nightelf', 'nightelf', 'nightelf'], ['furbolg', 'furbolg'], ['spiderlurker', 'spiderlurker'], ['hippogryph', 'hippogryph'], ['moonkin', 'moonkin'], ['dryad', 'dryad'], ['owl', 'owl'], ['faerie', 'faerie'], ['stag', 'stag', 'stag'], ['apparition', 'apparition']],
+  [['nightelf', 'nightelf', 'nightelf'], ['nightelf', 'nightelf', 'nightelfdruid'], ['nightelfdruid', 'nightelfdruid', 'nightelf'], ['nightelfdruid', 'nightelfdruid', 'nightelfdruid'], ['furbolg', 'furbolg', 'furbolgshaman'], ['spiderlurker', 'spiderlurker', 'spiderlurker'], ['hippogryph', 'hippogryph', 'hippogryph'], ['moonkin', 'moonkin', 'moonkincaster'], ['dryad', 'dryad', 'dryadthorn'], ['owl', 'owl', 'owl'], ['faerie', 'faerie', 'faerie'], ['faerie', 'faerie'], ['stag', 'stag', 'stag'], ['stag', 'stag'], ['apparition', 'apparition', 'apparition']],
+  [['nightelf', 'nightelf', 'nightelf', 'nightelfdruid'], ['nightelf', 'nightelf', 'nightelf', 'nightelf'], ['nightelfdruid', 'nightelfdruid', 'nightelfdruid', 'nightelf'], ['furbolg', 'furbolg', 'furbolg', 'furbolgshaman'], ['spiderlurker', 'spiderlurker', 'spiderlurker', 'spiderlurker'], ['hippogryph', 'hippogryph', 'hippogryph'], ['hippogryph', 'hippogryph'], ['moonkin', 'moonkin', 'moonkin', 'moonkincaster'], ['dryadthorn', 'dryad', 'dryad', 'dryad'], ['owl', 'owl', 'owl'], ['faerie', 'faerie', 'faerie'], ['faerie', 'faerie', 'faerie'], ['stag', 'stag', 'stag', 'stag'], ['stag', 'stag', 'stag'], ['apparition', 'apparition', 'apparition'], ['apparition', 'apparition', 'apparition']],
+  [['nightelf', 'nightelf', 'nightelf', 'nightelfdruid', 'nightelfdruid'], ['nightelf', 'nightelf', 'nightelf', 'nightelf', 'nightelf'], ['nightelfdruid', 'nightelfdruid', 'nightelfdruid', 'nightelf', 'nightelf'], ['nightelf', 'nightelf', 'nightelf', 'nightelfdruid'], ['furbolg', 'furbolg', 'furbolg', 'furbolgshaman', 'furbolgshaman'], ['spiderlurker', 'spiderlurker', 'spiderlurker', 'spiderlurker', 'spiderlurker'], ['hippogryph', 'hippogryph', 'hippogryph', 'hippogryph'], ['hippogryph', 'hippogryph', 'hippogryph'], ['moonkin', 'moonkin', 'moonkin', 'moonkincaster', 'moonkincaster'], ['dryadthorn', 'dryadthorn', 'dryad', 'dryad', 'dryad'], ['owl', 'owl', 'owl', 'owl'], ['owl', 'owl'], ['faerie', 'faerie', 'faerie', 'faerie'], ['faerie', 'faerie', 'faerie'], ['stag', 'stag', 'stag', 'stag', 'stag'], ['stag', 'stag', 'stag'], ['apparition', 'apparition', 'apparition', 'apparition', 'apparition'], ['apparition', 'apparition', 'apparition']],
+];
+
+// The Jadeblight Weald (2026-12-16, Steve's zone plan: Felwood, with the Blasted Lands' infernals): a corrupted wood of
+// black dead trees and jadefire pools, holding only the Burning Legion and those who serve it, all moved out of Moonwood
+// where they were parked: Shadehorn satyrs (ravagers, nightstalkers, hellcallers with the voidwalkers and imps they call
+// up), as Classic Felwood's Jadefire and Deadwood satyrs; Shadowlash succubi; Spellmaw felhounds; felguards; Shardfall
+// infernals, as the Blasted Lands'; Duskmantle dreadlords with their felguards; the Ebonpact's warlocks and enforcers (the
+// Shadow Council, as Jaedenar's); and Rotroot Flayers, Felwood's corrupted bog beasts.
+const FELWOOD_TIERS: EnemyType[][][] = [
+  [['satyrcaster', 'voidwalker'], ['satyr', 'satyr'], ['pactenforcer', 'pactwarlock'], ['succubus', 'succubus'], ['felguard', 'succubus'], ['felhound', 'felhound'], ['infernal'], ['bogbeast']],
+  [['satyrcaster', 'voidwalker', 'satyr'], ['satyr', 'satyr', 'satyrcaster'], ['pactenforcer', 'pactwarlock', 'pactwarlock'], ['succubus', 'succubus', 'satyr'], ['felguard', 'satyr', 'satyr'], ['dreadlord', 'felguard'], ['felhound', 'felhound'], ['satyrcaster', 'imp', 'imp'], ['infernal'], ['satyrcaster', 'infernal'], ['bogbeast']],
+  [['satyrcaster', 'satyrcaster', 'voidwalker', 'voidwalker'], ['satyr', 'satyrrogue', 'satyrrogue', 'satyrcaster'], ['pactenforcer', 'pactenforcer', 'pactwarlock', 'pactwarlock'], ['succubus', 'succubus', 'succubus'], ['felguard', 'felguard', 'succubus'], ['dreadlord', 'felguard', 'felguard'], ['felhound', 'felhound', 'felhound'], ['satyrcaster', 'imp', 'imp', 'imp'], ['imp', 'imp', 'imp'], ['infernal', 'infernal'], ['satyrcaster', 'satyrcaster', 'infernal'], ['bogbeast', 'bogbeast']],
+  [['satyrcaster', 'satyrcaster', 'voidwalker', 'voidwalker', 'satyrrogue'], ['satyr', 'satyr', 'satyrrogue', 'satyrcaster', 'satyrcaster'], ['pactenforcer', 'pactenforcer', 'pactwarlock', 'pactwarlock', 'pactwarlock'], ['succubus', 'succubus', 'succubus', 'satyrcaster'], ['felguard', 'felguard', 'succubus', 'satyrcaster'], ['dreadlord', 'felguard', 'felguard', 'succubus'], ['felhound', 'felhound', 'felhound'], ['satyrcaster', 'satyrcaster', 'imp', 'imp', 'imp'], ['imp', 'imp', 'imp', 'imp'], ['satyrcaster', 'infernal', 'infernal'], ['infernal', 'infernal'], ['bogbeast', 'bogbeast']],
 ];
 
 // The pirate cove: corsair crews and finback gangs (a reef brute leading the later ones), the drowned (sailors and
@@ -334,7 +337,7 @@ const COVE_TIERS: EnemyType[][][] = [
 /** Every mob type a wild zone's camps can hold, in the order its tables first name them (the forest's landmarks' camps
  *  too); used by the zone showcase images (scripts/showcase.py). */
 /** Each wild zone's camps, by tier (`TIERS` is Gloomwood's). */
-const TIER_TABLES: Record<DungeonKind, EnemyType[][][]> = { forest: TIERS, cave: MINE_TIERS, crypt: CRYPT_TIERS, swamp: SWAMP_TIERS, desert: DESERT_TIERS, snow: SNOW_TIERS, peaks: PEAKS_TIERS, haunted: HAUNTED_TIERS, plains: PLAINS_TIERS, jungle: JUNGLE_TIERS, cove: COVE_TIERS, canyons: CANYON_TIERS, moonwood: MOONWOOD_TIERS };
+const TIER_TABLES: Record<DungeonKind, EnemyType[][][]> = { forest: TIERS, cave: MINE_TIERS, crypt: CRYPT_TIERS, swamp: SWAMP_TIERS, desert: DESERT_TIERS, snow: SNOW_TIERS, peaks: PEAKS_TIERS, haunted: HAUNTED_TIERS, plains: PLAINS_TIERS, jungle: JUNGLE_TIERS, cove: COVE_TIERS, canyons: CANYON_TIERS, moonwood: MOONWOOD_TIERS, felwood: FELWOOD_TIERS };
 export function campTypes(kind: WildKind): EnemyType[] {
   const tables: EnemyType[][][][] = [TIER_TABLES[kind]];
   return [...new Set(tables.flat(3))];
@@ -1088,9 +1091,15 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
       out.push({ kind, x: p.x, z: p.z, rot: Math.atan2(c.x - p.x, c.z - p.z), scale: kind.startsWith('mk_') ? MK : PROP_SCALE, r: kind === 'tent' ? 1.3 : kind === 'flag' || kind === 'sack' ? 0 : 0.5 });
     }
   }
+  // (Round the Jadeblight Weald, the forest beyond its rim is dead too: its trees black and blighted, its hills dark.)
+  if (z.kind === 'felwood') for (const q of out) {
+    if (q.kind === 'mountain') q.kind = 'fw_mountain';
+    else if (/^(f_tree|tree_|un_oak|un_birch|un_pine|un_dead)/.test(q.kind)) { q.kind = FEL_TREES[Math.floor((q.x * 7.3 + q.z * 3.1) & 0xffff) % FEL_TREES.length]; q.scale = 2.2 + (q.scale % 0.5); }
+  }
   propCache.set(key, out);
   return out;
 }
+const FEL_TREES = ['fw_dead_1', 'fw_dead_2', 'fw_willow', 'fw_dead_1', 'fw_oak_1', 'fw_dead_2'];
 
 /** Whether a solid cell is part of an area's outer wall near one of its mouths (dressed, as the rest of the outside of an
  *  area hides behind the mountains round it). */
@@ -1111,7 +1120,7 @@ function caveProps(z: Zone, cx: number, cz: number, rnd: () => number): Prop[] {
   if (dg.kind === 'swamp') return swampProps(dg, cx, cz, rnd);
   if (dg.kind === 'desert') return desertProps(dg, cx, cz, rnd);
   if (dg.kind === 'snow') return snowProps(dg, cx, cz, rnd);
-  if (dg.kind === 'peaks' || dg.kind === 'haunted' || dg.kind === 'plains' || dg.kind === 'jungle' || dg.kind === 'cove' || dg.kind === 'canyons' || dg.kind === 'moonwood') return wildProps(dg, cx, cz, rnd);
+  if (dg.kind === 'peaks' || dg.kind === 'haunted' || dg.kind === 'plains' || dg.kind === 'jungle' || dg.kind === 'cove' || dg.kind === 'canyons' || dg.kind === 'moonwood' || dg.kind === 'felwood') return wildProps(dg, cx, cz, rnd);
   const out: Prop[] = [], open = dg.open, has = (i: number, j: number) => open.has(`${i},${j}`);
   if (!has(cx, cz)) {
     let near = false;
@@ -1419,8 +1428,10 @@ function snowProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
  *  - The red canyons (`canyons`): red sandstone (`sv_*`: the KayKit rocks and Pirate Kit cliffs drawn in the canyons' reds
  *    by the view) for its walls, mesas and crags; little grows: the odd thorny dead tree or lone acacia, dry tufts, pebbles, bones.
  *  - Moonwood: great oaks, willows and pines in violet and teal leaf (`mw_*`, recoloured by the view), blue-green grass,
- *    pale-glowing mushrooms and flowers, and the white stone of old elven ruins (columns, pillars, broken walls). */
-const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood', { low: [string, number][]; side: [string, number][]; tall: [string, number][]; solid: [string, number][]; dress: [string, number][]; dressing: number }> = {
+ *    pale-glowing mushrooms and flowers, and the white stone of old elven ruins (columns, pillars, broken walls).
+ *  - The Jadeblight Weald (`felwood`): black dead trees and the odd oak in sickly olive leaf (`fw_*`, recoloured by the
+ *    view), dark rock, fel-green toadstools and flowers glowing, stained elven ruins, bones; jadefire pools (its `lava`). */
+const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'felwood', { low: [string, number][]; side: [string, number][]; tall: [string, number][]; solid: [string, number][]; dress: [string, number][]; dressing: number }> = {
   peaks: {
     low: [['rock_a', 1.6], ['rock_c', 1.5], ['rock_e', 1.6], ['f_rock_3_a', 0.9]], side: [['rock_a', 3.2], ['rock_b', 3.4], ['rock_d', 3.2]],
     tall: [['rock_a', 5.5], ['rock_b', 6], ['rock_c', 6], ['rock_d', 5.5], ['mountain', 2.4], ['lm_basalt', 1.3], ['lm_obsidian_a', 1.2]], solid: [['rock_b', 3.6], ['rock_d', 3.4], ['un_dead_1', 2], ['lm_obsidian_a', 0.8], ['lm_obsidian_b', 0.8], ['lm_basalt', 0.7]],
@@ -1455,7 +1466,12 @@ const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons
     low: [['mw_bush', FOREST * 1.6], ['mw_rock', 1.6], ['mw_bush_b', FOREST * 1.6]], side: [['mw_oak_2', 2.2], ['mw_willow', 2.2], ['mw_rock', 3]],
     tall: [['mw_oak_1', 2.8], ['mw_oak_3', 2.8], ['mw_oak_4', 2.6], ['mw_willow', 2.6], ['mw_pine', 2.6]], solid: [['mw_oak_5', 2.4], ['mw_column', 1.4], ['mw_pillar', 1.3]],
     dress: [['mw_grass', FOREST * 1.3], ['mw_grass', FOREST * 1.1], ['mw_mush', 3], ['mw_mush_b', 3], ['mw_flower', 3], ['mw_ruin_wall', 0.5], ['mw_column', 1.0], ['mw_mush', 2.4], ['mw_rock', 0.8]], dressing: 0.45,
+  },  felwood: {
+    low: [['fw_bush', FOREST * 1.5], ['fw_rock', 1.6], ['fw_dead_s', HW * 1.4]], side: [['fw_dead_m', HW * 1.6], ['fw_dead_1', 2.2], ['fw_dead_2', 2.2], ['fw_oak_2', 2.1], ['fw_rock', 3]],
+    tall: [['fw_dead_l', HW * 2], ['fw_dead_2', 2.6], ['fw_willow', 2.4], ['fw_dead_1', 2.6], ['fw_oak_1', 2.6], ['fw_pine', 2.5]], solid: [['fw_dead_l', HW * 1.7], ['fw_dead_1', 2.2], ['fw_column', 1.3], ['fw_rock', 2.8]],
+    dress: [['fw_grass', FOREST * 1.2], ['fw_mush', 3], ['fw_mush_b', 3], ['fw_flower', 3], ['fw_dead_s', HW * 1.2], ['fw_ruin_wall', 0.5], ['un_stump', 1.6], ['hw_bone_a', HW], ['hw_skull', HW], ['fw_mush', 2.4], ['fw_rock', 0.8]], dressing: 0.4,
   },
+
 };
 /** The second countries' scenery (`Cave.alt`), in place of the zone's own:
  *  - The plains' highlands (Arathi, the Hinterlands): dark pines and grey crags for walls, grassy knolls, standing stones
@@ -1493,6 +1509,11 @@ function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
       put(pick(rnd(), [['mw_oak_1', 2.9], ['mw_oak_3', 2.9], ['mw_oak_5', 2.6], ['mw_pine', 2.8]] as [string, number][]), 0.9 + rnd() * 0.3, 1);
       return out;
     }
+    if (!near && dg.kind === 'felwood' && cellInBox(dg.box, cx, cz)) {
+      // (A stand's heart: black dead trees and sick oaks packed close.)
+      put(pick(rnd(), [['fw_dead_l', HW * 2.1], ['fw_dead_2', 2.8], ['fw_dead_1', 2.8], ['fw_oak_1', 2.8], ['fw_oak_5', 2.5], ['fw_willow', 2.6]] as [string, number][]), 0.9 + rnd() * 0.3, 1);
+      return out;
+    }
     if (!near && dg.kind === 'jungle' && cellInBox(dg.box, cx, cz)) {
       // (A thicket's heart: palms, willows and bamboo packed close.)
       put(pick(rnd(), [['sw_palm_4', 2.6], ['sw_palm_3', 3], ['un_willow_1', 2.4], ['un_willow_3', 2.4], ['sw_bamboo_4', 2.4]] as [string, number][]), 0.9 + rnd() * 0.3, 1);
@@ -1523,7 +1544,7 @@ function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
   if (dg.road?.has(`${cx},${cz}`)) { if (rnd() < 0.12) put(pick(rnd(), PEBBLES.map(k => [k, FOREST * 1.3] as [string, number])), 1, 0.8); return out; }
   if (W.solid.length && rnd() < 0.035 && dg.mouths.every(m => Math.hypot(m.at.x - c.x, m.at.z - c.z) > 14)) {
     const [kind, scale] = pick(rnd(), W.solid);
-    out.push({ kind, x: c.x, z: c.z, rot: rnd() * 6.28, scale: scale * (0.9 + rnd() * 0.2), r: kind.startsWith('rock') || kind.startsWith('dl_rock') ? 1.6 : kind === 'lm_hillock' ? 2.6 * scale : kind === 'lm_drystone' ? 0.5 : kind.startsWith('lm_') ? 1.2 : 0.7 });
+    out.push({ kind, x: c.x, z: c.z, rot: rnd() * 6.28, scale: scale * (0.9 + rnd() * 0.2), r: kind.startsWith('rock') || kind.startsWith('dl_rock') || kind === 'fw_rock' ? 1.6 : kind === 'lm_hillock' ? 2.6 * scale : kind === 'lm_drystone' ? 0.5 : kind.startsWith('lm_') ? 1.2 : 0.7 });
     return out;
   }
   if (rnd() < W.dressing) put(pick(rnd(), W.dress), 0.9 + rnd() * 0.2, 0.8);

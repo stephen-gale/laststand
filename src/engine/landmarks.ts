@@ -14,6 +14,7 @@ export type MarkKind = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine
   | 'eggclutch' | 'dwarfgate' | 'jetty' | 'treasure' | 'barn' | 'wraithstones' | 'felcircle' | 'sentineltower' | 'caravan' | 'barrow' | 'crystals' | 'koboldcamp'
   | 'mangrove' | 'oozepit' | 'icespire' | 'gnomedrill' | 'idolhead' | 'tarpit' | 'oasis' | 'ruins' | 'raptornest'
   | 'hive' | 'twilightcamp' | 'highkeep' | 'stonecircle' | 'trollterrace' | 'kodograve' | 'farmstead'
+  | 'demonportal' | 'corruptwell' | 'infernalcrater' | 'jadesprings'
   | 'mill' | 'tower' | 'farm' | 'stones'; // (Gloomwood's)
 export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: number }
 
@@ -22,7 +23,8 @@ export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: nu
 export const ZONE_MARKS: Partial<Record<DungeonKind, MarkKind[]>> = {
   forest: ['mill', 'tower', 'farm', 'stones'],
   peaks: ['dragon', 'forge', 'emberaltar', 'dwarfgate', 'eggclutch'], cove: ['wreck', 'nagashrine', 'lookout', 'jetty', 'treasure'], haunted: ['chapel', 'plaguecamp', 'witchhut', 'graveyard', 'bonepit', 'ritual', 'wraithstones', 'barn'], // (the graveyard's, with its dead, since the crypt was folded in: Steve, 2026-12-14)
-  moonwood: ['moonwell', 'furbolgden', 'webnest', 'sentineltower', 'felcircle'], plains: ['farmstead', 'centaurcamp', 'beastbones', 'waterhole', 'barrow', 'caravan', 'highkeep', 'stonecircle', 'trollterrace'], cave: ['minehead', 'shrooms', 'spidernest', 'crystals', 'koboldcamp'],
+  moonwood: ['moonwell', 'furbolgden', 'webnest', 'sentineltower'], felwood: ['felcircle', 'demonportal', 'corruptwell', 'infernalcrater', 'jadesprings'], // (the fel circle moved to the Jadeblight Weald with its satyrs, 2026-12-16)
+  plains: ['farmstead', 'centaurcamp', 'beastbones', 'waterhole', 'barrow', 'caravan', 'highkeep', 'stonecircle', 'trollterrace'], cave: ['minehead', 'shrooms', 'spidernest', 'crystals', 'koboldcamp'],
   crypt: ['mausoleum', 'bonepit', 'ritual'], swamp: ['sunken', 'wasphive', 'stilthut', 'mangrove', 'oozepit'], snow: ['gnomewreck', 'longhouse', 'yeticave', 'gnomedrill', 'icespire'],
   jungle: ['ziggurat', 'dinonest', 'junglehut', 'idolhead', 'tarpit'], desert: ['statue', 'banditcamp', 'trollaltar', 'ruins', 'oasis', 'hive', 'twilightcamp'], canyons: ['roost', 'greattotem', 'brambleden', 'wolfden', 'raptornest', 'kodograve'],
 };
@@ -32,7 +34,8 @@ export const MARK_NAMES: Record<MarkKind, string> = {
   dragon: "The Dragon's Bones", forge: 'The Embervein Forge', emberaltar: 'The Ember Altar', dwarfgate: 'The Dwarven Gate', eggclutch: 'The Egg Clutch',
   wreck: 'The Shipwreck', nagashrine: 'The Naga Shrine', lookout: "The Smugglers' Lookout", jetty: 'The Old Jetty', treasure: 'The Buried Hoard',
   chapel: 'The Ruined Chapel', plaguecamp: 'The Plague Camp', witchhut: "The Witch's Hut", graveyard: 'The Graveyard', bonepit: 'The Bone Pit', ritual: 'The Ritual Circle', wraithstones: 'The Wraith Stones', barn: 'The Abandoned Barn',
-  moonwell: 'The Moonwell', furbolgden: 'The Furbolg Den', webnest: 'The Web Nest', sentineltower: "The Sentinels' Tower", felcircle: 'The Fel Circle',
+  moonwell: 'The Moonwell', furbolgden: 'The Furbolg Den', webnest: 'The Web Nest', sentineltower: "The Sentinels' Tower",
+  felcircle: 'The Fel Circle', demonportal: 'The Demon Gate', corruptwell: 'The Tainted Moonwell', infernalcrater: 'The Infernal Crater', jadesprings: 'The Jadefire Springs',
   farmstead: 'The Farmstead', centaurcamp: 'The Centaur Camp', beastbones: 'The Great Bones', waterhole: 'The Waterhole', barrow: 'The Barrow', caravan: 'The Wrecked Caravan', highkeep: 'The Highland Keep', stonecircle: 'The Stone Circle', trollterrace: 'The Troll Terraces',
   minehead: 'The Mine Head', shrooms: 'The Glowcap Grotto', spidernest: "The Widows' Nest", crystals: 'The Crystal Field', koboldcamp: 'The Kobold Camp',
   mausoleum: 'The Mausoleum',
@@ -116,6 +119,10 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   stonecircle: { r: 8, back: 6, mobs: ['gryphon', 'silvermane', 'centaurcaster'], alt: true }, // (the gryphons' and the silvermanes' standing stones)
   trollterrace: { r: 9, back: 7, mobs: ['centaur', 'centaurbrute'], alt: true },
   farmstead: { r: 9, back: 7, mobs: ['harvestgolem', 'harvestwatcher'] }, // (Westfall's: the harvest golems' farm, Steve 2026-12-15)
+  demonportal: { r: 9, back: 7, mobs: ['dreadlord', 'felguard', 'imp', 'pactwarlock', 'pactenforcer'] }, // (the Legion's way in: its lords and the warlocks who opened it)
+  corruptwell: { r: 8.5, back: 6.5, mobs: ['satyrcaster', 'satyr', 'satyrrogue', 'bogbeast'] }, // (a moonwell the satyrs fouled)
+  infernalcrater: { r: 9, back: 6.5, mobs: ['infernal', 'felhound'] },
+  jadesprings: { r: 8, back: 6, mobs: ['bogbeast', 'felhound', 'succubus'] },
   kodograve: { r: 9, back: 7, mobs: ['kodo', 'raptor', 'canyonwolf'], alt: true }, // (the canyons' Desolace)
 };
 
@@ -459,9 +466,24 @@ export function markProps(m: Mark, r: () => number): Prop[] {
     case 'wraithstones':
       model('lm_wraith_stones', [[0, 0, 0.9], ...[0, 1, 2, 3, 4].map(i => [Math.cos(i / 5 * Math.PI * 2 + 0.6) * 4, -Math.sin(i / 5 * Math.PI * 2 + 0.6) * 4, 0.5] as [number, number, number])]);
       ring(3, 5.5, m.r - 0.5, [['hw_grave_broken', HW * 1.2], ['hw_dead_s', HW * 1.3]], 0.3, 1.2); break;
+    case 'demonportal':
+      model('lm_demon_portal', [[-2.6, 0, 1.0], [2.6, 0, 1.0], [0, 0.6, 0.6]]);
+      ring(5, 5.5, m.r - 0.5, [['fw_dead_s', 1.2], ['fw_mush', 2.6], ['hw_skull', 0.9], ['fw_rock', 1.2]], 0, 1.2); break;
+    case 'corruptwell': {
+      out.push({ kind: 'fw_moonwell', x: m.x, z: m.z, rot: f, scale: 1, r: 3.2 });
+      for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3; if (Math.cos(a) > 0.9) continue; put(k % 3 === 1 ? 'fw_ruin_wall' : 'fw_column', a, 6.8, k % 3 === 1 ? 0.5 : 1.15, 0.5, f + a + (k % 2 ? 0.3 : -0.2)); }
+      ring(5, 6.5, m.r - 0.5, [['fw_mush', 3], ['fw_flower', 3], ['fw_dead_s', 1.2]], 0, 1.0);
+      break;
+    }
+    case 'infernalcrater':
+      model('lm_infernal_crater', [[0, 0, 1.4], [2.2, -1.2, 0.6], [-2.4, 1.0, 0.6]]);
+      ring(5, 6, m.r - 0.5, [['fw_rock', 1.4], ['fw_rock', 0.9], ['fw_dead_s', 1.2], ['hw_bone_a', 0.9]], 0.4, 1.0); break;
+    case 'jadesprings':
+      model('lm_jade_springs', [[-2.2, 1.6, 0.8], [2.4, 1.2, 0.7]]);
+      ring(5, 5.5, m.r - 0.5, [['fw_mush', 3], ['fw_mush_b', 3], ['fw_flower', 3], ['fw_dead_s', 1.1]], 0, 1.0); break;
     case 'felcircle':
       model('lm_fel_circle', [[0, 0, 0.8], [-2.6, -2.2, 0.5], ...[0, 1, 2, 3, 4, 5].map(i => [Math.cos(i / 6 * Math.PI * 2 + 0.4) * 4.2, -Math.sin(i / 6 * Math.PI * 2 + 0.4) * 4.2, 0.5] as [number, number, number])]);
-      ring(3, 5.5, m.r - 0.5, [['mw_mush', 2.4], ['mw_bush', 1.2]], 0, 1.2); break;
+      ring(3, 5.5, m.r - 0.5, [['fw_mush', 2.4], ['fw_bush', 1.2]], 0, 1.2); break;
     case 'sentineltower': model('lm_sentinel_tower', [[0, 0, 2.4]]); ring(4, 4, m.r - 0.5, [['mw_column', 1.0], ['mw_flower', 3], ['mw_bush', 1.2]], 0.3, 1.0); break;
     case 'caravan': model('lm_caravan', [[-0.4, -1.1, 1.1], [0.4, 1.1, 1.1], [2.8, 0.6, 0.5], [3.2, -1.2, 0.5]]); ring(3, 5, m.r - 0.5, [['f_bush_2_a', 1.2], ['sack', 1]], 0.3, 1.0); break;
     case 'barrow':

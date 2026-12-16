@@ -124,7 +124,7 @@ the band's bottom up to five above it.
   | Chimaera Horns | collect | 8 chimaera horns | the red canyons' Cliffwing Chimaeras | 60% | 260 |
   | Crystal Harvest | collect | 8 basilisk crystals | the red canyons' Crystalback Basilisks | 60% | 260 |
   | Stonetears | collect | 5 stonetears | the red canyons' Rimrock Giants | 60% | 280 |
-  | Living Moss | collect | 6 clumps of living moss | Moonwood's Rotroot Flayers (Felwood's, once it's built) | 60% | 270 |
+  | Living Moss | collect | 6 clumps of living moss | The Jadeblight Weald's Rotroot Flayers | 60% | 270 |
   | Pitch Globs | collect | 6 pitch globs | the jungle's Blackpitch Lurkers | 60% | 270 |
   | Crocolisk Teeth | collect | 8 crocolisk teeth | the swamp's Mirejaw Crocolisks | 60% | 260 |
   | Reefclaw Pincers | collect | 8 makrura pincers | the pirate cove's Reefclaw makrura (pinchers and shellbacks) | 55% | 260 |
@@ -165,17 +165,17 @@ the band's bottom up to five above it.
   | Candle Stubs | collect | 10 candle stubs | the cave's kobolds (diggers and rockcallers) | 60% | 260 |
   | Gloamfeather Plumes | collect | 8 Gloamfeather plumes | Moonwood's owls | 60% | 260 |
   | Glimmering Wingscales | collect | 8 glimmering wingscales | Moonwood's faerie dragons (darters) | 60% | 260 |
-  | Essence of the Void | collect | 8 void essences | Moonwood's Bound Voidwalkers | 60% | 260 |
+  | Essence of the Void | collect | 8 void essences | The Jadeblight Weald's Bound Voidwalkers | 60% | 260 |
   | Starfallen Essence | collect | 8 Starfallen essences | Moonwood's Starfallen Apparitions | 60% | 260 |
-  | Signets of Dread | collect | 4 dread signets | Moonwood's Duskmantle Dreadlords | 75% | 280 |
-  | Smouldering Fel Cores | collect | 5 fel cores | Moonwood's Shardfall Infernals | 70% | 260 |
+  | Signets of Dread | collect | 4 dread signets | The Jadeblight Weald's Duskmantle Dreadlords | 75% | 280 |
+  | Smouldering Fel Cores | collect | 5 fel cores | The Jadeblight Weald's Shardfall Infernals | 70% | 260 |
   | Owlbeast Talons | collect | 8 owlbeast talons | the wild plains' Highland Owlbeasts | 60% | 260 |
   | Moonkin Feathers | collect | 8 moonkin feathers | Moonwood's moonkin (thrashers and starcallers) | 60% | 260 |
   | Moonpetal Blooms | collect | 8 moonpetal blooms | Moonwood's Grovewild dryads (spearmaidens and thornguards) | 60% | 260 |
-  | Fel Tendrils | collect | 6 fel tendrils | Moonwood's Spellmaw Felhounds | 60% | 260 |
-  | Sigils of the Pact | collect | 8 Ebon sigils | Moonwood's Ebonpact cultists (warlocks and enforcers) | 60% | 260 |
-  | Imp Horns | collect | 8 imp horns | Moonwood's Cackling Imps (by the satyrs' fel circle) | 60% | 260 |
-  | Satyr Horns | collect | 8 satyr horns | Moonwood's Shadehorn satyrs (ravagers, hellcallers and nightstalkers) | 60% | 260 |
+  | Fel Tendrils | collect | 6 fel tendrils | The Jadeblight Weald's Spellmaw Felhounds | 60% | 260 |
+  | Sigils of the Pact | collect | 8 Ebon sigils | The Jadeblight Weald's Ebonpact cultists (warlocks and enforcers) | 60% | 260 |
+  | Imp Horns | collect | 8 imp horns | The Jadeblight Weald's Cackling Imps (by the satyrs' fel circle) | 60% | 260 |
+  | Satyr Horns | collect | 8 satyr horns | The Jadeblight Weald's Shadehorn satyrs (ravagers, hellcallers and nightstalkers) | 60% | 260 |
   | Claw Necklaces | collect | 8 claw necklaces | Moonwood's furbolgs (ravagers and totemcallers) | 60% | 260 |
   | Moonsilver Sigils | collect | 10 moonsilver sigils | Moonwood's night elves (sentinels and druids) | 55% | 260 |
   | Glowing Cogs | collect | 10 glowing cogs | the snowfields' leper gnomes (scrappers, sparkwrights and radguards) | 55% | 260 |
@@ -247,16 +247,16 @@ the band's bottom up to five above it.
   | Back to the Deep | slay | lay 10 drowned to rest | the pirate cove's drowned sailors and headless gunners | every kill | 200 |
   | Hush the Night | slay | slay 10 owls | Moonwood's owls | every kill | 200 |
   | Wings in the Moonlight | slay | slay 10 faerie dragons | Moonwood's faerie dragons (darters) | every kill | 200 |
-  | Banish the Bound | slay | banish 10 Bound Voidwalkers | Moonwood's Bound Voidwalkers | every kill | 200 |
+  | Banish the Bound | slay | banish 10 Bound Voidwalkers | The Jadeblight Weald's Bound Voidwalkers | every kill | 200 |
   | The Restless Highborne | slay | slay 10 Starfallen Apparitions | Moonwood's Starfallen Apparitions | every kill | 200 |
-  | Lords of the Dusk | slay | slay 4 Duskmantle Dreadlords | Moonwood's Duskmantle Dreadlords | every kill | 220 |
-  | Stones from the Sky | slay | shatter 6 Shardfall Infernals | Moonwood's Shardfall Infernals | every kill | 200 |
+  | Lords of the Dusk | slay | slay 4 Duskmantle Dreadlords | The Jadeblight Weald's Duskmantle Dreadlords | every kill | 220 |
+  | Stones from the Sky | slay | shatter 6 Shardfall Infernals | The Jadeblight Weald's Shardfall Infernals | every kill | 200 |
   | Owlbeast Country | slay | slay 10 owlbeasts | the wild plains' Highland Owlbeasts | every kill | 200 |
   | Clear the Roosts | slay | slay 10 moonkin | Moonwood's moonkin | every kill | 200 |
   | Thorns in the Glade | slay | slay 12 dryads | Moonwood's Grovewild dryads | every kill | 200 |
-  | Call Off the Hounds | slay | slay 8 felhounds | Moonwood's Spellmaw Felhounds | every kill | 200 |
-  | Break the Ebonpact | slay | slay 12 cultists | Moonwood's Ebonpact cultists | every kill | 200 |
-  | Drive Out the Shadehorn | slay | slay 12 satyrs | Moonwood's Shadehorn satyrs | every kill | 200 |
+  | Call Off the Hounds | slay | slay 8 felhounds | The Jadeblight Weald's Spellmaw Felhounds | every kill | 200 |
+  | Break the Ebonpact | slay | slay 12 cultists | The Jadeblight Weald's Ebonpact cultists | every kill | 200 |
+  | Drive Out the Shadehorn | slay | slay 12 satyrs | The Jadeblight Weald's Shadehorn satyrs | every kill | 200 |
   | Trouble in the Dens | slay | slay 12 furbolgs | Moonwood's furbolgs | every kill | 200 |
   | Break the Watch | slay | slay 12 night elves | Moonwood's night elves (sentinels and druids) | every kill | 200 |
   | Clip Their Wings | slay | slay 12 harpies | the red canyons' harpies (raiders and stormcallers) | every kill | 200 |
@@ -271,7 +271,7 @@ the band's bottom up to five above it.
   | Two Heads, No Mercy | slay | slay 8 chimaeras | the red canyons' Cliffwing Chimaeras | every kill | 200 |
   | Eyes of Stone | slay | slay 10 basilisks | the red canyons' Crystalback Basilisks | every kill | 200 |
   | Felling the Mountain | slay | slay 5 giants | the red canyons' Rimrock Giants | every kill | 220 |
-  | Weeding the Wood | slay | slay 6 moss flayers | Moonwood's Rotroot Flayers (Felwood's, once it's built) | every kill | 220 |
+  | Weeding the Wood | slay | slay 6 moss flayers | The Jadeblight Weald's Rotroot Flayers | every kill | 220 |
   | Out of the Pits | slay | slay 6 tar beasts | the jungle's Blackpitch Lurkers | every kill | 220 |
   | Scour the Mire | slay | slay 10 oozes | the swamp's Bog and Tar Oozes | every kill | 200 |
   | Jaws of the Mire | slay | slay 10 crocolisks | the swamp's Mirejaw Crocolisks | every kill | 200 |
@@ -332,6 +332,7 @@ the band's bottom up to five above it.
   | The Hollow Hag | boss | not offered (not rebuilt WoW-style yet); defeat her in her lair | the haunted woods' far quarter | — | 320 |
   | Captain Redbrine | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair (by his hoard) | the pirate cove's far quarter | — | 320 |
   | The Night Warden | boss | defeat her in her lair | Moonwood's far quarter | — | 320 |
+  | The Jadefire Lord | boss | defeat him in his lair | the Jadeblight Weald's far quarter | — | 330 |
   | The Storm Matriarch | boss | defeat her in her lair | the red canyons' far quarter | — | 320 |
   | Old Thunderhoof | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the wild plains' far quarter | — | 320 |
   | The Witch Doctor | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the jungle's far chunk | — | 320 |
@@ -356,6 +357,7 @@ the band's bottom up to five above it.
   | The desert | The Sand Reaver | two thornhulks | quick: short wind-ups and lighter hits, coming often |
   | The snowfields | The Rime Fiend | two yetis | the toughest: a wide, crushing blow |
   | Moonwood | The Night Warden | two Nightwood Sentinels | the sentinels' captain, a sentinel grown huge: a long, sweeping glaive slash (3.2 m, a broad arc) |
+  | The Jadeblight Weald | The Jadefire Lord | two Shadehorn Ravagers | the satyrs' lord, a ravager grown huge: both claws raked through a wide arc (3 m) |
 - **A quest handed in** gives its XP (by its level, as below) and the **reward you picked** of its three: flung from its giver,
   landing out of your reach so you see it fall, its colour showing what it is (two-handed weapons only from level 10, when you can use them). Walk over it to pick it up, or it comes to you by itself 1.6 s after it lands, so
   it's never left behind.
@@ -393,7 +395,7 @@ the band's bottom up to five above it.
   changed only by New town), and the zones out in the wild, **laid out afresh every time you fly there** (a new
   seed from the run's random numbers; four tried, for one with enough of the mobs each quest taken for it wants, else the town-seed layout the quests were judged on, which has them):
   **Gloomwood** (the forest) and a zone for each biome: the wild plains, cave, swamp, crypt, desert, haunted woods,
-  jungle, snowfields, dragon peaks, pirate cove, red canyons and Moonwood (a new zone goes on the end of `ZONES`). Each is the same size:
+  jungle, snowfields, dragon peaks, pirate cove, red canyons, Moonwood and the Jadeblight Weald (a new zone goes on the end of `ZONES`). Each is the same size:
   **7 × 6 chunks** of 64 m (448 × 384 m). **Only the zone you're in is laid out in the view and drawn**; which zones
   have enough of a quest's mobs is judged from a layout of each from the town's seed (camps only, no scenery).
 - **The flight master**: one in your city, where you start (a gold **wing** over his head, a flag of the town's
@@ -420,6 +422,7 @@ the band's bottom up to five above it.
   | cove | The Sorrowtide Coast | Moonspray Point |
   | canyons | The Skyspire Canyons | Windcrest Post |
   | moonwood | Mistvale | Elunara |
+  | felwood | The Jadeblight Weald | Thornbough Glade |
 
   Only the city has a name of its own (one of 24, kept from run to run). Landing in a wild zone brings up its
   settlement's name with the zone's under it, and walking out of the gate the zone's name alone (every stretch of the
@@ -538,6 +541,12 @@ the band's bottom up to five above it.
   - **Haunted woods:** a ruined chapel with its bell tower (11 m; ghosts, wraiths or witches), a lych-gate and graves
     in front, a gallows; the Deathless plague camp (9 m): ragged tents, glowing vats, a plague cart, a cauldron.
   - **Moonwood:** a moonwell (9 m; druids or sentinels), glowing, curved spires over it, columns and an elven arch.
+  - **The Jadeblight Weald:** the satyrs' fel circle (8 m, moved from Moonwood); a Demon Gate (9 m; dreadlords, felguards,
+    imps or the Ebonpact), a Legion portal of horned black stone round a sheet of fel fire on a rune-cut dais, braziers
+    burning green; the Tainted Moonwell (8.5 m; satyrs or flayers), Moonwood's well gone fel green among stained columns;
+    the Infernal Crater (9 m; infernals or felhounds), a scorched pit ringed by thrown-up rock round a fallen infernal's
+    stone heart cracked with fel fire; and the Jadefire Springs (8 m; flayers, felhounds or succubi), three rims of dark
+    stone brimming with glowing jadefire under a dead black tree (`scripts/blender/lm_fel.py`).
   - **Wild plains:** a centaur camp (10 m): hide tents round a fire pit, bone fences, two skull totems.
   - **Cave:** a mine head in a heap of rock, rails, a loaded cart (9 m; kobolds). **Crypt:** a mausoleum with obelisks
     and graves (9 m; skeletons). **Swamp:** a sunken temple, columns, a great stone face, murloc huts (10 m; murlocs or
@@ -556,7 +565,7 @@ the band's bottom up to five above it.
     (peaks; ironguard), and a dragon's clutch of eggs in embers (whelps, drakes); a pirates' jetty over the shallows and
     a dug-up treasure chest with its digger's skeleton (cove); a ruined barn (haunted; zombies) and a ring of black
     pillars round a spectral brazier (wraiths, ghosts); a night elf sentinel tower (Moonwood; sentinels, druids) and a
-    satyrs' fel circle of toppled white stones (satyrs, succubi, felhounds and imps); a centaur barrow ringed with standing stones and a raided
+    satyrs' fel circle of toppled white stones (the Jadeblight Weald since 2026-12-16; satyrs and the Legion's demons); a centaur barrow ringed with standing stones and a raided
     caravan (plains; centaurs); a glowing crystal outcrop (cave; rockcallers) and a kobold candle camp (kobolds); a great
     mangrove on arching roots (swamp, shallows allowed; crocolisks, serpents, adders, frogs) and a bubbling ooze pit (oozes, mirefins); a leper
     gnome drilling rig with leaking green barrels (snowfields; gnomes) and a crown of ice spires (snowlings); a fallen
@@ -712,18 +721,28 @@ the band's bottom up to five above it.
   of old elven ruins (columns, carved pillars, broken walls). **Night elves**: Nightwood sentinel patrols, druid
   circles and war bands of both, more and bigger further in; and its **wildlife**, each kind in its own herd or pack:
   herds of **Duskhorn Stags** (rebuilt WoW-style, 2026-12-14: three at first, up to five further in) and foxes that leave you be until hit, and nests of **Thornleg Lurkers**, big spiky spiders (its wolves are Gloomwood's and the red canyons' now). **Furbolg dens**
-  (2026-12-14): two ravagers at first, up to three and two totemcallers further in. **Shadehorn satyr covens** (2026-12-14):
-  two ravagers at first, then a hellcaller among them, nightstalkers and more hellcallers further in. **Ebonpact cults** (2026-12-15; our Shadow Council, parked here for the planned Felwood zone, often guarding the Fel Circle): an enforcer and a warlock at first, up to two enforcers and three warlocks further in. **Shadowlash succubi** (2026-12-15,
-  parked here until Felwood is built): pairs at first, then two with a satyr, three, and three with a hellcaller further in; the fel circle stands behind one of their camps when it can. **Duskmantle Dreadlords** (2026-12-16, parked here until Felwood is built): a dreadlord commanding felguards, one at first, two further in, a succubus with them deepest; the fel circle lists them. **Felsworn Legionnaires** (2026-12-15, parked here until Felwood is built too): one with a succubus at first, then one with two satyrs, two with a succubus, and two with a succubus and a hellcaller further in. **Rotroot Flayers** (2026-12-16, moss-flayer bog beasts moved from Gloomwood, parked here until Felwood is built): alone at first, then in pairs. **Grovewild dryad glades** (2026-12-14): two spearmaidens at first, a
+  (2026-12-14): two ravagers at first, up to three and two totemcallers further in. **Grovewild dryad glades** (2026-12-14): two spearmaidens at first, a
   thornguard among them later, up to five with two thornguards further in. **Moonkin roosts** (2026-12-14):
   two thrashers at first, then a starcaller among them, up to three thrashers and two starcallers further in. Its boss is **the Night Warden**, the sentinels' captain
   (for now the sentinel drawn 3.8 m tall), two sentinels rising with her. Its music is the haunted woods' for now.
   **Duskplume hippogryphs** (2026-12-14) in flocks, two at first, up to four further in. **Gloamfeather owls** (2026-12-14)
   in parliaments: two at first, three later, four and a pair further in (one snowy type since 2026-12-15).
-  **Spellmaw Felhounds** (2026-12-15): demon hounds in pairs, threes further in, and at the satyrs' fel circle;
-  parked here until Felwood (the planned demon zone) is built.
   **Glimmerwing faerie dragons** (2026-12-14) in flights of darters (two at first, up to four further in), passive until hit. **Starfallen Apparitions** (2026-12-15) haunt it, hooded Highborne ghosts of light: two at first, up to five
-  further in. **Bound Voidwalkers** (2026-12-15), demons of shadow, each called up by a satyr hellcaller beside it: one and one at first, two and two further in, and they stand guard at the Fel Circle. **Shardfall Infernals** (2026-12-15), demons of stone and fel fire, by the Fel Circle until Felwood is built: one alone at first, then called down beside the satyrs' hellcallers, two together further in. **Cackling Imps** (2026-12-15) from the second tier on, three or four with a Shadehorn Hellcaller who called them, or in packs of their own, the fel circle's camps among them (parked here till a Felwood zone is built). Meant to hold the other Ashenvale folk later (nightsabers).
+  further in. Its Shadehorn satyrs and the demons parked here while they were built moved to the Jadeblight Weald
+  (2026-12-16). Meant to hold the other Ashenvale folk later (nightsabers).
+- **The Jadeblight Weald** (`felwood`, settlement Thornbough Glade; 2026-12-16, Steve's zone plan: after WoW's Felwood,
+  with the Blasted Lands' infernals): a corrupted wood in a sickly jade haze, black dead trees and the odd oak in
+  sickly olive leaf (`fw_*` scenery, recoloured by the view), dark rock, fel-green toadstools and flowers glowing, and
+  **jadefire pools** (its chunks' `v` cells, drawn as the dragon peaks' lava in fel green; you can't walk in them). Its
+  chunk deck (`src/engine/chunks/felwood.ts`, from `scripts/chunk-decks.py`): Thornbough Glade, the Jadefire Throne
+  (the lair), five landmark pieces and five links (Twin Blights, the Withered Stands, the Rotwood, the Jadefire Pools,
+  the Blighted Aisles). It holds only the Burning Legion and those who serve it, all moved from Moonwood: **Shadehorn
+  satyrs** (ravagers, nightstalkers, hellcallers, the hellcallers with the **Bound Voidwalkers** and **Cackling Imps**
+  they call up), **Shadowlash succubi**, **Spellmaw Felhounds**, **Felsworn Legionnaires**, **Shardfall Infernals**,
+  **Duskmantle Dreadlords** with their felguards, the **Ebonpact** (our Shadow Council: warlocks and enforcers) and
+  **Rotroot Flayers** (Felwood's corrupted bog beasts), each kind in its own chunk as everywhere. Its boss is **the
+  Jadefire Lord**, the satyrs' lord (a Shadehorn Ravager drawn 3.8 m tall), raking both claws through a wide arc, two
+  satyrs rising with him. Its music and ambience are the haunted woods' for now.
 - **The jungle** (open ground among dense thickets of palms, willows and bamboo): a mossy floor in a steamy green shade, walled by palms, bamboo,
   willows and bushes, with flowers, ferns, mushrooms, vines, skull totems and pots, and torches. Tribesmen's war
   parties, Vinefang troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses; and **dinosaurs** (Quaternius's animated dinosaurs): herds of
@@ -1603,7 +1622,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Crystalback Basilisk | 260 | 16 | 1 s | 4 | The red canyons' basilisks, in twos to fours: a low six-legged lizard under a high dark shell spotted gold, teal crystals growing from it; rears back and snaps its jaws shut in a lunge (a 1.9 m reach). Slow. Can't be interrupted |
 | Rimrock Giant | 760 | 32 | 1.45 s | 9 | The red canyons' mountain giants, an elite: a hunched hulk of light grey stone over twice the knight's height, a long stone face under a fluted crown (deep sockets, a grimace of teeth, a beard in great locks down its chest), shaggy yellow-green moss over the shoulders and back and round the face, long arms ending in huge fists; always alone, and passive: it leaves you be until you strike it (Steve). Very slow; a huge overhead two-fisted slam (a 2.7 m reach), barely moved by knockback. Can't be interrupted |
 | Blackpitch Lurker | 260 | 16 | 1.1 s | 4 | The jungle's tar beasts (Un'Goro's, parked by the Tar Pits until an Un'Goro zone ships), alone at first, in twos further in: a hunched hulk of glossy blue-black tar 3 m tall, cords round its forearms and thighs, green moss only on top (head, shoulders and back) sprouting pale flowers, a small sunken face with pale eyes and a beard of moss tendrils, long arms ending in three great hooked claws; a normal mob, not an elite: a slow two-armed clawing slam. Hitting it interrupts it |
-| Rotroot Flayer | 520 | 25 | 1.3 s | 7 | A bog beast (Dire Maul's Warpwood moss flayers, Felwood's corrupted bog beasts), parked in Moonwood until Felwood is built: the tar beast's hunched hulk, 2.4 m (Steve: smaller) in a dark mossy hide, a deep green mane over its head and back with yellow flowers, a small sunken face with a moss beard, and great shards of crimson bark plating its arms and legs; a slow, heavy slam (1.8 m). Alone at first, then in pairs. Staggers only now and then |
+| Rotroot Flayer | 520 | 25 | 1.3 s | 7 | A bog beast (Dire Maul's Warpwood moss flayers, Felwood's corrupted bog beasts), in the Jadeblight Weald: the tar beast's hunched hulk, 2.4 m (Steve: smaller) in a dark mossy hide, a deep green mane over its head and back with yellow flowers, a small sunken face with a moss beard, and great shards of crimson bark plating its arms and legs; a slow, heavy slam (1.8 m). Alone at first, then in pairs. Staggers only now and then |
 | Mirejaw Crocolisk | 210 | 14 | 0.9 s | 4 | The swamp's crocolisks, in twos and threes: long and low on six legs, green-grey down the sides, a duller green ribbed back between rows of tan spikes, a pale belly, a scowling head with whiskered jaws that lunge and snap (a 1.9 m reach). Can't be interrupted |
 | Reefclaw Pincher | 200 | 13 | 0.85 s | 3 | The pirate cove's makrura, two to four together on the sand: lobster-men, squat on four splayed pointed legs under a great red-orange carapace spotted cream, a pale ridged belly, small hooded stalked eyes, horn-like antennae and a beard of feelers, two huge claws held low in front; crushes with both claws at once (1.7 m). Hitting it interrupts it |
 | Reefclaw Shellback | 290 | 17 | 1 s | 5 | The Reefclaws' heavy-shelled kind among the later camps, as the old world's horned makrura: a maroon shell ringed with spiked plates, great red horn antennae with glowing tips, small glowing eyes, four glowing tendrils hanging from the mouth, long hooked claws; slower, tougher, a longer crushing reach (1.9 m). Can't be interrupted |
@@ -1644,7 +1663,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Frost Raider | 110 | 9 | 0.85 s | 2 | The snowfields': axe-men in war parties. Hitting it interrupts it |
 | Shadowmaw Worg | 200 | 13 | 0.75 s | 4 | The haunted woods' worgs, in packs of two to four: a wolf grown huge, a great black mane, long legs, jaws agape, pale glowing eyes; quick, a lunging bite. Hitting it interrupts it |
 | Runescar Plaguehound | 170 | 12 | 0.7 s | 4 | The haunted woods' plague dogs (the Plaguelands' darkhounds, here until that zone comes), in packs of two to four: a lean, deep-chested slate-grey hound on long legs, a long snout bared in a grin of teeth, tall swept-back ears, a ragged bone-white mane, glowing green rune circles on its shoulders and haunches, its paws wrapped in green plague fire; a snapping bite. Hitting it interrupts it |
-| Spellmaw Felhound | 210 | 14 | 0.75 s | 5 | Moonwood's demon hounds (Felwood's, parked by the satyrs' fel circle until Felwood is built), in pairs, threes further in: a low orange-red scaly hound netted with dark cracks, an eyeless jaw full of teeth, two bone horns sweeping forward, a black-and-bone banded back with a fringe of quills and two tentacles arching over its head, each ending in a red star; quick, a savage bite. Hitting it interrupts it |
+| Spellmaw Felhound | 210 | 14 | 0.75 s | 5 | The Jadeblight Weald's demon hounds, in pairs, threes further in: a low orange-red scaly hound netted with dark cracks, an eyeless jaw full of teeth, two bone horns sweeping forward, a black-and-bone banded back with a fringe of quills and two tentacles arching over its head, each ending in a red star; quick, a savage bite. Hitting it interrupts it |
 | Gutstitch Butcher | 420 | 26 | 1.3 s | 6 | The abomination: a 3 m hulk of stitched dead flesh, its belly split open (ribs across the gash, guts spilling, an iron band riveted over it), a cleaver, a meat hook and a third arm with another cleaver; slow, with a heavy chop (2.1 m). The Plaguelands' brute, in the haunted woods till that zone ships, leading zombies. Staggers only a little when hit |
 | Gutstitch Spewer | 340 | 20 | 1.2 s | 6 | The Butcher's bile-bloated kin: sallow green hides, the gash and the boils on its back full of glowing bile; keeps about 9 m back and spits bile. Among the later abomination camps |
 | Mossrot Shambler | 170 | 13 | 0.85 s | 4 | A risen troll of the Mossrot tribe (the Plaguelands' Zul'Mashar trolls, in the haunted woods till that zone ships): hunched, bleached parchment skin bound in grave wraps, a dead-white mohawk and muttonchops, moss-green feet, a mossy hide over one shoulder, eyes a dim green glow; rakes with both claws (1.6 m). Hitting it interrupts it |
@@ -1653,7 +1672,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Grimhowl Nightcaller | 140 | 15 | 1 s | 4 | The Grimhowl's shadow-weavers: pale silver-furred, a tattered violet mantle, orbs of shadow in both hands; keeps about 9 m back and hurls bolts of shadow. Hitting it interrupts it |
 | Gloamfeather Owl | 150 | 13 | 0.8 s | 3 | Moonwood's owls, in parliaments: always on the wing, hovering upright on long snowy wings barred grey-green, a big round head with a pale face, two glowing yellow eyes, white brows sweeping up into ear tufts and a big amber hooked beak, pale streamers under the tail; it rears back, then swoops and rakes with its talons (1.7 m). Hitting it interrupts it |
 | Glimmerwing Darter | 110 | 11 | 0.75 s | 3 | Moonwood's faerie dragons, in flights, leaving you be until one of the flight is hit: always on the wing, a little turquoise lizard with spotted back, yellow belly and a round frog-like head with big glossy eyes, orange cheek frills and crest, a curled spiral tail, on huge butterfly wings (orange-red to rose, a navy border with yellow spots and a crescent moon); rears back and darts in to bite. Hitting it interrupts it |
-| Bound Voidwalker | 260 | 13 | 1.05 s | 5 | Classic's voidwalker, called up by Moonwood's satyr hellcallers (one beside each hellcaller, two and two further in; the Fel Circle's guards): a hulking demon of deep-blue shadow with no legs, its waist running down into a tail of smoke that floats it over the ground, a great humped back with the shoulders rising round a small low head (two pale eyes under a heavy brow), long thick arms with three-taloned hands, chunky bronze bracers set with green stones; slow and hard to shift, it clubs down with both fists (2.5 m). It finishes its swing when hit (poise) |
+| Bound Voidwalker | 260 | 13 | 1.05 s | 5 | Classic's voidwalker, called up by the Jadeblight Weald's satyr hellcallers (one beside each hellcaller, two and two further in; the Fel Circle's guards): a hulking demon of deep-blue shadow with no legs, its waist running down into a tail of smoke that floats it over the ground, a great humped back with the shoulders rising round a small low head (two pale eyes under a heavy brow), long thick arms with three-taloned hands, chunky bronze bracers set with green stones; slow and hard to shift, it clubs down with both fists (2.5 m). It finishes its swing when hit (poise) |
 | Starfallen Apparition | 150 | 13 | 0.75 s | 4 | Moonwood's Highborne ghosts, made of light rather than flesh (Steve: "more like energy"): a tall peaked cowl with no face, only two glowing eyes, a body of cyan light streaked in spirals and wound round with ribbons of light (Steve: "more swirly, but not like an elemental") drawn in at the waist and running down into a tail bound by three glowing bands that sweeps back low over the ground and curls up to a point like a wisp of smoke (it floats; no legs), long thin arms of light trailing streamers and ending in long talons; drawn self-lit and see-through; two to five together; a two-talon rake. Hitting it interrupts it |
 | Gravespinner Fiend | 300 | 18 | 0.95 s | 6 | The haunted woods' crypt fiends (the Scourge's raised nerubians, of the Plaguelands, Stratholme, Razorfen Downs and Naxxramas; here until the Plaguelands zone ships), alone, in pairs and threes: a gaunt hunched torso standing up out of a spider's body, six banded legs with round bone knee caps and hooked feet, a great dark shaggy abdomen behind, a grey hooded head of its own on a neck (a flat face, a cluster of six dark spider's eyes glowing green, a gem on the brow, two long furred mandibles hanging over the chest, a dark mane down its back); purple wrappings, an olive ribbed belly, a gold sash; big and slow to turn, a lunging rake of both talons |
 | Blightwing Gargoyle | 210 | 14 | 0.85 s | 4 | The haunted woods' gargoyles (the Scourge's, of the Plaguelands, Stratholme and Naxxramas; here until the Plaguelands zone ships), in roosts of two to four: gaunt, hunched, long-armed fiends of cracked blue-grey stone, great dusky bat's wings held high, a bat's pug-nosed face with an underbite of fangs, big pointed ears, plague-green eyes, a shaggy white mane, a whip of a tail with a spade; quick on the ground, a two-claw rake |
@@ -1683,15 +1702,15 @@ items and levels counted before achievements came in count towards them. Defined
 | Moonkin Thrasher | 240 | 15 | 0.95 s | 5 | Moonwood's moonkin, in roosts: great pear-shaped owlbeasts on short legs, brown with a cream belly of scaled feathers, an owl's face, a hooked yellow beak and tall antlers; wings hung with long white-tipped feathers, raking with the talons of both hands (2.9 m to the antler tips). Hitting it interrupts it |
 | Highland Owlbeast | 360 | 20 | 1.05 s | 7 | The wild plains' owlbeasts, up in the highlands only (one, then twos and threes): the moonkin's body drawn bigger (3.4 m to the antler tips) in the Hinterlands' red and black, as Classic's Primitive and Vicious Owlbeasts: a blue-black mantle, face and antlers, flame-red arms and legs, a gold-to-orange belly, bone-white charms. A heavier, slower two-talon rake; hits barely shift it. Hitting it interrupts it |
 | Moonkin Starcaller | 150 | 15 | 1.05 s | 4 | The moonkin's oracles, blue and pale cyan with teal antlers and glowing charms, a moon orb in each hand, in the later roosts: keep about 9 m away and call down moonfire. Hitting it interrupts it |
-| Shadehorn Ravager | 150 | 12 | 0.8 s | 4 | Moonwood's Shadehorn satyrs, in covens: crimson goat-legged demons with tall ridged horns, long ears, a goatee and big clawed hands, raking with both claws (2.3 m to the horn tips). Hitting it interrupts it |
-| Cackling Imp | 80 | 11 | 0.85 s | 3 | Small pale-grey demons with long ridged horns swept back, broad ears and a grin of little teeth, their legs wreathed in yellow fire and a flame in one hand; in Moonwood's later covens, by the satyrs' fel circle (a hellcaller with them, or a pack on their own): keep about 9 m away and throw firebolts. Hitting it interrupts it |
+| Shadehorn Ravager | 150 | 12 | 0.8 s | 4 | The Jadeblight Weald's Shadehorn satyrs, in covens: crimson goat-legged demons with tall ridged horns, long ears, a goatee and big clawed hands, raking with both claws (2.3 m to the horn tips). Hitting it interrupts it |
+| Cackling Imp | 80 | 11 | 0.85 s | 3 | Small pale-grey demons with long ridged horns swept back, broad ears and a grin of little teeth, their legs wreathed in yellow fire and a flame in one hand; in the Jadeblight Weald's later covens, by the satyrs' fel circle (a hellcaller with them, or a pack on their own): keep about 9 m away and throw firebolts. Hitting it interrupts it |
 | Shadehorn Hellcaller | 115 | 14 | 1 s | 4 | The satyrs' casters, violet-skinned with hellfire in one hand, in the later covens: keep about 9 m away and hurl fireballs. Hitting it interrupts it |
 | Grovewild Spearmaiden | 120 | 13 | 0.9 s | 4 | Moonwood's dryads, in glades: lilac-skinned maidens to the waist on a spotted fawn's body, mossy curls, long ears, leaf bra and pauldrons, woven shin wraps over cloven hooves. Keeps about 9 m away and throws spears. Hitting it interrupts it |
 | Grovewild Thornguard | 150 | 13 | 0.8 s | 4 | The dryads' fighters, moss-green as Maraudon's, among the later glades: closes in and stabs with her long spear. Hitting it interrupts it |
-| Duskmantle Dreadlord | 640 | 26 | 1 s | 9 | A dreadlord, one of the Legion's nathrezim lords, Felwood's to come and by Moonwood's fel circle for now, each with felguards at his command: tall and lean, great violet bat's wings held high, long horns swept back from a gaunt pale lilac face with glowing green eyes and fangs, long pointed ears; dark teal plate (huge spiked pauldrons with green gems, a high collar, bracers), a violet tabard with a skull, goat legs on cloven hooves. Rakes with long claws, both hands (2.3 m). Shrugs off most knockback; hitting him doesn't interrupt him |
-| Felsworn Legionnaire | 420 | 24 | 1.2 s | 6 | A felguard, the Burning Legion's foot soldier, Felwood's to come and by Moonwood's fel circle for now: a tall, athletic blue demon (a tall waist plate up to his pecs) with glowing green eyes, a crest of red horns and two great spines rising behind his head, in blood-red plate trimmed in jagged gold (a huge spiked pauldron, spiked knees, flared greaves); a great glaive brought down two-handed (2.4 m, a wide arc). Shrugs off most knockback; hitting him doesn't interrupt him |
-| Shadowlash Temptress | 130 | 12 | 0.8 s | 4 | A succubus of the Burning Legion, the first of Felwood's demons, by Moonwood's fel circle for now: lavender skin, great curved horns, bat wings, a black leather top and high-cut bottom (bare midriff, shoulders and thighs), spiked greaves on cloven hooves and a spined tail; a long whip cracked down across from her shoulder (2.6 m, a narrow arc). Hitting it interrupts it |
-| Ebonpact Warlock | 115 | 15 | 1.05 s | 4 | The Ebonpact's warlocks (our Shadow Council), parked in Moonwood by the Fel Circle until Felwood is built: men in long violet-black robes with a ragged hem and green runes, a high fan of black spikes behind the neck, horned iron pauldrons, green-glowing eyes and a staff of two horns round a fel-green orb: keep about 9 m away and hurl shadow bolts. Hitting it interrupts it |
+| Duskmantle Dreadlord | 640 | 26 | 1 s | 9 | A dreadlord, one of the Legion's nathrezim lords, in the Jadeblight Weald, each with felguards at his command: tall and lean, great violet bat's wings held high, long horns swept back from a gaunt pale lilac face with glowing green eyes and fangs, long pointed ears; dark teal plate (huge spiked pauldrons with green gems, a high collar, bracers), a violet tabard with a skull, goat legs on cloven hooves. Rakes with long claws, both hands (2.3 m). Shrugs off most knockback; hitting him doesn't interrupt him |
+| Felsworn Legionnaire | 420 | 24 | 1.2 s | 6 | A felguard, the Burning Legion's foot soldier, Felwood's to come and by the Jadeblight Weald's fel circle for now: a tall, athletic blue demon (a tall waist plate up to his pecs) with glowing green eyes, a crest of red horns and two great spines rising behind his head, in blood-red plate trimmed in jagged gold (a huge spiked pauldron, spiked knees, flared greaves); a great glaive brought down two-handed (2.4 m, a wide arc). Shrugs off most knockback; hitting him doesn't interrupt him |
+| Shadowlash Temptress | 130 | 12 | 0.8 s | 4 | A succubus of the Burning Legion, in the Jadeblight Weald: lavender skin, great curved horns, bat wings, a black leather top and high-cut bottom (bare midriff, shoulders and thighs), spiked greaves on cloven hooves and a spined tail; a long whip cracked down across from her shoulder (2.6 m, a narrow arc). Hitting it interrupts it |
+| Ebonpact Warlock | 115 | 15 | 1.05 s | 4 | The Ebonpact's warlocks (our Shadow Council), in the Jadeblight Weald, often by the Fel Circle: men in long violet-black robes with a ragged hem and green runes, a high fan of black spikes behind the neck, horned iron pauldrons, green-glowing eyes and a staff of two horns round a fel-green orb: keep about 9 m away and hurl shadow bolts. Hitting it interrupts it |
 | Ebonpact Enforcer | 150 | 12 | 0.85 s | 5 | The Ebonpact's heavies: charcoal leathers, a violet cloth mask, spiked iron pauldrons, a violet tabard with the cult's green eye, swinging a flanged, spiked mace. Hitting it interrupts it |
 | Shadehorn Nightstalker | 125 | 11 | 0.75 s | 4 | The satyrs' rogues, slate-blue with ochre fur and a curved dagger in each hand, in the later covens: quick, stabbing with both blades. Hitting it interrupts it |
 | Furbolg Ravager | 230 | 15 | 1 s | 4 | Moonwood's furbolgs, in dens: hunched brown bear-folk with teal-and-orange feathers behind the ears, a claw necklace and a spiked wooden club, brought down overhead (1.9 m). Hitting it interrupts it |
@@ -1719,7 +1738,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Embervein Firebinder | 150 | 16 | 1.05 s | 4 | The ironguards' fire priests: a crimson robe, a caged-ember staff; keep back and cast fireballs from range |
 | Ember Elemental | 190 | 12 | 0.9 s | 2 | The dragon peaks': a brute of living flame (a broad burning chest, black-bronze bracers, a tail of fire), in twos and threes; a hard punch. Hitting it interrupts it |
 | Magma Behemoth | 460 | 26 | 1.4 s | 5 | The dragon peaks': floating slabs of basalt veined with lava, further in; a slow two-fisted slam, very hard to move. Can't be interrupted |
-| Shardfall Infernal | 420 | 24 | 1.3 s | 6 | Moonwood's, by the Fel Circle (parked there until Felwood is built): a demon of separate grey boulders held together by fel fire, each stone glowing green where it faces the joint, a small skull sunk between huge shoulder stones under a crown of green flame, a Y of fel light down its chest; one alone at first, then beside the satyrs' hellcallers, two together further in. A slow two-fisted smash; can't be interrupted |
+| Shardfall Infernal | 420 | 24 | 1.3 s | 6 | The Jadeblight Weald's, often by the Infernal Crater: a demon of separate grey boulders held together by fel fire, each stone glowing green where it faces the joint, a small skull sunk between huge shoulder stones under a crown of green flame, a Y of fel light down its chest; one alone at first, then beside the satyrs' hellcallers, two together further in. A slow two-fisted smash; can't be interrupted |
 | Hedge Witch | 115 | 14 | 1 s | 3 | The haunted woods': keeps about 9 m away and hurls fire |
 | Deathless Warden | 160 | 13 | 0.95 s | 3 | The haunted woods': the free risen dead, gaunt and rotting, in a blackened iron helm and heavy spiked pauldrons over a ragged lavender shawl and grey scale mail, bones breaking through at elbow and knee; a cleaver of an axe (1.6 m), in bands of three or more. Hitting it interrupts it |
 | Blightsworn Necromancer | 120 | 15 | 1.05 s | 4 | A living cultist of the plague (after Classic's Cult of the Damned), in the haunted woods' skeleton and zombie camps until the Plaguelands come: a black robe to the ground, a tall pointed hat, spiked pauldrons, a staff with a glowing green crystal. He stands among the dead he raised (they lie in the ground, he doesn't), keeps about 9 m back and throws shadow bolts. Hitting it interrupts it |
@@ -1774,6 +1793,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Sea Tentacle | 300 | 18 | 1.15 s | 4 | The pirate cove's: rooted in the shallows (never moves, can't be pushed or knocked back; you go to it), a long, sweeping slap (3.4 m). Sinks back under when it dies. Can't be interrupted |
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |
 | The Night Warden | 1250 | 27 | 1.05 s | 60 | Moonwood's boss: the sentinels' captain, a sentinel drawn 3.8 m tall, a long sweeping glaive slash (3.2 m); two sentinels rise with her. Can't be interrupted |
+| The Jadefire Lord | 1300 | 28 | 1 s | 62 | The Jadeblight Weald's boss: the satyrs' lord, a Shadehorn Ravager drawn 3.8 m tall, both claws raked through a wide arc (3 m); two satyrs rise with him. Can't be interrupted |
 | The Storm Matriarch | 1150 | 24 | 1 s | 60 | The red canyons' boss: the harpies' queen, keeping her distance and hurling lightning; two harpy raiders rise with her. Can't be interrupted |
 | The Ember Wyrm | 1550 | 36 | 1.6 s | 60 | The dragon peaks' boss: the hardest hitter, a huge, wide bite. Can't be interrupted |
 | The Hollow Hag | 1050 | 20 | 0.9 s | 60 | The haunted woods' boss: keeps about 8 m away and throws fire quickly. Can't be interrupted |

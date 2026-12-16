@@ -320,7 +320,6 @@ deck('moonwood', [
     ('furbolgden', 'piece', 'The Furbolg Den', 'the den in the lee of a grove', hollow, W, None, {'mark': 'furbolgden'}),
     ('webnest', 'piece', 'The Web Nest', 'the nest against a dark grove', side, W, None, {'mark': 'webnest'}),
     ('sentineltower', 'piece', "The Sentinels' Tower", 'the tower out in a glade', open_piece, W, None, {'mark': 'sentineltower'}),
-    ('felcircle', 'piece', 'The Fel Circle', 'the circle beside a long grove', ridge, W, None, {'mark': 'felcircle'}),
     ('groves', 'link', 'Twin Groves', 'two great groves', twin, W, None),
     ('glades', 'link', 'Silver Glades', 'small groves everywhere', scatter, W, None),
     ('elder', 'link', 'The Elder Grove', 'one great grove, a glade below', big, W, None),
@@ -368,6 +367,24 @@ deck('cove', [
 ])
 
 
+# ---------------- The Jadeblight Weald (Felwood: black dead woods, jadefire pools) ----------------
+J = '#'
+DENSE.add('felwood')
+deck('felwood', [
+    ('settle', 'settle', 'Thornbough Glade', 'the landing in a glade, dead woods round it', settle, J, None),
+    ('lair', 'lair', 'The Jadefire Throne', 'a horseshoe of black trees, jadefire pools before it', lair, J, lavas((4, 9, 1.3, 1.6), (18, 7, 1.3, 1.3))),
+    ('felcircle', 'piece', 'The Fel Circle', 'the circle beside a long dead wood', ridge, J, lavas((16, 17, 1.2, 1)), {'mark': 'felcircle'}),
+    ('demonportal', 'piece', 'The Demon Gate', 'the gate in the lee of a crescent of dead wood', hollow, J, None, {'mark': 'demonportal'}),
+    ('corruptwell', 'piece', 'The Tainted Moonwell', 'the fouled moonwell in a ring of dead trees', ring, J, None, {'mark': 'corruptwell'}),
+    ('infernalcrater', 'piece', 'The Infernal Crater', 'the crater out in a burnt clearing', open_piece, J, lavas((16, 16, 1.4, 1.1)), {'mark': 'infernalcrater'}),
+    ('jadesprings', 'piece', 'The Jadefire Springs', 'the springs against a black wood, pools spilling out', side, J, lavas((15, 18, 2.2, 1.1)), {'mark': 'jadesprings'}),
+    ('twin', 'link', 'Twin Blights', 'two dead woods, a jadefire pool between', twin, J, lavas((11, 8, 1.1, 0.9))),
+    ('stands', 'link', 'The Withered Stands', 'stands of dead trees everywhere', scatter, J, None),
+    ('rotwood', 'link', 'The Rotwood', 'one great dead wood, a glade below', big, J, None),
+    ('pools', 'link', 'The Jadefire Pools', 'open blight, pools all over', flats, J, lavas((10, 6, 1.6, 1.2), (14, 13, 2, 1.2), (6, 15, 1.2, 1))),
+    ('aisles', 'link', 'The Blighted Aisles', 'two long dead woods, offset', broken, J, None),
+])
+
 # ---------------- Gloomwood, the forest (Feralas-like: deep woods, glades between) ----------------
 def ruins_lair(F, extra=None):  # the ruins (17 m round) in a great glade ringed by wood, open to the south
     m = M()
@@ -392,7 +409,7 @@ deck('forest', [
     ('round', 'link', 'The Round Glade', 'a ring of wood round a glade', ring_link, '#', None, {'max': 2}),
 ])
 
-TITLE = {'forest': 'Gloomwood', 'cave': 'the cave', 'swamp': 'the swamp', 'snow': 'the snowfields', 'jungle': 'the jungle', 'desert': 'the desert', 'peaks': 'the dragon peaks', 'haunted': 'the haunted woods', 'plains': 'the wild plains', 'moonwood': 'Moonwood', 'cove': 'the pirate cove'}
+TITLE = {'forest': 'Gloomwood', 'cave': 'the cave', 'swamp': 'the swamp', 'snow': 'the snowfields', 'jungle': 'the jungle', 'desert': 'the desert', 'peaks': 'the dragon peaks', 'haunted': 'the haunted woods', 'plains': 'the wild plains', 'moonwood': 'Moonwood', 'felwood': 'the Jadeblight Weald', 'cove': 'the pirate cove'}
 for z, ds in DECKS.items():
     var = z.upper() + '_CHUNKS'
     L = [f"// {TITLE[z][0].upper() + TITLE[z][1:]}'s chunks (docs/zone-chunks.md): open country, each map 22 x 22 cells (4 m each), north at the top;",
