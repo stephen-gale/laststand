@@ -362,7 +362,8 @@ async function start() {
   // giver till done, then a gold ? to hand it in). Tap a giver to see theirs: Accept, or Complete Quest.
   /** What a quest asks, and how far along it is. */
   const askLine = (q: QuestDef) => q.kind === 'collect' ? `Collect ${q.need} ${q.items.toLowerCase()}` : q.kind === 'slay' ? `Slay ${q.need} ${q.items.split(' ')[0].toLowerCase()}` : `Defeat ${q.items.replace(/^The /, 'the ')}`;
-  const goalLine = (q: QuestDef, have: number) => q.kind === 'boss' ? `${q.item} slain: ${have}/1` : `${q.items}: ${Math.min(have, q.need)}/${q.need}`;
+  // (The count is its own span, so the quest log can make it pop as it ticks up.)
+  const goalLine = (q: QuestDef, have: number) => q.kind === 'boss' ? `${q.item} slain: <i class="n">${have}</i>/1` : `${q.items}: <i class="n">${Math.min(have, q.need)}</i>/${q.need}`;
   const questXp = (q: QuestDef) => { const ql = questLevel(baseOf(state)); return Math.round(q.xp * mobScale(ql).xp * xpFor(ql, state.level, true)); };
   /** Inputs from the HUD, handed to the next tick: a giver spoken to, the Hearthstone used, a zone to fly to. */
   let pendingTalk: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingNewTown = false, pendingTame: PetFamily | null = null;
@@ -426,14 +427,35 @@ async function start() {
     sfx.learn();
   };
   /** The quest log, right side: each taken quest's name and how it's going (redrawn only when that changes). */
+  // A count going up (a goblin slain, an ear picked up) pops (Steve): the old number swells bright, turns to the new one
+  // at its biggest and shrinks back; the last one shows its full count popping before the line reads Complete.
+  const QUEST_TICK_MS = 1000; // (how long a count's pop lasts)
   let questsKey = '';
+  const questHad = new Map<string, number>(), countUntil = new Map<string, number>();
   const drawQuests = () => {
     const list = state.givers.map((g, k) => ({ g, k })).filter(x => x.g.status === 'taken' || x.g.status === 'done');
-    const key = list.map(x => `${x.k}:${x.g.quest}:${x.g.have}:${x.g.status}`).join('|') + `|${state.crumb ?? ''}`;
+    const now = performance.now();
+    const counting = (id: string) => (countUntil.get(id) ?? 0) > now;
+    const key = list.map(x => `${x.k}:${x.g.quest}:${x.g.have}:${x.g.status}:${counting(`${x.k}:${x.g.quest}`)}`).join('|') + `|${state.crumb ?? ''}`;
     if (key === questsKey) return;
     questsKey = key;
+    const ticks: [HTMLElement, number][] = [];
     // (The quests moved: a breadcrumb to the zone they're in, paid on getting there.)
-    questsEl.innerHTML = (state.crumb ? `<button class="q crumb"><b>Report to ${BIOME_LABEL[state.crumb]}</b><span>Fly there · +${questXpOf(state, QUEST.xp * CHAIN.crumb)} XP</span></button>` : '') + list.map(({ g, k }) => { const q = questDef(state, g.quest); return `<button class="q${g.status === 'done' ? ' done' : ''}" data-giver="${k}"><b>${q.name}</b><span>${g.status === 'done' ? 'Complete' : goalLine(q, g.have)}</span></button>`; }).join('');
+    questsEl.innerHTML = (state.crumb ? `<button class="q crumb"><b>Report to ${BIOME_LABEL[state.crumb]}</b><span>Fly there · +${questXpOf(state, QUEST.xp * CHAIN.crumb)} XP</span></button>` : '') + list.map(({ g, k }) => {
+      const q = questDef(state, g.quest), id = `${k}:${g.quest}`, had = questHad.get(id);
+      const up = had !== undefined && g.have > had && q.kind !== 'boss';
+      if (up && g.status === 'done') countUntil.set(id, now + QUEST_TICK_MS + 500);
+      return `<button class="q${g.status === 'done' ? ' done' : ''}" data-giver="${k}"${up ? ` data-tick="${Math.min(had, q.need)}"` : ''}><b>${q.name}</b><span>${g.status === 'done' && !counting(id) ? 'Complete' : goalLine(q, g.have)}</span></button>`;
+    }).join('');
+    questHad.clear();
+    for (const { g, k } of list) questHad.set(`${k}:${g.quest}`, g.have);
+    for (const b of questsEl.querySelectorAll<HTMLElement>('[data-tick]')) {
+      const n = b.querySelector<HTMLElement>('.n');
+      if (!n) continue;
+      ticks.push([n, Number(n.textContent)]);
+      n.textContent = b.dataset.tick!; n.style.animationDuration = `${QUEST_TICK_MS}ms`; n.classList.add('tick'); // (the old number first, swelling…)
+    }
+    if (ticks.length) setTimeout(() => { for (const [n, v] of ticks) n.textContent = String(v); }, QUEST_TICK_MS * 0.2); // (…turning at its biggest)
   };
   questsEl.addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-giver]'); if (b && !paused && state.phase === 'fight') openQuest(Number(b.dataset.giver), false); });
   hearthBtn.innerHTML = HEARTH_ICON;

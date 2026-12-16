@@ -765,7 +765,10 @@ the band's bottom up to five above it.
   an empty slot; that slot wears a red dot too on the Character screen); leaving the Character screen clears them; tap
   it for the Character screen (the game waits).
 - **The quest log** (right side, under the mini map; pause and mute top left): each taken quest's name over how it's going ("Wolf pelts: 5/10",
-  "Goblins slain: 4/8", "Chieftain slain: 0/1"; "Complete" in green once done). Tap one for its card.
+  "Goblins slain: 4/8", "Chieftain slain: 0/1"; "Complete" in green once done). Tap one for its card. As a count goes up its
+  number pops: the old one swells to twice its size, glowing gold, turns to the new one at its biggest and shrinks back over a
+  second (the last one shows its full count popping before the line reads Complete). Every kill that counts (a slay quest's
+  as well as a collect quest's item) floats up in quest yellow from the mob ("Goblin ear 3/12", "Bat slain 5/12").
 - **The target frame** (on the right, mirrored: its portrait, then name and health under it, the health draining toward the right): what you've targeted, its portrait (live,
   framed on its head), its level coloured by how it compares with yours (?? for a skull), its name and its health (with
   numbers). A boss's and his escort's portrait has a gold, winged frame, as WoW's elites. Its debuffs (Rend, Sunder Armour, Poison Sting, Hunter's Mark) show as icons under its health, as over its health bar; his own frame has a row for his (none yet).
