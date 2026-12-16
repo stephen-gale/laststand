@@ -862,20 +862,20 @@ describe('rage', () => {
 });
 
 describe('talents', () => {
-  it('a point every level up (the first at level 2); rows of three, each opening after 5 points per row above (so a row opens all at once); some talents need every rank of one above', () => {
+  it('a point every level up (the first at level 10); rows of three, each opening after 3 points per row above (so a row opens all at once); some talents need every rank of one above', () => {
     expect(TALENTS.every(x => TALENTS.filter(y => y.tier === x.tier).length === 3)).toBe(true);
     expect(TALENTS.every(x => !x.level)).toBe(true); // (nothing on a row waits for a level of its own)
-    expect(canLearn({}, 1, 'cruelty')).toBe(false); // no point at level 1
-    expect(canLearn({}, 2, 'cruelty')).toBe(true); // the first at level 2
-    expect(canLearn({ cruelty: 4 }, 6, 'flurry')).toBe(false); // row 2 needs 5 points above
-    expect(canLearn({ cruelty: 2, toughness: 3 }, 7, 'flurry')).toBe(true); // (any of the rows above count)
+    expect(canLearn({}, 9, 'cruelty')).toBe(false); // no point before level 10
+    expect(canLearn({}, 10, 'cruelty')).toBe(true); // the first at level 10
+    expect(canLearn({ cruelty: 2 }, 14, 'flurry')).toBe(false); // row 2 needs 3 points above
+    expect(canLearn({ cruelty: 1, toughness: 2 }, 13, 'flurry')).toBe(true); // (any of the rows above count)
     expect(talent('cleave')!.max).toBe(3);
     // Impale needs every rank of Cruelty.
     const base = { toughness: 5, flurry: 5, cleave: 3, bloodCraze: 2 };
-    expect(canLearn({ ...base, cruelty: 4 }, 22, 'impale')).toBe(false);
-    expect(canLearn({ ...base, cruelty: 5 }, 22, 'impale')).toBe(true);
-    expect(canLearn({ cruelty: 5 }, 10, 'cruelty')).toBe(false);
-    expect(validTalents({ cruelty: 2, whirlwind: 1 }, 9)).toEqual({ cruelty: 2 }); // (talents that went are given back)
+    expect(canLearn({ ...base, cruelty: 4 }, 30, 'impale')).toBe(false);
+    expect(canLearn({ ...base, cruelty: 5 }, 30, 'impale')).toBe(true);
+    expect(canLearn({ cruelty: 5 }, 20, 'cruelty')).toBe(false);
+    expect(validTalents({ cruelty: 2, whirlwind: 1 }, 12)).toEqual({ cruelty: 2 }); // (talents that went are given back)
   });
 
   it('there are more ranks than points, so the tree is a choice', () => {
@@ -885,8 +885,8 @@ describe('talents', () => {
   it('talents do what they say', () => {
     const fx = talentFx({ toughness: 5, cruelty: 3 });
     expect(fx.hp).toBe(40); expect(fx.crit).toBeCloseTo(0.06);
-    const s = newGame(1, 7, { level: 6, xp: 0, talents: { toughness: 5 } });
-    expect(s.player.maxHp).toBe(100 + 40 + 20);
+    const s = newGame(1, 7, { level: 14, xp: 0, talents: { toughness: 5 } });
+    expect(s.player.maxHp).toBe(100 + 40 + 52);
   });
 
   it('Shockwave: Charge stuns everything near where you land', () => {
@@ -1670,7 +1670,7 @@ describe('the Archer', () => {
   });
   it('her own talent tree, the Knight\'s slot for slot; its talents work on her moves', () => {
     expect(ARCHER_TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}`)).toEqual(TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}`));
-    expect(validTalents({ cruelty: 5, lethalShots: 3 }, 10, 'archer')).toEqual({ lethalShots: 3 }); // (the Knight's don't carry over)
+    expect(validTalents({ cruelty: 5, lethalShots: 3 }, 14, 'archer')).toEqual({ lethalShots: 3 }); // (the Knight's don't carry over)
     const s = archer(4, ['brute', 0, -8], ['goblin', 1, -9], ['goblin', -1, -9], ['goblin', 0, -10]); s.player.rage = 100;
     for (const e of s.enemies) { e.hp = 99999; e.state = 'stunned'; e.t = 99; }
     s.talents = { impMultishot: 1 }; s.fx = addFx(talentFx(s.talents, 'archer'), s.gear);
