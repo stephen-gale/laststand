@@ -424,15 +424,16 @@ the band's bottom up to five above it.
 - **Rolling ground** (`src/ui/terrain.ts`), only for show: the forest rises and falls in gentle hills and hollows (up to
   about 8 m from top to bottom, new every run), easing down over 12 m to the town and the areas, which stay flat. The
   rules stay on the flat: walking, reach and range ignore the hills.
-- **Gloomwood is laid out afresh every run** from hand-built chunks like every wild zone (below; Steve, 2026-12-16): open
-  woodland, not a maze. Its deck (`src/engine/chunks/forest.ts`) is glades and deep woods: the Woodgate (the settlement),
-  the Old Ruins (the boss's lair, 17 m round, in a great glade), the Lumber Mill, the Old Tower, the Farmstead and the
-  Standing Stones in chunks of their own, and links (twin woods, glades, the deep wood, long rides, a meadow, a round
-  glade). Glades and paths are open ground; the woods thicken from their edge in (`woodDepth`: how far a point is into
-  the woods, worked out once per layout), the odd lone tree out in a glade, no rock ridges. Camps by walk from the
-  settlement (each landmark's nearest camp its own people), the ruins' camp the hardest; four shrines in link chunks;
-  three named stretches of wood, west to east. The forest's south edge stays out of sight: you can't go further south than
-  near it.
+- **Gloomwood is a wild zone like the rest** (Steve, 2026-12-16: "It should just be another zone"): laid out by the same
+  code (`biomeZone`, its ground a `Cave` like the others', the woods its solid cells), with its own deck
+  (`src/engine/chunks/forest.ts`): the Woodgate (the settlement), the Old Ruins (the boss's lair, in a great glade; the
+  ruins' broken wall, 17 m round, and tiled floor round it), the Lumber Mill, the Old Tower, the Farmstead and the
+  Standing Stones in chunks of their own (landmarks in `ZONE_MARKS`, as every zone's, built from the town's and the
+  forest's pieces), and links (twin woods, glades, the deep wood, long rides, a meadow, a round glade). Glades and roads
+  are open ground; the woods thicken from their edge in (by the distance to the nearest glade: Ultimate Nature oaks,
+  birches and pines near the edge, the lighter pines further in, now and then one of the ancient giant trees or a
+  Highborne ruin deep in), the odd lone tree out in a glade. Its mobs (`TIERS`) are in mob areas like every zone's, a
+  landmark's chunk its landmark's people. One name, Gloomwood, all through.
 - **Hand-built chunks** (Steve, 2026-12-16; `src/engine/chunks.ts`, plan: `docs/zone-chunks.md`): **every wild zone**
   (Gloomwood too) is laid out from a deck of designed chunks instead (`src/engine/chunks/<zone>.ts`; the red canyons'
   hand-drawn, the rest drawn by `scripts/chunk-decks.py` from shared shapes: a hollow, a ring, a ridge, a mass at one
@@ -606,9 +607,7 @@ the band's bottom up to five above it.
   Pull one and only it comes, unless another of its area has wandered within **5 m** of it (WoW's social pull: that one
   comes too, and any within 5 m of it). Each comes back by itself 45 s after it falls, once you're 52 m off. A lone one
   drops a green **0.3 ×** as often as a camp did, and is a rare elite 0.3 × as often; the cheer (and the achievement's
-  camp cleared) is for clearing a whole area. Gloomwood the same (on its glades, off its roads, clear of its landmarks and
-  the ruins; a landmark's chunk its landmark's people); only the ruins' camp stays a camp. Lone wanderers get no tents
-  or campfire.
+  camp cleared) is for clearing a whole area. Lone wanderers get no tents or campfire.
 
 ## The biomes' zones: the cave, the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild plains, the jungle, the pirate cove and the red canyons
 - **Only mobs rebuilt WoW-style are laid in camps** (Steve, 2026-12-14, "remove mobs we haven't wowified"; the mob list's

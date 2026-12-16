@@ -11,7 +11,7 @@ import { ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import type { ShrineKind } from '../engine/talents';
 import { AWAKEN, ENEMIES, RARE, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS } from '../engine/tuning';
-import { CELL, campFire, depthIn, dungeonAt, zone, type Cave, type DungeonKind } from '../engine/world';
+import { CELL, campFire, dungeonAt, zone, type Cave, type DungeonKind } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
 import { QUESTS, con, type Con } from '../engine/talents';
 import { GAME_ICONS, ICON_TURN, TURN_MATRIX } from './gameIcons';
@@ -837,7 +837,7 @@ export class View {
     const jump = Math.hypot(p1.pos.x - p0.pos.x, p1.pos.z - p0.pos.z) > 8;
     const px = jump ? p1.pos.x : lerp(p0.pos.x, p1.pos.x, alpha), pz = jump ? p1.pos.z : lerp(p0.pos.z, p1.pos.z, alpha);
     if (jump || Math.hypot(this.camPos.x - px, this.camPos.z - pz) > 30) this.camPos.set(px, 0, pz);
-    { const pos = { x: px, z: pz }, z = zone(cur.worldSeed), dg = dungeonAt(z, pos); this.caveMode(dg?.kind ?? null, dg ? (z.kind === 'forest' ? depthIn(dg, pos) : 10) : 0); } // (a biome's zone: its own light throughout)
+    { const pos = { x: px, z: pz }, z = zone(cur.worldSeed), dg = dungeonAt(z, pos); this.caveMode(dg?.kind ?? null, dg ? 10 : 0); } // (a biome's zone: its own light throughout)
     this.drawCave(px, pz, realDt);
     this.player.root.position.set(px, 0, pz);
     this.bubble.visible = (p1.shield ?? 0) > 0; if (this.bubble.visible) { this.bubble.position.set(px, 0.95, pz); (this.bubble.material as THREE.MeshBasicMaterial).opacity = 0.12 + 0.05 * Math.sin(this.time * 3); }

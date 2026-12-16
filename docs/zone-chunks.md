@@ -21,7 +21,7 @@ and the props it needs) is the Claude Doc "Questfall hand-built zone chunks plan
 
 The red canyons' deck is hand-drawn (`src/engine/chunks/canyons.ts`). The other wild zones' are drawn by
 `python3 scripts/chunk-decks.py` from shared shapes and each zone's features (pools, lava, the cove's shore chunks); edit
-that script and re-run it rather than the .ts files. Gloomwood is chunked too (forest.ts): its woods are the `#` cells, `woodDepth` thickens trees into them.
+that script and re-run it rather than the .ts files. Gloomwood is chunked too (forest.ts), through the same `biomeZone` as the rest: its woods are the `#` cells (solid), `forestProps` in world.ts thickens trees into them by the distance to the nearest glade.
 
 ## Order (Steve's pick: the canyons first)
 

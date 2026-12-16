@@ -11,7 +11,7 @@ import { BASE_OF, LOOT, EPIC, isCaster, epicItem, epicsLeft, heldBracket, type I
 import { along, route } from './nav';
 import { GIVER_SPOTS, inTown } from './town';
 import { BIOME_LABEL } from './names';
-import { MARK_NAMES, SITE_NAMES } from './landmarks';
+import { MARK_NAMES } from './landmarks';
 import { CHUNKS, WORLD, WORLD_SEED, ZONES, ZONE_STRIDE, runSeed, zoneMobs, woodAt, collide, depthIn, dungeonAt, standable, zone, zoneKind, zoneSeed, type ZoneKind, type CampDef, type Zone } from './world';
 
 /** The zone you're in, and your city (its tavern, where the Hearthstone brings you when the city was the last flight). */
@@ -211,7 +211,7 @@ function updateDiscover(s: State, ev: GameEvent[]) {
   if (z.kind === 'town') return;
   if (s.seen?.seed !== s.worldSeed) s.seen = { seed: s.worldSeed, ids: [] };
   const p = s.player.pos, seen = s.seen;
-  const all = [...(z.marks ?? []).map((m, i) => ({ id: `m${i}`, name: MARK_NAMES[m.kind], at: m })), ...z.sites.map((m, i) => ({ id: `s${i}`, name: SITE_NAMES[m.kind], at: m }))];
+  const all = [...(z.marks ?? []).map((m, i) => ({ id: `m${i}`, name: MARK_NAMES[m.kind], at: m }))];
   for (const m of all) {
     if (seen.ids.includes(m.id) || Math.hypot(m.at.x - p.x, m.at.z - p.z) > m.at.r + DISCOVER.reach) continue;
     seen.ids.push(m.id);

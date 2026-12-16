@@ -96,22 +96,8 @@ function anchors(z: Zone, g: Graph, p: Vec): { n: number; d: number; way: Vec[] 
 }
 const MOUTH_REACH = 10;
 
-/** Gloomwood laid out from chunks: its glades and the woods' edges (within 8 m of a glade) walked over as an area's
- *  open cells are, the whole zone one area. */
-const glades = new WeakMap<Zone, Cave>();
-function forestArea(z: Zone): Cave | undefined {
-  const gl = z.glade;
-  if (!gl) return undefined;
-  let a = glades.get(z);
-  if (a) return a;
-  const open = new Set<string>();
-  for (let j = 0; j < gl.h; j++) for (let i = 0; i < gl.w; i++) if (gl.d[j * gl.w + i] <= 8) open.add(`${gl.x0 + i},${gl.z0 + j}`);
-  a = { box: { cx0: gl.x0, cx1: gl.x0 + gl.w - 1, cz0: gl.z0, cz1: gl.z0 + gl.h - 1 }, open } as unknown as Cave;
-  glades.set(z, a);
-  return a;
-}
-/** The area a point is in, for finding the way (Gloomwood's glades count as one). */
-const areaAt = (z: Zone, p: Vec) => dungeonAt(z, p) ?? forestArea(z);
+/** The area a point is in, for finding the way. */
+const areaAt = (z: Zone, p: Vec) => dungeonAt(z, p);
 
 /** The way from one point to the nearest of some targets: the target reached and the points to walk through (ending at
  *  it), or null if none can be reached. */
