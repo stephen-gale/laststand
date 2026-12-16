@@ -67,3 +67,14 @@ Anyone knows a grizzly at once; the WoW touches (hump, snarl, glowing eyes, huge
 
 ## Kept original
 Our own blob-built body and our own paint; no Blizzard mesh or texture; our name (Highland Grizzly).
+
+## Plagued variant (2026-12-15)
+Census sheet of the plagued forms (wiki image host, not committed): Diseased_Black_Bear, Diseased_Grizzly, Mange, Pavlova,
+Yogursa, Little_Bjorn, Grimrot, Hibernus_the_Sleeper, Ferra, Angerclaw_Bear, Angerclaw_Grizzly, Angerclaw_Mauler,
+Plagued_Swine, Hamhide, Varah, Rotting_Agam'ar, Diseased_Wolf (17 images, project files plagued/census.jpg).
+Read from them: the bears are the healthy model in a washed-out mauve-grey (or black, maroon) coat crusted with round
+dark-red sores topped with yellow blisters, and a few raw red rakes down the flanks with pale bars; the swine are pale
+grey-blue to grey-violet with the black crest, dark hollows round the eyes (a skull-like face) and white ribs painted
+on the flank. Built as palettes on the same mesh (bear-plagued, boar-plagued; marks by plaguekit.py from baked world
+position and normal). In game: Blightfur Grizzly (plaguebear) and Blightback Swine (plagueboar), haunted woods until
+the Plaguelands zone ships. Our own names, our own paint; the bear keeps its black eyes (Steve's rule).
