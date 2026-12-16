@@ -761,8 +761,9 @@ the band's bottom up to five above it.
   grass stays within about 40 m). Settings → Frame rate shows frames a second and the adaptive resolution top middle (`warrior-fps`).
 
 - **His frame** (beside and under him, on the left, 112 px wide and inset from the edge, as WoW's player frame: his portrait, with his name, health, rage and swing timer stacked under it; his target's frame mirrored on the right, both aligned at the top). His portrait: his head as he's dressed (live: idling, blinking, now and then rolling his neck), the level on the frame's lower left, a red dot
-  on its upper right when there's a talent point to spend or an upgrade in the inventory; tap it for the Character
-  screen (the game waits).
+  on its upper right when there's an upgrade in the inventory or a piece of gear has gone on by itself (picked up into
+  an empty slot; that slot wears a red dot too on the Character screen); leaving the Character screen clears them; tap
+  it for the Character screen (the game waits).
 - **The quest log** (right side, under the mini map; pause and mute top left): each taken quest's name over how it's going ("Wolf pelts: 5/10",
   "Goblins slain: 4/8", "Chieftain slain: 0/1"; "Complete" in green once done). Tap one for its card.
 - **The target frame** (on the right, mirrored: its portrait, then name and health under it, the health draining toward the right): what you've targeted, its portrait (live,
@@ -1513,6 +1514,9 @@ beast that leaves you be) is a **rare elite**: a name of its own ("Gorefang", "O
 **3×** the health and **1.35×** the blows, drawn **1.2×** bigger, with a **silver** winged frame on its portrait (as WoW's
 rares; bosses' are gold). A banner says one is near. It **always drops a blue**, and at level 30 has a **10%** chance of an
 epic piece (25× a common mob's).
+Which camps hold one is decided as the zone is laid out (and again each time a cleared camp comes back), from numbers of
+its own, so the **mini map and the full map show a silver star** where each rare elite is (Steve, 2026-12-16), following
+it once its camp is awake, until it's slain.
 
 ## Gear you can see
 Each armour piece worn shows on the warrior in its class's colours: the knight's own plate with its metal recoloured
