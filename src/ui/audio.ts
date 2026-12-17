@@ -329,6 +329,9 @@ export const sfx = {
   /** Picking up an item: leather and a jingle, and a little chime. */
   pickup() { if (has('u_pickup')) { play('u_pickup', 0.55, { wet: 0 }); play('leather', 0.9); return; } play('leather', 1.4); play('coins', 0.3, { delay: 0.04 }); tone('triangle', 990, 1320, 0.15, 0.06, 0.06); },
   blast() { play('stone', 1.2, { rate: 0.8, wet: 0.3 }); burst('lowpass', 900, 60, 0.6, 0.35); },
+  /** Another character picked on the character select: they step up to the dais, a soft shuffle of cloth and gear with
+   *  a low, warm note under it (Steve, 2026-12-17: not the menu beep). */
+  select() { play('cloth', 0.4, { wet: 0.1, lp: 3500 }); play('armour', 0.1, { delay: 0.06, wet: 0.1, lp: 3000 }); tone('sine', 392, 392, 0.7, 0.035, 0.02); tone('sine', 587, 587, 0.6, 0.02, 0.06); },
   pick() { tone('triangle', 660, 990, 0.12, 0.2); },
   /** The Chieftain rising: a low rumble and a horn-like swell. */
   bossRises() {
