@@ -86,6 +86,9 @@ to `VOICE`. The table below is the wish list for richer families (most libraries
 
 ## Ambience (Steve, 2026-12-15)
 
+**Levels (2026-12-17):** `TRIM` in `src/ui/audio.ts` brings each recorded spell and big move down to about a sword
+hit's loudness (measured from `sfx.ogg`; re-measure after rebuilding the sprite). Steve wants everything subtle.
+
 **In the game (2026-12-16):** `setAmbience` in `src/ui/audio.ts`, called each frame from main.ts with the ground and
 how far the nearest camp fire and church are. Each kind of ground loops a 30 s bed (`public/sounds/amb_<ground>.ogg`,
 32 kHz mono, cut and cross-faded by `AMBIENCE` in `scripts/build-sfx.py`; loaded when first needed); `amb_fire.ogg`
