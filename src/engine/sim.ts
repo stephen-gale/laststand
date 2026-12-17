@@ -12,7 +12,7 @@ import { along, route } from './nav';
 import { GIVER_SPOTS, inTown } from './town';
 import { BIOME_LABEL } from './names';
 import { landingPlace, placeAt, placesOf } from './explore';
-import { CHUNKS, WORLD, WORLD_SEED, ZONES, ZONE_STRIDE, runSeed, zoneMobs, woodAt, collide, depthIn, dungeonAt, standable, zone, zoneKind, zoneSeed, type ZoneKind, type CampDef, type Zone } from './world';
+import { CHUNKS, WORLD, WORLD_SEED, ZONES, ZONE_STRIDE, runSeed, zoneMobs, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type ZoneKind, type CampDef, type Zone } from './world';
 
 /** The zone you're in, and your city (its tavern, where the Hearthstone brings you when the city was the last flight). */
 export const hereKind = (s: State): ZoneKind => zoneKind(s.worldSeed);
@@ -1471,7 +1471,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
       } else if (e.t <= 0) {
         let a: number, r: number, w: number; [a, s.seed] = rand(s.seed); [r, s.seed] = rand(s.seed); [w, s.seed] = rand(s.seed);
         const rr = (campsOf(zone(s.worldSeed)).get(e.camp)?.area !== undefined ? SPREAD.wander : WANDER.radius) * (WANDER.near + (1 - WANDER.near) * Math.sqrt(r)), to = { x: e.home.x + Math.cos(a * Math.PI * 2) * rr, z: e.home.z + Math.sin(a * Math.PI * 2) * rr };
-        if (w < 0.25 || !standable(zone(s.worldSeed), to)) e.t = WANDER.wait * w * 2; // (now and then it stays put a while longer; not into a wall)
+        if (w < 0.25 || !standable(zone(s.worldSeed), to) || !roadFree(zone(s.worldSeed).dungeons[0]?.road, e.pos, to)) e.t = WANDER.wait * w * 2; // (now and then it stays put a while longer; not into a wall, nor across a road)
         else e.wander = to;
       }
       break;

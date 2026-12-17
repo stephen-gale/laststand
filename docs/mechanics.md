@@ -750,9 +750,12 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   the tier of the chunk's middling walk from the settlement. Those camps are only the spots it's spread round: **10**
   lone wanderers (fewer where there's no room, as in the cove's shallows), each **a camp of its own** (one mob), at least
   **12 m** apart where there's room (no closer than 6), within **20 m** of the area's spots, on open ground in the same
-  country as its spot (shallows or dry ground, highlands or lowland, farmland or not), never on a road, a landmark's
+  country as its spot (shallows or dry ground, highlands or lowland, farmland or not), never within **1.5 m** of a road
+  as drawn (each road cell a disc 0.85 × the cell round its middle; `ROAD` in `tuning.ts`), a landmark's
   footing or the settlement, nor within 18 m of the lair or 8 m of a shrine. The area's mix is kept (casters and leaders
-  among the rest: every kind of its group shows up at least once). A lone one paces further about its spot (up to **9 m**).
+  among the rest: every kind of its group shows up at least once). A lone one paces further about its spot (up to **9 m**),
+  but never to a spot, or along a line, within **1.5 m** of a road (Steve, 2026-12-17: the paths are the player's); only one
+  chasing you, or going home after, crosses a road.
   Pull one and only it comes, unless another of its area has wandered within **5 m** of it (WoW's social pull: that one
   comes too, and any within 5 m of it). Each comes back by itself 45 s after it falls, once you're 52 m off. A lone one
   drops a green **0.3 ×** as often as a camp did, and is a rare elite 0.3 × as often; the cheer (and the achievement's
