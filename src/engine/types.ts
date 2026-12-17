@@ -70,6 +70,7 @@ export interface Enemy {
   onPet?: boolean; // the Hunter's pet bit it (Growl): it fights the pet till the pet falls
   slot?: number; // a camp's: which of its camp's enemies it is (CampDef.enemies), so that one alone comes back once it's killed
   loot?: QuestId[]; // dead: quest items its body holds, one per quest, till you loot it (CORPSE: one Loot takes every body near)
+  items?: Item[]; // dead: gear its body holds (a rare's blue, an epic, its camp's green), till you loot it with room in your bag
 }
 
 /** The Hunter's pet (PET): following her, going for her target, or fallen (it gets up once the fight is over). */
@@ -141,6 +142,7 @@ export interface Input {
   tame?: PetFamily | null; // a beast picked at the stable master (the Hunter, in the city): her pet from now on
   release?: boolean; // fallen: Release Spirit (you rise as a ghost at the zone's graveyard)
   revive?: boolean; // a ghost by your corpse: Resurrect (back to life where you stand)
+  bagRoom?: number; // how many items your bag has room for (gear looted from bodies past it stays in them)
   loot?: boolean; // Loot pressed (or a body tapped): by a body with quest items in it, every such body near gives them up (CORPSE)
 }
 
@@ -173,6 +175,7 @@ export type GameEvent =
   | { type: 'ability'; id: AbilityId } // an ability used (Heroic Strike and Cleave: queued)
   | { type: 'autoOn'; target: number } // auto attack started (or turned on someone new)
   | { type: 'thunderclap'; pos: Vec; radius: number }
+  | { type: 'bodyDrop'; id: number; pos: Vec; item: Item } // gear that went into a body (the enemy `id`'s), to be looted
   | { type: 'looted'; ids: number[]; pos: Vec } // the bodies looted at once (AoE loot), and where you stood
   | { type: 'questItem'; id: QuestId; pos: Vec; have: number; need: number } // one more for a quest's count from a kill: a collect quest's item, or a slay quest's kill
   | { type: 'questReady'; id: QuestId } // a quest's done: hand it in to its giver

@@ -45,8 +45,8 @@ const angleOf = (v: Vec) => Math.atan2(v.x, v.z);
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const turnTo = (from: number, to: number, max: number) => { const d = wrap(to - from); return from + Math.max(-max, Math.min(max, d)); };
 const alive = (e: Enemy) => e.state !== 'dead';
-/** A body with quest items still in it (it lies till looted). */
-export const lootable = (e: Enemy) => e.state === 'dead' && !!e.loot?.length;
+/** A body with quest items or gear still in it (it lies till looted). */
+export const lootable = (e: Enemy) => e.state === 'dead' && (!!e.loot?.length || !!e.items?.length);
 /** A body done with: nothing in it, and it has lain a little while (CORPSE.fade). */
 const gone = (e: Enemy) => e.state === 'dead' && !lootable(e) && e.t > CORPSE.fade;
 const targetable = (e: Enemy) => alive(e) && e.state !== 'spawn' && e.state !== 'lying';
@@ -178,16 +178,22 @@ function rollRewards(s: State): Item[] {
 }
 
 /** The epic pieces already about: lying on the ground or on offer as a quest's reward (so none comes twice). */
-const epicsOut = (s: State): ItemKind[] => [...s.loot.map(l => l.item), ...s.givers.flatMap(g => g.status === 'turned' ? [] : g.rewards ?? [])].filter(i => i.rarity === 'epic').map(i => i.kind);
+const epicsOut = (s: State): ItemKind[] => [...s.loot.map(l => l.item), ...s.enemies.flatMap(e => e.items ?? []), ...s.givers.flatMap(g => g.status === 'turned' ? [] : g.rewards ?? [])].filter(i => i.rarity === 'epic').map(i => i.kind);
 
 /** A kill at level 30: a chance (EPIC.kill, or EPIC.rare from a rare elite) of a piece of your epic set you don't hold. */
-function rollEpic(s: State, at: Vec, ev: GameEvent[], chance: number) {
+function rollEpic(s: State, body: Enemy, ev: GameEvent[], chance: number) {
   if (s.level < EPIC.level) return;
   const left = epicsLeft(s.cls ?? 'knight', s.have, epicsOut(s));
   let r: number; [r, s.seed] = rand(s.seed);
   if (!left.length || r >= chance) return;
   [r, s.seed] = rand(s.seed);
-  dropItem(s, at, ev, 0, true, false, epicItem(s.cls ?? 'knight', left[Math.floor(r * left.length)], s.nextId++));
+  intoBody(body, epicItem(s.cls ?? 'knight', left[Math.floor(r * left.length)], s.nextId++), ev);
+}
+
+/** Gear a mob drops goes into its body, to be looted with the rest (Steve, 2026-12-17: looted, not dropped on the ground). */
+function intoBody(body: Enemy, item: Item, ev: GameEvent[]) {
+  (body.items ??= []).push(item);
+  ev.push({ type: 'bodyDrop', id: body.id, pos: { ...body.pos }, item });
 }
 
 /** An ordinary quest's XP (`base` of it: QUEST.xp for a whole one) at the quests' level just now. */
@@ -262,7 +268,7 @@ function followUp(s: State, g: Giver) {
 function abandon(s: State, k: number, ev: GameEvent[]) {
   const g = s.givers[k];
   if (!g || (g.status !== 'taken' && g.status !== 'done')) return;
-  if (questDef(s, g.quest).kind === 'boss' && s.boss !== null && g.where === hereKind(s)) { s.enemies = s.enemies.filter(e => e.camp !== 0); s.boss = null; } // (his lair empties)
+  if (questDef(s, g.quest).kind === 'boss' && s.boss !== null && g.where === hereKind(s)) { s.enemies = s.enemies.filter(e => e.camp !== 0 || lootable(e)); s.boss = null; } // (his lair empties)
   g.status = 'offer'; g.have = 0;
   ev.push({ type: 'questAbandon', id: g.quest, giver: k });
 }
@@ -451,7 +457,7 @@ function updateLair(s: State, ev: GameEvent[]) {
   if (s.boss === null) { if (dist < CAMP.wake) spawnBoss(s, ev, q.ground!); return; }
   const mine = s.enemies.filter(e => e.camp === 0);
   if (dist > CAMP.sleep && mine.some(e => e.id === s.boss) && mine.every(e => e.state === 'idle' || e.state === 'spawn' || e.state === 'home' || e.state === 'dead')) {
-    s.enemies = s.enemies.filter(e => e.camp !== 0);
+    s.enemies = s.enemies.filter(e => e.camp !== 0 || lootable(e)); // (bodies with something in them stay for you)
     s.boss = null;
   }
 }
@@ -541,7 +547,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   if (input.abandon !== undefined && input.abandon !== null) abandon(s, input.abandon, ev);
   if (input.talk !== undefined && input.talk !== null) talk(s, input.talk, ev, input.pick ?? 0, input.bagFull);
   if (input.fly) fly(s, input.fly, ev);
-  if (input.loot && s.phase === 'fight') loot(s, ev);
+  if (input.loot && s.phase === 'fight') loot(s, ev, input.bagRoom ?? (input.bagFull ? 0 : Infinity));
   for (const e of s.enemies) updateEnemy(s, e, ev);
   updateShots(s, ev);
   updateHearth(s, hp0, ev);
@@ -1258,10 +1264,10 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     const camp = e.camp && e.slot !== undefined ? s.camps.find(o => o.id === e.camp) : undefined;
     if (camp) { let j: number; [j, s.seed] = rand(s.seed); (camp.down ??= {})[e.slot!] = CAMP.respawn * (1 + (j * 2 - 1) * CAMP.jitter); }
     if (e.rare) { // (a rare elite: always a blue; and gone from the maps)
-      dropItem(s, e.pos, ev, 1, true);
+      intoBody(e, rollDrop(s, 1), ev);
       const c = s.camps.find(o => o.id === e.camp); if (c) delete c.rare;
     }
-    rollEpic(s, e.pos, ev, e.rare ? EPIC.rare : EPIC.kill);
+    rollEpic(s, e, ev, e.rare ? EPIC.rare : EPIC.kill);
     s.kills++;
     s.killsBy[e.type] = (s.killsBy[e.type] ?? 0) + 1;
     if (s.buff) s.buff.kills--; // a shrine's buff wears off after so many kills
@@ -1684,7 +1690,8 @@ function updateCamps(s: State, ev: GameEvent[]) {
     // The killed come back one by one as their time is up, wherever you are (Steve, 2026-12-17: by time, not distance):
     // in sight they rise where they stood (their bodies gone); out of sight the camp simply has them again.
     const back: number[] = [];
-    if (c.down) for (const k of Object.keys(c.down)) { if ((c.down[+k] -= TICK) <= 0) { delete c.down[+k]; back.push(+k); } }
+    // (Not while its body still holds something of yours: nothing earned runs out with time.)
+    if (c.down) for (const k of Object.keys(c.down)) { if ((c.down[+k] = Math.max(0, c.down[+k] - TICK)) <= 0 && !s.enemies.some(e => e.camp === c.id && e.slot === +k && lootable(e))) { delete c.down[+k]; back.push(+k); } }
     if (back.length) {
       s.enemies = s.enemies.filter(e => !(e.camp === c.id && e.state === 'dead' && e.slot !== undefined && back.includes(e.slot)));
       if (c.status !== 'dormant' && dist < CAMP.wake && s.phase === 'fight') { for (const k of back) spawnSlot(s, c, def, k, ev, false, true); c.status = 'awake'; continue; }
@@ -1709,7 +1716,11 @@ function updateCamps(s: State, ev: GameEvent[]) {
         if (whole) ev.push({ type: 'campCleared', id: c.id, boss: !!def.boss });
         // Sometimes a green.
         let r: number; [r, s.seed] = rand(s.seed);
-        if (r < LOOT.campChance(s.level) * (area !== undefined ? SPREAD.loot : 1)) dropItem(s, def, ev);
+        if (r < LOOT.campChance(s.level) * (area !== undefined ? SPREAD.loot : 1)) {
+          // (In the body of the last of them to fall; on the ground only if no body's left.)
+          const last = s.enemies.filter(e => e.camp === c.id && e.state === 'dead').sort((a, b) => a.t - b.t)[0];
+          if (last) intoBody(last, rollDrop(s), ev); else dropItem(s, def, ev);
+        }
       }
       else if (dist > CAMP.sleep && mine.every(e => e.state === 'idle' || e.state === 'spawn' || e.state === 'home' || e.state === 'lying')) {
         s.enemies = s.enemies.filter(e => e.camp !== c.id || lootable(e)); // (bodies with quest items in them stay for you)
@@ -1724,12 +1735,13 @@ function updateCamps(s: State, ev: GameEvent[]) {
 
 /** Loot (Steve, 2026-12-17): by a body with quest items in it, every such body near gives them up at once (AoE loot,
  *  as WoW's), counting towards their quests; looted, they sink away soon after. */
-function loot(s: State, ev: GameEvent[]) {
+function loot(s: State, ev: GameEvent[], room = Infinity) {
   const p = s.player.pos, near = (e: Enemy, r: number) => lootable(e) && Math.hypot(e.pos.x - p.x, e.pos.z - p.z) <= r;
   if (!s.enemies.some(e => near(e, CORPSE.reach))) return;
   const bodies = s.enemies.filter(e => near(e, CORPSE.aoe));
+  let full = false;
   for (const e of bodies) {
-    for (const id of e.loot!) {
+    for (const id of e.loot ?? []) {
       const g = s.givers.find(g => g.quest === id && g.status === 'taken');
       if (!g) continue; // (given up since)
       const q = questDef(s, id);
@@ -1738,8 +1750,15 @@ function loot(s: State, ev: GameEvent[]) {
       ev.push({ type: 'questItem', id, pos: { ...e.pos }, have: g.have, need: q.need });
       if (g.have >= q.need) questReady(g, ev);
     }
-    e.loot = []; e.t = 0; // (it lies a moment longer, then sinks away)
+    e.loot = [];
+    // Its gear, as far as your bag has room (what's left stays in it: "Bag full").
+    const items = e.items ?? [], took = items.splice(0, Math.max(0, room));
+    room -= took.length;
+    for (const item of took) take(s, item, ev);
+    if (items.length) full = true;
+    if (!lootable(e)) e.t = 0; // (it lies a moment longer, then sinks away)
   }
+  if (full) ev.push({ type: 'bagFull' });
   ev.push({ type: 'looted', ids: bodies.map(e => e.id), pos: { ...p } });
 }
 
