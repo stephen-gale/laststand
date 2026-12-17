@@ -142,7 +142,8 @@ export function gradeColour(c: THREE.Color): THREE.Color {
  *  colour; snow less) and patchier (`mottle`), as WoW's is (Steve picked both, 2026-12-17, from WoW screenshots). A thin
  *  dark outline round every mob (`outline` CSS px wide, in `outlineColour`) is an option, off by default: Steve found
  *  it cel-shaded, like a cartoon game. */
-export const STANDOUT = { rim: 2.3, rimFrom: 0.38, rimWhite: 0.35, fill: 0.16, top: 0.45, pop: 1.25, sat: 1.18, haze: 0.55, ground: 0.66, mottle: 0.3, outline: 1.6, outlineColour: 0x1a120c };
+/** (Being tried, waiting on Steve's say from before/after shots: top 0.45, pop 1.25, ground 0.66, mottle 0.3.) */
+export const STANDOUT = { rim: 2.3, rimFrom: 0.38, rimWhite: 0.35, fill: 0.16, top: 0, pop: 1, sat: 1.18, haze: 0.55, ground: 1, mottle: 0, outline: 1.6, outlineColour: 0x1a120c };
 applyStandout();
 
 /** One dark outline material for every mob: a shell pushed out along the normals by a fixed width on screen, and drawn
