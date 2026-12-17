@@ -340,10 +340,10 @@ async function start() {
       + `<p class="what">${LEARN_LINE[id] ?? ''}.</p>${detail[base] ? `<p class="num">${detail[base]}</p>` : ''}${learned}`;
   };
   const hearthTip = () => {
-    const k = zoneKind(state.hearthSeed), where = k === 'town' ? townOf(state).name : SETTLEMENT_NAME[k as keyof typeof SETTLEMENT_NAME] ?? BIOME_LABEL[k];
+    const where = townOf(state).name;
     return `<div class="head"><div class="ic hs">${HEARTH_ICON}</div><div><h3>Hearthstone</h3><small>Item</small></div></div>`
       + `<div class="row"><span>${HEARTH.cast} sec cast</span><span>No cooldown</span></div>`
-      + `<p class="what">Returns you to ${esc(where)}, the last flight master you flew to.</p><p class="num">Being hit sets the cast back ${HEARTH.pushback} sec.</p>`;
+      + `<p class="what">Returns you to ${esc(where)}, your city.</p><p class="num">Being hit sets the cast back ${HEARTH.pushback} sec.</p>`;
   };
   const tipEl = $('tip');
   /** Show a tooltip above the button held (clear of the thumb), kept on screen. */
@@ -1351,9 +1351,10 @@ async function start() {
   });
   function pauseMenu() {
     show(`<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button><h1>Paused</h1>
-      <div class="runlevel"><div><b>${DIFFICULTY[state.difficulty].name}</b><small class="con ${con(questLevel(baseOf(state)), state.level)}">Mobs level ${baseOf(state)}–${baseOf(state) + MOB.band}</small></div></div><button id="resume">Resume</button>
+      <div class="runlevel"><div><b>${DIFFICULTY[state.difficulty].name}</b><small class="con ${con(questLevel(baseOf(state)), state.level)}">Mobs level ${baseOf(state)}–${baseOf(state) + MOB.band}</small></div></div>
       <button id="pstats" class="alt">Settings</button>
-      <button id="quit" class="alt">Quit</button>`);
+      <button id="quit" class="alt">Quit</button>
+      <button id="resume">Close</button>`); // (Close at the foot, back to the game, as WoW's Return to Game; Steve 2026-12-17)
     $('mute').addEventListener('click', toggleMute);
     $('pstats').addEventListener('click', () => settingsScreen('pause'));
     $('resume').addEventListener('click', () => { overlay.classList.remove('on', 'page'); inRun = false; charFrom = 'home'; paused = false; last = performance.now(); });
@@ -1475,7 +1476,7 @@ async function start() {
             if (e.type === 'crumb') { setTimeout(() => showBanner(`Bonus zone: ${BIOME_LABEL[e.to]}`, `+${e.xp} XP · ${QUEST.bonus}× quest XP here`), 2600); setTimeout(keepRun, 0); }
             if ((e.type === 'drop' || e.type === 'bodyDrop') && e.item.rarity === 'epic') { showBanner(`<span class="epic">${esc(e.item.name)}</span>`, 'Epic!'); document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding'); }
             if (e.type === 'rare') showBanner(`<span class="silver">${esc(e.name)}</span>`, 'A rare elite is near');
-            if (e.type === 'discover') { showBanner(`Discovered: ${e.name}`, `+${e.xp} XP`); sfx.learn(); setTimeout(keepRun, 0); }
+            if (e.type === 'discover') { showBanner(`Discovered: ${e.name}`, e.xp ? `+${e.xp} XP` : ''); sfx.learn(); setTimeout(keepRun, 0); }
             if (e.type === 'explored') setTimeout(() => showBanner(`${BIOME_LABEL[e.zone]} explored`, 'Every place found'), 2200);
             if (e.type === 'questAccept') { const q = questDef(state, e.id), g = state.givers[e.giver]; profile.recent = structuredClone(state.recent); saveProfile(profile); showBanner(q.name, `${askLine(q, g)} · ${BIOME_LABEL[g.where]}`); setTimeout(keepRun, 0); }
             if (e.type === 'questLogFull') showErr(`Your quest log is full (${QUEST.log})`);
@@ -1547,7 +1548,7 @@ async function start() {
     // Those out in the zone by its landmarks (a delivery's someone, and the quests they give), their marks over them.
     view.contacts(state.givers.flatMap((g, k) => { const m = awayAt(g); return m && giverHere(state, k) ? [{ giver: k, at: giverAt(state, k), look: contactOf(g.where, m).look, mark: glyphOf(g) }] : []; }));
     // The Hearthstone: out of town; its cast bar while casting.
-    { const z = zone(state.worldSeed), t = z.town; hearthBtn.classList.toggle('hidden', state.worldSeed === state.hearthSeed && !!t && inTown(t, p.pos, 2) && p.hearthT <= 0); } // (not where it would bring you back to)
+    { const z = zone(state.worldSeed), t = z.town; hearthBtn.classList.toggle('hidden', z.kind === 'town' && !!t && inTown(t, p.pos, 2) && p.hearthT <= 0); } // (not in the city it brings you back to)
     if (state.phase !== 'fight') hearthBtn.classList.add('hidden'); // (not as a ghost)
     lootBtn.classList.toggle('hidden', !canLoot(state)); // (by a body with quest items in it, or a quest's thing)
     { const n = nodeNear(state), use = !!n && questDef(state, n.quest).kind === 'use' && !state.enemies.some(e => e.state === 'dead' && (e.loot?.length || e.items?.length) && Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) <= CORPSE.reach);

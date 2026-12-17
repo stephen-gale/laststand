@@ -361,7 +361,7 @@ deck('plains', [
     ('windmill', 'piece', 'The Old Windmill', 'the windmill in the lee of a crescent of copse', hollow, G, None, {'mark': 'windmill'}),
     ('burntvillage', 'piece', 'The Burnt Village', 'the burnt village out on open ground', open_piece, G, None, {'mark': 'burntvillage'}),
     ('gnollcamp', 'piece', 'The Gnoll Camp', "the gnolls' camp in a ring of copses", ring, G, None, {'mark': 'gnollcamp'}),
-    ('lakekeep', 'piece', 'The Lakeside Keep', 'the keep and its bridge against a rise', side, G, None, {'mark': 'lakekeep'}),
+    ('lakekeep', 'piece', 'The Lakeside Keep', 'the keep and its bridge against a rise, its lake beside it', side, G, pools((17, 12, 3, 4)), {'mark': 'lakekeep'}),
     ('orchard', 'piece', 'The Old Orchard', 'the orchard out on open grass, copses at its corners', open_piece, G, None, {'mark': 'orchard'}),
     ('abbey', 'piece', 'The Abbey', 'the abbey in the lee of a crescent of wood', hollow, G, None, {'mark': 'abbey'}),
     ('magetower', 'piece', "The Mage's Tower", 'the tower in a ring of copses', ring, G, None, {'mark': 'magetower'}),
@@ -369,6 +369,8 @@ deck('plains', [
     ('copses', 'link', 'Copse Country', 'copses scattered over the grass', scatter, G, None),
     ('woods', 'link', 'Twin Woods', 'two woods', twin, G, None),
     ('wood', 'link', 'The Old Wood', 'one big wood, a meadow below', big, G, None),
+    # (Water for the murlocs, who keep to it (Steve, 2026-12-17): a mere in open grass, as Elwynn's Crystal Lake.)
+    ('mere', 'link', 'The Crystal Mere', 'a mere in the open grass, copses about it', flats, G, pools((11, 9, 5, 3.5), (16, 12, 2.5, 2))),
 ])
 
 # ---------------- the Barrens (savanna) ----------------

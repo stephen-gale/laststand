@@ -8,8 +8,8 @@ the talent, shrine, suffix and enemy tables against the code. Four classes: the 
 Early-WoW style: the character levels up for good, talents change the abilities, and gear (greens only, for now) adds
 stats. Everything is saved in the browser (`warrior-character`).
 - **Levels 1–30.** **Quests** give most of the XP, kills a little; it's kept whatever happens to the run (died or
-  quit). The first levels come quickly: **5, 14, 36, 50 and 650 XP** to reach levels 2 to 6 (about one camp to level 2,
-  two more to 3, four to 4, five to 5). From level 6 a level takes `860 × 1.6^((level − 1) / 6)` XP, × (1 + 0.12 per level past
+  quit). The first levels come quickly: **12, 24, 36, 50 and 650 XP** to reach levels 2 to 6 (about 5 kills to level 2,
+  10 more to 3, 15 to 4, 20 to 5; Steve, 2026-12-17). From level 6 a level takes `860 × 1.6^((level − 1) / 6)` XP, × (1 + 0.12 per level past
   11), rounded to 10 (1,380 at level 7, 1,640 at 11, 2,740 at 15, 4,610 at 20). A pair of quests (one of each
   kind) at your level gives about 580 × the XP for mobs of that level (×1.6 every six levels) (260 + 200, the Chieftain 60, kills the
   rest; a boss quest gives 320), so a level is a grind of about **a pair and a half of quests up to level 11** in the bonus zone (about two and a quarter elsewhere, where quests pay two thirds: `QUEST.bonus`),
@@ -85,8 +85,8 @@ the band's bottom up to five above it.
 
 ## The world (no runs)
 - **There are no runs** (Steve 2026-12-17: "Remove the concept of a run"). Each character has one world that goes on
-  for good, as WoW's: where they are, their quests, the zones they've opened. Nothing ends it; **Quit** (pause menu,
-  Resume, Settings, Quit) is logging out: everything's kept as it is and it's to the character select. (In the code
+  for good, as WoW's: where they are, their quests, the zones they've opened. Nothing ends it; **Quit** (pause menu:
+  Settings, Quit, then Close at the foot to go back to the game) is logging out: everything's kept as it is and it's to the character select. (In the code
   the world in progress is still the `RunSave` in `src/ui/runSave.ts`.)
 - The home screen is a **character select**, as WoW's: the picked character on a dais (swipe to spin), their name in
   their class's colour (`CLASS_COLOUR` in `src/ui/classes.ts`), level, race and class and where they are (the zone their
@@ -428,7 +428,10 @@ the band's bottom up to five above it.
   (waymarkers). **Loot by one, or tap it, within 3.2 m** picks it up (`gather`, 2 spare) or **uses the quest's item on
   it** (`use`: the button shows a hand; a torch's flames, holy water's light, a banner planted, a proclamation torn),
   and **using one brings every camp within 16 m down on you** (`NODE.alarm`). The guide arrow and the maps lead to them.
-  **Errands** (`deliver`): a giver's **second step** is, 40% of the time (`CHAIN.deliver`), something to carry to
+  **Most quests are still fights**: where a zone offers both, a quest (other than an errand) is to slay mobs or loot
+  their bodies 85% of the time (`CHAIN.fight`), so with the errands about **3 in 4** are (Steve, 2026-12-17). Killing a
+  `gather` or `use` quest's mobs counts nothing towards it: only picking up or using its things does.
+  **Errands** (`deliver`): a giver's **second step** is, 30% of the time (`CHAIN.deliver`), something to carry to
   **someone out at one of the zone's landmarks** at least 70 m off (one nobody hostile keeps, if there is one; named
   and drawn the same every time there: `contactOf`). Taken, it's ready at once: their gold **?** shows over them out
   there (and on the maps), and handed in to them, **their own quest follows there** (step 3), likelier on the mobs
@@ -466,10 +469,8 @@ the band's bottom up to five above it.
 - **A quest handed in** gives its XP (by its level, as below) and the **reward you picked** of its three, **straight into your
   bag** (two-handed weapons only from level 10, when you can use them). With the bag full it drops at your feet instead, and
   stays there ("Bag full" as you reach it) till you've made room and walk over it.
-- **The Hearthstone** (a round button bottom left, hidden only inside the walls it would bring you back to): a **5 s**
-  cast, then you're back by **the last flight master you flew to** (`State.hearthSeed`): out in the wild, the quest
-  zone's settlement, the same layout of that zone you left even if you've flown on since; if it was the city, by the
-  tavern's door (a short fade while it comes in). **No cooldown.** Moving, attacking, an ability, tapping an
+- **The Hearthstone** (a round button bottom left, hidden only inside the city's walls): a **5 s**
+  cast, then you're **back in your city**, by the tavern's door, wherever you were (a short fade while it comes in). **No cooldown.** Moving, attacking, an ability, tapping an
   enemy stops it ("Interrupted"); each hit you take sets it back 1 s. It takes you off the horse and
   turns auto attack off. A cast bar shows over his head.
 - **Play goes on** until you quit (pause → **Quit**, straight to the character select with no summary; Change character
@@ -485,7 +486,7 @@ the band's bottom up to five above it.
 - **Greens:** a cleared camp gives one **20%** of the time up to level 10, **15%** after (`LOOT.campChance`) (camps no longer count towards anything else).
   **Gear is looted, not dropped on the ground** (Steve, 2026-12-17): the green goes into the body of the last of the camp
   to fall, a rare elite's blue and an epic into the killer's own body, and you take them with **Loot** along with any
-  quest items (AoE, as above). A body with loot in it glows, pulsing, under a soft halo with bright glints drifting up off it (Steve: "needs to be more obvious"), all tinted by the best in it (purple an epic, blue a blue, else gold).
+  quest items (AoE, as above). A body with loot in it glows, pulsing, under a soft halo with bright glints drifting up off it (Steve: "needs to be more obvious"), all tinted by the best in it (purple an epic, blue a blue, green a green, gold quest items, grey only greys). Each item looted floats up over your head in its rarity's colour, as WoW's (grey, green, blue, purple), several at once stacked (Steve).
   With the bag full, what doesn't fit stays in the body ("Bag full"), and a body holding anything of yours never sinks
   away, and its mob doesn't come back while it does (nothing earned runs out with time). Only a quest's reward with a
   full bag still lands at your feet under a beam; walk within **2.6 m** to pick it up.
@@ -501,7 +502,8 @@ the band's bottom up to five above it.
   chunks is a **place** (`src/engine/explore.ts`), named after its landmark if it holds one (`MARK_NAMES` in
   `landmarks.ts`) or else after its design ("The Long Grass"; a design laid twice in a zone gets the way it lies from the
   zone's middle in front: "The Northern Long Grass"). You land knowing only the settlement's place; walking into another
-  brings up "Discovered: [its name]" and gives **0.1 × a quest's XP** (`DISCOVER`), once each visit (a zone's laid out
+  brings up "Discovered: [its name]" and gives **0.5% of the XP your level takes**, rounded (`DISCOVER`; none in the first five levels, about a fifth
+  of a level for a whole zone; Steve 2026-12-17: it was 0.1 × a quest's and walking out of the city reached level 3), once each visit (a zone's laid out
   afresh each flight). The full map hides places not yet found under a soft dark fog; shrines, quest objectives, givers,
   the flight master and loot show on it all the same, and the mini map is never fogged (as WoW's). Every place found
   in one visit: "[zone] explored" (and its achievement). Not in the city.
@@ -516,7 +518,7 @@ either; zones kept near the same number of kinds. Moved: the orcs out of the Hig
 Hinterlands' alone); Crystalback Basilisks from the red canyons to the jungle (Stranglethorn's crystal basilisks); Cliffwing
 Chimaeras from the red canyons to Dun Khaldar (Winterspring's chimaeras); the red canyons' kodos left to the Barrens. Added
 to a second zone: yetis to Highbough (Feralas's Feral Scar), murlocs and tideseers to the Goldmeadows (Elwynn's and
-Westfall's coasts), Dune Raptors to the jungle (Stranglethorn's), furbolgs to Dun Khaldar (Winterspring's Winterfall),
+Westfall's coasts; they keep to the water, below), Dune Raptors to the jungle (Stranglethorn's), furbolgs to Dun Khaldar (Winterspring's Winterfall),
 ogres to the Verdant Fells (Arathi's Boulderfist). Put back in camps after the cave went (they had dropped out): Shadeweb
 Widows and their Widows' Hollow to the haunted woods (Duskwood's), Gloomfang Bats and Pallid Nightwings to the haunted
 woods, Gravelback troggs and Cragfist Elementals to the red canyons (the Badlands', at the Crystal Field). Then (Steve):
@@ -524,6 +526,13 @@ no Blightsworn Necromancers or Mossrot trolls in the Plaguelands (out of every c
 moved to the haunted woods, as Silverpine's; no Charnel Devourers (the grubs alone); the Rimrock Giants moved from the red canyons to the Sorrowtide Coast (Azshara's
 cliff giants), and the goblin crews and their shredders from the red canyons to the jungle (Stranglethorn's Venture Co.); ogres to the desert (Tanaris's Dunemaul), and orcs to Mistvale (Ashenvale's Warsong
 loggers).
+
+**Murlocs only by the water** (Steve, 2026-12-17): murlocs and tideseers (`BY_WATER` in `world.ts`) are only given the
+camps, and mob areas, with water within 3 cells (12 m: `shoreOf`, the shallows, pools or the cove's sea; never the crater's
+tar), and their lone wanderers are spread only within that reach of it. The first area by the water in a zone that has
+murlocs goes to them. The Goldmeadows got water for them: a lake beside the Lakeside Keep and a link chunk, the Crystal
+Mere (a mere in open grass, as Elwynn's Crystal Lake), which every layout deals at least once; the farmland keeps off it.
+`src/engine/chunks.test.ts` checks every murloc stands by water and that the swamp and the Goldmeadows always have some.
 
 Then the census (every Classic zone's creature list against ours, the Claude Doc "Zone mob census against Classic WoW";
 Steve took the musts): Highbough gained gorillas (Feralas's Ironfur gorillas); the Weeping Fen got Sludgeroot Creepers (fen creepers), red
@@ -568,7 +577,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   the city (with its name) and every zone out in the wild open at your level but the one you're in (by name; those not open yet greyed at the foot, what each waits on under its name, "Unlocks at level N" while you're below it, then "N more quests in <the zone before>", and the level-up banner names a zone opening at that level), one full-width button to a row (Steve 2026-12-16), each with its painted icon on the left (`public/zones/<zone>.webp`, made by `scripts/blender/zone_icons.py` from its game-icons symbol `zone_<zone>`; the city the Alliance lion), the quest zone on top, a little taller; it (and the city, with a
   talent point to spend) come first, edged and lit gold, "Quests" (or "Talents") under their name. Pick one: a short fade while it's laid out, and you land beside its flight master, its camps asleep. Loot lying
   about comes with you; whatever was fighting you, and a boss, stay behind. Each zone's shrines are fresh each visit.
-- **The Hearthstone** brings you back to the last flight master flown to (the zone changes if you've flown on since).
+- **The Hearthstone** always brings you back to your city, by the tavern's door.
 - **Place names** (`src/engine/names.ts`), the same every visit (Steve: no made-up names drawn afresh): each wild zone
   has a name in WoW's style with the mood of the WoW zone it is closest to (familiar, but genuine alternatives,
   not parodies: Steve), and its settlement one in the spirit of that zone's best-known town:
@@ -770,7 +779,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
     census doc lists every Classic zone's named places and what became of each): 45 more, each a set piece chunk of its
     zone's deck and a model of its own (`scripts/blender/lm_census.py`, `lm_census2.py`, `lm_census3.py`), camp mobs in
     brackets. **The Goldmeadows** (Elwynn and Westfall, Redridge and Loch Modan folded in): the Old Windmill (harvest
-    golems), the Burnt Village (Redmask outlaws), the Gnoll Camp, the Lakeside Keep with its bridge (gnolls), the Old
+    golems), the Burnt Village (Redmask outlaws), the Gnoll Camp, the Lakeside Keep with its bridge (gnolls) and its lake beside it, the Old
     Orchard (boars among the windfalls; `lm_orchard.py`, in the Old Dam's place, 2026-12-17), the Abbey (wolves, boars), the Mage's Tower (outlaws). **Highbough Wilds:** the Fallen Citadel and the Ogre
     Camp (ogres), the Twin Colossi (hippogryphs, treants), the Dream Gate (faerie dragons, treants). **Blighted Marches:**
     the Scourge Ziggurat, the Plague Cauldron, the Fallen Gate, the Hero's Tomb, the Necropolis hanging overhead on chains

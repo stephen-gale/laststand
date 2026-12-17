@@ -1104,7 +1104,10 @@ export class View {
 
   /** WoW's loot glitter: a few gold glints twinkling over a body while there are quest items in it. */
   /** The colour a body with loot in it shines: an epic's purple, a blue's blue, else gold. */
-  private lootColour(e: Enemy) { return e.items?.some(i => i.rarity === 'epic') ? 0xc070ff : e.items?.some(i => i.rarity === 'blue') ? 0x5aa8ff : 0xffd040; }
+  private lootColour(e: Enemy) {
+    const has = (r: Rarity) => e.items?.some(i => (i.rarity ?? 'green') === r);
+    return has('epic') ? 0xc070ff : has('blue') ? 0x5aa8ff : has('green') ? 0x40ff60 : e.loot?.length ? 0xffd040 : 0xd8d8d8; // (by the best in it: an epic's purple, a blue's blue, a green's green, quest items gold, only greys grey)
+  }
 
   /** WoW's loot glitter, made plain on a phone (Steve: "needs to be more obvious"): a soft pulsing halo over the body and
    *  a dozen bright glints twinkling and drifting up off it, while there are quest items or gear in it (the body itself
@@ -1448,7 +1451,9 @@ export class View {
           sfx.pickup(); buzz(15);
           const g = this.beams.get(e.id);
           if (g && s.phase === 'fight') { this.fx.sparksAt(g.position.clone().setY(0.6), new THREE.Vector3(0, 1, 0), 12, LOOT_COLOURS[e.item.rarity ?? 'green'].trail); this.scene.remove(g); this.beams.delete(e.id); }
-          this.fx.text(at(p.pos.x, p.pos.z, 1.6), e.item.name, e.item.rarity === 'epic' ? 'loot epic' : e.item.rarity === 'blue' ? 'loot rare' : 'loot');
+          // Its name over your head in its rarity's colour (WoW's: grey, green, blue, purple); several looted at once stack up.
+          const n = events.slice(0, events.indexOf(e)).filter(x => x.type === 'pickup').length;
+          this.fx.text(at(p.pos.x, p.pos.z, 1.6 + n * 0.45), e.item.name, `loot ${{ poor: 'poor', green: '', blue: 'rare', epic: 'epic' }[e.item.rarity ?? 'green']}`.trim());
           break;
         }
         case 'questAccept': sfx.questAccept(); buzz(12); break;
@@ -1755,6 +1760,15 @@ export class View {
     if (c.kind !== 'haunted') for (const t of c.torches) torch(t.x, t.z);
     else for (const t of c.torches) { const p = this.pool(3.6, 0xa890ff, 0.35); p.position.set(t.x, 0.05, t.z); this.caveBits.add(p); }
     if (c.kind === 'cove') { this.buildSea(c); return; }
+    // The Goldmeadows' meres (its `water`, where the murlocs keep): clear blue over pale sand, a band of wet bank round them.
+    if (c.kind === 'plains' && c.water.size) {
+      const sh = shoreMask(c.water), g = sheet(sh.w, sh.h); g.rotateX(-Math.PI / 2);
+      const bank = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x5a5a32, roughness: 0.7, alphaMap: sh.mud, transparent: true, depthWrite: false }));
+      bank.position.set(sh.x + sh.w / 2, 0.035, sh.z + sh.h / 2);
+      const lake = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x2f7fa0, emissive: 0x0c2c3a, roughness: 0.1, metalness: 0.25, alphaMap: sh.water, transparent: true, depthWrite: false }));
+      lake.position.set(sh.x + sh.w / 2, 0.05, sh.z + sh.h / 2); lake.receiveShadow = true;
+      this.caveBits.add(bank, lake);
+    }
     // The crater's tar pits (its `water`): black and glossy, a band of dark tarry mud round them.
     if (c.kind === 'crater' && c.water.size) {
       const sh = shoreMask(c.water), g = sheet(sh.w, sh.h); g.rotateX(-Math.PI / 2);

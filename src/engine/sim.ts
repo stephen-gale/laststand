@@ -16,7 +16,7 @@ import { BIOME_LABEL } from './names';
 import { landingPlace, placeAt, placesOf } from './explore';
 import { CHUNKS, WORLD, WORLD_SEED, ZONES, ZONE_STRIDE, runSeed, zoneMobs, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type ZoneKind, type CampDef, type Zone } from './world';
 
-/** The zone you're in, and your city (its tavern, where the Hearthstone brings you when the city was the last flight). */
+/** The zone you're in, and your city (its tavern, where the Hearthstone always brings you). */
 export const hereKind = (s: State): ZoneKind => zoneKind(s.worldSeed);
 export const townOf = (s: State) => zone(zoneSeed(s.townSeed, 'town')).town!;
 /** Where the flight master flies: the town, and every zone out in the wild (not the one you're in). */
@@ -77,7 +77,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   const s: State = { tick: 0, seed, worldSeed, townSeed: runSeed(worldSeed), shots: [], phase: 'fight', player: { ...newPlayer(z.start), facing: landFacing(z) }, enemies: [], nextId: 1,
     camps: freshCamps(worldSeed, z),
     level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], have: { ...build.have },
-    kills: 0, killsBy: {}, givers: [], questZone: 'forest', hearthSeed: worldSeed, quests: 0, boss: null, recent: { zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))) }, // (been: a character from before it was kept starts with the zones flown to lately)
+    kills: 0, killsBy: {}, givers: [], questZone: 'forest', quests: 0, boss: null, recent: { zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))) }, // (been: a character from before it was kept starts with the zones flown to lately)
     shrines: z.shrines.map(sh => ({ id: sh.id, kind: sh.kind, used: false })), buff: null, zapT: 0, place: z.kind === 'town' ? 'town' : null };
   s.player.hp = s.player.maxHp = mods(s).maxHp;
   updatePet(s, []); // (her pet at her side from the start)
@@ -157,7 +157,7 @@ function arrive(s: State) {
 /** A quest for one of a zone's givers: one it holds the mobs for that the givers haven't given since the quests came
  *  here (so none twice), at random leaning away from those taken lately; one boss at most, and none in a run's first
  *  three (a run starts on ordinary quests). Null: the zone has no fresh ones left. */
-function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?: QuestDef; near?: EnemyType[]; deliver?: boolean } = {}): QuestId | null {
+export function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?: QuestDef; near?: EnemyType[]; deliver?: boolean } = {}): QuestId | null {
   const used = [...usedIn(s, k), ...s.givers.filter(g => g.status !== 'turned').map(g => g.quest)], isBoss = (id: QuestId) => QUESTS.find(q => q.id === id)!.kind === 'boss';
   const bossOk = s.quests >= GIVER_SPOTS && !used.some(isBoss);
   const all = zoneQuests(s, k, seed).filter(q => !used.includes(q.id) && (q.kind !== 'boss' || bossOk));
@@ -166,8 +166,11 @@ function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?: QuestD
   const errands = chain.deliver ? all.filter(q => q.kind === 'deliver') : [];
   let r: number;
   if (errands.length) { [r, s.seed] = rand(s.seed); if (r < CHAIN.deliver) { [r, s.seed] = rand(s.seed); return errands[Math.floor(r * errands.length)].id; } }
-  const left = all.filter(q => q.kind !== 'deliver');
+  let left = all.filter(q => q.kind !== 'deliver');
   if (!left.length) return null;
+  // Most quests are to slay mobs or loot their bodies (Steve, 2026-12-17: 3 in 4): objects in the world now and then.
+  const fights = left.filter(q => q.kind !== 'gather' && q.kind !== 'use'), things = left.filter(q => q.kind === 'gather' || q.kind === 'use');
+  if (fights.length && things.length) { [r, s.seed] = rand(s.seed); left = r < CHAIN.fight ? fights : things; }
   const kin = (q: QuestDef) => (chain.prev && q.from.some(e => chain.prev!.from.includes(e)) ? CHAIN.kin : 1) * (chain.near && q.from.some(e => chain.near!.includes(e)) ? CHAIN.local : 1);
   [r, s.seed] = rand(s.seed);
   return left[pickWeighted(left.map(q => freshness(s.recent.quests.indexOf(q.id), FRESH.questFloor) * kin(q)), r)].id;
@@ -390,9 +393,9 @@ function updateDiscover(s: State, ev: GameEvent[]) {
   const p = s.player.pos, seen = s.seen, k = placeAt(z, p);
   if (k < 0 || seen.areas.includes(k)) return;
   seen.areas.push(k);
-  const xp = questXpOf(s, QUEST.xp * DISCOVER.xp);
+  const xp = s.level >= MAX_LEVEL ? 0 : Math.round(xpToNext(s.level) * DISCOVER.xp);
   ev.push({ type: 'discover', name: places[k].name, xp, pos: { ...p } });
-  gainXp(s, xp, p, ev, true);
+  if (xp) gainXp(s, xp, p, ev, true);
   if (seen.areas.length === places.length) ev.push({ type: 'explored', zone: z.kind });
 }
 
@@ -557,8 +560,8 @@ function updateLair(s: State, ev: GameEvent[]) {
   }
 }
 
-/** The Hearthstone's cast: a hit sets it back a little; when it's done, you're back by the last flight master you flew
- *  to (the same layout of that zone, if you've flown on since; in the city, by the tavern's door). */
+/** The Hearthstone's cast: a hit sets it back a little; when it's done, you're back in your city, by the tavern's door
+ *  (wherever you were; Steve 2026-12-17). */
 function updateHearth(s: State, hp0: number, ev: GameEvent[]) {
   const p = s.player;
   if (p.hearthT <= 0) return;
@@ -567,21 +570,20 @@ function updateHearth(s: State, hp0: number, ev: GameEvent[]) {
   if (p.hearthT > 0) return;
   p.hearthT = 0;
   const from = { ...p.pos };
-  if (s.worldSeed !== s.hearthSeed) travel(s, zoneKind(s.hearthSeed), ev, s.hearthSeed);
-  const z = zone(s.worldSeed), to = z.kind === 'town' ? { ...townOf(s).hearth } : { ...z.flight.land };
+  if (hereKind(s) !== 'town') travel(s, 'town', ev);
+  const to = { ...townOf(s).hearth };
   collide(s.worldSeed, to, 0.4);
   ev.push({ type: 'hearthed', from, to: { ...to } });
   p.pos = to; p.vel = { x: 0, z: 0 }; p.auto = false; p.target = null; p.next = null;
 }
 
-/** Off to another zone (flown from a flight master, or hearthed home): it's laid out and its camps asleep, whatever was
+/** Off to another zone (flown from a flight master, or hearthed home to the city): it's laid out and its camps asleep, whatever was
  *  about here is left behind (loot lying about comes with you), and you land by its flight master. The town is always
  *  your own; anywhere else is laid out afresh each time (a few tries for one with enough of each taken quest's mobs).
  *  Its shrines are fresh: each works once a visit. */
-function travel(s: State, to: ZoneKind, ev: GameEvent[], seed?: number) {
+function travel(s: State, to: ZoneKind, ev: GameEvent[]) {
   updateLoot(s, ev, true);
-  if (seed !== undefined) s.worldSeed = seed; // (the Hearthstone: back to the layout you left)
-  else if (to === 'town') s.worldSeed = zoneSeed(s.townSeed, 'town');
+  if (to === 'town') s.worldSeed = zoneSeed(s.townSeed, 'town');
   else {
     const want = s.givers.filter(g => g.status === 'taken' && g.where === to).map(g => questDef(s, g.quest)).filter(q => killQuest(q) || q.lie === 'camps');
     const enough = (seed: number) => { const mobs = zoneMobs(seed); return want.every(q => mobs.filter(e => q.from.includes(e)).length >= (killQuest(q) ? q.need / q.chance * QUEST.supply : NODE.camps)); };
@@ -595,7 +597,6 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[], seed?: number) {
     if (!found && enough(zoneSeed(s.townSeed, to))) s.worldSeed = zoneSeed(s.townSeed, to);
   }
   if (to !== 'town') remember(s.recent.zones, to, FRESH.zones);
-  s.hearthSeed = s.worldSeed; // (the flight master you've come to: the Hearthstone brings you back here)
   const z = zone(s.worldSeed), p = s.player;
   s.camps = freshCamps(s.worldSeed, z);
   s.shrines = z.shrines.map(sh => ({ id: sh.id, kind: sh.kind, used: false }));
@@ -1381,7 +1382,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     // the bodies lying about already hold.
     for (const g of s.givers) {
       const q = questDef(s, g.quest);
-      if (g.status !== 'taken' || q.kind === 'boss' || g.have >= q.need || !q.from.includes(e.type) || g.where !== hereKind(s)) continue; // (only its own zone's)
+      if (g.status !== 'taken' || !killQuest(q) || g.have >= q.need || !q.from.includes(e.type) || g.where !== hereKind(s)) continue; // (only its own zone's)
       if (q.kind === 'collect' && g.have + s.enemies.filter(o => o.loot?.includes(q.id)).length >= q.need) continue;
       let r = 0;
       if (q.chance < 1) [r, s.seed] = rand(s.seed);
