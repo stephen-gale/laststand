@@ -96,9 +96,9 @@ export const baseOf = (s: State) => mobBase(s.level, s.difficulty);
 /** The quests a zone could offer: those whose mobs it holds enough of (judged from a layout of it from the town's seed:
  *  each zone is laid out afresh when you fly there, and flying in, a layout is picked that has enough: `travel`), and
  *  bosses whose ground it is (not those set aside, `off`). */
-function zoneQuests(s: State, k: ZoneKind, seed = zoneSeed(s.townSeed, k)) {
+export function zoneQuests(s: State, k: ZoneKind, seed = zoneSeed(s.townSeed, k)) {
   const mobs = zoneMobs(seed);
-  return QUESTS.filter(q => q.kind === 'boss' ? !q.off && q.ground === k
+  return QUESTS.filter(q => q.off ? false : q.kind === 'boss' ? q.ground === k
     : killQuest(q) ? mobs.filter(e => q.from.includes(e)).length >= q.need / q.chance * QUEST.supply
     // (Things in the world: in the zones they're found in, round the camps of their mobs if they lie by camps.)
     : (!q.zones || (q.zones as ZoneKind[]).includes(k)) && (q.lie !== 'camps' || mobs.filter(e => q.from.includes(e)).length >= NODE.camps));
@@ -169,7 +169,7 @@ export function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?:
   let left = all.filter(q => q.kind !== 'deliver');
   if (!left.length) return null;
   // Most quests are to slay mobs or loot their bodies (Steve, 2026-12-17: 3 in 4): objects in the world now and then.
-  const fights = left.filter(q => q.kind !== 'gather' && q.kind !== 'use'), things = left.filter(q => q.kind === 'gather' || q.kind === 'use');
+  const fights = left.filter(q => killQuest(q) || q.kind === 'boss'), things = left.filter(q => !killQuest(q) && q.kind !== 'boss');
   if (fights.length && things.length) { [r, s.seed] = rand(s.seed); left = r < CHAIN.fight ? fights : things; }
   const kin = (q: QuestDef) => (chain.prev && q.from.some(e => chain.prev!.from.includes(e)) ? CHAIN.kin : 1) * (chain.near && q.from.some(e => chain.near!.includes(e)) ? CHAIN.local : 1);
   [r, s.seed] = rand(s.seed);
@@ -290,7 +290,7 @@ function layOut(s: State) {
   if (here === 'town') return;
   for (const g of want) {
     const q = questDef(s, g.quest);
-    if (q.kind !== 'gather' && q.kind !== 'use') continue;
+    if (q.kind !== 'gather' && q.kind !== 'use' && q.kind !== 'explore') continue;
     const has = s.nodes.list.filter(n => n.quest === q.id && !n.done).length, n = q.need - g.have + (q.kind === 'gather' ? NODE.spare : 0) - has;
     if (n <= 0) continue;
     let ps: Vec[]; [ps, s.seed] = layNodes(s.worldSeed, q, n, s.nodes.list.map(o => o.pos), s.seed);
@@ -303,8 +303,15 @@ export function nodeNear(s: State): QuestNode | null {
   if (s.nodes?.seed !== s.worldSeed) return null;
   const p = s.player.pos;
   let best: QuestNode | null = null, bd = NODE.reach;
-  for (const n of s.nodes.list) { const d = Math.hypot(n.pos.x - p.x, n.pos.z - p.z); if (!n.done && d <= bd) { bd = d; best = n; } }
+  for (const n of s.nodes.list) { const d = Math.hypot(n.pos.x - p.x, n.pos.z - p.z); if (!n.done && d <= bd && questDef(s, n.quest).kind !== 'explore') { bd = d; best = n; } }
   return best;
+}
+
+/** A landmark to scout (an Explore quest, as WoW's): reached (within NODE.scout m of its spot), it's done. */
+function scout(s: State, ev: GameEvent[]) {
+  if (s.nodes?.seed !== s.worldSeed) return;
+  const p = s.player.pos;
+  for (const n of s.nodes.list) if (!n.done && Math.hypot(n.pos.x - p.x, n.pos.z - p.z) < NODE.scout && questDef(s, n.quest).kind === 'explore') useNode(s, n, ev);
 }
 
 /** A quest's thing picked up or used (Loot by it, or it tapped): one more for its count. Using one on their things (a
@@ -644,6 +651,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   if (input.abandon !== undefined && input.abandon !== null) abandon(s, input.abandon, ev);
   if (input.talk !== undefined && input.talk !== null) talk(s, input.talk, ev, input.pick ?? 0, input.bagFull);
   if (input.fly) fly(s, input.fly, ev);
+  if (s.phase === 'fight') scout(s, ev);
   if (input.loot && s.phase === 'fight') loot(s, ev, input.bagRoom ?? (input.bagFull ? 0 : Infinity));
   for (const e of s.enemies) updateEnemy(s, e, ev);
   updateShots(s, ev);
@@ -1201,7 +1209,7 @@ export function objectives(s: State, mobs = true): Vec[] {
     if (g.status !== 'taken' || g.where !== here) continue;
     const q = questDef(s, g.quest);
     if (q.kind === 'boss') { out.push(z.lairs[q.ground!]!); continue; }
-    if (q.kind === 'gather' || q.kind === 'use') { if (s.nodes?.seed === s.worldSeed) out.push(...s.nodes.list.filter(n => n.quest === q.id && !n.done).map(n => ({ ...n.pos }))); continue; }
+    if (q.kind === 'gather' || q.kind === 'use' || q.kind === 'explore') { if (s.nodes?.seed === s.worldSeed) out.push(...s.nodes.list.filter(n => n.quest === q.id && !n.done).map(n => ({ ...n.pos }))); continue; }
     if (mobs) out.push(...s.enemies.filter(e => alive(e) && e.state !== 'home' && q.from.includes(e.type)).map(e => e.pos));
     out.push(...s.camps.filter(c => c.status !== 'cleared').map(c => z.camps.find(x => x.id === c.id)!).filter(d => d.enemies.some(e => q.from.includes(e))).map(d => ({ x: d.x, z: d.z })));
   }

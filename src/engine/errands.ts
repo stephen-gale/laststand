@@ -53,7 +53,9 @@ export function layNodes(seed: number, q: QuestDef, n: number, avoid: Vec[], rs:
   const r = () => { let v: number; [v, rs] = rand(rs); return v; };
   const ok = (p: Vec) => clearAt(seed, p) && taken.every(o => Math.hypot(o.x - p.x, o.z - p.z) > NODE.gap);
   if (q.lie === 'marks') {
-    const marks = [...(z.marks ?? [])];
+    // (A landmark to scout is one well out from where you land, if the zone has one.)
+    const all = [...(z.marks ?? [])], far = all.filter(m => Math.hypot(m.x - z.flight.at.x, m.z - z.flight.at.z) >= NODE.far);
+    const marks = q.kind === 'explore' && far.length ? far : all;
     while (out.length < n && marks.length) {
       const m = marks.splice(Math.floor(r() * marks.length), 1)[0];
       for (let k = 0; k < 16; k++) {

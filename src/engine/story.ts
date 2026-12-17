@@ -289,13 +289,13 @@ export const STORY: Partial<Record<QuestId, [string, string]>> = {
   starlilies: ['Starlit lilies grow in the moonlit glades and open only at night. Their petals hold a little of the moon\'s light. Gather some for me.', 'Glowing softly. Thank you, {name}.'],
   bloodvine: ['Bloodvine winds through the trees, red as blood. It\'s used in the strongest healing draughts. Gather some for me.', 'A fine haul. The healers will be thrilled.'],
   driftcargo: ['A storm wrecked a supply ship off the coast, and its cargo washed ashore all along the beaches. Gather the barrels before the pirates do.', 'Most of it, saved. You have our thanks.'],
-  torchtents: ['They have pitched war tents within a day\'s march of us, and they mean to raid. Take this torch and burn their tents to the ground. They\'ll come at you, so be ready.', 'I could see the smoke from here. They won\'t march on us now.'],
+  torchtents: ['They have pitched a war camp within a day\'s march of us, and they mean to raid. Their chiefs plan it all in the big command tent. Take this flask of lamp oil and burn it to the ground. They\'ll come at you, so be ready.', 'I could see the smoke from here. Without their plans they won\'t march on us now.'],
   holywater: ['The dead are clawing up out of open graves all across this land. Take this holy water and pour it on the graves. The dead won\'t like it.', 'The graves are quiet. May the Light keep them so.'],
   felcauldrons: ['Their cauldrons bubble with fel poison, and it seeps into the soil. Take these purifying salts and cleanse the cauldrons. Expect a fight.', 'The taint is purged. The land can begin to heal.'],
   charges: ['They dig and dig, and every new tunnel brings more of them. Take these blasting charges and set them by their diggings. Then run.', 'I heard the boom from here. Well done.'],
   proclamations: ['They nail their proclamations to every post and tree, trying to turn our people. Tear them down, every one you find.', 'Good riddance. Nobody will be reading those now.'],
   snares: ['The beasts come down the same trails every night. Set these snares by their dens, and we\'ll catch them before they reach us.', 'Snares set. We\'ll have fewer visitors at night.'],
-  waymarkers: ['Travellers get lost out there and never come back. Plant these waymarkers by the landmarks, so they can find their way home.', 'The way is marked. Fewer will be lost now. Thank you.'],
+  waymarkers: ['Our scouts went out to look over the country beyond {settlement}, and one of them hasn\'t come back. I need to know what\'s out there before I send anyone else. I\'ll mark the place on your map. Go and see it for yourself, {name}, and come straight back.', 'So that\'s what lies out there. Better we know it now than find out the hard way.'],
   dispatch: ['This dispatch must reach {to} at {mark}, and it can\'t wait. Ride hard, {name}.', 'Urgent, is it? Let\'s see... Oh. Oh, that\'s bad. I\'m glad you came. I need your help.'],
   provisions: ['{to} has been holding out at {mark} with nothing but stale bread. Take this sack of provisions to them, would you?', 'Food! Real food! You\'re a lifesaver. Now that I\'m not starving, I could use a hand.'],
   poultice: ['{to} was wounded out at {mark} and can\'t make it back. Take this poultice to them, quick as you can.', 'Ah, that\'s better already. Thank you. While you\'re here... there\'s something I need doing.'],
@@ -312,7 +312,7 @@ const ONWARD = [
 /** What a giver says while their quest isn't done yet. */
 const WAIT: Record<QuestDef['kind'], string> = {
   collect: 'Have you got them yet? Keep at it.', slay: 'Not done yet? They won\'t thin themselves out.', boss: 'Still standing, is he? Then you know what to do.',
-  gather: 'Not all of them yet? Keep looking, they\'re out there.', use: 'Not done yet? Off you go, {name}.', deliver: '',
+  gather: 'Not all of them yet? Keep looking, they\'re out there.', use: 'Not done yet? Off you go, {name}.', deliver: '', explore: 'Seen it yet? It\'s marked on your map.',
 };
 
 export interface StoryContext { name: string; cls: string; zone: string; settlement: string; to?: string; mark?: string }

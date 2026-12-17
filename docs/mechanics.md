@@ -400,13 +400,8 @@ the band's bottom up to five above it.
   | Starlit Lilies | gather | 8 starlit lilies | the open country: Mistvale | — | 240 |
   | Bloodvine | gather | 8 coils of bloodvine | the open country: the jungle, the Sorrowtide Coast | — | 240 |
   | Washed Ashore | gather | 6 barrels of cargo | the open country: the Sorrowtide Coast | — | 240 |
-  | Up in Smoke | use | burn 4 war tents (oil-soaked torch) | by warbands' camps (orcs, centaurs, quillbacks, trolls, ogres, tauren, gnolls) | — | 260 |
-  | Rest for the Restless | use | consecrate 5 open graves (flask of holy water) | by the restless dead's camps | — | 260 |
-  | Purge the Taint | use | cleanse 4 fel cauldrons (purifying salts) | by fel camps (satyrs, imps, the Ebonpact, demons, the Deathless' brewers, necromancers) | — | 260 |
-  | Bring Down the Tunnels | use | set 4 blasting charges | by diggers' camps | — | 260 |
-  | Tear Them Down | use | tear down 5 proclamations (by hand) | by bandits', crusaders', the Ebonpact's and necromancers' camps | — | 240 |
-  | Set the Snares | use | set 4 snares (trapper's snare) | by prowlers' dens (wolves, worgs, hyenas, big cats, bears, boars) | — | 240 |
-  | Marking the Way | use | plant 3 waymarkers (waymarker banner) | one by each of three landmarks | — | 260 |
+  | Up in Smoke | use | burn their command tent (flask of lamp oil) | in one of the warbands' camps (orcs, centaurs, quillbacks, trolls, ogres, tauren, gnolls) | — | 260 |
+  | Scouting Ahead | explore | scout a landmark (reach it) | one at least 70 m from where you land | — | 200 |
   | Urgent Dispatch | deliver | a sealed dispatch | to someone out at a landmark | — | 150 |
   | Provisions for the Watch | deliver | a sack of provisions | to someone out at a landmark | — | 150 |
   | A Healer's Errand | deliver | a herbal poultice | to someone out at a landmark | — | 150 |
@@ -420,15 +415,21 @@ the band's bottom up to five above it.
   speaker's name under the title), a line while it isn't done ("Have you got them yet?"), and a **reply on handing it
   in**; a later step of a giver's chain opens with a word on what came before. **Chains hang together**: a giver's
   follow-up is **4× likelier on the same mobs** as the quest before it (`CHAIN.kin`), so a zone's story goes on (pelts,
-  then their snares, then the pack).
+  then their den, then the pack).
+  **Only WoW's own kinds of objective** (Steve, 2026-12-17: "Review real wow quest types and objectives and use those
+  rather than making up your own. Don't use timed quests"): kill (`slay`), kill and loot (`collect`), gather objects
+  (`gather`: Milly's Harvest, Cactus Apple Surprise, Fungal Spores), use a quest item on something (`use`: Scarlet
+  Diversions' command tent), explore (`explore`: The Northern Pylon), deliver and find-and-speak (`deliver`), and the
+  named boss. The ones made up earlier (snares, proclamations, graves, cauldrons, charges) are `off`. No timed quests;
+  escorts (WoW has them, untimed) not yet.
   **Objects in the world** (`gather` and `use`, `NODE` in `tuning.ts`, laid out by `src/engine/errands.ts`): taking one
   lays its things out in the zone you're in (`State.nodes`, laid out afresh each visit, as many as it still wants), each
   glittering gold as a body with loot does, **round the camps of its mobs** (6–11 m out, spread over several) or **about
-  the open country** (herbs, away from camps, not in the place you land) or **one by each of several landmarks**
-  (waymarkers). **Loot by one, or tap it, within 3.2 m** picks it up (`gather`, 2 spare) or **uses the quest's item on
-  it** (`use`: the button shows a hand; a torch's flames, holy water's light, a banner planted, a proclamation torn; what you plant, waymarkers and snares, goes in a glittering patch of turned
-  earth and stays standing while you're in the zone),
-  and **using one brings every camp within 16 m down on you** (`NODE.alarm`). The guide arrow and the maps lead to them.
+  the open country** (herbs, away from camps, not in the place you land). **Loot by one, or tap it, within 3.2 m** picks
+  it up (`gather`, 2 spare) or **uses the quest's item on it** (`use`: the button shows a hand; the tent goes up in
+  flames), and **using one brings every camp within 16 m down on you** (`NODE.alarm`). The guide arrow and the maps
+  lead to them. **Explore**: a spot by one landmark at least 70 m from where you land, nothing drawn there; coming
+  within 12 m of it (`NODE.scout`) does it, no button; the card names the landmark once taken.
   **Most quests are still fights**: where a zone offers both, a quest (other than an errand) is to slay mobs or loot
   their bodies 85% of the time (`CHAIN.fight`), so with the errands about **3 in 4** are (Steve, 2026-12-17). Killing a
   `gather` or `use` quest's mobs counts nothing towards it: only picking up or using its things does.

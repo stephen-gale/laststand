@@ -331,11 +331,11 @@ export type QuestId = 'sailspines' | 'chiefBaskers' | 'insignia' | 'chiefCrusade
  *  the quest's item used on things in the world (a torch on their tents, holy water on the graves), one press each by
  *  them, which brings their camp down on you; **deliver**: something carried to someone out in the zone, at one of its
  *  landmarks, handed in to them (who then has quests of their own: a chain led across the zone). */
-export type QuestKind = 'collect' | 'slay' | 'boss' | 'gather' | 'use' | 'deliver';
+export type QuestKind = 'collect' | 'slay' | 'boss' | 'gather' | 'use' | 'deliver' | 'explore';
 export interface QuestDef {
   id: QuestId; kind: QuestKind; name: string;
   item: string; items: string; // what's collected (collect) or what the count says (slay: "Goblins slain"; boss: his name)
-  off?: true; // a boss not yet rebuilt WoW-style (Steve, 2026-12-14): never offered, his code kept for when he is
+  off?: true; // never offered: a boss not yet rebuilt WoW-style (Steve, 2026-12-14), his code kept for when he is, or an objective WoW never had (Steve, 2026-12-17)
   ground?: Ground; // a boss quest: whose ground he waits on (in his lair: the forest's ruins, or the far room of an area)
   need: number; chance: number; from: EnemyType[]; xp: number;
   /** gather and use: the model of the things (public/models/props, or 'poster'), where they lie ('camps': round camps of
@@ -598,9 +598,12 @@ export const QUESTS: QuestDef[] = [
   { id: 'seeds', kind: 'collect', name: 'Moonbloom Seeds', item: 'Moonbloom seed', items: 'Moonbloom seeds', need: 8, chance: 0.6, from: ['nightelfdruid'], xp: 260 },
   { id: 'chiefSentinels', kind: 'slay', name: 'Shadows of the Sentinels', item: 'Sentinel slain', items: 'Sentinels slain', need: 12, chance: 1, from: ['nightelf'], xp: 200 },
   { id: 'chiefStags', kind: 'slay', name: 'The Moonlit Hunt', item: 'Stag slain', items: 'Stags slain', need: 6, chance: 1, from: ['stag'], xp: 200 },
-  // Objects in the world and deliveries (Steve, 2026-12-17): things to pick up by their camps or about the open
-  // country, the quest's item used on their things (which brings the camp down on you), and errands to someone out at a
-  // landmark (a giver's second step: the one it's carried to has quests of their own).
+  // Objects in the world and deliveries (Steve, 2026-12-17), as WoW's own kinds (Steve: "Review real wow quest types
+  // and objectives and use those rather than making up your own"): things to pick up by their camps or about the open
+  // country (Milly's Harvest, Cactus Apple Surprise, Fungal Spores), the quest's item used on one thing of theirs, which
+  // brings the camp down on you (Scarlet Diversions: burn the command tent), a landmark to scout (Explore: The Northern
+  // Pylon), and errands to someone out at a landmark (Deliver / Find and speak: a giver's second step, the one it's
+  // carried to having quests of their own). The made-up ones (snares, proclamations, graves, cauldrons, charges) are off.
   { id: 'stolencrates', kind: 'gather', name: 'Recovered Goods', item: 'Stolen crate', items: 'Stolen crates', need: 6, chance: 1, from: RAIDERS, xp: 260, thing: 'mk_crate', lie: 'camps' },
   { id: 'stolenore', kind: 'gather', name: 'Ore Gone Missing', item: 'Sack of stolen ore', items: 'Sacks of stolen ore', need: 6, chance: 1, from: DIGGERS, xp: 260, thing: 'rb_copper', lie: 'camps' },
   { id: 'meadowbloom', kind: 'gather', name: 'Meadowbloom', item: 'Meadowbloom', items: 'Meadowblooms', need: 8, chance: 1, from: [], xp: 240, thing: 'sw_flower_2', lie: 'open', zones: ['plains', 'forest', 'hinterlands'] },
@@ -611,13 +614,13 @@ export const QUESTS: QuestDef[] = [
   { id: 'starlilies', kind: 'gather', name: 'Starlit Lilies', item: 'Starlit lily', items: 'Starlit lilies', need: 8, chance: 1, from: [], xp: 240, thing: 'sw_flower_1', lie: 'open', zones: ['moonwood'] },
   { id: 'bloodvine', kind: 'gather', name: 'Bloodvine', item: 'Coil of bloodvine', items: 'Coils of bloodvine', need: 8, chance: 1, from: [], xp: 240, thing: 'sw_vine', lie: 'open', zones: ['jungle', 'cove'] },
   { id: 'driftcargo', kind: 'gather', name: 'Washed Ashore', item: 'Barrel of cargo', items: 'Barrels of cargo', need: 6, chance: 1, from: [], xp: 240, thing: 'pk_barrel', lie: 'open', zones: ['cove'] },
-  { id: 'torchtents', kind: 'use', name: 'Up in Smoke', item: 'War tent', items: 'War tents burned', need: 4, chance: 1, from: WARBANDS, xp: 260, thing: 'tent', lie: 'camps', ask: 'Burn {n} war tents', tool: 'Oil-soaked torch', fx: 'fire' },
-  { id: 'holywater', kind: 'use', name: 'Rest for the Restless', item: 'Open grave', items: 'Graves consecrated', need: 5, chance: 1, from: RESTLESS, xp: 260, thing: 'hw_dirt_grave', lie: 'camps', ask: 'Consecrate {n} open graves', tool: 'Flask of holy water', fx: 'holy' },
-  { id: 'felcauldrons', kind: 'use', name: 'Purge the Taint', item: 'Fel cauldron', items: 'Cauldrons cleansed', need: 4, chance: 1, from: FEL, xp: 260, thing: 'mk_cauldron', lie: 'camps', ask: 'Cleanse {n} fel cauldrons', tool: 'Purifying salts', fx: 'holy' },
-  { id: 'charges', kind: 'use', name: 'Bring Down the Tunnels', item: 'Tunnel mouth', items: 'Charges set', need: 4, chance: 1, from: DIGGERS, xp: 260, thing: 'rb_stone_l', lie: 'camps', ask: 'Set {n} blasting charges by their diggings', tool: 'Blasting charge', fx: 'fire' },
-  { id: 'proclamations', kind: 'use', name: 'Tear Them Down', item: 'Proclamation', items: 'Proclamations torn down', need: 5, chance: 1, from: ZEALOTS, xp: 240, thing: 'poster', lie: 'camps', ask: 'Tear down {n} proclamations', fx: 'tear' },
-  { id: 'snares', kind: 'use', name: 'Set the Snares', item: 'Game trail', items: 'Snares set', need: 4, chance: 1, from: PROWLERS, xp: 240, thing: 'mk_chain', lie: 'camps', ask: 'Set {n} snares by their dens', tool: "Trapper's snare", fx: 'plant' },
-  { id: 'waymarkers', kind: 'use', name: 'Marking the Way', item: 'Landmark', items: 'Waymarkers planted', need: 3, chance: 1, from: [], xp: 260, thing: 'flag', lie: 'marks', ask: 'Plant {n} waymarkers by the landmarks', tool: 'Waymarker banner', fx: 'plant' },
+  { id: 'torchtents', kind: 'use', name: 'Up in Smoke', item: 'Command tent', items: 'Command tent burned', need: 1, chance: 1, from: WARBANDS, xp: 260, thing: 'tent', lie: 'camps', ask: 'Burn their command tent', tool: 'Flask of lamp oil', fx: 'fire' },
+  { id: 'holywater', off: true, kind: 'use', name: 'Rest for the Restless', item: 'Open grave', items: 'Graves consecrated', need: 5, chance: 1, from: RESTLESS, xp: 260, thing: 'hw_dirt_grave', lie: 'camps', ask: 'Consecrate {n} open graves', tool: 'Flask of holy water', fx: 'holy' },
+  { id: 'felcauldrons', off: true, kind: 'use', name: 'Purge the Taint', item: 'Fel cauldron', items: 'Cauldrons cleansed', need: 4, chance: 1, from: FEL, xp: 260, thing: 'mk_cauldron', lie: 'camps', ask: 'Cleanse {n} fel cauldrons', tool: 'Purifying salts', fx: 'holy' },
+  { id: 'charges', off: true, kind: 'use', name: 'Bring Down the Tunnels', item: 'Tunnel mouth', items: 'Charges set', need: 4, chance: 1, from: DIGGERS, xp: 260, thing: 'rb_stone_l', lie: 'camps', ask: 'Set {n} blasting charges by their diggings', tool: 'Blasting charge', fx: 'fire' },
+  { id: 'proclamations', off: true, kind: 'use', name: 'Tear Them Down', item: 'Proclamation', items: 'Proclamations torn down', need: 5, chance: 1, from: ZEALOTS, xp: 240, thing: 'poster', lie: 'camps', ask: 'Tear down {n} proclamations', fx: 'tear' },
+  { id: 'snares', off: true, kind: 'use', name: 'Set the Snares', item: 'Game trail', items: 'Snares set', need: 4, chance: 1, from: PROWLERS, xp: 240, thing: 'mk_chain', lie: 'camps', ask: 'Set {n} snares by their dens', tool: "Trapper's snare", fx: 'plant' },
+  { id: 'waymarkers', kind: 'explore', name: 'Scouting Ahead', item: 'Landmark', items: 'Landmark scouted', need: 1, chance: 1, from: [], xp: 200, lie: 'marks' },
   { id: 'dispatch', kind: 'deliver', name: 'Urgent Dispatch', item: 'Sealed dispatch', items: 'Sealed dispatch', need: 1, chance: 1, from: [], xp: 150 },
   { id: 'provisions', kind: 'deliver', name: 'Provisions for the Watch', item: 'Sack of provisions', items: 'Sack of provisions', need: 1, chance: 1, from: [], xp: 150 },
   { id: 'poultice', kind: 'deliver', name: "A Healer's Errand", item: 'Herbal poultice', items: 'Herbal poultice', need: 1, chance: 1, from: [], xp: 150 },
