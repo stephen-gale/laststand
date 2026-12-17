@@ -393,9 +393,9 @@ function updateDiscover(s: State, ev: GameEvent[]) {
   const p = s.player.pos, seen = s.seen, k = placeAt(z, p);
   if (k < 0 || seen.areas.includes(k)) return;
   seen.areas.push(k);
-  const xp = questXpOf(s, QUEST.xp * DISCOVER.xp);
+  const xp = s.level >= MAX_LEVEL ? 0 : Math.round(xpToNext(s.level) * DISCOVER.xp);
   ev.push({ type: 'discover', name: places[k].name, xp, pos: { ...p } });
-  gainXp(s, xp, p, ev, true);
+  if (xp) gainXp(s, xp, p, ev, true);
   if (seen.areas.length === places.length) ev.push({ type: 'explored', zone: z.kind });
 }
 

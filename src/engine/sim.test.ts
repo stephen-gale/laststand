@@ -719,11 +719,17 @@ describe('a run', () => {
     let s = newGame(7, seed); s.enemies = []; s.camps = [];
     s = run(s, 16).s;
     expect(s.seen!.areas).toEqual([landingPlace(z)]);
+    // (A new character's finds give no XP: walking out of the city mustn't level you, Steve 2026-12-17.)
+    const fresh = structuredClone(s); fresh.player.pos = inPlace(withMark);
+    const early = run(fresh, 16).events.find(e => e.type === 'discover');
+    expect(early && early.type === 'discover' && early.xp).toBe(0);
+    s.level = 10;
     const k = places.indexOf(withMark);
     s.player.pos = inPlace(withMark);
     const r = run(s, 16), found = r.events.find(e => e.type === 'discover');
     expect(found && found.type === 'discover' && found.name).toBe(withMark.name);
     expect(found && found.type === 'discover' && found.xp).toBeGreaterThan(0);
+    expect(found && found.type === 'discover' && found.xp).toBeLessThan(xpToNext(10) / 50); // (very small)
     expect(r.s.seen!.areas).toContain(k);
     expect(run(r.s, 32).events.some(e => e.type === 'discover')).toBe(false);
     // (Every other place: the zone explored, once.)
