@@ -250,8 +250,8 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
  *  listed shows the bracket's shared set. */
 export const CLASS_SETS: Record<'plate' | 'leather' | 'cloth', Partial<Record<ClassId, { own: number; epic: number }>>> = {
   plate: { knight: { own: 5, epic: 7 }, paladin: { own: 6, epic: 8 } },
-  leather: {},
-  cloth: {},
+  leather: { rogue: { own: 5, epic: 8 }, archer: { own: 6, epic: 9 }, druid: { own: 7, epic: 10 } },
+  cloth: { mage: { own: 5, epic: 9 }, priest: { own: 6, epic: 10 }, warlock: { own: 7, epic: 11 }, shaman: { own: 8, epic: 12 } }, // (the Shaman's mail: drawn on the cloth body)
 };
 /** Whose class sets a figure shows: the class it was dressed as, or else the class an epic it wears belongs to. */
 function classOf(f: Figure, worn: Partial<Record<GearSlot, Item>>): ClassId | undefined {
@@ -266,9 +266,12 @@ export function setOf(worn: Partial<Record<GearSlot, Item>>, kind: 'plate' | 'le
   const out: Partial<Record<GearSlot, number>> = {}, own = cls ? CLASS_SETS[kind][cls] : undefined;
   for (const slot of ARMOUR_SLOTS) {
     const it = worn[slot];
-    if (!it || armourType(it) !== kind) continue;
+    const t = it && armourType(it);
+    if (!it || (t !== kind && !(kind === 'cloth' && t === 'mail'))) continue;
     const b = bracketOf(it.level);
-    out[slot] = own && it.rarity === 'epic' ? own.epic : own && b === 5 ? own.own : b;
+    const n = own && it.rarity === 'epic' ? own.epic : own && b === 5 ? own.own : b;
+    if (t === 'mail' && n === b) continue; // (mail has no shared sets of its own yet: only the Shaman's Tier 0 and Tier 1 show)
+    out[slot] = n;
   }
   return out;
 }
@@ -281,7 +284,7 @@ function wearSet(f: Figure, kind: 'plate' | 'leather' | 'cloth', set: Partial<Re
   }
 }
 /** How many sets of each kind a model can hold (a shared one per class, then the classes' own). */
-export const SETS = 12;
+export const SETS = 13;
 
 /** The Archer: leather on the Rogue (only leather goes on; anything else is ignored), each piece its class's own set
  *  over the recoloured body (a headband, a cap or a hood for a helm), her bow (in

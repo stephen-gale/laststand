@@ -1526,16 +1526,19 @@ hold in it or better ("Iron set 5/8", green when full; `setProgress`). The Warri
 shields; the Hunter's bows, crossbows and quivers; the Mage's staves, wands and off-hand orbs. The Rogue shares the
 Hunter's leather and the Warrior's one-handed swords and maces, and has daggers of her own (a card names every class that can use it: "Warrior or
 Rogue only"); her drops are leather, daggers and one-handed blades. Leather's classes:
-Scout's, Hide, Tanned, Ranger's, Hardened, Stalker's (as plate's, every five levels). Cloth's, after WoW's cloths:
+Scout's, Redmask, Serpentcoil, Tyranthide, Ossuary, then each class's own (Rogue Nightstitch, Hunter Wildtracker, Druid Feathermantle), as plate's, every five levels. Cloth's, after WoW's best-remembered cloth sets (the looks: Cloth sets, below); the last class is the Mage's
+Spellwarden's, the Priest's Faithful or the Warlock's Nightwhisper:
 
 | Cloth class | Item levels |
 |---|---|
 | Linen | 1–5 |
-| Woollen | 6–10 |
-| Silken | 11–15 |
-| Mageweave | 16–20 |
-| Runecloth | 21–25 |
-| Archmage's | 26–30 |
+| Skysilk | 6–10 |
+| Duskweave | 11–15 |
+| Umbral | 16–20 |
+| Boneshroud | 21–25 |
+| Spellwarden's | 26–30 |
+| Faithful | 26–30 |
+| Nightwhisper | 26–30 |
 
 Cloth's names: the class, then Cowl, Mantle, Robe, Gloves, Leggings or Slippers; Staff, Wand or Orb.
 
@@ -1716,30 +1719,48 @@ Tier 2 and up are kept for later content).
 
 The Warrior's helm (a set's) is always closed or worn; a leather or cloth piece on him shows only as the colours.
 
-**Leather sets** (2026-12-15): the Hunter's leather likewise, a set per class over her recoloured leather
-(`scripts/blender/leather.py`, built into her model); her own hood stays off, the set's helm in its place:
+**Leather sets** (2026-12-17): the Hunter's, the Rogue's and the Druid's leather likewise, a set per class over the
+recoloured leather (`scripts/blender/leather.py`, built into the Rogue model and each race's), each after one of WoW's
+best-remembered leather sets (our own names and models); her own hood stays off, the set's helm in its place. The
+last class and the epics are each class's own (`CLASS_SETS`), and so are their names (Rogue Nightstitch, Hunter
+Wildtracker, Druid Feathermantle; `namer` in `src/engine/loot.ts`).
 
-| Class | Helm | Shoulders | Chest | Gloves | Leggings | Boots |
-|---|---|---|---|---|---|---|
-| Scout's (1–5) | linen headband with a feather | padded linen caps | linen tunic, rope belt | linen wraps | linen | linen, laced at the ankle |
-| Hide (6–10) | hide cap with a fur brim | hide pads, fur fringe | hide vest, fur collar | leather gloves, fur cuffs | hide | boots with fur tops |
-| Tanned (11–15) | tanned leather hood | two layered pads | jerkin, two straps, belt pouches | laced bracers | leather, knee laces | tall boots |
-| Ranger's (16–20) | forest-green hood, leather mask | pads trimmed green, buckled | dark jerkin, green surcoat, crossed straps | green-cuffed bracers | dark leather, knee guards | boots with green cuffs |
-| Hardened (21–25) | studded cowl, burgundy mask | big studded pads, grey fur ruff | studded brigandine, burgundy sash, steel buckles | studded, spiked bracers | studded, spiked knees | studded, buckled |
-| Stalker's (26–30) | a wolf's pelt, its muzzle and ears, glowing eyes | beasts' skulls, bone spikes, glowing sockets, a fur ruff | black scales, a glowing rune | scaled, bone-clawed | black scales, bone knees | fur-topped, clawed toes |
+| Set | After (WoW) | Look |
+|---|---|---|
+| Scout's (1–5) | starting gear | linen headband and feather, linen caps, tunic, wraps, ankle ties |
+| Redmask (6–10) | Defias Leather | dark grey-green leathers, crossed straps, a red bandana over the face |
+| Serpentcoil (11–15) | Embrace of the Viper | violet leather coiled with gold, a serpent rearing from the brow, serpent-headed pads |
+| Tyranthide (16–20) | Devilsaur Leather | ochre scaled hide banded in brown, a crown of the beast's teeth, fur, claws |
+| Ossuary (21–25) | Cadaverous Garb | black leather striped grey, a hood, round steel pauldrons, a red gem |
+| Nightstitch (Rogue, 26–30) | Shadowcraft (Tier 0) | violet-grey, a dark hood and mask, green gems |
+| Wildtracker (Hunter, 26–30) | Beaststalker (Tier 0) | gold-brown scale, a horned beast's skull for a helm, white fur |
+| Feathermantle (Druid, 26–30) | Wildheart (Tier 0) | a violet robe, teal feather mantles and crest |
+| Shadowveil (Rogue epic) | Nightslayer (Tier 1) | black and blood red, a closed helm with a red guard, a skull |
+| Stormrunner's (Hunter epic) | Giantstalker (Tier 1) | steel scale, a mail coif, tall gold-framed slab pauldrons |
+| Grovewarden (Druid epic) | Cenarion (Tier 1) | a bark-scaled robe, leafy mantles, antlers and leaves |
 
 
-**Cloth sets** (2026-12-15): the Mage's cloth likewise, a set per class over her recoloured cloth, in its colours
-(`scripts/blender/cloth.py`, built into her model and each race's); the set's helm takes the place of her own hat:
+**Cloth sets** (2026-12-17): the Mage's, the Priest's and the Warlock's cloth likewise, a set per class over the
+recoloured cloth (`scripts/blender/cloth.py`, built into the Mage model and each race's), each after one of WoW's
+best-remembered cloth sets (our own names and models); the set's helm takes the place of her own hat. The last class
+and the epics are each class's own (`CLASS_SETS`). The Shaman's mail is drawn on the same body: only his own Tier 0
+and Tier 1 sets show as sets (mail's shared classes are its colours till mail has looks of its own).
 
-| Class | Helm | Shoulders | Chest | Gloves | Leggings | Boots |
-|---|---|---|---|---|---|---|
-| Linen (1–5) | headwrap, its tails behind | linen caps | tunic to mid-thigh, rope belt | linen mitts | linen | sandal ties |
-| Woollen (6–10) | pointed wool cowl | a shawl, moss trim | robe to the shins, moss sash | moss cuffs | wool | wool boots |
-| Silken (11–15) | silver circlet, blue gem | silk pads, silver tassels | blue robe to the ankles, silver hem | silver cuffs | silk | slippers, toes turned up |
-| Mageweave (16–20) | violet wizard's hat, magenta band, gold star | round mantles, magenta rim, gold studs | violet robe, magenta front panel | magenta cuffs | violet | curling slippers |
-| Runecloth (21–25) | crimson cowl, gold horns, a band of runes | mantles swept into gold horns, runes | crimson robe, rune panel, high gold collar | rune cuffs | crimson | curling slippers |
-| Archmage's (26–30) | white crown-cowl, gold spires, floating gem | great gold-rimmed mantles, a glowing orb over each | white robe, gold collar, glowing gem | gold cuffs, gem | white | gold-cuffed curling slippers |
+| Set | After (WoW) | Look |
+|---|---|---|
+| Linen (1–5) | starting gear | a headwrap, small linen caps, a tunic to mid-thigh, a rope belt |
+| Skysilk (6–10) | Azure Silk | a sky-blue robe trimmed white, a silk hood, tasselled pads, turned-up slippers |
+| Duskweave (11–15) | Black Mageweave | black cloth to the knee, split, silver trim, angular pads with silver blades |
+| Umbral (16–20) | Shadoweave | a violet robe, black side panels, a black hood and violet mask, a gold belt |
+| Boneshroud (21–25) | Necropile | a black-teal shroud, bone ribs across the breast, bone spines on the pads |
+| Spellwarden's (Mage, 26–30) | Magister's (Tier 0) | crimson and violet, gold-rimmed, a great collar fanned up behind the head |
+| Faithful (Priest, 26–30) | Devout (Tier 0) | a lavender robe, a tall mitre, stepped square mantles |
+| Nightwhisper (Warlock, 26–30) | Dreadmist (Tier 0) | a violet hood and mask crowned with spikes, glowing eyes, beasts' skulls on the shoulders |
+| Stormcaller's (Shaman, 26–30, mail) | The Elements (Tier 0) | blue mail, bronze, a horned cap, a forked totem standing off each shoulder |
+| Starweaver (Mage epic) | Arcanist (Tier 1) | violet and gold, a flame-red front panel, a finned circlet |
+| Dawnchoir (Priest epic) | Prophecy (Tier 1) | grey-blue, red and gold, two red panels standing above the head |
+| Hollow Pact (Warlock epic) | Felheart (Tier 1) | crimson and gold, fel-green gems, great horns, horned shoulders, a skull |
+| Earthcaller (Shaman epic, mail) | Earthfury (Tier 1) | violet-black mail veined with lava, huge stone pauldrons |
 
 
 ## Achievements

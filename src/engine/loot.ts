@@ -1,7 +1,7 @@
 // Gear, for the three classes: the Knight wears plate, the Archer leather, the Mage cloth (each can find the others',
 // but can't wear it).
 // A new class of gear every five levels (plate: Recruit's, Iron, Steel, Knight's, Reinforced, Champion's; leather:
-// Scout's, Hide, Tanned, Ranger's, Hardened, Stalker's), each with its own look: six armour pieces and the weapons. An item's class gives its base (armour for
+// Scout's, Redmask, Serpentcoil, Tyranthide, Ossuary, then each class's own), each with its own look: six armour pieces and the weapons. An item's class gives its base (armour for
 // armour and shields, a damage rating for weapons); its suffix ("of the Bear") gives attributes (Strength, Stamina,
 // Agility, Spirit). Greens (uncommon) have one suffix; blues (rare) two different ones and a name of their own. One
 // suffix pool for everything.
@@ -179,9 +179,15 @@ export const BRACKETS = ['Recruit\'s', 'Greenforged', 'Crimson Vigil', 'Highguar
 /** The Paladin's: the Warrior's, but the last class his own (Sunforged, after WoW's Lightforge, as Iron Vow is after Valor). */
 export const PALADIN_BRACKETS = [...BRACKETS.slice(0, 5), 'Sunforged'];
 /** Leather's, and the Archer's weapons'. */
-export const LEATHER_BRACKETS = ['Scout\'s', 'Hide', 'Tanned', 'Ranger\'s', 'Hardened', 'Stalker\'s'];
-/** Cloth's, and the Mage's weapons' (WoW's cloths: linen, wool, silk, mageweave, runecloth). */
-export const CLOTH_BRACKETS = ['Linen', 'Woollen', 'Silken', 'Mageweave', 'Runecloth', 'Archmage\'s'];
+export const LEATHER_BRACKETS = ['Scout\'s', 'Redmask', 'Serpentcoil', 'Tyranthide', 'Ossuary', 'Nightstitch'];
+/** The Hunter's and the Druid's leather: the shared sets, then each one's own Tier 0 at 26-30. */
+export const HUNTER_BRACKETS = [...LEATHER_BRACKETS.slice(0, 5), 'Wildtracker'];
+export const DRUID_BRACKETS = [...LEATHER_BRACKETS.slice(0, 5), 'Feathermantle'];
+/** Cloth's, and the Mage's weapons' (after WoW's best-remembered cloth sets; docs/mechanics.md). */
+export const CLOTH_BRACKETS = ['Linen', 'Skysilk', 'Duskweave', 'Umbral', 'Boneshroud', 'Spellwarden\'s'];
+/** The Priest's and the Warlock's cloth: the shared sets, then each one's own Tier 0 at 26-30. */
+export const PRIEST_BRACKETS = [...CLOTH_BRACKETS.slice(0, 5), 'Faithful'];
+export const WARLOCK_BRACKETS = [...CLOTH_BRACKETS.slice(0, 5), 'Nightwhisper'];
 /** Mail's (the Shaman's). */
 export const MAIL_BRACKETS = ['Ringmail', 'Chainmail', 'Scalemail', 'Banded', 'Wyrmscale', 'Stormcaller\'s'];
 /** Which class an item level belongs to: 1–5 Recruit's, 6–10 Iron … 26–30 Champion's. */
@@ -200,11 +206,17 @@ export const ownerOf = (kind: ItemKind, weapon?: WeaponType, material?: ArmourTy
   material === 'mail' ? 'shaman' : material === 'leather' || weapon === 'bow' || weapon === 'crossbow' || kind === 'quiver' ? 'archer'
     : material === 'cloth' || weapon === 'staff' || weapon === 'wand' || kind === 'orb' ? 'mage' : 'knight';
 /** Each class's gear's classes (the words before the piece). */
-export const BRACKETS_OF: Record<ClassId, string[]> = { knight: BRACKETS, archer: LEATHER_BRACKETS, mage: CLOTH_BRACKETS, rogue: LEATHER_BRACKETS, priest: CLOTH_BRACKETS, warlock: CLOTH_BRACKETS, paladin: PALADIN_BRACKETS, shaman: MAIL_BRACKETS, druid: LEATHER_BRACKETS };
+export const BRACKETS_OF: Record<ClassId, string[]> = { knight: BRACKETS, archer: HUNTER_BRACKETS, mage: CLOTH_BRACKETS, rogue: LEATHER_BRACKETS, priest: PRIEST_BRACKETS, warlock: WARLOCK_BRACKETS, paladin: PALADIN_BRACKETS, shaman: MAIL_BRACKETS, druid: DRUID_BRACKETS };
+/** Whose bracket names a piece takes: its owner's, but a Paladin's plate is his own (Sunforged), and a Rogue's or a
+ *  Druid's leather theirs (Nightstitch, Feathermantle) where the Hunter's is Wildtracker, and a Priest's or a Warlock's
+ *  cloth theirs (Faithful, Nightwhisper) where the Mage's is Spellwarden's. */
+const namer = (owner: ClassId, cls?: ClassId): ClassId =>
+  owner === 'knight' && cls === 'paladin' ? 'paladin' : owner === 'archer' && (cls === 'rogue' || cls === 'druid') ? cls
+    : owner === 'mage' && (cls === 'priest' || cls === 'warlock') ? cls : owner;
 /** A piece's plain name: its class (bracket), then the piece. `cls`, who it drops for: the Paladin's plate and weapons
- *  take his own last class's name (Sunforged) where the Warrior's are Iron Vow. */
+ *  take his own last class's name (Sunforged) where the Warrior's are Iron Vow; likewise leather (namer). */
 export const baseName = (kind: ItemKind, level: number, weapon?: WeaponType, material?: ArmourType, cls?: ClassId) =>
-  `${BRACKETS_OF[cls === 'paladin' && ownerOf(kind, weapon, material) === 'knight' ? 'paladin' : ownerOf(kind, weapon, material)][bracketOf(level)]} ${kind === 'quiver' ? 'Quiver' : kind === 'orb' ? 'Orb' : kind === 'one' || kind === 'ranged' ? ONE_NOUNS[weapon!] : kind === 'two' ? TWO_NOUNS[weapon!] : (material === 'leather' ? LEATHER_NOUNS : material === 'cloth' ? CLOTH_NOUNS : material === 'mail' ? MAIL_NOUNS : NOUNS)[kind]}`;
+  `${BRACKETS_OF[namer(ownerOf(kind, weapon, material), cls)][bracketOf(level)]} ${kind === 'quiver' ? 'Quiver' : kind === 'orb' ? 'Orb' : kind === 'one' || kind === 'ranged' ? ONE_NOUNS[weapon!] : kind === 'two' ? TWO_NOUNS[weapon!] : (material === 'leather' ? LEATHER_NOUNS : material === 'cloth' ? CLOTH_NOUNS : material === 'mail' ? MAIL_NOUNS : NOUNS)[kind]}`;
 
 /** A blue's name: its own, from the class's word and a word for the piece ("Gravewatch Helm", "Bonesplitter"). */
 const ROOTS = [
@@ -302,7 +314,7 @@ export const EPIC_SETS: Record<ClassId, { name: string; pieces: Partial<Record<I
   warlock: { name: "Raiment of the Hollow Pact", pieces: { head: { name: "Hollow Pact Horns" }, shoulders: { name: "Hollow Pact Mantle" }, chest: { name: "Hollow Pact Robe" }, hands: { name: "Hollow Pact Gloves" }, legs: { name: "Hollow Pact Leggings" }, feet: { name: "Hollow Pact Slippers" }, ranged: { name: 'Soulwick, Staff of the Hollow Pact', weapon: 'staff' }, orb: { name: 'Bound Heart of the Hollow Pact' } } },
   paladin: { name: "Battlegear of the Sunward Oath", pieces: { head: { name: "Sunward Oath Helm" }, shoulders: { name: "Sunward Oath Spaulders" }, chest: { name: "Sunward Oath Breastplate" }, hands: { name: "Sunward Oath Gauntlets" }, legs: { name: "Sunward Oath Legplates" }, feet: { name: "Sunward Oath Sabatons" }, one: { name: 'Dawnmaul, Hammer of the Sunward Oath', weapon: 'mace' }, shield: { name: 'Aegis of the Sunward Oath' }, two: { name: 'Lightforge, Greathammer of the Sunward Oath', weapon: 'mace' } } },
   shaman: { name: "Earthcaller Regalia", pieces: { head: { name: "Earthcaller Headdress" }, shoulders: { name: "Earthcaller Pauldrons" }, chest: { name: "Earthcaller Hauberk" }, hands: { name: "Earthcaller Gauntlets" }, legs: { name: "Earthcaller Legguards" }, feet: { name: "Earthcaller Boots" }, ranged: { name: 'Stormroot, Staff of the Earthcaller', weapon: 'staff' }, orb: { name: 'Totem Heart of the Earthcaller' } } },
-  druid: { name: "Wildheart Harness", pieces: { head: { name: "Wildheart Cowl" }, shoulders: { name: "Wildheart Spaulders" }, chest: { name: "Wildheart Vest" }, hands: { name: "Wildheart Gloves" }, legs: { name: "Wildheart Kilt" }, feet: { name: "Wildheart Boots" }, one: { name: 'Thornclaw, Mace of the Wildheart', weapon: 'mace' }, two: { name: 'Moonbough, Greatmaul of the Wildheart', weapon: 'mace' } } },
+  druid: { name: "Grovewarden Raiment", pieces: { head: { name: "Grovewarden Cowl" }, shoulders: { name: "Grovewarden Spaulders" }, chest: { name: "Grovewarden Vest" }, hands: { name: "Grovewarden Gloves" }, legs: { name: "Grovewarden Kilt" }, feet: { name: "Grovewarden Boots" }, one: { name: 'Thornclaw, Mace of the Grovewarden', weapon: 'mace' }, two: { name: 'Moonbough, Greatmaul of the Grovewarden', weapon: 'mace' } } },
 };
 /** The class (bracket) an item counts as when filling in sets: an epic its own, above every other. */
 export const heldBracket = (it: Item) => it.rarity === 'epic' ? EPIC.bracket : bracketOf(it.level);
