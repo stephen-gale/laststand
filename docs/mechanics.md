@@ -1345,7 +1345,7 @@ Nightwood Elf (and the cattle-folk once there are some). She learns her talents 
 
 ## Paladin
 The sixth class, **the Warrior's twin move for move** under Classic WoW's paladin spells (`TWIN`), holy gold. **Plate**,
-**Strength**, a one-handed **mace or sword and a shield**, or a **two-hander** from level 10 (**no dual wield**); his
+**Strength**, a one-handed **mace or sword and a shield**, or a **two-hander** from level 10 (**no dual wield**: a one-hander goes in the main hand only, the Character screen offers no off hand for it, and one worn there in an old save goes back to the bag (`handsOf` in `loot.ts`); the same for the Druid); his
 rage is **Mana** (a blue bar, the same rules as rage: built by fighting, never draining). Drawn as the Warrior's figure.
 Races: Human or Dwarf. He learns his talents at the **church** in the city.
 
