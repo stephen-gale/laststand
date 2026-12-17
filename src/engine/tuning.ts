@@ -1048,8 +1048,9 @@ export const MONEY = {
   green: (level: number) => 5 + level * 6, poor: 0.25, blue: 2.5, epic: 4,
   /** A quest handed in: coins on top of its XP, at the quests' level. */
   quest: (level: number) => 10 + level * 5,
-  /** Training an ability at your class's trainer, by the level it's learnt at (those of level 1 come free). */
-  train: (level: number) => Math.round(level * level * 1.2),
+  /** Training an ability at your class's trainer, by the level it's learnt at (those of level 1 come free), rounded to
+   *  a clean price (Steve: "cleaner numbers"): 10 copper steps under a silver, 50 under 10 silver, then whole silver. */
+  train: (level: number) => { const c = level * level * 1.2, step = c < 100 ? 10 : c < 1000 ? 50 : 100; return Math.max(10, Math.round(c / step) * step); },
   /** Riding (from MOUNT_LEVEL), bought from your trainer: the big thing to save up for. */
   riding: 20000,
 };
