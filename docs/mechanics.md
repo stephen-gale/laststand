@@ -132,7 +132,7 @@ the band's bottom up to five above it.
   | Goblin Trophies | collect | 12 goblin ears | goblin prospectors and fireslingers | 45% | 260 |
   | Grey Pelts | collect | 8 wolf pelts | The Highbough Wilds' timber wolves | 50% | 260 |
   | Rat Tails | collect | 10 rat tails | the cave's rats | 65% | 260 |
-  | Spider Silk | collect | 5 silk glands | spiders: Highbough's widows and Moonwood's lurkers | 70% | 260 |
+  | Spider Silk | collect | 5 silk glands | spiders: the haunted woods' widows and Moonwood's lurkers | 70% | 260 |
   | Wasp Stingers | collect | 10 stingers | the swamp's wasps | 60% | 260 |
   | Hood Scales | collect | 6 hood scales | the swamp's Bogscale Serpents | 60% | 260 |
   | Venom Fangs | collect | 6 adder fangs | the swamp's Bogscale Adders | 60% | 260 |
@@ -142,11 +142,11 @@ the band's bottom up to five above it.
   | Cactus Spines | collect | 10 spines | the desert's pricklings | 65% | 260 |
   | Motes of Wind | collect | 6 motes of wind | the desert's Dustwhirl Elementals | 60% | 260 |
   | Crests of the Wind | collect | 8 serpent crests | the red canyons' wind serpents (Windfangs and Elder Skycoils) | 55% | 260 |
-  | Chimaera Horns | collect | 8 chimaera horns | the red canyons' Cliffwing Chimaeras | 60% | 260 |
+  | Chimaera Horns | collect | 8 chimaera horns | Dun Khaldar's Cliffwing Chimaeras | 60% | 260 |
   | Lightning Glands | collect | 6 lightning glands | the Barrens' Stormback Thunder Lizards | 60% | 260 |
   | Kodo Horns | collect | 6 kodo horns | the red canyons' Ashback Kodos | 60% | 260 |
-  | Chimaera Horns | collect | 8 chimaera horns | the red canyons' Cliffwing Chimaeras | 60% | 260 |
-  | Crystal Harvest | collect | 8 basilisk crystals | the red canyons' Crystalback Basilisks | 60% | 260 |
+  | Chimaera Horns | collect | 8 chimaera horns | Dun Khaldar's Cliffwing Chimaeras | 60% | 260 |
+  | Crystal Harvest | collect | 8 basilisk crystals | the jungle's Crystalback Basilisks | 60% | 260 |
   | Stonetears | collect | 5 stonetears | the red canyons' Rimrock Giants | 60% | 280 |
   | Living Moss | collect | 6 clumps of living moss | The Jadeblight Weald's Rotroot Flayers | 60% | 270 |
   | Pitch Globs | collect | 6 pitch globs | Emberfern Crater's Blackpitch Lurkers | 60% | 270 |
@@ -178,7 +178,7 @@ the band's bottom up to five above it.
   | Brass Knuckles | collect | 3 brass knuckles | goblin bruisers | 60% | 260 |
   | Ogre Hides | collect | 2 ogre hides | the forest's ogres (bruisers and twinmages) | 80% | 260 |
   | Bat Wings | collect | 10 bat wings | the haunted woods' bats (Gloomfang Bats and Pallid Nightwings) | 60% | 260 |
-  | Orcish War Beads | collect | 8 war beads | the forest's orcs | 55% | 260 |
+  | Orcish War Beads | collect | 8 war beads | orcs (the swamp's and the dragon peaks') | 55% | 260 |
   | A Fine Rack | collect | 5 antlers | Moonwood's Duskhorn Stags | 70% | 260 |
   | Raptor Claws | collect | 10 raptor claws | the Barrens' raptors | 55% | 260 |
   | Ooze Samples | collect | 10 ooze samples | the swamp's Bog Oozes and Emberfern Crater's Tar Oozes | 60% | 260 |
@@ -254,13 +254,13 @@ the band's bottom up to five above it.
   | Thin the Rabble | slay | slay 15 goblins | goblin prospectors and fireslingers | every kill | 200 |
   | Wolves at the Door | slay | slay 10 wolves | The Highbough Wilds' timber wolves | every kill | 200 |
   | Lay Them to Rest | slay | slay 12 skeletons | the crypt's skeletons | every kill | 200 |
-  | Clear the Webs | slay | slay 10 spiders | spiders: Highbough's widows and Moonwood's lurkers | every kill | 200 |
+  | Clear the Webs | slay | slay 10 spiders | spiders: the haunted woods' widows and Moonwood's lurkers | every kill | 200 |
   | The Hooded Ones | slay | slay 6 serpents | the swamp's Bogscale Serpents | every kill | 200 |
   | Cold Blood | slay | slay 8 adders | the swamp's Bogscale Adders | every kill | 200 |
   | Sand and Steel | slay | slay 12 bandits | bandits (the desert's Dune Bandits, or the forest's Redmask cutthroats and firebrands) | every kill | 200 |
   | Raiders in the Snow | slay | slay 12 raiders | the snowfields' frost raiders | every kill | 200 |
   | Break the Warband | slay | slay 6 goblin bruisers | goblin bruisers | every kill | 200 |
-  | The Orcish Threat | slay | slay 10 orcs | the forest's orcs | every kill | 200 |
+  | The Orcish Threat | slay | slay 10 orcs | orcs (the swamp's and the dragon peaks') | every kill | 200 |
   | Restless Spirits | slay | lay 10 spirits to rest | the haunted woods' ghosts and wraiths | every kill | 200 |
   | Snuff the Brood | slay | slay 10 whelps | the dragon peaks' whelps | every kill | 200 |
   | Thin the Flock | slay | slay 10 striders | the Barrens' tallgrass striders | every kill | 200 |
@@ -290,11 +290,11 @@ the band's bottom up to five above it.
   | Ogre Hunt | slay | slay 2 ogres | the forest's ogres (bruisers and twinmages) | every kill | 200 |
   | Still the Storm | slay | slay 8 Dustwhirl Elementals | the desert's Dustwhirl Elementals | every kill | 200 |
   | Ground the Serpents | slay | slay 10 wind serpents | the red canyons' Windfangs and Elder Skycoils | every kill | 200 |
-  | Two Heads, No Mercy | slay | slay 8 chimaeras | the red canyons' Cliffwing Chimaeras | every kill | 200 |
+  | Two Heads, No Mercy | slay | slay 8 chimaeras | Dun Khaldar's Cliffwing Chimaeras | every kill | 200 |
   | Thunder on the Plains | slay | slay 8 thunder lizards | the Barrens' Stormback Thunder Lizards | every kill | 200 |
   | The Kodo Herds | slay | slay 8 kodos | the red canyons' Ashback Kodos | every kill | 200 |
-  | Two Heads, No Mercy | slay | slay 8 chimaeras | the red canyons' Cliffwing Chimaeras | every kill | 200 |
-  | Eyes of Stone | slay | slay 10 basilisks | the red canyons' Crystalback Basilisks | every kill | 200 |
+  | Two Heads, No Mercy | slay | slay 8 chimaeras | Dun Khaldar's Cliffwing Chimaeras | every kill | 200 |
+  | Eyes of Stone | slay | slay 10 basilisks | the jungle's Crystalback Basilisks | every kill | 200 |
   | Felling the Mountain | slay | slay 5 giants | the red canyons' Rimrock Giants | every kill | 220 |
   | Weeding the Wood | slay | slay 6 moss flayers | The Jadeblight Weald's Rotroot Flayers | every kill | 220 |
   | Out of the Pits | slay | slay 6 tar beasts | Emberfern Crater's Blackpitch Lurkers | every kill | 220 |
@@ -434,6 +434,37 @@ the band's bottom up to five above it.
   the greens.
 - Stats (the bar-chart button on the home screen) shows time played in runs, enemies defeated and a count of each
   enemy type over all runs (it also tracks greens found and shrines used).
+
+## Who lives where (checked against WoW, 2026-12-17)
+Steve: each mob kind lives where its WoW counterpart does; a kind shared by two zones only where it would be odd missing from
+either; zones kept near the same number of kinds. Moved: the orcs out of the Highbough Wilds (Feralas has none) to the swamp
+(the Wetlands' Dragonmaw) and the dragon peaks (the Burning Steppes' Blackrock); the Mossjaw trolls out of Highbough (the
+Hinterlands' alone); Crystalback Basilisks from the red canyons to the jungle (Stranglethorn's crystal basilisks); Cliffwing
+Chimaeras from the red canyons to Dun Khaldar (Winterspring's chimaeras); the red canyons' kodos left to the Barrens. Added
+to a second zone: yetis to Highbough (Feralas's Feral Scar), murlocs and tideseers to the Goldmeadows (Elwynn's and
+Westfall's coasts), Dune Raptors to the jungle (Stranglethorn's), furbolgs to Dun Khaldar (Winterspring's Winterfall),
+ogres to the Verdant Fells (Arathi's Boulderfist). Put back in camps after the cave went (they had dropped out): Shadeweb
+Widows and their Widows' Hollow to the haunted woods (Duskwood's), Gloomfang Bats and Pallid Nightwings to the haunted
+woods, Gravelback troggs and Cragfist Elementals to the red canyons (the Badlands', at the Crystal Field).
+
+| Zone (WoW) | Kinds | Mobs |
+|---|---|---|
+| The Goldmeadows (Elwynn, Westfall) | 13 | boars, timber wolves, Redmask outlaws, gnolls, kobolds, murlocs, harvest golems |
+| The Highbough Wilds (Feralas) | 11 | treants, ogres, timber wolves, gnolls, hippogryphs, faerie dragons, yetis |
+| The Weeping Fen (Wetlands, Swamp of Sorrows, Dustwallow) | 8 | murlocs, crocolisks, bog oozes, adders and serpents, orcs |
+| The Sunscorch Expanse (Tanaris, Silithus) | 10 | bandits, scorpids, vultures and rocs, Dustmane trolls, silithids, air elementals |
+| Duskpine Forest (Duskwood, Silverpine, Tirisfal) | 13 | skeletons, the Deathless, worgs and worgen, widows, bats |
+| Thornmaw Jungle (Stranglethorn) | 9 | Vinefang trolls, tigers, panthers, gorillas, basilisks, raptors |
+| Dun Khaldar (Winterspring, Dun Morogh) | 10 | leper gnomes, grizzlies, yetis, Icetusk trolls, furbolgs, chimaeras |
+| The Ashen Steppes (Burning Steppes, Searing Gorge) | 10 | whelps, drakes, drakonids, fire elementals, Embervein dwarves, orcs |
+| The Sorrowtide Coast (Azshara) | 9 | naga, water elementals, snapjaws, crabs, makrura, Redwake pirates |
+| The Skyspire Canyons (Stonetalon, Thousand Needles, Desolace, Badlands) | 15 | harpies, tauren, canyon wolves, wind serpents, giants, goblins and shredders, troggs, rock elementals |
+| Mistvale (Ashenvale, Darkshore) | 12 | night elves, furbolgs, lurkers, moonkin, dryads, owls, stags, apparitions |
+| Emberfern Crater (Un'Goro) | 9 | raptors, devilsaurs, pterrordaxes, tar oozes, tar beasts, fire elementals, gorillas |
+| The Blighted Marches (the Plaguelands) | 21 | the Scourge, skeletons, the Crimson Oath, plagued beasts, Mossrot trolls |
+| The Verdant Fells (Hinterlands, Arathi) | 8 | Mossjaw trolls, gryphons, owlbeasts, Silvermane wolves, ogres |
+| The Sunparched Wilds (the Barrens) | 12 | centaurs, lions, thunder lizards, striders, kodos, quillbacks, raptors, hyenas |
+| The Jadeblight Weald (Felwood, the Blasted Lands) | 13 | satyrs, the Legion's demons, the Ebonpact, Rotroot Flayers |
 
 ## The world: zones
 - **Zones**, each its own map (a zone's seed is a seed of its own under 2²⁴ plus its place in the list times 2²⁴,
