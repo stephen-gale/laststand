@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CELL, ZONES, cellProps, nearRoad, standable, zone, zoneSeed, type ZoneKind } from './world';
+import { BY_WATER, CELL, ZONES, cellProps, nearRoad, shoreOf, standable, zone, zoneSeed, type ZoneKind } from './world';
 
 // Every zone laid out from hand-built chunks (chunks.ts): you can walk from where you land to the boss's lair and to
 // every camp, however the chunks fell.
@@ -13,6 +13,19 @@ describe('hand-built chunks', () => {
       const lair = z.lairs[kind]!;
       expect(seen.has(key(lair.x, lair.z)), `${kind} ${seed} lair`).toBe(true);
       for (const c of z.camps) expect(seen.has(key(c.x, c.z)), `${kind} ${seed} camp ${c.id}`).toBe(true);
+    }
+  }, 60000);
+
+  // (Steve, 2026-12-17: murlocs only by a body of water.) Every murloc stands within a few cells of water, and the zones
+  // that have them (the swamp, the Goldmeadows) always have some.
+  it('murlocs only spawn by the water', () => {
+    for (const kind of ZONES) for (let seed = 1; seed <= 4; seed++) {
+      const z = zone(zoneSeed(seed * 67, kind)), cave = z.dungeons[0];
+      const fish = z.camps.filter(c => !c.boss && c.enemies.some(e => BY_WATER.includes(e)));
+      if (kind === 'swamp' || kind === 'plains') expect(fish.length, `${kind} ${seed} has murlocs`).toBeGreaterThan(0);
+      if (!fish.length) continue;
+      const shore = shoreOf(cave);
+      for (const c of fish) expect(shore.has(`${Math.floor(c.x / CELL)},${Math.floor(c.z / CELL)}`), `${kind} ${seed} camp ${c.id}`).toBe(true);
     }
   }, 60000);
 
