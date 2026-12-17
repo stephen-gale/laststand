@@ -43,8 +43,11 @@ stats. Everything is saved in the browser (`warrior-character`).
   attributes, weighted by class: each point of the main attribute (a Warrior's Strength, a Hunter's Agility) 1, of
   Stamina 0.5, of the other one (a Warrior's Agility, a Hunter's Strength) 0.3, of Spirit 0.25. Tap one to compare it with
   what's worn (base and stat differences) and Equip it (a one-handed weapon: Main hand or Off hand) or Discard it;
-  tap a worn piece to see it. **Sell all** empties the
-  inventory, blues too (what's worn stays), after an "Are you sure?" (Sell all / Cancel). Changes made from the pause menu work straight away.
+  tap a worn piece to see it. Changes made from the pause menu work straight away.
+- **Selling is done at a merchant**, not from the Character screen (Steve, 2026-12-17): tap the city's **market**, or a
+  settlement's market, tavern or blacksmith (every settlement has a tavern or blacksmith: it's given every chance to
+  fit), for the **Merchant**: the inventory grid; tap an item to see it and **Sell** it, or **Sell all** to empty the
+  inventory, blues too (what's worn stays), after an "Are you sure?" (Sell all / Cancel).
 - **A new character** starts with a poor (grey) **Worn Shortsword** and **Battered Buckler** on and nothing else.
   Unarmoured, he shows no helm, a brown cloth shirt (no cape), brown cloth trousers, bare hands and sandals.
 - Greens go into the inventory **the moment you pick them up**: on if their slot is empty (working at once; armour,
@@ -416,7 +419,7 @@ the band's bottom up to five above it.
 - **Greens:** a cleared camp gives one **20%** of the time up to level 10, **15%** after (`LOOT.campChance`) (camps no longer count towards anything else).
   **Gear is looted, not dropped on the ground** (Steve, 2026-12-17): the green goes into the body of the last of the camp
   to fall, a rare elite's blue and an epic into the killer's own body, and you take them with **Loot** along with any
-  quest items (AoE, as above). A body's glitter is tinted by the best in it (purple an epic, blue a blue, else gold).
+  quest items (AoE, as above). A body with loot in it glows, pulsing, under a soft halo with bright glints drifting up off it (Steve: "needs to be more obvious"), all tinted by the best in it (purple an epic, blue a blue, else gold).
   With the bag full, what doesn't fit stays in the body ("Bag full"), and a body holding anything of yours never sinks
   away, and its mob doesn't come back while it does (nothing earned runs out with time). Only a quest's reward with a
   full bag still lands at your feet under a beam; walk within **2.6 m** to pick it up.
@@ -470,7 +473,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
 
 | Zone (WoW) | Kinds | Mobs |
 |---|---|---|
-| The Goldmeadows (Elwynn, Westfall) | 14 | boars, timber wolves, Redmask outlaws, gnolls, kobolds, murlocs, harvest golems, mine spiders |
+| The Goldmeadows (Elwynn, Westfall) | 13 | boars, timber wolves, Redmask outlaws, gnolls, kobolds, murlocs, harvest golems (no spiders: too menacing for the starting zone, Steve 2026-12-17) |
 | The Highbough Wilds (Feralas) | 13 | treants, ogres, timber wolves, gnolls, hippogryphs, faerie dragons, yetis, gorillas |
 | The Weeping Fen (Wetlands, Swamp of Sorrows, Dustwallow) | 12 | murlocs, crocolisks, bog oozes, adders and serpents, orcs, fen creepers, red whelps and drakes, raptors |
 | The Sunscorch Expanse (Tanaris, Silithus) | 13 | bandits, scorpids, vultures and rocs, Dustmane trolls, silithids, air elementals, ogres, hyenas |
@@ -766,9 +769,12 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   the tier of the chunk's middling walk from the settlement. Those camps are only the spots it's spread round: **10**
   lone wanderers (fewer where there's no room, as in the cove's shallows), each **a camp of its own** (one mob), at least
   **12 m** apart where there's room (no closer than 6), within **20 m** of the area's spots, on open ground in the same
-  country as its spot (shallows or dry ground, highlands or lowland, farmland or not), never on a road, a landmark's
+  country as its spot (shallows or dry ground, highlands or lowland, farmland or not), never within **1.5 m** of a road
+  as drawn (each road cell a disc 0.85 × the cell round its middle; `ROAD` in `tuning.ts`), a landmark's
   footing or the settlement, nor within 18 m of the lair or 8 m of a shrine. The area's mix is kept (casters and leaders
-  among the rest: every kind of its group shows up at least once). A lone one paces further about its spot (up to **9 m**).
+  among the rest: every kind of its group shows up at least once). A lone one paces further about its spot (up to **9 m**),
+  but never to a spot, or along a line, within **1.5 m** of a road (Steve, 2026-12-17: the paths are the player's); only one
+  chasing you, or going home after, crosses a road.
   Pull one and only it comes, unless another of its area has wandered within **5 m** of it (WoW's social pull: that one
   comes too, and any within 5 m of it). Each comes back by itself 45 s after it falls, once you're 52 m off. A lone one
   drops a green **0.3 ×** as often as a camp did, and is a rare elite 0.3 × as often; the cheer (and the achievement's
@@ -873,7 +879,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   naga's camps are moved out to the nearest shallows (14 m from any other camp, 26 m from the flight point), where the
   tentacles reach up and stay put and the naga stand guard (tidewardens with tridents, and from the start a tidecaller
   or two among them hurling seawater from range). Its boss
-  is Captain Redbrine. Its music is the desert's for now.
+  is Captain Redbrine.
 - **The red canyons** (`canyons` in the code, `savanna` till 2026-12-15; open ground; after WoW's Stonetalon Mountains and the Barrens' rocky
   edges; the rugged one of the two, the wild plains the grassy one): red-brown dirt under a hot, low sun and a dusty
   red haze. **Mesas, ridges and crags** of red sandstone stand all over it (`sv_*` scenery: the KayKit rocks and the Pirate
@@ -884,8 +890,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   tree or lone flat-topped acacia, dry tufts, pebbles and bleached bones. **Canyon wolf** packs (light brown, as the Barrens' prairie wolves; Steve, 2026-12-14) (its raptor packs and quillback war bands went
   to the Barrens, 2026-12-15), **Ashback Kodo** herds of two to four (2026-12-14, as the kodos of the Barrens and Desolace; they leave you be until one is hit, and keep the kodo graveyard), **Crystalback Basilisks** in twos to fours (2026-12-14, as the basilisks of the Badlands, Blasted Lands and Desolace), **Cliffwing Chimaeras** on the wing (2026-12-14, one at first, then twos and threes, as Stonetalon's), **Rimrock Giants** (2026-12-14, mountain giants as Classic's (grey stone, yellow-green moss): elites, always alone and passive), **Cliffwing Chimaeras** on the wing (2026-12-14, one at first, then twos and threes, as Stonetalon's), **wind serpents** in twos and threes (2026-12-14: Windfang Serpents, an Elder Skycoil breathing lightning among the later ones, as the cloud serpents of Thousand Needles and Stonetalon) and **harpy flocks** (raiders
   with a stormcaller or two among them, more and bigger further in). Its boss is **the Storm Matriarch**, the harpies'
-  queen (for now the stormcaller drawn 3.9 m tall), hurling lightning, two harpy raiders rising with her. Its music is
-  the desert's for now.
+  queen (for now the stormcaller drawn 3.9 m tall), hurling lightning, two harpy raiders rising with her.
 - **Moonwood** (`moonwood`; open ground; Steve, 2026-12-14: a zone of its own for the night elves, after WoW's
   Ashenvale and Darkshore): forever night under a big moon, a blue-violet haze and silver moonlight over blue-green
   grass. **Groves** of great trees in violet and teal leaf (oaks, willows, pines: `mw_*` scenery, the Ultimate Nature
@@ -897,7 +902,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   (2026-12-14): two ravagers at first, up to three and two totemcallers further in. **Grovewild dryad glades** (2026-12-14): two spearmaidens at first, a
   thornguard among them later, up to five with two thornguards further in. **Moonkin roosts** (2026-12-14):
   two thrashers at first, then a starcaller among them, up to three thrashers and two starcallers further in. Its boss is **the Night Warden**, the sentinels' captain
-  (for now the sentinel drawn 3.8 m tall), two sentinels rising with her. Its music is the haunted woods' for now.
+  (for now the sentinel drawn 3.8 m tall), two sentinels rising with her.
   (Its Duskplume hippogryphs and Glimmerwing faerie dragons moved to Highbough, 2026-12-15.) **Gloamfeather owls** (2026-12-14)
   in parliaments: two at first, three later, four and a pair further in (one snowy type since 2026-12-15).
   **Starfallen Apparitions** (2026-12-15) haunt it, hooded Highborne ghosts of light: two at first, up to five
@@ -917,7 +922,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   **Duskmantle Dreadlords** with their felguards, the **Ebonpact** (our Shadow Council: warlocks and enforcers) and
   **Rotroot Flayers** (Felwood's corrupted bog beasts), each kind in its own chunk as everywhere. Its boss is **the
   Jadefire Lord**, the satyrs' lord (a Shadehorn Ravager drawn 3.8 m tall), raking both claws through a wide arc, two
-  satyrs rising with him. Its music and ambience are the haunted woods' for now.
+  satyrs rising with him. Its ambience is the haunted woods' for now.
 - **The Verdant Fells** (`hinterlands`; Steve, 2026-12-16: a zone of its own after Classic's Hinterlands, with a touch of
   Arathi; its settlement Gryphonroost, after Aerie Peak): sunny open highlands under a cool blue-green haze, a fresh green
   floor, heather, bracken, harebells and daisies. Its chunk deck (`chunks/hinterlands.ts`, from `scripts/chunk-decks.py`):
@@ -929,7 +934,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   mobs, each area one kind: **Mossjaw forest trolls** (headhunters, axe throwers, and from the second tier on **Mossjaw
   Witch Doctors**, the jungle's witch doctor in the forest tribe's colours), **Wildcrest Gryphons**, **Highland
   Owlbeasts** and **Silvermane Wolves** (all three moved here from the plains' highlands). Its boss is **the Mossjaw
-  Warlord** (a forest troll headhunter drawn 3.8 m tall), two headhunters rising with him. Its music is the plains' for now.
+  Warlord** (a forest troll headhunter drawn 3.8 m tall), two headhunters rising with him.
 - **The jungle** (open ground among dense thickets of palms, willows and bamboo): a mossy floor in a steamy green shade, walled by palms, bamboo,
   willows and bushes, with flowers, ferns, mushrooms, vines, skull totems and pots, and torches. Tribesmen's war
   parties, Vinefang troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses; and **dinosaurs** (Quaternius's animated dinosaurs): herds of
@@ -1222,22 +1227,28 @@ the walls, `src/engine/town.ts`).
 |---|---|---|---|
 | Death Coil | 1 | +15 | His big button, as Concussive Shot: gives Mana, 0.3 units, and its target **cowers** (slowed to 55% for 4 s). 5 s cooldown |
 | Shadow Bolt | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. On the GCD |
-| Rain of Fire | 10 | 20 | As Multi-Shot: fire on his target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
+| Rain of Fire | 4 | 20 | As Multi-Shot: fire on his target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
 | Corruption | 6 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Shadow Vulnerability | 8 | 0 | A passive, as Hunter's Mark: every Shadow Bolt leaves its target taking 15% more from everything for 20 s |
-| Summon Demon | 4 | 0 | A passive, as Tame Beast: his demon at his side (below) |
+| Summon Demon | 1 | 0 | A passive, as Tame Beast: his demon at his side, the Imp from the start and the others as he levels (below) |
 | Shadowburn | 12 | 5 | As Rapid Fire (WoW's Shadow Trance): ready once he crits (it goes when nothing is fighting him), 1.6 units |
 | Howl of Terror | 14 | 15 | As Frost Trap, sprung at once round him (only with an enemy within 5 m): everything within 5 m cowers at 55% speed for 10 s. 4 s cooldown |
 | Drain Soul | 18 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
 
 - **His demon** works as the Hunter's pet (its health and damage drawn on his, it falls and gets up the same way), but
-  is summoned, not tamed: the **Voidwalker** (the tank) comes at level 4 by itself; the **Imp** is bound at the Shadowed Hall
-  ("Summon demon" under its talents), and he can swap back any time. Drawn for now as an ember elemental and a wraith.
+  is summoned, not tamed, and as in WoW each demon answers him from its own level (Steve, 2026-12-17): the **Imp** from
+  level 1, by itself; the **Voidwalker** from 10, the **Succubus** from 20 and the **Felhunter** from 30, each bound at
+  the Shadowed Hall ("Summon demon" under its talents; a card says so as he reaches its level), and he can swap between
+  them any time there. They come on top of his spells, never in a spell's place: Summon Demon is one passive, as Tame
+  Beast is the Hunter's, so his spells are hers level for level. Drawn as the Jadeblight Weald's Cackling Imp, Bound
+  Voidwalker, Shadowlash Temptress and Spellmaw Felhound.
 
 | Demon | Health | Damage | Speed | Its way |
 |---|---|---|---|---|
-| Imp | ×0.7 | ×1.15 | ×1.1 | Keeps 8 m off and throws firebolts (18 m/s) at his target; never draws an enemy off him |
-| Voidwalker | ×1.6 | ×0.65 | ×0.95 | The tank: takes 25% less, and every blow's threat turns everything within 3 m of its target on it (as the bear's growl) |
+| Imp (1) | ×0.7 | ×1.15 | ×1.1 | Keeps 8 m off and throws firebolts (18 m/s) at his target; never draws an enemy off him |
+| Voidwalker (10) | ×1.6 | ×0.65 | ×0.95 | The tank: takes 25% less, and every blow's threat turns everything within 3 m of its target on it (as the bear's growl) |
+| Succubus (20) | ×0.85 | ×1.35 | ×1.1 | Lash of Pain: hits hardest; Seduction: her first lash on each foe (not a boss) holds it still for 2.5 s |
+| Felhunter (30) | ×1.15 | ×1 | ×1.2 | Spell Lock: its bites on a caster (a foe that fights from range) hit 1.5× and always break its wind-up, poise or not |
 
 ## Druid
 The eighth class, **the Warrior's twin move for move** under Classic WoW's feral druid moves (`TWIN`). **Leather**,

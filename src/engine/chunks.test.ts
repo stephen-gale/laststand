@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CELL, ZONES, cellProps, standable, zone, zoneSeed, type ZoneKind } from './world';
+import { CELL, ZONES, cellProps, nearRoad, standable, zone, zoneSeed, type ZoneKind } from './world';
 
 // Every zone laid out from hand-built chunks (chunks.ts): you can walk from where you land to the boss's lair and to
 // every camp, however the chunks fell.
@@ -13,6 +13,15 @@ describe('hand-built chunks', () => {
       const lair = z.lairs[kind]!;
       expect(seen.has(key(lair.x, lair.z)), `${kind} ${seed} lair`).toBe(true);
       for (const c of z.camps) expect(seen.has(key(c.x, c.z)), `${kind} ${seed} camp ${c.id}`).toBe(true);
+    }
+  }, 60000);
+
+  // (Steve, 2026-12-17: no mobs on the paths.) Every wanderer's spot is clear of the roads, so it rises off them.
+  it('no mob stands on a road', () => {
+    for (const kind of ZONES) for (let seed = 1; seed <= 3; seed++) {
+      const z = zone(zoneSeed(seed * 61, kind)), road = z.dungeons[0]?.road;
+      if (!road?.size) continue;
+      for (const c of z.camps) if (!c.boss) expect(nearRoad(road, c), `${kind} ${seed} camp ${c.id}`).toBe(false);
     }
   }, 60000);
 

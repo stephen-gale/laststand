@@ -8,7 +8,7 @@ import { CITY_NAME, SIDE_OUT, inTown } from './town';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { MARK_NAMES } from './landmarks';
 import { landingPlace, placesOf } from './explore';
-import { GHOST, HEARTH, PASSIVE, ZONE_LEVEL, ZONE_UNLOCK, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, type AbilityId, type EnemyType } from './tuning';
+import { GHOST, HEARTH, PASSIVE, ZONE_LEVEL, ZONE_UNLOCK, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
 import type { Enemy, GameEvent, Giver, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -1368,7 +1368,7 @@ describe('zones', () => {
   it('each biome is a zone of its own, as big as the forest: dozens of camps of its own mobs, harder further from the flight point, all reachable from it', () => {
     const MOBS: Record<string, string[]> = {
       cave: ['goblin', 'hobgoblin', 'goblincaster', 'rat', 'spider', 'bat', 'nightwing', 'spikeooze', 'mushnub', 'mushbrute', 'kobold', 'rockcaller', 'rockelemental', 'trogg', 'troggcaster'], swamp: ['wasp', 'snake', 'serpent', 'frog', 'ooze', 'tarooze', 'mirefin', 'murloc', 'tideseer', 'crocolisk', 'orc', 'orccaster', 'fencreeper', 'whelp', 'drake', 'raptor'], desert: ['airelemental', 'scorpid', 'silithid', 'silithidreaver', 'silithidwasp', 'bandit', 'prickling', 'thornhulk', 'raptor', 'sandtroll', 'sandtrollhexer', 'vulture', 'roc', 'ogre', 'ogremage', 'hyena'],
-      snow: ['snowling', 'raider', 'yeti', 'gnome', 'sparkwright', 'radguard', 'bear', 'icetroll', 'icetrollhexer', 'furbolg', 'furbolgshaman', 'chimaera', 'frostsaber', 'moonkin', 'moonkincaster'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder', 'orc', 'orccaster', 'blackwhelp', 'blackdrake', 'blackdrakonid', 'blackflamecaller', 'ogre', 'ogremage'], haunted: ['bat', 'nightwing', 'mossflayer', 'mosscannibal', 'cryptfiend', 'mossflayer', 'mosscannibal', 'plaguehound', 'grub', 'grubdevourer', 'abomination', 'abomspewer', 'gargoyle', 'plaguebear', 'plagueboar', 'worg', 'worgen', 'worgencaster', 'banshee', 'gravewarden', 'plaguebrewer', 'necromancer', 'deathstalker', 'ghost', 'wraith', 'witch', 'bat', 'zombie', 'ghoul', 'minion', 'archer', 'skelmage', 'brute', 'spider'], plains: ['harvestgolem', 'harvestwatcher', 'boar', 'wolf', 'woodbandit', 'banditmage', 'gnoll', 'gnollmystic', 'gnollbrute', 'kobold', 'rockcaller', 'murloc', 'tideseer', 'spider'], barrens: ['thunderlizard', 'lion', 'lioness', 'strider', 'kodo', 'centaur', 'centaurcaster', 'centaurbrute', 'hyena', 'raptor', 'quilboar', 'earthcaller', 'harpy', 'harpycaster'],
+      snow: ['snowling', 'raider', 'yeti', 'gnome', 'sparkwright', 'radguard', 'bear', 'icetroll', 'icetrollhexer', 'furbolg', 'furbolgshaman', 'chimaera', 'frostsaber', 'moonkin', 'moonkincaster'], peaks: ['whelp', 'drake', 'golemling', 'golem', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder', 'orc', 'orccaster', 'blackwhelp', 'blackdrake', 'blackdrakonid', 'blackflamecaller', 'ogre', 'ogremage'], haunted: ['bat', 'nightwing', 'mossflayer', 'mosscannibal', 'cryptfiend', 'mossflayer', 'mosscannibal', 'plaguehound', 'grub', 'grubdevourer', 'abomination', 'abomspewer', 'gargoyle', 'plaguebear', 'plagueboar', 'worg', 'worgen', 'worgencaster', 'banshee', 'gravewarden', 'plaguebrewer', 'necromancer', 'deathstalker', 'ghost', 'wraith', 'witch', 'bat', 'zombie', 'ghoul', 'minion', 'archer', 'skelmage', 'brute', 'spider'], plains: ['harvestgolem', 'harvestwatcher', 'boar', 'wolf', 'woodbandit', 'banditmage', 'gnoll', 'gnollmystic', 'gnollbrute', 'kobold', 'rockcaller', 'murloc', 'tideseer'], barrens: ['thunderlizard', 'lion', 'lioness', 'strider', 'kodo', 'centaur', 'centaurcaster', 'centaurbrute', 'hyena', 'raptor', 'quilboar', 'earthcaller', 'harpy', 'harpycaster'],
       jungle: ['tiger', 'tribal', 'birb', 'armabee', 'monkroose', 'troll', 'trollaxe', 'trollhexer', 'panther', 'gorilla', 'silverback', 'basilisk', 'raptor', 'goblin', 'goblincaster', 'hobgoblin', 'shredder', 'buccaneer', 'magus'], hinterlands: ['foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'gryphon', 'owlbeast', 'silvermane', 'ogre', 'ogremage', 'jadeooze', 'footpad', 'shadowmage', 'raptor'], crater: ['velociraptor', 'trex', 'sailback', 'pterrordax', 'tarooze', 'tarbeast', 'golemling', 'golem', 'gorilla', 'silverback', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus', 'silithid', 'silithidreaver', 'silithidwasp'], crypt: ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul', 'ghost', 'wraith'], plague: ['crusader', 'inquisitor', 'zombie', 'ghoul', 'minion', 'archer', 'skelmage', 'brute', 'plaguebear', 'plagueboar', 'plaguehound', 'gargoyle', 'abomination', 'abomspewer', 'grub', 'cryptfiend'],
       cove: ['giant', 'buccaneer', 'magus', 'crab', 'corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'naga', 'nagacaster', 'waterelemental', 'turtle', 'makrura', 'makrurabrute', 'satyr', 'satyrcaster'], canyons: ['trogg', 'troggcaster', 'rockelemental', 'goblin', 'goblincaster', 'hobgoblin', 'shredder', 'chimaera', 'giant', 'chimaera', 'kodo', 'chimaera', 'basilisk', 'windserpent', 'skycoil', 'harpy', 'harpycaster', 'tauren', 'taurencaster', 'canyonwolf', 'centaur', 'centaurcaster', 'centaurbrute'], moonwood: ['apparition', 'faerie', 'owl', 'dryad', 'dryadthorn', 'hippogryph', 'nightelf', 'nightelfdruid', 'spiderlurker', 'furbolg', 'furbolgshaman', 'moonkin', 'moonkincaster', 'stag', 'fox', 'wolf', 'orc', 'orccaster'], felwood: ['bogbeast', 'dreadlord', 'infernal', 'felhound', 'satyr', 'satyrcaster', 'satyrrogue', 'imp', 'succubus', 'felguard', 'pactwarlock', 'pactenforcer', 'voidwalker', 'deadfurbolg'] };
     for (const seed of [7, 101]) {
@@ -1564,7 +1564,9 @@ describe('levelling pace', () => {
     expect(dealtBy(25, 10)).toBe(MOB.dealt[0]); expect(takenFrom(25, 10)).toBe(MOB.taken[1]); // skull: no chance
     const at = (level: number, mob: number) => {
       const s = newGame(1, 7, { level, xp: 0 }); s.shrines.forEach(sh => { sh.used = true; });
-      const g = zone(s.worldSeed).town!.gates[0]; s.player.pos = { x: g.at.x + SIDE_OUT[g.side].x * 6, z: g.at.z + SIDE_OUT[g.side].z * 6 }; // (out of the gate: inside the walls a mob gives up)
+      // (Out in the arena, not inside the settlement's walls where it would evade; nothing else about, the zone explored.)
+      s.seen = { seed: s.worldSeed, areas: placesOf(zone(s.worldSeed)).map((_, k) => k) }; for (const c of s.camps) { c.status = 'cleared'; c.timer = 999; }
+      s.player.pos = { ...O };
       const p = s.player.pos; s.enemies = [{ id: 900, type: 'brute', level: mob, camp: 0, home: { ...p }, pos: { x: p.x, z: p.z - 1.6 }, knock: { x: 0, z: 0 }, facing: 0, hp: 1, maxHp: 130, state: 'chase', t: 0, cd: 99, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 }];
       return run(s, secs(6), { strike: true }).s.xpRun;
     };
@@ -1946,14 +1948,47 @@ describe('the Warlock', () => {
     s.kit = kitOf({ ranged: { id: 9, kind: 'ranged', name: 'wand', level, weapon: 'wand', damage: ratingFor(level), suffixes: [], stats: {} } }, 'warlock');
     setStyle(s, 'shield'); s.fx = { ...s.fx, expertise: 1 }; return s;
   };
-  it('his Voidwalker from 4 (none before), by itself: it tanks, drawing his foes off him', () => {
-    expect(run(warlock(3), 2).s.pet).toBeNull();
-    const s = warlock(4, ['brute', 0, -6]); s.enemies[0].hp = s.enemies[0].maxHp = 99999; s.enemies[0].cd = 0;
+  it('his Imp from level 1, by itself: it keeps its distance and throws firebolts, never drawing enemies off him', () => {
+    const s = warlock(1, ['brute', 0, -6]); s.enemies[0].hp = s.enemies[0].maxHp = 99999; s.enemies[0].cd = 0;
+    s.player.auto = true; s.player.target = 1;
+    const r = run(s, secs(8));
+    expect(r.s.pet?.family).toBe('imp');
+    expect(r.events.some(e => e.type === 'shot' && e.mine && e.kind === 'fireball')).toBe(true);
+    expect(r.s.enemies[0].onPet).toBeFalsy();
+    expect(r.events.some(e => e.type === 'shot' && e.mine && e.kind === 'spell')).toBe(true); // (and his own Shoot)
+  });
+  it('his other demons answer him by level (Voidwalker 10, Succubus 20, Felhunter 30), summoned at the Shadowed Hall', () => {
+    expect([1, 10, 20, 30].map(l => DEMON_IDS.filter(f => demonLevel(f) <= l))).toEqual([['imp'], ['imp', 'voidwalker'], ['imp', 'voidwalker', 'succubus'], ['imp', 'voidwalker', 'succubus', 'felhound']]);
+    const town = (level: number) => newGame(7, zoneSeed(7, 'town'), { level, xp: 0, cls: 'warlock' });
+    expect(run(town(9), 2, { tame: 'voidwalker' }).s.petFamily).toBeNull(); // (not yet)
+    expect(run(town(10), 2, { tame: 'voidwalker' }).s.pet?.family).toBe('voidwalker');
+    expect(run(town(19), 2, { tame: 'succubus' }).s.petFamily).toBeNull();
+    expect(run(town(20), 2, { tame: 'succubus' }).s.pet?.family).toBe('succubus');
+    expect(run(town(29), 2, { tame: 'felhound' }).s.petFamily).toBeNull();
+    expect(run(town(30), 2, { tame: 'felhound' }).s.pet?.family).toBe('felhound');
+    const low = warlock(5); low.petFamily = 'succubus'; low.enemies = []; // (a demon above his level: the Imp till then)
+    expect(run(low, 2).s.pet?.family).toBe('imp');
+  });
+  it('the Voidwalker tanks, drawing his foes off him', () => {
+    const s = warlock(10, ['brute', 0, -6]); s.petFamily = 'voidwalker'; s.enemies[0].hp = s.enemies[0].maxHp = 99999; s.enemies[0].cd = 0;
     s.player.auto = true; s.player.target = 1;
     const r = run(s, secs(8));
     expect(r.s.pet?.family).toBe('voidwalker');
     expect(r.events.some(e => e.type === 'hit' && e.kind === 'pet' && e.id === 1)).toBe(true);
-    expect(r.events.some(e => e.type === 'shot' && e.mine && e.kind === 'spell')).toBe(true); // (and his own Shoot)
+  });
+  it('the Succubus seduces each foe with her first lash (it stands still a while)', () => {
+    const s = warlock(20, ['brute', 0, -4]); s.petFamily = 'succubus'; s.enemies[0].hp = s.enemies[0].maxHp = 99999; s.enemies[0].cd = 0;
+    s.player.auto = true; s.player.target = 1;
+    let stunned = 0, bit = false;
+    let st = s;
+    for (let i = 0; i < secs(8) && !(bit && stunned); i++) { const r = step(st, idle); st = r.state; if (r.events.some(e => e.type === 'petBite')) bit = true; if (bit && st.enemies[0].state === 'stunned') stunned = st.enemies[0].t; }
+    expect(stunned).toBeGreaterThan(PET.stun);
+  });
+  it('the Felhunter bites casters harder', () => {
+    const hit = (type: EnemyType) => { const s = warlock(30, [type, 0, -4]); s.petFamily = 'felhound'; s.enemies[0].hp = s.enemies[0].maxHp = 99999; s.enemies[0].cd = 99; s.player.auto = true; s.player.target = 1;
+      const r = run(s, secs(6)); return Math.max(0, ...r.events.filter(e => e.type === 'hit' && e.kind === 'pet').map(e => (e as { damage: number }).damage)); };
+    const caster = (Object.keys(ENEMIES) as EnemyType[]).find(t => ENEMIES[t].ranged && !isBoss(t))!;
+    expect(hit(caster)).toBeGreaterThan(hit('brute') * 1.2);
   });
   it('the Imp: bound at his Shadowed Hall in the city (no Hunter can), it keeps its distance and throws firebolts, never drawing enemies off him', () => {
     const s = warlock(10); s.enemies = [];

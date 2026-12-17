@@ -279,7 +279,8 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       ? ['blacksmith', 'church', 'lumbermill', 'windmill', ...Array.from({ length: Math.round(big * 4.5) }, (_, k) => (k % 2 ? 'home_a' : 'home_b'))]
       : city ? ['home_a', 'home_b', 'home_a', 'home_b', pick(['blacksmith', 'church', 'lumbermill', 'blacksmith']), 'home_a', r() < 0.4 ? 'windmill' : 'home_b', 'home_a', 'home_b']
         : [pick(['tavern', 'blacksmith', 'tavern']), 'home_a', 'home_b', pick(['church', 'lumbermill', 'windmill', 'blacksmith']), 'home_a'];
-    for (const k of extras) put(k, null, 0, big >= 3 ? 120 : 30);
+    // (A settlement's first, its tavern or smithy, is its merchant: given every chance to fit.)
+    extras.forEach((k, n) => put(k, null, 0, big >= 3 ? 120 : !city && n === 0 ? 400 : 30));
   }
   // A path from each building's door to the nearest street (it faces it), so every door is reached by one.
   for (const q of pieces) {
