@@ -97,7 +97,7 @@ the band's bottom up to five above it.
   with three new quests, a banner "New bonus zone · [zone] · 1.5× quest XP · fly there for +N XP". A **breadcrumb** stands at the top of the quest log ("Report to the [zone] · Fly there · +N XP"): landing there
   pays **0.35 × a quest's XP** (`CHAIN.crumb`) and a banner.
   **Rewards to choose** (WoW's): every quest offers **3 items** (`CHAIN.rewards`), rolled when it's offered and shown on its
-  card from the start under "Possible rewards:", none picked (icons with the green ▲ or red ▼ against what's worn; tap one to see it, again to close it), of your own class, each a
+  card from the start under "Reward options:", none picked (icons with the green ▲ or red ▼ against what's worn; tap one to see it, again to close it), of your own class, each a
   different kind of piece where it can be (pieces you're missing likelier, as drops), the first a blue 10% of the time.
   Handing it in ("Choose your reward:", none picked), **tap the one you want** (Complete Quest waits till you do); it goes straight into your bag.
   Below level 6 a quest asks half as many, rounded up. A zone is picked from those with at least three quests it has
@@ -403,8 +403,8 @@ the band's bottom up to five above it.
   tavern's door (a short fade while it comes in). **No cooldown.** Moving, attacking, an ability, tapping an
   enemy stops it ("Interrupted"); each hit you take sets it back 1 s. It takes you off the horse and
   turns auto attack off. A cast bar shows over his head.
-- **The run goes on** until you quit (pause → Leave town; Change character only steps out); a summary shows the quests completed, time,
-  enemies defeated (and of each type), XP gained and the greens found.
+- **Play goes on** until you quit (pause → **Quit**, straight to the character select with no summary; Change character
+  only steps out).
 - **Falling** (2026-12-16, Steve: "run back to their corpse like in WoW") doesn't end it. You lie where you fell and
   everything that was after you gives up and walks home, healing (a boss too); "You died." and **Release Spirit**. You
   rise as a **ghost** at the zone's graveyard (by its flight master; in the city, the tavern's door), the world grey and
@@ -540,7 +540,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
 - **The Highbough Wilds is a wild zone like the rest** (Steve, 2026-12-16: "It should just be another zone"): laid out by the same
   code (`biomeZone`, its ground a `Cave` like the others', the woods its solid cells), with its own deck
   (`src/engine/chunks/forest.ts`): the Woodgate (the settlement), the Old Ruins (the boss's lair, in a great glade; the
-  ruins' broken wall, 17 m round, and tiled floor round it), the Lumber Mill, the Old Tower, the Farmstead and the
+  ruins' broken wall, 17 m round, and tiled floor round it), the Lumber Mill, the Old Tower and the
   Standing Stones in chunks of their own (landmarks in `ZONE_MARKS`, as every zone's, built from the town's and the
   forest's pieces), and links (twin woods, glades, the deep wood, long rides, a meadow, a round glade). Glades and roads
   are open ground; the woods are solid, so every wood cell touching a glade (corners too) always gets a tree and a bush
@@ -640,8 +640,6 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
     it. Redmask outlaws, 3 to 6 (cutthroats, with a firebrand or two from the second tier on).
   - **Abandoned tower** (11 m): a tall tower among fallen stones, a broken wall round it open at the front. An ogre
     (two from the second tier; a twinmage with them in the third; two bruisers and a twinmage in the last).
-  - **Ruined farmstead** (12 m): the house fallen in, a well, broken fencing, a barrow, sacks and barrels. Orc grunts, then an
-    orc warband (grunts, a doomcaller and a wolf), 3 to 5.
   - **Standing stones** (11 m): a ring of tall rocks, open front and back. A wolf den, 3 to 6 wolves.
 - **The wild zones' landmarks** (`src/engine/landmarks.ts`, models by `scripts/blender/lm_*.py`): every wild zone has at
   least three (Steve's rule, new zones too; `landmarks.test.ts` checks each fits on every layout), placed (with a random stream of their own, so the rest of the zone lays out as
@@ -674,8 +672,8 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
     a hedge witch's hut on stilts (haunted; witches); a furbolg den in a great hollow stump (Moonwood; furbolgs) and a
     spiders' web nest (Moonwood's lurkers; the cave's spiders, among rocks); a great beast's bones and a watering hole
     (plains; bulls and plainstriders); a grove of giant glowing mushrooms (cave; mushnubs); a bone pit (crypt; ghouls) and a ritual circle of
-    rune stones (bonecallers); a wasps' hive in a dead tree and a fisher's stilt hut (swamp); a raiders' longhouse and a
-    yeti's cave (snowfields); a tribal hut (jungle); a colossal statue buried in the sand,
+    rune stones (bonecallers); a fisher's stilt hut (swamp); a
+    yeti's cave (snowfields); a colossal statue buried in the sand,
     a bandit camp of striped awnings round a fire and a sand troll altar (desert); a harpy roost on a crag, a Blackmane
     great totem, a quillback bramble den and a wolf den in red stone (red canyons).
   - **And more (five to a zone, the graveyard aside):** an Embervein gate cut into a basalt crag, stone dwarves guarding it
@@ -703,8 +701,8 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
     census doc lists every Classic zone's named places and what became of each): 45 more, each a set piece chunk of its
     zone's deck and a model of its own (`scripts/blender/lm_census.py`, `lm_census2.py`, `lm_census3.py`), camp mobs in
     brackets. **The Goldmeadows** (Elwynn and Westfall, Redridge and Loch Modan folded in): the Old Windmill (harvest
-    golems), the Burnt Village (Redmask outlaws), the Gnoll Camp, the Lakeside Keep with its bridge (gnolls), the Old Dam
-    (kobolds), the Abbey (wolves, boars), the Mage's Tower (outlaws). **Highbough Wilds:** the Fallen Citadel and the Ogre
+    golems), the Burnt Village (Redmask outlaws), the Gnoll Camp, the Lakeside Keep with its bridge (gnolls), the Old
+    Orchard (boars among the windfalls; `lm_orchard.py`, in the Old Dam's place, 2026-12-17), the Abbey (wolves, boars), the Mage's Tower (outlaws). **Highbough Wilds:** the Fallen Citadel and the Ogre
     Camp (ogres), the Twin Colossi (hippogryphs, treants), the Dream Gate (faerie dragons, treants). **Blighted Marches:**
     the Scourge Ziggurat, the Plague Cauldron, the Fallen Gate, the Hero's Tomb, the Necropolis hanging overhead on chains
     over a ring of rock (the Scourge). **Thornmaw Jungle:** the Blood Arena (trolls), the Hunters' Camp (tigers, panthers,
@@ -712,13 +710,26 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
     (apparitions), the Great Glaive (moonkin), the Moon Tree with its stair (dryads, druids). **Sunscorch Expanse:** the
     Scarab Gate (silithids), the Hourglass Cave (scorpids, air elementals). **The Barrens:** the Watch Post (centaurs).
     **Emberfern Crater:** the Hot Springs (gorillas, pterrordaxes, baskers), the Fungal Rock (the giant mushrooms). **Weeping Fen**
-    (Wetlands folded in): the Burnt Inn (crocolisks, serpents), the Dragon's Cave. **Dun Khaldar:** the Mountain Gate (leper
+    (Wetlands folded in): the Burnt Inn (crocolisks, serpents), the Dragon's Cave (red whelps, drakes). **Dun Khaldar:** the Mountain Gate (leper
     gnomes), the Snowbound Ruins (Alterac's; bears, yetis), the Frozen Lake (yetis). **Ashen Steppes:** the Slag Pit (dwarves,
     fire elementals), the Black Crag behind a lava moat with its chain bridge (dwarves), the Ash Pillar (fire elementals).
     **Sorrowtide Coast:** the Drowned Ruins (a shore chunk; naga), the Lighthouse (crabs, snapjaws), the Shark's Maw
-    (makrura, crabs). **Jadeblight Weald:** the Shadow Hold (the Ebonpact). **Greycrag Fells:** the Violet Dome (owlbeasts,
-    silvermanes). **Skyspire Canyons:** the Logging Camp (goblins), the Dig Site (troggs), the Great Lift (wind serpents,
-    basilisks), the Oil Derrick (goblins), the Salt Flats Track (basilisks, kodos).
+    (makrura, crabs). **Jadeblight Weald:** the Shadow Hold (the Ebonpact). **Greycrag Fells:** the Violet Dome (the Syndicate's
+    footpads and mystics). **Skyspire Canyons:** the Dig Site (troggs), the Great Lift (wind serpents,
+    basilisks), the Salt Flats Track (basilisks, kodos).
+  - **The landmark fit review** (2026-12-17, Steve: "a review of other landmarks that need repositioning or swapping";
+    every landmark's own mobs checked against the camps of its zone): the Highbough's Farmstead went (its orcs left Feralas,
+    and the Goldmeadows has one); the Logging Camp moved from the red canyons to **Thornmaw Jungle** with the goblin crews and
+    their shredders (Stranglethorn's Venture Co.), in the Jungle Huts' place (their tribesmen camp nowhere); the canyons' Oil
+    Derrick went with the goblins. The **Weeping Fen**'s Wasp Hive gave way to **the Orc War Camp** (the Wetlands'
+    Dragonmaw: three hide tents and a war banner with a black claw inside a crescent of sharpened stakes, a fire ring, red
+    dragon eggs in a straw nest under a chained post; orcs, doomcallers, red whelps and drakes), and **Dun Khaldar**'s
+    Longhouse to **the Frostfur Den** (Winterspring's Winterfall: a great hollow pine stump capped and drifted with snow, a
+    white pelt over its mouth, a frost-painted totem with a bear's skull, a snowy lean-to; furbolgs); models
+    `scripts/blender/lm_review.py`. Landmarks whose people camp nowhere now gather others of their zone: the Ruined Chapel
+    (the Deathless), the Witch's Hut (banshees, plaguebrewers), the Wraith Stones (banshees, bats), the Shipwreck, the
+    Smugglers' Lookout and the Buried Hoard (the Redwake pirates, crabs), the Fallen Statue (the Dunemaul ogres), the Ice
+    Spire (frostsabers, chimaeras).
   - **Vanilla flavours** (Steve, 2026-12-14): the desert is Silithus (an orange dust haze, golden sand, silithid hive
     spikes and arches in the walls and out on the sand; a hive mound, its arches bowed over it, kept by the Sandhive's silithids, and
     a Twilight's Hammer camp of dark tents round a violet-glowing obelisk). The red canyons have
@@ -731,7 +742,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   the trails come through. The forest is oaks, birches and pines (with the odd dead tree, mossy stump or fallen log) where
   you'd see them, and lighter pines deep in the woods, in open glades near the paths and camps (the odd tree within 3 m of them), thickening further off; trees and rocks block movement,
   bushes and grass don't.
-- **Camps:** a camp wakes when you come within **48 m**, well out of sight (its enemies are simply standing there, no
+- **Camps:** a camp wakes when you come within **90 m**, far out in the haze (its enemies are simply standing there, no
   rising in, so they're already there when you see them; the crypt's dead lie on the floor instead). While they wait they
   **pace about their spot**, as in WoW: a slow walk (1.1 m/s) to a point 2.5–7 m from home (so a walk crosses the camp), a pause of 2.5–7.5 s,
   and again (a boss waits still in his lair). They notice you
@@ -961,10 +972,12 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   when it started until you let go, so he runs straight while the camera comes round; the stick pushes relative to the view (up is the way the camera looks). **Top-down**: the original high
   view, always looking north. With the behind camera, scenery standing between it and him dithers away round the line
   to him, so he's never hidden. Settings → Camera switches between them (kept in the browser, `warrior-camera`); Settings → Zoom brings either closer
-  or further out, 70–160%, more is closer (`warrior-zoom`). Settings → View distance: Normal (the haze from 48 to 100 m
-  from the camera, scenery built round him to 68 m), Far (the default, 1.5×) or Farthest (2×): the haze, the scenery
-  built round him and the camera's far plane all scale with it (`SIGHT` in `src/ui/world.ts`; `warrior-sight`; the
-  grass stays within about 40 m). Settings → Frame rate shows frames a second and the adaptive resolution top middle (`warrior-fps`).
+  or further out, 70–160%, more is closer (`warrior-zoom`). Settings → View distance: Normal (1.5×: the haze from 72 to 150 m
+  from the camera, scenery built round him to 102 m), Far (the default, 2×) or Farthest (2.5×), all times the original
+  view (the haze from 48 to 100 m, scenery to 68 m): the haze, the scenery built round him, the townsfolk shown round
+  a town and the camera's far plane all scale with it (`SIGHT` in `src/ui/world.ts`; `warrior-sight`; the
+  grass stays within about 40 m). Mobs show from 90 m (camps wake there); those over 45 m from the camera animate every
+  second frame, over 75 m every fourth, to keep the cost down. Settings → Frame rate shows frames a second and the adaptive resolution top middle (`warrior-fps`).
 
 - **His frame** (beside and under him, on the left, 112 px wide and inset from the edge, as WoW's player frame: his portrait, with his name, health, rage and swing timer stacked under it; his target's frame mirrored on the right, both aligned at the top). His portrait: his head as he's dressed (live: idling, blinking, now and then rolling his neck), the level on the frame's lower left, a red dot
   on its upper right when there's an upgrade in the inventory or a piece of gear has gone on by itself (picked up into
@@ -1043,7 +1056,7 @@ in units of a normal swing (43 at level 1): ×1 with a shield, ×1.3 two-handed,
 | Cleave | 4 | 20 | A blow of its own at once (a green trail and a wide green sweep): a main-hand swing at two enemies within 2.6 m for +0.4 units more; it gives no rage. On the GCD |
 | Rend | 6 | 10 | A bleed on your target (Rend's icon as a debuff over its health bar while it lasts): 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Sunder Armour | 8 | 0 | A passive (no button): every Heroic Strike cracks its target's armour: it takes 15% more from everything for 20 s (its icon a debuff over its health bar; a fresh one starts it again) |
-| Overpower | 12 | 5 | Ready once your target dodges or parries (it keeps till used): 1.6 units, +25% chance to crit |
+| Overpower | 12 | 5 | Ready once your target dodges or parries (it keeps till used, or till nothing is fighting you): 1.6 units, +25% chance to crit |
 | Thunder Clap | 14 | 20 | 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Execute | 18 | 15 | Only on a target under 20% health: 3 units |
 
@@ -1085,7 +1098,7 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
 | Tame Beast | 10 | 0 | A passive (no button; in Piercing Shots' old place): her pet, tamed at the stable master in the city (below, The Hunter's pet) |
 | Piercing Shots | 10 | 0 | No longer hers (the pet took its place); kept as what the Mage's Wand Specialization does: each shot carries on through its target into the next enemy it meets, for half |
 | Frost Trap | 14 | 15 | Set at her feet (one at a time); the first enemy within 2.2 m springs it: everything within 5 m attacks (and does everything) at 55% speed for 10 s. 4 s cooldown |
-| Rapid Fire | 12 | 5 | Ready once she crits (it keeps till used): another instant shot, 1.6 units |
+| Rapid Fire | 12 | 5 | Ready once she crits (it keeps till used, or till nothing is fighting her): another instant shot, 1.6 units |
 | Kill Shot | 18 | 15 | Only on a target under 20% health: 3 units |
 
 - **The quiver** slot opens at level **16** (no quivers drop before); a quiver carries attributes only, half an item's
@@ -1117,7 +1130,7 @@ time). Drawn as KayKit's Mage: her hat is her helm, her robe her chest piece.
 | Magic Weakness | 8 | 0 | A passive, as Hunter's Mark: every Fire Blast leaves its target taking 15% more from everything (her spells and bolts alike) for 20 s |
 | Wand Specialization | 14 | 0 | A passive, as Piercing Shots was: each Shoot bolt carries on through its target into the next enemy it meets, for half |
 | Frost Nova | 4 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
-| Ice Lance | 12 | 5 | As Rapid Fire (WoW's Fingers of Frost): ready once she crits (it keeps till used), a lance of ice, 1.6 units |
+| Ice Lance | 12 | 5 | As Rapid Fire (WoW's Fingers of Frost): ready once she crits (it keeps till used, or till nothing is fighting her), a lance of ice, 1.6 units |
 | Pyroblast | 18 | 15 | As Kill Shot: a great ball of fire, only on a target under 20% health, 3 units |
 
 - **The off-hand orb** slot (her twin of the quiver) opens at level **16**: an orb carries attributes only, half an
@@ -1170,7 +1183,7 @@ bow); her hood is her helm. She learns her talents at the **tavern** in the city
 | Blade Flurry | 4 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
 | Garrote | 6 | 10 | As Rend: her target bleeds, 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Expose Armour | 8 | 0 | A passive, as Sunder Armour: every Sinister Strike leaves its target taking 15% more from everything for 20 s |
-| Riposte | 12 | 5 | As Overpower: ready once her target dodges or parries, 1.6 units, +25% chance to crit |
+| Riposte | 12 | 5 | As Overpower: ready once her target dodges or parries (it goes when nothing is fighting her), 1.6 units, +25% chance to crit |
 | Fan of Knives | 14 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Eviscerate | 18 | 15 | As Execute: only on a target under 20% health, 3 units |
 
@@ -1189,7 +1202,7 @@ Troll once there is one). She learns her talents at the **church** in the city (
 | Shadow Word: Pain | 6 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Shadow Weaving | 8 | 0 | A passive, as Hunter's Mark: every Mind Blast leaves its target taking 15% more from everything for 20 s |
 | Power Word: Shield | 4 | 0 | A passive, in Tame Beast's place: a golden shield worth **10% of her max health**, full again whenever nothing is fighting her, kept till blows break it (it takes them before her health). No timer |
-| Smite | 12 | 5 | As Rapid Fire (WoW's Surge of Light): ready once she crits, 1.6 units |
+| Smite | 12 | 5 | As Rapid Fire (WoW's Surge of Light): ready once she crits (it goes when nothing is fighting her), 1.6 units |
 | Psychic Scream | 14 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
 | Holy Fire | 18 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
 
@@ -1208,7 +1221,7 @@ the walls, `src/engine/town.ts`).
 | Corruption | 6 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Shadow Vulnerability | 8 | 0 | A passive, as Hunter's Mark: every Shadow Bolt leaves its target taking 15% more from everything for 20 s |
 | Summon Demon | 4 | 0 | A passive, as Tame Beast: his demon at his side (below) |
-| Shadowburn | 12 | 5 | As Rapid Fire (WoW's Shadow Trance): ready once he crits, 1.6 units |
+| Shadowburn | 12 | 5 | As Rapid Fire (WoW's Shadow Trance): ready once he crits (it goes when nothing is fighting him), 1.6 units |
 | Howl of Terror | 14 | 15 | As Frost Trap, sprung at once round him (only with an enemy within 5 m): everything within 5 m cowers at 55% speed for 10 s. 4 s cooldown |
 | Drain Soul | 18 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
 
@@ -1237,7 +1250,7 @@ Nightwood Elf (and the cattle-folk once there are some). She learns her talents 
 | Swipe | 4 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
 | Rake | 6 | 10 | As Rend: her target bleeds, 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Faerie Fire | 8 | 0 | A passive, as Sunder Armour: every Claw leaves its target taking 15% more from everything for 20 s |
-| Shred | 12 | 5 | As Overpower: ready once her target dodges or parries, 1.6 units, +25% chance to crit |
+| Shred | 12 | 5 | As Overpower: ready once her target dodges or parries (it goes when nothing is fighting her), 1.6 units, +25% chance to crit |
 | Demoralizing Roar | 14 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Ferocious Bite | 18 | 15 | As Execute: only on a target under 20% health, 3 units |
 
@@ -1258,7 +1271,7 @@ Races: Human or Dwarf. He learns his talents at the **church** in the city.
 | Seal of Command | 4 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
 | Consecration | 6 | 10 | As Rend: holy fire under his target, 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Judgement of the Crusader | 8 | 0 | A passive, as Sunder Armour: every Judgement leaves its target taking 15% more from everything for 20 s |
-| Reckoning | 12 | 5 | As Overpower: ready once his target dodges or parries, 1.6 units, +25% chance to crit |
+| Reckoning | 12 | 5 | As Overpower: ready once his target dodges or parries (it goes when nothing is fighting him), 1.6 units, +25% chance to crit |
 | Holy Wrath | 14 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Hammer of Wrath | 18 | 15 | As Execute: only on a target under 20% health, 3 units |
 
@@ -1278,7 +1291,7 @@ cut in steel grey. Races: Orc or Troll (and the cattle-folk once there are some)
 | Flame Shock | 6 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Stormstrike | 8 | 0 | A passive, as Hunter's Mark: every Lightning Bolt leaves its target taking 15% more from everything for 20 s |
 | Searing Totem | 10 | 0 | A passive, in Tame Beast's place: a totem planted where he fights (below) |
-| Earth Shock | 12 | 5 | As Rapid Fire: ready once he crits, 1.6 units |
+| Earth Shock | 12 | 5 | As Rapid Fire: ready once he crits (it goes when nothing is fighting him), 1.6 units |
 | Earthbind Totem | 14 | 15 | As Frost Trap: set at his feet, it springs on the first enemy within 5 m: everything within 5 m at 55% speed for 10 s |
 | Elemental Mastery | 18 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
 

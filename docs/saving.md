@@ -8,7 +8,7 @@ repo, so progress survives a cleared browser and moves between devices, a run in
 | The character: its name and class (Warrior, Hunter or Mage, ids `knight`, `archer`, `mage`) and race (`race`, none for Human; a new one is stored as just `{ cls, name, race }` till first loaded), level, XP, talents, gear worn, bag, difficulty, rage ability, the upgrade dot, their town's seed (`townSeed`), the Hunter's tamed beast (`pet`), the zones flown to and quests taken lately (`recent`), transmog's looks collected (`looks`) and looks picked (`mog`) | `warrior-character` | `src/ui/profile.ts` |
 | The camera: behind him or top-down (Settings → Camera) | `warrior-camera` | `src/main.ts` |
 | Camera zoom, 70–160%, more is closer (Settings → Zoom) | `warrior-zoom` | `src/main.ts` |
-| View distance: 1, 1.5 or 2 (Normal, Far, Farthest; Settings → View distance; Far by default) | `warrior-sight` | `src/main.ts` |
+| View distance: 1.5, 2 or 2.5 (Normal, Far, Farthest; Settings → View distance; Far by default) | `warrior-sight` | `src/main.ts` |
 | Graphics: shadows, shadow distance, resolution, frame-rate cap, ground cover, particles, anti-aliasing (Settings → Graphics) | `questfall-gfx` | `src/ui/gfx.ts` |
 | The frame-rate counter, shown or hidden (Settings → Frame rate; hidden by default) | `warrior-fps` | `src/main.ts` |
 | Mini map: turns, or north up (Settings → Mini map) | `warrior-mapnorth` | `src/main.ts` |
@@ -62,3 +62,8 @@ straight in). The run's save also holds `where` (the place it was left in) and t
 for the line under the name. **+ New** puts the current one away and starts a level-1; the **cog** by the name offers **Change name** and **Delete character**, which asks again first (the last character can't be deleted). Deleting the character
 in play brings in the oldest other, or a new level-1 if it was the only one. Each swap reloads the game. The roster is
 part of the GitHub save bundle.
+
+**The test character** (roster id `test`, profile `test: true`): a level-30 Warrior with every zone open, added to the
+roster as the game opens if it's missing and topped up every time (level 30, every zone in `recent.been`); always the
+last card before **+ New**, and it can't be deleted (`ensureTestCharacter` in `src/ui/roster.ts`). A first-time player
+(no roster when the page opened) still gets the character select.

@@ -1,6 +1,6 @@
 # More landmarks, so every zone has three or more: the cave's giant mushroom grove, the crypt's bone pit and
-# necromancers' ritual circle, the swamp's wasp hive and stilt hut, the snowfields' raider longhouse and yeti cave, the
-# jungle's dinosaur nest and tribal hut; then the desert's buried statue, bandit tent and troll altar, and the red
+# necromancers' ritual circle, the swamp's stilt hut, the snowfields' yeti cave, the
+# jungle's dinosaur nest; then the desert's buried statue, bandit tent and troll altar, and the red
 # canyons' harpy roost, great totem and bramble den. (The cave's spider nest is Moonwood's web nest, lm_more1.py.)
 #
 #   python scripts/blender/lm_more2.py <out dir> [names...]
@@ -112,21 +112,6 @@ def ritual_circle():
         k.ball(0.05, (math.cos(a) * 1.4, math.sin(a) * 1.4, 0.38 + (i % 3) * 0.15), scale=(1, 1, 1.6), paint=FLAME)
     k.export(OUT)
 
-def wasp_hive():
-    """A great wasps' hive: a papery grey-gold hive hung from a dead swamp tree, a second smaller one on the ground."""
-    k = Kit('lm_wasp_hive', seed=204)
-    k.tube([(0, 0, 0), (0.2, 0.1, 2.5), (0.0, 0.0, 5.0), (-0.3, 0, 6.2)], [0.55, 0.4, 0.28, 0.1], BARK, n=7)
-    for i, (a, z, L) in enumerate(((0.3, 4.3, 3.0), (2.8, 3.6, 2.4), (4.6, 5.0, 2.0))):
-        k.tube([(0, 0, z), (math.cos(a) * L * 0.6, math.sin(a) * L * 0.6, z + 0.4), (math.cos(a) * L, math.sin(a) * L, z + 0.2)], [0.22, 0.14, 0.04], BARK, n=5)
-    k.ball(1.2, (1.5, 0.5, 3.2), scale=(1, 1, 1.4), paint=HIVE, sub=2, jitter=0.08)
-    for z in (2.6, 3.2, 3.8): k.cyl(1.22 - abs(z - 3.2) * 0.4, 1.22 - abs(z - 3.2) * 0.4, 0.14, (1.5, 0.5, z), n=12, paint=Paint('#6a5430', dark=0.6))
-    k.ball(0.25, (1.5, -0.55, 2.6), scale=(1, 0.5, 1), paint=DARK)
-    k.tube([(1.5, 0.5, 4.8), (1.3, 0.3, 4.4)], 0.12, BARK, n=4)
-    k.ball(0.8, (-1.6, -1.2, 0.5), scale=(1.1, 1, 0.8), paint=HIVE, sub=2, jitter=0.08)
-    k.ball(0.18, (-1.6, -1.95, 0.5), scale=(1, 0.5, 1), paint=DARK)
-    for x, y in ((-2.4, 1.0), (2.2, -1.8)): k.ball(0.6, (x, y, 0), scale=(1.2, 1, 0.6), paint=Paint('#3a4a2a', top='#5a6a3a', dark=0.5, blotch=0.4), jitter=0.1)
-    k.export(OUT)
-
 def stilt_hut():
     """A fisher's hut on stilts over the mire, its reed roof sagging, a rickety walk out to it, a boat tied below."""
     k = Kit('lm_stilt_hut', seed=205)
@@ -140,28 +125,6 @@ def stilt_hut():
     for i in range(3): k.tube([(0.1, -2.0 - i, -0.3), (0.1, -2.0 - i, 1.3 - i * 0.2)], 0.06, WOOD_D, n=4)
     k.tube([(-2.0, -1.8, 0.15), (-1.2, -1.9, 0.05), (-0.2, -1.8, 0.15)], 0.32, WOOD_D, n=6, flat=(1.0, 0.5))
     k.tube([(-1.4, 1.3, 1.6), (-2.2, 1.6, 1.2), (-2.6, 1.6, 0.4)], 0.02, ROPE, n=3)
-    k.export(OUT)
-
-def longhouse():
-    """A frost raiders' longhouse: a long low hall of logs, snow heaped on its steep roof, carved dragon-headed gable
-    posts, painted shields along its side, a fire before the door."""
-    k = Kit('lm_longhouse', seed=206)
-    L, W = 8.0, 4.4
-    for i in range(6): k.tube([(-L / 2, -W / 2 + 0.2, 0.2 + i * 0.36), (L / 2, -W / 2 + 0.2, 0.2 + i * 0.36)], 0.2, WOOD, n=6)
-    for i in range(6): k.tube([(-L / 2, W / 2 - 0.2, 0.2 + i * 0.36), (L / 2, W / 2 - 0.2, 0.2 + i * 0.36)], 0.2, WOOD, n=6)
-    for s in (-1, 1): k.box((0.4, W, 2.2), (s * L / 2, 0, 0), paint=WOOD_D)
-    for s in (-1, 1): k.box((L + 0.8, W / 2 + 0.9, 0.25), (0, s * W / 4 * 1.05, 3.1), rot=(-s * 40, 0, 0), paint=WOOD_D)
-    for s in (-1, 1): k.box((L + 0.6, W / 2 + 0.5, 0.25), (0, s * W / 4 * 1.0, 3.3), rot=(-s * 40, 0, 0), paint=SNOW)
-    for s in (-1, 1):
-        k.tube([(s * (L / 2 + 0.3), 0, 3.8), (s * (L / 2 + 0.6), -0.2, 4.6), (s * (L / 2 + 0.9), -0.5, 4.9)], [0.18, 0.15, 0.1], WOOD_D, n=5)
-        k.tube([(s * (L / 2 + 0.3), 0, 3.8), (s * (L / 2 + 0.6), 0.2, 4.6), (s * (L / 2 + 0.9), 0.5, 4.9)], [0.18, 0.15, 0.1], WOOD_D, n=5)
-    k.box((1.3, 0.2, 1.7), (0, -W / 2, 0), paint=DARK)
-    for x in (-3.0, -1.8, 1.8, 3.0):
-        k.cyl(0.45, 0.45, 0.1, (x, -W / 2 - 0.05, 1.3), rot=(90, 0, 0), n=10, paint=SHIELD_R if x < 0 else SHIELD_B)
-        k.ball(0.1, (x, -W / 2 - 0.16, 1.3), paint=Paint('#8a8a8a', dark=0.6))
-    for i in range(8): k.rock(0.25, (math.cos(i / 8 * math.tau) * 0.8, -W / 2 - 2.6 + math.sin(i / 8 * math.tau) * 0.8, 0), paint=ICEROCK)
-    k.cyl(0.35, 0.0, 0.8, (0, -W / 2 - 2.6, 0.05), n=5, paint=FIRE)
-    for x, y, r in ((-4.5, 1.5, 1.4), (4.6, -1.0, 1.2), (2.0, 3.0, 1.6)): k.ball(r, (x, y, -r * 0.4), scale=(1.5, 1, 0.5), paint=SNOW, sub=2)
     k.export(OUT)
 
 def yeti_cave():
@@ -194,25 +157,6 @@ def dino_nest():
     for i in range(7):
         a = i / 7 * math.tau + 0.2
         k.tube([(math.cos(a) * 3.6, math.sin(a) * 3.6, 0), (math.cos(a) * 4.2, math.sin(a) * 4.2, 1.2), (math.cos(a) * 4.6, math.sin(a) * 4.6, 1.6)], [0.18, 0.12, 0.02], LEAF, n=4, flat=(1.0, 0.25))
-    k.export(OUT)
-
-def jungle_hut():
-    """A jungle tribe's hut: round, on a low platform, a tall thatched cone roof with a skull on its peak, masks by the
-    door, bone and feather charms."""
-    k = Kit('lm_jungle_hut', seed=209)
-    k.cyl(2.8, 2.8, 0.5, (0, 0, 0), n=10, paint=WOOD)
-    k.cyl(2.2, 2.2, 2.0, (0, 0, 0.5), n=10, paint=Paint('#8a6a44', top='#a8845a', dark=0.5, blotch=0.4, var='#6a5a3a'))
-    k.cyl(3.2, 0.15, 3.0, (0, 0, 2.3), n=10, paint=THATCH, jitter=0.1, rings=3)
-    k.ball(0.3, (0, -0.05, 5.45), scale=(0.9, 1.1, 0.95), paint=BONE)
-    k.box((1.0, 0.4, 1.6), (0, -2.1, 0.5), paint=DARK)
-    for s in (-1, 1):
-        k.cyl(0.1, 0.08, 2.4, (s * 0.9, -2.5, 0), n=5, paint=WOOD_D)
-        k.box((0.5, 0.15, 0.65), (s * 0.9, -2.62, 1.7), paint=Paint('#a04030', top='#d06040', dark=0.6))
-        for z in (1.85,): k.ball(0.06, (s * 0.9 - 0.1, -2.7, z), paint=Paint('#f0e0a0', dark=1.0)); k.ball(0.06, (s * 0.9 + 0.1, -2.7, z), paint=Paint('#f0e0a0', dark=1.0))
-    for i in range(3): k.box((1.0, 0.35, 0.12), (0, -2.9 - i * 0.35, 0.4 - i * 0.14), paint=WOOD_D)
-    for a in (0.6, 2.2, 3.8, 5.0):
-        k.tube([(math.cos(a) * 2.6, math.sin(a) * 2.6, 2.4), (math.cos(a) * 2.7, math.sin(a) * 2.7, 1.8)], 0.015, ROPE, n=3)
-        k.tube([(math.cos(a) * 2.7, math.sin(a) * 2.7, 1.8), (math.cos(a) * 2.72, math.sin(a) * 2.72, 1.45)], [0.07, 0.01], Paint('#3a8a6a', dark=0.6, smooth=True), n=4, flat=(1.0, 0.3))
     k.export(OUT)
 
 def buried_statue():
@@ -322,6 +266,6 @@ def bramble_den():
     k.export(OUT)
 
 which = ARGS[1:]
-for name, fn in (('shrooms', shrooms), ('bonepit', bone_pit), ('ritual', ritual_circle), ('hive', wasp_hive), ('stilt', stilt_hut), ('longhouse', longhouse), ('yeti', yeti_cave), ('nest', dino_nest), ('jhut', jungle_hut),
+for name, fn in (('shrooms', shrooms), ('bonepit', bone_pit), ('ritual', ritual_circle), ('stilt', stilt_hut), ('yeti', yeti_cave), ('nest', dino_nest),
                  ('statue', buried_statue), ('btent', bandit_tent), ('taltar', troll_altar), ('roost', harpy_roost), ('totem', great_totem), ('bramble', bramble_den)):
     if not which or name in which: fn()

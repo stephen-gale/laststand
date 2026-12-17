@@ -29,25 +29,57 @@ export interface Profile {
   looks?: string[]; // transmog: the armour looks collected (`slot:class`, LOOK_KEY), kept for good even once the item's sold
   mog?: Partial<Record<GearSlot, number>>; // transmog: the class (bracket) of look shown in each armour slot over what's worn
   townSeed?: number; // their town's seed (kept from run to run till "Go to new town"; none yet: one's made at the first run)
+  test?: boolean; // the test character (roster.ts): top level, every zone open, always last on the character select
   city?: string; // their city's name (learnt on setting out from it): where the character select says they are with no run to go back to
 }
 
 /** The longest a name may be. */
 export const NAME_MAX = 16;
-/** Names to start from (our own, medieval-sounding): his for the Knight, hers for the Archer and the Mage. */
-const NAMES: Record<ClassId, string[]> = {
-  knight: ['Aldric', 'Bram', 'Cedric', 'Doran', 'Edwin', 'Gareth', 'Godric', 'Roland', 'Osric', 'Tristan', 'Leofric', 'Alaric', 'Bertram', 'Corwin', 'Darian', 'Rowan', 'Halden', 'Wystan', 'Torvald', 'Emrys', 'Kenric', 'Aldous', 'Merrick', 'Sigurd'],
-  archer: ['Elowen', 'Lyra', 'Maren', 'Wren', 'Sylvi', 'Ashlin', 'Brynn', 'Kestra', 'Isolde', 'Tamsin', 'Ysolde', 'Faela', 'Seren', 'Ailith', 'Rhosyn', 'Liesl', 'Nessa', 'Orla', 'Wynne', 'Eira', 'Saoirse', 'Thea', 'Mirren', 'Aveline'],
-  rogue: ['Vex', 'Sable', 'Corvin', 'Ravenna', 'Lisette', 'Garret', 'Kael', 'Mireille', 'Dashiell', 'Nyx', 'Silas', 'Talia', 'Quill', 'Rook', 'Jessamy', 'Fennick', 'Shade', 'Ottoline', 'Varek', 'Lark', 'Cassius', 'Isra', 'Wick', 'Moira'],
-  priest: ['Annora', 'Beatrix', 'Cecily', 'Davina', 'Edith', 'Felicity', 'Grace', 'Honora', 'Ida', 'Juliana', 'Katherine', 'Lucia', 'Mabel', 'Agnes', 'Oriel', 'Prudence', 'Rosamund', 'Sybil', 'Theda', 'Ursula', 'Verity', 'Wilmot', 'Ysolt', 'Constance'],
-  warlock: ['Morwen', 'Hexene', 'Lilith', 'Nerys', 'Vesper', 'Zelda', 'Calla', 'Drusilla', 'Ebon', 'Grimelda', 'Hecuba', 'Ismene', 'Jezra', 'Kalyx', 'Lenore', 'Malva', 'Nocturne', 'Ombra', 'Raven', 'Sorcha', 'Thessaly', 'Umbra', 'Wraithe', 'Xanthe'],
-  paladin: ['Anselm', 'Benedict', 'Crispin', 'Eustace', 'Galahad', 'Hugh', 'Jerome', 'Lionel', 'Matthias', 'Norbert', 'Percival', 'Raymond', 'Silvester', 'Theobald', 'Uther', 'Valentine', 'Wilfred', 'Baldwin', 'Gervase', 'Ambrose', 'Lancelyn', 'Odo', 'Reynard', 'Bors'],
-  shaman: ['Thrakka', 'Grommash', 'Durga', 'Mokra', 'Zulgra', 'Rokhan', 'Tarak', 'Ushka', 'Vol', 'Garra', 'Kurn', 'Nazgra', 'Oshka', 'Shagra', 'Tuskar', 'Brakka', 'Drekka', 'Hurra', 'Jorin', 'Marukk', 'Rakha', 'Sena', 'Zukka', 'Orda'],
-  druid: ['Aerith', 'Bryony', 'Celestria', 'Dawnleaf', 'Elune', 'Fernwen', 'Glade', 'Hazel', 'Ivy', 'Juniper', 'Lyria', 'Mossa', 'Nyssa', 'Oakwyn', 'Rowanne', 'Sylvara', 'Thistle', 'Willow', 'Yarrow', 'Aspen', 'Brisa', 'Linden', 'Sorrel', 'Tansy'],
-  mage: ['Morgaine', 'Vivienne', 'Rosalind', 'Ysmay', 'Elspeth', 'Gwendolyn', 'Melisande', 'Aurelia', 'Celandine', 'Ottilie', 'Sabine', 'Imelda', 'Briony', 'Lunete', 'Hesper', 'Odile', 'Iolanthe', 'Ermengarde', 'Seraphine', 'Winifred', 'Alys', 'Clemence', 'Esmeray', 'Sidonie'],
+/** Who a class's figure is (`figureOf` in models.ts): the Knight's figure (Warrior, Paladin) is a man, the Rogue's (Hunter, Rogue, Druid) and the Mage's (Mage, Priest, Warlock, Shaman) women. */
+export type Sex = 'he' | 'she';
+export const sexOf = (cls: ClassId): Sex => cls === 'knight' || cls === 'paladin' ? 'he' : 'she';
+/** Names to start from, our own, each pool in its class's mood, his and hers (Steve 2026-12-17: only men's names on men, women's on women;
+ *  nothing too recognisable: no Zelda, no WoW, Arthurian or other famous names). */
+export const NAMES: Record<ClassId, Record<Sex, string[]>> = {
+  knight: { // the Warrior: hard Saxon and Norse names
+    he: ['Aldric', 'Bram', 'Cedric', 'Doran', 'Gareth', 'Godric', 'Osric', 'Leofric', 'Alaric', 'Bertram', 'Halden', 'Wystan', 'Torvald', 'Kenric', 'Merrick', 'Wulfstan', 'Garrick', 'Edric', 'Ranulf', 'Brannoc', 'Hakon', 'Sigmar'],
+    she: ['Hilde', 'Gudrun', 'Astrid', 'Freydis', 'Ragna', 'Sigrun', 'Thyra', 'Ingrid', 'Matilda', 'Aelfrida', 'Brenna', 'Gwenllian', 'Eadgyth', 'Haldis', 'Runa', 'Solveig', 'Tova', 'Bodil', 'Ylva', 'Kerstin'],
+  },
+  paladin: { // saints' and crusaders' names
+    he: ['Anselm', 'Benedict', 'Crispin', 'Eustace', 'Hugh', 'Jerome', 'Lionel', 'Matthias', 'Theobald', 'Valentine', 'Wilfred', 'Baldwin', 'Gervase', 'Ambrose', 'Odo', 'Aurelian', 'Clement', 'Laurence', 'Gilbert', 'Aldhelm', 'Fulk', 'Raymond'],
+    she: ['Constance', 'Gisela', 'Adelaide', 'Clotilde', 'Benedicta', 'Aldith', 'Beatrix', 'Ermentrude', 'Sancha', 'Ottilia', 'Margery', 'Petronel', 'Isabeau', 'Joanna', 'Bertrade', 'Hawise', 'Emmeline', 'Richenza', 'Alienor', 'Gundred'],
+  },
+  archer: { // the Hunter: of the woods and the wild
+    he: ['Ashby', 'Brock', 'Colm', 'Dacian', 'Emmet', 'Fenwick', 'Hale', 'Jarrow', 'Ketil', 'Lorcan', 'Oswin', 'Rowan', 'Wade', 'Bowen', 'Cormac', 'Finnian', 'Harlan', 'Ronan', 'Tamlin', 'Garth'],
+    she: ['Elowen', 'Maren', 'Wren', 'Sylvi', 'Ashlin', 'Brynn', 'Kestra', 'Tamsin', 'Faela', 'Seren', 'Ailith', 'Rhosyn', 'Nessa', 'Orla', 'Wynne', 'Eira', 'Saoirse', 'Thea', 'Mirren', 'Aveline'],
+  },
+  rogue: { // quick, sly, a little foreign
+    he: ['Corvin', 'Garret', 'Dashiell', 'Silas', 'Rook', 'Fennick', 'Varek', 'Cassius', 'Wick', 'Jory', 'Tobin', 'Renard', 'Ludo', 'Flint', 'Corin', 'Sly', 'Jasper', 'Marlo', 'Quentin', 'Vane'],
+    she: ['Sable', 'Ravenna', 'Lisette', 'Mireille', 'Talia', 'Jessamy', 'Ottoline', 'Lark', 'Isra', 'Moira', 'Vesna', 'Roxane', 'Margot', 'Colette', 'Nell', 'Shara', 'Celia', 'Dita', 'Fleur', 'Odette'],
+  },
+  druid: { // green and growing things
+    he: ['Alder', 'Bramwell', 'Elmar', 'Hawthorn', 'Larkin', 'Oakes', 'Sylvan', 'Thornton', 'Heath', 'Birch', 'Fenwold', 'Cedrin', 'Ashwin', 'Rushden', 'Hollin', 'Yew', 'Bracken', 'Linnet'],
+    she: ['Fernwen', 'Hazel', 'Ivy', 'Juniper', 'Mossa', 'Nyssa', 'Oakwyn', 'Rowanne', 'Sylvara', 'Thistle', 'Yarrow', 'Aspen', 'Linden', 'Sorrel', 'Tansy', 'Briar', 'Clover', 'Laurel', 'Marigold', 'Senna'],
+  },
+  mage: { // learned, a little grand
+    he: ['Aldous', 'Cyprian', 'Evander', 'Lucian', 'Orrin', 'Phineas', 'Thaddeus', 'Ulric', 'Zephyr', 'Leander', 'Corbin', 'Erasmus', 'Hieronymus', 'Bastian', 'Cassian', 'Valerian', 'Octavian', 'Barnaby', 'Ignatius', 'Alcuin'],
+    she: ['Rosalind', 'Ysmay', 'Elspeth', 'Melisande', 'Aurelia', 'Celandine', 'Ottilie', 'Sabine', 'Imelda', 'Briony', 'Hesper', 'Odile', 'Iolanthe', 'Seraphine', 'Alys', 'Clemence', 'Esmeray', 'Sidonie', 'Amaranth', 'Ermengarde'],
+  },
+  priest: { // gentle virtues and saints
+    he: ['Ailred', 'Cuthbert', 'Dunstan', 'Edmund', 'Felix', 'Gregory', 'Jocelyn', 'Osmund', 'Piers', 'Silvan', 'Tobias', 'Aidan', 'Columba', 'Bennet', 'Hilary', 'Remigius', 'Alban', 'Martin', 'Aelred', 'Simeon'],
+    she: ['Annora', 'Cecily', 'Davina', 'Felicity', 'Grace', 'Ida', 'Lucia', 'Mabel', 'Agnes', 'Oriel', 'Prudence', 'Rosamund', 'Sybil', 'Ursula', 'Verity', 'Mercy', 'Celestine', 'Honora', 'Hope', 'Winifred'],
+  },
+  warlock: { // dark and a little sinister
+    he: ['Malachar', 'Vorn', 'Azrik', 'Corvane', 'Mortimer', 'Severin', 'Ulrich', 'Desmond', 'Grimwald', 'Hask', 'Kazimir', 'Obadiah', 'Vellis', 'Zoltan', 'Sorrin', 'Mallory', 'Ezrah', 'Thurl', 'Morven', 'Draxis'],
+    she: ['Morwen', 'Nerys', 'Vesper', 'Calla', 'Ismene', 'Jezra', 'Kalyx', 'Malva', 'Sorcha', 'Thessaly', 'Xanthe', 'Severa', 'Corva', 'Mordra', 'Hestra', 'Varna', 'Isolene', 'Ebba', 'Nocturne', 'Umbrielle'],
+  },
+  shaman: { // earthy, tribal
+    he: ['Thrakk', 'Tarak', 'Kurn', 'Tuskar', 'Brakk', 'Jorin', 'Marukk', 'Grolt', 'Haruk', 'Morak', 'Nazruk', 'Ogrin', 'Durak', 'Kagar', 'Ruhk', 'Torek', 'Ulgar', 'Zogan'],
+    she: ['Mokra', 'Zulgra', 'Ushka', 'Garra', 'Oshka', 'Shagra', 'Drekka', 'Hurra', 'Rakha', 'Sena', 'Zukka', 'Orda', 'Tamsa', 'Nokra', 'Yarra', 'Hesha', 'Ruka', 'Vasha'],
+  },
 };
-/** A random name for a new character of a class (not `not`, the one just shown). */
-export const randomName = (cls: ClassId, not = '') => { const l = NAMES[cls].filter(n => n !== not); return l[Math.floor(Math.random() * l.length)]; };
+/** A random name for a new character of a class, fitting their figure (not `not`, the one just shown). */
+export const randomName = (cls: ClassId, not = '') => { const l = NAMES[cls][sexOf(cls)].filter(n => n !== not); return l[Math.floor(Math.random() * l.length)]; };
 /** A name as typed, tidied: trimmed, spaces squeezed, at most NAME_MAX letters. */
 export const cleanName = (s: string) => s.replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
 /** What a character's called (one from before names: their class). */

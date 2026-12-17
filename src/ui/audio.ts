@@ -86,6 +86,12 @@ function loadSamples(c: AudioContext) {
   }).catch(() => {});
 }
 
+/** Level trims for the recorded spells and moves (Steve, 2026-12-17: Death Coil too loud; the spells were 5-13 dB louder
+ *  than a sword hit). Each cue's loudest 0.4 s in sfx.ogg was measured and brought down to its kind's level: casts to
+ *  -21 dB, landings to -20 (the big fire ones -18), the bigger warrior moves to about -19.5 (Thunder Clap -17), all
+ *  as loud as a sword hit's -22 or near it. Re-measure after rebuilding the sprite. */
+const TRIM: Record<string, number> = { cast_arcaneBolt: 0.62, cast_fireBlast: 0.45, cast_fireball: 0.45, cast_frostbolt: 0.37, cast_hammer: 0.41, cast_hex: 0.73, cast_holy: 0.44, cast_iceLance: 0.41, cast_ignite: 0.39, cast_lightning: 0.35, cast_missiles: 0.49, cast_moonfire: 0.44, cast_pyroblast: 0.51, cast_rock: 0.62, cast_shadow: 0.42, cast_waterbolt: 0.36, land_arcaneBolt: 0.80, land_arcaneShot: 0.80, land_fireBlast: 0.35, land_fireball: 0.35, land_hammer: 0.45, land_hex: 0.52, land_ignite: 0.64, land_missiles: 0.55, land_pyroblast: 0.52, land_shadow: 0.74, land_waterbolt: 0.46, p_block: 0.88, p_charge: 0.50, p_hammerJustice: 0.47, p_parry: 0.84, p_swingHeavy: 0.46, p_thunderclap: 0.61, p_whirlwind: 0.83 };
+
 /** Play one of a sound's recordings: `vol`, slightly varied pitch, `wet` of it to the reverb, `lp` (Hz) to soften it. */
 function play(key: string, vol: number, { rate = 1, vary = 0.06, wet = 0.15, delay = 0, lp = 0 } = {}) {
   const list = buffers[key];
@@ -93,7 +99,7 @@ function play(key: string, vol: number, { rate = 1, vary = 0.06, wet = 0.15, del
   const src = ctx.createBufferSource();
   src.buffer = list[Math.floor(Math.random() * list.length)];
   src.playbackRate.value = rate * (1 + (Math.random() * 2 - 1) * vary);
-  const g = ctx.createGain(); g.gain.value = vol;
+  const g = ctx.createGain(); g.gain.value = vol * (TRIM[key] ?? 1);
   if (lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; src.connect(f).connect(g); } else src.connect(g);
   g.connect(master);
   if (wet > 0) { const w = ctx.createGain(); w.gain.value = wet; g.connect(w).connect(reverb); }
@@ -286,7 +292,11 @@ export const sfx = {
   questItem(last: boolean) { tone('sine', 880, 1175, 0.12, 0.08); if (last) [988, 1319, 1568].forEach((f, k) => tone('triangle', f, f, 0.35, 0.09, k * 0.09)); },
   noRage() { tone('square', 180, 140, 0.08, 0.05); },
   /** A quest taken: a page turned and a short rising call. */
-  questAccept() { play('book', 0.7); [587, 784, 988].forEach((f, k) => tone('triangle', f, f, 0.22, 0.08, 0.05 + k * 0.08)); },
+  /** A quest taken: a page turned and a faint rising chime (quieter: Steve, 2026-12-17). */
+  questAccept() { play('book', 0.3, { wet: 0.05, lp: 3500 }); [587, 784, 988].forEach((f, k) => tone('sine', f, f, 0.22, 0.03, 0.05 + k * 0.08)); },
+  /** Speaking to someone (a quest giver, the flight master, a trainer, the smith): a soft rustle of cloth and paper, as
+   *  they turn to you (Steve, 2026-12-17: not the learning chime it was). */
+  talk() { play('cloth', 0.35, { wet: 0, lp: 3000 }); play('book', 0.15, { delay: 0.06, wet: 0, lp: 2500, rate: 1.1 }); },
   /** A quest handed in: coins and a bright little fanfare. */
   questDone() { play('coins', 0.8); [523, 659, 784, 1047, 1319].forEach((f, k) => tone('triangle', f, f, 0.4, 0.1, k * 0.07)); tone('sine', 2093, 2093, 0.8, 0.03, 0.35); },
   /** The Hearthstone's cast: a soft hum that rises with it; stopped short, it drops away. */
@@ -407,7 +417,8 @@ function stop(l: Loop, fade: number) {
   setTimeout(() => { try { l.src?.stop(); } catch { /* (never started) */ } l.gain.disconnect(); }, fade * 1000 + 200);
 }
 /** Each frame: the ground you're on (null: none), how far the nearest camp fire and church are (Infinity: none),
- *  whether it's hushed (paused or fallen), and whether it's a home screen (always calm). */
+ *  whether it's hushed (paused or fallen), and whether it's a home screen: there only a fire crackling softly, no
+ *  birdsong or wind (Steve, 2026-12-17), whatever the homeland. */
 export function setAmbience(ground: Ground | null, near: { fire: number; church: number }, ducked = false, menu = false) {
   if (!ctx) return;
   if (!ambGain || !ambLp) {
@@ -415,11 +426,11 @@ export function setAmbience(ground: Ground | null, near: { fire: number; church:
     ambGain = ctx.createGain(); ambGain.gain.value = AMB_VOLUME; ambGain.connect(ambLp);
   }
   const t = ctx.currentTime;
-  const key = ground ? AMB_OF[ground] ?? ground : null, calm = menu || ground === 'town';
+  const key = menu ? 'fire' : ground ? AMB_OF[ground] ?? ground : null, calm = menu || ground === 'town';
   ambGain.gain.setTargetAtTime(AMB_VOLUME * (ducked ? 0.35 : 1) * (calm ? CALM.level : 1), t, 0.3);
   ambLp.frequency.setTargetAtTime(calm ? CALM.lp : WILD_LP, t, 0.3);
   if ((bed?.key ?? null) !== key) { if (bed) stop(bed, 2.5); bed = key ? loop(key, ambGain, 3) : null; }
-  if (!key) { if (fire) { stop(fire, 1); fire = null; } return; }
+  if (!key || menu) { if (fire) { stop(fire, 1); fire = null; } return; }
   // The fire: started on first coming near one, its level following the nearest.
   const f = Math.max(0, 1 - near.fire / FIRE_NEAR);
   if (!fire && f > 0) fire = loop('fire', ambGain, 0.5, 0);

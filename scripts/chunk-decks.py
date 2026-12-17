@@ -193,7 +193,7 @@ deck('swamp', [
     ('settle', 'settle', 'The Dry Landing', 'the landing on firm ground, a mere to the north-west', settle, T, pools((4, 9, 3, 2))),
     ('lair', 'lair', 'The Drowned Court', 'a horseshoe of black willows round a hollow, pools beside', lair, T, pools((18, 19, 2.5, 1.5))),
     ('sunken', 'piece', 'The Sunken Temple', 'the temple half in a mere, thicket behind', hollow, T, pools((8, 10, 2.5, 1.5), (15, 11, 2, 1.5)), {'mark': 'sunken'}),
-    ('wasphive', 'piece', 'Hive Island', 'the hive on a rise ringed by pools', ring, T, pools((5, 11, 2, 1.5), (17, 13, 2, 1.5)), {'mark': 'wasphive'}),
+    ('warcamp', 'piece', 'The War Camp', "the orcs' war camp on a rise ringed by pools", ring, T, pools((5, 11, 2, 1.5), (17, 13, 2, 1.5)), {'mark': 'warcamp'}),  # (the Wasp Hive's place, 2026-12-17)
     ('stilthut', 'piece', 'The Stilt Village', 'stilt huts over the shallows of a mere', open_piece, T, pools((11, 8, 3, 2), (15, 14, 2, 1.5)), {'mark': 'stilthut'}),
     ('mangrove', 'piece', 'The Great Mangrove', 'the great mangrove at the end of a thicket', side, T, pools((12, 12, 2, 2.5)), {'mark': 'mangrove'}),
     ('oozepit', 'piece', 'The Ooze Pit', 'the pit in the lee of a long thicket, bog all round', ridge, T, pools((7, 5, 2, 1.5), (16, 16, 1.5, 2)), {'mark': 'oozepit'}),
@@ -211,7 +211,7 @@ deck('snow', [
     ('settle', 'settle', 'The Snowbound Landing', 'the landing in a snowy clearing, pine stands round it', settle, P, None),
     ('lair', 'lair', 'The Frozen Hollow', 'a horseshoe of pines and rock, the boss in its hollow', lair, P, None),
     ('gnomewreck', 'piece', 'The Crashed Flier', 'the gnomish wreck out on open snow', open_piece, P, None, {'mark': 'gnomewreck'}),
-    ('longhouse', 'piece', 'The Longhouse', 'the longhouse in a clearing backed by pines', hollow, P, None, {'mark': 'longhouse'}),
+    ('snowden', 'piece', 'The Frostfur Den', "the furbolgs' den in a clearing backed by pines", hollow, P, None, {'mark': 'snowden'}),  # (the Longhouse's place, 2026-12-17)
     ('yeticave', 'piece', 'Yeti Crag', 'the cave mouth in a great crag', side, P, None, {'mark': 'yeticave'}),
     ('gnomedrill', 'piece', 'The Drill Site', 'the drill beside a long ridge', ridge, P, None, {'mark': 'gnomedrill'}),
     ('icespire', 'piece', 'The Ice Spire', 'the spire in a ring of stones and pines', ring, P, None, {'mark': 'icespire'}),
@@ -232,7 +232,7 @@ deck('jungle', [
     ('settle', 'settle', 'The Clearing', 'the landing in a cut clearing, jungle walls round it', settle, J, None),
     ('lair', 'lair', 'The Overgrown Court', 'a horseshoe of thicket round the boss', lair, J, None),
     ('ziggurat', 'piece', 'The Ziggurat', 'the ziggurat in a wide clearing', open_piece, J, None, {'mark': 'ziggurat'}),
-    ('junglehut', 'piece', 'The Hut Village', 'huts against a wall of jungle', side, J, None, {'mark': 'junglehut'}),
+    ('loggingcamp', 'piece', 'The Logging Camp', "the goblins' logging camp against a wall of jungle", side, J, None, {'mark': 'loggingcamp'}),  # (from the red canyons with the goblin crews, 2026-12-17)
     ('idolhead', 'piece', 'The Fallen Idol', 'the idol head in a ring of trees', ring, J, None, {'mark': 'idolhead'}),
     ('arena', 'piece', 'The Blood Arena', 'the arena in a wide clearing', open_piece, J, None, {'mark': 'arena'}),
     ('huntcamp', 'piece', "The Hunters' Camp", "the hunters' camp against a wall of jungle", side, J, None, {'mark': 'huntcamp'}),
@@ -357,12 +357,12 @@ deck('plains', [
     ('mill', 'piece', 'The Lumber Mill', "the outlaws' mill against the copse it cuts", side, G, None, {'mark': 'mill'}),
     ('minehead', 'piece', 'The Mine Head', "the kobolds' mine in the lee of a crescent of rock", hollow, G, None, {'mark': 'minehead'}),
     ('koboldcamp', 'piece', 'Candle Glade', 'the kobold camp beside a long broken copse', ridge, G, None, {'mark': 'koboldcamp'}),
-    # (The WoW zone census's, 2026-12-16: Westfall's mill and Moonbrook, Redridge's and Loch Modan's sights folded in, Northshire, Azora.)
+    # (The WoW zone census's, 2026-12-16: Westfall's mill and Moonbrook, Redridge's sights folded in, Northshire, Azora; the orchard in the Old Dam's place, 2026-12-17.)
     ('windmill', 'piece', 'The Old Windmill', 'the windmill in the lee of a crescent of copse', hollow, G, None, {'mark': 'windmill'}),
     ('burntvillage', 'piece', 'The Burnt Village', 'the burnt village out on open ground', open_piece, G, None, {'mark': 'burntvillage'}),
     ('gnollcamp', 'piece', 'The Gnoll Camp', "the gnolls' camp in a ring of copses", ring, G, None, {'mark': 'gnollcamp'}),
     ('lakekeep', 'piece', 'The Lakeside Keep', 'the keep and its bridge against a rise', side, G, None, {'mark': 'lakekeep'}),
-    ('dam', 'piece', 'The Old Dam', 'the dam against a great rise, the loch behind', side, G, None, {'mark': 'dam'}),
+    ('orchard', 'piece', 'The Old Orchard', 'the orchard out on open grass, copses at its corners', open_piece, G, None, {'mark': 'orchard'}),
     ('abbey', 'piece', 'The Abbey', 'the abbey in the lee of a crescent of wood', hollow, G, None, {'mark': 'abbey'}),
     ('magetower', 'piece', "The Mage's Tower", 'the tower in a ring of copses', ring, G, None, {'mark': 'magetower'}),
     ('grass', 'link', 'The Long Grass', 'open grass, a few copses', flats, G, None),
@@ -519,7 +519,6 @@ deck('forest', [
     ('settle', 'settle', 'The Woodgate', 'the landing in a glade, the woods round it', settle, '#', None),
     ('lair', 'lair', 'The Old Ruins', 'the ruins in a great glade ringed by deep wood', ruins_lair, '#', None),
     ('tower', 'piece', 'The Old Tower', 'the tower in the lee of a crescent of wood', hollow, '#', None, {'mark': 'tower'}),
-    ('farm', 'piece', 'The Farmstead', 'the farmstead out in a wide clearing', open_piece, '#', None, {'mark': 'farm'}),
     ('stones', 'piece', 'The Standing Stones', 'the stones in a ring of trees', ring, '#', None, {'mark': 'stones'}),
     # (The WoW zone census's, 2026-12-16: Feralas's sights.)
     ('greatruin', 'piece', 'The Fallen Citadel', 'the citadel ruin against the wood', side, '#', None, {'mark': 'greatruin'}),

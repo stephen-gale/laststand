@@ -37,8 +37,8 @@ import { GIVER_SPOTS, inTown } from './engine/town';
 import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type SyncResult } from './ui/cloud';
 import { checkToken, getToken, setToken } from './ui/github';
 import { clearRun, loadRun, saveRun, whereOf, type RunSave } from './ui/runSave';
-import { CharStage, RACE_SCENE, type RaceScene } from './ui/charStage';
-import { activeId, characters, deleteCharacter, isStale, newCharacter, renameCharacter, selectCharacter } from './ui/roster';
+import { CharStage, RACE_SCENE } from './ui/charStage';
+import { activeId, characters, deleteCharacter, ensureTestCharacter, isStale, newCharacter, newcomer, renameCharacter, selectCharacter, TEST_ID } from './ui/roster';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $<HTMLCanvasElement>('game');
@@ -61,7 +61,7 @@ const ZOOM_KEY = 'warrior-zoom', ZOOM = { min: 0.7, max: 1.6, step: 0.1 };
 const zoomLevel = () => { const z = Number(localStorage.getItem(ZOOM_KEY)); return z >= ZOOM.min && z <= ZOOM.max ? z : 1; };
 /** How far you can see (Settings → View distance): Normal (the original 100 m haze), Far (1.5×, the default) or
  *  Farthest (2×); and the frame-rate counter (Settings → Frame rate), to see what the distance costs on a phone. */
-const SIGHT_KEY = 'warrior-sight', SIGHTS = [{ name: 'Normal', k: 1 }, { name: 'Far', k: 1.5 }, { name: 'Farthest', k: 2 }];
+const SIGHT_KEY = 'warrior-sight', SIGHTS = [{ name: 'Normal', k: 1.5 }, { name: 'Far', k: 2 }, { name: 'Farthest', k: 2.5 }] // (Steve 2026-12-17: see further; was 1, 1.5, 2);
 const sightIndex = () => { const i = SIGHTS.findIndex(o => String(o.k) === localStorage.getItem(SIGHT_KEY)); return i < 0 ? 1 : i; };
 const FPS_KEY = 'warrior-fps', fpsEl = $('fps');
 const fpsOn = () => localStorage.getItem(FPS_KEY) === '1';
@@ -174,6 +174,7 @@ async function start() {
     const remote = await Promise.race([pullBundle().catch(() => null), new Promise<null>(r => setTimeout(() => r(null), 5000))]);
     if (remote && isNewer(remote)) { applyBundle(remote); location.reload(); return; }
   }
+  ensureTestCharacter(); // (the top-level test character, always in the roster: roster.ts)
   const me = loadProfile(), hero = figureOf(me.cls, raceOf(me));
   const heroes = [hero, ...characters().map(r => figureOf(r.cls, r.race))]; // (every character's, for the character select's dais)
   await loadModels(import.meta.env.BASE_URL, (d, t) => { $('load').style.width = `${d / t * 100}%`; }, [...new Set(heroes)]); // (the heroes' races' models, if not Human's)
@@ -413,10 +414,10 @@ async function start() {
     if (spot === null || k < 0) {
       // The barracks (the Knight's) or the archery range (the Archer's), in the city: its talents.
       const t = trainer();
-      if (spot === null && t && view.buildingAt(x, y, t)) { paused = true; talentScreen('trainer'); return true; }
+      if (spot === null && t && view.buildingAt(x, y, t)) { paused = true; sfx.talk(); talentScreen('trainer'); return true; }
       // The blacksmith, in the city: the wardrobe (transmog).
       const sm = smithy();
-      if (spot === null && sm && view.buildingAt(x, y, sm)) { paused = true; wardrobeScreen(); return true; }
+      if (spot === null && sm && view.buildingAt(x, y, sm)) { paused = true; sfx.talk(); wardrobeScreen(); return true; }
       return false; // (a giver with nothing more to give)
     }
     const at = giverAt(state, k), p = state.player.pos;
@@ -500,7 +501,7 @@ async function start() {
     questCard.hidden = false; cardAt = performance.now();
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
     for (const b of questCard.querySelectorAll<HTMLElement>('[data-zone]')) b.addEventListener('click', () => { pendingFly = b.dataset.zone as ZoneKind; sfx.pick(); closeQuest(); });
-    sfx.learn();
+    sfx.talk();
   };
   // The tap that opens a card ends on its pointerup, and the browser's click comes just after, onto whatever button the
   // card has put under the finger (a zone on the flight master's list, flying you off unasked): swallow clicks for a moment.
@@ -508,7 +509,7 @@ async function start() {
   questCard.addEventListener('click', e => { if (performance.now() - cardAt < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
   const closeQuest = () => { questCard.hidden = true; paused = false; last = performance.now(); };
   /** A quest's card: what it asks (and how far along, if taken) and its rewards, a choice of items shown from the start
-   *  under "Possible rewards:", none picked (tap one to see it); handing it in, "Choose your reward:", tap the one you
+   *  under "Reward options:", none picked (tap one to see it); handing it in, "Choose your reward:", tap the one you
    *  want first, WoW-style; by its giver, Accept or Complete Quest. */
   let pendingPick = 0;
   const openQuest = (k: number, byGiver: boolean) => {
@@ -517,7 +518,7 @@ async function start() {
     const choose = act === 'Complete Quest' && rewards.length > 1;
     let picked = choose ? -1 : 0;
     paused = true;
-    const label = rewards.length > 1 ? (g.status === 'done' ? 'Choose your reward:' : 'Possible rewards:') : 'You will receive:';
+    const label = rewards.length > 1 ? (g.status === 'done' ? 'Choose your reward:' : 'Reward options:') : 'You will receive:';
     const tiles = rewards.map((it, j) => { const c = compare(profile, it); return `<button class="rw" data-rw="${j}" aria-label="${esc(it.name)}">${itemIcon(it, 48)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('');
     questCard.innerHTML = `<div class="card"><button class="x" aria-label="Close">×</button><p class="kind">${g.status === 'done' ? 'Quest complete' : 'Quest'}${(g.step ?? 1) > 1 ? ` · part ${g.step}` : ''}</p><h2>${q.name}</h2>`
       + `<p>${askLine(q)}</p><p class="where">${whereLine(g.where)}</p>${g.status !== 'offer' ? `<p class="prog${g.status === 'done' ? ' done' : ''}">${goalLine(q, g.have)}</p>` : ''}`
@@ -539,7 +540,7 @@ async function start() {
       if (!ab.classList.contains('sure')) { ab.classList.add('sure'); ab.textContent = `Abandon "${q.name}"? Tap again`; sfx.pick(); return; }
       pendingAbandon = k; sfx.pick(); closeQuest();
     });
-    sfx.learn();
+    sfx.talk();
   };
   /** The quest log, right side: each taken quest's name and how it's going (redrawn only when that changes). */
   // A count going up (a goblin slain, an ear picked up) pops (Steve): the old number swells bright, turns to the new one
@@ -601,7 +602,6 @@ async function start() {
   // (The one in a run, beside pause.)
   { const g = $('gmute'); g.innerHTML = SPEAKER(isMuted()); g.setAttribute('aria-label', isMuted() ? 'Unmute' : 'Mute'); g.addEventListener('click', toggleMute); }
   let stage: CharStage | null = null; // the character select's dais, while the home screen is up
-  let homeScene: RaceScene | null = null; // the picked character's homeland: its ambience heard on the home screens
   let portrait: Portrait | null = null; // the paper doll's 3D knight, while the Character screen is up
   /** `refresh`: the same screen updated (a talent picked, an item equipped): no entrance animation, and it stays
    *  scrolled where it was. */
@@ -726,7 +726,6 @@ async function start() {
       stage?.show(figureOf(p.cls, race), shownWorn(p), restStyle(p), CLASS_COLOUR[p.cls], race, p.cls);
       const sel = overlay.querySelector<HTMLElement>('.charsel')!, sc = RACE_SCENE[race];
       sel.style.setProperty('--cc', CLASS_COLOUR[p.cls]); sel.style.setProperty('--sky', sc.sky[0]); sel.style.setProperty('--hz', sc.sky[1]);
-      homeScene = sc; // (their homeland's ambience)
       const name = $('selname'); name.textContent = nameOf(p); name.style.color = CLASS_COLOUR[p.cls];
       $('selline').textContent = `Level ${p.level} ${RACE_NAMES[race]} ${CLASS_NAMES[p.cls]}`;
       $('selwhere').textContent = whereOf(r.run) ?? p.city ?? 'Yet to set out';
@@ -739,7 +738,7 @@ async function start() {
       if (r !== picked) { pick(r); sfx.pick(); }
     });
     $('cnew').addEventListener('click', () => classScreen());
-    $('seledit').addEventListener('click', () => editCharacter(picked, rows.length, () => { freezeStats(); location.reload(); }));
+    $('seledit').addEventListener('click', () => editCharacter(picked, rows.filter(r => r.id !== TEST_ID).length, () => { freezeStats(); location.reload(); }));
     $('hset').addEventListener('click', () => settingsScreen());
     document.body.classList.add('menu');
     $('mute').addEventListener('click', toggleMute);
@@ -1027,10 +1026,6 @@ async function start() {
     });
     $('back').addEventListener('click', () => talentScreen('trainer'));
   };
-  /** Kills by enemy type, in the game's order, leaving out types with none. */
-  const ORDER = Object.keys(ENEMY_NAMES) as EnemyType[];
-  const breakdown = (by: Partial<Record<string, number>>) => ORDER.filter(t => by[t])
-    .map(t => `<span>${ENEMY_NAMES[t]}</span><b>${by[t]!.toLocaleString('en-GB')}</b>`).join('');
   const settingsScreen = (from: 'home' | 'pause' = 'home') => {
     statsBtn.classList.add('hidden');
     show(`<h1>Settings</h1><button id="sdiff" class="alt">${gameIcon('skull')}<span>Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</span></button><button id="scam" class="alt">${gameIcon('camera')}<span>Camera: ${cameraMode() === 'behind' ? 'Behind' : 'Top-down'}</span></button><button id="ssight" class="alt">${gameIcon('map')}<span>View distance: ${SIGHTS[sightIndex()].name}</span></button><button id="sfps" class="alt">${gameIcon('stats')}<span>Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</span></button><button id="sguide" class="alt">${gameIcon('waypoint')}<span>Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</span></button><button id="smap" class="alt">${gameIcon('map')}<span>Mini map: ${mapNorth() ? 'North up' : 'Turns'}</span></button><div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div><button id="sgfx" class="alt">${gameIcon('camera')}<span>Graphics</span></button><button id="sgit" class="alt">${gameIcon('cloud')}<span>Cloud save</span></button><button id="scredits" class="alt">${gameIcon('credits')}<span>Credits</span></button><button id="back">Back</button><div class="build">${location.pathname.replace(/\/$/, '').split('/').pop() || 'farstead'} · ${new Date(__BUILT_AT__).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>`);
@@ -1118,7 +1113,7 @@ async function start() {
   const editCharacter = (r: ReturnType<typeof characters>[number], count: number, reload: () => void) => {
     const box = document.createElement('div'); box.className = 'confirm';
     const menu = () => {
-      box.innerHTML = `<div><h2>${esc(nameOf(r))}</h2><button id="ename">Change name</button>${count > 1 ? '<button id="edel" class="danger">Delete character</button>' : ''}<button id="eno" class="alt">Cancel</button></div>`;
+      box.innerHTML = `<div><h2>${esc(nameOf(r))}</h2><button id="ename">Change name</button>${count > 1 && r.id !== TEST_ID ? '<button id="edel" class="danger">Delete character</button>' : ''}<button id="eno" class="alt">Cancel</button></div>`;
       box.querySelector('#eno')!.addEventListener('click', () => box.remove());
       box.querySelector('#ename')!.addEventListener('click', () => { box.remove(); askName(nameOf(r), r.cls, name => { if (r.active) { profile.name = name; saveProfile(profile); } else renameCharacter(r.id, name); title(true); }); });
       box.querySelector('#edel')?.addEventListener('click', () => {
@@ -1176,7 +1171,7 @@ async function start() {
   // Opening the game takes you straight into the world as the character last played (Steve 2026-12-17): back into
   // their run, or a new one from their town. The character select only for a first-time player, or when this session
   // went to it (Change character on the pause menu).
-  const played = activeId() !== null || profile.level > 1 || profile.xp > 0;
+  const played = (!newcomer && activeId() !== null) || profile.level > 1 || profile.xp > 0;
   if (enter) enterWorld(); else if (home || !played) title(); else if (saved) resumeRun(saved); else enterWorld();
   // The HUD's portrait: redrawn when what he wears or his style changes; tapping it opens the Character screen.
   let faceKey = '';
@@ -1228,7 +1223,7 @@ async function start() {
       <div class="runlevel"><div><b>${DIFFICULTY[state.difficulty].name}</b><small class="con ${con(questLevel(baseOf(state)), state.level)}">Mobs level ${baseOf(state)}–${baseOf(state) + MOB.band}</small></div></div><button id="resume">Resume</button>
       <button id="charbtn" class="alt${hasNews(profile) ? ' dot' : ''}">Character</button>
       <button id="savequit" class="alt">Change character</button>
-      <button id="quit" class="alt">Leave town</button>`);
+      <button id="quit" class="alt">Quit</button>`);
     $('mute').addEventListener('click', toggleMute);
     $('pstats').addEventListener('click', () => settingsScreen('pause'));
     $('charbtn').addEventListener('click', () => characterScreen('pause'));
@@ -1265,9 +1260,6 @@ async function start() {
   setInterval(saveStats, 5000);
   setInterval(() => { if (!paused) keepRun(); }, 10000);
 
-  /** What a run brought: XP and the greens found (and any that didn't fit in a full bag). */
-  const haul = () => `${state.found.length ? `<div class="loot">${state.found.map(green).join('')}</div>` : ''}
-    ${runLost ? `<small class="hint">Bag full: ${runLost} left behind</small>` : ''}`;
   // Fallen, as WoW: the run goes on. Release Spirit (a ghost at the zone's graveyard), run back to the corpse and
   // Resurrect by it (the box over the screen's middle, driven by the state each frame).
   const died = () => {
@@ -1276,15 +1268,13 @@ async function start() {
     setTimeout(keepRun, 0);
   };
 
-  // Quitting: the run's over (it goes on quest after quest until you quit; falling, you run back as a ghost); a summary, then home.
+  // Quit: the character's progress is kept (their level, gear and quests handed in), the zone they were in isn't;
+  // straight to the character select, no summary (there's no run to sum up).
   const runOver = () => {
     trackRunEnd(state, runTime, false);
     endRun();
-    paused = true; pauseBtn.classList.add('hidden'); document.body.classList.add('menu');
-    const by = breakdown(state.killsBy);
-    show(`<h1>Run over</h1><div class="statlist"><span>Quests completed</span><b>${state.quests}</b><span>Time</span><b>${formatTime(runTime)}</b><span>Enemies defeated</span><b>${state.kills}</b><span>XP gained</span><b>${state.xpRun}</b></div>
-      ${by ? `<div class="statlist sub">${by}</div>` : ''}${haul()}<button id="go">Home</button>`);
-    $('go').addEventListener('click', () => title());
+    document.body.classList.add('menu');
+    title();
   };
 
   let last = performance.now();
@@ -1406,7 +1396,7 @@ async function start() {
     // The music of the ground you're on (none on the home screen; quieter while paused or fallen).
     const home = document.body.classList.contains('menu');
     setMusic(home ? null : groundOf(state.place), paused || state.phase !== 'fight');
-    setAmbience(home ? homeScene?.amb ?? null : groundOf(state.place), home ? { fire: homeScene?.braziers ? 7 : Infinity, church: Infinity } : nearSounds(), home ? false : paused || state.phase !== 'fight', home); // (on the home screens, the homeland's, calm, with the braziers' soft crackle)
+    setAmbience(home ? null : groundOf(state.place), home ? { fire: Infinity, church: Infinity } : nearSounds(), home ? false : paused || state.phase !== 'fight', home); // (on the home screens, only a fire crackling softly)
     // HUD.
     const p = state.player, hp = Math.max(0, p.hp);
     hpFill.style.width = `${hp / p.maxHp * 100}%`; hpText.textContent = `${Math.ceil(hp)} / ${p.maxHp}`;

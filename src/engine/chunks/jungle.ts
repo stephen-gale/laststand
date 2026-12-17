@@ -78,7 +78,7 @@ export const JUNGLE_CHUNKS: ChunkDef[] = [
       '#####...........######',
       '.###............#####.',
     ] },
-  { id: 'junglehut', name: "The Hut Village", role: 'piece', mark: 'junglehut', // huts against a wall of jungle
+  { id: 'loggingcamp', name: "The Logging Camp", role: 'piece', mark: 'loggingcamp', // the goblins' logging camp against a wall of jungle
     map: [
       '......................',
       '..###.................',

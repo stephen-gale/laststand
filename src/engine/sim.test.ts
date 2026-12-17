@@ -276,6 +276,9 @@ describe('abilities', () => {
     const dr = run(d, secs(30), k => ({ strike: k === 0 }));
     expect(dr.events.some(e => e.type === 'overpowerReady')).toBe(true);
     expect(dr.s.player.overpowerT).toBe(1);
+    // Out of the fight (nothing left fighting you), it goes.
+    dr.s.enemies = [];
+    expect(run(dr.s, 2, () => ({})).s.player.overpowerT).toBe(0);
   });
 
   it('Execute: only on a target under 20% health, for a heavy blow', () => {
@@ -1384,7 +1387,7 @@ describe('zones', () => {
           expect(c.chunks!.placed.find(p => p.id === 'settle')!.j).toBe(3);
           expect(c.road!.size).toBeGreaterThan(200); for (const r of c.road!) expect(seen.has(r)).toBe(true);
           for (const l of c.chasm!) { expect(c.open.has(l)).toBe(false); expect(c.lava.has(l)).toBe(true); }
-          expect(new Set(z.marks!.map(m => m.kind))).toEqual(new Set(['roost', 'greattotem', 'wolfden', 'kodograve', 'crystals', 'loggingcamp', 'digsite', 'greatlift', 'derrick', 'racetrack']));
+          expect(new Set(z.marks!.map(m => m.kind))).toEqual(new Set(['roost', 'greattotem', 'wolfden', 'kodograve', 'crystals', 'digsite', 'greatlift', 'racetrack']));
           expect(z.camps.some(x => x.enemies.includes('harpy'))).toBe(true);
         }
         expect(z.camps.flatMap(x => x.enemies).every(e => MOBS[k].includes(e)), k).toBe(true);
@@ -1404,7 +1407,7 @@ describe('zones', () => {
       const z = zone(r.s.worldSeed);
       expect(z.kind).toBe(k); expect(r.events.some(e => e.type === 'flew' && e.to === k && e.name === z.name)).toBe(true);
       expect(r.s.player.pos).toEqual(z.flight.land);
-      expect(r.s.camps).toHaveLength(z.camps.length); expect(r.s.camps.filter(c => c.status !== 'dormant').length).toBeLessThan(25); // (only those near enough to wake)
+      expect(r.s.camps).toHaveLength(z.camps.length); expect(r.s.camps.filter(c => c.status !== 'dormant').length).toBeLessThan(40); // (only those near enough to wake)
       const landed = r.events; r = run(r.s, secs(0.5));
       expect([...landed, ...r.events].some(e => e.type === 'cave' && e.name === z.town!.name)).toBe(true); // (its settlement)
       // On to another zone, and the Hearthstone home.

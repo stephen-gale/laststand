@@ -41,6 +41,8 @@ interface EnemyView {
   fig: Figure; type: EnemyType; shadow: THREE.Mesh;
   zone: THREE.Group; zoneFill: THREE.Mesh;
   stars: THREE.Group; bar: THREE.Group; barFill: THREE.Mesh; lvl: THREE.Mesh; lvlKey: string; quest: THREE.Mesh; debuffs: Record<Debuff, THREE.Mesh>; order: Debuff[]; // debuffs: Rend's and Sunder Armour's icons over the bar, in the order they went on // quest: the sword by its level (one of the quest's mobs)
+  /** Animation time saved up while it's far off (its animation is stepped less often there). */
+  animDt: number;
   flashT: number; last: string; lastPos: THREE.Vector2; deadT: number; spawnT: number; lain: boolean; // lain: was lying on the crypt floor (so it gets up rather than climbing out)
   /** Its own idle and death (its type's, or the Universal Animation Library's: scripts/ual.mjs), and how many blows it
    *  has struck and taken (its attacks and hit reactions take turns), and the attack it's striking with now. */
@@ -492,6 +494,8 @@ export class View {
   private bang: THREE.Sprite;
   private trail: SwordTrail;
   private time = 0;
+  /** Frames drawn (far mobs' animations step on some of them). */
+  private frameN = 0;
 
   constructor(canvas: HTMLCanvasElement, popLayer: HTMLElement, seed: number) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: GFX.aa, powerPreference: 'high-performance' }); // (anti-aliasing: Settings → Graphics, from the next launch)
@@ -878,7 +882,7 @@ export class View {
     bar.position.y = stars.position.y + 0.25;
     bar.visible = false;
     fig.root.add(bar);
-    const v: EnemyView = { fig, type: e.type, shadow: this.blob(d.radius * 1.15), zone, zoneFill, stars, bar, barFill, flashT: 0, last: '', lastPos: new THREE.Vector2(e.pos.x, e.pos.z), deadT: 0, spawnT: 0, lain: false, lvl, lvlKey: '', quest, debuffs, order: [],
+    const v: EnemyView = { fig, type: e.type, shadow: this.blob(d.radius * 1.15), zone, zoneFill, stars, bar, barFill, flashT: 0, animDt: 0, last: '', lastPos: new THREE.Vector2(e.pos.x, e.pos.z), deadT: 0, spawnT: 0, lain: false, lvl, lvlKey: '', quest, debuffs, order: [],
       // (Half of each kind stand about in the library's idle and half in their own, and half fall its way: by id, so a
       // mob keeps its ways while in sight.)
       idle: CLIPS[e.type].idle === 'Idle' && e.id % 2 ? has(fig, 'UAL_Idle', 'Idle') : CLIPS[e.type].idle,
@@ -889,7 +893,7 @@ export class View {
 
   /** Draw a frame between two ticks. `dt` is animation time (0 during hit-stop). */
   render(prev: State, cur: State, alpha: number, dt: number, realDt: number) {
-    this.time += dt;
+    this.time += dt; this.frameN++;
     const p0 = prev.player, p1 = cur.player;
     // Through a cave mouth: no sliding across the gap, and the camera jumps with you.
     const jump = Math.hypot(p1.pos.x - p0.pos.x, p1.pos.z - p0.pos.z) > 8;
@@ -942,7 +946,11 @@ export class View {
       v.fig.root.rotation.y = lerpAngle(e0.facing, e.facing, alpha);
       v.shadow.position.set(x, 0.015, z);
       this.animateEnemy(v, e, x, z, dt);
-      v.fig.mixer.update(dt);
+      // (Far off, a mob's animation is stepped every second or fourth frame, with the time saved up, so the many more in
+      // sight since the view went further cost little: at that size nobody sees the difference.)
+      v.animDt += dt;
+      const far = Math.hypot(x - this.camera.position.x, z - this.camera.position.z), every = far > 75 ? 4 : far > 45 ? 2 : 1;
+      if ((this.frameN + e.id) % every === 0) { v.fig.mixer.update(v.animDt); v.animDt = 0; }
       v.flashT = Math.max(0, v.flashT - realDt);
       const shine = e.state === 'dead' && v.flashT <= 0 && (!!e.loot?.length || !!e.items?.length) && v.deadT >= 0.6; // (a body with loot in it glows, pulsing)
       flash(v.fig, v.flashT > 0 ? 0.55 : shine ? 0.32 + Math.sin(this.time * 3.5) * 0.14 : e.state === 'staggered' ? 0.25 + Math.sin(this.time * 18) * 0.15 : 0, shine ? this.lootColour(e) : e.state === 'staggered' && v.flashT <= 0 ? 0xffd040 : 0xffffff);

@@ -13,7 +13,7 @@ import type { ClassId, GearSlot, Item, Style } from '../engine/loot';
 import type { RaceId } from './races';
 
 /** A race's backdrop: the sky (CSS, behind the canvas: top and horizon), the fog and ground it fades into, the light,
- *  what drifts in the air, whether braziers burn either side, the ambience heard, and its scenery: [prop, x, z, height
+ *  what drifts in the air, whether braziers burn either side, its ambience (unused since 2026-12-17: the home screens only crackle with a fire), and its scenery: [prop, x, z, height
  *  (m), turn]. The camera looks from +z; the dais is at the origin, about 2.4 m wide on screen, so scenery stands off to
  *  the sides and behind, fading into the fog. */
 export interface RaceScene {

@@ -4,8 +4,9 @@
 #
 #   watchpost (the Barrens' Far Watch), hotsprings (Un'Goro's Golakka), burntinn (Dustwallow's Shady Rest),
 #   mountaingate (the Gates of Ironforge), slagpit (Searing Gorge's Cauldron), searuins (Azshara's Eldarath),
-#   shadowhold (Felwood's Jaedenar), lakekeep (Redridge's Lakeshire and Stonewatch), dam (Loch Modan's Stonewrought),
+#   shadowhold (Felwood's Jaedenar), lakekeep (Redridge's Lakeshire and Stonewatch),
 #   dragoncave (Grim Batol, Onyxia's lair), alterac (the Ruins of Alterac)
+#   (Loch Modan's dam went 2026-12-17, Steve: it didn't suit the grasslands; lm_orchard.py's orchard took its place)
 #
 #   python scripts/blender/lm_census2.py <out dir> [names...]
 import sys, os, math
@@ -252,34 +253,6 @@ def lake_keep():
     k.export(OUT)
 
 
-def dam():
-    """Loch Modan's Stonewrought Dam in our own design: a broad curved wall of dressed dwarven stone, a walkway along
-    its top with a rail, water brimming behind it, two sluice gates letting falls of water spill down its face into a
-    pool at its foot, a squat tower at one end."""
-    k = Kit('lm_dam', seed=809)
-    DW = Paint('#8a847a', top='#a8a296', dark=0.45, blotch=0.3, var='#7a746a', freq=0.6, refine=False)
-    LOCH = Paint('#3a7a9a', dark=1.0, blotch=0.15, glow=('#2a6a8a', 0.25))
-    FALL = Paint('#c0e8f0', dark=1.0, glow=('#a0d8e8', 0.5))
-    n = 9
-    for i in range(n):
-        t = (i - (n - 1) / 2) / n
-        x = t * 16; y = 2.0 + 2.2 * t * t * 4
-        k.box((1.95, 2.6, 6.0), (x, y, 0), rot=(0, 0, -t * 40), paint=DW, taper=0.92)
-        k.box((2.0, 2.8, 0.4), (x, y, 6.0), rot=(0, 0, -t * 40), paint=STONE_D)
-        k.box((2.0, 0.15, 0.7), (x, y - 1.3, 6.4), rot=(0, 0, -t * 40), paint=IRON)
-    k.box((14.0, 5.0, 0.1), (0, 6.2, 5.6), paint=LOCH)
-    for x in (-2.4, 2.4):
-        k.box((1.4, 0.5, 1.6), (x, 0.5, 3.6), paint=IRON)
-        k.box((1.1, 0.3, 3.6), (x, 0.4, 0.0), paint=FALL)
-    k.disc(3.6, (0, -1.6, 0.06), n=20, paint=LOCH)
-    for i in range(10):
-        a = math.pi + i / 9 * math.pi
-        k.rock(0.4, at(a, 3.7, 0) if False else (math.cos(a) * 3.7, -1.6 + math.sin(a) * 3.7, 0), scale=(1.2, 1, 0.6), paint=STONE_D)
-    k.cyl(1.6, 1.5, 8.0, (8.4, 4.0, 0), n=10, paint=DW)
-    crenels(k, 7.2, 9.6, 4.0, 8.0, STONE, step=0.8, size=(0.5, 0.5, 0.5))
-    k.export(OUT)
-
-
 def dragon_cave():
     """Grim Batol and Onyxia's lair in our own design: a great crag of dark rock with a wide cave mouth gaping black, the
     rock round it scorched and slagged, huge claw scores by the mouth, bones and a broken shield strewn before it, a
@@ -337,7 +310,7 @@ def alterac_ruins():
 
 
 PIECES = {'watchpost': watch_post, 'hotsprings': hot_springs, 'burntinn': burnt_inn, 'mountaingate': mountain_gate,
-          'slagpit': slag_pit, 'searuins': sea_ruins, 'shadowhold': shadow_hold, 'lakekeep': lake_keep, 'dam': dam,
+          'slagpit': slag_pit, 'searuins': sea_ruins, 'shadowhold': shadow_hold, 'lakekeep': lake_keep,
           'dragoncave': dragon_cave, 'alterac': alterac_ruins}
 which = ARGS[1:]
 for name, fn in PIECES.items():

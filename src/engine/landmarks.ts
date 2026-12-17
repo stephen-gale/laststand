@@ -9,39 +9,42 @@ import type { Vec } from './types';
 import type { CampDef, Cave, DungeonKind, Prop } from './world';
 
 export type MarkKind = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine' | 'lookout' | 'chapel' | 'plaguecamp' | 'witchhut' | 'moonwell' | 'furbolgden' | 'webnest'
-  | 'centaurcamp' | 'beastbones' | 'waterhole' | 'wolfden' | 'minehead' | 'shrooms' | 'spidernest' | 'mausoleum' | 'bonepit' | 'ritual' | 'sunken' | 'wasphive' | 'stilthut'
-  | 'gnomewreck' | 'longhouse' | 'yeticave' | 'ziggurat' | 'dinonest' | 'junglehut' | 'statue' | 'banditcamp' | 'trollaltar' | 'roost' | 'greattotem' | 'brambleden' | 'graveyard'
+  | 'centaurcamp' | 'beastbones' | 'waterhole' | 'wolfden' | 'minehead' | 'shrooms' | 'spidernest' | 'mausoleum' | 'bonepit' | 'ritual' | 'sunken' | 'warcamp' | 'stilthut'
+  | 'gnomewreck' | 'snowden' | 'yeticave' | 'ziggurat' | 'dinonest' | 'statue' | 'banditcamp' | 'trollaltar' | 'roost' | 'greattotem' | 'brambleden' | 'graveyard'
   | 'eggclutch' | 'dwarfgate' | 'jetty' | 'treasure' | 'barn' | 'wraithstones' | 'felcircle' | 'sentineltower' | 'caravan' | 'barrow' | 'crystals' | 'koboldcamp'
   | 'mangrove' | 'oozepit' | 'icespire' | 'gnomedrill' | 'idolhead' | 'tarpit' | 'oasis' | 'ruins' | 'raptornest'
   | 'hive' | 'twilightcamp' | 'highkeep' | 'stonecircle' | 'trollterrace' | 'kodograve' | 'farmstead' | 'fireplume' | 'pylon' | 'aerie' | 'trollcamp'
   | 'demonportal' | 'corruptwell' | 'infernalcrater' | 'jadesprings'
-  | 'windmill' | 'burntvillage' | 'gnollcamp' | 'lakekeep' | 'dam' | 'abbey' | 'magetower' | 'greatruin' | 'ogrecamp' | 'colossi' | 'dreamgate'
+  | 'windmill' | 'burntvillage' | 'gnollcamp' | 'lakekeep' | 'orchard' | 'abbey' | 'magetower' | 'greatruin' | 'ogrecamp' | 'colossi' | 'dreamgate'
   | 'scourgespire' | 'cauldron' | 'towngate' | 'herotomb' | 'necropolis' | 'arena' | 'huntcamp' | 'darkkeep' | 'darkspire' | 'starfallruins' | 'glaive'
   | 'moontree' | 'scarabgate' | 'hourglass' | 'watchpost' | 'hotsprings' | 'burntinn' | 'dragoncave' | 'mountaingate' | 'snowruins' | 'frozenlake'
   | 'slagpit' | 'blackcrag' | 'ashpillar' | 'searuins' | 'lighthouse' | 'sharkarch' | 'shadowhold' | 'violetdome' | 'loggingcamp' | 'digsite'
-  | 'greatlift' | 'derrick' | 'racetrack' // (the WoW zone census's, 2026-12-16)
+  | 'greatlift' | 'racetrack' // (the WoW zone census's, 2026-12-16)
   | 'icetrolls' | 'crusade' | 'piratelanding' // (the census's, built with their people, 2026-12-16)
-  | 'mill' | 'tower' | 'farm' | 'stones'; // (The Highbough Wilds')
+  | 'mill' | 'tower' | 'stones'; // (The Highbough Wilds')
 export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: number }
 
 /** Each zone's landmarks, in the order they're placed (each once). Every wild zone has at least three (Steve's rule, for
  *  new zones too: landmarks.test.ts). */
 export const ZONE_MARKS: Partial<Record<DungeonKind, MarkKind[]>> = {
-  forest: ['tower', 'farm', 'stones', 'greatruin', 'ogrecamp', 'colossi', 'dreamgate'], // (its lumber mill went to the starting zone with the Redmask outlaws, 2026-12-15; the widows' nest from the cave, 2026-12-16, its mine and kobold camp on to the starting zone)
+  forest: ['tower', 'stones', 'greatruin', 'ogrecamp', 'colossi', 'dreamgate'], // (its lumber mill went to the starting zone with the Redmask outlaws, 2026-12-15; the widows' nest from the cave, 2026-12-16, its mine and kobold camp on to the starting zone)
   peaks: ['dragon', 'forge', 'emberaltar', 'dwarfgate', 'eggclutch', 'slagpit', 'blackcrag', 'ashpillar'], cove: ['wreck', 'nagashrine', 'lookout', 'jetty', 'treasure', 'searuins', 'lighthouse', 'sharkarch', 'piratelanding'], haunted: ['chapel', 'witchhut', 'graveyard', 'wraithstones', 'barn', 'darkkeep', 'darkspire', 'spidernest'], plague: ['plaguecamp', 'bonepit', 'ritual', 'scourgespire', 'cauldron', 'towngate', 'herotomb', 'necropolis', 'crusade'], // (the graveyard's, with its dead, since the crypt was folded in: Steve, 2026-12-14)
   hinterlands: ['aerie', 'highkeep', 'stonecircle', 'trollterrace', 'trollcamp', 'violetdome'], // (the Hinterlands': the plains' highland three moved here, 2026-12-16)
   moonwood: ['moonwell', 'furbolgden', 'webnest', 'sentineltower', 'starfallruins', 'glaive', 'moontree'], felwood: ['felcircle', 'demonportal', 'corruptwell', 'infernalcrater', 'jadesprings', 'shadowhold'], // (the fel circle moved to the Jadeblight Weald with its satyrs, 2026-12-16)
-  plains: ['farmstead', 'mill', 'minehead', 'koboldcamp', 'windmill', 'burntvillage', 'gnollcamp', 'lakekeep', 'dam', 'abbey', 'magetower'], barrens: ['oasis', 'centaurcamp', 'beastbones', 'waterhole', 'caravan', 'barrow', 'brambleden', 'raptornest', 'watchpost'], cave: ['minehead', 'shrooms', 'spidernest', 'crystals', 'koboldcamp'],
-  crypt: ['mausoleum', 'bonepit', 'ritual'], swamp: ['sunken', 'wasphive', 'stilthut', 'mangrove', 'oozepit', 'burntinn', 'dragoncave'], snow: ['gnomewreck', 'longhouse', 'yeticave', 'gnomedrill', 'icespire', 'mountaingate', 'snowruins', 'frozenlake', 'icetrolls'],
-  jungle: ['ziggurat', 'junglehut', 'idolhead', 'arena', 'huntcamp'], crater: ['fireplume', 'tarpit', 'dinonest', 'pylon', 'hotsprings', 'shrooms'], // (the tar pits and the great nest went with the dinosaurs to the crater, 2026-12-16)
-  desert: ['statue', 'banditcamp', 'trollaltar', 'ruins', 'hive', 'twilightcamp', 'scarabgate', 'hourglass'], canyons: ['roost', 'greattotem', 'wolfden', 'kodograve', 'crystals', 'loggingcamp', 'digsite', 'greatlift', 'derrick', 'racetrack'],
+  plains: ['farmstead', 'mill', 'minehead', 'koboldcamp', 'windmill', 'burntvillage', 'gnollcamp', 'lakekeep', 'orchard', 'abbey', 'magetower'], barrens: ['oasis', 'centaurcamp', 'beastbones', 'waterhole', 'caravan', 'barrow', 'brambleden', 'raptornest', 'watchpost'], cave: ['minehead', 'shrooms', 'spidernest', 'crystals', 'koboldcamp'],
+  crypt: ['mausoleum', 'bonepit', 'ritual'], swamp: ['sunken', 'warcamp', 'stilthut', 'mangrove', 'oozepit', 'burntinn', 'dragoncave'], snow: ['gnomewreck', 'snowden', 'yeticave', 'gnomedrill', 'icespire', 'mountaingate', 'snowruins', 'frozenlake', 'icetrolls'],
+  jungle: ['ziggurat', 'loggingcamp', 'idolhead', 'arena', 'huntcamp'], crater: ['fireplume', 'tarpit', 'dinonest', 'pylon', 'hotsprings', 'shrooms'], // (the tar pits and the great nest went with the dinosaurs to the crater, 2026-12-16)
+  desert: ['statue', 'banditcamp', 'trollaltar', 'ruins', 'hive', 'twilightcamp', 'scarabgate', 'hourglass'], canyons: ['roost', 'greattotem', 'wolfden', 'kodograve', 'crystals', 'digsite', 'greatlift', 'racetrack'],
+  // (The landmark fit review, 2026-12-17 (Steve: "a review of other landmarks that need repositioning or swapping"): the
+  // Highbough's farmstead went with its orcs, the canyons' logging camp to the jungle with the goblin crews in the Jungle Huts'
+  // place, the canyons' oil derrick went, the Fen's wasp hive and Dun Khaldar's longhouse gave way to an orc war camp and a furbolg den.)
   // (The WoW zone census, 2026-12-16: every named place outside a dungeon in Classic's outdoor zones, each zone's best-known
   // sights given a set piece of our own design: scripts/blender/lm_census*.py. Steve: "all 22, polish too", then "ensure all
   // WoW landmarks outside of dungeons are considered".)
 };
 /** Each landmark's name, as it comes up when you find it (discovery XP, DISCOVER in tuning.ts). */
 export const MARK_NAMES: Record<MarkKind, string> = {
-  mill: 'The Lumber Mill', tower: 'The Old Tower', farm: 'The Farmstead', stones: 'The Standing Stones',
+  mill: 'The Lumber Mill', tower: 'The Old Tower', stones: 'The Standing Stones',
   dragon: "The Dragon's Bones", forge: 'The Embervein Forge', emberaltar: 'The Ember Altar', dwarfgate: 'The Dwarven Gate', eggclutch: 'The Egg Clutch',
   wreck: 'The Shipwreck', nagashrine: 'The Naga Shrine', lookout: "The Smugglers' Lookout", jetty: 'The Old Jetty', treasure: 'The Buried Hoard',
   chapel: 'The Ruined Chapel', plaguecamp: 'The Plague Camp', witchhut: "The Witch's Hut", graveyard: 'The Graveyard', bonepit: 'The Bone Pit', ritual: 'The Ritual Circle', wraithstones: 'The Wraith Stones', barn: 'The Abandoned Barn',
@@ -50,12 +53,12 @@ export const MARK_NAMES: Record<MarkKind, string> = {
   farmstead: 'The Farmstead', centaurcamp: 'The Centaur Camp', beastbones: 'The Great Bones', waterhole: 'The Waterhole', barrow: 'The Barrow', caravan: 'The Wrecked Caravan', highkeep: 'The Highland Keep', stonecircle: 'The Stone Circle', trollterrace: 'The Troll Terraces', aerie: 'The Aerie', trollcamp: 'The Troll Village',
   minehead: 'The Mine Head', shrooms: 'The Glowcap Grotto', spidernest: "The Widows' Nest", crystals: 'The Crystal Field', koboldcamp: 'The Kobold Camp',
   mausoleum: 'The Mausoleum',
-  sunken: 'The Sunken Temple', wasphive: 'The Wasp Hive', stilthut: 'The Stilt Huts', mangrove: 'The Great Mangrove', oozepit: 'The Ooze Pit',
-  gnomewreck: 'The Gnomish Wreck', longhouse: 'The Longhouse', yeticave: 'The Yeti Cave', gnomedrill: 'The Gnomish Drill', icespire: 'The Ice Spire',
+  sunken: 'The Sunken Temple', warcamp: 'The Orc War Camp', stilthut: 'The Stilt Huts', mangrove: 'The Great Mangrove', oozepit: 'The Ooze Pit',
+  gnomewreck: 'The Gnomish Wreck', snowden: 'The Frostfur Den', yeticave: 'The Yeti Cave', gnomedrill: 'The Gnomish Drill', icespire: 'The Ice Spire',
   fireplume: 'The Fire Plume', pylon: 'The Crystal Pylon',
-  ziggurat: 'The Troll Ziggurat', dinonest: 'The Great Nest', junglehut: 'The Jungle Huts', idolhead: 'The Idol Head', tarpit: 'The Tar Pits',
+  ziggurat: 'The Troll Ziggurat', dinonest: 'The Great Nest', idolhead: 'The Idol Head', tarpit: 'The Tar Pits',
   statue: 'The Fallen Statue', banditcamp: 'The Bandit Camp', trollaltar: 'The Troll Altar', ruins: 'The Sand-Swept Ruins', oasis: 'The Oasis', hive: 'The Hive', twilightcamp: 'The Twilight Camp',
-  windmill: 'The Old Windmill', burntvillage: 'The Burnt Village', gnollcamp: 'The Gnoll Camp', lakekeep: 'The Lakeside Keep', dam: 'The Old Dam', abbey: 'The Abbey', magetower: "The Mage's Tower",
+  windmill: 'The Old Windmill', burntvillage: 'The Burnt Village', gnollcamp: 'The Gnoll Camp', lakekeep: 'The Lakeside Keep', orchard: 'The Old Orchard', abbey: 'The Abbey', magetower: "The Mage's Tower",
   greatruin: 'The Fallen Citadel', ogrecamp: 'The Ogre Camp', colossi: 'The Twin Colossi', dreamgate: 'The Dream Gate',
   scourgespire: 'The Scourge Ziggurat', cauldron: 'The Plague Cauldron', towngate: 'The Fallen Gate', herotomb: "The Hero's Tomb", necropolis: 'The Necropolis',
   arena: 'The Blood Arena', huntcamp: "The Hunters' Camp", darkkeep: 'The Dark Keep', darkspire: 'The Dark Spire',
@@ -63,7 +66,7 @@ export const MARK_NAMES: Record<MarkKind, string> = {
   watchpost: 'The Watch Post', hotsprings: 'The Hot Springs', burntinn: 'The Burnt Inn', dragoncave: "The Dragon's Cave",
   mountaingate: 'The Mountain Gate', snowruins: 'The Snowbound Ruins', frozenlake: 'The Frozen Lake', icetrolls: 'Icetusk Hollow', crusade: 'The Crimson Bastion', piratelanding: 'Redwake Landing', slagpit: 'The Slag Pit', blackcrag: 'The Black Crag', ashpillar: 'The Ash Pillar',
   searuins: 'The Drowned Ruins', lighthouse: 'The Lighthouse', sharkarch: "The Shark's Maw", shadowhold: 'The Shadow Hold', violetdome: 'The Violet Dome',
-  loggingcamp: 'The Logging Camp', digsite: 'The Dig Site', greatlift: 'The Great Lift', derrick: 'The Oil Derrick', racetrack: 'The Salt Flats Track',
+  loggingcamp: 'The Logging Camp', digsite: 'The Dig Site', greatlift: 'The Great Lift', racetrack: 'The Salt Flats Track',
   roost: 'The Harpy Roost', greattotem: 'The Great Totem', brambleden: 'The Bramble Den', wolfden: 'The Wolf Den', raptornest: 'The Raptor Nest', kodograve: 'The Kodo Graveyard',
 };
 /** Each landmark's ground (m: kept clear of the zone's own scenery), how far behind its camp it stands, and the mobs
@@ -73,12 +76,11 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   // serving him), the ruined farmstead's squatters (goblins, then an orc warband), and the stones where wolves den.
   mill: { r: 13, back: 7, mobs: ['woodbandit', 'banditmage', 'footpad', 'shadowmage'] },
   tower: { r: 11, back: 6.5, mobs: ['ogre', 'ogremage'] },
-  farm: { r: 12, back: 6, mobs: ['orc', 'orccaster'] },
   stones: { r: 11, back: 0, mobs: ['wolf'] },
   dragon: { r: 13, back: 10, mobs: ['drake', 'drakonid', 'drakonidcaster', 'whelp', 'blackwhelp', 'blackdrake', 'blackdrakonid', 'blackflamecaller'] },
   forge: { r: 8, back: 6.5, mobs: ['ironguard', 'firebinder'] },
-  wreck: { r: 12, back: 9, mobs: ['drowned', 'gunner', 'corsair'] },
-  chapel: { r: 11, back: 8.5, mobs: ['ghost', 'wraith', 'witch'] },
+  wreck: { r: 12, back: 9, mobs: ['buccaneer', 'magus', 'crab'] }, // (the Redwake's since the old pirates went, 2026-12-17)
+  chapel: { r: 11, back: 8.5, mobs: ['gravewarden', 'plaguebrewer', 'deathstalker'] }, // (the Deathless keep it since the ghosts went, 2026-12-17)
   plaguecamp: { r: 9, back: 5, mobs: ['necromancer', 'zombie', 'ghoul'] }, // (the Plaguelands': the Cult of the Damned's, its dead about it)
   moonwell: { r: 9, back: 6.5, mobs: ['nightelfdruid', 'nightelf'] },
   centaurcamp: { r: 10, back: 4, mobs: ['centaur', 'centaurcaster', 'centaurbrute'] },
@@ -90,8 +92,8 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   ziggurat: { r: 12, back: 9, mobs: ['troll', 'trollaxe', 'trollhexer'] },
   emberaltar: { r: 8, back: 6, mobs: ['golem', 'golemling'] },
   nagashrine: { r: 8, back: 6, mobs: ['naga', 'nagacaster', 'tentacle'], wet: true },
-  lookout: { r: 7, back: 5.5, mobs: ['corsair', 'gunner', 'jawbrute'] },
-  witchhut: { r: 7, back: 5.5, mobs: ['witch'] },
+  lookout: { r: 7, back: 5.5, mobs: ['buccaneer', 'magus'] },
+  witchhut: { r: 7, back: 5.5, mobs: ['banshee', 'plaguebrewer'] }, // (the banshees haunt it since the witches went, 2026-12-17)
   furbolgden: { r: 8, back: 6.5, mobs: ['furbolg', 'furbolgshaman', 'deadfurbolg'] },
   webnest: { r: 7, back: 5.5, mobs: ['spiderlurker'] },
   beastbones: { r: 9, back: 6.5, mobs: ['kodo', 'thunderlizard', 'strider'] },
@@ -101,15 +103,14 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   spidernest: { r: 7, back: 5.5, mobs: ['spider'] },
   bonepit: { r: 7, back: 5.5, mobs: ['ghoul'] },
   ritual: { r: 8, back: 6, mobs: ['skelmage', 'minion', 'brute'] },
-  wasphive: { r: 7, back: 5.5, mobs: ['wasp'], wet: true },
+  warcamp: { r: 10, back: 7, mobs: ['orc', 'orccaster', 'whelp', 'drake'] }, // (the Wetlands' Dragonmaw: the orcs and the red whelps they keep, 2026-12-17)
   stilthut: { r: 7, back: 5.5, mobs: ['murloc', 'tideseer', 'frog', 'snake'], wet: true },
-  longhouse: { r: 9, back: 7, mobs: ['raider'] },
+  snowden: { r: 9, back: 7, mobs: ['furbolg', 'furbolgshaman'] }, // (Winterspring's Winterfall furbolgs, 2026-12-17)
   yeticave: { r: 8, back: 6.5, mobs: ['yeti'] },
   dinonest: { r: 7, back: 5.5, mobs: ['velociraptor', 'trex', 'pterrordax'] },
   fireplume: { r: 12.5, back: 11, mobs: ['golem', 'golemling'] }, // (the crater's volcano: its fire elementals' ground)
   pylon: { r: 7.5, back: 6, mobs: ['pterrordax', 'velociraptor', 'trex'] },
-  junglehut: { r: 7, back: 5.5, mobs: ['tribal'] },
-  statue: { r: 10, back: 7.5, mobs: ['prickling', 'thornhulk'] },
+  statue: { r: 10, back: 7.5, mobs: ['ogre', 'ogremage'] }, // (Tanaris's Dunemaul ogres camp by it, 2026-12-17)
   banditcamp: { r: 9, back: 4, mobs: ['bandit'] },
   trollaltar: { r: 8, back: 6, mobs: ['sandtroll', 'sandtrollhexer'] },
   roost: { r: 8, back: 6, mobs: ['harpy', 'harpycaster'] },
@@ -118,9 +119,9 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   eggclutch: { r: 7, back: 5.5, mobs: ['whelp', 'drake', 'blackwhelp', 'blackdrake'] },
   dwarfgate: { r: 9, back: 7, mobs: ['ironguard', 'firebinder'] },
   jetty: { r: 8, back: 6, mobs: ['crab', 'corsair', 'gunner'], wet: true },
-  treasure: { r: 7, back: 5.5, mobs: ['drowned', 'corsair'] },
+  treasure: { r: 7, back: 5.5, mobs: ['buccaneer', 'crab'] },
   barn: { r: 9, back: 7, mobs: ['worgen', 'worg'] }, // (Duskwood's: the worgen's)
-  wraithstones: { r: 7.5, back: 6, mobs: ['wraith', 'ghost'] },
+  wraithstones: { r: 7.5, back: 6, mobs: ['banshee', 'bat', 'nightwing'] },
   felcircle: { r: 8, back: 6, mobs: ['dreadlord', 'infernal', 'voidwalker', 'felguard', 'succubus', 'satyr', 'satyrcaster', 'satyrrogue', 'felhound', 'pactwarlock', 'pactenforcer', 'imp'] },
   sentineltower: { r: 7, back: 5.5, mobs: ['nightelf', 'nightelfdruid'] },
   caravan: { r: 8, back: 6, mobs: ['centaur', 'centaurcaster', 'centaurbrute'] },
@@ -129,7 +130,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   koboldcamp: { r: 7, back: 5.5, mobs: ['kobold'] },
   mangrove: { r: 7, back: 5.5, mobs: ['crocolisk', 'serpent', 'snake', 'frog'], wet: true },
   oozepit: { r: 7, back: 5.5, mobs: ['crocolisk', 'ooze', 'tarooze', 'jadeooze'], wet: true },
-  icespire: { r: 7, back: 5.5, mobs: ['snowling'] },
+  icespire: { r: 7, back: 5.5, mobs: ['frostsaber', 'chimaera'] }, // (Winterspring's Frostsaber Rock, 2026-12-17)
   gnomedrill: { r: 7, back: 5.5, mobs: ['gnome', 'radguard', 'sparkwright'] },
   idolhead: { r: 7, back: 5.5, mobs: ['troll', 'trollaxe', 'trollhexer'] },
   tarpit: { r: 7, back: 5.5, mobs: ['tarbeast', 'tarooze', 'fencreeper'] },
@@ -154,7 +155,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   burntvillage: { r: 12, back: 8, mobs: ['woodbandit', 'banditmage', 'footpad', 'shadowmage'] }, // (Moonbrook)
   gnollcamp: { r: 9, back: 5, mobs: ['gnoll', 'gnollmystic', 'gnollbrute'] }, // (the Riverpaw's, Redridge's)
   lakekeep: { r: 10, back: 7, mobs: ['gnoll', 'gnollbrute', 'gnollmystic'] }, // (Lakeshire and Stonewatch, Redridge folded in)
-  dam: { r: 11, back: 8, mobs: ['kobold', 'rockcaller'] }, // (Loch Modan's dam, Loch Modan folded in)
+  orchard: { r: 11, back: 7, mobs: ['boar'] }, // (Elwynn's vineyards, Westfall's orchards: the boars among the windfalls; in the Old Dam's place, Steve 2026-12-17)
   abbey: { r: 11, back: 8, mobs: ['wolf', 'boar'] }, // (Northshire)
   magetower: { r: 8, back: 6, mobs: ['banditmage', 'woodbandit', 'footpad', 'shadowmage'] }, // (Azora, Ilgalar's tower)
   greatruin: { r: 13, back: 9, mobs: ['ogre', 'ogremage'] }, // (Dire Maul's broken gate)
@@ -178,7 +179,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   watchpost: { r: 8, back: 6, mobs: ['centaur', 'centaurcaster', 'centaurbrute'] }, // (the Far Watch)
   hotsprings: { r: 8, back: 6, mobs: ['gorilla', 'silverback', 'pterrordax', 'sailback'] }, // (Golakka)
   burntinn: { r: 10, back: 7, mobs: ['crocolisk', 'snake', 'serpent'] }, // (Shady Rest)
-  dragoncave: { r: 9, back: 7, mobs: ['crocolisk', 'serpent'] }, // (Onyxia's lair, Grim Batol: the Wetlands folded in)
+  dragoncave: { r: 9, back: 7, mobs: ['whelp', 'drake'] }, // (Onyxia's lair, Grim Batol: the Wetlands folded in)
   mountaingate: { r: 12, back: 9, mobs: ['gnome', 'radguard', 'sparkwright'] }, // (the Gates of Ironforge)
   snowruins: { r: 10, back: 7, mobs: ['bear', 'yeti'] }, // (the Ruins of Alterac)
   frozenlake: { r: 10, back: 7, mobs: ['yeti', 'bear'] }, // (Lake Kel'Theril)
@@ -192,11 +193,10 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   lighthouse: { r: 9, back: 7, mobs: ['naga', 'nagacaster', 'crab'] }, // (Westfall's lighthouse, Sentry Point)
   sharkarch: { r: 9, back: 7, mobs: ['makrura', 'crab'] }, // (Booty Bay's jaws)
   shadowhold: { r: 10, back: 8, mobs: ['pactwarlock', 'pactenforcer', 'voidwalker'] }, // (Jaedenar)
-  violetdome: { r: 11, back: 8, mobs: ['owlbeast', 'silvermane'] }, // (Dalaran under its dome)
-  loggingcamp: { r: 11, back: 7, mobs: ['goblin', 'goblincaster', 'shredder', 'hobgoblin'] }, // (Windshear Crag's)
+  violetdome: { r: 11, back: 8, mobs: ['shadowmage', 'footpad'] }, // (Dalaran under its dome)
+  loggingcamp: { r: 11, back: 7, mobs: ['goblin', 'goblincaster', 'shredder', 'hobgoblin'] }, // (Windshear Crag's; the jungle's since the goblin crews moved there, as Stranglethorn's Venture Co., 2026-12-17)
   digsite: { r: 10, back: 7, mobs: ['trogg', 'troggcaster'] }, // (Uldaman's and Bael Modan's digs)
   greatlift: { r: 10, back: 7, mobs: ['windserpent', 'basilisk'] }, // (the Great Lift)
-  derrick: { r: 9, back: 6, mobs: ['goblin', 'goblincaster', 'shredder'] }, // (the Sludge Fen)
   racetrack: { r: 10, back: 7, mobs: ['basilisk', 'kodo'] }, // (the Shimmering Flats)
 };
 
@@ -362,7 +362,7 @@ export function markProps(m: Mark, r: () => number): Prop[] {
     out.push({ kind, x: m.x, z: m.z, rot: f + turn, scale: 1, r: 0 });
     for (const [lx, lz, rad] of blocks) local(f + turn, lx, lz, rad);
   };
-  if (m.kind === 'mill' || m.kind === 'tower' || m.kind === 'farm' || m.kind === 'stones') return forestMark(m, r);
+  if (m.kind === 'mill' || m.kind === 'tower' || m.kind === 'stones') return forestMark(m, r);
   switch (m.kind) {
     case 'dragon': {
       // (Broadside on to the camp, its skull to one side; you can walk among the ribs but not through the skull or spine.)
@@ -507,14 +507,16 @@ export function markProps(m: Mark, r: () => number): Prop[] {
     case 'ritual':
       model('lm_ritual_circle', [[0, 0, 0.9], ...[0, 1, 2, 3, 4, 5].map(i => [Math.cos(i / 6 * Math.PI * 2 + 0.3) * 4.2, -Math.sin(i / 6 * Math.PI * 2 + 0.3) * 4.2, 0.6] as [number, number, number])]);
       break;
-    case 'wasphive': model('lm_wasp_hive', [[0, 0, 0.6], [-1.6, 1.2, 0.8]]); ring(4, 4.5, m.r - 0.5, [['sw_reed_3', 2.6], ['sw_flower_3', 3], ['sw_bush_3', 1.6]], 0, 1.0); break;
+    case 'warcamp': {
+      // (Three hide tents, the banner, the chained eggs and the fire ring inside a crescent of stakes open to the front.)
+      const stakes = [0, 1, 2, 3, 5, 6, 7, 8, 9, 11, 12, 13, 14].map(i => { const a = (200 + i * 10) * Math.PI / 180; return [Math.cos(a) * 7.2, -(Math.sin(a) * 7.2 + 0.4), 0.35] as [number, number, number]; });
+      model('lm_orc_warcamp', [[-3.6, -1.6, 1.6], [3.8, -1.2, 1.4], [0.6, -4.4, 1.1], [-1.4, -2.2, 0.25], [2.2, 1.4, 1.1], [3.6, 0.5, 0.4], [-4.2, 1.6, 0.6], [4.6, 1.8, 0.6], ...stakes]);
+      ring(3, 8.2, m.r - 0.5, [['sw_reed_3', 2.6], ['sw_bush_3', 1.6], ['mk_crate', MK]], 0.4, 1.0); break;
+    }
     case 'stilthut': model('lm_stilt_hut', [[0, 0, 2.0]]); ring(4, 5, m.r - 0.5, [['sw_reed_2', 2.6], ['sw_reed_3', 2.6], ['lm_seaweed', 1]], 0, 1.0); break;
-    case 'longhouse': model('lm_longhouse', [[-2.5, 0, 2.3], [0, 0, 2.3], [2.5, 0, 2.3]]); ring(4, 7, m.r - 0.5, [['mk_barrel', MK], ['mk_crate', MK], ['rb_logs', 1.2], ['mk_weaponstand', MK]], 0.4, 1.0); break;
+    case 'snowden': model('lm_snow_den', [[0, -0.8, 2.6], [2.8, 1.9, 0.3], [-3.8, 0.2, 1.2]]); ring(4, 6, m.r - 0.5, [['rb_logs', 1.2], ['hw_bone_a', HW], ['rb_stone_l', 0.9]], 0.4, 1.0); break;
     case 'yeticave': model('lm_yeti_cave', [[0, -1.6, 2.8], [-3, -1, 1.8], [3, -1.2, 1.9], [-1.5, -3.4, 2.0], [1.8, -3.6, 1.9]]); ring(3, 6, m.r - 0.5, [['hw_bone_a', HW], ['hw_ribcage', HW * 1.2]], 0, 1.0); break;
     case 'dinonest': model('lm_dino_nest', []); ring(4, 5, m.r - 0.5, [['lm_fern_low', 1.2], ['lm_tree_fern', 1.0], ['hw_bone_a', HW]], 0.3, 1.0); break;
-    case 'junglehut':
-      model('lm_jungle_hut', [[0, 0, 2.8]]);
-      ring(4, 4.5, m.r - 0.5, [['mk_pot', MK], ['hw_post_skull', HW * 1.2], ['sw_bush_3', 1.6], ['mk_crate', MK]], 0.3, 1.0); break;
     case 'statue': model('lm_buried_statue', [[0, 0, 2.6], [5, -1.2, 0.8], [-4.6, 1.8, 0.4]]); ring(4, 7, m.r - 0.5, [['ds_cactus_2', 2.6], ['ds_grass_3', 2.4], ['hw_skull', HW]], 0.3, 1.0); break;
     case 'banditcamp':
       // (Three awnings round a fire, their loot between.)
@@ -628,9 +630,16 @@ export function markProps(m: Mark, r: () => number): Prop[] {
     case 'lakekeep':
       model('lm_lake_keep', [[0, -4.2, 2.5], [-1.0, -1.9, 0.5], [1.0, -1.9, 0.5]]);
       ring(3, 7.5, m.r - 0.5, [['f_bush_2_a', 1.2], ['sw_reed_3', 2.4], ['mk_barrel', MK]], 0.4, 1.2); break;
-    case 'dam':
-      model('lm_dam', [...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => { const t = (i - 4) / 9; return [t * 16, -(2 + 8.8 * t * t), 1.3] as [number, number, number]; }), [8.4, -4, 1.7]]);
-      ring(3, 6, m.r - 0.5, [['rb_stone_l', 0.9], ['f_bush_2_a', 1.2]], 0.4, 1.4); break;
+    case 'orchard': {
+      // (The press shed at the back, its yard of crates and the handcart in front; apple trees in rows either side and
+      // behind, none in front where the boars root.)
+      model('lm_orchard', [[-0.6, -2.6, 1.3], [0, -3.4, 1.6], [1.9, -2.8, 0.7], [-3.6, -0.2, 0.7], [2.2, 1.8, 0.8]]);
+      for (const [lx, lz] of [[-6.5, 2.5], [-6.8, -1.5], [-7.0, -5.5], [-3.2, -6.8], [6.5, 2.2], [6.9, -1.8], [6.6, -5.8], [3.4, -7.4], [-10, 0.5], [-9.8, -4], [10, 0], [9.8, -4.2]] as const) {
+        const a = Math.atan2(lx, lz), d = Math.hypot(lx, lz);
+        put(r() < 0.5 ? 'lm_apple_tree' : 'lm_apple_tree_b', a + (r() - 0.5) * 0.05, d + (r() - 0.5) * 0.6, 0.92 + r() * 0.16, 0.45, r() * 6.28);
+      }
+      ring(3, 7, m.r - 0.5, [['lm_haybale', 1], ['f_bush_2_a', 1.2], ['sack', 1]], 0.4, 1.3); break;
+    }
     case 'abbey':
       model('lm_abbey', [[0, -0.5, 2.6], [0, -3, 2.6], [0, -5.5, 2.6], [3.8, 0.6, 1.7], [-4.2, 2.6, 1.0], ...[-1, 1].flatMap(s => [2, 3.5, 5].map(x => [s * x, 4.8, 0.5] as [number, number, number]))]);
       ring(4, 8, m.r - 0.5, [['f_bush_2_a', 1.2], ['hw_gravestone', HW * 1.2], ['mk_barrel', MK]], 0.4, 1.2); break;
@@ -759,9 +768,6 @@ export function markProps(m: Mark, r: () => number): Prop[] {
     case 'greatlift':
       model('lm_great_lift', [...[0, 1, 2, 3, 4, 5, 6].map(i => [-7.2 + i * 2.4, -3.6, 2.2] as [number, number, number]), [0, -1.2, 2.0]]);
       ring(3, 7, m.r - 0.5, [['sv_rock_e', 2.4], ['mk_crate', MK]], 0.4, 1.4); break;
-    case 'derrick':
-      model('lm_oil_derrick', [[0, 0, 1.8], [-3.6, -0.6, 0.8], [4.2, -1.8, 1.3], [4.6, 1.4, 1.3], [2.4, 2.8, 0.9]]);
-      ring(3, 6.5, m.r - 0.5, [['mk_barrel', MK], ['sv_rock_e', 2.4], ['mk_crate', MK]], 0.4, 1.0); break;
     case 'racetrack':
       model('lm_racetrack', [[-1.6, -7, 1.4], [1.6, -7, 1.4], [-4, 0.5, 0.8], [-4, -0.8, 0.8]]);
       ring(3, 9.3, m.r - 0.2, [['sv_rock_e', 2.0], ['mk_barrel', MK]], 0.4, 1.2); break;
@@ -792,12 +798,6 @@ function forestMark(m: Mark, r: () => number): Prop[] {
     }
     for (let k = 0; k < 4; k++) put('rubble_half', r() * 6.28, 3.5 + r() * 2, 0.5, 0, r() * 6.28);
     put('bones_sword', 0.6, 4, 0.6, 0, r() * 6.28);
-  } else if (m.kind === 'farm') {
-    // The ruined farmstead: its house fallen in, the well, broken fencing and the yard's clutter.
-    put('ruin_house', 0, 0, S, 2.2, f);
-    put(`t_well_${colour}`, 1.3, 6, S, 1.2, r() * 6.28);
-    for (let k = 0; k < 6; k++) { if (r() < 0.3) continue; const a = -2.2 + k * 0.42; put('t_fence', a, 9.5, S, 0, f + a + Math.PI / 2); }
-    put('t_wheelbarrow', -1.3, 5, S, 0, r() * 6.28); put('t_sack', -0.8, 3.6, S, 0, r() * 6.28); put('t_barrel', 0.9, 3.8, S, 0, r() * 6.28);
   } else {
     // The standing stones: a ring of tall, narrow rocks (the Forest Nature Pack's tallest), open toward the front.
     for (let k = 0; k < 9; k++) {
