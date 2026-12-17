@@ -208,7 +208,10 @@ function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | und
     tessellateScene(g); // (rounded out like the hero holding it: tessellate.ts)
     figureHeights(g); // (the painted grain: paint.ts)
     const holder = new THREE.Group(); holder.name = name;
-    if (ref) { holder.position.copy(ref.position); holder.quaternion.copy(ref.quaternion); holder.scale.copy(ref.scale); }
+    // (An Adventurers weapon already carries its own way out along the hand from the hand slot, as KayKit placed it:
+    // so it takes only his piece's turn and size, not its place too, or it hangs in the air past his fist.)
+    const placed = key.startsWith('aw_') && slotName !== 'shield';
+    if (ref) { if (!placed) holder.position.copy(ref.position); holder.quaternion.copy(ref.quaternion); holder.scale.copy(ref.scale); }
     if (!key.startsWith('aw_')) g.applyMatrix4(fw);
     g.scale.multiplyScalar(scale);
     g.traverse(o => {
