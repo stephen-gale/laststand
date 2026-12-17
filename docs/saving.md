@@ -56,7 +56,7 @@ repo, so progress survives a cleared browser and moves between devices, a run in
 ## Characters
 
 The character being played lives in `warrior-character`, `warrior-stats` and `warrior-run`; the others wait in
-`warrior-roster`. Home is the character select: a card for each (class, name, level), the one picked edged in gold (kept
+`warrior-roster`. Home is the character select: a card for each (class, name, level), by last played (the one in play first, then each by when it was put away, `left` in the roster; the test character always last), the one picked edged in gold (kept
 for the session in `questfall-pick`; Enter world as another sets `questfall-enter`, swaps them in, reloads and goes
 straight in). The run's save also holds `where` (the place it was left in) and the profile `city` (their city's name),
 for the line under the name. **+ New** puts the current one away and starts a level-1; the **cog** by the name offers **Change name** and **Delete character**, which asks again first (the last character can't be deleted). Deleting the character
