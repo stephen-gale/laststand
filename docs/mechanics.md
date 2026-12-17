@@ -871,7 +871,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   naga's camps are moved out to the nearest shallows (14 m from any other camp, 26 m from the flight point), where the
   tentacles reach up and stay put and the naga stand guard (tidewardens with tridents, and from the start a tidecaller
   or two among them hurling seawater from range). Its boss
-  is Captain Redbrine. Its music is the desert's for now.
+  is Captain Redbrine.
 - **The red canyons** (`canyons` in the code, `savanna` till 2026-12-15; open ground; after WoW's Stonetalon Mountains and the Barrens' rocky
   edges; the rugged one of the two, the wild plains the grassy one): red-brown dirt under a hot, low sun and a dusty
   red haze. **Mesas, ridges and crags** of red sandstone stand all over it (`sv_*` scenery: the KayKit rocks and the Pirate
@@ -882,8 +882,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   tree or lone flat-topped acacia, dry tufts, pebbles and bleached bones. **Canyon wolf** packs (light brown, as the Barrens' prairie wolves; Steve, 2026-12-14) (its raptor packs and quillback war bands went
   to the Barrens, 2026-12-15), **Ashback Kodo** herds of two to four (2026-12-14, as the kodos of the Barrens and Desolace; they leave you be until one is hit, and keep the kodo graveyard), **Crystalback Basilisks** in twos to fours (2026-12-14, as the basilisks of the Badlands, Blasted Lands and Desolace), **Cliffwing Chimaeras** on the wing (2026-12-14, one at first, then twos and threes, as Stonetalon's), **Rimrock Giants** (2026-12-14, mountain giants as Classic's (grey stone, yellow-green moss): elites, always alone and passive), **Cliffwing Chimaeras** on the wing (2026-12-14, one at first, then twos and threes, as Stonetalon's), **wind serpents** in twos and threes (2026-12-14: Windfang Serpents, an Elder Skycoil breathing lightning among the later ones, as the cloud serpents of Thousand Needles and Stonetalon) and **harpy flocks** (raiders
   with a stormcaller or two among them, more and bigger further in). Its boss is **the Storm Matriarch**, the harpies'
-  queen (for now the stormcaller drawn 3.9 m tall), hurling lightning, two harpy raiders rising with her. Its music is
-  the desert's for now.
+  queen (for now the stormcaller drawn 3.9 m tall), hurling lightning, two harpy raiders rising with her.
 - **Moonwood** (`moonwood`; open ground; Steve, 2026-12-14: a zone of its own for the night elves, after WoW's
   Ashenvale and Darkshore): forever night under a big moon, a blue-violet haze and silver moonlight over blue-green
   grass. **Groves** of great trees in violet and teal leaf (oaks, willows, pines: `mw_*` scenery, the Ultimate Nature
@@ -895,7 +894,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   (2026-12-14): two ravagers at first, up to three and two totemcallers further in. **Grovewild dryad glades** (2026-12-14): two spearmaidens at first, a
   thornguard among them later, up to five with two thornguards further in. **Moonkin roosts** (2026-12-14):
   two thrashers at first, then a starcaller among them, up to three thrashers and two starcallers further in. Its boss is **the Night Warden**, the sentinels' captain
-  (for now the sentinel drawn 3.8 m tall), two sentinels rising with her. Its music is the haunted woods' for now.
+  (for now the sentinel drawn 3.8 m tall), two sentinels rising with her.
   (Its Duskplume hippogryphs and Glimmerwing faerie dragons moved to Highbough, 2026-12-15.) **Gloamfeather owls** (2026-12-14)
   in parliaments: two at first, three later, four and a pair further in (one snowy type since 2026-12-15).
   **Starfallen Apparitions** (2026-12-15) haunt it, hooded Highborne ghosts of light: two at first, up to five
@@ -915,7 +914,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   **Duskmantle Dreadlords** with their felguards, the **Ebonpact** (our Shadow Council: warlocks and enforcers) and
   **Rotroot Flayers** (Felwood's corrupted bog beasts), each kind in its own chunk as everywhere. Its boss is **the
   Jadefire Lord**, the satyrs' lord (a Shadehorn Ravager drawn 3.8 m tall), raking both claws through a wide arc, two
-  satyrs rising with him. Its music and ambience are the haunted woods' for now.
+  satyrs rising with him. Its ambience is the haunted woods' for now.
 - **The Verdant Fells** (`hinterlands`; Steve, 2026-12-16: a zone of its own after Classic's Hinterlands, with a touch of
   Arathi; its settlement Gryphonroost, after Aerie Peak): sunny open highlands under a cool blue-green haze, a fresh green
   floor, heather, bracken, harebells and daisies. Its chunk deck (`chunks/hinterlands.ts`, from `scripts/chunk-decks.py`):
@@ -927,7 +926,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   mobs, each area one kind: **Mossjaw forest trolls** (headhunters, axe throwers, and from the second tier on **Mossjaw
   Witch Doctors**, the jungle's witch doctor in the forest tribe's colours), **Wildcrest Gryphons**, **Highland
   Owlbeasts** and **Silvermane Wolves** (all three moved here from the plains' highlands). Its boss is **the Mossjaw
-  Warlord** (a forest troll headhunter drawn 3.8 m tall), two headhunters rising with him. Its music is the plains' for now.
+  Warlord** (a forest troll headhunter drawn 3.8 m tall), two headhunters rising with him.
 - **The jungle** (open ground among dense thickets of palms, willows and bamboo): a mossy floor in a steamy green shade, walled by palms, bamboo,
   willows and bushes, with flowers, ferns, mushrooms, vines, skull totems and pots, and torches. Tribesmen's war
   parties, Vinefang troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses; and **dinosaurs** (Quaternius's animated dinosaurs): herds of
