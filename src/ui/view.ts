@@ -1078,7 +1078,9 @@ export class View {
 
   /** WoW's loot glitter: a few gold glints twinkling over a body while there are quest items in it. */
   private drawSparkle(v: EnemyView, e: Enemy, x: number, z: number) {
-    const on = !!e.loot?.length && v.deadT >= 0.6; // (once it has fallen)
+    const on = (!!e.loot?.length || !!e.items?.length) && v.deadT >= 0.6; // (once it has fallen)
+    // (Tinted by the best thing in it: an epic's purple, a blue's blue, else gold.)
+    const best = e.items?.some(i => i.rarity === 'epic') ? 0xc070ff : e.items?.some(i => i.rarity === 'blue') ? 0x5aa8ff : 0xffd860;
     if (!on) { if (v.sparkle) v.sparkle.visible = false; return; }
     if (!v.sparkle) {
       v.sparkle = new THREE.Group();
@@ -1092,6 +1094,7 @@ export class View {
     }
     v.sparkle.visible = true;
     v.sparkle.position.set(x, heightAt(x, z), z);
+    v.sparkle.children.forEach((s, k) => { if (k % 3) ((s as THREE.Sprite).material as THREE.SpriteMaterial).color.setHex(best); });
     v.sparkle.children.forEach((s, k) => {
       const tw = Math.max(0, Math.sin(this.time * (3.1 + k * 0.37) + k * 1.7));
       s.scale.setScalar(0.12 + tw * 0.5);
@@ -1158,7 +1161,7 @@ export class View {
       case 'dead':
         if (changed) { once(f, v.death, 0.05, (e.type === 'goblin' ? 1.6 : 1.3) * (v.death === 'UAL_Death' ? 1.6 : 1)); v.deadT = 0; } // (the library's fall is long: quickened)
         v.deadT += dt;
-        if (e.loot?.length) v.deadT = Math.min(v.deadT, 1.5); // (quest items still in it: it lies there till looted, then sinks away)
+        if (e.loot?.length || e.items?.length) v.deadT = Math.min(v.deadT, 1.5); // (quest items or gear still in it: it lies there till looted, then sinks away)
         this.drawSparkle(v, e, x, z);
         if (!f.actions[c.death]) { v.shadow.visible = false; f.root.position.y = -v.deadT * 2.2; break; } // (a tentacle sinks back under the water)
         v.shadow.visible = v.deadT < 2.5;
@@ -1401,6 +1404,7 @@ export class View {
           this.fx.ding(at(p.pos.x, p.pos.z, 0), c);
           break;
         }
+        case 'bodyDrop': if (e.item.rarity === 'epic') sfx.epicDrop(); else sfx.drop(); break; // (into the body: its glitter shows it)
         case 'drop': if (e.item.rarity === 'epic') sfx.epicDrop(); else sfx.drop(); this.launch(e.id, e.from.x, e.from.z, e.pos.x, e.pos.z, e.item.rarity); break;
         case 'pickup': {
           sfx.pickup(); buzz(15);

@@ -396,7 +396,7 @@ the band's bottom up to five above it.
   | The Jadeblight Weald | The Jadefire Lord | two Shadehorn Ravagers | the satyrs' lord, a ravager grown huge: both claws raked through a wide arc (3 m) |
 - **A quest handed in** gives its XP (by its level, as below) and the **reward you picked** of its three, **straight into your
   bag** (two-handed weapons only from level 10, when you can use them). With the bag full it drops at your feet instead, and
-  stays there (as any loot does while the bag's full: "Bag full" as you reach it) till you've made room and walk over it.
+  stays there ("Bag full" as you reach it) till you've made room and walk over it.
 - **The Hearthstone** (a round button bottom left, hidden only inside the walls it would bring you back to): a **5 s**
   cast, then you're back by **the last flight master you flew to** (`State.hearthSeed`): out in the wild, the quest
   zone's settlement, the same layout of that zone you left even if you've flown on since; if it was the city, by the
@@ -413,8 +413,13 @@ the band's bottom up to five above it.
   skull on the maps lead back to your body. Within **14 m** of it, **Resurrect** brings you back where you stand, with
   **half** your health (rage, Focus, Mana and Energy as they were); the Hunter's pet comes to your side. No timer, no
   spirit healer, no sickness (nothing may run out with time). Each fall counts towards Deaths.
-- **Greens:** a cleared camp drops one **20%** of the time up to level 10, **15%** after (`LOOT.campChance`) (camps no longer count towards anything else). It flies up out of the camp in an arc, trailing green light
-  across the sky, and lands up to 2.5 m away under a tall green beam; walk within **2.6 m** to pick it up.
+- **Greens:** a cleared camp gives one **20%** of the time up to level 10, **15%** after (`LOOT.campChance`) (camps no longer count towards anything else).
+  **Gear is looted, not dropped on the ground** (Steve, 2026-12-17): the green goes into the body of the last of the camp
+  to fall, a rare elite's blue and an epic into the killer's own body, and you take them with **Loot** along with any
+  quest items (AoE, as above). A body's glitter is tinted by the best in it (purple an epic, blue a blue, else gold).
+  With the bag full, what doesn't fit stays in the body ("Bag full"), and a body holding anything of yours never sinks
+  away, and its mob doesn't come back while it does (nothing earned runs out with time). Only a quest's reward with a
+  full bag still lands at your feet under a beam; walk within **2.6 m** to pick it up.
 - **Shrines:** four per map, one of each kind, on the path (halfway along three of its legs and at the bend of a side
   trail): an old pillar with a glowing crystal. **Walk up to one** (within 2.2 m; no button) and its buff lasts
   **15 kills** (no timer), shown under his frame's bars, short ("Warding · 10 left", a bar for the kills left); a new shrine replaces the buff. Each shrine works once a run.
@@ -1702,11 +1707,11 @@ Steve, 2026-12-15: each class has **one epic (purple) set**, the best there is, 
   (`EPIC.rare`), and a quest **offered at level 30** has a **5%** chance (`EPIC.quest`) that one of its three rewards is the
   piece, shown on its card from the start. About 150 kills and 8 quests an hour make that roughly **one piece an hour**,
   a full set in about 8 to 10 hours at 30.
-- **Never twice:** a piece you hold (worn, in the bag or picked up this run; or lying on the ground, or on a quest's
+- **Never twice:** a piece you hold (worn, in the bag or picked up this run; or lying on the ground or in a body, or on a quest's
   card) is out of the pool, as the first set's pieces are (`epicsLeft`, `heldBracket`: an epic counts as a class above
   every other). Sold, it goes back in the pool.
-- It drops like any other item but with a **purple beam** (wider, taller), a big purple comet, its name in purple, a
-  banner ("[name] · Epic!"), the golden flash and a sound of its own (`sfx.epicDrop`).
+- It goes into the body like any other item, the body glittering purple, with a
+  banner ("[name] · Epic!"), the golden flash and a sound of its own (`sfx.epicDrop`); its name floats up in purple as you loot it.
 
 ## Transmog (the wardrobe)
 A card explains it once per character (Steve, 2026-12-17; `mogCard` on the character): the first time they come into

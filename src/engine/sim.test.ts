@@ -495,14 +495,20 @@ describe('the world', () => {
     expect(mine(r.s)).toHaveLength(c.enemies.length);
     const one = mine(r.s)[0];
     one.hp = 0; one.state = 'dead'; one.t = 0; r.s.camps[id - 1].down = { [one.slot!]: CAMP.respawn };
+    one.items = [{ id: 999, kind: 'head', name: 'Cap', level: 1, stats: {} } as unknown as Item]; // (its body holds something)
     // Walk off and come back: it's still gone.
     r.s.player.pos = { x: c.x + CAMP.sleep + 10, z: c.z };
     r = run(r.s, secs(3));
     r.s.player.pos = { x: c.x, z: c.z + 20 };
     r = run(r.s, secs(3));
     expect(mine(r.s)).toHaveLength(c.enemies.length - 1);
-    // Its time up, it rises again on its spot, in sight.
+    // Its body still holding something of yours, it waits (nothing earned runs out with time)...
     r = run(r.s, secs(CAMP.respawn));
+    expect(mine(r.s)).toHaveLength(c.enemies.length - 1);
+    expect(r.s.enemies.find(e => e.id === one.id)?.items).toHaveLength(1);
+    // ...and once it's empty, it rises again on its spot, in sight.
+    r.s.enemies.find(e => e.id === one.id)!.items = [];
+    r = run(r.s, secs(1));
     expect(mine(r.s)).toHaveLength(c.enemies.length);
   });
 
@@ -698,7 +704,7 @@ describe('a run', () => {
     for (let seed = 1; seed <= 50; seed++) {
       const s = at30(); s.seed = seed;
       s.enemies = [{ id: 900, type: 'goblin', camp: 5, home: { ...s.player.pos }, pos: { x: s.player.pos.x, z: s.player.pos.z - 1.2 }, knock: { x: 0, z: 0 }, facing: 0, hp: 1, maxHp: 50, state: 'chase', t: 0, cd: 99, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, level: 30, rare: 'Gorefang' }];
-      const r = run(s, 40, { strike: true }), drops = r.events.filter(e => e.type === 'drop').map(e => (e as { item: Item }).item);
+      const r = run(s, 40, { strike: true }), drops = r.events.filter(e => e.type === 'bodyDrop').map(e => (e as { item: Item }).item);
       if (!r.events.some(e => e.type === 'kill')) continue;
       blues += drops.filter(i => i.rarity === 'blue').length; epics += drops.filter(i => i.rarity === 'epic').length;
     }
@@ -867,7 +873,7 @@ describe('a run', () => {
     r = run(t, secs(5), { strike: true });
     expect(r.events.some(e => e.type === 'bossDown')).toBe(true);
     expect(r.events.some(e => e.type === 'questReady')).toBe(true);
-    expect(r.events.filter(e => e.type === 'drop')).toHaveLength(0); // nothing of his own: the quest's reward comes from its giver
+    expect(r.events.filter(e => e.type === 'drop' || e.type === 'bodyDrop')).toHaveLength(0); // nothing of his own: the quest's reward comes from its giver
     expect(r.s.boss).toBeNull();
     expect(r.s.phase).toBe('fight');
     const h = talkTo(structuredClone(r.s), 0), done = h.events.find(e => e.type === 'questDone');
@@ -1093,7 +1099,7 @@ describe('gear', () => {
     expect(n).toBeGreaterThan(250);
     expect(blues / n).toBeGreaterThan(0.05); expect(blues / n).toBeLessThan(0.16);
     const s = arena(['chieftain', 0, -1.8]); s.enemies[0].hp = 1; // (not the quest's: just a strong mob)
-    expect(run(s, secs(0.5), { strike: true }).events.some(e => e.type === 'drop')).toBe(false);
+    expect(run(s, secs(0.5), { strike: true }).events.some(e => e.type === 'drop' || e.type === 'bodyDrop')).toBe(false);
   });
 
   it('stats turn into effects; armour cuts hits; only the style in use counts its weapons', () => {
@@ -1149,19 +1155,27 @@ describe('gear', () => {
     expect(moved).toBe(true);
     expect(far).toBeLessThanOrEqual((C3.area !== undefined ? SPREAD.wander : WANDER.radius) + 0.6); // (a little give: bodies push each other apart; a lone wanderer goes further)
   });
-  it('cleared camps sometimes drop a green; walking over it picks it up', () => {
-    let drops = 0;
+  it('cleared camps sometimes give a green, in the last body to fall: looted, it is yours; with a full bag it stays in the body', () => {
+    let drops = 0, full = false;
     const N = C3.area !== undefined ? 400 : 200; // (a lone wanderer drops SPREAD.loot × as often as a pack's camp: more tries for the odds)
     for (let seed = 1; seed <= N; seed++) {
       const s = arena(['goblin', 0, -1.2]); s.seed = seed;
       s.camps[CI].status = 'awake';
       const r = kill(s);
-      const d = r.events.find(e => e.type === 'drop');
-      if (!d || d.type !== 'drop') continue;
+      expect(r.events.some(e => e.type === 'drop')).toBe(false); // (never on the ground)
+      const d = r.events.find(e => e.type === 'bodyDrop');
+      if (!d || d.type !== 'bodyDrop') continue;
       drops++;
-      const t = r.s; t.player.pos = { ...d.pos };
-      const p = run(t, 2); // (it may already have been picked up: it lands right by the warrior)
-      expect([...r.events, ...p.events].filter(e => e.type === 'pickup')).toHaveLength(1);
+      expect(r.s.enemies.find(e => e.id === d.id)?.items).toEqual([d.item]);
+      expect(r.s.found).toHaveLength(0); // (not till looted)
+      if (!full) {
+        full = true;
+        const f = run(structuredClone(r.s), 1, { loot: true, bagRoom: 0 });
+        expect(f.events.some(e => e.type === 'bagFull')).toBe(true); expect(f.s.found).toHaveLength(0);
+        expect(run(f.s, secs(CORPSE.fade + 1)).s.enemies.find(e => e.id === d.id)?.items).toHaveLength(1); // (it lies there, still holding it)
+      }
+      const p = run(r.s, 1, { loot: true });
+      expect(p.events.filter(e => e.type === 'pickup')).toHaveLength(1);
       expect(p.s.found).toHaveLength(1);
     }
     const chance = LOOT.campChance(arena(['goblin', 0, -1.2]).level) * (C3.area !== undefined ? SPREAD.loot : 1);
