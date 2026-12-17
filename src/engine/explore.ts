@@ -31,7 +31,7 @@ export function placesOf(z: Zone): Place[] {
         for (let cz = ch.origin.cz + p.j * CHUNK_CELLS; cz < ch.origin.cz + (p.j + 1) * CHUNK_CELLS && !open; cz++) open = d.open.has(`${cx},${cz}`);
       if (!open) continue;
       const mark = (z.marks ?? []).find(m => m.x >= box.x0 && m.x < box.x1 && m.z >= box.z0 && m.z < box.z1);
-      out.push({ i: p.i, j: p.j, name: mark ? MARK_NAMES[mark.kind] : p.name, ...box });
+      out.push({ i: p.i, j: p.j, name: p.named || !mark ? p.name : MARK_NAMES[mark.kind], ...box }); // (a planned zone's own name for a pocket wins: plans.ts)
     }
     // (Two places of one name: each called by the way it lies from the zone's middle.)
     const mx = ox + CHUNK_GRID.w * S / 2, mz = oz + CHUNK_GRID.h * S / 2;

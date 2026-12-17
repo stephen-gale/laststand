@@ -197,7 +197,7 @@ export type GameEvent =
   | { type: 'rare'; id: number; name: string } // a rare elite among a camp waking
   | { type: 'discover'; name: string; xp: number; pos: Vec } // a place found (once a visit): its name and XP
   | { type: 'explored'; zone: ZoneKind } // every place in the zone found this visit
-  | { type: 'flew'; to: ZoneKind; name: string } // flown (or hearthed) to another zone: the view lays it out afresh
+  | { type: 'flew'; to: ZoneKind; name: string; walked?: boolean } // flown (or hearthed, or walked through a pass: walked) to another zone: the view lays it out afresh
   | { type: 'awaken'; id: number } // a skeleton lying on the crypt floor starts to get up
   | { type: 'noRage'; id: AbilityId } // an ability pressed without enough rage (or nothing in reach)
   | { type: 'spawn'; id: number }

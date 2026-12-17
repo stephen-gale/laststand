@@ -3,7 +3,7 @@
 import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
-  FRESH, MONEY, JUNK, ZONE_LEVEL, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove,
+  FRESH, MONEY, JUNK, ZONE_LEVEL, WALK_OUT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove,
 } from './tuning';
 import type { CampState, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, QuestNode, Shot, Recent, State, Vec } from './types';
 import { contactAt, destFor, layNodes } from './errands';
@@ -14,7 +14,7 @@ import { along, route } from './nav';
 import { GIVER_SPOTS, inTown } from './town';
 import { BIOME_LABEL } from './names';
 import { landingPlace, placeAt, placesOf } from './explore';
-import { CHUNKS, WORLD, WORLD_SEED, ZONES, ZONE_STRIDE, runSeed, zoneMobs, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type ZoneKind, type CampDef, type Zone } from './world';
+import { CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneMobs, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type ZoneKind, type CampDef, type Zone } from './world';
 
 /** The zone you're in, and your city (its tavern, where the Hearthstone always brings you). */
 export const hereKind = (s: State): ZoneKind => zoneKind(s.worldSeed);
@@ -576,33 +576,35 @@ function updateHearth(s: State, hp0: number, ev: GameEvent[]) {
   p.pos = to; p.vel = { x: 0, z: 0 }; p.auto = false; p.target = null; p.next = null;
 }
 
-/** Off to another zone (flown from a flight master, or hearthed home to the city): it's laid out and its camps asleep, whatever was
- *  about here is left behind (loot lying about comes with you), and you land by its flight master. The town is always
- *  your own; anywhere else is laid out afresh each time (a few tries for one with enough of each taken quest's mobs).
+/** Off to another zone (flown from a flight master, hearthed home to the city, or walked through a pass): its camps
+ *  asleep, whatever was about here is left behind (loot lying about comes with you), and you land by its flight master
+ *  (or on the road inside the pass you came through). Every zone is one fixed map (plans.ts).
  *  Its shrines are fresh: each works once a visit. */
-function travel(s: State, to: ZoneKind, ev: GameEvent[]) {
+function travel(s: State, to: ZoneKind, ev: GameEvent[], from?: ZoneKind) {
   updateLoot(s, ev, true);
-  if (to === 'town') s.worldSeed = zoneSeed(s.townSeed, 'town');
-  else {
-    const want = s.givers.filter(g => g.status === 'taken' && g.where === to).map(g => questDef(s, g.quest)).filter(q => killQuest(q) || q.lie === 'camps');
-    const enough = (seed: number) => { const mobs = zoneMobs(seed); return want.every(q => mobs.filter(e => q.from.includes(e)).length >= (killQuest(q) ? q.need / q.chance * QUEST.supply : NODE.camps)); };
-    let found = false;
-    for (let k = 0; k < 4 && !found; k++) {
-      let r: number; [r, s.seed] = rand(s.seed);
-      s.worldSeed = zoneSeed(1 + Math.floor(r * (ZONE_STRIDE - 2)), to);
-      found = enough(s.worldSeed);
-    }
-    // (None did: the layout the quests were offered on, which has enough of them: zoneQuests.)
-    if (!found && enough(zoneSeed(s.townSeed, to))) s.worldSeed = zoneSeed(s.townSeed, to);
-  }
+  // (Every wild zone is one fixed map, its plan's (plans.ts; Steve 2026-12-17): the seed only names it.)
+  s.worldSeed = zoneSeed(s.townSeed, to);
   if (to !== 'town') remember(s.recent.zones, to, FRESH.zones);
   const z = zone(s.worldSeed), p = s.player;
   s.camps = freshCamps(s.worldSeed, z);
   s.shrines = z.shrines.map(sh => ({ id: sh.id, kind: sh.kind, used: false }));
   s.enemies = []; s.shots = []; s.boss = null; s.trap = null; s.place = null;
-  p.pos = { ...z.flight.land }; p.facing = landFacing(z); p.vel = { x: 0, z: 0 }; p.auto = false; p.target = null; p.next = null; p.hearthT = 0; p.action = { kind: 'none' };
+  // (Walked in through a pass from the zone next door: you arrive on the road just inside its way back.)
+  const back = from ? z.exits?.find(e => e.to === from) : undefined;
+  p.pos = { ...(back ? back.land : z.flight.land) }; p.facing = back ? back.face : landFacing(z); p.vel = { x: 0, z: 0 }; p.auto = false; p.target = null; p.next = null; p.hearthT = 0; p.action = { kind: 'none' };
   arrive(s);
-  ev.push({ type: 'flew', to, name: z.name });
+  ev.push({ type: 'flew', to, name: z.name, ...(back ? { walked: true } : {}) });
+}
+
+/** Walking out of a zone through one of its passes (plans.ts; Steve, 2026-12-17: "entrances and exits to each zone
+ *  walkable"): reach the mouth on the zone's edge and you're off to the zone beyond, at any level (its quests wait on
+ *  the level, not the road), arriving on its road just inside its way back. */
+function walkOut(s: State, ev: GameEvent[]) {
+  if (s.tick % 6) return;
+  const here = hereKind(s);
+  if (here === 'town') return;
+  const out = zone(s.worldSeed).exits?.find(e => len(sub(e.at, s.player.pos)) < WALK_OUT);
+  if (out) travel(s, out.to, ev, here);
 }
 
 /** Fly from a flight master (within reach of him) to another zone. */
@@ -635,6 +637,8 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   const p = s.player, hp0 = p.hp;
   const n0 = ev.length;
   updatePlayer(s, p, input, ev);
+  walkOut(s, ev);
+  if (hereKind(s) !== hereKind(prev)) return { state: s, events: ev }; // (walked out into the next zone: it starts next tick)
   // A twin class's moves run as their Warrior's or Hunter's (TWIN); the buttons hear back under the class's own names.
   if (s.cls && BASE_OF[s.cls] !== s.cls) for (let k = n0; k < ev.length; k++) { const e = ev[k]; if (e.type === 'ability' || e.type === 'noRage') e.id = ownMove(s.cls, e.id); }
   if (input.tame) tame(s, input.tame, ev);

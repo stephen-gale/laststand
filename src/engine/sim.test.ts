@@ -559,7 +559,8 @@ describe('the world', () => {
       const z = zone(zoneSeed(seed, k));
       for (let t = 0; t < 40; t++) {
         const f = t / 40, side = [{ x: WORLD.hw - 2, z: -WORLD.hh + f * 2 * WORLD.hh }, { x: -WORLD.hw + 2, z: -WORLD.hh + f * 2 * WORLD.hh }, { x: -WORLD.hw + f * 2 * WORLD.hw, z: -WORLD.hh + 2 }, { x: -WORLD.hw + f * 2 * WORLD.hw, z: WORLD.hh - 2 }];
-        for (const p of side) expect(standable(z, p), `${k} ${seed}`).toBe(false);
+        // (Save at a pass's mouth (plans.ts), where walking on takes you into the zone next door.)
+        for (const p of side) if (!z.exits?.some(e => Math.hypot(e.at.x - p.x, e.at.z - p.z) < 8)) expect(standable(z, p), `${k} ${seed}`).toBe(false);
       }
     }
   });
@@ -924,9 +925,9 @@ describe('a run', () => {
     expect(run(r.s, 30, { move: { x: 1, z: 0 } }).s.player.pos).not.toEqual(r.s.player.pos);
   });
 
-  it('every new game lays out a different map; the same seed gives the same one', () => {
+  it('every wild zone is one map, the same whatever the seed (its plan, plans.ts; Steve 2026-12-17)', () => {
     const a = zone(101), b = zone(202), a2 = zone(101);
-    expect(a.camps.map(c => [Math.round(c.x), Math.round(c.z)])).not.toEqual(b.camps.map(c => [Math.round(c.x), Math.round(c.z)]));
+    expect(a.camps.map(c => [Math.round(c.x), Math.round(c.z)])).toEqual(b.camps.map(c => [Math.round(c.x), Math.round(c.z)]));
     expect(a2.camps).toEqual(a.camps);
     for (const z of [a, b]) {
       expect(z.camps.length).toBeGreaterThanOrEqual(10);
@@ -935,11 +936,11 @@ describe('a run', () => {
       expect(z.town?.wide).toBe(48); // (a settlement: the city is a zone of its own)
       expect(Math.hypot(z.flight.at.x - z.start.x, z.flight.at.z - z.start.z)).toBeLessThan(4);
     }
-    // Each biome's zone too: laid out afresh, the same from the same seed.
+    // Each biome's zone too: the same from any seed.
     for (const k of ZONES.slice(1)) {
       const c = zone(zoneSeed(101, k)), d = zone(zoneSeed(202, k));
       expect(c.kind).toBe(k); expect(c.town?.givers).toHaveLength(3);
-      expect([...c.dungeons[0].open].sort()).not.toEqual([...d.dungeons[0].open].sort());
+      expect([...c.dungeons[0].open].sort()).toEqual([...d.dungeons[0].open].sort());
     }
   });
 });
@@ -1254,7 +1255,7 @@ describe('shrines', () => {
     expect(r.s.buff?.kills).toBe(SHRINE.kills); // no timer: it waits for kills
     expect(r.events.some(e => e.type === 'shrine')).toBe(false);
     r.s.buff!.kills = 1;
-    r.s.enemies = arena(['goblin', 0, -1.2]).enemies.map(e => ({ ...e, pos: { x: r.s.player.pos.x, z: r.s.player.pos.z - 1.2 } }));
+    r.s.enemies = arena(['goblin', 0, -1.2]).enemies.map(e => ({ ...e, pos: { x: r.s.player.pos.x, z: r.s.player.pos.z - 1.2 }, home: { x: r.s.player.pos.x, z: r.s.player.pos.z - 1.2 } })); // (at home where it stands: it won't walk off home)
     r = kill(r.s);
     expect(r.s.buff).toBeNull();
     expect(r.events.some(e => e.type === 'buffEnd')).toBe(true);
@@ -1338,8 +1339,9 @@ describe('mob areas (WoW-style, Steve 2026-12-16)', () => {
   it('no packs: every wild zone is areas of one kind each, some ten of them wandering alone, spread apart', () => {
     for (const k of ZONES) {
       const z = zone(zoneSeed(3, k)), areas = new Map<number, typeof z.camps>();
-      for (const c of z.camps) if (c.area !== undefined) { expect(c.boss).toBeFalsy(); expect(c.enemies, k).toHaveLength(1); areas.set(c.area!, [...(areas.get(c.area!) ?? []), c]); }
-      expect(areas.size, k).toBeGreaterThan(12);
+      // (A planned zone's quiet ground has only a few lone wildlife, plans.ts LONE: its pockets are what count here.)
+      for (const c of z.camps) if (c.area !== undefined) { expect(c.boss).toBeFalsy(); expect(c.enemies, k).toHaveLength(1); if (!c.lone) areas.set(c.area!, [...(areas.get(c.area!) ?? []), c]); }
+      expect(areas.size, k).toBeGreaterThanOrEqual(8);
       const sizes = [...areas.values()].map(a => a.length);
       expect(sizes.filter(n => n >= SPREAD.count - 2).length, k).toBeGreaterThanOrEqual(areas.size * 0.7); // (the cove's shallows are tight)
       for (const a of areas.values()) {
@@ -1476,11 +1478,11 @@ describe('zones', () => {
       expect(r.s.worldSeed).toBe(town);
       expect(Math.hypot(r.s.player.pos.x - townOf(r.s).hearth.x, r.s.player.pos.z - townOf(r.s).hearth.z)).toBeLessThan(1.5);
     }
-    // The same zone twice: a new layout each time; and the flight master flies you home too.
+    // The same zone twice: the same map each time (its plan: Steve 2026-12-17); and the flight master flies you home too.
     const a = flyTo(newGame(5, town), 'plains').s, b = flyTo(flyTo(a, 'town').s, 'plains').s;
     expect(flyTo(structuredClone(a), 'town').s.worldSeed).toBe(town);
-    expect(b.worldSeed).not.toBe(a.worldSeed); expect(zone(b.worldSeed).kind).toBe('plains');
-    expect(zone(b.worldSeed).camps.map(c => c.x)).not.toEqual(zone(a.worldSeed).camps.map(c => c.x));
+    expect(b.worldSeed).toBe(a.worldSeed); expect(zone(b.worldSeed).kind).toBe('plains');
+    expect(zone(b.worldSeed).camps.map(c => c.x)).toEqual(zone(a.worldSeed).camps.map(c => c.x));
   }, 20000); // (lays out every zone in turn)
 
   it('flown to, a quest\'s zone has enough of its mobs (a few layouts tried for one that does)', () => {
@@ -2293,13 +2295,15 @@ describe('objects in the world and errands (Steve, 2026-12-17)', () => {
     expect(u.s.enemies[0].state).not.toBe('idle');
   });
 
-  it('flying away and back lays a gather quest\'s things out afresh, as many as it still wants', () => {
+  it('flying away and back lays a gather quest\'s things out, as many as it still wants', () => {
     const s = offer('stolencrates', 'plains');
     const r = talkTo(s, 0); r.s.givers[0].have = 1;
     const t = flyTo(flyTo(r.s, 'town').s, 'plains').s;
     expect(t.nodes!.seed).toBe(t.worldSeed);
-    expect(t.nodes!.list.length).toBe(questDef(t, 'stolencrates').need - 1 + 2);
-    expect(t.nodes!.list.length).toBeGreaterThan(0);
+    // (Every zone is one fixed map now (plans.ts): flown back to, it's the same layout, so the things laid out there are
+    // where you left them, none added while there are already as many as it wants.)
+    expect(t.nodes!.list.map(n => n.pos)).toEqual(r.s.nodes!.list.map(n => n.pos));
+    expect(t.nodes!.list.length).toBeGreaterThanOrEqual(questDef(t, 'stolencrates').need - 1 + 2);
   });
 
   it('an errand: taken, it goes to someone out at a landmark well away; handed in to them, their own quests follow there', () => {
