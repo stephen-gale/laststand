@@ -1748,6 +1748,15 @@ export class View {
     if (c.kind !== 'haunted') for (const t of c.torches) torch(t.x, t.z);
     else for (const t of c.torches) { const p = this.pool(3.6, 0xa890ff, 0.35); p.position.set(t.x, 0.05, t.z); this.caveBits.add(p); }
     if (c.kind === 'cove') { this.buildSea(c); return; }
+    // The Goldmeadows' meres (its `water`, where the murlocs keep): clear blue over pale sand, a band of wet bank round them.
+    if (c.kind === 'plains' && c.water.size) {
+      const sh = shoreMask(c.water), g = sheet(sh.w, sh.h); g.rotateX(-Math.PI / 2);
+      const bank = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x5a5a32, roughness: 0.7, alphaMap: sh.mud, transparent: true, depthWrite: false }));
+      bank.position.set(sh.x + sh.w / 2, 0.035, sh.z + sh.h / 2);
+      const lake = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x2f7fa0, emissive: 0x0c2c3a, roughness: 0.1, metalness: 0.25, alphaMap: sh.water, transparent: true, depthWrite: false }));
+      lake.position.set(sh.x + sh.w / 2, 0.05, sh.z + sh.h / 2); lake.receiveShadow = true;
+      this.caveBits.add(bank, lake);
+    }
     // The crater's tar pits (its `water`): black and glossy, a band of dark tarry mud round them.
     if (c.kind === 'crater' && c.water.size) {
       const sh = shoreMask(c.water), g = sheet(sh.w, sh.h); g.rotateX(-Math.PI / 2);
