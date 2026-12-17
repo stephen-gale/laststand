@@ -1,7 +1,7 @@
 import { ABILITIES, BAG, CLASS_ABILITIES, MOUNT_LEVEL, MONEY, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
 // The character, kept between runs in the browser: level and XP, talents, gear worn and the bag (items go in as
 // they're picked up), and the difficulty picked.
-import { ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, bracketOf, haveOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, type ClassId, type GearSlot, type Item, type Stat, type Style } from '../engine/loot';
+import { ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, bracketOf, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, type ClassId, type GearSlot, type Item, type Stat, type Style } from '../engine/loot';
 import { DIFFICULTY, MAX_LEVEL, NORMAL, validTalents, type Build, type Talents } from '../engine/talents';
 import type { Recent, State } from '../engine/types';
 import { markSaved } from './cloud';
@@ -118,8 +118,11 @@ export function parseProfile(json: string | null): Profile {
     // Gear from before plate: the weapon slot is the main hand, and every item in today's terms.
     const worn = p.worn as Record<string, unknown>, out: Profile['worn'] = {};
     for (const [k, v] of Object.entries(worn)) { const it = upgradeItem(v as Record<string, unknown>); const slot = (k === 'weapon' ? 'main' : k) as GearSlot; if (it && GEAR_SLOTS.includes(slot) && slotsFor(it.kind).includes(slot)) out[slot] = it; }
+    // A weapon in the off hand of a class that doesn't dual wield (the Paladin, the Druid) goes back into the bag.
+    const off: Item[] = [];
+    for (const [k, it] of Object.entries(out)) if (it && !handsOf(p.cls, it.kind).includes(k as GearSlot)) { delete out[k as GearSlot]; off.push(it); }
     p.worn = out;
-    p.bag = p.bag.map(v => upgradeItem(v as unknown as Record<string, unknown>)).filter((x): x is Item => !!x);
+    p.bag = [...p.bag.map(v => upgradeItem(v as unknown as Record<string, unknown>)).filter((x): x is Item => !!x), ...off];
     for (const it of [...Object.values(p.worn), ...p.bag]) if (it) learnLook(p, it); // (looks held before transmog came in)
     return p;
   } catch { return fresh(); }
@@ -165,7 +168,7 @@ export function equip(p: Profile, id: number, slot?: GearSlot) {
   if (k < 0) return;
   const item = p.bag[k];
   if (!usable(p.cls, item, p.level)) return; // (the other class's, or a crossbow before level 10: it can't go on)
-  const sl = slot && slotsFor(item.kind).includes(slot) ? slot : slotsFor(item.kind)[0], old = p.worn[sl];
+  const hands = handsOf(p.cls, item.kind), sl = slot && hands.includes(slot) ? slot : hands[0], old = p.worn[sl];
   p.worn[sl] = item;
   if (old) p.bag[k] = old; else p.bag.splice(k, 1);
   saveProfile(p);
@@ -179,7 +182,7 @@ export function discard(p: Profile, id: number) {
 /** What an item would replace: what's worn in its slot (for a one-handed weapon, the lower of the two hands, or an empty
  *  one). */
 export const against = (p: Profile, it: Item): Item | undefined => {
-  const ws = slotsFor(it.kind).map(sl => p.worn[sl]);
+  const ws = handsOf(p.cls, it.kind).map(sl => p.worn[sl]);
   return ws.some(w => !w) ? undefined : ws.reduce((a, b) => (worth(p.cls, b!) < worth(p.cls, a!) ? b : a));
 };
 /** How much an attribute point is worth to each class, against a point of item level: its main attribute the most (the

@@ -503,7 +503,7 @@ the band's bottom up to five above it.
   chunks is a **place** (`src/engine/explore.ts`), named after its landmark if it holds one (`MARK_NAMES` in
   `landmarks.ts`) or else after its design ("The Long Grass"; a design laid twice in a zone gets the way it lies from the
   zone's middle in front: "The Northern Long Grass"). You land knowing only the settlement's place; walking into another
-  brings up "Discovered: [its name]" and gives **0.5% of the XP your level takes**, rounded (`DISCOVER`; none in the first five levels, about a fifth
+  brings up "Discovered: [its name]" and gives **0.5% of the XP your level takes**, rounded but at least 1 (`DISCOVER`; 1 XP in the first five levels, about a fifth
   of a level for a whole zone; Steve 2026-12-17: it was 0.1 × a quest's and walking out of the city reached level 3), once each visit (a zone's laid out
   afresh each flight). The full map hides places not yet found under a soft dark fog; shrines, quest objectives, givers,
   the flight master and loot show on it all the same, and the mini map is never fogged (as WoW's). Every place found
@@ -1346,7 +1346,7 @@ Nightwood Elf (and the cattle-folk once there are some). She learns her talents 
 
 ## Paladin
 The sixth class, **the Warrior's twin move for move** under Classic WoW's paladin spells (`TWIN`), holy gold. **Plate**,
-**Strength**, a one-handed **mace or sword and a shield**, or a **two-hander** from level 10 (**no dual wield**); his
+**Strength**, a one-handed **mace or sword and a shield**, or a **two-hander** from level 10 (**no dual wield**: a one-hander goes in the main hand only, the Character screen offers no off hand for it, and one worn there in an old save goes back to the bag (`handsOf` in `loot.ts`); the same for the Druid); his
 rage is **Mana** (a blue bar, the same rules as rage: built by fighting, never draining). Drawn as the Warrior's figure.
 Races: Human or Dwarf. He learns his talents at the **church** in the city.
 
