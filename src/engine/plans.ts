@@ -91,7 +91,7 @@ export const ZONE_PLANS: Partial<Record<DungeonKind, ZonePlan>> = {
     'starfallruins:apparition@3 | sentineltower:nightelf@1 | moonwell:nightelfdruid@0 | glades:owl@1 | aisles',
     'glades:stag@0 | groves | settle | aisles~stag | moontree:dryad@2',
     'glades~owl | glades~stag | groves | aisles | elder:orc@2=Warsong Lumber Camp',
-  ], ['s 17 barrens', 'n 2 felwood', 'e 9 cove']),
+  ], ['s 17 barrens', 'n 2 felwood']),
   // Thornmaw Jungle (Stranglethorn): thick jungle and troll ruins on the hills. Tigers and raptors in the brush near the
   // clearing, panthers round the hunters' camp, gorillas and basilisks further in, goblins at their logging camp and
   // pirates on the river shore, the trolls holding their temples, arena and ziggurat at the far end.
@@ -100,7 +100,7 @@ export const ZONE_PLANS: Partial<Record<DungeonKind, ZonePlan>> = {
     'idolhead:trollhexer@2 | glades:gorilla@2 | runs | loggingcamp:goblin@2 | thickets:basilisk@2',
     'wall~tiger | runs:raptor@1 | glades | huntcamp:panther@1 | round:buccaneer@1=Smugglers\' Shore',
     'thickets:tiger@0 | glades~raptor | settle | runs~gorilla | wall',
-  ], ['n 1 swamp']),
+  ], ['n 1 swamp', 'w 10 cove']),
   // The Weeping Fen (Swamp of Sorrows, Wetlands, Dustwallow): dark channels and reed beds. Crocolisks and fen creepers
   // in the shallows by the landing, snakes at the stilt village and raptors round the burnt inn, murlocs at the sunken
   // temple, oozes in their pit, the orcs' war camp, serpents in the great mangrove and the red dragons at the far end.
@@ -139,7 +139,8 @@ export const ZONE_PLANS: Partial<Record<DungeonKind, ZonePlan>> = {
     'dunes | outcrops:vulture@0 | escarp~scorpid | banditcamp:bandit@1 | pinnacles:roc@3',
     'hive:silithid@3 | scarabgate:silithidreaver@3 | lair@3 | twilightcamp~scorpid | dunes',
   ], ['n 2 canyons', 'w 10 crater']),
-  // The Sorrowtide Coast (Azshara, pirate coasts): grey cliffs over the sea along the north. Crabs and turtles on the
+  // The Sorrowtide Coast (Booty Bay and Stranglethorn's cape, once Azshara; west of Thornmaw since Steve 2026-12-17):
+  // grey cliffs over the sea along the north. Crabs and turtles on the
   // beaches by the landing, satyrs in the rocks, pirates at their landing and wreck, makrura at the shark's maw and the
   // jetty, the naga holding the lighthouse, their shrine and the drowned ruins, giants wading the inlet.
   cove: plan([
@@ -147,7 +148,7 @@ export const ZONE_PLANS: Partial<Record<DungeonKind, ZonePlan>> = {
     'sharkarch:makrurabrute@2 | lair@3 | rocks:satyr@2 | lighthouse:nagacaster@2 | piratelanding:buccaneer@2',
     'palms | treasure:crab@1 | lagoon:turtle@1 | lookout~crab | dunes~turtle',
     'dunes~crab | palms:turtle@0 | settle | rocks:crab@0 | palms',
-  ], ['w 10 moonwood']),
+  ], ['e 14 jungle']),
   // Emberfern Crater (Un'Goro): a sunken bowl of ferns and steam, its settlement up on the north rim. Sailbacks and
   // small raptors round it, tar beasts and oozes in the pits to the west, pterrordax at the pylon, gorillas at the hot
   // springs, fire elementals at the fire plume in the middle, and the devilsaurs' nest and the silithids in the south.
@@ -205,8 +206,8 @@ export const OPPOSITE: Record<Side, Side> = { n: 's', s: 'n', e: 'w', w: 'e' };
  *  Eastern Kingdoms-like east, as WoW's (docs/zone-plans.md, The world grid); the in-game world map (src/ui/worldMap.ts)
  *  is drawn from it, a test checks every pass joins neighbours on it. */
 export const WORLD_GRID: Partial<Record<ZoneKind, [number, number]>> = {
-  snow: [-1, -4], felwood: [-1, -3], moonwood: [-1, -2], cove: [0, -2], plague: [1, -2],
+  snow: [-1, -4], felwood: [-1, -3], moonwood: [-1, -2], plague: [1, -2],
   forest: [-3, -1], canyons: [-2, -1], barrens: [-1, -1], haunted: [0, -1], hinterlands: [1, -1],
   crater: [-3, 0], desert: [-2, 0], swamp: [-1, 0], plains: [0, 0], peaks: [1, 0],
-  jungle: [-1, 1], town: [0, 1],
+  cove: [-2, 1], jungle: [-1, 1], town: [0, 1],
 };

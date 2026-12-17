@@ -136,9 +136,9 @@ the band's bottom up to five above it.
   Steve 2026-12-16), in the order of the WoW zones they stand for, at WoW's own levels (Steve 2026-12-17, the cap 60): the Goldmeadows (Elwynn) 1,
   Duskpine Forest (Silverpine, Duskwood) 10, the Sunparched Reach (Barrens) 14, Mistvale (Ashenvale) 18, the Skyspire
   Canyons (Stonetalon, Thousand Needles) 22 (Mistvale first, as in WoW, breaking up the rocky zones), the Weeping Fen
-  (Wetlands, Dustwallow, Swamp of Sorrows) 26 (before Stranglethorn, as the Wetlands), Thornmaw Jungle (Stranglethorn) 30,
+  (Wetlands, Dustwallow, Swamp of Sorrows) 26 (before Stranglethorn, as the Wetlands), Thornmaw Jungle (Stranglethorn) 30, the Sorrowtide Coast (Booty Bay's cape, west of Thornmaw: Steve 2026-12-17) 35,
   the Verdant Fells (Hinterlands) 40, the Highbough Wilds (Feralas) 42, the Sunscorch Expanse (Tanaris) 44, Emberfern
-  Crater (Un'Goro) 47 (straight on from Tanaris), the Sorrowtide Coast (Azshara) 49, the Ashen Steppes (Burning Steppes) 50,
+  Crater (Un'Goro) 47 (straight on from Tanaris), the Ashen Steppes (Burning Steppes) 50,
   the Jadeblight Weald (Felwood) 52, Dun Khaldar (Winterspring) 54, the Blighted Marches (Plaguelands) 56 (Steve 2026-12-17: the Plaguelands last). **Every zone can be flown to at
   any level once you've found its flight master** (Steve 2026-12-17: the flight master lists them all; a zone below your
   level is greyed with "Quests from level N" but still flown to; then "players need to talk to flight masters first to
@@ -699,7 +699,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   runs on zone to zone in level order); the Fells
   north to the Blighted Marches; the Reach north to Mistvale and west to the Skyspire Canyons; the Canyons west to the
   Highbough Wilds and south to the Sunscorch Expanse; the Expanse west to Emberfern Crater; Mistvale north to the
-  Jadeblight Weald and east to the Sorrowtide Coast; the Weald north to Dun Khaldar (grid: `docs/zone-plans.md`). The city's
+  Jadeblight Weald; the Weald north to Dun Khaldar; Thornmaw west to the Sorrowtide Coast (grid: `docs/zone-plans.md`). The city's
   grand north gate stands open (Steve 2026-12-17: "Have the city lead to the first zone", "Have the gate open north for
   the city, so you're progressing forwards", "Like stormwind, have a grander exit also"): a gatehouse of twin
   blue-roofed towers (`lm_city_gate`, `scripts/blender/city_gate.py`, drawn ×`GRAND.scale` 1.12 over the wall's gate

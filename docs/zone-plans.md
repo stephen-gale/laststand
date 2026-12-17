@@ -44,10 +44,10 @@ zone and PIL (project files `world-map/`).
 |---|---|---|---|---|---|
 | -4 | | | Dun Khaldar | | |
 | -3 | | | Jadeblight Weald | | |
-| -2 | | | Mistvale | Sorrowtide Coast | Blighted Marches |
+| -2 | | | Mistvale | | Blighted Marches |
 | -1 | Highbough Wilds | Skyspire Canyons | Sunparched Reach | Duskpine Forest | Verdant Fells |
 | 0 | Emberfern Crater | Sunscorch Expanse | Weeping Fen | **Goldmeadows** | Ashen Steppes |
-| 1 | | | Thornmaw Jungle | Kingsreach (city) | |
+| 1 | | Sorrowtide Coast | Thornmaw Jungle | Kingsreach (city) | |
 
 The links: the Goldmeadows north to Duskpine, west to the Fen, east to the Ashen Steppes (Redridge to the Burning
 Steppes), south to the city; Duskpine west to the Reach and east to the Verdant Fells (Silverpine to Hillsbrad and the
@@ -56,4 +56,5 @@ Stranglethorn), so the road goes Goldmeadows, Duskpine, the Reach, Mistvale, the
 the jungle; the Fells north
 to the Marches; the Reach north to Mistvale (Ashenvale) and west to the Canyons (Stonetalon); the Canyons west to the
 Highbough Wilds (Feralas) and south to the Expanse (Tanaris); the Expanse west to the Crater (Un'Goro); Mistvale north
-to the Weald (Felwood) and east to the Coast (Azshara); the Weald north to Dun Khaldar (Winterspring).
+to the Weald (Felwood); the Weald north to Dun Khaldar (Winterspring); Thornmaw west to the Sorrowtide Coast (Booty Bay's pirate cape, straight
+after Stranglethorn: Steve 2026-12-17).
