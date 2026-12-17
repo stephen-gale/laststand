@@ -97,7 +97,7 @@ the band's bottom up to five above it.
   with three new quests, a banner "New bonus zone · [zone] · 1.5× quest XP · fly there for +N XP". A **breadcrumb** stands at the top of the quest log ("Report to the [zone] · Fly there · +N XP"): landing there
   pays **0.35 × a quest's XP** (`CHAIN.crumb`) and a banner.
   **Rewards to choose** (WoW's): every quest offers **3 items** (`CHAIN.rewards`), rolled when it's offered and shown on its
-  card from the start under "Possible rewards:", none picked (icons with the green ▲ or red ▼ against what's worn; tap one to see it, again to close it), of your own class, each a
+  card from the start under "Reward options:", none picked (icons with the green ▲ or red ▼ against what's worn; tap one to see it, again to close it), of your own class, each a
   different kind of piece where it can be (pieces you're missing likelier, as drops), the first a blue 10% of the time.
   Handing it in ("Choose your reward:", none picked), **tap the one you want** (Complete Quest waits till you do); it goes straight into your bag.
   Below level 6 a quest asks half as many, rounded up. A zone is picked from those with at least three quests it has
@@ -403,8 +403,8 @@ the band's bottom up to five above it.
   tavern's door (a short fade while it comes in). **No cooldown.** Moving, attacking, an ability, tapping an
   enemy stops it ("Interrupted"); each hit you take sets it back 1 s. It takes you off the horse and
   turns auto attack off. A cast bar shows over his head.
-- **The run goes on** until you quit (pause → Leave town; Change character only steps out); a summary shows the quests completed, time,
-  enemies defeated (and of each type), XP gained and the greens found.
+- **Play goes on** until you quit (pause → **Quit**, straight to the character select with no summary; Change character
+  only steps out).
 - **Falling** (2026-12-16, Steve: "run back to their corpse like in WoW") doesn't end it. You lie where you fell and
   everything that was after you gives up and walks home, healing (a boss too); "You died." and **Release Spirit**. You
   rise as a **ghost** at the zone's graveyard (by its flight master; in the city, the tavern's door), the world grey and
