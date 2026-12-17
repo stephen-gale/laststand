@@ -78,7 +78,7 @@ export const SNOW_CHUNKS: ChunkDef[] = [
       '.###.............####.',
       '.................##...',
     ] },
-  { id: 'longhouse', name: "The Longhouse", role: 'piece', mark: 'longhouse', // the longhouse in a clearing backed by pines
+  { id: 'snowden', name: "The Frostfur Den", role: 'piece', mark: 'snowden', // the furbolgs' den in a clearing backed by pines
     map: [
       '......................',
       '.........#####........',
