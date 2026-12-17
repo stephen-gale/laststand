@@ -698,8 +698,8 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
     census doc lists every Classic zone's named places and what became of each): 45 more, each a set piece chunk of its
     zone's deck and a model of its own (`scripts/blender/lm_census.py`, `lm_census2.py`, `lm_census3.py`), camp mobs in
     brackets. **The Goldmeadows** (Elwynn and Westfall, Redridge and Loch Modan folded in): the Old Windmill (harvest
-    golems), the Burnt Village (Redmask outlaws), the Gnoll Camp, the Lakeside Keep with its bridge (gnolls), the Old Dam
-    (kobolds), the Abbey (wolves, boars), the Mage's Tower (outlaws). **Highbough Wilds:** the Fallen Citadel and the Ogre
+    golems), the Burnt Village (Redmask outlaws), the Gnoll Camp, the Lakeside Keep with its bridge (gnolls), the Old
+    Orchard (boars among the windfalls; `lm_orchard.py`, in the Old Dam's place, 2026-12-17), the Abbey (wolves, boars), the Mage's Tower (outlaws). **Highbough Wilds:** the Fallen Citadel and the Ogre
     Camp (ogres), the Twin Colossi (hippogryphs, treants), the Dream Gate (faerie dragons, treants). **Blighted Marches:**
     the Scourge Ziggurat, the Plague Cauldron, the Fallen Gate, the Hero's Tomb, the Necropolis hanging overhead on chains
     over a ring of rock (the Scourge). **Thornmaw Jungle:** the Blood Arena (trolls), the Hunters' Camp (tigers, panthers,

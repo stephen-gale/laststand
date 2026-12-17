@@ -357,12 +357,12 @@ deck('plains', [
     ('mill', 'piece', 'The Lumber Mill', "the outlaws' mill against the copse it cuts", side, G, None, {'mark': 'mill'}),
     ('minehead', 'piece', 'The Mine Head', "the kobolds' mine in the lee of a crescent of rock", hollow, G, None, {'mark': 'minehead'}),
     ('koboldcamp', 'piece', 'Candle Glade', 'the kobold camp beside a long broken copse', ridge, G, None, {'mark': 'koboldcamp'}),
-    # (The WoW zone census's, 2026-12-16: Westfall's mill and Moonbrook, Redridge's and Loch Modan's sights folded in, Northshire, Azora.)
+    # (The WoW zone census's, 2026-12-16: Westfall's mill and Moonbrook, Redridge's sights folded in, Northshire, Azora; the orchard in the Old Dam's place, 2026-12-17.)
     ('windmill', 'piece', 'The Old Windmill', 'the windmill in the lee of a crescent of copse', hollow, G, None, {'mark': 'windmill'}),
     ('burntvillage', 'piece', 'The Burnt Village', 'the burnt village out on open ground', open_piece, G, None, {'mark': 'burntvillage'}),
     ('gnollcamp', 'piece', 'The Gnoll Camp', "the gnolls' camp in a ring of copses", ring, G, None, {'mark': 'gnollcamp'}),
     ('lakekeep', 'piece', 'The Lakeside Keep', 'the keep and its bridge against a rise', side, G, None, {'mark': 'lakekeep'}),
-    ('dam', 'piece', 'The Old Dam', 'the dam against a great rise, the loch behind', side, G, None, {'mark': 'dam'}),
+    ('orchard', 'piece', 'The Old Orchard', 'the orchard out on open grass, copses at its corners', open_piece, G, None, {'mark': 'orchard'}),
     ('abbey', 'piece', 'The Abbey', 'the abbey in the lee of a crescent of wood', hollow, G, None, {'mark': 'abbey'}),
     ('magetower', 'piece', "The Mage's Tower", 'the tower in a ring of copses', ring, G, None, {'mark': 'magetower'}),
     ('grass', 'link', 'The Long Grass', 'open grass, a few copses', flats, G, None),
