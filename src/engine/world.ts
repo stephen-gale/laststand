@@ -954,8 +954,9 @@ function townZone(_seed: number): Zone {
   let s = CITY_SEED; // (one city for everyone, whatever its seed: Steve, 2026-12-16)
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const c = { x: CELL / 2, z: CELL * 4 };
-  // (The grand north gate by the archery range, at the head of the east lane: the road on to the Goldmeadows.)
-  const town = layTown(r, c, [...(['s', 'e', 'w'] as Side[]).map(side => ({ side, toward: c })), { side: 'n' as Side, toward: { x: c.x - 28, z: c.z } }], TOWN.wide, TOWN.deep, 'city');
+  // (The grand north gate in the middle of the north wall, at the head of the main avenue (Steve 2026-12-17: "centre
+  // top, not top left"): the road on to the Goldmeadows.)
+  const town = layTown(r, c, [...(['s', 'e', 'w'] as Side[]).map(side => ({ side, toward: c })), { side: 'n' as Side, toward: { x: c.x + 4, z: c.z } }], TOWN.wide, TOWN.deep, 'city');
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill('forest'));
   // (Its north gate is the road on to the Goldmeadows, on foot: Steve 2026-12-17, "Have the city lead to the first zone",
   // "Have the gate open north for the city, so you're progressing forwards".)

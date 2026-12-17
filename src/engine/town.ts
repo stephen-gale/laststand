@@ -94,24 +94,24 @@ export type TownKind = 'city' | 'settlement';
 /** Which way a building's door faces: south (toward the camera), north, east or west. */
 const DOOR = { s: 0, n: Math.PI, e: Math.PI / 2, w: -Math.PI / 2 } as const;
 /** The city's own streets beyond the gates' (in plan metres from the walls' middle, x mirrored: the plan has its main
- *  avenue at x -4, the game's south gate at +4): the square, the avenue on north to the Wizard's Sanctum, the street along the
- *  garrison's front, a lane down each side (the east one on to the north gate) and a street along the south. */
+ *  avenue at x -4, the game's south gate at +4): the square, the avenue on north through the garrison to the grand north
+ *  gate in the middle of the north wall (Steve 2026-12-17), the street along the garrison's front, a lane down each side
+ *  and a street along the south. */
 const CITY_STREETS: [[number, number], [number, number]][] = [
-  [[-4, 4], [-4, -12]], [[-29, -7], [26, -7]], [[-9, 1.5], [1, 1.5]], [[-9, 4.5], [1, 4.5]], [[-9, 7], [1, 7]], // (the square: its well in the middle)
+  [[-4, 4], [-4, -23]], [[-29, -7], [26, -7]], [[-9, 1.5], [1, 1.5]], [[-9, 4.5], [1, 4.5]], [[-9, 7], [1, 7]], // (the square: its well in the middle)
   [[-20, -7], [-20, 15]], [[16, -7], [16, 15]], [[-29, 15], [29, 15]],
-  [[16, -7], [16, -19]], [[16, -19], [18.9, -21]], // (the east lane on north to the north gate, the road to the Goldmeadows)
 ];
 /** The city, building by building (Steve, 2026-12-16: hand-built, one city for everyone). In plan metres (see
- *  CITY_STREETS) and the way each door faces. North (the top): the garrison: the barracks, the Wizard's Sanctum at the
- *  avenue's head and the archery range, catapults in the north-east corner, the Shadowed Hall tucked into the north-west
- *  one. Between the garrison street and the gates' street: the market by the square, the tavern, the smithy, the
+ *  CITY_STREETS) and the way each door faces. North (the top): the garrison either side of the avenue on to the north
+ *  gate: the barracks and the archery range, the Wizard's Sanctum in the north-east corner with catapults by it, the
+ *  Shadowed Hall tucked into the north-west one. Between the garrison street and the gates' street: the market by the square, the tavern, the smithy, the
  *  lumber mill and houses. South of it: the church facing the square, the Tree Shrine by the west gate, and rows of
  *  houses facing their streets. */
 const CITY_PLAN: [string, number, number, keyof typeof DOOR][] = [
   // The garrison.
-  ['t_sanctum_colour', -4, -16.5, 's'], ['t_barracks_colour', -18, -15.5, 's'], ['t_archery_colour', 10, -16.5, 's'],
+  ['t_sanctum_colour', 24, -15, 's'], ['t_barracks_colour', -18, -15.5, 's'], ['t_archery_colour', 10, -16.5, 's'],
   ['t_weaponrack', -21, -9.6, 's'], ['t_weaponrack', -15, -9.6, 's'], ['t_target', 7, -9.6, 's'], ['t_target', 10, -9.6, 's'], ['t_target', 13, -9.6, 's'],
-  ['t_catapult_colour', 21.5, -19, 'n'], ['t_catapult_colour', 27, -19, 'n'], ['t_hall_dark', -27.5, -18, 's'],
+  ['t_catapult_colour', 30, -19.5, 'n'], ['t_catapult_colour', 30, -12, 'n'], ['t_hall_dark', -27.5, -18, 's'],
   ['tree_b', -10.5, -14, 's'], ['tree_a', -10.5, -19.5, 's'], ['tree_a', 1.5, -12.5, 's'], ['tree_b', 2, -18.5, 's'],
   // Between the garrison street and the gates' street.
   ['t_market_colour', -13, -1.5, 's'], ['t_tavern_colour', 4, -1.5, 's'], ['t_blacksmith_colour', 12, -1.5, 's'],
@@ -219,7 +219,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   }
   // The streets: from each gate in to the square in the middle.
   const inner = gates.map(g => ({ x: g.at.x - SIDE_OUT[g.side].x * 3, z: g.at.z - SIDE_OUT[g.side].z * 3 }));
-  // (The city's north gate joins its east lane instead: CITY_STREETS.)
+  // (The city's north gate joins the main avenue instead: CITY_STREETS.)
   const streets: [Vec, Vec][] = gates.map((g, k) => [g.at, inner[k]] as [Vec, Vec]).concat(inner.filter((_, k) => !(city && gates[k].side === 'n')).map(p => [p, c] as [Vec, Vec]));
   // (A big town: lanes across it too, a quarter of the way in from each side, so its blocks fill with houses.)
   if (big > 8) for (const f of [-0.25, 0.25]) {

@@ -24,6 +24,7 @@ ROOF = Paint('#2e4f94', top='#4a6cb4', dark=0.45, blotch=0.25, var='#264080')
 BLUE = Paint('#24438a', top='#34589e', dark=0.4, blotch=0.2)
 GOLD = Paint('#c8962e', top='#f0c860', dark=0.35, blotch=0.2, smooth=True)
 IRON = Paint('#2e2c2a', top='#4a4642', dark=0.6, blotch=0.3)
+BLACK = Paint('#161412', top='#2c2926', dark=0.5, blotch=0.2)  # (the portcullis' iron)
 WOOD = Paint('#5a3e26', top='#7a5a3a', dark=0.5, blotch=0.35)
 FIRE = Paint('#ff8a20', dark=1.0, glow=('#ff7010', 2.0))
 MARBLE = Paint('#d8d4ca', top='#f0ece2', dark=0.35, blotch=0.22, var='#c4beb0', freq=0.9, smooth=True)
@@ -103,10 +104,15 @@ def city_gate():
         k.box((0.55, 0.36, 0.6), (0, face * (D / 2 + 0.1), 5.55), paint=GOLD, bevel=0.03)
         crenel_row(k, -2.9, 2.9, face * (D / 2 - 0.3), 10.2, STONE, step=0.95)
         banner(k, 0, face * (D / 2), 9.8, face)
-    # (The portcullis, drawn up into the arch.)
-    for i in range(7): k.box((0.1, 0.1, 1.4), (-1.35 + i * 0.45, -0.3, 4.2), paint=IRON)
-    k.box((3.0, 0.12, 0.12), (0, -0.3, 4.5), paint=IRON)
-    for i in range(4): k.box((0.09, 0.09, 0.09), (-1.35 + i * 0.9, -0.3, 4.1), paint=IRON)
+    # (The portcullis, drawn up just inside the front of the arch (Steve, 2026-12-17: open, but a bit of it showing at the
+    # top, black spikes pointing down as if it could drop if the city were attacked): a black iron lattice at each end, its bars'
+    # spiked feet hanging below the crossbars, the rest hidden up in the masonry.)
+    for PY in (-D / 2 + 0.45, D / 2 - 0.45):  # (one at each end of the passage: seen from the city and from the road)
+        for i in range(9):
+            x = -1.4 + i * 0.35
+            k.box((0.13, 0.13, 2.2), (x, PY, 4.3), paint=BLACK)
+            k.cyl(0.01, 0.085, 0.42, (x, PY, 3.88), n=6, paint=BLACK)
+        for z in (4.45, 4.95, 5.45): k.box((3.1, 0.15, 0.13), (0, PY, z), paint=BLACK)
     # (The road's flags through the passage, and braziers either side out front and in.)
     k.box((3.2, D + 1.6, 0.06), (0, 0, 0), paint=STONE_D)
     for sx in (-1, 1):

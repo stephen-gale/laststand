@@ -703,7 +703,8 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   grand north gate stands open (Steve 2026-12-17: "Have the city lead to the first zone", "Have the gate open north for
   the city, so you're progressing forwards", "Like stormwind, have a grander exit also"): a gatehouse of twin
   blue-roofed towers (`lm_city_gate`, `scripts/blender/city_gate.py`, drawn ×`GRAND.scale` 1.12 over the wall's gate
-  section and its neighbours) at the head of the east lane by the archery range, and three pairs of stone heroes
+  section and its neighbours) in the middle of the north wall at the head of the main avenue (Steve 2026-12-17: "centre
+  top, not top left"; the Wizard's Sanctum moved to the north-east corner to clear the avenue), and three pairs of stone heroes
   (`lm_hero_statue`) lining the road out (`GRAND` in `town.ts`); the road runs on to the city's pass (`townZone` in
   `world.ts`, `CITY_OUT` 26 m past the gate, the woods kept off it) and on to the Goldmeadows' south pass (the plan's
   `s 16 town`), arriving by the orchard south of Lionsford; walking back in lands you just inside the north gate. The
