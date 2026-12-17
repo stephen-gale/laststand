@@ -466,10 +466,8 @@ the band's bottom up to five above it.
 - **A quest handed in** gives its XP (by its level, as below) and the **reward you picked** of its three, **straight into your
   bag** (two-handed weapons only from level 10, when you can use them). With the bag full it drops at your feet instead, and
   stays there ("Bag full" as you reach it) till you've made room and walk over it.
-- **The Hearthstone** (a round button bottom left, hidden only inside the walls it would bring you back to): a **5 s**
-  cast, then you're back by **the last flight master you flew to** (`State.hearthSeed`): out in the wild, the quest
-  zone's settlement, the same layout of that zone you left even if you've flown on since; if it was the city, by the
-  tavern's door (a short fade while it comes in). **No cooldown.** Moving, attacking, an ability, tapping an
+- **The Hearthstone** (a round button bottom left, hidden only inside the city's walls): a **5 s**
+  cast, then you're **back in your city**, by the tavern's door, wherever you were (a short fade while it comes in). **No cooldown.** Moving, attacking, an ability, tapping an
   enemy stops it ("Interrupted"); each hit you take sets it back 1 s. It takes you off the horse and
   turns auto attack off. A cast bar shows over his head.
 - **Play goes on** until you quit (pause → **Quit**, straight to the character select with no summary; Change character
@@ -575,7 +573,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   the city (with its name) and every zone out in the wild open at your level but the one you're in (by name; those not open yet greyed at the foot, what each waits on under its name, "Unlocks at level N" while you're below it, then "N more quests in <the zone before>", and the level-up banner names a zone opening at that level), one full-width button to a row (Steve 2026-12-16), each with its painted icon on the left (`public/zones/<zone>.webp`, made by `scripts/blender/zone_icons.py` from its game-icons symbol `zone_<zone>`; the city the Alliance lion), the quest zone on top, a little taller; it (and the city, with a
   talent point to spend) come first, edged and lit gold, "Quests" (or "Talents") under their name. Pick one: a short fade while it's laid out, and you land beside its flight master, its camps asleep. Loot lying
   about comes with you; whatever was fighting you, and a boss, stay behind. Each zone's shrines are fresh each visit.
-- **The Hearthstone** brings you back to the last flight master flown to (the zone changes if you've flown on since).
+- **The Hearthstone** always brings you back to your city, by the tavern's door.
 - **Place names** (`src/engine/names.ts`), the same every visit (Steve: no made-up names drawn afresh): each wild zone
   has a name in WoW's style with the mood of the WoW zone it is closest to (familiar, but genuine alternatives,
   not parodies: Steve), and its settlement one in the spirit of that zone's best-known town:

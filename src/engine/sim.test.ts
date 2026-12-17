@@ -841,13 +841,8 @@ describe('a run', () => {
     expect(both).toBe(true);
   });
 
-  it('the Hearthstone: a cast, then back by the last flight master flown to (the city\'s tavern, if it was the city\'s); moving stops it, a hit sets it back, and it can be used again straight away', () => {
+  it('the Hearthstone: a cast, then back in the city by the tavern, wherever you were; moving stops it, a hit sets it back, and it can be used again straight away', () => {
     const s = arena(), z = zone(s.worldSeed);
-    // (In the zone it binds you to: back to its flight master, the zone as it was.)
-    const same = run(structuredClone(s), secs(HEARTH.cast + 0.2), (n: number) => ({ hearth: n === 0 }));
-    expect(same.s.worldSeed).toBe(s.worldSeed); expect(same.events.some(e => e.type === 'flew')).toBe(false);
-    expect(Math.hypot(same.s.player.pos.x - z.flight.land.x, same.s.player.pos.z - z.flight.land.z)).toBeLessThan(1.5);
-    s.hearthSeed = zoneSeed(s.townSeed, 'town');
     let r = run(s, 1, { hearth: true });
     expect(r.s.player.hearthT).toBeGreaterThan(HEARTH.cast - 0.1);
     r = run(r.s, secs(HEARTH.cast - 0.5));
@@ -1463,16 +1458,10 @@ describe('zones', () => {
       // On to another zone, and the Hearthstone home.
       const on = ZONES.find(x => x !== k)!;
       r = run(r.s, 1, { fly: on }); expect(zone(r.s.worldSeed).kind).toBe(on);
-      // The Hearthstone from out in that zone: back to its flight master (the same layout); from the city, back there too.
-      const onSeed = r.s.worldSeed; r.s.player.pos = { x: r.s.player.pos.x + 30, z: r.s.player.pos.z }; r.s.enemies = [];
-      r = run(r.s, secs(HEARTH.cast + 0.5), (n: number) => ({ hearth: n === 0 }));
-      expect(r.s.worldSeed).toBe(onSeed); expect(Math.hypot(r.s.player.pos.x - zone(onSeed).flight.land.x, r.s.player.pos.z - zone(onSeed).flight.land.z)).toBeLessThan(1.5);
       r = run(r.s, 1, { fly: 'town' }); expect(r.s.worldSeed).toBe(town);
-      r = run(r.s, 1, { fly: k }); r = run(r.s, secs(HEARTH.cast + 0.5), (n: number) => ({ hearth: n === 0 }));
-      expect(zone(r.s.worldSeed).kind).toBe(k);
     }
-    { // (Bound to the city, the Hearthstone brings you home to it, by the tavern.)
-      const c = flyTo(newGame(5, town), 'jungle').s; c.hearthSeed = town; c.enemies = [];
+    { // (Out in a zone, the Hearthstone always brings you home to the city, by the tavern.)
+      const c = flyTo(newGame(5, town), 'jungle').s; c.enemies = [];
       const r = run(c, secs(HEARTH.cast + 0.5), (n: number) => ({ hearth: n === 0 }));
       expect(r.s.worldSeed).toBe(town);
       expect(Math.hypot(r.s.player.pos.x - townOf(r.s).hearth.x, r.s.player.pos.z - townOf(r.s).hearth.z)).toBeLessThan(1.5);
