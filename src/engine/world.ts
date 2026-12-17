@@ -6,7 +6,7 @@
 // which is what lets the game load it lazily as you move.
 import { rand } from './rng';
 import type { ShrineKind } from './talents';
-import { SPREAD, type EnemyType } from './tuning';
+import { ROAD, SPREAD, type EnemyType } from './tuning';
 import type { Vec } from './types';
 import { SETTLEMENT, TOWN, gateAt, inTown, layTown, type Side, type Town } from './town';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
@@ -613,6 +613,21 @@ function openCamps(r: () => number, rooms: Cave['rooms'], inner: Vec[], open: Se
 /** Whether a point is open ground in an area (on an open cell). */
 export const caveOpenAt = (z: Zone, p: Vec) => !!dungeonAt(z, p)?.open.has(`${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`);
 /** Whether a body could stand here: open ground in the forest, or an open cell in an area. */
+/** Within `clear` m of a chunked zone's roads as they're drawn (ROAD, `Cave.road`): kept clear of mobs. */
+export function nearRoad(road: Set<string> | undefined, p: Vec, clear = ROAD.clear): boolean {
+  if (!road?.size) return false;
+  const reach = ROAD.r * CELL + clear, cx = Math.floor(p.x / CELL), cz = Math.floor(p.z / CELL), n = Math.ceil(reach / CELL);
+  for (let i = cx - n; i <= cx + n; i++) for (let j = cz - n; j <= cz + n; j++)
+    if (road.has(`${i},${j}`) && Math.hypot((i + 0.5) * CELL - p.x, (j + 0.5) * CELL - p.z) < reach) return true;
+  return false;
+}
+/** Whether the walk from `a` to `b` keeps clear of the roads all the way (a mob pacing about its spot). */
+export function roadFree(road: Set<string> | undefined, a: Vec, b: Vec, clear = ROAD.clear): boolean {
+  if (!road?.size) return true;
+  const d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(d));
+  for (let t = 0; t <= n; t++) if (nearRoad(road, { x: a.x + (b.x - a.x) * t / n, z: a.z + (b.z - a.z) * t / n }, clear)) return false;
+  return true;
+}
 export const standable = (z: Zone, p: Vec) => (dungeonAt(z, p) ? caveOpenAt(z, p) : openness(z, p) <= 0);
 
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
@@ -847,7 +862,7 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
   const key = (p: Vec) => `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`, avoid = [lair, ...shrines];
   const spread = deck ? spreadCamps(seed, camps, (p, home) => {
     const k = key(p), h = key(home);
-    if (!cave.open.has(k) || cave.lava.has(k) || cave.built.has(k) || cave.road?.has(k) || siteClear.has(k) || nearYard(laid.yard, p)) return false;
+    if (!cave.open.has(k) || cave.lava.has(k) || cave.built.has(k) || nearRoad(cave.road, p) || siteClear.has(k) || nearYard(laid.yard, p)) return false;
     // (The same country as its spot: the shallows or dry ground, the highlands or the lowland, the farmland or not, so the
     // naga keep to the water, the owlbeasts to the heights and the harvest golems to the fields.)
     if (cave.water.has(k) !== cave.water.has(h) || !!cave.alt?.has(k) !== !!cave.alt?.has(h) || !!cave.farm?.cells.has(k) !== !!cave.farm?.cells.has(h)) return false;
