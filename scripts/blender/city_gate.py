@@ -94,7 +94,8 @@ def city_gate():
     for sx in (-1, 1):
         k.box((1.6, D, 5.0), (sx * 2.4, 0, 0), paint=STONE, bevel=0.04)
         k.box((1.9, D + 0.3, 0.5), (sx * 2.4, 0, 0), paint=STONE_D)
-    k.cyl(1.6, 1.6, D, (0, D / 2, 4.0), rot=(90, 0, 0), n=16, paint=STONE_D, cap=False)
+    # (No vault tube through the passage: a whole one curved up out of the road (Steve, 2026-12-17: "like a half bowl in a
+    # skate park"); the block over it is the passage's flat ceiling.)
     k.box((6.4, D, 5.2), (0, 0, 5.0), paint=STONE, bevel=0.04)
     for face in (-1, 1):
         # (The arch's ring of wedge stones and its gold keystone.)
