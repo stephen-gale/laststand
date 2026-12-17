@@ -1648,6 +1648,8 @@ Steve, 2026-12-15: each class has **one epic (purple) set**, the best there is, 
   banner ("[name] · Epic!"), the golden flash and a sound of its own (`sfx.epicDrop`).
 
 ## Transmog (the wardrobe)
+A card explains it once per character (Steve, 2026-12-17; `mogCard` on the character): the first time they come into
+their city (flown, hearthed or setting out) after spending a talent point, so never on the visit they spent it.
 Steve, 2026-12-15: every armour piece of your own kind (plate, leather or cloth) you pick up **collects its look for good**
 (`looks` on the character: the slot and its class, Recruit's to Champion's; an epic counts as the top class), even once
 it's sold or discarded; what's worn and in the bag count too. **Tap the city's blacksmith** (every city has one: the

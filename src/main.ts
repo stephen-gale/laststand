@@ -333,15 +333,29 @@ async function start() {
   const hideTip = () => { tipEl.hidden = true; };
   /** What a ding brings, shown one card at a time; the first talent point brings a card explaining talents too, with the
    *  building where this class learns them (`building`). */
-  type Learned = ReturnType<typeof learnedAt>[number] & { building?: { kind: string; scale: number; sy?: number } };
+  type Learned = ReturnType<typeof learnedAt>[number] & { building?: { kind: string; scale: number; sy?: number }; seen?: () => void };
   const learnQueue: Learned[] = [];
   let learnArt: BuildingPortrait | null = null;
   /** The card that explains talents (Steve, 2026-12-16): once per character, with their first talent point (level 10). */
   const talentsCard = (): Learned | null => {
     const b = townOf(state).pieces.find(q => q.kind.startsWith(CLASS_UI[CLS].trainer.piece));
     const where = CLASS_UI[CLS].trainer.name;
-    return { icon: '', name: 'Talents', kind: 'Talent point', building: b,
+    return { icon: '', name: 'Talents', kind: 'Talent point', building: b, seen: () => { profile.talentCard = true; },
       line: `Every level from now on brings a talent point. Talents make your abilities stronger or change how they work.<br><br>When you go back to your city, spend them at the <b>${where}</b>: fly there from any flight master or use your Hearthstone.` };
+  };
+  /** The card that explains transmog (Steve, 2026-12-17): once per character, the first time they come into their city
+   *  after spending a talent point (so never on the visit they spent it, with the trainer still on their mind). */
+  const mogCard = (): Learned | null => {
+    const b = townOf(state).pieces.find(q => q.kind.startsWith('t_blacksmith_'));
+    return { icon: '', name: 'Transmog', kind: 'Wardrobe', building: b, seen: () => { profile.mogCard = true; },
+      line: `Every armour look you pick up is yours to keep, even once you sell the piece.<br><br>Tap the <b>Blacksmith</b> in your city to open the Wardrobe and wear any look you've collected over the gear you have on. Only the look changes: the stats stay the piece's own.` };
+  };
+  /** Into the city: the transmog card, if it's due. */
+  const cityCards = () => {
+    if (profile.mogCard || spent(profile.talents) === 0 || zoneKind(state.worldSeed) !== 'town') return;
+    const c = mogCard(); if (!c) return;
+    learnQueue.push(c);
+    if (!learnOpen && !learnSoon) { learnSoon = true; setTimeout(() => { learnSoon = false; showLearned(); }, 1200); } // (once the loading screen's gone and the city's name has shown)
   };
   let learnOpen = false, learnSoon = false;
   const learnEl = $('learned');
@@ -354,7 +368,8 @@ async function start() {
     const nx = nextLearned(state.level);
     learnEl.innerHTML = `<div class="card${n.building ? ' talents' : ''}"><button class="x" aria-label="Close">×</button><p class="kind">${n.kind}</p>${n.building ? '<canvas class="hall"></canvas>' : `<div class="ic">${n.icon}</div>`}<h2>${n.name}</h2><p>${n.line}</p>${nx && !n.building ? `<p class="next">Next move learned at level ${nx.level}: ${nx.name}</p>` : ''}<button class="ok">OK</button></div>`;
     learnEl.hidden = false;
-    if (n.building) { learnArt = new BuildingPortrait(learnEl.querySelector('canvas')!, n.building); profile.talentCard = true; saveProfile(profile); }
+    if (n.building) learnArt = new BuildingPortrait(learnEl.querySelector('canvas')!, n.building);
+    if (n.seen) { n.seen(); saveProfile(profile); }
     const close = () => { learnEl.hidden = true; learnArt?.dispose(); learnArt = null; if (learnQueue.length) { learnOpen = false; paused = false; showLearned(); return; } learnOpen = false; paused = false; last = performance.now(); };
     learnEl.querySelector('.x')!.addEventListener('click', close); learnEl.querySelector('.ok')!.addEventListener('click', close);
   }
@@ -658,6 +673,7 @@ async function start() {
     overlay.classList.remove('on', 'page'); document.body.classList.remove('menu'); pauseBtn.classList.remove('hidden'); paused = false;
     // The town you're setting out from.
     showBanner(placeNow(), 'Town');
+    cityCards();
   };
   /** The run is over (complete, died or quit): the character keeps its XP and what it found. */
   let ended = false;
@@ -1344,7 +1360,7 @@ async function start() {
               profile.townSeed = state.townSeed; profile.recent = structuredClone(state.recent); saveProfile(profile); // (a new town kept from now on; the zone flown to remembered)
               // Another zone: its loading screen while it's laid out and its scenery comes in round you.
               const fade = $('fade'); fade.innerHTML = loadingScreen(esc(placeNow())); fade.classList.add('on'); paused = true; prev = state;
-              acc = 0; setTimeout(() => { view.reset(state); void Promise.all([view.prepare(state), new Promise(r => setTimeout(r, 400))]).then(() => { fade.classList.remove('on'); paused = false; last = performance.now(); setTimeout(keepRun, 0); }); }, 250);
+              acc = 0; setTimeout(() => { view.reset(state); void Promise.all([view.prepare(state), new Promise(r => setTimeout(r, 400))]).then(() => { fade.classList.remove('on'); paused = false; last = performance.now(); setTimeout(keepRun, 0); cityCards(); }); }, 250);
               break;
             }
             if (e.type === 'hearthed') {
