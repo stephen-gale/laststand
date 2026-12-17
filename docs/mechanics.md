@@ -503,7 +503,7 @@ the band's bottom up to five above it.
   chunks is a **place** (`src/engine/explore.ts`), named after its landmark if it holds one (`MARK_NAMES` in
   `landmarks.ts`) or else after its design ("The Long Grass"; a design laid twice in a zone gets the way it lies from the
   zone's middle in front: "The Northern Long Grass"). You land knowing only the settlement's place; walking into another
-  brings up "Discovered: [its name]" and gives **0.5% of the XP your level takes**, rounded (`DISCOVER`; none in the first five levels, about a fifth
+  brings up "Discovered: [its name]" and gives **0.5% of the XP your level takes**, rounded but at least 1 (`DISCOVER`; 1 XP in the first five levels, about a fifth
   of a level for a whole zone; Steve 2026-12-17: it was 0.1 × a quest's and walking out of the city reached level 3), once each visit (a zone's laid out
   afresh each flight). The full map hides places not yet found under a soft dark fog; shrines, quest objectives, givers,
   the flight master and loot show on it all the same, and the mini map is never fogged (as WoW's). Every place found
