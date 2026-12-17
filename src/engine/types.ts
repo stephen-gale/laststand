@@ -86,7 +86,7 @@ export type Phase = 'fight' | 'dead' | 'ghost'; // (a run goes on, quest after q
 export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number; rare?: { slot: number; name: string } } // rare: its rare elite, decided as it (re)appears so the maps can show it (the `slot`th of its enemies)
 
 /** The zones flown to and quests taken lately, most recent first (kept with the character). */
-export interface Recent { zones: Ground[]; quests: QuestId[]; been?: Ground[] } // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
+export interface Recent { zones: Ground[]; quests: QuestId[]; been?: Ground[]; done?: Partial<Record<Ground, number>> } // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
 
 export interface State {
   tick: number; seed: number; worldSeed: number; townSeed: number; // (worldSeed: the zone you're in; townSeed: your town's, kept from run to run)
@@ -102,11 +102,12 @@ export interface State {
   petFamily?: PetFamily | null; // the Hunter's tamed beast (kept with the character), and the pet itself while it's out
   pet?: Pet | null;
   killsBy: Partial<Record<EnemyType, number>>; // this run's kills by type
-  givers: Giver[]; // the quest zone's three quest givers and their quests (how many of its items or kills you have)
-  questZone: ZoneKind; // where the quests are just now (the flight master says): its settlement's givers have them. All three handed in, the quests move to another zone
+  givers: Giver[]; // the quest givers whose quests matter: the quest zone's three, the zone you're in's three, and any whose quest you've taken (how many of its items or kills you have)
+  questZone: ZoneKind; // the bonus zone (the flight master says): its quests pay QUEST.bonus × XP. Its three givers all done, it moves to another zone
   hearthSeed: number; // the Hearthstone's home: the last flight master flown to (that zone's world seed; the city's if it was the city)
   quests: number; // quests handed in this run
-  zoneQuests?: QuestId[]; // the quests the givers have given in this zone (since the quests moved here): their follow-ups are fresh ones
+  zoneQuests?: QuestId[]; // the quests the quest zone's givers have given (since the quests moved there): their follow-ups are fresh ones
+  hereQuests?: QuestId[]; // the same for the zone you're in this visit, if it isn't the quest zone (every zone's givers have quests)
   crumb?: ZoneKind | null; // the quests have moved: a breadcrumb, paid on reaching that zone (CHAIN.crumb)
   seen?: { seed: number; areas: number[] }; // the places (chunks, `placesOf` in explore.ts) found in this layout of the zone: shown on the map, each gives XP (DISCOVER) once a visit
   recent: Recent; // the zones flown to and quests taken lately (kept with the character): offers lean away from them
@@ -131,6 +132,7 @@ export interface Input {
   cycle?: 1 | -1; // the next (1, clockwise: to the right on screen) or previous (-1) target button pressed this tick: as a tap on that enemy
   talk?: number | null; // a quest giver spoken to (their index): take their quest, or hand it in
   pick?: number; // handing in: which of the quest's rewards you chose (its index)
+  abandon?: number | null; // a taken quest given up (its giver's index), from the quest log
   bagFull?: boolean; // no room in your bag: a quest's reward is dropped at your feet, and items on the ground stay there
   hearth?: boolean; // the Hearthstone used this tick: back to the last flight master flown to, after its cast
   fly?: ZoneKind | null; // a zone picked from the flight master's list (standing by him): off you fly
@@ -172,8 +174,11 @@ export type GameEvent =
   | { type: 'questReady'; id: QuestId } // a quest's done: hand it in to its giver
   | { type: 'questDone'; id: QuestId; xp: number; giver: number; where?: ZoneKind } // a quest handed in (its XP, and its reward flies out)
   | { type: 'questAccept'; id: QuestId; giver: number } // a quest taken from a giver
+  | { type: 'questLogFull' } // a quest offered, but QUEST.log are on already
+  | { type: 'questAbandon'; id: QuestId; giver: number } // a quest given up (its giver offers it again)
   | { type: 'hearth'; on: boolean } // the Hearthstone's cast begun (on) or stopped short
   | { type: 'hearthed'; from: Vec; to: Vec } // its cast done: back by the last flight master flown to (the tavern's door in the city)
+  | { type: 'zoneOpened'; zone: ZoneKind } // a quest handed in opened the next zone on (ZONE_UNLOCK)
   | { type: 'questsMoved'; to: ZoneKind; xp: number } // (xp: the breadcrumb's, paid on reaching it)
   | { type: 'crumb'; to: ZoneKind; xp: number } // the breadcrumb paid: you've reached the zone the quests moved to
   | { type: 'rare'; id: number; name: string } // a rare elite among a camp waking

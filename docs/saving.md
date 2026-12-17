@@ -9,6 +9,7 @@ repo, so progress survives a cleared browser and moves between devices, a run in
 | The camera: behind him or top-down (Settings → Camera) | `warrior-camera` | `src/main.ts` |
 | Camera zoom, 70–160%, more is closer (Settings → Zoom) | `warrior-zoom` | `src/main.ts` |
 | View distance: 1, 1.5 or 2 (Normal, Far, Farthest; Settings → View distance; Far by default) | `warrior-sight` | `src/main.ts` |
+| Graphics: shadows, shadow distance, resolution, frame-rate cap, ground cover, particles, anti-aliasing (Settings → Graphics) | `questfall-gfx` | `src/ui/gfx.ts` |
 | The frame-rate counter, shown or hidden (Settings → Frame rate; hidden by default) | `warrior-fps` | `src/main.ts` |
 | Mini map: turns, or north up (Settings → Mini map) | `warrior-mapnorth` | `src/main.ts` |
 | The waypoint arrow, on or off (Settings → Waypoint arrow; off by default) | `warrior-guide` | `src/main.ts` |

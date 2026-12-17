@@ -2,6 +2,7 @@
 // humans, dwarves, gnomes and Nightwood Elves (the Alliance's). Those standing about turn to look at you as you pass
 // (no cheering or waving: Steve, 2026-12-16).
 import * as THREE from 'three';
+import { blobMesh } from './gfx';
 import type { Town } from '../engine/town';
 import type { Zone } from '../engine/world';
 import type { Vec } from '../engine/types';
@@ -80,6 +81,7 @@ export class Folk {
         const tone = SKIN[Math.floor(h * 997) % SKIN.length];
         for (const m of fig.materials) if (m.name === 'Skin') m.color.setRGB(tone[0], tone[1], tone[2]);
         fig.root.position.set(f.at.x, 0, f.at.z); fig.root.rotation.y = f.face;
+        fig.root.add(blobMesh(0.4)); // (a soft shadow under them: gfx.ts)
         this.group.add(fig.root);
         const stride = fig.actions.Walk ? 'Walk' : 'Walking_A'; // (the villagers' clip, or the races' figures')
         // (The races' townsfolk stand about in KayKit's idle, or the Universal Animation Library's, or talk: scripts/ual.mjs.)

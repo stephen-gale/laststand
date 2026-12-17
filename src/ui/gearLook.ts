@@ -5,6 +5,7 @@
 // style he's fighting in (a model per class and weapon type, tinted to the class's metal). Empty armour slots show
 // him unarmoured: bare-headed, a brown cloth shirt (no cape), brown cloth trousers, bare hands and sandals; empty
 // hands show the knight's own sword and round shield.
+import { figureHeights, keepPaint, paintFigure } from './paint';
 import * as THREE from 'three';
 import { ARMOUR_SLOTS, armourType, bracketOf, type GearSlot, type Item, type Style, type WeaponType } from '../engine/loot';
 import type { Figure } from './models';
@@ -91,7 +92,7 @@ function blackHair(head: THREE.Mesh | undefined) {
     tex = new THREE.CanvasTexture(c); tex.flipY = src.flipY; tex.colorSpace = src.colorSpace; tex.magFilter = src.magFilter; tex.minFilter = src.minFilter;
     hairTex.set(src, tex);
   }
-  const m = mat.clone(); m.map = tex; head.material = m;
+  const m = mat.clone(); m.map = tex; keepPaint(m); head.material = m;
 }
 
 /** Unarmoured, slot by slot: a brown cloth shirt (its sleeves on the upper arms), brown trousers, bare hands,
@@ -116,7 +117,7 @@ function prepare(f: Figure): Dressing {
   if (f.body.userData.dressing) return f.body.userData.dressing as Dressing;
   const d: Dressing = { mats: {}, own: null };
   const mat = (slot: GearSlot, from: THREE.MeshStandardMaterial) => {
-    if (!d.mats[slot]) { const m = from.clone(); m.userData.metal = m.metalness; m.userData.rough = m.roughness; d.mats[slot] = m; f.materials.push(m); d.own ??= from.map; }
+    if (!d.mats[slot]) { const m = from.clone(); keepPaint(m); m.userData.metal = m.metalness; m.userData.rough = m.roughness; d.mats[slot] = m; f.materials.push(m); d.own ??= from.map; }
     return d.mats[slot]!;
   };
   f.body.traverse(o => {
@@ -190,6 +191,7 @@ function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | und
   const { key, scale, tint } = lookOf(it);
   void propGroup(key).then(g => {
     if (hand.userData[name] !== want) return; // (changed again while it loaded)
+    figureHeights(g); // (the painted grain: paint.ts)
     const holder = new THREE.Group(); holder.name = name;
     if (ref) { holder.position.copy(ref.position); holder.quaternion.copy(ref.quaternion); holder.scale.copy(ref.scale); }
     if (!key.startsWith('aw_')) g.applyMatrix4(fw);
@@ -198,7 +200,7 @@ function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | und
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
       m.castShadow = true;
-      m.material = (Array.isArray(m.material) ? m.material : [m.material]).map(x => { const c = (x as THREE.MeshStandardMaterial).clone(); c.color.multiply(new THREE.Color(tint)); return c; })[0];
+      m.material = (Array.isArray(m.material) ? m.material : [m.material]).map(x => { const c = (x as THREE.MeshStandardMaterial).clone(); c.color.multiply(new THREE.Color(tint)); paintFigure(c, true); return c; })[0];
     });
     holder.add(g);
     hand.add(holder);

@@ -12,7 +12,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   two more to 3, four to 4, five to 5). From level 6 a level takes `860 × 1.6^((level − 1) / 6)` XP, × (1 + 0.12 per level past
   11), rounded to 10 (1,380 at level 7, 1,640 at 11, 2,740 at 15, 4,610 at 20). A pair of quests (one of each
   kind) at your level gives about 580 × the XP for mobs of that level (×1.6 every six levels) (260 + 200, the Chieftain 60, kills the
-  rest; a boss quest gives 320), so a level is a grind of about **a pair and a half of quests up to level 11** (roughly two of the old runs),
+  rest; a boss quest gives 320), so a level is a grind of about **a pair and a half of quests up to level 11** in the bonus zone (about two and a quarter elsewhere, where quests pay two thirds: `QUEST.bonus`),
   and more and more after.
 - **The ding:** each level heals you fully and raises your attributes: **+3 Strength, +2 Stamina, +1 Agility, +1
   Spirit** (from 20 / 20 / 15 / 15 at level 1; only what's above the level-1 values counts, the same as gear's
@@ -68,25 +68,33 @@ the band's bottom up to five above it.
   run is in, or their city); a strip of every character (tap to pick; the last card, **+ New**, makes one) and
   **Enter world**. Behind the dais, their race's homeland (`RACE_SCENE` in `src/ui/charStage.ts`: scenery, sky, light,
   snow, fireflies or motes, and the ambience of the matching zone). (Settings top right, the Character screen in the pause menu). Picking only shows them; Enter world as
-  another character swaps them in first (a reload, then straight in). Enter world carries on the run left with **Save and quit** (pause menu), just where you were; with none, a new run
-  from your town. Save and quit keeps the run (nothing ends) and goes home; a reload there stays home.
+  another character swaps them in first (a reload, then straight in). Enter world carries on the run left with **Change character** (pause menu), just where you were; with none, a new run
+  from your town. Change character keeps the run (nothing ends) and goes to the character select; a reload there stays
+  there (for that session). **Opening the game goes straight into the world** as the character last played (into their
+  run, or a new one from their town); only a first-time player starts on the character select.
 - You start in **your town**, by its flight master just inside the south gate, at full health, with your level, talents
   and gear; its name comes up. The town is kept from run to run; **New town**, under a divider at the foot of the
   flight master's list, asks "You will leave [the town] forever. Continue?" and, on Continue, lays out a new one and
   flies you there (your quests carry on), kept from then on. Its gates are shut: the flight master flies you out to the zones.
-- **The quest loop** (Steve, 2026-12-15): the quests are in **one zone at a time** (`State.questZone`), and **the
-  flight master tells you which**: on his list it comes first, edged and lit gold, "Quests" under it. Fly there and
-  **three quest givers** about its **settlement's** square each offer a quest of that zone, a gold **!** over their
-  head (and on the maps). **Tap one** within **5 m** to see their quest (its name, what it asks, its reward): **Accept**
-  takes it (its name and what it asks show in a banner); further off, "You are too far away!" in red. All three can be on at once, and **every quest taken counts each kill** that it wants (two on goblins both go up). A taken quest's
+- **The quest loop** (Steve, 2026-12-15; every zone, 2026-12-17): **every zone out in the wild has quests**: land
+  anywhere and **three quest givers** about its **settlement's** square each offer a quest of that zone (judged on the
+  layout you landed in), a gold **!** over their head (and on the maps). One zone at a time is the **bonus zone**
+  (`State.questZone`), and **the flight master tells you which**: on his list it comes first, edged and lit gold,
+  "Bonus: 1.5× quest XP" under it (zones with quests of yours on are edged too, "N of your quests"). **Its quests pay
+  the XP in the table below; anywhere else two thirds of it** (`QUEST.bonus` 1.5 in `tuning.ts`; Steve: what quests
+  gave before is now the bonus). Leaving a zone, its givers' offers go (a fresh lot next visit, none twice in a visit);
+  the bonus zone's stay where they were till it moves. **At most 6 quests on at once** (`QUEST.log`; taken or done and
+  not yet handed in): a giver tapped with the log full says "Your quest log is full (6)" in red. **Abandon Quest**: tap
+  a quest in the log to open its card, **Abandon Quest** at its foot, tap again to be sure; anywhere, any time; its
+  count goes and its giver offers it again (a boss quest's boss, if up, sinks back). **Tap one** within **5 m** to see their quest (its name, what it asks, its reward): **Accept**
+  takes it (its name and what it asks show in a banner); further off, "You are too far away!" in red. All three can be on at once (up to six from anywhere), and **every quest taken counts each kill** that it wants (two on goblins both go up). A taken quest's
   giver has a grey **?**; once it's done (a banner: "Objectives complete") a gold **?**: go back and tap them to
   **Complete Quest** for its XP and reward; then they've nothing more. Hand them in one at a time or all together.
   **Follow-ups** (Steve, 2026-12-15: never a clean place to stop): handing a quest in, its giver **offers another at once**
   (their gold **!** is back, a banner "More work"), a fresh quest of the zone (none twice since the quests came there),
   up to **3 from each giver** (`CHAIN.steps`), the card saying "part 2", "part 3"; a giver whose zone has no fresh quest left
-  has nothing more. **Once every giver has nothing more, the quests move**: a new zone is picked (never the one just done)
-  with three new quests, a banner "New quests · [zone] · fly there for +N XP", and the maps and arrow lead to the flight
-  master. A **breadcrumb** stands at the top of the quest log ("Report to the [zone] · Fly there · +N XP"): landing there
+  has nothing more. **Once every bonus zone giver has nothing more, the bonus moves**: a new zone is picked (never the one just done)
+  with three new quests, a banner "New bonus zone · [zone] · 1.5× quest XP · fly there for +N XP". A **breadcrumb** stands at the top of the quest log ("Report to the [zone] · Fly there · +N XP"): landing there
   pays **0.35 × a quest's XP** (`CHAIN.crumb`) and a banner.
   **Rewards to choose** (WoW's): every quest offers **3 items** (`CHAIN.rewards`), rolled when it's offered and shown on its
   card from the start under "Possible rewards:", none picked (icons with the green ▲ or red ▼ against what's worn; tap one to see it, again to close it), of your own class, each a
@@ -101,7 +109,12 @@ the band's bottom up to five above it.
   Needles) 8, Mistvale (Ashenvale) 9, Thornmaw Jungle (Stranglethorn) 15, the Weeping Fen (Dustwallow, Swamp of Sorrows)
   17, the Verdant Fells (Hinterlands) 20, the Highbough Wilds (Feralas) 21, the Sunscorch Expanse (Tanaris) 22, the Sorrowtide
   Coast (Azshara) 23, Emberfern Crater (Un'Goro) 24, the Jadeblight Weald (Felwood) 25, the Ashen Steppes (Burning
-  Steppes) 26, the Blighted Marches (Plaguelands) 27, Dun Khaldar (Winterspring) 28. Quests only go to open zones (levels
+  Steppes) 26, the Blighted Marches (Plaguelands) 27, Dun Khaldar (Winterspring) 28. **A zone also waits on the one
+  before it** (`ZONE_UNLOCK`, Steve 2026-12-17): in that order, a chain from the Goldmeadows, a zone opens at its level
+  only once **3 quests** have been handed in in the zone that opens just before it (`zoneLock`, `zoneBefore`;
+  `recent.done`, quests handed in per zone, kept with the character); a zone the quests have already been in
+  (`recent.been`) stays open. Handing in the quest that opens one shows "<zone> now open" (event `zoneOpened`); a level-up
+  that reaches a zone still waiting on quests says how many more and where. Quests only go to open zones (levels
   1–4: the starting zone's, over and over), and **a zone the quests have never been in for this character goes first**
   (`recent.been`, kept with the character; the earliest-opening first), so a zone newly opened is where they go next; once
   every open zone has had them, **offers lean towards the fresh** (`FRESH` in
@@ -110,10 +123,10 @@ the band's bottom up to five above it.
   1 − (1 − floor) × 0.6^rank (floor 0.15 for zones, 0.1 for quests), so the last zone flown to is about a seventh as
   likely, the one before about half, and so on. A new character, never flown anywhere, gets its first three in
   the starting zone, the Goldmeadows (code name `plains`; Steve, 2026-12-15). A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · The Sunparched Wilds"):
-  **only kills in that zone count** for it. Out of the quest zone, the maps and the arrow lead to the flight master. A
+  **only kills in that zone count** for it, and it's handed in to its giver there. In the city, or with nothing left to do in the zone you're in, the maps and the arrow lead to the flight master. A
   boss quest is a quest like any other (every zone has its boss's lair):
 
-  | Quest | Kind | Asks | From | Chance a kill | XP |
+  | Quest | Kind | Asks | From | Chance a kill | XP (bonus zone; elsewhere ⅔) |
   |---|---|---|---|---|---|
   | Rattling Bones | collect | 10 skeleton bones | the crypt's skeletons (any kind) | 65% | 260 |
   | Goblin Trophies | collect | 12 goblin ears | goblin prospectors and fireslingers | 45% | 260 |
@@ -382,7 +395,7 @@ the band's bottom up to five above it.
   tavern's door (a short fade while it comes in). **No cooldown.** Moving, attacking, an ability, tapping an
   enemy stops it ("Interrupted"); each hit you take sets it back 1 s. It takes you off the horse and
   turns auto attack off. A cast bar shows over his head.
-- **The run goes on** until you quit (pause → Leave town; Save and quit only steps out); a summary shows the quests completed, time,
+- **The run goes on** until you quit (pause → Leave town; Change character only steps out); a summary shows the quests completed, time,
   enemies defeated (and of each type), XP gained and the greens found.
 - **Falling** (2026-12-16, Steve: "run back to their corpse like in WoW") doesn't end it. You lie where you fell and
   everything that was after you gives up and walks home, healing (a boss too); "You died." and **Release Spirit**. You
@@ -427,7 +440,7 @@ the band's bottom up to five above it.
   have enough of a quest's mobs is judged from a layout of each from the town's seed (camps only, no scenery).
 - **The flight master**: one in your city, where you start (a gold **wing** over his head, a flag of the town's
   colour behind him; the wing on the maps too), and one in each wild zone's **settlement**, where you land. **Tap him** within 5 m: a list of
-  the city (with its name) and every zone out in the wild open at your level but the one you're in (by name; those not open yet greyed at the foot, "Unlocks at level N" on the right of the button, and the level-up banner names a zone opening at that level), one full-width button to a row (Steve 2026-12-16), each with its painted icon on the left (`public/zones/<zone>.webp`, made by `scripts/blender/zone_icons.py` from its game-icons symbol `zone_<zone>`; the city the Alliance lion), the quest zone on top, a little taller; it (and the city, with a
+  the city (with its name) and every zone out in the wild open at your level but the one you're in (by name; those not open yet greyed at the foot, what each waits on under its name, "Level N · N more quests in <the zone before>", and the level-up banner names a zone opening at that level), one full-width button to a row (Steve 2026-12-16), each with its painted icon on the left (`public/zones/<zone>.webp`, made by `scripts/blender/zone_icons.py` from its game-icons symbol `zone_<zone>`; the city the Alliance lion), the quest zone on top, a little taller; it (and the city, with a
   talent point to spend) come first, edged and lit gold, "Quests" (or "Talents") under their name. Pick one: a short fade while it's laid out, and you land beside its flight master, its camps asleep. Loot lying
   about comes with you; whatever was fighting you, and a boss, stay behind. Each zone's shrines are fresh each visit.
 - **The Hearthstone** brings you back to the last flight master flown to (the zone changes if you've flown on since).
