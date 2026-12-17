@@ -15,7 +15,7 @@ export type MarkKind = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine
   | 'mangrove' | 'oozepit' | 'icespire' | 'gnomedrill' | 'idolhead' | 'tarpit' | 'oasis' | 'ruins' | 'raptornest'
   | 'hive' | 'twilightcamp' | 'highkeep' | 'stonecircle' | 'trollterrace' | 'kodograve' | 'farmstead' | 'fireplume' | 'pylon' | 'aerie' | 'trollcamp'
   | 'demonportal' | 'corruptwell' | 'infernalcrater' | 'jadesprings'
-  | 'windmill' | 'burntvillage' | 'gnollcamp' | 'lakekeep' | 'dam' | 'abbey' | 'magetower' | 'greatruin' | 'ogrecamp' | 'colossi' | 'dreamgate'
+  | 'windmill' | 'burntvillage' | 'gnollcamp' | 'lakekeep' | 'orchard' | 'abbey' | 'magetower' | 'greatruin' | 'ogrecamp' | 'colossi' | 'dreamgate'
   | 'scourgespire' | 'cauldron' | 'towngate' | 'herotomb' | 'necropolis' | 'arena' | 'huntcamp' | 'darkkeep' | 'darkspire' | 'starfallruins' | 'glaive'
   | 'moontree' | 'scarabgate' | 'hourglass' | 'watchpost' | 'hotsprings' | 'burntinn' | 'dragoncave' | 'mountaingate' | 'snowruins' | 'frozenlake'
   | 'slagpit' | 'blackcrag' | 'ashpillar' | 'searuins' | 'lighthouse' | 'sharkarch' | 'shadowhold' | 'violetdome' | 'loggingcamp' | 'digsite'
@@ -31,7 +31,7 @@ export const ZONE_MARKS: Partial<Record<DungeonKind, MarkKind[]>> = {
   peaks: ['dragon', 'forge', 'emberaltar', 'dwarfgate', 'eggclutch', 'slagpit', 'blackcrag', 'ashpillar'], cove: ['wreck', 'nagashrine', 'lookout', 'jetty', 'treasure', 'searuins', 'lighthouse', 'sharkarch', 'piratelanding'], haunted: ['chapel', 'witchhut', 'graveyard', 'wraithstones', 'barn', 'darkkeep', 'darkspire', 'spidernest'], plague: ['plaguecamp', 'bonepit', 'ritual', 'scourgespire', 'cauldron', 'towngate', 'herotomb', 'necropolis', 'crusade'], // (the graveyard's, with its dead, since the crypt was folded in: Steve, 2026-12-14)
   hinterlands: ['aerie', 'highkeep', 'stonecircle', 'trollterrace', 'trollcamp', 'violetdome'], // (the Hinterlands': the plains' highland three moved here, 2026-12-16)
   moonwood: ['moonwell', 'furbolgden', 'webnest', 'sentineltower', 'starfallruins', 'glaive', 'moontree'], felwood: ['felcircle', 'demonportal', 'corruptwell', 'infernalcrater', 'jadesprings', 'shadowhold'], // (the fel circle moved to the Jadeblight Weald with its satyrs, 2026-12-16)
-  plains: ['farmstead', 'mill', 'minehead', 'koboldcamp', 'windmill', 'burntvillage', 'gnollcamp', 'lakekeep', 'dam', 'abbey', 'magetower'], barrens: ['oasis', 'centaurcamp', 'beastbones', 'waterhole', 'caravan', 'barrow', 'brambleden', 'raptornest', 'watchpost'], cave: ['minehead', 'shrooms', 'spidernest', 'crystals', 'koboldcamp'],
+  plains: ['farmstead', 'mill', 'minehead', 'koboldcamp', 'windmill', 'burntvillage', 'gnollcamp', 'lakekeep', 'orchard', 'abbey', 'magetower'], barrens: ['oasis', 'centaurcamp', 'beastbones', 'waterhole', 'caravan', 'barrow', 'brambleden', 'raptornest', 'watchpost'], cave: ['minehead', 'shrooms', 'spidernest', 'crystals', 'koboldcamp'],
   crypt: ['mausoleum', 'bonepit', 'ritual'], swamp: ['sunken', 'wasphive', 'stilthut', 'mangrove', 'oozepit', 'burntinn', 'dragoncave'], snow: ['gnomewreck', 'longhouse', 'yeticave', 'gnomedrill', 'icespire', 'mountaingate', 'snowruins', 'frozenlake', 'icetrolls'],
   jungle: ['ziggurat', 'junglehut', 'idolhead', 'arena', 'huntcamp'], crater: ['fireplume', 'tarpit', 'dinonest', 'pylon', 'hotsprings', 'shrooms'], // (the tar pits and the great nest went with the dinosaurs to the crater, 2026-12-16)
   desert: ['statue', 'banditcamp', 'trollaltar', 'ruins', 'hive', 'twilightcamp', 'scarabgate', 'hourglass'], canyons: ['roost', 'greattotem', 'wolfden', 'kodograve', 'crystals', 'loggingcamp', 'digsite', 'greatlift', 'derrick', 'racetrack'],
@@ -55,7 +55,7 @@ export const MARK_NAMES: Record<MarkKind, string> = {
   fireplume: 'The Fire Plume', pylon: 'The Crystal Pylon',
   ziggurat: 'The Troll Ziggurat', dinonest: 'The Great Nest', junglehut: 'The Jungle Huts', idolhead: 'The Idol Head', tarpit: 'The Tar Pits',
   statue: 'The Fallen Statue', banditcamp: 'The Bandit Camp', trollaltar: 'The Troll Altar', ruins: 'The Sand-Swept Ruins', oasis: 'The Oasis', hive: 'The Hive', twilightcamp: 'The Twilight Camp',
-  windmill: 'The Old Windmill', burntvillage: 'The Burnt Village', gnollcamp: 'The Gnoll Camp', lakekeep: 'The Lakeside Keep', dam: 'The Old Dam', abbey: 'The Abbey', magetower: "The Mage's Tower",
+  windmill: 'The Old Windmill', burntvillage: 'The Burnt Village', gnollcamp: 'The Gnoll Camp', lakekeep: 'The Lakeside Keep', orchard: 'The Old Orchard', abbey: 'The Abbey', magetower: "The Mage's Tower",
   greatruin: 'The Fallen Citadel', ogrecamp: 'The Ogre Camp', colossi: 'The Twin Colossi', dreamgate: 'The Dream Gate',
   scourgespire: 'The Scourge Ziggurat', cauldron: 'The Plague Cauldron', towngate: 'The Fallen Gate', herotomb: "The Hero's Tomb", necropolis: 'The Necropolis',
   arena: 'The Blood Arena', huntcamp: "The Hunters' Camp", darkkeep: 'The Dark Keep', darkspire: 'The Dark Spire',
@@ -154,7 +154,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   burntvillage: { r: 12, back: 8, mobs: ['woodbandit', 'banditmage', 'footpad', 'shadowmage'] }, // (Moonbrook)
   gnollcamp: { r: 9, back: 5, mobs: ['gnoll', 'gnollmystic', 'gnollbrute'] }, // (the Riverpaw's, Redridge's)
   lakekeep: { r: 10, back: 7, mobs: ['gnoll', 'gnollbrute', 'gnollmystic'] }, // (Lakeshire and Stonewatch, Redridge folded in)
-  dam: { r: 11, back: 8, mobs: ['kobold', 'rockcaller'] }, // (Loch Modan's dam, Loch Modan folded in)
+  orchard: { r: 11, back: 7, mobs: ['boar'] }, // (Elwynn's vineyards, Westfall's orchards: the boars among the windfalls; in the Old Dam's place, Steve 2026-12-17)
   abbey: { r: 11, back: 8, mobs: ['wolf', 'boar'] }, // (Northshire)
   magetower: { r: 8, back: 6, mobs: ['banditmage', 'woodbandit', 'footpad', 'shadowmage'] }, // (Azora, Ilgalar's tower)
   greatruin: { r: 13, back: 9, mobs: ['ogre', 'ogremage'] }, // (Dire Maul's broken gate)
@@ -628,9 +628,16 @@ export function markProps(m: Mark, r: () => number): Prop[] {
     case 'lakekeep':
       model('lm_lake_keep', [[0, -4.2, 2.5], [-1.0, -1.9, 0.5], [1.0, -1.9, 0.5]]);
       ring(3, 7.5, m.r - 0.5, [['f_bush_2_a', 1.2], ['sw_reed_3', 2.4], ['mk_barrel', MK]], 0.4, 1.2); break;
-    case 'dam':
-      model('lm_dam', [...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => { const t = (i - 4) / 9; return [t * 16, -(2 + 8.8 * t * t), 1.3] as [number, number, number]; }), [8.4, -4, 1.7]]);
-      ring(3, 6, m.r - 0.5, [['rb_stone_l', 0.9], ['f_bush_2_a', 1.2]], 0.4, 1.4); break;
+    case 'orchard': {
+      // (The press shed at the back, its yard of crates and the handcart in front; apple trees in rows either side and
+      // behind, none in front where the boars root.)
+      model('lm_orchard', [[-0.6, -2.6, 1.3], [0, -3.4, 1.6], [1.9, -2.8, 0.7], [-3.6, -0.2, 0.7], [2.2, 1.8, 0.8]]);
+      for (const [lx, lz] of [[-6.5, 2.5], [-6.8, -1.5], [-7.0, -5.5], [-3.2, -6.8], [6.5, 2.2], [6.9, -1.8], [6.6, -5.8], [3.4, -7.4], [-10, 0.5], [-9.8, -4], [10, 0], [9.8, -4.2]] as const) {
+        const a = Math.atan2(lx, lz), d = Math.hypot(lx, lz);
+        put(r() < 0.5 ? 'lm_apple_tree' : 'lm_apple_tree_b', a + (r() - 0.5) * 0.05, d + (r() - 0.5) * 0.6, 0.92 + r() * 0.16, 0.45, r() * 6.28);
+      }
+      ring(3, 7, m.r - 0.5, [['lm_haybale', 1], ['f_bush_2_a', 1.2], ['sack', 1]], 0.4, 1.3); break;
+    }
     case 'abbey':
       model('lm_abbey', [[0, -0.5, 2.6], [0, -3, 2.6], [0, -5.5, 2.6], [3.8, 0.6, 1.7], [-4.2, 2.6, 1.0], ...[-1, 1].flatMap(s => [2, 3.5, 5].map(x => [s * x, 4.8, 0.5] as [number, number, number]))]);
       ring(4, 8, m.r - 0.5, [['f_bush_2_a', 1.2], ['hw_gravestone', HW * 1.2], ['mk_barrel', MK]], 0.4, 1.2); break;
