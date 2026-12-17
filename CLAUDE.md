@@ -37,7 +37,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
 - Every wild zone, and any new one, has **one fixed name** (Steve), the same every visit, and so does its settlement
   (`BIOME_LABEL` and `SETTLEMENT_NAME` in `src/engine/names.ts`, table in `docs/mechanics.md`): a genuine name in WoW's
   style that keeps the mood of the WoW zone it's closest to (Silverpine: Duskpine Forest; the Barrens: The Sunparched
-  Wilds), the settlement likewise after that zone's best-known town. Never the WoW name itself, and never a near-miss
+  Reach), the settlement likewise after that zone's best-known town. Never the WoW name itself, and never a near-miss
   spelling of it (Steve turned down "Silverfir" and "Elderwyn" as parodies).
 - Sounds: what the game and each mob family need and which free library has them: `docs/sounds.md` (every Sonniss
   #GameAudioGDC library: `docs/sound-libraries.tsv`). Licensed sources live only in the private repo

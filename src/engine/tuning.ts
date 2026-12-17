@@ -375,7 +375,7 @@ export const RAGE_ABILITIES: RageAbility[] = ['thunderclap'];
  * level meant for its run level (your level's power keeps pace with the run levels: talents.ts levelPower); one- and
  * two-hit kills are for going back to lower runs. The Chieftain and his guards have twice their old health, and the
  * big hits (Charge, Overpower, Thunderclap, Whirlwind, shrine lightning) were raised to match. */
-export type EnemyType = 'plaguehound' | 'trogg' | 'troggcaster' | 'grub' | 'grubdevourer' | 'abomination' | 'abomspewer' | 'imp' | 'infernal' | 'imp' | 'plaguebear' | 'plagueboar' | 'pactwarlock' | 'pactenforcer' | 'chimaera' | 'treant' | 'treantcaster' | 'faerie' | 'shredder' | 'pterrordax' | 'owl' | 'chimaera' | 'nightwing' | 'windserpent' | 'skycoil' | 'deathstalker' | 'vulture' | 'roc' | 'goblincaster' | 'gravewarden' | 'plaguebrewer' | 'necromancer' | 'goblin' | 'minion' | 'brute' | 'chieftain' | 'archer' | 'skelmage' | 'guard' | 'wolf' | 'hobgoblin' | 'rat' | 'spider' | 'spiderlurker' | 'wasp' | 'snake' | 'frog' | 'zombie' | 'bandit' | 'thornhulk' | 'prickling' | 'woodbandit' | 'banditmage' | 'ogre' | 'ogremage' | 'bat'
+export type EnemyType = 'sailback' | 'deadfurbolg' | 'frostsaber' | 'blackflamecaller' | 'blackdrakonid' | 'blackdrake' | 'blackwhelp' | 'shadowmage' | 'footpad' | 'jadeooze' | 'fencreeper' | 'plaguehound' | 'trogg' | 'troggcaster' | 'grub' | 'grubdevourer' | 'abomination' | 'abomspewer' | 'imp' | 'infernal' | 'imp' | 'plaguebear' | 'plagueboar' | 'pactwarlock' | 'pactenforcer' | 'chimaera' | 'treant' | 'treantcaster' | 'faerie' | 'shredder' | 'pterrordax' | 'owl' | 'chimaera' | 'nightwing' | 'windserpent' | 'skycoil' | 'deathstalker' | 'vulture' | 'roc' | 'goblincaster' | 'gravewarden' | 'plaguebrewer' | 'necromancer' | 'goblin' | 'minion' | 'brute' | 'chieftain' | 'archer' | 'skelmage' | 'guard' | 'wolf' | 'hobgoblin' | 'rat' | 'spider' | 'spiderlurker' | 'wasp' | 'snake' | 'frog' | 'zombie' | 'bandit' | 'thornhulk' | 'prickling' | 'woodbandit' | 'banditmage' | 'ogre' | 'ogremage' | 'bat'
   | 'snowling' | 'canyonwolf' | 'silvermane' | 'boar' | 'raider' | 'yeti' | 'sporeking' | 'lich' | 'bogtyrant' | 'sandreaver' | 'rimefiend'
   | 'orc' | 'stag' | 'fox' | 'raptor' | 'ooze' | 'spikeooze' | 'tarooze' | 'mushnub' | 'mushbrute' | 'mirefin' | 'ghost' | 'wraith'
   | 'whelp' | 'drake' | 'golemling' | 'golem' | 'witch' | 'bull' | 'strider' | 'armabee' | 'tribal' | 'monkroose' | 'birb' | 'wyrm' | 'hag' | 'thunderhoof' | 'witchdoctor'
@@ -496,9 +496,11 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // The forest's Redmask Cutthroats (the desert's bandits in red masks and brown leather: quick blades, in gangs), and ogres (worth two goblin bruisers:
   // very slow, a huge, wide maul swing that can't be interrupted; the two-headed Twinmage hangs back and hurls fireballs). The cave's bats: quick, fragile, in flocks.
   woodbandit: { hp: 95, radius: 0.42, speed: 3.8, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.35, damage: 8, arc: 1.6, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  footpad: { hp: 95, radius: 0.42, speed: 3.8, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.35, damage: 8, arc: 1.6, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   // The Redmask Firebrand: the outlaws' renegade fire mage, in with the cutthroats from the second tier on; keeps back
   // and throws fire.
   banditmage: { hp: 90, radius: 0.42, speed: 3.2, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 13, arc: 1, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 10, range: 9 } },
+  shadowmage: { hp: 90, radius: 0.42, speed: 3.2, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 13, arc: 1, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 10, range: 9 } },
   ogre: { hp: 720, radius: 0.85, speed: 2.0, windup: 1.45, active: 0.12, recover: 0.95, cooldown: 2.0, reach: 2.4, damage: 34, arc: 1.8, poise: true, knockScale: 0.15, spawn: 0.6, hurt: 0.2, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   ogremage: { hp: 420, radius: 0.85, speed: 2.0, windup: 1.2, active: 0.05, recover: 0.8, cooldown: 2.4, reach: 1.6, damage: 22, arc: 1, poise: false, knockScale: 0.3, spawn: 0.6, hurt: 0.3, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 8.5, range: 10 } },
   // The cave's bats (scripts/blender/bat.py: their own rig, always on the wing): Gloomfang Bats in flocks; Pallid
@@ -535,6 +537,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   fox: { hp: 50, radius: 0.4, speed: 4.6, windup: 0.6, active: 0.08, recover: 0.45, cooldown: 0.9, reach: 1.15, damage: 4, arc: 1.4, poise: false, knockScale: 1.5, spawn: 0.5, hurt: 0.3, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   raptor: { hp: 90, radius: 0.5, speed: 4.6, windup: 0.65, active: 0.08, recover: 0.45, cooldown: 1.0, reach: 1.4, damage: 7, arc: 1.4, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.4, clipTo: 0.83 },
   ooze: { hp: 120, radius: 0.6, speed: 2.6, windup: 0.85, active: 0.08, recover: 0.6, cooldown: 1.3, reach: 1.6, damage: 9, arc: 1.5, poise: false, knockScale: 0.9, spawn: 0.6, hurt: 0.3, clipAttack: 'Slam', clipFrom: 0.1, clipImpact: 0.56, clipTo: 1.1 },
+  jadeooze: { hp: 120, radius: 0.6, speed: 2.6, windup: 0.85, active: 0.08, recover: 0.6, cooldown: 1.3, reach: 1.6, damage: 9, arc: 1.5, poise: false, knockScale: 0.9, spawn: 0.6, hurt: 0.3, clipAttack: 'Slam', clipFrom: 0.1, clipImpact: 0.56, clipTo: 1.1 },
   spikeooze: { hp: 110, radius: 0.5, speed: 2.8, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 1.3, damage: 9, arc: 1.4, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite_Front', clipFrom: 0, clipImpact: 0.25, clipTo: 0.4 },
   tarooze: { hp: 170, radius: 0.65, speed: 2.5, windup: 0.9, active: 0.08, recover: 0.65, cooldown: 1.4, reach: 1.7, damage: 12, arc: 1.5, poise: false, knockScale: 0.7, spawn: 0.6, hurt: 0.3, clipAttack: 'Slam', clipFrom: 0.1, clipImpact: 0.56, clipTo: 1.1 },
   mushnub: { hp: 55, radius: 0.45, speed: 3.3, windup: 0.65, active: 0.08, recover: 0.45, cooldown: 1.0, reach: 1.2, damage: 5, arc: 1.4, poise: false, knockScale: 1.4, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite_Front', clipFrom: 0, clipImpact: 0.25, clipTo: 0.4 },
@@ -549,6 +552,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // tallgrass striders (plainstriders: big flightless birds on long legs, in flocks; they leave you be, then peck). The jungle's: tribesmen (spears, in war parties), birbs (quick, fragile
   // pecking birds), armabees (armoured bees) and monkrooses (the heavy: a big, wide swipe).
   whelp: { hp: 85, radius: 0.45, speed: 3.2, windup: 0.95, active: 0.05, recover: 0.6, cooldown: 2.0, reach: 1.2, damage: 11, arc: 1, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.35, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0, ranged: { shot: 'fireball', speed: 9, range: 8 } },
+  blackwhelp: { hp: 85, radius: 0.45, speed: 3.2, windup: 0.95, active: 0.05, recover: 0.6, cooldown: 2.0, reach: 1.2, damage: 11, arc: 1, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.35, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0, ranged: { shot: 'fireball', speed: 9, range: 8 } },
   // The dragon peaks' harpies (the first mob built in Blender, scripts/blender/harpy.py): quick, in flocks, a wide
   // two-winged swipe (the knight's two-handed chop, her wings sweeping down).
   // The pirate cove's naga (built in Blender, scripts/blender/naga.py): serpent-folk wardens of the shallows, in
@@ -595,6 +599,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   harpycaster: { hp: 105, radius: 0.45, speed: 3.2, windup: 1.0, active: 0.05, recover: 0.6, cooldown: 2.0, reach: 1.2, damage: 14, arc: 1, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'lightning', speed: 11, range: 9 } },
   // The drakonids' caster (scripts/blender/drakonid.py caster, on the broodguard): hooded, keeps back and casts fireballs from a staff.
   drakonidcaster: { hp: 170, radius: 0.55, speed: 2.9, windup: 1.1, active: 0.05, recover: 0.65, cooldown: 2.2, reach: 1.2, damage: 18, arc: 1, poise: false, knockScale: 0.8, spawn: 0.6, hurt: 0.35, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 9, range: 9 } },
+  blackflamecaller: { hp: 170, radius: 0.55, speed: 2.9, windup: 1.1, active: 0.05, recover: 0.65, cooldown: 2.2, reach: 1.2, damage: 18, arc: 1, poise: false, knockScale: 0.8, spawn: 0.6, hurt: 0.35, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 9, range: 9 } },
   // The Embervein dwarves of the dragon peaks (scripts/blender/dwarf.py, dwarf_caster.py): the Ironguard, short and broad in
   // blackened plate behind a shield, a heavy hammer, barely knocked back; the Firebinder keeps back and hurls fire.
   ironguard: { hp: 280, radius: 0.5, speed: 2.7, windup: 1.1, active: 0.08, recover: 0.7, cooldown: 1.7, reach: 1.4, damage: 17, arc: 1.2, poise: false, knockScale: 0.5, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
@@ -638,6 +643,9 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // Mirejaw Crocolisk, as the six-legged crocolisks of the Wetlands, Stranglethorn and Dustwallow. Long, low and
   // tough; slow on land, the long snout lunges and snaps (a long reach). Can't be interrupted.
   crocolisk: { hp: 210, radius: 0.6, speed: 3.3, windup: 0.9, active: 0.08, recover: 0.65, cooldown: 1.35, reach: 1.9, damage: 14, arc: 1.1, poise: true, knockScale: 0.6, spawn: 0.6, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
+  // The Ridgesail Basker (scripts/blender/sailback.py, the crocolisk's road on the dragon kit): Emberfern Crater's
+  // sail-backed lizards, as Un'Goro's diemetradons. Squat on four legs under a tall red sail, tusked; bites.
+  sailback: { hp: 250, radius: 0.75, speed: 3.0, windup: 0.9, active: 0.08, recover: 0.65, cooldown: 1.35, reach: 1.9, damage: 15, arc: 1.1, poise: true, knockScale: 0.6, spawn: 0.6, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   // Crabs (scripts/blender/crab.py, a new body on Quaternius's spider rig): the pirate cove's Saltshell Crawler, as
   // the crawlers of Classic Westfall, Darkshore and Durotar. Tall on spindly legs, a big crusher claw and a long
   // cutter; the claws snap down together. Can't be interrupted.
@@ -705,6 +713,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // Classic's Barrens and Thousand Needles hyenas: lanky, quick and weak alone, in packs of three to five; a snapping bite.
   hyena: { hp: 130, radius: 0.45, speed: 5.2, windup: 0.65, active: 0.08, recover: 0.45, cooldown: 1.05, reach: 1.45, damage: 9, arc: 1.5, poise: false, knockScale: 0.9, spawn: 0.5, hurt: 0.38, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   tiger: { hp: 190, radius: 0.6, speed: 4.8, windup: 0.75, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.8, damage: 13, arc: 1.5, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
+  frostsaber: { hp: 190, radius: 0.6, speed: 4.8, windup: 0.75, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.8, damage: 13, arc: 1.5, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   // The jungle's gorillas (2026-12-15, Steve: WoW-style gorillas; Classic Stranglethorn's Mistvale gorillas, Feralas's
   // Groddoc apes and Un'Goro's): scripts/blender/gorilla.py on KayKit's Barbarian rig. The Mosscrest Gorilla throws big
   // punches; the Mosscrest Silverback, an elder, brings both fists down in a slow, crushing smash and finishes it.
@@ -768,6 +777,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   dryad: { hp: 120, radius: 0.5, speed: 3.9, windup: 0.9, active: 0.05, recover: 0.6, cooldown: 1.9, reach: 1.2, damage: 13, arc: 1, poise: false, knockScale: 0.9, spawn: 0.5, hurt: 0.35, clipAttack: 'Throw', clipFrom: 0.1, clipImpact: 0.55, clipTo: 0.95, ranged: { shot: 'spear', speed: 12, range: 9 } },
   dryadthorn: { hp: 150, radius: 0.5, speed: 4.0, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 1.9, damage: 13, arc: 1.1, poise: false, knockScale: 0.9, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Stab', clipFrom: 0.1, clipImpact: 0.45, clipTo: 0.85 },
   furbolg: { hp: 230, radius: 0.55, speed: 3.3, windup: 1.0, active: 0.08, recover: 0.6, cooldown: 1.5, reach: 1.9, damage: 15, arc: 1.6, poise: false, knockScale: 0.6, spawn: 0.6, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  deadfurbolg: { hp: 230, radius: 0.55, speed: 3.3, windup: 1.0, active: 0.08, recover: 0.6, cooldown: 1.5, reach: 1.9, damage: 15, arc: 1.6, poise: false, knockScale: 0.6, spawn: 0.6, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   furbolgshaman: { hp: 140, radius: 0.55, speed: 3.0, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 14, arc: 1, poise: false, knockScale: 0.7, spawn: 0.6, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'lightning', speed: 11, range: 9 } },
   nightelfdruid: { hp: 110, radius: 0.45, speed: 3.2, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 14, arc: 1, poise: false, knockScale: 1.0, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'lightning', speed: 11, range: 9 } },
   // Their shamans (scripts/blender/gnoll_mystic.py, on the gnoll): Spirithowlers, hooded and feathered, keeping about
@@ -787,6 +797,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // a two-handed maul brought down hard (the two-handed chop) that can't be stopped.
   gnollbrute: { hp: 280, radius: 0.55, speed: 3.0, windup: 1.15, active: 0.1, recover: 0.75, cooldown: 1.7, reach: 2.0, damage: 19, arc: 1.8, poise: true, knockScale: 0.5, spawn: 0.6, hurt: 0.3, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   drakonid: { hp: 300, radius: 0.6, speed: 2.9, windup: 1.15, active: 0.1, recover: 0.75, cooldown: 1.7, reach: 2.2, damage: 19, arc: 2.0, poise: true, knockScale: 0.4, spawn: 0.6, hurt: 0.3, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
+  blackdrakonid: { hp: 300, radius: 0.6, speed: 2.9, windup: 1.15, active: 0.1, recover: 0.75, cooldown: 1.7, reach: 2.2, damage: 19, arc: 2.0, poise: true, knockScale: 0.4, spawn: 0.6, hurt: 0.3, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   harpy: { hp: 120, radius: 0.45, speed: 3.9, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.5, damage: 10, arc: 1.8, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.35, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   // The jungle's dinosaurs (Quaternius's animated dinosaurs). Hunters, that come for you: velociraptors (quick, in
   // packs, a snapping lunge) and the devilsaur (the heavy: a slow, huge bite that can't be stopped). Plant-eaters,
@@ -809,6 +820,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   gunner: { hp: 110, radius: 0.42, speed: 2.8, windup: 1.0, active: 0.05, recover: 0.6, cooldown: 2.1, reach: 1.2, damage: 14, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Punch', clipFrom: 0.05, clipImpact: 0.4, clipTo: 0.77, ranged: { shot: 'fireball', speed: 8, range: 9 } },
   tentacle: { hp: 300, radius: 0.6, speed: 0, windup: 1.15, active: 0.1, recover: 0.8, cooldown: 1.6, reach: 3.4, damage: 18, arc: 1.4, poise: true, knockScale: 0, spawn: 0.6, hurt: 0.25, clipAttack: 'Tentacle_Attack', clipFrom: 0, clipImpact: 0.5, clipTo: 0.9, rooted: true },
   drake: { hp: 400, radius: 1.0, speed: 2.8, windup: 1.25, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.6, damage: 23, arc: 1.8, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  blackdrake: { hp: 400, radius: 1.0, speed: 2.8, windup: 1.25, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.6, damage: 23, arc: 1.8, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   golemling: { hp: 190, radius: 0.6, speed: 2.8, windup: 0.9, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 1.6, damage: 12, arc: 1.4, poise: false, knockScale: 0.7, spawn: 0.5, hurt: 0.35, clipAttack: 'Unarmed_Melee_Attack_Punch_A', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.2 },
   // The cave's Cragfist Elemental (elemental.py earth): floating slabs of sandstone, a little head crowned with a flame,
   // great stone forearms in bands of glowing runes; in pairs, a slow overhead slam.
@@ -820,6 +832,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // in the Highbough Wilds' treant groves. A slow, heavy two-handed slam, staggers only when it means to.
   bogbeast: { hp: 520, radius: 0.65, speed: 2.4, windup: 1.3, active: 0.1, recover: 0.85, cooldown: 1.9, reach: 1.8, damage: 25, arc: 1.7, poise: true, knockScale: 0.25, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   tarbeast: { hp: 260, radius: 0.8, speed: 2.4, windup: 1.1, active: 0.1, recover: 0.75, cooldown: 1.7, reach: 2.0, damage: 16, arc: 1.6, poise: false, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
+  fencreeper: { hp: 260, radius: 0.8, speed: 2.4, windup: 1.1, active: 0.1, recover: 0.75, cooldown: 1.7, reach: 2.0, damage: 16, arc: 1.6, poise: false, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   // Mountain giants (scripts/blender/giant.py, a smooth stone body on KayKit's Barbarian rig): the red canyons' Rimrock
   // Giant, as Classic's sandstone giants of Desolace and the Badlands. An elite, not a boss: always alone and passive (Steve), very slow, a
   // huge overhead two-fisted slam with a long reach; barely moved by knockback. Can't be interrupted.
@@ -915,6 +928,17 @@ export const CIRCLE_DIST = 2.8;
 
 /** What each enemy is called on screen and in docs/mechanics.md. */
 export const ENEMY_NAMES: Record<EnemyType, string> = {
+  sailback: 'Ridgesail Basker',
+  deadfurbolg: 'Rotpelt Furbolg',
+  frostsaber: 'Icepelt Sabercat',
+  blackflamecaller: 'Blackscale Flamecaller',
+  blackdrakonid: 'Blackscale Broodguard',
+  blackdrake: 'Blackscale Drake',
+  blackwhelp: 'Blackscale Whelp',
+  shadowmage: 'Blackveil Mystic',
+  footpad: 'Blackveil Footpad',
+  jadeooze: 'Emerald Ooze',
+  fencreeper: 'Sludgeroot Creeper',
   plaguehound: 'Runescar Plaguehound',
   trogg: 'Gravelback Skullbasher', troggcaster: 'Gravelback Geomancer',
   grub: 'Charnel Grub', grubdevourer: 'Charnel Devourer', abomination: 'Gutstitch Butcher', abomspewer: 'Gutstitch Spewer', mossflayer: 'Mossrot Shambler', mosscannibal: 'Mossrot Cannibal',
@@ -932,7 +956,7 @@ export type Ground = 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' |
 export const BOSSES: Record<Ground, { boss: EnemyType; escort: EnemyType }> = {
   forest: { boss: 'chieftain', escort: 'guard' }, cave: { boss: 'sporeking', escort: 'spider' }, crypt: { boss: 'lich', escort: 'brute' },
   swamp: { boss: 'bogtyrant', escort: 'murloc' }, desert: { boss: 'sandreaver', escort: 'sandtroll' }, snow: { boss: 'rimefiend', escort: 'bear' },
-  peaks: { boss: 'wyrm', escort: 'drake' }, haunted: { boss: 'hag', escort: 'zombie' }, plains: { boss: 'chieftain', escort: 'woodbandit' }, jungle: { boss: 'witchdoctor', escort: 'troll' },
+  peaks: { boss: 'wyrm', escort: 'blackdrake' }, haunted: { boss: 'hag', escort: 'zombie' }, plains: { boss: 'chieftain', escort: 'woodbandit' }, jungle: { boss: 'witchdoctor', escort: 'troll' },
   cove: { boss: 'redgale', escort: 'naga' }, canyons: { boss: 'matriarch', escort: 'harpy' }, moonwood: { boss: 'nightwarden', escort: 'nightelf' }, crater: { boss: 'tyrantking', escort: 'velociraptor' }, plague: { boss: 'lich', escort: 'ghoul' }, felwood: { boss: 'jadelord', escort: 'satyr' },
   hinterlands: { boss: 'warlord', escort: 'foresttroll' },
   barrens: { boss: 'thunderhoof', escort: 'centaur' }, // (the starting zone's (plains) is a stand-in till one is built: it has no boss quest)
@@ -942,7 +966,7 @@ export const isBoss = (t: EnemyType) => Object.values(BOSSES).some(b => b.boss =
 /** How much slower a slowed enemy does everything. */
 export const SLOWED = 0.55;
 /** The enemies with a weapon in hand: they can parry your blows (every enemy can dodge). */
-export const ARMED: EnemyType[] = ['icetroll', 'crusader', 'buccaneer', 'trogg', 'abomination', 'felguard', 'pactenforcer', 'shredder', 'dryad', 'dryadthorn', 'satyrrogue', 'furbolg', 'deathstalker', 'gravewarden', 'nightelf', 'goblin', 'minion', 'brute', 'chieftain', 'guard', 'bandit', 'woodbandit', 'ogre', 'raider', 'hobgoblin', 'sandreaver', 'orc', 'mirefin', 'tribal', 'witchdoctor', 'corsair', 'finback', 'jawbrute', 'drowned', 'redgale', 'naga', 'kobold', 'drakonid', 'ironguard', 'murloc', 'gnoll', 'gnollbrute', 'centaur', 'centaurbrute', 'quilboar', 'tauren', 'troll', 'foresttroll', 'sandtroll', 'gnome', 'radguard'];
+export const ARMED: EnemyType[] = ['icetroll', 'crusader', 'buccaneer', 'trogg', 'abomination', 'felguard', 'pactenforcer', 'shredder', 'dryad', 'dryadthorn', 'satyrrogue', 'furbolg', 'deathstalker', 'gravewarden', 'nightelf', 'goblin', 'minion', 'brute', 'chieftain', 'guard', 'bandit', 'woodbandit', 'ogre', 'raider', 'hobgoblin', 'sandreaver', 'orc', 'mirefin', 'tribal', 'witchdoctor', 'corsair', 'finback', 'jawbrute', 'drowned', 'redgale', 'naga', 'kobold', 'drakonid', 'ironguard', 'murloc', 'gnoll', 'gnollbrute', 'centaur', 'centaurbrute', 'quilboar', 'tauren', 'troll', 'foresttroll', 'sandtroll', 'gnome', 'radguard', 'footpad', 'blackdrakonid', 'deadfurbolg'];
 
 /** Projectiles: how fast a reflected shot flies back, and how hard it hits. */
 export const SHOT = { reflectSpeed: 20, reflectDamage: 2.5, radius: 0.35, life: 3 };
@@ -983,7 +1007,7 @@ export type PetFamily = 'wolf' | 'bear' | 'cat' | 'boar' | 'raptor' | 'spider' |
 export const PET_FAMILIES: Record<PetFamily, { name: string; model: EnemyType; from: EnemyType[]; height: number; radius: number; hp: number; damage: number; speed: number; taken: number; trait: string; demon?: true; ranged?: number; totem?: true }> = {
   wolf: { name: 'Wolf', model: 'wolf', from: ['wolf', 'canyonwolf', 'silvermane', 'worg'], height: 1.1, radius: 0.45, hp: 1, damage: 1, speed: 1.3, taken: 1, trait: 'Fast: keeps up with you anywhere' },
   bear: { name: 'Bear', model: 'bear', from: ['bear', 'plaguebear'], height: 1.35, radius: 0.6, hp: 1.5, damage: 0.8, speed: 0.9, taken: 1, trait: 'Tough: more health, and its growl draws others near its bite' },
-  cat: { name: 'Cat', model: 'tiger', from: ['tiger', 'panther', 'lion', 'lioness'], height: 1.1, radius: 0.5, hp: 0.85, damage: 1.3, speed: 1.1, taken: 1, trait: 'Fierce: bites hardest' },
+  cat: { name: 'Cat', model: 'tiger', from: ['tiger', 'panther', 'lion', 'lioness', 'frostsaber'], height: 1.1, radius: 0.5, hp: 0.85, damage: 1.3, speed: 1.1, taken: 1, trait: 'Fierce: bites hardest' },
   boar: { name: 'Boar', model: 'boar', from: ['boar', 'plagueboar'], height: 1.1, radius: 0.5, hp: 1.15, damage: 0.95, speed: 1, taken: 1, trait: 'Charges in: its first bite stuns' },
   raptor: { name: 'Raptor', model: 'raptor', from: ['raptor', 'velociraptor'], height: 1.4, radius: 0.5, hp: 0.95, damage: 1.05, speed: 1.1, taken: 1, trait: 'Savage: its bites bleed' },
   spider: { name: 'Spider', model: 'spider', from: ['spider', 'spiderlurker'], height: 0.8, radius: 0.5, hp: 0.95, damage: 1, speed: 1, taken: 1, trait: 'Venomous: its bites slow' },

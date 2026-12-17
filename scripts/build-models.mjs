@@ -260,6 +260,8 @@ const MODELS = {
   crab: { src: mob('crab'), clips: ['Crab_Idle', 'Crab_Walk', 'Crab_Attack', 'Crab_Hit', 'Crab_Death'] },
   // The scorpid: a new body and tail on the spider rig (scripts/blender/scorpid.py).
   // The crocolisk: a body, rig and clips of its own (scripts/blender/crocolisk.py, on the dragon kit).
+  // The Ridgesail Basker: the crocolisk's road (scripts/blender/sailback.py, on the dragon kit).
+  sailback: { src: mob('sailback'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   crocolisk: { src: mob('crocolisk'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   // The silithids: new bodies on the spider rig (scripts/blender/silithid.py drone|reaver) and the wasp rig (silithid_wasp.py).
   silithid: { src: mob('silithid'), clips: ['Silithid_Idle', 'Silithid_Walk', 'Silithid_Attack', 'Silithid_Hit', 'Silithid_Death'] },

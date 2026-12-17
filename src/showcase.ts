@@ -13,7 +13,7 @@ import { enemyFigure, idleClip } from './ui/view';
 
 /** Each zone's backdrop: sky at the top, haze at the horizon, the ground under the mobs. Muted, so the mobs stand out. */
 const LOOK: Record<WildKind, { top: string; low: string; ground: string }> = {
-  forest: { top: '#2d3b2c', low: '#8ea583', ground: '#55663f' },
+  forest: { top: '#132a14', low: '#4f8a46', ground: '#2f5a26' }, // (deeper green: Steve, 2026-12-17)
   plains: { top: '#4f6a82', low: '#c9d3b0', ground: '#7d8a4e' },
   cave: { top: '#16161c', low: '#4a4652', ground: '#3b3734' },
   swamp: { top: '#1f2a24', low: '#6e7d5e', ground: '#44482e' },
