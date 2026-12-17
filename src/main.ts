@@ -1351,9 +1351,10 @@ async function start() {
   });
   function pauseMenu() {
     show(`<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button><h1>Paused</h1>
-      <div class="runlevel"><div><b>${DIFFICULTY[state.difficulty].name}</b><small class="con ${con(questLevel(baseOf(state)), state.level)}">Mobs level ${baseOf(state)}–${baseOf(state) + MOB.band}</small></div></div><button id="resume">Resume</button>
+      <div class="runlevel"><div><b>${DIFFICULTY[state.difficulty].name}</b><small class="con ${con(questLevel(baseOf(state)), state.level)}">Mobs level ${baseOf(state)}–${baseOf(state) + MOB.band}</small></div></div>
       <button id="pstats" class="alt">Settings</button>
-      <button id="quit" class="alt">Quit</button>`);
+      <button id="quit" class="alt">Quit</button>
+      <button id="resume">Close</button>`); // (Close at the foot, back to the game, as WoW's Return to Game; Steve 2026-12-17)
     $('mute').addEventListener('click', toggleMute);
     $('pstats').addEventListener('click', () => settingsScreen('pause'));
     $('resume').addEventListener('click', () => { overlay.classList.remove('on', 'page'); inRun = false; charFrom = 'home'; paused = false; last = performance.now(); });

@@ -85,8 +85,8 @@ the band's bottom up to five above it.
 
 ## The world (no runs)
 - **There are no runs** (Steve 2026-12-17: "Remove the concept of a run"). Each character has one world that goes on
-  for good, as WoW's: where they are, their quests, the zones they've opened. Nothing ends it; **Quit** (pause menu,
-  Resume, Settings, Quit) is logging out: everything's kept as it is and it's to the character select. (In the code
+  for good, as WoW's: where they are, their quests, the zones they've opened. Nothing ends it; **Quit** (pause menu:
+  Settings, Quit, then Close at the foot to go back to the game) is logging out: everything's kept as it is and it's to the character select. (In the code
   the world in progress is still the `RunSave` in `src/ui/runSave.ts`.)
 - The home screen is a **character select**, as WoW's: the picked character on a dais (swipe to spin), their name in
   their class's colour (`CLASS_COLOUR` in `src/ui/classes.ts`), level, race and class and where they are (the zone their
