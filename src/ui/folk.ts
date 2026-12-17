@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { blobMesh } from './gfx';
 import type { Town } from '../engine/town';
 import type { Zone } from '../engine/world';
+import { SIGHT } from './world';
 import type { Vec } from '../engine/types';
 import { FOLK_HEIGHT, loadFolk, loop, makeFigure, type Figure, type FolkKey } from './models';
 
@@ -132,7 +133,7 @@ export class Folk {
 
   update(dt: number, me: Vec, now: number) {
     // (Only near the town: out of sight, they wait.)
-    this.group.visible = !!this.town && Math.hypot(me.x - this.town.x, me.z - this.town.z) < 60 + this.reach;
+    this.group.visible = !!this.town && Math.hypot(me.x - this.town.x, me.z - this.town.z) < 60 * SIGHT.k + this.reach;
     if (!this.group.visible) return;
     this.marks.forEach((sp, k) => { if (sp) sp.position.y = MARK.y + Math.sin(now * 2.2 + k) * MARK.bob; });
     for (const o of this.list) {
