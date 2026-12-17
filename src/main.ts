@@ -1100,23 +1100,41 @@ async function start() {
     });
     $('back').addEventListener('click', () => talentScreen('trainer'));
   };
-  const settingsScreen = (from: 'home' | 'pause' = 'home', again = false) => {
+  /** Settings: a page for each kind (as WoW's options), each a list of buttons that go round their choices. */
+  const settingsScreen = (from: 'home' | 'pause' = 'home') => {
     statsBtn.classList.add('hidden');
-    show(`<h1>Settings</h1><div class="scroll"><button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button><button id="scam" class="alt">Camera: ${cameraMode() === 'behind' ? 'Behind' : 'Top-down'}</button><button id="ssight" class="alt">View distance: ${SIGHTS[sightIndex()].name}</button><button id="sfps" class="alt">Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</button><button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button><button id="smap" class="alt">Mini map: ${mapNorth() ? 'North up' : 'Turns'}</button><div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button><button id="sgfx" class="alt">Graphics</button><button id="sgit" class="alt">Cloud save</button><button id="scredits" class="alt">Credits</button><button id="back">Back</button><div class="build">${location.pathname.replace(/\/$/, '').split('/').pop() || 'farstead'} · ${new Date(__BUILT_AT__).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div></div>`, false, again);
-    const zoomBy = (d: number) => { const z = Math.round(Math.min(ZOOM.max, Math.max(ZOOM.min, zoomLevel() + d)) * 10) / 10; localStorage.setItem(ZOOM_KEY, String(z)); view.zoom = 1 / z; settingsScreen(from, true); };
-    $('zin').addEventListener('click', () => zoomBy(ZOOM.step)); $('zout').addEventListener('click', () => zoomBy(-ZOOM.step));
-    $('ssight').addEventListener('click', () => { const o = SIGHTS[(sightIndex() + 1) % SIGHTS.length]; localStorage.setItem(SIGHT_KEY, String(o.k)); view.setSight(o.k); settingsScreen(from, true); });
-    $('smusic').addEventListener('click', () => { setMusicSetting((musicSetting() + 1) % MUSIC_LEVELS.length); settingsScreen(from, true); });
-    $('sfps').addEventListener('click', () => { localStorage.setItem(FPS_KEY, fpsOn() ? '0' : '1'); fpsEl.hidden = !fpsOn(); settingsScreen(from, true); });
-    $('sguide').addEventListener('click', () => { localStorage.setItem(GUIDE_KEY, guideOn() ? '0' : '1'); settingsScreen(from, true); });
-    $('smap').addEventListener('click', () => { localStorage.setItem(MAP_KEY, mapNorth() ? '0' : '1'); settingsScreen(from, true); });
-    $('scam').addEventListener('click', () => { localStorage.setItem(CAMERA_KEY, cameraMode() === 'behind' ? 'top' : 'behind'); view.cameraMode = cameraMode(); settingsScreen(from, true); });
-    // Difficulty: Easy, Normal, Hard, round again; the run in progress takes it at once (the next camp to wake).
-    $('sdiff').addEventListener('click', () => { profile.difficulty = ((profile.difficulty ?? NORMAL) + 1) % DIFFICULTY.length; saveProfile(profile); state.difficulty = profile.difficulty; prev = state; settingsScreen(from, true); });
+    const PAGES: [string, string][] = [['game', 'Gameplay'], ['camera', 'Camera'], ['ui', 'Interface'], ['sound', 'Sound']];
+    show(`<h1>Settings</h1><div class="scroll">${PAGES.map(([k, n]) => `<button class="alt" data-page="${k}">${n}</button>`).join('')}<button id="sgfx" class="alt">Graphics</button><button id="sgit" class="alt">Cloud save</button><button id="scredits" class="alt">Credits</button><button id="back">Back</button><div class="build">${location.pathname.replace(/\/$/, '').split('/').pop() || 'farstead'} · ${new Date(__BUILT_AT__).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div></div>`);
+    for (const el of overlay.querySelectorAll<HTMLElement>('[data-page]')) el.addEventListener('click', () => settingsPage(el.dataset.page as SettingsPage, from));
     $('sgit').addEventListener('click', () => githubScreen(from));
     $('sgfx').addEventListener('click', () => graphicsScreen(from));
     $('scredits').addEventListener('click', () => creditsScreen(from));
     $('back').addEventListener('click', () => (from === 'pause' ? pauseMenu() : title()));
+  };
+  type SettingsPage = 'game' | 'camera' | 'ui' | 'sound';
+  const settingsPage = (page: SettingsPage, from: 'home' | 'pause', again = false) => {
+    const again_ = () => settingsPage(page, from, true);
+    const TITLE: Record<SettingsPage, string> = { game: 'Gameplay', camera: 'Camera', ui: 'Interface', sound: 'Sound' };
+    const body: Record<SettingsPage, string> = {
+      game: `<button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button><button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button>`,
+      camera: `<button id="scam" class="alt">Camera: ${cameraMode() === 'behind' ? 'Behind' : 'Top-down'}</button><div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div><button id="ssight" class="alt">View distance: ${SIGHTS[sightIndex()].name}</button>`,
+      ui: `<button id="smap" class="alt">Mini map: ${mapNorth() ? 'North up' : 'Turns'}</button><button id="sfps" class="alt">Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</button>`,
+      sound: `<button id="ssound" class="alt">Sound: ${isMuted() ? 'Off' : 'On'}</button><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button>`,
+    };
+    show(`<h1>${TITLE[page]}</h1><div class="scroll">${body[page]}<button id="back">Back</button></div>`, false, again);
+    const on = (id: string, f: () => void) => document.getElementById(id)?.addEventListener('click', () => { f(); again_(); });
+    const zoomBy = (d: number) => { const z = Math.round(Math.min(ZOOM.max, Math.max(ZOOM.min, zoomLevel() + d)) * 10) / 10; localStorage.setItem(ZOOM_KEY, String(z)); view.zoom = 1 / z; };
+    on('zin', () => zoomBy(ZOOM.step)); on('zout', () => zoomBy(-ZOOM.step));
+    on('ssight', () => { const o = SIGHTS[(sightIndex() + 1) % SIGHTS.length]; localStorage.setItem(SIGHT_KEY, String(o.k)); view.setSight(o.k); });
+    on('smusic', () => setMusicSetting((musicSetting() + 1) % MUSIC_LEVELS.length));
+    on('ssound', toggleMute);
+    on('sfps', () => { localStorage.setItem(FPS_KEY, fpsOn() ? '0' : '1'); fpsEl.hidden = !fpsOn(); });
+    on('sguide', () => localStorage.setItem(GUIDE_KEY, guideOn() ? '0' : '1'));
+    on('smap', () => localStorage.setItem(MAP_KEY, mapNorth() ? '0' : '1'));
+    on('scam', () => { localStorage.setItem(CAMERA_KEY, cameraMode() === 'behind' ? 'top' : 'behind'); view.cameraMode = cameraMode(); });
+    // Difficulty: Easy, Normal, Hard, round again; the run in progress takes it at once (the next camp to wake).
+    on('sdiff', () => { profile.difficulty = ((profile.difficulty ?? NORMAL) + 1) % DIFFICULTY.length; saveProfile(profile); state.difficulty = profile.difficulty; prev = state; });
+    $('back').addEventListener('click', () => settingsScreen(from));
   };
   /** Graphics (gfx.ts): each setting a button that goes round its choices, in effect at once (anti-aliasing from the
    *  next launch); Reset puts them all back. */
