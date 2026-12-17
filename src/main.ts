@@ -507,7 +507,13 @@ async function start() {
   /** What a quest asks, and how far along it is. */
   const askLine = (q: QuestDef, g?: Giver) => q.kind === 'collect' || q.kind === 'gather' ? `Collect ${q.need} ${q.items.toLowerCase()}` : q.kind === 'slay' ? `Slay ${q.need} ${q.items.split(' ')[0].toLowerCase()}`
     : q.kind === 'use' ? `${(q.ask ?? q.name).replace('{n}', String(q.need))}${q.tool ? ` with the ${q.tool.toLowerCase()}` : ''}`
-    : q.kind === 'deliver' ? `Take the ${q.item.toLowerCase()} to ${deliverTo(g)}` : `Defeat ${q.items.replace(/^The /, 'the ')}`;
+    : q.kind === 'deliver' ? `Take the ${q.item.toLowerCase()} to ${deliverTo(g)}` : q.kind === 'explore' ? `Scout ${scoutOf(q)}` : `Defeat ${q.items.replace(/^The /, 'the ')}`;
+  /** The landmark an Explore quest sends you to (once taken: its spot is by it), or "the place marked on your map". */
+  const scoutOf = (q: QuestDef) => {
+    const n = state.nodes?.seed === state.worldSeed ? state.nodes.list.find(o => o.quest === q.id) : undefined, z = n && zone(state.worldSeed);
+    const m = z?.marks?.reduce((a, b) => Math.hypot(b.x - n!.pos.x, b.z - n!.pos.z) < Math.hypot(a.x - n!.pos.x, a.z - n!.pos.z) ? b : a);
+    return m ? MARK_NAMES[m.kind].replace(/^The /, 'the ') : 'the place marked on your map';
+  };
   /** Who a giver is (as they stand now: one of their settlement's three, or someone out at a landmark). */
   const personOf = (g: Giver, k: number): Person => { const m = awayAt(g); return m ? contactOf(g.where, m) : giverOf(g.where as WildKind, g.at ?? k); };
   /** Where an errand goes: whoever's at its landmark (once taken), or "someone out in the zone" (on offer). */

@@ -1,4 +1,4 @@
-// The things in the world for gather and use quests (Steve, 2026-12-17): crates, herbs, tents, graves, proclamations,
+// The things in the world for gather and use quests (Steve, 2026-12-17): crates, herbs, cargo, a command tent,
 // each where the engine laid it (State.nodes), glittering gold so it reads as something to click, as a lootable body
 // does; tapped (or Loot pressed beside it), it's picked up or used and goes.
 import * as THREE from 'three';
@@ -28,7 +28,7 @@ export class QuestThings {
   sync(s: State, time: number) {
     // (A planted thing (a waymarker, a snare) is drawn once it's planted, standing, with no glitter; before, only the
     // glittering spot it goes in. Anything else is drawn until it's used or picked up.)
-    const want = s.nodes?.seed === s.worldSeed ? s.nodes.list.filter(n => !n.done || planted(n.quest)) : [];
+    const want = s.nodes?.seed === s.worldSeed ? s.nodes.list.filter(n => (!n.done || planted(n.quest)) && QUESTS.find(o => o.id === n.quest)?.kind !== 'explore') : []; // (a place to scout has nothing drawn: the maps and arrow lead there)
     if (this.seed !== s.worldSeed) { for (const id of [...this.list.keys()]) this.drop(id); this.seed = s.worldSeed; }
     for (const id of [...this.list.keys()]) { const n = want.find(o => o.id === id); if (!n || !!n.done !== this.list.get(id)!.done) this.drop(id); }
     for (const n of want) if (!this.list.has(n.id)) this.make(n.id, n.quest, n.pos.x, n.pos.z, !!n.done);

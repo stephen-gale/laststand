@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canLoot, freshQuest, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, townOf, newGame, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
+import { canLoot, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, townOf, newGame, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
 import { route } from './nav';
 import { type QuestId, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, SHRINE, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
 import { BRACKETS_OF, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, stylesOf, usable, type Item } from './loot';
@@ -1566,6 +1566,7 @@ describe('levelling pace', () => {
       expect(s.questZone).toBe('plains'); expect(s.givers.every(g => g.where === 'plains')).toBe(true); // (a new character's first in the starting zone)
       for (const g of s.givers) {
         const q = QUESTS.find(x => x.id === g.quest)!, z = zone(zoneSeed(seed, g.where));
+        if (!killQuest(q)) continue; // (objects, places and errands want no mobs)
         expect(z.camps.flatMap(c => c.enemies).filter(e => q.from.includes(e)).length).toBeGreaterThanOrEqual(q.need / q.chance * QUEST.supply);
       }
       expect(objective(s)).not.toBeNull(); // (shown from the start, to find them)
@@ -2317,23 +2318,30 @@ describe('objects in the world and errands (Steve, 2026-12-17)', () => {
     expect(giverAt(h.s, 0)).toEqual(at); // (still out there, with their quest)
   });
 
-  it('a waymarker planted stays standing in the zone (Steve: it looked like taking the flags), and doesn\'t count twice', () => {
-    const s = offer('waymarkers', 'plains'), q = questDef(s, 'waymarkers');
+  it('an Explore quest (as WoW\'s): a landmark well out from where you land, done just by reaching it', () => {
+    const s = offer('waymarkers', 'plains'), z = zone(s.worldSeed);
     let r = talkTo(s, 0);
     const n = r.s.nodes!.list[0];
-    r.s.player.pos = { x: n.pos.x + 1, z: n.pos.z };
-    r = run(r.s, 1, { loot: true });
-    expect(r.s.givers[0].have).toBe(1);
-    expect(r.s.nodes!.list.find(o => o.id === n.id)?.done).toBe(true); // (still there, planted)
-    expect(r.s.nodes!.list.filter(o => !o.done)).toHaveLength(q.need - 1);
-    expect(canLoot(r.s)).toBe(false); // (nothing left to do with it)
+    expect(Math.hypot(n.pos.x - z.flight.at.x, n.pos.z - z.flight.at.z)).toBeGreaterThan(60);
+    expect(objectives(r.s, false)).toContainEqual(n.pos); // (the maps lead there)
+    r.s.player.pos = { x: n.pos.x + 30, z: n.pos.z }; r = run(r.s, 1);
+    expect(r.s.givers[0].have).toBe(0);
+    r.s.player.pos = { x: n.pos.x + 4, z: n.pos.z }; expect(canLoot(r.s)).toBe(false); // (no button: arriving does it)
+    r = run(r.s, 1);
+    expect(r.s.givers[0].status).toBe('done');
   });
 
-  it('killing a use or gather quest\'s mobs counts nothing for it: only setting the things does (Steve: snares done with none set)', () => {
-    const s = arena(['wolf', 0, -1.2]); take(s, 'snares', 0);
+  it('killing a use or gather quest\'s mobs counts nothing for it: only doing the thing does (Steve: snares done with none set)', () => {
+    const s = arena(['centaur', 0, -1.2]); take(s, 'torchtents', 0);
     const r = kill(s);
-    expect(r.s.givers.find(g => g.quest === 'snares')!.have).toBe(0);
+    expect(r.s.givers.find(g => g.quest === 'torchtents')!.have).toBe(0);
     expect(r.events.some(e => e.type === 'questItem')).toBe(false);
+  });
+
+  it('only WoW\'s own kinds of objective are offered (Steve: no made-up ones)', () => {
+    for (const id of ['snares', 'proclamations', 'holywater', 'felcauldrons', 'charges']) expect(QUESTS.find(q => q.id === id)!.off).toBe(true);
+    const s = newGame(3);
+    for (const k of ZONES) expect(zoneQuests(s, k).some(q => q.off)).toBe(false);
   });
 
   it('about 3 quests in 4 are to slay mobs or loot their bodies (Steve, 2026-12-17)', () => {
