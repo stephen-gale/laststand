@@ -90,13 +90,14 @@ to `VOICE`. The table below is the wish list for richer families (most libraries
 how far the nearest camp fire and church are. Each kind of ground loops a 30 s bed (`public/sounds/amb_<ground>.ogg`,
 32 kHz mono, cut and cross-faded by `AMBIENCE` in `scripts/build-sfx.py`; loaded when first needed); `amb_fire.ogg`
 crackles louder within 16 m of a camp fire; the abbey bells (`a_bells`) toll softly and far off every 2½-4½ minutes in the
-city; the city and the home screens are kept calm (`CALM`: ambience at under half its level with the highs rolled off
+city; all ambience halved again on 2026-12-17 (Steve: still too loud; `AMB_VOLUME` 0.28); the city and the home screens
+are kept calmer still (`CALM`: ambience at 60% of that with the highs rolled off
 above 2.2 kHz, a fire's crackle kept faint, the city's footsteps a soft scuff; Steve, 2026-12-17); thunder (`a_thunder`) rolls over the haunted woods' rain every half minute or so. Camps of fire-keeping folk
 (`FIRE_KIN`, `campFire` in world.ts: orcs, trolls, bandits, gnolls, goblins, ogres...) have a fire pit in the middle
-(`lm_firepit`, no collision) that the view lights with a flickering flame. Beds: town countryside birds, the Highbough Wilds
-deciduous forest (JSE), Moonwood owls and crickets, haunted woods a rainstorm with an evil drone under it, cave trickle,
-swamp insects and water, jungle night, desert wind, snow blizzard, peaks volcanic rumble and wind, plains grassland
-wind, cove waves, canyons howling wind. The table below lists more to fetch.
+(`lm_firepit`, no collision) that the view lights with a flickering flame. Beds: the Highbough Wilds
+deciduous forest (JSE, borrowed by the city and the Goldmeadows: their countryside insects buzzed like bees, Steve
+2026-12-17), Moonwood owls and crickets, haunted woods a rainstorm with an evil drone under it, cave trickle,
+swamp insects and water, jungle night, desert wind, snow blizzard, peaks volcanic rumble and wind, cove waves, canyons howling wind. The table below lists more to fetch.
 
 | Where | Library (bundle) |
 |---|---|

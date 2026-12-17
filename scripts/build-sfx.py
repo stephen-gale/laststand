@@ -274,7 +274,6 @@ ALIAS = {
 BED, XF, BED_RMS = 30.0, 3.0, -22
 B = lambda frag, at, gain=0.0: S(frag, at=at, len=BED + XF, gain=gain, tail=-120)
 AMBIENCE = {
-    'town': [B('Amb_Countryside_Day_Flying_Insects_Birds_LP', 10)],
     'forest': [B('Spring Noon Deciduous Forest Gentle Wind Leaves Rustling', 10)],
     'moonwood': [B('Spring Night Deciduous Forest Many Tawny Owls', 5), B('20 meadow night ambience, crickets', 20, -6)],
     'haunted': [B('StormAmbience13_InMotionAudio', 20), B('Evil Spell Ambience', 30, -10)],
@@ -284,7 +283,7 @@ AMBIENCE = {
     'desert': [B('Desert_Atmos_5', 5)],
     'snow': [B('WINTER Forest windy whistling blizzard', 30)],
     'peaks': [B('Volcanic_Eruption', 20, -4), B('Wind_Heavy_Fienup_001', 30, -6)],
-    'plains': [B('Wind,Ext,Gust,Grasslands,Rustle', 20), B('Amb_Countryside_Day_Flying_Insects_Birds_LP', 40, -6)],
+    # (no 'town' or 'plains': their countryside insects buzzed like bees, Steve 2026-12-17; both borrow the forest's bed, AMB_OF in audio.ts)
     'cove': [B('Beach_Ocean_Waves_Fienup_001', 20)],
     'canyons': [B('Wind,Ext,Whoosh,Whistle,Howl,Ringing', 20), B('Desert_Atmos_5', 20, -6)],
     'fire': [B('24 Campfire, Dropping Fresh Pine Branches', 30)],
