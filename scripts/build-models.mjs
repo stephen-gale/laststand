@@ -156,6 +156,10 @@ for (const f of readdirSync(forestDir)) {
   if (!f.endsWith('.gltf') || /_Mesh|Singlesided/i.test(f)) continue;
   PROPS[`f_${f.replace('_Color1.gltf', '').toLowerCase()}`] = `${forestDir}/${f}`;
 }
+// The gear's weapons and shields after WoW Classic's best-remembered (scripts/blender/weapons.py, on the `models` branch
+// as gear_weapons/): point GWEAPONS at it; each gw_<name>.glb there becomes the prop gw_<name>.
+const gwDir = process.env.GWEAPONS ?? 'gear_weapons';
+if (existsSync(gwDir)) for (const f of readdirSync(gwDir)) if (/^gw_.*\.glb$/.test(f)) PROPS[f.replace('.glb', '')] = `${gwDir}/${f}`;
 
 const MODELS = {
   // The Knight, the Archer and the Mage: KayKit's, their heads reshaped by the shared head (scripts/blender/head.py,
