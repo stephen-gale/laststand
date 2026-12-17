@@ -8,7 +8,7 @@ import { rand } from './rng';
 import type { ShrineKind } from './talents';
 import { ROAD, SPREAD, type EnemyType } from './tuning';
 import type { Vec } from './types';
-import { GRAND, SETTLEMENT, SIDE_OUT, TOWN, gateAt, inTown, layTown, type Side, type Town } from './town';
+import { GRAND, SETTLEMENT, SIDE_OUT, TOWN, WALLED, gateAt, inTown, layTown, type Side, type Town } from './town';
 import { giverOf } from './story';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { farmFields, markMobs, markRadius, placeMarks, placeMarksAt, type Mark, type MarkKind } from './landmarks';
@@ -764,7 +764,7 @@ function chunkCave(r: () => number, kind: DungeonKind, box: Box, deck: ChunkDef[
     alt: L.alt, road: L.road, chasm: L.chasm, bridges: L.bridges, ...(kind === 'cove' ? { sea: plan?.sea ?? ['n'] } : {}),
     chunks: { origin: L.origin, placed: L.placed.map((p, n) => ({ id: p.def.id, i: p.i, j: p.j, ...(p.def.role === 'settle' ? { name: SETTLEMENT_NAME[kind], named: true } : plan?.slots[n].name ? { name: plan.slots[n].name!, named: true } : { name: p.def.name }) })) } };
   const camps: (Omit<CampDef, 'id' | 'enemies' | 'tier'> & { mark?: MarkKind })[] = L.camps.map(c => ({ x: c.x, z: c.z, cave: true, area: c.chunk, ...(c.mark ? { mark: c.mark as MarkKind } : {}) }));
-  return { cave, camps, yard, gateTo: { x: yard.x, z: yard.z - SETTLEMENT.deep / 2 - 3 * CELL }, lair: L.lair as Vec | undefined, anchors: L.anchors.map(a => ({ kind: a.kind as MarkKind, x: a.x, z: a.z, rot: a.rot })), exits: L.exits };
+  return { cave, camps, yard, gateTo: { x: yard.x, z: yard.z - SETTLEMENT.deep / 2 - 3 * CELL }, lair: L.lair as Vec | undefined, anchors: L.anchors.map(a => ({ kind: a.kind as MarkKind, x: a.x, z: a.z, rot: a.rot })), exits: L.exits, gates: L.gates };
 }
 
 /** The mobs that live only by the water (Steve, 2026-12-17: murlocs keep to a shore, never out on dry ground). */
@@ -925,8 +925,8 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
     return avoid.every((a, n) => Math.hypot(a.x - p.x, a.z - p.z) > (n === 0 ? SPREAD.lair : SPREAD.shrine));
   }) : camps;
   cave.name = BIOME_LABEL[kind];
-  // The settlement where you land (its gate on the north, toward the rest), the flight master inside.
-  const town = layTown(r, laid.yard, [{ side: 'n', toward: laid.gateTo }], SETTLEMENT.wide, SETTLEMENT.deep, 'settlement', [0, 1, 2].map(k => giverOf(kind, k).look));
+  // The settlement where you land (its gates toward its passes: Steve 2026-12-17), the flight master inside.
+  const town = layTown(r, laid.yard, (laid as { gates?: { side: Side; toward: Vec }[] }).gates?.map(g => ({ side: g.side, toward: g.toward })) ?? [{ side: 'n' as Side, toward: laid.gateTo }], SETTLEMENT.wide, SETTLEMENT.deep, 'settlement', [0, 1, 2].map(k => giverOf(kind, k).look), !!WALLED[kind]);
   town.name = SETTLEMENT_NAME[kind];
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill(kind));
   return { kind, name: cave.name, start: { ...town.flight.land }, flight: town.flight, paths: town.streets.map(([a, b]) => [a, b]), camps: spread, ruins: kind === 'forest' ? { x: lair.x, z: lair.z, r: RUINS_R } : { x: 1e5, z: 1e5, r: 0 }, shrines, dungeons: [cave], startIn: kind, town,

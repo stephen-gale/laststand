@@ -8,7 +8,7 @@ import { route } from './nav';
 import { type QuestId, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, SHRINE, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
 import { BRACKETS_OF, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, stylesOf, usable, type Item } from './loot';
 import { CELL, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneKind, zoneSeed, type ZoneKind } from './world';
-import { CITY_NAME, SIDE_OUT, inTown } from './town';
+import { CITY_NAME, SIDE_OUT, WALLED, inTown } from './town';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { MARK_NAMES } from './landmarks';
 import { landingPlace, placesOf } from './explore';
@@ -369,7 +369,7 @@ describe('the world', () => {
     expect(out.name).toBe('The Highbough Wilds'); expect(out.label).toBe('');
   });
 
-  it('every wild zone has a small walled settlement where you land: the flight master inside, its gate open (you can walk out), three quest givers', () => {
+  it('every wild zone has a small settlement where you land (walled where its WoW town is): the flight master inside, its gates open (you can walk out) toward its passes, three quest givers', () => {
     for (const k of ZONES) for (const seed of [11, 12]) {
       const z = zone(zoneSeed(seed, k)), t = z.town!;
       expect(t, k).toBeTruthy(); expect([t.wide, t.deep]).toEqual([48, 32]);
@@ -378,7 +378,9 @@ describe('the world', () => {
       expect(inTown(t, z.flight.at, -1)).toBe(true); expect(inTown(t, z.start, -1)).toBe(true);
       expect(t.flight.roost && t.pieces.some(p => p.kind === 'lm_hay_roost')).toBe(true); // (the flight master's gryphon)
       expect(t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|lumbermill|windmill)_/.test(p.kind)).length, `${k} ${seed}`).toBeGreaterThanOrEqual(4);
-      expect(t.pieces.some(p => p.kind === 't_gate')).toBe(true);
+      if (WALLED[k]) expect(t.pieces.some(p => p.kind.startsWith('t_wall')), k).toBe(true); else expect(t.pieces.some(p => p.kind.startsWith('t_wall') || p.kind.startsWith('t_tower')), k).toBe(false);
+      // (A gate toward each pass: a pass to the east, a gate in the east wall, and so on.)
+      for (const e of z.exits ?? []) { const dx = (e.land.x - t.x) / t.wide, dz = (e.land.z - t.z) / t.deep; expect(t.gates.map(g => g.side), `${k} -> ${e.to}`).toContain(Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 'e' : 'w') : dz > 0 ? 's' : 'n'); }
       const s = newGame(1, zoneSeed(seed, k)); s.enemies = []; s.camps.forEach(c => { c.status = 'cleared'; c.timer = 1e9; });
       s.player.pos = { ...t.start };
       expect(inTown(t, run(s, secs(4), { move: SIDE_OUT[t.gates[0].side] }).s.player.pos), `${k} ${seed}`).toBe(false);

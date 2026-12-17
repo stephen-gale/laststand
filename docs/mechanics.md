@@ -664,7 +664,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   rim of rock 1 to 4 cells deep (by noise) closes the zone, and the second country (Desolace) lies in a ragged round
   patch on its chunk. Camps, landmarks, the lair and the yard stay where the map puts them with clear ground round
   them; whatever can't be walked to from the settlement becomes rock. **Roads** aren't in the maps: they're found after,
-  from the settlement's gate to each landmark and the lair (nearest first), the cheapest walk over open ground (dearer
+  from the settlement's gates to each landmark and the lair (nearest first), the cheapest walk over open ground (dearer
   beside rock, a little wander, cheaper along a road already laid and over bridges), two cells wide, drawn as soft
   paler dirt. A set piece's camps are its landmark's people (`markMobs`) when its tier has any; camps' tiers go by the
   walk from the settlement as elsewhere. **Chasms** can't be walked into (the warp fades out near a bridge so the gorge
@@ -709,8 +709,13 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   `world.ts`, `CITY_OUT` 26 m past the gate, the woods kept off it) and on to the Goldmeadows' south pass (the plan's
   `s 16 town`), arriving by the orchard south of Lionsford; walking back in lands you just inside the north gate. The
   whole world drawn as one map: project files `world-map/questfall-world-map.png`, grid in `docs/zone-plans.md`.
-- **Settlements:** every wild zone has a small walled one where you land (`layTown` in `src/engine/town.ts`, kind
-  `settlement`), laid out afresh with the zone: walls **48 × 32 m** (was the first town's 32 × 24; grown 2026-12-17 so its buildings, drawn bigger, have room; a tower at each corner, the
+- **Settlements:** every wild zone has a small one where you land (`layTown` in `src/engine/town.ts`, kind
+  `settlement`). Its **gates face its passes** (Steve, 2026-12-17: the way you walk in to find it): one in each wall a
+  pass lies toward (`gates` from `layChunks`, the way out of each cut clear, the roads leaving from every gate). Only the
+  fortified ones are **walled** (`WALLED`: the Reach, the Fen, Highbough, the Expanse, Dun Khaldar, the Marches, as the
+  Crossroads, Menethil, Feathermoon, Gadgetzan, Everlook and Light's Hope); the rest are open villages and camps, no
+  walls or towers, banners where the gates would be (Steve: "Not every settlement needs walls and gates though. Match
+  the vibe of the zone"). Laid out with the zone: **48 × 32 m** (was the first town's 32 × 24; grown 2026-12-17 so its buildings, drawn bigger, have room; a tower at each corner, the
   south wall low) with its gates **open**, a well, two homes by the gate, a tavern or blacksmith, a church, lumber mill,
   windmill or blacksmith, and two more homes (as many as fit); two guards inside the first gate, folk at doors and by the
   well, one or two walking; the **flight master** inside, near the first gate; **three quest givers** about its middle,

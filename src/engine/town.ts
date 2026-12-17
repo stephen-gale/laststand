@@ -88,6 +88,11 @@ const GROW_TALL = 1.15;
 /** A settlement's walls (Steve, 2026-12-17: roomier, the same buildings; was 32 × 24). The settle chunks' `T` yard
  *  (chunks/*.ts, scripts/chunk-decks.py YARD) is this and a cell all round. */
 export const SETTLEMENT = { wide: 48, deep: 32 };
+/** Which zones' settlements stand inside walls (Steve, 2026-12-17: "Not every settlement needs walls and gates though.
+ *  Match the vibe of the zone"): those whose WoW town is a walled or fortified one (the Crossroads' palisade, Menethil's
+ *  keep, Feathermoon Stronghold, Gadgetzan, Everlook, Light's Hope). The rest are open villages and camps, banners on
+ *  posts where their gates would be. */
+export const WALLED: Record<string, boolean> = { barrens: true, swamp: true, forest: true, desert: true, snow: true, plague: true };
 /** What's being laid out: your city, or a wild zone's settlement. */
 export type TownKind = 'city' | 'settlement';
 
@@ -152,8 +157,8 @@ export function gateAt(c: Vec, side: Side, toward: Vec, wide = TOWN.wide, deep =
  *  `deep`. The city: its gates shut (a wall across each, the south one no gap), barracks and an archery range by the
  *  north wall (where talents are learnt), watchtowers along the walls, more of everything, no quest givers. A settlement:
  *  its gates open, a well, a few homes and a building or two, and three quest givers about its square. */
-export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: Vec }[], wide = TOWN.wide, deep = TOWN.deep, kind: TownKind = 'city', looks?: string[]): Town {
-  const shut = kind === 'city', city = kind === 'city';
+export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: Vec }[], wide = TOWN.wide, deep = TOWN.deep, kind: TownKind = 'city', looks?: string[], walled = true): Town {
+  const shut = kind === 'city', city = kind === 'city', walls = city || walled;
   const pick = <T,>(list: T[]) => list[Math.min(list.length - 1, Math.floor(r() * list.length))];
   const picked = pick(['blue', 'red', 'green', 'yellow'] as const), hamlet = pick(kind === 'city' ? NAMES : HAMLETS);
   const colour = kind === 'city' ? 'blue' : picked, name = kind === 'city' ? CITY_NAME : hamlet; // (the city's own: always the same)
@@ -181,7 +186,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       }
     }
   };
-  (['n', 's', 'w', 'e'] as Side[]).forEach(wallRun);
+  if (walls) (['n', 's', 'w', 'e'] as Side[]).forEach(wallRun);
   // (The city's north gate a grand one, Steve 2026-12-17: "Like stormwind, have a grander exit also": a gatehouse of
   // twin blue-roofed towers over the wall's gate section and its neighbours, and heroes in stone lining the road out.)
   const grand = city ? gates.find(g => g.side === 'n') : undefined;
@@ -201,6 +206,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   // (The watchtowers set square to the walls, facing in.)
   const square = (x: number, z: number) => { r(); return Math.abs(x - mid.x) / wide > Math.abs(z - mid.z) / deep ? (x < mid.x ? Math.PI / 2 : -Math.PI / 2) : z < mid.z ? 0 : Math.PI; }; // (r(): as many draws as before)
   for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) {
+    if (!walls) { r(); continue; } // (an open settlement: no towers)
     const w = z === z0 && watch.includes(x);
     pieces.push(w ? { kind: `t_watch_${colour}`, x, z, rot: square(x, z), scale: S, r: 2.2 } : { kind: `t_tower_${colour}`, x, z, rot: r() * 6.28, scale: S, r: 2, ...(z === z1 ? { sy: 0.45 } : {}) });
   }
