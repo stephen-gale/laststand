@@ -903,7 +903,7 @@ export class View {
     flash(this.player, this.playerFlash > 0 ? 0.9 : 0, 0xff2020);
 
     this.drawPet(prev, cur, alpha, dt, realDt);
-    const seen = new Set<number>(), wanted = cur.boss === null ? cur.givers.filter(g => g.status === 'taken').flatMap(g => QUESTS.find(q => q.id === g.quest)?.from ?? []) : []; // (with the Chieftain up, he alone)
+    const seen = new Set<number>(), wanted = cur.boss === null ? cur.givers.filter(g => g.status === 'taken' && g.where === zone(cur.worldSeed).kind).flatMap(g => QUESTS.find(q => q.id === g.quest)?.from ?? []) : []; // (with the Chieftain up, he alone)
     for (const e of cur.enemies) {
       seen.add(e.id);
       const v = this.enemies.get(e.id) ?? this.addEnemy(e);
