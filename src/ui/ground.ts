@@ -102,6 +102,9 @@ const cobble: Paint = (g, S, r) => {
 let cobbles: THREE.Texture | null = null;
 export const cobbleTile = () => { if (!cobbles) { cobbles = tile(512, 41, '#3e3834', cobble); cobbles.anisotropy = 16; } return cobbles; };
 
+/** The settlements' dirt paths' tile (made once): the soil tile drawn bigger, 3 m to the tile, so its stones read. */
+export const soilTile = () => theTiles().soil;
+
 /** Soft noise (grey), for breaking up edges and big patches of light and dark. */
 const noise: Paint = (g, S, r) => {
   g.filter = 'blur(6px)';

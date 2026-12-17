@@ -4,11 +4,11 @@ import { isGear, paintDetail, paintRole, paintHeights } from './paint';
 // 16 m chunks around the warrior. Each chunk draws its trees, rocks and ruins as instanced meshes (one draw per kind
 // of model), built when you come near and thrown away once you're well past.
 import * as THREE from 'three';
-import { inTown, type Town } from '../engine/town';
+import { inTown, SIDE_OUT, type Town } from '../engine/town';
 import type { Vec } from '../engine/types';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { cobbleTile, paintGround, grainFloor } from './ground';
+import { cobbleTile, paintGround, grainFloor, soilTile } from './ground';
 import { CoverView } from './cover';
 import { windOf, windy } from './gfx';
 import { groundAt } from './terrain';
@@ -276,6 +276,53 @@ function cobbleSheet(t: Town): THREE.Mesh {
   return mesh;
 }
 
+/** How wide a settlement's dirt paths are (m): its streets, the paths from its doors, the trodden square. */
+const DIRT = { street: 3, lane: 1.8, square: 4.2, px: 8 };
+/** A settlement's dirt paths (Steve, 2026-12-17: "dirt paths between buildings, from the doors"): a sheet of packed
+ *  earth over its ground, in the zone's road colour, where its streets, square and door paths are, out through each
+ *  gate to meet the zone's road; the edges a little ragged, as feet wear them. */
+function dirtSheet(t: Town, kind: string): THREE.Mesh {
+  const W = t.wide + 16, H = t.deep + 16, x0 = t.x - W / 2, z0 = t.z - H / 2, P = DIRT.px;
+  const c = document.createElement('canvas'); c.width = Math.round(W * P); c.height = Math.round(H * P);
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+  g.filter = `blur(${0.35 * P}px)`; g.strokeStyle = g.fillStyle = '#fff'; g.lineCap = 'round';
+  let s = (Math.round(t.x * 31 + t.z * 17) >>> 0) % 2147483646 + 1; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  const at = (v: Vec) => [(v.x - x0) * P, (v.z - z0) * P] as const;
+  const dab = (v: Vec, rad: number) => { const [x, y] = at(v); g.beginPath(); g.arc(x, y, rad * P, 0, Math.PI * 2); g.fill(); };
+  // (Each path a line, then dabs scattered along its edges so they wander a little, and the odd bite of grass back.)
+  const path = (a: Vec, b: Vec, w: number) => {
+    g.lineWidth = w * P; g.beginPath(); g.moveTo(...at(a)); g.lineTo(...at(b)); g.stroke();
+    const len = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(len / 0.7), nx = -(b.z - a.z) / (len || 1), nz = (b.x - a.x) / (len || 1);
+    for (let k = 0; k <= n; k++) {
+      const t = k / n, side = r() < 0.5 ? -1 : 1, off = w / 2 * (0.6 + r() * 0.4) * side;
+      dab({ x: a.x + (b.x - a.x) * t + nx * off, z: a.z + (b.z - a.z) * t + nz * off }, w * (0.12 + r() * 0.22));
+    }
+  };
+  const out = t.gates.map(gt => ({ x: gt.at.x + SIDE_OUT[gt.side].x * 7, z: gt.at.z + SIDE_OUT[gt.side].z * 7 }));
+  t.gates.forEach((gt, k) => path(out[k], gt.at, DIRT.street));
+  for (const [a, b] of t.streets) path(a, b, DIRT.street);
+  for (const [a, b] of t.lanes) path(a, b, DIRT.lane);
+  dab(t, DIRT.square);
+  for (let k = 0; k < 10; k++) { const a = r() * 6.28; dab({ x: t.x + Math.cos(a) * DIRT.square * 0.9, z: t.z + Math.sin(a) * DIRT.square * 0.9 }, 0.8 + r() * 1.2); }
+  g.fillStyle = '#000';
+  for (let k = 0; k < 40; k++) { const a = r() * 6.28; dab({ x: t.x + Math.cos(a) * DIRT.square * 1.05, z: t.z + Math.sin(a) * DIRT.square * 1.05 }, 0.2 + r() * 0.3); }
+  const mask = new THREE.CanvasTexture(c);
+  const earth = soilTile().clone(); earth.repeat.set(W / 3, H / 3); earth.needsUpdate = true;
+  // (The soil tile is brown; tinted toward the zone's own road colour, so the desert's paths are sand and the
+  // snowfields' slush.)
+  const avg = new THREE.Color('#7a6044'), road = new THREE.Color(ROAD[kind] ?? '#8a7450');
+  const tint = new THREE.Color(Math.min(1.6, road.r / avg.r), Math.min(1.6, road.g / avg.g), Math.min(1.6, road.b / avg.b));
+  const geo = new THREE.PlaneGeometry(W, H, Math.round(W / 2), Math.round(H / 2));
+  geo.rotateX(-Math.PI / 2); geo.translate(t.x, 0, t.z);
+  const gp = geo.getAttribute('position');
+  for (let k = 0; k < gp.count; k++) gp.setY(k, groundAt(gp.getX(k), gp.getZ(k)) + 0.05);
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: earth, color: tint, alphaMap: mask, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2 }));
+  mesh.receiveShadow = true; mesh.renderOrder = 1;
+  return mesh;
+}
+
 /** Each zone's roads: its ground trodden paler, or darker where it's soft. */
 const ROAD: Record<string, string> = { forest: '#8a7450', cave: '#8a735a', swamp: '#6e6040', desert: '#dfbe84', snow: '#b8c0c8', peaks: '#655650', haunted: '#6e5e46', plains: '#a89462', jungle: '#6e6440', cove: '#ecdcac', canyons: '#d2a26c', moonwood: '#4f6a5e', crater: '#8a7448', hinterlands: '#8e8260', barrens: '#d8c48a' };
 
@@ -308,6 +355,8 @@ export class WorldView {
     // the stones repeating, a soft-edged mask saying where).
     const tz = zone(seed);
     if (tz.kind === 'town' && tz.town) this.group.add(cobbleSheet(tz.town));
+    // (A settlement's streets, square and door paths: dirt.)
+    else if (tz.town) this.group.add(dirtSheet(tz.town, tz.kind));
     // Underground floors: rough dark stone in the cave, cold grey flagstones under the crypt's tiles; black rock
     // elsewhere, with soft edges.
     for (const dg of zone(seed).dungeons) {
