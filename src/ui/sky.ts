@@ -32,7 +32,7 @@ interface Ring { shape: Shape; land: number; amt: number; snow?: number; glow?: 
  *  towards the sun, stars and a moon, and its rings, far to near. */
 interface SkyDef { zenith: number; cloud: number; cover: number; shade: number; glow: number; stars?: boolean; moon?: number; rings: [Ring, Ring, Ring] }
 
-const pines = (lo: number, hi: number, n: number): Shape => ({ k: 'trees', tree: 'pine', lo, hi, n, base: 0.5 });
+const pines = (lo: number, hi: number, n: number): Shape => ({ k: 'trees', tree: 'pine', lo, hi, n: Math.round(n * 1.8), base: 0.5 });
 const trees = (tree: Tree, lo: number, hi: number, n: number, base = 0.5): Shape => ({ k: 'trees', tree, lo, hi, n, base });
 
 /** Each zone's sky (by its light: the city shares the forest's), the rings sized for the behind-camera's view, which
@@ -64,7 +64,7 @@ const SKY: Record<DungeonKind, SkyDef> = {
     { shape: { k: 'range', lo: 0.6, hi: 2.0, sharp: 1.0 }, land: 0x160e0c, amt: 0.65 }] },
   haunted: { zenith: 0x1c1834, cloud: 0x4a4468, cover: 0.5, shade: 0.35, glow: 0xb0a0e0, stars: true, moon: 0xeae6ff, rings: [
     { shape: { k: 'range', lo: 1.6, hi: 4.2, sharp: 0.8 }, land: 0x2a2440, amt: 0.4 },
-    { shape: trees('pine', 1.2, 2.8, 170, 0.6), land: 0x1c1830, amt: 0.52 },
+    { shape: trees('pine', 1.2, 2.8, 300, 0.6), land: 0x1c1830, amt: 0.52 },
     { shape: trees('dead', 1.2, 3.0, 220, 0.5), land: 0x120e1c, amt: 0.64 }] },
   plains: { zenith: 0x6ca4dc, cloud: 0xffffff, cover: 0.4, shade: 0.2, glow: 0xfff0c8, rings: [
     { shape: { k: 'range', lo: 1.6, hi: 4.6, sharp: 0.6, snow: 0.75 }, land: 0x7090a8, amt: 0.3, snow: 0xfafcff },
@@ -105,7 +105,7 @@ const SKY: Record<DungeonKind, SkyDef> = {
   felwood: { zenith: 0x1e3018, cloud: 0x3e5a2c, cover: 0.55, shade: 0.4, glow: 0xb0e060, rings: [
     { shape: { k: 'range', lo: 1.6, hi: 4.4, sharp: 0.9 }, land: 0x223a1a, amt: 0.4 },
     { shape: trees('dead', 1.2, 2.8, 160, 0.6), land: 0x18280e, amt: 0.52 },
-    { shape: trees('pine', 1.2, 2.8, 200, 0.6), land: 0x0e1808, amt: 0.64 }] },
+    { shape: trees('pine', 1.2, 2.8, 360, 0.6), land: 0x0e1808, amt: 0.64 }] },
 };
 /** The city: its own skyline under the forest's sky (snowy mountains far off, green hills, a low wood). */
 const CITY: SkyDef['rings'] = [
@@ -115,7 +115,8 @@ const CITY: SkyDef['rings'] = [
 
 // ---- the skylines ----
 
-const N = 1440; // samples round the ring (a quarter of a degree each)
+const N = 2880; // samples round the ring (an eighth of a degree each)
+const SPD = N / 360; // (samples a degree)
 const BELOW = -5; // the rings' foot (°), under the far fogged ground
 const DEG = Math.PI / 180;
 /** A small seeded generator (the UI's own: the skyline is looks only, and must be the same every visit). */
@@ -139,7 +140,7 @@ function skyline(shape: Shape, seed: number): { h: Float32Array; glow: Float32Ar
     case 'range': case 'hills': case 'dunes': {
       const big = wave(r, 3, 9), ridge = wave(r, shape.k === 'range' ? 7 : 5, shape.k === 'range' ? 50 : 30, shape.k === 'range' ? shape.sharp : 0), fine = wave(r, 40, 200);
       for (let i = 0; i < N; i++) {
-        const t = th(i); let v = shape.k === 'range' ? big(t) * 0.45 + ridge(t) * 0.5 + fine(t) * 0.05 : big(t) * 0.6 + ridge(t) * 0.4;
+        const t = th(i); let v = shape.k === 'range' ? big(t) * 0.45 + ridge(t) * 0.43 + fine(t) * 0.12 : big(t) * 0.6 + ridge(t) * 0.4;
         if (shape.k === 'dunes') { const s = (t * 14 + big(t) * 6) % (Math.PI * 2) / (Math.PI * 2); v = v * 0.55 + 0.45 * (s < 0.7 ? s / 0.7 : (1 - s) / 0.3) ** 1.5; } // (long windward slopes, short steep lees)
         h[i] = lerp(shape.lo, shape.hi, Math.min(1, Math.max(0, (v - 0.2) / 0.65)));
       }
@@ -186,18 +187,19 @@ function skyline(shape: Shape, seed: number): { h: Float32Array; glow: Float32Ar
     case 'trees': {
       const ground = wave(r, 3, 20);
       for (let i = 0; i < N; i++) h[i] = shape.base * (0.4 + ground(th(i)));
+      const ground0 = h.slice(); // (the ground under the trees, before any trees stand on it)
       const put = (i: number, v: number) => { i = ((Math.round(i) % N) + N) % N; if (v > h[i]) h[i] = v; };
       const thin = shape.tree === 'acacia' || shape.tree === 'palm'; // (sparse: they stand apart, not as a wall)
       for (let k = 0; k < shape.n; k++) {
-        const at = r() * N, g = h[Math.floor(at)] , tall = lerp(shape.lo, shape.hi, r() ** 0.7), w = tall * (0.5 + r() * 0.4) * 4; // (w in samples: a tree about as wide as it's tall)
+        const at = r() * N, g = ground0[Math.floor(at)], tall = lerp(shape.lo, shape.hi, r() ** 0.7), w = tall * (0.5 + r() * 0.4) * SPD; // (w in samples: a tree about as wide as it's tall)
         if (thin && r() < 0.3) continue;
         switch (shape.tree) {
-          case 'pine': for (let d = -w * 0.45; d <= w * 0.45; d++) { const x = Math.abs(d) / (w * 0.45); put(at + d, g + tall * (1 - x) * (1 + 0.08 * Math.sin(x * 22))); } break; // (jagged tiers)
+          case 'pine': { const half = tall * (0.2 + r() * 0.06) * SPD; for (let d = -half; d <= half; d++) { const x = Math.abs(d) / half; put(at + d, g + tall * (1 - x) + tall * 0.09 * ((x * 3.2) % 1)); } put(at, g + tall * 1.04); break; } // (narrow, in stepped tiers, a spire)
           case 'broad': case 'canopy': {
-            const lobes = shape.tree === 'canopy' ? 4 : 3;
+            const lobes = shape.tree === 'canopy' ? 4 : 3, ww = w * 2.2; // (crowns wider than they're tall, heaped together)
             for (let l = 0; l < lobes; l++) {
-              const c = at + (r() - 0.5) * w * 0.9, rad = w * (0.28 + r() * 0.18), top = g + tall * (0.75 + r() * 0.25) - rad / 4;
-              for (let d = -rad; d <= rad; d++) put(c + d, top + Math.sqrt(1 - (d / rad) ** 2) * rad / 4);
+              const c = at + (r() - 0.5) * ww * 0.8, rad = ww * (0.26 + r() * 0.16), top = g + tall * (0.7 + r() * 0.3) - tall * 0.3;
+              for (let d = -rad; d <= rad; d++) put(c + d, top + Math.sqrt(1 - (d / rad) ** 2) * tall * 0.3);
             }
             break;
           }
@@ -226,15 +228,40 @@ function skyline(shape: Shape, seed: number): { h: Float32Array; glow: Float32Ar
 
 // ---- the sky dome ----
 
+const NOISE = `float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// (value noise that wraps every W cells across, so the clouds join up all the way round)
+float noise(vec2 p, float w) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec2 j = vec2(mod(i.x + 1.0, w), i.y); i.x = mod(i.x, w);
+  return mix(mix(hash(i), hash(vec2(j.x, i.y)), f.x), mix(hash(i + vec2(0, 1)), hash(j + vec2(0, 1)), f.x), f.y); }
+float fbm(vec2 p, float w) { float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { v += a * noise(p, w); p = p * 2.0 + vec2(0.0, 17.1); w *= 2.0; a *= 0.5; } return v; }`;
+
+// The rings, painted rather than smooth: each brushed in a few flat tones by what it is (rock streaked down its gullies,
+// mesas banded in strata, hills in long horizontal strokes, trees in clumped crowns), a lit edge along the skyline,
+// the strokes' edges broken by noise so the tones step like a painted backdrop, not a blend.
+const RING_V = `attribute vec3 aCol; attribute float aTop; attribute float aSnow; varying vec3 vCol; varying vec3 vP; varying float vTop; varying float vSnow;
+void main() { vCol = aCol; vSnow = aSnow; vP = position; vTop = aTop; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const RING_F = `uniform float uKind; uniform float uSeed; uniform vec3 uSnow; varying vec3 vCol; varying vec3 vP; varying float vTop; varying float vSnow;
+${NOISE}
+void main() {
+  float az = (atan(vP.z, vP.x) / 6.2831853 + 0.5) * 1200.0 + uSeed, y = vP.y * 190.0, depth = (vTop - vP.y) * 57.3; // (° under the skyline)
+  float v, brk = noise(vec2(az * 2.0, y * 2.3), 2400.0) - 0.5;
+  if (uKind < 0.5) v = fbm(vec2(az * 0.9, y * 0.22), 1080.0) * 0.7 + fbm(vec2(az * 3.0, y * 1.2), 3600.0) * 0.3; // rock: gullies running down
+  else if (uKind < 1.5) v = fbm(vec2(az * 0.25, y * 1.6), 300.0) * 0.75 + noise(vec2(az * 2.0, y * 4.0), 2400.0) * 0.25; // land: long flat strokes
+  else if (uKind < 2.5) v = fbm(vec2(az * 1.6, y * 1.6), 1920.0) * 0.6 + (1.0 - smoothstep(0.0, 1.2, depth)) * 0.35; // trees: clumps, lit crowns
+  else v = fbm(vec2(az * 0.08, y * 1.4), 96.0) * 0.55 + fbm(vec2(az * 1.2, y * 0.3), 1440.0) * 0.45; // mesas: strata, streaked
+  float t = floor(v * 4.0 + brk * 0.9) / 4.0;
+  vec3 c = vCol * (0.8 + 0.42 * t);
+  // Snow: caps down from the peaks, their edge ragged along the gullies (a dusting on the crowns of a snowy wood).
+  if (vSnow > 0.0) { float g = fbm(vec2(az * 0.9, y * 0.35), 1080.0) - 0.5; if (depth < vSnow * (1.0 + g * 1.4) + brk * 0.15) c = uSnow * (0.86 + 0.2 * t); }
+  c *= 1.0 + 0.14 * (1.0 - smoothstep(0.0, 0.35 + brk * 0.2, depth)) * step(0.05, vTop); // (light catching the skyline)
+  gl_FragColor = vec4(c, 1.0);
+  #include <colorspace_fragment>
+}`;
+
 const DOME_V = `varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const DOME_F = `uniform vec3 uHorizon; uniform vec3 uZenith; uniform vec3 uCloud; uniform vec3 uGlow; uniform vec3 uMoon; uniform vec3 uSun; uniform vec3 uMoonDir;
 uniform float uCover; uniform float uShade; uniform float uStars; uniform float uMoonOn; uniform float uTime;
 varying vec3 vDir;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-// (value noise that wraps every W cells across, so the clouds join up all the way round)
-float noise(vec2 p, float w) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec2 j = vec2(mod(i.x + 1.0, w), i.y); i.x = mod(i.x, w);
-  return mix(mix(hash(i), hash(vec2(j.x, i.y)), f.x), mix(hash(i + vec2(0, 1)), hash(j + vec2(0, 1)), f.x), f.y); }
-float fbm(vec2 p, float w) { float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { v += a * noise(p, w); p = p * 2.0 + vec2(0.0, 17.1); w *= 2.0; a *= 0.5; } return v; }
+${NOISE}
 void main() {
   vec3 d = normalize(vDir); float e = d.y;
   vec3 col = uHorizon;
@@ -253,7 +280,12 @@ void main() {
     float n = fbm(q, 40.0), up = fbm(q + vec2(0.0, -0.35), 40.0);
     float heap = n + 0.35 * (1.0 - smoothstep(0.0, 0.16, e)) - smoothstep(0.08, 0.45, e) * 0.3;
     float c = smoothstep(1.0 - uCover, 1.06 - uCover, heap) * smoothstep(-0.005, 0.03, e);
-    vec3 cc = mix(uCloud, mix(uCloud, uZenith, 0.55) * (1.0 - uShade * 0.6), clamp((n - up) * 3.5 + 0.35, 0.0, 1.0));
+    // (painted: the shading stepped into three tones with brushy edges, the heaps' outlines broken up)
+    float brk = noise(vec2(az * 5.0, e * 140.0), 200.0) - 0.5;
+    c = smoothstep(1.0 - uCover, 1.03 - uCover, heap + brk * 0.07) * smoothstep(-0.005, 0.03, e);
+    float sh = floor(clamp((n - up) * 3.5 + 0.35, 0.0, 1.0) * 3.0 + brk * 0.8) / 3.0;
+    vec3 cc = mix(uCloud * 1.04, mix(uCloud, uZenith, 0.55) * (1.0 - uShade * 0.6), clamp(sh, 0.0, 1.0));
+    col *= 1.0 + (fbm(vec2(az * 0.6, e * 90.0), 24.0) - 0.5) * 0.08; // (long brush strokes across the open sky)
     col = mix(col, mix(cc, uHorizon, (1.0 - smoothstep(0.0, 0.07, e)) * 0.55), c * 0.95);
   }
   gl_FragColor = vec4(col, 1.0);
@@ -263,7 +295,7 @@ void main() {
 export class Sky {
   readonly group = new THREE.Group();
   private dome: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
-  private rings: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>[] = [];
+  private rings: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>[] = [];
   private key = '';
   private readonly u = {
     uHorizon: { value: new THREE.Color() }, uZenith: { value: new THREE.Color() }, uCloud: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() },
@@ -276,7 +308,7 @@ export class Sky {
     this.dome.renderOrder = -30; this.dome.frustumCulled = false;
     this.group.add(this.dome);
     for (let i = 0; i < 3; i++) {
-      const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
+      const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ uniforms: { uKind: { value: 0 }, uSeed: { value: i * 37 }, uSnow: { value: new THREE.Color() } }, vertexShader: RING_V, fragmentShader: RING_F, side: THREE.DoubleSide, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
       m.renderOrder = -20 + i; m.frustumCulled = false;
       this.rings.push(m); this.group.add(m);
     }
@@ -300,14 +332,14 @@ export class Sky {
 
   /** One ring's strip: four rows (the foot under the far ground, the horizon, two-thirds up, the top), coloured from
    *  the haze at the foot to the land (lit on the side facing the sun), snow or a glow at the top. */
-  private build(mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>, ring: Ring, seed: number, fog: THREE.Color) {
+  private build(mesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>, ring: Ring, seed: number, fog: THREE.Color) {
     const { h, glow } = skyline(ring.shape, seed);
     const peak = h.reduce((a, b) => Math.max(a, b), 0), snowAt = ring.shape.k === 'range' && ring.shape.snow !== undefined ? peak * ring.shape.snow : Infinity;
     const sunAz = Math.atan2(this.u.uSun.value.z, this.u.uSun.value.x);
     const land = fog.clone().lerp(new THREE.Color(ring.land), ring.amt), snow = ring.snow !== undefined ? fog.clone().lerp(new THREE.Color(ring.snow), Math.min(1, ring.amt + 0.35)) : null;
     const hot = ring.glow !== undefined ? new THREE.Color(ring.glow) : null;
     const haze = gradeColour(fog.clone()), low = gradeColour(fog.clone().lerp(land, 0.45));
-    const pos = new Float32Array((N + 1) * 4 * 3), col = new Float32Array((N + 1) * 4 * 3), idx: number[] = [];
+    const tops = new Float32Array((N + 1) * 4), snows = new Float32Array((N + 1) * 4), pos = new Float32Array((N + 1) * 4 * 3), col = new Float32Array((N + 1) * 4 * 3), idx: number[] = [];
     const c = new THREE.Color(), shadeC = new THREE.Color();
     for (let i = 0; i <= N; i++) {
       const j = i % N, t = (i / N) * Math.PI * 2, x = Math.cos(t), z = Math.sin(t), top = h[j];
@@ -317,13 +349,12 @@ export class Sky {
       const ys = [BELOW, 0, top * 0.62, top];
       for (let row = 0; row < 4; row++) {
         const v = (i * 4 + row) * 3, y = Math.tan(Math.max(ys[row], row ? 0.01 : BELOW) * DEG);
-        pos[v] = x; pos[v + 1] = y; pos[v + 2] = z;
+        pos[v] = x; pos[v + 1] = y; pos[v + 2] = z; tops[i * 4 + row] = Math.tan(top * DEG); snows[i * 4 + row] = !snow ? 0 : ring.shape.k === 'trees' ? 0.45 : Math.max(0, top - snowAt) * 1.1;
         if (row === 0) c.copy(haze);
         else if (row === 1) c.copy(low);
         else {
           c.copy(shadeC);
-          if (snow && ys[row] > snowAt && row === 3) c.copy(snow).multiplyScalar(1 + lit * 0.12);
-          if (hot && glow[j] > 0 && row === 3) c.lerp(hot, glow[j]);
+                    if (hot && glow[j] > 0 && row === 3) c.lerp(hot, glow[j]);
           if (!(hot && glow[j] > 0 && row === 3)) gradeColour(c);
         }
         col[v] = c.r; col[v + 1] = c.g; col[v + 2] = c.b;
@@ -331,8 +362,10 @@ export class Sky {
       if (i < N) for (let row = 0; row < 3; row++) { const a = i * 4 + row, b = a + 4; idx.push(a, b, a + 1, b, b + 1, a + 1); }
     }
     const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setIndex(idx);
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('aCol', new THREE.BufferAttribute(col, 3)); geo.setAttribute('aTop', new THREE.BufferAttribute(tops, 1)); geo.setAttribute('aSnow', new THREE.BufferAttribute(snows, 1)); geo.setIndex(idx);
     mesh.geometry.dispose(); mesh.geometry = geo;
+    if (snow) mesh.material.uniforms.uSnow.value.copy(gradeColour(snow.clone()));
+    const k = ring.shape.k; mesh.material.uniforms.uKind.value = k === 'range' || k === 'volcano' ? 0 : k === 'trees' ? 2 : k === 'mesa' ? 3 : 1;
   }
 
   /** Follow the camera (the sky never gets nearer), sized inside its far plane; the clouds drift with `time`. */
