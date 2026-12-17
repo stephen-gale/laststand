@@ -2221,7 +2221,7 @@ describe('fresh quests', () => {
 
   it('offers quests in a zone from its level, in WoW\'s order (ZONE_LEVEL), but flies to every zone at any level (Steve 2026-12-17)', () => {
     expect(Object.keys(ZONE_LEVEL).sort()).toEqual([...ZONES].sort()); // (every wild zone has its level)
-    expect(ZONE_LEVEL.plains).toBe(1); expect(ZONE_LEVEL.plague).toBeGreaterThanOrEqual(50); expect(ZONE_LEVEL.snow).toBeGreaterThanOrEqual(ZONE_LEVEL.plague);
+    expect(ZONE_LEVEL.plains).toBe(1); expect(ZONE_LEVEL.plague).toBeGreaterThanOrEqual(50); expect(ZONE_LEVEL.plague).toBeGreaterThanOrEqual(ZONE_LEVEL.snow);
     const town = zoneSeed(5, 'town'), s = newGame(5, town, { level: 1, xp: 0, recent: { zones: [], quests: [], paths: [...ZONES] } });
     expect(flights(s)).toHaveLength(ZONES.length); // (the city's flight master: every wild zone found, at level 1)
     s.player.pos = { ...zone(s.worldSeed).flight.at }; expect(zoneKind(run(s, 1, { fly: 'jungle' }).s.worldSeed)).toBe('jungle'); // (no quests there yet, but he flies)

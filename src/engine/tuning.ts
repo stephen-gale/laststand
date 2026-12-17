@@ -78,10 +78,10 @@ export const ZONE_LEVEL = {
   desert: 44,      // Tanaris (40-50)
   crater: 47,      // Un'Goro Crater (48-55): straight on from the Sunscorch Expanse, as Tanaris to Un'Goro (Steve 2026-12-17)
   cove: 49,        // Azshara (45-55)
-  felwood: 50,     // Felwood (48-55)
-  peaks: 52,       // Searing Gorge and the Burning Steppes (43-58)
-  plague: 54,      // the Plaguelands (51-60)
-  snow: 56,        // Winterspring (55-60)
+  peaks: 50,       // Searing Gorge and the Burning Steppes (43-58)
+  felwood: 52,     // Felwood (48-55)
+  snow: 54,        // Winterspring (55-60)
+  plague: 56,      // the Plaguelands (51-60): last, after Winterspring (Steve 2026-12-17)
 } as const;
 
 /** Paths are the player's (Steve, 2026-12-17): no mob stands, rises or paces within `clear` m of a road as drawn (each

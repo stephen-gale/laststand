@@ -138,8 +138,8 @@ the band's bottom up to five above it.
   Canyons (Stonetalon, Thousand Needles) 22 (Mistvale first, as in WoW, breaking up the rocky zones), the Weeping Fen
   (Wetlands, Dustwallow, Swamp of Sorrows) 26 (before Stranglethorn, as the Wetlands), Thornmaw Jungle (Stranglethorn) 30,
   the Verdant Fells (Hinterlands) 40, the Highbough Wilds (Feralas) 42, the Sunscorch Expanse (Tanaris) 44, Emberfern
-  Crater (Un'Goro) 47 (straight on from Tanaris), the Sorrowtide Coast (Azshara) 49, the Jadeblight Weald (Felwood) 50,
-  the Ashen Steppes (Burning Steppes) 52, the Blighted Marches (Plaguelands) 54, Dun Khaldar (Winterspring) 56. **Every zone can be flown to at
+  Crater (Un'Goro) 47 (straight on from Tanaris), the Sorrowtide Coast (Azshara) 49, the Ashen Steppes (Burning Steppes) 50,
+  the Jadeblight Weald (Felwood) 52, Dun Khaldar (Winterspring) 54, the Blighted Marches (Plaguelands) 56 (Steve 2026-12-17: the Plaguelands last). **Every zone can be flown to at
   any level once you've found its flight master** (Steve 2026-12-17: the flight master lists them all; a zone below your
   level is greyed with "Quests from level N" but still flown to; then "players need to talk to flight masters first to
   unlock them": see Flight paths): only its **quests wait on the level**, as WoW's do (`zoneLock`: your level against
