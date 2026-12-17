@@ -1542,6 +1542,8 @@ async function start() {
     const glyphOf = (g: Giver): GiverMark => g.status === 'offer' ? '!' : g.status === 'done' ? '?' : g.status === 'taken' ? 'grey?' : null;
     state.givers.forEach((g, k) => { if (giverHere(state, k) && !awayAt(g)) marks[g.at ?? k] = glyphOf(g); });
     view.giverMarks(marks);
+    // The buildings you can use here glow softly (your trainer, the smith, the merchant).
+    view.usableBuildings([...new Set([trainer(), smithy(), merchant()])].filter(b => !!b));
     // Those out in the zone by its landmarks (a delivery's someone, and the quests they give), their marks over them.
     view.contacts(state.givers.flatMap((g, k) => { const m = awayAt(g); return m && giverHere(state, k) ? [{ giver: k, at: giverAt(state, k), look: contactOf(g.where, m).look, mark: glyphOf(g) }] : []; }));
     // The Hearthstone: out of town; its cast bar while casting.
