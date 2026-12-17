@@ -426,7 +426,8 @@ the band's bottom up to five above it.
   glittering gold as a body with loot does, **round the camps of its mobs** (6–11 m out, spread over several) or **about
   the open country** (herbs, away from camps, not in the place you land) or **one by each of several landmarks**
   (waymarkers). **Loot by one, or tap it, within 3.2 m** picks it up (`gather`, 2 spare) or **uses the quest's item on
-  it** (`use`: the button shows a hand; a torch's flames, holy water's light, a banner planted, a proclamation torn),
+  it** (`use`: the button shows a hand; a torch's flames, holy water's light, a banner planted, a proclamation torn; what you plant, waymarkers and snares, goes in a glittering patch of turned
+  earth and stays standing while you're in the zone),
   and **using one brings every camp within 16 m down on you** (`NODE.alarm`). The guide arrow and the maps lead to them.
   **Most quests are still fights**: where a zone offers both, a quest (other than an errand) is to slay mobs or loot
   their bodies 85% of the time (`CHAIN.fight`), so with the errands about **3 in 4** are (Steve, 2026-12-17). Killing a
@@ -1345,7 +1346,7 @@ Nightwood Elf (and the cattle-folk once there are some). She learns her talents 
 
 ## Paladin
 The sixth class, **the Warrior's twin move for move** under Classic WoW's paladin spells (`TWIN`), holy gold. **Plate**,
-**Strength**, a one-handed **mace or sword and a shield**, or a **two-hander** from level 10 (**no dual wield**); his
+**Strength**, a one-handed **mace or sword and a shield**, or a **two-hander** from level 10 (**no dual wield**: a one-hander goes in the main hand only, the Character screen offers no off hand for it, and one worn there in an old save goes back to the bag (`handsOf` in `loot.ts`); the same for the Druid); his
 rage is **Mana** (a blue bar, the same rules as rage: built by fighting, never draining). Drawn as the Warrior's figure.
 Races: Human or Dwarf. He learns his talents at the **church** in the city.
 
