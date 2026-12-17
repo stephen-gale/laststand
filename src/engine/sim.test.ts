@@ -470,6 +470,32 @@ describe('the world', () => {
     expect(after.hp).toBeGreaterThan(5);
   });
 
+  it('kited, hit as you go, they follow however far from camp; run off without hitting and they give up', () => {
+    const s = arena(['goblin', 0, -1.5]);
+    s.enemies[0].home = { x: O.x, z: O.z - 60 };
+    s.enemies[0].hp = 999; s.enemies[0].maxHp = 999;
+    const kited = run(sure(s), secs(3), { strike: true }).s;
+    expect(kited.enemies[0].fought).toBeDefined();
+    expect(kited.enemies[0].state).not.toBe('home');
+    kited.enemies[0].fought = { x: O.x, z: O.z + 30 }; // (last hit far back the way you came)
+    kited.enemies[0].state = 'chase';
+    expect(run(kited, 2).s.enemies[0].state).toBe('home');
+  });
+
+  it('follow you into a settlement and they give up at the gate, walk home and heal, and none there take you on', () => {
+    const s = arena(['goblin', 0, -1.5], ['goblin', 2, 0]);
+    const t = zone(s.worldSeed).town!, g = t.gates[0].at;
+    s.player.pos = { x: t.x, z: t.z };
+    s.enemies[0].hp = 5; s.enemies[0].pos = { x: g.x, z: g.z }; s.enemies[0].home = { x: g.x, z: g.z - 6 }; // (well within its leash)
+    s.enemies[1].state = 'idle'; s.enemies[1].pos = s.enemies[1].home = { x: t.x + 3, z: t.z };
+    const after = run(s, 30).s.enemies;
+    expect(after[0].state).toBe('home');
+    expect(after[0].hp).toBeGreaterThan(5);
+    expect(after[1].state).toBe('idle');
+    s.player.pos = { x: g.x, z: g.z - 12 }; s.enemies[0].pos = { x: g.x, z: g.z - 14 };
+    expect(run(s, 30).s.enemies[0].state).not.toBe('home'); // (outside the walls it fights on)
+  });
+
   it('clearing a camp says so; each of it comes back on its own spot a minute after it fell, in sight or not', () => {
     const s = arena(['goblin', 0, -1.2]);
     s.camps[CI].status = 'awake'; s.enemies[0].hp = 1;
