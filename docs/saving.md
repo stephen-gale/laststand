@@ -62,3 +62,8 @@ straight in). The run's save also holds `where` (the place it was left in) and t
 for the line under the name. **+ New** puts the current one away and starts a level-1; the **cog** by the name offers **Change name** and **Delete character**, which asks again first (the last character can't be deleted). Deleting the character
 in play brings in the oldest other, or a new level-1 if it was the only one. Each swap reloads the game. The roster is
 part of the GitHub save bundle.
+
+**The test character** (roster id `test`, profile `test: true`): a level-30 Warrior with every zone open, added to the
+roster as the game opens if it's missing and topped up every time (level 30, every zone in `recent.been`); always the
+last card before **+ New**, and it can't be deleted (`ensureTestCharacter` in `src/ui/roster.ts`). A first-time player
+(no roster when the page opened) still gets the character select.

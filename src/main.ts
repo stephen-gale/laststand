@@ -38,7 +38,7 @@ import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type S
 import { checkToken, getToken, setToken } from './ui/github';
 import { clearRun, loadRun, saveRun, whereOf, type RunSave } from './ui/runSave';
 import { CharStage, RACE_SCENE, type RaceScene } from './ui/charStage';
-import { activeId, characters, deleteCharacter, isStale, newCharacter, renameCharacter, selectCharacter } from './ui/roster';
+import { activeId, characters, deleteCharacter, ensureTestCharacter, isStale, newCharacter, newcomer, renameCharacter, selectCharacter, TEST_ID } from './ui/roster';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $<HTMLCanvasElement>('game');
@@ -174,6 +174,7 @@ async function start() {
     const remote = await Promise.race([pullBundle().catch(() => null), new Promise<null>(r => setTimeout(() => r(null), 5000))]);
     if (remote && isNewer(remote)) { applyBundle(remote); location.reload(); return; }
   }
+  ensureTestCharacter(); // (the top-level test character, always in the roster: roster.ts)
   const me = loadProfile(), hero = figureOf(me.cls, raceOf(me));
   const heroes = [hero, ...characters().map(r => figureOf(r.cls, r.race))]; // (every character's, for the character select's dais)
   await loadModels(import.meta.env.BASE_URL, (d, t) => { $('load').style.width = `${d / t * 100}%`; }, [...new Set(heroes)]); // (the heroes' races' models, if not Human's)
@@ -739,7 +740,7 @@ async function start() {
       if (r !== picked) { pick(r); sfx.pick(); }
     });
     $('cnew').addEventListener('click', () => classScreen());
-    $('seledit').addEventListener('click', () => editCharacter(picked, rows.length, () => { freezeStats(); location.reload(); }));
+    $('seledit').addEventListener('click', () => editCharacter(picked, rows.filter(r => r.id !== TEST_ID).length, () => { freezeStats(); location.reload(); }));
     $('hset').addEventListener('click', () => settingsScreen());
     document.body.classList.add('menu');
     $('mute').addEventListener('click', toggleMute);
@@ -1118,7 +1119,7 @@ async function start() {
   const editCharacter = (r: ReturnType<typeof characters>[number], count: number, reload: () => void) => {
     const box = document.createElement('div'); box.className = 'confirm';
     const menu = () => {
-      box.innerHTML = `<div><h2>${esc(nameOf(r))}</h2><button id="ename">Change name</button>${count > 1 ? '<button id="edel" class="danger">Delete character</button>' : ''}<button id="eno" class="alt">Cancel</button></div>`;
+      box.innerHTML = `<div><h2>${esc(nameOf(r))}</h2><button id="ename">Change name</button>${count > 1 && r.id !== TEST_ID ? '<button id="edel" class="danger">Delete character</button>' : ''}<button id="eno" class="alt">Cancel</button></div>`;
       box.querySelector('#eno')!.addEventListener('click', () => box.remove());
       box.querySelector('#ename')!.addEventListener('click', () => { box.remove(); askName(nameOf(r), r.cls, name => { if (r.active) { profile.name = name; saveProfile(profile); } else renameCharacter(r.id, name); title(true); }); });
       box.querySelector('#edel')?.addEventListener('click', () => {
@@ -1176,7 +1177,7 @@ async function start() {
   // Opening the game takes you straight into the world as the character last played (Steve 2026-12-17): back into
   // their run, or a new one from their town. The character select only for a first-time player, or when this session
   // went to it (Change character on the pause menu).
-  const played = activeId() !== null || profile.level > 1 || profile.xp > 0;
+  const played = (!newcomer && activeId() !== null) || profile.level > 1 || profile.xp > 0;
   if (enter) enterWorld(); else if (home || !played) title(); else if (saved) resumeRun(saved); else enterWorld();
   // The HUD's portrait: redrawn when what he wears or his style changes; tapping it opens the Character screen.
   let faceKey = '';

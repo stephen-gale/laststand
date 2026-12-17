@@ -29,6 +29,7 @@ export interface Profile {
   looks?: string[]; // transmog: the armour looks collected (`slot:class`, LOOK_KEY), kept for good even once the item's sold
   mog?: Partial<Record<GearSlot, number>>; // transmog: the class (bracket) of look shown in each armour slot over what's worn
   townSeed?: number; // their town's seed (kept from run to run till "Go to new town"; none yet: one's made at the first run)
+  test?: boolean; // the test character (roster.ts): top level, every zone open, always last on the character select
   city?: string; // their city's name (learnt on setting out from it): where the character select says they are with no run to go back to
 }
 
