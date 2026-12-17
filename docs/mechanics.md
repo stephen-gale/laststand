@@ -14,11 +14,11 @@ stats. Everything is saved in the browser (`warrior-character`).
   Voidwalker 10, the Succubus 20, the Felhunter 30, riding 40). A character from before has its level and its gear's
   item levels moved onto the new scale (`to60` in profile.ts: 30 is 60) and starts its new level from 0 XP.
   **Quests** give most of the XP, kills a little; it's kept whatever happens. The first levels come quickly: **12, 24,
-  36, 50, 160, 250, 350 and 450 XP** to reach levels 2 to 9 (about 5 kills to level 2, 10 more to 3, 15 to 4, 20 to 5).
-  From level 9 a level takes `430 × 1.6^((pace − 1) / 6)` XP, × (1 + 0.12 per pace past 11), rounded to 10: half what a
-  level took at the same pace before. A pair of quests (one of each kind) at your level gives about 580 × the XP for mobs
-  of that level (×1.6 every six paces), so a level is about **most of a pair of quests up to level 22** in the quest zone,
-  and more and more after; a zone's quests last about 3 to 5 levels.
+  36, 50, 320, 500, 700 and 900 XP** to reach levels 2 to 9 (about 5 kills to level 2, 10 more to 3, 15 to 4, 20 to 5).
+  From level 9 a level takes `860 × 1.6^((pace − 1) / 6)` XP, × (1 + 0.12 per pace past 11), rounded to 10: what a
+  level took at the same pace before, so 60 takes about twice as long as 30 did (Steve 2026-12-17). A pair of quests (one of each kind) at your level gives about 580 × the XP for mobs
+  of that level (×1.6 every six paces), so a level is about **a pair and a half of quests up to level 22** in the quest zone,
+  and more and more after; a zone's 18 quests last about 3 to 5 levels.
 - **The ding:** each level heals you fully and raises your attributes: **+3 Strength, +2 Stamina, +1 Agility, +1
   Spirit** (from 20 / 20 / 15 / 15 at level 1; only what's above the level-1 values counts, the same as gear's
   points). That's +3% damage, +4 max health, +0.4% crit and 3% faster health back per level, plus a **talent point** every other level from level 20. No menu: the fight carries on.
@@ -121,8 +121,8 @@ the band's bottom up to five above it.
   **Complete Quest** for its XP and reward; then they've nothing more. Hand them in one at a time or all together.
   **Follow-ups** (Steve, 2026-12-15: never a clean place to stop): handing a quest in, its giver **offers another at once**
   (their gold **!** is back, a banner "More work"), a fresh quest of the zone (none twice since the quests came there),
-  up to **3 from each giver** (`CHAIN.steps`), the card saying "part 2", "part 3"; a giver whose zone has no fresh quest left
-  has nothing more. **Once every bonus zone giver has nothing more, the bonus moves**: a new zone is picked (never the one just done)
+  up to **6 from each giver** (`CHAIN.steps`; 18 a zone, Steve 2026-12-17: 60 should take twice as long as 30 did), the card saying "part 2", "part 3"; once a zone's fresh quests run
+  out, more of the same work (a quest done there before, never one a giver has on now). **Once every bonus zone giver has nothing more, the bonus moves**: a new zone is picked (never the one just done)
   with three new quests, and a **letter** (WoW's breadcrumb quests, Steve 2026-12-17) for that zone's settlement: a banner "A letter for [settlement] · [zone] · take it there for +N XP", and it stands at the top of the quest log ("A letter for [settlement] · [zone] · walk or fly there · +N XP"). **Walking into that settlement** (`updateCrumb`, `inTown`)
   delivers it: **0.35 × a quest's XP** (`CHAIN.crumb`), a banner "Letter delivered: [settlement]", and its flight path if you didn't know it yet.
   **Rewards to choose** (WoW's): every quest offers **3 items** (`CHAIN.rewards`), rolled when it's offered and shown on its

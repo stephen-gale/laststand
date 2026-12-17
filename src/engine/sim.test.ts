@@ -1548,7 +1548,7 @@ describe('zones', () => {
 });
 
 describe('levelling pace', () => {
-  it('the first levels come quickly; then a grind: most of a pair of quests a level up to level 22, more after', () => {
+  it('the first levels come quickly; then a grind: about a pair and a half of quests a level up to level 22, more after', () => {
     expect(xpToNext(1)).toBeLessThanOrEqual(8 * 4 * XP.goblin); // (a few camps of goblins to level 2)
     // A pair of quests at the run level meant for you (one of each kind): their XP, the Chieftain and the kills they take
     // (about need / chance of each quest's mobs, plus as many others on the way), at that run level's XP.
@@ -1558,7 +1558,7 @@ describe('levelling pace', () => {
       return (collect.xp + chief.xp + XP.chieftain + kills * XP.goblin) * runScale(n).xp;
     };
     const runs = (level: number) => xpToNext(level) / pairXp(level);
-    for (let l = 11; l <= 22; l++) { expect(runs(l), `level ${l}`).toBeGreaterThan(0.5); expect(runs(l), `level ${l}`).toBeLessThan(1.2); } // (two levels for each of the old)
+    for (let l = 11; l <= 22; l++) { expect(runs(l), `level ${l}`).toBeGreaterThan(1.1); expect(runs(l), `level ${l}`).toBeLessThan(2.4); } // (each level as long as one was at the same pace: 60 twice as long as 30 was)
     expect(runs(24)).toBeGreaterThan(runs(22) * 0.95);
     expect(runs(40)).toBeGreaterThan(runs(22) * 1.4);
     expect(runs(56)).toBeGreaterThan(runs(40));

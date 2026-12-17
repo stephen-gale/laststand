@@ -197,6 +197,9 @@ export function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?:
   let r: number;
   if (errands.length) { [r, s.seed] = rand(s.seed); if (r < CHAIN.deliver) { [r, s.seed] = rand(s.seed); return errands[Math.floor(r * errands.length)].id; } }
   let left = all.filter(q => q.kind !== 'deliver');
+  // (A zone's fresh quests run out before its givers do (CHAIN.steps): then more of the same work, as WoW's "more of
+  // them" follow-ups, never one a giver has on now.)
+  if (!left.length) left = zoneQuests(s, k, seed).filter(q => q.kind !== 'deliver' && q.kind !== 'boss' && !s.givers.some(g => g.status !== 'turned' && g.quest === q.id));
   if (!left.length) return null;
   // Most quests are to slay mobs or loot their bodies (Steve, 2026-12-17: 3 in 4): objects in the world now and then.
   const fights = left.filter(q => killQuest(q) || q.kind === 'boss'), things = left.filter(q => !killQuest(q) && q.kind !== 'boss');
