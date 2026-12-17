@@ -93,8 +93,6 @@ const SLOWMO = { time: 0.25, scale: 0.4 };
 const SETTINGS_ICON = gameIcon('settings');
 const SPEAKER = (off: boolean) => gameIcon(off ? 'muted' : 'sound');
 
-/** New town's icon: two crossed swords. */
-const SWORDS = gameIcon('start', 'swords');
 /** HTML-safe text (names are typed in). */
 const esc = (t: string) => t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 /** A die (roll another name). */
@@ -767,7 +765,7 @@ async function start() {
         <div class="selwho"><div class="selname"><b class="cname" id="selname"></b><i id="seledit" class="edit" role="button" aria-label="Rename or delete">${SETTINGS_ICON}</i></div><span id="selline"></span><small id="selwhere"></small></div></div>
       <div class="selroster" id="selroster">${rows.map(r => `<button class="selcard alt" data-id="${r.id}" style="--cc:${CLASS_COLOUR[r.cls]}">${gameIcon(`cls_${r.cls}`, 'clsicon')}<b>${esc(nameOf(r))}</b><small>Level ${r.level}</small></button>`).join('')}
         <button class="selcard selnew alt" id="cnew" aria-label="New character"><i>+</i><small>New</small></button></div>
-      <button id="go" class="start">${SWORDS}<span>Enter world</span></button></div>`, false, swap);
+      <button id="go" class="start">Enter world</button></div>`, false, swap);
     stage = new CharStage($('selcv') as HTMLCanvasElement);
     const pick = (r: typeof picked) => {
       picked = r; session(PICK_KEY, r.id);
