@@ -286,10 +286,10 @@ export const ABILITIES = {
   // The Warlock's.
   deathcoil: { name: 'Death Coil', level: 1, rage: -15 }, // as Concussive Shot: his target cowers (slowed)
   shadowbolt: { name: 'Shadow Bolt', level: 2, rage: 15 }, // as Arcane Shot
-  rainoffire: { name: 'Rain of Fire', level: 10, rage: 20 }, // as Multi-Shot
+  rainoffire: { name: 'Rain of Fire', level: 4, rage: 20 }, // as Multi-Shot (at its level: Summon Demon is his from 1)
   corruption: { name: 'Corruption', level: 6, rage: 10 }, // as Poison Sting
   shadowvuln: { name: 'Shadow Vulnerability', level: 8, rage: 0 }, // a passive, as Hunter's Mark: Shadow Bolt's target takes more
-  demon: { name: 'Summon Demon', level: 4, rage: 0 }, // a passive, as Tame Beast: his demon (PET_FAMILIES' demons), picked at his trainer
+  demon: { name: 'Summon Demon', level: 1, rage: 0 }, // a passive, as Tame Beast: his demon (PET_FAMILIES' demons, each from its own level: the Imp from 1, as WoW), picked at his trainer
   howl: { name: 'Howl of Terror', level: 14, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round him
   shadowburn: { name: 'Shadowburn', level: 12, rage: 5 }, // as Rapid Fire: after a crit (Shadow Trance)
   drainsoul: { name: 'Drain Soul', level: 18, rage: 15 }, // as Kill Shot
@@ -1000,11 +1000,13 @@ export const PET = {
   slow: 3, // the spider's: seconds its bite slows
   stun: 1.1, // the boar's: its first bite on a target stuns
   bolt: 18, // the Imp's firebolts, m/s
+  seduce: 2.5, // the Succubus's: seconds her first lash on each foe holds it charmed (still)
+  spellLock: 1.5, // the Felhunter's: its bites on a caster (a foe that fights from range) hit this much harder, and always interrupt
 };
-export type PetFamily = 'wolf' | 'bear' | 'cat' | 'boar' | 'raptor' | 'spider' | 'crab' | 'bat' | 'imp' | 'voidwalker' | 'searing';
+export type PetFamily = 'wolf' | 'bear' | 'cat' | 'boar' | 'raptor' | 'spider' | 'crab' | 'bat' | 'imp' | 'voidwalker' | 'succubus' | 'felhound' | 'searing';
 /** Each family: its model (a mob of ours, drawn at `height`), from which mobs she can tame it (one slain is enough),
  *  and its trait. hp, damage and speed multiply PET's; taken multiplies the damage it takes. */
-export const PET_FAMILIES: Record<PetFamily, { name: string; model: EnemyType; from: EnemyType[]; height: number; radius: number; hp: number; damage: number; speed: number; taken: number; trait: string; demon?: true; ranged?: number; totem?: true }> = {
+export const PET_FAMILIES: Record<PetFamily, { name: string; model: EnemyType; from: EnemyType[]; height: number; radius: number; hp: number; damage: number; speed: number; taken: number; trait: string; demon?: true; level?: number; ranged?: number; totem?: true }> = {
   wolf: { name: 'Wolf', model: 'wolf', from: ['wolf', 'canyonwolf', 'silvermane', 'worg'], height: 1.1, radius: 0.45, hp: 1, damage: 1, speed: 1.3, taken: 1, trait: 'Fast: keeps up with you anywhere' },
   bear: { name: 'Bear', model: 'bear', from: ['bear', 'plaguebear'], height: 1.35, radius: 0.6, hp: 1.5, damage: 0.8, speed: 0.9, taken: 1, trait: 'Tough: more health, and its growl draws others near its bite' },
   cat: { name: 'Cat', model: 'tiger', from: ['tiger', 'panther', 'lion', 'lioness', 'frostsaber'], height: 1.1, radius: 0.5, hp: 0.85, damage: 1.3, speed: 1.1, taken: 1, trait: 'Fierce: bites hardest' },
@@ -1013,15 +1015,20 @@ export const PET_FAMILIES: Record<PetFamily, { name: string; model: EnemyType; f
   spider: { name: 'Spider', model: 'spider', from: ['spider', 'spiderlurker'], height: 0.8, radius: 0.5, hp: 0.95, damage: 1, speed: 1, taken: 1, trait: 'Venomous: its bites slow' },
   crab: { name: 'Crab', model: 'crab', from: ['crab'], height: 0.7, radius: 0.5, hp: 1.1, damage: 0.9, speed: 0.9, taken: 0.7, trait: 'Armoured: takes less from every blow' },
   bat: { name: 'Bat', model: 'bat', from: ['bat', 'nightwing'], height: 1.2, radius: 0.45, hp: 0.85, damage: 1, speed: 1.2, taken: 1, trait: 'On the wing: each bite catches another nearby for half' },
-  // The Warlock's demons (summoned at his Shadowed Hall, not tamed: `from` is empty). Drawn for now as mobs of ours
-  // that look the part (an ember elemental, a wraith) till they have models of their own.
-  imp: { name: 'Imp', model: 'imp', from: [], height: 0.8, radius: 0.4, hp: 0.7, damage: 1.15, speed: 1.1, taken: 1, trait: 'Throws firebolts from range; never draws enemies off you', demon: true, ranged: 8 },
+  // The Warlock's demons (summoned at his Shadowed Hall, not tamed: `from` is empty), each answering him from its
+  // `level`, as WoW's: the Imp first, then the Voidwalker, the Succubus and the Felhunter (Steve, 2026-12-17). Drawn
+  // as the mobs of theirs in the Jadeblight Weald.
+  imp: { name: 'Imp', model: 'imp', from: [], height: 0.8, radius: 0.4, hp: 0.7, damage: 1.15, speed: 1.1, taken: 1, trait: 'Throws firebolts from range; never draws enemies off you', demon: true, level: 1, ranged: 8 },
   // The Shaman's Searing Totem: planted where he fights (it never moves; out of a fight it's at his side again), throwing
   // fire at his target within its reach; nothing fights it. Drawn as the red canyons' totem.
   searing: { name: 'Searing Totem', model: 'golemling', from: [], height: 1, radius: 0.35, hp: 1, damage: 1.25, speed: 0, taken: 1, trait: 'Planted where he fights, it throws fire at his target', ranged: 12, totem: true },
-  voidwalker: { name: 'Voidwalker', model: 'voidwalker', from: [], height: 2.0, radius: 0.55, hp: 1.6, damage: 0.65, speed: 0.95, taken: 0.75, trait: 'The tank: takes less, and its threat draws everything near its target', demon: true },
+  voidwalker: { name: 'Voidwalker', model: 'voidwalker', from: [], height: 2.0, radius: 0.55, hp: 1.6, damage: 0.65, speed: 0.95, taken: 0.75, trait: 'The tank: takes less, and its threat draws everything near its target', demon: true, level: 10 },
+  succubus: { name: 'Succubus', model: 'succubus', from: [], height: 1.9, radius: 0.45, hp: 0.85, damage: 1.35, speed: 1.1, taken: 1, trait: 'Lash of Pain hits hardest; her first lash on each foe seduces it, holding it still', demon: true, level: 20 },
+  felhound: { name: 'Felhunter', model: 'felhound', from: [], height: 2.2, radius: 0.5, hp: 1.15, damage: 1, speed: 1.2, taken: 1, trait: 'Spell Lock: its bites hit casters harder and always break their spells', demon: true, level: 30 },
 };
 /** The Hunter's beasts, tamed from mobs she has slain. */
 export const PET_IDS = (Object.keys(PET_FAMILIES) as PetFamily[]).filter(f => !PET_FAMILIES[f].demon && !PET_FAMILIES[f].totem);
 /** The Warlock's demons. */
 export const DEMON_IDS = (Object.keys(PET_FAMILIES) as PetFamily[]).filter(f => PET_FAMILIES[f].demon);
+/** The level a demon answers the Warlock from. */
+export const demonLevel = (f: PetFamily) => PET_FAMILIES[f].level ?? 1;

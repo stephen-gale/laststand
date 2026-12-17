@@ -470,7 +470,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
 
 | Zone (WoW) | Kinds | Mobs |
 |---|---|---|
-| The Goldmeadows (Elwynn, Westfall) | 14 | boars, timber wolves, Redmask outlaws, gnolls, kobolds, murlocs, harvest golems, mine spiders |
+| The Goldmeadows (Elwynn, Westfall) | 13 | boars, timber wolves, Redmask outlaws, gnolls, kobolds, murlocs, harvest golems (no spiders: too menacing for the starting zone, Steve 2026-12-17) |
 | The Highbough Wilds (Feralas) | 13 | treants, ogres, timber wolves, gnolls, hippogryphs, faerie dragons, yetis, gorillas |
 | The Weeping Fen (Wetlands, Swamp of Sorrows, Dustwallow) | 12 | murlocs, crocolisks, bog oozes, adders and serpents, orcs, fen creepers, red whelps and drakes, raptors |
 | The Sunscorch Expanse (Tanaris, Silithus) | 13 | bandits, scorpids, vultures and rocs, Dustmane trolls, silithids, air elementals, ogres, hyenas |
@@ -1220,22 +1220,28 @@ the walls, `src/engine/town.ts`).
 |---|---|---|---|
 | Death Coil | 1 | +15 | His big button, as Concussive Shot: gives Mana, 0.3 units, and its target **cowers** (slowed to 55% for 4 s). 5 s cooldown |
 | Shadow Bolt | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. On the GCD |
-| Rain of Fire | 10 | 20 | As Multi-Shot: fire on his target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
+| Rain of Fire | 4 | 20 | As Multi-Shot: fire on his target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
 | Corruption | 6 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Shadow Vulnerability | 8 | 0 | A passive, as Hunter's Mark: every Shadow Bolt leaves its target taking 15% more from everything for 20 s |
-| Summon Demon | 4 | 0 | A passive, as Tame Beast: his demon at his side (below) |
+| Summon Demon | 1 | 0 | A passive, as Tame Beast: his demon at his side, the Imp from the start and the others as he levels (below) |
 | Shadowburn | 12 | 5 | As Rapid Fire (WoW's Shadow Trance): ready once he crits (it goes when nothing is fighting him), 1.6 units |
 | Howl of Terror | 14 | 15 | As Frost Trap, sprung at once round him (only with an enemy within 5 m): everything within 5 m cowers at 55% speed for 10 s. 4 s cooldown |
 | Drain Soul | 18 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
 
 - **His demon** works as the Hunter's pet (its health and damage drawn on his, it falls and gets up the same way), but
-  is summoned, not tamed: the **Voidwalker** (the tank) comes at level 4 by itself; the **Imp** is bound at the Shadowed Hall
-  ("Summon demon" under its talents), and he can swap back any time. Drawn for now as an ember elemental and a wraith.
+  is summoned, not tamed, and as in WoW each demon answers him from its own level (Steve, 2026-12-17): the **Imp** from
+  level 1, by itself; the **Voidwalker** from 10, the **Succubus** from 20 and the **Felhunter** from 30, each bound at
+  the Shadowed Hall ("Summon demon" under its talents; a card says so as he reaches its level), and he can swap between
+  them any time there. They come on top of his spells, never in a spell's place: Summon Demon is one passive, as Tame
+  Beast is the Hunter's, so his spells are hers level for level. Drawn as the Jadeblight Weald's Cackling Imp, Bound
+  Voidwalker, Shadowlash Temptress and Spellmaw Felhound.
 
 | Demon | Health | Damage | Speed | Its way |
 |---|---|---|---|---|
-| Imp | ×0.7 | ×1.15 | ×1.1 | Keeps 8 m off and throws firebolts (18 m/s) at his target; never draws an enemy off him |
-| Voidwalker | ×1.6 | ×0.65 | ×0.95 | The tank: takes 25% less, and every blow's threat turns everything within 3 m of its target on it (as the bear's growl) |
+| Imp (1) | ×0.7 | ×1.15 | ×1.1 | Keeps 8 m off and throws firebolts (18 m/s) at his target; never draws an enemy off him |
+| Voidwalker (10) | ×1.6 | ×0.65 | ×0.95 | The tank: takes 25% less, and every blow's threat turns everything within 3 m of its target on it (as the bear's growl) |
+| Succubus (20) | ×0.85 | ×1.35 | ×1.1 | Lash of Pain: hits hardest; Seduction: her first lash on each foe (not a boss) holds it still for 2.5 s |
+| Felhunter (30) | ×1.15 | ×1 | ×1.2 | Spell Lock: its bites on a caster (a foe that fights from range) hit 1.5× and always break its wind-up, poise or not |
 
 ## Druid
 The eighth class, **the Warrior's twin move for move** under Classic WoW's feral druid moves (`TWIN`). **Leather**,
