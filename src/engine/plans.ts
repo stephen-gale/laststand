@@ -53,7 +53,7 @@ export const ZONE_PLANS: Partial<Record<DungeonKind, ZonePlan>> = {
     'lakekeep:murloc@2=The Crystal Mere | woods~boar=Greenhill | mill:woodbandit@2 | windmill=Windmill Rise | minehead:kobold@2=Stonedeep Mine',
     'wood~wolf=Westbrook | grass~boar=The Long Meadow | grass=The Crossroads | farmstead:harvestgolem@1=Hollin\'s Farm | copses=Eastfield',
     'woods:wolf@1=Wolfholt Wood | orchard:boar@0 | settle | abbey~boar=Abbey Fields | grass~wolf=Southdowns',
-  ], ['w 10 haunted', 'n 3 swamp', 'e 14 peaks', 's 16 town']),
+  ], ['w 10 swamp', 'n 3 haunted', 'e 14 peaks', 's 16 town']),
   // The Sunparched Reach (the Barrens): huge flat golden savanna, its settlement at the crossroads in the middle. Hyenas
   // and striders along the roads out of it, the oasis just north, lions at the waterhole, thunder lizards at the great
   // bones, raptors west and harpies on the north-west bluffs, and far to the south the centaurs' camps and barrow and the
@@ -63,16 +63,16 @@ export const ZONE_PLANS: Partial<Record<DungeonKind, ZonePlan>> = {
     'raptornest:raptor@1 | flats~strider | settle | scrub:hyena@0 | caravan:hyena@1',
     'beastbones:thunderlizard@2 | flats:strider@0 | waterhole:lion@1 | watchpost~strider | bluffs',
     'centaurcamp:centaur@3 | barrow:centaur@3 | lair@3 | flats~kodo | brambleden:quilboar@3',
-  ], ['e 14 swamp', 'n 1 moonwood', 'w 5 canyons']),
-  // Duskpine Forest (Silverpine, Duskwood): dark pines under fog, its settlement on the east side by the road in from
-  // the Goldmeadows. Worgs and spiders near it, the Deathless at their chapel, the dead walking at the farm, banshees
+  ], ['e 14 haunted', 'n 1 moonwood', 'w 5 canyons', 's 18 swamp']),
+  // Duskpine Forest (Silverpine, Duskwood): dark pines under fog, its settlement on the east side, the road in from the
+  // Goldmeadows to its south, on west to the Reach and east to the Verdant Fells. Worgs and spiders near it, the Deathless at their chapel, the dead walking at the farm, banshees
   // and the witch's hut deeper in, and out west the worgen keep, the dark spire, the graveyard and the boss.
   haunted: plan([
     'darkkeep:worgen@3 | wraithstones:banshee@2 | deadwood~worg | misty~bat | deadwood:worg@0',
     'darkspire:skelmage@3 | barn:zombie@2 | hollowroad | chapel:gravewarden@1 | settle',
     'lair@3 | witchhut:bat@2 | hollowroad | misty | spidernest:spider@1',
     'graveyard:minion@3 | misty~bat | deadwood~spider | misty~bat | deadwood~worg',
-  ], ['e 14 plains', 's 16 jungle']),
+  ], ['s 17 plains', 'w 5 barrens', 'e 19 hinterlands']),
   // The Skyspire Canyons (Stonetalon, Thousand Needles, Desolace): red mesas and spires. Harpies near the landing and
   // wolves in their den, wind serpents and the tauren's totem ground among the spires, centaurs on the grey Desolace
   // flats, troggs and earth elementals in the far crags, the harpies' great roost beside their matriarch.
@@ -100,7 +100,7 @@ export const ZONE_PLANS: Partial<Record<DungeonKind, ZonePlan>> = {
     'idolhead:trollhexer@2 | glades:gorilla@2 | runs | loggingcamp:goblin@2 | thickets:basilisk@2',
     'wall~tiger | runs:raptor@1 | glades | huntcamp:panther@1 | round:buccaneer@1=Smugglers\' Shore',
     'thickets:tiger@0 | glades~raptor | settle | runs~gorilla | wall',
-  ], ['n 1 haunted']),
+  ], ['n 1 swamp']),
   // The Weeping Fen (Swamp of Sorrows, Wetlands, Dustwallow): dark channels and reed beds. Crocolisks and fen creepers
   // in the shallows by the landing, snakes at the stilt village and raptors round the burnt inn, murlocs at the sunken
   // temple, oozes in their pit, the orcs' war camp, serpents in the great mangrove and the red dragons at the far end.
@@ -109,7 +109,7 @@ export const ZONE_PLANS: Partial<Record<DungeonKind, ZonePlan>> = {
     'drowned~snake | warcamp:orc@2 | mere | sunken:murloc@2 | oozepit:ooze@2',
     'mere~crocolisk | stilthut:snake@1 | channels | burntinn:raptor@1 | islands',
     'mere:crocolisk@0 | channels~fencreeper | settle | drowned:fencreeper@0 | mere',
-  ], ['s 18 plains', 'w 10 barrens', 'e 14 hinterlands']),
+  ], ['n 1 barrens', 'e 14 plains', 's 18 jungle']),
   // The Verdant Fells (the Hinterlands): green rolling highlands, its settlement out west under the gryphons' aerie.
   // Silvermanes on the moor round it, owlbeasts at the highland keep, oozes and raptors in the vales, the Syndicate at
   // the violet dome, ogres in the north-east crags and the forest trolls' terraces and village out east.
@@ -118,7 +118,7 @@ export const ZONE_PLANS: Partial<Record<DungeonKind, ZonePlan>> = {
     'pinewoods~silvermane | stonecircle~silvermane | highkeep:owlbeast@1 | ridges:jadeooze@2 | trollterrace:foresttrollhexer@3',
     'settle | fells:silvermane@0 | pinewoods~owlbeast | moor:raptor@2 | lair@3',
     'fells | pinewoods | crags~owlbeast | gorge | trollcamp:foresttroll@3',
-  ], ['w 15 swamp', 'n 2 plague']),
+  ], ['w 15 haunted', 'n 2 plague']),
   // The Highbough Wilds (Feralas): giant trees and deep green woods, its settlement out on the west side. Wolves round
   // it, hippogryphs at the standing stones and the colossi, treants at the dream gate in the north, gnolls in the
   // south, ogres in their camp and the fallen citadel in the middle beside the boss, yetis and gorillas in the deep
@@ -206,7 +206,7 @@ export const OPPOSITE: Record<Side, Side> = { n: 's', s: 'n', e: 'w', w: 'e' };
  *  is drawn from it, a test checks every pass joins neighbours on it. */
 export const WORLD_GRID: Partial<Record<ZoneKind, [number, number]>> = {
   snow: [-1, -4], felwood: [-1, -3], moonwood: [-1, -2], cove: [0, -2], plague: [1, -2],
-  forest: [-3, -1], canyons: [-2, -1], barrens: [-1, -1], swamp: [0, -1], hinterlands: [1, -1],
-  crater: [-3, 0], desert: [-2, 0], haunted: [-1, 0], plains: [0, 0], peaks: [1, 0],
+  forest: [-3, -1], canyons: [-2, -1], barrens: [-1, -1], haunted: [0, -1], hinterlands: [1, -1],
+  crater: [-3, 0], desert: [-2, 0], swamp: [-1, 0], plains: [0, 0], peaks: [1, 0],
   jungle: [-1, 1], town: [0, 1],
 };

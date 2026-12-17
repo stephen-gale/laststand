@@ -2213,7 +2213,7 @@ describe('fresh quests', () => {
     expect(r.s.recent.paths).toEqual(['plains']);
     expect(freshGame(5, zoneSeed(5, 'town'), { level: 1, xp: 0, recent: r.s.recent }).recent.paths).toEqual(['plains']);
     // The way on foot to a zone: the next zone over, by the fewest passes.
-    expect(nextZone('town', 'barrens')).toBe('plains'); expect(nextZone('plains', 'barrens')).toBe('swamp'); expect(nextZone('swamp', 'barrens')).toBe('barrens');
+    expect(nextZone('town', 'barrens')).toBe('plains'); expect(['haunted', 'swamp']).toContain(nextZone('plains', 'barrens')); expect(nextZone('haunted', 'barrens')).toBe('barrens'); // (two passes either way)
     for (const k of ZONES) expect(nextZone('town', k), k).not.toBeNull(); // (every zone can be walked to from the city)
   });
 

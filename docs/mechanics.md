@@ -688,9 +688,10 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   arriving on its road `EXIT.land` (7) cells inside its way back, facing in (`walkOut` and `travel(..., from)` in
   `sim.ts`; event `flew` with `walked`). Passes pair up on opposite sides (tested), each can be walked out of from its
   landing (tested); shrines and camps keep clear of them. The minimap shows each mouth as a pale blue arrow, and near
-  one the label under it reads "Road to <zone>". The links follow WoW's (Steve 2026-12-17): the Goldmeadows west to Duskpine Forest, north to the
-  Weeping Fen and east to the Ashen Steppes; Duskpine south to Thornmaw Jungle; the Fen west to the Sunparched Reach (the
-  crossing between the two halves of the world, as Dustwallow and the Wetlands) and east to the Verdant Fells; the Fells
+  one the label under it reads "Road to <zone>". The links follow WoW's (Steve 2026-12-17): the Goldmeadows north to Duskpine Forest, west to the
+  Weeping Fen and east to the Ashen Steppes; Duskpine west to the Sunparched Reach and east to the Verdant Fells; the Fen
+  north to the Reach and south to Thornmaw Jungle (Duskpine and the Fen swapped places, Steve 2026-12-17, so the road
+  runs on zone to zone in level order); the Fells
   north to the Blighted Marches; the Reach north to Mistvale and west to the Skyspire Canyons; the Canyons west to the
   Highbough Wilds and south to the Sunscorch Expanse; the Expanse west to Emberfern Crater; Mistvale north to the
   Jadeblight Weald and east to the Sorrowtide Coast; the Weald north to Dun Khaldar (grid: `docs/zone-plans.md`). The city's
