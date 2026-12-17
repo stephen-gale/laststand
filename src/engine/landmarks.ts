@@ -71,11 +71,11 @@ export const MARK_NAMES: Record<MarkKind, string> = {
 const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?: boolean; alt?: boolean }> = {
   // The Highbough Wilds': the mill the Redmask outlaws have taken, the abandoned tower with an ogre's camp in its ruins (goblins
   // serving him), the ruined farmstead's squatters (goblins, then an orc warband), and the stones where wolves den.
-  mill: { r: 13, back: 7, mobs: ['woodbandit', 'banditmage'] },
+  mill: { r: 13, back: 7, mobs: ['woodbandit', 'banditmage', 'footpad', 'shadowmage'] },
   tower: { r: 11, back: 6.5, mobs: ['ogre', 'ogremage'] },
   farm: { r: 12, back: 6, mobs: ['orc', 'orccaster'] },
   stones: { r: 11, back: 0, mobs: ['wolf'] },
-  dragon: { r: 13, back: 10, mobs: ['drake', 'drakonid', 'drakonidcaster', 'whelp'] },
+  dragon: { r: 13, back: 10, mobs: ['drake', 'drakonid', 'drakonidcaster', 'whelp', 'blackwhelp', 'blackdrake', 'blackdrakonid', 'blackflamecaller'] },
   forge: { r: 8, back: 6.5, mobs: ['ironguard', 'firebinder'] },
   wreck: { r: 12, back: 9, mobs: ['drowned', 'gunner', 'corsair'] },
   chapel: { r: 11, back: 8.5, mobs: ['ghost', 'wraith', 'witch'] },
@@ -92,7 +92,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   nagashrine: { r: 8, back: 6, mobs: ['naga', 'nagacaster', 'tentacle'], wet: true },
   lookout: { r: 7, back: 5.5, mobs: ['corsair', 'gunner', 'jawbrute'] },
   witchhut: { r: 7, back: 5.5, mobs: ['witch'] },
-  furbolgden: { r: 8, back: 6.5, mobs: ['furbolg', 'furbolgshaman'] },
+  furbolgden: { r: 8, back: 6.5, mobs: ['furbolg', 'furbolgshaman', 'deadfurbolg'] },
   webnest: { r: 7, back: 5.5, mobs: ['spiderlurker'] },
   beastbones: { r: 9, back: 6.5, mobs: ['kodo', 'thunderlizard', 'strider'] },
   waterhole: { r: 9, back: 6.5, mobs: ['strider', 'kodo', 'lion', 'lioness', 'hyena'] },
@@ -115,7 +115,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   roost: { r: 8, back: 6, mobs: ['harpy', 'harpycaster'] },
   greattotem: { r: 8, back: 4.5, mobs: ['tauren', 'taurencaster'] },
   brambleden: { r: 8, back: 6.5, mobs: ['quilboar', 'earthcaller'] },
-  eggclutch: { r: 7, back: 5.5, mobs: ['whelp', 'drake'] },
+  eggclutch: { r: 7, back: 5.5, mobs: ['whelp', 'drake', 'blackwhelp', 'blackdrake'] },
   dwarfgate: { r: 9, back: 7, mobs: ['ironguard', 'firebinder'] },
   jetty: { r: 8, back: 6, mobs: ['crab', 'corsair', 'gunner'], wet: true },
   treasure: { r: 7, back: 5.5, mobs: ['drowned', 'corsair'] },
@@ -128,11 +128,11 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   crystals: { r: 7, back: 5.5, mobs: ['troggcaster', 'trogg', 'rockelemental'] }, // (the red canyons' since the cave went: the troggs' crystal field)
   koboldcamp: { r: 7, back: 5.5, mobs: ['kobold'] },
   mangrove: { r: 7, back: 5.5, mobs: ['crocolisk', 'serpent', 'snake', 'frog'], wet: true },
-  oozepit: { r: 7, back: 5.5, mobs: ['crocolisk', 'ooze', 'tarooze'], wet: true },
+  oozepit: { r: 7, back: 5.5, mobs: ['crocolisk', 'ooze', 'tarooze', 'jadeooze'], wet: true },
   icespire: { r: 7, back: 5.5, mobs: ['snowling'] },
   gnomedrill: { r: 7, back: 5.5, mobs: ['gnome', 'radguard', 'sparkwright'] },
   idolhead: { r: 7, back: 5.5, mobs: ['troll', 'trollaxe', 'trollhexer'] },
-  tarpit: { r: 7, back: 5.5, mobs: ['tarbeast', 'tarooze'] },
+  tarpit: { r: 7, back: 5.5, mobs: ['tarbeast', 'tarooze', 'fencreeper'] },
   oasis: { r: 7.5, back: 6, mobs: ['centaur', 'centaurcaster', 'centaurbrute'] }, // (the Barrens' centaur oasis, moved from the desert, 2026-12-15)
   ruins: { r: 9, back: 6.5, mobs: ['sandtroll', 'sandtrollhexer'] },
   raptornest: { r: 7.5, back: 6, mobs: ['raptor'] },
@@ -151,12 +151,12 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   kodograve: { r: 9, back: 7, mobs: ['kodo', 'raptor', 'canyonwolf'], alt: true }, // (the canyons' Desolace)
   // The WoW zone census's (2026-12-16), each after the Classic place named beside it:
   windmill: { r: 9, back: 7, mobs: ['harvestgolem', 'harvestwatcher'] }, // (Westfall's mills)
-  burntvillage: { r: 12, back: 8, mobs: ['woodbandit', 'banditmage'] }, // (Moonbrook)
+  burntvillage: { r: 12, back: 8, mobs: ['woodbandit', 'banditmage', 'footpad', 'shadowmage'] }, // (Moonbrook)
   gnollcamp: { r: 9, back: 5, mobs: ['gnoll', 'gnollmystic', 'gnollbrute'] }, // (the Riverpaw's, Redridge's)
   lakekeep: { r: 10, back: 7, mobs: ['gnoll', 'gnollbrute', 'gnollmystic'] }, // (Lakeshire and Stonewatch, Redridge folded in)
   dam: { r: 11, back: 8, mobs: ['kobold', 'rockcaller'] }, // (Loch Modan's dam, Loch Modan folded in)
   abbey: { r: 11, back: 8, mobs: ['wolf', 'boar'] }, // (Northshire)
-  magetower: { r: 8, back: 6, mobs: ['banditmage', 'woodbandit'] }, // (Azora, Ilgalar's tower)
+  magetower: { r: 8, back: 6, mobs: ['banditmage', 'woodbandit', 'footpad', 'shadowmage'] }, // (Azora, Ilgalar's tower)
   greatruin: { r: 13, back: 9, mobs: ['ogre', 'ogremage'] }, // (Dire Maul's broken gate)
   ogrecamp: { r: 9, back: 6, mobs: ['ogre', 'ogremage'] }, // (the Gordunni's)
   colossi: { r: 11, back: 8, mobs: ['hippogryph', 'treant', 'treantcaster'] }, // (the Twin Colossals)
@@ -167,7 +167,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   herotomb: { r: 9, back: 7, mobs: ['banshee', 'zombie'] }, // (Uther's tomb)
   necropolis: { r: 9, back: 7, mobs: ['gargoyle', 'cryptfiend', 'necromancer'] }, // (Naxxramas overhead)
   arena: { r: 13, back: 9, mobs: ['troll', 'trollaxe', 'trollhexer'] }, // (the Gurubashi Arena)
-  huntcamp: { r: 9, back: 5, mobs: ['tiger', 'panther', 'gorilla'] }, // (Nesingwary's)
+  huntcamp: { r: 9, back: 5, mobs: ['tiger', 'panther', 'gorilla', 'frostsaber'] }, // (Nesingwary's)
   darkkeep: { r: 13, back: 9, mobs: ['worgen', 'worgencaster', 'worg'] }, // (Shadowfang Keep from outside)
   darkspire: { r: 11, back: 8, mobs: ['skelmage', 'archer', 'minion', 'brute'] }, // (Karazhan from outside)
   starfallruins: { r: 10, back: 7, mobs: ['apparition'] }, // (Bashal'Aran, Ameth'Aran)
