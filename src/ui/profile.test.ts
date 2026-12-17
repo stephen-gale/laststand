@@ -33,3 +33,22 @@ describe('transmog', () => {
     for (let s = 1; s <= 40; s++) expect(zone(zoneSeed(s * 7919, 'town')).town!.pieces.some(q => q.kind.startsWith('t_blacksmith_'))).toBe(true);
   });
 });
+
+describe('starting names', () => {
+  it("gives each class his and hers, fitting the class's figure, none too recognisable", async () => {
+    const { NAMES, NAME_MAX, randomName, sexOf } = await import('./profile');
+    const { figureOf } = await import('./models');
+    const { CLASSES } = await import('../engine/loot');
+    const all = new Set<string>();
+    for (const c of CLASSES) {
+      expect(sexOf(c)).toBe(figureOf(c).startsWith('knight') ? 'he' : 'she'); // (the Knight's figure a man, the Rogue's and Mage's women)
+      for (const sex of ['he', 'she'] as const) {
+        const l = NAMES[c][sex];
+        expect(l.length).toBeGreaterThanOrEqual(15);
+        for (const n of l) { expect(n.length).toBeLessThanOrEqual(NAME_MAX); expect(all.has(n), n).toBe(false); all.add(n); }
+      }
+      for (let i = 0; i < 50; i++) expect(NAMES[c][sexOf(c)]).toContain(randomName(c));
+    }
+    for (const famous of ['Zelda', 'Uther', 'Galahad', 'Lancelot', 'Merlin', 'Arthur', 'Elune', 'Aerith', 'Thrall', 'Jaina', 'Grommash']) expect(all.has(famous), famous).toBe(false);
+  });
+});
