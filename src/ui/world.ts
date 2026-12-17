@@ -10,6 +10,7 @@ import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { cobbleTile, paintGround, grainFloor } from './ground';
 import { CoverView } from './cover';
+import { windOf, windy } from './gfx';
 import { groundAt } from './terrain';
 import { CELL, CHUNKS, WORLD, cellProps, openness, zone, type Prop } from '../engine/world';
 
@@ -193,6 +194,8 @@ function parts(kind: string, g: GLTF) {
     if (painted) { material = material.clone(); paintDetail(material, built); }
     seeThrough(material);
     if (painted) material.customProgramCacheKey = () => built ? 'see-paint-built' : 'see-paint';
+    const wind = windOf(al?.file ?? kind); // (trees, bushes and grass sway: gfx.ts)
+    if (wind) windy(material, wind);
     const matrix = m.matrixWorld.clone();
     if (al?.squash) matrix.premultiply(new THREE.Matrix4().makeScale(...al.squash));
     list.push({ geometry: m.geometry, material, matrix });

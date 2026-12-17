@@ -25,6 +25,7 @@ import { SwordTrail } from './trail';
 import type { RaceId } from './races';
 import { Folk, type GiverMark } from './folk';
 import { SEE, SIGHT, WorldView, propGroup } from './world';
+import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, U, applyLook, blobMesh, gradeColour } from './gfx';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const lerpAngle = (a: number, b: number, t: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
@@ -478,7 +479,7 @@ export class View {
   private time = 0;
 
   constructor(canvas: HTMLCanvasElement, popLayer: HTMLElement, seed: number) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: GFX.aa, powerPreference: 'high-performance' }); // (anti-aliasing: Settings → Graphics, from the next launch)
     this.renderer.setPixelRatio(this.ratio);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -501,6 +502,7 @@ export class View {
     sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.05;
     this.scene.add(sun, sun.target);
     this.sun = sun;
+    this.scene.add(this.ambient.points);
     setTerrain(this.renderer, seed, zone(seed)); // (the hills: before the world's built on them)
     this.world = new WorldView(this.scene, seed);
     this.worldSeed = seed;
@@ -540,6 +542,27 @@ export class View {
     this.aura = new THREE.Mesh(new THREE.RingGeometry(0.75, 0.95, 40), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     this.aura.rotation.x = -Math.PI / 2; this.aura.visible = false;
     this.scene.add(this.aura);
+    this.applyGfx();
+  }
+
+  /** The zone's drifting particles (gfx.ts). */
+  private ambient = new Ambient();
+  /** Put the Graphics settings into effect (gfx.ts; Settings → Graphics). Anti-aliasing waits for the next launch. */
+  applyGfx() {
+    const sun = this.sun, q = GFX.shadows;
+    sun.castShadow = q !== 'off';
+    if (q !== 'off') {
+      const reach = SHADOW_REACH[GFX.shadowDist], size = SHADOW_MAP[q] * (q === 'high' && GFX.shadowDist === 'far' ? 2 : 1);
+      this.renderer.shadowMap.type = q === 'low' ? THREE.BasicShadowMap : THREE.PCFShadowMap;
+      if (sun.shadow.mapSize.x !== size) { sun.shadow.mapSize.set(size, size); sun.shadow.map?.dispose(); sun.shadow.map = null; }
+      Object.assign(sun.shadow.camera, { left: -20 * reach, right: 20 * reach, top: 26 * reach, bottom: -14 * reach, far: 70 + 20 * (reach - 1) });
+      sun.shadow.camera.updateProjectionMatrix();
+    }
+    // With no shadows from the sun, the soft blob under each figure darkens to stand in for them.
+    BLOB_MAT.opacity = q === 'off' ? BLOB.off : BLOB.on;
+    if (GFX.res !== 'auto') this.ratio = Math.min(devicePixelRatio, RES_RATIO[GFX.res]);
+    const sz = this.renderer.getSize(new THREE.Vector2()); this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(sz.x, sz.y, false);
+    this.world?.cover.refresh();
   }
 
   /** Where on screen (px) to put the health and rage bars: just over the warrior's head. */
@@ -697,8 +720,8 @@ export class View {
   }
 
   private blob(r: number) {
-    // A faint contact shadow right under the feet; the sun casts the real one.
-    const m = new THREE.Mesh(new THREE.CircleGeometry(r, 24), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22, depthWrite: false }));
+    // A soft contact shadow right under the feet; the sun casts the real one (darker with shadows off: applyGfx).
+    const m = blobMesh(r);
     m.rotation.x = -Math.PI / 2; m.position.y = 0.015;
     this.scene.add(m);
     return m;
@@ -713,9 +736,10 @@ export class View {
     this.frames++; this.spent += realDt;
     if (this.spent < RES.every) return;
     const avg = this.spent / this.frames; this.frames = 0; this.spent = 0;
-    const was = this.ratio;
-    if (avg > 1 / RES.slow) { this.ratio = Math.max(RES.min, this.ratio - 0.25); this.calm = 0; }
-    else if (avg < 1 / RES.fast && ++this.calm >= RES.calm) { this.ratio = Math.min(Math.min(devicePixelRatio, RES.max), this.ratio + 0.25); this.calm = 0; }
+    if (GFX.res !== 'auto') return; // (a fixed resolution: Settings → Graphics)
+    const was = this.ratio, cap = GFX.fps / 60; // (at a 30 fps cap, slow and fast are halved)
+    if (avg > 1 / (RES.slow * cap)) { this.ratio = Math.max(RES.min, this.ratio - 0.25); this.calm = 0; }
+    else if (avg < 1 / (RES.fast * cap) && ++this.calm >= RES.calm) { this.ratio = Math.min(Math.min(devicePixelRatio, RES.max), this.ratio + 0.25); this.calm = 0; }
     if (this.ratio !== was) { const s = this.renderer.getSize(new THREE.Vector2()); this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(s.x, s.y, false); }
   }
 
@@ -911,11 +935,12 @@ export class View {
 
     this.world.update(px, pz);
     // The sun (and its shadow map) follows the warrior; snapped to texels so shadows don't shimmer as you move.
-    const snap = 40 / 1024, sx = Math.round(px / snap) * snap, sz = Math.round(pz / snap) * snap;
+    const snap = 40 * SHADOW_REACH[GFX.shadowDist] / this.sun.shadow.mapSize.x, sx = Math.round(px / snap) * snap, sz = Math.round(pz / snap) * snap;
     this.sun.position.set(sx - 8, 26, sz + 6); // high, a little west: short midday shadows
     this.sun.target.position.set(sx, 0, sz - 4);
     this.fx.update(realDt);
     this.updateCamera(px, pz, this.player.root.rotation.y, realDt);
+    U.time.value = this.time; this.ambient.update(px, pz, this.camera, this.renderer.domElement.height);
     this.renderer.render(this.scene, this.camera);
     this.adapt(realDt);
   }
@@ -1491,7 +1516,9 @@ export class View {
     const a = View.LIGHT.forest, b = View.LIGHT[under ?? 'forest'], mix = (i: number) => a[i] + (b[i] - a[i]) * t;
     const col = (i: number, out: THREE.Color) => out.setHex(a[i]).lerp(new THREE.Color(b[i]), t);
     const fog = this.scene.fog as THREE.Fog;
-    col(0, fog.color); col(0, this.scene.background as THREE.Color); fog.near = mix(1) * SIGHT.k; fog.far = mix(2) * SIGHT.k;
+    // (the zone's grade, vignette, rim light and particles: gfx.ts; the sky behind the haze graded as the shaders grade it)
+    const kind = t > 0.5 && under ? under : 'forest'; applyLook(kind); this.ambient.setKind(kind);
+    col(0, fog.color); gradeColour(col(0, this.scene.background as THREE.Color)); fog.near = mix(1) * SIGHT.k; fog.far = mix(2) * SIGHT.k;
     this.hemi.intensity = mix(3); col(4, this.hemi.color); this.sun.intensity = mix(5); col(6, this.sun.color);
     if (this.lantern) this.lantern.visible = t > 0.4 && (under === 'cave' || under === 'crypt');
   }

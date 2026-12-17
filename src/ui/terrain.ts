@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { CELL, WORLD, type Zone } from '../engine/world';
 import { CHASM_DEPTH } from '../engine/chunks';
+import { effects } from './gfx';
 
 /** How high the hills go (m), how quickly they ease down to the flat places (m), how high the uplands stand (m) and
  *  how wide their slopes are (cells), and the flat band round a wild zone's rim (m). */
@@ -144,8 +145,9 @@ const baseKey = proto.customProgramCacheKey;
 proto.customProgramCacheKey = function (this: THREE.Material) { return baseKey.call(this) + (T?.key ?? ''); };
 proto.onBeforeCompile = function (this: THREE.Material, sh, renderer) { if (renderer === main) lifted.add(this); lift(sh, renderer); };
 /** Put the hills into a shader (materials with an onBeforeCompile of their own call this too). */
-export function lift(sh: { vertexShader: string; uniforms?: Record<string, THREE.IUniform> }, renderer: THREE.WebGLRenderer) {
+export function lift(sh: { vertexShader: string; fragmentShader?: string; uniforms?: Record<string, THREE.IUniform> }, renderer: THREE.WebGLRenderer) {
   if (!T || renderer !== main) return;
+  if (sh.fragmentShader !== undefined) effects(sh as Parameters<typeof effects>[0]); // (the zone's colour grade and the figures' rim light: gfx.ts)
   let v = sh.vertexShader;
   if (sh.uniforms) sh.uniforms.terrainMap = MAP;
   if (v.includes('terrainH')) return;

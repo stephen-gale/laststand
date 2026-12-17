@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { CELL, cellProps, dungeonAt, openness, zone, type Zone } from '../engine/world';
 import { inTown } from '../engine/town';
+import { COVER_DENSITY, GFX } from './gfx';
 
 const CHUNK = 24, LOAD = 38, UNLOAD = 52, PER_FRAME = 2;
 
@@ -525,7 +526,9 @@ function coverMaterial() {
 /** One chunk's cover, merged into one mesh. */
 function chunkMesh(seed: number, z: Zone, ci: number, cj: number): THREE.Mesh | null {
   const per = CHUNK / CELL, list: Placed[] = [];
-  for (let i = 0; i < per; i++) for (let j = 0; j < per; j++) list.push(...coverIn(seed, z, ci * per + i, cj * per + j));
+  const dense = COVER_DENSITY[GFX.cover]; // (Settings → Graphics → Ground cover: a share of it, the same share each time)
+  if (!dense) return null;
+  for (let i = 0; i < per; i++) for (let j = 0; j < per; j++) list.push(...coverIn(seed, z, ci * per + i, cj * per + j).filter(p => dense >= 1 || hash(seed, Math.round(p.x * 10), Math.round(p.z * 10), 77) < dense));
   if (!list.length) return null;
   const pieces = list.map(p => (p.name === '_lily' ? lily(p.v) : piece(p.kind, p.name, p.v)));
   const nv = pieces.reduce((s, p) => s + p.pos.length / 3, 0);
@@ -597,4 +600,6 @@ export class CoverView {
   }
 
   dispose() { for (const m of this.chunks.values()) m?.geometry.dispose(); this.chunks.clear(); }
+  /** Build it all again (the density was changed in Settings). */
+  refresh() { for (const m of this.chunks.values()) if (m) this.group.remove(m); this.dispose(); this.last = ''; }
 }
