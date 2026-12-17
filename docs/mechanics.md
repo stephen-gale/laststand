@@ -105,7 +105,7 @@ the band's bottom up to five above it.
   seed; cleared camps come back) or whose boss it is (bosses set aside, `off`, aren't offered); then its three quests, all
   different, at most one boss, and none in a run's first three. **Zones open by level** (`ZONE_LEVEL` in `tuning.ts`,
   Steve 2026-12-16), in the order of the WoW zones they stand for, WoW's levels roughly halved: the Goldmeadows (Elwynn) 1,
-  the Sunparched Wilds (Barrens) 5, Duskpine Forest (Silverpine, Duskwood) 6, the Skyspire Canyons (Stonetalon, Thousand
+  the Sunparched Reach (Barrens) 5, Duskpine Forest (Silverpine, Duskwood) 6, the Skyspire Canyons (Stonetalon, Thousand
   Needles) 8, Mistvale (Ashenvale) 9, Thornmaw Jungle (Stranglethorn) 15, the Weeping Fen (Dustwallow, Swamp of Sorrows)
   17, the Verdant Fells (Hinterlands) 20, the Highbough Wilds (Feralas) 21, the Sunscorch Expanse (Tanaris) 22, the Sorrowtide
   Coast (Azshara) 23, Emberfern Crater (Un'Goro) 24, the Jadeblight Weald (Felwood) 25, the Ashen Steppes (Burning
@@ -122,7 +122,7 @@ the band's bottom up to five above it.
   each draw is weighted, never a round: a zone or quest not among them weighs 1, one `rank` places back
   1 − (1 − floor) × 0.6^rank (floor 0.15 for zones, 0.1 for quests), so the last zone flown to is about a seventh as
   likely, the one before about half, and so on. A new character, never flown anywhere, gets its first three in
-  the starting zone, the Goldmeadows (code name `plains`; Steve, 2026-12-15). A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · The Sunparched Wilds"):
+  the starting zone, the Goldmeadows (code name `plains`; Steve, 2026-12-15). A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · The Sunparched Reach"):
   **only kills in that zone count** for it, and it's handed in to its giver there. In the city, or with nothing left to do in the zone you're in, the maps and the arrow lead to the flight master. A
   boss quest is a quest like any other (every zone has its boss's lair):
 
@@ -479,7 +479,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
 | Emberfern Crater (Un'Goro) | 13 | sail-backed baskers (diemetradons), raptors, devilsaurs, pterrordaxes, tar oozes, tar beasts, fire elementals, gorillas, silithids |
 | The Blighted Marches (the Plaguelands) | 16 | the Scourge, skeletons, the Crimson Oath, plagued beasts |
 | The Verdant Fells (Hinterlands, Arathi) | 12 | Mossjaw trolls, gryphons, owlbeasts, Silvermane wolves, ogres, jade oozes, the Blackveil, raptors |
-| The Sunparched Wilds (the Barrens) | 14 | centaurs, lions, thunder lizards, striders, kodos, quillbacks, raptors, hyenas, harpies |
+| The Sunparched Reach (the Barrens) | 14 | centaurs, lions, thunder lizards, striders, kodos, quillbacks, raptors, hyenas, harpies |
 | The Jadeblight Weald (Felwood, the Blasted Lands) | 14 | satyrs, the Legion's demons, the Ebonpact, Rotroot Flayers, Rotpelt Furbolgs |
 
 ## The world: zones
@@ -511,7 +511,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   | peaks | The Ashen Steppes | Cinderwatch |
   | haunted | Duskpine Forest | The Ossuary |
   | plains | The Goldmeadows (the starting zone: Elwynn and Westfall) | Lionsford |
-  | barrens | The Sunparched Wilds (the Barrens) | Southwind Crossing |
+  | barrens | The Sunparched Reach (the Barrens) | Southwind Crossing |
   | jungle | Thornmaw Jungle | Smuggler's Hook |
   | cove | The Sorrowtide Coast | Moonspray Point |
   | canyons | The Skyspire Canyons | Windcrest Post |
@@ -829,7 +829,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   rogue harvest golems (Haybound Threshers, a Scarewatch or two among the later ones) only in the farmland round **the
   farmstead**. (Its highlands went to the Verdant Fells, 2026-12-16.) A new character's first quests are here. Its boss is a stand-in (`BOSSES.plains`, no boss
   quest) until one is built. No lights at its ways in: open country.
-- **The Barrens** (code name `barrens`, The Sunparched Wilds; Steve, 2026-12-15: the savanna half of the old wild
+- **The Barrens** (code name `barrens`, The Sunparched Reach; Steve, 2026-12-15: the savanna half of the old wild
   plains): flat yellow-tan savanna under a high hot sun and a pale golden haze, flat-topped acacias in stands, thorn
   scrub, tan boulders and bluffs (`bn_rock_*`), tall straw-gold grass. Centaur war bands (two at first, up to four
   further out, windseers and ironhoofs among the later ones) round **the oasis** (moved from the desert) and their camp;

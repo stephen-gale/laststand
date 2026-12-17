@@ -15,7 +15,7 @@ from ability_icons import reset, backdrop, lights, glyph, solid, star, ring, rgb
 # zone: (backdrop glow, backdrop dark, rim light, the symbol's colour, its glow, extras)
 ZONE_ICONS = {
     'plains':      ('#e0b040', '#2e2004', '#fff0b0', '#f0c860', 0.15, None),  # the Goldmeadows (Elwynn, Westfall): wheat
-    'barrens':     ('#d8a050', '#2c1806', '#ffe0a0', '#7cc46a', 0.1, None),   # the Sunparched Wilds: an oasis palm
+    'barrens':     ('#d8a050', '#2c1806', '#ffe0a0', '#7cc46a', 0.1, None),   # the Sunparched Reach: an oasis palm
     'haunted':     ('#5a6ab0', '#0a0c22', '#c0ccff', '#b8bcd0', 0.1, None),   # Duskpine (Silverpine, Duskwood): a wolf howling at the moon
     'canyons':     ('#d0603a', '#2c0c06', '#ffc0a0', '#e8a070', 0.05, None),  # Skyspire (Stonetalon, Thousand Needles): a harpy
     'moonwood':    ('#7a5ad8', '#140a30', '#d0c0ff', '#c8b8f0', 0.25, None),  # Mistvale (Ashenvale): an owl of the night woods
