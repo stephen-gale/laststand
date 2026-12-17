@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { canLoot, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, townOf, newGame, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
+import { canLoot, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, townOf, newGame as freshGame, nextZone, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
+/** A game whose character has found every flight master (most tests fly about; flight paths have their own test). */
+const newGame = (...a: Parameters<typeof freshGame>) => { const s = freshGame(...a); if (!a[2]?.recent?.paths) s.recent.paths = [...ZONES] as never; return s; };
 import { route } from './nav';
 import { type QuestId, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, SHRINE, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
 import { BRACKETS_OF, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, stylesOf, usable, type Item } from './loot';
@@ -2190,14 +2192,33 @@ describe('fresh quests', () => {
     expect(s.recent.quests[0]).toBe(q);
     const next = newGame(8, 7, { level: 1, xp: 0, recent: s.recent });
     expect(next.recent).toEqual(s.recent);
-    expect(newGame(8, 7, { level: 1, xp: 0, recent: { zones: ['nowhere' as 'jungle', 'jungle'], quests: ['gone' as QuestId] } }).recent).toEqual({ zones: ['jungle'], quests: [], been: ['jungle', 'plains'], done: {} }); // (level 1: the quests in the starting zone, never been in before);
+    expect(freshGame(8, 7, { level: 1, xp: 0, recent: { zones: ['nowhere' as 'jungle', 'jungle'], quests: ['gone' as QuestId] } }).recent).toEqual({ zones: ['jungle'], quests: [], been: ['jungle', 'plains'], done: {}, paths: [] }); // (level 1: the quests in the starting zone, never been in before);
+  });
+
+  it('finds a flight master by walking up to him, flies only to those found, and walks you on towards the quests (Steve 2026-12-17)', () => {
+    let s = freshGame(5, zoneSeed(5, 'town'), { level: 1, xp: 0 });
+    expect(flights(s)).toEqual([]); // (a new character: no flight paths, the city's road north the way out)
+    s.questZone = 'plains';
+    const city = zone(s.worldSeed), gate = city.exits!.find(e => e.to === 'plains')!;
+    expect(objectives(s)).toEqual([gate.at]); // (the guide leads out of the north gate)
+    s.player.pos = { ...city.flight.at }; expect(zoneKind(run(s, 1, { fly: 'plains' }).s.worldSeed)).toBe('town'); // (he won't fly you there yet)
+    // Walked to the Goldmeadows and up to its flight master: found, and it stays found.
+    s = freshGame(5, zoneSeed(5, 'plains'), { level: 1, xp: 0 }); s.enemies = [];
+    const z = zone(s.worldSeed); s.player.pos = { x: z.flight.at.x + 2, z: z.flight.at.z };
+    const r = run(s, 12);
+    expect(r.events.some(e => e.type === 'flightPath' && e.zone === 'plains')).toBe(true);
+    expect(r.s.recent.paths).toEqual(['plains']);
+    expect(freshGame(5, zoneSeed(5, 'town'), { level: 1, xp: 0, recent: r.s.recent }).recent.paths).toEqual(['plains']);
+    // The way on foot to a zone: the next zone over, by the fewest passes.
+    expect(nextZone('town', 'barrens')).toBe('plains'); expect(nextZone('plains', 'barrens')).toBe('swamp'); expect(nextZone('swamp', 'barrens')).toBe('barrens');
+    for (const k of ZONES) expect(nextZone('town', k), k).not.toBeNull(); // (every zone can be walked to from the city)
   });
 
   it('offers quests in a zone from its level, in WoW\'s order (ZONE_LEVEL), but flies to every zone at any level (Steve 2026-12-17)', () => {
     expect(Object.keys(ZONE_LEVEL).sort()).toEqual([...ZONES].sort()); // (every wild zone has its level)
     expect(ZONE_LEVEL.plains).toBe(1); expect(ZONE_LEVEL.plague).toBeGreaterThanOrEqual(25); expect(ZONE_LEVEL.snow).toBeGreaterThanOrEqual(ZONE_LEVEL.plague);
-    const town = zoneSeed(5, 'town'), s = newGame(5, town, { level: 1, xp: 0 });
-    expect(flights(s)).toHaveLength(ZONES.length); // (the city's flight master: every wild zone, at level 1)
+    const town = zoneSeed(5, 'town'), s = newGame(5, town, { level: 1, xp: 0, recent: { zones: [], quests: [], paths: [...ZONES] } });
+    expect(flights(s)).toHaveLength(ZONES.length); // (the city's flight master: every wild zone found, at level 1)
     s.player.pos = { ...zone(s.worldSeed).flight.at }; expect(zoneKind(run(s, 1, { fly: 'jungle' }).s.worldSeed)).toBe('jungle'); // (no quests there yet, but he flies)
     expect(zoneLock(s, 'jungle')).toEqual({ level: 15 }); expect(zoneOpen(s, 'plains')).toBe(true);
     // No chain of quests in the zone before: only the level counts.

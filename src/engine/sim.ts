@@ -13,6 +13,7 @@ import { BASE_OF, LOOT, EPIC, isCaster, epicItem, epicsLeft, heldBracket, type I
 import { along, route } from './nav';
 import { GIVER_SPOTS, inTown } from './town';
 import { BIOME_LABEL } from './names';
+import { ZONE_PLANS } from './plans';
 import { landingPlace, placeAt, placesOf } from './explore';
 import { CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneMobs, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type ZoneKind, type CampDef, type Zone } from './world';
 
@@ -33,8 +34,45 @@ export const zoneLock = (s: State, k: ZoneKind): { level: number } | null => {
 };
 /** Whether a zone offers you quests yet: `zoneLock`. */
 export const zoneOpen = (s: State, k: ZoneKind) => !zoneLock(s, k);
-/** Where the flight master will fly you: the city and every zone, whatever your level (Steve 2026-12-17), but not where you are. */
-export const flights = (s: State): ZoneKind[] => (['town', ...ZONES] as ZoneKind[]).filter(k => k !== hereKind(s));
+/** Where the flight master will fly you: the city and every zone whose flight master you've found, whatever your level
+ *  (Steve 2026-12-17: "players need to talk to flight masters first to unlock them"), but not where you are. */
+export const flights = (s: State): ZoneKind[] => (['town', ...ZONES] as ZoneKind[]).filter(k => k !== hereKind(s) && (k === 'town' || knowsPath(s, k)));
+/** Whether you've found a zone's flight master (the city's you know from the start). */
+export const knowsPath = (s: State, k: ZoneKind) => k === 'town' || !!s.recent.paths?.includes(k as Ground);
+/** The zones joined on foot (plans.ts' passes, the city's north gate road): who's next door to whom. */
+const LINKS: Map<ZoneKind, ZoneKind[]> = (() => {
+  const m = new Map<ZoneKind, ZoneKind[]>(), add = (a: ZoneKind, b: ZoneKind) => { if (!(m.get(a) ?? []).includes(b)) m.set(a, [...(m.get(a) ?? []), b]); };
+  for (const [k, p] of Object.entries(ZONE_PLANS)) for (const e of p!.exits) { add(k as ZoneKind, e.to); add(e.to, k as ZoneKind); }
+  return m;
+})();
+/** The zone next door to walk into on the way from `from` to `to` (the fewest passes), or null if there's no way. */
+export function nextZone(from: ZoneKind, to: ZoneKind): ZoneKind | null {
+  if (from === to) return null;
+  const back = new Map<ZoneKind, ZoneKind>([[from, from]]), todo = [from];
+  while (todo.length) {
+    const k = todo.shift()!;
+    for (const n of LINKS.get(k) ?? []) if (!back.has(n)) { back.set(n, k); if (n === to) { let c = n; while (back.get(c) !== from) c = back.get(c)!; return c; } todo.push(n); }
+  }
+  return null;
+}
+/** Where to head when there's nothing more to do here: the flight master if he'll fly you to the quests' zone, else
+ *  the pass on the way there on foot (its flight master not found yet). */
+function onward(s: State, z: Zone): Vec {
+  const to = s.questZone, here = hereKind(s);
+  if (to === here || knowsPath(s, to)) return { ...z.flight.at };
+  const hop = nextZone(here, to), e = hop ? z.exits?.find(x => x.to === hop) : undefined;
+  return e ? { ...e.at } : { ...z.flight.at };
+}
+/** Walking up to a zone's flight master finds him: you can fly there from then on. */
+function findPath(s: State, ev: GameEvent[]) {
+  if (s.tick % 6 || s.phase !== 'fight') return;
+  const here = hereKind(s);
+  if (knowsPath(s, here)) return;
+  const z = zone(s.worldSeed);
+  if (len(sub(z.flight.at, s.player.pos)) > HEARTH.talk) return;
+  (s.recent.paths ??= []).push(here as Ground);
+  ev.push({ type: 'flightPath', zone: here, name: z.town?.name ?? BIOME_LABEL[here] });
+}
 
 const len = (v: Vec) => Math.hypot(v.x, v.z);
 const sub = (a: Vec, b: Vec): Vec => ({ x: a.x - b.x, z: a.z - b.z });
@@ -69,7 +107,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   const s: State = { tick: 0, seed, worldSeed, townSeed: runSeed(worldSeed), shots: [], phase: 'fight', player: { ...newPlayer(z.start), facing: landFacing(z) }, enemies: [], nextId: 1,
     camps: freshCamps(worldSeed, z),
     level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], have: { ...build.have },
-    kills: 0, killsBy: {}, givers: [], questZone: 'forest', quests: 0, boss: null, recent: { zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))) }, // (been: a character from before it was kept starts with the zones flown to lately)
+    kills: 0, killsBy: {}, givers: [], questZone: 'forest', quests: 0, boss: null, recent: { zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))), paths: (build.recent?.paths ?? Object.keys(build.recent?.done ?? {}) as Ground[]).filter(k => (ZONES as string[]).includes(k)) }, // (paths: a character from before flight masters were found keeps the zones it's handed quests in) // (been: a character from before it was kept starts with the zones flown to lately)
     shrines: z.shrines.map(sh => ({ id: sh.id, kind: sh.kind, used: false })), buff: null, zapT: 0, place: z.kind === 'town' ? 'town' : null };
   s.player.hp = s.player.maxHp = mods(s).maxHp;
   updatePet(s, []); // (her pet at her side from the start)
@@ -638,6 +676,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   updatePlayer(s, p, input, ev);
   walkOut(s, ev);
   if (hereKind(s) !== hereKind(prev)) return { state: s, events: ev }; // (walked out into the next zone: it starts next tick)
+  findPath(s, ev);
   // A twin class's moves run as their Warrior's or Hunter's (TWIN); the buttons hear back under the class's own names.
   if (s.cls && BASE_OF[s.cls] !== s.cls) for (let k = n0; k < ev.length; k++) { const e = ev[k]; if (e.type === 'ability' || e.type === 'noRage') e.id = ownMove(s.cls, e.id); }
   if (input.tame) tame(s, input.tame, ev);
@@ -1197,7 +1236,7 @@ export function objectives(s: State, mobs = true): Vec[] {
   if (boss) return [boss.pos];
   const out: Vec[] = [];
   // (In the city, all there is to do is fly out: the flight master.)
-  if (!atQuests(s)) return [{ ...z.flight.at }];
+  if (!atQuests(s)) return [onward(s, z)];
   const here = hereKind(s);
   for (const g of s.givers) {
     if (g.status !== 'taken' || g.where !== here) continue;
@@ -1210,7 +1249,7 @@ export function objectives(s: State, mobs = true): Vec[] {
   // A quest done: back to its giver. Nothing taken (or nothing left to find): the givers with quests on offer.
   s.givers.forEach((g, k) => { if (g.status === 'done' && giverHere(s, k)) out.push(giverAt(s, k)); });
   if (!out.length && questsOn(s) < QUEST.log) s.givers.forEach((g, k) => { if (g.status === 'offer' && giverHere(s, k)) out.push(giverAt(s, k)); });
-  if (!out.length) return [{ ...z.flight.at }]; // (nothing more here: fly on)
+  if (!out.length) return [onward(s, z)]; // (nothing more here: fly on, or walk on to a zone whose flight master you've not found)
   return out;
 }
 

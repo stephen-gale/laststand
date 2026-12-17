@@ -67,7 +67,7 @@ export function characters(): CharacterRow[] {
 
 // The test character (Steve, 2026-12-17): a Warrior at the top level with every zone open, always in the roster and
 // always last on the character select (before + New). Topped up each time the game opens: back to the top level, every
-// zone open; made afresh, in the Warrior's epic set, if it's gone.
+// zone open and its flight path found; made afresh, in the Warrior's epic set, if it's gone.
 export const TEST_ID = 'test';
 const TEST_SLOTS: Partial<Record<ItemKind, GearSlot[]>> = { one: ['main', 'off'] };
 function topUp(json: string | null): string {
@@ -82,7 +82,7 @@ function topUp(json: string | null): string {
   const recent = (p.recent ?? {}) as { zones?: unknown[]; quests?: unknown[]; been?: string[]; done?: Record<string, number> };
   const done = { ...recent.done };
   p.level = MAX_LEVEL; p.xp = 0;
-  p.recent = { zones: recent.zones ?? [], quests: recent.quests ?? [], been: [...new Set([...(recent.been ?? []), ...ZONES])], done };
+  p.recent = { zones: recent.zones ?? [], quests: recent.quests ?? [], been: [...new Set([...(recent.been ?? []), ...ZONES])], done, paths: [...ZONES] }; // (every flight path found)
   return JSON.stringify(p);
 }
 /** Make sure the test character is there and topped up (run as the game opens). */

@@ -96,7 +96,7 @@ the band's bottom up to five above it.
   another character swaps them in first (a reload, then straight in). Enter world carries on just where you were when you quit; a brand-new character starts in their
   town. A reload on the character select stays there (for that session). **Opening the game goes straight into the
   world** as the character last played, where they were; only a first-time player starts on the character select.
-- A new character starts in **your town**, by its flight master just inside the south gate (his gryphon beside him, perched in a bed of hay, as in every settlement), at full health, with your level, talents
+- A new character starts in **your town**, by its flight master just inside the south gate, the way on to the Goldmeadows through the grand north gate (his gryphon beside him, perched in a bed of hay, as in every settlement), at full health, with your level, talents
   and gear; its name comes up. The town is kept; **New town**, under a divider at the foot of the
   flight master's list, asks "You will leave [the town] forever. Continue?" and, on Continue, lays out a new one and
   flies you there (your quests carry on), kept from then on. Its south, east and west gates are shut; the grand north gate is open onto the road to the Goldmeadows (or the flight master flies you out to the zones).
@@ -134,8 +134,9 @@ the band's bottom up to five above it.
   17, the Verdant Fells (Hinterlands) 20, the Highbough Wilds (Feralas) 21, the Sunscorch Expanse (Tanaris) 22, the Sorrowtide
   Coast (Azshara) 23, Emberfern Crater (Un'Goro) 24, the Jadeblight Weald (Felwood) 25, the Ashen Steppes (Burning
   Steppes) 26, the Blighted Marches (Plaguelands) 27, Dun Khaldar (Winterspring) 28. **Every zone can be flown to at
-  any level** (Steve 2026-12-17: the flight master lists them all; a zone below your level is greyed with "Quests from
-  level N" but still flown to): only its **quests wait on the level**, as WoW's do (`zoneLock`: your level against
+  any level once you've found its flight master** (Steve 2026-12-17: the flight master lists them all; a zone below your
+  level is greyed with "Quests from level N" but still flown to; then "players need to talk to flight masters first to
+  unlock them": see Flight paths): only its **quests wait on the level**, as WoW's do (`zoneLock`: your level against
   `ZONE_LEVEL`; the quests' zone, or one you hold quests from, always counts as open). The old chain of 3 quests in the zone
   before is gone; quests handed in are still counted per zone (`recent.done`, `questsIn`). A level-up that reaches a zone's
   level says "Quests now in <zone>". Quests only go to zones at your level or below (levels
@@ -147,7 +148,7 @@ the band's bottom up to five above it.
   1 − (1 − floor) × 0.6^rank (floor 0.15 for zones, 0.1 for quests), so the last zone flown to is about a seventh as
   likely, the one before about half, and so on. A new character, never flown anywhere, gets its first three in
   the starting zone, the Goldmeadows (code name `plains`; Steve, 2026-12-15). A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · The Sunparched Reach"):
-  **only kills in that zone count** for it, and it's handed in to its giver there. In the city, or with nothing left to do in the zone you're in, the maps and the arrow lead to the flight master. A
+  **only kills in that zone count** for it, and it's handed in to its giver there. In the city, or with nothing left to do in the zone you're in, the maps and the arrow lead to the flight master (or, while the quests' zone's flight master isn't found, to the pass on the way there). A
   boss quest is a quest like any other (every zone has its boss's lair):
 
   | Quest | Kind | Asks | From | Chance a kill | XP (bonus zone; elsewhere ⅔) |
@@ -577,6 +578,14 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   jungle, snowfields, dragon peaks, pirate cove, red canyons, Moonwood, Emberfern Crater, the Barrens and the Jadeblight Weald (a new zone goes on the end of `ZONES`). Each is the same size:
   **7 × 6 chunks** of 64 m (448 × 384 m). **Only the zone you're in is laid out in the view and drawn**; which zones
   have enough of a quest's mobs is judged from a layout of each from the town's seed (camps only, no scenery).
+- **Flight paths** (Steve 2026-12-17, "Make the flightmaster change"): a zone's flight master flies you there only once
+  you've **found him**, walking up within `HEARTH.talk` (5 m) of him (`findPath` in `sim.ts`; event `flightPath`, the
+  banner "New flight path discovered" with the settlement's name), kept with the character for good
+  (`Recent.paths`; a character from before keeps the zones it had handed quests in). The city's is known from the start;
+  a new character walks out of its grand north gate to the Goldmeadows. The Hearthstone still takes you home. While the
+  quests' zone isn't found yet, the flight master's list shows it at the foot, dashed, "Flight path not found: walk
+  there, by way of <the next zone>" (`nextZone`: the fewest passes), and with nothing else to do the maps and the arrow
+  lead to the pass on the way there instead of to him (`onward`).
 - **The flight master**: one in your city, where you start (a gold **wing** over his head, a flag of the town's
   colour behind him; the wing on the maps too), and one in each wild zone's **settlement**, where you land. **Tap him** within 5 m: a list of
   the city (with its name) and every zone out in the wild open at your level but the one you're in (by name; those not open yet greyed at the foot, what each waits on under its name, "Unlocks at level N" while you're below it, then "N more quests in <the zone before>", and the level-up banner names a zone opening at that level), one full-width button to a row (Steve 2026-12-16), each with its painted icon on the left (`public/zones/<zone>.webp`, made by `scripts/blender/zone_icons.py` from its game-icons symbol `zone_<zone>`; the city the Alliance lion), the quest zone on top, a little taller; it (and the city, with a
