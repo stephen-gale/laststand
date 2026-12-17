@@ -75,7 +75,7 @@ export interface Zone {
   start: Vec;
   /** The flight master: where he stands and faces (in the forest's town, or by a biome's flight point). Speak to him to
    *  fly to another zone; flying in, you land beside him. */
-  flight: { at: Vec; face: number; land: Vec };
+  flight: { at: Vec; face: number; land: Vec; roost?: { at: Vec; face: number } };
   paths: Vec[][]; // the paths between the forest's chunks, then the trails to the areas' mouths
   camps: CampDef[];
   ruins: { x: number; z: number; r: number };

@@ -46,8 +46,11 @@ export interface Town {
   hearth: Vec;
   /** The flight master, near the gate you start by (a flag of the town's colour behind him): where he stands and faces,
    *  and where you land flying in. */
-  flight: { at: Vec; face: number; land: Vec };
+  flight: { at: Vec; face: number; land: Vec; roost?: { at: Vec; face: number } };
 }
+
+/** The flight master's gryphon roost: how far from him its middle is, the room it takes, how wide it's solid. */
+const ROOST = { gap: 3, r: 1.5, solid: 1.3 };
 
 /** The townsfolk: Alliance folk (Steve, 2026-12-16), humans (Quaternius's villagers) and as many dwarves, gnomes and
  *  Nightwood Elves (the playable races' figures, light: `folk_<figure>_<race>`). */
@@ -329,15 +332,41 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   }
   // The quest givers' spots (a settlement's): three about the square, a few steps apart, off the streets and clear of the
   // others, each facing the square. (Their own random numbers, from where the town is, so adding them changed nothing else.)
-  // The flight master: near the gate you start by, off the street, a flag of the town's colour behind him.
-  let fat = { x: start.x + 3, z: start.z };
-  for (let k = 0; k < 300; k++) {
-    const a = r() * 6.28, d = 3 + r() * (k < 150 ? 4 : 9), p = { x: start.x + Math.cos(a) * d, z: start.z + Math.sin(a) * d };
-    if (!room(p, k < 150 ? 1.2 : 0.6) || Math.abs(p.x - mid.x) > wide / 2 - 5 || Math.abs(p.z - mid.z) > deep / 2 - 5 || folk.some(f => !f.walk && Math.hypot(f.at.x - p.x, f.at.z - p.z) < 2.5)) continue;
-    fat = p; break;
+  // The flight master: near the gate you start by, off the street, his gryphon beside him perched in a bed of hay (Steve,
+  // 2026-12-17), on the gate's side of him where there's room, a flag of the town's colour behind him.
+  const gate = g0.at;
+  // (Of the spots near the gate with room for him and, ROOST.gap from him, his gryphon's bed, the pair nearest the gate.)
+  const clear = (p: Vec, rr: number, by: number) => room(p, rr) && Math.abs(p.x - mid.x) <= wide / 2 - 5 && Math.abs(p.z - mid.z) <= deep / 2 - 5
+    && folk.every(f => f.walk || Math.hypot(f.at.x - p.x, f.at.z - p.z) >= by);
+  const toGate = (p: Vec) => Math.hypot(p.x - gate.x, p.z - gate.z);
+  let fat = null as Vec | null, nest = null as Vec | null, score = Infinity;
+  // (A cramped settlement: a second look, the bed let a little nearer the street and the houses.)
+  for (const [rr, tries] of [[ROOST.r, 300], [ROOST.r - 0.5, 600]] as const) {
+    for (let k = 0; k < tries; k++) {
+      const a = r() * 6.28, d = 3 + r() * (k < 200 ? 6 : 12), p = { x: start.x + Math.cos(a) * d, z: start.z + Math.sin(a) * d };
+      if (!clear(p, 1.2, 2.5)) continue;
+      for (let j = 0; j < 12; j++) {
+        const b = j / 12 * Math.PI * 2, q = { x: p.x + Math.cos(b) * ROOST.gap, z: p.z + Math.sin(b) * ROOST.gap }, sc = toGate(p) + toGate(q) * 0.5;
+        if (sc < score && clear(q, rr, ROOST.r + 1)) { fat = p; nest = q; score = sc; }
+      }
+    }
+    if (nest) break;
   }
-  const fface = Math.atan2(start.x - fat.x, start.z - fat.z), flight = { at: fat, face: fface, land: { x: fat.x + Math.sin(fface) * 1.8, z: fat.z + Math.cos(fface) * 1.8 } };
+  // (Never without room for him, but just in case: by the gate, without the gryphon.)
+  for (let k = 0; k < 300 && !fat; k++) {
+    const a = r() * 6.28, d = 3 + r() * 9, p = { x: start.x + Math.cos(a) * d, z: start.z + Math.sin(a) * d };
+    if (clear(p, 0.6, 2.5)) fat = p;
+  }
+  fat ??= { x: start.x + 3, z: start.z };
+  const fface = Math.atan2(start.x - fat.x, start.z - fat.z);
+  const roost = nest ? { at: nest, face: Math.atan2(start.x - nest.x, start.z - nest.z) } : undefined;
+  const flight = { at: fat, face: fface, land: { x: fat.x + Math.sin(fface) * 1.8, z: fat.z + Math.cos(fface) * 1.8 }, roost };
   placed.push({ ...fat, rr: 1.4 });
+  if (roost) {
+    placed.push({ ...roost.at, rr: ROOST.r });
+    // (The hay, turned so its bale is at the gryphon's back; solid, so you walk round the gryphon, not through it.)
+    pieces.push({ kind: 'lm_hay_roost', x: roost.at.x, z: roost.at.z, rot: roost.face, scale: 1, r: ROOST.solid });
+  }
   pieces.push({ kind: `t_flag_${colour}`, x: fat.x - Math.sin(fface) * 1.1, z: fat.z - Math.cos(fface) * 1.1, rot: fface + Math.PI / 2, scale: S * 2.2, r: 0 });
   folk.push({ kind: 'v_man', at: fat, face: fface, flight: true });
   let gs = (Math.round(c.x * 7919 + c.z * 104729) >>> 0) || 1;

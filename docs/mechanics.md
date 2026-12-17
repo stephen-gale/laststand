@@ -85,8 +85,8 @@ the band's bottom up to five above it.
 
 ## The world (no runs)
 - **There are no runs** (Steve 2026-12-17: "Remove the concept of a run"). Each character has one world that goes on
-  for good, as WoW's: where they are, their quests, the zones they've opened. Nothing ends it; **Quit** (pause menu:
-  Settings, Quit, then Close at the foot to go back to the game) is logging out: everything's kept as it is and it's to the character select. (In the code
+  for good, as WoW's: where they are, their quests, the zones they've opened. Nothing ends it; **Save and quit** (pause menu:
+  Settings, Save and quit, then Close at the foot to go back to the game) is logging out: everything's kept as it is and it's to the character select. (In the code
   the world in progress is still the `RunSave` in `src/ui/runSave.ts`.)
 - The home screen is a **character select**, as WoW's: the picked character on a dais (swipe to spin), their name in
   their class's colour (`CLASS_COLOUR` in `src/ui/classes.ts`), level, race and class and where they are (the zone their
@@ -96,7 +96,7 @@ the band's bottom up to five above it.
   another character swaps them in first (a reload, then straight in). Enter world carries on just where you were when you quit; a brand-new character starts in their
   town. A reload on the character select stays there (for that session). **Opening the game goes straight into the
   world** as the character last played, where they were; only a first-time player starts on the character select.
-- A new character starts in **your town**, by its flight master just inside the south gate, at full health, with your level, talents
+- A new character starts in **your town**, by its flight master just inside the south gate (his gryphon beside him, perched in a bed of hay, as in every settlement), at full health, with your level, talents
   and gear; its name comes up. The town is kept; **New town**, under a divider at the foot of the
   flight master's list, asks "You will leave [the town] forever. Continue?" and, on Continue, lays out a new one and
   flies you there (your quests carry on), kept from then on. Its gates are shut: the flight master flies you out to the zones.
@@ -503,7 +503,7 @@ the band's bottom up to five above it.
   chunks is a **place** (`src/engine/explore.ts`), named after its landmark if it holds one (`MARK_NAMES` in
   `landmarks.ts`) or else after its design ("The Long Grass"; a design laid twice in a zone gets the way it lies from the
   zone's middle in front: "The Northern Long Grass"). You land knowing only the settlement's place; walking into another
-  brings up "Discovered: [its name]" and gives **0.5% of the XP your level takes**, rounded (`DISCOVER`; none in the first five levels, about a fifth
+  brings up "Discovered: [its name]" and gives **0.5% of the XP your level takes**, rounded but at least 1 (`DISCOVER`; 1 XP in the first five levels, about a fifth
   of a level for a whole zone; Steve 2026-12-17: it was 0.1 × a quest's and walking out of the city reached level 3), once each visit (a zone's laid out
   afresh each flight). The full map hides places not yet found under a soft dark fog; shrines, quest objectives, givers,
   the flight master and loot show on it all the same, and the mini map is never fogged (as WoW's). Every place found

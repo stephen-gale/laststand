@@ -209,6 +209,9 @@ function parts(kind: string, g: GLTF) {
 /** Flat things lifted a hair off the ground, so they don't flicker against it as the camera moves. */
 const LIFT: Record<string, number> = { hw_dirt_grave: 0.04, floor_tile: 0.09 }; // (the crypt's tiles sit over its floor, which sits over the forest's ground)
 
+/** A prop's meshes (geometry, material and where each sits in the model), as the world draws them. */
+export async function propParts(kind: string) { return parts(kind, await loadProp(kind)); }
+
 export async function propGroup(kind: string): Promise<THREE.Group> {
   const g = await loadProp(kind), out = new THREE.Group();
   for (const part of parts(kind, g)) {

@@ -332,6 +332,9 @@ describe('the world', () => {
       const v = { ...z.start }; collide(ws, v, PLAYER.radius); expect(Math.hypot(v.x - z.start.x, v.z - z.start.z)).toBeLessThan(0.3);
       expect(z.flight).toBe(t.flight); expect(inTown(t, z.flight.at, -1)).toBe(true);
       expect(Math.hypot(z.flight.at.x - z.start.x, z.flight.at.z - z.start.z)).toBeLessThan(4);
+      // (His gryphon beside him, perched in its bed of hay: Steve, 2026-12-17.)
+      const ro = t.flight.roost!; expect(Math.hypot(ro.at.x - t.flight.at.x, ro.at.z - t.flight.at.z)).toBeLessThan(3.5);
+      expect(t.pieces.some(p => p.kind === 'lm_hay_roost' && p.x === ro.at.x && p.z === ro.at.z && p.r > 0)).toBe(true);
       expect(t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|market|well|windmill|lumbermill)/.test(p.kind) && Math.hypot(p.x - z.start.x, p.z - z.start.z) < 14).length).toBeGreaterThanOrEqual(2);
       expect(t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|market|well|windmill|lumbermill)/.test(p.kind)).length).toBeGreaterThanOrEqual(18);
       expect(t.pieces.filter(p => p.kind.startsWith('t_tavern'))).toHaveLength(1);
@@ -369,6 +372,7 @@ describe('the world', () => {
       expect(t.givers).toHaveLength(3); expect(t.folk.filter(f => f.giver !== undefined)).toHaveLength(3);
       for (const g of t.givers) expect(inTown(t, g, -1), `${k} ${seed}`).toBe(true);
       expect(inTown(t, z.flight.at, -1)).toBe(true); expect(inTown(t, z.start, -1)).toBe(true);
+      expect(t.flight.roost && t.pieces.some(p => p.kind === 'lm_hay_roost')).toBe(true); // (the flight master's gryphon)
       expect(t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|lumbermill|windmill)_/.test(p.kind)).length, `${k} ${seed}`).toBeGreaterThanOrEqual(4);
       expect(t.pieces.some(p => p.kind === 't_gate')).toBe(true);
       const s = newGame(1, zoneSeed(seed, k)); s.enemies = []; s.camps.forEach(c => { c.status = 'cleared'; c.timer = 1e9; });
@@ -719,10 +723,10 @@ describe('a run', () => {
     let s = newGame(7, seed); s.enemies = []; s.camps = [];
     s = run(s, 16).s;
     expect(s.seen!.areas).toEqual([landingPlace(z)]);
-    // (A new character's finds give no XP: walking out of the city mustn't level you, Steve 2026-12-17.)
+    // (A new character's finds give just 1 XP: walking out of the city mustn't level you, Steve 2026-12-17.)
     const fresh = structuredClone(s); fresh.player.pos = inPlace(withMark);
     const early = run(fresh, 16).events.find(e => e.type === 'discover');
-    expect(early && early.type === 'discover' && early.xp).toBe(0);
+    expect(early && early.type === 'discover' && early.xp).toBe(1);
     s.level = 10;
     const k = places.indexOf(withMark);
     s.player.pos = inPlace(withMark);
