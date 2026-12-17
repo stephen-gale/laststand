@@ -403,8 +403,8 @@ the band's bottom up to five above it.
   tavern's door (a short fade while it comes in). **No cooldown.** Moving, attacking, an ability, tapping an
   enemy stops it ("Interrupted"); each hit you take sets it back 1 s. It takes you off the horse and
   turns auto attack off. A cast bar shows over his head.
-- **The run goes on** until you quit (pause → Leave town; Change character only steps out); a summary shows the quests completed, time,
-  enemies defeated (and of each type), XP gained and the greens found.
+- **Play goes on** until you quit (pause → **Quit**, straight to the character select with no summary; Change character
+  only steps out).
 - **Falling** (2026-12-16, Steve: "run back to their corpse like in WoW") doesn't end it. You lie where you fell and
   everything that was after you gives up and walks home, healing (a boss too); "You died." and **Release Spirit**. You
   rise as a **ghost** at the zone's graveyard (by its flight master; in the city, the tavern's door), the world grey and
