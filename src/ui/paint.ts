@@ -91,14 +91,14 @@ const shingles: Draw = (g, S, r) => {
   specks(g, r, 1200, 70, 190, 0.2);
 };
 
-/** Leaves: clumps of overlapping leaves, each lit on its upper side and shaded below (the tile is 1.6 m). */
+/** Leaves: clumps of overlapping leaves, each lit on its upper side and shaded below (the tile is 2.4 m). */
 const leaves: Draw = (g, S, r) => {
   g.fillStyle = v(96); g.fillRect(0, 0, S, S);
   for (let k = 0; k < 90; k++) { const x = r() * S, y = r() * S, rad = 30 + r() * 40; wrap(g, () => { g.fillStyle = v(84 + r() * 30); g.globalAlpha = 0.5; ell(g, x, y, rad, rad * 0.8); g.globalAlpha = 1; }); }
-  for (let k = 0; k < 1500; k++) {
-    const x = r() * S, y = r() * S, len = 7 + r() * 9, a = r() * Math.PI * 2, base = 108 + r() * 50;
+  for (let k = 0; k < 800; k++) {
+    const x = r() * S, y = r() * S, len = 12 + r() * 14, a = r() * Math.PI * 2, base = 108 + r() * 50;
     wrap(g, () => {
-      g.fillStyle = v(base - 40); ell(g, x + 1.5, y + 2, len, len * 0.45, a);
+      g.fillStyle = v(base - 46); ell(g, x + 2.5, y + 3.5, len, len * 0.45, a);
       g.fillStyle = v(base); ell(g, x, y, len, len * 0.45, a);
       g.fillStyle = v(base + 34); ell(g, x - Math.cos(a) * len * 0.2, y - 1.5, len * 0.5, len * 0.18, a);
     });
@@ -110,10 +110,10 @@ const rock: Draw = (g, S, r) => {
   for (let k = 0; k < 60; k++) { const x = r() * S, y = r() * S, rad = 20 + r() * 70; wrap(g, () => { g.fillStyle = v(100 + r() * 56); g.globalAlpha = 0.45; ell(g, x, y, rad, rad * (0.5 + r() * 0.5), r() * 3); g.globalAlpha = 1; }); }
   for (let k = 0; k < 40; k++) { // (facets: a lit plane with a shaded edge)
     const x = r() * S, y = r() * S, w = 30 + r() * 60, h = 20 + r() * 40, a = r() * 3;
-    wrap(g, () => { g.globalAlpha = 0.4; g.fillStyle = v(165); ell(g, x, y, w, h * 0.35, a); g.fillStyle = v(80); ell(g, x + 4, y + h * 0.3, w * 0.9, h * 0.15, a); g.globalAlpha = 1; });
+    wrap(g, () => { g.globalAlpha = 0.6; g.fillStyle = v(172); ell(g, x, y, w, h * 0.35, a); g.fillStyle = v(70); ell(g, x + 4, y + h * 0.3, w * 0.9, h * 0.15, a); g.globalAlpha = 1; });
   }
-  g.lineWidth = 2; g.strokeStyle = v(55);
-  for (let k = 0; k < 16; k++) { const x = r() * S, y = r() * S; wrap(g, () => crack(g, r, x, y, 5, 40)); }
+  g.lineWidth = 3; g.strokeStyle = v(50);
+  for (let k = 0; k < 22; k++) { const x = r() * S, y = r() * S; wrap(g, () => crack(g, r, x, y, 5, 40)); }
   specks(g, r, 3000, 70, 210, 0.3);
 };
 
@@ -166,11 +166,24 @@ function textures() {
   return tex;
 }
 
-/** The kinds that are built (stone laid in blocks, wood as planks, roofs shingled) rather than grown or weathered. */
+/** What a kind of scenery is made of, which picks its patterns: built (laid stone, planks, shingles, plaster), rock,
+ *  plant (bark and leaves, whatever the leaves' colour: Moonwood's are violet), plain (no pattern, only the shading:
+ *  crystals, ice and bones) or, for anything else, worked out from each colour. Landmarks are built unless they're
+ *  rocks, trees, pools or bones. */
 /** Gear (weapons and shields) moves with its bearer, so it keeps its own look: patterns laid by world position would swim. */
 export const isGear = (kind: string) => /^(aw_|fw_|qw_|sk_|kb_)/.test(kind);
 
-export const isBuilt = (kind: string, file: string) => /^(t_|lm_|wall|ruin|pillar|column|fence|tent|hw_(fence|gate|grave)|sw_hut|pk_(hut|dock|house))/.test(kind) || /^(t_|lm_)/.test(file);
+export type Role = 'built' | 'rock' | 'plant' | 'plain' | 'auto';
+export function paintRole(kind: string, file: string): Role {
+  const k = `${kind} ${file}`;
+  if (/^t_/.test(kind)) return /oak|tree/.test(kind) ? 'plant' : 'built'; // (the town's own: its archery range isn't an arch of rock)
+  if (/logging|lumber|gate|^wall/.test(k)) return 'built';
+  if (/crystal|shards|ice_spire|bone|skull|skeleton|ribcage|_glow|egg/.test(k)) return 'plain';
+  if (/tree|pine|oak|palm|bush|(^|_)fern|_dead|grass|reed|bamboo|birch|willow|cactus|flower|vine|mush|shroom|seaweed|mangrove|stump|log|clover|plant|petal|wispy|orchard|tuft|acacia|wheat|cabbage|pumpkin|hay|bramble|web/.test(k)) return /shrine/.test(k) ? 'built' : 'plant';
+  if (/rock|cliff|mountain|hill|boulder|basalt|obsidian|crag|pebble|cave|arch|stone_circle|wraith_stones|ash_pillar|fire_plume|steam_vent|springs|frozen_lake|_pit|oasis|watering_hole|crater|sandstone|dune|^rb_(copper|gold|iron|silver|stone)/.test(k)) return /hive_arch|moonarch/.test(k) ? 'built' : 'rock';
+  if (/^(t_|lm_|wall|ruin|pillar|column|fence|tent|barrier|banner|flag|crate|barrel|chest|sack|lumber|weaponrack|torch|floor_tile|rubble|hw_(fence|gate|grave|crypt|coffin|marker|post|lantern)|mk_|rb_(logs|planks|pallet)|pk_(house|dock|ship|barrel|chest|bucket|cannon))/.test(kind)) return 'built';
+  return 'auto';
+}
 
 /** How high up its model each vertex is (0 at its foot, 1 at its top), for the shading darker towards the foot. */
 export function paintHeights(list: { geometry: THREE.BufferGeometry; matrix: THREE.Matrix4 }[]) {
@@ -186,7 +199,7 @@ export function paintHeights(list: { geometry: THREE.BufferGeometry; matrix: THR
 }
 
 /** Lay the painted detail into a scenery material (its shader must have `vSeeWorld`, the world position: world.ts). */
-export function paintDetail(mat: THREE.Material, built: boolean) {
+export function paintDetail(mat: THREE.Material, role: Role) {
   const [a, b] = textures();
   const before = mat.onBeforeCompile.bind(mat);
   mat.onBeforeCompile = (sh, r) => {
@@ -195,7 +208,7 @@ export function paintDetail(mat: THREE.Material, built: boolean) {
       .replace('#include <common>', '#include <common>\nattribute float paintY;\nvarying float vPaintY;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPaintY = paintY;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform sampler2D tPaintA, tPaintB;\nvarying float vPaintY;${built ? '\n#define PAINT_BUILT 1' : ''}`)
+      .replace('#include <common>', `#include <common>\nuniform sampler2D tPaintA, tPaintB;\nvarying float vPaintY;\n#define PAINT_${role.toUpperCase()} 1`)
       .replace('#include <color_fragment>', `#include <color_fragment>
   {
     vec3 pw = vSeeWorld, wn = normalize(cross(dFdx(pw), dFdy(pw)));
@@ -217,9 +230,16 @@ export function paintDetail(mat: THREE.Material, built: boolean) {
     else if (stone && ay < 0.8) { d = texture2D(tPaintA, sp / vec2(2.1, 2.0)).r; amt = 0.85; }
     else if (stone) { d = texture2D(tPaintA, tp / 2.1).r; amt = 0.6; }
     else if (lum > 0.5 && sat < 0.35) { d = texture2D(tPaintB, uv / 2.0).b; amt = 0.7; }
-    else if (leaf) { d = texture2D(tPaintA, uv / 1.6).a; amt = 0.8; }
-#else
-    if (leaf) { d = texture2D(tPaintA, (ay > 0.8 ? tp : sp) / 1.6 + pw.y * 0.13).a; amt = 1.0; }
+    else if (leaf) { d = texture2D(tPaintA, uv / 2.4).a; amt = 0.8; }
+#elif defined(PAINT_PLANT)
+    if (wood || lum < 0.12) { d = texture2D(tPaintB, sp / 1.0).a; amt = 0.85; }
+    else if (stone && !leaf) { d = texture2D(tPaintB, (ay > 0.8 ? tp : sp) / 3.0).r; amt = 0.8; }
+    else { d = texture2D(tPaintA, (ay > 0.8 ? tp : sp) / 2.4 + pw.y * 0.09).a; amt = 1.0; }
+#elif defined(PAINT_ROCK)
+    if (leaf && sat > 0.3) { d = texture2D(tPaintA, (ay > 0.8 ? tp : sp) / 2.4).a; amt = 0.8; } // (moss and grass on the rock)
+    else { d = texture2D(tPaintB, (ay > 0.8 ? tp : sp) / 3.0).r; amt = 0.85; }
+#elif defined(PAINT_AUTO)
+    if (leaf) { d = texture2D(tPaintA, (ay > 0.8 ? tp : sp) / 2.4 + pw.y * 0.09).a; amt = 1.0; }
     else if (wood) { d = texture2D(tPaintB, sp / 1.0).a; amt = 0.85; }
     else { d = texture2D(tPaintB, (ay > 0.8 ? tp : sp) / 3.0).r; amt = stone ? 0.8 : 0.5; }
 #endif

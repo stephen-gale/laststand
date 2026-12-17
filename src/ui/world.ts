@@ -1,5 +1,5 @@
 import { baked } from './bake';
-import { isBuilt, isGear, paintDetail, paintHeights } from './paint';
+import { isGear, paintDetail, paintRole, paintHeights } from './paint';
 // The world on screen: a painted ground (grass, with the path and clearings worn to dirt) and scenery streamed in
 // 16 m chunks around the warrior. Each chunk draws its trees, rocks and ruins as instanced meshes (one draw per kind
 // of model), built when you come near and thrown away once you're well past.
@@ -189,10 +189,10 @@ function parts(kind: string, g: GLTF) {
     // Models shipped without normals (the simplified nature trees) are drawn flat-shaded: faceted, as made.
     if (!m.geometry.attributes.normal) { material = material.clone(); (material as THREE.MeshStandardMaterial).flatShading = true; }
     // (Painted detail over the flat colours: paint.ts. Its own material per kind, as built and grown things differ.)
-    const built = isBuilt(kind, al?.file ?? kind), painted = !isGear(kind);
-    if (painted) { material = material.clone(); paintDetail(material, built); }
+    const role = paintRole(kind, al?.file ?? kind), painted = !isGear(kind);
+    if (painted) { material = material.clone(); paintDetail(material, role); }
     seeThrough(material);
-    if (painted) material.customProgramCacheKey = () => built ? 'see-paint-built' : 'see-paint';
+    if (painted) material.customProgramCacheKey = () => `see-paint-${role}`;
     const matrix = m.matrixWorld.clone();
     if (al?.squash) matrix.premultiply(new THREE.Matrix4().makeScale(...al.squash));
     list.push({ geometry: m.geometry, material, matrix });
