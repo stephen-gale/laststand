@@ -2,9 +2,7 @@
 // hold (campTypes in src/engine/world.ts), at their in-game sizes and in their idle clips, on a quiet backdrop in the
 // zone's colours, each named. Opened as showcase.html?zone=<kind> on the dev server; scripts/showcase.py screenshots
 // one per zone. Not part of the game's build.
-import '@fontsource/cinzel/latin-600.css';
-import '@fontsource/cinzel/latin-700.css';
-import '@fontsource/alegreya-sans/latin-500.css';
+import '@fontsource/marcellus/latin-400.css';
 import '@fontsource/alegreya-sans/latin-700.css';
 import * as THREE from 'three';
 import { campTypes, type WildKind } from './engine/world';

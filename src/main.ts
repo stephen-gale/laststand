@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { heightAt } from './ui/terrain';
-// Fonts (bundled, so it works offline): Cinzel for titles, banners and buttons; Alegreya Sans for the rest.
-import '@fontsource/cinzel/latin-600.css';
-import '@fontsource/cinzel/latin-700.css';
-import '@fontsource/alegreya-sans/latin-500.css';
+// Fonts (bundled, so it works offline), as WoW's: Marcellus for all the text (for Friz Quadrata), Metamorphous for
+// quest titles and the logo (for Morpheus), Spectral's figures (style.css), Alegreya Sans for the numbers flying off hits.
+import '@fontsource/marcellus/latin-400.css';
+import '@fontsource/metamorphous/latin-400.css';
 import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
@@ -153,9 +153,14 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 
 declare global { interface Window { __game?: () => State; __set?: (fn: (s: State) => void) => void; __tp?: (x: number, z: number) => void; __zone?: () => unknown; __drop?: () => void; __doll?: (k: string) => void } }
 
+/** A loading screen, as WoW's: the art filling the screen, the logo over it, where you're going and a red bar along the
+ *  bottom (`bar`: its fill's attributes; by default it creeps along, how long the work takes not being known). */
+const loadingScreen = (where = '', bar = 'class="creep"') =>
+  `<div class="loading"><img class="art" src="${import.meta.env.BASE_URL}loading.webp" alt=""><h1>Questfall</h1><div class="where">${where ? `<b>${where}</b>` : ''}<div class="lbar"><i ${bar}></i></div></div></div>`;
+
 async function start() {
   overlay.classList.add('on');
-  overlay.innerHTML = `<img class="logo" src="${import.meta.env.BASE_URL}logo.webp" alt=""><h1>Questfall</h1><div class="bar"><i id="load"></i></div>`;
+  overlay.innerHTML = loadingScreen('', 'id="load"');
   // Progress saved to GitHub from another device: if it's newer than this one's, take it and start again with it.
   if (getToken()) {
     const remote = await Promise.race([pullBundle().catch(() => null), new Promise<null>(r => setTimeout(() => r(null), 5000))]);
@@ -618,7 +623,7 @@ async function start() {
     if (starting) return;
     starting = true; unlockAudio();
     // (Then the town's laid out and its scenery and folk load; its name comes once you're there.)
-    show(`<h1 id="loadname">Writing your adventure</h1><div class="bar"><i class="busy"></i></div>`);
+    show(loadingScreen());
     requestAnimationFrame(() => setTimeout(() => {
       seed = (Math.floor(Math.random() * 1e9) % 1000000) + 1;
       zone(zoneSeed(townSeedOf(), 'town')); // (lays the town out)
@@ -707,7 +712,7 @@ async function start() {
     if (!r) { startRun(); return; }
     if (starting) return;
     starting = true; unlockAudio(); atHome(false);
-    show(`<h1 id="loadname">Entering the world</h1><div class="bar"><i class="busy"></i></div>`);
+    show(loadingScreen(esc(r.where ?? '')));
     requestAnimationFrame(() => setTimeout(() => {
       zone(r.state.worldSeed); // (lays the zone out)
       resumeRun(r); last = performance.now(); starting = false;
@@ -1006,7 +1011,7 @@ async function start() {
       ${who('Sound', ['Kenney: Impact Sounds, RPG Audio', 'MedicineStorm: Medieval Weapon Sounds', 'StarNinjas, Almitory, EZduzziteh, qubodup, TinyWorlds, IgnasD, HaelDB, untamedpixels (OpenGameArt, CC0)'])}
       ${who('Music', ['Ragnar Random: Orchestral and World Music Pack', 'RandomMind: Medieval: Harvest Season, The Bard\'s Tale, The Old Tower Inn, King\'s Feast', 'Mageonduty: Pretty Maiden', 'Tsorthan Grove: The Deeper Caverns', 'Tozan: Ooskla Swamplands', 'Jonathan So: Fields of Ice (OpenGameArt, CC0)'])}
       ${who('Icons', [`game-icons.net by ${ICON_AUTHORS.map(a => a[0].toUpperCase() + a.slice(1)).join(', ')} (CC BY 3.0)`])}
-      ${who('Fonts', ['Cinzel by Natanael Gama, Alegreya Sans by Huerta Tipográfica (SIL Open Font License)'])}
+      ${who('Fonts', ['Marcellus by Astigmatic, Metamorphous by Sorkin Type, Spectral by Production Type, Alegreya Sans by Huerta Tipográfica (SIL Open Font License)'])}
       <button id="back">Back</button>`, true);
     $('back').addEventListener('click', () => settingsScreen(from));
   };
@@ -1286,14 +1291,14 @@ async function start() {
             if (e.type === 'hearth' && !e.on) { castbar.classList.add('stopped'); castbar.querySelector('span')!.textContent = 'Interrupted'; setTimeout(() => { castbar.classList.remove('stopped'); castbar.querySelector('span')!.textContent = 'Hearthstone'; }, 900); }
             if (e.type === 'flew') {
               profile.townSeed = state.townSeed; profile.recent = structuredClone(state.recent); saveProfile(profile); // (a new town kept from now on; the zone flown to remembered)
-              // Another zone: a fade while it's laid out and its scenery comes in round you.
-              const fade = $('fade'); fade.classList.add('on'); paused = true; prev = state;
+              // Another zone: its loading screen while it's laid out and its scenery comes in round you.
+              const fade = $('fade'); fade.innerHTML = loadingScreen(esc(placeNow())); fade.classList.add('on'); paused = true; prev = state;
               acc = 0; setTimeout(() => { view.reset(state); void Promise.all([view.prepare(state), new Promise(r => setTimeout(r, 400))]).then(() => { fade.classList.remove('on'); paused = false; last = performance.now(); setTimeout(keepRun, 0); }); }, 250);
               break;
             }
             if (e.type === 'hearthed') {
-              // Home: a moment's fade while the town comes in round you.
-              const fade = $('fade'); fade.classList.add('on'); paused = true;
+              // Home: its loading screen a moment while the town comes in round you.
+              const fade = $('fade'); fade.innerHTML = loadingScreen(esc(placeNow())); fade.classList.add('on'); paused = true;
               void Promise.all([view.prepare(state), new Promise(r => setTimeout(r, 350))]).then(() => { fade.classList.remove('on'); paused = false; last = performance.now(); setTimeout(keepRun, 0); });
             }
             if (e.type === 'cave') {

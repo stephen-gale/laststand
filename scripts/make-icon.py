@@ -38,4 +38,6 @@ rounded(512).save('public/icons/icon-512.png')
 full(512, 0.8).save('public/icons/maskable-512.png')  # (inside the safe circle)
 full(180, 1.0).save('public/icons/apple-touch-icon.png')
 rounded(360).save('public/logo.webp', quality=88)
-print('icons and logo written')
+# The loading screen's art (as WoW's), the same scene, square and unframed.
+Image.open('art/icon-scene.png').convert('RGB').resize((768, 768), Image.LANCZOS).save('public/loading.webp', quality=80)
+print('icons, logo and loading art written')

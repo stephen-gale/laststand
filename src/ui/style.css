@@ -1,14 +1,25 @@
-/* The look: dark iron and stone, thin bronze edges, parchment text. Cinzel (carved capitals) for titles, banners and
-   buttons; Alegreya Sans for everything else. No candy colours, no pulsing. */
+/* The look, as WoW's: near-black panels in bevelled silver-grey frames, WoW's yellow (#ffd100) for names and titles,
+   white text with a black outline, red buttons with gold lettering, quests on parchment. One flared serif for all the
+   text (Marcellus, standing in for WoW's Friz Quadrata), set in mixed case and one weight; Metamorphous (for Morpheus)
+   on quest titles, the logo and the loading screen, Spectral for the figures; Alegreya Sans for the numbers that fly off hits. */
 :root {
-  --bg: #0c0b0e; --panel: linear-gradient(#211d1d, #141113); --panel-flat: #1a1618;
-  --bronze: #8a6c3e; --bronze-hi: #c9a062; --edge: #3a3236;
-  --text: #e8dcc0; --muted: #a49680; --dim: #6e6456; --gold: #e3c07a;
-  --title: 'Cinzel', 'Times New Roman', serif; --body: 'Alegreya Sans', system-ui, sans-serif;
+  --bg: #0b0a0d; --panel: linear-gradient(#1d1b20, #0e0d11); --panel-flat: #16151a;
+  --bronze: #6e675a; --bronze-hi: #b9b09c; --edge: #3c3a40;
+  --text: #f4f1ea; --muted: #b8b0a2; --dim: #7a746a; --gold: #ffd100;
+  --title: 'Questfall Figures', 'Marcellus', 'Times New Roman', serif; --body: var(--title);
+  --quest: 'Metamorphous', 'Marcellus', serif; --num: 'Alegreya Sans', system-ui, sans-serif;
+  /* WoW's text outline, and its frames: a dialog's bevelled silver edge, a portrait's gold ring. */
+  --outline: 0 0 1px #000, 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+  --frame: 0 0 0 1px #000, 0 0 0 2px #5a554c, 0 0 0 3px #cfc7b4, 0 0 0 4px #77705f, 0 0 0 5px #000;
+  --frame-gold: 0 0 0 1px #000, 0 0 0 2px #6a4e12, 0 0 0 3px #f0cf6a, 0 0 0 4px #9a7420, 0 0 0 5px #000;
+  /* WoW's red button. */
+  --btn: linear-gradient(#b01c10, #7c0e07 48%, #520804 52%, #3e0603);
 }
+/* Marcellus's figures are old-style (a 1 like an I, a 0 like an O): Spectral's clear ones stand in for them. */
+@font-face { font-family: 'Questfall Figures'; src: url('@fontsource/spectral/files/spectral-latin-500-normal.woff2') format('woff2'); unicode-range: U+0030-0039; font-display: swap; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; color: var(--text);
-  font: 500 15px/1.25 var(--body);
+  font: 400 15px/1.25 var(--body); font-synthesis: none; /* (one weight, as WoW's: never a smeared fake bold) */
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 /* A vignette over the scene: darker edges, drawn by the browser (no post-processing, which was too slow on phones). */
@@ -21,8 +32,8 @@ button { font-family: var(--body); }
    "Complete" in green once done). Plain text on a soft dark shade, so it reads over anything without a box. */
 #quests { position: fixed; right: 6px; top: calc(env(safe-area-inset-top) + 120px); width: 150px; display: grid; gap: 4px; z-index: 2; }
 #quests .q { display: grid; gap: 1px; padding: 4px 8px 4px 16px; text-align: right; border: 0; border-radius: 4px; background: linear-gradient(90deg, transparent, #0009 30%); cursor: pointer; }
-#quests .q b { font: 600 12px var(--title); letter-spacing: .04em; color: #f2d48a; text-shadow: 0 1px 2px #000, 0 0 6px #000; }
-#quests .q span { font: 600 13px var(--body); color: var(--text); text-shadow: 0 1px 2px #000, 0 0 6px #000; }
+#quests .q b { font: 13px var(--title); color: var(--gold); text-shadow: var(--outline), 0 0 6px #000; }
+#quests .q span { font: 12px var(--body); color: #fff; text-shadow: var(--outline), 0 0 6px #000; }
 #quests .q.done span { color: #6cff5a; }
 /* A count ticking up: swells big and bright (turning to the new number at its biggest), then settles back. */
 #quests .q .n { display: inline-block; font-style: normal; transform-origin: 50% 60%; }
@@ -36,7 +47,7 @@ button { font-family: var(--body); }
 body.menu #quests { display: none; }
 /* The Hearthstone: a round button on the right, in reach of the thumb; glowing while it's cast. */
 #hearth { position: fixed; left: 14px; bottom: calc(env(safe-area-inset-bottom) + 22px); width: 54px; height: 54px; padding: 4px; border-radius: 50%; z-index: 3;
-  background: radial-gradient(circle at 50% 35%, #2a3a52, #0c1018 75%); border: 2px solid #b08a4a; box-shadow: 0 0 0 2px #0a0809, 0 4px 10px #000a; }
+  background: radial-gradient(circle at 50% 35%, #2a3a52, #0c1018 75%); border: 0; box-shadow: var(--frame-gold), 0 4px 10px #000a; }
 #hearth svg { width: 100%; height: 100%; display: block; }
 #hearth.casting { box-shadow: 0 0 0 2px #0a0809, 0 0 16px #5fb0ff, 0 0 30px #5fb0ff88; animation: hearthpulse 1s ease-in-out infinite alternate; }
 @keyframes hearthpulse { to { box-shadow: 0 0 0 2px #0a0809, 0 0 24px #9fd0ff, 0 0 40px #5fb0ffaa; } }
@@ -46,16 +57,16 @@ body.menu #quests { display: none; }
   pointer-events: none; z-index: 1; overflow: hidden; display: none; will-change: transform; }
 #castbar.on { display: block; }
 #castbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(#ffe27a, #d89a10); }
-#castbar span { position: absolute; inset: 0; display: grid; place-items: center; font: 700 11px var(--body); color: #fff; text-shadow: 0 1px 2px #000; letter-spacing: .04em; }
+#castbar span { position: absolute; inset: 0; display: grid; place-items: center; font: 700 11px var(--body); color: #fff; text-shadow: 0 1px 2px #000; }
 #castbar.stopped i { width: 100% !important; background: linear-gradient(#e0402a, #801808); }
 body.menu #castbar { display: none; }
 /* The target frame, top middle between the buttons and the mini map: a round portrait (its level on the frame) and its
    name over its health. A boss's (or his escort's) portrait has a gold, winged frame, as WoW's elites. */
 #target { margin-left: auto; width: 112px; display: flex; flex-direction: column-reverse; justify-content: flex-end; align-items: flex-end; gap: 6px; }
 #target[hidden] { display: none; }
-#target .pf { position: relative; flex: none; width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #3a3630, #0e0c0a 75%); box-shadow: 0 0 0 2px #000, 0 0 0 4px var(--bronze-hi); }
+#target .pf { position: relative; flex: none; width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #3a3630, #0e0c0a 75%); box-shadow: var(--frame-gold); }
 #target .pf canvas { width: 100%; height: 100%; border-radius: 50%; display: block; transform: scaleX(-1); } /* (facing him, mirrored) */
-#target .pf b { position: absolute; right: -6px; bottom: -6px; min-width: 26px; height: 26px; padding: 0 3px; border-radius: 13px; display: grid; place-items: center; font: 700 12px var(--title); background: radial-gradient(circle at 45% 35%, #2e2622, #0e0b0c); border: 1px solid var(--bronze-hi); box-shadow: 0 0 0 2px #000; }
+#target .pf b { position: absolute; right: -6px; bottom: -6px; min-width: 26px; height: 26px; padding: 0 3px; border-radius: 13px; display: grid; place-items: center; font: 12px var(--title); background: radial-gradient(circle at 45% 35%, #2e2622, #0e0b0c); border: 1px solid #d8b450; box-shadow: 0 0 0 2px #000; text-shadow: var(--outline); }
 #target.elite .pf { box-shadow: 0 0 0 2px #0a0809, 0 0 0 4px #e0b040, 0 0 10px #e0b04088; }
 #target.elite .pf::before, #target.elite .pf::after { content: ''; position: absolute; top: -7px; width: 16px; height: 26px; background: linear-gradient(#ffe08a, #a87410); clip-path: polygon(50% 0, 100% 30%, 70% 45%, 100% 70%, 50% 100%, 30% 60%, 0 40%); }
 #target.elite .pf::before { left: -9px; transform: scaleX(-1); } #target.elite .pf::after { right: -9px; }
@@ -64,11 +75,11 @@ body.menu #castbar { display: none; }
 #target.rare .pf::before, #target.rare .pf::after { background: linear-gradient(#ffffff, #8a96a8); }
 #target .info { width: 100%; display: grid; gap: 2px; text-align: right; }
 #target .info > span.long { font-size: 10px; letter-spacing: 0; }
-#target .bar { position: relative; height: 14px; border-radius: 2px; background: #0d0b0c; border: 1px solid var(--bronze); box-shadow: 0 0 0 1px #000; overflow: hidden; }
-#target .bar i { position: absolute; right: 0; top: 0; bottom: 0; background: linear-gradient(#4f9e3c, #23561a); transition: width .15s ease-out; } /* (drains toward the portrait, mirrored) */
-#target .bar span { position: absolute; inset: 0; display: grid; place-items: center; font: 700 10px var(--body); color: #fff; text-shadow: 0 1px 2px #000; }
+#target .bar { position: relative; height: 14px; border-radius: 2px; background: #000c; border: 1px solid #000; box-shadow: 0 0 0 1px #8a816c; overflow: hidden; }
+#target .bar i { position: absolute; right: 0; top: 0; bottom: 0; background: linear-gradient(#4ee83a, #12b80c 45%, #0a8a08); transition: width .15s ease-out; } /* (drains toward the portrait, mirrored) */
+#target .bar span { position: absolute; inset: 0; display: grid; place-items: center; font: 10px var(--body); color: #fff; text-shadow: var(--outline); }
 /* WoW's red error line near the top. */
-#err { position: fixed; left: 20px; right: 20px; top: 21%; text-align: center; font: 700 16px var(--body); color: #ff2a1a; text-shadow: 0 1px 2px #000, 0 0 6px #000; opacity: 0; pointer-events: none; z-index: 4; }
+#err { position: fixed; left: 20px; right: 20px; top: 21%; text-align: center; font: 16px var(--body); color: #ff2020; text-shadow: var(--outline); opacity: 0; pointer-events: none; z-index: 4; }
 #err.show { animation: errfade 1.6s ease-out forwards; }
 #fps { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 10px); font: 700 12px var(--body); color: #fff; background: #0008; padding: 2px 7px; border-radius: 9px; pointer-events: none; z-index: 4; }
 #fps[hidden] { display: none; }
@@ -112,12 +123,13 @@ body.menu #castbar { display: none; }
 #questcard .zone .zt { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; color: inherit; font: inherit; letter-spacing: normal; text-transform: none; white-space: normal; overflow: visible; max-width: none; }
 #questcard .zone.locked { opacity: .5; filter: grayscale(.85); } /* (not open yet: "Unlocks at level N" on the right, beside its name) */
 #questcard .zone.locked .unlock { flex: none; }
-#questcard .zone.need .zt > span { color: #ffd200; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
+#questcard .zone.need .zt > span { color: #ffd200; font-weight: 700; font-size: 11px; }
 #questcard .zone span { font-weight: 500; font-size: 12px; color: #c9b48a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 #questcard .divider { border: 0; border-top: 1px solid #6b5434; margin: 12px 0 6px; }
 #questcard .zone.newtown { justify-content: center; color: #c9b48a; }
 #questcard .card .row { display: flex; gap: 10px; justify-content: center; align-items: stretch; }
-#questcard .card .row .no { min-height: 44px; padding: 8px 16px; border-radius: 4px; background: #1b1612; border: 1px solid #6b5434; color: #f2ead8; font: 700 15px var(--body); }
+#questcard .card .row .no { min-height: 44px; padding: 8px 16px; border-radius: 5px; background: var(--btn); border: 1px solid #000; color: var(--gold); text-shadow: var(--outline); font: 16px var(--body);
+  box-shadow: inset 0 0 0 1px #d8a84a, inset 0 0 0 2px #3a0402, inset 0 2px 6px #ff806a55, 0 3px 8px #0008; }
 /* Health and rage above the warrior's head (the view moves it each frame to just over him). */
 /* The frames under him, as WoW's: his on the left (portrait, then name, health, rage and the swing timer), his
    target's mirrored on the right (name and health, then its portrait). The view places them under his feet. */
@@ -125,7 +137,7 @@ body.menu #castbar { display: none; }
 body.menu #frames { display: none; }
 #pframe { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: 112px; }
 #vitals { width: 100%; display: grid; gap: 2px; }
-#vitals .nm, #target .info > span { font: 700 11px var(--title); color: #f2d48a; letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px #000, 0 0 6px #000; }
+#vitals .nm, #target .info > span { font: 12px var(--title); color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: var(--outline), 0 0 6px #000; }
 #vitals .hp { height: 14px; }
 #vitals .hp span { font-size: 10px; }
 #vitals .rage { position: relative; height: 6px; }
@@ -140,57 +152,61 @@ body.menu #frames { display: none; }
    bottom edge. */
 #xpbar { position: fixed; left: 0; right: 0; bottom: 0; height: calc(env(safe-area-inset-bottom) + 13px); pointer-events: none; }
 /* (Held in from the edges and lifted off the bottom, clear of the phone's rounded corners, so the first bit of XP shows.) */
-#xpbar .xp { position: absolute; left: 28px; right: 28px; bottom: calc(env(safe-area-inset-bottom) + 5px); height: 8px; /* (thick enough to see filling) */ border-radius: 4px; background: #0d0b0cdd; border: 1px solid #000; overflow: hidden; }
+#xpbar .xp { position: absolute; left: 28px; right: 28px; bottom: calc(env(safe-area-inset-bottom) + 5px); height: 8px; /* (thick enough to see filling) */ border-radius: 2px; background: #000d; border: 1px solid #000; box-shadow: 0 0 0 1px #8a816c; overflow: hidden; }
+/* WoW's XP bar: purple, cut into twenty bubbles. */
+#xpbar .xp::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, transparent 0 calc(5% - 1px), #000c calc(5% - 1px) 5%); }
+#xpbar .xp i { background: linear-gradient(#c45ae8, #9418c0 50%, #5e0a82); }
 /* His portrait, bottom left above the XP bar: his head in a round bronze frame, the level badge on its lower left. */
 #face { position: relative; flex: none; width: 52px; height: 52px; padding: 0; border-radius: 50%; pointer-events: auto;
-  background: radial-gradient(circle at 50% 35%, #3a3028, #0e0b0c 75%); border: 2px solid var(--bronze-hi); box-shadow: 0 0 0 2px #000, 0 3px 8px #000c; }
+  background: radial-gradient(circle at 50% 35%, #3a3028, #0e0b0c 75%); border: 0; box-shadow: var(--frame-gold), 0 3px 8px #000c; }
 #face canvas { width: 100%; height: 100%; border-radius: 50%; display: block; }
 #face b { position: absolute; left: -6px; bottom: -6px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--title); color: var(--gold);
-  background: radial-gradient(circle at 45% 35%, #2e2622, #0e0b0c); border: 1px solid var(--bronze-hi); box-shadow: 0 0 0 2px #000; }
+  background: radial-gradient(circle at 45% 35%, #2e2622, #0e0b0c); border: 1px solid #d8b450; box-shadow: 0 0 0 2px #000; text-shadow: var(--outline); }
 #face:active { transform: scale(.96); }
 body.menu #face { display: none; }
-.hp { position: relative; height: 13px; border-radius: 2px; background: #0d0b0c; border: 1px solid var(--bronze); overflow: hidden; box-shadow: 0 0 0 1px #000; }
-.hp i { position: absolute; inset: 0; width: 100%; background: linear-gradient(#4f9e3c, #23561a); transition: width .15s; }
-.hp span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; font-weight: 700; text-shadow: 0 1px 2px #000; }
+.hp { position: relative; height: 13px; border-radius: 2px; background: #000c; border: 1px solid #000; overflow: hidden; box-shadow: 0 0 0 1px #8a816c; }
+.hp i { position: absolute; inset: 0; width: 100%; background: linear-gradient(#4ee83a, #12b80c 45%, #0a8a08); transition: width .15s; }
+.hp span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; color: #fff; text-shadow: var(--outline); }
 .hp.low i { animation: lowhp .8s infinite alternate; }
 @keyframes lowhp { to { filter: brightness(1.35); } }
 /* Rage: a red bar under the green health bar. */
-.rage { height: 6px; border-radius: 1px; background: #0d0b0c; border: 1px solid #4a2a22; overflow: hidden; }
-.rage i { display: block; height: 100%; width: 0; background: linear-gradient(#c8321e, #6a1008); transition: width .15s; }
-.rage.focus i { background: linear-gradient(#f0c040, #8a6010); } /* (the Archer's Focus: amber) */
-.rage.mana i { background: linear-gradient(#5aa8ff, #10388a); } /* (the Mage's Mana: blue, as WoW's) */
-.rage.energy i { background: linear-gradient(#fff66a, #d6c400); } /* (the Rogue's Energy: yellow, as WoW's) */
+.rage { height: 6px; border-radius: 1px; background: #000c; border: 1px solid #000; box-shadow: 0 0 0 1px #8a816c; overflow: hidden; }
+.rage i { display: block; height: 100%; width: 0; background: linear-gradient(#ff3a2a, #d40c06 50%, #8a0402); transition: width .15s; } /* (WoW's rage red) */
+.rage.focus i { background: linear-gradient(#ffb060, #ff8020 50%, #b04e08); } /* (the Hunter's Focus: WoW's orange) */
+.rage.mana i { background: linear-gradient(#5a7aff, #1030f0 50%, #0818a0); } /* (Mana: WoW's blue) */
+.rage.energy i { background: linear-gradient(#fffa80, #ffe800 50%, #c0a800); } /* (the Rogue's Energy: WoW's yellow) */
 .xp { height: 3px; border-radius: 1px; background: #0d0b0c; overflow: hidden; }
 .xp i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .3s; }
 /* Pause (and Stats on the home screen): a dark square with a bronze edge, top right. */
 /* Something new learned: a card in the middle; the game waits. */
 :is(#learned, #questcard) { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: #0008; }
 :is(#learned, #questcard)[hidden] { display: none; }
-:is(#learned, #questcard) .card { position: relative; width: 260px; padding: 22px 20px 18px; text-align: center; border-radius: 6px; background: linear-gradient(#24201c, #14110e);
-  box-shadow: 0 0 0 2px #0a0809, 0 0 0 4px #b08a4a, 0 0 0 5px #0a0809, 0 10px 30px #000d; animation: popin .3s ease-out; }
-:is(#learned, #questcard) .kind { margin: 0; font: 700 12px var(--title); letter-spacing: .2em; text-transform: uppercase; color: #c9a45e; }
+:is(#learned, #questcard) .card { position: relative; width: 260px; padding: 22px 20px 18px; text-align: center; border-radius: 6px; background: linear-gradient(#1c1a20f4, #0c0b0ef4);
+  box-shadow: var(--frame), 0 10px 30px #000d; animation: popin .3s ease-out; }
+:is(#learned, #questcard) .kind { margin: 0; font: 13px var(--title); color: var(--muted); }
 :is(#learned, #questcard) .ic { width: 84px; height: 84px; margin: 14px auto 8px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 50% 30%, #5a3a26, #1e140c 75%);
   box-shadow: 0 0 0 2px #0a0809, 0 0 0 4px #f2c46a, 0 0 24px #f2c46a88; }
 :is(#learned, #questcard) .ic svg { width: 84%; height: 84%; fill: #f6e6c0; }
-:is(#learned, #questcard) h2 { margin: 6px 0 4px; font: 700 24px var(--title); color: #f2d48a; letter-spacing: .06em; }
+:is(#learned, #questcard) h2 { margin: 6px 0 4px; font: 24px var(--title); color: var(--gold); text-shadow: var(--outline); }
 :is(#learned, #questcard) p { margin: 0 0 16px; color: var(--text); font-size: 15px; }
 :is(#learned, #questcard) p.next { margin: -8px 0 16px; font-size: 13px; color: #c9b48a; }
-:is(#learned, #questcard) .ok { width: 140px; height: 48px; font: 700 16px var(--title); letter-spacing: .14em; color: #f2d48a; border: 1px solid #b08a4a; border-radius: 4px; background: linear-gradient(#4a3418, #241708); }
+:is(#learned, #questcard) .ok { width: 140px; height: 48px; font: 17px var(--title); color: var(--gold); text-shadow: var(--outline); border: 1px solid #000; border-radius: 5px; background: var(--btn);
+  box-shadow: inset 0 0 0 1px #d8a84a, inset 0 0 0 2px #3a0402, inset 0 2px 6px #ff806a55, 0 3px 8px #0008; }
 :is(#learned, #questcard) .x { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; font-size: 26px; line-height: 1; color: #c9b48a; background: none; border: 0; }
 /* The mini map: top right, under the pause button; north up. */
 #minimap { position: fixed; top: calc(env(safe-area-inset-top) + 8px); right: 8px; width: 104px; height: 104px; border-radius: 50%; z-index: 3; cursor: pointer;
-  box-shadow: 0 0 0 2px #0a0809, 0 0 0 4px #b08a4a, 0 0 0 5px #0a0809, 0 4px 12px #000c; }
+  box-shadow: 0 0 0 2px #000, 0 0 0 4px #4e4838, 0 0 0 6px #b8ab88, 0 0 0 7px #5e5644, 0 0 0 8px #000, 0 4px 12px #000c; }
 body.menu #minimap { display: none; }
 #worldmap { position: fixed; inset: 0; z-index: 30; background: #0b0a08f2; padding: calc(env(safe-area-inset-top) + 56px) 12px 24px; }
 #worldmap[hidden] { display: none; }
 #worldmap canvas { width: 100%; height: 100%; display: block; }
 #worldmap .x { position: absolute; top: calc(env(safe-area-inset-top) + 6px); right: 8px; width: 44px; height: 44px; font-size: 30px; line-height: 1; color: #c9b48a; background: none; border: 0; }
 #pause, #statsbtn { position: fixed; top: calc(env(safe-area-inset-top) + 6px); right: 12px; width: 46px; height: 46px; border-radius: 4px;
-  border: 1px solid var(--bronze); background: var(--panel); box-shadow: 0 0 0 1px #000, 0 2px 8px #000c; padding: 0; }
+  border: 0; background: var(--panel); box-shadow: var(--frame), 0 2px 8px #000c; padding: 0; }
 #pause { display: flex; align-items: center; justify-content: center; gap: 6px; width: 44px; height: 44px; right: auto; left: 10px; } /* top left */
 /* Mute in a run: beside pause, hidden with it. */
 #gmute { position: fixed; top: calc(env(safe-area-inset-top) + 6px); left: 60px; width: 44px; height: 44px; border-radius: 4px;
-  border: 1px solid var(--bronze); background: var(--panel); box-shadow: 0 0 0 1px #000, 0 2px 8px #000c; padding: 0;
+  border: 0; background: var(--panel); box-shadow: var(--frame), 0 2px 8px #000c; padding: 0;
   display: flex; align-items: center; justify-content: center; color: var(--text); }
 #gmute svg { width: 24px; height: 24px; fill: currentColor; }
 #pause.hidden + #gmute, body.menu #gmute { display: none; }
@@ -229,17 +245,17 @@ body.menu #combat { display: none; }
 /* Overpower and Execute when they're ready: bigger than the cluster's buttons, a thick gold ring, glowing and swelling
    gently, so they can't be mistaken for the rest. */
 #procs .btn { position: relative; left: auto; bottom: auto; transform: none; width: 70px; height: 70px; } /* (in the row, not placed like the cluster's) */
-#procs .ab.pop { box-shadow: 0 0 0 2px #0a0809, 0 0 0 5px #ffd36a, 0 0 0 6px #0a0809, 0 0 22px #ffc84acc; animation: popin .3s ease-out, procglow .9s ease-in-out .3s infinite; }
+#procs .ab.pop { box-shadow: 0 0 0 1px #000, 0 0 0 4px #ffd36a, 0 0 0 5px #000, 0 0 22px #ffc84acc; animation: popin .3s ease-out, procglow .9s ease-in-out .3s infinite; }
 #procs .btn.down { transform: translateY(2px) scale(.96); }
-@keyframes procglow { 50% { transform: scale(1.08); box-shadow: 0 0 0 2px #0a0809, 0 0 0 5px #fff0b8, 0 0 0 6px #0a0809, 0 0 34px #ffd85aff; } }
+@keyframes procglow { 50% { transform: scale(1.08); box-shadow: 0 0 0 1px #000, 0 0 0 4px #fff0b8, 0 0 0 5px #000, 0 0 34px #ffd85aff; } }
 body.menu #procs { display: none; }
 #buttons { position: fixed; right: 6px; bottom: calc(env(safe-area-inset-bottom) + 14px); width: 300px; height: 280px; pointer-events: none; }
 /* Each button's left/bottom is its centre (src/ui/layout.ts). */
 #buttons .btn { position: absolute; transform: translate(-50%, 50%); }
 #buttons .btn.down { transform: translate(-50%, 50%) translateY(2px) scale(.96); }
-.btn { position: relative; border-radius: 50%; border: 0; color: #efe2c4; pointer-events: auto; padding: 0; flex: none;
+.btn { --r: 9px; position: relative; border-radius: var(--r); border: 0; color: #efe2c4; pointer-events: auto; padding: 0; flex: none;
   display: grid; place-items: center; align-content: center; gap: 1px; touch-action: none;
-  box-shadow: 0 0 0 2px #0a0809, 0 0 0 4px var(--bronze), 0 0 0 5px #0a0809, 0 5px 12px #000d, inset 0 2px 5px #ffffff1c, inset 0 -8px 14px #000a;
+  box-shadow: 0 0 0 1px #000, 0 0 0 3px #8a8270, 0 0 0 4px #000, 0 5px 12px #000d, inset 0 2px 5px #ffffff1c, inset 0 -8px 14px #000a;
   transition: filter .12s; }
 .btn svg { width: 84%; height: 84%; fill: currentColor; filter: drop-shadow(0 2px 1px #000b); position: relative; }
 .btn.down { filter: brightness(1.25); }
@@ -253,32 +269,32 @@ body.menu #procs { display: none; }
 #tcycle .tcycle.down { opacity: 1; filter: none; transform: scale(.9); }
 body.menu #tcycle { display: none; }
 /* Attack (auto attack): the big red one; a gold rim while auto attack is running. */
-.strike { width: 104px; height: 104px; background: radial-gradient(circle at 50% 30%, #8e2a1e, #3c0e0a 75%); }
-.strike.on { animation: throb 1.1s ease-in-out infinite; box-shadow: 0 0 0 2px #0a0809, 0 0 0 4px var(--gold), 0 0 0 5px #0a0809, 0 0 16px #e3c07a66, 0 5px 12px #000d, inset 0 2px 5px #ffffff1c, inset 0 -8px 14px #000a; }
+.strike { --r: 16px; width: 104px; height: 104px; background: radial-gradient(circle at 50% 30%, #8e2a1e, #3c0e0a 75%); }
+.strike.on { animation: throb 1.1s ease-in-out infinite; box-shadow: 0 0 0 1px #000, 0 0 0 3px var(--gold), 0 0 0 4px #000, 0 0 16px #e3c07a66, 0 5px 12px #000d, inset 0 2px 5px #ffffff1c, inset 0 -8px 14px #000a; }
 /* The abilities: 60 px discs. A dark sweep shows a cooldown (or the global cooldown); dim without the rage or with no
    enemy in range; each glows in its own colour as it's used; Overpower and Execute (popping up only while usable) are gold. */
 /* Heroic Strike in the big button's place (before Charge), and the buttons gliding to new places as abilities come. */
-#buttons .ab.big { width: 104px; height: 104px; }
+#buttons .ab.big { --r: 16px; width: 104px; height: 104px; }
 #buttons.anim .ab { transition: left .7s cubic-bezier(.3, .9, .3, 1), bottom .7s cubic-bezier(.3, .9, .3, 1), width .7s ease, height .7s ease; }
 .ab { width: 60px; height: 60px; background: radial-gradient(circle at 50% 30%, #6a3a26, #22100a 75%); overflow: hidden; }
 .ab.charge { background: radial-gradient(circle at 50% 30%, #8a6a32, #2e200c 75%); }
 .ab.clap { background: radial-gradient(circle at 50% 30%, #3e5670, #121c2a 75%); }
 .ab.pop { background: radial-gradient(circle at 50% 30%, #e0b24a, #5a3a08 75%); color: #fff6dc; animation: popin .18s ease-out;
-  box-shadow: 0 0 0 2px #0a0809, 0 0 0 4px var(--bronze-hi), 0 0 0 5px #0a0809, 0 0 20px #f0c86a99, inset 0 2px 5px #ffffff3a, inset 0 -8px 14px #0008; }
+  box-shadow: 0 0 0 1px #000, 0 0 0 3px #ffd36a, 0 0 0 4px #000, 0 0 20px #f0c86a99, inset 0 2px 5px #ffffff3a, inset 0 -8px 14px #0008; }
 /* An ability used: its button swells and brightens and throws out a ring in its colour. */
 .ab.pressed, .ab.pressed.nope { animation: qpulse .45s ease-out; z-index: 2; } /* (its own colour, --q, set per button) */
 @keyframes qpulse {
-  0% { transform: translate(-50%, 50%) scale(1); filter: brightness(1.15); box-shadow: 0 0 0 2px #0a0809, 0 0 0 4px var(--q), 0 0 0 5px #0a0809, 0 0 0 6px var(--q), 0 0 18px var(--q); }
+  0% { transform: translate(-50%, 50%) scale(1); filter: brightness(1.15); box-shadow: 0 0 0 1px #000, 0 0 0 3px var(--q), 0 0 0 4px #000, 0 0 0 6px var(--q), 0 0 18px var(--q); }
   35% { transform: translate(-50%, 50%) scale(1.14); filter: brightness(1.5); }
-  100% { transform: translate(-50%, 50%) scale(1); filter: brightness(1.15); box-shadow: 0 0 0 2px #0a0809, 0 0 0 4px var(--q), 0 0 0 5px #0a0809, 0 0 0 22px transparent, 0 0 18px var(--q); }
+  100% { transform: translate(-50%, 50%) scale(1); filter: brightness(1.15); box-shadow: 0 0 0 1px #000, 0 0 0 3px var(--q), 0 0 0 4px #000, 0 0 0 22px transparent, 0 0 18px var(--q); }
 }
 /* Auto attack on: the button throbs, a gold glow swelling and fading, as WoW's attack button flashes. */
-@keyframes throb { 50% { filter: brightness(1.25); box-shadow: 0 0 0 2px #0a0809, 0 0 0 4px #ffe09a, 0 0 0 5px #0a0809, 0 0 30px #f2c46acc, 0 5px 12px #000d, inset 0 2px 5px #ffffff2a, inset 0 0 22px #ffcf6a55; } }
+@keyframes throb { 50% { filter: brightness(1.25); box-shadow: 0 0 0 1px #000, 0 0 0 3px #ffe09a, 0 0 0 4px #000, 0 0 30px #f2c46acc, 0 5px 12px #000d, inset 0 2px 5px #ffffff2a, inset 0 0 22px #ffcf6a55; } }
 @keyframes popin { from { transform: scale(.4); opacity: 0; } }
-.ab .cd, .strike .cd { position: absolute; inset: 0; z-index: 1; border-radius: 50%; pointer-events: none; background: conic-gradient(#000b calc(var(--cd, 0) * 360deg), transparent 0); }
+.ab .cd, .strike .cd { position: absolute; inset: 0; z-index: 1; border-radius: var(--r); pointer-events: none; background: conic-gradient(#000b calc(var(--cd, 0) * 360deg), transparent 0); }
 .ab.cooling svg, .strike.cooling svg { opacity: .45; }
-/* The painted ability icons: the whole button face, round, under a dark rim. */
-.btn img.paint { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); border-radius: 50%; object-fit: cover; pointer-events: none; box-shadow: inset 0 0 0 1px #000; }
+/* The painted ability icons: the whole button face, under a dark rim. */
+.btn img.paint { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); border-radius: calc(var(--r) - 2px); object-fit: cover; pointer-events: none; box-shadow: inset 0 0 0 1px #000; }
 .ab.cooling img.paint, .strike.cooling img.paint { filter: brightness(.45) saturate(.5); }
 :is(#learned, #questcard) .ic img.paint { width: 100%; height: 100%; border-radius: 50%; }
 /* Not enough rage: much darker, plainly unusable. */
@@ -286,15 +302,15 @@ body.menu #tcycle { display: none; }
 .ab.poor svg, .strike.poor svg { opacity: .55; }
 .strike.charge { background: radial-gradient(circle at 50% 30%, #9a7434, #3a280c 75%); }
 .strike svg { width: 70%; height: 70%; } /* (Charge's chevrons are bold: less of the button than the old sword) */
-.ab.pressed { box-shadow: 0 0 0 2px #0a0809, 0 0 0 4px var(--q), 0 0 0 5px #0a0809, 0 0 18px var(--q), inset 0 2px 5px #ffffff2a, inset 0 -8px 14px #0008; }
+.ab.pressed { box-shadow: 0 0 0 1px #000, 0 0 0 3px var(--q), 0 0 0 4px #000, 0 0 18px var(--q), inset 0 2px 5px #ffffff2a, inset 0 -8px 14px #0008; }
 .ab.nope, .strike.nope { animation: nope .25s; }
 @keyframes nope { 25% { transform: translate(-50%, 50%) translateX(-4px); } 75% { transform: translate(-50%, 50%) translateX(4px); } }
 /* Attack as the movement wheel: the icon stays put; the button tilts towards your thumb and a glowing arc on its rim
    points the way you're going. */
 #buttons .strike.steer { transform: translate(-50%, 50%) perspective(260px) rotateX(calc(var(--ty, 0) * -16deg)) rotateY(calc(var(--tx, 0) * 16deg)); filter: none; }
-.strike .tilt { position: absolute; inset: -8px; border-radius: 50%; pointer-events: none; opacity: 0; transform: rotate(var(--wa, 0deg));
-  background: conic-gradient(from -40deg, var(--gold) 0deg, var(--gold) 80deg, transparent 80deg);
-  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); transition: opacity .1s; }
+.strike .tilt { position: absolute; inset: -8px; padding: 4px; border-radius: calc(var(--r) + 8px); pointer-events: none; opacity: 0;
+  background: conic-gradient(from calc(var(--wa, 0deg) - 40deg), var(--gold) 0deg, var(--gold) 80deg, transparent 80deg);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); transition: opacity .1s; }
 .strike.steer .tilt { opacity: calc(.35 + var(--wm, 0) * .65); }
 /* Held or steered with no enemy in its reach, it stays dim: it lights up only when it can be used (Steve). */
 #buttons .strike.poor.down, #buttons .strike.poor.steer { filter: brightness(.38) saturate(.4); }
@@ -310,10 +326,10 @@ body.menu #tcycle { display: none; }
 .pop.gold { font-size: 23px; color: var(--gold); }
 .pop.crit { font-size: 21px; color: #f08a4a; }
 .pop.hurt { color: #e8584a; font-size: 16px; }
-.pop.parry { font: 700 19px var(--title); color: #f6e2a8; letter-spacing: .1em; animation-duration: .9s; }
-.pop.miss { font: 600 14px var(--body, sans-serif); color: #d8d0c0; letter-spacing: .04em; }
+.pop.parry { font: 700 19px var(--title); color: #f6e2a8; animation-duration: .9s; }
+.pop.miss { font: 600 14px var(--body, sans-serif); color: #d8d0c0; }
 .pop.xpgain { color: var(--gold); font-size: 16px; font-weight: 800; animation: xphold 2.2s cubic-bezier(.2, .7, .3, 1) forwards; } /* a kill's XP, gold like the XP bar: held long enough to read */
-.pop.xpquest { font: 700 22px var(--title); color: var(--gold); letter-spacing: .04em; animation: xphold 2.8s cubic-bezier(.2, .7, .3, 1) forwards; } /* a quest's reward XP */
+.pop.xpquest { font: 700 22px var(--title); color: var(--gold); animation: xphold 2.8s cubic-bezier(.2, .7, .3, 1) forwards; } /* a quest's reward XP */
 .pop.loot { color: #4ae04a; font-size: 14px; animation-duration: 1.6s; }
 .pop.quest { color: #ffd100; font-size: 15px; font-weight: 700; animation-duration: 1.6s; } /* WoW's quest yellow */
 /* The XP pops: in, then held still and readable most of the way, rising slowly, before fading. */
@@ -330,15 +346,12 @@ body.menu #tcycle { display: none; }
 }
 
 /* The banner (zone, level, camp cleared…): carved capitals between two fine rules, easing in and out. */
-#banner { position: fixed; left: 28px; right: 28px; top: 17%; z-index: 2; /* (in the clear space under the quest bar, above his floating health and rage) */ text-align: center; font: 700 26px var(--title); letter-spacing: .14em; text-transform: uppercase;
-  color: var(--gold); text-shadow: 0 2px 4px #000, 0 0 24px #000; pointer-events: none; opacity: 0; padding: 10px 14px;
-  background: linear-gradient(90deg, transparent, #c9a06288 30%, #c9a06288 70%, transparent) top / 100% 1px no-repeat,
-    linear-gradient(90deg, transparent, #c9a06288 30%, #c9a06288 70%, transparent) bottom / 100% 1px no-repeat,
-    linear-gradient(90deg, transparent, #000a 25%, #000a 75%, transparent); }
+#banner { position: fixed; left: 16px; right: 16px; top: 17%; z-index: 2; /* (in the clear space under the quest bar, above his floating health and rage) */ text-align: center; font: 32px/1.1 var(--title);
+  color: var(--gold); text-shadow: var(--outline), 0 2px 3px #000, 0 0 18px #000a; pointer-events: none; opacity: 0; padding: 10px 6px; }
 #banner.show { animation: banner 1.8s cubic-bezier(.2, .7, .3, 1) forwards; }
-@keyframes banner { 0% { opacity: 0; transform: translateY(8px); letter-spacing: .3em; } 14% { opacity: 1; transform: none; letter-spacing: .14em; }
+@keyframes banner { 0% { opacity: 0; } 14% { opacity: 1; }
   78% { opacity: 1; } 100% { opacity: 0; transform: translateY(-4px); } }
-#fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .3s; }
+#fade { position: fixed; inset: 0; z-index: 25; background: #000; opacity: 0; pointer-events: none; transition: opacity .3s; } /* (over the HUD: a zone's loading screen) */
 #fade.on { opacity: 1; }
 body.hurt::after { content: ""; position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 90px #a0000080; animation: hurt .35s ease-out forwards; }
 @keyframes hurt { to { box-shadow: inset 0 0 90px #a0000000; } }
@@ -352,24 +365,25 @@ body.hurt::after { content: ""; position: fixed; inset: 0; pointer-events: none;
 #overlay.enter > :nth-child(4) { animation-delay: .09s; } #overlay.enter > :nth-child(5) { animation-delay: .12s; }
 #overlay.enter > :nth-child(6) { animation-delay: .15s; } #overlay.enter > :nth-child(n+7) { animation-delay: .18s; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
-#overlay h1 { margin: 0; font: 700 32px var(--title); color: var(--gold); letter-spacing: .1em; text-transform: uppercase; text-shadow: 0 2px 14px #000;
-  padding-bottom: 10px; background: linear-gradient(90deg, transparent, var(--bronze) 30%, var(--bronze) 70%, transparent) bottom / 70% 1px no-repeat; }
-#overlay h2 { margin: 6px 0 0; font: 700 15px var(--title); color: var(--gold); letter-spacing: .12em; text-transform: uppercase; }
+#overlay h1 { margin: 0; font: 30px var(--title); color: var(--gold); text-shadow: var(--outline), 0 2px 10px #000; padding-bottom: 6px; }
+#overlay h2 { margin: 6px 0 0; font: 17px var(--title); color: var(--gold); text-shadow: var(--outline); }
 #overlay h2 small { font: 500 13px var(--body); letter-spacing: 0; text-transform: none; }
 #overlay p { margin: 0; color: var(--muted); line-height: 1.5; }
 #overlay small { color: var(--muted); font-size: 13px; }
 #overlay small.gold { color: var(--gold); font-weight: 700; }
-/* Buttons: a dark plate with a bronze edge and carved gold capitals (the main one), or iron (the rest). */
-#overlay button { min-height: 50px; min-width: 200px; border-radius: 3px; font: 700 15px var(--title); letter-spacing: .1em; text-transform: uppercase;
-  color: #f2dca0; background: linear-gradient(#3e2e1c, #1e150c); border: 1px solid var(--bronze-hi);
-  box-shadow: 0 0 0 1px #000, inset 0 1px 0 #ffffff22, inset 0 -10px 18px #0006, 0 4px 10px #000a; transition: filter .12s, transform .08s; }
-#overlay button:active { transform: translateY(1px); filter: brightness(1.2); }
-#overlay button.alt { color: var(--text); background: linear-gradient(#26222a, #141216); border-color: #4e4450; }
+/* Buttons: WoW's red button, gold lettering in a thin gold-and-black edge, every one alike as WoW's menus. Cards that
+   are buttons (a character, a class, a race, a pet) are dark, in a grey frame. */
+#overlay button { min-height: 50px; min-width: 200px; border-radius: 5px; font: 17px var(--title);
+  color: var(--gold); background: var(--btn); border: 1px solid #000; text-shadow: var(--outline);
+  box-shadow: inset 0 0 0 1px #d8a84a, inset 0 0 0 2px #3a0402, inset 0 2px 6px #ff806a55, 0 3px 8px #000a; transition: filter .12s, transform .08s; }
+#overlay button:active { transform: translateY(1px); filter: brightness(1.25); }
+#overlay :is(button.classpick, button.racepick, button.petpick, button.selcard) { color: var(--text); background: var(--panel); border: 1px solid #000; text-shadow: none;
+  box-shadow: inset 0 0 0 1px #6a6458, 0 3px 8px #000a; }
 #overlay button:disabled { opacity: .35; }
-#overlay .bar { width: 200px; height: 6px; border-radius: 1px; background: #0d0b0c; border: 1px solid var(--edge); overflow: hidden; }
+#overlay .bar { width: 200px; height: 6px; border-radius: 1px; background: #000c; border: 1px solid #000; box-shadow: 0 0 0 1px #8a816c; overflow: hidden; }
 #overlay .bar i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .2s; }
 /* Home, Stats and the end-of-run screens: an opaque backdrop, not the game behind. */
-body.menu #overlay { background: radial-gradient(ellipse at 50% 28%, #241e22 0%, #120f12 55%, #08070a 100%); }
+body.menu #overlay { background: radial-gradient(ellipse at 50% 28%, #1e1c22 0%, #100f12 55%, #070709 100%); }
 /* Screens that scroll from the top (Character, Talents). */
 #overlay.page { background: #0b0a0cf6; align-content: start; overflow-y: auto; touch-action: pan-y; padding-top: calc(env(safe-area-inset-top) + 20px); padding-bottom: 30px; }
 /* On the home screens the fight's HUD and buttons step aside. */
@@ -383,17 +397,17 @@ body.menu #hud, body.menu #buttons, body.menu #pause, body.menu #frames, body.me
 .row { display: flex; gap: 10px; justify-content: center; }
 #overlay .row.zoom { align-items: center; gap: 14px; }
 #overlay .row.zoom button { min-width: 0; width: 56px; height: 48px; padding: 0; font-size: 24px; }
-#overlay .row.zoom span { min-width: 110px; font: 700 15px var(--title); letter-spacing: .08em; color: var(--text); }
-#overlay button.half { min-width: 0; width: 148px; position: relative; font-size: 13px; letter-spacing: .08em; white-space: nowrap; }
+#overlay .row.zoom span { min-width: 110px; font: 700 15px var(--title); color: var(--text); }
+#overlay button.half { min-width: 0; width: 148px; position: relative; font-size: 13px; white-space: nowrap; }
 .badge { position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; border-radius: 11px; background: var(--dot); color: #fff;
   font: 800 12px var(--body); font-style: normal; letter-spacing: 0; display: grid; place-items: center; border: 1px solid #000; }
 /* Home: the character's level, then the run level with arrows either side (locked until you've earned the next). */
 #overlay .char { display: grid; gap: 6px; justify-items: center; color: var(--muted); font-size: 16px; }
 #overlay .lvlbar { width: 200px; height: 5px; justify-self: center; }
-#overlay .lvlbar i { background: var(--gold); }
+#overlay .lvlbar i { background: linear-gradient(#c45ae8, #9418c0 50%, #5e0a82); } /* (XP: WoW's purple) */
 .runlevel { display: flex; align-items: center; gap: 10px; }
 .runlevel div { display: grid; gap: 1px; min-width: 160px; justify-items: center; text-align: center; }
-.runlevel b { font: 700 17px var(--title); color: var(--gold); letter-spacing: .06em; }
+.runlevel b { font: 700 17px var(--title); color: var(--gold); }
 #overlay .runlevel .arrow { min-width: 46px; width: 46px; min-height: 46px; font: 400 26px var(--body); padding: 0 0 3px; }
 
 /* Items: green names, as in early WoW. */
@@ -421,7 +435,7 @@ body.menu #hud, body.menu #buttons, body.menu #pause, body.menu #frames, body.me
 .wstyle small { font-size: 11px; color: var(--muted, #9a8f80); white-space: nowrap; }
 .wstyle > div { display: flex; gap: 6px; }
 #overlay .wstyle button.slot { width: 52px; height: 52px; }
-#overlay .wstyle button.equip { min-width: 72px; height: 30px; padding: 0 8px; font: 700 12px var(--title); letter-spacing: .08em; color: #f2d48a; border: 1px solid #b08a4a; border-radius: 4px; background: linear-gradient(#4a3418, #241708); }
+#overlay .wstyle button.equip { min-width: 72px; height: 30px; padding: 0 8px; font: 700 12px var(--title); color: var(--gold); text-shadow: var(--outline); border: 1px solid #000; border-radius: 4px; background: var(--btn); box-shadow: inset 0 0 0 1px #d8a84a; }
 #overlay .wstyle button.equip:disabled { opacity: .4; }
 #overlay .wstyle button.equip.using { opacity: 1; color: var(--gold); background: none; border-color: transparent; }
 .wstyle.on { border-color: var(--gold); box-shadow: 0 0 10px #e3c07a33; }
@@ -463,7 +477,7 @@ body.menu #hud, body.menu #buttons, body.menu #pause, body.menu #frames, body.me
   border: 1px solid var(--edge); border-radius: 2px; padding: 1px 4px; color: var(--text); }
 #overlay button.tal.max i { color: var(--gold); border-color: var(--gold); }
 .talinfo { display: grid; gap: 3px; width: min(330px, 92vw); min-height: 66px; }
-.talinfo b { font: 700 16px var(--title); color: var(--gold); letter-spacing: .05em; }
+.talinfo b { font: 700 16px var(--title); color: var(--gold); }
 .talinfo span { color: var(--text); }
 /* Talent icons: a glyph on a deep, muted gradient with a thin dark frame. */
 .picon { display: grid; place-items: center; border-radius: 3px; border: 1px solid #000; box-shadow: inset 0 0 0 1px #ffffff22, inset 0 -8px 12px #0008; filter: saturate(.75); }
@@ -472,18 +486,15 @@ body.menu #hud, body.menu #buttons, body.menu #pause, body.menu #frames, body.me
 /* Home: the title and level, a big Start run with crossed swords, the run level only when there's a choice, and
    Character and Talents set apart below. */
 .home { display: grid; gap: 8px; justify-items: center; margin-bottom: 26px; }
-/* The app icon's art, on home and the first loading card, so the game and its icon feel one. */
-.logo { width: 124px; height: 124px; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .6)); margin-bottom: 4px; }
-#overlay button.start { min-width: 270px; min-height: 68px; display: flex; align-items: center; justify-content: center; gap: 12px;
-  font-size: 21px; letter-spacing: .14em; color: #fbe8b4; background: linear-gradient(#5a3e1e, #2a1a0a); border-color: #e0b874;
-  box-shadow: 0 0 0 1px #000, 0 0 0 4px #1a120a, 0 0 0 5px #8a6c3e, inset 0 1px 0 #ffffff30, inset 0 -14px 22px #0007, 0 8px 22px #000c; }
-.start .swords { width: 36px; height: 36px; fill: #fbe8b4; filter: drop-shadow(0 2px 1px #000a); }
+#overlay button.start { min-width: 250px; min-height: 60px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 23px; border-radius: 7px;
+  box-shadow: inset 0 0 0 1px #f0c860, inset 0 0 0 2px #3a0402, inset 0 3px 10px #ff806a66, 0 0 0 1px #000, 0 0 0 3px #8a7a50, 0 0 0 4px #000, 0 8px 22px #000c; }
+.start .swords { width: 32px; height: 32px; fill: var(--gold); filter: drop-shadow(0 2px 1px #000a); }
 .homerow { margin-top: 30px; }
 
 /* The level-up: the banner bigger and brighter with a line under it, and a golden flash washing over the screen. */
-#banner.levelup { font-size: 34px; top: 15%; color: #ffe39a; text-shadow: 0 0 18px #ffb84088, 0 2px 4px #000, 0 0 30px #000; }
+#banner.levelup { font-size: 34px; top: 15%; color: var(--gold); text-shadow: var(--outline), 0 0 18px #ffb84088, 0 2px 4px #000; }
 #banner.levelup.show { animation: dingBanner 2.6s cubic-bezier(.2, .7, .3, 1) forwards; }
-#banner small { display: block; margin-top: 6px; font: 700 13px var(--body); letter-spacing: .12em; color: var(--text); text-transform: uppercase; }
+#banner small { display: block; margin-top: 6px; font: 16px var(--body); color: #fff; }
 @keyframes dingBanner { 0% { opacity: 0; transform: scale(1.6); filter: brightness(3); } 10% { opacity: 1; transform: scale(1); filter: brightness(1.6); }
   25% { filter: brightness(1); } 82% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
 body.ding::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 1;
@@ -493,7 +504,7 @@ body.ding::before { content: ''; position: fixed; inset: 0; pointer-events: none
 /* Mute / unmute: a speaker button in the top-left corner of the home screen and the pause menu (Stats or Pause sit
    top right). */
 #overlay button.corner { position: fixed; top: calc(env(safe-area-inset-top) + 6px); left: 12px; min-width: 0; min-height: 0; width: 46px; height: 46px;
-  padding: 0; display: grid; place-items: center; border-radius: 4px; color: var(--text); background: var(--panel); border: 1px solid var(--bronze); }
+  padding: 0; display: grid; place-items: center; border-radius: 4px; color: var(--text); background: var(--panel); border: 0; box-shadow: var(--frame); }
 #overlay button.corner svg { width: 26px; height: 26px; fill: currentColor; }
 #overlay.enter > button.corner { animation: none; }
 /* Picking a talent: only its description changes, sliding in quickly. */
@@ -507,7 +518,7 @@ body.ding::before { content: ''; position: fixed; inset: 0; pointer-events: none
 .derived b { color: var(--text); }
 .attrs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: min(340px, 92vw); }
 .attrs div { display: grid; justify-items: center; gap: 1px; padding: 8px 4px; background: var(--panel); border: 1px solid var(--edge); border-radius: 3px; box-shadow: 0 0 0 1px #000; }
-.attrs small { font: 700 10px var(--title); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.attrs small { font: 700 10px var(--title); color: var(--muted); }
 .attrs b { font-size: 20px; color: var(--text); }
 .attrs i { font-style: normal; font-size: 13px; font-weight: 700; color: #3ee03a; min-height: 16px; }
 .runlevel small.low { color: #d8584a; font-weight: 700; } /* outlevelled: reduced XP */
@@ -530,7 +541,7 @@ body.ding::before { content: ''; position: fixed; inset: 0; pointer-events: none
 #overlay button .gi { width: 22px; height: 22px; vertical-align: -4px; margin-right: 8px; }
 #overlay button.corner .gi { margin: 0; width: 26px; height: 26px; }
 #statsbtn .gi { width: 26px; height: 26px; }
-.start .gi.swords { width: 34px; height: 34px; margin: 0; fill: #fbe8b4; filter: drop-shadow(0 2px 1px #000a); }
+.start .gi.swords { width: 30px; height: 30px; margin: 0; fill: var(--gold); filter: drop-shadow(0 1px 1px #000); }
 /* Credits */
 .credit { display: grid; gap: 4px; width: min(340px, 92vw); }
 .credit p { font-size: 14px; color: var(--text); }
@@ -559,7 +570,7 @@ body.ding::before { content: ''; position: fixed; inset: 0; pointer-events: none
 .tip .hand { display: flex; flex-direction: column; gap: 6px; padding: 8px 6px 0; border: 1px solid #ffffff14; border-radius: 4px; background: #ffffff06; min-width: 0; }
 .tip .hand .hint { font-size: 12px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tip .hand .diff { flex-direction: column; gap: 2px; align-items: center; justify-content: flex-start; flex: 1; }
-#overlay .tip .hand button { width: 100%; min-width: 0; margin: 0; padding: 0 4px; font-size: 13px; letter-spacing: .06em; white-space: nowrap; }
+#overlay .tip .hand button { width: 100%; min-width: 0; margin: 0; padding: 0 4px; font-size: 13px; white-space: nowrap; }
 .itemcard .nouse { color: #e04a3a; font-weight: 700; }
 .grid .cell i.no { background: #2a1214; color: #e04a3a; border-color: #e04a3a; }
 .grid .cell:has(i.no) .iicon { opacity: .45; }
@@ -581,9 +592,6 @@ body.menu #guide { display: none; }
 .con.grey { color: #9d9d9d; } .con.green { color: #40c040; } .con.white { color: #f2ead8; } .con.red { color: #ff3a2a; } .con.skull { color: #ff3a2a; }
 /* The GitHub token box (Settings → GitHub save). */
 #overlay input { width: 240px; min-height: 48px; padding: 0 12px; border-radius: 3px; border: 1px solid #4e4450; background: #141216; color: var(--text); font: 500 16px var(--body, sans-serif); }
-/* The loading card's bar while a new map is laid out: a band of gold sweeping across. */
-#overlay .bar i.busy { width: 40%; animation: busy 0.9s ease-in-out infinite alternate; }
-@keyframes busy { from { transform: translateX(-10%); } to { transform: translateX(160%); } }
 /* Characters: a row each (level, average item level, time played), the one in play edged in gold; a bin on each while
    deleting, and the confirmation over it all. */
 #overlay .chars { display: flex; flex-direction: column; gap: 8px; width: 300px; }
@@ -596,28 +604,28 @@ body.menu #guide { display: none; }
 #overlay .charrow .bin svg { width: 30px; height: 30px; fill: #ff6a5a; }
 #overlay .confirm { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: #000c; }
 #overlay .confirm > div { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px 24px; background: #17141a; border: 1px solid var(--bronze-hi); border-radius: 4px; }
-#overlay .confirm h2 { margin: 0 0 6px; font: 700 20px var(--title); color: var(--gold); letter-spacing: .08em; }
-#overlay button.danger { color: #fff0ea; background: linear-gradient(#a8261a, #5c0e08); border-color: #ff7a5a; }
+#overlay .confirm h2 { margin: 0 0 6px; font: 700 20px var(--title); color: var(--gold); }
+#overlay button.danger { color: #fff; background: linear-gradient(#e02a18, #a00c04 48%, #6a0602 52%, #4a0402); }
 
 /* New character: the classes two to a row (an odd one out the same size, on the left). */
 .classes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(340px, 92vw); }
 #overlay button.classpick { min-width: 0; min-height: 160px; display: grid; justify-items: center; align-content: center; gap: 6px; padding: 14px 8px; text-transform: none; letter-spacing: 0; }
 #overlay button.classpick .gi { width: 56px; height: 56px; margin: 0; fill: var(--gold); }
-.classpick b { font: 700 18px var(--title); letter-spacing: .1em; text-transform: uppercase; color: var(--text); }
+.classpick b { font: 700 18px var(--title); color: var(--text); }
 .classpick small { font: 600 13px var(--body); color: var(--muted); }
 /* Then a race: the Alliance down the left, the Horde down the right, each race with its side's emblem over its name;
    those the class can't be dimmed. */
 .races { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(352px, 94vw); }
 .races .side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .races.one { grid-template-columns: 1fr 1fr; }
-.races h2 { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; font: 700 14px var(--title); letter-spacing: .12em; text-transform: uppercase; }
+.races h2 { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; font: 700 14px var(--title); }
 .races h2 .gi { width: 20px; height: 20px; }
 .races .alliance h2 { color: #8db4ff; } .races .alliance h2 svg { fill: #8db4ff; }
 .races .horde h2 { color: #ff8a70; } .races .horde h2 svg { fill: #ff8a70; }
 #overlay button.racepick { min-width: 0; min-height: 112px; display: grid; justify-items: center; align-content: center; gap: 3px; padding: 8px 6px; text-transform: none; letter-spacing: 0; }
 #overlay button.racepick .gi { width: 32px; height: 32px; margin: 0; }
 #overlay button.racepick.alliance .gi { fill: #6f9cf0; } #overlay button.racepick.horde .gi { fill: #e0604a; }
-.racepick b { font: 700 15px var(--title); letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
+.racepick b { font: 700 15px var(--title); color: var(--text); }
 .racepick small { font: 600 11.5px/1.25 var(--body); color: var(--muted); }
 #overlay button.racepick.no { opacity: .38; filter: grayscale(.7); }
 .charrow .clsicon { width: 22px; height: 22px; fill: var(--gold); }
@@ -625,7 +633,7 @@ body.menu #guide { display: none; }
 /* The Archer's move icons: a glyph on a painted ground. */
 .paint.glyph { position: relative; display: grid; place-items: center; width: 100%; height: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 30%, var(--a), var(--b)); }
 /* (on a button: filling its circle, as the Knight's painted icons do) */
-.btn .paint.glyph { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); pointer-events: none; box-shadow: inset 0 0 0 1px #000; }
+.btn .paint.glyph { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); border-radius: calc(var(--r) - 2px); pointer-events: none; box-shadow: inset 0 0 0 1px #000; }
 .ab.cooling .paint.glyph, .strike.cooling .paint.glyph { filter: brightness(.45) saturate(.5); }
 .paint.glyph svg { width: 62%; height: 62%; fill: #fff6e0; filter: drop-shadow(0 2px 2px #0008); }
 /* A badge: the move's effect, small in the lower right (the main glyph nudged up and left to make room). */
@@ -644,7 +652,7 @@ body.menu #guide { display: none; }
 #overlay .build { margin-top: 10px; font-size: 12px; color: var(--muted, #9a8f7a); text-align: center; }
 
 /* Names: on the home screen, the Character screen and the Change character rows; typed in when a character's made. */
-.cname { font: 700 22px var(--title); color: var(--gold); letter-spacing: .06em; text-transform: none; }
+.cname { font: 700 22px var(--title); color: var(--gold); text-transform: none; }
 .figure b.cname { font-size: 20px; }
 .figure .setprog { font-family: var(--body); font-size: 13px; color: var(--muted); }
 .figure .setprog b { color: var(--gold); }
@@ -676,11 +684,11 @@ body.menu #guide { display: none; }
 /* Achievements (Character → Achievements): time played, then each category folded, its count earned on the right; a
    row per achievement, gold when earned (with the date), and a progress bar under one not yet earned when tapped. */
 #overlay .played { display: grid; gap: 2px; }
-#overlay .played b { font: 700 26px var(--title); color: var(--text); letter-spacing: .06em; }
+#overlay .played b { font: 700 26px var(--title); color: var(--text); }
 #overlay .achall { font-size: 14px; }
 .achcat { width: min(353px, 100%); text-align: left; border: 1px solid #4e4450; border-radius: 3px; background: linear-gradient(#1d1a1f, #121014); }
 .achcat > summary { list-style: none; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; cursor: pointer;
-  font: 700 15px var(--title); letter-spacing: .1em; text-transform: uppercase; color: var(--text); }
+  font: 700 15px var(--title); color: var(--text); }
 .achcat > summary::-webkit-details-marker { display: none; }
 .achcat > summary .gi { width: 24px; height: 24px; fill: var(--gold); flex: none; }
 .achcat > summary b { flex: 1; font-weight: 700; }
@@ -692,7 +700,7 @@ body.menu #guide { display: none; }
 #overlay button.ach { min-width: 0; min-height: 48px; width: 100%; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px; padding: 7px 10px;
   text-align: left; text-transform: none; letter-spacing: 0; background: #0f0d10; border: 1px solid #2e2830; box-shadow: none; }
 #overlay button.ach span { display: grid; gap: 1px; }
-#overlay button.ach b { font: 700 14px var(--title); letter-spacing: .04em; color: var(--muted); }
+#overlay button.ach b { font: 700 14px var(--title); color: var(--muted); }
 #overlay button.ach small { font: 500 12px var(--body); color: var(--dim); }
 #overlay button.ach > i { font: 600 12px var(--body); font-style: normal; color: var(--dim); }
 #overlay button.ach.got { border-color: #c9a06266; background: linear-gradient(#2a2316, #17130d); }
@@ -741,14 +749,14 @@ button.ach.open .achbar { display: flex; }
 .charsel::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#000a, #0000 22%, #0000 52%, #000a 68%, #000d 80%); }
 .selstage { position: relative; flex: 1; width: 100%; min-height: 0; }
 .selstage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-#overlay .seltitle { position: absolute; top: 8px; left: 0; right: 0; margin: 0; font-size: 22px; letter-spacing: .18em; pointer-events: none;
-  color: #e9cf8e; text-shadow: 0 2px 6px #000; opacity: .9; }
+#overlay .seltitle { position: absolute; top: 4px; left: 0; right: 0; margin: 0; font: 30px var(--quest); pointer-events: none;
+  color: var(--gold); text-shadow: var(--outline), 0 2px 8px #000; }
 .selwho { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 0 4px; display: grid; justify-items: center; gap: 2px; pointer-events: none;
   background: radial-gradient(ellipse 62% 70% at 50% 62%, #000c, #0008 55%, transparent 80%); }
 .selname { display: flex; align-items: center; gap: 6px; pointer-events: auto; }
-.selwho .cname { font: 700 26px var(--title); letter-spacing: .04em; text-shadow: 0 2px 4px #000, 0 0 12px #000; }
+.selwho .cname { font: 700 26px var(--title); text-shadow: 0 2px 4px #000, 0 0 12px #000; }
 .selwho span { color: var(--text); font-size: 15px; text-shadow: 0 1px 3px #000; }
-#overlay .selwho small { color: #d8c79a; font-size: 13px; letter-spacing: .04em; text-shadow: 0 1px 3px #000; }
+#overlay .selwho small { color: #d8c79a; font-size: 13px; text-shadow: 0 1px 3px #000; }
 .selwho .edit { width: 44px; height: 44px; margin-right: -50px; display: grid; place-items: center; border-radius: 50%; color: var(--gold); cursor: pointer; }
 .selwho .edit svg { width: 22px; height: 22px; fill: currentColor; opacity: .8; }
 .selroster { display: flex; gap: 8px; width: 100%; padding: 4px 16px; overflow-x: auto; scroll-snap-type: x proximity; touch-action: pan-x; scrollbar-width: none; justify-content: safe center; }
@@ -767,10 +775,11 @@ button.ach.open .achbar { display: flex; }
 /* Fallen, as WoW: the box near the top (Release Spirit; Resurrect by your corpse). A ghost sees the world grey and
    cold; no fighting buttons, no Hearthstone, no target. */
 #deathbox { position: fixed; left: 50%; top: 24%; transform: translateX(-50%); width: min(300px, 82vw); padding: 14px 16px 16px; z-index: 6; text-align: center;
-  background: linear-gradient(#1b1512f2, #0c0a09f2); border: 1px solid var(--bronze-hi); border-radius: 6px; box-shadow: 0 0 0 2px #000, 0 6px 24px #000c; animation: popin .25s ease-out; }
+  background: linear-gradient(#1c1a20f4, #0c0b0ef4); border: 0; border-radius: 6px; box-shadow: var(--frame), 0 6px 24px #000c; animation: popin .25s ease-out; }
 #deathbox[hidden] { display: none; }
-#deathbox p { margin: 0 0 12px; font: 700 17px var(--title); color: #f2d48a; letter-spacing: .05em; text-shadow: 0 1px 2px #000; }
-#deathbox button { min-width: 190px; height: 50px; font: 700 16px var(--title); letter-spacing: .1em; color: #f2d48a; border: 1px solid #b08a4a; border-radius: 4px; background: linear-gradient(#7a1c12, #3a0a06); box-shadow: 0 0 0 1px #000; }
+#deathbox p { margin: 0 0 12px; font: 17px var(--title); color: var(--gold); text-shadow: var(--outline); }
+#deathbox button { min-width: 190px; height: 50px; font: 17px var(--title); color: var(--gold); text-shadow: var(--outline); border: 1px solid #000; border-radius: 5px; background: var(--btn);
+  box-shadow: inset 0 0 0 1px #d8a84a, inset 0 0 0 2px #3a0402, inset 0 2px 6px #ff806a55, 0 3px 8px #0008; }
 #deathbox button:active { transform: translateY(1px); filter: brightness(1.2); }
 body.ghost #game { filter: grayscale(.92) brightness(1.06) contrast(.9); }
 body.ghost #vignette { background: radial-gradient(ellipse 80% 70% at 50% 45%, transparent 45%, #1a2e4a99 100%); }
@@ -780,7 +789,7 @@ body.menu #deathbox { display: none; }
 /* A held button's tooltip, as WoW's: dark, a thin bronze edge, the icon and gold name, cost and range on one row,
    cast and cooldown on the next, then what it does. Above the button held, clear of the thumb; touches pass through. */
 #tip { position: fixed; z-index: 40; width: min(280px, calc(100vw - 16px)); padding: 10px 12px 8px; border-radius: 5px; pointer-events: none;
-  background: linear-gradient(#15192ef2, #0b0d1af2); box-shadow: 0 0 0 1px #000, 0 0 0 2px #8a7a5a, 0 8px 24px #000c; color: #fff; font: 500 14px/1.3 var(--body); animation: tipin .12s ease-out; }
+  background: linear-gradient(#10132af2, #070811f2); box-shadow: 0 0 0 1px #000, 0 0 0 2px #b4b4b4, 0 8px 24px #000c; color: #fff; font: 14px/1.3 var(--body); animation: tipin .12s ease-out; }
 #tip[hidden] { display: none; }
 @keyframes tipin { from { opacity: 0; transform: translateY(6px) scale(.97); } }
 #tip .head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
@@ -788,7 +797,7 @@ body.menu #deathbox { display: none; }
 #tip .ic img.paint, #tip .ic .paint.glyph { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
 #tip .ic.hs { background: #1a1f2a; display: grid; place-items: center; }
 #tip .ic.hs svg { width: 86%; height: 86%; }
-#tip h3 { margin: 0; font: 700 17px var(--title); color: #f2d48a; letter-spacing: .03em; }
+#tip h3 { margin: 0; font: 17px var(--title); color: #fff; }
 #tip small { color: #9a9a9a; font-size: 12px; }
 #tip .row { display: flex; justify-content: space-between; gap: 12px; color: #fff; }
 #tip p { margin: 6px 0 0; }
@@ -802,3 +811,43 @@ body.menu #deathbox { display: none; }
   background: radial-gradient(ellipse at 50% 70%, #f2d48a1f, transparent 65%); }
 #learned .card.talents p { font-size: 14px; line-height: 1.35; }
 #learned .card.talents p b { color: #f2d48a; }
+
+/* The quest giver's and flight master's cards on parchment, as WoW's quest frame: dark brown ink, the quest's name in
+   Metamorphous, the rewards in their slots. */
+#questcard .card { color: #2e1c0a; background: radial-gradient(ellipse at 50% 40%, #f4e6c2 0%, #e6d0a0 60%, #cdb07a 100%);
+  box-shadow: inset 0 0 26px #8a5e2a66, var(--frame), 0 10px 30px #000d; }
+#questcard .card .kind { color: #6a4a24; }
+#questcard .card h2 { font: 25px/1.15 var(--quest); color: #2a1404; text-shadow: none; }
+#questcard .card p, #questcard .prog, #questcard .reward b, #questcard .rwinfo .itemcard b:not([class]) { color: #2e1c0a; }
+#questcard .prog.done { color: #1c7a10; }
+#questcard :is(.where, .reward, .rwlabel, .rwinfo .hint, .zone span) { color: #5a3e1c; }
+#questcard .card .x { color: #5a3e1c; }
+#questcard .rw { background: #1a1612; border-color: #5a4426; }
+#questcard .divider { border-top-color: #8a6a3a; }
+/* (the flight master's zones: rows of ink on the page, the one your quests need picked out in gold) */
+#questcard .zone { background: #fff4d630; border: 1px solid #9a7a4a; color: #2e1c0a; }
+#questcard .zone.need { border: 2px solid #b8860b; background: linear-gradient(#fff1b8, #ecd48a); box-shadow: 0 0 8px #b8860b66; }
+#questcard .zone.need .zt > span { color: #8a5a00; }
+#questcard .zone .zi { border-color: #5a4426; }
+#questcard .zone .zi.city .gi { fill: #2050a0; }
+#questcard .rwinfo .itemcard { background: linear-gradient(#0e0f22f4, #06070ff4); }
+
+/* WoW's tooltip: deep navy, a thin silver edge, white text (item tooltips and a held button's). */
+.tip, .itemcard { background: linear-gradient(#10132af2, #070811f2); border: 1px solid #b4b4b4; border-radius: 5px; box-shadow: 0 0 0 1px #000, 0 8px 24px #000c; }
+.itemcard.green { border-color: #b4b4b4; } .itemcard.blue, .itemcard.epic, .itemcard.poor { border-color: #b4b4b4; }
+.itemcard span { color: #fff; }
+
+/* Loading, as WoW's: a picture filling the screen, the logo over it, a red bar filling in a gold frame along the
+   bottom. Opaque, over everything. */
+.loading { position: fixed; inset: 0; z-index: 2; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: calc(env(safe-area-inset-top) + 34px) 0 calc(env(safe-area-inset-bottom) + 44px); background: #000; }
+.loading .art { position: absolute; left: 0; top: 50%; width: 100%; aspect-ratio: 1; transform: translateY(-50%); object-fit: cover;
+  mask: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
+:is(#overlay, #fade) .loading h1 { position: relative; margin: 0; font: 44px var(--quest); color: var(--gold); padding: 0; text-shadow: var(--outline), 0 3px 12px #000, 0 0 30px #000; }
+.loading .where { position: relative; display: grid; gap: 12px; justify-items: center; width: 100%; }
+.loading .where b { font: 20px var(--title); color: var(--gold); text-shadow: var(--outline), 0 2px 8px #000; }
+.loading .lbar { position: relative; width: 84%; height: 16px; border-radius: 3px; background: #000; box-shadow: var(--frame-gold), 0 4px 14px #000; overflow: hidden; }
+.loading .lbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(#ff5a3a, #d8180a 45%, #8a0602); }
+/* (how long the work takes isn't known: the bar runs most of the way at once and creeps on, as WoW's does) */
+.loading .lbar i.creep { animation: creep 6s cubic-bezier(.1, .7, .3, 1) forwards; }
+@keyframes creep { 0% { width: 4%; } 30% { width: 62%; } 100% { width: 94%; } }

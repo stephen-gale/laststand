@@ -50,10 +50,17 @@ grass), Medieval Hexagon (camps, the edge), Dungeon Remastered (the ruins).
 Polished, not a mobile ad. The scene is a forest at midday (Steve missed the colour of dusk's predecessor): bright sky
 light, a high warm sun with short shadows, a pale green haze, filmic tone mapping and a light CSS vignette. No post-processing (bloom, colour
 grade): it made the frame rate really bad on Steve's phone, so it was taken out. The UI
-is dark iron and stone with thin bronze edges and parchment text: no candy colours, no pulsing. Ability buttons are
-dark enamel discs in bronze-rimmed iron rings. Fonts (bundled): **Cinzel** for titles, banners and buttons (carved
-capitals), **Alegreya Sans** for everything else; damage numbers are smaller and crisper. Screens ease in (their
-parts rise one after another), banners ease in between two fine rules, and enemy health bars are thin. The home and
+looks like WoW's, not Diablo's (Steve, 2026-12-17): near-black panels in bevelled silver-grey frames, WoW's yellow
+(#ffd100) for names and titles, white text with a black outline, red buttons with gold lettering (every menu button
+alike, as WoW's game menu), quest givers and the flight master on parchment, item and ability tooltips in WoW's navy with a
+silver edge, bars in WoW's flat colours (green health, red rage, blue mana, yellow energy, orange focus) and the XP bar
+purple in twenty bubbles. Ability buttons are WoW's square slots in a grey metal frame (positions still the bottom-right
+cluster); portraits, the Hearthstone and the mini map in gold rings. Fonts (bundled), all mixed case and one weight:
+**Marcellus** (for WoW's Friz Quadrata) for all the text, with **Spectral**'s figures (Marcellus's 1 reads as an I);
+**Metamorphous** (for Morpheus) on quest titles, the logo and the loading screen; **Alegreya Sans** for the numbers off
+hits. Loading screens are WoW's: the icon's scene filling the screen, the logo over it, where you're going and a red
+bar in a gold frame along the bottom (at the start, Enter world, flights and the Hearthstone). Screens ease in (their
+parts rise one after another), zone banners are big yellow outlined text, and enemy health bars are thin. The home and
 end-of-run screens have an opaque backdrop. Characters are less chunky than the packs: smaller heads, slimmer bodies. All in `src/ui/style.css` and the renderer setup in `src/ui/view.ts`.
 
 ## Feel
@@ -563,3 +570,4 @@ Charge and Overpower are WoW's ability names; rename them if this follows the he
 | 2026-12-16 | **Stylized Nature MegaKit trees rolled back** (Steve: "really clashes with the other art style") | Its trees, rocks and plants (`sz_*`, shipped earlier the same day) taken out again: the zones' scenery is back to the Ultimate Nature and KayKit pieces. The pack stays on the `models` branch, unused. |
 | 2026-12-17 | **The city and the home screens calmer** (Steve: "I don't like all the sound effects as I'm walking through the city. I also don't like the ambience on the character selection for humans. Maybe everything calmer and more subtle") | `CALM` in `src/ui/audio.ts`: in the city and on the home screens the ambience plays at 45% with its highs rolled off (2.2 kHz), the braziers' crackle kept faint; the city's footsteps half as loud and muffled, hooves too; the abbey bells a soft, distant toll every 2½-4½ minutes instead of every 1-2. Elsewhere the ambience loses only its harshest highs (above 8 kHz). |
 | 2026-12-17 | **Painted texture detail over the scenery** (Steve: "I would love to improve the textures overall"; blocky shapes fine; picked the stronger of two samples) | `src/ui/paint.ts`: grey hand-painted tiles (stone courses, planks, shingles, plaster, leaves, bark, rock, a broad mottle) multiplied over every scenery and building model's own colours in the shader, chosen by colour and slope, laid by world position; every model darker towards its foot. No new packs or models (Steve rolled back the Medieval Village, Stylized Nature and Modular Men looks as clashing). Gear and characters keep their own look. Strength in `PAINT`. Replaces the town walls' old masonry shader. |
+| 2026-12-17 | **The UI restyled like WoW, not Diablo** (Steve: "Update the fonts and overall visual styling to be more like wow and less like diablo"; and "Change writing your adventure loading screen to a simple spinner or progress bar, whatever feels more WoW") | Mixed-case Friz-like Marcellus instead of Cinzel's carved capitals, WoW's yellow and outlined white text, red buttons, silver-framed panels, parchment quest cards, navy tooltips, square action buttons, WoW's bar colours and purple XP bubbles; a WoW loading screen (art, logo, red progress bar) for every load. See Look. |

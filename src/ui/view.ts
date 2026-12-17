@@ -651,7 +651,7 @@ export class View {
       const path = new Path2D(GAME_ICONS.skull);
       g.lineWidth = 60; g.strokeStyle = '#000'; g.stroke(path); g.fillStyle = colour; g.fill(path);
     } else {
-      g.font = `700 ${level > 9 ? 40 : 46}px "Alegreya Sans", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = `${level > 9 ? 40 : 46}px "Questfall Figures", "Marcellus", serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.lineWidth = 8; g.strokeStyle = '#000'; g.lineJoin = 'round'; g.strokeText(String(level), 32, 34);
       g.fillStyle = colour; g.fillText(String(level), 32, 34);
     }
