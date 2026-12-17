@@ -1258,14 +1258,11 @@ async function start() {
     show(`<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button><h1>Paused</h1>
       <div class="runlevel"><div><b>${DIFFICULTY[state.difficulty].name}</b><small class="con ${con(questLevel(baseOf(state)), state.level)}">Mobs level ${baseOf(state)}–${baseOf(state) + MOB.band}</small></div></div><button id="resume">Resume</button>
       <button id="pstats" class="alt">Settings</button>
-      <button id="savequit" class="alt">Change character</button>
       <button id="quit" class="alt">Quit</button>`);
     $('mute').addEventListener('click', toggleMute);
     $('pstats').addEventListener('click', () => settingsScreen('pause'));
     $('resume').addEventListener('click', () => { overlay.classList.remove('on', 'page'); inRun = false; charFrom = 'home'; paused = false; last = performance.now(); });
     $('quit').addEventListener('click', () => { inRun = false; charFrom = 'home'; runOver(); });
-    // Change character: the run's kept as it is (not ended), and to the character select; Enter world carries it on.
-    $('savequit').addEventListener('click', () => { inRun = false; charFrom = 'home'; keepRun(); void pushNow(); live = false; atHome(true); title(); });
   }
   // Pause by itself when the app goes to the background.
   // Leaving the app: everything's saved here and sent to GitHub.
