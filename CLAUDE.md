@@ -12,6 +12,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
   60 Hz tick and returns the new state plus `GameEvent`s; the UI (`src/ui`, `src/main.ts`) turns events into
   animation, sound, haptics and screen effects. New mechanics = new event types plus how the UI shows them.
 - All randomness goes through the seeded generator in `src/engine/rng.ts`, kept in the state.
+- Textures: the models' flat colours get hand-painted detail in the shader (`src/ui/paint.ts`: scenery by what it's made of, figures and gear by their shape at rest; ground tiles in `src/ui/ground.ts`). Steve wants the flat KayKit look kept: no textured packs (Medieval Village, Stylized Nature, Modular Men were rolled back as clashing).
 - Every number that shapes the feel lives in `src/engine/tuning.ts`. Attack animations are scrubbed to the combat
   timings (`clipFrom` / `clipImpact` / `clipTo`), so changing a wind-up never desyncs the animation.
 - Feel first: hits need hit-stop, flash, sparks, sound, shake and a buzz; enemy attacks need a readable wind-up.

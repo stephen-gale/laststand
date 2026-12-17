@@ -283,13 +283,15 @@ export function figureHeights(scene: THREE.Object3D) {
 
 const painted = new WeakSet<THREE.Material>();
 /** A copy of a figure's material (a material's copy loses its shader changes) painted again. */
-export function keepPaint(mat: THREE.Material) { if (mat.userData.fig && !painted.has(mat)) paintFigure(mat); }
+export function keepPaint(mat: THREE.Material) { if (mat.userData.fig && !painted.has(mat)) paintFigure(mat, mat.userData.fig === 'gear'); }
 
 /** A figure's material painted: a fine grain and soft mottle that stay on the body as it moves (laid by where each
  *  point is in the model at rest), and darker, cooler towards the feet, lighter at the head and shoulders. */
-export function paintFigure(mat: THREE.Material) {
+export function paintFigure(mat: THREE.Material, gear = false) {
   const [, b] = textures();
-  mat.userData.fig = true; painted.add(mat);
+  mat.userData.fig = gear ? 'gear' : true; painted.add(mat);
+  // (Gear: a lighter grain, and only a little darker at the grip than at the tip.)
+  const grain = gear ? [0.22, 0.16] : [0.4, 0.3], foot = gear ? 'vec3(0.86, 0.87, 0.92)' : 'vec3(0.6, 0.62, 0.74)', top = gear ? '1.04' : '1.1';
   const before = mat.onBeforeCompile.bind(mat), key = mat.customProgramCacheKey.bind(mat);
   mat.onBeforeCompile = (sh, r) => {
     sh.uniforms.tPaintB = { value: b };
@@ -303,11 +305,11 @@ export function paintFigure(mat: THREE.Material) {
     vec3 an = abs(vFigN);
     vec2 fuv = an.x > an.y && an.x > an.z ? vFigP.zy : an.y > an.z ? vFigP.xz : vFigP.xy;
     float fm = texture2D(tPaintB, fuv * 2.2).g, fg = texture2D(tPaintB, fuv * 8.0).b;
-    diffuseColor.rgb *= 1.0 + (fm - 0.5) * 0.4 + (fg - 0.5) * 0.3;
-    diffuseColor.rgb *= mix(vec3(0.6, 0.62, 0.74), vec3(1.1), smoothstep(0.0, 0.9, vFigY));
+    diffuseColor.rgb *= 1.0 + (fm - 0.5) * ${grain[0]} + (fg - 0.5) * ${grain[1]};
+    diffuseColor.rgb *= mix(${foot}, vec3(${top}), smoothstep(0.0, 0.9, vFigY));
   }`);
     before(sh, r);
   };
-  mat.customProgramCacheKey = () => key() + '-fig';
+  mat.customProgramCacheKey = () => key() + (gear ? '-gear' : '-fig');
   mat.needsUpdate = true;
 }

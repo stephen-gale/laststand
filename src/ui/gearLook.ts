@@ -5,7 +5,7 @@
 // style he's fighting in (a model per class and weapon type, tinted to the class's metal). Empty armour slots show
 // him unarmoured: bare-headed, a brown cloth shirt (no cape), brown cloth trousers, bare hands and sandals; empty
 // hands show the knight's own sword and round shield.
-import { keepPaint } from './paint';
+import { figureHeights, keepPaint, paintFigure } from './paint';
 import * as THREE from 'three';
 import { ARMOUR_SLOTS, armourType, bracketOf, type GearSlot, type Item, type Style, type WeaponType } from '../engine/loot';
 import type { Figure } from './models';
@@ -191,6 +191,7 @@ function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | und
   const { key, scale, tint } = lookOf(it);
   void propGroup(key).then(g => {
     if (hand.userData[name] !== want) return; // (changed again while it loaded)
+    figureHeights(g); // (the painted grain: paint.ts)
     const holder = new THREE.Group(); holder.name = name;
     if (ref) { holder.position.copy(ref.position); holder.quaternion.copy(ref.quaternion); holder.scale.copy(ref.scale); }
     if (!key.startsWith('aw_')) g.applyMatrix4(fw);
@@ -199,7 +200,7 @@ function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | und
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
       m.castShadow = true;
-      m.material = (Array.isArray(m.material) ? m.material : [m.material]).map(x => { const c = (x as THREE.MeshStandardMaterial).clone(); c.color.multiply(new THREE.Color(tint)); return c; })[0];
+      m.material = (Array.isArray(m.material) ? m.material : [m.material]).map(x => { const c = (x as THREE.MeshStandardMaterial).clone(); c.color.multiply(new THREE.Color(tint)); paintFigure(c, true); return c; })[0];
     });
     holder.add(g);
     hand.add(holder);
