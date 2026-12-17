@@ -68,8 +68,10 @@ the band's bottom up to five above it.
   run is in, or their city); a strip of every character (tap to pick; the last card, **+ New**, makes one) and
   **Enter world**. Behind the dais, their race's homeland (`RACE_SCENE` in `src/ui/charStage.ts`: scenery, sky, light,
   snow, fireflies or motes, and the ambience of the matching zone). (Settings top right, the Character screen in the pause menu). Picking only shows them; Enter world as
-  another character swaps them in first (a reload, then straight in). Enter world carries on the run left with **Save and quit** (pause menu), just where you were; with none, a new run
-  from your town. Save and quit keeps the run (nothing ends) and goes home; a reload there stays home.
+  another character swaps them in first (a reload, then straight in). Enter world carries on the run left with **Change character** (pause menu), just where you were; with none, a new run
+  from your town. Change character keeps the run (nothing ends) and goes to the character select; a reload there stays
+  there (for that session). **Opening the game goes straight into the world** as the character last played (into their
+  run, or a new one from their town); only a first-time player starts on the character select.
 - You start in **your town**, by its flight master just inside the south gate, at full health, with your level, talents
   and gear; its name comes up. The town is kept from run to run; **New town**, under a divider at the foot of the
   flight master's list, asks "You will leave [the town] forever. Continue?" and, on Continue, lays out a new one and
@@ -382,7 +384,7 @@ the band's bottom up to five above it.
   tavern's door (a short fade while it comes in). **No cooldown.** Moving, attacking, an ability, tapping an
   enemy stops it ("Interrupted"); each hit you take sets it back 1 s. It takes you off the horse and
   turns auto attack off. A cast bar shows over his head.
-- **The run goes on** until you quit (pause → Leave town; Save and quit only steps out); a summary shows the quests completed, time,
+- **The run goes on** until you quit (pause → Leave town; Change character only steps out); a summary shows the quests completed, time,
   enemies defeated (and of each type), XP gained and the greens found.
 - **Falling** (2026-12-16, Steve: "run back to their corpse like in WoW") doesn't end it. You lie where you fell and
   everything that was after you gives up and walks home, healing (a boss too); "You died." and **Release Spirit**. You

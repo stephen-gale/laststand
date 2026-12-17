@@ -38,7 +38,7 @@ import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type S
 import { checkToken, getToken, setToken } from './ui/github';
 import { clearRun, loadRun, saveRun, whereOf, type RunSave } from './ui/runSave';
 import { CharStage, RACE_SCENE, type RaceScene } from './ui/charStage';
-import { characters, deleteCharacter, isStale, newCharacter, renameCharacter, selectCharacter } from './ui/roster';
+import { activeId, characters, deleteCharacter, isStale, newCharacter, renameCharacter, selectCharacter } from './ui/roster';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $<HTMLCanvasElement>('game');
@@ -595,7 +595,7 @@ async function start() {
     ended = false; live = true; runLost = r.runLost; runTime = r.runTime;
     state = r.state; seed = state.seed;
     state.talents = { ...profile.talents }; state.rageAbility = profile.rageAbility ?? state.rageAbility;
-    state.cls = profile.cls; state.player.shotT ??= 0; state.difficulty = profile.difficulty ?? state.difficulty; // (changed in Settings on the home screen, after Save and quit)
+    state.cls = profile.cls; state.player.shotT ??= 0; state.difficulty = profile.difficulty ?? state.difficulty; // (changed in Settings on the home screen, after Change character)
     state.kit = kitOf(profile.worn, profile.cls, profile.level); if (!stylesOf(state.kit, state.level).includes(state.style)) state.style = 'shield';
     state.gear = gearFxOf(state.kit, state.style); state.fx = addFx(talentFx(state.talents, profile.cls), state.gear);
     const max = mods(state).maxHp; state.player.maxHp = max; state.player.hp = Math.min(max, state.player.hp);
@@ -617,7 +617,7 @@ async function start() {
   let starting = false;
   const startRun = () => {
     if (starting) return;
-    starting = true; unlockAudio();
+    starting = true; unlockAudio(); atHome(false);
     // (Then the town's laid out and its scenery and folk load; its name comes once you're there.)
     show(`<h1 id="loadname">Writing your adventure</h1><div class="bar"><i class="busy"></i></div>`);
     requestAnimationFrame(() => setTimeout(() => {
@@ -656,6 +656,7 @@ async function start() {
   // last card makes a new one) and Enter world at the bottom. Mute top left, Settings top right; the cog by the name
   // renames or deletes.
   const title = (swap = false) => {
+    atHome(true); // (so a reload from here, a new character or a newer version, stays on this screen)
     if (updateReady) { location.reload(); return; } // (a newer version: loaded now, between runs)
     paused = true; questCard.hidden = true;
     pauseBtn.classList.add('hidden');
@@ -701,7 +702,7 @@ async function start() {
       saveStats(); selectCharacter(picked.id); session(ENTER_KEY, '1'); freezeStats(); location.reload();
     });
   };
-  /** Enter world: back into the run left with Save and quit, just where he was (as WoW's logging back in), or, with
+  /** Enter world: back into the run left with Change character, just where he was (as WoW's logging back in), or, with
    *  none, a new one from his town. */
   const enterWorld = () => {
     const r = loadRun();
@@ -714,8 +715,8 @@ async function start() {
       resumeRun(r); last = performance.now(); starting = false;
     }, 0));
   };
-  /** Left with Save and quit: kept for this session, so a reload (a new version, a character swapped back) comes back
-   *  to the home screen rather than straight into the world. */
+  /** On the character select (shown, or left for with Change character): kept for this session, so a reload (a new
+   *  version, a character made or swapped) comes back to it rather than straight into the world. */
   const atHome = (on: boolean) => { try { if (on) sessionStorage.setItem('questfall-home', '1'); else sessionStorage.removeItem('questfall-home'); } catch { /* storage unavailable */ } };
 
   // Character (home screen and pause menu): a paper doll with the six slots round the warrior, stats under it, then
@@ -1125,7 +1126,11 @@ async function start() {
   let home = false; try { home = sessionStorage.getItem('questfall-home') === '1'; } catch { /* storage unavailable */ }
   // (Enter world as another character: swapped in, the page reloaded, and in they go.)
   const enter = session(ENTER_KEY) === '1'; session(ENTER_KEY, null);
-  if (saved && !home) resumeRun(saved); else if (enter) enterWorld(); else title();
+  // Opening the game takes you straight into the world as the character last played (Steve 2026-12-17): back into
+  // their run, or a new one from their town. The character select only for a first-time player, or when this session
+  // went to it (Change character on the pause menu).
+  const played = activeId() !== null || profile.level > 1 || profile.xp > 0;
+  if (enter) enterWorld(); else if (home || !played) title(); else if (saved) resumeRun(saved); else enterWorld();
   // The HUD's portrait: redrawn when what he wears or his style changes; tapping it opens the Character screen.
   let faceKey = '';
   const face = new Face($('facecv') as HTMLCanvasElement);
@@ -1175,14 +1180,14 @@ async function start() {
     show(`<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button><button id="pstats" class="corner right" aria-label="Settings">${SETTINGS_ICON}</button><h1>Paused</h1>
       <div class="runlevel"><div><b>${DIFFICULTY[state.difficulty].name}</b><small class="con ${con(questLevel(baseOf(state)), state.level)}">Mobs level ${baseOf(state)}–${baseOf(state) + MOB.band}</small></div></div><button id="resume">Resume</button>
       <button id="charbtn" class="alt${hasNews(profile) ? ' dot' : ''}">Character</button>
-      <button id="savequit" class="alt">Save and quit</button>
+      <button id="savequit" class="alt">Change character</button>
       <button id="quit" class="alt">Leave town</button>`);
     $('mute').addEventListener('click', toggleMute);
     $('pstats').addEventListener('click', () => settingsScreen('pause'));
     $('charbtn').addEventListener('click', () => characterScreen('pause'));
     $('resume').addEventListener('click', () => { overlay.classList.remove('on', 'page'); inRun = false; charFrom = 'home'; paused = false; last = performance.now(); });
     $('quit').addEventListener('click', () => { inRun = false; charFrom = 'home'; runOver(); });
-    // Save and quit: the run's kept as it is (not ended), and home; Enter world carries it on.
+    // Change character: the run's kept as it is (not ended), and to the character select; Enter world carries it on.
     $('savequit').addEventListener('click', () => { inRun = false; charFrom = 'home'; keepRun(); void pushNow(); live = false; atHome(true); title(); });
   }
   // Pause by itself when the app goes to the background.
