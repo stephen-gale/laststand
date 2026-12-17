@@ -97,7 +97,7 @@ the band's bottom up to five above it.
   with three new quests, a banner "New bonus zone · [zone] · 1.5× quest XP · fly there for +N XP". A **breadcrumb** stands at the top of the quest log ("Report to the [zone] · Fly there · +N XP"): landing there
   pays **0.35 × a quest's XP** (`CHAIN.crumb`) and a banner.
   **Rewards to choose** (WoW's): every quest offers **3 items** (`CHAIN.rewards`), rolled when it's offered and shown on its
-  card from the start under "Possible rewards:", none picked (icons with the green ▲ or red ▼ against what's worn; tap one to see it, again to close it), of your own class, each a
+  card from the start under "Reward options:", none picked (icons with the green ▲ or red ▼ against what's worn; tap one to see it, again to close it), of your own class, each a
   different kind of piece where it can be (pieces you're missing likelier, as drops), the first a blue 10% of the time.
   Handing it in ("Choose your reward:", none picked), **tap the one you want** (Complete Quest waits till you do); it goes straight into your bag.
   Below level 6 a quest asks half as many, rounded up. A zone is picked from those with at least three quests it has

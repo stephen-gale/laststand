@@ -100,7 +100,7 @@ body.menu #castbar { display: none; }
 #questcard .reward { margin: 0 0 16px; font-size: 14px; color: #c9b48a; }
 #questcard .reward b { color: #f2ead8; }
 #questcard .where { margin: -4px 0 10px; font-size: 14px; color: #c9b48a; }
-/* A quest's rewards: a choice of items (WoW's) under "Possible rewards:" ("Choose your reward:" handing in), none
+/* A quest's rewards: a choice of items (WoW's) under "Reward options:" ("Choose your reward:" handing in), none
    picked; tap one to see it (handing in, to pick it). */
 #questcard .reward { margin-bottom: 8px; }
 #questcard .rewards { display: flex; gap: 10px; justify-content: center; margin: 0 0 10px; }

@@ -509,7 +509,7 @@ async function start() {
   questCard.addEventListener('click', e => { if (performance.now() - cardAt < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
   const closeQuest = () => { questCard.hidden = true; paused = false; last = performance.now(); };
   /** A quest's card: what it asks (and how far along, if taken) and its rewards, a choice of items shown from the start
-   *  under "Possible rewards:", none picked (tap one to see it); handing it in, "Choose your reward:", tap the one you
+   *  under "Reward options:", none picked (tap one to see it); handing it in, "Choose your reward:", tap the one you
    *  want first, WoW-style; by its giver, Accept or Complete Quest. */
   let pendingPick = 0;
   const openQuest = (k: number, byGiver: boolean) => {
@@ -518,7 +518,7 @@ async function start() {
     const choose = act === 'Complete Quest' && rewards.length > 1;
     let picked = choose ? -1 : 0;
     paused = true;
-    const label = rewards.length > 1 ? (g.status === 'done' ? 'Choose your reward:' : 'Possible rewards:') : 'You will receive:';
+    const label = rewards.length > 1 ? (g.status === 'done' ? 'Choose your reward:' : 'Reward options:') : 'You will receive:';
     const tiles = rewards.map((it, j) => { const c = compare(profile, it); return `<button class="rw" data-rw="${j}" aria-label="${esc(it.name)}">${itemIcon(it, 48)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('');
     questCard.innerHTML = `<div class="card"><button class="x" aria-label="Close">×</button><p class="kind">${g.status === 'done' ? 'Quest complete' : 'Quest'}${(g.step ?? 1) > 1 ? ` · part ${g.step}` : ''}</p><h2>${q.name}</h2>`
       + `<p>${askLine(q)}</p><p class="where">${whereLine(g.where)}</p>${g.status !== 'offer' ? `<p class="prog${g.status === 'done' ? ' done' : ''}">${goalLine(q, g.have)}</p>` : ''}`
