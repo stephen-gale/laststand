@@ -3,7 +3,7 @@
 import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
-  FRESH, ZONE_LEVEL, QUEST, CHAIN, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, type PetFamily, STEALTH, SPRUNG, ownMove,
+  FRESH, ZONE_LEVEL, ZONE_UNLOCK, QUEST, CHAIN, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, type PetFamily, STEALTH, SPRUNG, ownMove,
 } from './tuning';
 import type { CampState, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, Shot, Recent, State, Vec } from './types';
 import { DIFFICULTY, EASY, NORMAL, mobBase, MAX_LEVEL, QUESTS, SHRINE, XP, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
@@ -18,10 +18,26 @@ import { CHUNKS, WORLD, WORLD_SEED, ZONES, ZONE_STRIDE, runSeed, zoneMobs, woodA
 export const hereKind = (s: State): ZoneKind => zoneKind(s.worldSeed);
 export const townOf = (s: State) => zone(zoneSeed(s.townSeed, 'town')).town!;
 /** Where the flight master flies: the town, and every zone out in the wild (not the one you're in). */
-/** Whether a zone is open to you yet (the city always is): ZONE_LEVEL. */
-export const zoneOpen = (level: number, k: ZoneKind) => k === 'town' || level >= (ZONE_LEVEL[k as keyof typeof ZONE_LEVEL] ?? 1);
-/** Where the flight master will fly you: the city and every zone open at your level, but not where you are. */
-export const flights = (s: State): ZoneKind[] => (['town', ...ZONES] as ZoneKind[]).filter(k => k !== hereKind(s) && zoneOpen(s.level, k));
+const levelOf = (k: ZoneKind) => ZONE_LEVEL[k as keyof typeof ZONE_LEVEL] ?? 1;
+/** The zone that opens just before this one (ZONE_LEVEL's order), whose quests open it: ZONE_UNLOCK. */
+export const zoneBefore = (k: ZoneKind): ZoneKind | null => {
+  const order = ([...ZONES] as ZoneKind[]).sort((a, b) => levelOf(a) - levelOf(b)), i = order.indexOf(k);
+  return i > 0 ? order[i - 1] : null;
+};
+/** Quests handed in in a zone by this character. */
+export const questsIn = (s: State, k: ZoneKind) => s.recent.done?.[k as Ground] ?? 0;
+/** What a zone still waits on (nothing: open): your level (ZONE_LEVEL) and `quests` more handed in in the zone before it
+ *  (ZONE_UNLOCK). The city is always open, and so is any zone the quests have been in already (a character from before). */
+export const zoneLock = (s: State, k: ZoneKind): { level?: number; quests?: number; in?: ZoneKind } | null => {
+  if (k === 'town' || s.recent.been?.includes(k as Ground)) return null;
+  const prev = zoneBefore(k), left = prev ? ZONE_UNLOCK.quests - questsIn(s, prev) : 0;
+  const lock = { ...(s.level < levelOf(k) ? { level: levelOf(k) } : {}), ...(left > 0 ? { quests: left, in: prev! } : {}) };
+  return Object.keys(lock).length ? lock : null;
+};
+/** Whether a zone is open to you yet: `zoneLock`. */
+export const zoneOpen = (s: State, k: ZoneKind) => !zoneLock(s, k);
+/** Where the flight master will fly you: the city and every zone open to you, but not where you are. */
+export const flights = (s: State): ZoneKind[] => (['town', ...ZONES] as ZoneKind[]).filter(k => k !== hereKind(s) && zoneOpen(s, k));
 
 const len = (v: Vec) => Math.hypot(v.x, v.z);
 const sub = (a: Vec, b: Vec): Vec => ({ x: a.x - b.x, z: a.z - b.z });
@@ -52,7 +68,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   const s: State = { tick: 0, seed, worldSeed, townSeed: runSeed(worldSeed), shots: [], phase: 'fight', player: { ...newPlayer(z.start), facing: landFacing(z) }, enemies: [], nextId: 1,
     camps: freshCamps(worldSeed, z),
     level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, petFamily: build.pet ?? null, pet: null, loot: [], found: [], have: { ...build.have },
-    kills: 0, killsBy: {}, givers: [], questZone: 'forest', hearthSeed: worldSeed, quests: 0, boss: null, recent: { zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)) }, // (been: a character from before it was kept starts with the zones flown to lately)
+    kills: 0, killsBy: {}, givers: [], questZone: 'forest', hearthSeed: worldSeed, quests: 0, boss: null, recent: { zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))) }, // (been: a character from before it was kept starts with the zones flown to lately)
     shrines: z.shrines.map(sh => ({ id: sh.id, kind: sh.kind, used: false })), buff: null, zapT: 0, place: z.kind === 'town' ? 'town' : null };
   s.player.hp = s.player.maxHp = mods(s).maxHp;
   updatePet(s, []); // (her pet at her side from the start)
@@ -83,7 +99,7 @@ function zoneQuests(s: State, k: ZoneKind, seed = zoneSeed(s.townSeed, k)) {
  *  (code name plains: Elwynn and Westfall's, Steve 2026-12-15). */
 function newQuests(s: State, first = false) {
   const can = (k: ZoneKind) => zoneQuests(s, k).filter(q => !first || q.kind !== 'boss');
-  const was = first ? null : s.questZone, open = ZONES.filter(k => zoneOpen(s.level, k));
+  const was = first ? null : s.questZone, open = ZONES.filter(k => zoneOpen(s, k));
   let zones = open.filter(k => k !== was && can(k).length >= GIVER_SPOTS);
   if (!zones.length) zones = open.filter(k => k !== was && can(k).length);
   if (!zones.length) zones = open.filter(k => can(k).length); // (only one open: the quests stay)
@@ -214,6 +230,10 @@ function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false)
   const g = s.givers[k], q = questDef(s, g.quest), xp = giverXp(s, g), bonus = g.where === s.questZone;
   s.quests++;
   ev.push({ type: 'questDone', id: q.id, xp, giver: k, where: g.where });
+  // (Counted to the zone it was from: enough there opens the next zone on, ZONE_UNLOCK.)
+  const shut = ZONES.filter(z => !zoneOpen(s, z)), done = s.recent.done ??= {};
+  done[g.where as Ground] = (done[g.where as Ground] ?? 0) + 1;
+  for (const z of shut) if (zoneOpen(s, z)) ev.push({ type: 'zoneOpened', zone: z });
   gainXp(s, xp, s.player.pos, ev, true);
   const reward = g.rewards?.[pick] ?? g.rewards?.[0];
   const give = (item?: Item) => bagFull ? dropItem(s, s.player.pos, ev, LOOT.blueChance, false, s.level < LOOT.starterBelow, item, true) : take(s, item ?? rollDrop(s, LOOT.blueChance, s.level < LOOT.starterBelow), ev);
