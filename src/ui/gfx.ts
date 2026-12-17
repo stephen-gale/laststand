@@ -9,6 +9,10 @@
 //   too slow on phones), the vignette a CSS gradient over the canvas.
 // - Settings → Graphics: shadows (off, low, high) and their distance, resolution, a 30/60 fps cap, ground cover density,
 //   particles and anti-aliasing. With shadows off, every figure's soft blob under it darkens to stand in for them.
+// - Mobs stand out from the landscape (Steve, 2026-12-17: "why are mobs harder to spot against the landscape in our game,
+//   easier in WoW?"): as WoW does, figures are lit apart from the world. A brighter, whiter rim, a fill light so their
+//   shadowed sides don't sink into the ground, a touch more colour, less of the distance haze, a darker contact shadow,
+//   and a thin dark outline round every mob (STANDOUT; the outline can be turned off in Settings → Graphics).
 import * as THREE from 'three';
 import type { DungeonKind } from '../engine/world';
 
@@ -16,9 +20,9 @@ import type { DungeonKind } from '../engine/world';
 
 export type ShadowQ = 'off' | 'low' | 'high';
 export type ResQ = 'auto' | 'high' | 'medium' | 'low';
-export interface Gfx { shadows: ShadowQ; shadowDist: 'near' | 'normal' | 'far'; res: ResQ; fps: 30 | 60; cover: 'off' | 'low' | 'medium' | 'full'; particles: boolean; aa: boolean }
+export interface Gfx { shadows: ShadowQ; shadowDist: 'near' | 'normal' | 'far'; res: ResQ; fps: 30 | 60; cover: 'off' | 'low' | 'medium' | 'full'; particles: boolean; outlines: boolean; aa: boolean }
 const KEY = 'questfall-gfx';
-export const GFX_DEFAULT: Gfx = { shadows: 'high', shadowDist: 'normal', res: 'auto', fps: 60, cover: 'full', particles: true, aa: true };
+export const GFX_DEFAULT: Gfx = { shadows: 'high', shadowDist: 'normal', res: 'auto', fps: 60, cover: 'full', particles: true, outlines: true, aa: true };
 export const GFX: Gfx = (() => {
   try { return { ...GFX_DEFAULT, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Gfx> }; } catch { return { ...GFX_DEFAULT }; }
 })();
@@ -31,6 +35,7 @@ export const GFX_CHOICES = {
   fps: [[30, '30 fps'], [60, '60 fps']],
   cover: [['off', 'Off'], ['low', 'Low'], ['medium', 'Medium'], ['full', 'Full']],
   particles: [[false, 'Off'], [true, 'On']],
+  outlines: [[false, 'Off'], [true, 'On']],
   aa: [[false, 'Off'], [true, 'On']],
 } as const satisfies { [K in keyof Gfx]: readonly (readonly [Gfx[K], string])[] };
 /** How much of the ground cover is drawn. */
@@ -42,7 +47,7 @@ export const SHADOW_REACH: Record<Gfx['shadowDist'], number> = { near: 0.65, nor
 export const RES_RATIO: Record<Exclude<ResQ, 'auto'>, number> = { high: 1.75, medium: 1.25, low: 1 };
 
 /** The soft shadow under every figure: how dark with the sun's shadows on (a contact shadow) and off (standing in). */
-export const BLOB = { on: 0.32, off: 0.62 };
+export const BLOB = { on: 0.46, off: 0.66 };
 export const BLOB_MAT = (() => {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d')!, r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -100,7 +105,11 @@ export const U = {
   time: { value: 0 },
   gradeSat: { value: 1 }, gradeContrast: { value: 1 }, gradeGain: { value: new THREE.Vector3(1, 1, 1) }, gradeLift: { value: new THREE.Vector3() },
   rim: { value: new THREE.Vector3(0.3, 0.28, 0.24) },
+  /** The figures' look (STANDOUT): rim, fill, saturation, haze; and the rim's whitening and where it starts. */
+  stand: { value: new THREE.Vector4() }, stand2: { value: new THREE.Vector2() },
 };
+/** Put STANDOUT's numbers into the shaders (again after changing them). */
+export function applyStandout() { const S = STANDOUT; U.stand.value.set(S.rim, S.fill, S.sat, S.haze); U.stand2.value.set(S.rimWhite, S.rimFrom); }
 
 /** Set the grade, rim and vignette for a zone. Returns the grade as a function, for the sky colour behind the haze. */
 let vigEl: HTMLElement | null = null;
@@ -121,6 +130,58 @@ export function gradeColour(c: THREE.Color): THREE.Color {
   return c.setRGB(Math.min(1, Math.max(0, v[0] * g.x + f.x)), Math.min(1, Math.max(0, v[1] * g.y + f.y)), Math.min(1, Math.max(0, v[2] * g.z + f.z)), THREE.SRGBColorSpace);
 }
 
+// ---- how figures stand out from the world ----
+
+/** Figures (characters, mobs, the pet: skinned meshes) lit apart from the world, as WoW does, so a mob is easy to spot
+ *  against the ground: a rim of light (the zone's rim colour, whitened by `rimWhite`, from `rimFrom` of the way to the
+ *  edge, `rim` strong), a fill (their own colour added back, so the side away from the sun isn't lost in the ground's
+ *  shadow), their colour richer (`sat`), only `haze` of the distance fog, and a thin dark outline round every mob
+ *  (`outline` CSS px wide, in `outlineColour`). */
+export const STANDOUT = { rim: 2.3, rimFrom: 0.38, rimWhite: 0.35, fill: 0.16, sat: 1.18, haze: 0.55, outline: 1.6, outlineColour: 0x1a120c };
+applyStandout();
+
+/** One dark outline material for every mob: a shell pushed out along the normals by a fixed width on screen, and drawn
+ *  a little deeper (0.35 m) so the figure itself always covers it but for the rim round its edge. (Both sides, set back,
+ *  rather than back faces only: many mobs are double-sided with mixed winding, and their back faces would cover them.) */
+const OUTLINE_W = { value: 0.0023 };
+const OUTLINE_MAT = (() => {
+  const m = new THREE.MeshBasicMaterial({ color: STANDOUT.outlineColour, side: THREE.DoubleSide });
+  m.onBeforeCompile = (sh, r) => {
+    THREE.Material.prototype.onBeforeCompile.call(m, sh, r); // (the hills: terrain.ts lift, put on every material's prototype after this module loads)
+    sh.uniforms.uOutlineW = OUTLINE_W;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uOutlineW;')
+      .replace('gl_Position = projectionMatrix * mvPosition;', `mvPosition.xy += normalize((viewMatrix * vec4(normalize(mat3(modelMatrix) * objectNormal), 0.0)).xyz).xy * uOutlineW * max(-mvPosition.z, 1.0);
+gl_Position = projectionMatrix * mvPosition;
+{ vec4 pBack = projectionMatrix * vec4(mvPosition.xy, mvPosition.z - 0.35, 1.0); gl_Position.z = pBack.z / pBack.w * gl_Position.w; }`);
+  };
+  m.customProgramCacheKey = () => THREE.Material.prototype.customProgramCacheKey.call(m) + 'outline'; // (with the world's hills in the key: terrain.ts)
+  return m;
+})();
+/** Size the outline for the camera: `STANDOUT.outline` CSS pixels at any distance. */
+export function outlineFor(cam: THREE.PerspectiveCamera, cssHeight: number) {
+  OUTLINE_W.value = STANDOUT.outline * 2 * Math.tan(cam.fov * Math.PI / 360) / Math.max(1, cssHeight);
+}
+/** Give a figure its outline: a second, dark, inside-out copy of each skinned part (sharing its geometry and bones),
+ *  shown while Settings → Graphics → Outlines is on. See-through and self-lit parts (ghosts, glows) go without. */
+export function outline(body: THREE.Object3D) {
+  const add: [THREE.Object3D, THREE.SkinnedMesh][] = [];
+  body.traverse(o => {
+    const m = o as THREE.SkinnedMesh;
+    if (!m.isSkinnedMesh || !m.parent || !m.visible) return;
+    const mats = Array.isArray(m.material) ? m.material : [m.material];
+    if (mats.some(x => x.transparent || /_(glow|lit)$/.test(x.name))) return;
+    const o2 = new THREE.SkinnedMesh(m.geometry, OUTLINE_MAT);
+    o2.bind(m.skeleton, m.bindMatrix);
+    o2.position.copy(m.position); o2.quaternion.copy(m.quaternion); o2.scale.copy(m.scale);
+    o2.frustumCulled = false; o2.castShadow = false; o2.receiveShadow = false;
+    o2.userData.outline = true; o2.visible = GFX.outlines;
+    add.push([m.parent, o2]);
+  });
+  for (const [p, o2] of add) p.add(o2);
+}
+/** Show or hide every outline under `root` (Settings → Graphics). */
+export function showOutlines(root: THREE.Object3D) { root.traverse(o => { if (o.userData.outline) o.visible = GFX.outlines; }); }
+
 // ---- the grade and the rim light, in every material of the game's renderer (called from terrain.ts's lift) ----
 
 const GRADE_GLSL = `uniform float uGradeSat; uniform float uGradeContrast; uniform vec3 uGradeGain; uniform vec3 uGradeLift;
@@ -136,12 +197,26 @@ export function effects(sh: { vertexShader: string; fragmentShader: string; unif
   }
   // The rim light: only on skinned figures (characters, mobs, the pet), lit materials, as added light at grazing angles.
   if (u && f.includes('#include <emissivemap_fragment>') && f.includes('#include <normal_fragment_begin>') && f.includes('vViewPosition') && v.includes('#include <skinning_vertex>')) {
-    u.uRim = U.rim;
+    u.uRim = U.rim; u.uStand = U.stand; u.uStand2 = U.stand2;
     v = v.replace('#include <common>', '#include <common>\nvarying float vRimOn;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_SKINNING\n  vRimOn = 1.0;\n#else\n  vRimOn = 0.0;\n#endif');
-    f = f.replace('#include <common>', '#include <common>\nvarying float vRimOn;\nuniform vec3 uRim;')
+    f = f.replace('#include <common>', '#include <common>\nvarying float vRimOn;\nuniform vec3 uRim;\nuniform vec4 uStand;\nuniform vec2 uStand2;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-  if (vRimOn > 0.5) { float rimF = 1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0); totalEmissiveRadiance += uRim * smoothstep(0.45, 1.0, rimF) * 1.6; }`);
+  if (vRimOn > 0.5) {
+    float rimF = 1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
+    totalEmissiveRadiance += mix(uRim, vec3(dot(uRim, vec3(0.3333))), uStand2.x) * smoothstep(uStand2.y, 1.0, rimF) * uStand.x;
+    totalEmissiveRadiance += diffuseColor.rgb * uStand.y;
+  }`)
+      // (more colour, and less of the haze: they read as near as they are)
+      .replace('#include <fog_fragment>', `if (vRimOn > 0.5) { float sL = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722)); gl_FragColor.rgb = max(mix(vec3(sL), gl_FragColor.rgb, uStand.z), 0.0); }
+#ifdef USE_FOG
+  #ifdef FOG_EXP2
+    float fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );
+  #else
+    float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );
+  #endif
+  gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor * (vRimOn > 0.5 ? uStand.w : 1.0) );
+#endif`);
   }
   sh.fragmentShader = f; sh.vertexShader = v;
 }
