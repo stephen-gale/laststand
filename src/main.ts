@@ -340,10 +340,10 @@ async function start() {
       + `<p class="what">${LEARN_LINE[id] ?? ''}.</p>${detail[base] ? `<p class="num">${detail[base]}</p>` : ''}${learned}`;
   };
   const hearthTip = () => {
-    const k = zoneKind(state.hearthSeed), where = k === 'town' ? townOf(state).name : SETTLEMENT_NAME[k as keyof typeof SETTLEMENT_NAME] ?? BIOME_LABEL[k];
+    const where = townOf(state).name;
     return `<div class="head"><div class="ic hs">${HEARTH_ICON}</div><div><h3>Hearthstone</h3><small>Item</small></div></div>`
       + `<div class="row"><span>${HEARTH.cast} sec cast</span><span>No cooldown</span></div>`
-      + `<p class="what">Returns you to ${esc(where)}, the last flight master you flew to.</p><p class="num">Being hit sets the cast back ${HEARTH.pushback} sec.</p>`;
+      + `<p class="what">Returns you to ${esc(where)}, your city.</p><p class="num">Being hit sets the cast back ${HEARTH.pushback} sec.</p>`;
   };
   const tipEl = $('tip');
   /** Show a tooltip above the button held (clear of the thumb), kept on screen. */
@@ -1546,7 +1546,7 @@ async function start() {
     // Those out in the zone by its landmarks (a delivery's someone, and the quests they give), their marks over them.
     view.contacts(state.givers.flatMap((g, k) => { const m = awayAt(g); return m && giverHere(state, k) ? [{ giver: k, at: giverAt(state, k), look: contactOf(g.where, m).look, mark: glyphOf(g) }] : []; }));
     // The Hearthstone: out of town; its cast bar while casting.
-    { const z = zone(state.worldSeed), t = z.town; hearthBtn.classList.toggle('hidden', state.worldSeed === state.hearthSeed && !!t && inTown(t, p.pos, 2) && p.hearthT <= 0); } // (not where it would bring you back to)
+    { const z = zone(state.worldSeed), t = z.town; hearthBtn.classList.toggle('hidden', z.kind === 'town' && !!t && inTown(t, p.pos, 2) && p.hearthT <= 0); } // (not in the city it brings you back to)
     if (state.phase !== 'fight') hearthBtn.classList.add('hidden'); // (not as a ghost)
     lootBtn.classList.toggle('hidden', !canLoot(state)); // (by a body with quest items in it, or a quest's thing)
     { const n = nodeNear(state), use = !!n && questDef(state, n.quest).kind === 'use' && !state.enemies.some(e => e.state === 'dead' && (e.loot?.length || e.items?.length) && Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) <= CORPSE.reach);
