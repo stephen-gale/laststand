@@ -118,7 +118,9 @@ export class GearIcons {
       this.rim.position.copy(at).addScaledVector(dir, -2).addScaledVector(side, -1).add(new THREE.Vector3(0, 0.6, 0)); this.rim.target.position.copy(at);
       this.key.target.updateMatrixWorld(); this.rim.target.updateMatrixWorld();
       r.render(this.scene, this.camera);
-      paint(this.out[kind], this.gl, GLOW[kind]);
+      // (the model's hands are mittens, so gloves are drawn as a glove, in the colours of the worn pair's render)
+      if (kind === 'hands') paintGlove(this.out[kind], gloveColours(this.gl), GLOW[kind]);
+      else paint(this.out[kind], this.gl, GLOW[kind]);
     }
   }
 }
@@ -133,6 +135,66 @@ function paint(out: HTMLCanvasElement, src: HTMLCanvasElement, [hot, dark]: [str
   g.filter = 'drop-shadow(0 0 3px #000c)'; g.drawImage(src, 0, 0); g.filter = 'none';
   const img = g.getImageData(0, 0, S, S);
   g.putImageData(kuwahara(img, 2), 0, 0);
+}
+
+/** The worn gloves' colours, read off their render: the hand's (its lower part on screen) and the cuff's (the top). */
+function gloveColours(src: HTMLCanvasElement): { hand: number[]; cuff: number[] } {
+  const c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d', { willReadFrequently: true })!; g.drawImage(src, 0, 0);
+  const d = g.getImageData(0, 0, S, S).data, rows: number[] = [];
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (d[(y * S + x) * 4 + 3] > 200) { rows.push(y); break; }
+  const top = rows.length ? rows[0] : 0, bottom = rows.length ? rows[rows.length - 1] : S, cut = top + (bottom - top) * 0.3;
+  const sum = [[0, 0, 0, 0], [0, 0, 0, 0]];
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const k = (y * S + x) * 4; if (d[k + 3] < 200) continue;
+    const t = sum[y < cut ? 1 : 0]; t[0] += d[k]; t[1] += d[k + 1]; t[2] += d[k + 2]; t[3]++;
+  }
+  const avg = (t: number[], or: number[]) => (t[3] ? [t[0] / t[3], t[1] / t[3], t[2] / t[3]] : or);
+  const hand = avg(sum[0], [120, 80, 50]);
+  return { hand, cuff: avg(sum[1], hand) };
+}
+
+const rgb = (c: number[], k = 1) => `rgb(${c.map(v => Math.max(0, Math.min(255, Math.round(v * k)))).join(',')})`;
+
+/** A glove, painted: fingers up and to the left (as every ability icon faces), the cuff below right, lit from the top
+ *  left; the hand in the worn pair's colour, the cuff in its trim's, a dark outline, then brushed like the rest. */
+function paintGlove(out: HTMLCanvasElement, { hand, cuff }: { hand: number[]; cuff: number[] }, [hot, dark]: [string, string]) {
+  const g = out.getContext('2d', { willReadFrequently: true })!;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.filter = 'none';
+  const bg = g.createRadialGradient(S * 0.5, S * 0.42, 2, S * 0.5, S * 0.5, S * 0.62);
+  bg.addColorStop(0, hot); bg.addColorStop(1, dark); g.fillStyle = bg; g.fillRect(0, 0, S, S);
+  // (lift dark pairs so the shape still reads on the dark ground)
+  const lum = (c: number[]) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
+  const lift = (c: number[]) => { const l = lum(c); return l < 70 ? c.map(v => v + (70 - l)) : c; };
+  hand = lift(hand); cuff = lift(cuff);
+  const u = S / 100; // (drawn in a 100 box)
+  g.translate(S / 2, S / 2); g.rotate(-0.42); g.translate(-S / 2, -S / 2 + 4 * u);
+  const shade = (c: number[]) => { const gr = g.createLinearGradient(25 * u, 10 * u, 75 * u, 90 * u); gr.addColorStop(0, rgb(c, 1.45)); gr.addColorStop(0.45, rgb(c, 1)); gr.addColorStop(1, rgb(c, 0.5)); return gr; };
+  const ink = '#140c06';
+  const cap = (x: number, y: number, w: number, h: number, a = 0) => { g.save(); g.translate(x * u, y * u); g.rotate(a); g.beginPath(); g.roundRect(-w / 2 * u, -h / 2 * u, w * u, h * u, (w / 2) * u); g.restore(); };
+  g.lineJoin = 'round'; g.lineWidth = 2.6 * u; g.strokeStyle = ink;
+  // Fingers (behind the back of the hand): index to little, a little fanned.
+  const fingers: [number, number, number, number][] = [[37, 27, 31, -0.12], [48, 22, 35, -0.02], [59, 24, 33, 0.08], [69, 31, 26, 0.2]];
+  for (const [x, y, h, a] of fingers) { cap(x, y, 10.5, h, a); g.fillStyle = shade(hand); g.fill(); g.stroke(); }
+  // Knuckle seams on each finger.
+  g.lineWidth = 1.4 * u; g.strokeStyle = rgb(hand, 0.45);
+  for (const [x, y, , a] of fingers) { g.save(); g.translate(x * u, y * u); g.rotate(a); g.beginPath(); g.moveTo(-4 * u, 2 * u); g.lineTo(4 * u, 2 * u); g.stroke(); g.restore(); }
+  // The back of the hand.
+  g.lineWidth = 2.6 * u; g.strokeStyle = ink;
+  g.beginPath(); g.moveTo(31 * u, 36 * u); g.quadraticCurveTo(52 * u, 30 * u, 75 * u, 38 * u); g.lineTo(73 * u, 64 * u); g.quadraticCurveTo(54 * u, 70 * u, 34 * u, 64 * u); g.closePath();
+  g.fillStyle = shade(hand); g.fill(); g.stroke();
+  // The thumb, out to the left.
+  cap(25, 52, 11, 28, -0.85); g.fillStyle = shade(hand); g.fill(); g.stroke();
+  // The cuff, flaring below.
+  g.beginPath(); g.moveTo(32 * u, 63 * u); g.quadraticCurveTo(54 * u, 69 * u, 74 * u, 63 * u); g.lineTo(81 * u, 88 * u); g.quadraticCurveTo(54 * u, 96 * u, 26 * u, 88 * u); g.closePath();
+  g.fillStyle = shade(cuff); g.fill(); g.stroke();
+  // A seam across the cuff and a light catching the hand's back.
+  g.lineWidth = 1.6 * u; g.strokeStyle = rgb(cuff, 0.45);
+  g.beginPath(); g.moveTo(30 * u, 76 * u); g.quadraticCurveTo(54 * u, 83 * u, 77 * u, 76 * u); g.stroke();
+  g.strokeStyle = 'rgba(255,240,210,.45)'; g.lineWidth = 2 * u; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(38 * u, 40 * u); g.quadraticCurveTo(50 * u, 36 * u, 60 * u, 38 * u); g.stroke();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.putImageData(kuwahara(g.getImageData(0, 0, S, S), 2), 0, 0);
 }
 
 /** A Kuwahara filter: each pixel takes the mean of whichever of its four corner windows varies least, so flat areas
