@@ -36,9 +36,9 @@ describe('zone plans', () => {
     for (const k of ZONES) {
       const plan = ZONE_PLANS[k as DungeonKind]!;
       for (const e of plan.exits) {
-        const back = ZONE_PLANS[e.to as DungeonKind]?.exits.find(o => o.to === k);
+        const back = e.to === 'town' ? zone(zoneSeed(5, 'town')).exits?.find(o => o.to === k) : ZONE_PLANS[e.to as DungeonKind]?.exits.find(o => o.to === k);
         expect(back, `${k} -> ${e.to} has a way back`).toBeDefined();
-        expect(back!.side, `${k} -> ${e.to}`).toBe(OPPOSITE[e.side]);
+        if (e.to !== 'town') expect(back!.side, `${k} -> ${e.to}`).toBe(OPPOSITE[e.side]); // (the city's road loops round from its south gate)
         const slotRow = Math.floor(e.slot / W), slotCol = e.slot % W;
         expect(e.side === 'n' ? slotRow === 0 : e.side === 's' ? slotRow === CHUNK_GRID.h - 1 : e.side === 'w' ? slotCol === 0 : slotCol === W - 1, `${k} exit ${e.side} on its edge`).toBe(true);
       }
@@ -79,6 +79,22 @@ describe('zone plans', () => {
     expect(Math.hypot(st.player.pos.x - there.land.x, st.player.pos.z - there.land.z)).toBeLessThan(1);
     for (let t = 0; t < 30; t++) st = step(st, idle).state; // (standing there doesn't send him straight back)
     expect(zoneKind(st.worldSeed)).toBe('barrens');
+  });
+
+  it('walks you out of the city by its south gate onto the Goldmeadows, and back in', () => {
+    let st = newGame(5, zoneSeed(5, 'town'), { level: 1, xp: 0 });
+    const out = zone(st.worldSeed).exits!.find(e => e.to === 'plains')!;
+    expect(zoneKind(st.worldSeed)).toBe('town');
+    st.player.pos = { ...out.land };
+    for (let t = 0; t < 60 * 12 && zoneKind(st.worldSeed) === 'town'; t++) st = step(st, { ...idle, move: { x: 0, z: 1 } }).state;
+    expect(zoneKind(st.worldSeed)).toBe('plains');
+    const back = zone(st.worldSeed).exits!.find(e => e.to === 'town')!;
+    expect(Math.hypot(st.player.pos.x - back.land.x, st.player.pos.z - back.land.z)).toBeLessThan(1);
+    st.enemies = []; st.camps.forEach(c => { c.status = 'cleared'; c.timer = 1e9; });
+    const d = Math.hypot(back.at.x - back.land.x, back.at.z - back.land.z), move = { x: (back.at.x - back.land.x) / d, z: (back.at.z - back.land.z) / d };
+    for (let t = 0; t < 60 * 12 && zoneKind(st.worldSeed) === 'plains'; t++) st = step(st, { ...idle, move }).state;
+    expect(zoneKind(st.worldSeed)).toBe('town');
+    expect(Math.hypot(st.player.pos.x - out.land.x, st.player.pos.z - out.land.z)).toBeLessThan(1);
   });
 
   it('every pass can be walked out of from its landing, nothing in the way', () => {

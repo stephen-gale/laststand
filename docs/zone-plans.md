@@ -27,3 +27,18 @@ chunks). A slot is `chunk[:mob][@tier][~lone][=Name]`. Then run `npx vitest run 
 kind of the zone's tier table has no home, if the far row isn't tougher than the near one, or if a pass can't be walked
 out of. Draw the zone top-down to check it (a throwaway vitest dump of `zone(...)` + PIL, as the chunk decks were drawn).
 A new zone needs a plan, and its neighbours an exit to it on the opposite side.
+
+## The world grid
+
+How the zones sit beside each other (columns west to east, rows north to south; each pair joined by a pass on the
+facing sides, the city by its south gate road to the Goldmeadows' south pass). The world map picture is drawn from
+this grid by a throwaway dump of every zone and PIL (project files `world-map/`).
+
+| | -3 | -2 | -1 | 0 | 1 | 2 |
+|---|---|---|---|---|---|---|
+| -3 | | | | | Dun Khaldar | |
+| -2 | | Blighted Marches | | | Jadeblight Weald | |
+| -1 | | Verdant Fells | | | Mistvale | Sorrowtide Coast |
+| 0 | Ashen Steppes | Weeping Fen | Duskpine Forest | **Goldmeadows** | Sunparched Reach | |
+| 1 | | | Thornmaw Jungle | Kingsreach (city) | Skyspire Canyons | Highbough Wilds |
+| 2 | | | | Emberfern Crater | Sunscorch Expanse | |

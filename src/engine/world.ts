@@ -8,7 +8,7 @@ import { rand } from './rng';
 import type { ShrineKind } from './talents';
 import { ROAD, SPREAD, type EnemyType } from './tuning';
 import type { Vec } from './types';
-import { SETTLEMENT, TOWN, gateAt, inTown, layTown, type Side, type Town } from './town';
+import { SETTLEMENT, SIDE_OUT, TOWN, gateAt, inTown, layTown, type Side, type Town } from './town';
 import { giverOf } from './story';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { farmFields, markMobs, markRadius, placeMarks, placeMarksAt, type Mark, type MarkKind } from './landmarks';
@@ -939,6 +939,8 @@ function cellsOf(town: Town): Map<string, Prop[]> {
 /** How much forest the city's zone shows round its walls on the maps (m); the scenery goes on CITY_SCENERY m further,
  *  as far as the camera sees from inside the walls, and stops there. */
 export const CITY_MARGIN = 16, CITY_SCENERY = 40;
+/** How far out of the city's south gate the road on to the Goldmeadows begins. */
+export const CITY_OUT = 9;
 
 /** Your city: a zone of its own, the big walled town in the middle of the grid with the forest thick all round it (its
  *  gates shut: you leave by the flight master, by the south gate inside, where you land; its barracks and archery range by the north wall). */
@@ -950,9 +952,13 @@ function townZone(_seed: number): Zone {
   const c = { x: CELL / 2, z: CELL * 4 };
   const town = layTown(r, c, (['s', 'e', 'w'] as Side[]).map(side => ({ side, toward: c })), TOWN.wide, TOWN.deep, 'city');
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill('forest'));
+  // (Its south gate is the road out to the Goldmeadows, on foot: Steve 2026-12-17, "Have the city lead to the first zone".)
+  const g0 = town.gates[0], out = SIDE_OUT[g0.side];
+  const exits: ChunkExit[] = [{ to: 'plains', side: g0.side, at: { x: g0.at.x + out.x * CITY_OUT, z: g0.at.z + out.z * CITY_OUT },
+    land: { x: g0.at.x - out.x * 6, z: g0.at.z - out.z * 6 }, face: Math.atan2(-out.x, -out.z), cells: [] }];
   const M = CITY_MARGIN, bounds = { x0: town.x - town.wide / 2 - M, z0: town.z - town.deep / 2 - M, x1: town.x + town.wide / 2 + M, z1: town.z + town.deep / 2 + M };
   return { kind: 'town', name: town.name, start: { ...town.flight.land }, flight: town.flight, startIn: 'forest', town, townCells: cellsOf(town), bounds, woods: [{ name: town.name }], woodOf: new Map(),
-    lairs: {}, paths: town.streets.map(([a, b]) => [a, b]), camps: [], ruins: { x: 1e5, z: 1e5, r: 0 }, shrines: [], dungeons: [], chunks, ridges: [], siteCells: new Map() };
+    exits, lairs: {}, paths: [...town.streets.map(([a, b]) => [a, b] as [Vec, Vec]), [g0.at, exits[0].at]], camps: [], ruins: { x: 1e5, z: 1e5, r: 0 }, shrines: [], dungeons: [], chunks, ridges: [], siteCells: new Map() };
 }
 
 /** The nearest open cell's middle to a point (the point itself if it's on open ground). */

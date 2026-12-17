@@ -51,7 +51,7 @@ export const ZONE_PLANS: Partial<Record<DungeonKind, ZonePlan>> = {
     'lakekeep:murloc@2=The Crystal Mere | woods~boar=Greenhill | mill:woodbandit@2 | windmill=Windmill Rise | minehead:kobold@2=Stonedeep Mine',
     'wood~wolf=Westbrook | grass~boar=The Long Meadow | grass=The Crossroads | farmstead:harvestgolem@1=Hollin\'s Farm | copses=Eastfield',
     'woods:wolf@1=Wolfholt Wood | orchard:boar@0 | settle | abbey~boar=Abbey Fields | grass~wolf=Southdowns',
-  ], ['w 10 haunted', 'e 14 barrens']),
+  ], ['w 10 haunted', 'e 14 barrens', 's 16 town']),
   // The Sunparched Reach (the Barrens): huge flat golden savanna and a trade road across it. Hyenas and striders by the
   // road, lions at the waterhole and thunder lizards at the great bones out wide, raptors and harpies further, centaurs
   // holding the oasis and their camps and quillboars in their bramble den far to the north.
@@ -78,7 +78,7 @@ export const ZONE_PLANS: Partial<Record<DungeonKind, ZonePlan>> = {
     'bigmesa~canyonwolf | greattotem:tauren@2 | spires:windserpent@2 | kodograve:centaur@2 | ridge~kodo',
     'flats | wolfden:canyonwolf@1 | gorge | greatlift:kodo@1 | spires',
     'racetrack~kodo | flats:harpy@0 | settle | twinmesa | spires',
-  ], ['n 2 barrens', 'w 10 forest', 's 19 desert']),
+  ], ['n 2 barrens', 'e 14 forest', 's 19 desert']),
   // Mistvale (Ashenvale, Darkshore): a violet night forest. Stags by the landing, the night elves at their moonwell
   // and tower, owls in the glades, furbolgs in their den and an orc logging camp beyond, dryads at the moon tree, moonkin
   // at the great glaive, spirits in the Highborne ruins and spiders in their web nest far to the north.
@@ -123,7 +123,7 @@ export const ZONE_PLANS: Partial<Record<DungeonKind, ZonePlan>> = {
     'dreamgate:treant@2 | glades:faerie@2 | meadow | ogrecamp:ogremage@2 | twin~wolf',
     'rides~wolf | tower:gnoll@2=Woodpaw Hill | glades | stones:hippogryph@1 | meadow',
     'twin~faerie | meadow:wolf@0 | settle | glades~wolf | round',
-  ], ['e 14 canyons']),
+  ], ['w 10 canyons']),
   // The Sunscorch Expanse (Tanaris, Silithus): open dunes and a caravan trail. Scorpids and vultures by the gate, hyenas
   // and bandits in their bluff, sand trolls at their ruins and altar, ogres at the buried colossus, air elementals at the
   // hourglass, rocs on the pinnacles, and the silithid hives and their scarab gate far out to the north.

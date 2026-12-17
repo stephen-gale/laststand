@@ -602,7 +602,6 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[], from?: ZoneKind) {
 function walkOut(s: State, ev: GameEvent[]) {
   if (s.tick % 6) return;
   const here = hereKind(s);
-  if (here === 'town') return;
   const out = zone(s.worldSeed).exits?.find(e => len(sub(e.at, s.player.pos)) < WALK_OUT);
   if (out) travel(s, out.to, ev, here);
 }

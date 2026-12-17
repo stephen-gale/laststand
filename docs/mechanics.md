@@ -99,7 +99,7 @@ the band's bottom up to five above it.
 - A new character starts in **your town**, by its flight master just inside the south gate (his gryphon beside him, perched in a bed of hay, as in every settlement), at full health, with your level, talents
   and gear; its name comes up. The town is kept; **New town**, under a divider at the foot of the
   flight master's list, asks "You will leave [the town] forever. Continue?" and, on Continue, lays out a new one and
-  flies you there (your quests carry on), kept from then on. Its gates are shut: the flight master flies you out to the zones.
+  flies you there (your quests carry on), kept from then on. Its east and west gates are shut; the south gate is open onto the road to the Goldmeadows (or the flight master flies you out to the zones).
 - **The quest loop** (Steve, 2026-12-15; every zone, 2026-12-17): **every zone out in the wild has quests**: land
   anywhere and **three quest givers** about its **settlement's** square each offer a quest of that zone (judged on the
   layout you landed in), a gold **!** over their head (and on the maps). One zone at a time is the **bonus zone**
@@ -677,10 +677,13 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   landing (tested); shrines and camps keep clear of them. The minimap shows each mouth as a pale blue arrow, and near
   one the label under it reads "Road to <zone>". The links: the Goldmeadows west to Duskpine Forest and east to the
   Sunparched Reach; the Reach north to Mistvale and south to the Skyspire Canyons; Duskpine south to Thornmaw Jungle and
-  west to the Weeping Fen; the Canyons west to the Highbough Wilds and south to the Sunscorch Expanse; Mistvale north to
+  west to the Weeping Fen; the Canyons east to the Highbough Wilds and south to the Sunscorch Expanse; Mistvale north to
   the Jadeblight Weald and east to the Sorrowtide Coast; the Fen north to the Highwold and west to the Ashen Steppes; the
-  Highwold north to the Blighted Marches; the Expanse west to Emberfern Crater; the Weald north to Dun Khaldar. The city
-  isn't joined on foot yet (its gates are shut): fly or hearth there.
+  Highwold north to the Blighted Marches; the Expanse west to Emberfern Crater; the Weald north to Dun Khaldar. The city's
+  south gate stands open (Steve 2026-12-17: "Have the city lead to the first zone"): its road runs out to the city's own
+  pass (`townZone` in `world.ts`, `CITY_OUT` 9 m past the gate) and on to the Goldmeadows' south pass (the plan's
+  `s 16 town`), arriving by the orchard south of Lionsford; walking back in lands you just inside the south gate. The
+  whole world drawn as one map: project files `world-map/questfall-world-map.png`, grid in `docs/zone-plans.md`.
 - **Settlements:** every wild zone has a small walled one where you land (`layTown` in `src/engine/town.ts`, kind
   `settlement`), laid out afresh with the zone: walls **48 × 32 m** (was the first town's 32 × 24; grown 2026-12-17 so its buildings, drawn bigger, have room; a tower at each corner, the
   south wall low) with its gates **open**, a well, two homes by the gate, a tavern or blacksmith, a church, lumber mill,

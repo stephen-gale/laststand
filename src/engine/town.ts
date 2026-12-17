@@ -1,7 +1,7 @@
 // The walled towns, built from KayKit's Medieval Hexagon pack. Your city, the one you set out from (four times the first
 // town's size), is a zone of its own, kept from run to run (its name, its roof colour, which buildings it has and where
 // come from its seed, which only "New town" changes), so you get to know it: barracks and an archery range by its north
-// wall, watchtowers along its walls, its gates shut (the flight master flies you out).
+// wall, watchtowers along its walls, its east and west gates shut, the south one open onto the road to the Goldmeadows.
 // Every zone out in the wild has a small settlement where you land: a few houses and buildings inside a wall with a gate
 // open, and the flight master.
 import type { Vec } from './types';
@@ -166,10 +166,12 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       const gate = gates.find(g => g.side === side && Math.hypot(g.at.x - at.x, g.at.z - at.z) < 0.5);
       // (The south wall faces the camera: kept low, as the areas' south walls are, so it never hides the town; a gate in
       // it is a plain gap, so the way out shows from above.)
-      if (gate && side === 's' && !shut) continue;
-      pieces.push({ kind: gate && !(shut && side === 's') ? (shut ? 't_gate_shut' : 't_gate') : 't_wall', ...at, rot: ns ? 0 : Math.PI / 2, scale: S, r: 0, ...(side === 's' ? { sy: 0.4 } : {}) });
+      // (The city's south gate stands open too: the road out to the Goldmeadows, Steve 2026-12-17.)
+      const open = gate && (!shut || side === 's');
+      if (gate && side === 's') continue;
+      pieces.push({ kind: gate ? (shut ? 't_gate_shut' : 't_gate') : 't_wall', ...at, rot: ns ? 0 : Math.PI / 2, scale: S, r: 0, ...(side === 's' ? { sy: 0.4 } : {}) });
       for (let f = -seg / 2; f <= seg / 2; f += 1.6) {
-        if (gate && !shut && Math.abs(f) < 2.4) continue; // (the way through)
+        if (open && Math.abs(f) < 2.4) continue; // (the way through)
         pieces.push({ kind: '_wall', x: ns ? at.x + f : at.x, z: ns ? at.z : at.z + f, rot: 0, scale: 1, r: 1 });
       }
     }

@@ -39,7 +39,7 @@ import { View, SHRINE_COLOUR, LOOT_COLOURS, enemyFigure, idleClip } from './ui/v
 import { GFX, GFX_CHOICES, GFX_DEFAULT, LOOKS, U, applyLook, saveGfx, type Gfx } from './ui/gfx';
 import { MiniMap, type Goal, type Mark } from './ui/minimap';
 import type { GiverMark } from './ui/folk';
-import { GIVER_SPOTS, inTown } from './engine/town';
+import { CITY_NAME, GIVER_SPOTS, inTown } from './engine/town';
 import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type SyncResult } from './ui/cloud';
 import { checkToken, getToken, setToken } from './ui/github';
 import { loadRun, saveRun, whereOf, type RunSave } from './ui/runSave';
@@ -1621,8 +1621,8 @@ async function start() {
     view.marker(p.auto ? p.target : null, false); // (your target, marked)
     minimap.setWorld(state.worldSeed, zone(state.worldSeed)); minimap.draw(p.pos, p.facing, mapNorth() ? Math.PI : view.camYaw, mapGoals(), mapMarks());
     // (The place he's in under the map, as WoW's subzone: the road out to a neighbour near one of a zone's passes.)
-    { const z = zone(state.worldSeed), out = z.exits?.find(e => Math.hypot(e.at.x - p.pos.x, e.at.z - p.pos.z) < 40), k = out ? -1 : placeAt(z, p.pos);
-      const name = out ? `Road to ${BIOME_LABEL[out.to]}` : z.kind === 'town' ? z.name : k >= 0 ? placesOf(z)[k].name : BIOME_LABEL[z.kind];
+    { const z = zone(state.worldSeed), out = z.exits?.find(e => Math.hypot(e.at.x - p.pos.x, e.at.z - p.pos.z) < (z.kind === 'town' ? 12 : 40)), k = out ? -1 : placeAt(z, p.pos);
+      const name = out ? `Road to ${out.to === 'town' ? CITY_NAME : BIOME_LABEL[out.to]}` : z.kind === 'town' ? z.name : k >= 0 ? placesOf(z)[k].name : BIOME_LABEL[z.kind];
       if (subzone.textContent !== name) subzone.textContent = name; }
     // The way to the quest's mobs, worked out four times a second (routing over the paths is too much for every frame).
     const gk = `${state.givers.map(g => `${g.quest}:${g.status}`).join(',')}:${state.boss}:${state.phase}`;
