@@ -85,8 +85,8 @@ the band's bottom up to five above it.
 
 ## The world (no runs)
 - **There are no runs** (Steve 2026-12-17: "Remove the concept of a run"). Each character has one world that goes on
-  for good, as WoW's: where they are, their quests, the zones they've opened. Nothing ends it; **Quit** (pause menu,
-  Resume, Settings, Quit) is logging out: everything's kept as it is and it's to the character select. (In the code
+  for good, as WoW's: where they are, their quests, the zones they've opened. Nothing ends it; **Quit** (pause menu:
+  Settings, Quit, then Close at the foot to go back to the game) is logging out: everything's kept as it is and it's to the character select. (In the code
   the world in progress is still the `RunSave` in `src/ui/runSave.ts`.)
 - The home screen is a **character select**, as WoW's: the picked character on a dais (swipe to spin), their name in
   their class's colour (`CLASS_COLOUR` in `src/ui/classes.ts`), level, race and class and where they are (the zone their
@@ -428,7 +428,10 @@ the band's bottom up to five above it.
   (waymarkers). **Loot by one, or tap it, within 3.2 m** picks it up (`gather`, 2 spare) or **uses the quest's item on
   it** (`use`: the button shows a hand; a torch's flames, holy water's light, a banner planted, a proclamation torn),
   and **using one brings every camp within 16 m down on you** (`NODE.alarm`). The guide arrow and the maps lead to them.
-  **Errands** (`deliver`): a giver's **second step** is, 40% of the time (`CHAIN.deliver`), something to carry to
+  **Most quests are still fights**: where a zone offers both, a quest (other than an errand) is to slay mobs or loot
+  their bodies 85% of the time (`CHAIN.fight`), so with the errands about **3 in 4** are (Steve, 2026-12-17). Killing a
+  `gather` or `use` quest's mobs counts nothing towards it: only picking up or using its things does.
+  **Errands** (`deliver`): a giver's **second step** is, 30% of the time (`CHAIN.deliver`), something to carry to
   **someone out at one of the zone's landmarks** at least 70 m off (one nobody hostile keeps, if there is one; named
   and drawn the same every time there: `contactOf`). Taken, it's ready at once: their gold **?** shows over them out
   there (and on the maps), and handed in to them, **their own quest follows there** (step 3), likelier on the mobs
@@ -466,10 +469,8 @@ the band's bottom up to five above it.
 - **A quest handed in** gives its XP (by its level, as below) and the **reward you picked** of its three, **straight into your
   bag** (two-handed weapons only from level 10, when you can use them). With the bag full it drops at your feet instead, and
   stays there ("Bag full" as you reach it) till you've made room and walk over it.
-- **The Hearthstone** (a round button bottom left, hidden only inside the walls it would bring you back to): a **5 s**
-  cast, then you're back by **the last flight master you flew to** (`State.hearthSeed`): out in the wild, the quest
-  zone's settlement, the same layout of that zone you left even if you've flown on since; if it was the city, by the
-  tavern's door (a short fade while it comes in). **No cooldown.** Moving, attacking, an ability, tapping an
+- **The Hearthstone** (a round button bottom left, hidden only inside the city's walls): a **5 s**
+  cast, then you're **back in your city**, by the tavern's door, wherever you were (a short fade while it comes in). **No cooldown.** Moving, attacking, an ability, tapping an
   enemy stops it ("Interrupted"); each hit you take sets it back 1 s. It takes you off the horse and
   turns auto attack off. A cast bar shows over his head.
 - **Play goes on** until you quit (pause → **Quit**, straight to the character select with no summary; Change character
@@ -576,7 +577,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   the city (with its name) and every zone out in the wild open at your level but the one you're in (by name; those not open yet greyed at the foot, what each waits on under its name, "Unlocks at level N" while you're below it, then "N more quests in <the zone before>", and the level-up banner names a zone opening at that level), one full-width button to a row (Steve 2026-12-16), each with its painted icon on the left (`public/zones/<zone>.webp`, made by `scripts/blender/zone_icons.py` from its game-icons symbol `zone_<zone>`; the city the Alliance lion), the quest zone on top, a little taller; it (and the city, with a
   talent point to spend) come first, edged and lit gold, "Quests" (or "Talents") under their name. Pick one: a short fade while it's laid out, and you land beside its flight master, its camps asleep. Loot lying
   about comes with you; whatever was fighting you, and a boss, stay behind. Each zone's shrines are fresh each visit.
-- **The Hearthstone** brings you back to the last flight master flown to (the zone changes if you've flown on since).
+- **The Hearthstone** always brings you back to your city, by the tavern's door.
 - **Place names** (`src/engine/names.ts`), the same every visit (Steve: no made-up names drawn afresh): each wild zone
   has a name in WoW's style with the mood of the WoW zone it is closest to (familiar, but genuine alternatives,
   not parodies: Steve), and its settlement one in the spirit of that zone's best-known town:
