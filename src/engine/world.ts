@@ -8,7 +8,7 @@ import { rand } from './rng';
 import type { ShrineKind } from './talents';
 import { ROAD, SPREAD, type EnemyType } from './tuning';
 import type { Vec } from './types';
-import { SETTLEMENT, SIDE_OUT, TOWN, gateAt, inTown, layTown, type Side, type Town } from './town';
+import { GRAND, SETTLEMENT, SIDE_OUT, TOWN, gateAt, inTown, layTown, type Side, type Town } from './town';
 import { giverOf } from './story';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { farmFields, markMobs, markRadius, placeMarks, placeMarksAt, type Mark, type MarkKind } from './landmarks';
@@ -939,8 +939,8 @@ function cellsOf(town: Town): Map<string, Prop[]> {
 /** How much forest the city's zone shows round its walls on the maps (m); the scenery goes on CITY_SCENERY m further,
  *  as far as the camera sees from inside the walls, and stops there. */
 export const CITY_MARGIN = 16, CITY_SCENERY = 40;
-/** How far out of the city's south gate the road on to the Goldmeadows begins. */
-export const CITY_OUT = 9;
+/** How far out of the city's north gate the road on to the Goldmeadows begins. */
+export const CITY_OUT = 26;
 
 /** Your city: a zone of its own, the big walled town in the middle of the grid with the forest thick all round it (its
  *  gates shut: you leave by the flight master, by the south gate inside, where you land; its barracks and archery range by the north wall). */
@@ -950,13 +950,15 @@ function townZone(_seed: number): Zone {
   let s = CITY_SEED; // (one city for everyone, whatever its seed: Steve, 2026-12-16)
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const c = { x: CELL / 2, z: CELL * 4 };
-  const town = layTown(r, c, (['s', 'e', 'w'] as Side[]).map(side => ({ side, toward: c })), TOWN.wide, TOWN.deep, 'city');
+  // (The grand north gate by the archery range, at the head of the east lane: the road on to the Goldmeadows.)
+  const town = layTown(r, c, [...(['s', 'e', 'w'] as Side[]).map(side => ({ side, toward: c })), { side: 'n' as Side, toward: { x: c.x - 28, z: c.z } }], TOWN.wide, TOWN.deep, 'city');
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill('forest'));
-  // (Its south gate is the road out to the Goldmeadows, on foot: Steve 2026-12-17, "Have the city lead to the first zone".)
-  const g0 = town.gates[0], out = SIDE_OUT[g0.side];
+  // (Its north gate is the road on to the Goldmeadows, on foot: Steve 2026-12-17, "Have the city lead to the first zone",
+  // "Have the gate open north for the city, so you're progressing forwards".)
+  const g0 = town.gates.find(g => g.side === 'n')!, out = SIDE_OUT[g0.side];
   const exits: ChunkExit[] = [{ to: 'plains', side: g0.side, at: { x: g0.at.x + out.x * CITY_OUT, z: g0.at.z + out.z * CITY_OUT },
     land: { x: g0.at.x - out.x * 6, z: g0.at.z - out.z * 6 }, face: Math.atan2(-out.x, -out.z), cells: [] }];
-  const M = CITY_MARGIN, bounds = { x0: town.x - town.wide / 2 - M, z0: town.z - town.deep / 2 - M, x1: town.x + town.wide / 2 + M, z1: town.z + town.deep / 2 + M };
+  const M = CITY_MARGIN, bounds = { x0: town.x - town.wide / 2 - M, z0: town.z - town.deep / 2 - CITY_OUT - 8, x1: town.x + town.wide / 2 + M, z1: town.z + town.deep / 2 + M };
   return { kind: 'town', name: town.name, start: { ...town.flight.land }, flight: town.flight, startIn: 'forest', town, townCells: cellsOf(town), bounds, woods: [{ name: town.name }], woodOf: new Map(),
     exits, lairs: {}, paths: [...town.streets.map(([a, b]) => [a, b] as [Vec, Vec]), [g0.at, exits[0].at]], camps: [], ruins: { x: 1e5, z: 1e5, r: 0 }, shrines: [], dungeons: [], chunks, ridges: [], siteCells: new Map() };
 }
@@ -1125,7 +1127,9 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
   // (The city's zone: nothing past what you can see from inside its walls.)
   if (z.bounds && (x0 + CELL < z.bounds.x0 - CITY_SCENERY || x0 > z.bounds.x1 + CITY_SCENERY || z0 + CELL < z.bounds.z0 - CITY_SCENERY || z0 > z.bounds.z1 + CITY_SCENERY)) { propCache.set(key, out); return out; }
   // The city or settlement (and a strip round its walls): its own pieces only.
-  if (z.town && inTown(z.town, { x: x0 + CELL / 2, z: z0 + CELL / 2 }, 3)) { const c = z.townCells.get(`${cx},${cz}`) ?? []; propCache.set(key, c); return c; }
+  // (And the city's road out of its north gate, between the statues: kept clear of the woods.)
+  const mid = { x: x0 + CELL / 2, z: z0 + CELL / 2 }, valley = z.kind === 'town' && z.exits?.some(e => segDist(mid, e.land, e.at) < GRAND.across + 4);
+  if (z.town && (valley || inTown(z.town, mid, 3))) { const c = z.townCells.get(`${cx},${cz}`) ?? []; propCache.set(key, c); return c; }
   if (dungeonAt(z, { x: x0 + CELL / 2, z: z0 + CELL / 2 })) {
     const k = `${cx},${cz}`, mark = z.siteClear?.has(k) && dungeonAt(z, { x: x0 + 2, z: z0 + 2 })!.open.has(k); // (a landmark's ground: its pieces only)
     const c = [...(mark ? [] : caveProps(z, cx, cz, rnd)), ...(z.siteCells.get(k) ?? [])]; propCache.set(key, c); return c;

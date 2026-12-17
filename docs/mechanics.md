@@ -99,7 +99,7 @@ the band's bottom up to five above it.
 - A new character starts in **your town**, by its flight master just inside the south gate (his gryphon beside him, perched in a bed of hay, as in every settlement), at full health, with your level, talents
   and gear; its name comes up. The town is kept; **New town**, under a divider at the foot of the
   flight master's list, asks "You will leave [the town] forever. Continue?" and, on Continue, lays out a new one and
-  flies you there (your quests carry on), kept from then on. Its east and west gates are shut; the south gate is open onto the road to the Goldmeadows (or the flight master flies you out to the zones).
+  flies you there (your quests carry on), kept from then on. Its south, east and west gates are shut; the grand north gate is open onto the road to the Goldmeadows (or the flight master flies you out to the zones).
 - **The quest loop** (Steve, 2026-12-15; every zone, 2026-12-17): **every zone out in the wild has quests**: land
   anywhere and **three quest givers** about its **settlement's** square each offer a quest of that zone (judged on the
   layout you landed in), a gold **!** over their head (and on the maps). One zone at a time is the **bonus zone**
@@ -660,7 +660,9 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
 - **Zone plans** (`src/engine/plans.ts`, `docs/zone-plans.md`; Steve 2026-12-17: "the zones and mobs still feel so
   randomly placed", then "build all the zones", keeping each zone's essence and feel): every wild zone is **one fixed
   map**, laid out from `PLAN_SEED` whatever the seed. The plan names the chunk in each of the 20 slots (north row
-  first; the settlement always in the south row) and what lives there, as `chunk[:mob][@tier][~lone][=Name]`: a
+  first; the settlement where the WoW zone's best-known town is: the Reach and Mistvale in the middle, Duskpine and the
+  Marches east, the Expanse and Crater north, the Highbough Wilds and Verdant Fells west, Dun Khaldar east of the middle, the
+  rest in the south row; danger rising with distance from it) and what lives there, as `chunk[:mob][@tier][~lone][=Name]`: a
   **pocket** (`:mob@tier`) is about SPREAD.count lone wanderers of that kind, made of every group of the zone's tier
   table at that tier holding it (`planGroup`: its casters, leaders and machines come along), at tier 0 (by the
   settlement) to 3 (far out); **quiet ground** (`~lone`) has only `LONE` (3) of a wildlife kind wandering, or nobody.
@@ -675,14 +677,19 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   arriving on its road `EXIT.land` (7) cells inside its way back, facing in (`walkOut` and `travel(..., from)` in
   `sim.ts`; event `flew` with `walked`). Passes pair up on opposite sides (tested), each can be walked out of from its
   landing (tested); shrines and camps keep clear of them. The minimap shows each mouth as a pale blue arrow, and near
-  one the label under it reads "Road to <zone>". The links: the Goldmeadows west to Duskpine Forest and east to the
-  Sunparched Reach; the Reach north to Mistvale and south to the Skyspire Canyons; Duskpine south to Thornmaw Jungle and
-  west to the Weeping Fen; the Canyons east to the Highbough Wilds and south to the Sunscorch Expanse; Mistvale north to
-  the Jadeblight Weald and east to the Sorrowtide Coast; the Fen north to the Highwold and west to the Ashen Steppes; the
-  Highwold north to the Blighted Marches; the Expanse west to Emberfern Crater; the Weald north to Dun Khaldar. The city's
-  south gate stands open (Steve 2026-12-17: "Have the city lead to the first zone"): its road runs out to the city's own
-  pass (`townZone` in `world.ts`, `CITY_OUT` 9 m past the gate) and on to the Goldmeadows' south pass (the plan's
-  `s 16 town`), arriving by the orchard south of Lionsford; walking back in lands you just inside the south gate. The
+  one the label under it reads "Road to <zone>". The links follow WoW's (Steve 2026-12-17): the Goldmeadows west to Duskpine Forest, north to the
+  Weeping Fen and east to the Ashen Steppes; Duskpine south to Thornmaw Jungle; the Fen west to the Sunparched Reach (the
+  crossing between the two halves of the world, as Dustwallow and the Wetlands) and east to the Verdant Fells; the Fells
+  north to the Blighted Marches; the Reach north to Mistvale and west to the Skyspire Canyons; the Canyons west to the
+  Highbough Wilds and south to the Sunscorch Expanse; the Expanse west to Emberfern Crater; Mistvale north to the
+  Jadeblight Weald and east to the Sorrowtide Coast; the Weald north to Dun Khaldar (grid: `docs/zone-plans.md`). The city's
+  grand north gate stands open (Steve 2026-12-17: "Have the city lead to the first zone", "Have the gate open north for
+  the city, so you're progressing forwards", "Like stormwind, have a grander exit also"): a gatehouse of twin
+  blue-roofed towers (`lm_city_gate`, `scripts/blender/city_gate.py`, drawn ×`GRAND.scale` 1.12 over the wall's gate
+  section and its neighbours) at the head of the east lane by the archery range, and three pairs of stone heroes
+  (`lm_hero_statue`) lining the road out (`GRAND` in `town.ts`); the road runs on to the city's pass (`townZone` in
+  `world.ts`, `CITY_OUT` 26 m past the gate, the woods kept off it) and on to the Goldmeadows' south pass (the plan's
+  `s 16 town`), arriving by the orchard south of Lionsford; walking back in lands you just inside the north gate. The
   whole world drawn as one map: project files `world-map/questfall-world-map.png`, grid in `docs/zone-plans.md`.
 - **Settlements:** every wild zone has a small walled one where you land (`layTown` in `src/engine/town.ts`, kind
   `settlement`), laid out afresh with the zone: walls **48 × 32 m** (was the first town's 32 × 24; grown 2026-12-17 so its buildings, drawn bigger, have room; a tower at each corner, the

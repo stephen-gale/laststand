@@ -328,7 +328,7 @@ describe('the world', () => {
       expect([t.wide, t.deep]).toEqual([96, 64]); // (grown with its buildings, 2026-12-17)
       // Inside the walls, on open ground, the flight master beside you, buildings in sight (within 14 m).
       expect(inTown(t, z.start, -4)).toBe(true);
-      for (const g of t.gates) expect(t.pieces.some(p => p.kind === 't_gate_shut' && Math.hypot(p.x - g.at.x, p.z - g.at.z) < 0.5) || g.side === 's').toBe(true); // (a shut gate on each side)
+      for (const g of t.gates) expect(t.pieces.some(p => (g.side === 'n' ? p.kind === 'lm_city_gate' : p.kind === 't_gate_shut') && Math.hypot(p.x - g.at.x, p.z - g.at.z) < 0.5) || g.side === 's').toBe(true); // (a shut gate on each side but the grand north one)
       const v = { ...z.start }; collide(ws, v, PLAYER.radius); expect(Math.hypot(v.x - z.start.x, v.z - z.start.z)).toBeLessThan(0.3);
       expect(z.flight).toBe(t.flight); expect(inTown(t, z.flight.at, -1)).toBe(true);
       expect(Math.hypot(z.flight.at.x - z.start.x, z.flight.at.z - z.start.z)).toBeLessThan(4);
@@ -406,7 +406,7 @@ describe('the world', () => {
       for (const h of t.pieces.filter(p => p.r > 0.6 && p !== bar && !p.kind.startsWith('_'))) expect(Math.hypot(h.x - door.x, h.z - door.z), `${seed} ${h.kind}`).toBeGreaterThan(h.r + 1);
       expect(t.lanes).toHaveLength(houses.length);
       for (const [door, to] of t.lanes) expect(t.streets.some(([a, b]) => Math.abs(Math.hypot(b.x - a.x, b.z - a.z) - Math.hypot(to.x - a.x, to.z - a.z) - Math.hypot(b.x - to.x, b.z - to.z)) < 1e-6)).toBe(true), expect(Math.hypot(door.x - to.x, door.z - to.z)).toBeLessThan(40);
-      expect(t.gates.map(g => g.side).sort()).toEqual(['e', 's', 'w']);
+      expect(t.gates.map(g => g.side).sort()).toEqual(['e', 'n', 's', 'w']); // (the grand north gate open on to the Goldmeadows)
       expect(t.givers).toHaveLength(0); // (no quest givers: they're out in the settlements)
       // Its zone is just the walls and the forest round them (on the maps; no scenery past what you'd see).
       const z = zone(zoneSeed(seed, 'town'));

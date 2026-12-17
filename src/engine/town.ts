@@ -1,7 +1,7 @@
 // The walled towns, built from KayKit's Medieval Hexagon pack. Your city, the one you set out from (four times the first
 // town's size), is a zone of its own, kept from run to run (its name, its roof colour, which buildings it has and where
 // come from its seed, which only "New town" changes), so you get to know it: barracks and an archery range by its north
-// wall, watchtowers along its walls, its east and west gates shut, the south one open onto the road to the Goldmeadows.
+// wall, watchtowers along its walls, its south, east and west gates shut, the north one open onto the road to the Goldmeadows.
 // Every zone out in the wild has a small settlement where you land: a few houses and buildings inside a wall with a gate
 // open, and the flight master.
 import type { Vec } from './types';
@@ -19,6 +19,10 @@ export const TOWN = { wide: 96, deep: 64, seg: 8 };
 const CITY_STRETCH = { x: 1.4, z: 4 / 3 };
 
 export type Side = 'n' | 's' | 'e' | 'w';
+/** The city's grand north gate (lm_city_gate, scripts/blender/city_gate.py): how big it's drawn, its towers' offset and
+ *  bulk (to bump into), and the statues out along the road: how many pairs, how far either side, the first's distance
+ *  out and between them. */
+export const GRAND = { scale: 1.12, tower: 6.05, towerR: 3.0, statues: 3, across: 5, first: 8, apart: 6.5 };
 export const SIDE_OUT: Record<Side, Vec> = { n: { x: 0, z: -1 }, s: { x: 0, z: 1 }, w: { x: -1, z: 0 }, e: { x: 1, z: 0 } };
 
 // (Not the world's own Prop, to keep this file free of world.ts: the same shape.)
@@ -91,10 +95,11 @@ export type TownKind = 'city' | 'settlement';
 const DOOR = { s: 0, n: Math.PI, e: Math.PI / 2, w: -Math.PI / 2 } as const;
 /** The city's own streets beyond the gates' (in plan metres from the walls' middle, x mirrored: the plan has its main
  *  avenue at x -4, the game's south gate at +4): the square, the avenue on north to the Wizard's Sanctum, the street along the
- *  garrison's front, a lane down each side and a street along the south. */
+ *  garrison's front, a lane down each side (the east one on to the north gate) and a street along the south. */
 const CITY_STREETS: [[number, number], [number, number]][] = [
   [[-4, 4], [-4, -12]], [[-29, -7], [26, -7]], [[-9, 1.5], [1, 1.5]], [[-9, 4.5], [1, 4.5]], [[-9, 7], [1, 7]], // (the square: its well in the middle)
   [[-20, -7], [-20, 15]], [[16, -7], [16, 15]], [[-29, 15], [29, 15]],
+  [[16, -7], [16, -19]], [[16, -19], [18.9, -21]], // (the east lane on north to the north gate, the road to the Goldmeadows)
 ];
 /** The city, building by building (Steve, 2026-12-16: hand-built, one city for everyone). In plan metres (see
  *  CITY_STREETS) and the way each door faces. North (the top): the garrison: the barracks, the Wizard's Sanctum at the
@@ -166,10 +171,10 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       const gate = gates.find(g => g.side === side && Math.hypot(g.at.x - at.x, g.at.z - at.z) < 0.5);
       // (The south wall faces the camera: kept low, as the areas' south walls are, so it never hides the town; a gate in
       // it is a plain gap, so the way out shows from above.)
-      // (The city's south gate stands open too: the road out to the Goldmeadows, Steve 2026-12-17.)
-      const open = gate && (!shut || side === 's');
-      if (gate && side === 's') continue;
-      pieces.push({ kind: gate ? (shut ? 't_gate_shut' : 't_gate') : 't_wall', ...at, rot: ns ? 0 : Math.PI / 2, scale: S, r: 0, ...(side === 's' ? { sy: 0.4 } : {}) });
+      // (The city's north gate stands open: the road on to the Goldmeadows, forwards, Steve 2026-12-17.)
+      const open = gate && (!shut || side === 'n');
+      if (gate && side === 's' && !shut) continue;
+      pieces.push({ kind: gate && !(shut && side === 's') ? (open ? 't_gate' : 't_gate_shut') : 't_wall', ...at, rot: ns ? 0 : Math.PI / 2, scale: S, r: 0, ...(side === 's' ? { sy: 0.4 } : {}) });
       for (let f = -seg / 2; f <= seg / 2; f += 1.6) {
         if (open && Math.abs(f) < 2.4) continue; // (the way through)
         pieces.push({ kind: '_wall', x: ns ? at.x + f : at.x, z: ns ? at.z : at.z + f, rot: 0, scale: 1, r: 1 });
@@ -177,6 +182,19 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     }
   };
   (['n', 's', 'w', 'e'] as Side[]).forEach(wallRun);
+  // (The city's north gate a grand one, Steve 2026-12-17: "Like stormwind, have a grander exit also": a gatehouse of
+  // twin blue-roofed towers over the wall's gate section and its neighbours, and heroes in stone lining the road out.)
+  const grand = city ? gates.find(g => g.side === 'n') : undefined;
+  if (grand) {
+    const gp = pieces.find(q => q.kind === 't_gate' && Math.hypot(q.x - grand.at.x, q.z - grand.at.z) < 0.5)!;
+    Object.assign(gp, { kind: 'lm_city_gate', rot: Math.PI, scale: GRAND.scale });
+    for (const q of pieces) if (q.kind === 't_wall' && Math.abs(q.z - grand.at.z) < 0.5 && Math.abs(q.x - grand.at.x) < seg * 1.5) q.kind = '_gone';
+    for (const sx of [-1, 1]) pieces.push({ kind: '_wall', x: grand.at.x + sx * GRAND.tower, z: grand.at.z, rot: 0, scale: 1, r: GRAND.towerR });
+    for (let k = 0; k < GRAND.statues; k++) for (const sx of [-1, 1]) {
+      const at = { x: grand.at.x + sx * GRAND.across, z: grand.at.z - GRAND.first - k * GRAND.apart };
+      pieces.push({ kind: 'lm_hero_statue', ...at, rot: -sx * Math.PI / 2, scale: 1, r: 1.3 });
+    }
+  }
   // A tower at each corner, the south ones low; the north ones watchtowers (a settlement's: one of them); banners in the
   // town's colour either side of each gate.
   const watch = city ? [x0, x1] : [r() < 0.5 ? x0 : x1];
@@ -201,7 +219,8 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   }
   // The streets: from each gate in to the square in the middle.
   const inner = gates.map(g => ({ x: g.at.x - SIDE_OUT[g.side].x * 3, z: g.at.z - SIDE_OUT[g.side].z * 3 }));
-  const streets: [Vec, Vec][] = gates.map((g, k) => [g.at, inner[k]] as [Vec, Vec]).concat(inner.map(p => [p, c] as [Vec, Vec]));
+  // (The city's north gate joins its east lane instead: CITY_STREETS.)
+  const streets: [Vec, Vec][] = gates.map((g, k) => [g.at, inner[k]] as [Vec, Vec]).concat(inner.filter((_, k) => !(city && gates[k].side === 'n')).map(p => [p, c] as [Vec, Vec]));
   // (A big town: lanes across it too, a quarter of the way in from each side, so its blocks fill with houses.)
   if (big > 8) for (const f of [-0.25, 0.25]) {
     streets.push([{ x: x0 + 6, z: c.z + deep * f }, { x: x1 - 6, z: c.z + deep * f }], [{ x: c.x + wide * f, z: z0 + 6 }, { x: c.x + wide * f, z: z1 - 6 }]);

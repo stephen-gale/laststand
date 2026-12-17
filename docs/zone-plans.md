@@ -14,15 +14,19 @@ Zone plans and Walking between zones) are checked by `src/engine/plans.test.ts`.
    `chunks.ts`, the passes first, so the main road runs from the settlement to the zone's ways out).
 2. **Pockets, not scatter**: each mob kind lives in one named slot round its landmark (`:mob@tier`).
 3. **Quiet ground between**: a third to a half of the slots hold no pocket, only a few lone wildlife (`~lone`) or nobody.
-4. **Danger rises with distance**: tier 0 by the settlement (south row) to 3 in the far north; the lair is far out.
+4. **Danger rises with distance**: tier 0 beside the settlement to 3 far from it; the lair is far out. The settlement sits
+   where the WoW zone's best-known town does (Steve 2026-12-17: "for barrens it is iconic for the settlement to be in the
+   centre"): the Reach and Mistvale in the middle, Duskpine and the Marches on the east side, the Expanse and the Crater
+   up north, the Highbough Wilds and the Verdant Fells out west, Dun Khaldar east of the middle; the rest in the south row.
 5. **Landmarks as anchors**: every landmark of the zone's deck has a slot.
-6. **Passes at the edges** to the neighbouring zones, pairing up on opposite sides.
+6. **Passes at the edges** to the neighbouring zones, pairing up on opposite sides, joined as their WoW zones are (Steve
+   2026-12-17: "commonality to what people are used to from wow"): see The world grid.
 7. **Faithful in spirit only**: ingredients and mood from the WoW zone closest to ours, the arrangement our own. Never
    trace a WoW map.
 
 ## Changing a plan
 
-Edit the zone's rows in `plans.ts` (north row first; the settlement in the south row; a cove's north row only shore
+Edit the zone's rows in `plans.ts` (north row first; the settlement anywhere but a cove's north row, which holds only shore
 chunks). A slot is `chunk[:mob][@tier][~lone][=Name]`. Then run `npx vitest run src/engine/plans.test.ts`: it fails if a
 kind of the zone's tier table has no home, if the far row isn't tougher than the near one, or if a pass can't be walked
 out of. Draw the zone top-down to check it (a throwaway vitest dump of `zone(...)` + PIL, as the chunk decks were drawn).
@@ -30,15 +34,24 @@ A new zone needs a plan, and its neighbours an exit to it on the opposite side.
 
 ## The world grid
 
-How the zones sit beside each other (columns west to east, rows north to south; each pair joined by a pass on the
-facing sides, the city by its south gate road to the Goldmeadows' south pass). The world map picture is drawn from
-this grid by a throwaway dump of every zone and PIL (project files `world-map/`).
+How the zones sit beside each other, as WoW's do (Steve 2026-12-17): the Kalimdor-like zones west, the Eastern
+Kingdoms-like east, the Weeping Fen (Wetlands and Dustwallow in one) the crossing between them. Columns west to east,
+rows north to south; each pair joined by a pass on the facing sides; the city south of the Goldmeadows, its grand north
+gate's road on to the meadows' south pass. The world map picture is drawn from this grid by a throwaway dump of every
+zone and PIL (project files `world-map/`).
 
-| | -3 | -2 | -1 | 0 | 1 | 2 |
-|---|---|---|---|---|---|---|
-| -3 | | | | | Dun Khaldar | |
-| -2 | | Blighted Marches | | | Jadeblight Weald | |
-| -1 | | Verdant Fells | | | Mistvale | Sorrowtide Coast |
-| 0 | Ashen Steppes | Weeping Fen | Duskpine Forest | **Goldmeadows** | Sunparched Reach | |
-| 1 | | | Thornmaw Jungle | Kingsreach (city) | Skyspire Canyons | Highbough Wilds |
-| 2 | | | | Emberfern Crater | Sunscorch Expanse | |
+| | -3 | -2 | -1 | 0 | 1 |
+|---|---|---|---|---|---|
+| -4 | | | Dun Khaldar | | |
+| -3 | | | Jadeblight Weald | | |
+| -2 | | | Mistvale | Sorrowtide Coast | Blighted Marches |
+| -1 | Highbough Wilds | Skyspire Canyons | Sunparched Reach | Weeping Fen | Verdant Fells |
+| 0 | Emberfern Crater | Sunscorch Expanse | Duskpine Forest | **Goldmeadows** | Ashen Steppes |
+| 1 | | | Thornmaw Jungle | Kingsreach (city) | |
+
+The links: the Goldmeadows west to Duskpine (Duskwood), north to the Fen (Loch Modan to the Wetlands), east to the
+Ashen Steppes (Redridge to the Burning Steppes), south to the city; Duskpine south to Thornmaw (Stranglethorn); the Fen
+west to the Reach (Dustwallow to the Barrens) and east to the Verdant Fells (Arathi to the Hinterlands); the Fells north
+to the Marches; the Reach north to Mistvale (Ashenvale) and west to the Canyons (Stonetalon); the Canyons west to the
+Highbough Wilds (Feralas) and south to the Expanse (Tanaris); the Expanse west to the Crater (Un'Goro); Mistvale north
+to the Weald (Felwood) and east to the Coast (Azshara); the Weald north to Dun Khaldar (Winterspring).

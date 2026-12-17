@@ -12,13 +12,13 @@ const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
 
 describe('zone plans', () => {
   const W = CHUNK_GRID.w;
-  it('every wild zone has a plan: 20 slots, the settlement in the south row, the lair, every landmark', () => {
+  it('every wild zone has a plan: 20 slots, one settlement, the lair, every landmark', () => {
     for (const k of ZONES) {
       const plan = ZONE_PLANS[k as DungeonKind];
       expect(plan, k).toBeDefined();
       expect(plan!.slots).toHaveLength(20);
       const settle = plan!.slots.findIndex(sl => sl.id === 'settle');
-      expect(Math.floor(settle / W), `${k} settlement row`).toBe(CHUNK_GRID.h - 1);
+      if (k === 'cove') expect(Math.floor(settle / W), `${k} settlement off the shore`).toBeGreaterThan(0); // (elsewhere where the WoW zone's town is)
       expect(plan!.slots.filter(sl => sl.id === 'lair'), `${k} lair`).toHaveLength(1);
       expect(plan!.slots.filter(sl => sl.id === 'settle'), `${k} settle`).toHaveLength(1);
     }
@@ -38,7 +38,7 @@ describe('zone plans', () => {
       for (const e of plan.exits) {
         const back = e.to === 'town' ? zone(zoneSeed(5, 'town')).exits?.find(o => o.to === k) : ZONE_PLANS[e.to as DungeonKind]?.exits.find(o => o.to === k);
         expect(back, `${k} -> ${e.to} has a way back`).toBeDefined();
-        if (e.to !== 'town') expect(back!.side, `${k} -> ${e.to}`).toBe(OPPOSITE[e.side]); // (the city's road loops round from its south gate)
+        expect(back!.side, `${k} -> ${e.to}`).toBe(OPPOSITE[e.side]);
         const slotRow = Math.floor(e.slot / W), slotCol = e.slot % W;
         expect(e.side === 'n' ? slotRow === 0 : e.side === 's' ? slotRow === CHUNK_GRID.h - 1 : e.side === 'w' ? slotCol === 0 : slotCol === W - 1, `${k} exit ${e.side} on its edge`).toBe(true);
       }
@@ -60,9 +60,10 @@ describe('zone plans', () => {
       const z = zone(zoneSeed(5, k)), plan = ZONE_PLANS[k as DungeonKind]!, ch = z.dungeons[0].chunks!;
       const have = new Set(z.camps.flatMap(c => c.enemies)), missing = campTypes(k as DungeonKind).filter(t => !have.has(t));
       expect(missing, `${k} kinds without a home`).toEqual([]);
-      // (The far row's pockets are tougher than the near row's.)
-      const tierOf = (row: number) => { const ts = plan.slots.filter((sl, n) => sl.mob && Math.floor(n / W) === row).map(sl => sl.tier ?? 0); return ts.reduce((a, b) => a + b, 0) / Math.max(1, ts.length); };
-      expect(tierOf(0), k).toBeGreaterThan(tierOf(CHUNK_GRID.h - 1));
+      // (Pockets further from the settlement are tougher than those beside it.)
+      const home = plan.slots.findIndex(sl => sl.id === 'settle'), far = (n: number) => Math.max(Math.abs(n % W - home % W), Math.abs(Math.floor(n / W) - Math.floor(home / W)));
+      const tierOf = (near: boolean) => { const ts = plan.slots.filter((sl, n) => sl.mob && (far(n) <= 1) === near).map(sl => sl.tier ?? 0); return ts.reduce((a, b) => a + b, 0) / Math.max(1, ts.length); };
+      expect(tierOf(false), k).toBeGreaterThan(tierOf(true));
       // (A quiet slot with nobody in it has no camps; a lone one only a few.)
       const slotOf = (x: number, zz: number) => { const i = Math.floor((x / CELL - ch.origin.cx) / 22), j = Math.floor((zz / CELL - ch.origin.cz) / 22); return j * W + i; };
       for (const c of z.camps.filter(c => !c.boss)) { const sl = plan.slots[c.area ?? slotOf(c.x, c.z)]; expect(!!(sl.mob || sl.lone), `${k} camp in quiet ${sl.id}`).toBe(true); }
@@ -70,23 +71,23 @@ describe('zone plans', () => {
   }, 60000);
 
   it('walks you out through a pass into the zone next door, on its road just inside the way back', () => {
-    const s = newGame(5, zoneSeed(5, 'plains'), { level: 3, xp: 0 }), z = zone(s.worldSeed), out = z.exits!.find(e => e.to === 'barrens')!;
+    const s = newGame(5, zoneSeed(5, 'plains'), { level: 3, xp: 0 }), z = zone(s.worldSeed), out = z.exits!.find(e => e.to === 'swamp')!;
     s.player.pos = { x: out.at.x - Math.sign(out.at.x) * (EXIT.wide * 0.4), z: out.at.z }; s.enemies = [];
     let st = s;
     for (let t = 0; t < 12 && zoneKind(st.worldSeed) === 'plains'; t++) st = step(st, idle).state;
-    expect(zoneKind(st.worldSeed)).toBe('barrens');
+    expect(zoneKind(st.worldSeed)).toBe('swamp');
     const there = zone(st.worldSeed).exits!.find(e => e.to === 'plains')!;
     expect(Math.hypot(st.player.pos.x - there.land.x, st.player.pos.z - there.land.z)).toBeLessThan(1);
     for (let t = 0; t < 30; t++) st = step(st, idle).state; // (standing there doesn't send him straight back)
-    expect(zoneKind(st.worldSeed)).toBe('barrens');
+    expect(zoneKind(st.worldSeed)).toBe('swamp');
   });
 
-  it('walks you out of the city by its south gate onto the Goldmeadows, and back in', () => {
+  it('walks you out of the city by its north gate onto the Goldmeadows, and back in', () => {
     let st = newGame(5, zoneSeed(5, 'town'), { level: 1, xp: 0 });
     const out = zone(st.worldSeed).exits!.find(e => e.to === 'plains')!;
     expect(zoneKind(st.worldSeed)).toBe('town');
     st.player.pos = { ...out.land };
-    for (let t = 0; t < 60 * 12 && zoneKind(st.worldSeed) === 'town'; t++) st = step(st, { ...idle, move: { x: 0, z: 1 } }).state;
+    for (let t = 0; t < 60 * 12 && zoneKind(st.worldSeed) === 'town'; t++) st = step(st, { ...idle, move: { x: 0, z: -1 } }).state;
     expect(zoneKind(st.worldSeed)).toBe('plains');
     const back = zone(st.worldSeed).exits!.find(e => e.to === 'town')!;
     expect(Math.hypot(st.player.pos.x - back.land.x, st.player.pos.z - back.land.z)).toBeLessThan(1);
