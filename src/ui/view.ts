@@ -11,7 +11,7 @@ import { ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import type { ShrineKind } from '../engine/talents';
 import { AWAKEN, ENEMIES, RARE, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
-import { CELL, campFire, dungeonAt, zone, type Cave, type DungeonKind } from '../engine/world';
+import { CELL, campFire, dungeonAt, zone, zoneKind, type Cave, type DungeonKind } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
 import { QUESTS, con, type Con } from '../engine/talents';
 import { GAME_ICONS, ICON_TURN, TURN_MATRIX } from './gameIcons';
@@ -25,6 +25,7 @@ import { SwordTrail } from './trail';
 import type { RaceId } from './races';
 import { Folk, type GiverMark } from './folk';
 import { SEE, SIGHT, WorldView, propGroup } from './world';
+import { Sky } from './sky';
 import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, U, applyLook, blobMesh, gradeColour } from './gfx';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -468,6 +469,7 @@ export class View {
   private aura: THREE.Mesh;
   private hearthGlow = 0; // > 0: the Hearthstone being cast (seconds)
   private hemi: THREE.HemisphereLight;
+  private readonly sky = new Sky();
   private under: DungeonKind | null = null; // in the cave, crypt or swamp (their own light and haze), and which
   private caveBits = new THREE.Group(); // torch flames and their glow, the cave mouths, the lantern
   private flames: { s: THREE.Sprite; pool: THREE.Mesh; k: number; sz?: number }[] = [];
@@ -503,6 +505,7 @@ export class View {
     this.scene.add(sun, sun.target);
     this.sun = sun;
     this.scene.add(this.ambient.points);
+    this.scene.add(this.sky.group); // (the sky dome and the far skyline: sky.ts)
     setTerrain(this.renderer, seed, zone(seed)); // (the hills: before the world's built on them)
     this.world = new WorldView(this.scene, seed);
     this.worldSeed = seed;
@@ -941,6 +944,7 @@ export class View {
     this.fx.update(realDt);
     this.updateCamera(px, pz, this.player.root.rotation.y, realDt);
     U.time.value = this.time; this.ambient.update(px, pz, this.camera, this.renderer.domElement.height);
+    this.sky.update(this.camera, this.time, this.sunDir.subVectors(this.sun.position, this.sun.target.position));
     this.renderer.render(this.scene, this.camera);
     this.adapt(realDt);
   }
@@ -1509,8 +1513,9 @@ export class View {
     barrens: [0xd2bc88, 54, 120, 1.5, 0xfff0d0, 3.1, 0xffe0a8], // the savanna: a high, hot sun through a pale golden haze
   };
   private lightKey = '';
+  private readonly sunDir = new THREE.Vector3();
   private caveMode(under: DungeonKind | null, depth: number) {
-    const t = under ? Math.min(1, depth / 10) : 0, key = `${under}:${t.toFixed(2)}`;
+    const t = under ? Math.min(1, depth / 10) : 0, key = `${under}:${t.toFixed(2)}:${zoneKind(this.worldSeed)}`;
     if (key === this.lightKey) return;
     this.lightKey = key; this.under = t > 0.5 ? under : null;
     const a = View.LIGHT.forest, b = View.LIGHT[under ?? 'forest'], mix = (i: number) => a[i] + (b[i] - a[i]) * t;
@@ -1519,6 +1524,7 @@ export class View {
     // (the zone's grade, vignette, rim light and particles: gfx.ts; the sky behind the haze graded as the shaders grade it)
     const kind = t > 0.5 && under ? under : 'forest'; applyLook(kind); this.ambient.setKind(kind);
     col(0, fog.color); gradeColour(col(0, this.scene.background as THREE.Color)); fog.near = mix(1) * SIGHT.k; fog.far = mix(2) * SIGHT.k;
+    this.sky.set(zoneKind(this.worldSeed), kind, fog.color, this.scene.background as THREE.Color);
     this.hemi.intensity = mix(3); col(4, this.hemi.color); this.sun.intensity = mix(5); col(6, this.sun.color);
     if (this.lantern) this.lantern.visible = t > 0.4 && (under === 'cave' || under === 'crypt');
   }
