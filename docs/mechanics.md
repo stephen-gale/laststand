@@ -422,7 +422,7 @@ the band's bottom up to five above it.
   named boss. The ones made up earlier (snares, proclamations, graves, cauldrons, charges) are `off`. No timed quests;
   escorts (WoW has them, untimed) not yet.
   **Objects in the world** (`gather` and `use`, `NODE` in `tuning.ts`, laid out by `src/engine/errands.ts`): taking one
-  lays its things out in the zone you're in (`State.nodes`, laid out afresh each visit, as many as it still wants), each
+  lays its things out in the zone you're in (`State.nodes`, kept where they lie while the zone's the same map, as many as it still wants), each
   glittering gold as a body with loot does, **round the camps of its mobs** (6–11 m out, spread over several) or **about
   the open country** (herbs, away from camps, not in the place you land). **Loot by one, or tap it, within 3.2 m** picks
   it up (`gather`, 2 spare) or **uses the quest's item on it** (`use`: the button shows a hand; the tent goes up in
@@ -571,8 +571,8 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
 ## The world: zones
 - **Zones**, each its own map (a zone's seed is a seed of its own under 2²⁴ plus its place in the list times 2²⁴,
   `zoneSeed` in `src/engine/world.ts`): **the town**, kept from run to run (its seed is the character's, `townSeed`,
-  changed only by New town), and the zones out in the wild, **laid out afresh every time you fly there** (a new
-  seed from the run's random numbers; four tried, for one with enough of the mobs each quest taken for it wants, else the town-seed layout the quests were judged on, which has them):
+  changed only by New town), and the zones out in the wild, **each one fixed, hand-designed map, the same every visit
+  and for every character** (Steve 2026-12-17; its plan in `src/engine/plans.ts`, below; the seed only names it):
   **The Highbough Wilds** (the forest) and a zone for each biome: the Goldmeadows (the starting zone), cave, swamp, crypt, desert, haunted woods,
   jungle, snowfields, dragon peaks, pirate cove, red canyons, Moonwood, Emberfern Crater, the Barrens and the Jadeblight Weald (a new zone goes on the end of `ZONES`). Each is the same size:
   **7 × 6 chunks** of 64 m (448 × 384 m). **Only the zone you're in is laid out in the view and drawn**; which zones
@@ -640,9 +640,9 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   its north row all shore chunks with the sea (never turned; the lair the row below), the sand along the sea its
   shallows. Map letters `~` (shallow water, walkable) and `v` (deep water or lava, not walkable) besides the canyons'.
   Each chunk is a 22 × 22 cell map (**88 m** square) of open country: rock, open ground, chasm, bridge, camps, its
-  landmark, the boss's lair, the settlement's yard. A zone is **5 × 4 chunks** (440 × 352 m), dealt afresh every flight:
-  the settlement on the south edge (never turned), the lair in the north row, **every** set piece (none beside another)
-  and links for the rest (least used first), each turned and mirrored at random. Open world, not a maze (Steve: "not
+  landmark, the boss's lair, the settlement's yard. A zone is **5 × 4 chunks** (440 × 352 m), each placed where the
+  zone's **plan** puts it (below; before the plans they were dealt afresh every flight), turned and mirrored from the
+  zone's own fixed stream (the settlement and shore chunks never turned). Open world, not a maze (Steve: "not
   obvious it's made up by a grid ... not a labyrinth"): chunks open into each other on every side; the ground is read
   through a smooth **warp** (up to 3.5 cells), so seams and straight edges bend away, lone crumbs of rock are tidied, a
   rim of rock 1 to 4 cells deep (by noise) closes the zone, and the second country (Desolace) lies in a ragged round
@@ -657,6 +657,30 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   can also be walked round. The canyons' deck: the Landing, the Matriarch's Crag (lair), six landmark chunks (Harpy
   Roost Crag, Wolf Den Hollow, Totem Ground, Bramble Hollow, Raptor Ridge, Bone Flats on grey Desolace ground) and
   seven links (Twin Mesas, Spire Field, the Great Mesa, Broken Ridge, Rope Bridge Gorge, Red Flats, Grey Flats).
+- **Zone plans** (`src/engine/plans.ts`, `docs/zone-plans.md`; Steve 2026-12-17: "the zones and mobs still feel so
+  randomly placed", then "build all the zones", keeping each zone's essence and feel): every wild zone is **one fixed
+  map**, laid out from `PLAN_SEED` whatever the seed. The plan names the chunk in each of the 20 slots (north row
+  first; the settlement always in the south row) and what lives there, as `chunk[:mob][@tier][~lone][=Name]`: a
+  **pocket** (`:mob@tier`) is about SPREAD.count lone wanderers of that kind, made of every group of the zone's tier
+  table at that tier holding it (`planGroup`: its casters, leaders and machines come along), at tier 0 (by the
+  settlement) to 3 (far out); **quiet ground** (`~lone`) has only `LONE` (3) of a wildlife kind wandering, or nobody.
+  Pockets get tougher with the walk from the settlement (the far row's tiers above the near row's: tested), every
+  kind in the zone's tier table has a home somewhere (tested), and a slot's `=Name` is its place name (exploring, the
+  label under the minimap) in place of its landmark's. The maps are our own, not traced from WoW: each keeps the
+  mood, ground and kinds of places of the WoW zone it stands for (the comment over each plan).
+- **Walking between zones** (Steve 2026-12-17: "entrances and exits to each zone walkable"): a plan's exits
+  (`side slot zone`) are **passes** through the zone's rim, `EXIT.wide` (3) cells across from the middle of the slot's
+  edge out to the zone's box edge, the mountains outside parted round each mouth, the road run out to it. Walk within
+  `WALK_OUT` (6 m) of a mouth and you travel to the zone beyond (any zone, any level: its quests wait on the level),
+  arriving on its road `EXIT.land` (7) cells inside its way back, facing in (`walkOut` and `travel(..., from)` in
+  `sim.ts`; event `flew` with `walked`). Passes pair up on opposite sides (tested), each can be walked out of from its
+  landing (tested); shrines and camps keep clear of them. The minimap shows each mouth as a pale blue arrow, and near
+  one the label under it reads "Road to <zone>". The links: the Goldmeadows west to Duskpine Forest and east to the
+  Sunparched Reach; the Reach north to Mistvale and south to the Skyspire Canyons; Duskpine south to Thornmaw Jungle and
+  west to the Weeping Fen; the Canyons west to the Highbough Wilds and south to the Sunscorch Expanse; Mistvale north to
+  the Jadeblight Weald and east to the Sorrowtide Coast; the Fen north to the Highwold and west to the Ashen Steppes; the
+  Highwold north to the Blighted Marches; the Expanse west to Emberfern Crater; the Weald north to Dun Khaldar. The city
+  isn't joined on foot yet (its gates are shut): fly or hearth there.
 - **Settlements:** every wild zone has a small walled one where you land (`layTown` in `src/engine/town.ts`, kind
   `settlement`), laid out afresh with the zone: walls **48 × 32 m** (was the first town's 32 × 24; grown 2026-12-17 so its buildings, drawn bigger, have room; a tower at each corner, the
   south wall low) with its gates **open**, a well, two homes by the gate, a tavern or blacksmith, a church, lumber mill,

@@ -17,6 +17,8 @@
 //
 // Pure: no DOM, randomness only from the stream it's handed.
 import type { MarkKind } from './landmarks';
+import { SIDE_STEP, type ZonePlan, type Side } from './plans';
+import type { ZoneKind } from './world';
 import type { Vec } from './types';
 
 /** One designed chunk. `role`: the settlement where you land (on the zone's south edge, never turned), the boss's lair
@@ -47,9 +49,16 @@ export interface ChunkLayout {
   /** The roads as walked: each a line of cell middles, from the settlement's gate out. */
   routes: Vec[][];
   lair: Vec; yard: Vec; yardCells: Set<string>;
+  /** The ways out to the neighbouring zones (a planned zone's): `at` the mouth on the zone's edge, `land` where you
+   *  arrive walking in from there, facing `face`. */
+  exits: ChunkExit[];
   /** Each chunk's box in cells, inset (for shrines and the like), in `placed` order. */
   rooms: { x: number; z: number; w: number; h: number }[];
 }
+
+export interface ChunkExit { to: ZoneKind; side: Side; at: Vec; land: Vec; face: number; cells: string[] }
+/** How wide (cells) the way out through the zone's edge is, and how far in (cells) you land walking in. */
+export const EXIT = { wide: 3, land: 7 };
 
 /** A design's map turned and mirrored (memoised per design: ids like 'lair' or 'round' recur from deck to deck, so keyed
  *  by id alone one zone's chunk would be drawn in another's and a seed's layout would hang on which zone was laid first). */
@@ -68,8 +77,15 @@ export function chunkMap(def: ChunkDef, rot: number, flip: boolean): string[] {
 
 /** Deal a zone's chunks: the settlement on the south edge (never turned), the lair in the north row, every set piece
  *  (spread out: none beside another), links for the rest (least used first); each turned and mirrored at random. */
-export function assemble(r: () => number, deck: ChunkDef[]): Placed[] {
+export function assemble(r: () => number, deck: ChunkDef[], plan?: ZonePlan): Placed[] {
   const W = CHUNK_GRID.w, H = CHUNK_GRID.h, CELLS = W * H;
+  // (A planned zone (plans.ts): every slot's chunk as the plan says, only turned and mirrored from the zone's own fixed stream.)
+  if (plan) return plan.slots.map((slot, k) => {
+    const def = deck.find(d => d.id === slot.id);
+    if (!def) throw new Error(`no chunk "${slot.id}" in the deck`);
+    const still = def.role === 'settle' || !!def.edge;
+    return { def, rot: still ? 0 : Math.floor(r() * 4), flip: r() < 0.5, i: k % W, j: Math.floor(k / W) };
+  });
   const of = (role: ChunkDef['role']) => deck.filter(d => d.role === role);
   const settles = of('settle'), lairs = of('lair'), pieces = of('piece'), links = of('link').filter(d => !d.edge), shores = of('link').filter(d => d.edge);
   const shore = deck.some(d => d.edge), north = (k: number) => k < W; // (a shore deck's north row is all shore)
@@ -119,9 +135,9 @@ function smooth(seed: number, g: number) {
 
 /** Lay a zone out from its deck: the chunks dealt, the ground read through the warp, the rock round the edge, the
  *  roads found. The grid sits in the middle of the zone's box (`box` in cells), whatever's round it rock. */
-export function layChunks(r: () => number, deck: ChunkDef[], box: { cx0: number; cx1: number; cz0: number; cz1: number }, markR: (k: string) => number = () => 8, lairR = 3): ChunkLayout {
+export function layChunks(r: () => number, deck: ChunkDef[], box: { cx0: number; cx1: number; cz0: number; cz1: number }, markR: (k: string) => number = () => 8, lairR = 3, plan?: ZonePlan): ChunkLayout {
   const N = CHUNK_CELLS, W = CHUNK_GRID.w, H = CHUNK_GRID.h, C = CHUNK_CELL, GW = W * N, GH = H * N;
-  const placed = assemble(r, deck), maps = placed.map(p => chunkMap(p.def, p.rot, p.flip));
+  const placed = assemble(r, deck, plan), maps = placed.map(p => chunkMap(p.def, p.rot, p.flip));
   const origin = { cx: Math.floor((box.cx0 + box.cx1 + 1 - GW) / 2), cz: Math.floor((box.cz0 + box.cz1 + 1 - GH) / 2) };
   const seed = Math.floor(r() * 2147483647), wx = smooth(seed, 7), wz = smooth(seed ^ 0x5bd1e995, 7), wx2 = smooth(seed ^ 0x2545f491, 3), wz2 = smooth(seed ^ 0x6c078965, 3), rim = smooth(seed ^ 0x1b873593, 5);
   const key = (gx: number, gy: number) => `${origin.cx + gx},${origin.cz + gy}`;
@@ -170,6 +186,30 @@ export function layChunks(r: () => number, deck: ChunkDef[], box: { cx0: number;
   // The settlement's yard: the middle of its cells.
   const ys = [...yardCells].map(k => k.split(',').map(Number));
   const yard = { x: (Math.min(...ys.map(a => a[0])) + Math.max(...ys.map(a => a[0])) + 1) / 2 * C, z: (Math.min(...ys.map(a => a[1])) + Math.max(...ys.map(a => a[1])) + 1) / 2 * C };
+  // The ways out (a planned zone's): from the middle of the slot's edge straight out through the rim to the zone's box
+  // edge, EXIT.wide cells across, then on into the slot until open ground is met, so the road can reach it.
+  const exits: ChunkExit[] = [], key2 = (cx: number, cz: number) => `${cx},${cz}`;
+  for (const ex of plan?.exits ?? []) {
+    const i = ex.slot % W, j = Math.floor(ex.slot / W), [dx, dz] = SIDE_STEP[ex.side];
+    // (The mouth's middle on the box's edge, and the line in from it.)
+    const midGx = dx ? (dx > 0 ? GW - 1 : 0) : i * N + Math.floor(N / 2), midGy = dz ? (dz > 0 ? GH - 1 : 0) : j * N + Math.floor(N / 2);
+    const mcx = origin.cx + midGx, mcz = origin.cz + midGy;
+    const ecx = dx > 0 ? box.cx1 : dx < 0 ? box.cx0 : mcx, ecz = dz > 0 ? box.cz1 : dz < 0 ? box.cz0 : mcz;
+    const cells: string[] = [], half = Math.floor(EXIT.wide / 2);
+    let reach = 0;
+    for (let t = 0; ; t++) {
+      const cx = ecx - dx * t, cz = ecz - dz * t;
+      const inGrid = cx >= origin.cx && cz >= origin.cz && cx < origin.cx + GW && cz < origin.cz + GH;
+      let opened = 0;
+      for (let w = -half; w <= half; w++) { const k = key2(cx + (dz ? w : 0), cz + (dx ? w : 0)); if (open.has(k)) opened++; open.add(k); lava.delete(k); chasm.delete(k); water.delete(k); cells.push(k); }
+      if (inGrid && opened === EXIT.wide) reach++;
+      if (reach >= 2 || t > N) break;
+    }
+    const at = { x: (ecx + 0.5) * C, z: (ecz + 0.5) * C }, land = { x: (ecx - dx * EXIT.land + 0.5) * C, z: (ecz - dz * EXIT.land + 0.5) * C };
+    const line: string[] = [];
+    for (let t = 0; t <= EXIT.land + 1; t++) { const k = key2(ecx - dx * t, ecz - dz * t); open.add(k); lava.delete(k); chasm.delete(k); water.delete(k); line.push(k); }
+    exits.push({ to: ex.to, side: ex.side, at, land, face: Math.atan2(-dx, -dz), cells: line });
+  }
   // Whatever can't be walked to from the settlement is rock.
   const DIR = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   const cellOf = (p: Vec) => `${Math.floor(p.x / C)},${Math.floor(p.z / C)}`, startK = cellOf(yard), seen = new Set([startK]), todo = [startK];
@@ -202,8 +242,10 @@ export function layChunks(r: () => number, deck: ChunkDef[], box: { cx0: number;
     const sx = Math.max(...xs) - Math.min(...xs) + 1, sz = Math.max(...zs) - Math.min(...zs) + 1;
     bridges.push({ cells: run, x: (Math.min(...xs) + Math.max(...xs) + 1) / 2 * C, z: (Math.min(...zs) + Math.max(...zs) + 1) / 2 * C, rot: sz >= sx ? 0 : Math.PI / 2, len: Math.max(sx, sz) * C });
   }
-  const { road, routes } = roads([{ x: yard.x, z: yard.z - (Math.max(...ys.map(a => a[1])) - Math.min(...ys.map(a => a[1])) + 1) / 2 * C - C }, ...anchors, ...(lair ? [lair] : [])], open, bridgeCells, water, smooth(seed ^ 0x7f4a7c15, 4), origin, GW, GH);
-  return { placed, origin, open, road, routes, chasm, alt, water, lava, bridges, camps: camps.filter(reached), anchors, lair: lair ?? yard, yard, yardCells, rooms };
+  const { road, routes } = roads([{ x: yard.x, z: yard.z - (Math.max(...ys.map(a => a[1])) - Math.min(...ys.map(a => a[1])) + 1) / 2 * C - C }, ...exits.map(e => e.land), ...anchors, ...(lair ? [lair] : [])], open, bridgeCells, water, smooth(seed ^ 0x7f4a7c15, 4), origin, GW, GH);
+  // (The road runs on from each exit's landing out through its mouth.)
+  for (const e of exits) for (const k of e.cells) if (open.has(k)) road.add(k);
+  return { placed, origin, open, road, routes, chasm, alt, water, lava, bridges, camps: camps.filter(reached), anchors, lair: lair ?? yard, yard, yardCells, rooms, exits };
 }
 
 /** The roads: from the first point (the settlement's gate) to each of the rest in turn, nearest first, each the

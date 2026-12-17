@@ -1,0 +1,96 @@
+import { describe, expect, it } from 'vitest';
+import { CHUNK_GRID } from './chunks';
+import { OPPOSITE, ZONE_PLANS } from './plans';
+import { newGame, step } from './sim';
+import type { Input } from './types';
+import { CELL, ZONES, campTypes, standable, zone, zoneKind, zoneSeed, type DungeonKind, type ZoneKind } from './world';
+import { EXIT } from './chunks';
+
+// Hand-designed zone plans (plans.ts; Steve, 2026-12-17): every wild zone one fixed map of pockets, quiet ground and
+// passes to its neighbours, laid out the same on every visit.
+const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
+
+describe('zone plans', () => {
+  const W = CHUNK_GRID.w;
+  it('every wild zone has a plan: 20 slots, the settlement in the south row, the lair, every landmark', () => {
+    for (const k of ZONES) {
+      const plan = ZONE_PLANS[k as DungeonKind];
+      expect(plan, k).toBeDefined();
+      expect(plan!.slots).toHaveLength(20);
+      const settle = plan!.slots.findIndex(sl => sl.id === 'settle');
+      expect(Math.floor(settle / W), `${k} settlement row`).toBe(CHUNK_GRID.h - 1);
+      expect(plan!.slots.filter(sl => sl.id === 'lair'), `${k} lair`).toHaveLength(1);
+      expect(plan!.slots.filter(sl => sl.id === 'settle'), `${k} settle`).toHaveLength(1);
+    }
+  });
+
+  it('lays a zone out the same whatever the seed', () => {
+    for (const k of ['plains', 'cove', 'canyons'] as ZoneKind[]) {
+      const a = zone(zoneSeed(3, k)), b = zone(zoneSeed(901, k));
+      expect([...a.dungeons[0].open].sort(), k).toEqual([...b.dungeons[0].open].sort());
+      expect(a.camps.map(c => [c.x, c.z, c.enemies[0]]), k).toEqual(b.camps.map(c => [c.x, c.z, c.enemies[0]]));
+    }
+  });
+
+  it('passes pair up between neighbours, on opposite sides, and can be walked to from the settlement', () => {
+    for (const k of ZONES) {
+      const plan = ZONE_PLANS[k as DungeonKind]!;
+      for (const e of plan.exits) {
+        const back = ZONE_PLANS[e.to as DungeonKind]?.exits.find(o => o.to === k);
+        expect(back, `${k} -> ${e.to} has a way back`).toBeDefined();
+        expect(back!.side, `${k} -> ${e.to}`).toBe(OPPOSITE[e.side]);
+        const slotRow = Math.floor(e.slot / W), slotCol = e.slot % W;
+        expect(e.side === 'n' ? slotRow === 0 : e.side === 's' ? slotRow === CHUNK_GRID.h - 1 : e.side === 'w' ? slotCol === 0 : slotCol === W - 1, `${k} exit ${e.side} on its edge`).toBe(true);
+      }
+      const z = zone(zoneSeed(5, k)), key = (x: number, zz: number) => `${Math.floor(x / CELL)},${Math.floor(zz / CELL)}`;
+      expect(z.exits?.length ?? 0, k).toBe(plan.exits.length);
+      const start = key(z.start.x, z.start.z), seen = new Set([start]), todo = [start];
+      const ok = (cx: number, cz: number) => standable(z, { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL });
+      while (todo.length) { const [x, y] = todo.pop()!.split(',').map(Number); for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = `${x + dx},${y + dz}`; if (!seen.has(n) && ok(x + dx, y + dz)) { seen.add(n); todo.push(n); } } }
+      for (const e of z.exits ?? []) {
+        expect(seen.has(key(e.land.x, e.land.z)), `${k} -> ${e.to} landing reached`).toBe(true);
+        expect(seen.has(key(e.at.x, e.at.z)), `${k} -> ${e.to} mouth reached`).toBe(true);
+        expect(z.dungeons[0].road?.has(key(e.land.x, e.land.z)), `${k} -> ${e.to} on the road`).toBe(true);
+      }
+    }
+  }, 60000);
+
+  it('keeps each kind to its pockets, finds every kind of the zone a home, and gets harder further from the settlement', () => {
+    for (const k of ZONES) {
+      const z = zone(zoneSeed(5, k)), plan = ZONE_PLANS[k as DungeonKind]!, ch = z.dungeons[0].chunks!;
+      const have = new Set(z.camps.flatMap(c => c.enemies)), missing = campTypes(k as DungeonKind).filter(t => !have.has(t));
+      expect(missing, `${k} kinds without a home`).toEqual([]);
+      // (The far row's pockets are tougher than the near row's.)
+      const tierOf = (row: number) => { const ts = plan.slots.filter((sl, n) => sl.mob && Math.floor(n / W) === row).map(sl => sl.tier ?? 0); return ts.reduce((a, b) => a + b, 0) / Math.max(1, ts.length); };
+      expect(tierOf(0), k).toBeGreaterThan(tierOf(CHUNK_GRID.h - 1));
+      // (A quiet slot with nobody in it has no camps; a lone one only a few.)
+      const slotOf = (x: number, zz: number) => { const i = Math.floor((x / CELL - ch.origin.cx) / 22), j = Math.floor((zz / CELL - ch.origin.cz) / 22); return j * W + i; };
+      for (const c of z.camps.filter(c => !c.boss)) { const sl = plan.slots[c.area ?? slotOf(c.x, c.z)]; expect(!!(sl.mob || sl.lone), `${k} camp in quiet ${sl.id}`).toBe(true); }
+    }
+  }, 60000);
+
+  it('walks you out through a pass into the zone next door, on its road just inside the way back', () => {
+    const s = newGame(5, zoneSeed(5, 'plains'), { level: 3, xp: 0 }), z = zone(s.worldSeed), out = z.exits!.find(e => e.to === 'barrens')!;
+    s.player.pos = { x: out.at.x - Math.sign(out.at.x) * (EXIT.wide * 0.4), z: out.at.z }; s.enemies = [];
+    let st = s;
+    for (let t = 0; t < 12 && zoneKind(st.worldSeed) === 'plains'; t++) st = step(st, idle).state;
+    expect(zoneKind(st.worldSeed)).toBe('barrens');
+    const there = zone(st.worldSeed).exits!.find(e => e.to === 'plains')!;
+    expect(Math.hypot(st.player.pos.x - there.land.x, st.player.pos.z - there.land.z)).toBeLessThan(1);
+    for (let t = 0; t < 30; t++) st = step(st, idle).state; // (standing there doesn't send him straight back)
+    expect(zoneKind(st.worldSeed)).toBe('barrens');
+  });
+
+  it('every pass can be walked out of from its landing, nothing in the way', () => {
+    for (const k of ZONES) {
+      const z = zone(zoneSeed(5, k));
+      for (const e of z.exits ?? []) {
+        let st = newGame(5, zoneSeed(5, k), { level: 30, xp: 0 }); st.enemies = []; st.camps.forEach(c => { c.status = 'cleared'; c.timer = 1e9; });
+        st.player.pos = { ...e.land };
+        const d = Math.hypot(e.at.x - e.land.x, e.at.z - e.land.z), move = { x: (e.at.x - e.land.x) / d, z: (e.at.z - e.land.z) / d };
+        for (let t = 0; t < 60 * 12 && zoneKind(st.worldSeed) === k; t++) st = step(st, { ...idle, move }).state;
+        expect(zoneKind(st.worldSeed), `${k} -> ${e.to} (stuck at ${Math.round(st.player.pos.x)},${Math.round(st.player.pos.z)})`).toBe(e.to);
+      }
+    }
+  }, 120000);
+});

@@ -49,6 +49,7 @@ describe('hand-built chunks', () => {
         for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
           const n = `${cx + dx},${cz + dz}`;
           if (dg.open.has(n) || dg.lava.has(n) || dg.built.has(n) || dg.chasm?.has(n)) continue;
+          if (cx + dx < dg.box.cx0 || cx + dx > dg.box.cx1 || cz + dz < dg.box.cz0 || cz + dz > dg.box.cz1) continue; // (past a pass's mouth: you're in the next zone before you get there)
           if (!cellProps(ws, cx + dx, cz + dz).some(p => !SMALL.test(p.kind))) bare.push(n);
         }
       }

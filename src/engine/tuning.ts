@@ -56,6 +56,9 @@ export const FRESH = { zones: 5, quests: 8, zoneFloor: 0.15, questFloor: 0.1, re
 /** The level each wild zone opens at (Steve, 2026-12-16): in the order of the WoW zone it stands for, WoW's 1–60 roughly
  *  halved to our 30 (the level a WoW zone's quests start at). Until then the flight master won't fly you there and no
  *  quests go there; once open, the quests go to a zone they've never been in before any other (lowest first). */
+/** How near (m) the mouth of a zone's pass on its edge you walk before you're off to the zone beyond (plans.ts). */
+export const WALK_OUT = 6;
+
 export const ZONE_LEVEL = {
   plains: 1,       // Elwynn Forest (1)
   barrens: 5,      // the Barrens (10)
