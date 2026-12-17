@@ -10,7 +10,7 @@ import '@fontsource/alegreya-sans/latin-800.css';
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, MOB, SHRINE, con, questLevel, type QuestDef, SHRINE_NAMES, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, spent, tierOpen, xpToNext } from './engine/talents';
 import { ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, setProgress, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, kitOf, onlyFor, slotsFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
-import { atQuests, giverHere, giverXp, baseOf, canRevive, cycleTargets, flights, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
+import { atQuests, giverHere, giverXp, baseOf, canLoot, canRevive, cycleTargets, flights, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
 import { landingPlace, placesOf } from './engine/explore';
 import { WORLD_SEED, ZONES, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './engine/names';
@@ -44,7 +44,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const canvas = $<HTMLCanvasElement>('game');
 const overlay = $('overlay'), banner = $('banner'), buffEl = $('buff');
 const buttonsEl = $('buttons'), frames = $('frames'), rageFill = $('ragefill'), hpFill = $('hpfill'), hpText = $('hptext'), lvl = $('lvl'), xpFill = $('xpfill');
-const questsEl = $('quests'), hearthBtn = $('hearth'), targetEl = $('target'), tgtFill = $('tgtfill'), tgtHp = $('tgthp'), tgtName = $('tgtname'), tgtLvl = $('tgtlvl'), castbar = $('castbar'), errEl = $('err'), questCard = $('questcard'), deathBox = $('deathbox');
+const questsEl = $('quests'), hearthBtn = $('hearth'), lootBtn = $('loot'), targetEl = $('target'), tgtFill = $('tgtfill'), tgtHp = $('tgthp'), tgtName = $('tgtname'), tgtLvl = $('tgtlvl'), castbar = $('castbar'), errEl = $('err'), questCard = $('questcard'), deathBox = $('deathbox');
 const bStyle = $('b-style'), bStrike = $('b-charge'), bPrev = $('b-tprev'), bNext = $('b-tnext'), tcycle = $('tcycle'); // (the big button: Charge)
 const procs = $('procs'), swingBar = document.querySelector('#vitals .swing') as HTMLElement, swingFill = $('swingfill');
 /** Camera: behind him (WoW's third person) or the original top-down view; kept in the browser (Settings → Camera). */
@@ -97,6 +97,13 @@ const DICE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="
 /** A close cross (top right of a screen). */
 const CLOSE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 4.2 12 10.6l6.4-6.4 1.4 1.4-6.4 6.4 6.4 6.4-1.4 1.4-6.4-6.4-6.4 6.4-1.4-1.4 6.4-6.4-6.4-6.4z"/></svg>`;
 /** The Hearthstone: a smooth grey-blue stone with a glowing rune on it (our own drawing). */
+/** Loot's pouch: a drawstring bag of brown leather, tied with a gold cord, a coin's glint at its mouth. */
+const LOOT_ICON = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="lb" cx="38%" cy="40%" r="70%"><stop offset="0" stop-color="#c58a4a"/><stop offset=".6" stop-color="#8a5526"/><stop offset="1" stop-color="#4a2a10"/></radialGradient></defs>`
+  + `<path d="M22 22 Q14 30 12 42 Q11 55 32 56 Q53 55 52 42 Q50 30 42 22 Z" fill="url(#lb)" stroke="#2a1606" stroke-width="2"/>`
+  + `<path d="M23 22 Q20 12 26 10 L32 15 L38 10 Q44 12 41 22 Z" fill="#a8703a" stroke="#2a1606" stroke-width="2"/>`
+  + `<path d="M20 23 Q32 28 44 23" fill="none" stroke="#e8c050" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="25" r="3" fill="#ffe070" stroke="#6a4a10"/>`
+  + `<path d="M19 38 Q22 48 30 51" fill="none" stroke="#e0a868" stroke-width="2" stroke-linecap="round" opacity=".6"/>`
+  + `<path d="M32 2 L33.5 7 L38 8.5 L33.5 10 L32 15 L30.5 10 L26 8.5 L30.5 7 Z" fill="#fff4c0"/></svg>`;
 const HEARTH_ICON = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hs" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#c9d2dc"/><stop offset=".6" stop-color="#7d8b9a"/><stop offset="1" stop-color="#3c4652"/></radialGradient><radialGradient id="hg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#d8f0ff"/><stop offset=".5" stop-color="#5fb0ff"/><stop offset="1" stop-color="#1e5fbf" stop-opacity="0"/></radialGradient></defs>`
   + `<path d="M32 6C46 6 56 16 57 31 58 47 47 58 32 58 17 58 6 47 7 31 8 16 18 6 32 6Z" fill="url(#hs)" stroke="#1b2028" stroke-width="3"/>`
   + `<circle cx="32" cy="33" r="17" fill="url(#hg)" opacity=".85"/>`
@@ -333,15 +340,29 @@ async function start() {
   const hideTip = () => { tipEl.hidden = true; };
   /** What a ding brings, shown one card at a time; the first talent point brings a card explaining talents too, with the
    *  building where this class learns them (`building`). */
-  type Learned = ReturnType<typeof learnedAt>[number] & { building?: { kind: string; scale: number; sy?: number } };
+  type Learned = ReturnType<typeof learnedAt>[number] & { building?: { kind: string; scale: number; sy?: number }; seen?: () => void };
   const learnQueue: Learned[] = [];
   let learnArt: BuildingPortrait | null = null;
   /** The card that explains talents (Steve, 2026-12-16): once per character, with their first talent point (level 10). */
   const talentsCard = (): Learned | null => {
     const b = townOf(state).pieces.find(q => q.kind.startsWith(CLASS_UI[CLS].trainer.piece));
     const where = CLASS_UI[CLS].trainer.name;
-    return { icon: '', name: 'Talents', kind: 'Talent point', building: b,
+    return { icon: '', name: 'Talents', kind: 'Talent point', building: b, seen: () => { profile.talentCard = true; },
       line: `Every level from now on brings a talent point. Talents make your abilities stronger or change how they work.<br><br>When you go back to your city, spend them at the <b>${where}</b>: fly there from any flight master or use your Hearthstone.` };
+  };
+  /** The card that explains transmog (Steve, 2026-12-17): once per character, the first time they come into their city
+   *  after spending a talent point (so never on the visit they spent it, with the trainer still on their mind). */
+  const mogCard = (): Learned | null => {
+    const b = townOf(state).pieces.find(q => q.kind.startsWith('t_blacksmith_'));
+    return { icon: '', name: 'Transmog', kind: 'Wardrobe', building: b, seen: () => { profile.mogCard = true; },
+      line: `Every armour look you pick up is yours to keep, even once you sell the piece.<br><br>Tap the <b>Blacksmith</b> in your city to open the Wardrobe and wear any look you've collected over the gear you have on. Only the look changes: the stats stay the piece's own.` };
+  };
+  /** Into the city: the transmog card, if it's due. */
+  const cityCards = () => {
+    if (profile.mogCard || spent(profile.talents) === 0 || zoneKind(state.worldSeed) !== 'town') return;
+    const c = mogCard(); if (!c) return;
+    learnQueue.push(c);
+    if (!learnOpen && !learnSoon) { learnSoon = true; setTimeout(() => { learnSoon = false; showLearned(); }, 1200); } // (once the loading screen's gone and the city's name has shown)
   };
   let learnOpen = false, learnSoon = false;
   const learnEl = $('learned');
@@ -354,7 +375,8 @@ async function start() {
     const nx = nextLearned(state.level);
     learnEl.innerHTML = `<div class="card${n.building ? ' talents' : ''}"><button class="x" aria-label="Close">×</button><p class="kind">${n.kind}</p>${n.building ? '<canvas class="hall"></canvas>' : `<div class="ic">${n.icon}</div>`}<h2>${n.name}</h2><p>${n.line}</p>${nx && !n.building ? `<p class="next">Next move learned at level ${nx.level}: ${nx.name}</p>` : ''}<button class="ok">OK</button></div>`;
     learnEl.hidden = false;
-    if (n.building) { learnArt = new BuildingPortrait(learnEl.querySelector('canvas')!, n.building); profile.talentCard = true; saveProfile(profile); }
+    if (n.building) learnArt = new BuildingPortrait(learnEl.querySelector('canvas')!, n.building);
+    if (n.seen) { n.seen(); saveProfile(profile); }
     const close = () => { learnEl.hidden = true; learnArt?.dispose(); learnArt = null; if (learnQueue.length) { learnOpen = false; paused = false; showLearned(); return; } learnOpen = false; paused = false; last = performance.now(); };
     learnEl.querySelector('.x')!.addEventListener('click', close); learnEl.querySelector('.ok')!.addEventListener('click', close);
   }
@@ -379,6 +401,8 @@ async function start() {
   controls.enemyAt = (x, y) => view.enemyAt(x, y);
   controls.npcAt = (x, y) => {
     if (paused || state.phase !== 'fight') return false;
+    // A body with quest items in it (sparkling): looted, with every such body near, if you're by one.
+    if (view.corpseAt(x, y)) { if (canLoot(state)) pendingLoot = true; else showErr('You are too far away!'); return true; }
     const spot = view.giverAt(x, y), k = state.givers.findIndex((g, j) => giverHere(state, j) && (g.at ?? j) === spot && g.status !== 'turned');
     if (spot === 'flight') {
       const at = zone(state.worldSeed).flight.at, p = state.player.pos;
@@ -448,7 +472,7 @@ async function start() {
   // (The count is its own span, so the quest log can make it pop as it ticks up.)
   const goalLine = (q: QuestDef, have: number) => q.kind === 'boss' ? `${q.item} slain: <i class="n">${have}</i>/1` : `${q.items}: <i class="n">${Math.min(have, q.need)}</i>/${q.need}`;
   /** Inputs from the HUD, handed to the next tick: a giver spoken to, the Hearthstone used, a zone to fly to. */
-  let pendingTalk: number | null = null, pendingAbandon: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingTame: PetFamily | null = null, pendingRelease = false, pendingRevive = false;
+  let pendingTalk: number | null = null, pendingAbandon: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingTame: PetFamily | null = null, pendingRelease = false, pendingRevive = false, pendingLoot = false;
   const whereLine = (k: ZoneKind) => BIOME_LABEL[k];
   /** A zone's painted icon on the flight master's list (public/zones, scripts/blender/zone_icons.py; Steve 2026-12-16:
    *  to know them at a glance); the city's, the Alliance's lion. */
@@ -550,6 +574,8 @@ async function start() {
   };
   questsEl.addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-giver]'); if (b && !paused && state.phase === 'fight') openQuest(Number(b.dataset.giver), false); });
   hearthBtn.innerHTML = HEARTH_ICON;
+  lootBtn.innerHTML = LOOT_ICON;
+  lootBtn.addEventListener('click', () => { if (!paused && state.phase === 'fight') pendingLoot = true; });
   deathBox.addEventListener('click', e => { if (!(e.target as HTMLElement).closest('button') || paused) return; if (state.phase === 'dead') pendingRelease = true; else if (canRevive(state)) pendingRevive = true; });
   // A tap casts it; held, its tooltip shows instead (and lifting then doesn't cast).
   let hearthHold = 0, hearthTipped = false;
@@ -658,6 +684,7 @@ async function start() {
     overlay.classList.remove('on', 'page'); document.body.classList.remove('menu'); pauseBtn.classList.remove('hidden'); paused = false;
     // The town you're setting out from.
     showBanner(placeNow(), 'Town');
+    cityCards();
   };
   /** The run is over (complete, died or quit): the character keeps its XP and what it found. */
   let ended = false;
@@ -1293,6 +1320,7 @@ async function start() {
           if (pendingTame) { inp.tame = pendingTame; pendingTame = null; }
           if (pendingRelease) { inp.release = true; pendingRelease = false; }
           if (pendingRevive) { inp.revive = true; pendingRevive = false; }
+          if (pendingLoot) { inp.loot = true; pendingLoot = false; }
           const r = step(state, inp);
           state = r.state;
           acc -= TICK;
@@ -1344,7 +1372,7 @@ async function start() {
               profile.townSeed = state.townSeed; profile.recent = structuredClone(state.recent); saveProfile(profile); // (a new town kept from now on; the zone flown to remembered)
               // Another zone: its loading screen while it's laid out and its scenery comes in round you.
               const fade = $('fade'); fade.innerHTML = loadingScreen(esc(placeNow())); fade.classList.add('on'); paused = true; prev = state;
-              acc = 0; setTimeout(() => { view.reset(state); void Promise.all([view.prepare(state), new Promise(r => setTimeout(r, 400))]).then(() => { fade.classList.remove('on'); paused = false; last = performance.now(); setTimeout(keepRun, 0); }); }, 250);
+              acc = 0; setTimeout(() => { view.reset(state); void Promise.all([view.prepare(state), new Promise(r => setTimeout(r, 400))]).then(() => { fade.classList.remove('on'); paused = false; last = performance.now(); setTimeout(keepRun, 0); cityCards(); }); }, 250);
               break;
             }
             if (e.type === 'hearthed') {
@@ -1401,6 +1429,7 @@ async function start() {
     // The Hearthstone: out of town; its cast bar while casting.
     { const z = zone(state.worldSeed), t = z.town; hearthBtn.classList.toggle('hidden', state.worldSeed === state.hearthSeed && !!t && inTown(t, p.pos, 2) && p.hearthT <= 0); } // (not where it would bring you back to)
     if (state.phase !== 'fight') hearthBtn.classList.add('hidden'); // (not as a ghost)
+    lootBtn.classList.toggle('hidden', !canLoot(state)); // (by a body with quest items in it)
     hearthBtn.classList.toggle('casting', p.hearthT > 0);
     // Fallen: Release Spirit; a ghost (the world grey, as WoW's) by its corpse: Resurrect.
     { const dead = state.phase === 'dead', ghost = state.phase === 'ghost', near = ghost && canRevive(state);

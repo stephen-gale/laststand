@@ -2,7 +2,7 @@
 // happened, for the UI to turn into animation, sound and screen effects. No DOM, no timing, no Math.random.
 import { rand } from './rng';
 import {
-  ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   FRESH, ZONE_LEVEL, ZONE_UNLOCK, QUEST, CHAIN, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, type PetFamily, STEALTH, SPRUNG, ownMove,
 } from './tuning';
 import type { CampState, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, Shot, Recent, State, Vec } from './types';
@@ -45,6 +45,10 @@ const angleOf = (v: Vec) => Math.atan2(v.x, v.z);
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const turnTo = (from: number, to: number, max: number) => { const d = wrap(to - from); return from + Math.max(-max, Math.min(max, d)); };
 const alive = (e: Enemy) => e.state !== 'dead';
+/** A body with quest items still in it (it lies till looted). */
+export const lootable = (e: Enemy) => e.state === 'dead' && !!e.loot?.length;
+/** A body done with: nothing in it, and it has lain a little while (CORPSE.fade). */
+const gone = (e: Enemy) => e.state === 'dead' && !lootable(e) && e.t > CORPSE.fade;
 const targetable = (e: Enemy) => alive(e) && e.state !== 'spawn' && e.state !== 'lying';
 
 /** The way you face on landing in a zone: out in the wild, at the settlement's gate you start by (its way out into
@@ -537,13 +541,14 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   if (input.abandon !== undefined && input.abandon !== null) abandon(s, input.abandon, ev);
   if (input.talk !== undefined && input.talk !== null) talk(s, input.talk, ev, input.pick ?? 0, input.bagFull);
   if (input.fly) fly(s, input.fly, ev);
+  if (input.loot && s.phase === 'fight') loot(s, ev);
   for (const e of s.enemies) updateEnemy(s, e, ev);
   updateShots(s, ev);
   updateHearth(s, hp0, ev);
   updateTrap(s, ev);
   assignTokens(s);
   separate(s);
-  s.enemies = s.enemies.filter(e => !(e.state === 'dead' && e.t > 4));
+  s.enemies = s.enemies.filter(e => !gone(e));
   updateCamps(s, ev);
   updateLair(s, ev);
   if (s.phase === 'fight') { updateShrines(s, ev); updateLoot(s, ev, false, input.bagFull); updateCave(s, ev); updateCrumb(s, ev); updateDiscover(s, ev); }
@@ -594,7 +599,7 @@ function fallen(s: State, input: Input, ev: GameEvent[]) {
   for (const e of s.enemies) updateEnemy(s, e, ev);
   updateShots(s, ev);
   separate(s);
-  s.enemies = s.enemies.filter(e => !(e.state === 'dead' && e.t > 4));
+  s.enemies = s.enemies.filter(e => !gone(e));
   if (s.phase === 'ghost') updateCave(s, ev);
 }
 
@@ -1249,6 +1254,9 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     e.hp = 0; e.state = 'dead'; e.t = 0; e.token = false;
     e.knock = { x: e.knock.x * 1.6, z: e.knock.z * 1.6 };
     ev.push({ type: 'kill', id: e.id, pos: { ...e.pos } });
+    // It comes back on its own spot a while later, wherever you are (CAMP.respawn).
+    const camp = e.camp && e.slot !== undefined ? s.camps.find(o => o.id === e.camp) : undefined;
+    if (camp) { let j: number; [j, s.seed] = rand(s.seed); (camp.down ??= {})[e.slot!] = CAMP.respawn * (1 + (j * 2 - 1) * CAMP.jitter); }
     if (e.rare) { // (a rare elite: always a blue; and gone from the maps)
       dropItem(s, e.pos, ev, 1, true);
       const c = s.camps.find(o => o.id === e.camp); if (c) delete c.rare;
@@ -1262,12 +1270,16 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     // The quest: a collect quest's mobs each have a chance of giving one of its items; a slay quest counts its kills; a
     // boss quest ends with him. With them all (or him dead), it's done.
     // (Every quest taken counts: two on the same mobs both go up.)
+    // A collect quest's item goes into the body, to be looted (Steve, 2026-12-17): only while you still need more than
+    // the bodies lying about already hold.
     for (const g of s.givers) {
       const q = questDef(s, g.quest);
       if (g.status !== 'taken' || q.kind === 'boss' || g.have >= q.need || !q.from.includes(e.type) || g.where !== hereKind(s)) continue; // (only its own zone's)
+      if (q.kind === 'collect' && g.have + s.enemies.filter(o => o.loot?.includes(q.id)).length >= q.need) continue;
       let r = 0;
       if (q.chance < 1) [r, s.seed] = rand(s.seed);
       if (r >= q.chance) continue;
+      if (q.kind === 'collect') { (e.loot ??= []).push(q.id); continue; }
       g.have++;
       ev.push({ type: 'questItem', id: q.id, pos: { ...e.pos }, have: g.have, need: q.need }); // (a slay quest's kill pops up like an item: "Bat slain 2/12")
       if (g.have >= q.need) questReady(g, ev);
@@ -1422,7 +1434,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
     if (e.bleedT <= 0) { e.bleed--; e.bleedT = ABILITIES.rend.every; damageEnemy(s, e, e.bleedDmg, { x: 0, z: 0 }, 0, false, 'bleed', 0, ev); if (!alive(e)) return; }
   }
   e.t -= TICK * pace; e.cd -= TICK * pace;
-  if (e.state === 'dead') { e.t += TICK * (2 + pace); return; }
+  if (e.state === 'dead') { e.t += TICK * (1 + pace); return; } // (a second a second: how long it has lain, CORPSE)
   // Whom it's after: you, or the Hunter's pet once it has bitten it (Growl), till the pet falls.
   const pet = e.onPet ? petUp(s) : null;
   if (e.onPet && !pet) e.onPet = false;
@@ -1642,6 +1654,25 @@ function rareFor(worldSeed: number, def: CampDef, gen: number): CampState['rare'
 function freshCamps(worldSeed: number, z: Zone): CampState[] {
   return z.camps.map(c => { const rare = rareFor(worldSeed, c, 0); return { id: c.id, status: 'dormant' as const, timer: 0, ...(rare ? { rare } : {}) }; });
 }
+/** One of a camp's enemies (its `k`th) on its spot: as the camp wakes out of sight (simply standing there, or lying in
+ *  the ground), or `rising` back up in sight once its time is up (CAMP.respawn). */
+function spawnSlot(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent[], lying: boolean, rising = false) {
+  const type = def.enemies[k], a = (k / def.enemies.length) * Math.PI * 2 + 0.4;
+  let r: number; [r, s.seed] = rand(s.seed);
+  const ring = isBoss(type) || def.area !== undefined ? 0 : 2.4 + r * 1.2; // (a lone wanderer stands on its own spot)
+  const home = { x: def.x + Math.sin(a) * ring, z: def.z + Math.cos(a) * ring };
+  const d = ENEMIES[type], level = campLevel(baseOf(s), def.tier, !!d.poise), hp = Math.round(d.hp * mobScale(level).hp);
+  const e: Enemy = { id: s.nextId++, type, level, camp: c.id, slot: k, home: { ...home }, pos: { ...home }, knock: { x: 0, z: 0 }, facing: r * 6.28,
+    hp, maxHp: hp, state: rising ? 'spawn' : lying && RISEN.includes(type) ? 'lying' : 'idle', t: rising ? CAMP.rise : 0, cd: 0.5 + r * 0.5, token: false, orbit: r < 0.5 ? -1 : 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 };
+  s.enemies.push(e);
+  // Now and then one of them is a rare elite (RARE), decided already (rareFor) so the maps show it.
+  if (c.rare?.slot === k) {
+    e.rare = c.rare.name; e.level += RARE.levels;
+    e.hp = e.maxHp = Math.round(d.hp * mobScale(e.level).hp * RARE.hp);
+    ev.push({ type: 'rare', id: e.id, name: e.rare });
+  }
+  if (rising) ev.push({ type: 'spawn', id: e.id });
+}
 function updateCamps(s: State, ev: GameEvent[]) {
   const z = zone(s.worldSeed), p = s.player, defs = campsOf(z), living = new Map<number, Enemy[]>();
   for (const e of s.enemies) if (e.camp && alive(e)) living.set(e.camp, [...(living.get(e.camp) ?? []), e]);
@@ -1649,30 +1680,30 @@ function updateCamps(s: State, ev: GameEvent[]) {
     const def = defs.get(c.id)!;
     const dist = Math.hypot(p.pos.x - def.x, p.pos.z - def.z);
     const mine = living.get(c.id) ?? [];
+    const ground = def.cave ? dungeonAt(z, def)?.kind : undefined, lying = ground === 'crypt' || ground === 'haunted' || ground === 'plague'; // the graveyard's dead lie in the ground till you come close (its spirits and the living drift about)
+    // The killed come back one by one as their time is up, wherever you are (Steve, 2026-12-17: by time, not distance):
+    // in sight they rise where they stood (their bodies gone); out of sight the camp simply has them again.
+    const back: number[] = [];
+    if (c.down) for (const k of Object.keys(c.down)) { if ((c.down[+k] -= TICK) <= 0) { delete c.down[+k]; back.push(+k); } }
+    if (back.length) {
+      s.enemies = s.enemies.filter(e => !(e.camp === c.id && e.state === 'dead' && e.slot !== undefined && back.includes(e.slot)));
+      if (c.status !== 'dormant' && dist < CAMP.wake && s.phase === 'fight') { for (const k of back) spawnSlot(s, c, def, k, ev, false, true); c.status = 'awake'; continue; }
+      if (c.status === 'cleared') c.status = 'dormant';
+    }
     if (c.status === 'dormant' && dist < CAMP.wake && s.phase === 'fight') {
-      const first = s.nextId, ground = def.cave ? dungeonAt(z, def)?.kind : undefined, lying = ground === 'crypt' || ground === 'haunted' || ground === 'plague'; // the graveyard's dead lie in the ground till you come close (its spirits and the living drift about)
-      def.enemies.forEach((type, k) => {
-        const a = (k / def.enemies.length) * Math.PI * 2 + 0.4;
-        let r: number; [r, s.seed] = rand(s.seed);
-        const ring = isBoss(type) || def.area !== undefined ? 0 : 2.4 + r * 1.2; // (a lone wanderer stands on its own spot)
-        const home = { x: def.x + Math.sin(a) * ring, z: def.z + Math.cos(a) * ring };
-        const d = ENEMIES[type], level = campLevel(baseOf(s), def.tier, !!d.poise), hp = Math.round(d.hp * mobScale(level).hp);
-        s.enemies.push({ id: s.nextId++, type, level, camp: c.id, home: { ...home }, pos: { ...home }, knock: { x: 0, z: 0 }, facing: r * 6.28,
-          hp, maxHp: hp, state: lying && RISEN.includes(type) ? 'lying' : 'idle', t: 0, cd: 0.5 + r * 0.5, token: false, orbit: r < 0.5 ? -1 : 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
-        // (No spawning in: the camp wakes out of sight, so they're simply standing there when you come into view.)
-      });
-      // Now and then one of them is a rare elite (RARE), decided already (rareFor) so the maps show it.
-      const e = c.rare ? s.enemies.find(o => o.camp === c.id && o.id === first + c.rare!.slot) : undefined;
-      if (e && c.rare) {
-        e.rare = c.rare.name; e.level += RARE.levels;
-        e.hp = e.maxHp = Math.round(ENEMIES[e.type].hp * mobScale(e.level).hp * RARE.hp);
-        ev.push({ type: 'rare', id: e.id, name: e.rare });
-      }
+      def.enemies.forEach((_, k) => { if (c.down?.[k] === undefined) spawnSlot(s, c, def, k, ev, lying); });
+      // (No spawning in: the camp wakes out of sight, so they're simply standing there when you come into view.)
       c.status = 'awake';
       ev.push({ type: 'campWoke', id: c.id });
     } else if (c.status === 'awake') {
       if (!mine.length) {
-        c.status = 'cleared'; c.timer = CAMP.respawn;
+        // Every one of them down (each on its way back: any without a time yet, gets one).
+        c.down ??= {};
+        def.enemies.forEach((_, k) => { c.down![k] ??= CAMP.respawn; });
+        c.status = 'cleared'; c.timer = Math.max(...Object.values(c.down));
+        // (Its next rare elite, if it has one, is decided now: the maps show it once it's back.)
+        const rare = rareFor(s.worldSeed, def, s.tick);
+        if (rare) c.rare = rare; else delete c.rare;
         // (A lone wanderer's area cheers once all of it is down.)
         const area = def.area, whole = area === undefined || s.camps.every(o => o.status === 'cleared' || defs.get(o.id)!.area !== area);
         if (whole) ev.push({ type: 'campCleared', id: c.id, boss: !!def.boss });
@@ -1681,19 +1712,39 @@ function updateCamps(s: State, ev: GameEvent[]) {
         if (r < LOOT.campChance(s.level) * (area !== undefined ? SPREAD.loot : 1)) dropItem(s, def, ev);
       }
       else if (dist > CAMP.sleep && mine.every(e => e.state === 'idle' || e.state === 'spawn' || e.state === 'home' || e.state === 'lying')) {
-        s.enemies = s.enemies.filter(e => e.camp !== c.id);
+        s.enemies = s.enemies.filter(e => e.camp !== c.id || lootable(e)); // (bodies with quest items in them stay for you)
         c.status = 'dormant';
       }
     } else if (c.status === 'cleared') {
       c.timer -= TICK;
-      if (c.timer <= 0 && dist > CAMP.away) { // (back once you're out of sight of it, maybe with a rare elite of its own)
-        c.status = 'dormant';
-        const rare = rareFor(s.worldSeed, def, s.tick);
-        if (rare) c.rare = rare; else delete c.rare;
-      }
+      if (c.timer <= 0 && !Object.keys(c.down ?? {}).length) c.status = 'dormant';
     }
   }
 }
+
+/** Loot (Steve, 2026-12-17): by a body with quest items in it, every such body near gives them up at once (AoE loot,
+ *  as WoW's), counting towards their quests; looted, they sink away soon after. */
+function loot(s: State, ev: GameEvent[]) {
+  const p = s.player.pos, near = (e: Enemy, r: number) => lootable(e) && Math.hypot(e.pos.x - p.x, e.pos.z - p.z) <= r;
+  if (!s.enemies.some(e => near(e, CORPSE.reach))) return;
+  const bodies = s.enemies.filter(e => near(e, CORPSE.aoe));
+  for (const e of bodies) {
+    for (const id of e.loot!) {
+      const g = s.givers.find(g => g.quest === id && g.status === 'taken');
+      if (!g) continue; // (given up since)
+      const q = questDef(s, id);
+      if (g.have >= q.need) continue;
+      g.have++;
+      ev.push({ type: 'questItem', id, pos: { ...e.pos }, have: g.have, need: q.need });
+      if (g.have >= q.need) questReady(g, ev);
+    }
+    e.loot = []; e.t = 0; // (it lies a moment longer, then sinks away)
+  }
+  ev.push({ type: 'looted', ids: bodies.map(e => e.id), pos: { ...p } });
+}
+
+/** Whether Loot would do anything where you stand (the button shows then). */
+export const canLoot = (s: State) => s.phase === 'fight' && s.enemies.some(e => lootable(e) && Math.hypot(e.pos.x - s.player.pos.x, e.pos.z - s.player.pos.z) <= CORPSE.reach);
 
 /** A camp's enemies all join in once one of them notices you or gets hit; the wild things that leave you be (PASSIVE)
  *  only once one of the camp is hit (`provoked`). */

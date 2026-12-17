@@ -187,7 +187,7 @@ function parts(kind: string, g: GLTF) {
       const glow = al.glow?.[material.name];
       if (glow) (material as THREE.MeshStandardMaterial).emissive.setRGB(...glow);
     }
-    // Models shipped without normals (the simplified nature trees) are drawn flat-shaded: faceted, as made.
+    // A model shipped without normals is drawn flat-shaded (none now: scripts/smooth.mjs gives every model smoothed ones).
     if (!m.geometry.attributes.normal) { material = material.clone(); (material as THREE.MeshStandardMaterial).flatShading = true; }
     // (Painted detail over the flat colours: paint.ts. Its own material per kind, as built and grown things differ.)
     const role = paintRole(kind, al?.file ?? kind), painted = !isGear(kind);

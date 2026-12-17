@@ -5,6 +5,7 @@ import { isCaster, type ClassId } from '../engine/loot';
 import type { RaceId } from './races';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+import { tessellateScene } from './tessellate';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { figureHeights, paintFigure } from './paint';
 
@@ -120,8 +121,26 @@ export interface Figure {
   materials: THREE.MeshStandardMaterial[];
 }
 
+/** The box round what's shown of a model: the hidden gear it carries (every plate, leather and cloth set, a helm with a tall
+ *  plume among them) is left out, or a bare hero would be shrunk to fit his tallest helmet. */
+function shownBox(o: THREE.Object3D): THREE.Box3 {
+  const box = new THREE.Box3();
+  const walk = (x: THREE.Object3D) => {
+    if (!x.visible) return;
+    if ((x as THREE.Mesh).isMesh) box.union(new THREE.Box3().setFromObject(x, true)); // (a mesh's own children come in with it: KayKit's are bare)
+    else x.children.forEach(walk);
+  };
+  walk(o);
+  return box.isEmpty() ? new THREE.Box3().setFromObject(o, true) : box;
+}
+
+/** The heroes (every class and race, wherever they're drawn: in the world, on the character select's dais, on the paper
+ *  doll and in the portraits) are seen closest, so their outlines are rounded out (tessellate.ts), once, on first use. */
+const HERO = /^(knight|rogue|mage)(_[a-z]+)?$/, rounded = new Set<ModelKey>();
+
 export function makeFigure(key: ModelKey, height?: number): Figure {
   const g = loaded.get(key)!;
+  if (HERO.test(key) && !rounded.has(key)) { tessellateScene(g.scene); rounded.add(key); }
   const body = cloneSkinned(g.scene);
   const materials: THREE.MeshStandardMaterial[] = [];
   body.traverse(o => {
@@ -146,12 +165,12 @@ export function makeFigure(key: ModelKey, height?: number): Figure {
   // Scale to height and stand on the floor (measured on this copy, the same way the healer game does). Characters are
   // measured before their head is shrunk, so the body keeps its size rather than growing to fill the height, then
   // stretched a little taller and slimmer (PROPORTIONS): athletic, not chunky.
-  const shape = CHARACTERS.includes(key);
+  const shape = CHARACTERS.includes(key) || key.startsWith('folk_'); // (the races' townsfolk are their heroes' figures: drawn the same way)
   const want = height ?? HEIGHT[key];
   const root = new THREE.Group();
   if (want) {
     body.updateMatrixWorld(true); // (so a skinned mesh is measured posed by its bones: the FBX-converted vermin's skeletons carry a ×0.01 scale)
-    const box = new THREE.Box3().setFromObject(body, true), tall = box.getSize(new THREE.Vector3()).y || 1;
+    const box = shownBox(body), tall = box.getSize(new THREE.Vector3()).y || 1;
     const k = want / tall, ky = k * (shape ? PROPORTIONS.tall : 1), kxz = k * (shape ? PROPORTIONS.slim : 1);
     body.scale.set(body.scale.x * kxz, body.scale.y * ky, body.scale.z * kxz);
     body.position.y = -box.min.y * ky;

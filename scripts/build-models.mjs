@@ -16,6 +16,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { copyToDocument, dedup, meshopt, prune, resample, simplify, textureCompress, unpartition, weld } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
+import { creaseFor, smoothNormals } from './smooth.mjs';
 import sharp from 'sharp';
 import { statSync } from 'node:fs';
 import { addUal, isKayKit, ualFor } from './ual.mjs';
@@ -567,8 +568,8 @@ for (const [key, src] of Object.entries(PROPS)) {
       if (key.startsWith('sn_')) { m.setBaseColorFactor(/snow/i.test(m.getName()) ? [0.86, 0.9, 0.97, a] : leaf ? [r * 1.1, g * 1.4, b * 1.2, a] : [Math.min(1, r * 1.5), Math.min(1, g * 1.5), Math.min(1, b * 1.5), a]); continue; }
       m.setBaseColorFactor(leaf ? [Math.min(1, r * 1.3), Math.min(1, g * 2.1), Math.min(1, b * 1.2), a] : [Math.min(1, r * 1.35), Math.min(1, g * 1.35), Math.min(1, b * 1.35), a]);
     }
-    // (Faceted models split every corner by its normal, so nothing would merge: the normals go, the game draws them
-    // flat-shaded, and the shared corners can then be simplified.)
+    // (Faceted models split every corner by its normal, so nothing would merge: the normals go, the shared corners can
+    // then be simplified, and smooth.mjs gives them smoothed normals back below.)
     for (const mesh of doc.getRoot().listMeshes()) for (const prim of mesh.listPrimitives()) prim.setAttribute('NORMAL', null);
     await MeshoptSimplifier.ready;
     await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: 0.45, error: 0.015 }));
@@ -581,7 +582,7 @@ for (const [key, src] of Object.entries(PROPS)) {
   }
   const big = key.startsWith('mk_'); // (the MegaKit's trim sheets)
   await doc.transform(prune(), dedup(), weld(), textureCompress({ encoder: sharp, targetFormat: 'webp', resize: big ? [256, 256] : [512, 512], lossless: !big, quality: 80 }), prune());
-  await doc.transform(meshopt({ encoder: MeshoptEncoder }));
+  await doc.transform(smoothNormals(creaseFor(key)), meshopt({ encoder: MeshoptEncoder })); // (faceting smoothed out: smooth.mjs)
   await io.write(`public/models/props/${key}.glb`, doc);
   console.log('prop', key.padEnd(14), `${(statSync(`public/models/props/${key}.glb`).size / 1024).toFixed(0)} KB`);
 }
@@ -674,7 +675,7 @@ for (const [key, m] of Object.entries(MODELS)) {
   if (m.simplify) { await MeshoptSimplifier.ready; await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: m.simplify, error: 0.005 })); } // (the Pirate Kit's people: 10,000–15,000 triangles each)
   await doc.transform(resample(), prune(), dedup(), weld(),
     textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [512, 512], lossless: true }), prune());
-  await doc.transform(meshopt({ encoder: MeshoptEncoder }));
+  await doc.transform(smoothNormals(creaseFor(key)), meshopt({ encoder: MeshoptEncoder })); // (faceting smoothed out: smooth.mjs)
   const out = `public/models/${key}.glb`;
   await io.write(out, doc);
   const size = statSync(out).size; total += size;

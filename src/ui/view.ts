@@ -11,7 +11,7 @@ import { ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import type { ShrineKind } from '../engine/talents';
 import { AWAKEN, ENEMIES, RARE, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
-import { CELL, campFire, dungeonAt, zone, type Cave, type DungeonKind } from '../engine/world';
+import { CELL, campFire, dungeonAt, zone, zoneKind, type Cave, type DungeonKind } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
 import { QUESTS, con, type Con } from '../engine/talents';
 import { GAME_ICONS, ICON_TURN, TURN_MATRIX } from './gameIcons';
@@ -25,6 +25,7 @@ import { SwordTrail } from './trail';
 import type { RaceId } from './races';
 import { Folk, type GiverMark } from './folk';
 import { SEE, SIGHT, WorldView, propGroup } from './world';
+import { Sky } from './sky';
 import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, U, applyLook, blobMesh, gradeColour } from './gfx';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -44,6 +45,8 @@ interface EnemyView {
   /** Its own idle and death (its type's, or the Universal Animation Library's: scripts/ual.mjs), and how many blows it
    *  has struck and taken (its attacks and hit reactions take turns), and the attack it's striking with now. */
   idle: string; death: string; blows: number; hits: number; atk: Clip | null;
+  /** Gold glints twinkling over its body while there are quest items in it to loot (made the first time). */
+  sparkle?: THREE.Group;
 }
 
 /** A model's clip, or its type's own if the model hasn't that one. */
@@ -468,6 +471,7 @@ export class View {
   private aura: THREE.Mesh;
   private hearthGlow = 0; // > 0: the Hearthstone being cast (seconds)
   private hemi: THREE.HemisphereLight;
+  private readonly sky = new Sky();
   private under: DungeonKind | null = null; // in the cave, crypt or swamp (their own light and haze), and which
   private caveBits = new THREE.Group(); // torch flames and their glow, the cave mouths, the lantern
   private flames: { s: THREE.Sprite; pool: THREE.Mesh; k: number; sz?: number }[] = [];
@@ -503,6 +507,7 @@ export class View {
     this.scene.add(sun, sun.target);
     this.sun = sun;
     this.scene.add(this.ambient.points);
+    this.scene.add(this.sky.group); // (the sky dome and the far skyline: sky.ts)
     setTerrain(this.renderer, seed, zone(seed)); // (the hills: before the world's built on them)
     this.world = new WorldView(this.scene, seed);
     this.worldSeed = seed;
@@ -595,6 +600,18 @@ export class View {
       if (d < bestD) { bestD = d; best = id; }
     }
     return best;
+  }
+
+  /** Whether a body with quest items in it (sparkling) is drawn near a point on the screen, for tapping one to loot. */
+  corpseAt(x: number, y: number): boolean {
+    const c = this.renderer.domElement;
+    for (const v of this.enemies.values()) {
+      if (!v.sparkle?.visible) continue;
+      const p = v.sparkle.position.clone(); p.y += 0.4; p.project(this.camera);
+      if (p.z > 1) continue;
+      if (Math.hypot((p.x + 1) / 2 * c.clientWidth - x, (1 - p.y) / 2 * c.clientHeight - y) < 60) return true;
+    }
+    return false;
   }
 
   /** Where his feet are on screen (for the pop-ups under him). */
@@ -795,6 +812,7 @@ export class View {
 
   private removeEnemy(v: EnemyView) {
     this.scene.remove(v.fig.root, v.shadow, v.zone);
+    if (v.sparkle) this.scene.remove(v.sparkle);
   }
 
   private addEnemy(e: Enemy): EnemyView {
@@ -941,6 +959,7 @@ export class View {
     this.fx.update(realDt);
     this.updateCamera(px, pz, this.player.root.rotation.y, realDt);
     U.time.value = this.time; this.ambient.update(px, pz, this.camera, this.renderer.domElement.height);
+    this.sky.update(this.camera, this.time, this.sunDir.subVectors(this.sun.position, this.sun.target.position));
     this.renderer.render(this.scene, this.camera);
     this.adapt(realDt);
   }
@@ -1046,6 +1065,29 @@ export class View {
     else loop(f, s.style === 'two' ? '2H_Melee_Idle' : 'Idle', 0.18); // (two-handed: the weapon held ready)
   }
 
+  /** WoW's loot glitter: a few gold glints twinkling over a body while there are quest items in it. */
+  private drawSparkle(v: EnemyView, e: Enemy, x: number, z: number) {
+    const on = !!e.loot?.length && v.deadT >= 0.6; // (once it has fallen)
+    if (!on) { if (v.sparkle) v.sparkle.visible = false; return; }
+    if (!v.sparkle) {
+      v.sparkle = new THREE.Group();
+      for (let k = 0; k < 7; k++) {
+        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: k % 3 ? 0xffd860 : 0xfff4c0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+        const a = k * 2.4, r = 0.25 + (k % 3) * 0.22;
+        s.position.set(Math.cos(a) * r, 0.15 + (k % 4) * 0.18, Math.sin(a) * r);
+        v.sparkle.add(s);
+      }
+      this.scene.add(v.sparkle);
+    }
+    v.sparkle.visible = true;
+    v.sparkle.position.set(x, heightAt(x, z), z);
+    v.sparkle.children.forEach((s, k) => {
+      const tw = Math.max(0, Math.sin(this.time * (3.1 + k * 0.37) + k * 1.7));
+      s.scale.setScalar(0.12 + tw * 0.5);
+      s.position.y = 0.15 + (k % 4) * 0.18 + ((this.time * 0.35 + k * 0.29) % 1) * 0.35;
+    });
+  }
+
   private animateEnemy(v: EnemyView, e: Enemy, x: number, z: number, dt: number) {
     const c = CLIPS[e.type], d = ENEMIES[e.type], f = v.fig;
     const moved = Math.hypot(x - v.lastPos.x, z - v.lastPos.y) / Math.max(dt, 1e-4);
@@ -1105,6 +1147,8 @@ export class View {
       case 'dead':
         if (changed) { once(f, v.death, 0.05, (e.type === 'goblin' ? 1.6 : 1.3) * (v.death === 'UAL_Death' ? 1.6 : 1)); v.deadT = 0; } // (the library's fall is long: quickened)
         v.deadT += dt;
+        if (e.loot?.length) v.deadT = Math.min(v.deadT, 1.5); // (quest items still in it: it lies there till looted, then sinks away)
+        this.drawSparkle(v, e, x, z);
         if (!f.actions[c.death]) { v.shadow.visible = false; f.root.position.y = -v.deadT * 2.2; break; } // (a tentacle sinks back under the water)
         v.shadow.visible = v.deadT < 2.5;
         if (v.deadT > 2.5) f.root.position.y = -(v.deadT - 2.5) * 0.8; // sink away
@@ -1359,6 +1403,12 @@ export class View {
         case 'questDone': sfx.questDone(); buzz([20, 30, 40]); this.fx.ding(at(p.pos.x, p.pos.z, 0)); break;
         case 'hearth': sfx.hearth(e.on); this.hearthGlow = e.on ? 0.001 : 0; break;
         case 'hearthed': sfx.hearthed(); buzz([20, 40, 20]); this.hearthGlow = 0; this.fx.ding(at(e.to.x, e.to.z, 0), 0x7fb8ff); this.fx.ring(at(e.to.x, e.to.z, 0.05), 2.2, 0x7fb8ff, 0.7, 0.3); break;
+        case 'looted': {
+          // Loot (AoE): a rustle of the pouch, and a puff of gold off every body it came from.
+          sfx.pickup(); buzz(12);
+          for (const id of e.ids) { const v = this.enemies.get(id); if (v) this.fx.sparksAt(v.fig.root.position.clone().setY(heightAt(v.fig.root.position.x, v.fig.root.position.z) + 0.3), new THREE.Vector3(0, 1.2, 0), 10, 0xffd860); }
+          break;
+        }
         case 'questItem': {
           // One of the quest's items (or a slay quest's kill, "Bat slain"): its name floats up gold from the kill, with a soft chime.
           const q = QUESTS.find(x => x.id === e.id)!;
@@ -1509,8 +1559,9 @@ export class View {
     barrens: [0xd2bc88, 54, 120, 1.5, 0xfff0d0, 3.1, 0xffe0a8], // the savanna: a high, hot sun through a pale golden haze
   };
   private lightKey = '';
+  private readonly sunDir = new THREE.Vector3();
   private caveMode(under: DungeonKind | null, depth: number) {
-    const t = under ? Math.min(1, depth / 10) : 0, key = `${under}:${t.toFixed(2)}`;
+    const t = under ? Math.min(1, depth / 10) : 0, key = `${under}:${t.toFixed(2)}:${zoneKind(this.worldSeed)}`;
     if (key === this.lightKey) return;
     this.lightKey = key; this.under = t > 0.5 ? under : null;
     const a = View.LIGHT.forest, b = View.LIGHT[under ?? 'forest'], mix = (i: number) => a[i] + (b[i] - a[i]) * t;
@@ -1519,6 +1570,7 @@ export class View {
     // (the zone's grade, vignette, rim light and particles: gfx.ts; the sky behind the haze graded as the shaders grade it)
     const kind = t > 0.5 && under ? under : 'forest'; applyLook(kind); this.ambient.setKind(kind);
     col(0, fog.color); gradeColour(col(0, this.scene.background as THREE.Color)); fog.near = mix(1) * SIGHT.k; fog.far = mix(2) * SIGHT.k;
+    this.sky.set(zoneKind(this.worldSeed), kind, fog.color, this.scene.background as THREE.Color);
     this.hemi.intensity = mix(3); col(4, this.hemi.color); this.sun.intensity = mix(5); col(6, this.sun.color);
     if (this.lantern) this.lantern.visible = t > 0.4 && (under === 'cave' || under === 'crypt');
   }

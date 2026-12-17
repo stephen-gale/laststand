@@ -364,7 +364,13 @@ the band's bottom up to five above it.
   | Old Thunderhoof | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the Barrens' far quarter | — | 320 |
   | The Witch Doctor | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the jungle's far chunk | — | 320 |
 
-  A collect quest's items float up in quest yellow from the kill with a chime; the bar at the top counts them
+  **Looting** (Steve, 2026-12-17, as WoW): a collect quest's item goes into the body of the mob that drops it (by the
+  quest's chance, and only while you still need more than the bodies lying about already hold), and a body with quest
+  items in it glitters gold and lies there till you loot it. Within **4.5 m** of one, a pouch button (**Loot**) shows over
+  the Hearthstone; tapping it, or tapping a glittering body, loots **every** such body within **14 m** at once (AoE
+  loot), each item floating up from its body. Looted bodies, and bodies with nothing in them, sink away **4 s** later
+  (`CORPSE` in `src/engine/tuning.ts`). Slay quests count their kills as they fall, with no looting.
+  A collect quest's items float up in quest yellow from the body as you loot it with a chime; the bar at the top counts them
   (Skeleton bones 3 / 10), or a slay quest's kills (Goblins slain 4 / 15); a slay quest ends on its last kill, with no
   boss. A **boss quest** sends you to **his lair** on his own ground (the guide arrow leads there): the forest's boss in
   the ruins, each zone's in its chunk the longest walk from the flight point. As you come within **48 m** of it he rises there
@@ -680,8 +686,11 @@ the band's bottom up to five above it.
   within **8.5 m**, and once one notices you (or is hit) the whole camp comes. **Gentle wild animals** (foxes, stags,
   tallgrass striders, Highbough's faerie dragons, the red canyons' Rimrock Giants, the jungle's plant-eating dinosaurs and the pirate cove's crabs: `PASSIVE` in `src/engine/tuning.ts`) never notice you (their name shows yellow on the target frame, as WoW's neutral mobs; a hostile one's name takes its level's colour, as the level does: white within 2 levels of you, green below, red above, grey far below): they leave you be until you hit one of their camp,
   then the whole camp comes; wolves, bulls and the rest come for you unprovoked (and bring any stags in with them). Chase them more than **22 m** from their
-  camp and they give up, walk home and heal. An untouched camp goes back to sleep when you're **64 m** away. A cleared
-  camp comes back **45 s** later, once you're 52 m away (out of sight).
+  camp and they give up, walk home and heal. An untouched camp goes back to sleep when you're **64 m** away. **Respawns
+  are by time, not distance** (Steve, 2026-12-17): every mob killed comes back on its own spot **60 s** (±25%) after it
+  fell, wherever you are; in sight it rises out of the ground there (its body gone, loot and all), out of sight the camp
+  simply has it again for when you come. Walking off and back no longer refills a camp. (A rare elite, if the camp gets a
+  new one, is decided as the whole camp is cleared.)
 - **Mob areas, no packs** (Steve, 2026-12-16: as in WoW, mobs don't walk in packs but alone, each kind in an area of its
   own, about ten of them, so a gathering quest is done in one place without travelling; `spreadCamps` in `world.ts`,
   `SPREAD` in `tuning.ts`). In every wild zone each chunk is one **mob area**: its camps all take one kind (one
@@ -913,7 +922,7 @@ the band's bottom up to five above it.
   "Goblins slain: 4/8", "Chieftain slain: 0/1"; "Complete" in green once done). Tap one for its card. As a count goes up its
   number pops: the old one swells to twice its size, glowing gold, turns to the new one at its biggest and shrinks back over a
   second (the last one shows its full count popping before the line reads Complete). Every kill that counts (a slay quest's
-  as well as a collect quest's item) floats up in quest yellow from the mob ("Goblin ear 3/12", "Bat slain 5/12").
+  as well as a collect quest's item, as it's looted) floats up in quest yellow from the mob ("Goblin ear 3/12", "Bat slain 5/12").
 - **The target frame** (on the right, mirrored: its portrait, then name and health under it, the health draining toward the right): what you've targeted, its portrait (live,
   framed on its head), its level coloured by how it compares with yours (?? for a skull), its name and its health (with
   numbers). A boss's and his escort's portrait has a gold, winged frame, as WoW's elites. Its debuffs (Rend, Sunder Armour, Poison Sting, Hunter's Mark) show as icons under its health, as over its health bar; his own frame has a row for his (none yet).
@@ -1650,6 +1659,8 @@ Steve, 2026-12-15: each class has **one epic (purple) set**, the best there is, 
   banner ("[name] · Epic!"), the golden flash and a sound of its own (`sfx.epicDrop`).
 
 ## Transmog (the wardrobe)
+A card explains it once per character (Steve, 2026-12-17; `mogCard` on the character): the first time they come into
+their city (flown, hearthed or setting out) after spending a talent point, so never on the visit they spent it.
 Steve, 2026-12-15: every armour piece of your own kind (plate, leather or cloth) you pick up **collects its look for good**
 (`looks` on the character: the slot and its class, Recruit's to Champion's; an epic counts as the top class), even once
 it's sold or discarded; what's worn and in the bag count too. **Tap the city's blacksmith** (every city has one: the
