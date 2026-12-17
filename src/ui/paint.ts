@@ -148,7 +148,7 @@ const bark: Draw = (g, S, r) => {
 };
 
 /** How strong the painted detail is (1: as drawn) and how much darker models are at the foot (1: a little over a third). */
-export const PAINT = { detail: Number(new URLSearchParams(location.search).get('paint') ?? 1), shade: 1 };
+export const PAINT = { detail: 1, shade: 1 }; // (Steve chose the stronger of two samples, 2026-12-17)
 
 let tex: [THREE.DataTexture, THREE.DataTexture] | null = null;
 function textures() {
