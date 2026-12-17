@@ -134,7 +134,8 @@ the band's bottom up to five above it.
   before it** (`ZONE_UNLOCK`, Steve 2026-12-17): in that order, a chain from the Goldmeadows, a zone opens at its level
   only once **3 quests** have been handed in in the zone that opens just before it (`zoneLock`, `zoneBefore`;
   `recent.done`, quests handed in per zone, kept with the character); a zone the quests have already been in
-  (`recent.been`) stays open. Handing in the quest that opens one shows "<zone> now open" (event `zoneOpened`); a level-up
+  (`recent.been`) skips those quests but **still waits on its level** (Steve 2026-12-17: an older character saw the
+  Highbough Wilds open second), and the quests' zone, or one you hold quests from, stays open. Handing in the quest that opens one shows "<zone> now open" (event `zoneOpened`); a level-up
   that reaches a zone still waiting on quests says how many more and where. Quests only go to open zones (levels
   1–4: the starting zone's, over and over), and **a zone the quests have never been in for this character goes first**
   (`recent.been`, kept with the character; the earliest-opening first), so a zone newly opened is where they go next; once
@@ -598,7 +599,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   Roost Crag, Wolf Den Hollow, Totem Ground, Bramble Hollow, Raptor Ridge, Bone Flats on grey Desolace ground) and
   seven links (Twin Mesas, Spire Field, the Great Mesa, Broken Ridge, Rope Bridge Gorge, Red Flats, Grey Flats).
 - **Settlements:** every wild zone has a small walled one where you land (`layTown` in `src/engine/town.ts`, kind
-  `settlement`), laid out afresh with the zone: walls **32 × 24 m** (the first town's size; a tower at each corner, the
+  `settlement`), laid out afresh with the zone: walls **48 × 32 m** (was the first town's 32 × 24; grown 2026-12-17 so its buildings, drawn bigger, have room; a tower at each corner, the
   south wall low) with its gates **open**, a well, two homes by the gate, a tavern or blacksmith, a church, lumber mill,
   windmill or blacksmith, and two more homes (as many as fit); two guards inside the first gate, folk at doors and by the
   well, one or two walking; the **flight master** inside, near the first gate; **three quest givers** about its middle,
@@ -613,7 +614,9 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
 - **Your city** (the town you set out from; labelled City) is a zone of its own: a big walled town in the middle of the grid, the forest thick all
   round it outside its walls. A city is a name (one of 24), a roof colour (blue, red, green or yellow, on its towers,
   banners and every building) and its own layout, all from its seed, so it's the same every run till New town.
-  - Walls **64 × 48 m** (four times the first town's 32 × 24) in 8 m sections (8 by 6; KayKit Medieval Hexagon, drawn 4× size), tall
+  - **Buildings drawn 1.3× bigger** than the pack's (houses, tavern, smithy, church, market, mills, well and the trainers'
+    halls; `BUILDING` in `town.ts`; not the walls, towers or clutter), in the city and the settlements alike, their footprints with them.
+  - Walls **96 × 64 m** (grown from 64 × 48 with its buildings, 2026-12-17; the hand-drawn plan stretched 1.4 × 1.33 about the square) in 8 m sections (12 by 8; KayKit Medieval Hexagon, drawn 4× size), tall
     **watchtowers** (the pack's tall tower with a lookout) at the north corners and every other joint along the north and side walls, towers at the south corners; the south
     side, facing the camera, low. A gate near the middle of the south, east and west sides (a banner either side), all **shut** (the south
     one a plain wall; the others' doors drawn closed). Streets from each gate meet at a square where they cross, worn to soil.

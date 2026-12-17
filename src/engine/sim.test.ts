@@ -325,7 +325,7 @@ describe('the world', () => {
       const ws = zoneSeed(seed * 31, 'town'), z = zone(ws), t = z.town!;
       expect(z.kind).toBe('town'); expect(z.camps).toHaveLength(0); expect(z.shrines).toHaveLength(0);
       names.add(t.name); colours.add(t.colour);
-      expect(t.wide * t.deep).toBe(4 * 32 * 24); // (four times the first town's 32 × 24 m)
+      expect([t.wide, t.deep]).toEqual([96, 64]); // (grown with its buildings, 2026-12-17)
       // Inside the walls, on open ground, the flight master beside you, buildings in sight (within 14 m).
       expect(inTown(t, z.start, -4)).toBe(true);
       for (const g of t.gates) expect(t.pieces.some(p => p.kind === 't_gate_shut' && Math.hypot(p.x - g.at.x, p.z - g.at.z) < 0.5) || g.side === 's').toBe(true); // (a shut gate on each side)
@@ -365,7 +365,7 @@ describe('the world', () => {
   it('every wild zone has a small walled settlement where you land: the flight master inside, its gate open (you can walk out), three quest givers', () => {
     for (const k of ZONES) for (const seed of [11, 12]) {
       const z = zone(zoneSeed(seed, k)), t = z.town!;
-      expect(t, k).toBeTruthy(); expect([t.wide, t.deep]).toEqual([32, 24]);
+      expect(t, k).toBeTruthy(); expect([t.wide, t.deep]).toEqual([48, 32]);
       expect(t.givers).toHaveLength(3); expect(t.folk.filter(f => f.giver !== undefined)).toHaveLength(3);
       for (const g of t.givers) expect(inTown(t, g, -1), `${k} ${seed}`).toBe(true);
       expect(inTown(t, z.flight.at, -1)).toBe(true); expect(inTown(t, z.start, -1)).toBe(true);
@@ -406,7 +406,7 @@ describe('the world', () => {
       expect(t.givers).toHaveLength(0); // (no quest givers: they're out in the settlements)
       // Its zone is just the walls and the forest round them (on the maps; no scenery past what you'd see).
       const z = zone(zoneSeed(seed, 'town'));
-      expect(z.bounds!.x1 - z.bounds!.x0).toBeLessThan(120); expect(inTown(t, { x: (z.bounds!.x0 + z.bounds!.x1) / 2, z: (z.bounds!.z0 + z.bounds!.z1) / 2 })).toBe(true);
+      expect(z.bounds!.x1 - z.bounds!.x0).toBeLessThan(140); expect(inTown(t, { x: (z.bounds!.x0 + z.bounds!.x1) / 2, z: (z.bounds!.z0 + z.bounds!.z1) / 2 })).toBe(true);
       expect(cellProps(zoneSeed(seed, 'town'), Math.floor((z.bounds!.x1 + 60) / 4), Math.floor(t.z / 4))).toHaveLength(0);
     }
   });
@@ -927,7 +927,7 @@ describe('a run', () => {
       expect(z.camps.length).toBeGreaterThanOrEqual(10);
       for (const c of z.camps) if (!c.cave) { expect(Math.abs(c.x)).toBeLessThan(WORLD.hw - 7); expect(Math.abs(c.z)).toBeLessThan(WORLD.hh - 7); expect(dungeonAt(z, c)).toBeUndefined(); }
       expect(z.dungeons.map(d => d.kind)).toEqual(['forest']); // (The Highbough Wilds, a zone like the rest: its one area, itself)
-      expect(z.town?.wide).toBe(32); // (a settlement: the city is a zone of its own)
+      expect(z.town?.wide).toBe(48); // (a settlement: the city is a zone of its own)
       expect(Math.hypot(z.flight.at.x - z.start.x, z.flight.at.z - z.start.z)).toBeLessThan(4);
     }
     // Each biome's zone too: laid out afresh, the same from the same seed.
@@ -2199,6 +2199,10 @@ describe('fresh quests', () => {
     expect(flights(s)).toEqual(['plains']);
     s.player.pos = { ...zone(s.worldSeed).flight.at }; expect(run(s, 1, { fly: 'jungle' }).s.worldSeed).toBe(town); // (not open yet: he won't)
     expect(flights(newGame(5, town, { level: 30, xp: 0, recent: { zones: [], quests: [], done: allDone } }))).toHaveLength(ZONES.length);
+    // Quested in before the levels (an old character): still shut till its level, then open without the quests before it.
+    const old = newGame(5, town, { level: 8, xp: 0, recent: { zones: ['plains'], quests: [], been: ['plains', 'forest'], done: { plains: 3 } } });
+    expect(flights(old)).not.toContain('forest'); expect(flights(old)).toContain('barrens');
+    old.level = ZONE_LEVEL.forest; expect(flights(old)).toContain('forest');
     // Level 1–4: only the starting zone open, so the quests stay there.
     for (let seed = 1; seed <= 20; seed++) expect(newGame(seed, 7, { level: 3, xp: 0, recent: { zones: ['plains'], quests: [], been: ['plains'] } }).questZone).toBe('plains');
     // Just opened, never quested in: the quests go there, every time.

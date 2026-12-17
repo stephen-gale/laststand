@@ -12,7 +12,7 @@ import { ZONES } from '../engine/world';
 export const ROSTER_KEY = 'warrior-roster';
 const LIVE = { character: 'warrior-character', stats: 'warrior-stats', run: 'warrior-run' } as const;
 
-interface Stored { character: string | null; stats: string | null; run: string | null; created: string }
+interface Stored { character: string | null; stats: string | null; run: string | null; created: string; left?: string } // left: when they were last put away (last played)
 interface Roster { active: string; created: string; chars: Record<string, Stored> }
 
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -55,10 +55,12 @@ function summary(id: string, active: boolean, character: string | null, stats: s
   return { id, active, character, run, cls, race, name, level, itemLevel, played };
 }
 
-/** Every character, the one in play first, then oldest first. */
+/** When a stored character was last played: put away (`left`), or, from before that was kept, made. */
+const lastPlayed = (c: Stored) => c.left ?? c.created;
+/** Every character by last played (Steve, 2026-12-17): the one in play first, then the most recently played. */
 export function characters(): CharacterRow[] {
   const r = load();
-  const others = Object.entries(r.chars).sort(([, a], [, b]) => a.created.localeCompare(b.created))
+  const others = Object.entries(r.chars).sort(([, a], [, b]) => lastPlayed(b).localeCompare(lastPlayed(a)))
     .map(([id, c]) => summary(id, false, c.character, c.stats, c.run));
   const all = [summary(r.active, true, read(LIVE.character), read(LIVE.stats), read(LIVE.run)), ...others];
   return [...all.filter(c => c.id !== TEST_ID), ...all.filter(c => c.id === TEST_ID)]; // (the test character always last)
@@ -91,13 +93,13 @@ export function ensureTestCharacter() {
   if (r.active === TEST_ID) { const was = read(LIVE.character), now = topUp(was); if (now !== was) { write(LIVE.character, now); markSaved(true); } return; }
   const c = r.chars[TEST_ID], now = topUp(c?.character ?? null);
   if (c?.character === now) return;
-  r.chars[TEST_ID] = { character: now, stats: c?.stats ?? null, run: c?.run ?? null, created: c?.created ?? new Date().toISOString() };
+  r.chars[TEST_ID] = { ...c, character: now, stats: c?.stats ?? null, run: c?.run ?? null, created: c?.created ?? new Date().toISOString() };
   save(r);
 }
 
 /** Put the character in play away into the roster. */
 const stash = (r: Roster) => {
-  r.chars[r.active] = { character: read(LIVE.character), stats: read(LIVE.stats), run: read(LIVE.run), created: r.created };
+  r.chars[r.active] = { character: read(LIVE.character), stats: read(LIVE.stats), run: read(LIVE.run), created: r.created, left: new Date().toISOString() };
 };
 /** Bring a stored character into play (or, with none, a new one at level 1). */
 const bring = (r: Roster, id: string | null) => {

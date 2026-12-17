@@ -27,9 +27,12 @@ export const zoneBefore = (k: ZoneKind): ZoneKind | null => {
 /** Quests handed in in a zone by this character. */
 export const questsIn = (s: State, k: ZoneKind) => s.recent.done?.[k as Ground] ?? 0;
 /** What a zone still waits on (nothing: open): your level (ZONE_LEVEL) and `quests` more handed in in the zone before it
- *  (ZONE_UNLOCK). The city is always open, and so is any zone the quests have been in already (a character from before). */
+ *  (ZONE_UNLOCK). The city is always open, and so is the quests' zone and any you hold quests from. A zone
+ *  the quests have been in already skips the quests before it but still waits on its level (Steve 2026-12-17: a character from before the levels, whose
+ *  quests had once been in the Highbough Wilds, saw it open second, ahead of the Barrens). */
 export const zoneLock = (s: State, k: ZoneKind): { level?: number; quests?: number; in?: ZoneKind } | null => {
-  if (k === 'town' || s.recent.been?.includes(k as Ground)) return null;
+  if (k === 'town' || s.givers.some(g => g.where === k && (k === s.questZone || g.status === 'taken' || g.status === 'done'))) return null;
+  if (s.recent.been?.includes(k as Ground)) return s.level < levelOf(k) ? { level: levelOf(k) } : null;
   const prev = zoneBefore(k), left = prev ? ZONE_UNLOCK.quests - questsIn(s, prev) : 0;
   const lock = { ...(s.level < levelOf(k) ? { level: levelOf(k) } : {}), ...(left > 0 ? { quests: left, in: prev! } : {}) };
   return Object.keys(lock).length ? lock : null;

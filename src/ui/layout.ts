@@ -54,8 +54,9 @@ const EXTRA: Partial<Record<AbilityId, string>> = { arcane: `<svg class="twinkle
 export const iconFor = (id: AbilityId, weapon: Weapon = 'sword') => { if (PAINTED_ONE.has(id)) return `<img class="paint" src="${ABILITY_ICON(id)}" alt="">`; const own = ARCHER_GLYPH[id], tw = TWIN[id] as AbilityId | undefined, g = own ?? (tw && ARCHER_GLYPH[tw]), gid = own ? id : tw && ARCHER_GLYPH[tw] ? tw : id, b = BADGE[id]; return g ? `<span class="paint glyph${b ? ' badged' : ''}" style="--a:${g[0]};--b:${g[1]}">${gameIcon(`ab_${gid}`)}${b ? gameIcon(b, 'fxbadge') : ''}${EXTRA[id] ?? ''}</span>` : `<img class="paint" src="${ABILITY_ICON(id, weapon)}" alt="">`; };
 
 /** The cluster sits in the bottom-right corner (300 × 280): Charge big in the corner (dragging it also walks); round
- *  its upper left a fan 120 px out, 34° apart, centred on 135° (straight up-left), so it widens evenly both ways as more
- *  are learned (all four: Heroic Strike 186°, Rend 152°, Cleave 118°, Thunder Clap 84°), 60 px buttons;
+ *  its upper left a fan 128 px out, 40° apart, centred on 135° (straight up-left), so it widens evenly both ways as more
+ *  are learned (all four: 195°, 155°, 115°, 75°), 60 px buttons, well-rounded squares (style.css) whose corners and
+ *  rims (4 px) clear each other by a gap (Steve, 2026-12-17: at 34° the squares' corners overlapped);
  *  the style button (52 px) at the far left. Positions are centres in px from the cluster's bottom-left corner. */
 export const CLUSTER = { w: 300, h: 280 };
 export const STRIKE = { x: 222, y: 80, size: 104 };
@@ -65,7 +66,9 @@ const at = (r: number, deg: number) => ({ x: Math.round(STRIKE.x + Math.cos(deg 
 export const POPUPS = ['overpower', 'execute'] as const;
 export type ArcAbility = AbilityId;
 export const ARC_IDS: ArcAbility[] = ['heroic', 'cleave', 'rend', 'thunderclap'];
-export const FAN = { r: 120, step: 34, mid: 135 };
+export const FAN = { r: 128, step: 40, mid: 135 };
+/** How far a button reaches past its half-width along the fan (a rounded square's corner at 45°, plus its 4 px rim). */
+export const REACH = (size: number) => size / 2 * Math.SQRT2 - size / 3 * (Math.SQRT2 - 1) + 4;
 /** Where the abilities you have sit: a fan centred on `FAN.mid`, `FAN.step` apart, in ARC_IDS order (lower left first). */
 export const fan = (ids: ArcAbility[]): Partial<Record<ArcAbility, { x: number; y: number }>> =>
   Object.fromEntries(ids.map((id, i) => [id, at(FAN.r, FAN.mid + ((ids.length - 1) / 2 - i) * FAN.step)]));
