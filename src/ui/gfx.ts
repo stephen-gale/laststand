@@ -20,9 +20,9 @@ import type { DungeonKind } from '../engine/world';
 
 export type ShadowQ = 'off' | 'low' | 'high';
 export type ResQ = 'auto' | 'high' | 'medium' | 'low';
-export interface Gfx { shadows: ShadowQ; shadowDist: 'near' | 'normal' | 'far'; res: ResQ; fps: 30 | 60; cover: 'off' | 'low' | 'medium' | 'full'; particles: boolean; outlines: boolean; aa: boolean }
+export interface Gfx { shadows: ShadowQ; shadowDist: 'near' | 'normal' | 'far'; res: ResQ; fps: 30 | 60; cover: 'off' | 'low' | 'medium' | 'full'; particles: boolean; outline: boolean; aa: boolean }
 const KEY = 'questfall-gfx';
-export const GFX_DEFAULT: Gfx = { shadows: 'high', shadowDist: 'normal', res: 'auto', fps: 60, cover: 'full', particles: true, outlines: true, aa: true };
+export const GFX_DEFAULT: Gfx = { shadows: 'high', shadowDist: 'normal', res: 'auto', fps: 60, cover: 'full', particles: true, outline: false, aa: true };
 export const GFX: Gfx = (() => {
   try { return { ...GFX_DEFAULT, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Gfx> }; } catch { return { ...GFX_DEFAULT }; }
 })();
@@ -35,7 +35,7 @@ export const GFX_CHOICES = {
   fps: [[30, '30 fps'], [60, '60 fps']],
   cover: [['off', 'Off'], ['low', 'Low'], ['medium', 'Medium'], ['full', 'Full']],
   particles: [[false, 'Off'], [true, 'On']],
-  outlines: [[false, 'Off'], [true, 'On']],
+  outline: [[false, 'Off'], [true, 'On']],
   aa: [[false, 'Off'], [true, 'On']],
 } as const satisfies { [K in keyof Gfx]: readonly (readonly [Gfx[K], string])[] };
 /** How much of the ground cover is drawn. */
@@ -174,13 +174,13 @@ export function outline(body: THREE.Object3D) {
     o2.bind(m.skeleton, m.bindMatrix);
     o2.position.copy(m.position); o2.quaternion.copy(m.quaternion); o2.scale.copy(m.scale);
     o2.frustumCulled = false; o2.castShadow = false; o2.receiveShadow = false;
-    o2.userData.outline = true; o2.visible = GFX.outlines;
+    o2.userData.outline = true; o2.visible = GFX.outline;
     add.push([m.parent, o2]);
   });
   for (const [p, o2] of add) p.add(o2);
 }
 /** Show or hide every outline under `root` (Settings → Graphics). */
-export function showOutlines(root: THREE.Object3D) { root.traverse(o => { if (o.userData.outline) o.visible = GFX.outlines; }); }
+export function showOutlines(root: THREE.Object3D) { root.traverse(o => { if (o.userData.outline) o.visible = GFX.outline; }); }
 
 // ---- the grade and the rim light, in every material of the game's renderer (called from terrain.ts's lift) ----
 

@@ -1214,7 +1214,7 @@ async function start() {
    *  next launch); Reset puts them all back. */
   const graphicsScreen = (from: 'home' | 'pause', again = false) => {
     statsBtn.classList.add('hidden');
-    const NAMES: Record<keyof Gfx, string> = { shadows: 'Shadows', shadowDist: 'Shadow distance', res: 'Resolution', fps: 'Frame rate cap', cover: 'Ground cover', particles: 'Particles', outlines: 'Mob outlines', aa: 'Anti-aliasing' };
+    const NAMES: Record<keyof Gfx, string> = { shadows: 'Shadows', shadowDist: 'Shadow distance', res: 'Resolution', fps: 'Frame rate cap', cover: 'Ground cover', particles: 'Particles', outline: 'Mob outlines', aa: 'Anti-aliasing' };
     const keys = Object.keys(NAMES) as (keyof Gfx)[];
     const now = (k: keyof Gfx) => (GFX_CHOICES[k] as readonly (readonly [unknown, string])[]).find(c => c[0] === GFX[k])?.[1] ?? '';
     show(`<h1>Graphics</h1><div class="scroll">${keys.map(k => `<button id="g_${k}" class="alt"><span>${NAMES[k]}: ${now(k)}</span></button>`).join('')}
