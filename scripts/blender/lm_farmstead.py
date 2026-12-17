@@ -195,6 +195,31 @@ def hay_stack():
     k.export(OUT)
 
 
+def hay_roost():
+    """The flight master's gryphon roost (Steve, 2026-12-17: "a gryphon, perched in hay"): a low, wide bed of loose hay
+    heaped into a rim like a nest, tufts sticking up round it, a round bale at its back and straw strewn about."""
+    k = Kit('lm_hay_roost', seed=614)
+    k.ball(1.0, (0, 0, -0.06), scale=(1.55, 1.35, 0.3), paint=HAY, sub=3, jitter=0.07)  # (the bed, low in the middle)
+    n = 22
+    for i in range(n):  # (the rim: lumps of hay heaped round it)
+        a = i / n * math.tau + k.r.random() * 0.15
+        rx, ry = math.cos(a) * 1.45, math.sin(a) * 1.25
+        k.ball(0.34 + k.r.random() * 0.12, (rx, ry, 0.04), scale=(1.3, 1.0, 0.62), rot=(0, 0, math.degrees(a) + 90), paint=HAY, sub=2, jitter=0.05)
+    for i in range(30):  # (tufts sticking up out of the rim, leaning out)
+        a = k.r.random() * math.tau; d = 1.2 + k.r.random() * 0.45
+        x, y = math.cos(a) * d * 1.05, math.sin(a) * d * 0.92
+        lean = 0.18 + k.r.random() * 0.25; h = 0.28 + k.r.random() * 0.22
+        k.tube([(x, y, 0.12), (x + math.cos(a) * lean * 0.5, y + math.sin(a) * lean * 0.5, 0.12 + h * 0.6), (x + math.cos(a) * lean, y + math.sin(a) * lean, 0.12 + h)],
+               [0.07, 0.045, 0.0], paint=WHEAT, n=5)
+    for i in range(26):  # (straw strewn round it)
+        a = k.r.random() * math.tau; d = 1.85 + k.r.random() * 0.8; t = k.r.random() * math.tau; l = 0.25 + k.r.random() * 0.2
+        x, y = math.cos(a) * d, math.sin(a) * d
+        k.tube([(x - math.cos(t) * l, y - math.sin(t) * l, 0.02), (x + math.cos(t) * l, y + math.sin(t) * l, 0.02)], 0.022, paint=WHEAT, n=4)
+    k.cyl(0.55, 0.55, 0.9, (-0.6, -1.95, 0.53), rot=(90, 0, 70), n=12, paint=BALE, jitter=0.03)  # (a bale at its back)
+    for t in (-0.22, 0.22): k.cyl(0.565, 0.565, 0.05, (-0.6 + t * 0.94, -1.95 - t * 0.34, 0.53), rot=(90, 0, 70), n=12, paint=TWINE)
+    k.export(OUT)
+
+
 BALE = Paint('#a08a54', top='#bca468', dark=0.55, blotch=0.4, var='#8e7c48', freq=1.6)
 TWINE = Paint('#5a4630', dark=0.7, smooth=True)
 
@@ -206,7 +231,7 @@ F_VINE = Paint('#585a34', top='#666840', dark=0.45, blotch=0.3)
 F_PUMPKIN = Paint('#8a5a2e', top='#a06c38', dark=0.5, blotch=0.3, smooth=True)
 which = ARGS[1:]
 if not which or 'farmstead' in which: farmstead()
-for nm, fn in (('fence', fence_broken), ('bale', hay_bale), ('stack', hay_stack)):
+for nm, fn in (('fence', fence_broken), ('bale', hay_bale), ('stack', hay_stack), ('roost', hay_roost)):
     if not which or nm in which: fn()
 for nm, sd, crop in (('lm_field_wheat', 501, 'wheat'), ('lm_field_furrow', 502, 'furrow'), ('lm_field_cabbage', 503, 'cabbage'), ('lm_field_pumpkin', 504, 'pumpkin')):
     if not which or crop in which: field(nm, sd, crop)

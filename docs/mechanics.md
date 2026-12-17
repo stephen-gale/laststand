@@ -96,7 +96,7 @@ the band's bottom up to five above it.
   another character swaps them in first (a reload, then straight in). Enter world carries on just where you were when you quit; a brand-new character starts in their
   town. A reload on the character select stays there (for that session). **Opening the game goes straight into the
   world** as the character last played, where they were; only a first-time player starts on the character select.
-- A new character starts in **your town**, by its flight master just inside the south gate, at full health, with your level, talents
+- A new character starts in **your town**, by its flight master just inside the south gate (his gryphon beside him, perched in a bed of hay, as in every settlement), at full health, with your level, talents
   and gear; its name comes up. The town is kept; **New town**, under a divider at the foot of the
   flight master's list, asks "You will leave [the town] forever. Continue?" and, on Continue, lays out a new one and
   flies you there (your quests carry on), kept from then on. Its gates are shut: the flight master flies you out to the zones.

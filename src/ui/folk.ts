@@ -15,6 +15,9 @@ export interface Contact { giver: number; at: Vec; look: string; mark: GiverMark
 
 /** How they move: walking pace, a pause at each end of a walk, how near you come before they look round. */
 const FOLK = { walk: 1.2, pause: 2.5, look: 6 };
+/** The flight master's gryphon: how tall it stands (a little under the wild plains' Wildcrest Gryphons) and how high
+ *  above the ground its feet are (in the hay's bed). */
+const ROOST_GRYPHON = { height: 2.3, sink: 0.12 };
 /** The idles townsfolk may stand in besides their own (the races' figures have them: scripts/ual.mjs). */
 const IDLES = ['UAL_Idle', 'UAL_Idle_Talk'];
 /** Skin tones (linear colour), pale to dark. */
@@ -62,6 +65,8 @@ export class Folk {
   /** The givers' marks, one sprite each (made with the town; shown as their quests stand). */
   private marks: THREE.Sprite[] = [];
   private want: GiverMark[] = [];
+  /** The flight master's gryphon on its roost (if the town has one). */
+  private mount: Figure | null = null;
 
   /** Those out in the zone (drawn wherever you are, not only near the settlement). */
   readonly away = new THREE.Group();
@@ -122,7 +127,18 @@ export class Folk {
     for (const o of this.list) this.group.remove(o.fig.root);
     for (const m of this.marks) this.group.remove(m);
     for (const w of this.group.children.filter(o => o.name === 'flight')) this.group.remove(w); // (the flight master's wing)
+    if (this.mount) { this.group.remove(this.mount.root); this.mount = null; }
     this.list = []; this.marks = [];
+    // The flight master's gryphon, perched in its bed of hay beside him (Steve, 2026-12-17; the hay is the town's own
+    // piece, lm_hay_roost): the Wildcrest Gryphon's model, idling, its feet sunk a little in the hay. Not one of the folk:
+    // it doesn't turn to look at you or walk.
+    const roost = z.flight.roost;
+    if (roost) {
+      const fig = makeFigure('gryphon', ROOST_GRYPHON.height);
+      fig.root.position.set(roost.at.x, ROOST_GRYPHON.sink, roost.at.z); fig.root.rotation.y = roost.face;
+      loop(fig, 'Idle', 0); fig.mixer.update(Math.random() * 2);
+      this.group.add(fig.root); this.mount = fig;
+    }
     this.ready = loadFolk(import.meta.env.BASE_URL, [...town.folk.map(f => f.kind as FolkKey), 'v_guard', 'v_man']).then(() => {
       if (this.town !== town) return; // (another run started meanwhile)
       for (const f of town.folk) {
@@ -223,5 +239,6 @@ export class Folk {
       o.fig.root.position.set(o.at.x, 0, o.at.z); o.fig.root.rotation.y = o.yaw;
       o.fig.mixer.update(dt);
     }
+    this.mount?.mixer.update(dt);
   }
 }
