@@ -1045,7 +1045,7 @@ in units of a normal swing (43 at level 1): ×1 with a shield, ×1.3 two-handed,
 | Cleave | 4 | 20 | A blow of its own at once (a green trail and a wide green sweep): a main-hand swing at two enemies within 2.6 m for +0.4 units more; it gives no rage. On the GCD |
 | Rend | 6 | 10 | A bleed on your target (Rend's icon as a debuff over its health bar while it lasts): 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Sunder Armour | 8 | 0 | A passive (no button): every Heroic Strike cracks its target's armour: it takes 15% more from everything for 20 s (its icon a debuff over its health bar; a fresh one starts it again) |
-| Overpower | 12 | 5 | Ready once your target dodges or parries (it keeps till used): 1.6 units, +25% chance to crit |
+| Overpower | 12 | 5 | Ready once your target dodges or parries (it keeps till used, or till nothing is fighting you): 1.6 units, +25% chance to crit |
 | Thunder Clap | 14 | 20 | 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Execute | 18 | 15 | Only on a target under 20% health: 3 units |
 
@@ -1087,7 +1087,7 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
 | Tame Beast | 10 | 0 | A passive (no button; in Piercing Shots' old place): her pet, tamed at the stable master in the city (below, The Hunter's pet) |
 | Piercing Shots | 10 | 0 | No longer hers (the pet took its place); kept as what the Mage's Wand Specialization does: each shot carries on through its target into the next enemy it meets, for half |
 | Frost Trap | 14 | 15 | Set at her feet (one at a time); the first enemy within 2.2 m springs it: everything within 5 m attacks (and does everything) at 55% speed for 10 s. 4 s cooldown |
-| Rapid Fire | 12 | 5 | Ready once she crits (it keeps till used): another instant shot, 1.6 units |
+| Rapid Fire | 12 | 5 | Ready once she crits (it keeps till used, or till nothing is fighting her): another instant shot, 1.6 units |
 | Kill Shot | 18 | 15 | Only on a target under 20% health: 3 units |
 
 - **The quiver** slot opens at level **16** (no quivers drop before); a quiver carries attributes only, half an item's
@@ -1119,7 +1119,7 @@ time). Drawn as KayKit's Mage: her hat is her helm, her robe her chest piece.
 | Magic Weakness | 8 | 0 | A passive, as Hunter's Mark: every Fire Blast leaves its target taking 15% more from everything (her spells and bolts alike) for 20 s |
 | Wand Specialization | 14 | 0 | A passive, as Piercing Shots was: each Shoot bolt carries on through its target into the next enemy it meets, for half |
 | Frost Nova | 4 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
-| Ice Lance | 12 | 5 | As Rapid Fire (WoW's Fingers of Frost): ready once she crits (it keeps till used), a lance of ice, 1.6 units |
+| Ice Lance | 12 | 5 | As Rapid Fire (WoW's Fingers of Frost): ready once she crits (it keeps till used, or till nothing is fighting her), a lance of ice, 1.6 units |
 | Pyroblast | 18 | 15 | As Kill Shot: a great ball of fire, only on a target under 20% health, 3 units |
 
 - **The off-hand orb** slot (her twin of the quiver) opens at level **16**: an orb carries attributes only, half an
@@ -1172,7 +1172,7 @@ bow); her hood is her helm. She learns her talents at the **tavern** in the city
 | Blade Flurry | 4 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
 | Garrote | 6 | 10 | As Rend: her target bleeds, 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Expose Armour | 8 | 0 | A passive, as Sunder Armour: every Sinister Strike leaves its target taking 15% more from everything for 20 s |
-| Riposte | 12 | 5 | As Overpower: ready once her target dodges or parries, 1.6 units, +25% chance to crit |
+| Riposte | 12 | 5 | As Overpower: ready once her target dodges or parries (it goes when nothing is fighting her), 1.6 units, +25% chance to crit |
 | Fan of Knives | 14 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Eviscerate | 18 | 15 | As Execute: only on a target under 20% health, 3 units |
 
@@ -1191,7 +1191,7 @@ Troll once there is one). She learns her talents at the **church** in the city (
 | Shadow Word: Pain | 6 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Shadow Weaving | 8 | 0 | A passive, as Hunter's Mark: every Mind Blast leaves its target taking 15% more from everything for 20 s |
 | Power Word: Shield | 4 | 0 | A passive, in Tame Beast's place: a golden shield worth **10% of her max health**, full again whenever nothing is fighting her, kept till blows break it (it takes them before her health). No timer |
-| Smite | 12 | 5 | As Rapid Fire (WoW's Surge of Light): ready once she crits, 1.6 units |
+| Smite | 12 | 5 | As Rapid Fire (WoW's Surge of Light): ready once she crits (it goes when nothing is fighting her), 1.6 units |
 | Psychic Scream | 14 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
 | Holy Fire | 18 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
 
@@ -1210,7 +1210,7 @@ the walls, `src/engine/town.ts`).
 | Corruption | 6 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Shadow Vulnerability | 8 | 0 | A passive, as Hunter's Mark: every Shadow Bolt leaves its target taking 15% more from everything for 20 s |
 | Summon Demon | 4 | 0 | A passive, as Tame Beast: his demon at his side (below) |
-| Shadowburn | 12 | 5 | As Rapid Fire (WoW's Shadow Trance): ready once he crits, 1.6 units |
+| Shadowburn | 12 | 5 | As Rapid Fire (WoW's Shadow Trance): ready once he crits (it goes when nothing is fighting him), 1.6 units |
 | Howl of Terror | 14 | 15 | As Frost Trap, sprung at once round him (only with an enemy within 5 m): everything within 5 m cowers at 55% speed for 10 s. 4 s cooldown |
 | Drain Soul | 18 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
 
@@ -1239,7 +1239,7 @@ Nightwood Elf (and the cattle-folk once there are some). She learns her talents 
 | Swipe | 4 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
 | Rake | 6 | 10 | As Rend: her target bleeds, 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Faerie Fire | 8 | 0 | A passive, as Sunder Armour: every Claw leaves its target taking 15% more from everything for 20 s |
-| Shred | 12 | 5 | As Overpower: ready once her target dodges or parries, 1.6 units, +25% chance to crit |
+| Shred | 12 | 5 | As Overpower: ready once her target dodges or parries (it goes when nothing is fighting her), 1.6 units, +25% chance to crit |
 | Demoralizing Roar | 14 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Ferocious Bite | 18 | 15 | As Execute: only on a target under 20% health, 3 units |
 
@@ -1260,7 +1260,7 @@ Races: Human or Dwarf. He learns his talents at the **church** in the city.
 | Seal of Command | 4 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
 | Consecration | 6 | 10 | As Rend: holy fire under his target, 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Judgement of the Crusader | 8 | 0 | A passive, as Sunder Armour: every Judgement leaves its target taking 15% more from everything for 20 s |
-| Reckoning | 12 | 5 | As Overpower: ready once his target dodges or parries, 1.6 units, +25% chance to crit |
+| Reckoning | 12 | 5 | As Overpower: ready once his target dodges or parries (it goes when nothing is fighting him), 1.6 units, +25% chance to crit |
 | Holy Wrath | 14 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Hammer of Wrath | 18 | 15 | As Execute: only on a target under 20% health, 3 units |
 
@@ -1280,7 +1280,7 @@ cut in steel grey. Races: Orc or Troll (and the cattle-folk once there are some)
 | Flame Shock | 6 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Stormstrike | 8 | 0 | A passive, as Hunter's Mark: every Lightning Bolt leaves its target taking 15% more from everything for 20 s |
 | Searing Totem | 10 | 0 | A passive, in Tame Beast's place: a totem planted where he fights (below) |
-| Earth Shock | 12 | 5 | As Rapid Fire: ready once he crits, 1.6 units |
+| Earth Shock | 12 | 5 | As Rapid Fire: ready once he crits (it goes when nothing is fighting him), 1.6 units |
 | Earthbind Totem | 14 | 15 | As Frost Trap: set at his feet, it springs on the first enemy within 5 m: everything within 5 m at 55% speed for 10 s |
 | Elemental Mastery | 18 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
 
