@@ -748,8 +748,11 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   and again (a boss waits still in his lair). They notice you
   within **8.5 m**, and once one notices you (or is hit) the whole camp comes. **Gentle wild animals** (foxes, stags,
   tallgrass striders, Highbough's faerie dragons, the Sorrowtide Coast's Rimrock Giants, the jungle's plant-eating dinosaurs and the pirate cove's crabs: `PASSIVE` in `src/engine/tuning.ts`) never notice you (their name shows yellow on the target frame, as WoW's neutral mobs; a hostile one's name takes its level's colour, as the level does: white within 2 levels of you, green below, red above, grey far below): they leave you be until you hit one of their camp,
-  then the whole camp comes; wolves, bulls and the rest come for you unprovoked (and bring any stags in with them). Chase them more than **22 m** from their
-  camp and they give up, walk home and heal. An untouched camp goes back to sleep when you're **64 m** away. **Respawns
+  then the whole camp comes; wolves, bulls and the rest come for you unprovoked (and bring any stags in with them). Run more than **22 m** from where you last
+  hurt one of the camp (from its camp, if you never did) and they give up, walk home and heal: kite them as far as you
+  like so long as you keep hitting them (Steve, 2026-12-17; `Enemy.fought`); so does anything still after you (a boss too, and whatever is on your pet)
+  the moment you step inside a settlement's or your city's walls, and nothing out there takes you on while you're in
+  (Steve, 2026-12-17: WoW's evade; `sheltered` in `src/engine/sim.ts`). An untouched camp goes back to sleep when you're **110 m** away. **Respawns
   are by time, not distance** (Steve, 2026-12-17): every mob killed comes back on its own spot **60 s** (±25%) after it
   fell, wherever you are; in sight it rises out of the ground there (its body gone, loot and all), out of sight the camp
   simply has it again for when you come. Walking off and back no longer refills a camp. (A rare elite, if the camp gets a

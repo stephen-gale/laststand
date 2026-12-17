@@ -571,7 +571,7 @@ function die(s: State, ev: GameEvent[]) {
   s.phase = 'dead'; p.hp = 0; s.corpse = { ...p.pos };
   p.auto = false; p.target = null; p.next = null; p.vel = { x: 0, z: 0 }; p.action = { kind: 'none' }; p.hearthT = 0; p.runT = 0; p.shield = 0;
   if (p.mounted) { p.mounted = false; ev.push({ type: 'mount', on: false }); }
-  for (const e of s.enemies) if (alive(e) && e.state !== 'idle' && e.state !== 'lying' && e.state !== 'spawn') { e.state = 'home'; e.token = false; e.onPet = false; e.bolting = false; if (e.camp === 0) e.hp = e.maxHp; }
+  for (const e of s.enemies) if (alive(e) && e.state !== 'idle' && e.state !== 'lying' && e.state !== 'spawn') { evade(e); if (e.camp === 0) e.hp = e.maxHp; }
   s.shots = s.shots.filter(sh => sh.mine);
   ev.push({ type: 'die', pos: { ...s.corpse } });
 }
@@ -1245,6 +1245,8 @@ function addRage(s: State, amount: number) {
 function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number, heavy: boolean, kind: HitKind, hitstop: number, ev: GameEvent[], extra: HitExtra = {}) {
   const d = ENEMIES[e.type], m = mods(s);
   aggroCamp(s, e.camp);
+  // Still fighting it: its camp's leash runs from here now, so you can kite it as far as you keep hitting it.
+  for (const o of s.enemies) if (o === e || e.camp !== 0 && o.camp === e.camp) o.fought = { ...s.player.pos };
   // Keen Edge: a chance to hit twice as hard. Bloodthirst: heal a little on every hit.
   let r: number; [r, s.seed] = rand(s.seed);
   const crit = kind !== 'thorns' && kind !== 'bleed' && r < m.crit + (extra.crit ?? 0);
@@ -1426,6 +1428,12 @@ function bite(s: State, pet: Pet, e: Enemy, ev: GameEvent[]) {
 
 // --------------------------------------------------------------------------------------------------------------- enemies
 
+/** The player is within a town's walls (your city, or a wild zone's settlement): mobs don't follow you in. */
+export const sheltered = (s: State) => { const t = zone(s.worldSeed).town; return !!t && inTown(t, s.player.pos); };
+
+/** Gives up the fight and goes home (WoW's evade): healing as it goes, and whole again when it gets there. */
+function evade(e: Enemy) { e.state = 'home'; e.token = false; e.onPet = false; e.bolting = false; e.fought = undefined; }
+
 function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
   const d = ENEMIES[e.type], p = s.player;
   // Knockback slides and fades.
@@ -1450,6 +1458,10 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
   if (e.onPet && !pet) e.onPet = false;
   const to = sub(pet ? pet.pos : p.pos, e.pos), dist = len(to), face = angleOf(to);
   const touch = d.radius + (pet ? PET_FAMILIES[pet.family].radius : PLAYER.radius);
+  // You're inside a city's or settlement's walls: whatever was after you gives up (WoW's evade), drops your pet too,
+  // and walks home healing; nothing out there takes you on till you come out again.
+  const safe = sheltered(s);
+  if (safe && e.state !== 'idle' && e.state !== 'home' && e.state !== 'lying' && e.state !== 'spawn') { evade(e); return; }
   switch (e.state) {
     case 'lying':
       // On the crypt floor among the bones: you come close and the whole camp gets up.
@@ -1462,7 +1474,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
     case 'spawn': if (e.t <= 0) { e.state = 'idle'; e.facing = face; } break; // (then waits: a camp, or a boss in his lair)
     case 'idle':
       // Waiting at camp until you come close, pacing about its spot (a boss waits still in his lair).
-      if (s.phase === 'fight' && dist < CAMP.aggro * (s.cls === 'rogue' ? STEALTH : 1) && !PASSIVE.includes(e.type)) { aggroCamp(s, e.camp, false); e.wander = undefined; break; } // (wild things that leave you be don't)
+      if (s.phase === 'fight' && !safe && dist < CAMP.aggro * (s.cls === 'rogue' ? STEALTH : 1) && !PASSIVE.includes(e.type)) { aggroCamp(s, e.camp, false); e.wander = undefined; break; } // (wild things that leave you be don't)
       if (e.camp === 0 || isBoss(e.type) || d.rooted) break; // (a tentacle stays where it reaches up)
       if (e.wander) {
         const g = sub(e.wander, e.pos), gl = len(g);
@@ -1491,9 +1503,11 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
     case 'hurt': case 'stunned': case 'staggered': if (e.t <= 0) { e.state = 'chase'; e.cd = Math.max(e.cd, 0.3); } break;
     case 'chase': {
       if (s.phase !== 'fight') { e.state = 'home'; e.token = false; break; }
-      // Too far from home: the whole camp gives up and goes back.
-      if (e.camp !== 0 && Math.hypot(p.pos.x - e.home.x, p.pos.z - e.home.z) > CAMP.leash) {
-        for (const o of s.enemies) if (o.camp === e.camp && o.state === 'chase') { o.state = 'home'; o.token = false; }
+      // You've run off (not hurting it) too far from where it was last fought, or from home if it never was: the whole
+      // camp gives up and goes back. Kite it, hitting as you go, and it follows (Steve, 2026-12-17).
+      const from = e.fought ?? e.home;
+      if (e.camp !== 0 && Math.hypot(p.pos.x - from.x, p.pos.z - from.z) > CAMP.leash) {
+        for (const o of s.enemies) if (o.camp === e.camp && o.state === 'chase') evade(o);
         break;
       }
       if (d.ranged) {
