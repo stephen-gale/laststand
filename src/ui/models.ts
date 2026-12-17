@@ -5,6 +5,7 @@ import { isCaster, type ClassId } from '../engine/loot';
 import type { RaceId } from './races';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+import { tessellateScene } from './tessellate';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { figureHeights, paintFigure } from './paint';
 
@@ -133,8 +134,13 @@ function shownBox(o: THREE.Object3D): THREE.Box3 {
   return box.isEmpty() ? new THREE.Box3().setFromObject(o, true) : box;
 }
 
+/** The heroes (every class and race, wherever they're drawn: in the world, on the character select's dais, on the paper
+ *  doll and in the portraits) are seen closest, so their outlines are rounded out (tessellate.ts), once, on first use. */
+const HERO = /^(knight|rogue|mage)(_[a-z]+)?$/, rounded = new Set<ModelKey>();
+
 export function makeFigure(key: ModelKey, height?: number): Figure {
   const g = loaded.get(key)!;
+  if (HERO.test(key) && !rounded.has(key)) { tessellateScene(g.scene); rounded.add(key); }
   const body = cloneSkinned(g.scene);
   const materials: THREE.MeshStandardMaterial[] = [];
   body.traverse(o => {
