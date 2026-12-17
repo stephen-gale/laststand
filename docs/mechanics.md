@@ -445,7 +445,9 @@ to a second zone: yetis to Highbough (Feralas's Feral Scar), murlocs and tidesee
 Westfall's coasts), Dune Raptors to the jungle (Stranglethorn's), furbolgs to Dun Khaldar (Winterspring's Winterfall),
 ogres to the Verdant Fells (Arathi's Boulderfist). Put back in camps after the cave went (they had dropped out): Shadeweb
 Widows and their Widows' Hollow to the haunted woods (Duskwood's), Gloomfang Bats and Pallid Nightwings to the haunted
-woods, Gravelback troggs and Cragfist Elementals to the red canyons (the Badlands', at the Crystal Field).
+woods, Gravelback troggs and Cragfist Elementals to the red canyons (the Badlands', at the Crystal Field). Then (Steve):
+no Blightsworn Necromancers or Mossrot trolls in the Plaguelands (out of every camp for now), and the Mournveil banshees
+moved to the haunted woods, as Silverpine's; no Charnel Devourers (the grubs alone).
 
 | Zone (WoW) | Kinds | Mobs |
 |---|---|---|
@@ -453,7 +455,7 @@ woods, Gravelback troggs and Cragfist Elementals to the red canyons (the Badland
 | The Highbough Wilds (Feralas) | 11 | treants, ogres, timber wolves, gnolls, hippogryphs, faerie dragons, yetis |
 | The Weeping Fen (Wetlands, Swamp of Sorrows, Dustwallow) | 8 | murlocs, crocolisks, bog oozes, adders and serpents, orcs |
 | The Sunscorch Expanse (Tanaris, Silithus) | 10 | bandits, scorpids, vultures and rocs, Dustmane trolls, silithids, air elementals |
-| Duskpine Forest (Duskwood, Silverpine, Tirisfal) | 13 | skeletons, the Deathless, worgs and worgen, widows, bats |
+| Duskpine Forest (Duskwood, Silverpine, Tirisfal) | 14 | skeletons, the Deathless, worgs and worgen, widows, bats, banshees |
 | Thornmaw Jungle (Stranglethorn) | 9 | Vinefang trolls, tigers, panthers, gorillas, basilisks, raptors |
 | Dun Khaldar (Winterspring, Dun Morogh) | 10 | leper gnomes, grizzlies, yetis, Icetusk trolls, furbolgs, chimaeras |
 | The Ashen Steppes (Burning Steppes, Searing Gorge) | 10 | whelps, drakes, drakonids, fire elementals, Embervein dwarves, orcs |
@@ -461,7 +463,7 @@ woods, Gravelback troggs and Cragfist Elementals to the red canyons (the Badland
 | The Skyspire Canyons (Stonetalon, Thousand Needles, Desolace, Badlands) | 15 | harpies, tauren, canyon wolves, wind serpents, giants, goblins and shredders, troggs, rock elementals |
 | Mistvale (Ashenvale, Darkshore) | 12 | night elves, furbolgs, lurkers, moonkin, dryads, owls, stags, apparitions |
 | Emberfern Crater (Un'Goro) | 9 | raptors, devilsaurs, pterrordaxes, tar oozes, tar beasts, fire elementals, gorillas |
-| The Blighted Marches (the Plaguelands) | 21 | the Scourge, skeletons, the Crimson Oath, plagued beasts, Mossrot trolls |
+| The Blighted Marches (the Plaguelands) | 16 | the Scourge, skeletons, the Crimson Oath, plagued beasts |
 | The Verdant Fells (Hinterlands, Arathi) | 8 | Mossjaw trolls, gryphons, owlbeasts, Silvermane wolves, ogres |
 | The Sunparched Wilds (the Barrens) | 12 | centaurs, lions, thunder lizards, striders, kodos, quillbacks, raptors, hyenas |
 | The Jadeblight Weald (Felwood, the Blasted Lands) | 13 | satyrs, the Legion's demons, the Ebonpact, Rotroot Flayers |
