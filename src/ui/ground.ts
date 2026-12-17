@@ -145,22 +145,97 @@ diffuseColor.rgb *= mix(gr, so, soilAmt) * mix(vec3(1.0), tint, 0.7) * (0.88 + b
   mat.customProgramCacheKey = () => 'ground';
 }
 
-/** A finer grain for the areas' floors (their own map keeps its colour): the noise at two sizes and the soil's specks
- * and stones, greyed, so sand, snow, mud and stone all get texture without changing colour. */
-export function grainFloor(mat: THREE.MeshStandardMaterial, kind: string) {
-  const t = theTiles();
-  const amt = kind === 'snow' ? 0.35 : kind === 'desert' || kind === 'plains' || kind === 'barrens' ? 0.6 : 0.9;
+/** Sand: wind ripples in long soft bands, fine grains, a few pebbles and shell bits (grey: a pattern only). */
+const sand: Paint = (g, S, r) => {
+  g.lineCap = 'round';
+  for (let k = 0; k < 26; k++) { // (ripples: a lit crest with its shadow just below, gently waving)
+    const y0 = (k + r() * 0.4) * S / 26, amp = 3 + r() * 4, ph = r() * 6.28;
+    const wave = (dy: number) => { g.beginPath(); for (let x = -8; x <= S + 8; x += 8) { const y = y0 + dy + Math.sin(x / S * Math.PI * 2 * 2 + ph) * amp; x < 0 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); };
+    g.strokeStyle = rgb([150, 150, 150]); g.lineWidth = 3; g.globalAlpha = 0.7; wave(0);
+    g.strokeStyle = rgb([100, 100, 100]); g.lineWidth = 2.5; wave(3.5); g.globalAlpha = 1;
+  }
+  for (let k = 0; k < 2600; k++) { const v = 90 + r() * 80; g.fillStyle = rgb([v, v, v]); g.fillRect(r() * S, r() * S, 1, 1); }
+  for (let k = 0; k < 18; k++) { const x = r() * S, y = r() * S, w = 1.5 + r() * 2.5; g.fillStyle = 'rgba(40,40,40,.5)'; blob(g, x + 0.8, y + 0.8, w, w * 0.7); g.fillStyle = rgb([150 + r() * 40, 150, 150]); blob(g, x, y, w, w * 0.7); }
+};
+/** Snow: soft drifts, wind-scoured streaks and a sparkle of crystals. */
+const snow: Paint = (g, S, r) => {
+  for (let k = 0; k < 60; k++) { const v = 112 + r() * 34; g.fillStyle = rgb([v, v, v]); g.globalAlpha = 0.4; blob(g, r() * S, r() * S, 12 + r() * 30, 6 + r() * 14, r() * 0.4); }
+  g.globalAlpha = 1; g.lineCap = 'round';
+  for (let k = 0; k < 50; k++) { const x = r() * S, y = r() * S, l = 14 + r() * 30; g.strokeStyle = 'rgba(90,90,90,.35)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - 2, x + l, y + 1); g.stroke(); g.strokeStyle = 'rgba(200,200,200,.5)'; g.beginPath(); g.moveTo(x, y - 2); g.quadraticCurveTo(x + l / 2, y - 4, x + l, y - 1); g.stroke(); }
+  for (let k = 0; k < 500; k++) { g.fillStyle = r() < 0.7 ? 'rgba(230,230,230,.8)' : 'rgba(80,80,80,.3)'; g.fillRect(r() * S, r() * S, 1, 1); }
+};
+/** Mud: wet dark hollows with a sheen at their rims, churned clods, puddle glints and pebbles. */
+const mud: Paint = (g, S, r) => {
+  for (let k = 0; k < 40; k++) { const x = r() * S, y = r() * S, rx = 8 + r() * 22, ry = rx * (0.4 + r() * 0.4), a = r() * 3; g.fillStyle = 'rgba(60,60,60,.55)'; blob(g, x, y, rx, ry, a); g.fillStyle = 'rgba(190,190,190,.35)'; blob(g, x - rx * 0.2, y - ry * 0.5, rx * 0.6, ry * 0.18, a); }
+  for (let k = 0; k < 500; k++) { const x = r() * S, y = r() * S, w = 1.5 + r() * 3, v = 100 + r() * 60; g.fillStyle = 'rgba(50,50,50,.5)'; blob(g, x + 0.8, y + 1, w, w * 0.6); g.fillStyle = rgb([v, v, v]); blob(g, x, y, w, w * 0.6); }
+};
+/** Leaf litter: fallen leaves of every shade, lying every way, over dark earth; twigs. */
+const litter: Paint = (g, S, r) => {
+  for (let k = 0; k < 900; k++) { const x = r() * S, y = r() * S, l = 3 + r() * 5, a = r() * 6.28, v = 90 + r() * 90; g.fillStyle = 'rgba(40,40,40,.45)'; blob(g, x + 1, y + 1.2, l, l * 0.5, a); g.fillStyle = rgb([v, v, v]); blob(g, x, y, l, l * 0.5, a); }
+  g.strokeStyle = 'rgba(50,50,50,.7)'; g.lineWidth = 1;
+  for (let k = 0; k < 14; k++) { const x = r() * S, y = r() * S, a = r() * 6.28, l = 8 + r() * 14; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+};
+/** Cracked earth: baked ground split into plates, each its own shade, the cracks dark, the plate edges lit. */
+const cracked: Paint = (g, S, r) => {
+  for (let k = 0; k < 80; k++) { const v = 110 + r() * 40; g.fillStyle = rgb([v, v, v]); g.globalAlpha = 0.5; blob(g, r() * S, r() * S, 10 + r() * 24, 8 + r() * 18, r() * 3); }
+  g.globalAlpha = 1; g.lineJoin = 'round';
+  for (let k = 0; k < 30; k++) {
+    let x = r() * S, y = r() * S; const pts: [number, number][] = [[x, y]];
+    for (let j = 0; j < 5; j++) { x += (r() - 0.5) * 50; y += (r() - 0.5) * 50; pts.push([x, y]); }
+    const path = () => { g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.stroke(); };
+    g.strokeStyle = 'rgba(200,200,200,.3)'; g.lineWidth = 3; g.setTransform(1, 0, 0, 1, -1, -1.5); path();
+    g.setTransform(1, 0, 0, 1, 0, 0); g.strokeStyle = 'rgba(40,40,40,.55)'; g.lineWidth = 1.3; path();
+  }
+  for (let k = 0; k < 1200; k++) { const v = 80 + r() * 100; g.fillStyle = rgb([v, v, v]); g.fillRect(r() * S, r() * S, 1, 1); }
+};
+
+/** Which painted ground each area's floor wears (its own colours kept: the tiles are grey, or greyed). */
+const FLOOR_TILE: Record<string, 'grass' | 'sand' | 'snow' | 'mud' | 'litter' | 'cracked' | 'soil'> = {
+  forest: 'grass', plains: 'grass', jungle: 'grass', hinterlands: 'grass', moonwood: 'grass', felwood: 'grass', crater: 'grass',
+  desert: 'sand', cove: 'sand', barrens: 'sand', snow: 'snow', swamp: 'mud', plague: 'mud', haunted: 'litter', canyons: 'cracked', peaks: 'cracked',
+};
+const floorTiles = new Map<string, THREE.Texture>();
+function floorTile(name: string): THREE.Texture {
+  let t = floorTiles.get(name);
+  if (!t) {
+    const paint = { sand, snow, mud, litter, cracked }[name as 'sand'];
+    t = name === 'grass' ? theTiles().grass : name === 'soil' || !paint ? theTiles().soil : tile(256, 50 + name.length, '#808080', paint);
+    floorTiles.set(name, t);
+  }
+  return t;
+}
+
+/** The areas' floors (their own map keeps its colour): the zone's painted ground (grass, sand, snow, mud, leaf litter
+ *  or cracked earth: FLOOR_TILE) as a grey pattern over it at two sizes, trodden soil where the map shows a road (its
+ *  road colour, `road`, against its open ground's, `open`), and a broad noise, so every zone's ground gets texture
+ *  without changing colour. */
+export function grainFloor(mat: THREE.MeshStandardMaterial, kind: string, open?: string, road?: string) {
+  const t = theTiles(), name = FLOOR_TILE[kind] ?? 'soil', detail = floorTile(name);
+  // (Each tile's average brightness, so the pattern only lightens and darkens round it: grass and soil are coloured.)
+  const mean = name === 'grass' ? 0.11 : name === 'soil' ? 0.13 : 0.22;
+  const amt = kind === 'snow' ? 0.5 : name === 'sand' ? 0.75 : 0.9;
+  const lin = (hex?: string) => new THREE.Color(hex ?? '#000').convertSRGBToLinear();
+  const openC = lin(open), roadC = lin(road ?? open);
   mat.onBeforeCompile = sh => {
-    sh.uniforms.tSoil = { value: t.soil }; sh.uniforms.tNoise = { value: t.noise };
+    sh.uniforms.tSoil = { value: t.soil }; sh.uniforms.tNoise = { value: t.noise }; sh.uniforms.tDetail = { value: detail };
+    sh.uniforms.uOpen = { value: openC }; sh.uniforms.uRoad = { value: roadC };
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec2 vFloor;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFloor = (modelMatrix * vec4(position, 1.0)).xz;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D tSoil, tNoise; varying vec2 vFloor;')
+      .replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D tSoil, tNoise, tDetail; uniform vec3 uOpen, uRoad; varying vec2 vFloor;')
       .replace('#include <map_fragment>', `#include <map_fragment>
-vec3 s = texture2D(tSoil, vFloor / 3.6).rgb; float g = dot(s, vec3(0.333)) / 0.13;
 float n = texture2D(tNoise, vFloor / 13.0).r, big = texture2D(tNoise, vFloor / 53.0 + 0.3).r;
-diffuseColor.rgb *= mix(1.0, clamp(g, 0.5, 1.5), ${amt.toFixed(2)}) * (0.86 + n * 0.14 + big * 0.14);
+// (Two sizes of the tile, the second turned, mixed by the noise, so no repeat shows.)
+vec3 da = texture2D(tDetail, vFloor / 3.2).rgb, db = texture2D(tDetail, mat2(0.8, -0.6, 0.6, 0.8) * vFloor / 4.7 + 0.37).rgb;
+float g = dot(mix(da, db, smoothstep(0.35, 0.65, n)), vec3(0.333)) / ${mean.toFixed(3)};
+float s = dot(texture2D(tSoil, vFloor / 3.6).rgb, vec3(0.333)) / 0.13;
+// (How much this is road: nearer the road's colour than the open ground's.)
+float span = max(distance(uOpen, uRoad), 0.0001);
+float road = ${road && road !== open ? '1.0' : '0.0'} * smoothstep(0.75, 0.25, distance(diffuseColor.rgb, uRoad) / span);
+road *= smoothstep(0.3, 0.7, n + 0.25);
+float grain = mix(g, s, road);
+diffuseColor.rgb *= mix(1.0, clamp(grain, 0.45, 1.6), ${amt.toFixed(2)}) * (0.86 + n * 0.14 + big * 0.14);
 `);
   };
   mat.customProgramCacheKey = () => `floor-${kind}`;

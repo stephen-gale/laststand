@@ -273,6 +273,9 @@ function cobbleSheet(t: Town): THREE.Mesh {
   return mesh;
 }
 
+/** Each zone's roads: its ground trodden paler, or darker where it's soft. */
+const ROAD: Record<string, string> = { forest: '#8a7450', cave: '#8a735a', swamp: '#6e6040', desert: '#dfbe84', snow: '#b8c0c8', peaks: '#655650', haunted: '#6e5e46', plains: '#a89462', jungle: '#6e6440', cove: '#ecdcac', canyons: '#d2a26c', moonwood: '#4f6a5e', crater: '#8a7448', hinterlands: '#8e8260', barrens: '#d8c48a' };
+
 interface Chunk { group: THREE.Group; ready: boolean }
 
 export class WorldView {
@@ -329,7 +332,6 @@ export class WorldView {
         for (const k of dg.open) { s.fillStyle = alt && dg.alt!.has(k) ? alt[1] : FLOOR[dg.kind][1]; dot(k, 1.1); }
         for (const k of dg.open) { s.fillStyle = alt && dg.alt!.has(k) ? alt[1] : FLOOR[dg.kind][1]; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }
         // (Roads: the zone's ground trodden paler, or darker where it's soft.)
-        const ROAD: Record<string, string> = { forest: '#8a7450', cave: '#8a735a', swamp: '#6e6040', desert: '#dfbe84', snow: '#b8c0c8', peaks: '#655650', haunted: '#6e5e46', plains: '#a89462', jungle: '#6e6440', cove: '#ecdcac', canyons: '#d2a26c', moonwood: '#4f6a5e', crater: '#8a7448', hinterlands: '#8e8260', barrens: '#d8c48a' };
         const ALT_ROAD: Record<string, string> = { plains: '#7e7c5a', canyons: '#a8a294' };
         for (const k of dg.road ?? []) { s.fillStyle = alt && dg.alt!.has(k) ? ALT_ROAD[dg.kind] : ROAD[dg.kind] ?? '#a08a66'; dot(k, 0.85); }
         for (const k of dg.chasm ?? []) { s.fillStyle = '#2e140c'; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }
@@ -361,7 +363,7 @@ export class WorldView {
       fgeo.rotateX(-Math.PI / 2);
       { const fp = fgeo.getAttribute('position'), ox = (X0 + W / 2) * CELL, oz = (Z0 + H / 2) * CELL; for (let k = 0; k < fp.count; k++) fp.setY(k, groundAt(fp.getX(k) + ox, fp.getZ(k) + oz)); fgeo.computeVertexNormals(); }
       const floor = new THREE.Mesh(fgeo, new THREE.MeshStandardMaterial({ map: tex, roughness: 1, transparent: true }));
-      grainFloor(floor.material as THREE.MeshStandardMaterial, dg.kind);
+      grainFloor(floor.material as THREE.MeshStandardMaterial, dg.kind, FLOOR[dg.kind][1], dg.chunks ? ROAD[dg.kind] : undefined);
       floor.position.set((X0 + W / 2) * CELL, 0.02, (Z0 + H / 2) * CELL); // (over the forest's ground; the crypt's tiles are lifted over it) // (under the crypt's tiles, so they don't flicker against it)
       floor.receiveShadow = true;
       this.group.add(floor);
