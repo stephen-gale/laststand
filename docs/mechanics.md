@@ -63,7 +63,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   Silk Haversack +8 (4 gold, level 22): 50 in all.
 - **Training:** each ability past level 1 opens at its level (the ding's card says where to train it and the price),
   then is bought at the class's trainer (tap its building in the city: the **trainer screen** lists what's ready, each
-  with its price, `level² × 1.2` copper, plus Riding from level 20, and a Talents button). Untrained, its button
+  with its price, `level² × 1.2` copper rounded clean (to 10 copper under a silver, 50 copper under 10 silver, then whole silver: 20c at level 4, 1s 50c at 12, 5s at 20), plus Riding from level 20, and a Talents button). Untrained, its button
   doesn't show and its tooltip says to train it. Passives come by themselves. Characters from before money came in
   keep every ability their level had given them (`trained` on the character; the engine's `State.trained`).
 - **A new character** starts with a poor (grey) **Worn Shortsword** and **Battered Buckler** on and nothing else.
