@@ -369,6 +369,50 @@ the band's bottom up to five above it.
   | The Storm Matriarch | boss | defeat her in her lair | the red canyons' far quarter | — | 320 |
   | Old Thunderhoof | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the Barrens' far quarter | — | 320 |
   | The Witch Doctor | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the jungle's far chunk | — | 320 |
+  | Recovered Goods | gather | 6 stolen crates | by raiders' camps (bandits, gnolls, goblins, raiders, pirates, murlocs) | — | 260 |
+  | Ore Gone Missing | gather | 6 sacks of stolen ore | by diggers' camps (kobolds, troggs, gnomes, dark iron dwarves) | — | 260 |
+  | Meadowbloom | gather | 8 meadowblooms | the open country: the Goldmeadows, Highbough, the Verdant Fells | — | 240 |
+  | Mirecaps | gather | 8 mirecaps | the open country: the Weeping Fen, the crater, the jungle | — | 240 |
+  | Gravemoss | gather | 8 tufts of gravemoss | the open country: Duskpine, the Blighted Marches, the Jadeblight Weald | — | 240 |
+  | Sunthistle | gather | 8 sunthistles | the open country: the Sunscorch Expanse, the Sunparched Reach, the canyons | — | 240 |
+  | Frostbloom | gather | 8 frostblooms | the open country: Dun Khaldar, the Ashen Steppes | — | 240 |
+  | Starlit Lilies | gather | 8 starlit lilies | the open country: Mistvale | — | 240 |
+  | Bloodvine | gather | 8 coils of bloodvine | the open country: the jungle, the Sorrowtide Coast | — | 240 |
+  | Washed Ashore | gather | 6 barrels of cargo | the open country: the Sorrowtide Coast | — | 240 |
+  | Up in Smoke | use | burn 4 war tents (oil-soaked torch) | by warbands' camps (orcs, centaurs, quillbacks, trolls, ogres, tauren, gnolls) | — | 260 |
+  | Rest for the Restless | use | consecrate 5 open graves (flask of holy water) | by the restless dead's camps | — | 260 |
+  | Purge the Taint | use | cleanse 4 fel cauldrons (purifying salts) | by fel camps (satyrs, imps, the Ebonpact, demons, the Deathless' brewers, necromancers) | — | 260 |
+  | Bring Down the Tunnels | use | set 4 blasting charges | by diggers' camps | — | 260 |
+  | Tear Them Down | use | tear down 5 proclamations (by hand) | by bandits', crusaders', the Ebonpact's and necromancers' camps | — | 240 |
+  | Set the Snares | use | set 4 snares (trapper's snare) | by prowlers' dens (wolves, worgs, hyenas, big cats, bears, boars) | — | 240 |
+  | Marking the Way | use | plant 3 waymarkers (waymarker banner) | one by each of three landmarks | — | 260 |
+  | Urgent Dispatch | deliver | a sealed dispatch | to someone out at a landmark | — | 150 |
+  | Provisions for the Watch | deliver | a sack of provisions | to someone out at a landmark | — | 150 |
+  | A Healer's Errand | deliver | a herbal poultice | to someone out at a landmark | — | 150 |
+  | Word from Home | deliver | a bundle of letters | to someone out at a landmark | — | 150 |
+
+  **Quest story, objects in the world and errands** (Steve, 2026-12-17: "Do 1 … Do 3", WoW's quest text and its other
+  kinds of objective). **Every settlement's three givers are people with names**, the same every visit and drawn as
+  themselves (`GIVERS` in `src/engine/story.ts`, their figures passed to `layTown`: the Goldmeadows' Marshal Edric Hale,
+  Goodwife Maren Tilly and Brother Aldous, and so on for every zone). **Every quest has its giver's words** (`STORY`):
+  a few lines of what's wrong and what they ask, shown on its card above **Quest Objectives** (WoW's layout, the
+  speaker's name under the title), a line while it isn't done ("Have you got them yet?"), and a **reply on handing it
+  in**; a later step of a giver's chain opens with a word on what came before. **Chains hang together**: a giver's
+  follow-up is **4× likelier on the same mobs** as the quest before it (`CHAIN.kin`), so a zone's story goes on (pelts,
+  then their snares, then the pack).
+  **Objects in the world** (`gather` and `use`, `NODE` in `tuning.ts`, laid out by `src/engine/errands.ts`): taking one
+  lays its things out in the zone you're in (`State.nodes`, laid out afresh each visit, as many as it still wants), each
+  glittering gold as a body with loot does, **round the camps of its mobs** (6–11 m out, spread over several) or **about
+  the open country** (herbs, away from camps, not in the place you land) or **one by each of several landmarks**
+  (waymarkers). **Loot by one, or tap it, within 3.2 m** picks it up (`gather`, 2 spare) or **uses the quest's item on
+  it** (`use`: the button shows a hand; a torch's flames, holy water's light, a banner planted, a proclamation torn),
+  and **using one brings every camp within 16 m down on you** (`NODE.alarm`). The guide arrow and the maps lead to them.
+  **Errands** (`deliver`): a giver's **second step** is, 40% of the time (`CHAIN.deliver`), something to carry to
+  **someone out at one of the zone's landmarks** at least 70 m off (one nobody hostile keeps, if there is one; named
+  and drawn the same every time there: `contactOf`). Taken, it's ready at once: their gold **?** shows over them out
+  there (and on the maps), and handed in to them, **their own quest follows there** (step 3), likelier on the mobs
+  round that landmark (`CHAIN.local` 5×, camps within 45 m): **a chain led across the zone**. Given up, it waits
+  with its giver again, for the same someone. Errands are never a giver's first quest.
 
   **Looting** (Steve, 2026-12-17, as WoW): a collect quest's item goes into the body of the mob that drops it (by the
   quest's chance, and only while you still need more than the bodies lying about already hold), and a body with quest

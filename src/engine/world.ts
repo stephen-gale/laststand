@@ -9,6 +9,7 @@ import type { ShrineKind } from './talents';
 import { ROAD, SPREAD, type EnemyType } from './tuning';
 import type { Vec } from './types';
 import { SETTLEMENT, TOWN, gateAt, inTown, layTown, type Side, type Town } from './town';
+import { giverOf } from './story';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { farmFields, markMobs, markRadius, placeMarks, placeMarksAt, type Mark, type MarkKind } from './landmarks';
 import { layChunks, type ChunkDef } from './chunks';
@@ -871,7 +872,7 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
   }) : camps;
   cave.name = BIOME_LABEL[kind];
   // The settlement where you land (its gate on the north, toward the rest), the flight master inside.
-  const town = layTown(r, laid.yard, [{ side: 'n', toward: laid.gateTo }], SETTLEMENT.wide, SETTLEMENT.deep, 'settlement');
+  const town = layTown(r, laid.yard, [{ side: 'n', toward: laid.gateTo }], SETTLEMENT.wide, SETTLEMENT.deep, 'settlement', [0, 1, 2].map(k => giverOf(kind, k).look));
   town.name = SETTLEMENT_NAME[kind];
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill(kind));
   return { kind, name: cave.name, start: { ...town.flight.land }, flight: town.flight, paths: town.streets.map(([a, b]) => [a, b]), camps: spread, ruins: kind === 'forest' ? { x: lair.x, z: lair.z, r: RUINS_R } : { x: 1e5, z: 1e5, r: 0 }, shrines, dungeons: [cave], startIn: kind, town,

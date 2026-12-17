@@ -869,3 +869,10 @@ body.menu #deathbox { display: none; }
 /* (on the parchment: the picked reward ringed in dark gold, readable on the page) */
 #questcard .rw.sel { border-color: #8a5a10; box-shadow: 0 0 0 2px #8a5a10, 0 0 10px #8a5a1088; }
 #questcard .zone.quest .zi { border-color: #8a5a10; }
+/* A quest's words (Steve, 2026-12-17: WoW's quest text): who's speaking, what they say, then its objectives. */
+#questcard .card.quest { width: min(320px, 92vw); max-height: 88vh; overflow-y: auto; box-sizing: border-box; }
+#questcard .card .who { margin: -2px 0 10px; font: 600 14px var(--title); color: #6a4a24; }
+#questcard .card .story { margin: 0 0 12px; text-align: left; font-size: 14px; line-height: 1.4; }
+#questcard .card h3 { margin: 0 0 4px; text-align: left; font: 16px var(--quest); color: #2a1404; }
+#questcard .card .ask { margin: 0 0 6px; text-align: left; font-size: 14px; }
+#questcard .card .ask + .where { text-align: left; margin: 0 0 10px; }

@@ -8,6 +8,10 @@ import type { Zone } from '../engine/world';
 import { SIGHT } from './world';
 import type { Vec } from '../engine/types';
 import { FOLK_HEIGHT, loadFolk, loop, makeFigure, type Figure, type FolkKey } from './models';
+import { heightAt } from './terrain';
+
+/** Someone out in the zone, by a landmark, with quests (a delivery's someone: State.givers' `out`/`dest`, story.ts). */
+export interface Contact { giver: number; at: Vec; look: string; mark: GiverMark }
 
 /** How they move: walking pace, a pause at each end of a walk, how near you come before they look round. */
 const FOLK = { walk: 1.2, pause: 2.5, look: 6 };
@@ -59,7 +63,53 @@ export class Folk {
   private marks: THREE.Sprite[] = [];
   private want: GiverMark[] = [];
 
-  constructor(scene: THREE.Scene) { scene.add(this.group); }
+  /** Those out in the zone (drawn wherever you are, not only near the settlement). */
+  readonly away = new THREE.Group();
+  private out: { giver: number; key: string; fig: Figure | null; mark: THREE.Sprite; at: Vec; yaw: number }[] = [];
+
+  constructor(scene: THREE.Scene) { scene.add(this.group); scene.add(this.away); }
+
+  /** Who's out in the zone just now, and what they have over their heads. */
+  setContacts(list: Contact[]) {
+    for (const o of [...this.out]) {
+      const c = list.find(c => c.giver === o.giver && `${c.look}@${c.at.x.toFixed(1)},${c.at.z.toFixed(1)}` === o.key);
+      if (c) { const m = c.mark; o.mark.visible = !!m; if (m && o.mark.material.map !== markTexture(m)) { o.mark.material.map = markTexture(m); o.mark.material.needsUpdate = true; } continue; }
+      if (o.fig) this.away.remove(o.fig.root);
+      this.away.remove(o.mark); this.out.splice(this.out.indexOf(o), 1);
+    }
+    for (const c of list) {
+      const key = `${c.look}@${c.at.x.toFixed(1)},${c.at.z.toFixed(1)}`;
+      if (this.out.some(o => o.key === key && o.giver === c.giver)) continue;
+      const y = heightAt(c.at.x, c.at.z);
+      const mark = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false, depthTest: false }));
+      mark.scale.set(MARK.size, MARK.size * 1.5, 1); mark.renderOrder = 5; mark.position.set(c.at.x, y + MARK.y, c.at.z);
+      mark.visible = !!c.mark; if (c.mark) mark.material.map = markTexture(c.mark);
+      this.away.add(mark);
+      const o = { giver: c.giver, key, fig: null as Figure | null, mark, at: { ...c.at }, yaw: 0 };
+      this.out.push(o);
+      void loadFolk(import.meta.env.BASE_URL, [c.look as FolkKey]).then(() => {
+        if (!this.out.includes(o)) return;
+        const race = FOLK_HEIGHT[c.look.split('_')[2] ?? ''];
+        const fig = makeFigure(c.look as FolkKey, race ?? 1.75);
+        for (const m of fig.materials) if (m.name === 'Skin') m.color.setRGB(...SKIN[(c.giver * 3 + 1) % SKIN.length]);
+        fig.root.position.set(c.at.x, y, c.at.z); fig.root.add(blobMesh(0.4));
+        loop(fig, 'Idle', 0);
+        o.fig = fig; this.away.add(fig.root);
+      });
+    }
+  }
+
+  /** Someone out in the zone drawn nearest a point on the screen (their giver's index), for tapping them. */
+  contactAt(x: number, y: number, camera: THREE.Camera, w: number, h: number): number | null {
+    let best: number | null = null, bd = 48;
+    for (const o of this.out) for (const up of [0.9, MARK.y]) {
+      const p = new THREE.Vector3(o.at.x, heightAt(o.at.x, o.at.z) + up, o.at.z).project(camera);
+      if (p.z > 1) continue;
+      const d = Math.hypot((p.x + 1) / 2 * w - x, (1 - p.y) / 2 * h - y);
+      if (d < bd) { bd = d; best = o.giver; }
+    }
+    return best;
+  }
 
   /** A new run's town: its folk come in once their models have loaded. */
   private ready: Promise<void> = Promise.resolve();
@@ -133,6 +183,15 @@ export class Folk {
 
   update(dt: number, me: Vec, now: number) {
     // (Only near the town: out of sight, they wait.)
+    // (Those out in the zone: they turn to you as you come near, their marks bobbing.)
+    for (const o of this.out) {
+      o.mark.position.y = heightAt(o.at.x, o.at.z) + MARK.y + Math.sin(now * 2.2 + o.giver) * MARK.bob;
+      if (!o.fig) continue;
+      const dx = me.x - o.at.x, dz = me.z - o.at.z, d = Math.hypot(dx, dz);
+      if (d > 70) continue;
+      if (d < FOLK.look * 1.5) { let diff = Math.atan2(dx, dz) - o.yaw; diff = Math.atan2(Math.sin(diff), Math.cos(diff)); o.yaw += diff * Math.min(1, dt * 6); }
+      o.fig.root.rotation.y = o.yaw; o.fig.mixer.update(dt);
+    }
     this.group.visible = !!this.town && Math.hypot(me.x - this.town.x, me.z - this.town.z) < 60 * SIGHT.k + this.reach;
     if (!this.group.visible) return;
     this.marks.forEach((sp, k) => { if (sp) sp.position.y = MARK.y + Math.sin(now * 2.2 + k) * MARK.bob; });

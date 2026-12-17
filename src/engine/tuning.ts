@@ -25,7 +25,15 @@ export const QUEST = { supply: 0.9, easy: 0.5, xp: 260, bonus: 1.5, log: 6 }; //
  *  quest of the zone), up to `steps` in all while the zone has fresh ones; the quests move on once every giver has none
  *  left. Then a breadcrumb: reaching the zone they've moved to pays `crumb` × a quest's XP. Each reward is a choice of
  *  `rewards` items, shown on the quest's card before you take it (pick one on handing it in, WoW-style). */
-export const CHAIN = { steps: 3, crumb: 0.35, rewards: 3 };
+export const CHAIN = { steps: 3, crumb: 0.35, rewards: 3, deliver: 0.4, kin: 4, local: 5, localR: 45 };
+// (deliver: the chance a giver's second step is an errand to someone out at a landmark, whose quests are the third;
+// kin: how much likelier a follow-up is on the same mobs as the quest before it, the story going on; local: how much
+// likelier someone out at a landmark gives a quest on the mobs within localR m of it.)
+/** A gather or use quest's things in the world: how near you must be to pick one up or use it, how far the camps within
+ *  `alarm` m come at you for using one on their things, how many spare to a gather quest, how far apart, the ring round a
+ *  camp they lie in, how far herbs keep from camps, how many of the quest's mobs a zone needs to have them by their
+ *  camps, and how far off a delivery's landmark is (if one is). */
+export const NODE = { reach: 3.2, alarm: 16, spare: 2, gap: 3.5, ring: [6, 11] as [number, number], campGap: 12, camps: 4, far: 70 };
 /** Discovery XP (Steve, 2026-12-15): coming within `reach` m of a landmark's edge gives `xp` × a quest's XP and its name
  *  in a banner, once each visit (a zone's laid out afresh each flight, its landmarks with it). */
 /** Rare elites (Steve, 2026-12-15): a camp waking has `chance` of one of its mobs (not a boss or his guards, nor a

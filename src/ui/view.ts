@@ -23,7 +23,8 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { attach, figureOf, flash, loop, makeFigure, makeProp, once, scrub, type Figure, type ModelKey } from './models';
 import { SwordTrail } from './trail';
 import type { RaceId } from './races';
-import { Folk, type GiverMark } from './folk';
+import { Folk, type Contact, type GiverMark } from './folk';
+import { QuestThings } from './questThings';
 import { SEE, SIGHT, WorldView, propGroup } from './world';
 import { Sky } from './sky';
 import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, U, applyLook, blobMesh, gradeColour } from './gfx';
@@ -429,6 +430,7 @@ export class View {
   readonly fx: Fx;
   world: WorldView;
   private folk: Folk;
+  private things: QuestThings;
   private worldSeed: number;
   private arrow: HTMLElement;
   private player: Figure;
@@ -528,6 +530,7 @@ export class View {
     this.worldSeed = seed;
     this.folk = new Folk(this.scene);
     this.folk.reset(zone(seed));
+    this.things = new QuestThings(this.scene, this.glowTex);
     // The guide arrow: a golden chevron at the edge of the screen, on the side where the target is.
     this.arrow = document.getElementById('guide')!;
     // (level tags drawn before the game's font had loaded are redrawn once it has)
@@ -591,6 +594,12 @@ export class View {
 
   /** What each quest giver has over their head. */
   giverMarks(marks: GiverMark[]) { this.folk.setMarks(marks); }
+  /** Who's out in the zone with quests (by its landmarks), and their marks. */
+  contacts(list: Contact[]) { this.folk.setContacts(list); }
+  /** Someone out in the zone drawn near a point on the screen (their giver's index), if any. */
+  contactAt(x: number, y: number) { const c = this.renderer.domElement; return this.folk.contactAt(x, y, this.camera, c.clientWidth, c.clientHeight); }
+  /** A quest's thing in the world drawn near a point on the screen (its id), if any. */
+  nodeAt(x: number, y: number) { const c = this.renderer.domElement; return this.things.nodeAt(x, y, this.camera, c.clientWidth, c.clientHeight); }
   /** The quest giver drawn nearest a point on the screen, if any. */
   giverAt(x: number, y: number) { const c = this.renderer.domElement; return this.folk.giverAt(x, y, this.camera, c.clientWidth, c.clientHeight); }
 
@@ -922,6 +931,7 @@ export class View {
     if (cur.style === 'two' && !p1.mounted) bothHands(this.player.root); // (both hands on a two-handed weapon)
     if (this.horse.root.visible) this.horse.mixer.update(dt);
     this.folk.update(dt, { x: px, z: pz }, this.time);
+    this.things.sync(cur, this.time);
     // The swoosh follows the blade from just before the hit through the follow-through (the Warrior's sword only).
     const a = p1.action;
     const swinging = this.form ? false : a.kind === 'swing' ? a.t > SWING.windup * 0.4 && a.t < SWING.windup + SWING.recover * 0.5
@@ -1436,6 +1446,18 @@ export class View {
         }
         case 'questAccept': sfx.questAccept(); buzz(12); break;
         case 'questReady': sfx.questItem(true); buzz([15, 30, 15]); break;
+        case 'questNode': {
+          // A quest's thing picked up or used: a torch's flames, holy water's golden light, a banner or snare set down,
+          // a proclamation torn; a crate or herb taken, a puff of gold.
+          const q = QUESTS.find(x => x.id === e.quest), p0 = at(e.pos.x, e.pos.z, 0.4);
+          if (q?.fx === 'fire') { sfx.fireball(); this.fx.sparksAt(p0, new THREE.Vector3(0, 2.2, 0), 26, 0xff7a20); this.fx.ring(at(e.pos.x, e.pos.z, 0.05), 2.4, 0xff8a30, 0.6, 0.3); this.fx.kick(0.25); }
+          else if (q?.fx === 'holy') { sfx.shrine(); this.fx.ding(at(e.pos.x, e.pos.z, 0), 0xfff0a0); this.fx.sparksAt(p0, new THREE.Vector3(0, 1.6, 0), 18, 0xfff4c0); }
+          else if (q?.fx === 'tear') { sfx.pickup(); this.fx.sparksAt(p0, new THREE.Vector3(0, 1.0, 0), 12, 0xe8d8a8); }
+          else if (q?.fx === 'plant') { sfx.pickup(); this.fx.ring(at(e.pos.x, e.pos.z, 0.05), 1.6, 0xffd060, 0.5, 0.2); this.fx.sparksAt(p0, new THREE.Vector3(0, 0.8, 0), 10, 0xb8a080); }
+          else { sfx.pickup(); this.fx.sparksAt(p0, new THREE.Vector3(0, 1.2, 0), 12, 0xffd860); }
+          buzz(14);
+          break;
+        }
         case 'questDone': sfx.questDone(); buzz([20, 30, 40]); this.fx.ding(at(p.pos.x, p.pos.z, 0)); break;
         case 'hearth': sfx.hearth(e.on); this.hearthGlow = e.on ? 0.001 : 0; break;
         case 'hearthed': sfx.hearthed(); buzz([20, 40, 20]); this.hearthGlow = 0; this.fx.ding(at(e.to.x, e.to.z, 0), 0x7fb8ff); this.fx.ring(at(e.to.x, e.to.z, 0.05), 2.2, 0x7fb8ff, 0.7, 0.3); break;

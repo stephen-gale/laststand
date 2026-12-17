@@ -10,11 +10,15 @@ import '@fontsource/alegreya-sans/latin-800.css';
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, MOB, SHRINE, con, questLevel, type QuestDef, SHRINE_NAMES, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, spent, tierOpen, xpToNext } from './engine/talents';
 import { ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, setProgress, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, kitOf, onlyFor, slotsFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
-import { atQuests, giverHere, giverXp, baseOf, canLoot, canRevive, cycleTargets, flights, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
+import { awayAt, nodeNear, atQuests, giverHere, giverXp, baseOf, canLoot, canRevive, cycleTargets, flights, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
 import { landingPlace, placesOf } from './engine/explore';
 import { WORLD_SEED, ZONES, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './engine/names';
-import { ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { MARK_NAMES } from './engine/landmarks';
+import { contactOf, giverOf, questStory, type Person } from './engine/story';
+import type { Giver } from './engine/types';
+import type { WildKind } from './engine/world';
+import { CORPSE, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { BAG_SIZE, NAME_MAX, absorb, addItem, buildOf, hasNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellAll, against, looksFor, shownWorn } from './ui/profile';
 import { itemIcon, slotIcon } from './ui/itemIcons';
@@ -97,6 +101,12 @@ const DICE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="
 /** A close cross (top right of a screen). */
 const CLOSE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 4.2 12 10.6l6.4-6.4 1.4 1.4-6.4 6.4 6.4 6.4-1.4 1.4-6.4-6.4-6.4 6.4-1.4-1.4 6.4-6.4-6.4-6.4z"/></svg>`;
 /** The Hearthstone: a smooth grey-blue stone with a glowing rune on it (our own drawing). */
+/** Use (by a quest's thing to use: a tent to fire, a grave to consecrate): an open gauntleted hand, gold-edged, a spark at
+ *  its fingertips (our own drawing). */
+const USE_ICON = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="uh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8b07a"/><stop offset="1" stop-color="#8a5a2a"/></linearGradient></defs>`
+  + `<path d="M20 58 L18 38 Q14 30 10 26 Q8 22 12 21 Q16 21 22 30 L22 14 Q22 10 25.5 10 Q29 10 29 14 L29 27 L29 9 Q29 5 32.5 5 Q36 5 36 9 L36 27 L36 11 Q36 7 39.5 7 Q43 7 43 11 L43 29 L43 17 Q43 13 46.5 13 Q50 13 50 17 L50 38 Q50 50 44 58 Z" fill="url(#uh)" stroke="#2a1606" stroke-width="2.2" stroke-linejoin="round"/>`
+  + `<path d="M21 52 L45 52" stroke="#e8c050" stroke-width="3" stroke-linecap="round"/>`
+  + `<path d="M54 4 L55.5 9 L60 10.5 L55.5 12 L54 17 L52.5 12 L48 10.5 L52.5 9 Z" fill="#fff4c0"/></svg>`;
 /** Loot's pouch: a drawstring bag of brown leather, tied with a gold cord, a coin's glint at its mouth. */
 const LOOT_ICON = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="lb" cx="38%" cy="40%" r="70%"><stop offset="0" stop-color="#c58a4a"/><stop offset=".6" stop-color="#8a5526"/><stop offset="1" stop-color="#4a2a10"/></radialGradient></defs>`
   + `<path d="M22 22 Q14 30 12 42 Q11 55 32 56 Q53 55 52 42 Q50 30 42 22 Z" fill="url(#lb)" stroke="#2a1606" stroke-width="2"/>`
@@ -192,6 +202,8 @@ async function start() {
       // The quest givers, as one mark (they stand close together): a gold ? if one has a quest done, else a gold ! if one
       // has a quest you can take, else a grey ? (yours, not yet done).
       ...(giverGlyph() && atQuests(state) ? [{ ...giversAt(), kind: 'giver' as const, ...giverGlyph()! }] : []),
+      // Someone out by a landmark with a quest for you, or yours to hand in: their own mark.
+      ...state.givers.flatMap((g, k) => awayAt(g) && giverHere(state, k) && g.status !== 'turned' ? [{ ...giverAt(state, k), kind: 'giver' as const, glyph: g.status === 'offer' ? '!' : '?', colour: g.status === 'taken' ? '#a8a8a8' : '#ffd200' }] : []),
       // (In the city, with a talent point to spend: the barracks or archery range, in orange, where they're learnt.)
       ...(trainer() && freePoints() > 0 ? [{ x: trainer()!.x, z: trainer()!.z, kind: 'giver' as const, colour: '#ff9a2a', glyph: '+' }] : []),
       { ...z.flight.at, kind: 'flight' as const, colour: '#ffd200' }, // (the flight master)
@@ -211,7 +223,7 @@ async function start() {
     return mine.length < goals.length && g ? [...mine, { ...giversAt(), glyph: g.glyph }] : mine;
   };
   /** Where the givers stand (their middle), and the mark they share on the maps. */
-  const giversAt = () => { const gs = state.givers.map((_, k) => k).filter(k => giverHere(state, k)).map(k => giverAt(state, k)); return { x: gs.reduce((a, g) => a + g.x, 0) / gs.length, z: gs.reduce((a, g) => a + g.z, 0) / gs.length }; };
+  const giversAt = () => { const gs = state.givers.map((_, k) => k).filter(k => giverHere(state, k) && !awayAt(state.givers[k])).map(k => giverAt(state, k)); return { x: gs.reduce((a, g) => a + g.x, 0) / gs.length, z: gs.reduce((a, g) => a + g.z, 0) / gs.length }; };
   /** The city's building where this class learns its talents (the Warrior's barracks, the Hunter's archery range, the
    *  Mage's Wizard's Sanctum, the Rogue's tavern), if you're in the city. */
   const trainer = () => {
@@ -221,7 +233,7 @@ async function start() {
     return z.town.pieces.find(q => q.kind.startsWith(k)) ?? null;
   };
   const giverGlyph = (): { glyph: string; colour: string } | null => {
-    const here = state.givers.filter((_, k) => giverHere(state, k));
+    const here = state.givers.filter((g, k) => giverHere(state, k) && !awayAt(g));
     return here.some(g => g.status === 'done') ? { glyph: '?', colour: '#ffd200' }
       : here.some(g => g.status === 'offer') ? { glyph: '!', colour: '#ffd200' }
       : here.some(g => g.status === 'taken') ? { glyph: '?', colour: '#a8a8a8' } : null;
@@ -406,7 +418,18 @@ async function start() {
     if (paused || state.phase !== 'fight') return false;
     // A body with quest items in it (sparkling): looted, with every such body near, if you're by one.
     if (view.corpseAt(x, y)) { if (canLoot(state)) pendingLoot = true; else showErr('You are too far away!'); return true; }
-    const spot = view.giverAt(x, y), k = state.givers.findIndex((g, j) => giverHere(state, j) && (g.at ?? j) === spot && g.status !== 'turned');
+    // A quest's thing in the world (a crate, a herb, their tent): picked up or used, if you're by it.
+    const node = view.nodeAt(x, y);
+    if (node !== null) { if (nodeNear(state)?.id === node) pendingLoot = true; else showErr('You are too far away!'); return true; }
+    // Someone out in the zone by a landmark: their quest, or the errand you brought them.
+    const out = view.contactAt(x, y);
+    if (out !== null && state.givers[out]) {
+      const at = giverAt(state, out), p = state.player.pos;
+      if (Math.hypot(at.x - p.x, at.z - p.z) > HEARTH.talk) showErr('You are too far away!');
+      else if (state.givers[out].status !== 'turned') openQuest(out, true);
+      return true;
+    }
+    const spot = view.giverAt(x, y), k = state.givers.findIndex((g, j) => giverHere(state, j) && !awayAt(g) && (g.at ?? j) === spot && g.status !== 'turned');
     if (spot === 'flight') {
       const at = zone(state.worldSeed).flight.at, p = state.player.pos;
       if (Math.hypot(at.x - p.x, at.z - p.z) > HEARTH.talk) showErr('You are too far away!');
@@ -475,12 +498,26 @@ async function start() {
   // Quests: three givers in town, each with a quest on offer (!); taken ones are listed on the right (a grey ? over the
   // giver till done, then a gold ? to hand it in). Tap a giver to see theirs: Accept, or Complete Quest.
   /** What a quest asks, and how far along it is. */
-  const askLine = (q: QuestDef) => q.kind === 'collect' ? `Collect ${q.need} ${q.items.toLowerCase()}` : q.kind === 'slay' ? `Slay ${q.need} ${q.items.split(' ')[0].toLowerCase()}` : `Defeat ${q.items.replace(/^The /, 'the ')}`;
+  const askLine = (q: QuestDef, g?: Giver) => q.kind === 'collect' || q.kind === 'gather' ? `Collect ${q.need} ${q.items.toLowerCase()}` : q.kind === 'slay' ? `Slay ${q.need} ${q.items.split(' ')[0].toLowerCase()}`
+    : q.kind === 'use' ? `${(q.ask ?? q.name).replace('{n}', String(q.need))}${q.tool ? ` with the ${q.tool.toLowerCase()}` : ''}`
+    : q.kind === 'deliver' ? `Take the ${q.item.toLowerCase()} to ${deliverTo(g)}` : `Defeat ${q.items.replace(/^The /, 'the ')}`;
+  /** Who a giver is (as they stand now: one of their settlement's three, or someone out at a landmark). */
+  const personOf = (g: Giver, k: number): Person => { const m = awayAt(g); return m ? contactOf(g.where, m) : giverOf(g.where as WildKind, g.at ?? k); };
+  /** Where an errand goes: whoever's at its landmark (once taken), or "someone out in the zone" (on offer). */
+  const deliverTo = (g?: Giver) => g?.dest ? `${contactOf(g.where, g.dest).name} at ${MARK_NAMES[g.dest].replace(/^The /, 'the ')}` : `someone out in ${BIOME_LABEL[g?.where ?? state.questZone].replace(/^The /, 'the ')}`;
+  /** What a quest's giver says (offering it, waiting on it, or taking it back done). */
+  const storyOf = (g: Giver) => {
+    const q = questDef(state, g.quest), w = g.where as WildKind;
+    return questStory(q, { name: nameOf(profile), cls: CLASS_NAMES[profile.cls] ?? 'adventurer', zone: BIOME_LABEL[w], settlement: SETTLEMENT_NAME[w] ?? 'the settlement',
+      to: g.dest ? contactOf(g.where, g.dest).name : 'our scout', mark: g.dest ? MARK_NAMES[g.dest].replace(/^The /, 'the ') : 'the landmark' }, g.step ?? 1);
+  };
   // (The count is its own span, so the quest log can make it pop as it ticks up.)
-  const goalLine = (q: QuestDef, have: number) => q.kind === 'boss' ? `${q.item} slain: <i class="n">${have}</i>/1` : `${q.items}: <i class="n">${Math.min(have, q.need)}</i>/${q.need}`;
+  const goalLine = (q: QuestDef, have: number, g?: Giver) => q.kind === 'deliver' ? `Deliver to ${g?.dest ? contactOf(g.where, g.dest).name : 'them'}` : q.kind === 'boss' ? `${q.item} slain: <i class="n">${have}</i>/1` : `${q.items}: <i class="n">${Math.min(have, q.need)}</i>/${q.need}`;
   /** Inputs from the HUD, handed to the next tick: a giver spoken to, the Hearthstone used, a zone to fly to. */
   let pendingTalk: number | null = null, pendingAbandon: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingTame: PetFamily | null = null, pendingRelease = false, pendingRevive = false, pendingLoot = false;
   const whereLine = (k: ZoneKind) => BIOME_LABEL[k];
+  /** Who gave you a quest you have on (in the log: the one you took it from, though an errand's out with someone else now). */
+  const giverName = (g: Giver, k: number) => g.status === 'done' && g.dest ? (g.out ? contactOf(g.where, g.out).name : giverOf(g.where as WildKind, g.at ?? k).name) : personOf(g, k).name;
   /** A zone's painted icon on the flight master's list (public/zones, scripts/blender/zone_icons.py; Steve 2026-12-16:
    *  to know them at a glance); the city's, the Alliance's lion. */
   const zoneIcon = (k: ZoneKind) => k === 'town' ? `<i class="zi city">${gameIcon('faction_alliance')}</i>` : `<i class="zi"><img src="${import.meta.env.BASE_URL}zones/${k}.webp" alt=""></i>`; // (each zone goes by its WoW namesake)
@@ -526,8 +563,12 @@ async function start() {
     paused = true;
     const label = rewards.length > 1 ? (g.status === 'done' ? 'Choose your reward:' : 'Reward options:') : 'You will receive:';
     const tiles = rewards.map((it, j) => { const c = compare(profile, it); return `<button class="rw" data-rw="${j}" aria-label="${esc(it.name)}">${itemIcon(it, 48)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('');
-    questCard.innerHTML = `<div class="card"><button class="x" aria-label="Close">×</button><p class="kind">${g.status === 'done' ? 'Quest complete' : 'Quest'}${(g.step ?? 1) > 1 ? ` · part ${g.step}` : ''}</p><h2>${q.name}</h2>`
-      + `<p>${askLine(q)}</p><p class="where">${whereLine(g.where)}</p>${g.status !== 'offer' ? `<p class="prog${g.status === 'done' ? ' done' : ''}">${goalLine(q, g.have)}</p>` : ''}`
+    // (WoW's: who's speaking, what they say (offering it, waiting on it, or taking it back), then its objectives.)
+    const who = personOf(g, k), said = storyOf(g), words = byGiver && g.status === 'done' ? said.done : byGiver && g.status === 'taken' ? said.wait || said.tell : said.tell;
+    const errandDone = q.kind === 'deliver' && g.status === 'done';
+    questCard.innerHTML = `<div class="card quest"><button class="x" aria-label="Close">×</button><p class="kind">${g.status === 'done' && !errandDone ? 'Quest complete' : 'Quest'}${(g.step ?? 1) > 1 ? ` · part ${g.step}` : ''}</p><h2>${q.name}</h2>`
+      + `<p class="who">${esc(byGiver || g.status === 'offer' ? who.name : giverName(g, k))}</p><p class="story">${esc(words)}</p>`
+      + `<h3>Quest Objectives</h3><p class="ask">${askLine(q, g)}</p><p class="where">${whereLine(g.where)}</p>${g.status !== 'offer' && !errandDone ? `<p class="prog${g.status === 'done' ? ' done' : ''}">${goalLine(q, g.have, g)}</p>` : ''}`
       + `<p class="reward">Reward: <b>${giverXp(state, g)} XP</b>${rewards.length ? '' : ' and an item'}${g.where === state.questZone ? ` <span class="bonus">(${QUEST.bonus}× bonus zone)</span>` : ''}</p>`
       + (rewards.length ? `<p class="rwlabel">${label}</p><div class="rewards">${tiles}</div><div class="rwinfo">${choose ? '<p class="hint">Tap the reward you want</p>' : ''}</div>` : '')
       + `<button class="ok"${choose ? ' disabled' : ''}>${act || 'OK'}</button>`
@@ -567,7 +608,7 @@ async function start() {
       const q = questDef(state, g.quest), id = `${k}:${g.quest}`, had = questHad.get(id);
       const up = had !== undefined && g.have > had && q.kind !== 'boss';
       if (up && g.status === 'done') countUntil.set(id, now + QUEST_TICK_MS + 500);
-      return `<button class="q${g.status === 'done' ? ' done' : ''}" data-giver="${k}"${up ? ` data-tick="${Math.min(had, q.need)}"` : ''}><b>${q.name}</b><span>${g.status === 'done' && !counting(id) ? 'Complete' : goalLine(q, g.have)}</span></button>`;
+      return `<button class="q${g.status === 'done' ? ' done' : ''}" data-giver="${k}"${up ? ` data-tick="${Math.min(had, q.need)}"` : ''}><b>${q.name}</b><span>${q.kind === 'deliver' && g.status === 'done' ? goalLine(q, g.have, g) : g.status === 'done' && !counting(id) ? 'Complete' : goalLine(q, g.have, g)}</span></button>`;
     }).join('');
     questHad.clear();
     for (const { g, k } of list) questHad.set(`${k}:${g.quest}`, g.have);
@@ -1388,7 +1429,7 @@ async function start() {
             if (e.type === 'rare') showBanner(`<span class="silver">${esc(e.name)}</span>`, 'A rare elite is near');
             if (e.type === 'discover') { showBanner(`Discovered: ${e.name}`, `+${e.xp} XP`); sfx.learn(); setTimeout(keepRun, 0); }
             if (e.type === 'explored') setTimeout(() => showBanner(`${BIOME_LABEL[e.zone]} explored`, 'Every place found'), 2200);
-            if (e.type === 'questAccept') { const q = questDef(state, e.id), g = state.givers[e.giver]; profile.recent = structuredClone(state.recent); saveProfile(profile); showBanner(q.name, `${askLine(q)} · ${BIOME_LABEL[g.where]}`); setTimeout(keepRun, 0); }
+            if (e.type === 'questAccept') { const q = questDef(state, e.id), g = state.givers[e.giver]; profile.recent = structuredClone(state.recent); saveProfile(profile); showBanner(q.name, `${askLine(q, g)} · ${BIOME_LABEL[g.where]}`); setTimeout(keepRun, 0); }
             if (e.type === 'questLogFull') showErr(`Your quest log is full (${QUEST.log})`);
             if (e.type === 'questAbandon') { showBanner('Quest abandoned', questDef(state, e.id).name); setTimeout(keepRun, 0); }
             if (e.type === 'questReady') { const q = questDef(state, e.id); showBanner(q.kind === 'boss' ? `${bossName(lastBoss)} slain!` : q.name, 'Objectives complete'); }
@@ -1450,12 +1491,17 @@ async function start() {
     // The quest log, and what each giver has over their head.
     drawQuests();
     const marks: GiverMark[] = Array(GIVER_SPOTS).fill(null);
-    state.givers.forEach((g, k) => { if (giverHere(state, k)) marks[g.at ?? k] = g.status === 'offer' ? '!' : g.status === 'done' ? '?' : g.status === 'taken' ? 'grey?' : null; });
+    const glyphOf = (g: Giver): GiverMark => g.status === 'offer' ? '!' : g.status === 'done' ? '?' : g.status === 'taken' ? 'grey?' : null;
+    state.givers.forEach((g, k) => { if (giverHere(state, k) && !awayAt(g)) marks[g.at ?? k] = glyphOf(g); });
     view.giverMarks(marks);
+    // Those out in the zone by its landmarks (a delivery's someone, and the quests they give), their marks over them.
+    view.contacts(state.givers.flatMap((g, k) => { const m = awayAt(g); return m && giverHere(state, k) ? [{ giver: k, at: giverAt(state, k), look: contactOf(g.where, m).look, mark: glyphOf(g) }] : []; }));
     // The Hearthstone: out of town; its cast bar while casting.
     { const z = zone(state.worldSeed), t = z.town; hearthBtn.classList.toggle('hidden', state.worldSeed === state.hearthSeed && !!t && inTown(t, p.pos, 2) && p.hearthT <= 0); } // (not where it would bring you back to)
     if (state.phase !== 'fight') hearthBtn.classList.add('hidden'); // (not as a ghost)
-    lootBtn.classList.toggle('hidden', !canLoot(state)); // (by a body with quest items in it)
+    lootBtn.classList.toggle('hidden', !canLoot(state)); // (by a body with quest items in it, or a quest's thing)
+    { const n = nodeNear(state), use = !!n && questDef(state, n.quest).kind === 'use' && !state.enemies.some(e => e.state === 'dead' && (e.loot?.length || e.items?.length) && Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) <= CORPSE.reach);
+      if (lootBtn.dataset.use !== String(use)) { lootBtn.dataset.use = String(use); lootBtn.innerHTML = use ? USE_ICON : LOOT_ICON; lootBtn.setAttribute('aria-label', use ? 'Use' : 'Loot'); } }
     hearthBtn.classList.toggle('casting', p.hearthT > 0);
     // Fallen: Release Spirit; a ghost (the world grey, as WoW's) by its corpse: Resurrect.
     { const dead = state.phase === 'dead', ghost = state.phase === 'ghost', near = ghost && canRevive(state);

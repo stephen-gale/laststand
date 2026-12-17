@@ -144,7 +144,7 @@ export function gateAt(c: Vec, side: Side, toward: Vec, wide = TOWN.wide, deep =
  *  `deep`. The city: its gates shut (a wall across each, the south one no gap), barracks and an archery range by the
  *  north wall (where talents are learnt), watchtowers along the walls, more of everything, no quest givers. A settlement:
  *  its gates open, a well, a few homes and a building or two, and three quest givers about its square. */
-export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: Vec }[], wide = TOWN.wide, deep = TOWN.deep, kind: TownKind = 'city'): Town {
+export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: Vec }[], wide = TOWN.wide, deep = TOWN.deep, kind: TownKind = 'city', looks?: string[]): Town {
   const shut = kind === 'city', city = kind === 'city';
   const pick = <T,>(list: T[]) => list[Math.min(list.length - 1, Math.floor(r() * list.length))];
   const picked = pick(['blue', 'red', 'green', 'yellow'] as const), hamlet = pick(kind === 'city' ? NAMES : HAMLETS);
@@ -350,6 +350,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   }
   for (let k = givers.length; !city && k < GIVER_SPOTS; k++) givers.push({ x: c.x + (k - 1) * 2.5, z: c.z + 2.5 }); // (never short of room, but just in case)
   const giverKinds = ['v_elder', 'v_lady', 'v_chef', 'folk_mage_dwarf', 'folk_rogue_gnome', 'v_man', 'folk_mage_nightelf', 'v_elder', 'folk_knight_dwarf'];
-  givers.forEach((g, k) => folk.push({ kind: giverKinds.splice(Math.floor(gr() * giverKinds.length), 1)[0], at: g, face: Math.atan2(c.x - g.x, c.z - g.z), giver: k }));
+  // (Each settlement's givers are the same people every visit, drawn as themselves: story.ts, `looks`.)
+  givers.forEach((g, k) => { const any = giverKinds.splice(Math.floor(gr() * giverKinds.length), 1)[0]; folk.push({ kind: looks?.[k] ?? any, at: g, face: Math.atan2(c.x - g.x, c.z - g.z), giver: k }); });
   return { name, wide, deep, colour, x: mid.x, z: mid.z, gates, streets, lanes, start, pieces, folk, givers, hearth, flight };
 }

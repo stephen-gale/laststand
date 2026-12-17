@@ -4,6 +4,7 @@
 // and shrines (walk up to one for a buff that lasts a number of kills). All numbers here; their effects are read through mods() below.
 import { ABILITIES, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, PASSIVES, TWIN, type AbilityId, type EnemyType, type Ground, type PetFamily, type RageAbility } from './tuning';
 import type { Recent, State } from './types';
+import type { DungeonKind } from './world';
 import { CLASS_BASE_STATS, CLASS_STAT_FX, OWN_RATING, PRIMARY, isRanged, levelFx, levelScale, ratingFor, type ClassId, type ItemKind, type Kit, type Style } from './loot';
 
 /** Everything that can change how the character plays, in plain units. Talents set them, and so do gear's stats. */
@@ -320,15 +321,39 @@ export const questLevel = (base: number) => base + MOB.band / 2;
 export type QuestId = 'sailspines' | 'chiefBaskers' | 'insignia' | 'chiefCrusade' | 'bossFelwood' | 'livingmoss' | 'chiefFlayers' | 'fiendcarapace' | 'chiefCryptfiends' | 'mosscharms' | 'chiefMossrot' | 'plaguefangs' | 'stoneshards' | 'chiefTroggs' | 'dreadsignets' | 'chiefDreadlords' | 'grubichor' | 'chiefGrubs' | 'meathooks' | 'chiefAboms' | 'imphorns' | 'felcores' | 'chiefInfernals' | 'imphorns' | 'voidessence' | 'chiefVoidwalkers' | 'gargoyletalons' | 'chiefGargoyles' | 'pitchglobs' | 'chiefTarbeasts' | 'blightpelts' | 'blighttusks' | 'chiefBlight' | 'pactsigils' | 'chiefPact' | 'owlbeasttalons' | 'chiefOwlbeasts' | 'chimaerahorns' | 'chiefChimaeras' | 'livingbark' | 'chiefTreants' | 'glands' | 'chiefLizards' | 'faeriewings' | 'chiefFaeries' | 'sawblades' | 'chiefShredders' | 'veils' | 'chiefBanshees' | 'starfallen' | 'chiefStarfallen' | 'pterrorscales' | 'chiefPterrordax' | 'stonetears' | 'chiefGiants' | 'owlplumes' | 'chiefOwls' | 'chimaerahorns' | 'chiefChimaeras' | 'kodohorns' | 'chiefKodos' | 'hoodscales' | 'chiefHooded' | 'lionmanes' | 'chiefLions' | 'hyenamanes' | 'chiefHyenas' | 'chimaerahorns' | 'chiefChimaeras' | 'chitin' | 'chiefSilithids' | 'dryadblooms' | 'chiefDryads' | 'golemcogs' | 'chiefGolems' | 'pantherpelts' | 'chiefPanthers' | 'gorillafangs' | 'chiefGorillas' | 'moonkinfeathers' | 'chiefMoonkin' | 'chiefBats' | 'gryphonquills' | 'chiefGryphons' | 'serpentcrests' | 'chiefSerpents' | 'chiefOozes' | 'crabclaws' | 'chiefCrabs' | 'crocteeth' | 'chiefCrocs' | 'crystals' | 'chiefBasilisks' | 'carrion' | 'chiefVultures' | 'venomsacs' | 'chiefScorpids' | 'scutes' | 'chiefSnapjaws' | 'pincers' | 'chiefMakrura' | 'boartusks' | 'chiefBoars' | 'grizzlypelts' | 'chiefBears' | 'tigerpelts' | 'chiefTigers' | 'hippofeathers' | 'chiefHippogryphs' | 'worgpelts' | 'chiefWorgs' | 'feltendrils' | 'chiefFelhounds' | 'worgenclaws' | 'chiefWorgen' | 'satyrhorns' | 'chiefSatyrs' | 'necklaces' | 'chiefFurbolgs' | 'plaguevials' | 'grimoire' | 'fetishes' | 'bones' | 'moonsilver' | 'chiefElves' | 'bossMoonwood' | 'manes' | 'ears' | 'pelts' | 'tusks' | 'tails' | 'silk' | 'chiefSpiders' | 'stingers' | 'fangs' | 'hearts' | 'talons' | 'scarves' | 'spines' | 'furs' | 'axes' | 'chiefRaiders' | 'chiefSnakes' | 'chiefBandits' | 'chiefGoblins' | 'chiefWolves' | 'chiefDead' | 'chiefHobs' | 'hides' | 'batwings' | 'chiefOgres' | 'beads' | 'antlers' | 'claws' | 'slime' | 'caps' | 'scales' | 'ectoplasm' | 'chiefOrcs' | 'chiefGhosts' | 'dragonscales' | 'cores' | 'charms' | 'horns' | 'beaks' | 'chiefStriders' | 'masks' | 'feathers' | 'plumes' | 'sickles' | 'plates' | 'chiefRaptors' | 'chiefWhelps' | 'chiefBulls' | 'chiefTribe' | 'bossPeaks' | 'bossHaunted' | 'bossPlains' | 'bossJungle'
   | 'chiefHarpies' | 'bossCanyons' | 'bossCrater' | 'bossPlague' | 'bossHinterlands' | 'doubloons' | 'ink' | 'pearls' | 'candles' | 'windmotes' | 'chiefSandgales' | 'livingwater' | 'chiefBrinecrests' | 'livingstone' | 'chiefCragfists' | 'cogs' | 'quills' | 'murlocfins' | 'trolltusks' | 'tufts' | 'sigils' | 'ingots' | 'chiefDrowned' | 'bossCove'
   | 'frogleg' | 'heartwood' | 'frosttufts' | 'dustpelts' | 'silverpelts' | 'chiefSilvermanes' | 'foxbrush' | 'shells' | 'monkroose' | 'dinohides' | 'fins' | 'chiefYetis' | 'chiefGnomes' | 'chiefCorsairs' | 'chiefNaga' | 'chiefTrolls' | 'chiefRaptorPacks' | 'chiefDwarves' | 'chiefGolems' | 'chiefQuill' | 'chiefTauren' | 'chiefZombies' | 'chiefMurlocs' | 'chiefDeathless' | 'chiefCentaurs' | 'chiefKobolds' | 'chiefGnolls' | 'bowstrings' | 'chiefSkelmages' | 'chiefGhouls' | 'seeds' | 'chiefSentinels' | 'chiefStags'
-  | 'bossForest' | 'bossCave' | 'bossCrypt' | 'bossSwamp' | 'bossDesert' | 'bossSnow';
+  | 'bossForest' | 'bossCave' | 'bossCrypt' | 'bossSwamp' | 'bossDesert' | 'bossSnow'
+  | 'stolencrates' | 'stolenore' | 'meadowbloom' | 'mirecaps' | 'gravemoss' | 'sunthistle' | 'frostbloom' | 'starlilies' | 'bloodvine' | 'driftcargo'
+  | 'torchtents' | 'holywater' | 'felcauldrons' | 'charges' | 'waymarkers' | 'proclamations' | 'snares'
+  | 'dispatch' | 'provisions' | 'poultice' | 'letters';
+/** The kinds of quest (Steve, 2026-12-17, WoW's: objects in the world and deliveries as well as kills). **gather**:
+ *  things lying in the world (crates, herbs) picked up by walking to each and pressing Loot (or tapping it); **use**:
+ *  the quest's item used on things in the world (a torch on their tents, holy water on the graves), one press each by
+ *  them, which brings their camp down on you; **deliver**: something carried to someone out in the zone, at one of its
+ *  landmarks, handed in to them (who then has quests of their own: a chain led across the zone). */
+export type QuestKind = 'collect' | 'slay' | 'boss' | 'gather' | 'use' | 'deliver';
 export interface QuestDef {
-  id: QuestId; kind: 'collect' | 'slay' | 'boss'; name: string;
+  id: QuestId; kind: QuestKind; name: string;
   item: string; items: string; // what's collected (collect) or what the count says (slay: "Goblins slain"; boss: his name)
   off?: true; // a boss not yet rebuilt WoW-style (Steve, 2026-12-14): never offered, his code kept for when he is
   ground?: Ground; // a boss quest: whose ground he waits on (in his lair: the forest's ruins, or the far room of an area)
   need: number; chance: number; from: EnemyType[]; xp: number;
+  /** gather and use: the model of the things (public/models/props, or 'poster'), where they lie ('camps': round camps of
+   *  `from`; 'open': about the zone's open country; 'marks': one by each of several landmarks), and the zones they're
+   *  found in (none: any wild zone with camps of `from`). use: what it says to do ("Burn {n} war tents"), the item
+   *  used (none: by hand) and how it looks done. */
+  thing?: string; lie?: 'camps' | 'open' | 'marks'; zones?: DungeonKind[]; ask?: string; tool?: string; fx?: 'fire' | 'holy' | 'plant' | 'tear';
 }
+/** Whether a quest's count goes up from kills (its mobs must be about in numbers for it to be given). */
+export const killQuest = (q: QuestDef) => q.kind === 'collect' || q.kind === 'slay';
 const SKELETONS: EnemyType[] = ['minion', 'archer', 'skelmage', 'brute'];
+/** Whose camps the objects of a gather or use quest lie round. */
+const RAIDERS: EnemyType[] = ['bandit', 'woodbandit', 'banditmage', 'footpad', 'shadowmage', 'gnoll', 'gnollmystic', 'gnollbrute', 'goblin', 'goblincaster', 'hobgoblin', 'raider', 'corsair', 'buccaneer', 'jawbrute', 'magus', 'murloc', 'tideseer'];
+const DIGGERS: EnemyType[] = ['kobold', 'rockcaller', 'trogg', 'troggcaster', 'gnome', 'sparkwright', 'radguard', 'ironguard', 'firebinder'];
+const WARBANDS: EnemyType[] = ['orc', 'orccaster', 'centaur', 'centaurcaster', 'centaurbrute', 'quilboar', 'earthcaller', 'tribal', 'troll', 'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'sandtroll', 'sandtrollhexer', 'ogre', 'ogremage', 'tauren', 'taurencaster', 'gnoll', 'gnollmystic', 'gnollbrute'];
+const RESTLESS: EnemyType[] = [...SKELETONS, 'zombie', 'ghoul', 'ghost', 'wraith', 'banshee', 'mossflayer', 'mosscannibal', 'gravewarden', 'deathstalker'];
+const FEL: EnemyType[] = ['satyr', 'satyrcaster', 'satyrrogue', 'imp', 'pactwarlock', 'pactenforcer', 'felhound', 'infernal', 'voidwalker', 'dreadlord', 'plaguebrewer', 'necromancer'];
+const ZEALOTS: EnemyType[] = ['bandit', 'woodbandit', 'banditmage', 'footpad', 'shadowmage', 'crusader', 'inquisitor', 'pactwarlock', 'pactenforcer', 'necromancer'];
+const PROWLERS: EnemyType[] = ['wolf', 'worg', 'hyena', 'lion', 'lioness', 'tiger', 'panther', 'bear', 'canyonwolf', 'silvermane', 'fox', 'boar'];
 export const QUESTS: QuestDef[] = [
   { id: 'bones', kind: 'collect', name: 'Rattling Bones', item: 'Skeleton bone', items: 'Skeleton bones', need: 10, chance: 0.65, from: SKELETONS, xp: 260 },
   { id: 'ears', kind: 'collect', name: 'Goblin Trophies', item: 'Goblin ear', items: 'Goblin ears', need: 12, chance: 0.45, from: ['goblin', 'goblincaster'], xp: 260 },
@@ -572,6 +597,30 @@ export const QUESTS: QuestDef[] = [
   { id: 'seeds', kind: 'collect', name: 'Moonbloom Seeds', item: 'Moonbloom seed', items: 'Moonbloom seeds', need: 8, chance: 0.6, from: ['nightelfdruid'], xp: 260 },
   { id: 'chiefSentinels', kind: 'slay', name: 'Shadows of the Sentinels', item: 'Sentinel slain', items: 'Sentinels slain', need: 12, chance: 1, from: ['nightelf'], xp: 200 },
   { id: 'chiefStags', kind: 'slay', name: 'The Moonlit Hunt', item: 'Stag slain', items: 'Stags slain', need: 6, chance: 1, from: ['stag'], xp: 200 },
+  // Objects in the world and deliveries (Steve, 2026-12-17): things to pick up by their camps or about the open
+  // country, the quest's item used on their things (which brings the camp down on you), and errands to someone out at a
+  // landmark (a giver's second step: the one it's carried to has quests of their own).
+  { id: 'stolencrates', kind: 'gather', name: 'Recovered Goods', item: 'Stolen crate', items: 'Stolen crates', need: 6, chance: 1, from: RAIDERS, xp: 260, thing: 'mk_crate', lie: 'camps' },
+  { id: 'stolenore', kind: 'gather', name: 'Ore Gone Missing', item: 'Sack of stolen ore', items: 'Sacks of stolen ore', need: 6, chance: 1, from: DIGGERS, xp: 260, thing: 'rb_copper', lie: 'camps' },
+  { id: 'meadowbloom', kind: 'gather', name: 'Meadowbloom', item: 'Meadowbloom', items: 'Meadowblooms', need: 8, chance: 1, from: [], xp: 240, thing: 'sw_flower_2', lie: 'open', zones: ['plains', 'forest', 'hinterlands'] },
+  { id: 'mirecaps', kind: 'gather', name: 'Mirecaps', item: 'Mirecap', items: 'Mirecaps', need: 8, chance: 1, from: [], xp: 240, thing: 'sw_mush_1', lie: 'open', zones: ['swamp', 'crater', 'jungle'] },
+  { id: 'gravemoss', kind: 'gather', name: 'Gravemoss', item: 'Tuft of gravemoss', items: 'Tufts of gravemoss', need: 8, chance: 1, from: [], xp: 240, thing: 'sw_mush_3', lie: 'open', zones: ['haunted', 'plague', 'felwood'] },
+  { id: 'sunthistle', kind: 'gather', name: 'Sunthistle', item: 'Sunthistle', items: 'Sunthistles', need: 8, chance: 1, from: [], xp: 240, thing: 'sw_flower_4', lie: 'open', zones: ['desert', 'barrens', 'canyons'] },
+  { id: 'frostbloom', kind: 'gather', name: 'Frostbloom', item: 'Frostbloom', items: 'Frostblooms', need: 8, chance: 1, from: [], xp: 240, thing: 'sw_flower_3', lie: 'open', zones: ['snow', 'peaks'] },
+  { id: 'starlilies', kind: 'gather', name: 'Starlit Lilies', item: 'Starlit lily', items: 'Starlit lilies', need: 8, chance: 1, from: [], xp: 240, thing: 'sw_flower_1', lie: 'open', zones: ['moonwood'] },
+  { id: 'bloodvine', kind: 'gather', name: 'Bloodvine', item: 'Coil of bloodvine', items: 'Coils of bloodvine', need: 8, chance: 1, from: [], xp: 240, thing: 'sw_vine', lie: 'open', zones: ['jungle', 'cove'] },
+  { id: 'driftcargo', kind: 'gather', name: 'Washed Ashore', item: 'Barrel of cargo', items: 'Barrels of cargo', need: 6, chance: 1, from: [], xp: 240, thing: 'pk_barrel', lie: 'open', zones: ['cove'] },
+  { id: 'torchtents', kind: 'use', name: 'Up in Smoke', item: 'War tent', items: 'War tents burned', need: 4, chance: 1, from: WARBANDS, xp: 260, thing: 'tent', lie: 'camps', ask: 'Burn {n} war tents', tool: 'Oil-soaked torch', fx: 'fire' },
+  { id: 'holywater', kind: 'use', name: 'Rest for the Restless', item: 'Open grave', items: 'Graves consecrated', need: 5, chance: 1, from: RESTLESS, xp: 260, thing: 'hw_dirt_grave', lie: 'camps', ask: 'Consecrate {n} open graves', tool: 'Flask of holy water', fx: 'holy' },
+  { id: 'felcauldrons', kind: 'use', name: 'Purge the Taint', item: 'Fel cauldron', items: 'Cauldrons cleansed', need: 4, chance: 1, from: FEL, xp: 260, thing: 'mk_cauldron', lie: 'camps', ask: 'Cleanse {n} fel cauldrons', tool: 'Purifying salts', fx: 'holy' },
+  { id: 'charges', kind: 'use', name: 'Bring Down the Tunnels', item: 'Tunnel mouth', items: 'Charges set', need: 4, chance: 1, from: DIGGERS, xp: 260, thing: 'rb_stone_l', lie: 'camps', ask: 'Set {n} blasting charges by their diggings', tool: 'Blasting charge', fx: 'fire' },
+  { id: 'proclamations', kind: 'use', name: 'Tear Them Down', item: 'Proclamation', items: 'Proclamations torn down', need: 5, chance: 1, from: ZEALOTS, xp: 240, thing: 'poster', lie: 'camps', ask: 'Tear down {n} proclamations', fx: 'tear' },
+  { id: 'snares', kind: 'use', name: 'Set the Snares', item: 'Game trail', items: 'Snares set', need: 4, chance: 1, from: PROWLERS, xp: 240, thing: 'mk_chain', lie: 'camps', ask: 'Set {n} snares by their dens', tool: "Trapper's snare", fx: 'plant' },
+  { id: 'waymarkers', kind: 'use', name: 'Marking the Way', item: 'Landmark', items: 'Waymarkers planted', need: 3, chance: 1, from: [], xp: 260, thing: 'flag', lie: 'marks', ask: 'Plant {n} waymarkers by the landmarks', tool: 'Waymarker banner', fx: 'plant' },
+  { id: 'dispatch', kind: 'deliver', name: 'Urgent Dispatch', item: 'Sealed dispatch', items: 'Sealed dispatch', need: 1, chance: 1, from: [], xp: 150 },
+  { id: 'provisions', kind: 'deliver', name: 'Provisions for the Watch', item: 'Sack of provisions', items: 'Sack of provisions', need: 1, chance: 1, from: [], xp: 150 },
+  { id: 'poultice', kind: 'deliver', name: "A Healer's Errand", item: 'Herbal poultice', items: 'Herbal poultice', need: 1, chance: 1, from: [], xp: 150 },
+  { id: 'letters', kind: 'deliver', name: 'Word from Home', item: 'Bundle of letters', items: 'Bundle of letters', need: 1, chance: 1, from: [], xp: 150 },
 ];
 /** How many of a quest's mobs a map needs before it can be given (× need / chance; under 1 as cleared camps come
  *  back). (The arrow at the screen edge always points to the nearest of them.) */

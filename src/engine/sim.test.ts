@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { canLoot, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, townOf, newGame, objective, objectives, questDef, setStyle, step, zoneBefore, zoneLock, zoneOpen } from './sim';
 import { route } from './nav';
-import { type QuestId, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, SHRINE, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
+import { type QuestId, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, SHRINE, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
 import { BRACKETS_OF, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, stylesOf, usable, type Item } from './loot';
 import { CELL, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneSeed, type ZoneKind } from './world';
 import { CITY_NAME, SIDE_OUT, inTown } from './town';
@@ -1466,7 +1466,7 @@ describe('zones', () => {
       const s = newGame(seed, zoneSeed(seed, 'town'));
       for (const g of s.givers) {
         const q = questDef(s, g.quest);
-        if (q.kind === 'boss') continue;
+        if (!killQuest(q)) continue; // (things in the world, an errand: no mobs needed)
         const t = structuredClone(s); t.givers = [{ ...g, status: 'taken' }];
         const r = flyTo(t, g.where), mobs = zone(r.s.worldSeed).camps.flatMap(c => c.enemies).filter(e => q.from.includes(e));
         expect(zone(r.s.worldSeed).kind).toBe(g.where);
@@ -2236,5 +2236,107 @@ describe('landing', () => {
     const z = zone(s.worldSeed), g = z.town!.gates[0].at, p = s.player;
     const want = Math.atan2(g.x - p.pos.x, g.z - p.pos.z);
     expect(Math.abs(Math.atan2(Math.sin(p.facing - want), Math.cos(p.facing - want)))).toBeLessThan(1e-6);
+  });
+});
+
+describe('objects in the world and errands (Steve, 2026-12-17)', () => {
+  /** A character in `where`'s settlement, its first giver offering `id` (at step `step`), the rest offering others. */
+  const offer = (id: QuestId, where: ZoneKind, step = 1) => {
+    const s = newGame(3); s.questZone = where;
+    s.givers = [0, 1, 2].map(k => ({ quest: k ? (['ears', 'pelts'] as QuestId[])[k - 1] : id, have: 0, status: 'offer' as const, where, at: k, step: k ? 1 : step }));
+    there(s, where); s.enemies = [];
+    return s;
+  };
+
+  it('a gather quest lays its things about the zone (a few spare), each picked up by Loot beside it; the last makes it done and the rest go', () => {
+    const s = offer('meadowbloom', 'plains'), q = questDef(s, 'meadowbloom');
+    let r = talkTo(s, 0);
+    expect(r.s.givers[0].status).toBe('taken');
+    const nodes = r.s.nodes!.list;
+    expect(r.s.nodes!.seed).toBe(r.s.worldSeed);
+    expect(nodes.length).toBe(q.need + 2);
+    const z = zone(r.s.worldSeed);
+    for (const n of nodes) { expect(standable(z, n.pos)).toBe(true); expect(inTown(z.town!, n.pos)).toBe(false); }
+    expect(objectives(r.s, false).length).toBe(nodes.length); // (the maps show where they are)
+    // Not by one: Loot does nothing.
+    r.s.player.pos = { ...z.flight.at }; expect(canLoot(r.s)).toBe(false);
+    for (let k = 0; k < q.need; k++) {
+      const n = r.s.nodes!.list.find(o => !o.done)!;
+      r.s.player.pos = { x: n.pos.x + 1, z: n.pos.z };
+      expect(canLoot(r.s)).toBe(true);
+      r = run(r.s, 1, { loot: true });
+      expect(r.events.some(e => e.type === 'questNode' && e.id === n.id)).toBe(true);
+      expect(r.s.givers[0].have).toBe(k + 1);
+    }
+    expect(r.events.some(e => e.type === 'questReady')).toBe(true);
+    expect(r.s.givers[0].status).toBe('done'); expect(r.s.nodes!.list).toHaveLength(0);
+  });
+
+  it('a use quest\'s things lie round the camps of its mobs; using one brings the camp near down on you', () => {
+    const s = offer('torchtents', 'barrens'), q = questDef(s, 'torchtents'), z = zone(s.worldSeed);
+    const r = talkTo(s, 0), nodes = r.s.nodes!.list;
+    expect(nodes.length).toBe(q.need); // (none spare: each is a camp's own)
+    for (const n of nodes) expect(z.camps.some(c => c.enemies.some(e => q.from.includes(e)) && Math.hypot(c.x - n.pos.x, c.z - n.pos.z) < 12)).toBe(true);
+    const n = nodes[0], t = r.s;
+    t.player.pos = { x: n.pos.x + 1, z: n.pos.z };
+    t.enemies = [{ id: 900, type: 'centaur', level: t.level, camp: 5, home: { x: n.pos.x + 6, z: n.pos.z }, pos: { x: n.pos.x + 6, z: n.pos.z }, knock: { x: 0, z: 0 }, facing: 0, hp: 50, maxHp: 50, state: 'idle', t: 0, cd: 99, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 }];
+    const u = run(t, 1, { loot: true });
+    expect(u.s.givers[0].have).toBe(1);
+    expect(u.s.enemies[0].state).not.toBe('idle');
+  });
+
+  it('flying away and back lays a gather quest\'s things out afresh, as many as it still wants', () => {
+    const s = offer('stolencrates', 'plains');
+    const r = talkTo(s, 0); r.s.givers[0].have = 1;
+    const t = flyTo(flyTo(r.s, 'town').s, 'plains').s;
+    expect(t.nodes!.seed).toBe(t.worldSeed);
+    expect(t.nodes!.list.length).toBe(questDef(t, 'stolencrates').need - 1 + 2);
+    expect(t.nodes!.list.length).toBeGreaterThan(0);
+  });
+
+  it('an errand: taken, it goes to someone out at a landmark well away; handed in to them, their own quests follow there', () => {
+    const s = offer('dispatch', 'plains', 2), z = zone(s.worldSeed), home = giverAt(s, 0);
+    const r = talkTo(s, 0), g = r.s.givers[0];
+    expect(g.status).toBe('done'); expect(g.dest).toBeDefined();
+    const at = giverAt(r.s, 0), m = z.marks!.find(o => o.kind === g.dest)!;
+    expect(Math.hypot(at.x - home.x, at.z - home.z)).toBeGreaterThan(40); // (out in the zone)
+    expect(Math.hypot(at.x - m.x, at.z - m.z)).toBeLessThan(m.r + 10); // (by the landmark)
+    expect(standable(z, at)).toBe(true);
+    const h = talkTo(r.s, 0);
+    expect(h.events.some(e => e.type === 'questDone')).toBe(true);
+    const after = h.s.givers[0];
+    expect(after.out).toBe(m.kind); expect(after.dest).toBeUndefined();
+    expect(after.status).toBe('offer'); expect(after.step).toBe(3); expect(QUESTS.find(q => q.id === after.quest)!.kind).not.toBe('deliver');
+    expect(giverAt(h.s, 0)).toEqual(at); // (still out there, with their quest)
+  });
+
+  it('given up, an errand goes back to its giver; errands are never a giver\'s first quest', () => {
+    const s = offer('letters', 'plains', 2), r = talkTo(s, 0);
+    const a = run(r.s, 1, { abandon: 0 });
+    expect(a.s.givers[0].status).toBe('offer'); expect(a.s.givers[0].dest).toBe(r.s.givers[0].dest); // (offered again, to the same someone)
+    expect(giverAt(a.s, 0)).toEqual(zone(a.s.worldSeed).town!.givers[0]);
+    for (let seed = 1; seed < 30; seed++) {
+      const t = newGame(seed, zoneSeed(seed, 'town'));
+      expect(t.givers.every(g => QUESTS.find(q => q.id === g.quest)!.kind !== 'deliver')).toBe(true);
+    }
+  });
+});
+
+describe('the quests\' story (Steve, 2026-12-17)', () => {
+  it('every quest that can be given has its giver\'s words, offering it and on its handing in; every zone its three named givers', async () => {
+    const { STORY, GIVERS, contactOf, questStory } = await import('./story');
+    for (const q of QUESTS.filter(q => !q.off)) { expect(STORY[q.id], q.id).toBeDefined(); expect(STORY[q.id]![0].length).toBeGreaterThan(30); }
+    for (const k of ZONES) { expect(GIVERS[k], k).toHaveLength(3); expect(new Set(GIVERS[k]!.map(p => p.name)).size).toBe(3); }
+    expect(contactOf('plains', 'mill')).toEqual(contactOf('plains', 'mill')); // (always the same one there)
+    const t = questStory(QUESTS.find(q => q.id === 'dispatch')!, { name: 'Brynja', cls: 'Warrior', zone: 'The Goldmeadows', settlement: 'Lionsford', to: 'Scout Edda Rook', mark: 'the lumber mill' });
+    expect(t.tell).toContain('Scout Edda Rook'); expect(t.tell).toContain('the lumber mill'); expect(t.tell).not.toContain('{');
+  });
+
+  it('a settlement\'s givers are drawn as themselves, the same figures every visit', async () => {
+    const { giverOf } = await import('./story');
+    for (const seed of [3, 4]) {
+      const z = zone(zoneSeed(seed, 'plains'));
+      for (let k = 0; k < 3; k++) expect(z.town!.folk.find(f => f.giver === k)!.kind).toBe(giverOf('plains', k).look);
+    }
   });
 });

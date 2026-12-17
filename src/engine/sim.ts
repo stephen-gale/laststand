@@ -3,10 +3,12 @@
 import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
-  FRESH, ZONE_LEVEL, ZONE_UNLOCK, QUEST, CHAIN, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove,
+  FRESH, ZONE_LEVEL, ZONE_UNLOCK, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove,
 } from './tuning';
-import type { CampState, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, Shot, Recent, State, Vec } from './types';
-import { DIFFICULTY, EASY, NORMAL, mobBase, MAX_LEVEL, QUESTS, SHRINE, XP, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
+import type { CampState, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, QuestNode, Shot, Recent, State, Vec } from './types';
+import { contactAt, destFor, layNodes } from './errands';
+import { markMobs, type MarkKind } from './landmarks';
+import { DIFFICULTY, EASY, NORMAL, mobBase, MAX_LEVEL, QUESTS, SHRINE, XP, killQuest, type QuestDef, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
 import { BASE_OF, LOOT, EPIC, isCaster, epicItem, epicsLeft, heldBracket, type Item, type ItemKind, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
 import { along, route } from './nav';
 import { GIVER_SPOTS, inTown } from './town';
@@ -96,7 +98,10 @@ export const baseOf = (s: State) => mobBase(s.level, s.difficulty);
  *  bosses whose ground it is (not those set aside, `off`). */
 function zoneQuests(s: State, k: ZoneKind, seed = zoneSeed(s.townSeed, k)) {
   const mobs = zoneMobs(seed);
-  return QUESTS.filter(q => q.kind === 'boss' ? !q.off && q.ground === k : mobs.filter(e => q.from.includes(e)).length >= q.need / q.chance * QUEST.supply);
+  return QUESTS.filter(q => q.kind === 'boss' ? !q.off && q.ground === k
+    : killQuest(q) ? mobs.filter(e => q.from.includes(e)).length >= q.need / q.chance * QUEST.supply
+    // (Things in the world: in the zones they're found in, round the camps of their mobs if they lie by camps.)
+    : (!q.zones || (q.zones as ZoneKind[]).includes(k)) && (q.lie !== 'camps' || mobs.filter(e => q.from.includes(e)).length >= NODE.camps));
 }
 
 /** The quests move: to a zone open at your level (ZONE_LEVEL) they've never been in, if there is one (the one opened
@@ -146,18 +151,26 @@ function arrive(s: State) {
   if (here === 'town') return;
   if (here !== s.questZone) s.hereQuests = [];
   stock(s, here, here === s.questZone ? undefined : s.worldSeed);
+  layOut(s);
 }
 
 /** A quest for one of a zone's givers: one it holds the mobs for that the givers haven't given since the quests came
  *  here (so none twice), at random leaning away from those taken lately; one boss at most, and none in a run's first
  *  three (a run starts on ordinary quests). Null: the zone has no fresh ones left. */
-function freshQuest(s: State, k: ZoneKind, seed?: number): QuestId | null {
+function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?: QuestDef; near?: EnemyType[]; deliver?: boolean } = {}): QuestId | null {
   const used = [...usedIn(s, k), ...s.givers.filter(g => g.status !== 'turned').map(g => g.quest)], isBoss = (id: QuestId) => QUESTS.find(q => q.id === id)!.kind === 'boss';
   const bossOk = s.quests >= GIVER_SPOTS && !used.some(isBoss);
-  const left = zoneQuests(s, k, seed).filter(q => !used.includes(q.id) && (q.kind !== 'boss' || bossOk));
+  const all = zoneQuests(s, k, seed).filter(q => !used.includes(q.id) && (q.kind !== 'boss' || bossOk));
+  // A follow-up (CHAIN): now and then an errand to someone out at a landmark, whose quests come next; else the story
+  // goes on: likelier on the same mobs as the quest before, or (someone out at a landmark) on the mobs round it.
+  const errands = chain.deliver ? all.filter(q => q.kind === 'deliver') : [];
+  let r: number;
+  if (errands.length) { [r, s.seed] = rand(s.seed); if (r < CHAIN.deliver) { [r, s.seed] = rand(s.seed); return errands[Math.floor(r * errands.length)].id; } }
+  const left = all.filter(q => q.kind !== 'deliver');
   if (!left.length) return null;
-  let r: number; [r, s.seed] = rand(s.seed);
-  return left[pickWeighted(left.map(q => freshness(s.recent.quests.indexOf(q.id), FRESH.questFloor)), r)].id;
+  const kin = (q: QuestDef) => (chain.prev && q.from.some(e => chain.prev!.from.includes(e)) ? CHAIN.kin : 1) * (chain.near && q.from.some(e => chain.near!.includes(e)) ? CHAIN.local : 1);
+  [r, s.seed] = rand(s.seed);
+  return left[pickWeighted(left.map(q => freshness(s.recent.quests.indexOf(q.id), FRESH.questFloor) * kin(q)), r)].id;
 }
 
 /** A quest's rewards to choose from (CHAIN.rewards, shown on its card from the start): items of your own class, each a
@@ -220,7 +233,7 @@ function pickWeighted(w: number[], r: number) {
 const remember = <T>(l: T[], x: T, max: number) => { const k = l.indexOf(x); if (k >= 0) l.splice(k, 1); l.unshift(x); l.length = Math.min(l.length, max); };
 
 /** Where a quest giver stands: in their zone's settlement (only there, so only while you're in that zone). */
-export const giverAt = (s: State, k: number): Vec => zone(s.worldSeed).town?.givers[s.givers[k].at ?? k] ?? zone(s.worldSeed).flight.at;
+export const giverAt = (s: State, k: number): Vec => { const g = s.givers[k], m = g && awayAt(g); return m ? contactAt(s.worldSeed, m) : zone(s.worldSeed).town?.givers[g?.at ?? k] ?? zone(s.worldSeed).flight.at; };
 /** Whether a giver stands in the zone you're in. */
 export const giverHere = (s: State, k: number) => !!s.givers[k] && s.givers[k].where === hereKind(s) && !!zone(s.worldSeed).town;
 /** Whether you're in a zone with quest givers (any wild zone's settlement). */
@@ -232,8 +245,64 @@ function talk(s: State, k: number, ev: GameEvent[], pick = 0, bagFull = false) {
   const g = s.givers[k], at = g && giverHere(s, k) && giverAt(s, k);
   if (!g || !at || len(sub(at, s.player.pos)) > HEARTH.talk) return;
   if (g.status === 'offer' && questsOn(s) >= QUEST.log) { ev.push({ type: 'questLogFull' }); return; }
-  if (g.status === 'offer') { g.status = 'taken'; g.have = 0; remember(s.recent.quests, g.quest, FRESH.quests); ev.push({ type: 'questAccept', id: g.quest, giver: k }); }
+  if (g.status === 'offer') {
+    g.status = 'taken'; g.have = 0; remember(s.recent.quests, g.quest, FRESH.quests);
+    // An errand: carried to whoever's out at a landmark well away, handed in to them (who then has quests of their own).
+    if (questDef(s, g.quest).kind === 'deliver') {
+      if (!g.dest) { let r: number; [r, s.seed] = rand(s.seed); g.dest = destFor(s.worldSeed, at, r, g.out) ?? undefined; }
+      if (g.dest) { g.have = 1; g.status = 'done'; }
+    }
+    ev.push({ type: 'questAccept', id: g.quest, giver: k });
+    layOut(s);
+  }
   else if (g.status === 'done') handIn(s, ev, k, pick, bagFull);
+}
+
+/** Whoever a giver is now: someone out at a landmark (a delivery's, taken to them, or theirs handed in there), or null:
+ *  one of the settlement's. */
+export const awayAt = (g: Giver): MarkKind | null => (g.status === 'done' && g.dest) || g.out || null;
+
+/** The things in the world for the gather and use quests you have on in the zone you're in: laid out afresh in a new
+ *  layout, as many as each still wants (a gather quest's a few spare); those of quests done or given up go. */
+function layOut(s: State) {
+  const here = hereKind(s);
+  if (s.nodes?.seed !== s.worldSeed) s.nodes = { seed: s.worldSeed, list: [] };
+  const want = s.givers.filter(g => g.status === 'taken' && g.where === here && g.have < questDef(s, g.quest).need);
+  s.nodes.list = s.nodes.list.filter(n => !n.done && want.some(g => g.quest === n.quest));
+  if (here === 'town') return;
+  for (const g of want) {
+    const q = questDef(s, g.quest);
+    if (q.kind !== 'gather' && q.kind !== 'use') continue;
+    const has = s.nodes.list.filter(n => n.quest === q.id).length, n = q.need - g.have + (q.kind === 'gather' ? NODE.spare : 0) - has;
+    if (n <= 0) continue;
+    let ps: Vec[]; [ps, s.seed] = layNodes(s.worldSeed, q, n, s.nodes.list.map(o => o.pos), s.seed);
+    for (const pos of ps) s.nodes.list.push({ id: s.nextId++, quest: q.id, pos });
+  }
+}
+
+/** The quest thing within reach of you (the nearest), if any. */
+export function nodeNear(s: State): QuestNode | null {
+  if (s.nodes?.seed !== s.worldSeed) return null;
+  const p = s.player.pos;
+  let best: QuestNode | null = null, bd = NODE.reach;
+  for (const n of s.nodes.list) { const d = Math.hypot(n.pos.x - p.x, n.pos.z - p.z); if (!n.done && d <= bd) { bd = d; best = n; } }
+  return best;
+}
+
+/** A quest's thing picked up or used (Loot by it, or it tapped): one more for its count. Using one on their things (a
+ *  tent fired, a cauldron cleansed) brings the camps near down on you. */
+function useNode(s: State, n: QuestNode, ev: GameEvent[]) {
+  const g = s.givers.find(g => g.quest === n.quest && g.status === 'taken');
+  if (!g) return;
+  const q = questDef(s, n.quest);
+  n.done = true; g.have++;
+  ev.push({ type: 'questNode', id: n.id, quest: q.id, pos: { ...n.pos } });
+  ev.push({ type: 'questItem', id: q.id, pos: { ...n.pos }, have: Math.min(g.have, q.need), need: q.need });
+  if (q.kind === 'use') {
+    const near = new Set(s.enemies.filter(e => alive(e) && e.camp && Math.hypot(e.pos.x - n.pos.x, e.pos.z - n.pos.z) < NODE.alarm).map(e => e.camp));
+    for (const c of near) aggroCamp(s, c);
+  }
+  if (g.have >= q.need) { questReady(g, ev); layOut(s); }
 }
 
 /** A quest handed in: its XP, and the reward you picked, straight into your bag (or, the bag full, dropped at your
@@ -252,7 +321,9 @@ function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false)
   const give = (item?: Item) => bagFull ? dropItem(s, s.player.pos, ev, LOOT.blueChance, false, s.level < LOOT.starterBelow, item, true) : take(s, item ?? rollDrop(s, LOOT.blueChance, s.level < LOOT.starterBelow), ev);
   if (reward) give(reward);
   else for (let n = 0; n < LOOT.quest; n++) give();
+  if (g.dest) { g.out = g.dest; delete g.dest; } // (a delivery handed in: their quests are the ones that follow)
   followUp(s, g);
+  layOut(s);
   if (bonus && s.givers.filter(x => x.where === g.where).every(x => x.status === 'turned')) {
     newQuests(s); s.crumb = s.questZone;
     ev.push({ type: 'questsMoved', to: s.questZone, xp: questXpOf(s, QUEST.xp * CHAIN.crumb) });
@@ -261,10 +332,16 @@ function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false)
 
 /** A giver's next quest, straight after one's handed in (up to CHAIN.steps from them), or nothing more ('turned'). */
 function followUp(s: State, g: Giver) {
-  const step = g.step ?? 1, next = step < CHAIN.steps ? freshQuest(s, g.where, g.where === s.questZone ? undefined : s.worldSeed) : null;
+  const step = g.step ?? 1, prev = questDef(s, g.quest);
+  // (Someone out at a landmark: likelier on the mobs round it. A settlement giver's second step: maybe an errand there.)
+  const at = g.out && hereKind(s) === g.where ? contactAt(s.worldSeed, g.out) : null;
+  const near = g.out ? [...markMobs(g.out), ...(at ? zone(s.worldSeed).camps.filter(c => Math.hypot(c.x - at.x, c.z - at.z) < CHAIN.localR).flatMap(c => c.enemies) : [])] : undefined;
+  const next = step < CHAIN.steps ? freshQuest(s, g.where, g.where === s.questZone ? undefined : s.worldSeed, { prev, near, deliver: step === 1 && !g.out && prev.kind !== 'deliver' }) : null;
   if (!next) { g.status = 'turned'; return; }
   usedIn(s, g.where).push(next);
-  Object.assign(g, { quest: next, have: 0, status: 'offer', step: step + 1, rewards: rollRewards(s) });
+  Object.assign(g, { quest: next, have: 0, status: 'offer', step: step + 1, rewards: rollRewards(s), prev: prev.id });
+  // (An errand: whom it's for is known from the offer, so its giver can say.)
+  if (questDef(s, next).kind === 'deliver' && hereKind(s) === g.where) { let r: number; [r, s.seed] = rand(s.seed); g.dest = destFor(s.worldSeed, giverAt(s, s.givers.indexOf(g)), r, g.out) ?? undefined; }
 }
 
 /** Giving up a quest (from the quest log, anywhere): its count gone, its giver offers it again. */
@@ -272,8 +349,9 @@ function abandon(s: State, k: number, ev: GameEvent[]) {
   const g = s.givers[k];
   if (!g || (g.status !== 'taken' && g.status !== 'done')) return;
   if (questDef(s, g.quest).kind === 'boss' && s.boss !== null && g.where === hereKind(s)) { s.enemies = s.enemies.filter(e => e.camp !== 0 || lootable(e)); s.boss = null; } // (his lair empties)
-  g.status = 'offer'; g.have = 0;
+  g.status = 'offer'; g.have = 0; // (an errand's someone stays the same: offered again, it goes to them)
   ev.push({ type: 'questAbandon', id: g.quest, giver: k });
+  layOut(s);
 }
 
 /** Reaching the zone the quests moved to: the breadcrumb's XP. */
@@ -491,8 +569,8 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[], seed?: number) {
   if (seed !== undefined) s.worldSeed = seed; // (the Hearthstone: back to the layout you left)
   else if (to === 'town') s.worldSeed = zoneSeed(s.townSeed, 'town');
   else {
-    const want = s.givers.filter(g => g.status === 'taken' && g.where === to).map(g => questDef(s, g.quest)).filter(q => q.kind !== 'boss');
-    const enough = (seed: number) => { const mobs = zoneMobs(seed); return want.every(q => mobs.filter(e => q.from.includes(e)).length >= q.need / q.chance * QUEST.supply); };
+    const want = s.givers.filter(g => g.status === 'taken' && g.where === to).map(g => questDef(s, g.quest)).filter(q => killQuest(q) || q.lie === 'camps');
+    const enough = (seed: number) => { const mobs = zoneMobs(seed); return want.every(q => mobs.filter(e => q.from.includes(e)).length >= (killQuest(q) ? q.need / q.chance * QUEST.supply : NODE.camps)); };
     let found = false;
     for (let k = 0; k < 4 && !found; k++) {
       let r: number; [r, s.seed] = rand(s.seed);
@@ -1107,6 +1185,7 @@ export function objectives(s: State, mobs = true): Vec[] {
     if (g.status !== 'taken' || g.where !== here) continue;
     const q = questDef(s, g.quest);
     if (q.kind === 'boss') { out.push(z.lairs[q.ground!]!); continue; }
+    if (q.kind === 'gather' || q.kind === 'use') { if (s.nodes?.seed === s.worldSeed) out.push(...s.nodes.list.filter(n => n.quest === q.id && !n.done).map(n => ({ ...n.pos }))); continue; }
     if (mobs) out.push(...s.enemies.filter(e => alive(e) && e.state !== 'home' && q.from.includes(e.type)).map(e => e.pos));
     out.push(...s.camps.filter(c => c.status !== 'cleared').map(c => z.camps.find(x => x.id === c.id)!).filter(d => d.enemies.some(e => q.from.includes(e))).map(d => ({ x: d.x, z: d.z })));
   }
@@ -1758,7 +1837,7 @@ function updateCamps(s: State, ev: GameEvent[]) {
  *  as WoW's), counting towards their quests; looted, they sink away soon after. */
 function loot(s: State, ev: GameEvent[], room = Infinity) {
   const p = s.player.pos, near = (e: Enemy, r: number) => lootable(e) && Math.hypot(e.pos.x - p.x, e.pos.z - p.z) <= r;
-  if (!s.enemies.some(e => near(e, CORPSE.reach))) return;
+  if (!s.enemies.some(e => near(e, CORPSE.reach))) { const n = nodeNear(s); if (n) useNode(s, n, ev); return; } // (no body by you: a quest's thing)
   const bodies = s.enemies.filter(e => near(e, CORPSE.aoe));
   let full = false;
   for (const e of bodies) {
@@ -1784,7 +1863,7 @@ function loot(s: State, ev: GameEvent[], room = Infinity) {
 }
 
 /** Whether Loot would do anything where you stand (the button shows then). */
-export const canLoot = (s: State) => s.phase === 'fight' && s.enemies.some(e => lootable(e) && Math.hypot(e.pos.x - s.player.pos.x, e.pos.z - s.player.pos.z) <= CORPSE.reach);
+export const canLoot = (s: State) => s.phase === 'fight' && (s.enemies.some(e => lootable(e) && Math.hypot(e.pos.x - s.player.pos.x, e.pos.z - s.player.pos.z) <= CORPSE.reach) || !!nodeNear(s));
 
 /** A camp's enemies all join in once one of them notices you or gets hit; the wild things that leave you be (PASSIVE)
  *  only once one of the camp is hit (`provoked`). */
