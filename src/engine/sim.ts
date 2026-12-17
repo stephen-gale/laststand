@@ -676,6 +676,8 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   // Power Word: Shield: whole again whenever nothing is fighting her (no timer: it lasts till broken).
   if (m.knows('pwshield')) { const full = Math.round(p.maxHp * ABILITIES.pwshield.share); if ((p.shield ?? 0) < full && !s.enemies.some(e => alive(e) && hostile(e))) { p.shield = full; ev.push({ type: 'shieldUp' }); } }
   else if (p.shield) p.shield = 0;
+  // Overpower (and its twins, and Rapid Fire) is for the fight it came up in: once nothing is fighting you, it goes.
+  if ((p.overpowerT > 0 || p.rapidT > 0) && !s.enemies.some(e => alive(e) && hostile(e))) { p.overpowerT = 0; p.rapidT = 0; }
   // Timers: the swing timers, the GCD and cooldowns run all the time.
   p.swingT = Math.max(0, p.swingT - TICK); p.offT = Math.max(0, p.offT - TICK); p.shotT = Math.max(0, (p.shotT ?? 0) - TICK); p.trapCd = Math.max(0, (p.trapCd ?? 0) - TICK);
   p.gcd = Math.max(0, p.gcd - TICK); p.clapCd = Math.max(0, p.clapCd - TICK);

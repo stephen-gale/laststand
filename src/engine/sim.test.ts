@@ -276,6 +276,9 @@ describe('abilities', () => {
     const dr = run(d, secs(30), k => ({ strike: k === 0 }));
     expect(dr.events.some(e => e.type === 'overpowerReady')).toBe(true);
     expect(dr.s.player.overpowerT).toBe(1);
+    // Out of the fight (nothing left fighting you), it goes.
+    dr.s.enemies = [];
+    expect(run(dr.s, 2, () => ({})).s.player.overpowerT).toBe(0);
   });
 
   it('Execute: only on a target under 20% health, for a heavy blow', () => {

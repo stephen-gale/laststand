@@ -36,11 +36,11 @@ export interface Player {
    *  in reach). `next`: Heroic Strike or Cleave queued on the next main-hand swing. */
   auto: boolean; target: number | null; swingT: number; offT: number; swings: number; next: 'heroic' | 'cleave' | 'arcane' | 'multishot' | null; // (the Archer's on her next Auto Shot)
   shotT: number; // the Archer: seconds to the next Auto Shot
-  rapidT: number; // > 0: Rapid Fire ready (she crit); it keeps until used
+  rapidT: number; // > 0: Rapid Fire ready (she crit); it keeps until used or nothing's fighting her
   trapCd: number; // seconds till Frost Trap can be set again
   gcd: number; // seconds left of the global cooldown
   chargeCd: number; clapCd: number; invuln: number;
-  overpowerT: number; // > 0: Overpower ready (a target dodged or parried); it keeps until used
+  overpowerT: number; // > 0: Overpower ready (a target dodged or parried); it keeps until used or nothing's fighting you
   rage: number; // kept for the whole run: it never drains
   mounted: boolean; runT: number; // on the horse; seconds run (moving, not fighting) toward mounting
   shield?: number; // the Priest's Power Word: Shield: what's left of it (taken before health; full again between fights)
