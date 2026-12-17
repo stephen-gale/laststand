@@ -731,7 +731,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   the trails come through. The forest is oaks, birches and pines (with the odd dead tree, mossy stump or fallen log) where
   you'd see them, and lighter pines deep in the woods, in open glades near the paths and camps (the odd tree within 3 m of them), thickening further off; trees and rocks block movement,
   bushes and grass don't.
-- **Camps:** a camp wakes when you come within **48 m**, well out of sight (its enemies are simply standing there, no
+- **Camps:** a camp wakes when you come within **90 m**, far out in the haze (its enemies are simply standing there, no
   rising in, so they're already there when you see them; the crypt's dead lie on the floor instead). While they wait they
   **pace about their spot**, as in WoW: a slow walk (1.1 m/s) to a point 2.5–7 m from home (so a walk crosses the camp), a pause of 2.5–7.5 s,
   and again (a boss waits still in his lair). They notice you
@@ -961,10 +961,12 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   when it started until you let go, so he runs straight while the camera comes round; the stick pushes relative to the view (up is the way the camera looks). **Top-down**: the original high
   view, always looking north. With the behind camera, scenery standing between it and him dithers away round the line
   to him, so he's never hidden. Settings → Camera switches between them (kept in the browser, `warrior-camera`); Settings → Zoom brings either closer
-  or further out, 70–160%, more is closer (`warrior-zoom`). Settings → View distance: Normal (the haze from 48 to 100 m
-  from the camera, scenery built round him to 68 m), Far (the default, 1.5×) or Farthest (2×): the haze, the scenery
-  built round him and the camera's far plane all scale with it (`SIGHT` in `src/ui/world.ts`; `warrior-sight`; the
-  grass stays within about 40 m). Settings → Frame rate shows frames a second and the adaptive resolution top middle (`warrior-fps`).
+  or further out, 70–160%, more is closer (`warrior-zoom`). Settings → View distance: Normal (1.5×: the haze from 72 to 150 m
+  from the camera, scenery built round him to 102 m), Far (the default, 2×) or Farthest (2.5×), all times the original
+  view (the haze from 48 to 100 m, scenery to 68 m): the haze, the scenery built round him, the townsfolk shown round
+  a town and the camera's far plane all scale with it (`SIGHT` in `src/ui/world.ts`; `warrior-sight`; the
+  grass stays within about 40 m). Mobs show from 90 m (camps wake there); those over 45 m from the camera animate every
+  second frame, over 75 m every fourth, to keep the cost down. Settings → Frame rate shows frames a second and the adaptive resolution top middle (`warrior-fps`).
 
 - **His frame** (beside and under him, on the left, 112 px wide and inset from the edge, as WoW's player frame: his portrait, with his name, health, rage and swing timer stacked under it; his target's frame mirrored on the right, both aligned at the top). His portrait: his head as he's dressed (live: idling, blinking, now and then rolling his neck), the level on the frame's lower left, a red dot
   on its upper right when there's an upgrade in the inventory or a piece of gear has gone on by itself (picked up into

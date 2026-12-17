@@ -74,7 +74,7 @@ export const WANDER = { radius: 7, near: 0.35, speed: 1.1, wait: 2.5, waitMore: 
  *  come together). They pace further about their spot than a camp's (`wander`). A lone one cleared drops a green `loot` ×
  *  as often as a camp did, and turns out a rare elite `rare` × as often; the area's cheer is for clearing all of it. */
 export const SPREAD = { count: 10, gap: 12, reach: 20, lair: 18, shrine: 8, link: 5, wander: 9, loot: 0.3, rare: 0.3 };
-export const CAMP = { wake: 48, sleep: 64, aggro: 8.5, leash: 22, respawn: 60, jitter: 0.25, rise: 1.2 }; // (wake: well out of sight, so camps are already standing there when they come into view) // respawn: s after it was killed that each enemy comes back on its own spot, wherever you are (Steve, 2026-12-17: by time, not distance), give or take `jitter` of it; one coming back in sight rises out of the ground over `rise` s
+export const CAMP = { wake: 90, sleep: 110, aggro: 8.5, leash: 22, respawn: 60, jitter: 0.25, rise: 1.2 }; // (wake: far off, out in the haze, so camps are already standing there when they come into view; Steve 2026-12-17 wanted mobs seen from further: 48 → 90 m) // respawn: s after it was killed that each enemy comes back on its own spot, wherever you are (Steve, 2026-12-17: by time, not distance), give or take `jitter` of it; one coming back in sight rises out of the ground over `rise` s
 /** Bodies (Steve, 2026-12-17, as WoW): one with quest items in it lies till you loot it; Loot within `reach` of one takes
  *  every such body within `aoe` (AoE loot). A body with nothing in it (or looted) sinks away after `fade` s. */
 export const CORPSE = { reach: 4.5, aoe: 14, fade: 4 };

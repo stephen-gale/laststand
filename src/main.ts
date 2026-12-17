@@ -61,7 +61,7 @@ const ZOOM_KEY = 'warrior-zoom', ZOOM = { min: 0.7, max: 1.6, step: 0.1 };
 const zoomLevel = () => { const z = Number(localStorage.getItem(ZOOM_KEY)); return z >= ZOOM.min && z <= ZOOM.max ? z : 1; };
 /** How far you can see (Settings → View distance): Normal (the original 100 m haze), Far (1.5×, the default) or
  *  Farthest (2×); and the frame-rate counter (Settings → Frame rate), to see what the distance costs on a phone. */
-const SIGHT_KEY = 'warrior-sight', SIGHTS = [{ name: 'Normal', k: 1 }, { name: 'Far', k: 1.5 }, { name: 'Farthest', k: 2 }];
+const SIGHT_KEY = 'warrior-sight', SIGHTS = [{ name: 'Normal', k: 1.5 }, { name: 'Far', k: 2 }, { name: 'Farthest', k: 2.5 }] // (Steve 2026-12-17: see further; was 1, 1.5, 2);
 const sightIndex = () => { const i = SIGHTS.findIndex(o => String(o.k) === localStorage.getItem(SIGHT_KEY)); return i < 0 ? 1 : i; };
 const FPS_KEY = 'warrior-fps', fpsEl = $('fps');
 const fpsOn = () => localStorage.getItem(FPS_KEY) === '1';
