@@ -545,7 +545,7 @@ async function start() {
       + ZONES.filter(k => !zoneOpen(state, k)).sort((a, b) => ZONE_LEVEL[a as keyof typeof ZONE_LEVEL] - ZONE_LEVEL[b as keyof typeof ZONE_LEVEL]).map(k => `<button class="zone locked" disabled>${zoneIcon(k)}<span class="zt"><b>${BIOME_LABEL[k]}</b><span class="unlock">${lockLine(k)}</span></span></button>`).join('') + '</div></div>'; // (no "New town": the city is one, hand-built, Steve 2026-12-16)
     questCard.hidden = false; cardAt = performance.now();
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
-    for (const b of questCard.querySelectorAll<HTMLElement>('[data-zone]')) b.addEventListener('click', () => { pendingFly = b.dataset.zone as ZoneKind; sfx.pick(); closeQuest(); });
+    for (const b of questCard.querySelectorAll<HTMLElement>('[data-zone]')) b.addEventListener('click', () => { pendingFly = b.dataset.zone as ZoneKind; sfx.fly(); closeQuest(); });
     sfx.talk();
   };
   // The tap that opens a card ends on its pointerup, and the browser's click comes just after, onto whatever button the

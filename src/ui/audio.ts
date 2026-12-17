@@ -332,6 +332,9 @@ export const sfx = {
   /** Another character picked on the character select: they step up to the dais, a soft shuffle of cloth and gear with
    *  a low, warm note under it (Steve, 2026-12-17: not the menu beep). */
   select() { play('cloth', 0.4, { wet: 0.1, lp: 3500 }); play('armour', 0.1, { delay: 0.06, wet: 0.1, lp: 3000 }); tone('sine', 392, 392, 0.7, 0.035, 0.02); tone('sine', 587, 587, 0.6, 0.02, 0.06); },
+  /** A flight chosen at the flight master: the creak of the saddle and a soft rush of wings, with a gentle rising
+   *  note (Steve, 2026-12-17: not the menu beep). */
+  fly() { play('leather', 0.4, { wet: 0.05, lp: 3000 }); burst('bandpass', 350, 1300, 0.7, 0.07, 0.8); tone('sine', 440, 440, 0.5, 0.025, 0.05); tone('sine', 659, 659, 0.7, 0.025, 0.18); },
   pick() { tone('triangle', 660, 990, 0.12, 0.2); },
   /** The Chieftain rising: a low rumble and a horn-like swell. */
   bossRises() {
