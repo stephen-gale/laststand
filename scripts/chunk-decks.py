@@ -42,7 +42,7 @@ def check(name, m):
                 bad = [(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if 0 <= x + dx < N and 0 <= y + dy < N and g[y + dy][x + dx] in '#v_']
                 if bad: print('WARN', name, ch, (x, y), 'next to solid', file=sys.stderr)
 
-YARD = (6, 11, 15, 18)
+YARD = (4, 10, 17, 19)  # (the settlement's 48 x 32 m walls and a cell all round: SETTLEMENT in town.ts)
 
 # ---- shared layouts: each takes a fill char F and returns a map ----
 def settle(F, extra=None):
