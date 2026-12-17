@@ -61,8 +61,8 @@ export const WALK_OUT = 6;
  *  quests go there; once open, the quests go to a zone they've never been in before any other (lowest first). */
 export const ZONE_LEVEL = {
   plains: 1,       // Elwynn Forest (1)
-  barrens: 5,      // the Barrens (10)
-  haunted: 6,      // Silverpine and Duskwood (10, 18)
+  haunted: 5,      // Silverpine and Duskwood (10, 18): next door to the Goldmeadows, first (Steve 2026-12-17)
+  barrens: 6,      // the Barrens (10)
   canyons: 8,      // Stonetalon and Thousand Needles (15, 25)
   moonwood: 9,     // Ashenvale (18)
   jungle: 15,      // Stranglethorn Vale (30)

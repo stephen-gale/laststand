@@ -2229,9 +2229,9 @@ describe('fresh quests', () => {
     // Just reached, never quested in: the quests go there, every time.
     for (let seed = 1; seed <= 20; seed++) {
       const g = newGame(seed, 7, { level: 5, xp: 0, recent: { zones: ['plains'], quests: [], been: ['plains'] } });
-      expect(g.questZone).toBe('barrens'); expect(g.recent.been).toEqual(['plains', 'barrens']);
+      expect(g.questZone).toBe('haunted'); expect(g.recent.been).toEqual(['plains', 'haunted']); // (Duskpine next door first, Steve 2026-12-17)
     }
-    for (let seed = 1; seed <= 20; seed++) expect(newGame(seed, 7, { level: 6, xp: 0, recent: { zones: ['barrens', 'plains'], quests: [], been: ['plains', 'barrens'] } }).questZone).toBe('haunted');
+    for (let seed = 1; seed <= 20; seed++) expect(newGame(seed, 7, { level: 6, xp: 0, recent: { zones: ['haunted', 'plains'], quests: [], been: ['plains', 'haunted'] } }).questZone).toBe('barrens');
     // Never offered quests in a zone above your level.
     for (let seed = 1; seed <= 40; seed++) { const g = newGame(seed, 7, { level: 10, xp: 0, recent: { zones: ['moonwood'], quests: [], been: ['plains', 'barrens', 'haunted', 'canyons', 'moonwood'] } }); expect(ZONE_LEVEL[g.questZone as keyof typeof ZONE_LEVEL]).toBeLessThanOrEqual(10); }
     // Hand-ins are still counted per zone (questsIn).
