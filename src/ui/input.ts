@@ -4,7 +4,9 @@
 // (they go off as the thumb lifts); holding one (or Charge, without dragging) for HOLD_MS shows its tooltip instead, gone
 // as the thumb lifts, with nothing used. The next and previous target buttons act as they're touched. Keyboard for
 // testing on a computer (WASD move, J attack, 1–7 the abilities in ABILITY_IDS order, O the style button, Tab and
-// Shift+Tab the next and previous target).
+// Shift+Tab the next and previous target, Num Lock auto-run). Auto-run (its own button, as WoW's Num Lock): on, he runs
+// on the way the camera looks till it's tapped off, you push to move, or the Hearthstone is cast; swiping above him
+// steers.
 import type { Input, Vec } from '../engine/types';
 import { ABILITY_IDS, type AbilityId } from '../engine/tuning';
 
@@ -44,6 +46,12 @@ export class Controls {
   onHoldEnd: () => void = () => {};
   private wheelMove: Vec = { x: 0, z: 0 };
   private keys = new Set<string>();
+  /** Auto-run: on, he runs the way the camera looks with no thumb on the screen (main.ts steers it by the camera). */
+  autoRun = false;
+  /** Called as auto-run turns on or off (main.ts lights its button). */
+  onAutoRun: (on: boolean) => void = () => {};
+  /** Turn auto-run on or off. */
+  setAutoRun(on: boolean) { if (this.autoRun === on) return; this.autoRun = on; this.onAutoRun(on); }
   onFirstTouch: () => void = () => {};
 
   /** The class's moves, for the keys 1–8, and the big button's (Charge, or the Archer's Arcane Shot). */
@@ -85,6 +93,7 @@ export class Controls {
       if (e.code === 'KeyJ') this.pressed.strike = true;
       if (e.code === 'KeyO') this.pressed.style = true;
       if (e.code === 'Tab') { e.preventDefault(); this.cycle = e.shiftKey ? -1 : 1; }
+      if (e.code === 'NumLock') this.setAutoRun(!this.autoRun);
     });
     window.addEventListener('keyup', e => this.keys.delete(e.code));
     window.addEventListener('blur', () => this.releaseAll());
@@ -106,7 +115,7 @@ export class Controls {
       const w = this.wheel;
       if (!w || e.pointerId !== w.id) return;
       const dx = e.clientX - w.x, dy = e.clientY - w.y, d = Math.hypot(dx, dy);
-      if (w.mode !== 'move' && d > 14) { w.mode = 'move'; this.endHold(); this.held.strike = false; el.classList.add('steer'); }
+      if (w.mode !== 'move' && d > 14) { w.mode = 'move'; this.endHold(); this.held.strike = false; el.classList.add('steer'); this.setAutoRun(false); }
       if (w.mode !== 'move') return;
       const m = 1; // (once it's steering, full speed: a nudge is a run)
       this.wheelMove = { x: dx / (d || 1) * m, z: dy / (d || 1) * m };
@@ -174,6 +183,7 @@ export class Controls {
     // A small dead zone (a few pixels, so a resting thumb doesn't wander), then full speed: however far you push it,
     // a nudge is a run.
     const mag = Math.hypot(dx, dy) < STICK_DEAD ? 0 : 1;
+    if (mag) this.setAutoRun(false); // (pushing takes over, as moving does in WoW)
     const l = Math.hypot(dx, dy) || 1;
     this.move = { x: dx / l * mag, z: dy / l * mag };
   }
@@ -198,13 +208,15 @@ export class Controls {
   /** Let go of everything: the stick, a drag on Strike, held buttons and keys (the window lost focus, or the app went
    *  to the background, so no lift or key-up will come). */
   private releaseAll() {
-    this.keys.clear(); this.held.strike = false; this.release();
+    this.keys.clear(); this.held.strike = false; this.release(); this.setAutoRun(false);
     this.wheel = null; this.wheelMove = { x: 0, z: 0 }; this.endHold();
     document.querySelectorAll('#buttons .down, #buttons .steer').forEach(el => el.classList.remove('down', 'steer'));
   }
 
   private setKnob(dx: number, dy: number) { this.knob.style.transform = `translate(${dx}px, ${dy}px)`; }
 
+  /** Whether this tick's move is auto-run's (so main.ts turns it with the camera as it goes). */
+  autoMoving = false;
   /** This tick's input. Taps are kept until a tick uses them. */
   read(): Input {
     let { x, z } = this.wheel?.mode === 'move' ? this.wheelMove : this.move;
@@ -212,8 +224,11 @@ export class Controls {
     if (k.size) {
       const kx = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0);
       const kz = (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) - (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0);
-      if (kx || kz) { const l = Math.hypot(kx, kz); x = kx / l; z = kz / l; }
+      if (kx || kz) { const l = Math.hypot(kx, kz); x = kx / l; z = kz / l; this.setAutoRun(false); }
     }
+    // Auto-run, with no push of your own: straight up the screen, the way the camera looks.
+    this.autoMoving = this.autoRun && x === 0 && z === 0;
+    if (this.autoMoving) z = -1;
     const input: Input = {
       move: { x, z },
       strike: this.pressed.strike,

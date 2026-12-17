@@ -49,7 +49,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const canvas = $<HTMLCanvasElement>('game');
 const overlay = $('overlay'), banner = $('banner'), buffEl = $('buff');
 const buttonsEl = $('buttons'), frames = $('frames'), rageFill = $('ragefill'), hpFill = $('hpfill'), hpText = $('hptext'), lvl = $('lvl'), xpFill = $('xpfill');
-const questsEl = $('quests'), hearthBtn = $('hearth'), lootBtn = $('loot'), targetEl = $('target'), tgtFill = $('tgtfill'), tgtHp = $('tgthp'), tgtName = $('tgtname'), tgtLvl = $('tgtlvl'), castbar = $('castbar'), errEl = $('err'), questCard = $('questcard'), deathBox = $('deathbox');
+const questsEl = $('quests'), hearthBtn = $('hearth'), autoRunBtn = $('autorun'), lootBtn = $('loot'), targetEl = $('target'), tgtFill = $('tgtfill'), tgtHp = $('tgthp'), tgtName = $('tgtname'), tgtLvl = $('tgtlvl'), castbar = $('castbar'), errEl = $('err'), questCard = $('questcard'), deathBox = $('deathbox');
 const bStyle = $('b-style'), bStrike = $('b-charge'), bPrev = $('b-tprev'), bNext = $('b-tnext'), tcycle = $('tcycle'); // (the big button: Charge)
 const procs = $('procs'), swingBar = document.querySelector('#vitals .swing') as HTMLElement, swingFill = $('swingfill');
 /** Camera: behind him (WoW's third person) or the original top-down view; kept in the browser (Settings → Camera). */
@@ -115,6 +115,12 @@ const LOOT_ICON = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGrad
   + `<path d="M20 23 Q32 28 44 23" fill="none" stroke="#e8c050" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="25" r="3" fill="#ffe070" stroke="#6a4a10"/>`
   + `<path d="M19 38 Q22 48 30 51" fill="none" stroke="#e0a868" stroke-width="2" stroke-linecap="round" opacity=".6"/>`
   + `<path d="M32 2 L33.5 7 L38 8.5 L33.5 10 L32 15 L30.5 10 L26 8.5 L30.5 7 Z" fill="#fff4c0"/></svg>`;
+/** Auto-run: a boot striding forward, two chevrons ahead of it (our own drawing). */
+const AUTORUN_ICON = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c89a62"/><stop offset="1" stop-color="#6a4220"/></linearGradient></defs>`
+  + `<path d="M14 10 L30 10 L30 34 Q40 36 46 42 Q50 46 48 50 L14 50 Q11 50 11 47 L12 34 Z" fill="url(#ab)" stroke="#1e1206" stroke-width="2.4" stroke-linejoin="round"/>`
+  + `<path d="M11 50 L49 50 L48 55 L12 55 Z" fill="#3a2410" stroke="#1e1206" stroke-width="2" stroke-linejoin="round"/>`
+  + `<path d="M14 16 L30 16" stroke="#e8c872" stroke-width="2.6" stroke-linecap="round"/>`
+  + `<path d="M40 12 L48 20 L40 28 M48 12 L56 20 L48 28" fill="none" stroke="#e8c872" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const HEARTH_ICON = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hs" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#c9d2dc"/><stop offset=".6" stop-color="#7d8b9a"/><stop offset="1" stop-color="#3c4652"/></radialGradient><radialGradient id="hg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#d8f0ff"/><stop offset=".5" stop-color="#5fb0ff"/><stop offset="1" stop-color="#1e5fbf" stop-opacity="0"/></radialGradient></defs>`
   + `<path d="M32 6C46 6 56 16 57 31 58 47 47 58 32 58 17 58 6 47 7 31 8 16 18 6 32 6Z" fill="url(#hs)" stroke="#1b2028" stroke-width="3"/>`
   + `<circle cx="32" cy="33" r="17" fill="url(#hg)" opacity=".85"/>`
@@ -402,7 +408,8 @@ async function start() {
    *  him running straight, never chasing the camera round in circles. */
   let frameYaw: number | null = null;
   const toWorld = (i: Input): Input => {
-    const pushing = i.move.x !== 0 || i.move.z !== 0;
+    // (Auto-run goes the way the camera looks now, so a swipe above him steers it, as turning the camera does in WoW.)
+    const pushing = (i.move.x !== 0 || i.move.z !== 0) && !controls.autoMoving;
     if (!pushing) frameYaw = null; else frameYaw ??= view.camYaw;
     const yaw = frameYaw ?? view.camYaw;
     const fx = Math.sin(yaw), fz = Math.cos(yaw), { x, z } = i.move;
@@ -624,6 +631,12 @@ async function start() {
   };
   questsEl.addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-giver]'); if (b && !paused && state.phase === 'fight') openQuest(Number(b.dataset.giver), false); });
   hearthBtn.innerHTML = HEARTH_ICON;
+  // Auto-run: tap on, tap off (lit while on); pushing to move, the Hearthstone or a menu turns it off.
+  autoRunBtn.innerHTML = AUTORUN_ICON;
+  let autoRunSeed = state.worldSeed;
+  controls.onAutoRun = on => { autoRunBtn.classList.toggle('on', on); autoRunBtn.setAttribute('aria-pressed', String(on)); };
+  autoRunBtn.addEventListener('pointerdown', e => e.preventDefault());
+  autoRunBtn.addEventListener('click', () => { unlockAudio(); if (!paused && state.phase !== 'dead') controls.setAutoRun(!controls.autoRun); });
   lootBtn.innerHTML = LOOT_ICON;
   lootBtn.addEventListener('click', () => { if (!paused && state.phase === 'fight') pendingLoot = true; });
   deathBox.addEventListener('click', e => { if (!(e.target as HTMLElement).closest('button') || paused) return; if (state.phase === 'dead') pendingRelease = true; else if (canRevive(state)) pendingRevive = true; });
@@ -631,7 +644,7 @@ async function start() {
   let hearthHold = 0, hearthTipped = false;
   hearthBtn.addEventListener('pointerdown', () => { hearthTipped = false; clearTimeout(hearthHold); hearthHold = window.setTimeout(() => { if (state.phase !== 'fight' || paused) return; hearthTipped = true; showTip(hearthTip(), hearthBtn); buzz(8); }, HOLD_MS); });
   for (const ev of ['pointerup', 'pointercancel', 'pointerleave'] as const) hearthBtn.addEventListener(ev, () => { clearTimeout(hearthHold); if (hearthTipped) hideTip(); });
-  hearthBtn.addEventListener('click', () => { if (hearthTipped) { hearthTipped = false; return; } if (!paused && state.phase === 'fight') pendingHearth = true; });
+  hearthBtn.addEventListener('click', () => { if (hearthTipped) { hearthTipped = false; return; } if (!paused && state.phase === 'fight') { pendingHearth = true; controls.setAutoRun(false); } });
 
   const pauseBtn = $('pause'), statsBtn = $('statsbtn');
   // Stats: a bar-chart button in the top right of the home screen.
@@ -789,7 +802,7 @@ async function start() {
     $('cnew').addEventListener('click', () => classScreen());
     $('seledit').addEventListener('click', () => editCharacter(picked, rows.filter(r => r.id !== TEST_ID).length, () => { freezeStats(); location.reload(); }));
     $('hset').addEventListener('click', () => settingsScreen());
-    document.body.classList.add('menu');
+    document.body.classList.add('menu'); controls.setAutoRun(false); // (logged out: he doesn't run on)
     $('mute').addEventListener('click', toggleMute);
     // Enter world as the one picked: straight in if they're in play, else swapped in first (the page reloads, then goes in).
     $('go').addEventListener('click', () => {
@@ -1552,6 +1565,10 @@ async function start() {
     { const n = nodeNear(state), use = !!n && questDef(state, n.quest).kind === 'use' && !state.enemies.some(e => e.state === 'dead' && (e.loot?.length || e.items?.length) && Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) <= CORPSE.reach);
       if (lootBtn.dataset.use !== String(use)) { lootBtn.dataset.use = String(use); lootBtn.innerHTML = use ? USE_ICON : LOOT_ICON; lootBtn.setAttribute('aria-label', use ? 'Use' : 'Loot'); } }
     hearthBtn.classList.toggle('casting', p.hearthT > 0);
+    // Auto-run stops on falling, and on landing somewhere new (a flight, the Hearthstone).
+    if (controls.autoRun && (state.phase === 'dead' || state.worldSeed !== autoRunSeed)) controls.setAutoRun(false);
+    autoRunSeed = state.worldSeed;
+    autoRunBtn.classList.toggle('hidden', state.phase === 'dead');
     // Fallen: Release Spirit; a ghost (the world grey, as WoW's) by its corpse: Resurrect.
     { const dead = state.phase === 'dead', ghost = state.phase === 'ghost', near = ghost && canRevive(state);
       document.body.classList.toggle('fallen', dead); document.body.classList.toggle('ghost', ghost);
