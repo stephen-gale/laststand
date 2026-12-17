@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canLoot, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, townOf, newGame, objective, objectives, questDef, setStyle, step, zoneBefore, zoneLock, zoneOpen } from './sim';
+import { canLoot, freshQuest, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, townOf, newGame, objective, objectives, questDef, setStyle, step, zoneBefore, zoneLock, zoneOpen } from './sim';
 import { route } from './nav';
 import { type QuestId, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, SHRINE, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
 import { BRACKETS_OF, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, stylesOf, usable, type Item } from './loot';
@@ -719,11 +719,17 @@ describe('a run', () => {
     let s = newGame(7, seed); s.enemies = []; s.camps = [];
     s = run(s, 16).s;
     expect(s.seen!.areas).toEqual([landingPlace(z)]);
+    // (A new character's finds give no XP: walking out of the city mustn't level you, Steve 2026-12-17.)
+    const fresh = structuredClone(s); fresh.player.pos = inPlace(withMark);
+    const early = run(fresh, 16).events.find(e => e.type === 'discover');
+    expect(early && early.type === 'discover' && early.xp).toBe(0);
+    s.level = 10;
     const k = places.indexOf(withMark);
     s.player.pos = inPlace(withMark);
     const r = run(s, 16), found = r.events.find(e => e.type === 'discover');
     expect(found && found.type === 'discover' && found.name).toBe(withMark.name);
     expect(found && found.type === 'discover' && found.xp).toBeGreaterThan(0);
+    expect(found && found.type === 'discover' && found.xp).toBeLessThan(xpToNext(10) / 50); // (very small)
     expect(r.s.seen!.areas).toContain(k);
     expect(run(r.s, 32).events.some(e => e.type === 'discover')).toBe(false);
     // (Every other place: the zone explored, once.)
@@ -2332,6 +2338,26 @@ describe('objects in the world and errands (Steve, 2026-12-17)', () => {
     expect(after.out).toBe(m.kind); expect(after.dest).toBeUndefined();
     expect(after.status).toBe('offer'); expect(after.step).toBe(3); expect(QUESTS.find(q => q.id === after.quest)!.kind).not.toBe('deliver');
     expect(giverAt(h.s, 0)).toEqual(at); // (still out there, with their quest)
+  });
+
+  it('killing a use or gather quest\'s mobs counts nothing for it: only setting the things does (Steve: snares done with none set)', () => {
+    const s = arena(['wolf', 0, -1.2]); take(s, 'snares', 0);
+    const r = kill(s);
+    expect(r.s.givers.find(g => g.quest === 'snares')!.have).toBe(0);
+    expect(r.events.some(e => e.type === 'questItem')).toBe(false);
+  });
+
+  it('about 3 quests in 4 are to slay mobs or loot their bodies (Steve, 2026-12-17)', () => {
+    const s = newGame(3); s.questZone = 'plains'; there(s, 'plains');
+    let fights = 0, all = 0;
+    for (let k = 1; k <= 600; k++) {
+      s.seed = k * 7919; s.givers = [];
+      for (const deliver of [false, true, false]) { // (a giver's three steps: the second may be an errand)
+        const id = freshQuest(s, 'plains', undefined, { deliver })!, q = questDef(s, id);
+        all++; if (killQuest(q) || q.kind === 'boss') fights++;
+      }
+    }
+    expect(fights / all).toBeGreaterThan(0.7); expect(fights / all).toBeLessThan(0.82);
   });
 
   it('given up, an errand goes back to its giver; errands are never a giver\'s first quest', () => {
