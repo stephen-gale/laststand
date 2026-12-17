@@ -414,10 +414,10 @@ async function start() {
     if (spot === null || k < 0) {
       // The barracks (the Knight's) or the archery range (the Archer's), in the city: its talents.
       const t = trainer();
-      if (spot === null && t && view.buildingAt(x, y, t)) { paused = true; talentScreen('trainer'); return true; }
+      if (spot === null && t && view.buildingAt(x, y, t)) { paused = true; sfx.talk(); talentScreen('trainer'); return true; }
       // The blacksmith, in the city: the wardrobe (transmog).
       const sm = smithy();
-      if (spot === null && sm && view.buildingAt(x, y, sm)) { paused = true; wardrobeScreen(); return true; }
+      if (spot === null && sm && view.buildingAt(x, y, sm)) { paused = true; sfx.talk(); wardrobeScreen(); return true; }
       return false; // (a giver with nothing more to give)
     }
     const at = giverAt(state, k), p = state.player.pos;
@@ -501,7 +501,7 @@ async function start() {
     questCard.hidden = false; cardAt = performance.now();
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
     for (const b of questCard.querySelectorAll<HTMLElement>('[data-zone]')) b.addEventListener('click', () => { pendingFly = b.dataset.zone as ZoneKind; sfx.pick(); closeQuest(); });
-    sfx.learn();
+    sfx.talk();
   };
   // The tap that opens a card ends on its pointerup, and the browser's click comes just after, onto whatever button the
   // card has put under the finger (a zone on the flight master's list, flying you off unasked): swallow clicks for a moment.
@@ -540,7 +540,7 @@ async function start() {
       if (!ab.classList.contains('sure')) { ab.classList.add('sure'); ab.textContent = `Abandon "${q.name}"? Tap again`; sfx.pick(); return; }
       pendingAbandon = k; sfx.pick(); closeQuest();
     });
-    sfx.learn();
+    sfx.talk();
   };
   /** The quest log, right side: each taken quest's name and how it's going (redrawn only when that changes). */
   // A count going up (a goblin slain, an ear picked up) pops (Steve): the old number swells bright, turns to the new one

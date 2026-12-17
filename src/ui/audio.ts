@@ -286,7 +286,11 @@ export const sfx = {
   questItem(last: boolean) { tone('sine', 880, 1175, 0.12, 0.08); if (last) [988, 1319, 1568].forEach((f, k) => tone('triangle', f, f, 0.35, 0.09, k * 0.09)); },
   noRage() { tone('square', 180, 140, 0.08, 0.05); },
   /** A quest taken: a page turned and a short rising call. */
-  questAccept() { play('book', 0.7); [587, 784, 988].forEach((f, k) => tone('triangle', f, f, 0.22, 0.08, 0.05 + k * 0.08)); },
+  /** A quest taken: a page turned and a faint rising chime (quieter: Steve, 2026-12-17). */
+  questAccept() { play('book', 0.3, { wet: 0.05, lp: 3500 }); [587, 784, 988].forEach((f, k) => tone('sine', f, f, 0.22, 0.03, 0.05 + k * 0.08)); },
+  /** Speaking to someone (a quest giver, the flight master, a trainer, the smith): a soft rustle of cloth and paper, as
+   *  they turn to you (Steve, 2026-12-17: not the learning chime it was). */
+  talk() { play('cloth', 0.35, { wet: 0, lp: 3000 }); play('book', 0.15, { delay: 0.06, wet: 0, lp: 2500, rate: 1.1 }); },
   /** A quest handed in: coins and a bright little fanfare. */
   questDone() { play('coins', 0.8); [523, 659, 784, 1047, 1319].forEach((f, k) => tone('triangle', f, f, 0.4, 0.1, k * 0.07)); tone('sine', 2093, 2093, 0.8, 0.03, 0.35); },
   /** The Hearthstone's cast: a soft hum that rises with it; stopped short, it drops away. */
