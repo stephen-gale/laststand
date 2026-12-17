@@ -1255,10 +1255,11 @@ export class View {
     this.camYaw = wrapA(this.camYaw + dYaw); this.heading = this.camYaw; this.yawVel = 0; this.turning = false; this.offT = 0; this.looked = true;
   }
   private updateCamera(px: number, pz: number, facing: number, dt: number) {
-    // Follow the warrior, eased.
+    // Follow the warrior exactly, with no lag as he sets off (Steve, 2026-12-17: it used to ease after him); only the
+    // height still eases, so it rides over the ground smoothly.
     const k = 1 - Math.exp(-dt * 7);
-    this.camPos.x += (px - this.camPos.x) * k;
-    this.camPos.z += (pz - this.camPos.z) * k;
+    this.camPos.x = px;
+    this.camPos.z = pz;
     const s = this.fx.shake;
     if (this.cameraMode === 'behind') {
       // Swing round behind the way he's running, or once he's stood a moment the way he faces (CAM_BEHIND above),
