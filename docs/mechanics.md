@@ -428,7 +428,10 @@ the band's bottom up to five above it.
   (waymarkers). **Loot by one, or tap it, within 3.2 m** picks it up (`gather`, 2 spare) or **uses the quest's item on
   it** (`use`: the button shows a hand; a torch's flames, holy water's light, a banner planted, a proclamation torn),
   and **using one brings every camp within 16 m down on you** (`NODE.alarm`). The guide arrow and the maps lead to them.
-  **Errands** (`deliver`): a giver's **second step** is, 40% of the time (`CHAIN.deliver`), something to carry to
+  **Most quests are still fights**: where a zone offers both, a quest (other than an errand) is to slay mobs or loot
+  their bodies 85% of the time (`CHAIN.fight`), so with the errands about **3 in 4** are (Steve, 2026-12-17). Killing a
+  `gather` or `use` quest's mobs counts nothing towards it: only picking up or using its things does.
+  **Errands** (`deliver`): a giver's **second step** is, 30% of the time (`CHAIN.deliver`), something to carry to
   **someone out at one of the zone's landmarks** at least 70 m off (one nobody hostile keeps, if there is one; named
   and drawn the same every time there: `contactOf`). Taken, it's ready at once: their gold **?** shows over them out
   there (and on the maps), and handed in to them, **their own quest follows there** (step 3), likelier on the mobs

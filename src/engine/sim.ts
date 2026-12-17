@@ -157,7 +157,7 @@ function arrive(s: State) {
 /** A quest for one of a zone's givers: one it holds the mobs for that the givers haven't given since the quests came
  *  here (so none twice), at random leaning away from those taken lately; one boss at most, and none in a run's first
  *  three (a run starts on ordinary quests). Null: the zone has no fresh ones left. */
-function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?: QuestDef; near?: EnemyType[]; deliver?: boolean } = {}): QuestId | null {
+export function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?: QuestDef; near?: EnemyType[]; deliver?: boolean } = {}): QuestId | null {
   const used = [...usedIn(s, k), ...s.givers.filter(g => g.status !== 'turned').map(g => g.quest)], isBoss = (id: QuestId) => QUESTS.find(q => q.id === id)!.kind === 'boss';
   const bossOk = s.quests >= GIVER_SPOTS && !used.some(isBoss);
   const all = zoneQuests(s, k, seed).filter(q => !used.includes(q.id) && (q.kind !== 'boss' || bossOk));
@@ -166,8 +166,11 @@ function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?: QuestD
   const errands = chain.deliver ? all.filter(q => q.kind === 'deliver') : [];
   let r: number;
   if (errands.length) { [r, s.seed] = rand(s.seed); if (r < CHAIN.deliver) { [r, s.seed] = rand(s.seed); return errands[Math.floor(r * errands.length)].id; } }
-  const left = all.filter(q => q.kind !== 'deliver');
+  let left = all.filter(q => q.kind !== 'deliver');
   if (!left.length) return null;
+  // Most quests are to slay mobs or loot their bodies (Steve, 2026-12-17: 3 in 4): objects in the world now and then.
+  const fights = left.filter(q => q.kind !== 'gather' && q.kind !== 'use'), things = left.filter(q => q.kind === 'gather' || q.kind === 'use');
+  if (fights.length && things.length) { [r, s.seed] = rand(s.seed); left = r < CHAIN.fight ? fights : things; }
   const kin = (q: QuestDef) => (chain.prev && q.from.some(e => chain.prev!.from.includes(e)) ? CHAIN.kin : 1) * (chain.near && q.from.some(e => chain.near!.includes(e)) ? CHAIN.local : 1);
   [r, s.seed] = rand(s.seed);
   return left[pickWeighted(left.map(q => freshness(s.recent.quests.indexOf(q.id), FRESH.questFloor) * kin(q)), r)].id;
@@ -1381,7 +1384,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     // the bodies lying about already hold.
     for (const g of s.givers) {
       const q = questDef(s, g.quest);
-      if (g.status !== 'taken' || q.kind === 'boss' || g.have >= q.need || !q.from.includes(e.type) || g.where !== hereKind(s)) continue; // (only its own zone's)
+      if (g.status !== 'taken' || !killQuest(q) || g.have >= q.need || !q.from.includes(e.type) || g.where !== hereKind(s)) continue; // (only its own zone's)
       if (q.kind === 'collect' && g.have + s.enemies.filter(o => o.loot?.includes(q.id)).length >= q.need) continue;
       let r = 0;
       if (q.chance < 1) [r, s.seed] = rand(s.seed);
