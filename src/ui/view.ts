@@ -29,7 +29,7 @@ import { QuestThings } from './questThings';
 import { Usable, type UsablePiece } from './usable';
 import { SEE, SIGHT, WorldView, loadProp, propGroup } from './world';
 import { Sky } from './sky';
-import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, U, applyLook, blobMesh, gradeColour, outline, outlineFor, showOutlines } from './gfx';
+import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, U, applyLook, blobMesh, gradeColour, markMob, outline, outlineFor, showOutlines } from './gfx';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const lerpAngle = (a: number, b: number, t: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
@@ -933,6 +933,7 @@ export class View {
   private addEnemy(e: Enemy): EnemyView {
     const fig = enemyFigure(e.type);
     if (e.rare) fig.body.scale.multiplyScalar(RARE.size); // (a rare elite: drawn bigger)
+    markMob(fig.materials); // (lit apart from the world, so it stands out: gfx.ts STANDOUT)
     outline(fig.body); // (a thin dark outline, so it stands out from the ground: gfx.ts STANDOUT)
     this.scene.add(fig.root);
     const d = ENEMIES[e.type];
