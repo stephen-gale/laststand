@@ -21,7 +21,8 @@ export type Side = 'n' | 's' | 'e' | 'w';
 export interface PlanSlot { id: string; mob?: EnemyType; tier?: number; lone?: EnemyType; name?: string }
 /** A walkable way out of the zone: through the edge of `slot` on its `side`, to the zone `to`. */
 export interface PlanExit { to: ZoneKind; slot: number; side: Side }
-export interface ZonePlan { slots: PlanSlot[]; exits: PlanExit[] }
+/** `sea`: the sides the zone's sea lies along (the cove's), its shore chunks turned to face it. */
+export interface ZonePlan { slots: PlanSlot[]; exits: PlanExit[]; sea?: Side[] }
 
 /** How many lone wanderers a quiet slot's wildlife has (a pocket has SPREAD.count). */
 export const LONE = 3;
@@ -34,10 +35,10 @@ export function parseSlot(t: string): PlanSlot {
   return { id, ...(mob ? { mob: mob as EnemyType } : {}), ...(tier ? { tier: Number(tier) } : {}), ...(lone ? { lone: lone as EnemyType } : {}), ...(name ? { name } : {}) };
 }
 /** A plan from its rows (north first, five slots each, split by `|`) and its exits (`side slot zone`, slot 0–19). */
-function plan(rows: string[], exits: string[]): ZonePlan {
+function plan(rows: string[], exits: string[], sea?: Side[]): ZonePlan {
   const slots = rows.flatMap(r => r.split('|').map(parseSlot));
   if (slots.length !== 20) throw new Error(`a plan needs 20 slots, not ${slots.length}`);
-  return { slots, exits: exits.map(e => { const [side, slot, to] = e.split(' '); return { side: side as Side, slot: Number(slot), to: to as ZoneKind }; }) };
+  return { slots, exits: exits.map(e => { const [side, slot, to] = e.split(' '); return { side: side as Side, slot: Number(slot), to: to as ZoneKind }; }), ...(sea ? { sea } : {}) };
 }
 
 /** The zones' plans. Slots count 0–4 along the north row, 15–19 along the south; the settlement where the WoW zone's
@@ -140,15 +141,16 @@ export const ZONE_PLANS: Partial<Record<DungeonKind, ZonePlan>> = {
     'hive:silithid@3 | scarabgate:silithidreaver@3 | lair@3 | twilightcamp~scorpid | dunes',
   ], ['n 2 canyons', 'w 10 crater']),
   // The Sorrowtide Coast (Booty Bay and Stranglethorn's cape, once Azshara; west of Thornmaw since Steve 2026-12-17):
-  // grey cliffs over the sea along the north. Crabs and turtles on the
-  // beaches by the landing, satyrs in the rocks, pirates at their landing and wreck, makrura at the shark's maw and the
-  // jetty, the naga holding the lighthouse, their shrine and the drowned ruins, giants wading the inlet.
+  // the sea along its south and west (Steve 2026-12-17), the landing on the south shore near the road east to Thornmaw,
+  // as Booty Bay. Crabs and turtles on the beaches by the landing, the makrura at the jetty and the shark's maw, the
+  // wreck on the south beach, satyrs in the northern rocks, pirates at their landing in the north-east, the naga
+  // holding the drowned ruins, their shrine and the lighthouse up the west shore, giants wading the inlet.
   cove: plan([
-    'searuins:naga@3 | nagashrine:waterelemental@3 | inlet:giant@3 | wreck:crab@2 | jetty:makrura@2',
-    'sharkarch:makrurabrute@2 | lair@3 | rocks:satyr@2 | lighthouse:nagacaster@2 | piratelanding:buccaneer@2',
-    'palms | treasure:crab@1 | lagoon:turtle@1 | lookout~crab | dunes~turtle',
-    'dunes~crab | palms:turtle@0 | settle | rocks:crab@0 | palms',
-  ], ['e 14 jungle']),
+    'searuins:naga@3 | lair@3 | sharkarch:makrurabrute@3 | rocks:satyr@2 | piratelanding:buccaneer@2',
+    'nagashrine:waterelemental@3 | lighthouse:nagacaster@3 | palms | treasure:crab@1 | lookout~crab',
+    'inlet:giant@3 | dunes~turtle | lagoon:turtle@1 | settle | dunes',
+    'beach | jetty:makrura@2 | wreck:crab@1 | cape:turtle@0 | beach~crab',
+  ], ['e 14 jungle'], ['s', 'w']),
   // Emberfern Crater (Un'Goro): a sunken bowl of ferns and steam, its settlement up on the north rim. Sailbacks and
   // small raptors round it, tar beasts and oozes in the pits to the west, pterrordax at the pylon, gorillas at the hot
   // springs, fire elementals at the fire plume in the middle, and the devilsaurs' nest and the silithids in the south.

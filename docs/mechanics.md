@@ -995,9 +995,10 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   great bones, waterhole, wrecked caravan, barrow, bramble den and raptor nest. Its boss is Old Thunderhoof (not offered
   till rebuilt).
 - **The pirate cove** (open ground; Quaternius's Pirate Kit): pale sand under a bright tropical sun and a pale sea haze.
-  **The sea** runs all along its north edge (a wavy shore 5–9 cells deep, the open sea drawn on to the horizon beyond)
-  and reaches in as inlets and lagoons (about 50, 8–19 cells each, none within 18 m of the flight point; whatever they'd
-  cut off is sea too): you can't walk on it. The sand along the water is **the shallows** (walkable, a pale turquoise), where the naga, the sea tentacles and the Brinecrest water elementals keep. Saltshell Crawlers (crabs) scuttle on the sand in twos and threes in every tier (2026-12-14), as the crawlers of Westfall, Darkshore and Durotar, and by the jetties. Shoalback Snapjaws (2026-12-14) lie up on the sand in twos and threes, as the snapjaws of Classic's coasts. Reefclaw makrura (2026-12-14), the lobster-men, clack about the sand in every tier, two to four together: pinchers, and a heavy shellback among the later ones, as the makrura of Classic's Durotar coast, Desolace and Azshara.
+  **The sea** runs all along its south and west edges (Steve, 2026-12-17: Booty Bay's cape; the north before), the
+  plan's `sea` sides (`plans.ts`): the shore chunks along them are turned to face it, the sea runs on past them to the
+  zone's edge and the open sea is drawn on to the horizon beyond (no mountains out on it); inlets and lagoons reach in
+  from the chunks: you can't walk on it. The landing stands back from the beach, by the road east to Thornmaw. The sand along the water is **the shallows** (walkable, a pale turquoise), where the naga, the sea tentacles and the Brinecrest water elementals keep. Saltshell Crawlers (crabs) scuttle on the sand in twos and threes in every tier (2026-12-14), as the crawlers of Westfall, Darkshore and Durotar, and by the jetties. Shoalback Snapjaws (2026-12-14) lie up on the sand in twos and threes, as the snapjaws of Classic's coasts. Reefclaw makrura (2026-12-14), the lobster-men, clack about the sand in every tier, two to four together: pinchers, and a heavy shellback among the later ones, as the makrura of Classic's Durotar coast, Desolace and Azshara.
   Walled by palms, rocks and sea cliffs (low rocks and palms on the side facing the camera, palms and rocks at the
   sides, tall palms and cliffs to the north), with big bones and skull heaps to walk round, and barrels, chests,
   buckets, bombs, cannonballs, anchors and skulls on the sand. **Shacks** stand behind about half the pirates' camps (each

@@ -18,7 +18,10 @@ describe('zone plans', () => {
       expect(plan, k).toBeDefined();
       expect(plan!.slots).toHaveLength(20);
       const settle = plan!.slots.findIndex(sl => sl.id === 'settle');
-      if (k === 'cove') expect(Math.floor(settle / W), `${k} settlement off the shore`).toBeGreaterThan(0); // (elsewhere where the WoW zone's town is)
+      // (Never on a sea side's shore row: the cove's landing stands back from the beach. Elsewhere where the WoW zone's town is.)
+      const onSea = (plan!.sea ?? []).some(sd => sd === 'n' ? settle < W : sd === 's' ? Math.floor(settle / W) === CHUNK_GRID.h - 1 : sd === 'w' ? settle % W === 0 : settle % W === W - 1);
+      expect(onSea, `${k} settlement off the shore`).toBe(false);
+      if (k === 'cove') expect(plan!.sea, 'the cove has a sea').toBeDefined();
       expect(plan!.slots.filter(sl => sl.id === 'lair'), `${k} lair`).toHaveLength(1);
       expect(plan!.slots.filter(sl => sl.id === 'settle'), `${k} settle`).toHaveLength(1);
     }
@@ -30,6 +33,16 @@ describe('zone plans', () => {
       expect([...a.dungeons[0].open].sort(), k).toEqual([...b.dungeons[0].open].sort());
       expect(a.camps.map(c => [c.x, c.z, c.enemies[0]]), k).toEqual(b.camps.map(c => [c.x, c.z, c.enemies[0]]));
     }
+  });
+
+  it("lays the cove's sea along its plan's sea sides, and only there", () => {
+    const c = zone(zoneSeed(5, 'cove')).dungeons[0], b = c.box, wet = (cells: string[]) => cells.filter(k => c.lava.has(k)).length / cells.length;
+    const row = (cz: number) => Array.from({ length: b.cx1 - b.cx0 + 1 }, (_, n) => `${b.cx0 + n},${cz}`), col = (cx: number) => Array.from({ length: b.cz1 - b.cz0 + 1 }, (_, n) => `${cx},${b.cz0 + n}`);
+    expect(c.sea).toEqual(['s', 'w']);
+    expect(wet(row(b.cz1))).toBeGreaterThan(0.9);
+    expect(wet(col(b.cx0))).toBeGreaterThan(0.9);
+    expect(wet(row(b.cz0))).toBeLessThan(0.2);
+    expect(wet(col(b.cx1))).toBeLessThan(0.2);
   });
 
   it('passes pair up between neighbours, on opposite sides, and can be walked to from the settlement', () => {

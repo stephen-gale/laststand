@@ -1431,10 +1431,11 @@ describe('zones', () => {
         if (k === 'peaks') { expect(c.lava.size).toBeGreaterThan(50); for (const l of c.lava) expect(c.open.has(l)).toBe(false); for (const x of z.camps) expect(c.lava.has(key(x))).toBe(false); }
         if (k === 'swamp') { expect(c.water.size).toBeGreaterThan(50); for (const w of c.water) expect(c.open.has(w)).toBe(true); }
         if (k === 'cove') {
-          // The sea along the north and in lagoons (not walkable), the shallows along it (walkable), the water elementals out in
+          // The sea along the south and west and in lagoons (not walkable), the shallows along it (walkable), the water elementals out in
           // the shallows, and the naga's camps half in them, half on the sand (the pirates left with their shacks, 2026-12-14).
           expect(c.lava.size).toBeGreaterThan(400); for (const l of c.lava) expect(c.open.has(l)).toBe(false);
-          for (let cx = c.box.cx0; cx <= c.box.cx1; cx++) expect(c.lava.has(`${cx},${c.box.cz0}`)).toBe(true);
+          for (let cx = c.box.cx0; cx <= c.box.cx1; cx++) expect(c.lava.has(`${cx},${c.box.cz1}`)).toBe(true);
+          for (let cz = c.box.cz0; cz <= c.box.cz1; cz++) expect(c.lava.has(`${c.box.cx0},${cz}`)).toBe(true);
           expect(c.water.size).toBeGreaterThan(100); for (const w of c.water) expect(c.open.has(w)).toBe(true);
           const elem = z.camps.filter(x => x.enemies.includes('waterelemental'));
           expect(elem.length).toBeGreaterThan(5); expect(elem.filter(x => c.water.has(key(x))).length).toBeGreaterThan(elem.length * 0.6);

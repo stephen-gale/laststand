@@ -1818,7 +1818,7 @@ export class View {
   }
 
   /** The cove's sea: deep blue-green water over its sea cells (soft-shored, as the swamp's pools), out to the horizon
-   *  beyond its north edge, with a band of foam and a pale turquoise over the shallows along the sand. */
+   *  beyond its sea sides, with a band of foam and a pale turquoise over the shallows along the sand. */
   private buildSea(c: Cave) {
     for (const t of c.torches) { const p = this.pool(3, 0xffc070, 0.25); p.position.set(t.x, 0.05, t.z); this.caveBits.add(p); }
     if (!c.lava.size) return;
@@ -1829,10 +1829,16 @@ export class View {
     const shallow = new THREE.Mesh(gw, new THREE.MeshBasicMaterial({ color: 0x7ed4cc, alphaMap: sw.water, transparent: true, opacity: 0.7, depthWrite: false }));
     shallow.position.set(sw.x + sw.w / 2, 0.035, sw.z + sw.h / 2); shallow.renderOrder = 1; this.caveBits.add(shallow);
     at(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x1f7a96, emissive: 0x0a3442, roughness: 0.15, metalness: 0.2, alphaMap: sh.water, transparent: true, depthWrite: false })), 0.05);
-    // The open sea, on past the zone's north edge (and a little round its corners).
-    const b = c.box, x0 = b.cx0 * CELL - 120, x1 = (b.cx1 + 1) * CELL + 120, zN = b.cz0 * CELL + 2;
-    const deep = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, 400).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x1f7a96, emissive: 0x0a3442, roughness: 0.15, metalness: 0.2 }));
-    deep.position.set((x0 + x1) / 2, 0.05, zN - 200); this.caveBits.add(deep);
+    // The open sea, on past the zone's edge along its sea sides (and a little round its corners).
+    const b = c.box, X0 = b.cx0 * CELL, X1 = (b.cx1 + 1) * CELL, Z0 = b.cz0 * CELL, Z1 = (b.cz1 + 1) * CELL, far = 400, round = 120;
+    const mat = new THREE.MeshStandardMaterial({ color: 0x1f7a96, emissive: 0x0a3442, roughness: 0.15, metalness: 0.2 });
+    const plane = (x0: number, x1: number, z0: number, z1: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2), mat); m.position.set((x0 + x1) / 2, 0.05, (z0 + z1) / 2); this.caveBits.add(m); };
+    for (const side of c.sea ?? ['n']) {
+      if (side === 'n') plane(X0 - round, X1 + round, Z0 + 2 - far, Z0 + 2);
+      if (side === 's') plane(X0 - round, X1 + round, Z1 - 2, Z1 - 2 + far);
+      if (side === 'w') plane(X0 + 2 - far, X0 + 2, Z0 - round, Z1 + round);
+      if (side === 'e') plane(X1 - 2, X1 - 2 + far, Z0 - round, Z1 + round);
+    }
   }
 
   private buildDungeonBits(c: Cave) {

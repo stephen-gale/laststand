@@ -26,8 +26,8 @@ Zone plans and Walking between zones) are checked by `src/engine/plans.test.ts`.
 
 ## Changing a plan
 
-Edit the zone's rows in `plans.ts` (north row first; the settlement anywhere but a cove's north row, which holds only shore
-chunks). A slot is `chunk[:mob][@tier][~lone][=Name]`. Then run `npx vitest run src/engine/plans.test.ts`: it fails if a
+Edit the zone's rows in `plans.ts` (north row first; the settlement anywhere but on a sea side's shore: the cove's `sea`, its third argument,
+`['s', 'w']`, its south row and west column all shore chunks, turned to face the sea). A slot is `chunk[:mob][@tier][~lone][=Name]`. Then run `npx vitest run src/engine/plans.test.ts`: it fails if a
 kind of the zone's tier table has no home, if the far row isn't tougher than the near one, or if a pass can't be walked
 out of. Draw the zone top-down to check it (a throwaway vitest dump of `zone(...)` + PIL, as the chunk decks were drawn).
 A new zone needs a plan, and its neighbours an exit to it on the opposite side.

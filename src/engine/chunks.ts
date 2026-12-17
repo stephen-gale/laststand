@@ -25,7 +25,8 @@ import type { Vec } from './types';
  *  (in the north row), a set piece (once each, holding a landmark), or a link (as often as needed, between the rest;
  *  at most `max` times). */
 export interface ChunkDef { id: string; name: string; role: 'settle' | 'lair' | 'piece' | 'link'; mark?: MarkKind | string; alt?: boolean; map: string[]; max?: number;
-  /** A shore chunk (the cove's): only on the zone's north edge, never turned (only mirrored), its sea to the north. When
+  /** A shore chunk (the cove's): drawn with its sea to the north, laid only along the zone's sea, turned to face it (a
+   *  planned zone's `sea` sides; otherwise the north edge, never turned, only mirrored). When
    *  a deck has any, the north row is all shore and the lair goes in the row below. */
   edge?: 'north' }
 
@@ -83,8 +84,8 @@ export function assemble(r: () => number, deck: ChunkDef[], plan?: ZonePlan): Pl
   if (plan) return plan.slots.map((slot, k) => {
     const def = deck.find(d => d.id === slot.id);
     if (!def) throw new Error(`no chunk "${slot.id}" in the deck`);
-    const still = def.role === 'settle' || !!def.edge;
-    return { def, rot: still ? 0 : Math.floor(r() * 4), flip: r() < 0.5, i: k % W, j: Math.floor(k / W) };
+    const i = k % W, j = Math.floor(k / W), rot = def.role === 'settle' ? 0 : def.edge ? shoreTurn(plan.sea, i, j) : Math.floor(r() * 4);
+    return { def, rot, flip: r() < 0.5, i, j };
   });
   const of = (role: ChunkDef['role']) => deck.filter(d => d.role === role);
   const settles = of('settle'), lairs = of('lair'), pieces = of('piece'), links = of('link').filter(d => !d.edge), shores = of('link').filter(d => d.edge);
@@ -117,6 +118,14 @@ export function assemble(r: () => number, deck: ChunkDef[], plan?: ZonePlan): Pl
       return { def, rot: still ? 0 : Math.floor(r() * 4), flip: r() < 0.5, i: k % W, j: Math.floor(k / W) };
     });
   }
+}
+
+/** How far a shore chunk at slot (i, j) turns (quarter turns clockwise) to face its zone's sea: the first of the sea's
+ *  sides that the slot lies on (the north, unturned, when there's none). */
+function shoreTurn(sea: Side[] | undefined, i: number, j: number): number {
+  const on: Record<Side, [boolean, number]> = { n: [j === 0, 0], e: [i === CHUNK_GRID.w - 1, 1], s: [j === CHUNK_GRID.h - 1, 2], w: [i === 0, 3] };
+  for (const side of sea ?? []) if (on[side][0]) return on[side][1];
+  return 0;
 }
 
 /** Smooth noise over cells (a value lattice every `g` cells, eased between), -1..1, from a seed. */

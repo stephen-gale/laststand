@@ -12,7 +12,7 @@ import { GRAND, SETTLEMENT, SIDE_OUT, TOWN, gateAt, inTown, layTown, type Side, 
 import { giverOf } from './story';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { farmFields, markMobs, markRadius, placeMarks, placeMarksAt, type Mark, type MarkKind } from './landmarks';
-import { layChunks, type ChunkDef, type ChunkExit } from './chunks';
+import { CHUNK_CELLS, CHUNK_GRID, layChunks, type ChunkDef, type ChunkExit } from './chunks';
 import { ZONE_PLANS, LONE, type ZonePlan } from './plans';
 import { CANYON_CHUNKS } from './chunks/canyons';
 import { FOREST_CHUNKS } from './chunks/forest';
@@ -140,6 +140,7 @@ export interface Cave {
   torches: Vec[];
   water: Set<string>; // the swamp's open cells that are shallow water, and the cove's shallows (walkable; the others are mud, grass or sand)
   lava: Set<string>; // the dragon peaks' pools of lava, and the cove's sea: cells inside that aren't open (you can't walk on them)
+  sea?: ('n' | 's' | 'e' | 'w')[]; // the sides the cove's sea lies along, on out to the horizon
   built: Set<string>; // the cove's shacks: cells taken by a building (solid, left bare of wall scenery)
   /** The zone's second country, by cell (Steve, 2026-12-14): the wild plains' highlands (Arathi, the Hinterlands), the
    *  red canyons' Desolace. Big soft patches over about two fifths of the ground: `altCountry`. */
@@ -743,9 +744,12 @@ const BRIDGE_LEN = 16;
 function chunkCave(r: () => number, kind: DungeonKind, box: Box, deck: ChunkDef[], plan?: ZonePlan) {
   const L = layChunks(r, deck, box, k => markRadius(k as MarkKind), kind === 'forest' ? 5 : 3, plan), yard = L.yard, key = (cx: number, cz: number) => `${cx},${cz}`;
   const lava = new Set([...L.chasm, ...L.lava]), water = new Set(L.water);
-  // The cove's sea runs on past the chunks to the zone's north edge, and the sand along it is the shallows.
+  // The cove's sea runs on past the chunks to the zone's edge along its sea sides (the plan's `sea`: the south and west
+  // since Steve 2026-12-17; the north before), and the sand along it is the shallows.
   if (kind === 'cove') {
-    for (let cx = box.cx0; cx <= box.cx1; cx++) for (let cz = box.cz0; cz < L.origin.cz + 2; cz++) if (!L.open.has(key(cx, cz))) lava.add(key(cx, cz));
+    const sea = plan?.sea ?? ['n'], x1 = L.origin.cx + CHUNK_GRID.w * CHUNK_CELLS, z1 = L.origin.cz + CHUNK_GRID.h * CHUNK_CELLS;
+    const wet = (cx: number, cz: number) => (sea.includes('n') && cz < L.origin.cz + 2) || (sea.includes('s') && cz >= z1 - 2) || (sea.includes('w') && cx < L.origin.cx + 2) || (sea.includes('e') && cx >= x1 - 2);
+    for (let cx = box.cx0; cx <= box.cx1; cx++) for (let cz = box.cz0; cz <= box.cz1; cz++) if (wet(cx, cz) && !L.open.has(key(cx, cz))) lava.add(key(cx, cz));
     for (const k of L.open) { const [cx, cz] = k.split(',').map(Number); if (DIRS.some(([dx, dz]) => lava.has(key(cx + dx, cz + dz)))) water.add(k); }
   }
   // Torches on open cells against the rock now and then (the cave's, the swamp's toadstools, the haunted woods' wisps, the jungle's), none in the yard.
@@ -757,7 +761,7 @@ function chunkCave(r: () => number, kind: DungeonKind, box: Box, deck: ChunkDef[
     if (Math.abs(t.x - yard.x) > SETTLEMENT.wide / 2 + 2 * CELL || Math.abs(t.z - yard.z) > SETTLEMENT.deep / 2 + 2 * CELL) torches.push(t);
   }
   const cave: Cave = { kind, name: '', box, mouths: [], entrance: yard, exit: yard, start: yard, end: yard, rooms: L.rooms, open: L.open, torches, water, lava, built: new Set(),
-    alt: L.alt, road: L.road, chasm: L.chasm, bridges: L.bridges,
+    alt: L.alt, road: L.road, chasm: L.chasm, bridges: L.bridges, ...(kind === 'cove' ? { sea: plan?.sea ?? ['n'] } : {}),
     chunks: { origin: L.origin, placed: L.placed.map((p, n) => ({ id: p.def.id, i: p.i, j: p.j, ...(p.def.role === 'settle' ? { name: SETTLEMENT_NAME[kind], named: true } : plan?.slots[n].name ? { name: plan.slots[n].name!, named: true } : { name: p.def.name }) })) } };
   const camps: (Omit<CampDef, 'id' | 'enemies' | 'tier'> & { mark?: MarkKind })[] = L.camps.map(c => ({ x: c.x, z: c.z, cave: true, area: c.chunk, ...(c.mark ? { mark: c.mark as MarkKind } : {}) }));
   return { cave, camps, yard, gateTo: { x: yard.x, z: yard.z - SETTLEMENT.deep / 2 - 3 * CELL }, lair: L.lair as Vec | undefined, anchors: L.anchors.map(a => ({ kind: a.kind as MarkKind, x: a.x, z: a.z, rot: a.rot })), exits: L.exits };
@@ -1143,6 +1147,9 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
   const ridge = z.ridges.find(rg => { const d = Math.min(...rg.pts.slice(1).map((q, k) => segDist(p, rg.pts[k], q))), l = Math.hypot(rg.b.x - rg.a.x, rg.b.z - rg.a.z), f = ((p.x - rg.a.x) * (rg.b.x - rg.a.x) + (p.z - rg.a.z) * (rg.b.z - rg.a.z)) / (l * l); return d < 2.6 && !(rg.gap && f > 0.38 && f < 0.62); });
   // (A planned zone's ways out on foot: the mountains part round each mouth, so the road runs on out of sight.)
   const pass = z.exits?.some(e => Math.hypot(e.at.x - p.x, e.at.z - p.z) < 26);
+  // (Nor out on the cove's sea.)
+  const sea = z.dungeons[0]?.sea, b = z.dungeons[0]?.box;
+  if (sea && b && sea.some(sd => sd === 'n' ? p.z < b.cz0 * CELL : sd === 's' ? p.z > (b.cz1 + 1) * CELL : sd === 'w' ? p.x < b.cx0 * CELL : p.x > (b.cx1 + 1) * CELL)) { propCache.set(key, out); return out; }
   if (edge < 6 && open > 7 && !pass) {
     // The edge of the world: mountains (not to the south, behind the camera, where they'd block the view, nor where a
     // trail goes through to an area).
