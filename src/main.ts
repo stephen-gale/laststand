@@ -741,7 +741,7 @@ async function start() {
     overlay.querySelector('.selcard.on')?.scrollIntoView({ inline: 'center', block: 'nearest' });
     for (const el of overlay.querySelectorAll<HTMLElement>('.selcard[data-id]')) el.addEventListener('click', () => {
       const r = rows.find(x => x.id === el.dataset.id)!;
-      if (r !== picked) { pick(r); sfx.pick(); }
+      if (r !== picked) { pick(r); sfx.select(); }
     });
     $('cnew').addEventListener('click', () => classScreen());
     $('seledit').addEventListener('click', () => editCharacter(picked, rows.filter(r => r.id !== TEST_ID).length, () => { freezeStats(); location.reload(); }));
