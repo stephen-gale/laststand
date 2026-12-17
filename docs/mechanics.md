@@ -474,6 +474,10 @@ the band's bottom up to five above it.
   cast, then you're **back in your city**, by the tavern's door, wherever you were (a short fade while it comes in). **No cooldown.** Moving, attacking, an ability, tapping an
   enemy stops it ("Interrupted"); each hit you take sets it back 1 s. It takes you off the horse and
   turns auto attack off. A cast bar shows over his head.
+- **Auto-run** (a round button beside the Hearthstone, a striding boot; Num Lock on a keyboard): tap it and he runs on
+  the way the camera looks with no thumb on the screen, the button lit gold; swiping above him turns the camera and so
+  steers him, as WoW's mouse-turning. Tap it again, push to move (stick, Charge's wheel or the keys), cast the
+  Hearthstone, fall, fly or log out and it stops. Ghosts can auto-run back to their corpse.
 - **Play goes on** until you quit (pause → **Quit**, straight to the character select with no summary; Change character
   only steps out).
 - **Falling** (2026-12-16, Steve: "run back to their corpse like in WoW") doesn't end it. You lie where you fell and
