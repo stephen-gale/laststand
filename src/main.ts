@@ -14,7 +14,7 @@ import { atQuests, giverHere, giverXp, baseOf, canLoot, canRevive, cycleTargets,
 import { landingPlace, placesOf } from './engine/explore';
 import { WORLD_SEED, ZONES, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './engine/names';
-import { ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, PET_FAMILIES, PET_IDS, DEMON_IDS, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { BAG_SIZE, NAME_MAX, absorb, addItem, buildOf, hasNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellAll, against, looksFor, shownWorn } from './ui/profile';
 import { itemIcon, slotIcon } from './ui/itemIcons';
@@ -260,7 +260,7 @@ async function start() {
     smite: 'After a crit: a Smite of holy light', holyfire: 'Holy fire to finish a target under 20% health',
     // The Warlock's
     deathcoil: 'Make your target cower and gain Mana', shadowbolt: 'An instant bolt of shadow', rainoffire: 'Fire on your target and those beside it', corruption: 'Your target is corrupted',
-    shadowvuln: 'Shadow Bolt makes its target take more from everything', demon: 'A demon at your side: pick one at the Shadowed Hall', howl: 'Make everything around you cower',
+    shadowvuln: 'Shadow Bolt makes its target take more from everything', demon: 'A demon at your side: the Imp first, then the Voidwalker (10), Succubus (20) and Felhunter (30); pick one at the Shadowed Hall', howl: 'Make everything around you cower',
     shadowburn: 'After a crit: a burst of shadow', drainsoul: 'Drain the soul of a target under 20% health',
     // The Paladin's
     hammerjustice: 'Throw a hammer that stuns, and gain Mana', judgement: 'A holy blow at once', sealcommand: 'A holy sweep at two enemies', consecration: 'Holy ground burns your target',
@@ -281,11 +281,13 @@ async function start() {
     ...(isCaster(CLS) && level === QUIVER_LEVEL ? [{ icon: gameIcon('orb'), name: 'Off-hand orb', kind: 'New slot', line: LEARN_LINE.orb }] : []),
     ...(isRanged(CLS) ? [] : STYLES_OF[CLS] ?? []).filter(st => st !== 'shield' && styleLevel(CLS, st) === level).map(st => ({ icon: gameIcon(styleIcon(st)), name: styleName(CLS, st), kind: CLS === 'druid' ? 'New form' : 'New fighting style', line: LEARN_LINE[CLS === 'rogue' ? 'duals' : CLS === 'druid' ? 'cat' : st] })),
     ...(level === MOUNT_LEVEL ? [{ icon: gameIcon('riding'), name: 'Riding', kind: 'Learned', line: LEARN_LINE.riding }] : []),
+    ...(CLS === 'warlock' ? DEMON_IDS.filter(f => demonLevel(f) === level && level > 1).map(f => ({ icon: gameIcon(`pet_${f}`), name: PET_FAMILIES[f].name, kind: 'New demon', line: `${PET_FAMILIES[f].trait}. Summon it at the Shadowed Hall` })) : []),
   ];
   /** The next thing a level will bring after `level`: its level and name. */
   const nextLearned = (level: number) => {
     const all = [...[...MY_IDS, ...PASSIVES[CLS]].map(id => ({ level: ABILITIES[id].level, name: NAMES[id] })),
-      ...(isRanged(CLS) ? [{ level: QUIVER_LEVEL, name: CLS === 'archer' ? 'Quiver' : 'Off-hand orb' }] : (STYLES_OF[CLS] ?? []).filter(st => st !== 'shield').map(st => ({ level: styleLevel(CLS, st), name: styleName(CLS, st) }))), { level: MOUNT_LEVEL, name: 'Riding' }];
+      ...(isRanged(CLS) ? [{ level: QUIVER_LEVEL, name: CLS === 'archer' ? 'Quiver' : 'Off-hand orb' }] : (STYLES_OF[CLS] ?? []).filter(st => st !== 'shield').map(st => ({ level: styleLevel(CLS, st), name: styleName(CLS, st) }))), { level: MOUNT_LEVEL, name: 'Riding' },
+      ...(CLS === 'warlock' ? DEMON_IDS.map(f => ({ level: demonLevel(f), name: PET_FAMILIES[f].name })) : [])];
     return all.filter(a => a.level > level).sort((a, b) => a.level - b.level)[0];
   };
   /** Hold a button: its tooltip, as WoW's (Steve): the icon and name, what it costs, its range, cast and cooldown, and
@@ -1014,12 +1016,12 @@ async function start() {
   const stableScreen = () => {
     const demons = profile.cls === 'warlock', lvl = demons ? ABILITIES.demon.level : ABILITIES.pet.level;
     const kills = getStats().kills, ready = profile.level >= lvl;
-    const slain = (f: PetFamily) => demons || PET_FAMILIES[f].from.some(t => (kills[t] ?? 0) > 0);
-    const mineOf = (f: PetFamily) => profile.pet === f || (demons && f === 'voidwalker' && !(profile.pet && PET_FAMILIES[profile.pet]?.demon)); // (the Warlock's Voidwalker till he summons another)
+    const slain = (f: PetFamily) => demons ? profile.level >= demonLevel(f) : PET_FAMILIES[f].from.some(t => (kills[t] ?? 0) > 0); // (a demon answers him from its own level)
+    const mineOf = (f: PetFamily) => profile.pet === f || (demons && f === 'imp' && !(profile.pet && PET_FAMILIES[profile.pet]?.demon && profile.level >= demonLevel(profile.pet))); // (the Warlock's Imp till he summons another)
     show(`<h1>${demons ? 'Summon Demon' : 'Stable Master'}</h1>
       <small class="hint">${demons ? (ready ? 'Bind a demon to fight at your side' : `Demons answer you from level ${lvl}`) : ready ? 'Tame a beast you have slain one of: it fights at your side' : `Tame a beast from level ${lvl}`}</small>
       <div class="stable">${(demons ? DEMON_IDS : PET_IDS).map(f => { const d = PET_FAMILIES[f], ok = ready && slain(f), mine = mineOf(f);
-        return `<button class="petpick alt${mine ? ' mine' : ''}" data-pet="${f}" ${ok && !mine ? '' : 'disabled'}>${gameIcon(`pet_${f}`)}<b>${d.name}${mine ? ' <small class="gold">Yours</small>' : ''}</b><small>${ok || mine ? d.trait : demons ? `From level ${lvl}` : `Slay a ${ENEMY_NAMES[d.from[0]]} first`}</small></button>`; }).join('')}</div>
+        return `<button class="petpick alt${mine ? ' mine' : ''}" data-pet="${f}" ${ok && !mine ? '' : 'disabled'}>${gameIcon(`pet_${f}`)}<b>${d.name}${mine ? ' <small class="gold">Yours</small>' : ''}</b><small>${ok || mine ? d.trait : demons ? `From level ${Math.max(lvl, demonLevel(f))}` : `Slay a ${ENEMY_NAMES[d.from[0]]} first`}</small></button>`; }).join('')}</div>
       <button id="back" class="alt">Back</button>`, true);
     for (const b of overlay.querySelectorAll<HTMLElement>('[data-pet]')) b.addEventListener('click', () => {
       pendingTame = b.dataset.pet as PetFamily; overlay.classList.remove('on', 'page'); inRun = false; paused = false; last = performance.now(); setTimeout(keepRun, 0);

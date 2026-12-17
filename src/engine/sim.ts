@@ -3,7 +3,7 @@
 import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
-  FRESH, ZONE_LEVEL, ZONE_UNLOCK, QUEST, CHAIN, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, type PetFamily, STEALTH, SPRUNG, ownMove,
+  FRESH, ZONE_LEVEL, ZONE_UNLOCK, QUEST, CHAIN, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove,
 } from './tuning';
 import type { CampState, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, Shot, Recent, State, Vec } from './types';
 import { DIFFICULTY, EASY, NORMAL, mobBase, MAX_LEVEL, QUESTS, SHRINE, XP, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
@@ -1329,8 +1329,8 @@ const PET_SHOT = -1;
 /** Whether the Hunter has her pet out: tamed, and from the level she learns Tame Beast. */
 export const petOut = (s: State) => s.cls === 'archer' ? !!s.petFamily && !PET_FAMILIES[s.petFamily]?.demon && s.level >= ABILITIES.pet.level
   : s.cls === 'warlock' ? s.level >= ABILITIES.demon.level : s.cls === 'shaman' && s.level >= ABILITIES.searing.level;
-/** Which pet is out: the Hunter's beast, or the Warlock's demon (his Imp till he summons another). */
-const familyOf = (s: State): PetFamily => s.cls === 'shaman' ? 'searing' : s.cls === 'warlock' && !(s.petFamily && PET_FAMILIES[s.petFamily]?.demon) ? 'voidwalker' : s.petFamily!;
+/** Which pet is out: the Hunter's beast, or the Warlock's demon (his Imp till he summons another his level allows). */
+const familyOf = (s: State): PetFamily => s.cls === 'shaman' ? 'searing' : s.cls === 'warlock' && !(s.petFamily && PET_FAMILIES[s.petFamily]?.demon && s.level >= demonLevel(s.petFamily)) ? 'imp' : s.petFamily!;
 /** The pet, if it's out and on its feet. */
 const petUp = (s: State): Pet | null => (s.pet && s.pet.state !== 'down' && petOut(s) ? s.pet : null);
 /** Where it trots when it has nothing to bite: behind her, a little to her right. */
@@ -1339,7 +1339,7 @@ const petMaxHp = (s: State, family: PetFamily) => Math.round(mods(s).maxHp * PET
 
 /** A beast picked at the stable master: her pet from now on (only the Hunter, in the city). */
 function tame(s: State, family: PetFamily, ev: GameEvent[]) {
-  if (hereKind(s) !== 'town' || !PET_FAMILIES[family] || !(s.cls === 'archer' && !PET_FAMILIES[family].demon || s.cls === 'warlock' && PET_FAMILIES[family].demon)) return;
+  if (hereKind(s) !== 'town' || !PET_FAMILIES[family] || !(s.cls === 'archer' && !PET_FAMILIES[family].demon || s.cls === 'warlock' && PET_FAMILIES[family].demon && s.level >= demonLevel(family))) return;
   s.petFamily = family; s.pet = null;
   ev.push({ type: 'tamed', family });
 }
@@ -1401,7 +1401,8 @@ function updatePet(s: State, ev: GameEvent[]) {
 function bite(s: State, pet: Pet, e: Enemy, ev: GameEvent[]) {
   const f = PET_FAMILIES[pet.family], mm = mods(s);
   pet.biteT = PET.swing;
-  const dmg = mm.shotDamage / mm.shotTime * PET.swing * PET.share * f.damage, dir = norm(sub(e.pos, pet.pos));
+  const caster = !!ENEMIES[e.type].ranged, lock = pet.family === 'felhound' && caster; // (the Felhunter's Spell Lock)
+  const dmg = mm.shotDamage / mm.shotTime * PET.swing * PET.share * f.damage * (lock ? PET.spellLock : 1), dir = norm(sub(e.pos, pet.pos));
   ev.push({ type: 'petBite', target: e.id });
   if (f.ranged) { fire(s, { kind: 'fireball', mine: true, owner: PET_SHOT, from: pet.pos, dir, speed: PET.bolt, damage: dmg, target: e.id }, ev); return; } // (the Imp's firebolt: lands in updateShots)
   const first = !pet.charged.includes(e.id);
@@ -1409,10 +1410,11 @@ function bite(s: State, pet: Pet, e: Enemy, ev: GameEvent[]) {
   const growl = (o: Enemy) => { if (alive(o) && !ENEMIES[o.type].ranged) o.onPet = true; };
   growl(e);
   if (!alive(e)) return;
-  if (pet.family === 'boar' && first) {
+  if ((pet.family === 'boar' || pet.family === 'succubus') && first) { // (the boar's charge stuns; the Succubus's Seduction holds it still longer)
     pet.charged = [...pet.charged.slice(-15), e.id];
-    if (!isBoss(e.type)) { e.state = 'stunned'; e.t = PET.stun; e.token = false; }
+    if (!isBoss(e.type)) { e.state = 'stunned'; e.t = pet.family === 'succubus' ? PET.seduce : PET.stun; e.token = false; }
   }
+  if (lock && (e.state === 'windup' || e.state === 'strike')) { e.state = 'hurt'; e.t = ENEMIES[e.type].hurt; } // (poise or not)
   if (pet.family === 'raptor' && e.bleed <= 0) { e.bleed = ABILITIES.rend.ticks; e.bleedT = ABILITIES.rend.every; e.bleedDmg = Math.round(dmg * PET.bleed * mm.out); e.poison = false; }
   if (pet.family === 'spider') e.slow = Math.max(e.slow, PET.slow);
   if (pet.family === 'bat') {

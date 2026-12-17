@@ -8,7 +8,7 @@ import { CITY_NAME, SIDE_OUT, inTown } from './town';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { MARK_NAMES } from './landmarks';
 import { landingPlace, placesOf } from './explore';
-import { GHOST, HEARTH, PASSIVE, ZONE_LEVEL, ZONE_UNLOCK, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, type AbilityId, type EnemyType } from './tuning';
+import { GHOST, HEARTH, PASSIVE, ZONE_LEVEL, ZONE_UNLOCK, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
 import type { Enemy, GameEvent, Giver, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -1919,14 +1919,47 @@ describe('the Warlock', () => {
     s.kit = kitOf({ ranged: { id: 9, kind: 'ranged', name: 'wand', level, weapon: 'wand', damage: ratingFor(level), suffixes: [], stats: {} } }, 'warlock');
     setStyle(s, 'shield'); s.fx = { ...s.fx, expertise: 1 }; return s;
   };
-  it('his Voidwalker from 4 (none before), by itself: it tanks, drawing his foes off him', () => {
-    expect(run(warlock(3), 2).s.pet).toBeNull();
-    const s = warlock(4, ['brute', 0, -6]); s.enemies[0].hp = s.enemies[0].maxHp = 99999; s.enemies[0].cd = 0;
+  it('his Imp from level 1, by itself: it keeps its distance and throws firebolts, never drawing enemies off him', () => {
+    const s = warlock(1, ['brute', 0, -6]); s.enemies[0].hp = s.enemies[0].maxHp = 99999; s.enemies[0].cd = 0;
+    s.player.auto = true; s.player.target = 1;
+    const r = run(s, secs(8));
+    expect(r.s.pet?.family).toBe('imp');
+    expect(r.events.some(e => e.type === 'shot' && e.mine && e.kind === 'fireball')).toBe(true);
+    expect(r.s.enemies[0].onPet).toBeFalsy();
+    expect(r.events.some(e => e.type === 'shot' && e.mine && e.kind === 'spell')).toBe(true); // (and his own Shoot)
+  });
+  it('his other demons answer him by level (Voidwalker 10, Succubus 20, Felhunter 30), summoned at the Shadowed Hall', () => {
+    expect([1, 10, 20, 30].map(l => DEMON_IDS.filter(f => demonLevel(f) <= l))).toEqual([['imp'], ['imp', 'voidwalker'], ['imp', 'voidwalker', 'succubus'], ['imp', 'voidwalker', 'succubus', 'felhound']]);
+    const town = (level: number) => newGame(7, zoneSeed(7, 'town'), { level, xp: 0, cls: 'warlock' });
+    expect(run(town(9), 2, { tame: 'voidwalker' }).s.petFamily).toBeNull(); // (not yet)
+    expect(run(town(10), 2, { tame: 'voidwalker' }).s.pet?.family).toBe('voidwalker');
+    expect(run(town(19), 2, { tame: 'succubus' }).s.petFamily).toBeNull();
+    expect(run(town(20), 2, { tame: 'succubus' }).s.pet?.family).toBe('succubus');
+    expect(run(town(29), 2, { tame: 'felhound' }).s.petFamily).toBeNull();
+    expect(run(town(30), 2, { tame: 'felhound' }).s.pet?.family).toBe('felhound');
+    const low = warlock(5); low.petFamily = 'succubus'; low.enemies = []; // (a demon above his level: the Imp till then)
+    expect(run(low, 2).s.pet?.family).toBe('imp');
+  });
+  it('the Voidwalker tanks, drawing his foes off him', () => {
+    const s = warlock(10, ['brute', 0, -6]); s.petFamily = 'voidwalker'; s.enemies[0].hp = s.enemies[0].maxHp = 99999; s.enemies[0].cd = 0;
     s.player.auto = true; s.player.target = 1;
     const r = run(s, secs(8));
     expect(r.s.pet?.family).toBe('voidwalker');
     expect(r.events.some(e => e.type === 'hit' && e.kind === 'pet' && e.id === 1)).toBe(true);
-    expect(r.events.some(e => e.type === 'shot' && e.mine && e.kind === 'spell')).toBe(true); // (and his own Shoot)
+  });
+  it('the Succubus seduces each foe with her first lash (it stands still a while)', () => {
+    const s = warlock(20, ['brute', 0, -4]); s.petFamily = 'succubus'; s.enemies[0].hp = s.enemies[0].maxHp = 99999; s.enemies[0].cd = 0;
+    s.player.auto = true; s.player.target = 1;
+    let stunned = 0, bit = false;
+    let st = s;
+    for (let i = 0; i < secs(8) && !(bit && stunned); i++) { const r = step(st, idle); st = r.state; if (r.events.some(e => e.type === 'petBite')) bit = true; if (bit && st.enemies[0].state === 'stunned') stunned = st.enemies[0].t; }
+    expect(stunned).toBeGreaterThan(PET.stun);
+  });
+  it('the Felhunter bites casters harder', () => {
+    const hit = (type: EnemyType) => { const s = warlock(30, [type, 0, -4]); s.petFamily = 'felhound'; s.enemies[0].hp = s.enemies[0].maxHp = 99999; s.enemies[0].cd = 99; s.player.auto = true; s.player.target = 1;
+      const r = run(s, secs(6)); return Math.max(0, ...r.events.filter(e => e.type === 'hit' && e.kind === 'pet').map(e => (e as { damage: number }).damage)); };
+    const caster = (Object.keys(ENEMIES) as EnemyType[]).find(t => ENEMIES[t].ranged && !isBoss(t))!;
+    expect(hit(caster)).toBeGreaterThan(hit('brute') * 1.2);
   });
   it('the Imp: bound at his Shadowed Hall in the city (no Hunter can), it keeps its distance and throws firebolts, never drawing enemies off him', () => {
     const s = warlock(10); s.enemies = [];
