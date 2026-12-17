@@ -25,7 +25,7 @@ describe('docs/mechanics.md', () => {
 
   it('lists every suffix with its stats, every class of gear, each weapon type\'s speed, each style\'s parry and each ability\'s level and rage', () => {
     for (const s of [...SUFFIXES, ...MAGE_SUFFIXES]) expect(row(s.name)?.[1], s.name).toBe(s.stats.map(k => STAT_NAMES[k]).join(', '));
-    for (const br of [BRACKETS, CLOTH_BRACKETS, MAIL_BRACKETS]) br.forEach((b, i) => expect(row(b)?.[1], b).toBe(`${i * 5 + 1}–${i * 5 + 5}`));
+    for (const br of [BRACKETS, CLOTH_BRACKETS, MAIL_BRACKETS]) br.forEach((b, i) => expect(row(b)?.[1], b).toBe(`${i * 10 + 1}–${i * 10 + 10}`));
     for (const [w, d] of Object.entries(WEAPON_TYPES)) expect(row(w[0].toUpperCase() + w.slice(1))?.[1], w).toBe(`×${d.speed}`);
     expect(row('Weapon and shield')?.[1]).toBe(`${DEFENCE.parry.shield * 100}%`);
     expect(row('Two-handed')?.[1]).toBe(`${DEFENCE.parry.two * 100}%`);

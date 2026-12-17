@@ -384,7 +384,7 @@ async function start() {
   type Learned = ReturnType<typeof learnedAt>[number] & { building?: { kind: string; scale: number; sy?: number }; seen?: () => void };
   const learnQueue: Learned[] = [];
   let learnArt: BuildingPortrait | null = null;
-  /** The card that explains talents (Steve, 2026-12-16): once per character, with their first talent point (level 10). */
+  /** The card that explains talents (Steve, 2026-12-16): once per character, with their first talent point (level 20). */
   const talentsCard = (): Learned | null => {
     const b = townOf(state).pieces.find(q => q.kind.startsWith(CLASS_UI[CLS].trainer.piece));
     const where = CLASS_UI[CLS].trainer.name;

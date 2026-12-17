@@ -2,7 +2,7 @@
 // every level past the first gives a talent point, and talents are what change the abilities. Gear (green items, see
 // loot.ts) adds stats. Each run also has a quest (its items summon the Chieftain, whose death completes the run)
 // and shrines (walk up to one for a buff that lasts a number of kills). All numbers here; their effects are read through mods() below.
-import { ABILITIES, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, PASSIVES, TWIN, type AbilityId, type EnemyType, type Ground, type PetFamily, type RageAbility } from './tuning';
+import { pace, ABILITIES, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, PASSIVES, TWIN, type AbilityId, type EnemyType, type Ground, type PetFamily, type RageAbility } from './tuning';
 import type { Recent, State } from './types';
 import type { DungeonKind } from './world';
 import { CLASS_BASE_STATS, CLASS_STAT_FX, OWN_RATING, PRIMARY, isRanged, levelFx, levelScale, ratingFor, type ClassId, type ItemKind, type Kit, type Style } from './loot';
@@ -210,9 +210,9 @@ export type Talents = Record<string, number>;
 export const talent = (id: string, cls: ClassId = 'knight') => CLASS_TALENTS[cls].find(t => t.id === id) ?? TALENTS.find(t => t.id === id) ?? ARCHER_TALENTS.find(t => t.id === id) ?? MAGE_TALENTS.find(t => t.id === id) ?? ROGUE_TALENTS.find(t => t.id === id) ?? Object.values(CLASS_TALENTS).flat().find(t => t.id === id);
 /** The level of the first talent point (Steve, 2026-12-16: level 2 came so quickly that going back to the city for it
  *  felt strange; WoW's come from 10 too). */
-export const TALENT_LEVEL = 10;
-/** A talent point at every level up from TALENT_LEVEL (the first at level 10; 21 at level 30). */
-export const pointsAt = (level: number) => Math.max(0, level - TALENT_LEVEL + 1);
+export const TALENT_LEVEL = 20;
+/** A talent point every other level from TALENT_LEVEL (the first at level 20; 21 at level 60, as there were at 30). */
+export const pointsAt = (level: number) => level < TALENT_LEVEL ? 0 : Math.floor((level - TALENT_LEVEL) / 2) + 1;
 export const spent = (t: Talents) => Object.values(t).reduce((a, b) => a + b, 0);
 const spentAbove = (t: Talents, tier: number, cls: ClassId = 'knight') => CLASS_TALENTS[cls].filter(x => x.tier < tier).reduce((a, x) => a + (t[x.id] ?? 0), 0);
 /** Points a row needs spent in the rows above: ROW_POINTS per row above. */
@@ -255,15 +255,16 @@ export interface Build { trained?: AbilityId[]; rides?: boolean; level: number; 
 
 /** XP for each kill, and how much each character level takes. */
 export const XP: Record<EnemyType, number> = { sailback: 4, deadfurbolg: 4, frostsaber: 4, blackflamecaller: 4, blackdrakonid: 5, blackdrake: 5, blackwhelp: 3, shadowmage: 3, footpad: 2, jadeooze: 3, fencreeper: 4, cryptfiend: 6, mossflayer: 4, mosscannibal: 3, plaguehound: 4, trogg: 3, troggcaster: 3, dreadlord: 9, grub: 3, grubdevourer: 5, abomination: 6, abomspewer: 6, imp: 3, voidwalker: 5, gargoyle: 4, tarbeast: 4, bogbeast: 7, plaguebear: 5, plagueboar: 2, pactwarlock: 4, pactenforcer: 5, treant: 6, treantcaster: 6, faerie: 3, shredder: 7, pterrordax: 3, owl: 3, chimaera: 6, lion: 4, lioness: 3, hyena: 3, harvestgolem: 4, harvestwatcher: 6, windserpent: 3, skycoil: 6, vulture: 2, roc: 5, boar: 2, gnome: 2, sparkwright: 3, radguard: 3, gravewarden: 3, plaguebrewer: 3, necromancer: 4, deathstalker: 3, nightelf: 4, nightwarden: 60, jadelord: 62, nightelfdruid: 4, bear: 5, panther: 3, gryphon: 5, tiger: 4, hippogryph: 5, worg: 4, felhound: 5, worgen: 4, worgencaster: 4, banshee: 4, apparition: 4, scorpid: 4, serpent: 5, silithid: 3, silithidreaver: 6, silithidwasp: 2, crab: 3, turtle: 5, makrura: 3, makrurabrute: 5, crocolisk: 4, basilisk: 4, kodo: 6, thunderlizard: 5, furbolg: 4, furbolgshaman: 4, satyr: 4, satyrcaster: 4, satyrrogue: 4, succubus: 4, felguard: 6, dryad: 4, dryadthorn: 4, moonkin: 5, moonkincaster: 4, owlbeast: 7, goblin: 2, minion: 2, brute: 5, chieftain: 60, archer: 2, skelmage: 3, guard: 10, wolf: 2, hobgoblin: 5, goblincaster: 3, rat: 1, spider: 4, spiderlurker: 5, wasp: 2, snake: 4, frog: 1, zombie: 3, bandit: 2, woodbandit: 2, banditmage: 3, ogre: 10, ogremage: 8, bat: 2, nightwing: 5, prickling: 1, thornhulk: 5, snowling: 1, canyonwolf: 2, silvermane: 2, raider: 2, yeti: 5, sporeking: 60, lich: 60, bogtyrant: 60, sandreaver: 60, rimefiend: 60, orc: 3, stag: 4, fox: 1, raptor: 2, ooze: 3, spikeooze: 2, tarooze: 4, mushnub: 1, mushbrute: 5, mirefin: 2, ghost: 2, wraith: 4, whelp: 3, drake: 5, golemling: 2, golem: 5, airelemental: 4, waterelemental: 4, rockelemental: 5, infernal: 6, giant: 9, witch: 3, bull: 5, strider: 2, armabee: 2, tribal: 2, monkroose: 5, birb: 1, wyrm: 60, hag: 60, thunderhoof: 60, witchdoctor: 60, harpy: 2, velociraptor: 2, trex: 8, triceratops: 5, stegosaurus: 5, parasaurolophus: 2, apatosaurus: 10, corsair: 2, finback: 2, jawbrute: 5, drowned: 2, gunner: 3, tentacle: 4, redgale: 60, naga: 3, kobold: 2, murloc: 2, tideseer: 3, rockcaller: 3, quilboar: 3, earthcaller: 3, nagacaster: 3, harpycaster: 3, drakonid: 5, drakonidcaster: 4, ironguard: 5, firebinder: 4, orccaster: 3, gnoll: 2, gnollmystic: 3, gnollbrute: 5, centaur: 5, ghoul: 3, centaurcaster: 4, centaurbrute: 7, troll: 3, trollaxe: 3, trollhexer: 3, foresttroll: 3, foresttrollaxe: 3, sandtroll: 3, sandtrollhexer: 3, matriarch: 60, tyrantking: 60, foresttrollhexer: 3, warlord: 60, tauren: 4, taurencaster: 4, gorilla: 4, silverback: 6, icetroll: 3, icetrollhexer: 3, crusader: 4, inquisitor: 4, buccaneer: 3, magus: 3 }; // (little: the quest gives most of a run's XP)
-export const MAX_LEVEL = 30;
+export const MAX_LEVEL = 60;
+/** (Growth with level goes at `pace`, tuning.ts.) */
 /** A grind between levels: a pair of quests (one of each) at the run level meant for you gives about 580 XP on Run I
  *  (260 + 200, the Chieftain 60, the kills the rest), so a level takes about one and a half pairs up to level 11 (the amount needed grows at the
  *  same pace as the run levels' XP bonus, ×1.6 every 6 levels), and steadily more after (+12% more a level). */
 /** XP from one level to the next. The first few come quickly (Steve, 2026-12-17: about 5 kills to level 2, 10 more to
  *  level 3; a starting zone's nearest mobs give about 2.3 XP each), so your first talents and the feel of levelling come
  *  early; from level 6 it's the grind. */
-export const EARLY_XP = [12, 24, 36, 50, 650]; // (about 5, 10, 15 and 20 kills to levels 2–5)
-export const xpToNext = (level: number) => EARLY_XP[level - 1] ?? Math.round(860 * Math.pow(RUN.xp, (level - 1) / 6) * (1 + 0.12 * Math.max(0, level - 11)) / 10) * 10;
+export const EARLY_XP = [12, 24, 36, 50, 160, 250, 350, 450]; // (about 5, 10, 15 and 20 kills to levels 2–5, then on up to the curve)
+export const xpToNext = (level: number) => { const p = pace(level); return EARLY_XP[level - 1] ?? Math.round(430 * Math.pow(RUN.xp, (p - 1) / 6) * (1 + 0.12 * Math.max(0, p - 11)) / 10) * 10; }; // (half the old curve at the same pace: two levels for each of the old)
 /** Each level past the first also raises the character's attributes (BASE_STATS in loot.ts: +3 Strength, +2 Stamina,
  *  +1 Agility, +1 Spirit), which is +3% damage, +4 health, +0.4% crit and 3% faster health back. */
 
@@ -296,8 +297,8 @@ const clamp = (v: number, [lo, hi]: readonly [number, number]) => Math.min(hi, M
 export const dealtBy = (mob: number, me: number) => clamp(Math.pow(MOB.step, me - mob), MOB.dealt);
 export const takenFrom = (mob: number, me: number) => clamp(Math.pow(MOB.step, mob - me), MOB.taken);
 /** Mobs of levels 1–5 are gentler, to learn on: `EASY` of the health and damage (and a new character's quests ask half). */
-export const EASY = { below: 6, hp: 0.7, damage: 0.7 };
-export const mobScale = (level: number) => { const easy = level < EASY.below; return { hp: MOB.hp * Math.pow(RUN.hp, (level - 1) / 6) * (easy ? EASY.hp : 1), damage: Math.pow(RUN.damage, (level - 1) / 6) * (easy ? EASY.damage : 1), xp: Math.pow(RUN.xp, (level - 1) / 6) }; };
+export const EASY = { below: 10, hp: 0.7, damage: 0.7 };
+export const mobScale = (level: number) => { const easy = level < EASY.below, p = pace(Math.max(1, level)); return { hp: MOB.hp * Math.pow(RUN.hp, (p - 1) / 6) * (easy ? EASY.hp : 1), damage: Math.pow(RUN.damage, (p - 1) / 6) * (easy ? EASY.damage : 1), xp: Math.pow(RUN.xp, (p - 1) / 6) }; };
 /** XP for a kill (or quest) of `mob` level: falling away fast below you (−12% a level, to a tenth) so lower runs
  *  aren't worth farming, a little more above (+5% a level, to ×1.3), none for grey (a grey quest a twentieth). */
 export const xpFor = (mob: number, me: number, quest = false) => {
@@ -653,7 +654,7 @@ const buff = (s: State, kind: ShrineKind) => s.buff?.kind === kind;
 /** Your level's power: together with the Strength each level gives (+3% damage a level), damage grows ×1.5 every six
  *  levels, the same as enemies' health from one run level to the next. So at the level meant for a run level a fight
  *  takes the same number of hits whichever run it is, and going back down a run or two makes mobs fall in one or two. */
-export const levelPower = (level: number, cls: ClassId = 'knight') => Math.pow(RUN.hp, (level - 1) / 6) / (1 + (CLASS_STAT_FX[cls][PRIMARY[cls]].damage ?? 0) * CLASS_BASE_STATS[cls][PRIMARY[cls]].per * (level - 1));
+export const levelPower = (level: number, cls: ClassId = 'knight') => Math.pow(RUN.hp, (pace(level) - 1) / 6) / (1 + (CLASS_STAT_FX[cls][PRIMARY[cls]].damage ?? 0) * CLASS_BASE_STATS[cls][PRIMARY[cls]].per * (pace(level) - 1));
 
 /** Every effect, in one place. */
 export const mods = (s: State) => {

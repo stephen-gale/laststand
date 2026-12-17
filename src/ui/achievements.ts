@@ -76,7 +76,7 @@ function build(): Achievement[] {
   const add = (cat: CategoryId, id: string, name: string, line: string, goal: number, have: (p: Progress) => number) => a.push({ id, cat, name, line, goal, have });
 
   // Character: levels.
-  for (const l of [5, 10, 15, 20, 25, MAX_LEVEL]) add('character', `level${l}`, l === MAX_LEVEL ? 'Champion' : `Level ${l}`, `Reach level ${l}`, l, p => Math.max(p.level, p.stats.bestLevel));
+  for (const l of [10, 20, 30, 40, 50, MAX_LEVEL]) add('character', `level${l}`, l === MAX_LEVEL ? 'Champion' : `Level ${l}`, `Reach level ${l}`, l, p => Math.max(p.level, p.stats.bestLevel));
   // Exploration: places discovered; each zone explored all over (kept for good, as WoW's map: Steve 2026-12-17), then every one; shrines.
   // (Flying to each zone went: Steve, 2026-12-15, quests in each zone instead.)
   for (const n of [10, 50, 200]) add('exploration', `discover${n}`, n === 10 ? 'Wanderer' : n === 50 ? 'Pathfinder' : 'Cartographer', `Discover ${n} places`, n, p => p.stats.discovered ?? 0);

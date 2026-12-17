@@ -20,11 +20,11 @@ describe('achievements', () => {
   });
   it('a fresh character has none', () => expect(newlyEarned(at())).toEqual([]));
   it('read progress from what the stats already counted (and cap it at the goal)', () => {
-    const p = at({ enemiesDefeated: 150, kills: { wolf: 60, fox: 50, chieftain: 1 }, bossesSlain: 1 }, 12);
+    const p = at({ enemiesDefeated: 150, kills: { wolf: 60, fox: 50, chieftain: 1 }, bossesSlain: 1 }, 24);
     const ids = newlyEarned(p).map(a => a.id);
-    expect(ids).toEqual(expect.arrayContaining(['kills100', 'family-beasts', 'boss-chieftain', 'level5', 'level10']));
+    expect(ids).toEqual(expect.arrayContaining(['kills100', 'family-beasts', 'boss-chieftain', 'level10', 'level20']));
     expect(ids).not.toContain('kills1000');
-    expect(ids).not.toContain('level15');
+    expect(ids).not.toContain('level30');
     const k = ACHIEVEMENTS.find(a => a.id === 'kills1000')!;
     expect(progressOf(k, p)).toBe(150);
     expect(progressOf(ACHIEVEMENTS.find(a => a.id === 'kills100')!, p)).toBe(100);
@@ -43,10 +43,10 @@ describe('achievements', () => {
     expect(progressOf(ACHIEVEMENTS.find(a => a.id === 'blue-set')!, p)).toBe(5);
   });
   it('tally what is earned per category', () => {
-    const t = tally({ level5: 1, level10: 1, quests1: 1 }, 'character');
+    const t = tally({ level10: 1, level20: 1, quests1: 1 }, 'character');
     expect(t.earned).toBe(2);
     expect(t.total).toBe(ACHIEVEMENTS.filter(a => a.cat === 'character').length);
-    expect(tally({ level5: 1, quests1: 1 }).earned).toBe(2);
+    expect(tally({ level10: 1, quests1: 1 }).earned).toBe(2);
   });
   it('are earned from the game events, once each', () => {
     const s = { enemies: [], givers: [{ quest: 'bones', have: 0, status: 'done', where: 'cave' }] } as unknown as State;

@@ -56,26 +56,32 @@ export const FRESH = { zones: 5, quests: 8, zoneFloor: 0.15, questFloor: 0.1, re
 /** How near (m) the mouth of a zone's pass on its edge you walk before you're off to the zone beyond (plans.ts). */
 export const WALK_OUT = 6;
 
+/** Levels go to 60 as WoW's (Steve 2026-12-17, the zones at WoW's own levels): everything that grows with level grows at
+ *  the pace it did when the cap was 30, so level 60 is as strong as 30 was and every two levels are one of then
+ *  (`pace`: 1 at level 1, 30 at 60). Ability, style and other unlock levels were moved to 2L − 2 (Rend 6 → 10), but
+ *  WoW's own where it has them: Tame Beast, the Searing Totem and the Voidwalker 10, the Succubus 20, the Felhunter 30, riding 40. */
+export const pace = (level: number) => 1 + (level - 1) * 29 / 59;
+
 /** The level each wild zone opens at (Steve, 2026-12-16): in the order of the WoW zone it stands for, WoW's 1–60 roughly
  *  halved to our 30 (the level a WoW zone's quests start at). Until then the flight master won't fly you there and no
  *  quests go there; once open, the quests go to a zone they've never been in before any other (lowest first). */
 export const ZONE_LEVEL = {
-  plains: 1,       // Elwynn Forest (1)
-  haunted: 5,      // Silverpine and Duskwood (10, 18): next door to the Goldmeadows, first (Steve 2026-12-17)
-  barrens: 6,      // the Barrens (10)
-  moonwood: 8,     // Ashenvale (18): before the canyons, breaking up the rocky, less green zones (Steve 2026-12-17)
-  canyons: 9,      // Stonetalon and Thousand Needles (15, 25)
-  swamp: 12,       // the Wetlands (20), with Dustwallow and the Swamp of Sorrows: between Mistvale and Thornmaw (Steve 2026-12-17)
-  jungle: 15,      // Stranglethorn Vale (30)
-  hinterlands: 20, // the Hinterlands (40)
-  forest: 21,      // Feralas (40)
-  desert: 22,      // Tanaris (40)
-  crater: 23,      // Un'Goro Crater (48): straight on from the Sunscorch Expanse, as Tanaris to Un'Goro (Steve 2026-12-17)
-  cove: 24,        // Azshara (45)
-  felwood: 25,     // Felwood (48)
-  peaks: 26,       // Searing Gorge and the Burning Steppes (43, 50)
-  plague: 27,      // the Plaguelands (51)
-  snow: 28,        // Winterspring (55)
+  plains: 1,       // Elwynn Forest, Westfall, Redridge (1-25)
+  haunted: 10,     // Silverpine and Duskwood (10-30): next door to the Goldmeadows, first (Steve 2026-12-17)
+  barrens: 14,     // the Barrens (10-25)
+  moonwood: 18,    // Ashenvale (18-30): before the canyons, breaking up the rocky, less green zones (Steve 2026-12-17)
+  canyons: 22,     // Stonetalon and Thousand Needles (15-35)
+  swamp: 26,       // the Wetlands (20-30), with Dustwallow and the Swamp of Sorrows: before Stranglethorn (Steve 2026-12-17)
+  jungle: 30,      // Stranglethorn Vale (30-45)
+  hinterlands: 40, // the Hinterlands (40-50)
+  forest: 42,      // Feralas (40-50)
+  desert: 44,      // Tanaris (40-50)
+  crater: 47,      // Un'Goro Crater (48-55): straight on from the Sunscorch Expanse, as Tanaris to Un'Goro (Steve 2026-12-17)
+  cove: 49,        // Azshara (45-55)
+  felwood: 50,     // Felwood (48-55)
+  peaks: 52,       // Searing Gorge and the Burning Steppes (43-58)
+  plague: 54,      // the Plaguelands (51-60)
+  snow: 56,        // Winterspring (55-60)
 } as const;
 
 /** Paths are the player's (Steve, 2026-12-17): no mob stands, rises or paces within `clear` m of a road as drawn (each
@@ -248,93 +254,93 @@ export const PASSIVES = {
 export const ABILITIES = {
   heroic: { name: 'Heroic Strike', level: 2, rage: 15, bonus: 0.9 }, // + this many swings' damage
   charge: { name: 'Charge', level: 1, rage: -15 }, // gives rage (the resource builder, from level 1)
-  cleave: { name: 'Cleave', level: 4, rage: 20, bonus: 0.4, targets: 2, radius: 2.6 }, // the swing hits this many, each + bonus
-  rend: { name: 'Rend', level: 6, rage: 10, ticks: 3, every: 3, damage: 0.4 }, // a bleed: each tick
-  sunder: { name: 'Sunder Armour', level: 8, rage: 0, bonus: 0.15, time: 20 }, // a passive: Heroic Strike's target takes +bonus damage for `time` seconds
-  overpower: { name: 'Overpower', level: 12, rage: 5, damage: 1.6, crit: 0.25 }, // after a target dodges or parries
-  thunderclap: { name: 'Thunder Clap', level: 14, rage: 20, cooldown: 4, radius: 5, damage: 0.9, slow: 10 }, // slow: seconds of slowed attacks
-  execute: { name: 'Execute', level: 18, rage: 15, below: 0.2, damage: 3 }, // a target under 20% health
+  cleave: { name: 'Cleave', level: 6, rage: 20, bonus: 0.4, targets: 2, radius: 2.6 }, // the swing hits this many, each + bonus
+  rend: { name: 'Rend', level: 10, rage: 10, ticks: 3, every: 3, damage: 0.4 }, // a bleed: each tick
+  sunder: { name: 'Sunder Armour', level: 14, rage: 0, bonus: 0.15, time: 20 }, // a passive: Heroic Strike's target takes +bonus damage for `time` seconds
+  overpower: { name: 'Overpower', level: 22, rage: 5, damage: 1.6, crit: 0.25 }, // after a target dodges or parries
+  thunderclap: { name: 'Thunder Clap', level: 26, rage: 20, cooldown: 4, radius: 5, damage: 0.9, slow: 10 }, // slow: seconds of slowed attacks
+  execute: { name: 'Execute', level: 34, rage: 15, below: 0.2, damage: 3 }, // a target under 20% health
   // The Archer's (Focus for rage): all ranged (no melee moves or weapons). Shots are instant (no stopping), at her target
   // anywhere in Auto Shot's range; each `damage` is in normal shots (an ability's unit).
   arcane: { name: 'Arcane Shot', level: 2, rage: 15, bonus: 0.9 }, // on her next Auto Shot (as Heroic Strike): + this many units
   concussive: { name: 'Concussive Shot', level: 1, rage: -15, damage: 0.3, daze: 4, cooldown: 5 }, // as Charge: gives Focus, a light shot slowing everything the target does for `daze` s
-  multishot: { name: 'Multi-Shot', level: 4, rage: 20, share: 0.8, targets: 3, radius: 7 }, // on her next Auto Shot (as Cleave): an arrow each at her target and the nearest others round it, each `share` of the shot
-  sting: { name: 'Poison Sting', level: 6, rage: 10, ticks: 3, every: 3, damage: 0.4 }, // poison: each tick (as Rend)
-  mark: { name: "Hunter's Mark", level: 8, rage: 0, bonus: 0.15, time: 20 }, // a passive, as Sunder Armour: Arcane Shot's target takes +bonus for `time` s
+  multishot: { name: 'Multi-Shot', level: 6, rage: 20, share: 0.8, targets: 3, radius: 7 }, // on her next Auto Shot (as Cleave): an arrow each at her target and the nearest others round it, each `share` of the shot
+  sting: { name: 'Poison Sting', level: 10, rage: 10, ticks: 3, every: 3, damage: 0.4 }, // poison: each tick (as Rend)
+  mark: { name: "Hunter's Mark", level: 14, rage: 0, bonus: 0.15, time: 20 }, // a passive, as Sunder Armour: Arcane Shot's target takes +bonus for `time` s
   pet: { name: 'Tame Beast', level: 10, rage: 0 }, // a passive: her pet (PET), tamed at the stable master in the city
-  pierce: { name: 'Piercing Shots', level: 10, rage: 0, share: 0.5 }, // (the Mage's Wand Specialization works as it) a passive (as two-handed's splash): Auto Shot's arrow carries on into the next enemy for `share`
-  trap: { name: 'Frost Trap', level: 14, rage: 15, trigger: 2.2, radius: 5, slow: 10, cooldown: 4 }, // set at her feet: the first enemy to come within `trigger` m springs it, slowing the attacks of all within `radius` m for `slow` s (as Thunder Clap)
-  rapidfire: { name: 'Rapid Fire', level: 12, rage: 5, damage: 1.6, barrage: 3.5 }, // after she crits: another instant shot (barrage: the Barrage talent's reach round the target, m)
-  killshot: { name: 'Kill Shot', level: 18, rage: 15, below: 0.2, damage: 3 }, // a target under 20% health (as Execute)
+  pierce: { name: 'Piercing Shots', level: 18, rage: 0, share: 0.5 }, // (the Mage's Wand Specialization works as it) a passive (as two-handed's splash): Auto Shot's arrow carries on into the next enemy for `share`
+  trap: { name: 'Frost Trap', level: 26, rage: 15, trigger: 2.2, radius: 5, slow: 10, cooldown: 4 }, // set at her feet: the first enemy to come within `trigger` m springs it, slowing the attacks of all within `radius` m for `slow` s (as Thunder Clap)
+  rapidfire: { name: 'Rapid Fire', level: 22, rage: 5, damage: 1.6, barrage: 3.5 }, // after she crits: another instant shot (barrage: the Barrage talent's reach round the target, m)
+  killshot: { name: 'Kill Shot', level: 34, rage: 15, below: 0.2, damage: 3 }, // a target under 20% health (as Execute)
   // The Mage's (Mana for Focus; Classic WoW's mage spells): each works as its Archer twin (TWIN), with its numbers, all
   // instant (no cast bars, as every move in the game). Here for their names and levels.
   fireblast: { name: 'Fire Blast', level: 2, rage: 15 }, // as Arcane Shot: instant
   frostbolt: { name: 'Frostbolt', level: 1, rage: -15 }, // as Concussive Shot: gives Mana, chills (slows) her target
-  missiles: { name: 'Arcane Missiles', level: 10, rage: 20 }, // as Multi-Shot: her target and the nearest others round it
-  ignite: { name: 'Ignite', level: 6, rage: 10 }, // as Poison Sting: her target burns
-  weakness: { name: 'Magic Weakness', level: 8, rage: 0 }, // a passive, as Hunter's Mark: Fire Blast's target takes more from everything
-  wandspec: { name: 'Wand Specialization', level: 14, rage: 0 }, // a passive, as Piercing Shots: Shoot's bolts carry on
-  nova: { name: 'Frost Nova', level: 4, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round her
-  icelance: { name: 'Ice Lance', level: 12, rage: 5 }, // as Rapid Fire: after a crit (WoW's Fingers of Frost)
-  pyroblast: { name: 'Pyroblast', level: 18, rage: 15 }, // as Kill Shot: a target under 20% health
+  missiles: { name: 'Arcane Missiles', level: 18, rage: 20 }, // as Multi-Shot: her target and the nearest others round it
+  ignite: { name: 'Ignite', level: 10, rage: 10 }, // as Poison Sting: her target burns
+  weakness: { name: 'Magic Weakness', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Fire Blast's target takes more from everything
+  wandspec: { name: 'Wand Specialization', level: 26, rage: 0 }, // a passive, as Piercing Shots: Shoot's bolts carry on
+  nova: { name: 'Frost Nova', level: 6, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round her
+  icelance: { name: 'Ice Lance', level: 22, rage: 5 }, // as Rapid Fire: after a crit (WoW's Fingers of Frost)
+  pyroblast: { name: 'Pyroblast', level: 34, rage: 15 }, // as Kill Shot: a target under 20% health
   // The Rogue's (Energy for rage; Classic WoW's rogue moves): each works as its Warrior twin (TWIN), with its numbers.
   // Learned at their twins' levels (Steve: Garrote in Rend's place at 6, Eviscerate in Execute's at 18).
   cheapshot: { name: 'Cheap Shot', level: 1, rage: -15 }, // as Charge: a dash from the shadows, a stun and Energy
   sinister: { name: 'Sinister Strike', level: 2, rage: 15 }, // as Heroic Strike
-  bladeflurry: { name: 'Blade Flurry', level: 4, rage: 20 }, // as Cleave
-  eviscerate: { name: 'Eviscerate', level: 18, rage: 15 }, // as Execute: a target under 20% health
-  expose: { name: 'Expose Armour', level: 8, rage: 0 }, // a passive, as Sunder Armour: Sinister Strike's target takes more
-  riposte: { name: 'Riposte', level: 12, rage: 5 }, // as Overpower: after her target dodges or parries
-  fanofknives: { name: 'Fan of Knives', level: 14, rage: 20 }, // as Thunder Clap: knives all round, slowing
-  garrote: { name: 'Garrote', level: 6, rage: 10 }, // as Rend: her target bleeds
+  bladeflurry: { name: 'Blade Flurry', level: 6, rage: 20 }, // as Cleave
+  eviscerate: { name: 'Eviscerate', level: 34, rage: 15 }, // as Execute: a target under 20% health
+  expose: { name: 'Expose Armour', level: 14, rage: 0 }, // a passive, as Sunder Armour: Sinister Strike's target takes more
+  riposte: { name: 'Riposte', level: 22, rage: 5 }, // as Overpower: after her target dodges or parries
+  fanofknives: { name: 'Fan of Knives', level: 26, rage: 20 }, // as Thunder Clap: knives all round, slowing
+  garrote: { name: 'Garrote', level: 10, rage: 10 }, // as Rend: her target bleeds
   // The Priest's (Mana; Classic WoW's priest spells), each as its Hunter twin.
   mindflay: { name: 'Mind Flay', level: 1, rage: -15 }, // as Concussive Shot: gives Mana, her target slowed
   mindblast: { name: 'Mind Blast', level: 2, rage: 15 }, // as Arcane Shot
-  holynova: { name: 'Holy Nova', level: 10, rage: 20 }, // as Multi-Shot: light bursts on her target and those beside it
-  swpain: { name: 'Shadow Word: Pain', level: 6, rage: 10 }, // as Poison Sting
-  weaving: { name: 'Shadow Weaving', level: 8, rage: 0 }, // a passive, as Hunter's Mark: Mind Blast's target takes more
-  pwshield: { name: 'Power Word: Shield', level: 4, rage: 0, share: 0.1 }, // a passive (in Tame Beast's place): a shield of `share` of her max health whenever a fight starts, kept till broken
-  psychicscream: { name: 'Psychic Scream', level: 14, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round her (as Frost Nova)
-  smite: { name: 'Smite', level: 12, rage: 5 }, // as Rapid Fire: after a crit (Surge of Light)
-  holyfire: { name: 'Holy Fire', level: 18, rage: 15 }, // as Kill Shot
+  holynova: { name: 'Holy Nova', level: 18, rage: 20 }, // as Multi-Shot: light bursts on her target and those beside it
+  swpain: { name: 'Shadow Word: Pain', level: 10, rage: 10 }, // as Poison Sting
+  weaving: { name: 'Shadow Weaving', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Mind Blast's target takes more
+  pwshield: { name: 'Power Word: Shield', level: 6, rage: 0, share: 0.1 }, // a passive (in Tame Beast's place): a shield of `share` of her max health whenever a fight starts, kept till broken
+  psychicscream: { name: 'Psychic Scream', level: 26, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round her (as Frost Nova)
+  smite: { name: 'Smite', level: 22, rage: 5 }, // as Rapid Fire: after a crit (Surge of Light)
+  holyfire: { name: 'Holy Fire', level: 34, rage: 15 }, // as Kill Shot
   // The Warlock's.
   deathcoil: { name: 'Death Coil', level: 1, rage: -15 }, // as Concussive Shot: his target cowers (slowed)
   shadowbolt: { name: 'Shadow Bolt', level: 2, rage: 15 }, // as Arcane Shot
-  rainoffire: { name: 'Rain of Fire', level: 4, rage: 20 }, // as Multi-Shot (at its level: Summon Demon is his from 1)
-  corruption: { name: 'Corruption', level: 6, rage: 10 }, // as Poison Sting
-  shadowvuln: { name: 'Shadow Vulnerability', level: 8, rage: 0 }, // a passive, as Hunter's Mark: Shadow Bolt's target takes more
+  rainoffire: { name: 'Rain of Fire', level: 6, rage: 20 }, // as Multi-Shot (at its level: Summon Demon is his from 1)
+  corruption: { name: 'Corruption', level: 10, rage: 10 }, // as Poison Sting
+  shadowvuln: { name: 'Shadow Vulnerability', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Shadow Bolt's target takes more
   demon: { name: 'Summon Demon', level: 1, rage: 0 }, // a passive, as Tame Beast: his demon (PET_FAMILIES' demons, each from its own level: the Imp from 1, as WoW), picked at his trainer
-  howl: { name: 'Howl of Terror', level: 14, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round him
-  shadowburn: { name: 'Shadowburn', level: 12, rage: 5 }, // as Rapid Fire: after a crit (Shadow Trance)
-  drainsoul: { name: 'Drain Soul', level: 18, rage: 15 }, // as Kill Shot
+  howl: { name: 'Howl of Terror', level: 26, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round him
+  shadowburn: { name: 'Shadowburn', level: 22, rage: 5 }, // as Rapid Fire: after a crit (Shadow Trance)
+  drainsoul: { name: 'Drain Soul', level: 34, rage: 15 }, // as Kill Shot
   // The Paladin's (Mana; each as its Warrior twin).
   hammerjustice: { name: 'Hammer of Justice', level: 1, rage: -15 }, // as Charge, thrown (no rush): a stun and Mana
   judgement: { name: 'Judgement', level: 2, rage: 15 }, // as Heroic Strike
-  sealcommand: { name: 'Seal of Command', level: 4, rage: 20 }, // as Cleave
-  consecration: { name: 'Consecration', level: 6, rage: 10 }, // as Rend: holy ground under his target
-  crusader: { name: 'Judgement of the Crusader', level: 8, rage: 0 }, // a passive, as Sunder Armour: Judgement's target takes more
-  reckoning: { name: 'Reckoning', level: 12, rage: 5 }, // as Overpower
-  holywrath: { name: 'Holy Wrath', level: 14, rage: 20 }, // as Thunder Clap
-  hammerwrath: { name: 'Hammer of Wrath', level: 18, rage: 15 }, // as Execute
+  sealcommand: { name: 'Seal of Command', level: 6, rage: 20 }, // as Cleave
+  consecration: { name: 'Consecration', level: 10, rage: 10 }, // as Rend: holy ground under his target
+  crusader: { name: 'Judgement of the Crusader', level: 14, rage: 0 }, // a passive, as Sunder Armour: Judgement's target takes more
+  reckoning: { name: 'Reckoning', level: 22, rage: 5 }, // as Overpower
+  holywrath: { name: 'Holy Wrath', level: 26, rage: 20 }, // as Thunder Clap
+  hammerwrath: { name: 'Hammer of Wrath', level: 34, rage: 15 }, // as Execute
   // The Shaman's (Mana; each as its Hunter twin).
   frostshock: { name: 'Frost Shock', level: 1, rage: -15 }, // as Concussive Shot
   lightningbolt: { name: 'Lightning Bolt', level: 2, rage: 15 }, // as Arcane Shot
-  chainlightning: { name: 'Chain Lightning', level: 4, rage: 20 }, // as Multi-Shot
-  flameshock: { name: 'Flame Shock', level: 6, rage: 10 }, // as Poison Sting
-  stormstrike: { name: 'Stormstrike', level: 8, rage: 0 }, // a passive, as Hunter's Mark: Lightning Bolt's target takes more
+  chainlightning: { name: 'Chain Lightning', level: 6, rage: 20 }, // as Multi-Shot
+  flameshock: { name: 'Flame Shock', level: 10, rage: 10 }, // as Poison Sting
+  stormstrike: { name: 'Stormstrike', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Lightning Bolt's target takes more
   searing: { name: 'Searing Totem', level: 10, rage: 0 }, // a passive, as Tame Beast: a totem planted by him, throwing fire
-  earthbind: { name: 'Earthbind Totem', level: 14, rage: 15 }, // as Frost Trap: set at his feet
-  earthshock: { name: 'Earth Shock', level: 12, rage: 5 }, // as Rapid Fire
-  elemastery: { name: 'Elemental Mastery', level: 18, rage: 15 }, // as Kill Shot
+  earthbind: { name: 'Earthbind Totem', level: 26, rage: 15 }, // as Frost Trap: set at his feet
+  earthshock: { name: 'Earth Shock', level: 22, rage: 5 }, // as Rapid Fire
+  elemastery: { name: 'Elemental Mastery', level: 34, rage: 15 }, // as Kill Shot
   // The Druid's (each as its Warrior twin; Rage in Bear Form, Energy in Cat Form).
   pounce: { name: 'Pounce', level: 1, rage: -15 }, // as Charge
   claw: { name: 'Claw', level: 2, rage: 15 }, // as Heroic Strike (Maul in Bear Form)
-  swipe: { name: 'Swipe', level: 4, rage: 20 }, // as Cleave
-  rake: { name: 'Rake', level: 6, rage: 10 }, // as Rend
-  faeriefire: { name: 'Faerie Fire', level: 8, rage: 0 }, // a passive, as Sunder Armour: Claw's target takes more
-  shred: { name: 'Shred', level: 12, rage: 5 }, // as Overpower
-  roar: { name: 'Demoralizing Roar', level: 14, rage: 20 }, // as Thunder Clap
-  bite: { name: 'Ferocious Bite', level: 18, rage: 15 }, // as Execute
+  swipe: { name: 'Swipe', level: 6, rage: 20 }, // as Cleave
+  rake: { name: 'Rake', level: 10, rage: 10 }, // as Rend
+  faeriefire: { name: 'Faerie Fire', level: 14, rage: 0 }, // a passive, as Sunder Armour: Claw's target takes more
+  shred: { name: 'Shred', level: 22, rage: 5 }, // as Overpower
+  roar: { name: 'Demoralizing Roar', level: 26, rage: 20 }, // as Thunder Clap
+  bite: { name: 'Ferocious Bite', level: 34, rage: 15 }, // as Execute
 } as const;
 /** The classes whose area-control move goes off round them at once (Frost Nova, Psychic Scream, Howl of Terror) rather
  *  than waiting at their feet as Frost Trap (and Earthbind Totem) does. */
@@ -356,8 +362,8 @@ export const ABILITY_CLIPS: Record<'rend' | 'sunder' | 'overpower' | 'execute', 
   execute: { shield: SWING_CLIPS.shield.heroic, two: SWING_CLIPS.two.heroic, dual: { clip: 'Dualwield_Melee_Attack_Chop', from: 0.3, impact: 0.55, to: 1.0 } },
 };
 /** Styles open by level (two-handed and dual wield specialisations), and the horse. */
-export const STYLE_LEVEL: Record<Style, number> = { shield: 1, two: 10, dual: 16 };
-export const MOUNT_LEVEL = 20;
+export const STYLE_LEVEL: Record<Style, number> = { shield: 1, two: 18, dual: 30 };
+export const MOUNT_LEVEL = 40; // (WoW's)
 /** Defence and the hit table. Yours: dodge (base + Agility), parry (by style + Strength), block (a shield: base + per
  *  class of shield) stopping `blockReduce` of a hit; armour cuts what lands (armour / (armour + armourK × the
  *  attacker's level scale): a set of your level's takes off about a fifth). Theirs: every enemy dodges, armed ones
@@ -1054,14 +1060,14 @@ export const MONEY = {
   /** A kill's chance of a piece of grey junk in its body (a boss's or rare elite's: always, and worth `boss` times as much). */
   junkChance: 0.4, junkBoss: 4,
   /** What a piece of junk sells for at a mob's level (± `spread`). */
-  junk: (level: number) => 2 + level * 3, spread: 0.3,
+  junk: (level: number) => Math.round(2 + pace(level) * 3), spread: 0.3,
   /** What gear sells for: a green at its item level; a grey (worn starter gear) `poor` of that; a blue and an epic more. */
-  green: (level: number) => 5 + level * 6, poor: 0.25, blue: 2.5, epic: 4,
+  green: (level: number) => Math.round(5 + pace(level) * 6), poor: 0.25, blue: 2.5, epic: 4,
   /** A quest handed in: coins on top of its XP, at the quests' level. */
-  quest: (level: number) => 10 + level * 5,
+  quest: (level: number) => Math.round(10 + pace(level) * 5),
   /** Training an ability at your class's trainer, by the level it's learnt at (those of level 1 come free), rounded to
    *  a clean price (Steve: "cleaner numbers"): 10 copper steps under a silver, 50 under 10 silver, then whole silver. */
-  train: (level: number) => { const c = level * level * 1.2, step = c < 100 ? 10 : c < 1000 ? 50 : 100; return Math.max(10, Math.round(c / step) * step); },
+  train: (level: number) => { const c = pace(level) ** 2 * 1.2, step = c < 100 ? 10 : c < 1000 ? 50 : 100; return Math.max(10, Math.round(c / step) * step); },
   /** Riding (from MOUNT_LEVEL), bought from your trainer: the big thing to save up for. */
   riding: 20000,
 };
@@ -1070,9 +1076,9 @@ export const BAG = {
   base: 24,
   bags: [
     { name: 'Linen Pouch', slots: 4, price: 1000, level: 1 },
-    { name: 'Woollen Satchel', slots: 6, price: 4000, level: 8 },
-    { name: "Traveller's Pack", slots: 8, price: 15000, level: 15 },
-    { name: 'Silk Haversack', slots: 8, price: 40000, level: 22 },
+    { name: 'Woollen Satchel', slots: 6, price: 4000, level: 14 },
+    { name: "Traveller's Pack", slots: 8, price: 15000, level: 28 },
+    { name: 'Silk Haversack', slots: 8, price: 40000, level: 42 },
   ],
 };
 /** Grey junk (vendor trash), by what dropped it: the first rule whose pattern matches the mob's type id; each piece a name

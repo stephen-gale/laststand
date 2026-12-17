@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, townOf, newGame as freshGame, nextZone, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
 /** A game whose character has found every flight master (most tests fly about; flight paths have their own test). */
+/** A level from when the cap was 30, on today's scale for what unlocks at it (2L − 2: Rend 6 → 10). */
+const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
 const newGame = (...a: Parameters<typeof freshGame>) => { const s = freshGame(...a); if (!a[2]?.recent?.paths) s.recent.paths = [...ZONES] as never; return s; };
 import { route } from './nav';
 import { type QuestId, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, SHRINE, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
@@ -10,7 +12,7 @@ import { CITY_NAME, SIDE_OUT, inTown } from './town';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { MARK_NAMES } from './landmarks';
 import { landingPlace, placesOf } from './explore';
-import { JUNK, MONEY, GHOST, HEARTH, PASSIVE, ZONE_LEVEL, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
+import { pace, JUNK, MONEY, GHOST, HEARTH, PASSIVE, ZONE_LEVEL, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
 import type { Enemy, GameEvent, Giver, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -193,8 +195,8 @@ describe('the hit table', () => {
 const defencePct = (s: State) => 1 - mods(s).armour / (mods(s).armour + DEFENCE.armourK);
 
 describe('abilities', () => {
-  it('learned by level: Charge 1, Heroic Strike 2, Cleave 4, Rend 6, Sunder Armour 8, Overpower 12, Thunder Clap 14, Execute 18; the horse at 20', () => {
-    expect(Object.fromEntries([...ABILITY_IDS, 'sunder' as const].map(k => [k, ABILITIES[k].level]))).toEqual({ heroic: 2, charge: 1, cleave: 4, rend: 6, sunder: 8, overpower: 12, thunderclap: 14, execute: 18 });
+  it('learned by level: Charge 1, Heroic Strike 2, Cleave 6, Rend 10, Sunder Armour 14, Overpower 22, Thunder Clap 26, Execute 34; the horse at 40', () => {
+    expect(Object.fromEntries([...ABILITY_IDS, 'sunder' as const].map(k => [k, ABILITIES[k].level]))).toEqual({ heroic: 2, charge: 1, cleave: 6, rend: 10, sunder: 14, overpower: 22, thunderclap: 26, execute: 34 });
     const s = at(ABILITIES.heroic.level - 1, ['goblin', 0, -1.4]); s.player.rage = 100;
     expect(run(s, 5, press('heroic')).events.some(e => e.type === 'ability')).toBe(false);
     expect(run(at(ABILITIES.heroic.level, ['goblin', 0, -1.4]), 1, k => ({ ability: k === 0 ? 'heroic' : null })).events.some(e => e.type === 'noRage')).toBe(true); // (no rage)
@@ -235,7 +237,7 @@ describe('abilities', () => {
   });
 
   it('the global cooldown: an instant ability starts it, and no other goes until it is over', () => {
-    const s = sure(at(18, ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.enemies[0].cd = 99; s.player.rage = 100; s.player.overpowerT = 1;
+    const s = sure(at(lv(18), ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.enemies[0].cd = 99; s.player.rage = 100; s.player.overpowerT = 1;
     let r = run(s, 2, press('rend'));
     expect(r.s.player.gcd).toBeGreaterThan(GCD - 0.1);
     r = run(r.s, 2, press('overpower'));
@@ -245,7 +247,7 @@ describe('abilities', () => {
   });
 
   it('Rend: a bleed, three ticks three seconds apart', () => {
-    const s = sure(at(8, ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.enemies[0].maxHp = 9999; s.enemies[0].cd = 99; s.player.rage = 50;
+    const s = sure(at(lv(8), ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.enemies[0].maxHp = 9999; s.enemies[0].cd = 99; s.player.rage = 50;
     const first = run(s, 2, press('rend'));
     expect(first.s.player.rage).toBeCloseTo(50 - ABILITIES.rend.rage);
     const r = run(first.s, secs(7));
@@ -282,7 +284,7 @@ describe('abilities', () => {
     expect(r.events.some(e => e.type === 'hit' && e.kind === 'overpower')).toBe(true);
     expect(r.s.player.overpowerT).toBe(0);
     // A dodge readies it (once you know it), and it waits.
-    const d = arena(['wolf', 0, -1.4]); d.level = 14; d.enemies[0].level = 30; d.enemies[0].hp = 99999; d.enemies[0].cd = 99;
+    const d = arena(['wolf', 0, -1.4]); d.level = lv(14); d.enemies[0].level = lv(30); d.enemies[0].hp = 99999; d.enemies[0].cd = 99;
     const dr = run(d, secs(30), k => ({ strike: k === 0 }));
     expect(dr.events.some(e => e.type === 'overpowerReady')).toBe(true);
     expect(dr.s.player.overpowerT).toBe(1);
@@ -641,15 +643,15 @@ describe('a run', () => {
     const r = kill(s);
     expect(r.events.some(e => e.type === 'levelUp' && e.level === 2)).toBe(true);
     expect(r.s.level).toBe(2);
-    expect(r.s.player.maxHp).toBe(104);
-    expect(r.s.player.hp).toBe(104);
-    expect(mods(r.s).out / weaponFactor(OWN_RATING, 2)).toBeCloseTo(Math.pow(RUN.hp, 1 / 6)); // level power keeps pace with the run levels' health (×1.5 every six levels; his own sword falls behind)
+    expect(r.s.player.maxHp).toBe(102);
+    expect(r.s.player.hp).toBe(102);
+    expect(mods(r.s).out / weaponFactor(OWN_RATING, 2)).toBeCloseTo(Math.pow(RUN.hp, (pace(2) - 1) / 6)); // level power keeps pace with the run levels' health (×1.5 every six levels; his own sword falls behind)
     expect(run(r.s, 30, { move: { x: 1, z: 0 } }).s.player.pos).not.toEqual(r.s.player.pos);
   });
 
   it('level and XP carry over from the character into the run, and XP gained is counted', () => {
-    const s = newGame(1, 7, { level: 5, xp: 120 });
-    expect(s.level).toBe(5); expect(s.xp).toBe(120);
+    const s = newGame(1, 7, { level: 9, xp: 120 });
+    expect(s.level).toBe(9); expect(s.xp).toBe(120);
     expect(s.player.maxHp).toBe(116);
   });
   it('quest names are each their own (the Chieftain\'s aren\'t all "The Chieftain\'s …")', () => {
@@ -749,14 +751,14 @@ describe('a run', () => {
     expect(explored).toBe(1);
   });
 
-  it('epic set pieces drop only at level 30, from kills (likelier from a rare elite, which always drops a blue) and quests, never one you hold', () => {
-    const at30 = (have = {}) => { const s = newGame(7, zoneSeed(7, 'town'), { level: 30, xp: 0, cls: 'knight', have }); there(s); s.enemies = []; return s; };
+  it('epic set pieces drop only at level 60, from kills (likelier from a rare elite, which always drops a blue) and quests, never one you hold', () => {
+    const at30 = (have = {}) => { const s = newGame(7, zoneSeed(7, 'town'), { level: 60, xp: 0, cls: 'knight', have }); there(s); s.enemies = []; return s; };
     expect(EPIC_SETS.knight.pieces.head).toBeDefined();
     // A rare elite at 1 hp: a blue always, an epic EPIC.rare of the time.
     let epics = 0, blues = 0;
     for (let seed = 1; seed <= 50; seed++) {
       const s = at30(); s.seed = seed;
-      s.enemies = [{ id: 900, type: 'goblin', camp: 5, home: { ...s.player.pos }, pos: { x: s.player.pos.x, z: s.player.pos.z - 1.2 }, knock: { x: 0, z: 0 }, facing: 0, hp: 1, maxHp: 50, state: 'chase', t: 0, cd: 99, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, level: 30, rare: 'Gorefang' }];
+      s.enemies = [{ id: 900, type: 'goblin', camp: 5, home: { ...s.player.pos }, pos: { x: s.player.pos.x, z: s.player.pos.z - 1.2 }, knock: { x: 0, z: 0 }, facing: 0, hp: 1, maxHp: 50, state: 'chase', t: 0, cd: 99, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, level: 60, rare: 'Gorefang' }];
       const r = run(s, 40, { strike: true }), drops = r.events.filter(e => e.type === 'bodyDrop').map(e => (e as { item: Item }).item);
       if (!r.events.some(e => e.type === 'kill')) continue;
       blues += drops.filter(i => i.rarity === 'blue').length; epics += drops.filter(i => i.rarity === 'epic').length;
@@ -765,14 +767,14 @@ describe('a run', () => {
     // Holding every piece: none drops.
     const all = Object.fromEntries(Object.keys(EPIC_SETS.knight.pieces).map(k => [k, EPIC.bracket]));
     expect(epicsLeft('knight', all)).toEqual([]);
-    // Below level 30: no quest offers one; at 30 some do, and never two of the same piece at once.
-    const lowQ = newGame(7, zoneSeed(7, 'town'), { level: 29, xp: 0 });
+    // Below level 60: no quest offers one; at 60 some do, and never two of the same piece at once.
+    const lowQ = newGame(7, zoneSeed(7, 'town'), { level: 59, xp: 0 });
     expect(lowQ.givers.flatMap(g => g.rewards!).some(i => i.rarity === 'epic')).toBe(false);
     let offered = 0;
-    for (let seed = 1; seed <= 30; seed++) { const g = newGame(seed, zoneSeed(seed, 'town'), { level: 30, xp: 0 }).givers.flatMap(g => g.rewards!).filter(i => i.rarity === 'epic'); offered += g.length; expect(new Set(g.map(i => i.kind)).size).toBe(g.length); }
+    for (let seed = 1; seed <= 30; seed++) { const g = newGame(seed, zoneSeed(seed, 'town'), { level: 60, xp: 0 }).givers.flatMap(g => g.rewards!).filter(i => i.rarity === 'epic'); offered += g.length; expect(new Set(g.map(i => i.kind)).size).toBe(g.length); }
     expect(offered).toBeGreaterThan(0);
     const piece = epicItem('mage', 'chest', 1);
-    expect(piece.rarity).toBe('epic'); expect(piece.level).toBe(30); expect(piece.stats.int).toBeGreaterThan(0); expect(usable('mage', piece)).toBe(true);
+    expect(piece.rarity).toBe('epic'); expect(piece.level).toBe(60); expect(piece.stats.int).toBeGreaterThan(0); expect(usable('mage', piece)).toBe(true);
   });
 
   it('a rare elite now and then among a camp waking: its own name, tougher', () => {
@@ -880,9 +882,9 @@ describe('a run', () => {
     expect(c.s.player.hearthT).toBeGreaterThan(HEARTH.cast - 3 + 0.5);
   });
 
-  it('below level 6 a quest asks half as many (rounded up)', () => {
+  it('below level 10 a quest asks half as many (rounded up)', () => {
     const s = arena();
-    expect(questDef(s, 'tails').need).toBe(5); s.level = 6; expect(questDef(s, 'tails').need).toBe(10);
+    expect(questDef(s, 'tails').need).toBe(5); s.level = lv(6); expect(questDef(s, 'tails').need).toBe(10);
   });
 
   it('a slay quest counts its kills and finishes on the last, with no boss', () => {
@@ -971,20 +973,20 @@ describe('rage', () => {
 });
 
 describe('talents', () => {
-  it('a point every level up (the first at level 10); rows of three, each opening after 3 points per row above (so a row opens all at once); some talents need every rank of one above', () => {
+  it('a point every other level (the first at level 20, 21 by 60); rows of three, each opening after 3 points per row above (so a row opens all at once); some talents need every rank of one above', () => {
     expect(TALENTS.every(x => TALENTS.filter(y => y.tier === x.tier).length === 3)).toBe(true);
     expect(TALENTS.every(x => !x.level)).toBe(true); // (nothing on a row waits for a level of its own)
-    expect(canLearn({}, 9, 'cruelty')).toBe(false); // no point before level 10
-    expect(canLearn({}, 10, 'cruelty')).toBe(true); // the first at level 10
-    expect(canLearn({ cruelty: 2 }, 14, 'flurry')).toBe(false); // row 2 needs 3 points above
-    expect(canLearn({ cruelty: 1, toughness: 2 }, 13, 'flurry')).toBe(true); // (any of the rows above count)
+    expect(canLearn({}, 18, 'cruelty')).toBe(false); // no point before level 20
+    expect(canLearn({}, 20, 'cruelty')).toBe(true); // the first at level 20
+    expect(canLearn({ cruelty: 2 }, 28, 'flurry')).toBe(false); // row 2 needs 3 points above
+    expect(canLearn({ cruelty: 1, toughness: 2 }, 26, 'flurry')).toBe(true); // (any of the rows above count)
     expect(talent('cleave')!.max).toBe(3);
     // Impale needs every rank of Cruelty.
     const base = { toughness: 5, flurry: 5, cleave: 3, bloodCraze: 2 };
-    expect(canLearn({ ...base, cruelty: 4 }, 30, 'impale')).toBe(false);
-    expect(canLearn({ ...base, cruelty: 5 }, 30, 'impale')).toBe(true);
-    expect(canLearn({ cruelty: 5 }, 20, 'cruelty')).toBe(false);
-    expect(validTalents({ cruelty: 2, whirlwind: 1 }, 12)).toEqual({ cruelty: 2 }); // (talents that went are given back)
+    expect(canLearn({ ...base, cruelty: 4 }, 60, 'impale')).toBe(false);
+    expect(canLearn({ ...base, cruelty: 5 }, 60, 'impale')).toBe(true);
+    expect(canLearn({ cruelty: 5 }, 40, 'cruelty')).toBe(false);
+    expect(validTalents({ cruelty: 2, whirlwind: 1 }, 24)).toEqual({ cruelty: 2 }); // (talents that went are given back)
   });
 
   it('there are more ranks than points, so the tree is a choice', () => {
@@ -994,8 +996,8 @@ describe('talents', () => {
   it('talents do what they say', () => {
     const fx = talentFx({ toughness: 5, cruelty: 3 });
     expect(fx.hp).toBe(40); expect(fx.crit).toBeCloseTo(0.06);
-    const s = newGame(1, 7, { level: 14, xp: 0, talents: { toughness: 5 } });
-    expect(s.player.maxHp).toBe(100 + 40 + 52);
+    const s = newGame(1, 7, { level: 28, xp: 0, talents: { toughness: 5 } });
+    expect(s.player.maxHp).toBe(100 + 40 + 53); // (level 28's Stamina)
   });
 
   it('Shockwave: Charge stuns everything near where you land', () => {
@@ -1007,7 +1009,7 @@ describe('talents', () => {
   });
 
   it('Sweeping Strikes: Overpower hits everything around you', () => {
-    const s = sure(at(14, ['minion', 0, -1.6], ['minion', 0, 1.6])); s.fx = { ...s.fx, ...talentFx({ sweep: 1 }) };
+    const s = sure(at(lv(14), ['minion', 0, -1.6], ['minion', 0, 1.6])); s.fx = { ...s.fx, ...talentFx({ sweep: 1 }) };
     s.enemies.forEach(e => { e.hp = 999; e.cd = 99; });
     s.player.overpowerT = 1; s.player.rage = 50;
     const r = run(s, secs(0.5), press('overpower'));
@@ -1058,7 +1060,7 @@ describe('fighting styles and weapon types', () => {
     s.level = STYLE_LEVEL.two;
     let r = run(s, 2, k => ({ swap: k === 0 }));
     expect(r.s.style).toBe('two'); expect(r.events.some(e => e.type === 'swapStyle')).toBe(true);
-    r = run(r.s, 2, k => ({ swap: k === 0 })); expect(r.s.style).toBe('shield'); // (dual wield waits for level 18)
+    r = run(r.s, 2, k => ({ swap: k === 0 })); expect(r.s.style, `${r.s.level} ${JSON.stringify(stylesOf(r.s.kit, r.s.level))}`).toBe('shield'); // (dual wield waits for level 30)
     r.s.level = STYLE_LEVEL.dual;
     r = run(r.s, 2, k => ({ swap: k === 0 })); r = run(r.s, 2, k => ({ swap: k === 0 })); expect(r.s.style).toBe('dual');
     expect(mods(r.s).offTime).toBeGreaterThan(0);
@@ -1078,11 +1080,11 @@ describe('fighting styles and weapon types', () => {
 });
 
 describe('gear', () => {
-  it('no two-handed weapons drop before level 10, when you can use them', () => {
+  it('no two-handed weapons drop before level 18, when you can use them', () => {
     let seed = 5, two = 0;
-    for (let k = 0; k < 400; k++) { let it; [it, seed] = rollItem(seed, 2, k, 'green', 9); if (it.kind === 'two') two++; }
+    for (let k = 0; k < 400; k++) { let it; [it, seed] = rollItem(seed, 2, k, 'green', 17); if (it.kind === 'two') two++; }
     expect(two).toBe(0);
-    for (let k = 0; k < 400; k++) { let it; [it, seed] = rollItem(seed, 2, k, 'green', 10); if (it.kind === 'two') two++; }
+    for (let k = 0; k < 400; k++) { let it; [it, seed] = rollItem(seed, 2, k, 'green', 18); if (it.kind === 'two') two++; }
     expect(two).toBeGreaterThan(0);
   });
   it('drops favour the pieces you don\'t hold yet in the class dropping', () => {
@@ -1093,12 +1095,12 @@ describe('gear', () => {
     for (let k = 0; k < 600; k++) { let it; [it, seed] = rollItem(seed, 12, k, 'green', 20, 'knight', { ...have, feet: 5 }); if (it.kind === 'feet') feet0++; }
     expect(feet).toBeGreaterThan(feet0 * 2);
   });
-  it('quests below level 6 reward Recruit\'s pieces you\'re missing', () => {
+  it('quests below level 10 reward Recruit\'s pieces you\'re missing', () => {
     const have: Partial<Record<string, number>> = {};
     let seed = 3;
     for (let k = 0; k < 6; k++) {
       let it; [it, seed] = rollItem(seed, 4, k, 'green', 4, 'knight', have, true);
-      expect(it.level).toBeLessThan(6); expect(have[it.kind]).toBeUndefined();
+      expect(bracketOf(it.level)).toBe(0); expect(have[it.kind]).toBeUndefined();
       have[it.kind] = 0;
     }
   });
@@ -1546,20 +1548,20 @@ describe('zones', () => {
 });
 
 describe('levelling pace', () => {
-  it('the first levels come quickly; then a grind: about a pair and a half of quests a level up to level 11, more after', () => {
+  it('the first levels come quickly; then a grind: most of a pair of quests a level up to level 22, more after', () => {
     expect(xpToNext(1)).toBeLessThanOrEqual(8 * 4 * XP.goblin); // (a few camps of goblins to level 2)
     // A pair of quests at the run level meant for you (one of each kind): their XP, the Chieftain and the kills they take
     // (about need / chance of each quest's mobs, plus as many others on the way), at that run level's XP.
     const collect = QUESTS[1], chief = QUESTS.find(q => q.id === 'chiefGoblins')!;
     const pairXp = (level: number) => {
-      const n = Math.min(5, Math.floor((level - 1) / 6) + 1), kills = 2 * (collect.need / collect.chance + chief.need);
+      const n = Math.min(5, Math.floor((pace(level) - 1) / 6) + 1), kills = 2 * (collect.need / collect.chance + chief.need);
       return (collect.xp + chief.xp + XP.chieftain + kills * XP.goblin) * runScale(n).xp;
     };
     const runs = (level: number) => xpToNext(level) / pairXp(level);
-    for (let l = 6; l <= 11; l++) { expect(runs(l), `level ${l}`).toBeGreaterThan(1.1); expect(runs(l), `level ${l}`).toBeLessThan(2.4); }
-    expect(runs(12)).toBeGreaterThan(runs(11) * 0.95);
-    expect(runs(20)).toBeGreaterThan(runs(11) * 1.4);
-    expect(runs(28)).toBeGreaterThan(runs(20));
+    for (let l = 11; l <= 22; l++) { expect(runs(l), `level ${l}`).toBeGreaterThan(0.5); expect(runs(l), `level ${l}`).toBeLessThan(1.2); } // (two levels for each of the old)
+    expect(runs(24)).toBeGreaterThan(runs(22) * 0.95);
+    expect(runs(40)).toBeGreaterThan(runs(22) * 1.4);
+    expect(runs(56)).toBeGreaterThan(runs(40));
   });
 
   it('kills give little XP: the quest is most of a run', () => {
@@ -1617,9 +1619,9 @@ describe('levelling pace', () => {
       const s = newGame(1, 7, { level: me, xp: 0, difficulty, kit: kitOf({ main: { id: 1, kind: 'one', name: 'x', level: me, weapon: 'sword', damage: ratingFor(me), suffixes: [], stats: {} } }) }), lv = campLevel(mobBase(me, difficulty), 0);
       return ENEMIES.goblin.hp * mobScale(lv).hp / (mods(s).out * dealtBy(lv, me) * 12);
     };
-    for (const l of [12, 18, 24, 30]) expect(hits(l)).toBeCloseTo(hits(8), 0);
-    expect(hits(2)).toBeLessThan(hits(8) * 0.9); expect(hits(6)).toBeLessThan(hits(8) * 0.8); // (mobs of levels 1–5 gentler, to learn on)
-    expect(hits(16, 0)).toBeLessThan(hits(16)); expect(hits(16, 2)).toBeGreaterThan(hits(16)); // (Easy, Hard)
+    for (const l of [24, 36, 48, 60]) expect(hits(l)).toBeCloseTo(hits(16), 0);
+    expect(hits(2)).toBeLessThan(hits(16) * 0.9); expect(hits(10)).toBeLessThan(hits(16) * 0.8); // (mobs of levels 1–9 gentler, to learn on)
+    expect(hits(32, 0)).toBeLessThan(hits(32)); expect(hits(32, 2)).toBeGreaterThan(hits(32)); // (Easy, Hard)
   });
 
 });
@@ -1636,7 +1638,7 @@ describe('difficulty', () => {
     const tier = zone(7).camps[0].tier, heavy = !!ENEMIES[camp(10, NORMAL).type].poise;
     for (const [lv, d] of [[10, 0], [10, 1], [10, 2], [20, 1], [3, 0]] as const) expect(camp(lv, d).level, `${lv} ${d}`).toBe(campLevel(mobBase(lv, d), tier, heavy));
     expect(mobBase(10, 0)).toBe(6); expect(mobBase(10, 1)).toBe(8); expect(mobBase(10, 2)).toBe(10); expect(mobBase(1, 1)).toBe(1);
-    expect(camp(20, NORMAL).maxHp).toBeGreaterThan(camp(10, NORMAL).maxHp * 1.5); // (levelling brings the world up with you)
+    expect(camp(40, NORMAL).maxHp).toBeGreaterThan(camp(20, NORMAL).maxHp * 1.5); // (levelling brings the world up with you)
   });
 });
 
@@ -1747,7 +1749,7 @@ function crosses(a: { x: number; z: number }, b: { x: number; z: number }, c: { 
 
 describe('the Archer', () => {
   /** An Archer of `level` in the arena, with a bow of her level. */
-  const archer = (level: number, ...placed: [EnemyType, number, number][]) => {
+  const archer = (old: number, ...placed: [EnemyType, number, number][]) => { const level = lv(old); // (levels as they were with the cap at 30)
     const s = at(level, ...placed); s.cls = 'archer';
     s.kit = kitOf({ ranged: { id: 9, kind: 'ranged', name: 'bow', level, weapon: 'bow', damage: ratingFor(level), suffixes: [], stats: {} } }, 'archer');
     setStyle(s, 'shield'); s.fx = { ...s.fx, expertise: 1 }; return s; // (never dodged: the tests check what lands)
@@ -1786,7 +1788,7 @@ describe('the Archer', () => {
     expect(r.s.player.chargeCd).toBeGreaterThan(0);
   });
   it('Tame Beast (from 10): her tamed pet at her side, none before or untamed', () => {
-    for (const [lv, fam, want] of [[9, 'wolf', false], [10, null, false], [10, 'wolf', true]] as const) {
+    for (const [lv, fam, want] of [[5, 'wolf', false], [6, null, false], [6, 'wolf', true]] as const) { // (levels 8 and 10)
       const s = archer(lv); s.petFamily = fam;
       expect(!!run(s, 2).s.pet, `level ${lv}, ${fam}`).toBe(want);
     }
@@ -1814,7 +1816,7 @@ describe('the Archer', () => {
   });
   it('a pet adds about a third of her Auto Shot damage', () => {
     const s = archer(10, ['brute', 0, -5]); s.petFamily = 'wolf';
-    for (const e of s.enemies) { e.hp = e.maxHp = 999999; e.state = 'stunned'; e.t = 999; e.level = 7; }
+    for (const e of s.enemies) { e.hp = e.maxHp = 999999; e.state = 'stunned'; e.t = 999; e.level = lv(7); }
     s.player.auto = true; s.player.target = 1;
     const ev = run(s, secs(60)).events.filter(e => e.type === 'hit') as Extract<GameEvent, { type: 'hit' }>[];
     const pet = ev.filter(e => e.kind === 'pet').reduce((a, e) => a + e.damage, 0), shots = ev.filter(e => e.kind !== 'pet').reduce((a, e) => a + e.damage, 0);
@@ -1834,15 +1836,15 @@ describe('the Archer', () => {
     const t = archer(18, ['brute', 0, -8]); t.player.rage = 100; t.enemies[0].hp = 100; t.enemies[0].maxHp = 1000;
     expect(run(t, 2, press('killshot')).s.player.rage).toBe(100 - ABILITIES.killshot.rage);
   });
-  it('can only wear leather and use bows and crossbows (and a quiver from 16); the Knight not those', () => {
-    const leather = { id: 1, kind: 'head', name: 'h', level: 1, material: 'leather', suffixes: [], stats: {} } as Item;
-    const plate = { id: 2, kind: 'head', name: 'h', level: 1, suffixes: [], stats: {} } as Item;
-    const xbow = { id: 3, kind: 'ranged', name: 'x', level: 1, weapon: 'crossbow', suffixes: [], stats: {} } as Item;
-    const sword = { id: 4, kind: 'one', name: 's', level: 1, weapon: 'sword', suffixes: [], stats: {} } as Item;
-    const quiver = { id: 5, kind: 'quiver', name: 'q', level: 1, suffixes: [], stats: {} } as Item;
+  it('can only wear leather and use bows and crossbows (and a quiver from 30); the Knight not those', () => {
+    const leather = { id: 1, kind: 'head', name: 'h', level: lv(1), material: 'leather', suffixes: [], stats: {} } as Item;
+    const plate = { id: 2, kind: 'head', name: 'h', level: lv(1), suffixes: [], stats: {} } as Item;
+    const xbow = { id: 3, kind: 'ranged', name: 'x', level: lv(1), weapon: 'crossbow', suffixes: [], stats: {} } as Item;
+    const sword = { id: 4, kind: 'one', name: 's', level: lv(1), weapon: 'sword', suffixes: [], stats: {} } as Item;
+    const quiver = { id: 5, kind: 'quiver', name: 'q', level: lv(1), suffixes: [], stats: {} } as Item;
     expect([leather, plate, xbow, sword].map(i => usable('archer', i))).toEqual([true, false, true, false]);
     expect([leather, plate, xbow, sword].map(i => usable('knight', i))).toEqual([false, true, false, true]);
-    expect([15, 16].map(l => usable('archer', quiver, l))).toEqual([false, true]);
+    expect([29, 30].map(l => usable('archer', quiver, l))).toEqual([false, true]);
   });
   it('Agility is her damage, Strength the Knight\'s', () => {
     expect(itemFx({ id: 1, kind: 'head', name: 'h', level: 1, suffixes: [], stats: { agi: 10 } }, 'archer').damage).toBeCloseTo(0.1);
@@ -1851,7 +1853,7 @@ describe('the Archer', () => {
   });
   it('her own talent tree, the Knight\'s slot for slot; its talents work on her moves', () => {
     expect(ARCHER_TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}`)).toEqual(TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}`));
-    expect(validTalents({ cruelty: 5, lethalShots: 3 }, 14, 'archer')).toEqual({ lethalShots: 3 }); // (the Knight's don't carry over)
+    expect(validTalents({ cruelty: 5, lethalShots: 3 }, 28, 'archer')).toEqual({ lethalShots: 3 }); // (the Knight's don't carry over)
     const s = archer(4, ['brute', 0, -8], ['goblin', 1, -9], ['goblin', -1, -9], ['goblin', 0, -10]); s.player.rage = 100;
     for (const e of s.enemies) { e.hp = 99999; e.state = 'stunned'; e.t = 99; }
     s.talents = { impMultishot: 1 }; s.fx = addFx(talentFx(s.talents, 'archer'), s.gear);
@@ -1867,7 +1869,7 @@ describe('the Archer', () => {
 
 describe('the Mage', () => {
   /** A Mage of `level` in the arena, with a wand of her level. */
-  const mage = (level: number, ...placed: [EnemyType, number, number][]) => {
+  const mage = (old: number, ...placed: [EnemyType, number, number][]) => { const level = lv(old); // (levels as they were with the cap at 30)
     const s = at(level, ...placed); s.cls = 'mage';
     s.kit = kitOf({ ranged: { id: 9, kind: 'ranged', name: 'wand', level, weapon: 'wand', damage: ratingFor(level), suffixes: [], stats: {} } }, 'mage');
     setStyle(s, 'shield'); s.fx = { ...s.fx, expertise: 1 }; return s; // (never dodged: the tests check what lands)
@@ -1907,15 +1909,15 @@ describe('the Mage', () => {
     expect(nova.s.enemies.filter(e => e.slow > 0).length).toBeGreaterThanOrEqual(4);
     expect(nova.s.enemies.find(e => e.id === 5)!.slow).toBe(0); // (too far)
   });
-  it('can only wear cloth and use staves and wands (and an orb from 16); Intellect is her damage', () => {
-    const cloth = { id: 1, kind: 'head', name: 'h', level: 1, material: 'cloth', suffixes: [], stats: {} } as Item;
-    const staff = { id: 3, kind: 'ranged', name: 'x', level: 1, weapon: 'staff', suffixes: [], stats: {} } as Item;
-    const bow = { id: 4, kind: 'ranged', name: 'b', level: 1, weapon: 'bow', suffixes: [], stats: {} } as Item;
-    const orb = { id: 5, kind: 'orb', name: 'o', level: 1, suffixes: [], stats: {} } as Item;
+  it('can only wear cloth and use staves and wands (and an orb from 30); Intellect is her damage', () => {
+    const cloth = { id: 1, kind: 'head', name: 'h', level: lv(1), material: 'cloth', suffixes: [], stats: {} } as Item;
+    const staff = { id: 3, kind: 'ranged', name: 'x', level: lv(1), weapon: 'staff', suffixes: [], stats: {} } as Item;
+    const bow = { id: 4, kind: 'ranged', name: 'b', level: lv(1), weapon: 'bow', suffixes: [], stats: {} } as Item;
+    const orb = { id: 5, kind: 'orb', name: 'o', level: lv(1), suffixes: [], stats: {} } as Item;
     expect([cloth, staff, bow].map(i => usable('mage', i))).toEqual([true, true, false]);
     expect([cloth, staff].map(i => usable('archer', i) || usable('knight', i))).toEqual([false, false]);
-    expect([15, 16].map(l => usable('mage', orb, l))).toEqual([false, true]);
-    expect(itemFx({ id: 1, kind: 'head', name: 'h', level: 1, suffixes: [], stats: { int: 10 } }, 'mage').damage).toBeCloseTo(0.1);
+    expect([29, 30].map(l => usable('mage', orb, l))).toEqual([false, true]);
+    expect(itemFx({ id: 1, kind: 'head', name: 'h', level: lv(1), suffixes: [], stats: { int: 10 } }, 'mage').damage).toBeCloseTo(0.1);
   });
   it('her own talent tree, the Archer\'s slot for slot with the same effects', () => {
     expect(MAGE_TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}${JSON.stringify(x.fx)}`)).toEqual(ARCHER_TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}${JSON.stringify(x.fx)}`));
@@ -1930,7 +1932,7 @@ describe('the Mage', () => {
 });
 
 describe('the Priest', () => {
-  const priest = (level: number, ...placed: [EnemyType, number, number][]) => {
+  const priest = (old: number, ...placed: [EnemyType, number, number][]) => { const level = lv(old); // (levels as they were with the cap at 30)
     const s = at(level, ...placed); s.cls = 'priest';
     s.kit = kitOf({ ranged: { id: 9, kind: 'ranged', name: 'wand', level, weapon: 'wand', damage: ratingFor(level), suffixes: [], stats: {} } }, 'priest');
     setStyle(s, 'shield'); s.fx = { ...s.fx, expertise: 1 }; return s;
@@ -1974,7 +1976,7 @@ describe('the Priest', () => {
 });
 
 describe('the Warlock', () => {
-  const warlock = (level: number, ...placed: [EnemyType, number, number][]) => {
+  const warlock = (old: number, ...placed: [EnemyType, number, number][]) => { const level = lv(old); // (levels as they were with the cap at 30)
     const s = at(level, ...placed); s.cls = 'warlock'; s.petFamily = null;
     s.kit = kitOf({ ranged: { id: 9, kind: 'ranged', name: 'wand', level, weapon: 'wand', damage: ratingFor(level), suffixes: [], stats: {} } }, 'warlock');
     setStyle(s, 'shield'); s.fx = { ...s.fx, expertise: 1 }; return s;
@@ -2067,13 +2069,13 @@ describe('the Druid', () => {
 });
 
 describe('the Shaman', () => {
-  const shaman = (level: number, ...placed: [EnemyType, number, number][]) => {
+  const shaman = (old: number, ...placed: [EnemyType, number, number][]) => { const level = lv(old); // (levels as they were with the cap at 30)
     const s = at(level, ...placed); s.cls = 'shaman'; s.petFamily = null;
     s.kit = kitOf({ ranged: { id: 9, kind: 'ranged', name: 'staff', level, weapon: 'staff', damage: ratingFor(level), suffixes: [], stats: {} } }, 'shaman');
     setStyle(s, 'shield'); s.fx = { ...s.fx, expertise: 1 }; return s;
   };
   it('his Searing Totem from 10: planted, it throws fire at his target, and nothing fights it', () => {
-    expect(run(shaman(9), 2).s.pet).toBeNull();
+    expect(run(shaman(5), 2).s.pet).toBeNull(); // (level 8)
     const s = shaman(10, ['brute', 0, -8]); s.enemies[0].hp = s.enemies[0].maxHp = 99999; s.enemies[0].cd = 0;
     s.player.auto = true; s.player.target = 1;
     const a = run(s, 2), at0 = { ...a.s.pet!.pos };
@@ -2126,7 +2128,7 @@ describe('the Paladin', () => {
 describe('the Rogue', () => {
   const blade = (id: number, level: number, weapon: 'sword' | 'mace' | 'dagger' = 'sword'): Item => ({ id, kind: 'one', name: 'b', level, weapon, damage: ratingFor(level), suffixes: [], stats: {} });
   /** A Rogue (or, for comparing, a Warrior) of `level` in the arena, a sword of her level in hand. */
-  const rogue = (level: number, ...placed: [EnemyType, number, number][]) => {
+  const rogue = (old: number, ...placed: [EnemyType, number, number][]) => { const level = lv(old); // (levels as they were with the cap at 30)
     const s = at(level, ...placed); s.cls = 'rogue';
     s.kit = kitOf({ main: blade(9, level) }, 'rogue'); setStyle(s, 'shield'); return s;
   };
@@ -2153,19 +2155,19 @@ describe('the Rogue', () => {
     s.enemies[0].hp = 15000;
     expect(run(s, secs(0.6), press('eviscerate')).events.some(x => x.type === 'hit' && x.kind === 'execute')).toBe(true);
   });
-  it('wears leather and fights with one-handed swords and maces only: one blade, or two from level 10', () => {
-    const leather = { id: 1, kind: 'head', name: 'h', level: 1, material: 'leather', suffixes: [], stats: {} } as Item;
-    const plate = { id: 2, kind: 'head', name: 'h', level: 1, suffixes: [], stats: {} } as Item;
-    const axe = { ...blade(3, 1), weapon: 'axe' } as Item, two = { ...blade(4, 1), kind: 'two' } as Item, shield = { id: 5, kind: 'shield', name: 's', level: 1, suffixes: [], stats: {} } as Item;
+  it('wears leather and fights with one-handed swords and maces only: one blade, or two from level 18', () => {
+    const leather = { id: 1, kind: 'head', name: 'h', level: lv(1), material: 'leather', suffixes: [], stats: {} } as Item;
+    const plate = { id: 2, kind: 'head', name: 'h', level: lv(1), suffixes: [], stats: {} } as Item;
+    const axe = { ...blade(3, 1), weapon: 'axe' } as Item, two = { ...blade(4, 1), kind: 'two' } as Item, shield = { id: 5, kind: 'shield', name: 's', level: lv(1), suffixes: [], stats: {} } as Item;
     expect([leather, blade(6, 1), blade(7, 1, 'mace')].map(i => usable('rogue', i))).toEqual([true, true, true]);
     expect([plate, axe, two, shield].map(i => usable('rogue', i))).toEqual([false, false, false, false]);
     const dagger = { ...blade(8, 1), weapon: 'dagger' } as Item;
     expect([usable('rogue', dagger), usable('knight', dagger)]).toEqual([true, false]); // (daggers: hers alone)
     const kit = kitOf({ main: blade(1, 10), off: blade(2, 10) }, 'rogue');
-    expect(stylesOf(kit, 9)).toEqual(['shield']); expect(stylesOf(kit, 10)).toEqual(['shield', 'dual']);
-    expect(stylesOf(kitOf({ main: blade(1, 10), off: blade(2, 10) }, 'knight'), 10)).toEqual(['shield']); // (the Warrior's at 16)
+    expect(stylesOf(kit, 17)).toEqual(['shield']); expect(stylesOf(kit, 18)).toEqual(['shield', 'dual']);
+    expect(stylesOf(kitOf({ main: blade(1, 10), off: blade(2, 10) }, 'knight'), 18)).toEqual(['shield']); // (the Warrior's at 30)
     expect(kit.styles.shield!.block).toBe(0); // (no shield, no block)
-    expect(itemFx({ id: 1, kind: 'head', name: 'h', level: 1, suffixes: [], stats: { agi: 10 } }, 'rogue').damage).toBeCloseTo(0.1);
+    expect(itemFx({ id: 1, kind: 'head', name: 'h', level: lv(1), suffixes: [], stats: { agi: 10 } }, 'rogue').damage).toBeCloseTo(0.1);
   });
   it('stealth: a camp notices her only at half the distance', () => {
     const wakes = (cls: 'knight' | 'rogue', d: number) => {
@@ -2219,24 +2221,24 @@ describe('fresh quests', () => {
 
   it('offers quests in a zone from its level, in WoW\'s order (ZONE_LEVEL), but flies to every zone at any level (Steve 2026-12-17)', () => {
     expect(Object.keys(ZONE_LEVEL).sort()).toEqual([...ZONES].sort()); // (every wild zone has its level)
-    expect(ZONE_LEVEL.plains).toBe(1); expect(ZONE_LEVEL.plague).toBeGreaterThanOrEqual(25); expect(ZONE_LEVEL.snow).toBeGreaterThanOrEqual(ZONE_LEVEL.plague);
+    expect(ZONE_LEVEL.plains).toBe(1); expect(ZONE_LEVEL.plague).toBeGreaterThanOrEqual(50); expect(ZONE_LEVEL.snow).toBeGreaterThanOrEqual(ZONE_LEVEL.plague);
     const town = zoneSeed(5, 'town'), s = newGame(5, town, { level: 1, xp: 0, recent: { zones: [], quests: [], paths: [...ZONES] } });
     expect(flights(s)).toHaveLength(ZONES.length); // (the city's flight master: every wild zone found, at level 1)
     s.player.pos = { ...zone(s.worldSeed).flight.at }; expect(zoneKind(run(s, 1, { fly: 'jungle' }).s.worldSeed)).toBe('jungle'); // (no quests there yet, but he flies)
-    expect(zoneLock(s, 'jungle')).toEqual({ level: 15 }); expect(zoneOpen(s, 'plains')).toBe(true);
+    expect(zoneLock(s, 'jungle')).toEqual({ level: 30 }); expect(zoneOpen(s, 'plains')).toBe(true);
     // No chain of quests in the zone before: only the level counts.
-    const six = newGame(5, town, { level: 6, xp: 0, recent: { zones: ['plains'], quests: [], been: ['plains'] } });
+    const six = newGame(5, town, { level: 14, xp: 0, recent: { zones: ['plains'], quests: [], been: ['plains'] } });
     expect(zoneOpen(six, 'barrens')).toBe(true); expect(zoneOpen(six, 'haunted')).toBe(true); expect(zoneOpen(six, 'canyons')).toBe(false);
-    // Level 1–4: only the starting zone has quests, so they stay there.
-    for (let seed = 1; seed <= 20; seed++) expect(newGame(seed, 7, { level: 3, xp: 0, recent: { zones: ['plains'], quests: [], been: ['plains'] } }).questZone).toBe('plains');
+    // Level 1–9: only the starting zone has quests, so they stay there.
+    for (let seed = 1; seed <= 20; seed++) expect(newGame(seed, 7, { level: 9, xp: 0, recent: { zones: ['plains'], quests: [], been: ['plains'] } }).questZone).toBe('plains');
     // Just reached, never quested in: the quests go there, every time.
     for (let seed = 1; seed <= 20; seed++) {
-      const g = newGame(seed, 7, { level: 5, xp: 0, recent: { zones: ['plains'], quests: [], been: ['plains'] } });
+      const g = newGame(seed, 7, { level: 10, xp: 0, recent: { zones: ['plains'], quests: [], been: ['plains'] } });
       expect(g.questZone).toBe('haunted'); expect(g.recent.been).toEqual(['plains', 'haunted']); // (Duskpine next door first, Steve 2026-12-17)
     }
-    for (let seed = 1; seed <= 20; seed++) expect(newGame(seed, 7, { level: 6, xp: 0, recent: { zones: ['haunted', 'plains'], quests: [], been: ['plains', 'haunted'] } }).questZone).toBe('barrens');
+    for (let seed = 1; seed <= 20; seed++) expect(newGame(seed, 7, { level: 14, xp: 0, recent: { zones: ['haunted', 'plains'], quests: [], been: ['plains', 'haunted'] } }).questZone).toBe('barrens');
     // Never offered quests in a zone above your level.
-    for (let seed = 1; seed <= 40; seed++) { const g = newGame(seed, 7, { level: 10, xp: 0, recent: { zones: ['moonwood'], quests: [], been: ['plains', 'barrens', 'haunted', 'canyons', 'moonwood'] } }); expect(ZONE_LEVEL[g.questZone as keyof typeof ZONE_LEVEL]).toBeLessThanOrEqual(10); }
+    for (let seed = 1; seed <= 40; seed++) { const g = newGame(seed, 7, { level: 22, xp: 0, recent: { zones: ['moonwood'], quests: [], been: ['plains', 'barrens', 'haunted', 'canyons', 'moonwood'] } }); expect(ZONE_LEVEL[g.questZone as keyof typeof ZONE_LEVEL]).toBeLessThanOrEqual(22); }
     // Hand-ins are still counted per zone (questsIn).
     const p = flyTo(six, 'plains').s, k = p.givers.findIndex(g => g.where === 'plains');
     Object.assign(p.givers[k], { status: 'done', have: 99, step: CHAIN.steps });
@@ -2246,7 +2248,7 @@ describe('fresh quests', () => {
   it('leans offers towards zones not flown to lately and quests not taken lately, at random rather than in a round', () => {
     const offers = (recent?: { zones: ZoneKind[]; quests: QuestId[] }) => {
       const where: Record<string, number> = {}, quests: Record<string, number> = {};
-      for (let seed = 1; seed <= 1200; seed++) { const s = newGame(seed, 7, { level: 30, xp: 0, recent: { ...recent, been: [...ZONES] } as never }); /* (level 30, been everywhere: no zone newly open) */ where[s.questZone] = (where[s.questZone] ?? 0) + 1; for (const g of s.givers) quests[g.quest] = (quests[g.quest] ?? 0) + 1; }
+      for (let seed = 1; seed <= 1200; seed++) { const s = newGame(seed, 7, { level: 60, xp: 0, recent: { ...recent, been: [...ZONES] } as never }); /* (level 60, been everywhere: no zone newly open) */ where[s.questZone] = (where[s.questZone] ?? 0) + 1; for (const g of s.givers) quests[g.quest] = (quests[g.quest] ?? 0) + 1; }
       return { where, quests };
     };
     // (Each set of quests is in one zone; a character never flown anywhere starts in the Highbough Wilds, so both have flown once.)

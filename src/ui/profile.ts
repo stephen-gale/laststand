@@ -25,7 +25,7 @@ export interface Profile {
   runLevel?: number; bestRun?: number; // (no longer used: run levels gave way to the difficulty)
   difficulty?: number; // Easy, Normal or Hard (DIFFICULTY's index; Settings): how far the mobs' levels sit from yours
   rageAbility?: RageAbility; // which rage ability sits in the fourth slot (Whirlwind, the only one for now)
-  talentCard?: boolean; // the card explaining talents has been shown (with the first talent point, at level 10)
+  talentCard?: boolean; // the card explaining talents has been shown (with the first talent point, at level 20)
   mogCard?: boolean; // the card explaining transmog has been shown (coming into the city after a talent point's been spent)
   upgrade?: boolean; // an item better than what's worn has gone in the bag since the Character screen was last open (the dot)
   fresh?: number[]; // items put on by themselves (into an empty slot) since the Character screen was last open: a dot on each, and on the portrait
@@ -40,6 +40,7 @@ export interface Profile {
   city?: string; // their city's name (learnt on setting out from it): where the character select says they are with no run to go back to
   gold?: number; // money, in copper (MONEY): from selling at merchants and from quests
   bags?: number; // how many of BAG.bags have been bought (each adds its slots)
+  cap60?: boolean; // levels on the 60 scale (2026-12-17: a character from before had its level and its gear's moved, `to60`)
   trained?: AbilityId[]; // abilities trained at the class's trainer (characters from before: every one their level allowed)
   rides?: boolean; // riding bought from the trainer (characters already at MOUNT_LEVEL before: theirs already)
 }
@@ -96,7 +97,9 @@ export const cleanName = (s: string) => s.replace(/\s+/g, ' ').trim().slice(0, N
 /** What a character's called (one from before names: their class). */
 export const nameOf = (p: { name?: string | null; cls: ClassId }) => p.name?.trim() || CLASS_NAMES[p.cls] || 'Warrior';
 
-const fresh = (cls: ClassId = 'knight'): Profile => ({ cls, level: 1, xp: 0, talents: {}, worn: starterGear(cls), bag: [], nextItem: 3, difficulty: NORMAL }); // (a poor sword and shield, or dagger and bow)
+/** A level on the old 30 scale on the new 60 one (as strong: `pace` in tuning.ts). */
+export const to60 = (level: number) => Math.min(60, Math.ceil(1 + (level - 1) * 59 / 29));
+const fresh = (cls: ClassId = 'knight'): Profile => ({ cls, cap60: true, level: 1, xp: 0, talents: {}, worn: starterGear(cls), bag: [], nextItem: 3, difficulty: NORMAL }); // (a poor sword and shield, or dagger and bow)
 
 export function loadProfile(): Profile {
   let json: string | null = null;
@@ -108,6 +111,13 @@ export function parseProfile(json: string | null): Profile {
   try {
     const stored = JSON.parse(json ?? '{}') as Partial<Profile>, cls: ClassId = CLASSES.includes(stored.cls as ClassId) ? stored.cls as ClassId : 'knight';
     const p = { ...fresh(cls), ...stored, cls } as Profile; // (a new character is stored as just its class: roster.ts)
+    // The level cap went from 30 to 60 (Steve 2026-12-17, WoW's zone levels): a character from before keeps its strength,
+    // its level and its gear's moved onto the new scale (30 is 60), its XP into the new level from nothing.
+    if (!stored.cap60) {
+      if (stored.level && stored.level > 1) { p.level = to60(stored.level); p.xp = 0; }
+      for (const it of [...Object.values((p.worn ?? {}) as Record<string, { level?: number }>), ...((p.bag ?? []) as { level?: number }[])]) if (it && typeof it.level === 'number') it.level = to60(it.level);
+      p.cap60 = true;
+    }
     p.level = Math.max(1, Math.min(MAX_LEVEL, p.level));
     p.talents = validTalents(p.talents, p.level, p.cls);
     if (!DIFFICULTY[p.difficulty ?? -1]) p.difficulty = NORMAL;
@@ -167,7 +177,7 @@ export function equip(p: Profile, id: number, slot?: GearSlot) {
   const k = p.bag.findIndex(i => i.id === id);
   if (k < 0) return;
   const item = p.bag[k];
-  if (!usable(p.cls, item, p.level)) return; // (the other class's, or a crossbow before level 10: it can't go on)
+  if (!usable(p.cls, item, p.level)) return; // (the other class's, or one not yet for its level: it can't go on)
   const hands = handsOf(p.cls, item.kind), sl = slot && hands.includes(slot) ? slot : hands[0], old = p.worn[sl];
   p.worn[sl] = item;
   if (old) p.bag[k] = old; else p.bag.splice(k, 1);

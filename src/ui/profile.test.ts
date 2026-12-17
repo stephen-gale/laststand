@@ -21,14 +21,14 @@ describe('gear comparison', () => {
 
 describe('transmog', () => {
   it('collects your own armour looks for good, and shows a picked one over what is worn (only one collected)', () => {
-    const p = { cls: 'knight', level: 20, worn: { chest: ring(18, {}) }, bag: [] } as unknown as Profile;
-    expect(learnLook(p, ring(18, {}))).toBe(true); expect(learnLook(p, ring(17, {}))).toBe(false); // (the same class's look)
+    const p = { cls: 'knight', level: 40, worn: { chest: ring(36, {}) }, bag: [] } as unknown as Profile;
+    expect(learnLook(p, ring(36, {}))).toBe(true); expect(learnLook(p, ring(33, {}))).toBe(false); // (the same class's look)
     expect(learnLook(p, { ...ring(3, {}), material: 'cloth' } as Item)).toBe(false); // (not his kind of armour)
     learnLook(p, ring(2, {}));
     expect(looksFor(p, 'chest')).toEqual([0, 3]);
     p.mog = { chest: 0 };
-    expect(shownWorn(p).chest!.level).toBe(1); expect(p.worn.chest!.level).toBe(18); // (only how it's shown)
-    p.mog = { chest: 5 }; expect(shownWorn(p).chest!.level).toBe(18); // (a look not collected: its own)
+    expect(shownWorn(p).chest!.level).toBe(1); expect(p.worn.chest!.level).toBe(36); // (only how it's shown)
+    p.mog = { chest: 5 }; expect(shownWorn(p).chest!.level).toBe(36); // (a look not collected: its own)
   });
   it('every city has a blacksmith (the wardrobe)', () => {
     for (let s = 1; s <= 40; s++) expect(zone(zoneSeed(s * 7919, 'town')).town!.pieces.some(q => q.kind.startsWith('t_blacksmith_'))).toBe(true);
@@ -69,5 +69,11 @@ describe('off hand', () => {
     equip(p, 8, 'off');
     expect(p.worn.off).toBeUndefined();
     expect(p.worn.main?.id).toBe(8);
+  });
+  it('a character from when the cap was 30 is moved onto the 60 scale once, its gear too (30 is 60)', () => {
+    const p = parseProfile(JSON.stringify({ cls: 'knight', level: 10, xp: 500, worn: { main: { ...sword, id: 7, level: 10 } }, bag: [{ ...sword, id: 8, level: 30 }], nextItem: 9 }));
+    expect(p.level).toBe(20); expect(p.xp).toBe(0); expect(p.worn.main?.level).toBe(20); expect(p.bag[0].level).toBe(60); expect(p.cap60).toBe(true);
+    expect(parseProfile(JSON.stringify(p)).level).toBe(20); // (only once)
+    expect(parseProfile(JSON.stringify({ cls: 'mage' })).level).toBe(1); // (a new one)
   });
 });

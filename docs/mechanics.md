@@ -7,27 +7,32 @@ the talent, shrine, suffix and enemy tables against the code. Four classes: the 
 ## The character (kept)
 Early-WoW style: the character levels up for good, talents change the abilities, and gear (greens only, for now) adds
 stats. Everything is saved in the browser (`warrior-character`).
-- **Levels 1–30.** **Quests** give most of the XP, kills a little; it's kept whatever happens to the run (died or
-  quit). The first levels come quickly: **12, 24, 36, 50 and 650 XP** to reach levels 2 to 6 (about 5 kills to level 2,
-  10 more to 3, 15 to 4, 20 to 5; Steve, 2026-12-17). From level 6 a level takes `860 × 1.6^((level − 1) / 6)` XP, × (1 + 0.12 per level past
-  11), rounded to 10 (1,380 at level 7, 1,640 at 11, 2,740 at 15, 4,610 at 20). A pair of quests (one of each
-  kind) at your level gives about 580 × the XP for mobs of that level (×1.6 every six levels) (260 + 200, the Chieftain 60, kills the
-  rest; a boss quest gives 320), so a level is a grind of about **a pair and a half of quests up to level 11** in the bonus zone (about two and a quarter elsewhere, where quests pay two thirds: `QUEST.bonus`),
-  and more and more after.
+- **Levels 1–60** (Steve 2026-12-17: the cap was 30; now WoW's, with the zones at WoW's own levels, `ZONE_LEVEL`).
+  Everything that grows with level grows at **`pace`** (tuning.ts: 1 at level 1, 30 at level 60), the pace it grew at when
+  the cap was 30: every two levels now are one of then, and level 60 is as strong as 30 was. Unlock levels moved to
+  2L − 2 (Rend 6 → 10, Execute 18 → 34), but WoW's own where it has one (Tame Beast, the Searing Totem and the
+  Voidwalker 10, the Succubus 20, the Felhunter 30, riding 40). A character from before has its level and its gear's
+  item levels moved onto the new scale (`to60` in profile.ts: 30 is 60) and starts its new level from 0 XP.
+  **Quests** give most of the XP, kills a little; it's kept whatever happens. The first levels come quickly: **12, 24,
+  36, 50, 160, 250, 350 and 450 XP** to reach levels 2 to 9 (about 5 kills to level 2, 10 more to 3, 15 to 4, 20 to 5).
+  From level 9 a level takes `430 × 1.6^((pace − 1) / 6)` XP, × (1 + 0.12 per pace past 11), rounded to 10: half what a
+  level took at the same pace before. A pair of quests (one of each kind) at your level gives about 580 × the XP for mobs
+  of that level (×1.6 every six paces), so a level is about **most of a pair of quests up to level 22** in the quest zone,
+  and more and more after; a zone's quests last about 3 to 5 levels.
 - **The ding:** each level heals you fully and raises your attributes: **+3 Strength, +2 Stamina, +1 Agility, +1
   Spirit** (from 20 / 20 / 15 / 15 at level 1; only what's above the level-1 values counts, the same as gear's
-  points). That's +3% damage, +4 max health, +0.4% crit and 3% faster health back per level, plus a **talent point** from level 10. No menu: the fight carries on.
+  points). That's +3% damage, +4 max health, +0.4% crit and 3% faster health back per level, plus a **talent point** every other level from level 20. No menu: the fight carries on.
 - **Level power:** with that Strength, your damage grows **×1.5 every six levels** (the same as enemies' health over six levels), and the mobs' levels follow yours (the difficulty, below), so a fight
   takes about the same number of hits at every level. A camp mob takes about **sixteen swings' worth** there (enemy health is doubled for the WoW-style fight:
   fewer with abilities).
-- **Talents**: **one point per level up from level 10**, the first at level 10 (21 at level 30), spent in a tree of six rows of
+- **Talents**: **one point every other level from level 20**, the first at level 20 (21 at level 60), spent in a tree of six rows of
   three (below); Reset is free. **They're learnt in your city**: tap the **barracks** (the Warrior), the **archery
   range** (the Hunter) or the **Wizard's Sanctum** (the Mage: a pale mage tower with a spire in the city's roof colour and a glowing crystal, near the garrison (in place of a home, mill or smithy if no open ground is within 18 m of it), 19 m tall), from anywhere in the city, for the tree with Learn and Reset; they work straight away. With a point to spend
   an orange **+** marks it on the maps, and the flight master's list marks the city
   "Talents" (the building no longer glows: Steve found it looked on fire). Talents aren't on the Character screen at all, and no red dot shows for a point to spend.
   With the first point a card explains talents (once per character, after the ding's new-ability cards): what they do, and that
   they're spent at the class's trainer (named) back in the city, shown as that building from your own city, turning slowly.
-- **The horse** (from **level 20**, once **Riding** is bought from the class's trainer for **2 gold**, MONEY.riding; characters already 20 before money came in have it): run for **3 s** (moving, not fighting, not hurt) and
+- **The horse** (from **level 40**, once **Riding** is bought from the class's trainer for **2 gold**, MONEY.riding; characters already 20 before money came in have it): run for **3 s** (moving, not fighting, not hurt) and
   you're instantly mounted: a horse under you, **60% faster**. You stay up standing still; fighting, any ability, or
   being hurt, puts you straight back on foot (and stopping before you're up starts
   the count again). Nothing changes its speed (MOUNT in tuning.ts). No timer takes it away.
@@ -128,13 +133,13 @@ the band's bottom up to five above it.
   enough of the right mobs for (at least 0.9 × need ÷ chance across its camps, judged from a layout of it from the town's
   seed; cleared camps come back) or whose boss it is (bosses set aside, `off`, aren't offered); then its three quests, all
   different, at most one boss, and none in a run's first three. **Zones open by level** (`ZONE_LEVEL` in `tuning.ts`,
-  Steve 2026-12-16), in the order of the WoW zones they stand for, WoW's levels roughly halved: the Goldmeadows (Elwynn) 1,
-  Duskpine Forest (Silverpine, Duskwood) 5 (next door to the Goldmeadows, so first: Steve 2026-12-17), the Sunparched Reach (Barrens) 6, Mistvale (Ashenvale) 8, the
-  Skyspire Canyons (Stonetalon, Thousand Needles) 9 (Mistvale first, as in WoW, breaking up the rocky zones), the Weeping Fen
-  (Wetlands, Dustwallow, Swamp of Sorrows) 12 (before Stranglethorn, as the Wetlands), Thornmaw Jungle (Stranglethorn) 15,
-  the Verdant Fells (Hinterlands) 20, the Highbough Wilds (Feralas) 21, the Sunscorch Expanse (Tanaris) 22, Emberfern
-  Crater (Un'Goro) 23 (straight on from Tanaris, as in WoW), the Sorrowtide Coast (Azshara) 24 (Steve 2026-12-17, all three), the Jadeblight Weald (Felwood) 25, the Ashen Steppes (Burning
-  Steppes) 26, the Blighted Marches (Plaguelands) 27, Dun Khaldar (Winterspring) 28. **Every zone can be flown to at
+  Steve 2026-12-16), in the order of the WoW zones they stand for, at WoW's own levels (Steve 2026-12-17, the cap 60): the Goldmeadows (Elwynn) 1,
+  Duskpine Forest (Silverpine, Duskwood) 10, the Sunparched Reach (Barrens) 14, Mistvale (Ashenvale) 18, the Skyspire
+  Canyons (Stonetalon, Thousand Needles) 22 (Mistvale first, as in WoW, breaking up the rocky zones), the Weeping Fen
+  (Wetlands, Dustwallow, Swamp of Sorrows) 26 (before Stranglethorn, as the Wetlands), Thornmaw Jungle (Stranglethorn) 30,
+  the Verdant Fells (Hinterlands) 40, the Highbough Wilds (Feralas) 42, the Sunscorch Expanse (Tanaris) 44, Emberfern
+  Crater (Un'Goro) 47 (straight on from Tanaris), the Sorrowtide Coast (Azshara) 49, the Jadeblight Weald (Felwood) 50,
+  the Ashen Steppes (Burning Steppes) 52, the Blighted Marches (Plaguelands) 54, Dun Khaldar (Winterspring) 56. **Every zone can be flown to at
   any level once you've found its flight master** (Steve 2026-12-17: the flight master lists them all; a zone below your
   level is greyed with "Quests from level N" but still flown to; then "players need to talk to flight masters first to
   unlock them": see Flight paths): only its **quests wait on the level**, as WoW's do (`zoneLock`: your level against
@@ -1191,12 +1196,12 @@ in units of a normal swing (43 at level 1): ×1 with a shield, ×1.3 two-handed,
 |---|---|---|---|
 | Heroic Strike | 2 | 15 | A blow of its own at once (the trail burns red, with red slashes down): a main-hand swing for +0.9 units more, at a target in reach; it gives no rage. On the GCD; the swing timer carries on |
 | Charge | 1 | +15 | His first move, the rage builder: costs none, gives 15 (from level 2, when there's Heroic Strike to spend it on). Rushes an enemy up to 14 m away (however close) at 24 m/s (invulnerable), 30 damage and a 1.1 s stun to everything within 1.6 m of the impact; starts auto attack. 5 s cooldown |
-| Cleave | 4 | 20 | A blow of its own at once (a green trail and a wide green sweep): a main-hand swing at two enemies within 2.6 m for +0.4 units more; it gives no rage. On the GCD |
-| Rend | 6 | 10 | A bleed on your target (Rend's icon as a debuff over its health bar while it lasts): 3 ticks of 0.4 units, the first at once, then every 3 s |
-| Sunder Armour | 8 | 0 | A passive (no button): every Heroic Strike cracks its target's armour: it takes 15% more from everything for 20 s (its icon a debuff over its health bar; a fresh one starts it again) |
-| Overpower | 12 | 5 | Ready once your target dodges or parries (it keeps till used, or till nothing is fighting you): 1.6 units, +25% chance to crit |
-| Thunder Clap | 14 | 20 | 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
-| Execute | 18 | 15 | Only on a target under 20% health: 3 units |
+| Cleave | 6 | 20 | A blow of its own at once (a green trail and a wide green sweep): a main-hand swing at two enemies within 2.6 m for +0.4 units more; it gives no rage. On the GCD |
+| Rend | 10 | 10 | A bleed on your target (Rend's icon as a debuff over its health bar while it lasts): 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Sunder Armour | 14 | 0 | A passive (no button): every Heroic Strike cracks its target's armour: it takes 15% more from everything for 20 s (its icon a debuff over its health bar; a fresh one starts it again) |
+| Overpower | 22 | 5 | Ready once your target dodges or parries (it keeps till used, or till nothing is fighting you): 1.6 units, +25% chance to crit |
+| Thunder Clap | 26 | 20 | 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
+| Execute | 34 | 15 | Only on a target under 20% health: 3 units |
 
 - **Learning something** at a level up (an ability, a fighting style, the horse) pauses the game on a card: its
   icon, name, one line, and the next thing to come ("Next move learned at level 12: Overpower"); × or OK carries on.
@@ -1230,14 +1235,14 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
 |---|---|---|---|
 | Arcane Shot | 2 | 15 | As Heroic Strike: an arrow of its own at once, the shot +0.9 units more; it gives no Focus. On the GCD |
 | Concussive Shot | 1 | +15 | As Charge: costs none, gives 15 Focus (from level 2). 0.3 units, and the target does everything at 55% speed for 4 s ("Dazed"). 5 s cooldown |
-| Multi-Shot | 4 | 20 | As Cleave: at once, an arrow each at her target and the 2 nearest others within 7 m of it, each 80% of the shot (about what Cleave gives); no Focus. On the GCD |
-| Poison Sting | 6 | 10 | Poison on her target (its icon as a debuff): 3 ticks of 0.4 units, the first at once, then every 3 s |
-| Hunter's Mark | 8 | 0 | A passive (no button), as Sunder Armour: every Arcane Shot marks its target: it takes 15% more from everything for 20 s (its icon a debuff) |
+| Multi-Shot | 6 | 20 | As Cleave: at once, an arrow each at her target and the 2 nearest others within 7 m of it, each 80% of the shot (about what Cleave gives); no Focus. On the GCD |
+| Poison Sting | 10 | 10 | Poison on her target (its icon as a debuff): 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Hunter's Mark | 14 | 0 | A passive (no button), as Sunder Armour: every Arcane Shot marks its target: it takes 15% more from everything for 20 s (its icon a debuff) |
 | Tame Beast | 10 | 0 | A passive (no button; in Piercing Shots' old place): her pet, tamed at the stable master in the city (below, The Hunter's pet) |
-| Piercing Shots | 10 | 0 | No longer hers (the pet took its place); kept as what the Mage's Wand Specialization does: each shot carries on through its target into the next enemy it meets, for half |
-| Frost Trap | 14 | 15 | Set at her feet (one at a time); the first enemy within 2.2 m springs it: everything within 5 m attacks (and does everything) at 55% speed for 10 s. 4 s cooldown |
-| Rapid Fire | 12 | 5 | Ready once she crits (it keeps till used, or till nothing is fighting her): another instant shot, 1.6 units |
-| Kill Shot | 18 | 15 | Only on a target under 20% health: 3 units |
+| Piercing Shots | 18 | 0 | No longer hers (the pet took its place); kept as what the Mage's Wand Specialization does: each shot carries on through its target into the next enemy it meets, for half |
+| Frost Trap | 26 | 15 | Set at her feet (one at a time); the first enemy within 2.2 m springs it: everything within 5 m attacks (and does everything) at 55% speed for 10 s. 4 s cooldown |
+| Rapid Fire | 22 | 5 | Ready once she crits (it keeps till used, or till nothing is fighting her): another instant shot, 1.6 units |
+| Kill Shot | 34 | 15 | Only on a target under 20% health: 3 units |
 
 - **The quiver** slot opens at level **16** (no quivers drop before); a quiver carries attributes only, half an item's
   worth (her twin of the Warrior's dual wield, which adds a choice rather than power). **The horse**
@@ -1263,13 +1268,13 @@ time). Drawn as KayKit's Mage: her hat is her helm, her robe her chest piece.
 |---|---|---|---|
 | Fire Blast | 2 | 15 | As Arcane Shot: an instant blast of fire, the shot +0.9 units; it gives no Mana. On the GCD |
 | Frostbolt | 1 | +15 | As Concussive Shot: costs none, gives 15 Mana (from level 2). 0.3 units, and the target is **chilled**: everything it does at 55% speed for 4 s. 5 s cooldown |
-| Arcane Missiles | 10 | 20 | As Multi-Shot: violet missiles at her target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
-| Ignite | 6 | 10 | As Poison Sting: her target burns (its icon as a debuff), 3 ticks of 0.4 units, the first at once, then every 3 s |
-| Magic Weakness | 8 | 0 | A passive, as Hunter's Mark: every Fire Blast leaves its target taking 15% more from everything (her spells and bolts alike) for 20 s |
-| Wand Specialization | 14 | 0 | A passive, as Piercing Shots was: each Shoot bolt carries on through its target into the next enemy it meets, for half |
-| Frost Nova | 4 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
-| Ice Lance | 12 | 5 | As Rapid Fire (WoW's Fingers of Frost): ready once she crits (it keeps till used, or till nothing is fighting her), a lance of ice, 1.6 units |
-| Pyroblast | 18 | 15 | As Kill Shot: a great ball of fire, only on a target under 20% health, 3 units |
+| Arcane Missiles | 18 | 20 | As Multi-Shot: violet missiles at her target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
+| Ignite | 10 | 10 | As Poison Sting: her target burns (its icon as a debuff), 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Magic Weakness | 14 | 0 | A passive, as Hunter's Mark: every Fire Blast leaves its target taking 15% more from everything (her spells and bolts alike) for 20 s |
+| Wand Specialization | 26 | 0 | A passive, as Piercing Shots was: each Shoot bolt carries on through its target into the next enemy it meets, for half |
+| Frost Nova | 6 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
+| Ice Lance | 22 | 5 | As Rapid Fire (WoW's Fingers of Frost): ready once she crits (it keeps till used, or till nothing is fighting her), a lance of ice, 1.6 units |
+| Pyroblast | 34 | 15 | As Kill Shot: a great ball of fire, only on a target under 20% health, 3 units |
 
 - **The off-hand orb** slot (her twin of the quiver) opens at level **16**: an orb carries attributes only, half an
   item's worth. **The horse** at level 20, as everyone's.
@@ -1318,12 +1323,12 @@ bow); her hood is her helm. She learns her talents at the **tavern** in the city
 |---|---|---|---|
 | Cheap Shot | 1 | +15 | As Charge: her big button, the Energy builder. Rushes an enemy up to 14 m away and stuns it 1.1 s. 5 s cooldown |
 | Sinister Strike | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. On the GCD |
-| Blade Flurry | 4 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
-| Garrote | 6 | 10 | As Rend: her target bleeds, 3 ticks of 0.4 units, the first at once, then every 3 s |
-| Expose Armour | 8 | 0 | A passive, as Sunder Armour: every Sinister Strike leaves its target taking 15% more from everything for 20 s |
-| Riposte | 12 | 5 | As Overpower: ready once her target dodges or parries (it goes when nothing is fighting her), 1.6 units, +25% chance to crit |
-| Fan of Knives | 14 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
-| Eviscerate | 18 | 15 | As Execute: only on a target under 20% health, 3 units |
+| Blade Flurry | 6 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
+| Garrote | 10 | 10 | As Rend: her target bleeds, 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Expose Armour | 14 | 0 | A passive, as Sunder Armour: every Sinister Strike leaves its target taking 15% more from everything for 20 s |
+| Riposte | 22 | 5 | As Overpower: ready once her target dodges or parries (it goes when nothing is fighting her), 1.6 units, +25% chance to crit |
+| Fan of Knives | 26 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
+| Eviscerate | 34 | 15 | As Execute: only on a target under 20% health, 3 units |
 
 ## Priest
 The fifth class (Change character → New character → Priest), the **Mage's sister in kind: the Hunter's twin move for
@@ -1336,13 +1341,13 @@ Troll once there is one). She learns her talents at the **church** in the city (
 |---|---|---|---|
 | Mind Flay | 1 | +15 | Her big button, as Concussive Shot: gives Mana, 0.3 units, and its target **slowed** to 55% for 4 s. 5 s cooldown |
 | Mind Blast | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. On the GCD |
-| Holy Nova | 10 | 20 | As Multi-Shot: light at her target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
-| Shadow Word: Pain | 6 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
-| Shadow Weaving | 8 | 0 | A passive, as Hunter's Mark: every Mind Blast leaves its target taking 15% more from everything for 20 s |
-| Power Word: Shield | 4 | 0 | A passive, in Tame Beast's place: a golden shield worth **10% of her max health**, full again whenever nothing is fighting her, kept till blows break it (it takes them before her health). No timer |
-| Smite | 12 | 5 | As Rapid Fire (WoW's Surge of Light): ready once she crits (it goes when nothing is fighting her), 1.6 units |
-| Psychic Scream | 14 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
-| Holy Fire | 18 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
+| Holy Nova | 18 | 20 | As Multi-Shot: light at her target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
+| Shadow Word: Pain | 10 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Shadow Weaving | 14 | 0 | A passive, as Hunter's Mark: every Mind Blast leaves its target taking 15% more from everything for 20 s |
+| Power Word: Shield | 6 | 0 | A passive, in Tame Beast's place: a golden shield worth **10% of her max health**, full again whenever nothing is fighting her, kept till blows break it (it takes them before her health). No timer |
+| Smite | 22 | 5 | As Rapid Fire (WoW's Surge of Light): ready once she crits (it goes when nothing is fighting her), 1.6 units |
+| Psychic Scream | 26 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
+| Holy Fire | 34 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
 
 ## Warlock
 The seventh class, **the Hunter's twin move for move** under Classic WoW's warlock spells (`TWIN`), fel shadow and
@@ -1355,13 +1360,13 @@ the walls, `src/engine/town.ts`).
 |---|---|---|---|
 | Death Coil | 1 | +15 | His big button, as Concussive Shot: gives Mana, 0.3 units, and its target **cowers** (slowed to 55% for 4 s). 5 s cooldown |
 | Shadow Bolt | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. On the GCD |
-| Rain of Fire | 4 | 20 | As Multi-Shot: fire on his target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
-| Corruption | 6 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
-| Shadow Vulnerability | 8 | 0 | A passive, as Hunter's Mark: every Shadow Bolt leaves its target taking 15% more from everything for 20 s |
+| Rain of Fire | 6 | 20 | As Multi-Shot: fire on his target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
+| Corruption | 10 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Shadow Vulnerability | 14 | 0 | A passive, as Hunter's Mark: every Shadow Bolt leaves its target taking 15% more from everything for 20 s |
 | Summon Demon | 1 | 0 | A passive, as Tame Beast: his demon at his side, the Imp from the start and the others as he levels (below) |
-| Shadowburn | 12 | 5 | As Rapid Fire (WoW's Shadow Trance): ready once he crits (it goes when nothing is fighting him), 1.6 units |
-| Howl of Terror | 14 | 15 | As Frost Trap, sprung at once round him (only with an enemy within 5 m): everything within 5 m cowers at 55% speed for 10 s. 4 s cooldown |
-| Drain Soul | 18 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
+| Shadowburn | 22 | 5 | As Rapid Fire (WoW's Shadow Trance): ready once he crits (it goes when nothing is fighting him), 1.6 units |
+| Howl of Terror | 26 | 15 | As Frost Trap, sprung at once round him (only with an enemy within 5 m): everything within 5 m cowers at 55% speed for 10 s. 4 s cooldown |
+| Drain Soul | 34 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
 
 - **His demon** works as the Hunter's pet (its health and damage drawn on his, it falls and gets up the same way), but
   is summoned, not tamed, and as in WoW each demon answers him from its own level (Steve, 2026-12-17): the **Imp** from
@@ -1391,12 +1396,12 @@ Nightwood Elf (and the cattle-folk once there are some). She learns her talents 
 |---|---|---|---|
 | Pounce | 1 | +15 | Her big button, as Charge: rushes an enemy up to 14 m away, 30 damage and a 1.1 s stun round where she lands. 5 s cooldown |
 | Claw | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. On the GCD |
-| Swipe | 4 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
-| Rake | 6 | 10 | As Rend: her target bleeds, 3 ticks of 0.4 units, the first at once, then every 3 s |
-| Faerie Fire | 8 | 0 | A passive, as Sunder Armour: every Claw leaves its target taking 15% more from everything for 20 s |
-| Shred | 12 | 5 | As Overpower: ready once her target dodges or parries (it goes when nothing is fighting her), 1.6 units, +25% chance to crit |
-| Demoralizing Roar | 14 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
-| Ferocious Bite | 18 | 15 | As Execute: only on a target under 20% health, 3 units |
+| Swipe | 6 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
+| Rake | 10 | 10 | As Rend: her target bleeds, 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Faerie Fire | 14 | 0 | A passive, as Sunder Armour: every Claw leaves its target taking 15% more from everything for 20 s |
+| Shred | 22 | 5 | As Overpower: ready once her target dodges or parries (it goes when nothing is fighting her), 1.6 units, +25% chance to crit |
+| Demoralizing Roar | 26 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
+| Ferocious Bite | 34 | 15 | As Execute: only on a target under 20% health, 3 units |
 
 ## Paladin
 The sixth class, **the Warrior's twin move for move** under Classic WoW's paladin spells (`TWIN`), holy gold. **Plate**,
@@ -1412,12 +1417,12 @@ Races: Human or Dwarf. He learns his talents at the **church** in the city.
 |---|---|---|---|
 | Hammer of Justice | 1 | +15 | His big button, the Mana builder: thrown up to 14 m, 30 damage and a 1.1 s stun round where it strikes. 5 s cooldown |
 | Judgement | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. On the GCD |
-| Seal of Command | 4 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
-| Consecration | 6 | 10 | As Rend: holy fire under his target, 3 ticks of 0.4 units, the first at once, then every 3 s |
-| Judgement of the Crusader | 8 | 0 | A passive, as Sunder Armour: every Judgement leaves its target taking 15% more from everything for 20 s |
-| Reckoning | 12 | 5 | As Overpower: ready once his target dodges or parries (it goes when nothing is fighting him), 1.6 units, +25% chance to crit |
-| Holy Wrath | 14 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
-| Hammer of Wrath | 18 | 15 | As Execute: only on a target under 20% health, 3 units |
+| Seal of Command | 6 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
+| Consecration | 10 | 10 | As Rend: holy fire under his target, 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Judgement of the Crusader | 14 | 0 | A passive, as Sunder Armour: every Judgement leaves its target taking 15% more from everything for 20 s |
+| Reckoning | 22 | 5 | As Overpower: ready once his target dodges or parries (it goes when nothing is fighting him), 1.6 units, +25% chance to crit |
+| Holy Wrath | 26 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
+| Hammer of Wrath | 34 | 15 | As Execute: only on a target under 20% health, 3 units |
 
 ## Shaman
 The ninth class, **the Hunter's twin move for move** under Classic WoW's elemental shaman spells (`TWIN`): storm, frost,
@@ -1431,13 +1436,13 @@ cut in steel grey. Races: Orc or Troll (and the cattle-folk once there are some)
 |---|---|---|---|
 | Frost Shock | 1 | +15 | His big button, as Concussive Shot: gives Mana, 0.3 units, and its target **frozen** (slowed to 55% for 4 s). 5 s cooldown |
 | Lightning Bolt | 2 | 15 | As Arcane Shot: the shot +0.9 units. On the GCD |
-| Chain Lightning | 4 | 20 | As Multi-Shot: his target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
-| Flame Shock | 6 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
-| Stormstrike | 8 | 0 | A passive, as Hunter's Mark: every Lightning Bolt leaves its target taking 15% more from everything for 20 s |
+| Chain Lightning | 6 | 20 | As Multi-Shot: his target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
+| Flame Shock | 10 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Stormstrike | 14 | 0 | A passive, as Hunter's Mark: every Lightning Bolt leaves its target taking 15% more from everything for 20 s |
 | Searing Totem | 10 | 0 | A passive, in Tame Beast's place: a totem planted where he fights (below) |
-| Earth Shock | 12 | 5 | As Rapid Fire: ready once he crits (it goes when nothing is fighting him), 1.6 units |
-| Earthbind Totem | 14 | 15 | As Frost Trap: set at his feet, it springs on the first enemy within 5 m: everything within 5 m at 55% speed for 10 s |
-| Elemental Mastery | 18 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
+| Earth Shock | 22 | 5 | As Rapid Fire: ready once he crits (it goes when nothing is fighting him), 1.6 units |
+| Earthbind Totem | 26 | 15 | As Frost Trap: set at his feet, it springs on the first enemy within 5 m: everything within 5 m at 55% speed for 10 s |
+| Elemental Mastery | 34 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
 
 - **The Searing Totem** is a pet that never moves: planted where he is when a fight starts, it throws fire (as the
   Imp's firebolts, ×1.25 a pet's damage) at his target within **12 m** of it; nothing fights it, so it never falls.
@@ -1513,7 +1518,7 @@ Each class has its own tree; the Warrior's:
 - **Rows of three**, one talent in each column for a way to play: offence (left), defence and health (middle),
   movement and the rest (right).
 - A **row opens once 3 points per row above it** are spent in the rows above (any of their talents count): row 2
-  needs 3, row 4 needs 9, row 6 needs 15 (of the 21 there are at level 30). Nothing on a row waits for a level of its own (abilities, styles and the horse come by
+  needs 3, row 4 needs 9, row 6 needs 15 (of the 21 there are at level 60). Nothing on a row waits for a level of its own (abilities, styles and the horse come by
   level instead).
 - **Impale** needs all 5 ranks of Cruelty first, and **Momentum** all 5 of Improved Charge.
 - A talent that only does something with an ability you haven't learned yet can still be bought.
@@ -1740,14 +1745,14 @@ Spellwarden's, the Priest's Faithful or the Warlock's Nightwhisper:
 
 | Cloth class | Item levels |
 |---|---|
-| Linen | 1–5 |
-| Skysilk | 6–10 |
-| Duskweave | 11–15 |
-| Umbral | 16–20 |
-| Boneshroud | 21–25 |
-| Spellwarden's | 26–30 |
-| Faithful | 26–30 |
-| Nightwhisper | 26–30 |
+| Linen | 1–10 |
+| Skysilk | 11–20 |
+| Duskweave | 21–30 |
+| Umbral | 31–40 |
+| Boneshroud | 41–50 |
+| Spellwarden's | 51–60 |
+| Faithful | 51–60 |
+| Nightwhisper | 51–60 |
 
 Cloth's names: the class, then Cowl, Mantle, Robe, Gloves, Leggings or Slippers; Staff, Wand or Orb.
 
@@ -1755,12 +1760,12 @@ The Shaman's **mail** (80% of plate's armour), after WoW's mail:
 
 | Mail class | Item levels |
 |---|---|
-| Ringmail | 1–5 |
-| Chainmail | 6–10 |
-| Scalemail | 11–15 |
-| Banded | 16–20 |
-| Wyrmscale | 21–25 |
-| Stormcaller's | 26–30 |
+| Ringmail | 1–10 |
+| Chainmail | 11–20 |
+| Scalemail | 21–30 |
+| Banded | 31–40 |
+| Wyrmscale | 41–50 |
+| Stormcaller's | 51–60 |
 
 **Attributes by class:** each class's main attribute gives **1% damage** a point (the Warrior's Strength, the Hunter's
 Agility, the Mage's Intellect) and grows by 3 a level; the other grows by 1 and does far less (a Warrior's Agility: 0.2% crit and 0.1% dodge;
@@ -1779,12 +1784,12 @@ either hand. Only the style in use counts its weapons (armour always counts).
 
 | Class | Item levels |
 |---|---|
-| Recruit's | 1–5 |
-| Greenforged | 6–10 |
-| Crimson Vigil | 11–15 |
-| Highguard | 16–20 |
-| Gravebone | 21–25 |
-| Iron Vow | 26–30 |
+| Recruit's | 1–10 |
+| Greenforged | 11–20 |
+| Crimson Vigil | 21–30 |
+| Highguard | 31–40 |
+| Gravebone | 41–50 |
+| Iron Vow | 51–60 |
 
 (The Paladin's last class is his own, **Sunforged**, in place of Iron Vow: `PALADIN_BRACKETS`.)
 
@@ -1860,8 +1865,8 @@ Steve, 2026-12-15: each class has **one epic (purple) set**, the best there is, 
 
 - Item level **30**, fixed stats: **2×** a green's points (`EPIC.budget`), 60% your main attribute and 40% Stamina; the
   level's armour or weapon rating.
-- **Only at level 30** (Diablo III-style, Steve): **any kill** has a **0.4%** chance (`EPIC.kill`), a **rare elite 10%**
-  (`EPIC.rare`), and a quest **offered at level 30** has a **5%** chance (`EPIC.quest`) that one of its three rewards is the
+- **Only at level 60** (Diablo III-style, Steve): **any kill** has a **0.4%** chance (`EPIC.kill`), a **rare elite 10%**
+  (`EPIC.rare`), and a quest **offered at level 60** has a **5%** chance (`EPIC.quest`) that one of its three rewards is the
   piece, shown on its card from the start. About 150 kills and 8 quests an hour make that roughly **one piece an hour**,
   a full set in about 8 to 10 hours at 30.
 - **Never twice:** a piece you hold (worn, in the bag or picked up this run; or lying on the ground or in a body, or on a quest's
@@ -1890,7 +1895,7 @@ Warrior): camp drops, rare elites' blues, quest rewards, epics and starting gear
 Steve, 2026-12-15: a camp waking has a **5%** chance (`RARE.chance`) that one of its mobs (not a boss or his guards, nor a
 beast that leaves you be) is a **rare elite**: a name of its own ("Gorefang", "Old Vicejaw"…), **1 level** above the rest,
 **3×** the health and **1.35×** the blows, drawn **1.2×** bigger, with a **silver** winged frame on its portrait (as WoW's
-rares; bosses' are gold). A banner says one is near. It **always drops a blue**, and at level 30 has a **10%** chance of an
+rares; bosses' are gold). A banner says one is near. It **always drops a blue**, and at level 60 has a **10%** chance of an
 epic piece (25× a common mob's).
 Which camps hold one is decided as the zone is laid out (and again each time a cleared camp comes back), from numbers of
 its own, so the **mini map and the full map show a silver star** where each rare elite is (Steve, 2026-12-16), following
@@ -1914,7 +1919,7 @@ props `gw_*`, our own names; their own colours, no class tint); the first class 
 crossbows, quivers and orbs keep the packs'. Each class's epic weapons and shields are models of their own too
 (`EPIC_LOOK`). The Mage's staff and wand (and the other casters') are these models from the second class on.
 
-| Kind | 6–10 | 11–15 | 16–20 | 21–25 | 26–30 |
+| Kind | 11–20 | 21–30 | 31–40 | 41–50 | 51–60 |
 |---|---|---|---|---|---|
 | Sword | Redmask Barb (Cruel Barb) | Silversong (Mirah's Song) | Sandfang (Jang'thraze) | Warchief's Edge (Dal'Rend's) | Moonsong (Quel'Serrar) |
 | Axe | Foreman's Reaver (Smite's Reaver) | Crimson Hatchet (Scarlet Crusade) | Bonecleaver (Zul'Farrak) | Sunderer (Annihilator) | Deepwood Axe (Axe of the Deep Woods) |

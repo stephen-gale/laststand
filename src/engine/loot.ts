@@ -6,7 +6,7 @@
 // Agility, Spirit). Greens (uncommon) have one suffix; blues (rare) two different ones and a name of their own. One
 // suffix pool for everything.
 import { rand } from './rng';
-import { MONEY } from './tuning';
+import { MONEY, STYLE_LEVEL, pace } from './tuning';
 import type { Effects } from './talents';
 
 // ── Slots ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -84,7 +84,7 @@ export const CLASS_GEAR: Record<ClassId, { kinds: ItemKind[]; weapons: WeaponTyp
 export const STYLES_OF: Partial<Record<ClassId, Style[]>> = { knight: ['shield', 'two', 'dual'], rogue: ['shield', 'dual'], paladin: ['shield', 'two'], druid: ['shield', 'two'] };
 /** The level a class learns a fighting style: two-handed at 10 and dual wield at 16 (the Warrior); the Rogue dual
  *  wields from 10, as WoW's. */
-export const styleLevel = (cls: ClassId | undefined, st: Style) => (cls === 'rogue' && st === 'dual' ? 10 : STYLE_LEVEL[st]);
+export const styleLevel = (cls: ClassId | undefined, st: Style) => (cls === 'rogue' && st === 'dual' ? 18 : STYLE_LEVEL[st]);
 /** A class's names for its styles (the Druid's are his forms). */
 export const styleName = (cls: ClassId | undefined, st: Style) => (cls === 'druid' ? DRUID_FORMS[st] ?? STYLE_NAMES[st] : STYLE_NAMES[st]);
 /** The slots a class may wear an item in: a one-handed weapon goes in either hand only for a class that dual wields;
@@ -95,7 +95,7 @@ export const DRUID_FORMS: Partial<Record<Style, string>> = { shield: 'Bear Form'
 export const armourType = (it: Item): ArmourType | undefined => (ARMOUR_KINDS.includes(it.kind) ? it.material ?? 'plate' : undefined);
 const ARMOUR_KINDS: ItemKind[] = ['head', 'shoulders', 'chest', 'hands', 'legs', 'feet'];
 /** The Archer's quiver slot (the Mage's off-hand orb) opens at level 16 (as the Knight's off hand); none drop before. */
-export const QUIVER_LEVEL = 16;
+export const QUIVER_LEVEL = 30;
 /** Whether a class can wear or wield an item (at a level: a quiver from QUIVER_LEVEL). */
 export function usable(cls: ClassId, it: Item, level = 99): boolean {
   if ((it.kind === 'quiver' || it.kind === 'orb') && level < QUIVER_LEVEL) return false;
@@ -149,12 +149,12 @@ export const CLASS_BASE_STATS: Record<ClassId, Record<Stat, { at1: number; per: 
   druid: { str: { at1: 15, per: 1 }, sta: { at1: 20, per: 2 }, agi: { at1: 20, per: 3 }, spi: { at1: 15, per: 1 }, int: { at1: 10, per: 0 } },
 };
 export const BASE_STATS = CLASS_BASE_STATS.knight;
-export const baseStat = (stat: Stat, level: number, cls: ClassId = 'knight') => CLASS_BASE_STATS[cls][stat].at1 + CLASS_BASE_STATS[cls][stat].per * (level - 1);
+export const baseStat = (stat: Stat, level: number, cls: ClassId = 'knight') => CLASS_BASE_STATS[cls][stat].at1 + CLASS_BASE_STATS[cls][stat].per * (pace(level) - 1);
 /** What the character's level adds through its attributes (the part above level 1). */
 export function levelFx(level: number, cls: ClassId = 'knight'): Effects {
   const out: Effects = {}, base = CLASS_BASE_STATS[cls], fx = CLASS_STAT_FX[cls];
   for (const k of Object.keys(base) as Stat[]) for (const [e, x] of Object.entries(fx[k])) {
-    const key = e as keyof Effects; out[key] = (out[key] ?? 0) + (x as number) * base[k].per * (level - 1);
+    const key = e as keyof Effects; out[key] = (out[key] ?? 0) + (x as number) * base[k].per * (pace(level) - 1);
   }
   return out;
 }
@@ -195,7 +195,7 @@ export const WARLOCK_BRACKETS = [...CLOTH_BRACKETS.slice(0, 5), 'Nightwhisper'];
 /** Mail's (the Shaman's). */
 export const MAIL_BRACKETS = ['Ringmail', 'Chainmail', 'Scalemail', 'Banded', 'Wyrmscale', 'Stormcaller\'s'];
 /** Which class an item level belongs to: 1–5 Recruit's, 6–10 Iron … 26–30 Champion's. */
-export const bracketOf = (level: number) => Math.max(0, Math.min(BRACKETS.length - 1, Math.floor((level - 1) / 5)));
+export const bracketOf = (level: number) => Math.max(0, Math.min(BRACKETS.length - 1, Math.floor((level - 1) / 10)));
 /** Base names. */
 type ArmourKind = Exclude<ItemKind, 'one' | 'two' | 'ranged' | 'quiver' | 'orb' | 'junk'>;
 const NOUNS: Record<ArmourKind, string> = { head: 'Helm', shoulders: 'Pauldrons', chest: 'Breastplate', hands: 'Gauntlets', legs: 'Legplates', feet: 'Sabatons', shield: 'Shield' };
@@ -257,7 +257,7 @@ const WEAPON_TAILS: Record<WeaponType, string[]> = {
 
 // ── Bases ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 /** Gear grows ×1.5 every six item levels, like the character's power and the mobs' health. */
-export const levelScale = (level: number) => Math.pow(1.5, (level - 1) / 6);
+export const levelScale = (level: number) => Math.pow(1.5, (pace(level) - 1) / 6);
 /** Base armour: a piece's share of a set (the chest most), × 8 × the level's scale. A shield counts only in the sword
  *  and shield style. */
 export const ARMOUR_SHARE: Partial<Record<ItemKind, number>> = { chest: 1, legs: 0.8, head: 0.6, shoulders: 0.6, hands: 0.5, feet: 0.5, shield: 1.2 };
@@ -275,10 +275,10 @@ export const ratingFor = (level: number) => Math.round(10 * levelScale(level));
 /** Loot: how often a cleared camp drops an item, quests' rewards, blues' chance and points, and an item's stat points
  *  by level. Weapons carry more (the active style's weapons add up to 2.6 items' worth whichever style). */
 export const LOOT = {
-  campChance: (level: number) => (level <= 10 ? 0.2 : 0.15), // (by your level: more in the first two tiers, short as they are)
-  starterBelow: 6, // quests below this level reward a Recruit's piece you're missing (the first set, collected while it lasts)
+  campChance: (level: number) => (level <= 20 ? 0.2 : 0.15), // (by your level: more in the first two tiers, short as they are)
+  starterBelow: 10, // quests below this level reward a Recruit's piece you're missing (the first set, collected while it lasts)
   quest: 1, blueChance: 0.1, blue: 1.5, reach: 2.6, rewardAfter: 1.6, // rewardAfter: s till a quest's reward comes to you
-  budget: (level: number) => 1 + Math.round(level * 0.6),
+  budget: (level: number) => 1 + Math.round(pace(level) * 0.6),
   weight: { one: 1.3, shield: 1.3, two: 2.6, ranged: 1.3, quiver: 0.5, orb: 0.5 } as Partial<Record<ItemKind, number>>, // (a quiver or an orb: half an item's points)
   /** Drops are all made for your own class (armour of your type, your weapons). Each kind of piece you don't yet hold in
    *  the class (bracket) dropping is `missing` times as likely, so a tier's set fills in before the next. */
@@ -308,7 +308,7 @@ const DROPS: Record<ClassId, [ItemKind, number][]> = {
  *  item level 30, fixed stats (the best there is). Diablo III-style, they drop only at level 30: any mob you kill
  *  (`kill`), a rare elite (`rare`), or a quest offered at level 30 (`quest`: one of its three rewards is the piece);
  *  a piece you hold (worn, in the bag or picked up this run) is out of the pool, so none drops twice. */
-export const EPIC = { level: 30, kill: 0.004, rare: 0.1, quest: 0.05, budget: 2, bracket: 6 };
+export const EPIC = { level: 60, kill: 0.004, rare: 0.1, quest: 0.05, budget: 2, bracket: 6 };
 export const EPIC_SETS: Record<ClassId, { name: string; pieces: Partial<Record<ItemKind, { name: string; weapon?: WeaponType }>> }> = {
   knight: { name: 'Battlegear of the Ashen Crown', pieces: { head: { name: 'Ashen Crown Greathelm' }, shoulders: { name: 'Ashen Crown Pauldrons' }, chest: { name: 'Ashen Crown Breastplate' }, hands: { name: 'Ashen Crown Gauntlets' }, legs: { name: 'Ashen Crown Legplates' }, feet: { name: 'Ashen Crown Sabatons' }, one: { name: 'Kingsbane, Blade of the Ashen Crown', weapon: 'sword' }, shield: { name: 'Bulwark of the Ashen Crown' }, two: { name: 'Ashfall, Warhammer of the Ashen Crown', weapon: 'mace' } } },
   archer: { name: "Stormrunner's Harness", pieces: { head: { name: "Stormrunner's Mask" }, shoulders: { name: "Stormrunner's Spaulders" }, chest: { name: "Stormrunner's Tunic" }, hands: { name: "Stormrunner's Grips" }, legs: { name: "Stormrunner's Leggings" }, feet: { name: "Stormrunner's Treads" }, ranged: { name: 'Thunderstring, Bow of the Stormrunner', weapon: 'bow' }, quiver: { name: "Stormrunner's Quiver" } } },
@@ -474,7 +474,6 @@ export function kitOf(worn: Partial<Record<GearSlot, Item>>, cls: ClassId = 'kni
 export const gearFxOf = (kit: Kit, style: Style): Effects => sum([kit.armour, kit.styles[style]?.fx ?? kit.styles.shield!.fx]);
 /** The styles you can switch between, in order (sword and shield always; two-handed from level 10, dual wield from 18). */
 export const stylesOf = (kit: Kit, level = 99): Style[] => STYLES.filter(s => kit.styles[s] && level >= styleLevel(kit.cls, s));
-const STYLE_LEVEL: Record<Style, number> = { shield: 1, two: 10, dual: 16 }; // (as in tuning.ts)
 
 /** An item's attributes, for showing: "+5 Strength, +3 Stamina". */
 export const statLine = (it: Item) => (Object.entries(it.stats) as [Stat, number][]).map(([k, v]) => statText(k, v)).join(', ');
