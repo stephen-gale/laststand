@@ -379,12 +379,14 @@ export function setMusic(key: Ground | null, ducked = false) {
 /** Ambience (scripts/build-sfx.py): a looping bed for each kind of ground under the music (amb_<ground>.ogg, loaded when
  *  first wanted), a camp's fire crackling louder as you near it, the abbey's bells now and then in the city (louder by
  *  the church), and thunder rolling over the haunted woods' storm. */
-const AMB_VOLUME = 0.55, FIRE_NEAR = 16;
+const AMB_VOLUME = 0.28, FIRE_NEAR = 16; // (halved 2026-12-17: Steve, still too loud)
 /** Calm places (the city and the home screens; Steve, 2026-12-17: "everything calmer and more subtle"): the ambience
  *  at `level` of its usual loudness, its highs rolled off above `lp` Hz (no buzzing insects or snapping fire up
  *  front), a fire's crackle no louder than `fire`. Elsewhere only the harshest highs go. */
-const CALM = { level: 0.45, lp: 2200, fire: 0.12 }, WILD_LP = 8000;
-const AMB_OF: Partial<Record<Ground, string>> = { crypt: 'haunted' };
+const CALM = { level: 0.6, lp: 2200, fire: 0.08 }, WILD_LP = 8000;
+/** Grounds that borrow another's bed. The city and the Goldmeadows had a countryside bed full of buzzing insects
+ *  (Steve, 2026-12-17: "sounds like there's bees. Remove that sound"): both now have the forest's gentle wind in the leaves. */
+const AMB_OF: Partial<Record<Ground, string>> = { crypt: 'haunted', town: 'forest', plains: 'forest' };
 const beds: Record<string, Promise<AudioBuffer | null>> = {};
 const bedOf = (key: string) => beds[key] ??= fetch(`${import.meta.env.BASE_URL}sounds/amb_${key}.ogg`).then(r => r.arrayBuffer()).then(b => ctx!.decodeAudioData(b)).catch(() => null);
 type Loop = { key: string; gain: GainNode; src?: AudioBufferSourceNode; dead?: boolean };
@@ -413,7 +415,7 @@ export function setAmbience(ground: Ground | null, near: { fire: number; church:
     ambGain = ctx.createGain(); ambGain.gain.value = AMB_VOLUME; ambGain.connect(ambLp);
   }
   const t = ctx.currentTime;
-  const key = ground ? AMB_OF[ground] ?? ground : null, calm = menu || key === 'town';
+  const key = ground ? AMB_OF[ground] ?? ground : null, calm = menu || ground === 'town';
   ambGain.gain.setTargetAtTime(AMB_VOLUME * (ducked ? 0.35 : 1) * (calm ? CALM.level : 1), t, 0.3);
   ambLp.frequency.setTargetAtTime(calm ? CALM.lp : WILD_LP, t, 0.3);
   if ((bed?.key ?? null) !== key) { if (bed) stop(bed, 2.5); bed = key ? loop(key, ambGain, 3) : null; }
@@ -421,16 +423,16 @@ export function setAmbience(ground: Ground | null, near: { fire: number; church:
   // The fire: started on first coming near one, its level following the nearest.
   const f = Math.max(0, 1 - near.fire / FIRE_NEAR);
   if (!fire && f > 0) fire = loop('fire', ambGain, 0.5, 0);
-  if (fire) fire.gain.gain.setTargetAtTime(Math.min(f * f * 1.4, calm ? CALM.fire : Infinity), t, 0.25);
+  if (fire) fire.gain.gain.setTargetAtTime(Math.min(f * f * 0.8, calm ? CALM.fire : Infinity), t, 0.25);
   if (ducked) return;
-  if (key === 'town') {
+  if (ground === 'town') {
     // (Now and then, far off: a soft toll every few minutes, never loud even by the church.)
     if (!nextBells) nextBells = t + 60 + Math.random() * 60;
     else if (t > nextBells) { nextBells = t + 150 + Math.random() * 120; play('a_bells', Math.max(0.08, Math.min(0.3, 0.3 * (1 - near.church / 90))), { vary: 0, wet: 0.35, lp: 2500 }); }
   } else nextBells = 0;
   if (key === 'haunted') {
     if (!nextThunder) nextThunder = t + 15 + Math.random() * 20;
-    else if (t > nextThunder) { nextThunder = t + 25 + Math.random() * 40; play('a_thunder', 0.5, { vary: 0.1, wet: 0.2 }); }
+    else if (t > nextThunder) { nextThunder = t + 25 + Math.random() * 40; play('a_thunder', 0.3, { vary: 0.1, wet: 0.2 }); }
   } else nextThunder = 0;
 }
 
