@@ -77,7 +77,7 @@ end-of-run screens have an opaque backdrop. Characters are less chunky than the 
   gravel in the cave, stone in the crypt, mud in the swamp, sand, snow), hooves on the
   horse. Synthesised rumbles and chimes fill the gaps.
 - Music as WoW's, subtle enough to pass for ambience (Steve, 2026-12-17): slow, drum-free CC0 pieces, two or three to
-  each zone and the city (`scripts/build-music.py`), played quietly one at a time with a minute or more of silence
+  each zone and the city (`scripts/build-music.py`), played softly one at a time with a minute or so of silence
   between, fading out as you fly elsewhere (quieter while paused; none on the home screens, none in the background).
   Settings → Music: Off, Quiet, Normal or Louder.
 

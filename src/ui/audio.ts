@@ -358,9 +358,9 @@ export const sfx = {
 let musicGain: GainNode | null = null;
 let track: { key: string; el: HTMLAudioElement; gain: GainNode } | null = null;
 /** The music's loudness at Normal (Settings → Music scales it), well under the ambience's beds. */
-const MUSIC_VOLUME = 0.2;
+const MUSIC_VOLUME = 0.45; // (0.2 at first: lost under the ambience; Steve, 2026-12-17: "I don't hear any music")
 /** Seconds of quiet before the first piece on arriving, and between one piece and the next. */
-const MUSIC_FIRST: [number, number] = [6, 18], MUSIC_GAP: [number, number] = [70, 160];
+const MUSIC_FIRST: [number, number] = [3, 8], MUSIC_GAP: [number, number] = [45, 110];
 /** Settings → Music: how loud, or off. */
 export const MUSIC_LEVELS = [{ name: 'Off', k: 0 }, { name: 'Quiet', k: 0.5 }, { name: 'Normal', k: 1 }, { name: 'Louder', k: 1.7 }];
 const MUSIC_KEY = 'questfall-music';
