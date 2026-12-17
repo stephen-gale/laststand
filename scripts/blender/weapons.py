@@ -767,7 +767,7 @@ for name, fn in B.items():
         s = bpy.context.scene
         s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.cycles.samples = 10; s.cycles.use_denoising = True
         s.render.resolution_x, s.render.resolution_y = 240, 360
-        s.view_settings.view_transform = 'Standard'
+        s.view_settings.view_transform = 'Standard'; s.render.film_transparent = bool(os.environ.get('TRANSPARENT'))
         s.world = bpy.data.worlds.new('W'); s.world.use_nodes = True
         s.world.node_tree.nodes['Background'].inputs[0].default_value = (0.55, 0.62, 0.7, 1)
         sun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN')); s.collection.objects.link(sun); sun.data.energy = 3.5
@@ -778,4 +778,9 @@ for name, fn in B.items():
         y = math.radians(20); cam.location = c + V((math.sin(y) * 5, -math.cos(y) * 5, 0.8))
         cam.rotation_euler = (c - cam.location).to_track_quat('-Z', 'Y').to_euler(); cam.data.ortho_scale = size * 1.5 if hi.z - lo.z < hi.x - lo.x else size
         s.render.resolution_x, s.render.resolution_y = (360, 240) if hi.z - lo.z < hi.x - lo.x else (240, 360)
+        if hi.z - lo.z < min(hi.x - lo.x, hi.y - lo.y) * 0.5: # (lying flat, as a bow: seen from above)
+            size = max(hi.x - lo.x, hi.y - lo.y) * 1.1; cam.location = c + V((0, 0, 5))
+            cam.rotation_euler = (c - cam.location).to_track_quat('-Z', 'Y').to_euler()
+            wide = hi.x - lo.x > hi.y - lo.y; cam.data.ortho_scale = size * 1.5 if wide else size
+            s.render.resolution_x, s.render.resolution_y = (360, 240) if wide else (240, 360)
         s.render.filepath = os.path.join(OUT, f'gw_{name}.png'); bpy.ops.render.render(write_still=True)
