@@ -52,7 +52,7 @@ export type Ground = 'town' | 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' |
 export const groundOf = (place: string | null): Ground => !place || place.startsWith('forest') ? 'forest' : place as Ground;
 const STEPS: Record<Ground, [string, number, string?, number?]> = {
   // (Levels matched by ear-ish: each set's loudness measured and brought to about the grass's.)
-  town: ['step_stone', 0.13], forest: ['step', 0.36, 'step_leaves', 0.06], cave: ['step_gravel', 0.24, 'step_stone', 0.05],
+  town: ['step_stone', 0.06], forest: ['step', 0.36, 'step_leaves', 0.06], cave: ['step_gravel', 0.24, 'step_stone', 0.05],
   crypt: ['step_concrete', 0.09], swamp: ['step_mud', 0.2, 'step', 0.1], desert: ['step_sand', 0.22], snow: ['step_snow', 0.15],
   peaks: ['step_gravel', 0.24], haunted: ['step', 0.36, 'step_leaves', 0.1], plains: ['step', 0.36, 'step_leaves', 0.04], jungle: ['step_mud', 0.14, 'step_leaves', 0.08], cove: ['step_sand', 0.22], canyons: ['step_gravel', 0.14, 'step_sand', 0.12], moonwood: ['step', 0.34, 'step_leaves', 0.12], crater: ['step_mud', 0.14, 'step_leaves', 0.06], plague: ['step', 0.36, 'step_gravel', 0.08], hinterlands: ['step', 0.36, 'step_gravel', 0.05], barrens: ['step', 0.3, 'step_sand', 0.1], felwood: ['step', 0.34, 'step_leaves', 0.08],
 };
@@ -86,15 +86,16 @@ function loadSamples(c: AudioContext) {
   }).catch(() => {});
 }
 
-/** Play one of a sound's recordings: `vol`, slightly varied pitch, `wet` of it to the reverb. */
-function play(key: string, vol: number, { rate = 1, vary = 0.06, wet = 0.15, delay = 0 } = {}) {
+/** Play one of a sound's recordings: `vol`, slightly varied pitch, `wet` of it to the reverb, `lp` (Hz) to soften it. */
+function play(key: string, vol: number, { rate = 1, vary = 0.06, wet = 0.15, delay = 0, lp = 0 } = {}) {
   const list = buffers[key];
   if (!ctx || !list?.length || muted || voices >= 16) return; // (at most 16 recordings at once)
   const src = ctx.createBufferSource();
   src.buffer = list[Math.floor(Math.random() * list.length)];
   src.playbackRate.value = rate * (1 + (Math.random() * 2 - 1) * vary);
   const g = ctx.createGain(); g.gain.value = vol;
-  src.connect(g); g.connect(master);
+  if (lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; src.connect(f).connect(g); } else src.connect(g);
+  g.connect(master);
   if (wet > 0) { const w = ctx.createGain(); w.gain.value = wet; g.connect(w).connect(reverb); }
   voices++; src.onended = () => { voices--; };
   src.start(ctx.currentTime + delay);
@@ -216,11 +217,11 @@ export const sfx = {
   /** A footstep on whatever's underfoot (the view calls this as the warrior walks). */
   step(ground: Ground) {
     const [a, va, b, vb] = STEPS[ground];
-    play(a, va, { vary: 0.1, wet: ground === 'cave' || ground === 'crypt' ? 0.2 : 0.04 });
+    play(a, va, { vary: 0.1, wet: ground === 'cave' || ground === 'crypt' ? 0.2 : 0.04, lp: ground === 'town' ? 1800 : 0 }); // (the city's cobbles a soft scuff, not a clack: Steve)
     if (b) play(b, vb!, { vary: 0.12, wet: 0.03 });
   },
   /** Hooves: a clop on the ground, with the ground's own footstep under it. */
-  hoof(ground: Ground) { play('hoof', 0.25, { vary: 0.08, wet: 0.05 }); const [a, va] = STEPS[ground]; play(a, va * 0.5, { rate: 0.75, vary: 0.1 }); },
+  hoof(ground: Ground) { play('hoof', ground === 'town' ? 0.12 : 0.25, { vary: 0.08, wet: 0.05, lp: ground === 'town' ? 2400 : 0 }); const [a, va] = STEPS[ground]; play(a, va * 0.5, { rate: 0.75, vary: 0.1 }); },
   mount() { play('leather', 0.9); play('cloth', 0.5, { delay: 0.04 }); play('belt', 0.5, { delay: 0.08 }); },
   dismount() { play('cloth', 0.6); play('step', 0.5, { rate: 0.8, delay: 0.06 }); },
   /** Menus: putting an item on, learning a talent, a button. */
@@ -379,11 +380,15 @@ export function setMusic(key: Ground | null, ducked = false) {
  *  first wanted), a camp's fire crackling louder as you near it, the abbey's bells now and then in the city (louder by
  *  the church), and thunder rolling over the haunted woods' storm. */
 const AMB_VOLUME = 0.55, FIRE_NEAR = 16;
+/** Calm places (the city and the home screens; Steve, 2026-12-17: "everything calmer and more subtle"): the ambience
+ *  at `level` of its usual loudness, its highs rolled off above `lp` Hz (no buzzing insects or snapping fire up
+ *  front), a fire's crackle no louder than `fire`. Elsewhere only the harshest highs go. */
+const CALM = { level: 0.45, lp: 2200, fire: 0.12 }, WILD_LP = 8000;
 const AMB_OF: Partial<Record<Ground, string>> = { crypt: 'haunted' };
 const beds: Record<string, Promise<AudioBuffer | null>> = {};
 const bedOf = (key: string) => beds[key] ??= fetch(`${import.meta.env.BASE_URL}sounds/amb_${key}.ogg`).then(r => r.arrayBuffer()).then(b => ctx!.decodeAudioData(b)).catch(() => null);
 type Loop = { key: string; gain: GainNode; src?: AudioBufferSourceNode; dead?: boolean };
-let ambGain: GainNode | null = null, bed: Loop | null = null, fire: Loop | null = null, nextBells = 0, nextThunder = 0;
+let ambGain: GainNode | null = null, ambLp: BiquadFilterNode | null = null, bed: Loop | null = null, fire: Loop | null = null, nextBells = 0, nextThunder = 0;
 function loop(key: string, into: GainNode, fadeIn: number, level = 1): Loop {
   const t = ctx!.currentTime, gain = ctx!.createGain(); gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(level, t + fadeIn); gain.connect(into);
   const l: Loop = { key, gain };
@@ -399,24 +404,29 @@ function stop(l: Loop, fade: number) {
   const t = ctx!.currentTime; l.gain.gain.cancelScheduledValues(t); l.gain.gain.setValueAtTime(l.gain.gain.value, t); l.gain.gain.linearRampToValueAtTime(0, t + fade);
   setTimeout(() => { try { l.src?.stop(); } catch { /* (never started) */ } l.gain.disconnect(); }, fade * 1000 + 200);
 }
-/** Each frame: the ground you're on (null: none, on the home screen), how far the nearest camp fire and church are
- *  (Infinity: none), and whether it's hushed (paused or fallen). */
-export function setAmbience(ground: Ground | null, near: { fire: number; church: number }, ducked = false) {
+/** Each frame: the ground you're on (null: none), how far the nearest camp fire and church are (Infinity: none),
+ *  whether it's hushed (paused or fallen), and whether it's a home screen (always calm). */
+export function setAmbience(ground: Ground | null, near: { fire: number; church: number }, ducked = false, menu = false) {
   if (!ctx) return;
-  if (!ambGain) { ambGain = ctx.createGain(); ambGain.gain.value = AMB_VOLUME; ambGain.connect(master); }
+  if (!ambGain || !ambLp) {
+    ambLp = ctx.createBiquadFilter(); ambLp.type = 'lowpass'; ambLp.frequency.value = WILD_LP; ambLp.Q.value = 0.5; ambLp.connect(master);
+    ambGain = ctx.createGain(); ambGain.gain.value = AMB_VOLUME; ambGain.connect(ambLp);
+  }
   const t = ctx.currentTime;
-  ambGain.gain.setTargetAtTime(ducked ? AMB_VOLUME * 0.35 : AMB_VOLUME, t, 0.3);
-  const key = ground ? AMB_OF[ground] ?? ground : null;
+  const key = ground ? AMB_OF[ground] ?? ground : null, calm = menu || key === 'town';
+  ambGain.gain.setTargetAtTime(AMB_VOLUME * (ducked ? 0.35 : 1) * (calm ? CALM.level : 1), t, 0.3);
+  ambLp.frequency.setTargetAtTime(calm ? CALM.lp : WILD_LP, t, 0.3);
   if ((bed?.key ?? null) !== key) { if (bed) stop(bed, 2.5); bed = key ? loop(key, ambGain, 3) : null; }
   if (!key) { if (fire) { stop(fire, 1); fire = null; } return; }
   // The fire: started on first coming near one, its level following the nearest.
   const f = Math.max(0, 1 - near.fire / FIRE_NEAR);
   if (!fire && f > 0) fire = loop('fire', ambGain, 0.5, 0);
-  if (fire) fire.gain.gain.setTargetAtTime(f * f * 1.4, t, 0.25);
+  if (fire) fire.gain.gain.setTargetAtTime(Math.min(f * f * 1.4, calm ? CALM.fire : Infinity), t, 0.25);
   if (ducked) return;
   if (key === 'town') {
-    if (!nextBells) nextBells = t + 20 + Math.random() * 30;
-    else if (t > nextBells) { nextBells = t + 70 + Math.random() * 60; play('a_bells', Math.max(0.18, Math.min(0.8, 1 - near.church / 90)), { vary: 0, wet: 0.2 }); }
+    // (Now and then, far off: a soft toll every few minutes, never loud even by the church.)
+    if (!nextBells) nextBells = t + 60 + Math.random() * 60;
+    else if (t > nextBells) { nextBells = t + 150 + Math.random() * 120; play('a_bells', Math.max(0.08, Math.min(0.3, 0.3 * (1 - near.church / 90))), { vary: 0, wet: 0.35, lp: 2500 }); }
   } else nextBells = 0;
   if (key === 'haunted') {
     if (!nextThunder) nextThunder = t + 15 + Math.random() * 20;

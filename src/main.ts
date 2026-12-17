@@ -1322,7 +1322,7 @@ async function start() {
     // The music of the ground you're on (none on the home screen; quieter while paused or fallen).
     const home = document.body.classList.contains('menu');
     setMusic(home ? null : groundOf(state.place), paused || state.phase !== 'fight');
-    setAmbience(home ? homeScene?.amb ?? null : groundOf(state.place), home ? { fire: homeScene?.braziers ? 7 : Infinity, church: Infinity } : nearSounds(), home ? false : paused || state.phase !== 'fight'); // (on the home screens, the homeland's, with the braziers' crackle)
+    setAmbience(home ? homeScene?.amb ?? null : groundOf(state.place), home ? { fire: homeScene?.braziers ? 7 : Infinity, church: Infinity } : nearSounds(), home ? false : paused || state.phase !== 'fight', home); // (on the home screens, the homeland's, calm, with the braziers' soft crackle)
     // HUD.
     const p = state.player, hp = Math.max(0, p.hp);
     hpFill.style.width = `${hp / p.maxHp * 100}%`; hpText.textContent = `${Math.ceil(hp)} / ${p.maxHp}`;
