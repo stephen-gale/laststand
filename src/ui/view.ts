@@ -199,6 +199,7 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   thunderlizard: { idle: 'Idle', run: 'Walk', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.55 },
   kodo: { idle: 'Idle', run: 'Walk', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.5 },
   basilisk: { idle: 'Basilisk_Idle', run: 'Basilisk_Walk', hurt: 'Basilisk_Hit', stun: 'Basilisk_Idle', death: 'Basilisk_Death', runScale: 0.8 },
+  sailback: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.9 },
   crocolisk: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.9 },
   makrura: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
   makrurabrute: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.75 },

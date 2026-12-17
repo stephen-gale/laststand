@@ -149,6 +149,7 @@ the band's bottom up to five above it.
   | Crystal Harvest | collect | 8 basilisk crystals | the jungle's Crystalback Basilisks | 60% | 260 |
   | Stonetears | collect | 5 stonetears | the Sorrowtide Coast's Rimrock Giants | 60% | 280 |
   | Living Moss | collect | 6 clumps of living moss | The Jadeblight Weald's Rotroot Flayers | 60% | 270 |
+  | Sail Spines | collect | 8 sail spines | Emberfern Crater's Ridgesail Baskers | 60% | 260 |
   | Pitch Globs | collect | 6 pitch globs | Emberfern Crater's Blackpitch Lurkers | 60% | 270 |
   | Crocolisk Teeth | collect | 8 crocolisk teeth | the swamp's Mirejaw Crocolisks | 60% | 260 |
   | Reefclaw Pincers | collect | 8 makrura pincers | the pirate cove's Reefclaw makrura (pinchers and shellbacks) | 55% | 260 |
@@ -297,6 +298,7 @@ the band's bottom up to five above it.
   | Eyes of Stone | slay | slay 10 basilisks | the jungle's Crystalback Basilisks | every kill | 200 |
   | Felling the Mountain | slay | slay 5 giants | the Sorrowtide Coast's Rimrock Giants | every kill | 220 |
   | Weeding the Wood | slay | slay 6 moss flayers | The Jadeblight Weald's Rotroot Flayers | every kill | 220 |
+  | Thinning the Herd | slay | slay 8 baskers | Emberfern Crater's Ridgesail Baskers | every kill | 210 |
   | Out of the Pits | slay | slay 6 tar beasts | Emberfern Crater's Blackpitch Lurkers | every kill | 220 |
   | Scour the Mire | slay | slay 10 oozes | the swamp's Bog Oozes and Emberfern Crater's Tar Oozes | every kill | 200 |
   | Jaws of the Mire | slay | slay 10 crocolisks | the swamp's Mirejaw Crocolisks | every kill | 200 |
@@ -457,7 +459,7 @@ whelps and drakes (Dustwallow's and the Wetlands' red flight) and raptors; the A
 (Blackscale Whelps, Drakes, Broodguards and Flamecallers, and the Ember Wyrm drawn black to match), red in the Fen alone;
 the desert got hyenas; the haunted woods zombies; Dun Khaldar Icepelt Sabercats (frostsabers) and moonkin; the Sorrowtide
 Coast satyrs (Azshara's Haldarr); the canyons centaurs (Desolace's Kolkar), kodos back and troggs; the crater silithids
-(Un'Goro's hive); the Verdant Fells Emerald Oozes (Jade Oozes), Blackveil Footpads and Mystics (the Syndicate) and
+(Un'Goro's hive) and a new model, the Ridgesail Basker (Un'Goro's diemetradons); the Verdant Fells Emerald Oozes (Jade Oozes), Blackveil Footpads and Mystics (the Syndicate) and
 raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). The new kinds are recoloured models
 (TINTS in `src/ui/models.ts`), with the parent's numbers.
 
@@ -474,7 +476,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
 | The Sorrowtide Coast (Azshara) | 12 | naga, water elementals, snapjaws, crabs, makrura, Redwake pirates, Rimrock Giants, satyrs |
 | The Skyspire Canyons (Stonetalon, Thousand Needles, Desolace, Badlands) | 14 | harpies, tauren, canyon wolves, wind serpents, troggs, rock elementals, centaurs, kodos |
 | Mistvale (Ashenvale, Darkshore) | 14 | orcs, night elves, furbolgs, lurkers, moonkin, dryads, owls, stags, apparitions |
-| Emberfern Crater (Un'Goro) | 12 | raptors, devilsaurs, pterrordaxes, tar oozes, tar beasts, fire elementals, gorillas, silithids |
+| Emberfern Crater (Un'Goro) | 13 | sail-backed baskers (diemetradons), raptors, devilsaurs, pterrordaxes, tar oozes, tar beasts, fire elementals, gorillas, silithids |
 | The Blighted Marches (the Plaguelands) | 16 | the Scourge, skeletons, the Crimson Oath, plagued beasts |
 | The Verdant Fells (Hinterlands, Arathi) | 12 | Mossjaw trolls, gryphons, owlbeasts, Silvermane wolves, ogres, jade oozes, the Blackveil, raptors |
 | The Sunparched Wilds (the Barrens) | 14 | centaurs, lions, thunder lizards, striders, kodos, quillbacks, raptors, hyenas, harpies |
@@ -704,7 +706,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
     gorillas). **Duskpine Forest:** the Dark Keep (worgen), the Dark Spire (skeletons). **Mistvale:** the Starfallen Ruins
     (apparitions), the Great Glaive (moonkin), the Moon Tree with its stair (dryads, druids). **Sunscorch Expanse:** the
     Scarab Gate (silithids), the Hourglass Cave (scorpids, air elementals). **The Barrens:** the Watch Post (centaurs).
-    **Emberfern Crater:** the Hot Springs (gorillas, pterrordaxes), the Fungal Rock (the giant mushrooms). **Weeping Fen**
+    **Emberfern Crater:** the Hot Springs (gorillas, pterrordaxes, baskers), the Fungal Rock (the giant mushrooms). **Weeping Fen**
     (Wetlands folded in): the Burnt Inn (crocolisks, serpents), the Dragon's Cave. **Dun Khaldar:** the Mountain Gate (leper
     gnomes), the Snowbound Ruins (Alterac's; bears, yetis), the Frozen Lake (yetis). **Ashen Steppes:** the Slag Pit (dwarves,
     fire elementals), the Black Crag behind a lava moat with its chain bridge (dwarves), the Ash Pillar (fire elementals).
@@ -917,7 +919,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   brakes, low ferns, red, gold, blue and green crystal clusters, steam vents, and black **tar pools** (the deck's
   shallow-water cells, drawn as glossy tar with a mud rim; nothing grows in them), walled by big red rocks. Laid out
   from its own chunk deck (`scripts/chunk-decks.py`, `src/engine/chunks/crater.ts`). Mobs: velociraptor packs, Amberwing
-  Pterrordaxes, Tar Oozes, Blackpitch Lurkers, fire elementals (cinder golems and golemlings, as on the peaks) round the
+  Pterrordaxes, Tar Oozes, Blackpitch Lurkers, Ridgesail Baskers (sail-backed lizards, pairs and threes, 2026-12-17), fire elementals (cinder golems and golemlings, as on the peaks) round the
   Fire Plume, Mosscrest gorillas and silverbacks (shared with the jungle), and devilsaurs hunting with raptors.
   Landmarks: **the Fire Plume** (a black volcano 18 m across, a glowing lava mouth and lava runnels; fire elementals),
   **the Tar Pits** and **the Dinosaur Nest** (both moved from the jungle), and **the Crystal Pylon** (a stone obelisk
@@ -1874,6 +1876,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Cliffwing Chimaera | 320 | 18 | 1 s | 6 | The red canyons' chimaeras, one at first, then twos and threes: two-headed beasts always on the wing, as Stonetalon's, a black mane over the shoulders, long ridged horns, orange hide, cream fur and broad gold wings ragged at the edge; they rear back, then lunge, both heads snapping (2.4 m). Can't be interrupted |
 | Crystalback Basilisk | 260 | 16 | 1 s | 4 | The red canyons' basilisks, in twos to fours: a low six-legged lizard under a high dark shell spotted gold, teal crystals growing from it; rears back and snaps its jaws shut in a lunge (a 1.9 m reach). Slow. Can't be interrupted |
 | Rimrock Giant | 760 | 32 | 1.45 s | 9 | The Sorrowtide Coast's mountain giants (the red canyons' until 2026-12-17), an elite: a hunched hulk of light grey stone over twice the knight's height, a long stone face under a fluted crown (deep sockets, a grimace of teeth, a beard in great locks down its chest), shaggy yellow-green moss over the shoulders and back and round the face, long arms ending in huge fists; always alone, and passive: it leaves you be until you strike it (Steve). Very slow; a huge overhead two-fisted slam (a 2.7 m reach), barely moved by knockback. Can't be interrupted |
+| Ridgesail Basker | 250 | 15 | 0.9 s | 4 | Emberfern Crater's sail-backed lizards, as Un'Goro's diemetradons (2026-12-17), in pairs and threes: squat and heavy on four sprawled legs, yellow-green blotched darker, a tall red-brown sail on stiff spines from the shoulders to the hips and a low fin down the tail, a blunt head with two pale tusks; bites (`scripts/blender/sailback.py`, the crocolisk's road). |
 | Blackpitch Lurker | 260 | 16 | 1.1 s | 4 | The jungle's tar beasts (Un'Goro's, parked by the Tar Pits until an Un'Goro zone ships), alone at first, in twos further in: a hunched hulk of glossy blue-black tar 3 m tall, cords round its forearms and thighs, green moss only on top (head, shoulders and back) sprouting pale flowers, a small sunken face with pale eyes and a beard of moss tendrils, long arms ending in three great hooked claws; a normal mob, not an elite: a slow two-armed clawing slam. Hitting it interrupts it |
 | Sludgeroot Creeper | 260 | 16 | 1.1 s | 4 | The Weeping Fen's bog beasts, as the Wetlands' fen creepers (2026-12-17): the tar beast's body in deep blue with a teal mane of moss (a re-colour, `tarbeast-fen`). |
 | Rotroot Flayer | 520 | 25 | 1.3 s | 7 | A bog beast (Dire Maul's Warpwood moss flayers, Felwood's corrupted bog beasts), in the Jadeblight Weald: the tar beast's hunched hulk, 2.4 m (Steve: smaller) in a dark mossy hide, a deep green mane over its head and back with yellow flowers, a small sunken face with a moss beard, and great shards of crimson bark plating its arms and legs; a slow, heavy slam (1.8 m). Alone at first, then in pairs. Staggers only now and then |

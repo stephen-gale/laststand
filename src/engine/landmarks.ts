@@ -176,7 +176,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   scarabgate: { r: 12, back: 8, mobs: ['silithid', 'silithidreaver', 'silithidwasp'] }, // (the Scarab Wall and gong)
   hourglass: { r: 10, back: 7, mobs: ['scorpid', 'airelemental'] }, // (the Caverns of Time's mouth)
   watchpost: { r: 8, back: 6, mobs: ['centaur', 'centaurcaster', 'centaurbrute'] }, // (the Far Watch)
-  hotsprings: { r: 8, back: 6, mobs: ['gorilla', 'silverback', 'pterrordax'] }, // (Golakka)
+  hotsprings: { r: 8, back: 6, mobs: ['gorilla', 'silverback', 'pterrordax', 'sailback'] }, // (Golakka)
   burntinn: { r: 10, back: 7, mobs: ['crocolisk', 'snake', 'serpent'] }, // (Shady Rest)
   dragoncave: { r: 9, back: 7, mobs: ['crocolisk', 'serpent'] }, // (Onyxia's lair, Grim Batol: the Wetlands folded in)
   mountaingate: { r: 12, back: 9, mobs: ['gnome', 'radguard', 'sparkwright'] }, // (the Gates of Ironforge)

@@ -34,7 +34,7 @@ export const VOICE: Record<string, [VoiceFamily, number]> = Object.fromEntries([
   ...F('herd', 'kodo thunderlizard thunderhoof bull triceratops stegosaurus parasaurolophus apatosaurus'),
   ...F('herd', 'stag', 1.5),
   ...F('raptor', 'raptor velociraptor'),
-  ...F('raptor', 'basilisk crocolisk turtle', 0.75),
+  ...F('raptor', 'basilisk crocolisk turtle sailback', 0.75),
   ...F('trex', 'trex bogtyrant tyrantking'),
   ...F('dragon', 'drake drakonid drakonidcaster chimaera blackdrake blackdrakonid blackflamecaller'),
   ...F('dragon', 'whelp windserpent skycoil blackwhelp', 1.35),
