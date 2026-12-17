@@ -62,14 +62,18 @@ body.menu #quests { display: none; }
 #loot:active { transform: scale(0.94); filter: brightness(1.25); }
 @keyframes lootglint { to { box-shadow: var(--frame-gold), 0 0 24px #ffe490cc, 0 4px 10px #000a; } }
 #loot.hidden, body.menu #loot, body.ghost #loot, body.fallen #loot { display: none; }
-/* Auto-run: a striding boot beside the Hearthstone, dark steel; lit gold while he runs on by himself (tap again to stop). */
-#autorun { position: fixed; left: 78px; bottom: calc(env(safe-area-inset-bottom) + 24px); width: 50px; height: 50px; padding: 6px; border-radius: 50%; z-index: 3;
-  background: radial-gradient(circle at 50% 35%, #3a3f48, #0e1014 75%); border: 0; box-shadow: var(--frame), 0 4px 10px #000a; opacity: .85; }
-#autorun svg { width: 100%; height: 100%; display: block; }
+/* Auto-run beside the Hearthstone, and Use (in Loot's place): painted from his own boots and gloves (gearIcons.ts),
+   in an ability button's steel rim; Auto-run lit gold while he runs on by himself (tap again to stop). */
+#autorun { position: fixed; left: 78px; bottom: calc(env(safe-area-inset-bottom) + 24px); width: 52px; height: 52px; padding: 0; border-radius: 50%; z-index: 3; border: 0; background: #140c06;
+  box-shadow: 0 0 0 1px #000, 0 0 0 3px #8a8270, 0 0 0 4px #000, 0 5px 12px #000d; }
+.gearcv { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); border-radius: 50%; display: block; pointer-events: none; box-shadow: inset 0 0 0 1px #000; }
+#autorun .gearcv { filter: brightness(.8) saturate(.75); }
 #autorun:active { transform: scale(0.94); }
-#autorun.on { opacity: 1; background: radial-gradient(circle at 50% 35%, #6a5226, #1a1206 75%); box-shadow: var(--frame-gold), 0 0 16px #e8c87299, 0 4px 10px #000a; animation: autorunglow 1s ease-in-out infinite alternate; }
-@keyframes autorunglow { to { box-shadow: var(--frame-gold), 0 0 24px #e8c872cc, 0 4px 10px #000a; } }
+#autorun.on { box-shadow: 0 0 0 1px #000, 0 0 0 3px #e8c872, 0 0 0 4px #000, 0 0 16px #e8c87299, 0 5px 12px #000d; animation: autorunglow 1s ease-in-out infinite alternate; }
+#autorun.on .gearcv { filter: none; }
+@keyframes autorunglow { to { box-shadow: 0 0 0 1px #000, 0 0 0 3px #e8c872, 0 0 0 4px #000, 0 0 26px #e8c872cc, 0 5px 12px #000d; } }
 #autorun.hidden, body.menu #autorun, body.fallen #autorun { display: none; }
+#loot.use { padding: 0; animation: none; box-shadow: 0 0 0 1px #000, 0 0 0 3px #8a8270, 0 0 0 4px #000, 0 0 14px #b8e07a88, 0 5px 12px #000d; }
 /* The cast bar, under his health: blue filling to the end, as WoW's (red and "Interrupted" if stopped short). */
 #castbar { position: fixed; left: 0; top: 0; width: 140px; height: 16px; border-radius: 3px; background: #000c; box-shadow: 0 0 0 1px #000, 0 0 0 2px #8a7a5a;
   pointer-events: none; z-index: 1; overflow: hidden; display: none; will-change: transform; }
