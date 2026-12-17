@@ -311,6 +311,7 @@ deck('haunted', [
     ('wraithstones', 'piece', 'The Wraith Stones', 'the stones ringed by dead trees', ring, H, None, {'mark': 'wraithstones'}),
     ('barn', 'piece', 'The Abandoned Farm', 'the barn against the wood', side, H, None, {'mark': 'barn'}),
     ('darkkeep', 'piece', 'The Dark Keep', 'the keep against the wood', side, H, None, {'mark': 'darkkeep'}),
+    ('spidernest', 'piece', "The Widows' Hollow", 'the widows\' nest in the lee of a crescent of dead wood', hollow, H, None, {'mark': 'spidernest'}),  # (Duskwood's spiders, from the Highbough Wilds, 2026-12-17)
     ('darkspire', 'piece', 'The Dark Spire', 'the spire beside a long stand of dead wood', ridge, H, None, {'mark': 'darkspire'}),
     ('deadwood', 'link', 'The Dead Wood', 'two big stands of dead wood', twin, H, None),
     ('misty', 'link', 'Misty Glades', 'small stands everywhere', scatter, H, None),
@@ -520,7 +521,6 @@ deck('forest', [
     ('tower', 'piece', 'The Old Tower', 'the tower in the lee of a crescent of wood', hollow, '#', None, {'mark': 'tower'}),
     ('farm', 'piece', 'The Farmstead', 'the farmstead out in a wide clearing', open_piece, '#', None, {'mark': 'farm'}),
     ('stones', 'piece', 'The Standing Stones', 'the stones in a ring of trees', ring, '#', None, {'mark': 'stones'}),
-    ('spidernest', 'piece', "The Widows' Hollow", 'the widows\' nest in the lee of a crescent of dark wood', hollow, '#', None, {'mark': 'spidernest'}),
     # (The WoW zone census's, 2026-12-16: Feralas's sights.)
     ('greatruin', 'piece', 'The Fallen Citadel', 'the citadel ruin against the wood', side, '#', None, {'mark': 'greatruin'}),
     ('ogrecamp', 'piece', 'The Ogre Camp', "the ogres' camp in the lee of a crescent of wood", hollow, '#', None, {'mark': 'ogrecamp'}),

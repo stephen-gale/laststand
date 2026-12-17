@@ -1,4 +1,4 @@
-// The Highbough Wilds' chunks (docs/zone-chunks.md): open country, each map 22 x 22 cells (4 m each), north at the top;
+// The Highbough Wilds's chunks (docs/zone-chunks.md): open country, each map 22 x 22 cells (4 m each), north at the top;
 // chunks.ts explains the letters. Edges are open: chunks sit beside anything and the warp bends the seams away.
 import type { ChunkDef } from '../chunks';
 
@@ -127,31 +127,6 @@ export const FOREST_CHUNKS: ChunkDef[] = [
       '....###############...',
       '....######.#######....',
       '.....####...#####.....',
-    ] },
-  { id: 'spidernest', name: "The Widows' Hollow", role: 'piece', mark: 'spidernest', // the widows' nest in the lee of a crescent of dark wood
-    map: [
-      '........#######.......',
-      '......###########.....',
-      '....###############...',
-      '...#################..',
-      '..###################.',
-      '..###################.',
-      '..###################.',
-      '...######.....######..',
-      '....####.......####...',
-      '...........L..........',
-      '......................',
-      '....C............C....',
-      '......................',
-      '...........C..........',
-      '..###.................',
-      '.#####...........##...',
-      '#######.........######',
-      '########.......#######',
-      '########..C....#######',
-      '#######.......########',
-      '.#####.........#######',
-      '................####..',
     ] },
   { id: 'greatruin', name: "The Fallen Citadel", role: 'piece', mark: 'greatruin', // the citadel ruin against the wood
     map: [
