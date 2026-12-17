@@ -1635,9 +1635,9 @@ export class View {
       for (const cell of [...molten].sort()) { if (k++ % 3) continue; const [cx, cz] = cell.split(',').map(Number), p = this.pool(5, fel ? 0x6aff40 : 0xff7a30, 0.28); p.position.set((cx + 0.5) * CELL, 0.06, (cz + 0.5) * CELL); this.caveBits.add(p); this.flames.push({ s: new THREE.Sprite(), pool: p, k: Math.random() * 10 }); }
     }
     const MOUTH: Record<string, { ground: number; props: [string, number][]; lights: boolean }> = {
-      peaks: { ground: 0x4a3e3a, props: [['rock_b', 0.9], ['rock_d', 0.8], ['rock_a', 1.1], ['rock_c', 1], ['hw_ribcage', 1.1], ['sz_dead_1', 1.8]], lights: true },
+      peaks: { ground: 0x4a3e3a, props: [['rock_b', 0.9], ['rock_d', 0.8], ['rock_a', 1.1], ['rock_c', 1], ['hw_ribcage', 1.1], ['un_dead_1', 1.8]], lights: true },
       haunted: { ground: 0x4e4436, props: [['hw_dead_m', 1.4], ['hw_dead_l', 1.5], ['hw_pine_o', 1.7], ['hw_gravestone', 1.1], ['hw_pumpkin', 0.9], ['hw_pine_y', 1.8]], lights: true },
-      plains: { ground: 0x7e9a48, props: [['f_rock_3_b', 0.9], ['sz_oak_2', 1.8], ['un_birch_3', 1.8], ['f_bush_2_a', 1.2], ['f_bush_4_a', 1.2], ['sz_oak_1', 2]], lights: false },
+      plains: { ground: 0x7e9a48, props: [['f_rock_3_b', 0.9], ['un_oak_2', 1.8], ['un_birch_3', 1.8], ['f_bush_2_a', 1.2], ['f_bush_4_a', 1.2], ['un_oak_1', 2]], lights: false },
       jungle: { ground: 0x46562c, props: [['sw_bush_3', 1.6], ['sw_bush_4', 1.4], ['sw_palm_3', 2.4], ['sw_bamboo_3', 2.2], ['hw_post_skull', 1.1], ['sw_palm_4', 2.2]], lights: true },
     };
     const m0 = MOUTH[c.kind];
