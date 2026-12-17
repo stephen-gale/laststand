@@ -37,7 +37,7 @@ import { GIVER_SPOTS, inTown } from './engine/town';
 import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type SyncResult } from './ui/cloud';
 import { checkToken, getToken, setToken } from './ui/github';
 import { clearRun, loadRun, saveRun, whereOf, type RunSave } from './ui/runSave';
-import { CharStage, RACE_SCENE, type RaceScene } from './ui/charStage';
+import { CharStage, RACE_SCENE } from './ui/charStage';
 import { activeId, characters, deleteCharacter, ensureTestCharacter, isStale, newCharacter, newcomer, renameCharacter, selectCharacter, TEST_ID } from './ui/roster';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -602,7 +602,6 @@ async function start() {
   // (The one in a run, beside pause.)
   { const g = $('gmute'); g.innerHTML = SPEAKER(isMuted()); g.setAttribute('aria-label', isMuted() ? 'Unmute' : 'Mute'); g.addEventListener('click', toggleMute); }
   let stage: CharStage | null = null; // the character select's dais, while the home screen is up
-  let homeScene: RaceScene | null = null; // the picked character's homeland: its ambience heard on the home screens
   let portrait: Portrait | null = null; // the paper doll's 3D knight, while the Character screen is up
   /** `refresh`: the same screen updated (a talent picked, an item equipped): no entrance animation, and it stays
    *  scrolled where it was. */
@@ -727,7 +726,6 @@ async function start() {
       stage?.show(figureOf(p.cls, race), shownWorn(p), restStyle(p), CLASS_COLOUR[p.cls], race, p.cls);
       const sel = overlay.querySelector<HTMLElement>('.charsel')!, sc = RACE_SCENE[race];
       sel.style.setProperty('--cc', CLASS_COLOUR[p.cls]); sel.style.setProperty('--sky', sc.sky[0]); sel.style.setProperty('--hz', sc.sky[1]);
-      homeScene = sc; // (their homeland's ambience)
       const name = $('selname'); name.textContent = nameOf(p); name.style.color = CLASS_COLOUR[p.cls];
       $('selline').textContent = `Level ${p.level} ${RACE_NAMES[race]} ${CLASS_NAMES[p.cls]}`;
       $('selwhere').textContent = whereOf(r.run) ?? p.city ?? 'Yet to set out';
@@ -1398,7 +1396,7 @@ async function start() {
     // The music of the ground you're on (none on the home screen; quieter while paused or fallen).
     const home = document.body.classList.contains('menu');
     setMusic(home ? null : groundOf(state.place), paused || state.phase !== 'fight');
-    setAmbience(home ? homeScene?.amb ?? null : groundOf(state.place), home ? { fire: homeScene?.braziers ? 7 : Infinity, church: Infinity } : nearSounds(), home ? false : paused || state.phase !== 'fight', home); // (on the home screens, the homeland's, calm, with the braziers' soft crackle)
+    setAmbience(home ? null : groundOf(state.place), home ? { fire: Infinity, church: Infinity } : nearSounds(), home ? false : paused || state.phase !== 'fight', home); // (on the home screens, only a fire crackling softly)
     // HUD.
     const p = state.player, hp = Math.max(0, p.hp);
     hpFill.style.width = `${hp / p.maxHp * 100}%`; hpText.textContent = `${Math.ceil(hp)} / ${p.maxHp}`;

@@ -407,7 +407,8 @@ function stop(l: Loop, fade: number) {
   setTimeout(() => { try { l.src?.stop(); } catch { /* (never started) */ } l.gain.disconnect(); }, fade * 1000 + 200);
 }
 /** Each frame: the ground you're on (null: none), how far the nearest camp fire and church are (Infinity: none),
- *  whether it's hushed (paused or fallen), and whether it's a home screen (always calm). */
+ *  whether it's hushed (paused or fallen), and whether it's a home screen: there only a fire crackling softly, no
+ *  birdsong or wind (Steve, 2026-12-17), whatever the homeland. */
 export function setAmbience(ground: Ground | null, near: { fire: number; church: number }, ducked = false, menu = false) {
   if (!ctx) return;
   if (!ambGain || !ambLp) {
@@ -415,11 +416,11 @@ export function setAmbience(ground: Ground | null, near: { fire: number; church:
     ambGain = ctx.createGain(); ambGain.gain.value = AMB_VOLUME; ambGain.connect(ambLp);
   }
   const t = ctx.currentTime;
-  const key = ground ? AMB_OF[ground] ?? ground : null, calm = menu || ground === 'town';
+  const key = menu ? 'fire' : ground ? AMB_OF[ground] ?? ground : null, calm = menu || ground === 'town';
   ambGain.gain.setTargetAtTime(AMB_VOLUME * (ducked ? 0.35 : 1) * (calm ? CALM.level : 1), t, 0.3);
   ambLp.frequency.setTargetAtTime(calm ? CALM.lp : WILD_LP, t, 0.3);
   if ((bed?.key ?? null) !== key) { if (bed) stop(bed, 2.5); bed = key ? loop(key, ambGain, 3) : null; }
-  if (!key) { if (fire) { stop(fire, 1); fire = null; } return; }
+  if (!key || menu) { if (fire) { stop(fire, 1); fire = null; } return; }
   // The fire: started on first coming near one, its level following the nearest.
   const f = Math.max(0, 1 - near.fire / FIRE_NEAR);
   if (!fire && f > 0) fire = loop('fire', ambGain, 0.5, 0);
