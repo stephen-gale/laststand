@@ -67,6 +67,7 @@ export interface Enemy {
   wander?: Vec; // waiting at camp: where it's pacing to
   bolting?: boolean; // this wind-up is for its bolt (EnemyDef.bolt), not a blow
   rare?: string; // a rare elite (RARE): its own name; tougher, a silver frame, always a blue, likelier an epic
+  fought?: Vec; // where you stood when you last hurt its camp: it gives up the chase only once you're CAMP.leash past it (so kiting it, hitting as you go, is fine)
   onPet?: boolean; // the Hunter's pet bit it (Growl): it fights the pet till the pet falls
   slot?: number; // a camp's: which of its camp's enemies it is (CampDef.enemies), so that one alone comes back once it's killed
   loot?: QuestId[]; // dead: quest items its body holds, one per quest, till you loot it (CORPSE: one Loot takes every body near)
