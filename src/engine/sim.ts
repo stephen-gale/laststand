@@ -14,7 +14,7 @@ import { along, route } from './nav';
 import { GIVER_SPOTS, inTown } from './town';
 import { BIOME_LABEL } from './names';
 import { ZONE_PLANS } from './plans';
-import { landingPlace, placeAt, placesOf } from './explore';
+import { placeAt, placesOf } from './explore';
 import { CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneMobs, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type ZoneKind, type CampDef, type Zone } from './world';
 
 /** The zone you're in, and your city (its tavern, where the Hearthstone always brings you). */
@@ -107,7 +107,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   const s: State = { tick: 0, seed, worldSeed, townSeed: runSeed(worldSeed), shots: [], phase: 'fight', player: { ...newPlayer(z.start), facing: landFacing(z) }, enemies: [], nextId: 1,
     camps: freshCamps(worldSeed, z),
     level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], have: { ...build.have },
-    kills: 0, killsBy: {}, givers: [], questZone: 'forest', quests: 0, boss: null, recent: { zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))), paths: (build.recent?.paths ?? Object.keys(build.recent?.done ?? {}) as Ground[]).filter(k => (ZONES as string[]).includes(k)) }, // (paths: a character from before flight masters were found keeps the zones it's handed quests in) // (been: a character from before it was kept starts with the zones flown to lately)
+    kills: 0, killsBy: {}, givers: [], questZone: 'forest', quests: 0, boss: null, recent: { zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))), paths: (build.recent?.paths ?? Object.keys(build.recent?.done ?? {}) as Ground[]).filter(k => (ZONES as string[]).includes(k)), explored: Object.fromEntries(Object.entries(build.recent?.explored ?? {}).filter(([k]) => (ZONES as string[]).includes(k)).map(([k, v]) => [k, [...(v ?? [])]])) }, // (paths: a character from before flight masters were found keeps the zones it's handed quests in) // (been: a character from before it was kept starts with the zones flown to lately)
     shrines: z.shrines.map(sh => ({ id: sh.id, kind: sh.kind, used: false })), buff: null, zapT: 0, place: z.kind === 'town' ? 'town' : null };
   s.player.hp = s.player.maxHp = mods(s).maxHp;
   updatePet(s, []); // (her pet at her side from the start)
@@ -408,32 +408,39 @@ function abandon(s: State, k: number, ev: GameEvent[]) {
   layOut(s);
 }
 
-/** Reaching the zone the quests moved to: the breadcrumb's XP. */
+/** The breadcrumb (Steve 2026-12-17, as WoW's letters from one zone to the next): a letter for the settlement of the
+ *  zone the quests moved to, delivered walking in through its walls: its XP, and its flight master found. */
 function updateCrumb(s: State, ev: GameEvent[]) {
-  if (!s.crumb || hereKind(s) !== s.crumb) return;
+  if (!s.crumb || hereKind(s) !== s.crumb || s.tick % 6) return;
+  const z = zone(s.worldSeed);
+  if (!z.town || !inTown(z.town, s.player.pos, 1)) return;
   const xp = questXpOf(s, QUEST.xp * CHAIN.crumb);
-  ev.push({ type: 'crumb', to: s.crumb, xp });
+  ev.push({ type: 'crumb', to: s.crumb, xp, name: z.town.name });
   s.crumb = null;
   gainXp(s, xp, s.player.pos, ev, true);
+  if (!knowsPath(s, hereKind(s))) { (s.recent.paths ??= []).push(hereKind(s) as Ground); ev.push({ type: 'flightPath', zone: hereKind(s), name: z.town.name }); }
 }
 
-/** Exploring (explore.ts): walking into a place of the zone not yet found this visit shows it on the map and brings up
- *  "Discovered: [its name]" with some XP; the place you land in is known from the start. Every place found: the zone
- *  explored. Looked at four times a second. */
+/** The places of a zone you've found, kept for good (the zone's map grey elsewhere till then). */
+export const exploredIn = (s: State, k: ZoneKind): number[] => s.recent.explored?.[k as Ground] ?? [];
+
+/** Exploring (explore.ts): walking into a place of the zone not yet found shows it on the map for good (Steve
+ *  2026-12-17: "Zone map stays grey until you've explored parts of it like in wow") and brings up "Discovered: [its
+ *  name]" with some XP. Every place found: the zone explored. Looked at four times a second. */
 function updateDiscover(s: State, ev: GameEvent[]) {
   if (s.tick % 15) return;
   const z = zone(s.worldSeed);
   if (z.kind === 'town') return;
   const places = placesOf(z);
   if (!places.length) return;
-  if (s.seen?.seed !== s.worldSeed || !s.seen.areas) { const l = landingPlace(z); s.seen = { seed: s.worldSeed, areas: l >= 0 ? [l] : [] }; }
-  const p = s.player.pos, seen = s.seen, k = placeAt(z, p);
-  if (k < 0 || seen.areas.includes(k)) return;
-  seen.areas.push(k);
+  const all = s.recent.explored ??= {}, areas = all[z.kind as Ground] ??= [];
+  const p = s.player.pos, k = placeAt(z, p);
+  if (k < 0 || areas.includes(k)) return;
+  areas.push(k);
   const xp = s.level >= MAX_LEVEL ? 0 : Math.max(1, Math.round(xpToNext(s.level) * DISCOVER.xp));
   ev.push({ type: 'discover', name: places[k].name, xp, pos: { ...p } });
   gainXp(s, xp, p, ev, true);
-  if (seen.areas.length === places.length) ev.push({ type: 'explored', zone: z.kind });
+  if (areas.length === places.length) ev.push({ type: 'explored', zone: z.kind });
 }
 
 /** A taken quest's done: back to its giver to hand it in. */

@@ -15,7 +15,7 @@ export type Goal = Vec & { glyph?: string };
 const PX = 2; // map pixels a metre
 const SPAN = 126; // metres from the middle to the window's edge (zoomed out: most of the world at a glance)
 const FOREST = '#24361f', PATH = '#9a8556', TOWN = '#b3a78c', WALL = '#4a4236', RIDGE = '#14130e';
-const AREA: Record<string, { open: string; shut: string }> = {
+export const AREA: Record<string, { open: string; shut: string }> = {
   forest: { open: '#5e7a3c', shut: '#24361f' },
   cave: { open: '#77746c', shut: '#26241f' },
   crypt: { open: '#6a7a64', shut: '#1c2420' },
@@ -36,9 +36,9 @@ const AREA: Record<string, { open: string; shut: string }> = {
   barrens: { open: '#c8b070', shut: '#6e5a2a' },
 };
 
-/** The full map's fog: every place of the zone (explore.ts) and those not yet found this visit. */
+/** The full map's fog: every place of the zone (explore.ts) and those not yet found (`Recent.explored`). */
 export interface Fog { all: Place[]; hidden: Place[] }
-const FOG = '#14110cf5';
+const FOG = '#5a5650f2'; // (grey, as WoW's unexplored map)
 
 /** How far the window reaches in a zone with bounds (the city): it's small, so closer in. */
 const SPAN_SMALL = 50;
@@ -159,8 +159,8 @@ export class MiniMap {
     g.lineWidth = 3 * S / 100; g.strokeStyle = '#000000'; g.strokeText('N', nx, ny); g.fillStyle = '#f2d48a'; g.fillText('N', nx, ny);
   }
 
-  /** The whole world, north up, fitted to a canvas (the full map), him the arrow. */
-  drawAll(el: HTMLCanvasElement, p: Vec, facing: number, goals: Goal[] = [], marks: Mark[] = [], fog?: Fog) {
+  /** The whole zone, north up, fitted to a canvas (the zone map), him the arrow (`p` null: a zone he isn't in). */
+  drawAll(el: HTMLCanvasElement, p: Vec | null, facing: number, goals: Goal[] = [], marks: Mark[] = [], fog?: Fog) {
     const dpr = Math.min(devicePixelRatio, 2), w = Math.round(el.clientWidth * dpr), h = Math.round(el.clientHeight * dpr);
     if (el.width !== w || el.height !== h) { el.width = w; el.height = h; }
     // (Just the zone's bounds: all the grid, or the city's stretch.)
@@ -170,7 +170,7 @@ export class MiniMap {
     g.clearRect(0, 0, w, h);
     g.imageSmoothingEnabled = false;
     g.drawImage(m, sx, sy, sw, sh, ox, oy, sw * k, sh * k);
-    // The places not yet found this visit: under a soft dark fog, as WoW's unexplored map (the marks still show on it).
+    // The places not yet found: under a soft grey fog, as WoW's unexplored map (the marks still show on it).
     if (fog?.hidden.length) {
       const f = document.createElement('canvas'); f.width = w; f.height = h;
       const fg = f.getContext('2d')!, mpx = PX * k; // (screen pixels a metre)
@@ -190,7 +190,7 @@ export class MiniMap {
     g.strokeStyle = '#b08a4a'; g.lineWidth = 2 * dpr; g.strokeRect(ox, oy, sw * k, sh * k);
     for (const m of marks) mark(g, X(m.x), Y(m.z), 13 * dpr, m);
     for (const o of goals) if (o.glyph) glyphMark(g, X(o.x), Y(o.z), 26 * dpr, o.glyph); else questMark(g, X(o.x), Y(o.z), 18 * dpr);
-    arrow(g, X(p.x), Y(p.z), 1.6 * dpr, facing, 0);
+    if (p) arrow(g, X(p.x), Y(p.z), 1.6 * dpr, facing, 0); // (none on another zone's map)
   }
 }
 
@@ -218,7 +218,7 @@ function glyphMark(g: CanvasRenderingContext2D, x: number, y: number, size: numb
 }
 
 /** A shrine: a glowing orb in its colour. Loot: a cut gem in its rarity's colour (as the gem in its beam). */
-function mark(g: CanvasRenderingContext2D, x: number, y: number, size: number, m: Mark) {
+export function mark(g: CanvasRenderingContext2D, x: number, y: number, size: number, m: Mark) {
   if (m.kind === 'giver') { glyphMark(g, x, y, size * 1.9, m.glyph ?? '!', m.colour); return; }
   if (m.kind === 'flight') {
     // The flight master: a gold wing, its feathers fanning down and back.

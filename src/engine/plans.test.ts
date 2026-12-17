@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CHUNK_GRID } from './chunks';
-import { OPPOSITE, ZONE_PLANS } from './plans';
+import { OPPOSITE, SIDE_STEP, WORLD_GRID, ZONE_PLANS } from './plans';
 import { newGame, step } from './sim';
 import type { Input } from './types';
 import { CELL, ZONES, campTypes, standable, zone, zoneKind, zoneSeed, type DungeonKind, type ZoneKind } from './world';
@@ -96,6 +96,16 @@ describe('zone plans', () => {
     for (let t = 0; t < 60 * 12 && zoneKind(st.worldSeed) === 'plains'; t++) st = step(st, { ...idle, move }).state;
     expect(zoneKind(st.worldSeed)).toBe('town');
     expect(Math.hypot(st.player.pos.x - out.land.x, st.player.pos.z - out.land.z)).toBeLessThan(1);
+  });
+
+  it('every zone and the city on the world map, each pass joining neighbours on it the way it faces', () => {
+    for (const k of [...ZONES, 'town' as const]) expect(WORLD_GRID[k], k).toBeDefined();
+    const at = Object.values(WORLD_GRID).map(c => c!.join(','));
+    expect(new Set(at).size).toBe(at.length); // (no two in one place)
+    for (const k of ZONES) for (const e of ZONE_PLANS[k]!.exits) {
+      const [x, y] = WORLD_GRID[k]!, [dx, dy] = SIDE_STEP[e.side];
+      expect(WORLD_GRID[e.to], `${k} ${e.side} -> ${e.to}`).toEqual([x + dx, y + dy]);
+    }
   });
 
   it('every pass can be walked out of from its landing, nothing in the way', () => {

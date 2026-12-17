@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canLoot, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, townOf, newGame as freshGame, nextZone, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
+import { canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, townOf, newGame as freshGame, nextZone, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
 /** A game whose character has found every flight master (most tests fly about; flight paths have their own test). */
 const newGame = (...a: Parameters<typeof freshGame>) => { const s = freshGame(...a); if (!a[2]?.recent?.paths) s.recent.paths = [...ZONES] as never; return s; };
 import { route } from './nav';
@@ -26,7 +26,7 @@ const C3 = [...zone(7).camps].filter(c => !c.boss && farFromMarks(c)).sort((a, b
 function arena(...placed: [EnemyType, number, number][]): State {
   const s = newGame(1);
   s.shrines.forEach(sh => { sh.used = true; }); // no shrine buffs unless a test wants one
-  s.seen = { seed: s.worldSeed, areas: placesOf(zone(s.worldSeed)).map((_, k) => k) }; // (the zone explored: no discovery XP unless a test wants it)
+  s.recent.explored = { [zone(s.worldSeed).kind]: placesOf(zone(s.worldSeed)).map((_, k) => k) }; // (the zone explored: no discovery XP unless a test wants it)
   for (const c of s.camps) { c.status = 'cleared'; c.timer = 999; }
   s.player.pos = { ...O }; s.player.facing = Math.PI;
   s.enemies = placed.map(([type, x, z], k): Enemy => ({ id: k + 1, type, level: s.level, camp: C3.id, home: { x: O.x + x, z: O.z + z }, pos: { x: O.x + x, z: O.z + z }, knock: { x: 0, z: 0 }, facing: 0, hp: ENEMIES[type].hp, maxHp: ENEMIES[type].hp, state: 'chase', t: 0, cd: 99, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 }));
@@ -701,7 +701,7 @@ describe('a run', () => {
     expect(h.s.quests).toBe(4);
   });
 
-  it('a quest card shows a choice of rewards from the start, of your own class and different pieces; reaching the zone the quests moved to pays a breadcrumb', () => {
+  it('a quest card shows a choice of rewards from the start, of your own class and different pieces; walking into the settlement of the zone the quests moved to delivers the letter (a breadcrumb)', () => {
     const s = newGame(7, zoneSeed(7, 'town'), { level: 12, xp: 0, cls: 'mage' });
     for (const g of s.givers) {
       expect(g.rewards).toHaveLength(CHAIN.rewards);
@@ -709,12 +709,15 @@ describe('a run', () => {
       expect(new Set(g.rewards!.map(i => i.kind)).size).toBeGreaterThan(1);
     }
     const t = structuredClone(s); there(t); t.crumb = t.questZone; t.enemies = [];
-    const r = run(t, 1), paid = r.events.find(e => e.type === 'crumb');
+    t.player.pos = { x: zone(t.worldSeed).town!.x + 60, z: zone(t.worldSeed).town!.z }; // (in the zone but not yet at its settlement: nothing)
+    expect(run(t, 12).events.some(e => e.type === 'crumb')).toBe(false);
+    t.player.pos = { ...zone(t.worldSeed).flight.at }; // (the letter's for the settlement)
+    const r = run(t, 6), paid = r.events.find(e => e.type === 'crumb');
     expect(paid && paid.type === 'crumb' && paid.xp).toBeGreaterThan(0); expect(r.s.crumb).toBeNull();
     expect(run(r.s, 1).events.some(e => e.type === 'crumb')).toBe(false); // (once)
   });
 
-  it('exploring: the landing place known, each other place found once a visit for XP and its name, then the zone explored', () => {
+  it('exploring: each place found once for good, for XP and its name, then the zone explored', () => {
     const seed = zoneSeed(7, 'moonwood'), z = zone(seed), places = placesOf(z);
     expect(places.length).toBeGreaterThanOrEqual(15);
     expect(new Set(places.map(p => p.name)).size).toBe(places.length); // (no two of one name)
@@ -725,7 +728,7 @@ describe('a run', () => {
     expect(withMark.name).toBe(MARK_NAMES[m.kind]);
     let s = newGame(7, seed); s.enemies = []; s.camps = [];
     s = run(s, 16).s;
-    expect(s.seen!.areas).toEqual([landingPlace(z)]);
+    expect(exploredIn(s, z.kind)).toContain(landingPlace(z)); // (where you stand found at once)
     // (A new character's finds give just 1 XP: walking out of the city mustn't level you, Steve 2026-12-17.)
     const fresh = structuredClone(s); fresh.player.pos = inPlace(withMark);
     const early = run(fresh, 16).events.find(e => e.type === 'discover');
@@ -737,12 +740,12 @@ describe('a run', () => {
     expect(found && found.type === 'discover' && found.name).toBe(withMark.name);
     expect(found && found.type === 'discover' && found.xp).toBeGreaterThan(0);
     expect(found && found.type === 'discover' && found.xp).toBeLessThan(xpToNext(10) / 50); // (very small)
-    expect(r.s.seen!.areas).toContain(k);
+    expect(exploredIn(r.s, z.kind)).toContain(k);
     expect(run(r.s, 32).events.some(e => e.type === 'discover')).toBe(false);
     // (Every other place: the zone explored, once.)
     let t = r.s, explored = 0;
     for (const p of places) { t.player.pos = inPlace(p); const q = run(t, 16); explored += q.events.filter(e => e.type === 'explored').length; t = q.s; }
-    expect(t.seen!.areas.length).toBe(places.length);
+    expect(exploredIn(t, z.kind).length).toBe(places.length);
     expect(explored).toBe(1);
   });
 
@@ -1593,7 +1596,7 @@ describe('levelling pace', () => {
     const at = (level: number, mob: number) => {
       const s = newGame(1, 7, { level, xp: 0 }); s.shrines.forEach(sh => { sh.used = true; });
       // (Out in the arena, not inside the settlement's walls where it would evade; nothing else about, the zone explored.)
-      s.seen = { seed: s.worldSeed, areas: placesOf(zone(s.worldSeed)).map((_, k) => k) }; for (const c of s.camps) { c.status = 'cleared'; c.timer = 999; }
+      s.recent.explored = { [zone(s.worldSeed).kind]: placesOf(zone(s.worldSeed)).map((_, k) => k) }; for (const c of s.camps) { c.status = 'cleared'; c.timer = 999; }
       s.player.pos = { ...O };
       const p = s.player.pos; s.enemies = [{ id: 900, type: 'brute', level: mob, camp: 0, home: { ...p }, pos: { x: p.x, z: p.z - 1.6 }, knock: { x: 0, z: 0 }, facing: 0, hp: 1, maxHp: 130, state: 'chase', t: 0, cd: 99, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 }];
       return run(s, secs(6), { strike: true }).s.xpRun;
@@ -2192,7 +2195,7 @@ describe('fresh quests', () => {
     expect(s.recent.quests[0]).toBe(q);
     const next = newGame(8, 7, { level: 1, xp: 0, recent: s.recent });
     expect(next.recent).toEqual(s.recent);
-    expect(freshGame(8, 7, { level: 1, xp: 0, recent: { zones: ['nowhere' as 'jungle', 'jungle'], quests: ['gone' as QuestId] } }).recent).toEqual({ zones: ['jungle'], quests: [], been: ['jungle', 'plains'], done: {}, paths: [] }); // (level 1: the quests in the starting zone, never been in before);
+    expect(freshGame(8, 7, { level: 1, xp: 0, recent: { zones: ['nowhere' as 'jungle', 'jungle'], quests: ['gone' as QuestId] } }).recent).toEqual({ zones: ['jungle'], quests: [], been: ['jungle', 'plains'], done: {}, paths: [], explored: {} }); // (level 1: the quests in the starting zone, never been in before);
   });
 
   it('finds a flight master by walking up to him, flies only to those found, and walks you on towards the quests (Steve 2026-12-17)', () => {

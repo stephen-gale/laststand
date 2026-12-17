@@ -10,8 +10,9 @@ import '@fontsource/alegreya-sans/latin-800.css';
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, MOB, SHRINE, con, questLevel, type QuestDef, SHRINE_NAMES, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, spent, tierOpen, xpToNext } from './engine/talents';
 import { sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, setProgress, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
-import { awayAt, nodeNear, atQuests, giverHere, giverXp, baseOf, canLoot, canRevive, cycleTargets, flights, hereKind, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
-import { landingPlace, placeAt, placesOf } from './engine/explore';
+import { awayAt, nodeNear, atQuests, giverHere, giverXp, baseOf, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
+import { placeAt, placesOf } from './engine/explore';
+import { drawWorldMap, worldMapAt } from './ui/worldMap';
 import { WORLD_SEED, ZONES, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './engine/names';
 import { MARK_NAMES } from './engine/landmarks';
@@ -234,19 +235,48 @@ async function start() {
       : here.some(g => g.status === 'offer') ? { glyph: '!', colour: '#ffd200' }
       : here.some(g => g.status === 'taken') ? { glyph: '?', colour: '#a8a8a8' } : null;
   };
-  /** The places of the zone not yet found this visit (the full map hides them: explore.ts). */
-  const fogOf = () => {
-    const z = zone(state.worldSeed), all = placesOf(z), known = state.seen?.seed === state.worldSeed ? state.seen.areas : [landingPlace(z)];
-    return { all, hidden: all.filter((_, k) => !known.includes(k)) };
+  /** The places of a zone not yet found (kept for good, as WoW's map: explore.ts, `Recent.explored`). */
+  const fogOf = (k: ZoneKind = hereKind(state), z = zone(state.worldSeed)) => {
+    const all = placesOf(z), known = exploredIn(state, k);
+    return { all, hidden: all.filter((_, i) => !known.includes(i)) };
   };
-  // Tap the mini map: the whole map takes over the screen (the game waits); × or a tap closes it.
-  const worldmap = $('worldmap');
+  // Tap the mini map: the zone's map takes over the screen (the game waits); its World map button zooms out to every
+  // zone (worldMap.ts), and a zone tapped there zooms in to its map. × closes it.
+  const worldmap = $('worldmap'), wmCanvas = worldmap.querySelector('canvas')!, wmTitle = worldmap.querySelector('.ttl')!, wmBack = worldmap.querySelector('.world') as HTMLButtonElement;
+  const elsewhere = new MiniMap(document.createElement('canvas')); // (another zone's map, drawn from the world map)
+  let mapShows: ZoneKind | 'world' = 'world';
+  const showZoneMap = (k: ZoneKind) => {
+    mapShows = k; wmBack.hidden = false; worldmap.classList.remove('wide');
+    wmTitle.textContent = k === 'town' ? townOf(state).name : `${BIOME_LABEL[k]}${k in ZONE_LEVEL ? ` (${ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]})` : ''}`;
+    if (k === hereKind(state)) { minimap.drawAll(wmCanvas, state.player.pos, state.player.facing, mapGoals(), mapMarks(), fogOf()); return; }
+    const z = zone(zoneSeed(state.townSeed, k));
+    elsewhere.setWorld(zoneSeed(state.townSeed, k), z);
+    // (Somewhere else: no arrow; its flight master once you've found it, its passes, and its fog.)
+    const marks: Mark[] = [...(k === 'town' || knowsPath(state, k) ? [{ ...z.flight.at, kind: 'flight' as const, colour: '#ffd200' }] : []),
+      ...(z.exits ?? []).map(e => ({ x: e.at.x, z: e.at.z, kind: 'giver' as const, colour: '#9fd3ff', glyph: ({ n: '^', s: 'v', e: '>', w: '<' } as const)[e.side] }))];
+    elsewhere.drawAll(wmCanvas, null, 0, [], marks, fogOf(k, z));
+  };
+  const showWorldMap = () => {
+    mapShows = 'world'; wmBack.hidden = true; worldmap.classList.add('wide'); wmTitle.textContent = 'The World';
+    drawWorldMap(wmCanvas, { here: hereKind(state), pos: state.player.pos, facing: state.player.facing, quests: state.questZone ?? null, crumb: state.crumb ?? null,
+      known: k => k === 'town' || knowsPath(state, k), explored: k => k === 'town' ? 1 : (n => n ? exploredIn(state, k).length / n : 0)(placeCount(k)) });
+  };
+  /** How many places a zone has (laid out once each, only when the world map first asks). */
+  const placeCounts = new Map<ZoneKind, number>();
+  const placeCount = (k: ZoneKind) => { if (!placeCounts.has(k)) placeCounts.set(k, placesOf(zone(zoneSeed(state.townSeed, k))).length); return placeCounts.get(k)!; };
   $('minimap').addEventListener('click', () => {
     if (paused || state.phase !== 'fight') return;
     paused = true; worldmap.hidden = false;
-    minimap.drawAll(worldmap.querySelector('canvas')!, state.player.pos, state.player.facing, mapGoals(), mapMarks(), fogOf());
+    showZoneMap(hereKind(state));
   });
-  worldmap.addEventListener('click', () => { worldmap.hidden = true; paused = false; last = performance.now(); });
+  wmBack.addEventListener('click', e => { e.stopPropagation(); showWorldMap(); });
+  wmCanvas.addEventListener('click', e => {
+    if (mapShows !== 'world') return;
+    e.stopPropagation();
+    const k = worldMapAt(wmCanvas, e.offsetX, e.offsetY);
+    if (k) showZoneMap(k);
+  });
+  worldmap.querySelector('.x')!.addEventListener('click', () => { worldmap.hidden = true; paused = false; last = performance.now(); });
   /** What a level brings that you didn't have: an ability, a fighting style or the horse. */
   const LEARN_LINE: Record<string, string> = {
     heroic: 'Your next swing hits harder', charge: 'Rush an enemy and stun it', cleave: 'Your next swing hits two',
@@ -603,7 +633,7 @@ async function start() {
     questsKey = key;
     const ticks: [HTMLElement, number][] = [];
     // (The quests moved: a breadcrumb to the zone they're in, paid on getting there.)
-    questsEl.innerHTML = (state.crumb ? `<button class="q crumb"><b>Report to ${BIOME_LABEL[state.crumb]}</b><span>Fly there · +${questXpOf(state, QUEST.xp * CHAIN.crumb)} XP</span></button>` : '') + list.map(({ g, k }) => {
+    questsEl.innerHTML = (state.crumb ? `<button class="q crumb"><b>A letter for ${SETTLEMENT_NAME[state.crumb as WildKind] ?? BIOME_LABEL[state.crumb]}</b><span>${BIOME_LABEL[state.crumb]} · walk or fly there · +${questXpOf(state, QUEST.xp * CHAIN.crumb)} XP</span></button>` : '') + list.map(({ g, k }) => {
       const q = questDef(state, g.quest), id = `${k}:${g.quest}`, had = questHad.get(id);
       const up = had !== undefined && g.have > had && q.kind !== 'boss';
       if (up && g.status === 'done') countUntil.set(id, now + QUEST_TICK_MS + 500);
@@ -1477,12 +1507,12 @@ async function start() {
               if (g?.status === 'offer') setTimeout(() => showBanner('More work', `${questDef(state, g.quest).name} · from the same giver`), 2200);
             }
             // (All three handed in: the quests have moved on; the flight master knows where.)
-            if (e.type === 'questsMoved') setTimeout(() => showBanner('New bonus zone', `${BIOME_LABEL[e.to]} · ${QUEST.bonus}× quest XP · fly there for +${e.xp} XP`), 2200);
-            if (e.type === 'crumb') { setTimeout(() => showBanner(`Bonus zone: ${BIOME_LABEL[e.to]}`, `+${e.xp} XP · ${QUEST.bonus}× quest XP here`), 2600); setTimeout(keepRun, 0); }
+            if (e.type === 'questsMoved') setTimeout(() => showBanner(`A letter for ${SETTLEMENT_NAME[e.to as WildKind] ?? BIOME_LABEL[e.to]}`, `${BIOME_LABEL[e.to]} · take it there for +${e.xp} XP`), 2200);
+            if (e.type === 'crumb') { setTimeout(() => showBanner(`Letter delivered: ${e.name}`, `+${e.xp} XP · ${QUEST.bonus}× quest XP in ${BIOME_LABEL[e.to]}`), 2600); setTimeout(keepRun, 0); }
             if ((e.type === 'drop' || e.type === 'bodyDrop') && e.item.rarity === 'epic') { showBanner(`<span class="epic">${esc(e.item.name)}</span>`, 'Epic!'); document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding'); }
             if (e.type === 'rare') showBanner(`<span class="silver">${esc(e.name)}</span>`, 'A rare elite is near');
             if (e.type === 'flightPath') { showBanner('New flight path discovered', e.name); sfx.learn(); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
-            if (e.type === 'discover') { showBanner(`Discovered: ${e.name}`, `+${e.xp} XP`); sfx.learn(); setTimeout(keepRun, 0); }
+            if (e.type === 'discover') { showBanner(`Discovered: ${e.name}`, `+${e.xp} XP`); sfx.learn(); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
             if (e.type === 'explored') setTimeout(() => showBanner(`${BIOME_LABEL[e.zone]} explored`, 'Every place found'), 2200);
             if (e.type === 'questAccept') { const q = questDef(state, e.id), g = state.givers[e.giver]; profile.recent = structuredClone(state.recent); saveProfile(profile); showBanner(q.name, `${askLine(q, g)} · ${BIOME_LABEL[g.where]}`); setTimeout(keepRun, 0); }
             if (e.type === 'questLogFull') showErr(`Your quest log is full (${QUEST.log})`);

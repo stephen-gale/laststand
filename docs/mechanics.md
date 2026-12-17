@@ -118,8 +118,8 @@ the band's bottom up to five above it.
   (their gold **!** is back, a banner "More work"), a fresh quest of the zone (none twice since the quests came there),
   up to **3 from each giver** (`CHAIN.steps`), the card saying "part 2", "part 3"; a giver whose zone has no fresh quest left
   has nothing more. **Once every bonus zone giver has nothing more, the bonus moves**: a new zone is picked (never the one just done)
-  with three new quests, a banner "New bonus zone · [zone] · 1.5× quest XP · fly there for +N XP". A **breadcrumb** stands at the top of the quest log ("Report to the [zone] · Fly there · +N XP"): landing there
-  pays **0.35 × a quest's XP** (`CHAIN.crumb`) and a banner.
+  with three new quests, and a **letter** (WoW's breadcrumb quests, Steve 2026-12-17) for that zone's settlement: a banner "A letter for [settlement] · [zone] · take it there for +N XP", and it stands at the top of the quest log ("A letter for [settlement] · [zone] · walk or fly there · +N XP"). **Walking into that settlement** (`updateCrumb`, `inTown`)
+  delivers it: **0.35 × a quest's XP** (`CHAIN.crumb`), a banner "Letter delivered: [settlement]", and its flight path if you didn't know it yet.
   **Rewards to choose** (WoW's): every quest offers **3 items** (`CHAIN.rewards`), rolled when it's offered and shown on its
   card from the start under "Reward options:", none picked (icons with the green ▲ or red ▼ against what's worn; tap one to see it, again to close it), of your own class, each a
   different kind of piece where it can be (pieces you're missing likelier, as drops), the first a blue 10% of the time.
@@ -129,10 +129,11 @@ the band's bottom up to five above it.
   seed; cleared camps come back) or whose boss it is (bosses set aside, `off`, aren't offered); then its three quests, all
   different, at most one boss, and none in a run's first three. **Zones open by level** (`ZONE_LEVEL` in `tuning.ts`,
   Steve 2026-12-16), in the order of the WoW zones they stand for, WoW's levels roughly halved: the Goldmeadows (Elwynn) 1,
-  Duskpine Forest (Silverpine, Duskwood) 5 (next door to the Goldmeadows, so first: Steve 2026-12-17), the Sunparched Reach (Barrens) 6, the Skyspire Canyons (Stonetalon, Thousand
-  Needles) 8, Mistvale (Ashenvale) 9, Thornmaw Jungle (Stranglethorn) 15, the Weeping Fen (Dustwallow, Swamp of Sorrows)
-  17, the Verdant Fells (Hinterlands) 20, the Highbough Wilds (Feralas) 21, the Sunscorch Expanse (Tanaris) 22, the Sorrowtide
-  Coast (Azshara) 23, Emberfern Crater (Un'Goro) 24, the Jadeblight Weald (Felwood) 25, the Ashen Steppes (Burning
+  Duskpine Forest (Silverpine, Duskwood) 5 (next door to the Goldmeadows, so first: Steve 2026-12-17), the Sunparched Reach (Barrens) 6, Mistvale (Ashenvale) 8, the
+  Skyspire Canyons (Stonetalon, Thousand Needles) 9 (Mistvale first, as in WoW, breaking up the rocky zones), the Weeping Fen
+  (Wetlands, Dustwallow, Swamp of Sorrows) 12 (before Stranglethorn, as the Wetlands), Thornmaw Jungle (Stranglethorn) 15,
+  the Verdant Fells (Hinterlands) 20, the Highbough Wilds (Feralas) 21, the Sunscorch Expanse (Tanaris) 22, Emberfern
+  Crater (Un'Goro) 23 (straight on from Tanaris, as in WoW), the Sorrowtide Coast (Azshara) 24 (Steve 2026-12-17, all three), the Jadeblight Weald (Felwood) 25, the Ashen Steppes (Burning
   Steppes) 26, the Blighted Marches (Plaguelands) 27, Dun Khaldar (Winterspring) 28. **Every zone can be flown to at
   any level once you've found its flight master** (Steve 2026-12-17: the flight master lists them all; a zone below your
   level is greyed with "Quests from level N" but still flown to; then "players need to talk to flight masters first to
@@ -507,12 +508,13 @@ the band's bottom up to five above it.
 - **Exploring** (Steve, 2026-12-16, as WoW; it took over the 2026-12-15 landmark discovery XP): each of a wild zone's
   chunks is a **place** (`src/engine/explore.ts`), named after its landmark if it holds one (`MARK_NAMES` in
   `landmarks.ts`) or else after its design ("The Long Grass"; a design laid twice in a zone gets the way it lies from the
-  zone's middle in front: "The Northern Long Grass"). You land knowing only the settlement's place; walking into another
+  zone's middle in front: "The Northern Long Grass"). Walking into a place (the settlement's too, the first time)
   brings up "Discovered: [its name]" and gives **0.5% of the XP your level takes**, rounded but at least 1 (`DISCOVER`; 1 XP in the first five levels, about a fifth
-  of a level for a whole zone; Steve 2026-12-17: it was 0.1 × a quest's and walking out of the city reached level 3), once each visit (a zone's laid out
-  afresh each flight). The full map hides places not yet found under a soft dark fog; shrines, quest objectives, givers,
-  the flight master and loot show on it all the same, and the mini map is never fogged (as WoW's). Every place found
-  in one visit: "[zone] explored" (and its achievement). Not in the city.
+  of a level for a whole zone; Steve 2026-12-17: it was 0.1 × a quest's and walking out of the city reached level 3), **once, kept for good** per zone
+  (`Recent.explored`, the character's; Steve 2026-12-17, as WoW's map). The zone map hides places not yet found under a
+  soft grey fog; shrines, quest objectives, givers, the flight master and loot show on it all the same, and the mini map
+  is never fogged (as WoW's). Every place of a zone found: "[zone] explored" (and its achievement, "Explore [zone]").
+  Not in the city.
 - Health comes back at **8 per second** after **5 s** without being hurt.
 - Stats are kept behind the scenes (time played, enemies defeated and a count of each enemy type, greens found,
   shrines used) for the achievements; there's no Stats screen.
@@ -1130,8 +1132,12 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   chunky too, bobbing gently.
 - **The mini map** (top-right corner, round): turns with the view (up is the way the camera looks; Settings → Mini map keeps
   north up instead, `warrior-mapnorth`), an N on its rim, the warrior a white arrow in the middle pointing his way, 126 m
-  each way. Tap it for **the full map**, the whole world north up with him on it (the game waits; tap to close): the forest's paths and clearings, the rock ridges, the town and the areas (their open ground lighter, the
-  swamp's water blue).
+  each way. Tap it for **the zone map**, the whole zone north up with him on it, titled with its name and level (the game waits; × closes): the forest's paths and clearings, the rock ridges, the town and the areas (their open ground lighter, the
+  swamp's water blue). Its **World map** button zooms out to **the world map** (Steve 2026-12-17, as WoW's; `src/ui/worldMap.ts`):
+  every zone and the city a tile where it lies (`WORLD_GRID` in `plans.ts`), the passes as roads between them, each
+  with its name and level; grey till you've been (found its flight master or a place in it), a gold wing where you know the flight
+  master, a gold ! on the zone the quests are in, a bar of how much is explored, and his arrow in the zone he's in. Tap a
+  zone for its map: its passes, its flight master once found, and its fog from your exploring.
 
 ## Combat
 WoW-style, protection warrior: **auto attack** plus instant abilities on a **global cooldown**. Nothing is timed: no
@@ -2000,7 +2006,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Category | Achievements |
 |---|---|
 | Character | Reach level 5, 10, 15, 20, 25 and 30 |
-| Exploration | Discover 10, 50 and 200 places; explore each wild zone (every place in one visit: "Explore [zone]") and all of them ("Seasoned Explorer"); use 10 and 100 shrines (flying to each zone went, 2026-12-15) |
+| Exploration | Discover 10, 50 and 200 places; explore each wild zone (every place of it, kept over visits: "Explore [zone]") and all of them ("Seasoned Explorer"); use 10 and 100 shrines (flying to each zone went, 2026-12-15) |
 | Quests | Hand in 1, 10, 25, 50, 100 and 250 quests; a quest for every zone; 25 quests in each zone ("Friend of the [zone]") |
 | Bosses | Defeat each of the 11 bosses, all of them, 10 and 50 bosses |
 | Slayer | Defeat 100, 1,000, 5,000 and 10,000 enemies; 100 of each family (beasts, vermin, goblins and kobolds, quillbacks, bandits and raiders, undead, monsters, elementals and oozes, sea folk, dragonkin, gnolls, leper gnomes, harvest golems, dinosaurs); one of every kind of foe |

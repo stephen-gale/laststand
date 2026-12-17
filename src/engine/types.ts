@@ -93,7 +93,7 @@ export type Phase = 'fight' | 'dead' | 'ghost'; // (a run goes on, quest after q
 export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number; rare?: { slot: number; name: string }; down?: Record<number, number> } // rare: its rare elite, decided as it (re)appears so the maps can show it (the `slot`th of its enemies); down: its killed enemies by slot, and seconds till each comes back (CAMP.respawn, wherever you are)
 
 /** The zones flown to and quests taken lately, most recent first (kept with the character). */
-export interface Recent { zones: Ground[]; quests: QuestId[]; been?: Ground[]; done?: Partial<Record<Ground, number>>; paths?: Ground[] } // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always) // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
+export interface Recent { zones: Ground[]; quests: QuestId[]; been?: Ground[]; done?: Partial<Record<Ground, number>>; paths?: Ground[]; explored?: Partial<Record<Ground, number[]>> } // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); explored: each zone's places (`placesOf`) found, kept for good // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
 
 export interface State {
   tick: number; seed: number; worldSeed: number; townSeed: number; // (worldSeed: the zone you're in; townSeed: your town's, kept from run to run)
@@ -118,7 +118,6 @@ export interface State {
   hereQuests?: QuestId[]; // the same for the zone you're in this visit, if it isn't the quest zone (every zone's givers have quests)
   crumb?: ZoneKind | null; // the quests have moved: a breadcrumb, paid on reaching that zone (CHAIN.crumb)
   nodes?: { seed: number; list: QuestNode[] }; // the things for gather and use quests taken in the zone you're in (laid out afresh each visit: `seed` the layout's)
-  seen?: { seed: number; areas: number[] }; // the places (chunks, `placesOf` in explore.ts) found in this layout of the zone: shown on the map, each gives XP (DISCOVER) once a visit
   recent: Recent; // the zones flown to and quests taken lately (kept with the character): offers lean away from them
   boss: number | null; // the Chieftain's id while he's up (a Chieftain quest's kills are done)
   /** This run's shrines (where they are comes from the zone) and the buff from the last one used. */
@@ -193,10 +192,10 @@ export type GameEvent =
   | { type: 'hearth'; on: boolean } // the Hearthstone's cast begun (on) or stopped short
   | { type: 'hearthed'; from: Vec; to: Vec } // its cast done: back by the last flight master flown to (the tavern's door in the city)
   | { type: 'questsMoved'; to: ZoneKind; xp: number } // (xp: the breadcrumb's, paid on reaching it)
-  | { type: 'crumb'; to: ZoneKind; xp: number } // the breadcrumb paid: you've reached the zone the quests moved to
+  | { type: 'crumb'; to: ZoneKind; xp: number; name: string } // the breadcrumb's letter delivered: you've reached the settlement of the zone the quests moved to (name)
   | { type: 'rare'; id: number; name: string } // a rare elite among a camp waking
-  | { type: 'discover'; name: string; xp: number; pos: Vec } // a place found (once a visit): its name and XP
-  | { type: 'explored'; zone: ZoneKind } // every place in the zone found this visit
+  | { type: 'discover'; name: string; xp: number; pos: Vec } // a place found (once for good): its name and XP
+  | { type: 'explored'; zone: ZoneKind } // every place in the zone found
   | { type: 'flightPath'; zone: ZoneKind; name: string } // a zone's flight master found: you can fly there from now on
   | { type: 'flew'; to: ZoneKind; name: string; walked?: boolean } // flown (or hearthed, or walked through a pass: walked) to another zone: the view lays it out afresh
   | { type: 'awaken'; id: number } // a skeleton lying on the crypt floor starts to get up

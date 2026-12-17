@@ -200,3 +200,13 @@ export const ZONE_PLANS: Partial<Record<DungeonKind, ZonePlan>> = {
 /** Which way a side faces, as a step in cells. */
 export const SIDE_STEP: Record<Side, [number, number]> = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] };
 export const OPPOSITE: Record<Side, Side> = { n: 's', s: 'n', e: 'w', w: 'e' };
+
+/** Where each zone sits on the world map (column west to east, row north to south): the Kalimdor-like zones west, the
+ *  Eastern Kingdoms-like east, as WoW's (docs/zone-plans.md, The world grid); the in-game world map (src/ui/worldMap.ts)
+ *  is drawn from it, a test checks every pass joins neighbours on it. */
+export const WORLD_GRID: Partial<Record<ZoneKind, [number, number]>> = {
+  snow: [-1, -4], felwood: [-1, -3], moonwood: [-1, -2], cove: [0, -2], plague: [1, -2],
+  forest: [-3, -1], canyons: [-2, -1], barrens: [-1, -1], swamp: [0, -1], hinterlands: [1, -1],
+  crater: [-3, 0], desert: [-2, 0], haunted: [-1, 0], plains: [0, 0], peaks: [1, 0],
+  jungle: [-1, 1], town: [0, 1],
+};
