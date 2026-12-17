@@ -8,8 +8,8 @@ the talent, shrine, suffix and enemy tables against the code. Four classes: the 
 Early-WoW style: the character levels up for good, talents change the abilities, and gear (greens only, for now) adds
 stats. Everything is saved in the browser (`warrior-character`).
 - **Levels 1–30.** **Quests** give most of the XP, kills a little; it's kept whatever happens to the run (died or
-  quit). The first levels come quickly: **5, 14, 36, 50 and 650 XP** to reach levels 2 to 6 (about one camp to level 2,
-  two more to 3, four to 4, five to 5). From level 6 a level takes `860 × 1.6^((level − 1) / 6)` XP, × (1 + 0.12 per level past
+  quit). The first levels come quickly: **12, 24, 36, 50 and 650 XP** to reach levels 2 to 6 (about 5 kills to level 2,
+  10 more to 3, 15 to 4, 20 to 5; Steve, 2026-12-17). From level 6 a level takes `860 × 1.6^((level − 1) / 6)` XP, × (1 + 0.12 per level past
   11), rounded to 10 (1,380 at level 7, 1,640 at 11, 2,740 at 15, 4,610 at 20). A pair of quests (one of each
   kind) at your level gives about 580 × the XP for mobs of that level (×1.6 every six levels) (260 + 200, the Chieftain 60, kills the
   rest; a boss quest gives 320), so a level is a grind of about **a pair and a half of quests up to level 11** in the bonus zone (about two and a quarter elsewhere, where quests pay two thirds: `QUEST.bonus`),
@@ -501,7 +501,8 @@ the band's bottom up to five above it.
   chunks is a **place** (`src/engine/explore.ts`), named after its landmark if it holds one (`MARK_NAMES` in
   `landmarks.ts`) or else after its design ("The Long Grass"; a design laid twice in a zone gets the way it lies from the
   zone's middle in front: "The Northern Long Grass"). You land knowing only the settlement's place; walking into another
-  brings up "Discovered: [its name]" and gives **0.1 × a quest's XP** (`DISCOVER`), once each visit (a zone's laid out
+  brings up "Discovered: [its name]" and gives **0.5% of the XP your level takes**, rounded (`DISCOVER`; none in the first five levels, about a fifth
+  of a level for a whole zone; Steve 2026-12-17: it was 0.1 × a quest's and walking out of the city reached level 3), once each visit (a zone's laid out
   afresh each flight). The full map hides places not yet found under a soft dark fog; shrines, quest objectives, givers,
   the flight master and loot show on it all the same, and the mini map is never fogged (as WoW's). Every place found
   in one visit: "[zone] explored" (and its achievement). Not in the city.

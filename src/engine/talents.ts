@@ -259,9 +259,10 @@ export const MAX_LEVEL = 30;
 /** A grind between levels: a pair of quests (one of each) at the run level meant for you gives about 580 XP on Run I
  *  (260 + 200, the Chieftain 60, the kills the rest), so a level takes about one and a half pairs up to level 11 (the amount needed grows at the
  *  same pace as the run levels' XP bonus, ×1.6 every 6 levels), and steadily more after (+12% more a level). */
-/** XP from one level to the next. The first few come quickly (a few camps to level 2, the first quest to about 4), so
- *  your first talents and the feel of levelling come early; from level 6 it's the grind. */
-export const EARLY_XP = [5, 14, 36, 50, 650]; // (about 1, 2, 4 and 5 camps to levels 2–5)
+/** XP from one level to the next. The first few come quickly (Steve, 2026-12-17: about 5 kills to level 2, 10 more to
+ *  level 3; a starting zone's nearest mobs give about 2.3 XP each), so your first talents and the feel of levelling come
+ *  early; from level 6 it's the grind. */
+export const EARLY_XP = [12, 24, 36, 50, 650]; // (about 5, 10, 15 and 20 kills to levels 2–5)
 export const xpToNext = (level: number) => EARLY_XP[level - 1] ?? Math.round(860 * Math.pow(RUN.xp, (level - 1) / 6) * (1 + 0.12 * Math.max(0, level - 11)) / 10) * 10;
 /** Each level past the first also raises the character's attributes (BASE_STATS in loot.ts: +3 Strength, +2 Stamina,
  *  +1 Agility, +1 Spirit), which is +3% damage, +4 health, +0.4% crit and 3% faster health back. */
