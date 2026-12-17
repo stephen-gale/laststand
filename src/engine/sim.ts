@@ -3,7 +3,7 @@
 import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
-  FRESH, ZONE_LEVEL, ZONE_UNLOCK, QUEST, CHAIN, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove,
+  FRESH, MONEY, JUNK, ZONE_LEVEL, ZONE_UNLOCK, QUEST, CHAIN, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove,
 } from './tuning';
 import type { CampState, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, Shot, Recent, State, Vec } from './types';
 import { DIFFICULTY, EASY, NORMAL, mobBase, MAX_LEVEL, QUESTS, SHRINE, XP, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
@@ -71,7 +71,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   const difficulty = DIFFICULTY[build.difficulty ?? NORMAL] ? build.difficulty ?? NORMAL : NORMAL, talents = validTalents(build.talents, level, cls);
   const s: State = { tick: 0, seed, worldSeed, townSeed: runSeed(worldSeed), shots: [], phase: 'fight', player: { ...newPlayer(z.start), facing: landFacing(z) }, enemies: [], nextId: 1,
     camps: freshCamps(worldSeed, z),
-    level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, petFamily: build.pet ?? null, pet: null, loot: [], found: [], have: { ...build.have },
+    level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], have: { ...build.have },
     kills: 0, killsBy: {}, givers: [], questZone: 'forest', hearthSeed: worldSeed, quests: 0, boss: null, recent: { zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))) }, // (been: a character from before it was kept starts with the zones flown to lately)
     shrines: z.shrines.map(sh => ({ id: sh.id, kind: sh.kind, used: false })), buff: null, zapT: 0, place: z.kind === 'town' ? 'town' : null };
   s.player.hp = s.player.maxHp = mods(s).maxHp;
@@ -190,6 +190,20 @@ function rollEpic(s: State, body: Enemy, ev: GameEvent[], chance: number) {
   intoBody(body, epicItem(s.cls ?? 'knight', left[Math.floor(r * left.length)], s.nextId++), ev);
 }
 
+/** Grey junk (Steve, 2026-12-17: "have some mobs drop greys. These will sell for money and clog up bags"): a kill's
+ *  chance (MONEY.junkChance; a boss or rare elite always) of a piece into its body, named for what it was (JUNK). Drawn
+ *  from a number of the kill's own, so the run's other rolls come out as they did. */
+function rollJunk(s: State, e: Enemy, ev: GameEvent[]) {
+  const big = isBoss(e.type) || !!e.rare;
+  let r: number, seed = (s.seed ^ Math.imul(e.id + 1, 0x9e3779b1)) | 0;
+  [r, seed] = rand(seed);
+  if (!big && r >= MONEY.junkChance) return;
+  const rule = JUNK.find(j => j.match.test(e.type)) ?? JUNK[JUNK.length - 1];
+  [r, seed] = rand(seed); const [name, icon] = rule.items[Math.floor(r * rule.items.length)];
+  [r, seed] = rand(seed); const value = Math.max(1, Math.round(MONEY.junk(e.level) * (1 + (r * 2 - 1) * MONEY.spread) * (big ? MONEY.junkBoss : 1)));
+  intoBody(e, { id: s.nextId++, kind: 'junk', name, level: e.level, rarity: 'poor', value, icon, suffixes: [], stats: {} }, ev);
+}
+
 /** Gear a mob drops goes into its body, to be looted with the rest (Steve, 2026-12-17: looted, not dropped on the ground). */
 function intoBody(body: Enemy, item: Item, ev: GameEvent[]) {
   (body.items ??= []).push(item);
@@ -239,7 +253,7 @@ function talk(s: State, k: number, ev: GameEvent[], pick = 0, bagFull = false) {
 function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false) {
   const g = s.givers[k], q = questDef(s, g.quest), xp = giverXp(s, g), bonus = g.where === s.questZone;
   s.quests++;
-  ev.push({ type: 'questDone', id: q.id, xp, giver: k, where: g.where });
+  ev.push({ type: 'questDone', id: q.id, xp, coin: MONEY.quest(questLevel(baseOf(s))), giver: k, where: g.where });
   // (Counted to the zone it was from: enough there opens the next zone on, ZONE_UNLOCK.)
   const shut = ZONES.filter(z => !zoneOpen(s, z)), done = s.recent.done ??= {};
   done[g.where as Ground] = (done[g.where as Ground] ?? 0) + 1;
@@ -1272,6 +1286,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
       const c = s.camps.find(o => o.id === e.camp); if (c) delete c.rare;
     }
     rollEpic(s, e, ev, e.rare ? EPIC.rare : EPIC.kill);
+    rollJunk(s, e, ev);
     s.kills++;
     s.killsBy[e.type] = (s.killsBy[e.type] ?? 0) + 1;
     if (s.buff) s.buff.kills--; // a shrine's buff wears off after so many kills

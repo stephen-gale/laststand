@@ -1,14 +1,21 @@
-import type { PetFamily, RageAbility } from '../engine/tuning';
+import { ABILITIES, BAG, CLASS_ABILITIES, MOUNT_LEVEL, MONEY, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
 // The character, kept between runs in the browser: level and XP, talents, gear worn and the bag (items go in as
 // they're picked up), and the difficulty picked.
-import { ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, bracketOf, haveOf, kitOf, starterGear, slotsFor, upgradeItem, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from '../engine/loot';
+import { ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, bracketOf, haveOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, type ClassId, type GearSlot, type Item, type Stat, type Style } from '../engine/loot';
 import { DIFFICULTY, MAX_LEVEL, NORMAL, validTalents, type Build, type Talents } from '../engine/talents';
 import type { Recent, State } from '../engine/types';
 import { markSaved } from './cloud';
 import type { RaceId } from './races';
 
 const KEY = 'warrior-character';
-export const BAG_SIZE = 24;
+/** How many items the inventory holds: BAG.base and every bag bought from a merchant (BAG.bags, in order). */
+export const bagSize = (p: Profile) => BAG.base + BAG.bags.slice(0, p.bags ?? 0).reduce((t, b) => t + b.slots, 0);
+/** The next bag a merchant has for you, if any. */
+export const nextBag = (p: Profile) => BAG.bags[p.bags ?? 0];
+/** The abilities this character's level allows that are still to be trained (MONEY.train), lowest first. */
+export const toTrain = (p: Profile): AbilityId[] => (CLASS_ABILITIES[p.cls] as AbilityId[]).filter(id => ABILITIES[id].level > 1 && ABILITIES[id].level <= p.level && !p.trained?.includes(id)).sort((a, b) => ABILITIES[a].level - ABILITIES[b].level);
+/** What training an ability costs, in copper. */
+export const trainPrice = (id: AbilityId) => MONEY.train(ABILITIES[id].level);
 
 export interface Profile {
   cls: ClassId; // Knight or Archer (characters from before classes are Knights)
@@ -31,6 +38,10 @@ export interface Profile {
   townSeed?: number; // their town's seed (kept from run to run till "Go to new town"; none yet: one's made at the first run)
   test?: boolean; // the test character (roster.ts): top level, every zone open, always last on the character select
   city?: string; // their city's name (learnt on setting out from it): where the character select says they are with no run to go back to
+  gold?: number; // money, in copper (MONEY): from selling at merchants and from quests
+  bags?: number; // how many of BAG.bags have been bought (each adds its slots)
+  trained?: AbilityId[]; // abilities trained at the class's trainer (characters from before: every one their level allowed)
+  rides?: boolean; // riding bought from the trainer (characters already at MOUNT_LEVEL before: theirs already)
 }
 
 /** The longest a name may be. */
@@ -100,6 +111,10 @@ export function parseProfile(json: string | null): Profile {
     p.level = Math.max(1, Math.min(MAX_LEVEL, p.level));
     p.talents = validTalents(p.talents, p.level, p.cls);
     if (!DIFFICULTY[p.difficulty ?? -1]) p.difficulty = NORMAL;
+    // Money (2026-12-17): characters from before keep every ability their level had given them, and riding if they had it.
+    p.trained ??= (CLASS_ABILITIES[p.cls] as AbilityId[]).filter(id => ABILITIES[id].level <= p.level);
+    p.rides ??= p.level >= MOUNT_LEVEL;
+    p.gold = Math.max(0, Math.floor(p.gold ?? 0)); p.bags = Math.max(0, Math.min(BAG.bags.length, p.bags ?? 0));
     // Gear from before plate: the weapon slot is the main hand, and every item in today's terms.
     const worn = p.worn as Record<string, unknown>, out: Profile['worn'] = {};
     for (const [k, v] of Object.entries(worn)) { const it = upgradeItem(v as Record<string, unknown>); const slot = (k === 'weapon' ? 'main' : k) as GearSlot; if (it && GEAR_SLOTS.includes(slot) && slotsFor(it.kind).includes(slot)) out[slot] = it; }
@@ -121,7 +136,7 @@ export const hasNews = (p: Profile) => !!p.upgrade || !!p.fresh?.length;
 export const worn = (p: Profile) => GEAR_SLOTS.map(s => p.worn[s]).filter((x): x is Item => !!x);
 
 /** What the character takes into a run. */
-export const buildOf = (p: Profile): Build => ({ cls: p.cls, level: p.level, xp: p.xp, difficulty: p.difficulty, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level), style: p.style, recent: p.recent, pet: p.pet ?? null, have: haveOf([...Object.values(p.worn), ...p.bag], p.cls ?? 'knight') }); // (newGame keeps it to the abilities you can use)
+export const buildOf = (p: Profile): Build => ({ cls: p.cls, level: p.level, xp: p.xp, difficulty: p.difficulty, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level), style: p.style, recent: p.recent, pet: p.pet ?? null, trained: p.trained, rides: !!p.rides, have: haveOf([...Object.values(p.worn), ...p.bag], p.cls ?? 'knight') }); // (newGame keeps it to the abilities you can use)
 
 /** An item picked up (straight away, mid-run): armour, a shield, a two-handed or a ranged weapon goes on if its slot is
  *  empty and the class can use it; a one-handed weapon never does (main hand or off hand is yours to choose), so it,
@@ -132,7 +147,7 @@ export function addItem(p: Profile, it: Item): 'worn' | 'bag' | 'lost' {
   let where: 'worn' | 'bag' | 'lost' = 'lost';
   const empty = item.kind === 'one' || !usable(p.cls, item, p.level) ? undefined : slotsFor(item.kind).find(sl => !p.worn[sl]);
   if (empty) { p.worn[empty] = item; where = 'worn'; p.fresh = [...(p.fresh ?? []), item.id]; }
-  else if (p.bag.length < BAG_SIZE) { p.bag.push(item); where = 'bag'; if (compare(p, item) === 'up') p.upgrade = true; }
+  else if (p.bag.length < bagSize(p)) { p.bag.push(item); where = 'bag'; if (compare(p, item) === 'up') p.upgrade = true; }
   saveProfile(p);
   return where;
 }
@@ -186,6 +201,7 @@ export const worth = (cls: ClassId, it: Item) => it.level + (Object.entries(it.s
  *  Agility, and the other way round for an Archer): up, down or the same (or no: the other class's, which can't be
  *  worn). */
 export const compare = (p: Profile, it: Item): 'up' | 'down' | 'same' | 'no' => {
+  if (it.kind === 'junk') return 'same'; // (grey junk: for selling, no arrow)
   if (!usable(p.cls, it, p.level)) return 'no';
   const w = against(p, it);
   if (!w) return 'up';
@@ -193,12 +209,27 @@ export const compare = (p: Profile, it: Item): 'up' | 'down' | 'same' | 'no' => 
   return d > 0.05 ? 'up' : d < -0.05 ? 'down' : 'same';
 };
 
-/** Sell all: empty the inventory (everything in it, blues too; what's worn stays). Returns how many went. */
-export function sellAll(p: Profile): number {
-  const before = p.bag.length;
-  p.bag = [];
+/** Sell an item from the bag to a merchant: its price (sellPrice) into your money. Returns what it fetched. */
+export function sell(p: Profile, id: number): number {
+  const it = p.bag.find(i => i.id === id);
+  if (!it) return 0;
+  const c = sellPrice(it);
+  p.bag = p.bag.filter(i => i !== it); p.gold = (p.gold ?? 0) + c;
   saveProfile(p);
-  return before - p.bag.length;
+  return c;
+}
+/** Sell all: empty the inventory (everything in it, blues too; what's worn stays). Returns what it all fetched. */
+export function sellAll(p: Profile): number {
+  const c = p.bag.reduce((t, it) => t + sellPrice(it), 0);
+  p.bag = []; p.gold = (p.gold ?? 0) + c;
+  saveProfile(p);
+  return c;
+}
+/** Spend money, if there's enough. */
+export function spend(p: Profile, c: number): boolean {
+  if ((p.gold ?? 0) < c) return false;
+  p.gold = (p.gold ?? 0) - c; saveProfile(p);
+  return true;
 }
 
 

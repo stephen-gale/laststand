@@ -102,6 +102,8 @@ export interface State {
   /** What's worn (armour, and each fighting style's weapons) and the style in use: switch any time. */
   kit: Kit; style: Style;
   cls: ClassId; // the class: the Knight, the Archer (Auto Shot from range) or the Mage (Shoot from range, the Archer's twin)
+  trained?: AbilityId[]; // the abilities trained at the class's trainer (MONEY.train; none given: every one its level allows, as before training cost gold)
+  rides?: boolean; // riding bought (MONEY.riding): from MOUNT_LEVEL you mount up as you run
   trap?: Vec | null; // the Archer's Frost Trap, set and waiting
   petFamily?: PetFamily | null; // the Hunter's tamed beast (kept with the character), and the pet itself while it's out
   pet?: Pet | null;
@@ -180,7 +182,7 @@ export type GameEvent =
   | { type: 'looted'; ids: number[]; pos: Vec } // the bodies looted at once (AoE loot), and where you stood
   | { type: 'questItem'; id: QuestId; pos: Vec; have: number; need: number } // one more for a quest's count from a kill: a collect quest's item, or a slay quest's kill
   | { type: 'questReady'; id: QuestId } // a quest's done: hand it in to its giver
-  | { type: 'questDone'; id: QuestId; xp: number; giver: number; where?: ZoneKind } // a quest handed in (its XP, and its reward flies out)
+  | { type: 'questDone'; id: QuestId; xp: number; coin?: number; giver: number; where?: ZoneKind } // a quest handed in (its XP and coins (copper, MONEY.quest), and its reward flies out)
   | { type: 'questAccept'; id: QuestId; giver: number } // a quest taken from a giver
   | { type: 'questLogFull' } // a quest offered, but QUEST.log are on already
   | { type: 'questAbandon'; id: QuestId; giver: number } // a quest given up (its giver offers it again)

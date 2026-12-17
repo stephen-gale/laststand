@@ -83,6 +83,12 @@ ICONS = {
   'zone_cove': 'lorc/anchor', 'zone_crater': 'lorc/dinosaur-rex', 'zone_felwood': 'lorc/burning-tree', 'zone_peaks': 'faithtoken/dragon-head', 'zone_plague': 'sbed/death-skull', 'zone_snow': 'lorc/snowflake-1',
   # Menus
   'settings': 'lorc/cog', 'stats': 'delapouite/histogram', 'sound': 'delapouite/speaker', 'muted': 'delapouite/speaker-off', 'start': 'lorc/crossed-swords', 'cloud': 'delapouite/cloud-upload', 'credits': 'delapouite/scroll-quill', 'camera': 'delapouite/video-camera', 'waypoint': 'delapouite/position-marker', 'map': 'lorc/treasure-map', 'trash': 'delapouite/trash-can',
+  # Money and the merchant: coins, bags; grey junk from mobs, by what it is (`JUNK` in src/engine/tuning.ts)
+  'coins': 'delapouite/two-coins', 'bag': 'lorc/knapsack',
+  'j_fang': 'lorc/tooth', 'j_hide': 'delapouite/animal-hide', 'j_claw': 'delapouite/claws', 'j_bone': 'lorc/broken-bone', 'j_feather': 'lorc/feather',
+  'j_shell': 'faithtoken/nautilus-shell', 'j_chitin': 'lorc/beetle-shell', 'j_cloth': 'delapouite/rolled-cloth', 'j_trinket': 'delapouite/earrings',
+  'j_shard': 'lorc/crystal-growth', 'j_slime': 'delapouite/slime', 'j_leaf': 'delapouite/chestnut-leaf', 'j_gear': 'lorc/gears', 'j_horn': 'lorc/bull-horns',
+  'j_scale': 'lorc/dorsal-scales', 'j_vial': 'caro-asercion/round-potion', 'j_mushroom': 'delapouite/mushrooms',
 }
 # Icons made from one: the dagger, shrunk into the top left, with a drop sliding off its tip and another falling below
 # (Steve, 2026-12-15: the Rogue's). Needs svgelements (pip install svgelements).
