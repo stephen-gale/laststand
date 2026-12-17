@@ -7,7 +7,7 @@
 // hands show the knight's own sword and round shield.
 import { figureHeights, keepPaint, paintFigure } from './paint';
 import * as THREE from 'three';
-import { ARMOUR_SLOTS, armourType, bracketOf, type GearSlot, type Item, type Style, type WeaponType } from '../engine/loot';
+import { ARMOUR_SLOTS, EPIC_SETS, armourType, bracketOf, type ClassId, type GearSlot, type Item, type Style, type WeaponType } from '../engine/loot';
 import type { Figure } from './models';
 import { propGroup } from './world';
 
@@ -208,7 +208,8 @@ function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | und
 }
 
 /** Dress the knight (or the Archer) in what's worn, holding the weapons of `style`. */
-export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: Style) {
+export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: Style, cls?: ClassId) {
+  if (cls) f.body.userData.cls = cls; // (whose class sets to show: the Champion's class and the epics are each class's own)
   if (f.body.getObjectByName('Rogue_Body')) { dressArcher(f, worn, style); return; }
   if (f.body.getObjectByName('Mage_Body')) { dressMage(f, worn); return; }
   const d = prepare(f), tex = armourTextures();
@@ -220,7 +221,7 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
   }
   // Each plate piece shows its class's own set (leather or cloth on him shows only as the colours). No helm: his head
   // shows (a set's helm takes the place of his own helmet). No chest piece, or the Recruit's padded gambeson: no cape.
-  const set = setOf(worn);
+  const set = setOf(worn, 'plate', classOf(f, worn));
   wearSet(f, 'plate', set);
   const helm = f.body.getObjectByName('Knight_Helmet'), cape = f.body.getObjectByName('Knight_Cape');
   if (helm) helm.visible = !!worn.head && set.head === undefined;
@@ -242,10 +243,31 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
   hold(offRef?.parent ?? left, 'off', style === 'dual' ? worn.off : undefined, offRef, undefined, false, fw);
 }
 
-/** The class (bracket) of each piece of `kind` (plate or leather) worn. */
-export function setOf(worn: Partial<Record<GearSlot, Item>>, kind: 'plate' | 'leather' | 'cloth' = 'plate'): Partial<Record<GearSlot, number>> {
-  const out: Partial<Record<GearSlot, number>> = {};
-  for (const slot of ARMOUR_SLOTS) { const it = worn[slot]; if (it && armourType(it) === kind) out[slot] = bracketOf(it.level); }
+/** The sets that are one class's own, by kind of armour (scripts/blender/plate.py's list): in the last class (bracket),
+ *  each class wears its own Tier 0 look (`own`), and its epic set its own Tier 1 look (`epic`). A class with none
+ *  listed shows the bracket's shared set. */
+export const CLASS_SETS: Record<'plate' | 'leather' | 'cloth', Partial<Record<ClassId, { own: number; epic: number }>>> = {
+  plate: { knight: { own: 5, epic: 7 }, paladin: { own: 6, epic: 8 } },
+  leather: {},
+  cloth: {},
+};
+/** Whose class sets a figure shows: the class it was dressed as, or else the class an epic it wears belongs to. */
+function classOf(f: Figure, worn: Partial<Record<GearSlot, Item>>): ClassId | undefined {
+  if (f.body.userData.cls) return f.body.userData.cls as ClassId;
+  for (const it of Object.values(worn)) if (it?.rarity === 'epic')
+    for (const [c, set] of Object.entries(EPIC_SETS)) if (Object.values(set.pieces).some(p => p?.name === it.name)) return c as ClassId;
+  return undefined;
+}
+/** The set each piece of `kind` worn shows: its class (bracket)'s shared set, or in the last class and for an epic,
+ *  `cls`'s own (CLASS_SETS). */
+export function setOf(worn: Partial<Record<GearSlot, Item>>, kind: 'plate' | 'leather' | 'cloth' = 'plate', cls?: ClassId): Partial<Record<GearSlot, number>> {
+  const out: Partial<Record<GearSlot, number>> = {}, own = cls ? CLASS_SETS[kind][cls] : undefined;
+  for (const slot of ARMOUR_SLOTS) {
+    const it = worn[slot];
+    if (!it || armourType(it) !== kind) continue;
+    const b = bracketOf(it.level);
+    out[slot] = own && it.rarity === 'epic' ? own.epic : own && b === 5 ? own.own : b;
+  }
   return out;
 }
 /** Show the set pieces worn (<kind><N>_<slot>: every class's pieces are in the model, hidden but the ones worn; built
@@ -256,8 +278,8 @@ function wearSet(f: Figure, kind: 'plate' | 'leather' | 'cloth', set: Partial<Re
     if (o) o.visible = set[slot] === n;
   }
 }
-/** How many sets of each kind a model holds (one per class). */
-export const SETS = 6;
+/** How many sets of each kind a model can hold (a shared one per class, then the classes' own). */
+export const SETS = 12;
 
 /** The Archer: leather on the Rogue (only leather goes on; anything else is ignored), each piece its class's own set
  *  over the recoloured body (a headband, a cap or a hood for a helm), her bow (in
@@ -273,7 +295,7 @@ function dressArcher(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: St
     m.metalness = 0; m.roughness = it ? m.userData.rough ?? m.roughness : 0.95;
   }
   // Her helm is her set's (her own hood stays off). No chest piece: no cape.
-  wearSet(f, 'leather', setOf(worn, 'leather'));
+  wearSet(f, 'leather', setOf(worn, 'leather', classOf(f, worn)));
   const hood = f.body.getObjectByName('Rogue_Head_Hooded'), head = f.body.getObjectByName('Rogue_Head'), cape = f.body.getObjectByName('Rogue_Cape');
   if (hood) hood.visible = false;
   if (head) head.visible = true;
@@ -305,7 +327,7 @@ function dressMage(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
     m.metalness = mail ? 0.35 : 0; m.roughness = it ? (mail ? 0.55 : m.userData.rough ?? m.roughness) : 0.95;
   }
   // Each cloth piece its class's own set (a set's helm in place of her own hat); no cape without a robe.
-  wearSet(f, 'cloth', setOf(worn, 'cloth'));
+  wearSet(f, 'cloth', setOf(worn, 'cloth', classOf(f, worn)));
   const hat = f.body.getObjectByName('Mage_Hat'), cape = f.body.getObjectByName('Mage_Cape');
   if (hat) hat.visible = false;
   if (cape) cape.visible = !!mine(worn.chest);

@@ -1,5 +1,5 @@
 import { dress } from './gearLook';
-import type { GearSlot, Item, Style } from '../engine/loot';
+import type { ClassId, GearSlot, Item, Style } from '../engine/loot';
 // The paper doll's warrior: the real knight model in a small 3D view of its own (idle, softly lit, on a transparent
 // background), made when the Character screen opens and thrown away when it closes. The game isn't drawing then, so a
 // second small renderer costs little.
@@ -19,7 +19,7 @@ export class Portrait {
   private raf = 0;
   private last = performance.now();
 
-  constructor(canvas: HTMLCanvasElement, key: ModelKey = 'knight', worn: Partial<Record<GearSlot, Item>> = {}, style: Style = 'shield') {
+  constructor(canvas: HTMLCanvasElement, key: ModelKey = 'knight', worn: Partial<Record<GearSlot, Item>> = {}, style: Style = 'shield', cls?: ClassId) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -33,7 +33,7 @@ export class Portrait {
     const key1 = new THREE.DirectionalLight(0xffd8a8, 2.6); key1.position.set(2, 3, 4); this.scene.add(key1);
     const rim = new THREE.DirectionalLight(0x8ab0ff, 1.8); rim.position.set(-3, 2.5, -3); this.scene.add(rim);
     const f = makeFigure(key);
-    if (/^(knight|rogue|mage)(_|$)/.test(key)) dress(f, worn, style); // (a hero, of any race)
+    if (/^(knight|rogue|mage)(_|$)/.test(key)) dress(f, worn, style, cls); // (a hero, of any race)
     f.root.rotation.y = turn; // turned a little, like a character sheet (or as you last left him)
     this.scene.add(f.root);
     if (location.hash.includes('autotest')) (window as unknown as { __dollFig: unknown }).__dollFig = f; // (for checks)
@@ -105,10 +105,10 @@ export class Face {
   }
 
   /** Dress him (again): a new figure in what he wears and the style he fights in. */
-  dressAs(worn: Partial<Record<GearSlot, Item>>, style: Style, key: ModelKey = 'knight') {
+  dressAs(worn: Partial<Record<GearSlot, Item>>, style: Style, key: ModelKey = 'knight', cls?: ClassId) {
     if (!this.renderer) return;
     if (this.fig) this.scene.remove(this.fig.root);
-    const f = makeFigure(key); dress(f, worn, style);
+    const f = makeFigure(key); dress(f, worn, style, cls);
     f.root.rotation.y = 0.35; this.scene.add(f.root);
     loop(f, f.actions.Idle ? 'Idle' : 'Idle_Combat', 0); f.mixer.update(0.01); f.root.updateMatrixWorld(true);
     this.fig = f; this.head = f.root.getObjectByName('Knight_Head') ?? f.root.getObjectByName('Mage_Head') ?? [f.root.getObjectByName('Rogue_Head_Hooded'), f.root.getObjectByName('Rogue_Head')].find(o => o?.visible) ?? null; this.neck = f.root.getObjectByName('head') ?? this.head;

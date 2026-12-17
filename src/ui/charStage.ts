@@ -9,7 +9,7 @@ import { dress } from './gearLook';
 import { loop, makeFigure, type Figure, type ModelKey } from './models';
 import { propGroup } from './world';
 import type { Ground } from './audio';
-import type { GearSlot, Item, Style } from '../engine/loot';
+import type { ClassId, GearSlot, Item, Style } from '../engine/loot';
 import type { RaceId } from './races';
 
 /** A race's backdrop: the sky (CSS, behind the canvas: top and horizon), the fog and ground it fades into, the light,
@@ -195,11 +195,11 @@ export class CharStage {
   }
 
   /** Put a character on the dais (the last one fades out as they fade in), with their class's colour on the ring. */
-  show(key: ModelKey, worn: Partial<Record<GearSlot, Item>>, style: Style, colour: string, race: RaceId) {
+  show(key: ModelKey, worn: Partial<Record<GearSlot, Item>>, style: Style, colour: string, race: RaceId, cls?: ClassId) {
     if (this.old) { this.scene.remove(this.old.root); this.old = null; }
     this.old = this.fig;
     const f = makeFigure(key);
-    dress(f, worn, style);
+    dress(f, worn, style, cls);
     f.root.rotation.y = this.turn;
     loop(f, f.actions.Idle_Combat ? 'Idle_Combat' : 'Idle', 0);
     this.scene.add(f.root);

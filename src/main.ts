@@ -696,7 +696,7 @@ async function start() {
     const pick = (r: typeof picked) => {
       picked = r; session(PICK_KEY, r.id);
       const p = profileOf(r), race = raceOf(p);
-      stage?.show(figureOf(p.cls, race), shownWorn(p), restStyle(p), CLASS_COLOUR[p.cls], race);
+      stage?.show(figureOf(p.cls, race), shownWorn(p), restStyle(p), CLASS_COLOUR[p.cls], race, p.cls);
       const sel = overlay.querySelector<HTMLElement>('.charsel')!, sc = RACE_SCENE[race];
       sel.style.setProperty('--cc', CLASS_COLOUR[p.cls]); sel.style.setProperty('--sky', sc.sky[0]); sel.style.setProperty('--hz', sc.sky[1]);
       homeScene = sc; // (their homeland's ambience)
@@ -793,7 +793,7 @@ async function start() {
       <div class="row"><button id="sellall" class="alt half" ${profile.bag.length ? '' : 'disabled'}>Sell all</button><button id="back" class="half">Back</button></div>`, true, refresh);
     $('achbtn').addEventListener('click', () => achievementScreen(from));
     overlay.querySelectorAll<HTMLElement>('[data-item]').forEach(el => el.addEventListener('click', () => itemTip(el, Number(el.dataset.item))));
-    portrait = new Portrait($('doll3d') as HTMLCanvasElement, dollKey === 'knight' ? figureOf(profile.cls, raceOf(profile)) : dollKey, shownWorn(profile), style);
+    portrait = new Portrait($('doll3d') as HTMLCanvasElement, dollKey === 'knight' ? figureOf(profile.cls, raceOf(profile)) : dollKey, shownWorn(profile), style, profile.cls);
     overlay.querySelectorAll<HTMLElement>('[data-worn]').forEach(el => el.addEventListener('click', () => wornTip(el, el.dataset.worn as GearSlot)));
     // Equip under a weapon: fight in its style (weapon and shield, two-handed, dual wield), now and in runs to come.
     overlay.querySelectorAll<HTMLElement>('[data-style]').forEach(el => el.addEventListener('click', () => {
@@ -974,7 +974,7 @@ async function start() {
         const worn = profile.worn[sl], cur = profile.mog?.[sl], got = looksFor(profile, sl);
         return `<div class="mogrow"><small>${SLOT_NAMES[sl]}</small><div>${worn ? `<button class="slot mogpick${cur === undefined ? ' sel' : ''}" data-mog="${sl}" data-b="own" aria-label="Its own look">${itemIcon(worn, 44)}</button>` + got.map(b => `<button class="slot mogpick${cur === b ? ' sel' : ''}" data-mog="${sl}" data-b="${b}" aria-label="${esc(names[b])}">${itemIcon(look(sl, b), 44)}</button>`).join('') : '<i>Nothing worn</i>'}</div></div>`; }).join('')}</div>
       <button id="back" class="alt">Back</button>`, true, refresh);
-    portrait = new Portrait($('doll3d') as HTMLCanvasElement, figureOf(profile.cls, raceOf(profile)), shownWorn(profile), state.style);
+    portrait = new Portrait($('doll3d') as HTMLCanvasElement, figureOf(profile.cls, raceOf(profile)), shownWorn(profile), state.style, profile.cls);
     overlay.querySelectorAll<HTMLElement>('[data-mog]').forEach(el => el.addEventListener('click', () => {
       const sl = el.dataset.mog as GearSlot, b = el.dataset.b!;
       profile.mog ??= {};
@@ -1156,7 +1156,7 @@ async function start() {
   const face = new Face($('facecv') as HTMLCanvasElement);
   const refreshFace = () => {
     const k = `${state.style}|${Object.values(profile.worn).map(i => i?.id).join(',')}|${JSON.stringify(profile.mog ?? {})}`;
-    if (k !== faceKey) { faceKey = k; face.dressAs(shownWorn(profile), state.style, figureOf(profile.cls, raceOf(profile))); }
+    if (k !== faceKey) { faceKey = k; face.dressAs(shownWorn(profile), state.style, figureOf(profile.cls, raceOf(profile)), profile.cls); }
     face.tick();
   };
   // The target frame, top middle: what you've targeted (its portrait, level coloured by how it compares with yours,

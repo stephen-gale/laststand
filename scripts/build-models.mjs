@@ -618,8 +618,10 @@ for (const [key, m] of Object.entries(MODELS)) {
     head.getParentNode()?.addChild(node);
     await doc.transform(unpartition()); // (one buffer, as a .glb needs)
   }
-  for (let n = 0; m.sets && n < 6; n++) {
-    const pd = await io.read(`${process.env.MOBS ?? 'mobs'}/${m.setsDir ?? m.sets}/${m.sets}_${n}.glb`);
+  for (let n = 0; m.sets && n < 12; n++) { // (a set per class, then the classes' own: as many as were built)
+    const file = `${process.env.MOBS ?? 'mobs'}/${m.setsDir ?? m.sets}/${m.sets}_${n}.glb`;
+    if (n >= 6 && !existsSync(file)) break;
+    const pd = await io.read(file);
     const body = root.listNodes().find(x => x.getSkin() && x.getMesh());
     const names = sk => sk.listJoints().map(j => j.getName()).join();
     for (const pn of pd.getRoot().listNodes()) {

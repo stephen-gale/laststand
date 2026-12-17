@@ -955,7 +955,7 @@ block button, no parry window.
   (Heroic Strike and Cleave aren't on it). The buttons show it as a sweep.
 - **Your hit table** against an enemy's blow: **dodge** 5% + 0.1% per Agility; **parry** by style (shield 5%,
   two-handed 8%, dual wield 6%) + 0.05% per Strength (talents add); each at most **30%**. A parry staggers the attacker
-  for 0.5 s. With a **shield**, **block** 10% + 1% per class of the shield (Recruit's 10% … Champion's 15%; talents add),
+  for 0.5 s. With a **shield**, **block** 10% + 1% per class of the shield (Recruit's 10% … Iron Vow 15%; talents add),
   at most 50%: a blocked hit loses **60%** of its damage. Shots can be dodged or blocked, never parried.
 - **Enemies' hit table** against your swings, Rend, Sunder Armour and Execute: they **dodge** 6% + 2% per level above
   yours (at least 3% however far below you; at most 25%), and **armed** ones (goblins, skeletons, guards, the bosses) **parry**
@@ -1559,15 +1559,17 @@ either hand. Only the style in use counts its weapons (armour always counts).
 | Class | Item levels |
 |---|---|
 | Recruit's | 1–5 |
-| Iron | 6–10 |
-| Steel | 11–15 |
-| Knight's | 16–20 |
-| Reinforced | 21–25 |
-| Champion's | 26–30 |
+| Greenforged | 6–10 |
+| Crimson Vigil | 11–15 |
+| Highguard | 16–20 |
+| Gravebone | 21–25 |
+| Iron Vow | 26–30 |
+
+(The Paladin's last class is his own, **Sunforged**, in place of Iron Vow: `PALADIN_BRACKETS`.)
 
 Names: the class, then the piece: Helm, Pauldrons, Breastplate, Gauntlets, Legplates, Sabatons, Shield; one-handed
 Sword, Axe or Mace; two-handed Greatsword, Greataxe, Maul or Spear (spears are two-handed only). A green adds its
-suffix ("Steel Breastplate of the Bear").
+suffix ("Crimson Vigil Breastplate of the Bear").
 
 **Bases:** armour pieces and shields have **armour** = share × 8 × 1.5^((item level − 1) / 6), rounded; shares: chest
 1, leggings 0.8, helm and shoulders 0.6, gloves and boots 0.5, shield 1.2 (counted only in the weapon and shield
@@ -1673,8 +1675,8 @@ it once its camp is awake, until it's slain.
 
 ## Gear you can see
 Each armour piece worn shows on the warrior in its class's colours: the knight's own plate with its metal recoloured
-(Recruit's worn rust-brown iron, Iron dull iron, Steel bright steel, Knight's blued steel, Reinforced blackened steel,
-Champion's gold) and its cloth too (drab, green, red, royal blue, crimson, white). The arms split at the elbow
+(by class, from Recruit's to the last: worn rust-brown iron, dull iron, bright steel, blued steel, blackened steel,
+gold; under the plate sets below) and its cloth too (drab, green, red, royal blue, crimson, white). The arms split at the elbow
 (shoulders, gloves) and the legs at the knee (leggings, boots), so every piece shows on its own; an empty slot shows
 his own steel. He holds the weapons of the style in use (sword and shield: main hand and shield; two-handed; dual
 wield: a blade in each hand), a model for each class and weapon type, tinted to the class's metal
@@ -1683,17 +1685,23 @@ most classes with two or three models for each kind (swords, axes, maces, polear
 so a tier's finds don't all look alike: plain steel and wood early on, a big sword, a claymore, a double axe, a scythe
 and an evil red bow in the dark Reinforced class, a golden sword, bow and celtic shield in Champion's. In the run and on the paper doll.
 
-**Plate sets** (2026-12-15): over those colours, every plate piece the Warrior wears shows its class's own model, so
-each class looks different, piece by piece (our own low-poly sets, `scripts/blender/plate.py`, built into his model):
+**Plate sets** (2026-12-15; remade 2026-12-17 after WoW's best-remembered sets, Steve): over those colours, every plate
+piece shows its class's own model, so each class looks different, piece by piece (our own low-poly sets, our own
+names, `scripts/blender/plate.py`, built into the Warrior's model and each race's). The last class and the epics are
+each class's own (`CLASS_SETS` in `src/ui/gearLook.ts`): Tier 0 looks for levels 26–30, Tier 1 for the epics (Steve:
+Tier 2 and up are kept for later content).
 
-| Class | Helm | Shoulders | Chest | Gloves | Leggings | Boots |
-|---|---|---|---|---|---|---|
-| Recruit's (1–5) | padded leather cap with ear flaps | leather caps | quilted gambeson, belt (no cape) | leather wraps | cloth, leather knee pads | leather boots, turned-down cuffs |
-| Iron (6–10) | conical nasal helm over a mail coif | small round spaulders | mail hauberk, belt | mail mittens, leather cuffs | mail chausses | boots with iron toecaps |
-| Steel (11–15) | bascinet with a pointed visor, mail aventail | three overlapping lames | breastplate over mail, faulds | gauntlets with flared cuffs | cuisses and knee cops | sabatons |
-| Knight's (16–20) | great helm, eye slit, gold trim, blue plume | big round pauldrons, gold rim and rivets | blue tabard with a gold cross | gauntlets, gold cuffs | gold knee cops | pointed sabatons, gold cuffs |
-| Reinforced (21–25) | armet with a ridge, spiked brow, crimson horsehair | stacked angular plates, two spikes | ridged plate, crimson sash, a skirt of plates | spiked gauntlets | spiked knee cops | spiked, pointed sabatons |
-| Champion's (26–30) | gold winged crown-helm, glowing eyes | huge three-tier gold pauldrons, spikes, glowing gem | gold cuirass, glowing heart-gem, white tabard | gold clawed gauntlets, gem | great gold knee cops | gold, winged spurs |
+| Set | After (WoW) | Helm | Shoulders | Chest | Gloves | Leggings | Boots |
+|---|---|---|---|---|---|---|---|
+| Recruit's (1–5) | starting gear | padded leather cap with ear flaps | leather caps | quilted gambeson, belt (no cape) | leather wraps | cloth, leather knee pads | leather boots, turned-down cuffs |
+| Greenforged (6–10) | Green Iron | closed green helm, gold bands and nasal | green domes, gold rims, small gold spikes | green scale, gold belt | green gauntlets, gold cuffs | green scale | green sabatons, gold cuffs |
+| Crimson Vigil (11–15) | Chain of the Scarlet Crusade | open red war-cap, mail aventail, gold band | red domes, gold rims | red plate under a white tabard with a red flame, a belt of gold rings | big flared red gauntlets | mail, red knee cops | big flared red boots |
+| Highguard (16–20) | Imperial Plate | white-silver closed helm, blue crest and temple fins | swept blue six-sided pauldrons | silver plate, gold belt | silver, blue cuffs | silver, gold knees | blue boots, gold cuffs |
+| Gravebone (21–25) | Deathbone Guardian | dark hood-helm, a glowing ember slit | dark angular plates, bone spines | a sculpted ribcage, skull buckle | bone-clawed gauntlets | dark, spiked knees | dark pointed sabatons |
+| Iron Vow (Warrior, 26–30) | Battlegear of Valor | gunmetal helm, gold bands and wings, green gem | round gunmetal pauldrons, heavy gold rims, green gems | gunmetal, gold bands, green gems | heavy gold cuffs | big gold knee cops | gold-cuffed sabatons |
+| Sunforged (Paladin, 26–30) | Lightforge Armor | open gold crown-helm | two-tier gold pauldrons | gold cuirass over crimson, a crimson tabard with a gold sun | gold gauntlets | crimson, gold knees | gold sabatons |
+| Ashen Crown (Warrior epic) | Battlegear of Might (Tier 1) | blued helm, two great horns | huge two-tier pauldrons, gold rims, a bristle of curved spikes | gunmetal, blue panels framed in gold | spiked gold cuffs | spiked gold knees | gold-cuffed sabatons |
+| Sunward Oath (Paladin epic) | Lawbringer Armor (Tier 1) | gold helm, T visor, swept gold fins | flared gold pauldrons sweeping up into fins | gold plate, white-steel panels, white loincloth | gold gauntlets | gold, white knees | gold sabatons |
 
 The Warrior's helm (a set's) is always closed or worn; a leather or cloth piece on him shows only as the colours.
 

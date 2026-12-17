@@ -175,7 +175,9 @@ export const MAGE_SUFFIXES: { name: string; stats: Stat[] }[] = [
 ];
 
 // ── Gear classes (every five levels) ──────────────────────────────────────────────────────────────────────────────
-export const BRACKETS = ['Recruit\'s', 'Iron', 'Steel', 'Knight\'s', 'Reinforced', 'Champion\'s'];
+export const BRACKETS = ['Recruit\'s', 'Greenforged', 'Crimson Vigil', 'Highguard', 'Gravebone', 'Iron Vow'];
+/** The Paladin's: the Warrior's, but the last class his own (Sunforged, after WoW's Lightforge, as Iron Vow is after Valor). */
+export const PALADIN_BRACKETS = [...BRACKETS.slice(0, 5), 'Sunforged'];
 /** Leather's, and the Archer's weapons'. */
 export const LEATHER_BRACKETS = ['Scout\'s', 'Hide', 'Tanned', 'Ranger\'s', 'Hardened', 'Stalker\'s'];
 /** Cloth's, and the Mage's weapons' (WoW's cloths: linen, wool, silk, mageweave, runecloth). */
@@ -198,9 +200,11 @@ export const ownerOf = (kind: ItemKind, weapon?: WeaponType, material?: ArmourTy
   material === 'mail' ? 'shaman' : material === 'leather' || weapon === 'bow' || weapon === 'crossbow' || kind === 'quiver' ? 'archer'
     : material === 'cloth' || weapon === 'staff' || weapon === 'wand' || kind === 'orb' ? 'mage' : 'knight';
 /** Each class's gear's classes (the words before the piece). */
-export const BRACKETS_OF: Record<ClassId, string[]> = { knight: BRACKETS, archer: LEATHER_BRACKETS, mage: CLOTH_BRACKETS, rogue: LEATHER_BRACKETS, priest: CLOTH_BRACKETS, warlock: CLOTH_BRACKETS, paladin: BRACKETS, shaman: MAIL_BRACKETS, druid: LEATHER_BRACKETS };
-export const baseName = (kind: ItemKind, level: number, weapon?: WeaponType, material?: ArmourType) =>
-  `${BRACKETS_OF[ownerOf(kind, weapon, material)][bracketOf(level)]} ${kind === 'quiver' ? 'Quiver' : kind === 'orb' ? 'Orb' : kind === 'one' || kind === 'ranged' ? ONE_NOUNS[weapon!] : kind === 'two' ? TWO_NOUNS[weapon!] : (material === 'leather' ? LEATHER_NOUNS : material === 'cloth' ? CLOTH_NOUNS : material === 'mail' ? MAIL_NOUNS : NOUNS)[kind]}`;
+export const BRACKETS_OF: Record<ClassId, string[]> = { knight: BRACKETS, archer: LEATHER_BRACKETS, mage: CLOTH_BRACKETS, rogue: LEATHER_BRACKETS, priest: CLOTH_BRACKETS, warlock: CLOTH_BRACKETS, paladin: PALADIN_BRACKETS, shaman: MAIL_BRACKETS, druid: LEATHER_BRACKETS };
+/** A piece's plain name: its class (bracket), then the piece. `cls`, who it drops for: the Paladin's plate and weapons
+ *  take his own last class's name (Sunforged) where the Warrior's are Iron Vow. */
+export const baseName = (kind: ItemKind, level: number, weapon?: WeaponType, material?: ArmourType, cls?: ClassId) =>
+  `${BRACKETS_OF[cls === 'paladin' && ownerOf(kind, weapon, material) === 'knight' ? 'paladin' : ownerOf(kind, weapon, material)][bracketOf(level)]} ${kind === 'quiver' ? 'Quiver' : kind === 'orb' ? 'Orb' : kind === 'one' || kind === 'ranged' ? ONE_NOUNS[weapon!] : kind === 'two' ? TWO_NOUNS[weapon!] : (material === 'leather' ? LEATHER_NOUNS : material === 'cloth' ? CLOTH_NOUNS : material === 'mail' ? MAIL_NOUNS : NOUNS)[kind]}`;
 
 /** A blue's name: its own, from the class's word and a word for the piece ("Gravewatch Helm", "Bonesplitter"). */
 const ROOTS = [
@@ -394,7 +398,7 @@ export function rollItem(seed: number, base: number, id: number, rarity: Rarity 
   const name = rarity === 'blue'
     ? weapon ? `${pick(ROOTS[b])}${pick(WEAPON_TAILS[weapon])}` : kind === 'quiver' ? `${pick(ROOTS[b])}${pick(['fletch', 'flight', 'feather', 'shaft'])} Quiver`
       : kind === 'orb' ? `${pick(ROOTS[b])}${pick(['glow', 'light', 'heart', 'eye'])} Orb` : `${pick(ROOTS[b])}${pick(TAILS)} ${pick((material === 'leather' ? BLUE_LEATHER : material === 'cloth' ? BLUE_CLOTH : material === 'mail' ? BLUE_MAIL : BLUE_NOUNS)[kind as ArmourKind])}`
-    : `${baseName(kind, level, weapon, material)} ${sufs[0].name}`;
+    : `${baseName(kind, level, weapon, material, forCls)} ${sufs[0].name}`;
   const item: Item = { id, kind, name, level, suffixes: sufs.map(x => x.name), stats };
   if (rarity === 'blue') item.rarity = 'blue';
   if (weapon) { item.weapon = weapon; item.damage = ratingFor(level); }

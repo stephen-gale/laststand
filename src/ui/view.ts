@@ -1226,7 +1226,7 @@ export class View {
   /** Turn events into feel: sound, buzz, sparks, flashes, shake, numbers. Returns hit-stop seconds wanted. */
   /** Show the weapon he has on in his hand. */
   /** What's worn, on the warrior, holding the weapons of the style he's fighting in. */
-  dress(worn: Partial<Record<GearSlot, Item>>, style: Style) { dress(this.player, worn, style); }
+  dress(worn: Partial<Record<GearSlot, Item>>, style: Style) { dress(this.player, worn, style, this.cls); }
   /** The character's class: the Knight's figure, or the Rogue for the Archer (once, as the game starts). */
   setClass(cls: ClassId, race: RaceId = 'human') {
     if (cls === this.cls && race === this.race) return;
