@@ -5,6 +5,7 @@
 // style he's fighting in (a model per class and weapon type, tinted to the class's metal). Empty armour slots show
 // him unarmoured: bare-headed, a brown cloth shirt (no cape), brown cloth trousers, bare hands and sandals; empty
 // hands show the knight's own sword and round shield.
+import { keepPaint } from './paint';
 import * as THREE from 'three';
 import { ARMOUR_SLOTS, armourType, bracketOf, type GearSlot, type Item, type Style, type WeaponType } from '../engine/loot';
 import type { Figure } from './models';
@@ -91,7 +92,7 @@ function blackHair(head: THREE.Mesh | undefined) {
     tex = new THREE.CanvasTexture(c); tex.flipY = src.flipY; tex.colorSpace = src.colorSpace; tex.magFilter = src.magFilter; tex.minFilter = src.minFilter;
     hairTex.set(src, tex);
   }
-  const m = mat.clone(); m.map = tex; head.material = m;
+  const m = mat.clone(); m.map = tex; keepPaint(m); head.material = m;
 }
 
 /** Unarmoured, slot by slot: a brown cloth shirt (its sleeves on the upper arms), brown trousers, bare hands,
@@ -116,7 +117,7 @@ function prepare(f: Figure): Dressing {
   if (f.body.userData.dressing) return f.body.userData.dressing as Dressing;
   const d: Dressing = { mats: {}, own: null };
   const mat = (slot: GearSlot, from: THREE.MeshStandardMaterial) => {
-    if (!d.mats[slot]) { const m = from.clone(); m.userData.metal = m.metalness; m.userData.rough = m.roughness; d.mats[slot] = m; f.materials.push(m); d.own ??= from.map; }
+    if (!d.mats[slot]) { const m = from.clone(); keepPaint(m); m.userData.metal = m.metalness; m.userData.rough = m.roughness; d.mats[slot] = m; f.materials.push(m); d.own ??= from.map; }
     return d.mats[slot]!;
   };
   f.body.traverse(o => {

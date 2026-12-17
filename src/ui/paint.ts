@@ -252,3 +252,62 @@ export function paintDetail(mat: THREE.Material, role: Role) {
     before(sh, r);
   };
 }
+
+/** For the figures (heroes, mobs, townsfolk): where each vertex is in its model at rest, as a fraction of the model's
+ *  height (paintP), and how high up it is (paintY, 0 at the feet). Set once per loaded model; its copies share it. */
+export function figureHeights(scene: THREE.Object3D) {
+  scene.updateMatrixWorld(true);
+  const p = new THREE.Vector3(), meshes: THREE.Mesh[] = [];
+  scene.traverse(o => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
+  let lo = Infinity, hi = -Infinity;
+  const all = meshes.map(m => {
+    const pos = m.geometry.getAttribute('position'), out = new Float32Array(pos.count * 3);
+    const skinned = (m as THREE.SkinnedMesh).isSkinnedMesh ? m as THREE.SkinnedMesh : null;
+    skinned?.skeleton.update();
+    for (let k = 0; k < pos.count; k++) {
+      // (A skinned part's points are placed by its bones: the KayKit figures' head, body and limbs are each their own.)
+      if (skinned) skinned.getVertexPosition(k, p); else p.fromBufferAttribute(pos, k);
+      p.applyMatrix4(m.matrixWorld); out.set([p.x, p.y, p.z], k * 3); lo = Math.min(lo, p.y); hi = Math.max(hi, p.y);
+    }
+    return out;
+  });
+  const h = Math.max(hi - lo, 1e-3);
+  meshes.forEach((m, n) => {
+    if (m.geometry.getAttribute('paintY')) return; // (shared with a model done already)
+    const P = all[n], y = new Float32Array(P.length / 3);
+    for (let k = 0; k < y.length; k++) { y[k] = (P[k * 3 + 1] - lo) / h; P[k * 3] /= h; P[k * 3 + 1] = (P[k * 3 + 1] - lo) / h; P[k * 3 + 2] /= h; }
+    m.geometry.setAttribute('paintY', new THREE.BufferAttribute(y, 1));
+    m.geometry.setAttribute('paintP', new THREE.BufferAttribute(P, 3));
+  });
+}
+
+const painted = new WeakSet<THREE.Material>();
+/** A copy of a figure's material (a material's copy loses its shader changes) painted again. */
+export function keepPaint(mat: THREE.Material) { if (mat.userData.fig && !painted.has(mat)) paintFigure(mat); }
+
+/** A figure's material painted: a fine grain and soft mottle that stay on the body as it moves (laid by where each
+ *  point is in the model at rest), and darker, cooler towards the feet, lighter at the head and shoulders. */
+export function paintFigure(mat: THREE.Material) {
+  const [, b] = textures();
+  mat.userData.fig = true; painted.add(mat);
+  const before = mat.onBeforeCompile.bind(mat), key = mat.customProgramCacheKey.bind(mat);
+  mat.onBeforeCompile = (sh, r) => {
+    sh.uniforms.tPaintB = { value: b };
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float paintY;\nattribute vec3 paintP;\nvarying float vFigY;\nvarying vec3 vFigP, vFigN;')
+      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvFigY = paintY; vFigP = paintP; vFigN = normal;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform sampler2D tPaintB;\nvarying float vFigY;\nvarying vec3 vFigP, vFigN;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+  {
+    vec3 an = abs(vFigN);
+    vec2 fuv = an.x > an.y && an.x > an.z ? vFigP.zy : an.y > an.z ? vFigP.xz : vFigP.xy;
+    float fm = texture2D(tPaintB, fuv * 2.2).g, fg = texture2D(tPaintB, fuv * 8.0).b;
+    diffuseColor.rgb *= 1.0 + (fm - 0.5) * 0.4 + (fg - 0.5) * 0.3;
+    diffuseColor.rgb *= mix(vec3(0.6, 0.62, 0.74), vec3(1.1), smoothstep(0.0, 0.9, vFigY));
+  }`);
+    before(sh, r);
+  };
+  mat.customProgramCacheKey = () => key() + '-fig';
+  mat.needsUpdate = true;
+}
