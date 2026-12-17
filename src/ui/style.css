@@ -844,16 +844,13 @@ body.menu #deathbox { display: none; }
 .itemcard.green { border-color: #b4b4b4; } .itemcard.blue, .itemcard.epic, .itemcard.poor { border-color: #b4b4b4; }
 .itemcard span { color: #fff; }
 
-/* Loading, as WoW's: a picture filling the screen, the logo over it, a red bar filling in a gold frame along the
-   bottom. Opaque, over everything. */
-.loading { position: fixed; inset: 0; z-index: 2; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-  padding: calc(env(safe-area-inset-top) + 34px) 0 calc(env(safe-area-inset-bottom) + 44px); background: #000; }
-.loading .art { position: absolute; left: 0; top: 50%; width: 100%; aspect-ratio: 1; transform: translateY(-50%); object-fit: cover;
-  mask: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
-:is(#overlay, #fade) .loading h1 { position: relative; margin: 0; font: 44px var(--quest); color: var(--gold); padding: 0; text-shadow: var(--outline), 0 3px 12px #000, 0 0 30px #000; }
+/* Loading, kept clean (Steve, 2026-12-17): black, where you're going over a bar filling in a gold frame, in the middle.
+   Opaque, over everything. */
+.loading { position: fixed; inset: 0; z-index: 2; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); background: #000; }
 .loading .where { position: relative; display: grid; gap: 12px; justify-items: center; width: 100%; }
 .loading .where b { font: 20px var(--title); color: var(--gold); text-shadow: var(--outline), 0 2px 8px #000; }
-.loading .lbar { position: relative; width: 84%; height: 16px; border-radius: 3px; background: #000; box-shadow: var(--frame-gold), 0 4px 14px #000; overflow: hidden; }
+.loading .lbar { position: relative; width: 72%; height: 14px; border-radius: 3px; background: #000; box-shadow: var(--frame-gold), 0 4px 14px #000; overflow: hidden; }
 .loading .lbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(#ff5a3a, #d8180a 45%, #8a0602); }
 /* (how long the work takes isn't known: the bar runs most of the way at once and creeps on, as WoW's does) */
 .loading .lbar i.creep { animation: creep 6s cubic-bezier(.1, .7, .3, 1) forwards; }

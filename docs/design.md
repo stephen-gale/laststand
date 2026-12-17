@@ -57,9 +57,8 @@ silver edge, bars in WoW's flat colours (green health, red rage, blue mana, yell
 purple in twenty bubbles. Ability buttons are WoW's square slots in a grey metal frame (positions still the bottom-right
 cluster); portraits, the Hearthstone and the mini map in gold rings. Fonts (bundled), all mixed case and one weight:
 **Marcellus** (for WoW's Friz Quadrata) for all the text, with **Spectral**'s figures (Marcellus's 1 reads as an I);
-**Metamorphous** (for Morpheus) on quest titles, the logo and the loading screen; **Alegreya Sans** for the numbers off
-hits. Loading screens are WoW's: the icon's scene filling the screen, the logo over it, where you're going and a red
-bar in a gold frame along the bottom (at the start, Enter world, flights and the Hearthstone). Screens ease in (their
+**Metamorphous** (for Morpheus) on quest titles and the logo; **Alegreya Sans** for the numbers off
+hits. Loading screens are clean: black, where you're going over a red bar in a gold frame, in the middle (at the start, Enter world, flights and the Hearthstone). Screens ease in (their
 parts rise one after another), zone banners are big yellow outlined text, and enemy health bars are thin. The home and
 end-of-run screens have an opaque backdrop. Characters are less chunky than the packs: smaller heads, slimmer bodies. All in `src/ui/style.css` and the renderer setup in `src/ui/view.ts`.
 
@@ -578,3 +577,4 @@ Charge and Overpower are WoW's ability names; rename them if this follows the he
 | 2026-12-17 | **Quieter buttons** (Steve: "The red buttons look very garish and cheap") | The bright glossy red with a gold inner line became a deep muted oxblood in a steel edge, for the main button on each screen only; the rest dark steel. |
 | 2026-12-17 | **A new app icon: the sword in the meadow** (Steve picked it from three painted concepts: quest marker, hearthstone, sword; "Do the sword but there's some grass floating in front of the blade") | A sword planted in Goldmeadows grass at sunset, painted like the ability icons in a gold-trimmed frame (`scripts/blender/app_icon_concepts.py`, `scripts/make-icon.py`); the frameless picture for the icons the phone crops. Replaces the knight charging a goblin camp. |
 | 2026-12-17 | **A softer gold, cream button text** (Steve: "The yellow text on the quest page is too low contrast. The yellow of the text also looks cheap") | WoW's lemon yellow (#ffd100) became a soft antique gold (#e8c872) for names and titles; button lettering cream; on the quest parchment the bonus-zone note and the picked reward in dark amber ink. |
+| 2026-12-17 | **A clean loading screen** (Steve: "The loading screen has the old image in larger. Remove it and just have a clean loading bar") | No picture and no logo: black, where you're going (when there is somewhere) over the bar, in the middle. |

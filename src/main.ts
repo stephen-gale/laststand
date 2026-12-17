@@ -154,10 +154,10 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 
 declare global { interface Window { __game?: () => State; __set?: (fn: (s: State) => void) => void; __tp?: (x: number, z: number) => void; __zone?: () => unknown; __drop?: () => void; __doll?: (k: string) => void } }
 
-/** A loading screen, as WoW's: the art filling the screen, the logo over it, where you're going and a red bar along the
- *  bottom (`bar`: its fill's attributes; by default it creeps along, how long the work takes not being known). */
+/** A loading screen, kept clean (Steve, 2026-12-17): black, with where you're going over a bar in the middle (`bar`: its
+ *  fill's attributes; by default it creeps along, how long the work takes not being known). */
 const loadingScreen = (where = '', bar = 'class="creep"') =>
-  `<div class="loading"><img class="art" src="${import.meta.env.BASE_URL}loading.webp" alt=""><h1>Questfall</h1><div class="where">${where ? `<b>${where}</b>` : ''}<div class="lbar"><i ${bar}></i></div></div></div>`;
+  `<div class="loading"><div class="where">${where ? `<b>${where}</b>` : ''}<div class="lbar"><i ${bar}></i></div></div></div>`;
 
 async function start() {
   overlay.classList.add('on');
