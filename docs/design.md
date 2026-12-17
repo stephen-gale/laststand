@@ -76,8 +76,10 @@ end-of-run screens have an opaque backdrop. Characters are less chunky than the 
   and rattling armour on the charge, footsteps for each kind of ground (cobbles in town, grass and leaves in the forest,
   gravel in the cave, stone in the crypt, mud in the swamp, sand, snow), hooves on the
   horse. Synthesised rumbles and chimes fill the gaps.
-- Music for each kind of ground, cross-faded as you walk into another (quieter while paused; none on the home screen,
-  none in the background).
+- Music as WoW's, subtle enough to pass for ambience (Steve, 2026-12-17): slow, drum-free CC0 pieces, two or three to
+  each zone and the city (`scripts/build-music.py`), played quietly one at a time with a minute or more of silence
+  between, fading out as you fly elsewhere (quieter while paused; none on the home screens, none in the background).
+  Settings → Music: Off, Quiet, Normal or Louder.
 
 ## Rooms (replaced by the open world)
 Five rooms that loop, enemies getting 15% more health each time round. Clearing a room raises the portcullis; walk
@@ -116,6 +118,7 @@ Charge and Overpower are WoW's ability names; rename them if this follows the he
 ## Decisions
 | Date | Decision |
 |---|---|
+| 2026-12-17 | **Zone music like WoW's** (Steve: "very subtle and can sometimes be mistaken for just ambience"; WoW's own tracks ruled out as Blizzard's, the repo and site being public): the tavern tunes gave way to slow, drum-free CC0 pieces from OpenGameArt (Tsorthan Grove, Umplix, congusbongus and others), two or three for each zone and the city, played now and then with long silences between, never looped; a Music setting (Off, Quiet, Normal, Louder). | Steve |
 | 2026-12-16 | **Dwarves and gnomes taller** (Steve: "Make dwarves a little taller, but still shorter than humans. Make gnomes the size dwarves are now"): dwarves 1.6 m (Rogue 1.55), gnomes 1.45 m (Rogue 1.4), heroes and townsfolk alike; humans stay 1.9 m. |
 | 2026-12-16 | **A dot for auto-equipped gear** (Steve: "Show a notification dot when a new piece of gear is auto equipped"): gear that goes on by itself into an empty slot puts the red dot on the portrait (and the Character button), and on its slot on the Character screen, till the Character screen is left. |
 | 2026-12-16 | **Race backdrops and ambience on the character select** (Steve: "Have different backdrops per race like wow on the character select screen. Also add background ambience"): behind the dais, the picked character's homeland (`RACE_SCENE` in `src/ui/charStage.ts`): Human, Northshire's oaks and abbey in the evening; Dwarf, Dun Morogh's snowy pines and a mountain gate, snow falling; Nightwood Elf, violet trees, a moon arch and a moonwell at night, fireflies; Gnome, a drill and a great cog in the snow by the gate; and for the Horde races later, Deathless (graves and a mausoleum in green murk), Orc (red cliffs, hide tents), Troll (palms, tiki, an altar), Oxkin (a great totem on golden plains). Each plays its zone's ambience bed, with the braziers' crackle where they burn. |
@@ -605,3 +608,4 @@ Charge and Overpower are WoW's ability names; rename them if this follows the he
 | 2026-12-17 | **Mobs give up at the town walls** (Steve: "Going into a city with a mob aggrod should cause the mob to disengage and return to where it started") | Step inside a settlement's or the city's walls and everything after you evades (as WoW): walks home healing, whole again when it gets there; nothing outside aggros you while you're in. `sheltered`/`evade` in `sim.ts`. |
 | 2026-12-17 | **Kiting doesn't leash** (Steve: "Players should be able to kite mobs and the mobs not disengage due to distance from spawn. If a player is attacking and continues to step back, that's fine") | The 22 m leash now runs from where you last hurt the camp (`Enemy.fought`, reset on every hit), not from its spawn; only running off without fighting makes it give up. |
 | 2026-12-17 | **Items sold at a shop, not from the menu** (Steve: "Have it so items needs to be sold at a shop rather than from the menu") | Sell all is gone from the Character screen (Discard stays on each item, as WoW's destroy). Tap the city's market, or a settlement's market, tavern or smithy, for the Merchant: the bag, tap an item to Sell it, or Sell all after an "Are you sure?". Every settlement now always gets its tavern or smithy. |
+| 2026-12-17 | **No camera lag** (Steve: "Let's try removing the delay entirely when you move from when the camera catches up") | The camera now follows him exactly as he moves (it used to ease after him at 7/s, trailing behind as he set off and catching up when he stopped); only its height still eases over the ground, and the swing round behind him is unchanged. |
