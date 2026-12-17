@@ -43,8 +43,11 @@ stats. Everything is saved in the browser (`warrior-character`).
   attributes, weighted by class: each point of the main attribute (a Warrior's Strength, a Hunter's Agility) 1, of
   Stamina 0.5, of the other one (a Warrior's Agility, a Hunter's Strength) 0.3, of Spirit 0.25. Tap one to compare it with
   what's worn (base and stat differences) and Equip it (a one-handed weapon: Main hand or Off hand) or Discard it;
-  tap a worn piece to see it. **Sell all** empties the
-  inventory, blues too (what's worn stays), after an "Are you sure?" (Sell all / Cancel). Changes made from the pause menu work straight away.
+  tap a worn piece to see it. Changes made from the pause menu work straight away.
+- **Selling is done at a merchant**, not from the Character screen (Steve, 2026-12-17): tap the city's **market**, or a
+  settlement's market, tavern or blacksmith (every settlement has a tavern or blacksmith: it's given every chance to
+  fit), for the **Merchant**: the inventory grid; tap an item to see it and **Sell** it, or **Sell all** to empty the
+  inventory, blues too (what's worn stays), after an "Are you sure?" (Sell all / Cancel).
 - **A new character** starts with a poor (grey) **Worn Shortsword** and **Battered Buckler** on and nothing else.
   Unarmoured, he shows no helm, a brown cloth shirt (no cape), brown cloth trousers, bare hands and sandals.
 - Greens go into the inventory **the moment you pick them up**: on if their slot is empty (working at once; armour,
