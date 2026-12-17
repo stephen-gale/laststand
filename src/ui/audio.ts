@@ -1,7 +1,7 @@
 // Sound: recorded effects (public/sounds/, built by scripts/build-sounds.py from CC0 packs: Kenney's hits, thuds,
 // leather and coins; real sword swings and blade clashes; footsteps for each kind of ground; hooves), layered with
-// synthesised rumbles and chimes (Web Audio) for what the packs don't have, and a music track for each kind of ground
-// (`setMusic`). A short reverb gives the hits some space. Starts on the first touch.
+// synthesised rumbles and chimes (Web Audio) for what the packs don't have, and quiet music now and then for each kind
+// of ground (`setMusic`). A short reverb gives the hits some space. Starts on the first touch.
 let ctx: AudioContext | null = null;
 let master: GainNode;
 let reverb: GainNode; // send to the reverb
@@ -334,46 +334,68 @@ export const sfx = {
   revive() { burst('lowpass', 500, 1600, 0.8, 0.15); [392, 494, 587, 784].forEach((f, k) => tone('triangle', f, f, 0.7, 0.12, k * 0.07)); },
 };
 
-/** Music: a track for each kind of ground, looped, cross-fading when you walk into another (and ducked while
- *  paused). Some grounds have several tracks (TRACKS: the forest's five), played one after another from a random
- *  start, coming back to the next one each time you return. Each is fetched the first time it's needed. */
+/** Music (scripts/build-music.py), as WoW's (Steve, 2026-12-17: "very subtle and can sometimes be mistaken for just
+ *  ambience"): slow, soft, drum-free pieces, two or three to each kind of ground, played quietly one at a time with long
+ *  silences between. A little while after you arrive somewhere one fades in, plays through once and ends; the next
+ *  comes a minute or few later. Walking into another ground fades the piece out; that ground's own starts after a
+ *  pause. Ducked while paused or fallen; none on the home screens. Each is fetched the first time it's needed. */
 let musicGain: GainNode | null = null;
 let track: { key: string; el: HTMLAudioElement; gain: GainNode } | null = null;
-const MUSIC_VOLUME = 0.32;
-/** How many tracks a ground has (music_<key>.ogg, then music_<key>_2.ogg and so on); the rest have one. */
-const TRACKS: Partial<Record<Ground, number>> = { forest: 5 };
+/** The music's loudness at Normal (Settings → Music scales it), well under the ambience's beds. */
+const MUSIC_VOLUME = 0.2;
+/** Seconds of quiet before the first piece on arriving, and between one piece and the next. */
+const MUSIC_FIRST: [number, number] = [6, 18], MUSIC_GAP: [number, number] = [70, 160];
+/** Settings → Music: how loud, or off. */
+export const MUSIC_LEVELS = [{ name: 'Off', k: 0 }, { name: 'Quiet', k: 0.5 }, { name: 'Normal', k: 1 }, { name: 'Louder', k: 1.7 }];
+const MUSIC_KEY = 'questfall-music';
+let musicLevel = (() => { try { const i = Number(localStorage.getItem(MUSIC_KEY) ?? 2); return i >= 0 && i < MUSIC_LEVELS.length ? i : 2; } catch { return 2; } })();
+export const musicSetting = () => musicLevel;
+export function setMusicSetting(i: number) {
+  musicLevel = i; try { localStorage.setItem(MUSIC_KEY, String(i)); } catch { /* private mode */ }
+  if (!MUSIC_LEVELS[i].k && track) { const old = track; track = null; fadeOut(old, 1.5); }
+}
+/** How many pieces a ground has (music_<key>.ogg, then music_<key>_2.ogg and so on). */
+const TRACKS: Partial<Record<Ground, number>> = {
+  town: 2, plains: 3, forest: 3, moonwood: 3, cave: 2, crypt: 2, haunted: 3, swamp: 2, desert: 2, snow: 3, peaks: 2,
+  jungle: 2, cove: 2, canyons: 2, hinterlands: 2, felwood: 2,
+};
+/** The grounds still without their own borrow a neighbour's. */
+const BORROW: Partial<Record<Ground, Ground>> = { crater: 'jungle', plague: 'crypt', barrens: 'desert' };
 const nextTrack: Partial<Record<string, number>> = {};
-/** The newer areas borrow a track that suits them till they have their own. */
-const BORROW: Partial<Record<Ground, Ground>> = { peaks: 'cave', haunted: 'crypt', plains: 'forest', jungle: 'swamp', cove: 'desert', canyons: 'desert', moonwood: 'haunted', crater: 'jungle', plague: 'crypt', hinterlands: 'plains', barrens: 'desert', felwood: 'haunted' };
-function startTrack(key: Ground, fadeIn: number) {
+let musicKey: Ground | null = null, musicAt = 0;
+const between = ([a, b]: [number, number]) => a + Math.random() * (b - a);
+function fadeOut(old: NonNullable<typeof track>, fade: number) {
+  const t = ctx!.currentTime;
+  old.gain.gain.cancelScheduledValues(t); old.gain.gain.setValueAtTime(old.gain.gain.value, t); old.gain.gain.linearRampToValueAtTime(0, t + fade);
+  setTimeout(() => { old.el.pause(); old.el.src = ''; old.gain.disconnect(); }, fade * 1000 + 200);
+}
+function startTrack(key: Ground) {
   if (!ctx || !musicGain) return;
-  key = BORROW[key] ?? key;
   const n = TRACKS[key] ?? 1, k = (nextTrack[key] ??= Math.floor(Math.random() * n)) % n;
   nextTrack[key] = k + 1;
   const el = new Audio(`${import.meta.env.BASE_URL}sounds/music_${key}${k ? `_${k + 1}` : ''}.ogg`);
-  el.loop = n === 1; el.crossOrigin = 'anonymous';
-  const t = ctx.currentTime, gain = ctx.createGain(); gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(1, t + fadeIn);
+  el.crossOrigin = 'anonymous';
+  const t = ctx.currentTime, gain = ctx.createGain(); gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(1, t + 6);
   ctx.createMediaElementSource(el).connect(gain).connect(musicGain);
   const mine = { key, el, gain };
-  // (At the end of one, the next starts, after a breath.)
-  if (n > 1) el.addEventListener('ended', () => { if (track !== mine) return; gain.disconnect(); track = null; setTimeout(() => { if (!track) { startTrack(key, 0.5); } }, 1500); });
-  void el.play().catch(() => {});
+  // (At its end, quiet for a while: the next is due after the gap.)
+  const done = () => { if (track !== mine) return; gain.disconnect(); track = null; musicAt = ctx!.currentTime + between(MUSIC_GAP); };
+  el.addEventListener('ended', done); el.addEventListener('error', done);
+  void el.play().catch(done);
   track = mine;
 }
-export function setMusic(key: Ground | null, ducked = false) {
+/** Each frame: the ground you're on (null: no music, as on the home screens) and whether it's hushed. */
+export function setMusic(ground: Ground | null, ducked = false) {
   if (!ctx) return;
-  if (!musicGain) { musicGain = ctx.createGain(); musicGain.gain.value = MUSIC_VOLUME; musicGain.connect(master); }
-  musicGain.gain.setTargetAtTime(ducked ? MUSIC_VOLUME * 0.35 : MUSIC_VOLUME, ctx.currentTime, 0.3);
-  if ((track?.key ?? null) === key) return;
-  const t = ctx.currentTime;
-  if (track) {
-    const old = track;
-    old.gain.gain.cancelScheduledValues(t); old.gain.gain.setValueAtTime(old.gain.gain.value, t); old.gain.gain.linearRampToValueAtTime(0, t + 2.5);
-    setTimeout(() => { old.el.pause(); old.el.src = ''; old.gain.disconnect(); }, 2700);
-    track = null;
+  if (!musicGain) { musicGain = ctx.createGain(); musicGain.gain.value = 0; musicGain.connect(master); }
+  const level = MUSIC_LEVELS[musicLevel].k;
+  musicGain.gain.setTargetAtTime(MUSIC_VOLUME * level * (ducked ? 0.35 : 1), ctx.currentTime, 0.3);
+  const key = ground ? BORROW[ground] ?? ground : null, t = ctx.currentTime;
+  if (key !== musicKey) {
+    musicKey = key; musicAt = t + between(MUSIC_FIRST);
+    if (track) { const old = track; track = null; fadeOut(old, 4); }
   }
-  if (!key) return;
-  startTrack(key, 3);
+  if (key && !track && level && !ducked && t > musicAt) startTrack(key);
 }
 
 /** Ambience (scripts/build-sfx.py): a looping bed for each kind of ground under the music (amb_<ground>.ogg, loaded when

@@ -110,3 +110,11 @@ swamp insects and water, jungle night, desert wind, snow blizzard, peaks volcani
 | Haunted woods, caves | Bluezone Nightfall (2020/2); Olivier Girardot Underground Atmospheres (2018/4); Systematic Sound Dark Drones (2023/13) |
 | Dragon peaks (lava) | Discover Oregon Lava from Kilauea (2018/2) |
 | City, tavern, market | Jake Fielding British Walla and Crowd (2026/3); Systematic-Sound Towns & Villages (2020/13); Mononeshot Medieval Smithy (2017/5); SoundBits The Blacksmith (2017/8) |
+
+## Music (Steve, 2026-12-17)
+WoW-like: slow, soft, drum-free pieces played now and then with long silences between, quiet enough to pass for
+ambience. CC0 from OpenGameArt via the zuujis-cc0 mirrors (`github.com/zuujis-cc0/opengameart-music[-N]`), listed by
+zone in `scripts/build-music.py` (credits in `public/sounds/CREDITS.md`). Never WoW's own tracks (Blizzard's; the repo
+and site are public). A new zone gets two or three pieces there and a count in `TRACKS` in `src/ui/audio.ts` (or a
+`BORROW` entry). The Emberfern Crater, the Blighted Marches and the Sunparched Reach still borrow the jungle's, the
+crypt's and the desert's. Picked by mood and spectrogram, not by ear: swap any Steve doesn't like.
