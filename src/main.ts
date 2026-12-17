@@ -455,10 +455,10 @@ async function start() {
   const zoneIcon = (k: ZoneKind) => k === 'town' ? `<i class="zi city">${gameIcon('faction_alliance')}</i>` : `<i class="zi"><img src="${import.meta.env.BASE_URL}zones/${k}.webp" alt=""></i>`; // (each zone goes by its WoW namesake)
   /** The flight master's list: your town, and every zone out in the wild (laid out afresh each time you fly there, so
    *  only the town has a name here), those your quests need marked with the quest sword. */
-  /** A locked zone's line under its name on the flight list: "Level N" and/or "N more quests in <zone before>" (zoneLock). */
+  /** A locked zone's line under its name on the flight list: "Unlocks at level N" while you're below it, then "N more quests in <zone before>" (zoneLock). */
   const lockLine = (k: ZoneKind) => {
     const l = zoneLock(state, k);
-    return [l?.level ? `Level ${l.level}` : '', l?.quests && l.in ? `${l.quests} more quest${l.quests > 1 ? 's' : ''} in ${BIOME_LABEL[l.in]}` : ''].filter(Boolean).join(' · ');
+    return l?.level ? `Unlocks at level ${l.level}` : l?.quests && l.in ? `${l.quests} more quest${l.quests > 1 ? 's' : ''} in ${BIOME_LABEL[l.in]}` : ''; // (the level first; once it's reached, the quests: Steve 2026-12-17)
   };
   const openFlight = () => {
     // (Where the quests are, marked and first; the city too, with talent points to spend there.)
