@@ -944,7 +944,8 @@ export class View {
       this.animateEnemy(v, e, x, z, dt);
       v.fig.mixer.update(dt);
       v.flashT = Math.max(0, v.flashT - realDt);
-      flash(v.fig, v.flashT > 0 ? 0.55 : e.state === 'staggered' ? 0.25 + Math.sin(this.time * 18) * 0.15 : 0, e.state === 'staggered' && v.flashT <= 0 ? 0xffd040 : 0xffffff);
+      const shine = e.state === 'dead' && v.flashT <= 0 && (!!e.loot?.length || !!e.items?.length) && v.deadT >= 0.6; // (a body with loot in it glows, pulsing)
+      flash(v.fig, v.flashT > 0 ? 0.55 : shine ? 0.32 + Math.sin(this.time * 3.5) * 0.14 : e.state === 'staggered' ? 0.25 + Math.sin(this.time * 18) * 0.15 : 0, shine ? this.lootColour(e) : e.state === 'staggered' && v.flashT <= 0 ? 0xffd040 : 0xffffff);
       v.bar.visible = e.state !== 'dead' && e.state !== 'lying';
       v.barFill.scale.x = Math.max(0.001, e.hp / e.maxHp);
       // Debuffs on: added to the end of the row as they go on, dropped as they wear off.
@@ -1077,28 +1078,39 @@ export class View {
   }
 
   /** WoW's loot glitter: a few gold glints twinkling over a body while there are quest items in it. */
+  /** The colour a body with loot in it shines: an epic's purple, a blue's blue, else gold. */
+  private lootColour(e: Enemy) { return e.items?.some(i => i.rarity === 'epic') ? 0xc070ff : e.items?.some(i => i.rarity === 'blue') ? 0x5aa8ff : 0xffd040; }
+
+  /** WoW's loot glitter, made plain on a phone (Steve: "needs to be more obvious"): a soft pulsing halo over the body and
+   *  a dozen bright glints twinkling and drifting up off it, while there are quest items or gear in it (the body itself
+   *  also glows: render). */
   private drawSparkle(v: EnemyView, e: Enemy, x: number, z: number) {
     const on = (!!e.loot?.length || !!e.items?.length) && v.deadT >= 0.6; // (once it has fallen)
-    // (Tinted by the best thing in it: an epic's purple, a blue's blue, else gold.)
-    const best = e.items?.some(i => i.rarity === 'epic') ? 0xc070ff : e.items?.some(i => i.rarity === 'blue') ? 0x5aa8ff : 0xffd860;
     if (!on) { if (v.sparkle) v.sparkle.visible = false; return; }
+    const best = this.lootColour(e);
     if (!v.sparkle) {
       v.sparkle = new THREE.Group();
-      for (let k = 0; k < 7; k++) {
-        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: k % 3 ? 0xffd860 : 0xfff4c0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-        const a = k * 2.4, r = 0.25 + (k % 3) * 0.22;
-        s.position.set(Math.cos(a) * r, 0.15 + (k % 4) * 0.18, Math.sin(a) * r);
+      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: best, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+      halo.position.y = 0.45; halo.scale.setScalar(2.4); halo.renderOrder = 5;
+      v.sparkle.add(halo);
+      for (let k = 0; k < 12; k++) {
+        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: k % 3 ? best : 0xfffbe0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
+        const a = k * 2.4, r = 0.2 + (k % 4) * 0.2;
+        s.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); s.renderOrder = 6;
         v.sparkle.add(s);
       }
       this.scene.add(v.sparkle);
     }
     v.sparkle.visible = true;
     v.sparkle.position.set(x, heightAt(x, z), z);
-    v.sparkle.children.forEach((s, k) => { if (k % 3) ((s as THREE.Sprite).material as THREE.SpriteMaterial).color.setHex(best); });
     v.sparkle.children.forEach((s, k) => {
-      const tw = Math.max(0, Math.sin(this.time * (3.1 + k * 0.37) + k * 1.7));
-      s.scale.setScalar(0.12 + tw * 0.5);
-      s.position.y = 0.15 + (k % 4) * 0.18 + ((this.time * 0.35 + k * 0.29) % 1) * 0.35;
+      const m = (s as THREE.Sprite).material as THREE.SpriteMaterial;
+      if (k === 0) { m.color.setHex(best); m.opacity = 0.4 + Math.sin(this.time * 3.5) * 0.18; s.scale.setScalar(2.2 + Math.sin(this.time * 3.5) * 0.3); return; }
+      if ((k - 1) % 3) m.color.setHex(best);
+      const tw = Math.max(0, Math.sin(this.time * (3.1 + k * 0.37) + k * 1.7)), rise = (this.time * 0.45 + k * 0.23) % 1;
+      s.scale.setScalar((0.18 + tw * 0.6) * (1 - rise * 0.5));
+      s.position.y = 0.15 + rise * 1.5;
+      m.opacity = Math.min(1, (1 - rise) * 1.6);
     });
   }
 
