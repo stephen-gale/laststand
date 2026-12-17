@@ -420,6 +420,9 @@ async function start() {
       // The blacksmith, in the city: the wardrobe (transmog).
       const sm = smithy();
       if (spot === null && sm && view.buildingAt(x, y, sm)) { paused = true; sfx.talk(); wardrobeScreen(); return true; }
+      // The merchant (the city's market, a settlement's market, tavern or smithy): sell what's in your bag.
+      const mk = merchant();
+      if (spot === null && mk && view.buildingAt(x, y, mk)) { paused = true; sfx.talk(); shopScreen(); return true; }
       return false; // (a giver with nothing more to give)
     }
     const at = giverAt(state, k), p = state.player.pos;
@@ -457,6 +460,7 @@ async function start() {
     // A green dropping 6 m ahead of the warrior, to see its flight.
     window.__doll = (k: string) => { dollKey = k as ModelKey; characterScreen(); };
     (window as unknown as { __char: unknown }).__char = () => characterScreen(); // (the home screen has no Character button now)
+    (window as unknown as { __shop: unknown }).__shop = () => shopScreen(); // (the merchant's screen, without walking to the market)
     window.__drop = () => { const p = state.player.pos, to = { x: p.x + 2, z: p.z - 3 }; state.loot.push({ id: 990, pos: to, item: { id: 990, kind: 'feet', name: 'Recruit\'s Sabatons of the Wolf', level: 3, armour: 4, suffixes: ['of the Wolf'], stats: { agi: 1, spi: 1 } } }); prev = state; view.launch(990, p.x - 2, p.z - 7, to.x, to.z); }; }
 
   const showBanner = (text: string, sub = '') => {
@@ -769,7 +773,7 @@ async function start() {
 
   // Character (home screen and pause menu): a paper doll with the six slots round the warrior, stats under it, then
   // the inventory as a grid of icons, each with a green up or red down arrow for a higher or lower item level than
-  // what's worn. Tap an item to compare it and put it on; Sell all empties it (after an "Are you sure?").
+  // what's worn. Tap an item to compare it and put it on (or discard it). Selling is done at a merchant (shopScreen).
   let charFrom: 'home' | 'pause' = 'home';
   let dollKey: ModelKey = 'knight'; // (autotest can show another model here, to check proportions)
   /** Gear changed mid-run: the run picks it up straight away. */
@@ -818,7 +822,7 @@ async function start() {
         return `<button class="cell" data-item="${it.id}" aria-label="${it.name}">${itemIcon(it, 52)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}</div>`
         : ''}
       <button id="achbtn" class="alt">Achievements <small>${tally(getStats().earned).earned} / ${ACHIEVEMENTS.length}</small></button>
-      <div class="row"><button id="sellall" class="alt half" ${profile.bag.length ? '' : 'disabled'}>Sell all</button><button id="back" class="half">Back</button></div>`, true, refresh);
+      <button id="back">Back</button>`, true, refresh);
     $('achbtn').addEventListener('click', () => achievementScreen(from));
     overlay.querySelectorAll<HTMLElement>('[data-item]').forEach(el => el.addEventListener('click', () => itemTip(el, Number(el.dataset.item))));
     portrait = new Portrait($('doll3d') as HTMLCanvasElement, dollKey === 'knight' ? figureOf(profile.cls, raceOf(profile)) : dollKey, shownWorn(profile), style, profile.cls);
@@ -835,14 +839,6 @@ async function start() {
       }
       characterScreen(from, true);
     }));
-    // Sell all: everything in the inventory goes (blues too), once you've said you're sure.
-    $('sellall').addEventListener('click', () => {
-      const box = document.createElement('div'); box.className = 'confirm';
-      box.innerHTML = `<div><h2>Are you sure?</h2><button id="syes" class="danger">Sell all</button><button id="sno" class="alt">Cancel</button></div>`;
-      overlay.appendChild(box);
-      $('syes').addEventListener('click', () => { if (sellAll(profile)) sfx.sell(); characterScreen(charFrom, true); });
-      $('sno').addEventListener('click', () => box.remove());
-    });
     $('chclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => {
       // Leaving the Character screen: whatever was new has been seen, so the dot goes.
@@ -989,6 +985,40 @@ async function start() {
   };
   /** The city's blacksmith (transmog), if you're in the city. */
   const smithy = () => { const z = zone(state.worldSeed); return z.kind === 'town' && z.town ? z.town.pieces.find(q => q.kind.startsWith('t_blacksmith_')) ?? null : null; };
+  /** Where you can sell (Steve, 2026-12-17: items are sold at a shop, not from the menu): the city's market, or in a
+   *  settlement its market, tavern or smithy (every settlement has one of those). */
+  const merchant = () => {
+    const z = zone(state.worldSeed);
+    if (!z.town) return null;
+    const ps = z.town.pieces, by = (k: string) => ps.find(q => q.kind.startsWith(k));
+    return z.kind === 'town' ? by('t_market_') ?? null : by('t_market_') ?? by('t_tavern_') ?? by('t_blacksmith_') ?? null;
+  };
+  /** The merchant: your bag, tap an item to see it and Sell it; Sell all (after an "Are you sure?") empties the bag. */
+  const shopScreen = (refresh = false) => {
+    statsBtn.classList.add('hidden');
+    show(`<button id="shclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Merchant</h1><small class="hint">Tap an item to sell it. What you wear isn't for sale.</small>
+      <h2>Inventory <small>${profile.bag.length} / ${BAG_SIZE}</small></h2>
+      ${profile.bag.length ? `<div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
+        return `<button class="cell" data-sell="${it.id}" aria-label="${esc(it.name)}">${itemIcon(it, 52)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}</div>`
+        : '<small class="hint">Your bag is empty.</small>'}
+      <div class="row"><button id="sellall" class="alt half" ${profile.bag.length ? '' : 'disabled'}>Sell all</button><button id="back" class="half">Back</button></div>`, true, refresh);
+    overlay.querySelectorAll<HTMLElement>('[data-sell]').forEach(el => el.addEventListener('click', () => {
+      const id = Number(el.dataset.sell), it = profile.bag.find(i => i.id === id);
+      if (!it) return;
+      const box = tip(el, `${itemCard(it)}<button class="tsell">Sell</button>`);
+      box.querySelector('.tsell')!.addEventListener('click', () => { discard(profile, id); sfx.sell(); shopScreen(true); });
+    }));
+    // Sell all: everything in the bag goes (blues too), once you've said you're sure.
+    $('sellall').addEventListener('click', () => {
+      const box = document.createElement('div'); box.className = 'confirm';
+      box.innerHTML = `<div><h2>Are you sure?</h2><button id="syes" class="danger">Sell all</button><button id="sno" class="alt">Cancel</button></div>`;
+      overlay.appendChild(box);
+      $('syes').addEventListener('click', () => { if (sellAll(profile)) sfx.sell(); shopScreen(true); });
+      $('sno').addEventListener('click', () => box.remove());
+    });
+    $('shclose').addEventListener('click', () => $('back').click());
+    $('back').addEventListener('click', () => { overlay.classList.remove('on', 'page'); paused = false; last = performance.now(); setTimeout(keepRun, 0); });
+  };
   /** Transmog at the blacksmith (Steve, 2026-12-15): every armour look you've picked up is kept for good (sold or not);
    *  show any of a slot's over what's worn there, or its own. Changes show at once, on the doll and in the game. */
   const wardrobeScreen = (refresh = false) => {
