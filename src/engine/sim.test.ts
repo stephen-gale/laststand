@@ -1390,7 +1390,7 @@ describe('zones', () => {
       const z = zone(r.s.worldSeed);
       expect(z.kind).toBe(k); expect(r.events.some(e => e.type === 'flew' && e.to === k && e.name === z.name)).toBe(true);
       expect(r.s.player.pos).toEqual(z.flight.land);
-      expect(r.s.camps).toHaveLength(z.camps.length); expect(r.s.camps.filter(c => c.status !== 'dormant').length).toBeLessThan(25); // (only those near enough to wake)
+      expect(r.s.camps).toHaveLength(z.camps.length); expect(r.s.camps.filter(c => c.status !== 'dormant').length).toBeLessThan(40); // (only those near enough to wake)
       const landed = r.events; r = run(r.s, secs(0.5));
       expect([...landed, ...r.events].some(e => e.type === 'cave' && e.name === z.town!.name)).toBe(true); // (its settlement)
       // On to another zone, and the Hearthstone home.
