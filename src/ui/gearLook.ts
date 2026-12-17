@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { ARMOUR_SLOTS, armourType, bracketOf, type GearSlot, type Item, type Style, type WeaponType } from '../engine/loot';
 import type { Figure } from './models';
 import { propGroup } from './world';
+import { tessellateScene } from './tessellate';
 
 // ── Armour ───────────────────────────────────────────────────────────────────────────────────────────────────────
 /** The knight's parts by slot: the helmet, the body (and cape, in the chest's cloth), and the arms and legs split in
@@ -191,6 +192,7 @@ function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | und
   const { key, scale, tint } = lookOf(it);
   void propGroup(key).then(g => {
     if (hand.userData[name] !== want) return; // (changed again while it loaded)
+    tessellateScene(g); // (rounded out like the hero holding it: tessellate.ts)
     figureHeights(g); // (the painted grain: paint.ts)
     const holder = new THREE.Group(); holder.name = name;
     if (ref) { holder.position.copy(ref.position); holder.quaternion.copy(ref.quaternion); holder.scale.copy(ref.scale); }
