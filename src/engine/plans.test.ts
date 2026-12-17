@@ -4,7 +4,8 @@ import { OPPOSITE, SIDE_STEP, WORLD_GRID, ZONE_PLANS } from './plans';
 import { newGame, step } from './sim';
 import type { Input } from './types';
 import { CELL, ZONES, campTypes, standable, zone, zoneKind, zoneSeed, type DungeonKind, type ZoneKind } from './world';
-import { EXIT } from './chunks';
+import { FLIGHT, PASS } from './tuning';
+import type { GameEvent } from './types';
 
 // Hand-designed zone plans (plans.ts; Steve, 2026-12-17): every wild zone one fixed map of pockets, quiet ground and
 // passes to its neighbours, laid out the same on every visit.
@@ -83,14 +84,14 @@ describe('zone plans', () => {
     }
   }, 60000);
 
-  it('walks you out through a pass into the zone next door, on its road just inside the way back', () => {
+  it('walks you out through a pass into the zone next door, on without a break just inside the way back', () => {
     const s = newGame(5, zoneSeed(5, 'plains'), { level: 3, xp: 0 }), z = zone(s.worldSeed), out = z.exits!.find(e => e.to === 'swamp')!;
-    s.player.pos = { x: out.at.x - Math.sign(out.at.x) * (EXIT.wide * 0.4), z: out.at.z }; s.enemies = [];
+    s.player.pos = { x: out.at.x - Math.sign(out.at.x) * 0.2, z: out.at.z }; s.enemies = []; // (over the mouth's line)
     let st = s;
     for (let t = 0; t < 12 && zoneKind(st.worldSeed) === 'plains'; t++) st = step(st, idle).state;
     expect(zoneKind(st.worldSeed)).toBe('swamp');
     const there = zone(st.worldSeed).exits!.find(e => e.to === 'plains')!;
-    expect(Math.hypot(st.player.pos.x - there.land.x, st.player.pos.z - there.land.z)).toBeLessThan(1);
+    expect(Math.hypot(st.player.pos.x - there.at.x, st.player.pos.z - there.at.z)).toBeLessThan(PASS.land + PASS.side + 0.5);
     for (let t = 0; t < 30; t++) st = step(st, idle).state; // (standing there doesn't send him straight back)
     expect(zoneKind(st.worldSeed)).toBe('swamp');
   });
@@ -103,12 +104,12 @@ describe('zone plans', () => {
     for (let t = 0; t < 60 * 12 && zoneKind(st.worldSeed) === 'town'; t++) st = step(st, { ...idle, move: { x: 0, z: -1 } }).state;
     expect(zoneKind(st.worldSeed)).toBe('plains');
     const back = zone(st.worldSeed).exits!.find(e => e.to === 'town')!;
-    expect(Math.hypot(st.player.pos.x - back.land.x, st.player.pos.z - back.land.z)).toBeLessThan(1);
+    expect(Math.hypot(st.player.pos.x - back.at.x, st.player.pos.z - back.at.z)).toBeLessThan(PASS.land + PASS.side + 0.5);
     st.enemies = []; st.camps.forEach(c => { c.status = 'cleared'; c.timer = 1e9; });
     const d = Math.hypot(back.at.x - back.land.x, back.at.z - back.land.z), move = { x: (back.at.x - back.land.x) / d, z: (back.at.z - back.land.z) / d };
     for (let t = 0; t < 60 * 12 && zoneKind(st.worldSeed) === 'plains'; t++) st = step(st, { ...idle, move }).state;
     expect(zoneKind(st.worldSeed)).toBe('town');
-    expect(Math.hypot(st.player.pos.x - out.land.x, st.player.pos.z - out.land.z)).toBeLessThan(1);
+    expect(Math.hypot(st.player.pos.x - out.at.x, st.player.pos.z - out.at.z)).toBeLessThan(PASS.land + PASS.side + 0.5);
   });
 
   it('every zone and the city on the world map, each pass joining neighbours on it the way it faces', () => {
@@ -133,4 +134,35 @@ describe('zone plans', () => {
       }
     }
   }, 120000);
+
+  it('walks on through a pass the way he was going, as far across it as he was', () => {
+    const s = newGame(5, zoneSeed(5, 'plains'), { level: 3, xp: 0 }), out = zone(s.worldSeed).exits!.find(e => e.to === 'haunted')!; // (the north pass)
+    s.enemies = []; s.camps.forEach(c => { c.status = 'cleared'; c.timer = 1e9; });
+    s.player.pos = { x: out.at.x + 2, z: out.at.z + 6 };
+    let st = s;
+    for (let t = 0; t < 120 && zoneKind(st.worldSeed) === 'plains'; t++) st = step(st, { ...idle, move: { x: 0, z: -1 } }).state;
+    expect(zoneKind(st.worldSeed)).toBe('haunted');
+    const back = zone(st.worldSeed).exits!.find(e => e.to === 'plains')!;
+    expect(st.player.pos.x - back.at.x).toBeCloseTo(2, 0); // (as far across)
+    expect(back.at.z - st.player.pos.z).toBeCloseTo(PASS.land, 0); // (just inside its mouth)
+    expect(Math.cos(st.player.facing)).toBeLessThan(-0.9); // (still facing north)
+  });
+
+  it('flies you on the flight master\'s gryphon over the zone, into the next in the clouds, and down by its master', () => {
+    let st = newGame(5, zoneSeed(5, 'plains'), { level: 20, xp: 0 });
+    st.enemies = []; (st.recent.paths ??= []).push('swamp' as never);
+    st.player.pos = { ...zone(st.worldSeed).flight.at };
+    const seen: GameEvent[] = [];
+    let r = step(st, { ...idle, fly: 'swamp' }); st = r.state; seen.push(...r.events);
+    expect(st.player.flight?.leg).toBe(0);
+    let ticks = 0;
+    while (st.player.flight && ticks++ < 60 * 120) { r = step(st, { ...idle, move: { x: 1, z: 0 } }); st = r.state; seen.push(...r.events); }
+    expect(zoneKind(st.worldSeed)).toBe('swamp');
+    const land = zone(st.worldSeed).flight.land;
+    expect(Math.hypot(st.player.pos.x - land.x, st.player.pos.z - land.z)).toBeLessThan(0.5);
+    expect(seen.map(e => e.type).filter(t => ['takeoff', 'flew', 'landed'].includes(t))).toEqual(['takeoff', 'flew', 'landed']);
+    const flew = seen.find(e => e.type === 'flew'); expect(flew && flew.type === 'flew' && flew.shift).toBeTruthy();
+    expect(ticks / 60).toBeGreaterThan(5); expect(ticks / 60).toBeLessThan(40); // (real time: a short flight, not a loading screen)
+    expect(FLIGHT.speed).toBeGreaterThan(0);
+  });
 });

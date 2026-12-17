@@ -46,7 +46,11 @@ export interface Player {
   mounted: boolean; runT: number; // on the horse; seconds run (moving, not fighting) toward mounting
   shield?: number; // the Priest's Power Word: Shield: what's left of it (taken before health; full again between fights)
   hearthT: number; // > 0: casting the Hearthstone, seconds left (moving or using anything stops it; a hit sets it back)
+  /** On a flight master's gryphon (sim.ts, flyOn): flying the leg from `from` to `end` (`d` m along it), `leg` 0 out of
+   *  the zone you took off from, 1 in over the zone you're bound for (`to`) to its flight master. */
+  flight?: Flight;
 }
+export interface Flight { to: ZoneKind; leg: 0 | 1; from: Vec; end: Vec; d: number }
 
 /** A quest giver in the quest zone's settlement: the quest they offer (!), the one you've taken from them (a grey ? till
  *  it's done, then a gold ? to hand it in), or nothing more once it's handed in ('turned'). */
@@ -197,7 +201,9 @@ export type GameEvent =
   | { type: 'discover'; name: string; xp: number; pos: Vec } // a place found (once for good): its name and XP
   | { type: 'explored'; zone: ZoneKind } // every place in the zone found
   | { type: 'flightPath'; zone: ZoneKind; name: string } // a zone's flight master found: you can fly there from now on
-  | { type: 'flew'; to: ZoneKind; name: string; walked?: boolean } // flown (or hearthed, or walked through a pass: walked) to another zone: the view lays it out afresh
+  | { type: 'flew'; to: ZoneKind; name: string; walked?: boolean; shift?: Vec } // flown (or hearthed, or walked through a pass: walked) to another zone: the view lays it out afresh. shift: crossed over without a break (walked through a pass, or over the edge on a gryphon): how far he moved in the swap, so the camera moves with him
+  | { type: 'takeoff'; to: ZoneKind } // up on the flight master's gryphon, bound for a zone
+  | { type: 'landed'; to: ZoneKind } // the gryphon down by the flight master there
   | { type: 'awaken'; id: number } // a skeleton lying on the crypt floor starts to get up
   | { type: 'noRage'; id: AbilityId } // an ability pressed without enough rage (or nothing in reach)
   | { type: 'spawn'; id: number }

@@ -3,9 +3,9 @@
 import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
-  FRESH, MONEY, JUNK, ZONE_LEVEL, WALK_OUT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove,
+  FRESH, MONEY, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove,
 } from './tuning';
-import type { CampState, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, QuestNode, Shot, Recent, State, Vec } from './types';
+import type { CampState, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, QuestNode, Shot, Recent, State, Vec } from './types';
 import { contactAt, destFor, layNodes } from './errands';
 import { markMobs, type MarkKind } from './landmarks';
 import { DIFFICULTY, EASY, NORMAL, mobBase, MAX_LEVEL, QUESTS, SHRINE, XP, killQuest, type QuestDef, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
@@ -13,9 +13,9 @@ import { BASE_OF, LOOT, EPIC, isCaster, epicItem, epicsLeft, heldBracket, type I
 import { along, route } from './nav';
 import { GIVER_SPOTS, inTown } from './town';
 import { BIOME_LABEL } from './names';
-import { ZONE_PLANS } from './plans';
+import { WORLD_GRID, ZONE_PLANS } from './plans';
 import { placeAt, placesOf } from './explore';
-import { CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneMobs, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type ZoneKind, type CampDef, type Zone } from './world';
+import { CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneMobs, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type ZoneKind, type CampDef, type Zone } from './world';
 
 /** The zone you're in, and your city (its tavern, where the Hearthstone always brings you). */
 export const hereKind = (s: State): ZoneKind => zoneKind(s.worldSeed);
@@ -626,10 +626,12 @@ function updateHearth(s: State, hp0: number, ev: GameEvent[]) {
 
 /** Off to another zone (flown from a flight master, hearthed home to the city, or walked through a pass): its camps
  *  asleep, whatever was about here is left behind (loot lying about comes with you), and you land by its flight master
- *  (or on the road inside the pass you came through). Every zone is one fixed map (plans.ts).
+ *  (or, walked over through a pass, just inside the mouth of the way back, as far across it as you were and facing on
+ *  the way you were going, so you walk on without a break). Every zone is one fixed map (plans.ts).
  *  Its shrines are fresh: each works once a visit. */
-function travel(s: State, to: ZoneKind, ev: GameEvent[], from?: ZoneKind) {
+function travel(s: State, to: ZoneKind, ev: GameEvent[], from?: ZoneKind, across = 0) {
   updateLoot(s, ev, true);
+  const was = { ...s.player.pos };
   // (Every wild zone is one fixed map, its plan's (plans.ts; Steve 2026-12-17): the seed only names it.)
   s.worldSeed = zoneSeed(s.townSeed, to);
   if (to !== 'town') remember(s.recent.zones, to, FRESH.zones);
@@ -639,26 +641,87 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[], from?: ZoneKind) {
   s.enemies = []; s.shots = []; s.boss = null; s.trap = null; s.place = null;
   // (Walked in through a pass from the zone next door: you arrive on the road just inside its way back.)
   const back = from ? z.exits?.find(e => e.to === from) : undefined;
-  p.pos = { ...(back ? back.land : z.flight.land) }; p.facing = back ? back.face : landFacing(z); p.vel = { x: 0, z: 0 }; p.auto = false; p.target = null; p.next = null; p.hearthT = 0; p.action = { kind: 'none' };
+  if (back) {
+    const { n, t } = passAxes(back), w = Math.max(-PASS.side, Math.min(PASS.side, -across)); // (across the way: its sides run opposite ways on the two sides of the edge)
+    p.pos = { x: back.at.x - n.x * PASS.land + t.x * w, z: back.at.z - n.z * PASS.land + t.z * w };
+    collide(s.worldSeed, p.pos, PLAYER.radius);
+  } else { p.pos = { ...z.flight.land }; p.facing = landFacing(z); }
+  p.vel = { x: 0, z: 0 }; p.auto = false; p.target = null; p.next = null; p.hearthT = 0; p.action = { kind: 'none' };
   arrive(s);
-  ev.push({ type: 'flew', to, name: z.name, ...(back ? { walked: true } : {}) });
+  ev.push({ type: 'flew', to, name: z.name, ...(back ? { walked: true, shift: sub(p.pos, was) } : {}) });
+}
+
+/** A pass's way out (n, from its road inside to its mouth) and across it (t). */
+function passAxes(e: { at: Vec; land: Vec }) {
+  const d = sub(e.at, e.land), l = len(d) || 1, n = { x: d.x / l, z: d.z / l };
+  return { n, t: { x: -n.z, z: n.x } };
 }
 
 /** Walking out of a zone through one of its passes (plans.ts; Steve, 2026-12-17: "entrances and exits to each zone
- *  walkable"): reach the mouth on the zone's edge and you're off to the zone beyond, at any level (its quests wait on
- *  the level, not the road), arriving on its road just inside its way back. */
+ *  walkable", then "remove loading screens between zones when running between them"): cross the mouth's line on the
+ *  zone's edge and you're in the zone beyond, at any level (its quests wait on the level, not the road), walking on
+ *  from just inside its way back. */
 function walkOut(s: State, ev: GameEvent[]) {
-  if (s.tick % 6) return;
-  const here = hereKind(s);
-  const out = zone(s.worldSeed).exits?.find(e => len(sub(e.at, s.player.pos)) < WALK_OUT);
-  if (out) travel(s, out.to, ev, here);
+  const here = hereKind(s), p = s.player.pos;
+  for (const e of zone(s.worldSeed).exits ?? []) {
+    const { n, t } = passAxes(e), r = sub(p, e.at), out = r.x * n.x + r.z * n.z, across = r.x * t.x + r.z * t.z;
+    if (out > -PASS.edge && out < 8 && Math.abs(across) < PASS.half) { travel(s, e.to, ev, here, across); return; }
+  }
 }
 
-/** Fly from a flight master (within reach of him) to another zone. */
+/** A zone's ground as a box (m): the city's bounds, a wild zone's area. */
+export function zoneRect(z: Zone) {
+  if (z.bounds) return z.bounds;
+  const b = z.dungeons[0]?.box;
+  return b ? { x0: b.cx0 * CELL, z0: b.cz0 * CELL, x1: (b.cx1 + 1) * CELL, z1: (b.cz1 + 1) * CELL } : { x0: -WORLD.hw, z0: -WORLD.hh, x1: WORLD.hw, z1: WORLD.hh };
+}
+/** How far (m) from a point inside a box along a direction to its edge. */
+function toEdge(r: { x0: number; z0: number; x1: number; z1: number }, p: Vec, d: Vec) {
+  const ax = d.x > 1e-6 ? (r.x1 - p.x) / d.x : d.x < -1e-6 ? (r.x0 - p.x) / d.x : Infinity;
+  const az = d.z > 1e-6 ? (r.z1 - p.z) / d.z : d.z < -1e-6 ? (r.z0 - p.z) / d.z : Infinity;
+  return Math.max(0, Math.min(ax, az));
+}
+/** Which way a zone lies from another on the world map (plans.ts WORLD_GRID; north is −z). */
+export function bearing(from: ZoneKind, to: ZoneKind): Vec {
+  const a = WORLD_GRID[from] ?? [0, 0], b = WORLD_GRID[to] ?? [0, 1], d = { x: b[0] - a[0], z: b[1] - a[1] }, l = len(d);
+  return l ? { x: d.x / l, z: d.z / l } : { x: 0, z: -1 };
+}
+
+/** Fly from a flight master (within reach of him) to another zone: up on his gryphon, out over the zone the way the
+ *  other lies on the map (Steve 2026-12-17: "have gryphons fly you there in real time, not just a loading screen"). */
 function fly(s: State, to: ZoneKind, ev: GameEvent[]) {
-  const z = zone(s.worldSeed);
-  if (!flights(s).includes(to) || len(sub(z.flight.at, s.player.pos)) > HEARTH.talk + 1 || s.phase !== 'fight') return;
-  travel(s, to, ev);
+  const z = zone(s.worldSeed), p = s.player;
+  if (!flights(s).includes(to) || len(sub(z.flight.at, p.pos)) > HEARTH.talk + 1 || s.phase !== 'fight' || p.flight) return;
+  const d = bearing(hereKind(s), to), from = { ...p.pos }, far = toEdge(zoneRect(z), from, d) + FLIGHT.past;
+  p.flight = { to, leg: 0, from, end: { x: from.x + d.x * far, z: from.z + d.z * far }, d: 0 };
+  p.vel = { x: 0, z: 0 }; p.auto = false; p.target = null; p.next = null; p.hearthT = 0; p.action = { kind: 'none' }; p.mounted = false; p.facing = angleOf(d);
+  ev.push({ type: 'takeoff', to });
+}
+
+/** The gryphon's way in over a zone, flying `dir`: from out past its edge (in the clouds) to its flight master. */
+export function inbound(z: Zone, dir: Vec) {
+  const end = { ...z.flight.land }, far = toEdge(zoneRect(z), end, { x: -dir.x, z: -dir.z }) + FLIGHT.past;
+  return { from: { x: end.x - dir.x * far, z: end.z - dir.z * far }, end };
+}
+
+/** On the gryphon: along the leg at its speed, nothing about you stirring; out past the zone's edge (in the clouds) the
+ *  zone you're bound for comes in under you, without a break, and it flies on in over it to its flight master. */
+function flyOn(s: State, f: Flight, ev: GameEvent[]) {
+  const p = s.player, L = len(sub(f.end, f.from)) || 1, dir = { x: (f.end.x - f.from.x) / L, z: (f.end.z - f.from.z) / L };
+  f.d = Math.min(L, f.d + FLIGHT.speed * TICK);
+  p.pos = { x: f.from.x + dir.x * f.d, z: f.from.z + dir.z * f.d }; p.vel = { x: dir.x * FLIGHT.speed, z: dir.z * FLIGHT.speed }; p.facing = angleOf(dir);
+  if (f.d < L) return;
+  if (f.leg === 0) {
+    const was = { ...p.pos };
+    travel(s, f.to, ev);
+    const { from, end: land } = inbound(zone(s.worldSeed), dir);
+    p.pos = { ...from }; p.facing = angleOf(dir); p.vel = { x: dir.x * FLIGHT.speed, z: dir.z * FLIGHT.speed };
+    p.flight = { to: f.to, leg: 1, from, end: land, d: 0 };
+    const e = ev.find(x => x.type === 'flew'); if (e && e.type === 'flew') e.shift = sub(from, was); // (over in the clouds: on without a break)
+    return;
+  }
+  p.flight = undefined; p.vel = { x: 0, z: 0 }; p.pos = { ...f.end };
+  ev.push({ type: 'landed', to: f.to });
 }
 
 /** Whether an ability has an enemy in range to use it on (its button lit, rage or Focus permitting): in reach for the
@@ -681,6 +744,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   const ev: GameEvent[] = [];
   s.tick++;
   if (s.phase !== 'fight') { fallen(s, input, ev); return { state: s, events: ev }; }
+  if (s.player.flight) { flyOn(s, s.player.flight, ev); return { state: s, events: ev }; } // (on the gryphon: the world holds still under you)
   const p = s.player, hp0 = p.hp;
   const n0 = ev.length;
   updatePlayer(s, p, input, ev);

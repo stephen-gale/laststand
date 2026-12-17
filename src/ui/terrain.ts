@@ -21,8 +21,11 @@ const HILLS = { height: 3.6, fade: 12, upland: 4.5, slope: 3, rim: 8 };
 interface Terrain { key: string; phase: number[]; chasm: Set<string> | null; x0: number; z0: number; nx: number; nz: number; hill: Float32Array; lift: Float32Array; tex: THREE.DataTexture }
 let T: Terrain | null = null;
 let main: THREE.WebGLRenderer | null = null;
-/** The hills' map, shared by every lifted shader (its value swapped for each world). */
+/** The hills' map and the sine hills' phases, shared by every lifted shader (their values swapped for each world: the
+ *  shaders themselves are the same in every zone, so a new zone never has every shader compiled again, which took
+ *  seconds on a phone and was most of the loading screen between zones). */
 const MAP = { value: null as THREE.DataTexture | null };
+const PHASE = { value: new THREE.Vector4() };
 
 /** The sine hills (before the map says where they may rise). */
 function waves(p: number[], x: number, z: number) {
@@ -113,9 +116,11 @@ const glsl = (t: Terrain) => {
   const f = (v: number) => v.toFixed(4);
   return `
 uniform sampler2D terrainMap;
+uniform vec4 terrainPhase;
 float terrainH(vec2 q) {
-  float h = 0.5 * sin(q.x * 0.09 + ${f(t.phase[0])}) * sin(q.y * 0.08 + ${f(t.phase[1])}) + 0.2 * sin((q.x * 0.6 + q.y * 0.8) * 0.06 + ${f(t.phase[2])})
-    + 0.35 * sin((q.x * -0.8 + q.y * 0.5) * 0.17 + ${f(t.phase[3])}) + 0.2 * sin((q.x * 0.3 - q.y * 0.9) * 0.26 + ${f(t.phase[0] + t.phase[2])}) + 0.3;
+  vec4 p = terrainPhase;
+  float h = 0.5 * sin(q.x * 0.09 + p.x) * sin(q.y * 0.08 + p.y) + 0.2 * sin((q.x * 0.6 + q.y * 0.8) * 0.06 + p.z)
+    + 0.35 * sin((q.x * -0.8 + q.y * 0.5) * 0.17 + p.w) + 0.2 * sin((q.x * 0.3 - q.y * 0.9) * 0.26 + p.x + p.z) + 0.3;
   vec4 m = texture2D(terrainMap, (q - vec2(${f(t.x0)}, ${f(t.z0)})) / vec2(${f(t.nx * CELL)}, ${f(t.nz * CELL)}));
   return ${f(HILLS.height)} * h * m.r + ${f(HILLS.upland)} * m.g;
 }
@@ -125,15 +130,36 @@ float terrainH(vec2 q) {
 /** Lay the hills for a world (once per world; the game's renderer only). */
 export function setTerrain(renderer: THREE.WebGLRenderer, seed: number, z: Zone) {
   main = renderer;
+  const first = !T, next = makeTerrain(seed, z);
+  if (T && T !== next) T.tex.dispose();
+  T = next; ready.delete(seed);
+  MAP.value = T.tex; PHASE.value.set(T.phase[0], T.phase[1], T.phase[2], T.phase[3]);
+  // (The first world: every shader built before it, with no hills in it, built again with them.)
+  if (first) for (const m of lifted) m.needsUpdate = true;
+}
+/** Zones whose hills are worked out ahead (the one over the pass you're walking to, the one you're flying to). */
+const ready = new Map<number, Terrain>();
+/** A world's hills, worked out (or taken from those worked out ahead). */
+function makeTerrain(seed: number, z: Zone): Terrain {
+  const hit = ready.get(seed);
+  if (hit) return hit;
   let s = (seed * 2654435761) >>> 0;
   const r = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
   const phase = [r() * 6.28, r() * 6.28, r() * 6.28, r() * 6.28];
-  T?.tex.dispose();
-  T = { key: `t${seed}`, phase, chasm: z.dungeons.find(d => d.chasm?.size)?.chasm ?? null, ...hillMap(z) };
-  MAP.value = T.tex;
-  // (Every shader built with the last world's hills again, including the cached models' shared materials that aren't in
-  // the scene just now: left alone, the next run's scenery and mobs stood on the old hills, floating or sunk.)
-  for (const m of lifted) m.needsUpdate = true;
+  return { key: 't', phase, chasm: z.dungeons.find(d => d.chasm?.size)?.chasm ?? null, ...hillMap(z) };
+}
+/** Work a zone's hills out ahead, so going there is only a swap. */
+export function prepareTerrain(seed: number, z: Zone) {
+  if (T && T.key === 't' && ready.has(seed)) return;
+  for (const [k, t] of ready) if (k !== seed) { t.tex.dispose(); ready.delete(k); } // (one ahead at a time)
+  ready.set(seed, makeTerrain(seed, z));
+}
+/** Do something (build a zone's ground ahead) as if its hills were the ones in use. */
+export function withTerrain<R>(seed: number, fn: () => R): R {
+  const t = ready.get(seed), was = T;
+  if (!t) return fn();
+  T = t;
+  try { return fn(); } finally { T = was; }
 }
 /** Every material whose shader has the hills in it. */
 const lifted = new Set<THREE.Material>();
@@ -149,7 +175,7 @@ export function lift(sh: { vertexShader: string; fragmentShader?: string; unifor
   if (!T || renderer !== main) return;
   if (sh.fragmentShader !== undefined) effects(sh as Parameters<typeof effects>[0]); // (the zone's colour grade and the figures' rim light: gfx.ts)
   let v = sh.vertexShader;
-  if (sh.uniforms) sh.uniforms.terrainMap = MAP;
+  if (sh.uniforms) { sh.uniforms.terrainMap = MAP; sh.uniforms.terrainPhase = PHASE; }
   if (v.includes('terrainH')) return;
   v = v.replace('#include <common>', `#include <common>\n#define TERRAIN 1\n${glsl(T)}`)
     .replace('#include <project_vertex>', `vec4 mvPosition = vec4( transformed, 1.0 );
