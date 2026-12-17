@@ -2175,6 +2175,10 @@ describe('fresh quests', () => {
     expect(flights(s)).toEqual(['plains']);
     s.player.pos = { ...zone(s.worldSeed).flight.at }; expect(run(s, 1, { fly: 'jungle' }).s.worldSeed).toBe(town); // (not open yet: he won't)
     expect(flights(newGame(5, town, { level: 30, xp: 0, recent: { zones: [], quests: [], done: allDone } }))).toHaveLength(ZONES.length);
+    // Quested in before the levels (an old character): still shut till its level, then open without the quests before it.
+    const old = newGame(5, town, { level: 8, xp: 0, recent: { zones: ['plains'], quests: [], been: ['plains', 'forest'], done: { plains: 3 } } });
+    expect(flights(old)).not.toContain('forest'); expect(flights(old)).toContain('barrens');
+    old.level = ZONE_LEVEL.forest; expect(flights(old)).toContain('forest');
     // Level 1–4: only the starting zone open, so the quests stay there.
     for (let seed = 1; seed <= 20; seed++) expect(newGame(seed, 7, { level: 3, xp: 0, recent: { zones: ['plains'], quests: [], been: ['plains'] } }).questZone).toBe('plains');
     // Just opened, never quested in: the quests go there, every time.

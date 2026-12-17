@@ -116,7 +116,8 @@ the band's bottom up to five above it.
   before it** (`ZONE_UNLOCK`, Steve 2026-12-17): in that order, a chain from the Goldmeadows, a zone opens at its level
   only once **3 quests** have been handed in in the zone that opens just before it (`zoneLock`, `zoneBefore`;
   `recent.done`, quests handed in per zone, kept with the character); a zone the quests have already been in
-  (`recent.been`) stays open. Handing in the quest that opens one shows "<zone> now open" (event `zoneOpened`); a level-up
+  (`recent.been`) skips those quests but **still waits on its level** (Steve 2026-12-17: an older character saw the
+  Highbough Wilds open second), and the quests' zone, or one you hold quests from, stays open. Handing in the quest that opens one shows "<zone> now open" (event `zoneOpened`); a level-up
   that reaches a zone still waiting on quests says how many more and where. Quests only go to open zones (levels
   1–4: the starting zone's, over and over), and **a zone the quests have never been in for this character goes first**
   (`recent.been`, kept with the character; the earliest-opening first), so a zone newly opened is where they go next; once
