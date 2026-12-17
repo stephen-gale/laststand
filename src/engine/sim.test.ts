@@ -1564,6 +1564,9 @@ describe('levelling pace', () => {
     expect(dealtBy(25, 10)).toBe(MOB.dealt[0]); expect(takenFrom(25, 10)).toBe(MOB.taken[1]); // skull: no chance
     const at = (level: number, mob: number) => {
       const s = newGame(1, 7, { level, xp: 0 }); s.shrines.forEach(sh => { sh.used = true; });
+      // (Out in the arena, not inside the settlement's walls where it would evade; nothing else about, the zone explored.)
+      s.seen = { seed: s.worldSeed, areas: placesOf(zone(s.worldSeed)).map((_, k) => k) }; for (const c of s.camps) { c.status = 'cleared'; c.timer = 999; }
+      s.player.pos = { ...O };
       const p = s.player.pos; s.enemies = [{ id: 900, type: 'brute', level: mob, camp: 0, home: { ...p }, pos: { x: p.x, z: p.z - 1.6 }, knock: { x: 0, z: 0 }, facing: 0, hp: 1, maxHp: 130, state: 'chase', t: 0, cd: 99, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 }];
       return run(s, secs(6), { strike: true }).s.xpRun;
     };
