@@ -14,10 +14,10 @@
 // animals/): point the ANIMALS environment variable at it.
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { copyToDocument, dedup, meshopt, prune, resample, simplify, simplifyPrimitive, textureCompress, unpartition, weld } from '@gltf-transform/functions';
+import { copyToDocument, dedup, meshopt, prune, resample, simplify, textureCompress, unpartition, weld } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
-import { readFileSync, statSync } from 'node:fs';
+import { statSync } from 'node:fs';
 import { addUal, isKayKit, ualFor } from './ual.mjs';
 
 const [RAW, ADV, SKEL, HEX, DUN, FOREST] = process.argv.slice(2, 8);
@@ -125,8 +125,8 @@ const PROPS = {
   mk_chain: mk('Chain_Coil'), mk_cage: mk('Cage_Small'), mk_candles: mk('CandleStick_Stand'), mk_chest: mk('Chest_Wood'), mk_banner: mk('Banner_1'),
   mk_cauldron: mk('Cauldron'), mk_pot: mk('Pot_1'),
   // The forest's trees (Ultimate Nature Pack).
-  // (Its oaks, pines and dead trees gave way to the Stylized Nature MegaKit's, `sz_*`, 2026-12-16.)
-  ...nats('un_birch', 'BirchTree', 5), ...nats('un_willow', 'Willow', 5), un_willow_dead: nat('Willow_Dead_1'), un_stump: nat('TreeStump_Moss'), un_log: nat('WoodLog_Moss'),
+  ...nats('un_oak', 'CommonTree', 5), ...nats('un_birch', 'BirchTree', 5), ...nats('un_pine', 'PineTree', 5), ...nats('un_willow', 'Willow', 5),
+  un_dead_1: nat('CommonTree_Dead_1'), un_dead_2: nat('CommonTree_Dead_2'), un_willow_dead: nat('Willow_Dead_1'), un_stump: nat('TreeStump_Moss'), un_log: nat('WoodLog_Moss'),
   // The town you set out from (the Medieval Hexagon pack's buildings, from the zip on the models branch: `medieval_hexagon/`),
   // in each of its four roof colours, and its walls, gate (doors swung open), corner towers and clutter.
   ...Object.fromEntries(['blue', 'red', 'green', 'yellow'].flatMap(c => [
@@ -148,29 +148,6 @@ const PROPS = {
   pk_chest: pk('Prop_Chest_Closed'), pk_chest_gold: pk('Prop_Chest_Gold'), pk_coins: pk('Prop_Coins'), pk_goldbag: pk('Prop_GoldBag'), pk_skull: pk('Prop_Skull'),
   ...crops('ds_cactus', 'Cactus', 4), ds_cactus_5: crop('Cactus_Crop'), ...crops('ds_grass', 'Wheat', 4), hw_pumpkin: hw('pumpkin_orange_jackolantern'), hw_pine_o: hw('tree_pine_orange_medium'), hw_pine_y: hw('tree_pine_yellow_medium'),
 };
-// Quaternius's Stylized Nature MegaKit (CC0), on the `models` branch as stylized_nature/ (glTF): point STYLIZED at its
-// glTF folder. Every model, as `sz_*`: the broadleaves, pines, dead trees and great twisted trees (the zones' trees,
-// recoloured per zone by ui/world.ts's ALIAS), boulders, bushes, ferns, plants, flowers, grass, mushrooms, pebbles,
-// path stones and fallen petals. SZ gives each its file and the size it's baked at (`k`: the trees cut down to the
-// Ultimate Nature trees' size, so they take their places and scales).
-const sz = n => `${process.env.STYLIZED ?? 'stylized_nature/glTF'}/${n}.gltf`;
-const SZ = {
-  ...Object.fromEntries([1, 2, 3, 4, 5].flatMap(k => [[`sz_oak_${k}`, ['CommonTree_' + k, 0.4]], [`sz_pine_${k}`, ['Pine_' + k, 0.4]], [`sz_dead_${k}`, ['DeadTree_' + k, 0.22]], [`sz_twisted_${k}`, ['TwistedTree_' + k, 0.4]]])),
-  ...Object.fromEntries([1, 2, 3].map(k => [`sz_rock_${k}`, [`Rock_Medium_${k}`, 0.3]])), // (about the Forest Nature Pack's boulders' size, a metre across)
-  ...Object.fromEntries([1, 2, 3].map(k => [`sz_drock_${k}`, [`Rock_Medium_${k}`, 0.3]])), // (the same in the pack's sandstone: Rocks_Desert_Diffuse)
-  // (The undergrowth at about the Forest Nature Pack's size, half a metre or so; mushrooms, pebbles, petals and path stones nearer their own.)
-  sz_bush: ['Bush_Common', 0.35], sz_bush_flowers: ['Bush_Common_Flowers', 0.35], sz_fern: ['Fern_1', 0.35], sz_clover_1: ['Clover_1', 0.35], sz_clover_2: ['Clover_2', 0.35],
-  sz_flower_3: ['Flower_3_Group', 0.35], sz_flower_3s: ['Flower_3_Single', 0.35], sz_flower_4: ['Flower_4_Group', 0.35], sz_flower_4s: ['Flower_4_Single', 0.35],
-  sz_grass_short: ['Grass_Common_Short', 0.35], sz_grass_tall: ['Grass_Common_Tall', 0.35], sz_wispy_short: ['Grass_Wispy_Short', 0.35], sz_wispy_tall: ['Grass_Wispy_Tall', 0.35],
-  sz_mush: ['Mushroom_Common', 0.5], sz_shelf: ['Mushroom_Laetiporus', 0.5], sz_plant: ['Plant_1', 0.35], sz_plant_big: ['Plant_1_Big', 0.35], sz_plant_low: ['Plant_7', 0.35], sz_plant_low_big: ['Plant_7_Big', 0.35],
-  ...Object.fromEntries([1, 2, 3, 4, 5].map(k => [`sz_pebble_r${k}`, [`Pebble_Round_${k}`, 1]])), ...Object.fromEntries([1, 2, 3, 4, 5, 6].map(k => [`sz_pebble_s${k}`, [`Pebble_Square_${k}`, 1]])),
-  ...Object.fromEntries([1, 2, 3, 4, 5].map(k => [`sz_petal_${k}`, [`Petal_${k}`, 0.5]])),
-  ...Object.fromEntries(['Round', 'Square'].flatMap(s => ['Small_1', 'Small_2', 'Small_3', 'Thin', 'Wide'].map(w => [`sz_path_${s[0].toLowerCase()}_${w.toLowerCase().replace('small_', 's')}`, [`RockPath_${s}_${w}`, 1]]))),
-};
-for (const [key, [file]] of Object.entries(SZ)) PROPS[key] = sz(file);
-// Their leaves are cards in a white leaf texture (the `_C` ones are the same in one green), so a zone can tint them any
-// colour: here each kind's own green. (Linear colours.)
-const SZ_LEAF = { Leaves_NormalTree: ['Leaves_NormalTree.png', [0.16, 0.36, 0.03]], Leaves_Pine: ['Leaf_Pine.png', [0.05, 0.15, 0.02]], Leaves_TwistedTree: ['Leaves_TwistedTree.png', [0.1, 0.3, 0.025]] };
 // The Forest Nature Pack: every model except the bare grass meshes and single-sided duplicates.
 import { readdirSync } from 'node:fs';
 const forestDir = `${FOREST}/KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf`;
@@ -596,74 +573,13 @@ for (const [key, src] of Object.entries(PROPS)) {
     await MeshoptSimplifier.ready;
     await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: 0.45, error: 0.015 }));
   }
-  // The Stylized Nature MegaKit's: no normal maps (too heavy for a phone), the leaves in their white texture tinted
-  // each kind's green, vertex colours only on the bark (its shading; elsewhere they're wind masks), the bark simplified
-  // to a fifth or so (a tree's trunk and boughs were 1,700–7,200 triangles; its leaf cards stay as made), the path stones
-  // and mushrooms to a quarter, and the whole
-  // baked at its size (SZ).
-  if (key.startsWith('sz_')) {
-    const root = doc.getRoot(), dir = PROPS[key].replace(/[^/]*$/, '');
-    for (const m of root.listMaterials()) {
-      m.setNormalTexture(null); m.setMetallicFactor(0); m.setRoughnessFactor(0.95);
-      const leaf = SZ_LEAF[m.getName()];
-      if (key.startsWith('sz_drock') && m.getName() === 'Rocks') m.getBaseColorTexture().setImage(readFileSync(dir + 'Rocks_Desert_Diffuse.png')).setURI('Rocks_Desert_Diffuse.png');
-      // (The dead trees' bark is near black: lightened to a weathered grey, so each zone can tint it.)
-      if (m.getName() === 'Bark_DeadTree') { const tex = m.getBaseColorTexture(); tex.setImage(await sharp(tex.getImage()).modulate({ brightness: 2.3 }).png().toBuffer()); }
-      if (leaf) {
-        const tex = m.getBaseColorTexture();
-        tex.setImage(readFileSync(dir + leaf[0])).setURI(leaf[0]);
-        m.setBaseColorFactor([...leaf[1], 1]);
-      }
-    }
-    await MeshoptSimplifier.ready;
-    for (const mesh of root.listMeshes()) for (const prim of mesh.listPrimitives()) {
-      if (/^(Bark|PathRocks)/.test(prim.getMaterial()?.getName() ?? '')) prim.setAttribute('NORMAL', null); // (flat-shaded, as the other packs' trunks and stones: and their corners can merge)
-      else prim.setAttribute('COLOR_0', null);
-    }
-    await doc.transform(weld());
-    for (const mesh of root.listMeshes()) for (const prim of mesh.listPrimitives()) {
-      const bark = /^Bark/.test(prim.getMaterial()?.getName() ?? '');
-      const tris = (prim.getIndices()?.getCount() ?? 0) / 3;
-      // (Anything solid: the bark, and the path stones and mushrooms, 600–3,500 triangles for a few flat stones.)
-      // (A pine's trunk hardly shows under its boughs: cut hardest.)
-      const ratio = !bark ? 0.25 : /^sz_pine/.test(key) ? 0.14 : /^sz_dead/.test(key) ? 0.25 : 0.18;
-      if ((bark || prim.getMaterial()?.getAlphaMode() !== 'MASK') && tris > 400) simplifyPrimitive(prim, { simplifier: MeshoptSimplifier, ratio, error: bark ? 0.05 : 0.02 });
-    }
-    // The broadleaves' and great trees' crowns thinned: every other card or so left out and the rest grown to fill the
-    // gaps, so a crown reads the same for half the cards (a wood of them is a lot of cards for a phone to sort through).
-    const thin = /^sz_oak/.test(key) ? [0.5, 1.28] : /^sz_twisted/.test(key) ? [0.42, 1.35] : /^sz_pine/.test(key) ? [0.75, 1.12] : null;
-    if (thin) for (const mesh of root.listMeshes()) for (const prim of mesh.listPrimitives()) {
-      if (!SZ_LEAF[prim.getMaterial()?.getName()]) continue;
-      const ix = prim.getIndices(), idx = ix.getArray(), pos = prim.getAttribute('POSITION'), par = new Int32Array(pos.getCount()).map((_, i) => i);
-      const find = i => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; };
-      for (let t = 0; t < idx.length; t += 3) { const a = find(idx[t]); par[find(idx[t + 1])] = a; par[find(idx[t + 2])] = a; }
-      const cards = new Map(); // (a card: its corners and triangles)
-      for (let t = 0; t < idx.length; t += 3) { const r = find(idx[t]); if (!cards.has(r)) cards.set(r, { tris: [], verts: new Set() }); const c = cards.get(r); c.tris.push(t); for (let j = 0; j < 3; j++) c.verts.add(idx[t + j]); }
-      const keep = [], v = [0, 0, 0];
-      let n = 0;
-      for (const c of cards.values()) {
-        if (((n++ * 0.618034) % 1) >= thin[0]) continue; // (evenly through the crown, the same every build)
-        const mid = [0, 0, 0];
-        for (const i of c.verts) { pos.getElement(i, v); for (let j = 0; j < 3; j++) mid[j] += v[j] / c.verts.size; }
-        for (const i of c.verts) { pos.getElement(i, v); pos.setElement(i, v.map((x, j) => mid[j] + (x - mid[j]) * thin[1])); }
-        for (const t of c.tris) keep.push(idx[t], idx[t + 1], idx[t + 2]);
-      }
-      ix.setArray(new (idx.constructor)(keep));
-    }
-    const k = SZ[key][1];
-    if (k !== 1) for (const sc of root.listScenes()) {
-      const pivot = doc.createNode('size').setScale([k, k, k]);
-      for (const n of sc.listChildren()) { sc.removeChild(n); pivot.addChild(n); }
-      sc.addChild(pivot);
-    }
-  }
   // The Pirate Kit's bigger pieces are dense for a phone (a cliff is 20,000 triangles): simplified to under half.
   if (key.startsWith('pk_')) {
     await MeshoptSimplifier.ready;
     const tris = doc.getRoot().listMeshes().flatMap(m => m.listPrimitives()).reduce((n, p) => n + (p.getIndices()?.getCount() ?? 0) / 3, 0);
     if (tris > 2500) await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: tris > 15000 ? 0.25 : 0.45, error: 0.01 }));
   }
-  const big = key.startsWith('mk_') || key.startsWith('sz_'); // (the MegaKits' trim sheets; the Stylized Nature MegaKit's 2,048 px bark and rock)
+  const big = key.startsWith('mk_'); // (the MegaKit's trim sheets)
   await doc.transform(prune(), dedup(), weld(), textureCompress({ encoder: sharp, targetFormat: 'webp', resize: big ? [256, 256] : [512, 512], lossless: !big, quality: 80 }), prune());
   await doc.transform(meshopt({ encoder: MeshoptEncoder }));
   await io.write(`public/models/props/${key}.glb`, doc);
