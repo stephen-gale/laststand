@@ -168,7 +168,11 @@ with sync_playwright() as p:
     pg.evaluate(f"__tp({lair['x']}, {lair['z'] + 11})"); pg.wait_for_timeout(2500); pg.screenshot(path='shots/lair.png')
     pg.evaluate("__set(s => { s.enemies = []; s.boss = null; s.givers[0] = { quest: 'ears', have: 0, status: 'taken', where: 'forest' }; })")
     pg.click('#pause'); pg.wait_for_timeout(200); pg.screenshot(path='shots/paused.png')
-    pg.click('#charbtn'); pg.wait_for_timeout(450); pg.screenshot(path='shots/pause-character.png')
+    # Settings from the pause menu: the title stays put while the options scroll under it.
+    pg.click('#pstats'); pg.wait_for_timeout(450); pg.screenshot(path='shots/pause-settings.png')
+    pg.evaluate('document.querySelector("#overlay > .scroll").scrollTop = 400'); pg.wait_for_timeout(100); pg.screenshot(path='shots/pause-settings2.png')
+    pg.click('#back'); pg.wait_for_timeout(200); pg.click('#resume'); pg.wait_for_timeout(100)
+    pg.click('#face'); pg.wait_for_timeout(450); pg.screenshot(path='shots/pause-character.png')  # (the Character screen: his portrait)
     pg.click('#talbtn'); pg.wait_for_timeout(150); pg.click('[data-tal="toughness"]'); pg.click('#learn'); pg.wait_for_timeout(450); pg.screenshot(path='shots/pause-talents.png')
     print('max health after Toughness mid-run:', pg.evaluate('__game().player.maxHp'))
     pg.click('#back'); pg.wait_for_timeout(200); pg.click('#back'); pg.wait_for_timeout(100)  # (talents → character → paused)
@@ -199,7 +203,7 @@ with sync_playwright() as p:
     pg.keyboard.press('KeyJ'); pg.wait_for_timeout(260); pg.screenshot(path='shots/gear-dual-swing.png', clip={'x': 96, 'y': 230, 'width': 200, 'height': 260})
     pg.wait_for_timeout(300); pg.screenshot(path='shots/gear-hud.png')
     # Styles are picked on the Character screen: Equip under the shield, mid-run.
-    pg.click('#pause'); pg.wait_for_timeout(200); pg.click('#charbtn'); pg.wait_for_timeout(600)
+    pg.click('#face'); pg.wait_for_timeout(600)
     pg.click('[data-style="shield"]'); pg.wait_for_timeout(500); pg.screenshot(path='shots/gear-equip.png')
     print('style after Equip:', pg.evaluate('__game().style'))
     # A brand-new character: a poor sword and shield, unarmoured (no helm, cloth shirt and trousers, sandals).
