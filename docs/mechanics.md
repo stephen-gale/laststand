@@ -485,7 +485,7 @@ the band's bottom up to five above it.
 - **Greens:** a cleared camp gives one **20%** of the time up to level 10, **15%** after (`LOOT.campChance`) (camps no longer count towards anything else).
   **Gear is looted, not dropped on the ground** (Steve, 2026-12-17): the green goes into the body of the last of the camp
   to fall, a rare elite's blue and an epic into the killer's own body, and you take them with **Loot** along with any
-  quest items (AoE, as above). A body with loot in it glows, pulsing, under a soft halo with bright glints drifting up off it (Steve: "needs to be more obvious"), all tinted by the best in it (purple an epic, blue a blue, else gold).
+  quest items (AoE, as above). A body with loot in it glows, pulsing, under a soft halo with bright glints drifting up off it (Steve: "needs to be more obvious"), all tinted by the best in it (purple an epic, blue a blue, green a green, gold quest items, grey only greys). Each item looted floats up over your head in its rarity's colour, as WoW's (grey, green, blue, purple), several at once stacked (Steve).
   With the bag full, what doesn't fit stays in the body ("Bag full"), and a body holding anything of yours never sinks
   away, and its mob doesn't come back while it does (nothing earned runs out with time). Only a quest's reward with a
   full bag still lands at your feet under a beam; walk within **2.6 m** to pick it up.
