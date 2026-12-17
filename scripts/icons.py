@@ -25,6 +25,7 @@ ICONS = {
   # The Hunter's pets, by family
   'pet_wolf': 'lorc/wolf-head', 'pet_bear': 'delapouite/bear-head', 'pet_cat': 'delapouite/saber-toothed-cat-head', 'pet_boar': 'caro-asercion/boar',
   'pet_raptor': 'delapouite/velociraptor', 'pet_spider': 'carl-olsen/spider-face', 'pet_crab': 'lorc/crab', 'pet_bat': 'delapouite/bat', 'pet_imp': 'lorc/imp', 'pet_voidwalker': 'lorc/spectre', 'pet_searing': 'lorc/totem-head',
+  'pet_succubus': 'delapouite/evil-love', 'pet_felhound': 'lorc/hound',
   # The Archer's talents
   'lethalShots': 'lorc/arrowhead', 'swiftShots': 'lorc/fast-arrow', 'evasion': 'lorc/dodging', 'focusedAim': 'lorc/archery-target',
   'impMultishot': 'lorc/arrow-cluster', 'impConcussive': 'lorc/heavy-arrow', 'mortalShots': 'lorc/broadhead-arrow', 'entrapment': 'lorc/frozen-block',
