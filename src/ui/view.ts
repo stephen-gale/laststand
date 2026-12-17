@@ -28,7 +28,7 @@ import { QuestThings } from './questThings';
 import { Usable, type UsablePiece } from './usable';
 import { SEE, SIGHT, WorldView, propGroup } from './world';
 import { Sky } from './sky';
-import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, U, applyLook, blobMesh, gradeColour } from './gfx';
+import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, U, applyLook, blobMesh, gradeColour, outline, outlineFor, showOutlines } from './gfx';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const lerpAngle = (a: number, b: number, t: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
@@ -587,6 +587,7 @@ export class View {
     }
     // With no shadows from the sun, the soft blob under each figure darkens to stand in for them.
     BLOB_MAT.opacity = q === 'off' ? BLOB.off : BLOB.on;
+    for (const v of this.enemies.values()) showOutlines(v.fig.root); // (the mobs' outlines: gfx.ts STANDOUT)
     if (GFX.res !== 'auto') this.ratio = Math.min(devicePixelRatio, RES_RATIO[GFX.res]);
     const sz = this.renderer.getSize(new THREE.Vector2()); this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(sz.x, sz.y, false);
     this.world?.cover.refresh();
@@ -848,6 +849,7 @@ export class View {
   private addEnemy(e: Enemy): EnemyView {
     const fig = enemyFigure(e.type);
     if (e.rare) fig.body.scale.multiplyScalar(RARE.size); // (a rare elite: drawn bigger)
+    outline(fig.body); // (a thin dark outline, so it stands out from the ground: gfx.ts STANDOUT)
     this.scene.add(fig.root);
     const d = ENEMIES[e.type];
     // The strike zone: a faint wedge showing where the hit will land, filling up as the wind-up runs.
@@ -897,7 +899,7 @@ export class View {
     bar.position.y = stars.position.y + 0.25;
     bar.visible = false;
     fig.root.add(bar);
-    const v: EnemyView = { fig, type: e.type, shadow: this.blob(d.radius * 1.15), zone, zoneFill, stars, bar, barFill, flashT: 0, animDt: 0, last: '', lastPos: new THREE.Vector2(e.pos.x, e.pos.z), deadT: 0, spawnT: 0, lain: false, lvl, lvlKey: '', quest, debuffs, order: [],
+    const v: EnemyView = { fig, type: e.type, shadow: this.blob(d.radius * 1.3), zone, zoneFill, stars, bar, barFill, flashT: 0, animDt: 0, last: '', lastPos: new THREE.Vector2(e.pos.x, e.pos.z), deadT: 0, spawnT: 0, lain: false, lvl, lvlKey: '', quest, debuffs, order: [],
       // (Half of each kind stand about in the library's idle and half in their own, and half fall its way: by id, so a
       // mob keeps its ways while in sight.)
       idle: CLIPS[e.type].idle === 'Idle' && e.id % 2 ? has(fig, 'UAL_Idle', 'Idle') : CLIPS[e.type].idle,
@@ -997,6 +999,7 @@ export class View {
     this.updateCamera(px, pz, this.player.root.rotation.y, realDt);
     U.time.value = this.time; this.ambient.update(px, pz, this.camera, this.renderer.domElement.height);
     this.sky.update(this.camera, this.time, this.sunDir.subVectors(this.sun.position, this.sun.target.position));
+    outlineFor(this.camera, this.renderer.domElement.clientHeight);
     this.renderer.render(this.scene, this.camera);
     this.adapt(realDt);
   }

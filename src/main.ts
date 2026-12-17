@@ -37,7 +37,7 @@ import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigOf, popsOf } from './ui/classe
 import { figureOf, loadModels, type ModelKey } from './ui/models';
 import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_NAMES, factionOf, raceOf, racesFor, type Faction, type RaceId } from './ui/races';
 import { View, SHRINE_COLOUR, LOOT_COLOURS, enemyFigure, idleClip } from './ui/view';
-import { GFX, GFX_CHOICES, GFX_DEFAULT, LOOKS, U, applyLook, saveGfx, type Gfx } from './ui/gfx';
+import { GFX, GFX_CHOICES, GFX_DEFAULT, LOOKS, STANDOUT, U, applyLook, applyStandout, saveGfx, type Gfx } from './ui/gfx';
 import { MiniMap, type Goal, type Mark } from './ui/minimap';
 import type { GiverMark } from './ui/folk';
 import { CITY_NAME, GIVER_SPOTS, inTown } from './engine/town';
@@ -506,7 +506,7 @@ async function start() {
     for (const c of soundSpots.churches) church = Math.min(church, d(c));
     return { fire, church };
   };
-  if (location.hash.includes('autotest')) { window.__game = () => state; (window as unknown as { __view: unknown; __THREE: unknown }).__view = view; (window as unknown as { __THREE: unknown }).__THREE = THREE; window.__set = fn => { fn(state); prev = state; }; window.__tp = (x, z) => { state.player.pos = { x, z }; prev = state; view.reset(state); }; window.__zone = () => zone(state.worldSeed); (window as unknown as { __gfx: unknown }).__gfx = { U, applyLook, LOOKS }; (window as unknown as { __fly: unknown }).__fly = (k: ZoneKind) => { state.player.pos = { ...zone(state.worldSeed).flight.at }; if (k !== 'town' && !knowsPath(state, k)) (state.recent.paths ??= []).push(k as never); if (!zoneOpen(state, k)) { state.level = Math.max(state.level, ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]); (state.recent.been ??= []).push(k as never); } /* (a zone not open yet: up to its level, and counted as been in) */ prev = state; pendingFly = k; }; (window as unknown as { __h: unknown }).__h = heightAt; (window as unknown as { __props: unknown }).__props = (cx: number, cz: number) => cellProps(state.worldSeed, cx, cz);
+  if (location.hash.includes('autotest')) { window.__game = () => state; (window as unknown as { __view: unknown; __THREE: unknown }).__view = view; (window as unknown as { __THREE: unknown }).__THREE = THREE; window.__set = fn => { fn(state); prev = state; }; window.__tp = (x, z) => { state.player.pos = { x, z }; prev = state; view.reset(state); }; window.__zone = () => zone(state.worldSeed); (window as unknown as { __gfx: unknown }).__gfx = { U, applyLook, LOOKS, STANDOUT, applyStandout }; (window as unknown as { __fly: unknown }).__fly = (k: ZoneKind) => { state.player.pos = { ...zone(state.worldSeed).flight.at }; if (k !== 'town' && !knowsPath(state, k)) (state.recent.paths ??= []).push(k as never); if (!zoneOpen(state, k)) { state.level = Math.max(state.level, ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]); (state.recent.been ??= []).push(k as never); } /* (a zone not open yet: up to its level, and counted as been in) */ prev = state; pendingFly = k; }; (window as unknown as { __h: unknown }).__h = heightAt; (window as unknown as { __props: unknown }).__props = (cx: number, cz: number) => cellProps(state.worldSeed, cx, cz);
     // A green dropping 6 m ahead of the warrior, to see its flight.
     window.__doll = (k: string) => { dollKey = k as ModelKey; characterScreen(); };
     (window as unknown as { __char: unknown }).__char = () => characterScreen(); // (the home screen has no Character button now)
@@ -1214,7 +1214,7 @@ async function start() {
    *  next launch); Reset puts them all back. */
   const graphicsScreen = (from: 'home' | 'pause', again = false) => {
     statsBtn.classList.add('hidden');
-    const NAMES: Record<keyof Gfx, string> = { shadows: 'Shadows', shadowDist: 'Shadow distance', res: 'Resolution', fps: 'Frame rate cap', cover: 'Ground cover', particles: 'Particles', aa: 'Anti-aliasing' };
+    const NAMES: Record<keyof Gfx, string> = { shadows: 'Shadows', shadowDist: 'Shadow distance', res: 'Resolution', fps: 'Frame rate cap', cover: 'Ground cover', particles: 'Particles', outlines: 'Mob outlines', aa: 'Anti-aliasing' };
     const keys = Object.keys(NAMES) as (keyof Gfx)[];
     const now = (k: keyof Gfx) => (GFX_CHOICES[k] as readonly (readonly [unknown, string])[]).find(c => c[0] === GFX[k])?.[1] ?? '';
     show(`<h1>Graphics</h1><div class="scroll">${keys.map(k => `<button id="g_${k}" class="alt"><span>${NAMES[k]}: ${now(k)}</span></button>`).join('')}
