@@ -8,7 +8,7 @@ and the props it needs) is the Claude Doc "Questfall hand-built zone chunks plan
 ## Adding a zone's deck
 
 1. Write its chunks in `src/engine/chunks/<zone>.ts`: 22 × 22 character maps, north at the top (letters in
-   `chunks.ts`). One `settle` (its 10 × 8 `T` yard), one `lair` (a `B`), a `piece` per landmark (`mark`, an `L` with a
+   `chunks.ts`). One `settle` (its 14 × 10 `T` yard: the settlement's 48 × 32 m walls and a cell round), one `lair` (a `B`), a `piece` per landmark (`mark`, an `L` with a
    `C` near it) and links. Open country (Steve: open world, never a maze): edges open, rock as masses standing in the
    ground (mesas, spires, ridges), no roads drawn (they're found across the zone). Chasms (`_`) shouldn't touch the
    map's edge except where a gorge may run on; put a bridge (`b`, 2 cells wide, 4 long) across each.

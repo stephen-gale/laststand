@@ -9,8 +9,14 @@ import { rand } from './rng';
 
 /** How big the pack's pieces are drawn: a wall section 8 m long and 4.4 m high, a cottage about 3.7 m tall. */
 export const TOWN_SCALE = 4;
-/** The walls: a rectangle WIDE (x) by DEEP (z), in 8 m sections (8 along the north and south, 6 along the sides; four times the first town's 32 × 24). */
-export const TOWN = { wide: 64, deep: 48, seg: 8 };
+/** How much bigger than the pack has them the buildings are drawn (houses, tavern, smithy, church, market, mill, the
+ *  trainers' halls; not the walls, towers or clutter): Steve, 2026-12-17, "scale the buildings up". */
+export const BUILDING = 1.3;
+/** The city's walls: a rectangle WIDE (x) by DEEP (z), in 8 m sections (12 along the north and south, 8 along the sides;
+ *  grown from 64 × 48 with the buildings, 2026-12-17). */
+export const TOWN = { wide: 96, deep: 64, seg: 8 };
+/** How far CITY_PLAN's metres are stretched to fit the bigger buildings (about the square, plan (-4, 4), where the gates' streets cross). */
+const CITY_STRETCH = { x: 1.4, z: 4 / 3 };
 
 export type Side = 'n' | 's' | 'e' | 'w';
 export const SIDE_OUT: Record<Side, Vec> = { n: { x: 0, z: -1 }, s: { x: 0, z: 1 }, w: { x: -1, z: 0 }, e: { x: 1, z: 0 } };
@@ -60,10 +66,10 @@ const HAMLETS = ['Alder Rest', 'Bramblegate', 'Cinderfold', 'Deepwatch', 'Embers
   'Wayfarer\'s Rest', 'Wolfsbane Post', 'Yew Hollow'];
 
 /** Each building's footprint (a radius, in m, at TOWN_SCALE: how much room it wants and what you bump into). */
-const SIZE: Record<string, number> = { home_a: 2.0, home_b: 2.3, tavern: 2.9, blacksmith: 2.9, church: 2.5, market: 3.8, well: 1.5, windmill: 2.4, lumbermill: 3.0, barracks: 4.7, archery: 5.2, sanctum: 3.5, hall: 2.8, grove: 3.4 };
+const SIZE: Record<string, number> = Object.fromEntries(Object.entries({ home_a: 2.0, home_b: 2.3, tavern: 2.9, blacksmith: 2.9, church: 2.5, market: 3.8, well: 1.5, windmill: 2.4, lumbermill: 3.0, barracks: 4.7, archery: 5.2, sanctum: 3.5, hall: 2.8, grove: 3.4 }).map(([k, v]) => [k, v * BUILDING]));
 /** The homes' and the tavern's footprints (half across, half deep, the door on the front), solid as invisible posts down
  *  the long way (`solid` in layTown), not just a circle round the middle. */
-const FOOT: Record<string, [number, number]> = { home_a: [1.8, 1.8], home_b: [2.0, 2.0], tavern: [2.6, 2.6] };
+const FOOT: Record<string, [number, number]> = { home_a: [1.8 * BUILDING, 1.8 * BUILDING], home_b: [2.0 * BUILDING, 2.0 * BUILDING], tavern: [2.6 * BUILDING, 2.6 * BUILDING] };
 /** The Wizard's Sanctum's size, drawn (its model is built 24 m tall; Steve found that huge beside the rest, then two thirds small beside the barracks). */
 const SANCTUM_SCALE = 0.8;
 /** The Shadowed Hall's (the Halloween pack's crypt, dark): just bigger than a house (Steve, 2026-12-16), about 4.5 by 6 m and 6 m tall. */
@@ -72,8 +78,9 @@ const HALL_SCALE = 0.75;
  *  cottage): how much bigger, and a little taller again so they don't look squat. */
 const GROW: Record<string, number> = { barracks: 1.6, archery: 1.6 };
 const GROW_TALL = 1.15;
-/** A settlement's walls (the first town's size). */
-export const SETTLEMENT = { wide: 32, deep: 24 };
+/** A settlement's walls (Steve, 2026-12-17: roomier, the same buildings; was 32 × 24). The settle chunks' `T` yard
+ *  (chunks/*.ts, scripts/chunk-decks.py YARD) is this and a cell all round. */
+export const SETTLEMENT = { wide: 48, deep: 32 };
 /** What's being laid out: your city, or a wild zone's settlement. */
 export type TownKind = 'city' | 'settlement';
 
@@ -243,7 +250,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       const p = near ? { x: near.x + (r() - 0.5) * spread * 2, z: near.z + (r() - 0.5) * spread * 2 } : { x: x0 + r() * wide, z: z0 + r() * deep };
       if (!room(p, rr)) continue;
       placed.push({ ...p, rr });
-      pieces.push({ kind: `t_${kind}_${colour}`, ...p, rot: face(p), scale: S * (GROW[kind] ?? 1), r: FOOT[kind] ? 0 : rr * 0.85, ...(GROW[kind] ? { sy: GROW_TALL } : {}) });
+      pieces.push({ kind: `t_${kind}_${colour}`, ...p, rot: face(p), scale: S * BUILDING * (GROW[kind] ?? 1), r: FOOT[kind] ? 0 : rr * 0.85, ...(GROW[kind] ? { sy: GROW_TALL } : {}) });
       solid(kind, p, face(p));
       clutter(p, face(p), rr);
       return true;
@@ -253,12 +260,12 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   if (city) {
     // The city is hand-built (Steve, 2026-12-16: one fixed city, the same for everyone, like Stormwind): CITY_PLAN's
     // streets and buildings, drawn with the main avenue west of the middle and mirrored onto the gates.
-    const at = (dx: number, dz: number): Vec => ({ x: mid.x - dx, z: mid.z + dz });
+    const at = (dx: number, dz: number): Vec => ({ x: mid.x - (-4 + (dx + 4) * CITY_STRETCH.x), z: mid.z + 4 + (dz - 4) * CITY_STRETCH.z });
     for (const [a, b] of CITY_STREETS) streets.push([at(a[0], a[1]), at(b[0], b[1])]);
     for (const [kind, dx, dz, door] of CITY_PLAN) {
       const p = at(dx, dz), rot = -DOOR[door], k = kind.replace(/^t_/, '').replace(/_(colour|dark|oak)$/, '');
       const rr = SIZE[k] ?? (kind.startsWith('tree') ? 0.7 : kind === 't_catapult' ? 1.6 : 0.5);
-      const scale = k === 'sanctum' ? SANCTUM_SCALE : k === 'hall' ? HALL_SCALE : k === 'grove' ? 1 : S * (GROW[k] ?? 1);
+      const scale = SIZE[k] ? (k === 'sanctum' ? SANCTUM_SCALE : k === 'hall' ? HALL_SCALE : k === 'grove' ? 1 : S * (GROW[k] ?? 1)) * BUILDING : S * (GROW[k] ?? 1);
       if (rr > 0.6) placed.push({ ...p, rr });
       pieces.push({ kind: kind.replace('_colour', `_${colour}`), ...p, rot, scale, r: FOOT[k] ? 0 : SIZE[k] ? rr * 0.85 : kind === 't_target' || kind === 't_weaponrack' ? 0.5 : rr, ...(GROW[k] ? { sy: GROW_TALL } : {}) });
       solid(k, p, rot);
@@ -288,7 +295,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     lanes.push([door, best]);
   }
   // Stores by the walls: lumber, long crates and the odd wheelbarrow.
-  for (let n = 0; n < 6 * Math.min(big, 8); n++) {
+  for (let n = 0; n < (city ? 6 * Math.min(big, 8) : 6); n++) {
     const p = { x: x0 + 2 + r() * (wide - 4), z: z0 + 2 + r() * (deep - 4) };
     if (!room(p, 0.9)) continue;
     pieces.push({ kind: pick(['t_lumber', 't_crates_long', 't_wheelbarrow', 't_barrel']), ...p, rot: r() * 6.28, scale: S, r: 0 });
