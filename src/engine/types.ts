@@ -192,7 +192,6 @@ export type GameEvent =
   | { type: 'questAbandon'; id: QuestId; giver: number } // a quest given up (its giver offers it again)
   | { type: 'hearth'; on: boolean } // the Hearthstone's cast begun (on) or stopped short
   | { type: 'hearthed'; from: Vec; to: Vec } // its cast done: back by the last flight master flown to (the tavern's door in the city)
-  | { type: 'zoneOpened'; zone: ZoneKind } // a quest handed in opened the next zone on (ZONE_UNLOCK)
   | { type: 'questsMoved'; to: ZoneKind; xp: number } // (xp: the breadcrumb's, paid on reaching it)
   | { type: 'crumb'; to: ZoneKind; xp: number } // the breadcrumb paid: you've reached the zone the quests moved to
   | { type: 'rare'; id: number; name: string } // a rare elite among a camp waking

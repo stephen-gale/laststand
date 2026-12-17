@@ -3,7 +3,7 @@
 import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
-  FRESH, MONEY, JUNK, ZONE_LEVEL, ZONE_UNLOCK, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove,
+  FRESH, MONEY, JUNK, ZONE_LEVEL, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove,
 } from './tuning';
 import type { CampState, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, QuestNode, Shot, Recent, State, Vec } from './types';
 import { contactAt, destFor, layNodes } from './errands';
@@ -21,28 +21,20 @@ export const hereKind = (s: State): ZoneKind => zoneKind(s.worldSeed);
 export const townOf = (s: State) => zone(zoneSeed(s.townSeed, 'town')).town!;
 /** Where the flight master flies: the town, and every zone out in the wild (not the one you're in). */
 const levelOf = (k: ZoneKind) => ZONE_LEVEL[k as keyof typeof ZONE_LEVEL] ?? 1;
-/** The zone that opens just before this one (ZONE_LEVEL's order), whose quests open it: ZONE_UNLOCK. */
-export const zoneBefore = (k: ZoneKind): ZoneKind | null => {
-  const order = ([...ZONES] as ZoneKind[]).sort((a, b) => levelOf(a) - levelOf(b)), i = order.indexOf(k);
-  return i > 0 ? order[i - 1] : null;
-};
 /** Quests handed in in a zone by this character. */
 export const questsIn = (s: State, k: ZoneKind) => s.recent.done?.[k as Ground] ?? 0;
-/** What a zone still waits on (nothing: open): your level (ZONE_LEVEL) and `quests` more handed in in the zone before it
- *  (ZONE_UNLOCK). The city is always open, and so is the quests' zone and any you hold quests from. A zone
- *  the quests have been in already skips the quests before it but still waits on its level (Steve 2026-12-17: a character from before the levels, whose
- *  quests had once been in the Highbough Wilds, saw it open second, ahead of the Barrens). */
-export const zoneLock = (s: State, k: ZoneKind): { level?: number; quests?: number; in?: ZoneKind } | null => {
+/** What keeps a zone's quests from you (nothing: they're offered): your level, below its ZONE_LEVEL, as WoW's are (Steve
+ *  2026-12-17: every zone can be walked or flown to at any level; quests simply aren't offered until you meet the level,
+ *  and the old "3 quests in the zone before" chain is gone). The city is always open, and so is the quests' zone and any
+ *  you hold quests from. */
+export const zoneLock = (s: State, k: ZoneKind): { level: number } | null => {
   if (k === 'town' || s.givers.some(g => g.where === k && (k === s.questZone || g.status === 'taken' || g.status === 'done'))) return null;
-  if (s.recent.been?.includes(k as Ground)) return s.level < levelOf(k) ? { level: levelOf(k) } : null;
-  const prev = zoneBefore(k), left = prev ? ZONE_UNLOCK.quests - questsIn(s, prev) : 0;
-  const lock = { ...(s.level < levelOf(k) ? { level: levelOf(k) } : {}), ...(left > 0 ? { quests: left, in: prev! } : {}) };
-  return Object.keys(lock).length ? lock : null;
+  return s.level < levelOf(k) ? { level: levelOf(k) } : null;
 };
-/** Whether a zone is open to you yet: `zoneLock`. */
+/** Whether a zone offers you quests yet: `zoneLock`. */
 export const zoneOpen = (s: State, k: ZoneKind) => !zoneLock(s, k);
-/** Where the flight master will fly you: the city and every zone open to you, but not where you are. */
-export const flights = (s: State): ZoneKind[] => (['town', ...ZONES] as ZoneKind[]).filter(k => k !== hereKind(s) && zoneOpen(s, k));
+/** Where the flight master will fly you: the city and every zone, whatever your level (Steve 2026-12-17), but not where you are. */
+export const flights = (s: State): ZoneKind[] => (['town', ...ZONES] as ZoneKind[]).filter(k => k !== hereKind(s));
 
 const len = (v: Vec) => Math.hypot(v.x, v.z);
 const sub = (a: Vec, b: Vec): Vec => ({ x: a.x - b.x, z: a.z - b.z });
@@ -330,10 +322,9 @@ function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false)
   const g = s.givers[k], q = questDef(s, g.quest), xp = giverXp(s, g), bonus = g.where === s.questZone;
   s.quests++;
   ev.push({ type: 'questDone', id: q.id, xp, coin: MONEY.quest(questLevel(baseOf(s))), giver: k, where: g.where });
-  // (Counted to the zone it was from: enough there opens the next zone on, ZONE_UNLOCK.)
-  const shut = ZONES.filter(z => !zoneOpen(s, z)), done = s.recent.done ??= {};
+  // (Counted to the zone it was from: questsIn.)
+  const done = s.recent.done ??= {};
   done[g.where as Ground] = (done[g.where as Ground] ?? 0) + 1;
-  for (const z of shut) if (zoneOpen(s, z)) ev.push({ type: 'zoneOpened', zone: z });
   gainXp(s, xp, s.player.pos, ev, true);
   const reward = g.rewards?.[pick] ?? g.rewards?.[0];
   const give = (item?: Item) => bagFull ? dropItem(s, s.player.pos, ev, LOOT.blueChance, false, s.level < LOOT.starterBelow, item, true) : take(s, item ?? rollDrop(s, LOOT.blueChance, s.level < LOOT.starterBelow), ev);

@@ -6,7 +6,6 @@ import { markSaved } from './cloud';
 import { raceOf, type RaceId } from './races';
 import { CLASSES, EPIC_SETS, epicItem, type ClassId, type GearSlot, type Item, type ItemKind } from '../engine/loot';
 import { MAX_LEVEL } from '../engine/talents';
-import { ZONE_UNLOCK } from '../engine/tuning';
 import { ZONES } from '../engine/world';
 
 export const ROSTER_KEY = 'warrior-roster';
@@ -82,7 +81,6 @@ function topUp(json: string | null): string {
   }
   const recent = (p.recent ?? {}) as { zones?: unknown[]; quests?: unknown[]; been?: string[]; done?: Record<string, number> };
   const done = { ...recent.done };
-  for (const z of ZONES) done[z] = Math.max(done[z] ?? 0, ZONE_UNLOCK.quests);
   p.level = MAX_LEVEL; p.xp = 0;
   p.recent = { zones: recent.zones ?? [], quests: recent.quests ?? [], been: [...new Set([...(recent.been ?? []), ...ZONES])], done };
   return JSON.stringify(p);
