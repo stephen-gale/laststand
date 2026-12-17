@@ -426,7 +426,8 @@ the band's bottom up to five above it.
   glittering gold as a body with loot does, **round the camps of its mobs** (6–11 m out, spread over several) or **about
   the open country** (herbs, away from camps, not in the place you land) or **one by each of several landmarks**
   (waymarkers). **Loot by one, or tap it, within 3.2 m** picks it up (`gather`, 2 spare) or **uses the quest's item on
-  it** (`use`: the button shows a hand; a torch's flames, holy water's light, a banner planted, a proclamation torn),
+  it** (`use`: the button shows a hand; a torch's flames, holy water's light, a banner planted, a proclamation torn; what you plant, waymarkers and snares, goes in a glittering patch of turned
+  earth and stays standing while you're in the zone),
   and **using one brings every camp within 16 m down on you** (`NODE.alarm`). The guide arrow and the maps lead to them.
   **Most quests are still fights**: where a zone offers both, a quest (other than an errand) is to slay mobs or loot
   their bodies 85% of the time (`CHAIN.fight`), so with the errands about **3 in 4** are (Steve, 2026-12-17). Killing a

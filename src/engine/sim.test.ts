@@ -2340,6 +2340,18 @@ describe('objects in the world and errands (Steve, 2026-12-17)', () => {
     expect(giverAt(h.s, 0)).toEqual(at); // (still out there, with their quest)
   });
 
+  it('a waymarker planted stays standing in the zone (Steve: it looked like taking the flags), and doesn\'t count twice', () => {
+    const s = offer('waymarkers', 'plains'), q = questDef(s, 'waymarkers');
+    let r = talkTo(s, 0);
+    const n = r.s.nodes!.list[0];
+    r.s.player.pos = { x: n.pos.x + 1, z: n.pos.z };
+    r = run(r.s, 1, { loot: true });
+    expect(r.s.givers[0].have).toBe(1);
+    expect(r.s.nodes!.list.find(o => o.id === n.id)?.done).toBe(true); // (still there, planted)
+    expect(r.s.nodes!.list.filter(o => !o.done)).toHaveLength(q.need - 1);
+    expect(canLoot(r.s)).toBe(false); // (nothing left to do with it)
+  });
+
   it('killing a use or gather quest\'s mobs counts nothing for it: only setting the things does (Steve: snares done with none set)', () => {
     const s = arena(['wolf', 0, -1.2]); take(s, 'snares', 0);
     const r = kill(s);

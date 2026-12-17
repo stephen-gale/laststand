@@ -285,12 +285,13 @@ function layOut(s: State) {
   const here = hereKind(s);
   if (s.nodes?.seed !== s.worldSeed) s.nodes = { seed: s.worldSeed, list: [] };
   const want = s.givers.filter(g => g.status === 'taken' && g.where === here && g.have < questDef(s, g.quest).need);
-  s.nodes.list = s.nodes.list.filter(n => !n.done && want.some(g => g.quest === n.quest));
+  // (What you plant (waymarkers, snares) stays standing while you're in the zone; the rest go once used.)
+  s.nodes.list = s.nodes.list.filter(n => n.done ? questDef(s, n.quest).fx === 'plant' : want.some(g => g.quest === n.quest));
   if (here === 'town') return;
   for (const g of want) {
     const q = questDef(s, g.quest);
     if (q.kind !== 'gather' && q.kind !== 'use') continue;
-    const has = s.nodes.list.filter(n => n.quest === q.id).length, n = q.need - g.have + (q.kind === 'gather' ? NODE.spare : 0) - has;
+    const has = s.nodes.list.filter(n => n.quest === q.id && !n.done).length, n = q.need - g.have + (q.kind === 'gather' ? NODE.spare : 0) - has;
     if (n <= 0) continue;
     let ps: Vec[]; [ps, s.seed] = layNodes(s.worldSeed, q, n, s.nodes.list.map(o => o.pos), s.seed);
     for (const pos of ps) s.nodes.list.push({ id: s.nextId++, quest: q.id, pos });
