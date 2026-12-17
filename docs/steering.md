@@ -206,7 +206,7 @@
   design parts upright and `Part.build(carry=True)` carries them through the hunch.
 - **Gnoll Spirithowler** (`gnoll_mystic.py`, on gnoll.blend): hood, feathers, shoulder skulls, long robe, staff with a
   storm orb (`gnoll_mystic_glow`); ranged, the `lightning` shot. **Gnoll Mauler** (`gnoll_brute.py`): spiked pauldrons
-  and collar, belly plate, two-handed maul (`2H_Melee_Attack_Chop`), drawn bigger, poise. Gnoll packs in Gloomwood
+  and collar, belly plate, two-handed maul (`2H_Melee_Attack_Chop`), drawn bigger, poise. Gnoll packs in the Highbough Wilds
   (scavengers near the start, then with a spirithowler, then led by a mauler); a Gnoll Manes quest; a Pack Breaker
   achievement family. Alpha (elite), poacher (skirmisher) and runt rows still to do. Brief, census and sources:
   `mobs/gnoll/` on the models branch.
@@ -414,7 +414,7 @@
   triangles, one material plus `wolf_glow` (the eyes).
 - Painted through a gradient atlas (u = shade, v = band: body, hackles, claws, teeth, nose, eyes): each palette is a
   texture on the same layout. `wolf-canyon` is the red canyons' light brown **Canyon Wolf** (type `canyonwolf`, TINTS;
-  Steve: no ice wolves, so the Husky and the snowfields' packs went; wolves only in Gloomwood and the canyons);
+  Steve: no ice wolves, so the Husky and the snowfields' packs went; wolves only in the Highbough Wilds and the canyons);
   `wolf-silvermane` (2026-12-15) is the Hinterlands' silver-white **Silvermane Wolf** (type `silvermane`, TINTS), parked
   in the wild plains' highlands until that zone ships: `farmCountry` in `world.ts` keeps its packs up there (with the
   owlbeasts), where half the lowland beasts' camps become theirs. `wolf-variant-a` (prairie tan) and `-variant-b` (black) wait on the models branch for a
@@ -968,7 +968,7 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   horned pods, saw disc on the right hand (faces forward), grapple claw on the left, pointed feet. ~4.5k tris.
 - Attack clip 1H_Melee_Attack_Chop (the right arm: the saw), walk Walking_A, HEIGHT 2.9.
 - Palettes in PALETTES: shredder-variant-a (XT prototype steel) and -b (Warsong brown/green) written for later.
-- Gloomwood goblin crews from tier 1 on; quests Bent Sawblades + Stop the Logging; achievements in 'goblinoids'.
+- the Highbough Wilds goblin crews from tier 1 on; quests Bent Sawblades + Stop the Logging; achievements in 'goblinoids'.
 
 ## Faerie dragons (2026-12-14)
 - `scripts/blender/faeriedragon.py <out>` builds `faerie.glb` (Idle, Fly, Bite, Cast, Hit, Death) on its own rig (root, hips,
@@ -1006,7 +1006,7 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
 - 2026-12-15 Steve: faces less aggressive (the references' 'jaw' is a long beard of bark ridges with a small mouth: fangs
   and the gaping mouth went, the brow arched not scowling, eyes bigger) and one form in leaf, one bare: `LEAFY = CASTER`
   (the stomper bare-branched with forked twigs, blunt crooked branches; the tangler leafy).
-- Gloomwood groves in every tier; quests Living Bark + Root and Branch; achievements family 'treants' ('Timber!').
+- the Highbough Wilds groves in every tier; quests Living Bark + Root and Branch; achievements family 'treants' ('Timber!').
 - Census 31 wiki images (project files treant/census.png); brief at models branch mobs/treant/reference-brief.md.
   Extra: the ancient protector model (bulky, leafy, ape-like). Colour coats seen: green, gold, grey-blue (Deeprot,
   Warpwood Guardian), white (Petrified, Withered), orange (Vengeful Ancient): palettes for later.
@@ -1280,7 +1280,7 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
 
 ## Moss flayers (bog beasts) (2026-12-16)
 - Steve's "Warpwood moss flayers" (Dire Maul): type `bogbeast`, Rotroot Flayer, 2.4 m (Steve: smaller; was 3.4), Moonwood's tiers until Felwood is built (moved out of
-  Gloomwood 2026-12-16: Steve "looks out of place but may look ok in felwood"; one, then pairs; move to Felwood then). Quests Living Moss (collect), Weeding the Wood (slay).
+  the Highbough Wilds 2026-12-16: Steve "looks out of place but may look ok in felwood"; one, then pairs; move to Felwood then). Quests Living Moss (collect), Weeding the Wood (slay).
 - `FORM=flayer python scripts/blender/tarbeast.py <kk> <out>` writes bogbeast.glb: the tar beast's body and mane plus
   `shard()` bark plates (part id BARK) on the forearms, upper arms, thighs and shins, the 'moss' coat. Pass an
   absolute out dir: with a relative one the atlas isn't embedded in the GLB (it exports white).

@@ -479,7 +479,7 @@ describe('the world', () => {
   });
 
   it('you can\'t leave the zone', () => {
-    // Every wild zone (Gloomwood too) is closed by its rim: nowhere near the world's edge can be stood on.
+    // Every wild zone (The Highbough Wilds too) is closed by its rim: nowhere near the world's edge can be stood on.
     for (const k of ZONES) for (const seed of [7, 101]) {
       const z = zone(zoneSeed(seed, k));
       for (let t = 0; t < 40; t++) {
@@ -828,7 +828,7 @@ describe('a run', () => {
     for (const z of [a, b]) {
       expect(z.camps.length).toBeGreaterThanOrEqual(10);
       for (const c of z.camps) if (!c.cave) { expect(Math.abs(c.x)).toBeLessThan(WORLD.hw - 7); expect(Math.abs(c.z)).toBeLessThan(WORLD.hh - 7); expect(dungeonAt(z, c)).toBeUndefined(); }
-      expect(z.dungeons.map(d => d.kind)).toEqual(['forest']); // (Gloomwood, a zone like the rest: its one area, itself)
+      expect(z.dungeons.map(d => d.kind)).toEqual(['forest']); // (The Highbough Wilds, a zone like the rest: its one area, itself)
       expect(z.town?.wide).toBe(32); // (a settlement: the city is a zone of its own)
       expect(Math.hypot(z.flight.at.x - z.start.x, z.flight.at.z - z.start.z)).toBeLessThan(4);
     }
@@ -2010,7 +2010,7 @@ describe('fresh quests', () => {
       for (let seed = 1; seed <= 1200; seed++) { const s = newGame(seed, 7, { level: 30, xp: 0, recent: { ...recent, been: [...ZONES] } as never }); /* (level 30, been everywhere: no zone newly open) */ where[s.questZone] = (where[s.questZone] ?? 0) + 1; for (const g of s.givers) quests[g.quest] = (quests[g.quest] ?? 0) + 1; }
       return { where, quests };
     };
-    // (Each set of quests is in one zone; a character never flown anywhere starts in Gloomwood, so both have flown once.)
+    // (Each set of quests is in one zone; a character never flown anywhere starts in the Highbough Wilds, so both have flown once.)
     const plain = offers({ zones: ['cove'], quests: [] }), lately = offers({ zones: ['jungle', 'desert', 'swamp', 'cove'], quests: ['bones', 'ears'] });
     // The last zone flown to is offered far less, the one before a little more, a zone not flown to lately more often.
     expect(lately.where.jungle).toBeLessThan(plain.where.jungle * 0.4);

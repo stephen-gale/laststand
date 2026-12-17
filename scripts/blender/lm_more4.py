@@ -1,7 +1,7 @@
 # The zones' vanilla flavours (Steve, 2026-12-14): the desert as Silithus (silithid hive spikes and arches, a hive
 # mound, a Twilight's Hammer camp), the wild plains' highlands as Arathi and the Hinterlands (dry-stone walls, grassy
 # knolls, a ruined keep, a ring of standing stones, troll terraces), the red canyons' Desolace (a kodo graveyard), and
-# Gloomwood as Feralas (giant ancient trees, an elven ruin).
+# The Highbough Wilds as Feralas (giant ancient trees, an elven ruin).
 #
 #   python scripts/blender/lm_more4.py <out dir> [names...]
 import sys, os, math
@@ -234,7 +234,7 @@ def kodo_graveyard():
     for a, r in ((1.0, 1.2), (2.6, 0.9), (4.4, 1.4), (5.6, 1.0)): k.rock(r, at(a, 5.4), paint=Paint('#6a6a68', top='#8c8a86', dark=0.45, blotch=0.35))
     k.export(OUT)
 
-# ---------------------------------------------------------------- Feralas (Gloomwood)
+# ---------------------------------------------------------------- Feralas (The Highbough Wilds)
 def giant_tree():
     """One of Feralas's ancient trees: a vast trunk on buttress roots, bark ridged and mossy, its boughs spreading into
     a canopy high overhead in tiers of deep green."""

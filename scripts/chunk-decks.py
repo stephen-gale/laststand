@@ -150,7 +150,7 @@ def deck(zone, entries):
         opts = e[7] if len(e) > 7 else {}
         m = layout(F, extra)
         if zone in DENSE and role != 'lair': thicken(m)
-        if zone == 'forest' and role != 'lair': thicken(m)  # (Gloomwood: the deepest woods; never the lair's way in)
+        if zone == 'forest' and role != 'lair': thicken(m)  # (The Highbough Wilds: the deepest woods; never the lair's way in)
         check(f'{zone}.{id_}', m)
         d = {'id': id_, 'name': name, 'role': role, 'note': note, 'map': m.rows()}
         d.update(opts)
@@ -505,7 +505,7 @@ deck('felwood', [
     ('aisles', 'link', 'The Blighted Aisles', 'two long dead woods, offset', broken, J, None),
 ])
 
-# ---------------- Gloomwood, the forest (Feralas-like: deep woods, glades between) ----------------
+# ---------------- the Highbough Wilds, the forest (Feralas-like: deep woods, glades between) ----------------
 def ruins_lair(F, extra=None):  # the ruins (17 m round) in a great glade ringed by wood, open to the south
     m = M()
     m.blob(11, 9, 10.5, 9.5, F, 0.06).blob(11, 10, 7, 6.5, '.')
@@ -534,7 +534,7 @@ deck('forest', [
     ('round', 'link', 'The Round Glade', 'a ring of wood round a glade', ring_link, '#', None, {'max': 2}),
 ])
 
-TITLE = {'forest': 'Gloomwood', 'cave': 'the cave', 'swamp': 'the swamp', 'snow': 'the snowfields', 'jungle': 'the jungle', 'desert': 'the desert', 'peaks': 'the dragon peaks', 'haunted': 'the haunted woods', 'plains': 'the starting zone', 'barrens': 'the Barrens', 'moonwood': 'Moonwood', 'felwood': 'the Jadeblight Weald', 'cove': 'the pirate cove', 'crater': 'the crater', 'plague': 'the Plaguelands', 'hinterlands': 'the Hinterlands'}
+TITLE = {'forest': 'the Highbough Wilds', 'cave': 'the cave', 'swamp': 'the swamp', 'snow': 'the snowfields', 'jungle': 'the jungle', 'desert': 'the desert', 'peaks': 'the dragon peaks', 'haunted': 'the haunted woods', 'plains': 'the starting zone', 'barrens': 'the Barrens', 'moonwood': 'Moonwood', 'felwood': 'the Jadeblight Weald', 'cove': 'the pirate cove', 'crater': 'the crater', 'plague': 'the Plaguelands', 'hinterlands': 'the Hinterlands'}
 for z, ds in DECKS.items():
     var = z.upper() + '_CHUNKS'
     L = [f"// {TITLE[z][0].upper() + TITLE[z][1:]}'s chunks (docs/zone-chunks.md): open country, each map 22 x 22 cells (4 m each), north at the top;",
