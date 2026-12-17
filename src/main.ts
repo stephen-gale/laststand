@@ -25,6 +25,7 @@ import { money } from './ui/money';
 import { itemIcon, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
 import { BuildingPortrait, Face, Portrait, TargetFace } from './ui/portrait';
+import { GearIcons } from './ui/gearIcons';
 import { checkAchievements, formatTime, freezeStats, getStats, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
 import { ACHIEVEMENTS, CATEGORIES, progressOf, tally, type Achievement, type CategoryId } from './ui/achievements';
 import type { Input, State } from './engine/types';
@@ -100,7 +101,7 @@ const DICE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="
 /** A close cross (top right of a screen). */
 const CLOSE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 4.2 12 10.6l6.4-6.4 1.4 1.4-6.4 6.4 6.4 6.4-1.4 1.4-6.4-6.4-6.4 6.4-1.4-1.4 6.4-6.4-6.4-6.4z"/></svg>`;
 /** The Hearthstone: a smooth grey-blue stone with a glowing rune on it (our own drawing). */
-/** Use (by a quest's thing to use: a tent to fire, a grave to consecrate): an open gauntleted hand, gold-edged, a spark at
+/** Use (by a quest's thing to use: a tent to fire, a grave to consecrate), when he wears no gloves to draw it from (gearIcons.ts): an open gauntleted hand, gold-edged, a spark at
  *  its fingertips (our own drawing). */
 const USE_ICON = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="uh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8b07a"/><stop offset="1" stop-color="#8a5a2a"/></linearGradient></defs>`
   + `<path d="M20 58 L18 38 Q14 30 10 26 Q8 22 12 21 Q16 21 22 30 L22 14 Q22 10 25.5 10 Q29 10 29 14 L29 27 L29 9 Q29 5 32.5 5 Q36 5 36 9 L36 27 L36 11 Q36 7 39.5 7 Q43 7 43 11 L43 29 L43 17 Q43 13 46.5 13 Q50 13 50 17 L50 38 Q50 50 44 58 Z" fill="url(#uh)" stroke="#2a1606" stroke-width="2.2" stroke-linejoin="round"/>`
@@ -113,12 +114,6 @@ const LOOT_ICON = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGrad
   + `<path d="M20 23 Q32 28 44 23" fill="none" stroke="#e8c050" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="25" r="3" fill="#ffe070" stroke="#6a4a10"/>`
   + `<path d="M19 38 Q22 48 30 51" fill="none" stroke="#e0a868" stroke-width="2" stroke-linecap="round" opacity=".6"/>`
   + `<path d="M32 2 L33.5 7 L38 8.5 L33.5 10 L32 15 L30.5 10 L26 8.5 L30.5 7 Z" fill="#fff4c0"/></svg>`;
-/** Auto-run: a boot striding forward, two chevrons ahead of it (our own drawing). */
-const AUTORUN_ICON = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c89a62"/><stop offset="1" stop-color="#6a4220"/></linearGradient></defs>`
-  + `<path d="M14 10 L30 10 L30 34 Q40 36 46 42 Q50 46 48 50 L14 50 Q11 50 11 47 L12 34 Z" fill="url(#ab)" stroke="#1e1206" stroke-width="2.4" stroke-linejoin="round"/>`
-  + `<path d="M11 50 L49 50 L48 55 L12 55 Z" fill="#3a2410" stroke="#1e1206" stroke-width="2" stroke-linejoin="round"/>`
-  + `<path d="M14 16 L30 16" stroke="#e8c872" stroke-width="2.6" stroke-linecap="round"/>`
-  + `<path d="M40 12 L48 20 L40 28 M48 12 L56 20 L48 28" fill="none" stroke="#e8c872" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const HEARTH_ICON = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hs" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#c9d2dc"/><stop offset=".6" stop-color="#7d8b9a"/><stop offset="1" stop-color="#3c4652"/></radialGradient><radialGradient id="hg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#d8f0ff"/><stop offset=".5" stop-color="#5fb0ff"/><stop offset="1" stop-color="#1e5fbf" stop-opacity="0"/></radialGradient></defs>`
   + `<path d="M32 6C46 6 56 16 57 31 58 47 47 58 32 58 17 58 6 47 7 31 8 16 18 6 32 6Z" fill="url(#hs)" stroke="#1b2028" stroke-width="3"/>`
   + `<circle cx="32" cy="33" r="17" fill="url(#hg)" opacity=".85"/>`
@@ -629,7 +624,10 @@ async function start() {
   questsEl.addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-giver]'); if (b && !paused && state.phase === 'fight') openQuest(Number(b.dataset.giver), false); });
   hearthBtn.innerHTML = HEARTH_ICON;
   // Auto-run: tap on, tap off (lit while on); pushing to move, the Hearthstone or a menu turns it off.
-  autoRunBtn.innerHTML = AUTORUN_ICON;
+  // (its icon is his own boots, and Use's his own gloves: drawn from what he wears, by refreshFace below)
+  const autoRunCv = document.createElement('canvas'), useCv = document.createElement('canvas'); useCv.className = 'gearcv'; autoRunCv.className = 'gearcv';
+  autoRunBtn.append(autoRunCv);
+  if (location.hash.includes('autotest')) (window as unknown as { __gearCv: unknown }).__gearCv = { feet: autoRunCv, hands: useCv }; // (for checks)
   let autoRunSeed = state.worldSeed;
   controls.onAutoRun = on => { autoRunBtn.classList.toggle('on', on); autoRunBtn.setAttribute('aria-pressed', String(on)); };
   autoRunBtn.addEventListener('pointerdown', e => e.preventDefault());
@@ -1316,11 +1314,12 @@ async function start() {
   if (enter) enterWorld(); else if (home || !played) title(); else if (saved) resumeRun(saved); else enterWorld();
   // The HUD's portrait: redrawn when what he wears or his style changes; tapping it opens the Character screen.
   let faceKey = '';
-  const face = new Face($('facecv') as HTMLCanvasElement);
+  const face = new Face($('facecv') as HTMLCanvasElement), gearIcons = new GearIcons({ feet: autoRunCv, hands: useCv });
+  if (location.hash.includes('autotest')) (window as unknown as { __gearIcons: unknown }).__gearIcons = gearIcons;
   const refreshFace = () => {
     const k = `${state.style}|${Object.values(profile.worn).map(i => i?.id).join(',')}|${JSON.stringify(profile.mog ?? {})}`;
-    if (k !== faceKey) { faceKey = k; face.dressAs(shownWorn(profile), state.style, figureOf(profile.cls, raceOf(profile)), profile.cls); }
-    face.tick();
+    if (k !== faceKey) { faceKey = k; face.dressAs(shownWorn(profile), state.style, figureOf(profile.cls, raceOf(profile)), profile.cls); gearIcons.dressAs(shownWorn(profile), state.style, figureOf(profile.cls, raceOf(profile)), profile.cls); }
+    face.tick(); gearIcons.tick();
   };
   // The target frame, top middle: what you've targeted (its portrait, level coloured by how it compares with yours,
   // its name and health); a boss's and his escort's framed in gold, as WoW's elites.
@@ -1560,7 +1559,7 @@ async function start() {
     if (state.phase !== 'fight') hearthBtn.classList.add('hidden'); // (not as a ghost)
     lootBtn.classList.toggle('hidden', !canLoot(state)); // (by a body with quest items in it, or a quest's thing)
     { const n = nodeNear(state), use = !!n && questDef(state, n.quest).kind === 'use' && !state.enemies.some(e => e.state === 'dead' && (e.loot?.length || e.items?.length) && Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) <= CORPSE.reach);
-      if (lootBtn.dataset.use !== String(use)) { lootBtn.dataset.use = String(use); lootBtn.innerHTML = use ? USE_ICON : LOOT_ICON; lootBtn.setAttribute('aria-label', use ? 'Use' : 'Loot'); } }
+      const useKey = `${use}|${gearIcons.has.hands}`; if (lootBtn.dataset.use !== useKey) { lootBtn.dataset.use = useKey; if (use && gearIcons.has.hands) lootBtn.replaceChildren(useCv); else lootBtn.innerHTML = use ? USE_ICON : LOOT_ICON; lootBtn.classList.toggle('use', use && gearIcons.has.hands); lootBtn.setAttribute('aria-label', use ? 'Use' : 'Loot'); } }
     hearthBtn.classList.toggle('casting', p.hearthT > 0);
     // Auto-run stops on falling, and on landing somewhere new (a flight, the Hearthstone).
     if (controls.autoRun && (state.phase === 'dead' || state.worldSeed !== autoRunSeed)) controls.setAutoRun(false);
