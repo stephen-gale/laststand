@@ -27,7 +27,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   "Talents" (the building no longer glows: Steve found it looked on fire). Talents aren't on the Character screen at all, and no red dot shows for a point to spend.
   With the first point a card explains talents (once per character, after the ding's new-ability cards): what they do, and that
   they're spent at the class's trainer (named) back in the city, shown as that building from your own city, turning slowly.
-- **The horse** (from **level 20**): run for **3 s** (moving, not fighting, not hurt) and
+- **The horse** (from **level 20**, once **Riding** is bought from the class's trainer for **2 gold**, MONEY.riding; characters already 20 before money came in have it): run for **3 s** (moving, not fighting, not hurt) and
   you're instantly mounted: a horse under you, **60% faster**. You stay up standing still; fighting, any ability, or
   being hurt, puts you straight back on foot (and stopping before you're up starts
   the count again). Nothing changes its speed (MOUNT in tuning.ts). No timer takes it away.
@@ -46,8 +46,26 @@ stats. Everything is saved in the browser (`warrior-character`).
   tap a worn piece to see it. Changes made from the pause menu work straight away.
 - **Selling is done at a merchant**, not from the Character screen (Steve, 2026-12-17): tap the city's **market**, or a
   settlement's market, tavern or blacksmith (every settlement has a tavern or blacksmith: it's given every chance to
-  fit), for the **Merchant**: the inventory grid; tap an item to see it and **Sell** it, or **Sell all** to empty the
-  inventory, blues too (what's worn stays), after an "Are you sure?" (Sell all / Cancel).
+  fit), for the **Merchant**: your money, the inventory grid; tap an item to see it and its sell price and **Sell** it,
+  or **Sell all** to empty the inventory, blues too (what's worn stays), after an "Are you sure?" with what it all
+  fetches (Sell all / Cancel); and the next **bag** for sale.
+- **Money** (Steve, 2026-12-17; `MONEY`, `BAG` and `JUNK` in `src/engine/tuning.ts`), in copper, shown as WoW's gold,
+  silver and copper coins (100 to the next; `src/ui/money.ts`), kept on the character (`gold`). **Earned:** selling at
+  a merchant (junk its own worth; gear `5 + 6 × item level` copper for a green, ×0.25 grey, ×2.5 blue, ×4 epic) and
+  every quest handed in (`10 + 5 × the quests' level`, shown with its XP). **Spent:** training, riding and bags. Nothing
+  costs anything by the hour (no repairs).
+- **Grey junk:** a kill has a **40%** chance (a boss or rare elite always, worth ×4) of a piece of junk in its body,
+  looted with the rest, named for what it was (JUNK: beasts a Broken Fang or Ragged Pelt, birds a Bent Feather, bugs
+  Cracked Chitin, undead Bone Fragments, elementals a Dull Shard, oozes Murky Residue, people a Torn Cloth Scrap...),
+  worth `2 + 3 × the mob's level` copper ±30%. It can't be worn: it fills the bag until sold (or discarded).
+- **Bags:** the inventory holds **24**; a merchant sells bags one after another, each adding slots for good: Linen
+  Pouch +4 (10 silver, level 1), Woollen Satchel +6 (40 silver, level 8), Traveller's Pack +8 (1.5 gold, level 15),
+  Silk Haversack +8 (4 gold, level 22): 50 in all.
+- **Training:** each ability past level 1 opens at its level (the ding's card says where to train it and the price),
+  then is bought at the class's trainer (tap its building in the city: the **trainer screen** lists what's ready, each
+  with its price, `level² × 1.2` copper, plus Riding from level 20, and a Talents button). Untrained, its button
+  doesn't show and its tooltip says to train it. Passives come by themselves. Characters from before money came in
+  keep every ability their level had given them (`trained` on the character; the engine's `State.trained`).
 - **A new character** starts with a poor (grey) **Worn Shortsword** and **Battered Buckler** on and nothing else.
   Unarmoured, he shows no helm, a brown cloth shirt (no cape), brown cloth trousers, bare hands and sandals.
 - Greens go into the inventory **the moment you pick them up**: on if their slot is empty (working at once; armour,
@@ -1055,7 +1073,7 @@ block button, no parry window.
 - Hits have hit-stop: 50 ms (a swing), 80 ms (Charge), 100–160 ms (abilities), 70 ms on a crit.
 
 ## Warrior
-Abilities are learned by level (the button appears then): **Charge is the big button** in the corner (dragging it
+Abilities open by level and are then **trained** at the class's trainer for coins (see Money; the button appears once trained): **Charge is the big button** in the corner (dragging it
 walks, as dragging anywhere does), the rest in an arc round it; **Overpower** and **Execute** pop up, gold, **over the warrior's head** (side by side when both are ready)
 only while they can be used. An ability pressed without the rage shakes and nothing happens. Their damage is
 in units of a normal swing (43 at level 1): ×1 with a shield, ×1.3 two-handed, ×0.85 dual wield.

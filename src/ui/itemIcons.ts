@@ -9,8 +9,10 @@ export const TINT: [string, string][] = [
   ['#b8a690', '#5a4a3a'], ['#c0c4c8', '#585e66'], ['#eef2f6', '#7a8590'],
   ['#c8d8f0', '#3e5272'], ['#8a8e98', '#2a2c32'], ['#f6e0a0', '#8a6420'],
 ];
+/** Grey junk's tint: dull, whatever its level. */
+const JUNK_TINT: [string, string] = ['#b4aca0', '#4a4440'];
 /** The icon for an item: its slot's shape, a weapon's by its type. */
-const iconKey = (it: Item) => (it.kind === 'one' ? (it.weapon === 'sword' ? 'weapon' : `one_${it.weapon}`) : it.kind === 'two' ? `two_${it.weapon}` : it.kind === 'ranged' ? `ranged_${it.weapon}` : it.material === 'leather' ? `l_${it.kind}` : it.material === 'cloth' ? `c_${it.kind}` : it.material === 'mail' ? `m_${it.kind}` : it.kind);
+const iconKey = (it: Item) => (it.kind === 'junk' ? it.icon ?? 'j_cloth' : it.kind === 'one' ? (it.weapon === 'sword' ? 'weapon' : `one_${it.weapon}`) : it.kind === 'two' ? `two_${it.weapon}` : it.kind === 'ranged' ? `ranged_${it.weapon}` : it.material === 'leather' ? `l_${it.kind}` : it.material === 'cloth' ? `c_${it.kind}` : it.material === 'mail' ? `m_${it.kind}` : it.kind);
 const SLOT_ICON: Record<GearSlot, string> = { head: 'head', shoulders: 'shoulders', chest: 'chest', hands: 'hands', legs: 'legs', feet: 'feet', main: 'weapon', off: 'weapon', shield: 'shield', two: 'two_sword', ranged: 'ranged_bow', quiver: 'quiver' };
 
 /** Each icon's tint gets an id of its own: shared ids pointed every icon at the first one in the page, and when that
@@ -18,7 +20,7 @@ const SLOT_ICON: Record<GearSlot, string> = { head: 'head', shoulders: 'shoulder
 let nextGrad = 0;
 /** An item's icon, `size` px square. */
 export function itemIcon(it: Item, size = 56): string {
-  const b = bracketOf(it.level), [a, c] = TINT[b], id = `ig${nextGrad++}`;
+  const b = bracketOf(it.level), [a, c] = it.kind === 'junk' ? JUNK_TINT : TINT[b], id = `ig${nextGrad++}`;
   return `<span class="iicon ${it.rarity ?? 'green'}" style="width:${size}px;height:${size}px">
     <svg viewBox="0 0 512 512" style="fill:url(#${id})"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs>${iconPath(iconKey(it))}</svg></span>`;
 }
