@@ -5,7 +5,8 @@ gold-trimmed frame.
     python3.11 scripts/blender/app_icon_concepts.py -- <weapons dir> <out dir> [concept ...]
 
 <weapons dir> holds the game's swords decompressed for Blender (see ability_icons.py). Writes <out dir>/<concept>.png
-at 1024 px.
+at 1024 px, and <concept>_bare.png without the frame. The app icon is the meadow: scripts/make-icon.py takes
+art/icon-meadow.png and art/icon-meadow_bare.png (copy them there from <out dir>).
 """
 import bpy, bmesh, math, os, sys
 from mathutils import Vector
@@ -141,12 +142,19 @@ def meadow():
         m = bpy.data.materials.new(n); nt, out = nodes(m); b = nt.nodes.new('ShaderNodeBsdfPrincipled')
         b.inputs['Base Color'].default_value = rgb(c); b.inputs['Roughness'].default_value = 0.8; nt.links.new(b.outputs[0], out.inputs[0]); return m
     blade, blade2 = plain('blade', '#3e8a2c'), plain('blade2', '#6aa83a')
-    for i in range(70):
-        x = rnd.uniform(-2.0, 2.0); z = -1.25 + 0.38 * math.cos(x / 2.6 * 1.4) - abs(x) * 0.05 + rnd.uniform(-0.15, 0.05)
-        h = rnd.uniform(0.25, 0.55) * (1.25 if abs(x) < 0.5 else 1)
-        bpy.ops.mesh.primitive_cone_add(vertices=3, radius1=0.045, radius2=0, depth=h, location=(x, rnd.uniform(-1.1, -0.2), z + h / 2))
+    # each blade rooted on the rise's surface (its ellipsoid: centre z -2, radii 2.6 x 1.0 x 1.15), and none in front of
+    # the blade
+    n = 0
+    while n < 70:
+        x = rnd.uniform(-2.0, 2.0); y = rnd.uniform(-0.95, 0.1)
+        if abs(x) < 0.45 and y < -0.45: continue
+        q = 1 - (x / 2.6) ** 2 - y ** 2
+        if q <= 0.05: continue
+        z = -2 + 1.15 * math.sqrt(q) - 0.03; n += 1
+        h = rnd.uniform(0.25, 0.55) * (1.25 if abs(x) < 0.6 else 1)
+        bpy.ops.mesh.primitive_cone_add(vertices=3, radius1=0.045, radius2=0, depth=h, location=(x, y, z + h / 2))
         o = bpy.context.object; o.rotation_euler = (rnd.uniform(-0.2, 0.2), rnd.uniform(-0.5, 0.5), rnd.uniform(0, 3))
-        o.data.materials.append(blade if i % 3 else blade2)
+        o.data.materials.append(blade if n % 3 else blade2)
     # the sword, point down in the turf, leaning a touch
     weapon('aw_sword_1h', 3.2, 7, at=(0.0, -0.6, 0.0), turn=18)
     for x, z, r in [(-1.25, 1.2, 0.14), (1.3, 1.3, 0.1), (-0.7, 1.5, 0.08)]:
@@ -159,7 +167,9 @@ if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     for name, build in CONCEPTS.items():
         if ONLY and name not in ONLY: continue
-        build(); frame()
-        sc = bpy.context.scene; sc.render.filepath = os.path.join(OUT, name + '.png')
-        bpy.ops.render.render(write_still=True)
-        print('wrote', name)
+        for framed in (True, False):  # framed for the rounded icon and home logo; bare for the maskable icon the phone crops
+            build()
+            if framed: frame()
+            sc = bpy.context.scene; sc.render.filepath = os.path.join(OUT, name + ('' if framed else '_bare') + '.png')
+            bpy.ops.render.render(write_still=True)
+            print('wrote', sc.render.filepath)
