@@ -7,7 +7,7 @@
 #   Mistvale:           great moon tree (Raynewood, Aessina's tree)
 #   Duskpine Forest:    dark spire (Karazhan from outside)
 #   Greycrag Fells:     violet dome (Dalaran under its dome)
-#   Skyspire Canyons:   dig site (Uldaman, Bael Modan), great lift, oil derrick (the Sludge Fen), racetrack (the Flats)
+#   Skyspire Canyons:   dig site (Uldaman, Bael Modan), great lift, racetrack (the Flats)
 #   Blighted Marches:   hero's tomb (Uther's), necropolis (Naxxramas overhead)
 #   Ashen Steppes:      black crag (Blackrock Mountain's chain bridge), ash pillar (the Pillar of Ash)
 #   Dun Khaldar:        frozen lake ruins (Kel'Theril)
@@ -310,37 +310,6 @@ def great_lift():
     k.export(OUT)
 
 
-def oil_derrick():
-    """The Venture Co.'s oil works in our own design: a tall iron lattice derrick, a rocking pump beside it, a black pool
-    of oil, pipes snaking off to rusted tanks, barrels and spilled black puddles."""
-    k = Kit('lm_oil_derrick', seed=910)
-    RUST = Paint('#6a4030', top='#8a5a40', dark=0.5, blotch=0.45, var='#4a2e22')
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            k.tube([(sx * 1.8, sy * 1.8, 0), (sx * 0.4, sy * 0.4, 11)], 0.12, paint=IRON, n=4)
-    for z in (2.0, 4.0, 6.0, 8.0):
-        r = 1.8 - 1.4 * z / 11
-        for s in (-1, 1):
-            k.box((r * 2, 0.1, 0.1), (0, s * r, z), paint=IRON)
-            k.box((0.1, r * 2, 0.1), (s * r, 0, z), paint=IRON)
-        k.box((r * 2.8, 0.08, 0.08), (0, -r, z + 1.0), rot=(0, 35, 0), paint=IRON)
-    k.box((1.4, 1.4, 0.3), (0, 0, 11), paint=RUST)
-    k.disc(2.6, (0, -0.4, 0.04), n=16, paint=OIL)
-    # (Pump jack.)
-    k.box((0.4, 1.2, 2.2), (-3.6, 0.6, 0), paint=RUST)
-    k.box((4.0, 0.3, 0.4), (-3.6, 0.6, 2.4), rot=(0, 12, 0), paint=RUST)
-    k.box((0.6, 0.6, 1.0), (-5.4, 0.6, 2.2), rot=(0, 12, 0), paint=IRON)
-    # (Tanks and pipes.)
-    for x, y in ((4.2, 1.8), (4.6, -1.4)):
-        k.cyl(1.3, 1.3, 2.6, (x, y, 0), n=12, paint=RUST)
-        k.cyl(1.3, 0.3, 0.4, (x, y, 2.6), n=12, paint=IRON)
-    k.tube([(0.6, 0.4, 0.3), (2.0, 0.8, 0.3), (2.9, 1.8, 0.5)], 0.18, paint=IRON, n=6)
-    k.tube([(0.6, -0.2, 0.3), (2.6, -1.0, 0.3), (3.3, -1.4, 0.7)], 0.18, paint=IRON, n=6)
-    for x, y in ((2.0, -3.0), (2.8, -3.2), (2.4, -2.4)): barrel(k, x, y)
-    k.disc(0.9, (3.0, -2.0, 0.03), n=10, paint=OIL)
-    k.export(OUT)
-
-
 def racetrack():
     """The Shimmering Flats' racetrack in our own design: a salt-white oval scored with tyre ruts, chequered posts at the
     start line, a little timber grandstand under a striped awning, a rocket car up on blocks."""
@@ -593,7 +562,7 @@ def shark_arch():
 
 PIECES = {'abbey': abbey, 'magetower': mage_tower, 'colossi': twin_colossi, 'dreamgate': dream_gate, 'moontree': moon_tree,
           'darkspire': dark_spire, 'violetdome': violet_dome, 'digsite': dig_site, 'greatlift': great_lift,
-          'derrick': oil_derrick, 'racetrack': racetrack, 'herotomb': hero_tomb, 'necropolis': necropolis,
+          'racetrack': racetrack, 'herotomb': hero_tomb, 'necropolis': necropolis,
           'blackcrag': black_crag, 'ashpillar': ash_pillar, 'frozenlake': frozen_lake, 'hourglass': hourglass_cave,
           'lighthouse': lighthouse, 'sharkarch': shark_arch}
 if __name__ == '__main__':

@@ -78,7 +78,7 @@ export const SWAMP_CHUNKS: ChunkDef[] = [
       '......................',
       '......................',
     ] },
-  { id: 'wasphive', name: "Hive Island", role: 'piece', mark: 'wasphive', // the hive on a rise ringed by pools
+  { id: 'warcamp', name: "The War Camp", role: 'piece', mark: 'warcamp', // the orcs' war camp on a rise ringed by pools
     map: [
       '......................',
       '............#.........',

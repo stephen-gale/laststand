@@ -540,7 +540,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
 - **The Highbough Wilds is a wild zone like the rest** (Steve, 2026-12-16: "It should just be another zone"): laid out by the same
   code (`biomeZone`, its ground a `Cave` like the others', the woods its solid cells), with its own deck
   (`src/engine/chunks/forest.ts`): the Woodgate (the settlement), the Old Ruins (the boss's lair, in a great glade; the
-  ruins' broken wall, 17 m round, and tiled floor round it), the Lumber Mill, the Old Tower, the Farmstead and the
+  ruins' broken wall, 17 m round, and tiled floor round it), the Lumber Mill, the Old Tower and the
   Standing Stones in chunks of their own (landmarks in `ZONE_MARKS`, as every zone's, built from the town's and the
   forest's pieces), and links (twin woods, glades, the deep wood, long rides, a meadow, a round glade). Glades and roads
   are open ground; the woods are solid, so every wood cell touching a glade (corners too) always gets a tree and a bush
@@ -640,8 +640,6 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
     it. Redmask outlaws, 3 to 6 (cutthroats, with a firebrand or two from the second tier on).
   - **Abandoned tower** (11 m): a tall tower among fallen stones, a broken wall round it open at the front. An ogre
     (two from the second tier; a twinmage with them in the third; two bruisers and a twinmage in the last).
-  - **Ruined farmstead** (12 m): the house fallen in, a well, broken fencing, a barrow, sacks and barrels. Orc grunts, then an
-    orc warband (grunts, a doomcaller and a wolf), 3 to 5.
   - **Standing stones** (11 m): a ring of tall rocks, open front and back. A wolf den, 3 to 6 wolves.
 - **The wild zones' landmarks** (`src/engine/landmarks.ts`, models by `scripts/blender/lm_*.py`): every wild zone has at
   least three (Steve's rule, new zones too; `landmarks.test.ts` checks each fits on every layout), placed (with a random stream of their own, so the rest of the zone lays out as
@@ -674,8 +672,8 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
     a hedge witch's hut on stilts (haunted; witches); a furbolg den in a great hollow stump (Moonwood; furbolgs) and a
     spiders' web nest (Moonwood's lurkers; the cave's spiders, among rocks); a great beast's bones and a watering hole
     (plains; bulls and plainstriders); a grove of giant glowing mushrooms (cave; mushnubs); a bone pit (crypt; ghouls) and a ritual circle of
-    rune stones (bonecallers); a wasps' hive in a dead tree and a fisher's stilt hut (swamp); a raiders' longhouse and a
-    yeti's cave (snowfields); a tribal hut (jungle); a colossal statue buried in the sand,
+    rune stones (bonecallers); a fisher's stilt hut (swamp); a
+    yeti's cave (snowfields); a colossal statue buried in the sand,
     a bandit camp of striped awnings round a fire and a sand troll altar (desert); a harpy roost on a crag, a Blackmane
     great totem, a quillback bramble den and a wolf den in red stone (red canyons).
   - **And more (five to a zone, the graveyard aside):** an Embervein gate cut into a basalt crag, stone dwarves guarding it
@@ -712,13 +710,26 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
     (apparitions), the Great Glaive (moonkin), the Moon Tree with its stair (dryads, druids). **Sunscorch Expanse:** the
     Scarab Gate (silithids), the Hourglass Cave (scorpids, air elementals). **The Barrens:** the Watch Post (centaurs).
     **Emberfern Crater:** the Hot Springs (gorillas, pterrordaxes, baskers), the Fungal Rock (the giant mushrooms). **Weeping Fen**
-    (Wetlands folded in): the Burnt Inn (crocolisks, serpents), the Dragon's Cave. **Dun Khaldar:** the Mountain Gate (leper
+    (Wetlands folded in): the Burnt Inn (crocolisks, serpents), the Dragon's Cave (red whelps, drakes). **Dun Khaldar:** the Mountain Gate (leper
     gnomes), the Snowbound Ruins (Alterac's; bears, yetis), the Frozen Lake (yetis). **Ashen Steppes:** the Slag Pit (dwarves,
     fire elementals), the Black Crag behind a lava moat with its chain bridge (dwarves), the Ash Pillar (fire elementals).
     **Sorrowtide Coast:** the Drowned Ruins (a shore chunk; naga), the Lighthouse (crabs, snapjaws), the Shark's Maw
-    (makrura, crabs). **Jadeblight Weald:** the Shadow Hold (the Ebonpact). **Greycrag Fells:** the Violet Dome (owlbeasts,
-    silvermanes). **Skyspire Canyons:** the Logging Camp (goblins), the Dig Site (troggs), the Great Lift (wind serpents,
-    basilisks), the Oil Derrick (goblins), the Salt Flats Track (basilisks, kodos).
+    (makrura, crabs). **Jadeblight Weald:** the Shadow Hold (the Ebonpact). **Greycrag Fells:** the Violet Dome (the Syndicate's
+    footpads and mystics). **Skyspire Canyons:** the Dig Site (troggs), the Great Lift (wind serpents,
+    basilisks), the Salt Flats Track (basilisks, kodos).
+  - **The landmark fit review** (2026-12-17, Steve: "a review of other landmarks that need repositioning or swapping";
+    every landmark's own mobs checked against the camps of its zone): the Highbough's Farmstead went (its orcs left Feralas,
+    and the Goldmeadows has one); the Logging Camp moved from the red canyons to **Thornmaw Jungle** with the goblin crews and
+    their shredders (Stranglethorn's Venture Co.), in the Jungle Huts' place (their tribesmen camp nowhere); the canyons' Oil
+    Derrick went with the goblins. The **Weeping Fen**'s Wasp Hive gave way to **the Orc War Camp** (the Wetlands'
+    Dragonmaw: three hide tents and a war banner with a black claw inside a crescent of sharpened stakes, a fire ring, red
+    dragon eggs in a straw nest under a chained post; orcs, doomcallers, red whelps and drakes), and **Dun Khaldar**'s
+    Longhouse to **the Frostfur Den** (Winterspring's Winterfall: a great hollow pine stump capped and drifted with snow, a
+    white pelt over its mouth, a frost-painted totem with a bear's skull, a snowy lean-to; furbolgs); models
+    `scripts/blender/lm_review.py`. Landmarks whose people camp nowhere now gather others of their zone: the Ruined Chapel
+    (the Deathless), the Witch's Hut (banshees, plaguebrewers), the Wraith Stones (banshees, bats), the Shipwreck, the
+    Smugglers' Lookout and the Buried Hoard (the Redwake pirates, crabs), the Fallen Statue (the Dunemaul ogres), the Ice
+    Spire (frostsabers, chimaeras).
   - **Vanilla flavours** (Steve, 2026-12-14): the desert is Silithus (an orange dust haze, golden sand, silithid hive
     spikes and arches in the walls and out on the sand; a hive mound, its arches bowed over it, kept by the Sandhive's silithids, and
     a Twilight's Hammer camp of dark tents round a violet-glowing obelisk). The red canyons have
