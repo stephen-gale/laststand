@@ -76,8 +76,10 @@ end-of-run screens have an opaque backdrop. Characters are less chunky than the 
   and rattling armour on the charge, footsteps for each kind of ground (cobbles in town, grass and leaves in the forest,
   gravel in the cave, stone in the crypt, mud in the swamp, sand, snow), hooves on the
   horse. Synthesised rumbles and chimes fill the gaps.
-- Music for each kind of ground, cross-faded as you walk into another (quieter while paused; none on the home screen,
-  none in the background).
+- Music as WoW's, subtle enough to pass for ambience (Steve, 2026-12-17): slow, drum-free CC0 pieces, two or three to
+  each zone and the city (`scripts/build-music.py`), played quietly one at a time with a minute or more of silence
+  between, fading out as you fly elsewhere (quieter while paused; none on the home screens, none in the background).
+  Settings → Music: Off, Quiet, Normal or Louder.
 
 ## Rooms (replaced by the open world)
 Five rooms that loop, enemies getting 15% more health each time round. Clearing a room raises the portcullis; walk
@@ -116,6 +118,7 @@ Charge and Overpower are WoW's ability names; rename them if this follows the he
 ## Decisions
 | Date | Decision |
 |---|---|
+| 2026-12-17 | **Zone music like WoW's** (Steve: "very subtle and can sometimes be mistaken for just ambience"; WoW's own tracks ruled out as Blizzard's, the repo and site being public): the tavern tunes gave way to slow, drum-free CC0 pieces from OpenGameArt (Tsorthan Grove, Umplix, congusbongus and others), two or three for each zone and the city, played now and then with long silences between, never looped; a Music setting (Off, Quiet, Normal, Louder). | Steve |
 | 2026-12-16 | **Dwarves and gnomes taller** (Steve: "Make dwarves a little taller, but still shorter than humans. Make gnomes the size dwarves are now"): dwarves 1.6 m (Rogue 1.55), gnomes 1.45 m (Rogue 1.4), heroes and townsfolk alike; humans stay 1.9 m. |
 | 2026-12-16 | **A dot for auto-equipped gear** (Steve: "Show a notification dot when a new piece of gear is auto equipped"): gear that goes on by itself into an empty slot puts the red dot on the portrait (and the Character button), and on its slot on the Character screen, till the Character screen is left. |
 | 2026-12-16 | **Race backdrops and ambience on the character select** (Steve: "Have different backdrops per race like wow on the character select screen. Also add background ambience"): behind the dais, the picked character's homeland (`RACE_SCENE` in `src/ui/charStage.ts`): Human, Northshire's oaks and abbey in the evening; Dwarf, Dun Morogh's snowy pines and a mountain gate, snow falling; Nightwood Elf, violet trees, a moon arch and a moonwell at night, fireflies; Gnome, a drill and a great cog in the snow by the gate; and for the Horde races later, Deathless (graves and a mausoleum in green murk), Orc (red cliffs, hide tents), Troll (palms, tiki, an altar), Oxkin (a great totem on golden plains). Each plays its zone's ambience bed, with the braziers' crackle where they burn. |

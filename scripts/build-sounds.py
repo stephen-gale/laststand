@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the game's recorded sounds and music into public/sounds/ from free (CC0) packs.
+"""Builds the game's recorded sounds into public/sounds/ from free (CC0) packs.
 
 Sources (all CC0; credits in public/sounds/CREDITS.md):
   - Kenney's Impact Sounds and RPG Audio (already in public/sounds/: hits, thuds, leather, coins, grass steps); this
@@ -13,10 +13,10 @@ Sources (all CC0; credits in public/sounds/CREDITS.md):
                        (TinyWorlds), walking-on-snow-sound (IgnasD), footsteps-leather-cloth-armor and
                        male-gruntyelling-sounds (HaelDB)
       sound-effect     150-combat-sound-effects (untamedpixels): blade slices (the full repo clone, as oga1)
-      music-*          one track for each kind of ground (MUSIC below)
 Usage: python3 scripts/build-sounds.py MIRROR KENNEY
 Long multi-take recordings are cut into single sounds at their silences; every sound is trimmed, faded and
-normalised, then written as mono Ogg Vorbis. Music is written as stereo Ogg Vorbis (about 80 kbps).
+normalised, then written as mono Ogg Vorbis.
+(The music: scripts/build-music.py.)
 """
 import subprocess, sys, os, glob
 import numpy as np
@@ -100,22 +100,3 @@ many('step_concrete', [load(f) for f in sorted(glob.glob(os.path.join(KENNEY, 'f
 many('armour', [load(f) for f in files('r-sound-effect-11/footsteps-leather-cloth-armor/*/*/step_metal*.ogg')])
 many('hoof', pick([s for s in cut(load(files('r-sound-effect-10/horse-trotting/Trot.ogg')[0]), thr_db=-20, gap=0.03, minlen=0.06) if len(s) < 0.2 * SR], 8))
 
-# Music: a track to each kind of ground, looped (the forest's five in turn).
-MUSIC = {
-    'town': 'r-music-39/orchestral-and-world-music-pack/02_-_the_town_where_i_got_the_magic_bottle.ogg',  # Ragnar Random
-    'forest': 'r-music-51/medieval-harvest-season/harvestseason_2.mp3',  # RandomMind (upbeat, in place of Joth's Fantasy Orchestral Theme)
-    # (The forest has five, played in turn: RandomMind's other Medieval tracks and Mageonduty's Pretty Maiden.)
-    'forest_2': 'r-music-69/medieval-the-bards-tale/The_Bards_Tale.mp3',  # RandomMind
-    'forest_3': 'r-music-52/pretty-maiden-medievalfantasy-game-cheerful-opening/pretty-maiden-mageonduty.mp3',  # Mageonduty
-    'forest_4': 'r-music-69/medieval-the-old-tower-inn/The_Old_Tower_Inn.mp3',  # RandomMind
-    'forest_5': 'r-music-69/medieval-kings-feast/Kings_Feast_0.mp3',  # RandomMind
-    'cave': 'r-music-55/the-deeper-caverns/the_deeper_caverns.flac',  # Tsorthan Grove
-    'crypt': 'r-music-39/orchestral-and-world-music-pack/05_-_tower_of_the_vampire.ogg',  # Ragnar Random
-    'swamp': 'r-music-39/ooskla-swamplands-1/oosklaswampland1_0.ogg',  # Tozan
-    'desert': 'r-music-39/orchestral-and-world-music-pack/08_-_poison_the_sultan_with_saltpeter_slower_world_version.ogg',  # Ragnar Random
-    'snow': 'r-music-74/fields-of-ice/Fields of Ice.wav',  # Jonathan So
-}
-for k, f in MUSIC.items():
-    subprocess.run(['ffmpeg', '-v', 'quiet', '-y', '-i', os.path.join(MIRROR, f), '-ac', '2', '-ar', '44100', '-af', 'loudnorm=I=-18:TP=-1.5',
-                    '-c:a', 'libvorbis', '-q:a', '1', os.path.join(OUT, f'music_{k}.ogg')], check=True)
-    print('music', k)
