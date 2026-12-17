@@ -358,9 +358,9 @@ export const sfx = {
 let musicGain: GainNode | null = null;
 let track: { key: string; el: HTMLAudioElement; gain: GainNode } | null = null;
 /** The music's loudness at Normal (Settings → Music scales it), well under the ambience's beds. */
-const MUSIC_VOLUME = 0.2;
+const MUSIC_VOLUME = 0.45; // (0.2 at first: lost under the ambience; Steve, 2026-12-17: "I don't hear any music")
 /** Seconds of quiet before the first piece on arriving, and between one piece and the next. */
-const MUSIC_FIRST: [number, number] = [6, 18], MUSIC_GAP: [number, number] = [70, 160];
+const MUSIC_FIRST: [number, number] = [3, 8], MUSIC_GAP: [number, number] = [45, 110];
 /** Settings → Music: how loud, or off. */
 export const MUSIC_LEVELS = [{ name: 'Off', k: 0 }, { name: 'Quiet', k: 0.5 }, { name: 'Normal', k: 1 }, { name: 'Louder', k: 1.7 }];
 const MUSIC_KEY = 'questfall-music';
@@ -425,6 +425,9 @@ const CALM = { level: 0.6, lp: 2200, fire: 0.08 }, WILD_LP = 8000;
 /** Grounds that borrow another's bed. The city and the Goldmeadows had a countryside bed full of buzzing insects
  *  (Steve, 2026-12-17: "sounds like there's bees. Remove that sound"): both now have the forest's gentle wind in the leaves. */
 const AMB_OF: Partial<Record<Ground, string>> = { crypt: 'haunted', town: 'forest', plains: 'forest' };
+/** Grounds that hear only the wind of their bed, everything above `lp` Hz gone: no birdsong in the Goldmeadows or the
+ *  city (Steve, 2026-12-17: "The birdsong in the first zone is annoying"). */
+const WIND_ONLY: Partial<Record<Ground, number>> = { plains: 600, town: 600 };
 const beds: Record<string, Promise<AudioBuffer | null>> = {};
 const bedOf = (key: string) => beds[key] ??= fetch(`${import.meta.env.BASE_URL}sounds/amb_${key}.ogg`).then(r => r.arrayBuffer()).then(b => ctx!.decodeAudioData(b)).catch(() => null);
 type Loop = { key: string; gain: GainNode; src?: AudioBufferSourceNode; dead?: boolean };
@@ -450,13 +453,13 @@ function stop(l: Loop, fade: number) {
 export function setAmbience(ground: Ground | null, near: { fire: number; church: number }, ducked = false, menu = false) {
   if (!ctx) return;
   if (!ambGain || !ambLp) {
-    ambLp = ctx.createBiquadFilter(); ambLp.type = 'lowpass'; ambLp.frequency.value = WILD_LP; ambLp.Q.value = 0.5; ambLp.connect(master);
+    ambLp = ctx.createBiquadFilter(); ambLp.type = 'lowpass'; ambLp.frequency.value = WILD_LP; ambLp.Q.value = 0.7; ambLp.connect(master);
     ambGain = ctx.createGain(); ambGain.gain.value = AMB_VOLUME; ambGain.connect(ambLp);
   }
   const t = ctx.currentTime;
   const key = menu ? 'fire' : ground ? AMB_OF[ground] ?? ground : null, calm = menu || ground === 'town';
   ambGain.gain.setTargetAtTime(AMB_VOLUME * (ducked ? 0.35 : 1) * (calm ? CALM.level : 1), t, 0.3);
-  ambLp.frequency.setTargetAtTime(calm ? CALM.lp : WILD_LP, t, 0.3);
+  ambLp.frequency.setTargetAtTime(!menu && ground && WIND_ONLY[ground] || (calm ? CALM.lp : WILD_LP), t, 0.3);
   if ((bed?.key ?? null) !== key) { if (bed) stop(bed, 2.5); bed = key ? loop(key, ambGain, 3) : null; }
   if (!key || menu) { if (fire) { stop(fire, 1); fire = null; } return; }
   // The fire: started on first coming near one, its level following the nearest.

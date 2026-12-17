@@ -716,7 +716,7 @@ function farmCountry(seed: number, cave: Cave, camps: CampDef[], anchors?: { kin
   const cells = new Set<string>(), b = cave.box, wob = r() * 6.28;
   for (let cx = b.cx0; cx <= b.cx1; cx++) for (let cz = b.cz0; cz <= b.cz1; cz++) {
     const x = (cx + 0.5) * CELL, z = (cz + 0.5) * CELL, k = `${cx},${cz}`;
-    if (cave.alt?.has(k) || others.some(o => Math.hypot(o.x - x, o.z - z) < 16)) continue; // (a chunked zone's farmland round its farmstead, off the other landmarks)
+    if (cave.alt?.has(k) || cave.water.has(k) || others.some(o => Math.hypot(o.x - x, o.z - z) < 16)) continue; // (a chunked zone's farmland round its farmstead, off the other landmarks)
     const a = Math.atan2(z - at.z, x - at.x), d = Math.hypot(x - at.x, z - at.z) + Math.sin(a * 3 + wob) * 6 + Math.sin(a * 5 - wob) * 3;
     // (It frays toward the highlands too, rather than stopping dead at them.)
     let hi = 5;
@@ -758,6 +758,23 @@ function chunkCave(r: () => number, kind: DungeonKind, box: Box, deck: ChunkDef[
     chunks: { origin: L.origin, placed: L.placed.map(p => ({ id: p.def.id, name: p.def.name, i: p.i, j: p.j })) } };
   const camps: (Omit<CampDef, 'id' | 'enemies' | 'tier'> & { mark?: MarkKind })[] = L.camps.map(c => ({ x: c.x, z: c.z, cave: true, area: c.chunk, ...(c.mark ? { mark: c.mark as MarkKind } : {}) }));
   return { cave, camps, yard, gateTo: { x: yard.x, z: yard.z - SETTLEMENT.deep / 2 - 3 * CELL }, lair: L.lair as Vec | undefined, anchors: L.anchors.map(a => ({ kind: a.kind as MarkKind, x: a.x, z: a.z, rot: a.rot })) };
+}
+
+/** The mobs that live only by the water (Steve, 2026-12-17: murlocs keep to a shore, never out on dry ground). */
+export const BY_WATER: EnemyType[] = ['murloc', 'tideseer'];
+/** How far from the water (cells) a murloc may be: its pool's or the sea's edge and a little way up the bank. */
+const SHORE_CELLS = 3;
+/** The open cells within SHORE_CELLS of a zone's water (its shallows, pools or sea; the crater's tar pits aren't water). */
+export function shoreOf(cave: Cave): Set<string> {
+  const wetCells = cave.kind === 'crater' ? [] : [...cave.water, ...(cave.kind === 'cove' ? cave.lava : [])];
+  const out = new Set<string>();
+  for (const k of wetCells) {
+    const [cx, cz] = k.split(',').map(Number);
+    for (let dz = -SHORE_CELLS; dz <= SHORE_CELLS; dz++) for (let dx = -SHORE_CELLS; dx <= SHORE_CELLS; dx++) if (dx * dx + dz * dz <= SHORE_CELLS * SHORE_CELLS + 1) {
+      const n = `${cx + dx},${cz + dz}`; if (cave.open.has(n)) out.add(n);
+    }
+  }
+  return out;
 }
 
 /** Whether a point is in or just outside a settlement whose yard's middle is `yard`. */
@@ -816,6 +833,9 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
   // (A chunked zone's chunk is one mob area: every camp in it the same kind, at the tier of the chunk's middling walk.)
   // (Its kind the one the zone has fewest areas of yet, so with only a score of areas every kind still has its own somewhere.)
   const areaTier = new Map<number, number>(), areaKind = new Map<number, EnemyType[]>(), used = new Map<EnemyType, number>();
+  // (Murlocs only by the water (Steve, 2026-12-17): their groups go only to camps, and areas, with water near them.)
+  const shore = shoreOf(cave), wet = (p: Vec) => shore.has(`${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`);
+  const dryOut = (groups: EnemyType[][], isWet: boolean) => { if (isWet) return groups; const dry = groups.filter(g => !g.some(e => BY_WATER.includes(e))); return dry.length ? dry : groups; };
   const leastUsed = (groups: EnemyType[][]) => {
     const score = (g: EnemyType[]) => Math.max(...g.map(e => used.get(e) ?? 0)), low = Math.min(...groups.map(score));
     return pick(r(), groups.filter(g => score(g) === low));
@@ -827,8 +847,11 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
   const camps: CampDef[] = laid.camps.map(({ mark, ...c }, n) => {
     const tier = c.area !== undefined ? areaTier.get(c.area)! : Math.min(list.length - 1, Math.floor(far(c) / most * list.length * 0.999));
     // (A landmark chunk's camps are its landmark's own people, where the tier has any.)
-    const own = mark ? list[tier].filter(g => g.some(e => markMobs(mark).includes(e))) : [];
-    const enemies = (c.area !== undefined && areaKind.get(c.area)) || [...(c.area !== undefined ? leastUsed(own.length ? own : list[tier]) : pick(r(), own.length ? own : list[tier]))];
+    const isWet = c.area !== undefined ? laid.camps.some(o => o.area === c.area && wet(o)) : wet(c);
+    const own = mark ? dryOut(list[tier], isWet).filter(g => g.some(e => markMobs(mark).includes(e))) : [], from = own.length ? own : dryOut(list[tier], isWet);
+    // (The first area by the water goes to the murlocs, where the zone has them and none have an area yet.)
+    const shoreFolk = isWet && !BY_WATER.some(e => used.has(e)) ? from.filter(g => g.some(e => BY_WATER.includes(e))) : [];
+    const enemies = (c.area !== undefined && areaKind.get(c.area)) || [...(c.area !== undefined ? leastUsed(shoreFolk.length ? shoreFolk : from) : pick(r(), from))];
     if (c.area !== undefined && !areaKind.has(c.area)) for (const e of new Set(enemies)) used.set(e, (used.get(e) ?? 0) + 1);
     if (c.area !== undefined && !areaKind.has(c.area)) areaKind.set(c.area, enemies);
     return { id: n + 1, ...c, enemies: [...enemies], tier };
@@ -868,6 +891,7 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
     // (The same country as its spot: the shallows or dry ground, the highlands or the lowland, the farmland or not, so the
     // naga keep to the water, the owlbeasts to the heights and the harvest golems to the fields.)
     if (cave.water.has(k) !== cave.water.has(h) || !!cave.alt?.has(k) !== !!cave.alt?.has(h) || !!cave.farm?.cells.has(k) !== !!cave.farm?.cells.has(h)) return false;
+    if (home.enemies.some(e => BY_WATER.includes(e)) && !wet(p)) return false; // (and the murlocs by the water)
     return avoid.every((a, n) => Math.hypot(a.x - p.x, a.z - p.z) > (n === 0 ? SPREAD.lair : SPREAD.shrine));
   }) : camps;
   cave.name = BIOME_LABEL[kind];
