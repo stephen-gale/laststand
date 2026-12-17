@@ -113,7 +113,6 @@ export interface State {
   killsBy: Partial<Record<EnemyType, number>>; // this run's kills by type
   givers: Giver[]; // the quest givers whose quests matter: the quest zone's three, the zone you're in's three, and any whose quest you've taken (how many of its items or kills you have)
   questZone: ZoneKind; // the bonus zone (the flight master says): its quests pay QUEST.bonus × XP. Its three givers all done, it moves to another zone
-  hearthSeed: number; // the Hearthstone's home: the last flight master flown to (that zone's world seed; the city's if it was the city)
   quests: number; // quests handed in this run
   zoneQuests?: QuestId[]; // the quests the quest zone's givers have given (since the quests moved there): their follow-ups are fresh ones
   hereQuests?: QuestId[]; // the same for the zone you're in this visit, if it isn't the quest zone (every zone's givers have quests)

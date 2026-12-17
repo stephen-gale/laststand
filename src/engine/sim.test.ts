@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canLoot, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, townOf, newGame, objective, objectives, questDef, setStyle, step, zoneBefore, zoneLock, zoneOpen } from './sim';
+import { canLoot, freshQuest, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, townOf, newGame, objective, objectives, questDef, setStyle, step, zoneBefore, zoneLock, zoneOpen } from './sim';
 import { route } from './nav';
 import { type QuestId, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, SHRINE, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
 import { BRACKETS_OF, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, stylesOf, usable, type Item } from './loot';
@@ -723,10 +723,10 @@ describe('a run', () => {
     let s = newGame(7, seed); s.enemies = []; s.camps = [];
     s = run(s, 16).s;
     expect(s.seen!.areas).toEqual([landingPlace(z)]);
-    // (A new character's finds give no XP: walking out of the city mustn't level you, Steve 2026-12-17.)
+    // (A new character's finds give just 1 XP: walking out of the city mustn't level you, Steve 2026-12-17.)
     const fresh = structuredClone(s); fresh.player.pos = inPlace(withMark);
     const early = run(fresh, 16).events.find(e => e.type === 'discover');
-    expect(early && early.type === 'discover' && early.xp).toBe(0);
+    expect(early && early.type === 'discover' && early.xp).toBe(1);
     s.level = 10;
     const k = places.indexOf(withMark);
     s.player.pos = inPlace(withMark);
@@ -851,13 +851,8 @@ describe('a run', () => {
     expect(both).toBe(true);
   });
 
-  it('the Hearthstone: a cast, then back by the last flight master flown to (the city\'s tavern, if it was the city\'s); moving stops it, a hit sets it back, and it can be used again straight away', () => {
+  it('the Hearthstone: a cast, then back in the city by the tavern, wherever you were; moving stops it, a hit sets it back, and it can be used again straight away', () => {
     const s = arena(), z = zone(s.worldSeed);
-    // (In the zone it binds you to: back to its flight master, the zone as it was.)
-    const same = run(structuredClone(s), secs(HEARTH.cast + 0.2), (n: number) => ({ hearth: n === 0 }));
-    expect(same.s.worldSeed).toBe(s.worldSeed); expect(same.events.some(e => e.type === 'flew')).toBe(false);
-    expect(Math.hypot(same.s.player.pos.x - z.flight.land.x, same.s.player.pos.z - z.flight.land.z)).toBeLessThan(1.5);
-    s.hearthSeed = zoneSeed(s.townSeed, 'town');
     let r = run(s, 1, { hearth: true });
     expect(r.s.player.hearthT).toBeGreaterThan(HEARTH.cast - 0.1);
     r = run(r.s, secs(HEARTH.cast - 0.5));
@@ -1473,16 +1468,10 @@ describe('zones', () => {
       // On to another zone, and the Hearthstone home.
       const on = ZONES.find(x => x !== k)!;
       r = run(r.s, 1, { fly: on }); expect(zone(r.s.worldSeed).kind).toBe(on);
-      // The Hearthstone from out in that zone: back to its flight master (the same layout); from the city, back there too.
-      const onSeed = r.s.worldSeed; r.s.player.pos = { x: r.s.player.pos.x + 30, z: r.s.player.pos.z }; r.s.enemies = [];
-      r = run(r.s, secs(HEARTH.cast + 0.5), (n: number) => ({ hearth: n === 0 }));
-      expect(r.s.worldSeed).toBe(onSeed); expect(Math.hypot(r.s.player.pos.x - zone(onSeed).flight.land.x, r.s.player.pos.z - zone(onSeed).flight.land.z)).toBeLessThan(1.5);
       r = run(r.s, 1, { fly: 'town' }); expect(r.s.worldSeed).toBe(town);
-      r = run(r.s, 1, { fly: k }); r = run(r.s, secs(HEARTH.cast + 0.5), (n: number) => ({ hearth: n === 0 }));
-      expect(zone(r.s.worldSeed).kind).toBe(k);
     }
-    { // (Bound to the city, the Hearthstone brings you home to it, by the tavern.)
-      const c = flyTo(newGame(5, town), 'jungle').s; c.hearthSeed = town; c.enemies = [];
+    { // (Out in a zone, the Hearthstone always brings you home to the city, by the tavern.)
+      const c = flyTo(newGame(5, town), 'jungle').s; c.enemies = [];
       const r = run(c, secs(HEARTH.cast + 0.5), (n: number) => ({ hearth: n === 0 }));
       expect(r.s.worldSeed).toBe(town);
       expect(Math.hypot(r.s.player.pos.x - townOf(r.s).hearth.x, r.s.player.pos.z - townOf(r.s).hearth.z)).toBeLessThan(1.5);
@@ -2342,6 +2331,38 @@ describe('objects in the world and errands (Steve, 2026-12-17)', () => {
     expect(after.out).toBe(m.kind); expect(after.dest).toBeUndefined();
     expect(after.status).toBe('offer'); expect(after.step).toBe(3); expect(QUESTS.find(q => q.id === after.quest)!.kind).not.toBe('deliver');
     expect(giverAt(h.s, 0)).toEqual(at); // (still out there, with their quest)
+  });
+
+  it('a waymarker planted stays standing in the zone (Steve: it looked like taking the flags), and doesn\'t count twice', () => {
+    const s = offer('waymarkers', 'plains'), q = questDef(s, 'waymarkers');
+    let r = talkTo(s, 0);
+    const n = r.s.nodes!.list[0];
+    r.s.player.pos = { x: n.pos.x + 1, z: n.pos.z };
+    r = run(r.s, 1, { loot: true });
+    expect(r.s.givers[0].have).toBe(1);
+    expect(r.s.nodes!.list.find(o => o.id === n.id)?.done).toBe(true); // (still there, planted)
+    expect(r.s.nodes!.list.filter(o => !o.done)).toHaveLength(q.need - 1);
+    expect(canLoot(r.s)).toBe(false); // (nothing left to do with it)
+  });
+
+  it('killing a use or gather quest\'s mobs counts nothing for it: only setting the things does (Steve: snares done with none set)', () => {
+    const s = arena(['wolf', 0, -1.2]); take(s, 'snares', 0);
+    const r = kill(s);
+    expect(r.s.givers.find(g => g.quest === 'snares')!.have).toBe(0);
+    expect(r.events.some(e => e.type === 'questItem')).toBe(false);
+  });
+
+  it('about 3 quests in 4 are to slay mobs or loot their bodies (Steve, 2026-12-17)', () => {
+    const s = newGame(3); s.questZone = 'plains'; there(s, 'plains');
+    let fights = 0, all = 0;
+    for (let k = 1; k <= 600; k++) {
+      s.seed = k * 7919; s.givers = [];
+      for (const deliver of [false, true, false]) { // (a giver's three steps: the second may be an errand)
+        const id = freshQuest(s, 'plains', undefined, { deliver })!, q = questDef(s, id);
+        all++; if (killQuest(q) || q.kind === 'boss') fights++;
+      }
+    }
+    expect(fights / all).toBeGreaterThan(0.7); expect(fights / all).toBeLessThan(0.82);
   });
 
   it('given up, an errand goes back to its giver; errands are never a giver\'s first quest', () => {

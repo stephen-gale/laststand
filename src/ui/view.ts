@@ -25,6 +25,7 @@ import { SwordTrail } from './trail';
 import type { RaceId } from './races';
 import { Folk, type Contact, type GiverMark } from './folk';
 import { QuestThings } from './questThings';
+import { Usable, type UsablePiece } from './usable';
 import { SEE, SIGHT, WorldView, propGroup } from './world';
 import { Sky } from './sky';
 import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, U, applyLook, blobMesh, gradeColour } from './gfx';
@@ -431,6 +432,8 @@ export class View {
   world: WorldView;
   private folk: Folk;
   private things: QuestThings;
+  /** The buildings you can use (your trainer, the smith, the merchant), glowing softly: usable.ts. */
+  private usable: Usable;
   private worldSeed: number;
   private arrow: HTMLElement;
   private player: Figure;
@@ -531,6 +534,7 @@ export class View {
     this.folk = new Folk(this.scene);
     this.folk.reset(zone(seed));
     this.things = new QuestThings(this.scene, this.glowTex);
+    this.usable = new Usable(this.scene);
     // The guide arrow: a golden chevron at the edge of the screen, on the side where the target is.
     this.arrow = document.getElementById('guide')!;
     // (level tags drawn before the game's font had loaded are redrawn once it has)
@@ -592,6 +596,8 @@ export class View {
   /** An enemy's debuffs, in the order they went on (as over its health bar). */
   debuffsOf(id: number): readonly string[] { return this.enemies.get(id)?.order ?? []; }
 
+  /** Which buildings glow as ones you can use. */
+  usableBuildings(list: UsablePiece[]) { this.usable.set(list); }
   /** What each quest giver has over their head. */
   giverMarks(marks: GiverMark[]) { this.folk.setMarks(marks); }
   /** Who's out in the zone with quests (by its landmarks), and their marks. */
@@ -932,6 +938,7 @@ export class View {
     if (this.horse.root.visible) this.horse.mixer.update(dt);
     this.folk.update(dt, { x: px, z: pz }, this.time);
     this.things.sync(cur, this.time);
+    this.usable.update(this.time, px, pz);
     // The swoosh follows the blade from just before the hit through the follow-through (the Warrior's sword only).
     const a = p1.action;
     const swinging = this.form ? false : a.kind === 'swing' ? a.t > SWING.windup * 0.4 && a.t < SWING.windup + SWING.recover * 0.5

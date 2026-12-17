@@ -13,7 +13,9 @@ const SIZE: Record<string, number> = {
   sw_vine: 0.9, pk_barrel: 1.0, tent: 2.6, hw_dirt_grave: 1.9, mk_cauldron: 1.1, rb_stone_l: 1.5, flag: 2.2, mk_chain: 0.9,
 };
 
-interface One { root: THREE.Group; glow: THREE.Sprite; glints: THREE.Sprite[]; quest: string }
+interface One { root: THREE.Group; glow: THREE.Sprite; glints: THREE.Sprite[]; quest: string; done: boolean }
+
+const planted = (quest: string) => QUESTS.find(o => o.id === quest)?.fx === 'plant';
 
 export class QuestThings {
   readonly group = new THREE.Group();
@@ -24,12 +26,15 @@ export class QuestThings {
 
   /** The things out in the world just now, as the engine has them (new ones made, gone ones taken away). */
   sync(s: State, time: number) {
-    const want = s.nodes?.seed === s.worldSeed ? s.nodes.list.filter(n => !n.done) : [];
+    // (A planted thing (a waymarker, a snare) is drawn once it's planted, standing, with no glitter; before, only the
+    // glittering spot it goes in. Anything else is drawn until it's used or picked up.)
+    const want = s.nodes?.seed === s.worldSeed ? s.nodes.list.filter(n => !n.done || planted(n.quest)) : [];
     if (this.seed !== s.worldSeed) { for (const id of [...this.list.keys()]) this.drop(id); this.seed = s.worldSeed; }
-    for (const id of [...this.list.keys()]) if (!want.some(n => n.id === id)) this.drop(id);
-    for (const n of want) if (!this.list.has(n.id)) this.make(n.id, n.quest, n.pos.x, n.pos.z);
+    for (const id of [...this.list.keys()]) { const n = want.find(o => o.id === id); if (!n || !!n.done !== this.list.get(id)!.done) this.drop(id); }
+    for (const n of want) if (!this.list.has(n.id)) this.make(n.id, n.quest, n.pos.x, n.pos.z, !!n.done);
     // A soft halo pulsing over each, and a few glints rising off it (as a body with loot in it).
     for (const [id, o] of this.list) {
+      if (o.done) continue;
       const m = o.glow.material, pulse = Math.sin(time * 3.2 + id);
       m.opacity = 0.5 + pulse * 0.15; o.glow.scale.setScalar(2.3 + pulse * 0.3);
       o.glints.forEach((g, k) => {
@@ -40,10 +45,21 @@ export class QuestThings {
     }
   }
 
-  private make(id: number, quest: string, x: number, z: number) {
+  private make(id: number, quest: string, x: number, z: number, done = false) {
     const q = QUESTS.find(o => o.id === quest), kind = q?.thing ?? 'mk_crate';
     const root = new THREE.Group();
     root.position.set(x, heightAt(x, z), z); root.rotation.y = ((x * 12.9898 + z * 78.233) % 6.28);
+    if (done || planted(quest)) {
+      if (!done) { root.add(spot()); return this.glitter(id, root, quest, done); } // (the bare spot, to plant it in)
+      this.group.add(root); this.list.set(id, { root, glow: new THREE.Sprite(), glints: [], quest, done });
+      return this.model(id, root, kind);
+    }
+    this.glitter(id, root, quest, done);
+    if (kind === 'poster') { root.add(poster()); return; }
+    this.model(id, root, kind);
+  }
+
+  private glitter(id: number, root: THREE.Group, quest: string, done: boolean) {
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: 0xffd040, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }));
     glow.position.y = 0.5; glow.renderOrder = 5; root.add(glow);
     const glints: THREE.Sprite[] = [];
@@ -52,8 +68,10 @@ export class QuestThings {
       g.position.set(Math.cos(k * 2.1) * 0.35, 0, Math.sin(k * 2.1) * 0.35); g.renderOrder = 6; root.add(g); glints.push(g);
     }
     this.group.add(root);
-    this.list.set(id, { root, glow, glints, quest });
-    if (kind === 'poster') { root.add(poster()); return; }
+    this.list.set(id, { root, glow, glints, quest, done });
+  }
+
+  private model(id: number, root: THREE.Group, kind: string) {
     void propGroup(kind).then(g => {
       if (this.list.get(id)?.root !== root) return; // (gone meanwhile)
       const box = new THREE.Box3().setFromObject(g), size = box.getSize(new THREE.Vector3());
@@ -86,6 +104,16 @@ export class QuestThings {
 
   /** Where a thing stands (for its going's effect), if it's drawn. */
   at(id: number) { return this.list.get(id)?.root.position.clone() ?? null; }
+}
+
+/** Where a waymarker or snare goes: a patch of turned earth with a peg in it (our own). */
+function spot(): THREE.Group {
+  const g = new THREE.Group();
+  const earth = new THREE.Mesh(new THREE.CircleGeometry(0.55, 14), new THREE.MeshStandardMaterial({ color: 0x5a4028, roughness: 1 }));
+  earth.rotation.x = -Math.PI / 2; earth.position.y = 0.03; g.add(earth);
+  const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.5, 6), new THREE.MeshStandardMaterial({ color: 0x8a6a40, roughness: 0.9 }));
+  peg.position.y = 0.25; g.add(peg);
+  return g;
 }
 
 /** A proclamation nailed to a post: a post and a sheet of parchment with lines of writing and a red seal (our own). */

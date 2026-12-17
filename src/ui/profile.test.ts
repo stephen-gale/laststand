@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Item } from '../engine/loot';
-import { compare, learnLook, looksFor, shownWorn, worth, type Profile } from './profile';
+import { compare, equip, learnLook, looksFor, parseProfile, shownWorn, worth, type Profile } from './profile';
+import { handsOf } from '../engine/loot';
 import { zone, zoneSeed } from '../engine/world';
 
 const ring = (level: number, stats: Item['stats']): Item => ({ id: level, kind: 'chest', name: 'Test', level, suffixes: [], stats, material: 'plate', armour: 10 });
@@ -50,5 +51,23 @@ describe('starting names', () => {
       for (let i = 0; i < 50; i++) expect(NAMES[c][sexOf(c)]).toContain(randomName(c));
     }
     for (const famous of ['Zelda', 'Uther', 'Galahad', 'Lancelot', 'Merlin', 'Arthur', 'Elune', 'Aerith', 'Thrall', 'Jaina', 'Grommash']) expect(all.has(famous), famous).toBe(false);
+  });
+});
+
+describe('off hand', () => {
+  const sword: Item = { id: 0, kind: 'one', weapon: 'sword', name: 'Blade', level: 5, quality: 'common', stats: {}, damage: 5 } as unknown as Item;
+  it('only classes that dual wield wear a one-hander in the off hand', () => {
+    expect(handsOf('knight', 'one')).toEqual(['main', 'off']);
+    expect(handsOf('rogue', 'one')).toEqual(['main', 'off']);
+    expect(handsOf('paladin', 'one')).toEqual(['main']);
+    expect(handsOf('druid', 'one')).toEqual(['main']);
+  });
+  it("a Paladin's off-hand weapon from an old save goes back into the bag, and equip won't put one there", () => {
+    const p = parseProfile(JSON.stringify({ cls: 'paladin', level: 20, worn: { off: { ...sword, id: 7 } }, bag: [{ ...sword, id: 8 }], nextItem: 9 }));
+    expect(p.worn.off).toBeUndefined();
+    expect(p.bag.map(i => i.id)).toContain(7);
+    equip(p, 8, 'off');
+    expect(p.worn.off).toBeUndefined();
+    expect(p.worn.main?.id).toBe(8);
   });
 });

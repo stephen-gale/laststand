@@ -25,8 +25,9 @@ export const QUEST = { supply: 0.9, easy: 0.5, xp: 260, bonus: 1.5, log: 6 }; //
  *  quest of the zone), up to `steps` in all while the zone has fresh ones; the quests move on once every giver has none
  *  left. Then a breadcrumb: reaching the zone they've moved to pays `crumb` × a quest's XP. Each reward is a choice of
  *  `rewards` items, shown on the quest's card before you take it (pick one on handing it in, WoW-style). */
-export const CHAIN = { steps: 3, crumb: 0.35, rewards: 3, deliver: 0.4, kin: 4, local: 5, localR: 45 };
-// (deliver: the chance a giver's second step is an errand to someone out at a landmark, whose quests are the third;
+export const CHAIN = { steps: 3, crumb: 0.35, rewards: 3, deliver: 0.3, fight: 0.85, kin: 4, local: 5, localR: 45 };
+// (fight: the chance a quest (not an errand) is to slay mobs or loot their bodies when objects in the world are also on
+// offer, so with the errands about 3 in 4 are (Steve, 2026-12-17); deliver: the chance a giver's second step is an errand to someone out at a landmark, whose quests are the third;
 // kin: how much likelier a follow-up is on the same mobs as the quest before it, the story going on; local: how much
 // likelier someone out at a landmark gives a quest on the mobs within localR m of it.)
 /** A gather or use quest's things in the world: how near you must be to pick one up or use it, how far the camps within
@@ -43,7 +44,7 @@ export const RARE = { chance: 0.05, levels: 1, hp: 3, damage: 1.35, size: 1.2,
   names: ['Gorefang', 'Old Vicejaw', 'Ashmaw', 'Gnarlhide', 'Bloodscar', 'Thornclaw', 'Grimtusk', 'Mournhowl', 'Sludgeback', 'Ironjaw', 'Duskreaver', 'Rotbelly',
     'Scarhide', 'Blackmaw', 'Stonegrip', 'Venomspite', 'Ragehorn', 'Hollowgaze', 'Frostmane', 'Cinderjaw', 'Mirescale', 'Bonegnaw', 'Skullsplitter', 'Nightfang'] };
 /** Exploring (src/engine/explore.ts): each of a wild zone's places (its chunks) found gives this share of the XP your
- *  level takes, rounded (so none in the first few levels), once a visit. Very small (Steve, 2026-12-17: walking out of
+ *  level takes, rounded but never under 1 (Steve: XP at every level), once a visit. Very small (Steve, 2026-12-17: walking out of
  *  the city took him to level 3 when it was a tenth of a quest's XP): a whole zone explored is about a fifth of a level. */
 export const DISCOVER = { xp: 0.005 };
 
