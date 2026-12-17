@@ -12,8 +12,10 @@
   --outline: 0 0 1px #000, 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
   --frame: 0 0 0 1px #000, 0 0 0 2px #5a554c, 0 0 0 3px #cfc7b4, 0 0 0 4px #77705f, 0 0 0 5px #000;
   --frame-gold: 0 0 0 1px #000, 0 0 0 2px #6a4e12, 0 0 0 3px #f0cf6a, 0 0 0 4px #9a7420, 0 0 0 5px #000;
-  /* WoW's red button. */
-  --btn: linear-gradient(#b01c10, #7c0e07 48%, #520804 52%, #3e0603);
+  /* The main button: a deep, muted oxblood in a steel edge (Steve found a bright glossy red garish); the rest dark steel. */
+  --btn: linear-gradient(#5e1c15, #42110c 55%, #2e0b08);
+  --btn-edge: inset 0 0 0 1px #7e766a, inset 0 0 0 2px #140806, inset 0 1px 0 2px #ffffff12;
+  --btn-alt: linear-gradient(#2a282d, #1a191d 55%, #121115);
 }
 /* Marcellus's figures are old-style (a 1 like an I, a 0 like an O): Spectral's clear ones stand in for them. */
 @font-face { font-family: 'Questfall Figures'; src: url('@fontsource/spectral/files/spectral-latin-500-normal.woff2') format('woff2'); unicode-range: U+0030-0039; font-display: swap; }
@@ -132,7 +134,7 @@ body.menu #castbar { display: none; }
 #questcard .zone.newtown { justify-content: center; color: #c9b48a; }
 #questcard .card .row { display: flex; gap: 10px; justify-content: center; align-items: stretch; }
 #questcard .card .row .no { min-height: 44px; padding: 8px 16px; border-radius: 5px; background: var(--btn); border: 1px solid #000; color: var(--gold); text-shadow: var(--outline); font: 16px var(--body);
-  box-shadow: inset 0 0 0 1px #d8a84a, inset 0 0 0 2px #3a0402, inset 0 2px 6px #ff806a55, 0 3px 8px #0008; }
+  box-shadow: var(--btn-edge), 0 3px 8px #0008; }
 /* Health and rage above the warrior's head (the view moves it each frame to just over him). */
 /* The frames under him, as WoW's: his on the left (portrait, then name, health, rage and the swing timer), his
    target's mirrored on the right (name and health, then its portrait). The view places them under his feet. */
@@ -194,7 +196,7 @@ body.menu #face { display: none; }
 :is(#learned, #questcard) p { margin: 0 0 16px; color: var(--text); font-size: 15px; }
 :is(#learned, #questcard) p.next { margin: -8px 0 16px; font-size: 13px; color: #c9b48a; }
 :is(#learned, #questcard) .ok { width: 140px; height: 48px; font: 17px var(--title); color: var(--gold); text-shadow: var(--outline); border: 1px solid #000; border-radius: 5px; background: var(--btn);
-  box-shadow: inset 0 0 0 1px #d8a84a, inset 0 0 0 2px #3a0402, inset 0 2px 6px #ff806a55, 0 3px 8px #0008; }
+  box-shadow: var(--btn-edge), 0 3px 8px #0008; }
 :is(#learned, #questcard) .x { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; font-size: 26px; line-height: 1; color: #c9b48a; background: none; border: 0; }
 /* The mini map: top right, under the pause button; north up. */
 #minimap { position: fixed; top: calc(env(safe-area-inset-top) + 8px); right: 8px; width: 104px; height: 104px; border-radius: 50%; z-index: 3; cursor: pointer;
@@ -374,12 +376,13 @@ body.hurt::after { content: ""; position: fixed; inset: 0; pointer-events: none;
 #overlay p { margin: 0; color: var(--muted); line-height: 1.5; }
 #overlay small { color: var(--muted); font-size: 13px; }
 #overlay small.gold { color: var(--gold); font-weight: 700; }
-/* Buttons: WoW's red button, gold lettering in a thin gold-and-black edge, every one alike as WoW's menus. Cards that
-   are buttons (a character, a class, a race, a pet) are dark, in a grey frame. */
+/* Buttons: the main one a deep muted red, the rest (.alt) dark steel, both in a thin steel edge with WoW's yellow
+   lettering. Cards that are buttons (a character, a class, a race, a pet) are dark, in a grey frame. */
 #overlay button { min-height: 50px; min-width: 200px; border-radius: 5px; font: 17px var(--title);
   color: var(--gold); background: var(--btn); border: 1px solid #000; text-shadow: var(--outline);
-  box-shadow: inset 0 0 0 1px #d8a84a, inset 0 0 0 2px #3a0402, inset 0 2px 6px #ff806a55, 0 3px 8px #000a; transition: filter .12s, transform .08s; }
+  box-shadow: var(--btn-edge), 0 3px 8px #000a; transition: filter .12s, transform .08s; }
 #overlay button:active { transform: translateY(1px); filter: brightness(1.25); }
+#overlay button.alt { background: var(--btn-alt); }
 #overlay :is(button.classpick, button.racepick, button.petpick, button.selcard) { color: var(--text); background: var(--panel); border: 1px solid #000; text-shadow: none;
   box-shadow: inset 0 0 0 1px #6a6458, 0 3px 8px #000a; }
 #overlay button:disabled { opacity: .35; }
@@ -438,7 +441,7 @@ body.menu #hud, body.menu #buttons, body.menu #pause, body.menu #frames, body.me
 .wstyle small { font-size: 11px; color: var(--muted, #9a8f80); white-space: nowrap; }
 .wstyle > div { display: flex; gap: 6px; }
 #overlay .wstyle button.slot { width: 52px; height: 52px; }
-#overlay .wstyle button.equip { min-width: 72px; height: 30px; padding: 0 8px; font: 700 12px var(--title); color: var(--gold); text-shadow: var(--outline); border: 1px solid #000; border-radius: 4px; background: var(--btn); box-shadow: inset 0 0 0 1px #d8a84a; }
+#overlay .wstyle button.equip { min-width: 72px; height: 30px; padding: 0 8px; font: 700 12px var(--title); color: var(--gold); text-shadow: var(--outline); border: 1px solid #000; border-radius: 4px; background: var(--btn); box-shadow: var(--btn-edge); }
 #overlay .wstyle button.equip:disabled { opacity: .4; }
 #overlay .wstyle button.equip.using { opacity: 1; color: var(--gold); background: none; border-color: transparent; }
 .wstyle.on { border-color: var(--gold); box-shadow: 0 0 10px #e3c07a33; }
@@ -490,7 +493,7 @@ body.menu #hud, body.menu #buttons, body.menu #pause, body.menu #frames, body.me
    Character and Talents set apart below. */
 .home { display: grid; gap: 8px; justify-items: center; margin-bottom: 26px; }
 #overlay button.start { min-width: 250px; min-height: 60px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 23px; border-radius: 7px;
-  box-shadow: inset 0 0 0 1px #f0c860, inset 0 0 0 2px #3a0402, inset 0 3px 10px #ff806a66, 0 0 0 1px #000, 0 0 0 3px #8a7a50, 0 0 0 4px #000, 0 8px 22px #000c; }
+  box-shadow: inset 0 0 0 1px #a89c84, inset 0 0 0 2px #140806, inset 0 1px 0 2px #ffffff14, 0 0 0 1px #000, 0 0 0 3px #4e483e, 0 0 0 4px #000, 0 8px 22px #000c; }
 .start .swords { width: 32px; height: 32px; fill: var(--gold); filter: drop-shadow(0 2px 1px #000a); }
 .homerow { margin-top: 30px; }
 
@@ -608,7 +611,7 @@ body.menu #guide { display: none; }
 #overlay .confirm { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: #000c; }
 #overlay .confirm > div { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px 24px; background: #17141a; border: 1px solid var(--bronze-hi); border-radius: 4px; }
 #overlay .confirm h2 { margin: 0 0 6px; font: 700 20px var(--title); color: var(--gold); }
-#overlay button.danger { color: #fff; background: linear-gradient(#e02a18, #a00c04 48%, #6a0602 52%, #4a0402); }
+#overlay button.danger { color: #fff; background: linear-gradient(#8a1e14, #5e0f09 55%, #400905); }
 
 /* New character: the classes two to a row (an odd one out the same size, on the left). */
 .classes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(340px, 92vw); }
@@ -782,7 +785,7 @@ button.ach.open .achbar { display: flex; }
 #deathbox[hidden] { display: none; }
 #deathbox p { margin: 0 0 12px; font: 17px var(--title); color: var(--gold); text-shadow: var(--outline); }
 #deathbox button { min-width: 190px; height: 50px; font: 17px var(--title); color: var(--gold); text-shadow: var(--outline); border: 1px solid #000; border-radius: 5px; background: var(--btn);
-  box-shadow: inset 0 0 0 1px #d8a84a, inset 0 0 0 2px #3a0402, inset 0 2px 6px #ff806a55, 0 3px 8px #0008; }
+  box-shadow: var(--btn-edge), 0 3px 8px #0008; }
 #deathbox button:active { transform: translateY(1px); filter: brightness(1.2); }
 body.ghost #game { filter: grayscale(.92) brightness(1.06) contrast(.9); }
 body.ghost #vignette { background: radial-gradient(ellipse 80% 70% at 50% 45%, transparent 45%, #1a2e4a99 100%); }
