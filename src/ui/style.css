@@ -113,8 +113,8 @@ body.menu #castbar { display: none; }
 #questcard .zone .zi.city .gi { width: 28px; height: 28px; fill: #e8c870; }
 #questcard .zone.quest .zi { width: 46px; height: 46px; border-color: #ffd200; }
 #questcard .zone .zt { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; color: inherit; font: inherit; letter-spacing: normal; text-transform: none; white-space: normal; overflow: visible; max-width: none; }
-#questcard .zone.locked { opacity: .5; filter: grayscale(.85); } /* (not open yet: "Unlocks at level N" on the right, beside its name) */
-#questcard .zone.locked .unlock { flex: none; }
+#questcard .zone.locked { opacity: .5; filter: grayscale(.85); } /* (not open yet: what it waits on under its name, the level and the quests in the zone before) */
+#questcard .zone.locked .unlock { white-space: normal; }
 #questcard .zone.need .zt > span { color: #ffd200; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
 #questcard .zone span { font-weight: 500; font-size: 12px; color: #c9b48a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 #questcard .divider { border: 0; border-top: 1px solid #6b5434; margin: 12px 0 6px; }

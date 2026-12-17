@@ -109,7 +109,12 @@ the band's bottom up to five above it.
   Needles) 8, Mistvale (Ashenvale) 9, Thornmaw Jungle (Stranglethorn) 15, the Weeping Fen (Dustwallow, Swamp of Sorrows)
   17, the Verdant Fells (Hinterlands) 20, the Highbough Wilds (Feralas) 21, the Sunscorch Expanse (Tanaris) 22, the Sorrowtide
   Coast (Azshara) 23, Emberfern Crater (Un'Goro) 24, the Jadeblight Weald (Felwood) 25, the Ashen Steppes (Burning
-  Steppes) 26, the Blighted Marches (Plaguelands) 27, Dun Khaldar (Winterspring) 28. Quests only go to open zones (levels
+  Steppes) 26, the Blighted Marches (Plaguelands) 27, Dun Khaldar (Winterspring) 28. **A zone also waits on the one
+  before it** (`ZONE_UNLOCK`, Steve 2026-12-17): in that order, a chain from the Goldmeadows, a zone opens at its level
+  only once **3 quests** have been handed in in the zone that opens just before it (`zoneLock`, `zoneBefore`;
+  `recent.done`, quests handed in per zone, kept with the character); a zone the quests have already been in
+  (`recent.been`) stays open. Handing in the quest that opens one shows "<zone> now open" (event `zoneOpened`); a level-up
+  that reaches a zone still waiting on quests says how many more and where. Quests only go to open zones (levels
   1–4: the starting zone's, over and over), and **a zone the quests have never been in for this character goes first**
   (`recent.been`, kept with the character; the earliest-opening first), so a zone newly opened is where they go next; once
   every open zone has had them, **offers lean towards the fresh** (`FRESH` in
@@ -435,7 +440,7 @@ the band's bottom up to five above it.
   have enough of a quest's mobs is judged from a layout of each from the town's seed (camps only, no scenery).
 - **The flight master**: one in your city, where you start (a gold **wing** over his head, a flag of the town's
   colour behind him; the wing on the maps too), and one in each wild zone's **settlement**, where you land. **Tap him** within 5 m: a list of
-  the city (with its name) and every zone out in the wild open at your level but the one you're in (by name; those not open yet greyed at the foot, "Unlocks at level N" on the right of the button, and the level-up banner names a zone opening at that level), one full-width button to a row (Steve 2026-12-16), each with its painted icon on the left (`public/zones/<zone>.webp`, made by `scripts/blender/zone_icons.py` from its game-icons symbol `zone_<zone>`; the city the Alliance lion), the quest zone on top, a little taller; it (and the city, with a
+  the city (with its name) and every zone out in the wild open at your level but the one you're in (by name; those not open yet greyed at the foot, what each waits on under its name, "Level N · N more quests in <the zone before>", and the level-up banner names a zone opening at that level), one full-width button to a row (Steve 2026-12-16), each with its painted icon on the left (`public/zones/<zone>.webp`, made by `scripts/blender/zone_icons.py` from its game-icons symbol `zone_<zone>`; the city the Alliance lion), the quest zone on top, a little taller; it (and the city, with a
   talent point to spend) come first, edged and lit gold, "Quests" (or "Talents") under their name. Pick one: a short fade while it's laid out, and you land beside its flight master, its camps asleep. Loot lying
   about comes with you; whatever was fighting you, and a boss, stay behind. Each zone's shrines are fresh each visit.
 - **The Hearthstone** brings you back to the last flight master flown to (the zone changes if you've flown on since).
