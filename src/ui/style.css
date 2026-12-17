@@ -1,11 +1,12 @@
-/* The look, as WoW's: near-black panels in bevelled silver-grey frames, WoW's yellow (#ffd100) for names and titles,
+/* The look, as WoW's: near-black panels in bevelled silver-grey frames, WoW's yellow (#e8c872) for names and titles,
    white text with a black outline, red buttons with gold lettering, quests on parchment. One flared serif for all the
    text (Marcellus, standing in for WoW's Friz Quadrata), set in mixed case and one weight; Metamorphous (for Morpheus)
    on quest titles, the logo and the loading screen, Spectral for the figures; Alegreya Sans for the numbers that fly off hits. */
 :root {
   --bg: #0b0a0d; --panel: linear-gradient(#1d1b20, #0e0d11); --panel-flat: #16151a;
   --bronze: #6e675a; --bronze-hi: #b9b09c; --edge: #3c3a40;
-  --text: #f4f1ea; --muted: #b8b0a2; --dim: #7a746a; --gold: #ffd100;
+  --text: #f4f1ea; --muted: #b8b0a2; --dim: #7a746a; --gold: #e8c872; /* (a soft antique gold: WoW's lemon #e8c872 looked cheap, Steve) */
+  --btn-text: #f2e6c8; /* (button lettering: cream, not gold) */
   --title: 'Questfall Figures', 'Marcellus', 'Times New Roman', serif; --body: var(--title);
   --quest: 'Metamorphous', 'Marcellus', serif; --num: 'Alegreya Sans', system-ui, sans-serif;
   /* WoW's text outline, and its frames: a dialog's bevelled silver edge, a portrait's gold ring. */
@@ -42,8 +43,8 @@ button { font-family: var(--body); }
 #quests .q .n.tick { animation: qtick 1s ease-out; }
 @keyframes qtick {
   0% { transform: scale(1); }
-  18% { transform: scale(2.2); color: #ffe45c; text-shadow: 0 0 4px #ffd100, 0 0 10px #ffb000, 0 0 18px #ff9a00, 0 1px 2px #000; }
-  55% { transform: scale(2); color: #ffe45c; text-shadow: 0 0 4px #ffd100, 0 0 10px #ffb000, 0 0 18px #ff9a00, 0 1px 2px #000; }
+  18% { transform: scale(2.2); color: #ffe45c; text-shadow: 0 0 4px #e8c872, 0 0 10px #ffb000, 0 0 18px #ff9a00, 0 1px 2px #000; }
+  55% { transform: scale(2); color: #ffe45c; text-shadow: 0 0 4px #e8c872, 0 0 10px #ffb000, 0 0 18px #ff9a00, 0 1px 2px #000; }
   100% { transform: scale(1); }
 }
 body.menu #quests { display: none; }
@@ -97,7 +98,7 @@ body.menu #castbar { display: none; }
 #questcard .reward { margin-bottom: 8px; }
 #questcard .rewards { display: flex; gap: 10px; justify-content: center; margin: 0 0 10px; }
 #questcard .rw { position: relative; display: grid; place-items: center; width: 56px; height: 56px; min-height: 0; padding: 0; border-radius: 4px; background: #0d0b0c; border: 1px solid #6b5434; }
-#questcard .rw.sel { border-color: #ffd200; box-shadow: 0 0 0 1px #ffd200, 0 0 10px #ffd20088; }
+#questcard .rw.sel { border-color: #e8c872; box-shadow: 0 0 0 1px #e8c872, 0 0 10px #e8c87288; }
 #questcard .rw i { position: absolute; right: -4px; bottom: -4px; font-style: normal; font-size: 10px; line-height: 1; padding: 2px 3px; border-radius: 2px; background: #0b0a0c; border: 1px solid currentColor; }
 #questcard .rw i.up { color: #3ee03a; } #questcard .rw i.down, #questcard .rw i.no { color: #e04a3a; }
 #questcard .rwinfo { min-height: 64px; margin: 0 0 12px; } #questcard .rwinfo:empty { min-height: 0; margin: 0 0 6px; }
@@ -105,11 +106,11 @@ body.menu #castbar { display: none; }
 #questcard .rwinfo .itemcard { width: auto; box-sizing: border-box; padding: 8px 10px; gap: 8px; } #questcard .rwinfo .itemcard b { font-size: 14px; }
 #questcard .rwinfo .hint { margin: 18px 0 0; font-size: 14px; color: #c9b48a; }
 #questcard .ok:disabled { opacity: .45; }
-#questcard .bonus { color: #ffd200; font-size: 13px; }
+#questcard .bonus { color: #8a4a08; font-size: 13px; }
 #questcard .abandon { display: block; margin: 10px auto 0; min-height: 44px; padding: 0 14px; font: 600 14px var(--title); color: #e0a090; border: 1px solid #7a3a2a; border-radius: 4px; background: rgba(60, 18, 10, .6); }
 #questcard .abandon.sure { color: #fff; background: #8a2a18; }
 /* The breadcrumb in the quest log: the quests have moved, fly there. */
-#quests .q.crumb b { color: #ffd200; } #quests .q.crumb { cursor: default; }
+#quests .q.crumb b { color: #e8c872; } #quests .q.crumb { cursor: default; }
 /* The flight master's list of zones: a row each (name, and what kind of place), those your quests need marked. */
 #questcard .card.flight { max-height: 86vh; overflow-y: auto; }
 #questcard .card.flight { width: min(340px, 92vw); }
@@ -118,22 +119,22 @@ body.menu #castbar { display: none; }
   background: #1b1612; border: 1px solid #6b5434; color: #f2ead8; font: 700 14px var(--body); text-align: center; }
 #questcard .zones .zone { width: 100%; margin: 0; } /* (one to a row, full width: Steve 2026-12-16) */
 #questcard .zones .zone.quest { width: 100%; min-height: 56px; font-size: 1.1em; } /* (where the quests are: full width, on top) */
-#questcard .zone.need { border: 2px solid #ffd200; background: linear-gradient(#3a2c12, #1b1612); box-shadow: 0 0 8px #ffd20066; }
+#questcard .zone.need { border: 2px solid #e8c872; background: linear-gradient(#3a2c12, #1b1612); box-shadow: 0 0 8px #e8c87266; }
 /* Each zone: its painted icon on the left, its name beside it (what's there under the name), left-aligned (Steve 2026-12-16). */
 #questcard .zones .zone { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 5px 12px 5px 6px; text-align: left; }
 #questcard .zone .zi { flex: none; width: 40px; height: 40px; border-radius: 5px; overflow: hidden; border: 1px solid #6b5434; background: #0c0a08; display: flex; align-items: center; justify-content: center; }
 #questcard .zone .zi img { width: 100%; height: 100%; display: block; }
 #questcard .zone .zi.city .gi { width: 28px; height: 28px; fill: #e8c870; }
-#questcard .zone.quest .zi { width: 46px; height: 46px; border-color: #ffd200; }
+#questcard .zone.quest .zi { width: 46px; height: 46px; border-color: #e8c872; }
 #questcard .zone .zt { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; color: inherit; font: inherit; letter-spacing: normal; text-transform: none; white-space: normal; overflow: visible; max-width: none; }
 #questcard .zone.locked { opacity: .5; filter: grayscale(.85); } /* (not open yet: what it waits on under its name, the level and the quests in the zone before) */
 #questcard .zone.locked .unlock { white-space: normal; }
-#questcard .zone.need .zt > span { color: #ffd200; font-weight: 700; font-size: 11px; }
+#questcard .zone.need .zt > span { color: #e8c872; font-weight: 700; font-size: 11px; }
 #questcard .zone span { font-weight: 500; font-size: 12px; color: #c9b48a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 #questcard .divider { border: 0; border-top: 1px solid #6b5434; margin: 12px 0 6px; }
 #questcard .zone.newtown { justify-content: center; color: #c9b48a; }
 #questcard .card .row { display: flex; gap: 10px; justify-content: center; align-items: stretch; }
-#questcard .card .row .no { min-height: 44px; padding: 8px 16px; border-radius: 5px; background: var(--btn); border: 1px solid #000; color: var(--gold); text-shadow: var(--outline); font: 16px var(--body);
+#questcard .card .row .no { min-height: 44px; padding: 8px 16px; border-radius: 5px; background: var(--btn); border: 1px solid #000; color: var(--btn-text); text-shadow: var(--outline); font: 16px var(--body);
   box-shadow: var(--btn-edge), 0 3px 8px #0008; }
 /* Health and rage above the warrior's head (the view moves it each frame to just over him). */
 /* The frames under him, as WoW's: his on the left (portrait, then name, health, rage and the swing timer), his
@@ -195,7 +196,7 @@ body.menu #face { display: none; }
 :is(#learned, #questcard) h2 { margin: 6px 0 4px; font: 24px var(--title); color: var(--gold); text-shadow: var(--outline); }
 :is(#learned, #questcard) p { margin: 0 0 16px; color: var(--text); font-size: 15px; }
 :is(#learned, #questcard) p.next { margin: -8px 0 16px; font-size: 13px; color: #c9b48a; }
-:is(#learned, #questcard) .ok { width: 140px; height: 48px; font: 17px var(--title); color: var(--gold); text-shadow: var(--outline); border: 1px solid #000; border-radius: 5px; background: var(--btn);
+:is(#learned, #questcard) .ok { width: 140px; height: 48px; font: 17px var(--title); color: var(--btn-text); text-shadow: var(--outline); border: 1px solid #000; border-radius: 5px; background: var(--btn);
   box-shadow: var(--btn-edge), 0 3px 8px #0008; }
 :is(#learned, #questcard) .x { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; font-size: 26px; line-height: 1; color: #c9b48a; background: none; border: 0; }
 /* The mini map: top right, under the pause button; north up. */
@@ -336,7 +337,7 @@ body.menu #tcycle { display: none; }
 .pop.xpgain { color: var(--gold); font-size: 16px; font-weight: 800; animation: xphold 2.2s cubic-bezier(.2, .7, .3, 1) forwards; } /* a kill's XP, gold like the XP bar: held long enough to read */
 .pop.xpquest { font: 700 22px var(--title); color: var(--gold); animation: xphold 2.8s cubic-bezier(.2, .7, .3, 1) forwards; } /* a quest's reward XP */
 .pop.loot { color: #4ae04a; font-size: 14px; animation-duration: 1.6s; }
-.pop.quest { color: #ffd100; font-size: 15px; font-weight: 700; animation-duration: 1.6s; } /* WoW's quest yellow */
+.pop.quest { color: #e8c872; font-size: 15px; font-weight: 700; animation-duration: 1.6s; } /* WoW's quest yellow */
 /* The XP pops: in, then held still and readable most of the way, rising slowly, before fading. */
 @keyframes xphold {
   0% { transform: translate(-50%, -50%) scale(.7); opacity: 0; }
@@ -376,10 +377,10 @@ body.hurt::after { content: ""; position: fixed; inset: 0; pointer-events: none;
 #overlay p { margin: 0; color: var(--muted); line-height: 1.5; }
 #overlay small { color: var(--muted); font-size: 13px; }
 #overlay small.gold { color: var(--gold); font-weight: 700; }
-/* Buttons: the main one a deep muted red, the rest (.alt) dark steel, both in a thin steel edge with WoW's yellow
+/* Buttons: the main one a deep muted red, the rest (.alt) dark steel, both in a thin steel edge with cream
    lettering. Cards that are buttons (a character, a class, a race, a pet) are dark, in a grey frame. */
 #overlay button { min-height: 50px; min-width: 200px; border-radius: 5px; font: 17px var(--title);
-  color: var(--gold); background: var(--btn); border: 1px solid #000; text-shadow: var(--outline);
+  color: var(--btn-text); background: var(--btn); border: 1px solid #000; text-shadow: var(--outline);
   box-shadow: var(--btn-edge), 0 3px 8px #000a; transition: filter .12s, transform .08s; }
 #overlay button:active { transform: translateY(1px); filter: brightness(1.25); }
 #overlay button.alt { background: var(--btn-alt); }
@@ -441,7 +442,7 @@ body.menu #hud, body.menu #buttons, body.menu #pause, body.menu #frames, body.me
 .wstyle small { font-size: 11px; color: var(--muted, #9a8f80); white-space: nowrap; }
 .wstyle > div { display: flex; gap: 6px; }
 #overlay .wstyle button.slot { width: 52px; height: 52px; }
-#overlay .wstyle button.equip { min-width: 72px; height: 30px; padding: 0 8px; font: 700 12px var(--title); color: var(--gold); text-shadow: var(--outline); border: 1px solid #000; border-radius: 4px; background: var(--btn); box-shadow: var(--btn-edge); }
+#overlay .wstyle button.equip { min-width: 72px; height: 30px; padding: 0 8px; font: 700 12px var(--title); color: var(--btn-text); text-shadow: var(--outline); border: 1px solid #000; border-radius: 4px; background: var(--btn); box-shadow: var(--btn-edge); }
 #overlay .wstyle button.equip:disabled { opacity: .4; }
 #overlay .wstyle button.equip.using { opacity: 1; color: var(--gold); background: none; border-color: transparent; }
 .wstyle.on { border-color: var(--gold); box-shadow: 0 0 10px #e3c07a33; }
@@ -494,7 +495,7 @@ body.menu #hud, body.menu #buttons, body.menu #pause, body.menu #frames, body.me
 .home { display: grid; gap: 8px; justify-items: center; margin-bottom: 26px; }
 #overlay button.start { min-width: 250px; min-height: 60px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 23px; border-radius: 7px;
   box-shadow: inset 0 0 0 1px #a89c84, inset 0 0 0 2px #140806, inset 0 1px 0 2px #ffffff14, 0 0 0 1px #000, 0 0 0 3px #4e483e, 0 0 0 4px #000, 0 8px 22px #000c; }
-.start .swords { width: 32px; height: 32px; fill: var(--gold); filter: drop-shadow(0 2px 1px #000a); }
+.start .swords { width: 32px; height: 32px; fill: var(--btn-text); filter: drop-shadow(0 2px 1px #000a); }
 .homerow { margin-top: 30px; }
 
 /* The level-up: the banner bigger and brighter with a line under it, and a golden flash washing over the screen. */
@@ -547,7 +548,7 @@ body.ding::before { content: ''; position: fixed; inset: 0; pointer-events: none
 #overlay button .gi { width: 22px; height: 22px; vertical-align: -4px; margin-right: 8px; }
 #overlay button.corner .gi { margin: 0; width: 26px; height: 26px; }
 #statsbtn .gi { width: 26px; height: 26px; }
-.start .gi.swords { width: 30px; height: 30px; margin: 0; fill: var(--gold); filter: drop-shadow(0 1px 1px #000); }
+.start .gi.swords { width: 30px; height: 30px; margin: 0; fill: var(--btn-text); filter: drop-shadow(0 1px 1px #000); }
 /* Credits */
 .credit { display: grid; gap: 4px; width: min(340px, 92vw); }
 .credit p { font-size: 14px; color: var(--text); }
@@ -742,7 +743,7 @@ button.ach.open .achbar { display: flex; }
 .mogrow > div { display: flex; flex-wrap: wrap; gap: 4px; }
 .mogrow i { color: var(--muted); font-size: 13px; }
 #overlay button.slot.mogpick { width: 48px; height: 48px; border-radius: 4px; }
-#overlay button.slot.mogpick.sel { box-shadow: 0 0 0 2px #ffd200, 0 0 8px #ffd20088; }
+#overlay button.slot.mogpick.sel { box-shadow: 0 0 0 2px #e8c872, 0 0 8px #e8c87288; }
 
 /* Home: the character select, as WoW's. The stage fills the top (the dais, the character on it, their name over its
    foot), the characters in a strip of cards under it, Enter world at the bottom by the thumb. The backdrop is a dim hall
@@ -784,7 +785,7 @@ button.ach.open .achbar { display: flex; }
   background: linear-gradient(#1c1a20f4, #0c0b0ef4); border: 0; border-radius: 6px; box-shadow: var(--frame), 0 6px 24px #000c; animation: popin .25s ease-out; }
 #deathbox[hidden] { display: none; }
 #deathbox p { margin: 0 0 12px; font: 17px var(--title); color: var(--gold); text-shadow: var(--outline); }
-#deathbox button { min-width: 190px; height: 50px; font: 17px var(--title); color: var(--gold); text-shadow: var(--outline); border: 1px solid #000; border-radius: 5px; background: var(--btn);
+#deathbox button { min-width: 190px; height: 50px; font: 17px var(--title); color: var(--btn-text); text-shadow: var(--outline); border: 1px solid #000; border-radius: 5px; background: var(--btn);
   box-shadow: var(--btn-edge), 0 3px 8px #0008; }
 #deathbox button:active { transform: translateY(1px); filter: brightness(1.2); }
 body.ghost #game { filter: grayscale(.92) brightness(1.06) contrast(.9); }
@@ -807,7 +808,7 @@ body.menu #deathbox { display: none; }
 #tip small { color: #9a9a9a; font-size: 12px; }
 #tip .row { display: flex; justify-content: space-between; gap: 12px; color: #fff; }
 #tip p { margin: 6px 0 0; }
-#tip p.what { color: #ffd200; }
+#tip p.what { color: #e8c872; }
 #tip p.num { color: #d8d0c0; font-size: 13px; }
 #tip p.need { color: #ff4040; font-size: 13px; }
 .charsel > .selroster, .charsel > #go { position: relative; }
@@ -857,3 +858,6 @@ body.menu #deathbox { display: none; }
 /* (how long the work takes isn't known: the bar runs most of the way at once and creeps on, as WoW's does) */
 .loading .lbar i.creep { animation: creep 6s cubic-bezier(.1, .7, .3, 1) forwards; }
 @keyframes creep { 0% { width: 4%; } 30% { width: 62%; } 100% { width: 94%; } }
+/* (on the parchment: the picked reward ringed in dark gold, readable on the page) */
+#questcard .rw.sel { border-color: #8a5a10; box-shadow: 0 0 0 2px #8a5a10, 0 0 10px #8a5a1088; }
+#questcard .zone.quest .zi { border-color: #8a5a10; }

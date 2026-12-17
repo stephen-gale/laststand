@@ -50,8 +50,8 @@ grass), Medieval Hexagon (camps, the edge), Dungeon Remastered (the ruins).
 Polished, not a mobile ad. The scene is a forest at midday (Steve missed the colour of dusk's predecessor): bright sky
 light, a high warm sun with short shadows, a pale green haze, filmic tone mapping and a light CSS vignette. No post-processing (bloom, colour
 grade): it made the frame rate really bad on Steve's phone, so it was taken out. The UI
-looks like WoW's, not Diablo's (Steve, 2026-12-17): near-black panels in bevelled silver-grey frames, WoW's yellow
-(#ffd100) for names and titles, white text with a black outline, buttons with WoW's yellow lettering in a thin steel edge, the main one a deep muted
+looks like WoW's, not Diablo's (Steve, 2026-12-17): near-black panels in bevelled silver-grey frames, a soft antique gold
+(#e8c872; WoW's lemon #ffd100 looked cheap) for names and titles, white text with a black outline, buttons with cream lettering in a thin steel edge, the main one a deep muted
 oxblood and the rest dark steel (Steve found all-red glossy buttons garish and cheap), quest givers and the flight master on parchment, item and ability tooltips in WoW's navy with a
 silver edge, bars in WoW's flat colours (green health, red rage, blue mana, yellow energy, orange focus) and the XP bar
 purple in twenty bubbles. Ability buttons are WoW's square slots in a grey metal frame (positions still the bottom-right
@@ -577,3 +577,4 @@ Charge and Overpower are WoW's ability names; rename them if this follows the he
 | 2026-12-17 | **Zones open by quests as well as level** (Steve: "should we make it so players have to complete a previous zone to unlock a new one? Do 3 quests there minimum"; picked the chain) | A zone opens at its level only once 3 quests have been handed in in the zone before it, in the order zones open (`ZONE_UNLOCK`). The flight master's greyed zones say what's missing ("Level N · N more quests in <zone>"); handing in the quest that opens one announces it. Zones a character's quests have already been in stay open. |
 | 2026-12-17 | **Quieter buttons** (Steve: "The red buttons look very garish and cheap") | The bright glossy red with a gold inner line became a deep muted oxblood in a steel edge, for the main button on each screen only; the rest dark steel. |
 | 2026-12-17 | **A new app icon: the sword in the meadow** (Steve picked it from three painted concepts: quest marker, hearthstone, sword; "Do the sword but there's some grass floating in front of the blade") | A sword planted in Goldmeadows grass at sunset, painted like the ability icons in a gold-trimmed frame (`scripts/blender/app_icon_concepts.py`, `scripts/make-icon.py`); the frameless picture for the icons the phone crops. Replaces the knight charging a goblin camp. |
+| 2026-12-17 | **A softer gold, cream button text** (Steve: "The yellow text on the quest page is too low contrast. The yellow of the text also looks cheap") | WoW's lemon yellow (#ffd100) became a soft antique gold (#e8c872) for names and titles; button lettering cream; on the quest parchment the bonus-zone note and the picked reward in dark amber ink. |
