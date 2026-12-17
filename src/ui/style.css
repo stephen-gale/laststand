@@ -92,6 +92,9 @@ body.menu #castbar { display: none; }
 #questcard .rwinfo .itemcard { width: auto; box-sizing: border-box; padding: 8px 10px; gap: 8px; } #questcard .rwinfo .itemcard b { font-size: 14px; }
 #questcard .rwinfo .hint { margin: 18px 0 0; font-size: 14px; color: #c9b48a; }
 #questcard .ok:disabled { opacity: .45; }
+#questcard .bonus { color: #ffd200; font-size: 13px; }
+#questcard .abandon { display: block; margin: 10px auto 0; min-height: 44px; padding: 0 14px; font: 600 14px var(--title); color: #e0a090; border: 1px solid #7a3a2a; border-radius: 4px; background: rgba(60, 18, 10, .6); }
+#questcard .abandon.sure { color: #fff; background: #8a2a18; }
 /* The breadcrumb in the quest log: the quests have moved, fly there. */
 #quests .q.crumb b { color: #ffd200; } #quests .q.crumb { cursor: default; }
 /* The flight master's list of zones: a row each (name, and what kind of place), those your quests need marked. */

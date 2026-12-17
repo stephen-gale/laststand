@@ -71,8 +71,8 @@ export const baseOf = (s: State) => mobBase(s.level, s.difficulty);
 /** The quests a zone could offer: those whose mobs it holds enough of (judged from a layout of it from the town's seed:
  *  each zone is laid out afresh when you fly there, and flying in, a layout is picked that has enough: `travel`), and
  *  bosses whose ground it is (not those set aside, `off`). */
-function zoneQuests(s: State, k: ZoneKind) {
-  const mobs = zoneMobs(zoneSeed(s.townSeed, k));
+function zoneQuests(s: State, k: ZoneKind, seed = zoneSeed(s.townSeed, k)) {
+  const mobs = zoneMobs(seed);
   return QUESTS.filter(q => q.kind === 'boss' ? !q.off && q.ground === k : mobs.filter(e => q.from.includes(e)).length >= q.need / q.chance * QUEST.supply);
 }
 
@@ -92,22 +92,46 @@ function newQuests(s: State, first = false) {
   let r: number; [r, s.seed] = rand(s.seed);
   const to = first && !s.recent.zones.length ? 'plains' : fresh[0] ?? zones[pickWeighted(zones.map(zw), r)] ?? 'plains';
   if (!been.includes(to as Ground)) been.push(to as Ground);
-  s.questZone = to; s.zoneQuests = []; s.givers = [];
-  for (let k = 0; k < GIVER_SPOTS; k++) {
-    const quest = freshQuest(s, to);
+  // (Kept: the quests you have on, wherever they're from, and the givers of the zone you're in if it wasn't the quest zone.)
+  const here = hereKind(s);
+  s.givers = s.givers.filter(g => g.status === 'taken' || g.status === 'done' || (g.where === here && here !== was && here !== to));
+  s.questZone = to; s.zoneQuests = [];
+  stock(s, to, to === here ? s.worldSeed : undefined);
+}
+
+/** A zone's three givers each offer a quest (those not already holding one of yours, or done for the quest zone):
+ *  judged on the layout you're in (`seed`), or the town-seed layout for the quest zone from afar. */
+function stock(s: State, k: ZoneKind, seed?: number) {
+  for (let at = 0; at < GIVER_SPOTS; at++) {
+    if (s.givers.some(g => g.where === k && g.at === at)) continue;
+    const quest = freshQuest(s, k, seed);
     if (!quest) break;
-    s.zoneQuests.push(quest);
-    s.givers.push({ quest, have: 0, status: 'offer', at: k, where: to, step: 1, rewards: rollRewards(s) });
+    usedIn(s, k).push(quest);
+    s.givers.push({ quest, have: 0, status: 'offer', at, where: k, step: 1, rewards: rollRewards(s) });
   }
+}
+
+/** The quests a zone's givers have given: the quest zone's since the quests came there, any other's this visit. */
+const usedIn = (s: State, k: ZoneKind) => k === s.questZone ? (s.zoneQuests ??= []) : (s.hereQuests ??= []);
+
+/** Landing in a wild zone (every zone has quests, Steve 2026-12-17): offers elsewhere are dropped (but the quest
+ *  zone's, kept till it moves) and this zone's givers each offer a fresh one, judged on this layout; the quest zone's
+ *  keep where they were. */
+function arrive(s: State) {
+  const here = hereKind(s);
+  s.givers = s.givers.filter(g => g.status === 'taken' || g.status === 'done' || g.where === s.questZone);
+  if (here === 'town') return;
+  if (here !== s.questZone) s.hereQuests = [];
+  stock(s, here, here === s.questZone ? undefined : s.worldSeed);
 }
 
 /** A quest for one of a zone's givers: one it holds the mobs for that the givers haven't given since the quests came
  *  here (so none twice), at random leaning away from those taken lately; one boss at most, and none in a run's first
  *  three (a run starts on ordinary quests). Null: the zone has no fresh ones left. */
-function freshQuest(s: State, k: ZoneKind): QuestId | null {
-  const used = s.zoneQuests ?? [], isBoss = (id: QuestId) => QUESTS.find(q => q.id === id)!.kind === 'boss';
+function freshQuest(s: State, k: ZoneKind, seed?: number): QuestId | null {
+  const used = [...usedIn(s, k), ...s.givers.filter(g => g.status !== 'turned').map(g => g.quest)], isBoss = (id: QuestId) => QUESTS.find(q => q.id === id)!.kind === 'boss';
   const bossOk = s.quests >= GIVER_SPOTS && !used.some(isBoss);
-  const left = zoneQuests(s, k).filter(q => !used.includes(q.id) && (q.kind !== 'boss' || bossOk));
+  const left = zoneQuests(s, k, seed).filter(q => !used.includes(q.id) && (q.kind !== 'boss' || bossOk));
   if (!left.length) return null;
   let r: number; [r, s.seed] = rand(s.seed);
   return left[pickWeighted(left.map(q => freshness(s.recent.quests.indexOf(q.id), FRESH.questFloor)), r)].id;
@@ -148,6 +172,10 @@ function rollEpic(s: State, at: Vec, ev: GameEvent[], chance: number) {
 
 /** An ordinary quest's XP (`base` of it: QUEST.xp for a whole one) at the quests' level just now. */
 export const questXpOf = (s: State, base: number) => { const ql = questLevel(baseOf(s)); return Math.round(base * mobScale(ql).xp * xpFor(ql, s.level, true)); };
+/** A giver's quest's XP handed in: the table's in the quest zone (the bonus zone, QUEST.bonus × the rest), else 1 ÷ QUEST.bonus of it. */
+export const giverXp = (s: State, g: Giver) => questXpOf(s, questDef(s, g.quest).xp / (g.where === s.questZone ? 1 : QUEST.bonus));
+/** How many quests you have on (taken, or done and not yet handed in): at most QUEST.log. */
+export const questsOn = (s: State) => s.givers.filter(g => g.status === 'taken' || g.status === 'done').length;
 
 /** The weight of something `rank` places back among the recent (−1: not among them): FRESH. */
 const freshness = (rank: number, floor: number) => rank < 0 ? 1 : 1 - (1 - floor) * FRESH.regrow ** rank;
@@ -162,16 +190,19 @@ function pickWeighted(w: number[], r: number) {
 /** Something just done goes to the front of its recent list (once), the list kept to `max`. */
 const remember = <T>(l: T[], x: T, max: number) => { const k = l.indexOf(x); if (k >= 0) l.splice(k, 1); l.unshift(x); l.length = Math.min(l.length, max); };
 
-/** Where a quest giver stands: in the quest zone's settlement (only there, so only while you're in that zone). */
+/** Where a quest giver stands: in their zone's settlement (only there, so only while you're in that zone). */
 export const giverAt = (s: State, k: number): Vec => zone(s.worldSeed).town?.givers[s.givers[k].at ?? k] ?? zone(s.worldSeed).flight.at;
-/** Whether you're in the zone the quests are in (its givers about its settlement). */
-export const atQuests = (s: State) => hereKind(s) === s.questZone;
+/** Whether a giver stands in the zone you're in. */
+export const giverHere = (s: State, k: number) => !!s.givers[k] && s.givers[k].where === hereKind(s) && !!zone(s.worldSeed).town;
+/** Whether you're in a zone with quest givers (any wild zone's settlement). */
+export const atQuests = (s: State) => s.givers.some((_, k) => giverHere(s, k));
 
 /** Speak to a quest giver (within reach): take the quest they offer, or hand in the one that's done (with the reward
  *  picked: `pick`). */
 function talk(s: State, k: number, ev: GameEvent[], pick = 0, bagFull = false) {
-  const g = s.givers[k], at = g && atQuests(s) && giverAt(s, k);
+  const g = s.givers[k], at = g && giverHere(s, k) && giverAt(s, k);
   if (!g || !at || len(sub(at, s.player.pos)) > HEARTH.talk) return;
+  if (g.status === 'offer' && questsOn(s) >= QUEST.log) { ev.push({ type: 'questLogFull' }); return; }
   if (g.status === 'offer') { g.status = 'taken'; g.have = 0; remember(s.recent.quests, g.quest, FRESH.quests); ev.push({ type: 'questAccept', id: g.quest, giver: k }); }
   else if (g.status === 'done') handIn(s, ev, k, pick, bagFull);
 }
@@ -180,7 +211,7 @@ function talk(s: State, k: number, ev: GameEvent[], pick = 0, bagFull = false) {
  *  feet to pick up once there's room). The giver then offers a follow-up at once (CHAIN), while the zone has fresh quests; once every giver
  *  has none left, the quests move to another zone, with a breadcrumb paid on reaching it. */
 function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false) {
-  const g = s.givers[k], q = questDef(s, g.quest), xp = questXpOf(s, q.xp);
+  const g = s.givers[k], q = questDef(s, g.quest), xp = giverXp(s, g), bonus = g.where === s.questZone;
   s.quests++;
   ev.push({ type: 'questDone', id: q.id, xp, giver: k, where: g.where });
   gainXp(s, xp, s.player.pos, ev, true);
@@ -189,7 +220,7 @@ function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false)
   if (reward) give(reward);
   else for (let n = 0; n < LOOT.quest; n++) give();
   followUp(s, g);
-  if (s.givers.every(g => g.status === 'turned')) {
+  if (bonus && s.givers.filter(x => x.where === g.where).every(x => x.status === 'turned')) {
     newQuests(s); s.crumb = s.questZone;
     ev.push({ type: 'questsMoved', to: s.questZone, xp: questXpOf(s, QUEST.xp * CHAIN.crumb) });
   }
@@ -197,10 +228,19 @@ function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false)
 
 /** A giver's next quest, straight after one's handed in (up to CHAIN.steps from them), or nothing more ('turned'). */
 function followUp(s: State, g: Giver) {
-  const step = g.step ?? 1, next = step < CHAIN.steps ? freshQuest(s, g.where) : null;
+  const step = g.step ?? 1, next = step < CHAIN.steps ? freshQuest(s, g.where, g.where === s.questZone ? undefined : s.worldSeed) : null;
   if (!next) { g.status = 'turned'; return; }
-  (s.zoneQuests ??= []).push(next);
+  usedIn(s, g.where).push(next);
   Object.assign(g, { quest: next, have: 0, status: 'offer', step: step + 1, rewards: rollRewards(s) });
+}
+
+/** Giving up a quest (from the quest log, anywhere): its count gone, its giver offers it again. */
+function abandon(s: State, k: number, ev: GameEvent[]) {
+  const g = s.givers[k];
+  if (!g || (g.status !== 'taken' && g.status !== 'done')) return;
+  if (questDef(s, g.quest).kind === 'boss' && s.boss !== null && g.where === hereKind(s)) { s.enemies = s.enemies.filter(e => e.camp !== 0); s.boss = null; } // (his lair empties)
+  g.status = 'offer'; g.have = 0;
+  ev.push({ type: 'questAbandon', id: g.quest, giver: k });
 }
 
 /** Reaching the zone the quests moved to: the breadcrumb's XP. */
@@ -379,7 +419,7 @@ function spawnBoss(s: State, ev: GameEvent[], ground: Ground) {
 /** A boss quest: its boss rises in his lair as you come within sight of it, and (if you leave him be) sinks back once
  *  you're well away, to rise again when you return, whole. */
 function updateLair(s: State, ev: GameEvent[]) {
-  const g = s.givers.find(g => g.status === 'taken' && questDef(s, g.quest).kind === 'boss');
+  const g = s.givers.find(g => g.status === 'taken' && g.where === hereKind(s) && questDef(s, g.quest).kind === 'boss');
   if (!g || s.phase !== 'fight') return;
   const q = questDef(s, g.quest), lair = zone(s.worldSeed).lairs[q.ground!];
   if (!lair) return; // (his ground is another zone)
@@ -436,6 +476,7 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[], seed?: number) {
   s.shrines = z.shrines.map(sh => ({ id: sh.id, kind: sh.kind, used: false }));
   s.enemies = []; s.shots = []; s.boss = null; s.trap = null; s.place = null;
   p.pos = { ...z.flight.land }; p.facing = landFacing(z); p.vel = { x: 0, z: 0 }; p.auto = false; p.target = null; p.next = null; p.hearthT = 0; p.action = { kind: 'none' };
+  arrive(s);
   ev.push({ type: 'flew', to, name: z.name });
 }
 
@@ -473,6 +514,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   if (s.cls && BASE_OF[s.cls] !== s.cls) for (let k = n0; k < ev.length; k++) { const e = ev[k]; if (e.type === 'ability' || e.type === 'noRage') e.id = ownMove(s.cls, e.id); }
   if (input.tame) tame(s, input.tame, ev);
   updatePet(s, ev);
+  if (input.abandon !== undefined && input.abandon !== null) abandon(s, input.abandon, ev);
   if (input.talk !== undefined && input.talk !== null) talk(s, input.talk, ev, input.pick ?? 0, input.bagFull);
   if (input.fly) fly(s, input.fly, ev);
   for (const e of s.enemies) updateEnemy(s, e, ev);
@@ -1022,18 +1064,20 @@ export function objectives(s: State, mobs = true): Vec[] {
   const boss = s.boss === null ? undefined : s.enemies.find(e => e.id === s.boss && alive(e));
   if (boss) return [boss.pos];
   const out: Vec[] = [];
-  // (Out of the quest zone, all there is to do is fly there: the flight master.)
+  // (In the city, all there is to do is fly out: the flight master.)
   if (!atQuests(s)) return [{ ...z.flight.at }];
+  const here = hereKind(s);
   for (const g of s.givers) {
-    if (g.status !== 'taken') continue;
+    if (g.status !== 'taken' || g.where !== here) continue;
     const q = questDef(s, g.quest);
     if (q.kind === 'boss') { out.push(z.lairs[q.ground!]!); continue; }
     if (mobs) out.push(...s.enemies.filter(e => alive(e) && e.state !== 'home' && q.from.includes(e.type)).map(e => e.pos));
     out.push(...s.camps.filter(c => c.status !== 'cleared').map(c => z.camps.find(x => x.id === c.id)!).filter(d => d.enemies.some(e => q.from.includes(e))).map(d => ({ x: d.x, z: d.z })));
   }
   // A quest done: back to its giver. Nothing taken (or nothing left to find): the givers with quests on offer.
-  s.givers.forEach((g, k) => { if (g.status === 'done') out.push(giverAt(s, k)); });
-  if (!out.length) s.givers.forEach((g, k) => { if (g.status === 'offer') out.push(giverAt(s, k)); });
+  s.givers.forEach((g, k) => { if (g.status === 'done' && giverHere(s, k)) out.push(giverAt(s, k)); });
+  if (!out.length && questsOn(s) < QUEST.log) s.givers.forEach((g, k) => { if (g.status === 'offer' && giverHere(s, k)) out.push(giverAt(s, k)); });
+  if (!out.length) return [{ ...z.flight.at }]; // (nothing more here: fly on)
   return out;
 }
 
@@ -1212,7 +1256,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     if (isBoss(e.type) && e.id === s.boss) {
       s.boss = null;
       ev.push({ type: 'bossDown', pos: { ...e.pos }, boss: e.type });
-      const g = s.givers.find(g => g.status === 'taken' && questDef(s, g.quest).kind === 'boss');
+      const g = s.givers.find(g => g.status === 'taken' && g.where === hereKind(s) && questDef(s, g.quest).kind === 'boss');
       if (g) { g.have = 1; questReady(g, ev); }
     }
     return;
