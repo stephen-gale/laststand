@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, townOf, newGame, objective, objectives, questDef, setStyle, step, zoneBefore, zoneLock, zoneOpen } from './sim';
+import { canLoot, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, townOf, newGame, objective, objectives, questDef, setStyle, step, zoneBefore, zoneLock, zoneOpen } from './sim';
 import { route } from './nav';
 import { type QuestId, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, SHRINE, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
 import { BRACKETS_OF, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, stylesOf, usable, type Item } from './loot';
@@ -8,7 +8,7 @@ import { CITY_NAME, SIDE_OUT, inTown } from './town';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { MARK_NAMES } from './landmarks';
 import { landingPlace, placesOf } from './explore';
-import { GHOST, HEARTH, PASSIVE, ZONE_LEVEL, ZONE_UNLOCK, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, type AbilityId, type EnemyType } from './tuning';
+import { GHOST, HEARTH, PASSIVE, ZONE_LEVEL, ZONE_UNLOCK, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, type AbilityId, type EnemyType } from './tuning';
 import type { Enemy, GameEvent, Giver, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -42,6 +42,8 @@ function run(s: State, ticks: number, input: Partial<Input> | ((k: number) => Pa
 const secs = (t: number) => Math.ceil(t / TICK);
 /** Kill the first enemy: one hit is enough (auto attack, a few seconds, in case a swing is dodged). */
 const kill = (s: State) => { s.enemies[0].hp = 1; return run(s, secs(5), { strike: true }); };
+/** Kill it, then loot its body (a collect quest's items are in it): the events of both. */
+const killLoot = (s: State) => { const k = kill(s), l = run(k.s, 1, { loot: true }); return { s: l.s, events: [...k.events, ...l.events] }; };
 /** No chance in it: the enemies can't dodge or parry (three levels below you) and you can't dodge, parry or block. */
 const sure = (s: State) => { for (const e of s.enemies) e.level = s.level - 3; s.fx = { ...s.fx, dodge: -1, parry: -1, block: -1, expertise: 1 }; return s; };
 /** A character of `level` (abilities known by level), in the arena. */
@@ -465,17 +467,43 @@ describe('the world', () => {
     expect(after.hp).toBeGreaterThan(5);
   });
 
-  it('clearing a camp says so; it comes back a minute later, once you are out of sight', () => {
+  it('clearing a camp says so; each of it comes back on its own spot a minute after it fell, in sight or not', () => {
     const s = arena(['goblin', 0, -1.2]);
     s.camps[CI].status = 'awake'; s.enemies[0].hp = 1;
     const cleared = run(sure(s), secs(0.4), { strike: true });
     expect(cleared.events.some(e => e.type === 'campCleared' && e.id === C3.id)).toBe(true);
     const c = cleared.s.camps[CI];
     expect(c.status).toBe('cleared');
-    c.timer = 0.01;
-    expect(run(cleared.s, 3).s.camps[CI].status).toBe('cleared'); // still in sight
-    const away = cleared.s; away.player.pos = { x: O.x + (O.x < 0 ? 1 : -1) * (CAMP.away + 5), z: O.z };
-    expect(run(away, 3).s.camps[CI].status).toBe('dormant');
+    expect(Object.keys(c.down!).length).toBe(C3.enemies.length);
+    for (const k of Object.keys(c.down!)) c.down![+k] = 0.01;
+    const back = run(cleared.s, 3); // (still in sight: they rise where they stood)
+    expect(back.s.camps[CI].status).toBe('awake');
+    expect(back.s.enemies.filter(e => e.camp === C3.id && e.state !== 'dead').map(e => e.type).sort()).toEqual([...C3.enemies].sort());
+    expect(back.events.filter(e => e.type === 'spawn').length).toBe(C3.enemies.length);
+    // Out of sight, the camp simply has them again for when you come.
+    const far = structuredClone(cleared.s); far.player.pos = { x: O.x + (O.x < 0 ? 1 : -1) * (CAMP.wake + 20), z: O.z };
+    expect(run(far, 3).s.camps[CI].status).toBe('dormant');
+  });
+
+  it('one killed comes back by itself after a while, not when you walk away and back', () => {
+    const s = sleep(newGame(1));
+    const id = zone(s.worldSeed).camps.find(x => x.enemies.every(e => !PASSIVE.includes(e)))!.id;
+    s.camps[id - 1].status = 'dormant';
+    const c = near(s, id, 20);
+    let r = run(s, 1);
+    const mine = (st: State) => st.enemies.filter(e => e.camp === id && e.state !== 'dead');
+    expect(mine(r.s)).toHaveLength(c.enemies.length);
+    const one = mine(r.s)[0];
+    one.hp = 0; one.state = 'dead'; one.t = 0; r.s.camps[id - 1].down = { [one.slot!]: CAMP.respawn };
+    // Walk off and come back: it's still gone.
+    r.s.player.pos = { x: c.x + CAMP.sleep + 10, z: c.z };
+    r = run(r.s, secs(3));
+    r.s.player.pos = { x: c.x, z: c.z + 20 };
+    r = run(r.s, secs(3));
+    expect(mine(r.s)).toHaveLength(c.enemies.length - 1);
+    // Its time up, it rises again on its spot, in sight.
+    r = run(r.s, secs(CAMP.respawn));
+    expect(mine(r.s)).toHaveLength(c.enemies.length);
   });
 
   it('you can\'t leave the zone', () => {
@@ -585,7 +613,7 @@ describe('a run', () => {
     for (let seed = 1; seed < 60; seed++) {
       const s = arena(['goblin', 0, -1.2]); s.seed = seed;
       take(s, 'ears', questDef(s, 'ears').need - 1); // (Run I asks half)
-      r = kill(s);
+      r = killLoot(s);
       if (r.events.some(e => e.type === 'questReady')) break;
     }
     expect(r.s.givers[0].status).toBe('done');
@@ -729,14 +757,41 @@ describe('a run', () => {
     expect(again.s.givers[1]).toEqual(r.s.givers[1]); expect(again.events.some(e => e.type === 'questDone')).toBe(false);
   });
 
+  it("a collect quest's items are in the bodies: one Loot by any of them takes them from every body near, which then sink away", () => {
+    let r!: ReturnType<typeof run>, s!: State;
+    for (let seed = 1; seed < 60; seed++) {
+      s = sure(arena(['goblin', 0, -1.2], ['goblin', 1.5, -1.2], ['goblin', -1.5, -1.2])); s.seed = seed;
+      take(s, 'ears');
+      for (const e of s.enemies) e.hp = 1;
+      r = run(s, secs(8), { strike: true });
+      if (r.s.enemies.filter(e => e.loot?.length).length >= 2) break;
+    }
+    const bodies = r.s.enemies.filter(e => e.loot?.length);
+    expect(bodies.length).toBeGreaterThanOrEqual(2);
+    expect(r.s.givers[0].have).toBe(0); // (nothing till looted)
+    expect(r.events.some(e => e.type === 'questItem')).toBe(false);
+    r = run(r.s, secs(10)); // (unlooted, they lie there)
+    expect(r.s.enemies.filter(e => e.loot?.length)).toHaveLength(bodies.length);
+    expect(canLoot(r.s)).toBe(true);
+    const l = run(r.s, 1, { loot: true });
+    expect(l.s.givers[0].have).toBe(bodies.length);
+    expect(l.events.filter(e => e.type === 'questItem')).toHaveLength(bodies.length);
+    expect(l.events.find(e => e.type === 'looted')).toMatchObject({ ids: expect.arrayContaining(bodies.map(b => b.id)) });
+    expect(canLoot(l.s)).toBe(false);
+    expect(run(l.s, secs(CORPSE.fade + 0.5)).s.enemies.filter(e => e.state === 'dead')).toHaveLength(0);
+    // Out of reach of every body, Loot does nothing.
+    const far = structuredClone(r.s); far.player.pos = { x: O.x + 20, z: O.z };
+    expect(run(far, 1, { loot: true }).s.givers[0].have).toBe(0);
+  });
+
   it('a kill counts for every quest taken that wants it (not those only on offer)', () => {
     const s = sure(arena(['goblin', 0, -1.2]));
     s.givers = [{ quest: 'chiefGoblins', have: 0, status: 'taken', where: 'forest' }, { quest: 'chiefWolves', have: 0, status: 'taken', where: 'forest' }, { quest: 'ears', have: 0, status: 'offer', where: 'forest' }];
-    expect(kill(s).s.givers.map(g => g.have)).toEqual([1, 0, 0]);
+    expect(killLoot(s).s.givers.map(g => g.have)).toEqual([1, 0, 0]);
     let both = false;
     for (let seed = 1; seed < 40 && !both; seed++) {
       const t = structuredClone(s); t.seed = seed; t.givers[2].status = 'taken';
-      const h = kill(t).s.givers.map(g => g.have);
+      const h = killLoot(t).s.givers.map(g => g.have);
       expect(h[0]).toBe(1);
       both = h[2] === 1;
     }

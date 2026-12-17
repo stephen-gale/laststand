@@ -68,6 +68,8 @@ export interface Enemy {
   bolting?: boolean; // this wind-up is for its bolt (EnemyDef.bolt), not a blow
   rare?: string; // a rare elite (RARE): its own name; tougher, a silver frame, always a blue, likelier an epic
   onPet?: boolean; // the Hunter's pet bit it (Growl): it fights the pet till the pet falls
+  slot?: number; // a camp's: which of its camp's enemies it is (CampDef.enemies), so that one alone comes back once it's killed
+  loot?: QuestId[]; // dead: quest items its body holds, one per quest, till you loot it (CORPSE: one Loot takes every body near)
 }
 
 /** The Hunter's pet (PET): following her, going for her target, or fallen (it gets up once the fight is over). */
@@ -83,7 +85,7 @@ export interface Pet {
 export type Phase = 'fight' | 'dead' | 'ghost'; // (a run goes on, quest after quest, until you quit: fallen ('dead'), you release your spirit and run back to your corpse as a ghost, as WoW)
 
 /** A camp sleeps until you come near, wakes (its enemies rise), and once cleared comes back after a while. */
-export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number; rare?: { slot: number; name: string } } // rare: its rare elite, decided as it (re)appears so the maps can show it (the `slot`th of its enemies)
+export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number; rare?: { slot: number; name: string }; down?: Record<number, number> } // rare: its rare elite, decided as it (re)appears so the maps can show it (the `slot`th of its enemies); down: its killed enemies by slot, and seconds till each comes back (CAMP.respawn, wherever you are)
 
 /** The zones flown to and quests taken lately, most recent first (kept with the character). */
 export interface Recent { zones: Ground[]; quests: QuestId[]; been?: Ground[]; done?: Partial<Record<Ground, number>> } // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
@@ -139,6 +141,7 @@ export interface Input {
   tame?: PetFamily | null; // a beast picked at the stable master (the Hunter, in the city): her pet from now on
   release?: boolean; // fallen: Release Spirit (you rise as a ghost at the zone's graveyard)
   revive?: boolean; // a ghost by your corpse: Resurrect (back to life where you stand)
+  loot?: boolean; // Loot pressed (or a body tapped): by a body with quest items in it, every such body near gives them up (CORPSE)
 }
 
 export type GameEvent =
@@ -170,6 +173,7 @@ export type GameEvent =
   | { type: 'ability'; id: AbilityId } // an ability used (Heroic Strike and Cleave: queued)
   | { type: 'autoOn'; target: number } // auto attack started (or turned on someone new)
   | { type: 'thunderclap'; pos: Vec; radius: number }
+  | { type: 'looted'; ids: number[]; pos: Vec } // the bodies looted at once (AoE loot), and where you stood
   | { type: 'questItem'; id: QuestId; pos: Vec; have: number; need: number } // one more for a quest's count from a kill: a collect quest's item, or a slay quest's kill
   | { type: 'questReady'; id: QuestId } // a quest's done: hand it in to its giver
   | { type: 'questDone'; id: QuestId; xp: number; giver: number; where?: ZoneKind } // a quest handed in (its XP, and its reward flies out)
