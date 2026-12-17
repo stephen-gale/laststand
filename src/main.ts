@@ -21,7 +21,7 @@ import { money } from './ui/money';
 import { itemIcon, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
 import { BuildingPortrait, Face, Portrait, TargetFace } from './ui/portrait';
-import { checkAchievements, formatTime, freezeStats, getStats, saveStats, track, trackDeath, trackRunEnd, trackRunStart, trackTime } from './ui/stats';
+import { checkAchievements, formatTime, freezeStats, getStats, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
 import { ACHIEVEMENTS, CATEGORIES, progressOf, tally, type Achievement, type CategoryId } from './ui/achievements';
 import type { Input, State } from './engine/types';
 import { buzz, groundOf, hushAudio, type Ground, isMuted, MUSIC_LEVELS, musicSetting, setMuted, setAmbience, setMusic, setMusicSetting, sfx, unlockAudio } from './ui/audio';
@@ -37,7 +37,7 @@ import type { GiverMark } from './ui/folk';
 import { GIVER_SPOTS, inTown } from './engine/town';
 import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type SyncResult } from './ui/cloud';
 import { checkToken, getToken, setToken } from './ui/github';
-import { clearRun, loadRun, saveRun, whereOf, type RunSave } from './ui/runSave';
+import { loadRun, saveRun, whereOf, type RunSave } from './ui/runSave';
 import { CharStage, RACE_SCENE } from './ui/charStage';
 import { activeId, characters, deleteCharacter, ensureTestCharacter, isStale, newCharacter, newcomer, renameCharacter, selectCharacter, TEST_ID } from './ui/roster';
 
@@ -631,7 +631,7 @@ async function start() {
   // level over the other character's (an Archer once came back level 17 with the Knight's run that way).
   const stale = () => { if (isStale()) { location.reload(); return true; } return false; };
   window.addEventListener('storage', e => { if (e.key === 'warrior-roster') stale(); });
-  const keepRun = () => { if (live && !ended && !stale()) saveRun({ state, runTime, runLost, where: placeNow() }); };
+  const keepRun = () => { if (live && !stale()) saveRun({ state, runTime, runLost, where: placeNow() }); };
   /** Where he is, for the character select: his city by name (learnt for the profile, for when there's no run to go back
    *  to), or the zone out in the wild. */
   const placeNow = () => {
@@ -649,7 +649,7 @@ async function start() {
    *  changed on another device). */
   const resumeRun = (r: RunSave) => {
     statsBtn.classList.add('hidden');
-    ended = false; live = true; runLost = r.runLost; runTime = r.runTime;
+    live = true; runLost = r.runLost; runTime = r.runTime;
     state = r.state; seed = state.seed;
     state.talents = { ...profile.talents }; state.rageAbility = profile.rageAbility ?? state.rageAbility;
     state.cls = profile.cls; state.trained = [...(profile.trained ?? [])]; state.rides = !!profile.rides; state.player.shotT ??= 0; state.difficulty = profile.difficulty ?? state.difficulty; // (changed in Settings on the home screen, after Change character)
@@ -687,7 +687,7 @@ async function start() {
     live = true;
     statsBtn.classList.add('hidden');
     // Every run sets out from the character's own town (the zones out in the wild are laid out afresh as you fly to them).
-    ended = false; runLost = 0;
+    runLost = 0;
     state = newGame(seed, zoneSeed(townSeedOf(), 'town'), buildOf(profile)); prev = state; view.reset(state); view.dress(shownWorn(profile), state.style); runTime = 0;
     paused = true;
     await view.prepare(state); // (the town's scenery and folk, so nothing pops in)
@@ -697,9 +697,6 @@ async function start() {
     showBanner(placeNow(), 'Town');
     cityCards();
   };
-  /** The run is over (complete, died or quit): the character keeps its XP and what it found. */
-  let ended = false;
-  const endRun = () => { if (ended || stale()) return; ended = true; live = false; clearRun(); absorb(profile, state); void pushNow(); };
   let runLost = 0; // greens left behind this run because the bag was full
   const xpBar = () => profile.level >= MAX_LEVEL ? '' : `<div class="bar lvlbar"><i style="width:${profile.xp / xpToNext(profile.level) * 100}%"></i></div>`;
   /** An item's name in its rarity's colour (green, or blue for the Chieftain's rares). */
@@ -1319,7 +1316,9 @@ async function start() {
     $('mute').addEventListener('click', toggleMute);
     $('pstats').addEventListener('click', () => settingsScreen('pause'));
     $('resume').addEventListener('click', () => { overlay.classList.remove('on', 'page'); inRun = false; charFrom = 'home'; paused = false; last = performance.now(); });
-    $('quit').addEventListener('click', () => { inRun = false; charFrom = 'home'; runOver(); });
+    // Quit: logging out, as WoW's. Nothing ends: the world's kept just as it is (where he is, his quests) and it's to
+    // the character select; Enter world carries on from there (Steve 2026-12-17: no runs).
+    $('quit').addEventListener('click', () => { inRun = false; charFrom = 'home'; keepRun(); absorb(profile, state); void pushNow(); live = false; atHome(true); title(); });
   }
   // Pause by itself when the app goes to the background.
   // Leaving the app: everything's saved here and sent to GitHub.
@@ -1342,7 +1341,7 @@ async function start() {
     try {
       const res = await fetch(`version.txt?t=${Date.now()}`, { cache: 'no-store' });
       const v = res.ok ? (await res.text()).trim() : '';
-      if (v && v !== __BUILT_AT__) { if (live && !ended) updateReady = true; else { keepRun(); location.reload(); } }
+      if (v && v !== __BUILT_AT__) { if (live) updateReady = true; else { keepRun(); location.reload(); } }
     } catch { /* offline: carry on */ }
   };
   setInterval(() => { if (paused && !document.hidden) void checkVersion(); }, 120000); // (and now and then on a menu)
@@ -1359,12 +1358,6 @@ async function start() {
 
   // Quit: the character's progress is kept (their level, gear and quests handed in), the zone they were in isn't;
   // straight to the character select, no summary (there's no run to sum up).
-  const runOver = () => {
-    trackRunEnd(state, runTime, false);
-    endRun();
-    document.body.classList.add('menu');
-    title();
-  };
 
   let last = performance.now();
   let goal: ReturnType<typeof objective> = null, goalAt = 0, goalQuest = '';

@@ -4,7 +4,7 @@ Every rule and number in the game. Numbers live in code (`src/engine/tuning.ts`,
 `src/engine/loot.ts`, `src/engine/world.ts`); keep this file in step with them. `src/engine/mechanics.test.ts` checks
 the talent, shrine, suffix and enemy tables against the code. Four classes: the Warrior, the Hunter, the Mage and the Rogue (below). Why things are the way they are: `docs/design.md`.
 
-## The character (kept between runs)
+## The character (kept)
 Early-WoW style: the character levels up for good, talents change the abilities, and gear (greens only, for now) adds
 stats. Everything is saved in the browser (`warrior-character`).
 - **Levels 1–30.** **Quests** give most of the XP, kills a little; it's kept whatever happens to the run (died or
@@ -83,18 +83,21 @@ brings the world up with you, and changing the difficulty mid-run takes from the
 difficulty and the band ("Mobs level 8–12", coloured by how its middle compares with your level). Greens drop from
 the band's bottom up to five above it.
 
-## A run
+## The world (no runs)
+- **There are no runs** (Steve 2026-12-17: "Remove the concept of a run"). Each character has one world that goes on
+  for good, as WoW's: where they are, their quests, the zones they've opened. Nothing ends it; **Quit** (pause menu,
+  Resume, Settings, Quit) is logging out: everything's kept as it is and it's to the character select. (In the code
+  the world in progress is still the `RunSave` in `src/ui/runSave.ts`.)
 - The home screen is a **character select**, as WoW's: the picked character on a dais (swipe to spin), their name in
   their class's colour (`CLASS_COLOUR` in `src/ui/classes.ts`), level, race and class and where they are (the zone their
-  run is in, or their city); a strip of every character (tap to pick; the last card, **+ New**, makes one) and
+  world is in, or their city); a strip of every character (tap to pick; the last card, **+ New**, makes one) and
   **Enter world**. Behind the dais, their race's homeland (`RACE_SCENE` in `src/ui/charStage.ts`: scenery, sky, light,
-  snow, fireflies or motes, and the ambience of the matching zone). (Settings top right, the Character screen in the pause menu). Picking only shows them; Enter world as
-  another character swaps them in first (a reload, then straight in). Enter world carries on the run left with **Change character** (pause menu), just where you were; with none, a new run
-  from your town. Change character keeps the run (nothing ends) and goes to the character select; a reload there stays
-  there (for that session). **Opening the game goes straight into the world** as the character last played (into their
-  run, or a new one from their town); only a first-time player starts on the character select.
-- You start in **your town**, by its flight master just inside the south gate, at full health, with your level, talents
-  and gear; its name comes up. The town is kept from run to run; **New town**, under a divider at the foot of the
+  snow, fireflies or motes, and the ambience of the matching zone). (Settings top right; the Character screen is the portrait in the world). Picking only shows them; Enter world as
+  another character swaps them in first (a reload, then straight in). Enter world carries on just where you were when you quit; a brand-new character starts in their
+  town. A reload on the character select stays there (for that session). **Opening the game goes straight into the
+  world** as the character last played, where they were; only a first-time player starts on the character select.
+- A new character starts in **your town**, by its flight master just inside the south gate, at full health, with your level, talents
+  and gear; its name comes up. The town is kept; **New town**, under a divider at the foot of the
   flight master's list, asks "You will leave [the town] forever. Continue?" and, on Continue, lays out a new one and
   flies you there (your quests carry on), kept from then on. Its gates are shut: the flight master flies you out to the zones.
 - **The quest loop** (Steve, 2026-12-15; every zone, 2026-12-17): **every zone out in the wild has quests**: land
@@ -459,10 +462,8 @@ the band's bottom up to five above it.
   the flight master and loot show on it all the same, and the mini map is never fogged (as WoW's). Every place found
   in one visit: "[zone] explored" (and its achievement). Not in the city.
 - Health comes back at **8 per second** after **5 s** without being hurt.
-- **Dying ends the run** (summary: XP gained, kills, time, greens found), back to the home screen. You keep the XP and
-  the greens.
-- Stats (the bar-chart button on the home screen) shows time played in runs, enemies defeated and a count of each
-  enemy type over all runs (it also tracks greens found and shrines used).
+- Stats are kept behind the scenes (time played, enemies defeated and a count of each enemy type, greens found,
+  shrines used) for the achievements; there's no Stats screen.
 
 ## Who lives where (checked against WoW, 2026-12-17)
 Steve: each mob kind lives where its WoW counterpart does; a kind shared by two zones only where it would be odd missing from
