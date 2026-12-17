@@ -142,27 +142,38 @@ const METAL = [0xcab8a2, 0xc4c8cc, 0xffffff, 0xd2deff, 0x80848e, 0xffe2a0];
  *  (`qw_`). Where a class has more than one, each item is one of them (by its id), so a tier's finds don't all look alike. */
 type Look = [string, number];
 type Looks = Look[][];
+const g = (...names: string[]): Look[] => names.map(n => [`gw_${n}`, 1]);
+// Brackets 1-5 (levels 6-30): each class's iconic WoW Classic weapon of that kind, our own model (scripts/blender/weapons.py,
+// docs/mechanics.md, Weapon looks); bracket 0 the packs' plain starting ones.
 const ONE: Partial<Record<WeaponType, Looks>> = {
-  sword: [[['aw_sword_1h', 1]], [['fw_sword_a', 1], ['qw_sword', 1]], [['fw_sword_c', 1], ['qw_sword_2', 1]], [['fw_sword_b', 1], ['qw_sword', 1]], [['fw_sword_d', 1], ['qw_sword_2', 1]], [['fw_sword_e', 1], ['qw_sword_golden', 1]]],
-  axe: [[['aw_axe_1h', 1], ['qw_axe_small', 1]], [['fw_axe_a', 1], ['qw_axe_small', 1]], [['sk_axe', 1], ['qw_axe', 0.8]], [['fw_axe_b', 1], ['qw_axe', 0.85]], [['fw_axe_c', 1], ['qw_axe', 0.85]], [['fw_axe_c', 1], ['qw_axe_double', 0.75]]],
-  mace: [[['fw_hammer_a', 1]], [['fw_hammer_a', 1], ['qw_hammer_small', 0.9]], [['fw_hammer_b', 1], ['qw_hammer_small', 0.9]], [['fw_hammer_b', 1], ['qw_hammer_small', 1]], [['fw_hammer_c', 1], ['qw_hammer_double', 0.8]], [['fw_hammer_c', 1], ['qw_hammer_double', 0.85]]],
-  spear: [[['fw_spear', 1]], [['fw_spear', 1]], [['fw_spear', 1]], [['fw_spear', 1]], [['fw_spear', 1]], [['fw_spear', 1]]],
-  dagger: [[['aw_dagger', 0.9]], [['aw_dagger', 0.95], ['qw_dagger', 0.9]], [['aw_dagger', 1], ['qw_dagger_2', 0.9]], [['aw_dagger', 1.05], ['qw_dagger', 1]], [['aw_dagger', 1.1], ['qw_dagger_2', 1]], [['aw_dagger', 1.15], ['qw_dagger_2', 1.1]]], // (the Rogue's)
+  sword: [[['aw_sword_1h', 1]], g('redmask_barb'), g('silversong'), g('sandfang'), g('warchiefs_edge'), g('moonsong')],
+  axe: [[['aw_axe_1h', 1], ['qw_axe_small', 1]], g('foremans_reaver'), g('crimson_hatchet'), g('bonecleaver'), g('sunderer'), g('deepwood_axe')],
+  mace: [[['fw_hammer_a', 1]], g('cooks_mallet'), g('vigil_mace'), g('troll_skullcrusher'), g('anvilbreaker'), g('lightstone_hammer')],
+  spear: [[['fw_spear', 1]], g('tribal_spear'), g('crimson_halberd'), g('frostbarb_spear'), g('smiting_halberd'), g('dunebarb')],
+  dagger: [[['aw_dagger', 0.9]], g('thiefs_knife'), g('scarlet_kris'), g('crystalfang'), g('emberedge'), g('cinderfang')], // (the Rogue's)
 };
-/** The Archer's ranged weapons, held when she shoots. */
+/** The Archer's ranged weapons, held when she shoots; the casters' staves and wands. */
 const RANGED: Partial<Record<WeaponType, Looks>> = {
-  bow: [[['qw_bow_wooden2', 1], ['kb_bow', 1]], [['fw_bow_a', 1], ['qw_bow_wooden', 1]], [['fw_bow_b', 1], ['qw_bow_wooden', 1], ['kb_bow', 1]], [['fw_bow_a', 1], ['qw_bow_wooden2', 1]], [['fw_bow_b', 1], ['qw_bow_evil', 1]], [['qw_bow_golden', 1], ['qw_bow_evil', 1]]],
+  bow: [[['qw_bow_wooden2', 1], ['kb_bow', 1]], g('ash_shortbow'), g('thornbough_longbow'), g('venomspit_bow'), g('bonewing_bow'), g('strikeshot_bow')],
   crossbow: [[['aw_crossbow_1h', 1]], [['aw_crossbow_1h', 1]], [['aw_crossbow_2h', 1]], [['sk_crossbow', 1]], [['aw_crossbow_2h', 1]], [['aw_crossbow_2h', 1]]],
+  staff: [g('gnarled_staff'), g('gnarled_staff'), g('silverspire_staff'), g('glamour_rod'), g('scholars_charge'), g('dominion_staff')],
+  wand: [g('starshard_wand'), g('starshard_wand'), g('gravestone_rod'), g('frostsnap_wand'), g('ghastgrip_wand'), g('cinderglass_wand')],
 };
 /** Bows' and crossbows' wood, by class. */
 const WOOD = [0xc8b8a0, 0xd8b890, 0xffffff, 0xe0ecd8, 0x8a8078, 0xffe2a0];
 const TWO: Partial<Record<WeaponType, Looks>> = {
-  sword: [[['aw_sword_2h', 1]], [['aw_sword_2h', 1], ['qw_sword_big', 1]], [['fw_sword_b', 1.45], ['qw_sword_big', 1]], [['aw_sword_2h_c', 1], ['qw_claymore', 1]], [['fw_sword_d', 1.45], ['qw_claymore', 1]], [['fw_sword_e', 1.45], ['qw_sword_golden', 1.3]]],
-  axe: [[['aw_axe_2h', 1]], [['aw_axe_2h', 1], ['qw_axe', 1.1]], [['fw_axe_b', 1.45], ['qw_axe', 1.15]], [['fw_axe_a', 1.45], ['qw_axe_double', 1]], [['fw_axe_c', 1.45], ['qw_axe_double', 1.05]], [['fw_axe_c', 1.45], ['qw_axe_double', 1.1]]],
-  mace: [[['fw_hammer_a', 1.45]], [['fw_hammer_a', 1.45], ['qw_hammer_small', 1.3]], [['fw_hammer_b', 1.45], ['qw_hammer_double', 1]], [['fw_hammer_b', 1.45], ['qw_hammer_double', 1]], [['fw_hammer_c', 1.45], ['qw_hammer_double', 1.1]], [['fw_hammer_c', 1.45], ['qw_hammer_double', 1.15]]],
-  spear: [[['fw_spear', 1]], [['fw_spear', 1], ['qw_spear', 0.9]], [['fw_halberd', 1], ['qw_spear', 1]], [['fw_spear', 1], ['qw_scythe', 1]], [['fw_halberd', 1], ['qw_scythe', 1]], [['fw_halberd', 1], ['qw_spear', 1.05]]],
+  sword: [[['aw_sword_2h', 1]], g('ironbound_claymore'), g('silverwrought_champion'), g('sandlash'), g('gravelords_runeblade'), g('dawnward')],
+  axe: [[['aw_axe_2h', 1]], g('corpsehewer'), g('whirling_reaper'), g('bonesplitter_greataxe'), g('headsmans_cleaver'), g('runeglass_reaper')],
+  mace: [[['fw_hammer_a', 1.45]], g('foremans_maul'), g('vigil_maul'), g('troll_skullcrusher').map(([k]) => [k, 1.5] as Look), g('earthshaker_maul'), g('emberhand_maul')],
+  spear: [[['fw_spear', 1]], g('tribal_spear'), g('crimson_halberd'), g('frostbarb_spear'), g('smiting_halberd'), g('dunebarb')],
 };
-const SHIELDS: Looks = [[['aw_shield_round', 1], ['qw_shield_round', 1], ['aw_shield_round_barbarian', 1]], [['aw_shield_square', 1], ['qw_shield_round_2', 1], ['aw_shield_round_color', 1]], [['fw_shield_a', 1], ['qw_shield_heater', 1], ['aw_shield_square_color', 1]], [['aw_shield_badge', 1], ['qw_shield_heater_2', 1], ['aw_shield_badge_color', 1]], [['aw_shield_spikes', 1], ['qw_shield_heater', 1]], [['fw_shield_c', 1], ['qw_shield_celtic_golden', 1], ['aw_shield_spikes_color', 1]]];
+const SHIELDS: Looks = [[['aw_shield_round', 1], ['qw_shield_round', 1], ['aw_shield_round_barbarian', 1]], g('redmask_buckler'), g('vigil_heater'), g('highguard_heater'), g('skullfire_shield'), g('drillspike_disk')];
+/** The classes' epic weapons and shields, each its own model (by the first word of its name). */
+const EPIC_LOOK: Record<string, string> = {
+  Kingsbane: 'kingsbane', Ashfall: 'ashfall', Bulwark: 'ashen_bulwark', Dawnmaul: 'dawnmaul', Dawnforge: 'dawnforge', Aegis: 'sunward_aegis',
+  Nightsting: 'nightsting', Thunderstring: 'thunderstring', Thornclaw: 'thornclaw', Moonbough: 'moonbough',
+  Astralis: 'astralis', Lightbinder: 'lightbinder', Soulwick: 'soulwick', Stormroot: 'stormroot',
+};
 /** Weapons and shields grow with their class: modest early on, full size only at the end (Reinforced, Champion's), and
  *  a rare (blue) one of those bigger still: the super-sized look is kept for the end game's rare items. */
 const GROWTH = [0.82, 0.85, 0.9, 0.95, 1, 1];
@@ -171,9 +182,11 @@ const RARE_SIZE = 1.12;
 export function lookOf(it: Item): { key: string; scale: number; tint: number } {
   const b = bracketOf(it.level);
   const w = it.weapon ?? 'sword';
-  const looks = (it.kind === 'shield' ? SHIELDS : it.kind === 'two' ? (TWO[w] ?? TWO.sword!) : it.kind === 'ranged' ? (RANGED[w] ?? RANGED.bow!) : (ONE[w] ?? ONE.sword!))[b];
+  const epic = it.rarity === 'epic' ? EPIC_LOOK[it.name.split(/[ ,]/)[0]] : undefined;
+  const looks = epic ? g(epic) : (it.kind === 'shield' ? SHIELDS : it.kind === 'two' ? (TWO[w] ?? TWO.sword!) : it.kind === 'ranged' ? (RANGED[w] ?? RANGED.bow!) : (ONE[w] ?? ONE.sword!))[b];
   const [key, scale] = looks[Math.abs(it.id) % looks.length];
-  return { key, scale: scale * GROWTH[b] * ((it.rarity === 'blue' || it.rarity === 'epic') && b >= 4 ? RARE_SIZE : 1), tint: it.kind === 'ranged' ? WOOD[b] : METAL[b] };
+  const own = key.startsWith('gw_'); // (our own models come in their own colours: no class tint, and full size)
+  return { key, scale: scale * (own ? 1 : GROWTH[b]) * ((it.rarity === 'blue' || it.rarity === 'epic') && b >= 4 ? RARE_SIZE : 1), tint: own ? 0xffffff : it.kind === 'ranged' ? WOOD[b] : METAL[b] };
 }
 
 /** Hang an item's model where the knight's own piece of that kind sits (`ref`: his sword, off-hand sword, two-handed
@@ -338,10 +351,14 @@ function dressMage(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
   if (cape) cape.visible = !!mine(worn.chest);
   // Her staff or wand (her own models), the one she fights with showing, in its class's colours and size.
   const r = worn.ranged?.kind === 'ranged' && (worn.ranged.weapon === 'staff' || worn.ranged.weapon === 'wand') ? worn.ranged : undefined;
+  // From the second class on (and an epic), the staff or wand is its own model (lookOf), held where her own one sits.
+  const own = !r || (bracketOf(r.level) === 0 && r.rarity !== 'epic');
   for (const [name, w] of [['2H_Staff', 'staff'], ['1H_Wand', 'wand']] as const) {
     const o = f.body.getObjectByName(name);
     if (!o) continue;
-    o.visible = (r?.weapon ?? 'wand') === w;
+    const fw = new THREE.Matrix4().compose(o.position, o.quaternion, o.scale).invert().multiply(new THREE.Matrix4().makeRotationY(Math.PI));
+    hold(o.parent ?? undefined, `ranged-${w}`, !own && r?.weapon === w ? r : undefined, o, undefined, false, fw);
+    o.visible = own && (r?.weapon ?? 'wand') === w;
     const b = r ? bracketOf(r.level) : 0, key = r ? `${r.id}` : 'own';
     if (o.userData.look === key) continue;
     o.userData.look = key;

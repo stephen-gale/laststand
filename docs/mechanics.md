@@ -1677,7 +1677,7 @@ Steve, 2026-12-15: each class has **one epic (purple) set**, the best there is, 
 
 | Class | Set | Pieces |
 |---|---|---|
-| Warrior | Battlegear of the Ashen Crown | helm, pauldrons, breastplate, gauntlets, legplates, sabatons, Kingsbane (sword), Bulwark (shield), Doomhammer (two-handed) |
+| Warrior | Battlegear of the Ashen Crown | helm, pauldrons, breastplate, gauntlets, legplates, sabatons, Kingsbane (sword), Bulwark (shield), Ashfall (two-handed) |
 | Hunter | Stormrunner's Harness | mask, spaulders, tunic, grips, leggings, treads, Thunderstring (bow), quiver |
 | Mage | Regalia of the Starweaver | circlet, mantle, robe, gloves, leggings, slippers, Astralis (staff), Heart of the Starweaver (orb) |
 | Rogue | Shadowveil Garb | hood, shoulderpads, jerkin, gloves, breeches, boots, Nightsting (dagger) |
@@ -1731,6 +1731,31 @@ wield: a blade in each hand), a model for each class and weapon type, tinted to 
 most classes with two or three models for each kind (swords, axes, maces, polearms, daggers, bows, shields), each item one or the other (by its id),
 so a tier's finds don't all look alike: plain steel and wood early on, a big sword, a claymore, a double axe, a scythe
 and an evil red bow in the dark Reinforced class, a golden sword, bow and celtic shield in Champion's. In the run and on the paper doll.
+
+**Weapon looks** (2026-12-17, Steve: the census "for weapons" too): from the second class on, each kind of weapon
+is a model of our own after one of WoW Classic's best-remembered weapons of about those levels (`scripts/blender/weapons.py`,
+props `gw_*`, our own names; their own colours, no class tint); the first class keeps the packs' plain ones, and
+crossbows, quivers and orbs keep the packs'. Each class's epic weapons and shields are models of their own too
+(`EPIC_LOOK`). The Mage's staff and wand (and the other casters') are these models from the second class on.
+
+| Kind | 6–10 | 11–15 | 16–20 | 21–25 | 26–30 |
+|---|---|---|---|---|---|
+| Sword | Redmask Barb (Cruel Barb) | Silversong (Mirah's Song) | Sandfang (Jang'thraze) | Warchief's Edge (Dal'Rend's) | Moonsong (Quel'Serrar) |
+| Axe | Foreman's Reaver (Smite's Reaver) | Crimson Hatchet (Scarlet Crusade) | Bonecleaver (Zul'Farrak) | Sunderer (Annihilator) | Deepwood Axe (Axe of the Deep Woods) |
+| Mace | Cook's Mallet (Cookie's Tenderizer) | Vigil Mace (Scarlet Crusade) | Troll Skullcrusher (Zul'Farrak) | Anvilbreaker (Ironfoe) | Lightstone Hammer (Aurastone Hammer) |
+| Dagger | Thief's Knife (Defias) | Scarlet Kris | Crystalfang (Fang of the Crystal Spider) | Emberedge (Alcor's Sunrazor) | Cinderfang (Perdition's Blade) |
+| Greatsword | Ironbound Claymore | Silverwrought Champion (Truesilver Champion) | Sandlash (Sul'thraze) | Gravelord's Runeblade (Rivendare's) | Dawnward (the Ashbringer) |
+| Greataxe | Corpsehewer (Corpsemaker) | Whirling Reaper (Ravager) | Bonesplitter Greataxe | Headsman's Cleaver (Executioner's Cleaver) | Runeglass Reaper (Arcanite Reaper) |
+| Maul | Foreman's Maul (Smite's Mighty Hammer) | Vigil Maul (Mograine's Might) | Troll Skullcrusher | Earthshaker Maul (Hammer of the Titans) | Emberhand Maul (Hand of Ragnaros) |
+| Polearm | Tribal Spear | Crimson Halberd | Frostbarb Spear (Ice Barbed Spear) | Smiting Halberd (Halberd of Smiting) | Dunebarb (Barb of the Sand Reaver) |
+| Staff | Gnarled Staff | Silverspire Staff (Staff of Jordan) | Glamour Rod (Illusionary Rod) | Scholar's Charge (Headmaster's Charge) | Dominion Staff (Staff of Dominance) |
+| Wand | Starshard Wand (Lesser Magic Wand) | Gravestone Rod (Gravestone Scepter) | Frostsnap Wand (Cold Snap) | Ghastgrip Wand (Skul's Ghastly Touch) | Cinderglass Wand |
+| Bow | Ash Shortbow | Thornbough Longbow | Venomspit Bow (Venomstrike) | Bonewing Bow (Ancient Bone Bow) | Strikeshot Bow (Striker's Mark) |
+| Shield | Redmask Buckler | Vigil Heater (Scarlet Crusade) | Highguard Heater (Imperial Plate) | Skullfire Shield (Skullflame Shield) | Drillspike Disk (Drillborer Disk) |
+
+Epics: Kingsbane (after Thunderfury), Ashfall (after Doomhammer), the Bulwark (Might's shield), Dawnmaul and Dawnforge
+(Lawbringer's hammers), the Aegis (a sun-faced kite), Nightsting, Thunderstring (after Rhok'delar), Thornclaw and
+Moonbough, Astralis (after Atiesh), Lightbinder (after Benediction), Soulwick and Stormroot.
 
 **Plate sets** (2026-12-15; remade 2026-12-17 after WoW's best-remembered sets, Steve): over those colours, every plate
 piece shows its class's own model, so each class looks different, piece by piece (our own low-poly sets, our own
