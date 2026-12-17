@@ -9,7 +9,7 @@ import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, MOB, SHRINE, con, questLevel, type QuestDef, SHRINE_NAMES, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, spent, tierOpen, xpToNext } from './engine/talents';
-import { ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, setProgress, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, kitOf, onlyFor, slotsFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
+import { sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, setProgress, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, kitOf, onlyFor, slotsFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { awayAt, nodeNear, atQuests, giverHere, giverXp, baseOf, canLoot, canRevive, cycleTargets, flights, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
 import { landingPlace, placesOf } from './engine/explore';
 import { WORLD_SEED, ZONES, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
@@ -18,13 +18,14 @@ import { MARK_NAMES } from './engine/landmarks';
 import { contactOf, giverOf, questStory, type Person } from './engine/story';
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
-import { CORPSE, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { CORPSE, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
-import { BAG_SIZE, NAME_MAX, absorb, addItem, buildOf, hasNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellAll, against, looksFor, shownWorn } from './ui/profile';
+import { bagSize, nextBag, toTrain, trainPrice, sell, spend, NAME_MAX, absorb, addItem, buildOf, hasNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellAll, against, looksFor, shownWorn } from './ui/profile';
+import { money } from './ui/money';
 import { itemIcon, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
 import { BuildingPortrait, Face, Portrait, TargetFace } from './ui/portrait';
-import { checkAchievements, formatTime, freezeStats, getStats, saveStats, track, trackDeath, trackRunEnd, trackRunStart, trackTime } from './ui/stats';
+import { checkAchievements, formatTime, freezeStats, getStats, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
 import { ACHIEVEMENTS, CATEGORIES, progressOf, tally, type Achievement, type CategoryId } from './ui/achievements';
 import type { Input, State } from './engine/types';
 import { buzz, groundOf, hushAudio, type Ground, isMuted, MUSIC_LEVELS, musicSetting, setMuted, setAmbience, setMusic, setMusicSetting, sfx, unlockAudio } from './ui/audio';
@@ -40,7 +41,7 @@ import type { GiverMark } from './ui/folk';
 import { GIVER_SPOTS, inTown } from './engine/town';
 import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type SyncResult } from './ui/cloud';
 import { checkToken, getToken, setToken } from './ui/github';
-import { clearRun, loadRun, saveRun, whereOf, type RunSave } from './ui/runSave';
+import { loadRun, saveRun, whereOf, type RunSave } from './ui/runSave';
 import { CharStage, RACE_SCENE } from './ui/charStage';
 import { activeId, characters, deleteCharacter, ensureTestCharacter, isStale, newCharacter, newcomer, renameCharacter, selectCharacter, TEST_ID } from './ui/roster';
 
@@ -287,12 +288,12 @@ async function start() {
     cat: 'Fight as a great cat: harder blows, Energy',
   };
   const learnedAt = (level: number) => [
-    ...MY_IDS.filter(id => ABILITIES[id].level === level).map(id => ({ icon: iconFor(id, mods(state).weapon), name: NAMES[id], kind: 'New ability', line: LEARN_LINE[id] })),
+    ...MY_IDS.filter(id => ABILITIES[id].level === level && level > 1).map(id => ({ icon: iconFor(id, mods(state).weapon), name: NAMES[id], kind: 'New ability to train', line: `${LEARN_LINE[id]}.<br><br>Train it at the <b>${CLASS_UI[CLS].trainer.name}</b> in your city, for ${money(MONEY.train(level))}` })),
     ...PASSIVES[CLS].filter(id => ABILITIES[id].level === level).map(id => ({ icon: iconFor(id, mods(state).weapon), name: NAMES[id], kind: 'Learned', line: LEARN_LINE[id] })),
     ...(CLS === 'archer' && level === QUIVER_LEVEL ? [{ icon: gameIcon('quiver'), name: 'Quiver', kind: 'New slot', line: LEARN_LINE.quiver }] : []),
     ...(isCaster(CLS) && level === QUIVER_LEVEL ? [{ icon: gameIcon('orb'), name: 'Off-hand orb', kind: 'New slot', line: LEARN_LINE.orb }] : []),
     ...(isRanged(CLS) ? [] : STYLES_OF[CLS] ?? []).filter(st => st !== 'shield' && styleLevel(CLS, st) === level).map(st => ({ icon: gameIcon(styleIcon(st)), name: styleName(CLS, st), kind: CLS === 'druid' ? 'New form' : 'New fighting style', line: LEARN_LINE[CLS === 'rogue' ? 'duals' : CLS === 'druid' ? 'cat' : st] })),
-    ...(level === MOUNT_LEVEL ? [{ icon: gameIcon('riding'), name: 'Riding', kind: 'Learned', line: LEARN_LINE.riding }] : []),
+    ...(level === MOUNT_LEVEL ? [{ icon: gameIcon('riding'), name: 'Riding', kind: 'Ready to learn', line: `${LEARN_LINE.riding}.<br><br>Buy it from the <b>${CLASS_UI[CLS].trainer.name}</b> in your city, for ${money(MONEY.riding)}` }] : []),
     ...(CLS === 'warlock' ? DEMON_IDS.filter(f => demonLevel(f) === level && level > 1).map(f => ({ icon: gameIcon(`pet_${f}`), name: PET_FAMILIES[f].name, kind: 'New demon', line: `${PET_FAMILIES[f].trait}. Summon it at the Shadowed Hall` })) : []),
   ];
   /** The next thing a level will bring after `level`: its level and name. */
@@ -332,7 +333,7 @@ async function start() {
       rapidfire: `${pc(m.rapidfire)} of a shot. Only after a critical strike.`,
       killshot: `${pc(A.killshot.damage)} of a shot. Only on a target under ${pc(A.killshot.below)} health.`,
     };
-    const learned = m.knows(id) ? '' : `<p class="need">Learned at level ${a.level}</p>`;
+    const learned = m.knows(id) ? '' : state.level >= a.level ? `<p class="need">Train it at the ${CLASS_UI[CLS].trainer.name}</p>` : `<p class="need">Learned at level ${a.level}</p>`;
     return `<div class="head"><div class="ic">${iconFor(id, m.weapon)}</div><div><h3>${NAMES[id]}</h3><small>${MY_POPS.includes(id) ? 'Ability · pops up when usable' : 'Ability'}</small></div></div>`
       + `<div class="row"><span>${costLine}</span><span>${range}</span></div>`
       + `<div class="row"><span>Instant</span><span>${cd ? `${+cd.toFixed(1)} sec cooldown` : ''}</span></div>`
@@ -439,7 +440,7 @@ async function start() {
     if (spot === null || k < 0) {
       // The barracks (the Knight's) or the archery range (the Archer's), in the city: its talents.
       const t = trainer();
-      if (spot === null && t && view.buildingAt(x, y, t)) { paused = true; sfx.talk(); talentScreen('trainer'); return true; }
+      if (spot === null && t && view.buildingAt(x, y, t)) { paused = true; sfx.talk(); inRun = true; trainerScreen(); return true; }
       // The blacksmith, in the city: the wardrobe (transmog).
       const sm = smithy();
       if (spot === null && sm && view.buildingAt(x, y, sm)) { paused = true; sfx.talk(); wardrobeScreen(); return true; }
@@ -484,6 +485,7 @@ async function start() {
     window.__doll = (k: string) => { dollKey = k as ModelKey; characterScreen(); };
     (window as unknown as { __char: unknown }).__char = () => characterScreen(); // (the home screen has no Character button now)
     (window as unknown as { __shop: unknown }).__shop = () => shopScreen(); // (the merchant's screen, without walking to the market)
+    (window as unknown as { __trainer: unknown }).__trainer = () => { inRun = true; trainerScreen(); }; // (the class trainer's, likewise)
     window.__drop = () => { const p = state.player.pos, to = { x: p.x + 2, z: p.z - 3 }; state.loot.push({ id: 990, pos: to, item: { id: 990, kind: 'feet', name: 'Recruit\'s Sabatons of the Wolf', level: 3, armour: 4, suffixes: ['of the Wolf'], stats: { agi: 1, spi: 1 } } }); prev = state; view.launch(990, p.x - 2, p.z - 7, to.x, to.z); }; }
 
   const showBanner = (text: string, sub = '') => {
@@ -670,7 +672,7 @@ async function start() {
   // level over the other character's (an Archer once came back level 17 with the Knight's run that way).
   const stale = () => { if (isStale()) { location.reload(); return true; } return false; };
   window.addEventListener('storage', e => { if (e.key === 'warrior-roster') stale(); });
-  const keepRun = () => { if (live && !ended && !stale()) saveRun({ state, runTime, runLost, where: placeNow() }); };
+  const keepRun = () => { if (live && !stale()) saveRun({ state, runTime, runLost, where: placeNow() }); };
   /** Where he is, for the character select: his city by name (learnt for the profile, for when there's no run to go back
    *  to), or the zone out in the wild. */
   const placeNow = () => {
@@ -688,10 +690,10 @@ async function start() {
    *  changed on another device). */
   const resumeRun = (r: RunSave) => {
     statsBtn.classList.add('hidden');
-    ended = false; live = true; runLost = r.runLost; runTime = r.runTime;
+    live = true; runLost = r.runLost; runTime = r.runTime;
     state = r.state; seed = state.seed;
     state.talents = { ...profile.talents }; state.rageAbility = profile.rageAbility ?? state.rageAbility;
-    state.cls = profile.cls; state.player.shotT ??= 0; state.difficulty = profile.difficulty ?? state.difficulty; // (changed in Settings on the home screen, after Change character)
+    state.cls = profile.cls; state.trained = [...(profile.trained ?? [])]; state.rides = !!profile.rides; state.player.shotT ??= 0; state.difficulty = profile.difficulty ?? state.difficulty; // (changed in Settings on the home screen, after Change character)
     state.kit = kitOf(profile.worn, profile.cls, profile.level); if (!stylesOf(state.kit, state.level).includes(state.style)) state.style = 'shield';
     state.gear = gearFxOf(state.kit, state.style); state.fx = addFx(talentFx(state.talents, profile.cls), state.gear);
     const max = mods(state).maxHp; state.player.maxHp = max; state.player.hp = Math.min(max, state.player.hp);
@@ -726,7 +728,7 @@ async function start() {
     live = true;
     statsBtn.classList.add('hidden');
     // Every run sets out from the character's own town (the zones out in the wild are laid out afresh as you fly to them).
-    ended = false; runLost = 0;
+    runLost = 0;
     state = newGame(seed, zoneSeed(townSeedOf(), 'town'), buildOf(profile)); prev = state; view.reset(state); view.dress(shownWorn(profile), state.style); runTime = 0;
     paused = true;
     await view.prepare(state); // (the town's scenery and folk, so nothing pops in)
@@ -736,9 +738,6 @@ async function start() {
     showBanner(placeNow(), 'Town');
     cityCards();
   };
-  /** The run is over (complete, died or quit): the character keeps its XP and what it found. */
-  let ended = false;
-  const endRun = () => { if (ended || stale()) return; ended = true; live = false; clearRun(); absorb(profile, state); void pushNow(); };
   let runLost = 0; // greens left behind this run because the bag was full
   const xpBar = () => profile.level >= MAX_LEVEL ? '' : `<div class="bar lvlbar"><i style="width:${profile.xp / xpToNext(profile.level) * 100}%"></i></div>`;
   /** An item's name in its rarity's colour (green, or blue for the Chieftain's rares). */
@@ -861,7 +860,7 @@ async function start() {
         <span>Armour <b>${Math.round(m.armour)} <i>−${armourCut}%</i></b></span>
         <span>Dodge <b>${(m.dodge * 100).toFixed(1)}%</b></span>${m.parry ? `<span>Parry <b>${(m.parry * 100).toFixed(1)}%</b></span>` : ''}${m.blockChance ? `<span>Block <b>${(m.blockChance * 100).toFixed(0)}%</b></span>` : ''}</div>
       <div class="attrs">${CLASS_STATS[profile.cls].map(k => `<div><small>${STAT_NAMES[k]}</small><b>${baseStat(k, s.level, profile.cls)}</b>${tot[k] ? `<i>+${tot[k]}</i>` : '<i></i>'}</div>`).join('')}</div>
-      <h2>Inventory <small>${profile.bag.length} / ${BAG_SIZE}</small></h2>
+      <h2>Inventory <small>${profile.bag.length} / ${bagSize(profile)}</small></h2><div class="purse">${money(profile.gold ?? 0)}</div>
       ${profile.bag.length ? `<div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
         return `<button class="cell" data-item="${it.id}" aria-label="${it.name}">${itemIcon(it, 52)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}</div>`
         : ''}
@@ -949,8 +948,11 @@ async function start() {
   /** What an item is: "Leather Helm", "One-handed Axe", "Ranged Crossbow". */
   const kindLine = (it: Item) => { const a = armourType(it); return a ? `${ARMOUR_NAMES[a]} ${KIND_NAMES[it.kind]}` : `${KIND_NAMES[it.kind]}${it.weapon ? ` ${WEAPON_NAMES[it.weapon]}` : ''}`; };
   /** The other class's: in red, whose it is. */
-  const notMine = (it: Item) => usable(profile.cls, it, profile.level) ? '' : usable(profile.cls, it) ? `<span class="nouse">Requires level ${QUIVER_LEVEL}</span>` : `<span class="nouse">${CLASSES.filter(c => usable(c, it)).map(c => CLASS_NAMES[c]).join(' or ') || CLASS_NAMES[onlyFor(it) ?? 'knight']} only</span>`;
-  const itemCard = (it: Item) => `<div class="itemcard ${it.rarity ?? 'green'}">${itemIcon(it, 56)}<div>${green(it)}<span>${kindLine(it)} · item level ${it.level}</span>${notMine(it)}${baseLine(it) ? `<span class="base">${baseLine(it)}</span>` : ''}<span>${statLine(it)}</span></div></div>`;
+  const notMine = (it: Item) => it.kind === 'junk' ? '' : usable(profile.cls, it, profile.level) ? '' : usable(profile.cls, it) ? `<span class="nouse">Requires level ${QUIVER_LEVEL}</span>` : `<span class="nouse">${CLASSES.filter(c => usable(c, it)).map(c => CLASS_NAMES[c]).join(' or ') || CLASS_NAMES[onlyFor(it) ?? 'knight']} only</span>`;
+  /** An item's card; `price`: its sell price under it (as WoW's), in the bag and at the merchant. */
+  const itemCard = (it: Item, price = false) => it.kind === 'junk'
+    ? `<div class="itemcard poor">${itemIcon(it, 56)}<div>${green(it)}<span>Junk</span>${price ? `<span class="sellp">Sell price ${money(sellPrice(it))}</span>` : ''}</div></div>`
+    : `<div class="itemcard ${it.rarity ?? 'green'}">${itemIcon(it, 56)}<div>${green(it)}<span>${kindLine(it)} · item level ${it.level}</span>${notMine(it)}${baseLine(it) ? `<span class="base">${baseLine(it)}</span>` : ''}<span>${statLine(it)}</span>${price ? `<span class="sellp">Sell price ${money(sellPrice(it))}</span>` : ''}</div></div>`;
   const wornTip = (el: HTMLElement, sl: GearSlot) => {
     const it = profile.worn[sl];
     if (it) tip(el, `<small class="hint">Equipped · ${SLOT_NAMES[sl]}</small>${itemCard(it)}`);
@@ -977,7 +979,7 @@ async function start() {
       ? `<div class="hands">${hands.map(h => `<div class="hand"><small class="hint">vs ${profile.worn[h]?.name ?? `empty ${SLOT_NAMES[h].toLowerCase()}`}</small><div class="diff">${diffLines(it, profile.worn[h])}</div><button class="tequip" data-hand="${h}">${SLOT_NAMES[h]}</button></div>`).join('')}</div>
         <button class="tdiscard alt slim">Discard</button>`
       : `<div class="diff">${diffLines(it, against(profile, it))}</div><div class="row"><button class="tequip half">Equip</button><button class="tdiscard alt half">Discard</button></div>`;
-    const box = tip(el, `${itemCard(it)}${body}`);
+    const box = tip(el, `${itemCard(it, true)}${body}`);
     box.querySelectorAll<HTMLElement>('.tequip').forEach(bt => bt.addEventListener('click', () => { equip(profile, id, bt.dataset.hand as GearSlot | undefined); applyGear(); sfx.equip(); characterScreen(charFrom, true); }));
     box.querySelector('.tdiscard')!.addEventListener('click', () => { discard(profile, id); characterScreen(charFrom, true); });
   };
@@ -1025,7 +1027,7 @@ async function start() {
     });
     $('reset')?.addEventListener('click', () => { profile.talents = {}; saveProfile(profile); applyTalents(); talentScreen(from, true); });
     // (Back to the Character screen it opens from; at the barracks, back to the game.)
-    $('back').addEventListener('click', () => { if (from === 'trainer') { overlay.classList.remove('on', 'page'); inRun = false; paused = false; last = performance.now(); setTimeout(keepRun, 0); } else characterScreen(from); });
+    $('back').addEventListener('click', () => { if (from === 'trainer') trainerScreen(); else characterScreen(from); });
   };
   /** The city's blacksmith (transmog), if you're in the city. */
   const smithy = () => { const z = zone(state.worldSeed); return z.kind === 'town' && z.town ? z.town.pieces.find(q => q.kind.startsWith('t_blacksmith_')) ?? null : null; };
@@ -1037,31 +1039,65 @@ async function start() {
     const ps = z.town.pieces, by = (k: string) => ps.find(q => q.kind.startsWith(k));
     return z.kind === 'town' ? by('t_market_') ?? null : by('t_market_') ?? by('t_tavern_') ?? by('t_blacksmith_') ?? null;
   };
-  /** The merchant: your bag, tap an item to see it and Sell it; Sell all (after an "Are you sure?") empties the bag. */
+  /** The merchant: your money; your bag, tap an item to see it and what it fetches, then Sell; Sell all (after an "Are
+   *  you sure?", with what it all fetches); and the next bag for sale (BAG), once your level's up to it. */
   const shopScreen = (refresh = false) => {
     statsBtn.classList.add('hidden');
-    show(`<button id="shclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Merchant</h1><small class="hint">Tap an item to sell it. What you wear isn't for sale.</small>
-      <h2>Inventory <small>${profile.bag.length} / ${BAG_SIZE}</small></h2>
+    const nb = nextBag(profile), all = profile.bag.reduce((t, it) => t + sellPrice(it), 0);
+    show(`<button id="shclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Merchant</h1>
+      <div class="purse"><small>Your money</small>${money(profile.gold ?? 0)}</div>
+      <h2>Inventory <small>${profile.bag.length} / ${bagSize(profile)}</small></h2><small class="hint">Tap an item to sell it. What you wear isn't for sale.</small>
       ${profile.bag.length ? `<div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
         return `<button class="cell" data-sell="${it.id}" aria-label="${esc(it.name)}">${itemIcon(it, 52)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}</div>`
         : '<small class="hint">Your bag is empty.</small>'}
+      ${nb ? `<h2>Bags</h2><div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${gameIcon('bag')}</span><span class="bt"><b>${nb.name}</b><small>+${nb.slots} inventory slots · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : ''}
       <div class="row"><button id="sellall" class="alt half" ${profile.bag.length ? '' : 'disabled'}>Sell all</button><button id="back" class="half">Back</button></div>`, true, refresh);
     overlay.querySelectorAll<HTMLElement>('[data-sell]').forEach(el => el.addEventListener('click', () => {
       const id = Number(el.dataset.sell), it = profile.bag.find(i => i.id === id);
       if (!it) return;
-      const box = tip(el, `${itemCard(it)}<button class="tsell">Sell</button>`);
-      box.querySelector('.tsell')!.addEventListener('click', () => { discard(profile, id); sfx.sell(); shopScreen(true); });
+      const box = tip(el, `${itemCard(it, true)}<button class="tsell">Sell</button>`);
+      box.querySelector('.tsell')!.addEventListener('click', () => { if (sell(profile, id)) sfx.sell(); shopScreen(true); });
     }));
+    $('buybag')?.addEventListener('click', () => {
+      if (!nb || profile.level < nb.level || !spend(profile, nb.price)) return;
+      profile.bags = (profile.bags ?? 0) + 1; saveProfile(profile); sfx.sell(); showBanner(nb.name, `+${nb.slots} inventory slots`); shopScreen(true);
+    });
     // Sell all: everything in the bag goes (blues too), once you've said you're sure.
     $('sellall').addEventListener('click', () => {
       const box = document.createElement('div'); box.className = 'confirm';
-      box.innerHTML = `<div><h2>Are you sure?</h2><button id="syes" class="danger">Sell all</button><button id="sno" class="alt">Cancel</button></div>`;
+      box.innerHTML = `<div><h2>Are you sure?</h2><p class="hint">Everything in your bag, for ${money(all)}</p><button id="syes" class="danger">Sell all</button><button id="sno" class="alt">Cancel</button></div>`;
       overlay.appendChild(box);
       $('syes').addEventListener('click', () => { if (sellAll(profile)) sfx.sell(); shopScreen(true); });
       $('sno').addEventListener('click', () => box.remove());
     });
     $('shclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => { overlay.classList.remove('on', 'page'); paused = false; last = performance.now(); setTimeout(keepRun, 0); });
+  };
+  /** Training (Steve, 2026-12-17): the class's trainer teaches each ability past level 1 once your level's up to it, for
+   *  coins (MONEY.train), and from MOUNT_LEVEL sells riding (MONEY.riding); talents are learnt here too. */
+  const applyTraining = () => { state.trained = [...(profile.trained ?? [])]; state.rides = !!profile.rides; prev = state; };
+  const trainerScreen = (refresh = false) => {
+    statsBtn.classList.add('hidden');
+    const list = toTrain(profile), gold = profile.gold ?? 0, ride = profile.level >= MOUNT_LEVEL && !profile.rides;
+    const soon = nextLearned(profile.level);
+    const row = (icon: string, name: string, line: string, price: number, id: string) =>
+      `<div class="buyrow"><span class="bi">${icon}</span><span class="bt"><b>${name}</b><small>${line} · ${money(price)}</small></span><button data-train="${id}" ${gold >= price ? '' : 'disabled'}>Train</button></div>`;
+    show(`<button id="trclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${esc(TRAINER[profile.cls].replace(/^\w/, c => c.toUpperCase()))}</h1>
+      <div class="purse"><small>Your money</small>${money(gold)}</div>
+      ${list.length || ride ? list.map(id => row(iconFor(id, mods(state).weapon), NAMES[id], `Level ${ABILITIES[id].level}`, trainPrice(id), id)).join('')
+        + (ride ? row(gameIcon('riding'), 'Riding', 'Mount up as you run', MONEY.riding, 'riding') : '')
+        : `<p class="hint">Nothing new to learn just now.${soon ? ` Come back at level ${soon.level} for ${esc(soon.name)}.` : ''}</p>`}
+      <button id="talents" class="alt">Talents${pointsAt(profile.level) - spent(profile.talents) > 0 ? ` <small>${pointsAt(profile.level) - spent(profile.talents)} to spend</small>` : ''}</button>
+      <button id="back">Back</button>`, true, refresh);
+    overlay.querySelectorAll<HTMLElement>('[data-train]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.train!;
+      if (id === 'riding') { if (!spend(profile, MONEY.riding)) return; profile.rides = true; showBanner('Riding', 'Run a moment to mount up'); }
+      else { if (!spend(profile, trainPrice(id as AbilityId))) return; profile.trained = [...(profile.trained ?? []), id as AbilityId]; showBanner(NAMES[id as AbilityId], 'Learned'); }
+      saveProfile(profile); applyTraining(); sfx.learn(); trainerScreen(true);
+    }));
+    $('talents').addEventListener('click', () => talentScreen('trainer'));
+    $('trclose').addEventListener('click', () => $('back').click());
+    $('back').addEventListener('click', () => { overlay.classList.remove('on', 'page'); inRun = false; paused = false; last = performance.now(); setTimeout(keepRun, 0); });
   };
   /** Transmog at the blacksmith (Steve, 2026-12-15): every armour look you've picked up is kept for good (sold or not);
    *  show any of a slot's over what's worn there, or its own. Changes show at once, on the doll and in the game. */
@@ -1102,23 +1138,41 @@ async function start() {
     });
     $('back').addEventListener('click', () => talentScreen('trainer'));
   };
-  const settingsScreen = (from: 'home' | 'pause' = 'home', again = false) => {
+  /** Settings: a page for each kind (as WoW's options), each a list of buttons that go round their choices. */
+  const settingsScreen = (from: 'home' | 'pause' = 'home') => {
     statsBtn.classList.add('hidden');
-    show(`<h1>Settings</h1><div class="scroll"><button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button><button id="scam" class="alt">Camera: ${cameraMode() === 'behind' ? 'Behind' : 'Top-down'}</button><button id="ssight" class="alt">View distance: ${SIGHTS[sightIndex()].name}</button><button id="sfps" class="alt">Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</button><button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button><button id="smap" class="alt">Mini map: ${mapNorth() ? 'North up' : 'Turns'}</button><div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button><button id="sgfx" class="alt">Graphics</button><button id="sgit" class="alt">Cloud save</button><button id="scredits" class="alt">Credits</button><button id="back">Back</button><div class="build">${location.pathname.replace(/\/$/, '').split('/').pop() || 'farstead'} · ${new Date(__BUILT_AT__).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div></div>`, false, again);
-    const zoomBy = (d: number) => { const z = Math.round(Math.min(ZOOM.max, Math.max(ZOOM.min, zoomLevel() + d)) * 10) / 10; localStorage.setItem(ZOOM_KEY, String(z)); view.zoom = 1 / z; settingsScreen(from, true); };
-    $('zin').addEventListener('click', () => zoomBy(ZOOM.step)); $('zout').addEventListener('click', () => zoomBy(-ZOOM.step));
-    $('ssight').addEventListener('click', () => { const o = SIGHTS[(sightIndex() + 1) % SIGHTS.length]; localStorage.setItem(SIGHT_KEY, String(o.k)); view.setSight(o.k); settingsScreen(from, true); });
-    $('smusic').addEventListener('click', () => { setMusicSetting((musicSetting() + 1) % MUSIC_LEVELS.length); settingsScreen(from, true); });
-    $('sfps').addEventListener('click', () => { localStorage.setItem(FPS_KEY, fpsOn() ? '0' : '1'); fpsEl.hidden = !fpsOn(); settingsScreen(from, true); });
-    $('sguide').addEventListener('click', () => { localStorage.setItem(GUIDE_KEY, guideOn() ? '0' : '1'); settingsScreen(from, true); });
-    $('smap').addEventListener('click', () => { localStorage.setItem(MAP_KEY, mapNorth() ? '0' : '1'); settingsScreen(from, true); });
-    $('scam').addEventListener('click', () => { localStorage.setItem(CAMERA_KEY, cameraMode() === 'behind' ? 'top' : 'behind'); view.cameraMode = cameraMode(); settingsScreen(from, true); });
-    // Difficulty: Easy, Normal, Hard, round again; the run in progress takes it at once (the next camp to wake).
-    $('sdiff').addEventListener('click', () => { profile.difficulty = ((profile.difficulty ?? NORMAL) + 1) % DIFFICULTY.length; saveProfile(profile); state.difficulty = profile.difficulty; prev = state; settingsScreen(from, true); });
+    const PAGES: [string, string][] = [['game', 'Gameplay'], ['camera', 'Camera'], ['ui', 'Interface'], ['sound', 'Sound']];
+    show(`<h1>Settings</h1><div class="scroll">${PAGES.map(([k, n]) => `<button class="alt" data-page="${k}">${n}</button>`).join('')}<button id="sgfx" class="alt">Graphics</button><button id="sgit" class="alt">Cloud save</button><button id="scredits" class="alt">Credits</button><button id="back">Back</button><div class="build">${location.pathname.replace(/\/$/, '').split('/').pop() || 'farstead'} · ${new Date(__BUILT_AT__).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div></div>`);
+    for (const el of overlay.querySelectorAll<HTMLElement>('[data-page]')) el.addEventListener('click', () => settingsPage(el.dataset.page as SettingsPage, from));
     $('sgit').addEventListener('click', () => githubScreen(from));
     $('sgfx').addEventListener('click', () => graphicsScreen(from));
     $('scredits').addEventListener('click', () => creditsScreen(from));
     $('back').addEventListener('click', () => (from === 'pause' ? pauseMenu() : title()));
+  };
+  type SettingsPage = 'game' | 'camera' | 'ui' | 'sound';
+  const settingsPage = (page: SettingsPage, from: 'home' | 'pause', again = false) => {
+    const again_ = () => settingsPage(page, from, true);
+    const TITLE: Record<SettingsPage, string> = { game: 'Gameplay', camera: 'Camera', ui: 'Interface', sound: 'Sound' };
+    const body: Record<SettingsPage, string> = {
+      game: `<button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button><button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button>`,
+      camera: `<button id="scam" class="alt">Camera: ${cameraMode() === 'behind' ? 'Behind' : 'Top-down'}</button><div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div><button id="ssight" class="alt">View distance: ${SIGHTS[sightIndex()].name}</button>`,
+      ui: `<button id="smap" class="alt">Mini map: ${mapNorth() ? 'North up' : 'Turns'}</button><button id="sfps" class="alt">Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</button>`,
+      sound: `<button id="ssound" class="alt">Sound: ${isMuted() ? 'Off' : 'On'}</button><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button>`,
+    };
+    show(`<h1>${TITLE[page]}</h1><div class="scroll">${body[page]}<button id="back">Back</button></div>`, false, again);
+    const on = (id: string, f: () => void) => document.getElementById(id)?.addEventListener('click', () => { f(); again_(); });
+    const zoomBy = (d: number) => { const z = Math.round(Math.min(ZOOM.max, Math.max(ZOOM.min, zoomLevel() + d)) * 10) / 10; localStorage.setItem(ZOOM_KEY, String(z)); view.zoom = 1 / z; };
+    on('zin', () => zoomBy(ZOOM.step)); on('zout', () => zoomBy(-ZOOM.step));
+    on('ssight', () => { const o = SIGHTS[(sightIndex() + 1) % SIGHTS.length]; localStorage.setItem(SIGHT_KEY, String(o.k)); view.setSight(o.k); });
+    on('smusic', () => setMusicSetting((musicSetting() + 1) % MUSIC_LEVELS.length));
+    on('ssound', toggleMute);
+    on('sfps', () => { localStorage.setItem(FPS_KEY, fpsOn() ? '0' : '1'); fpsEl.hidden = !fpsOn(); });
+    on('sguide', () => localStorage.setItem(GUIDE_KEY, guideOn() ? '0' : '1'));
+    on('smap', () => localStorage.setItem(MAP_KEY, mapNorth() ? '0' : '1'));
+    on('scam', () => { localStorage.setItem(CAMERA_KEY, cameraMode() === 'behind' ? 'top' : 'behind'); view.cameraMode = cameraMode(); });
+    // Difficulty: Easy, Normal, Hard, round again; the run in progress takes it at once (the next camp to wake).
+    on('sdiff', () => { profile.difficulty = ((profile.difficulty ?? NORMAL) + 1) % DIFFICULTY.length; saveProfile(profile); state.difficulty = profile.difficulty; prev = state; });
+    $('back').addEventListener('click', () => settingsScreen(from));
   };
   /** Graphics (gfx.ts): each setting a button that goes round its choices, in effect at once (anti-aliasing from the
    *  next launch); Reset puts them all back. */
@@ -1299,14 +1353,13 @@ async function start() {
     show(`<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button><h1>Paused</h1>
       <div class="runlevel"><div><b>${DIFFICULTY[state.difficulty].name}</b><small class="con ${con(questLevel(baseOf(state)), state.level)}">Mobs level ${baseOf(state)}–${baseOf(state) + MOB.band}</small></div></div><button id="resume">Resume</button>
       <button id="pstats" class="alt">Settings</button>
-      <button id="savequit" class="alt">Change character</button>
       <button id="quit" class="alt">Quit</button>`);
     $('mute').addEventListener('click', toggleMute);
     $('pstats').addEventListener('click', () => settingsScreen('pause'));
     $('resume').addEventListener('click', () => { overlay.classList.remove('on', 'page'); inRun = false; charFrom = 'home'; paused = false; last = performance.now(); });
-    $('quit').addEventListener('click', () => { inRun = false; charFrom = 'home'; runOver(); });
-    // Change character: the run's kept as it is (not ended), and to the character select; Enter world carries it on.
-    $('savequit').addEventListener('click', () => { inRun = false; charFrom = 'home'; keepRun(); void pushNow(); live = false; atHome(true); title(); });
+    // Quit: logging out, as WoW's. Nothing ends: the world's kept just as it is (where he is, his quests) and it's to
+    // the character select; Enter world carries on from there (Steve 2026-12-17: no runs).
+    $('quit').addEventListener('click', () => { inRun = false; charFrom = 'home'; keepRun(); absorb(profile, state); void pushNow(); live = false; atHome(true); title(); });
   }
   // Pause by itself when the app goes to the background.
   // Leaving the app: everything's saved here and sent to GitHub.
@@ -1329,7 +1382,7 @@ async function start() {
     try {
       const res = await fetch(`version.txt?t=${Date.now()}`, { cache: 'no-store' });
       const v = res.ok ? (await res.text()).trim() : '';
-      if (v && v !== __BUILT_AT__) { if (live && !ended) updateReady = true; else { keepRun(); location.reload(); } }
+      if (v && v !== __BUILT_AT__) { if (live) updateReady = true; else { keepRun(); location.reload(); } }
     } catch { /* offline: carry on */ }
   };
   setInterval(() => { if (paused && !document.hidden) void checkVersion(); }, 120000); // (and now and then on a menu)
@@ -1346,12 +1399,6 @@ async function start() {
 
   // Quit: the character's progress is kept (their level, gear and quests handed in), the zone they were in isn't;
   // straight to the character select, no summary (there's no run to sum up).
-  const runOver = () => {
-    trackRunEnd(state, runTime, false);
-    endRun();
-    document.body.classList.add('menu');
-    title();
-  };
 
   let last = performance.now();
   let goal: ReturnType<typeof objective> = null, goalAt = 0, goalQuest = '';
@@ -1378,7 +1425,7 @@ async function start() {
         while (acc >= TICK) {
           prev = state;
           const inp = toWorld(controls.read());
-          inp.bagFull = profile.bag.length >= BAG_SIZE; inp.bagRoom = Math.max(0, BAG_SIZE - profile.bag.length); // (gear looted past it stays in the body) // (a quest's reward then lands at your feet, and loot stays on the ground)
+          inp.bagFull = profile.bag.length >= bagSize(profile); inp.bagRoom = Math.max(0, bagSize(profile) - profile.bag.length); // (gear looted past it stays in the body) // (a quest's reward then lands at your feet, and loot stays on the ground)
           if (pendingAbandon !== null) { inp.abandon = pendingAbandon; pendingAbandon = null; }
           if (pendingTalk !== null) { inp.talk = pendingTalk; inp.pick = pendingPick; pendingTalk = null; pendingPick = 0; }
           if (pendingHearth) { inp.hearth = true; pendingHearth = false; }
@@ -1416,7 +1463,8 @@ async function start() {
             if (e.type === 'questDone') {
               profile.recent = structuredClone(state.recent); saveProfile(profile); // (the quests handed in per zone, kept with the character: ZONE_UNLOCK)
               setTimeout(() => { keepRun(); void pushNow(); }, 0); // (once this tick's state is in)
-              showBanner('Quest complete', `+${e.xp} XP`);
+              if (e.coin) { profile.gold = (profile.gold ?? 0) + e.coin; saveProfile(profile); } // (its coins: MONEY.quest)
+              showBanner('Quest complete', `+${e.xp} XP${e.coin ? ` · ${money(e.coin)}` : ''}`);
               // (A follow-up from them straight away: their ! is back.)
               const g = state.givers[e.giver];
               if (g?.status === 'offer') setTimeout(() => showBanner('More work', `${questDef(state, g.quest).name} · from the same giver`), 2200);

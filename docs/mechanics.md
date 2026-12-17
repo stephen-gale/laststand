@@ -4,7 +4,7 @@ Every rule and number in the game. Numbers live in code (`src/engine/tuning.ts`,
 `src/engine/loot.ts`, `src/engine/world.ts`); keep this file in step with them. `src/engine/mechanics.test.ts` checks
 the talent, shrine, suffix and enemy tables against the code. Four classes: the Warrior, the Hunter, the Mage and the Rogue (below). Why things are the way they are: `docs/design.md`.
 
-## The character (kept between runs)
+## The character (kept)
 Early-WoW style: the character levels up for good, talents change the abilities, and gear (greens only, for now) adds
 stats. Everything is saved in the browser (`warrior-character`).
 - **Levels 1–30.** **Quests** give most of the XP, kills a little; it's kept whatever happens to the run (died or
@@ -27,7 +27,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   "Talents" (the building no longer glows: Steve found it looked on fire). Talents aren't on the Character screen at all, and no red dot shows for a point to spend.
   With the first point a card explains talents (once per character, after the ding's new-ability cards): what they do, and that
   they're spent at the class's trainer (named) back in the city, shown as that building from your own city, turning slowly.
-- **The horse** (from **level 20**): run for **3 s** (moving, not fighting, not hurt) and
+- **The horse** (from **level 20**, once **Riding** is bought from the class's trainer for **2 gold**, MONEY.riding; characters already 20 before money came in have it): run for **3 s** (moving, not fighting, not hurt) and
   you're instantly mounted: a horse under you, **60% faster**. You stay up standing still; fighting, any ability, or
   being hurt, puts you straight back on foot (and stopping before you're up starts
   the count again). Nothing changes its speed (MOUNT in tuning.ts). No timer takes it away.
@@ -46,8 +46,26 @@ stats. Everything is saved in the browser (`warrior-character`).
   tap a worn piece to see it. Changes made from the pause menu work straight away.
 - **Selling is done at a merchant**, not from the Character screen (Steve, 2026-12-17): tap the city's **market**, or a
   settlement's market, tavern or blacksmith (every settlement has a tavern or blacksmith: it's given every chance to
-  fit), for the **Merchant**: the inventory grid; tap an item to see it and **Sell** it, or **Sell all** to empty the
-  inventory, blues too (what's worn stays), after an "Are you sure?" (Sell all / Cancel).
+  fit), for the **Merchant**: your money, the inventory grid; tap an item to see it and its sell price and **Sell** it,
+  or **Sell all** to empty the inventory, blues too (what's worn stays), after an "Are you sure?" with what it all
+  fetches (Sell all / Cancel); and the next **bag** for sale.
+- **Money** (Steve, 2026-12-17; `MONEY`, `BAG` and `JUNK` in `src/engine/tuning.ts`), in copper, shown as WoW's gold,
+  silver and copper coins (100 to the next; `src/ui/money.ts`), kept on the character (`gold`). **Earned:** selling at
+  a merchant (junk its own worth; gear `5 + 6 × item level` copper for a green, ×0.25 grey, ×2.5 blue, ×4 epic) and
+  every quest handed in (`10 + 5 × the quests' level`, shown with its XP). **Spent:** training, riding and bags. Nothing
+  costs anything by the hour (no repairs).
+- **Grey junk:** a kill has a **40%** chance (a boss or rare elite always, worth ×4) of a piece of junk in its body,
+  looted with the rest, named for what it was (JUNK: beasts a Broken Fang or Ragged Pelt, birds a Bent Feather, bugs
+  Cracked Chitin, undead Bone Fragments, elementals a Dull Shard, oozes Murky Residue, people a Torn Cloth Scrap...),
+  worth `2 + 3 × the mob's level` copper ±30%. It can't be worn: it fills the bag until sold (or discarded).
+- **Bags:** the inventory holds **24**; a merchant sells bags one after another, each adding slots for good: Linen
+  Pouch +4 (10 silver, level 1), Woollen Satchel +6 (40 silver, level 8), Traveller's Pack +8 (1.5 gold, level 15),
+  Silk Haversack +8 (4 gold, level 22): 50 in all.
+- **Training:** each ability past level 1 opens at its level (the ding's card says where to train it and the price),
+  then is bought at the class's trainer (tap its building in the city: the **trainer screen** lists what's ready, each
+  with its price, `level² × 1.2` copper rounded clean (to 10 copper under a silver, 50 copper under 10 silver, then whole silver: 20c at level 4, 1s 50c at 12, 5s at 20), plus Riding from level 20, and a Talents button). Untrained, its button
+  doesn't show and its tooltip says to train it. Passives come by themselves. Characters from before money came in
+  keep every ability their level had given them (`trained` on the character; the engine's `State.trained`).
 - **A new character** starts with a poor (grey) **Worn Shortsword** and **Battered Buckler** on and nothing else.
   Unarmoured, he shows no helm, a brown cloth shirt (no cape), brown cloth trousers, bare hands and sandals.
 - Greens go into the inventory **the moment you pick them up**: on if their slot is empty (working at once; armour,
@@ -65,18 +83,21 @@ brings the world up with you, and changing the difficulty mid-run takes from the
 difficulty and the band ("Mobs level 8–12", coloured by how its middle compares with your level). Greens drop from
 the band's bottom up to five above it.
 
-## A run
+## The world (no runs)
+- **There are no runs** (Steve 2026-12-17: "Remove the concept of a run"). Each character has one world that goes on
+  for good, as WoW's: where they are, their quests, the zones they've opened. Nothing ends it; **Quit** (pause menu,
+  Resume, Settings, Quit) is logging out: everything's kept as it is and it's to the character select. (In the code
+  the world in progress is still the `RunSave` in `src/ui/runSave.ts`.)
 - The home screen is a **character select**, as WoW's: the picked character on a dais (swipe to spin), their name in
   their class's colour (`CLASS_COLOUR` in `src/ui/classes.ts`), level, race and class and where they are (the zone their
-  run is in, or their city); a strip of every character (tap to pick; the last card, **+ New**, makes one) and
+  world is in, or their city); a strip of every character (tap to pick; the last card, **+ New**, makes one) and
   **Enter world**. Behind the dais, their race's homeland (`RACE_SCENE` in `src/ui/charStage.ts`: scenery, sky, light,
-  snow, fireflies or motes, and the ambience of the matching zone). (Settings top right, the Character screen in the pause menu). Picking only shows them; Enter world as
-  another character swaps them in first (a reload, then straight in). Enter world carries on the run left with **Change character** (pause menu), just where you were; with none, a new run
-  from your town. Change character keeps the run (nothing ends) and goes to the character select; a reload there stays
-  there (for that session). **Opening the game goes straight into the world** as the character last played (into their
-  run, or a new one from their town); only a first-time player starts on the character select.
-- You start in **your town**, by its flight master just inside the south gate, at full health, with your level, talents
-  and gear; its name comes up. The town is kept from run to run; **New town**, under a divider at the foot of the
+  snow, fireflies or motes, and the ambience of the matching zone). (Settings top right; the Character screen is the portrait in the world). Picking only shows them; Enter world as
+  another character swaps them in first (a reload, then straight in). Enter world carries on just where you were when you quit; a brand-new character starts in their
+  town. A reload on the character select stays there (for that session). **Opening the game goes straight into the
+  world** as the character last played, where they were; only a first-time player starts on the character select.
+- A new character starts in **your town**, by its flight master just inside the south gate, at full health, with your level, talents
+  and gear; its name comes up. The town is kept; **New town**, under a divider at the foot of the
   flight master's list, asks "You will leave [the town] forever. Continue?" and, on Continue, lays out a new one and
   flies you there (your quests carry on), kept from then on. Its gates are shut: the flight master flies you out to the zones.
 - **The quest loop** (Steve, 2026-12-15; every zone, 2026-12-17): **every zone out in the wild has quests**: land
@@ -485,10 +506,8 @@ the band's bottom up to five above it.
   the flight master and loot show on it all the same, and the mini map is never fogged (as WoW's). Every place found
   in one visit: "[zone] explored" (and its achievement). Not in the city.
 - Health comes back at **8 per second** after **5 s** without being hurt.
-- **Dying ends the run** (summary: XP gained, kills, time, greens found), back to the home screen. You keep the XP and
-  the greens.
-- Stats (the bar-chart button on the home screen) shows time played in runs, enemies defeated and a count of each
-  enemy type over all runs (it also tracks greens found and shrines used).
+- Stats are kept behind the scenes (time played, enemies defeated and a count of each enemy type, greens found,
+  shrines used) for the achievements; there's no Stats screen.
 
 ## Who lives where (checked against WoW, 2026-12-17)
 Steve: each mob kind lives where its WoW counterpart does; a kind shared by two zones only where it would be odd missing from
@@ -1099,7 +1118,7 @@ block button, no parry window.
 - Hits have hit-stop: 50 ms (a swing), 80 ms (Charge), 100–160 ms (abilities), 70 ms on a crit.
 
 ## Warrior
-Abilities are learned by level (the button appears then): **Charge is the big button** in the corner (dragging it
+Abilities open by level and are then **trained** at the class's trainer for coins (see Money; the button appears once trained): **Charge is the big button** in the corner (dragging it
 walks, as dragging anywhere does), the rest in an arc round it; **Overpower** and **Execute** pop up, gold, **over the warrior's head** (side by side when both are ready)
 only while they can be used. An ability pressed without the rage shakes and nothing happens. Their damage is
 in units of a normal swing (43 at level 1): ×1 with a shield, ×1.3 two-handed, ×0.85 dual wield.

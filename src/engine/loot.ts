@@ -6,11 +6,12 @@
 // Agility, Spirit). Greens (uncommon) have one suffix; blues (rare) two different ones and a name of their own. One
 // suffix pool for everything.
 import { rand } from './rng';
+import { MONEY } from './tuning';
 import type { Effects } from './talents';
 
 // ── Slots ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 /** What an item is: an armour piece, a one-handed weapon (main or off hand), a shield or a two-handed weapon. */
-export type ItemKind = 'head' | 'shoulders' | 'chest' | 'hands' | 'legs' | 'feet' | 'one' | 'shield' | 'two' | 'ranged' | 'quiver' | 'orb'; // (orb: the Mage's off-hand, worn in the quiver's slot)
+export type ItemKind = 'head' | 'shoulders' | 'chest' | 'hands' | 'legs' | 'feet' | 'one' | 'shield' | 'two' | 'ranged' | 'quiver' | 'orb' | 'junk'; // (orb: the Mage's off-hand, worn in the quiver's slot; junk: grey vendor trash, worn nowhere)
 /** Where it's worn: the six armour slots, and the weapon slots of the three fighting styles (sword and shield: main
  *  hand + shield; two-handed; dual wield: main hand + off hand). */
 export type GearSlot = 'head' | 'shoulders' | 'chest' | 'hands' | 'legs' | 'feet' | 'main' | 'off' | 'shield' | 'two' | 'ranged' | 'quiver';
@@ -23,10 +24,10 @@ export const SLOT_NAMES: Record<GearSlot, string> = {
 };
 export const KIND_NAMES: Record<ItemKind, string> = {
   head: 'Helm', shoulders: 'Shoulders', chest: 'Chest', hands: 'Gloves', legs: 'Leggings', feet: 'Boots',
-  one: 'One-handed', shield: 'Shield', two: 'Two-handed', ranged: 'Ranged', quiver: 'Quiver', orb: 'Held in off-hand',
+  one: 'One-handed', shield: 'Shield', two: 'Two-handed', ranged: 'Ranged', quiver: 'Quiver', orb: 'Held in off-hand', junk: 'Junk',
 };
 /** The slots an item can go in (a one-handed weapon in either hand). */
-export const slotsFor = (k: ItemKind): GearSlot[] => (k === 'one' ? ['main', 'off'] : k === 'orb' ? ['quiver'] : [k]);
+export const slotsFor = (k: ItemKind): GearSlot[] => (k === 'one' ? ['main', 'off'] : k === 'orb' ? ['quiver'] : k === 'junk' ? [] : [k]);
 
 /** The fighting styles, by the weapons worn: sword and shield, two-handed, dual wield. */
 export type Style = 'shield' | 'two' | 'dual';
@@ -193,7 +194,7 @@ export const MAIL_BRACKETS = ['Ringmail', 'Chainmail', 'Scalemail', 'Banded', 'W
 /** Which class an item level belongs to: 1–5 Recruit's, 6–10 Iron … 26–30 Champion's. */
 export const bracketOf = (level: number) => Math.max(0, Math.min(BRACKETS.length - 1, Math.floor((level - 1) / 5)));
 /** Base names. */
-type ArmourKind = Exclude<ItemKind, 'one' | 'two' | 'ranged' | 'quiver' | 'orb'>;
+type ArmourKind = Exclude<ItemKind, 'one' | 'two' | 'ranged' | 'quiver' | 'orb' | 'junk'>;
 const NOUNS: Record<ArmourKind, string> = { head: 'Helm', shoulders: 'Pauldrons', chest: 'Breastplate', hands: 'Gauntlets', legs: 'Legplates', feet: 'Sabatons', shield: 'Shield' };
 const LEATHER_NOUNS: Record<ArmourKind, string> = { head: 'Hood', shoulders: 'Shoulderpads', chest: 'Jerkin', hands: 'Gloves', legs: 'Breeches', feet: 'Boots', shield: 'Shield' };
 const CLOTH_NOUNS: Record<ArmourKind, string> = { head: 'Cowl', shoulders: 'Mantle', chest: 'Robe', hands: 'Gloves', legs: 'Leggings', feet: 'Slippers', shield: 'Shield' };
@@ -216,7 +217,7 @@ const namer = (owner: ClassId, cls?: ClassId): ClassId =>
 /** A piece's plain name: its class (bracket), then the piece. `cls`, who it drops for: the Paladin's plate and weapons
  *  take his own last class's name (Sunforged) where the Warrior's are Iron Vow; likewise leather (namer). */
 export const baseName = (kind: ItemKind, level: number, weapon?: WeaponType, material?: ArmourType, cls?: ClassId) =>
-  `${BRACKETS_OF[namer(ownerOf(kind, weapon, material), cls)][bracketOf(level)]} ${kind === 'quiver' ? 'Quiver' : kind === 'orb' ? 'Orb' : kind === 'one' || kind === 'ranged' ? ONE_NOUNS[weapon!] : kind === 'two' ? TWO_NOUNS[weapon!] : (material === 'leather' ? LEATHER_NOUNS : material === 'cloth' ? CLOTH_NOUNS : material === 'mail' ? MAIL_NOUNS : NOUNS)[kind]}`;
+  `${BRACKETS_OF[namer(ownerOf(kind, weapon, material), cls)][bracketOf(level)]} ${kind === 'quiver' ? 'Quiver' : kind === 'orb' ? 'Orb' : kind === 'one' || kind === 'ranged' ? ONE_NOUNS[weapon!] : kind === 'two' ? TWO_NOUNS[weapon!] : (material === 'leather' ? LEATHER_NOUNS : material === 'cloth' ? CLOTH_NOUNS : material === 'mail' ? MAIL_NOUNS : NOUNS)[kind as ArmourKind]}`;
 
 /** A blue's name: its own, from the class's word and a word for the piece ("Gravewatch Helm", "Bonesplitter"). */
 const ROOTS = [
@@ -342,7 +343,12 @@ export interface Item {
   damage?: number; // weapons: damage rating
   suffixes: string[]; // one (green) or two (blue)
   stats: Partial<Record<Stat, number>>; // attribute points, from the suffixes
+  value?: number; // junk: what a merchant pays for it, in copper (gear's is worked out: sellPrice)
+  icon?: string; // junk: its icon (`j_*` in src/ui/gameIcons.ts)
 }
+/** What a merchant pays for an item, in copper (MONEY): junk its own worth; gear by its item level and rarity. */
+export const sellPrice = (it: Item) => it.kind === 'junk' ? it.value ?? 1
+  : Math.max(1, Math.round(MONEY.green(it.level) * (it.rarity === 'poor' ? MONEY.poor : it.rarity === 'blue' ? MONEY.blue : it.rarity === 'epic' ? MONEY.epic : 1)));
 /** Rarity colours, WoW-style: green uncommon, blue rare. */
 export const RARITY_COLOUR: Record<Rarity, number> = { poor: 0x9d9d9d, green: 0x1eff00, blue: 0x2a8cff, epic: 0xa335ee };
 /** What a new character starts with: a poor (grey) sword and shield (the Knight), bow (the Archer) or wand (the Mage). */

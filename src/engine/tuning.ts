@@ -1043,3 +1043,49 @@ export const PET_IDS = (Object.keys(PET_FAMILIES) as PetFamily[]).filter(f => !P
 export const DEMON_IDS = (Object.keys(PET_FAMILIES) as PetFamily[]).filter(f => PET_FAMILIES[f].demon);
 /** The level a demon answers the Warlock from. */
 export const demonLevel = (f: PetFamily) => PET_FAMILIES[f].level ?? 1;
+
+/** Money (Steve, 2026-12-17: "Do mount, bags, training. Also have some mobs drop greys"), in copper: 100 copper a
+ *  silver, 100 silver a gold, as WoW. Earned by selling at a merchant and from quests; spent on training, riding and
+ *  bags. Nothing costs anything by the hour (no repairs, no upkeep): it's only ever spent when you choose. */
+export const MONEY = {
+  /** A kill's chance of a piece of grey junk in its body (a boss's or rare elite's: always, and worth `boss` times as much). */
+  junkChance: 0.4, junkBoss: 4,
+  /** What a piece of junk sells for at a mob's level (± `spread`). */
+  junk: (level: number) => 2 + level * 3, spread: 0.3,
+  /** What gear sells for: a green at its item level; a grey (worn starter gear) `poor` of that; a blue and an epic more. */
+  green: (level: number) => 5 + level * 6, poor: 0.25, blue: 2.5, epic: 4,
+  /** A quest handed in: coins on top of its XP, at the quests' level. */
+  quest: (level: number) => 10 + level * 5,
+  /** Training an ability at your class's trainer, by the level it's learnt at (those of level 1 come free), rounded to
+   *  a clean price (Steve: "cleaner numbers"): 10 copper steps under a silver, 50 under 10 silver, then whole silver. */
+  train: (level: number) => { const c = level * level * 1.2, step = c < 100 ? 10 : c < 1000 ? 50 : 100; return Math.max(10, Math.round(c / step) * step); },
+  /** Riding (from MOUNT_LEVEL), bought from your trainer: the big thing to save up for. */
+  riding: 20000,
+};
+/** The bags a merchant sells, one after another, each adding its slots to the inventory (it starts at BAG.base). */
+export const BAG = {
+  base: 24,
+  bags: [
+    { name: 'Linen Pouch', slots: 4, price: 1000, level: 1 },
+    { name: 'Woollen Satchel', slots: 6, price: 4000, level: 8 },
+    { name: "Traveller's Pack", slots: 8, price: 15000, level: 15 },
+    { name: 'Silk Haversack', slots: 8, price: 40000, level: 22 },
+  ],
+};
+/** Grey junk (vendor trash), by what dropped it: the first rule whose pattern matches the mob's type id; each piece a name
+ *  and its icon (src/ui/gameIcons.ts, `j_*`). The last rule catches everyone else (people: bandits, cultists, pirates). */
+export const JUNK: { match: RegExp; items: [string, string][] }[] = [
+  { match: /imp|voidwalker|succubus|felguard|felhound|dreadlord|infernal|satyr/, items: [['Fel Ash', 'j_shard'], ['Chipped Horn', 'j_horn'], ['Smouldering Cinder', 'j_shard']] },
+  { match: /whelp|drake|wyrm|drakonid|sailback/, items: [['Scorched Scale', 'j_scale'], ['Broken Talon', 'j_claw'], ['Charred Horn', 'j_horn']] },
+  { match: /owl|vulture|roc$|harpy|gryphon|hippogryph|pterrordax|bat$|nightwing|birb|strider|moonkin|chimaera|windserpent|skycoil|faerie/, items: [['Bent Feather', 'j_feather'], ['Hollow Bone', 'j_bone'], ['Ruffled Plume', 'j_feather']] },
+  { match: /spider|scorpid|silithid|wasp|cryptfiend|grub|fencreeper|armabee/, items: [['Cracked Chitin', 'j_chitin'], ['Severed Leg', 'j_claw'], ['Broken Stinger', 'j_chitin']] },
+  { match: /crab|makrura|turtle|finback|jawbrute|tentacle/, items: [['Cracked Shell', 'j_shell'], ['Briny Claw', 'j_claw'], ['Slimy Shell', 'j_shell']] },
+  { match: /raptor|rex|saurus|tops|crocolisk|basilisk|lizard|serpent|snake|frog|tarbeast/, items: [['Cracked Scale', 'j_scale'], ['Shed Skin', 'j_hide'], ['Dull Claw', 'j_claw']] },
+  { match: /ooze|bogtyrant/, items: [['Murky Residue', 'j_slime'], ['Sticky Goo', 'j_slime']] },
+  { match: /treant|thornhulk|prickling|mush|spore|dryad|bogbeast/, items: [['Withered Leaf', 'j_leaf'], ['Rotting Bark', 'j_leaf'], ['Squashed Mushroom', 'j_mushroom']] },
+  { match: /elemental|golem|giant|rockcaller|earthcaller|rimefiend|redgale|snowling/, items: [['Dull Shard', 'j_shard'], ['Crumbled Stone', 'j_shard'], ['Cooled Ember', 'j_shard']] },
+  { match: /shredder|harvest|sparkwright|radguard|gunner/, items: [['Bent Gear', 'j_gear'], ['Rusty Bolts', 'j_gear']] },
+  { match: /skel|zombie|ghoul|ghost|wraith|banshee|apparition|lich|abom|necro|grave|deathstalker|drowned|mossflayer|mosscannibal|deadfurbolg|gargoyle|plague|minion|brute|chieftain|^archer$|^guard$/, items: [['Bone Fragments', 'j_bone'], ['Rotten Rag', 'j_cloth'], ['Cracked Skull', 'j_bone']] },
+  { match: /wolf|worg|hyena|lion|tiger|panther|saber|bear|boar|fox|gorilla|silverback|yeti|kodo|bull|stag|thunderhoof|monkroose|furbolg|rat$|owlbeast|matriarch|tyrantking|hound/, items: [['Broken Fang', 'j_fang'], ['Ragged Pelt', 'j_hide'], ['Cracked Claw', 'j_claw'], ['Torn Hide', 'j_hide']] },
+  { match: /./, items: [['Torn Cloth Scrap', 'j_cloth'], ['Tarnished Earring', 'j_trinket'], ['Cracked Vial', 'j_vial'], ['Frayed Rag', 'j_cloth']] },
+];

@@ -55,8 +55,8 @@ export const iconFor = (id: AbilityId, weapon: Weapon = 'sword') => { if (PAINTE
 
 /** The cluster sits in the bottom-right corner (300 × 280): Charge big in the corner (dragging it also walks); round
  *  its upper left a fan 128 px out, 40° apart, centred on 135° (straight up-left), so it widens evenly both ways as more
- *  are learned (all four: 195°, 155°, 115°, 75°), 60 px buttons, well-rounded squares (style.css) whose corners and
- *  rims (4 px) clear each other by a gap (Steve, 2026-12-17: at 34° the squares' corners overlapped);
+ *  are learned (all four: 195°, 155°, 115°, 75°), 60 px buttons, circles (style.css; Steve, 2026-12-17: the
+ *  rounded squares' corners overlapped at 34°, then "let's try them as circles"), rims (4 px) a clear gap apart;
  *  the style button (52 px) at the far left. Positions are centres in px from the cluster's bottom-left corner. */
 export const CLUSTER = { w: 300, h: 280 };
 export const STRIKE = { x: 222, y: 80, size: 104 };
@@ -67,8 +67,8 @@ export const POPUPS = ['overpower', 'execute'] as const;
 export type ArcAbility = AbilityId;
 export const ARC_IDS: ArcAbility[] = ['heroic', 'cleave', 'rend', 'thunderclap'];
 export const FAN = { r: 128, step: 40, mid: 135 };
-/** How far a button reaches past its half-width along the fan (a rounded square's corner at 45°, plus its 4 px rim). */
-export const REACH = (size: number) => size / 2 * Math.SQRT2 - size / 3 * (Math.SQRT2 - 1) + 4;
+/** How far a button reaches from its centre: a circle's radius plus its 4 px rim. */
+export const REACH = (size: number) => size / 2 + 4;
 /** Where the abilities you have sit: a fan centred on `FAN.mid`, `FAN.step` apart, in ARC_IDS order (lower left first). */
 export const fan = (ids: ArcAbility[]): Partial<Record<ArcAbility, { x: number; y: number }>> =>
   Object.fromEntries(ids.map((id, i) => [id, at(FAN.r, FAN.mid + ((ids.length - 1) / 2 - i) * FAN.step)]));

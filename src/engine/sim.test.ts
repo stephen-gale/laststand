@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { canLoot, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, townOf, newGame, objective, objectives, questDef, setStyle, step, zoneBefore, zoneLock, zoneOpen } from './sim';
 import { route } from './nav';
 import { type QuestId, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, SHRINE, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
-import { BRACKETS_OF, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, stylesOf, usable, type Item } from './loot';
+import { BRACKETS_OF, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, stylesOf, usable, type Item } from './loot';
 import { CELL, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneSeed, type ZoneKind } from './world';
 import { CITY_NAME, SIDE_OUT, inTown } from './town';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { MARK_NAMES } from './landmarks';
 import { landingPlace, placesOf } from './explore';
-import { GHOST, HEARTH, PASSIVE, ZONE_LEVEL, ZONE_UNLOCK, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
+import { JUNK, MONEY, GHOST, HEARTH, PASSIVE, ZONE_LEVEL, ZONE_UNLOCK, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
 import type { Enemy, GameEvent, Giver, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -200,6 +200,14 @@ describe('abilities', () => {
     const r = run(h, 1, press('heroic'));
     expect(r.events.some(e => e.type === 'ability' && e.id === 'heroic')).toBe(true); expect(r.s.player.gcd).toBeGreaterThan(0); // (straight away, on the global cooldown)
     expect(mods(at(19)).riding).toBe(false); expect(mods(at(MOUNT_LEVEL)).riding).toBe(true);
+    // Training (Steve, 2026-12-17): an ability past level 1 only once trained; riding only once bought.
+    const u = at(ABILITIES.thunderclap.level); u.trained = [];
+    expect(mods(u).knows('heroic')).toBe(ABILITIES.heroic.level <= 1);
+    expect(mods(u).knows('thunderclap')).toBe(false);
+    u.trained = ['thunderclap']; expect(mods(u).knows('thunderclap')).toBe(true);
+    const nr = at(MOUNT_LEVEL); nr.rides = false; expect(mods(nr).riding).toBe(false);
+    nr.rides = true; expect(mods(nr).riding).toBe(true);
+    expect(newGame(1, 7, { level: 12, xp: 0, trained: ['thunderclap'], rides: false }).trained).toEqual(['thunderclap']);
   });
 
   it('Heroic Strike: a blow of its own at once (more damage), paid when used, on the global cooldown; it gives no rage', () => {
@@ -902,7 +910,7 @@ describe('a run', () => {
     r = run(t, secs(5), { strike: true });
     expect(r.events.some(e => e.type === 'bossDown')).toBe(true);
     expect(r.events.some(e => e.type === 'questReady')).toBe(true);
-    expect(r.events.filter(e => e.type === 'drop' || e.type === 'bodyDrop')).toHaveLength(0); // nothing of his own: the quest's reward comes from its giver
+    expect(r.events.filter(e => (e.type === 'drop' || e.type === 'bodyDrop') && e.item.kind !== 'junk')).toHaveLength(0); // nothing of his own but junk: the quest's reward comes from its giver
     expect(r.s.boss).toBeNull();
     expect(r.s.phase).toBe('fight');
     const h = talkTo(structuredClone(r.s), 0), done = h.events.find(e => e.type === 'questDone');
@@ -1184,6 +1192,22 @@ describe('gear', () => {
     expect(moved).toBe(true);
     expect(far).toBeLessThanOrEqual((C3.area !== undefined ? SPREAD.wander : WANDER.radius) + 0.6); // (a little give: bodies push each other apart; a lone wanderer goes further)
   });
+  it('some kills leave grey junk in the body, named for what it was, worth more the higher the mob; a boss always does', () => {
+    let junk = 0;
+    for (let seed = 1; seed <= 100; seed++) {
+      const s = arena(['wolf', 0, -1.2]); s.seed = seed;
+      const r = kill(s), d = r.events.find(e => e.type === 'bodyDrop' && e.item.kind === 'junk');
+      if (!d || d.type !== 'bodyDrop') continue;
+      junk++;
+      expect(d.item.rarity).toBe('poor');
+      expect(JUNK.find(j => j.match.test('wolf'))!.items.map(([n]) => n)).toContain(d.item.name);
+      expect(d.item.value).toBeGreaterThan(0);
+      expect(usable(r.s.cls, d.item)).toBe(false); // (worn nowhere: sold)
+    }
+    expect(junk).toBeGreaterThan(100 * MONEY.junkChance * 0.6); expect(junk).toBeLessThan(100 * MONEY.junkChance * 1.4);
+    expect(sellPrice({ id: 1, kind: 'junk', name: 'x', level: 10, value: 33, suffixes: [], stats: {} })).toBe(33);
+    expect(sellPrice({ id: 1, kind: 'head', name: 'x', level: 20, suffixes: [], stats: {}, rarity: 'blue' })).toBeGreaterThan(sellPrice({ id: 1, kind: 'head', name: 'x', level: 20, suffixes: [], stats: {} }));
+  });
   it('cleared camps sometimes give a green, in the last body to fall: looted, it is yours; with a full bag it stays in the body', () => {
     let drops = 0, full = false;
     const N = C3.area !== undefined ? 400 : 200; // (a lone wanderer drops SPREAD.loot × as often as a pack's camp: more tries for the odds)
@@ -1192,20 +1216,20 @@ describe('gear', () => {
       s.camps[CI].status = 'awake';
       const r = kill(s);
       expect(r.events.some(e => e.type === 'drop')).toBe(false); // (never on the ground)
-      const d = r.events.find(e => e.type === 'bodyDrop');
+      const d = r.events.find(e => e.type === 'bodyDrop' && e.item.kind !== 'junk'); // (grey junk aside: rollJunk)
       if (!d || d.type !== 'bodyDrop') continue;
       drops++;
-      expect(r.s.enemies.find(e => e.id === d.id)?.items).toEqual([d.item]);
+      expect(r.s.enemies.find(e => e.id === d.id)?.items?.filter(i => i.kind !== 'junk')).toEqual([d.item]);
       expect(r.s.found).toHaveLength(0); // (not till looted)
       if (!full) {
         full = true;
         const f = run(structuredClone(r.s), 1, { loot: true, bagRoom: 0 });
         expect(f.events.some(e => e.type === 'bagFull')).toBe(true); expect(f.s.found).toHaveLength(0);
-        expect(run(f.s, secs(CORPSE.fade + 1)).s.enemies.find(e => e.id === d.id)?.items).toHaveLength(1); // (it lies there, still holding it)
+        expect(run(f.s, secs(CORPSE.fade + 1)).s.enemies.find(e => e.id === d.id)?.items?.filter(i => i.kind !== 'junk')).toHaveLength(1); // (it lies there, still holding it)
       }
       const p = run(r.s, 1, { loot: true });
-      expect(p.events.filter(e => e.type === 'pickup')).toHaveLength(1);
-      expect(p.s.found).toHaveLength(1);
+      expect(p.events.filter(e => e.type === 'pickup' && e.item.kind !== 'junk')).toHaveLength(1);
+      expect(p.s.found.filter(i => i.kind !== 'junk')).toHaveLength(1);
     }
     const chance = LOOT.campChance(arena(['goblin', 0, -1.2]).level) * (C3.area !== undefined ? SPREAD.loot : 1);
     expect(drops).toBeGreaterThan(N * chance * 0.5);
