@@ -1028,10 +1028,6 @@ async function start() {
     });
     $('back').addEventListener('click', () => talentScreen('trainer'));
   };
-  /** Kills by enemy type, in the game's order, leaving out types with none. */
-  const ORDER = Object.keys(ENEMY_NAMES) as EnemyType[];
-  const breakdown = (by: Partial<Record<string, number>>) => ORDER.filter(t => by[t])
-    .map(t => `<span>${ENEMY_NAMES[t]}</span><b>${by[t]!.toLocaleString('en-GB')}</b>`).join('');
   const settingsScreen = (from: 'home' | 'pause' = 'home') => {
     statsBtn.classList.add('hidden');
     show(`<h1>Settings</h1><button id="sdiff" class="alt">${gameIcon('skull')}<span>Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</span></button><button id="scam" class="alt">${gameIcon('camera')}<span>Camera: ${cameraMode() === 'behind' ? 'Behind' : 'Top-down'}</span></button><button id="ssight" class="alt">${gameIcon('map')}<span>View distance: ${SIGHTS[sightIndex()].name}</span></button><button id="sfps" class="alt">${gameIcon('stats')}<span>Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</span></button><button id="sguide" class="alt">${gameIcon('waypoint')}<span>Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</span></button><button id="smap" class="alt">${gameIcon('map')}<span>Mini map: ${mapNorth() ? 'North up' : 'Turns'}</span></button><div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div><button id="sgfx" class="alt">${gameIcon('camera')}<span>Graphics</span></button><button id="sgit" class="alt">${gameIcon('cloud')}<span>Cloud save</span></button><button id="scredits" class="alt">${gameIcon('credits')}<span>Credits</span></button><button id="back">Back</button><div class="build">${location.pathname.replace(/\/$/, '').split('/').pop() || 'farstead'} · ${new Date(__BUILT_AT__).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>`);
@@ -1229,7 +1225,7 @@ async function start() {
       <div class="runlevel"><div><b>${DIFFICULTY[state.difficulty].name}</b><small class="con ${con(questLevel(baseOf(state)), state.level)}">Mobs level ${baseOf(state)}–${baseOf(state) + MOB.band}</small></div></div><button id="resume">Resume</button>
       <button id="charbtn" class="alt${hasNews(profile) ? ' dot' : ''}">Character</button>
       <button id="savequit" class="alt">Change character</button>
-      <button id="quit" class="alt">Leave town</button>`);
+      <button id="quit" class="alt">Quit</button>`);
     $('mute').addEventListener('click', toggleMute);
     $('pstats').addEventListener('click', () => settingsScreen('pause'));
     $('charbtn').addEventListener('click', () => characterScreen('pause'));
@@ -1266,9 +1262,6 @@ async function start() {
   setInterval(saveStats, 5000);
   setInterval(() => { if (!paused) keepRun(); }, 10000);
 
-  /** What a run brought: XP and the greens found (and any that didn't fit in a full bag). */
-  const haul = () => `${state.found.length ? `<div class="loot">${state.found.map(green).join('')}</div>` : ''}
-    ${runLost ? `<small class="hint">Bag full: ${runLost} left behind</small>` : ''}`;
   // Fallen, as WoW: the run goes on. Release Spirit (a ghost at the zone's graveyard), run back to the corpse and
   // Resurrect by it (the box over the screen's middle, driven by the state each frame).
   const died = () => {
@@ -1277,15 +1270,13 @@ async function start() {
     setTimeout(keepRun, 0);
   };
 
-  // Quitting: the run's over (it goes on quest after quest until you quit; falling, you run back as a ghost); a summary, then home.
+  // Quit: the character's progress is kept (their level, gear and quests handed in), the zone they were in isn't;
+  // straight to the character select, no summary (there's no run to sum up).
   const runOver = () => {
     trackRunEnd(state, runTime, false);
     endRun();
-    paused = true; pauseBtn.classList.add('hidden'); document.body.classList.add('menu');
-    const by = breakdown(state.killsBy);
-    show(`<h1>Run over</h1><div class="statlist"><span>Quests completed</span><b>${state.quests}</b><span>Time</span><b>${formatTime(runTime)}</b><span>Enemies defeated</span><b>${state.kills}</b><span>XP gained</span><b>${state.xpRun}</b></div>
-      ${by ? `<div class="statlist sub">${by}</div>` : ''}${haul()}<button id="go">Home</button>`);
-    $('go').addEventListener('click', () => title());
+    document.body.classList.add('menu');
+    title();
   };
 
   let last = performance.now();
