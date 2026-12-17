@@ -9,7 +9,7 @@ describe('button layout', () => {
       const angles = pos.map(p => (Math.atan2(p.y - STRIKE.y, p.x - STRIKE.x) * 180 / Math.PI + 360) % 360);
       expect((Math.max(...angles) + Math.min(...angles)) / 2).toBeCloseTo(135, 0);
       for (const p of pos) { expect(p.x - SLOT_SIZE / 2).toBeGreaterThanOrEqual(0); expect(p.y + SLOT_SIZE / 2).toBeLessThanOrEqual(CLUSTER.h); }
-      for (let i = 1; i < pos.length; i++) expect(Math.hypot(pos[i].x - pos[i - 1].x, pos[i].y - pos[i - 1].y)).toBeGreaterThan(REACH(SLOT_SIZE) * 2 + 6); // (corners and rims a gap apart, however the squares sit)
+      for (let i = 1; i < pos.length; i++) expect(Math.hypot(pos[i].x - pos[i - 1].x, pos[i].y - pos[i - 1].y)).toBeGreaterThan(REACH(SLOT_SIZE) * 2 + 6); // (rims a clear gap apart)
     }
   });
 
