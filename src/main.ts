@@ -30,6 +30,7 @@ import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigOf, popsOf } from './ui/classe
 import { figureOf, loadModels, type ModelKey } from './ui/models';
 import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_NAMES, factionOf, raceOf, racesFor, type Faction, type RaceId } from './ui/races';
 import { View, SHRINE_COLOUR, LOOT_COLOURS, enemyFigure, idleClip } from './ui/view';
+import { GFX, GFX_CHOICES, GFX_DEFAULT, LOOKS, U, applyLook, saveGfx, type Gfx } from './ui/gfx';
 import { MiniMap, type Goal, type Mark } from './ui/minimap';
 import type { GiverMark } from './ui/folk';
 import { GIVER_SPOTS, inTown } from './engine/town';
@@ -37,7 +38,7 @@ import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type S
 import { checkToken, getToken, setToken } from './ui/github';
 import { clearRun, loadRun, saveRun, whereOf, type RunSave } from './ui/runSave';
 import { CharStage, RACE_SCENE, type RaceScene } from './ui/charStage';
-import { characters, deleteCharacter, isStale, newCharacter, renameCharacter, selectCharacter } from './ui/roster';
+import { activeId, characters, deleteCharacter, isStale, newCharacter, renameCharacter, selectCharacter } from './ui/roster';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $<HTMLCanvasElement>('game');
@@ -423,7 +424,7 @@ async function start() {
     for (const c of soundSpots.churches) church = Math.min(church, d(c));
     return { fire, church };
   };
-  if (location.hash.includes('autotest')) { window.__game = () => state; (window as unknown as { __view: unknown; __THREE: unknown }).__view = view; (window as unknown as { __THREE: unknown }).__THREE = THREE; window.__set = fn => { fn(state); prev = state; }; window.__tp = (x, z) => { state.player.pos = { x, z }; prev = state; view.reset(state); }; window.__zone = () => zone(state.worldSeed); (window as unknown as { __fly: unknown }).__fly = (k: ZoneKind) => { state.player.pos = { ...zone(state.worldSeed).flight.at }; if (!zoneOpen(state.level, k)) state.level = ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]; /* (a zone not open yet: up to its level) */ prev = state; pendingFly = k; }; (window as unknown as { __h: unknown }).__h = heightAt; (window as unknown as { __props: unknown }).__props = (cx: number, cz: number) => cellProps(state.worldSeed, cx, cz);
+  if (location.hash.includes('autotest')) { window.__game = () => state; (window as unknown as { __view: unknown; __THREE: unknown }).__view = view; (window as unknown as { __THREE: unknown }).__THREE = THREE; window.__set = fn => { fn(state); prev = state; }; window.__tp = (x, z) => { state.player.pos = { x, z }; prev = state; view.reset(state); }; window.__zone = () => zone(state.worldSeed); (window as unknown as { __gfx: unknown }).__gfx = { U, applyLook, LOOKS }; (window as unknown as { __fly: unknown }).__fly = (k: ZoneKind) => { state.player.pos = { ...zone(state.worldSeed).flight.at }; if (!zoneOpen(state.level, k)) state.level = ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]; /* (a zone not open yet: up to its level) */ prev = state; pendingFly = k; }; (window as unknown as { __h: unknown }).__h = heightAt; (window as unknown as { __props: unknown }).__props = (cx: number, cz: number) => cellProps(state.worldSeed, cx, cz);
     // A green dropping 6 m ahead of the warrior, to see its flight.
     window.__doll = (k: string) => { dollKey = k as ModelKey; characterScreen(); };
     (window as unknown as { __char: unknown }).__char = () => characterScreen(); // (the home screen has no Character button now)
@@ -599,7 +600,7 @@ async function start() {
     ended = false; live = true; runLost = r.runLost; runTime = r.runTime;
     state = r.state; seed = state.seed;
     state.talents = { ...profile.talents }; state.rageAbility = profile.rageAbility ?? state.rageAbility;
-    state.cls = profile.cls; state.player.shotT ??= 0; state.difficulty = profile.difficulty ?? state.difficulty; // (changed in Settings on the home screen, after Save and quit)
+    state.cls = profile.cls; state.player.shotT ??= 0; state.difficulty = profile.difficulty ?? state.difficulty; // (changed in Settings on the home screen, after Change character)
     state.kit = kitOf(profile.worn, profile.cls, profile.level); if (!stylesOf(state.kit, state.level).includes(state.style)) state.style = 'shield';
     state.gear = gearFxOf(state.kit, state.style); state.fx = addFx(talentFx(state.talents, profile.cls), state.gear);
     const max = mods(state).maxHp; state.player.maxHp = max; state.player.hp = Math.min(max, state.player.hp);
@@ -621,7 +622,7 @@ async function start() {
   let starting = false;
   const startRun = () => {
     if (starting) return;
-    starting = true; unlockAudio();
+    starting = true; unlockAudio(); atHome(false);
     // (Then the town's laid out and its scenery and folk load; its name comes once you're there.)
     show(loadingScreen());
     requestAnimationFrame(() => setTimeout(() => {
@@ -660,6 +661,7 @@ async function start() {
   // last card makes a new one) and Enter world at the bottom. Mute top left, Settings top right; the cog by the name
   // renames or deletes.
   const title = (swap = false) => {
+    atHome(true); // (so a reload from here, a new character or a newer version, stays on this screen)
     if (updateReady) { location.reload(); return; } // (a newer version: loaded now, between runs)
     paused = true; questCard.hidden = true;
     pauseBtn.classList.add('hidden');
@@ -705,7 +707,7 @@ async function start() {
       saveStats(); selectCharacter(picked.id); session(ENTER_KEY, '1'); freezeStats(); location.reload();
     });
   };
-  /** Enter world: back into the run left with Save and quit, just where he was (as WoW's logging back in), or, with
+  /** Enter world: back into the run left with Change character, just where he was (as WoW's logging back in), or, with
    *  none, a new one from his town. */
   const enterWorld = () => {
     const r = loadRun();
@@ -718,8 +720,8 @@ async function start() {
       resumeRun(r); last = performance.now(); starting = false;
     }, 0));
   };
-  /** Left with Save and quit: kept for this session, so a reload (a new version, a character swapped back) comes back
-   *  to the home screen rather than straight into the world. */
+  /** On the character select (shown, or left for with Change character): kept for this session, so a reload (a new
+   *  version, a character made or swapped) comes back to it rather than straight into the world. */
   const atHome = (on: boolean) => { try { if (on) sessionStorage.setItem('questfall-home', '1'); else sessionStorage.removeItem('questfall-home'); } catch { /* storage unavailable */ } };
 
   // Character (home screen and pause menu): a paper doll with the six slots round the warrior, stats under it, then
@@ -989,7 +991,7 @@ async function start() {
     .map(t => `<span>${ENEMY_NAMES[t]}</span><b>${by[t]!.toLocaleString('en-GB')}</b>`).join('');
   const settingsScreen = (from: 'home' | 'pause' = 'home') => {
     statsBtn.classList.add('hidden');
-    show(`<h1>Settings</h1><button id="sdiff" class="alt">${gameIcon('skull')}<span>Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</span></button><button id="scam" class="alt">${gameIcon('camera')}<span>Camera: ${cameraMode() === 'behind' ? 'Behind' : 'Top-down'}</span></button><button id="ssight" class="alt">${gameIcon('map')}<span>View distance: ${SIGHTS[sightIndex()].name}</span></button><button id="sfps" class="alt">${gameIcon('stats')}<span>Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</span></button><button id="sguide" class="alt">${gameIcon('waypoint')}<span>Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</span></button><button id="smap" class="alt">${gameIcon('map')}<span>Mini map: ${mapNorth() ? 'North up' : 'Turns'}</span></button><div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div><button id="sgit" class="alt">${gameIcon('cloud')}<span>Cloud save</span></button><button id="scredits" class="alt">${gameIcon('credits')}<span>Credits</span></button><button id="back">Back</button><div class="build">${location.pathname.replace(/\/$/, '').split('/').pop() || 'farstead'} · ${new Date(__BUILT_AT__).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>`);
+    show(`<h1>Settings</h1><button id="sdiff" class="alt">${gameIcon('skull')}<span>Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</span></button><button id="scam" class="alt">${gameIcon('camera')}<span>Camera: ${cameraMode() === 'behind' ? 'Behind' : 'Top-down'}</span></button><button id="ssight" class="alt">${gameIcon('map')}<span>View distance: ${SIGHTS[sightIndex()].name}</span></button><button id="sfps" class="alt">${gameIcon('stats')}<span>Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</span></button><button id="sguide" class="alt">${gameIcon('waypoint')}<span>Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</span></button><button id="smap" class="alt">${gameIcon('map')}<span>Mini map: ${mapNorth() ? 'North up' : 'Turns'}</span></button><div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div><button id="sgfx" class="alt">${gameIcon('camera')}<span>Graphics</span></button><button id="sgit" class="alt">${gameIcon('cloud')}<span>Cloud save</span></button><button id="scredits" class="alt">${gameIcon('credits')}<span>Credits</span></button><button id="back">Back</button><div class="build">${location.pathname.replace(/\/$/, '').split('/').pop() || 'farstead'} · ${new Date(__BUILT_AT__).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>`);
     const zoomBy = (d: number) => { const z = Math.round(Math.min(ZOOM.max, Math.max(ZOOM.min, zoomLevel() + d)) * 10) / 10; localStorage.setItem(ZOOM_KEY, String(z)); view.zoom = 1 / z; settingsScreen(from); };
     $('zin').addEventListener('click', () => zoomBy(ZOOM.step)); $('zout').addEventListener('click', () => zoomBy(-ZOOM.step));
     $('ssight').addEventListener('click', () => { const o = SIGHTS[(sightIndex() + 1) % SIGHTS.length]; localStorage.setItem(SIGHT_KEY, String(o.k)); view.setSight(o.k); settingsScreen(from); });
@@ -1000,8 +1002,27 @@ async function start() {
     // Difficulty: Easy, Normal, Hard, round again; the run in progress takes it at once (the next camp to wake).
     $('sdiff').addEventListener('click', () => { profile.difficulty = ((profile.difficulty ?? NORMAL) + 1) % DIFFICULTY.length; saveProfile(profile); state.difficulty = profile.difficulty; prev = state; settingsScreen(from); });
     $('sgit').addEventListener('click', () => githubScreen(from));
+    $('sgfx').addEventListener('click', () => graphicsScreen(from));
     $('scredits').addEventListener('click', () => creditsScreen(from));
     $('back').addEventListener('click', () => (from === 'pause' ? pauseMenu() : title()));
+  };
+  /** Graphics (gfx.ts): each setting a button that goes round its choices, in effect at once (anti-aliasing from the
+   *  next launch); Reset puts them all back. */
+  const graphicsScreen = (from: 'home' | 'pause') => {
+    statsBtn.classList.add('hidden');
+    const NAMES: Record<keyof Gfx, string> = { shadows: 'Shadows', shadowDist: 'Shadow distance', res: 'Resolution', fps: 'Frame rate cap', cover: 'Ground cover', particles: 'Particles', aa: 'Anti-aliasing' };
+    const keys = Object.keys(NAMES) as (keyof Gfx)[];
+    const now = (k: keyof Gfx) => (GFX_CHOICES[k] as readonly (readonly [unknown, string])[]).find(c => c[0] === GFX[k])?.[1] ?? '';
+    show(`<h1>Graphics</h1>${keys.map(k => `<button id="g_${k}" class="alt"><span>${NAMES[k]}: ${now(k)}</span></button>`).join('')}
+      <small class="hint">Lower settings run cooler and last longer on a phone. Anti-aliasing changes the next time the game starts.</small>
+      <button id="greset" class="alt">Reset to defaults</button><button id="back">Back</button>`);
+    for (const k of keys) $(`g_${k}`).addEventListener('click', () => {
+      const cs = GFX_CHOICES[k] as readonly (readonly [unknown, string])[], i = cs.findIndex(c => c[0] === GFX[k]);
+      (GFX as unknown as Record<string, unknown>)[k] = cs[(i + 1) % cs.length][0];
+      saveGfx(); view.applyGfx(); graphicsScreen(from);
+    });
+    $('greset').addEventListener('click', () => { Object.assign(GFX, GFX_DEFAULT); saveGfx(); view.applyGfx(); graphicsScreen(from); });
+    $('back').addEventListener('click', () => settingsScreen(from));
   };
   /** Credits: everyone whose work is in the game. */
   const creditsScreen = (from: 'home' | 'pause') => {
@@ -1110,7 +1131,11 @@ async function start() {
   let home = false; try { home = sessionStorage.getItem('questfall-home') === '1'; } catch { /* storage unavailable */ }
   // (Enter world as another character: swapped in, the page reloaded, and in they go.)
   const enter = session(ENTER_KEY) === '1'; session(ENTER_KEY, null);
-  if (saved && !home) resumeRun(saved); else if (enter) enterWorld(); else title();
+  // Opening the game takes you straight into the world as the character last played (Steve 2026-12-17): back into
+  // their run, or a new one from their town. The character select only for a first-time player, or when this session
+  // went to it (Change character on the pause menu).
+  const played = activeId() !== null || profile.level > 1 || profile.xp > 0;
+  if (enter) enterWorld(); else if (home || !played) title(); else if (saved) resumeRun(saved); else enterWorld();
   // The HUD's portrait: redrawn when what he wears or his style changes; tapping it opens the Character screen.
   let faceKey = '';
   const face = new Face($('facecv') as HTMLCanvasElement);
@@ -1160,14 +1185,14 @@ async function start() {
     show(`<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button><button id="pstats" class="corner right" aria-label="Settings">${SETTINGS_ICON}</button><h1>Paused</h1>
       <div class="runlevel"><div><b>${DIFFICULTY[state.difficulty].name}</b><small class="con ${con(questLevel(baseOf(state)), state.level)}">Mobs level ${baseOf(state)}–${baseOf(state) + MOB.band}</small></div></div><button id="resume">Resume</button>
       <button id="charbtn" class="alt${hasNews(profile) ? ' dot' : ''}">Character</button>
-      <button id="savequit" class="alt">Save and quit</button>
+      <button id="savequit" class="alt">Change character</button>
       <button id="quit" class="alt">Leave town</button>`);
     $('mute').addEventListener('click', toggleMute);
     $('pstats').addEventListener('click', () => settingsScreen('pause'));
     $('charbtn').addEventListener('click', () => characterScreen('pause'));
     $('resume').addEventListener('click', () => { overlay.classList.remove('on', 'page'); inRun = false; charFrom = 'home'; paused = false; last = performance.now(); });
     $('quit').addEventListener('click', () => { inRun = false; charFrom = 'home'; runOver(); });
-    // Save and quit: the run's kept as it is (not ended), and home; Enter world carries it on.
+    // Change character: the run's kept as it is (not ended), and to the character select; Enter world carries it on.
     $('savequit').addEventListener('click', () => { inRun = false; charFrom = 'home'; keepRun(); void pushNow(); live = false; atHome(true); title(); });
   }
   // Pause by itself when the app goes to the background.
@@ -1225,7 +1250,12 @@ async function start() {
   // The frame-rate counter (Settings → Frame rate): frames a second over each half second, and the resolution the
   // adaptive scaling has settled on (a slow phone drops resolution before it drops frames).
   let fpsN = 0, fpsT = performance.now();
+  let budget = 0, lastNow = performance.now();
   const frame = (now: number) => {
+    // The frame-rate cap (Settings → Graphics): skip screen refreshes until a frame's worth of time has gone by.
+    const gap = 1000 / GFX.fps; budget = Math.min(budget + now - lastNow, gap * 2); lastNow = now;
+    if (budget < gap - 2) { requestAnimationFrame(frame); return; }
+    budget = Math.max(0, budget - gap);
     if (fpsOn() && ++fpsN && now - fpsT >= 500) { fpsEl.textContent = `${Math.round(fpsN * 1000 / (now - fpsT))} fps · ${view.renderer.getPixelRatio().toFixed(2)}×`; fpsN = 0; fpsT = now; }
     const realDt = Math.min(0.05, (now - last) / 1000);
     last = now;
