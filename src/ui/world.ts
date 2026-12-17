@@ -425,6 +425,17 @@ export class WorldView {
     }
   }
 
+  /** Done with (another zone's come in): its small things, its chunks' instances and its own ground's meshes freed. */
+  dispose() {
+    this.cover.dispose();
+    this.group.traverse(o => {
+      const m = o as THREE.Mesh;
+      if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose();
+      else if (m.isMesh && m.parent === this.group) { m.geometry.dispose(); for (const x of Array.isArray(m.material) ? m.material : [m.material]) { (x as THREE.MeshStandardMaterial).map?.dispose(); x.dispose(); } }
+    });
+    this.chunks.clear();
+  }
+
   /** Rebuild what's in range next frame (after the view distance changes). */
   refresh() { this.last = ''; }
 

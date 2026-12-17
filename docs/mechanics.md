@@ -596,7 +596,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
 - **The flight master**: one in your city, where you start (a gold **wing** over his head, a flag of the town's
   colour behind him; the wing on the maps too), and one in each wild zone's **settlement**, where you land. **Tap him** within 5 m: a list of
   the city (with its name) and every zone out in the wild open at your level but the one you're in (by name; those not open yet greyed at the foot, what each waits on under its name, "Unlocks at level N" while you're below it, then "N more quests in <the zone before>", and the level-up banner names a zone opening at that level), one full-width button to a row (Steve 2026-12-16), each with its painted icon on the left (`public/zones/<zone>.webp`, made by `scripts/blender/zone_icons.py` from its game-icons symbol `zone_<zone>`; the city the Alliance lion), the quest zone on top, a little taller; it (and the city, with a
-  talent point to spend) come first, edged and lit gold, "Quests" (or "Talents") under their name. Pick one: a short fade while it's laid out, and you land beside its flight master, its camps asleep. Loot lying
+  talent point to spend) come first, edged and lit gold, "Quests" (or "Talents") under their name. Pick one and **his gryphon flies you there in real time** (Steve 2026-12-17: "have gryphons fly you there in real time, not just a loading screen"): up from beside him and out over the zone the way the other lies on the world map (`bearing`, from `WORLD_GRID`), `FLIGHT.speed` (34 m/s), `FLIGHT.alt` (26 m) up, climbing and coming down over `FLIGHT.climb` (70 m); `FLIGHT.past` (30 m) out past the zone's edge, in the clouds (the mist, thinner in the air: 10 to 52 m), the zone you're bound for comes in under you without a break (the zones between are passed over in the clouds) and it flies on in over it and lands by its flight master (`fly`, `flyOn` and `inbound` in `sim.ts`; `Player.flight`, its leg 0 out, 1 in; events `takeoff`, `flew` with `shift`, `landed`). While you fly nothing about you stirs: no fights, no Hearthstone, nothing to steer (a flight across the map takes 10 to 20 s). You land beside its flight master, its camps asleep. Loot lying
   about comes with you; whatever was fighting you, and a boss, stay behind. Each zone's shrines are fresh each visit.
 - **The Hearthstone** always brings you back to your city, by the tavern's door.
 - **Place names** (`src/engine/names.ts`), the same every visit (Steve: no made-up names drawn afresh): each wild zone
@@ -688,10 +688,17 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   mood, ground and kinds of places of the WoW zone it stands for (the comment over each plan).
 - **Walking between zones** (Steve 2026-12-17: "entrances and exits to each zone walkable"): a plan's exits
   (`side slot zone`) are **passes** through the zone's rim, `EXIT.wide` (3) cells across from the middle of the slot's
-  edge out to the zone's box edge, the mountains outside parted round each mouth, the road run out to it. Walk within
-  `WALK_OUT` (6 m) of a mouth and you travel to the zone beyond (any zone, any level: its quests wait on the level),
-  arriving on its road `EXIT.land` (7) cells inside its way back, facing in (`walkOut` and `travel(..., from)` in
-  `sim.ts`; event `flew` with `walked`). Passes pair up on opposite sides (tested), each can be walked out of from its
+  edge out to the zone's box edge, the mountains outside parted round each mouth, the road run out to it. Cross the
+  mouth's line on the edge (within `PASS.edge`, 0.3 m, anywhere `PASS.half`, 7 m, either side of the road) and you're in
+  the zone beyond (any zone, any level: its quests wait on the level), **with no loading screen** (Steve 2026-12-17:
+  "remove loading screens between zones when running between them"): you walk on from `PASS.land` (1.2 m) inside the
+  mouth of its way back, as far across it as you were (`PASS.side`, 4 m, at most), facing the way you were going, the
+  camera carrying on as it was (`walkOut` and `travel(..., from, across)` in `sim.ts`; event `flew` with `walked` and
+  `shift`). The drawing hides the swap: within 90 m of a mouth the zone beyond is got ready a step at a time (its layout,
+  its hills, its ground and the scenery round where you'll come in: `prepareAhead` in `view.ts`), every shader is the same
+  in every zone (the hills' phases a uniform, `terrain.ts`: a new zone used to rebuild them all, most of the old loading
+  screen), and a **mist** thickens toward each mouth (`mistAt`; thickest, 4 to 30 m, on the edge), so one zone gives way
+  to the next unseen; the zone's name comes up, "Entering". Passes pair up on opposite sides (tested), each can be walked out of from its
   landing (tested); shrines and camps keep clear of them. The minimap shows each mouth as a pale blue arrow, and near
   one the label under it reads "Road to <zone>". The links follow WoW's (Steve 2026-12-17): the Goldmeadows north to Duskpine Forest, west to the
   Weeping Fen and east to the Ashen Steppes; Duskpine west to the Sunparched Reach and east to the Verdant Fells; the Fen

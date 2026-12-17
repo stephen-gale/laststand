@@ -53,8 +53,15 @@ export const DISCOVER = { xp: 0.005 };
  *  or taken is still possible, just much less likely, and each step further back counts for less. Weighted at random,
  *  never a round: what comes next can't be read off what came before. */
 export const FRESH = { zones: 5, quests: 8, zoneFloor: 0.15, questFloor: 0.1, regrow: 0.6 };
-/** How near (m) the mouth of a zone's pass on its edge you walk before you're off to the zone beyond (plans.ts). */
-export const WALK_OUT = 6;
+/** Walking through a zone's pass (plans.ts) into the zone beyond, with no break (Steve 2026-12-17: "remove loading
+ *  screens between zones when running between them"): you're over once you come within `edge` m of the mouth's line on
+ *  the zone's edge, anywhere across its `half` m either side of the road, and you go on from `land` m inside the mouth
+ *  of the way back next door, as far across it as you were (`side` m at most), facing the way you were. */
+export const PASS = { edge: 0.3, half: 7, land: 1.2, side: 4 };
+/** The flight master's gryphon (Steve 2026-12-17: "have gryphons fly you there in real time"): its speed (m/s), how far
+ *  past a zone's edge it flies before the zone beyond comes in (in the clouds), and how high it flies and how far it
+ *  takes to climb and come down (m; for the drawing: the engine is flat). */
+export const FLIGHT = { speed: 34, past: 30, alt: 26, climb: 70 };
 
 /** Levels go to 60 as WoW's (Steve 2026-12-17, the zones at WoW's own levels): everything that grows with level grows at
  *  the pace it did when the cap was 30, so level 60 is as strong as 30 was and every two levels are one of then

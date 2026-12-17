@@ -44,6 +44,13 @@ function run(s: State, ticks: number, input: Partial<Input> | ((k: number) => Pa
   return { s, events: all };
 }
 const secs = (t: number) => Math.ceil(t / TICK);
+/** Ask the flight master for a zone and ride the gryphon all the way there (a real flight, a few seconds of ticks). */
+function land(s: State, k: ZoneKind) {
+  let r = run(s, 1, { fly: k });
+  const all = [...r.events];
+  for (let n = 0; r.s.player.flight && n < secs(120); n++) { r = run(r.s, 1); all.push(...r.events); }
+  return { s: r.s, events: all };
+}
 /** Kill the first enemy: one hit is enough (auto attack, a few seconds, in case a swing is dodged). */
 const kill = (s: State) => { s.enemies[0].hp = 1; return run(s, secs(5), { strike: true }); };
 /** Kill it, then loot its body (a collect quest's items are in it): the events of both. */
@@ -1294,7 +1301,7 @@ describe('shrines', () => {
 
 /** Fly from the town's flight master to a zone. */
 const flyTo = (s: State, k: ZoneKind) => { s.player.pos = { ...zone(s.worldSeed).flight.at }; if (k !== 'town' && !zoneOpen(s, k)) { s.level = Math.max(s.level, ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]); (s.recent.been ??= []).push(k as never); } // (up to the zone's level, and counted as been in: zoneLock)
-  return run(s, 1, { fly: k }); };
+  return land(s, k); };
 
 describe('quests in every zone (Steve 2026-12-17)', () => {
   it('landing anywhere, its settlement\'s three givers each offer a quest of that zone; the quest zone\'s stay on offer', () => {
@@ -1468,7 +1475,7 @@ describe('zones', () => {
 
   it('the flight master flies you to any zone (only from beside him), laid out afresh every time; you land by its own, its camps asleep, its name comes up; the Hearthstone (or a flight) brings you home to the same town', () => {
     const town = zoneSeed(5, 'town'), s = newGame(5, town); s.player.pos = { ...zone(s.worldSeed).flight.at, z: zone(s.worldSeed).flight.at.z + 12 };
-    expect(run(s, 1, { fly: 'jungle' }).s.worldSeed).toBe(town); // (too far from him)
+    expect(land(s, 'jungle').s.worldSeed).toBe(town); // (too far from him)
     for (const k of ZONES) {
       let r = flyTo(newGame(5, town, { level: 30, xp: 0, recent: { zones: [], quests: [], been: [...ZONES] as never } }), k); // (level 30, been everywhere: every zone open)
       const z = zone(r.s.worldSeed);
@@ -1479,8 +1486,8 @@ describe('zones', () => {
       expect([...landed, ...r.events].some(e => e.type === 'cave' && e.name === z.town!.name)).toBe(true); // (its settlement)
       // On to another zone, and the Hearthstone home.
       const on = ZONES.find(x => x !== k)!;
-      r = run(r.s, 1, { fly: on }); expect(zone(r.s.worldSeed).kind).toBe(on);
-      r = run(r.s, 1, { fly: 'town' }); expect(r.s.worldSeed).toBe(town);
+      r = land(r.s, on); expect(zone(r.s.worldSeed).kind).toBe(on);
+      r = land(r.s, 'town'); expect(r.s.worldSeed).toBe(town);
     }
     { // (Out in a zone, the Hearthstone always brings you home to the city, by the tavern.)
       const c = flyTo(newGame(5, town), 'jungle').s; c.enemies = [];
@@ -2209,7 +2216,7 @@ describe('fresh quests', () => {
     s.questZone = 'plains';
     const city = zone(s.worldSeed), gate = city.exits!.find(e => e.to === 'plains')!;
     expect(objectives(s)).toEqual([gate.at]); // (the guide leads out of the north gate)
-    s.player.pos = { ...city.flight.at }; expect(zoneKind(run(s, 1, { fly: 'plains' }).s.worldSeed)).toBe('town'); // (he won't fly you there yet)
+    s.player.pos = { ...city.flight.at }; expect(zoneKind(land(s, 'plains').s.worldSeed)).toBe('town'); // (he won't fly you there yet)
     // Walked to the Goldmeadows and up to its flight master: found, and it stays found.
     s = freshGame(5, zoneSeed(5, 'plains'), { level: 1, xp: 0 }); s.enemies = [];
     const z = zone(s.worldSeed); s.player.pos = { x: z.flight.at.x + 2, z: z.flight.at.z };
@@ -2227,7 +2234,7 @@ describe('fresh quests', () => {
     expect(ZONE_LEVEL.plains).toBe(1); expect(ZONE_LEVEL.plague).toBeGreaterThanOrEqual(50); expect(ZONE_LEVEL.plague).toBeGreaterThanOrEqual(ZONE_LEVEL.snow);
     const town = zoneSeed(5, 'town'), s = newGame(5, town, { level: 1, xp: 0, recent: { zones: [], quests: [], paths: [...ZONES] } });
     expect(flights(s)).toHaveLength(ZONES.length); // (the city's flight master: every wild zone found, at level 1)
-    s.player.pos = { ...zone(s.worldSeed).flight.at }; expect(zoneKind(run(s, 1, { fly: 'jungle' }).s.worldSeed)).toBe('jungle'); // (no quests there yet, but he flies)
+    s.player.pos = { ...zone(s.worldSeed).flight.at }; expect(zoneKind(land(s, 'jungle').s.worldSeed)).toBe('jungle'); // (no quests there yet, but he flies)
     expect(zoneLock(s, 'jungle')).toEqual({ level: 30 }); expect(zoneOpen(s, 'plains')).toBe(true);
     // No chain of quests in the zone before: only the level counts.
     const six = newGame(5, town, { level: 14, xp: 0, recent: { zones: ['plains'], quests: [], been: ['plains'] } });

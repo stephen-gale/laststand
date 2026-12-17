@@ -506,7 +506,7 @@ async function start() {
     for (const c of soundSpots.churches) church = Math.min(church, d(c));
     return { fire, church };
   };
-  if (location.hash.includes('autotest')) { window.__game = () => state; (window as unknown as { __view: unknown; __THREE: unknown }).__view = view; (window as unknown as { __THREE: unknown }).__THREE = THREE; window.__set = fn => { fn(state); prev = state; }; window.__tp = (x, z) => { state.player.pos = { x, z }; prev = state; view.reset(state); }; window.__zone = () => zone(state.worldSeed); (window as unknown as { __gfx: unknown }).__gfx = { U, applyLook, LOOKS }; (window as unknown as { __fly: unknown }).__fly = (k: ZoneKind) => { state.player.pos = { ...zone(state.worldSeed).flight.at }; if (k !== 'town' && !knowsPath(state, k)) (state.recent.paths ??= []).push(k as never); if (!zoneOpen(state, k)) { state.level = Math.max(state.level, ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]); (state.recent.been ??= []).push(k as never); } /* (a zone not open yet: up to its level, and counted as been in) */ prev = state; pendingFly = k; }; (window as unknown as { __h: unknown }).__h = heightAt; (window as unknown as { __props: unknown }).__props = (cx: number, cz: number) => cellProps(state.worldSeed, cx, cz);
+  if (location.hash.includes('autotest')) { window.__game = () => state; (window as unknown as { __view: unknown; __THREE: unknown }).__view = view; (window as unknown as { __THREE: unknown }).__THREE = THREE; window.__set = fn => { fn(state); prev = state; }; window.__tp = (x, z) => { state.player.pos = { x, z }; prev = state; view.reset(state); }; window.__zone = () => zone(state.worldSeed); (window as unknown as { __gfx: unknown }).__gfx = { U, applyLook, LOOKS }; (window as unknown as { __fly: unknown }).__fly = (k: ZoneKind) => { state.player.pos = { ...zone(state.worldSeed).flight.at }; if (k !== 'town' && !knowsPath(state, k)) (state.recent.paths ??= []).push(k as never); if (!zoneOpen(state, k)) { state.level = Math.max(state.level, ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]); (state.recent.been ??= []).push(k as never); } /* (a zone not open yet: up to its level, and counted as been in) */ prev = state; pendingFly = k; skipFlight = !location.hash.includes('fly'); }; /* (#autotest: straight there, as before the gryphon flew in real time; #autotest-fly to ride it) */ (window as unknown as { __h: unknown }).__h = heightAt; (window as unknown as { __props: unknown }).__props = (cx: number, cz: number) => cellProps(state.worldSeed, cx, cz);
     // A green dropping 6 m ahead of the warrior, to see its flight.
     window.__doll = (k: string) => { dollKey = k as ModelKey; characterScreen(); };
     (window as unknown as { __char: unknown }).__char = () => characterScreen(); // (the home screen has no Character button now)
@@ -1439,6 +1439,7 @@ async function start() {
   // straight to the character select, no summary (there's no run to sum up).
 
   let last = performance.now();
+  let skipFlight = false;
   let goal: ReturnType<typeof objective> = null, goalAt = 0, goalQuest = '';
   // The frame-rate counter (Settings → Frame rate): frames a second over each half second, and the resolution the
   // adaptive scaling has settled on (a slow phone drops resolution before it drops frames).
@@ -1468,6 +1469,7 @@ async function start() {
           if (pendingTalk !== null) { inp.talk = pendingTalk; inp.pick = pendingPick; pendingTalk = null; pendingPick = 0; }
           if (pendingHearth) { inp.hearth = true; pendingHearth = false; }
           if (pendingFly) { inp.fly = pendingFly; pendingFly = null; }
+          if (skipFlight && state.player.flight) state.player.flight.d = 1e9; else if (skipFlight && !inp.fly) skipFlight = false; // (#autotest's __fly: each leg done at once)
           if (pendingTame) { inp.tame = pendingTame; pendingTame = null; }
           if (pendingRelease) { inp.release = true; pendingRelease = false; }
           if (pendingRevive) { inp.revive = true; pendingRevive = false; }
@@ -1521,6 +1523,15 @@ async function start() {
             if (e.type === 'hearth' && !e.on) { castbar.classList.add('stopped'); castbar.querySelector('span')!.textContent = 'Interrupted'; setTimeout(() => { castbar.classList.remove('stopped'); castbar.querySelector('span')!.textContent = 'Hearthstone'; }, 900); }
             if (e.type === 'flew') {
               profile.townSeed = state.townSeed; profile.recent = structuredClone(state.recent); saveProfile(profile); // (a new town kept from now on; the zone flown to remembered)
+              if (e.shift) {
+                // Walked through a pass, or over the edge on the gryphon: the next zone was got ready on the way, so it's
+                // only swapped in, and you go on without a break (Steve 2026-12-17: "remove loading screens between
+                // zones"); its name comes up as WoW's does.
+                view.reset(state, e.shift); prev = state; acc = Math.min(acc, TICK);
+                showBanner(esc(placeNow()), e.walked ? 'Entering' : 'Flying over');
+                setTimeout(keepRun, 0); if (e.walked) cityCards();
+                break;
+              }
               // Another zone: its loading screen while it's laid out and its scenery comes in round you.
               const fade = $('fade'); fade.innerHTML = loadingScreen(esc(placeNow())); fade.classList.add('on'); paused = true; prev = state;
               acc = 0; setTimeout(() => { view.reset(state); void Promise.all([view.prepare(state), new Promise(r => setTimeout(r, 400))]).then(() => { fade.classList.remove('on'); paused = false; last = performance.now(); setTimeout(keepRun, 0); cityCards(); }); }, 250);
@@ -1584,7 +1595,7 @@ async function start() {
     // Those out in the zone by its landmarks (a delivery's someone, and the quests they give), their marks over them.
     view.contacts(state.givers.flatMap((g, k) => { const m = awayAt(g); return m && giverHere(state, k) ? [{ giver: k, at: giverAt(state, k), look: contactOf(g.where, m).look, mark: glyphOf(g) }] : []; }));
     // The Hearthstone: out of town; its cast bar while casting.
-    { const z = zone(state.worldSeed), t = z.town; hearthBtn.classList.toggle('hidden', z.kind === 'town' && !!t && inTown(t, p.pos, 2) && p.hearthT <= 0); } // (not in the city it brings you back to)
+    { const z = zone(state.worldSeed), t = z.town; hearthBtn.classList.toggle('hidden', !!p.flight || (z.kind === 'town' && !!t && inTown(t, p.pos, 2) && p.hearthT <= 0)); } // (not in the city it brings you back to, nor on the gryphon)
     if (state.phase !== 'fight') hearthBtn.classList.add('hidden'); // (not as a ghost)
     lootBtn.classList.toggle('hidden', !canLoot(state)); // (by a body with quest items in it, or a quest's thing)
     { const n = nodeNear(state), use = !!n && questDef(state, n.quest).kind === 'use' && !state.enemies.some(e => e.state === 'dead' && (e.loot?.length || e.items?.length) && Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) <= CORPSE.reach);

@@ -6,12 +6,13 @@ import { isCaster, type ClassId, type GearSlot, type Item, type Style } from '..
 import * as THREE from 'three';
 import { ABILITY_ICON, ARCHER_GLYPH, PAINTED_ONE } from './layout';
 import { bothHands } from './ik';
-import { heightAt, setTerrain } from './terrain';
-import { ownMove, type AbilityId, type Weapon } from '../engine/tuning';
+import { heightAt, prepareTerrain, setTerrain, withTerrain } from './terrain';
+import { bearing, inbound, zoneRect } from '../engine/sim';
+import { FLIGHT, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import type { ShrineKind } from '../engine/talents';
 import { AWAKEN, ENEMIES, RARE, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
-import { CELL, campFire, dungeonAt, zone, zoneKind, type Cave, type DungeonKind } from '../engine/world';
+import { CELL, campFire, cellProps, dungeonAt, zone, zoneKind, zoneSeed, type Cave, type DungeonKind, type ZoneKind } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
 import { QUESTS, con, type Con } from '../engine/talents';
 import { GAME_ICONS, ICON_TURN, TURN_MATRIX } from './gameIcons';
@@ -26,7 +27,7 @@ import type { RaceId } from './races';
 import { Folk, type Contact, type GiverMark } from './folk';
 import { QuestThings } from './questThings';
 import { Usable, type UsablePiece } from './usable';
-import { SEE, SIGHT, WorldView, propGroup } from './world';
+import { SEE, SIGHT, WorldView, loadProp, propGroup } from './world';
 import { Sky } from './sky';
 import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, U, applyLook, blobMesh, gradeColour } from './gfx';
 
@@ -439,6 +440,17 @@ export class View {
   private player: Figure;
   /** The warrior's horse, under him once he's mounted; how high he sits in the saddle. */
   private horse: Figure;
+  /** The flight master's gryphon, under him while he flies (Steve 2026-12-17: "have gryphons fly you there in real
+   *  time"); how high he's flying (m, eased up and down at each end of the flight). */
+  private gryphon: Figure;
+  private alt = 0;
+  /** The zone ahead, laid out and its ground built before you get there (over the pass you're walking to, or where the
+   *  gryphon's taking you), so going there is a swap with no loading screen. */
+  private ahead: { seed: number; world: WorldView | null; at: Vec[] } | null = null;
+  /** The zone's own haze (set by its light) and how thick the mist is now: thick in a pass between zones and out past a
+   *  zone's edge in the air, so one zone gives way to the next unseen. */
+  private haze = { near: 48, far: 100, colour: new THREE.Color() };
+  private mist = 0;
   private standY = 0;
   private cls: ClassId = 'knight';
   private race: RaceId = 'human';
@@ -548,6 +560,10 @@ export class View {
     this.player.root.add(this.horse.root);
     this.standY = this.player.body.position.y;
     loop(this.horse, 'Idle');
+    this.gryphon = makeFigure('gryphon', 3.3);
+    this.gryphon.root.visible = false;
+    this.player.root.add(this.gryphon.root);
+    loop(this.gryphon, 'Idle');
     this.playerShadow = this.blob(0.55);
     // The Priest's Power Word: Shield: a faint golden bubble round her while it holds.
     this.bubble = new THREE.Mesh(new THREE.SphereGeometry(1.05, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffe890, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -803,19 +819,23 @@ export class View {
   /** How far you can see (1: the original view; Settings → View distance): the haze, the scenery built round you and
    *  the camera's far plane all scale with it. */
   setSight(k: number) {
-    SIGHT.k = k; this.lightKey = '';
+    SIGHT.k = k; this.lightKey = ''; this.mist = -1;
     this.camera.far = Math.max(140, 118 * k + 30); this.camera.updateProjectionMatrix();
     const fog = this.scene.fog as THREE.Fog; fog.near = 48 * k; fog.far = 100 * k;
     this.world.refresh();
   }
 
-  reset(s: State) {
-    // Each run has its own map: rebuild the world when the seed changes.
+  /** Into another zone (or the same one afresh). `shift`: walked through a pass or flown over the edge without a break,
+   *  this far (m): the camera moves on with him, turned as it was. */
+  reset(s: State, shift?: Vec) {
+    // Each zone has its own map: rebuild the world when the seed changes (or take the one built ahead).
     if (s.worldSeed !== this.worldSeed) {
-      this.scene.remove(this.world.group); this.world.cover.dispose();
-      setTerrain(this.renderer, s.worldSeed, zone(s.worldSeed));
-      this.scene.traverse(o => { const m = (o as THREE.Mesh).material; for (const x of Array.isArray(m) ? m : m ? [m] : []) x.needsUpdate = true; }); // (new hills: every shader again; setTerrain does the cached ones)
-      this.world = new WorldView(this.scene, s.worldSeed);
+      this.scene.remove(this.world.group); this.world.dispose();
+      setTerrain(this.renderer, s.worldSeed, zone(s.worldSeed)); // (only the hills' map and phases change: no shader is built again)
+      const ready = this.ahead?.seed === s.worldSeed ? this.ahead.world : null;
+      this.world = ready ?? new WorldView(this.scene, s.worldSeed);
+      if (ready) this.scene.add(ready.group);
+      this.ahead = null;
       this.worldSeed = s.worldSeed;
       this.folk.reset(zone(s.worldSeed));
     }
@@ -833,11 +853,75 @@ export class View {
     for (const v of this.shrineViews.values()) this.scene.remove(v.g);
     this.shrineViews.clear();
     for (const sh of zone(s.worldSeed).shrines) this.addShrine(sh.id, sh.x, sh.z, sh.kind);
-    loop(this.player, 'Idle', 0);
     this.camPos.set(s.player.pos.x, 0, s.player.pos.z);
+    if (shift) { this.lastCam.x += shift.x; this.lastCam.z += shift.z; if (this.lastStep) { this.lastStep.x += shift.x; this.lastStep.z += shift.z; } return; } // (on without a break: running or flying on, the camera as it was)
+    loop(this.player, 'Idle', 0);
     // The camera straight round behind him, the way he faces (landing in a zone: at the settlement's gate).
     if (this.cameraMode === 'behind') { this.camYaw = this.heading = s.player.facing; this.yawVel = 0; this.turning = false; this.offT = 0; }
     this.lastCam.set(s.player.pos.x, 0, s.player.pos.z);
+  }
+
+  /** Get the zone ahead ready a little at a time while you walk or fly on (its layout, its hills, its ground, then the
+   *  scenery round where you'll come in, and the models along the way), so crossing over is only a swap. */
+  private prepareAhead(seed: number, at: () => Vec[]) {
+    if (this.ahead?.seed === seed || seed === this.worldSeed) return;
+    if (this.ahead?.world) this.ahead.world.dispose();
+    const mine = { seed, world: null as WorldView | null, at: [] as Vec[] };
+    this.ahead = mine;
+    const live = () => this.ahead === mine;
+    const later = (fn: () => void) => setTimeout(() => { if (live()) fn(); }, 30);
+    later(() => {
+      const z = zone(seed); // (laid out)
+      later(() => {
+        prepareTerrain(seed, z); // (its hills)
+        later(() => {
+          mine.at = at();
+          mine.world = withTerrain(seed, () => new WorldView(this.scene, seed)); // (its ground, built on its own hills)
+          this.scene.remove(mine.world.group);
+          const [first, ...rest] = mine.at;
+          if (first) mine.world.update(first.x, first.z); // (the scenery round where you'll come in)
+          // (The models of what stands along the rest of the way, loaded now so it builds at once.)
+          const kinds = new Set<string>();
+          for (const p of rest) for (let i = -6; i <= 6; i += 2) for (let j = -6; j <= 6; j += 2) for (const q of cellProps(seed, Math.floor(p.x / CELL) + i, Math.floor(p.z / CELL) + j)) if (!q.kind.startsWith('_')) kinds.add(q.kind);
+          for (const k of kinds) void loadProp(k);
+        });
+      });
+    });
+  }
+
+  /** What's ahead, each frame: the zone over the nearest pass once you're within reach of it, or the one the gryphon's
+   *  bound for. */
+  private lookAhead(s: State, px: number, pz: number) {
+    const f = s.player.flight;
+    if (f) {
+      if (f.leg !== 0) return;
+      const seed = zoneSeed(s.townSeed, f.to), from = zoneKind(s.worldSeed) as ZoneKind;
+      this.prepareAhead(seed, () => {
+        const w = inbound(zone(seed), bearing(from, f.to)), L = Math.hypot(w.end.x - w.from.x, w.end.z - w.from.z), pts: Vec[] = [];
+        for (let d = 0; d <= L; d += 40) pts.push({ x: w.from.x + (w.end.x - w.from.x) * d / L, z: w.from.z + (w.end.z - w.from.z) * d / L });
+        return pts;
+      });
+      return;
+    }
+    const z = zone(s.worldSeed), here = zoneKind(s.worldSeed);
+    let best: { to: ZoneKind; d: number } | null = null;
+    for (const e of z.exits ?? []) { const d = Math.hypot(e.at.x - px, e.at.z - pz); if (d < 90 && (!best || d < best.d)) best = { to: e.to, d }; }
+    if (!best) return;
+    const seed = zoneSeed(s.townSeed, best.to);
+    this.prepareAhead(seed, () => { const back = zone(seed).exits?.find(e => e.to === here); return back ? [back.at, back.land] : []; });
+  }
+
+  /** How thick the mist is at a point: in a pass between zones (thickest at its mouth on the edge), and in the air out
+   *  past the zone's edge (the clouds the gryphon flies through between zones). */
+  private mistAt(s: State, px: number, pz: number) {
+    const z = zone(s.worldSeed), smooth = (a: number, b: number, v: number) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+    if (s.player.flight) {
+      const r = zoneRect(z), out = Math.max(r.x0 - px, px - r.x1, r.z0 - pz, pz - r.z1);
+      return smooth(-60, FLIGHT.past * 0.6, out);
+    }
+    let m = 0;
+    for (const e of z.exits ?? []) m = Math.max(m, 0.9 * (1 - smooth(3, 60, Math.hypot(e.at.x - px, e.at.z - pz))));
+    return m;
   }
 
   private removeEnemy(v: EnemyView) {
@@ -915,8 +999,23 @@ export class View {
     const px = jump ? p1.pos.x : lerp(p0.pos.x, p1.pos.x, alpha), pz = jump ? p1.pos.z : lerp(p0.pos.z, p1.pos.z, alpha);
     if (jump || Math.hypot(this.camPos.x - px, this.camPos.z - pz) > 30) this.camPos.set(px, 0, pz);
     { const pos = { x: px, z: pz }, z = zone(cur.worldSeed), dg = dungeonAt(z, pos); this.caveMode(dg?.kind ?? null, dg ? 10 : 0); } // (a biome's zone: its own light throughout)
+    { // (The mist in a pass or past the edge in the air: thicker and paler, its ends eased.)
+      const m = this.mistAt(cur, px, pz);
+      if (Math.abs(m - this.mist) > 0.004) {
+        this.mist = m;
+        const fog = this.scene.fog as THREE.Fog;
+        const to = cur.player.flight ? View.CLOUDS : View.MIST;
+        fog.near = this.haze.near + (to.near - this.haze.near) * m; fog.far = this.haze.far + (to.far - this.haze.far) * m;
+        fog.color.copy(this.haze.colour).lerp(View.CLOUD, 0.55 * m);
+      }
+    }
+    this.lookAhead(cur, px, pz);
+    // (On the gryphon: up and away from the flight master, level in the air, and down by the next.)
+    { const f = p1.flight, smooth = (t: number) => { const u = Math.max(0, Math.min(1, t)); return u * u * (3 - 2 * u); };
+      const goal = f ? FLIGHT.alt * smooth(f.leg === 0 ? f.d / FLIGHT.climb : Math.hypot(f.end.x - f.from.x, f.end.z - f.from.z) / FLIGHT.climb - f.d / FLIGHT.climb) : 0;
+      this.alt += (goal - this.alt) * (1 - Math.exp(-realDt * 6)); if (!f && this.alt < 0.02) this.alt = 0; }
     this.drawCave(px, pz, realDt);
-    this.player.root.position.set(px, 0, pz);
+    this.player.root.position.set(px, this.alt, pz);
     this.bubble.visible = (p1.shield ?? 0) > 0; if (this.bubble.visible) { this.bubble.position.set(px, 0.95, pz); (this.bubble.material as THREE.MeshBasicMaterial).opacity = 0.12 + 0.05 * Math.sin(this.time * 3); }
     this.player.root.rotation.y = lerpAngle(p0.facing, p1.facing, alpha);
     this.playerShadow.position.set(px, 0.015, pz);
@@ -1029,6 +1128,17 @@ export class View {
     }
   }
 
+  /** Where he sits on the gryphon (m up and forward from where he'd stand). */
+  private static GRYPHON_SEAT = { y: 1.35, z: -0.05 };
+  /** The gryphon's wings beating as it flies (its own clips are for the ground): each wing's bones swung up and down. */
+  private flap() {
+    const t = this.time * 3.2, beat = Math.sin(t), g = this.gryphon.body;
+    for (const side of ['L', 'R'] as const) {
+      const sgn = side === 'L' ? 1 : -1;
+      [1, 2, 3].forEach((n, i) => { const b = g.getObjectByName(`wing${n}${side}`) ?? g.getObjectByName(`wing${n}.${side}`); if (b) b.rotation.z += sgn * (0.55 * beat - 0.15) * (i === 0 ? 1 : 0.45); });
+    }
+  }
+
   private animatePlayer(s: State) {
     const p = s.player, a = p.action, f = this.player;
     if (s.phase !== 'dead') this.dead = false;
@@ -1050,6 +1160,18 @@ export class View {
       } else if (a.kind === 'charge' || speed > 0.6) loop(g, c.run, 0.15, c.runScale * Math.max(0.7, speed / 5));
       else loop(g, c.idle, 0.2);
       g.mixer.update(this.lastDt);
+      return;
+    }
+    // On the flight master's gryphon: sat on its back, its wings beating (slower and spread as it glides).
+    this.gryphon.root.visible = !!p.flight;
+    if (p.flight) {
+      this.horse.root.visible = false;
+      f.body.position.set(0, this.standY + View.GRYPHON_SEAT.y, View.GRYPHON_SEAT.z);
+      this.playerShadow.scale.setScalar(2.2);
+      loop(f, 'Sit_Chair_Pose', 0.08);
+      loop(this.gryphon, 'Run', 0.3, 0.55);
+      this.gryphon.mixer.update(this.lastDt);
+      this.flap();
       return;
     }
     // On the horse: up in the saddle, the horse galloping (or standing) under him; his shadow grows to the horse's.
@@ -1306,18 +1428,18 @@ export class View {
       this.camYaw = wrapA(this.camYaw + this.yawVel * dt);
       if (this.camera.fov !== C.fov) { this.camera.fov = C.fov; this.camera.updateProjectionMatrix(); }
       const fx = Math.sin(this.camYaw), fz = Math.cos(this.camYaw);
-      const z = this.zoom, gh = this.camH = this.camH + (heightAt(this.camPos.x, this.camPos.z) - this.camH) * k; // (rising and falling with the ground, eased)
+      const z = this.zoom * (1 + 0.5 * this.alt / FLIGHT.alt), gh = this.camH = this.camH + (heightAt(this.camPos.x, this.camPos.z) + this.alt - this.camH) * k; // (rising and falling with the ground, eased; up with the gryphon, and further back)
       this.camera.position.set(this.camPos.x - fx * CAM_BEHIND.back * z + s.x, gh + CAM_BEHIND.up * z + s.y, this.camPos.z - fz * CAM_BEHIND.back * z + s.z);
       this.camera.lookAt(this.camPos.x + fx * CAM_BEHIND.ahead, gh + CAM_BEHIND.lookY, this.camPos.z + fz * CAM_BEHIND.ahead);
       // Fade what stands between the camera and him.
-      SEE.on.value = 1; SEE.cam.value.copy(this.camera.position); SEE.player.value.set(px, heightAt(px, pz) + 1.0, pz);
+      SEE.on.value = 1; SEE.cam.value.copy(this.camera.position); SEE.player.value.set(px, heightAt(px, pz) + this.alt + 1.0, pz);
       return;
     }
     this.camYaw = Math.PI; // (looking north)
     if (this.camera.fov !== TOP_FOV) { this.camera.fov = TOP_FOV; this.camera.updateProjectionMatrix(); }
     SEE.on.value = 0;
     // About 50° down and far back, so characters are small on screen as in Diablo Immortal.
-    const gh = this.camH = this.camH + (heightAt(this.camPos.x, this.camPos.z) - this.camH) * k;
+    const gh = this.camH = this.camH + (heightAt(this.camPos.x, this.camPos.z) + this.alt - this.camH) * k;
     this.camera.position.set(this.camPos.x + s.x, gh + 22.5 * this.zoom + s.y, this.camPos.z + 19 * this.zoom + s.z);
     this.camera.lookAt(this.camPos.x + s.x * 0.5, gh, this.camPos.z - 0.8);
   }
@@ -1331,10 +1453,10 @@ export class View {
     if (cls === this.cls && race === this.race) return;
     this.cls = cls; this.race = race;
     const old = this.player;
-    this.scene.remove(old.root); old.root.remove(this.horse.root);
+    this.scene.remove(old.root); old.root.remove(this.horse.root, this.gryphon.root);
     this.player = makeFigure(figureOf(cls, race));
     this.scene.add(this.player.root);
-    this.player.root.add(this.horse.root);
+    this.player.root.add(this.horse.root, this.gryphon.root);
     this.standY = this.player.body.position.y;
     loop(this.player, 'Idle');
     this.scene.remove(this.trail.mesh);
@@ -1629,6 +1751,12 @@ export class View {
     barrens: [0xd2bc88, 54, 120, 1.5, 0xfff0d0, 3.1, 0xffe0a8], // the savanna: a high, hot sun through a pale golden haze
   };
   private lightKey = '';
+  /** The colour of the clouds between zones (the mist turns toward it). */
+  private static CLOUD = new THREE.Color(0xdde4ea);
+  /** The haze at its thickest (m): where it starts, and where nothing more is seen. */
+  private static MIST = { near: 4, far: 30 };
+  /** In the air: thinner, so he and his gryphon stay clear of it in the clouds. */
+  private static CLOUDS = { near: 10, far: 52 };
   private readonly sunDir = new THREE.Vector3();
   private caveMode(under: DungeonKind | null, depth: number) {
     const t = under ? Math.min(1, depth / 10) : 0, key = `${under}:${t.toFixed(2)}:${zoneKind(this.worldSeed)}`;
@@ -1640,6 +1768,7 @@ export class View {
     // (the zone's grade, vignette, rim light and particles: gfx.ts; the sky behind the haze graded as the shaders grade it)
     const kind = t > 0.5 && under ? under : 'forest'; applyLook(kind); this.ambient.setKind(kind);
     col(0, fog.color); gradeColour(col(0, this.scene.background as THREE.Color)); fog.near = mix(1) * SIGHT.k; fog.far = mix(2) * SIGHT.k;
+    this.haze.near = fog.near; this.haze.far = fog.far; this.haze.colour.copy(fog.color); this.mist = -1; // (the mist's put back on it below)
     this.sky.set(zoneKind(this.worldSeed), kind, fog.color, this.scene.background as THREE.Color);
     this.hemi.intensity = mix(3); col(4, this.hemi.color); this.sun.intensity = mix(5); col(6, this.sun.color);
     if (this.lantern) this.lantern.visible = t > 0.4 && (under === 'cave' || under === 'crypt');
