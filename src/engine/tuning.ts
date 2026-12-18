@@ -1167,6 +1167,8 @@ export const BAG = {
   /** The bag you start with (its slots are `base`); each bought is bigger, as Steve wants them to grow: a small sack, a
    *  little bag, a satchel, a backpack (2026-12-18). */
   start: 'Small Sack',
+  /** Free slots at or under which the bag button's count turns orange (red when none: Steve 2026-12-18). */
+  low: 3,
   bags: [
     { name: 'Linen Pouch', slots: 4, price: 1000, level: 1 },
     { name: 'Woollen Satchel', slots: 6, price: 4000, level: 14 },

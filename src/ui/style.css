@@ -75,6 +75,7 @@ body.menu #quests { display: none; }
 #bagbtn img { width: 124%; height: 124%; margin: -10% -12%; display: block; pointer-events: none; } /* (the bag a little closer than in its painting) */
 #bagbtn b { position: absolute; right: -14px; bottom: -6px; min-width: 22px; height: 20px; padding: 0 5px; white-space: nowrap; border-radius: 10px; font-size: 13px; line-height: 20px; text-align: center;
   color: #f4ead2; background: linear-gradient(#2a2418, #0e0a06); box-shadow: 0 1px 4px #000c; pointer-events: none; }
+#bagbtn.low b { color: #ffa040; }
 #bagbtn.full b { color: #ff6a5a; }
 #bagbtn:active { transform: scale(0.94); }
 #bagbtn.dot::after { content: ''; position: absolute; top: -2px; right: -2px; width: 14px; height: 14px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 8px #ff4a3a88; }

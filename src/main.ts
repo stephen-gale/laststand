@@ -754,7 +754,7 @@ async function start() {
     if (t !== bagShown) { bagShown = t; bagBtn.querySelector('i')!.innerHTML = bagImg(t); if (lootBtn.dataset.use !== 'true') lootBtn.innerHTML = bagImg(t); }
     const free = bagSize(profile) - profile.bag.length, f = bagBtn.querySelector('b')!, n = `${profile.bag.length}/${bagSize(profile)}`; // (what's in it out of what it holds: Steve 2026-12-18)
     if (f.textContent !== n) f.textContent = n;
-    bagBtn.classList.toggle('full', free <= 0);
+    bagBtn.classList.toggle('full', free <= 0); bagBtn.classList.toggle('low', free > 0 && free <= BAG.low);
   };
   bagBtn.innerHTML = '<i></i><b></b>';
   procs.append(lootBtn); // (in the pop-ups' row, after Overpower and Execute: all three in a row when they're up)
@@ -1688,7 +1688,7 @@ async function start() {
   holdTip(bagBtn, () => { const t = profile.bags ?? 0, free = bagSize(profile) - profile.bag.length;
     return `<div class="head"><div class="ic bagic">${bagImg(t)}</div><div><h3>${t ? BAG.bags[t - 1].name : BAG.start}</h3><small>${bagSize(profile)} slot bag</small></div></div>`
       + `<div class="row"><span>${profile.bag.length} / ${bagSize(profile)} used</span><span${free <= 0 ? ' class="nouse"' : ''}>${free} free</span></div>`
-      + `<p class="what">Your inventory. Tap to open it.${nextBag(profile) ? ' Bigger bags are sold at the market.' : ''}</p>`; },
+      + (nextBag(profile) ? '<p class="what">Bigger bags are sold at the market.</p>' : ''); },
     () => { if (paused || state.phase !== 'fight') return; unlockAudio(); paused = true; keepRun(); void pushNow(); sfx.pick(); bagScreen('pause'); });
   pauseBtn.addEventListener('click', () => {
     if (paused) return;
