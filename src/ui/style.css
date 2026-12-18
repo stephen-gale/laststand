@@ -162,9 +162,11 @@ body.menu #lootfeed, body.fallen #lootfeed { display: none; }
 .plate .cb.off i { width: 100% !important; background: var(--sheen), linear-gradient(#e23a26, #b0200f 55%, #6e0e06); }
 .plate .cb span { position: absolute; inset: 0; display: grid; place-items: center; font: 8px/1 var(--title); color: #fff; text-shadow: 0 1px 2px #000; white-space: nowrap; }
 #castbar { position: fixed; left: 0; top: 0; width: 140px; height: 16px; border-radius: 3px; background: #000c; box-shadow: 0 0 0 2px #8a7a5a;
-  pointer-events: none; z-index: 1; overflow: hidden; display: none; will-change: transform; }
+  pointer-events: none; z-index: 1; display: none; will-change: transform; }
 #castbar.on { display: block; }
-#castbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--bar-cast); }
+#castbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 3px; background: var(--bar-cast); }
+#castbar b { position: absolute; top: 100%; left: -40px; right: -40px; margin-top: 5px; text-align: center; white-space: nowrap; font: 600 11px var(--body); color: #f3dfa6; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+#castbar.stopped b { visibility: hidden; }
 #castbar span { position: absolute; inset: 0; display: grid; place-items: center; font: 700 11px var(--body); color: #fff; text-shadow: 0 1px 2px #000; }
 #castbar.stopped i { width: 100% !important; background: linear-gradient(#a8402c, #5a140a); }
 body.menu #castbar { display: none; }
