@@ -600,6 +600,7 @@ async function start() {
       + '</div></div>'; // (no "New town": the city is one, hand-built, Steve 2026-12-16)
     questCard.hidden = false; cardAt = performance.now();
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
+    questCard.querySelector('.decline')?.addEventListener('click', () => { sfx.pick(); closeQuest(); });
     for (const b of questCard.querySelectorAll<HTMLElement>('[data-zone]')) b.addEventListener('click', () => { pendingFly = b.dataset.zone as ZoneKind; sfx.fly(); closeQuest(); });
     sfx.talk();
   };
@@ -619,17 +620,22 @@ async function start() {
     const choose = act === 'Complete Quest' && rewards.length > 1;
     let picked = choose ? -1 : 0;
     paused = true;
-    const label = rewards.length > 1 ? (g.status === 'done' ? 'Choose your reward:' : 'Reward options:') : 'You will receive:';
-    const tiles = rewards.map((it, j) => { const c = compare(profile, it); return `<button class="rw" data-rw="${j}" aria-label="${esc(it.name)}">${itemIcon(it, 48)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('');
+    // Handing it in looks unlike taking it (Steve 2026-12-18), as WoW's reward panel does its detail panel: "Quest
+    // Complete" on a gold band, no objectives, the giver's thanks, then the rewards big and glowing to be picked.
+    const turnin = act === 'Complete Quest';
+    const label = rewards.length > 1 ? (turnin ? 'Choose your reward:' : 'Reward options:') : 'You will receive:';
+    const tiles = rewards.map((it, j) => { const c = compare(profile, it); return `<button class="rw" data-rw="${j}" aria-label="${esc(it.name)}">${itemIcon(it, turnin ? 58 : g.status === 'offer' ? 40 : 48)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('');
     // (WoW's: who's speaking, what they say (offering it, waiting on it, or taking it back), then its objectives.)
     const who = personOf(g, k), said = storyOf(g), words = byGiver && g.status === 'done' ? said.done : byGiver && g.status === 'taken' ? said.wait || said.tell : said.tell;
     const errandDone = q.kind === 'deliver' && g.status === 'done';
-    questCard.innerHTML = `<div class="card quest"><button class="x" aria-label="Close">×</button><p class="kind">${g.status === 'done' && !errandDone ? 'Quest complete' : 'Quest'}${(g.step ?? 1) > 1 ? ` · part ${g.step}` : ''}</p><h2>${q.name}</h2>`
+    const kind = turnin ? '<p class="kind band">✔ Quest Complete</p>' : `<p class="kind">${g.status === 'offer' ? 'New Quest' : g.status === 'done' && !errandDone ? 'Quest complete' : 'Quest'}${(g.step ?? 1) > 1 ? ` · part ${g.step}` : ''}</p>`;
+    questCard.innerHTML = `<div class="card quest ${turnin ? `turnin${choose ? '' : ' picked'}` : g.status === 'offer' ? 'offer' : 'log'}"><button class="x" aria-label="Close">×</button>${kind}<h2>${q.name}</h2>`
       + `<p class="who">${esc(byGiver || g.status === 'offer' ? who.name : giverName(g, k))}</p><p class="story">${esc(words)}</p>${q.id === 'trainer' ? '<canvas class="hall"></canvas>' : ''}`
-      + `<h3>Quest Objectives</h3><p class="ask">${askLine(q, g)}</p><p class="where">${whereLine(aboutZone(g))}</p>${g.status !== 'offer' && !errandDone ? `<p class="prog${g.status === 'done' ? ' done' : ''}">${goalLine(q, g.have, g)}</p>` : ''}`
-      + `<p class="reward">Reward: <b>${giverXp(state, g)} XP</b>${rewards.length || g.quest === 'letter' ? '' : ' and an item'}${g.where === state.questZone ? ` <span class="bonus">(${QUEST.bonus}× bonus zone)</span>` : ''}</p>`
+      + (turnin ? '' : `<h3>Quest Objectives</h3><p class="ask">${askLine(q, g)}</p><p class="where">${whereLine(aboutZone(g))}</p>${g.status !== 'offer' && !errandDone ? `<p class="prog${g.status === 'done' ? ' done' : ''}">${goalLine(q, g.have, g)}</p>` : ''}`)
+      + `<h3>Rewards</h3>`
       + (rewards.length ? `<p class="rwlabel">${label}</p><div class="rewards">${tiles}</div><div class="rwinfo">${choose ? '<p class="hint">Tap the reward you want</p>' : ''}</div>` : '')
-      + `<button class="ok"${choose ? ' disabled' : ''}>${act || 'OK'}</button>`
+      + `<p class="reward">${rewards.length ? 'You will also receive' : 'You will receive'}: <b>${giverXp(state, g)} XP</b>${rewards.length || g.quest === 'letter' ? '' : ' and an item'}${g.where === state.questZone ? ` <span class="bonus">(${QUEST.bonus}× bonus zone)</span>` : ''}</p>`
+      + (act === 'Accept' ? `<div class="acts"><button class="ok">Accept</button><button class="decline">Decline</button></div>` : `<button class="ok"${choose ? ' disabled' : ''}>${act || 'OK'}</button>`)
       + (!byGiver && (g.status === 'taken' || g.status === 'done') ? '<button class="abandon">Abandon Quest</button>' : '') + '</div>';
     questCard.hidden = false; cardAt = performance.now();
     // (The visit to your trainer: their building drawn, so you know it when you see it.)
@@ -639,8 +645,8 @@ async function start() {
     const ok = questCard.querySelector<HTMLButtonElement>('.ok')!, info = questCard.querySelector('.rwinfo');
     // Tap a reward to see it (again to close it, unless it's the one you're choosing).
     let open = -1;
-    const show = (j: number) => { open = j; questCard.querySelectorAll('.rw').forEach((b, i) => b.classList.toggle('sel', i === j)); if (info) info.innerHTML = j < 0 ? (choose ? '<p class="hint">Tap the reward you want</p>' : '') : itemCard(rewards[j]); };
-    for (const b of questCard.querySelectorAll<HTMLElement>('[data-rw]')) b.addEventListener('click', () => { const j = Number(b.dataset.rw); sfx.pick(); if (choose) { show(j); picked = j; ok.disabled = false; } else show(open === j ? -1 : j); });
+    const show = (j: number) => { open = j; questCard.querySelectorAll('.rw').forEach((b, i) => b.classList.toggle('sel', i === j)); if (info) info.innerHTML = j < 0 ? (choose ? '<p class="hint">Tap the reward you want</p>' : '') : itemCard(rewards[j]) + versus(rewards[j]); };
+    for (const b of questCard.querySelectorAll<HTMLElement>('[data-rw]')) b.addEventListener('click', () => { const j = Number(b.dataset.rw); sfx.pick(); if (choose) { show(j); picked = j; ok.disabled = false; questCard.querySelector('.card')?.classList.add('picked'); } else show(open === j ? -1 : j); });
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
     ok.addEventListener('click', () => { if (act) { pendingTalk = k; pendingPick = Math.max(0, picked); } else sfx.pick(); closeQuest(); });
     // Abandon Quest (from the log, WoW's): asked once more, then given up; its giver offers it again.
@@ -1069,6 +1075,15 @@ async function start() {
       if (d) lines.push(`<span class="${d > 0 ? 'plus' : 'minus'}">${d > 0 ? statText(k, d) : `−${-d} ${STAT_NAMES[k]}`}</span>`);
     }
     return lines.length ? lines.join('') : '<span class="same">No change</span>';
+  };
+  /** How an item would change your stats against what's worn in its slot ("vs" the worn one), as the bag shows it: a
+   *  one-handed weapon gets a column for each hand. Nothing for junk or what you can't wear. (The quest card's rewards.) */
+  const versus = (it: Item) => {
+    if (it.kind === 'junk' || !usable(profile.cls, it, profile.level)) return '';
+    const hands = handsOf(profile.cls, it.kind);
+    const vs = (h: GearSlot) => esc(profile.worn[h]?.name ?? `empty ${SLOT_NAMES[h].toLowerCase()}`);
+    if (hands.length > 1) return `<div class="vs hands">${hands.map(h => `<div class="hand"><small class="hint">vs ${vs(h)}</small><div class="diff">${diffLines(it, profile.worn[h])}</div></div>`).join('')}</div>`;
+    return `<div class="vs"><small class="hint">vs ${vs(hands[0])}</small><div class="diff">${diffLines(it, profile.worn[hands[0]])}</div></div>`;
   };
   /** A bag item: its card, how it changes your stats against what's worn, and Equip / Discard. A one-handed weapon gets
    *  a column for each hand, its change against what that hand holds over that hand's button. */
