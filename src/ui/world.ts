@@ -227,6 +227,28 @@ export async function propGroup(kind: string): Promise<THREE.Group> {
  *  pixel (a million openness checks at full size took seconds on a phone; the paths are 5 m wide and the detail
  *  texture adds the grain), stretched smoothly over the whole world (the areas have floors of their own over it). */
 export const GROUND = { w: WORLD.hw * 2, h: WORLD.hh * 2 };
+/** How far (m) each side of a seam between zones their grounds blend into each other: inside the flat band along a
+ *  pass's edge (terrain.ts), so the two lie level together. */
+const BLEND = 10;
+/** A ground material drawn round a seam (`WorldView.blend`): past its box only over the seam, and faded out across it
+ *  when it's the zone next door's. */
+function seamFade(mat: THREE.Material, u: { at: { value: THREE.Vector4 }; mode: { value: number } }, half: THREE.Vector2) {
+  const prev = mat.onBeforeCompile, key = mat.customProgramCacheKey;
+  mat.onBeforeCompile = (sh, r) => {
+    prev.call(mat, sh, r);
+    sh.uniforms.uSeamAt = u.at; sh.uniforms.uSeamMode = u.mode; sh.uniforms.uSeamHalf = { value: half };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSeamW, vSeamL;')
+      .replace('#include <fog_vertex>', '#include <fog_vertex>\nvSeamW = (modelMatrix * vec4(transformed, 1.0)).xz; vSeamL = transformed.xz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 uSeamAt; uniform float uSeamMode; uniform vec2 uSeamHalf; varying vec2 vSeamW, vSeamL;')
+      .replace('#include <alphatest_fragment>', `{
+  float dS = dot(vSeamW - uSeamAt.xy, uSeamAt.zw);
+  if ((abs(vSeamL.x) > uSeamHalf.x || abs(vSeamL.y) > uSeamHalf.y) && (uSeamMode < 0.5 || dS < -0.5)) discard;
+  if (uSeamMode > 1.5) diffuseColor.a *= smoothstep(${BLEND.toFixed(1)}, ${(-BLEND).toFixed(1)}, dS);
+}
+#include <alphatest_fragment>`);
+  };
+  mat.customProgramCacheKey = () => key.call(mat) + '-seam';
+}
 function groundTexture(seed: number): THREE.Texture {
   const z = zone(seed), NX = 400, NZ = Math.round(400 * GROUND.h / GROUND.w);
   const img = new ImageData(NX, NZ);
@@ -346,6 +368,11 @@ export class WorldView {
   private off = { x: 0, z: 0 };
   /** Its own ground cut off at the seam (a clipping plane, in the world's space; far off when there's none). */
   private readonly clip = new THREE.Plane(new THREE.Vector3(0, 1, 0), 1e6);
+  /** The seam for the ground's blend (where, in the world's space, and which way: x, z, n.x, n.z) and how it's
+   *  drawn: 0 no seam, 1 yours (on past it, under the blend), 2 the zone next door (faded out over yours). */
+  private readonly fade = { at: { value: new THREE.Vector4() }, mode: { value: 0 } };
+  private nb = false;
+  private readonly grounds: THREE.Mesh[] = [];
 
   constructor(scene: THREE.Scene, private seed: number) {
     scene.add(this.group);
@@ -362,6 +389,9 @@ export class WorldView {
     geo.computeVertexNormals();
     const ground = new THREE.Mesh(geo, mat); // (east and west of it are the areas, with floors of their own)
     ground.receiveShadow = true;
+    // (Drawn with the see-through things, first, so the zone next door's can be laid over it faded: `blend`.)
+    mat.transparent = true;
+    this.ground(ground, -3, -1, new THREE.Vector2(1e6, 1e6));
     this.group.add(ground);
     // The city's streets, its square and the paths to its doors paved with cobbles (a sheet over the ground there,
     // the stones repeating, a soft-edged mask saying where).
@@ -423,12 +453,18 @@ export class WorldView {
       g.globalCompositeOperation = 'source-over';
       const tex = baked(c); tex.colorSpace = THREE.SRGBColorSpace;
       // (Flat, or with a chunked zone's chasms cut into it: a 2 m grid, its heights baked in as the ground's are.)
-      const fgeo = new THREE.PlaneGeometry(W * CELL, H * CELL, W * 2, H * 2); // (2 m squares: the hills and chasms baked into it, terrain.ts)
+      // (It reaches BLEND m past the box on every side, its edge's colours carried on, for the seam's blend; past the
+      // box it's only drawn over a seam: `seamFade`.)
+      const Wm = W * CELL, Hm = H * CELL;
+      const fgeo = new THREE.PlaneGeometry(Wm + BLEND * 2, Hm + BLEND * 2, W * 2 + BLEND, H * 2 + BLEND); // (2 m squares: the hills and chasms baked into it, terrain.ts)
       fgeo.rotateX(-Math.PI / 2);
-      { const fp = fgeo.getAttribute('position'), ox = (X0 + W / 2) * CELL, oz = (Z0 + H / 2) * CELL; for (let k = 0; k < fp.count; k++) fp.setY(k, groundAt(fp.getX(k) + ox, fp.getZ(k) + oz)); fgeo.computeVertexNormals(); }
-      const floor = new THREE.Mesh(fgeo, new THREE.MeshStandardMaterial({ map: tex, roughness: 1, transparent: true }));
+      { const fp = fgeo.getAttribute('position'), uv = fgeo.getAttribute('uv'), ox = (X0 + W / 2) * CELL, oz = (Z0 + H / 2) * CELL;
+        for (let k = 0; k < fp.count; k++) { fp.setY(k, groundAt(fp.getX(k) + ox, fp.getZ(k) + oz)); uv.setXY(k, 0.5 + fp.getX(k) / Wm, 0.5 - fp.getZ(k) / Hm); }
+        fgeo.computeVertexNormals(); }
+      const floor = new THREE.Mesh(fgeo, new THREE.MeshStandardMaterial({ map: tex, roughness: 1, transparent: true, alphaTest: 0.004 }));
       grainFloor(floor.material as THREE.MeshStandardMaterial, dg.kind, FLOOR[dg.kind][1], dg.chunks ? ROAD[dg.kind] : undefined);
       floor.position.set((X0 + W / 2) * CELL, 0.02, (Z0 + H / 2) * CELL); // (over the forest's ground; the crypt's tiles are lifted over it) // (under the crypt's tiles, so they don't flicker against it)
+      this.ground(floor, -2, -1.5, new THREE.Vector2(Wm / 2, Hm / 2));
       floor.receiveShadow = true;
       this.group.add(floor);
     }
@@ -468,8 +504,32 @@ export class WorldView {
     this.off = { ...off }; this.group.position.set(off.x, 0, off.z);
     const s = this.seam;
     // (Cut where d > 0: the plane's normal is −n, through the seam moved by off.)
-    if (s) this.clip.set(new THREE.Vector3(-s.n.x, 0, -s.n.z), (s.at.x + off.x) * s.n.x + (s.at.z + off.z) * s.n.z);
+    // (Its ground goes on BLEND m further, under the blend: `blend`.)
+    if (s) this.clip.set(new THREE.Vector3(-s.n.x, 0, -s.n.z), (s.at.x + off.x) * s.n.x + (s.at.z + off.z) * s.n.z + BLEND);
     else this.clip.set(new THREE.Vector3(0, 1, 0), 1e6);
+    if (s) this.fade.at.value.set(s.at.x + off.x, s.at.z + off.z, s.n.x, s.n.z);
+    this.mode();
+  }
+  /** Whether this is the zone next door, its ground laid over yours and faded out across the seam (Steve 2026-12-18:
+   *  "make the color change between the zones be a gradient between the 2"). Fading from 1 BLEND m inside its own
+   *  side to 0 BLEND m inside yours, it's the same blend from either side, so when the two swap round as you cross
+   *  nothing changes on screen. */
+  blend(nb: boolean) { this.nb = nb; this.mode(); }
+  private mode() {
+    const m = this.seam ? this.nb ? 2 : 1 : 0, on = m === 2;
+    this.fade.mode.value = m;
+    // (Over yours: drawn after it, and the floor before its own ground, so where it has a floor its ground under
+    // it is hidden rather than blended in twice.)
+    for (const g of this.grounds) {
+      g.renderOrder = on ? g.userData.nbOrder : g.userData.order; g.position.y = g.userData.y + (on ? 0.03 : 0);
+      const mat = g.material as THREE.Material; mat.polygonOffset = on; mat.polygonOffsetFactor = -1; mat.polygonOffsetUnits = -2;
+    }
+  }
+  /** A piece of this zone's ground (`half`: its box's half sizes, past which it's only drawn over a seam). */
+  private ground(m: THREE.Mesh, order: number, nbOrder: number, half: THREE.Vector2) {
+    m.renderOrder = order; m.userData = { order, nbOrder, y: m.position.y };
+    seamFade(m.material as THREE.Material, this.fade, half);
+    this.grounds.push(m);
   }
 
   /** Done with (another zone's come in): its small things, its chunks' instances and its own ground's meshes freed. */
