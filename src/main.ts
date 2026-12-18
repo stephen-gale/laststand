@@ -907,7 +907,7 @@ async function start() {
       <div class="derived"><span>Health <b>${m.maxHp}</b></span><span>Damage <b>+${Math.round((m.out - 1) * 100)}%</b></span><span>Crit <b>${Math.round(m.crit * 100)}%</b></span>
         <span>Armour <b>${Math.round(m.armour)} <i>−${armourCut}%</i></b></span>
         <span>Dodge <b>${(m.dodge * 100).toFixed(1)}%</b></span>${m.parry ? `<span>Parry <b>${(m.parry * 100).toFixed(1)}%</b></span>` : ''}${m.blockChance ? `<span>Block <b>${(m.blockChance * 100).toFixed(0)}%</b></span>` : ''}</div>
-      <div class="attrs">${CLASS_STATS[profile.cls].map(k => `<div><small>${STAT_NAMES[k]}</small><b>${baseStat(k, s.level, profile.cls)}</b>${tot[k] ? `<i>+${tot[k]}</i>` : '<i></i>'}</div>`).join('')}</div>
+      <div class="attrs">${CLASS_STATS[profile.cls].map(k => `<div><small>${STAT_NAMES[k]}</small><b>${Math.round(baseStat(k, s.level, profile.cls))}</b>${tot[k] ? `<i>+${tot[k]}</i>` : '<i></i>'}</div>`).join('')}</div>
       <h2>Inventory <small>${profile.bag.length} / ${bagSize(profile)}</small></h2><div class="purse">${money(profile.gold ?? 0)}</div>
       ${profile.bag.length ? `<div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
         return `<button class="cell" data-item="${it.id}" aria-label="${it.name}">${itemIcon(it, 52)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}</div>`
