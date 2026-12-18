@@ -45,6 +45,8 @@ export interface ChunkLayout {
   /** The cells of the first chunk (its top-left, the grid's west and north edge). */
   origin: { cx: number; cz: number };
   open: Set<string>; road: Set<string>; chasm: Set<string>; alt: Set<string>; water: Set<string>; lava: Set<string>;
+  /** The rock that is the maps' own (`#`), not the rim round the zone: a zone whose rock is woods may let you walk in it. */
+  inner: Set<string>;
   bridges: { cells: string[]; x: number; z: number; rot: number; len: number }[];
   camps: { x: number; z: number; chunk: number; mark?: string }[];
   anchors: { kind: string; x: number; z: number; rot: number; chunk: number }[];
@@ -160,7 +162,7 @@ export function layChunks(r: () => number, deck: ChunkDef[], box: { cx0: number;
   for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) if (at(gx, gy).ch === 'b') spans.push([gx, gy]);
   const fade = (gx: number, gy: number) => { let d = 99; for (const [x, y] of spans) d = Math.min(d, Math.hypot(x - gx, y - gy)); return Math.max(0, Math.min(1, (d - 1.5) / 6)); };
   const altN = smooth(seed ^ 0x3c6ef372, 6), altMid = placed.filter(p => p.def.alt).map(p => [p.i * N + N / 2, p.j * N + N / 2]);
-  const rock: boolean[] = new Array(GW * GH).fill(false), fixed: boolean[] = new Array(GW * GH).fill(false);
+  const rock: boolean[] = new Array(GW * GH).fill(false), fixed: boolean[] = new Array(GW * GH).fill(false), rimmed: boolean[] = new Array(GW * GH).fill(false);
   for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) {
     const k = key(gx, gy), here = at(gx, gy), f = fade(gx, gy);
     // (The ground as it lies under the warp; markers just where they're drawn.)
@@ -175,7 +177,7 @@ export function layChunks(r: () => number, deck: ChunkDef[], box: { cx0: number;
     // (Deep water or lava runs on to the zone's edge: the cove's sea meets the horizon, not a rim of rock.)
     if (src.ch === 'v') { lava.add(k); fixed[gy * GW + gx] = true; continue; }
     const edge = Math.min(gx, gy, GW - 1 - gx, GH - 1 - gy), deep = RIM.min + (RIM.max - RIM.min) * (rim(gx, gy) * 0.5 + 0.5);
-    rock[gy * GW + gx] = edge < deep || src.ch === '#';
+    rock[gy * GW + gx] = edge < deep || src.ch === '#'; rimmed[gy * GW + gx] = edge < deep;
     if (src.ch === '~') water.add(k);
   }
   // Tidy the warp's crumbs: a lone rock cell goes, a lone hole in rock fills (the rim kept).
@@ -275,7 +277,9 @@ export function layChunks(r: () => number, deck: ChunkDef[], box: { cx0: number;
   const { road, routes } = roads([...fronts, ...exits.map(e => e.land), ...anchors, ...(lair ? [lair] : [])], open, bridgeCells, water, smooth(seed ^ 0x7f4a7c15, 4), origin, GW, GH, fronts.length);
   // (The road runs on from each exit's landing out through its mouth.)
   for (const e of exits) for (const k of e.cells) if (open.has(k)) road.add(k);
-  return { placed, origin, open, road, routes, chasm, alt, water, lava, bridges, camps: camps.filter(reached), anchors, lair: lair ?? yard, yard, yardCells, rooms, exits, gates };
+  const inner = new Set<string>();
+  for (let gy = 1; gy < GH - 1; gy++) for (let gx = 1; gx < GW - 1; gx++) { const k = key(gx, gy); if (!rimmed[gy * GW + gx] && !open.has(k) && !chasm.has(k) && !lava.has(k)) inner.add(k); }
+  return { placed, origin, open, road, routes, chasm, alt, water, lava, inner, bridges, camps: camps.filter(reached), anchors, lair: lair ?? yard, yard, yardCells, rooms, exits, gates };
 }
 
 /** The roads: from the first point (the settlement's gate) to each of the rest in turn, nearest first, each the
