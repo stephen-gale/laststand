@@ -67,6 +67,25 @@ body.menu #quests { display: none; }
 #hearth.casting { box-shadow: 0 0 16px #5fb0ff, 0 0 30px #5fb0ff88; animation: hearthpulse 1s ease-in-out infinite alternate; }
 @keyframes hearthpulse { to { box-shadow: 0 0 24px #9fd0ff, 0 0 40px #5fb0ffaa; } }
 #hearth.hidden, body.menu #hearth { display: none; }
+/* The bag, above the Hearthstone (Steve, 2026-12-18): the bag you carry, painted, in the same steel rim; the free
+   slots in its corner as WoW's backpack (red when it's full), a dot for something new in it. Opens the inventory. */
+#bagbtn { position: fixed; left: 14px; bottom: calc(env(safe-area-inset-bottom) + 88px); width: 54px; height: 54px; padding: 0; border-radius: 50%; z-index: 3;
+  background: #140c06; border: 0; box-shadow: 0 0 0 3px #8a8270, 0 4px 10px #000a; }
+#bagbtn i { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; pointer-events: none; }
+#bagbtn img { width: 124%; height: 124%; margin: -10% -12%; display: block; pointer-events: none; } /* (the bag a little closer than in its painting) */
+#bagbtn b { position: absolute; right: -4px; bottom: -4px; min-width: 22px; height: 20px; padding: 0 4px; border-radius: 10px; font-size: 13px; line-height: 20px; text-align: center;
+  color: #f4ead2; background: linear-gradient(#2a2418, #0e0a06); box-shadow: 0 1px 4px #000c; pointer-events: none; }
+#bagbtn.full b { color: #ff6a5a; }
+#bagbtn:active { transform: scale(0.94); }
+#bagbtn.dot::after { content: ''; position: absolute; top: -2px; right: -2px; width: 14px; height: 14px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 8px #ff4a3a88; }
+#bagbtn.hidden, body.menu #bagbtn, body.fallen #bagbtn { display: none; }
+/* The inventory screen's head: the bag's picture, its name and slots, the purse. */
+#overlay .baghead { display: flex; align-items: center; gap: 12px; margin: 4px 0 10px; }
+#overlay .baghead .bagpic { flex: none; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px #8a8270, 0 4px 10px #000a; }
+#overlay .baghead .bagpic img { width: 100%; height: 100%; display: block; }
+#overlay .baghead > span:nth-child(2) { display: flex; flex-direction: column; flex: 1; text-align: left; }
+#overlay .baghead .purse { margin: 0; }
+#overlay .grid .cell.empty { display: block; width: 52px; height: 52px; box-sizing: border-box; border-radius: 3px; border: 1px solid var(--edge); background: radial-gradient(circle at 40% 30%, #1a1618, #08060a); opacity: 0.55; pointer-events: none; }
 /* Loot: a leather pouch in the pop-ups' row (with Overpower and Execute, after them), glinting gold, while a body with
    quest items in it is in reach (one tap loots every one near). */
 #loot { position: relative; flex: none; width: 70px; height: 70px; padding: 0; border-radius: 50%; overflow: hidden; pointer-events: auto;

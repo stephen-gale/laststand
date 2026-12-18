@@ -45,8 +45,10 @@ stats. Everything is saved in the browser (`warrior-character`).
   styles are learned, unless something's already in them) (the main hand serves both weapon and shield and dual wield;
   the slots the style in use lit), then stats (health, damage bonus, crit, armour and what it takes off a hit from
   your level, dodge, parry, block; Strength,
-  Stamina, Agility and Spirit: your level's, and gear's in green), then the **inventory** of **24**: a grid of item
-  icons, each with a green ▲ or red ▼ when it's worth more or less than what's worn in its slot (for a one-handed
+  Stamina, Agility and Spirit: your level's, and gear's in green). The **inventory** (**24** slots) has a screen of its
+  own, opened by the **bag** button above the Hearthstone (its picture the biggest bag bought, the free slots on it, a
+  red dot for something new; Loot shows the same bag): the bag's name and slots, your money, then a grid of every slot,
+  item icons, each with a green ▲ or red ▼ when it's worth more or less than what's worn in its slot (for a one-handed
   weapon, the lesser of the two hands; none when equal; ▲ for an empty slot). Its worth is its item level (for armour and weapons, the
   level its shown Armour or Damage stands for, so a level up that rounds to the same armour gains nothing) plus its
   attributes, weighted by class: each point of the main attribute (a Warrior's Strength, a Hunter's Agility) 1, of
