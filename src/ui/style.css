@@ -751,6 +751,8 @@ body.menu #guide { display: none; }
 .shoptabs { margin: 4px auto 8px; }
 
 /* Settings: which copy of the game this is and when it was built (to tell an old cached one from the latest). */
+#overlay .played-total { margin-top: 14px; font-size: 13px; color: var(--muted, #9a8f7a); text-align: center; }
+#overlay .played-total b { color: #e8d9b0; }
 #overlay .build { margin-top: 10px; font-size: 12px; color: var(--muted, #9a8f7a); text-align: center; }
 
 /* Names: on the home screen, the Character screen and the Change character rows; typed in when a character's made. */
