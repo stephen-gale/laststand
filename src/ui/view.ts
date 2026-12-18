@@ -1552,14 +1552,17 @@ export class View {
             // Her pet's bite: smaller, softer than her own hits (no shake or buzz), its number in a pet's colour.
             const w = at(e.pos.x, e.pos.z, 1);
             this.fx.sparksAt(w, new THREE.Vector3(0, 0.4, 0), 5, 0xffd8a0);
-            this.fx.text(w, e.crit ? `${e.damage}!` : String(e.damage), e.crit ? 'pet crit' : 'pet');
+            this.fx.text(w, String(e.damage), e.crit ? 'pet crit' : 'pet', v?.bar);
             sfx.hit(false);
             break;
           }
           const dir = new THREE.Vector3(e.pos.x - p.pos.x, 0, e.pos.z - p.pos.z).normalize();
           const where = at(e.pos.x, e.pos.z, 1);
           this.fx.sparksAt(where, dir, e.heavy ? 14 : 7, e.kind === 'overpower' ? 0xffd27a : 0xfff0c0);
-          this.fx.text(where, e.crit ? `${e.damage}!` : String(e.damage), e.crit ? 'big crit' : e.kind === 'overpower' ? 'big gold' : e.heavy ? 'big' : '');
+          // WoW's numbers over the target: white for a plain auto attack (swing or shot), yellow for an ability or spell,
+          // smaller for a bleed's tick; a crit the same colour, much bigger, slammed in then held before it rises.
+          const auto = (e.kind === 'strike' && !isCaster(this.cls)) || e.kind === 'thorns';
+          this.fx.text(where, String(e.damage), `dmg${auto ? '' : ' yel'}${e.kind === 'bleed' ? ' dot' : ''}${e.crit ? ' crit' : ''}`, v?.bar);
           if (e.kind === 'charge') { this.fx.ring(at(p.pos.x, p.pos.z), 1.6, 0xffe0a0, 0.35, 0.18); if (this.cls !== 'paladin') sfx.chargeHit(); } // (Hammer of Justice: its landing is the hammer's own sound)
           else if (e.kind !== 'strike' || !isCaster(this.cls)) sfx.hit(e.heavy, e.kind === 'strike' && this.cls === 'archer' ? 0.6 : 1); // (a spell's landing is its own sound; an arrow's bites softer)
           this.fx.kick(e.kind === 'overpower' ? 0.75 : e.heavy ? 0.4 : 0.18);
