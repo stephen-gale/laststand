@@ -90,6 +90,11 @@ export const ZONE_LEVEL = {
   snow: 54,        // Winterspring (55-60)
   plague: 56,      // the Plaguelands (51-60): last, after Winterspring (Steve 2026-12-17)
 } as const;
+/** The levels each wild zone is for (the pause menu's Guide; Steve 2026-12-18: "what level I should be for each zone"):
+ *  from the level its quests open at, `GUIDE_SPAN` on (as its mobs span), to the cap at most. Zones overlap, as WoW's. */
+export const GUIDE_SPAN = 8;
+export const zoneLevels = (k: keyof typeof ZONE_LEVEL) => ({ from: ZONE_LEVEL[k], to: Math.min(60, ZONE_LEVEL[k] + GUIDE_SPAN) });
+
 
 /** Paths are the player's (Steve, 2026-12-17): no mob stands, rises or paces within `clear` m of a road as drawn (each
  *  road cell a disc `r` × the 4 m cell across, round its middle). Only one chasing you, or going home after, crosses one. */

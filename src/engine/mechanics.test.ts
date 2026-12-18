@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { ARCHER_TALENTS, MAGE_TALENTS, PALADIN_TALENTS, PRIEST_TALENTS, ROGUE_TALENTS, WARLOCK_TALENTS, DRUID_TALENTS, SHAMAN_TALENTS, TALENTS, XP } from './talents';
 import { BRACKETS, CLOTH_BRACKETS, MAIL_BRACKETS, MAGE_SUFFIXES, STAT_NAMES, SUFFIXES } from './loot';
-import { ABILITIES, DEFENCE, WEAPON_TYPES } from './tuning';
+import { ABILITIES, DEFENCE, WEAPON_TYPES, ZONE_LEVEL, zoneLevels } from './tuning';
 import { ENEMIES, ENEMY_NAMES, type EnemyType } from './tuning';
 
 import guide from '../../docs/mechanics.md?raw';
@@ -37,6 +37,17 @@ describe('docs/mechanics.md', () => {
       const r = row(ENEMY_NAMES[type]), d = ENEMIES[type];
       expect(r, ENEMY_NAMES[type]).toBeDefined();
       expect(r!.slice(1, 5)).toEqual([String(d.hp), String(d.damage), `${d.windup} s`, String(XP[type])]);
+    }
+  });
+});
+
+describe('zone levels (the Guide)', () => {
+  it('runs every zone from its opening level, overlapping the next, to 60 at most', () => {
+    for (const k of Object.keys(ZONE_LEVEL) as (keyof typeof ZONE_LEVEL)[]) {
+      const r = zoneLevels(k);
+      expect(r.from).toBe(ZONE_LEVEL[k]);
+      expect(r.to).toBeGreaterThan(r.from);
+      expect(r.to).toBeLessThanOrEqual(60);
     }
   });
 });

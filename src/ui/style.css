@@ -643,6 +643,21 @@ body.ding::before { content: ''; position: fixed; inset: 0; pointer-events: none
 #overlay button.corner .gi { margin: 0; width: 26px; height: 26px; }
 #statsbtn .gi { width: 26px; height: 26px; }
 .start .gi.swords { width: 30px; height: 30px; margin: 0; fill: var(--btn-text); filter: drop-shadow(0 1px 1px #000); }
+/* The Guide (pause menu): a row per zone, its icon, name and settlement, and its levels; yours lit. */
+.gh { margin-top: 4px; }
+.gnote { font-size: 14px; color: var(--muted); margin: -4px 0 4px; }
+.guide { display: grid; gap: 6px; width: min(360px, 94vw); }
+.gz { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 6px; background: linear-gradient(#1c1813, #120f0b); box-shadow: 0 1px 3px #0008; text-align: left; }
+.gz .zi { flex: none; width: 40px; height: 40px; border-radius: 5px; overflow: hidden; border: 1px solid #6b5434; display: flex; }
+.gz .zi img { width: 100%; height: 100%; display: block; }
+.gzt { flex: 1; display: grid; gap: 1px; min-width: 0; }
+.gzt b { font-size: 15px; color: var(--text); font-weight: 400; }
+.gzt span { font-size: 12px; color: var(--muted); }
+.gzt em { font-style: normal; color: var(--gold); }
+.gzl { flex: none; font-size: 17px; color: var(--gold); min-width: 52px; text-align: right; }
+.gz.now { background: linear-gradient(#3a2c14, #22190c); box-shadow: 0 0 0 1px #e8c87266, 0 1px 4px #0009; }
+.gz.now .zi { border-color: #e8c872; }
+.gz.past { opacity: 0.55; }
 /* Credits */
 .credit { display: grid; gap: 4px; width: min(340px, 92vw); }
 .credit p { font-size: 14px; color: var(--text); }

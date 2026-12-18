@@ -163,6 +163,10 @@ with sync_playwright() as p:
     pg.evaluate(f"__tp({lair['x']}, {lair['z'] + 11})"); pg.wait_for_timeout(2500); pg.screenshot(path='shots/lair.png')
     pg.evaluate("__set(s => { s.enemies = []; s.boss = null; s.givers[0] = { quest: 'ears', have: 0, status: 'taken', where: 'forest' }; })")
     pg.click('#pause'); pg.wait_for_timeout(200); pg.screenshot(path='shots/paused.png')
+    # The Guide: each zone's levels, the ones for his level lit.
+    pg.click('#pguide'); pg.wait_for_timeout(450); pg.screenshot(path='shots/guide.png')
+    pg.evaluate('document.getElementById("overlay").scrollTop = 600'); pg.wait_for_timeout(100); pg.screenshot(path='shots/guide2.png')
+    pg.click('#back'); pg.wait_for_timeout(200)
     # Settings from the pause menu: the title stays put while the options scroll under it.
     pg.click('#pstats'); pg.wait_for_timeout(450); pg.screenshot(path='shots/pause-settings.png')
     pg.evaluate('document.querySelector("#overlay > .scroll").scrollTop = 400'); pg.wait_for_timeout(100); pg.screenshot(path='shots/pause-settings2.png')

@@ -170,7 +170,8 @@ the band's bottom up to five above it.
   level is greyed with "Quests from level N" but still flown to; then "players need to talk to flight masters first to
   unlock them": see Flight paths): only its **quests wait on the level**, as WoW's do (`zoneLock`: your level against
   `ZONE_LEVEL`; the quests' zone, or one you hold quests from, always counts as open). The old chain of 3 quests in the zone
-  before is gone; quests handed in are still counted per zone (`recent.done`, `questsIn`). A level-up that reaches a zone's
+  before is gone; quests handed in are still counted per zone (`recent.done`, `questsIn`). **The Guide** (pause menu) lists each zone with the levels it's for (`zoneLevels`: from its `ZONE_LEVEL` to 8 above, 60 at most;
+  zones overlap, as WoW's), lowest first, the zones for your level lit. A level-up that reaches a zone's
   level says "Quests now in <zone>". Quests only go to zones at your level or below (levels
   1–4: the starting zone's, over and over), and **a zone the quests have never been in for this character goes first**
   (`recent.been`, kept with the character; the earliest-opening first), so a zone newly opened is where they go next; once

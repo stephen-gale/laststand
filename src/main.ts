@@ -21,7 +21,7 @@ import { MARK_NAMES } from './engine/landmarks';
 import { WARDEN, contactOf, giverOf, questStory, type Person } from './engine/story';
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
-import { CORPSE, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { CORPSE, ZONE_LEVEL, zoneLevels, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { bagSize, nextBag, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, hasNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellAll, against, looksFor, shownWorn } from './ui/profile';
 import { money } from './ui/money';
@@ -1524,12 +1524,25 @@ async function start() {
     pauseMenu();
   });
   function resumeGame() { overlay.classList.remove('on', 'page'); inRun = false; charFrom = 'home'; paused = false; last = performance.now(); }
+  /** The Guide (pause menu; Steve 2026-12-18): what level to be for each zone, lowest first (`zoneLevels`), its
+   *  settlement under it; the zones for your level lit, the quests' zone marked. */
+  function guideScreen() {
+    const lv = state.level, rows = (Object.keys(ZONE_LEVEL) as (keyof typeof ZONE_LEVEL)[]).filter(k => (ZONES as string[]).includes(k))
+      .sort((a, b) => ZONE_LEVEL[a] - ZONE_LEVEL[b]).map(k => {
+        const { from, to } = zoneLevels(k), here = lv >= from && lv <= to, past = lv > to;
+        return `<div class="gz${here ? ' now' : past ? ' past' : ''}">${zoneIcon(k)}<span class="gzt"><b>${BIOME_LABEL[k]}</b><span>${SETTLEMENT_NAME[k]}${k === state.questZone ? ' · <em>your quests</em>' : ''}</span></span><span class="gzl">${from}–${to}</span></div>`;
+      }).join('');
+    show(`<h1>Guide</h1><h2 class="gh">Zone levels</h2><p class="gnote">The level to be for each zone's quests. You're level ${lv}.</p><div class="guide">${rows}</div><button id="back">Back</button>`, true);
+    $('back').addEventListener('click', pauseMenu);
+  }
   function pauseMenu() {
     show(`<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button><h1>Paused</h1>
+      <button id="pguide" class="alt">Guide</button>
       <button id="pstats" class="alt">Settings</button>
       <button id="quit" class="alt">Save and quit</button>
       <button id="resume">Close</button>`); // (Close at the foot, back to the game, as WoW's Return to Game; Steve 2026-12-17)
     $('mute').addEventListener('click', toggleMute);
+    $('pguide').addEventListener('click', guideScreen);
     $('pstats').addEventListener('click', () => settingsScreen('pause'));
     $('resume').addEventListener('click', resumeGame);
     // Quit: logging out, as WoW's. Nothing ends: the world's kept just as it is (where he is, his quests) and it's to
