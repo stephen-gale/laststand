@@ -1075,6 +1075,8 @@ async function start() {
     const ps = z.town.pieces, by = (k: string) => ps.find(q => q.kind.startsWith(k));
     return z.kind === 'town' ? by('t_market_') ?? null : by('t_market_') ?? by('t_tavern_') ?? by('t_blacksmith_') ?? null;
   };
+  /** Whether the merchant has anything for you: something in your bag to sell, or the next bag, affordable at your level. */
+  const shopWorthIt = () => { const nb = nextBag(profile); return profile.bag.length > 0 || (!!nb && profile.level >= nb.level && (profile.gold ?? 0) >= nb.price); };
   /** The merchant: your money; your bag, tap an item to see it and what it fetches, then Sell; Sell all (after an "Are
    *  you sure?", with what it all fetches); and the next bag for sale (BAG), once your level's up to it. */
   const shopScreen = (refresh = false) => {
@@ -1590,8 +1592,9 @@ async function start() {
     const glyphOf = (g: Giver): GiverMark => g.status === 'offer' ? '!' : g.status === 'done' ? '?' : g.status === 'taken' ? 'grey?' : null;
     state.givers.forEach((g, k) => { if (giverHere(state, k) && !awayAt(g)) marks[g.at ?? k] = glyphOf(g); });
     view.giverMarks(marks);
-    // The buildings you can use here glow softly (your trainer, the smith, the merchant).
-    view.usableBuildings([...new Set([trainer(), smithy(), merchant()])].filter(b => !!b));
+    // The buildings you can use here glow softly (your trainer, the smith, the merchant: only with something in your bag
+    // to sell, or a bag you can buy now; Steve, 2026-12-18).
+    view.usableBuildings([...new Set([trainer(), smithy(), shopWorthIt() ? merchant() : null])].filter(b => !!b));
     // Those out in the zone by its landmarks (a delivery's someone, and the quests they give), their marks over them.
     view.contacts(state.givers.flatMap((g, k) => { const m = awayAt(g); return m && giverHere(state, k) ? [{ giver: k, at: giverAt(state, k), look: contactOf(g.where, m).look, mark: glyphOf(g) }] : []; }));
     // The Hearthstone: out of town; its cast bar while casting.
