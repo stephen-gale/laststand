@@ -687,7 +687,7 @@ export class View {
     const cv = document.createElement('canvas'); cv.width = cv.height = 64;
     const g = cv.getContext('2d')!, path = new Path2D(GAME_ICONS.strike);
     g.translate(6, 6); g.scale(52 / 512, 52 / 512);
-    g.lineWidth = 60; g.lineJoin = 'round'; g.strokeStyle = '#000'; g.stroke(path); g.fillStyle = '#ffd24a'; g.fill(path);
+    g.shadowColor = '#000000e0'; g.shadowBlur = 5; g.shadowOffsetY = 1; g.fillStyle = '#ffd24a'; g.fill(path); g.fill(path); // (a soft shadow, no black outline: Steve 2026-12-18)
     const tex = baked(cv); tex.colorSpace = THREE.SRGBColorSpace;
     return new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false });
   })();
@@ -741,11 +741,11 @@ export class View {
     if (c === 'skull') {
       g.translate(6, 6); g.scale(52 / 512, 52 / 512);
       const path = new Path2D(GAME_ICONS.skull);
-      g.lineWidth = 60; g.strokeStyle = '#000'; g.stroke(path); g.fillStyle = colour; g.fill(path);
+      g.shadowColor = '#000000e0'; g.shadowBlur = 5; g.shadowOffsetY = 1; g.fillStyle = colour; g.fill(path); g.fill(path);
     } else {
       g.font = `${level > 9 ? 40 : 46}px "Questfall Figures", "Marcellus", serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.lineWidth = 8; g.strokeStyle = '#000'; g.lineJoin = 'round'; g.strokeText(String(level), 32, 34);
-      g.fillStyle = colour; g.fillText(String(level), 32, 34);
+      g.shadowColor = '#000000e8'; g.shadowBlur = 6; g.shadowOffsetY = 1.5;
+      g.fillStyle = colour; g.fillText(String(level), 32, 34); g.fillText(String(level), 32, 34);
     }
     tex = baked(cv); tex.colorSpace = THREE.SRGBColorSpace;
     this.tags.set(key, tex);

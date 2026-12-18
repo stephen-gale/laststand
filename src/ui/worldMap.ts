@@ -7,7 +7,7 @@ import { ZONE_LEVEL } from '../engine/tuning';
 import { BIOME_LABEL } from '../engine/names';
 import { WORLD, type ZoneKind } from '../engine/world';
 import type { Vec } from '../engine/types';
-import { AREA, mark } from './minimap';
+import { AREA, mark, soft } from './minimap';
 
 export interface WorldView {
   here: ZoneKind; pos: Vec; facing: number; quests: ZoneKind | null; crumb: ZoneKind | null;
@@ -46,8 +46,7 @@ export function drawWorldMap(el: HTMLCanvasElement, v: WorldView) {
     const [x, y] = edge(a, e.side, e.slot), [dx, dy] = SIDE_STEP[e.side];
     const gap = e.side === 'e' ? b.x - a.x - a.w : e.side === 'w' ? a.x - b.x - b.w : e.side === 's' ? b.y - a.y - a.h : a.y - b.y - b.h;
     const [bx, by] = [x + dx * gap, y + dy * gap];
-    g.strokeStyle = '#000000b0'; g.lineWidth = 7 * dpr; g.beginPath(); g.moveTo(x, y); g.lineTo(bx, by); g.stroke();
-    g.strokeStyle = '#c9a868'; g.lineWidth = 3.5 * dpr; g.stroke();
+    g.save(); soft(g, 5 * dpr); g.strokeStyle = '#c9a868'; g.lineWidth = 3.5 * dpr; g.beginPath(); g.moveTo(x, y); g.lineTo(bx, by); g.stroke(); g.restore();
   }
   for (const t of tiles) {
     const k = t.k, been = k === 'town' || k === v.here || v.known(k) || v.explored(k) > 0, col = AREA[k] ?? { open: '#b3a78c', shut: '#4a4236' };
@@ -73,7 +72,7 @@ export function drawWorldMap(el: HTMLCanvasElement, v: WorldView) {
       const u = 1.3 * dpr, x = t.x + Math.min(0.95, Math.max(0.05, px)) * t.w, y = t.y + Math.min(0.95, Math.max(0.05, pz)) * t.h;
       g.save(); g.translate(x, y); g.rotate(Math.atan2(Math.sin(v.facing), -Math.cos(v.facing)));
       g.beginPath(); g.moveTo(0, -9 * u); g.lineTo(6 * u, 6 * u); g.lineTo(0, 3 * u); g.lineTo(-6 * u, 6 * u); g.closePath();
-      g.fillStyle = '#ffffff'; g.strokeStyle = '#000000cc'; g.lineWidth = 1.6 * u; g.lineJoin = 'round'; g.stroke(); g.fill(); g.restore();
+      soft(g, 3 * u); g.fillStyle = '#ffffff'; g.fill(); g.restore();
     }
   }
 }
@@ -86,7 +85,7 @@ function round(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: 
   g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
 }
 function text(g: CanvasRenderingContext2D, s: string, x: number, y: number, fill: string, fs: number) {
-  g.lineWidth = fs * 0.28; g.strokeStyle = '#000000d8'; g.strokeText(s, x, y); g.fillStyle = fill; g.fillText(s, x, y);
+  g.save(); soft(g, fs * 0.35); g.fillStyle = fill; g.fillText(s, x, y); g.fillText(s, x, y); g.restore();
 }
 function wrap(g: CanvasRenderingContext2D, s: string, w: number): string[] {
   const out: string[] = []; let cur = '';
