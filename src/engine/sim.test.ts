@@ -12,7 +12,7 @@ import { CITY_NAME, SIDE_OUT, WALLED, doorOf, inTown } from './town';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { MARK_NAMES } from './landmarks';
 import { landingPlace, placesOf } from './explore';
-import { LEVELLING, pace, rankLevels, ranksAt, CLASS_ABILITIES, JUNK, MONEY, GHOST, HEARTH, PASSIVE, ZONE_LEVEL, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
+import { LEVELLING, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, JUNK, MONEY, GHOST, HEARTH, PASSIVE, ZONE_LEVEL, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
 import type { Enemy, GameEvent, Giver, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -245,6 +245,10 @@ describe('abilities', () => {
     expect(rankGain('heroic', 4)).toBeGreaterThan(0.25); expect(rankGain('heroic', 1)).toBe(0); expect(rankGain('trap', 2)).toBe(0);
     // And in numbers, with your gear as it stands (Steve 2026-12-18): every ranked move deals some, each rank more.
     for (const id of CLASS_ABILITIES.knight) if (rankLevels(id).length > 1) expect(abilityDamage(s, id, 2)!.amount, id).toBeGreaterThan(abilityDamage(s, id, 1)!.amount);
+    // Ranks lengthen Charge's stun and Thunder Clap's slow, and Charge gives more rage (Steve 2026-12-18, as WoW's).
+    expect(mods({ ...s, ranks: { charge: 3 } }).chargeStun).toBeCloseTo(CHARGE.stun + 2 * RANK.extra.stun);
+    expect(mods({ ...s, ranks: { thunderclap: 2 } }).clapSlow).toBe(ABILITIES.thunderclap.slow + RANK.extra.slow);
+    expect(mods({ ...s, ranks: { charge: 2 } }).chargeGain).toBe(-ABILITIES.charge.rage + RANK.extra.gain); expect(mods({ ...s, ranks: undefined }).chargeStun).toBe(CHARGE.stun);
     expect(abilityDamage(s, 'rend', 1)!.over).toBe(ABILITIES.rend.ticks * ABILITIES.rend.every); expect(abilityDamage(s, 'trap')).toBeNull();
     s.ranks = undefined; expect(mods(s).rank('heroic')).toBe(1); // (none given: as before ranks)
     // A twin class's move answers for its own ranks: the Rogue's Sinister Strike for Heroic Strike.

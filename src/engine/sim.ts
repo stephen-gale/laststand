@@ -1059,7 +1059,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
       else {
         p.chargeCd = mm.chargeCd; p.gcd = GCD; p.facing = angleOf(sub(t.pos, p.pos));
         p.action = { kind: 'recover', t: 0, dur: HAMMER.recover };
-        addRage(s, -ABILITIES.charge.rage);
+        addRage(s, mm.chargeGain);
         attack(t);
         fire(s, { kind: 'hammer', mine: true, owner: 0, from: p.pos, dir: norm(sub(t.pos, p.pos)), speed: HAMMER.speed, damage: 0, ability: 'charge', target: t.id }, ev);
         ev.push({ type: 'throw' }, { type: 'ability', id });
@@ -1072,7 +1072,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
         const dir = norm(sub(t.pos, p.pos));
         p.action = { kind: 'charge', t: 0, target: t.id, dir, hit: false };
         p.chargeCd = mm.chargeCd; p.gcd = GCD; p.facing = angleOf(dir);
-        addRage(s, -ABILITIES.charge.rage);
+        addRage(s, mm.chargeGain);
         attack(t);
         ev.push({ type: 'charge' }, { type: 'ability', id });
       }
@@ -1165,7 +1165,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
         if (!targetable(e) || len(sub(e.pos, p.pos)) > d.radius + ENEMIES[e.type].radius) continue;
         damageEnemy(s, e, mm.unit * d.damage * mm.rank('thunderclap'), norm(sub(e.pos, p.pos)), c.knock, true, 'clap', hits ? 0 : c.hitstop, ev);
         hits++;
-        if (alive(e)) e.slow = d.slow; // its attacks (everything it does) slowed
+        if (alive(e)) e.slow = mm.clapSlow; // its attacks (everything it does) slowed
       }
       if (mm.rageHeal) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * mm.rageHeal); // Fervour
       if (mm.rampage && hits >= 3) p.rage = Math.min(mm.rageMax, p.rage + 15);
@@ -1229,7 +1229,7 @@ function archerAbility(s: State, p: Player, id: AbilityId, tgt: Enemy | undefine
   if (!t || (id === 'rapidfire' && p.rapidT <= 0) || (id === 'killshot' && t.hp > t.maxHp * ABILITIES.killshot.below)) { fail(); return; }
   attack(t);
   p.rage -= cost; p.gcd = GCD;
-  if (id === 'concussive') { p.chargeCd = mm.concCd; addRage(s, -ABILITIES.concussive.rage); } // (gives Focus, as Charge gives rage)
+  if (id === 'concussive') { p.chargeCd = mm.concCd; addRage(s, mm.concGain); } // (gives Focus, as Charge gives rage)
   if (id === 'rapidfire') p.rapidT = 0;
   if (id === 'arcane' || id === 'multishot') {
     // Arcane Shot: one hard arrow. Multi-Shot: her target and the nearest others round it (Improved Multi-Shot: more).
@@ -1284,7 +1284,7 @@ function abilityArrow(s: State, sh: Shot, e: Enemy, ev: GameEvent[]) {
     e.bleed = d.ticks; e.bleedT = 0; e.poison = true; e.bleedDmg = Math.max(1, Math.round(m.shotUnit * d.damage * m.rank('sting') * m.out * dealtBy(e.level, s.level)));
     return;
   }
-  if (id === 'concussive') { e.slow = Math.max(e.slow, ABILITIES.concussive.daze); ev.push({ type: 'daze', id: e.id, pos: { ...e.pos } }); }
+  if (id === 'concussive') { e.slow = Math.max(e.slow, m.concDaze); ev.push({ type: 'daze', id: e.id, pos: { ...e.pos } }); }
   if (id === 'arcane' && m.knows('mark')) { e.markT = ABILITIES.mark.time; ev.push({ type: 'sunder', id: e.id, pos: { ...e.pos } }); } // (Hunter's Mark: Arcane Shot marks)
   if (id === 'arcane' || id === 'multishot') {
     // Her Auto Shot, made Arcane Shot or Multi-Shot: its damage carried on the arrow; it gives no Focus (as Heroic Strike's swing gives no rage).
@@ -1535,7 +1535,7 @@ function chargeImpact(s: State, p: Player, ev: GameEvent[], at: Vec = p.pos) {
     const d = sub(e.pos, at), from = sub(e.pos, p.pos);
     if (len(d) > CHARGE.splash + ENEMIES[e.type].radius) continue;
     damageEnemy(s, e, m.chargeDamage * m.rank('charge'), norm(len(d) > 0.01 ? d : from), CHARGE.knock, true, 'charge', first ? CHARGE.hitstop : 0, ev);
-    if (alive(e)) { e.state = 'stunned'; e.t = CHARGE.stun; e.token = false; }
+    if (alive(e)) { e.state = 'stunned'; e.t = m.chargeStun; e.token = false; }
     first = false;
   }
 }

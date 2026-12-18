@@ -689,6 +689,15 @@ export const mods = (s: State) => {
       if (levels.length < 2) return 1;
       return rankPower(own, s.ranks[own] ?? 1) / Math.pow(RUN.hp, (pace(s.level) - 1) / 6);
     },
+    /** The rank held of a move (`id`: the Warrior's or Hunter's it runs as); 1 when no ranks are given. */
+    rankN: (id: AbilityId) => rankHeld(s, id),
+    /** What the ranks add besides damage (RANK.extra): Charge's stun and the rage it gives, Thunder Clap's slow,
+     *  Concussive Shot's slow and the Focus it gives. */
+    chargeStun: CHARGE.stun + RANK.extra.stun * (rankHeld(s, 'charge') - 1),
+    chargeGain: -ABILITIES.charge.rage + RANK.extra.gain * (rankHeld(s, 'charge') - 1),
+    clapSlow: ABILITIES.thunderclap.slow + RANK.extra.slow * (rankHeld(s, 'thunderclap') - 1),
+    concDaze: ABILITIES.concussive.daze + RANK.extra.daze * (rankHeld(s, 'concussive') - 1),
+    concGain: -ABILITIES.concussive.rage + RANK.extra.gain * (rankHeld(s, 'concussive') - 1),
     /** Whether a move is learned (the Mage's spells also answer for the Archer twins they work as: sim.ts runs them as those). */
     knows: (id: AbilityId) => ([...CLASS_ABILITIES[s.cls ?? 'knight'], ...PASSIVES[s.cls ?? 'knight']] as AbilityId[]).some(x => (x === id || TWIN[x] === id) && s.level >= ABILITIES[x].level && (ABILITIES[x].level <= 1 || !s.trained || !CLASS_ABILITIES[s.cls ?? 'knight'].includes(x as never) || s.trained.includes(x))), // (an ability past level 1 once it's trained: MONEY.train; passives come by themselves) // (at the class's own move's level: the Rogue's Eviscerate early, Garrote late)
     /** The Archer's Auto Shot (the Mage's Shoot): seconds between shots, each arrow's damage (before `out`; × the ranged
@@ -744,8 +753,8 @@ export const defence = (s: State, mobLevel: number) => {
  *  (Steve 2026-12-18: "can't we have absolute numbers?"). `each`: it hits every enemy it reaches for this; `over`: a
  *  bleed or poison, this much in all over that many seconds. Null for what deals no damage (the traps). */
 export const abilityDamage = (s: State, id: AbilityId, rank?: number): { amount: number; each?: true; over?: number } | null => {
-  const base: AbilityId = TWIN[id] ?? id, own = ownMove(s.cls ?? 'knight', base);
-  const m = mods(rank === undefined || !s.ranks ? s : { ...s, ranks: { ...s.ranks, [own]: rank } }), r = m.rank(base), A = ABILITIES;
+  const base: AbilityId = TWIN[id] ?? id;
+  const m = mods(withRank(s, id, rank)), r = m.rank(base), A = ABILITIES;
   const hit = (x: number) => Math.round(x * m.out);
   const dot = (per: number, d: { ticks: number; every: number }) => ({ amount: Math.max(1, hit(per)) * d.ticks, over: d.ticks * d.every });
   switch (base) {
@@ -765,3 +774,12 @@ export const abilityDamage = (s: State, id: AbilityId, rank?: number): { amount:
     default: return null;
   }
 };
+
+/** The rank of a move held (`id`: the Warrior's or Hunter's it runs as, or the class's own): 1 with no ranks given. */
+export const rankHeld = (s: State, id: AbilityId) => {
+  if (!s.ranks) return 1;
+  const own = ownMove(s.cls ?? 'knight', id), n = rankLevels(own).length;
+  return Math.min(n, Math.max(1, s.ranks[own] ?? 1));
+};
+/** The state as it would be with rank `rank` of `id` (the class's own move), for showing what a rank would do. */
+export const withRank = (s: State, id: AbilityId, rank?: number): State => rank === undefined || !s.ranks ? s : { ...s, ranks: { ...s.ranks, [ownMove(s.cls ?? 'knight', TWIN[id] ?? id)]: rank } };

@@ -269,7 +269,11 @@ export const ownMove = (cls: ClassKey | undefined, id: AbilityId): AbilityId =>
  *  that level costs (MONEY.train). An ability grows with your level until its next rank comes out, then holds there
  *  (its level's share of the damage, `RUN.hp` a six-pace step) until that rank is trained. The traps and fears
  *  (Frost Trap and its twins) deal no damage, so they have one rank, as do the passives. */
-export const RANK = { every: 8, unranked: ['trap'] as AbilityId[] };
+export const RANK = { every: 8, unranked: ['trap'] as AbilityId[],
+  /** What each rank past the first adds besides damage (Steve 2026-12-18, as WoW's ranks lengthen Hammer of Justice's
+   *  stun and Thunder Clap's slow): Charge's stun (s) and Thunder Clap's and Concussive Shot's slows (s), and the rage
+   *  (Focus, Mana, Energy) Charge and Concussive Shot give. Their twins likewise. */
+  extra: { stun: 0.1, slow: 1, daze: 0.5, gain: 1 } };
 /** The levels an ability's ranks come at (rank 1 first: the level it's learnt at). Every rank past the first comes at an
  *  even level (Steve 2026-12-18: "level requirements for skills always even numbers so they're easier to remember"), so
  *  those learnt at level 1 get theirs at 10, 18, 26 … */
