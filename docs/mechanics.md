@@ -75,7 +75,8 @@ stats. Everything is saved in the browser (`warrior-character`).
   keep every ability their level had given them (`trained` on the character; the engine's `State.trained`).
 - **Ranks** (Steve 2026-12-18): every button ability has a new rank every **8 levels** from the one it's learnt at, to 60
   (Heroic Strike 4, 12, 20, 28, 36, 44, 52, 60; the learn levels stagger them so something new comes about every two
-  levels; Frost Trap and its twins, Frost Nova, Psychic Scream, Howl of Terror and Earthbind Totem, deal no damage and
+  levels; every rank and every skill to train comes at an even level, as Steve asked, so those learnt at level 1 rank up at
+  10, 18, 26 …; Frost Trap and its twins, Frost Nova, Psychic Scream, Howl of Terror and Earthbind Totem, deal no damage and
   have one rank, as do the passives). Ranks are bought only at the class's trainer in the city, each for what a new
   ability of its level costs (`MONEY.train`, 1.7 to 2 gold in all to 60). An ability grows with your level as everything
   does until its next rank comes out; from then its damage holds at the level before (the level's share of it: ×1.5 a

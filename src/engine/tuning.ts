@@ -264,11 +264,13 @@ export const ownMove = (cls: ClassKey | undefined, id: AbilityId): AbilityId =>
  *  (its level's share of the damage, `RUN.hp` a six-pace step) until that rank is trained. The traps and fears
  *  (Frost Trap and its twins) deal no damage, so they have one rank, as do the passives. */
 export const RANK = { every: 8, unranked: ['trap'] as AbilityId[] };
-/** The levels an ability's ranks come at (rank 1 first: the level it's learnt at). */
+/** The levels an ability's ranks come at (rank 1 first: the level it's learnt at). Every rank past the first comes at an
+ *  even level (Steve 2026-12-18: "level requirements for skills always even numbers so they're easier to remember"), so
+ *  those learnt at level 1 get theirs at 10, 18, 26 … */
 export const rankLevels = (id: AbilityId): number[] => {
   const from: number = ABILITIES[id].level, out = [from];
   if (RANK.unranked.includes(TWIN[id] ?? id) || Object.values(PASSIVES).some(ps => (ps as readonly AbilityId[]).includes(id))) return out;
-  for (let l = from + RANK.every; l <= 60; l += RANK.every) out.push(l);
+  for (let l = from + RANK.every + (from % 2); l <= 60; l += RANK.every) out.push(l);
   return out;
 };
 /** How many ranks of an ability a level allows. */

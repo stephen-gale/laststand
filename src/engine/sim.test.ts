@@ -222,6 +222,10 @@ describe('abilities', () => {
 
   it('ranks (Steve 2026-12-18): a new one every RANK.every levels; an ability holds its damage once its next rank is out until it is trained', () => {
     expect(rankLevels('heroic')).toEqual([4, 12, 20, 28, 36, 44, 52, 60]);
+    // Every skill and rank to train comes at an even level (Steve 2026-12-18), those learnt at level 1 too.
+    expect(rankLevels('charge')).toEqual([1, 10, 18, 26, 34, 42, 50, 58]);
+    for (const id of Object.keys(ABILITIES) as AbilityId[]) for (const l of rankLevels(id)) if (l > 1) expect(l % 2, `${id} at ${l}`).toBe(0);
+    for (const l of [...Object.values(STYLE_LEVEL), ...DEMON_IDS.map(demonLevel), MOUNT_LEVEL]) if (l > 1) expect(l % 2).toBe(0);
     expect(rankLevels('trap')).toEqual([ABILITIES.trap.level]); expect(rankLevels('psychicscream')).toHaveLength(1); expect(rankLevels('sunder')).toHaveLength(1);
     expect(ranksAt('heroic', 30)).toBe(4); expect(ranksAt('execute', 33)).toBe(0);
     // Every class has something new to train at least every four levels from 8 to 60.
