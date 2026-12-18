@@ -944,6 +944,7 @@ body.menu #deathbox { display: none; }
 #tip p.what, .abtip p.what { color: #e8c872; }
 #tip p.num, .abtip p.num { color: #d8d0c0; font-size: 13px; }
 #tip p.need, .abtip p.need { color: #ff4040; font-size: 13px; }
+#tip p.dmg, .abtip p.dmg { color: #fff; font-size: 13px; font-weight: 700; }
 .charsel > .selroster, .charsel > #go { position: relative; }
 /* The card explaining talents: wider, the trainer's building turning in place of an icon. */
 #learned .card.talents { width: min(320px, 88vw); }

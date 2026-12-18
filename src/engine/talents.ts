@@ -738,3 +738,30 @@ export const defence = (s: State, mobLevel: number) => {
   const m = mods(s);
   return 1 - m.armour / (m.armour + DEFENCE.armourK * levelScale(mobLevel));
 };
+
+/** What an ability hits for as you stand (gear, talents, style and level), at rank `rank` (the one you have if not
+ *  given), against a mob of your own level and before crits, as sim.ts lands it: the trainer and the tooltip show it
+ *  (Steve 2026-12-18: "can't we have absolute numbers?"). `each`: it hits every enemy it reaches for this; `over`: a
+ *  bleed or poison, this much in all over that many seconds. Null for what deals no damage (the traps). */
+export const abilityDamage = (s: State, id: AbilityId, rank?: number): { amount: number; each?: true; over?: number } | null => {
+  const base: AbilityId = TWIN[id] ?? id, own = ownMove(s.cls ?? 'knight', base);
+  const m = mods(rank === undefined || !s.ranks ? s : { ...s, ranks: { ...s.ranks, [own]: rank } }), r = m.rank(base), A = ABILITIES;
+  const hit = (x: number) => Math.round(x * m.out);
+  const dot = (per: number, d: { ticks: number; every: number }) => ({ amount: Math.max(1, hit(per)) * d.ticks, over: d.ticks * d.every });
+  switch (base) {
+    case 'charge': return { amount: hit(m.chargeDamage * r), each: true };
+    case 'heroic': return { amount: hit(m.swingDamage + m.unit * A.heroic.bonus * r) };
+    case 'cleave': return { amount: hit(m.swingDamage + m.unit * A.cleave.bonus * r), each: true };
+    case 'rend': return dot(m.unit * A.rend.damage * r, A.rend);
+    case 'overpower': return { amount: hit(m.unit * m.overpower * r) };
+    case 'thunderclap': return { amount: hit(m.unit * A.thunderclap.damage * r), each: true };
+    case 'execute': return { amount: hit(m.unit * A.execute.damage * r) };
+    case 'arcane': return { amount: hit(m.shotDamage + m.shotUnit * A.arcane.bonus * r) };
+    case 'multishot': return { amount: hit(m.shotDamage * A.multishot.share * r), each: true };
+    case 'sting': return dot(m.shotUnit * A.sting.damage * r, A.sting);
+    case 'concussive': return { amount: hit(m.shotUnit * m.concDamage * r) };
+    case 'rapidfire': return { amount: hit(m.shotUnit * m.rapidfire * r) };
+    case 'killshot': return { amount: hit(m.shotUnit * A.killshot.damage * r) };
+    default: return null;
+  }
+};
