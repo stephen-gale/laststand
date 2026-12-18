@@ -387,7 +387,7 @@ async function start() {
     const b = townOf(state).pieces.find(q => q.kind.startsWith(CLASS_UI[CLS].trainer.piece));
     const where = CLASS_UI[CLS].trainer.name;
     return { icon: '', name: 'Talents', kind: 'Talent point', building: b, seen: () => { profile.talentCard = true; },
-      line: `Every level from now on brings a talent point. Talents make your abilities stronger or change how they work.<br><br>When you go back to your city, spend them at the <b>${where}</b>: fly there from any flight master.` };
+      line: `Every other level from now on brings a talent point. Talents make your abilities stronger or change how they work.<br><br>When you go back to your city, spend them at the <b>${where}</b>: fly there from any flight master.` };
   };
   /** The card that explains transmog (Steve, 2026-12-17): once per character, the first time they come into their city
    *  after spending a talent point (so never on the visit they spent it, with the trainer still on their mind). */
@@ -1555,7 +1555,8 @@ async function start() {
             if (e.type === 'levelUp') {
               // The ding: a big banner, a golden flash over the screen and a moment of slow motion.
               const opened = ZONES.filter(k => ZONE_LEVEL[k as keyof typeof ZONE_LEVEL] === e.level); // (a zone whose quests start at this level: ZONE_LEVEL)
-              showBanner(`Level ${e.level}`, opened.length ? `Quests now in ${opened.map(k => BIOME_LABEL[k]).join(', ')}` : 'Talent point gained');
+              const point = pointsAt(e.level) > pointsAt(e.level - 1); // (a point only every other level from TALENT_LEVEL)
+              showBanner(`Level ${e.level}`, opened.length ? `Quests now in ${opened.map(k => BIOME_LABEL[k]).join(', ')}` : point ? 'Talent point gained' : 'Level up!');
               document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding');
               slowmo = Math.max(slowmo, 0.5); profile.level = state.level; profile.xp = state.xp; saveProfile(profile);
               learnQueue.push(...learnedAt(e.level));
