@@ -886,6 +886,8 @@ async function start() {
   const restStyle = (p: typeof profile): Style => { const k = kitOf(p.worn, p.cls, p.level); return stylesOf(k, p.level).includes(p.style ?? 'shield') ? p.style ?? 'shield' : 'shield'; };
   /** The character picked on the character select (kept for the session; the one in play till another's tapped). */
   const PICK_KEY = 'questfall-pick', ENTER_KEY = 'questfall-enter';
+  /** How long Enter world as another character waits for its sound before the page reloads (the roar's peak past). */
+  const ENTER_SOUND_MS = 2200;
   const session = (k: string, v?: string | null) => { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch { /* storage unavailable */ } return null; };
   // Home: the character select, as WoW's. The picked character on a dais (swipe to spin them), their name in their
   // class's colour, level, race and class and where they are; every character in a strip under them (tap to pick, the
@@ -932,9 +934,14 @@ async function start() {
     document.body.classList.add('menu'); controls.setAutoRun(false); // (logged out: he doesn't run on)
     $('mute').addEventListener('click', toggleMute);
     // Enter world as the one picked: straight in if they're in play, else swapped in first (the page reloads, then goes in).
+    // (The drum and roar first: swapping characters reloads the page, so it waits for the sound before it does.)
+    let going = false;
     $('go').addEventListener('click', () => {
+      if (going) return;
+      going = true; unlockAudio(); sfx.enterWorld();
       if (picked.active) { enterWorld(); return; }
-      saveStats(); selectCharacter(picked.id); session(ENTER_KEY, '1'); freezeStats(); location.reload();
+      saveStats(); selectCharacter(picked.id); session(ENTER_KEY, '1'); freezeStats();
+      show(loadingScreen()); setTimeout(() => location.reload(), ENTER_SOUND_MS);
     });
   };
   /** Enter world: back into the run left with Change character, just where he was (as WoW's logging back in), or, with

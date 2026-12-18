@@ -47,6 +47,7 @@ other) is `docs/sound-libraries.tsv`; this page is the curated part.
 | Grunts and effort voices | `charge`, `hurt`, `die` | SoundBits Vox Hominis (2026/5); Pole Position The Grunts Library (2023/7) |
 | Loot drop, epic drop, pickup | `drop`, `pickup` | ESM Fantasy Game 2 (2026/2); InspectorJ RPG Orchestral Essentials (2023/2); Effectsworks Coinage (2018/3) |
 | Quest, level-up, holy chime, Hearthstone | `questDone`, `levelUp`, `holy`, `hearth` | ESM Fantasy Game 2; InspectorJ RPG Orchestral Essentials; CB Dreamcatcher; Prismo Singing Bowls (2019/5) |
+| Enter world (a drum and a dragon's roar) | `enterWorld` | Soundopolis Percussion 01 timpani + Varazuvi Hollywood Dragons (2015/5); Mechanical Wave Cinematic Feel boom and horn (2024/2) |
 | Menus, equip, learn | UI | ESM Fantasy Game 2; CB Organic UI (2026/2); 344 Antique Books (2026/1) |
 
 ## Mob voices
