@@ -10,7 +10,7 @@ import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
-import { MAX_LEVEL, rankGain, MOB, con, zoneBand, questLevel, type QuestDef, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
+import { MAX_LEVEL, abilityDamage, rankGain, MOB, con, zoneBand, questLevel, type QuestDef, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
 import { sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
@@ -373,11 +373,19 @@ async function start() {
     return `<div class="head"><div class="ic">${iconFor(id, m.weapon)}</div><div><h3>${NAMES[id]}</h3><small>${MY_POPS.includes(id) ? 'Ability · pops up when usable' : 'Ability'}${ranked && rank ? ` · Rank ${rank}` : ''}</small></div></div>`
       + `<div class="row"><span>${costLine}</span><span>${range}</span></div>`
       + `<div class="row"><span>Instant</span><span>${cd ? `${+cd.toFixed(1)} sec cooldown` : ''}</span></div>`
-      + `<p class="what">${LEARN_LINE[id] ?? ''}.</p>${detail[base] ? `<p class="num">${detail[base]}</p>` : ''}${learned}`;
+      + `<p class="what">${LEARN_LINE[id] ?? ''}.</p>${detail[base] ? `<p class="num">${detail[base]}</p>` : ''}${dmgLine(id, at?.rank)}${learned}`;
   };
-  /** What a rank adds over the one before, as the bag's gear comparison: "vs Rank 2", then the gain in green. */
-  const rankUp = (id: AbilityId, rank: number) => rank < 2 ? ''
-    : `<div class="vs"><small class="hint">vs Rank ${rank - 1}</small><div class="diff"><span class="plus">+${Math.round(rankGain(id, rank) * 100)}% damage</span></div></div>`;
+  /** An ability's damage as you stand, in numbers (Steve 2026-12-18): "48 damage", "… to each", "… over 9 sec". */
+  const dmgText = (d: NonNullable<ReturnType<typeof abilityDamage>>) => `${d.amount} damage${d.each ? ' to each' : d.over ? ` over ${d.over} sec` : ''}`;
+  const dmgLine = (id: AbilityId, rank?: number) => { const d = abilityDamage(state, id, rank); return d ? `<p class="dmg">${dmgText(d)}${rank ? '' : ' with your gear'}</p>` : ''; };
+  /** What a rank adds over the one before, as the bag's gear comparison: "vs Rank 2", then the gain in green, in
+   *  damage with your gear as it stands (and the share it is). */
+  const rankUp = (id: AbilityId, rank: number) => {
+    if (rank < 2) return '';
+    const a = abilityDamage(state, id, rank - 1), b = abilityDamage(state, id, rank);
+    const plus = a && b ? `+${b.amount - a.amount} damage` : `+${Math.round(rankGain(id, rank) * 100)}% damage`;
+    return `<div class="vs"><small class="hint">vs Rank ${rank - 1}${a && b ? ` · ${a.amount} → ${b.amount}` : ''}</small><div class="diff"><span class="plus">${plus}</span></div></div>`;
+  };
   const hearthTip = () => {
     const where = homeTown(state).name;
     return `<div class="head"><div class="ic hs">${HEARTH_ICON}</div><div><h3>Hearthstone</h3><small>Item</small></div></div>`
@@ -1281,8 +1289,12 @@ async function start() {
     // show what extra it does compared to the previous rank, like gear comparisons do"): a new one's line, a new rank's
     // gain over the one before in green; tap the row for the whole tooltip.
     const does = (r: Row) => r.id === 'riding' ? `Run a moment to mount up: ${pc(MOUNT.speed)} faster`
-      : r.st !== 'known' && r.n > 1 ? `<span class="plus">+${Math.round(rankGain(r.id as AbilityId, r.n) * 100)}% damage</span> over Rank ${r.n - 1}`
-      : LEARN_LINE[r.id] ?? '';
+      : r.st !== 'known' && r.n > 1 ? upLine(r.id as AbilityId, r.n)
+      : `${LEARN_LINE[r.id] ?? ''}${(d => d ? ` · ${dmgText(d)}` : '')(abilityDamage(state, r.id as AbilityId, r.n))}`;
+    const upLine = (id: AbilityId, n: number) => {
+      const a = abilityDamage(state, id, n - 1), b = abilityDamage(state, id, n);
+      return a && b ? `<span class="plus">+${b.amount - a.amount} damage</span> over Rank ${n - 1} (${a.amount} → ${b.amount})` : `<span class="plus">+${Math.round(rankGain(id, n) * 100)}% damage</span> over Rank ${n - 1}`;
+    };
     const row = (r: Row) => `<div class="buyrow ${r.st}" data-row="${r.id}:${r.n}:${r.st}"><span class="bi">${r.icon}</span><span class="bt"><b>${r.name}</b><small>${r.rank ? `${r.rank} · ` : ''}${r.st === 'unavail' ? `Requires level ${r.level}` : `Level ${r.level}`}${r.st === 'known' ? '' : ` · ${money(r.price, gold)}`}</small><small class="does">${does(r)}</small></span>${
       r.st === 'known' ? '<i class="knownmark">Known</i>' : `<button data-train="${r.id}" ${r.st === 'avail' && gold >= r.price ? '' : 'disabled'}>Train</button>`}</div>`;
     const tick = (k: keyof typeof trainFilter, label: string) => `<label class="ftick ${k}"><input type="checkbox" data-filt="${k}" ${f[k] ? 'checked' : ''}><span>${label}</span></label>`;

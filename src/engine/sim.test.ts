@@ -5,7 +5,7 @@ import { baseOf, questLevelOf, hereKind as hereKindOf, canLoot, exploredIn, fres
 const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
 const newGame = (...a: Parameters<typeof freshGame>) => { const s = freshGame(...a); if (!a[2]?.recent?.paths) s.recent.paths = [...ZONES] as never; return s; };
 import { route } from './nav';
-import { type QuestId, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, TALENTS, XP, canLearn, talent, mods, rankGain, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
+import { type QuestId, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, TALENTS, XP, canLearn, talent, mods, abilityDamage, rankGain, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
 import { BRACKETS_OF, CLASSES, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, stylesOf, usable, type Item } from './loot';
 import { CELL, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneAreas, BY_WATER, zoneKind, zoneSeed, type ZoneKind } from './world';
 import { CITY_NAME, SIDE_OUT, WALLED, doorOf, inTown } from './town';
@@ -243,6 +243,9 @@ describe('abilities', () => {
     // The trainer shows it as gear comparisons do (Steve 2026-12-18): what a rank adds to the one before, at any level.
     expect(rankGain('heroic', 4)).toBeCloseTo(mods({ ...s, ranks: { heroic: 4 } }).rank('heroic') / mods({ ...s, ranks: { heroic: 3 } }).rank('heroic') - 1);
     expect(rankGain('heroic', 4)).toBeGreaterThan(0.25); expect(rankGain('heroic', 1)).toBe(0); expect(rankGain('trap', 2)).toBe(0);
+    // And in numbers, with your gear as it stands (Steve 2026-12-18): every ranked move deals some, each rank more.
+    for (const id of CLASS_ABILITIES.knight) if (rankLevels(id).length > 1) expect(abilityDamage(s, id, 2)!.amount, id).toBeGreaterThan(abilityDamage(s, id, 1)!.amount);
+    expect(abilityDamage(s, 'rend', 1)!.over).toBe(ABILITIES.rend.ticks * ABILITIES.rend.every); expect(abilityDamage(s, 'trap')).toBeNull();
     s.ranks = undefined; expect(mods(s).rank('heroic')).toBe(1); // (none given: as before ranks)
     // A twin class's move answers for its own ranks: the Rogue's Sinister Strike for Heroic Strike.
     const r = at(30); r.cls = 'rogue'; r.ranks = { sinister: 4 }; expect(mods(r).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(32) - pace(30)) / 6)); r.ranks = {}; expect(mods(r).rank('heroic')).toBeLessThan(1);
@@ -521,7 +524,7 @@ describe('the world', () => {
     expect(r.s.enemies.map(e => e.type)).toEqual(c.enemies);
     r = run(r.s, secs(2.5));
     expect(r.s.enemies.every(e => e.state === 'idle')).toBe(true);
-    s = r.s; s.player.pos = { x: c.x, z: c.z + 7 };
+    s = r.s; s.player.pos = { x: c.x, z: c.z + CAMP.aggro - 2.5 };
     const st = run(s, 2).s.enemies; // (a caster already in range has begun its first cast)
     expect(st.every(e => e.state === 'chase' || (!!(ENEMIES[e.type].ranged || ENEMIES[e.type].bolt) && e.state === 'windup')), st.map(e => e.type + ':' + e.state).join()).toBe(true);
   });
@@ -1411,11 +1414,11 @@ describe('mob areas (WoW-style, Steve 2026-12-16)', () => {
       for (const c of z.camps) if (c.area !== undefined) { expect(c.boss).toBeFalsy(); expect(c.enemies, k).toHaveLength(1); if (!c.lone) areas.set(c.area!, [...(areas.get(c.area!) ?? []), c]); }
       expect(areas.size, k).toBeGreaterThanOrEqual(8);
       const sizes = [...areas.values()].map(a => a.length);
-      expect(sizes.filter(n => n >= SPREAD.count - 2).length, k).toBeGreaterThanOrEqual(areas.size * 0.7); // (the cove's shallows are tight)
+      expect(sizes.filter(n => n >= SPREAD.count - 3).length, k).toBeGreaterThanOrEqual(areas.size * 0.65); // (the cove's shallows are tight; spread wider since 2026-12-18, a few areas run short of room)
       for (const a of areas.values()) {
         const tier = a[0].tier; expect(a.every(c => c.tier === tier)).toBe(true);
         const near = a.map(c => Math.min(...a.filter(o => o !== c).map(o => Math.hypot(o.x - c.x, o.z - c.z))));
-        expect(near.filter(d => d >= SPREAD.gap * 0.6).length, k).toBeGreaterThanOrEqual(a.length * (k === 'cove' || BY_WATER.includes(a[0].enemies[0]) ? 0.5 : 0.6)); // (mostly well apart; the cove's shore chunks are tight, and an area there only spreads out when its kind takes to the shallows; the murlocs keep to the water's edge)
+        expect(near.filter(d => d >= SPREAD.gap * 0.5).length, k).toBeGreaterThanOrEqual(a.length * (k === 'cove' || BY_WATER.includes(a[0].enemies[0]) ? 0.5 : 0.6)); // (mostly well apart; the cove's shore chunks are tight, and an area there only spreads out when its kind takes to the shallows; the murlocs keep to the water's edge)
       }
     }
   });

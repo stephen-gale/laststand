@@ -445,7 +445,28 @@ body.menu #tcycle { display: none; }
   text-shadow: 0 1px 0 #000, 0 0 4px #000, 0 0 8px #000a; animation: pop .8s cubic-bezier(.2, .7, .3, 1) forwards; white-space: nowrap; }
 .pop.big { font-size: 18px; color: #f0dca8; }
 .pop.gold { font-size: 23px; color: var(--gold); }
-.pop.crit { font-size: 21px; color: #f08a4a; }
+/* Damage over the target, as WoW's: white for an auto attack, yellow for an ability or spell, a tick smaller. A crit is
+   the same colour, twice the size, slammed in huge and held a moment before it drifts up (WoW's crit "pop"). */
+.pop.dmg { font-size: 17px; color: #fff; animation: dmgrise 1s cubic-bezier(.25, .6, .4, 1) forwards; }
+.pop.dmg.yel { color: #ffe41c; }
+.pop.dmg.dot { font-size: 14px; }
+.pop.crit { font-size: 30px; z-index: 1; }
+.pop.dmg.crit { animation: critpop 1.3s linear forwards; }
+.pop.pet.crit { font-size: 19px; animation: critpop 1.1s linear forwards; }
+@keyframes dmgrise {
+  0% { transform: translate(-50%, -50%) scale(.8); opacity: 0; }
+  8% { transform: translate(calc(-50% + var(--dx) * .1), -60%) scale(1.06); opacity: 1; }
+  65% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), -260%) scale(1); opacity: 0; }
+}
+@keyframes critpop {
+  0% { transform: translate(-50%, -50%) scale(2.6); opacity: .2; }
+  9% { transform: translate(-50%, -50%) scale(.9); opacity: 1; }
+  15% { transform: translate(-50%, -50%) scale(1.06); }
+  20% { transform: translate(-50%, -50%) scale(1); }
+  55% { transform: translate(calc(-50% + var(--dx) * .2), -70%) scale(1); opacity: 1; animation-timing-function: cubic-bezier(.3, .5, .5, 1); }
+  100% { transform: translate(calc(-50% + var(--dx)), -230%) scale(.92); opacity: 0; }
+}
 .pop.hurt { color: #e8584a; font-size: 16px; }
 .pop.parry { font: 700 19px var(--title); color: #f6e2a8; animation-duration: .9s; }
 .pop.miss { font: 600 14px var(--body, sans-serif); color: #d8d0c0; }
@@ -965,6 +986,7 @@ body.menu #deathbox { display: none; }
 #tip p.what, .abtip p.what { color: #e8c872; }
 #tip p.num, .abtip p.num { color: #d8d0c0; font-size: 13px; }
 #tip p.need, .abtip p.need { color: #ff4040; font-size: 13px; }
+#tip p.dmg, .abtip p.dmg { color: #fff; font-size: 13px; font-weight: 700; }
 .charsel > .selroster, .charsel > #go { position: relative; }
 /* The card explaining talents: wider, the trainer's building turning in place of an icon. */
 #learned .card.talents { width: min(320px, 88vw); }

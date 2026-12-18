@@ -95,18 +95,29 @@ export class Fx {
     this.fades.push({ mesh, life, max: life, grow: 1.4, opacity, key, keepGeo: true });
   }
 
-  /** A floating number (or word) over a point in the world. */
-  text(pos: THREE.Vector3, label: string, cls: string) {
-    const v = pos.clone(); v.y += 1.9 + heightAt(v.x, v.z); // (on the hills: terrain.ts)
-    v.project(this.camera);
+  /** A floating number (or word) over a point in the world, pinned there as the camera moves. With `over`, it rides
+   *  above that object instead (a hit's number over the enemy's health bar, following him as WoW's do). */
+  text(pos: THREE.Vector3, label: string, cls: string, over?: THREE.Object3D) {
+    const v = pos.clone(); if (!over) v.y += 1.9 + heightAt(v.x, v.z); // (on the hills: terrain.ts)
     const el = document.createElement('div');
     el.className = `pop ${cls}`;
     el.textContent = label;
-    el.style.left = `${(v.x * 0.5 + 0.5) * 100}%`;
-    el.style.top = `${(-v.y * 0.5 + 0.5) * 100}%`;
-    el.style.setProperty('--dx', `${(Math.random() - 0.5) * 40}px`);
-    this.layer.appendChild(el);
-    el.addEventListener('animationend', () => el.remove()); setTimeout(() => el.remove(), 3200); // (each lasts as long as its animation)
+    el.style.setProperty('--dx', `${(Math.random() - 0.5) * (over ? 24 : 40)}px`);
+    const pop = { el, pos: v, over };
+    this.place(pop);
+    this.layer.appendChild(el); this.pops.add(pop);
+    const gone = () => { el.remove(); this.pops.delete(pop); };
+    el.addEventListener('animationend', gone); setTimeout(gone, 3200); // (each lasts as long as its animation)
+  }
+
+  private pops = new Set<{ el: HTMLElement; pos: THREE.Vector3; over?: THREE.Object3D }>();
+  private place(p: { el: HTMLElement; pos: THREE.Vector3; over?: THREE.Object3D }) {
+    const v = this.v3;
+    if (p.over) { p.over.getWorldPosition(v); v.y += 0.6 + heightAt(v.x, v.z); } else v.copy(p.pos); // (over: clear of the target's nameplate; figures stand at 0, the ground's height added in their shader)
+    v.project(this.camera);
+    p.el.style.left = `${(v.x * 0.5 + 0.5) * 100}%`;
+    p.el.style.top = `${(-v.y * 0.5 + 0.5) * 100}%`;
+    p.el.style.visibility = v.z > 1 ? 'hidden' : ''; // (behind the camera)
   }
 
   /** The level-up "ding": a golden pillar of light round the warrior, a burst ring and sparks drifting up. */
@@ -220,6 +231,7 @@ export class Fx {
   kick(amount: number) { this.trauma = Math.min(1, this.trauma + amount); }
 
   update(dt: number) {
+    for (const p of this.pops) this.place(p);
     this.sparks = this.sparks.filter(s => (s.life -= dt) > 0);
     let n = 0;
     for (const s of this.sparks) {

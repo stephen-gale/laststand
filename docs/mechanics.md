@@ -91,7 +91,9 @@ stats. Everything is saved in the browser (`warrior-character`).
   would be a seventh over it; a third under by the rank after). Auto attack, gear and talents aren't held. The trainer lists each ability's next rank (Available, or
   Unavailable with its level) and the rank held (Already known), and **Train all** buys every rank ready, lowest first, as
   far as the money goes. Each row says what it teaches: a new ability its line, a new rank its gain over the one before
-  in green ("+30% damage over Rank 2": `rankGain`, the same at any level); tapping a row opens the ability's whole
+  in green, in numbers with your gear as it stands ("+11 damage over Rank 2 (146 → 157)": `abilityDamage` in
+  `talents.ts`, against a mob of your level, before crits; only a move's own bonus grows by rank, so Heroic Strike's
+  and Cleave's swing part doesn't), a new ability what it hits for; tapping a row opens the ability's whole
   tooltip for that rank, with "vs Rank N" as the bag's gear comparison and a Train button. The ability's tooltip shows its rank and "Rank N waiting at the …" when one is. Characters from
   before ranks have every rank of what they'd trained that their level allows.
 - **A new character** starts with a poor (grey) **Worn Shortsword** and **Battered Buckler** on and nothing else.
@@ -497,7 +499,7 @@ zones). Greens drop from two below the quest level up to five above that.
   the ruins, each zone's in its chunk the longest walk from the flight point. As you come within **48 m** of it he rises there
   with **two escorts** either side of him (in front of and behind him if there isn't room beside him; always on open
   ground, never in a wall; at least 480 health each at level 1, by their level); the banner names him and the bar
-  shows his health. They **wait in the lair** like a camp and come for you within 8.5 m (giving up past 22 m and
+  shows his health. They **wait in the lair** like a camp and come for you within 7.5 m (giving up past 22 m and
   walking back, healing). Leave him be and go **64 m** away and they sink back, to rise again whole when you return.
   He's a strong mob like any other (60 XP, no drop of his own); defeating him completes the quest (hand it in to its giver). Each fights his own
   way:
@@ -948,7 +950,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   rising in, so they're already there when you see them; the crypt's dead lie on the floor instead). While they wait they
   **pace about their spot**, as in WoW: a slow walk (1.1 m/s) to a point 2.5–7 m from home (so a walk crosses the camp), a pause of 2.5–7.5 s,
   and again (a boss waits still in his lair). They notice you
-  within **8.5 m**, and once one notices you (or is hit) the whole camp comes. **Gentle wild animals** (foxes, stags,
+  within **7.5 m** (`CAMP.aggro`), and once one notices you (or is hit) the whole camp comes. **Gentle wild animals** (foxes, stags,
   tallgrass striders, Highbough's faerie dragons, the Sorrowtide Coast's Rimrock Giants, the jungle's plant-eating dinosaurs and the pirate cove's crabs: `PASSIVE` in `src/engine/tuning.ts`) never notice you (their name shows yellow on the target frame, as WoW's neutral mobs; a hostile one's name takes its level's colour, as the level does: white within 2 levels of you, green below, red above, grey far below): they leave you be until you hit one of their camp,
   then the whole camp comes; wolves, bulls and the rest come for you unprovoked (and bring any stags in with them). Run more than **22 m** from where you last
   hurt one of the camp (from its camp, if you never did) and they give up, walk home and heal: kite them as far as you
@@ -969,7 +971,9 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   to **1.25 ×** its kills on average, need ÷ chance, `SPREAD.quest`, so clearing it once nearly always does it; 8 wolf
   pelts at 50% → 20 wolves in Wolfholt Wood; the extras spread a little wider; only the murlocs, kept to the water's
   edge, may fall short of the spare), each **a camp of its own** (one mob), at least
-  **12 m** apart where there's room (no closer than 6), within **20 m** of the area's spots, on open ground in the same
+  **18 m** apart where there's room (no closer than 12.6; a quest's extras no closer than 9), within **30 m** of the area's
+  spots (Steve 2026-12-18: "Mobs are too close together... I'm constantly pulling the next caster until I've cleared out a
+  whole camp in 1 pull"), pacing no more than **4 m** from their spot, on open ground in the same
   country as its spot (shallows or dry ground, highlands or lowland, farmland or not), never within **1.5 m** of a road
   as drawn (each road cell a disc 0.85 × the cell round its middle; `ROAD` in `tuning.ts`), a landmark's
   footing or the settlement, nor within 18 m of the lair. The area's mix is kept (casters and leaders
