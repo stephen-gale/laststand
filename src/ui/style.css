@@ -737,6 +737,7 @@ body.menu #guide { display: none; }
 .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(320px, 92vw); }
 #overlay .tabs button { min-width: 0; min-height: 44px; font-size: 13px; }
 #overlay .tabs button.on { pointer-events: none; }
+.shoptabs { margin: 4px auto 8px; }
 
 /* Settings: which copy of the game this is and when it was built (to tell an old cached one from the latest). */
 #overlay .build { margin-top: 10px; font-size: 12px; color: var(--muted, #9a8f7a); text-align: center; }
@@ -962,7 +963,6 @@ body.menu #deathbox { display: none; }
 .purse { display: flex; justify-content: center; align-items: center; gap: .5em; margin: .2em 0 .5em; font-size: 1.05em; }
 .purse small { color: #c8b896; }
 .sellp { color: #c8b896; }
-hr.divider { width: 100%; max-width: 360px; height: 2px; margin: 14px auto 6px; border: 0; background: linear-gradient(90deg, transparent, #8a7a5c 20%, #c8b07a 50%, #8a7a5c 80%, transparent); opacity: .8; }
 .buyrow { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin: 6px auto; width: 100%; max-width: 360px; box-sizing: border-box; border: 1px solid var(--edge); border-radius: 4px; background: #0008; text-align: left; }
 .buyrow .bi { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--edge); border-radius: 3px; background: radial-gradient(circle at 40% 30%, #2a2426, #0e0b0c); }
 #overlay button.wide { display: block; width: 100%; max-width: 360px; margin: 6px auto; box-sizing: border-box; } /* (the Merchant's Sell all and Back: as wide as the bag row) */

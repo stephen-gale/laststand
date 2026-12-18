@@ -1154,22 +1154,28 @@ async function start() {
   const merchant = () => zone(state.worldSeed).town?.pieces.find(q => q.kind.startsWith('t_market_')) ?? null;
   /** Whether the merchant has anything for you: something in your bag to sell, or the next bag, affordable at your level. */
   const shopWorthIt = () => { const nb = nextBag(profile); return profile.bag.length > 0 || (!!nb && profile.level >= nb.level && (profile.gold ?? 0) >= nb.price); };
-  /** The merchant: your money; Buy above Sell with a divider between (Steve, 2026-12-18): the next bag for sale (BAG), once
-   *  your level's up to it; then your bag, tap an item to see it and what it fetches, then Sell; Sell all (full width,
-   *  no "Are you sure?": Steve, 2026-12-18; it shows what it all fetches). */
+  /** The merchant (Steve, 2026-12-18): your money, then two tabs, Sell (opened first: by far the more used) and Buy.
+   *  Sell: your bag, tap an item to see it and what it fetches, then Sell; Sell all (full width, no "Are you sure?",
+   *  it shows what it all fetches). Buy: the next bag for sale (BAG), once your level's up to it. */
+  let shopTab: 'sell' | 'buy' = 'sell';
   const shopScreen = (refresh = false) => {
     statsBtn.classList.add('hidden');
+    if (!refresh) shopTab = 'sell';
     const nb = nextBag(profile), all = profile.bag.reduce((t, it) => t + sellPrice(it), 0);
-    show(`<button id="shclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Merchant</h1>
-      <div class="purse"><small>Your money</small>${money(profile.gold ?? 0)}</div>
-      <h2>Buy</h2>
-      ${nb ? `<div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${gameIcon('bag')}</span><span class="bt"><b>${nb.name}</b><small>+${nb.slots} inventory slots · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : '<small class="hint">You have every bag there is.</small>'}
-      <hr class="divider">
-      <h2>Sell <small>${profile.bag.length} / ${bagSize(profile)}</small></h2><small class="hint">Tap an item to sell it. What you wear isn't for sale.</small>
+    const tab = (k: typeof shopTab, n: string) => `<button class="${shopTab === k ? 'on' : 'alt'}" data-tab="${k}">${n}</button>`;
+    const sellTab = `<h2>Inventory <small>${profile.bag.length} / ${bagSize(profile)}</small></h2><small class="hint">Tap an item to sell it. What you wear isn't for sale.</small>
       ${profile.bag.length ? `<div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
         return `<button class="cell" data-sell="${it.id}" aria-label="${esc(it.name)}">${itemIcon(it, 52)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}</div>`
         : '<small class="hint">Your bag is empty.</small>'}
-      <button id="sellall" class="alt wide" ${profile.bag.length ? '' : 'disabled'}>Sell all${profile.bag.length ? ` <small>${money(all)}</small>` : ''}</button><button id="back" class="wide">Back</button>`, true, refresh);
+      <button id="sellall" class="alt wide" ${profile.bag.length ? '' : 'disabled'}>Sell all${profile.bag.length ? ` <small>${money(all)}</small>` : ''}</button>`;
+    const buyTab = `<h2>Bags</h2>
+      ${nb ? `<div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${gameIcon('bag')}</span><span class="bt"><b>${nb.name}</b><small>+${nb.slots} inventory slots · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : '<small class="hint">You have every bag there is.</small>'}`;
+    show(`<button id="shclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Merchant</h1>
+      <div class="purse"><small>Your money</small>${money(profile.gold ?? 0)}</div>
+      <div class="tabs shoptabs">${tab('sell', 'Sell')}${tab('buy', 'Buy')}</div>
+      ${shopTab === 'sell' ? sellTab : buyTab}
+      <button id="back" class="wide">Back</button>`, true, refresh);
+    overlay.querySelectorAll<HTMLElement>('[data-tab]').forEach(el => el.addEventListener('click', () => { shopTab = el.dataset.tab as typeof shopTab; shopScreen(true); }));
     overlay.querySelectorAll<HTMLElement>('[data-sell]').forEach(el => el.addEventListener('click', () => {
       const id = Number(el.dataset.sell), it = profile.bag.find(i => i.id === id);
       if (!it) return;
@@ -1185,7 +1191,7 @@ async function start() {
       shopScreen(true);
     });
     // Sell all: everything in the bag goes (blues too), straight away (Steve, 2026-12-18: no "Are you sure?").
-    $('sellall').addEventListener('click', () => { if (sellAll(profile)) sfx.sell(); shopScreen(true); });
+    $('sellall')?.addEventListener('click', () => { if (sellAll(profile)) sfx.sell(); shopScreen(true); });
     $('shclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => { overlay.classList.remove('on', 'page'); paused = false; last = performance.now(); setTimeout(keepRun, 0); });
   };
