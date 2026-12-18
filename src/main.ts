@@ -221,7 +221,7 @@ async function start() {
   /** Where the givers stand (their middle), and the mark they share on the maps. */
   const giversAt = () => { const gs = state.givers.map((_, k) => k).filter(k => giverHere(state, k) && !awayAt(state.givers[k])).map(k => giverAt(state, k)); return { x: gs.reduce((a, g) => a + g.x, 0) / gs.length, z: gs.reduce((a, g) => a + g.z, 0) / gs.length }; };
   /** The city's building where this class learns its talents (the Warrior's barracks, the Hunter's archery range, the
-   *  Mage's Wizard's Sanctum, the Rogue's tavern), if you're in the city. */
+   *  Mage's Wizard's Sanctum, the Rogue's barracks too), if you're in the city. */
   const trainer = () => {
     const z = zone(state.worldSeed);
     if (z.kind !== 'town' || !z.town) return null;

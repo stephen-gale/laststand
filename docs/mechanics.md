@@ -496,7 +496,7 @@ the band's bottom up to five above it.
   its middle and its **innkeeper** asks "Make this inn your home" (Welcome back, if it already is), and the Hearthstone
   brings you there from then on ("<Town> is now your home"). Until you pick one it's **Lionsford's**, in the Goldmeadows
   (`HOME`, `homeOf` in `sim.ts`). Kept with the character for good (`Recent.home`). Where the tavern is also the class's
-  trainer (the Rogue's, in the city) or the settlement's merchant, the innkeeper's card has their buttons too.
+  trainer or the settlement's merchant, the innkeeper's card has their buttons too.
 - **Auto-run** (a round button beside the Hearthstone, its icon a painted boot in the colours of the boots he wears, `src/ui/gearIcons.ts`; Num Lock on a keyboard): tap it and he runs on
   the way the camera looks with no thumb on the screen, the button lit gold; swiping above him turns the camera and so
   steers him, as WoW's mouse-turning. Tap it again, push to move (stick, Charge's wheel or the keys), cast the
@@ -1353,7 +1353,7 @@ the Mage is the Hunter's. She wears **leather** (as the Hunter), fights in melee
 only** (she starts with a Worn Dagger) (no shield, no two-handers: one blade, or a blade in each hand from **level 10**, six levels before the
 Warrior), and her main attribute is **Agility** (as the Hunter's). Her rage is **Energy**: a yellow bar, the same rules
 as rage (built by fighting, never draining). Drawn as KayKit's Rogue (the Hunter's figure, a blade in her hand for the
-bow); her hood is her helm. She learns her talents at the **tavern** in the city.
+bow); her hood is her helm. She learns her abilities and talents at the **barracks** in the city, as the Warrior does (Steve 2026-12-18; it was the tavern).
 
 - **Stealth:** out of a fight she's hard to see: a camp notices her only at **half** the usual distance (`STEALTH`), so
   she can pick her fights and open with Cheap Shot.
