@@ -25,6 +25,7 @@ import { SwordTrail } from './trail';
 import type { RaceId } from './races';
 import { Folk, type Contact, type GiverMark } from './folk';
 import { QuestThings } from './questThings';
+import { Chests } from './chests';
 import { Usable, type UsablePiece } from './usable';
 import { SEE, SIGHT, WorldView, loadProp, propGroup } from './world';
 import { Sky } from './sky';
@@ -405,6 +406,7 @@ export class View {
   world: WorldView;
   private folk: Folk;
   private things: QuestThings;
+  private chests: Chests;
   /** The buildings you can use (your trainer, the smith, the merchant), glowing softly: usable.ts. */
   private usable: Usable;
   private worldSeed: number;
@@ -516,6 +518,7 @@ export class View {
     this.folk = new Folk(this.scene);
     this.folk.reset(zone(seed));
     this.things = new QuestThings(this.scene, this.glowTex);
+    this.chests = new Chests(this.scene, this.glowTex);
     this.usable = new Usable(this.scene);
     // The guide arrow: a golden chevron at the edge of the screen, on the side where the target is.
     this.arrow = document.getElementById('guide')!;
@@ -592,6 +595,8 @@ export class View {
   contactAt(x: number, y: number) { const c = this.renderer.domElement; return this.folk.contactAt(x, y, this.camera, c.clientWidth, c.clientHeight); }
   /** A quest's thing in the world drawn near a point on the screen (its id), if any. */
   nodeAt(x: number, y: number) { const c = this.renderer.domElement; return this.things.nodeAt(x, y, this.camera, c.clientWidth, c.clientHeight); }
+  /** Whether the treasure chest is drawn near a point on the screen, for tapping it. */
+  chestAt(x: number, y: number) { const c = this.renderer.domElement; return this.chests.at(x, y, this.camera, c.clientWidth, c.clientHeight); }
   /** The quest giver drawn nearest a point on the screen, if any. */
   giverAt(x: number, y: number) { const c = this.renderer.domElement; return this.folk.giverAt(x, y, this.camera, c.clientWidth, c.clientHeight); }
 
@@ -1006,6 +1011,7 @@ export class View {
     if (this.horse.root.visible) this.horse.mixer.update(dt);
     this.folk.update(dt, { x: px, z: pz }, this.time);
     this.things.sync(cur, this.time);
+    this.chests.sync(cur, this.time, dt);
     this.usable.update(this.time, px, pz);
     // The swoosh follows the blade from just before the hit through the follow-through (the Warrior's sword only).
     const a = p1.action;
@@ -1527,6 +1533,16 @@ export class View {
           this.fx.sparksAt(new THREE.Vector3(pos.x, 0.3, pos.z), new THREE.Vector3(0, 0.6, 0), e.on ? 14 : 8, 0xc8b890);
           if (e.on) sfx.mount(); else sfx.dismount();
           buzz(e.on ? 18 : 10);
+          break;
+        }
+        case 'chest': {
+          // A treasure chest opened: its lid back, a burst of the item's colour, a chime.
+          const c = LOOT_COLOURS[e.item.rarity ?? 'green'], at0 = this.chests.opened(c.beam) ?? at(e.pos.x, e.pos.z, 0);
+          if (e.item.rarity === 'blue') sfx.epicDrop(); else sfx.drop();
+          sfx.learn(); buzz([15, 25, 30]);
+          this.fx.ring(at0.clone().setY(at0.y + 0.05), 1.8, c.trail, 0.6, 0.3);
+          this.fx.sparksAt(at0.clone().setY(at0.y + 0.7), new THREE.Vector3(0, 2.2, 0), 26, c.trail);
+          this.fx.sparksAt(at0.clone().setY(at0.y + 0.7), new THREE.Vector3(0, 1.6, 0), 14, 0xffd860);
           break;
         }
         case 'bodyDrop': if (e.item.rarity === 'epic') sfx.epicDrop(); else sfx.drop(); break; // (into the body: its glitter shows it)
