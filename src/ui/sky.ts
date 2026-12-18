@@ -239,7 +239,7 @@ float fbm(vec2 p, float w) { float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++)
 // the strokes' edges broken by noise so the tones step like a painted backdrop, not a blend.
 const RING_V = `attribute vec3 aCol; attribute float aTop; attribute float aSnow; varying vec3 vCol; varying vec3 vP; varying float vTop; varying float vSnow;
 void main() { vCol = aCol; vSnow = aSnow; vP = position; vTop = aTop; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-const RING_F = `uniform float uKind; uniform float uSeed; uniform vec3 uSnow; varying vec3 vCol; varying vec3 vP; varying float vTop; varying float vSnow;
+const RING_F = `uniform float uFade; uniform float uKind; uniform float uSeed; uniform vec3 uSnow; varying vec3 vCol; varying vec3 vP; varying float vTop; varying float vSnow;
 ${NOISE}
 void main() {
   float az = (atan(vP.z, vP.x) / 6.2831853 + 0.5) * 1200.0 + uSeed, y = vP.y * 190.0, depth = (vTop - vP.y) * 57.3; // (° under the skyline)
@@ -253,13 +253,13 @@ void main() {
   // Snow: caps down from the peaks, their edge ragged along the gullies (a dusting on the crowns of a snowy wood).
   if (vSnow > 0.0) { float g = fbm(vec2(az * 0.9, y * 0.35), 1080.0) - 0.5; if (depth < vSnow * (1.0 + g * 1.4) + brk * 0.15) c = uSnow * (0.86 + 0.2 * t); }
   c *= 1.0 + 0.14 * (1.0 - smoothstep(0.0, 0.35 + brk * 0.2, depth)) * step(0.05, vTop); // (light catching the skyline)
-  gl_FragColor = vec4(c, 1.0);
+  gl_FragColor = vec4(c, uFade);
   #include <colorspace_fragment>
 }`;
 
 const DOME_V = `varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const DOME_F = `uniform vec3 uHorizon; uniform vec3 uZenith; uniform vec3 uCloud; uniform vec3 uGlow; uniform vec3 uMoon; uniform vec3 uSun; uniform vec3 uMoonDir;
-uniform float uCover; uniform float uShade; uniform float uStars; uniform float uMoonOn; uniform float uTime;
+uniform float uFade; uniform float uCover; uniform float uShade; uniform float uStars; uniform float uMoonOn; uniform float uTime;
 varying vec3 vDir;
 ${NOISE}
 void main() {
@@ -288,9 +288,13 @@ void main() {
     col *= 1.0 + (fbm(vec2(az * 0.6, e * 90.0), 24.0) - 0.5) * 0.08; // (long brush strokes across the open sky)
     col = mix(col, mix(cc, uHorizon, (1.0 - smoothstep(0.0, 0.07, e)) * 0.55), c * 0.95);
   }
-  gl_FragColor = vec4(col, 1.0);
+  gl_FragColor = vec4(col, uFade);
   #include <colorspace_fragment>
 }`;
+
+/** Drawn first, as the opaque things are (by renderOrder), but blended by its alpha (uFade), so the zone next door's sky
+ *  can fade in over ours: a transparent material would be drawn after the whole scene, over it. */
+const FADED = { transparent: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
 
 export class Sky {
   readonly group = new THREE.Group();
@@ -300,19 +304,25 @@ export class Sky {
   private readonly u = {
     uHorizon: { value: new THREE.Color() }, uZenith: { value: new THREE.Color() }, uCloud: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() },
     uMoon: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3(-8, 26, 10) }, uMoonDir: { value: new THREE.Vector3() },
-    uCover: { value: 0.4 }, uShade: { value: 0.2 }, uStars: { value: 0 }, uMoonOn: { value: 0 }, uTime: { value: 0 },
+    uFade: { value: 1 }, uCover: { value: 0.4 }, uShade: { value: 0.2 }, uStars: { value: 0 }, uMoonOn: { value: 0 }, uTime: { value: 0 },
   };
 
-  constructor() {
-    this.dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: DOME_V, fragmentShader: DOME_F, side: THREE.BackSide, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
-    this.dome.renderOrder = -30; this.dome.frustumCulled = false;
+  /** `layer` 1: the zone next door's sky, drawn over ours (each part just after ours) and faded in as you cross. */
+  constructor(layer = 0) {
+    this.dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: DOME_V, fragmentShader: DOME_F, side: THREE.BackSide, depthTest: false, depthWrite: false, fog: false, toneMapped: false, ...FADED }));
+    this.dome.frustumCulled = false;
     this.group.add(this.dome);
     for (let i = 0; i < 3; i++) {
-      const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ uniforms: { uKind: { value: 0 }, uSeed: { value: i * 37 }, uSnow: { value: new THREE.Color() } }, vertexShader: RING_V, fragmentShader: RING_F, side: THREE.DoubleSide, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
-      m.renderOrder = -20 + i; m.frustumCulled = false;
+      const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ ...FADED, uniforms: { uFade: { value: 1 }, uKind: { value: 0 }, uSeed: { value: i * 37 }, uSnow: { value: new THREE.Color() } }, vertexShader: RING_V, fragmentShader: RING_F, side: THREE.DoubleSide, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
+      m.frustumCulled = false;
       this.rings.push(m); this.group.add(m);
     }
+    this.layer(layer);
   }
+  /** Which sky it is: 0 the zone you're in, 1 the zone next door's, drawn over it. */
+  layer(n: number) { this.dome.renderOrder = -30 + n; this.rings.forEach((m, i) => { m.renderOrder = -20 + i + n * 3; }); }
+  /** How much of it shows (its dome, its skyline). */
+  fade(dome: number, rings: number) { this.u.uFade.value = dome; for (const m of this.rings) m.material.uniforms.uFade.value = rings; }
 
   /** The zone's sky: its skyline (by the zone, the city its own) and colours (by its light: `fog` the haze colour
    *  before the grade, `horizon` after it, the zone's grade already applied). */
