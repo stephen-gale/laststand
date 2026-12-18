@@ -107,6 +107,11 @@ body.menu #castbar { display: none; }
 /* A rare elite's: the same wings in silver, as WoW's rares. */
 #target.rare .pf { box-shadow: 0 0 0 2px #0a0809, 0 0 0 4px #c8d0dc, 0 0 10px #c8d0dc88; }
 #target.rare .pf::before, #target.rare .pf::after { background: linear-gradient(#ffffff, #8a96a8); }
+/* A mob you need for a quest: the gold quest sword over the portrait's top left, overlapping a little (Steve 2026-12-18). */
+#tgtquest { position: absolute; left: -8px; top: -8px; width: 24px; height: 24px; z-index: 2; pointer-events: none; }
+#tgtquest[hidden] { display: none; }
+#tgtquest svg { width: 100%; height: 100%; display: block; overflow: visible; }
+#tgtquest path { fill: #ffd24a; stroke: #000; stroke-width: 70px; stroke-linejoin: round; paint-order: stroke; }
 #target .info { width: 100%; display: grid; gap: 2px; text-align: right; }
 #target .info > span.long { font-size: 10px; letter-spacing: 0; }
 #target .bar { position: relative; height: 14px; border-radius: 2px; background: #000c; border: 1px solid #000; box-shadow: 0 0 0 1px #8a816c; overflow: hidden; }

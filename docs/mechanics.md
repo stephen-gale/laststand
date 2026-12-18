@@ -176,7 +176,7 @@ the band's bottom up to five above it.
   each draw is weighted, never a round: a zone or quest not among them weighs 1, one `rank` places back
   1 − (1 − floor) × 0.6^rank (floor 0.15 for zones, 0.1 for quests), so the last zone flown to is about a seventh as
   likely, the one before about half, and so on. A new character, never flown anywhere, gets its first three in
-  the starting zone, the Goldmeadows (code name `plains`; Steve, 2026-12-15). A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · The Sunparched Reach"):
+  the starting zone, the Goldmeadows (code name `plains`; Steve, 2026-12-15). The Goldmeadows' woods are walked through (Steve, 2026-12-18): their trees, and the lone oaks and birches on its grass, don't block you; its boulders, the highland crags and the rock round the zone's edge still do (`Cave.woods`). A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · The Sunparched Reach"):
   **only kills in that zone count** for it, and it's handed in to its giver there. In the city, or with nothing left to do in the zone you're in, the maps and the arrow lead to the flight master (or, while the quests' zone's flight master isn't found, to the pass on the way there). A
   boss quest is a quest like any other (every zone has its boss's lair):
 
@@ -1182,7 +1182,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   as well as a collect quest's item, as it's looted) floats up in quest yellow from the mob ("Goblin ear 3/12", "Bat slain 5/12").
 - **The target frame** (on the right, mirrored: its portrait, then name and health under it, the health draining toward the right): what you've targeted, its portrait (live,
   framed on its head), its level coloured by how it compares with yours (?? for a skull), its name and its health (with
-  numbers). A boss's and his escort's portrait has a gold, winged frame, as WoW's elites. Its debuffs (Rend, Sunder Armour, Poison Sting, Hunter's Mark) show as icons under its health, as over its health bar; his own frame has a row for his (none yet).
+  numbers). A boss's and his escort's portrait has a gold, winged frame, as WoW's elites. One you need to defeat for a quest (the same mobs as have the quest-yellow sword by their health bar) has that sword over its portrait's top left, overlapping the frame a little. Its debuffs (Rend, Sunder Armour, Poison Sting, Hunter's Mark) show as icons under its health, as over its health bar; his own frame has a row for his (none yet).
 - **The quest's objectives** (the camps with the taken quests' mobs, not yet cleared; a boss's lair; the boss once he's
   up; a giver with a quest done, their **?**; with nothing taken, the givers' **!**) are
   marked on the mini map (the three nearest; if none is in view, the nearest right at its edge with a gold pointer out to the rim, the way to go) and the full map (all) with the gold sword the quest's mobs have by

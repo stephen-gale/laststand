@@ -4,7 +4,7 @@ import { OPPOSITE, SIDE_STEP, WORLD_GRID, ZONE_PLANS } from './plans';
 import { newGame, step, zoneQuests } from './sim';
 import { killQuest } from './talents';
 import type { Input } from './types';
-import { CELL, ZONES, campTypes, standable, zone, zoneAreas, zoneKind, BY_WATER, zoneSeed, type DungeonKind, type ZoneKind } from './world';
+import { CELL, ZONES, campTypes, collide, standable, zone, zoneAreas, zoneKind, BY_WATER, zoneSeed, type DungeonKind, type ZoneKind } from './world';
 import { FLIGHT, PASS, SPREAD } from './tuning';
 import type { GameEvent } from './types';
 
@@ -13,6 +13,27 @@ import type { GameEvent } from './types';
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
 
 describe('zone plans', () => {
+  it('lets you walk through the Goldmeadows woods, never out past its rim (Steve, 2026-12-18)', () => {
+    const seed = zoneSeed(3, 'plains'), dg = zone(seed).dungeons[0], woods = [...dg.woods!];
+    expect(woods.length).toBeGreaterThan(100);
+    for (const k of woods.slice(0, 200)) {
+      const [cx, cz] = k.split(',').map(Number), p = { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL };
+      collide(seed, p, 0.5);
+      expect([p.x, p.z]).toEqual([(cx + 0.5) * CELL, (cz + 0.5) * CELL]);
+    }
+    // (The rim round the zone stays solid: its outermost cells are never woods.)
+    const b = dg.box;
+    for (const k of woods) { const [cx, cz] = k.split(',').map(Number); expect(cx > b.cx0 && cx < b.cx1 && cz > b.cz0 && cz < b.cz1).toBe(true); }
+    expect(zone(zoneSeed(3, 'canyons')).dungeons[0].woods).toBeUndefined();
+    // (Walking: north through the deepest stretch of wood, he goes the whole way.)
+    const w = dg.woods!, deep = woods.map(k => k.split(',').map(Number)).find(([x, z]) => [0, 1, 2, 3, 4].every(n => [-1, 0, 1].every(i => w.has(`${x + i},${z - n}`))))!;
+    let st = newGame(3, seed, { level: 3, xp: 0 });
+    st.player.pos = { x: (deep[0] + 0.5) * CELL, z: (deep[1] + 0.5) * CELL }; st.enemies = [];
+    const z0 = st.player.pos.z;
+    for (let t = 0; t < 60; t++) { st = step(st, { move: { x: 0, z: -1 }, strike: false }).state; st.enemies = []; }
+    expect(z0 - st.player.pos.z).toBeGreaterThan(4);
+  });
+
   const W = CHUNK_GRID.w;
   it('every wild zone has a plan: 20 slots, one settlement, the lair, every landmark', () => {
     for (const k of ZONES) {
