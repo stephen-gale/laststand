@@ -54,10 +54,11 @@ const EXTRA: Partial<Record<AbilityId, string>> = { arcane: `<svg class="twinkle
 export const iconFor = (id: AbilityId, weapon: Weapon = 'sword') => { if (PAINTED_ONE.has(id)) return `<img class="paint" src="${ABILITY_ICON(id)}" alt="">`; const own = ARCHER_GLYPH[id], tw = TWIN[id] as AbilityId | undefined, g = own ?? (tw && ARCHER_GLYPH[tw]), gid = own ? id : tw && ARCHER_GLYPH[tw] ? tw : id, b = BADGE[id]; return g ? `<span class="paint glyph${b ? ' badged' : ''}" style="--a:${g[0]};--b:${g[1]}">${gameIcon(`ab_${gid}`)}${b ? gameIcon(b, 'fxbadge') : ''}${EXTRA[id] ?? ''}</span>` : `<img class="paint" src="${ABILITY_ICON(id, weapon)}" alt="">`; };
 
 /** The cluster sits in the bottom-right corner (300 × 280): Charge big in the corner (dragging it also walks); round
- *  its upper left a fan 128 px out, 40° apart, centred on 135° (straight up-left), so it widens evenly both ways as more
- *  are learned (all four: 195°, 155°, 115°, 75°), 60 px buttons, circles (style.css; Steve, 2026-12-17: the
- *  rounded squares' corners overlapped at 34°, then "let's try them as circles"), rims (4 px) a clear gap apart;
- *  the style button (52 px) at the far left. Positions are centres in px from the cluster's bottom-left corner. */
+ *  its upper left a fan of 60 px circles (style.css; Steve, 2026-12-17: "let's try them as circles"), centred on 135°
+ *  (straight up-left), so it widens evenly both ways as more are learned. The fan hugs Charge (Steve, 2026-12-18: they
+ *  "feel very far away"): its rims 10 px off Charge's and 10 px off each other's (`FAN`), and it only reaches out
+ *  further if that many buttons would sweep past `FAN.sweep` round it. The style button (52 px) at the far left.
+ *  Positions are centres in px from the cluster's bottom-left corner. */
 export const CLUSTER = { w: 300, h: 280 };
 export const STRIKE = { x: 222, y: 80, size: 104 };
 export const SLOT_SIZE = 60;
@@ -66,12 +67,22 @@ const at = (r: number, deg: number) => ({ x: Math.round(STRIKE.x + Math.cos(deg 
 export const POPUPS = ['overpower', 'execute'] as const;
 export type ArcAbility = AbilityId;
 export const ARC_IDS: ArcAbility[] = ['heroic', 'cleave', 'rend', 'thunderclap'];
-export const FAN = { r: 128, step: 40, mid: 135 };
 /** How far a button reaches from its centre: a circle's radius plus its 4 px rim. */
 export const REACH = (size: number) => size / 2 + 4;
-/** Where the abilities you have sit: a fan centred on `FAN.mid`, `FAN.step` apart, in ARC_IDS order (lower left first). */
-export const fan = (ids: ArcAbility[]): Partial<Record<ArcAbility, { x: number; y: number }>> =>
-  Object.fromEntries(ids.map((id, i) => [id, at(FAN.r, FAN.mid + ((ids.length - 1) / 2 - i) * FAN.step)]));
+/** The fan: rims `gap` px off Charge's, `apart` px off each other's, centred on `mid`, sweeping at most `sweep` degrees
+ *  (centre to centre) before it moves out to fit. */
+export const FAN = { gap: 10, apart: 10, mid: 135, sweep: 140 };
+/** How far out (px, centre to centre) and how far apart (degrees) a fan of `n` buttons sits: as close in as fits. */
+export const fanShape = (n: number) => {
+  const chord = REACH(SLOT_SIZE) * 2 + FAN.apart, near = REACH(STRIKE.size) + REACH(SLOT_SIZE) + FAN.gap;
+  const r = n < 2 ? near : Math.max(near, chord / 2 / Math.sin(FAN.sweep / (n - 1) / 2 * Math.PI / 180));
+  return { r, step: 2 * Math.asin(chord / 2 / r) * 180 / Math.PI };
+};
+/** Where the abilities you have sit: a fan centred on `FAN.mid`, in ARC_IDS order (lower left first). */
+export const fan = (ids: ArcAbility[]): Partial<Record<ArcAbility, { x: number; y: number }>> => {
+  const { r, step } = fanShape(ids.length);
+  return Object.fromEntries(ids.map((id, i) => [id, at(r, FAN.mid + ((ids.length - 1) / 2 - i) * step)]));
+};
 /** The Archer's: Concussive Shot big in the corner (her first move, as Charge is the Knight's), the rest in the fan,
  *  Rapid Fire and Kill Shot popping up under her. */
 export const ARCHER_ARC: ArcAbility[] = ['arcane', 'multishot', 'sting', 'trap'];

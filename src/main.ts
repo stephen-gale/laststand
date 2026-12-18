@@ -21,7 +21,7 @@ import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { CORPSE, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
-import { bagSize, nextBag, toTrain, trainPrice, sell, spend, NAME_MAX, absorb, addItem, buildOf, hasNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellAll, against, looksFor, shownWorn } from './ui/profile';
+import { bagSize, nextBag, trainPrice, sell, spend, NAME_MAX, absorb, addItem, buildOf, hasNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellAll, against, looksFor, shownWorn } from './ui/profile';
 import { money } from './ui/money';
 import { itemIcon, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
@@ -673,6 +673,7 @@ async function start() {
   autoRunBtn.addEventListener('pointerdown', e => e.preventDefault());
   autoRunBtn.addEventListener('click', () => { unlockAudio(); if (!paused && state.phase !== 'dead') controls.setAutoRun(!controls.autoRun); });
   lootBtn.innerHTML = LOOT_ICON;
+  procs.append(lootBtn); // (in the pop-ups' row, after Overpower and Execute: all three in a row when they're up)
   lootBtn.addEventListener('click', () => { if (!paused && state.phase === 'fight') pendingLoot = true; });
   deathBox.addEventListener('click', e => { if (!(e.target as HTMLElement).closest('button') || paused) return; if (state.phase === 'dead') pendingRelease = true; else if (canRevive(state)) pendingRevive = true; });
   // A tap casts it; held, its tooltip shows instead (and lifting then doesn't cast).
@@ -907,7 +908,7 @@ async function start() {
       <div class="derived"><span>Health <b>${m.maxHp}</b></span><span>Damage <b>+${Math.round((m.out - 1) * 100)}%</b></span><span>Crit <b>${Math.round(m.crit * 100)}%</b></span>
         <span>Armour <b>${Math.round(m.armour)} <i>−${armourCut}%</i></b></span>
         <span>Dodge <b>${(m.dodge * 100).toFixed(1)}%</b></span>${m.parry ? `<span>Parry <b>${(m.parry * 100).toFixed(1)}%</b></span>` : ''}${m.blockChance ? `<span>Block <b>${(m.blockChance * 100).toFixed(0)}%</b></span>` : ''}</div>
-      <div class="attrs">${CLASS_STATS[profile.cls].map(k => `<div><small>${STAT_NAMES[k]}</small><b>${baseStat(k, s.level, profile.cls)}</b>${tot[k] ? `<i>+${tot[k]}</i>` : '<i></i>'}</div>`).join('')}</div>
+      <div class="attrs">${CLASS_STATS[profile.cls].map(k => `<div><small>${STAT_NAMES[k]}</small><b>${Math.round(baseStat(k, s.level, profile.cls))}</b>${tot[k] ? `<i>+${tot[k]}</i>` : '<i></i>'}</div>`).join('')}</div>
       <h2>Inventory <small>${profile.bag.length} / ${bagSize(profile)}</small></h2><div class="purse">${money(profile.gold ?? 0)}</div>
       ${profile.bag.length ? `<div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
         return `<button class="cell" data-item="${it.id}" aria-label="${it.name}">${itemIcon(it, 52)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}</div>`
@@ -1125,19 +1126,32 @@ async function start() {
   /** Training (Steve, 2026-12-17): the class's trainer teaches each ability past level 1 once your level's up to it, for
    *  coins (MONEY.train), and from MOUNT_LEVEL sells riding (MONEY.riding); talents are learnt here too. */
   const applyTraining = () => { state.trained = [...(profile.trained ?? [])]; state.rides = !!profile.rides; prev = state; };
+  /** The trainer's filter (Steve, 2026-12-18), as WoW's: a drop-down of three ticks, what's ready to train (on at
+   *  first), what's still above your level (red) and what you know already (grey). Kept while the game's open. */
+  const trainFilter = { avail: true, unavail: false, known: false };
+  let trainFilterOpen = false;
   const trainerScreen = (refresh = false) => {
     statsBtn.classList.add('hidden');
-    const list = toTrain(profile), gold = profile.gold ?? 0, ride = profile.level >= MOUNT_LEVEL && !profile.rides;
-    const soon = nextLearned(profile.level);
-    const row = (icon: string, name: string, line: string, price: number, id: string) =>
-      `<div class="buyrow"><span class="bi">${icon}</span><span class="bt"><b>${name}</b><small>${line} · ${money(price)}</small></span><button data-train="${id}" ${gold >= price ? '' : 'disabled'}>Train</button></div>`;
+    const gold = profile.gold ?? 0, f = trainFilter;
+    const all = (CLASS_ABILITIES[profile.cls] as readonly AbilityId[]).slice().sort((a, b) => ABILITIES[a].level - ABILITIES[b].level);
+    const known = (id: AbilityId) => ABILITIES[id].level <= 1 || !!profile.trained?.includes(id);
+    type Row = { icon: string; name: string; level: number; price: number; id: string; st: 'avail' | 'unavail' | 'known' };
+    const rows: Row[] = [...all.map(id => ({ icon: iconFor(id, mods(state).weapon), name: NAMES[id], level: ABILITIES[id].level, price: trainPrice(id), id,
+      st: known(id) ? 'known' as const : ABILITIES[id].level <= profile.level ? 'avail' as const : 'unavail' as const })),
+      { icon: gameIcon('riding'), name: 'Riding', level: MOUNT_LEVEL, price: MONEY.riding, id: 'riding', st: profile.rides ? 'known' : profile.level >= MOUNT_LEVEL ? 'avail' : 'unavail' }];
+    const shown = rows.filter(r => f[r.st]);
+    const row = (r: Row) => `<div class="buyrow ${r.st}"><span class="bi">${r.icon}</span><span class="bt"><b>${r.name}</b><small>${r.st === 'unavail' ? `Requires level ${r.level}` : `Level ${r.level}`}${r.st === 'known' ? '' : ` · ${money(r.price)}`}</small></span>${
+      r.st === 'known' ? '<i class="knownmark">Known</i>' : `<button data-train="${r.id}" ${r.st === 'avail' && gold >= r.price ? '' : 'disabled'}>Train</button>`}</div>`;
+    const tick = (k: keyof typeof trainFilter, label: string) => `<label class="ftick ${k}"><input type="checkbox" data-filt="${k}" ${f[k] ? 'checked' : ''}><span>${label}</span></label>`;
     show(`<button id="trclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${esc(TRAINER[profile.cls].replace(/^\w/, c => c.toUpperCase()))}</h1>
       <div class="purse"><small>Your money</small>${money(gold)}</div>
-      ${list.length || ride ? list.map(id => row(iconFor(id, mods(state).weapon), NAMES[id], `Level ${ABILITIES[id].level}`, trainPrice(id), id)).join('')
-        + (ride ? row(gameIcon('riding'), 'Riding', 'Mount up as you run', MONEY.riding, 'riding') : '')
-        : `<p class="hint">Nothing new to learn just now.${soon ? ` Come back at level ${soon.level} for ${esc(soon.name)}.` : ''}</p>`}
+      <div class="tfilter${trainFilterOpen ? ' open' : ''}"><button id="tfilt" class="alt" aria-expanded="${trainFilterOpen}">Filter <span class="caret">▾</span></button>
+        <div class="tfmenu">${tick('avail', 'Available')}${tick('unavail', 'Unavailable')}${tick('known', 'Already known')}</div></div>
+      ${shown.length ? shown.map(row).join('') : `<p class="hint">${f.avail && !f.unavail && !f.known ? 'Nothing new to learn just now.' : 'Nothing to show.'}</p>`}
       <button id="talents" class="alt">Talents${pointsAt(profile.level) - spent(profile.talents) > 0 ? ` <small>${pointsAt(profile.level) - spent(profile.talents)} to spend</small>` : ''}</button>
       <button id="back">Back</button>`, true, refresh);
+    $('tfilt').addEventListener('click', () => { trainFilterOpen = !trainFilterOpen; trainerScreen(true); });
+    overlay.querySelectorAll<HTMLInputElement>('[data-filt]').forEach(c => c.addEventListener('change', () => { trainFilter[c.dataset.filt as keyof typeof trainFilter] = c.checked; trainerScreen(true); }));
     overlay.querySelectorAll<HTMLElement>('[data-train]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.train!;
       if (id === 'riding') { if (!spend(profile, MONEY.riding)) return; profile.rides = true; showBanner('Riding', 'Run a moment to mount up'); }

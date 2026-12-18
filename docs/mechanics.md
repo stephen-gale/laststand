@@ -67,8 +67,8 @@ stats. Everything is saved in the browser (`warrior-character`).
   Pouch +4 (10 silver, level 1), Woollen Satchel +6 (40 silver, level 8), Traveller's Pack +8 (1.5 gold, level 15),
   Silk Haversack +8 (4 gold, level 22): 50 in all.
 - **Training:** each ability past level 1 opens at its level (no card for it: a new character's second quest sends them to the class trainer, its card showing that building turning slowly),
-  then is bought at the class's trainer (tap its building in the city: the **trainer screen** lists what's ready, each
-  with its price, `level² × 1.2` copper rounded clean (to 10 copper under a silver, 50 copper under 10 silver, then whole silver: 20c at level 4, 1s 50c at 12, 5s at 20), plus Riding from level 20, and a Talents button). Untrained, its button
+  then is bought at the class's trainer (tap its building in the city: the **trainer screen** lists the class's abilities and Riding, each
+  with its price, under a **Filter** drop-down of three ticks as WoW's: **Available** (ready to train; the only one on at first), **Unavailable** (above your level, in red, "Requires level N") and **Already known** (grey); no line about what's next, `level² × 1.2` copper rounded clean (to 10 copper under a silver, 50 copper under 10 silver, then whole silver: 20c at level 4, 1s 50c at 12, 5s at 20), plus Riding from level 20, and a Talents button). Untrained, its button
   doesn't show and its tooltip says to train it. Passives come by themselves. Characters from before money came in
   keep every ability their level had given them (`trained` on the character; the engine's `State.trained`).
 - **A new character** starts with a poor (grey) **Worn Shortsword** and **Battered Buckler** on and nothing else.
@@ -458,8 +458,8 @@ the band's bottom up to five above it.
 
   **Looting** (Steve, 2026-12-17, as WoW): a collect quest's item goes into the body of the mob that drops it (by the
   quest's chance, and only while you still need more than the bodies lying about already hold), and a body with quest
-  items in it glitters gold and lies there till you loot it. Within **4.5 m** of one, a pouch button (**Loot**) shows over
-  the Hearthstone; tapping it, or tapping a glittering body, loots **every** such body within **14 m** at once (AoE
+  items in it glitters gold and lies there till you loot it. Within **4.5 m** of one, a pouch button (**Loot**) shows in the
+  pop-ups' row with Overpower and Execute (after them, all in a row when they're up); tapping it, or tapping a glittering body, loots **every** such body within **14 m** at once (AoE
   loot), each item floating up from its body. Looted bodies, and bodies with nothing in them, sink away **4 s** later
   (`CORPSE` in `src/engine/tuning.ts`). Slay quests count their kills as they fall, with no looting.
   A collect quest's items float up in quest yellow from the body as you loot it with a chime; the bar at the top counts them
