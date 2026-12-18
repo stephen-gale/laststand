@@ -9,8 +9,7 @@ import type { State } from '../engine/types';
 
 /** How big each thing is drawn (its largest side, in metres), and how it's turned. */
 const SIZE: Record<string, number> = {
-  mk_crate: 1.0, rb_copper: 1.5, // (the stolen ore drawn bigger: at 0.9 m it was lost among the camp's rocks, Steve 2026-12-18)
-  sw_flower_1: 0.7, sw_flower_2: 0.7, sw_flower_3: 0.75, sw_flower_4: 0.75, sw_mush_1: 0.7, sw_mush_3: 0.7,
+  mk_crate: 1.0, sw_flower_1: 0.7, sw_flower_2: 0.7, sw_flower_3: 0.75, sw_flower_4: 0.75, sw_mush_1: 0.7, sw_mush_3: 0.7,
   sw_vine: 0.9, pk_barrel: 1.0, tent: 2.6, hw_dirt_grave: 1.9, mk_cauldron: 1.1, rb_stone_l: 1.5, flag: 2.2, mk_chain: 0.9,
 };
 

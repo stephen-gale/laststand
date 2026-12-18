@@ -286,7 +286,7 @@ export const STORY: Partial<Record<QuestId, [string, string]>> = {
   bossCrater: ['The Tyrant King is the largest beast in the crater, and the most terrible. Every other creature flees before him, straight into our camp. Hunt the hunter, {name}.', 'The Tyrant King is no more. I never thought I would see the day. You are a true hunter.'],
   // Things in the world and errands.
   stolencrates: ['They raided our supply wagon on the road and carried off every crate. The fools have left them lying about their camps. Get them back for us, {name}.', 'Every crate accounted for, near enough. You have our thanks.'],
-  stolenore: ['Our miners dug that ore out by hand, and the diggers took it right out of the carts. It\'s piled by their diggings in sacks. Bring it back.', 'Good honest ore, back where it belongs. Thank you.'],
+  stolenore: ['Our miners dug that ore out by hand, and the diggers took it right out of the carts. It\'s crated up by their diggings. Bring it back.', 'Good honest ore, back where it belongs. Thank you.'],
   meadowbloom: ['Meadowbloom grows wild in the open country, little white flowers with a sweet smell. I brew it into a tonic for the sick. Would you gather some for me?', 'Lovely and fresh. The tonic will be ready by morning.'],
   mirecaps: ['Mirecaps grow in the wet places, pale mushrooms that glow faintly at night. They make a powerful poultice. Gather some for me.', 'They glow still. Perfect for the poultice.'],
   gravemoss: ['Gravemoss grows in the dark places, on the old stones and the dead trees. Bitter stuff, but it fights the rot like nothing else. Gather some for me.', 'Bitter as ever. It will do good work.'],
