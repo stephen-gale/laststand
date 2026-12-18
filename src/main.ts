@@ -1959,7 +1959,11 @@ async function start() {
         deathBox.innerHTML = dead ? '<p>You died.</p><button>Release Spirit</button>' : near ? '<p>Resurrect now?</p><button>Resurrect</button>' : '';
       } }
     castbar.classList.toggle('on', p.hearthT > 0 || castbar.classList.contains('stopped'));
-    if (p.hearthT > 0) (castbar.firstElementChild as HTMLElement).style.width = `${(1 - p.hearthT / HEARTH.cast) * 100}%`;
+    if (p.hearthT > 0) {
+      (castbar.firstElementChild as HTMLElement).style.width = `${(1 - p.hearthT / HEARTH.cast) * 100}%`;
+      const to = castbar.querySelector('b')!, where = homeTown(state).name; // (where it'll take you, under the bar)
+      if (to.textContent !== where) to.textContent = where;
+    }
     // The abilities: learned ones shown (by level), greyed without the rage or on the global cooldown, Charge's and
     // Thunder Clap's cooldowns sweeping round; Overpower and Execute only while they can be used; dim out of range.
     const m0 = mods(state), tgt = state.enemies.find(e => e.id === p.target && e.state !== 'dead');
