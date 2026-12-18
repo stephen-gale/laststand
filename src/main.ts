@@ -10,7 +10,7 @@ import '@fontsource/alegreya-sans/latin-800.css';
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, MOB, con, questLevel, type QuestDef, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, spent, tierOpen, xpToNext } from './engine/talents';
 import { sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, setProgress, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
-import { awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, baseOf, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
+import { awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, baseOf, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { drawWorldMap, worldMapAt } from './ui/worldMap';
 import { WORLD_SEED, ZONES, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
@@ -363,10 +363,10 @@ async function start() {
       + `<p class="what">${LEARN_LINE[id] ?? ''}.</p>${detail[base] ? `<p class="num">${detail[base]}</p>` : ''}${learned}`;
   };
   const hearthTip = () => {
-    const where = townOf(state).name;
+    const where = homeTown(state).name;
     return `<div class="head"><div class="ic hs">${HEARTH_ICON}</div><div><h3>Hearthstone</h3><small>Item</small></div></div>`
       + `<div class="row"><span>${HEARTH.cast} sec cast</span><span>No cooldown</span></div>`
-      + `<p class="what">Returns you to ${esc(where)}, your city.</p><p class="num">Being hit sets the cast back ${HEARTH.pushback} sec.</p>`;
+      + `<p class="what">Returns you to the inn at ${esc(where)}. Speak to the innkeeper at any tavern to change it.</p><p class="num">Being hit sets the cast back ${HEARTH.pushback} sec.</p>`;
   };
   const tipEl = $('tip');
   /** Show a tooltip above the button held (clear of the thumb), kept on screen. */
@@ -387,7 +387,7 @@ async function start() {
     const b = townOf(state).pieces.find(q => q.kind.startsWith(CLASS_UI[CLS].trainer.piece));
     const where = CLASS_UI[CLS].trainer.name;
     return { icon: '', name: 'Talents', kind: 'Talent point', building: b, seen: () => { profile.talentCard = true; },
-      line: `Every level from now on brings a talent point. Talents make your abilities stronger or change how they work.<br><br>When you go back to your city, spend them at the <b>${where}</b>: fly there from any flight master or use your Hearthstone.` };
+      line: `Every level from now on brings a talent point. Talents make your abilities stronger or change how they work.<br><br>When you go back to your city, spend them at the <b>${where}</b>: fly there from any flight master.` };
   };
   /** The card that explains transmog (Steve, 2026-12-17): once per character, the first time they come into their city
    *  after spending a talent point (so never on the visit they spent it, with the trainer still on their mind). */
@@ -464,6 +464,13 @@ async function start() {
       return true;
     }
     if (spot === null || k < 0) {
+      // A tavern (the city's or a settlement's): its innkeeper, to make it your home (and to train or trade, if the tavern's
+      // where this class trains or the settlement's merchant).
+      const inn = tavern();
+      if (spot === null && inn && view.buildingAt(x, y, inn)) {
+        if (!innNear(state)) showErr('You are too far away!'); else openInn();
+        return true;
+      }
       // The barracks (the Knight's) or the archery range (the Archer's), in the city: its talents.
       const t = trainer();
       if (spot === null && t && view.buildingAt(x, y, t)) {
@@ -515,6 +522,7 @@ async function start() {
     // A green dropping 6 m ahead of the warrior, to see its flight.
     window.__doll = (k: string) => { dollKey = k as ModelKey; characterScreen(); };
     (window as unknown as { __char: unknown }).__char = () => characterScreen(); // (the home screen has no Character button now)
+    (window as unknown as { __inn: unknown }).__inn = () => openInn(); // (the innkeeper's card, without walking to the tavern)
     (window as unknown as { __shop: unknown }).__shop = () => shopScreen(); // (the merchant's screen, without walking to the market)
     (window as unknown as { __trainer: unknown }).__trainer = () => { inRun = true; trainerScreen(); }; // (the class trainer's, likewise)
     window.__drop = () => { const p = state.player.pos, to = { x: p.x + 2, z: p.z - 3 }; state.loot.push({ id: 990, pos: to, item: { id: 990, kind: 'feet', name: 'Recruit\'s Sabatons of the Wolf', level: 3, armour: 4, suffixes: ['of the Wolf'], stats: { agi: 1, spi: 1 } } }); prev = state; view.launch(990, p.x - 2, p.z - 7, to.x, to.z); }; }
@@ -555,7 +563,7 @@ async function start() {
   // (The count is its own span, so the quest log can make it pop as it ticks up.)
   const goalLine = (q: QuestDef, have: number, g?: Giver) => q.id === 'trainer' ? `Tap the ${CLASS_UI[profile.cls].trainer.name} in ${CITY_NAME}` : q.kind === 'deliver' ? `Deliver to ${g?.dest ? contactOf(g.where, g.dest).name : 'them'}` : q.kind === 'boss' ? `${q.item} slain: <i class="n">${have}</i>/1` : `${q.items}: <i class="n">${Math.min(have, q.need)}</i>/${q.need}`;
   /** Inputs from the HUD, handed to the next tick: a giver spoken to, the Hearthstone used, a zone to fly to. */
-  let pendingTalk: number | null = null, pendingAbandon: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingTame: PetFamily | null = null, pendingRelease = false, pendingRevive = false, pendingLoot = false;
+  let pendingTalk: number | null = null, pendingAbandon: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingTame: PetFamily | null = null, pendingRelease = false, pendingRevive = false, pendingLoot = false, pendingHome = false;
   const whereLine = (k: ZoneKind) => k === 'town' ? CITY_NAME : BIOME_LABEL[k];
   /** Who gave you a quest you have on (in the log: the one you took it from, though an errand's out with someone else now). */
   const giverName = (g: Giver, k: number) => g.status === 'done' && g.dest ? (g.out ? contactOf(g.where, g.out).name : giverOf(g.where as WildKind, g.at ?? k).name) : personOf(g, k).name;
@@ -673,6 +681,7 @@ async function start() {
   autoRunBtn.addEventListener('pointerdown', e => e.preventDefault());
   autoRunBtn.addEventListener('click', () => { unlockAudio(); if (!paused && state.phase !== 'dead') controls.setAutoRun(!controls.autoRun); });
   lootBtn.innerHTML = LOOT_ICON;
+  procs.append(lootBtn); // (in the pop-ups' row, after Overpower and Execute: all three in a row when they're up)
   lootBtn.addEventListener('click', () => { if (!paused && state.phase === 'fight') pendingLoot = true; });
   deathBox.addEventListener('click', e => { if (!(e.target as HTMLElement).closest('button') || paused) return; if (state.phase === 'dead') pendingRelease = true; else if (canRevive(state)) pendingRevive = true; });
   // A tap casts it; held, its tooltip shows instead (and lifting then doesn't cast).
@@ -1077,6 +1086,28 @@ async function start() {
     $('reset')?.addEventListener('click', () => { profile.talents = {}; saveProfile(profile); applyTalents(); talentScreen(from, true); });
     // (Back to the Character screen it opens from; at the barracks, back to the game.)
     $('back').addEventListener('click', () => { if (from === 'trainer') trainerScreen(); else characterScreen(from); });
+  };
+  /** The tavern here (the city's, or a settlement's: each has one), its innkeeper setting your Hearthstone. */
+  const tavern = () => zone(state.worldSeed).town?.pieces.find(q => q.kind.startsWith('t_tavern_')) ?? null;
+  /** The innkeeper (Steve 2026-12-18): make this inn your home, so the Hearthstone brings you here; and, where the tavern
+   *  is also this class's trainer or the merchant, their screens from here too. */
+  const openInn = () => {
+    const here = hereKind(state), name = zone(state.worldSeed).town!.name, home = homeOf(state) === here;
+    const inn = tavern(), train = trainer() === inn, trade = merchant() === inn;
+    paused = true;
+    questCard.innerHTML = `<div class="card quest inn"><button class="x" aria-label="Close">×</button><p class="kind">Innkeeper</p><h2>${esc(name)}</h2>`
+      + `<p class="story">${home ? 'Welcome back! This is your home. Your Hearthstone will bring you back here, wherever you roam.' : `Welcome, traveller! Shall I make this inn your home? Your Hearthstone will bring you back here instead of to ${esc(homeTown(state).name)}.`}</p>`
+      + (home ? '' : '<button class="ok home">Make this inn your home</button>')
+      + (train ? `<button class="ok train">Train with your ${esc(CLASS_UI[CLS].trainer.name)} trainer</button>` : '')
+      + (trade ? '<button class="ok trade">Browse goods</button>' : '')
+      + (home ? '<button class="ok bye">Farewell</button>' : '') + '</div>';
+    questCard.hidden = false; cardAt = performance.now();
+    questCard.querySelector('.x')!.addEventListener('click', closeQuest);
+    questCard.querySelector('.home')?.addEventListener('click', () => { pendingHome = true; closeQuest(); });
+    questCard.querySelector('.bye')?.addEventListener('click', closeQuest);
+    questCard.querySelector('.train')?.addEventListener('click', () => { questCard.hidden = true; inRun = true; trainerScreen(); });
+    questCard.querySelector('.trade')?.addEventListener('click', () => { questCard.hidden = true; shopScreen(); });
+    sfx.talk();
   };
   /** The city's blacksmith (transmog), if you're in the city. */
   const smithy = () => { const z = zone(state.worldSeed); return z.kind === 'town' && z.town ? z.town.pieces.find(q => q.kind.startsWith('t_blacksmith_')) ?? null : null; };
@@ -1495,6 +1526,7 @@ async function start() {
           if (pendingAbandon !== null) { inp.abandon = pendingAbandon; pendingAbandon = null; }
           if (pendingTalk !== null) { inp.talk = pendingTalk; inp.pick = pendingPick; pendingTalk = null; pendingPick = 0; }
           if (pendingHearth) { inp.hearth = true; pendingHearth = false; }
+          if (pendingHome) { inp.setHome = true; pendingHome = false; }
           if (pendingFly) { inp.fly = pendingFly; pendingFly = null; }
           if (skipFlight && state.player.flight) state.player.flight.d = 1e9; else if (skipFlight && !inp.fly) skipFlight = false; // (#autotest's __fly: each leg done at once)
           if (pendingTame) { inp.tame = pendingTame; pendingTame = null; }
@@ -1565,6 +1597,7 @@ async function start() {
               acc = 0; setTimeout(() => { view.reset(state); void Promise.all([view.prepare(state), new Promise(r => setTimeout(r, 400))]).then(() => { fade.classList.remove('on'); paused = false; last = performance.now(); setTimeout(keepRun, 0); cityCards(); }); }, 250);
               break;
             }
+            if (e.type === 'homeSet') { showBanner(`${e.name} is now your home`); sfx.learn(); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
             if (e.type === 'hearthed') {
               // Home: its loading screen a moment while the town comes in round you.
               const fade = $('fade'); fade.innerHTML = loadingScreen(esc(placeNow())); fade.classList.add('on'); paused = true;
@@ -1625,7 +1658,7 @@ async function start() {
     // Those out in the zone by its landmarks (a delivery's someone, and the quests they give), their marks over them.
     view.contacts(state.givers.flatMap((g, k) => { const m = awayAt(g); return m && giverHere(state, k) ? [{ giver: k, at: giverAt(state, k), look: contactOf(g.where, m).look, mark: glyphOf(g) }] : []; }));
     // The Hearthstone: out of town; its cast bar while casting.
-    { const z = zone(state.worldSeed), t = z.town; hearthBtn.classList.toggle('hidden', !!p.flight || (z.kind === 'town' && !!t && inTown(t, p.pos, 2) && p.hearthT <= 0)); } // (not in the city it brings you back to, nor on the gryphon)
+    { const z = zone(state.worldSeed), t = z.town; hearthBtn.classList.toggle('hidden', !!p.flight || (z.kind === homeOf(state) && !!t && inTown(t, p.pos, 2) && p.hearthT <= 0)); } // (not in the town it brings you back to, nor on the gryphon)
     if (state.phase !== 'fight') hearthBtn.classList.add('hidden'); // (not as a ghost)
     lootBtn.classList.toggle('hidden', !canLoot(state)); // (by a body with quest items in it, or a quest's thing)
     { const n = nodeNear(state), use = !!n && questDef(state, n.quest).kind === 'use' && !state.enemies.some(e => e.state === 'dead' && (e.loot?.length || e.items?.length) && Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) <= CORPSE.reach);

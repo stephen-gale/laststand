@@ -9,6 +9,7 @@ import { ROAD, SPREAD, type EnemyType } from './tuning';
 import type { Vec } from './types';
 import { GRAND, SETTLEMENT, SIDE_OUT, TOWN, WALLED, gateAt, inTown, layTown, type Side, type Town } from './town';
 import { giverOf } from './story';
+import { QUESTS, killQuest } from './talents';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { farmFields, markMobs, markRadius, placeMarks, placeMarksAt, type Mark, type MarkKind } from './landmarks';
 import { CHUNK_CELLS, CHUNK_GRID, layChunks, type ChunkDef, type ChunkExit } from './chunks';
@@ -674,6 +675,18 @@ export function zoneMobs(seed: number): EnemyType[] {
   return mobs;
 }
 const mobsCache = new Map<number, EnemyType[]>();
+/** A zone's mobs by area: each mob area's (spreadCamps) together, every other camp on its own. */
+export function zoneAreas(seed: number): EnemyType[][] {
+  const hit = areasCache.get(seed);
+  if (hit) return hit;
+  if (areasCache.size > 64) areasCache.clear();
+  const kind = zoneKind(seed), z = cached.get(seed) ?? (kind === 'town' ? townZone(seed) : biomeZone(seed, kind));
+  const by = new Map<string, EnemyType[]>();
+  for (const c of z.camps) { const k = c.area !== undefined ? `a${c.area}` : `c${c.id}`; by.set(k, [...(by.get(k) ?? []), ...c.enemies]); }
+  areasCache.set(seed, [...by.values()]);
+  return [...by.values()];
+}
+const areasCache = new Map<number, EnemyType[][]>();
 
 /** A biome's zone: the whole grid one walled-in box of its open ground, the flight point
  *  near the middle of its south edge, camps harder the further you walk from it, the boss's lair in the room furthest
@@ -799,7 +812,7 @@ export function spreadCamps(seed: number, camps: CampDef[], ok: (p: Vec, home: C
   let s = (seed ^ 0x5bd1e995) >>> 0;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const out: CampDef[] = [];
-  const areas = new Map<number, CampDef[]>();
+  const areas = new Map<number, CampDef[]>(), homesOf = new Map<number, CampDef[]>();
   for (const c of camps) if (c.area === undefined || c.boss) out.push(c); else areas.set(c.area, [...(areas.get(c.area) ?? []), c]);
   for (const [area, all] of [...areas].sort((a, b) => a[0] - b[0])) {
     // (One kind to an area: where the plains' farmland or highlands swapped some of its camps for another, the most of them win.)
@@ -821,6 +834,35 @@ export function spreadCamps(seed: number, camps: CampDef[], ok: (p: Vec, home: C
       if (twice.length) twice[Math.floor(r() * twice.length)].enemies = [e];
     }
     out.push(...placed);
+    homesOf.set(area, homes);
+  }
+  // Enough of them for the quests on them in the one area (Steve, 2026-12-18: "ensure there's enough mobs for a quest in
+  // 1 area"): each quest's best area (its most of the quest's mobs) topped up with them till clearing it once gives the
+  // items with some to spare (SPREAD.quest), the extra ones spread a little wider. Added after the rest, so the others
+  // keep their spots and ids.
+  for (const q of QUESTS) {
+    if (q.off || !killQuest(q)) continue;
+    const want = Math.ceil(q.need / q.chance * SPREAD.quest), mine = (c: CampDef) => q.from.includes(c.enemies[0]);
+    let best = -1, most = 0;
+    for (const [area, homes] of homesOf) {
+      if (homes[0].lone) continue;
+      const n = out.filter(c => c.area === area && mine(c)).length;
+      if (n > most) { most = n; best = area; }
+    }
+    if (best < 0 || most >= want) continue;
+    const homes = homesOf.get(best)!, kinds = [...new Set(homes.flatMap(h => h.enemies))].filter(e => q.from.includes(e));
+    const placed = out.filter(c => c.area === best);
+    for (let n = most, k = 0, fails = 0; n < want && fails < homes.length * 3; k++) {
+      const home = homes[k % homes.length], reach = SPREAD.reach * Math.sqrt((placed.length + 1) / SPREAD.count) * (1 + 0.25 * Math.floor(fails / homes.length));
+      let done = false;
+      for (let gap = SPREAD.gap; gap > SPREAD.gap * 0.5 && !done; gap *= 0.8) for (let t = 0; t < 14 && !done; t++) {
+        const a = r() * Math.PI * 2, d = Math.sqrt(r()) * reach, p = { x: home.x + Math.cos(a) * d, z: home.z + Math.sin(a) * d };
+        if (!ok(p, home) || placed.some(o => Math.hypot(o.x - p.x, o.z - p.z) < gap) || out.some(o => o.area !== undefined && o.area !== best && Math.hypot(o.x - p.x, o.z - p.z) < SPREAD.gap)) continue;
+        const c: CampDef = { id: 0, x: p.x, z: p.z, enemies: [kinds[n % kinds.length]], tier: home.tier, ...(home.cave ? { cave: true } : {}), area: best };
+        placed.push(c); out.push(c); n++; done = true;
+      }
+      if (!done) fails++;
+    }
   }
   return out.map((c, n) => ({ ...c, id: n + 1 }));
 }

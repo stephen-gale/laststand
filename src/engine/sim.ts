@@ -16,11 +16,29 @@ import { BIOME_LABEL } from './names';
 import { WORLD_GRID, ZONE_PLANS } from './plans';
 import { placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
-import { CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneMobs, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type ZoneKind, type CampDef, type Zone } from './world';
+import { CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneAreas, zoneMobs, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type ZoneKind, type CampDef, type Zone } from './world';
 
-/** The zone you're in, and your city (its tavern, where the Hearthstone always brings you). */
+/** The zone you're in, and your city. */
 export const hereKind = (s: State): ZoneKind => zoneKind(s.worldSeed);
 export const townOf = (s: State) => zone(zoneSeed(s.townSeed, 'town')).town!;
+/** Where the Hearthstone brings you (Steve 2026-12-18): the inn you last made your home at a tavern, in the city or any
+ *  settlement; Lionsford's, the Goldmeadows' settlement, until you do. */
+export const HOME: ZoneKind = 'plains';
+export const homeOf = (s: State): ZoneKind => s.recent.home ?? HOME;
+/** The town your Hearthstone's set to (its `hearth`: outside the tavern's door). */
+export const homeTown = (s: State) => zone(zoneSeed(s.townSeed, homeOf(s))).town!;
+/** The tavern here (the city's or a settlement's) if you're within reach of it, to make it your home. */
+export const innNear = (s: State) => {
+  const t = zone(s.worldSeed).town, tav = t?.pieces.find(q => q.kind.startsWith('t_tavern_'));
+  return tav && Math.hypot(tav.x - s.player.pos.x, tav.z - s.player.pos.z) <= HEARTH.inn ? tav : null;
+};
+/** The innkeeper asked: the Hearthstone set to this town's inn. */
+function setHome(s: State, ev: GameEvent[]) {
+  if (!innNear(s)) return;
+  const k = hereKind(s);
+  s.recent.home = k;
+  ev.push({ type: 'homeSet', at: k, name: zone(s.worldSeed).town!.name });
+}
 /** Where the flight master flies: the town, and every zone out in the wild (not the one you're in). */
 const levelOf = (k: ZoneKind) => ZONE_LEVEL[k as keyof typeof ZONE_LEVEL] ?? 1;
 /** Quests handed in in a zone by this character. */
@@ -108,7 +126,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   const s: State = { tick: 0, seed, worldSeed, townSeed: runSeed(worldSeed), shots: [], phase: 'fight', player: { ...newPlayer(z.start), facing: landFacing(z) }, enemies: [], nextId: 1,
     camps: freshCamps(worldSeed, z),
     level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], have: { ...build.have },
-    kills: 0, killsBy: {}, givers: [], questZone: 'forest', quests: 0, boss: null, recent: { zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))), paths: (build.recent?.paths ?? Object.keys(build.recent?.done ?? {}) as Ground[]).filter(k => (ZONES as string[]).includes(k)), explored: Object.fromEntries(Object.entries(build.recent?.explored ?? {}).filter(([k]) => (ZONES as string[]).includes(k)).map(([k, v]) => [k, [...(v ?? [])]])) }, // (paths: a character from before flight masters were found keeps the zones it's handed quests in) // (been: a character from before it was kept starts with the zones flown to lately)
+    kills: 0, killsBy: {}, givers: [], questZone: 'forest', quests: 0, boss: null, recent: { zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))), paths: (build.recent?.paths ?? Object.keys(build.recent?.done ?? {}) as Ground[]).filter(k => (ZONES as string[]).includes(k)), explored: Object.fromEntries(Object.entries(build.recent?.explored ?? {}).filter(([k]) => (ZONES as string[]).includes(k)).map(([k, v]) => [k, [...(v ?? [])]])), ...(build.recent?.home === 'town' || (ZONES as string[]).includes(build.recent?.home ?? '') ? { home: build.recent!.home } : {}) }, // (home: where the Hearthstone's set, kept with the character) // (paths: a character from before flight masters were found keeps the zones it's handed quests in) // (been: a character from before it was kept starts with the zones flown to lately)
     place: z.kind === 'town' ? 'town' : null };
   s.player.hp = s.player.maxHp = mods(s).maxHp;
   updatePet(s, []); // (her pet at her side from the start)
@@ -145,13 +163,13 @@ export const questDef = (s: State, id: QuestId) => { const q = QUESTS.find(q => 
 /** The bottom of the mobs' band just now: your level and the difficulty's. */
 export const baseOf = (s: State) => mobBase(s.level, s.difficulty);
 
-/** The quests a zone could offer: those whose mobs it holds enough of (judged from a layout of it from the town's seed:
- *  each zone is laid out afresh when you fly there, and flying in, a layout is picked that has enough: `travel`), and
- *  bosses whose ground it is (not those set aside, `off`). */
+/** The quests a zone could offer: those whose mobs it holds enough of in one area to do it there, on average (Steve,
+ *  2026-12-18: "enough mobs for a quest in 1 area"; spreadCamps sizes the areas for them), and bosses whose ground it is
+ *  (not those set aside, `off`). */
 export function zoneQuests(s: State, k: ZoneKind, seed = zoneSeed(s.townSeed, k)) {
-  const mobs = zoneMobs(seed);
+  const mobs = zoneMobs(seed), areas = zoneAreas(seed);
   return QUESTS.filter(q => q.off ? false : q.kind === 'boss' ? q.ground === k
-    : killQuest(q) ? mobs.filter(e => q.from.includes(e)).length >= q.need / q.chance * QUEST.supply
+    : killQuest(q) ? areas.some(a => a.filter(e => q.from.includes(e)).length >= q.need / q.chance)
     // (Things in the world: in the zones they're found in, round the camps of their mobs if they lie by camps.)
     : (!q.zones || (q.zones as ZoneKind[]).includes(k)) && (q.lie !== 'camps' || mobs.filter(e => q.from.includes(e)).length >= NODE.camps));
 }
@@ -627,8 +645,8 @@ function updateLair(s: State, ev: GameEvent[]) {
   }
 }
 
-/** The Hearthstone's cast: a hit sets it back a little; when it's done, you're back in your city, by the tavern's door
- *  (wherever you were; Steve 2026-12-17). */
+/** The Hearthstone's cast: a hit sets it back a little; when it's done, you're by the door of the inn it's set to
+ *  (`homeOf`: Lionsford's till you pick another at a tavern; Steve 2026-12-18), wherever you were. */
 function updateHearth(s: State, hp0: number, ev: GameEvent[]) {
   const p = s.player;
   if (p.hearthT <= 0) return;
@@ -637,8 +655,9 @@ function updateHearth(s: State, hp0: number, ev: GameEvent[]) {
   if (p.hearthT > 0) return;
   p.hearthT = 0;
   const from = { ...p.pos };
-  if (hereKind(s) !== 'town') travel(s, 'town', ev);
-  const to = { ...townOf(s).hearth };
+  const home = homeOf(s);
+  if (hereKind(s) !== home) travel(s, home, ev);
+  const to = { ...homeTown(s).hearth };
   collide(s.worldSeed, to, 0.4);
   ev.push({ type: 'hearthed', from, to: { ...to } });
   p.pos = to; p.vel = { x: 0, z: 0 }; p.auto = false; p.target = null; p.next = null;
@@ -779,6 +798,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   if (input.abandon !== undefined && input.abandon !== null) abandon(s, input.abandon, ev);
   if (input.talk !== undefined && input.talk !== null) talk(s, input.talk, ev, input.pick ?? 0, input.bagFull);
   if (input.fly) fly(s, input.fly, ev);
+  if (input.setHome) setHome(s, ev);
   if (s.phase === 'fight') scout(s, ev);
   if (input.loot && s.phase === 'fight') loot(s, ev, input.bagRoom ?? (input.bagFull ? 0 : Infinity));
   for (const e of s.enemies) updateEnemy(s, e, ev);

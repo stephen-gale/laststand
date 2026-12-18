@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, townOf, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
+import { canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, townOf, homeTown, homeOf, innNear, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
 /** A game whose character has found every flight master (most tests fly about; flight paths have their own test). */
 /** A level from when the cap was 30, on today's scale for what unlocks at it (2L − 2: Rend 6 → 10). */
 const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
@@ -7,7 +7,7 @@ const newGame = (...a: Parameters<typeof freshGame>) => { const s = freshGame(..
 import { route } from './nav';
 import { type QuestId, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
 import { BRACKETS_OF, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, stylesOf, usable, type Item } from './loot';
-import { CELL, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneKind, zoneSeed, type ZoneKind } from './world';
+import { CELL, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneAreas, BY_WATER, zoneKind, zoneSeed, type ZoneKind } from './world';
 import { CITY_NAME, SIDE_OUT, WALLED, doorOf, inTown } from './town';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { MARK_NAMES } from './landmarks';
@@ -622,13 +622,16 @@ describe('the world', () => {
     const s = arena(); s.player.hp = 0;
     const g = run(run(s, 1).s, 1, { release: true }).s;
     expect(run(g, 1, { revive: true }).s.phase).toBe('ghost'); // (at the graveyard: too far)
-    g.player.pos = { x: O.x + GHOST.reach - 1, z: O.z };
+    // (Somewhere open just within reach of the corpse: nothing solid there to push you off it.)
+    const at = Array.from({ length: 16 }, (_, a) => ({ x: O.x + Math.cos(a / 16 * 6.28) * (GHOST.reach - 1), z: O.z + Math.sin(a / 16 * 6.28) * (GHOST.reach - 1) }))
+      .find(p => standable(zone(7), p) && [-1, 0, 1].every(i => [-1, 0, 1].every(j => !cellProps(7, Math.floor(p.x / 4) + i, Math.floor(p.z / 4) + j).some(q => q.r > 0 && Math.hypot(q.x - p.x, q.z - p.z) < q.r + 1.5))))!;
+    g.player.pos = { ...at };
     const r = run(g, 1, { revive: true });
     expect(r.s.phase).toBe('fight');
     expect(r.events.some(e => e.type === 'revive')).toBe(true);
     expect(r.s.player.hp).toBe(Math.round(r.s.player.maxHp * GHOST.hp));
     expect(r.s.corpse).toBeNull();
-    expect(Math.hypot(r.s.player.pos.x - O.x - GHOST.reach + 1, r.s.player.pos.z - O.z)).toBeLessThan(0.2); // (where you stand)
+    expect(Math.hypot(r.s.player.pos.x - at.x, r.s.player.pos.z - at.z)).toBeLessThan(0.2); // (where you stand)
   });
 
   it('the sim is deterministic for a seed', () => {
@@ -910,7 +913,7 @@ describe('a run', () => {
     expect(both).toBe(true);
   });
 
-  it('the Hearthstone: a cast, then back in the city by the tavern, wherever you were; moving stops it, a hit sets it back, and it can be used again straight away', () => {
+  it('the Hearthstone: a cast, then by the inn it\'s set to (Lionsford\'s till set), wherever you were; moving stops it, a hit sets it back, and it can be used again straight away', () => {
     const s = arena(), z = zone(s.worldSeed);
     let r = run(s, 1, { hearth: true });
     expect(r.s.player.hearthT).toBeGreaterThan(HEARTH.cast - 0.1);
@@ -918,9 +921,9 @@ describe('a run', () => {
     expect(r.s.player.pos).toEqual(O); // (still casting)
     r = run(r.s, secs(0.6));
     expect(r.events.some(e => e.type === 'hearthed')).toBe(true);
-    expect(zone(r.s.worldSeed).kind).toBe('town'); expect(z.kind).toBe('forest');
-    expect(Math.hypot(r.s.player.pos.x - townOf(r.s).hearth.x, r.s.player.pos.z - townOf(r.s).hearth.z)).toBeLessThan(1.5);
-    expect(inTown(townOf(r.s), r.s.player.pos)).toBe(true);
+    expect(zone(r.s.worldSeed).kind).toBe('plains'); expect(z.kind).toBe('forest');
+    expect(Math.hypot(r.s.player.pos.x - homeTown(r.s).hearth.x, r.s.player.pos.z - homeTown(r.s).hearth.z)).toBeLessThan(1.5);
+    expect(inTown(homeTown(r.s), r.s.player.pos)).toBe(true);
     // Moving stops it; it can be cast again at once (no cooldown).
     const m = run(run(s, 1, { hearth: true }).s, 2, { move: { x: 1, z: 0 } });
     expect(m.s.player.hearthT).toBe(0); expect(m.events.some(e => e.type === 'hearth' && !e.on)).toBe(true);
@@ -1365,7 +1368,7 @@ describe('mob areas (WoW-style, Steve 2026-12-16)', () => {
       for (const a of areas.values()) {
         const tier = a[0].tier; expect(a.every(c => c.tier === tier)).toBe(true);
         const near = a.map(c => Math.min(...a.filter(o => o !== c).map(o => Math.hypot(o.x - c.x, o.z - c.z))));
-        expect(near.filter(d => d >= SPREAD.gap * 0.6).length, k).toBeGreaterThanOrEqual(a.length * (k === 'cove' ? 0.5 : 0.6)); // (mostly well apart; the cove's shore chunks are tight, and an area there only spreads out when its kind takes to the shallows)
+        expect(near.filter(d => d >= SPREAD.gap * 0.6).length, k).toBeGreaterThanOrEqual(a.length * (k === 'cove' || BY_WATER.includes(a[0].enemies[0]) ? 0.5 : 0.6)); // (mostly well apart; the cove's shore chunks are tight, and an area there only spreads out when its kind takes to the shallows; the murlocs keep to the water's edge)
       }
     }
   });
@@ -1490,11 +1493,27 @@ describe('zones', () => {
       r = land(r.s, on); expect(zone(r.s.worldSeed).kind).toBe(on);
       r = land(r.s, 'town'); expect(r.s.worldSeed).toBe(town);
     }
-    { // (Out in a zone, the Hearthstone always brings you home to the city, by the tavern.)
-      const c = flyTo(newGame(5, town), 'jungle').s; c.enemies = [];
+    { // (Out in a zone, the Hearthstone brings you to the inn it's set to: here the city's.)
+      const c = flyTo(newGame(5, town), 'jungle').s; c.enemies = []; c.recent.home = 'town';
       const r = run(c, secs(HEARTH.cast + 0.5), (n: number) => ({ hearth: n === 0 }));
       expect(r.s.worldSeed).toBe(town);
       expect(Math.hypot(r.s.player.pos.x - townOf(r.s).hearth.x, r.s.player.pos.z - townOf(r.s).hearth.z)).toBeLessThan(1.5);
+    }
+    { // (Every settlement has an inn; by its tavern, the innkeeper sets your Hearthstone there, and it brings you back
+      // there from anywhere after (Steve 2026-12-18). Away from it, nothing.)
+      for (const k of ZONES) expect(zone(zoneSeed(town, k)).town!.pieces.filter(q => q.kind.startsWith('t_tavern_')), k).toHaveLength(1);
+      let c = flyTo(newGame(5, town), 'snow').s; c.enemies = [];
+      expect(homeOf(c)).toBe('plains');
+      expect(step(c, { move: { x: 0, z: 0 }, strike: false, setHome: true }).state.recent.home).toBeUndefined(); // (by the flight master: no inn near)
+      const tav = zone(c.worldSeed).town!.pieces.find(q => q.kind.startsWith('t_tavern_'))!;
+      c.player.pos = { ...zone(c.worldSeed).town!.hearth }; expect(innNear(c)).toBe(tav);
+      const set = step(c, { move: { x: 0, z: 0 }, strike: false, setHome: true });
+      expect(set.state.recent.home).toBe('snow'); expect(set.events.some(e => e.type === 'homeSet' && e.at === 'snow' && e.name === SETTLEMENT_NAME.snow)).toBe(true);
+      c = flyTo(set.state, 'desert').s; c.enemies = [];
+      const r = run(c, secs(HEARTH.cast + 0.5), (n: number) => ({ hearth: n === 0 }));
+      expect(zone(r.s.worldSeed).kind).toBe('snow');
+      expect(inTown(homeTown(r.s), r.s.player.pos)).toBe(true);
+      expect(newGame(5, town, { recent: r.s.recent } as never).recent.home).toBe('snow'); // (kept with the character)
     }
     // The same zone twice: the same map each time (its plan: Steve 2026-12-17); and the flight master flies you home too.
     const a = flyTo(newGame(5, town), 'plains').s, b = flyTo(flyTo(a, 'town').s, 'plains').s;
@@ -1511,9 +1530,9 @@ describe('zones', () => {
         const q = questDef(s, g.quest);
         if (!killQuest(q)) continue; // (things in the world, an errand: no mobs needed)
         const t = structuredClone(s); t.givers = [{ ...g, status: 'taken' }];
-        const r = flyTo(t, g.where), mobs = zone(r.s.worldSeed).camps.flatMap(c => c.enemies).filter(e => q.from.includes(e));
+        const r = flyTo(t, g.where), most = Math.max(...zoneAreas(r.s.worldSeed).map(a => a.filter(e => q.from.includes(e)).length));
         expect(zone(r.s.worldSeed).kind).toBe(g.where);
-        if (mobs.length < q.need / q.chance * QUEST.supply) short++;
+        if (most < q.need / q.chance) short++;
       }
     }
     expect(short).toBe(0);
@@ -1585,9 +1604,9 @@ describe('levelling pace', () => {
       const s = newGame(seed, seed);
       expect(s.questZone).toBe('plains'); expect(s.givers.every(g => g.where === 'plains')).toBe(true); // (a new character's first in the starting zone)
       for (const g of s.givers) {
-        const q = QUESTS.find(x => x.id === g.quest)!, z = zone(zoneSeed(seed, g.where));
+        const q = QUESTS.find(x => x.id === g.quest)!;
         if (!killQuest(q)) continue; // (objects, places and errands want no mobs)
-        expect(z.camps.flatMap(c => c.enemies).filter(e => q.from.includes(e)).length).toBeGreaterThanOrEqual(q.need / q.chance * QUEST.supply);
+        expect(Math.max(...zoneAreas(zoneSeed(seed, g.where)).map(a => a.filter(e => q.from.includes(e)).length))).toBeGreaterThanOrEqual(q.need / q.chance);
       }
       expect(objective(s)).not.toBeNull(); // (shown from the start, to find them)
       expect(objective(take(s, s.givers[0].quest))).not.toBeNull();

@@ -9,18 +9,18 @@ export const AWAKEN = { range: 9.5, time: 1.5, stagger: 0.45 };
 /** Camp mobs waiting for you pace about their spot, as in WoW, so they look alive: a slow walk to a point up to `radius`
  *  m from home (where there's ground to stand on), then a pause of `wait` to `wait + waitMore` s, and again. */
 /** The Hearthstone: its cast (seconds; no cooldown), and how far a hit sets the cast back. Quest givers are spoken to
- *  from within `talk` m. */
-export const HEARTH = { cast: 5, pushback: 1, talk: 5 };
+ *  from within `talk` m; a tavern's innkeeper (to set the Hearthstone there) from within `inn` m of the tavern's middle. */
+export const HEARTH = { cast: 5, pushback: 1, talk: 5, inn: 9 };
 /** Falling, as WoW: Release Spirit and you rise as a ghost at the zone's graveyard (by its flight master; the
  *  tavern's door in the city), run back (`speed` × your pace, nothing sees you) and come back to life where you stand
  *  within `reach` m of your corpse, with `hp` of your health. No timer, no sickness. */
 export const GHOST = { speed: 1.5, reach: 14, hp: 0.5 };
 
-/** Quests: a zone offers one only if it holds `supply` × enough of its mobs; `easy`: the share of the count asked below level 6.
+/** Quests: a zone offers one only if one of its mob areas holds enough of its mobs to do it there (SPREAD.quest); `easy`: the share of the count asked below level 6.
  *  Every zone's settlement has quests; the flight master's pick (State.questZone) pays `bonus` × their XP, the rest
  *  1 ÷ `bonus` of the quest table's (Steve 2026-12-17: the table's XP is the bonus zone's). `log`: the most quests on at
  *  once (taken, done or not yet handed in). */
-export const QUEST = { supply: 0.9, easy: 0.5, xp: 260, bonus: 1.5, log: 6 }; // (xp: an ordinary quest's, before its level: the breadcrumb and discoveries are shares of it)
+export const QUEST = { easy: 0.5, xp: 260, bonus: 1.5, log: 6 }; // (xp: an ordinary quest's, before its level: the breadcrumb and discoveries are shares of it)
 /** Never a clean place to stop (Steve, 2026-12-15): a giver whose quest is handed in offers a follow-up at once (a fresh
  *  quest of the zone), up to `steps` in all while the zone has fresh ones; the quests move on once every giver has none
  *  left. Then a breadcrumb: reaching the zone they've moved to pays `crumb` × a quest's XP. Each reward is a choice of
@@ -99,8 +99,10 @@ export const WANDER = { radius: 7, near: 0.35, speed: 1.1, wait: 2.5, waitMore: 
  *  there's room, within `reach` m of the area's camp spots; none within `lair` m of the boss's lair.
  *  One that notices you or is hit brings any of its area within `link` m (WoW's social pull: two that wandered close
  *  come together). They pace further about their spot than a camp's (`wander`). A lone one cleared drops a green `loot` ×
- *  as often as a camp did, and turns out a rare elite `rare` × as often; the area's cheer is for clearing all of it. */
-export const SPREAD = { count: 10, gap: 12, reach: 20, lair: 18, link: 5, wander: 9, loot: 0.3, rare: 0.3 };
+ *  as often as a camp did, and turns out a rare elite `rare` × as often; the area's cheer is for clearing all of it.
+ *  An area a quest is done in has at least `quest` × the kills it needs on average (its need over its drop chance), so
+ *  clearing the one area once nearly always does it (Steve, 2026-12-18): more than `count` where a quest asks for it. */
+export const SPREAD = { quest: 1.25, count: 10, gap: 12, reach: 20, lair: 18, link: 5, wander: 9, loot: 0.3, rare: 0.3 };
 export const CAMP = { wake: 90, sleep: 110, aggro: 8.5, leash: 22, respawn: 60, jitter: 0.25, rise: 1.2 }; // (wake: far off, out in the haze, so camps are already standing there when they come into view; Steve 2026-12-17 wanted mobs seen from further: 48 → 90 m) // respawn: s after it was killed that each enemy comes back on its own spot, wherever you are (Steve, 2026-12-17: by time, not distance), give or take `jitter` of it; one coming back in sight rises out of the ground over `rise` s
 /** Bodies (Steve, 2026-12-17, as WoW): one with quest items in it lies till you loot it; Loot within `reach` of one takes
  *  every such body within `aoe` (AoE loot). A body with nothing in it (or looted) sinks away after `fade` s. */
