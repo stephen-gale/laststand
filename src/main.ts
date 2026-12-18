@@ -42,7 +42,7 @@ import { View, LOOT_COLOURS, enemyFigure, enemyModel, enemyReady, idleClip, ques
 import { GFX, GFX_CHOICES, GFX_DEFAULT, LOOKS, STANDOUT, U, applyLook, applyStandout, saveGfx, type Gfx } from './ui/gfx';
 import { MiniMap, type Goal, type Mark } from './ui/minimap';
 import { FLIGHT_NEW, type GiverMark } from './ui/folk';
-import { CITY_NAME, GIVER_SPOTS, inTown } from './engine/town';
+import { CITY_NAME, GIVER_SPOTS } from './engine/town';
 import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type SyncResult } from './ui/cloud';
 import { checkToken, getToken, setToken } from './ui/github';
 import { RUN_VERSION, loadRun, saveRun, staleRun, whereOf, type RunSave } from './ui/runSave';
@@ -1718,7 +1718,7 @@ async function start() {
     // Those out in the zone by its landmarks (a delivery's someone, and the quests they give), their marks over them.
     view.contacts(state.givers.flatMap((g, k) => { const m = awayAt(g); return m && giverHere(state, k) ? [{ giver: k, at: giverAt(state, k), look: contactOf(g.where, m).look, mark: glyphOf(g) }] : []; }));
     // The Hearthstone: out of town; its cast bar while casting.
-    { const z = zone(state.worldSeed), t = z.town; hearthBtn.classList.toggle('hidden', !!p.flight || (z.kind === homeOf(state) && !!t && inTown(t, p.pos, 2) && p.hearthT <= 0)); } // (not in the town it brings you back to, nor on the gryphon)
+    hearthBtn.classList.toggle('hidden', !!p.flight); // (shown everywhere, its home town too; not on the gryphon)
     if (state.phase !== 'fight') hearthBtn.classList.add('hidden'); // (not as a ghost)
     lootBtn.classList.toggle('hidden', !canLoot(state)); // (by a body with quest items in it, or a quest's thing)
     { const n = nodeNear(state), use = !!n && questDef(state, n.quest).kind === 'use' && !state.enemies.some(e => e.state === 'dead' && (e.loot?.length || e.items?.length) && Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) <= CORPSE.reach);
