@@ -160,13 +160,13 @@ zones). Greens drop from two below the quest level up to five above that.
   **Follow-ups** (Steve, 2026-12-15: never a clean place to stop): handing a quest in, its giver **offers another at once**
   (their gold **!** is back, a banner "More work"), a fresh quest of the zone (none twice since the quests came there),
   up to **6 from each giver** (`CHAIN.steps`; 18 a zone, Steve 2026-12-17: 60 should take twice as long as 30 did), the card saying "part 2", "part 3"; once a zone's fresh quests run
-  out, more of the same work (a quest done there before, never one a giver has on now). **Harder as you go** (Steve
-  2026-12-18: "the first quests for the entry level or 1 over, then progressively harder"; within the 3-in-4 fights): a quest's tier is that of
-  the camps you'd do it at (the lowest tier one area holds enough of its mobs at; things by camps likewise; a boss the
-  top, an outlaw tier 2, errands and things in the open tier 0: `questTier`), and the n-th quest a zone's givers give
-  aims at tier ⌊n × 4 ÷ 18⌋ (`RAMP`): the first five tier 0 (the zone's level, +1 for heavies); or, if higher, the
-  hardest tier whose mobs are no higher than you (Steve: back in the Goldmeadows at a higher level, not level 1 boars);
-  never above the aim while any at or below it are left, each tier below it 0.3× as likely again. **Once every bonus zone giver has nothing more, the bonus moves**: a new zone is picked (never the one just done)
+  out, more of the same work (a quest done there before, never one a giver has on now). **At your level** (Steve 2026-12-18: "the first quests for the entry level or 1 over, then progressively harder",
+  then "just do it based on my current level"; within the 3-in-4 fights): a quest's tier is that of the camps you'd do
+  it at (the lowest tier one area holds enough of its mobs at; things by camps likewise; a boss the top, an outlaw tier
+  2, errands and things in the open tier 0: `questTier`), and a giver's quest is of the hardest tier whose mobs are no
+  higher than you (`RAMP`, `campLevel`): at a zone's entry level its easiest camps, a tier up each time you pass the
+  next tier's level, back in a zone you've outgrown its hardest; if none is left at that tier, the nearest below it
+  (each tier lower 0.3× as likely again). **Once every bonus zone giver has nothing more, the bonus moves**: a new zone is picked (never the one just done)
   with three new quests, and a **letter** (WoW's breadcrumb quests, Steve 2026-12-17) for that zone's settlement: a banner "A letter for [settlement] · [zone] · take it there for +N XP", and it stands at the top of the quest log ("A letter for [settlement] · [zone] · walk or fly there · +N XP"). **Walking into that settlement** (`updateCrumb`, `inTown`)
   delivers it: **0.35 × a quest's XP** (`CHAIN.crumb`), a banner "Letter delivered: [settlement]", and its flight path if you didn't know it yet.
   **Reaching the next zone's level** (Steve 2026-12-18: the lowest of its levels in the Guide, `guideLevel`) sends the

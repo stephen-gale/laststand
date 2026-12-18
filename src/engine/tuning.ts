@@ -25,12 +25,11 @@ export const QUEST = { easy: 0.5, xp: 260, bonus: 1.5, log: 6 }; // (xp: an ordi
  *  quest of the zone), up to `steps` in all while the zone has fresh ones; the quests move on once every giver has none
  *  left. Then a breadcrumb: reaching the zone they've moved to pays `crumb` × a quest's XP. Each reward is a choice of
  *  `rewards` items, shown on the quest's card before you take it (pick one on handing it in, WoW-style). */
-/** Each zone's quests get harder as you go (Steve, 2026-12-18: "the first quests for the entry level or 1 over, and then
- *  progressively harder the more quests you accept"): a quest's tier is that of the camps you'd fight it in (`questTier`
- *  in sim.ts; a boss the top, an outlaw `wanted`); the n-th quest the zone's givers give aims at tier ⌊n × tiers ÷ (3
- *  givers × CHAIN.steps)⌋, or, if higher, the hardest tier whose mobs are no higher than you (Steve 2026-12-18: back in
- *  the Goldmeadows at a higher level, he was sent after level 1 boars), never above it while any at or below it are left,
- *  each tier below it `below` × as likely again. */
+/** Quests at your level (Steve, 2026-12-18: first "the first quests for the entry level or 1 over, then progressively
+ *  harder", then "just do it based on my current level"): a quest's tier is that of the camps you'd fight it in
+ *  (`questTier` in sim.ts; a boss the top, an outlaw `wanted`); a giver's quest is of the hardest tier whose mobs are no
+ *  higher than you (`campLevel`), never above it or below it while any such are left, each tier below `below` × as
+ *  likely again. */
 export const RAMP = { tiers: 4, wanted: 2, below: 0.3 };
 export const CHAIN = { steps: 6, crumb: 0.35, rewards: 3, deliver: 0.3, fight: 0.85, kin: 4, local: 5, localR: 45 };
 // (fight: the chance a quest (not an errand) is to slay mobs or loot their bodies when objects in the world are also on

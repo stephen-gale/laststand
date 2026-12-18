@@ -1670,23 +1670,19 @@ describe('zones', () => {
     expect(short).toBe(0);
   }, 30000);
 
-  it('a zone\'s first quests are of its easiest camps, and they get harder the more its givers give (RAMP)', () => {
+  it('a giver\'s quests are of the camps at your level (RAMP, Steve: "based on my current level")', () => {
     const s0 = newGame(3, zoneSeed(3, 'town'));
+    // (At a zone's entry level: its easiest camps, every zone.)
     for (const k of ZONES) {
       const sd = zoneSeed(s0.townSeed, k), qs = zoneQuests(s0, k, sd), s = structuredClone(s0);
-      Object.assign(s, { questZone: k, zoneQuests: [], givers: [], quests: 5 });
-      const tiers: number[] = [];
-      for (let n = 0; n < 18; n++) { const id = freshQuest(s, k); if (!id) break; s.zoneQuests!.push(id); tiers.push(questTier(qs.find(q => q.id === id)!, sd)); }
-      expect(tiers.slice(0, 3), k).toEqual([0, 0, 0]);
-      const mean = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
-      expect(mean(tiers.slice(-6)), k).toBeGreaterThan(mean(tiers.slice(0, 6)) + 1);
+      Object.assign(s, { questZone: k, zoneQuests: [], givers: [], quests: 5, level: ZONE_LEVEL[k as keyof typeof ZONE_LEVEL] });
+      for (let n = 0; n < 3; n++) { const id = freshQuest(s, k)!; s.zoneQuests!.push(id); expect(questTier(qs.find(q => q.id === id)!, sd), `${k} ${id}`).toBe(0); }
     }
-    // Back in a zone you've outgrown (Steve: not level 1 boars at a higher level): work at the camps of your level.
-    for (const [k, level] of [['plains', 12], ['haunted', 16]] as const) {
+    // (Higher: the camps of your level, back in a zone you've outgrown too (not level 1 boars).)
+    for (const [k, level, want] of [['plains', 12, 3], ['haunted', 13, 1], ['haunted', 16, 2]] as const) {
       const sd = zoneSeed(s0.townSeed, k), qs = zoneQuests(s0, k, sd), s = structuredClone(s0);
       Object.assign(s, { questZone: k, zoneQuests: [], givers: [], quests: 5, level });
-      const want = k === 'plains' ? 3 : 2;
-      for (let n = 0; n < 3; n++) { const id = freshQuest(s, k)!; s.zoneQuests!.push(id); const q = qs.find(x => x.id === id)!; if (killQuest(q)) expect(questTier(q, sd), `${k} ${id}`).toBeGreaterThanOrEqual(n < 2 ? want : want - 1); }
+      for (let n = 0; n < 3; n++) { const id = freshQuest(s, k)!; s.zoneQuests!.push(id); const q = qs.find(x => x.id === id)!; if (killQuest(q)) expect(questTier(q, sd), `${k} ${level} ${id}`).toBeGreaterThanOrEqual(n < 2 ? want : want - 1); }
     }
   }, 30000);
 
@@ -2600,10 +2596,10 @@ describe('objects in the world and errands (Steve, 2026-12-17)', () => {
   });
 
   it('about 3 quests in 4 are to slay mobs or loot their bodies (Steve, 2026-12-17)', () => {
-    const s = newGame(3); s.questZone = 'plains'; there(s, 'plains');
+    const s = newGame(3); s.questZone = 'plains'; there(s, 'plains'); s.level = 6; // (mid-zone: RAMP offers its middle camps' work)
     let fights = 0, all = 0;
     for (let k = 1; k <= 600; k++) {
-      s.seed = k * 7919; s.givers = []; s.zoneQuests = Array(9).fill('none'); // (halfway through the zone's quests: RAMP aims mid-tier)
+      s.seed = k * 7919; s.givers = [];
       for (const deliver of [false, true, false]) { // (a giver's three steps: the second may be an errand)
         const id = freshQuest(s, 'plains', undefined, { deliver })!, q = questDef(s, id);
         all++; if (killQuest(q) || q.kind === 'boss' || q.kind === 'wanted') fights++;
