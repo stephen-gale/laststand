@@ -941,7 +941,7 @@ async function start() {
   const achievementScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
     statsBtn.classList.add('hidden');
     const level = from === 'pause' ? state.level : profile.level;
-    checkAchievements(level, profile.worn); // (anything already reached, such as gear just put on)
+    checkAchievements(level, profile.worn, profile.bags); // (anything already reached, such as gear just put on)
     const st = getStats(), p = { stats: st, level, worn: profile.worn }, all = tally(st.earned);
     const date = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
     const row = (a: Achievement) => {
@@ -1087,8 +1087,8 @@ async function start() {
   };
   /** Whether the merchant has anything for you: something in your bag to sell, or the next bag, affordable at your level. */
   const shopWorthIt = () => { const nb = nextBag(profile); return profile.bag.length > 0 || (!!nb && profile.level >= nb.level && (profile.gold ?? 0) >= nb.price); };
-  /** The merchant: your money; your bag, tap an item to see it and what it fetches, then Sell; Sell all (after an "Are
-   *  you sure?", with what it all fetches); and the next bag for sale (BAG), once your level's up to it. */
+  /** The merchant: your money; your bag, tap an item to see it and what it fetches, then Sell; Sell all (full width,
+   *  no "Are you sure?": Steve, 2026-12-18; it shows what it all fetches); and the next bag for sale (BAG), once your level's up to it. */
   const shopScreen = (refresh = false) => {
     statsBtn.classList.add('hidden');
     const nb = nextBag(profile), all = profile.bag.reduce((t, it) => t + sellPrice(it), 0);
@@ -1099,7 +1099,7 @@ async function start() {
         return `<button class="cell" data-sell="${it.id}" aria-label="${esc(it.name)}">${itemIcon(it, 52)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}</div>`
         : '<small class="hint">Your bag is empty.</small>'}
       ${nb ? `<h2>Bags</h2><div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${gameIcon('bag')}</span><span class="bt"><b>${nb.name}</b><small>+${nb.slots} inventory slots · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : ''}
-      <div class="row"><button id="sellall" class="alt half" ${profile.bag.length ? '' : 'disabled'}>Sell all</button><button id="back" class="half">Back</button></div>`, true, refresh);
+      <button id="sellall" class="alt wide" ${profile.bag.length ? '' : 'disabled'}>Sell all${profile.bag.length ? ` <small>${money(all)}</small>` : ''}</button><button id="back" class="wide">Back</button>`, true, refresh);
     overlay.querySelectorAll<HTMLElement>('[data-sell]').forEach(el => el.addEventListener('click', () => {
       const id = Number(el.dataset.sell), it = profile.bag.find(i => i.id === id);
       if (!it) return;
@@ -1108,16 +1108,14 @@ async function start() {
     }));
     $('buybag')?.addEventListener('click', () => {
       if (!nb || profile.level < nb.level || !spend(profile, nb.price)) return;
-      profile.bags = (profile.bags ?? 0) + 1; saveProfile(profile); sfx.sell(); showBanner(nb.name, `+${nb.slots} inventory slots`); shopScreen(true);
+      profile.bags = (profile.bags ?? 0) + 1; saveProfile(profile); sfx.sell();
+      // Each bag is an achievement of its own (Steve, 2026-12-18), its banner in place of the bag's.
+      const got = checkAchievements(profile.level, profile.worn, profile.bags);
+      if (got.length) { got.forEach(achieved); saveStats(); } else showBanner(nb.name, `+${nb.slots} inventory slots`);
+      shopScreen(true);
     });
-    // Sell all: everything in the bag goes (blues too), once you've said you're sure.
-    $('sellall').addEventListener('click', () => {
-      const box = document.createElement('div'); box.className = 'confirm';
-      box.innerHTML = `<div><h2>Are you sure?</h2><p class="hint">Everything in your bag, for ${money(all)}</p><button id="syes" class="danger">Sell all</button><button id="sno" class="alt">Cancel</button></div>`;
-      overlay.appendChild(box);
-      $('syes').addEventListener('click', () => { if (sellAll(profile)) sfx.sell(); shopScreen(true); });
-      $('sno').addEventListener('click', () => box.remove());
-    });
+    // Sell all: everything in the bag goes (blues too), straight away (Steve, 2026-12-18: no "Are you sure?").
+    $('sellall').addEventListener('click', () => { if (sellAll(profile)) sfx.sell(); shopScreen(true); });
     $('shclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => { overlay.classList.remove('on', 'page'); paused = false; last = performance.now(); setTimeout(keepRun, 0); });
   };
@@ -1342,7 +1340,7 @@ async function start() {
     box.querySelector('#rsave')!.addEventListener('click', () => { const n = cleanName(input.value); box.remove(); if (n) done(n); });
   };
   onSync(() => {});
-  checkAchievements(profile.level, profile.worn); // (those already reached by what was counted before: earned quietly)
+  checkAchievements(profile.level, profile.worn, profile.bags); // (those already reached by what was counted before: earned quietly)
   const saved = loadRun();
   let home = false; try { home = sessionStorage.getItem('questfall-home') === '1'; } catch { /* storage unavailable */ }
   // (Enter world as another character: swapped in, the page reloaded, and in they go.)
@@ -1491,7 +1489,7 @@ async function start() {
           acc -= TICK;
           view.impacts(prev, state);
           track(r.events, prev);
-          if (r.events.length) for (const a of checkAchievements(state.level, profile.worn)) achieved(a);
+          if (r.events.length) for (const a of checkAchievements(state.level, profile.worn, profile.bags)) achieved(a);
           const fx = view.handle(r.events, state);
           if (fx.slowmo) slowmo = SLOWMO.time;
           for (const e of r.events) {

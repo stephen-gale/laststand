@@ -907,6 +907,7 @@ body.menu #deathbox { display: none; }
 .sellp { color: #c8b896; }
 .buyrow { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin: 6px auto; width: 100%; max-width: 360px; box-sizing: border-box; border: 1px solid var(--edge); border-radius: 4px; background: #0008; text-align: left; }
 .buyrow .bi { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--edge); border-radius: 3px; background: radial-gradient(circle at 40% 30%, #2a2426, #0e0b0c); }
+#overlay button.wide { display: block; width: 100%; max-width: 360px; margin: 6px auto; box-sizing: border-box; } /* (the Merchant's Sell all and Back: as wide as the bag row) */
 .buyrow .bi svg { width: 34px; height: 34px; fill: #e8dcc0; }
 .buyrow .bi > * { max-width: 44px; max-height: 44px; }
 .buyrow .bi img, .buyrow .bi .paint { width: 44px; height: 44px; }

@@ -52,8 +52,8 @@ stats. Everything is saved in the browser (`warrior-character`).
 - **Selling is done at a merchant**, not from the Character screen (Steve, 2026-12-17): tap the city's **market**, or a
   settlement's market, tavern or blacksmith (every settlement has a tavern or blacksmith: it's given every chance to
   fit), for the **Merchant**: your money, the inventory grid; tap an item to see it and its sell price and **Sell** it,
-  or **Sell all** to empty the inventory, blues too (what's worn stays), after an "Are you sure?" with what it all
-  fetches (Sell all / Cancel); and the next **bag** for sale.
+  or **Sell all** (full width, showing what it all fetches) to empty the inventory at once, blues too (what's worn
+  stays; no "Are you sure?", Steve 2026-12-18); and the next **bag** for sale.
 - **Money** (Steve, 2026-12-17; `MONEY`, `BAG` and `JUNK` in `src/engine/tuning.ts`), in copper, shown as WoW's gold,
   silver and copper coins (100 to the next; `src/ui/money.ts`), kept on the character (`gold`). **Earned:** selling at
   a merchant (junk its own worth; gear `5 + 6 × item level` copper for a green, ×0.25 grey, ×2.5 blue, ×4 epic) and
@@ -2033,7 +2033,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Bosses | Defeat each of the 11 bosses, all of them, 10 and 50 bosses |
 | Slayer | Defeat 100, 1,000, 5,000 and 10,000 enemies; 100 of each family (beasts, vermin, goblins and kobolds, quillbacks, bandits and raiders, undead, monsters, elementals and oozes, sea folk, dragonkin, gnolls, leper gnomes, harvest golems, dinosaurs); one of every kind of foe |
 | Combat | 100 and 1,000 critical hits; dodge 100 and 1,000 blows; deal 100,000 and 1,000,000 damage; clear 10, 100 and 500 camps |
-| Loot | Pick up 10, 100 and 500 items; 1, 10 and 50 rare (blue) items; wear blue armour in all six armour slots |
+| Loot | Pick up 10, 100 and 500 items; 1, 10 and 50 rare (blue) items; wear blue armour in all six armour slots; buy each bag (Linen Pouch, Woollen Satchel, Traveller's Pack, Silk Haversack: one each) |
 
 ## Treasure chests
 Every wild zone has 6 set spots where a treasure chest may stand (`chestSpots` in `src/engine/chests.ts`: open ground at the middle of a mob area, so it's guarded, kept off the roads, water, landmarks, the boss's lair, passes and the settlement, at least 45 m apart). At most one chest stands in a zone at a time (`State.chests`, kept with the character).
