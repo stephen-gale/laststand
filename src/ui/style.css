@@ -323,6 +323,13 @@ body.menu #tcycle { display: none; }
    breathing round its rim until it's first used (.newab, taken off by the ability event). */
 .ab.newab { animation: newglow 1.8s ease-in-out infinite; }
 .ab.fresh { animation: newpop .7s cubic-bezier(.2, 1.6, .4, 1) both, newglow 1.8s ease-in-out .7s infinite; z-index: 3; }
+/* A new rank of a move already in the arc: no pop from nothing (it's there), a swell and the same gold burst, then the glow. */
+.ab.rankup { animation: rankswell .7s cubic-bezier(.2, 1.6, .4, 1) both, newglow 1.8s ease-in-out .7s infinite; z-index: 3; }
+@keyframes rankswell {
+  0% { transform: translate(-50%, 50%) scale(1); filter: brightness(1); box-shadow: 0 0 0 0 #fff3c4, 0 0 20px 6px #f0c86a; }
+  45% { transform: translate(-50%, 50%) scale(1.25); filter: brightness(2); box-shadow: 0 0 0 4px #fff3c4cc, 0 0 40px 16px #f0c86acc; }
+  100% { transform: translate(-50%, 50%) scale(1); filter: brightness(1); box-shadow: 0 0 0 30px #fff3c400, 0 0 26px 7px #f0c86a77; }
+}
 @keyframes newpop { /* (the burst: a bright ring flung off the rim as it lands) */
   0% { transform: translate(-50%, 50%) scale(0); filter: brightness(3); box-shadow: 0 0 0 0 #fff3c4, 0 0 30px 10px #f0c86a; }
   55% { transform: translate(-50%, 50%) scale(1.22); filter: brightness(1.8); box-shadow: 0 0 0 4px #fff3c4cc, 0 0 40px 16px #f0c86acc; }
