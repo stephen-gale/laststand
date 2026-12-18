@@ -48,7 +48,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   level its shown Armour or Damage stands for, so a level up that rounds to the same armour gains nothing) plus its
   attributes, weighted by class: each point of the main attribute (a Warrior's Strength, a Hunter's Agility) 1, of
   Stamina 0.5, of the other one (a Warrior's Agility, a Hunter's Strength) 0.3, of Spirit 0.25. Tap one to compare it with
-  what's worn (base and stat differences) and Equip it (a one-handed weapon: Main hand or Off hand) or Discard it;
+  what's worn (base and stat differences) and Equip it (a one-handed weapon: Main hand or Off hand, the Off hand offered only once Dual Wield is learnt (Steve, 2026-12-18); before, it just goes in the main hand) or Discard it;
   tap a worn piece to see it. Changes made from the pause menu work straight away.
 - **Selling is done at a merchant**, not from the Character screen (Steve, 2026-12-17): tap the city's **market**, or a
   settlement's market, the only place to sell (Steve 2026-12-18: every settlement has a market and a tavern, both

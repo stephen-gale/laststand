@@ -4,6 +4,7 @@
 // only that piece shown, close up, by one small renderer of their own: its main colour from the piece's lower part,
 // the trim's from its top (a boot's cuff, a glove's). Redrawn each time his gear changes (and while textures load).
 import * as THREE from 'three';
+import { asset } from './asset';
 import { dress } from './gearLook';
 import { makeFigure, loop, type ModelKey } from './models';
 import { ARMOUR_OF, armourType, type ClassId, type GearSlot, type Item, type Style } from '../engine/loot';
@@ -30,7 +31,7 @@ const imgs = new Map<string, HTMLImageElement>();
 /** One of the painted images (public/gear-icons/), loading; `then` is called once it's in. */
 function img(name: string, then: () => void): HTMLImageElement {
   let i = imgs.get(name);
-  if (!i) { i = new Image(); i.src = `${import.meta.env.BASE_URL}gear-icons/${name}.webp`; imgs.set(name, i); }
+  if (!i) { i = new Image(); i.src = asset(`gear-icons/${name}.webp`); imgs.set(name, i); }
   if (!i.complete) i.addEventListener('load', then, { once: true });
   return i;
 }
