@@ -565,7 +565,14 @@ export class CoverView {
   private queue: [number, number, string][] = [];
   private last = '';
   private z: Zone;
+  /** Whether a chunk (by its middle) is drawn: not past the seam to the zone next door (world.ts). */
+  keep: (x: number, z: number) => boolean = () => true;
   constructor(private seed: number) { this.z = zone(seed); }
+  /** Drop the chunks the seam has moved over (they're built again, kept or not, as you come near). */
+  drop(near: (x: number, z: number) => boolean) {
+    for (const [k, m] of this.chunks) { const [ci, cj] = k.split(':').map(Number); if (near((ci + 0.5) * CHUNK, (cj + 0.5) * CHUNK)) { if (m) { this.group.remove(m); m.geometry.dispose(); } this.chunks.delete(k); } }
+    this.last = '';
+  }
 
   update(x: number, z: number, now: number) {
     TIME.value = now / 1000;
@@ -594,7 +601,7 @@ export class CoverView {
 
   private build(ci: number, cj: number, k: string) {
     if (this.chunks.has(k)) return;
-    const m = chunkMesh(this.seed, this.z, ci, cj);
+    const m = this.keep((ci + 0.5) * CHUNK, (cj + 0.5) * CHUNK) ? chunkMesh(this.seed, this.z, ci, cj) : null;
     this.chunks.set(k, m);
     if (m) this.group.add(m);
   }

@@ -337,6 +337,15 @@ export class WorldView {
   private last = '';
   /** The small things underfoot (cover.ts), drawn near him only. */
   readonly cover: CoverView;
+  /** The seam to the zone next door (Steve 2026-12-17: walking between zones "needs to be seamless"): past the line
+   *  through a pass's mouth `at`, facing out `n`, the other zone is drawn, so nothing of this one is, but for the
+   *  mountains along the edge if this zone's the one that keeps them (`owner`: the zone whose pass faces north or
+   *  west). The same rule whichever zone you're in, so crossing over changes nothing on screen. */
+  private seam: { at: Vec; n: Vec; owner: boolean } | null = null;
+  /** Where this zone's ground is drawn from (the zone next door's is moved over to meet yours at the seam). */
+  private off = { x: 0, z: 0 };
+  /** Its own ground cut off at the seam (a clipping plane, in the world's space; far off when there's none). */
+  private readonly clip = new THREE.Plane(new THREE.Vector3(0, 1, 0), 1e6);
 
   constructor(scene: THREE.Scene, private seed: number) {
     scene.add(this.group);
@@ -423,6 +432,44 @@ export class WorldView {
       floor.receiveShadow = true;
       this.group.add(floor);
     }
+    for (const o of this.group.children) { const m = o as THREE.Mesh; if (m.isMesh) for (const x of Array.isArray(m.material) ? m.material : [m.material]) x.clippingPlanes = [this.clip]; }
+    this.cover.keep = (x, z) => !this.beyond(x, z, 0);
+  }
+
+  /** How far past the seam a point is (m; ≤ 0 on this side, and always with no seam). */
+  private beyond(x: number, z: number, pad: number) {
+    const s = this.seam;
+    return s ? (x - s.at.x) * s.n.x + (z - s.at.z) * s.n.z + pad > 0 : false;
+  }
+  /** Whether a piece of scenery is drawn, with the seam where it is. */
+  private keep(p: Prop) {
+    const s = this.seam;
+    if (!s) return true;
+    const d = (p.x - s.at.x) * s.n.x + (p.z - s.at.z) * s.n.z;
+    return d <= 0 || (s.owner && d < 16 && (p.kind.endsWith('mountain') || (p.r === 5 && p.scale >= 6))); // (the edge's mountains, kept by one side)
+  }
+  /** Set (or clear) the seam: the scenery near it built again by the new rule as you come near. */
+  setSeam(seam: { at: Vec; n: Vec; owner: boolean } | null) {
+    const a = this.seam, same = a && seam ? a.at.x === seam.at.x && a.at.z === seam.at.z && a.owner === seam.owner : a === seam;
+    if (same) return;
+    const near = (x: number, z: number) => [a, seam].some(s => s && (x - s.at.x) * s.n.x + (z - s.at.z) * s.n.z > -CHUNK * 0.75 - 18);
+    this.seam = seam;
+    for (const [k, c] of this.chunks) {
+      const [cx, cz] = k.split(':').map(Number);
+      if (!near((cx + 0.5) * CHUNK, (cz + 0.5) * CHUNK)) continue;
+      this.group.remove(c.group); c.group.traverse(o => { if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose(); }); this.chunks.delete(k);
+    }
+    this.cover.drop(near);
+    this.last = '';
+    this.place(this.off);
+  }
+  /** Draw this zone's ground moved by `off` (the zone next door's, to meet yours at the seam; 0 for your own). */
+  place(off: { x: number; z: number }) {
+    this.off = { ...off }; this.group.position.set(off.x, 0, off.z);
+    const s = this.seam;
+    // (Cut where d > 0: the plane's normal is −n, through the seam moved by off.)
+    if (s) this.clip.set(new THREE.Vector3(-s.n.x, 0, -s.n.z), (s.at.x + off.x) * s.n.x + (s.at.z + off.z) * s.n.z);
+    else this.clip.set(new THREE.Vector3(0, 1, 0), 1e6);
   }
 
   /** Done with (another zone's come in): its small things, its chunks' instances and its own ground's meshes freed. */
@@ -481,7 +528,7 @@ export class WorldView {
     const chunk: Chunk = { group: new THREE.Group(), ready: false };
     this.chunks.set(key, chunk);
     const per = CHUNK / CELL, list: Prop[] = [];
-    for (let i = 0; i < per; i++) for (let j = 0; j < per; j++) list.push(...cellProps(this.seed, cx * per + i, cz * per + j));
+    for (let i = 0; i < per; i++) for (let j = 0; j < per; j++) for (const p of cellProps(this.seed, cx * per + i, cz * per + j)) if (this.keep(p)) list.push(p);
     const kinds = [...new Set(list.map(p => p.kind))].filter(k => !k.startsWith('_')); // (`_`: invisible, the town walls' collision)
     void Promise.all(kinds.map(k => loadProp(k).then(g => [k, g] as const))).then(loaded => {
       if (this.chunks.get(key) !== chunk) return; // dropped while loading
