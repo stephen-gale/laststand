@@ -115,6 +115,14 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   const keep = s.seed; s.seed = (seed ^ 0x5bd1e995) | 0;
   newQuests(s, true);
   [, s.seed] = rand(keep); // (as the one quest drawn at the start used to)
+  // A new character's first quest (Steve 2026-12-18, as WoW's: "you get your first quest right next to where you spawn"):
+  // they first stand in front of the city's gate warden, inside the grand north gate, who has a letter for the first
+  // zone's settlement up the road through it (HERALD in town.ts; the breadcrumb's way: `talk`, `updateCrumb`).
+  const w = z.town?.welcome;
+  if (w && level === 1 && !build.xp && !knowsPath(s, s.questZone)) {
+    s.givers.push({ quest: 'letter', have: 0, status: 'offer', at: 0, where: 'town', step: 1 });
+    s.player.pos = { ...w.at }; s.player.facing = w.face;
+  }
   return s;
 }
 
@@ -265,7 +273,7 @@ function intoBody(body: Enemy, item: Item, ev: GameEvent[]) {
 /** An ordinary quest's XP (`base` of it: QUEST.xp for a whole one) at the quests' level just now. */
 export const questXpOf = (s: State, base: number) => { const ql = questLevel(baseOf(s)); return Math.round(base * mobScale(ql).xp * xpFor(ql, s.level, true)); };
 /** A giver's quest's XP handed in: the table's in the quest zone (the bonus zone, QUEST.bonus × the rest), else 1 ÷ QUEST.bonus of it. */
-export const giverXp = (s: State, g: Giver) => questXpOf(s, questDef(s, g.quest).xp / (g.where === s.questZone ? 1 : QUEST.bonus));
+export const giverXp = (s: State, g: Giver) => g.quest === 'letter' ? questXpOf(s, QUEST.xp * CHAIN.crumb) : questXpOf(s, questDef(s, g.quest).xp / (g.where === s.questZone ? 1 : QUEST.bonus)); // (the gate warden's letter: the breadcrumb's)
 /** How many quests you have on (taken, or done and not yet handed in): at most QUEST.log. */
 export const questsOn = (s: State) => s.givers.filter(g => g.status === 'taken' || g.status === 'done').length;
 
@@ -294,6 +302,14 @@ export const atQuests = (s: State) => s.givers.some((_, k) => giverHere(s, k));
 function talk(s: State, k: number, ev: GameEvent[], pick = 0, bagFull = false) {
   const g = s.givers[k], at = g && giverHere(s, k) && giverAt(s, k);
   if (!g || !at || len(sub(at, s.player.pos)) > HEARTH.talk) return;
+  // (The gate warden's letter: carried as the breadcrumb is, delivered walking into the settlement it's for. It takes
+  // no room in the log.)
+  if (g.quest === 'letter') {
+    if (g.status !== 'offer') return;
+    g.status = 'turned'; s.crumb = s.questZone;
+    ev.push({ type: 'questAccept', id: g.quest, giver: k });
+    return;
+  }
   if (g.status === 'offer' && questsOn(s) >= QUEST.log) { ev.push({ type: 'questLogFull' }); return; }
   if (g.status === 'offer') {
     g.status = 'taken'; g.have = 0; remember(s.recent.quests, g.quest, FRESH.quests);

@@ -28,6 +28,9 @@ export const GIVERS: Partial<Record<WildKind, [Person, Person, Person]>> = {
   felwood: [{ name: 'Grovekeeper Elandor Fallowleaf', look: 'folk_mage_nightelf' }, { name: 'Warden Sylris Duskwhisper', look: 'folk_rogue_nightelf' }, { name: 'Herbalist Wynn Ashgrove', look: 'v_elder' }],
 };
 
+/** The city's gate warden (town.ts HERALD), inside the grand north gate: a new character's first quest. */
+export const WARDEN: Person = { name: 'Gate Warden Hollis Brand', look: 'v_guard' };
+
 /** A settlement's giver at a spot (one made up for a zone with none listed). */
 export const giverOf = (zone: WildKind, spot: number): Person => GIVERS[zone]?.[spot % 3] ?? contactOf(zone, `giver${spot}`);
 
@@ -47,6 +50,8 @@ export function contactOf(zone: string, mark: MarkKind | string): Person {
 /** What each quest's giver says offering it (`tell`) and on its handing in (`done`). Placeholders: {name} (you), {class},
  *  {zone}, {settlement}; an errand's {to} (whom it's for) and {mark} (where they are). */
 export const STORY: Partial<Record<QuestId, [string, string]>> = {
+  // The city gate warden's (a new character's first): {settlement} and {zone} are the first quest zone's.
+  letter: ['You there, {name}! New to the King\'s service, by the look of you, and not a moment too soon. Word has come down the road from {settlement}, out in {zone}: trouble in the fields, and too few hands to deal with it. Take this letter to them and they\'ll find work for a {class}. Out through the gate behind me and follow the road north; you can\'t miss it.', 'A letter from Kingsreach! You\'re a welcome sight, {name}.'],
   // Beasts' parts.
   pelts: ['The wolves have grown bold this season. They took two of our sheep last week, and a shepherd boy came home bitten. Bring me their pelts, {class}; the tanner will make good use of them, and the flocks will rest easier.', 'Fine grey pelts, these. The tanner will be pleased, and so will the shepherds.'],
   tails: ['Rats! In the grain stores, in the cellars, in the bread! I\'ll pay for every tail you bring me, and gladly. Don\'t ask what I do with them.', 'Ugh, put them in the bucket. Thank you, {name}. The cellars will be quieter tonight.'],
@@ -316,7 +321,7 @@ const WAIT: Record<QuestDef['kind'], string> = {
 };
 
 export interface StoryContext { name: string; cls: string; zone: string; settlement: string; to?: string; mark?: string }
-const fill = (t: string, c: StoryContext) => t.replace(/\{(\w+)\}/g, (all, k: keyof StoryContext) => c[k] ?? all);
+const fill = (t: string, c: StoryContext) => t.replace(/\{(\w+)\}/g, (all, k: string) => (k === 'class' ? c.cls : c[k as keyof StoryContext]) ?? all); // ({class}: the class's name)
 
 /** What a quest's giver says: offering it (`tell`, with a word first if it's a later step of their chain: `step`),
  *  while it isn't done (`wait`), and on its handing in (`done`). */

@@ -125,6 +125,12 @@ the band's bottom up to five above it.
   out, more of the same work (a quest done there before, never one a giver has on now). **Once every bonus zone giver has nothing more, the bonus moves**: a new zone is picked (never the one just done)
   with three new quests, and a **letter** (WoW's breadcrumb quests, Steve 2026-12-17) for that zone's settlement: a banner "A letter for [settlement] · [zone] · take it there for +N XP", and it stands at the top of the quest log ("A letter for [settlement] · [zone] · walk or fly there · +N XP"). **Walking into that settlement** (`updateCrumb`, `inTown`)
   delivers it: **0.35 × a quest's XP** (`CHAIN.crumb`), a banner "Letter delivered: [settlement]", and its flight path if you didn't know it yet.
+  **The first quest** (Steve 2026-12-18, as WoW's: "you get your first quest right next to where you spawn"): a new character
+  (level 1, no XP, the first quest zone's flight path not found) first stands in the city just inside the grand north gate,
+  facing **Gate Warden Hollis Brand** (a guard, gold **!**; `HERALD` in `town.ts`, `WARDEN` in `story.ts`), the city's one quest
+  giver. His quest, **A Letter for Lionsford** (`letter`, never offered by a zone), is the same letter: accepted, it's carried
+  (taking no room in the log) and the guide points out through the gate up the road; walking into Lionsford delivers it as
+  above. He has nothing more after that, and is gone once you leave the city. Anyone further on starts by the flight master.
   **Rewards to choose** (WoW's): every quest offers **3 items** (`CHAIN.rewards`), rolled when it's offered and shown on its
   card from the start under "Reward options:", none picked (icons with the green ▲ or red ▼ against what's worn; tap one to see it, again to close it), of your own class, each a
   different kind of piece where it can be (pieces you're missing likelier, as drops), the first a blue 10% of the time.

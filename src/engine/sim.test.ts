@@ -1,14 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, townOf, newGame as freshGame, nextZone, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
+import { canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, townOf, newGame as freshGame, landFacing, nextZone, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
 /** A game whose character has found every flight master (most tests fly about; flight paths have their own test). */
 /** A level from when the cap was 30, on today's scale for what unlocks at it (2L − 2: Rend 6 → 10). */
 const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
-const newGame = (...a: Parameters<typeof freshGame>) => { const s = freshGame(...a); if (!a[2]?.recent?.paths) s.recent.paths = [...ZONES] as never; return s; };
+// (An old hand: every flight path found, so no gate warden's letter, standing by the city's flight master.)
+const newGame = (...a: Parameters<typeof freshGame>) => {
+  const s = freshGame(...a);
+  if (!a[2]?.recent?.paths) s.recent.paths = [...ZONES] as never;
+  if (s.givers.some(g => g.quest === 'letter')) { const z = zone(s.worldSeed); s.givers = s.givers.filter(g => g.quest !== 'letter'); s.player.pos = { ...z.start }; s.player.facing = landFacing(z); }
+  return s;
+};
 import { route } from './nav';
 import { type QuestId, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, SHRINE, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
 import { BRACKETS_OF, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, stylesOf, usable, type Item } from './loot';
 import { CELL, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneKind, zoneSeed, type ZoneKind } from './world';
-import { CITY_NAME, SIDE_OUT, WALLED, inTown } from './town';
+import { CITY_NAME, GIVER_SPOTS, SIDE_OUT, WALLED, inTown } from './town';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { MARK_NAMES } from './landmarks';
 import { landingPlace, placesOf } from './explore';
@@ -420,7 +426,10 @@ describe('the world', () => {
       expect(t.lanes).toHaveLength(houses.length);
       for (const [door, to] of t.lanes) expect(t.streets.some(([a, b]) => Math.abs(Math.hypot(b.x - a.x, b.z - a.z) - Math.hypot(to.x - a.x, to.z - a.z) - Math.hypot(b.x - to.x, b.z - to.z)) < 1e-6)).toBe(true), expect(Math.hypot(door.x - to.x, door.z - to.z)).toBeLessThan(40);
       expect(t.gates.map(g => g.side).sort()).toEqual(['e', 'n', 's', 'w']); // (the grand north gate open on to the Goldmeadows)
-      expect(t.givers).toHaveLength(0); // (no quest givers: they're out in the settlements)
+      // (One quest giver, the gate warden just inside the grand north gate; the rest are out in the settlements.)
+      const north = t.gates.find(g => g.side === 'n')!;
+      expect(t.givers).toHaveLength(1); expect(t.givers[0].z - north.at.z).toBeGreaterThan(3); expect(Math.hypot(t.givers[0].x - north.at.x, t.givers[0].z - north.at.z)).toBeLessThan(10);
+      expect(t.folk.filter(f => f.giver !== undefined).map(f => f.kind)).toEqual(['v_guard']);
       // Its zone is just the walls and the forest round them (on the maps; no scenery past what you'd see).
       const z = zone(zoneSeed(seed, 'town'));
       expect(z.bounds!.x1 - z.bounds!.x0).toBeLessThan(140); expect(inTown(t, { x: (z.bounds!.x0 + z.bounds!.x1) / 2, z: (z.bounds!.z0 + z.bounds!.z1) / 2 })).toBe(true);
@@ -726,6 +735,37 @@ describe('a run', () => {
     const r = run(t, 6), paid = r.events.find(e => e.type === 'crumb');
     expect(paid && paid.type === 'crumb' && paid.xp).toBeGreaterThan(0); expect(r.s.crumb).toBeNull();
     expect(run(r.s, 1).events.some(e => e.type === 'crumb')).toBe(false); // (once)
+  });
+
+  it('a new character first stands by the city gate warden, inside the grand north gate, with a letter for the first zone\'s settlement (Steve 2026-12-18)', () => {
+    const s = freshGame(7, zoneSeed(7, 'town')), city = zone(s.worldSeed), k = s.givers.findIndex(g => g.quest === 'letter');
+    expect(k).toBe(GIVER_SPOTS); expect(s.questZone).toBe('plains');
+    expect(s.givers[k]).toMatchObject({ where: 'town', status: 'offer', at: 0 });
+    const at = giverAt(s, k), north = city.town!.gates.find(g => g.side === 'n')!;
+    expect(at).toEqual(city.town!.givers[0]); expect(Math.hypot(at.x - north.at.x, at.z - north.at.z)).toBeLessThan(10);
+    expect(Math.hypot(at.x - s.player.pos.x, at.z - s.player.pos.z)).toBeLessThan(HEARTH.talk); // (right in front of you)
+    expect(Math.abs(Math.atan2(at.x - s.player.pos.x, at.z - s.player.pos.z) - s.player.facing)).toBeLessThan(0.01); // (facing him)
+    expect(standable(city, s.player.pos)).toBe(true); const v = { ...s.player.pos }; collide(s.worldSeed, v, 0.4); expect(v).toEqual(s.player.pos);
+    expect(objectives(s)).toEqual([at]);
+    // Spoken to: the letter's carried (the breadcrumb's way), taking no room in the log; he has nothing more.
+    const r = run(s, 1, { talk: k });
+    expect(r.events.some(e => e.type === 'questAccept' && e.id === 'letter')).toBe(true);
+    expect(r.s.crumb).toBe('plains'); expect(r.s.givers[k].status).toBe('turned'); expect(questsOn(r.s)).toBe(0);
+    expect(run(r.s, 1, { talk: k }).s.crumb).toBe('plains');
+    expect(objectives(r.s)).toEqual([city.exits!.find(e => e.to === 'plains')!.at]); // (out through the gate)
+    // Too far off, he can't hear you.
+    const far = structuredClone(s); far.player.pos = { ...city.flight.at };
+    expect(run(far, 1, { talk: k }).s.crumb ?? null).toBeNull();
+    // Carried into Lionsford: delivered, its XP, its flight master found; the warden gone once you're out of the city.
+    const t = structuredClone(r.s); there(t, 'plains'); t.enemies = []; t.player.pos = { ...zone(t.worldSeed).flight.at };
+    const d = run(t, 6), paid = d.events.find(e => e.type === 'crumb');
+    expect(paid && paid.type === 'crumb' && paid.name).toBe('Lionsford'); expect(d.s.crumb).toBeNull();
+    expect(d.s.recent.paths).toContain('plains');
+    // Only a new character: anyone further on starts by the flight master, with no letter.
+    for (const b of [{ level: 2, xp: 0 }, { level: 1, xp: 40 }]) {
+      const o = freshGame(7, zoneSeed(7, 'town'), b);
+      expect(o.givers.some(g => g.quest === 'letter')).toBe(false); expect(o.player.pos).toEqual(city.start);
+    }
   });
 
   it('exploring: each place found once for good, for XP and its name, then the zone explored', () => {
@@ -2215,7 +2255,9 @@ describe('fresh quests', () => {
     expect(flights(s)).toEqual([]); // (a new character: no flight paths, the city's road north the way out)
     s.questZone = 'plains';
     const city = zone(s.worldSeed), gate = city.exits!.find(e => e.to === 'plains')!;
-    expect(objectives(s)).toEqual([gate.at]); // (the guide leads out of the north gate)
+    expect(objectives(s)).toEqual([giverAt(s, 3)]); // (the gate warden first, his letter)
+    s = run(s, 1, { talk: 3 }).s;
+    expect(objectives(s)).toEqual([gate.at]); // (then the guide leads out of the north gate)
     s.player.pos = { ...city.flight.at }; expect(zoneKind(land(s, 'plains').s.worldSeed)).toBe('town'); // (he won't fly you there yet)
     // Walked to the Goldmeadows and up to its flight master: found, and it stays found.
     s = freshGame(5, zoneSeed(5, 'plains'), { level: 1, xp: 0 }); s.enemies = [];
@@ -2417,6 +2459,9 @@ describe('the quests\' story (Steve, 2026-12-17)', () => {
     expect(contactOf('plains', 'mill')).toEqual(contactOf('plains', 'mill')); // (always the same one there)
     const t = questStory(QUESTS.find(q => q.id === 'dispatch')!, { name: 'Brynja', cls: 'Warrior', zone: 'The Goldmeadows', settlement: 'Lionsford', to: 'Scout Edda Rook', mark: 'the lumber mill' });
     expect(t.tell).toContain('Scout Edda Rook'); expect(t.tell).toContain('the lumber mill'); expect(t.tell).not.toContain('{');
+    // (Every placeholder filled, {class} too, in every quest's words.)
+    const c = { name: 'Brynja', cls: 'Warrior', zone: 'The Goldmeadows', settlement: 'Lionsford', to: 'Scout Edda Rook', mark: 'the lumber mill' };
+    for (const q of QUESTS) { const w = questStory(q, c, 2); expect(w.tell + w.wait + w.done, q.id).not.toContain('{'); }
   });
 
   it('a settlement\'s givers are drawn as themselves, the same figures every visit', async () => {

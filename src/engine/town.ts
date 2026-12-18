@@ -22,13 +22,18 @@ export type Side = 'n' | 's' | 'e' | 'w';
 /** The city's grand north gate (lm_city_gate, scripts/blender/city_gate.py): how big it's drawn, its towers' offset and
  *  bulk (to bump into), and the statues out along the road: how many pairs, how far either side, the first's distance
  *  out and between them. */
+/** The gate warden (Steve 2026-12-18: "In wow you get your first quest right next to where you spawn"): just inside the
+ *  grand north gate, `side` m east of the avenue and `in` m in, with your first quest; a new character first stands
+ *  `stand` m in, `standSide` m off the avenue, facing him (the gate beyond him). */
+export const HERALD = { side: 3.4, in: 5.5, stand: 9.5, standSide: 0.6 };
 export const GRAND = { scale: 1.12, tower: 6.05, towerR: 3.0, statues: 3, across: 5, first: 8, apart: 6.5 };
 export const SIDE_OUT: Record<Side, Vec> = { n: { x: 0, z: -1 }, s: { x: 0, z: 1 }, w: { x: -1, z: 0 }, e: { x: 1, z: 0 } };
 
 // (Not the world's own Prop, to keep this file free of world.ts: the same shape.)
 interface Piece { kind: string; x: number; z: number; rot: number; scale: number; r: number; sy?: number }
 
-/** How many quest givers stand in each settlement out in the wild (the zone's three quests, one each). The city has none. */
+/** How many quest givers stand in each settlement out in the wild (the zone's three quests, one each). The city has one,
+ *  the gate warden (HERALD). */
 export const GIVER_SPOTS = 3;
 
 export interface Town {
@@ -44,10 +49,12 @@ export interface Town {
   /** The townsfolk (only for show: nothing in the game touches them): where each stands and faces, and for those who
    *  walk the streets, the points they walk between, back and forth. */
   folk: { kind: string; at: Vec; face: number; walk?: Vec[]; giver?: number; flight?: boolean }[];
-  /** Where the quest givers stand (among the folk, `giver` their index): three in a settlement, none in the city. */
+  /** Where the quest givers stand (among the folk, `giver` their index): three in a settlement, the gate warden in the city. */
   givers: Vec[];
   /** Where the Hearthstone brings you: outside the tavern's door. */
   hearth: Vec;
+  /** The city's: where a new character first stands, and the way they face (the gate warden, HERALD, in front of them). */
+  welcome?: { at: Vec; face: number };
   /** The flight master, near the gate you start by (a flag of the town's colour behind him): where he stands and faces,
    *  and where you land flying in. */
   flight: { at: Vec; face: number; land: Vec; roost?: { at: Vec; face: number } };
@@ -408,5 +415,15 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   const giverKinds = ['v_elder', 'v_lady', 'v_chef', 'folk_mage_dwarf', 'folk_rogue_gnome', 'v_man', 'folk_mage_nightelf', 'v_elder', 'folk_knight_dwarf'];
   // (Each settlement's givers are the same people every visit, drawn as themselves: story.ts, `looks`.)
   givers.forEach((g, k) => { const any = giverKinds.splice(Math.floor(gr() * giverKinds.length), 1)[0]; folk.push({ kind: looks?.[k] ?? any, at: g, face: Math.atan2(c.x - g.x, c.z - g.z), giver: k }); });
-  return { name, wide, deep, colour, x: mid.x, z: mid.z, gates, streets, lanes, start, pieces, folk, givers, hearth, flight };
+  // The city's one quest giver, the gate warden (HERALD): just inside the grand north gate, a guard with a new
+  // character's first quest (a letter for the first zone's settlement, up the road through the gate), the new
+  // character in front of him from the first moment, as WoW's. (No random numbers: the rest of the city as it was.)
+  let welcome: Town['welcome'];
+  if (grand) {
+    const at = { x: grand.at.x + HERALD.side, z: grand.at.z + HERALD.in }, stand = { x: grand.at.x + HERALD.standSide, z: grand.at.z + HERALD.stand };
+    givers.push(at);
+    folk.push({ kind: 'v_guard', at, face: Math.atan2(stand.x - at.x, stand.z - at.z), giver: 0 });
+    welcome = { at: stand, face: Math.atan2(at.x - stand.x, at.z - stand.z) };
+  }
+  return { name, wide, deep, colour, x: mid.x, z: mid.z, gates, streets, lanes, start, pieces, folk, givers, hearth, flight, ...(welcome ? { welcome } : {}) };
 }
