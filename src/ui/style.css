@@ -915,3 +915,20 @@ body.menu #deathbox { display: none; }
 .buyrow .bt small { color: #c8b896; }
 #overlay .buyrow button { flex: 0 0 92px; width: 92px; min-width: 0; min-height: 44px; margin: 0; padding: 0 10px; }
 .buyrow.dim { opacity: .55; }
+/* The trainer's filter (as WoW's): a drop-down of three ticks; what's above your level red, what you know grey. */
+.tfilter { position: relative; width: 100%; max-width: 360px; margin: 0 auto 2px; display: flex; flex-direction: column; align-items: flex-end; }
+#overlay .tfilter > button { min-width: 0; width: 120px; min-height: 44px; font-size: 15px; }
+.tfilter .caret { display: inline-block; transition: transform .15s; }
+.tfilter.open .caret { transform: rotate(180deg); }
+.tfmenu { display: none; position: absolute; top: 48px; right: 0; z-index: 3; min-width: 200px; padding: 4px 0; text-align: left;
+  background: #0c0a0bf2; border: 1px solid #000; border-radius: 4px; box-shadow: inset 0 0 0 1px #8a816c, 0 6px 16px #000c; }
+.tfilter.open .tfmenu { display: block; }
+#overlay .ftick { display: flex; width: 100%; box-sizing: border-box; justify-content: flex-start; text-align: left; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; font-size: 16px; color: var(--text); cursor: pointer; }
+#overlay .ftick input { flex: none; width: 22px; height: 22px; min-height: 0; padding: 0; margin: 0; accent-color: #8a6a2a; }
+#overlay .ftick.unavail span { color: #e0412e; }
+#overlay .ftick.known span { color: #9a9488; }
+#overlay .buyrow.unavail .bt b, #overlay .buyrow.unavail .bt small { color: #e0412e; }
+.buyrow.known { opacity: .6; }
+#overlay .buyrow.known .bt b, #overlay .buyrow.known .bt small { color: #9a9488; }
+.buyrow.known .bi { filter: grayscale(1); }
+.buyrow .knownmark { flex: 0 0 92px; text-align: center; font-style: normal; color: #9a9488; font-size: 14px; }
