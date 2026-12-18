@@ -8,7 +8,7 @@ import {
 import type { CampState, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, QuestNode, Shot, Recent, State, Vec } from './types';
 import { contactAt, destFor, layNodes } from './errands';
 import { markMobs, ZONE_MARKS, type MarkKind } from './landmarks';
-import { DIFFICULTY, EASY, NORMAL, mobBase, MAX_LEVEL, QUESTS, XP, killQuest, type QuestDef, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
+import { DIFFICULTY, EASY, NORMAL, mobBase, outgrownXp, MAX_LEVEL, QUESTS, XP, killQuest, type QuestDef, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
 import { BASE_OF, LOOT, EPIC, isCaster, epicItem, epicsLeft, heldBracket, type Item, type ItemKind, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
 import { along, route } from './nav';
 import { GIVER_SPOTS, TRAINER_PIECE, doorOf, inTown } from './town';
@@ -377,9 +377,11 @@ function intoBody(body: Enemy, item: Item, ev: GameEvent[]) {
 }
 
 /** An ordinary quest's XP (`base` of it: QUEST.xp for a whole one) at the quests' level just now. */
-export const questXpOf = (s: State, base: number) => { const ql = questLevelOf(s); return Math.round(base * mobScale(ql).xp * xpFor(ql, s.level, true)); };
+export const questXpOf = (s: State, base: number, cut = true) => { const ql = questLevelOf(s); return Math.round(base * mobScale(ql).xp * xpFor(ql, s.level, true) * (cut ? outgrownCut(s) : 1)); };
+/** XP from mobs and quests where you are, in a zone you've outgrown: `MOB.outgrown` of it (not in the city). */
+export const outgrownCut = (s: State) => hereKind(s) === 'town' ? 1 : outgrownXp(baseOf(s), s.level);
 /** A giver's quest's XP handed in: the table's in the quest zone (the bonus zone, QUEST.bonus × the rest), else 1 ÷ QUEST.bonus of it. */
-export const giverXp = (s: State, g: Giver) => g.quest === 'letter' ? questXpOf(s, QUEST.xp * CHAIN.crumb) : questXpOf(s, questDef(s, g.quest).xp / (g.where === s.questZone ? 1 : QUEST.bonus)); // (the gate warden's letter: the breadcrumb's)
+export const giverXp = (s: State, g: Giver) => g.quest === 'letter' ? questXpOf(s, QUEST.xp * CHAIN.crumb, false) : questXpOf(s, questDef(s, g.quest).xp / (g.where === s.questZone ? 1 : QUEST.bonus)); // (the gate warden's letter: the breadcrumb's)
 /** How many quests you have on (taken, or done and not yet handed in): at most QUEST.log. */
 export const questsOn = (s: State) => s.givers.filter(g => g.status === 'taken' || g.status === 'done').length;
 
@@ -520,7 +522,7 @@ function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false)
   layOut(s);
   if (bonus && g.where === s.questZone && s.givers.filter(x => x.where === g.where).every(x => x.status === 'turned')) { // (not if a level gained with it has already sent them on: moveOn)
     newQuests(s); s.crumb = s.questZone;
-    ev.push({ type: 'questsMoved', to: s.questZone, xp: questXpOf(s, QUEST.xp * CHAIN.crumb) });
+    ev.push({ type: 'questsMoved', to: s.questZone, xp: questXpOf(s, QUEST.xp * CHAIN.crumb, false) });
   }
 }
 
@@ -556,7 +558,7 @@ function updateCrumb(s: State, ev: GameEvent[]) {
   if (!s.crumb || hereKind(s) !== s.crumb || s.tick % 6) return;
   const z = zone(s.worldSeed);
   if (!z.town || !inTown(z.town, s.player.pos, 1)) return;
-  const xp = questXpOf(s, QUEST.xp * CHAIN.crumb);
+  const xp = questXpOf(s, QUEST.xp * CHAIN.crumb, false);
   ev.push({ type: 'crumb', to: s.crumb, xp, name: z.town.name });
   s.crumb = null;
   gainXp(s, xp, s.player.pos, ev, true);
@@ -616,7 +618,7 @@ function moveOn(s: State, ev: GameEvent[]) {
   newQuests(s);
   if (s.questZone === was) return;
   s.crumb = s.questZone;
-  ev.push({ type: 'questsMoved', to: s.questZone, xp: questXpOf(s, QUEST.xp * CHAIN.crumb) });
+  ev.push({ type: 'questsMoved', to: s.questZone, xp: questXpOf(s, QUEST.xp * CHAIN.crumb, false) });
 }
 
 /** Walking into an area or back out to the forest: its name comes up (nothing moves you: the areas are joined to the
@@ -1682,7 +1684,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     rollCoin(s, e);
     s.kills++;
     s.killsBy[e.type] = (s.killsBy[e.type] ?? 0) + 1;
-    const xp = Math.round(XP[e.type] * mobScale(e.level).xp * xpFor(e.level, s.level));
+    const xp = Math.round(XP[e.type] * mobScale(e.level).xp * xpFor(e.level, s.level) * outgrownCut(s)); // (a zone outgrown: a fifth)
     if (xp > 0) gainXp(s, Math.max(1, xp), e.pos, ev); // (grey mobs give none)
     // The quest: a collect quest's mobs each have a chance of giving one of its items; a slay quest counts its kills; a
     // boss quest ends with him. With them all (or him dead), it's done.

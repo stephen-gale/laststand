@@ -720,7 +720,7 @@ async function start() {
     questsKey = key;
     const ticks: [HTMLElement, number][] = [];
     // (The quests moved: a breadcrumb to the zone they're in, paid on getting there.)
-    questsEl.innerHTML = (state.crumb ? `<button class="q crumb"><b>A letter for ${SETTLEMENT_NAME[state.crumb as WildKind] ?? BIOME_LABEL[state.crumb]}</b><span>${BIOME_LABEL[state.crumb]} · walk or fly there · +${questXpOf(state, QUEST.xp * CHAIN.crumb)} XP</span></button>` : '') + list.map(({ g, k }) => {
+    questsEl.innerHTML = (state.crumb ? `<button class="q crumb"><b>A letter for ${SETTLEMENT_NAME[state.crumb as WildKind] ?? BIOME_LABEL[state.crumb]}</b><span>${BIOME_LABEL[state.crumb]} · walk or fly there · +${questXpOf(state, QUEST.xp * CHAIN.crumb, false)} XP</span></button>` : '') + list.map(({ g, k }) => {
       const q = questDef(state, g.quest), id = `${k}:${g.quest}`, had = questHad.get(id);
       const up = had !== undefined && g.have > had && q.kind !== 'boss';
       if (up && g.status === 'done') countUntil.set(id, now + QUEST_TICK_MS + 500);

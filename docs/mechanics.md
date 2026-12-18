@@ -118,7 +118,9 @@ training never showed). A zone's band of levels starts at the level it opens at 
 furthest at the top (heavies one more, within the band). The **Difficulty** (in Settings, per character; tap to go round
 **Easy**, **Normal**, **Hard**; Normal to start) moves every zone's band: **−2** on Easy, as it is on Normal, **+2** on Hard
 (never below 1; `mobBase`). A quest's level is yours, kept within the band where it's handed in (`questLevel`), so a zone's
-quests go green, then grey, as you outgrow it; a boss is 3 above his quest's level and his guards 2. Changing the
+quests go green, then grey, as you outgrow it. **A zone you've outgrown** (your level past the top of its band, as the
+Guide shows it) gives **a fifth** of the XP from its mobs and quests on top of that (`MOB.outgrown` 0.2, `outgrownXp`;
+Steve 2026-12-18: "heavily reduced"; not the city, discoveries or letters). A boss is 3 above his quest's level and his guards 2. Changing the
 difficulty takes from the next camp. Mobs of levels 1–9 have 70% of the health and damage, and below level 6 quests ask
 half as many, to learn on. Settings → Gameplay shows the difficulty and, under it, the band where you are ("Mobs here
 level 10–18", coloured by how the quest level compares with yours; from home or the city, how far the difficulty moves the

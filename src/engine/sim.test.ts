@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { baseOf, questLevelOf, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, townOf, homeTown, homeOf, innNear, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
+import { baseOf, questLevelOf, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, outgrownCut, townOf, homeTown, homeOf, innNear, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
 /** A game whose character has found every flight master (most tests fly about; flight paths have their own test). */
 /** A level from when the cap was 30, on today's scale for what unlocks at it (2L − 2: Rend 6 → 10). */
 const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
@@ -786,6 +786,16 @@ describe('a run', () => {
     }
   });
 
+  it('XP from mobs and quests in a zone you\'ve outgrown (past the top of its Guide levels) is heavily cut (Steve 2026-12-18)', () => {
+    const top = zoneBand('plains', NORMAL).to;
+    const at = (level: number) => ({ s: newGame(7, zoneSeed(7, 'plains'), { level, xp: 0, cls: 'knight' }) });
+    const xpAt = (level: number) => questXpOf(at(level).s, QUEST.xp);
+    expect(xpAt(top + 1)).toBe(Math.round(QUEST.xp * mobScale(top).xp * xpFor(top, top + 1, true) * MOB.outgrown));
+    expect(xpAt(top)).toBe(Math.round(QUEST.xp * mobScale(top).xp * xpFor(top, top, true))); // (still in its band: the full)
+    expect(outgrownCut(at(top + 1).s)).toBe(MOB.outgrown); expect(outgrownCut(at(top).s)).toBe(1);
+    const city = newGame(7, zoneSeed(7, 'town'), { level: 30, xp: 0, cls: 'knight' }); expect(outgrownCut(city)).toBe(1); // (not the city)
+  });
+
   it('a quest card shows a choice of rewards from the start, of your own class and different pieces; walking into the settlement of the zone the quests moved to delivers the letter (a breadcrumb)', () => {
     const s = newGame(7, zoneSeed(7, 'town'), { level: 12, xp: 0, cls: 'mage' });
     for (const g of s.givers) {
@@ -1438,7 +1448,7 @@ describe('quests in every zone (Steve 2026-12-17)', () => {
   });
 
   it('the quest zone\'s quests pay the table\'s XP; anywhere else two thirds of it', () => {
-    const s = newGame(7, zoneSeed(7, 'town'), { level: 12, xp: 0 });
+    const s = newGame(7, zoneSeed(7, 'town'), { level: 9, xp: 0 });
     const g = s.givers[0], other = { ...g, where: ZONES.find(k => k !== s.questZone)! };
     const full = questXpOf(s, questDef(s, g.quest).xp);
     expect(giverXp(s, g)).toBe(full);

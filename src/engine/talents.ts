@@ -296,7 +296,7 @@ export const mobBase = (zoneLevel: number, difficulty: number) => Math.max(1, zo
  *  and changes the fight both ways, by `step` a level (each way capped):
  *  grey (10+ below: no contest, no XP), green (3–9 below: easy), white (within 2), red (3–9 above: hard),
  *  skull (10+ above: certain death). */
-export const MOB = { hp: 3, band: 8, step: 1.12, dealt: [0.25, 3] as const, taken: [0.25, 4] as const, grey: -10, green: -3, red: 3, skull: 10, xpDown: 0.12, xpUp: 0.05, xpMin: 0.1, xpMax: 1.3, greyQuest: 0.05 };
+export const MOB = { hp: 3, band: 8, step: 1.12, dealt: [0.25, 3] as const, taken: [0.25, 4] as const, grey: -10, green: -3, red: 3, skull: 10, xpDown: 0.12, xpUp: 0.05, xpMin: 0.1, xpMax: 1.3, greyQuest: 0.05, outgrown: 0.2 };
 export type Con = 'grey' | 'green' | 'white' | 'red' | 'skull';
 export const con = (mob: number, me: number): Con => {
   const d = mob - me;
@@ -316,6 +316,9 @@ export const xpFor = (mob: number, me: number, quest = false) => {
   if (con(mob, me) === 'grey') return quest ? MOB.greyQuest : 0;
   return d < 0 ? Math.max(MOB.xpMin, 1 + MOB.xpDown * d) : Math.min(MOB.xpMax, 1 + MOB.xpUp * d);
 };
+/** XP from mobs and quests in a zone you've outgrown, your level past the top of its band (Steve 2026-12-18: "heavily
+ *  reduced"): `outgrown` of it, on top of `xpFor`. */
+export const outgrownXp = (base: number, me: number) => me > Math.min(MAX_LEVEL, base + MOB.band) ? MOB.outgrown : 1;
 /** A camp's mobs' level from the band's bottom `base` (heavies a level up), and a boss's and his guards'. */
 export const campLevel = (base: number, tier: number, heavy = false) => Math.min(MAX_LEVEL, base + Math.min(MOB.band, Math.round(tier * MOB.band / 3) + (heavy ? 1 : 0)));
 /** The levels a zone's mobs span on a difficulty (its camps, nearest the flight point first; bosses up to 3 above). */
