@@ -10,7 +10,7 @@ import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
-import { MAX_LEVEL, MOB, con, questLevel, type QuestDef, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
+import { MAX_LEVEL, MOB, con, zoneBand, questLevel, type QuestDef, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
 import { sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
@@ -21,7 +21,7 @@ import { MARK_NAMES } from './engine/landmarks';
 import { WARDEN, contactOf, giverOf, questStory, type Person } from './engine/story';
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
-import { CORPSE, ZONE_LEVEL, zoneLevels, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { CORPSE, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { bagSize, nextBag, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, hasNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellAll, against, looksFor, shownWorn } from './ui/profile';
 import { money } from './ui/money';
@@ -1322,10 +1322,13 @@ async function start() {
   const settingsPage = (page: SettingsPage, from: 'home' | 'pause', again = false) => {
     const again_ = () => settingsPage(page, from, true);
     // The mobs' level band by the difficulty, shown under it (Steve 2026-12-18: here only, not on the pause menu).
-    const lvl = from === 'pause' ? state.level : profile.level, band = mobBase(lvl, profile.difficulty ?? NORMAL);
+    // Mobs keep their zone's levels (Steve 2026-12-18): the band where you are, or (from home, or in the city) how far the difficulty moves every zone's.
+    const lvl = from === 'pause' ? state.level : profile.level, here = from === 'pause' ? hereKind(state) : 'town', zl = ZONE_LEVEL[here as keyof typeof ZONE_LEVEL] as number | undefined;
+    const band = mobBase(zl ?? 1, profile.difficulty ?? NORMAL), off = DIFFICULTY[profile.difficulty ?? NORMAL].off;
+    const bandLine = zl !== undefined ? `<small class="mobband con ${con(questLevel(band, lvl), lvl)}">Mobs here level ${band}–${band + MOB.band}</small>` : `<small class="mobband">${off === 0 ? 'Mobs at their zone\'s levels' : `Mobs ${Math.abs(off)} levels ${off < 0 ? 'below' : 'above'} their zone's`}</small>`;
     const TITLE: Record<SettingsPage, string> = { game: 'Gameplay', camera: 'Camera', ui: 'Interface', sound: 'Sound' };
     const body: Record<SettingsPage, string> = {
-      game: `<button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button><small class="mobband con ${con(questLevel(band), lvl)}">Mobs level ${band}–${band + MOB.band}</small><button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button>`,
+      game: `<button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button>${bandLine}<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button>`,
       camera: `<button id="scam" class="alt">Camera: ${cameraMode() === 'behind' ? 'Behind' : 'Top-down'}</button><div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div><button id="ssight" class="alt">View distance: ${SIGHTS[sightIndex()].name}</button>`,
       ui: `<button id="smap" class="alt">Mini map: ${mapNorth() ? 'North up' : 'Turns'}</button><button id="sfps" class="alt">Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</button>`,
       sound: `<button id="ssound" class="alt">Sound: ${isMuted() ? 'Off' : 'On'}</button><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button>`,
@@ -1524,12 +1527,12 @@ async function start() {
     pauseMenu();
   });
   function resumeGame() { overlay.classList.remove('on', 'page'); inRun = false; charFrom = 'home'; paused = false; last = performance.now(); }
-  /** The Guide (pause menu; Steve 2026-12-18): what level to be for each zone, lowest first (`zoneLevels`), its
+  /** The Guide (pause menu; Steve 2026-12-18): what level to be for each zone, lowest first: its mobs' levels (`zoneBand`, on your Difficulty), its
    *  settlement under it; the zones for your level lit, the quests' zone marked. */
   function guideScreen() {
     const lv = state.level, rows = (Object.keys(ZONE_LEVEL) as (keyof typeof ZONE_LEVEL)[]).filter(k => (ZONES as string[]).includes(k))
       .sort((a, b) => ZONE_LEVEL[a] - ZONE_LEVEL[b]).map(k => {
-        const { from, to } = zoneLevels(k), here = lv >= from && lv <= to, past = lv > to;
+        const { from, to } = zoneBand(k, state.difficulty), here = lv >= from && lv <= to, past = lv > to;
         return `<div class="gz${here ? ' now' : past ? ' past' : ''}">${zoneIcon(k)}<span class="gzt"><b>${BIOME_LABEL[k]}</b><span>${SETTLEMENT_NAME[k]}${k === state.questZone ? ' · <em>your quests</em>' : ''}</span></span><span class="gzl">${from}–${to}</span></div>`;
       }).join('');
     show(`<h1>Guide</h1><h2 class="gh">Zone levels</h2><p class="gnote">The level to be for each zone's quests. You're level ${lv}.</p><div class="guide">${rows}</div><button id="back">Back</button>`, true);

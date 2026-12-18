@@ -16,15 +16,18 @@ stats. Everything is saved in the browser (`warrior-character`).
   **Quests** give most of the XP, kills a little; it's kept whatever happens. The first levels come quickly: **12, 24,
   36, 50, 320, 500, 700 and 900 XP** to reach levels 2 to 9 (about 5 kills to level 2, 10 more to 3, 15 to 4, 20 to 5).
   From level 9 a level takes `860 × 1.6^((pace − 1) / 6)` XP, × (1 + 0.12 per pace past 11), rounded to 10: what a
-  level took at the same pace before, so 60 takes about twice as long as 30 did (Steve 2026-12-17). A pair of quests (one of each kind) at your level gives about 580 × the XP for mobs
-  of that level (×1.6 every six paces), so a level is about **a pair and a half of quests up to level 22** in the quest zone,
-  and more and more after; a zone's 18 quests last about 3 to 5 levels.
+  level took at the same pace before, so 60 takes about twice as long as 30 did (Steve 2026-12-17). From **level 6** every
+  level takes **twice** that (`LEVELLING` in tuning.ts; Steve 2026-12-18: levels came too quick for the trainer to be worth
+  looking forward to). A pair of quests (one of each kind) at your level gives about 580 × the XP for mobs
+  of that level (×1.6 every six paces), so a level is about **three pairs of quests up to level 22** in the quest zone
+  (a settlement and a half), and more and more after.
 - **The ding:** each level heals you fully and raises your attributes: **+3 Strength, +2 Stamina, +1 Agility, +1
   Spirit** (from 20 / 20 / 15 / 15 at level 1; only what's above the level-1 values counts, the same as gear's
   points). That's +3% damage, +4 max health, +0.4% crit and 3% faster health back per level, plus a **talent point** every other level from level 20. No menu: the fight carries on.
-- **Level power:** with that Strength, your damage grows **×1.5 every six levels** (the same as enemies' health over six levels), and the mobs' levels follow yours (the difficulty, below), so a fight
-  takes about the same number of hits at every level. A camp mob takes about **sixteen swings' worth** there (enemy health is doubled for the WoW-style fight:
-  fewer with abilities).
+- **Level power:** with that Strength, your damage grows **×1.5 every six levels** (the same as enemies' health over six levels), so a fight with a mob of your own level
+  takes about the same number of hits at every level; the mobs keep their zone's levels (below), so you outgrow a zone as
+  you level. A camp mob of your level takes about **twenty-four swings' worth** (enemy health is tripled for the WoW-style
+  fight, Steve 2026-12-18: half again on the double it was; fewer with abilities).
 - **Talents**: **one point every other level from level 20**, the first at level 20 (21 at level 60), spent in a tree of six rows of
   three (below); Reset is free. **They're learnt in your city**: tap the **barracks** (the Warrior), the **archery
   range** (the Hunter) or the **Wizard's Sanctum** (the Mage: a pale mage tower with a spire in the city's roof colour and a glowing crystal, near the garrison (in place of a home, mill or smithy if no open ground is within 18 m of it), 19 m tall), from anywhere in the city, for the tree with Learn and Reset; they work straight away. With a point to spend
@@ -79,9 +82,11 @@ stats. Everything is saved in the browser (`warrior-character`).
   10, 18, 26 …; Frost Trap and its twins, Frost Nova, Psychic Scream, Howl of Terror and Earthbind Totem, deal no damage and
   have one rank, as do the passives). Ranks are bought only at the class's trainer in the city, each for what a new
   ability of its level costs (`MONEY.train`, 1.7 to 2 gold in all to 60). An ability grows with your level as everything
-  does until its next rank comes out; from then its damage holds at the level before (the level's share of it: ×1.5 a
-  six-pace step, so a rank left untrained for its whole 8 levels costs about a quarter of that ability's damage) until the
-  rank is trained. Auto attack, gear and talents aren't held. The trainer lists each ability's next rank (Available, or
+  does not grow with your level at all: as WoW's, the **rank carries the growth** (Steve 2026-12-18: an untrained rank
+  should clearly fall behind). Each rank hits as an ability would halfway to the next (4 levels after the rank's own
+  level, ×1.5 a six-pace step), so a newly trained rank is about **a third stronger** than the one before, and one left
+  untrained falls further behind every level (an eighth under your level's once its next rank is out, while that rank
+  would be a seventh over it; a third under by the rank after). Auto attack, gear and talents aren't held. The trainer lists each ability's next rank (Available, or
   Unavailable with its level) and the rank held (Already known), and **Train all** buys every rank ready, lowest first, as
   far as the money goes. The ability's tooltip shows its rank and "Rank N waiting at the …" when one is. Characters from
   before ranks have every rank of what they'd trained that their level allows.
@@ -92,15 +97,17 @@ stats. Everything is saved in the browser (`warrior-character`).
   off hand), otherwise into the inventory; with it full they're lost ("Bag full"; the summary says how many).
 
 ## Difficulty
-No run levels to pick: **the mobs scale with you**. The **Difficulty** (in Settings, per character; tap to go round
-**Easy**, **Normal**, **Hard**; Normal to start) sets the bottom of the mobs' band of levels (`mobBase` in
-`src/engine/talents.ts`): your level **−4** on Easy, **−2** on Normal, your own on Hard (never below 1). Camps run from
-there up to 4 above (by how far along the zone they are), a boss's guards 4 above and him 5; quests have the band's
-middle. It's worked out as each camp wakes, each boss rises and each quest is handed in, so levelling up mid-run
-brings the world up with you, and changing the difficulty mid-run takes from the next camp. Mobs of levels 1–5 have
-70% of the health and damage, and below level 6 quests ask half as many, to learn on. Settings → Gameplay shows the
-difficulty and, under it, the band ("Mobs level 8–12", coloured by how its middle compares with your level). Greens drop from
-the band's bottom up to five above it.
+**The mobs keep their zone's levels**, as WoW's (Steve 2026-12-18: when they followed yours, getting stronger and
+training never showed). A zone's band of levels starts at the level it opens at (`ZONE_LEVEL`) and runs **8** above
+(`MOB.band`, at most 60; `zoneBand` in `src/engine/talents.ts`): camps nearest the flight point at the bottom, the
+furthest at the top (heavies one more, within the band). The **Difficulty** (in Settings, per character; tap to go round
+**Easy**, **Normal**, **Hard**; Normal to start) moves every zone's band: **−2** on Easy, as it is on Normal, **+2** on Hard
+(never below 1; `mobBase`). A quest's level is yours, kept within the band where it's handed in (`questLevel`), so a zone's
+quests go green, then grey, as you outgrow it; a boss is 3 above his quest's level and his guards 2. Changing the
+difficulty takes from the next camp. Mobs of levels 1–9 have 70% of the health and damage, and below level 6 quests ask
+half as many, to learn on. Settings → Gameplay shows the difficulty and, under it, the band where you are ("Mobs here
+level 10–18", coloured by how the quest level compares with yours; from home or the city, how far the difficulty moves the
+zones). Greens drop from two below the quest level up to five above that.
 
 ## The world (no runs)
 - **There are no runs** (Steve 2026-12-17: "Remove the concept of a run"). Each character has one world that goes on
@@ -170,7 +177,7 @@ the band's bottom up to five above it.
   level is greyed with "Quests from level N" but still flown to; then "players need to talk to flight masters first to
   unlock them": see Flight paths): only its **quests wait on the level**, as WoW's do (`zoneLock`: your level against
   `ZONE_LEVEL`; the quests' zone, or one you hold quests from, always counts as open). The old chain of 3 quests in the zone
-  before is gone; quests handed in are still counted per zone (`recent.done`, `questsIn`). **The Guide** (pause menu) lists each zone with the levels it's for (`zoneLevels`: from its `ZONE_LEVEL` to 8 above, 60 at most;
+  before is gone; quests handed in are still counted per zone (`recent.done`, `questsIn`). **The Guide** (pause menu) lists each zone with the levels it's for (its mobs' levels, `zoneBand` on your Difficulty;
   zones overlap, as WoW's), lowest first, the zones for your level lit. A level-up that reaches a zone's
   level says "Quests now in <zone>". Quests only go to zones at your level or below (levels
   1–4: the starting zone's, over and over), and **a zone the quests have never been in for this character goes first**
@@ -1834,7 +1841,7 @@ Spirit (regen) are the same for both.
 
 The Warrior's gear: Greens (uncommon) and blues (rare) for now; no prefixes, epics or set bonuses yet. An item
 has a kind (an armour piece, a one-handed weapon, a shield or a two-handed weapon), an item level, a **class** by its
-item level, a base, and suffixes. Item levels follow the mobs' band: from its bottom (your level − 2 on Normal) up to five above it, at most 30 (`rollItem` in loot.ts).
+item level, a base, and suffixes. Item levels: from two below the quest level (yours, within the zone's band) up to five above that, at most 30 (`rollItem` in loot.ts).
 
 **Slots:** six armour pieces (helm, shoulders, chest, gloves, leggings, boots), always worn, and the weapon slots of
 the three fighting styles: **main hand**, **off hand**, **shield** and **two-handed**. A one-handed weapon goes in
@@ -2309,9 +2316,8 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Skeleton Archer | 102 | 8 | 0.9 s | 2 | Keeps about 8 m away and fires crossbow bolts |
 | Skeleton Mage | 135 | 16 | 1.1 s | 3 | Keeps about 9 m away and throws slow, heavy fireballs |
 
-- **Mob levels**, as in WoW. A camp's mobs are the band's bottom (your level and the difficulty's) near the start of the zone up to 4 above
-  for the toughest camps (heavies one more, within the band); a boss's escort are the band's top and he's one
-  above it. Each level gives ×1.5 health, ×1.35 damage and ×1.6 XP every six levels. The level shows to the left of the
+- **Mob levels**, as in WoW. A camp's mobs are the zone's band's bottom (its level and the difficulty's) near the flight point up to 8 above
+  for the furthest camps (heavies one more, within the band); a boss is 3 above his quest's level and his escort 2. Each level gives ×1.5 health, ×1.35 damage and ×1.6 XP every six levels. The level shows to the left of the
   health bar (always shown while it's up; a quest-yellow sword beside it marks the mobs the quest you're on asks for, or
   the boss while he's up), coloured by the gap to yours, and the gap changes the fight both ways by
   **12% a level** (your damage × 1.12^(you − it), its damage to you × 1.12^(it − you)):

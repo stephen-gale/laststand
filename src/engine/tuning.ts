@@ -68,6 +68,10 @@ export const FLIGHT = { speed: 34, past: 30, alt: 26, climb: 70 };
  *  (`pace`: 1 at level 1, 30 at 60). Ability, style and other unlock levels were moved to 2L − 2 (Rend 6 → 10), but
  *  WoW's own where it has them: Tame Beast, the Searing Totem and the Voidwalker 10, the Succubus 20, the Felhunter 30, riding 40. */
 export const pace = (level: number) => 1 + (level - 1) * 29 / 59;
+/** How long a level takes (Steve 2026-12-18: levels came too quick for training to feel worth looking forward to, about
+ *  a settlement's three quests each): from level `from`, each takes `times` the XP it did, about a settlement and a
+ *  half's quests, as WoW's take a good many. */
+export const LEVELLING = { from: 6, times: 2 };
 
 /** The level each wild zone opens at (Steve, 2026-12-16): in the order of the WoW zone it stands for, WoW's 1–60 roughly
  *  halved to our 30 (the level a WoW zone's quests start at). Until then the flight master won't fly you there and no
@@ -90,10 +94,6 @@ export const ZONE_LEVEL = {
   snow: 54,        // Winterspring (55-60)
   plague: 56,      // the Plaguelands (51-60): last, after Winterspring (Steve 2026-12-17)
 } as const;
-/** The levels each wild zone is for (the pause menu's Guide; Steve 2026-12-18: "what level I should be for each zone"):
- *  from the level its quests open at, `GUIDE_SPAN` on (as its mobs span), to the cap at most. Zones overlap, as WoW's. */
-export const GUIDE_SPAN = 8;
-export const zoneLevels = (k: keyof typeof ZONE_LEVEL) => ({ from: ZONE_LEVEL[k], to: Math.min(60, ZONE_LEVEL[k] + GUIDE_SPAN) });
 
 
 /** Paths are the player's (Steve, 2026-12-17): no mob stands, rises or paces within `clear` m of a road as drawn (each
