@@ -11,7 +11,7 @@ import type { ChunkExit } from '../engine/chunks';
 import { bearing, inbound, zoneRect } from '../engine/sim';
 import { FLIGHT, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
-import { AWAKEN, ENEMIES, RARE, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
+import { AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
 import { CELL, campFire, cellProps, zone, zoneKind, zoneSeed, type Cave, type DungeonKind, type ZoneKind } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
 import { QUESTS, con, type Con } from '../engine/talents';
@@ -110,6 +110,9 @@ export const LOOT_COLOURS: Record<Rarity, LootColours> = {
   blue: { beam: 0x2a7cff, gem: 0x9ac8ff, head: 0xb8d8ff, trail: 0x3a8cff },
   epic: { beam: 0xb040ff, gem: 0xe0a8ff, head: 0xf0d0ff, trail: 0xb850ff }, // (an epic: a purple beam, as Diablo's legendaries)
 };
+
+/** The outlaws who now and then carry a lit torch in the off hand (Steve 2026-12-18). */
+const TORCHBEARERS = new Set<EnemyType>(['woodbandit', 'bandit', 'footpad']);
 
 /** An enemy's figure, armed. The Chieftain is a brute twice as tall; his guards are brutes a little taller than usual,
  *  with their falchions. The Lich is a skeleton mage grown as tall; the other bosses their own (big) models, at that height
@@ -993,6 +996,8 @@ export class View {
   private addEnemy(e: Enemy): EnemyView {
     const fig = enemyFigure(e.type);
     if (e.rare) fig.body.scale.multiplyScalar(RARE.size); // (a rare elite: drawn bigger)
+    if (e.named) fig.body.scale.multiplyScalar(WANTED.size); // (a Wanted outlaw: a little bigger)
+    if (e.torch || (TORCHBEARERS.has(e.type) && e.id % 3 === 0)) this.torchIn(fig); // (the outlaws: one in three carries a torch)
     markMob(fig.materials); // (lit apart from the world, so it stands out: gfx.ts STANDOUT)
     outline(fig.body); // (a thin dark outline, so it stands out from the ground: gfx.ts STANDOUT)
     this.scene.add(fig.root);
@@ -1656,6 +1661,11 @@ export class View {
           this.fx.text(at(p.pos.x, p.pos.z, 1.6 + n * 0.45), e.item.name, `loot ${{ poor: 'poor', green: '', blue: 'rare', epic: 'epic' }[e.item.rarity ?? 'green']}`.trim());
           break;
         }
+        case 'coin': { // copper off the bodies (MONEY.coin): a clink, and how much over your head
+          sfx.coin(); const c = e.amount, g = Math.floor(c / 10000), sv = Math.floor(c / 100) % 100, k = c % 100;
+          this.fx.text(at(p.pos.x, p.pos.z, 1.2), [g && `${g}g`, sv && `${sv}s`, k && `${k}c`].filter(Boolean).join(' '), 'coin');
+          break;
+        }
         case 'questAccept': sfx.questAccept(); buzz(12); break;
         case 'questReady': sfx.questReady(); buzz([15, 30, 15]); break;
         case 'questNode': {
@@ -2120,7 +2130,27 @@ export class View {
     }
   }
 
+  /** A lit torch in a figure's off hand (Enemy.torch, Steve 2026-12-18, from a WoW clip's outlaw): a stave, a pitch-black
+   *  head and a flickering glow. */
+  private torchIn(fig: Figure) {
+    const g = new THREE.Group();
+    const stave = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.025, 0.55, 6), new THREE.MeshStandardMaterial({ color: 0x5a3a1e, roughness: 0.9 }));
+    const head = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.04, 0.12, 7), new THREE.MeshStandardMaterial({ color: 0x2a1a10, emissive: 0x6a2a08, roughness: 0.8 }));
+    head.position.y = 0.3;
+    const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: 0xffa040, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    flame.position.y = 0.42; flame.scale.setScalar(0.5);
+    g.add(stave, head, flame);
+    attach(fig, 'handslot.l', g);
+    // (The bone's scale undone, so the torch is the same size on every model.)
+    fig.body.updateMatrixWorld(true);
+    const ws = new THREE.Vector3(); g.parent?.getWorldScale(ws); const rs = new THREE.Vector3(); fig.root.getWorldScale(rs);
+    if (ws.x > 0) g.scale.setScalar(1.7 * rs.x / ws.x);
+    this.torchFlames.push({ s: flame, k: Math.random() * 10, root: fig.root });
+  }
+  private torchFlames: { s: THREE.Sprite; k: number; root: THREE.Object3D }[] = [];
+
   private drawCave(px: number, pz: number, dt: number) {
+    this.torchFlames = this.torchFlames.filter(f => { f.k += dt * 11; f.s.scale.setScalar(0.5 * (0.85 + Math.sin(f.k) * 0.1 + Math.sin(f.k * 2.7) * 0.07)); return !!f.root.parent; });
     for (const f of this.flames) {
       f.k += dt * 9;
       const flick = 0.85 + Math.sin(f.k) * 0.08 + Math.sin(f.k * 2.3) * 0.06;
@@ -2239,4 +2269,4 @@ export class View {
 /** The kinds of mob the quests you have on here ask for (none while the Chieftain's up: he alone). */
 export const questWanted = (s: State): string[] => s.boss === null ? s.givers.filter(g => g.status === 'taken' && g.where === zone(s.worldSeed).kind).flatMap(g => QUESTS.find(q => q.id === g.quest)?.from ?? []) : [];
 /** A mob you need to defeat for a quest: marked with the quest sword by its health bar and on its target portrait. */
-export const questMob = (s: State, e: Enemy, wanted = questWanted(s)) => wanted.includes(e.type) || e.id === s.boss;
+export const questMob = (s: State, e: Enemy, wanted = questWanted(s)) => wanted.includes(e.type) || e.id === s.boss || !!e.named; // (a Wanted quest's outlaw: there only while it's on)

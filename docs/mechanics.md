@@ -70,6 +70,12 @@ stats. Everything is saved in the browser (`warrior-character`).
   looted with the rest, named for what it was (JUNK: beasts a Broken Fang or Ragged Pelt, birds a Bent Feather, bugs
   Cracked Chitin, undead Bone Fragments, elementals a Dull Shard, oozes Murky Residue, people a Torn Cloth Scrap...),
   worth `2 + 3 × the mob's level` copper ±30%. It can't be worn: it fills the bag until sold (or discarded).
+- **Loose copper** (Steve, 2026-12-18, from a WoW levelling clip): the folk who carry money (`COIN_FOLK`: people of every
+  kind, not beasts, spirits or the mindless dead) have an **80%** chance of `1.5 × pace(level)` copper ±60% in their
+  body (a boss or rare elite always, ×4), looted with the rest: all the bodies' coins at once, floating up over you
+  ("4c") and into your money.
+- **Loot feed:** above the bag, the last four things looted (coins, and gear and junk in their rarity's colour), each
+  line fading after a few seconds (`#lootfeed`).
 - **Bags:** the inventory holds **24** (the **Small Sack** you start with); a merchant sells bags one after another, each adding slots for good: Linen
   Pouch +4 (10 silver, level 1), Woollen Satchel +6 (40 silver, level 8), Traveller's Pack +8 (1.5 gold, level 15),
   Silk Haversack +8 (4 gold, level 22): 50 in all.
@@ -1968,6 +1974,16 @@ same class, starts with none.
 **Loot pools** (Steve, 2026-12-15): nothing a class can't use ever drops for it (no plate for the Mage, no bow for the
 Warrior): camp drops, rare elites' blues, quest rewards, epics and starting gear all come from the class's own tables
 (`DROPS`, `CLASS_GEAR`, `EPIC_SETS`); `lootpool.test.ts` rolls every class's pools to check.
+
+## Wanted outlaws
+Steve, 2026-12-18, from a WoW clip's "Bounty on Garrick Padfoot": a **Wanted** quest (`QuestDef.outlaw`) is to kill a
+named outlaw who is always to be found at one of the zone's landmarks, one guard by him, no summoning: **Edric Vane**
+(Redmask Cutthroat) at the Goldmeadows' old windmill, and **Silas Dunmore** (Dune Bandit) at the Sunscorch Expanse's
+ruins. He stands there as you come within sight (`CAMP.wake`) and goes once you're well away and he's unhurt; he's
+**1 level** over the quests' level with **2.4×** the health and **1.25×** the blows, drawn **1.1×** bigger, a lit torch in his
+off hand (`WANTED`); his guard is one of the zone's own at its level. His body holds his head (or signet), looted to
+finish the quest. Its card shows a Wanted poster with his name. One in three of the outlaws (cutthroats, bandits,
+footpads) carry a torch as well.
 
 ## Rare elites
 Steve, 2026-12-15: a camp waking has a **5%** chance (`RARE.chance`) that one of its mobs (not a boss or his guards, nor a

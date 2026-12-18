@@ -79,6 +79,22 @@ body.menu #quests { display: none; }
 #bagbtn:active { transform: scale(0.94); }
 #bagbtn.dot::after { content: ''; position: absolute; top: -2px; right: -2px; width: 14px; height: 14px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 8px #ff4a3a88; }
 #bagbtn.hidden, body.menu #bagbtn, body.fallen #bagbtn { display: none; }
+/* A Wanted quest's card: its poster, nailed-up parchment with the outlaw's name. */
+.card.quest .wanted { margin: 4px auto 10px; width: 190px; padding: 10px 8px 8px; text-align: center; transform: rotate(-1.5deg);
+  background: linear-gradient(160deg, #f0e2b8, #d8c08a 70%, #c4a66c); box-shadow: 0 3px 8px #0006, inset 0 0 18px #8a6a3466; border-radius: 2px; color: #3a2410; }
+.card.quest .wanted b { display: block; font: 700 26px/1 var(--title); letter-spacing: .12em; text-transform: uppercase; color: #7a1a10; }
+.card.quest .wanted span { display: block; margin-top: 6px; font: 700 17px var(--title); }
+.card.quest .wanted i { display: block; margin-top: 4px; font: italic 12px var(--body, sans-serif); color: #5a4020; }
+/* The loot feed (Steve 2026-12-18, from WoW's chat in a levelling clip): what you've just looted, above the bag,
+   the newest at the bottom; each line fades on its own. Touches pass through. */
+#lootfeed { position: fixed; left: 12px; bottom: calc(env(safe-area-inset-bottom) + 154px); width: 190px; z-index: 2; pointer-events: none;
+  display: flex; flex-direction: column; gap: 2px; font: 600 12.5px/1.25 var(--body, sans-serif); text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+#lootfeed > div { color: #e8e0cc; animation: feedout 7s ease-in forwards; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#lootfeed .poor { color: #9d9d9d; } #lootfeed .green { color: #4ae04a; } #lootfeed .blue { color: #5aaeff; } #lootfeed .epic { color: #c070ff; }
+#lootfeed .white { color: #f4f0e6; }
+#lootfeed .money b { color: #f4ead2; }
+@keyframes feedout { 0% { opacity: 0; transform: translateX(-8px); } 5% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; } }
+body.menu #lootfeed, body.fallen #lootfeed { display: none; }
 /* The inventory screen's head: the bag's picture, its name and slots, the purse. */
 #overlay .baghead { display: flex; align-items: center; gap: 12px; margin: 4px 0 10px; }
 #overlay .baghead .bagpic { flex: none; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px #8a8270, 0 4px 10px #000a; }
@@ -474,6 +490,7 @@ body.menu #tcycle { display: none; }
 .pop.xpgain { color: var(--gold); font-size: 16px; font-weight: 800; animation: xphold 2.2s cubic-bezier(.2, .7, .3, 1) forwards; } /* a kill's XP, gold like the XP bar: held long enough to read */
 .pop.xpquest { font: 700 22px var(--title); color: var(--gold); animation: xphold 2.8s cubic-bezier(.2, .7, .3, 1) forwards; } /* a quest's reward XP */
 .pop.loot { color: #4ae04a; font-size: 14px; animation-duration: 1.6s; }
+.pop.coin { color: #f0b080; font-size: 14px; font-weight: 700; animation-duration: 1.6s; } /* copper looted */
 .pop.quest { color: #e8c872; font-size: 15px; font-weight: 700; animation-duration: 1.6s; } /* WoW's quest yellow */
 /* The XP pops: in, then held still and readable most of the way, rising slowly, before fading. */
 @keyframes xphold {
