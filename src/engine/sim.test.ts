@@ -5,7 +5,7 @@ import { baseOf, questLevelOf, hereKind as hereKindOf, canLoot, exploredIn, fres
 const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
 const newGame = (...a: Parameters<typeof freshGame>) => { const s = freshGame(...a); if (!a[2]?.recent?.paths) s.recent.paths = [...ZONES] as never; return s; };
 import { route } from './nav';
-import { type QuestId, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
+import { type QuestId, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, TALENTS, XP, canLearn, talent, mods, rankGain, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
 import { BRACKETS_OF, CLASSES, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, stylesOf, usable, type Item } from './loot';
 import { CELL, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneAreas, BY_WATER, zoneKind, zoneSeed, type ZoneKind } from './world';
 import { CITY_NAME, SIDE_OUT, WALLED, doorOf, inTown } from './town';
@@ -240,6 +240,9 @@ describe('abilities', () => {
     s.ranks = { heroic: 3 }; expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(24) - pace(30)) / 6));
     // A new rank is a clear step up: about a third more.
     expect(Math.pow(RUN.hp, (pace(32) - pace(24)) / 6)).toBeGreaterThan(1.25);
+    // The trainer shows it as gear comparisons do (Steve 2026-12-18): what a rank adds to the one before, at any level.
+    expect(rankGain('heroic', 4)).toBeCloseTo(mods({ ...s, ranks: { heroic: 4 } }).rank('heroic') / mods({ ...s, ranks: { heroic: 3 } }).rank('heroic') - 1);
+    expect(rankGain('heroic', 4)).toBeGreaterThan(0.25); expect(rankGain('heroic', 1)).toBe(0); expect(rankGain('trap', 2)).toBe(0);
     s.ranks = undefined; expect(mods(s).rank('heroic')).toBe(1); // (none given: as before ranks)
     // A twin class's move answers for its own ranks: the Rogue's Sinister Strike for Heroic Strike.
     const r = at(30); r.cls = 'rogue'; r.ranks = { sinister: 4 }; expect(mods(r).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(32) - pace(30)) / 6)); r.ranks = {}; expect(mods(r).rank('heroic')).toBeLessThan(1);

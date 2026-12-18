@@ -10,7 +10,7 @@ import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
-import { MAX_LEVEL, MOB, con, zoneBand, questLevel, type QuestDef, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
+import { MAX_LEVEL, rankGain, MOB, con, zoneBand, questLevel, type QuestDef, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
 import { sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
@@ -21,7 +21,7 @@ import { MARK_NAMES } from './engine/landmarks';
 import { WARDEN, contactOf, giverOf, questStory, type Person } from './engine/story';
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
-import { BAG, CORPSE, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { BAG, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { bagSize, nextBag, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, hasNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellAll, against, looksFor, shownWorn } from './ui/profile';
 import { money } from './ui/money';
@@ -339,7 +339,8 @@ async function start() {
    *  what it does (the learned card's line, then its numbers as they stand with your talents). */
   const RES = { rage: 'Rage', focus: 'Focus', mana: 'Mana', energy: 'Energy' } as const;
   const pc = (x: number) => `${Math.round(x * 100)}%`;
-  const abilityTip = (id: AbilityId) => {
+  /** `at`: the trainer's (the rank it would teach, none of the "train it" lines, and what that rank adds to the one before). */
+  const abilityTip = (id: AbilityId, at?: { rank: number }) => {
     const a = ABILITIES[id], base = TWIN[id] ?? id, m = mods(state), res = RES[barOf(CLS, state.style)];
     const unit = isRanged(CLS) ? 'a shot' : 'a swing', cost = m.cost(id);
     const costLine = a.rage < 0 ? `Generates ${-a.rage} ${res}` : cost > 0 ? `${cost} ${res}` : 'No cost';
@@ -366,14 +367,17 @@ async function start() {
       killshot: `${pc(A.killshot.damage)} of a shot. Only on a target under ${pc(A.killshot.below)} health.`,
     };
     // Its rank (Steve 2026-12-18), and a word when the next is out and waiting at the trainer.
-    const rank = rankOf(profile, id), ranked = rankLevels(id).length > 1, nextAt = rankLevels(id)[rank];
-    const learned = !m.knows(id) ? state.level >= a.level ? `<p class="need">Train it at the ${CLASS_UI[CLS].trainer.name}</p>` : `<p class="need">Learned at level ${a.level}</p>`
+    const rank = at?.rank ?? rankOf(profile, id), ranked = rankLevels(id).length > 1, nextAt = rankLevels(id)[rank];
+    const learned = at ? rankUp(id, rank) : !m.knows(id) ? state.level >= a.level ? `<p class="need">Train it at the ${CLASS_UI[CLS].trainer.name}</p>` : `<p class="need">Learned at level ${a.level}</p>`
       : nextAt !== undefined && nextAt <= state.level ? `<p class="need">Rank ${rank + 1} waiting at the ${CLASS_UI[CLS].trainer.name}</p>` : '';
     return `<div class="head"><div class="ic">${iconFor(id, m.weapon)}</div><div><h3>${NAMES[id]}</h3><small>${MY_POPS.includes(id) ? 'Ability · pops up when usable' : 'Ability'}${ranked && rank ? ` · Rank ${rank}` : ''}</small></div></div>`
       + `<div class="row"><span>${costLine}</span><span>${range}</span></div>`
       + `<div class="row"><span>Instant</span><span>${cd ? `${+cd.toFixed(1)} sec cooldown` : ''}</span></div>`
       + `<p class="what">${LEARN_LINE[id] ?? ''}.</p>${detail[base] ? `<p class="num">${detail[base]}</p>` : ''}${learned}`;
   };
+  /** What a rank adds over the one before, as the bag's gear comparison: "vs Rank 2", then the gain in green. */
+  const rankUp = (id: AbilityId, rank: number) => rank < 2 ? ''
+    : `<div class="vs"><small class="hint">vs Rank ${rank - 1}</small><div class="diff"><span class="plus">+${Math.round(rankGain(id, rank) * 100)}% damage</span></div></div>`;
   const hearthTip = () => {
     const where = homeTown(state).name;
     return `<div class="head"><div class="ic hs">${HEARTH_ICON}</div><div><h3>Hearthstone</h3><small>Item</small></div></div>`
@@ -1217,7 +1221,7 @@ async function start() {
         : '<small class="hint">Your bag is empty.</small>'}
       <button id="sellall" class="alt wide" ${profile.bag.length ? '' : 'disabled'}>Sell all${profile.bag.length ? ` <small>${money(all)}</small>` : ''}</button>`;
     const buyTab = `<h2>Bags</h2>
-      ${nb ? `<div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${bagImg((profile.bags ?? 0) + 1)}</span><span class="bt"><b>${nb.name}</b><small>+${nb.slots} inventory slots · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : '<small class="hint">You have every bag there is.</small>'}`;
+      ${nb ? `<div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${bagImg((profile.bags ?? 0) + 1)}</span><span class="bt"><b>${nb.name}</b><small>+${nb.slots} inventory slots · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price, profile.gold ?? 0)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : '<small class="hint">You have every bag there is.</small>'}`;
     show(`<button id="shclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Merchant</h1>
       <div class="purse"><small>Your money</small>${money(profile.gold ?? 0)}</div>
       <div class="tabs shoptabs">${tab('sell', 'Sell')}${tab('buy', 'Buy')}</div>
@@ -1262,31 +1266,47 @@ async function start() {
     const gold = profile.gold ?? 0, f = trainFilter;
     const all = (CLASS_ABILITIES[profile.cls] as readonly AbilityId[]).slice().sort((a, b) => ABILITIES[a].level - ABILITIES[b].level);
     // Each ability: its next rank (a new one: rank 1), ready or above your level, and the rank you have, as WoW's (Steve 2026-12-18).
-    type Row = { icon: string; name: string; rank?: string; level: number; price: number; id: string; st: 'avail' | 'unavail' | 'known' };
+    type Row = { icon: string; name: string; rank?: string; n: number; level: number; price: number; id: string; st: 'avail' | 'unavail' | 'known' };
     const weapon = mods(state).weapon, rows: Row[] = [];
     for (const id of all) {
       const have = rankOf(profile, id), levels = rankLevels(id), many = levels.length > 1, at = levels[have], icon = iconFor(id, weapon);
-      if (at !== undefined) rows.push({ icon, name: NAMES[id], rank: many ? `Rank ${have + 1}` : undefined, level: at, price: trainPrice(id, have + 1), id, st: at <= profile.level ? 'avail' : 'unavail' });
-      if (have) rows.push({ icon, name: NAMES[id], rank: many ? `Rank ${have}` : undefined, level: levels[have - 1], price: 0, id, st: 'known' });
+      if (at !== undefined) rows.push({ icon, name: NAMES[id], rank: many ? `Rank ${have + 1}` : undefined, n: have + 1, level: at, price: trainPrice(id, have + 1), id, st: at <= profile.level ? 'avail' : 'unavail' });
+      if (have) rows.push({ icon, name: NAMES[id], rank: many ? `Rank ${have}` : undefined, n: have, level: levels[have - 1], price: 0, id, st: 'known' });
     }
-    rows.push({ icon: gameIcon('riding'), name: 'Riding', level: MOUNT_LEVEL, price: MONEY.riding, id: 'riding', st: profile.rides ? 'known' : profile.level >= MOUNT_LEVEL ? 'avail' : 'unavail' });
+    rows.push({ icon: gameIcon('riding'), name: 'Riding', n: 1, level: MOUNT_LEVEL, price: MONEY.riding, id: 'riding', st: profile.rides ? 'known' : profile.level >= MOUNT_LEVEL ? 'avail' : 'unavail' });
     const order = { avail: 0, unavail: 1, known: 2 };
     const shown = rows.filter(r => f[r.st]).sort((a, b) => order[a.st] - order[b.st] || a.level - b.level);
     const ready = trainable(profile), readyCost = ready.reduce((t, r) => t + trainPrice(r.id, r.rank), 0);
-    const row = (r: Row) => `<div class="buyrow ${r.st}"><span class="bi">${r.icon}</span><span class="bt"><b>${r.name}</b><small>${r.rank ? `${r.rank} · ` : ''}${r.st === 'unavail' ? `Requires level ${r.level}` : `Level ${r.level}`}${r.st === 'known' ? '' : ` · ${money(r.price)}`}</small></span>${
+    // What each does (Steve 2026-12-18: "when purchasing an ability it needs to say what it does, and for an upgrade
+    // show what extra it does compared to the previous rank, like gear comparisons do"): a new one's line, a new rank's
+    // gain over the one before in green; tap the row for the whole tooltip.
+    const does = (r: Row) => r.id === 'riding' ? `Run a moment to mount up: ${pc(MOUNT.speed)} faster`
+      : r.st !== 'known' && r.n > 1 ? `<span class="plus">+${Math.round(rankGain(r.id as AbilityId, r.n) * 100)}% damage</span> over Rank ${r.n - 1}`
+      : LEARN_LINE[r.id] ?? '';
+    const row = (r: Row) => `<div class="buyrow ${r.st}" data-row="${r.id}:${r.n}:${r.st}"><span class="bi">${r.icon}</span><span class="bt"><b>${r.name}</b><small>${r.rank ? `${r.rank} · ` : ''}${r.st === 'unavail' ? `Requires level ${r.level}` : `Level ${r.level}`}${r.st === 'known' ? '' : ` · ${money(r.price, gold)}`}</small><small class="does">${does(r)}</small></span>${
       r.st === 'known' ? '<i class="knownmark">Known</i>' : `<button data-train="${r.id}" ${r.st === 'avail' && gold >= r.price ? '' : 'disabled'}>Train</button>`}</div>`;
     const tick = (k: keyof typeof trainFilter, label: string) => `<label class="ftick ${k}"><input type="checkbox" data-filt="${k}" ${f[k] ? 'checked' : ''}><span>${label}</span></label>`;
     show(`<button id="trclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${esc(TRAINER[profile.cls].replace(/^\w/, c => c.toUpperCase()))}</h1>
       <div class="purse"><small>Your money</small>${money(gold)}</div>
       <div class="tfilter${trainFilterOpen ? ' open' : ''}"><button id="tfilt" class="alt" aria-expanded="${trainFilterOpen}">Filter <span class="caret">▾</span></button>
         <div class="tfmenu">${tick('avail', 'Available')}${tick('unavail', 'Unavailable')}${tick('known', 'Already known')}</div></div>
-      ${ready.length > 1 ? `<button id="trainall" class="wide" ${ready.some(r => gold >= trainPrice(r.id, r.rank)) ? '' : 'disabled'}>Train all <small>${money(readyCost)}</small></button>` : ''}
+      ${ready.length > 1 ? `<button id="trainall" class="wide" ${ready.some(r => gold >= trainPrice(r.id, r.rank)) ? '' : 'disabled'}>Train all <small>${money(readyCost, gold)}</small></button>` : ''}
       ${shown.length ? shown.map(row).join('') : `<p class="hint">${f.avail && !f.unavail && !f.known ? 'Nothing new to learn just now.' : 'Nothing to show.'}</p>`}
       <button id="talents" class="alt">Talents${pointsAt(profile.level) - spent(profile.talents) > 0 ? ` <small>${pointsAt(profile.level) - spent(profile.talents)} to spend</small>` : ''}</button>
       <button id="back">Back</button>`, true, refresh);
     $('tfilt').addEventListener('click', () => { trainFilterOpen = !trainFilterOpen; trainerScreen(true); });
     overlay.querySelectorAll<HTMLInputElement>('[data-filt]').forEach(c => c.addEventListener('change', () => { trainFilter[c.dataset.filt as keyof typeof trainFilter] = c.checked; trainerScreen(true); }));
     const learnt = (id: AbilityId) => { const r = rankOf(profile, id); return rankLevels(id).length > 1 && r > 1 ? `Rank ${r}` : 'Learned'; };
+    // Tap a row: its tooltip, as a held button's, for the rank on the row (a new rank's against the one before), with Train.
+    overlay.querySelectorAll<HTMLElement>('[data-row]').forEach(el => el.addEventListener('click', e => {
+      if ((e.target as HTMLElement).closest('button')) return;
+      const [id, n, st] = el.dataset.row!.split(':'), r = rows.find(x => x.id === id && x.n === +n && x.st === st)!;
+      const body = id === 'riding'
+        ? `<div class="head"><div class="ic">${gameIcon('riding')}</div><div><h3>Riding</h3><small>Skill</small></div></div><p class="what">Ride a horse: run a moment to mount up, and you go ${pc(MOUNT.speed)} faster until you fight or are hurt.</p>`
+        : abilityTip(id as AbilityId, { rank: +n });
+      const box = tip(el, `<div class="abtip">${body}</div>${st === 'known' ? '' : `<button class="ttrain" ${st === 'avail' && gold >= r.price ? '' : 'disabled'}>${st === 'unavail' ? `Requires level ${r.level}` : `Train · ${money(r.price, gold)}`}</button>`}`);
+      box.querySelector('.ttrain')?.addEventListener('click', () => { closeTip(); overlay.querySelector<HTMLElement>(`[data-train="${id}"]`)?.click(); });
+    }));
     overlay.querySelectorAll<HTMLElement>('[data-train]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.train!;
       if (id === 'riding') { if (!spend(profile, MONEY.riding)) return; profile.rides = true; showBanner('Riding', 'Run a moment to mount up'); }
