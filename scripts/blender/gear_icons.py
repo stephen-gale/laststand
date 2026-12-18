@@ -56,10 +56,17 @@ def mats(kind):
 
 def blob(name, parts, voxel=0.022, smooth=10):
     """One smooth body from simple parts, fused with soft fillets where they meet (a voxel remesh, then smoothed):
-    ('cap', (x, y, z) start, (x, y, z) end, radius) a capsule, ('egg', (x, y, z), (rx, ry, rz)) an ellipsoid."""
+    ('cap', (x, y, z) start, (x, y, z) end, radius) a capsule, ('cone', start, end, r0, r1) a tapered one, ('egg', (x, y, z), (rx, ry, rz)) an ellipsoid."""
     from mathutils import Vector
     made = []
     for p in parts:
+        if p[0] == 'cone':
+            a, b = Vector(p[1]), Vector(p[2]); d = b - a
+            bpy.ops.mesh.primitive_cone_add(radius1=p[3], radius2=p[4], depth=d.length, vertices=24, location=(a + b) / 2)
+            o = bpy.context.object; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = d.to_track_quat('Z', 'Y'); made.append(o)
+            for c, r in ((a, p[3]), (b, p[4])):
+                bpy.ops.mesh.primitive_uv_sphere_add(radius=r, segments=20, ring_count=12, location=c); o = bpy.context.object; o.scale = (1, 1, 0.35); made.append(o)
+            continue
         if p[0] == 'egg':
             bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=24, ring_count=14, location=p[1]); o = bpy.context.object; o.scale = p[2]
         else:
@@ -143,32 +150,50 @@ def glove(kind):
 
 
 def boot(kind):
-    """A right boot from its outside, toe to the left, a cuff turned down at the top."""
+    """A right boot from its outside, toe to the left (Steve, 2026-12-18: the first one "looks like a sock"): what makes
+    it read as a boot rather than a sock is a stiff shaft flaring to its top, a heel that juts out behind the ankle, a
+    long low foot with the instep sloping down to a pointed, slightly upturned toe, and a thick sole that follows the
+    foot, split into a raised heel block and the forefoot with the arch open between them."""
     main, trim, own = mats(kind)
     parts = [
-        ('cap', (0.2, 0, -0.55), (0.2, 0, 0.45), 0.3),         # the shaft, upright
-        ('egg', (0.2, 0, -0.66), (0.34, 0.3, 0.3)),            # the heel and ankle
-        ('cap', (0.05, 0, -0.74), (-0.62, 0, -0.8), 0.24),     # the foot, running out to the toe
-        ('egg', (-0.68, 0, -0.8), (0.26, 0.26, 0.2)),
+        ('cone', (0.22, 0, -0.5), (0.27, 0, 0.5), 0.25, 0.31),   # the shaft, widening up to its top
+        ('egg', (0.24, 0, -0.62), (0.3, 0.27, 0.26)),            # the ankle
+        ('egg', (0.36, 0, -0.74), (0.2, 0.25, 0.2)),             # the heel cup, jutting out behind
+        ('cap', (0.06, 0, -0.5), (-0.42, 0, -0.74), 0.2),        # the instep, sloping down
+        ('egg', (-0.38, 0, -0.8), (0.36, 0.27, 0.15)),           # the ball of the foot, low and wide
+        ('egg', (-0.8, 0, -0.81), (0.24, 0.2, 0.11)),            # the toe, narrowing to a point
     ]
     body = blob('boot', parts); body.data.materials.append(main)
     objs = [body]
-    # the sole, its own dark leather, a heel block under the back
-    objs.append(plate_bit('sole', (1.5, 0.55, 0.1), (-0.25, 0, -0.98))); objs[-1].data.materials.append(own)
-    objs.append(plate_bit('heel', (0.4, 0.5, 0.16), (0.28, 0, -1.02))); objs[-1].data.materials.append(own)
-    cuff = band('cuff', 0.35, 0.82, 0.34, 0.46, flat=0.95, thick=0.06)
-    for o in cuff: o.data.materials.append(trim); o.location.x += 0.18
-    objs += cuff
+    # the sole: the forefoot's, its toe turned up, and a raised heel block, with the arch open between them
+    objs.append(plate_bit('sole', (0.95, 0.5, 0.09), (-0.53, 0, -0.95), rot=(0, 2, 0), bend=-14)); objs[-1].data.materials.append(own)
+    objs.append(plate_bit('heel', (0.36, 0.48, 0.2), (0.32, 0, -1.0))); objs[-1].data.materials.append(own)
     if kind == 'plate':
-        objs.append(plate_bit('greave', (0.42, 0.3, 0.9), (0.12, -0.22, -0.05), rot=(0, 0, 0), bend=0)); objs[-1].data.materials.append(main)
-        for j, (x, z, a) in enumerate([(-0.15, -0.6, 30), (-0.38, -0.66, 18), (-0.6, -0.7, 8)]):
-            objs.append(plate_bit(f'sab{j}', (0.26, 0.56, 0.12), (x, 0, z), rot=(0, a, 0), bend=0)); objs[-1].data.materials.append(main)
-        objs.append(plate_bit('toe', (0.3, 0.52, 0.22), (-0.85, 0, -0.78), rot=(0, -10, 0))); objs[-1].data.materials.append(trim)
-        objs.append(plate_bit('kneecop', (0.36, 0.2, 0.3), (0.1, -0.3, 0.55))); objs[-1].data.materials.append(trim)
-    elif kind == 'leather':
-        for z in (-0.2, 0.12):
-            objs.append(plate_bit(f'strap{z}', (0.7, 0.68, 0.08), (0.18, 0, z), bend=0)); objs[-1].data.materials.append(own)
-    return objs, -8
+        # a cuff at the top, a greave down the front of the shin, overlapping lames over the instep, a pointed toe cap
+        cuff = band('cuff', 0.38, 0.72, 0.32, 0.4, flat=0.95, thick=0.06)
+        for o in cuff: o.data.materials.append(trim); o.location.x += 0.27
+        objs += cuff
+        objs.append(plate_bit('greave', (0.2, 0.42, 0.95), (0.03, 0, -0.02), rot=(0, -3, 0))); objs[-1].data.materials.append(main)
+        for j, t in enumerate([0.15, 0.45, 0.75]):  # down the slope of the instep, each over the next
+            x, z = 0.06 - 0.48 * t - 0.447 * 0.13, -0.5 - 0.24 * t + 0.894 * 0.13
+            objs.append(plate_bit(f'sab{j}', (0.24, 0.48, 0.08), (x, 0, z), rot=(0, 26, 0))); objs[-1].data.materials.append(main)
+        objs.append(plate_bit('toe', (0.34, 0.42, 0.16), (-0.78, 0, -0.78), rot=(0, 6, 0))); objs[-1].data.materials.append(trim)
+        objs.append(plate_bit('kneecop', (0.2, 0.36, 0.3), (0.02, 0, 0.48))); objs[-1].data.materials.append(trim)
+    else:
+        # a cuff folded down over the top, and laces crossing up the front of the shaft (leather) or a strap and
+        # buckle round the ankle (cloth)
+        cuff = band('cuff', 0.22, 0.62, 0.33, 0.4, flat=0.95, thick=0.05, roll=False)
+        for o in cuff: o.data.materials.append(trim); o.location.x += 0.27
+        objs += cuff
+        if kind == 'leather':
+            for j, z in enumerate([-0.42, -0.24, -0.06, 0.12]):  # crossed laces up the front of the shaft
+                for a in (40, -40):
+                    objs.append(plate_bit(f'lace{j}{a}', (0.05, 0.04, 0.17), (0.08 + (z + 0.5) * 0.04 - (0.05 if j == 0 else 0), -0.24 - (z + 0.5) * 0.08, z), rot=(0, a, 0)))
+                    objs[-1].data.materials.append(own)
+        else:
+            objs.append(plate_bit('strap', (0.6, 0.58, 0.08), (0.2, 0, -0.42), rot=(0, -18, 0))); objs[-1].data.materials.append(own)
+            objs.append(plate_bit('buckle', (0.14, 0.08, 0.14), (0.24, -0.3, -0.43), rot=(0, -18, 0))); objs[-1].data.materials.append(trim)
+    return objs, -4
 
 
 def place(objs, tilt, at=(0.05, 0, 0.1), scale=1.0):
@@ -195,7 +220,9 @@ def render(sc, path, painted=True):
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
+    only = os.environ.get('ONLY')  # (ONLY=feet redraws just the boots)
     for slot, build, scale in [('hands', glove, 1.45), ('feet', boot, 1.62)]:
+        if only and slot != only: continue
         hot, dark, rim = GROUND[slot]
         sc = reset(); backdrop(rgb(hot), rgb(dark)); render_bg = os.path.join(OUT, f'bg_{slot}.png')
         sc.render.filepath = render_bg; bpy.ops.render.render(write_still=True)
