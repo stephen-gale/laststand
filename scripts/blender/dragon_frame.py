@@ -14,7 +14,9 @@ LO, HI = -1.4, 2.2
 SPAN = HI - LO
 PX = 600
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'public', 'frames')
-METALS = {'elite': ((0.95, 0.66, 0.24), (0.34, 0.2, 0.05)), 'rare': ((0.86, 0.88, 0.92), (0.22, 0.24, 0.28))}
+# (the metal's own sheen keeps it bright, so the rare's is darkened after: Steve wanted a darker grey silver)
+SHADE = {'rare': 0.66}
+METALS = {'elite': ((0.95, 0.66, 0.24), (0.34, 0.2, 0.05)), 'rare': ((0.4, 0.42, 0.46), (0.07, 0.075, 0.09))}
 
 
 def link(o):
@@ -223,6 +225,7 @@ def scene():
 def main():
     os.makedirs(OUT, exist_ok=True)
     for kind, (col, dark) in METALS.items():
+        if os.environ.get('ONLY', kind) != kind: continue
         sc = scene(); parts = build()
         m = metal(kind, col, dark)
         mem = metal(kind + 'm', tuple(x * 0.5 for x in col), tuple(x * 0.5 for x in dark))
@@ -232,7 +235,7 @@ def main():
         png = f'/tmp/dragon_{kind}.png'
         sc.render.filepath = png; bpy.ops.render.render(write_still=True)
         out = os.path.join(OUT, f'{kind}.webp')
-        subprocess.run(['python3', '-c', f"from PIL import Image; Image.open('{png}').resize(({PX // 2}, {PX // 2}), Image.LANCZOS).save('{out}', quality=88, method=6)"], check=True)
+        subprocess.run(['python3', '-c', f"from PIL import Image; im = Image.open('{png}').resize(({PX // 2}, {PX // 2}), Image.LANCZOS).convert('RGBA'); r, g, b, al = im.split(); Image.merge('RGBA', [c.point(lambda x: round(x * {SHADE.get(kind, 1)})) for c in (r, g, b)] + [al]).save('{out}', quality=88, method=6)"], check=True)
         print('wrote', out)
 
 
