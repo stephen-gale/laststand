@@ -167,7 +167,7 @@ export function carryOver(fresh: State, old: Partial<State>): State {
   keep(() => { if (p) { s.player.hp = Math.max(1, Math.min(s.player.maxHp, num(p.hp, s.player.hp))); s.player.rage = Math.max(0, num(p.rage, s.player.rage)); s.player.calm = num(p.calm, s.player.calm); if (p.shield !== undefined) s.player.shield = num(p.shield, 0); } });
   keep(() => {
     if (!Array.isArray(old.givers)) return;
-    const gs = old.givers.filter(g => g && isQuest(g.quest) && isZone(g.where) && ['offer', 'taken', 'done', 'turned'].includes(g.status)).map(g => ({ ...g, have: Math.max(0, num(g.have, 0)) }));
+    const gs = old.givers.filter(g => g && isQuest(g.quest) && isZone(g.where) && ['offer', 'taken', 'done', 'turned'].includes(g.status)).map(({ out: _, ...g }: Giver & { out?: unknown }) => ({ ...g, have: Math.max(0, num(g.have, 0)) })); // (out: once someone out at a landmark gave the quests after an errand; now they're all back in the settlement)
     if (gs.length) s.givers = gs;
   });
   keep(() => { if (isZone(old.questZone)) s.questZone = old.questZone; });
@@ -305,8 +305,8 @@ export function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?:
   const used = [...usedIn(s, k), ...s.givers.filter(g => g.status !== 'turned').map(g => g.quest)], isBoss = (id: QuestId) => QUESTS.find(q => q.id === id)!.kind === 'boss';
   const bossOk = s.quests >= GIVER_SPOTS && !used.some(isBoss);
   const all = zoneQuests(s, k, seed).filter(q => !used.includes(q.id) && (q.kind !== 'boss' || bossOk));
-  // A follow-up (CHAIN): now and then an errand to someone out at a landmark, whose quests come next; else the story
-  // goes on: likelier on the same mobs as the quest before, or (someone out at a landmark) on the mobs round it.
+  // A follow-up (CHAIN): now and then an errand to someone out at a landmark; else the story goes on: likelier on the
+  // same mobs as the quest before, or (after an errand) on the mobs round the landmark it went to.
   const errands = chain.deliver ? all.filter(q => q.kind === 'deliver') : [];
   let r: number;
   if (errands.length) { [r, s.seed] = rand(s.seed); if (r < CHAIN.deliver) { [r, s.seed] = rand(s.seed); return errands[Math.floor(r * errands.length)].id; } }
@@ -462,7 +462,7 @@ function talk(s: State, k: number, ev: GameEvent[], pick = 0, bagFull = false) {
     g.status = 'taken'; g.have = 0; remember(s.recent.quests, g.quest, FRESH.quests);
     // An errand: carried to whoever's out at a landmark well away, handed in to them (who then has quests of their own).
     if (questDef(s, g.quest).kind === 'deliver') {
-      if (!g.dest) { let r: number; [r, s.seed] = rand(s.seed); g.dest = destFor(s.worldSeed, at, r, g.out) ?? undefined; }
+      if (!g.dest) { let r: number; [r, s.seed] = rand(s.seed); g.dest = destFor(s.worldSeed, at, r) ?? undefined; }
       if (g.dest) { g.have = 1; g.status = 'done'; }
     }
     ev.push({ type: 'questAccept', id: g.quest, giver: k });
@@ -471,9 +471,9 @@ function talk(s: State, k: number, ev: GameEvent[], pick = 0, bagFull = false) {
   else if (g.status === 'done') handIn(s, ev, k, pick, bagFull);
 }
 
-/** Whoever a giver is now: someone out at a landmark (a delivery's, taken to them, or theirs handed in there), or null:
- *  one of the settlement's. */
-export const awayAt = (g: Giver): MarkKind | null => (g.status === 'done' && g.dest) || g.out || null;
+/** Whoever a giver is now: someone out at a landmark (an errand's, taken to them to hand in), or null: one of the
+ *  settlement's. Every quest is offered in the settlement (Steve 2026-12-18); only errands are handed in out there. */
+export const awayAt = (g: Giver): MarkKind | null => (g.status === 'done' && g.dest) || null;
 
 /** The things in the world for the gather and use quests you have on in the zone you're in: laid out afresh in a new
  *  layout, as many as each still wants (a gather quest's a few spare); those of quests done or given up go. */
@@ -541,8 +541,8 @@ function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false)
   const give = (item?: Item) => bagFull ? dropItem(s, s.player.pos, ev, 0, false, s.level < LOOT.starterBelow, item, true) : take(s, item ?? rollDrop(s, 0, s.level < LOOT.starterBelow), ev);
   if (reward) give(reward);
   else for (let n = 0; n < LOOT.quest; n++) give();
-  if (g.dest) { g.out = g.dest; delete g.dest; } // (a delivery handed in: their quests are the ones that follow)
-  followUp(s, g);
+  const was = g.dest; delete g.dest; // (a delivery handed in out at a landmark: the giver's next quest is still offered back in the settlement (Steve 2026-12-18: every quest starts in the zone's hub), likelier on the mobs round where it went)
+  followUp(s, g, was);
   layOut(s);
   if (bonus && g.where === s.questZone && s.givers.filter(x => x.where === g.where).every(x => x.status === 'turned')) { // (not if a level gained with it has already sent them on: moveOn)
     newQuests(s); s.crumb = s.questZone;
@@ -551,19 +551,19 @@ function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false)
 }
 
 /** A giver's next quest, straight after one's handed in (up to CHAIN.steps from them), or nothing more ('turned'). */
-function followUp(s: State, g: Giver) {
+function followUp(s: State, g: Giver, was?: MarkKind) {
   const step = g.step ?? 1, prev = questDef(s, g.quest);
-  // (Someone out at a landmark: likelier on the mobs round it. A settlement giver's second step: maybe an errand there.)
-  const at = g.out && hereKind(s) === g.where ? contactAt(s.worldSeed, g.out) : null;
-  const near = g.out ? [...markMobs(g.out), ...(at ? zone(s.worldSeed).camps.filter(c => Math.hypot(c.x - at.x, c.z - at.z) < CHAIN.localR).flatMap(c => c.enemies) : [])] : undefined;
+  // (After an errand out to a landmark: likelier on the mobs round it. A giver's second step: maybe an errand.)
+  const at = was && hereKind(s) === g.where ? contactAt(s.worldSeed, was) : null;
+  const near = was ? [...markMobs(was), ...(at ? zone(s.worldSeed).camps.filter(c => Math.hypot(c.x - at.x, c.z - at.z) < CHAIN.localR).flatMap(c => c.enemies) : [])] : undefined;
   // (A new character's first giver: after the boars, off to their class trainer in the city.)
   if (g.intro && step === 1) { Object.assign(g, { quest: 'trainer', have: 0, status: 'offer', step: 2, rewards: rollRewards(s), prev: prev.id }); return; }
-  const next = step < CHAIN.steps ? freshQuest(s, g.where, g.where === s.questZone ? undefined : s.worldSeed, { prev, near, deliver: step === 1 && !g.out && prev.kind !== 'deliver' }) : null;
+  const next = step < CHAIN.steps ? freshQuest(s, g.where, g.where === s.questZone ? undefined : s.worldSeed, { prev, near, deliver: step === 1 && prev.kind !== 'deliver' }) : null;
   if (!next) { g.status = 'turned'; return; }
   usedIn(s, g.where).push(next);
   Object.assign(g, { quest: next, have: 0, status: 'offer', step: step + 1, rewards: rollRewards(s), prev: prev.id });
   // (An errand: whom it's for is known from the offer, so its giver can say.)
-  if (questDef(s, next).kind === 'deliver' && hereKind(s) === g.where) { let r: number; [r, s.seed] = rand(s.seed); g.dest = destFor(s.worldSeed, giverAt(s, s.givers.indexOf(g)), r, g.out) ?? undefined; }
+  if (questDef(s, next).kind === 'deliver' && hereKind(s) === g.where) { let r: number; [r, s.seed] = rand(s.seed); g.dest = destFor(s.worldSeed, giverAt(s, s.givers.indexOf(g)), r) ?? undefined; }
 }
 
 /** Giving up a quest (from the quest log, anywhere): its count gone, its giver offers it again. */
