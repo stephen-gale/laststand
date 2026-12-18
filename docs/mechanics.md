@@ -68,7 +68,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   Silk Haversack +8 (4 gold, level 22): 50 in all.
 - **Training:** each ability past level 1 opens at its level (no card for it: a new character's second quest sends them to the class trainer, its card showing that building turning slowly),
   then is bought at the class's trainer (tap its building in the city: the **trainer screen** lists the class's abilities and Riding, each
-  with its price, under a **Filter** drop-down of three ticks as WoW's: **Available** (ready to train; the only one on at first), **Unavailable** (above your level, in red, "Requires level N") and **Already known** (grey); no line about what's next, `level² × 1.2` copper rounded clean (to 10 copper under a silver, 50 copper under 10 silver, then whole silver: 20c at level 4, 1s 50c at 12, 5s at 20), plus Riding from level 20, and a Talents button). Untrained, its button
+  with its price, under a **Filter** drop-down of three ticks as WoW's: **Available** (ready to train; the only one on at first), **Unavailable** (above your level, in red, "Requires level N") and **Already known** (grey); no line about what's next, `pace(level)² × 1.2` copper rounded clean (to 10 copper under a silver, 50 copper under 10 silver, then whole silver), never under 10 copper: 10c at levels 4 and 6, 40c at 10, 1s 50c at 20, 3s 50c at 34. As WoW's, nothing new comes to train before **level 4** (the first spender: Heroic Strike and its twins, as WoW's Charge and Rend at 4 for 10c each; Steve 2026-12-18: 8c at level 2 wasn't enough), and a new character's boar quest takes them past it with 20c to spend, plus Riding from level 20, and a Talents button). Untrained, its button
   doesn't show and its tooltip says to train it. Passives come by themselves. Characters from before money came in
   keep every ability their level had given them (`trained` on the character; the engine's `State.trained`).
 - **A new character** starts with a poor (grey) **Worn Shortsword** and **Battered Buckler** on and nothing else.
@@ -1234,8 +1234,8 @@ in units of a normal swing (43 at level 1): ×1 with a shield, ×1.3 two-handed,
 
 | Ability | Level | Rage | Effect |
 |---|---|---|---|
-| Heroic Strike | 2 | 15 | A blow of its own at once (the trail burns red, with red slashes down): a main-hand swing for +0.9 units more, at a target in reach; it gives no rage. On the GCD; the swing timer carries on |
-| Charge | 1 | +15 | His first move, the rage builder: costs none, gives 15 (from level 2, when there's Heroic Strike to spend it on). Rushes an enemy up to 14 m away (however close) at 24 m/s (invulnerable), 30 damage and a 1.1 s stun to everything within 1.6 m of the impact; starts auto attack. 5 s cooldown |
+| Heroic Strike | 4 | 15 | A blow of its own at once (the trail burns red, with red slashes down): a main-hand swing for +0.9 units more, at a target in reach; it gives no rage. On the GCD; the swing timer carries on |
+| Charge | 1 | +15 | His first move, the rage builder: costs none, gives 15 (from level 4, when there's Heroic Strike to spend it on). Rushes an enemy up to 14 m away (however close) at 24 m/s (invulnerable), 30 damage and a 1.1 s stun to everything within 1.6 m of the impact; starts auto attack. 5 s cooldown |
 | Cleave | 6 | 20 | A blow of its own at once (a green trail and a wide green sweep): a main-hand swing at two enemies within 2.6 m for +0.4 units more; it gives no rage. On the GCD |
 | Rend | 10 | 10 | A bleed on your target (Rend's icon as a debuff over its health bar while it lasts): 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Sunder Armour | 14 | 0 | A passive (no button): every Heroic Strike cracks its target's armour: it takes 15% more from everything for 20 s (its icon a debuff over its health bar; a fresh one starts it again) |
@@ -1273,8 +1273,8 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
 
 | Ability | Level | Rage | Effect |
 |---|---|---|---|
-| Arcane Shot | 2 | 15 | As Heroic Strike: an arrow of its own at once, the shot +0.9 units more; it gives no Focus. On the GCD |
-| Concussive Shot | 1 | +15 | As Charge: costs none, gives 15 Focus (from level 2). 0.3 units, and the target does everything at 55% speed for 4 s ("Dazed"). 5 s cooldown |
+| Arcane Shot | 4 | 15 | As Heroic Strike: an arrow of its own at once, the shot +0.9 units more; it gives no Focus. On the GCD |
+| Concussive Shot | 1 | +15 | As Charge: costs none, gives 15 Focus (from level 4). 0.3 units, and the target does everything at 55% speed for 4 s ("Dazed"). 5 s cooldown |
 | Multi-Shot | 6 | 20 | As Cleave: at once, an arrow each at her target and the 2 nearest others within 7 m of it, each 80% of the shot (about what Cleave gives); no Focus. On the GCD |
 | Poison Sting | 10 | 10 | Poison on her target (its icon as a debuff): 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Hunter's Mark | 14 | 0 | A passive (no button), as Sunder Armour: every Arcane Shot marks its target: it takes 15% more from everything for 20 s (its icon a debuff) |
@@ -1306,8 +1306,8 @@ time). Drawn as KayKit's Mage: her hat is her helm, her robe her chest piece.
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
-| Fire Blast | 2 | 15 | As Arcane Shot: an instant blast of fire, the shot +0.9 units; it gives no Mana. On the GCD |
-| Frostbolt | 1 | +15 | As Concussive Shot: costs none, gives 15 Mana (from level 2). 0.3 units, and the target is **chilled**: everything it does at 55% speed for 4 s. 5 s cooldown |
+| Fire Blast | 4 | 15 | As Arcane Shot: an instant blast of fire, the shot +0.9 units; it gives no Mana. On the GCD |
+| Frostbolt | 1 | +15 | As Concussive Shot: costs none, gives 15 Mana (from level 4). 0.3 units, and the target is **chilled**: everything it does at 55% speed for 4 s. 5 s cooldown |
 | Arcane Missiles | 18 | 20 | As Multi-Shot: violet missiles at her target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
 | Ignite | 10 | 10 | As Poison Sting: her target burns (its icon as a debuff), 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Magic Weakness | 14 | 0 | A passive, as Hunter's Mark: every Fire Blast leaves its target taking 15% more from everything (her spells and bolts alike) for 20 s |
@@ -1362,7 +1362,7 @@ bow); her hood is her helm. She learns her talents at the **tavern** in the city
 | Ability | Level | Energy | Effect |
 |---|---|---|---|
 | Cheap Shot | 1 | +15 | As Charge: her big button, the Energy builder. Rushes an enemy up to 14 m away and stuns it 1.1 s. 5 s cooldown |
-| Sinister Strike | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. On the GCD |
+| Sinister Strike | 4 | 15 | As Heroic Strike: a blow at once, +0.9 units. On the GCD |
 | Blade Flurry | 6 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
 | Garrote | 10 | 10 | As Rend: her target bleeds, 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Expose Armour | 14 | 0 | A passive, as Sunder Armour: every Sinister Strike leaves its target taking 15% more from everything for 20 s |
@@ -1380,7 +1380,7 @@ Troll once there is one). She learns her talents at the **church** in the city (
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
 | Mind Flay | 1 | +15 | Her big button, as Concussive Shot: gives Mana, 0.3 units, and its target **slowed** to 55% for 4 s. 5 s cooldown |
-| Mind Blast | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. On the GCD |
+| Mind Blast | 4 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. On the GCD |
 | Holy Nova | 18 | 20 | As Multi-Shot: light at her target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
 | Shadow Word: Pain | 10 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Shadow Weaving | 14 | 0 | A passive, as Hunter's Mark: every Mind Blast leaves its target taking 15% more from everything for 20 s |
@@ -1399,7 +1399,7 @@ the walls, `src/engine/town.ts`).
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
 | Death Coil | 1 | +15 | His big button, as Concussive Shot: gives Mana, 0.3 units, and its target **cowers** (slowed to 55% for 4 s). 5 s cooldown |
-| Shadow Bolt | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. On the GCD |
+| Shadow Bolt | 4 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. On the GCD |
 | Rain of Fire | 6 | 20 | As Multi-Shot: fire on his target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
 | Corruption | 10 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Shadow Vulnerability | 14 | 0 | A passive, as Hunter's Mark: every Shadow Bolt leaves its target taking 15% more from everything for 20 s |
@@ -1435,7 +1435,7 @@ Nightwood Elf (and the cattle-folk once there are some). She learns her talents 
 | Ability | Level | Rage | Effect |
 |---|---|---|---|
 | Pounce | 1 | +15 | Her big button, as Charge: rushes an enemy up to 14 m away, 30 damage and a 1.1 s stun round where she lands. 5 s cooldown |
-| Claw | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. On the GCD |
+| Claw | 4 | 15 | As Heroic Strike: a blow at once, +0.9 units. On the GCD |
 | Swipe | 6 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
 | Rake | 10 | 10 | As Rend: her target bleeds, 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Faerie Fire | 14 | 0 | A passive, as Sunder Armour: every Claw leaves its target taking 15% more from everything for 20 s |
@@ -1456,7 +1456,7 @@ Races: Human or Dwarf. He learns his talents at the **church** in the city.
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
 | Hammer of Justice | 1 | +15 | His big button, the Mana builder: thrown up to 14 m, 30 damage and a 1.1 s stun round where it strikes. 5 s cooldown |
-| Judgement | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. On the GCD |
+| Judgement | 4 | 15 | As Heroic Strike: a blow at once, +0.9 units. On the GCD |
 | Seal of Command | 6 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
 | Consecration | 10 | 10 | As Rend: holy fire under his target, 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Judgement of the Crusader | 14 | 0 | A passive, as Sunder Armour: every Judgement leaves its target taking 15% more from everything for 20 s |
@@ -1475,7 +1475,7 @@ cut in steel grey. Races: Orc or Troll (and the cattle-folk once there are some)
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
 | Frost Shock | 1 | +15 | His big button, as Concussive Shot: gives Mana, 0.3 units, and its target **frozen** (slowed to 55% for 4 s). 5 s cooldown |
-| Lightning Bolt | 2 | 15 | As Arcane Shot: the shot +0.9 units. On the GCD |
+| Lightning Bolt | 4 | 15 | As Arcane Shot: the shot +0.9 units. On the GCD |
 | Chain Lightning | 6 | 20 | As Multi-Shot: his target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
 | Flame Shock | 10 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Stormstrike | 14 | 0 | A passive, as Hunter's Mark: every Lightning Bolt leaves its target taking 15% more from everything for 20 s |
@@ -1523,8 +1523,8 @@ against Battle and Berserker).
 A slower weapon's swings take longer by its speed and hit harder by as much.
 
 ## Rage
-- A red bar under the (green) health bar, **0–100**, empty at the start of a run. **At level 1 there's no rage at all** (nothing spends it: the bar is hidden and Charge,
-  swings and hits give none); from level 2 (Heroic Strike, or the Hunter's Arcane Shot) it shows, starting from 0.
+- A red bar under the (green) health bar, **0–100**, empty at the start of a run. **Before level 4 there's no rage at all** (nothing spends it: the bar is hidden and Charge,
+  swings and hits give none); from level 4 (Heroic Strike, or the Hunter's Arcane Shot) it shows, starting from 0.
 - Built by your **main-hand swings** (3.2 per second of the swing: 5.8 a swing with a shield, 9 two-handed; the off
   hand half as much), by **being hit** (40 × the share of your max health it took: a tenth of your health gives 4,
   blocked hits too) and by **Charge** (15). Heroic Strike's and Cleave's swings give none.
