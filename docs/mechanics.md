@@ -101,7 +101,7 @@ the band's bottom up to five above it.
   another character swaps them in first (a reload, then straight in). Enter world carries on just where you were when you quit; a brand-new character starts in their
   town. A reload on the character select stays there (for that session). **Opening the game goes straight into the
   world** as the character last played, where they were; only a first-time player starts on the character select.
-- A new character starts in **your town**, by its flight master just inside the south gate, the way on to the Goldmeadows through the grand north gate (his gryphon beside him, perched in a bed of hay, as in every settlement), at full health, with your level, talents
+- A new character starts in **your town**, by its flight master just inside the south wall (its old gate walled up: no banners, guards or street), the way on to the Goldmeadows through the grand north gate (his gryphon beside him, perched in a bed of hay, as in every settlement), at full health, with your level, talents
   and gear; its name comes up. The town is kept; **New town**, under a divider at the foot of the
   flight master's list, asks "You will leave [the town] forever. Continue?" and, on Continue, lays out a new one and
   flies you there (your quests carry on), kept from then on. Its south, east and west gates are shut; the grand north gate is open onto the road to the Goldmeadows (or the flight master flies you out to the zones).
@@ -781,7 +781,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
     medieval clothes, `folk_<outfit>_<race>` from `scripts/blender/townsfolk.py`: townsman, labourer, cook, robed elder,
     goodwife, townswoman, lady and lass, the guards in mail and the town's blue tabard; quest givers who'd wear it, such
     as wardens and sergeants, keep their class's gear; loaded behind the
-    loading card ("Writing your adventure"), with its scenery, so nothing pops in): two guards inside the south gate, either side of the street; someone at a few of the doors; two chatting
+    loading card ("Writing your adventure"), with its scenery, so nothing pops in): two guards inside a settlement's gate, either side of the street (the city has only its gate warden, at the north gate); someone at a few of the doors; two chatting
     by the square; four to six walking the streets between the gates and the square, pausing at each end. Those
     standing turn to look at you within 6 m and wave the first time you come within 3.5 m (again after 12 s).
   - No camps or mobs in the city's zone.
