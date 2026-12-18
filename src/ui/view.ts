@@ -21,7 +21,7 @@ import type { Enemy, GameEvent, Shot, State, Vec } from '../engine/types';
 import { buzz, groundOf, missileOf, sfx } from './audio';
 import { Fx } from './fx';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { attach, figureOf, flash, loop, makeFigure, makeProp, once, scrub, type Figure, type ModelKey } from './models';
+import { attach, figureOf, flash, loop, makeFigure, makeProp, once, ready, request, scrub, type Figure, type ModelKey } from './models';
 import { SwordTrail } from './trail';
 import type { RaceId } from './races';
 import { Folk, type Contact, type GiverMark } from './folk';
@@ -115,11 +115,23 @@ export const LOOT_COLOURS: Record<Rarity, LootColours> = {
  *  with their falchions. The Lich is a skeleton mage grown as tall; the other bosses their own (big) models, at that height
  *  too. The skeletons hold weapons built into their models; the archer is given his crossbow. */
 export function enemyFigure(type: EnemyType): Figure {
-  const fig = type === 'chieftain' ? makeFigure('brute', 3.6) : type === 'guard' ? makeFigure('brute', 2.8)
-    : type === 'lich' ? makeFigure('skelmage', 4.2) : type === 'wyrm' ? makeFigure('blackwyrm', 8.0) : type === 'hag' ? makeFigure('witch', 3.6) : type === 'thunderhoof' ? makeFigure('bull', 3.4) : type === 'witchdoctor' ? makeFigure('tribal', 3.6) : type === 'matriarch' ? makeFigure('harpycaster', 3.9) : type === 'tyrantking' ? makeFigure('trex', 6.2) : type === 'nightwarden' ? makeFigure('nightelf', 3.8) : type === 'warlord' ? makeFigure('foresttroll', 3.8) : type === 'jadelord' ? makeFigure('satyr', 3.8) : isBoss(type) ? makeFigure(type as ModelKey, 3.6) : makeFigure(type as ModelKey);
+  const [key, height] = enemyModel(type);
+  const fig = makeFigure(key, height);
   if (type === 'raider') attach(fig, 'Fist.R', makeProp('axe'));
   if (type === 'archer') attach(fig, 'handslot.r', makeProp('crossbow'));
   return fig;
+}
+/** The model an enemy is drawn with, and how tall if not its own height. */
+export function enemyModel(type: EnemyType): [ModelKey, number?] {
+  return type === 'chieftain' ? ['brute', 3.6] : type === 'guard' ? ['brute', 2.8]
+    : type === 'lich' ? ['skelmage', 4.2] : type === 'wyrm' ? ['blackwyrm', 8.0] : type === 'hag' ? ['witch', 3.6] : type === 'thunderhoof' ? ['bull', 3.4] : type === 'witchdoctor' ? ['tribal', 3.6] : type === 'matriarch' ? ['harpycaster', 3.9] : type === 'tyrantking' ? ['trex', 6.2] : type === 'nightwarden' ? ['nightelf', 3.8] : type === 'warlord' ? ['foresttroll', 3.8] : type === 'jadelord' ? ['satyr', 3.8] : isBoss(type) ? [type as ModelKey, 3.6] : [type as ModelKey];
+}
+/** Is an enemy's model in, to draw it? If not, it's asked for (models.ts `request`), and it's drawn once it's in. */
+export function enemyReady(type: EnemyType): boolean {
+  const k = enemyModel(type)[0];
+  if (ready(k)) return true;
+  void request([k]);
+  return false;
 }
 /** The clip an enemy stands about in. */
 export const idleClip = (type: EnemyType) => CLIPS[type].idle;
@@ -1096,7 +1108,8 @@ export class View {
     const seen = new Set<number>(), wanted = cur.boss === null ? cur.givers.filter(g => g.status === 'taken' && g.where === zone(cur.worldSeed).kind).flatMap(g => QUESTS.find(q => q.id === g.quest)?.from ?? []) : []; // (with the Chieftain up, he alone)
     for (const e of cur.enemies) {
       seen.add(e.id);
-      const v = this.enemies.get(e.id) ?? this.addEnemy(e);
+      const v = this.enemies.get(e.id) ?? (enemyReady(e.type) ? this.addEnemy(e) : null);
+      if (!v) continue; // (its model still on its way: drawn once it's in)
       const e0 = prev.enemies.find(x => x.id === e.id) ?? e;
       const x = lerp(e0.pos.x, e.pos.x, alpha), z = lerp(e0.pos.z, e.pos.z, alpha);
       v.fig.root.position.set(x, 0, z);
@@ -1187,7 +1200,8 @@ export class View {
     // The Druid in a form: the beast in her place (back to herself on the horse).
     const want = s.cls === 'druid' && !p.mounted ? (s.style === 'two' ? 'tiger' : 'bear') : null;
     if (this.form && this.form.model !== want) { f.root.remove(this.form.fig.root); this.form = null; f.body.visible = true; }
-    if (want && !this.form) {
+    if (want && !this.form && !ready(want)) void request([want]); // (the beast's model still on its way: herself till it's in)
+    if (want && !this.form && ready(want)) {
       const fig = makeFigure(want, want === 'bear' ? 1.5 : 1.15);
       fig.root.position.set(0, 0, 0); f.root.add(fig.root); this.form = { fig, model: want }; f.body.visible = false;
       const pos = f.root.position; this.fx.ring(new THREE.Vector3(pos.x, 0.1, pos.z), 1.4, 0x8ad05a, 0.45, 0.3); this.fx.sparksAt(new THREE.Vector3(pos.x, 0.6, pos.z), new THREE.Vector3(0, 0.8, 0), 16, 0xc0f080);
@@ -1396,6 +1410,7 @@ export class View {
       this.pet = { fig, family: pt.family, shadow: this.blob(fam.radius * 1.4), lastPos: new THREE.Vector2(pt.pos.x, pt.pos.z), biteT: 9, down: false, flashT: 0 };
     }
     if (this.pet && fam.totem) { const r = this.pet.fig.root; r.position.set(pt.pos.x, 0, pt.pos.z); r.rotation.y = pt.facing; this.pet.shadow.position.set(pt.pos.x, 0.015, pt.pos.z); return; }
+    if (!this.pet && !enemyReady(fam.model)) return; // (its model still on its way)
     if (!this.pet) {
       const fig = makeFigure(fam.model as ModelKey, fam.height);
       this.scene.add(fig.root);

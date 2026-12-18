@@ -6,6 +6,7 @@
 // him unarmoured: bare-headed, a brown cloth shirt (no cape), brown cloth trousers, bare hands and sandals; empty
 // hands show the knight's own sword and round shield.
 import { figureHeights, keepPaint, paintFigure } from './paint';
+import { asset } from './asset';
 import * as THREE from 'three';
 import { ARMOUR_SLOTS, EPIC_SETS, armourType, bracketOf, type ClassId, type GearSlot, type Item, type Style, type WeaponType } from '../engine/loot';
 import type { Figure } from './models';
@@ -36,7 +37,7 @@ function armourTextures(kind: 'armour' | 'leather' | 'cloth' = 'armour'): THREE.
   if (textures[kind]) return textures[kind];
   const loader = new THREE.TextureLoader();
   return (textures[kind] = Array.from({ length: 6 }, (_, i) => {
-    const t = loader.load(`${import.meta.env.BASE_URL}models/${kind}_${i}.webp`);
+    const t = loader.load(asset(`models/${kind}_${i}.webp`));
     t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; // (as glTF textures are)
     return t;
   }));

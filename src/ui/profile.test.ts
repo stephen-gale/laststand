@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Item } from '../engine/loot';
 import { compare, equip, learnLook, looksFor, parseProfile, shownWorn, worth, type Profile } from './profile';
-import { handsOf } from '../engine/loot';
+import { handsOf, styleLevel } from '../engine/loot';
+import { STYLE_LEVEL } from '../engine/tuning';
 import { zone, zoneSeed } from '../engine/world';
 
 const ring = (level: number, stats: Item['stats']): Item => ({ id: level, kind: 'chest', name: 'Test', level, suffixes: [], stats, material: 'plate', armour: 10 });
@@ -16,6 +17,11 @@ describe('gear comparison', () => {
     expect(compare(p, str)).toBe('up');
     const q = { cls: 'knight', level: 12, worn: { chest: str }, bag: [] } as never;
     expect(compare(q, ring(12, { agi: 7 }))).toBe('down');
+  });
+  it('goes by the armour you see, not the item level: a level up with the same armour and a point less Spirit is worse', () => {
+    const worn = ring(7, { str: 2, spi: 3 }), next = ring(8, { str: 2, spi: 2 });
+    expect(compare({ cls: 'knight', level: 8, worn: { chest: worn }, bag: [] } as never, next)).toBe('down');
+    expect(compare({ cls: 'knight', level: 8, worn: { chest: worn }, bag: [] } as never, { ...next, armour: 12 })).toBe('up');
   });
 });
 
@@ -61,6 +67,10 @@ describe('off hand', () => {
     expect(handsOf('rogue', 'one')).toEqual(['main', 'off']);
     expect(handsOf('paladin', 'one')).toEqual(['main']);
     expect(handsOf('druid', 'one')).toEqual(['main']);
+    // No off hand to choose until Dual Wield's learnt (Steve, 2026-12-18).
+    expect(handsOf('knight', 'one', STYLE_LEVEL.dual - 1)).toEqual(['main']);
+    expect(handsOf('knight', 'one', STYLE_LEVEL.dual)).toEqual(['main', 'off']);
+    expect(handsOf('rogue', 'one', styleLevel('rogue', 'dual') - 1)).toEqual(['main']);
   });
   it("a Paladin's off-hand weapon from an old save goes back into the bag, and equip won't put one there", () => {
     const p = parseProfile(JSON.stringify({ cls: 'paladin', level: 20, worn: { off: { ...sword, id: 7 } }, bag: [{ ...sword, id: 8 }], nextItem: 9 }));

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { asset } from './ui/asset';
 import { heightAt } from './ui/terrain';
 // Fonts (bundled, so it works offline), as WoW's: Marcellus for all the text (for Friz Quadrata), Metamorphous for
 // quest titles and the logo (for Morpheus), Spectral's figures (style.css), Alegreya Sans for the numbers flying off hits.
@@ -37,7 +38,7 @@ import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, FRAMES_CLEAR, 
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigOf, popsOf } from './ui/classes';
 import { figureOf, loadModels, type ModelKey } from './ui/models';
 import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_NAMES, factionOf, raceOf, racesFor, type Faction, type RaceId } from './ui/races';
-import { View, LOOT_COLOURS, enemyFigure, idleClip } from './ui/view';
+import { View, LOOT_COLOURS, enemyFigure, enemyModel, enemyReady, idleClip } from './ui/view';
 import { GFX, GFX_CHOICES, GFX_DEFAULT, LOOKS, STANDOUT, U, applyLook, applyStandout, saveGfx, type Gfx } from './ui/gfx';
 import { MiniMap, type Goal, type Mark } from './ui/minimap';
 import { FLIGHT_NEW, type GiverMark } from './ui/folk';
@@ -187,7 +188,13 @@ async function start() {
   ensureTestCharacter(); // (the top-level test character, always in the roster: roster.ts)
   const me = loadProfile(), hero = figureOf(me.cls, raceOf(me));
   const heroes = [hero, ...characters().map(r => figureOf(r.cls, r.race))]; // (every character's, for the character select's dais)
-  await loadModels(import.meta.env.BASE_URL, (d, t) => { $('load').style.width = `${d / t * 100}%`; }, [...new Set(heroes)]); // (the heroes' races' models, if not Human's)
+  // Only what's needed to start is waited for: the heroes, and the mobs about him where he left off (and the Druid's
+  // beasts, the pet); the rest come in the background (models.ts loadModels).
+  const run = loadRun(), here = run ? [...run.state.enemies.map(e => e.type), ...zone(run.state.worldSeed).camps.flatMap(c => c.enemies)] : [];
+  const need = [...new Set(here)].map(t => enemyModel(t)[0]);
+  if (me.cls === 'druid') need.push('bear', 'tiger');
+  if (run?.state.pet) need.push(PET_FAMILIES[run.state.pet.family].model as ModelKey);
+  await loadModels(import.meta.env.BASE_URL, (d, t) => { $('load').style.width = `${d / t * 100}%`; }, [...new Set(heroes)], need); // (the heroes' races' models, if not Human's)
 
   const view = new View(canvas, $('pops'), WORLD_SEED);
   view.setClass(me.cls, raceOf(me)); // (the Knight, the Archer or the Mage, as their race)
@@ -575,7 +582,7 @@ async function start() {
   const giverName = (g: Giver, k: number) => g.status === 'done' && g.dest ? (g.out ? contactOf(g.where, g.out).name : giverOf(g.where as WildKind, g.at ?? k).name) : personOf(g, k).name;
   /** A zone's painted icon on the flight master's list (public/zones, scripts/blender/zone_icons.py; Steve 2026-12-16:
    *  to know them at a glance); the city's, the Alliance's lion. */
-  const zoneIcon = (k: ZoneKind) => k === 'town' ? `<i class="zi city">${gameIcon('faction_alliance')}</i>` : `<i class="zi"><img src="${import.meta.env.BASE_URL}zones/${k}.webp" alt=""></i>`; // (each zone goes by its WoW namesake)
+  const zoneIcon = (k: ZoneKind) => k === 'town' ? `<i class="zi city">${gameIcon('faction_alliance')}</i>` : `<i class="zi"><img src="${asset(`zones/${k}.webp`)}" alt=""></i>`; // (each zone goes by its WoW namesake)
   /** The flight master's list: your town, and every zone out in the wild (laid out afresh each time you fly there, so
    *  only the town has a name here), those your quests need marked with the quest sword. */
   const openFlight = () => {
@@ -1068,7 +1075,7 @@ async function start() {
   const itemTip = (el: HTMLElement, id: number) => {
     const it = profile.bag.find(i => i.id === id);
     if (!it) return;
-    const hands = handsOf(profile.cls, it.kind);
+    const hands = handsOf(profile.cls, it.kind, profile.level); // (no off hand till Dual Wield's learnt)
     const body = !usable(profile.cls, it, profile.level) ? '<button class="tdiscard alt slim">Discard</button>' : hands.length > 1
       ? `<div class="hands">${hands.map(h => `<div class="hand"><small class="hint">vs ${profile.worn[h]?.name ?? `empty ${SLOT_NAMES[h].toLowerCase()}`}</small><div class="diff">${diffLines(it, profile.worn[h])}</div><button class="tequip" data-hand="${h}">${SLOT_NAMES[h]}</button></div>`).join('')}</div>
         <button class="tdiscard alt slim">Discard</button>`
@@ -1468,7 +1475,7 @@ async function start() {
     targetEl.hidden = !e || state.phase !== 'fight';
     if (!e) return;
     const k = `${e.id}|${e.type}`;
-    if (k !== tgtKey) {
+    if (k !== tgtKey && enemyReady(e.type)) { // (its portrait once its model's in)
       tgtKey = k;
       tface.show(e.type, () => enemyFigure(e.type), idleClip(e.type));
       tgtName.textContent = e.rare ?? ENEMY_NAMES[e.type];
@@ -1813,9 +1820,7 @@ void start();
 
 // Installable and playable offline (production builds only).
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && import.meta.env.PROD) {
-  // Check for a new version on every launch; when one takes over, reload once so it shows straight away.
-  const hadController = !!navigator.serviceWorker.controller;
-  let reloaded = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
+  // Check for a new service worker on every launch. No reload when one takes over (Steve 2026-12-18: the loading screen
+  // came twice): the page was fetched fresh anyway, and every file it asks for is by its hash (sw.js).
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
 }
