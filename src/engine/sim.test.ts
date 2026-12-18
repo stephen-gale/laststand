@@ -12,7 +12,7 @@ import { CITY_NAME, SIDE_OUT, WALLED, doorOf, inTown } from './town';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { MARK_NAMES } from './landmarks';
 import { landingPlace, placesOf } from './explore';
-import { pace, JUNK, MONEY, GHOST, HEARTH, PASSIVE, ZONE_LEVEL, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
+import { pace, CLASS_ABILITIES, JUNK, MONEY, GHOST, HEARTH, PASSIVE, ZONE_LEVEL, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
 import type { Enemy, GameEvent, Giver, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -201,8 +201,8 @@ describe('the hit table', () => {
 const defencePct = (s: State) => 1 - mods(s).armour / (mods(s).armour + DEFENCE.armourK);
 
 describe('abilities', () => {
-  it('learned by level: Charge 1, Heroic Strike 2, Cleave 6, Rend 10, Sunder Armour 14, Overpower 22, Thunder Clap 26, Execute 34; the horse at 40', () => {
-    expect(Object.fromEntries([...ABILITY_IDS, 'sunder' as const].map(k => [k, ABILITIES[k].level]))).toEqual({ heroic: 2, charge: 1, cleave: 6, rend: 10, sunder: 14, overpower: 22, thunderclap: 26, execute: 34 });
+  it('learned by level: Charge 1, Heroic Strike 4, Cleave 6, Rend 10, Sunder Armour 14, Overpower 22, Thunder Clap 26, Execute 34; the horse at 40', () => {
+    expect(Object.fromEntries([...ABILITY_IDS, 'sunder' as const].map(k => [k, ABILITIES[k].level]))).toEqual({ heroic: 4, charge: 1, cleave: 6, rend: 10, sunder: 14, overpower: 22, thunderclap: 26, execute: 34 });
     const s = at(ABILITIES.heroic.level - 1, ['goblin', 0, -1.4]); s.player.rage = 100;
     expect(run(s, 5, press('heroic')).events.some(e => e.type === 'ability')).toBe(false);
     expect(run(at(ABILITIES.heroic.level, ['goblin', 0, -1.4]), 1, k => ({ ability: k === 0 ? 'heroic' : null })).events.some(e => e.type === 'noRage')).toBe(true); // (no rage)
@@ -221,18 +221,18 @@ describe('abilities', () => {
   });
 
   it('Heroic Strike: a blow of its own at once (more damage), paid when used, on the global cooldown; it gives no rage', () => {
-    const s = sure(at(2, ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.enemies[0].cd = 99; s.player.rage = 50;
+    const s = sure(at(4, ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.enemies[0].cd = 99; s.player.rage = 50;
     const r = run(s, secs(0.5), k => ({ strike: k === 0, ability: k === 0 ? 'heroic' : null }));
     const hit = r.events.find(e => e.type === 'hit') as { damage: number; kind: string };
     expect(hit.kind).toBe('heroic');
     expect(hit.damage).toBe(Math.round((AUTO.shield.damage + 43 * ABILITIES.heroic.bonus) * dealtBy(s.level - 3, s.level) * mods(s).out));
     expect(r.s.player.rage).toBeCloseTo(50 - ABILITIES.heroic.rage);
     // Out of reach, nothing (and nothing paid).
-    const far = sure(at(2, ['brute', 0, -9])); far.player.rage = 50;
+    const far = sure(at(4, ['brute', 0, -9])); far.player.rage = 50;
     const f = run(far, 5, k => ({ ability: k === 0 ? 'heroic' : null }));
     expect(f.s.player.rage).toBe(50); expect(f.events.some(e => e.type === 'noRage')).toBe(true);
     // A plain swing gives rage.
-    const p = sure(at(2, ['brute', 0, -1.6])); p.enemies[0].hp = 9999; p.enemies[0].cd = 99;
+    const p = sure(at(4, ['brute', 0, -1.6])); p.enemies[0].hp = 9999; p.enemies[0].cd = 99;
     expect(run(p, secs(0.5), k => ({ strike: k === 0 })).s.player.rage).toBeCloseTo(RAGE.swing * AUTO.shield.speed);
   });
 
@@ -418,7 +418,12 @@ describe('the world', () => {
       for (const h of t.pieces.filter(p => p.r > 0.6 && p !== bar && !p.kind.startsWith('_'))) expect(Math.hypot(h.x - door.x, h.z - door.z), `${seed} ${h.kind}`).toBeGreaterThan(h.r + 1);
       expect(t.lanes).toHaveLength(houses.length);
       for (const [door, to] of t.lanes) expect(t.streets.some(([a, b]) => Math.abs(Math.hypot(b.x - a.x, b.z - a.z) - Math.hypot(to.x - a.x, to.z - a.z) - Math.hypot(b.x - to.x, b.z - to.z)) < 1e-6)).toBe(true), expect(Math.hypot(door.x - to.x, door.z - to.z)).toBeLessThan(40);
-      expect(t.gates.map(g => g.side).sort()).toEqual(['e', 'n', 's', 'w']); // (the grand north gate open on to the Goldmeadows)
+      expect(t.gates.map(g => g.side).sort()).toEqual(['e', 'n', 'w']); // (the grand north gate open on to the Goldmeadows)
+      // (The old south gate walled up, Steve 2026-12-18: no banners, guards or street by the south wall.)
+      const south = t.z + t.deep / 2;
+      expect(t.pieces.filter(p => p.kind.startsWith('t_flag_') && south - p.z < 4), `${seed}`).toHaveLength(0);
+      expect(t.folk.filter(f => f.kind === 'folk_guard_human' && f.giver === undefined)).toHaveLength(0);
+      expect(t.streets.some(([a, b]) => south - Math.max(a.z, b.z) < 4), `${seed}`).toBe(false);
       // (One quest giver, the gate warden just inside the grand north gate; the rest are out in the settlements.)
       const north = t.gates.find(g => g.side === 'n')!;
       expect(t.givers).toHaveLength(1); expect(t.givers[0].z - north.at.z).toBeGreaterThan(3); expect(Math.hypot(t.givers[0].x - north.at.x, t.givers[0].z - north.at.z)).toBeLessThan(10);
@@ -749,7 +754,9 @@ describe('a run', () => {
     let r = run(s, 1, { talk: k }); expect(r.s.givers[k].status).toBe('taken');
     r.s.givers[k].have = questDef(r.s, 'chiefBoars').need; r.s.givers[k].status = 'done'; r.s.xp += 5 * 2; // (a few boars' XP)
     r = run(r.s, 1, { talk: k, pick: 0 });
-    expect(r.s.level).toBeGreaterThanOrEqual(2);
+    // (Past level 4 by then, when the first abilities come to train, as WoW's, with the coins for one: Steve 2026-12-18.)
+    expect(r.s.level).toBeGreaterThanOrEqual(Math.min(...(CLASS_ABILITIES.knight as readonly AbilityId[]).map(a => ABILITIES[a].level).filter(l => l > 1)));
+    const coin = r.events.find(e => e.type === 'questDone'); expect(coin && coin.type === 'questDone' && coin.coin).toBeGreaterThanOrEqual(MONEY.train(4));
     expect(r.s.givers[k]).toMatchObject({ quest: 'trainer', status: 'offer', step: 2 });
     r = run(r.s, 1, { talk: k }); expect(r.s.givers[k].status).toBe('done'); // (carried: done at once)
     expect(objectives(r.s)).not.toContainEqual(giverAt(r.s, k)); // (not back to him)
@@ -1009,9 +1016,9 @@ describe('a run', () => {
 
 describe('rage', () => {
   it('your swings give rage, and so does being hit; it never drains', () => {
-    const s = sure(at(2, ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.enemies[0].cd = 99;
+    const s = sure(at(4, ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.enemies[0].cd = 99;
     expect(run(s, secs(0.4), k => ({ strike: k === 0 })).s.player.rage).toBeCloseTo(RAGE.swing * AUTO.shield.speed);
-    const h = at(2, ['goblin', 0, -1.2]); h.fx = { dodge: -1, parry: -1, block: -1 }; h.enemies[0].cd = 0; h.enemies[0].token = true;
+    const h = at(4, ['goblin', 0, -1.2]); h.fx = { dodge: -1, parry: -1, block: -1 }; h.enemies[0].cd = 0; h.enemies[0].token = true;
     const hr = run(h, secs(1.5));
     expect(hr.s.player.hp).toBeLessThan(100);
     expect(hr.s.player.rage).toBeGreaterThanOrEqual(RAGE.taken * (100 - hr.s.player.hp) / 100 - 0.01); // (and he hits back, which gives more)
@@ -1795,7 +1802,7 @@ describe('the Archer', () => {
   });
   it('knows only her own moves, by level (Concussive Shot first); Arcane Shot fires an instant arrow that hits hard', () => {
     expect(mods(archer(1)).knows('concussive')).toBe(true); expect(mods(archer(1)).knows('arcane')).toBe(false);
-    const s = archer(2, ['brute', 0, -10]); s.enemies[0].hp = 99999; s.player.rage = 100;
+    const s = archer(4, ['brute', 0, -10]); s.enemies[0].hp = 99999; s.player.rage = 100;
     expect(mods(s).knows('arcane')).toBe(true); expect(mods(s).knows('heroic')).toBe(false);
     const r = run(s, secs(3), press('arcane')); // (at once, on the global cooldown)
     expect(r.s.player.rage).toBeLessThan(100);
@@ -1811,7 +1818,7 @@ describe('the Archer', () => {
     expect(after.s.trap).toBeNull();
   });
   it('Concussive Shot, as Charge: gives Focus, slows its target, has a cooldown', () => {
-    const s = archer(2, ['brute', 0, -8]); s.enemies[0].hp = 99999;
+    const s = archer(4, ['brute', 0, -8]); s.enemies[0].hp = 99999;
     const r = run(s, secs(0.6), press('concussive'));
     expect(r.s.player.rage).toBeGreaterThanOrEqual(-ABILITIES.concussive.rage);
     expect(r.s.enemies[0].slow).toBeGreaterThan(0);
@@ -1912,13 +1919,13 @@ describe('the Mage', () => {
     expect(events.some(e => e.type === 'swing')).toBe(false);
   });
   it('her spells by level (Frostbolt first), each answering under its own name; Fire Blast hits hard', () => {
-    expect(mods(mage(1)).knows('frostbolt')).toBe(true); expect(mods(mage(1)).knows('fireblast')).toBe(false); expect(mods(mage(2)).knows('arcane')).toBe(true);
-    const s = mage(2, ['brute', 0, -10]); s.enemies[0].hp = 99999; s.player.rage = 100;
+    expect(mods(mage(1)).knows('frostbolt')).toBe(true); expect(mods(mage(1)).knows('fireblast')).toBe(false); expect(mods(mage(4)).knows('arcane')).toBe(true);
+    const s = mage(4, ['brute', 0, -10]); s.enemies[0].hp = 99999; s.player.rage = 100;
     const r = run(s, secs(3), press('fireblast'));
     expect(r.s.player.rage).toBeLessThan(100);
     expect(r.events.some(e => e.type === 'ability' && e.id === 'fireblast')).toBe(true);
     expect(r.events.some(e => e.type === 'hit' && e.id === 1 && e.kind === 'heroic')).toBe(true);
-    const f = run(mage(2, ['brute', 0, -8]), secs(0.6), press('frostbolt'));
+    const f = run(mage(4, ['brute', 0, -8]), secs(0.6), press('frostbolt'));
     expect(f.s.player.rage).toBeGreaterThanOrEqual(-ABILITIES.frostbolt.rage); expect(f.s.enemies[0].slow).toBeGreaterThan(0); expect(f.s.player.chargeCd).toBeGreaterThan(0);
   });
   it('the same damage as the Archer, move for move', () => {
@@ -1969,7 +1976,7 @@ describe('the Priest', () => {
   };
   it('her spells by level (Mind Flay first), each answering under its own name, dealing what the Hunter\'s twin deals', () => {
     expect(mods(priest(1)).knows('mindflay')).toBe(true); expect(mods(priest(1)).knows('mindblast')).toBe(false);
-    const s = priest(2, ['brute', 0, -10]); s.enemies[0].hp = 99999; s.player.rage = 100;
+    const s = priest(4, ['brute', 0, -10]); s.enemies[0].hp = 99999; s.player.rage = 100;
     const r = run(s, secs(3), press('mindblast'));
     expect(r.events.some(e => e.type === 'ability' && e.id === 'mindblast')).toBe(true);
     expect(r.events.some(e => e.type === 'ability' && e.id === 'arcane')).toBe(false);
@@ -2069,7 +2076,7 @@ describe('the Warlock', () => {
     expect(run(b.s, 1, { tame: 'wolf' }).s.petFamily).toBe('imp');
   });
   it('his spells as the Hunter\'s moves, under their own names', () => {
-    const s = warlock(2, ['brute', 0, -10]); s.enemies[0].hp = 99999; s.player.rage = 100;
+    const s = warlock(4, ['brute', 0, -10]); s.enemies[0].hp = 99999; s.player.rage = 100;
     const r = run(s, secs(3), press('shadowbolt'));
     expect(r.events.some(e => e.type === 'ability' && e.id === 'shadowbolt')).toBe(true);
     expect(r.events.some(e => e.type === 'hit' && e.id === 1 && e.kind === 'heroic')).toBe(true);
@@ -2089,7 +2096,7 @@ describe('the Druid', () => {
     expect(mods(druid(10)).blockChance).toBe(0);
   });
   it('her moves as the Warrior\'s, under their own names', () => {
-    const s = sure(druid(2, ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.player.rage = 50;
+    const s = sure(druid(4, ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.player.rage = 50;
     const r = run(s, secs(0.5), press('claw'));
     expect(r.events.some(e => e.type === 'ability' && e.id === 'claw')).toBe(true);
     expect(r.events.some(e => e.type === 'hit' && e.kind === 'heroic')).toBe(true);
@@ -2121,7 +2128,7 @@ describe('the Shaman', () => {
     expect([mail, plate].map(i => usable('shaman', i))).toEqual([true, false]);
     let seed = 3;
     for (let k = 0; k < 60; k++) { let it; [it, seed] = rollItem(seed, 2, k, 'green', 20, 'shaman'); if (['head', 'chest', 'legs'].includes(it.kind)) expect(it.material).toBe('mail'); }
-    const s = shaman(2, ['brute', 0, -10]); s.enemies[0].hp = 99999; s.player.rage = 100;
+    const s = shaman(4, ['brute', 0, -10]); s.enemies[0].hp = 99999; s.player.rage = 100;
     expect(run(s, secs(3), press('lightningbolt')).events.some(e => e.type === 'ability' && e.id === 'lightningbolt')).toBe(true);
   });
 });
@@ -2133,14 +2140,14 @@ describe('the Paladin', () => {
     s.kit = kitOf({ main: mace(9, level), shield: { id: 8, kind: 'shield', name: 's', level, armour: 10, suffixes: [], stats: {} } }, 'paladin'); setStyle(s, 'shield'); return s;
   };
   it('Hammer of Justice is thrown: he stays put, it flies, stuns where it lands and gives Mana', () => {
-    const s = paladin(2, ['brute', 0, -9]); s.enemies[0].hp = 99999; s.player.rage = 0;
+    const s = paladin(4, ['brute', 0, -9]); s.enemies[0].hp = 99999; s.player.rage = 0;
     const r = run(s, secs(1), press('hammerjustice'));
     expect(r.events.some(e => e.type === 'ability' && e.id === 'hammerjustice')).toBe(true);
     expect(r.events.some(e => e.type === 'shot' && e.mine && e.kind === 'hammer')).toBe(true);
     expect(Math.hypot(r.s.player.pos.x - s.player.pos.x, r.s.player.pos.z - s.player.pos.z)).toBeLessThan(0.5);
     expect(r.events.some(e => e.type === 'hit' && e.kind === 'charge')).toBe(true);
     expect(r.s.player.rage).toBeGreaterThan(0);
-    expect(run(paladin(2, ['brute', 0, -1.5]), secs(1), press('hammerjustice')).events.some(e => e.type === 'ability' && e.id === 'hammerjustice')).toBe(true); // (close up too)
+    expect(run(paladin(4, ['brute', 0, -1.5]), secs(1), press('hammerjustice')).events.some(e => e.type === 'ability' && e.id === 'hammerjustice')).toBe(true); // (close up too)
   });
   it('the Warrior\'s numbers move for move; plate, maces and swords, a shield or a two-hander, never two weapons', () => {
     const dealt = (cls: 'knight' | 'paladin', id: AbilityId) => {
@@ -2163,7 +2170,7 @@ describe('the Rogue', () => {
     s.kit = kitOf({ main: blade(9, level) }, 'rogue'); setStyle(s, 'shield'); return s;
   };
   it('her moves by level (Cheap Shot first, Garrote at 6 as Rend, Eviscerate at 18 as Execute), each answering under its own name', () => {
-    expect(mods(rogue(1)).knows('cheapshot')).toBe(true); expect(mods(rogue(1)).knows('sinister')).toBe(false); expect(mods(rogue(2)).knows('heroic')).toBe(true);
+    expect(mods(rogue(1)).knows('cheapshot')).toBe(true); expect(mods(rogue(1)).knows('sinister')).toBe(false); expect(mods(rogue(4)).knows('heroic')).toBe(true);
     expect(mods(rogue(5)).knows('garrote')).toBe(false); expect(mods(rogue(6)).knows('garrote')).toBe(true); expect(mods(rogue(17)).knows('eviscerate')).toBe(false); expect(mods(rogue(18)).knows('eviscerate')).toBe(true);
     const s = sure(rogue(18, ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.player.rage = 50;
     const r = run(s, secs(0.5), press('sinister'));

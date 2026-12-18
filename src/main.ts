@@ -240,12 +240,12 @@ async function start() {
     return { all, hidden: all.filter((_, i) => !known.includes(i)) };
   };
   // Tap the mini map: the zone's map takes over the screen (the game waits); its World map button zooms out to every
-  // zone (worldMap.ts), and a zone tapped there zooms in to its map. × closes it.
-  const worldmap = $('worldmap'), wmCanvas = worldmap.querySelector('canvas')!, wmTitle = worldmap.querySelector('.ttl')!, wmBack = worldmap.querySelector('.world') as HTMLButtonElement;
+  // zone (worldMap.ts), and a zone tapped there zooms in to its map; Back there returns to the zone map you came from. Close under them (or ×) closes it.
+  const worldmap = $('worldmap'), wmCanvas = worldmap.querySelector('canvas')!, wmTitle = worldmap.querySelector('.ttl')!, wmBack = worldmap.querySelector('.world') as HTMLButtonElement, wmReturn = worldmap.querySelector('.back') as HTMLButtonElement;
   const elsewhere = new MiniMap(document.createElement('canvas')); // (another zone's map, drawn from the world map)
-  let mapShows: ZoneKind | 'world' = 'world';
+  let mapShows: ZoneKind | 'world' = 'world', lastZoneMap: ZoneKind | null = null;
   const showZoneMap = (k: ZoneKind) => {
-    mapShows = k; wmBack.hidden = false; worldmap.classList.remove('wide');
+    mapShows = k; lastZoneMap = k; wmBack.hidden = false; wmReturn.hidden = true; worldmap.classList.remove('wide');
     wmTitle.textContent = k === 'town' ? townOf(state).name : `${BIOME_LABEL[k]}${k in ZONE_LEVEL ? ` (${ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]})` : ''}`;
     if (k === hereKind(state)) { minimap.drawAll(wmCanvas, state.player.pos, state.player.facing, mapGoals(), mapMarks(), fogOf()); return; }
     const z = zone(zoneSeed(state.townSeed, k));
@@ -256,7 +256,7 @@ async function start() {
     elsewhere.drawAll(wmCanvas, null, 0, [], marks, fogOf(k, z));
   };
   const showWorldMap = () => {
-    mapShows = 'world'; wmBack.hidden = true; worldmap.classList.add('wide'); wmTitle.textContent = 'The World';
+    mapShows = 'world'; wmBack.hidden = true; wmReturn.hidden = false; worldmap.classList.add('wide'); wmTitle.textContent = 'The World';
     drawWorldMap(wmCanvas, { here: hereKind(state), pos: state.player.pos, facing: state.player.facing, quests: state.questZone ?? null, crumb: state.crumb ?? null,
       known: k => k === 'town' || knowsPath(state, k), explored: k => k === 'town' ? 1 : (n => n ? exploredIn(state, k).length / n : 0)(placeCount(k)) });
   };
@@ -269,13 +269,16 @@ async function start() {
     showZoneMap(hereKind(state));
   });
   wmBack.addEventListener('click', e => { e.stopPropagation(); showWorldMap(); });
+  wmReturn.addEventListener('click', e => { e.stopPropagation(); showZoneMap(lastZoneMap ?? hereKind(state)); });
   wmCanvas.addEventListener('click', e => {
     if (mapShows !== 'world') return;
     e.stopPropagation();
     const k = worldMapAt(wmCanvas, e.offsetX, e.offsetY);
     if (k) showZoneMap(k);
   });
-  worldmap.querySelector('.x')!.addEventListener('click', () => { worldmap.hidden = true; paused = false; last = performance.now(); });
+  const closeMap = () => { worldmap.hidden = true; paused = false; last = performance.now(); };
+  worldmap.querySelector('.x')!.addEventListener('click', closeMap);
+  worldmap.querySelector('.close')!.addEventListener('click', closeMap);
   /** What a level brings that you didn't have: an ability, a fighting style or the horse. */
   const LEARN_LINE: Record<string, string> = {
     heroic: 'Your next swing hits harder', charge: 'Rush an enemy and stun it', cleave: 'Your next swing hits two',
@@ -387,7 +390,7 @@ async function start() {
     const b = townOf(state).pieces.find(q => q.kind.startsWith(CLASS_UI[CLS].trainer.piece));
     const where = CLASS_UI[CLS].trainer.name;
     return { icon: '', name: 'Talents', kind: 'Talent point', building: b, seen: () => { profile.talentCard = true; },
-      line: `Every level from now on brings a talent point. Talents make your abilities stronger or change how they work.<br><br>When you go back to your city, spend them at the <b>${where}</b>: fly there from any flight master.` };
+      line: `Every other level from now on brings a talent point. Talents make your abilities stronger or change how they work.<br><br>When you go back to your city, spend them at the <b>${where}</b>: fly there from any flight master.` };
   };
   /** The card that explains transmog (Steve, 2026-12-17): once per character, the first time they come into their city
    *  after spending a talent point (so never on the visit they spent it, with the trainer still on their mind). */
@@ -1544,7 +1547,8 @@ async function start() {
             if (e.type === 'levelUp') {
               // The ding: a big banner, a golden flash over the screen and a moment of slow motion.
               const opened = ZONES.filter(k => ZONE_LEVEL[k as keyof typeof ZONE_LEVEL] === e.level); // (a zone whose quests start at this level: ZONE_LEVEL)
-              showBanner(`Level ${e.level}`, opened.length ? `Quests now in ${opened.map(k => BIOME_LABEL[k]).join(', ')}` : 'Talent point gained');
+              const point = pointsAt(e.level) > pointsAt(e.level - 1); // (a point only every other level from TALENT_LEVEL)
+              showBanner(`Level ${e.level}`, opened.length ? `Quests now in ${opened.map(k => BIOME_LABEL[k]).join(', ')}` : point ? 'Talent point gained' : 'Level up!');
               document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding');
               slowmo = Math.max(slowmo, 0.5); profile.level = state.level; profile.xp = state.xp; saveProfile(profile);
               learnQueue.push(...learnedAt(e.level));

@@ -975,7 +975,7 @@ export const CITY_MARGIN = 16, CITY_SCENERY = 40;
 export const CITY_OUT = 26;
 
 /** Your city: a zone of its own, the big walled town in the middle of the grid with the forest thick all round it (its
- *  gates shut: you leave by the flight master, by the south gate inside, where you land; its barracks and archery range by the north wall). */
+ *  east and west gates shut, the south one walled up: you leave by the grand north gate or the flight master, near the south wall, where you land; its barracks and archery range by the north wall). */
 /** The city's own seed, whatever the character's town seed (its clutter, its townsfolk). */
 const CITY_SEED = 4242;
 function townZone(_seed: number): Zone {

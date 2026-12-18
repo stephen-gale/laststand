@@ -265,7 +265,7 @@ export const PASSIVES = {
   priest: ['weaving', 'pwshield'] as AbilityId[], warlock: ['shadowvuln', 'demon'] as AbilityId[], paladin: ['crusader'] as AbilityId[], shaman: ['stormstrike', 'searing'] as AbilityId[], druid: ['faeriefire'] as AbilityId[],
 } as const;
 export const ABILITIES = {
-  heroic: { name: 'Heroic Strike', level: 2, rage: 15, bonus: 0.9 }, // + this many swings' damage
+  heroic: { name: 'Heroic Strike', level: 4, rage: 15, bonus: 0.9 }, // + this many swings' damage
   charge: { name: 'Charge', level: 1, rage: -15 }, // gives rage (the resource builder, from level 1)
   cleave: { name: 'Cleave', level: 6, rage: 20, bonus: 0.4, targets: 2, radius: 2.6 }, // the swing hits this many, each + bonus
   rend: { name: 'Rend', level: 10, rage: 10, ticks: 3, every: 3, damage: 0.4 }, // a bleed: each tick
@@ -275,7 +275,7 @@ export const ABILITIES = {
   execute: { name: 'Execute', level: 34, rage: 15, below: 0.2, damage: 3 }, // a target under 20% health
   // The Archer's (Focus for rage): all ranged (no melee moves or weapons). Shots are instant (no stopping), at her target
   // anywhere in Auto Shot's range; each `damage` is in normal shots (an ability's unit).
-  arcane: { name: 'Arcane Shot', level: 2, rage: 15, bonus: 0.9 }, // on her next Auto Shot (as Heroic Strike): + this many units
+  arcane: { name: 'Arcane Shot', level: 4, rage: 15, bonus: 0.9 }, // on her next Auto Shot (as Heroic Strike): + this many units
   concussive: { name: 'Concussive Shot', level: 1, rage: -15, damage: 0.3, daze: 4, cooldown: 5 }, // as Charge: gives Focus, a light shot slowing everything the target does for `daze` s
   multishot: { name: 'Multi-Shot', level: 6, rage: 20, share: 0.8, targets: 3, radius: 7 }, // on her next Auto Shot (as Cleave): an arrow each at her target and the nearest others round it, each `share` of the shot
   sting: { name: 'Poison Sting', level: 10, rage: 10, ticks: 3, every: 3, damage: 0.4 }, // poison: each tick (as Rend)
@@ -287,7 +287,7 @@ export const ABILITIES = {
   killshot: { name: 'Kill Shot', level: 34, rage: 15, below: 0.2, damage: 3 }, // a target under 20% health (as Execute)
   // The Mage's (Mana for Focus; Classic WoW's mage spells): each works as its Archer twin (TWIN), with its numbers, all
   // instant (no cast bars, as every move in the game). Here for their names and levels.
-  fireblast: { name: 'Fire Blast', level: 2, rage: 15 }, // as Arcane Shot: instant
+  fireblast: { name: 'Fire Blast', level: 4, rage: 15 }, // as Arcane Shot: instant
   frostbolt: { name: 'Frostbolt', level: 1, rage: -15 }, // as Concussive Shot: gives Mana, chills (slows) her target
   missiles: { name: 'Arcane Missiles', level: 18, rage: 20 }, // as Multi-Shot: her target and the nearest others round it
   ignite: { name: 'Ignite', level: 10, rage: 10 }, // as Poison Sting: her target burns
@@ -299,7 +299,7 @@ export const ABILITIES = {
   // The Rogue's (Energy for rage; Classic WoW's rogue moves): each works as its Warrior twin (TWIN), with its numbers.
   // Learned at their twins' levels (Steve: Garrote in Rend's place at 6, Eviscerate in Execute's at 18).
   cheapshot: { name: 'Cheap Shot', level: 1, rage: -15 }, // as Charge: a dash from the shadows, a stun and Energy
-  sinister: { name: 'Sinister Strike', level: 2, rage: 15 }, // as Heroic Strike
+  sinister: { name: 'Sinister Strike', level: 4, rage: 15 }, // as Heroic Strike
   bladeflurry: { name: 'Blade Flurry', level: 6, rage: 20 }, // as Cleave
   eviscerate: { name: 'Eviscerate', level: 34, rage: 15 }, // as Execute: a target under 20% health
   expose: { name: 'Expose Armour', level: 14, rage: 0 }, // a passive, as Sunder Armour: Sinister Strike's target takes more
@@ -308,7 +308,7 @@ export const ABILITIES = {
   garrote: { name: 'Garrote', level: 10, rage: 10 }, // as Rend: her target bleeds
   // The Priest's (Mana; Classic WoW's priest spells), each as its Hunter twin.
   mindflay: { name: 'Mind Flay', level: 1, rage: -15 }, // as Concussive Shot: gives Mana, her target slowed
-  mindblast: { name: 'Mind Blast', level: 2, rage: 15 }, // as Arcane Shot
+  mindblast: { name: 'Mind Blast', level: 4, rage: 15 }, // as Arcane Shot
   holynova: { name: 'Holy Nova', level: 18, rage: 20 }, // as Multi-Shot: light bursts on her target and those beside it
   swpain: { name: 'Shadow Word: Pain', level: 10, rage: 10 }, // as Poison Sting
   weaving: { name: 'Shadow Weaving', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Mind Blast's target takes more
@@ -318,7 +318,7 @@ export const ABILITIES = {
   holyfire: { name: 'Holy Fire', level: 34, rage: 15 }, // as Kill Shot
   // The Warlock's.
   deathcoil: { name: 'Death Coil', level: 1, rage: -15 }, // as Concussive Shot: his target cowers (slowed)
-  shadowbolt: { name: 'Shadow Bolt', level: 2, rage: 15 }, // as Arcane Shot
+  shadowbolt: { name: 'Shadow Bolt', level: 4, rage: 15 }, // as Arcane Shot
   rainoffire: { name: 'Rain of Fire', level: 6, rage: 20 }, // as Multi-Shot (at its level: Summon Demon is his from 1)
   corruption: { name: 'Corruption', level: 10, rage: 10 }, // as Poison Sting
   shadowvuln: { name: 'Shadow Vulnerability', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Shadow Bolt's target takes more
@@ -328,7 +328,7 @@ export const ABILITIES = {
   drainsoul: { name: 'Drain Soul', level: 34, rage: 15 }, // as Kill Shot
   // The Paladin's (Mana; each as its Warrior twin).
   hammerjustice: { name: 'Hammer of Justice', level: 1, rage: -15 }, // as Charge, thrown (no rush): a stun and Mana
-  judgement: { name: 'Judgement', level: 2, rage: 15 }, // as Heroic Strike
+  judgement: { name: 'Judgement', level: 4, rage: 15 }, // as Heroic Strike
   sealcommand: { name: 'Seal of Command', level: 6, rage: 20 }, // as Cleave
   consecration: { name: 'Consecration', level: 10, rage: 10 }, // as Rend: holy ground under his target
   crusader: { name: 'Judgement of the Crusader', level: 14, rage: 0 }, // a passive, as Sunder Armour: Judgement's target takes more
@@ -337,7 +337,7 @@ export const ABILITIES = {
   hammerwrath: { name: 'Hammer of Wrath', level: 34, rage: 15 }, // as Execute
   // The Shaman's (Mana; each as its Hunter twin).
   frostshock: { name: 'Frost Shock', level: 1, rage: -15 }, // as Concussive Shot
-  lightningbolt: { name: 'Lightning Bolt', level: 2, rage: 15 }, // as Arcane Shot
+  lightningbolt: { name: 'Lightning Bolt', level: 4, rage: 15 }, // as Arcane Shot
   chainlightning: { name: 'Chain Lightning', level: 6, rage: 20 }, // as Multi-Shot
   flameshock: { name: 'Flame Shock', level: 10, rage: 10 }, // as Poison Sting
   stormstrike: { name: 'Stormstrike', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Lightning Bolt's target takes more
@@ -347,7 +347,7 @@ export const ABILITIES = {
   elemastery: { name: 'Elemental Mastery', level: 34, rage: 15 }, // as Kill Shot
   // The Druid's (each as its Warrior twin; Rage in Bear Form, Energy in Cat Form).
   pounce: { name: 'Pounce', level: 1, rage: -15 }, // as Charge
-  claw: { name: 'Claw', level: 2, rage: 15 }, // as Heroic Strike (Maul in Bear Form)
+  claw: { name: 'Claw', level: 4, rage: 15 }, // as Heroic Strike (Maul in Bear Form)
   swipe: { name: 'Swipe', level: 6, rage: 20 }, // as Cleave
   rake: { name: 'Rake', level: 10, rage: 10 }, // as Rend
   faeriefire: { name: 'Faerie Fire', level: 14, rage: 0 }, // a passive, as Sunder Armour: Claw's target takes more
@@ -1079,7 +1079,8 @@ export const MONEY = {
   /** A quest handed in: coins on top of its XP, at the quests' level. */
   quest: (level: number) => Math.round(10 + pace(level) * 5),
   /** Training an ability at your class's trainer, by the level it's learnt at (those of level 1 come free), rounded to
-   *  a clean price (Steve: "cleaner numbers"): 10 copper steps under a silver, 50 under 10 silver, then whole silver. */
+   *  a clean price (Steve: "cleaner numbers"): 10 copper steps under a silver, 50 under 10 silver, then whole silver.
+   *  The first come at level 4 for 10 copper, as WoW's (Steve 2026-12-18: 8c at level 2 wasn't enough). */
   train: (level: number) => { const c = pace(level) ** 2 * 1.2, step = c < 100 ? 10 : c < 1000 ? 50 : 100; return Math.max(10, Math.round(c / step) * step); },
   /** Riding (from MOUNT_LEVEL), bought from your trainer: the big thing to save up for. */
   riding: 20000,
