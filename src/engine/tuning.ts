@@ -256,6 +256,23 @@ export const TWIN: Partial<Record<AbilityId, AbilityId>> = {
 /** A class's own move (or passive) that works as the base class's `id` (the move itself for the Warrior and Hunter). */
 export const ownMove = (cls: ClassKey | undefined, id: AbilityId): AbilityId =>
   ([...CLASS_ABILITIES[cls ?? 'knight'], ...PASSIVES[cls ?? 'knight']] as AbilityId[]).find(x => x !== id && TWIN[x] === id) ?? id;
+/** Ranks (Steve 2026-12-18: "buy ranks of skills to keep the damage increasing, giving them a reason to come back to the
+ *  city every 2 levels all the way to 60"), as WoW's: each button ability gets a new rank every `every` levels from the
+ *  one it's learnt at (Classic's ranks come every 6 to 10 levels; the abilities' learn levels stagger them, so something
+ *  comes to train about every two levels), bought only at the class's trainer in the city for what a new ability of
+ *  that level costs (MONEY.train). An ability grows with your level until its next rank comes out, then holds there
+ *  (its level's share of the damage, `RUN.hp` a six-pace step) until that rank is trained. The traps and fears
+ *  (Frost Trap and its twins) deal no damage, so they have one rank, as do the passives. */
+export const RANK = { every: 8, unranked: ['trap'] as AbilityId[] };
+/** The levels an ability's ranks come at (rank 1 first: the level it's learnt at). */
+export const rankLevels = (id: AbilityId): number[] => {
+  const from: number = ABILITIES[id].level, out = [from];
+  if (RANK.unranked.includes(TWIN[id] ?? id) || Object.values(PASSIVES).some(ps => (ps as readonly AbilityId[]).includes(id))) return out;
+  for (let l = from + RANK.every; l <= 60; l += RANK.every) out.push(l);
+  return out;
+};
+/** How many ranks of an ability a level allows. */
+export const ranksAt = (id: AbilityId, level: number) => rankLevels(id).filter(l => l <= level).length;
 /** The other way: the Archer's move, and the Mage's spell that works as it. */
 export const MAGE_OF: Partial<Record<AbilityId, AbilityId>> = Object.fromEntries([...MAGE_IDS, 'weakness', 'wandspec'].map(m => [TWIN[m as AbilityId], m]));
 /** Learned by level but with no button: Sunder Armour (Heroic Strike sunders), Hunter's Mark (Arcane Shot marks), Tame

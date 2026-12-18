@@ -125,7 +125,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   const difficulty = DIFFICULTY[build.difficulty ?? NORMAL] ? build.difficulty ?? NORMAL : NORMAL, talents = validTalents(build.talents, level, cls);
   const s: State = { tick: 0, seed, worldSeed, townSeed: runSeed(worldSeed), shots: [], phase: 'fight', player: { ...newPlayer(z.start), facing: landFacing(z) }, enemies: [], nextId: 1,
     camps: freshCamps(worldSeed, z),
-    level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], have: { ...build.have },
+    level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.ranks ? { ranks: { ...build.ranks } } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], have: { ...build.have },
     kills: 0, killsBy: {}, givers: [], questZone: 'forest', quests: 0, boss: null, recent: { zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))), paths: (build.recent?.paths ?? Object.keys(build.recent?.done ?? {}) as Ground[]).filter(k => (ZONES as string[]).includes(k)), explored: Object.fromEntries(Object.entries(build.recent?.explored ?? {}).filter(([k]) => (ZONES as string[]).includes(k)).map(([k, v]) => [k, [...(v ?? [])]])), ...(build.recent?.home === 'town' || (ZONES as string[]).includes(build.recent?.home ?? '') ? { home: build.recent!.home } : {}) }, // (home: where the Hearthstone's set, kept with the character) // (paths: a character from before flight masters were found keeps the zones it's handed quests in) // (been: a character from before it was kept starts with the zones flown to lately)
     place: z.kind === 'town' ? 'town' : null };
   s.player.hp = s.player.maxHp = mods(s).maxHp;
@@ -1111,7 +1111,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
       let hits = 0;
       for (const e of s.enemies) {
         if (!targetable(e) || len(sub(e.pos, p.pos)) > d.radius + ENEMIES[e.type].radius) continue;
-        damageEnemy(s, e, mm.unit * d.damage, norm(sub(e.pos, p.pos)), c.knock, true, 'clap', hits ? 0 : c.hitstop, ev);
+        damageEnemy(s, e, mm.unit * d.damage * mm.rank('thunderclap'), norm(sub(e.pos, p.pos)), c.knock, true, 'clap', hits ? 0 : c.hitstop, ev);
         hits++;
         if (alive(e)) e.slow = d.slow; // its attacks (everything it does) slowed
       }
@@ -1182,11 +1182,11 @@ function archerAbility(s: State, p: Player, id: AbilityId, tgt: Enemy | undefine
   if (id === 'arcane' || id === 'multishot') {
     // Arcane Shot: one hard arrow. Multi-Shot: her target and the nearest others round it (Improved Multi-Shot: more).
     const loose = (e: Enemy, damage: number) => fire(s, { kind: boltOf(s), mine: true, owner: 0, from: p.pos, dir: norm(sub(e.pos, p.pos)), speed: RANGED.arrow * 1.2, damage, ability: id, target: e.id }, ev);
-    if (id === 'arcane') loose(t, mm.shotDamage + mm.shotUnit * ABILITIES.arcane.bonus);
+    if (id === 'arcane') loose(t, mm.shotDamage + mm.shotUnit * ABILITIES.arcane.bonus * mm.rank('arcane'));
     else {
       const d = ABILITIES.multishot, near = s.enemies.filter(o => targetable(o) && o !== t && len(sub(o.pos, t.pos)) <= d.radius && inRange(o))
         .sort((a, b) => len(sub(a.pos, t.pos)) - len(sub(b.pos, t.pos))).slice(0, mm.multiTargets - 1);
-      for (const o of [t, ...near]) loose(o, mm.shotDamage * d.share);
+      for (const o of [t, ...near]) loose(o, mm.shotDamage * d.share * mm.rank('multishot'));
     }
     ev.push({ type: 'ability', id }, { type: 'shoot' });
     if (!len(p.vel)) p.facing = angleOf(sub(t.pos, p.pos));
@@ -1229,7 +1229,7 @@ function abilityArrow(s: State, sh: Shot, e: Enemy, ev: GameEvent[]) {
   if (avoided(s, e, ev)) return;
   if (id === 'sting') {
     const d = ABILITIES.sting;
-    e.bleed = d.ticks; e.bleedT = 0; e.poison = true; e.bleedDmg = Math.max(1, Math.round(m.shotUnit * d.damage * m.out * dealtBy(e.level, s.level)));
+    e.bleed = d.ticks; e.bleedT = 0; e.poison = true; e.bleedDmg = Math.max(1, Math.round(m.shotUnit * d.damage * m.rank('sting') * m.out * dealtBy(e.level, s.level)));
     return;
   }
   if (id === 'concussive') { e.slow = Math.max(e.slow, ABILITIES.concussive.daze); ev.push({ type: 'daze', id: e.id, pos: { ...e.pos } }); }
@@ -1239,7 +1239,7 @@ function abilityArrow(s: State, sh: Shot, e: Enemy, ev: GameEvent[]) {
     damageEnemy(s, e, sh.damage, dir, RANGED.knock * (id === 'arcane' ? 2 : 1), id === 'arcane', id === 'arcane' ? 'heroic' : 'strike', id === 'arcane' ? STRIKE.hitstop * 1.4 : RANGED.hitstop, ev, { crit: m.shotCrit });
     return;
   }
-  const dmg = id === 'concussive' ? m.concDamage : id === 'rapidfire' ? m.rapidfire : ABILITIES.killshot.damage;
+  const dmg = (id === 'concussive' ? m.concDamage : id === 'rapidfire' ? m.rapidfire : ABILITIES.killshot.damage) * m.rank(id);
   const BARRAGE = ABILITIES.rapidfire.barrage;
   if (id === 'rapidfire' && m.barrage) {
     // Barrage: everything near the target too.
@@ -1434,13 +1434,13 @@ function autoHit(s: State, p: Player, e: Enemy, hand: 'main' | 'off', w: 'auto' 
     // Cleave: the target and the nearest others in reach, each the swing and a bit.
     const near = s.enemies.filter(o => targetable(o) && o !== e && len(sub(o.pos, p.pos)) <= ABILITIES.cleave.radius + ENEMIES[o.type].radius)
       .sort((a, b) => len(sub(a.pos, p.pos)) - len(sub(b.pos, p.pos))).slice(0, m.cleaveTargets - 1);
-    for (const [k, o] of [e, ...near].entries()) if (!avoided(s, o, ev)) damageEnemy(s, o, base + m.unit * ABILITIES.cleave.bonus, norm(sub(o.pos, p.pos)), SWING.knock * 1.5, true, 'cleave', k ? 0 : SWING.hitstop * 1.6, ev);
+    for (const [k, o] of [e, ...near].entries()) if (!avoided(s, o, ev)) damageEnemy(s, o, base + m.unit * ABILITIES.cleave.bonus * m.rank('cleave'), norm(sub(o.pos, p.pos)), SWING.knock * 1.5, true, 'cleave', k ? 0 : SWING.hitstop * 1.6, ev);
     return;
   }
   if (avoided(s, e, ev)) return;
   const heroic = kind === 'heroic';
   if (heroic && m.knows('sunder')) { e.sunderT = ABILITIES.sunder.time; ev.push({ type: 'sunder', id: e.id, pos: { ...e.pos } }); } // (Sunder Armour: Heroic Strike sunders)
-  damageEnemy(s, e, base + (heroic ? m.unit * ABILITIES.heroic.bonus : 0), dir, heroic ? SWING.knock * 2 : SWING.knock, heroic, heroic ? 'heroic' : 'strike', heroic ? SWING.hitstop * 1.8 : SWING.hitstop, ev, { crit: m.swingCrit, stagger: m.swingStagger && rnd(s) < m.swingStagger ? 0.8 : 0 });
+  damageEnemy(s, e, base + (heroic ? m.unit * ABILITIES.heroic.bonus * m.rank('heroic') : 0), dir, heroic ? SWING.knock * 2 : SWING.knock, heroic, heroic ? 'heroic' : 'strike', heroic ? SWING.hitstop * 1.8 : SWING.hitstop, ev, { crit: m.swingCrit, stagger: m.swingStagger && rnd(s) < m.swingStagger ? 0.8 : 0 });
   // Two-handed swings, and axes, catch others in reach for half.
   if (hand === 'main' && m.splash > 0) {
     const others = s.enemies.filter(o => targetable(o) && o !== e && len(sub(o.pos, p.pos)) <= m.reach + PLAYER.radius + ENEMIES[o.type].radius)
@@ -1457,16 +1457,16 @@ function abilityHit(s: State, p: Player, e: Enemy, id: 'rend' | 'sunder' | 'over
     // Can't be dodged or parried; Sweeping Strikes takes it all the way round.
     const all = m.sweep ? s.enemies.filter(o => targetable(o) && len(sub(o.pos, p.pos)) <= m.reach + 1 + PLAYER.radius + ENEMIES[o.type].radius) : [e];
     if (m.sweep) ev.push({ type: 'shock', pos: { ...p.pos }, radius: m.reach + 1 });
-    all.forEach((o, k) => damageEnemy(s, o, m.unit * m.overpower, norm(sub(o.pos, p.pos)), STRIKE.knock * 2, true, 'overpower', k ? 0 : STRIKE.hitstop * 1.4, ev, { crit: ABILITIES.overpower.crit }));
+    all.forEach((o, k) => damageEnemy(s, o, m.unit * m.overpower * m.rank('overpower'), norm(sub(o.pos, p.pos)), STRIKE.knock * 2, true, 'overpower', k ? 0 : STRIKE.hitstop * 1.4, ev, { crit: ABILITIES.overpower.crit }));
     return;
   }
   if (avoided(s, e, ev)) return;
-  if (id === 'execute') { damageEnemy(s, e, m.unit * ABILITIES.execute.damage, dir, STRIKE.knock * 2, true, 'execute', STRIKE.hitstop * 1.6, ev); return; }
+  if (id === 'execute') { damageEnemy(s, e, m.unit * ABILITIES.execute.damage * m.rank('execute'), dir, STRIKE.knock * 2, true, 'execute', STRIKE.hitstop * 1.6, ev); return; }
   // Sunder Armour: its armour cracked, it takes more from everything for a while (a fresh one starts it again).
   if (id === 'sunder') { e.sunderT = ABILITIES.sunder.time; aggroCamp(s, e.camp); ev.push({ type: 'sunder', id: e.id, pos: { ...e.pos } }); return; }
   // Rend: a bleed, ticking every few seconds (a fresh one replaces it).
   const d = ABILITIES.rend;
-  e.bleed = d.ticks; e.bleedT = 0; e.poison = false; e.bleedDmg = Math.max(1, Math.round(m.unit * d.damage * m.out * dealtBy(e.level, s.level))); // (the first tick at once)
+  e.bleed = d.ticks; e.bleedT = 0; e.poison = false; e.bleedDmg = Math.max(1, Math.round(m.unit * d.damage * m.rank('rend') * m.out * dealtBy(e.level, s.level))); // (the first tick at once)
   aggroCamp(s, e.camp);
 }
 
@@ -1482,7 +1482,7 @@ function chargeImpact(s: State, p: Player, ev: GameEvent[], at: Vec = p.pos) {
     if (!targetable(e)) continue;
     const d = sub(e.pos, at), from = sub(e.pos, p.pos);
     if (len(d) > CHARGE.splash + ENEMIES[e.type].radius) continue;
-    damageEnemy(s, e, m.chargeDamage, norm(len(d) > 0.01 ? d : from), CHARGE.knock, true, 'charge', first ? CHARGE.hitstop : 0, ev);
+    damageEnemy(s, e, m.chargeDamage * m.rank('charge'), norm(len(d) > 0.01 ? d : from), CHARGE.knock, true, 'charge', first ? CHARGE.hitstop : 0, ev);
     if (alive(e)) { e.state = 'stunned'; e.t = CHARGE.stun; e.token = false; }
     first = false;
   }
