@@ -176,7 +176,7 @@ the band's bottom up to five above it.
   each draw is weighted, never a round: a zone or quest not among them weighs 1, one `rank` places back
   1 − (1 − floor) × 0.6^rank (floor 0.15 for zones, 0.1 for quests), so the last zone flown to is about a seventh as
   likely, the one before about half, and so on. A new character, never flown anywhere, gets its first three in
-  the starting zone, the Goldmeadows (code name `plains`; Steve, 2026-12-15). A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · The Sunparched Reach"):
+  the starting zone, the Goldmeadows (code name `plains`; Steve, 2026-12-15). The Goldmeadows' woods are walked through (Steve, 2026-12-18): their trees, and the lone oaks and birches on its grass, don't block you; its boulders, the highland crags and the rock round the zone's edge still do (`Cave.woods`). A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · The Sunparched Reach"):
   **only kills in that zone count** for it, and it's handed in to its giver there. In the city, or with nothing left to do in the zone you're in, the maps and the arrow lead to the flight master (or, while the quests' zone's flight master isn't found, to the pass on the way there). A
   boss quest is a quest like any other (every zone has its boss's lair):
 
