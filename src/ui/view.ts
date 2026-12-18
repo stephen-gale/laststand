@@ -14,7 +14,7 @@ import { CLASS_UI } from './classes';
 import { AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
 import { CELL, campFire, cellProps, zone, zoneKind, zoneSeed, type Cave, type DungeonKind, type ZoneKind } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
-import { QUESTS, con, type Con } from '../engine/talents';
+import { QUESTS, con, killQuest, type Con } from '../engine/talents';
 import { GAME_ICONS, ICON_TURN, TURN_MATRIX } from './gameIcons';
 import type { Rarity } from '../engine/loot';
 import type { Enemy, GameEvent, Shot, State, Vec } from '../engine/types';
@@ -2277,6 +2277,6 @@ export class View {
 }
 
 /** The kinds of mob the quests you have on here ask for (none while the Chieftain's up: he alone). */
-export const questWanted = (s: State): string[] => s.boss === null ? s.givers.filter(g => g.status === 'taken' && g.where === zone(s.worldSeed).kind).flatMap(g => QUESTS.find(q => q.id === g.quest)?.from ?? []) : [];
+export const questWanted = (s: State): string[] => s.boss === null ? s.givers.filter(g => g.status === 'taken' && g.where === zone(s.worldSeed).kind).flatMap(g => { const q = QUESTS.find(o => o.id === g.quest); return q && killQuest(q) ? q.from : []; }) : []; // (only quests whose mobs you kill or loot: not the camp mobs by a gather or use quest's things, Steve 2026-12-18)
 /** A mob you need to defeat for a quest: marked with the quest sword by its health bar and on its target portrait. */
 export const questMob = (s: State, e: Enemy, wanted = questWanted(s)) => wanted.includes(e.type) || e.id === s.boss || !!e.named; // (a Wanted quest's outlaw: there only while it's on)
