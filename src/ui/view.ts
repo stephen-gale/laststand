@@ -778,6 +778,20 @@ export class View {
     el.style.transform = `translate(${ox + dx * (k + bob)}px, ${oy + dy * (k + bob)}px) rotate(${Math.atan2(dy, dx)}rad)`;
   }
 
+  /** The enemy whose nameplate is up (your target, as WoW's): its little 3D bar is hidden, the plate drawn in its place. */
+  private plateId: number | null = null;
+  /** Where your target's nameplate goes on the screen (CSS pixels: the middle of its health bar), or null when there's
+   *  none to show (no target, it's down, or off the screen); hides its own little bar while the plate's up. */
+  plateAt(id: number | null): { x: number; y: number } | null {
+    const v = id === null ? undefined : this.enemies.get(id);
+    this.plateId = v ? id : null;
+    if (!v) return null;
+    const p = v.bar.getWorldPosition(new THREE.Vector3()); p.y += heightAt(p.x, p.z); p.project(this.camera); // (the figures stand at 0: the ground's height is added in their shader)
+    if (p.z > 1 || Math.abs(p.x) > 1.1 || Math.abs(p.y) > 1.1) return null;
+    const c = this.renderer.domElement;
+    return { x: (p.x + 1) / 2 * c.clientWidth, y: (1 - p.y) / 2 * c.clientHeight };
+  }
+
   marker(id: number | null, now: boolean) {
     const v = id === null ? undefined : this.enemies.get(id);
     this.bang.visible = !!v;
@@ -1124,7 +1138,7 @@ export class View {
       v.flashT = Math.max(0, v.flashT - realDt);
       const shine = e.state === 'dead' && v.flashT <= 0 && (!!e.loot?.length || !!e.items?.length) && v.deadT >= 0.6; // (a body with loot in it glows, pulsing)
       flash(v.fig, v.flashT > 0 ? 0.55 : shine ? 0.32 + Math.sin(this.time * 3.5) * 0.14 : e.state === 'staggered' ? 0.25 + Math.sin(this.time * 18) * 0.15 : 0, shine ? this.lootColour(e) : e.state === 'staggered' && v.flashT <= 0 ? 0xffd040 : 0xffffff);
-      v.bar.visible = e.state !== 'dead' && e.state !== 'lying';
+      v.bar.visible = e.state !== 'dead' && e.state !== 'lying' && e.id !== this.plateId; // (your target's in its nameplate instead: plateAt)
       v.barFill.scale.x = Math.max(0.001, e.hp / e.maxHp);
       // Debuffs on: added to the end of the row as they go on, dropped as they wear off.
       for (const [id, on] of [['rend', e.bleed > 0 && !e.poison], ['sunder', e.sunderT > 0], ['sting', e.bleed > 0 && !!e.poison], ['mark', (e.markT ?? 0) > 0]] as [Debuff, boolean][]) {
@@ -1552,14 +1566,17 @@ export class View {
             // Her pet's bite: smaller, softer than her own hits (no shake or buzz), its number in a pet's colour.
             const w = at(e.pos.x, e.pos.z, 1);
             this.fx.sparksAt(w, new THREE.Vector3(0, 0.4, 0), 5, 0xffd8a0);
-            this.fx.text(w, e.crit ? `${e.damage}!` : String(e.damage), e.crit ? 'pet crit' : 'pet');
+            this.fx.text(w, String(e.damage), e.crit ? 'pet crit' : 'pet', v?.bar);
             sfx.hit(false);
             break;
           }
           const dir = new THREE.Vector3(e.pos.x - p.pos.x, 0, e.pos.z - p.pos.z).normalize();
           const where = at(e.pos.x, e.pos.z, 1);
           this.fx.sparksAt(where, dir, e.heavy ? 14 : 7, e.kind === 'overpower' ? 0xffd27a : 0xfff0c0);
-          this.fx.text(where, e.crit ? `${e.damage}!` : String(e.damage), e.crit ? 'big crit' : e.kind === 'overpower' ? 'big gold' : e.heavy ? 'big' : '');
+          // WoW's numbers over the target: white for a plain auto attack (swing or shot), yellow for an ability or spell,
+          // smaller for a bleed's tick; a crit the same colour, much bigger, slammed in then held before it rises.
+          const auto = (e.kind === 'strike' && !isCaster(this.cls)) || e.kind === 'thorns';
+          this.fx.text(where, String(e.damage), `dmg${auto ? '' : ' yel'}${e.kind === 'bleed' ? ' dot' : ''}${e.crit ? ' crit' : ''}`, v?.bar);
           if (e.kind === 'charge') { this.fx.ring(at(p.pos.x, p.pos.z), 1.6, 0xffe0a0, 0.35, 0.18); if (this.cls !== 'paladin') sfx.chargeHit(); } // (Hammer of Justice: its landing is the hammer's own sound)
           else if (e.kind !== 'strike' || !isCaster(this.cls)) sfx.hit(e.heavy, e.kind === 'strike' && this.cls === 'archer' ? 0.6 : 1); // (a spell's landing is its own sound; an arrow's bites softer)
           this.fx.kick(e.kind === 'overpower' ? 0.75 : e.heavy ? 0.4 : 0.18);
