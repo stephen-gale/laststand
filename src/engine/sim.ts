@@ -2,13 +2,13 @@
 // happened, for the UI to turn into animation, sound and screen effects. No DOM, no timing, no Math.random.
 import { rand } from './rng';
 import {
-  ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  ABILITIES, AIM_RANGE, ARMED, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove,
 } from './tuning';
 import type { CampState, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, QuestNode, Shot, Recent, State, Vec } from './types';
 import { contactAt, destFor, layNodes } from './errands';
 import { markMobs, ZONE_MARKS, type MarkKind } from './landmarks';
-import { DIFFICULTY, EASY, NORMAL, mobBase, outgrownXp, MAX_LEVEL, QUESTS, XP, killQuest, type QuestDef, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
+import { DIFFICULTY, EASY, NORMAL, crushing, glancing, hitTable, mobBase, outgrownXp, MAX_LEVEL, QUESTS, XP, killQuest, type QuestDef, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
 import { BASE_OF, LOOT, EPIC, isCaster, epicItem, epicsLeft, heldBracket, type Item, type ItemKind, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
 import { along, route } from './nav';
 import { GIVER_SPOTS, TRAINER_PIECE, doorOf, inTown } from './town';
@@ -1470,7 +1470,7 @@ function updateShots(s: State, ev: GameEvent[]) {
       if (p.action.kind === 'charge' || p.invuln > 0) { keep.push(sh); continue; }
       gone = true;
       const shooter = s.enemies.find(e => e.id === sh.owner), def = defence(s, shooter?.level ?? s.level); // (armour against the shooter's level)
-      const how = defend(s, false);
+      const how = defend(s, false, (shooter?.level ?? s.level) - s.level);
       if (how === 'dodge') ev.push({ type: 'dodge', id: sh.owner });
       else if (how === 'block') {
         const dmg = Math.round(sh.damage * def * (1 - m.blockReduce) * m.taken);
@@ -1559,19 +1559,24 @@ export function setStyle(s: State, style: State['style']) {
 
 /** A hit's extras: + chance to crit, a stagger (seconds) whatever its poise (not a boss), and whether the enemy can
  *  dodge or parry it (your swings and Rend and Execute: yes; Overpower, Charge, Thunder Clap: no). */
-interface HitExtra { crit?: number; stagger?: number }
+interface HitExtra { crit?: number; stagger?: number; glance?: boolean }
 
-/** An enemy's chance to dodge your blow (any enemy) and to parry it (armed ones): more the higher it is above you. */
-export const mobAvoid = (e: Enemy, me: number) => Math.max(DEFENCE.mobMin, Math.min(DEFENCE.mobMax, DEFENCE.mob + DEFENCE.mobPer * (e.level - me)));
-/** Your blow against an enemy's hit table: dodged, parried (armed enemies) or landed. A dodge or parry readies
- *  Overpower (once you know it). */
+/** Your blows against an enemy, as Classic WoW's hit table (LEVEL_GAP): a swing's, an arrow's or a caster's spell's
+ *  chance to miss (a spell's to be resisted), and the enemy's to dodge and, armed, parry (Expertise takes off each); the higher it is above you, the likelier. */
+export const mobAvoid = (e: Enemy, s: Pick<State, 'level' | 'cls' | 'fx'>) => {
+  const t = hitTable(e.level - s.level, isCaster(s.cls) ? 'spell' : isRanged(s.cls) ? 'ranged' : 'melee', ARMED.includes(e.type)), x = s.fx.expertise ?? 0;
+  return { miss: Math.max(0, t.miss - x), dodge: Math.max(0, t.dodge - x), parry: Math.max(0, t.parry - x) };
+};
+/** Your blow against an enemy's hit table: missed (resisted, a spell), dodged, parried (armed enemies) or landed. A
+ *  dodge or parry readies Overpower (once you know it). */
 function avoided(s: State, e: Enemy, ev: GameEvent[]): boolean {
-  const c = Math.max(0, mobAvoid(e, s.level) - (s.fx.expertise ?? 0));
+  const t = mobAvoid(e, s);
   let r: number; [r, s.seed] = rand(s.seed);
-  const how = r < c ? 'dodge' : ARMED.includes(e.type) && r < c * 2 ? 'parry' : null;
+  const how = r < t.miss ? (isCaster(s.cls) ? 'resist' : 'miss') : r < t.miss + t.dodge ? 'dodge' : r < t.miss + t.dodge + t.parry ? 'parry' : null;
   if (!how) return false;
   ev.push({ type: 'miss', id: e.id, pos: { ...e.pos }, how });
   aggroCamp(s, e.camp);
+  if (how === 'miss' || how === 'resist') return true;
   if (mods(s).knows('overpower') && s.player.overpowerT <= 0) { s.player.overpowerT = 1; ev.push({ type: 'overpowerReady' }); }
   return true;
 }
@@ -1591,8 +1596,10 @@ function autoHit(s: State, p: Player, e: Enemy, hand: 'main' | 'off', w: 'auto' 
   }
   if (avoided(s, e, ev)) return;
   const heroic = kind === 'heroic';
+  // A glancing blow (an auto-attack swing only): more often, and weaker, the higher the enemy is above you; never a crit.
+  const gl = glancing(e.level - s.level), glance = !heroic && gl.chance > 0 && rnd(s) < gl.chance, share = glance ? gl.lo + rnd(s) * (gl.hi - gl.lo) : 1;
   if (heroic && m.knows('sunder')) { e.sunderT = ABILITIES.sunder.time; ev.push({ type: 'sunder', id: e.id, pos: { ...e.pos } }); } // (Sunder Armour: Heroic Strike sunders)
-  damageEnemy(s, e, base + (heroic ? m.unit * ABILITIES.heroic.bonus * m.rank('heroic') : 0), dir, heroic ? SWING.knock * 2 : SWING.knock, heroic, heroic ? 'heroic' : 'strike', heroic ? SWING.hitstop * 1.8 : SWING.hitstop, ev, { crit: m.swingCrit, stagger: m.swingStagger && rnd(s) < m.swingStagger ? 0.8 : 0 });
+  damageEnemy(s, e, base * share + (heroic ? m.unit * ABILITIES.heroic.bonus * m.rank('heroic') : 0), dir, heroic ? SWING.knock * 2 : SWING.knock, heroic, heroic ? 'heroic' : 'strike', heroic ? SWING.hitstop * 1.8 : SWING.hitstop, ev, { crit: m.swingCrit, stagger: m.swingStagger && rnd(s) < m.swingStagger ? 0.8 : 0, glance });
   // Two-handed swings, and axes, catch others in reach for half.
   if (hand === 'main' && m.splash > 0) {
     const others = s.enemies.filter(o => targetable(o) && o !== e && len(sub(o.pos, p.pos)) <= m.reach + PLAYER.radius + ENEMIES[o.type].radius)
@@ -1657,7 +1664,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   for (const o of s.enemies) if (o === e || e.camp !== 0 && o.camp === e.camp) o.fought = { ...s.player.pos };
   // Keen Edge: a chance to hit twice as hard. Bloodthirst: heal a little on every hit.
   let r: number; [r, s.seed] = rand(s.seed);
-  const crit = kind !== 'thorns' && kind !== 'bleed' && r < m.crit + (extra.crit ?? 0);
+  const crit = kind !== 'thorns' && kind !== 'bleed' && !extra.glance && r < m.crit + (extra.crit ?? 0) - LEVEL_GAP.critPer * Math.max(0, e.level - s.level); // (a crit 1% a level less likely on one above you)
   if (kind !== 'bleed') damage = Math.round(damage * m.out * dealtBy(e.level, s.level) * (crit ? m.critMult : 1));
   // Rapid Fire: an Archer's crit readies another quick shot.
   if (crit && kind !== 'pet' && m.archer && m.knows('rapidfire') && s.player.rapidT <= 0) { s.player.rapidT = 1; ev.push({ type: 'overpowerReady' }); } // (harder on lower-level mobs, softer on higher; a bleed was worked out when applied)
@@ -2003,7 +2010,7 @@ function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
   if (p.action.kind === 'charge' || p.invuln > 0) return;
   const m = mods(s), hit = d.damage * mobScale(e.level).damage * (e.rare ? RARE.damage : e.named ? WANTED.damage : 1) * takenFrom(e.level, s.level) * defence(s, e.level); // (harder from higher-level mobs; armour and damage reduction take some off)
   // Your hit table: dodge, parry, block (with a shield), or it lands. A parry knocks it off balance for a moment.
-  const how = defend(s, true);
+  const how = defend(s, true, e.level - s.level);
   if (how === 'dodge') { ev.push({ type: 'dodge', id: e.id }); return; }
   if (how === 'parry') {
     p.facing = angleOf(sub(e.pos, p.pos));
@@ -2023,20 +2030,23 @@ function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
     ev.push({ type: 'blocked', id: e.id, damage: dmg });
     return;
   }
-  const dmg = Math.round(hit * m.taken);
+  // A crushing blow, from one three or more levels above you (Classic WoW's): half as hard again.
+  const crush = crushing(e.level - s.level) > 0 && rnd(s) < crushing(e.level - s.level);
+  const dmg = Math.round(hit * m.taken * (crush ? LEVEL_GAP.crushMult : 1));
   p.hp -= absorb(s, dmg, ev); p.invuln = PLAYER.hurtInvuln; p.calm = 0;
   const away = norm(sub(p.pos, e.pos)), push = d.poise ? 6 : 2;
   p.vel = { x: p.vel.x + away.x * push, z: p.vel.z + away.z * push };
   addRage(s, RAGE.taken * dmg / p.maxHp);
-  ev.push({ type: 'hurt', damage: dmg });
+  ev.push({ type: 'hurt', damage: dmg, ...(crush ? { crush: true as const } : {}) });
 }
 
 /** Your hit table against an enemy's blow (a shot can't be parried): dodge, parry, block, or null (it lands). */
-function defend(s: State, melee: boolean): 'dodge' | 'parry' | 'block' | null {
-  const m = mods(s), r = rnd(s);
-  if (r < m.dodge) return 'dodge';
-  if (melee && r < m.dodge + m.parry) return 'parry';
-  if (r < m.dodge + (melee ? m.parry : 0) + m.blockChance) return 'block';
+function defend(s: State, melee: boolean, gap: number): 'dodge' | 'parry' | 'block' | null {
+  const m = mods(s), r = rnd(s), less = LEVEL_GAP.avoidPer * Math.max(0, gap); // (a little less against one above you)
+  const dodge = Math.max(0, m.dodge - less), parry = Math.max(0, m.parry - less), block = m.blockChance > 0 ? Math.max(0, m.blockChance - less) : 0;
+  if (r < dodge) return 'dodge';
+  if (melee && r < dodge + parry) return 'parry';
+  if (r < dodge + (melee ? parry : 0) + block) return 'block';
   return null;
 }
 

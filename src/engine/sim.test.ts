@@ -5,8 +5,8 @@ import { baseOf, questLevelOf, hereKind as hereKindOf, canLoot, exploredIn, fres
 const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
 const newGame = (...a: Parameters<typeof freshGame>) => { const s = freshGame(...a); if (!a[2]?.recent?.paths) s.recent.paths = [...ZONES] as never; return s; };
 import { route } from './nav';
-import { type QuestId, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, TALENTS, XP, canLearn, talent, mods, abilityFigure, rankGain, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext, zoneBand } from './talents';
-import { BRACKETS_OF, CLASSES, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, stylesOf, usable, type Item } from './loot';
+import { type QuestId, crushing, glancing, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, TALENTS, XP, canLearn, talent, mods, abilityFigure, rankGain, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext, zoneBand } from './talents';
+import { type ClassId, BRACKETS_OF, CLASSES, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, stylesOf, usable, type Item } from './loot';
 import { CELL, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneAreas, BY_WATER, zoneKind, zoneSeed, type ZoneKind } from './world';
 import { CITY_NAME, SIDE_OUT, WALLED, doorOf, inTown } from './town';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
@@ -50,8 +50,8 @@ function land(s: State, k: ZoneKind) {
   for (let n = 0; r.s.player.flight && n < secs(120); n++) { r = run(r.s, 1); all.push(...r.events); }
   return { s: r.s, events: all };
 }
-/** Kill the first enemy: one hit is enough (auto attack, a few seconds, in case a swing is dodged). */
-const kill = (s: State) => { s.enemies[0].hp = 1; return run(s, secs(5), { strike: true }); };
+/** Kill the first enemy: one hit is enough (auto attack, a few seconds; sure to land, whatever its level). */
+const kill = (s: State) => { s.enemies[0].hp = 1; s.fx = { ...s.fx, expertise: 1 }; return run(s, secs(5), { strike: true }); };
 /** Kill it, then loot its body (a collect quest's items are in it): the events of both. */
 const killLoot = (s: State) => { const k = kill(s), l = run(k.s, 1, { loot: true }); return { s: l.s, events: [...k.events, ...l.events] }; };
 /** No chance in it: the enemies can't dodge or parry (three levels below you) and you can't dodge, parry or block. */
@@ -165,11 +165,23 @@ describe('combat', () => {
 });
 
 describe('the hit table', () => {
-  it('enemies dodge your blows, more the higher their level above yours; armed ones parry too; well below you, rarely', () => {
-    const e = (type: EnemyType, level: number) => ({ type, level } as Enemy);
-    expect(mobAvoid(e('wolf', 5), 5)).toBeCloseTo(DEFENCE.mob);
-    expect(mobAvoid(e('wolf', 8), 5)).toBeGreaterThan(mobAvoid(e('wolf', 5), 5));
-    expect(mobAvoid(e('wolf', 1), 5)).toBe(DEFENCE.mobMin); // (even well below you, now and then)
+  it('as Classic WoW\'s: you miss and enemies dodge, more the higher their level above yours; armed ones parry too; well below you, rarely', () => {
+    const e = (type: EnemyType, level: number) => ({ type, level } as Enemy), me = (level: number, cls: ClassId = 'knight') => ({ level, cls, fx: {} });
+    expect(mobAvoid(e('wolf', 5), me(5))).toEqual({ miss: 0.05, dodge: 0.05, parry: 0 });
+    expect(mobAvoid(e('goblin', 5), me(5)).parry).toBeCloseTo(0.05);
+    const up3 = mobAvoid(e('goblin', 8), me(5)); expect(up3.miss).toBeCloseTo(0.08); expect(up3.dodge).toBeCloseTo(0.065); expect(up3.parry).toBeCloseTo(0.14); // (a level-63 boss to a 60)
+    expect(mobAvoid(e('goblin', 9), me(5)).miss).toBeCloseTo(0.1);
+    expect(mobAvoid(e('wolf', 1), me(5)).dodge).toBeCloseTo(DEFENCE.mobMin); // (even well below you, now and then)
+    // Spells: resisted 4%, 5%, 6%, then 17%, 28%; never dodged or parried. Arrows can be dodged, not parried.
+    expect([0, 1, 2, 3, 4].map(g => +mobAvoid(e('goblin', 5 + g), me(5, 'mage')).miss.toFixed(3))).toEqual([0.04, 0.05, 0.06, 0.17, 0.28]);
+    expect(mobAvoid(e('goblin', 8), me(5, 'mage')).dodge).toBe(0);
+    expect(mobAvoid(e('goblin', 8), me(5, 'archer')).parry).toBe(0);
+    // Glancing blows: 10% even (about 95% of the hit), 40% three above (about 65%); crushing blows from three above.
+    const g0 = glancing(0), g3 = glancing(3);
+    expect(g0.chance).toBeCloseTo(0.1); expect((g0.lo + g0.hi) / 2).toBeCloseTo(0.95);
+    expect(g3.chance).toBeCloseTo(0.4); expect((g3.lo + g3.hi) / 2).toBeCloseTo(0.65);
+    expect(glancing(-1).chance).toBeCloseTo(0);
+    expect(crushing(2)).toBe(0); expect(crushing(3)).toBeCloseTo(0.15); expect(crushing(4)).toBeCloseTo(0.25);
     // Over many swings at a same-level goblin (armed): dodges and parries both turn up; a wolf only dodges.
     const tally = (type: EnemyType) => {
       const s = arena([type, 0, -1.4]); s.fx = { dodge: -1, parry: -1, block: -1 }; s.enemies[0].hp = 99999; s.enemies[0].maxHp = 99999; s.enemies[0].cd = 99;
@@ -1054,7 +1066,7 @@ describe('a run', () => {
     const distant = [...z.camps].sort((a, b) => Math.hypot(b.x - z.lairs.forest!.x, b.z - z.lairs.forest!.z) - Math.hypot(a.x - z.lairs.forest!.x, a.z - z.lairs.forest!.z))[0];
     const away = run({ ...r.s, player: { ...r.s.player, pos: { x: distant.x, z: distant.z } } }, 2); // (well away: the camp furthest from the lair)
     expect(away.s.boss).toBeNull(); expect(away.s.enemies.filter(e => e.camp === 0)).toHaveLength(0);
-    const t = r.s, lvl = t.level; t.enemies = [{ ...boss, pos: { x: t.player.pos.x, z: t.player.pos.z - 1.6 }, state: 'chase', hp: 1 }];
+    const t = r.s, lvl = t.level; t.enemies = [{ ...boss, pos: { x: t.player.pos.x, z: t.player.pos.z - 1.6 }, state: 'chase', hp: 1 }]; t.fx = { ...t.fx, expertise: 1 }; // (sure to land: he's far above a new character)
     r = run(t, secs(5), { strike: true });
     expect(r.events.some(e => e.type === 'bossDown')).toBe(true);
     expect(r.events.some(e => e.type === 'questReady')).toBe(true);

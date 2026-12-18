@@ -1268,10 +1268,24 @@ block button, no parry window.
   two-handed 8%, dual wield 6%) + 0.05% per Strength (talents add); each at most **30%**. A parry staggers the attacker
   for 0.5 s. With a **shield**, **block** 10% + 1% per class of the shield (Recruit's 10% … Iron Vow 15%; talents add),
   at most 50%: a blocked hit loses **60%** of its damage. Shots can be dodged or blocked, never parried.
-- **Enemies' hit table** against your swings, Rend, Sunder Armour and Execute: they **dodge** 6% + 2% per level above
-  yours (at least 3% however far below you; at most 25%), and **armed** ones (goblins, skeletons, guards, the bosses) **parry**
-  as often. A dodge or parry readies **Overpower** (once learned). Overpower, Charge and Thunder Clap can't be dodged
-  or parried.
+- **Enemies' hit table** against your swings, Rend, Sunder Armour and Execute, as Classic WoW's (Steve 2026-12-18;
+  `LEVEL_GAP` in `tuning.ts`, a level counted as 5 points of weapon skill against defence):
+
+  | Enemy's level over yours | 0 | +1 | +2 | +3 | +4 | +5 |
+  |---|---|---|---|---|---|---|
+  | You **miss** | 5% | 5.5% | 6% | 8% | 10% | 12% |
+  | It **dodges** | 5% | 5.5% | 6% | 6.5% | 7% | 7.5% |
+  | It **parries** (armed: goblins, skeletons, guards, the bosses) | 5% | 5.5% | 6% | 14% | 15.5% | 17% |
+  | A caster's spell is **resisted** (never dodged or parried) | 4% | 5% | 6% | 17% | 28% | 39% |
+  | Your auto-attack swing **glances** (never crits) | 10% | 20% | 30% | 40% | 50% | 60% |
+  | A glancing blow does (rolled between) | 91–99% | 91–99% | 80–90% | 55–75% | 30–60% | 5–45% |
+  | Its blow **crushes** you (×1.5) | — | — | — | 15% | 25% | 35% |
+
+  Below you, miss, dodge and parry ease off by the same steps (dodge at least 3% however far below; no glancing below
+  you), and the Hunter's arrows can be dodged but not parried. Your crits come 1% less per level it's above you, and
+  your own dodge, parry and block 0.2% less. A crushing blow can't come through a dodge, parry or block. A dodge or
+  parry readies **Overpower** (once learned); a miss doesn't. Overpower, Charge and Thunder Clap can't be missed,
+  dodged or parried. On top of the table, the level gap still scales the damage each way (×1.12 a level, `MOB.step`).
 - At most **three** melee enemies attack you at once; the rest circle at 2.8 m, waiting their turn. Ranged enemies
   don't wait.
 - Every enemy attack has a wind-up shown by a red wedge on the ground where it will land, filling as it winds up.
