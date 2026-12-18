@@ -1984,7 +1984,11 @@ async function start() {
       const gcd = p.gcd / GCD;
       b.style.setProperty('--cd', String(Math.max(cd, gcd)));
       b.classList.toggle('cooling', cd > 0 || gcd > 0);
-      b.classList.toggle('poor', p.rage < m0.cost(id) || !inRangeFor(state, id)); // (lit only with the rage and an enemy in range)
+      // Lit only with the rage and an enemy in range. Else (Steve 2026-12-18): grey with nothing in range; red when what
+      // you're targeting is in range but you're short of rage (energy, mana).
+      const inRange = inRangeFor(state, id), short = p.rage < m0.cost(id);
+      b.classList.toggle('short', inRange && short && !!tgt);
+      b.classList.toggle('poor', !inRange || (short && !tgt));
       b.classList.toggle('pressed', (pressedUntil[id] ?? 0) > performance.now());
       b.style.setProperty('--q', RING[id] ?? '#f0c86a');
     }
