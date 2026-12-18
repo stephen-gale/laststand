@@ -115,12 +115,13 @@ export function applyStandout() { const S = STANDOUT; U.stand.value.set(S.rim, S
 
 /** Set the grade, rim and vignette for a zone. Returns the grade as a function, for the sky colour behind the haze. */
 let vigEl: HTMLElement | null = null;
-export function applyLook(kind: DungeonKind) {
-  const l = LOOKS[kind];
-  U.gradeSat.value = l.sat; U.gradeContrast.value = l.contrast;
-  U.gradeGain.value.set(...l.gain); U.gradeLift.value.set(...l.lift); U.rim.value.set(...l.rim);
+export function applyLook(kind: DungeonKind, to?: DungeonKind, t = 0) {
+  const l = LOOKS[kind], m = LOOKS[to ?? kind], f = (x: number, y: number) => x + (y - x) * t, v3 = (x: number[], y: number[]) => [f(x[0], y[0]), f(x[1], y[1]), f(x[2], y[2])] as [number, number, number];
+  // (`to`, `t`: blended toward another zone's look, crossing the seam at a pass)
+  U.gradeSat.value = f(l.sat, m.sat); U.gradeContrast.value = f(l.contrast, m.contrast);
+  U.gradeGain.value.set(...v3(l.gain, m.gain)); U.gradeLift.value.set(...v3(l.lift, m.lift)); U.rim.value.set(...v3(l.rim, m.rim));
   vigEl ??= document.getElementById('vignette');
-  if (vigEl) { const [c, a, from] = l.vig; vigEl.style.setProperty('--vig', c + Math.round(a * 255).toString(16).padStart(2, '0')); vigEl.style.setProperty('--vig-from', `${from}%`); }
+  if (vigEl) { const c = t < 0.5 ? l.vig[0] : m.vig[0], a = f(l.vig[1], m.vig[1]), from = f(l.vig[2], m.vig[2]); vigEl.style.setProperty('--vig', c + Math.round(a * 255).toString(16).padStart(2, '0')); vigEl.style.setProperty('--vig-from', `${from}%`); }
 }
 /** The grade, in JS (the same as the shader's): for the sky behind the haze, which no shader draws. */
 export function gradeColour(c: THREE.Color): THREE.Color {

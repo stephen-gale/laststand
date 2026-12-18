@@ -137,8 +137,8 @@ export function track(events: GameEvent[], s: State) {
 }
 
 /** Mark the achievements whose goals are now reached as earned (now), and say which. */
-export function checkAchievements(level: number, worn: Progress['worn']): Achievement[] {
-  const fresh = newlyEarned({ stats, level, worn }), now = Date.now();
+export function checkAchievements(level: number, worn: Progress['worn'], bags = 0): Achievement[] {
+  const fresh = newlyEarned({ stats, level, worn, bags }), now = Date.now();
   for (const a of fresh) stats.earned[a.id] = now;
   if (fresh.length) dirty = true;
   return fresh;

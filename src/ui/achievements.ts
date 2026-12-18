@@ -2,15 +2,15 @@
 // points; the Achievements screen (Character → Achievements, under the inventory) shows how many of each category are earned,
 // time played at the top, and tapping one not yet earned shows how far along it is. Every achievement reads its progress
 // from the lifetime stats (src/ui/stats.ts), so what was counted before achievements came in counts towards them.
-import { BOSSES, ENEMY_NAMES, type EnemyType } from '../engine/tuning';
+import { BAG, BOSSES, ENEMY_NAMES, type EnemyType } from '../engine/tuning';
 import { ZONES } from '../engine/world';
 import { BIOME_LABEL } from '../engine/names';
 import { MAX_LEVEL } from '../engine/talents';
 import type { GearSlot, Item } from '../engine/loot';
 import type { Stats } from './stats';
 
-/** What an achievement's progress is read from: the character's stats, level and what it wears. */
-export interface Progress { stats: Stats; level: number; worn: Partial<Record<GearSlot, Item | null>> }
+/** What an achievement's progress is read from: the character's stats, level, what it wears and how many bags it has bought. */
+export interface Progress { stats: Stats; level: number; worn: Partial<Record<GearSlot, Item | null>>; bags?: number }
 export type CategoryId = 'character' | 'exploration' | 'quests' | 'bosses' | 'slayer' | 'combat' | 'loot';
 export interface Achievement { id: string; cat: CategoryId; name: string; line: string; goal: number; have: (p: Progress) => number }
 
@@ -103,6 +103,8 @@ function build(): Achievement[] {
   // Loot.
   for (const n of [10, 100, 500]) add('loot', `items${n}`, n === 10 ? 'Magpie' : n === 100 ? 'Hoarder' : 'Treasure Hunter', `Pick up ${n} items`, n, p => p.stats.itemsFound);
   for (const n of [1, 10, 50]) add('loot', `blues${n}`, n === 1 ? 'Something Blue' : n === 10 ? 'Rare Finds' : 'Collector', n === 1 ? 'Pick up a rare (blue) item' : `Pick up ${n} rare (blue) items`, n, p => p.stats.blues);
+  // Each bag bought from a merchant (Steve, 2026-12-18), one after another as BAG sells them.
+  BAG.bags.forEach((b, i) => add('loot', `bag${i + 1}`, b.name, `Buy a ${b.name} from a merchant`, 1, p => (p.bags ?? 0) > i ? 1 : 0));
   add('loot', 'blue-set', 'Dressed in Blue', 'Wear rare (blue) armour in all six armour slots', ARMOUR.length, p => ARMOUR.filter(sl => p.worn[sl]?.rarity === 'blue').length);
   return a;
 }
