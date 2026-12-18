@@ -1,8 +1,8 @@
-"""The Loot button's pouch (Steve, 2026-12-18: "so visible and appears often", wanted textures and detail), painted
-the same way as the ability icons (ability_icons.py's kit): a fat drawstring purse of worn brown leather, grained,
-scuffed and stitched, a patch sewn on its belly, cinched under a ruffled mouth by a twisted gold cord whose ends hang
-in knots and brass beads, gold coins and a ruby spilling over the lip and one coin fallen at its foot, over a dark
-backdrop glowing gold, through the Kuwahara filter.
+"""The Loot button's pouch (Steve, 2026-12-18: "so visible and appears often", wanted textures and detail; then "It
+should look like an empty bag as players may have nothing or very little in it"), painted the same way as the ability
+icons (ability_icons.py's kit): an empty drawstring purse of worn brown leather slumped where it rests, crumpled,
+grained, scuffed and stitched, a patch sewn on its belly, cinched under a limp mouth by a twisted gold cord whose ends
+hang in knots and brass beads, over a dark backdrop glowing gold, through the Kuwahara filter.
 
     python3.11 scripts/blender/loot_icon.py -- <unused> <out dir>
 
@@ -81,66 +81,43 @@ def metal(name, col, rough=0.28, glow=0.0):
     L(b.outputs[0], out.inputs[0]); return m
 
 
-def coin_mat():
-    """A gold coin's face: a raised rim and a stamped ring round a bright middle, gold all over, a little glow."""
-    m = bpy.data.materials.new('coin'); nt, out = nodes(m); L = nt.links.new
-    tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (4.2, 4.2, 4.2)
-    gr = nt.nodes.new('ShaderNodeTexGradient'); gr.gradient_type = 'SPHERICAL'
-    L(tc.outputs['Object'], mp.inputs[0]); L(mp.outputs[0], gr.inputs[0])
-    rp = nt.nodes.new('ShaderNodeValToRGB'); c = rp.color_ramp  # (Fac is 1 at the middle, 0 at the rim)
-    c.elements[0].position = 0.0; c.elements[0].color = rgb('#7a4a0a'); c.elements[1].position = 1.0; c.elements[1].color = rgb('#ffe080')
-    for pos, col in ((0.1, '#ffd860'), (0.16, '#a06a10'), (0.3, '#f0b830'), (0.36, '#8a5a0c'), (0.42, '#e8b030')): e = c.elements.new(pos); e.color = rgb(col)
-    c.interpolation = 'EASE'; L(gr.outputs['Fac'], rp.inputs[0])
-    b = nt.nodes.new('ShaderNodeBsdfPrincipled'); b.inputs['Metallic'].default_value = 0.8; b.inputs['Roughness'].default_value = 0.3
-    L(rp.outputs[0], b.inputs['Base Color']); L(rp.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 0.3
-    bump = nt.nodes.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.5; L(rp.outputs[0], bump.inputs['Height']); L(bump.outputs['Normal'], b.inputs['Normal'])
-    L(b.outputs[0], out.inputs[0]); return m
-
-
-def gem(name, col):
-    m = bpy.data.materials.new(name); nt, out = nodes(m); L = nt.links.new
-    lw = nt.nodes.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = 0.4
-    rp = nt.nodes.new('ShaderNodeValToRGB'); c = rp.color_ramp
-    c.elements[0].color = rgb('#ff6a7a'); c.elements[1].color = rgb('#30000a'); e = c.elements.new(0.35); e.color = col
-    L(lw.outputs['Facing'], rp.inputs[0])
-    b = nt.nodes.new('ShaderNodeBsdfPrincipled'); b.inputs['Roughness'].default_value = 0.08
-    L(rp.outputs[0], b.inputs['Base Color']); L(rp.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 0.8
-    L(b.outputs[0], out.inputs[0]); return m
-
-
-NECK = 0.62  # height of the drawstring
+NECK = 0.25  # height of the drawstring
 
 
 def pouch_radius(z):
-    """The bag's silhouette: a fat round belly, pinched to the cord, flaring into a ruffled mouth above it."""
+    """The bag's silhouette, empty: slumped low and wide where it rests, narrowing slack up to the cord, a limp
+    gathered mouth above it."""
     if z < NECK:
         t = (z + 1.25) / (NECK + 1.25)              # 0 at the bottom, 1 at the cord
-        belly = math.sin(min(1, t * 1.05) * math.pi) ** 0.55
-        r = 1.28 * belly * (1 - 0.72 * t ** 3.5)
-        return max(r, 0.30)
-    t = (z - NECK) / 0.62                            # the mouth above the cord
-    return 0.30 + 0.62 * t ** 0.8
+        sag = math.sin(min(1, t * 1.6 + 0.04) * math.pi / 2) ** 0.45   # spreads out low, as the leather settles
+        r = 1.32 * sag * (1 - 0.8 * t ** 1.6)
+        return max(r, 0.24)
+    t = (z - NECK) / 0.55                            # the mouth above the cord
+    return 0.24 + 0.36 * t ** 0.9
 
 
 def pouch():
-    """The bag body: a lathed shape, ruffled into soft folds above and below the cord, a little lumpy as if full."""
+    """The bag body, empty: a lathed shape flattened front to back, crumpled into creases and wrinkles all over (more
+    where the cord gathers it), its mouth flopping over to one side."""
     me = bpy.data.meshes.new('pouch'); bm = bmesh.new()
-    rings, segs = 70, 72; z0, z1 = -1.25, NECK + 0.62
+    rings, segs = 80, 80; z0, z1 = -1.25, NECK + 0.55
     grid = []
     for i in range(rings + 1):
         z = z0 + (z1 - z0) * i / rings; r = pouch_radius(z); row = []
         for j in range(segs):
             a = j / segs * math.tau
-            # folds gathered by the cord: strongest at the neck, fading into the belly and out along the mouth
-            near = math.exp(-((z - NECK) / 0.42) ** 2)
-            fold = 1 + (0.16 * near + 0.03) * math.sin(a * 11 + 0.6 * math.sin(a * 3))
-            # lumps of coin inside the belly
-            lump = 1 + 0.05 * noise.noise(Vector((math.cos(a) * 1.6, math.sin(a) * 1.6, z * 1.8))) * (1 - near)
-            rr = r * fold * lump
-            x, y = rr * math.cos(a), rr * math.sin(a) * 0.86
+            near = math.exp(-((z - NECK) / 0.35) ** 2)
+            fold = 1 + (0.22 * near + 0.02) * math.sin(a * 13 + 0.8 * math.sin(a * 3)) + 0.06 * near * math.sin(a * 29)
+            # crumples: slack leather wrinkled in soft ridges, running every which way
+            p = Vector((math.cos(a) * 1.3, math.sin(a) * 1.3, z * 1.6))
+            crumple = 0.09 * noise.noise(p * 1.4) + 0.035 * noise.noise(p * 3.6) + 0.05 * math.sin(a * 5 + z * 6.5) * (1 - near) * math.exp(-((z + 0.4) / 0.6) ** 2)
+            rr = r * (fold + crumple)
+            x, y = rr * math.cos(a), rr * math.sin(a) * 0.55     # flat, nothing inside to fill it out
             zz = z
-            if z > NECK:                             # the mouth's lip wavers up and down
-                zz += 0.16 * ((z - NECK) / 0.62) ** 2 * math.sin(a * 5 + 1.0)
+            if z > NECK:                             # the mouth flops over to the right and wavers
+                u = (z - NECK) / 0.55
+                x += 0.38 * u * u; zz -= 0.14 * u * u
+                zz += 0.12 * u * u * math.sin(a * 5 + 1.0)
             if i == 0: x *= 0.0; y *= 0.0
             row.append(bm.verts.new((x, y, zz)))
         grid.append(row)
@@ -150,6 +127,9 @@ def pouch():
             if i == 0: bm.faces.new((a, c, d)) if a is not c else None
             else: bm.faces.new((a, b, c, d))
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    # the bottom settles flat where it rests
+    for v in bm.verts:
+        if v.co.z < -1.05: v.co.z = -1.05 + (v.co.z + 1.05) * 0.25
     bm.to_mesh(me); bm.free()
     o = link(bpy.data.objects.new('pouch', me))
     for p in me.polygons: p.use_smooth = True
@@ -180,14 +160,6 @@ def cord_mat():
     L(b.outputs[0], out.inputs[0]); return m
 
 
-def coin(x, z, r, rot, mat, y=-0.5):
-    bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=r, depth=r * 0.22, location=(x, y, z), rotation=rot)
-    o = bpy.context.object
-    bev = o.modifiers.new('bev', 'BEVEL'); bev.width = r * 0.08; bev.segments = 2
-    bpy.ops.object.shade_smooth(); o.data.materials.append(mat)
-    return o
-
-
 def stitches(pts, mat, size=0.05, lift=0.035, closed=False):
     """A running stitch along a seam (pts are points on the surface, with its outward normal): a dash of thread over
     each stretch between neighbouring points, lying along the seam."""
@@ -195,6 +167,7 @@ def stitches(pts, mat, size=0.05, lift=0.035, closed=False):
     for i in range(n):
         (p0, n0), (p1, _) = pts[i], pts[(i + 1) % len(pts)]
         d = p1 - p0; mid = p0 + d * 0.5 + n0 * lift
+        if d.length > 0.2: continue  # (a gap where the seam left the surface)
         bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=12, ring_count=6, location=mid)
         o = bpy.context.object; o.scale = (size, size * 0.7, d.length * 0.36)
         o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
@@ -212,10 +185,10 @@ def surface(o, x, z):
 def build():
     bag = pouch(); bag.rotation_euler = (math.radians(-8), 0, math.radians(-12)); bag.location = (0.05, 0, -0.28)
     bpy.context.view_layer.update()
-    brass = metal('brass', rgb('#c89038'), 0.35); cm = coin_mat()
+    brass = metal('brass', rgb('#c89038'), 0.35)
     thread = leather('thread', rgb('#e8d4a0'), rgb('#9a8058'), 0.3)
     # the patch: a darker square of leather wrapped onto the belly, its edges stitched
-    px, pz, pw, ph = -0.4, -0.62, 0.3, 0.26
+    px, pz, pw, ph = -0.3, -0.66, 0.26, 0.22
     bpy.ops.mesh.primitive_grid_add(x_subdivisions=16, y_subdivisions=16, size=1); p = bpy.context.object
     for v in p.data.vertices:  # rounded corners, edges a little uneven
         x, yv = v.co.x * 2, v.co.y * 2; k = max(abs(x), abs(yv)) / max(1e-6, (abs(x) ** 4 + abs(yv) ** 4) ** 0.25)
@@ -239,35 +212,23 @@ def build():
     stitches(seam, thread, 0.036, 0.045)
     # the cord round the neck, its knot at the front right, two ends hanging with knots and beads
     cord = cord_mat()
-    nz = NECK - 0.28; ring = []
+    nz = NECK - 0.28 - 0.02; ring = []
     for i in range(41):
         a = i / 40 * math.tau
-        ring.append((0.05 + 0.36 * math.cos(a), 0.36 * 0.86 * math.sin(a) + 0.02, nz + 0.03 * math.sin(a * 2)))
+        ring.append((0.3 * math.cos(a), 0.3 * 0.62 * math.sin(a), nz + 0.03 * math.sin(a * 2)))
     tube(ring, 0.075, cord, 'cord')
-    kx, kz = 0.3, nz - 0.03
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.13, location=(kx, -0.32, kz)); k = bpy.context.object; k.scale = (1.2, 0.9, 1); bpy.ops.object.shade_smooth(); k.data.materials.append(cord)
+    kx, kz = 0.18, nz - 0.03
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.13, location=(kx, -0.24, kz)); k = bpy.context.object; k.scale = (1.2, 0.9, 1); bpy.ops.object.shade_smooth(); k.data.materials.append(cord)
     for dx, length, sway in ((0.05, 0.85, 0.35), (0.22, 0.62, 0.6)):
-        pts = [(kx + 0.04, -0.36, kz)]
+        pts = [(kx + 0.04, -0.28, kz)]
         for i in range(1, 9):
-            t = i / 8; pts.append((kx + dx + sway * t * t + 0.04, -0.42 - 0.1 * t, kz - length * t))
+            t = i / 8; pts.append((kx + dx + sway * t * t + 0.04, -0.34 - 0.1 * t, kz - length * t))
         tube(pts, 0.055, cord, 'end')
         ex, ey, ez = pts[-1]
         bpy.ops.mesh.primitive_uv_sphere_add(radius=0.085, location=(ex, ey, ez + 0.08)); bpy.ops.object.shade_smooth(); bpy.context.object.data.materials.append(cord)
         bpy.ops.mesh.primitive_uv_sphere_add(radius=0.1, location=(ex, ey - 0.02, ez - 0.06)); bpy.ops.object.shade_smooth(); bpy.context.object.data.materials.append(brass)
-    # coins heaped in the mouth, one tipping over the lip, a ruby among them, one fallen at the foot
-    for x, z, r, rot in ((-0.26, NECK + 0.56, 0.24, (1.25, 0.25, 0.1)), (0.12, NECK + 0.62, 0.24, (1.0, -0.4, 0.3)),
-                         (-0.06, NECK + 0.74, 0.23, (1.55, 0.1, -0.5)), (0.38, NECK + 0.48, 0.22, (0.6, 0.9, 0.2)),
-                         (-0.5, NECK + 0.44, 0.22, (0.8, -0.9, 0.0))):
-        coin(x, z, r, rot, cm, y=-0.32)
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=0.2, location=(0.24, -0.45, NECK + 0.68)); g = bpy.context.object
-    g.scale = (1, 0.8, 1.15); g.rotation_euler = (0.3, 0.5, 0.2); g.data.materials.append(gem('ruby', rgb('#e01830')))
-    coin(-0.66, -1.3, 0.25, (0.25, 0.1, 0.2), cm, y=-0.9)
-    coin(-0.62, -1.14, 0.23, (1.05, 0.15, 0.45), cm, y=-1.05)
-    # glints
-    star(0.5, 0.9, 0.28, rgb('#fff4c0'), 5.0)
-    star(-0.1, NECK + 0.66, 0.17, rgb('#fffbe0'), 5.0, y=-1.2)
-    star(-0.84, -1.06, 0.15, rgb('#fff4c0'), 4.0, y=-1.2)
-
+    # one glint off a brass bead
+    star(ex + 0.02, ez + 0.14, 0.13, rgb('#fff4c0'), 4.0, y=-1.2)
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
@@ -277,7 +238,7 @@ if __name__ == '__main__':
     light('rim', (2.6, 1.6, 1.8), 600, rgb('#ffd890'), 1.2)
     light('fill', (1.2, -4, -1.6), 80, (0.6, 0.72, 1), 3)
     build()
-    sc.camera.location = (0, -5.8, -0.1)
+    sc.camera.location = (0, -4.9, -0.5)
     sc.render.filepath = os.path.join(OUT, 'loot.png')
     bpy.ops.render.render(write_still=True)
     print('wrote loot')
