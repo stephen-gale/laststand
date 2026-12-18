@@ -9,8 +9,8 @@ export const AWAKEN = { range: 9.5, time: 1.5, stagger: 0.45 };
 /** Camp mobs waiting for you pace about their spot, as in WoW, so they look alive: a slow walk to a point up to `radius`
  *  m from home (where there's ground to stand on), then a pause of `wait` to `wait + waitMore` s, and again. */
 /** The Hearthstone: its cast (seconds; no cooldown), and how far a hit sets the cast back. Quest givers are spoken to
- *  from within `talk` m. */
-export const HEARTH = { cast: 5, pushback: 1, talk: 5 };
+ *  from within `talk` m; a tavern's innkeeper (to set the Hearthstone there) from within `inn` m of the tavern's middle. */
+export const HEARTH = { cast: 5, pushback: 1, talk: 5, inn: 9 };
 /** Falling, as WoW: Release Spirit and you rise as a ghost at the zone's graveyard (by its flight master; the
  *  tavern's door in the city), run back (`speed` × your pace, nothing sees you) and come back to life where you stand
  *  within `reach` m of your corpse, with `hp` of your health. No timer, no sickness. */

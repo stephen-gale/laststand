@@ -97,7 +97,7 @@ export type Phase = 'fight' | 'dead' | 'ghost'; // (a run goes on, quest after q
 export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number; rare?: { slot: number; name: string }; down?: Record<number, number> } // rare: its rare elite, decided as it (re)appears so the maps can show it (the `slot`th of its enemies); down: its killed enemies by slot, and seconds till each comes back (CAMP.respawn, wherever you are)
 
 /** The zones flown to and quests taken lately, most recent first (kept with the character). */
-export interface Recent { zones: Ground[]; quests: QuestId[]; been?: Ground[]; done?: Partial<Record<Ground, number>>; paths?: Ground[]; explored?: Partial<Record<Ground, number[]>> } // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); explored: each zone's places (`placesOf`) found, kept for good // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
+export interface Recent { zones: Ground[]; quests: QuestId[]; been?: Ground[]; done?: Partial<Record<Ground, number>>; paths?: Ground[]; explored?: Partial<Record<Ground, number[]>>; home?: ZoneKind } // home: where the Hearthstone is set (an inn's tavern; none: Lionsford, the Goldmeadows' settlement) // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); explored: each zone's places (`placesOf`) found, kept for good // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
 
 export interface State {
   tick: number; seed: number; worldSeed: number; townSeed: number; // (worldSeed: the zone you're in; townSeed: your town's, kept from run to run)
@@ -145,7 +145,8 @@ export interface Input {
   pick?: number; // handing in: which of the quest's rewards you chose (its index)
   abandon?: number | null; // a taken quest given up (its giver's index), from the quest log
   bagFull?: boolean; // no room in your bag: a quest's reward is dropped at your feet, and items on the ground stay there
-  hearth?: boolean; // the Hearthstone used this tick: back to the last flight master flown to, after its cast
+  hearth?: boolean; // the Hearthstone used this tick: back to the inn it's set to, after its cast
+  setHome?: boolean; // a tavern's innkeeper asked (standing by the tavern): the Hearthstone set to this town's inn
   fly?: ZoneKind | null; // a zone picked from the flight master's list (standing by him): off you fly
   tame?: PetFamily | null; // a beast picked at the stable master (the Hunter, in the city): her pet from now on
   release?: boolean; // fallen: Release Spirit (you rise as a ghost at the zone's graveyard)
@@ -194,7 +195,8 @@ export type GameEvent =
   | { type: 'questLogFull' } // a quest offered, but QUEST.log are on already
   | { type: 'questAbandon'; id: QuestId; giver: number } // a quest given up (its giver offers it again)
   | { type: 'hearth'; on: boolean } // the Hearthstone's cast begun (on) or stopped short
-  | { type: 'hearthed'; from: Vec; to: Vec } // its cast done: back by the last flight master flown to (the tavern's door in the city)
+  | { type: 'hearthed'; from: Vec; to: Vec } // its cast done: back by the door of the inn it's set to (`homeOf`)
+  | { type: 'homeSet'; at: ZoneKind; name: string } // the Hearthstone set to this town's inn
   | { type: 'questsMoved'; to: ZoneKind; xp: number } // (xp: the breadcrumb's, paid on reaching it)
   | { type: 'crumb'; to: ZoneKind; xp: number; name: string } // the breadcrumb's letter delivered: you've reached the settlement of the zone the quests moved to (name)
   | { type: 'rare'; id: number; name: string } // a rare elite among a camp waking

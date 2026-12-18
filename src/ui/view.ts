@@ -605,7 +605,7 @@ export class View {
   buildingAt(x: number, y: number, b: { x: number; z: number; r: number }): boolean {
     const c = this.renderer.domElement, ray = new THREE.Raycaster();
     ray.setFromCamera(new THREE.Vector2(x / c.clientWidth * 2 - 1, 1 - y / c.clientHeight * 2), this.camera);
-    const half = b.r * 1.7, y0 = heightAt(b.x, b.z);
+    const half = (b.r || 2) * 1.7, y0 = heightAt(b.x, b.z); // (r 0: a building walled by its footprint's posts (homes, the tavern): its size by hand)
     return ray.ray.intersectsBox(new THREE.Box3(new THREE.Vector3(b.x - half, y0, b.z - half), new THREE.Vector3(b.x + half, y0 + 8, b.z + half)));
   }
 
@@ -1161,6 +1161,8 @@ export class View {
       return;
     }
     if (s.phase === 'dead') { if (!this.dead) { this.dead = true; this.fall = Math.random() < 0.5 ? has(f, 'UAL_Death', 'Death_A') : 'Death_A'; once(f, this.fall, 0.1); } return; }
+    // The Hearthstone's cast: hands raised, a spell gathering (Steve 2026-12-18), till it's done or stopped.
+    if (p.hearthT > 0 && f.actions.Spellcast_Long) { loop(f, 'Spellcast_Long', 0.2); return; }
     // The Archer: her bow out while she shoots, or has a target out of reach and stands to shoot it.
     // The Archer: standing with a target, she shoots (the clip from each arrow loosed) or holds aim; moving, she runs
     // (her arrows fly all the same).

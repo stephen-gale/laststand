@@ -133,6 +133,7 @@ body.menu #castbar { display: none; }
 /* The flight master's list of zones: a row each (name, and what kind of place), those your quests need marked. */
 #questcard .card.flight { max-height: 86vh; overflow-y: auto; }
 #questcard .card.flight { width: min(340px, 92vw); }
+#questcard .card.inn .ok { display: block; width: 100%; margin: 10px 0 0; } /* (the innkeeper's choices, one to a row) */
 #questcard .zones { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
 #questcard .zone { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; width: 100%; min-height: 48px; margin: 6px 0 0; padding: 6px 8px; border-radius: 4px;
   background: #1b1612; border: 1px solid #6b5434; color: #f2ead8; font: 700 14px var(--body); text-align: center; }

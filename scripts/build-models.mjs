@@ -171,7 +171,7 @@ const MODELS = {
     sets: 'plate',
     clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', '1H_Melee_Attack_Slice_Horizontal', '1H_Melee_Attack_Chop',
       '1H_Melee_Attack_Stab', '2H_Melee_Attack_Chop', '2H_Melee_Attack_Spin', '2H_Melee_Attack_Slice', '2H_Melee_Attack_Stab', '2H_Melee_Idle',
-      'Dualwield_Melee_Attack_Chop', 'Dualwield_Melee_Attack_Slice', 'Dualwield_Melee_Attack_Stab', 'Blocking', 'Block_Hit', 'Block_Attack', 'Dodge_Forward', 'Hit_A', 'Death_A', 'Cheer', 'Sit_Chair_Pose'], // (Sit_Chair_Pose: in the saddle)
+      'Dualwield_Melee_Attack_Chop', 'Dualwield_Melee_Attack_Slice', 'Dualwield_Melee_Attack_Stab', 'Blocking', 'Block_Hit', 'Block_Attack', 'Dodge_Forward', 'Hit_A', 'Death_A', 'Cheer', 'Sit_Chair_Pose', 'Spellcast_Long'], // (Sit_Chair_Pose: in the saddle; Spellcast_Long: the Hearthstone's cast)
   },
   // The Archer: the Rogue, her hood (from Rogue_Hooded) added as a head of its own, shown with a helm (gearLook.ts).
   // Her knife, off-hand knife and crossbows stay, hidden: where gear's weapons go.
@@ -180,7 +180,7 @@ const MODELS = {
     sets: 'leather', // (her leather, a set per class: scripts/blender/leather.py, mobs/leather/leather_N.glb)
     clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', '1H_Melee_Attack_Slice_Horizontal', '1H_Melee_Attack_Chop',
       '1H_Melee_Attack_Stab', 'Dualwield_Melee_Attack_Chop', 'Dualwield_Melee_Attack_Slice', 'Dualwield_Melee_Attack_Stab',
-      '2H_Ranged_Shoot', '2H_Ranged_Aiming', '1H_Ranged_Shoot', 'Blocking', 'Block_Hit', 'Dodge_Forward', 'Hit_A', 'Death_A', 'Cheer', 'Sit_Chair_Pose'],
+      '2H_Ranged_Shoot', '2H_Ranged_Aiming', '1H_Ranged_Shoot', 'Blocking', 'Block_Hit', 'Dodge_Forward', 'Hit_A', 'Death_A', 'Cheer', 'Sit_Chair_Pose', 'Spellcast_Long'], // (Spellcast_Long: the Hearthstone's cast)
   },
   // The crypt's skeletons, rebuilt WoW-style in Blender on the Skeletons pack's rig (scripts/blender/skeleton*.py): the
   // bare Skeleton Rattler, the armoured Skeleton Warrior (also the Chieftain and his guards), the Archer and the Mage.
