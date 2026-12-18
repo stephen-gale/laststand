@@ -4,11 +4,13 @@ the ability icons are (ability_icons.py's kit, loot_icon.py's leather, cord and 
 glowing gold, through the Kuwahara filter. As WoW's, a leather pack to start and cloth sacks in the cloth they're sewn
 from, richer as they go:
 
-    bag0  the satchel you start with: worn brown leather, a flap over its top, strap and brass buckle, a shoulder strap
-    bag1  Linen Pouch: a pale linen sack, full, tied at the neck with twine
+    Then (Steve, 2026-12-18): "ensure there's progression in the bags. So starts off as a small sack, then little bag,
+    then satchel, then backpack": each drawn bigger than the last.
+    bag0  Small Sack, the one you start with: lumpy rough sackcloth tied with twine
+    bag1  Linen Pouch: a neat little drawstring bag of pale linen, a blue band round it
     bag2  Woollen Satchel: a satchel of grey-green woven wool, a red stripe round its flap, leather strap and buckle
-    bag3  Traveller's Pack: a big leather pack, two buckled straps, a red bedroll tied over its top
-    bag4  Silk Haversack: a sack of violet silk banded and tied in gold, a gold clasp on its belly
+    bag3  Traveller's Pack: a leather backpack, two buckled straps, a red bedroll tied over its top
+    bag4  Silk Haversack: the biggest pack, dark dyed leather, gold buckles, a violet silk roll tied in gold
 
     python3.11 scripts/blender/bag_icons.py -- <unused> <out dir> [bag0 ...]
 
@@ -73,12 +75,12 @@ def cloth(name, base, dark, weave=46, sheen=0.0, stripe=None):
     L(b.outputs[0], out.inputs[0]); return m
 
 
-def turn(deg, dz):
+def turn(deg, dz, size=1.0):
     """Turn the whole bag (everything but the backdrop and glints) about the vertical, and drop it by dz."""
     e = link(bpy.data.objects.new('turn', None))
     for o in list(bpy.context.scene.objects):
         if o.type in ('MESH', 'CURVE') and o.name != 'bg' and not o.name.startswith('star') and o.parent is None: o.parent = e
-    e.rotation_euler.z = math.radians(deg); e.location.z = dz
+    e.rotation_euler.z = math.radians(deg); e.location.z = dz; e.scale = (size, size, size)
 
 
 def smooth(o, sub=2):
@@ -153,7 +155,7 @@ def shoulder_strap(a, c, mat, y=0.05, top=0.95):
     return o
 
 
-def satchel(lth, flapm, strapm, brass, thread, tilt=10):
+def satchel(lth, flapm, strapm, brass, thread, tilt=10, size=1.0):
     """A shoulder satchel: a soft box, its flap over the top and down the front to a rounded hem, a strap from the flap
     to a brass buckle, a stitched hem, a strap over the top."""
     a, b, c = 1.2, 0.5, 0.9
@@ -168,11 +170,11 @@ def satchel(lth, flapm, strapm, brass, thread, tilt=10):
         if s: hem_pts.append(s)
     stitches(hem_pts, thread, 0.03, 0.09)
     shoulder_strap(a, c, strapm)
-    turn(-tilt, -0.25)
+    turn(-tilt, -0.25 * size, size)
     return body
 
 
-def pack(lth, flapm, strapm, brass, thread, roll):
+def pack(lth, flapm, strapm, brass, thread, roll, size=1.0, ties=None):
     """A traveller's pack: a tall soft box, a flap over its top held by two buckled straps, a
     bedroll tied across its top."""
     a, b, c = 1.0, 0.62, 1.1
@@ -194,12 +196,12 @@ def pack(lth, flapm, strapm, brass, thread, roll):
     smooth(r, 0); bv = r.modifiers.new('bv', 'BEVEL'); bv.width = 0.12; bv.segments = 4; smooth(r, 2); r.data.materials.append(roll)
     for sx in (-0.62, 0.62):
         bpy.ops.mesh.primitive_torus_add(major_radius=0.385, minor_radius=0.05, location=(sx, 0.05, 1.05 + sx * -0.08))
-        t = bpy.context.object; t.rotation_euler = (0, math.radians(90), math.radians(-6)); bpy.ops.object.shade_smooth(); t.data.materials.append(strapm)
-    turn(-14, -0.15)
+        t = bpy.context.object; t.rotation_euler = (0, math.radians(90), math.radians(-6)); bpy.ops.object.shade_smooth(); t.data.materials.append(ties or strapm)
+    turn(-14, -0.15 - (size - 1) * 0.2, size)
     return body
 
 
-def sack(mat, cordm, bead, belly=1.15, bands=None, clasp=None):
+def sack(mat, cordm, bead, belly=1.15, bands=None, clasp=None, size=1.0, rumple=1.0):
     """A full sack, gathered and tied at the neck, its mouth ruffled open above the cord; the cord's ends hanging."""
     NECK = 0.45
     def rad(z):
@@ -217,7 +219,7 @@ def sack(mat, cordm, bead, belly=1.15, bands=None, clasp=None):
             fold = 1 + (0.2 * near + 0.015) * math.sin(ang * 14 + 0.7 * math.sin(ang * 3)) + 0.05 * near * math.sin(ang * 31)
             if z > NECK: fold += 0.12 * math.sin(ang * 9 + 1.3) * (z - NECK) / 0.5
             p = Vector((math.cos(ang), math.sin(ang), z * 1.4))
-            fold += 0.035 * noise.noise(p * 1.6) + 0.015 * noise.noise(p * 4)
+            fold += rumple * (0.035 * noise.noise(p * 1.6) + 0.015 * noise.noise(p * 4))
             rr = r * fold
             x, y, zz = rr * math.cos(ang), rr * math.sin(ang) * 0.8, z
             if z > NECK: u = (z - NECK) / 0.5; x += 0.12 * u * u; zz += 0.1 * u * math.sin(ang * 5 + 0.4)
@@ -268,7 +270,7 @@ def sack(mat, cordm, bead, belly=1.15, bands=None, clasp=None):
         tube(pts, 0.05, cordm, 'end')
         ex, ey, ez = pts[-1]
         bpy.ops.mesh.primitive_uv_sphere_add(radius=0.09, location=(ex, ey - 0.02, ez - 0.05)); bpy.ops.object.shade_smooth(); bpy.context.object.data.materials.append(bead)
-    turn(-10, -0.2)
+    turn(-10, -0.2 * size, size)
     return o
 
 
@@ -286,25 +288,26 @@ def twine():
 def build(k):
     brass = metal('brass', rgb('#c89038'), 0.35)
     thread = leather('thread', rgb('#e8d4a0'), rgb('#9a8058'), 0.3)
-    if k == 'bag0':
-        lth = leather('leather', rgb('#9a5a28'), rgb('#3a1c0a'))
-        satchel(lth, leather('flap', rgb('#8a4e22'), rgb('#341808')), leather('strap', rgb('#5e3214'), rgb('#22100a'), 0.6), brass, thread)
-    elif k == 'bag1':
-        sack(cloth('linen', rgb('#d8c49a'), rgb('#7a6444'), 60), twine(), leather('wood', rgb('#7a5030'), rgb('#3a2414'), 0.4), belly=1.1)
-    elif k == 'bag2':
+    # As Steve asked (2026-12-18), they grow as they go: a small sack, a little bag, a satchel, a backpack, a bigger one.
+    if k == 'bag0':    # Small Sack: rough sackcloth, lumpy, tied with twine
+        sack(cloth('burlap', rgb('#a88a5a'), rgb('#4a3820'), 22), twine(), leather('knot', rgb('#7a5a34'), rgb('#3a2414'), 0.4), belly=1.05, size=0.8, rumple=2.2)
+    elif k == 'bag1':  # Linen Pouch: a neat little drawstring bag of linen, a blue band woven round it
+        sack(cloth('linen', rgb('#e0d0a8'), rgb('#7a6444'), 60, stripe=(rgb('#3a5a9a'), -0.62, -0.48)), twine(), leather('wood', rgb('#7a5030'), rgb('#3a2414'), 0.4), belly=1.1, size=0.9)
+    elif k == 'bag2':  # Woollen Satchel: a shoulder satchel of wool, red-striped flap, leather strap and buckle
         wool = cloth('wool', rgb('#7e8c74'), rgb('#3a4234'), 30)
         flap = cloth('woolflap', rgb('#7e8c74'), rgb('#3a4234'), 30, stripe=(rgb('#a8342a'), -0.3, -0.12))
-        satchel(wool, flap, leather('strap', rgb('#6a3a18'), rgb('#26120a'), 0.6), brass, thread, tilt=-8)
-    elif k == 'bag3':
+        satchel(wool, flap, leather('strap', rgb('#6a3a18'), rgb('#26120a'), 0.6), brass, thread, tilt=-8, size=0.92)
+    elif k == 'bag3':  # Traveller's Pack: a leather backpack, a red bedroll on top
         lth = leather('leather', rgb('#8a6a44'), rgb('#33240f'))
         roll = cloth('roll', rgb('#b0402e'), rgb('#4a1610'), 34, stripe=(rgb('#e0c080'), 1.1, 1.18))
-        pack(lth, leather('flap', rgb('#6e4e2c'), rgb('#2a1a0a')), leather('strap', rgb('#4e2c12'), rgb('#1e0e06'), 0.6), brass, thread, roll)
-    elif k == 'bag4':
+        pack(lth, leather('flap', rgb('#6e4e2c'), rgb('#2a1a0a')), leather('strap', rgb('#4e2c12'), rgb('#1e0e06'), 0.6), brass, thread, roll, size=0.98)
+    elif k == 'bag4':  # Silk Haversack: the biggest pack, dark dyed leather, gold buckles, a violet silk roll tied in gold
         gold = metal('gold', rgb('#e0b040'), 0.25, 0.4)
-        sack(cloth('silk', rgb('#7a3cb0'), rgb('#2a0e4a'), 90, sheen=0.8), cord_mat(), gold, belly=1.2, bands=[-0.62], clasp=metal('gem', rgb('#60e0ff'), 0.1, 1.5))
+        lth = leather('leather', rgb('#5a3a5a'), rgb('#1e1020'))
+        roll = cloth('silk', rgb('#8a44c0'), rgb('#2a0e4a'), 90, sheen=0.8, stripe=(rgb('#e8c060'), 1.1, 1.18))
+        pack(lth, leather('flap', rgb('#4a2c48'), rgb('#180c18')), leather('strap', rgb('#2e1a14'), rgb('#120806'), 0.6), gold, thread, roll, size=1.1, ties=gold)
 
-
-GLOW = {'bag0': ('#d89a30', '#3a2008'), 'bag1': ('#d8b060', '#3a2a10'), 'bag2': ('#a8b070', '#22280e'), 'bag3': ('#d88a30', '#3a1a08'), 'bag4': ('#b070e0', '#24103a')}
+GLOW = {'bag0': ('#c89a50', '#302010'), 'bag1': ('#d8b060', '#3a2a10'), 'bag2': ('#a8b070', '#22280e'), 'bag3': ('#d88a30', '#3a1a08'), 'bag4': ('#b070e0', '#24103a')}
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)

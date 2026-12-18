@@ -70,7 +70,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   looted with the rest, named for what it was (JUNK: beasts a Broken Fang or Ragged Pelt, birds a Bent Feather, bugs
   Cracked Chitin, undead Bone Fragments, elementals a Dull Shard, oozes Murky Residue, people a Torn Cloth Scrap...),
   worth `2 + 3 × the mob's level` copper ±30%. It can't be worn: it fills the bag until sold (or discarded).
-- **Bags:** the inventory holds **24**; a merchant sells bags one after another, each adding slots for good: Linen
+- **Bags:** the inventory holds **24** (the **Small Sack** you start with); a merchant sells bags one after another, each adding slots for good: Linen
   Pouch +4 (10 silver, level 1), Woollen Satchel +6 (40 silver, level 8), Traveller's Pack +8 (1.5 gold, level 15),
   Silk Haversack +8 (4 gold, level 22): 50 in all.
 - **Training:** each ability past level 1 opens at its level (no card for it: a new character's second quest sends them to the class trainer, its card showing that building turning slowly),

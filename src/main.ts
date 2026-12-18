@@ -999,7 +999,7 @@ async function start() {
   const bagScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
     charFrom = from;
     statsBtn.classList.add('hidden');
-    const t = profile.bags ?? 0, name = t ? BAG.bags[t - 1].name : 'Satchel';
+    const t = profile.bags ?? 0, name = t ? BAG.bags[t - 1].name : BAG.start;
     show(`<button id="bagclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Inventory</h1>
       <div class="baghead"><span class="bagpic">${bagImg(t)}</span><span><b>${name}</b><small>${profile.bag.length} / ${bagSize(profile)} slots</small></span><div class="purse">${money(profile.gold ?? 0)}</div></div>
       <div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
@@ -1560,7 +1560,7 @@ async function start() {
   // The bag, above the Hearthstone (Steve, 2026-12-18): the inventory, on a screen of its own.
   bagBtn.addEventListener('pointerdown', e => e.preventDefault());
   holdTip(bagBtn, () => { const t = profile.bags ?? 0, free = bagSize(profile) - profile.bag.length;
-    return `<div class="head"><div class="ic bagic">${bagImg(t)}</div><div><h3>${t ? BAG.bags[t - 1].name : 'Satchel'}</h3><small>${bagSize(profile)} slot bag</small></div></div>`
+    return `<div class="head"><div class="ic bagic">${bagImg(t)}</div><div><h3>${t ? BAG.bags[t - 1].name : BAG.start}</h3><small>${bagSize(profile)} slot bag</small></div></div>`
       + `<div class="row"><span>${profile.bag.length} / ${bagSize(profile)} used</span><span${free <= 0 ? ' class="nouse"' : ''}>${free} free</span></div>`
       + `<p class="what">Your inventory. Tap to open it.${nextBag(profile) ? ' Bigger bags are sold at the market.' : ''}</p>`; },
     () => { if (paused || state.phase !== 'fight') return; unlockAudio(); paused = true; keepRun(); void pushNow(); sfx.pick(); bagScreen('pause'); });
