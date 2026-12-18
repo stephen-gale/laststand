@@ -312,12 +312,11 @@ async function start() {
     cat: 'Fight as a great cat: harder blows, Energy',
   };
   const learnedAt = (level: number) => [
-    ...MY_IDS.filter(id => ABILITIES[id].level === level && level > 1).map(id => ({ icon: iconFor(id, mods(state).weapon), name: NAMES[id], kind: 'New ability to train', line: `${LEARN_LINE[id]}.<br><br>Train it at the <b>${CLASS_UI[CLS].trainer.name}</b> in your city, for ${money(MONEY.train(level))}` })),
+    // (No card for an ability or Riding to train (Steve, 2026-12-18): the level 2 card says, once, that the trainer teaches them.)
     ...PASSIVES[CLS].filter(id => ABILITIES[id].level === level).map(id => ({ icon: iconFor(id, mods(state).weapon), name: NAMES[id], kind: 'Learned', line: LEARN_LINE[id] })),
     ...(CLS === 'archer' && level === QUIVER_LEVEL ? [{ icon: gameIcon('quiver'), name: 'Quiver', kind: 'New slot', line: LEARN_LINE.quiver }] : []),
     ...(isCaster(CLS) && level === QUIVER_LEVEL ? [{ icon: gameIcon('orb'), name: 'Off-hand orb', kind: 'New slot', line: LEARN_LINE.orb }] : []),
     ...(isRanged(CLS) ? [] : STYLES_OF[CLS] ?? []).filter(st => st !== 'shield' && styleLevel(CLS, st) === level).map(st => ({ icon: gameIcon(styleIcon(st)), name: styleName(CLS, st), kind: CLS === 'druid' ? 'New form' : 'New fighting style', line: LEARN_LINE[CLS === 'rogue' ? 'duals' : CLS === 'druid' ? 'cat' : st] })),
-    ...(level === MOUNT_LEVEL ? [{ icon: gameIcon('riding'), name: 'Riding', kind: 'Ready to learn', line: `${LEARN_LINE.riding}.<br><br>Buy it from the <b>${CLASS_UI[CLS].trainer.name}</b> in your city, for ${money(MONEY.riding)}` }] : []),
     ...(CLS === 'warlock' ? DEMON_IDS.filter(f => demonLevel(f) === level && level > 1).map(f => ({ icon: gameIcon(`pet_${f}`), name: PET_FAMILIES[f].name, kind: 'New demon', line: `${PET_FAMILIES[f].trait}. Summon it at the Shadowed Hall` })) : []),
   ];
   /** The next thing a level will bring after `level`: its level and name. */
@@ -389,6 +388,14 @@ async function start() {
     const where = CLASS_UI[CLS].trainer.name;
     return { icon: '', name: 'Talents', kind: 'Talent point', building: b, seen: () => { profile.talentCard = true; },
       line: `Every level from now on brings a talent point. Talents make your abilities stronger or change how they work.<br><br>When you go back to your city, spend them at the <b>${where}</b>: fly there from any flight master or use your Hearthstone.` };
+  };
+  /** The card that says where abilities are learnt (Steve, 2026-12-18, in place of a card for each ability to train):
+   *  once per character, at level 2, with the class's trainer drawn on it as the talents card draws it. */
+  const trainerCard = (): Learned | null => {
+    const b = townOf(state).pieces.find(q => q.kind.startsWith(CLASS_UI[CLS].trainer.piece));
+    const where = CLASS_UI[CLS].trainer.name;
+    return { icon: '', name: 'Your class trainer', kind: 'New abilities', building: b, seen: () => { profile.trainerCard = true; },
+      line: `As you level up, new abilities become ready to learn from your class trainer.<br><br>Tap the <b>${where}</b> in your city to train them: fly there from any flight master or use your Hearthstone.` };
   };
   /** The card that explains transmog (Steve, 2026-12-17): once per character, the first time they come into their city
    *  after spending a talent point (so never on the visit they spent it, with the trainer still on their mind). */
@@ -1496,6 +1503,7 @@ async function start() {
               document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding');
               slowmo = Math.max(slowmo, 0.5); profile.level = state.level; profile.xp = state.xp; saveProfile(profile);
               learnQueue.push(...learnedAt(e.level));
+              if (!profile.trainerCard && e.level === 2) { const c = trainerCard(); if (c) learnQueue.push(c); }
               if (!profile.talentCard && pointsAt(e.level) > 0) { const c = talentsCard(); if (c) learnQueue.push(c); } }
             if (e.type === 'tamed') { profile.pet = e.family; saveProfile(profile); sfx.learn(); showBanner(`${PET_FAMILIES[e.family].name} ${PET_FAMILIES[e.family].demon ? 'bound' : 'tamed'}`, PET_FAMILIES[e.family].trait); setTimeout(keepRun, 0); }
             if (e.type === 'release') { sfx.release(); setTimeout(keepRun, 0); }

@@ -30,7 +30,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   range** (the Hunter) or the **Wizard's Sanctum** (the Mage: a pale mage tower with a spire in the city's roof colour and a glowing crystal, near the garrison (in place of a home, mill or smithy if no open ground is within 18 m of it), 19 m tall), from anywhere in the city, for the tree with Learn and Reset; they work straight away. With a point to spend
   an orange **+** marks it on the maps, and the flight master's list marks the city
   "Talents" (the building no longer glows: Steve found it looked on fire). Talents aren't on the Character screen at all, and no red dot shows for a point to spend.
-  With the first point a card explains talents (once per character, after the ding's new-ability cards): what they do, and that
+  With the first point a card explains talents (once per character, after the ding's other cards): what they do, and that
   they're spent at the class's trainer (named) back in the city, shown as that building from your own city, turning slowly.
 - **The horse** (from **level 40**, once **Riding** is bought from the class's trainer for **2 gold**, MONEY.riding; characters already 20 before money came in have it): run for **3 s** (moving, not fighting, not hurt) and
   you're instantly mounted: a horse under you, **60% faster**. You stay up standing still; fighting, any ability, or
@@ -66,7 +66,7 @@ stats. Everything is saved in the browser (`warrior-character`).
 - **Bags:** the inventory holds **24**; a merchant sells bags one after another, each adding slots for good: Linen
   Pouch +4 (10 silver, level 1), Woollen Satchel +6 (40 silver, level 8), Traveller's Pack +8 (1.5 gold, level 15),
   Silk Haversack +8 (4 gold, level 22): 50 in all.
-- **Training:** each ability past level 1 opens at its level (the ding's card says where to train it and the price),
+- **Training:** each ability past level 1 opens at its level (no card for it: once per character, at level 2, a card says new abilities are learnt from the class trainer, shown as that building from your own city, turning slowly; `trainerCard` on the character),
   then is bought at the class's trainer (tap its building in the city: the **trainer screen** lists what's ready, each
   with its price, `level² × 1.2` copper rounded clean (to 10 copper under a silver, 50 copper under 10 silver, then whole silver: 20c at level 4, 1s 50c at 12, 5s at 20), plus Riding from level 20, and a Talents button). Untrained, its button
   doesn't show and its tooltip says to train it. Passives come by themselves. Characters from before money came in

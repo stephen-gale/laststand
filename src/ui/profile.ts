@@ -25,6 +25,7 @@ export interface Profile {
   runLevel?: number; bestRun?: number; // (no longer used: run levels gave way to the difficulty)
   difficulty?: number; // Easy, Normal or Hard (DIFFICULTY's index; Settings): how far the mobs' levels sit from yours
   rageAbility?: RageAbility; // which rage ability sits in the fourth slot (Whirlwind, the only one for now)
+  trainerCard?: boolean; // the card saying abilities are learnt at the class's trainer has been shown (level 2)
   talentCard?: boolean; // the card explaining talents has been shown (with the first talent point, at level 20)
   mogCard?: boolean; // the card explaining transmog has been shown (coming into the city after a talent point's been spent)
   upgrade?: boolean; // an item better than what's worn has gone in the bag since the Character screen was last open (the dot)
