@@ -95,8 +95,8 @@ No run levels to pick: **the mobs scale with you**. The **Difficulty** (in Setti
 there up to 4 above (by how far along the zone they are), a boss's guards 4 above and him 5; quests have the band's
 middle. It's worked out as each camp wakes, each boss rises and each quest is handed in, so levelling up mid-run
 brings the world up with you, and changing the difficulty mid-run takes from the next camp. Mobs of levels 1–5 have
-70% of the health and damage, and below level 6 quests ask half as many, to learn on. The pause menu shows the
-difficulty and the band ("Mobs level 8–12", coloured by how its middle compares with your level). Greens drop from
+70% of the health and damage, and below level 6 quests ask half as many, to learn on. Settings → Gameplay shows the
+difficulty and, under it, the band ("Mobs level 8–12", coloured by how its middle compares with your level). Greens drop from
 the band's bottom up to five above it.
 
 ## The world (no runs)
