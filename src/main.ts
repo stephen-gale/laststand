@@ -1160,6 +1160,13 @@ async function start() {
    *  first), what's still above your level (red) and what you know already (grey). Kept while the game's open. */
   const trainFilter = { avail: true, unavail: false, known: false };
   let trainFilterOpen = false;
+  /** Whether the trainer has anything for you: an ability (or riding) your level's up to and you can afford, or a talent point to spend. */
+  const trainWorthIt = () => {
+    const gold = profile.gold ?? 0;
+    if (pointsAt(profile.level) - spent(profile.talents) > 0) return true;
+    if (!profile.rides && profile.level >= MOUNT_LEVEL && gold >= MONEY.riding) return true;
+    return (CLASS_ABILITIES[profile.cls] as readonly AbilityId[]).some(id => ABILITIES[id].level > 1 && ABILITIES[id].level <= profile.level && !profile.trained?.includes(id) && gold >= trainPrice(id));
+  };
   const trainerScreen = (refresh = false) => {
     statsBtn.classList.add('hidden');
     const gold = profile.gold ?? 0, f = trainFilter;
@@ -1653,8 +1660,9 @@ async function start() {
     view.giverMarks(marks);
     view.flightNew(!knowsPath(state, hereKind(state))); // (a flight master with a path to teach you: his wing green, as WoW's)
     // The buildings you can use here glow softly (your trainer, the smith, the merchant: only with something in your bag
-    // to sell, or a bag you can buy now; Steve, 2026-12-18).
-    view.usableBuildings([...new Set([trainer(), smithy(), shopWorthIt() ? merchant() : null])].filter(b => !!b));
+    // to sell, or a bag you can buy now; the trainer only with something to train that you can afford, or a talent point
+    // to spend; Steve, 2026-12-18).
+    view.usableBuildings([...new Set([trainWorthIt() ? trainer() : null, smithy(), shopWorthIt() ? merchant() : null])].filter(b => !!b));
     // Those out in the zone by its landmarks (a delivery's someone, and the quests they give), their marks over them.
     view.contacts(state.givers.flatMap((g, k) => { const m = awayAt(g); return m && giverHere(state, k) ? [{ giver: k, at: giverAt(state, k), look: contactOf(g.where, m).look, mark: glyphOf(g) }] : []; }));
     // The Hearthstone: out of town; its cast bar while casting.
