@@ -139,7 +139,7 @@ zones). Greens drop from two below the quest level up to five above that.
   another character swaps them in first (a reload, then straight in). Enter world carries on just where you were when you quit; a brand-new character starts in their
   town. A reload on the character select stays there (for that session). **Opening the game goes straight into the
   world** as the character last played, where they were; only a first-time player starts on the character select.
-- A new character starts in **your town**, by its flight master just inside the south wall (its old gate walled up, as are the east and west ones: no banners, guards or street), the way on to the Goldmeadows through the grand north gate (his gryphon beside him, perched in a bed of hay, as in every settlement), at full health, with your level, talents
+- A new character starts in **your town**, by its flight master just inside the south wall (its old gate walled up, as are the east and west ones: no banners, guards or street), the way on to the Goldmeadows through the grand north gate (his gryphon beside him, perched in a bed of hay, as in every settlement, both facing the street), at full health, with your level, talents
   and gear; its name comes up. The town is kept; **New town**, under a divider at the foot of the
   flight master's list, asks "You will leave [the town] forever. Continue?" and, on Continue, lays out a new one and
   flies you there (your quests carry on), kept from then on. Its south, east and west gates are walled up; the grand north gate is open onto the road to the Goldmeadows (or the flight master flies you out to the zones).

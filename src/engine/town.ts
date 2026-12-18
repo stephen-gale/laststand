@@ -60,6 +60,8 @@ export interface Town {
 }
 
 /** The flight master's gryphon roost: how far from him its middle is, the room it takes, how wide it's solid. */
+/** How far in front of the flight master and his gryphon must be clear of houses and walls (metres). */
+const OUTWARD = 5;
 const ROOST = { gap: 3, r: 1.5, solid: 1.3 };
 
 /** The townsfolk: Alliance folk (Steve, 2026-12-16), humans and as many dwarves, gnomes and Nightwood Elves, all in
@@ -405,8 +407,18 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     if (clear(p, 0.6, 2.5)) fat = p;
   }
   fat ??= { x: start.x + 3, z: start.z };
-  const fface = Math.atan2(start.x - fat.x, start.z - fat.z);
-  const roost = nest ? { at: nest, face: Math.atan2(start.x - nest.x, start.z - nest.z) } : undefined;
+  // (He and his gryphon face the nearest street, their backs to the houses (Steve, 2026-12-18): or, where a house or wall
+  // stands between, the nearest way round to it that's clear for a few steps.)
+  const outward = (p: Vec) => {
+    const want = face(p);
+    for (let k = 0; k <= 18; k++) for (const sg of k ? [1, -1] : [1]) {
+      const a = want + sg * k * Math.PI / 18, e = { x: p.x + Math.sin(a) * OUTWARD, z: p.z + Math.cos(a) * OUTWARD };
+      if (pieces.every(q => q.r < 0.5 || segDist({ x: q.x, z: q.z }, p, e) > q.r + 0.3)) return a;
+    }
+    return want;
+  };
+  const fface = outward(fat);
+  const roost = nest ? { at: nest, face: outward(nest) } : undefined;
   const flight = { at: fat, face: fface, land: { x: fat.x + Math.sin(fface) * 1.8, z: fat.z + Math.cos(fface) * 1.8 }, roost };
   placed.push({ ...fat, rr: 1.4 });
   if (roost) {
