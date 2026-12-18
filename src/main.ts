@@ -1804,6 +1804,8 @@ async function start() {
           view.impacts(prev, state);
           track(r.events, prev);
           if (r.events.length) for (const a of checkAchievements(state.level, profile.worn, profile.bags)) achieved(a);
+          // An attack made (an ability, or a swing of auto attack) ends auto-run (Steve 2026-12-18), as stopping to fight does.
+          if (controls.autoRun && r.events.some(e => e.type === 'ability' || e.type === 'swing' || (e.type === 'shot' && e.mine))) controls.setAutoRun(false); // (a ranged class's shots too)
           const fx = view.handle(r.events, state);
           if (fx.slowmo) slowmo = SLOWMO.time;
           for (const e of r.events) {
