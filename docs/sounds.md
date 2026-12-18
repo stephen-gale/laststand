@@ -12,8 +12,10 @@ other) is `docs/sound-libraries.tsv`; this page is the curated part.
   Sonniss file (and take, start, length, layers) makes each sound; `ALIAS` reuses a cue. Cues: `p_*` melee and the
   Warrior's moves, `cast_<missile>` / `land_<missile>` for every projectile (`missileOf` in `src/ui/audio.ts` maps a
   shot's kind, ability and class to its missile), `u_*` loot and UI (`u_epicDrop` the epic drop, `u_questReady` a quest's objectives all done: CB Dreamcatcher's harp glissando). Each `sfx` function
-  plays its cue when loaded, else the old CC0 recordings / synth. Still CC0 or synthesised: footsteps, hooves,
-  leather, coins, the level-up fanfare, the quest item and hand-in chimes, the Hearthstone's cast hum, Overpower. To add a sound: add a cue
+  plays its cue when loaded, else the old CC0 recordings / synth. Still CC0: footsteps, hooves,
+  leather, coins. Since 2026-12-18 nothing is synthesised once the sprite has loaded (Steve: "update all synth beeps"):
+  quest item/accept/ready/hand-in, level-up, Hearthstone cast, buttons, camp cleared and achievements, Release Spirit,
+  Resurrect, flights, Overpower and the brute's wind-up all have `u_*` cues (the synth stays as the fallback). To add a sound: add a cue
   to `CUES`, rebuild, play it in `sfx` with a fallback, bump `VERSION` in `public/sw.js`.
 - **Sonniss #GameAudioGDC** (chosen 2026-12-15): professional libraries, free, royalty-free in games, no credit
   needed (licence: sonniss.com/gdc-bundle-license). They may NOT be handed on as loose sound files, so the sources live
