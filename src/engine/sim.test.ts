@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, townOf, homeTown, homeOf, innNear, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
+import { baseOf, questLevelOf, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, townOf, homeTown, homeOf, innNear, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
 /** A game whose character has found every flight master (most tests fly about; flight paths have their own test). */
 /** A level from when the cap was 30, on today's scale for what unlocks at it (2L − 2: Rend 6 → 10). */
 const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
@@ -12,7 +12,7 @@ import { CITY_NAME, SIDE_OUT, WALLED, doorOf, inTown } from './town';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { MARK_NAMES } from './landmarks';
 import { landingPlace, placesOf } from './explore';
-import { pace, rankLevels, ranksAt, CLASS_ABILITIES, JUNK, MONEY, GHOST, HEARTH, PASSIVE, ZONE_LEVEL, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
+import { LEVELLING, pace, rankLevels, ranksAt, CLASS_ABILITIES, JUNK, MONEY, GHOST, HEARTH, PASSIVE, ZONE_LEVEL, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
 import type { Enemy, GameEvent, Giver, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -220,7 +220,7 @@ describe('abilities', () => {
     expect(newGame(1, 7, { level: 12, xp: 0, trained: ['thunderclap'], rides: false }).trained).toEqual(['thunderclap']);
   });
 
-  it('ranks (Steve 2026-12-18): a new one every RANK.every levels; an ability holds its damage once its next rank is out until it is trained', () => {
+  it('ranks (Steve 2026-12-18): a new one every RANK.every levels; the rank carries the growth (each hits as halfway to the next), so one untrained falls behind', () => {
     expect(rankLevels('heroic')).toEqual([4, 12, 20, 28, 36, 44, 52, 60]);
     // Every skill and rank to train comes at an even level (Steve 2026-12-18), those learnt at level 1 too.
     expect(rankLevels('charge')).toEqual([1, 10, 18, 26, 34, 42, 50, 58]);
@@ -234,13 +234,15 @@ describe('abilities', () => {
       for (let l = 8; l <= 60; l += 4) expect([0, 1, 2, 3].some(k => at.has(l + k) || l + k > 60)).toBe(true);
     }
     const s = at(30); s.ranks = {}; s.trained = [...CLASS_ABILITIES.knight];
-    expect(mods(s).rank('heroic')).toBeLessThan(1); // (rank 1 of 4 open: held at level 11)
-    expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(11) - pace(30)) / 6));
-    s.ranks = { heroic: 4 }; expect(mods(s).rank('heroic')).toBe(1);
-    s.ranks = { heroic: 3 }; expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(27) - pace(30)) / 6));
+    expect(mods(s).rank('heroic')).toBeLessThan(0.6); // (rank 1 of 4 open: hits as at level 8)
+    expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(8) - pace(30)) / 6));
+    s.ranks = { heroic: 4 }; expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(32) - pace(30)) / 6)); // (the newest rank: as at level 32)
+    s.ranks = { heroic: 3 }; expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(24) - pace(30)) / 6));
+    // A new rank is a clear step up: about a third more.
+    expect(Math.pow(RUN.hp, (pace(32) - pace(24)) / 6)).toBeGreaterThan(1.25);
     s.ranks = undefined; expect(mods(s).rank('heroic')).toBe(1); // (none given: as before ranks)
     // A twin class's move answers for its own ranks: the Rogue's Sinister Strike for Heroic Strike.
-    const r = at(30); r.cls = 'rogue'; r.ranks = { sinister: 4 }; expect(mods(r).rank('heroic')).toBe(1); r.ranks = {}; expect(mods(r).rank('heroic')).toBeLessThan(1);
+    const r = at(30); r.cls = 'rogue'; r.ranks = { sinister: 4 }; expect(mods(r).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(32) - pace(30)) / 6)); r.ranks = {}; expect(mods(r).rank('heroic')).toBeLessThan(1);
     // Heroic Strike's extra lands held back while untrained.
     const hit = (ranks: State['ranks']) => { const h = sure(at(30, ['brute', 0, -1.6])); h.ranks = ranks; h.enemies[0].hp = 99999; h.enemies[0].cd = 99; h.player.rage = 100;
       const ev = run(h, secs(0.5), k => ({ strike: k === 0, ability: k === 0 ? 'heroic' : null })).events.find(e => e.type === 'hit' && e.kind === 'heroic'); return ev && ev.type === 'hit' ? ev.damage : 0; };
@@ -720,7 +722,7 @@ describe('a run', () => {
     expect(objectives(home(structuredClone(r.s)))).toEqual([zone(home(structuredClone(r.s)).worldSeed).flight.at]); // (from the city: the flight master)
     let h = talkTo(r.s, 0);
     const done = h.events.find(e => e.type === 'questDone');
-    expect(done && done.type === 'questDone' && done.xp).toBe(Math.round(q.xp * mobScale(questLevel(1)).xp * xpFor(questLevel(1), 1, true))); // (its level's XP, by how it compares with yours)
+    expect(done && done.type === 'questDone' && done.xp).toBe(Math.round(q.xp * mobScale(questLevelOf(r.s)).xp * xpFor(questLevelOf(r.s), 1, true))); // (its level's XP, by how it compares with yours)
     expect(h.events.filter(e => e.type === 'pickup')).toHaveLength(LOOT.quest);
     expect(h.s.quests).toBe(1);
     const drop = h.events.find(e => e.type === 'pickup');
@@ -1015,7 +1017,7 @@ describe('a run', () => {
     expect(r.s.boss).toBeNull();
     expect(r.s.phase).toBe('fight');
     const h = talkTo(structuredClone(r.s), 0), done = h.events.find(e => e.type === 'questDone');
-    expect([0, 1, 2, 3, 4, 5, 6].map(k => Math.round(q.xp * mobScale(questLevel(mobBase(lvl + k, NORMAL))).xp * xpFor(questLevel(mobBase(lvl + k, NORMAL)), lvl + k, true)))).toContain(done && done.type === 'questDone' && done.xp);
+    expect([0, 1, 2, 3, 4, 5, 6].map(k => Math.round(q.xp * mobScale(questLevel(baseOf(t), lvl + k)).xp * xpFor(questLevel(baseOf(t), lvl + k), lvl + k, true)))).toContain(done && done.type === 'questDone' && done.xp);
     expect(h.s.givers[0].status).not.toBe('done');
     expect(run(r.s, 30, { move: { x: 1, z: 0 } }).s.player.pos).not.toEqual(r.s.player.pos);
   });
@@ -1620,7 +1622,7 @@ describe('zones', () => {
 });
 
 describe('levelling pace', () => {
-  it('the first levels come quickly; then a grind: about a pair and a half of quests a level up to level 22, more after', () => {
+  it('the first levels come quickly; then a grind: about three pairs of quests a level up to level 22, more after', () => {
     expect(xpToNext(1)).toBeLessThanOrEqual(8 * 4 * XP.goblin); // (a few camps of goblins to level 2)
     // A pair of quests at the run level meant for you (one of each kind): their XP, the Chieftain and the kills they take
     // (about need / chance of each quest's mobs, plus as many others on the way), at that run level's XP.
@@ -1630,7 +1632,7 @@ describe('levelling pace', () => {
       return (collect.xp + chief.xp + XP.chieftain + kills * XP.goblin) * runScale(n).xp;
     };
     const runs = (level: number) => xpToNext(level) / pairXp(level);
-    for (let l = 11; l <= 22; l++) { expect(runs(l), `level ${l}`).toBeGreaterThan(1.1); expect(runs(l), `level ${l}`).toBeLessThan(2.4); } // (each level as long as one was at the same pace: 60 twice as long as 30 was)
+    for (let l = 11; l <= 22; l++) { expect(runs(l), `level ${l}`).toBeGreaterThan(1.1 * LEVELLING.times); expect(runs(l), `level ${l}`).toBeLessThan(2.4 * LEVELLING.times); } // (each level LEVELLING.times as long as one was at the same pace: Steve 2026-12-18, levels were too quick)
     expect(runs(24)).toBeGreaterThan(runs(22) * 0.95);
     expect(runs(40)).toBeGreaterThan(runs(22) * 1.4);
     expect(runs(56)).toBeGreaterThan(runs(40));
@@ -1681,25 +1683,25 @@ describe('levelling pace', () => {
     expect(at(15, 5)).toBe(0); // grey: none
     // Farming a lower run's quests isn't worth it: a quest two run levels down (grey) gives a twentieth, one run level
     // down (green) well under half.
-    expect(xpFor(questLevel(1), 14, true)).toBe(MOB.greyQuest);
-    expect(xpFor(questLevel(2), 14 + 1, true)).toBeLessThan(0.5);
+    expect(xpFor(3, 14, true)).toBe(MOB.greyQuest);
+    expect(xpFor(4, 14 + 1, true)).toBeLessThan(0.5);
   });
 
-  it('a fight is about the same at every level on a difficulty (the mobs keep up with you), gentler for a new character', () => {
-    // Hits for a goblin of the nearest camps' level, by a character of `me` level with a weapon of his level (combo damage).
+  it('a fight with a mob of your own level is about the same at every level (Easy\'s a little below you, Hard\'s above), gentler for a new character', () => {
+    // Hits for a goblin of your level on the difficulty, by a character of `me` level with a weapon of his level (combo damage).
     const hits = (me: number, difficulty = NORMAL) => {
-      const s = newGame(1, 7, { level: me, xp: 0, difficulty, kit: kitOf({ main: { id: 1, kind: 'one', name: 'x', level: me, weapon: 'sword', damage: ratingFor(me), suffixes: [], stats: {} } }) }), lv = campLevel(mobBase(me, difficulty), 0);
+      const s = newGame(1, 7, { level: me, xp: 0, difficulty, kit: kitOf({ main: { id: 1, kind: 'one', name: 'x', level: me, weapon: 'sword', damage: ratingFor(me), suffixes: [], stats: {} } }) }), lv = mobBase(me, difficulty);
       return ENEMIES.goblin.hp * mobScale(lv).hp / (mods(s).out * dealtBy(lv, me) * 12);
     };
     for (const l of [24, 36, 48, 60]) expect(hits(l)).toBeCloseTo(hits(16), 0);
-    expect(hits(2)).toBeLessThan(hits(16) * 0.9); expect(hits(10)).toBeLessThan(hits(16) * 0.8); // (mobs of levels 1–9 gentler, to learn on)
+    expect(hits(2)).toBeLessThan(hits(16) * 0.9); expect(hits(9)).toBeLessThan(hits(16) * 0.8); // (mobs of levels 1–9 gentler, to learn on)
     expect(hits(32, 0)).toBeLessThan(hits(32)); expect(hits(32, 2)).toBeGreaterThan(hits(32)); // (Easy, Hard)
   });
 
 });
 
 describe('difficulty', () => {
-  it('the mobs\' levels follow yours: Easy a band below you, Normal round you, Hard above; Normal by default', () => {
+  it('the mobs keep their zone\'s levels whatever yours (Steve 2026-12-18): Easy two below, Hard two above; Normal by default', () => {
     expect(DIFFICULTY.map(d => d.name)).toEqual(['Easy', 'Normal', 'Hard']);
     expect(newGame(1, 7).difficulty).toBe(NORMAL);
     const camp = (level: number, difficulty: number) => {
@@ -1708,9 +1710,10 @@ describe('difficulty', () => {
       return run(s, 2).s.enemies.filter(e => e.camp === c.id)[0];
     };
     const tier = zone(7).camps[0].tier, heavy = !!ENEMIES[camp(10, NORMAL).type].poise;
-    for (const [lv, d] of [[10, 0], [10, 1], [10, 2], [20, 1], [3, 0]] as const) expect(camp(lv, d).level, `${lv} ${d}`).toBe(campLevel(mobBase(lv, d), tier, heavy));
-    expect(mobBase(10, 0)).toBe(6); expect(mobBase(10, 1)).toBe(8); expect(mobBase(10, 2)).toBe(10); expect(mobBase(1, 1)).toBe(1);
-    expect(camp(40, NORMAL).maxHp).toBeGreaterThan(camp(20, NORMAL).maxHp * 1.5); // (levelling brings the world up with you)
+    const zl = ZONE_LEVEL[hereKindOf(newGame(1, 7)) as keyof typeof ZONE_LEVEL];
+    for (const [lv, d] of [[10, 0], [10, 1], [10, 2], [20, 1], [3, 0]] as const) expect(camp(lv, d).level, `${lv} ${d}`).toBe(campLevel(mobBase(zl, d), tier, heavy));
+    expect(mobBase(10, 0)).toBe(8); expect(mobBase(10, 1)).toBe(10); expect(mobBase(10, 2)).toBe(12); expect(mobBase(1, 0)).toBe(1);
+    expect(camp(40, NORMAL).level).toBe(camp(20, NORMAL).level); // (levelling no longer brings the world up with you)
   });
 });
 

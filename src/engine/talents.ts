@@ -2,7 +2,7 @@
 // every level past the first gives a talent point, and talents are what change the abilities. Gear (green items, see
 // loot.ts) adds stats. Each run also has a quest (its items summon the Chieftain, whose death completes the run).
 // All numbers here; their effects are read through mods() below.
-import { pace, ABILITIES, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, PASSIVES, TWIN, ownMove, rankLevels, type AbilityId, type EnemyType, type Ground, type PetFamily, type RageAbility } from './tuning';
+import { pace, ABILITIES, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, PASSIVES, TWIN, ownMove, rankLevels, RANK, LEVELLING, ZONE_LEVEL, type AbilityId, type EnemyType, type Ground, type PetFamily, type RageAbility } from './tuning';
 import type { Recent, State } from './types';
 import type { DungeonKind } from './world';
 import { CLASS_BASE_STATS, CLASS_STAT_FX, OWN_RATING, PRIMARY, isRanged, levelFx, levelScale, ratingFor, type ClassId, type ItemKind, type Kit, type Style } from './loot';
@@ -264,29 +264,29 @@ export const MAX_LEVEL = 60;
  *  level 3; a starting zone's nearest mobs give about 2.3 XP each), so your first talents and the feel of levelling come
  *  early; from level 6 it's the grind. */
 export const EARLY_XP = [12, 24, 36, 50, 320, 500, 700, 900]; // (about 5, 10, 15 and 20 kills to levels 2–5, then on up to the curve)
-export const xpToNext = (level: number) => { const p = pace(level); return EARLY_XP[level - 1] ?? Math.round(860 * Math.pow(RUN.xp, (p - 1) / 6) * (1 + 0.12 * Math.max(0, p - 11)) / 10) * 10; }; // (a level as long as one was at the same pace when the cap was 30: 60 takes twice as long, Steve 2026-12-17)
+export const xpToNext = (level: number) => { const p = pace(level), slow = level >= LEVELLING.from ? LEVELLING.times : 1; return (EARLY_XP[level - 1] ?? Math.round(860 * Math.pow(RUN.xp, (p - 1) / 6) * (1 + 0.12 * Math.max(0, p - 11)) / 10) * 10) * slow; }; // (a level as long as one was at the same pace when the cap was 30: 60 takes twice as long, Steve 2026-12-17)
 /** Each level past the first also raises the character's attributes (BASE_STATS in loot.ts: +3 Strength, +2 Stamina,
  *  +1 Agility, +1 Spirit), which is +3% damage, +4 health, +0.4% crit and 3% faster health back. */
 
 /** How a mob's health, damage and XP grow: ×1.5, ×1.35 and ×1.6 every six levels. */
 export const RUN = { hp: 1.5, damage: 1.35, xp: 1.6 };
 export const runScale = (n: number) => ({ hp: Math.pow(RUN.hp, n - 1), damage: Math.pow(RUN.damage, n - 1), xp: Math.pow(RUN.xp, n - 1) }); // (n steps of six levels, plus one)
-/** Difficulty (in Settings): the mobs scale with you. Their band of levels starts at your level plus the difficulty's
- *  `off` (never below 1), worked out as each camp wakes, each boss rises and each quest is handed in, so levelling up
- *  mid-run brings the world up with you. */
-export const DIFFICULTY = [{ name: 'Easy', off: -4 }, { name: 'Normal', off: -2 }, { name: 'Hard', off: 0 }] as const;
+/** Difficulty (in Settings). The mobs keep their zone's levels, as WoW's (Steve 2026-12-18: the world no longer levels
+ *  with you, so getting stronger, and training, shows): a zone's band of levels starts at the level it opens at
+ *  (ZONE_LEVEL) plus the difficulty's `off` (never below 1). */
+export const DIFFICULTY = [{ name: 'Easy', off: -2 }, { name: 'Normal', off: 0 }, { name: 'Hard', off: 2 }] as const;
 export const NORMAL = 1;
-/** The bottom of the mobs' band for a character of `level` on `difficulty`. */
-export const mobBase = (level: number, difficulty: number) => Math.max(1, level + (DIFFICULTY[difficulty] ?? DIFFICULTY[NORMAL]).off);
+/** The bottom of the mobs' band in a zone opening at `zoneLevel`, on `difficulty`. */
+export const mobBase = (zoneLevel: number, difficulty: number) => Math.max(1, zoneLevel + (DIFFICULTY[difficulty] ?? DIFFICULTY[NORMAL]).off);
 
-/** Mob levels, as in WoW. Mobs span a band of levels: from its bottom (`mobBase`) for
- *  camps near the start up to 4 above for the toughest (heavies one more, within the band); the Chieftain's guards are
- *  the band's top and he's one above it. A mob's health, damage and XP grow with its level (×1.5, ×1.35 and ×1.6 every
+/** Mob levels, as in WoW. Mobs span their zone's band of levels: from its bottom (`mobBase`) for
+ *  camps near the flight point up to `band` above for the furthest (heavies one more, within the band); a boss is 3
+ *  above his quest's level and his guards 2. A mob's health, damage and XP grow with its level (×1.5, ×1.35 and ×1.6 every
  *  six levels, the same as from one run level to the next), and the gap between its level and yours colours its level
  *  and changes the fight both ways, by `step` a level (each way capped):
  *  grey (10+ below: no contest, no XP), green (3–9 below: easy), white (within 2), red (3–9 above: hard),
  *  skull (10+ above: certain death). */
-export const MOB = { hp: 2, band: 4, step: 1.12, dealt: [0.25, 3] as const, taken: [0.25, 4] as const, grey: -10, green: -3, red: 3, skull: 10, xpDown: 0.12, xpUp: 0.05, xpMin: 0.1, xpMax: 1.3, greyQuest: 0.05 };
+export const MOB = { hp: 3, band: 8, step: 1.12, dealt: [0.25, 3] as const, taken: [0.25, 4] as const, grey: -10, green: -3, red: 3, skull: 10, xpDown: 0.12, xpUp: 0.05, xpMin: 0.1, xpMax: 1.3, greyQuest: 0.05 };
 export type Con = 'grey' | 'green' | 'white' | 'red' | 'skull';
 export const con = (mob: number, me: number): Con => {
   const d = mob - me;
@@ -307,10 +307,13 @@ export const xpFor = (mob: number, me: number, quest = false) => {
   return d < 0 ? Math.max(MOB.xpMin, 1 + MOB.xpDown * d) : Math.min(MOB.xpMax, 1 + MOB.xpUp * d);
 };
 /** A camp's mobs' level from the band's bottom `base` (heavies a level up), and a boss's and his guards'. */
-export const campLevel = (base: number, tier: number, heavy = false) => base + Math.min(MOB.band, Math.round(tier * MOB.band / 3) + (heavy ? 1 : 0));
-export const bossLevel = (base: number, guard = false) => base + MOB.band + (guard ? 0 : 1);
-/** A quest's level: the middle of the band. */
-export const questLevel = (base: number) => base + MOB.band / 2;
+export const campLevel = (base: number, tier: number, heavy = false) => Math.min(MAX_LEVEL, base + Math.min(MOB.band, Math.round(tier * MOB.band / 3) + (heavy ? 1 : 0)));
+/** The levels a zone's mobs span on a difficulty (its camps, nearest the flight point first; bosses up to 3 above). */
+export const zoneBand = (k: keyof typeof ZONE_LEVEL, difficulty = NORMAL) => { const from = mobBase(ZONE_LEVEL[k], difficulty); return { from, to: Math.min(MAX_LEVEL, from + MOB.band) }; };
+/** A boss's level (and his guards'), from his quest's. */
+export const bossLevel = (questLevel: number, guard = false) => Math.min(MAX_LEVEL + 2, questLevel + (guard ? 2 : 3));
+/** A quest's level: yours, within the zone's band (from `base`), so a zone's quests go green, then grey, as you outgrow it. */
+export const questLevel = (base: number, me: number) => Math.min(base + MOB.band, Math.max(base, me));
 
 /** Quests: each run starts with one, to collect so many of something from one kind of mob (each kill of that kind has
  *  `chance` to give one). Finishing it gives a chunk of XP (`QUEST.xp`, × the run level's XP) and the Chieftain rises
@@ -666,12 +669,16 @@ export const mods = (s: State) => {
     /** An ability's damage unit: a normal swing, by style (two-handed abilities hit harder, dual wield's less). */
     unit: NORMAL_SWING * ABILITY_SCALE[style],
     cost: (id: AbilityId) => Math.max(0, ABILITIES[id].rage - (ABILITIES[id].rage > 0 ? f(s, 'rageCost') : 0)),
-    /** The share of an ability's damage its rank lets through (`id`: the Warrior's or Hunter's move it runs as): 1 while
-     *  its ranks are trained up to your level, else its level's growth held where its next rank came out (RANK). */
+    /** The share of an ability's damage its rank lets through (`id`: the Warrior's or Hunter's move it runs as). As WoW's,
+     *  the rank carries the growth, not your level (Steve 2026-12-18: a rank you haven't trained should clearly fall
+     *  behind): each rank hits as everything does halfway to the next (RANK.every ÷ 2 levels on), whatever your level,
+     *  so a new rank is a step up (about a third) and one left untrained falls further behind every level. */
     rank: (id: AbilityId) => {
       if (!s.ranks) return 1; // (none given: every rank, as before ranks)
-      const own = ownMove(s.cls ?? 'knight', id), next = rankLevels(own)[s.ranks[own] ?? 1];
-      return next !== undefined && s.level >= next ? Math.pow(RUN.hp, (pace(next - 1) - pace(s.level)) / 6) : 1;
+      const own = ownMove(s.cls ?? 'knight', id), levels = rankLevels(own);
+      if (levels.length < 2) return 1;
+      const at = levels[Math.min(levels.length, Math.max(1, s.ranks[own] ?? 1)) - 1], mid = Math.min(MAX_LEVEL, at + RANK.every / 2);
+      return Math.pow(RUN.hp, (pace(mid) - pace(s.level)) / 6);
     },
     /** Whether a move is learned (the Mage's spells also answer for the Archer twins they work as: sim.ts runs them as those). */
     knows: (id: AbilityId) => ([...CLASS_ABILITIES[s.cls ?? 'knight'], ...PASSIVES[s.cls ?? 'knight']] as AbilityId[]).some(x => (x === id || TWIN[x] === id) && s.level >= ABILITIES[x].level && (ABILITIES[x].level <= 1 || !s.trained || !CLASS_ABILITIES[s.cls ?? 'knight'].includes(x as never) || s.trained.includes(x))), // (an ability past level 1 once it's trained: MONEY.train; passives come by themselves) // (at the class's own move's level: the Rogue's Eviscerate early, Garrote late)

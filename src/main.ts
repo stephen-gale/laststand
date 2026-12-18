@@ -1322,10 +1322,13 @@ async function start() {
   const settingsPage = (page: SettingsPage, from: 'home' | 'pause', again = false) => {
     const again_ = () => settingsPage(page, from, true);
     // The mobs' level band by the difficulty, shown under it (Steve 2026-12-18: here only, not on the pause menu).
-    const lvl = from === 'pause' ? state.level : profile.level, band = mobBase(lvl, profile.difficulty ?? NORMAL);
+    // Mobs keep their zone's levels (Steve 2026-12-18): the band where you are, or (from home, or in the city) how far the difficulty moves every zone's.
+    const lvl = from === 'pause' ? state.level : profile.level, here = from === 'pause' ? hereKind(state) : 'town', zl = ZONE_LEVEL[here as keyof typeof ZONE_LEVEL] as number | undefined;
+    const band = mobBase(zl ?? 1, profile.difficulty ?? NORMAL), off = DIFFICULTY[profile.difficulty ?? NORMAL].off;
+    const bandLine = zl !== undefined ? `<small class="mobband con ${con(questLevel(band, lvl), lvl)}">Mobs here level ${band}–${band + MOB.band}</small>` : `<small class="mobband">${off === 0 ? 'Mobs at their zone\'s levels' : `Mobs ${Math.abs(off)} levels ${off < 0 ? 'below' : 'above'} their zone's`}</small>`;
     const TITLE: Record<SettingsPage, string> = { game: 'Gameplay', camera: 'Camera', ui: 'Interface', sound: 'Sound' };
     const body: Record<SettingsPage, string> = {
-      game: `<button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button><small class="mobband con ${con(questLevel(band), lvl)}">Mobs level ${band}–${band + MOB.band}</small><button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button>`,
+      game: `<button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button>${bandLine}<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button>`,
       camera: `<button id="scam" class="alt">Camera: ${cameraMode() === 'behind' ? 'Behind' : 'Top-down'}</button><div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div><button id="ssight" class="alt">View distance: ${SIGHTS[sightIndex()].name}</button>`,
       ui: `<button id="smap" class="alt">Mini map: ${mapNorth() ? 'North up' : 'Turns'}</button><button id="sfps" class="alt">Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</button>`,
       sound: `<button id="ssound" class="alt">Sound: ${isMuted() ? 'Off' : 'On'}</button><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button>`,

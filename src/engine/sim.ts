@@ -208,7 +208,12 @@ function intro(s: State) {
 /** A quest, with how many it needs: half for a new character (below level 6, rounded up), to learn on. */
 export const questDef = (s: State, id: QuestId) => { const q = QUESTS.find(q => q.id === id)!; return s.level < EASY.below ? { ...q, need: Math.ceil(q.need * QUEST.easy) } : q; };
 /** The bottom of the mobs' band just now: your level and the difficulty's. */
-export const baseOf = (s: State) => mobBase(s.level, s.difficulty);
+/** The bottom of the mobs' band where you are: the zone's own levels (ZONE_LEVEL), whatever yours. */
+export const baseOf = (s: State) => mobBase(levelOf(hereKind(s)), s.difficulty);
+/** The level of a quest handed in here: yours, within the zone's band. */
+export const questLevelOf = (s: State) => questLevel(baseOf(s), s.level);
+/** The level gear is rolled from (quest rewards, drops): two below the quest level, as when the mobs kept up with you. */
+const gearBase = (s: State) => Math.max(1, questLevelOf(s) - 2);
 
 /** The quests a zone could offer: those whose mobs it holds enough of in one area to do it there, on average (Steve,
  *  2026-12-18: "enough mobs for a quest in 1 area"; spreadCamps sizes the areas for them), and bosses whose ground it is
@@ -304,7 +309,7 @@ function rollRewards(s: State): Item[] {
   for (let n = 0; n < CHAIN.rewards; n++) {
     let item!: Item;
     for (let t = 0; t < 8; t++) {
-      [item, s.seed] = rollItem(s.seed, baseOf(s), s.nextId, 'green', s.level, s.cls ?? 'knight', s.have, s.level < LOOT.starterBelow); // (below level 6: Recruit's pieces you're missing, the first set)
+      [item, s.seed] = rollItem(s.seed, gearBase(s), s.nextId, 'green', s.level, s.cls ?? 'knight', s.have, s.level < LOOT.starterBelow); // (below level 6: Recruit's pieces you're missing, the first set)
       if (!out.some(o => o.kind === item.kind)) break;
     }
     s.nextId++; out.push(item);
@@ -350,7 +355,7 @@ function intoBody(body: Enemy, item: Item, ev: GameEvent[]) {
 }
 
 /** An ordinary quest's XP (`base` of it: QUEST.xp for a whole one) at the quests' level just now. */
-export const questXpOf = (s: State, base: number) => { const ql = questLevel(baseOf(s)); return Math.round(base * mobScale(ql).xp * xpFor(ql, s.level, true)); };
+export const questXpOf = (s: State, base: number) => { const ql = questLevelOf(s); return Math.round(base * mobScale(ql).xp * xpFor(ql, s.level, true)); };
 /** A giver's quest's XP handed in: the table's in the quest zone (the bonus zone, QUEST.bonus × the rest), else 1 ÷ QUEST.bonus of it. */
 export const giverXp = (s: State, g: Giver) => g.quest === 'letter' ? questXpOf(s, QUEST.xp * CHAIN.crumb) : questXpOf(s, questDef(s, g.quest).xp / (g.where === s.questZone ? 1 : QUEST.bonus)); // (the gate warden's letter: the breadcrumb's)
 /** How many quests you have on (taken, or done and not yet handed in): at most QUEST.log. */
@@ -479,7 +484,7 @@ function useNode(s: State, n: QuestNode, ev: GameEvent[]) {
 function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false) {
   const g = s.givers[k], q = questDef(s, g.quest), xp = giverXp(s, g), bonus = g.where === s.questZone;
   s.quests++;
-  ev.push({ type: 'questDone', id: q.id, xp, coin: MONEY.quest(questLevel(baseOf(s))), giver: k, where: g.where });
+  ev.push({ type: 'questDone', id: q.id, xp, coin: MONEY.quest(questLevelOf(s)), giver: k, where: g.where });
   // (Counted to the zone it was from: questsIn.)
   const done = s.recent.done ??= {};
   done[g.where as Ground] = (done[g.where as Ground] ?? 0) + 1;
@@ -621,7 +626,7 @@ function dropItem(s: State, at: Vec, ev: GameEvent[], blueChance = 0, clear = fa
 function rollDrop(s: State, blueChance = 0, starter = false, b?: number): Item {
   let item: Item;
   if (b === undefined) [b, s.seed] = rand(s.seed);
-  [item, s.seed] = rollItem(s.seed, baseOf(s), s.nextId++, b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', s.have, starter);
+  [item, s.seed] = rollItem(s.seed, gearBase(s), s.nextId++, b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', s.have, starter);
   return item;
 }
 
@@ -655,14 +660,14 @@ function spawnBoss(s: State, ev: GameEvent[], ground: Ground) {
   const z = zone(s.worldSeed), { boss, escort } = BOSSES[ground], lair = z.lairs[ground]!;
   let at = { ...lair };
   for (let k = 0; k < 24 && !fits(z, at, ENEMIES[boss].radius); k++) at = { x: lair.x + Math.sin(k * 2.4) * (1 + k * 0.4), z: lair.z + Math.cos(k * 2.4) * (1 + k * 0.4) };
-  const d = ENEMIES[boss], level = bossLevel(baseOf(s)), hp = Math.round(d.hp * mobScale(level).hp);
+  const d = ENEMIES[boss], level = bossLevel(questLevelOf(s)), hp = Math.round(d.hp * mobScale(level).hp);
   const id = s.nextId++;
   s.enemies.push({ id, type: boss, level, camp: 0, home: { ...at }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: Math.PI, hp, maxHp: hp,
     state: 'spawn', t: d.spawn, cd: 1, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
   s.boss = id;
   ev.push({ type: 'spawn', id }, { type: 'bossRises', id, pos: { ...at } });
   // His escort rises either side of him: two of his ground's toughest, as hardy as the Chieftain's guards.
-  const g = ENEMIES[escort], glevel = bossLevel(baseOf(s), true), ghp = Math.round(Math.max(g.hp, ENEMIES.guard.hp) * mobScale(glevel).hp);
+  const g = ENEMIES[escort], glevel = bossLevel(questLevelOf(s), true), ghp = Math.round(Math.max(g.hp, ENEMIES.guard.hp) * mobScale(glevel).hp);
   for (const side of [-1, 1]) {
     // Either side of him if there's room; in a narrow tunnel, in front of or behind him instead; never inside a wall.
     const tries = [[side * 2.6, 0.8], [side * 1.6, 0.6], [0, side * 2.4], [side * 1.2, side * 1.6], [0, side * 1.4]];
