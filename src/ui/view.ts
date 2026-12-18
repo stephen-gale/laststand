@@ -778,6 +778,20 @@ export class View {
     el.style.transform = `translate(${ox + dx * (k + bob)}px, ${oy + dy * (k + bob)}px) rotate(${Math.atan2(dy, dx)}rad)`;
   }
 
+  /** The enemy whose nameplate is up (your target, as WoW's): its little 3D bar is hidden, the plate drawn in its place. */
+  private plateId: number | null = null;
+  /** Where your target's nameplate goes on the screen (CSS pixels: the middle of its health bar), or null when there's
+   *  none to show (no target, it's down, or off the screen); hides its own little bar while the plate's up. */
+  plateAt(id: number | null): { x: number; y: number } | null {
+    const v = id === null ? undefined : this.enemies.get(id);
+    this.plateId = v ? id : null;
+    if (!v) return null;
+    const p = v.bar.getWorldPosition(new THREE.Vector3()); p.y += heightAt(p.x, p.z); p.project(this.camera); // (the figures stand at 0: the ground's height is added in their shader)
+    if (p.z > 1 || Math.abs(p.x) > 1.1 || Math.abs(p.y) > 1.1) return null;
+    const c = this.renderer.domElement;
+    return { x: (p.x + 1) / 2 * c.clientWidth, y: (1 - p.y) / 2 * c.clientHeight };
+  }
+
   marker(id: number | null, now: boolean) {
     const v = id === null ? undefined : this.enemies.get(id);
     this.bang.visible = !!v;
@@ -1124,7 +1138,7 @@ export class View {
       v.flashT = Math.max(0, v.flashT - realDt);
       const shine = e.state === 'dead' && v.flashT <= 0 && (!!e.loot?.length || !!e.items?.length) && v.deadT >= 0.6; // (a body with loot in it glows, pulsing)
       flash(v.fig, v.flashT > 0 ? 0.55 : shine ? 0.32 + Math.sin(this.time * 3.5) * 0.14 : e.state === 'staggered' ? 0.25 + Math.sin(this.time * 18) * 0.15 : 0, shine ? this.lootColour(e) : e.state === 'staggered' && v.flashT <= 0 ? 0xffd040 : 0xffffff);
-      v.bar.visible = e.state !== 'dead' && e.state !== 'lying';
+      v.bar.visible = e.state !== 'dead' && e.state !== 'lying' && e.id !== this.plateId; // (your target's in its nameplate instead: plateAt)
       v.barFill.scale.x = Math.max(0.001, e.hp / e.maxHp);
       // Debuffs on: added to the end of the row as they go on, dropped as they wear off.
       for (const [id, on] of [['rend', e.bleed > 0 && !e.poison], ['sunder', e.sunderT > 0], ['sting', e.bleed > 0 && !!e.poison], ['mark', (e.markT ?? 0) > 0]] as [Debuff, boolean][]) {

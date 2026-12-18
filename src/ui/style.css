@@ -108,6 +108,27 @@ body.menu #quests { display: none; }
 #autorun.hidden, body.menu #autorun, body.fallen #autorun { display: none; }
 #loot.use { padding: 0; animation: none; box-shadow: 0 0 0 3px #8a8270, 0 0 14px #b8e07a88, 0 5px 12px #000d; }
 /* The cast bar, under his health: blue filling to the end, as WoW's (red and "Interrupted" if stopped short). */
+/* Your target's nameplate, as Classic WoW's (reference: warcraft.wiki.gg Original_nameplates): the name over a long thin
+   health bar, the level in a small box joined to its right end, both in one bronze-gold frame; the target's name in gold,
+   as WoW lights the plate you've selected; the bar red for one that fights, yellow for one that leaves you be; a gold wing
+   on an elite's level box, silver on a rare's. Placed by main.ts at the enemy's own health bar (its little 3D bar hidden
+   meanwhile). No black outlines (Steve): the frame is a bronze edge with soft shadows. */
+#plate { position: fixed; left: 0; top: 0; width: 92px; height: 8px; z-index: 1; pointer-events: none; will-change: transform; }
+#plate[hidden] { display: none; }
+#plate .nm { position: absolute; left: 50%; bottom: 11px; transform: translateX(-50%); white-space: nowrap; font: 12px var(--title); color: var(--gold); text-shadow: 0 1px 2px #000e, 0 0 5px #000a; }
+#plate .pb { position: absolute; inset: 0; border-radius: 2px 0 0 2px; overflow: hidden; background: linear-gradient(#0a0908e0, #1c1814d8);
+  box-shadow: inset 0 1px 2px #000a, 0 0 0 1px #d6b25a, 0 0 0 2px #6a4c18d0, 0 1px 4px #000a; }
+#plate .pb i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--sheen), linear-gradient(#e23a26, #b0200f 55%, #6e0e06); transition: width .15s ease-out; }
+#plate.neutral .pb i { background: var(--sheen), linear-gradient(#f2d43a, #c8a414 55%, #7e6608); }
+#plate .lv { position: absolute; left: calc(100% + 1px); top: -2px; min-width: 15px; height: 12px; padding: 0 2px; border-radius: 0 3px 3px 0; display: grid; place-items: center;
+  font: 10px/1 var(--title); background: linear-gradient(#3a2c1c, #160f08); box-shadow: 0 0 0 1px #d6b25a, 0 0 0 2px #6a4c18d0, 0 1px 4px #000a; text-shadow: 0 1px 2px #000e; }
+#plate .lv svg { width: 10px; height: 10px; display: block; } #plate .lv svg path { fill: currentColor; }
+#plate .lv.grey { color: #9d9d9d; } #plate .lv.green { color: #40c040; } #plate .lv.white { color: #f2ead8; } #plate .lv.red, #plate .lv.skull { color: #ff4b3a; }
+#plate.elite .lv::after, #plate.rare .lv::after { content: ''; position: absolute; right: -9px; top: -7px; width: 11px; height: 26px; background: linear-gradient(#ffe08a, #a87410); clip-path: polygon(0 0, 100% 30%, 70% 45%, 100% 70%, 0 100%, 20% 60%, 0 40%); z-index: -1; }
+#plate.rare .lv::after { background: linear-gradient(#ffffff, #8a96a8); }
+#plate.rare .pb, #plate.rare .lv { box-shadow: inset 0 1px 2px #000a, 0 0 0 1px #d8dee8, 0 0 0 2px #4a5260d0, 0 1px 4px #000a; }
+#plate .q { position: absolute; right: calc(100% + 4px); top: 50%; width: 16px; height: 16px; transform: translateY(-50%); filter: drop-shadow(0 1px 1px #000c) drop-shadow(0 0 3px #0009); }
+#plate .q[hidden] { display: none; } #plate .q svg { width: 100%; height: 100%; display: block; overflow: visible; } #plate .q path { fill: #ffd24a; }
 #castbar { position: fixed; left: 0; top: 0; width: 140px; height: 16px; border-radius: 3px; background: #000c; box-shadow: 0 0 0 2px #8a7a5a;
   pointer-events: none; z-index: 1; overflow: hidden; display: none; will-change: transform; }
 #castbar.on { display: block; }
@@ -922,7 +943,7 @@ button.ach.open .achbar { display: flex; }
 body.ghost #game { filter: grayscale(.92) brightness(1.06) contrast(.9); }
 body.ghost #vignette { background: radial-gradient(ellipse 80% 70% at 50% 45%, transparent 45%, #1a2e4a99 100%); }
 body.fallen #game { filter: grayscale(.5) brightness(.8); transition: filter 1.2s ease; }
-body.ghost #buttons, body.fallen #buttons, body.ghost #procs, body.fallen #procs, body.ghost #target, body.fallen #target, body.ghost #hearth, body.fallen #hearth { display: none; }
+body.ghost #buttons, body.fallen #buttons, body.ghost #procs, body.fallen #procs, body.ghost #target, body.fallen #target, body.ghost #plate, body.fallen #plate, body.ghost #hearth, body.fallen #hearth { display: none; }
 body.menu #deathbox { display: none; }
 /* A held button's tooltip, as WoW's: dark, a thin bronze edge, the icon and gold name, cost and range on one row,
    cast and cooldown on the next, then what it does. Above the button held, clear of the thumb; touches pass through. */

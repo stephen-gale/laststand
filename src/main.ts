@@ -1572,6 +1572,28 @@ async function start() {
     tface.tick();
   };
   let tgtDebuffs = '';
+  // Your target's nameplate over its head (Steve 2026-12-18: "the health plate of the enemies you're targeting, just like
+  // WoW"): its name, a red health bar (yellow for those that leave you be) and its level in a box on the right, where its
+  // own little bar was; the quest sword on the left for one the quest wants.
+  const plate = $('plate'), plateName = plate.querySelector<HTMLElement>('.nm')!, plateFill = plate.querySelector<HTMLElement>('.pb i')!,
+    plateLvl = plate.querySelector<HTMLElement>('.lv')!, plateQuest = plate.querySelector<HTMLElement>('.q')!;
+  plateQuest.innerHTML = gameIcon('strike');
+  let plateKey = '';
+  const drawPlate = (e: State['enemies'][number] | undefined) => {
+    const at = view.plateAt(e && e.state !== 'lying' && state.phase === 'fight' ? e.id : null);
+    plate.hidden = !e || !at;
+    if (!e || !at) return;
+    const c = con(e.level, state.level), name = e.rare ?? ENEMY_NAMES[e.type], k = `${e.id}|${name}|${e.level}|${c}`;
+    if (k !== plateKey) {
+      plateKey = k; plateName.textContent = name;
+      plateLvl.className = `lv ${c}`; plateLvl.innerHTML = c === 'skull' ? gameIcon('skull') : String(e.level);
+      plate.classList.toggle('neutral', PASSIVE.includes(e.type));
+      plate.classList.toggle('elite', !e.rare && (e.camp === 0 || isBoss(e.type))); plate.classList.toggle('rare', !!e.rare);
+    }
+    plateQuest.hidden = !questMob(state, e);
+    plateFill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`;
+    plate.style.transform = `translate(${Math.round(at.x - 46)}px, ${Math.round(at.y - 4)}px)`;
+  };
   $('face').addEventListener('click', () => {
     if (paused || state.phase !== 'fight') return;
     paused = true; keepRun(); void pushNow();
@@ -1887,7 +1909,7 @@ async function start() {
     const uf = view.underFeet(), oh = view.overHead(), clear = buttonsEl.getBoundingClientRect().bottom - fanTop - FRAMES_CLEAR - frames.offsetHeight;
     frames.style.transform = `translateY(${Math.round(Math.min(uf.y + VITALS_BELOW, clear))}px)`;
     castbar.style.transform = `translate(${Math.round(oh.x - 70)}px, ${Math.round(oh.y - 30)}px)`; // (over his head)
-    drawTarget(tgt);
+    drawTarget(tgt); drawPlate(tgt);
     // Overpower and Execute over his head.
     procs.style.transform = `translate(calc(${Math.round(oh.x)}px - 50%), ${Math.round(oh.y - 84)}px)`; // (over his head, clear of the frames under him)
     // The style button: once there's a second style to switch to; it shows the style in use.
