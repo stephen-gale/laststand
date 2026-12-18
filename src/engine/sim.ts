@@ -11,7 +11,7 @@ import { markMobs, type MarkKind } from './landmarks';
 import { DIFFICULTY, EASY, NORMAL, mobBase, MAX_LEVEL, QUESTS, XP, killQuest, type QuestDef, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
 import { BASE_OF, LOOT, EPIC, isCaster, epicItem, epicsLeft, heldBracket, type Item, type ItemKind, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
 import { along, route } from './nav';
-import { GIVER_SPOTS, inTown } from './town';
+import { GIVER_SPOTS, TRAINER_PIECE, doorOf, inTown } from './town';
 import { BIOME_LABEL } from './names';
 import { WORLD_GRID, ZONE_PLANS } from './plans';
 import { placeAt, placesOf } from './explore';
@@ -116,15 +116,28 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   const keep = s.seed; s.seed = (seed ^ 0x5bd1e995) | 0;
   newQuests(s, true);
   [, s.seed] = rand(keep); // (as the one quest drawn at the start used to)
-  // A new character's first quest (Steve 2026-12-18, as WoW's: "you get your first quest right next to where you spawn"):
-  // they first stand in front of the city's gate warden, inside the grand north gate, who has a letter for the first
-  // zone's settlement up the road through it (HERALD in town.ts; the breadcrumb's way: `talk`, `updateCrumb`).
-  const w = z.town?.welcome;
-  if (w && level === 1 && !build.xp && !knowsPath(s, s.questZone)) {
-    s.givers.push({ quest: 'letter', have: 0, status: 'offer', at: 0, where: 'town', step: 1 });
-    s.player.pos = { ...w.at }; s.player.facing = w.face;
-  }
+  if (build.intro && level === 1 && !build.xp && !knowsPath(s, s.questZone)) intro(s);
   return s;
+}
+
+/** A new character's start (Steve 2026-12-18, as new humans in WoW start at the abbey): in Lionsford, its flight path
+ *  known, facing its first giver (the Marshal), whose first quest is a simple one on the boars about it; handed in, he
+ *  sends you to your class trainer in the city (`trainer`, handed in by tapping the trainer's building), and back there
+ *  the gate warden sends you on to Lionsford again (`letter`). */
+function intro(s: State) {
+  travel(s, 'plains', []);
+  (s.recent.paths ??= []).push('plains');
+  const g = s.givers.find(g => g.where === 'plains' && g.at === 0);
+  if (!g) return;
+  const other = s.givers.find(o => o !== g && o.quest === 'chiefBoars');
+  if (other) other.quest = g.quest; // (the boars to the Marshal; his to whoever had them)
+  else if (!(s.zoneQuests ??= []).includes('chiefBoars')) s.zoneQuests.push('chiefBoars');
+  Object.assign(g, { quest: 'chiefBoars', intro: true });
+  const at = giverAt(s, s.givers.indexOf(g)), z = zone(s.worldSeed), c = z.town ? { x: z.town.x, z: z.town.z } : z.flight.at;
+  // (A few steps from him, between him and the square, facing him.)
+  const d = sub(c, at), l = len(d) || 1, p = { x: at.x + d.x / l * 3, z: at.z + d.z / l * 3 };
+  collide(s.worldSeed, p, PLAYER.radius);
+  s.player.pos = p; s.player.facing = angleOf(sub(at, p));
 }
 
 /** A quest, with how many it needs: half for a new character (below level 6, rounded up), to learn on. */
@@ -291,6 +304,9 @@ function pickWeighted(w: number[], r: number) {
 /** Something just done goes to the front of its recent list (once), the list kept to `max`. */
 const remember = <T>(l: T[], x: T, max: number) => { const k = l.indexOf(x); if (k >= 0) l.splice(k, 1); l.unshift(x); l.length = Math.min(l.length, max); };
 
+/** Your class's trainer's building in the city (TRAINER_PIECE). */
+export const trainerOf = (s: State) => townOf(s).pieces.find(q => q.kind.startsWith(TRAINER_PIECE[s.cls] ?? 't_barracks_')) ?? null;
+
 /** Where a quest giver stands: in their zone's settlement (only there, so only while you're in that zone). */
 export const giverAt = (s: State, k: number): Vec => { const g = s.givers[k], m = g && awayAt(g); return m ? contactAt(s.worldSeed, m) : zone(s.worldSeed).town?.givers[g?.at ?? k] ?? zone(s.worldSeed).flight.at; };
 /** Whether a giver stands in the zone you're in. */
@@ -301,13 +317,25 @@ export const atQuests = (s: State) => s.givers.some((_, k) => giverHere(s, k));
 /** Speak to a quest giver (within reach): take the quest they offer, or hand in the one that's done (with the reward
  *  picked: `pick`). */
 function talk(s: State, k: number, ev: GameEvent[], pick = 0, bagFull = false) {
-  const g = s.givers[k], at = g && giverHere(s, k) && giverAt(s, k);
+  const g = s.givers[k];
+  // (The visit to your class trainer: handed in at the trainer's building in the city, tapped there.)
+  if (g?.quest === 'trainer' && g.status === 'done') {
+    if (hereKind(s) === 'town') { handIn(s, ev, k, pick, bagFull); if (!s.givers.some(o => o.quest === 'letter')) s.givers.push({ quest: 'letter', have: 0, status: 'offer', at: 0, where: 'town', step: 1 }); layOut(s); }
+    return;
+  }
+  const at = g && giverHere(s, k) && giverAt(s, k);
   if (!g || !at || len(sub(at, s.player.pos)) > HEARTH.talk) return;
+  if (g.quest === 'trainer' && g.status === 'offer') {
+    if (questsOn(s) >= QUEST.log) { ev.push({ type: 'questLogFull' }); return; }
+    g.status = 'done'; g.have = 1; remember(s.recent.quests, g.quest, FRESH.quests);
+    ev.push({ type: 'questAccept', id: g.quest, giver: k });
+    return;
+  }
   // (The gate warden's letter: carried as the breadcrumb is, delivered walking into the settlement it's for. It takes
   // no room in the log.)
   if (g.quest === 'letter') {
     if (g.status !== 'offer') return;
-    g.status = 'turned'; s.crumb = s.questZone;
+    g.status = 'turned'; s.crumb = 'plains'; // (Lionsford's)
     ev.push({ type: 'questAccept', id: g.quest, giver: k });
     return;
   }
@@ -410,6 +438,8 @@ function followUp(s: State, g: Giver) {
   // (Someone out at a landmark: likelier on the mobs round it. A settlement giver's second step: maybe an errand there.)
   const at = g.out && hereKind(s) === g.where ? contactAt(s.worldSeed, g.out) : null;
   const near = g.out ? [...markMobs(g.out), ...(at ? zone(s.worldSeed).camps.filter(c => Math.hypot(c.x - at.x, c.z - at.z) < CHAIN.localR).flatMap(c => c.enemies) : [])] : undefined;
+  // (A new character's first giver: after the boars, off to their class trainer in the city.)
+  if (g.intro && step === 1) { Object.assign(g, { quest: 'trainer', have: 0, status: 'offer', step: 2, rewards: rollRewards(s), prev: prev.id }); return; }
   const next = step < CHAIN.steps ? freshQuest(s, g.where, g.where === s.questZone ? undefined : s.worldSeed, { prev, near, deliver: step === 1 && !g.out && prev.kind !== 'deliver' }) : null;
   if (!next) { g.status = 'turned'; return; }
   usedIn(s, g.where).push(next);
@@ -1298,9 +1328,11 @@ export function objectives(s: State, mobs = true): Vec[] {
   const boss = s.boss === null ? undefined : s.enemies.find(e => e.id === s.boss && alive(e));
   if (boss) return [boss.pos];
   const out: Vec[] = [];
-  // (In the city, all there is to do is fly out: the flight master.)
-  if (!atQuests(s)) return [onward(s, z)];
   const here = hereKind(s);
+  // (Off to your class trainer: in the city, their building's door.)
+  if (here === 'town' && s.givers.some(g => g.quest === 'trainer' && g.status === 'done')) { const t = trainerOf(s); if (t) out.push(doorOf(t)); }
+  // (In the city, all there is to do is fly out: the flight master.)
+  if (!out.length && !atQuests(s)) return [onward(s, z)];
   for (const g of s.givers) {
     if (g.status !== 'taken' || g.where !== here) continue;
     const q = questDef(s, g.quest);
@@ -1310,7 +1342,7 @@ export function objectives(s: State, mobs = true): Vec[] {
     out.push(...s.camps.filter(c => c.status !== 'cleared').map(c => z.camps.find(x => x.id === c.id)!).filter(d => d.enemies.some(e => q.from.includes(e))).map(d => ({ x: d.x, z: d.z })));
   }
   // A quest done: back to its giver. Nothing taken (or nothing left to find): the givers with quests on offer.
-  s.givers.forEach((g, k) => { if (g.status === 'done' && giverHere(s, k)) out.push(giverAt(s, k)); });
+  s.givers.forEach((g, k) => { if (g.status === 'done' && g.quest !== 'trainer' && giverHere(s, k)) out.push(giverAt(s, k)); });
   if (!out.length && questsOn(s) < QUEST.log) s.givers.forEach((g, k) => { if (g.status === 'offer' && giverHere(s, k)) out.push(giverAt(s, k)); });
   if (!out.length) return [onward(s, z)]; // (nothing more here: fly on, or walk on to a zone whose flight master you've not found)
   return out;
