@@ -737,7 +737,8 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   table at that tier holding it (`planGroup`: its casters, leaders and machines come along), at tier 0 (by the
   settlement) to 3 (far out); **quiet ground** (`~lone`) has only `LONE` (3) of a wildlife kind wandering, or nobody.
   Pockets get tougher with the walk from the settlement (the far row's tiers above the near row's: tested), but
-  **the way through** (the road from each pass in to the settlement's gates, `wayIn`) is the zone's easiest: every mob
+  **the way in** (the road from each pass from an easier zone, or the city, to the settlement's gates, `wayIn`; roads
+  out toward harder zones keep their tiers) is the zone's easiest: every mob
   within `WAY_IN.reach` (30 m) of it is tier 0, and a quiet slot's wildlife all of it where any is that near (Steve
   2026-12-18: "level 16 spiders on the path to the town"; tested), every
   kind in the zone's tier table has a home somewhere (tested), and a slot's `=Name` is its place name (exploring, the

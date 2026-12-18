@@ -104,8 +104,9 @@ export const ZONE_LEVEL = {
 /** Paths are the player's (Steve, 2026-12-17): no mob stands, rises or paces within `clear` m of a road as drawn (each
  *  road cell a disc `r` × the 4 m cell across, round its middle). Only one chasing you, or going home after, crosses one. */
 export const ROAD = { r: 0.85, clear: 1.5 };
-/** The way through a zone, from each pass to the settlement (Steve, 2026-12-18: "make sure there's low level mobs on the
- *  paths between the zones"): every mob within `reach` m of it is of the zone's easiest tier. */
+/** The way in to a zone, from each pass from an easier zone (or the city) to the settlement (Steve, 2026-12-18: "just
+ *  roads into the zones city to have easy mobs... roads out can be hard"): every mob within `reach` m of it is of the
+ *  zone's easiest tier. */
 export const WAY_IN = { reach: 30 };
 export const WANDER = { radius: 7, near: 0.35, speed: 1.1, wait: 2.5, waitMore: 5 }; // (each walk goes to a spot `near`..1 × radius from home)
 /** WoW's mob areas (Steve, 2026-12-16): each kind wanders alone, `count` to an area (a chunk), at least `gap` m apart where

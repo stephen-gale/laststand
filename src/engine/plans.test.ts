@@ -4,7 +4,7 @@ import { OPPOSITE, SIDE_STEP, WORLD_GRID, ZONE_PLANS } from './plans';
 import { newGame, step, zoneQuests } from './sim';
 import { killQuest } from './talents';
 import type { Input } from './types';
-import { CELL, WOODED, ZONES, campTypes, cellProps, collide, standable, zone, zoneAreas, zoneKind, BY_WATER, zoneSeed, type DungeonKind, type ZoneKind } from './world';
+import { CELL, easierThan, WOODED, ZONES, campTypes, cellProps, collide, standable, zone, zoneAreas, zoneKind, BY_WATER, zoneSeed, type DungeonKind, type ZoneKind } from './world';
 import { CAMP, FLIGHT, PASS, SPREAD } from './tuning';
 import { contactAt, destFor } from './errands';
 import { SIDE_OUT } from './town';
@@ -96,12 +96,12 @@ describe('zone plans', () => {
     }
   }, 60000);
 
-  it('keeps the road from each pass in to the settlement to the zone\'s easiest mobs (Steve, 2026-12-18: "level 16 spiders on the path to the town")', () => {
+  it('keeps the road in from an easier zone to the settlement to the zone\'s easiest mobs (Steve, 2026-12-18: "level 16 spiders on the path to the town"; roads out can be hard)', () => {
     for (const k of ZONES) {
       const z = zone(zoneSeed(5, k)), road = z.dungeons[0].road!, key = (x: number, zz: number) => `${Math.floor(x / CELL)},${Math.floor(zz / CELL)}`;
       // (Along the road from the landing, the way that heads for the flight master, as he'd walk it.)
       const goal = key(z.start.x, z.start.z), [gx, gz] = goal.split(',').map(Number);
-      for (const e of z.exits ?? []) {
+      for (const e of (z.exits ?? []).filter(e => easierThan(e.to, k))) {
         const from = key(e.land.x, e.land.z), back = new Map<string, string | null>([[from, null]]), todo = [from];
         let end: string | undefined;
         for (let q = 0; q < todo.length && !end; q++) {

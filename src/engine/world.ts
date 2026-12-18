@@ -5,7 +5,7 @@
 // the pirate cove) is a zone as big as the forest. Only the zone you're in is laid out and drawn. Scenery is worked out cell by cell (a pure function of the zone's seed and the cell),
 // which is what lets the game load it lazily as you move.
 import { rand } from './rng';
-import { ROAD, SPREAD, WAY_IN, type EnemyType } from './tuning';
+import { ROAD, SPREAD, WAY_IN, ZONE_LEVEL, type EnemyType } from './tuning';
 import type { Vec } from './types';
 import { GRAND, SETTLEMENT, SIDE_OUT, TOWN, WALLED, gateAt, inTown, layTown, type Side, type Town } from './town';
 import { giverOf } from './story';
@@ -634,6 +634,8 @@ export function nearRoad(road: Set<string> | undefined, p: Vec, clear = ROAD.cle
     if (road.has(`${i},${j}`) && Math.hypot((i + 0.5) * CELL - p.x, (j + 0.5) * CELL - p.z) < reach) return true;
   return false;
 }
+/** Whether a zone opens below another (the city below them all): its pass is the way new arrivals come in. */
+export const easierThan = (a: ZoneKind, b: ZoneKind) => (a === 'town' ? 0 : ZONE_LEVEL[a as keyof typeof ZONE_LEVEL] ?? 0) < (b === 'town' ? 0 : ZONE_LEVEL[b as keyof typeof ZONE_LEVEL] ?? 0);
 /** The roads' cells from each pass in to the settlement's gates: the way through the zone from one neighbour to the
  *  next (walked back over the road from each pass's landing to the nearest gate). */
 export function wayIn(road: Set<string> | undefined, exits: { land: Vec; cells: string[] }[], gates: { at: Vec }[]): Set<string> {
@@ -986,9 +988,11 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
     if (home.enemies.some(e => BY_WATER.includes(e)) && !wet(p)) return false; // (and the murlocs by the water)
     return Math.hypot(lair.x - p.x, lair.z - p.z) > SPREAD.lair;
   }) : camps;
-  // (The roads between zones are walked by those just come in at the zone's level (Steve, 2026-12-18: "level 16 spiders
-  // on the path to the town"): whoever stands near the road from a pass to the settlement is of the easiest tier.)
-  const way = 'gates' in laid && passes.length ? wayIn(cave.road, passes, laid.gates as { at: Vec }[]) : undefined;
+  // (The roads in are walked by those just come up to the zone's level (Steve, 2026-12-18: "level 16 spiders on the path
+  // to the town"; "just roads into the zones city to have easy mobs... roads out can be hard"): whoever stands near the
+  // road from a pass from an easier zone (or the city) to the settlement is of the easiest tier.)
+  const ways = passes.filter(e => easierThan(e.to, kind));
+  const way = 'gates' in laid && ways.length ? wayIn(cave.road, ways, laid.gates as { at: Vec }[]) : undefined;
   // (A quiet stretch's wildlife all of them, where any of it is by the way; a pocket's only those by it.)
   const byWay = (c: CampDef) => !c.boss && !!way?.size && nearRoad(way, c, WAY_IN.reach);
   const wild = new Set(spread.filter(c => c.lone && c.area !== undefined && byWay(c)).map(c => c.area));
