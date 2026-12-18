@@ -1,7 +1,7 @@
 // The walled towns, built from KayKit's Medieval Hexagon pack. Your city, the one you set out from (four times the first
 // town's size), is a zone of its own, kept from run to run (its name, its roof colour, which buildings it has and where
 // come from its seed, which only "New town" changes), so you get to know it: barracks and an archery range by its north
-// wall, watchtowers along its walls, its east and west gates shut (the south one walled up), the north one open onto the road to the Goldmeadows.
+// wall, watchtowers along its walls, its south, east and west gates walled up, the north one open onto the road to the Goldmeadows.
 // Every zone out in the wild has a small settlement where you land: a few houses and buildings inside a wall with a gate
 // open, and the flight master.
 import type { Vec } from './types';
@@ -112,12 +112,13 @@ const DOOR = { s: 0, n: Math.PI, e: Math.PI / 2, w: -Math.PI / 2 } as const;
 const CITY_STREETS: [[number, number], [number, number]][] = [
   [[-4, 4], [-4, -23]], [[-29, -7], [26, -7]], [[-9, 1.5], [1, 1.5]], [[-9, 4.5], [1, 4.5]], [[-9, 7], [1, 7]], // (the square: its well in the middle)
   [[-20, -7], [-20, 15]], [[16, -7], [16, 15]], [[-29, 15], [29, 15]],
+  [[-29, 4], [-9, 4]], [[1, 4], [29, 4]], // (the street across, either side of the square: its gates walled up, Steve 2026-12-18)
 ];
 /** The city, building by building (Steve, 2026-12-16: hand-built, one city for everyone). In plan metres (see
  *  CITY_STREETS) and the way each door faces. North (the top): the garrison either side of the avenue on to the north
  *  gate: the barracks and the archery range, the Wizard's Sanctum in the north-east corner with catapults by it, the
  *  Shadowed Hall tucked into the north-west one. Between the garrison street and the gates' street: the market by the square, the tavern, the smithy, the
- *  lumber mill and houses. South of it: the church facing the square, the Tree Shrine by the west gate, and rows of
+ *  lumber mill and houses. South of it: the church facing the square, the Tree Shrine by the west wall, and rows of
  *  houses facing their streets. */
 const CITY_PLAN: [string, number, number, keyof typeof DOOR][] = [
   // The garrison.
@@ -129,7 +130,7 @@ const CITY_PLAN: [string, number, number, keyof typeof DOOR][] = [
   ['t_market_colour', -13, -1.5, 's'], ['t_tavern_colour', 4, -1.5, 's'], ['t_blacksmith_colour', 12, -1.5, 's'],
   ['t_lumbermill_colour', 22.5, -1.5, 's'], ['t_home_a_colour', 28.2, -1.5, 's'], ['t_home_b_colour', -25.5, -4, 'e'], ['t_home_a_colour', -25.5, 1, 'e'],
   ['t_well_colour', -4, 4, 's'],
-  // South of the gates' street: the church on the square, the Tree Shrine by the west gate, a row of houses.
+  // South of the gates' street: the church on the square, the Tree Shrine by the west wall, a row of houses.
   ['t_church_colour', -13, 8.8, 'n'], ['t_grove_oak', -25, 10, 'e'], ['tree_a', -8.5, 10.6, 's'], ['tree_b', 0.5, 10.6, 's'],
   ['t_home_a_colour', 5.2, 8.2, 'n'], ['t_home_b_colour', 10.6, 8.2, 'n'],
   ['t_home_b_colour', 20.4, 8.2, 'n'], ['t_home_a_colour', 25.8, 8.2, 'n'],
@@ -139,6 +140,9 @@ const CITY_PLAN: [string, number, number, keyof typeof DOOR][] = [
   ['t_home_a_colour', 1.4, 19.4, 'n'], ['t_home_b_colour', 6.8, 19.4, 'n'], ['t_home_a_colour', 12.2, 19.4, 'n'],
   ['t_home_b_colour', 17.6, 19.4, 'n'], ['t_home_a_colour', 23, 19.4, 'n'], ['t_home_b_colour', 28.4, 19.4, 'n'],
 ];
+
+/** A CITY_PLAN spot (plan metres) in the game, about the walls' middle `mid`: x mirrored, stretched about the square. */
+const cityAt = (mid: Vec, dx: number, dz: number): Vec => ({ x: mid.x - (-4 + (dx + 4) * CITY_STRETCH.x), z: mid.z + 4 + (dz - 4) * CITY_STRETCH.z });
 
 const segDist = (p: Vec, a: Vec, b: Vec) => {
   const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz, t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / l2)) : 0;
@@ -161,7 +165,7 @@ export function gateAt(c: Vec, side: Side, toward: Vec, wide = TOWN.wide, deep =
 }
 
 /** Lay out a town round `c` with gates on `sides` (toward the given points; the first is where you start), `wide` by
- *  `deep`. The city: its gates shut (a wall across each, the south one no gap), barracks and an archery range by the
+ *  `deep`. The city: only its grand north gate (the others walled up), barracks and an archery range by the
  *  north wall (where talents are learnt), watchtowers along the walls, more of everything, no quest givers. A settlement:
  *  its gates open, a well, a few homes and a building or two, and three quest givers about its square. */
 export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: Vec }[], wide = TOWN.wide, deep = TOWN.deep, kind: TownKind = 'city', looks?: string[], walled = true): Town {
@@ -175,12 +179,16 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   // The square: the middle, or where the streets from gates on every side cross (a section off it, on an even wall).
   const gn = gates.find(g => g.side === 'n' || g.side === 's'), ge = gates.find(g => g.side === 'e' || g.side === 'w');
   const c = shut && gn && ge ? { x: gn.at.x, z: ge.at.z } : mid;
+  // (The city's old south, east and west gates are walled up for good, Steve 2026-12-18: no gates, banners, guards or
+  // streets to them, only the grand north gate. The south one's place still marks where the flight master stands, and
+  // so where you land.)
+  const shown = city ? gates.filter(g => g.side === 'n') : gates;
   // The walls, a section at a time (a gate where there's one), with a run of invisible posts along them to bump into.
   const wallRun = (side: Side) => {
     const ns = side === 'n' || side === 's', n = (ns ? wide : deep) / seg;
     for (let k = 0; k < n; k++) {
       const at = ns ? { x: x0 + seg / 2 + k * seg, z: side === 'n' ? z0 : z1 } : { x: side === 'w' ? x0 : x1, z: z0 + seg / 2 + k * seg };
-      const gate = gates.find(g => g.side === side && Math.hypot(g.at.x - at.x, g.at.z - at.z) < 0.5);
+      const gate = shown.find(g => g.side === side && Math.hypot(g.at.x - at.x, g.at.z - at.z) < 0.5);
       // (The south wall faces the camera: kept low, as the areas' south walls are, so it never hides the town; a gate in
       // it is a plain gap, so the way out shows from above.)
       // (The city's north gate stands open: the road on to the Goldmeadows, forwards, Steve 2026-12-17.)
@@ -222,13 +230,10 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     const ns = side === 'n', n = (ns ? wide : deep) / seg;
     for (let k = 2; k < n - 1; k += 2) {
       const at = ns ? { x: x0 + k * seg, z: z0 } : { x: side === 'w' ? x0 : x1, z: z0 + k * seg };
-      if (gates.some(g => Math.hypot(g.at.x - at.x, g.at.z - at.z) < seg)) continue;
+      if (shown.some(g => Math.hypot(g.at.x - at.x, g.at.z - at.z) < seg)) continue;
       pieces.push({ kind: `t_watch_${colour}`, ...at, rot: square(at.x, at.z), scale: S, r: 2.2 });
     }
   }
-  // (The city's old south gate is walled up for good, Steve 2026-12-18: no banners, guards or street to it. Its place
-  // still marks where the flight master stands, and so where you land.)
-  const shown = city ? gates.filter(g => g.side !== 's') : gates;
   for (const g of shown) {
     const o = SIDE_OUT[g.side], along = { x: -o.z, z: o.x };
     for (const s of [-1, 1]) pieces.push({ kind: `t_flag_${colour}`, x: g.at.x + along.x * 3.4 * s - o.x * 1.6, z: g.at.z + along.z * 3.4 * s - o.z * 1.6, rot: Math.atan2(o.x, o.z) + Math.PI / 2, scale: S * 2.2, r: 0 });
@@ -302,7 +307,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   if (city) {
     // The city is hand-built (Steve, 2026-12-16: one fixed city, the same for everyone, like Stormwind): CITY_PLAN's
     // streets and buildings, drawn with the main avenue west of the middle and mirrored onto the gates.
-    const at = (dx: number, dz: number): Vec => ({ x: mid.x - (-4 + (dx + 4) * CITY_STRETCH.x), z: mid.z + 4 + (dz - 4) * CITY_STRETCH.z });
+    const at = (dx: number, dz: number): Vec => cityAt(mid, dx, dz);
     for (const [a, b] of CITY_STREETS) streets.push([at(a[0], a[1]), at(b[0], b[1])]);
     for (const [kind, dx, dz, door] of CITY_PLAN) {
       const p = at(dx, dz), rot = -DOOR[door], k = kind.replace(/^t_/, '').replace(/_(colour|dark|oak)$/, '');
@@ -366,7 +371,9 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     folk.push({ kind: pick(FOLK), at, face: Math.atan2(sq.x - at.x, sq.z - at.z) });
   }
   for (let n = 0; n < (2 + Math.floor(r() * 2)) * (big >= 3 ? 2 : 1) - (city ? 0 : 1); n++) {
-    const from = inner[Math.floor(r() * inner.length)], other = inner.length > 1 ? inner.filter(p => p !== from)[Math.floor(r() * (inner.length - 1))] : null;
+    // (The city's: between its north gate and the ends of the street across it, where the east and west gates were.)
+    const ends = city ? [...inner, cityAt(mid, -29, 4), cityAt(mid, 29, 4)] : inner;
+    const from = ends[Math.floor(r() * ends.length)], other = ends.length > 1 ? ends.filter(p => p !== from)[Math.floor(r() * (ends.length - 1))] : null;
     const walk = other ? [from, c, other] : [from, c];
     folk.push({ kind: pick(FOLK), at: walk[0], face: 0, walk });
   }
