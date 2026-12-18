@@ -1093,7 +1093,7 @@ export class View {
     flash(this.player, this.playerFlash > 0 ? 0.9 : 0, 0xff2020);
 
     this.drawPet(prev, cur, alpha, dt, realDt);
-    const seen = new Set<number>(), wanted = cur.boss === null ? cur.givers.filter(g => g.status === 'taken' && g.where === zone(cur.worldSeed).kind).flatMap(g => QUESTS.find(q => q.id === g.quest)?.from ?? []) : []; // (with the Chieftain up, he alone)
+    const seen = new Set<number>(), wanted = questWanted(cur);
     for (const e of cur.enemies) {
       seen.add(e.id);
       const v = this.enemies.get(e.id) ?? this.addEnemy(e);
@@ -1120,7 +1120,7 @@ export class View {
       }
       for (const id of DEBUFFS) v.debuffs[id].visible = false;
       v.order.forEach((id, k) => { const m = v.debuffs[id]; m.visible = true; m.material = this.debuffMat(ownMove(this.cls, id)); m.position.x = 0.3 + k * LEVEL_TAG * 0.9; });
-      v.quest.visible = wanted.includes(e.type) || e.id === cur.boss; // one the quest needs (or the Chieftain, while he's up)
+      v.quest.visible = questMob(cur, e, wanted); // one the quest needs (or the Chieftain, while he's up)
       const c = con(e.level, cur.level), key = `${e.level}|${c}`;
       if (key !== v.lvlKey) { v.lvlKey = key; (v.lvl.material as THREE.MeshBasicMaterial).map = this.levelTag(e.level, c); (v.lvl.material as THREE.MeshBasicMaterial).needsUpdate = true; }
       v.bar.quaternion.copy(this.camera.quaternion);
@@ -2203,3 +2203,8 @@ export class View {
     }
   }
 }
+
+/** The kinds of mob the quests you have on here ask for (none while the Chieftain's up: he alone). */
+export const questWanted = (s: State): string[] => s.boss === null ? s.givers.filter(g => g.status === 'taken' && g.where === zone(s.worldSeed).kind).flatMap(g => QUESTS.find(q => q.id === g.quest)?.from ?? []) : [];
+/** A mob you need to defeat for a quest: marked with the quest sword by its health bar and on its target portrait. */
+export const questMob = (s: State, e: Enemy, wanted = questWanted(s)) => wanted.includes(e.type) || e.id === s.boss;
