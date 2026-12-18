@@ -118,10 +118,11 @@ body.menu #lootfeed, body.fallen #lootfeed { display: none; }
   box-shadow: 0 0 0 3px #8a8270, 0 5px 12px #000d; }
 .gearcv { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); border-radius: 50%; display: block; pointer-events: none; box-shadow: none; }
 #autorun:active { transform: scale(0.94); }
-#autorun.on { animation: autorunpulse 1.6s ease-in-out infinite alternate; }
-#autorun.on .gearcv { animation: autorunlit 1.6s ease-in-out infinite alternate; }
-@keyframes autorunpulse { from { transform: scale(1); } to { transform: scale(1.07); box-shadow: 0 0 0 3px #a89e88, 0 0 18px #ffd89088, 0 5px 12px #000d; } }
-@keyframes autorunlit { to { filter: brightness(1.18); } }
+/* On: a gold rim glowing and swelling, plain to see (Steve 2026-12-18: the first pulse was too faint to notice). */
+#autorun.on { animation: autorunpulse 1.1s ease-in-out infinite alternate; box-shadow: 0 0 0 3px #e8c872, 0 0 12px #ffd86088, 0 5px 12px #000d; }
+#autorun.on .gearcv { animation: autorunlit 1.1s ease-in-out infinite alternate; }
+@keyframes autorunpulse { from { transform: scale(1); box-shadow: 0 0 0 3px #e8c872, 0 0 8px #ffd86066, 0 5px 12px #000d; } to { transform: scale(1.12); box-shadow: 0 0 0 3px #ffe8a0, 0 0 26px #ffd860cc, 0 5px 12px #000d; } }
+@keyframes autorunlit { from { filter: brightness(1.05); } to { filter: brightness(1.35); } }
 #autorun.hidden, body.menu #autorun, body.fallen #autorun { display: none; }
 #loot.use { padding: 0; animation: none; box-shadow: 0 0 0 3px #8a8270, 0 0 14px #b8e07a88, 0 5px 12px #000d; }
 /* The cast bar, under his health: blue filling to the end, as WoW's (red and "Interrupted" if stopped short). */
