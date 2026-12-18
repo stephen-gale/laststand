@@ -36,6 +36,9 @@ export const AREA: Record<string, { open: string; shut: string }> = {
   barrens: { open: '#c8b070', shut: '#6e5a2a' },
 };
 
+/** A road's colour on ground of colour `hex`: a pale dusty track on dark ground, a darker trodden one on pale ground. */
+const roadOn = (hex: string) => { const n = parseInt(hex.slice(1), 16), l = 0.3 * (n >> 16) + 0.59 * (n >> 8 & 255) + 0.11 * (n & 255); return l > 150 ? '#8a6a40' : '#b89c68'; };
+
 /** The full map's fog: every place of the zone (explore.ts) and those not yet found (`Recent.explored`). */
 export interface Fog { all: Place[]; hidden: Place[] }
 const FOG = '#5a5650f2'; // (grey, as WoW's unexplored map)
@@ -83,6 +86,8 @@ export class MiniMap {
         const [px, py] = at(cx * CELL, cz * CELL);
         g.fillStyle = d.water.has(k) ? (d.kind === 'cove' ? '#8ccfc8' : d.kind === 'crater' ? '#141010' : '#3f6878') : c.open; g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5);
       }
+      // The roads (Steve 2026-12-18: "Shows paths on zone map"): earth-brown, lighter than dark ground, darker than pale.
+      if (d.road) { g.fillStyle = roadOn(c.open); for (const k of d.road) { if (d.water.has(k)) continue; const [cx, cz] = k.split(',').map(Number), [px, py] = at(cx * CELL, cz * CELL); g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5); } }
       // (The cove's sea.)
       if (d.kind === 'cove') for (const k of d.lava) { const [cx, cz] = k.split(',').map(Number), [px, py] = at(cx * CELL, cz * CELL); g.fillStyle = '#2a7a94'; g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5); }
     }
