@@ -49,8 +49,12 @@ export const questsIn = (s: State, k: ZoneKind) => s.recent.done?.[k as Ground] 
  *  you hold quests from. */
 export const zoneLock = (s: State, k: ZoneKind): { level: number } | null => {
   if (k === 'town' || s.givers.some(g => g.where === k && (k === s.questZone || g.status === 'taken' || g.status === 'done'))) return null;
-  return s.level < levelOf(k) ? { level: levelOf(k) } : null;
+  const at = guideLevel(s, k);
+  return s.level < at ? { level: at } : null;
 };
+/** The level a zone's quests start at for you: the lowest of its levels in the Guide (`zoneBand`'s from: its ZONE_LEVEL
+ *  on your Difficulty). */
+export const guideLevel = (s: State, k: ZoneKind) => mobBase(levelOf(k), s.difficulty);
 /** Whether a zone offers you quests yet: `zoneLock`. */
 export const zoneOpen = (s: State, k: ZoneKind) => !zoneLock(s, k);
 /** Where the flight master will fly you: the city and every zone whose flight master you've found, whatever your level
@@ -245,7 +249,9 @@ function newQuests(s: State, first = false) {
   if (!been.includes(to as Ground)) been.push(to as Ground);
   // (Kept: the quests you have on, wherever they're from, and the givers of the zone you're in if it wasn't the quest zone.)
   const here = hereKind(s);
-  s.givers = s.givers.filter(g => g.status === 'taken' || g.status === 'done' || (g.where === here && here !== was && here !== to));
+  // (Moved on by a level gained, standing in the zone they were in: its givers' offers stay, as WoW's, without the bonus.)
+  s.givers = s.givers.filter(g => g.status === 'taken' || g.status === 'done' || (g.where === here && here !== to && (here !== was || g.status === 'offer')));
+  if (here === was && here !== to) s.hereQuests = [...(s.zoneQuests ?? [])];
   s.questZone = to; s.zoneQuests = [];
   stock(s, to, to === here ? s.worldSeed : undefined);
 }
@@ -512,7 +518,7 @@ function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false)
   if (g.dest) { g.out = g.dest; delete g.dest; } // (a delivery handed in: their quests are the ones that follow)
   followUp(s, g);
   layOut(s);
-  if (bonus && s.givers.filter(x => x.where === g.where).every(x => x.status === 'turned')) {
+  if (bonus && g.where === s.questZone && s.givers.filter(x => x.where === g.where).every(x => x.status === 'turned')) { // (not if a level gained with it has already sent them on: moveOn)
     newQuests(s); s.crumb = s.questZone;
     ev.push({ type: 'questsMoved', to: s.questZone, xp: questXpOf(s, QUEST.xp * CHAIN.crumb) });
   }
@@ -587,7 +593,7 @@ function questReady(g: State['givers'][number], ev: GameEvent[]) {
 
 /** XP goes to the character; each level (the ding) makes it a little stronger and heals it fully. */
 function gainXp(s: State, amount: number, at: Vec, ev: GameEvent[], quest = false) {
-  s.xpRun += amount;
+  s.xpRun += amount; const was = s.level;
   ev.push({ type: 'xp', amount, pos: { ...at }, ...(quest ? { quest: true as const } : {}) });
   if (s.level >= MAX_LEVEL) return;
   s.xp += amount;
@@ -597,6 +603,20 @@ function gainXp(s: State, amount: number, at: Vec, ev: GameEvent[], quest = fals
     ev.push({ type: 'levelUp', level: s.level });
   }
   if (s.level >= MAX_LEVEL) s.xp = 0;
+  if (s.level > was) moveOn(s, ev);
+}
+
+/** The breadcrumb to the next zone (Steve 2026-12-18: "when the player is the same level as the lowest level of the zone
+ *  in the guide"): reaching the level a zone the quests have never been in opens at (`guideLevel`), the quests move
+ *  there with a letter for its settlement, whatever's left where they were (still offered there, without the bonus). */
+function moveOn(s: State, ev: GameEvent[]) {
+  const been = s.recent.been ?? [];
+  if (!ZONES.some(k => k !== s.questZone && !been.includes(k as Ground) && zoneOpen(s, k) && zoneQuests(s, k).length)) return;
+  const was = s.questZone;
+  newQuests(s);
+  if (s.questZone === was) return;
+  s.crumb = s.questZone;
+  ev.push({ type: 'questsMoved', to: s.questZone, xp: questXpOf(s, QUEST.xp * CHAIN.crumb) });
 }
 
 /** Walking into an area or back out to the forest: its name comes up (nothing moves you: the areas are joined to the

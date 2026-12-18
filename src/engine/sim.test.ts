@@ -5,7 +5,7 @@ import { baseOf, questLevelOf, hereKind as hereKindOf, canLoot, exploredIn, fres
 const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
 const newGame = (...a: Parameters<typeof freshGame>) => { const s = freshGame(...a); if (!a[2]?.recent?.paths) s.recent.paths = [...ZONES] as never; return s; };
 import { route } from './nav';
-import { type QuestId, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, TALENTS, XP, canLearn, talent, mods, abilityFigure, rankGain, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
+import { type QuestId, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, TALENTS, XP, canLearn, talent, mods, abilityFigure, rankGain, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext, zoneBand } from './talents';
 import { BRACKETS_OF, CLASSES, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, stylesOf, usable, type Item } from './loot';
 import { CELL, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneAreas, BY_WATER, zoneKind, zoneSeed, type ZoneKind } from './world';
 import { CITY_NAME, SIDE_OUT, WALLED, doorOf, inTown } from './town';
@@ -761,6 +761,29 @@ describe('a run', () => {
     expect(h.s.givers.filter(g => QUESTS.find(q => q.id === g.quest)!.kind === 'boss').length).toBeLessThanOrEqual(1);
     expect(objectives(h.s)).toEqual([zone(h.s.worldSeed).flight.at]); // (off to the flight master: the quests are elsewhere now)
     expect(h.s.quests).toBe(4);
+  });
+
+  it('reaching the lowest level of the next zone in the Guide sends a letter there; the zone you were in keeps its offers (Steve 2026-12-18)', () => {
+    for (const difficulty of [0, NORMAL, 2]) {
+      const s = newGame(7, zoneSeed(7, 'plains'), { level: 1, xp: 0, cls: 'knight', difficulty });
+      expect(s.questZone).toBe('plains');
+      const from = zoneBand('haunted', difficulty).from;
+      s.level = from - 1; s.xp = xpToNext(from - 1) - 1;
+      const k = s.givers.findIndex(g => g.where === 'plains' && g.status === 'offer'), other = s.givers.findIndex((g, i) => i !== k && g.where === 'plains');
+      s.givers[k].status = 'done';
+      const h = talkTo(s, k);
+      expect(h.s.level).toBe(from);
+      const moved = h.events.find(e => e.type === 'questsMoved');
+      expect(moved && moved.type === 'questsMoved' && moved.to).toBe('haunted');
+      expect(h.s.questZone).toBe('haunted'); expect(h.s.crumb).toBe('haunted');
+      expect(h.s.givers.some(g => g.where === 'plains' && g.at === s.givers[other].at && g.status === 'offer')).toBe(true); // (still offered where you are)
+      expect(h.s.givers.filter(g => g.where === 'haunted')).toHaveLength(3);
+      // A level short of it: nothing.
+      const t = newGame(7, zoneSeed(7, 'plains'), { level: 1, xp: 0, cls: 'knight', difficulty });
+      t.level = from - 2; t.xp = xpToNext(from - 2) - 1; t.givers[k].status = 'done';
+      const u = talkTo(t, k);
+      expect(u.s.level).toBe(from - 1); expect(u.s.questZone).toBe('plains'); expect(u.s.crumb ?? null).toBeNull();
+    }
   });
 
   it('a quest card shows a choice of rewards from the start, of your own class and different pieces; walking into the settlement of the zone the quests moved to delivers the letter (a breadcrumb)', () => {
