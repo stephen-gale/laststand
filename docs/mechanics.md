@@ -712,7 +712,9 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   scenery: `prepareAhead` in `view.ts`), and within 260 m it's **drawn in place** past the seam, its ground moved so its
   pass meets ours (`lookAhead`): each zone draws only its own side of the line through the mouth (its scenery left out
   past it, its ground cut by a clipping plane: `setSeam` and `place` in `world.ts`), but for the mountains along the edge,
-  kept by one side (the zone whose pass faces north or west); past the seam the hills are the other zone's (`setSeam` in
+  kept by one side (the zone whose pass faces north or west); the two grounds blend across the line (Steve 2026-12-18: "a
+  gradient between the 2"): each goes on 10 m past it, and the zone next door's is laid over yours, faded from whole
+  10 m inside its side to gone 10 m inside yours (`BLEND`, `seamFade`, `blend` in `world.ts`); past the seam the hills are the other zone's (`setSeam` in
   `terrain.ts`, a second hills map in every shader), the ground along every pass's line level on both sides; the light,
   haze, grade, vignette and sky blend from one zone's to the other's over 45 m either side of the line (`caveMode`,
   `applyLook(a, b, t)`, a second `Sky` faded in). The same rule holds from either side, so crossing only hands the two

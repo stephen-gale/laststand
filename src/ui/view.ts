@@ -821,7 +821,7 @@ export class View {
       // left is drawn on past the seam behind you; every piece stays just where it was on screen.
       const was = this.world, wasSeed = this.worldSeed, now = this.ahead!.world!;
       setTerrain(this.renderer, s.worldSeed, zone(s.worldSeed));
-      now.place({ x: 0, z: 0 }); was.place({ x: -across.off.x, z: -across.off.z });
+      now.place({ x: 0, z: 0 }); was.place({ x: -across.off.x, z: -across.off.z }); now.blend(false); was.blend(true);
       this.world = now; this.worldSeed = s.worldSeed;
       this.ahead = { seed: wasSeed, world: was, at: [] };
       this.seam = { seed: wasSeed, exit: across.back, back: across.exit, off: { x: -across.off.x, z: -across.off.z } };
@@ -932,7 +932,7 @@ export class View {
     const off = { x: e.at.x - back.at.x, z: e.at.z - back.at.z };
     this.seam = { seed, exit: e, back, off };
     this.world.setSeam({ at: e.at, n: axes(e).n, owner });
-    nb.setSeam({ at: back.at, n: axes(back).n, owner: !owner }); nb.place(off);
+    nb.setSeam({ at: back.at, n: axes(back).n, owner: !owner }); nb.place(off); this.world.blend(false); nb.blend(true);
     this.scene.add(nb.group);
     setSeam(seed, e.at, axes(e).n, off);
     this.lightKey = '';
