@@ -50,7 +50,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   what's worn (base and stat differences) and Equip it (a one-handed weapon: Main hand or Off hand) or Discard it;
   tap a worn piece to see it. Changes made from the pause menu work straight away.
 - **Selling is done at a merchant**, not from the Character screen (Steve, 2026-12-17): tap the city's **market**, or a
-  settlement's market, tavern or blacksmith (every settlement has a tavern or blacksmith: it's given every chance to
+  settlement's market or tavern (every settlement has a tavern, its inn: it's given every chance to
   fit), for the **Merchant**: your money, the inventory grid; tap an item to see it and its sell price and **Sell** it,
   or **Sell all** (full width, showing what it all fetches) to empty the inventory at once, blues too (what's worn
   stays; no "Are you sure?", Steve 2026-12-18); and the next **bag** for sale.
@@ -487,10 +487,16 @@ the band's bottom up to five above it.
 - **A quest handed in** gives its XP (by its level, as below) and the **reward you picked** of its three, **straight into your
   bag** (two-handed weapons only from level 10, when you can use them). With the bag full it drops at your feet instead, and
   stays there ("Bag full" as you reach it) till you've made room and walk over it.
-- **The Hearthstone** (a round button bottom left, hidden only inside the city's walls): a **5 s**
-  cast, then you're **back in your city**, by the tavern's door, wherever you were (a short fade while it comes in). **No cooldown.** Moving, attacking, an ability, tapping an
+- **The Hearthstone** (a round button bottom left, hidden only inside the walls of the town it's set to): a **5 s**
+  cast (he raises his hands in KayKit's `Spellcast_Long`, a blue light gathering round him), then you're **back at your
+  home inn**, by the tavern's door, wherever you were (a short fade while it comes in). **No cooldown.** Moving, attacking, an ability, tapping an
   enemy stops it ("Interrupted"); each hit you take sets it back 1 s. It takes you off the horse and
   turns auto attack off. A cast bar shows over his head.
+- **Your home inn** (Steve 2026-12-18): the city and **every settlement has a tavern**; tap it within `HEARTH.inn` (9 m) of
+  its middle and its **innkeeper** asks "Make this inn your home" (Welcome back, if it already is), and the Hearthstone
+  brings you there from then on ("<Town> is now your home"). Until you pick one it's **Lionsford's**, in the Goldmeadows
+  (`HOME`, `homeOf` in `sim.ts`). Kept with the character for good (`Recent.home`). Where the tavern is also the class's
+  trainer (the Rogue's, in the city) or the settlement's merchant, the innkeeper's card has their buttons too.
 - **Auto-run** (a round button beside the Hearthstone, its icon a painted boot in the colours of the boots he wears, `src/ui/gearIcons.ts`; Num Lock on a keyboard): tap it and he runs on
   the way the camera looks with no thumb on the screen, the button lit gold; swiping above him turns the camera and so
   steers him, as WoW's mouse-turning. Tap it again, push to move (stick, Charge's wheel or the keys), cast the
@@ -597,7 +603,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   banner "[settlement] flight path discovered"; till then his wing overhead and his mark on the maps are green, as WoW's,
   gold once found), kept with the character for good
   (`Recent.paths`; a character from before keeps the zones it had handed quests in). The city's is known from the start;
-  a new character walks out of its grand north gate to the Goldmeadows. The Hearthstone still takes you home. While the
+  a new character walks out of its grand north gate to the Goldmeadows. The Hearthstone still takes you to your home inn. While the
   quests' zone isn't found yet, the flight master's list shows it at the foot, dashed, "Flight path not found: walk
   there, by way of <the next zone>" (`nextZone`: the fewest passes), and with nothing else to do the maps and the arrow
   lead to the pass on the way there instead of to him (`onward`).
@@ -606,7 +612,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   the city (with its name) and every zone out in the wild open at your level but the one you're in (by name; those not open yet greyed at the foot, what each waits on under its name, "Unlocks at level N" while you're below it, then "N more quests in <the zone before>", and the level-up banner names a zone opening at that level), one full-width button to a row (Steve 2026-12-16), each with its painted icon on the left (`public/zones/<zone>.webp`, made by `scripts/blender/zone_icons.py` from its game-icons symbol `zone_<zone>`; the city the Alliance lion), the quest zone on top, a little taller; it (and the city, with a
   talent point to spend) come first, edged and lit gold, "Quests" (or "Talents") under their name. Pick one and **his gryphon flies you there in real time** (Steve 2026-12-17: "have gryphons fly you there in real time, not just a loading screen"): up from beside him and out over the zone the way the other lies on the world map (`bearing`, from `WORLD_GRID`), `FLIGHT.speed` (34 m/s), `FLIGHT.alt` (26 m) up, climbing and coming down over `FLIGHT.climb` (70 m); `FLIGHT.past` (30 m) out past the zone's edge, in the clouds (the mist, thinner in the air: 10 to 52 m), the zone you're bound for comes in under you without a break (the zones between are passed over in the clouds) and it flies on in over it and lands by its flight master (`fly`, `flyOn` and `inbound` in `sim.ts`; `Player.flight`, its leg 0 out, 1 in; events `takeoff`, `flew` with `shift`, `landed`). While you fly nothing about you stirs: no fights, no Hearthstone, nothing to steer (a flight across the map takes 10 to 20 s). You land beside its flight master, its camps asleep. Loot lying
   about comes with you; whatever was fighting you, and a boss, stay behind.
-- **The Hearthstone** always brings you back to your city, by the tavern's door.
+- **The Hearthstone** brings you back to your home inn (Lionsford's till you set another at a tavern), by its door.
 - **Place names** (`src/engine/names.ts`), the same every visit (Steve: no made-up names drawn afresh): each wild zone
   has a name in WoW's style with the mood of the WoW zone it is closest to (familiar, but genuine alternatives,
   not parodies: Steve), and its settlement one in the spirit of that zone's best-known town:
@@ -736,7 +742,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   Crossroads, Menethil, Feathermoon, Gadgetzan, Everlook and Light's Hope); the rest are open villages and camps, no
   walls or towers, banners where the gates would be (Steve: "Not every settlement needs walls and gates though. Match
   the vibe of the zone"). Laid out with the zone: **48 × 32 m** (was the first town's 32 × 24; grown 2026-12-17 so its buildings, drawn bigger, have room; a tower at each corner, the
-  south wall low) with its gates **open**, a well, two homes by the gate, a tavern or blacksmith, a church, lumber mill,
+  south wall low) with its gates **open**, a well, two homes by the gate, a tavern (its inn, where you can set your Hearthstone), a church, lumber mill,
   windmill or blacksmith, and two more homes (as many as fit); two guards inside the first gate, folk at doors and by the
   well, one or two walking; the **flight master** inside, near the first gate; **three quest givers** about its middle,
   at least 4 m apart (the quests, when the quests are in this zone; otherwise just townsfolk). The city has none.

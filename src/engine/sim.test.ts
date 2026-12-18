@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, townOf, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
+import { canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, townOf, homeTown, homeOf, innNear, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
 /** A game whose character has found every flight master (most tests fly about; flight paths have their own test). */
 /** A level from when the cap was 30, on today's scale for what unlocks at it (2L − 2: Rend 6 → 10). */
 const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
@@ -913,7 +913,7 @@ describe('a run', () => {
     expect(both).toBe(true);
   });
 
-  it('the Hearthstone: a cast, then back in the city by the tavern, wherever you were; moving stops it, a hit sets it back, and it can be used again straight away', () => {
+  it('the Hearthstone: a cast, then by the inn it\'s set to (Lionsford\'s till set), wherever you were; moving stops it, a hit sets it back, and it can be used again straight away', () => {
     const s = arena(), z = zone(s.worldSeed);
     let r = run(s, 1, { hearth: true });
     expect(r.s.player.hearthT).toBeGreaterThan(HEARTH.cast - 0.1);
@@ -921,9 +921,9 @@ describe('a run', () => {
     expect(r.s.player.pos).toEqual(O); // (still casting)
     r = run(r.s, secs(0.6));
     expect(r.events.some(e => e.type === 'hearthed')).toBe(true);
-    expect(zone(r.s.worldSeed).kind).toBe('town'); expect(z.kind).toBe('forest');
-    expect(Math.hypot(r.s.player.pos.x - townOf(r.s).hearth.x, r.s.player.pos.z - townOf(r.s).hearth.z)).toBeLessThan(1.5);
-    expect(inTown(townOf(r.s), r.s.player.pos)).toBe(true);
+    expect(zone(r.s.worldSeed).kind).toBe('plains'); expect(z.kind).toBe('forest');
+    expect(Math.hypot(r.s.player.pos.x - homeTown(r.s).hearth.x, r.s.player.pos.z - homeTown(r.s).hearth.z)).toBeLessThan(1.5);
+    expect(inTown(homeTown(r.s), r.s.player.pos)).toBe(true);
     // Moving stops it; it can be cast again at once (no cooldown).
     const m = run(run(s, 1, { hearth: true }).s, 2, { move: { x: 1, z: 0 } });
     expect(m.s.player.hearthT).toBe(0); expect(m.events.some(e => e.type === 'hearth' && !e.on)).toBe(true);
@@ -1493,11 +1493,27 @@ describe('zones', () => {
       r = land(r.s, on); expect(zone(r.s.worldSeed).kind).toBe(on);
       r = land(r.s, 'town'); expect(r.s.worldSeed).toBe(town);
     }
-    { // (Out in a zone, the Hearthstone always brings you home to the city, by the tavern.)
-      const c = flyTo(newGame(5, town), 'jungle').s; c.enemies = [];
+    { // (Out in a zone, the Hearthstone brings you to the inn it's set to: here the city's.)
+      const c = flyTo(newGame(5, town), 'jungle').s; c.enemies = []; c.recent.home = 'town';
       const r = run(c, secs(HEARTH.cast + 0.5), (n: number) => ({ hearth: n === 0 }));
       expect(r.s.worldSeed).toBe(town);
       expect(Math.hypot(r.s.player.pos.x - townOf(r.s).hearth.x, r.s.player.pos.z - townOf(r.s).hearth.z)).toBeLessThan(1.5);
+    }
+    { // (Every settlement has an inn; by its tavern, the innkeeper sets your Hearthstone there, and it brings you back
+      // there from anywhere after (Steve 2026-12-18). Away from it, nothing.)
+      for (const k of ZONES) expect(zone(zoneSeed(town, k)).town!.pieces.filter(q => q.kind.startsWith('t_tavern_')), k).toHaveLength(1);
+      let c = flyTo(newGame(5, town), 'snow').s; c.enemies = [];
+      expect(homeOf(c)).toBe('plains');
+      expect(step(c, { move: { x: 0, z: 0 }, strike: false, setHome: true }).state.recent.home).toBeUndefined(); // (by the flight master: no inn near)
+      const tav = zone(c.worldSeed).town!.pieces.find(q => q.kind.startsWith('t_tavern_'))!;
+      c.player.pos = { ...zone(c.worldSeed).town!.hearth }; expect(innNear(c)).toBe(tav);
+      const set = step(c, { move: { x: 0, z: 0 }, strike: false, setHome: true });
+      expect(set.state.recent.home).toBe('snow'); expect(set.events.some(e => e.type === 'homeSet' && e.at === 'snow' && e.name === SETTLEMENT_NAME.snow)).toBe(true);
+      c = flyTo(set.state, 'desert').s; c.enemies = [];
+      const r = run(c, secs(HEARTH.cast + 0.5), (n: number) => ({ hearth: n === 0 }));
+      expect(zone(r.s.worldSeed).kind).toBe('snow');
+      expect(inTown(homeTown(r.s), r.s.player.pos)).toBe(true);
+      expect(newGame(5, town, { recent: r.s.recent } as never).recent.home).toBe('snow'); // (kept with the character)
     }
     // The same zone twice: the same map each time (its plan: Steve 2026-12-17); and the flight master flies you home too.
     const a = flyTo(newGame(5, town), 'plains').s, b = flyTo(flyTo(a, 'town').s, 'plains').s;
