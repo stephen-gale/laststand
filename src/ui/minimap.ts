@@ -154,14 +154,14 @@ export class MiniMap {
         const ux = x / Math.hypot(x, y), uy = y / Math.hypot(x, y), w = 5 * S / 100;
         const tx = r + ux * (r - 3 * S / 100), ty = r + uy * (r - 3 * S / 100), bx = tx - ux * 7 * S / 100, by = ty - uy * 7 * S / 100;
         g.beginPath(); g.moveTo(tx, ty); g.lineTo(bx - uy * w, by + ux * w); g.lineTo(bx + uy * w, by - ux * w); g.closePath();
-        g.lineWidth = 2 * S / 100; g.strokeStyle = '#000'; g.stroke(); g.fillStyle = '#ffd24a'; g.fill();
+        soft(g, 4 * S / 100); g.fillStyle = '#ffd24a'; g.fill(); g.shadowColor = 'transparent';
       }
     }
     arrow(g, r, r, S / 100, facing, turn);
     // N on the rim, wherever north is.
     const n = Math.PI * 3 / 2 + turn, nx = r + Math.cos(n) * r * 0.8, ny = r + Math.sin(n) * r * 0.8;
     g.font = `700 ${11 * S / 100}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.lineWidth = 3 * S / 100; g.strokeStyle = '#000000'; g.strokeText('N', nx, ny); g.fillStyle = '#f2d48a'; g.fillText('N', nx, ny);
+    g.save(); soft(g, 4 * S / 100); g.fillStyle = '#f2d48a'; g.fillText('N', nx, ny); g.restore();
   }
 
   /** The whole zone, north up, fitted to a canvas (the zone map), him the arrow (`p` null: a zone he isn't in). */
@@ -199,11 +199,14 @@ export class MiniMap {
   }
 }
 
+/** A soft dark shadow under what's drawn next, lifting it off the map (Steve 2026-12-18: no black outlines). */
+export function soft(g: CanvasRenderingContext2D, blur: number) { g.shadowColor = '#000000d8'; g.shadowBlur = blur; g.shadowOffsetX = 0; g.shadowOffsetY = blur * 0.25; }
+
 /** Him on a map: a white arrow (u: its scale) pointing his way, on a map turned by `turn`. */
 function arrow(g: CanvasRenderingContext2D, x: number, y: number, u: number, facing: number, turn: number) {
   g.save(); g.translate(x, y); g.rotate(Math.atan2(Math.sin(facing), -Math.cos(facing)) + turn);
   g.beginPath(); g.moveTo(0, -9 * u); g.lineTo(6 * u, 6 * u); g.lineTo(0, 3 * u); g.lineTo(-6 * u, 6 * u); g.closePath();
-  g.fillStyle = '#ffffff'; g.strokeStyle = '#000000cc'; g.lineWidth = 1.6 * u; g.lineJoin = 'round'; g.stroke(); g.fill();
+  soft(g, 3 * u); g.fillStyle = '#ffffff'; g.fill();
   g.restore();
 }
 
@@ -211,14 +214,14 @@ function arrow(g: CanvasRenderingContext2D, x: number, y: number, u: number, fac
 const SWORD = new Path2D(GAME_ICONS.strike);
 function questMark(g: CanvasRenderingContext2D, x: number, y: number, size: number) {
   g.save(); g.translate(x - size / 2, y - size / 2); g.scale(size / 512, size / 512);
-  g.lineWidth = 70; g.lineJoin = 'round'; g.strokeStyle = '#000'; g.stroke(SWORD); g.fillStyle = '#ffd24a'; g.fill(SWORD);
+  soft(g, size * 0.3); g.fillStyle = '#ffd24a'; g.fill(SWORD); g.fill(SWORD);
   g.restore();
 }
 
 /** A quest giver's ! or ? (gold; grey for a quest of theirs not yet done). */
 function glyphMark(g: CanvasRenderingContext2D, x: number, y: number, size: number, glyph: string, colour = '#ffd200') {
   g.save(); g.font = `900 ${size}px "Arial Black", Impact, system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.lineJoin = 'round'; g.lineWidth = size * 0.22; g.strokeStyle = '#000'; g.strokeText(glyph, x, y); g.fillStyle = colour; g.fillText(glyph, x, y);
+  soft(g, size * 0.25); g.fillStyle = colour; g.fillText(glyph, x, y); g.fillText(glyph, x, y);
   g.restore();
 }
 
@@ -230,9 +233,9 @@ export function mark(g: CanvasRenderingContext2D, x: number, y: number, size: nu
     g.save(); g.translate(x - size * 0.45, y - size * 0.4); g.lineJoin = 'round';
     const fs = [[1.35, 0.7], [0.95, 0.85], [0.55, 0.95], [0.15, 1]] as const;
     const feather = (a: number, l: number) => { g.save(); g.rotate(a); g.beginPath(); g.ellipse(l * size / 2, 0, l * size / 2, size * 0.16, 0, 0, Math.PI * 2); g.restore(); };
-    g.strokeStyle = '#000'; g.lineWidth = Math.max(2, size * 0.22);
-    for (const [a, l] of fs) { feather(a, l); g.stroke(); }
-    g.fillStyle = m.colour; g.lineWidth = Math.max(1, size * 0.06);
+    soft(g, size * 0.3); g.fillStyle = m.colour;
+    for (const [a, l] of fs) { feather(a, l); g.fill(); }
+    g.shadowColor = 'transparent'; g.strokeStyle = '#00000040'; g.lineWidth = Math.max(1, size * 0.05); // (the feathers parted by a faint line)
     for (const [a, l] of fs) { feather(a, l); g.fill(); g.stroke(); }
     g.restore(); return;
   }
@@ -242,7 +245,7 @@ export function mark(g: CanvasRenderingContext2D, x: number, y: number, size: nu
   g.beginPath();
   { g.moveTo(0, -h); g.lineTo(h * 0.75, 0); g.lineTo(0, h); g.lineTo(-h * 0.75, 0); g.closePath(); }
   g.fillStyle = m.colour; g.fill();
-  g.shadowBlur = 0; g.lineWidth = Math.max(1.5, size * 0.14); g.strokeStyle = '#000000d0'; g.stroke();
+  g.shadowBlur = 0; g.lineWidth = Math.max(1, size * 0.08); g.strokeStyle = '#ffffff55'; g.stroke(); // (a light facet edge, not a black outline)
   g.fillStyle = '#ffffffcc'; g.beginPath(); g.arc(-h * 0.2, -h * 0.25, h * 0.22, 0, Math.PI * 2); g.fill();
   g.restore();
 }

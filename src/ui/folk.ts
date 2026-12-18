@@ -39,22 +39,21 @@ function markTexture(m: Exclude<GiverMark, null> | 'wing' | 'newwing') {
   const g = c.getContext('2d')!;
   if (m === 'wing' || m === 'newwing') {
     // The flight master's mark: a gold wing, its leading edge sweeping up to the tip and its feathers scalloped
-    // underneath (outlined dark, as the ! and ?); green while he has a flight path to teach you (as WoW's).
+    // underneath (lifted by a soft shadow, as the ! and ?); green while he has a flight path to teach you (as WoW's).
     g.beginPath(); g.moveTo(8, 50); g.quadraticCurveTo(22, 10, 60, 12);
     g.quadraticCurveTo(58, 26, 50, 28); g.quadraticCurveTo(52, 40, 40, 42); g.quadraticCurveTo(40, 54, 28, 56); g.quadraticCurveTo(24, 68, 12, 66); g.closePath();
     const grad = g.createLinearGradient(0, 12, 0, 70), [hi, mid, lo] = m === 'newwing' ? FLIGHT_NEW : ['#fff27a', '#ffd200', '#c88a00'];
     grad.addColorStop(0, hi); grad.addColorStop(0.55, mid); grad.addColorStop(1, lo);
-    g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = '#1a1206'; g.stroke(); g.fillStyle = grad; g.fill();
-    g.lineWidth = 2.5; g.beginPath(); g.moveTo(18, 44); g.lineTo(50, 28); g.moveTo(18, 50); g.lineTo(40, 42); g.moveTo(16, 56); g.lineTo(28, 56); g.stroke(); // (the feathers' lines)
+    g.save(); g.shadowColor = '#000000d0'; g.shadowBlur = 7; g.shadowOffsetY = 2; g.fillStyle = grad; g.fill(); g.restore(); // (a soft shadow, no dark outline: Steve 2026-12-18)
+    g.strokeStyle = '#6a4a0a80'; g.lineJoin = 'round'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(18, 44); g.lineTo(50, 28); g.moveTo(18, 50); g.lineTo(40, 42); g.moveTo(16, 56); g.lineTo(28, 56); g.stroke(); // (the feathers' lines)
     t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     markTex.set(m, t);
     return t;
   }
   g.font = '900 88px "Arial Black", Impact, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.lineJoin = 'round'; g.lineWidth = 14; g.strokeStyle = '#1a1206'; g.strokeText(m[m.length - 1], 32, 52);
-  const grad = g.createLinearGradient(0, 12, 0, 90);
+    const grad = g.createLinearGradient(0, 12, 0, 90);
   if (m === 'grey?') { grad.addColorStop(0, '#d8d8d8'); grad.addColorStop(1, '#8a8a8a'); } else { grad.addColorStop(0, '#fff27a'); grad.addColorStop(0.55, '#ffd200'); grad.addColorStop(1, '#c88a00'); }
-  g.fillStyle = grad; g.fillText(m[m.length - 1], 32, 52);
+  g.shadowColor = '#000000d8'; g.shadowBlur = 8; g.shadowOffsetY = 2; g.fillStyle = grad; g.fillText(m[m.length - 1], 32, 52); g.fillText(m[m.length - 1], 32, 52);
   t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   markTex.set(m, t);
   return t;

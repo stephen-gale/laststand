@@ -5,7 +5,7 @@ import { heightAt } from './ui/terrain';
 // quest titles and the logo (for Morpheus), Spectral's figures (style.css), Alegreya Sans for the numbers flying off hits.
 import '@fontsource/marcellus/latin-400.css';
 import '@fontsource/metamorphous/latin-400.css';
-import '@fontsource/almendra/latin-700.css';
+import '@fontsource/cinzel/latin-700.css';
 import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
@@ -541,7 +541,7 @@ async function start() {
     window.__drop = () => { const p = state.player.pos, to = { x: p.x + 2, z: p.z - 3 }; state.loot.push({ id: 990, pos: to, item: { id: 990, kind: 'feet', name: 'Recruit\'s Sabatons of the Wolf', level: 3, armour: 4, suffixes: ['of the Wolf'], stats: { agi: 1, spi: 1 } } }); prev = state; view.launch(990, p.x - 2, p.z - 7, to.x, to.z); }; }
 
   const showBanner = (text: string, sub = '') => {
-    banner.innerHTML = `${text}${sub ? `<small>${sub}</small>` : ''}`;
+    banner.innerHTML = `<span class="t">${text}</span>${sub ? `<small>${sub}</small>` : ''}`;
     banner.classList.toggle('levelup', !!sub);
     banner.classList.remove('show'); void banner.offsetWidth; banner.classList.add('show');
   };
