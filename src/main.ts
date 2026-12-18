@@ -1057,7 +1057,7 @@ async function start() {
   const itemTip = (el: HTMLElement, id: number) => {
     const it = profile.bag.find(i => i.id === id);
     if (!it) return;
-    const hands = handsOf(profile.cls, it.kind);
+    const hands = handsOf(profile.cls, it.kind, profile.level); // (no off hand till Dual Wield's learnt)
     const body = !usable(profile.cls, it, profile.level) ? '<button class="tdiscard alt slim">Discard</button>' : hands.length > 1
       ? `<div class="hands">${hands.map(h => `<div class="hand"><small class="hint">vs ${profile.worn[h]?.name ?? `empty ${SLOT_NAMES[h].toLowerCase()}`}</small><div class="diff">${diffLines(it, profile.worn[h])}</div><button class="tequip" data-hand="${h}">${SLOT_NAMES[h]}</button></div>`).join('')}</div>
         <button class="tdiscard alt slim">Discard</button>`

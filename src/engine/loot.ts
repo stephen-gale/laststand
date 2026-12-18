@@ -87,9 +87,10 @@ export const STYLES_OF: Partial<Record<ClassId, Style[]>> = { knight: ['shield',
 export const styleLevel = (cls: ClassId | undefined, st: Style) => (cls === 'rogue' && st === 'dual' ? 18 : STYLE_LEVEL[st]);
 /** A class's names for its styles (the Druid's are his forms). */
 export const styleName = (cls: ClassId | undefined, st: Style) => (cls === 'druid' ? DRUID_FORMS[st] ?? STYLE_NAMES[st] : STYLE_NAMES[st]);
-/** The slots a class may wear an item in: a one-handed weapon goes in either hand only for a class that dual wields;
- *  the Paladin and the Druid hold it in the main hand alone (shield or two-hander, never a weapon in the off hand). */
-export const handsOf = (cls: ClassId, k: ItemKind): GearSlot[] => (k === 'one' && !STYLES_OF[cls]?.includes('dual') ? ['main'] : slotsFor(k));
+/** The slots a class may wear an item in: a one-handed weapon goes in either hand only for a class that dual wields,
+ *  and only once it has learnt to (at `level`: `styleLevel`, as the off hand's slot; Steve, 2026-12-18); the
+ *  Paladin and the Druid hold it in the main hand alone (shield or two-hander, never a weapon in the off hand). */
+export const handsOf = (cls: ClassId, k: ItemKind, level = 99): GearSlot[] => (k === 'one' && (!STYLES_OF[cls]?.includes('dual') || level < styleLevel(cls, 'dual')) ? ['main'] : slotsFor(k));
 export const DRUID_FORMS: Partial<Record<Style, string>> = { shield: 'Bear Form', two: 'Cat Form' };
 /** An item's armour type (armour pieces only; items from before leather are plate). */
 export const armourType = (it: Item): ArmourType | undefined => (ARMOUR_KINDS.includes(it.kind) ? it.material ?? 'plate' : undefined);
