@@ -418,7 +418,12 @@ describe('the world', () => {
       for (const h of t.pieces.filter(p => p.r > 0.6 && p !== bar && !p.kind.startsWith('_'))) expect(Math.hypot(h.x - door.x, h.z - door.z), `${seed} ${h.kind}`).toBeGreaterThan(h.r + 1);
       expect(t.lanes).toHaveLength(houses.length);
       for (const [door, to] of t.lanes) expect(t.streets.some(([a, b]) => Math.abs(Math.hypot(b.x - a.x, b.z - a.z) - Math.hypot(to.x - a.x, to.z - a.z) - Math.hypot(b.x - to.x, b.z - to.z)) < 1e-6)).toBe(true), expect(Math.hypot(door.x - to.x, door.z - to.z)).toBeLessThan(40);
-      expect(t.gates.map(g => g.side).sort()).toEqual(['e', 'n', 's', 'w']); // (the grand north gate open on to the Goldmeadows)
+      expect(t.gates.map(g => g.side).sort()).toEqual(['e', 'n', 'w']); // (the grand north gate open on to the Goldmeadows)
+      // (The old south gate walled up, Steve 2026-12-18: no banners, guards or street by the south wall.)
+      const south = t.z + t.deep / 2;
+      expect(t.pieces.filter(p => p.kind.startsWith('t_flag_') && south - p.z < 4), `${seed}`).toHaveLength(0);
+      expect(t.folk.filter(f => f.kind === 'folk_guard_human' && f.giver === undefined)).toHaveLength(0);
+      expect(t.streets.some(([a, b]) => south - Math.max(a.z, b.z) < 4), `${seed}`).toBe(false);
       // (One quest giver, the gate warden just inside the grand north gate; the rest are out in the settlements.)
       const north = t.gates.find(g => g.side === 'n')!;
       expect(t.givers).toHaveLength(1); expect(t.givers[0].z - north.at.z).toBeGreaterThan(3); expect(Math.hypot(t.givers[0].x - north.at.x, t.givers[0].z - north.at.z)).toBeLessThan(10);
