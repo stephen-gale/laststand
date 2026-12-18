@@ -143,6 +143,10 @@ const at = (el: HTMLElement, x: number, y: number) => { el.style.left = `${x}px`
  *  learned, Heroic Strike takes the big button's place and size; when Charge comes, it glides out to its place in the
  *  fan (the buttons ease between places: `#buttons.anim`). */
 let arcKey = '';
+/** The moves known when last drawn (null before the first frame: those aren't new), and those learned but not yet shown
+ *  popping in. */
+let knownBefore: Set<AbilityId> | null = null;
+const freshQueue = new Set<AbilityId>();
 /** How high the cluster's buttons reach (px over its bottom, their rims included): the frames keep above it. */
 let fanTop = STRIKE.y + STRIKE.size / 2 + 5;
 function placeArc(known: AbilityId[], heroicBig = false) {
@@ -203,11 +207,6 @@ async function start() {
       { ...z.flight.at, kind: 'flight' as const, colour: knowsPath(state, hereKind(state)) ? '#ffd200' : FLIGHT_NEW[1] }, // (the flight master: green till you've learnt his flight path)
       // (A planned zone's passes out to its neighbours (plans.ts): a pale blue arrow at each mouth, pointing out.)
       ...(z.exits ?? []).map(e => ({ x: e.at.x, z: e.at.z, kind: 'giver' as const, colour: '#9fd3ff', glyph: ({ n: '^', s: 'v', e: '>', w: '<' } as const)[e.side] })),
-      // Rare elites (Steve): a silver star where one is, on the mini map and the full map, till it's slain.
-      ...state.camps.filter(c => c.rare && c.status !== 'cleared').map(c => {
-        const e = state.enemies.find(o => o.camp === c.id && o.rare && o.hp > 0), at = e?.pos ?? z.camps.find(d => d.id === c.id)!;
-        return { x: at.x, z: at.z, kind: 'rare' as const, colour: '#dfe6ee' };
-      }),
     ];
   };
   /** Where to go: the quest's objectives; a giver's shows their ! or ? (so it's clear it's them). */
@@ -240,12 +239,12 @@ async function start() {
     return { all, hidden: all.filter((_, i) => !known.includes(i)) };
   };
   // Tap the mini map: the zone's map takes over the screen (the game waits); its World map button zooms out to every
-  // zone (worldMap.ts), and a zone tapped there zooms in to its map. × closes it.
-  const worldmap = $('worldmap'), wmCanvas = worldmap.querySelector('canvas')!, wmTitle = worldmap.querySelector('.ttl')!, wmBack = worldmap.querySelector('.world') as HTMLButtonElement;
+  // zone (worldMap.ts), and a zone tapped there zooms in to its map; Back there returns to the zone map you came from. Close under them (or ×) closes it.
+  const worldmap = $('worldmap'), wmCanvas = worldmap.querySelector('canvas')!, wmTitle = worldmap.querySelector('.ttl')!, wmBack = worldmap.querySelector('.world') as HTMLButtonElement, wmReturn = worldmap.querySelector('.back') as HTMLButtonElement;
   const elsewhere = new MiniMap(document.createElement('canvas')); // (another zone's map, drawn from the world map)
-  let mapShows: ZoneKind | 'world' = 'world';
+  let mapShows: ZoneKind | 'world' = 'world', lastZoneMap: ZoneKind | null = null;
   const showZoneMap = (k: ZoneKind) => {
-    mapShows = k; wmBack.hidden = false; worldmap.classList.remove('wide');
+    mapShows = k; lastZoneMap = k; wmBack.hidden = false; wmReturn.hidden = true; worldmap.classList.remove('wide');
     wmTitle.textContent = k === 'town' ? townOf(state).name : `${BIOME_LABEL[k]}${k in ZONE_LEVEL ? ` (${ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]})` : ''}`;
     if (k === hereKind(state)) { minimap.drawAll(wmCanvas, state.player.pos, state.player.facing, mapGoals(), mapMarks(), fogOf()); return; }
     const z = zone(zoneSeed(state.townSeed, k));
@@ -256,7 +255,7 @@ async function start() {
     elsewhere.drawAll(wmCanvas, null, 0, [], marks, fogOf(k, z));
   };
   const showWorldMap = () => {
-    mapShows = 'world'; wmBack.hidden = true; worldmap.classList.add('wide'); wmTitle.textContent = 'The World';
+    mapShows = 'world'; wmBack.hidden = true; wmReturn.hidden = false; worldmap.classList.add('wide'); wmTitle.textContent = 'The World';
     drawWorldMap(wmCanvas, { here: hereKind(state), pos: state.player.pos, facing: state.player.facing, quests: state.questZone ?? null, crumb: state.crumb ?? null,
       known: k => k === 'town' || knowsPath(state, k), explored: k => k === 'town' ? 1 : (n => n ? exploredIn(state, k).length / n : 0)(placeCount(k)) });
   };
@@ -269,13 +268,16 @@ async function start() {
     showZoneMap(hereKind(state));
   });
   wmBack.addEventListener('click', e => { e.stopPropagation(); showWorldMap(); });
+  wmReturn.addEventListener('click', e => { e.stopPropagation(); showZoneMap(lastZoneMap ?? hereKind(state)); });
   wmCanvas.addEventListener('click', e => {
     if (mapShows !== 'world') return;
     e.stopPropagation();
     const k = worldMapAt(wmCanvas, e.offsetX, e.offsetY);
     if (k) showZoneMap(k);
   });
-  worldmap.querySelector('.x')!.addEventListener('click', () => { worldmap.hidden = true; paused = false; last = performance.now(); });
+  const closeMap = () => { worldmap.hidden = true; paused = false; last = performance.now(); };
+  worldmap.querySelector('.x')!.addEventListener('click', closeMap);
+  worldmap.querySelector('.close')!.addEventListener('click', closeMap);
   /** What a level brings that you didn't have: an ability, a fighting style or the horse. */
   const LEARN_LINE: Record<string, string> = {
     heroic: 'Your next swing hits harder', charge: 'Rush an enemy and stun it', cleave: 'Your next swing hits two',
@@ -467,8 +469,7 @@ async function start() {
       return true;
     }
     if (spot === null || k < 0) {
-      // A tavern (the city's or a settlement's): its innkeeper, to make it your home (and to train or trade, if the tavern's
-      // where this class trains or the settlement's merchant).
+      // A tavern (the city's or a settlement's): its innkeeper, to make it your home.
       const inn = tavern();
       if (spot === null && inn && view.buildingAt(x, y, inn)) {
         if (!innNear(state)) showErr('You are too far away!'); else openInn();
@@ -751,7 +752,7 @@ async function start() {
   const resumeRun = (r: RunSave) => {
     statsBtn.classList.add('hidden');
     live = true; runLost = r.runLost; runTime = r.runTime;
-    state = r.state; seed = state.seed;
+    state = r.state; seed = state.seed; knownBefore = null; // (what he knows on coming back isn't new)
     state.talents = { ...profile.talents }; state.rageAbility = profile.rageAbility ?? state.rageAbility;
     state.cls = profile.cls; state.trained = [...(profile.trained ?? [])]; state.ranks = { ...profile.ranks }; state.rides = !!profile.rides; state.player.shotT ??= 0; state.difficulty = profile.difficulty ?? state.difficulty; // (changed in Settings on the home screen, after Change character)
     state.kit = kitOf(profile.worn, profile.cls, profile.level); if (!stylesOf(state.kit, state.level).includes(state.style)) state.style = 'shield';
@@ -789,7 +790,7 @@ async function start() {
     statsBtn.classList.add('hidden');
     // Every run sets out from the character's own town (the zones out in the wild are laid out afresh as you fly to them).
     runLost = 0;
-    state = newGame(seed, zoneSeed(townSeedOf(), 'town'), { ...buildOf(profile), intro: true }); prev = state; view.reset(state); view.dress(shownWorn(profile), state.style); runTime = 0; // (a new character: in Lionsford, at its Marshal's: `intro`)
+    state = newGame(seed, zoneSeed(townSeedOf(), 'town'), { ...buildOf(profile), intro: true }); prev = state; knownBefore = null; view.reset(state); view.dress(shownWorn(profile), state.style); runTime = 0; // (a new character: in Lionsford, at its Marshal's: `intro`)
     paused = true;
     await view.prepare(state); // (the town's scenery and folk, so nothing pops in)
     trackRunStart();
@@ -1092,36 +1093,26 @@ async function start() {
   };
   /** The tavern here (the city's, or a settlement's: each has one), its innkeeper setting your Hearthstone. */
   const tavern = () => zone(state.worldSeed).town?.pieces.find(q => q.kind.startsWith('t_tavern_')) ?? null;
-  /** The innkeeper (Steve 2026-12-18): make this inn your home, so the Hearthstone brings you here; and, where the tavern
-   *  is also this class's trainer or the merchant, their screens from here too. */
+  /** The innkeeper (Steve 2026-12-18): make this inn your home, so the Hearthstone brings you here. (Taverns are only for
+   *  that: no selling or training there.) */
   const openInn = () => {
     const here = hereKind(state), name = zone(state.worldSeed).town!.name, home = homeOf(state) === here;
-    const inn = tavern(), train = trainer() === inn, trade = merchant() === inn;
     paused = true;
     questCard.innerHTML = `<div class="card quest inn"><button class="x" aria-label="Close">×</button><p class="kind">Innkeeper</p><h2>${esc(name)}</h2>`
       + `<p class="story">${home ? 'Welcome back! This is your home. Your Hearthstone will bring you back here, wherever you roam.' : `Welcome, traveller! Shall I make this inn your home? Your Hearthstone will bring you back here instead of to ${esc(homeTown(state).name)}.`}</p>`
       + (home ? '' : '<button class="ok home">Make this inn your home</button>')
-      + (train ? `<button class="ok train">Train with your ${esc(CLASS_UI[CLS].trainer.name)} trainer</button>` : '')
-      + (trade ? '<button class="ok trade">Browse goods</button>' : '')
       + (home ? '<button class="ok bye">Farewell</button>' : '') + '</div>';
     questCard.hidden = false; cardAt = performance.now();
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
     questCard.querySelector('.home')?.addEventListener('click', () => { pendingHome = true; closeQuest(); });
     questCard.querySelector('.bye')?.addEventListener('click', closeQuest);
-    questCard.querySelector('.train')?.addEventListener('click', () => { questCard.hidden = true; inRun = true; trainerScreen(); });
-    questCard.querySelector('.trade')?.addEventListener('click', () => { questCard.hidden = true; shopScreen(); });
     sfx.talk();
   };
   /** The city's blacksmith (transmog), if you're in the city. */
   const smithy = () => { const z = zone(state.worldSeed); return z.kind === 'town' && z.town ? z.town.pieces.find(q => q.kind.startsWith('t_blacksmith_')) ?? null : null; };
-  /** Where you can sell (Steve, 2026-12-17: items are sold at a shop, not from the menu): the city's market, or in a
-   *  settlement its market, tavern or smithy (every settlement has one of those). */
-  const merchant = () => {
-    const z = zone(state.worldSeed);
-    if (!z.town) return null;
-    const ps = z.town.pieces, by = (k: string) => ps.find(q => q.kind.startsWith(k));
-    return z.kind === 'town' ? by('t_market_') ?? null : by('t_market_') ?? by('t_tavern_') ?? by('t_blacksmith_') ?? null;
-  };
+  /** Where you can sell (Steve, 2026-12-17: items are sold at a shop, not from the menu): the market, the only place
+   *  (Steve 2026-12-18; the city and every settlement has one). */
+  const merchant = () => zone(state.worldSeed).town?.pieces.find(q => q.kind.startsWith('t_market_')) ?? null;
   /** Whether the merchant has anything for you: something in your bag to sell, or the next bag, affordable at your level. */
   const shopWorthIt = () => { const nb = nextBag(profile); return profile.bag.length > 0 || (!!nb && profile.level >= nb.level && (profile.gold ?? 0) >= nb.price); };
   /** The merchant: your money; your bag, tap an item to see it and what it fetches, then Sell; Sell all (full width,
@@ -1569,7 +1560,7 @@ async function start() {
           if (fx.slowmo) slowmo = SLOWMO.time;
           for (const e of r.events) {
             if (e.type === 'die') died();
-            if (e.type === 'ability') pressedUntil[e.id] = performance.now() + PRESS_SHOW_MS;
+            if (e.type === 'ability') { pressedUntil[e.id] = performance.now() + PRESS_SHOW_MS; abilityBtn[e.id]?.classList.remove('fresh', 'newab'); } // (a new move's glow goes once it's used)
             if (e.type === 'hurt') { document.body.classList.remove('hurt'); void document.body.offsetWidth; document.body.classList.add('hurt'); }
             if (e.type === 'levelUp') {
               // The ding: a big banner, a golden flash over the screen and a moment of slow motion.
@@ -1599,7 +1590,6 @@ async function start() {
             if (e.type === 'questsMoved') setTimeout(() => showBanner(`A letter for ${SETTLEMENT_NAME[e.to as WildKind] ?? BIOME_LABEL[e.to]}`, `${BIOME_LABEL[e.to]} · take it there for +${e.xp} XP`), 2200);
             if (e.type === 'crumb') { setTimeout(() => showBanner(`Letter delivered: ${e.name}`, `+${e.xp} XP · ${QUEST.bonus}× quest XP in ${BIOME_LABEL[e.to]}`), 2600); setTimeout(keepRun, 0); }
             if ((e.type === 'drop' || e.type === 'bodyDrop') && e.item.rarity === 'epic') { showBanner(`<span class="epic">${esc(e.item.name)}</span>`, 'Epic!'); document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding'); }
-            if (e.type === 'rare') showBanner(`<span class="silver">${esc(e.name)}</span>`, 'A rare elite is near');
             if (e.type === 'flightPath') { showBanner(`${e.name} flight path discovered`); sfx.learn(); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
             if (e.type === 'discover') { showBanner(`Discovered: ${e.name}`, `+${e.xp} XP`); sfx.learn(); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
             if (e.type === 'explored') setTimeout(() => showBanner(`${BIOME_LABEL[e.zone]} explored`, 'Every place found'), 2200);
@@ -1682,7 +1672,8 @@ async function start() {
     // The buildings you can use here glow softly (your trainer, the smith, the merchant: only with something in your bag
     // to sell, or a bag you can buy now; the trainer only with something to train that you can afford, or a talent point
     // to spend; Steve, 2026-12-18).
-    view.usableBuildings([...new Set([trainWorthIt() ? trainer() : null, smithy(), shopWorthIt() ? merchant() : null])].filter(b => !!b));
+    // A tavern glows too while it isn't your home (Steve 2026-12-18: you can make it so).
+    view.usableBuildings([...new Set([trainWorthIt() ? trainer() : null, smithy(), shopWorthIt() ? merchant() : null, homeOf(state) !== hereKind(state) ? tavern() : null])].filter(b => !!b));
     // Those out in the zone by its landmarks (a delivery's someone, and the quests they give), their marks over them.
     view.contacts(state.givers.flatMap((g, k) => { const m = awayAt(g); return m && giverHere(state, k) ? [{ giver: k, at: giverAt(state, k), look: contactOf(g.where, m).look, mark: glyphOf(g) }] : []; }));
     // The Hearthstone: out of town; its cast bar while casting.
@@ -1715,6 +1706,15 @@ async function start() {
     if (swinging) swingFill.style.width = `${(1 - Math.min(1, isRanged(CLS) ? p.shotT / m0.shotTime : p.swingT / m0.swingTime)) * 100}%`; // (the Archer's: to her next Auto Shot)
     placeArc(MY_ARC.filter(id => m0.knows(id)), (CLS === 'knight' && !m0.knows('charge'))); // (the fan widens as you learn more; Heroic Strike big till Charge)
     if (m0.weapon !== iconWeapon) { iconWeapon = m0.weapon; dressButtons(iconWeapon); view.rendIcon(iconWeapon); } // (icons for the weapon in hand)
+    // A move just learned pops into the arc with a gold burst, then keeps a soft glow till it's first used (Steve,
+    // 2026-12-18: so you see it's been added). Held back while a card or menu covers the buttons, so it's seen.
+    const knownNow = MY_IDS.filter(id => m0.knows(id));
+    if (knownBefore) for (const id of knownNow) if (!knownBefore.has(id)) freshQueue.add(id);
+    knownBefore = new Set(knownNow);
+    if (freshQueue.size && !paused && state.phase === 'fight' && !document.body.classList.contains('menu')) {
+      for (const id of freshQueue) { const b = abilityBtn[id]; b.classList.remove('fresh'); void b.offsetWidth; b.classList.add('fresh', 'newab'); }
+      sfx.learn(); buzz([10, 30, 20]); freshQueue.clear();
+    }
     for (const id of MY_IDS) {
       const b = abilityBtn[id], known = m0.knows(id);
       const base = TWIN[id] ?? id; // (a twin class's move: its Warrior's or Hunter's rules)

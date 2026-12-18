@@ -1,7 +1,7 @@
 // The walled towns, built from KayKit's Medieval Hexagon pack. Your city, the one you set out from (four times the first
 // town's size), is a zone of its own, kept from run to run (its name, its roof colour, which buildings it has and where
 // come from its seed, which only "New town" changes), so you get to know it: barracks and an archery range by its north
-// wall, watchtowers along its walls, its south, east and west gates shut, the north one open onto the road to the Goldmeadows.
+// wall, watchtowers along its walls, its east and west gates shut (the south one walled up), the north one open onto the road to the Goldmeadows.
 // Every zone out in the wild has a small settlement where you land: a few houses and buildings inside a wall with a gate
 // open, and the flight master.
 import type { Vec } from './types';
@@ -42,7 +42,7 @@ export interface Town {
   wide: number; deep: number; // (its walls' size)
   colour: 'blue' | 'red' | 'green' | 'yellow';
   x: number; z: number; // the middle (the square)
-  gates: { side: Side; at: Vec }[]; // the gates, the first the one you start by
+  gates: { side: Side; at: Vec }[]; // the gates, the first the one you start by (the city: its walled-up south one, left out, marked where you land)
   start: Vec; // just inside the first gate
   streets: [Vec, Vec][]; // (worn to soil)
   lanes: [Vec, Vec][]; // a narrower path from each building's door to the nearest street (worn to soil too)
@@ -226,14 +226,17 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       pieces.push({ kind: `t_watch_${colour}`, ...at, rot: square(at.x, at.z), scale: S, r: 2.2 });
     }
   }
-  for (const g of gates) {
+  // (The city's old south gate is walled up for good, Steve 2026-12-18: no banners, guards or street to it. Its place
+  // still marks where the flight master stands, and so where you land.)
+  const shown = city ? gates.filter(g => g.side !== 's') : gates;
+  for (const g of shown) {
     const o = SIDE_OUT[g.side], along = { x: -o.z, z: o.x };
     for (const s of [-1, 1]) pieces.push({ kind: `t_flag_${colour}`, x: g.at.x + along.x * 3.4 * s - o.x * 1.6, z: g.at.z + along.z * 3.4 * s - o.z * 1.6, rot: Math.atan2(o.x, o.z) + Math.PI / 2, scale: S * 2.2, r: 0 });
   }
   // The streets: from each gate in to the square in the middle.
-  const inner = gates.map(g => ({ x: g.at.x - SIDE_OUT[g.side].x * 3, z: g.at.z - SIDE_OUT[g.side].z * 3 }));
+  const inner = shown.map(g => ({ x: g.at.x - SIDE_OUT[g.side].x * 3, z: g.at.z - SIDE_OUT[g.side].z * 3 }));
   // (The city's north gate joins the main avenue instead: CITY_STREETS.)
-  const streets: [Vec, Vec][] = gates.map((g, k) => [g.at, inner[k]] as [Vec, Vec]).concat(inner.filter((_, k) => !(city && gates[k].side === 'n')).map(p => [p, c] as [Vec, Vec]));
+  const streets: [Vec, Vec][] = shown.map((g, k) => [g.at, inner[k]] as [Vec, Vec]).concat(inner.filter((_, k) => !(city && shown[k].side === 'n')).map(p => [p, c] as [Vec, Vec]));
   // (A big town: lanes across it too, a quarter of the way in from each side, so its blocks fill with houses.)
   if (big > 8) for (const f of [-0.25, 0.25]) {
     streets.push([{ x: x0 + 6, z: c.z + deep * f }, { x: x1 - 6, z: c.z + deep * f }], [{ x: c.x + wide * f, z: z0 + 6 }, { x: c.x + wide * f, z: z1 - 6 }]);
@@ -315,10 +318,10 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     const extras = big >= 3
       ? ['blacksmith', 'church', 'lumbermill', 'windmill', ...Array.from({ length: Math.round(big * 4.5) }, (_, k) => (k % 2 ? 'home_a' : 'home_b'))]
       : city ? ['home_a', 'home_b', 'home_a', 'home_b', pick(['blacksmith', 'church', 'lumbermill', 'blacksmith']), 'home_a', r() < 0.4 ? 'windmill' : 'home_b', 'home_a', 'home_b']
-        : ['tavern', 'home_a', 'home_b', pick(['church', 'lumbermill', 'windmill', 'blacksmith', 'blacksmith']), 'home_a'];
-    // (A settlement's first, its tavern (every settlement has an inn, to set your Hearthstone at: Steve 2026-12-18), is
-    // its merchant too: given every chance to fit.)
-    extras.forEach((k, n) => put(k, null, 0, big >= 3 ? 120 : !city && n === 0 ? 400 : 30));
+        : ['market', 'tavern', 'home_a', 'home_b', pick(['church', 'lumbermill', 'windmill', 'blacksmith', 'blacksmith']), 'home_a'];
+    // (A settlement's first two, its market (the only place to sell) and its tavern (its inn, to set your Hearthstone
+    // at), Steve 2026-12-18: given every chance to fit.)
+    extras.forEach((k, n) => put(k, null, 0, big >= 3 ? 120 : !city && n < 2 ? 400 : 30));
   }
   // A path from each building's door to the nearest street (it faces it), so every door is reached by one.
   for (const q of pieces) {
@@ -339,13 +342,13 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     if (!room(p, 0.9)) continue;
     pieces.push({ kind: pick(['t_lumber', 't_crates_long', 't_wheelbarrow', 't_barrel']), ...p, rot: r() * 6.28, scale: S, r: 0 });
   }
-  // The townsfolk: two guards inside the main gate, either side of the street; someone at a few of the doors; two
+  // The townsfolk: two guards inside the main gate (a settlement's: the city's gate warden stands at its north gate), either side of the street; someone at a few of the doors; two
   // chatting by the square; two or three walking the streets between the gates and the square.
   const folk: Town['folk'] = [];
   // (The tavern's door: where the Hearthstone brings you.)
   const tav = pieces.find(q => q.kind.startsWith('t_tavern_')), hearth = tav ? { x: tav.x + Math.sin(tav.rot) * (FOOT.tavern[1] + 1.8), z: tav.z + Math.cos(tav.rot) * (FOOT.tavern[1] + 1.8) } : { ...c };
   const o0 = SIDE_OUT[g0.side], al = { x: -o0.z, z: o0.x };
-  for (const s of [-1, 1]) {
+  for (const s of city ? [] : [-1, 1]) {
     const at = { x: g0.at.x - o0.x * 1.4 + al.x * 2.6 * s, z: g0.at.z - o0.z * 1.4 + al.z * 2.6 * s };
     folk.push({ kind: 'folk_guard_human', at, face: Math.atan2(-o0.x, -o0.z) });
   }
@@ -424,7 +427,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     givers.push(at);
     folk.push({ kind: 'folk_guard_human', at, face: Math.atan2(-HERALD.side, 4), giver: 0 });
   }
-  return { name, wide, deep, colour, x: mid.x, z: mid.z, gates, streets, lanes, start, pieces, folk, givers, hearth, flight };
+  return { name, wide, deep, colour, x: mid.x, z: mid.z, gates: shown, streets, lanes, start, pieces, folk, givers, hearth, flight };
 }
 
 /** In front of a building's door (it faces its street): where to walk up to it. */
