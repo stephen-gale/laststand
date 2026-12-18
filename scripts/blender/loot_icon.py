@@ -1,4 +1,5 @@
-"""The Loot button's pouch (Steve, 2026-12-18: "so visible and appears often", wanted textures and detail; then "It
+"""(Retired 2026-12-18: Loot shows the bag you carry, bag_icons.py, which borrows this file's leather, cord and stitches.)
+The Loot button's pouch (Steve, 2026-12-18: "so visible and appears often", wanted textures and detail; then "It
 should look like an empty bag as players may have nothing or very little in it"), painted the same way as the ability
 icons (ability_icons.py's kit): an empty drawstring purse of worn brown leather slumped where it rests, crumpled,
 grained, scuffed and stitched, a patch sewn on its belly, cinched under a limp mouth by a twisted gold cord whose ends

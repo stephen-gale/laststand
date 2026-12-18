@@ -21,7 +21,7 @@ import { MARK_NAMES } from './engine/landmarks';
 import { WARDEN, contactOf, giverOf, questStory, type Person } from './engine/story';
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
-import { CORPSE, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { BAG, CORPSE, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { bagSize, nextBag, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, hasNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellAll, against, looksFor, shownWorn } from './ui/profile';
 import { money } from './ui/money';
@@ -53,7 +53,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const canvas = $<HTMLCanvasElement>('game');
 const overlay = $('overlay'), banner = $('banner');
 const buttonsEl = $('buttons'), frames = $('frames'), rageFill = $('ragefill'), hpFill = $('hpfill'), hpText = $('hptext'), lvl = $('lvl'), xpFill = $('xpfill');
-const questsEl = $('quests'), hearthBtn = $('hearth'), autoRunBtn = $('autorun'), lootBtn = $('loot'), targetEl = $('target'), tgtFill = $('tgtfill'), tgtHp = $('tgthp'), tgtName = $('tgtname'), tgtLvl = $('tgtlvl'), castbar = $('castbar'), errEl = $('err'), questCard = $('questcard'), deathBox = $('deathbox');
+const questsEl = $('quests'), hearthBtn = $('hearth'), bagBtn = $('bagbtn'), autoRunBtn = $('autorun'), lootBtn = $('loot'), targetEl = $('target'), tgtFill = $('tgtfill'), tgtHp = $('tgthp'), tgtName = $('tgtname'), tgtLvl = $('tgtlvl'), castbar = $('castbar'), errEl = $('err'), questCard = $('questcard'), deathBox = $('deathbox');
 const bStyle = $('b-style'), bStrike = $('b-charge'), bPrev = $('b-tprev'), bNext = $('b-tnext'), tcycle = $('tcycle'); // (the big button: Charge)
 const procs = $('procs'), swingBar = document.querySelector('#vitals .swing') as HTMLElement, swingFill = $('swingfill');
 /** Camera: behind him (WoW's third person) or the original top-down view; kept in the browser (Settings → Camera). */
@@ -106,7 +106,10 @@ const CLOSE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 4.
 /** The Hearthstone: a smooth grey-blue stone with a glowing rune on it (our own drawing). */
 /** Loot's pouch: a painted drawstring purse of worn, stitched leather tied with a gold cord, empty and slumped (Steve:
  * you may have little or nothing in it; scripts/blender/loot_icon.py, like the ability icons). */
-const LOOT_ICON = `<img src="${asset('abilities/loot.webp')}" alt="" draggable="false">`;
+/** The bag you carry, painted (scripts/blender/bag_icons.py): tier 0 the satchel you start with, then each bag the
+ *  merchant sells (BAG.bags), as WoW's bag icons. The inventory button above the Hearthstone, Loot and the merchant's
+ *  Buy row all show it (Steve, 2026-12-18). */
+const bagImg = (tier: number) => `<img src="${asset(`bags/bag${Math.max(0, Math.min(BAG.bags.length, tier))}.webp`)}" alt="" draggable="false">`;
 const HEARTH_ICON = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hs" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#c9d2dc"/><stop offset=".6" stop-color="#7d8b9a"/><stop offset="1" stop-color="#3c4652"/></radialGradient><radialGradient id="hg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#d8f0ff"/><stop offset=".5" stop-color="#5fb0ff"/><stop offset="1" stop-color="#1e5fbf" stop-opacity="0"/></radialGradient></defs>`
   + `<path d="M32 6C46 6 56 16 57 31 58 47 47 58 32 58 17 58 6 47 7 31 8 16 18 6 32 6Z" fill="url(#hs)" stroke="#1b2028" stroke-width="3"/>`
   + `<circle cx="32" cy="33" r="17" fill="url(#hg)" opacity=".85"/>`
@@ -531,6 +534,8 @@ async function start() {
     // A green dropping 6 m ahead of the warrior, to see its flight.
     window.__doll = (k: string) => { dollKey = k as ModelKey; characterScreen(); };
     (window as unknown as { __char: unknown }).__char = () => characterScreen(); // (the home screen has no Character button now)
+    (window as unknown as { __bags: unknown }).__bags = () => bagScreen();
+    (window as unknown as { __profile: unknown }).__profile = () => profile; // (to fill the bag, buy bags, for checks)
     (window as unknown as { __inn: unknown }).__inn = () => openInn(); // (the innkeeper's card, without walking to the tavern)
     (window as unknown as { __shop: unknown }).__shop = () => shopScreen(); // (the merchant's screen, without walking to the market)
     (window as unknown as { __trainer: unknown }).__trainer = () => { inRun = true; trainerScreen(); }; // (the class trainer's, likewise)
@@ -695,7 +700,16 @@ async function start() {
   controls.onAutoRun = on => { autoRunBtn.classList.toggle('on', on); autoRunBtn.setAttribute('aria-pressed', String(on)); };
   autoRunBtn.addEventListener('pointerdown', e => e.preventDefault());
   autoRunBtn.addEventListener('click', () => { unlockAudio(); if (!paused && state.phase !== 'dead') controls.setAutoRun(!controls.autoRun); });
-  lootBtn.innerHTML = LOOT_ICON;
+  /** The bag's picture on the bag button and Loot, kept to the biggest bag bought. */
+  let bagShown = -1;
+  const showBag = () => {
+    const t = profile.bags ?? 0;
+    if (t !== bagShown) { bagShown = t; bagBtn.querySelector('i')!.innerHTML = bagImg(t); if (lootBtn.dataset.use !== 'true') lootBtn.innerHTML = bagImg(t); }
+    const free = bagSize(profile) - profile.bag.length, f = bagBtn.querySelector('b')!;
+    if (f.textContent !== String(free)) f.textContent = String(free);
+    bagBtn.classList.toggle('full', free <= 0);
+  };
+  bagBtn.innerHTML = '<i></i><b></b>';
   procs.append(lootBtn); // (in the pop-ups' row, after Overpower and Execute: all three in a row when they're up)
   lootBtn.addEventListener('click', () => { if (!paused && state.phase === 'fight') pendingLoot = true; });
   deathBox.addEventListener('click', e => { if (!(e.target as HTMLElement).closest('button') || paused) return; if (state.phase === 'dead') pendingRelease = true; else if (canRevive(state)) pendingRevive = true; });
@@ -897,9 +911,8 @@ async function start() {
    *  version, a character made or swapped) comes back to it rather than straight into the world. */
   const atHome = (on: boolean) => { try { if (on) sessionStorage.setItem('questfall-home', '1'); else sessionStorage.removeItem('questfall-home'); } catch { /* storage unavailable */ } };
 
-  // Character (home screen and pause menu): a paper doll with the six slots round the warrior, stats under it, then
-  // the inventory as a grid of icons, each with a green up or red down arrow for a higher or lower item level than
-  // what's worn. Tap an item to compare it and put it on (or discard it). Selling is done at a merchant (shopScreen).
+  // Character (home screen and pause menu): a paper doll with the six slots round the warrior, stats under it. The
+  // inventory has a screen of its own (bagScreen, Steve 2026-12-18).
   let charFrom: 'home' | 'pause' = 'home';
   let dollKey: ModelKey = 'knight'; // (autotest can show another model here, to check proportions)
   /** Gear changed mid-run: the run picks it up straight away. */
@@ -946,15 +959,10 @@ async function start() {
           <div><span>Crit</span><b>${Math.round(m.crit * 100)}%</b></div><div><span>Dodge</span><b>${(m.dodge * 100).toFixed(1)}%</b></div>${m.parry ? `<div><span>Parry</span><b>${(m.parry * 100).toFixed(1)}%</b></div>` : ''}${m.blockChance ? `<div><span>Block</span><b>${(m.blockChance * 100).toFixed(0)}%</b></div>` : ''}
           <div><span>Damage taken</span><b>−${armourCut}%</b></div></div>
       </div>
-      <h2>Inventory <small>${profile.bag.length} / ${bagSize(profile)}</small></h2><div class="purse">${money(profile.gold ?? 0)}</div>
-      ${profile.bag.length ? `<div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
-        return `<button class="cell" data-item="${it.id}" aria-label="${it.name}">${itemIcon(it, 52)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}</div>`
-        : ''}
       <div class="pdbtns"><button id="achbtn" class="alt">Achievements <small>${tally(getStats().earned).earned} / ${ACHIEVEMENTS.length}</small></button><button id="colbtn" class="alt">Collections <small>${(profile.looks ?? []).length} / ${ARMOUR_SLOTS.length * BRACKETS_OF[profile.cls].length}</small></button></div>
       <button id="back">Back</button>`, true, refresh);
     $('achbtn').addEventListener('click', () => achievementScreen(from));
     $('colbtn').addEventListener('click', () => collectionsScreen(from));
-    overlay.querySelectorAll<HTMLElement>('[data-item]').forEach(el => el.addEventListener('click', () => itemTip(el, Number(el.dataset.item))));
     portrait = new Portrait($('doll3d') as HTMLCanvasElement, dollKey === 'knight' ? figureOf(profile.cls, raceOf(profile)) : dollKey, shownWorn(profile), style, profile.cls);
     overlay.querySelectorAll<HTMLElement>('[data-worn]').forEach(el => el.addEventListener('click', () => wornTip(el, el.dataset.worn as GearSlot)));
     // Equip under a weapon: fight in its style (weapon and shield, two-handed, dual wield), now and in runs to come.
@@ -971,10 +979,32 @@ async function start() {
     }));
     $('chclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => {
-      // Leaving the Character screen: whatever was new has been seen, so the dot goes.
-      if (hasNews(profile)) { profile.upgrade = false; profile.fresh = []; saveProfile(profile); }
+      // Leaving the Character screen: what's new on the character has been seen (what's new in the bag waits for the bag).
+      if (profile.fresh?.some(id => !profile.bag.some(i => i.id === id))) { profile.fresh = profile.fresh.filter(id => profile.bag.some(i => i.id === id)); saveProfile(profile); }
       // Opened in the game (by the portrait): back to the game, not the pause menu (Steve 2026-12-18).
       if (from === 'pause') { portrait?.dispose(); portrait = null; resumeGame(); } else title();
+    });
+  };
+  // The bag (Steve, 2026-12-18: inventory apart from the Character screen, opened by the bag above the Hearthstone):
+  // the bag you carry, painted, with its name and how full it is, your money, then its slots as a grid (empty ones dark),
+  // each with a green up or red down arrow for a higher or lower item level than what's worn. Tap an item to compare it
+  // and put it on (or discard it). Selling is done at a merchant (shopScreen).
+  const bagScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
+    charFrom = from;
+    statsBtn.classList.add('hidden');
+    const t = profile.bags ?? 0, name = t ? BAG.bags[t - 1].name : 'Satchel';
+    show(`<button id="bagclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Inventory</h1>
+      <div class="baghead"><span class="bagpic">${bagImg(t)}</span><span><b>${name}</b><small>${profile.bag.length} / ${bagSize(profile)} slots</small></span><div class="purse">${money(profile.gold ?? 0)}</div></div>
+      <div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
+        return `<button class="cell${profile.fresh?.includes(it.id) ? ' dot' : ''}" data-item="${it.id}" aria-label="${it.name}">${itemIcon(it, 52)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}${'<span class="cell empty"></span>'.repeat(Math.max(0, bagSize(profile) - profile.bag.length))}</div>
+      <small class="hint">${nextBag(profile) ? 'Bigger bags are sold at the market.' : ''}</small>
+      <button id="back">Back</button>`, true, refresh);
+    overlay.querySelectorAll<HTMLElement>('[data-item]').forEach(el => el.addEventListener('click', () => itemTip(el, Number(el.dataset.item), () => bagScreen(from, true))));
+    $('bagclose').addEventListener('click', () => $('back').click());
+    $('back').addEventListener('click', () => {
+      // Leaving the bag: whatever was new in it has been seen, so the dot goes.
+      if (hasNews(profile)) { profile.upgrade = false; profile.fresh = []; saveProfile(profile); }
+      if (from === 'pause') resumeGame(); else title();
     });
   };
   // Achievements (Character → Achievements, under the inventory): the character's own, by category, each category with how
@@ -1083,7 +1113,7 @@ async function start() {
   };
   /** A bag item: its card, how it changes your stats against what's worn, and Equip / Discard. A one-handed weapon gets
    *  a column for each hand, its change against what that hand holds over that hand's button. */
-  const itemTip = (el: HTMLElement, id: number) => {
+  const itemTip = (el: HTMLElement, id: number, redo: () => void) => {
     const it = profile.bag.find(i => i.id === id);
     if (!it) return;
     const hands = handsOf(profile.cls, it.kind, profile.level); // (no off hand till Dual Wield's learnt)
@@ -1092,8 +1122,8 @@ async function start() {
         <button class="tdiscard alt slim">Discard</button>`
       : `<div class="diff">${diffLines(it, against(profile, it))}</div><div class="row"><button class="tequip half">Equip</button><button class="tdiscard alt half">Discard</button></div>`;
     const box = tip(el, `${itemCard(it, true)}${body}`);
-    box.querySelectorAll<HTMLElement>('.tequip').forEach(bt => bt.addEventListener('click', () => { equip(profile, id, bt.dataset.hand as GearSlot | undefined); applyGear(); sfx.equip(); characterScreen(charFrom, true); }));
-    box.querySelector('.tdiscard')!.addEventListener('click', () => { discard(profile, id); characterScreen(charFrom, true); });
+    box.querySelectorAll<HTMLElement>('.tequip').forEach(bt => bt.addEventListener('click', () => { equip(profile, id, bt.dataset.hand as GearSlot | undefined); applyGear(); sfx.equip(); redo(); }));
+    box.querySelector('.tdiscard')!.addEventListener('click', () => { discard(profile, id); redo(); });
   };
 
   // Talents: a point per level past the first. Tap a talent to see it, then Learn; tiers open as points go in above.
@@ -1180,7 +1210,7 @@ async function start() {
         : '<small class="hint">Your bag is empty.</small>'}
       <button id="sellall" class="alt wide" ${profile.bag.length ? '' : 'disabled'}>Sell all${profile.bag.length ? ` <small>${money(all)}</small>` : ''}</button>`;
     const buyTab = `<h2>Bags</h2>
-      ${nb ? `<div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${gameIcon('bag')}</span><span class="bt"><b>${nb.name}</b><small>+${nb.slots} inventory slots · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : '<small class="hint">You have every bag there is.</small>'}`;
+      ${nb ? `<div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${bagImg((profile.bags ?? 0) + 1)}</span><span class="bt"><b>${nb.name}</b><small>+${nb.slots} inventory slots · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : '<small class="hint">You have every bag there is.</small>'}`;
     show(`<button id="shclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Merchant</h1>
       <div class="purse"><small>Your money</small>${money(profile.gold ?? 0)}</div>
       <div class="tabs shoptabs">${tab('sell', 'Sell')}${tab('buy', 'Buy')}</div>
@@ -1520,6 +1550,13 @@ async function start() {
     paused = true; keepRun(); void pushNow();
     characterScreen('pause');
   });
+  // The bag, above the Hearthstone (Steve, 2026-12-18): the inventory, on a screen of its own.
+  bagBtn.addEventListener('pointerdown', e => e.preventDefault());
+  bagBtn.addEventListener('click', () => {
+    if (paused || state.phase !== 'fight') return;
+    unlockAudio(); paused = true; keepRun(); void pushNow(); sfx.pick();
+    bagScreen('pause');
+  });
   pauseBtn.addEventListener('click', () => {
     if (paused) return;
     paused = true;
@@ -1738,7 +1775,7 @@ async function start() {
       $('petfill').style.width = `${Math.max(0, pet.hp) / pet.maxHp * 100}%`; pf.classList.toggle('down', pet.state === 'down');
     }
     lvl.textContent = String(state.level); refreshFace(); $('pname').textContent = nameOf(profile);
-    $('face').classList.toggle('dot', hasNews(profile)); // (the portrait opens the Character screen; talents are only at the trainer, so no dot for them)
+    bagBtn.classList.toggle('dot', hasNews(profile)); showBag(); // (something new in the bag: a dot on it, as the portrait had before the bag had its own screen)
     xpFill.style.width = `${state.xp / xpToNext(state.level) * 100}%`;
     // The quest log, and what each giver has over their head.
     drawQuests();
@@ -1757,9 +1794,10 @@ async function start() {
     // The Hearthstone: out of town; its cast bar while casting.
     hearthBtn.classList.toggle('hidden', !!p.flight); // (shown everywhere, its home town too; not on the gryphon)
     if (state.phase !== 'fight') hearthBtn.classList.add('hidden'); // (not as a ghost)
+    bagBtn.classList.toggle('hidden', !!p.flight || state.phase !== 'fight'); // (the bags, above it: likewise)
     lootBtn.classList.toggle('hidden', !canLoot(state)); // (by a body with quest items in it, or a quest's thing)
     { const n = nodeNear(state), use = !!n && questDef(state, n.quest).kind === 'use' && !state.enemies.some(e => e.state === 'dead' && (e.loot?.length || e.items?.length) && Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) <= CORPSE.reach);
-      if (lootBtn.dataset.use !== String(use)) { lootBtn.dataset.use = String(use); if (use) lootBtn.replaceChildren(useCv); else lootBtn.innerHTML = LOOT_ICON; lootBtn.classList.toggle('use', use); lootBtn.setAttribute('aria-label', use ? 'Use' : 'Loot'); } }
+      if (lootBtn.dataset.use !== String(use)) { lootBtn.dataset.use = String(use); if (use) lootBtn.replaceChildren(useCv); else lootBtn.innerHTML = bagImg(profile.bags ?? 0); lootBtn.classList.toggle('use', use); lootBtn.setAttribute('aria-label', use ? 'Use' : 'Loot'); } }
     hearthBtn.classList.toggle('casting', p.hearthT > 0);
     // Auto-run stops on falling, and on landing somewhere new (a flight, the Hearthstone).
     if (controls.autoRun && (state.phase === 'dead' || state.worldSeed !== autoRunSeed)) controls.setAutoRun(false);
