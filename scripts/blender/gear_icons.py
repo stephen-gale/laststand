@@ -164,9 +164,11 @@ def chunky_boot(kind):
     ]
     body = blob('boot', parts, smooth=4); body.data.materials.append(main)
     objs = [body]
-    objs.append(plate_bit('sole', (1.78, 0.96, 0.2), (-0.2, 0, -1.02), bend=-10)); objs[-1].data.materials.append(own)
-    objs.append(plate_bit('welt', (1.86, 1.0, 0.07), (-0.18, 0, -0.9), bend=-10)); objs[-1].data.materials.append(own)  # where the upper's stitched to the sole
-    objs.append(plate_bit('heel', (0.5, 0.86, 0.18), (0.38, 0, -1.18))); objs[-1].data.materials.append(own)
+    # the sole: the foot's own outline, a little proud of it and thin, thicker under the heel (Steve, 2026-12-18:
+    # a flat slab under it looked like a platform)
+    sole = blob('sole', [('egg', (-0.7, 0, -0.98), (0.42, 0.44, 0.12)), ('egg', (-0.2, 0, -0.99), (0.5, 0.42, 0.11)),
+                         ('egg', (0.42, 0, -1.0), (0.34, 0.46, 0.15))], smooth=4)
+    sole.data.materials.append(own); objs.append(sole)
     cuff = band('cuff', 0.44, 0.84, 0.52, 0.57, flat=0.95, thick=0.08)
     for o in cuff: o.data.materials.append(trim); o.location.x += 0.25
     objs += cuff
