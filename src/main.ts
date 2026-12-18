@@ -5,12 +5,13 @@ import { heightAt } from './ui/terrain';
 // quest titles and the logo (for Morpheus), Spectral's figures (style.css), Alegreya Sans for the numbers flying off hits.
 import '@fontsource/marcellus/latin-400.css';
 import '@fontsource/metamorphous/latin-400.css';
+import '@fontsource/almendra/latin-700.css';
 import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, MOB, con, questLevel, type QuestDef, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
-import { sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, setProgress, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
+import { sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { drawWorldMap, worldMapAt } from './ui/worldMap';
@@ -504,6 +505,7 @@ async function start() {
     return true;
   };
   controls.lookAbove = () => (view.cameraMode === 'behind' ? view.overHead().y : -1); // (the top-down view doesn't turn)
+  controls.lookAboveAuto = () => (view.cameraMode === 'behind' ? view.underFoot().y + 30 : -1); // (auto-running: over him steers too)
   controls.onLook = d => view.look(d);
   const resize = () => view.resize(innerWidth, innerHeight);
   addEventListener('resize', resize); resize();
@@ -920,21 +922,25 @@ async function start() {
     const armourCut = Math.round((1 - defence(s, s.level)) * 100);
     show(`<button id="chclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Character</h1>
       <div class="doll"><div class="col">${LEFT.map(sl => slot(sl)).join('')}</div>
-        <div class="figure"><canvas class="knight" id="doll3d"></canvas><b class="cname">${esc(nameOf(profile))}</b><b>Level ${s.level}</b>${xpBar()}${(() => { const sp = setProgress([...Object.values(profile.worn), ...profile.bag], profile.cls, s.level); return `<small class="setprog${sp.have === sp.of ? ' full' : ''}" aria-label="${esc(sp.name)} set: ${sp.have} of ${sp.of} pieces">${esc(sp.name)} set <b>${sp.have}/${sp.of}</b></small>`; })()}</div>
+        <div class="figure"><canvas class="knight" id="doll3d"></canvas><b class="cname">${esc(nameOf(profile))}</b><b class="lvlline">Level ${s.level} ${RACE_NAMES[raceOf(profile)]} ${CLASS_NAMES[profile.cls]}</b>${xpBar()}</div>
         <div class="col">${RIGHT.map(sl => slot(sl)).join('')}</div></div>
       <div class="wslots">${WEAPON_ROW[profile.cls].filter(sl => (sl !== 'two' || profile.level >= STYLE_LEVEL.two) && (sl !== 'off' || profile.level >= styleLevel(profile.cls, 'dual')) && (sl !== 'quiver' || profile.level >= QUIVER_LEVEL) || profile.worn[sl]).map(sl => { const st = isRanged(profile.cls) ? undefined : (profile.cls === 'rogue' || profile.cls === 'druid') && sl === 'main' ? 'shield' : profile.cls === 'paladin' && sl === 'main' ? undefined : STYLE_OF[sl], can = !!st && stylesOf(s.kit, s.level).includes(st);
         return `<div class="wstyle${STYLE_USES[profile.cls][style].includes(sl) ? ' on' : ''}"><small>${sl === 'quiver' ? CLASS_UI[profile.cls].quiver ?? SLOT_NAMES[sl] : profile.cls === 'druid' && (sl === 'main' || sl === 'two') ? styleName('druid', sl === 'main' ? 'shield' : 'two') : SLOT_NAMES[sl]}</small><div>${slot(sl, 52)}</div>${st ? `<button class="equip${st === style ? ' using' : ''}" data-style="${st}" ${can && st !== style ? '' : 'disabled'}>${st === style ? 'Equipped' : 'Equip'}</button>` : ''}</div>`; }).join('')}</div>
-      <div class="derived"><span>Health <b>${m.maxHp}</b></span><span>Damage <b>+${Math.round((m.out - 1) * 100)}%</b></span><span>Crit <b>${Math.round(m.crit * 100)}%</b></span>
-        <span>Armour <b>${Math.round(m.armour)} <i>−${armourCut}%</i></b></span>
-        <span>Dodge <b>${(m.dodge * 100).toFixed(1)}%</b></span>${m.parry ? `<span>Parry <b>${(m.parry * 100).toFixed(1)}%</b></span>` : ''}${m.blockChance ? `<span>Block <b>${(m.blockChance * 100).toFixed(0)}%</b></span>` : ''}</div>
-      <div class="attrs">${CLASS_STATS[profile.cls].map(k => `<div><small>${STAT_NAMES[k]}</small><b>${Math.round(baseStat(k, s.level, profile.cls))}</b>${tot[k] ? `<i>+${tot[k]}</i>` : '<i></i>'}</div>`).join('')}</div>
+      <div class="pdstats">
+        <div class="pdbox"><h3>Attributes</h3>${CLASS_STATS[profile.cls].map(k => { const v = Math.round(baseStat(k, s.level, profile.cls)) + tot[k]; return `<div><span>${STAT_NAMES[k]}</span><b${tot[k] ? ' class="up"' : ''}>${v}</b></div>`; }).join('')}
+          <div><span>Armour</span><b>${Math.round(m.armour)}</b></div></div>
+        <div class="pdbox"><h3>${isCaster(profile.cls) ? 'Spell' : isRanged(profile.cls) ? 'Ranged' : 'Melee'}</h3><div><span>Health</span><b>${m.maxHp}</b></div><div><span>Damage</span><b>+${Math.round((m.out - 1) * 100)}%</b></div>
+          <div><span>Crit</span><b>${Math.round(m.crit * 100)}%</b></div><div><span>Dodge</span><b>${(m.dodge * 100).toFixed(1)}%</b></div>${m.parry ? `<div><span>Parry</span><b>${(m.parry * 100).toFixed(1)}%</b></div>` : ''}${m.blockChance ? `<div><span>Block</span><b>${(m.blockChance * 100).toFixed(0)}%</b></div>` : ''}
+          <div><span>Damage taken</span><b>−${armourCut}%</b></div></div>
+      </div>
       <h2>Inventory <small>${profile.bag.length} / ${bagSize(profile)}</small></h2><div class="purse">${money(profile.gold ?? 0)}</div>
       ${profile.bag.length ? `<div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
         return `<button class="cell" data-item="${it.id}" aria-label="${it.name}">${itemIcon(it, 52)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}</div>`
         : ''}
-      <button id="achbtn" class="alt">Achievements <small>${tally(getStats().earned).earned} / ${ACHIEVEMENTS.length}</small></button>
+      <div class="pdbtns"><button id="achbtn" class="alt">Achievements <small>${tally(getStats().earned).earned} / ${ACHIEVEMENTS.length}</small></button><button id="colbtn" class="alt">Collections <small>${(profile.looks ?? []).length} / ${ARMOUR_SLOTS.length * BRACKETS_OF[profile.cls].length}</small></button></div>
       <button id="back">Back</button>`, true, refresh);
     $('achbtn').addEventListener('click', () => achievementScreen(from));
+    $('colbtn').addEventListener('click', () => collectionsScreen(from));
     overlay.querySelectorAll<HTMLElement>('[data-item]').forEach(el => el.addEventListener('click', () => itemTip(el, Number(el.dataset.item))));
     portrait = new Portrait($('doll3d') as HTMLCanvasElement, dollKey === 'knight' ? figureOf(profile.cls, raceOf(profile)) : dollKey, shownWorn(profile), style, profile.cls);
     overlay.querySelectorAll<HTMLElement>('[data-worn]').forEach(el => el.addEventListener('click', () => wornTip(el, el.dataset.worn as GearSlot)));
@@ -961,6 +967,21 @@ async function start() {
   // Achievements (Character → Achievements, under the inventory): the character's own, by category, each category with how
   // many are earned; time played at the top. Tap one not yet earned for a bar of how far along it is.
   const openCats = new Set<CategoryId>();
+  /** Collections (Steve, 2026-12-18), beside Achievements: every transmog look there is for your class, the ones
+   *  you've collected in colour, the rest dark; more kinds of collection to come under it. */
+  const collectionsScreen = (from: 'home' | 'pause' = charFrom) => {
+    statsBtn.classList.add('hidden');
+    const mat = ARMOUR_OF[profile.cls], names = BRACKETS_OF[profile.cls];
+    const look = (sl: GearSlot, b: number): Item => ({ id: 0, kind: sl as Item['kind'], name: `${names[b]} ${KIND_NAMES[sl as Item['kind']]}`, level: b * 5 + 1, suffixes: [], stats: {}, ...(mat !== 'plate' ? { material: mat } : {}) });
+    const have = (profile.looks ?? []).length, all = ARMOUR_SLOTS.length * names.length;
+    show(`<button id="colclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Collections</h1>
+      <h2>Appearances <small>${have} / ${all}</small></h2><small class="hint">Every armour look you pick up is yours for good, even once the piece is sold. Wear them at the blacksmith in your city.</small>
+      <div class="cols">${ARMOUR_SLOTS.map(sl => { const got = looksFor(profile, sl);
+        return `<div class="colrow"><small>${SLOT_NAMES[sl]} <b>${got.length} / ${names.length}</b></small><div>${names.map((n, b) => `<span class="slot colitem${got.includes(b) ? '' : ' missing'}" aria-label="${esc(n)}${got.includes(b) ? '' : ' (not collected)'}">${itemIcon(look(sl, b), 44)}</span>`).join('')}</div></div>`; }).join('')}</div>
+      <button id="back">Back</button>`, true);
+    $('colclose').addEventListener('click', () => $('back').click());
+    $('back').addEventListener('click', () => characterScreen(from));
+  };
   const achievementScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
     statsBtn.classList.add('hidden');
     const level = from === 'pause' ? state.level : profile.level;
@@ -1122,18 +1143,21 @@ async function start() {
   const merchant = () => zone(state.worldSeed).town?.pieces.find(q => q.kind.startsWith('t_market_')) ?? null;
   /** Whether the merchant has anything for you: something in your bag to sell, or the next bag, affordable at your level. */
   const shopWorthIt = () => { const nb = nextBag(profile); return profile.bag.length > 0 || (!!nb && profile.level >= nb.level && (profile.gold ?? 0) >= nb.price); };
-  /** The merchant: your money; your bag, tap an item to see it and what it fetches, then Sell; Sell all (full width,
-   *  no "Are you sure?": Steve, 2026-12-18; it shows what it all fetches); and the next bag for sale (BAG), once your level's up to it. */
+  /** The merchant: your money; Buy above Sell with a divider between (Steve, 2026-12-18): the next bag for sale (BAG), once
+   *  your level's up to it; then your bag, tap an item to see it and what it fetches, then Sell; Sell all (full width,
+   *  no "Are you sure?": Steve, 2026-12-18; it shows what it all fetches). */
   const shopScreen = (refresh = false) => {
     statsBtn.classList.add('hidden');
     const nb = nextBag(profile), all = profile.bag.reduce((t, it) => t + sellPrice(it), 0);
     show(`<button id="shclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Merchant</h1>
       <div class="purse"><small>Your money</small>${money(profile.gold ?? 0)}</div>
-      <h2>Inventory <small>${profile.bag.length} / ${bagSize(profile)}</small></h2><small class="hint">Tap an item to sell it. What you wear isn't for sale.</small>
+      <h2>Buy</h2>
+      ${nb ? `<div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${gameIcon('bag')}</span><span class="bt"><b>${nb.name}</b><small>+${nb.slots} inventory slots · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : '<small class="hint">You have every bag there is.</small>'}
+      <hr class="divider">
+      <h2>Sell <small>${profile.bag.length} / ${bagSize(profile)}</small></h2><small class="hint">Tap an item to sell it. What you wear isn't for sale.</small>
       ${profile.bag.length ? `<div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
         return `<button class="cell" data-sell="${it.id}" aria-label="${esc(it.name)}">${itemIcon(it, 52)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}</div>`
         : '<small class="hint">Your bag is empty.</small>'}
-      ${nb ? `<h2>Bags</h2><div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${gameIcon('bag')}</span><span class="bt"><b>${nb.name}</b><small>+${nb.slots} inventory slots · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : ''}
       <button id="sellall" class="alt wide" ${profile.bag.length ? '' : 'disabled'}>Sell all${profile.bag.length ? ` <small>${money(all)}</small>` : ''}</button><button id="back" class="wide">Back</button>`, true, refresh);
     overlay.querySelectorAll<HTMLElement>('[data-sell]').forEach(el => el.addEventListener('click', () => {
       const id = Number(el.dataset.sell), it = profile.bag.find(i => i.id === id);

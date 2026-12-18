@@ -19,6 +19,7 @@ Each cue is a list of takes (the game picks one at random each time); each take 
   gain=db  this layer's level against the others  delay=s   start the layer s seconds in
   rate=r   resample (r>1 higher and shorter)
   hp=hz    high-pass: cut what's below hz (an impact's boom out of an icy crack)
+  fade=s   fade the layer out over its last s seconds (a ringing chord cut short without a click)
 A cue whose sources aren't to hand (the CC0 folder left out) keeps its takes from the sprite already built.
 Every take is faded, normalised to -1 dB peak and written mono 44.1 kHz; loudness against other sounds is set in
 audio.ts (play's volume).
@@ -80,7 +81,7 @@ def trim_tail(x, thr_db=-50):
     return x[:min(len(x), (loud[-1] + 2) * hop)] if len(loud) else x
 
 
-def layer(frag, take=None, at=None, len=None, hit=None, gain=0.0, delay=0.0, rate=1.0, tail=-50, hp=None):
+def layer(frag, take=None, at=None, len=None, hit=None, gain=0.0, delay=0.0, rate=1.0, tail=-50, hp=None, fade=None):
     x = load(find(frag))
     if take is not None:
         a, b = takes(x)[take]; x = x[a:b + int(0.4 * SR)]  # (a little past the take's end: room for the tail fade)
@@ -97,6 +98,8 @@ def layer(frag, take=None, at=None, len=None, hit=None, gain=0.0, delay=0.0, rat
         x = np.fft.irfft(F * np.clip(np.log2(np.maximum(f, 1) / (hp / 2)), 0, 1), len_(x)).astype(np.float32)
     if rate != 1.0:
         idx = np.arange(0, len_(x) - 1, rate); x = np.interp(idx, np.arange(len_(x)), x).astype(np.float32)
+    if fade is not None:
+        k = min(len_(x), int(fade * SR)); x = x.copy(); x[-k:] *= np.linspace(1, 0, k, dtype=np.float32) ** 2
     x = x * 10 ** (gain / 20) / (np.abs(x).max() + 1e-9)
     return np.concatenate([np.zeros(int(delay * SR), np.float32), x])
 
@@ -185,6 +188,9 @@ CUES = {
     'u_sell': [S('Drop In Cash Register')],
     'u_equip': [S('CLOTHFlp_Action Inventory Open Flip')],
     'u_learn': [S('Antique Books Flicking Through Pages 11', len=1.0)],
+    # All of a quest's objectives done (Steve, 2026-12-18: the synth chime sounded like a mobile game): a harp's
+    # glissando falling into a ringing chord (CB Sound Design Dreamcatcher), its tail faded.
+    'u_questReady': [S('Harp_Glissando_10b', at=0.18, len=2.4, rate=1.12, fade=1.2)],
     'u_shrine': [S('MAGAngl_Magic Light Spell Enchantment Potion Effect Tonal Bright 03', len=2.2)],
     'u_hearthed': [S('Magic_Transformation03')],
     'u_bossRises': [S('Braam 035', len=3.6, tail=-40)],

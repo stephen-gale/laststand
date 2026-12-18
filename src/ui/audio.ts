@@ -289,8 +289,11 @@ export const sfx = {
     burst('bandpass', 420 + hit * 90, 1500 + hit * 200, 0.28, 0.3, 1.2); play('draw', 0.9, { rate: 1 + hit * 0.08 }); },
   /** A skeleton getting up off the crypt floor: a dry rattle of bones. */
   awaken() { play('wood', 0.45, { rate: 1.9, vary: 0.15 }); play('stone', 0.3, { rate: 1.6, delay: 0.12, vary: 0.2 }); },
-  /** A quest item: a soft rising chime (a brighter one for the last). */
-  questItem(last: boolean) { tone('sine', 880, 1175, 0.12, 0.08); if (last) [988, 1319, 1568].forEach((f, k) => tone('triangle', f, f, 0.35, 0.09, k * 0.09)); },
+  /** A quest item: a soft rising chime (the last one's flourish is questReady's, which comes with it). */
+  questItem(last: boolean) { tone('sine', 880, 1175, 0.12, 0.08); if (last && !has('u_questReady')) [988, 1319, 1568].forEach((f, k) => tone('triangle', f, f, 0.35, 0.09, k * 0.09)); },
+  /** All of a quest's objectives done: a harp's glissando ringing out (Steve, 2026-12-18: the synth arpeggio it
+   *  replaces sounded like a mobile game); the old arpeggio if the sprite hasn't loaded. */
+  questReady() { if (has('u_questReady')) play('u_questReady', 0.6, { vary: 0, wet: 0.25 }); else this.questItem(true); },
   noRage() { tone('square', 180, 140, 0.08, 0.05); },
   /** A quest taken: a page turned and a short rising call. */
   /** A quest taken: a page turned and a faint rising chime (quieter: Steve, 2026-12-17). */
