@@ -270,6 +270,16 @@ export const xpToNext = (level: number) => { const p = pace(level), slow = level
 
 /** How a mob's health, damage and XP grow: ×1.5, ×1.35 and ×1.6 every six levels. */
 export const RUN = { hp: 1.5, damage: 1.35, xp: 1.6 };
+/** How hard rank `rank` of an ability hits, as everything does halfway to its next rank (RANK.every ÷ 2 levels on from
+ *  the level it comes at), against a level-1 one: mods().rank divides this by your level's. The trainer shows what a
+ *  new rank adds as this against the one before (Steve 2026-12-18: "show what extra it does compared to the previous
+ *  rank, like gear comparisons do"). */
+export const rankPower = (id: AbilityId, rank: number) => {
+  const levels = rankLevels(id), at = levels[Math.min(levels.length, Math.max(1, rank)) - 1];
+  return Math.pow(RUN.hp, (pace(Math.min(MAX_LEVEL, at + RANK.every / 2)) - 1) / 6);
+};
+/** What a rank adds to the one before's damage, as a fraction (0.34: a third more); 0 for rank 1 or an unranked move. */
+export const rankGain = (id: AbilityId, rank: number) => rank < 2 || rankLevels(id).length < rank ? 0 : rankPower(id, rank) / rankPower(id, rank - 1) - 1;
 export const runScale = (n: number) => ({ hp: Math.pow(RUN.hp, n - 1), damage: Math.pow(RUN.damage, n - 1), xp: Math.pow(RUN.xp, n - 1) }); // (n steps of six levels, plus one)
 /** Difficulty (in Settings). The mobs keep their zone's levels, as WoW's (Steve 2026-12-18: the world no longer levels
  *  with you, so getting stronger, and training, shows): a zone's band of levels starts at the level it opens at
@@ -677,8 +687,7 @@ export const mods = (s: State) => {
       if (!s.ranks) return 1; // (none given: every rank, as before ranks)
       const own = ownMove(s.cls ?? 'knight', id), levels = rankLevels(own);
       if (levels.length < 2) return 1;
-      const at = levels[Math.min(levels.length, Math.max(1, s.ranks[own] ?? 1)) - 1], mid = Math.min(MAX_LEVEL, at + RANK.every / 2);
-      return Math.pow(RUN.hp, (pace(mid) - pace(s.level)) / 6);
+      return rankPower(own, s.ranks[own] ?? 1) / Math.pow(RUN.hp, (pace(s.level) - 1) / 6);
     },
     /** Whether a move is learned (the Mage's spells also answer for the Archer twins they work as: sim.ts runs them as those). */
     knows: (id: AbilityId) => ([...CLASS_ABILITIES[s.cls ?? 'knight'], ...PASSIVES[s.cls ?? 'knight']] as AbilityId[]).some(x => (x === id || TWIN[x] === id) && s.level >= ABILITIES[x].level && (ABILITIES[x].level <= 1 || !s.trained || !CLASS_ABILITIES[s.cls ?? 'knight'].includes(x as never) || s.trained.includes(x))), // (an ability past level 1 once it's trained: MONEY.train; passives come by themselves) // (at the class's own move's level: the Rogue's Eviscerate early, Garrote late)

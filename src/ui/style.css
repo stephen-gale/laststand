@@ -930,20 +930,20 @@ body.menu #deathbox { display: none; }
   background: linear-gradient(#10132af2, #070811f2); box-shadow: 0 0 0 2px #b4b4b4, 0 8px 24px #000c; color: #fff; font: 14px/1.3 var(--body); animation: tipin .12s ease-out; }
 #tip[hidden] { display: none; }
 @keyframes tipin { from { opacity: 0; transform: translateY(6px) scale(.97); } }
-#tip .head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
-#tip .ic { flex: none; position: relative; width: 44px; height: 44px; border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 2px #6a5a3a; }
-#tip .ic img.paint, #tip .ic .paint.glyph { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
+#tip .head, .abtip .head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+#tip .ic, .abtip .ic { flex: none; position: relative; width: 44px; height: 44px; border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 2px #6a5a3a; }
+#tip .ic img.paint, #tip .ic .paint.glyph, .abtip .ic img.paint, .abtip .ic .paint.glyph { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
 #tip .ic.hs { background: #1a1f2a; display: grid; place-items: center; }
 #tip .ic.hs svg { width: 86%; height: 86%; }
 #tip .ic.bagic { background: #140c06; border-radius: 50%; } /* (the bag's and Auto-run's: round, as their buttons) */
 #tip .ic.bagic img { width: 100%; height: 100%; display: block; }
-#tip h3 { margin: 0; font: 17px var(--title); color: #fff; }
-#tip small { color: #9a9a9a; font-size: 12px; }
-#tip .row { display: flex; justify-content: space-between; gap: 12px; color: #fff; }
-#tip p { margin: 6px 0 0; }
-#tip p.what { color: #e8c872; }
-#tip p.num { color: #d8d0c0; font-size: 13px; }
-#tip p.need { color: #ff4040; font-size: 13px; }
+#tip h3, .abtip h3 { margin: 0; font: 17px var(--title); color: #fff; }
+#tip small, .abtip small { color: #9a9a9a; font-size: 12px; }
+#tip .row, .abtip .row { display: flex; justify-content: space-between; gap: 12px; color: #fff; }
+#tip p, .abtip p { margin: 6px 0 0; }
+#tip p.what, .abtip p.what { color: #e8c872; }
+#tip p.num, .abtip p.num { color: #d8d0c0; font-size: 13px; }
+#tip p.need, .abtip p.need { color: #ff4040; font-size: 13px; }
 .charsel > .selroster, .charsel > #go { position: relative; }
 /* The card explaining talents: wider, the trainer's building turning in place of an icon. */
 #learned .card.talents { width: min(320px, 88vw); }
@@ -1041,6 +1041,16 @@ body.menu #deathbox { display: none; }
 #overlay .buyrow.known .bt b, #overlay .buyrow.known .bt small { color: #9a9488; }
 .buyrow.known .bi { filter: grayscale(1); }
 .buyrow .knownmark { flex: 0 0 92px; text-align: center; font-style: normal; color: #9a9488; font-size: 14px; }
+/* What a trainer's row teaches (Steve 2026-12-18): its line, or a new rank's gain in green as gear comparisons show it. */
+#overlay .buyrow .bt small.does { color: #e8c872; font-size: 12px; line-height: 1.25; }
+#overlay .buyrow.known .bt small.does { color: #9a9488; }
+.buyrow .does .plus { color: #3ee03a; font-weight: 700; }
+.buyrow[data-row] { cursor: pointer; }
+/* A trainer row's tooltip: the held button's, in the page's tooltip, a Train button under it. */
+.abtip { color: #fff; font: 14px/1.3 var(--body); }
+.abtip .vs { margin-top: 8px; display: grid; gap: 2px; }
+.abtip .vs .hint { text-align: center; font-size: 12px; }
+#overlay .tip .ttrain { width: 100%; }
 /* The Character screen's stats as WoW's paper doll has them (Steve, 2026-12-18): two framed boxes side by side, a name
    on the left of each row and its value on the right, raised by gear in green. */
 .figure b.lvlline { font: 14px var(--body); color: var(--text); text-align: center; }
