@@ -1,12 +1,13 @@
 // One-thumb touch controls. The big Charge button doubles as the movement wheel: tap it to Charge, or press and drag
 // it to walk that way. Dragging anywhere else below the top of his head also moves (a floating stick appears under
-// your thumb); swiping left or right above him turns the camera round him instead (he stays put). The ability buttons are taps
+// your thumb); swiping left or right above him turns the camera round him instead (he stays put): swipe right and the
+// view turns right (not dragged like a map, Steve 2026-12-18). The ability buttons are taps
 // (they go off as the thumb lifts); holding one (or Charge, without dragging) for HOLD_MS shows its tooltip instead, gone
 // as the thumb lifts, with nothing used. The next and previous target buttons act as they're touched. Keyboard for
 // testing on a computer (WASD move, J attack, 1–7 the abilities in ABILITY_IDS order, O the style button, Tab and
 // Shift+Tab the next and previous target, Num Lock auto-run). Auto-run (its own button, as WoW's Num Lock): on, he runs
-// on the way the camera looks till it's tapped off, you push to move, or the Hearthstone is cast; swiping above him
-// steers.
+// on the way the camera looks till it's tapped off, you push to move, or the Hearthstone is cast; swiping above him,
+// or over him (down to his feet), steers it: swipe right and he heads right.
 import type { Input, Vec } from '../engine/types';
 import { ABILITY_IDS, type AbilityId } from '../engine/tuning';
 
@@ -34,6 +35,8 @@ export class Controls {
   npcAt: (x: number, y: number) => boolean = () => false;
   /** The screen height above which a drag turns the camera (the top of his head; main.ts finds it on screen). */
   lookAbove: () => number = () => innerHeight * 0.45;
+  /** While auto-running, touches that start above this screen y (just below his feet) steer too, not the stick. */
+  lookAboveAuto: () => number = () => -1;
   /** Called with how far to turn the camera (radians) as a swipe above him goes. */
   onLook: (dYaw: number) => void = () => {};
   private looking = false; private lookX = 0;
@@ -161,7 +164,9 @@ export class Controls {
     this.origin = { x: e.clientX, y: e.clientY };
     this.tapAt = { x: e.clientX, y: e.clientY, t: performance.now() };
     // (Above him: a swipe turns the camera, no stick.)
-    if (e.clientY < this.lookAbove()) { this.looking = true; this.lookX = e.clientX; return; }
+    // (Auto-running, a swipe over him steers as well: Steve 2026-12-18, it was too fiddly to hit above his head.)
+    const top = this.autoRun ? Math.max(this.lookAbove(), this.lookAboveAuto()) : this.lookAbove();
+    if (e.clientY < top) { this.looking = true; this.lookX = e.clientX; return; }
     this.base.style.left = `${e.clientX}px`; this.base.style.top = `${e.clientY}px`;
     this.base.classList.add('on');
     this.setKnob(0, 0);
@@ -169,7 +174,7 @@ export class Controls {
 
   private stickMove(e: PointerEvent) {
     if (e.pointerId !== this.stickId) return;
-    if (this.looking) { this.onLook((e.clientX - this.lookX) / innerWidth * LOOK_SWIPE); this.lookX = e.clientX; return; }
+    if (this.looking) { this.onLook(-(e.clientX - this.lookX) / innerWidth * LOOK_SWIPE); this.lookX = e.clientX; return; }
     let dx = e.clientX - this.origin.x, dy = e.clientY - this.origin.y;
     const d = Math.hypot(dx, dy);
     // Dragging past the edge pulls the stick along, so you never run out of room.

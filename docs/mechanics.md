@@ -51,9 +51,10 @@ stats. Everything is saved in the browser (`warrior-character`).
   tap a worn piece to see it. Changes made from the pause menu work straight away.
 - **Selling is done at a merchant**, not from the Character screen (Steve, 2026-12-17): tap the city's **market**, or a
   settlement's market, the only place to sell (Steve 2026-12-18: every settlement has a market and a tavern, both
-  given every chance to fit), for the **Merchant**: your money, the inventory grid; tap an item to see it and its sell price and **Sell** it,
+  given every chance to fit), for the **Merchant**: your money, then **Buy** (the next **bag** for sale) above **Sell**, a divider between
+  (Steve 2026-12-18): the inventory grid; tap an item to see it and its sell price and **Sell** it,
   or **Sell all** (full width, showing what it all fetches) to empty the inventory at once, blues too (what's worn
-  stays; no "Are you sure?", Steve 2026-12-18); and the next **bag** for sale.
+  stays; no "Are you sure?", Steve 2026-12-18).
 - **Money** (Steve, 2026-12-17; `MONEY`, `BAG` and `JUNK` in `src/engine/tuning.ts`), in copper, shown as WoW's gold,
   silver and copper coins (100 to the next; `src/ui/money.ts`), kept on the character (`gold`). **Earned:** selling at
   a merchant (junk its own worth; gear `5 + 6 × item level` copper for a green, ×0.25 grey, ×2.5 blue, ×4 epic) and
