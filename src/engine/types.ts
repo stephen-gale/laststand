@@ -4,7 +4,7 @@ import type { QuestId } from './talents';
 import type { MarkKind } from './landmarks';
 import type { AbilityId, RageAbility } from './tuning';
 import type { ClassId, Item, ItemKind, Kit, Style } from './loot';
-import type { Effects, ShrineKind, Talents } from './talents';
+import type { Effects, Talents } from './talents';
 import type { EnemyType, Ground, PetFamily } from './tuning';
 
 export interface Vec { x: number; z: number }
@@ -124,10 +124,6 @@ export interface State {
   nodes?: { seed: number; list: QuestNode[] }; // the things for gather and use quests taken in the zone you're in (laid out afresh each visit: `seed` the layout's)
   recent: Recent; // the zones flown to and quests taken lately (kept with the character): offers lean away from them
   boss: number | null; // the Chieftain's id while he's up (a Chieftain quest's kills are done)
-  /** This run's shrines (where they are comes from the zone) and the buff from the last one used. */
-  shrines: { id: number; kind: ShrineKind; used: boolean }[];
-  buff: { kind: ShrineKind; kills: number } | null; // kills left before it wears off
-  zapT: number; // Shrine of Storms: seconds to the next lightning strike
   /** Items lying on the ground (walk over one to pick it up), and those picked up this run. */
   loot: { id: number; pos: Vec; item: Item; reward?: number; full?: boolean }[]; found: Item[]; have: Partial<Record<ItemKind, number>>; // have: the best class (bracket) of each kind of your own gear you hold, for drops to fill in (loot.ts, haveOf); reward: a quest's, seconds till it comes to you by itself
   player: Player; enemies: Enemy[]; nextId: number;
@@ -210,13 +206,10 @@ export type GameEvent =
   | { type: 'campCleared'; id: number; boss: boolean }
   | { type: 'xp'; amount: number; pos: Vec; quest?: true } // (quest: a quest's reward XP)
   | { type: 'levelUp'; level: number }
-  | { type: 'shrine'; id: number; kind: ShrineKind }
   | { type: 'mount'; on: boolean } // onto the horse (on) or back on foot
   | { type: 'cave'; enter: boolean; at: Vec; name: string; label: string } // walked into somewhere new: its name, and what kind of place (`label`)
   | { type: 'drop'; id: number; from: Vec; pos: Vec; item: Item } // flies from `from` (the camp or the Chieftain) to `pos`
   | { type: 'pickup'; id: number; item: Item }
-  | { type: 'buffEnd'; kind: ShrineKind }
-  | { type: 'zap'; from: Vec; to: Vec[] }
   | { type: 'shock'; pos: Vec; radius: number }
   | { type: 'trap'; pos: Vec; radius: number } // the Archer's Frost Trap springs
   | { type: 'daze'; id: number; pos: Vec } // Concussive Shot slows its target
@@ -227,4 +220,4 @@ export type GameEvent =
   | { type: 'release'; from: Vec; to: Vec } // Release Spirit: a ghost at the graveyard
   | { type: 'revive'; pos: Vec }; // back to life by your corpse
 
-export type HitKind = 'pet' | 'strike' | 'heroic' | 'cleave' | 'rend' | 'bleed' | 'execute' | 'charge' | 'overpower' | 'thorns' | 'zap' | 'clap';
+export type HitKind = 'pet' | 'strike' | 'heroic' | 'cleave' | 'rend' | 'bleed' | 'execute' | 'charge' | 'overpower' | 'thorns' | 'clap';

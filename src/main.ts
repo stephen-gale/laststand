@@ -8,7 +8,7 @@ import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
-import { MAX_LEVEL, MOB, SHRINE, con, questLevel, type QuestDef, SHRINE_NAMES, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, spent, tierOpen, xpToNext } from './engine/talents';
+import { MAX_LEVEL, MOB, con, questLevel, type QuestDef, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, spent, tierOpen, xpToNext } from './engine/talents';
 import { sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, setProgress, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { awayAt, nodeNear, atQuests, giverHere, giverXp, baseOf, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
@@ -36,7 +36,7 @@ import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, FRAMES_CLEAR, 
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigOf, popsOf } from './ui/classes';
 import { figureOf, loadModels, type ModelKey } from './ui/models';
 import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_NAMES, factionOf, raceOf, racesFor, type Faction, type RaceId } from './ui/races';
-import { View, SHRINE_COLOUR, LOOT_COLOURS, enemyFigure, idleClip } from './ui/view';
+import { View, LOOT_COLOURS, enemyFigure, idleClip } from './ui/view';
 import { GFX, GFX_CHOICES, GFX_DEFAULT, LOOKS, STANDOUT, U, applyLook, applyStandout, saveGfx, type Gfx } from './ui/gfx';
 import { MiniMap, type Goal, type Mark } from './ui/minimap';
 import type { GiverMark } from './ui/folk';
@@ -49,7 +49,7 @@ import { activeId, characters, deleteCharacter, ensureTestCharacter, isStale, ne
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $<HTMLCanvasElement>('game');
-const overlay = $('overlay'), banner = $('banner'), buffEl = $('buff');
+const overlay = $('overlay'), banner = $('banner');
 const buttonsEl = $('buttons'), frames = $('frames'), rageFill = $('ragefill'), hpFill = $('hpfill'), hpText = $('hptext'), lvl = $('lvl'), xpFill = $('xpfill');
 const questsEl = $('quests'), hearthBtn = $('hearth'), autoRunBtn = $('autorun'), lootBtn = $('loot'), targetEl = $('target'), tgtFill = $('tgtfill'), tgtHp = $('tgthp'), tgtName = $('tgtname'), tgtLvl = $('tgtlvl'), castbar = $('castbar'), errEl = $('err'), questCard = $('questcard'), deathBox = $('deathbox');
 const bStyle = $('b-style'), bStrike = $('b-charge'), bPrev = $('b-tprev'), bNext = $('b-tnext'), tcycle = $('tcycle'); // (the big button: Charge)
@@ -187,12 +187,11 @@ async function start() {
   const view = new View(canvas, $('pops'), WORLD_SEED);
   view.setClass(me.cls, raceOf(me)); // (the Knight, the Archer or the Mage, as their race)
   const minimap = new MiniMap($('minimap') as HTMLCanvasElement), subzone = $('subzone');
-  /** On the maps: shrines not yet used, and loot lying about to pick up (not a quest's reward, which comes to you). */
+  /** On the maps: loot lying about to pick up (not a quest's reward, which comes to you). */
   const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
   const mapMarks = (): Mark[] => {
-    const z = zone(state.worldSeed), used = new Set(state.shrines.filter(s => s.used).map(s => s.id));
+    const z = zone(state.worldSeed);
     return [
-      ...z.shrines.filter(s => !used.has(s.id)).map(s => ({ x: s.x, z: s.z, kind: 'shrine' as const, colour: hex(SHRINE_COLOUR[s.kind]) })),
       ...state.loot.filter(l => l.reward === undefined).map(l => ({ x: l.pos.x, z: l.pos.z, kind: 'loot' as const, colour: hex(LOOT_COLOURS[l.item.rarity ?? 'green'].beam) })),
       // The quest givers, as one mark (they stand close together): a gold ? if one has a quest done, else a gold ! if one
       // has a quest you can take, else a grey ? (yours, not yet done).
@@ -880,7 +879,7 @@ async function start() {
     charFrom = from;
     statsBtn.classList.add('hidden');
     const b = buildOf(profile), style = from === 'pause' ? state.style : (stylesOf(b.kit!, profile.level).includes(profile.style ?? 'shield') ? profile.style ?? 'shield' : 'shield');
-    const s = { cls: profile.cls, fx: addFx(talentFx(from === 'pause' ? state.talents : b.talents ?? {}, profile.cls), gearFxOf(b.kit!, style)), kit: b.kit, style, level: from === 'pause' ? state.level : b.level, buff: null } as unknown as State, m = mods(s);
+    const s = { cls: profile.cls, fx: addFx(talentFx(from === 'pause' ? state.talents : b.talents ?? {}, profile.cls), gearFxOf(b.kit!, style)), kit: b.kit, style, level: from === 'pause' ? state.level : b.level } as unknown as State, m = mods(s);
     // Gear's attributes, from what's worn (armour, and the weapons of the style in use).
     const tot: Record<Stat, number> = { str: 0, sta: 0, agi: 0, spi: 0, int: 0 };
     const counted = [...ARMOUR_SLOTS, ...STYLE_USES[profile.cls][style]];
@@ -1077,6 +1076,8 @@ async function start() {
     const ps = z.town.pieces, by = (k: string) => ps.find(q => q.kind.startsWith(k));
     return z.kind === 'town' ? by('t_market_') ?? null : by('t_market_') ?? by('t_tavern_') ?? by('t_blacksmith_') ?? null;
   };
+  /** Whether the merchant has anything for you: something in your bag to sell, or the next bag, affordable at your level. */
+  const shopWorthIt = () => { const nb = nextBag(profile); return profile.bag.length > 0 || (!!nb && profile.level >= nb.level && (profile.gold ?? 0) >= nb.price); };
   /** The merchant: your money; your bag, tap an item to see it and what it fetches, then Sell; Sell all (after an "Are
    *  you sure?", with what it all fetches); and the next bag for sale (BAG), once your level's up to it. */
   const shopScreen = (refresh = false) => {
@@ -1496,7 +1497,6 @@ async function start() {
               slowmo = Math.max(slowmo, 0.5); profile.level = state.level; profile.xp = state.xp; saveProfile(profile);
               learnQueue.push(...learnedAt(e.level));
               if (!profile.talentCard && pointsAt(e.level) > 0) { const c = talentsCard(); if (c) learnQueue.push(c); } }
-            if (e.type === 'shrine') showBanner(SHRINE_NAMES[e.kind].name);
             if (e.type === 'tamed') { profile.pet = e.family; saveProfile(profile); sfx.learn(); showBanner(`${PET_FAMILIES[e.family].name} ${PET_FAMILIES[e.family].demon ? 'bound' : 'tamed'}`, PET_FAMILIES[e.family].trait); setTimeout(keepRun, 0); }
             if (e.type === 'release') { sfx.release(); setTimeout(keepRun, 0); }
             if (e.type === 'revive') { sfx.revive(); showBanner('Resurrected'); setTimeout(keepRun, 0); }
@@ -1592,8 +1592,9 @@ async function start() {
     const glyphOf = (g: Giver): GiverMark => g.status === 'offer' ? '!' : g.status === 'done' ? '?' : g.status === 'taken' ? 'grey?' : null;
     state.givers.forEach((g, k) => { if (giverHere(state, k) && !awayAt(g)) marks[g.at ?? k] = glyphOf(g); });
     view.giverMarks(marks);
-    // The buildings you can use here glow softly (your trainer, the smith, the merchant).
-    view.usableBuildings([...new Set([trainer(), smithy(), merchant()])].filter(b => !!b));
+    // The buildings you can use here glow softly (your trainer, the smith, the merchant: only with something in your bag
+    // to sell, or a bag you can buy now; Steve, 2026-12-18).
+    view.usableBuildings([...new Set([trainer(), smithy(), shopWorthIt() ? merchant() : null])].filter(b => !!b));
     // Those out in the zone by its landmarks (a delivery's someone, and the quests they give), their marks over them.
     view.contacts(state.givers.flatMap((g, k) => { const m = awayAt(g); return m && giverHere(state, k) ? [{ giver: k, at: giverAt(state, k), look: contactOf(g.where, m).look, mark: glyphOf(g) }] : []; }));
     // The Hearthstone: out of town; its cast bar while casting.
@@ -1674,9 +1675,6 @@ async function start() {
     const gk = `${state.givers.map(g => `${g.quest}:${g.status}`).join(',')}:${state.boss}:${state.phase}`;
     if (now - goalAt > 250 || goalQuest !== gk) { goal = objective(state); goalAt = now; goalQuest = gk; }
     view.pointTo(guideOn() || state.phase === 'ghost' ? goal : null, state.phase === 'dead'); // (the waypoint arrow, if switched on in Settings; a ghost's always, to its corpse)
-    // The shrine buff under his bars: its name (Power, Frenzy, Warding, Storms) and how many kills it has left.
-    buffEl.classList.toggle('on', !!state.buff);
-    if (state.buff) { buffEl.dataset.kind = state.buff.kind; const k = Math.max(0, state.buff.kills); buffEl.textContent = `${SHRINE_NAMES[state.buff.kind].name.replace(/^Shrine of /, '')} · ${k} left`; buffEl.style.setProperty('--left', String(k / SHRINE.kills)); }
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

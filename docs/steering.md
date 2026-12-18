@@ -15,8 +15,8 @@
   `gh run list -R stephen-gale/questfall -L1 --json headSha,conclusion,status`.
 - Push with `git -c push.negotiate=true push -q origin main`.
 - Run `npm test` and `npm run shot` before shipping, and look at the screenshots in `shots/`.
-- Keep `docs/mechanics.md` in step with the engine. `src/engine/mechanics.test.ts` checks the enemy, talent,
-  shrine and suffix tables against the code: a new enemy needs a row with its exact HP, hit, wind-up and XP.
+- Keep `docs/mechanics.md` in step with the engine. `src/engine/mechanics.test.ts` checks the enemy, talent
+  and suffix tables against the code: a new enemy needs a row with its exact HP, hit, wind-up and XP.
 - Record each of Steve's decisions as a new row straight after `| Date | Decision |\n|---|---|\n` in `docs/design.md`.
 - Bump `VERSION` in `public/sw.js` (now `warrior-v62`) when files in `public/` are added or removed.
 - Bump `RUN_VERSION` in `src/ui/runSave.ts` (now 20) when the State or the world's layout changes.

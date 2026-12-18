@@ -5,7 +5,6 @@
 // the pirate cove) is a zone as big as the forest. Only the zone you're in is laid out and drawn. Scenery is worked out cell by cell (a pure function of the zone's seed and the cell),
 // which is what lets the game load it lazily as you move.
 import { rand } from './rng';
-import type { ShrineKind } from './talents';
 import { ROAD, SPREAD, type EnemyType } from './tuning';
 import type { Vec } from './types';
 import { GRAND, SETTLEMENT, SIDE_OUT, TOWN, WALLED, gateAt, inTown, layTown, type Side, type Town } from './town';
@@ -80,7 +79,6 @@ export interface Zone {
   paths: Vec[][]; // the paths between the forest's chunks, then the trails to the areas' mouths
   camps: CampDef[];
   ruins: { x: number; z: number; r: number };
-  shrines: { id: number; x: number; z: number; kind: ShrineKind }[];
   dungeons: Cave[]; // the cave, the crypt, the swamp, the desert, the snowfields, the peaks, the haunted woods, the plains and the jungle
   /** Where the adventure starts: the town's main gate opens onto the forest, or onto the way into one of the areas. */
   startIn: DungeonKind | 'forest';
@@ -648,7 +646,7 @@ export const OPEN_EDGES = 0.65, MOUTHS = 4;
  *     crosses each), a few more open now and then; the rest are ridges of rock, closed or with a gap.
  *  3. Each forest chunk has a node (its middle, nudged); paths join the nodes across the open edges. The ruins sit in
  *     the chunk furthest from the start; most other chunks have a camp beside their node, harder the further from the
- *     start; shrines go in four of them.
+ *     start.
  *  4. Each area's mouths go on its edges facing the forest (the furthest-apart pair), with a trail to each from the
  *     node of the forest chunk it faces. */
 export function zone(seed: number): Zone {
@@ -679,7 +677,7 @@ const mobsCache = new Map<number, EnemyType[]>();
 
 /** A biome's zone: the whole grid one walled-in box of its open ground, the flight point
  *  near the middle of its south edge, camps harder the further you walk from it, the boss's lair in the room furthest
- *  off, and four shrines in rooms of their own. */
+ *  off. */
 /** A zone's second country (`Cave.alt`): the cells where soft noise over the zone (a step every 48 m, a finer one at
  *  20 m) runs highest, about two fifths of the open ground, in big patches; walls go with the ground beside them. Its
  *  own hash of the seed, so the rest of the zone lays out as before. */
@@ -890,31 +888,19 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
   const mid = (q: Cave['rooms'][number]) => ({ x: (q.x + q.w / 2) * CELL, z: (q.z + q.h / 2) * CELL });
   const inRoom = (q: Cave['rooms'][number], p: Vec) => p.x >= (q.x - 3) * CELL && p.x < (q.x + q.w + 3) * CELL && p.z >= (q.z - 3) * CELL && p.z < (q.z + q.h + 3) * CELL;
   const lairRoom = laid.lair ? cave.rooms.find(q => inRoom(q, laid.lair!))! : [...cave.rooms].sort((a, b) => far(mid(b)) - far(mid(a)))[0], lair = laid.lair ?? snapOpen(cave, mid(lairRoom));
-  // Four shrines, in rooms of their own (not the lair's or the flight point's), on open ground away from the camps.
-  const shrineKinds: ShrineKind[] = ['power', 'frenzy', 'warding', 'storm'], shrines: Zone['shrines'] = [];
-  const rooms = cave.rooms.filter(q => q !== lairRoom && far(mid(q)) > 40);
-  for (let k = rooms.length - 1; k > 0; k--) { const q = Math.floor(r() * (k + 1)); [rooms[k], rooms[q]] = [rooms[q], rooms[k]]; }
-  for (const q of rooms) {
-    if (shrines.length >= shrineKinds.length) break;
-    for (let t = 0; t < 30; t++) {
-      const cx = q.x + Math.floor(r() * q.w), cz = q.z + Math.floor(r() * q.h), p = { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL };
-      if (!cave.open.has(`${cx},${cz}`) || cave.lava.has(`${cx},${cz}`) || camps.some(c => Math.hypot(c.x - p.x, c.z - p.z) < 8) || nearPass(p)) continue;
-      shrines.push({ id: shrines.length + 1, ...p, kind: shrineKinds[shrines.length] }); break;
-    }
-  }
   const siteCells = new Map<string, Prop[]>();
   if (kind === 'cove') coveDressing(r, cave, camps, lair, siteCells);
   if ((kind === 'plains' || kind === 'canyons') && !deck) cave.alt = altCountry(seed, cave);
   if (kind === 'plains') cave.farm = farmCountry(seed, cave, camps, laid.anchors);
-  const siteClear = new Set<string>(), marks = laid.anchors ? placeMarksAt(seed, laid.anchors, siteCells, siteClear) : placeMarks(seed, kind, cave, camps, [lair, cave.start, ...shrines], siteCells, siteClear);
+  const siteClear = new Set<string>(), marks = laid.anchors ? placeMarksAt(seed, laid.anchors, siteCells, siteClear) : placeMarks(seed, kind, cave, camps, [lair, cave.start], siteCells, siteClear);
   // (The Hinterlands' great crag, round the gryphons' aerie.)
   const aerie = marks.find(m => m.kind === 'aerie');
   if (aerie) cave.peak = { x: aerie.x, z: aerie.z, r: 46 };
   // (The bridges over a chunked zone's chasms, as scenery of their own.)
   for (const b of cave.bridges ?? []) { const k = `${Math.floor(b.x / CELL)},${Math.floor(b.z / CELL)}`; siteCells.set(k, [...(siteCells.get(k) ?? []), { kind: 'lm_rope_bridge', x: b.x, z: b.z, rot: b.rot, scale: b.len / BRIDGE_LEN, r: 0 }]); }
-  if (cave.farm) farmFields(seed, cave, [lair, cave.start, ...shrines], siteCells, siteClear);
+  if (cave.farm) farmFields(seed, cave, [lair, cave.start], siteCells, siteClear);
   // WoW's way (Steve, 2026-12-16): no packs; each area's camps become its kind's lone wanderers spread over it.
-  const key = (p: Vec) => `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`, avoid = [lair, ...shrines];
+  const key = (p: Vec) => `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
   const spread = deck ? spreadCamps(seed, camps, (p, home) => {
     const k = key(p), h = key(home);
     if (!cave.open.has(k) || cave.lava.has(k) || cave.built.has(k) || nearRoad(cave.road, p) || siteClear.has(k) || nearYard(laid.yard, p) || nearPass(p)) return false;
@@ -922,14 +908,14 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
     // naga keep to the water, the owlbeasts to the heights and the harvest golems to the fields.)
     if (cave.water.has(k) !== cave.water.has(h) || !!cave.alt?.has(k) !== !!cave.alt?.has(h) || !!cave.farm?.cells.has(k) !== !!cave.farm?.cells.has(h)) return false;
     if (home.enemies.some(e => BY_WATER.includes(e)) && !wet(p)) return false; // (and the murlocs by the water)
-    return avoid.every((a, n) => Math.hypot(a.x - p.x, a.z - p.z) > (n === 0 ? SPREAD.lair : SPREAD.shrine));
+    return Math.hypot(lair.x - p.x, lair.z - p.z) > SPREAD.lair;
   }) : camps;
   cave.name = BIOME_LABEL[kind];
   // The settlement where you land (its gates toward its passes: Steve 2026-12-17), the flight master inside.
   const town = layTown(r, laid.yard, (laid as { gates?: { side: Side; toward: Vec }[] }).gates?.map(g => ({ side: g.side, toward: g.toward })) ?? [{ side: 'n' as Side, toward: laid.gateTo }], SETTLEMENT.wide, SETTLEMENT.deep, 'settlement', [0, 1, 2].map(k => giverOf(kind, k).look), !!WALLED[kind]);
   town.name = SETTLEMENT_NAME[kind];
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill(kind));
-  return { kind, name: cave.name, start: { ...town.flight.land }, flight: town.flight, paths: town.streets.map(([a, b]) => [a, b]), camps: spread, ruins: kind === 'forest' ? { x: lair.x, z: lair.z, r: RUINS_R } : { x: 1e5, z: 1e5, r: 0 }, shrines, dungeons: [cave], startIn: kind, town,
+  return { kind, name: cave.name, start: { ...town.flight.land }, flight: town.flight, paths: town.streets.map(([a, b]) => [a, b]), camps: spread, ruins: kind === 'forest' ? { x: lair.x, z: lair.z, r: RUINS_R } : { x: 1e5, z: 1e5, r: 0 }, dungeons: [cave], startIn: kind, town,
     townCells: cellsOf(town), woods: [], lairs: { [kind]: lair }, woodOf: new Map(), chunks, ridges: [], siteCells, marks, siteClear, ...('exits' in laid && (laid.exits as ChunkExit[]).length ? { exits: laid.exits as ChunkExit[] } : {}) };
 }
 
@@ -965,7 +951,7 @@ function townZone(_seed: number): Zone {
     land: { x: g0.at.x - out.x * 6, z: g0.at.z - out.z * 6 }, face: Math.atan2(-out.x, -out.z), cells: [] }];
   const M = CITY_MARGIN, bounds = { x0: town.x - town.wide / 2 - M, z0: town.z - town.deep / 2 - CITY_OUT - 8, x1: town.x + town.wide / 2 + M, z1: town.z + town.deep / 2 + M };
   return { kind: 'town', name: town.name, start: { ...town.flight.land }, flight: town.flight, startIn: 'forest', town, townCells: cellsOf(town), bounds, woods: [{ name: town.name }], woodOf: new Map(),
-    exits, lairs: {}, paths: [...town.streets.map(([a, b]) => [a, b] as [Vec, Vec]), [g0.at, exits[0].at]], camps: [], ruins: { x: 1e5, z: 1e5, r: 0 }, shrines: [], dungeons: [], chunks, ridges: [], siteCells: new Map() };
+    exits, lairs: {}, paths: [...town.streets.map(([a, b]) => [a, b] as [Vec, Vec]), [g0.at, exits[0].at]], camps: [], ruins: { x: 1e5, z: 1e5, r: 0 }, dungeons: [], chunks, ridges: [], siteCells: new Map() };
 }
 
 /** The nearest open cell's middle to a point (the point itself if it's on open ground). */

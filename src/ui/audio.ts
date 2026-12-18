@@ -312,9 +312,8 @@ export const sfx = {
   },
   /** A projectile landing (only recorded: the sparks carry it until then). */
   land(m: Missile) { if (has(landOf(m))) play(landOf(m), 0.7, { vary: 0.05, wet: 0.15 }); },
-  zap() {
-    if (has('land_lightning')) { play('land_lightning', 0.6, { vary: 0.1, wet: 0.1 }); return; } burst('highpass', 3000, 6000, 0.12, 0.35, 2); tone('square', 1200, 300, 0.08, 0.05); },
-  shrine() {
+  /** A holy chime (a quest's blessing). */
+  holy() {
     if (has('u_shrine')) { play('u_shrine', 0.7, { vary: 0, wet: 0.3 }); return; }
     [523, 659, 784, 1047].forEach((f, k) => tone('sine', f, f, 0.6, 0.12, k * 0.07)); burst('bandpass', 800, 3000, 0.6, 0.2, 2); },
   drop() { if (has('u_drop')) { play('u_drop', 0.5, { vary: 0.08, wet: 0.1 }); return; } tone('sine', 880, 1320, 0.25, 0.12); tone('triangle', 1320, 1760, 0.3, 0.08, 0.08); },

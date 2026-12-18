@@ -4,6 +4,7 @@
 // each goes and tints it, so paths, clearings and the ruins keep their look from afar.
 import * as THREE from 'three';
 import { baked } from './bake';
+import { U } from './gfx';
 
 type Paint = (g: CanvasRenderingContext2D, S: number, r: () => number) => void;
 
@@ -120,13 +121,13 @@ const theTiles = () => tiles ??= { grass: tile(256, 7, '#5a7a3a', grass), soil: 
 export function paintGround(mat: THREE.MeshStandardMaterial) {
   const t = theTiles();
   mat.onBeforeCompile = sh => {
-    sh.uniforms.tGrass = { value: t.grass }; sh.uniforms.tSoil = { value: t.soil }; sh.uniforms.tNoise = { value: t.noise };
+    sh.uniforms.tGrass = { value: t.grass }; sh.uniforms.tSoil = { value: t.soil }; sh.uniforms.tNoise = { value: t.noise }; sh.uniforms.uGroundTone = U.groundTone;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec2 vGround; varying float vUp;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGround = position.xz; vUp = normal.y;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>
-uniform sampler2D tGrass, tSoil, tNoise; varying vec2 vGround; varying float vUp;
+uniform sampler2D tGrass, tSoil, tNoise; uniform vec2 uGroundTone; varying vec2 vGround; varying float vUp;
 // Two sizes of the same tile, the second turned, mixed by the noise, so no repeat shows.
 vec3 twice(sampler2D t, vec2 p, float n) {
   vec3 a = texture2D(t, p / 3.2).rgb, b = texture2D(t, mat2(0.8, -0.6, 0.6, 0.8) * p / 5.3 + 0.37).rgb;
@@ -143,6 +144,8 @@ vec3 gr = twice(tGrass, vGround, n) * vec3(0.84, 0.86, 0.9), so = twice(tSoil, v
 vec3 plain = mix(vec3(0.069, 0.136, 0.034), vec3(0.195, 0.120, 0.061), macro.a);
 vec3 tint = clamp(macro.rgb / plain, 0.6, 1.6);
 diffuseColor.rgb *= mix(gr, so, soilAmt) * mix(vec3(1.0), tint, 0.7) * (0.88 + big * 0.24);
+float mid = texture2D(tNoise, vGround / 6.1 + 0.7).r;
+diffuseColor.rgb *= mix(1.0, uGroundTone.x, smoothstep(0.03, 0.2, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)))) * (1.0 + ((big - 0.5) * 1.4 + (mid - 0.5)) * uGroundTone.y); // (darker and patchier: gfx.ts STANDOUT)
 `);
   };
   mat.customProgramCacheKey = () => 'ground';
@@ -221,12 +224,12 @@ export function grainFloor(mat: THREE.MeshStandardMaterial, kind: string, open?:
   const openC = lin(open), roadC = lin(road ?? open);
   mat.onBeforeCompile = sh => {
     sh.uniforms.tSoil = { value: t.soil }; sh.uniforms.tNoise = { value: t.noise }; sh.uniforms.tDetail = { value: detail };
-    sh.uniforms.uOpen = { value: openC }; sh.uniforms.uRoad = { value: roadC };
+    sh.uniforms.uOpen = { value: openC }; sh.uniforms.uRoad = { value: roadC }; sh.uniforms.uGroundTone = U.groundTone;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec2 vFloor;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFloor = (modelMatrix * vec4(position, 1.0)).xz;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D tSoil, tNoise, tDetail; uniform vec3 uOpen, uRoad; varying vec2 vFloor;')
+      .replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D tSoil, tNoise, tDetail; uniform vec3 uOpen, uRoad; uniform vec2 uGroundTone; varying vec2 vFloor;')
       .replace('#include <map_fragment>', `#include <map_fragment>
 float n = texture2D(tNoise, vFloor / 13.0).r, big = texture2D(tNoise, vFloor / 53.0 + 0.3).r;
 // (Two sizes of the tile, the second turned, mixed by the noise, so no repeat shows.)
@@ -239,6 +242,9 @@ float road = ${road && road !== open ? '1.0' : '0.0'} * smoothstep(0.75, 0.25, d
 road *= smoothstep(0.3, 0.7, n + 0.25);
 float grain = mix(g, s, road);
 diffuseColor.rgb *= mix(1.0, clamp(grain, 0.45, 1.6), ${amt.toFixed(2)}) * (0.86 + n * 0.14 + big * 0.14);
+// (A step darker (bright ground most, already-dark ground hardly) and patchier than it was, as WoW's ground is, so the figures on it stand out: gfx.ts STANDOUT.)
+float mid = texture2D(tNoise, vFloor / 6.1 + 0.7).r;
+diffuseColor.rgb *= mix(1.0, uGroundTone.x, ${kind === 'snow' ? '0.45' : '1.0'} * smoothstep(0.03, 0.2, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)))) * (1.0 + ((big - 0.5) * 1.4 + (mid - 0.5)) * uGroundTone.y);
 `);
   };
   mat.customProgramCacheKey = () => `floor-${kind}`;

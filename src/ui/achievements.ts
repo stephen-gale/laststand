@@ -77,12 +77,11 @@ function build(): Achievement[] {
 
   // Character: levels.
   for (const l of [10, 20, 30, 40, 50, MAX_LEVEL]) add('character', `level${l}`, l === MAX_LEVEL ? 'Champion' : `Level ${l}`, `Reach level ${l}`, l, p => Math.max(p.level, p.stats.bestLevel));
-  // Exploration: places discovered; each zone explored all over (kept for good, as WoW's map: Steve 2026-12-17), then every one; shrines.
+  // Exploration: places discovered; each zone explored all over (kept for good, as WoW's map: Steve 2026-12-17), then every one.
   // (Flying to each zone went: Steve, 2026-12-15, quests in each zone instead.)
   for (const n of [10, 50, 200]) add('exploration', `discover${n}`, n === 10 ? 'Wanderer' : n === 50 ? 'Pathfinder' : 'Cartographer', `Discover ${n} places`, n, p => p.stats.discovered ?? 0);
   for (const z of ZONES) add('exploration', `explore-${z}`, `Explore ${BIOME_LABEL[z]}`, `Discover every place in ${BIOME_LABEL[z]}`, 1, p => Math.min(1, p.stats.explored?.[z] ?? 0));
   add('exploration', 'explore-all', 'Seasoned Explorer', 'Explore every zone', ZONES.length, p => ZONES.filter(z => p.stats.explored?.[z]).length);
-  for (const n of [10, 100]) add('exploration', `shrines${n}`, n === 10 ? 'Pilgrim' : 'Devout', `Use ${n} shrines`, n, p => p.stats.shrinesUsed);
   // Quests: how many, and one in every zone.
   for (const n of [1, 10, 25, 50, 100, 250]) add('quests', `quests${n}`, n === 1 ? 'Odd Jobs' : `${num(n)} Quests`, n === 1 ? 'Hand in a quest' : `Hand in ${num(n)} quests`, n, p => p.stats.quests);
   add('quests', 'quests-zones', 'Known Everywhere', 'Hand in a quest for every zone', ZONES.length, p => ZONES.filter(z => p.stats.questZones[z]).length);

@@ -106,10 +106,12 @@ export const U = {
   gradeSat: { value: 1 }, gradeContrast: { value: 1 }, gradeGain: { value: new THREE.Vector3(1, 1, 1) }, gradeLift: { value: new THREE.Vector3() },
   rim: { value: new THREE.Vector3(0.3, 0.28, 0.24) },
   /** The figures' look (STANDOUT): rim, fill, saturation, haze; and the rim's whitening and where it starts. */
-  stand: { value: new THREE.Vector4() }, stand2: { value: new THREE.Vector2() },
+  stand: { value: new THREE.Vector4() }, stand2: { value: new THREE.Vector4() },
+  /** The ground: how bright (× its colour) and how patchy (STANDOUT.ground, .mottle). */
+  groundTone: { value: new THREE.Vector2(1, 0) },
 };
 /** Put STANDOUT's numbers into the shaders (again after changing them). */
-export function applyStandout() { const S = STANDOUT; U.stand.value.set(S.rim, S.fill, S.sat, S.haze); U.stand2.value.set(S.rimWhite, S.rimFrom); }
+export function applyStandout() { const S = STANDOUT; U.stand.value.set(S.rim, S.fill, S.sat, S.haze); U.stand2.value.set(S.rimWhite, S.rimFrom, S.top, S.pop); U.groundTone.value.set(S.ground, S.mottle); }
 
 /** Set the grade, rim and vignette for a zone. Returns the grade as a function, for the sky colour behind the haze. */
 let vigEl: HTMLElement | null = null;
@@ -132,12 +134,16 @@ export function gradeColour(c: THREE.Color): THREE.Color {
 
 // ---- how figures stand out from the world ----
 
-/** Figures (characters, mobs, the pet: skinned meshes) lit apart from the world, as WoW does, so a mob is easy to spot
+/** Mobs (marked by markMob; you, your pet and the townsfolk keep a faint rim only) lit apart from the world, as WoW does, so a mob is easy to spot
  *  against the ground: a rim of light (the zone's rim colour, whitened by `rimWhite`, from `rimFrom` of the way to the
  *  edge, `rim` strong), a fill (their own colour added back, so the side away from the sun isn't lost in the ground's
- *  shadow), their colour richer (`sat`), only `haze` of the distance fog, and a thin dark outline round every mob
- *  (`outline` CSS px wide, in `outlineColour`). */
-export const STANDOUT = { rim: 2.3, rimFrom: 0.38, rimWhite: 0.35, fill: 0.16, sat: 1.18, haze: 0.55, outline: 1.6, outlineColour: 0x1a120c };
+ *  shadow) and a soft light from above on their tops (`top`), their colour richer (`sat`) and its lights and darks
+ *  pushed apart (`pop`), and only `haze` of the distance fog. The ground under them a step darker (`ground`, × its
+ *  colour; snow less) and patchier (`mottle`), as WoW's is (Steve picked both, 2026-12-17, from WoW screenshots). A thin
+ *  dark outline round every mob (`outline` CSS px wide, in `outlineColour`) is an option, off by default: Steve found
+ *  it cel-shaded, like a cartoon game. */
+/** (Being tried, waiting on Steve's say from before/after shots: top 0.45, pop 1.25, ground 0.66, mottle 0.3.) */
+export const STANDOUT = { rim: 2.3, rimFrom: 0.38, rimWhite: 0.35, fill: 0.16, top: 0, pop: 1, sat: 1.18, haze: 0.55, ground: 1, mottle: 0, outline: 1.6, outlineColour: 0x1a120c };
 applyStandout();
 
 /** One dark outline material for every mob: a shell pushed out along the normals by a fixed width on screen, and drawn
@@ -157,6 +163,9 @@ gl_Position = projectionMatrix * mvPosition;
   m.customProgramCacheKey = () => THREE.Material.prototype.customProgramCacheKey.call(m) + 'outline'; // (with the world's hills in the key: terrain.ts)
   return m;
 })();
+/** Light a mob's materials apart from the world (STANDOUT): only mobs, not you, your pet or the townsfolk (Steve,
+ *  2026-12-17: the glow round him and the NPCs made them look like things to click). */
+export function markMob(mats: THREE.Material[]) { for (const m of mats) { m.defines = { ...m.defines, MOB: '' }; m.needsUpdate = true; } }
 /** Size the outline for the camera: `STANDOUT.outline` CSS pixels at any distance. */
 export function outlineFor(cam: THREE.PerspectiveCamera, cssHeight: number) {
   OUTLINE_W.value = STANDOUT.outline * 2 * Math.tan(cam.fov * Math.PI / 360) / Math.max(1, cssHeight);
@@ -200,22 +209,33 @@ export function effects(sh: { vertexShader: string; fragmentShader: string; unif
     u.uRim = U.rim; u.uStand = U.stand; u.uStand2 = U.stand2;
     v = v.replace('#include <common>', '#include <common>\nvarying float vRimOn;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_SKINNING\n  vRimOn = 1.0;\n#else\n  vRimOn = 0.0;\n#endif');
-    f = f.replace('#include <common>', '#include <common>\nvarying float vRimOn;\nuniform vec3 uRim;\nuniform vec4 uStand;\nuniform vec2 uStand2;')
+    f = f.replace('#include <common>', '#include <common>\nvarying float vRimOn;\nuniform vec3 uRim;\nuniform vec4 uStand;\nuniform vec4 uStand2;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
   if (vRimOn > 0.5) {
     float rimF = 1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
+#ifdef MOB
     totalEmissiveRadiance += mix(uRim, vec3(dot(uRim, vec3(0.3333))), uStand2.x) * smoothstep(uStand2.y, 1.0, rimF) * uStand.x;
-    totalEmissiveRadiance += diffuseColor.rgb * uStand.y;
+    totalEmissiveRadiance += diffuseColor.rgb * (uStand.y + uStand2.z * max(dot(normalize(normal), normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz)), 0.0)); // (the fill, and a soft light from above on their tops)
+#else
+    totalEmissiveRadiance += uRim * smoothstep(0.45, 1.0, rimF) * 1.6; // (you, your pet and the townsfolk: just the faint rim)
+#endif
   }`)
       // (more colour, and less of the haze: they read as near as they are)
-      .replace('#include <fog_fragment>', `if (vRimOn > 0.5) { float sL = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722)); gl_FragColor.rgb = max(mix(vec3(sL), gl_FragColor.rgb, uStand.z), 0.0); }
+      .replace('#include <fog_fragment>', `#ifndef MOB
+  #define uStandHaze 1.0
+#else
+  #define uStandHaze uStand.w
+#endif
+#ifdef MOB
+if (vRimOn > 0.5) { float sL = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722)); gl_FragColor.rgb = max(mix(vec3(sL), gl_FragColor.rgb, uStand.z), 0.0); gl_FragColor.rgb = max((gl_FragColor.rgb - 0.35) * uStand2.w + 0.35, 0.0); } // (richer colour, and its lights and darks pushed apart)
+#endif
 #ifdef USE_FOG
   #ifdef FOG_EXP2
     float fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );
   #else
     float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );
   #endif
-  gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor * (vRimOn > 0.5 ? uStand.w : 1.0) );
+  gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor * (vRimOn > 0.5 ? uStandHaze : 1.0) );
 #endif`);
   }
   sh.fragmentShader = f; sh.vertexShader = v;

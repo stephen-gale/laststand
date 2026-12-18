@@ -8,7 +8,7 @@ the game, as in WoW, so progression has to stay enticing; moment to moment it sh
 
 **No time pressure.** Nothing the player has earned or built may run out with time: no buff timers, no draining
 bars (rage keeps), no countdowns to beat. Time limits add stress the game doesn't want. If something needs to end,
-end it by what the player does (shrine buffs last a number of kills). Cooldowns on abilities are fine; they don't take
+end it by what the player does (kills or actions). Cooldowns on abilities are fine; they don't take
 anything away.
 
 ## Controls (one thumb)
@@ -33,7 +33,7 @@ So it's early WoW: the character's level (to 30) and XP are kept between runs an
 and a talent point, and **talents are what change the abilities** (Cleave, Shockwave, Sweeping Strikes). Gear is
 greens with WoW-style suffixes ("of the Bear") and the Chieftain's occasional named blues; epic and legendary items and
 set bonuses come later. **Run levels** are the difficulty tiers: each much harder, with more XP and better greens, opening only after a
-good deal of progress. **Shrines** give a buff for 15 kills when you walk up to them (no button, no timer). A green flies out in an arc
+good deal of progress. A green flies out in an arc
 trailing green light across the sky and lands under a beam, as Diablo does for legendaries.
 
 ## The world, a run and combat
@@ -118,6 +118,7 @@ Charge and Overpower are WoW's ability names; rename them if this follows the he
 ## Decisions
 | Date | Decision |
 |---|---|
+| 2026-12-18 | **No shrines** (Steve: "Remove the concept of shrines in the game. It's very Diablo and we've moved towards WoW") | The four shrines per zone (Power, Frenzy, Warding, Storms), their buff, its bar under his frame, their map orbs and the Pilgrim/Devout achievements are gone. Older rows mentioning shrines are history. |
 | 2026-12-17 | **Zone music like WoW's** (Steve: "very subtle and can sometimes be mistaken for just ambience"; WoW's own tracks ruled out as Blizzard's, the repo and site being public): the tavern tunes gave way to slow, drum-free CC0 pieces from OpenGameArt (Tsorthan Grove, Umplix, congusbongus and others), two or three for each zone and the city, played now and then with long silences between, never looped; a Music setting (Off, Quiet, Normal, Louder). | Steve |
 | 2026-12-16 | **Dwarves and gnomes taller** (Steve: "Make dwarves a little taller, but still shorter than humans. Make gnomes the size dwarves are now"): dwarves 1.6 m (Rogue 1.55), gnomes 1.45 m (Rogue 1.4), heroes and townsfolk alike; humans stay 1.9 m. |
 | 2026-12-16 | **A dot for auto-equipped gear** (Steve: "Show a notification dot when a new piece of gear is auto equipped"): gear that goes on by itself into an empty slot puts the red dot on the portrait (and the Character button), and on its slot on the Character screen, till the Character screen is left. |
@@ -655,4 +656,5 @@ Charge and Overpower are WoW's ability names; rename them if this follows the he
 | 2026-12-17 | **Settlement gates toward their passes; walls only where they fit** (Steve: "Have the gates of the settlements to match the direction players will walk to find it", "Not every settlement needs walls and gates though. Match the vibe of the zone") | A gate in each wall a pass lies toward, roads leaving from all of them. `WALLED` in town.ts: the Reach, the Fen, Highbough, the Expanse, Dun Khaldar and the Marches (the Crossroads, Menethil, Feathermoon, Gadgetzan, Everlook, Light's Hope); the rest open, banners where the gates would be. |
 | 2026-12-17 | **No loading screens walking between zones; gryphons fly you there in real time** (Steve: "Can we remove loading screens between zones when running between them somehow? Be clever with lazy loading", "Would also be cool to have gryphons fly you there in real time, not just a loading screen") | Walking: the zone over the pass is laid out and its ground built while you're within 90 m of the mouth, the shaders are the same in every zone (no rebuild), a mist thickens in the pass, and crossing the mouth's line swaps the zones with you walking on as you were. Flying: the flight master's gryphon climbs out over the zone toward the other on the world map, crosses in the clouds past the edge (zones between passed over there) and flies in to the flight master; 10 to 20 s, nothing can touch you on the way. The Hearthstone keeps its short loading screen. |
 | 2026-12-17 | **Mobs stand out from the landscape, as in WoW** (Steve: "Why are mobs harder to spot against the landscape in our game, easier to spot in WoW?", then yes to the fixes) | Figures lit apart from the world (`STANDOUT` in `src/ui/gfx.ts`): a brighter, whiter rim light, a fill so their shadowed side doesn't sink into the ground, a touch more colour, about half the distance haze, a darker contact shadow (`BLOB`), and a thin dark outline round every mob (an inside-out shell, a fixed 1.6 px on screen; Settings → Graphics → Mob outlines to turn it off on a slow phone). |
+| 2026-12-18 | **The market only glows when there is something for you** (Steve: "The market shouldn't glow when there's nothing to sell") | The merchant (city market, or a settlement's market, tavern or smithy) glows only with something in your bag to sell, or with the next bag affordable at your level (`shopWorthIt` in `src/main.ts`). The trainer and blacksmith glow as before. |
 | 2026-12-18 | **The first quest by the city gate** (Steve: "In wow you get your first quest right next to where you spawn. Have a quest giver by the city gates give you a quest to go to the first zones town") | A new character now first appears just inside Kingsreach's grand north gate, facing Gate Warden Hollis Brand (a guard with a gold !). His quest, A Letter for Lionsford, is the breadcrumb letter: walk out through the gate and up the road into Lionsford to deliver it (XP and the flight path). Older characters start by the flight master as before. |

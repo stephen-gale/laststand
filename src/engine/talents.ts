@@ -1,7 +1,7 @@
 // Progression that lasts, early-WoW style: the character's level and XP are kept between runs (XP is never wasted),
 // every level past the first gives a talent point, and talents are what change the abilities. Gear (green items, see
-// loot.ts) adds stats. Each run also has a quest (its items summon the Chieftain, whose death completes the run)
-// and shrines (walk up to one for a buff that lasts a number of kills). All numbers here; their effects are read through mods() below.
+// loot.ts) adds stats. Each run also has a quest (its items summon the Chieftain, whose death completes the run).
+// All numbers here; their effects are read through mods() below.
 import { pace, ABILITIES, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, PASSIVES, TWIN, type AbilityId, type EnemyType, type Ground, type PetFamily, type RageAbility } from './tuning';
 import type { Recent, State } from './types';
 import type { DungeonKind } from './world';
@@ -633,26 +633,11 @@ export const QUESTS: QuestDef[] = [
 /** How many of a quest's mobs a map needs before it can be given (× need / chance; under 1 as cleared camps come
  *  back). (The arrow at the screen edge always points to the nearest of them.) */
 
-/** Shrines: walk up to one for a buff that lasts `kills` kills (no timer: time limits add stress). Each is used once. */
-export type ShrineKind = 'power' | 'frenzy' | 'warding' | 'storm';
-export const SHRINE = {
-  reach: 2.2, kills: 15,
-  power: { damage: 2 }, frenzy: { speed: 1.4, move: 1.3 }, warding: { taken: 0.5 },
-  storm: { every: 0.5, range: 7, targets: 3, damage: 28 },
-};
-export const SHRINE_NAMES: Record<ShrineKind, { name: string; text: string }> = {
-  power: { name: 'Shrine of Power', text: 'Double damage' },
-  frenzy: { name: 'Shrine of Frenzy', text: 'Faster attacks and movement' },
-  warding: { name: 'Shrine of Warding', text: 'Take half damage' },
-  storm: { name: 'Shrine of Storms', text: 'Lightning strikes nearby enemies' },
-};
-
 const f = (s: State, k: Effect) => s.fx[k] ?? 0;
 const clamp01 = (most: number, x: number) => Math.max(0, Math.min(most, x)); // (a chance: never below nothing)
 // The level's attributes, cached per level (mods() runs often).
 const lvCache = new Map<string, Effects>();
 const lv = (s: State, k: Effect) => { const key = `${s.cls ?? 'knight'}${s.level}`; let e = lvCache.get(key); if (!e) lvCache.set(key, e = levelFx(s.level, s.cls ?? 'knight')); return e[k] ?? 0; };
-const buff = (s: State, kind: ShrineKind) => s.buff?.kind === kind;
 
 /** Your level's power: together with the Strength each level gives (+3% damage a level), damage grows ×1.5 every six
  *  levels, the same as enemies' health from one run level to the next. So at the level meant for a run level a fight
@@ -661,16 +646,15 @@ export const levelPower = (level: number, cls: ClassId = 'knight') => Math.pow(R
 
 /** Every effect, in one place. */
 export const mods = (s: State) => {
-  const frenzy = buff(s, 'frenzy');
   const style: Style = s.style ?? 'shield', kit = s.kit?.styles?.[style], weapon = kit?.weapon ?? 'sword', wt = WEAPON_TYPES[weapon];
-  const speed = (1 + f(s, 'haste')) * (frenzy ? SHRINE.frenzy.speed : 1), auto = AUTO[style];
+  const speed = (1 + f(s, 'haste')), auto = AUTO[style];
   return {
     style, weapon, off: kit?.off,
-    /** Everything you deal is multiplied by `out` (gear and level, the weapon's damage against your level's, Shrine of
-     *  Power); everything you take by `taken`. */
-    out: (1 + f(s, 'damage') + lv(s, 'damage')) * levelPower(s.level, s.cls ?? 'knight') * weaponFactor(kit?.rating ?? OWN_RATING, s.level) * (buff(s, 'power') ? SHRINE.power.damage : 1)
+    /** Everything you deal is multiplied by `out` (gear and level, the weapon's damage against your level's);
+     *  everything you take by `taken`. */
+    out: (1 + f(s, 'damage') + lv(s, 'damage')) * levelPower(s.level, s.cls ?? 'knight') * weaponFactor(kit?.rating ?? OWN_RATING, s.level)
       * ((s.player?.rage ?? 0) >= (RAGE.max + f(s, 'rageMax')) / 2 ? 1 + f(s, 'rageDamage') : 1) * STYLE_RISK[style].dealt,
-    taken: (buff(s, 'warding') ? SHRINE.warding.taken : 1) * STYLE_RISK[style].taken,
+    taken: STYLE_RISK[style].taken,
     speed,
     /** Auto attack: seconds between main-hand (and off-hand) swings, their damage, reach, and the weapon's extras. */
     swingTime: auto.speed * wt.speed / speed, swingDamage: auto.damage * wt.speed,
@@ -691,7 +675,7 @@ export const mods = (s: State) => {
     shotUnit: NORMAL_SWING * weaponFactor(s.kit?.ranged?.rating ?? OWN_RATING, s.level) / weaponFactor(kit?.rating ?? OWN_RATING, s.level),
     mountAfter: MOUNT.after, // seconds of running before you mount
     mountSpeed: 1 + MOUNT.speed, // × move speed on the horse
-    move: (1 + f(s, 'move')) * (frenzy ? SHRINE.frenzy.move : 1),
+    move: 1 + f(s, 'move'),
     concCd: ABILITIES.concussive.cooldown * (1 - Math.min(0.6, f(s, 'concCd'))), concDamage: ABILITIES.concussive.damage * (1 + f(s, 'concDamage')),
     multiTargets: ABILITIES.multishot.targets + f(s, 'multishot'),
     rapidfire: ABILITIES.rapidfire.damage * (1 + f(s, 'rapidfire')), barrage: f(s, 'barrage') > 0,
