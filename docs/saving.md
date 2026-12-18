@@ -32,7 +32,12 @@ repo, so progress survives a cleared browser and moves between devices, a run in
   then on a menu) is loaded when you're next on the character select (after Quit). A fresh launch always gets the latest.
 - The engine's state is plain data, so it's stored as JSON (a test checks a reloaded run plays on exactly the same).
   **Bump `RUN_VERSION` in `src/ui/runSave.ts` when the engine's `State` changes shape**: an older run save is then
-  dropped rather than loaded wrong.
+  not loaded as it is but **carried over** (Steve 2026-12-18: an update had been throwing the world away, quests and
+  all): the zone it was in is laid out as the game lays it out now, and `carryOver` in `src/engine/sim.ts` puts the
+  character's own part back onto it: where they stood (unless that spot is now inside something: then the zone's
+  landing place), health, resource, the quests (each giver's and how far along), the quest zone, the breadcrumb, the
+  run's tallies, the chests' timers, the pet's health and a fall (the corpse). The camps start afresh. Anything that
+  no longer exists (a quest or zone gone) is dropped. `fitRun` in `src/main.ts` does this as the game opens.
 - **Whose it is:** a run save names its character (the roster's id) and is only carried on by that character.
 - **Two copies of the game open** (an old tab, or the app installed before the moves from /warrior/ to /farstead/, /laststand/ and /questfall/: they
   share this browser's saves): if the other one switches character, this one is stale and reloads instead of saving its
