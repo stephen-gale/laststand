@@ -1136,7 +1136,7 @@ async function start() {
    *  one-handed weapon gets a column for each hand. Nothing for junk or what you can't wear. (The quest card's rewards.) */
   const versus = (it: Item) => {
     if (it.kind === 'junk' || !usable(profile.cls, it, profile.level)) return '';
-    const hands = handsOf(profile.cls, it.kind);
+    const hands = handsOf(profile.cls, it.kind, profile.level);
     const vs = (h: GearSlot) => esc(profile.worn[h]?.name ?? `empty ${SLOT_NAMES[h].toLowerCase()}`);
     if (hands.length > 1) return `<div class="vs hands">${hands.map(h => `<div class="hand"><small class="hint">vs ${vs(h)}</small><div class="diff">${diffLines(it, profile.worn[h])}</div></div>`).join('')}</div>`;
     return `<div class="vs"><small class="hint">vs ${vs(hands[0])}</small><div class="diff">${diffLines(it, profile.worn[hands[0]])}</div></div>`;
