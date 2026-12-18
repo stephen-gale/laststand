@@ -68,7 +68,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   Silk Haversack +8 (4 gold, level 22): 50 in all.
 - **Training:** each ability past level 1 opens at its level (no card for it: a new character's second quest sends them to the class trainer, its card showing that building turning slowly),
   then is bought at the class's trainer (tap its building in the city: the **trainer screen** lists the class's abilities and Riding, each
-  with its price, under a **Filter** drop-down of three ticks as WoW's: **Available** (ready to train; the only one on at first), **Unavailable** (above your level, in red, "Requires level N") and **Already known** (grey); no line about what's next, `pace(level)² × 1.2` copper rounded clean (to 10 copper under a silver, 50 copper under 10 silver, then whole silver), never under 10 copper: 10c at levels 4 and 6, 40c at 10, 1s 50c at 20, 3s 50c at 34. As WoW's, nothing new comes to train before **level 4** (the first spender: Heroic Strike and its twins, as WoW's Charge and Rend at 4 for 10c each; Steve 2026-12-18: 8c at level 2 wasn't enough), and a new character's boar quest takes them past it with 20c to spend, plus Riding from level 20, and a Talents button). Untrained, its button
+  with its price, under a **Filter** drop-down of three ticks as WoW's: **Available** (green; ready to train, the only one on at first), **Unavailable** (above your level, in red, "Requires level N") and **Already known** (grey); no line about what's next, `pace(level)² × 1.2` copper rounded clean (to 10 copper under a silver, 50 copper under 10 silver, then whole silver), never under 10 copper: 10c at levels 4 and 6, 40c at 10, 1s 50c at 20, 3s 50c at 34. As WoW's, nothing new comes to train before **level 4** (the first spender: Heroic Strike and its twins, as WoW's Charge and Rend at 4 for 10c each; Steve 2026-12-18: 8c at level 2 wasn't enough), and a new character's boar quest takes them past it with 20c to spend, plus Riding from level 20, and a Talents button). Untrained, its button
   doesn't show and its tooltip says to train it. Passives come by themselves. Characters from before money came in
   keep every ability their level had given them (`trained` on the character; the engine's `State.trained`).
 - **A new character** starts with a poor (grey) **Worn Shortsword** and **Battered Buckler** on and nothing else.
@@ -496,7 +496,7 @@ the band's bottom up to five above it.
   its middle and its **innkeeper** asks "Make this inn your home" (Welcome back, if it already is), and the Hearthstone
   brings you there from then on ("<Town> is now your home"). Until you pick one it's **Lionsford's**, in the Goldmeadows
   (`HOME`, `homeOf` in `sim.ts`). Kept with the character for good (`Recent.home`). Where the tavern is also the class's
-  trainer (the Rogue's, in the city) or the settlement's merchant, the innkeeper's card has their buttons too.
+  trainer or the settlement's merchant, the innkeeper's card has their buttons too.
 - **Auto-run** (a round button beside the Hearthstone, its icon a painted boot in the colours of the boots he wears, `src/ui/gearIcons.ts`; Num Lock on a keyboard): tap it and he runs on
   the way the camera looks with no thumb on the screen, the button lit gold; swiping above him turns the camera and so
   steers him, as WoW's mouse-turning. Tap it again, push to move (stick, Charge's wheel or the keys), cast the
@@ -1353,7 +1353,7 @@ the Mage is the Hunter's. She wears **leather** (as the Hunter), fights in melee
 only** (she starts with a Worn Dagger) (no shield, no two-handers: one blade, or a blade in each hand from **level 10**, six levels before the
 Warrior), and her main attribute is **Agility** (as the Hunter's). Her rage is **Energy**: a yellow bar, the same rules
 as rage (built by fighting, never draining). Drawn as KayKit's Rogue (the Hunter's figure, a blade in her hand for the
-bow); her hood is her helm. She learns her talents at the **tavern** in the city.
+bow); her hood is her helm. She learns her abilities and talents at the **barracks** in the city, as the Warrior does (Steve 2026-12-18; it was the tavern).
 
 - **Stealth:** out of a fight she's hard to see: a camp notices her only at **half** the usual distance (`STEALTH`), so
   she can pick her fights and open with Cheap Shot.

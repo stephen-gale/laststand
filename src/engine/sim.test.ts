@@ -826,8 +826,8 @@ describe('a run', () => {
     // Below level 60: no quest offers one; at 60 some do, and never two of the same piece at once.
     const lowQ = newGame(7, zoneSeed(7, 'town'), { level: 59, xp: 0 });
     expect(lowQ.givers.flatMap(g => g.rewards!).some(i => i.rarity === 'epic')).toBe(false);
-    let offered = 0;
-    for (let seed = 1; seed <= 30; seed++) { const g = newGame(seed, zoneSeed(seed, 'town'), { level: 60, xp: 0 }).givers.flatMap(g => g.rewards!).filter(i => i.rarity === 'epic'); offered += g.length; expect(new Set(g.map(i => i.kind)).size).toBe(g.length); }
+    let offered = 0; // (one city for every seed: building a fresh city each time took ~1 s apiece and timed the test out)
+    for (let seed = 1; seed <= 30; seed++) { const g = newGame(seed, zoneSeed(7, 'town'), { level: 60, xp: 0 }).givers.flatMap(g => g.rewards!).filter(i => i.rarity === 'epic'); offered += g.length; expect(new Set(g.map(i => i.kind)).size).toBe(g.length); }
     expect(offered).toBeGreaterThan(0);
     const piece = epicItem('mage', 'chest', 1);
     expect(piece.rarity).toBe('epic'); expect(piece.level).toBe(60); expect(piece.stats.int).toBeGreaterThan(0); expect(usable('mage', piece)).toBe(true);
