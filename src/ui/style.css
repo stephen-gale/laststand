@@ -238,7 +238,11 @@ body.menu #subzone { display: none; }
 #worldmap .ttl { position: absolute; top: calc(env(safe-area-inset-top) + 14px); left: 64px; right: 64px; text-align: center; font: 700 18px Georgia, serif; color: #f2d48a; text-shadow: 0 2px 3px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #worldmap { display: flex; flex-direction: column; }
 #worldmap canvas { flex: 1; min-height: 0; }
-#worldmap .world { align-self: center; margin-top: 12px; min-height: 44px; padding: 0 22px; font: 700 15px Georgia, serif; color: #f6e7b8; background: linear-gradient(#9a1c14, #5e0c08); border: 2px solid #c9a05a; border-radius: 6px; box-shadow: 0 2px 6px #000c; }
+/* World map (Back on the world map), and Close under it (Steve 2026-12-18), both full-width-ish for the thumb, in the game's button look. */
+#worldmap :is(.world, .back, .close) { align-self: center; width: min(240px, 70vw); min-height: 44px; margin-top: 10px; font: 16px var(--title); color: var(--btn-text); text-shadow: var(--outline);
+  background: var(--btn); border: 1px solid #000; border-radius: 5px; box-shadow: var(--btn-edge), 0 3px 8px #000a; }
+#worldmap .close { background: var(--btn-alt); }
+#worldmap .back[hidden] { display: none; }
 #worldmap .world[hidden] { display: none; }
 #worldmap .x { position: absolute; top: calc(env(safe-area-inset-top) + 6px); right: 8px; width: 44px; height: 44px; font-size: 30px; line-height: 1; color: #c9b48a; background: none; border: 0; }
 #pause, #statsbtn { position: fixed; top: calc(env(safe-area-inset-top) + 6px); right: 12px; width: 46px; height: 46px; border-radius: 4px;

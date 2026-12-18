@@ -240,12 +240,12 @@ async function start() {
     return { all, hidden: all.filter((_, i) => !known.includes(i)) };
   };
   // Tap the mini map: the zone's map takes over the screen (the game waits); its World map button zooms out to every
-  // zone (worldMap.ts), and a zone tapped there zooms in to its map. × closes it.
-  const worldmap = $('worldmap'), wmCanvas = worldmap.querySelector('canvas')!, wmTitle = worldmap.querySelector('.ttl')!, wmBack = worldmap.querySelector('.world') as HTMLButtonElement;
+  // zone (worldMap.ts), and a zone tapped there zooms in to its map; Back there returns to the zone map you came from. Close under them (or ×) closes it.
+  const worldmap = $('worldmap'), wmCanvas = worldmap.querySelector('canvas')!, wmTitle = worldmap.querySelector('.ttl')!, wmBack = worldmap.querySelector('.world') as HTMLButtonElement, wmReturn = worldmap.querySelector('.back') as HTMLButtonElement;
   const elsewhere = new MiniMap(document.createElement('canvas')); // (another zone's map, drawn from the world map)
-  let mapShows: ZoneKind | 'world' = 'world';
+  let mapShows: ZoneKind | 'world' = 'world', lastZoneMap: ZoneKind | null = null;
   const showZoneMap = (k: ZoneKind) => {
-    mapShows = k; wmBack.hidden = false; worldmap.classList.remove('wide');
+    mapShows = k; lastZoneMap = k; wmBack.hidden = false; wmReturn.hidden = true; worldmap.classList.remove('wide');
     wmTitle.textContent = k === 'town' ? townOf(state).name : `${BIOME_LABEL[k]}${k in ZONE_LEVEL ? ` (${ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]})` : ''}`;
     if (k === hereKind(state)) { minimap.drawAll(wmCanvas, state.player.pos, state.player.facing, mapGoals(), mapMarks(), fogOf()); return; }
     const z = zone(zoneSeed(state.townSeed, k));
@@ -256,7 +256,7 @@ async function start() {
     elsewhere.drawAll(wmCanvas, null, 0, [], marks, fogOf(k, z));
   };
   const showWorldMap = () => {
-    mapShows = 'world'; wmBack.hidden = true; worldmap.classList.add('wide'); wmTitle.textContent = 'The World';
+    mapShows = 'world'; wmBack.hidden = true; wmReturn.hidden = false; worldmap.classList.add('wide'); wmTitle.textContent = 'The World';
     drawWorldMap(wmCanvas, { here: hereKind(state), pos: state.player.pos, facing: state.player.facing, quests: state.questZone ?? null, crumb: state.crumb ?? null,
       known: k => k === 'town' || knowsPath(state, k), explored: k => k === 'town' ? 1 : (n => n ? exploredIn(state, k).length / n : 0)(placeCount(k)) });
   };
@@ -269,13 +269,16 @@ async function start() {
     showZoneMap(hereKind(state));
   });
   wmBack.addEventListener('click', e => { e.stopPropagation(); showWorldMap(); });
+  wmReturn.addEventListener('click', e => { e.stopPropagation(); showZoneMap(lastZoneMap ?? hereKind(state)); });
   wmCanvas.addEventListener('click', e => {
     if (mapShows !== 'world') return;
     e.stopPropagation();
     const k = worldMapAt(wmCanvas, e.offsetX, e.offsetY);
     if (k) showZoneMap(k);
   });
-  worldmap.querySelector('.x')!.addEventListener('click', () => { worldmap.hidden = true; paused = false; last = performance.now(); });
+  const closeMap = () => { worldmap.hidden = true; paused = false; last = performance.now(); };
+  worldmap.querySelector('.x')!.addEventListener('click', closeMap);
+  worldmap.querySelector('.close')!.addEventListener('click', closeMap);
   /** What a level brings that you didn't have: an ability, a fighting style or the horse. */
   const LEARN_LINE: Record<string, string> = {
     heroic: 'Your next swing hits harder', charge: 'Rush an enemy and stun it', cleave: 'Your next swing hits two',
