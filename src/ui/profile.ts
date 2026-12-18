@@ -227,6 +227,14 @@ export const STAT_WORTH: Record<ClassId, Record<Stat, number>> = {
 };
 /** An item's worth to a class: its level (armour and damage go with it) plus its attributes, weighted. */
 export const worth = (cls: ClassId, it: Item) => it.level + (Object.entries(it.stats) as [Stat, number][]).reduce((t, [k, v]) => t + STAT_WORTH[cls][k] * v, 0);
+/** How many levels better one item's armour (or a weapon's damage) is than another's, read off the numbers you see
+ *  (levelScale's inverse), so a higher item level that rounds to the same armour counts for nothing (Steve 2026-12-18:
+ *  a breastplate one level up with the same 10 Armour and a point less Spirit showed a green arrow). Items with neither
+ *  (rings, trinkets) go by item level. */
+export const levelGap = (it: Item, w: Item) => {
+  const a = it.armour ?? it.damage, b = w.armour ?? w.damage;
+  return a && b ? (6 * 59 / 29) * Math.log(a / b) / Math.log(1.5) : it.level - w.level;
+};
 /** How an item in the bag compares with what's worn in its slot (by worth, so a Knight's Strength counts for more than
  *  Agility, and the other way round for an Archer): up, down or the same (or no: the other class's, which can't be
  *  worn). */
@@ -235,7 +243,7 @@ export const compare = (p: Profile, it: Item): 'up' | 'down' | 'same' | 'no' => 
   if (!usable(p.cls, it, p.level)) return 'no';
   const w = against(p, it);
   if (!w) return 'up';
-  const d = worth(p.cls, it) - worth(p.cls, w);
+  const d = worth(p.cls, it) - worth(p.cls, w) - (it.level - w.level) + levelGap(it, w);
   return d > 0.05 ? 'up' : d < -0.05 ? 'down' : 'same';
 };
 
