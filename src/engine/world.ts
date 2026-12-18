@@ -144,6 +144,9 @@ export interface Cave {
   /** The zone's second country, by cell (Steve, 2026-12-14): the wild plains' highlands (Arathi, the Hinterlands), the
    *  red canyons' Desolace. Big soft patches over about two fifths of the ground: `altCountry`. */
   alt?: Set<string>;
+  /** The Goldmeadows' woods (Steve, 2026-12-18: "the character should be able to run through the trees"): rock cells
+   *  that are woods, not the rim round the zone or the highlands' crags, walked through as open ground. */
+  woods?: Set<string>;
   /** The wild plains' farmland (Steve, 2026-12-15: "its own chunk, that gracefully changes to the rest of the zone"):
    *  one big lowland stretch round (x, z), r m across to where it starts to fray, its cells (the edge dithered into the
    *  grass), holding every harvest golem camp and the farmstead: `farmCountry`. */
@@ -772,7 +775,7 @@ function chunkCave(r: () => number, kind: DungeonKind, box: Box, deck: ChunkDef[
     if (Math.abs(t.x - yard.x) > SETTLEMENT.wide / 2 + 2 * CELL || Math.abs(t.z - yard.z) > SETTLEMENT.deep / 2 + 2 * CELL) torches.push(t);
   }
   const cave: Cave = { kind, name: '', box, mouths: [], entrance: yard, exit: yard, start: yard, end: yard, rooms: L.rooms, open: L.open, torches, water, lava, built: new Set(),
-    alt: L.alt, road: L.road, chasm: L.chasm, bridges: L.bridges, ...(kind === 'cove' ? { sea: plan?.sea ?? ['n'] } : {}),
+    alt: L.alt, road: L.road, chasm: L.chasm, bridges: L.bridges, ...(kind === 'plains' ? { woods: new Set([...L.inner].filter(k => !L.alt.has(k))) } : {}), ...(kind === 'cove' ? { sea: plan?.sea ?? ['n'] } : {}),
     chunks: { origin: L.origin, placed: L.placed.map((p, n) => ({ id: p.def.id, i: p.i, j: p.j, ...(p.def.role === 'settle' ? { name: SETTLEMENT_NAME[kind], named: true } : plan?.slots[n].name ? { name: plan.slots[n].name!, named: true } : { name: p.def.name }) })) } };
   const camps: (Omit<CampDef, 'id' | 'enemies' | 'tier'> & { mark?: MarkKind })[] = L.camps.map(c => ({ x: c.x, z: c.z, cave: true, area: c.chunk, ...(c.mark ? { mark: c.mark as MarkKind } : {}) }));
   return { cave, camps, yard, gateTo: { x: yard.x, z: yard.z - SETTLEMENT.deep / 2 - 3 * CELL }, lair: L.lair as Vec | undefined, anchors: L.anchors.map(a => ({ kind: a.kind as MarkKind, x: a.x, z: a.z, rot: a.rot })), exits: L.exits, gates: L.gates };
@@ -1709,6 +1712,8 @@ const WILD_FARM: (typeof WILD)[keyof typeof WILD] = {
   solid: [['un_oak_5', 2], ['lm_haystack', 1], ['un_oak_2', 1.8]],
   dress: [['f_grass_1_a', FOREST * 1.1], ['f_bush_2_a', FOREST * 1.3], ['un_stump', 1.6], ['lm_haybale', 1], ['f_rock_2_b', FOREST * 1.4]], dressing: 0.22,
 };
+/** Whether a scenery kind is a rock or crag rather than a tree. */
+const isRock = (k: string) => /rock|cliff|mountain|crag/.test(k);
 function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] {
   const W = (dg.farm?.cells.has(`${cx},${cz}`) && WILD_FARM) || (dg.alt?.has(`${cx},${cz}`) && WILD_ALT[dg.kind as keyof typeof WILD]) || WILD[dg.kind as keyof typeof WILD], out: Prop[] = [], has = (i: number, j: number) => dg.open.has(`${i},${j}`);
   const x0 = cx * CELL, z0 = cz * CELL, at = (m = 0.5) => ({ x: x0 + m + rnd() * (CELL - 2 * m), z: z0 + m + rnd() * (CELL - 2 * m) });
@@ -1751,6 +1756,16 @@ function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
       if (rnd() < 0.55) put(pick(rnd(), [[`${g}_cliff_2`, 1.0], [`${g}_cliff_3`, 1.0], [`${g}_cliff_4`, 1.0], [`${g}_rock_c`, 6]] as [string, number][]), 0.9 + rnd() * 0.3, 1);
       return out;
     }
+    if (dg.woods?.has(`${cx},${cz}`)) {
+      // (The Goldmeadows' woods, walked through (Steve, 2026-12-18): trees all through them, deep in too, no boulders to
+      // pass through; nothing here collides, and the view dithers away whatever stands between the camera and you.)
+      const trees = W.tall.filter(([k]) => !isRock(k)), low = W.side.filter(([k]) => !isRock(k));
+      const camSide = has(cx, cz - 1) || has(cx - 1, cz - 1) || has(cx + 1, cz - 1);
+      // (Its edges as thick as any wood's; inside, a tree a cell or so, room to see your way between them.)
+      if (near || rnd() < 0.7) put(pick(rnd(), trees), 0.95 + rnd() * 0.3, 0.8);
+      if (near && rnd() < 0.7) put(pick(rnd(), camSide ? low : trees), 0.95 + rnd() * 0.3, 0.8);
+      return out;
+    }
     if (!near && !edgeWall(dg, cx, cz)) return out;
     if (dg.peak && Math.hypot((cx + 0.5) * CELL - dg.peak.x, (cz + 0.5) * CELL - dg.peak.z) < dg.peak.r) {
       // (The Aerie's crag's faces: sheer grey rock, even on the camera's side.)
@@ -1775,7 +1790,7 @@ function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
   if (dg.road?.has(`${cx},${cz}`)) { if (rnd() < 0.12) put(pick(rnd(), PEBBLES.map(k => [k, FOREST * 1.3] as [string, number])), 1, 0.8); return out; }
   if (W.solid.length && rnd() < 0.035 && dg.mouths.every(m => Math.hypot(m.at.x - c.x, m.at.z - c.z) > 14)) {
     const [kind, scale] = pick(rnd(), W.solid);
-    out.push({ kind, x: c.x, z: c.z, rot: rnd() * 6.28, scale: scale * (0.9 + rnd() * 0.2), r: kind.startsWith('rock') || kind.startsWith('dl_rock') || kind.startsWith('cr_rock') || kind.startsWith('pl_rock') || kind.startsWith('bn_rock') || kind === 'fw_rock' ? 1.6 : kind === 'lm_hillock' ? 2.6 * scale : kind === 'lm_drystone' ? 0.5 : kind.startsWith('lm_') ? 1.2 : 0.7 });
+    out.push({ kind, x: c.x, z: c.z, rot: rnd() * 6.28, scale: scale * (0.9 + rnd() * 0.2), r: dg.woods && /^un_(oak|birch|pine)/.test(kind) ? 0 : kind.startsWith('rock') || kind.startsWith('dl_rock') || kind.startsWith('cr_rock') || kind.startsWith('pl_rock') || kind.startsWith('bn_rock') || kind === 'fw_rock' ? 1.6 : kind === 'lm_hillock' ? 2.6 * scale : kind === 'lm_drystone' ? 0.5 : kind.startsWith('lm_') ? 1.2 : 0.7 });
     return out;
   }
   if (rnd() < W.dressing) put(pick(rnd(), W.dress), 0.9 + rnd() * 0.2, 0.8);
@@ -1829,7 +1844,7 @@ export function obstaclesNear(seed: number, x: number, z: number): Prop[] {
 export function collide(seed: number, v: Vec, r: number) {
   const z = zone(seed), dg = dungeonAt(z, v);
   if (dg) {
-    const open = dg.open, cx = Math.floor(v.x / CELL), cz = Math.floor(v.z / CELL);
+    const woods = dg.woods, open = woods?.size ? { has: (k: string) => dg.open.has(k) || woods.has(k) } : dg.open, cx = Math.floor(v.x / CELL), cz = Math.floor(v.z / CELL);
     if (!open.has(`${cx},${cz}`)) {
       // In the rock (walked into an area's wall from outside, knocked into it, or stepped off a passage): to the
       // nearest open ground next to it if that's close, or back out of the area.

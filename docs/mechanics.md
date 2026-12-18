@@ -52,8 +52,8 @@ stats. Everything is saved in the browser (`warrior-character`).
   tap a worn piece to see it. Changes made from the pause menu work straight away.
 - **Selling is done at a merchant**, not from the Character screen (Steve, 2026-12-17): tap the city's **market**, or a
   settlement's market, the only place to sell (Steve 2026-12-18: every settlement has a market and a tavern, both
-  given every chance to fit), for the **Merchant**: your money, then **Buy** (the next **bag** for sale) above **Sell**, a divider between
-  (Steve 2026-12-18): the inventory grid; tap an item to see it and its sell price and **Sell** it,
+  given every chance to fit), for the **Merchant**: your money, then two tabs (Steve 2026-12-18), **Sell** (open first, the one used most) and
+  **Buy** (the next **bag** for sale). Sell: the inventory grid; tap an item to see it and its sell price and **Sell** it,
   or **Sell all** (full width, showing what it all fetches) to empty the inventory at once, blues too (what's worn
   stays; no "Are you sure?", Steve 2026-12-18).
 - **Money** (Steve, 2026-12-17; `MONEY`, `BAG` and `JUNK` in `src/engine/tuning.ts`), in copper, shown as WoW's gold,
@@ -149,9 +149,11 @@ the band's bottom up to five above it.
   Lionsford** (`letter`): the letter above, back to Lionsford by the road through the gate or by gryphon (taking no room in
   the log). The Marshal has more work once you're back (his part 3 on). Neither quest is ever offered by a zone (`off`).
   **Rewards to choose** (WoW's): every quest offers **3 items** (`CHAIN.rewards`), rolled when it's offered and shown on its
-  card from the start under "Reward options:", none picked (icons with the green ▲ or red ▼ against what's worn; tap one to see it, again to close it), of your own class, each a
+  card from the start under "Reward options:", none picked (icons with the green ▲ or red ▼ against what's worn; tap one to see it, again to close it, with how it changes your stats against what's worn in its slot, as the bag shows it: "vs" the worn piece, a column per hand for a one-hander), of your own class, each a
   different kind of piece where it can be (pieces you're missing likelier, as drops), always greens (Steve 2026-12-18: blues come only from mobs).
-  Handing it in ("Choose your reward:", none picked), **tap the one you want** (Complete Quest waits till you do); it goes straight into your bag.
+  Taking it, the card says "New Quest" with its objectives, the rewards small as a preview, and Accept / Decline. Handing it in looks
+  unlike it (WoW's reward panel): "Quest Complete" on a gold band over a gold-edged page, no objectives, the giver's thanks,
+  then "Choose your reward:" with the items big and glowing, none picked; **tap the one you want** (Complete Quest waits till you do; the others dim); it goes straight into your bag. The XP comes after the items ("You will also receive").
   Below level 6 a quest asks half as many, rounded up. A zone is picked from those with at least three quests it has
   enough of the right mobs for (at least need ÷ chance of them in **one mob area**, so it's done in the one place: Steve
   2026-12-18; cleared camps come back) or whose boss it is (bosses set aside, `off`, aren't offered); then its three quests, all
@@ -176,7 +178,7 @@ the band's bottom up to five above it.
   each draw is weighted, never a round: a zone or quest not among them weighs 1, one `rank` places back
   1 − (1 − floor) × 0.6^rank (floor 0.15 for zones, 0.1 for quests), so the last zone flown to is about a seventh as
   likely, the one before about half, and so on. A new character, never flown anywhere, gets its first three in
-  the starting zone, the Goldmeadows (code name `plains`; Steve, 2026-12-15). A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · The Sunparched Reach"):
+  the starting zone, the Goldmeadows (code name `plains`; Steve, 2026-12-15). The Goldmeadows' woods are walked through (Steve, 2026-12-18): their trees, and the lone oaks and birches on its grass, don't block you; its boulders, the highland crags and the rock round the zone's edge still do (`Cave.woods`). A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · The Sunparched Reach"):
   **only kills in that zone count** for it, and it's handed in to its giver there. In the city, or with nothing left to do in the zone you're in, the maps and the arrow lead to the flight master (or, while the quests' zone's flight master isn't found, to the pass on the way there). A
   boss quest is a quest like any other (every zone has its boss's lair):
 
@@ -500,7 +502,7 @@ the band's bottom up to five above it.
 - **A quest handed in** gives its XP (by its level, as below) and the **reward you picked** of its three, **straight into your
   bag** (two-handed weapons only from level 10, when you can use them). With the bag full it drops at your feet instead, and
   stays there ("Bag full" as you reach it) till you've made room and walk over it.
-- **The Hearthstone** (a round button bottom left, hidden only inside the walls of the town it's set to): a **5 s**
+- **The Hearthstone** (a round button bottom left, always shown, even inside the town it's set to; hidden only on the gryphon and as a ghost): a **5 s**
   cast (he raises his hands in KayKit's `Spellcast_Long`, a blue light gathering round him), then you're **back at your
   home inn**, by the tavern's door, wherever you were (a short fade while it comes in). **No cooldown.** Moving, attacking, an ability, tapping an
   enemy stops it ("Interrupted"); each hit you take sets it back 1 s. It takes you off the horse and
