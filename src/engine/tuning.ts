@@ -34,7 +34,8 @@ export const CHAIN = { steps: 6, crumb: 0.35, rewards: 3, deliver: 0.3, fight: 0
  *  `alarm` m come at you for using one on their things, how many spare to a gather quest, how far apart, the ring round a
  *  camp they lie in, how far herbs keep from camps, how many of the quest's mobs a zone needs to have them by their
  *  camps, and how far off a delivery's landmark is (if one is). */
-export const NODE = { scout: 12, reach: 3.2, alarm: 16, spare: 2, gap: 3.5, ring: [6, 11] as [number, number], campGap: 12, camps: 4, far: 70 };
+export const NODE = { scout: 12, reach: 3.2, alarm: 16, spare: 2, gap: 3.5, ring: [6, 11] as [number, number], campGap: 12, camps: 4, far: 70,
+  safe: 14, out: [12, 16, 20, 25] }; // safe: how far from every camp someone out at a landmark stands (its mobs' spots and CAMP.aggro, with room), stepping out from the landmark's edge by `out` m for it
 /** Discovery XP (Steve, 2026-12-15): coming within `reach` m of a landmark's edge gives `xp` × a quest's XP and its name
  *  in a banner, once each visit (a zone's laid out afresh each flight, its landmarks with it). */
 /** Rare elites (Steve, 2026-12-15): a camp waking has `chance` of one of its mobs (not a boss or his guards, nor a

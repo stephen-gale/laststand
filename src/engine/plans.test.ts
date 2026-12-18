@@ -5,7 +5,8 @@ import { newGame, step, zoneQuests } from './sim';
 import { killQuest } from './talents';
 import type { Input } from './types';
 import { CELL, WOODED, ZONES, campTypes, cellProps, collide, standable, zone, zoneAreas, zoneKind, BY_WATER, zoneSeed, type DungeonKind, type ZoneKind } from './world';
-import { FLIGHT, PASS, SPREAD } from './tuning';
+import { CAMP, FLIGHT, PASS, SPREAD } from './tuning';
+import { contactAt, destFor } from './errands';
 import { SIDE_OUT } from './town';
 import type { GameEvent } from './types';
 
@@ -241,4 +242,18 @@ describe('zone plans', () => {
     }
     expect(inside.slice(0, 8)).toEqual([]);
   }, 120000);
+});
+
+describe('someone out at a landmark', () => {
+  it('stands out of reach of the camps wherever a delivery sends you (Steve, 2026-12-18: not among the murlocs)', () => {
+    for (const kind of Object.keys(ZONE_PLANS) as ZoneKind[]) {
+      const seed = zoneSeed(1, kind), z = zone(seed);
+      for (let k = 0; k < 10; k++) {
+        const m = destFor(seed, z.flight.at, (k + 0.5) / 10);
+        if (!m) continue;
+        const p = contactAt(seed, m), near = Math.min(...z.camps.map(c => Math.hypot(c.x - p.x, c.z - p.z)));
+        expect(near, `${kind} ${m}`).toBeGreaterThan(CAMP.aggro + 3.6);
+      }
+    }
+  });
 });
