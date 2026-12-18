@@ -127,7 +127,7 @@ body.menu #quests { display: none; }
 #plate.elite .lv::after, #plate.rare .lv::after { content: ''; position: absolute; right: -9px; top: -7px; width: 11px; height: 26px; background: linear-gradient(#ffe08a, #a87410); clip-path: polygon(0 0, 100% 30%, 70% 45%, 100% 70%, 0 100%, 20% 60%, 0 40%); z-index: -1; }
 #plate.rare .lv::after { background: linear-gradient(#ffffff, #8a96a8); }
 #plate.rare .pb, #plate.rare .lv { box-shadow: inset 0 1px 2px #000a, 0 0 0 1px #d8dee8, 0 0 0 2px #4a5260d0, 0 1px 4px #000a; }
-#plate .q { position: absolute; right: calc(100% - 9px); top: 50%; width: 22px; height: 22px; z-index: 2; transform: translateY(-50%); filter: drop-shadow(0 1px 1px #000c) drop-shadow(0 0 3px #0009); }
+#plate .q { position: absolute; right: calc(100% + 4px); top: 50%; width: 16px; height: 16px; transform: translateY(-50%); filter: drop-shadow(0 1px 1px #000c) drop-shadow(0 0 3px #0009); }
 #plate .q[hidden] { display: none; } #plate .q svg { width: 100%; height: 100%; display: block; overflow: visible; } #plate .q path { fill: #ffd24a; }
 #castbar { position: fixed; left: 0; top: 0; width: 140px; height: 16px; border-radius: 3px; background: #000c; box-shadow: 0 0 0 2px #8a7a5a;
   pointer-events: none; z-index: 1; overflow: hidden; display: none; will-change: transform; }
