@@ -7,8 +7,8 @@ import type { Vec } from '../engine/types';
 import type { Place } from '../engine/explore';
 import { GAME_ICONS } from './gameIcons';
 
-/** Something else worth going to: loot lying about (its rarity's colour) or a rare elite (silver). */
-export interface Mark { x: number; z: number; kind: 'loot' | 'giver' | 'flight' | 'rare'; colour: string; glyph?: string }
+/** Something else worth going to: loot lying about (its rarity's colour), a quest giver or a flight master. */
+export interface Mark { x: number; z: number; kind: 'loot' | 'giver' | 'flight'; colour: string; glyph?: string }
 /** An objective: where to go (a quest giver's shows their ! or ? in place of the sword). */
 export type Goal = Vec & { glyph?: string };
 
@@ -232,14 +232,6 @@ export function mark(g: CanvasRenderingContext2D, x: number, y: number, size: nu
     g.restore(); return;
   }
   const h = size / 2;
-  if (m.kind === 'rare') {
-    // A rare elite: a silver star, glowing (as the silver wings round its portrait).
-    g.save(); g.translate(x, y); g.lineJoin = 'round'; g.beginPath();
-    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, l = (i % 2 ? 0.45 : 1) * h * 1.15; g.lineTo(Math.cos(a) * l, Math.sin(a) * l); }
-    g.closePath(); g.shadowColor = '#ffffff'; g.shadowBlur = size * 0.7; g.fillStyle = m.colour; g.fill();
-    g.shadowBlur = 0; g.lineWidth = Math.max(1.5, size * 0.13); g.strokeStyle = '#000000d0'; g.stroke();
-    g.restore(); return;
-  }
   g.save(); g.translate(x, y); g.lineJoin = 'round';
   g.shadowColor = m.colour; g.shadowBlur = size * 0.6;
   g.beginPath();
