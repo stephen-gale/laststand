@@ -96,11 +96,11 @@ export const ZONE_LEVEL = {
 export const ROAD = { r: 0.85, clear: 1.5 };
 export const WANDER = { radius: 7, near: 0.35, speed: 1.1, wait: 2.5, waitMore: 5 }; // (each walk goes to a spot `near`..1 × radius from home)
 /** WoW's mob areas (Steve, 2026-12-16): each kind wanders alone, `count` to an area (a chunk), at least `gap` m apart where
- *  there's room, within `reach` m of the area's camp spots; none within `lair` m of the boss's lair or `shrine` m of a shrine.
+ *  there's room, within `reach` m of the area's camp spots; none within `lair` m of the boss's lair.
  *  One that notices you or is hit brings any of its area within `link` m (WoW's social pull: two that wandered close
  *  come together). They pace further about their spot than a camp's (`wander`). A lone one cleared drops a green `loot` ×
  *  as often as a camp did, and turns out a rare elite `rare` × as often; the area's cheer is for clearing all of it. */
-export const SPREAD = { count: 10, gap: 12, reach: 20, lair: 18, shrine: 8, link: 5, wander: 9, loot: 0.3, rare: 0.3 };
+export const SPREAD = { count: 10, gap: 12, reach: 20, lair: 18, link: 5, wander: 9, loot: 0.3, rare: 0.3 };
 export const CAMP = { wake: 90, sleep: 110, aggro: 8.5, leash: 22, respawn: 60, jitter: 0.25, rise: 1.2 }; // (wake: far off, out in the haze, so camps are already standing there when they come into view; Steve 2026-12-17 wanted mobs seen from further: 48 → 90 m) // respawn: s after it was killed that each enemy comes back on its own spot, wherever you are (Steve, 2026-12-17: by time, not distance), give or take `jitter` of it; one coming back in sight rises out of the ground over `rise` s
 /** Bodies (Steve, 2026-12-17, as WoW): one with quest items in it lies till you loot it; Loot within `reach` of one takes
  *  every such body within `aoe` (AoE loot). A body with nothing in it (or looted) sinks away after `fade` s. */
@@ -401,7 +401,7 @@ export const RAGE_ABILITIES: RageAbility[] = ['thunderclap'];
 /* Enemy health (ENEMIES below) is set so a camp mob takes about three times the hits it used to at the character
  * level meant for its run level (your level's power keeps pace with the run levels: talents.ts levelPower); one- and
  * two-hit kills are for going back to lower runs. The Chieftain and his guards have twice their old health, and the
- * big hits (Charge, Overpower, Thunderclap, Whirlwind, shrine lightning) were raised to match. */
+ * big hits (Charge, Overpower, Thunderclap, Whirlwind) were raised to match. */
 export type EnemyType = 'sailback' | 'deadfurbolg' | 'frostsaber' | 'blackflamecaller' | 'blackdrakonid' | 'blackdrake' | 'blackwhelp' | 'shadowmage' | 'footpad' | 'jadeooze' | 'fencreeper' | 'plaguehound' | 'trogg' | 'troggcaster' | 'grub' | 'grubdevourer' | 'abomination' | 'abomspewer' | 'imp' | 'infernal' | 'imp' | 'plaguebear' | 'plagueboar' | 'pactwarlock' | 'pactenforcer' | 'chimaera' | 'treant' | 'treantcaster' | 'faerie' | 'shredder' | 'pterrordax' | 'owl' | 'chimaera' | 'nightwing' | 'windserpent' | 'skycoil' | 'deathstalker' | 'vulture' | 'roc' | 'goblincaster' | 'gravewarden' | 'plaguebrewer' | 'necromancer' | 'goblin' | 'minion' | 'brute' | 'chieftain' | 'archer' | 'skelmage' | 'guard' | 'wolf' | 'hobgoblin' | 'rat' | 'spider' | 'spiderlurker' | 'wasp' | 'snake' | 'frog' | 'zombie' | 'bandit' | 'thornhulk' | 'prickling' | 'woodbandit' | 'banditmage' | 'ogre' | 'ogremage' | 'bat'
   | 'snowling' | 'canyonwolf' | 'silvermane' | 'boar' | 'raider' | 'yeti' | 'sporeking' | 'lich' | 'bogtyrant' | 'sandreaver' | 'rimefiend'
   | 'orc' | 'stag' | 'fox' | 'raptor' | 'ooze' | 'spikeooze' | 'tarooze' | 'mushnub' | 'mushbrute' | 'mirefin' | 'ghost' | 'wraith'

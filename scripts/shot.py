@@ -102,11 +102,6 @@ with sync_playwright() as p:
     pg.evaluate('__drop()'); pg.wait_for_timeout(450); pg.screenshot(path='shots/drop-fly.png')
     pg.wait_for_timeout(450); pg.screenshot(path='shots/drop-fly2.png')
     pg.wait_for_timeout(900); pg.screenshot(path='shots/drop-land.png')
-    # A shrine, then walking into it.
-    pg.evaluate("__set(s => { s.shrines.forEach(x => { x.used = false; }); })")
-    pos = pg.evaluate("(() => { const z = window.__zone(); return z.shrines[0]; })()")
-    pg.evaluate(f"__tp({pos['x']}, {pos['z'] + 5})"); pg.wait_for_timeout(1200); pg.screenshot(path='shots/shrine.png')
-    pg.evaluate(f"__tp({pos['x']}, {pos['z'] + 1})"); pg.wait_for_timeout(700); pg.screenshot(path='shots/shrine-used.png')
     # The zones: fly to each from the flight master; where you land, then a room (or a stretch of open ground) inside.
     def fly(k):
         pg.evaluate(f"__fly('{k}')"); pg.wait_for_timeout(4500)

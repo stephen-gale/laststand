@@ -5,7 +5,7 @@ import { canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giv
 const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
 const newGame = (...a: Parameters<typeof freshGame>) => { const s = freshGame(...a); if (!a[2]?.recent?.paths) s.recent.paths = [...ZONES] as never; return s; };
 import { route } from './nav';
-import { type QuestId, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, SHRINE, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
+import { type QuestId, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
 import { BRACKETS_OF, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, stylesOf, usable, type Item } from './loot';
 import { CELL, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneKind, zoneSeed, type ZoneKind } from './world';
 import { CITY_NAME, SIDE_OUT, WALLED, inTown } from './town';
@@ -27,7 +27,6 @@ const farFromMarks = (c: { x: number; z: number }) => (zone(7).marks ?? []).ever
 const C3 = [...zone(7).camps].filter(c => !c.boss && farFromMarks(c)).sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z)).find(clearAround)!, CI = C3.id - 1, O = { x: C3.x, z: C3.z };
 function arena(...placed: [EnemyType, number, number][]): State {
   const s = newGame(1);
-  s.shrines.forEach(sh => { sh.used = true; }); // no shrine buffs unless a test wants one
   s.recent.explored = { [zone(s.worldSeed).kind]: placesOf(zone(s.worldSeed)).map((_, k) => k) }; // (the zone explored: no discovery XP unless a test wants it)
   for (const c of s.camps) { c.status = 'cleared'; c.timer = 999; }
   s.player.pos = { ...O }; s.player.facing = Math.PI;
@@ -62,10 +61,10 @@ const at = (level: number, ...placed: [EnemyType, number, number][]) => { const 
 /** Take a quest from the first giver (the others' left on offer), `have` of it done already. */
 const take = (s: State, id: QuestId, have = 0, where = QUESTS.find(q => q.id === id)!.ground ?? 'forest') => { s.questZone = where; s.givers = [{ ...s.givers[0], quest: id, have, status: 'taken', where, at: 0 }, ...s.givers.slice(1).map((g, k) => ({ ...g, status: 'offer' as const, where, at: k + 1 }))]; return s; };
 /** In the quest zone (or another, `to`), as if flown there, by its settlement: its givers are only spoken to there. */
-const there = (s: State, to = s.questZone) => { if (zone(s.worldSeed).kind !== to) { s.worldSeed = zoneSeed(s.townSeed, to); s.camps = []; s.shrines = []; s.loot = []; } return s; };
+const there = (s: State, to = s.questZone) => { if (zone(s.worldSeed).kind !== to) { s.worldSeed = zoneSeed(s.townSeed, to); s.camps = []; s.loot = []; } return s; };
 /** Speak to a giver (in their zone first). */
 const talkTo = (s: State, k: number, pick = 0) => { there(s, s.givers[k].where); s.player.pos = { ...giverAt(s, k) }; s.enemies = []; return run(s, 1, { talk: k, pick }); };
-const home = (s: State) => { if (zone(s.worldSeed).kind !== 'town') { s.worldSeed = zoneSeed(s.townSeed, 'town'); s.camps = []; s.shrines = []; s.loot = []; } return s; };
+const home = (s: State) => { if (zone(s.worldSeed).kind !== 'town') { s.worldSeed = zoneSeed(s.townSeed, 'town'); s.camps = []; s.loot = []; } return s; };
 const press = (id: Input['ability']) => (k: number): Partial<Input> => ({ ability: k === 0 ? id : null });
 
 describe('the Hinterlands (the Verdant Fells)', () => {
@@ -334,7 +333,7 @@ describe('the world', () => {
     const names = new Set<string>(), colours = new Set<string>();
     for (let seed = 1; seed < 4; seed++) {
       const ws = zoneSeed(seed * 31, 'town'), z = zone(ws), t = z.town!;
-      expect(z.kind).toBe('town'); expect(z.camps).toHaveLength(0); expect(z.shrines).toHaveLength(0);
+      expect(z.kind).toBe('town'); expect(z.camps).toHaveLength(0);
       names.add(t.name); colours.add(t.colour);
       expect([t.wide, t.deep]).toEqual([96, 64]); // (grown with its buildings, 2026-12-17)
       // Inside the walls, on open ground, the flight master beside you, buildings in sight (within 14 m).
@@ -907,7 +906,7 @@ describe('a run', () => {
 
   it('a boss quest: he waits in his lair (the forest\'s in the ruins) with two guards, rising as you near it; defeating him finishes it, and the run goes on', () => {
     const q = QUESTS.find(x => x.id === 'bossForest')!, z = zone(7);
-    const s = take(newGame(1, 7), q.id); s.shrines.forEach(sh => { sh.used = true; });
+    const s = take(newGame(1, 7), q.id);
     s.camps.forEach(c => { c.status = 'cleared'; c.timer = 999; });
     const far = run(s, 2);
     expect(far.s.boss).toBeNull(); // (not while you're far off)
@@ -1027,11 +1026,11 @@ describe('talents', () => {
 });
 
 describe('the guide in a biome\'s zone', () => {
-  it('from the flight point, it finds the way over open ground to the lair, every camp and every shrine', () => {
+  it('from the flight point, it finds the way over open ground to the lair, and every camp', () => {
     for (const seed of [7, 42]) for (const k of ZONES.slice(1)) {
       const z = zone(zoneSeed(seed, k));
       expect(standable(z, z.start)).toBe(true);
-      for (const t of [z.lairs[k]!, ...z.camps, ...z.shrines]) {
+      for (const t of [z.lairs[k]!, ...z.camps]) {
         const r = route(z, z.start, [t]);
         expect(r, `${seed} ${k}`).not.toBeNull();
         for (const p of r!.way) expect(standable(z, p)).toBe(true);
@@ -1259,46 +1258,6 @@ describe('gear', () => {
   }, 40000);
 });
 
-describe('shrines', () => {
-  it('walking up to one starts its buff (no button), once; it lasts a number of kills, not a time', () => {
-    const s = newGame(1), sh = zone(7).shrines.find(x => x.id === s.shrines[0].id)!;
-    s.player.pos = { x: sh.x + 1.5, z: sh.z };
-    let r = run(s, 2);
-    expect(r.events.some(e => e.type === 'shrine')).toBe(true);
-    expect(r.s.buff?.kind).toBe(s.shrines[0].kind);
-    r.s.enemies = []; r.s.camps.forEach(c => { c.status = 'cleared'; c.timer = 999; });
-    r = run(r.s, secs(60));
-    expect(r.s.buff?.kills).toBe(SHRINE.kills); // no timer: it waits for kills
-    expect(r.events.some(e => e.type === 'shrine')).toBe(false);
-    r.s.buff!.kills = 1;
-    r.s.enemies = arena(['goblin', 0, -1.2]).enemies.map(e => ({ ...e, pos: { x: r.s.player.pos.x, z: r.s.player.pos.z - 1.2 }, home: { x: r.s.player.pos.x, z: r.s.player.pos.z - 1.2 } })); // (at home where it stands: it won't walk off home)
-    r = kill(r.s);
-    expect(r.s.buff).toBeNull();
-    expect(r.events.some(e => e.type === 'buffEnd')).toBe(true);
-  });
-
-  it('Power doubles damage, Warding halves damage taken, Storms zaps nearby enemies', () => {
-    const s = sure(arena(['minion', 0, -1.4])); s.enemies[0].hp = 999;
-    const dmg = (t: State) => (run(t, secs(0.4), k => ({ strike: k === 0 })).events.find(e => e.type === 'hit') as { damage: number }).damage;
-    const base = dmg(structuredClone(s));
-    s.buff = { kind: 'power', kills: 10 };
-    expect(Math.abs(dmg(s) - base * 2)).toBeLessThanOrEqual(1); // (each rounded)
-    const w = arena(['brute', 0, -1.6]); w.fx = { dodge: -1, parry: -1, block: -1 }; w.enemies[0].cd = 0; w.enemies[0].token = true; w.buff = { kind: 'warding', kills: 10 };
-    expect(100 - run(w, secs(2.5)).s.player.hp).toBe(Math.round(ENEMIES.brute.damage * mobScale(1).damage / 2));
-    const z = arena(['goblin', 3, -3], ['goblin', -3, -3]); z.buff = { kind: 'storm', kills: 10 };
-    const zr = run(z, secs(1));
-    expect(zr.events.filter(e => e.type === 'zap').length).toBeGreaterThan(0);
-    expect(zr.events.some(e => e.type === 'hit' && e.kind === 'zap')).toBe(true);
-  });
-
-  it('every map has four, one of each kind, on open ground', () => {
-    for (const seed of [7, 101, 202]) {
-      const z = zone(seed);
-      expect(new Set(z.shrines.map(s => s.kind)).size).toBe(4);
-    }
-  });
-});
-
 /** Fly from the town's flight master to a zone. */
 const flyTo = (s: State, k: ZoneKind) => { s.player.pos = { ...zone(s.worldSeed).flight.at }; if (k !== 'town' && !zoneOpen(s, k)) { s.level = Math.max(s.level, ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]); (s.recent.been ??= []).push(k as never); } // (up to the zone's level, and counted as been in: zoneLock)
   return land(s, k); };
@@ -1425,7 +1384,6 @@ describe('zones', () => {
         expect((c.box.cx1 - c.box.cx0 + 1) * 4).toBe(WORLD.hw * 2); // (the whole grid)
         expect(z.camps.length).toBeGreaterThanOrEqual(40);
         expect(new Set(z.camps.map(x => x.tier))).toEqual(new Set([0, 1, 2, 3]));
-        expect(z.shrines).toHaveLength(4);
         // Everything inside is reachable from where you land.
         const key = (p: { x: number; z: number }) => `${Math.floor(p.x / 4)},${Math.floor(p.z / 4)}`;
         const seen = new Map([[key(c.start), 0]]), todo = [key(c.start)];
@@ -1436,7 +1394,7 @@ describe('zones', () => {
         // Harder further off: the nearest camps (on foot) the easiest.
         const near = [...z.camps].sort((a, b) => (seen.get(key(a)) ?? 1e9) - (seen.get(key(b)) ?? 1e9)).slice(0, 3);
         expect(near.every(x => x.tier <= 1)).toBe(true);
-        for (const x of [...z.camps, ...z.shrines, z.lairs[k]!, z.flight.land]) expect(seen.has(key(x)), `${seed} ${k}`).toBe(true);
+        for (const x of [...z.camps, z.lairs[k]!, z.flight.land]) expect(seen.has(key(x)), `${seed} ${k}`).toBe(true);
         if (k === 'peaks') { expect(c.lava.size).toBeGreaterThan(50); for (const l of c.lava) expect(c.open.has(l)).toBe(false); for (const x of z.camps) expect(c.lava.has(key(x))).toBe(false); }
         if (k === 'swamp') { expect(c.water.size).toBeGreaterThan(50); for (const w of c.water) expect(c.open.has(w)).toBe(true); }
         if (k === 'cove') {
@@ -1606,7 +1564,7 @@ describe('levelling pace', () => {
     expect(dealtBy(15, 10)).toBeLessThan(0.6); expect(takenFrom(15, 10)).toBeGreaterThan(1.7); // red: hard
     expect(dealtBy(25, 10)).toBe(MOB.dealt[0]); expect(takenFrom(25, 10)).toBe(MOB.taken[1]); // skull: no chance
     const at = (level: number, mob: number) => {
-      const s = newGame(1, 7, { level, xp: 0 }); s.shrines.forEach(sh => { sh.used = true; });
+      const s = newGame(1, 7, { level, xp: 0 });
       // (Out in the arena, not inside the settlement's walls where it would evade; nothing else about, the zone explored.)
       s.recent.explored = { [zone(s.worldSeed).kind]: placesOf(zone(s.worldSeed)).map((_, k) => k) }; for (const c of s.camps) { c.status = 'cleared'; c.timer = 999; }
       s.player.pos = { ...O };

@@ -2,7 +2,7 @@
 
 Every rule and number in the game. Numbers live in code (`src/engine/tuning.ts`, `src/engine/talents.ts`,
 `src/engine/loot.ts`, `src/engine/world.ts`); keep this file in step with them. `src/engine/mechanics.test.ts` checks
-the talent, shrine, suffix and enemy tables against the code. Four classes: the Warrior, the Hunter, the Mage and the Rogue (below). Why things are the way they are: `docs/design.md`.
+the talent, suffix and enemy tables against the code. Four classes: the Warrior, the Hunter, the Mage and the Rogue (below). Why things are the way they are: `docs/design.md`.
 
 ## The character (kept)
 Early-WoW style: the character levels up for good, talents change the abilities, and gear (greens only, for now) adds
@@ -502,9 +502,6 @@ the band's bottom up to five above it.
   With the bag full, what doesn't fit stays in the body ("Bag full"), and a body holding anything of yours never sinks
   away, and its mob doesn't come back while it does (nothing earned runs out with time). Only a quest's reward with a
   full bag still lands at your feet under a beam; walk within **2.6 m** to pick it up.
-- **Shrines:** four per map, one of each kind, on the path (halfway along three of its legs and at the bend of a side
-  trail): an old pillar with a glowing crystal. **Walk up to one** (within 2.2 m; no button) and its buff lasts
-  **15 kills** (no timer), shown under his frame's bars, short ("Warding · 10 left", a bar for the kills left); a new shrine replaces the buff. Each shrine works once a run.
 - **The arrow** (off unless switched on: Settings → Waypoint arrow, `warrior-guide`) is a guide, as in Diablo III, sitting at the edge of the screen on the side the target is (clear of the
   bars at the top and the buttons at the bottom). It **always** points to the nearest of the taken quests' mobs (one already
   up, or the nearest camp of them), or a giver with a quest done (or, with nothing taken, one with a quest on offer), **down the way you'd walk**: it finds the shortest way along the paths and trails
@@ -517,12 +514,12 @@ the band's bottom up to five above it.
   brings up "Discovered: [its name]" and gives **0.5% of the XP your level takes**, rounded but at least 1 (`DISCOVER`; 1 XP in the first five levels, about a fifth
   of a level for a whole zone; Steve 2026-12-17: it was 0.1 × a quest's and walking out of the city reached level 3), **once, kept for good** per zone
   (`Recent.explored`, the character's; Steve 2026-12-17, as WoW's map). The zone map hides places not yet found under a
-  soft grey fog; shrines, quest objectives, givers, the flight master and loot show on it all the same, and the mini map
+  soft grey fog; quest objectives, givers, the flight master and loot show on it all the same, and the mini map
   is never fogged (as WoW's). Every place of a zone found: "[zone] explored" (and its achievement, "Explore [zone]").
   Not in the city.
 - Health comes back at **8 per second** after **5 s** without being hurt.
-- Stats are kept behind the scenes (time played, enemies defeated and a count of each enemy type, greens found,
-  shrines used) for the achievements; there's no Stats screen.
+- Stats are kept behind the scenes (time played, enemies defeated and a count of each enemy type, greens found)
+  for the achievements; there's no Stats screen.
 
 ## Who lives where (checked against WoW, 2026-12-17)
 Steve: each mob kind lives where its WoW counterpart does; a kind shared by two zones only where it would be odd missing from
@@ -597,7 +594,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   colour behind him; the wing on the maps too), and one in each wild zone's **settlement**, where you land. **Tap him** within 5 m: a list of
   the city (with its name) and every zone out in the wild open at your level but the one you're in (by name; those not open yet greyed at the foot, what each waits on under its name, "Unlocks at level N" while you're below it, then "N more quests in <the zone before>", and the level-up banner names a zone opening at that level), one full-width button to a row (Steve 2026-12-16), each with its painted icon on the left (`public/zones/<zone>.webp`, made by `scripts/blender/zone_icons.py` from its game-icons symbol `zone_<zone>`; the city the Alliance lion), the quest zone on top, a little taller; it (and the city, with a
   talent point to spend) come first, edged and lit gold, "Quests" (or "Talents") under their name. Pick one and **his gryphon flies you there in real time** (Steve 2026-12-17: "have gryphons fly you there in real time, not just a loading screen"): up from beside him and out over the zone the way the other lies on the world map (`bearing`, from `WORLD_GRID`), `FLIGHT.speed` (34 m/s), `FLIGHT.alt` (26 m) up, climbing and coming down over `FLIGHT.climb` (70 m); `FLIGHT.past` (30 m) out past the zone's edge, in the clouds (the mist, thinner in the air: 10 to 52 m), the zone you're bound for comes in under you without a break (the zones between are passed over in the clouds) and it flies on in over it and lands by its flight master (`fly`, `flyOn` and `inbound` in `sim.ts`; `Player.flight`, its leg 0 out, 1 in; events `takeoff`, `flew` with `shift`, `landed`). While you fly nothing about you stirs: no fights, no Hearthstone, nothing to steer (a flight across the map takes 10 to 20 s). You land beside its flight master, its camps asleep. Loot lying
-  about comes with you; whatever was fighting you, and a boss, stay behind. Each zone's shrines are fresh each visit.
+  about comes with you; whatever was fighting you, and a boss, stay behind.
 - **The Hearthstone** always brings you back to your city, by the tavern's door.
 - **Place names** (`src/engine/names.ts`), the same every visit (Steve: no made-up names drawn afresh): each wild zone
   has a name in WoW's style with the mood of the WoW zone it is closest to (familiar, but genuine alternatives,
@@ -699,7 +696,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   in every zone (the hills' phases a uniform, `terrain.ts`: a new zone used to rebuild them all, most of the old loading
   screen), and a **mist** thickens toward each mouth (`mistAt`; thickest, 4 to 30 m, on the edge), so one zone gives way
   to the next unseen; the zone's name comes up, "Entering". Passes pair up on opposite sides (tested), each can be walked out of from its
-  landing (tested); shrines and camps keep clear of them. The minimap shows each mouth as a pale blue arrow, and near
+  landing (tested); camps keep clear of them. The minimap shows each mouth as a pale blue arrow, and near
   one the label under it reads "Road to <zone>". The links follow WoW's (Steve 2026-12-17): the Goldmeadows north to Duskpine Forest, west to the
   Weeping Fen and east to the Ashen Steppes; Duskpine west to the Sunparched Reach and east to the Verdant Fells; the Fen
   north to the Reach and south to Thornmaw Jungle (Duskpine and the Fen swapped places, Steve 2026-12-17, so the road
@@ -760,7 +757,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
     loading card ("Writing your adventure"), with its scenery, so nothing pops in; a range of skin tones): two guards inside the south gate, either side of the street; someone at a few of the doors; two chatting
     by the square; four to six walking the streets between the gates and the square, pausing at each end. Those
     standing turn to look at you within 6 m and wave the first time you come within 3.5 m (again after 12 s).
-  - No camps, shrines or mobs in the city's zone.
+  - No camps or mobs in the city's zone.
 - The forest's chunks are joined like a maze: a random spanning tree from the start gives the **open** edges (a path
   crosses each), and about two in three of the others open too (`OPEN_EDGES`); the rest are **ridges** of rock and trees along the border, half
   of them with a gap in the middle; a ridge wanders up to 3.5 m either side of its border. Each forest chunk has a node
@@ -779,8 +776,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   warm green with mossy trunks (`fe_*` in `src/ui/world.ts`'s ALIAS), the ancient giant trees rising through the woods
   (about one cell in sixteen past 5 m from a glade), mossy boulders, dark-green undergrowth even in the glades, waist-high ferns and grass and moss underfoot, under a golden
   afternoon sun and a green-gold haze.
-  Wolf packs keep to themselves, never mixed in with ogres or bandits (the forest's stags and foxes moved to Moonwood, 2026-12-14). Shrines go in four forest chunks
-  without a landmark, by the node, on the side away from its camps.
+  Wolf packs keep to themselves, never mixed in with ogres or bandits (the forest's stags and foxes moved to Moonwood, 2026-12-14).
 - **Landmarks:** four forest chunks (not the town's or the ruins') each have one, a kind to each, as one of their
   camps' spots, in a clearing of its own, its front toward the node and its camp in front of it:
   - **Lumber mill** (13 m clearing): the mill, log piles, lumber and a wheelbarrow, the stumps of felled trees round
@@ -791,7 +787,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
 - **The wild zones' landmarks** (`src/engine/landmarks.ts`, models by `scripts/blender/lm_*.py`): every wild zone has at
   least three (Steve's rule, new zones too; `landmarks.test.ts` checks each fits on every layout), placed (with a random stream of their own, so the rest of the zone lays out as
   before) behind a camp at least 40 m from the flight point, on ground with room for it (shallows allowed only for the
-  sunken temple), clear of the lair, the shrines, the other camps and each other. A camp of the landmark's own people is
+  sunken temple), clear of the lair, the other camps and each other. A camp of the landmark's own people is
   chosen if one has room, any other if not; the camp keeps its mobs. The landmark faces its camp and the flight point;
   its ground is kept clear of the zone's own scattered scenery; big pieces collide through invisible `_block` circles.
   - **Dragon peaks:** a dragon's skeleton (13 m; drakes, drakonids or whelps), with obsidian spires and basalt round it;
@@ -913,7 +909,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   **12 m** apart where there's room (no closer than 6), within **20 m** of the area's spots, on open ground in the same
   country as its spot (shallows or dry ground, highlands or lowland, farmland or not), never within **1.5 m** of a road
   as drawn (each road cell a disc 0.85 × the cell round its middle; `ROAD` in `tuning.ts`), a landmark's
-  footing or the settlement, nor within 18 m of the lair or 8 m of a shrine. The area's mix is kept (casters and leaders
+  footing or the settlement, nor within 18 m of the lair. The area's mix is kept (casters and leaders
   among the rest: every kind of its group shows up at least once). A lone one paces further about its spot (up to **9 m**),
   but never to a spot, or along a line, within **1.5 m** of a road (Steve, 2026-12-17: the paths are the player's); only one
   chasing you, or going home after, crosses a road.
@@ -950,8 +946,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   stands and outcrops**, Moonwood's groves and the red canyons' mesas. The crypt's zone is **the graveyard** instead (below).
 - **Camps**: two in each chunk, at least 16 m apart, none within 26 m of the flight point. They grow
   harder with the walk from the flight point: four tiers over the walk to the furthest camp. **The boss's lair** is the
-  chunk the longest walk from it. **Four shrines**, one of each kind, in chunks of their own (more than 40 m'
-  walk from the flight point, not the lair's), away from the camps.
+  chunk the longest walk from it.
 - **Each mob kind keeps to one zone** (Steve, 2026-12-14: little or no overlap), unless it would be odd missing from
   more than one: wolves roam the Highbough Wilds (grey timber wolves) and the red canyons (light brown canyon wolves); the trolls are three tribes (Mossjaw, Dustmane, Vinefang).
 - The light and haze are the zone's own throughout.
@@ -2020,26 +2015,18 @@ and Tier 1 sets show as sets (mail's shared classes are its colours till mail ha
 Each character earns its own (Character → **Achievements**, under Talents; they replaced the Stats screen). They give
 no points: each category shows how many of its achievements are earned, time played is at the top, and tapping one not
 yet earned shows a bar of how far along it is (an earned one shows the date). An earned one is announced in the banner
-mid-run. Progress comes from the character's lifetime stats (`src/ui/stats.ts`), so kills, bosses, shrines, crits,
+mid-run. Progress comes from the character's lifetime stats (`src/ui/stats.ts`), so kills, bosses, crits,
 items and levels counted before achievements came in count towards them. Defined in `src/ui/achievements.ts`.
 
 | Category | Achievements |
 |---|---|
 | Character | Reach level 5, 10, 15, 20, 25 and 30 |
-| Exploration | Discover 10, 50 and 200 places; explore each wild zone (every place of it, kept over visits: "Explore [zone]") and all of them ("Seasoned Explorer"); use 10 and 100 shrines (flying to each zone went, 2026-12-15) |
+| Exploration | Discover 10, 50 and 200 places; explore each wild zone (every place of it, kept over visits: "Explore [zone]") and all of them ("Seasoned Explorer") (flying to each zone went, 2026-12-15) |
 | Quests | Hand in 1, 10, 25, 50, 100 and 250 quests; a quest for every zone; 25 quests in each zone ("Friend of the [zone]") |
 | Bosses | Defeat each of the 11 bosses, all of them, 10 and 50 bosses |
 | Slayer | Defeat 100, 1,000, 5,000 and 10,000 enemies; 100 of each family (beasts, vermin, goblins and kobolds, quillbacks, bandits and raiders, undead, monsters, elementals and oozes, sea folk, dragonkin, gnolls, leper gnomes, harvest golems, dinosaurs); one of every kind of foe |
 | Combat | 100 and 1,000 critical hits; dodge 100 and 1,000 blows; deal 100,000 and 1,000,000 damage; clear 10, 100 and 500 camps |
 | Loot | Pick up 10, 100 and 500 items; 1, 10 and 50 rare (blue) items; wear blue armour in all six armour slots |
-
-## Shrines
-| Shrine | Buff for 15 kills |
-|---|---|
-| Shrine of Power | Double damage |
-| Shrine of Frenzy | 40% faster attacks, 30% faster movement |
-| Shrine of Warding | Take half damage |
-| Shrine of Storms | Every 0.5 s, lightning strikes the 3 nearest enemies within 7 m for 28 |
 
 ## Enemies
 | Enemy | Health | Hit | Wind-up | XP | Notes |

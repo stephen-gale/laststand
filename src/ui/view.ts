@@ -10,7 +10,6 @@ import { heightAt, prepareTerrain, setTerrain, withTerrain } from './terrain';
 import { bearing, inbound, zoneRect } from '../engine/sim';
 import { FLIGHT, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
-import type { ShrineKind } from '../engine/talents';
 import { AWAKEN, ENEMIES, RARE, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
 import { CELL, campFire, cellProps, dungeonAt, zone, zoneKind, zoneSeed, type Cave, type DungeonKind, type ZoneKind } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
@@ -109,33 +108,6 @@ export const LOOT_COLOURS: Record<Rarity, LootColours> = {
   blue: { beam: 0x2a7cff, gem: 0x9ac8ff, head: 0xb8d8ff, trail: 0x3a8cff },
   epic: { beam: 0xb040ff, gem: 0xe0a8ff, head: 0xf0d0ff, trail: 0xb850ff }, // (an epic: a purple beam, as Diablo's legendaries)
 };
-
-/** The shrines' ring of runes on the ground (white, tinted per shrine): two circles with angular runes between. */
-let runeTex: THREE.Texture | null = null;
-function runeTexture() {
-  if (runeTex) return runeTex;
-  const c = document.createElement('canvas'); c.width = c.height = 256;
-  const g = c.getContext('2d')!;
-  g.translate(128, 128); g.strokeStyle = '#fff'; g.lineCap = 'round'; g.shadowColor = '#fff'; g.shadowBlur = 6;
-  g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 118, 0, Math.PI * 2); g.stroke();
-  g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 92, 0, Math.PI * 2); g.stroke();
-  // Twelve runes, each a few strokes from a fixed set, between the circles.
-  const strokes = [[[-6, -9], [6, 9]], [[-6, 9], [0, -9], [6, 9]], [[0, -9], [0, 9], [6, 3]], [[-6, -9], [-6, 9], [6, -3]], [[-6, 0], [6, 0], [0, -9]], [[-6, -9], [6, -9], [-6, 9], [6, 9]]];
-  g.lineWidth = 2.5;
-  for (let n = 0; n < 12; n++) {
-    g.save(); g.rotate(n / 12 * Math.PI * 2); g.translate(0, -105);
-    const sh = strokes[(n * 5) % strokes.length];
-    g.beginPath(); sh.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
-    g.restore();
-  }
-  // A faint fill inside.
-  const r = g.createRadialGradient(0, 0, 10, 0, 0, 92); r.addColorStop(0, '#ffffff30'); r.addColorStop(1, '#ffffff05');
-  g.fillStyle = r; g.beginPath(); g.arc(0, 0, 90, 0, Math.PI * 2); g.fill();
-  return (runeTex = baked(c));
-}
-
-/** Each shrine's colour: Power red, Frenzy orange, Warding blue, Storms violet. */
-export const SHRINE_COLOUR: Record<ShrineKind, number> = { power: 0xff4030, frenzy: 0xffa020, warding: 0x40a0ff, storm: 0xb070ff };
 
 /** An enemy's figure, armed. The Chieftain is a brute twice as tall; his guards are brutes a little taller than usual,
  *  with their falchions. The Lich is a skeleton mage grown as tall; the other bosses their own (big) models, at that height
@@ -497,8 +469,6 @@ export class View {
     g.fillStyle = r; g.fillRect(0, 0, 64, 64);
     return baked(c);
   })();
-  private shrineViews = new Map<number, { g: THREE.Group; gem: THREE.Group; glow: THREE.Sprite; light: THREE.Mesh; motes: THREE.Sprite[]; gemMat: THREE.MeshStandardMaterial }>();
-  private aura: THREE.Mesh;
   private hearthGlow = 0; // > 0: the Hearthstone being cast (seconds)
   private hemi: THREE.HemisphereLight;
   private readonly sky = new Sky();
@@ -506,7 +476,7 @@ export class View {
   private caveBits = new THREE.Group(); // torch flames and their glow, the cave mouths, the lantern
   private flames: { s: THREE.Sprite; pool: THREE.Mesh; k: number; sz?: number }[] = [];
   private lantern!: THREE.Mesh;
-  private lastStep: { x: number; z: number; walked: number } | null = null; // the shrine buff, round the warrior's feet
+  private lastStep: { x: number; z: number; walked: number } | null = null; // footsteps: where he last was and how far he's walked since
   private shots = new Map<number, THREE.Object3D>();
   private bang: THREE.Sprite;
   private trail: SwordTrail;
@@ -582,9 +552,6 @@ export class View {
     this.bang = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, color: 0xff5a3c }));
     this.bang.scale.setScalar(0.9); this.bang.renderOrder = 20; this.bang.visible = false;
     this.scene.add(this.bang);
-    this.aura = new THREE.Mesh(new THREE.RingGeometry(0.75, 0.95, 40), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-    this.aura.rotation.x = -Math.PI / 2; this.aura.visible = false;
-    this.scene.add(this.aura);
     this.applyGfx();
   }
 
@@ -851,9 +818,6 @@ export class View {
     for (const g of this.glows) this.scene.remove(g.s);
     this.comets = []; this.glows = [];
     this.buildCaveBits(s);
-    for (const v of this.shrineViews.values()) this.scene.remove(v.g);
-    this.shrineViews.clear();
-    for (const sh of zone(s.worldSeed).shrines) this.addShrine(sh.id, sh.x, sh.z, sh.kind);
     this.camPos.set(s.player.pos.x, 0, s.player.pos.z);
     if (shift) { this.lastCam.x += shift.x; this.lastCam.z += shift.z; if (this.lastStep) { this.lastStep.x += shift.x; this.lastStep.z += shift.z; } return; } // (on without a break: running or flying on, the camera as it was)
     loop(this.player, 'Idle', 0);
@@ -1049,7 +1013,7 @@ export class View {
     this.trail.update(realDt, swinging, a.kind === 'ability' || a.kind === 'clap' ? 1 : a.kind === 'swing' && a.with !== 'auto' ? 0.6 : 0,
       a.kind === 'swing' && a.with === 'heroic' ? 0xff2a18 : a.kind === 'swing' && a.with === 'cleave' ? 0x3cff70 : null); // (Heroic Strike red, Cleave green)
     this.drawLoot(cur, realDt);
-    this.drawShrines(cur, px, pz, realDt);
+    this.drawHearth(px, pz, realDt);
     this.drawShots(prev, cur, alpha, realDt);
     this.playerFlash = Math.max(0, this.playerFlash - realDt);
     flash(this.player, this.playerFlash > 0 ? 0.9 : 0, 0xff2020);
@@ -1554,7 +1518,6 @@ export class View {
           this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.4), new THREE.Vector3(0, 0.8, 0), 18, c);
           break;
         }
-        case 'zap': sfx.zap(); for (const to of e.to) this.fx.bolt(at(e.from.x, e.from.z, 1.2), at(to.x, to.z, 1)); break;
         case 'mount': {
           // Up onto the horse (or down): a puff of dust and the creak of the saddle.
           const pos = this.player.root.position;
@@ -1562,13 +1525,6 @@ export class View {
           this.fx.sparksAt(new THREE.Vector3(pos.x, 0.3, pos.z), new THREE.Vector3(0, 0.6, 0), e.on ? 14 : 8, 0xc8b890);
           if (e.on) sfx.mount(); else sfx.dismount();
           buzz(e.on ? 18 : 10);
-          break;
-        }
-        case 'shrine': {
-          sfx.shrine(); buzz([20, 30, 40]);
-          const v = this.shrineViews.get(e.id), c = SHRINE_COLOUR[e.kind];
-          if (v) { this.fx.ring(v.g.position.clone().setY(0.05), 2.4, c, 0.7, 0.35); this.fx.sparksAt(v.g.position.clone().setY(1.4), new THREE.Vector3(0, 1.5, 0), 30, c); }
-          this.fx.ding(at(p.pos.x, p.pos.z, 0), c);
           break;
         }
         case 'bodyDrop': if (e.item.rarity === 'epic') sfx.epicDrop(); else sfx.drop(); break; // (into the body: its glitter shows it)
@@ -1589,7 +1545,7 @@ export class View {
           // a proclamation torn; a crate or herb taken, a puff of gold.
           const q = QUESTS.find(x => x.id === e.quest), p0 = at(e.pos.x, e.pos.z, 0.4);
           if (q?.fx === 'fire') { sfx.fireball(); this.fx.sparksAt(p0, new THREE.Vector3(0, 2.2, 0), 26, 0xff7a20); this.fx.ring(at(e.pos.x, e.pos.z, 0.05), 2.4, 0xff8a30, 0.6, 0.3); this.fx.kick(0.25); }
-          else if (q?.fx === 'holy') { sfx.shrine(); this.fx.ding(at(e.pos.x, e.pos.z, 0), 0xfff0a0); this.fx.sparksAt(p0, new THREE.Vector3(0, 1.6, 0), 18, 0xfff4c0); }
+          else if (q?.fx === 'holy') { sfx.holy(); this.fx.ding(at(e.pos.x, e.pos.z, 0), 0xfff0a0); this.fx.sparksAt(p0, new THREE.Vector3(0, 1.6, 0), 18, 0xfff4c0); }
           else if (q?.fx === 'tear') { sfx.pickup(); this.fx.sparksAt(p0, new THREE.Vector3(0, 1.0, 0), 12, 0xe8d8a8); }
           else if (q?.fx === 'plant') { sfx.pickup(); this.fx.ring(at(e.pos.x, e.pos.z, 0.05), 1.6, 0xffd060, 0.5, 0.2); this.fx.sparksAt(p0, new THREE.Vector3(0, 0.8, 0), 10, 0xb8a080); }
           else { sfx.pickup(); this.fx.sparksAt(p0, new THREE.Vector3(0, 1.2, 0), 12, 0xffd860); }
@@ -2135,92 +2091,12 @@ export class View {
     }
   }
 
-  /** A shrine: a stepped stone plinth with three standing stones round it and the old carved pillar on top, a cluster
-   *  of faceted crystals floating over it in the shrine's colour with a soft halo, a slowly turning ring of runes on
-   *  the ground and motes of light drifting up. Once used, the crystals go dark and the magic fades. */
-  private addShrine(id: number, x: number, z: number, kind: ShrineKind) {
-    const c = SHRINE_COLOUR[kind], g = new THREE.Group();
-    const stone = new THREE.MeshStandardMaterial({ color: 0x77716a, roughness: 0.95, flatShading: true });
-    // The stepped plinth.
-    for (const [r, h, y] of [[1.25, 0.22, 0.11], [0.95, 0.2, 0.32]] as const) {
-      const step = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.04, h, 10), stone);
-      step.position.y = y; step.castShadow = step.receiveShadow = true; g.add(step);
-    }
-    // The carved pillar on top, and three standing stones round the plinth.
-    void propGroup('pillar_dec').then(base => {
-      const box = new THREE.Box3().setFromObject(base), k = 1.15 / Math.max(0.01, box.max.y - box.min.y);
-      base.scale.set(k * 1.4, k, k * 1.4); base.position.y = 0.42 - box.min.y * k;
-      g.add(base);
-    }).catch(() => {});
-    void propGroup('rock_c').then(rock => {
-      const box = new THREE.Box3().setFromObject(rock), k = 0.95 / Math.max(0.01, box.max.y - box.min.y);
-      for (let n = 0; n < 3; n++) {
-        const s2 = rock.clone(true), a = n / 3 * Math.PI * 2 + 0.5 + id;
-        s2.scale.set(k * 0.6, k * (0.9 + (n % 2) * 0.3), k * 0.6); s2.position.set(Math.sin(a) * 1.75, -box.min.y * k, Math.cos(a) * 1.75);
-        s2.rotation.y = a + 0.4; g.add(s2);
-      }
-    }).catch(() => {});
-    // The crystals: a tall six-sided one and two smaller ones leaning out from its foot, glowing from inside.
-    const crystalGeo = (h: number, r: number) => new THREE.LatheGeometry([new THREE.Vector2(0, -h / 2), new THREE.Vector2(r, -h * 0.28), new THREE.Vector2(r * 0.9, h * 0.3), new THREE.Vector2(0, h / 2)], 6);
-    const gemMat = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.9, roughness: 0.2, metalness: 0.1, flatShading: true, transparent: true, opacity: 0.92 });
-    const gem = new THREE.Group();
-    gem.add(new THREE.Mesh(crystalGeo(0.95, 0.2), gemMat));
-    for (const [dx, tilt, h] of [[0.16, 0.5, 0.5], [-0.15, -0.45, 0.42]] as const) {
-      const m = new THREE.Mesh(crystalGeo(h, 0.11), gemMat); m.position.set(dx, -0.22, 0.04); m.rotation.z = -tilt; gem.add(m);
-    }
-    // A soft halo round the crystals.
-    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: c, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
-    glow.scale.setScalar(2.4);
-    // The rune ring on the ground: runes drawn round a double circle.
-    const light = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6), new THREE.MeshBasicMaterial({ map: runeTexture(), color: c, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false }));
-    light.rotation.x = -Math.PI / 2; light.position.y = 0.035;
-    // Motes of light drifting up round it.
-    const motes: THREE.Sprite[] = [];
-    for (let n = 0; n < 9; n++) {
-      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: c, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
-      m.scale.setScalar(0.18); m.userData.k = n / 9; motes.push(m); g.add(m);
-    }
-    gem.scale.setScalar(1.4);
-    g.add(gem, glow, light);
-    g.position.set(x, 0, z);
-    this.scene.add(g);
-    this.shrineViews.set(id, { g, gem, glow, light, motes, gemMat });
-  }
-
-  private drawShrines(s: State, px: number, pz: number, dt: number) {
-    const top = 2.25;
-    for (const sh of s.shrines) {
-      const v = this.shrineViews.get(sh.id);
-      if (!v) continue;
-      const live = !sh.used;
-      v.glow.visible = v.light.visible = live;
-      for (const m of v.motes) m.visible = live;
-      // Used: the crystals go dark and settle.
-      v.gemMat.emissiveIntensity = live ? 0.75 + Math.sin(this.time * 2.5 + sh.id) * 0.2 : 0;
-      v.gemMat.color.setHex(live ? v.gemMat.emissive.getHex() : 0x3a3640);
-      v.gem.rotation.y += dt * (live ? 0.8 : 0);
-      v.gem.position.y = v.glow.position.y = live ? top + Math.sin(this.time * 1.6 + sh.id) * 0.1 : top - 0.15;
-      v.glow.scale.setScalar(2.4 + Math.sin(this.time * 2.5 + sh.id) * 0.25);
-      v.light.rotation.z += dt * 0.25;
-      if (live) for (const m of v.motes) {
-        const k = (m.userData.k + this.time * 0.18) % 1, a = m.userData.k * 40 + this.time * 0.6;
-        m.position.set(Math.sin(a) * (0.6 + k * 0.5), 0.5 + k * 2.6, Math.cos(a) * (0.6 + k * 0.5));
-        (m.material as THREE.SpriteMaterial).opacity = Math.sin(k * Math.PI) * 0.85;
-      }
-    }
+  private drawHearth(px: number, pz: number, dt: number) {
     // The Hearthstone's cast: a blue light gathering round him, motes rising.
     if (this.hearthGlow > 0) {
       this.hearthGlow += dt;
       if (Math.random() < dt * 14) { const a = Math.random() * 6.28, r = 0.4 + Math.random() * 0.5; this.fx.sparksAt(new THREE.Vector3(px + Math.sin(a) * r, 0.2 + heightAt(px, pz), pz + Math.cos(a) * r), new THREE.Vector3(0, 1.6, 0), 1, 0x8cc4ff); }
       if (Math.random() < dt * 1.6) this.fx.ring(new THREE.Vector3(px, 0.05 + heightAt(px, pz), pz), 1.1, 0x7fb8ff, 0.6, 0.1, 0.5);
-    }
-    this.aura.visible = !!s.buff;
-    if (s.buff) {
-      const mat = this.aura.material as THREE.MeshBasicMaterial;
-      mat.color.setHex(SHRINE_COLOUR[s.buff.kind]);
-      mat.opacity = s.buff.kills <= 3 ? 0.3 + 0.3 * Math.sin(this.time * 16) : 0.55; // flickers near the end
-      this.aura.position.set(px, 0.04, pz);
-      this.aura.rotation.z += dt * 1.5;
     }
   }
 

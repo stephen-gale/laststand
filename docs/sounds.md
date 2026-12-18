@@ -44,7 +44,7 @@ other) is `docs/sound-libraries.tsv`; this page is the curated part.
 | Druid, nature | abilities | Rogue Waves Druid Magic (2023/8); Bluezone Forest Creature (2020/2) |
 | Grunts and effort voices | `charge`, `hurt`, `die` | SoundBits Vox Hominis (2026/5); Pole Position The Grunts Library (2023/7) |
 | Loot drop, epic drop, pickup | `drop`, `pickup` | ESM Fantasy Game 2 (2026/2); InspectorJ RPG Orchestral Essentials (2023/2); Effectsworks Coinage (2018/3) |
-| Quest, level-up, shrine, Hearthstone | `questDone`, `levelUp`, `shrine`, `hearth` | ESM Fantasy Game 2; InspectorJ RPG Orchestral Essentials; CB Dreamcatcher; Prismo Singing Bowls (2019/5) |
+| Quest, level-up, holy chime, Hearthstone | `questDone`, `levelUp`, `holy`, `hearth` | ESM Fantasy Game 2; InspectorJ RPG Orchestral Essentials; CB Dreamcatcher; Prismo Singing Bowls (2019/5) |
 | Menus, equip, learn | UI | ESM Fantasy Game 2; CB Organic UI (2026/2); 344 Antique Books (2026/1) |
 
 ## Mob voices

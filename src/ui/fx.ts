@@ -200,7 +200,7 @@ export class Fx {
     }
   }
 
-  /** A jagged bolt of lightning between two points, gone in a blink (Shrine of Storms). */
+  /** A jagged bolt of lightning between two points, gone in a blink (a shockwave's crackle). */
   bolt(from: THREE.Vector3, to: THREE.Vector3) {
     const pts: THREE.Vector3[] = [], n = 7;
     for (let k = 0; k <= n; k++) {

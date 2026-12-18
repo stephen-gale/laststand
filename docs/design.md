@@ -8,7 +8,7 @@ the game, as in WoW, so progression has to stay enticing; moment to moment it sh
 
 **No time pressure.** Nothing the player has earned or built may run out with time: no buff timers, no draining
 bars (rage keeps), no countdowns to beat. Time limits add stress the game doesn't want. If something needs to end,
-end it by what the player does (shrine buffs last a number of kills). Cooldowns on abilities are fine; they don't take
+end it by what the player does (kills or actions). Cooldowns on abilities are fine; they don't take
 anything away.
 
 ## Controls (one thumb)
@@ -33,7 +33,7 @@ So it's early WoW: the character's level (to 30) and XP are kept between runs an
 and a talent point, and **talents are what change the abilities** (Cleave, Shockwave, Sweeping Strikes). Gear is
 greens with WoW-style suffixes ("of the Bear") and the Chieftain's occasional named blues; epic and legendary items and
 set bonuses come later. **Run levels** are the difficulty tiers: each much harder, with more XP and better greens, opening only after a
-good deal of progress. **Shrines** give a buff for 15 kills when you walk up to them (no button, no timer). A green flies out in an arc
+good deal of progress. A green flies out in an arc
 trailing green light across the sky and lands under a beam, as Diablo does for legendaries.
 
 ## The world, a run and combat
@@ -118,6 +118,7 @@ Charge and Overpower are WoW's ability names; rename them if this follows the he
 ## Decisions
 | Date | Decision |
 |---|---|
+| 2026-12-18 | **No shrines** (Steve: "Remove the concept of shrines in the game. It's very Diablo and we've moved towards WoW") | The four shrines per zone (Power, Frenzy, Warding, Storms), their buff, its bar under his frame, their map orbs and the Pilgrim/Devout achievements are gone. Older rows mentioning shrines are history. |
 | 2026-12-17 | **Zone music like WoW's** (Steve: "very subtle and can sometimes be mistaken for just ambience"; WoW's own tracks ruled out as Blizzard's, the repo and site being public): the tavern tunes gave way to slow, drum-free CC0 pieces from OpenGameArt (Tsorthan Grove, Umplix, congusbongus and others), two or three for each zone and the city, played now and then with long silences between, never looped; a Music setting (Off, Quiet, Normal, Louder). | Steve |
 | 2026-12-16 | **Dwarves and gnomes taller** (Steve: "Make dwarves a little taller, but still shorter than humans. Make gnomes the size dwarves are now"): dwarves 1.6 m (Rogue 1.55), gnomes 1.45 m (Rogue 1.4), heroes and townsfolk alike; humans stay 1.9 m. |
 | 2026-12-16 | **A dot for auto-equipped gear** (Steve: "Show a notification dot when a new piece of gear is auto equipped"): gear that goes on by itself into an empty slot puts the red dot on the portrait (and the Character button), and on its slot on the Character screen, till the Character screen is left. |

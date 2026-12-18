@@ -7,8 +7,8 @@ import type { Vec } from '../engine/types';
 import type { Place } from '../engine/explore';
 import { GAME_ICONS } from './gameIcons';
 
-/** Something else worth going to: an unused shrine (its colour), loot lying about (its rarity's colour) or a rare elite (silver). */
-export interface Mark { x: number; z: number; kind: 'shrine' | 'loot' | 'giver' | 'flight' | 'rare'; colour: string; glyph?: string }
+/** Something else worth going to: loot lying about (its rarity's colour) or a rare elite (silver). */
+export interface Mark { x: number; z: number; kind: 'loot' | 'giver' | 'flight' | 'rare'; colour: string; glyph?: string }
 /** An objective: where to go (a quest giver's shows their ! or ? in place of the sword). */
 export type Goal = Vec & { glyph?: string };
 
@@ -130,7 +130,7 @@ export class MiniMap {
     // The quest's objectives: the gold sword (as by the quest's mobs' health bars), the three nearest only (the full map
     // has them all); if none is in the window, the nearest sits right on its edge with a pointer beyond it, the way to go.
     const c = Math.cos(turn), sn = Math.sin(turn), rim = r - 9 * S / 100;
-    // Shrines not yet used and loot to pick up, where they're in the window.
+    // Loot to pick up, givers and the like, where they're in the window.
     for (const m of marks) {
       const dx = m.x - p.x, dz = m.z - p.z, x = (dx * c - dz * sn) * PX * k, y = (dx * sn + dz * c) * PX * k;
       if (Math.hypot(x, y) < rim) mark(g, r + x, r + y, 10 * S / 100, m);
@@ -217,7 +217,7 @@ function glyphMark(g: CanvasRenderingContext2D, x: number, y: number, size: numb
   g.restore();
 }
 
-/** A shrine: a glowing orb in its colour. Loot: a cut gem in its rarity's colour (as the gem in its beam). */
+/** Loot: a cut gem in its rarity's colour (as the gem in its beam). */
 export function mark(g: CanvasRenderingContext2D, x: number, y: number, size: number, m: Mark) {
   if (m.kind === 'giver') { glyphMark(g, x, y, size * 1.9, m.glyph ?? '!', m.colour); return; }
   if (m.kind === 'flight') {
@@ -243,8 +243,7 @@ export function mark(g: CanvasRenderingContext2D, x: number, y: number, size: nu
   g.save(); g.translate(x, y); g.lineJoin = 'round';
   g.shadowColor = m.colour; g.shadowBlur = size * 0.6;
   g.beginPath();
-  if (m.kind === 'shrine') g.arc(0, 0, h * 0.8, 0, Math.PI * 2);
-  else { g.moveTo(0, -h); g.lineTo(h * 0.75, 0); g.lineTo(0, h); g.lineTo(-h * 0.75, 0); g.closePath(); }
+  { g.moveTo(0, -h); g.lineTo(h * 0.75, 0); g.lineTo(0, h); g.lineTo(-h * 0.75, 0); g.closePath(); }
   g.fillStyle = m.colour; g.fill();
   g.shadowBlur = 0; g.lineWidth = Math.max(1.5, size * 0.14); g.strokeStyle = '#000000d0'; g.stroke();
   g.fillStyle = '#ffffffcc'; g.beginPath(); g.arc(-h * 0.2, -h * 0.25, h * 0.22, 0, Math.PI * 2); g.fill();

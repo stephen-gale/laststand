@@ -254,13 +254,6 @@ body.menu #subzone { display: none; }
 :root { --dot: #e0342a; }
 #face.dot::after { content: ''; position: absolute; top: 0; right: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--dot);
   box-shadow: 0 0 0 2px #0a0809, 0 0 8px #ff4a3a88; }
-/* The shrine buff under his bars: its colour, its name, and a bar showing the kills left. */
-#buff { display: none; position: relative; isolation: isolate; width: 100%; padding: 2px 6px; border-radius: 2px; font-size: 11px; font-weight: 700; white-space: nowrap; text-overflow: ellipsis;
-  overflow: hidden; background: #000a; border: 1px solid var(--c, #fff); color: var(--text); text-shadow: 0 1px 2px #000; }
-#buff.on { display: block; }
-#buff::before { content: ''; position: absolute; inset: 0; width: calc(var(--left, 1) * 100%); background: var(--c, #fff); opacity: .28; z-index: -1; }
-#buff[data-kind="power"] { --c: #c84030; } #buff[data-kind="frenzy"] { --c: #c88a30; }
-#buff[data-kind="warding"] { --c: #4a8ac8; } #buff[data-kind="storm"] { --c: #8a5ac8; }
 
 /* Movement: drag anywhere above the buttons; a stick appears under the thumb. */
 #stickzone { position: fixed; left: 0; right: 0; top: 70px; bottom: 0; }

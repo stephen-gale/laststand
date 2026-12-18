@@ -24,7 +24,6 @@ export interface Stats {
   damageTaken: number;
   kills: Record<string, number>; // by enemy type
   itemsFound: number;
-  shrinesUsed: number;
   dodges: number;
   campsCleared: number;
   quests: number; // handed in
@@ -38,7 +37,7 @@ export interface Stats {
 
 const KEY = 'warrior-stats';
 export const emptyStats = (): Stats => ({ timePlayed: 0, enemiesDefeated: 0, runs: 0, runsCompleted: 0, fastestRun: 0, deaths: 0, bossesSlain: 0, bestLevel: 1, mostKillsInRun: 0,
-  longestRun: 0, parries: 0, overpowers: 0, charges: 0, crits: 0, damageDealt: 0, damageTaken: 0, kills: {}, itemsFound: 0, shrinesUsed: 0,
+  longestRun: 0, parries: 0, overpowers: 0, charges: 0, crits: 0, damageDealt: 0, damageTaken: 0, kills: {}, itemsFound: 0,
   dodges: 0, campsCleared: 0, quests: 0, questZones: {}, zones: {}, blues: 0, earned: {} });
 
 /** Saved stats as they stand now: the red canyons' code name was `savanna` till 2026-12-15 (now `canyons`), so its
@@ -63,7 +62,7 @@ export function loadStats(): Stats {
 export const ACCOUNT_KEY = 'warrior-account';
 /** One set of stats added into another: counts summed, bests kept. */
 export function rollUp(into: Stats, s: Partial<Stats>) {
-  const sums = ['timePlayed', 'enemiesDefeated', 'runs', 'runsCompleted', 'deaths', 'bossesSlain', 'parries', 'overpowers', 'charges', 'crits', 'damageDealt', 'damageTaken', 'itemsFound', 'shrinesUsed', 'dodges', 'campsCleared', 'quests', 'blues'] as const;
+  const sums = ['timePlayed', 'enemiesDefeated', 'runs', 'runsCompleted', 'deaths', 'bossesSlain', 'parries', 'overpowers', 'charges', 'crits', 'damageDealt', 'damageTaken', 'itemsFound', 'dodges', 'campsCleared', 'quests', 'blues'] as const;
   for (const k of sums) into[k] += s[k] ?? 0;
   into.bestLevel = Math.max(into.bestLevel, s.bestLevel ?? 1);
   into.mostKillsInRun = Math.max(into.mostKillsInRun, s.mostKillsInRun ?? 0);
@@ -120,7 +119,6 @@ export function track(events: GameEvent[], s: State) {
       case 'bossDown': st.bossesSlain++; break;
       case 'levelUp': st.bestLevel = Math.max(st.bestLevel, e.level); break;
       case 'pickup': st.itemsFound++; if (e.item.rarity === 'blue') st.blues++; break;
-      case 'shrine': st.shrinesUsed++; break;
       case 'dodge': st.dodges++; break;
       case 'campCleared': st.campsCleared++; break;
       case 'questDone': {

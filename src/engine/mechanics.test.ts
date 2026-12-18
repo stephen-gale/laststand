@@ -1,6 +1,6 @@
-// docs/mechanics.md must keep up with the game: every talent, shrine and enemy listed, with the real numbers.
+// docs/mechanics.md must keep up with the game: every talent and enemy listed, with the real numbers.
 import { describe, expect, it } from 'vitest';
-import { ARCHER_TALENTS, MAGE_TALENTS, PALADIN_TALENTS, PRIEST_TALENTS, ROGUE_TALENTS, WARLOCK_TALENTS, DRUID_TALENTS, SHAMAN_TALENTS, SHRINE_NAMES, TALENTS, XP } from './talents';
+import { ARCHER_TALENTS, MAGE_TALENTS, PALADIN_TALENTS, PRIEST_TALENTS, ROGUE_TALENTS, WARLOCK_TALENTS, DRUID_TALENTS, SHAMAN_TALENTS, TALENTS, XP } from './talents';
 import { BRACKETS, CLOTH_BRACKETS, MAIL_BRACKETS, MAGE_SUFFIXES, STAT_NAMES, SUFFIXES } from './loot';
 import { ABILITIES, DEFENCE, WEAPON_TYPES } from './tuning';
 import { ENEMIES, ENEMY_NAMES, type EnemyType } from './tuning';
@@ -18,8 +18,7 @@ describe('docs/mechanics.md', () => {
     }
   });
 
-  it('lists every shrine and suffix', () => {
-    for (const s of Object.values(SHRINE_NAMES)) expect(row(s.name), s.name).toBeDefined();
+  it('lists every suffix', () => {
     for (const s of [...SUFFIXES, ...MAGE_SUFFIXES]) expect(row(s.name), s.name).toBeDefined();
   });
 

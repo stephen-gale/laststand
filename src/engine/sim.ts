@@ -8,7 +8,7 @@ import {
 import type { CampState, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, QuestNode, Shot, Recent, State, Vec } from './types';
 import { contactAt, destFor, layNodes } from './errands';
 import { markMobs, type MarkKind } from './landmarks';
-import { DIFFICULTY, EASY, NORMAL, mobBase, MAX_LEVEL, QUESTS, SHRINE, XP, killQuest, type QuestDef, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
+import { DIFFICULTY, EASY, NORMAL, mobBase, MAX_LEVEL, QUESTS, XP, killQuest, type QuestDef, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
 import { BASE_OF, LOOT, EPIC, isCaster, epicItem, epicsLeft, heldBracket, type Item, type ItemKind, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
 import { along, route } from './nav';
 import { GIVER_SPOTS, inTown } from './town';
@@ -108,7 +108,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
     camps: freshCamps(worldSeed, z),
     level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], have: { ...build.have },
     kills: 0, killsBy: {}, givers: [], questZone: 'forest', quests: 0, boss: null, recent: { zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))), paths: (build.recent?.paths ?? Object.keys(build.recent?.done ?? {}) as Ground[]).filter(k => (ZONES as string[]).includes(k)), explored: Object.fromEntries(Object.entries(build.recent?.explored ?? {}).filter(([k]) => (ZONES as string[]).includes(k)).map(([k, v]) => [k, [...(v ?? [])]])) }, // (paths: a character from before flight masters were found keeps the zones it's handed quests in) // (been: a character from before it was kept starts with the zones flown to lately)
-    shrines: z.shrines.map(sh => ({ id: sh.id, kind: sh.kind, used: false })), buff: null, zapT: 0, place: z.kind === 'town' ? 'town' : null };
+    place: z.kind === 'town' ? 'town' : null };
   s.player.hp = s.player.maxHp = mods(s).maxHp;
   updatePet(s, []); // (her pet at her side from the start)
   // (The first quests from numbers of their own, so the run's own come out as they would.)
@@ -533,33 +533,6 @@ function updateLoot(s: State, ev: GameEvent[], all = false, bagFull = false) {
   });
 }
 
-/** Shrines: walk up to an unused one and its buff starts (replacing any other). Shrine of Storms zaps nearby enemies
- *  while it lasts. */
-function updateShrines(s: State, ev: GameEvent[]) {
-  const p = s.player, z = zone(s.worldSeed);
-  for (const sh of s.shrines) {
-    if (sh.used) continue;
-    const at = z.shrines.find(d => d.id === sh.id)!;
-    if (len(sub(p.pos, at)) > SHRINE.reach) continue;
-    sh.used = true; s.buff = { kind: sh.kind, kills: SHRINE.kills }; s.zapT = 0;
-    ev.push({ type: 'shrine', id: sh.id, kind: sh.kind });
-  }
-  if (!s.buff) return;
-  if (s.buff.kind === 'storm') {
-    s.zapT -= TICK;
-    if (s.zapT <= 0) {
-      const st = SHRINE.storm, near = s.enemies.filter(e => targetable(e) && len(sub(e.pos, p.pos)) < st.range)
-        .sort((a, b) => len(sub(a.pos, p.pos)) - len(sub(b.pos, p.pos))).slice(0, st.targets);
-      if (near.length) {
-        s.zapT = st.every;
-        ev.push({ type: 'zap', from: { ...p.pos }, to: near.map(e => ({ ...e.pos })) });
-        for (const e of near) damageEnemy(s, e, st.damage, norm(sub(e.pos, p.pos)), 1, false, 'zap', 0, ev);
-      }
-    }
-  }
-  if (s.buff.kills <= 0) { ev.push({ type: 'buffEnd', kind: s.buff.kind }); s.buff = null; }
-}
-
 /** Whether something of radius `r` can stand at `c` (its middle and its edges all on open ground). */
 const fits = (z: ReturnType<typeof zone>, c: Vec, r: number) =>
   standable(z, c) && [[r, 0], [-r, 0], [0, r], [0, -r]].every(([dx, dz]) => standable(z, { x: c.x + dx, z: c.z + dz }));
@@ -627,8 +600,7 @@ function updateHearth(s: State, hp0: number, ev: GameEvent[]) {
 /** Off to another zone (flown from a flight master, hearthed home to the city, or walked through a pass): its camps
  *  asleep, whatever was about here is left behind (loot lying about comes with you), and you land by its flight master
  *  (or, walked over through a pass, just inside the mouth of the way back, as far across it as you were and facing on
- *  the way you were going, so you walk on without a break). Every zone is one fixed map (plans.ts).
- *  Its shrines are fresh: each works once a visit. */
+ *  the way you were going, so you walk on without a break). Every zone is one fixed map (plans.ts). */
 function travel(s: State, to: ZoneKind, ev: GameEvent[], from?: ZoneKind, across = 0) {
   updateLoot(s, ev, true);
   const was = { ...s.player.pos };
@@ -637,7 +609,6 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[], from?: ZoneKind, across
   if (to !== 'town') remember(s.recent.zones, to, FRESH.zones);
   const z = zone(s.worldSeed), p = s.player;
   s.camps = freshCamps(s.worldSeed, z);
-  s.shrines = z.shrines.map(sh => ({ id: sh.id, kind: sh.kind, used: false }));
   s.enemies = []; s.shots = []; s.boss = null; s.trap = null; s.place = null;
   // (Walked in through a pass from the zone next door: you arrive on the road just inside its way back.)
   const back = from ? z.exits?.find(e => e.to === from) : undefined;
@@ -769,7 +740,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   s.enemies = s.enemies.filter(e => !gone(e));
   updateCamps(s, ev);
   updateLair(s, ev);
-  if (s.phase === 'fight') { updateShrines(s, ev); updateLoot(s, ev, false, input.bagFull); updateCave(s, ev); updateCrumb(s, ev); updateDiscover(s, ev); }
+  if (s.phase === 'fight') { updateLoot(s, ev, false, input.bagFull); updateCave(s, ev); updateCrumb(s, ev); updateDiscover(s, ev); }
   if (p.hp <= 0) die(s, ev);
   return { state: s, events: ev };
 }
@@ -1488,7 +1459,6 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     rollJunk(s, e, ev);
     s.kills++;
     s.killsBy[e.type] = (s.killsBy[e.type] ?? 0) + 1;
-    if (s.buff) s.buff.kills--; // a shrine's buff wears off after so many kills
     const xp = Math.round(XP[e.type] * mobScale(e.level).xp * xpFor(e.level, s.level));
     if (xp > 0) gainXp(s, Math.max(1, xp), e.pos, ev); // (grey mobs give none)
     // The quest: a collect quest's mobs each have a chance of giving one of its items; a slay quest counts its kills; a

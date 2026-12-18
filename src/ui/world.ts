@@ -205,7 +205,7 @@ function parts(kind: string, g: GLTF) {
   return list;
 }
 
-/** One prop as an ordinary group of meshes (for the odd piece placed by hand, such as a shrine's plinth). */
+/** One prop as an ordinary group of meshes (for the odd piece placed by hand). */
 /** Flat things lifted a hair off the ground, so they don't flicker against it as the camera moves. */
 const LIFT: Record<string, number> = { hw_dirt_grave: 0.04, floor_tile: 0.09 }; // (the crypt's tiles sit over its floor, which sits over the forest's ground)
 
