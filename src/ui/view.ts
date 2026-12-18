@@ -1599,10 +1599,10 @@ export class View {
         case 'shoot': this.shotAt = 0; break;
         case 'shotHit': sfx.land(missileOf(e.kind, e.ability, this.cls)); this.fx.sparksAt(at(e.pos.x, e.pos.z, 1.1), new THREE.Vector3(0, 0.5, 0), 8, e.kind === 'spell' ? 0xffb070 : e.kind === 'fireball' ? 0xff8a30 : e.kind === 'waterbolt' ? 0x70e0ff : e.kind === 'lightning' ? 0xc8f4ff : e.kind === 'rock' ? 0xb0a070 : e.kind === 'hex' ? 0x80ff60 : e.kind === 'shadow' ? 0xb070ff : e.kind === 'moonfire' ? 0xffb0f0 : 0xfff0c0); break;
         case 'miss': {
-          // Your blow dodged or parried: the word over it, and a clink for a parry.
+          // Your blow missed, resisted, dodged or parried: the word over it, and a clink for a parry.
           const v = this.enemies.get(e.id);
           if (e.how === 'parry') sfx.blocked();
-          this.fx.text(at(e.pos.x, e.pos.z, 0.3), e.how === 'dodge' ? 'Dodge' : 'Parry', 'miss');
+          this.fx.text(at(e.pos.x, e.pos.z, 0.3), e.how === 'dodge' ? 'Dodge' : e.how === 'parry' ? 'Parry' : e.how === 'resist' ? 'Resist' : 'Miss', 'miss');
           if (v) v.flashT = 0.04;
           break;
         }
@@ -1732,7 +1732,7 @@ export class View {
           if (k && Math.random() < 0.35) sfx.voice(k.type, 'x'); // (a grunt on some blows, not all)
           break;
         }
-        case 'hurt': sfx.hurt(); buzz(40); this.playerFlash = 0.15; this.fx.kick(0.35); this.fx.text(at(p.pos.x, p.pos.z), `-${e.damage}`, 'hurt');
+        case 'hurt': sfx.hurt(); buzz(e.crush ? [30, 20, 60] : 40); this.playerFlash = e.crush ? 0.25 : 0.15; this.fx.kick(e.crush ? 0.6 : 0.35); this.fx.text(at(p.pos.x, p.pos.z), e.crush ? `-${e.damage} (Crushing)` : `-${e.damage}`, 'hurt');
           if (p.action.kind === 'none') once(this.player, hurtClip(this.player, 'Hit_A', this.hits++), 0.05, 1.5);
           break;
         case 'blocked': sfx.blocked(); buzz(12); this.fx.kick(0.15); this.fx.sparksAt(at(p.pos.x, p.pos.z, 1.1), new THREE.Vector3(0, 0, -1), 5, 0xc8d8ff);

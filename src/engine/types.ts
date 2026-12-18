@@ -172,7 +172,7 @@ export type GameEvent =
   | { type: 'hit'; id: number; damage: number; pos: Vec; heavy: boolean; hitstop: number; kind: HitKind; crit: boolean }
   | { type: 'shot'; id: number; kind: Shot['kind']; mine: boolean; ability?: Shot['ability'] }
   | { type: 'shotHit'; kind: Shot['kind']; pos: Vec; ability?: Shot['ability'] }
-  | { type: 'miss'; id: number; pos: Vec; how: 'dodge' | 'parry' } // your blow dodged or parried by an enemy
+  | { type: 'miss'; id: number; pos: Vec; how: 'miss' | 'resist' | 'dodge' | 'parry' } // your blow missed (a spell resisted), or dodged or parried by an enemy
   | { type: 'kill'; id: number; pos: Vec }
   | { type: 'charge' }
   | { type: 'throw' } // (the Paladin's Hammer of Justice leaves his hand)
@@ -180,7 +180,7 @@ export type GameEvent =
   | { type: 'windup'; id: number }
   | { type: 'interrupted'; id: number; by?: AbilityId } // a caster's spell broken off (by: the interrupt that did it, if one did)
   | { type: 'enemySwing'; id: number }
-  | { type: 'hurt'; damage: number }
+  | { type: 'hurt'; damage: number; crush?: true } // (crush: a crushing blow, from one three or more levels above you)
   | { type: 'blocked'; id: number; damage: number }
   | { type: 'parry'; id: number; pos: Vec } // you parried an enemy's blow
   | { type: 'dodge'; id: number } // you dodged an enemy's blow (or shot)

@@ -2,7 +2,7 @@
 // every level past the first gives a talent point, and talents are what change the abilities. Gear (green items, see
 // loot.ts) adds stats. Each run also has a quest (its items summon the Chieftain, whose death completes the run).
 // All numbers here; their effects are read through mods() below.
-import { pace, ABILITIES, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, PASSIVES, TWIN, ownMove, rankLevels, RANK, LEVELLING, ZONE_LEVEL, type AbilityId, type EnemyType, type Ground, type PetFamily, type RageAbility } from './tuning';
+import { pace, ABILITIES, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, LEVEL_GAP, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, PASSIVES, TWIN, ownMove, rankLevels, RANK, LEVELLING, ZONE_LEVEL, type AbilityId, type EnemyType, type Ground, type PetFamily, type RageAbility } from './tuning';
 import type { Recent, State } from './types';
 import type { DungeonKind } from './world';
 import { CLASS_BASE_STATS, CLASS_STAT_FX, OWN_RATING, PRIMARY, isRanged, levelFx, levelScale, ratingFor, type ClassId, type ItemKind, type Kit, type Style } from './loot';
@@ -34,7 +34,7 @@ export interface Effects {
   rageHeal?: number; // Thunder Clap heals this fraction of max health
   rampage?: number; // 1: Thunder Clap hitting three or more enemies gives some rage back
   armour?: number; // gear: armour (cuts hits, by the attacker's level)
-  expertise?: number; // −chance for enemies to dodge or parry your blows
+  expertise?: number; // −chance for your blows to miss, or enemies to dodge or parry them
   // The Archer's (each the twin of a Knight's above; the Mage's talents use the same)
   multishot?: number; // per rank: Multi-Shot hits one more enemy (Improved Cleave's twin)
   concCd?: number; // −fraction Concussive Shot cooldown (Improved Charge's)
@@ -306,6 +306,27 @@ const clamp = (v: number, [lo, hi]: readonly [number, number]) => Math.min(hi, M
 /** What your hits do to a mob of `mob` level (×), and what its hits do to you (×). */
 export const dealtBy = (mob: number, me: number) => clamp(Math.pow(MOB.step, me - mob), MOB.dealt);
 export const takenFrom = (mob: number, me: number) => clamp(Math.pow(MOB.step, mob - me), MOB.taken);
+/** The hit table against a mob `gap` levels above you (below: negative), as Classic WoW's (LEVEL_GAP): your chance to
+ *  miss, and its to dodge and parry (`parry` only if it's armed; `kind` spell: a miss is a resist, no dodge or parry;
+ *  ranged: no parry). */
+export const hitTable = (gap: number, kind: 'melee' | 'ranged' | 'spell', armed: boolean) => {
+  const G = LEVEL_GAP, far = gap >= G.far;
+  if (kind === 'spell') return { miss: Math.min(G.spellMax, Math.max(G.spellMin, far ? G.spellFar + G.spellFarPer * (gap - G.far) : G.spell + G.spellPer * gap)), dodge: 0, parry: 0 };
+  const near = Math.max(0, G.dodge + G.dodgePer * gap);
+  return {
+    miss: far ? G.missFar + G.missFarPer * gap : Math.max(0, G.miss + G.missPer * gap),
+    dodge: Math.max(DEFENCE.mobMin, near),
+    parry: kind === 'melee' && armed ? (far ? G.parryFar + G.parryFarPer * (gap - G.far) : near) : 0,
+  };
+};
+/** A glancing blow (auto-attack swings only): its chance against a mob `gap` levels above you, and the share of the
+ *  hit it does, `lo` to `hi` (rolled between). */
+export const glancing = (gap: number) => {
+  const G = LEVEL_GAP, d = 5 * gap, [la, lb, lm] = G.glanceLo, [ha, hb, hmin, hmax] = G.glanceHi;
+  return { chance: Math.min(1, Math.max(0, G.glance + G.glancePer * gap)), lo: Math.max(0.01, Math.min(lm, la - lb * d)), hi: Math.max(hmin, Math.min(hmax, ha - hb * d)) };
+};
+/** A mob `gap` levels above you: its chance to crush you (×LEVEL_GAP.crushMult), none under three above. */
+export const crushing = (gap: number) => gap >= LEVEL_GAP.far ? Math.min(1, LEVEL_GAP.crush + LEVEL_GAP.crushPer * (gap - LEVEL_GAP.far)) : 0;
 /** Mobs of levels 1–5 are gentler, to learn on: `EASY` of the health and damage (and a new character's quests ask half). */
 export const EASY = { below: 10, hp: 0.7, damage: 0.7 };
 export const mobScale = (level: number) => { const easy = level < EASY.below, p = pace(Math.max(1, level)); return { hp: MOB.hp * Math.pow(RUN.hp, (p - 1) / 6) * (easy ? EASY.hp : 1), damage: Math.pow(RUN.damage, (p - 1) / 6) * (easy ? EASY.damage : 1), xp: Math.pow(RUN.xp, (p - 1) / 6) }; };

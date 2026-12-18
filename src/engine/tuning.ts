@@ -439,11 +439,36 @@ export const MOUNT_LEVEL = 40; // (WoW's)
 /** Defence and the hit table. Yours: dodge (base + Agility), parry (by style + Strength), block (a shield: base + per
  *  class of shield) stopping `blockReduce` of a hit; armour cuts what lands (armour / (armour + armourK × the
  *  attacker's level scale): a set of your level's takes off about a fifth). Theirs: every enemy dodges, armed ones
- *  parry too, more the higher their level above yours. */
+ *  parry too, more the higher their level above yours (LEVEL_GAP). */
 export const DEFENCE = {
   armourK: 128, max: 0.3, blockMax: 0.5,
   dodge: 0.05, parry: { shield: 0.08, two: 0.05, dual: 0.05 } as Record<Style, number>, block: 0.1, blockPer: 0.01, blockReduce: 0.6,
-  mob: 0.06, mobPer: 0.02, mobMin: 0.03, mobMax: 0.25, // (even mobs below you dodge now and then, so Overpower comes up)
+  mobMin: 0.03, // (even mobs well below you dodge now and then, so Overpower comes up)
+};
+/** The level gap, as Classic WoW's hit tables (warcraft.wiki.gg: Attack table, Hit cap, Glancing blow, Crushing blow;
+ *  a mob's defence and your weapon skill are 5 a level, so a level is 5 points). Against a mob `gap` levels above you:
+ *  - you **miss** 5% + 0.5% a level up to two above, then 2% + 2% a level (8% at three, 10% at four);
+ *  - it **dodges** 5% + 0.5% a level; armed ones **parry** as often up to two above, then 14% (+1.5% a level past three);
+ *    shots can be dodged but not parried;
+ *  - a **spell** (the casters' bolts and spells) can't be dodged or parried but misses (resisted) 4% + 1% a level up to
+ *    two above, then 17% + 11% a level (28% at four);
+ *  - **glancing blows**: 10% of your auto-attack swings + 10% a level (40% at three), each doing between `glanceLo` and
+ *    `glanceHi` of the hit, less the wider the gap (about 95% even, 65% at three, 45% at four), and never a crit;
+ *  - your crits come 1% a level less;
+ *  - its blows **crush** (×1.5) once it's three or more above you: 15% + 10% a level (25% at four), unless
+ *    dodged, parried or blocked; and your dodge, parry and block are 0.2% a level less.
+ *  Below you, all of it eases off the same way (no miss, glance or crush under 0). */
+export const LEVEL_GAP = {
+  far: 3, // (where the steep part starts)
+  miss: 0.05, missPer: 0.005, missFar: 0.02, missFarPer: 0.02,
+  dodge: 0.05, dodgePer: 0.005,
+  parryFar: 0.14, parryFarPer: 0.015,
+  spell: 0.04, spellPer: 0.01, spellFar: 0.17, spellFarPer: 0.11, spellMin: 0.01, spellMax: 0.99,
+  glance: 0.1, glancePer: 0.1, // (chance)
+  glanceLo: [1.3, 0.05, 0.91] as const, glanceHi: [1.2, 0.03, 0.2, 0.99] as const, // (per point of the gap: 5 a level)
+  critPer: 0.01,
+  crush: 0.15, crushPer: 0.1, crushMult: 1.5,
+  avoidPer: 0.002,
 };
 
 /** Rage: 0–100. Your main-hand swings give `swing` × the swing's seconds (the off hand half), taking damage gives
