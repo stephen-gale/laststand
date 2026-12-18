@@ -389,6 +389,15 @@ async function start() {
     tipEl.style.bottom = `${Math.min(innerHeight - tipEl.offsetHeight - 8, innerHeight - r.top + 14)}px`;
   };
   const hideTip = () => { tipEl.hidden = true; };
+  /** The buttons bottom left (Hearthstone, bag, Auto-run): a tap does what it does; held, its tooltip shows instead, as
+   *  the abilities' (Steve, 2026-12-18), and lifting then doesn't tap. */
+  const holdTip = (btn: HTMLElement, html: () => string, tap: () => void) => {
+    let hold = 0, tipped = false;
+    btn.addEventListener('pointerdown', () => { tipped = false; clearTimeout(hold); hold = window.setTimeout(() => { if (state.phase !== 'fight' || paused) return; tipped = true; showTip(html(), btn); buzz(8); }, HOLD_MS); });
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave'] as const) btn.addEventListener(ev, () => { clearTimeout(hold); if (tipped) hideTip(); });
+    btn.addEventListener('contextmenu', e => e.preventDefault()); // (no long-press menu over it)
+    btn.addEventListener('click', () => { if (tipped) { tipped = false; return; } tap(); });
+  };
   /** What a ding brings, shown one card at a time; the first talent point brings a card explaining talents too, with the
    *  building where this class learns them (`building`). */
   type Learned = ReturnType<typeof learnedAt>[number] & { building?: { kind: string; scale: number; sy?: number }; seen?: () => void };
@@ -699,7 +708,9 @@ async function start() {
   let autoRunSeed = state.worldSeed;
   controls.onAutoRun = on => { autoRunBtn.classList.toggle('on', on); autoRunBtn.setAttribute('aria-pressed', String(on)); };
   autoRunBtn.addEventListener('pointerdown', e => e.preventDefault());
-  autoRunBtn.addEventListener('click', () => { unlockAudio(); if (!paused && state.phase !== 'dead') controls.setAutoRun(!controls.autoRun); });
+  holdTip(autoRunBtn, () => `<div class="head"><div class="ic bagic"><img src="${autoRunCv.toDataURL()}" alt=""></div><div><h3>Auto-run</h3><small>${controls.autoRun ? 'On' : 'Off'}</small></div></div>`
+    + '<p class="what">Run on by yourself the way the camera faces. Swipe over your character to steer; tap again, or move yourself, to stop.</p>',
+    () => { unlockAudio(); if (!paused && state.phase !== 'dead') controls.setAutoRun(!controls.autoRun); });
   /** The bag's picture on the bag button and Loot, kept to the biggest bag bought. */
   let bagShown = -1;
   const showBag = () => {
@@ -713,11 +724,7 @@ async function start() {
   procs.append(lootBtn); // (in the pop-ups' row, after Overpower and Execute: all three in a row when they're up)
   lootBtn.addEventListener('click', () => { if (!paused && state.phase === 'fight') pendingLoot = true; });
   deathBox.addEventListener('click', e => { if (!(e.target as HTMLElement).closest('button') || paused) return; if (state.phase === 'dead') pendingRelease = true; else if (canRevive(state)) pendingRevive = true; });
-  // A tap casts it; held, its tooltip shows instead (and lifting then doesn't cast).
-  let hearthHold = 0, hearthTipped = false;
-  hearthBtn.addEventListener('pointerdown', () => { hearthTipped = false; clearTimeout(hearthHold); hearthHold = window.setTimeout(() => { if (state.phase !== 'fight' || paused) return; hearthTipped = true; showTip(hearthTip(), hearthBtn); buzz(8); }, HOLD_MS); });
-  for (const ev of ['pointerup', 'pointercancel', 'pointerleave'] as const) hearthBtn.addEventListener(ev, () => { clearTimeout(hearthHold); if (hearthTipped) hideTip(); });
-  hearthBtn.addEventListener('click', () => { if (hearthTipped) { hearthTipped = false; return; } if (!paused && state.phase === 'fight') { pendingHearth = true; controls.setAutoRun(false); } });
+  holdTip(hearthBtn, hearthTip, () => { if (!paused && state.phase === 'fight') { pendingHearth = true; controls.setAutoRun(false); } });
 
   const pauseBtn = $('pause'), statsBtn = $('statsbtn');
   // Stats: a bar-chart button in the top right of the home screen.
@@ -1552,11 +1559,11 @@ async function start() {
   });
   // The bag, above the Hearthstone (Steve, 2026-12-18): the inventory, on a screen of its own.
   bagBtn.addEventListener('pointerdown', e => e.preventDefault());
-  bagBtn.addEventListener('click', () => {
-    if (paused || state.phase !== 'fight') return;
-    unlockAudio(); paused = true; keepRun(); void pushNow(); sfx.pick();
-    bagScreen('pause');
-  });
+  holdTip(bagBtn, () => { const t = profile.bags ?? 0, free = bagSize(profile) - profile.bag.length;
+    return `<div class="head"><div class="ic bagic">${bagImg(t)}</div><div><h3>${t ? BAG.bags[t - 1].name : 'Satchel'}</h3><small>${bagSize(profile)} slot bag</small></div></div>`
+      + `<div class="row"><span>${profile.bag.length} / ${bagSize(profile)} used</span><span${free <= 0 ? ' class="nouse"' : ''}>${free} free</span></div>`
+      + `<p class="what">Your inventory. Tap to open it.${nextBag(profile) ? ' Bigger bags are sold at the market.' : ''}</p>`; },
+    () => { if (paused || state.phase !== 'fight') return; unlockAudio(); paused = true; keepRun(); void pushNow(); sfx.pick(); bagScreen('pause'); });
   pauseBtn.addEventListener('click', () => {
     if (paused) return;
     paused = true;
