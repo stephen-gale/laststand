@@ -50,7 +50,7 @@ button { font-family: var(--body); }
 body.menu #quests { display: none; }
 /* The Hearthstone: a round button on the right, in reach of the thumb; glowing while it's cast. */
 #hearth { position: fixed; left: 14px; bottom: calc(env(safe-area-inset-bottom) + 22px); width: 54px; height: 54px; padding: 4px; border-radius: 50%; z-index: 3;
-  background: radial-gradient(circle at 50% 35%, #2a3a52, #0c1018 75%); border: 0; box-shadow: var(--frame-gold), 0 4px 10px #000a; }
+  background: radial-gradient(circle at 50% 35%, #2a3a52, #0c1018 75%); border: 0; box-shadow: 0 0 0 1px #000, 0 0 0 3px #8a8270, 0 0 0 4px #000, 0 4px 10px #000a; }
 #hearth svg { width: 100%; height: 100%; display: block; }
 #hearth.casting { box-shadow: 0 0 0 2px #0a0809, 0 0 16px #5fb0ff, 0 0 30px #5fb0ff88; animation: hearthpulse 1s ease-in-out infinite alternate; }
 @keyframes hearthpulse { to { box-shadow: 0 0 0 2px #0a0809, 0 0 24px #9fd0ff, 0 0 40px #5fb0ffaa; } }
@@ -64,15 +64,16 @@ body.menu #quests { display: none; }
 @keyframes lootglint { to { box-shadow: var(--frame-gold), 0 0 24px #ffe490cc, 0 4px 10px #000a; } }
 #loot.hidden, body.menu #loot, body.ghost #loot, body.fallen #loot { display: none; }
 /* Auto-run beside the Hearthstone, and Use (in Loot's place): painted from his own boots and gloves (gearIcons.ts),
-   in an ability button's steel rim; Auto-run lit gold while he runs on by himself (tap again to stop). */
+   in an ability button's steel rim, in full colour (Steve: dimmed it looked disabled); Auto-run pulsing gently while he
+   runs on by himself (tap again to stop). */
 #autorun { position: fixed; left: 78px; bottom: calc(env(safe-area-inset-bottom) + 24px); width: 52px; height: 52px; padding: 0; border-radius: 50%; z-index: 3; border: 0; background: #140c06;
   box-shadow: 0 0 0 1px #000, 0 0 0 3px #8a8270, 0 0 0 4px #000, 0 5px 12px #000d; }
 .gearcv { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); border-radius: 50%; display: block; pointer-events: none; box-shadow: inset 0 0 0 1px #000; }
-#autorun .gearcv { filter: brightness(.8) saturate(.75); }
 #autorun:active { transform: scale(0.94); }
-#autorun.on { box-shadow: 0 0 0 1px #000, 0 0 0 3px #e8c872, 0 0 0 4px #000, 0 0 16px #e8c87299, 0 5px 12px #000d; animation: autorunglow 1s ease-in-out infinite alternate; }
-#autorun.on .gearcv { filter: none; }
-@keyframes autorunglow { to { box-shadow: 0 0 0 1px #000, 0 0 0 3px #e8c872, 0 0 0 4px #000, 0 0 26px #e8c872cc, 0 5px 12px #000d; } }
+#autorun.on { animation: autorunpulse 1.6s ease-in-out infinite alternate; }
+#autorun.on .gearcv { animation: autorunlit 1.6s ease-in-out infinite alternate; }
+@keyframes autorunpulse { from { transform: scale(1); } to { transform: scale(1.07); box-shadow: 0 0 0 1px #000, 0 0 0 3px #a89e88, 0 0 0 4px #000, 0 0 18px #ffd89088, 0 5px 12px #000d; } }
+@keyframes autorunlit { to { filter: brightness(1.18); } }
 #autorun.hidden, body.menu #autorun, body.fallen #autorun { display: none; }
 #loot.use { padding: 0; animation: none; box-shadow: 0 0 0 1px #000, 0 0 0 3px #8a8270, 0 0 0 4px #000, 0 0 14px #b8e07a88, 0 5px 12px #000d; }
 /* The cast bar, under his health: blue filling to the end, as WoW's (red and "Interrupted" if stopped short). */
@@ -437,6 +438,11 @@ body.hurt::after { content: ""; position: fixed; inset: 0; pointer-events: none;
 body.menu #overlay { background: radial-gradient(ellipse at 50% 28%, #1e1c22 0%, #100f12 55%, #070709 100%); }
 /* Screens that scroll from the top (Character, Talents). */
 #overlay.page { background: #0b0a0cf6; align-content: start; overflow-y: auto; touch-action: pan-y; padding-top: calc(env(safe-area-inset-top) + 20px); padding-bottom: 30px; }
+/* Their title held on a dark band across the top, the page scrolling under it and the close button (Steve, 2026-12-18). */
+#overlay.page > h1 { position: sticky; top: calc(-1 * (env(safe-area-inset-top) + 20px)); z-index: 2; justify-self: stretch;
+  margin: calc(-1 * (env(safe-area-inset-top) + 20px)) -20px 0; padding: calc(env(safe-area-inset-top) + 20px) 20px 12px;
+  background: #0b0a0c; border-bottom: 1px solid #c9a06233; box-shadow: 0 8px 12px -8px #000; }
+#overlay.page > button.corner { z-index: 3; }
 /* Screens with a title held at the top and their options scrolling under it (Settings, Graphics). */
 #overlay.sheet { background: #0b0a0cf6; display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: calc(env(safe-area-inset-top) + 20px) 0 0; }
 #overlay.sheet > h1 { flex: none; padding: 0 20px 12px; border-bottom: 1px solid #c9a06233; box-shadow: 0 8px 12px -8px #000; position: relative; z-index: 1; }
