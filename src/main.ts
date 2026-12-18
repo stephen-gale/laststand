@@ -498,6 +498,7 @@ async function start() {
     return true;
   };
   controls.lookAbove = () => (view.cameraMode === 'behind' ? view.overHead().y : -1); // (the top-down view doesn't turn)
+  controls.lookAboveAuto = () => (view.cameraMode === 'behind' ? view.underFoot().y + 30 : -1); // (auto-running: over him steers too)
   controls.onLook = d => view.look(d);
   const resize = () => view.resize(innerWidth, innerHeight);
   addEventListener('resize', resize); resize();
