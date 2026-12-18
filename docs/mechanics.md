@@ -67,8 +67,8 @@ stats. Everything is saved in the browser (`warrior-character`).
   Pouch +4 (10 silver, level 1), Woollen Satchel +6 (40 silver, level 8), Traveller's Pack +8 (1.5 gold, level 15),
   Silk Haversack +8 (4 gold, level 22): 50 in all.
 - **Training:** each ability past level 1 opens at its level (no card for it: once per character, at level 2, a card says new abilities are learnt from the class trainer, shown as that building from your own city, turning slowly; `trainerCard` on the character),
-  then is bought at the class's trainer (tap its building in the city: the **trainer screen** lists what's ready, each
-  with its price, `level² × 1.2` copper rounded clean (to 10 copper under a silver, 50 copper under 10 silver, then whole silver: 20c at level 4, 1s 50c at 12, 5s at 20), plus Riding from level 20, and a Talents button). Untrained, its button
+  then is bought at the class's trainer (tap its building in the city: the **trainer screen** lists the class's abilities and Riding, each
+  with its price, under a **Filter** drop-down of three ticks as WoW's: **Available** (ready to train; the only one on at first), **Unavailable** (above your level, in red, "Requires level N") and **Already known** (grey); no line about what's next, `level² × 1.2` copper rounded clean (to 10 copper under a silver, 50 copper under 10 silver, then whole silver: 20c at level 4, 1s 50c at 12, 5s at 20), plus Riding from level 20, and a Talents button). Untrained, its button
   doesn't show and its tooltip says to train it. Passives come by themselves. Characters from before money came in
   keep every ability their level had given them (`trained` on the character; the engine's `State.trained`).
 - **A new character** starts with a poor (grey) **Worn Shortsword** and **Battered Buckler** on and nothing else.
