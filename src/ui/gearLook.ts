@@ -179,6 +179,8 @@ const EPIC_LOOK: Record<string, string> = {
  *  a rare (blue) one of those bigger still: the super-sized look is kept for the end game's rare items. */
 const GROWTH = [0.82, 0.85, 0.9, 0.95, 1, 1];
 const RARE_SIZE = 1.12;
+/** Shields beside his own round shield's size (a buckler): drawn bigger, as WoW's cover the forearm. */
+const SHIELD_SIZE = 1.4;
 /** An item's model, scale and tint. */
 export function lookOf(it: Item): { key: string; scale: number; tint: number } {
   const b = bracketOf(it.level);
@@ -213,7 +215,13 @@ function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | und
     // so it takes only his piece's turn and size, not its place too, or it hangs in the air past his fist.)
     const placed = key.startsWith('aw_') && slotName !== 'shield';
     if (ref) { if (!placed) holder.position.copy(ref.position); holder.quaternion.copy(ref.quaternion); holder.scale.copy(ref.scale); }
-    if (!key.startsWith('aw_')) g.applyMatrix4(fw);
+    // (A shield sits where his round shield does, as KayKit's do: the sword's place isn't for it. Our own and Quaternius's
+    // axes and halberds have the blade out along +X, KayKit's along -X: turned half round so the edge faces down as his.)
+    if (slotName === 'shield') { g.applyMatrix4(new THREE.Matrix4().makeRotationZ(-Math.PI / 2)); g.scale.multiplyScalar(SHIELD_SIZE); } // (a heater's point down, not along his fist)
+    else if (!key.startsWith('aw_')) {
+      if (it.weapon === 'axe' || it.weapon === 'spear') g.applyMatrix4(new THREE.Matrix4().makeRotationY(Math.PI));
+      g.applyMatrix4(fw);
+    }
     g.scale.multiplyScalar(scale);
     g.traverse(o => {
       const m = o as THREE.Mesh;
