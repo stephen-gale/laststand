@@ -465,10 +465,10 @@ export type EnemyType = 'sailback' | 'deadfurbolg' | 'frostsaber' | 'blackflamec
   | 'cryptfiend'
   | 'voidwalker' | 'harvestgolem' | 'harvestwatcher' | 'troll' | 'trollaxe' | 'trollhexer' | 'foresttroll' | 'foresttrollaxe' | 'sandtroll' | 'sandtrollhexer' | 'matriarch' | 'nightwarden' | 'tyrantking' | 'foresttrollhexer' | 'warlord' | 'jadelord' | 'owlbeast' | 'tarbeast' | 'bogbeast' | 'hyena' | 'tauren' | 'taurencaster' | 'furbolg' | 'furbolgshaman' | 'bear' | 'lion' | 'lioness' | 'gryphon' | 'tiger' | 'hippogryph' | 'worg' | 'worgen' | 'worgencaster' | 'felhound' | 'scorpid' | 'serpent' | 'silithid' | 'silithidreaver' | 'silithidwasp' | 'crab' | 'turtle' | 'makrura' | 'makrurabrute' | 'crocolisk' | 'basilisk' | 'kodo' | 'thunderlizard' | 'airelemental' | 'waterelemental' | 'rockelemental' | 'giant' | 'satyr' | 'satyrcaster' | 'satyrrogue' | 'banshee' | 'apparition' | 'dryad' | 'dryadthorn' | 'moonkin' | 'moonkincaster' | 'panther' | 'gargoyle' | 'gorilla' | 'silverback' | 'succubus' | 'felguard' | 'mossflayer' | 'mosscannibal' | 'icetroll' | 'icetrollhexer' | 'crusader' | 'inquisitor' | 'buccaneer' | 'magus';
 
-/** Wild animals that leave you be until you attack them (or one of their camp): foxes, stags and tallgrass striders, and the
+/** Wild animals that leave you be until you attack them (or one of their camp): the Goldmeadows' boars, foxes, stags and tallgrass striders, and the
  *  jungle's plant-eating dinosaurs. The others (wolves, bulls, raptors, the devilsaur and the rest) come for you as
  *  soon as they notice you. */
-export const PASSIVE: EnemyType[] = ['giant', 'faerie', 'crab', 'kodo', 'fox', 'stag', 'strider', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'];
+export const PASSIVE: EnemyType[] = ['boar', 'giant', 'faerie', 'crab', 'kodo', 'fox', 'stag', 'strider', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'];
 
 export interface EnemyDef {
   hp: number; radius: number; speed: number;
