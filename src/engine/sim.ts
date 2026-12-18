@@ -3,11 +3,11 @@
 import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
-  CHEST, FRESH, CAST, spellOf, MONEY, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove,
+  CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove,
 } from './tuning';
 import type { CampState, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, QuestNode, Shot, Recent, State, Vec } from './types';
 import { contactAt, destFor, layNodes } from './errands';
-import { markMobs, type MarkKind } from './landmarks';
+import { markMobs, ZONE_MARKS, type MarkKind } from './landmarks';
 import { DIFFICULTY, EASY, NORMAL, mobBase, MAX_LEVEL, QUESTS, XP, killQuest, type QuestDef, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
 import { BASE_OF, LOOT, EPIC, isCaster, epicItem, epicsLeft, heldBracket, type Item, type ItemKind, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
 import { along, route } from './nav';
@@ -100,7 +100,7 @@ const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const turnTo = (from: number, to: number, max: number) => { const d = wrap(to - from); return from + Math.max(-max, Math.min(max, d)); };
 const alive = (e: Enemy) => e.state !== 'dead';
 /** A body with quest items or gear still in it (it lies till looted). */
-export const lootable = (e: Enemy) => e.state === 'dead' && (!!e.loot?.length || !!e.items?.length);
+export const lootable = (e: Enemy) => e.state === 'dead' && (!!e.loot?.length || !!e.items?.length || !!e.coin);
 /** A body done with: nothing in it, and it has lain a little while (CORPSE.fade). */
 const gone = (e: Enemy) => e.state === 'dead' && !lootable(e) && e.t > CORPSE.fade;
 const targetable = (e: Enemy) => alive(e) && e.state !== 'spawn' && e.state !== 'lying';
@@ -221,6 +221,7 @@ const gearBase = (s: State) => Math.max(1, questLevelOf(s) - 2);
 export function zoneQuests(s: State, k: ZoneKind, seed = zoneSeed(s.townSeed, k)) {
   const mobs = zoneMobs(seed), areas = zoneAreas(seed);
   return QUESTS.filter(q => q.off ? false : q.kind === 'boss' ? q.ground === k
+    : q.kind === 'wanted' ? (q.zones as ZoneKind[]).includes(k) && !!((ZONE_MARKS as Record<string, string[] | undefined>)[k])?.includes(q.outlaw!.mark)
     : killQuest(q) ? areas.some(a => a.filter(e => q.from.includes(e)).length >= q.need / q.chance)
     // (Things in the world: in the zones they're found in, round the camps of their mobs if they lie by camps.)
     : (!q.zones || (q.zones as ZoneKind[]).includes(k)) && (q.lie !== 'camps' || mobs.filter(e => q.from.includes(e)).length >= NODE.camps));
@@ -294,7 +295,7 @@ export function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?:
   if (!left.length) left = zoneQuests(s, k, seed).filter(q => q.kind !== 'deliver' && q.kind !== 'boss' && !s.givers.some(g => g.status !== 'turned' && g.quest === q.id));
   if (!left.length) return null;
   // Most quests are to slay mobs or loot their bodies (Steve, 2026-12-17: 3 in 4): objects in the world now and then.
-  const fights = left.filter(q => killQuest(q) || q.kind === 'boss'), things = left.filter(q => !killQuest(q) && q.kind !== 'boss');
+  const fights = left.filter(q => killQuest(q) || q.kind === 'boss' || q.kind === 'wanted'), things = left.filter(q => !killQuest(q) && q.kind !== 'boss' && q.kind !== 'wanted');
   if (fights.length && things.length) { [r, s.seed] = rand(s.seed); left = r < CHAIN.fight ? fights : things; }
   const kin = (q: QuestDef) => (chain.prev && q.from.some(e => chain.prev!.from.includes(e)) ? CHAIN.kin : 1) * (chain.near && q.from.some(e => chain.near!.includes(e)) ? CHAIN.local : 1);
   [r, s.seed] = rand(s.seed);
@@ -346,6 +347,18 @@ function rollJunk(s: State, e: Enemy, ev: GameEvent[]) {
   [r, seed] = rand(seed); const [name, icon] = rule.items[Math.floor(r * rule.items.length)];
   [r, seed] = rand(seed); const value = Math.max(1, Math.round(MONEY.junk(e.level) * (1 + (r * 2 - 1) * MONEY.spread) * (big ? MONEY.junkBoss : 1)));
   intoBody(e, { id: s.nextId++, kind: 'junk', name, level: e.level, rarity: 'poor', value, icon, suffixes: [], stats: {} }, ev);
+}
+
+/** Loose copper (MONEY.coin) into the body of one of the folk who carry it (COIN_FOLK), from a number of the kill's
+ *  own (as rollJunk's). */
+function rollCoin(s: State, e: Enemy) {
+  if (!COIN_FOLK.has(e.type)) return;
+  const big = isBoss(e.type) || !!e.rare;
+  let r: number, seed = (s.seed ^ Math.imul(e.id + 7, 0x85ebca6b) ^ 0x5bd1e995) | 0;
+  [r, seed] = rand(seed);
+  if (!big && r >= MONEY.coinChance) return;
+  [r, seed] = rand(seed);
+  e.coin = Math.max(1, Math.round(MONEY.coin(e.level) * (1 + (r * 2 - 1) * MONEY.coinSpread) * (big ? MONEY.junkBoss : 1)));
 }
 
 /** Gear a mob drops goes into its body, to be looted with the rest (Steve, 2026-12-17: looted, not dropped on the ground). */
@@ -697,6 +710,50 @@ function updateLair(s: State, ev: GameEvent[]) {
   }
 }
 
+/** The camp the Wanted quests' outlaws and their guards belong to (none of the zone's). */
+const OUTLAW_CAMP = -2;
+/** The Wanted quest taken here, if any (QuestDef.outlaw). */
+const wantedHere = (s: State) => s.givers.find(g => g.status === 'taken' && g.where === hereKind(s) && questDef(s, g.quest).kind === 'wanted');
+/** Where a Wanted quest's outlaw stands: by his landmark, on open ground. */
+function outlawSpot(s: State, q: QuestDef): Vec | null {
+  const z = zone(s.worldSeed), m = z.marks?.find(m => m.kind === q.outlaw!.mark);
+  if (!m) return null;
+  const r = ENEMIES[q.outlaw!.type].radius;
+  for (let k = 0; k < 40; k++) { const a = m.rot + k * 2.4, d = m.r * 0.55 + k * 0.5, at = { x: m.x + Math.sin(a) * d, z: m.z + Math.cos(a) * d }; if (fits(z, at, r + 1.2)) return at; }
+  return { x: m.x, z: m.z };
+}
+
+/** A Wanted quest (WANTED): its outlaw and his guard stand at his landmark as you come within sight of it, as a camp
+ *  does, and go once you're well away and they're back home unhurt; his body holds his head. */
+function updateOutlaw(s: State, ev: GameEvent[]) {
+  const mine = s.enemies.filter(e => e.camp === OUTLAW_CAMP);
+  const g = wantedHere(s);
+  if (!g || s.phase !== 'fight' || g.have >= 1) {
+    if (mine.some(e => alive(e))) s.enemies = s.enemies.filter(e => e.camp !== OUTLAW_CAMP || lootable(e)); // (given up, or done: they go)
+    return;
+  }
+  const q = questDef(s, g.quest), at = outlawSpot(s, q);
+  if (!at) return;
+  const dist = len(sub(at, s.player.pos)), up = mine.filter(alive);
+  if (!mine.some(e => e.named)) { // (him not about (nor his body): he's there as you come near)
+    if (dist >= CAMP.wake) return;
+    const o = q.outlaw!, level = questLevelOf(s) + WANTED.levels, d = ENEMIES[o.type], hp = Math.round(d.hp * mobScale(level).hp * WANTED.hp), id = s.nextId++;
+    s.enemies.push({ id, type: o.type, level, camp: OUTLAW_CAMP, home: { ...at }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: Math.PI, hp, maxHp: hp,
+      state: 'spawn', t: d.spawn, cd: 1, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, named: o.name, ...(o.torch ? { torch: true as const } : {}) });
+    ev.push({ type: 'spawn', id });
+    const gd = ENEMIES[o.guard], glevel = questLevelOf(s), ghp = Math.round(gd.hp * mobScale(glevel).hp), z = zone(s.worldSeed);
+    const off = [[2.2, 1.2], [-2.2, 1.2], [0, 2.4], [1.6, -1.6], [-1.6, -1.6]].find(([dx, dz]) => fits(z, { x: at.x + dx, z: at.z + dz }, gd.radius)) ?? [0, 1.5];
+    const pos = { x: at.x + off[0], z: at.z + off[1] }, gid = s.nextId++;
+    s.enemies.push({ id: gid, type: o.guard, level: glevel, camp: OUTLAW_CAMP, home: { ...pos }, pos, knock: { x: 0, z: 0 }, facing: Math.PI, hp: ghp, maxHp: ghp,
+      state: 'spawn', t: gd.spawn, cd: 1.5, token: false, orbit: -1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
+    ev.push({ type: 'spawn', id: gid });
+    return;
+  }
+  // Well away, and he's waiting where he stood, unhurt: they go, to be there again when you come back.
+  if (dist > CAMP.sleep && up.some(e => e.named) && up.every(e => (e.state === 'idle' || e.state === 'home' || e.state === 'spawn') && e.hp >= e.maxHp))
+    s.enemies = s.enemies.filter(e => e.camp !== OUTLAW_CAMP || lootable(e));
+}
+
 /** The Hearthstone's cast: a hit sets it back a little; when it's done, you're by the door of the inn it's set to
  *  (`homeOf`: Lionsford's till you pick another at a tavern; Steve 2026-12-18), wherever you were. */
 function updateHearth(s: State, hp0: number, ev: GameEvent[]) {
@@ -866,6 +923,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   s.enemies = s.enemies.filter(e => !gone(e));
   updateCamps(s, ev);
   updateLair(s, ev);
+  updateOutlaw(s, ev);
   if (s.phase === 'fight') { updateLoot(s, ev, false, input.bagFull); updateCave(s, ev); updateCrumb(s, ev); updateDiscover(s, ev); }
   if (p.hp <= 0) die(s, ev);
   return { state: s, events: ev };
@@ -1427,6 +1485,7 @@ export function objectives(s: State, mobs = true): Vec[] {
     if (g.status !== 'taken' || g.where !== here) continue;
     const q = questDef(s, g.quest);
     if (q.kind === 'boss') { out.push(z.lairs[q.ground!]!); continue; }
+    if (q.kind === 'wanted') { const o = s.enemies.find(e => e.named === q.outlaw!.name && (alive(e) || lootable(e))), at = o ? o.pos : outlawSpot(s, q); if (at && g.have < 1) out.push({ ...at }); continue; }
     if (q.kind === 'gather' || q.kind === 'use' || q.kind === 'explore') { if (s.nodes?.seed === s.worldSeed) out.push(...s.nodes.list.filter(n => n.quest === q.id && !n.done).map(n => ({ ...n.pos }))); continue; }
     if (mobs) out.push(...s.enemies.filter(e => alive(e) && e.state !== 'home' && q.from.includes(e.type)).map(e => e.pos));
     out.push(...s.camps.filter(c => c.status !== 'cleared').map(c => z.camps.find(x => x.id === c.id)!).filter(d => d.enemies.some(e => q.from.includes(e))).map(d => ({ x: d.x, z: d.z })));
@@ -1597,6 +1656,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     }
     rollEpic(s, e, ev, e.rare ? EPIC.rare : EPIC.kill);
     rollJunk(s, e, ev);
+    rollCoin(s, e);
     s.kills++;
     s.killsBy[e.type] = (s.killsBy[e.type] ?? 0) + 1;
     const xp = Math.round(XP[e.type] * mobScale(e.level).xp * xpFor(e.level, s.level));
@@ -1618,6 +1678,8 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
       ev.push({ type: 'questItem', id: q.id, pos: { ...e.pos }, have: g.have, need: q.need }); // (a slay quest's kill pops up like an item: "Bat slain 2/12")
       if (g.have >= q.need) questReady(g, ev);
     }
+    // A Wanted outlaw: his head (or the like) into his body, to be looted.
+    if (e.named) { const g = wantedHere(s); if (g && g.have < 1 && questDef(s, g.quest).outlaw?.name === e.named) (e.loot ??= []).push(g.quest); }
     // A boss: a strong mob like any other (his quest, handed in, gives the reward).
     if (isBoss(e.type) && e.id === s.boss) {
       s.boss = null;
@@ -1899,7 +1961,7 @@ function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
   if (pet && !shot) {
     const f = PET_FAMILIES[pet.family], to = sub(pet.pos, e.pos);
     if (len(to) > d.reach + f.radius || Math.abs(wrap(angleOf(to) - e.facing)) > d.arc / 2) return;
-    const dmg = Math.max(1, Math.round(d.damage * mobScale(e.level).damage * (e.rare ? RARE.damage : 1) * takenFrom(e.level, s.level) * defence(s, e.level) * f.taken));
+    const dmg = Math.max(1, Math.round(d.damage * mobScale(e.level).damage * (e.rare ? RARE.damage : e.named ? WANTED.damage : 1) * takenFrom(e.level, s.level) * defence(s, e.level) * f.taken));
     pet.hp -= dmg; pet.calm = 0;
     ev.push({ type: 'petHurt', damage: dmg, by: e.id });
     if (pet.hp <= 0) petDown(s, pet, ev);
@@ -1908,13 +1970,13 @@ function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
   if (shot) {
     // Shoot where you are now (it's up to you to block, parry or step aside).
     e.bolting = false;
-    fire(s, { kind: shot.shot, mine: false, owner: e.id, from: e.pos, dir: norm(sub(p.pos, e.pos)), speed: shot.speed, damage: d.damage * mobScale(e.level).damage * (e.rare ? RARE.damage : 1) * takenFrom(e.level, s.level) }, ev);
+    fire(s, { kind: shot.shot, mine: false, owner: e.id, from: e.pos, dir: norm(sub(p.pos, e.pos)), speed: shot.speed, damage: d.damage * mobScale(e.level).damage * (e.rare ? RARE.damage : e.named ? WANTED.damage : 1) * takenFrom(e.level, s.level) }, ev);
     return;
   }
   const to = sub(p.pos, e.pos), dist = len(to);
   if (dist > d.reach + PLAYER.radius || Math.abs(wrap(angleOf(to) - e.facing)) > d.arc / 2) return;
   if (p.action.kind === 'charge' || p.invuln > 0) return;
-  const m = mods(s), hit = d.damage * mobScale(e.level).damage * (e.rare ? RARE.damage : 1) * takenFrom(e.level, s.level) * defence(s, e.level); // (harder from higher-level mobs; armour and damage reduction take some off)
+  const m = mods(s), hit = d.damage * mobScale(e.level).damage * (e.rare ? RARE.damage : e.named ? WANTED.damage : 1) * takenFrom(e.level, s.level) * defence(s, e.level); // (harder from higher-level mobs; armour and damage reduction take some off)
   // Your hit table: dodge, parry, block (with a shield), or it lands. A parry knocks it off balance for a moment.
   const how = defend(s, true);
   if (how === 'dodge') { ev.push({ type: 'dodge', id: e.id }); return; }
@@ -2099,8 +2161,9 @@ function loot(s: State, ev: GameEvent[], room = Infinity) {
     const n = nodeNear(s); if (n) useNode(s, n, ev); return;
   }
   const bodies = s.enemies.filter(e => near(e, CORPSE.aoe));
-  let full = false;
+  let full = false, coin = 0;
   for (const e of bodies) {
+    coin += e.coin ?? 0; e.coin = 0;
     for (const id of e.loot ?? []) {
       const g = s.givers.find(g => g.quest === id && g.status === 'taken');
       if (!g) continue; // (given up since)
@@ -2119,6 +2182,7 @@ function loot(s: State, ev: GameEvent[], room = Infinity) {
     if (!lootable(e)) e.t = 0; // (it lies a moment longer, then sinks away)
   }
   if (full) ev.push({ type: 'bagFull' });
+  if (coin) ev.push({ type: 'coin', amount: coin, pos: { ...p } });
   ev.push({ type: 'looted', ids: bodies.map(e => e.id), pos: { ...p } });
 }
 

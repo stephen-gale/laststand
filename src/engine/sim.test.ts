@@ -5,7 +5,7 @@ import { baseOf, questLevelOf, hereKind as hereKindOf, canLoot, exploredIn, fres
 const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
 const newGame = (...a: Parameters<typeof freshGame>) => { const s = freshGame(...a); if (!a[2]?.recent?.paths) s.recent.paths = [...ZONES] as never; return s; };
 import { route } from './nav';
-import { type QuestId, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, TALENTS, XP, canLearn, talent, mods, abilityDamage, rankGain, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
+import { type QuestId, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, TALENTS, XP, canLearn, talent, mods, abilityFigure, rankGain, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
 import { BRACKETS_OF, CLASSES, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, stylesOf, usable, type Item } from './loot';
 import { CELL, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneAreas, BY_WATER, zoneKind, zoneSeed, type ZoneKind } from './world';
 import { CITY_NAME, SIDE_OUT, WALLED, doorOf, inTown } from './town';
@@ -244,12 +244,14 @@ describe('abilities', () => {
     expect(rankGain('heroic', 4)).toBeCloseTo(mods({ ...s, ranks: { heroic: 4 } }).rank('heroic') / mods({ ...s, ranks: { heroic: 3 } }).rank('heroic') - 1);
     expect(rankGain('heroic', 4)).toBeGreaterThan(0.25); expect(rankGain('heroic', 1)).toBe(0); expect(rankGain('trap', 2)).toBe(0);
     // And in numbers, with your gear as it stands (Steve 2026-12-18): every ranked move deals some, each rank more.
-    for (const id of CLASS_ABILITIES.knight) if (rankLevels(id).length > 1) expect(abilityDamage(s, id, 2)!.amount, id).toBeGreaterThan(abilityDamage(s, id, 1)!.amount);
+    for (const id of CLASS_ABILITIES.knight) if (rankLevels(id).length > 1) expect(abilityFigure(s, id, 2)!.amount, id).toBeGreaterThan(abilityFigure(s, id, 1)!.amount);
     // Ranks lengthen Charge's stun and Thunder Clap's slow, and Charge gives more rage (Steve 2026-12-18, as WoW's).
     expect(mods({ ...s, ranks: { charge: 3 } }).chargeStun).toBeCloseTo(CHARGE.stun + 2 * RANK.extra.stun);
     expect(mods({ ...s, ranks: { thunderclap: 2 } }).clapSlow).toBe(ABILITIES.thunderclap.slow + RANK.extra.slow);
     expect(mods({ ...s, ranks: { charge: 2 } }).chargeGain).toBe(-ABILITIES.charge.rage + RANK.extra.gain); expect(mods({ ...s, ranks: undefined }).chargeStun).toBe(CHARGE.stun);
-    expect(abilityDamage(s, 'rend', 1)!.over).toBe(ABILITIES.rend.ticks * ABILITIES.rend.every); expect(abilityDamage(s, 'trap')).toBeNull();
+    // A rank's figure is its own, as WoW's tooltips: the same at any level (Steve 2026-12-18: "just show what WoW shows").
+    expect(abilityFigure(at(50), 'heroic', 3)).toEqual(abilityFigure(s, 'heroic', 3));
+    expect(abilityFigure(s, 'rend', 1)!.over).toBe(ABILITIES.rend.ticks * ABILITIES.rend.every); expect(abilityFigure(s, 'trap')).toBeNull();
     s.ranks = undefined; expect(mods(s).rank('heroic')).toBe(1); // (none given: as before ranks)
     // A twin class's move answers for its own ranks: the Rogue's Sinister Strike for Heroic Strike.
     const r = at(30); r.cls = 'rogue'; r.ranks = { sinister: 4 }; expect(mods(r).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(32) - pace(30)) / 6)); r.ranks = {}; expect(mods(r).rank('heroic')).toBeLessThan(1);
@@ -1328,6 +1330,37 @@ describe('gear', () => {
     expect(junk).toBeGreaterThan(100 * MONEY.junkChance * 0.6); expect(junk).toBeLessThan(100 * MONEY.junkChance * 1.4);
     expect(sellPrice({ id: 1, kind: 'junk', name: 'x', level: 10, value: 33, suffixes: [], stats: {} })).toBe(33);
     expect(sellPrice({ id: 1, kind: 'head', name: 'x', level: 20, suffixes: [], stats: {}, rarity: 'blue' })).toBeGreaterThan(sellPrice({ id: 1, kind: 'head', name: 'x', level: 20, suffixes: [], stats: {} }));
+  });
+  it('the folk who carry money leave copper in the body, looted all at once with the rest; beasts carry none (Steve 2026-12-18)', () => {
+    let coins = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const s = arena(['woodbandit', 0, -1.2]); s.seed = seed;
+      const r = killLoot(s), c = r.events.find(e => e.type === 'coin');
+      if (!c || c.type !== 'coin') continue;
+      coins++;
+      expect(c.amount).toBeGreaterThan(0);
+      expect(r.s.enemies.find(e => e.id === 1)?.coin ?? 0).toBe(0);
+    }
+    expect(coins).toBeGreaterThan(60 * MONEY.coinChance * 0.7);
+    for (let seed = 1; seed <= 20; seed++) { const s = arena(['wolf', 0, -1.2]); s.seed = seed; expect(killLoot(s).events.some(e => e.type === 'coin')).toBe(false); }
+  });
+  it('a Wanted quest: the outlaw and his guard stand by his landmark as you come near; his body holds his head (Steve 2026-12-18)', () => {
+    const s = there(take(newGame(3), 'wantedEdric', 0, 'plains'), 'plains'); s.enemies = [];
+    const m = zone(s.worldSeed).marks!.find(m => m.kind === 'windmill')!;
+    s.player.pos = { x: m.x + 30, z: m.z };
+    let r = run(s, 2);
+    const o = r.s.enemies.find(e => e.named === 'Edric Vane')!;
+    expect(o).toBeTruthy();
+    expect(r.s.enemies.filter(e => e.camp === o.camp)).toHaveLength(2);
+    expect(Math.hypot(o.pos.x - m.x, o.pos.z - m.z)).toBeLessThan(m.r + 20);
+    expect(objectives(r.s).some(p => Math.hypot(p.x - o.pos.x, p.z - o.pos.z) < 1)).toBe(true);
+    // Slain and looted: the quest's done.
+    r.s.player.pos = { x: o.pos.x, z: o.pos.z - 1.2 }; r.s.enemies = [o, ...r.s.enemies.filter(e => e !== o)];
+    for (const e of r.s.enemies) e.state = 'chase';
+    const k = killLoot(r.s);
+    expect(k.events.some(e => e.type === 'questItem' && e.id === 'wantedEdric')).toBe(true);
+    expect(k.s.givers[0].status).toBe('done');
+    expect(zoneQuests(newGame(3), 'plains').some(q => q.id === 'wantedEdric')).toBe(true);
   });
   it('cleared camps sometimes give a green, in the last body to fall: looted, it is yours; with a full bag it stays in the body', () => {
     let drops = 0, full = false;
@@ -2498,7 +2531,7 @@ describe('objects in the world and errands (Steve, 2026-12-17)', () => {
       s.seed = k * 7919; s.givers = [];
       for (const deliver of [false, true, false]) { // (a giver's three steps: the second may be an errand)
         const id = freshQuest(s, 'plains', undefined, { deliver })!, q = questDef(s, id);
-        all++; if (killQuest(q) || q.kind === 'boss') fights++;
+        all++; if (killQuest(q) || q.kind === 'boss' || q.kind === 'wanted') fights++;
       }
     }
     expect(fights / all).toBeGreaterThan(0.7); expect(fights / all).toBeLessThan(0.82);

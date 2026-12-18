@@ -68,17 +68,33 @@ body.menu #quests { display: none; }
 @keyframes hearthpulse { to { box-shadow: 0 0 24px #9fd0ff, 0 0 40px #5fb0ffaa; } }
 #hearth.hidden, body.menu #hearth { display: none; }
 /* The bag, above the Hearthstone (Steve, 2026-12-18): the bag you carry, painted, in the same steel rim; the free
-   slots in its corner as WoW's backpack (red when it's full), a dot for something new in it. Opens the inventory. */
+   what's in it out of what it holds in its corner, 3/12 (red when it's full), a dot for something new in it. Opens the inventory. */
 #bagbtn { position: fixed; left: 14px; bottom: calc(env(safe-area-inset-bottom) + 88px); width: 54px; height: 54px; padding: 0; border-radius: 50%; z-index: 3;
   background: #140c06; border: 0; box-shadow: 0 0 0 3px #8a8270, 0 4px 10px #000a; }
 #bagbtn i { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; pointer-events: none; }
 #bagbtn img { width: 124%; height: 124%; margin: -10% -12%; display: block; pointer-events: none; } /* (the bag a little closer than in its painting) */
-#bagbtn b { position: absolute; right: -4px; bottom: -4px; min-width: 22px; height: 20px; padding: 0 4px; border-radius: 10px; font-size: 13px; line-height: 20px; text-align: center;
+#bagbtn b { position: absolute; right: -14px; bottom: -6px; min-width: 22px; height: 20px; padding: 0 5px; white-space: nowrap; border-radius: 10px; font-size: 13px; line-height: 20px; text-align: center;
   color: #f4ead2; background: linear-gradient(#2a2418, #0e0a06); box-shadow: 0 1px 4px #000c; pointer-events: none; }
 #bagbtn.full b { color: #ff6a5a; }
 #bagbtn:active { transform: scale(0.94); }
 #bagbtn.dot::after { content: ''; position: absolute; top: -2px; right: -2px; width: 14px; height: 14px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 8px #ff4a3a88; }
 #bagbtn.hidden, body.menu #bagbtn, body.fallen #bagbtn { display: none; }
+/* A Wanted quest's card: its poster, nailed-up parchment with the outlaw's name. */
+.card.quest .wanted { margin: 4px auto 10px; width: 190px; padding: 10px 8px 8px; text-align: center; transform: rotate(-1.5deg);
+  background: linear-gradient(160deg, #f0e2b8, #d8c08a 70%, #c4a66c); box-shadow: 0 3px 8px #0006, inset 0 0 18px #8a6a3466; border-radius: 2px; color: #3a2410; }
+.card.quest .wanted b { display: block; font: 700 26px/1 var(--title); letter-spacing: .12em; text-transform: uppercase; color: #7a1a10; }
+.card.quest .wanted span { display: block; margin-top: 6px; font: 700 17px var(--title); }
+.card.quest .wanted i { display: block; margin-top: 4px; font: italic 12px var(--body, sans-serif); color: #5a4020; }
+/* The loot feed (Steve 2026-12-18, from WoW's chat in a levelling clip): what you've just looted, above the bag,
+   the newest at the bottom; each line fades on its own. Touches pass through. */
+#lootfeed { position: fixed; left: 12px; bottom: calc(env(safe-area-inset-bottom) + 154px); width: 190px; z-index: 2; pointer-events: none;
+  display: flex; flex-direction: column; gap: 2px; font: 600 12.5px/1.25 var(--body, sans-serif); text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+#lootfeed > div { color: #e8e0cc; animation: feedout 7s ease-in forwards; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#lootfeed .poor { color: #9d9d9d; } #lootfeed .green { color: #4ae04a; } #lootfeed .blue { color: #5aaeff; } #lootfeed .epic { color: #c070ff; }
+#lootfeed .white { color: #f4f0e6; }
+#lootfeed .money b { color: #f4ead2; }
+@keyframes feedout { 0% { opacity: 0; transform: translateX(-8px); } 5% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; } }
+body.menu #lootfeed, body.fallen #lootfeed { display: none; }
 /* The inventory screen's head: the bag's picture, its name and slots, the purse. */
 #overlay .baghead { display: flex; align-items: center; gap: 12px; margin: 4px 0 10px; }
 #overlay .baghead .bagpic { flex: none; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px #8a8270, 0 4px 10px #000a; }
@@ -128,7 +144,7 @@ body.menu #quests { display: none; }
 .plate.elite .lv::after, .plate.rare .lv::after { content: ''; position: absolute; right: -9px; top: -7px; width: 11px; height: 26px; background: linear-gradient(#ffe08a, #a87410); clip-path: polygon(0 0, 100% 30%, 70% 45%, 100% 70%, 0 100%, 20% 60%, 0 40%); z-index: -1; }
 .plate.rare .lv::after { background: linear-gradient(#ffffff, #8a96a8); }
 .plate.rare .pb, .plate.rare .lv { box-shadow: inset 0 1px 2px #000a, 0 0 0 1px #d8dee8, 0 0 0 2px #4a5260d0, 0 1px 4px #000a; }
-.plate .q { position: absolute; right: calc(100% - 9px); top: 50%; width: 22px; height: 22px; z-index: 2; transform: translateY(-50%); filter: drop-shadow(0 1px 1px #000c) drop-shadow(0 0 3px #0009); }
+.plate .q { position: absolute; right: calc(100% + 4px); top: 50%; width: 16px; height: 16px; transform: translateY(-50%); filter: drop-shadow(0 1px 1px #000c) drop-shadow(0 0 3px #0009); }
 .plate .q[hidden] { display: none; } .plate .q svg { width: 100%; height: 100%; display: block; overflow: visible; } .plate .q path { fill: #ffd24a; }
 .plate.tgt .nm { color: var(--gold); }
 /* Others than your target dimmed, as Classic dims the plates you haven't selected. */
@@ -454,32 +470,33 @@ body.menu #tcycle { display: none; }
 .style svg { width: 84%; height: 84%; }
 
 /* Floating numbers and words: smaller and crisper than before. */
-#pops { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+#pops { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; } /* (over the target's nameplate, as WoW's) */
 .pop { position: absolute; transform: translate(-50%, -50%); font: 800 15px var(--body); color: #f4ecdc;
   text-shadow: 0 1px 0 #000, 0 0 4px #000, 0 0 8px #000a; animation: pop .8s cubic-bezier(.2, .7, .3, 1) forwards; white-space: nowrap; }
 .pop.big { font-size: 18px; color: #f0dca8; }
 .pop.gold { font-size: 23px; color: var(--gold); }
-/* Damage over the target, as WoW's: white for an auto attack, yellow for an ability or spell, a tick smaller. A crit is
-   the same colour, twice the size, slammed in huge and held a moment before it drifts up (WoW's crit "pop"). */
-.pop.dmg { font-size: 17px; color: #fff; animation: dmgrise 1s cubic-bezier(.25, .6, .4, 1) forwards; }
+/* Damage over the target, as WoW's (matched frame by frame to a Classic clip Steve sent, 2026-12-18): white for an auto
+   attack, yellow for an ability or spell, a tick smaller. A plain hit rises from the target's nameplate, drifting up and
+   off to one side, and fades. A crit is the same colour, a quarter bigger, slammed in huge over the nameplate, shrunk to
+   size in a tenth of a second, then held and sinking slowly below the plate before it fades. */
+.pop.dmg { font-size: 17px; color: #fff; animation: dmgrise 1.6s cubic-bezier(.2, .6, .4, 1) forwards; }
 .pop.dmg.yel { color: #ffe41c; }
 .pop.dmg.dot { font-size: 14px; }
-.pop.crit { font-size: 30px; z-index: 1; }
-.pop.dmg.crit { animation: critpop 1.3s linear forwards; }
-.pop.pet.crit { font-size: 19px; animation: critpop 1.1s linear forwards; }
+.pop.crit { font-size: 22px; z-index: 1; }
+.pop.dmg.crit { animation: critpop 2s linear forwards; }
+.pop.pet.crit { font-size: 16px; animation: critpop 1.6s linear forwards; }
 @keyframes dmgrise {
-  0% { transform: translate(-50%, -50%) scale(.8); opacity: 0; }
-  8% { transform: translate(calc(-50% + var(--dx) * .1), -60%) scale(1.06); opacity: 1; }
-  65% { opacity: 1; }
-  100% { transform: translate(calc(-50% + var(--dx)), -260%) scale(1); opacity: 0; }
+  0% { transform: translate(-50%, -50%) scale(.85); opacity: 0; }
+  6% { transform: translate(calc(-50% + var(--dx) * .1), -65%) scale(1); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx) * 1.6), -330%) scale(1); opacity: 0; }
 }
 @keyframes critpop {
-  0% { transform: translate(-50%, -50%) scale(2.6); opacity: .2; }
-  9% { transform: translate(-50%, -50%) scale(.9); opacity: 1; }
-  15% { transform: translate(-50%, -50%) scale(1.06); }
-  20% { transform: translate(-50%, -50%) scale(1); }
-  55% { transform: translate(calc(-50% + var(--dx) * .2), -70%) scale(1); opacity: 1; animation-timing-function: cubic-bezier(.3, .5, .5, 1); }
-  100% { transform: translate(calc(-50% + var(--dx)), -230%) scale(.92); opacity: 0; }
+  0% { transform: translate(-50%, -50%) scale(2.6); opacity: .5; }
+  6% { transform: translate(-50%, -50%) scale(.94); opacity: 1; }
+  10% { transform: translate(-50%, -40%) scale(1); }
+  70% { transform: translate(calc(-50% + var(--dx) * .25), 30%) scale(1); opacity: 1; animation-timing-function: ease-in; }
+  100% { transform: translate(calc(-50% + var(--dx) * .6), 90%) scale(1); opacity: 0; }
 }
 .pop.hurt { color: #e8584a; font-size: 16px; }
 .pop.parry { font: 700 19px var(--title); color: #f6e2a8; animation-duration: .9s; }
@@ -487,6 +504,7 @@ body.menu #tcycle { display: none; }
 .pop.xpgain { color: var(--gold); font-size: 16px; font-weight: 800; animation: xphold 2.2s cubic-bezier(.2, .7, .3, 1) forwards; } /* a kill's XP, gold like the XP bar: held long enough to read */
 .pop.xpquest { font: 700 22px var(--title); color: var(--gold); animation: xphold 2.8s cubic-bezier(.2, .7, .3, 1) forwards; } /* a quest's reward XP */
 .pop.loot { color: #4ae04a; font-size: 14px; animation-duration: 1.6s; }
+.pop.coin { color: #f0b080; font-size: 14px; font-weight: 700; animation-duration: 1.6s; } /* copper looted */
 .pop.quest { color: #e8c872; font-size: 15px; font-weight: 700; animation-duration: 1.6s; } /* WoW's quest yellow */
 /* The XP pops: in, then held still and readable most of the way, rising slowly, before fading. */
 @keyframes xphold {

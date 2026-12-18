@@ -339,13 +339,14 @@ export type QuestId = 'letter' | 'trainer' | 'sailspines' | 'chiefBaskers' | 'in
   | 'bossForest' | 'bossCave' | 'bossCrypt' | 'bossSwamp' | 'bossDesert' | 'bossSnow'
   | 'stolencrates' | 'stolenore' | 'meadowbloom' | 'mirecaps' | 'gravemoss' | 'sunthistle' | 'frostbloom' | 'starlilies' | 'bloodvine' | 'driftcargo'
   | 'torchtents' | 'holywater' | 'felcauldrons' | 'charges' | 'waymarkers' | 'proclamations' | 'snares'
-  | 'dispatch' | 'provisions' | 'poultice' | 'letters';
+  | 'dispatch' | 'provisions' | 'poultice' | 'letters'
+  | 'wantedEdric' | 'wantedSilas';
 /** The kinds of quest (Steve, 2026-12-17, WoW's: objects in the world and deliveries as well as kills). **gather**:
  *  things lying in the world (crates, herbs) picked up by walking to each and pressing Loot (or tapping it); **use**:
  *  the quest's item used on things in the world (a torch on their tents, holy water on the graves), one press each by
  *  them, which brings their camp down on you; **deliver**: something carried to someone out in the zone, at one of its
  *  landmarks, handed in to them (who then has quests of their own: a chain led across the zone). */
-export type QuestKind = 'collect' | 'slay' | 'boss' | 'gather' | 'use' | 'deliver' | 'explore';
+export type QuestKind = 'collect' | 'slay' | 'boss' | 'gather' | 'use' | 'deliver' | 'explore' | 'wanted';
 export interface QuestDef {
   id: QuestId; kind: QuestKind; name: string;
   item: string; items: string; // what's collected (collect) or what the count says (slay: "Goblins slain"; boss: his name)
@@ -357,6 +358,10 @@ export interface QuestDef {
    *  found in (none: any wild zone with camps of `from`). use: what it says to do ("Burn {n} war tents"), the item
    *  used (none: by hand) and how it looks done. */
   thing?: string; lie?: 'camps' | 'open' | 'marks'; zones?: DungeonKind[]; ask?: string; tool?: string; fx?: 'fire' | 'holy' | 'plant' | 'tear';
+  /** wanted (Steve 2026-12-18, from a WoW clip's "Bounty on Garrick Padfoot"): a named outlaw always to be found at one
+   *  of the zone's landmarks (`mark`) with a `guard` by him, no summoning; his head (`item`) looted from his body.
+   *  He's one of `type` (its model and blows), tougher (WANTED), carrying a torch if `torch`. */
+  outlaw?: { name: string; type: EnemyType; guard: EnemyType; mark: string; torch?: true };
 }
 /** Whether a quest's count goes up from kills (its mobs must be about in numbers for it to be given). */
 export const killQuest = (q: QuestDef) => q.kind === 'collect' || q.kind === 'slay';
@@ -618,6 +623,11 @@ export const QUESTS: QuestDef[] = [
   // brings the camp down on you (Scarlet Diversions: burn the command tent), a landmark to scout (Explore: The Northern
   // Pylon), and errands to someone out at a landmark (Deliver / Find and speak: a giver's second step, the one it's
   // carried to having quests of their own). The made-up ones (snares, proclamations, graves, cauldrons, charges) are off.
+  // Wanted (Steve 2026-12-18): a named outlaw and his guard, always at the same landmark (WANTED), his head the proof.
+  { id: 'wantedEdric', kind: 'wanted', name: 'Wanted: Edric Vane', item: 'Edric\'s Head', items: 'Edric\'s Head', need: 1, chance: 1, from: [], xp: 300, zones: ['plains'],
+    outlaw: { name: 'Edric Vane', type: 'woodbandit', guard: 'woodbandit', mark: 'windmill', torch: true } },
+  { id: 'wantedSilas', kind: 'wanted', name: 'Wanted: Silas Dunmore', item: 'Silas\'s Signet', items: 'Silas\'s Signet', need: 1, chance: 1, from: [], xp: 300, zones: ['desert'],
+    outlaw: { name: 'Silas Dunmore', type: 'bandit', guard: 'bandit', mark: 'ruins', torch: true } },
   { id: 'stolencrates', kind: 'gather', name: 'Recovered Goods', item: 'Stolen crate', items: 'Stolen crates', need: 6, chance: 1, from: RAIDERS, xp: 260, thing: 'mk_crate', lie: 'camps' },
   { id: 'stolenore', kind: 'gather', name: 'Ore Gone Missing', item: 'Sack of stolen ore', items: 'Sacks of stolen ore', need: 6, chance: 1, from: DIGGERS, xp: 260, thing: 'rb_copper', lie: 'camps' },
   { id: 'meadowbloom', kind: 'gather', name: 'Meadowbloom', item: 'Meadowbloom', items: 'Meadowblooms', need: 8, chance: 1, from: [], xp: 240, thing: 'sw_flower_2', lie: 'open', zones: ['plains', 'forest', 'hinterlands'] },
@@ -748,24 +758,27 @@ export const defence = (s: State, mobLevel: number) => {
   return 1 - m.armour / (m.armour + DEFENCE.armourK * levelScale(mobLevel));
 };
 
-/** What an ability hits for as you stand (gear, talents, style and level), at rank `rank` (the one you have if not
- *  given), against a mob of your own level and before crits, as sim.ts lands it: the trainer and the tooltip show it
- *  (Steve 2026-12-18: "can't we have absolute numbers?"). `each`: it hits every enemy it reaches for this; `over`: a
- *  bleed or poison, this much in all over that many seconds. Null for what deals no damage (the traps). */
-export const abilityDamage = (s: State, id: AbilityId, rank?: number): { amount: number; each?: true; over?: number } | null => {
-  const base: AbilityId = TWIN[id] ?? id;
-  const m = mods(withRank(s, id, rank)), r = m.rank(base), A = ABILITIES;
-  const hit = (x: number) => Math.round(x * m.out);
-  const dot = (per: number, d: { ticks: number; every: number }) => ({ amount: Math.max(1, hit(per)) * d.ticks, over: d.ticks * d.every });
+/** An ability rank's own figure, as WoW's tooltips give it (Steve 2026-12-18: "just show what WoW shows"): fixed by the
+ *  rank alone, not your gear, talents or level ("Heroic Strike: +44 damage"), what the move itself adds before a mob
+ *  of your level and crits (Heroic Strike's, Cleave's and Arcane Shot's: their bonus on top of the swing or shot).
+ *  `rank`: the one held if not given. `each`: every enemy it reaches takes this; `over`: a bleed or poison, this much
+ *  in all over that many seconds. Null for what deals no damage (the traps). */
+export const abilityFigure = (s: State, id: AbilityId, rank?: number): { amount: number; each?: true; over?: number } | null => {
+  const base: AbilityId = TWIN[id] ?? id, own = ownMove(s.cls ?? 'knight', base);
+  // As a level-1 character with nothing on: the rank's own share (mods().rank) is then all that's left.
+  const bare: State = { ...s, level: 1, fx: {}, kit: { cls: s.cls, armour: {}, styles: {} }, style: 'shield', ranks: { ...s.ranks, [own]: rank ?? rankHeld(s, base) } };
+  const m = mods(bare), r = m.rank(base), A = ABILITIES;
+  const hit = (x: number) => Math.max(1, Math.round(x * m.out));
+  const dot = (per: number, d: { ticks: number; every: number }) => ({ amount: hit(per) * d.ticks, over: d.ticks * d.every });
   switch (base) {
     case 'charge': return { amount: hit(m.chargeDamage * r), each: true };
-    case 'heroic': return { amount: hit(m.swingDamage + m.unit * A.heroic.bonus * r) };
-    case 'cleave': return { amount: hit(m.swingDamage + m.unit * A.cleave.bonus * r), each: true };
+    case 'heroic': return { amount: hit(m.unit * A.heroic.bonus * r) };
+    case 'cleave': return { amount: hit(m.unit * A.cleave.bonus * r), each: true };
     case 'rend': return dot(m.unit * A.rend.damage * r, A.rend);
     case 'overpower': return { amount: hit(m.unit * m.overpower * r) };
     case 'thunderclap': return { amount: hit(m.unit * A.thunderclap.damage * r), each: true };
     case 'execute': return { amount: hit(m.unit * A.execute.damage * r) };
-    case 'arcane': return { amount: hit(m.shotDamage + m.shotUnit * A.arcane.bonus * r) };
+    case 'arcane': return { amount: hit(m.shotUnit * A.arcane.bonus * r) };
     case 'multishot': return { amount: hit(m.shotDamage * A.multishot.share * r), each: true };
     case 'sting': return dot(m.shotUnit * A.sting.damage * r, A.sting);
     case 'concussive': return { amount: hit(m.shotUnit * m.concDamage * r) };

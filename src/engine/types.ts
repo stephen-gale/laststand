@@ -75,11 +75,14 @@ export interface Enemy {
   bolting?: boolean; // this wind-up is for its bolt (EnemyDef.bolt), not a blow
   castT?: number; // casting a spell (CAST): the whole cast, s (its wind-up's length this time); 0 or none when not
   lockT?: number; // interrupted: s till it can cast again (it fights in melee meanwhile)
+  named?: string; // a Wanted quest's outlaw (QuestDef.outlaw, WANTED): his own name; tougher, at his landmark with a guard
+  torch?: true; // holds a lit torch (drawn in his off hand)
   rare?: string; // a rare elite (RARE): its own name; tougher, a silver frame, always a blue, likelier an epic
   fought?: Vec; // where you stood when you last hurt its camp: it gives up the chase only once you're CAMP.leash past it (so kiting it, hitting as you go, is fine)
   onPet?: boolean; // the Hunter's pet bit it (Growl): it fights the pet till the pet falls
   slot?: number; // a camp's: which of its camp's enemies it is (CampDef.enemies), so that one alone comes back once it's killed
   loot?: QuestId[]; // dead: quest items its body holds, one per quest, till you loot it (CORPSE: one Loot takes every body near)
+  coin?: number; // dead: copper in its pockets (MONEY.coin), till you loot it
   items?: Item[]; // dead: gear its body holds (a rare's blue, an epic, its camp's green), till you loot it with room in your bag
 }
 
@@ -190,6 +193,7 @@ export type GameEvent =
   | { type: 'thunderclap'; pos: Vec; radius: number }
   | { type: 'bodyDrop'; id: number; pos: Vec; item: Item } // gear that went into a body (the enemy `id`'s), to be looted
   | { type: 'chest'; zone: ZoneKind; at: number; pos: Vec; item: Item } // a treasure chest opened (chests.ts): which of the zone's spots, and the item that was in it
+  | { type: 'coin'; amount: number; pos: Vec } // copper looted from the bodies (MONEY.coin), all of it at once
   | { type: 'looted'; ids: number[]; pos: Vec } // the bodies looted at once (AoE loot), and where you stood
   | { type: 'questItem'; id: QuestId; pos: Vec; have: number; need: number } // one more for a quest's count from a kill: a collect quest's item, or a slay quest's kill
   | { type: 'questNode'; id: number; quest: QuestId; pos: Vec } // a quest's thing picked up or used (it goes)

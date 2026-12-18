@@ -10,7 +10,7 @@ import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
-import { MAX_LEVEL, abilityDamage, withRank, rankGain, MOB, con, zoneBand, questLevel, type QuestDef, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
+import { MAX_LEVEL, abilityFigure, withRank, rankGain, MOB, con, zoneBand, questLevel, type QuestDef, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
 import { sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { casting, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
@@ -382,14 +382,15 @@ async function start() {
       + `<div class="row"><span>Instant</span><span>${cd ? `${+cd.toFixed(1)} sec cooldown` : ''}</span></div>`
       + `<p class="what">${LEARN_LINE[id] ?? ''}.</p>${detail[base] ? `<p class="num">${detail[base]}</p>` : ''}${dmgLine(id, at?.rank)}${learned}`;
   };
-  /** An ability's damage as you stand, in numbers (Steve 2026-12-18): "48 damage", "… to each", "… over 9 sec". */
-  const dmgText = (d: NonNullable<ReturnType<typeof abilityDamage>>) => `${d.amount} damage${d.each ? ' to each' : d.over ? ` over ${d.over} sec` : ''}`;
-  const dmgLine = (id: AbilityId, rank?: number) => { const d = abilityDamage(state, id, rank); return d ? `<p class="dmg">${dmgText(d)}</p>` : ''; };
+  /** A rank's own figure, as WoW's tooltips (Steve 2026-12-18): "44 damage", "+44 damage" (on top of a swing or shot),
+   *  "… to each", "… over 9 sec". */
+  const dmgText = (d: NonNullable<ReturnType<typeof abilityFigure>>, id?: AbilityId) => `${id && ['heroic', 'cleave', 'arcane'].includes(TWIN[id] ?? id) ? '+' : ''}${d.amount} damage${d.each ? ' to each' : d.over ? ` over ${d.over} sec` : ''}`;
+  const dmgLine = (id: AbilityId, rank?: number) => { const d = abilityFigure(state, id, rank); return d ? `<p class="dmg">${dmgText(d, id)}</p>` : ''; };
   /** What a rank adds over the one before, as the bag's gear comparison: "vs Rank 2", then the gain in green, in
    *  damage with your gear as it stands (and the share it is). */
   const rankUp = (id: AbilityId, rank: number) => {
     if (rank < 2) return '';
-    const a = abilityDamage(state, id, rank - 1), b = abilityDamage(state, id, rank);
+    const a = abilityFigure(state, id, rank - 1), b = abilityFigure(state, id, rank);
     const plus = a && b ? `+${b.amount - a.amount} damage` : `+${Math.round(rankGain(id, rank) * 100)}% damage`;
     return `<div class="vs"><div class="diff">${[plus, ...rankExtras(id, rank)].map(x => `<span class="plus">${x}</span>`).join('')}</div></div>`;
   };
@@ -578,6 +579,13 @@ async function start() {
     (window as unknown as { __trainer: unknown }).__trainer = () => { inRun = true; trainerScreen(); }; // (the class trainer's, likewise)
     window.__drop = () => { const p = state.player.pos, to = { x: p.x + 2, z: p.z - 3 }; state.loot.push({ id: 990, pos: to, item: { id: 990, kind: 'feet', name: 'Recruit\'s Sabatons of the Wolf', level: 3, armour: 4, suffixes: ['of the Wolf'], stats: { agi: 1, spi: 1 } } }); prev = state; view.launch(990, p.x - 2, p.z - 7, to.x, to.z); }; }
 
+  /** A line in the loot feed above the bag (#lootfeed): the last few kept, each fading by itself. */
+  const feed = (html: string) => {
+    const box = $('lootfeed'), el = document.createElement('div');
+    el.innerHTML = html; box.appendChild(el);
+    el.addEventListener('animationend', () => el.remove());
+    while (box.children.length > 4) box.firstElementChild!.remove();
+  };
   const showBanner = (text: string, sub = '') => {
     banner.innerHTML = `<span class="t">${text}</span>${sub ? `<small>${sub}</small>` : ''}`;
     banner.classList.toggle('levelup', !!sub);
@@ -592,7 +600,7 @@ async function start() {
   /** What a quest asks, and how far along it is. */
   const askLine = (q: QuestDef, g?: Giver) => q.id === 'trainer' ? `Visit your trainer at the ${CLASS_UI[profile.cls].trainer.name} in ${CITY_NAME}` : q.kind === 'collect' || q.kind === 'gather' ? `Collect ${q.need} ${q.items.toLowerCase()}` : q.kind === 'slay' ? `Slay ${q.need} ${q.items.split(' ')[0].toLowerCase()}`
     : q.kind === 'use' ? `${(q.ask ?? q.name).replace('{n}', String(q.need))}${q.tool ? ` with the ${q.tool.toLowerCase()}` : ''}`
-    : q.kind === 'deliver' ? `Take the ${q.item.toLowerCase()} to ${deliverTo(g)}` : q.kind === 'explore' ? `Scout ${scoutOf(q)}` : `Defeat ${q.items.replace(/^The /, 'the ')}`;
+    : q.kind === 'deliver' ? `Take the ${q.item.toLowerCase()} to ${deliverTo(g)}` : q.kind === 'explore' ? `Scout ${scoutOf(q)}` : q.outlaw ? `Bring ${q.item}` : `Defeat ${q.items.replace(/^The /, 'the ')}`;
   /** The landmark an Explore quest sends you to (once taken: its spot is by it), or "the place marked on your map". */
   const scoutOf = (q: QuestDef) => {
     const n = state.nodes?.seed === state.worldSeed ? state.nodes.list.find(o => o.quest === q.id) : undefined, z = n && zone(state.worldSeed);
@@ -667,7 +675,7 @@ async function start() {
     const who = personOf(g, k), said = storyOf(g), words = byGiver && g.status === 'done' ? said.done : byGiver && g.status === 'taken' ? said.wait || said.tell : said.tell;
     const errandDone = q.kind === 'deliver' && g.status === 'done';
     const kind = turnin ? '<p class="kind band">✔ Quest Complete</p>' : `<p class="kind">${g.status === 'offer' ? 'New Quest' : g.status === 'done' && !errandDone ? 'Quest complete' : 'Quest'}${(g.step ?? 1) > 1 ? ` · part ${g.step}` : ''}</p>`;
-    questCard.innerHTML = `<div class="card quest ${turnin ? `turnin${choose ? '' : ' picked'}` : g.status === 'offer' ? 'offer' : 'log'}"><button class="x" aria-label="Close">×</button>${kind}<h2>${q.name}</h2>`
+    questCard.innerHTML = `<div class="card quest ${turnin ? `turnin${choose ? '' : ' picked'}` : g.status === 'offer' ? 'offer' : 'log'}"><button class="x" aria-label="Close">×</button>${kind}<h2>${q.name}</h2>${q.outlaw && !turnin ? `<div class="wanted"><b>Wanted</b><span>${esc(q.outlaw.name)}</span></div>` : ''}`
       + `<p class="who">${esc(byGiver || g.status === 'offer' ? who.name : giverName(g, k))}</p><p class="story">${esc(words)}</p>${q.id === 'trainer' ? '<canvas class="hall"></canvas>' : ''}`
       + (turnin ? '' : `<h3>Quest Objectives</h3><p class="ask">${askLine(q, g)}</p><p class="where">${whereLine(aboutZone(g))}</p>${g.status !== 'offer' && !errandDone ? `<p class="prog${g.status === 'done' ? ' done' : ''}">${goalLine(q, g.have, g)}</p>` : ''}`)
       + `<h3>Rewards</h3>`
@@ -744,8 +752,8 @@ async function start() {
   const showBag = () => {
     const t = profile.bags ?? 0;
     if (t !== bagShown) { bagShown = t; bagBtn.querySelector('i')!.innerHTML = bagImg(t); if (lootBtn.dataset.use !== 'true') lootBtn.innerHTML = bagImg(t); }
-    const free = bagSize(profile) - profile.bag.length, f = bagBtn.querySelector('b')!;
-    if (f.textContent !== String(free)) f.textContent = String(free);
+    const free = bagSize(profile) - profile.bag.length, f = bagBtn.querySelector('b')!, n = `${profile.bag.length}/${bagSize(profile)}`; // (what's in it out of what it holds: Steve 2026-12-18)
+    if (f.textContent !== n) f.textContent = n;
     bagBtn.classList.toggle('full', free <= 0);
   };
   bagBtn.innerHTML = '<i></i><b></b>';
@@ -1141,7 +1149,7 @@ async function start() {
    *  one-handed weapon gets a column for each hand. Nothing for junk or what you can't wear. (The quest card's rewards.) */
   const versus = (it: Item) => {
     if (it.kind === 'junk' || !usable(profile.cls, it, profile.level)) return '';
-    const hands = handsOf(profile.cls, it.kind);
+    const hands = handsOf(profile.cls, it.kind, profile.level);
     const vs = (h: GearSlot) => esc(profile.worn[h]?.name ?? `empty ${SLOT_NAMES[h].toLowerCase()}`);
     if (hands.length > 1) return `<div class="vs hands">${hands.map(h => `<div class="hand"><small class="hint">vs ${vs(h)}</small><div class="diff">${diffLines(it, profile.worn[h])}</div></div>`).join('')}</div>`;
     return `<div class="vs"><small class="hint">vs ${vs(hands[0])}</small><div class="diff">${diffLines(it, profile.worn[hands[0]])}</div></div>`;
@@ -1306,9 +1314,9 @@ async function start() {
     // gain over the one before in green; tap the row for the whole tooltip.
     const does = (r: Row) => r.id === 'riding' ? `+${pc(MOUNT.speed)} speed`
       : r.st !== 'known' && r.n > 1 ? upLine(r.id as AbilityId, r.n)
-      : `${LEARN_LINE[r.id] ?? ''}${(d => d ? ` · ${dmgText(d)}` : '')(abilityDamage(state, r.id as AbilityId, r.n))}`;
+      : `${LEARN_LINE[r.id] ?? ''}${(d => d ? ` · ${dmgText(d, r.id as AbilityId)}` : '')(abilityFigure(state, r.id as AbilityId, r.n))}`;
     const upLine = (id: AbilityId, n: number) => {
-      const a = abilityDamage(state, id, n - 1), b = abilityDamage(state, id, n);
+      const a = abilityFigure(state, id, n - 1), b = abilityFigure(state, id, n);
       const more = [a && b ? `+${b.amount - a.amount} damage` : `+${Math.round(rankGain(id, n) * 100)}% damage`, ...rankExtras(id, n)].join(', ');
       return `<span class="plus">${more}</span>${a && b ? ` (${a.amount} → ${b.amount})` : ''}`;
     };
@@ -1586,14 +1594,14 @@ async function start() {
     if (k !== tgtKey && enemyReady(e.type)) { // (its portrait once its model's in)
       tgtKey = k;
       tface.show(e.type, () => enemyFigure(e.type), idleClip(e.type));
-      tgtName.textContent = e.rare ?? ENEMY_NAMES[e.type];
+      tgtName.textContent = e.rare ?? e.named ?? ENEMY_NAMES[e.type];
       targetEl.classList.toggle('elite', e.camp === 0 || isBoss(e.type) || !!e.rare);
       targetEl.classList.toggle('rare', !!e.rare); // (a rare elite: the wings in silver)
     }
     tgtQuest.hidden = !questMob(state, e); // (one you need for a quest: the quest sword over its portrait's top left, as by its health bar)
     const c = con(e.level, state.level);
     tgtLvl.textContent = c === 'skull' ? '??' : String(e.level); tgtLvl.className = `con ${c}`;
-    tgtName.className = `${PASSIVE.includes(e.type) ? 'neutral' : `con ${c}`}${(e.rare ?? ENEMY_NAMES[e.type]).length > 13 ? ' long' : ''}`; // (its name in its level's colour, as the level: white in range, green below, red above; yellow for those that leave you be, as WoW's)
+    tgtName.className = `${PASSIVE.includes(e.type) ? 'neutral' : `con ${c}`}${(e.rare ?? e.named ?? ENEMY_NAMES[e.type]).length > 13 ? ' long' : ''}`; // (its name in its level's colour, as the level: white in range, green below, red above; yellow for those that leave you be, as WoW's)
     tgtFill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`;
     tgtHp.textContent = `${Math.max(0, Math.ceil(e.hp))} / ${e.maxHp}`;
     // Its debuffs under its health, as over its bar (Rend, Sunder Armour; the Archer's Poison Sting, Hunter's Mark).
@@ -1649,7 +1657,7 @@ async function start() {
       const o = shown[i];
       pl.el.hidden = !o;
       if (!o) return;
-      const { e, at } = o, c = con(e.level, state.level), name = e.rare ?? ENEMY_NAMES[e.type], k = `${e.id}|${name}|${e.level}|${c}|${e === tgt}`;
+      const { e, at } = o, c = con(e.level, state.level), name = e.rare ?? e.named ?? ENEMY_NAMES[e.type], k = `${e.id}|${name}|${e.level}|${c}|${e === tgt}`;
       if (k !== pl.key) {
         pl.key = k; pl.nm.textContent = name;
         pl.lv.className = `lv ${c}`; pl.lv.innerHTML = c === 'skull' ? gameIcon('skull') : String(e.level);
@@ -1801,6 +1809,8 @@ async function start() {
           for (const e of r.events) {
             if (e.type === 'die') died();
             if (e.type === 'interrupted') broken.set(e.id, state.tick);
+            if (e.type === 'coin') { profile.gold = (profile.gold ?? 0) + e.amount; saveProfile(profile); feed(money(e.amount)); }
+            if (e.type === 'pickup') feed(`<span class="${e.item.rarity ?? 'green'}">[${esc(e.item.name)}]</span>`);
             if (e.type === 'ability') { pressedUntil[e.id] = performance.now() + PRESS_SHOW_MS; abilityBtn[e.id]?.classList.remove('fresh', 'rankup', 'newab'); } // (a new move's (or rank's) glow goes once it's used)
             if (e.type === 'hurt') { document.body.classList.remove('hurt'); void document.body.offsetWidth; document.body.classList.add('hurt'); }
             if (e.type === 'levelUp') {

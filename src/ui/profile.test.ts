@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Item } from '../engine/loot';
-import { compare, equip, learnLook, looksFor, parseProfile, shownWorn, worth, type Profile } from './profile';
+import { against, compare, equip, learnLook, looksFor, parseProfile, shownWorn, worth, type Profile } from './profile';
 import { handsOf, styleLevel } from '../engine/loot';
 import { STYLE_LEVEL } from '../engine/tuning';
 import { zone, zoneSeed } from '../engine/world';
@@ -63,14 +63,20 @@ describe('starting names', () => {
 describe('off hand', () => {
   const sword: Item = { id: 0, kind: 'one', weapon: 'sword', name: 'Blade', level: 5, quality: 'common', stats: {}, damage: 5 } as unknown as Item;
   it('only classes that dual wield wear a one-hander in the off hand', () => {
-    expect(handsOf('knight', 'one')).toEqual(['main', 'off']);
-    expect(handsOf('rogue', 'one')).toEqual(['main', 'off']);
-    expect(handsOf('paladin', 'one')).toEqual(['main']);
-    expect(handsOf('druid', 'one')).toEqual(['main']);
+    expect(handsOf('knight', 'one', 99)).toEqual(['main', 'off']);
+    expect(handsOf('rogue', 'one', 99)).toEqual(['main', 'off']);
+    expect(handsOf('paladin', 'one', 99)).toEqual(['main']);
+    expect(handsOf('druid', 'one', 99)).toEqual(['main']);
     // No off hand to choose until Dual Wield's learnt (Steve, 2026-12-18).
     expect(handsOf('knight', 'one', STYLE_LEVEL.dual - 1)).toEqual(['main']);
     expect(handsOf('knight', 'one', STYLE_LEVEL.dual)).toEqual(['main', 'off']);
     expect(handsOf('rogue', 'one', styleLevel('rogue', 'dual') - 1)).toEqual(['main']);
+  });
+  it('compares a one-hander only with the main hand until Dual Wield is learnt', () => {
+    const held = { ...sword, id: 1, name: 'Held' } as Item, p = { cls: 'knight', level: STYLE_LEVEL.dual - 1, worn: { main: held } } as unknown as Profile;
+    expect(against(p, sword)).toBe(held); // (not the empty off hand)
+    p.level = STYLE_LEVEL.dual;
+    expect(against(p, sword)).toBeUndefined();
   });
   it("a Paladin's off-hand weapon from an old save goes back into the bag, and equip won't put one there", () => {
     const p = parseProfile(JSON.stringify({ cls: 'paladin', level: 20, worn: { off: { ...sword, id: 7 } }, bag: [{ ...sword, id: 8 }], nextItem: 9 }));

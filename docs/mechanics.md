@@ -45,8 +45,8 @@ stats. Everything is saved in the browser (`warrior-character`).
   styles are learned, unless something's already in them) (the main hand serves both weapon and shield and dual wield;
   the slots the style in use lit), then stats (health, damage bonus, crit, armour and what it takes off a hit from
   your level, dodge, parry, block; Strength,
-  Stamina, Agility and Spirit: your level's, and gear's in green). The **inventory** (**24** slots) has a screen of its
-  own, opened by the **bag** button above the Hearthstone (its picture the biggest bag bought, the free slots on it, a
+  Stamina, Agility and Spirit: your level's, and gear's in green). The **inventory** (**12** slots to start) has a screen of its
+  own, opened by the **bag** button above the Hearthstone (its picture the biggest bag bought, items in it / slots on it, e.g. 3/12, a
   red dot for something new; Loot shows the same bag): the bag's name and slots, your money, then a grid of every slot,
   item icons, each with a green ▲ or red ▼ when it's worth more or less than what's worn in its slot (for a one-handed
   weapon, the lesser of the two hands; none when equal; ▲ for an empty slot). Its worth is its item level (for armour and weapons, the
@@ -70,9 +70,16 @@ stats. Everything is saved in the browser (`warrior-character`).
   looted with the rest, named for what it was (JUNK: beasts a Broken Fang or Ragged Pelt, birds a Bent Feather, bugs
   Cracked Chitin, undead Bone Fragments, elementals a Dull Shard, oozes Murky Residue, people a Torn Cloth Scrap...),
   worth `2 + 3 × the mob's level` copper ±30%. It can't be worn: it fills the bag until sold (or discarded).
-- **Bags:** the inventory holds **24** (the **Small Sack** you start with); a merchant sells bags one after another, each adding slots for good: Linen
-  Pouch +4 (10 silver, level 1), Woollen Satchel +6 (40 silver, level 8), Traveller's Pack +8 (1.5 gold, level 15),
-  Silk Haversack +8 (4 gold, level 22): 50 in all.
+- **Loose copper** (Steve, 2026-12-18, from a WoW levelling clip): the folk who carry money (`COIN_FOLK`: people of every
+  kind, not beasts, spirits or the mindless dead) have an **80%** chance of `1.5 × pace(level)` copper ±60% in their
+  body (a boss or rare elite always, ×4), looted with the rest: all the bodies' coins at once, floating up over you
+  ("4c") and into your money.
+- **Loot feed:** above the bag, the last four things looted (coins, and gear and junk in their rarity's colour), each
+  line fading after a few seconds (`#lootfeed`).
+- **Bags:** the inventory holds **12** (the **Small Sack** you start with; 24 until 2026-12-18); a merchant sells bags one after another, each adding slots for good: Linen
+  Pouch +4 (10 silver, level 1), Woollen Satchel +6 (40 silver, level 14), Traveller's Pack +8 (1.5 gold, level 28),
+  Silk Haversack +8 (4 gold, level 42): 38 in all. A character already carrying more than the bag holds keeps it all
+  (nothing is lost), but picks up nothing more till there's room.
 - **Training:** each ability past level 1 opens at its level (no card for it: a new character's second quest sends them to the class trainer, its card showing that building turning slowly),
   then is bought at the class's trainer (tap its building in the city: the **trainer screen** lists the class's abilities and Riding, each
   with its price, under a **Filter** drop-down of three ticks as WoW's: **Available** (green; ready to train, the only one on at first), **Unavailable** (above your level, in red, "Requires level N") and **Already known** (grey); no line about what's next, `pace(level)² × 1.2` copper rounded clean (to 10 copper under a silver, 50 copper under 10 silver, then whole silver), never under 10 copper: 10c at levels 4 and 6, 40c at 10, 1s 50c at 20, 3s 50c at 34. As WoW's, nothing new comes to train before **level 4** (the first spender: Heroic Strike and its twins, as WoW's Charge and Rend at 4 for 10c each; Steve 2026-12-18: 8c at level 2 wasn't enough), and a new character's boar quest takes them past it with 20c to spend, plus Riding from level 20, and a Talents button). Untrained, its button
@@ -93,9 +100,9 @@ stats. Everything is saved in the browser (`warrior-character`).
   far as the money goes. Ranks add more than damage, as WoW's (`RANK.extra`): each rank past the first lengthens
   Charge's stun by 0.1 sec and gives 1 more rage, and lengthens Thunder Clap's slow by 1 sec and Concussive Shot's by
   0.5 sec (Concussive Shot gives 1 more Focus too); their twins likewise. Each row says what it teaches: a new ability its line, a new rank its gain over the one before
-  in green, in numbers with your gear as it stands ("+11 damage (146 → 157)": `abilityDamage` in
-  `talents.ts`, against a mob of your level, before crits; only a move's own bonus grows by rank, so Heroic Strike's
-  and Cleave's swing part doesn't), a new ability what it hits for; tapping a row opens the ability's whole
+  in green ("+11 damage (146 → 157)"), a new ability what it hits for, by each rank's own figure as WoW's tooltips
+  give it (`abilityFigure` in `talents.ts`: fixed by the rank alone, not gear, talents or level; Heroic Strike's,
+  Cleave's and Arcane Shot's the bonus on top of the swing or shot, "+44 damage"); tapping a row opens the ability's whole
   tooltip for that rank, with "vs Rank N" as the bag's gear comparison and a Train button. The ability's tooltip shows its rank and "Rank N waiting at the …" when one is. Characters from
   before ranks have every rank of what they'd trained that their level allows.
 - **A new character** starts with a poor (grey) **Worn Shortsword** and **Battered Buckler** on and nothing else.
@@ -1987,6 +1994,16 @@ same class, starts with none.
 **Loot pools** (Steve, 2026-12-15): nothing a class can't use ever drops for it (no plate for the Mage, no bow for the
 Warrior): camp drops, rare elites' blues, quest rewards, epics and starting gear all come from the class's own tables
 (`DROPS`, `CLASS_GEAR`, `EPIC_SETS`); `lootpool.test.ts` rolls every class's pools to check.
+
+## Wanted outlaws
+Steve, 2026-12-18, from a WoW clip's "Bounty on Garrick Padfoot": a **Wanted** quest (`QuestDef.outlaw`) is to kill a
+named outlaw who is always to be found at one of the zone's landmarks, one guard by him, no summoning: **Edric Vane**
+(Redmask Cutthroat) at the Goldmeadows' old windmill, and **Silas Dunmore** (Dune Bandit) at the Sunscorch Expanse's
+ruins. He stands there as you come within sight (`CAMP.wake`) and goes once you're well away and he's unhurt; he's
+**1 level** over the quests' level with **2.4×** the health and **1.25×** the blows, drawn **1.1×** bigger, a lit torch in his
+off hand (`WANTED`); his guard is one of the zone's own at its level. His body holds his head (or signet), looted to
+finish the quest. Its card shows a Wanted poster with his name. One in three of the outlaws (cutthroats, bandits,
+footpads) carry a torch as well.
 
 ## Rare elites
 Steve, 2026-12-15: a camp waking has a **5%** chance (`RARE.chance`) that one of its mobs (not a boss or his guards, nor a

@@ -241,6 +241,8 @@ export const sfx = {
   dismount() { play('cloth', 0.6); play('step', 0.5, { rate: 0.8, delay: 0.06 }); },
   /** Menus: putting an item on, learning a talent, a button. */
   equip() { if (has('u_equip')) { play('u_equip', 0.6, { wet: 0 }); play('belt', 0.4, { delay: 0.05 }); return; } play('belt', 0.6); play('cloth', 0.35, { delay: 0.05 }); },
+  /** Copper looted off bodies: a few coins, softly. */
+  coin() { play('coins', 0.45, { rate: 1.15, vary: 0.06 }); },
   sell() { if (has('u_sell')) { play('u_sell', 0.7, { wet: 0 }); return; } play('coins', 0.8); play('leather', 1); },
   learn() { play(has('u_learn') ? 'u_learn' : 'book', 0.6, { wet: 0 }); if (!has('u_learn')) tone('triangle', 660, 990, 0.12, 0.08, 0.05); },
   /** The parry window opening: a short bright tick. */
