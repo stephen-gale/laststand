@@ -967,3 +967,22 @@ body.menu #deathbox { display: none; }
 #overlay .buyrow.known .bt b, #overlay .buyrow.known .bt small { color: #9a9488; }
 .buyrow.known .bi { filter: grayscale(1); }
 .buyrow .knownmark { flex: 0 0 92px; text-align: center; font-style: normal; color: #9a9488; font-size: 14px; }
+/* The Character screen's stats as WoW's paper doll has them (Steve, 2026-12-18): two framed boxes side by side, a name
+   on the left of each row and its value on the right, raised by gear in green. */
+.figure b.lvlline { font: 14px var(--body); color: var(--text); text-align: center; }
+.pdstats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(350px, 92vw); text-align: left; }
+.pdbox { display: grid; align-content: start; gap: 0; padding: 6px 8px 8px; background: var(--panel); border: 1px solid var(--edge); border-radius: 3px; box-shadow: 0 0 0 1px #000, inset 0 0 12px #0008; }
+.pdbox h3 { margin: 0 0 4px; font: 14px var(--title); color: var(--gold); text-shadow: var(--outline); text-align: center; }
+.pdbox div { display: flex; justify-content: space-between; gap: 6px; padding: 2px 4px; font-size: 13.5px; }
+.pdbox div:nth-of-type(odd) { background: #ffffff08; }
+.pdbox span { color: #e8c872; }
+.pdbox b { color: #fff; font-weight: 400; }
+.pdbox b.up { color: #3ee03a; }
+.pdbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(350px, 92vw); }
+#overlay .pdbtns button { min-width: 0; display: grid; place-items: center; line-height: 1.1; }
+.colitem { display: inline-grid; place-items: center; }
+.colitem.missing { filter: grayscale(1) brightness(.35); }
+.cols { display: grid; gap: 10px; width: min(350px, 92vw); text-align: left; }
+.colrow small { display: block; margin-bottom: 4px; color: var(--muted); font-size: 13px; }
+.colrow small b { color: var(--gold); font-weight: 400; }
+.colrow > div { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
