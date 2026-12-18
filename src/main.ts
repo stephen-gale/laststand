@@ -10,7 +10,7 @@ import '@fontsource/alegreya-sans/latin-800.css';
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, MOB, con, questLevel, type QuestDef, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, spent, tierOpen, xpToNext } from './engine/talents';
 import { sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, setProgress, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
-import { awayAt, nodeNear, atQuests, giverHere, giverXp, baseOf, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
+import { awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, baseOf, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { drawWorldMap, worldMapAt } from './ui/worldMap';
 import { WORLD_SEED, ZONES, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
@@ -451,6 +451,8 @@ async function start() {
     if (paused || state.phase !== 'fight') return false;
     // A body with quest items in it (sparkling): looted, with every such body near, if you're by one.
     if (view.corpseAt(x, y)) { if (canLoot(state)) pendingLoot = true; else showErr('You are too far away!'); return true; }
+    // A treasure chest: opened, if you're by it.
+    if (view.chestAt(x, y)) { if (chestNear(state)) pendingLoot = true; else showErr('You are too far away!'); return true; }
     // A quest's thing in the world (a crate, a herb, their tent): picked up or used, if you're by it.
     const node = view.nodeAt(x, y);
     if (node !== null) { if (nodeNear(state)?.id === node) pendingLoot = true; else showErr('You are too far away!'); return true; }
@@ -1505,6 +1507,7 @@ async function start() {
               learnQueue.push(...learnedAt(e.level));
               if (!profile.trainerCard && e.level === 2) { const c = trainerCard(); if (c) learnQueue.push(c); }
               if (!profile.talentCard && pointsAt(e.level) > 0) { const c = talentsCard(); if (c) learnQueue.push(c); } }
+            if (e.type === 'chest') showBanner('Treasure chest', e.item.rarity === 'blue' ? `<span class="blue">${esc(e.item.name)}</span>` : `<span style="color:#3ee03a">${esc(e.item.name)}</span>`);
             if (e.type === 'tamed') { profile.pet = e.family; saveProfile(profile); sfx.learn(); showBanner(`${PET_FAMILIES[e.family].name} ${PET_FAMILIES[e.family].demon ? 'bound' : 'tamed'}`, PET_FAMILIES[e.family].trait); setTimeout(keepRun, 0); }
             if (e.type === 'release') { sfx.release(); setTimeout(keepRun, 0); }
             if (e.type === 'revive') { sfx.revive(); showBanner('Resurrected'); setTimeout(keepRun, 0); }

@@ -3,7 +3,7 @@
 import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
-  FRESH, MONEY, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove,
+  CHEST, FRESH, MONEY, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove,
 } from './tuning';
 import type { CampState, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, QuestNode, Shot, Recent, State, Vec } from './types';
 import { contactAt, destFor, layNodes } from './errands';
@@ -15,6 +15,7 @@ import { GIVER_SPOTS, inTown } from './town';
 import { BIOME_LABEL } from './names';
 import { WORLD_GRID, ZONE_PLANS } from './plans';
 import { placeAt, placesOf } from './explore';
+import { chestSpots } from './chests';
 import { CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneMobs, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type ZoneKind, type CampDef, type Zone } from './world';
 
 /** The zone you're in, and your city (its tavern, where the Hearthstone always brings you). */
@@ -730,6 +731,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   const s: State = structuredClone(prev);
   const ev: GameEvent[] = [];
   s.tick++;
+  updateChests(s);
   if (s.phase !== 'fight') { fallen(s, input, ev); return { state: s, events: ev }; }
   if (s.player.flight) { flyOn(s, s.player.flight, ev); return { state: s, events: ev }; } // (on the gryphon: the world holds still under you)
   const p = s.player, hp0 = p.hp;
@@ -1955,7 +1957,11 @@ function updateCamps(s: State, ev: GameEvent[]) {
  *  as WoW's), counting towards their quests; looted, they sink away soon after. */
 function loot(s: State, ev: GameEvent[], room = Infinity) {
   const p = s.player.pos, near = (e: Enemy, r: number) => lootable(e) && Math.hypot(e.pos.x - p.x, e.pos.z - p.z) <= r;
-  if (!s.enemies.some(e => near(e, CORPSE.reach))) { const n = nodeNear(s); if (n) useNode(s, n, ev); return; } // (no body by you: a quest's thing)
+  if (!s.enemies.some(e => near(e, CORPSE.reach))) { // (no body by you: a treasure chest, or a quest's thing)
+    const c = chestNear(s);
+    if (c) { openChest(s, c.at, ev, room); return; }
+    const n = nodeNear(s); if (n) useNode(s, n, ev); return;
+  }
   const bodies = s.enemies.filter(e => near(e, CORPSE.aoe));
   let full = false;
   for (const e of bodies) {
@@ -1981,7 +1987,56 @@ function loot(s: State, ev: GameEvent[], room = Infinity) {
 }
 
 /** Whether Loot would do anything where you stand (the button shows then). */
-export const canLoot = (s: State) => s.phase === 'fight' && (s.enemies.some(e => lootable(e) && Math.hypot(e.pos.x - s.player.pos.x, e.pos.z - s.player.pos.z) <= CORPSE.reach) || !!nodeNear(s));
+export const canLoot = (s: State) => s.phase === 'fight' && (s.enemies.some(e => lootable(e) && Math.hypot(e.pos.x - s.player.pos.x, e.pos.z - s.player.pos.z) <= CORPSE.reach) || !!chestNear(s) || !!nodeNear(s));
+
+// --------------------------------------------------------------------------------------------- treasure chests
+
+/** The chests' own rolls, from a number of their own (so the run's other rolls come out as they did). */
+function chestRolls(s: State): () => number {
+  let seed = (s.townSeed ^ Math.imul(s.tick + 1, 0x9e3779b1) ^ Math.imul(ZONES.indexOf(hereKind(s) as never) + 7, 0x85ebca6b)) | 0;
+  return () => { let r: number; [r, seed] = rand(seed); return r; };
+}
+
+/** How long till the next chest might appear (CHEST.cooldown, give or take CHEST.jitter of it). */
+const chestWait = (r: () => number) => CHEST.cooldown * (1 + (r() * 2 - 1) * CHEST.jitter);
+
+/** Treasure chests (Steve, 2026-12-18): every zone's wait counts down wherever you are; in the zone you're in, once it's
+ *  run out there's CHEST.chance of a chest at one of its spots (chests.ts) other than the last one's, else another wait.
+ *  A zone you come to for the first time rolls straight away. */
+function updateChests(s: State) {
+  const all = (s.chests ??= {});
+  for (const c of Object.values(all)) if (c && c.at < 0 && c.t > 0) c.t -= TICK;
+  const k = hereKind(s);
+  if (k === 'town' || s.player.flight) return;
+  const spots = chestSpots(s.worldSeed);
+  if (!spots.length) return;
+  const c = (all[k] ??= { at: -1, last: -1, t: 0 });
+  if (c.at >= spots.length) c.at = -1; // (the zone's spots changed since)
+  if (c.at >= 0 || c.t > 0) return;
+  const r = chestRolls(s);
+  if (r() >= CHEST.chance) { c.t = chestWait(r); return; }
+  const free = spots.map((_, n) => n).filter(n => n !== c.last || spots.length === 1);
+  c.at = free[Math.min(free.length - 1, Math.floor(r() * free.length))];
+}
+
+/** The treasure chest within reach of you (CHEST.reach), if one's standing in the zone you're in. */
+export function chestNear(s: State): { at: number; pos: Vec } | null {
+  const c = s.chests?.[hereKind(s)];
+  if (!c || c.at < 0) return null;
+  const pos = chestSpots(s.worldSeed)[c.at];
+  return pos && Math.hypot(pos.x - s.player.pos.x, pos.z - s.player.pos.z) <= CHEST.reach ? { at: c.at, pos } : null;
+}
+
+/** Open a chest: its one item (a green, or a blue by CHEST.blue) into your bag, and the wait for the next begins. With no
+ *  room in the bag it stays shut ("Bag full"). */
+function openChest(s: State, at: number, ev: GameEvent[], room = Infinity) {
+  if (room <= 0) { ev.push({ type: 'bagFull' }); return; }
+  const k = hereKind(s), c = s.chests![k]!, pos = { ...chestSpots(s.worldSeed)[at] };
+  const item = rollDrop(s, CHEST.blue);
+  c.last = at; c.at = -1; c.t = chestWait(chestRolls(s));
+  take(s, item, ev);
+  ev.push({ type: 'chest', zone: k, at, pos, item });
+}
 
 /** A camp's enemies all join in once one of them notices you or gets hit; the wild things that leave you be (PASSIVE)
  *  only once one of the camp is hit (`provoked`). */

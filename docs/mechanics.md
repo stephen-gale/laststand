@@ -2035,6 +2035,13 @@ items and levels counted before achievements came in count towards them. Defined
 | Combat | 100 and 1,000 critical hits; dodge 100 and 1,000 blows; deal 100,000 and 1,000,000 damage; clear 10, 100 and 500 camps |
 | Loot | Pick up 10, 100 and 500 items; 1, 10 and 50 rare (blue) items; wear blue armour in all six armour slots |
 
+## Treasure chests
+Every wild zone has 6 set spots where a treasure chest may stand (`chestSpots` in `src/engine/chests.ts`: open ground at the middle of a mob area, so it's guarded, kept off the roads, water, landmarks, the boss's lair, passes and the settlement, at least 45 m apart). At most one chest stands in a zone at a time (`State.chests`, kept with the character).
+- Coming to a zone for the first time, and each time its wait runs out: a 60% chance a chest appears at one of its spots (never the spot the last one stood at), else another wait.
+- Opening it (Loot within 3.2 m, or tap it): one item, a green, or a blue 35% of the time, at your level, straight into your bag. With the bag full it stays shut.
+- Then the wait: 420 s, give or take 30%, counted wherever you are.
+All in `CHEST` (`src/engine/tuning.ts`).
+
 ## Enemies
 | Enemy | Health | Hit | Wind-up | XP | Notes |
 |---|---|---|---|---|---|

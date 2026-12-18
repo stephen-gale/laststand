@@ -105,6 +105,10 @@ export const CAMP = { wake: 90, sleep: 110, aggro: 8.5, leash: 22, respawn: 60, 
 /** Bodies (Steve, 2026-12-17, as WoW): one with quest items in it lies till you loot it; Loot within `reach` of one takes
  *  every such body within `aoe` (AoE loot). A body with nothing in it (or looted) sinks away after `fade` s. */
 export const CORPSE = { reach: 4.5, aoe: 14, fade: 4 };
+/** Treasure chests (Steve, 2026-12-18): each wild zone has `spots` set places one may stand (chests.ts). Once one's
+ *  opened (Loot within `reach`, or tap it), after `cooldown` s (give or take `jitter` of it, wherever you are) there's
+ *  `chance` of a fresh one at another of its spots, else another wait. In it one item: a green, or a blue by `blue`. */
+export const CHEST = { spots: 6, reach: 3.2, cooldown: 420, jitter: 0.3, chance: 0.6, blue: 0.35, gap: 45 };
 
 export const PLAYER = {
   radius: 0.45,
