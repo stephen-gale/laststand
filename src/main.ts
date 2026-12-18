@@ -1221,7 +1221,7 @@ async function start() {
         : '<small class="hint">Your bag is empty.</small>'}
       <button id="sellall" class="alt wide" ${profile.bag.length ? '' : 'disabled'}>Sell all${profile.bag.length ? ` <small>${money(all)}</small>` : ''}</button>`;
     const buyTab = `<h2>Bags</h2>
-      ${nb ? `<div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${bagImg((profile.bags ?? 0) + 1)}</span><span class="bt"><b>${nb.name}</b><small>+${nb.slots} inventory slots · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : '<small class="hint">You have every bag there is.</small>'}`;
+      ${nb ? `<div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${bagImg((profile.bags ?? 0) + 1)}</span><span class="bt"><b>${nb.name}</b><small>+${nb.slots} inventory slots · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price, profile.gold ?? 0)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : '<small class="hint">You have every bag there is.</small>'}`;
     show(`<button id="shclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Merchant</h1>
       <div class="purse"><small>Your money</small>${money(profile.gold ?? 0)}</div>
       <div class="tabs shoptabs">${tab('sell', 'Sell')}${tab('buy', 'Buy')}</div>
@@ -1283,14 +1283,14 @@ async function start() {
     const does = (r: Row) => r.id === 'riding' ? `Run a moment to mount up: ${pc(MOUNT.speed)} faster`
       : r.st !== 'known' && r.n > 1 ? `<span class="plus">+${Math.round(rankGain(r.id as AbilityId, r.n) * 100)}% damage</span> over Rank ${r.n - 1}`
       : LEARN_LINE[r.id] ?? '';
-    const row = (r: Row) => `<div class="buyrow ${r.st}" data-row="${r.id}:${r.n}:${r.st}"><span class="bi">${r.icon}</span><span class="bt"><b>${r.name}</b><small>${r.rank ? `${r.rank} · ` : ''}${r.st === 'unavail' ? `Requires level ${r.level}` : `Level ${r.level}`}${r.st === 'known' ? '' : ` · ${money(r.price)}`}</small><small class="does">${does(r)}</small></span>${
+    const row = (r: Row) => `<div class="buyrow ${r.st}" data-row="${r.id}:${r.n}:${r.st}"><span class="bi">${r.icon}</span><span class="bt"><b>${r.name}</b><small>${r.rank ? `${r.rank} · ` : ''}${r.st === 'unavail' ? `Requires level ${r.level}` : `Level ${r.level}`}${r.st === 'known' ? '' : ` · ${money(r.price, gold)}`}</small><small class="does">${does(r)}</small></span>${
       r.st === 'known' ? '<i class="knownmark">Known</i>' : `<button data-train="${r.id}" ${r.st === 'avail' && gold >= r.price ? '' : 'disabled'}>Train</button>`}</div>`;
     const tick = (k: keyof typeof trainFilter, label: string) => `<label class="ftick ${k}"><input type="checkbox" data-filt="${k}" ${f[k] ? 'checked' : ''}><span>${label}</span></label>`;
     show(`<button id="trclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${esc(TRAINER[profile.cls].replace(/^\w/, c => c.toUpperCase()))}</h1>
       <div class="purse"><small>Your money</small>${money(gold)}</div>
       <div class="tfilter${trainFilterOpen ? ' open' : ''}"><button id="tfilt" class="alt" aria-expanded="${trainFilterOpen}">Filter <span class="caret">▾</span></button>
         <div class="tfmenu">${tick('avail', 'Available')}${tick('unavail', 'Unavailable')}${tick('known', 'Already known')}</div></div>
-      ${ready.length > 1 ? `<button id="trainall" class="wide" ${ready.some(r => gold >= trainPrice(r.id, r.rank)) ? '' : 'disabled'}>Train all <small>${money(readyCost)}</small></button>` : ''}
+      ${ready.length > 1 ? `<button id="trainall" class="wide" ${ready.some(r => gold >= trainPrice(r.id, r.rank)) ? '' : 'disabled'}>Train all <small>${money(readyCost, gold)}</small></button>` : ''}
       ${shown.length ? shown.map(row).join('') : `<p class="hint">${f.avail && !f.unavail && !f.known ? 'Nothing new to learn just now.' : 'Nothing to show.'}</p>`}
       <button id="talents" class="alt">Talents${pointsAt(profile.level) - spent(profile.talents) > 0 ? ` <small>${pointsAt(profile.level) - spent(profile.talents)} to spend</small>` : ''}</button>
       <button id="back">Back</button>`, true, refresh);
@@ -1304,7 +1304,7 @@ async function start() {
       const body = id === 'riding'
         ? `<div class="head"><div class="ic">${gameIcon('riding')}</div><div><h3>Riding</h3><small>Skill</small></div></div><p class="what">Ride a horse: run a moment to mount up, and you go ${pc(MOUNT.speed)} faster until you fight or are hurt.</p>`
         : abilityTip(id as AbilityId, { rank: +n });
-      const box = tip(el, `<div class="abtip">${body}</div>${st === 'known' ? '' : `<button class="ttrain" ${st === 'avail' && gold >= r.price ? '' : 'disabled'}>${st === 'unavail' ? `Requires level ${r.level}` : `Train · ${money(r.price)}`}</button>`}`);
+      const box = tip(el, `<div class="abtip">${body}</div>${st === 'known' ? '' : `<button class="ttrain" ${st === 'avail' && gold >= r.price ? '' : 'disabled'}>${st === 'unavail' ? `Requires level ${r.level}` : `Train · ${money(r.price, gold)}`}</button>`}`);
       box.querySelector('.ttrain')?.addEventListener('click', () => { closeTip(); overlay.querySelector<HTMLElement>(`[data-train="${id}"]`)?.click(); });
     }));
     overlay.querySelectorAll<HTMLElement>('[data-train]').forEach(b => b.addEventListener('click', () => {
