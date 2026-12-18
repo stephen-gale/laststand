@@ -661,6 +661,14 @@ export class View {
     return { x: (v.x + 1) / 2 * c.clientWidth, y: (1 - v.y) / 2 * c.clientHeight };
   }
 
+  /** Where his feet are on the screen (CSS pixels). */
+  underFoot(): { x: number; y: number } {
+    const v = this.player.root.position.clone(); v.y = heightAt(v.x, v.z);
+    v.project(this.camera);
+    const c = this.renderer.domElement;
+    return { x: (v.x + 1) / 2 * c.clientWidth, y: (1 - v.y) / 2 * c.clientHeight };
+  }
+
   private lvlGeo = new THREE.PlaneGeometry(LEVEL_TAG, LEVEL_TAG);
   /** The quest-yellow sword shown beside the level of a mob the quest you're on asks for (drawn once). */
   private questMat = (() => {
@@ -1617,7 +1625,7 @@ export class View {
           break;
         }
         case 'questAccept': sfx.questAccept(); buzz(12); break;
-        case 'questReady': sfx.questItem(true); buzz([15, 30, 15]); break;
+        case 'questReady': sfx.questReady(); buzz([15, 30, 15]); break;
         case 'questNode': {
           // A quest's thing picked up or used: a torch's flames, holy water's golden light, a banner or snare set down,
           // a proclamation torn; a crate or herb taken, a puff of gold.
