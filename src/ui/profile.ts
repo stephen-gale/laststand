@@ -195,7 +195,7 @@ export function equip(p: Profile, id: number, slot?: GearSlot) {
   if (k < 0) return;
   const item = p.bag[k];
   if (!usable(p.cls, item, p.level)) return; // (the other class's, or one not yet for its level: it can't go on)
-  const hands = handsOf(p.cls, item.kind), sl = slot && hands.includes(slot) ? slot : hands[0], old = p.worn[sl];
+  const hands = handsOf(p.cls, item.kind, p.level), sl = slot && hands.includes(slot) ? slot : hands[0], old = p.worn[sl];
   p.worn[sl] = item;
   if (old) p.bag[k] = old; else p.bag.splice(k, 1);
   saveProfile(p);
@@ -209,7 +209,7 @@ export function discard(p: Profile, id: number) {
 /** What an item would replace: what's worn in its slot (for a one-handed weapon, the lower of the two hands, or an empty
  *  one). */
 export const against = (p: Profile, it: Item): Item | undefined => {
-  const ws = handsOf(p.cls, it.kind).map(sl => p.worn[sl]);
+  const ws = handsOf(p.cls, it.kind, p.level).map(sl => p.worn[sl]);
   return ws.some(w => !w) ? undefined : ws.reduce((a, b) => (worth(p.cls, b!) < worth(p.cls, a!) ? b : a));
 };
 /** How much an attribute point is worth to each class, against a point of item level: its main attribute the most (the

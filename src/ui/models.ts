@@ -8,6 +8,7 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { tessellateScene } from './tessellate';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { figureHeights, paintFigure } from './paint';
+import { asset } from './asset';
 
 export type ModelKey = FolkKey | 'sailback' | 'blackwyrm' | 'deadfurbolg' | 'frostsaber' | 'blackflamecaller' | 'blackdrakonid' | 'blackdrake' | 'blackwhelp' | 'shadowmage' | 'footpad' | 'jadeooze' | 'fencreeper' | 'crusader' | 'inquisitor' | 'buccaneer' | 'magus' | 'cryptfiend' | 'mossflayer' | 'plaguehound' | 'trogg' | 'troggcaster' | 'dreadlord' | 'grub' | 'grubdevourer' | 'abomination' | 'abomspewer' | 'imp' | 'infernal' | 'imp' | 'voidwalker' | 'gargoyle' | 'felguard' | 'pactwarlock' | 'pactenforcer' | 'succubus' | 'chimaera' | HeroKey | 'treant' | 'tarbeast' | 'bogbeast' | 'treantcaster' | 'faerie' | 'shredder' | 'banshee' | 'apparition' | 'pterrordax' | 'owl' | 'chimaera' | 'kodo' | 'thunderlizard' | 'lion' | 'lioness' | 'hyena' | 'chimaera' | 'dryad' | 'dryadthorn' | 'harvestgolem' | 'harvestwatcher' | 'moonkin' | 'moonkincaster' | 'owlbeast' | 'nightwing' | 'windserpent' | 'skycoil' | 'vulture' | 'roc' | 'gravewarden' | 'plaguebrewer' | 'necromancer' | 'deathstalker' | 'tauren' | 'taurencaster' | 'furbolg' | 'furbolgshaman' | 'bear' | 'plaguebear' | 'plagueboar' | 'gryphon' | 'tiger' | 'panther' | 'hippogryph' | 'worg' | 'worgen' | 'worgencaster' | 'felhound' | 'scorpid' | 'serpent' | 'silithid' | 'silithidreaver' | 'silithidwasp' | 'crab' | 'turtle' | 'makrura' | 'makrurabrute' | 'crocolisk' | 'basilisk' | 'gorilla' | 'silverback' | 'satyr' | 'satyrcaster' | 'satyrrogue' | 'nightelf' | 'nightelfdruid' | 'whelp' | 'drake' | 'golemling' | 'golem' | 'airelemental' | 'waterelemental' | 'rockelemental' | 'giant' | 'witch' | 'bull' | 'boar' | 'strider' | 'armabee' | 'tribal' | 'monkroose' | 'birb' | 'orc' | 'stag' | 'fox' | 'raptor' | 'ooze' | 'spikeooze' | 'tarooze' | 'mushnub' | 'mushbrute' | 'mirefin' | 'ghost' | 'wraith' | 'knight' | 'rogue' | 'mage' | 'horse' | 'goblin' | 'wolf' | 'rat' | 'spider' | 'spiderlurker' | 'wasp' | 'snake' | 'frog' | 'zombie' | 'bandit' | 'woodbandit' | 'banditmage' | 'ogre' | 'ogremage' | 'bat' | 'thornhulk' | 'prickling' | 'snowling' | 'canyonwolf' | 'silvermane' | 'raider' | 'yeti' | 'sporeking' | 'bogtyrant' | 'sandreaver' | 'rimefiend' | 'minion' | 'brute' | 'archer' | 'skelmage' | 'blade' | 'axe' | 'crossbow' | 'staff' | 'arrow' | 'harpy' | 'velociraptor' | 'trex' | 'triceratops' | 'stegosaurus' | 'parasaurolophus' | 'apatosaurus' | 'corsair' | 'finback' | 'jawbrute' | 'drowned' | 'gunner' | 'tentacle' | 'redgale' | 'naga' | 'kobold' | 'murloc' | 'tideseer' | 'nagacaster' | 'rockcaller' | 'quilboar' | 'earthcaller' | 'harpycaster' | 'drakonid' | 'drakonidcaster' | 'ironguard' | 'firebinder' | 'centaur' | 'centaurcaster' | 'centaurbrute' | 'wyrm' | 'gnoll' | 'gnollmystic' | 'gnollbrute' | 'gnome' | 'sparkwright' | 'radguard' | 'ghoul' | 'orccaster' | 'goblincaster' | 'hobgoblin' | TrollKey;
 const KEYS: ModelKey[] = ['sailback', 'crusader', 'inquisitor', 'buccaneer', 'magus', 'bogbeast', 'tarbeast', 'cryptfiend', 'mossflayer', 'plaguehound', 'trogg', 'troggcaster', 'dreadlord', 'grub', 'abomination', 'abomspewer', 'imp', 'infernal', 'imp', 'voidwalker', 'gargoyle', 'tarbeast', 'felguard', 'pactwarlock', 'pactenforcer', 'hyena', 'succubus', 'lioness', 'apparition', 'chimaera', 'treant', 'treantcaster', 'faerie', 'shredder', 'banshee', 'pterrordax', 'owl', 'chimaera', 'kodo', 'thunderlizard', 'serpent', 'lion', 'chimaera', 'silithid', 'silithidreaver', 'silithidwasp', 'dryad', 'harvestgolem', 'harvestwatcher', 'moonkin', 'moonkincaster', 'makrura', 'makrurabrute', 'gryphon', 'windserpent', 'crab', 'crocolisk', 'vulture', 'bear', 'tiger', 'hippogryph', 'worg', 'felhound', 'worgen', 'worgencaster', 'satyr', 'satyrcaster', 'satyrrogue', 'furbolg', 'furbolgshaman', 'gravewarden', 'plaguebrewer', 'necromancer', 'deathstalker', 'tauren', 'taurencaster', 'nightelf', 'nightelfdruid', 'whelp', 'drake', 'golemling', 'golem', 'airelemental', 'waterelemental', 'rockelemental', 'giant', 'witch', 'bull', 'boar', 'strider', 'armabee', 'tribal', 'monkroose', 'birb', 'orc', 'stag', 'fox', 'raptor', 'ooze', 'spikeooze', 'mushnub', 'mushbrute', 'mirefin', 'ghost', 'wraith', 'knight', 'rogue', 'mage', 'horse', 'goblin', 'wolf', 'rat', 'spider', 'spiderlurker', 'wasp', 'snake', 'frog', 'zombie', 'woodbandit', 'banditmage', 'ogre', 'ogremage', 'bat', 'thornhulk', 'prickling', 'snowling', 'raider', 'yeti', 'sporeking', 'bogtyrant', 'sandreaver', 'rimefiend', 'minion', 'brute', 'archer', 'skelmage', 'blade', 'axe', 'crossbow', 'staff', 'arrow', 'harpy', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus', 'corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'redgale', 'naga', 'kobold', 'murloc', 'tideseer', 'nagacaster', 'rockcaller', 'quilboar', 'earthcaller', 'harpycaster', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder', 'centaur', 'centaurcaster', 'centaurbrute', 'wyrm', 'gnoll', 'gnollmystic', 'gnollbrute', 'gnome', 'sparkwright', 'radguard', 'ghoul', 'orccaster', 'troll', 'trollaxe', 'trollhexer', 'goblincaster', 'hobgoblin', 'scorpid', 'basilisk', 'turtle', 'gorilla', 'silverback'];
@@ -66,12 +67,11 @@ type DressedFolk = `folk_${'man' | 'worker' | 'cook' | 'elder' | 'guard' | 'good
 export const FOLK_HEIGHT: Record<string, number> = { dwarf: 1.6, gnome: 1.45, nightelf: 2.0 };
 const folkLoads = new Map<FolkKey, Promise<void>>();
 /** Load the townsfolk models a town needs (each once). */
-export function loadFolk(base: string, keys: FolkKey[]): Promise<void> {
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+export function loadFolk(_base: string, keys: FolkKey[]): Promise<void> {
   return Promise.all([...new Set(keys)].map(k => {
     let p = folkLoads.get(k);
     if (!p) {
-      p = loader.loadAsync(`${base}models/${k}.glb`).then(g => {
+      p = gltfLoader.loadAsync(asset(`models/${k}.glb`)).then(g => {
         for (const clip of g.animations) clip.tracks = clip.tracks.filter(tr => !/^head\.scale$/i.test(tr.name)); // (as the heroes')
         figureHeights(g.scene);
         loaded.set(k, g);
@@ -86,24 +86,18 @@ export function loadFolk(base: string, keys: FolkKey[]): Promise<void> {
 export const PROPORTIONS = { head: 0.65, tall: 1.06, slim: 0.9 };
 const CHARACTERS: ModelKey[] = ['crusader', 'inquisitor', 'buccaneer', 'magus', 'dreadlord', 'pactwarlock', 'pactenforcer', 'knight_dwarf', 'rogue_dwarf', 'mage_dwarf', 'knight_nightelf', 'rogue_nightelf', 'mage_nightelf', 'knight_deathless', 'rogue_deathless', 'mage_deathless', 'knight_orc', 'rogue_orc', 'mage_orc', 'knight_troll', 'rogue_troll', 'mage_troll', 'knight_gnome', 'rogue_gnome', 'mage_gnome', 'knight_tauren', 'rogue_tauren', 'mage_tauren', 'banshee', 'dryad', 'dryadthorn', 'satyr', 'satyrcaster', 'satyrrogue', 'succubus', 'gravewarden', 'plaguebrewer', 'necromancer', 'deathstalker', 'knight', 'rogue', 'mage', 'harpy', 'harpycaster', 'nagacaster', 'zombie', 'centaur', 'woodbandit', 'banditmage', 'bandit', 'nightelf', 'nightelfdruid', 'centaurcaster', 'centaurbrute', 'footpad', 'shadowmage']; // (the naga has a reptile's head of his own, not one to rescale; his caster, a siren, has the Rogue's)
 
-export async function loadModels(base: string, onProgress?: (done: number, total: number) => void, extra: ModelKey[] = []) {
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  let done = 0;
-  await Promise.all([...KEYS, ...extra.filter(k => !KEYS.includes(k))].map(async k => {
-    const g = await loader.loadAsync(`${base}models/${k}.glb`);
-    // The head's size is ours to set (PROPORTIONS), so drop the clips' scale keys for the head bone.
-    for (const clip of g.animations) clip.tracks = clip.tracks.filter(tr => !/^head\.scale$/i.test(tr.name));
-    // (The Warrior's plate sets, the Hunter's leather and the Mage's cloth, every class's in the model: hidden until worn, src/ui/gearLook.ts.)
-    g.scene.traverse(o => { if (/^(plate|leather|cloth)\d_/.test(o.name)) o.visible = false; });
-    figureHeights(g.scene); // (for the painted grain and shading: paint.ts)
-    loaded.set(k, g);
-    onProgress?.(++done, KEYS.length + extra.length);
-  }));
-  // The tinted ones: the source's scene copied, each textured material given the tribe's atlas.
-  const textures = new Map<string, Promise<THREE.Texture>>();
-  await Promise.all(Object.entries(TINTS).map(async ([k, t]) => {
-    if (!textures.has(t.tex)) textures.set(t.tex, new THREE.TextureLoader().loadAsync(`${base}models/${t.tex}.webp`));
-    const tex = await textures.get(t.tex)!, src = loaded.get(t.from)!, scene = cloneSkinned(src.scene);
+/** Every model's GLB, loaded once (and its tinted copies made once their source and atlas are in). */
+const gltfLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const loads = new Map<ModelKey, Promise<void>>();
+const tintTextures = new Map<string, Promise<THREE.Texture>>();
+function loadOne(k: ModelKey): Promise<void> {
+  let p = loads.get(k);
+  if (p) return p;
+  const t = TINTS[k];
+  p = t ? loadOne(t.from).then(async () => {
+    // The tinted ones: the source's scene copied, each textured material given the tribe's atlas.
+    if (!tintTextures.has(t.tex)) tintTextures.set(t.tex, new THREE.TextureLoader().loadAsync(asset(`models/${t.tex}.webp`)));
+    const tex = await tintTextures.get(t.tex)!, src = loaded.get(t.from)!, scene = cloneSkinned(src.scene);
     scene.traverse(o => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
@@ -114,8 +108,41 @@ export async function loadModels(base: string, onProgress?: (done: number, total
       };
       m.material = Array.isArray(m.material) ? m.material.map(swap) : swap(m.material);
     });
-    loaded.set(k as ModelKey, { ...src, scene: scene as THREE.Group });
-  }));
+    loaded.set(k, { ...src, scene: scene as THREE.Group });
+  }) : gltfLoader.loadAsync(asset(`models/${k}.glb`)).then(g => {
+    // The head's size is ours to set (PROPORTIONS), so drop the clips' scale keys for the head bone.
+    for (const clip of g.animations) clip.tracks = clip.tracks.filter(tr => !/^head\.scale$/i.test(tr.name));
+    // (The Warrior's plate sets, the Hunter's leather and the Mage's cloth, every class's in the model: hidden until worn, src/ui/gearLook.ts.)
+    g.scene.traverse(o => { if (/^(plate|leather|cloth)\d_/.test(o.name)) o.visible = false; });
+    figureHeights(g.scene); // (for the painted grain and shading: paint.ts)
+    loaded.set(k, g);
+  });
+  p = p.catch(() => { loads.delete(k); }); // (offline or a bad fetch: asked for again next time it's wanted)
+  loads.set(k, p);
+  return p;
+}
+
+/** What has to be in before anything's drawn: the heroes, their weapons, the horse and the gryphon. */
+const CORE: ModelKey[] = ['knight', 'rogue', 'mage', 'horse', 'gryphon', 'blade', 'axe', 'crossbow', 'staff', 'arrow'];
+/** Is this model in, to draw now? */
+export const ready = (k: ModelKey) => loaded.has(k);
+/** Ask for models (each once): those not in yet are fetched ahead of the rest. */
+export const request = (keys: ModelKey[]) => Promise.all([...new Set(keys)].map(loadOne)).then(() => undefined);
+
+/** Load the models. With `need` (the game's own start: Steve 2026-12-18, the loading screen took too long) only the core,
+ *  the heroes in `extra` and the `need`ed ones (the mobs where he is) are waited for; every other model follows in the
+ *  background, a few at a time, and one wanted before then (a mob coming into view) is fetched at once (`request`):
+ *  until it's in, it isn't drawn. Without `need` (the showcase, the clip checker) everything's waited for. */
+export async function loadModels(_base: string, onProgress?: (done: number, total: number) => void, extra: ModelKey[] = [], need?: ModelKey[]) {
+  const all = [...new Set([...KEYS, ...(Object.keys(TINTS) as ModelKey[])])];
+  const first = need ? [...new Set([...CORE, ...extra, ...need])] : [...new Set([...all, ...extra])];
+  let done = 0;
+  await Promise.all(first.map(k => loadOne(k).then(() => onProgress?.(++done, first.length))));
+  if (!need) return;
+  // The rest, a few at a time, so they don't hold up the frames.
+  const rest = all.filter(k => !loads.has(k));
+  const next = (): Promise<void> => { const k = rest.shift(); return k ? loadOne(k).then(() => new Promise<void>(r => setTimeout(r, 30))).then(next) : Promise.resolve(); };
+  setTimeout(() => { for (let i = 0; i < 3; i++) void next(); }, 1500);
 }
 
 /** The model a class's character is drawn with: the Knight, the Rogue for the Archer (and the Rogue), KayKit's Mage for the Mage; as
