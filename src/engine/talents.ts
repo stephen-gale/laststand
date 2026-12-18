@@ -451,7 +451,7 @@ export const QUESTS: QuestDef[] = [
   { id: 'quills', kind: 'collect', name: 'Quillback Quills', item: 'Barbed quill', items: 'Barbed quills', need: 10, chance: 0.6, from: ['quilboar', 'earthcaller'], xp: 260 },
   { id: 'caps', kind: 'collect', name: 'Mushnub Caps', item: 'Mushnub cap', items: 'Mushnub caps', need: 10, chance: 0.6, from: ['mushnub', 'mushbrute'], xp: 260 },
   { id: 'trolltusks', kind: 'collect', name: 'Troll Tusks', item: 'Troll tusk', items: 'Troll tusks', need: 10, chance: 0.55, from: ['troll', 'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'sandtroll', 'sandtrollhexer', 'icetroll', 'icetrollhexer'], xp: 260 },
-  { id: 'murlocfins', kind: 'collect', name: 'Murloc Fins', item: 'Murloc fin', items: 'Murloc fins', need: 10, chance: 0.55, from: ['murloc', 'tideseer'], xp: 260 },
+  { id: 'murlocfins', kind: 'collect', name: 'Murloc Fins', item: 'Murloc fin', items: 'Murloc fins', need: 8, chance: 0.55, from: ['murloc', 'tideseer'], xp: 260 },
   { id: 'fetishes', kind: 'collect', name: 'Blackmane Fetishes', item: 'Totem fetish', items: 'Totem fetishes', need: 8, chance: 0.6, from: ['tauren', 'taurencaster'], xp: 260 },
   { id: 'livingbark', kind: 'collect', name: 'Living Bark', item: 'Strip of living bark', items: 'Strips of living bark', need: 6, chance: 0.6, from: ['treant', 'treantcaster'], xp: 270 },
   { id: 'sawblades', kind: 'collect', name: 'Bent Sawblades', item: 'Bent sawblade', items: 'Bent sawblades', need: 5, chance: 0.6, from: ['shredder'], xp: 260 },

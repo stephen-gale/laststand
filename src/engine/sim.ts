@@ -16,7 +16,7 @@ import { BIOME_LABEL } from './names';
 import { WORLD_GRID, ZONE_PLANS } from './plans';
 import { placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
-import { CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneMobs, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type ZoneKind, type CampDef, type Zone } from './world';
+import { CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneAreas, zoneMobs, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type ZoneKind, type CampDef, type Zone } from './world';
 
 /** The zone you're in, and your city (its tavern, where the Hearthstone always brings you). */
 export const hereKind = (s: State): ZoneKind => zoneKind(s.worldSeed);
@@ -145,13 +145,13 @@ export const questDef = (s: State, id: QuestId) => { const q = QUESTS.find(q => 
 /** The bottom of the mobs' band just now: your level and the difficulty's. */
 export const baseOf = (s: State) => mobBase(s.level, s.difficulty);
 
-/** The quests a zone could offer: those whose mobs it holds enough of (judged from a layout of it from the town's seed:
- *  each zone is laid out afresh when you fly there, and flying in, a layout is picked that has enough: `travel`), and
- *  bosses whose ground it is (not those set aside, `off`). */
+/** The quests a zone could offer: those whose mobs it holds enough of in one area to do it there, on average (Steve,
+ *  2026-12-18: "enough mobs for a quest in 1 area"; spreadCamps sizes the areas for them), and bosses whose ground it is
+ *  (not those set aside, `off`). */
 export function zoneQuests(s: State, k: ZoneKind, seed = zoneSeed(s.townSeed, k)) {
-  const mobs = zoneMobs(seed);
+  const mobs = zoneMobs(seed), areas = zoneAreas(seed);
   return QUESTS.filter(q => q.off ? false : q.kind === 'boss' ? q.ground === k
-    : killQuest(q) ? mobs.filter(e => q.from.includes(e)).length >= q.need / q.chance * QUEST.supply
+    : killQuest(q) ? areas.some(a => a.filter(e => q.from.includes(e)).length >= q.need / q.chance)
     // (Things in the world: in the zones they're found in, round the camps of their mobs if they lie by camps.)
     : (!q.zones || (q.zones as ZoneKind[]).includes(k)) && (q.lie !== 'camps' || mobs.filter(e => q.from.includes(e)).length >= NODE.camps));
 }

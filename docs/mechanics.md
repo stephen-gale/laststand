@@ -140,8 +140,8 @@ the band's bottom up to five above it.
   different kind of piece where it can be (pieces you're missing likelier, as drops), the first a blue 10% of the time.
   Handing it in ("Choose your reward:", none picked), **tap the one you want** (Complete Quest waits till you do); it goes straight into your bag.
   Below level 6 a quest asks half as many, rounded up. A zone is picked from those with at least three quests it has
-  enough of the right mobs for (at least 0.9 × need ÷ chance across its camps, judged from a layout of it from the town's
-  seed; cleared camps come back) or whose boss it is (bosses set aside, `off`, aren't offered); then its three quests, all
+  enough of the right mobs for (at least need ÷ chance of them in **one mob area**, so it's done in the one place: Steve
+  2026-12-18; cleared camps come back) or whose boss it is (bosses set aside, `off`, aren't offered); then its three quests, all
   different, at most one boss, and none in a run's first three. **Zones open by level** (`ZONE_LEVEL` in `tuning.ts`,
   Steve 2026-12-16), in the order of the WoW zones they stand for, at WoW's own levels (Steve 2026-12-17, the cap 60): the Goldmeadows (Elwynn) 1,
   Duskpine Forest (Silverpine, Duskwood) 10, the Sunparched Reach (Barrens) 14, Mistvale (Ashenvale) 18, the Skyspire
@@ -249,7 +249,7 @@ the band's bottom up to five above it.
   | Mushnub Caps | collect | 10 mushnub caps | the cave's mushnubs (either kind) | 60% | 260 |
   | Oathbreaker | collect | 10 crimson insignia | the Crimson Oath (crusaders, inquisitors) | 55% | 260 |
   | Troll Tusks | collect | 10 troll tusks | trolls (the jungle's Vinefang, the Verdant Fells' Mossjaw, the desert's Dustmane, Dun Khaldar's Icetusk) | 55% | 260 |
-  | Murloc Fins | collect | 10 murloc fins | the swamp's murlocs (shorerunners and tideseers) | 55% | 260 |
+  | Murloc Fins | collect | 8 murloc fins | the swamp's murlocs (shorerunners and tideseers) | 55% | 260 |
   | Rusted Cogs | collect | 8 rusted cogs | the Goldmeadows' harvest golems (threshers and scarewatches) | 60% | 260 |
   | Centaur Tail Tufts | collect | 8 tail tufts | the Barrens' centaurs (warhoofs, windseers and ironhoofs) | 60% | 260 |
   | Mirefin Scales | collect | 10 mirefin scales | the swamp's mirefins | 55% | 260 |
@@ -921,7 +921,11 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   `SPREAD` in `tuning.ts`). In every wild zone each chunk is one **mob area**: its camps all take one kind (one
   of its tier's groups, the zone's least used yet so every kind has its areas; a set piece's its landmark's people), at
   the tier of the chunk's middling walk from the settlement. Those camps are only the spots it's spread round: **10**
-  lone wanderers (fewer where there's no room, as in the cove's shallows), each **a camp of its own** (one mob), at least
+  lone wanderers (fewer where there's no room, as in the cove's shallows), **more where a quest is done there** (Steve
+  2026-12-18: "ensure there's enough mobs for a quest in 1 area": each kill quest's best area is topped up with its mobs
+  to **1.25 ×** its kills on average, need ÷ chance, `SPREAD.quest`, so clearing it once nearly always does it; 8 wolf
+  pelts at 50% → 20 wolves in Wolfholt Wood; the extras spread a little wider; only the murlocs, kept to the water's
+  edge, may fall short of the spare), each **a camp of its own** (one mob), at least
   **12 m** apart where there's room (no closer than 6), within **20 m** of the area's spots, on open ground in the same
   country as its spot (shallows or dry ground, highlands or lowland, farmland or not), never within **1.5 m** of a road
   as drawn (each road cell a disc 0.85 × the cell round its middle; `ROAD` in `tuning.ts`), a landmark's

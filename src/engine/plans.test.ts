@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { CHUNK_GRID } from './chunks';
 import { OPPOSITE, SIDE_STEP, WORLD_GRID, ZONE_PLANS } from './plans';
-import { newGame, step } from './sim';
+import { newGame, step, zoneQuests } from './sim';
+import { killQuest } from './talents';
 import type { Input } from './types';
-import { CELL, ZONES, campTypes, standable, zone, zoneKind, zoneSeed, type DungeonKind, type ZoneKind } from './world';
-import { FLIGHT, PASS } from './tuning';
+import { CELL, ZONES, campTypes, standable, zone, zoneAreas, zoneKind, BY_WATER, zoneSeed, type DungeonKind, type ZoneKind } from './world';
+import { FLIGHT, PASS, SPREAD } from './tuning';
 import type { GameEvent } from './types';
 
 // Hand-designed zone plans (plans.ts; Steve, 2026-12-17): every wild zone one fixed map of pockets, quiet ground and
@@ -82,6 +83,21 @@ describe('zone plans', () => {
       const slotOf = (x: number, zz: number) => { const i = Math.floor((x / CELL - ch.origin.cx) / 22), j = Math.floor((zz / CELL - ch.origin.cz) / 22); return j * W + i; };
       for (const c of z.camps.filter(c => !c.boss)) { const sl = plan.slots[c.area ?? slotOf(c.x, c.z)]; expect(!!(sl.mob || sl.lone), `${k} camp in quiet ${sl.id}`).toBe(true); }
     }
+  }, 60000);
+
+  it('has enough of a quest\'s mobs in one area to do it there: its kills on average with a quarter to spare', () => {
+    // (Steve, 2026-12-18: "ensure there's enough mobs for a quest in 1 area"; the wolf pelts wanted more than the wood held.)
+    const short: string[] = [];
+    for (const k of ZONES) {
+      const s = newGame(5, zoneSeed(5, 'town')), seed = zoneSeed(s.townSeed, k), areas = zoneAreas(seed);
+      for (const q of zoneQuests(s, k, seed)) {
+        if (!killQuest(q)) continue;
+        const most = Math.max(...areas.map(a => a.filter(e => q.from.includes(e)).length));
+        expect(most, `${k} ${q.id}`).toBeGreaterThanOrEqual(q.need / q.chance);
+        if (most < Math.ceil(q.need / q.chance * SPREAD.quest) && !q.from.every(e => BY_WATER.includes(e))) short.push(`${k} ${q.id} ${most}`);
+      }
+    }
+    expect(short, 'areas with no room for the spare (the murlocs are let off: the water\'s edge only has so much room)').toEqual([]);
   }, 60000);
 
   it('walks you out through a pass into the zone next door, on without a break just inside the way back', () => {
