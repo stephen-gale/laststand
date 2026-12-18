@@ -4,13 +4,13 @@
 import { CLASS_ABILITIES, type AbilityId } from '../engine/tuning';
 import type { ClassId, GearSlot, Style } from '../engine/loot';
 
-/** A class's seven buttons, in its twin's order (Heroic Strike, Charge, Cleave, Rend, Thunder Clap, Overpower,
- *  Execute; or Arcane Shot, Concussive Shot, Multi-Shot, Poison Sting, Frost Trap, Rapid Fire, Kill Shot): the second is
- *  the big button, the last two pop up, the rest fan out round the big one. */
+/** A class's eight buttons, in its twin's order (Heroic Strike, Charge, Cleave, Rend, Thunder Clap, Overpower,
+ *  Execute, Pummel; or Arcane Shot, Concussive Shot, Multi-Shot, Poison Sting, Frost Trap, Rapid Fire, Kill Shot,
+ *  Scatter Shot): the second is the big button, the last three pop up, the rest fan out round the big one. */
 const ids = (c: ClassId) => CLASS_ABILITIES[c] as readonly AbilityId[];
 export const bigOf = (c: ClassId): AbilityId => ids(c)[1];
 export const arcOf = (c: ClassId): AbilityId[] => [ids(c)[0], ids(c)[2], ids(c)[3], ids(c)[4]];
-export const popsOf = (c: ClassId): AbilityId[] => [ids(c)[5], ids(c)[6]];
+export const popsOf = (c: ClassId): AbilityId[] => [ids(c)[5], ids(c)[6], ids(c)[7]];
 
 export interface ClassUi {
   /** The city building where it learns its talents: the start of its town piece's kind, and its name. */

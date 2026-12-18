@@ -778,13 +778,14 @@ export class View {
     el.style.transform = `translate(${ox + dx * (k + bob)}px, ${oy + dy * (k + bob)}px) rotate(${Math.atan2(dy, dx)}rad)`;
   }
 
-  /** The enemy whose nameplate is up (your target, as WoW's): its little 3D bar is hidden, the plate drawn in its place. */
-  private plateId: number | null = null;
-  /** Where your target's nameplate goes on the screen (CSS pixels: the middle of its health bar), or null when there's
-   *  none to show (no target, it's down, or off the screen); hides its own little bar while the plate's up. */
+  /** The enemies whose nameplates are up (your target's, and every one nearby unless Settings → Nameplates says
+   *  target only): their little 3D bars are hidden, the plates drawn in their place. */
+  private plated = new Set<number>();
+  setPlated(ids: Iterable<number>) { this.plated = new Set(ids); }
+  /** Where an enemy's nameplate goes on the screen (CSS pixels: the middle of its health bar), or null when there's
+   *  none to show (it's gone, or off the screen). */
   plateAt(id: number | null): { x: number; y: number } | null {
     const v = id === null ? undefined : this.enemies.get(id);
-    this.plateId = v ? id : null;
     if (!v) return null;
     const p = v.bar.getWorldPosition(new THREE.Vector3()); p.y += heightAt(p.x, p.z); p.project(this.camera); // (the figures stand at 0: the ground's height is added in their shader)
     if (p.z > 1 || Math.abs(p.x) > 1.1 || Math.abs(p.y) > 1.1) return null;
@@ -1138,7 +1139,7 @@ export class View {
       v.flashT = Math.max(0, v.flashT - realDt);
       const shine = e.state === 'dead' && v.flashT <= 0 && (!!e.loot?.length || !!e.items?.length) && v.deadT >= 0.6; // (a body with loot in it glows, pulsing)
       flash(v.fig, v.flashT > 0 ? 0.55 : shine ? 0.32 + Math.sin(this.time * 3.5) * 0.14 : e.state === 'staggered' ? 0.25 + Math.sin(this.time * 18) * 0.15 : 0, shine ? this.lootColour(e) : e.state === 'staggered' && v.flashT <= 0 ? 0xffd040 : 0xffffff);
-      v.bar.visible = e.state !== 'dead' && e.state !== 'lying' && e.id !== this.plateId; // (your target's in its nameplate instead: plateAt)
+      v.bar.visible = e.state !== 'dead' && e.state !== 'lying' && !this.plated.has(e.id); // (those with a nameplate show it instead: plateAt)
       v.barFill.scale.x = Math.max(0.001, e.hp / e.maxHp);
       // Debuffs on: added to the end of the row as they go on, dropped as they wear off.
       for (const [id, on] of [['rend', e.bleed > 0 && !e.poison], ['sunder', e.sunderT > 0], ['sting', e.bleed > 0 && !!e.poison], ['mark', (e.markT ?? 0) > 0]] as [Debuff, boolean][]) {
@@ -1704,6 +1705,15 @@ export class View {
           break;
         }
         case 'noRage': sfx.noRage(); break;
+        case 'interrupted': {
+          // Your interrupt broke its spell off: a crack, sparks and a word over it (broken off any other way, its cast bar says so).
+          const k = s.enemies.find(x => x.id === e.id);
+          if (!k || !e.by) break;
+          sfx.parry(); buzz(25); this.fx.kick(0.25);
+          this.fx.sparksAt(at(k.pos.x, k.pos.z, 1.6), new THREE.Vector3(0, 0.5, 0), 14, 0xd8c8ff);
+          this.fx.text(at(k.pos.x, k.pos.z, 0.3), 'Interrupted', 'miss');
+          break;
+        }
         case 'overpower': sfx.overpower(); break;
         case 'swapStyle': sfx.equip(); break;
         case 'windup': {

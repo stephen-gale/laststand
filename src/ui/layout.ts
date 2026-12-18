@@ -31,6 +31,9 @@ export const ARCHER_GLYPH: Partial<Record<AbilityId, [string, string]>> = {
   // The Druid's: claws and the wild, Faerie Fire's violet
   claw: ['#e0a060', '#3a1a06'], pounce: ['#d8b070', '#2e2008'], swipe: ['#e08a40', '#3a1404'], rake: ['#e0402a', '#3a0806'],
   faeriefire: ['#e070ff', '#300840'], shred: ['#f0b060', '#3a1e04'], roar: ['#c0a070', '#2a1e0a'], bite: ['#ff5a3a', '#3a0a06'],
+  // The interrupts
+  pummel: ['#d8602a', '#3a1004'], kick: ['#c8b070', '#2a2208'], rebuke: ['#f0d070', '#382806'], bash: ['#c07a40', '#2a1404'], scatter: ['#c8a040', '#2e2006'],
+  counterspell: ['#9a5aff', '#1c0838'], silence: ['#b070ff', '#1e0838'], spelllock: ['#70d040', '#0e2a06'], windshear: ['#6ab8ff', '#08204a'],
 };
 /** The buttons' icons: game-icons.net (credited), except Charge's two chevrons, which Steve chose. */
 /** Icons painted in Blender from the game's own weapon models (`scripts/blender/ability_icons.py`): one
@@ -40,6 +43,7 @@ const ICON_WEAPONS: Weapon[] = ['sword', 'axe', 'mace', 'spear'];
 /** The other classes' moves, painted the same way, one icon a move (not per weapon). */
 export const PAINTED_ONE: ReadonlySet<AbilityId> = new Set<AbilityId>([
   'arcane', 'concussive', 'multishot', 'sting', 'mark', 'pet', 'trap', 'pierce', 'rapidfire', 'killshot',
+  'pummel', 'kick', 'rebuke', 'bash', 'scatter', 'counterspell', 'silence', 'spelllock', 'windshear', // (the interrupts: one each, the Warrior's too)
   'fireblast', 'frostbolt', 'missiles', 'ignite', 'weakness', 'wandspec', 'nova', 'icelance', 'pyroblast',
   'cheapshot', 'sinister', 'bladeflurry', 'garrote', 'expose', 'riposte', 'fanofknives', 'eviscerate',
   'bite', 'chainlightning', 'claw', 'consecration', 'corruption', 'crusader', 'deathcoil', 'demon', 'drainsoul', 'earthbind', 'earthshock', 'elemastery', 'faeriefire', 'flameshock', 'frostshock', 'hammerjustice', 'hammerwrath', 'holyfire', 'holynova', 'holywrath', 'howl', 'judgement', 'lightningbolt', 'mindblast', 'mindflay', 'pounce', 'psychicscream', 'pwshield', 'rainoffire', 'rake', 'reckoning', 'roar', 'sealcommand', 'searing', 'shadowbolt', 'shadowburn', 'shadowvuln', 'shred', 'smite', 'stormstrike', 'swipe', 'swpain', 'weaving',
@@ -65,7 +69,7 @@ export const STRIKE = { x: 222, y: 80, size: 104 };
 export const SLOT_SIZE = 60;
 const at = (r: number, deg: number) => ({ x: Math.round(STRIKE.x + Math.cos(deg * Math.PI / 180) * r), y: Math.round(STRIKE.y + Math.sin(deg * Math.PI / 180) * r) });
 /** Overpower and Execute aren't in the cluster: they pop up under the warrior only while they can be used. */
-export const POPUPS = ['overpower', 'execute'] as const;
+export const POPUPS = ['overpower', 'execute', 'pummel'] as const;
 export type ArcAbility = AbilityId;
 export const ARC_IDS: ArcAbility[] = ['heroic', 'cleave', 'rend', 'thunderclap'];
 /** How far a button reaches from its centre: a circle's radius plus its 4 px rim. */
@@ -87,13 +91,13 @@ export const fan = (ids: ArcAbility[]): Partial<Record<ArcAbility, { x: number; 
 /** The Archer's: Concussive Shot big in the corner (her first move, as Charge is the Knight's), the rest in the fan,
  *  Rapid Fire and Kill Shot popping up under her. */
 export const ARCHER_ARC: ArcAbility[] = ['arcane', 'multishot', 'sting', 'trap'];
-export const ARCHER_POPUPS = ['rapidfire', 'killshot'] as const;
+export const ARCHER_POPUPS = ['rapidfire', 'killshot', 'scatter'] as const;
 /** The Mage's, the Archer's twins in their places: Frostbolt big, Ice Lance and Pyroblast popping up. */
 export const MAGE_ARC: ArcAbility[] = ['fireblast', 'missiles', 'ignite', 'nova'];
-export const MAGE_POPUPS = ['icelance', 'pyroblast'] as const;
+export const MAGE_POPUPS = ['icelance', 'pyroblast', 'counterspell'] as const;
 /** The Rogue's, the Warrior's twins in their places: Cheap Shot big (Charge's), Riposte and Eviscerate popping up. */
 export const ROGUE_ARC: ArcAbility[] = ['sinister', 'bladeflurry', 'garrote', 'fanofknives'];
-export const ROGUE_POPUPS = ['riposte', 'eviscerate'] as const;
+export const ROGUE_POPUPS = ['riposte', 'eviscerate', 'kick'] as const;
 /** All four learned. */
 export const SLOTS = fan(ARC_IDS) as Record<ArcAbility, { x: number; y: number }>;
 /** The pop-ups' row: centred this far (px, to the buttons' centres) under the warrior's feet, 60 px buttons 14 px apart. */

@@ -499,6 +499,13 @@ def glyph(key, size, mat, at=(0, 0, 0), depth=0.16, tilt=0.0, turn=-12):
         for pt in list(sp.bezier_points) + list(sp.points): pt.radius = 1.0
     cu.extrude = depth / 2; cu.bevel_depth = depth * 0.18; cu.bevel_resolution = 2
     o.data.materials.clear(); o.data.materials.append(mat)
+    # The curve's own bevel can throw a sharp cusp's corner metres out (a hairline across the whole icon): bevelled
+    # as a mesh instead, with the overlap clamped.
+    cu.bevel_depth = 0
+    bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+    bpy.ops.object.convert(target='MESH')
+    o = bpy.context.view_layer.objects.active
+    bv = o.modifiers.new('bevel', 'BEVEL'); bv.width = depth * 0.18; bv.segments = 2; bv.limit_method = 'ANGLE'; bv.use_clamp_overlap = True
     o.rotation_mode = 'ZXY'; o.rotation_euler = (math.radians(90), math.radians(tilt), math.radians(turn)); o.location = at
     return o
 
@@ -658,6 +665,25 @@ CLASS_MOVES = {
         glyph('ab_roar', 2.5, solid('pelt', rgb('#8a6a48'), 0.6)), [ring(r, 0, rgb('#f0d8a0'), 2.0, thick=0.045, flat=1.0, y=0.25) for r in (1.45, 1.8)])),
     'bite': ('#ff5a3a', '#360806', '#ffa080', lambda: (
         glyph('ab_bite', 2.6, solid('fang', rgb('#f0e8d8'), 0.4)), [drop(x, z, k) for x, z, k in [(-0.75, -1.05, 0.2), (0.9, -1.1, 0.15)]])),
+    # The interrupts (2026-12-18): each class's own, a symbol cracking into the light of a spell broken off
+    'pummel': ('#d8602a', '#3a1004', '#ffb080', lambda: (
+        spikes(12, 0.55, 1.9, rgb('#ffe0b0')), glyph('ab_pummel', 2.5, solid('gauntlet', rgb('#a8b0bc'), 0.35)))),
+    'kick': ('#c8b070', '#2a2208', '#fff0b0', lambda: (
+        spikes(10, 0.5, 1.8, rgb('#fff0c0'), at=(-0.5, 1.0, 0.5)), glyph('ab_kick', 2.6, solid('boot', rgb('#5a3a24'), 0.6)))),
+    'rebuke': ('#f0d070', '#382806', '#fff4c0', lambda: (
+        ring(1.25, 0, rgb('#fff0b0'), 2.4, thick=0.06, flat=1.0, y=0.2), glyph('ab_rebuke', 2.4, solid('holyhand', rgb('#ffe8a0'), 0.3, 1.2)))),
+    'bash': ('#c07a40', '#2a1404', '#ffc890', lambda: (
+        spikes(12, 0.55, 1.8, rgb('#ffe0b0')), glyph('ab_bash', 2.4, solid('bearpaw', rgb('#5a3a22'), 0.6)))),
+    'scatter': ('#c8a040', '#2e2006', '#fff0a0', lambda: (
+        glyph('ab_scatter', 2.7, solid('shafts', rgb('#d8c8a8'), 0.45)), [star(x, z, r, rgb('#fff6c8')) for x, z, r in [(-1.1, 1.05, 0.26), (1.1, -1.0, 0.2)]])),
+    'counterspell': ('#9a5aff', '#1c0838', '#e0c0ff', lambda: (
+        ring(1.2, 0, rgb('#d8b0ff'), 2.6, thick=0.06, flat=1.0, y=0.2), glyph('ab_counterspell', 2.5, solid('ward', rgb('#c8a0ff'), 0.25, 1.4)))),
+    'silence': ('#b070ff', '#1e0838', '#e0c0ff', lambda: (
+        glyph('ab_silence', 2.6, solid('hush', rgb('#d8c8f0'), 0.35, 0.4)), [star(x, z, r, rgb('#f0e0ff')) for x, z, r in [(-1.1, 1.0, 0.22), (1.15, 0.95, 0.18)]])),
+    'spelllock': ('#70d040', '#0e2a06', '#c8ff90', lambda: (
+        ring(1.25, 0, rgb('#a0ff60'), 2.4, thick=0.06, flat=1.0, y=0.2), glyph('ab_spelllock', 2.4, solid('fellock', rgb('#5a6a50'), 0.35, 0.3)))),
+    'windshear': ('#6ab8ff', '#08204a', '#c0e8ff', lambda: (
+        glyph('ab_windshear', 2.7, solid('gale', rgb('#d0ecff'), 0.2, 1.4)), [streak(-2.0, -0.7, z, 0.07, rgb('#e0f4ff'), y=0.3) for z in (0.9, -0.95)])),
 }
 
 

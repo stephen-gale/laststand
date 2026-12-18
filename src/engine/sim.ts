@@ -3,7 +3,7 @@
 import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
-  CHEST, FRESH, MONEY, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove,
+  CHEST, FRESH, CAST, spellOf, MONEY, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove,
 } from './tuning';
 import type { CampState, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, QuestNode, Shot, Recent, State, Vec } from './types';
 import { contactAt, destFor, layNodes } from './errands';
@@ -822,6 +822,10 @@ export function inRangeFor(s: State, want: AbilityId): boolean {
   const p = s.player, m = mods(s), id = TWIN[want] ?? want; // (a twin class's moves: their Warrior's or Hunter's twins')
   const near = (r: number, min = 0) => s.enemies.some(e => { const d = len(sub(e.pos, p.pos)); return targetable(e) && d <= r + ENEMIES[e.type].radius && d >= min; });
   if (id === 'trap') return SPRUNG.includes(s.cls ?? 'knight') ? near(ABILITIES.nova.radius) : true; // (Frost Nova, Psychic Scream, Howl of Terror: round them)
+  if (id === 'pummel' || id === 'scatter') { // (the interrupts: at your target)
+    const t = s.enemies.find(e => e.id === p.target), d = t ? len(sub(t.pos, p.pos)) - ENEMIES[t.type].radius : Infinity;
+    return d <= (id === 'scatter' ? RANGED.range : m.reach + PLAYER.radius + 0.5);
+  }
   if (isRanged(s.cls)) return near(RANGED.range);
   if (id === 'charge' && s.cls === 'paladin') return near(CHARGE.range); // (Hammer of Justice: thrown, close up too)
   if (id === 'charge') return near(CHARGE.range + (WEAPON_TYPES[m.weapon].reach ? 3 : 0), CHARGE.min);
@@ -1079,6 +1083,11 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
     } else if (id === 'thunderclap') {
       if (p.rage < cost || p.clapCd > 0) fail();
       else { p.rage -= cost; p.gcd = GCD; p.clapCd = ABILITIES.thunderclap.cooldown; p.action = { kind: 'clap', t: 0, hit: false }; ev.push({ type: 'ability', id }); }
+    } else if (id === 'pummel') {
+      // Pummel (Kick, Rebuke, Bash): your target's spell broken off, if it's casting one in your reach.
+      const t = tgt && inReach(tgt, 0.5) && casting(tgt) ? tgt : undefined;
+      if (!t || p.rage < cost) fail();
+      else { attack(t); p.rage -= cost; p.gcd = GCD; p.facing = angleOf(sub(t.pos, p.pos)); ev.push({ type: 'ability', id }); interrupt(s, t, id, ev); }
     } else {
       // Rend, Sunder Armour, Overpower, Execute: at your target (or the nearest) in reach.
       const t = tgt && inReach(tgt, 0.5) ? tgt : pickTarget(s, mm.reach + 1.5, aim) ?? undefined;
@@ -1225,6 +1234,13 @@ function archerAbility(s: State, p: Player, id: AbilityId, tgt: Enemy | undefine
     return;
   }
   const inRange = (e: Enemy) => len(sub(e.pos, p.pos)) <= RANGED.range + ENEMIES[e.type].radius;
+  if (id === 'scatter') {
+    // Scatter Shot (Counterspell, Silence, Spell Lock, Wind Shear): your target's spell broken off, if it's casting one in range.
+    if (!tgt || !inRange(tgt) || !casting(tgt)) { fail(); return; }
+    attack(tgt); p.rage -= cost; p.gcd = GCD; p.facing = angleOf(sub(tgt.pos, p.pos));
+    ev.push({ type: 'ability', id }); interrupt(s, tgt, id, ev);
+    return;
+  }
   const t = tgt && inRange(tgt) ? tgt : pickTarget(s, RANGED.range, aim) ?? undefined;
   if (!t || (id === 'rapidfire' && p.rapidT <= 0) || (id === 'killshot' && t.hp > t.maxHp * ABILITIES.killshot.below)) { fail(); return; }
   attack(t);
@@ -1614,11 +1630,22 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   // A stagger (a mace's finisher, Overpower's) holds it still, poise or not; bosses only take the damage.
   const st = extra.stagger ?? 0;
   if (st && !isBoss(e.type) && e.state !== 'stunned' && !(e.state === 'staggered' && e.t > st)) { e.state = 'staggered'; e.t = st; e.token = false; return; }
-  // A hit interrupts a wind-up, unless the enemy has poise; stuns and staggers keep running.
+  // A hit interrupts a wind-up, unless the enemy has poise; stuns and staggers keep running. A spell isn't broken off
+  // by a hit, only pushed back (CAST).
   if (e.state === 'stunned' || e.state === 'staggered') return;
+  if (e.state === 'windup' && e.castT) { e.t = Math.min(e.castT, e.t + CAST.pushback); return; }
   if (d.poise && (e.state === 'windup' || e.state === 'strike')) return;
   e.state = 'hurt'; e.t = d.hurt * (heavy ? 1.6 : 1);
   if (d.poise) e.t = d.hurt;
+}
+
+/** Whether an enemy is casting a spell (CAST), for an interrupt to break off. */
+export const casting = (e: Enemy) => e.state === 'windup' && !!e.castT;
+/** An interrupt lands: the spell broken off, and the caster locked out of its spells a while (it fights in melee). */
+function interrupt(s: State, e: Enemy, by: AbilityId, ev: GameEvent[]) {
+  e.state = 'chase'; e.t = 0; e.castT = 0; e.lockT = (ABILITIES[by as 'pummel'] ?? ABILITIES.pummel).lock;
+  e.cd = Math.max(e.cd, ENEMIES[e.type].cooldown * 0.5);
+  ev.push({ type: 'interrupted', id: e.id, by: ownMove(s.cls, by) });
 }
 
 /** The Priest's Power Word: Shield takes what it can of a blow first (what's left goes on her health). */
@@ -1760,6 +1787,9 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
     if (e.bleedT <= 0) { e.bleed--; e.bleedT = ABILITIES.rend.every; damageEnemy(s, e, e.bleedDmg, { x: 0, z: 0 }, 0, false, 'bleed', 0, ev); if (!alive(e)) return; }
   }
   e.t -= TICK * pace; e.cd -= TICK * pace;
+  if ((e.lockT ?? 0) > 0) e.lockT = Math.max(0, e.lockT! - TICK);
+  // A spell broken off (a stun, a stagger, an interrupt, a fall): its cast bar says so.
+  if (e.castT && e.state !== 'windup' && e.state !== 'strike' && e.state !== 'recover') { e.castT = 0; if (e.state !== 'dead') ev.push({ type: 'interrupted', id: e.id }); }
   if (e.state === 'dead') { e.t += TICK * (1 + pace); return; } // (a second a second: how long it has lain, CORPSE)
   // Whom it's after: you, or the Hunter's pet once it has bitten it (Growl), till the pet falls.
   const pet = e.onPet ? petUp(s) : null;
@@ -1818,7 +1848,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
         for (const o of s.enemies) if (o.camp === e.camp && o.state === 'chase') evade(o);
         break;
       }
-      if (d.ranged) {
+      if (d.ranged && !e.lockT) {
         // Ranged: keep your distance (back off if too close, close in if too far), then shoot.
         const want = d.ranged.range, off = dist - want;
         let mv: Vec = { x: 0, z: 0 };
@@ -1828,7 +1858,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
         const sp = d.speed * pace * TICK;
         e.pos = { x: e.pos.x + mv.x * sp, z: e.pos.z + mv.z * sp };
         e.facing = turnTo(e.facing, face, 8 * TICK);
-        if (e.cd <= 0 && dist < want + 4) { e.state = 'windup'; e.t = d.windup; e.facing = face; ev.push({ type: 'windup', id: e.id }); }
+        if (e.cd <= 0 && dist < want + 4) { e.state = 'windup'; e.t = d.windup; e.facing = face; if (spellOf(e.type)) e.t = e.castT = d.windup * CAST.time; ev.push({ type: 'windup', id: e.id }); }
         break;
       }
       // A bolt (a thunder lizard's lightning): out of its reach but in range, it throws one as it comes.
@@ -1854,7 +1884,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
       if (e.t <= 0) { e.state = 'strike'; e.t = d.active; enemyStrike(s, e, ev); }
       break;
     case 'strike': if (e.t <= 0) { e.state = 'recover'; e.t = d.recover; } break;
-    case 'recover': if (e.t <= 0) { e.state = 'chase'; let r: number; [r, s.seed] = rand(s.seed); e.cd = d.cooldown + r * 0.5; } break;
+    case 'recover': if (e.t <= 0) { e.state = 'chase'; let r: number; [r, s.seed] = rand(s.seed); e.cd = Math.max(0.3, d.cooldown - (e.castT ? e.castT - d.windup : 0)) + r * 0.5; e.castT = 0; } break; // (a spell's longer cast comes off its cooldown)
   }
 }
 
@@ -1863,7 +1893,7 @@ function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
   ev.push({ type: 'enemySwing', id: e.id });
   // Attacked: auto attack turns on at the attacker, if it wasn't already on.
   if (!p.auto && s.phase === 'fight') { p.auto = true; p.target = e.id; ev.push({ type: 'autoOn', target: e.id }); }
-  const shot = d.ranged ?? (e.bolting ? d.bolt : undefined);
+  const shot = (e.lockT ? undefined : d.ranged) ?? (e.bolting ? d.bolt : undefined); // (locked out of its spells: a blow)
   // At the Hunter's pet: its blow lands on the pet (no dodge, parry or block: her armour is its armour).
   const pet = e.onPet ? petUp(s) : null;
   if (pet && !shot) {
@@ -1930,7 +1960,7 @@ function assignTokens(s: State) {
   // (Those fighting the Hunter's pet all go at it, and take none of the turns at you.)
   const mine = ready.filter(e => !e.onPet);
   const keep = mine.filter(e => e.token && (e.state === 'windup' || e.state === 'strike' || e.state === 'recover'));
-  const rest = mine.filter(e => !keep.includes(e) && e.state === 'chase' && !ENEMIES[e.type].ranged)
+  const rest = mine.filter(e => !keep.includes(e) && e.state === 'chase' && (!ENEMIES[e.type].ranged || !!e.lockT)) // (a caster locked out of its spells: in melee)
     .sort((a, b) => len(sub(a.pos, p.pos)) - len(sub(b.pos, p.pos)));
   for (const e of ready) e.token = keep.includes(e) || !!e.onPet;
   for (const e of rest.slice(0, Math.max(0, ATTACKERS - keep.length))) e.token = true;

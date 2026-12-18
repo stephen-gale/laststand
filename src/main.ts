@@ -12,7 +12,7 @@ import '@fontsource/alegreya-sans/latin-800.css';
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, abilityDamage, withRank, rankGain, MOB, con, zoneBand, questLevel, type QuestDef, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
 import { sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
-import { awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
+import { casting, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { drawWorldMap, worldMapAt } from './ui/worldMap';
 import { WORLD_SEED, ZONES, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
@@ -21,7 +21,7 @@ import { MARK_NAMES } from './engine/landmarks';
 import { WARDEN, contactOf, giverOf, questStory, type Person } from './engine/story';
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
-import { BAG, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { BAG, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, ENEMY_NAMES, spellOf, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { bagSize, nextBag, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, hasNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellAll, against, looksFor, shownWorn } from './ui/profile';
 import { money } from './ui/money';
@@ -73,6 +73,9 @@ const zoomLevel = () => { const z = Number(localStorage.getItem(ZOOM_KEY)); retu
 const SIGHT_KEY = 'warrior-sight', SIGHTS = [{ name: 'Normal', k: 1.5 }, { name: 'Far', k: 2 }, { name: 'Farthest', k: 2.5 }] // (Steve 2026-12-17: see further; was 1, 1.5, 2);
 const sightIndex = () => { const i = SIGHTS.findIndex(o => String(o.k) === localStorage.getItem(SIGHT_KEY)); return i < 0 ? 1 : i; };
 const FPS_KEY = 'warrior-fps', fpsEl = $('fps');
+/** Nameplates on every enemy nearby (the default) or only your target's (Settings → Interface → Nameplates). */
+const PLATES_KEY = 'warrior-plates', PLATES = { range: 24, most: 10, broken: 1, wide: 112, above: 17, below: 7, cast: 22 }; // (px: a plate's width with its level box, and how far its name reaches above the bar's middle and the bar (or the cast bar) below)
+const platesAll = () => localStorage.getItem(PLATES_KEY) !== 'target';
 const fpsOn = () => localStorage.getItem(FPS_KEY) === '1';
 /** The class being played (fixed for the page: switching characters reloads). */
 const CLS = loadProfile().cls;
@@ -291,6 +294,7 @@ async function start() {
     rend: 'Your target bleeds', thunderclap: 'Hit and slow all around you', overpower: 'After a dodge or parry: a heavy blow',
     arcane: 'An instant, heavy shot', concussive: 'Slow your target and gain Focus', multishot: 'Shoot your target and two near it', sting: 'Your target is poisoned',
     mark: 'Arcane Shot makes its target take more damage', rapidfire: 'After a crit: another quick shot', pierce: 'Auto Shot carries on into the next enemy', pet: 'A beast at your side: tame one at the archery range', sunder: 'Heroic Strike makes its target take more damage', killshot: 'Finish a target under 20% health', trap: 'A trap that slows enemies\' attacks', quiver: 'Wear a quiver',
+    ...Object.fromEntries((['pummel', 'scatter', 'kick', 'rebuke', 'bash', 'counterspell', 'silence', 'spelllock', 'windshear'] as const).map(id => [id, 'Break off your target\'s spell'])),
     execute: 'Finish a target under 20% health', two: 'Two-handed weapons', dual: 'A weapon in each hand', riding: 'Run a moment to mount up',
     // The Mage's
     fireblast: 'An instant blast of fire', frostbolt: 'Chill your target and gain Mana', missiles: 'Arcane bolts at your target and those beside it', ignite: 'Your target burns',
@@ -366,6 +370,8 @@ async function start() {
         : `Springs when an enemy comes within ${A.trap.trigger} m: everything within ${A.trap.radius} m has its attacks slowed for ${A.trap.slow} sec.`,
       rapidfire: `${pc(m.rapidfire)} of a shot. Only after a critical strike.`,
       killshot: `${pc(A.killshot.damage)} of a shot. Only on a target under ${pc(A.killshot.below)} health.`,
+      pummel: `Interrupts a spell. Its caster can't cast again for ${A.pummel.lock} sec.`,
+      scatter: `Interrupts a spell. Its caster can't cast again for ${A.scatter.lock} sec.`,
     };
     // Its rank (Steve 2026-12-18), and a word when the next is out and waiting at the trainer.
     const rank = at?.rank ?? rankOf(profile, id), ranked = rankLevels(id).length > 1, nextAt = rankLevels(id)[rank];
@@ -1410,7 +1416,7 @@ async function start() {
     const body: Record<SettingsPage, string> = {
       game: `<button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button>${bandLine}<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button>`,
       camera: `<button id="scam" class="alt">Camera: ${cameraMode() === 'behind' ? 'Behind' : 'Top-down'}</button><div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div><button id="ssight" class="alt">View distance: ${SIGHTS[sightIndex()].name}</button>`,
-      ui: `<button id="smap" class="alt">Mini map: ${mapNorth() ? 'North up' : 'Turns'}</button><button id="sfps" class="alt">Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</button>`,
+      ui: `<button id="smap" class="alt">Mini map: ${mapNorth() ? 'North up' : 'Turns'}</button><button id="sfps" class="alt">Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</button><button id="splates" class="alt">Nameplates: ${platesAll() ? 'All enemies' : 'Target only'}</button>`,
       sound: `<button id="ssound" class="alt">Sound: ${isMuted() ? 'Off' : 'On'}</button><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button>`,
     };
     show(`<h1>${TITLE[page]}</h1><div class="scroll">${body[page]}<button id="back">Back</button></div>`, false, again);
@@ -1421,6 +1427,7 @@ async function start() {
     on('smusic', () => setMusicSetting((musicSetting() + 1) % MUSIC_LEVELS.length));
     on('ssound', toggleMute);
     on('sfps', () => { localStorage.setItem(FPS_KEY, fpsOn() ? '0' : '1'); fpsEl.hidden = !fpsOn(); });
+    on('splates', () => localStorage.setItem(PLATES_KEY, platesAll() ? 'target' : 'all'));
     on('sguide', () => localStorage.setItem(GUIDE_KEY, guideOn() ? '0' : '1'));
     on('smap', () => localStorage.setItem(MAP_KEY, mapNorth() ? '0' : '1'));
     on('scam', () => { localStorage.setItem(CAMERA_KEY, cameraMode() === 'behind' ? 'top' : 'behind'); view.cameraMode = cameraMode(); });
@@ -1591,31 +1598,77 @@ async function start() {
     tgtHp.textContent = `${Math.max(0, Math.ceil(e.hp))} / ${e.maxHp}`;
     // Its debuffs under its health, as over its bar (Rend, Sunder Armour; the Archer's Poison Sting, Hunter's Mark).
     const db = view.debuffsOf(e.id), dk = `${db.join()}|${mods(state).weapon}`;
-    if (dk !== tgtDebuffs) { tgtDebuffs = dk; $('tdebuffs').innerHTML = db.map(id => ARCHER_GLYPH[id as AbilityId] && !PAINTED_ONE.has(id as AbilityId) ? `<i class="dbg">${iconFor(id as AbilityId)}</i>` : `<img src="${ABILITY_ICON(id as AbilityId, mods(state).weapon)}" alt="">`).join(''); } // (the Archer's and Mage's: their buttons' glyphs)
+    if (dk !== tgtDebuffs) { tgtDebuffs = dk; $('tdebuffs').innerHTML = db.map(debuffIcon).join(''); } // (the Archer's and Mage's: their buttons' glyphs)
     tface.tick();
   };
   let tgtDebuffs = '';
-  // Your target's nameplate over its head (Steve 2026-12-18: "the health plate of the enemies you're targeting, just like
-  // WoW"): its name, a red health bar (yellow for those that leave you be) and its level in a box on the right, where its
-  // own little bar was; the quest sword on the left for one the quest wants.
-  const plate = $('plate'), plateName = plate.querySelector<HTMLElement>('.nm')!, plateFill = plate.querySelector<HTMLElement>('.pb i')!,
-    plateLvl = plate.querySelector<HTMLElement>('.lv')!, plateQuest = plate.querySelector<HTMLElement>('.q')!;
-  plateQuest.innerHTML = gameIcon('strike');
-  let plateKey = '';
-  const drawPlate = (e: State['enemies'][number] | undefined) => {
-    const at = view.plateAt(e && e.state !== 'lying' && state.phase === 'fight' ? e.id : null);
-    plate.hidden = !e || !at;
-    if (!e || !at) return;
-    const c = con(e.level, state.level), name = e.rare ?? ENEMY_NAMES[e.type], k = `${e.id}|${name}|${e.level}|${c}`;
-    if (k !== plateKey) {
-      plateKey = k; plateName.textContent = name;
-      plateLvl.className = `lv ${c}`; plateLvl.innerHTML = c === 'skull' ? gameIcon('skull') : String(e.level);
-      plate.classList.toggle('neutral', PASSIVE.includes(e.type));
-      plate.classList.toggle('elite', !e.rare && (e.camp === 0 || isBoss(e.type))); plate.classList.toggle('rare', !!e.rare);
+  /** A debuff's icon (the Archer's and Mage's: their buttons' glyphs). */
+  const debuffIcon = (id: string) => ARCHER_GLYPH[id as AbilityId] && !PAINTED_ONE.has(id as AbilityId) ? `<i class="dbg">${iconFor(id as AbilityId)}</i>` : `<img src="${ABILITY_ICON(id as AbilityId, mods(state).weapon)}" alt="">`;
+  // Nameplates over enemies' heads, as Classic WoW's (Steve 2026-12-18: "the health plate of the enemies you're
+  // targeting, just like WoW"; then, from a WoW clip, every enemy nearby, unless Settings → Interface → Nameplates says
+  // target only): its name, a red health bar (yellow for those that leave you be) and its level in a box on the right,
+  // where its own little bar was; the quest sword on the left for one the quest wants; its debuffs over it; and a
+  // caster's spell winding up in a cast bar under it. Your target's is lit (gold name, full strength), the others dimmed.
+  type Plate = { el: HTMLElement; nm: HTMLElement; fill: HTMLElement; lv: HTMLElement; q: HTMLElement; cb: HTMLElement; cbFill: HTMLElement; cbName: HTMLElement; db: HTMLElement; key: string; dbKey: string; cast: string };
+  const platesEl = $('plates'), plates: Plate[] = [];
+  const newPlate = (): Plate => {
+    const el = document.createElement('div');
+    el.className = 'plate';
+    el.innerHTML = `<span class="db"></span><span class="nm"></span><div class="pb"><i></i></div><b class="lv"></b><i class="q">${gameIcon('strike')}</i><div class="cb"><i></i><span></span></div>`;
+    platesEl.append(el);
+    const q = <T extends HTMLElement>(sel: string) => el.querySelector<T>(sel)!;
+    return { el, nm: q('.nm'), fill: q('.pb i'), lv: q('.lv'), q: q('.q'), cb: q('.cb'), cbFill: q('.cb i'), cbName: q('.cb span'), db: q('.db'), key: '', dbKey: '', cast: '' };
+  };
+  /** Casters whose spell was broken off (the 'interrupted' event), and when (the tick): their cast bar shows
+   *  "Interrupted" a moment (PLATES.broken s of game time). */
+  const broken = new Map<number, number>();
+  const drawPlates = (tgt: State['enemies'][number] | undefined) => {
+    const me = state.player.pos;
+    for (const [id, t] of broken) if ((state.tick - t) * TICK > PLATES.broken) broken.delete(id);
+    const up = (e: State['enemies'][number]) => e.state !== 'dead' && e.state !== 'lying' && e.state !== 'spawn';
+    const near = state.phase !== 'fight' ? [] : state.enemies
+      .filter(e => up(e) && (e === tgt || (platesAll() && Math.hypot(e.pos.x - me.x, e.pos.z - me.z) < PLATES.range)))
+      .map(e => ({ e, d: e === tgt ? -1 : Math.hypot(e.pos.x - me.x, e.pos.z - me.z) })).sort((x, y) => x.d - y.d).slice(0, PLATES.most);
+    const shown: { e: State['enemies'][number]; at: { x: number; y: number } }[] = [];
+    // Stacked as WoW's: nearest (your target first) where it stands, each further one lifted clear of those placed.
+    const placed: { x: number; t: number; b: number }[] = [];
+    for (const { e } of near) {
+      const at = view.plateAt(e.id);
+      if (!at) continue;
+      const tall = PLATES.above + (casting(e) || broken.has(e.id) ? PLATES.cast : PLATES.below);
+      for (let moved = true; moved;) {
+        moved = false;
+        for (const r of placed) if (Math.abs(r.x - at.x) < PLATES.wide && at.y + tall - PLATES.above > r.t && at.y - PLATES.above < r.b) { at.y = r.t - tall + PLATES.above - 1; moved = true; }
+      }
+      placed.push({ x: at.x, t: at.y - PLATES.above, b: at.y + tall - PLATES.above });
+      shown.push({ e, at });
     }
-    plateQuest.hidden = !questMob(state, e);
-    plateFill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`;
-    plate.style.transform = `translate(${Math.round(at.x - 46)}px, ${Math.round(at.y - 4)}px)`;
+    view.setPlated(shown.map(o => o.e.id));
+    while (plates.length < shown.length) plates.push(newPlate());
+    plates.forEach((pl, i) => {
+      const o = shown[i];
+      pl.el.hidden = !o;
+      if (!o) return;
+      const { e, at } = o, c = con(e.level, state.level), name = e.rare ?? ENEMY_NAMES[e.type], k = `${e.id}|${name}|${e.level}|${c}|${e === tgt}`;
+      if (k !== pl.key) {
+        pl.key = k; pl.nm.textContent = name;
+        pl.lv.className = `lv ${c}`; pl.lv.innerHTML = c === 'skull' ? gameIcon('skull') : String(e.level);
+        pl.el.classList.toggle('neutral', PASSIVE.includes(e.type));
+        pl.el.classList.toggle('elite', !e.rare && (e.camp === 0 || isBoss(e.type))); pl.el.classList.toggle('rare', !!e.rare);
+        pl.el.classList.toggle('tgt', e === tgt);
+      }
+      pl.q.hidden = !questMob(state, e);
+      pl.fill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`;
+      // Its debuffs over it, as on the target frame (the target's are there already).
+      const db = e === tgt ? [] : view.debuffsOf(e.id), dk = `${db.join()}|${mods(state).weapon}`;
+      if (dk !== pl.dbKey) { pl.dbKey = dk; pl.db.innerHTML = db.map(debuffIcon).join(''); }
+      // Its cast bar: the spell filling as it winds up; "Interrupted" in red when it's broken off.
+      const spell = spellOf(e.type), cast = casting(e) ? 'on' : broken.has(e.id) ? 'off' : '';
+      if (cast !== pl.cast) { pl.cast = cast; pl.cb.className = `cb ${cast}`; pl.cbName.textContent = cast === 'off' ? 'Interrupted' : spell ?? ''; }
+      if (cast === 'on') pl.cbFill.style.width = `${Math.min(1, Math.max(0, 1 - e.t / e.castT!)) * 100}%`;
+      pl.el.style.zIndex = e === tgt ? '3' : '2';
+      pl.el.style.transform = `translate(${Math.round(at.x - 46)}px, ${Math.round(at.y - 4)}px)`;
+    });
   };
   $('face').addEventListener('click', () => {
     if (paused || state.phase !== 'fight') return;
@@ -1747,6 +1800,7 @@ async function start() {
           if (fx.slowmo) slowmo = SLOWMO.time;
           for (const e of r.events) {
             if (e.type === 'die') died();
+            if (e.type === 'interrupted') broken.set(e.id, state.tick);
             if (e.type === 'ability') { pressedUntil[e.id] = performance.now() + PRESS_SHOW_MS; abilityBtn[e.id]?.classList.remove('fresh', 'rankup', 'newab'); } // (a new move's (or rank's) glow goes once it's used)
             if (e.type === 'hurt') { document.body.classList.remove('hurt'); void document.body.offsetWidth; document.body.classList.add('hurt'); }
             if (e.type === 'levelUp') {
@@ -1911,7 +1965,7 @@ async function start() {
     for (const id of MY_IDS) {
       const b = abilityBtn[id], known = m0.knows(id);
       const base = TWIN[id] ?? id; // (a twin class's move: its Warrior's or Hunter's rules)
-      const usable = base === 'overpower' ? p.overpowerT > 0 : base === 'rapidfire' ? p.rapidT > 0 : base === 'execute' || base === 'killshot' ? !!tgt && tgt.hp <= tgt.maxHp * ABILITIES.execute.below : true;
+      const usable = base === 'overpower' ? p.overpowerT > 0 : base === 'rapidfire' ? p.rapidT > 0 : base === 'execute' || base === 'killshot' ? !!tgt && tgt.hp <= tgt.maxHp * ABILITIES.execute.below : base === 'pummel' || base === 'scatter' ? !!tgt && casting(tgt) : true;
       b.classList.toggle('hidden', !known || (MY_POPS.includes(id) && !usable));
       if (!known) continue;
       const cd = base === 'charge' ? p.chargeCd / m0.chargeCd : base === 'thunderclap' ? p.clapCd / ABILITIES.thunderclap.cooldown : base === 'concussive' ? p.chargeCd / m0.concCd : 0;
@@ -1932,7 +1986,7 @@ async function start() {
     const uf = view.underFeet(), oh = view.overHead(), clear = buttonsEl.getBoundingClientRect().bottom - fanTop - FRAMES_CLEAR - frames.offsetHeight;
     frames.style.transform = `translateY(${Math.round(Math.min(uf.y + VITALS_BELOW, clear))}px)`;
     castbar.style.transform = `translate(${Math.round(oh.x - 70)}px, ${Math.round(oh.y - 30)}px)`; // (over his head)
-    drawTarget(tgt); drawPlate(tgt);
+    drawTarget(tgt); drawPlates(tgt);
     // Overpower and Execute over his head.
     procs.style.transform = `translate(calc(${Math.round(oh.x)}px - 50%), ${Math.round(oh.y - 84)}px)`; // (over his head, clear of the frames under him)
     // The style button: once there's a second style to switch to; it shows the style in use.

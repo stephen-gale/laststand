@@ -226,21 +226,22 @@ export type AbilityId = 'heroic' | 'charge' | 'cleave' | 'rend' | 'sunder' | 'th
   | 'deathcoil' | 'shadowbolt' | 'rainoffire' | 'corruption' | 'shadowvuln' | 'demon' | 'howl' | 'shadowburn' | 'drainsoul' // (the Warlock's)
   | 'hammerjustice' | 'judgement' | 'sealcommand' | 'consecration' | 'crusader' | 'reckoning' | 'holywrath' | 'hammerwrath' // (the Paladin's)
   | 'frostshock' | 'lightningbolt' | 'chainlightning' | 'flameshock' | 'stormstrike' | 'searing' | 'earthbind' | 'earthshock' | 'elemastery' // (the Shaman's)
-  | 'pounce' | 'claw' | 'swipe' | 'rake' | 'faeriefire' | 'shred' | 'roar' | 'bite'; // (the Druid's)
-export const ABILITY_IDS: AbilityId[] = ['heroic', 'charge', 'cleave', 'rend', 'thunderclap', 'overpower', 'execute']; // (the buttons; Sunder Armour is a passive, below)
+  | 'pounce' | 'claw' | 'swipe' | 'rake' | 'faeriefire' | 'shred' | 'roar' | 'bite' // (the Druid's)
+  | 'pummel' | 'scatter' | 'kick' | 'rebuke' | 'bash' | 'counterspell' | 'silence' | 'spelllock' | 'windshear'; // (the interrupts: Pummel and Scatter Shot, and their twins)
+export const ABILITY_IDS: AbilityId[] = ['heroic', 'charge', 'cleave', 'rend', 'thunderclap', 'overpower', 'execute', 'pummel']; // (the buttons; Sunder Armour is a passive, below)
 /** The Archer's, in the order of the keys 1–8 (as ABILITY_IDS is the Knight's). */
-export const ARCHER_IDS: AbilityId[] = ['arcane', 'concussive', 'multishot', 'sting', 'trap', 'rapidfire', 'killshot'];
+export const ARCHER_IDS: AbilityId[] = ['arcane', 'concussive', 'multishot', 'sting', 'trap', 'rapidfire', 'killshot', 'scatter'];
 /** The Mage's (Classic WoW's mage spells), each the twin of an Archer's move in the same place. */
-export const MAGE_IDS: AbilityId[] = ['fireblast', 'frostbolt', 'missiles', 'ignite', 'nova', 'icelance', 'pyroblast'];
+export const MAGE_IDS: AbilityId[] = ['fireblast', 'frostbolt', 'missiles', 'ignite', 'nova', 'icelance', 'pyroblast', 'counterspell'];
 /** The Rogue's (Classic WoW's rogue moves), each the twin of a Warrior's in the same place, in the order of ABILITY_IDS. */
-export const ROGUE_IDS: AbilityId[] = ['sinister', 'cheapshot', 'bladeflurry', 'garrote', 'fanofknives', 'riposte', 'eviscerate'];
+export const ROGUE_IDS: AbilityId[] = ['sinister', 'cheapshot', 'bladeflurry', 'garrote', 'fanofknives', 'riposte', 'eviscerate', 'kick'];
 /** The Priest's, Warlock's and Shaman's (each the Hunter's twin, in the order of ARCHER_IDS), and the Paladin's and
  *  Druid's (the Warrior's twins, in the order of ABILITY_IDS): docs/mechanics.md. */
-export const PRIEST_IDS: AbilityId[] = ['mindblast', 'mindflay', 'holynova', 'swpain', 'psychicscream', 'smite', 'holyfire'];
-export const WARLOCK_IDS: AbilityId[] = ['shadowbolt', 'deathcoil', 'rainoffire', 'corruption', 'howl', 'shadowburn', 'drainsoul'];
-export const SHAMAN_IDS: AbilityId[] = ['lightningbolt', 'frostshock', 'chainlightning', 'flameshock', 'earthbind', 'earthshock', 'elemastery'];
-export const PALADIN_IDS: AbilityId[] = ['judgement', 'hammerjustice', 'sealcommand', 'consecration', 'holywrath', 'reckoning', 'hammerwrath'];
-export const DRUID_IDS: AbilityId[] = ['claw', 'pounce', 'swipe', 'rake', 'roar', 'shred', 'bite'];
+export const PRIEST_IDS: AbilityId[] = ['mindblast', 'mindflay', 'holynova', 'swpain', 'psychicscream', 'smite', 'holyfire', 'silence'];
+export const WARLOCK_IDS: AbilityId[] = ['shadowbolt', 'deathcoil', 'rainoffire', 'corruption', 'howl', 'shadowburn', 'drainsoul', 'spelllock'];
+export const SHAMAN_IDS: AbilityId[] = ['lightningbolt', 'frostshock', 'chainlightning', 'flameshock', 'earthbind', 'earthshock', 'elemastery', 'windshear'];
+export const PALADIN_IDS: AbilityId[] = ['judgement', 'hammerjustice', 'sealcommand', 'consecration', 'holywrath', 'reckoning', 'hammerwrath', 'rebuke'];
+export const DRUID_IDS: AbilityId[] = ['claw', 'pounce', 'swipe', 'rake', 'roar', 'shred', 'bite', 'bash'];
 export const CLASS_ABILITIES = { knight: ABILITY_IDS, archer: ARCHER_IDS, mage: MAGE_IDS, rogue: ROGUE_IDS, priest: PRIEST_IDS, warlock: WARLOCK_IDS, paladin: PALADIN_IDS, shaman: SHAMAN_IDS, druid: DRUID_IDS } as const;
 export type ClassKey = keyof typeof CLASS_ABILITIES;
 /** Each of the Mage's spells and passives, and the Archer's move it works as (the same numbers, the same rules; Arcane
@@ -257,6 +258,8 @@ export const TWIN: Partial<Record<AbilityId, AbilityId>> = {
   frostshock: 'concussive', lightningbolt: 'arcane', chainlightning: 'multishot', flameshock: 'sting', stormstrike: 'mark', searing: 'pet', earthbind: 'trap', earthshock: 'rapidfire', elemastery: 'killshot',
   // The Paladin's and Druid's on the Warrior's (Hammer of Justice thrown, not a rush: Steve).
   hammerjustice: 'charge', judgement: 'heroic', sealcommand: 'cleave', consecration: 'rend', crusader: 'sunder', reckoning: 'overpower', holywrath: 'thunderclap', hammerwrath: 'execute',
+  // The interrupts: the melee classes' as Pummel, the casters' as the Hunter's Scatter Shot.
+  kick: 'pummel', rebuke: 'pummel', bash: 'pummel', counterspell: 'scatter', silence: 'scatter', spelllock: 'scatter', windshear: 'scatter',
   pounce: 'charge', claw: 'heroic', swipe: 'cleave', rake: 'rend', faeriefire: 'sunder', shred: 'overpower', roar: 'thunderclap', bite: 'execute',
 };
 /** A class's own move (or passive) that works as the base class's `id` (the move itself for the Warrior and Hunter). */
@@ -269,7 +272,7 @@ export const ownMove = (cls: ClassKey | undefined, id: AbilityId): AbilityId =>
  *  that level costs (MONEY.train). An ability grows with your level until its next rank comes out, then holds there
  *  (its level's share of the damage, `RUN.hp` a six-pace step) until that rank is trained. The traps and fears
  *  (Frost Trap and its twins) deal no damage, so they have one rank, as do the passives. */
-export const RANK = { every: 8, unranked: ['trap'] as AbilityId[],
+export const RANK = { every: 8, unranked: ['trap', 'pummel', 'scatter'] as AbilityId[],
   /** What each rank past the first adds besides damage (Steve 2026-12-18, as WoW's ranks lengthen Hammer of Justice's
    *  stun and Thunder Clap's slow): Charge's stun (s) and Thunder Clap's and Concussive Shot's slows (s), and the rage
    *  (Focus, Mana, Energy) Charge and Concussive Shot give. Their twins likewise. */
@@ -383,6 +386,18 @@ export const ABILITIES = {
   shred: { name: 'Shred', level: 22, rage: 5 }, // as Overpower
   roar: { name: 'Demoralizing Roar', level: 26, rage: 20 }, // as Thunder Clap
   bite: { name: 'Ferocious Bite', level: 34, rage: 15 }, // as Execute
+  // The interrupts (Steve 2026-12-18, from a WoW clip: "enemy cast bars, and interrupts"): each pops up while your
+  // target is casting a spell (CAST) and breaks it off, locking the caster out of its spells for `lock` s, so it comes at
+  // you in melee meanwhile. No damage, so one rank. Pummel in melee reach; Scatter Shot and its twins at range.
+  pummel: { name: 'Pummel', level: 12, rage: 10, lock: 6 },
+  scatter: { name: 'Scatter Shot', level: 12, rage: 10, lock: 6 },
+  kick: { name: 'Kick', level: 12, rage: 10 }, // as Pummel
+  rebuke: { name: 'Rebuke', level: 12, rage: 10 }, // as Pummel
+  bash: { name: 'Bash', level: 12, rage: 10 }, // as Pummel
+  counterspell: { name: 'Counterspell', level: 12, rage: 10 }, // as Scatter Shot
+  silence: { name: 'Silence', level: 12, rage: 10 }, // as Scatter Shot
+  spelllock: { name: 'Spell Lock', level: 12, rage: 10 }, // as Scatter Shot
+  windshear: { name: 'Wind Shear', level: 12, rage: 10 }, // as Scatter Shot
 } as const;
 /** The classes whose area-control move goes off round them at once (Frost Nova, Psychic Scream, Howl of Terror) rather
  *  than waiting at their feet as Frost Trap (and Earthbind Totem) does. */
@@ -989,6 +1004,23 @@ export const ATTACKERS = 3;
 export const CIRCLE_DIST = 2.8;
 
 /** What each enemy is called on screen and in docs/mechanics.md. */
+/** Enemy casters' spells, the WoW way (Steve 2026-12-18 chose it): a spell winds up `time` × the caster's wind-up (the
+ *  extra taken off its cooldown, so it hurts no harder over a fight), shown in a cast bar under its nameplate; your
+ *  hits only push it back `pushback` s each (never past its start); a stun, a stagger or an interrupt (Pummel and its
+ *  twins) breaks it off. */
+export const CAST = { time: 2, pushback: 0.35 };
+/** Enemy spells (Steve 2026-12-18, from a WoW clip: casters' cast bars under their nameplates): what a caster's shot is
+ *  called while it winds up, by the shot's kind, or by the caster where it has its own. Thrown and shot weapons (spears,
+ *  arrows, axes) aren't spells, nor are a beast's breath or a flask: those have no cast bar. */
+export const SPELL_NAMES: Partial<Record<NonNullable<EnemyDef['ranged']>['shot'], string>> = {
+  fireball: 'Fireball', shadow: 'Shadow Bolt', hex: 'Hex', lightning: 'Lightning Bolt', waterbolt: 'Frostbolt', moonfire: 'Moonfire', rock: 'Stone Bolt',
+};
+const SPELL_OWN: Partial<Record<EnemyType, string | null>> = { imp: 'Firebolt', whelp: null, blackwhelp: null, gunner: null, skycoil: null, abomspewer: null, plaguebrewer: null };
+/** The spell an enemy casts, if it's a caster (its cast bar's name), else undefined. */
+export const spellOf = (t: EnemyType): string | undefined => {
+  const own = SPELL_OWN[t], shot = ENEMIES[t].ranged?.shot;
+  return own === null ? undefined : own ?? (shot && SPELL_NAMES[shot]);
+};
 export const ENEMY_NAMES: Record<EnemyType, string> = {
   sailback: 'Ridgesail Basker',
   deadfurbolg: 'Rotpelt Furbolg',

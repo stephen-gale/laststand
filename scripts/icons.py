@@ -67,6 +67,9 @@ ICONS = {
   # The Druid's
   'ab_claw': 'lorc/claw-slashes', 'ab_pounce': 'lorc/paw-print', 'ab_swipe': 'lorc/flaming-claw', 'ab_rake': 'sbed/claw',
   'ab_faeriefire': 'lorc/dripping-star', 'ab_shred': 'lorc/bestial-fangs', 'ab_roar': 'lorc/wolf-howl', 'ab_bite': 'skoll/fangs',
+  # The interrupts (2026-12-18)
+  'ab_pummel': 'lorc/fist', 'ab_kick': 'lorc/boot-kick', 'ab_rebuke': 'lorc/hand', 'ab_bash': 'lorc/paw', 'ab_scatter': 'lorc/divert',
+  'ab_counterspell': 'lorc/interdiction', 'ab_silence': 'delapouite/silenced', 'ab_spelllock': 'lorc/padlock', 'ab_windshear': 'lorc/whirlwind',
   'style_bear': 'delapouite/bear-head', 'style_cat': 'lorc/cat',
   # Mail (the Shaman's)
   'm_head': 'lorc/visored-helm', 'm_chest': 'lorc/scale-mail', 'm_hands': 'delapouite/gauntlet', 'm_legs': 'delapouite/leg-armor', 'm_feet': 'lorc/boots', 'm_shoulders': 'skoll/pauldrons',

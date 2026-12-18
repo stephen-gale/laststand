@@ -12,7 +12,7 @@ import { CITY_NAME, SIDE_OUT, WALLED, doorOf, inTown } from './town';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { MARK_NAMES } from './landmarks';
 import { landingPlace, placesOf } from './explore';
-import { LEVELLING, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, JUNK, MONEY, GHOST, HEARTH, PASSIVE, ZONE_LEVEL, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
+import { CAST, spellOf, TWIN, LEVELLING, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, JUNK, MONEY, GHOST, HEARTH, PASSIVE, ZONE_LEVEL, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
 import type { Enemy, GameEvent, Giver, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -201,8 +201,8 @@ describe('the hit table', () => {
 const defencePct = (s: State) => 1 - mods(s).armour / (mods(s).armour + DEFENCE.armourK);
 
 describe('abilities', () => {
-  it('learned by level: Charge 1, Heroic Strike 4, Cleave 6, Rend 10, Sunder Armour 14, Overpower 22, Thunder Clap 26, Execute 34; the horse at 40', () => {
-    expect(Object.fromEntries([...ABILITY_IDS, 'sunder' as const].map(k => [k, ABILITIES[k].level]))).toEqual({ heroic: 4, charge: 1, cleave: 6, rend: 10, sunder: 14, overpower: 22, thunderclap: 26, execute: 34 });
+  it('learned by level: Charge 1, Heroic Strike 4, Cleave 6, Rend 10, Pummel 12, Sunder Armour 14, Overpower 22, Thunder Clap 26, Execute 34; the horse at 40', () => {
+    expect(Object.fromEntries([...ABILITY_IDS, 'sunder' as const].map(k => [k, ABILITIES[k].level]))).toEqual({ heroic: 4, charge: 1, cleave: 6, rend: 10, sunder: 14, overpower: 22, thunderclap: 26, execute: 34, pummel: 12 });
     const s = at(ABILITIES.heroic.level - 1, ['goblin', 0, -1.4]); s.player.rage = 100;
     expect(run(s, 5, press('heroic')).events.some(e => e.type === 'ability')).toBe(false);
     expect(run(at(ABILITIES.heroic.level, ['goblin', 0, -1.4]), 1, k => ({ ability: k === 0 ? 'heroic' : null })).events.some(e => e.type === 'noRage')).toBe(true); // (no rage)
@@ -2534,6 +2534,64 @@ describe('the quests\' story (Steve, 2026-12-17)', () => {
     for (const seed of [3, 4]) {
       const z = zone(zoneSeed(seed, 'plains'));
       for (let k = 0; k < 3; k++) expect(z.town!.folk.find(f => f.giver === k)!.kind).toBe(giverOf('plains', k).look);
+    }
+  });
+});
+
+describe('enemy spells and interrupts (Steve 2026-12-18, the WoW way)', () => {
+  /** A Warrior of level 12 with a bandit mage casting at him from `z` m away (its whole cast still to come). */
+  const casting = (z: number) => {
+    const s = at(12, ['banditmage', 0, z]), e = s.enemies[0];
+    e.state = 'windup'; e.t = e.castT = ENEMIES.banditmage.windup * CAST.time; e.hp = 99999; e.cd = 0; s.player.rage = 100; s.player.target = e.id;
+    return s;
+  };
+  it('a caster\'s spell winds up twice its wind-up, in a cast bar (castT), and comes off its cooldown', () => {
+    const s = at(12, ['banditmage', 0, -8]), e = s.enemies[0]; e.cd = 0; e.hp = 99999;
+    const r = run(s, 2);
+    const c = r.s.enemies[0];
+    expect(c.state).toBe('windup'); expect(c.castT).toBeCloseTo(ENEMIES.banditmage.windup * CAST.time);
+    expect(spellOf('banditmage')).toBe('Fireball'); expect(spellOf('archer')).toBeUndefined(); expect(spellOf('whelp')).toBeUndefined();
+  });
+  it('a hit only pushes a spell back; Pummel breaks it off and locks the caster out', () => {
+    const s = sure(casting(-1.4)), t0 = s.enemies[0].t;
+    const hit = run(s, secs(0.5), { strike: true });
+    expect(hit.events.some(e => e.type === 'hit' && e.id === 1)).toBe(true);
+    expect(hit.s.enemies[0].state).toBe('windup');
+    expect(hit.s.enemies[0].t).toBeGreaterThan(t0 - 0.5); // (pushed back)
+    expect(hit.events.some(e => e.type === 'interrupted')).toBe(false);
+    hit.s.player.gcd = 0; hit.s.player.action = { kind: 'none' };
+    const r = run(hit.s, 1, { ability: 'pummel' });
+    expect(r.events).toContainEqual({ type: 'interrupted', id: 1, by: 'pummel' });
+    expect(r.s.enemies[0].state).toBe('chase'); expect(r.s.enemies[0].lockT).toBeCloseTo(ABILITIES.pummel.lock, 1);
+    expect(r.s.player.rage).toBe(hit.s.player.rage - ABILITIES.pummel.rage);
+    // Locked out: it comes in and fights in melee, no spell, till the lock's up.
+    const after = run(r.s, secs(ABILITIES.pummel.lock - 0.5));
+    expect(after.events.some(e => e.type === 'shot' && !e.mine)).toBe(false);
+    expect(after.events.some(e => e.type === 'enemySwing')).toBe(true); // (a blow instead)
+  });
+  it('the interrupt only while the target casts, and in reach', () => {
+    const s = at(12, ['banditmage', 0, -1.4]); s.player.rage = 100; s.player.target = 1;
+    expect(run(s, 1, { ability: 'pummel' }).events.some(e => e.type === 'noRage')).toBe(true);
+    expect(run(casting(-6), 1, { ability: 'pummel' }).events.some(e => e.type === 'interrupted')).toBe(false); // (out of reach)
+  });
+  it('a twin class\'s: the Rogue\'s Kick, the Hunter\'s Scatter Shot at range', () => {
+    const r = casting(-1.4); r.cls = 'rogue';
+    expect(run(r, 1, { ability: 'kick' }).events).toContainEqual({ type: 'interrupted', id: 1, by: 'kick' });
+    const h = casting(-8); h.cls = 'archer';
+    h.kit = kitOf({ ranged: { id: 9, kind: 'ranged', name: 'bow', level: 12, weapon: 'bow', damage: ratingFor(12), suffixes: [], stats: {} } }, 'archer'); setStyle(h, 'shield');
+    expect(run(h, 1, { ability: 'scatter' }).events).toContainEqual({ type: 'interrupted', id: 1, by: 'scatter' });
+  });
+  it('a stun breaks a spell off too (no lock)', () => {
+    const s = casting(-8);
+    const r = run(s, secs(1), { ability: 'charge' });
+    expect(r.events.some(e => e.type === 'interrupted' && e.id === 1 && !e.by)).toBe(true);
+    expect(r.s.enemies[0].lockT ?? 0).toBe(0);
+  });
+  it('every class has one interrupt, popping up last, learned at an even level', () => {
+    for (const [cls, ids] of Object.entries(CLASS_ABILITIES)) {
+      const last = ids[ids.length - 1];
+      expect(['pummel', 'scatter'], cls).toContain(TWIN[last] ?? last);
+      expect(ABILITIES[last].level % 2, cls).toBe(0);
     }
   });
 });

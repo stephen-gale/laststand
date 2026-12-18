@@ -73,6 +73,8 @@ export interface Enemy {
   poison?: boolean; // its damage over time is Poison Sting's (shown so), not Rend's
   wander?: Vec; // waiting at camp: where it's pacing to
   bolting?: boolean; // this wind-up is for its bolt (EnemyDef.bolt), not a blow
+  castT?: number; // casting a spell (CAST): the whole cast, s (its wind-up's length this time); 0 or none when not
+  lockT?: number; // interrupted: s till it can cast again (it fights in melee meanwhile)
   rare?: string; // a rare elite (RARE): its own name; tougher, a silver frame, always a blue, likelier an epic
   fought?: Vec; // where you stood when you last hurt its camp: it gives up the chase only once you're CAMP.leash past it (so kiting it, hitting as you go, is fine)
   onPet?: boolean; // the Hunter's pet bit it (Growl): it fights the pet till the pet falls
@@ -173,6 +175,7 @@ export type GameEvent =
   | { type: 'throw' } // (the Paladin's Hammer of Justice leaves his hand)
   | { type: 'shieldUp' } | { type: 'shieldHit'; left: number } // (the Priest's Power Word: Shield: whole again; a blow on it)
   | { type: 'windup'; id: number }
+  | { type: 'interrupted'; id: number; by?: AbilityId } // a caster's spell broken off (by: the interrupt that did it, if one did)
   | { type: 'enemySwing'; id: number }
   | { type: 'hurt'; damage: number }
   | { type: 'blocked'; id: number; damage: number }
