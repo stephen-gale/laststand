@@ -1625,7 +1625,7 @@ export class View {
           break;
         }
         case 'questAccept': sfx.questAccept(); buzz(12); break;
-        case 'questReady': sfx.questItem(true); buzz([15, 30, 15]); break;
+        case 'questReady': sfx.questReady(); buzz([15, 30, 15]); break;
         case 'questNode': {
           // A quest's thing picked up or used: a torch's flames, holy water's golden light, a banner or snare set down,
           // a proclamation torn; a crate or herb taken, a puff of gold.
