@@ -2434,6 +2434,14 @@ describe('objects in the world and errands (Steve, 2026-12-17)', () => {
     return s;
   };
 
+  it('only one gather quest at a time: while one is on, the others offered are to slay or loot from the slain', () => {
+    for (let n = 0; n < 60; n++) {
+      const s = offer('stolencrates', 'plains'); s.seed = 1000 + n * 7919;
+      const id = freshQuest(s, 'plains');
+      expect(id && questDef(s, id).kind).not.toBe('gather');
+    }
+  });
+
   it('a gather quest lays its things about the zone (a few spare), each picked up by Loot beside it; the last makes it done and the rest go', () => {
     const s = offer('meadowbloom', 'plains'), q = questDef(s, 'meadowbloom');
     let r = talkTo(s, 0);
