@@ -6,7 +6,7 @@
 // The game isn't drawing while the home screen is up, so a renderer of its own costs little; thrown away when it goes.
 import * as THREE from 'three';
 import { dress } from './gearLook';
-import { loop, makeFigure, type Figure, type ModelKey } from './models';
+import { loop, makeFigure, request, type Figure, type ModelKey } from './models';
 import { propGroup } from './world';
 import type { Ground } from './audio';
 import type { ClassId, GearSlot, Item, Style } from '../engine/loot';
@@ -49,7 +49,7 @@ export const RACE_SCENE: Record<RaceId, RaceScene> = {
 };
 
 /** How the stage is framed and moves (m, radians, seconds). */
-const STAGE = { frame: [-1.0, 2.6], dais: 0.8, turn: 0.42, perPx: 0.014, slow: 0.04, fade: 0.28, motes: 70 };
+const STAGE = { frame: [-1.0, 2.6], dais: 0.8, pet: [-0.62, -0.75] as const, petTall: 1.45, turn: 0.42, perPx: 0.014, slow: 0.04, fade: 0.28, motes: 70 };
 
 export class CharStage {
   private renderer: THREE.WebGLRenderer;
@@ -75,6 +75,8 @@ export class CharStage {
   private dragging = false;
   private turn = STAGE.turn;
   private gone = false;
+  /** Each figure's pet at their side (the Hunter's beast, the Warlock's demon), standing in their root so it turns and fades with them. */
+  private pets = new Map<Figure, Figure>();
 
   constructor(private canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -194,9 +196,10 @@ export class CharStage {
     else if (this.air === 'flies') c.setHex(0xd8ff9a); else c.copy(this.class).lerp(new THREE.Color(0xffffff), 0.45);
   }
 
-  /** Put a character on the dais (the last one fades out as they fade in), with their class's colour on the ring. */
-  show(key: ModelKey, worn: Partial<Record<GearSlot, Item>>, style: Style, colour: string, race: RaceId, cls?: ClassId) {
-    if (this.old) { this.scene.remove(this.old.root); this.old = null; }
+  /** Put a character on the dais (the last one fades out as they fade in), with their class's colour on the ring, and
+   *  their pet, if they have one out, beside them (once its model is in). */
+  show(key: ModelKey, worn: Partial<Record<GearSlot, Item>>, style: Style, colour: string, race: RaceId, cls?: ClassId, pet?: { model: ModelKey; height: number; idle: string }) {
+    if (this.old) { this.scene.remove(this.old.root); this.pets.delete(this.old); this.old = null; }
     this.old = this.fig;
     const f = makeFigure(key);
     dress(f, worn, style, cls);
@@ -205,6 +208,14 @@ export class CharStage {
     this.scene.add(f.root);
     this.fig = f; this.fadeT = this.old ? 0 : STAGE.fade;
     this.setOpacity(f, this.old ? 0 : 1);
+    if (pet) void request([pet.model]).then(() => {
+      if (this.gone || this.fig !== f) return;
+      const p = makeFigure(pet.model, Math.min(pet.height, STAGE.petTall)); // (the biggest demons brought down to stand beside them, not over them)
+      p.root.position.set(STAGE.pet[0], 0, STAGE.pet[1]);
+      loop(p, p.actions[pet.idle] ? pet.idle : Object.keys(p.actions)[0], 0);
+      f.root.add(p.root); this.pets.set(f, p);
+      this.setOpacity(f, this.fadeT / STAGE.fade);
+    }).catch(() => { /* (its model missing: they stand alone) */ });
     this.class.set(colour);
     (this.ring.material as THREE.MeshBasicMaterial).color.copy(this.class);
     this.glow.color.copy(this.class);
@@ -230,9 +241,9 @@ export class CharStage {
       this.fadeT = Math.min(STAGE.fade, this.fadeT + dt);
       const k = this.fadeT / STAGE.fade;
       if (this.fig) this.setOpacity(this.fig, k);
-      if (this.old) { this.setOpacity(this.old, 1 - k); if (k >= 1) { this.scene.remove(this.old.root); this.old = null; } }
+      if (this.old) { this.setOpacity(this.old, 1 - k); if (k >= 1) { this.scene.remove(this.old.root); this.pets.delete(this.old); this.old = null; } }
     }
-    for (const f of [this.fig, this.old]) if (f) { f.root.rotation.y = this.turn; f.mixer.update(dt); }
+    for (const f of [this.fig, this.old]) if (f) { f.root.rotation.y = this.turn; f.mixer.update(dt); this.pets.get(f)?.mixer.update(dt); }
     // The air: motes climb, snow, ash and leaves fall and drift, fireflies wander; any gone past the frame start again.
     const p = this.motes.geometry.attributes.position as THREE.BufferAttribute, a = p.array as Float32Array;
     for (let i = 0; i < STAGE.motes; i++) {

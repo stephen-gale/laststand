@@ -4,9 +4,7 @@
 // character now in play.
 import { markSaved } from './cloud';
 import { raceOf, type RaceId } from './races';
-import { CLASSES, EPIC_SETS, epicItem, type ClassId, type GearSlot, type Item, type ItemKind } from '../engine/loot';
-import { MAX_LEVEL } from '../engine/talents';
-import { ZONES } from '../engine/world';
+import { CLASSES, type ClassId } from '../engine/loot';
 
 export const ROSTER_KEY = 'warrior-roster';
 const LIVE = { character: 'warrior-character', stats: 'warrior-stats', run: 'warrior-run' } as const;
@@ -34,7 +32,7 @@ export function activeId(): string | null {
 /** The character this page is playing: who was active when it opened, then whoever it switches to. Another copy of the
  *  game (they share this browser's saves) that switches character makes this page stale. */
 let mine = activeId();
-/** No roster when this page opened: a first-time player (the test character is added for them too, so this is kept). */
+/** No roster when this page opened: a first-time player. */
 export const newcomer = mine === null;
 export const isStale = () => { const now = activeId(); return !!(mine && now && now !== mine); };
 const save = (r: Roster) => { mine = r.active; write(ROSTER_KEY, JSON.stringify(r)); markSaved(true); };
@@ -61,38 +59,15 @@ export function characters(): CharacterRow[] {
   const r = load();
   const others = Object.entries(r.chars).sort(([, a], [, b]) => lastPlayed(b).localeCompare(lastPlayed(a)))
     .map(([id, c]) => summary(id, false, c.character, c.stats, c.run));
-  const all = [summary(r.active, true, read(LIVE.character), read(LIVE.stats), read(LIVE.run)), ...others];
-  return [...all.filter(c => c.id !== TEST_ID), ...all.filter(c => c.id === TEST_ID)]; // (the test character always last)
+  return [summary(r.active, true, read(LIVE.character), read(LIVE.stats), read(LIVE.run)), ...others];
 }
 
-// The test character (Steve, 2026-12-17): a Warrior at the top level with every zone open, always in the roster and
-// always last on the character select (before + New). Topped up each time the game opens: back to the top level, every
-// zone open and its flight path found; made afresh, in the Warrior's epic set, if it's gone.
-export const TEST_ID = 'test';
-const TEST_SLOTS: Partial<Record<ItemKind, GearSlot[]>> = { one: ['main', 'off'] };
-function topUp(json: string | null): string {
-  let p: Record<string, unknown> = {};
-  try { p = (JSON.parse(json ?? 'null') as Record<string, unknown> | null) ?? {}; } catch { /* made afresh */ }
-  if (!p.test) {
-    const worn: Partial<Record<GearSlot, Item>> = {};
-    let id = 1;
-    for (const kind of Object.keys(EPIC_SETS.knight.pieces) as ItemKind[]) for (const sl of TEST_SLOTS[kind] ?? [kind as GearSlot]) worn[sl] = epicItem('knight', kind, id++);
-    p = { cls: 'knight', name: 'Tester', worn, bag: [], nextItem: id, talents: {}, test: true };
-  }
-  const recent = (p.recent ?? {}) as { zones?: unknown[]; quests?: unknown[]; been?: string[]; done?: Record<string, number> };
-  const done = { ...recent.done };
-  p.level = MAX_LEVEL; p.xp = 0;
-  p.recent = { zones: recent.zones ?? [], quests: recent.quests ?? [], been: [...new Set([...(recent.been ?? []), ...ZONES])], done, paths: [...ZONES] }; // (every flight path found)
-  return JSON.stringify(p);
-}
-/** Make sure the test character is there and topped up (run as the game opens). */
-export function ensureTestCharacter() {
+// The old test character (Steve, 2026-12-17; taken out 2026-12-18): gone from every roster as the game opens.
+const TEST_ID = 'test';
+/** Take the test character out of the roster, if it's still there (as Delete character would). */
+export function dropTestCharacter() {
   const r = load();
-  if (r.active === TEST_ID) { const was = read(LIVE.character), now = topUp(was); if (now !== was) { write(LIVE.character, now); markSaved(true); } return; }
-  const c = r.chars[TEST_ID], now = topUp(c?.character ?? null);
-  if (c?.character === now) return;
-  r.chars[TEST_ID] = { ...c, character: now, stats: c?.stats ?? null, run: c?.run ?? null, created: c?.created ?? new Date().toISOString() };
-  save(r);
+  if (r.active === TEST_ID || r.chars[TEST_ID]) deleteCharacter(TEST_ID);
 }
 
 /** Put the character in play away into the roster. */

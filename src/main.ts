@@ -23,7 +23,7 @@ import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { BAG, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, ENEMY_NAMES, spellOf, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
-import { bagSize, nextBag, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, hasNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellAll, against, looksFor, shownWorn } from './ui/profile';
+import { bagSize, nextBag, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, hasNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellAll, against, looksFor, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
 import { itemIcon, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
@@ -47,7 +47,7 @@ import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type S
 import { checkToken, getToken, setToken } from './ui/github';
 import { RUN_VERSION, loadRun, saveRun, staleRun, whereOf, type RunSave } from './ui/runSave';
 import { CharStage, RACE_SCENE } from './ui/charStage';
-import { activeId, characters, deleteCharacter, ensureTestCharacter, isStale, newCharacter, newcomer, renameCharacter, selectCharacter, TEST_ID } from './ui/roster';
+import { activeId, characters, deleteCharacter, dropTestCharacter, isStale, newCharacter, newcomer, renameCharacter, selectCharacter } from './ui/roster';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $<HTMLCanvasElement>('game');
@@ -189,7 +189,7 @@ async function start() {
     const remote = await Promise.race([pullBundle().catch(() => null), new Promise<null>(r => setTimeout(() => r(null), 5000))]);
     if (remote && isNewer(remote)) { applyBundle(remote); location.reload(); return; }
   }
-  ensureTestCharacter(); // (the top-level test character, always in the roster: roster.ts)
+  dropTestCharacter(); // (the old test character, if this browser still has it: roster.ts)
   const me = loadProfile(), hero = figureOf(me.cls, raceOf(me));
   const heroes = [hero, ...characters().map(r => figureOf(r.cls, r.race))]; // (every character's, for the character select's dais)
   // Only what's needed to start is waited for: the heroes, and the mobs about him where he left off (and the Druid's
@@ -781,6 +781,14 @@ async function start() {
   };
   // (The one in a run, beside pause.)
   { const g = $('gmute'); g.innerHTML = SPEAKER(isMuted()); g.setAttribute('aria-label', isMuted() ? 'Unmute' : 'Mute'); g.addEventListener('click', toggleMute); }
+  /** The pet a character has out, shown at their side on the character select (as the engine's petOut and familyOf):
+   *  the Hunter's tamed beast once she can have it out, the Warlock's demon (his Imp till he's summoned another he's old enough for). */
+  const petShown = (p: Profile): PetFamily | null => {
+    const f = p.pet && PET_FAMILIES[p.pet] ? p.pet : null;
+    if (p.cls === 'archer') return f && !PET_FAMILIES[f].demon && p.level >= ABILITIES.pet.level ? f : null;
+    if (p.cls === 'warlock') return p.level < ABILITIES.demon.level ? null : f && PET_FAMILIES[f].demon && p.level >= demonLevel(f) ? f : 'imp';
+    return null;
+  };
   let stage: CharStage | null = null; // the character select's dais, while the home screen is up
   let portrait: Portrait | null = null; // the paper doll's 3D knight, while the Character screen is up
   /** `refresh`: the same screen updated (a talent picked, an item equipped): no entrance animation, and it stays
@@ -916,7 +924,8 @@ async function start() {
     const pick = (r: typeof picked) => {
       picked = r; session(PICK_KEY, r.id);
       const p = profileOf(r), race = raceOf(p);
-      stage?.show(figureOf(p.cls, race), shownWorn(p), restStyle(p), CLASS_COLOUR[p.cls], race, p.cls);
+      const fam = petShown(p), pet = fam ? { model: PET_FAMILIES[fam].model as ModelKey, height: PET_FAMILIES[fam].height, idle: idleClip(PET_FAMILIES[fam].model) } : undefined;
+      stage?.show(figureOf(p.cls, race), shownWorn(p), restStyle(p), CLASS_COLOUR[p.cls], race, p.cls, pet);
       const sel = overlay.querySelector<HTMLElement>('.charsel')!, sc = RACE_SCENE[race];
       sel.style.setProperty('--cc', CLASS_COLOUR[p.cls]); sel.style.setProperty('--sky', sc.sky[0]); sel.style.setProperty('--hz', sc.sky[1]);
       const name = $('selname'); name.textContent = nameOf(p); name.style.color = CLASS_COLOUR[p.cls];
@@ -931,7 +940,7 @@ async function start() {
       if (r !== picked) { pick(r); sfx.select(); }
     });
     $('cnew').addEventListener('click', () => classScreen());
-    $('seledit').addEventListener('click', () => editCharacter(picked, rows.filter(r => r.id !== TEST_ID).length, () => { freezeStats(); location.reload(); }));
+    $('seledit').addEventListener('click', () => editCharacter(picked, rows.length, () => { freezeStats(); location.reload(); }));
     $('hset').addEventListener('click', () => settingsScreen());
     document.body.classList.add('menu'); controls.setAutoRun(false); // (logged out: he doesn't run on)
     $('mute').addEventListener('click', toggleMute);
@@ -1522,7 +1531,7 @@ async function start() {
   const editCharacter = (r: ReturnType<typeof characters>[number], count: number, reload: () => void) => {
     const box = document.createElement('div'); box.className = 'confirm';
     const menu = () => {
-      box.innerHTML = `<div><h2>${esc(nameOf(r))}</h2><button id="ename">Change name</button>${count > 1 && r.id !== TEST_ID ? '<button id="edel" class="danger">Delete character</button>' : ''}<button id="eno" class="alt">Cancel</button></div>`;
+      box.innerHTML = `<div><h2>${esc(nameOf(r))}</h2><button id="ename">Change name</button>${count > 1 ? '<button id="edel" class="danger">Delete character</button>' : ''}<button id="eno" class="alt">Cancel</button></div>`;
       box.querySelector('#eno')!.addEventListener('click', () => box.remove());
       box.querySelector('#ename')!.addEventListener('click', () => { box.remove(); askName(nameOf(r), r.cls, name => { if (r.active) { profile.name = name; saveProfile(profile); } else renameCharacter(r.id, name); title(true); }); });
       box.querySelector('#edel')?.addEventListener('click', () => {
