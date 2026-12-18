@@ -66,7 +66,7 @@ stats. Everything is saved in the browser (`warrior-character`).
 - **Bags:** the inventory holds **24**; a merchant sells bags one after another, each adding slots for good: Linen
   Pouch +4 (10 silver, level 1), Woollen Satchel +6 (40 silver, level 8), Traveller's Pack +8 (1.5 gold, level 15),
   Silk Haversack +8 (4 gold, level 22): 50 in all.
-- **Training:** each ability past level 1 opens at its level (no card for it: once per character, at level 2, a card says new abilities are learnt from the class trainer, shown as that building from your own city, turning slowly; `trainerCard` on the character),
+- **Training:** each ability past level 1 opens at its level (no card for it: a new character's second quest sends them to the class trainer, its card showing that building turning slowly),
   then is bought at the class's trainer (tap its building in the city: the **trainer screen** lists what's ready, each
   with its price, `level² × 1.2` copper rounded clean (to 10 copper under a silver, 50 copper under 10 silver, then whole silver: 20c at level 4, 1s 50c at 12, 5s at 20), plus Riding from level 20, and a Talents button). Untrained, its button
   doesn't show and its tooltip says to train it. Passives come by themselves. Characters from before money came in
@@ -125,12 +125,16 @@ the band's bottom up to five above it.
   out, more of the same work (a quest done there before, never one a giver has on now). **Once every bonus zone giver has nothing more, the bonus moves**: a new zone is picked (never the one just done)
   with three new quests, and a **letter** (WoW's breadcrumb quests, Steve 2026-12-17) for that zone's settlement: a banner "A letter for [settlement] · [zone] · take it there for +N XP", and it stands at the top of the quest log ("A letter for [settlement] · [zone] · walk or fly there · +N XP"). **Walking into that settlement** (`updateCrumb`, `inTown`)
   delivers it: **0.35 × a quest's XP** (`CHAIN.crumb`), a banner "Letter delivered: [settlement]", and its flight path if you didn't know it yet.
-  **The first quest** (Steve 2026-12-18, as WoW's: "you get your first quest right next to where you spawn"): a new character
-  (level 1, no XP, the first quest zone's flight path not found) first stands in the city just inside the grand north gate,
-  facing **Gate Warden Hollis Brand** (a guard, gold **!**; `HERALD` in `town.ts`, `WARDEN` in `story.ts`), the city's one quest
-  giver. His quest, **A Letter for Lionsford** (`letter`, never offered by a zone), is the same letter: accepted, it's carried
-  (taking no room in the log) and the guide points out through the gate up the road; walking into Lionsford delivers it as
-  above. He has nothing more after that, and is gone once you leave the city. Anyone further on starts by the flight master.
+  **A new character's start** (Steve 2026-12-18, as new humans in WoW start at the abbey; `intro` in `sim.ts`, `Build.intro`):
+  a new character (level 1, no XP, Lionsford's flight path not found) starts in **Lionsford**, its flight path known, a few
+  steps from **Marshal Edric Hale** (its first giver), facing him. His first quest is always **Root Them Out** (slay
+  boars, halved below level 6 as every early quest; boar camps in the next fields). Handed in, his next is **Report to Your
+  Trainer** (`trainer`): carried (done at once), the card showing your trainer's building turning slowly; in the city the
+  guide leads to its door, and **tapping the building** hands it in (150 XP before level), then opens the trainer to buy
+  the ability you'll have by then. Back in the city, **Gate Warden Hollis Brand** (a guard just inside the grand north
+  gate, gold **!**; `HERALD` in `town.ts`, `WARDEN` in `story.ts`, the city's one quest giver) offers **A Letter for
+  Lionsford** (`letter`): the letter above, back to Lionsford by the road through the gate or by gryphon (taking no room in
+  the log). The Marshal has more work once you're back (his part 3 on). Neither quest is ever offered by a zone (`off`).
   **Rewards to choose** (WoW's): every quest offers **3 items** (`CHAIN.rewards`), rolled when it's offered and shown on its
   card from the start under "Reward options:", none picked (icons with the green ▲ or red ▼ against what's worn; tap one to see it, again to close it), of your own class, each a
   different kind of piece where it can be (pieces you're missing likelier, as drops), the first a blue 10% of the time.
@@ -692,17 +696,22 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   mood, ground and kinds of places of the WoW zone it stands for (the comment over each plan).
 - **Walking between zones** (Steve 2026-12-17: "entrances and exits to each zone walkable"): a plan's exits
   (`side slot zone`) are **passes** through the zone's rim, `EXIT.wide` (3) cells across from the middle of the slot's
-  edge out to the zone's box edge, the mountains outside parted round each mouth, the road run out to it. Cross the
-  mouth's line on the edge (within `PASS.edge`, 0.3 m, anywhere `PASS.half`, 7 m, either side of the road) and you're in
-  the zone beyond (any zone, any level: its quests wait on the level), **with no loading screen** (Steve 2026-12-17:
-  "remove loading screens between zones when running between them"): you walk on from `PASS.land` (1.2 m) inside the
-  mouth of its way back, as far across it as you were (`PASS.side`, 4 m, at most), facing the way you were going, the
-  camera carrying on as it was (`walkOut` and `travel(..., from, across)` in `sim.ts`; event `flew` with `walked` and
-  `shift`). The drawing hides the swap: within 90 m of a mouth the zone beyond is got ready a step at a time (its layout,
-  its hills, its ground and the scenery round where you'll come in: `prepareAhead` in `view.ts`), every shader is the same
-  in every zone (the hills' phases a uniform, `terrain.ts`: a new zone used to rebuild them all, most of the old loading
-  screen), and a **mist** thickens toward each mouth (`mistAt`; thickest, 4 to 30 m, on the edge), so one zone gives way
-  to the next unseen; the zone's name comes up, "Entering". Passes pair up on opposite sides (tested), each can be walked out of from its
+  edge out to the zone's box edge, the mountains outside parted round each mouth, the road run out to it. Walk over the
+  mouth's line on the edge (anywhere `PASS.half`, 7 m, either side of the road) and you're in the zone beyond (any zone,
+  any level: its quests wait on the level), **seamlessly** (Steve 2026-12-17/18: "remove loading screens between zones",
+  "It needs to be seamless ... the adjacent zone has already started loading as I walk up to it", for every pass): you go
+  on from just where you'd be were the two zones side by side mouth to mouth, facing the way you were, the camera as it
+  was (`walkOut` and `travel(..., from, out, across)` in `sim.ts`; event `flew` with `walked` and `shift`). The drawing:
+  within 330 m of a pass's mouth the zone beyond is got ready a step at a time (its layout, its hills, its ground and
+  scenery: `prepareAhead` in `view.ts`), and within 260 m it's **drawn in place** past the seam, its ground moved so its
+  pass meets ours (`lookAhead`): each zone draws only its own side of the line through the mouth (its scenery left out
+  past it, its ground cut by a clipping plane: `setSeam` and `place` in `world.ts`), but for the mountains along the edge,
+  kept by one side (the zone whose pass faces north or west); past the seam the hills are the other zone's (`setSeam` in
+  `terrain.ts`, a second hills map in every shader), the ground along every pass's line level on both sides; the light,
+  haze, grade, vignette and sky blend from one zone's to the other's over 45 m either side of the line (`caveMode`,
+  `applyLook(a, b, t)`, a second `Sky` faded in). The same rule holds from either side, so crossing only hands the two
+  over: nothing on screen changes. Every shader is the same in every zone (the hills' phases uniforms), so no zone change
+  rebuilds them. The zone's name comes up, "Entering". Passes pair up on opposite sides (tested), each can be walked out of from its
   landing (tested); camps keep clear of them. The minimap shows each mouth as a pale blue arrow, and near
   one the label under it reads "Road to <zone>". The links follow WoW's (Steve 2026-12-17): the Goldmeadows north to Duskpine Forest, west to the
   Weeping Fen and east to the Ashen Steppes; Duskpine west to the Sunparched Reach and east to the Verdant Fells; the Fen

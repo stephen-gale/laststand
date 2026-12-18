@@ -18,7 +18,7 @@ import { effects } from './gfx';
  *  how wide their slopes are (cells), and the flat band round a wild zone's rim (m). */
 const HILLS = { height: 3.6, fade: 12, upland: 4.5, slope: 3, rim: 8 };
 
-interface Terrain { key: string; phase: number[]; chasm: Set<string> | null; x0: number; z0: number; nx: number; nz: number; hill: Float32Array; lift: Float32Array; tex: THREE.DataTexture }
+interface Terrain { seed: number; key: string; phase: number[]; chasm: Set<string> | null; x0: number; z0: number; nx: number; nz: number; hill: Float32Array; lift: Float32Array; tex: THREE.DataTexture }
 let T: Terrain | null = null;
 let main: THREE.WebGLRenderer | null = null;
 /** The hills' map and the sine hills' phases, shared by every lifted shader (their values swapped for each world: the
@@ -26,6 +26,15 @@ let main: THREE.WebGLRenderer | null = null;
  *  seconds on a phone and was most of the loading screen between zones). */
 const MAP = { value: null as THREE.DataTexture | null };
 const PHASE = { value: new THREE.Vector4() };
+/** The seam to the zone next door, drawn on past a pass's edge (Steve 2026-12-17: "It needs to be seamless"): beyond the
+ *  line through `SEAM_AT` (x, z, and its way out n.x, n.z) the hills are the other zone's (`MAP2`, `PHASE2`), read at the
+ *  point less `SEAM_OFF` (x, z, and 1 while there's a seam). */
+const MAP2 = { value: null as THREE.DataTexture | null };
+const PHASE2 = { value: new THREE.Vector4() };
+const SEAM_AT = { value: new THREE.Vector4(0, 0, 0, 1) };
+const SEAM_OFF = { value: new THREE.Vector3() };
+let N: Terrain | null = null;
+const seam = { on: false, ax: 0, az: 0, nx: 0, nz: 0, ox: 0, oz: 0 };
 
 /** The sine hills (before the map says where they may rise). */
 function waves(p: number[], x: number, z: number) {
@@ -39,10 +48,14 @@ function sample(t: Terrain, a: Float32Array, x: number, z: number) {
   return (at(i, j) * (1 - fu) + at(i + 1, j) * fu) * (1 - fv) + (at(i, j + 1) * (1 - fu) + at(i + 1, j + 1) * fu) * fv;
 }
 
-/** The height (m) at a point. */
+/** The height (m) at a point (past the seam, the zone next door's). */
 export function heightAt(x: number, z: number): number {
   if (!T) return 0;
-  return HILLS.height * waves(T.phase, x, z) * sample(T, T.hill, x, z) + HILLS.upland * sample(T, T.lift, x, z);
+  if (seam.on && N && (x - seam.ax) * seam.nx + (z - seam.az) * seam.nz > 0) return hillsOf(N, x - seam.ox, z - seam.oz);
+  return hillsOf(T, x, z);
+}
+function hillsOf(t: Terrain, x: number, z: number) {
+  return HILLS.height * waves(t.phase, x, z) * sample(t, t.hill, x, z) + HILLS.upland * sample(t, t.lift, x, z);
 }
 
 /** The ground itself (the floor's mesh, not what stands on it): a chunked zone's chasms cut down into it. A point
@@ -57,7 +70,7 @@ export function groundAt(x: number, z: number): number {
 
 /** Where the hills may rise (0 flat .. 1) and the uplands' lift (0 .. 1), a texel a cell over the whole world. */
 function hillMap(z: Zone) {
-  const x0 = -WORLD.hw - 4 * CELL, z0 = -WORLD.hh - 4 * CELL, nx = Math.ceil(WORLD.hw * 2 / CELL) + 8, nz = Math.ceil(WORLD.hh * 2 / CELL) + 8, N = nx * nz;
+  const x0 = -WORLD.hw - 4 * CELL, z0 = -WORLD.hh - 4 * CELL, nx = Math.ceil(WORLD.hw * 2 / CELL) + 8, nz = Math.ceil(WORLD.hh * 2 / CELL) + 8, N = nx * nz, nx_ = nx;
   const flat = new Uint8Array(N), hard = new Uint8Array(N), up = new Float32Array(N); // flat: no hills; hard: no upland either
   const idx = (cx: number, cz: number) => { const i = cx - Math.floor(x0 / CELL), j = cz - Math.floor(z0 / CELL); return i < 0 || j < 0 || i >= nx || j >= nz ? -1 : j * nx + i; };
   const disc = (x: number, zz: number, r: number, both: boolean) => {
@@ -80,6 +93,11 @@ function hillMap(z: Zone) {
     }
   }
   for (const m of z.marks ?? []) disc(m.x, m.z, m.r + 2, false);
+  // (Along the edge at each pass, both sides, level: the zone next door meets it there on the flat.)
+  for (const e of z.exits ?? []) {
+    const dx = e.at.x - e.land.x, dz = e.at.z - e.land.z, l = Math.hypot(dx, dz) || 1, nx = dx / l, nz = dz / l;
+    for (let k = 0; k < N; k++) { const i = k % nx_, j = Math.floor(k / nx_), px = x0 + (i + 0.5) * CELL, pz = z0 + (j + 0.5) * CELL; if (Math.abs((px - e.at.x) * nx + (pz - e.at.z) * nz) < HILLS.rim + CELL) { flat[k] = 1; hard[k] = 1; } }
+  }
   if (z.dungeons.length && z.ruins.r) disc(z.ruins.x, z.ruins.z, z.ruins.r + 2, false);
   // Distance (m) to the nearest flat cell (a chamfer pass each way), eased to 0..1 over the fade.
   const dist = (src: Uint8Array) => {
@@ -117,27 +135,51 @@ const glsl = (t: Terrain) => {
   return `
 uniform sampler2D terrainMap;
 uniform vec4 terrainPhase;
-float terrainH(vec2 q) {
-  vec4 p = terrainPhase;
-  float h = 0.5 * sin(q.x * 0.09 + p.x) * sin(q.y * 0.08 + p.y) + 0.2 * sin((q.x * 0.6 + q.y * 0.8) * 0.06 + p.z)
+uniform sampler2D terrainMap2;
+uniform vec4 terrainPhase2;
+uniform vec4 terrainSeam;
+uniform vec3 terrainOff;
+float terrainWaves(vec2 q, vec4 p) {
+  return 0.5 * sin(q.x * 0.09 + p.x) * sin(q.y * 0.08 + p.y) + 0.2 * sin((q.x * 0.6 + q.y * 0.8) * 0.06 + p.z)
     + 0.35 * sin((q.x * -0.8 + q.y * 0.5) * 0.17 + p.w) + 0.2 * sin((q.x * 0.3 - q.y * 0.9) * 0.26 + p.x + p.z) + 0.3;
-  vec4 m = texture2D(terrainMap, (q - vec2(${f(t.x0)}, ${f(t.z0)})) / vec2(${f(t.nx * CELL)}, ${f(t.nz * CELL)}));
-  return ${f(HILLS.height)} * h * m.r + ${f(HILLS.upland)} * m.g;
+}
+float terrainH(vec2 q) {
+  vec2 uvOf = vec2(${f(t.x0)}, ${f(t.z0)}), size = vec2(${f(t.nx * CELL)}, ${f(t.nz * CELL)});
+  if (terrainOff.z > 0.5 && dot(q - terrainSeam.xy, terrainSeam.zw) > 0.0) {
+    vec2 r = q - terrainOff.xy;
+    vec4 m2 = texture2D(terrainMap2, (r - uvOf) / size);
+    return ${f(HILLS.height)} * terrainWaves(r, terrainPhase2) * m2.r + ${f(HILLS.upland)} * m2.g;
+  }
+  vec4 m = texture2D(terrainMap, (q - uvOf) / size);
+  return ${f(HILLS.height)} * terrainWaves(q, terrainPhase) * m.r + ${f(HILLS.upland)} * m.g;
 }
 `;
 };
 
-/** Lay the hills for a world (once per world; the game's renderer only). */
+/** Lay the hills for a world (once per world; the game's renderer only). The last world's are kept a while (it may be
+ *  the zone next door, drawn on past the seam). */
 export function setTerrain(renderer: THREE.WebGLRenderer, seed: number, z: Zone) {
   main = renderer;
   const first = !T, next = makeTerrain(seed, z);
-  if (T && T !== next) T.tex.dispose();
+  if (T && T !== next) ready.set(T.seed, T);
   T = next; ready.delete(seed);
+  while (ready.size > 3) { const [k, t] = ready.entries().next().value!; if (t === N) { ready.delete(k); ready.set(k, t); continue; } t.tex.dispose(); ready.delete(k); }
   MAP.value = T.tex; PHASE.value.set(T.phase[0], T.phase[1], T.phase[2], T.phase[3]);
+  if (!MAP2.value) MAP2.value = T.tex;
   // (The first world: every shader built before it, with no hills in it, built again with them.)
   if (first) for (const m of lifted) m.needsUpdate = true;
 }
-/** Zones whose hills are worked out ahead (the one over the pass you're walking to, the one you're flying to). */
+/** The zone next door's hills past the seam (its seed's worked out ahead): the line through `at` facing out `n` (in
+ *  this zone's ground), and `off`, where the other zone's ground is drawn from (its point plus off is ours). Null: none. */
+export function setSeam(seed: number | null, at?: { x: number; z: number }, n?: { x: number; z: number }, off?: { x: number; z: number }) {
+  const t = seed === null ? undefined : ready.get(seed);
+  if (!t || !at || !n || !off) { seam.on = false; N = null; SEAM_OFF.value.z = 0; return; }
+  N = t; Object.assign(seam, { on: true, ax: at.x, az: at.z, nx: n.x, nz: n.z, ox: off.x, oz: off.z });
+  MAP2.value = t.tex; PHASE2.value.set(t.phase[0], t.phase[1], t.phase[2], t.phase[3]);
+  SEAM_AT.value.set(at.x, at.z, n.x, n.z); SEAM_OFF.value.set(off.x, off.z, 1);
+}
+/** Zones whose hills are worked out ahead (the one over the pass you're walking to, the one you're flying to, the one
+ *  you've just left). */
 const ready = new Map<number, Terrain>();
 /** A world's hills, worked out (or taken from those worked out ahead). */
 function makeTerrain(seed: number, z: Zone): Terrain {
@@ -146,20 +188,19 @@ function makeTerrain(seed: number, z: Zone): Terrain {
   let s = (seed * 2654435761) >>> 0;
   const r = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
   const phase = [r() * 6.28, r() * 6.28, r() * 6.28, r() * 6.28];
-  return { key: 't', phase, chasm: z.dungeons.find(d => d.chasm?.size)?.chasm ?? null, ...hillMap(z) };
+  return { seed, key: 't', phase, chasm: z.dungeons.find(d => d.chasm?.size)?.chasm ?? null, ...hillMap(z) };
 }
 /** Work a zone's hills out ahead, so going there is only a swap. */
 export function prepareTerrain(seed: number, z: Zone) {
-  if (T && T.key === 't' && ready.has(seed)) return;
-  for (const [k, t] of ready) if (k !== seed) { t.tex.dispose(); ready.delete(k); } // (one ahead at a time)
+  if (ready.has(seed) || T?.seed === seed) return;
   ready.set(seed, makeTerrain(seed, z));
 }
-/** Do something (build a zone's ground ahead) as if its hills were the ones in use. */
+/** Do something (build a zone's ground ahead) as if its hills were the ones in use, and no seam. */
 export function withTerrain<R>(seed: number, fn: () => R): R {
-  const t = ready.get(seed), was = T;
+  const t = ready.get(seed) ?? (T?.seed === seed ? T : undefined), was = T, on = seam.on;
   if (!t) return fn();
-  T = t;
-  try { return fn(); } finally { T = was; }
+  T = t; seam.on = false;
+  try { return fn(); } finally { T = was; seam.on = on; }
 }
 /** Every material whose shader has the hills in it. */
 const lifted = new Set<THREE.Material>();
@@ -175,7 +216,7 @@ export function lift(sh: { vertexShader: string; fragmentShader?: string; unifor
   if (!T || renderer !== main) return;
   if (sh.fragmentShader !== undefined) effects(sh as Parameters<typeof effects>[0]); // (the zone's colour grade and the figures' rim light: gfx.ts)
   let v = sh.vertexShader;
-  if (sh.uniforms) { sh.uniforms.terrainMap = MAP; sh.uniforms.terrainPhase = PHASE; }
+  if (sh.uniforms) { sh.uniforms.terrainMap = MAP; sh.uniforms.terrainPhase = PHASE; sh.uniforms.terrainMap2 = MAP2; sh.uniforms.terrainPhase2 = PHASE2; sh.uniforms.terrainSeam = SEAM_AT; sh.uniforms.terrainOff = SEAM_OFF; }
   if (v.includes('terrainH')) return;
   v = v.replace('#include <common>', `#include <common>\n#define TERRAIN 1\n${glsl(T)}`)
     .replace('#include <project_vertex>', `vec4 mvPosition = vec4( transformed, 1.0 );
