@@ -62,11 +62,12 @@ export interface Town {
 /** The flight master's gryphon roost: how far from him its middle is, the room it takes, how wide it's solid. */
 const ROOST = { gap: 3, r: 1.5, solid: 1.3 };
 
-/** The townsfolk: Alliance folk (Steve, 2026-12-16), humans (Quaternius's villagers) and as many dwarves, gnomes and
- *  Nightwood Elves (the playable races' figures, light: `folk_<figure>_<race>`). */
-export const FOLK = ['v_chef', 'v_elder', 'v_lady', 'v_worker', 'v_workwoman', 'v_man', 'v_woman', 'v_lass',
-  'folk_knight_dwarf', 'folk_rogue_dwarf', 'folk_mage_dwarf', 'folk_knight_gnome', 'folk_rogue_gnome', 'folk_mage_gnome',
-  'folk_rogue_nightelf', 'folk_mage_nightelf', 'folk_knight_nightelf'];
+/** The townsfolk: Alliance folk (Steve, 2026-12-16), humans and as many dwarves, gnomes and Nightwood Elves, all in
+ *  medieval clothes (Steve, 2026-12-18: `folk_<outfit>_<race>`, scripts/blender/townsfolk.py). The races' heroes in their
+ *  adventuring gear (`folk_<figure>_<race>`) are left to the quest givers who'd wear it (wardens, sergeants, sentinels). */
+export const FOLK = ['folk_cook_human', 'folk_elder_human', 'folk_lady_human', 'folk_worker_human', 'folk_goodwife_human', 'folk_man_human', 'folk_woman_human', 'folk_lass_human',
+  'folk_worker_dwarf', 'folk_man_dwarf', 'folk_goodwife_dwarf', 'folk_woman_dwarf', 'folk_man_gnome', 'folk_cook_gnome', 'folk_lass_gnome',
+  'folk_woman_gnome', 'folk_elder_nightelf', 'folk_man_nightelf', 'folk_lady_nightelf', 'folk_woman_nightelf'];
 
 /** The city's name (it's one city, the same for everyone: Steve, 2026-12-16). */
 export const CITY_NAME = 'Kingsreach';
@@ -345,7 +346,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   const o0 = SIDE_OUT[g0.side], al = { x: -o0.z, z: o0.x };
   for (const s of [-1, 1]) {
     const at = { x: g0.at.x - o0.x * 1.4 + al.x * 2.6 * s, z: g0.at.z - o0.z * 1.4 + al.z * 2.6 * s };
-    folk.push({ kind: 'v_guard', at, face: Math.atan2(-o0.x, -o0.z) });
+    folk.push({ kind: 'folk_guard_human', at, face: Math.atan2(-o0.x, -o0.z) });
   }
   for (const p of pieces.filter(q => /^t_(home|tavern|blacksmith|church|lumbermill)/.test(q.kind))) {
     if (r() > 0.45) continue;
@@ -401,7 +402,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     pieces.push({ kind: 'lm_hay_roost', x: roost.at.x, z: roost.at.z, rot: roost.face, scale: 1, r: ROOST.solid });
   }
   pieces.push({ kind: `t_flag_${colour}`, x: fat.x - Math.sin(fface) * 1.1, z: fat.z - Math.cos(fface) * 1.1, rot: fface + Math.PI / 2, scale: S * 2.2, r: 0 });
-  folk.push({ kind: 'v_man', at: fat, face: fface, flight: true });
+  folk.push({ kind: 'folk_man_human', at: fat, face: fface, flight: true });
   let gs = (Math.round(c.x * 7919 + c.z * 104729) >>> 0) || 1;
   const gr = () => { let v: number; [v, gs] = rand(gs); return v; };
   const givers: Vec[] = [], standing = folk.filter(f => !f.walk).map(f => f.at);
@@ -411,7 +412,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     givers.push(p); placed.push({ ...p, rr: 1.2 });
   }
   for (let k = givers.length; !city && k < GIVER_SPOTS; k++) givers.push({ x: c.x + (k - 1) * 2.5, z: c.z + 2.5 }); // (never short of room, but just in case)
-  const giverKinds = ['v_elder', 'v_lady', 'v_chef', 'folk_mage_dwarf', 'folk_rogue_gnome', 'v_man', 'folk_mage_nightelf', 'v_elder', 'folk_knight_dwarf'];
+  const giverKinds = ['folk_elder_human', 'folk_lady_human', 'folk_cook_human', 'folk_man_dwarf', 'folk_lass_gnome', 'folk_man_human', 'folk_elder_nightelf', 'folk_elder_human', 'folk_knight_dwarf'];
   // (Each settlement's givers are the same people every visit, drawn as themselves: story.ts, `looks`.)
   givers.forEach((g, k) => { const any = giverKinds.splice(Math.floor(gr() * giverKinds.length), 1)[0]; folk.push({ kind: looks?.[k] ?? any, at: g, face: Math.atan2(c.x - g.x, c.z - g.z), giver: k }); });
   // The city's one quest giver, the gate warden (HERALD): just inside the grand north gate, a guard who sends a new
@@ -420,7 +421,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   if (grand) {
     const at = { x: grand.at.x + HERALD.side, z: grand.at.z + HERALD.in };
     givers.push(at);
-    folk.push({ kind: 'v_guard', at, face: Math.atan2(-HERALD.side, 4), giver: 0 });
+    folk.push({ kind: 'folk_guard_human', at, face: Math.atan2(-HERALD.side, 4), giver: 0 });
   }
   return { name, wide, deep, colour, x: mid.x, z: mid.z, gates, streets, lanes, start, pieces, folk, givers, hearth, flight };
 }

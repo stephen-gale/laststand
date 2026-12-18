@@ -769,8 +769,11 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
     buckets by their doors (kept off the way in), and lumber, long crates and wheelbarrows by the walls. A **path** (worn
     to soil, narrower than the streets) runs from every building's door to the nearest street, in the city and the settlements. You bump into the walls, towers and
     buildings, not the clutter.
-  - **Townsfolk**, only for show (nothing in the game touches them; Quaternius's characters, loaded behind the
-    loading card ("Writing your adventure"), with its scenery, so nothing pops in; a range of skin tones): two guards inside the south gate, either side of the street; someone at a few of the doors; two chatting
+  - **Townsfolk**, only for show (nothing in the game touches them; humans, dwarves, gnomes and Nightwood Elves in
+    medieval clothes, `folk_<outfit>_<race>` from `scripts/blender/townsfolk.py`: townsman, labourer, cook, robed elder,
+    goodwife, townswoman, lady and lass, the guards in mail and the town's blue tabard; quest givers who'd wear it, such
+    as wardens and sergeants, keep their class's gear; loaded behind the
+    loading card ("Writing your adventure"), with its scenery, so nothing pops in): two guards inside the south gate, either side of the street; someone at a few of the doors; two chatting
     by the square; four to six walking the streets between the gates and the square, pausing at each end. Those
     standing turn to look at you within 6 m and wave the first time you come within 3.5 m (again after 12 s).
   - No camps or mobs in the city's zone.

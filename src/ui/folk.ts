@@ -128,7 +128,7 @@ export class Folk {
   get loaded() { return this.ready; }
 
   reset(z: Zone) {
-    const town: { x: number; z: number; folk: Town['folk'] } = z.town ?? { x: z.flight.at.x, z: z.flight.at.z, folk: [{ kind: 'v_man', at: z.flight.at, face: z.flight.face, flight: true }] };
+    const town: { x: number; z: number; folk: Town['folk'] } = z.town ?? { x: z.flight.at.x, z: z.flight.at.z, folk: [{ kind: 'folk_man_human', at: z.flight.at, face: z.flight.face, flight: true }] };
     this.town = town; this.reach = z.town ? Math.hypot(z.town.wide, z.town.deep) / 2 : 0;
     for (const o of this.list) this.group.remove(o.fig.root);
     for (const m of this.marks) this.group.remove(m);
@@ -145,18 +145,18 @@ export class Folk {
       loop(fig, 'Idle', 0); fig.mixer.update(Math.random() * 2);
       this.group.add(fig.root); this.mount = fig;
     }
-    this.ready = loadFolk(import.meta.env.BASE_URL, [...town.folk.map(f => f.kind as FolkKey), 'v_guard', 'v_man']).then(() => {
+    this.ready = loadFolk(import.meta.env.BASE_URL, [...town.folk.map(f => f.kind as FolkKey), 'folk_guard_human', 'folk_man_human']).then(() => {
       if (this.town !== town) return; // (another run started meanwhile)
       for (const f of town.folk) {
         const h = ((f.at.x * 7.3 + f.at.z * 3.1) % 1 + 1) % 1, race = FOLK_HEIGHT[f.kind.split('_')[2] ?? ''];
-        const fig = makeFigure(f.kind as FolkKey, f.kind === 'v_guard' ? 1.9 : race ? race * (0.96 + h * 0.08) : 1.6 + h * 0.2);
+        const fig = makeFigure(f.kind as FolkKey, f.kind === 'folk_guard_human' ? 1.9 : race ? race * (0.96 + h * 0.08) : 1.6 + h * 0.2);
         // (The models' skin is left near black, to be set: a range of skin tones.)
         const tone = SKIN[Math.floor(h * 997) % SKIN.length];
         for (const m of fig.materials) if (m.name === 'Skin') m.color.setRGB(tone[0], tone[1], tone[2]);
         fig.root.position.set(f.at.x, 0, f.at.z); fig.root.rotation.y = f.face;
         fig.root.add(blobMesh(0.4)); // (a soft shadow under them: gfx.ts)
         this.group.add(fig.root);
-        const stride = fig.actions.Walk ? 'Walk' : 'Walking_A'; // (the villagers' clip, or the races' figures')
+        const stride = 'Walking_A';
         // (The races' townsfolk stand about in KayKit's idle, or the Universal Animation Library's, or talk: scripts/ual.mjs.)
         const idles = ['Idle', ...IDLES.filter(c => fig.actions[c])], idle = idles[Math.floor(h * 31) % idles.length];
         loop(fig, f.walk ? stride : idle, 0);

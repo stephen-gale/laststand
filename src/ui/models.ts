@@ -57,9 +57,11 @@ const TINTS: Partial<Record<ModelKey, { from: ModelKey; tex: string }>> = {
 
 const loaded = new Map<ModelKey, GLTF>();
 /** The townsfolk: loaded when a run starts (not with the rest, to keep the first load short). */
-export type FolkKey = 'v_chef' | 'v_elder' | 'v_lady' | 'v_worker' | 'v_workwoman' | 'v_man' | 'v_woman' | 'v_lass' | 'v_guard' | RaceFolk;
-/** The other Alliance races' townsfolk (the races' figures without armour or weapons: scripts/build-models.mjs). */
+export type FolkKey = RaceFolk | DressedFolk;
+/** The other Alliance races' heroes as quest givers (the races' figures without weapons: scripts/build-models.mjs). */
 type RaceFolk = `folk_${'knight' | 'rogue' | 'mage'}_${'dwarf' | 'gnome' | 'nightelf'}`;
+/** The townsfolk in medieval clothes (scripts/blender/townsfolk.py): an outfit on a race's figure. */
+type DressedFolk = `folk_${'man' | 'worker' | 'cook' | 'elder' | 'guard' | 'goodwife' | 'woman' | 'lady' | 'lass'}_${'human' | 'dwarf' | 'gnome' | 'nightelf'}`;
 /** How tall each race's townsfolk stand (m): their heroes' heights. */
 export const FOLK_HEIGHT: Record<string, number> = { dwarf: 1.6, gnome: 1.45, nightelf: 2.0 };
 const folkLoads = new Map<FolkKey, Promise<void>>();

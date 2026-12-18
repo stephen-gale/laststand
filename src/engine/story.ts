@@ -10,26 +10,26 @@ export interface Person { name: string; look: string }
 
 /** Each settlement's three quest givers, by the spot they stand at (always the same people, the same figures). */
 export const GIVERS: Partial<Record<WildKind, [Person, Person, Person]>> = {
-  plains: [{ name: 'Marshal Edric Hale', look: 'v_man' }, { name: 'Goodwife Maren Tilly', look: 'v_workwoman' }, { name: 'Brother Aldous', look: 'v_elder' }],
-  forest: [{ name: 'Warden Thessaly Dawnleaf', look: 'folk_rogue_nightelf' }, { name: 'Forester Bram Cotter', look: 'v_worker' }, { name: 'Arcanist Velan Mistsong', look: 'folk_mage_nightelf' }],
-  swamp: [{ name: 'Captain Orla Vane', look: 'v_lady' }, { name: 'Bogwarden Hamish Reed', look: 'v_man' }, { name: 'Physician Garrick Wend', look: 'v_elder' }],
-  desert: [{ name: 'Prospector Fizzlecog', look: 'folk_mage_gnome' }, { name: 'Caravan Master Selim Dray', look: 'v_man' }, { name: 'Water-Warden Ysolde Marr', look: 'v_woman' }],
-  haunted: [{ name: 'Watch-Captain Rowan Graves', look: 'v_man' }, { name: 'Madam Ellery Thorne', look: 'v_lady' }, { name: 'Sexton Abel Crane', look: 'v_elder' }],
-  jungle: [{ name: 'Hunter Barnaby Quell', look: 'v_man' }, { name: 'Scholar Pip Gearwhistle', look: 'folk_mage_gnome' }, { name: 'Quartermaster Dolly Rusk', look: 'v_workwoman' }],
-  snow: [{ name: 'Thane Brokk Ironmantle', look: 'folk_knight_dwarf' }, { name: 'Brewmistress Helga Stoutbarrel', look: 'folk_rogue_dwarf' }, { name: 'Tinker Nim Sprocketfizz', look: 'folk_knight_gnome' }],
-  peaks: [{ name: 'Sergeant Hagar Flintbeard', look: 'folk_knight_dwarf' }, { name: 'Scout Mira Ashdown', look: 'v_lass' }, { name: 'Loremaster Ebbe Coalhand', look: 'folk_mage_dwarf' }],
-  cove: [{ name: 'Harbourmaster Tobias Wick', look: 'v_worker' }, { name: 'Fishwife Nell Briney', look: 'v_workwoman' }, { name: 'Lieutenant Corwin Ashby', look: 'v_man' }],
-  canyons: [{ name: 'Ranger Tamsin Wolde', look: 'v_lass' }, { name: 'Surveyor Doran Pike', look: 'folk_mage_dwarf' }, { name: 'Archaeologist Fenna Copperpot', look: 'folk_rogue_gnome' }],
-  moonwood: [{ name: 'Priestess Ilyara Moonveil', look: 'folk_rogue_nightelf' }, { name: 'Keeper Thalen Silverbough', look: 'folk_mage_nightelf' }, { name: 'Sentinel Saelis Nightbrook', look: 'folk_knight_nightelf' }],
-  crater: [{ name: 'Pathfinder Lorna Quickstep', look: 'v_lass' }, { name: 'Doctor Wizzle Fennick', look: 'folk_mage_gnome' }, { name: 'Cook Bartholomew Pratt', look: 'v_chef' }],
-  plague: [{ name: 'Commander Seraphine Vael', look: 'v_lady' }, { name: 'Brother Matthias Grey', look: 'v_elder' }, { name: 'Lightsworn Ingrid Stonehollow', look: 'folk_rogue_dwarf' }],
-  hinterlands: [{ name: 'Gryphon Master Torvald Skyhammer', look: 'folk_knight_dwarf' }, { name: 'Huntress Kelda Fernbrook', look: 'folk_rogue_dwarf' }, { name: 'Ranger Thornwick Galeson', look: 'v_man' }],
-  barrens: [{ name: 'Outrider Jessa Dunmore', look: 'v_woman' }, { name: 'Trader Gil Mortlock', look: 'v_chef' }, { name: 'Sergeant Harlan Voss', look: 'v_man' }],
-  felwood: [{ name: 'Grovekeeper Elandor Fallowleaf', look: 'folk_mage_nightelf' }, { name: 'Warden Sylris Duskwhisper', look: 'folk_rogue_nightelf' }, { name: 'Herbalist Wynn Ashgrove', look: 'v_elder' }],
+  plains: [{ name: 'Marshal Edric Hale', look: 'folk_man_human' }, { name: 'Goodwife Maren Tilly', look: 'folk_goodwife_human' }, { name: 'Brother Aldous', look: 'folk_elder_human' }],
+  forest: [{ name: 'Warden Thessaly Dawnleaf', look: 'folk_rogue_nightelf' }, { name: 'Forester Bram Cotter', look: 'folk_worker_human' }, { name: 'Arcanist Velan Mistsong', look: 'folk_mage_nightelf' }],
+  swamp: [{ name: 'Captain Orla Vane', look: 'folk_lady_human' }, { name: 'Bogwarden Hamish Reed', look: 'folk_man_human' }, { name: 'Physician Garrick Wend', look: 'folk_elder_human' }],
+  desert: [{ name: 'Prospector Fizzlecog', look: 'folk_man_gnome' }, { name: 'Caravan Master Selim Dray', look: 'folk_man_human' }, { name: 'Water-Warden Ysolde Marr', look: 'folk_woman_human' }],
+  haunted: [{ name: 'Watch-Captain Rowan Graves', look: 'folk_man_human' }, { name: 'Madam Ellery Thorne', look: 'folk_lady_human' }, { name: 'Sexton Abel Crane', look: 'folk_elder_human' }],
+  jungle: [{ name: 'Hunter Barnaby Quell', look: 'folk_man_human' }, { name: 'Scholar Pip Gearwhistle', look: 'folk_man_gnome' }, { name: 'Quartermaster Dolly Rusk', look: 'folk_goodwife_human' }],
+  snow: [{ name: 'Thane Brokk Ironmantle', look: 'folk_knight_dwarf' }, { name: 'Brewmistress Helga Stoutbarrel', look: 'folk_goodwife_dwarf' }, { name: 'Tinker Nim Sprocketfizz', look: 'folk_cook_gnome' }],
+  peaks: [{ name: 'Sergeant Hagar Flintbeard', look: 'folk_knight_dwarf' }, { name: 'Scout Mira Ashdown', look: 'folk_lass_human' }, { name: 'Loremaster Ebbe Coalhand', look: 'folk_man_dwarf' }],
+  cove: [{ name: 'Harbourmaster Tobias Wick', look: 'folk_worker_human' }, { name: 'Fishwife Nell Briney', look: 'folk_goodwife_human' }, { name: 'Lieutenant Corwin Ashby', look: 'folk_man_human' }],
+  canyons: [{ name: 'Ranger Tamsin Wolde', look: 'folk_lass_human' }, { name: 'Surveyor Doran Pike', look: 'folk_worker_dwarf' }, { name: 'Archaeologist Fenna Copperpot', look: 'folk_lass_gnome' }],
+  moonwood: [{ name: 'Priestess Ilyara Moonveil', look: 'folk_lady_nightelf' }, { name: 'Keeper Thalen Silverbough', look: 'folk_elder_nightelf' }, { name: 'Sentinel Saelis Nightbrook', look: 'folk_knight_nightelf' }],
+  crater: [{ name: 'Pathfinder Lorna Quickstep', look: 'folk_lass_human' }, { name: 'Doctor Wizzle Fennick', look: 'folk_man_gnome' }, { name: 'Cook Bartholomew Pratt', look: 'folk_cook_human' }],
+  plague: [{ name: 'Commander Seraphine Vael', look: 'folk_lady_human' }, { name: 'Brother Matthias Grey', look: 'folk_elder_human' }, { name: 'Lightsworn Ingrid Stonehollow', look: 'folk_rogue_dwarf' }],
+  hinterlands: [{ name: 'Gryphon Master Torvald Skyhammer', look: 'folk_knight_dwarf' }, { name: 'Huntress Kelda Fernbrook', look: 'folk_rogue_dwarf' }, { name: 'Ranger Thornwick Galeson', look: 'folk_man_human' }],
+  barrens: [{ name: 'Outrider Jessa Dunmore', look: 'folk_woman_human' }, { name: 'Trader Gil Mortlock', look: 'folk_cook_human' }, { name: 'Sergeant Harlan Voss', look: 'folk_man_human' }],
+  felwood: [{ name: 'Grovekeeper Elandor Fallowleaf', look: 'folk_elder_nightelf' }, { name: 'Warden Sylris Duskwhisper', look: 'folk_rogue_nightelf' }, { name: 'Herbalist Wynn Ashgrove', look: 'folk_elder_human' }],
 };
 
 /** The city's gate warden (town.ts HERALD), inside the grand north gate: a new character's first quest. */
-export const WARDEN: Person = { name: 'Gate Warden Hollis Brand', look: 'v_guard' };
+export const WARDEN: Person = { name: 'Gate Warden Hollis Brand', look: 'folk_guard_human' };
 
 /** A settlement's giver at a spot (one made up for a zone with none listed). */
 export const giverOf = (zone: WildKind, spot: number): Person => GIVERS[zone]?.[spot % 3] ?? contactOf(zone, `giver${spot}`);
@@ -39,7 +39,7 @@ const OUT_TITLES = ['Scout', 'Ranger', 'Outrider', 'Sergeant', 'Forager', 'Watch
 const HIS = ['Aldric', 'Bren', 'Cedric', 'Dunstan', 'Edwin', 'Falk', 'Garrett', 'Hollis', 'Ivo', 'Jory', 'Kester', 'Lorne', 'Merric', 'Osric', 'Piers', 'Roderick', 'Silas', 'Tobin', 'Ulric', 'Wendel'];
 const HERS = ['Adela', 'Brienne', 'Corra', 'Delia', 'Edda', 'Fenna', 'Gwyn', 'Hester', 'Isolde', 'Jenna', 'Kestra', 'Lysa', 'Maude', 'Nessa', 'Orla', 'Petra', 'Rhosyn', 'Sabine', 'Tamsin', 'Wenna'];
 const SURNAMES = ['Ashcombe', 'Barrow', 'Coldwater', 'Dunlow', 'Elmsworth', 'Fairweather', 'Greaves', 'Hartley', 'Ironside', 'Kettering', 'Larkspur', 'Marlowe', 'Northwood', 'Oakhart', 'Pennick', 'Quarry', 'Rook', 'Stanmore', 'Thorne', 'Whitlock'];
-const HIS_LOOKS = ['v_man', 'v_worker', 'folk_knight_dwarf', 'folk_mage_dwarf'], HER_LOOKS = ['v_woman', 'v_lass', 'v_workwoman', 'folk_rogue_dwarf'];
+const HIS_LOOKS = ['folk_man_human', 'folk_worker_human', 'folk_worker_dwarf', 'folk_man_dwarf'], HER_LOOKS = ['folk_woman_human', 'folk_lass_human', 'folk_goodwife_human', 'folk_woman_dwarf'];
 /** Whoever's out at a landmark of a zone (a delivery's someone, and the quests they give): always the same one there. */
 export function contactOf(zone: string, mark: MarkKind | string): Person {
   const h = hash(`${zone}:${mark}`), her = h % 2 === 0;

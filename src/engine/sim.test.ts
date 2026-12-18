@@ -422,7 +422,7 @@ describe('the world', () => {
       // (One quest giver, the gate warden just inside the grand north gate; the rest are out in the settlements.)
       const north = t.gates.find(g => g.side === 'n')!;
       expect(t.givers).toHaveLength(1); expect(t.givers[0].z - north.at.z).toBeGreaterThan(3); expect(Math.hypot(t.givers[0].x - north.at.x, t.givers[0].z - north.at.z)).toBeLessThan(10);
-      expect(t.folk.filter(f => f.giver !== undefined).map(f => f.kind)).toEqual(['v_guard']);
+      expect(t.folk.filter(f => f.giver !== undefined).map(f => f.kind)).toEqual(['folk_guard_human']);
       // Its zone is just the walls and the forest round them (on the maps; no scenery past what you'd see).
       const z = zone(zoneSeed(seed, 'town'));
       expect(z.bounds!.x1 - z.bounds!.x0).toBeLessThan(140); expect(inTown(t, { x: (z.bounds!.x0 + z.bounds!.x1) / 2, z: (z.bounds!.z0 + z.bounds!.z1) / 2 })).toBe(true);
