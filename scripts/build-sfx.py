@@ -20,6 +20,7 @@ Each cue is a list of takes (the game picks one at random each time); each take 
   rate=r   resample (r>1 higher and shorter)
   hp=hz    high-pass: cut what's below hz (an impact's boom out of an icy crack)
   fade=s   fade the layer out over its last s seconds (a ringing chord cut short without a click)
+  swell=s  fade the layer in over its first s seconds (a roar rising out of a drum hit)
 A cue whose sources aren't to hand (the CC0 folder left out) keeps its takes from the sprite already built.
 Every take is faded, normalised to -1 dB peak and written mono 44.1 kHz; loudness against other sounds is set in
 audio.ts (play's volume).
@@ -81,7 +82,7 @@ def trim_tail(x, thr_db=-50):
     return x[:min(len(x), (loud[-1] + 2) * hop)] if len(loud) else x
 
 
-def layer(frag, take=None, at=None, len=None, hit=None, gain=0.0, delay=0.0, rate=1.0, tail=-50, hp=None, fade=None):
+def layer(frag, take=None, at=None, len=None, hit=None, gain=0.0, delay=0.0, rate=1.0, tail=-50, hp=None, fade=None, swell=None):
     x = load(find(frag))
     if take is not None:
         a, b = takes(x)[take]; x = x[a:b + int(0.4 * SR)]  # (a little past the take's end: room for the tail fade)
@@ -100,6 +101,8 @@ def layer(frag, take=None, at=None, len=None, hit=None, gain=0.0, delay=0.0, rat
         idx = np.arange(0, len_(x) - 1, rate); x = np.interp(idx, np.arange(len_(x)), x).astype(np.float32)
     if fade is not None:
         k = min(len_(x), int(fade * SR)); x = x.copy(); x[-k:] *= np.linspace(1, 0, k, dtype=np.float32) ** 2
+    if swell is not None:
+        k = min(len_(x), int(swell * SR)); x = x.copy(); x[:k] *= np.linspace(0, 1, k, dtype=np.float32) ** 2
     x = x * 10 ** (gain / 20) / (np.abs(x).max() + 1e-9)
     return np.concatenate([np.zeros(int(delay * SR), np.float32), x])
 
@@ -206,6 +209,12 @@ CUES = {
     'u_fly': [S('Whoosh Transition 049', len=1.8, fade=0.8)],
     'u_shrine': [S('MAGAngl_Magic Light Spell Enchantment Potion Effect Tonal Bright 03', len=2.2)],
     'u_hearthed': [S('Magic_Transformation03')],
+    # Enter world (Steve, 2026-12-18: WoW's is "a bit like a drum and dragon at the same time"): a deep timpani and a
+    # cinematic boom struck together, a dragon's roar swelling out of them, pitched down, over a low horn braam.
+    'u_enterWorld': [[S('Timpani_Hit_Fienup_001', len=3.4, rate=0.85, fade=1.6),
+                      S('DSGNBoom_Cinematic Hit_MWSFX_CF 05', len=3.2, gain=-3, fade=1.6),
+                      S('Dragon Roaring 4', at=0.2, len=2.5, rate=0.85, gain=-1, delay=0.06, swell=0.45, fade=1.2),
+                      S('DSGNBram_Cinematic Horn_MWSFX_CF 05', len=3.0, gain=-11, delay=0.04, fade=1.8)]],
     'u_bossRises': [S('Braam 035', len=3.6, tail=-40)],
     'u_die': [S('voice_male_b_death_low_09', len=2.4)],
 }
