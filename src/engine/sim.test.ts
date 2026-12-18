@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, townOf, homeTown, homeOf, innNear, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
+import { canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, townOf, homeTown, homeOf, innNear, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
 /** A game whose character has found every flight master (most tests fly about; flight paths have their own test). */
 /** A level from when the cap was 30, on today's scale for what unlocks at it (2L − 2: Rend 6 → 10). */
 const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
@@ -1747,6 +1747,38 @@ describe('saving a run', () => {
     expect(copy).toEqual(s);
     const a = run(s, secs(10), k => input(k + 1200)).s, b = run(copy, secs(10), k => input(k + 1200)).s;
     expect(JSON.parse(JSON.stringify(b))).toEqual(JSON.parse(JSON.stringify(a))); // (the same values; a field set again may come back in another order)
+  });
+  it('a save from an older version is carried over: same place, health, resource and quests (Steve: "pick right back up where I was")', () => {
+    const ws = zoneSeed(5, 'plains');
+    let s = newGame(5, ws);
+    s = run(s, secs(8), { move: { x: 0.4, z: -1 } }).s; // (walked out a way)
+    const g = s.givers.find(g => g.where === 'plains')!;
+    g.status = 'taken'; g.have = 2;
+    s.player.hp = Math.round(s.player.maxHp * 0.6); s.player.rage = 37; s.quests = 4; s.kills = 9;
+    const old = JSON.parse(JSON.stringify(s)) as Record<string, unknown>;
+    delete old.camps; (old as { brandNew?: number }).brandNew = 1; // (shapes changed: something gone, something unknown)
+    (old.givers as Giver[]).push({ quest: 'noSuchQuest' as QuestId, have: 0, status: 'taken', where: 'plains' });
+    const c = carryOver(freshGame(5, ws, { level: s.level, xp: s.xp }), old as Partial<State>);
+    expect(c.worldSeed).toBe(ws);
+    expect(c.player.pos).toEqual(s.player.pos);
+    expect(c.player.hp).toBe(s.player.hp);
+    expect(c.player.rage).toBe(37);
+    expect(c.givers).toEqual(s.givers); // (the unknown quest dropped)
+    expect(c.questZone).toBe(s.questZone);
+    expect([c.quests, c.kills]).toEqual([4, 9]);
+    run(c, secs(2), idle); // (and it plays on)
+  });
+  it('a carried-over spot now inside a wall falls back to the zone\'s landing place; a ghost stays a ghost', () => {
+    const ws = zoneSeed(5, 'plains'), z = zone(ws);
+    const fresh = freshGame(5, ws, { level: 10, xp: 0 }), start = { ...fresh.player.pos };
+    let bad = { x: 0, z: 0 };
+    for (let x = -200; x < 200 && standable(z, bad); x += 3) for (let zz = -200; zz < 200; zz += 3) { const p = { x, z: zz }; const q = { ...p }; collide(ws, q, PLAYER.radius); if (!standable(z, q)) { bad = p; break; } }
+    if (!standable(z, (() => { const q = { ...bad }; collide(ws, q, PLAYER.radius); return q; })())) {
+      const c = carryOver(freshGame(5, ws, { level: 10, xp: 0 }), { player: { ...fresh.player, pos: bad } });
+      expect(c.player.pos).toEqual(start);
+    }
+    const ghost = carryOver(freshGame(5, ws, { level: 10, xp: 0 }), { phase: 'ghost', corpse: { x: 3, z: 4 }, player: { ...fresh.player, hp: 0 } });
+    expect(ghost.phase).toBe('ghost'); expect(ghost.corpse).toEqual({ x: 3, z: 4 });
   });
 });
 
