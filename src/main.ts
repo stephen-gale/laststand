@@ -464,8 +464,7 @@ async function start() {
       return true;
     }
     if (spot === null || k < 0) {
-      // A tavern (the city's or a settlement's): its innkeeper, to make it your home (and to train or trade, if the tavern's
-      // where this class trains or the settlement's merchant).
+      // A tavern (the city's or a settlement's): its innkeeper, to make it your home.
       const inn = tavern();
       if (spot === null && inn && view.buildingAt(x, y, inn)) {
         if (!innNear(state)) showErr('You are too far away!'); else openInn();
@@ -1089,36 +1088,26 @@ async function start() {
   };
   /** The tavern here (the city's, or a settlement's: each has one), its innkeeper setting your Hearthstone. */
   const tavern = () => zone(state.worldSeed).town?.pieces.find(q => q.kind.startsWith('t_tavern_')) ?? null;
-  /** The innkeeper (Steve 2026-12-18): make this inn your home, so the Hearthstone brings you here; and, where the tavern
-   *  is also this class's trainer or the merchant, their screens from here too. */
+  /** The innkeeper (Steve 2026-12-18): make this inn your home, so the Hearthstone brings you here. (Taverns are only for
+   *  that: no selling or training there.) */
   const openInn = () => {
     const here = hereKind(state), name = zone(state.worldSeed).town!.name, home = homeOf(state) === here;
-    const inn = tavern(), train = trainer() === inn, trade = merchant() === inn;
     paused = true;
     questCard.innerHTML = `<div class="card quest inn"><button class="x" aria-label="Close">×</button><p class="kind">Innkeeper</p><h2>${esc(name)}</h2>`
       + `<p class="story">${home ? 'Welcome back! This is your home. Your Hearthstone will bring you back here, wherever you roam.' : `Welcome, traveller! Shall I make this inn your home? Your Hearthstone will bring you back here instead of to ${esc(homeTown(state).name)}.`}</p>`
       + (home ? '' : '<button class="ok home">Make this inn your home</button>')
-      + (train ? `<button class="ok train">Train with your ${esc(CLASS_UI[CLS].trainer.name)} trainer</button>` : '')
-      + (trade ? '<button class="ok trade">Browse goods</button>' : '')
       + (home ? '<button class="ok bye">Farewell</button>' : '') + '</div>';
     questCard.hidden = false; cardAt = performance.now();
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
     questCard.querySelector('.home')?.addEventListener('click', () => { pendingHome = true; closeQuest(); });
     questCard.querySelector('.bye')?.addEventListener('click', closeQuest);
-    questCard.querySelector('.train')?.addEventListener('click', () => { questCard.hidden = true; inRun = true; trainerScreen(); });
-    questCard.querySelector('.trade')?.addEventListener('click', () => { questCard.hidden = true; shopScreen(); });
     sfx.talk();
   };
   /** The city's blacksmith (transmog), if you're in the city. */
   const smithy = () => { const z = zone(state.worldSeed); return z.kind === 'town' && z.town ? z.town.pieces.find(q => q.kind.startsWith('t_blacksmith_')) ?? null : null; };
-  /** Where you can sell (Steve, 2026-12-17: items are sold at a shop, not from the menu): the city's market, or in a
-   *  settlement its market, tavern or smithy (every settlement has one of those). */
-  const merchant = () => {
-    const z = zone(state.worldSeed);
-    if (!z.town) return null;
-    const ps = z.town.pieces, by = (k: string) => ps.find(q => q.kind.startsWith(k));
-    return z.kind === 'town' ? by('t_market_') ?? null : by('t_market_') ?? by('t_tavern_') ?? by('t_blacksmith_') ?? null;
-  };
+  /** Where you can sell (Steve, 2026-12-17: items are sold at a shop, not from the menu): the market, the only place
+   *  (Steve 2026-12-18; the city and every settlement has one). */
+  const merchant = () => zone(state.worldSeed).town?.pieces.find(q => q.kind.startsWith('t_market_')) ?? null;
   /** Whether the merchant has anything for you: something in your bag to sell, or the next bag, affordable at your level. */
   const shopWorthIt = () => { const nb = nextBag(profile); return profile.bag.length > 0 || (!!nb && profile.level >= nb.level && (profile.gold ?? 0) >= nb.price); };
   /** The merchant: your money; your bag, tap an item to see it and what it fetches, then Sell; Sell all (full width,
@@ -1662,7 +1651,8 @@ async function start() {
     // The buildings you can use here glow softly (your trainer, the smith, the merchant: only with something in your bag
     // to sell, or a bag you can buy now; the trainer only with something to train that you can afford, or a talent point
     // to spend; Steve, 2026-12-18).
-    view.usableBuildings([...new Set([trainWorthIt() ? trainer() : null, smithy(), shopWorthIt() ? merchant() : null])].filter(b => !!b));
+    // A tavern glows too while it isn't your home (Steve 2026-12-18: you can make it so).
+    view.usableBuildings([...new Set([trainWorthIt() ? trainer() : null, smithy(), shopWorthIt() ? merchant() : null, homeOf(state) !== hereKind(state) ? tavern() : null])].filter(b => !!b));
     // Those out in the zone by its landmarks (a delivery's someone, and the quests they give), their marks over them.
     view.contacts(state.givers.flatMap((g, k) => { const m = awayAt(g); return m && giverHere(state, k) ? [{ giver: k, at: giverAt(state, k), look: contactOf(g.where, m).look, mark: glyphOf(g) }] : []; }));
     // The Hearthstone: out of town; its cast bar while casting.

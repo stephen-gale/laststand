@@ -1501,7 +1501,7 @@ describe('zones', () => {
     }
     { // (Every settlement has an inn; by its tavern, the innkeeper sets your Hearthstone there, and it brings you back
       // there from anywhere after (Steve 2026-12-18). Away from it, nothing.)
-      for (const k of ZONES) expect(zone(zoneSeed(town, k)).town!.pieces.filter(q => q.kind.startsWith('t_tavern_')), k).toHaveLength(1);
+      for (const k of ZONES) for (const b of ['t_tavern_', 't_market_']) expect(zone(zoneSeed(town, k)).town!.pieces.filter(q => q.kind.startsWith(b)), `${k} ${b}`).toHaveLength(1); // (an inn, and a market: the only place to sell)
       let c = flyTo(newGame(5, town), 'snow').s; c.enemies = [];
       expect(homeOf(c)).toBe('plains');
       expect(step(c, { move: { x: 0, z: 0 }, strike: false, setHome: true }).state.recent.home).toBeUndefined(); // (by the flight master: no inn near)

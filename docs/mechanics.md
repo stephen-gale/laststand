@@ -50,8 +50,8 @@ stats. Everything is saved in the browser (`warrior-character`).
   what's worn (base and stat differences) and Equip it (a one-handed weapon: Main hand or Off hand) or Discard it;
   tap a worn piece to see it. Changes made from the pause menu work straight away.
 - **Selling is done at a merchant**, not from the Character screen (Steve, 2026-12-17): tap the city's **market**, or a
-  settlement's market or tavern (every settlement has a tavern, its inn: it's given every chance to
-  fit), for the **Merchant**: your money, the inventory grid; tap an item to see it and its sell price and **Sell** it,
+  settlement's market, the only place to sell (Steve 2026-12-18: every settlement has a market and a tavern, both
+  given every chance to fit), for the **Merchant**: your money, the inventory grid; tap an item to see it and its sell price and **Sell** it,
   or **Sell all** (full width, showing what it all fetches) to empty the inventory at once, blues too (what's worn
   stays; no "Are you sure?", Steve 2026-12-18); and the next **bag** for sale.
 - **Money** (Steve, 2026-12-17; `MONEY`, `BAG` and `JUNK` in `src/engine/tuning.ts`), in copper, shown as WoW's gold,
@@ -495,8 +495,8 @@ the band's bottom up to five above it.
 - **Your home inn** (Steve 2026-12-18): the city and **every settlement has a tavern**; tap it within `HEARTH.inn` (9 m) of
   its middle and its **innkeeper** asks "Make this inn your home" (Welcome back, if it already is), and the Hearthstone
   brings you there from then on ("<Town> is now your home"). Until you pick one it's **Lionsford's**, in the Goldmeadows
-  (`HOME`, `homeOf` in `sim.ts`). Kept with the character for good (`Recent.home`). Where the tavern is also the class's
-  trainer or the settlement's merchant, the innkeeper's card has their buttons too.
+  (`HOME`, `homeOf` in `sim.ts`). Kept with the character for good (`Recent.home`). Taverns are only for this (no selling
+  or training there), and a tavern **glows** like the other buildings you can use while it isn't your home.
 - **Auto-run** (a round button beside the Hearthstone, its icon a painted boot in the colours of the boots he wears, `src/ui/gearIcons.ts`; Num Lock on a keyboard): tap it and he runs on
   the way the camera looks with no thumb on the screen, the button lit gold; swiping above him turns the camera and so
   steers him, as WoW's mouse-turning. Tap it again, push to move (stick, Charge's wheel or the keys), cast the
@@ -744,7 +744,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   Crossroads, Menethil, Feathermoon, Gadgetzan, Everlook and Light's Hope); the rest are open villages and camps, no
   walls or towers, banners where the gates would be (Steve: "Not every settlement needs walls and gates though. Match
   the vibe of the zone"). Laid out with the zone: **48 × 32 m** (was the first town's 32 × 24; grown 2026-12-17 so its buildings, drawn bigger, have room; a tower at each corner, the
-  south wall low) with its gates **open**, a well, two homes by the gate, a tavern (its inn, where you can set your Hearthstone), a church, lumber mill,
+  south wall low) with its gates **open**, a well, two homes by the gate, a market (the only place to sell) and a tavern (its inn, where you can set your Hearthstone), a church, lumber mill,
   windmill or blacksmith, and two more homes (as many as fit); two guards inside the first gate, folk at doors and by the
   well, one or two walking; the **flight master** inside, near the first gate; **three quest givers** about its middle,
   at least 4 m apart (the quests, when the quests are in this zone; otherwise just townsfolk). The city has none.
