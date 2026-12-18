@@ -191,6 +191,19 @@ CUES = {
     # All of a quest's objectives done (Steve, 2026-12-18: the synth chime sounded like a mobile game): a harp's
     # glissando falling into a ringing chord (CB Sound Design Dreamcatcher), its tail faded.
     'u_questReady': [S('Harp_Glissando_10b', at=0.18, len=2.4, rate=1.12, fade=1.2)],
+    # The rest of the synthesised beeps, recorded (Steve, 2026-12-18: "update all synth beeps to something more fitting").
+    'u_questItem': [S('Metallic Bell_ 22', len=0.9, fade=0.6)],
+    'u_questAccept': [S('Antique Books Slow Page Turns 6', take=0, len=1.1, fade=0.4)],
+    'u_questDone': [[S('coins sack throwing mono', len=1.2, fade=0.5), S('Metallic Bell_ 22', len=2.4, gain=-5, delay=0.08, fade=1.6)]],
+    'u_levelUp': [[S('80,TheGong', len=4.5, fade=2.5), S('heaven_synth_chord_phrase_002_01', at=0.3, len=4.2, gain=-3, fade=2.0),
+                   S('Tonal Bright 03', gain=-7, delay=0.12, len=2.4, fade=1.0)]],
+    'u_hearthCast': [S('Tonal Swell_01', len=5.3, fade=0.4)],
+    'u_release': [S('afterlife_ambient_sfx_transition_001', at=0.3, len=4.2, fade=2.0)],
+    'u_revive': [[S('Tonal Bright 03', len=2.4, fade=1.0), S('heaven_synth_chord_phrase_002_01', at=4.0, len=3.0, gain=-4, fade=1.6)]],
+    'u_clear': [S('BELLMEN_Traditional horns', at=1.6, len=2.8, fade=1.2)],
+    'u_scrape': [S('SWING SCRAPE Swift Melee Weapon Swing With A Long Blade 14', len=1.2, fade=0.5)],
+    'u_click': [S('UI Button Analog Vintage Double Click')],
+    'u_fly': [S('Whoosh Transition 049', len=1.8, fade=0.8)],
     'u_shrine': [S('MAGAngl_Magic Light Spell Enchantment Potion Effect Tonal Bright 03', len=2.2)],
     'u_hearthed': [S('Magic_Transformation03')],
     'u_bossRises': [S('Braam 035', len=3.6, tail=-40)],

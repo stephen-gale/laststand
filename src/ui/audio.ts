@@ -96,6 +96,7 @@ const TRIM: Record<string, number> = { cast_arcaneBolt: 0.62, cast_fireBlast: 0.
 /** Play one of a sound's recordings: `vol`, slightly varied pitch, `wet` of it to the reverb, `lp` (Hz) to soften it. */
 function play(key: string, vol: number, { rate = 1, vary = 0.06, wet = 0.15, delay = 0, lp = 0 } = {}) {
   const list = buffers[key];
+  held = null;
   if (!ctx || !list?.length || muted || voices >= 16) return; // (at most 16 recordings at once)
   const src = ctx.createBufferSource();
   src.buffer = list[Math.floor(Math.random() * list.length)];
@@ -106,7 +107,13 @@ function play(key: string, vol: number, { rate = 1, vary = 0.06, wet = 0.15, del
   if (wet > 0) { const w = ctx.createGain(); w.gain.value = wet; g.connect(w).connect(reverb); }
   voices++; src.onended = () => { voices--; };
   src.start(ctx.currentTime + delay);
+  held = { src, g };
 }
+
+/** The recording play() started last (the Hearthstone's cast swell, faded out if the cast is broken). */
+type Held = { src: AudioBufferSourceNode; g: GainNode };
+let held: Held | null = null;
+let hearthHum: Held | null = null;
 
 /** All sound held while the app's in the background, and back when it returns. */
 export function hushAudio(on: boolean) {
@@ -219,7 +226,8 @@ export const sfx = {
   blocked() { if (has('p_block')) { play('p_block', 0.85, { wet: 0.2 }); return; } play('shield', 1.0, { wet: 0.2 }); play('metal', 0.5); },
   /** A parry: blade rings on blade, and a bright bell. */
   parry() { if (has('p_parry')) { play('p_parry', 0.8, { wet: 0.3 }); return; } play('clash', 1.2, { wet: 0.3 }); play('bell', 0.55, { rate: 1.15, wet: 0.35 }); },
-  overpower() { burst('bandpass', 380, 1600, 0.2, 0.25, 1); play('draw', 2); },
+  /** Overpower ready: a blade scraped bright (recorded; the old noise burst until the sprite loads). */
+  overpower() { if (has('u_scrape')) play('u_scrape', 0.45, { rate: 1.1, wet: 0.1 }); else burst('bandpass', 380, 1600, 0.2, 0.25, 1); play('draw', 2); },
   hurt() { play('punch', 1.1, { rate: 0.75 }); play('cloth', 0.5); },
   /** A footstep on whatever's underfoot (the view calls this as the warrior walks). */
   step(ground: Ground) {
@@ -234,13 +242,15 @@ export const sfx = {
   /** Menus: putting an item on, learning a talent, a button. */
   equip() { if (has('u_equip')) { play('u_equip', 0.6, { wet: 0 }); play('belt', 0.4, { delay: 0.05 }); return; } play('belt', 0.6); play('cloth', 0.35, { delay: 0.05 }); },
   sell() { if (has('u_sell')) { play('u_sell', 0.7, { wet: 0 }); return; } play('coins', 0.8); play('leather', 1); },
-  learn() { play(has('u_learn') ? 'u_learn' : 'book', 0.6, { wet: 0 }); tone('triangle', 660, 990, 0.12, 0.08, 0.05); },
+  learn() { play(has('u_learn') ? 'u_learn' : 'book', 0.6, { wet: 0 }); if (!has('u_learn')) tone('triangle', 660, 990, 0.12, 0.08, 0.05); },
   /** The parry window opening: a short bright tick. */
   cue() { tone('sine', 1320, 1320, 0.06, 0.12); },
-  windup() { tone('sine', 220, 330, 0.25, 0.06); },
+  /** A skeleton brute winding up: its blade dragged back, low (recorded; a rising tone until the sprite loads). */
+  windup() { if (has('u_scrape')) play('u_scrape', 0.35, { rate: 0.8, wet: 0.15, lp: 3000 }); else tone('sine', 220, 330, 0.25, 0.06); },
   /** Level-up: our own fanfare in the spirit of WoW's: a deep boom, a swelling brass-and-choir major chord that
    *  opens up, a rising run of bells shimmering over it, all in a big reverb. About 3 s. */
   ding() {
+    if (has('u_levelUp')) { play('u_levelUp', 0.75, { vary: 0, wet: 0.35 }); return; } // (a gong, a soaring chord and a bright shimmer: recorded)
     if (!ctx) return;
     const t0 = ctx.currentTime;
     // The boom underneath.
@@ -290,21 +300,34 @@ export const sfx = {
   /** A skeleton getting up off the crypt floor: a dry rattle of bones. */
   awaken() { play('wood', 0.45, { rate: 1.9, vary: 0.15 }); play('stone', 0.3, { rate: 1.6, delay: 0.12, vary: 0.2 }); },
   /** A quest item: a soft rising chime (the last one's flourish is questReady's, which comes with it). */
-  questItem(last: boolean) { tone('sine', 880, 1175, 0.12, 0.08); if (last && !has('u_questReady')) [988, 1319, 1568].forEach((f, k) => tone('triangle', f, f, 0.35, 0.09, k * 0.09)); },
+  questItem(last: boolean) {
+    if (has('u_questItem')) { play('u_questItem', 0.3, { rate: 1.12, vary: 0.03, wet: 0.1 }); return; } // (a small hand bell, softly)
+    tone('sine', 880, 1175, 0.12, 0.08); if (last && !has('u_questReady')) [988, 1319, 1568].forEach((f, k) => tone('triangle', f, f, 0.35, 0.09, k * 0.09)); },
   /** All of a quest's objectives done: a harp's glissando ringing out (Steve, 2026-12-18: the synth arpeggio it
    *  replaces sounded like a mobile game); the old arpeggio if the sprite hasn't loaded. */
   questReady() { if (has('u_questReady')) play('u_questReady', 0.6, { vary: 0, wet: 0.25 }); else this.questItem(true); },
-  noRage() { tone('square', 180, 140, 0.08, 0.05); },
-  /** A quest taken: a page turned and a short rising call. */
+  /** Not enough rage (or mana, energy): a dull knock of wood, not a buzzer. */
+  noRage() { play('wood', 0.35, { rate: 0.7, wet: 0, lp: 1500 }); },
   /** A quest taken: a page turned and a faint rising chime (quieter: Steve, 2026-12-17). */
-  questAccept() { play('book', 0.3, { wet: 0.05, lp: 3500 }); [587, 784, 988].forEach((f, k) => tone('sine', f, f, 0.22, 0.03, 0.05 + k * 0.08)); },
+  questAccept() {
+    if (has('u_questAccept')) { play('u_questAccept', 0.5, { vary: 0.03, wet: 0.05, lp: 4500 }); return; } // (an old book's page turned)
+    play('book', 0.3, { wet: 0.05, lp: 3500 }); [587, 784, 988].forEach((f, k) => tone('sine', f, f, 0.22, 0.03, 0.05 + k * 0.08)); },
   /** Speaking to someone (a quest giver, the flight master, a trainer, the smith): a soft rustle of cloth and paper, as
    *  they turn to you (Steve, 2026-12-17: not the learning chime it was). */
   talk() { play('cloth', 0.35, { wet: 0, lp: 3000 }); play('book', 0.15, { delay: 0.06, wet: 0, lp: 2500, rate: 1.1 }); },
   /** A quest handed in: coins and a bright little fanfare. */
-  questDone() { play('coins', 0.8); [523, 659, 784, 1047, 1319].forEach((f, k) => tone('triangle', f, f, 0.4, 0.1, k * 0.07)); tone('sine', 2093, 2093, 0.8, 0.03, 0.35); },
+  questDone() {
+    if (has('u_questDone')) { play('u_questDone', 0.9, { vary: 0, wet: 0.2 }); return; } // (a sack of coins and a hand bell ringing out)
+    play('coins', 0.8); [523, 659, 784, 1047, 1319].forEach((f, k) => tone('triangle', f, f, 0.4, 0.1, k * 0.07)); tone('sine', 2093, 2093, 0.8, 0.03, 0.35); },
   /** The Hearthstone's cast: a soft hum that rises with it; stopped short, it drops away. */
-  hearth(on: boolean) { if (on) { tone('sine', 220, 440, 2.5, 0.06); tone('triangle', 660, 880, 2.5, 0.025, 0.3); } else tone('sine', 330, 160, 0.25, 0.06); },
+  hearth(on: boolean) {
+    if (has('u_hearthCast')) {
+      // A low swell rising with the cast (recorded); stopped short, it fades away.
+      if (on) { play('u_hearthCast', 0.4, { vary: 0, wet: 0.2 }); hearthHum = held; }
+      else if (hearthHum && ctx) { const { src, g } = hearthHum; g.gain.setTargetAtTime(0, ctx.currentTime, 0.12); src.stop(ctx.currentTime + 0.6); hearthHum = null; }
+      return;
+    }
+    if (on) { tone('sine', 220, 440, 2.5, 0.06); tone('triangle', 660, 880, 2.5, 0.025, 0.3); } else tone('sine', 330, 160, 0.25, 0.06); },
   /** Arriving home: a bright shimmer and a whoosh. */
   hearthed() {
     if (has('u_hearthed')) { play('u_hearthed', 0.75, { vary: 0, wet: 0.3 }); return; }
@@ -334,23 +357,25 @@ export const sfx = {
   blast() { play('stone', 1.2, { rate: 0.8, wet: 0.3 }); burst('lowpass', 900, 60, 0.6, 0.35); },
   /** Another character picked on the character select: they step up to the dais, a soft shuffle of cloth and gear with
    *  a low, warm note under it (Steve, 2026-12-17: not the menu beep). */
-  select() { play('cloth', 0.4, { wet: 0.1, lp: 3500 }); play('armour', 0.1, { delay: 0.06, wet: 0.1, lp: 3000 }); tone('sine', 392, 392, 0.7, 0.035, 0.02); tone('sine', 587, 587, 0.6, 0.02, 0.06); },
+  select() { play('cloth', 0.4, { wet: 0.1, lp: 3500 }); play('armour', 0.1, { delay: 0.06, wet: 0.1, lp: 3000 }); if (has('u_click')) return; /* (recorded set loaded: no tones) */ tone('sine', 392, 392, 0.7, 0.035, 0.02); tone('sine', 587, 587, 0.6, 0.02, 0.06); },
   /** A flight chosen at the flight master: the creak of the saddle and a soft rush of wings, with a gentle rising
    *  note (Steve, 2026-12-17: not the menu beep). */
-  fly() { play('leather', 0.4, { wet: 0.05, lp: 3000 }); burst('bandpass', 350, 1300, 0.7, 0.07, 0.8); tone('sine', 440, 440, 0.5, 0.025, 0.05); tone('sine', 659, 659, 0.7, 0.025, 0.18); },
-  pick() { tone('triangle', 660, 990, 0.12, 0.2); },
+  fly() { play('leather', 0.4, { wet: 0.05, lp: 3000 }); if (has('u_fly')) { play('u_fly', 0.5, { vary: 0.03, wet: 0.1, lp: 3000, delay: 0.05 }); return; } burst('bandpass', 350, 1300, 0.7, 0.07, 0.8); tone('sine', 440, 440, 0.5, 0.025, 0.05); tone('sine', 659, 659, 0.7, 0.025, 0.18); },
+  /** A button: a soft, worn click (recorded; the old beep until the sprite loads). */
+  pick() { if (has('u_click')) play('u_click', 0.7, { vary: 0.04, wet: 0 }); else tone('triangle', 660, 990, 0.12, 0.2); },
   /** The Chieftain rising: a low rumble and a horn-like swell. */
   bossRises() {
     if (has('u_bossRises')) { play('u_bossRises', 0.9, { vary: 0, wet: 0.3 }); return; }
     burst('lowpass', 300, 60, 1.6, 0.9); tone('sawtooth', 82, 98, 1.4, 0.18); tone('sawtooth', 123, 147, 1.4, 0.1); },
-  clear() { [523, 659, 784, 1047].forEach((f, k) => tone('triangle', f, f, 0.35, 0.18, k * 0.09)); },
+  /** A camp cleared, an achievement earned: an old horn blown (recorded). */
+  clear() { if (has('u_clear')) { play('u_clear', 0.45, { vary: 0, wet: 0.3 }); return; } [523, 659, 784, 1047].forEach((f, k) => tone('triangle', f, f, 0.35, 0.18, k * 0.09)); },
   die() {
     if (has('u_die')) { play('u_die', 0.8, { vary: 0, wet: 0.3 }); play('plateHeavy', 0.8, { rate: 0.8, delay: 0.35 }); return; }
     play('body', 1.3, { rate: 0.7, wet: 0.3 }); play('plateHeavy', 0.9, { rate: 0.8, delay: 0.25 }); },
   /** Release Spirit: a soft airy fall of high, hollow notes (synthesised). */
-  release() { burst('bandpass', 1800, 600, 1.4, 0.12); [1175, 988, 784, 587].forEach((f, k) => tone('sine', f, f * 0.98, 0.9, 0.07, k * 0.16)); },
+  release() { if (has('u_release')) { play('u_release', 0.45, { vary: 0, wet: 0.3 }); return; } burst('bandpass', 1800, 600, 1.4, 0.12); [1175, 988, 784, 587].forEach((f, k) => tone('sine', f, f * 0.98, 0.9, 0.07, k * 0.16)); },
   /** Resurrect: a warm rising chord, back among the living. */
-  revive() { burst('lowpass', 500, 1600, 0.8, 0.15); [392, 494, 587, 784].forEach((f, k) => tone('triangle', f, f, 0.7, 0.12, k * 0.07)); },
+  revive() { if (has('u_revive')) { play('u_revive', 0.5, { vary: 0, wet: 0.3 }); return; } burst('lowpass', 500, 1600, 0.8, 0.15); [392, 494, 587, 784].forEach((f, k) => tone('triangle', f, f, 0.7, 0.12, k * 0.07)); },
 };
 
 /** Music (scripts/build-music.py), as WoW's (Steve, 2026-12-17: "very subtle and can sometimes be mistaken for just
