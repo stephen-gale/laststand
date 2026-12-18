@@ -1,4 +1,5 @@
 import { ABILITIES, TWIN, type AbilityId, type Weapon } from '../engine/tuning';
+import { asset } from './asset';
 import { gameIcon } from './gameIcons';
 // The button cluster, Diablo Immortal style: Charge big in the bottom-right corner, the other abilities in an arc
 // round it, and the fighting-style button. (Auto attack has no button: it starts by itself.)
@@ -43,7 +44,7 @@ export const PAINTED_ONE: ReadonlySet<AbilityId> = new Set<AbilityId>([
   'cheapshot', 'sinister', 'bladeflurry', 'garrote', 'expose', 'riposte', 'fanofknives', 'eviscerate',
   'bite', 'chainlightning', 'claw', 'consecration', 'corruption', 'crusader', 'deathcoil', 'demon', 'drainsoul', 'earthbind', 'earthshock', 'elemastery', 'faeriefire', 'flameshock', 'frostshock', 'hammerjustice', 'hammerwrath', 'holyfire', 'holynova', 'holywrath', 'howl', 'judgement', 'lightningbolt', 'mindblast', 'mindflay', 'pounce', 'psychicscream', 'pwshield', 'rainoffire', 'rake', 'reckoning', 'roar', 'sealcommand', 'searing', 'shadowbolt', 'shadowburn', 'shadowvuln', 'shred', 'smite', 'stormstrike', 'swipe', 'swpain', 'weaving',
 ]);
-export const ABILITY_ICON = (id: AbilityId, weapon: Weapon = 'sword') => `${import.meta.env.BASE_URL}abilities/${PAINTED_ONE.has(id) ? id : `${id}_${ICON_WEAPONS.includes(weapon) ? weapon : 'sword'}`}.webp`;
+export const ABILITY_ICON = (id: AbilityId, weapon: Weapon = 'sword') => asset(`abilities/${PAINTED_ONE.has(id) ? id : `${id}_${ICON_WEAPONS.includes(weapon) ? weapon : 'sword'}`}.webp`);
 /** A small second glyph in a move's corner, saying what it does to its target (none now). */
 const BADGE: Partial<Record<AbilityId, string>> = {};
 /** Twinkles: four-pointed stars round Arcane Shot's arrow (it's imbued with magic). [x, y, size] in a 100 box. */
