@@ -144,8 +144,8 @@ export interface Cave {
   /** The zone's second country, by cell (Steve, 2026-12-14): the wild plains' highlands (Arathi, the Hinterlands), the
    *  red canyons' Desolace. Big soft patches over about two fifths of the ground: `altCountry`. */
   alt?: Set<string>;
-  /** The Goldmeadows' woods (Steve, 2026-12-18: "the character should be able to run through the trees"): rock cells
-   *  that are woods, not the rim round the zone or the highlands' crags, walked through as open ground. */
+  /** A wooded zone's woods (`WOODED`; Steve, 2026-12-18: "the character should be able to run through the trees"): rock
+   *  cells that are woods, not the rim round the zone or the highlands' crags, walked through as open ground. */
   woods?: Set<string>;
   /** The wild plains' farmland (Steve, 2026-12-15: "its own chunk, that gracefully changes to the rest of the zone"):
    *  one big lowland stretch round (x, z), r m across to where it starts to fray, its cells (the edge dithered into the
@@ -160,6 +160,11 @@ export interface Cave {
    *  pinnacles rather than the pines of the zone's other crags. */
   peak?: { x: number; z: number; r: number };
 }
+/** The zones whose woods you run through (Steve, 2026-12-18: the Goldmeadows first, then every forested zone): the
+ *  Goldmeadows, the Highbough Wilds, Moonwood (Mistvale), the haunted woods (Duskpine), the jungle and the Jadeblight Weald. */
+export const WOODED: DungeonKind[] = ['plains', 'forest', 'moonwood', 'haunted', 'jungle', 'felwood'];
+/** Trees (not rocks, columns or ruins): in a wooded zone, they never block you. */
+const TREE_KIND = /^(un_(oak|birch|pine|dead|willow)|mw_(oak|pine|willow)|hw_(dead|pine)|fw_dead|lm_feltree|sw_(palm|bamboo)|f_tree|tree_)/;
 /** The zones laid out from hand-built chunks (Steve, 2026-12-16: every wild zone), and their decks; the crypt (no longer flown to) is still `layCave`'s. */
 const CHUNK_DECKS: Partial<Record<DungeonKind, ChunkDef[]>> = { forest: FOREST_CHUNKS, canyons: CANYON_CHUNKS, cave: CAVE_CHUNKS, swamp: SWAMP_CHUNKS, snow: SNOW_CHUNKS, jungle: JUNGLE_CHUNKS, desert: DESERT_CHUNKS, peaks: PEAKS_CHUNKS, haunted: HAUNTED_CHUNKS, plains: PLAINS_CHUNKS, moonwood: MOONWOOD_CHUNKS, felwood: FELWOOD_CHUNKS, cove: COVE_CHUNKS, crater: CRATER_CHUNKS, plague: PLAGUE_CHUNKS, hinterlands: HINTERLANDS_CHUNKS, barrens: BARRENS_CHUNKS };
 /** A box of scenery cells (inclusive). */
@@ -775,7 +780,7 @@ function chunkCave(r: () => number, kind: DungeonKind, box: Box, deck: ChunkDef[
     if (Math.abs(t.x - yard.x) > SETTLEMENT.wide / 2 + 2 * CELL || Math.abs(t.z - yard.z) > SETTLEMENT.deep / 2 + 2 * CELL) torches.push(t);
   }
   const cave: Cave = { kind, name: '', box, mouths: [], entrance: yard, exit: yard, start: yard, end: yard, rooms: L.rooms, open: L.open, torches, water, lava, built: new Set(),
-    alt: L.alt, road: L.road, chasm: L.chasm, bridges: L.bridges, ...(kind === 'plains' ? { woods: new Set([...L.inner].filter(k => !L.alt.has(k))) } : {}), ...(kind === 'cove' ? { sea: plan?.sea ?? ['n'] } : {}),
+    alt: L.alt, road: L.road, chasm: L.chasm, bridges: L.bridges, ...(WOODED.includes(kind) ? { woods: new Set([...L.inner].filter(k => !L.alt.has(k))) } : {}), ...(kind === 'cove' ? { sea: plan?.sea ?? ['n'] } : {}),
     chunks: { origin: L.origin, placed: L.placed.map((p, n) => ({ id: p.def.id, i: p.i, j: p.j, ...(p.def.role === 'settle' ? { name: SETTLEMENT_NAME[kind], named: true } : plan?.slots[n].name ? { name: plan.slots[n].name!, named: true } : { name: p.def.name }) })) } };
   const camps: (Omit<CampDef, 'id' | 'enemies' | 'tier'> & { mark?: MarkKind })[] = L.camps.map(c => ({ x: c.x, z: c.z, cave: true, area: c.chunk, ...(c.mark ? { mark: c.mark as MarkKind } : {}) }));
   return { cave, camps, yard, gateTo: { x: yard.x, z: yard.z - SETTLEMENT.deep / 2 - 3 * CELL }, lair: L.lair as Vec | undefined, anchors: L.anchors.map(a => ({ kind: a.kind as MarkKind, x: a.x, z: a.z, rot: a.rot })), exits: L.exits, gates: L.gates };
@@ -1378,7 +1383,7 @@ function forestProps(z: Zone, dg: Cave, cx: number, cz: number, rnd: () => numbe
   } else if (!solid) {
     // A glade: the odd lone tree, off the roads and well clear of the camps, or a pebble.
     const g = rnd();
-    if (!dg.road?.has(k0) && g < 0.045 && z.camps.every(c => Math.hypot(c.x - p.x, c.z - p.z) > 6)) { const kind = pick(rnd(), FE_TREES); out.push({ kind, x: p.x, z: p.z, rot, scale: tree(kind, 0.9 + rnd() * 0.35), r: 0.7 }); }
+    if (!dg.road?.has(k0) && g < 0.045 && z.camps.every(c => Math.hypot(c.x - p.x, c.z - p.z) > 6)) { const kind = pick(rnd(), FE_TREES); out.push({ kind, x: p.x, z: p.z, rot, scale: tree(kind, 0.9 + rnd() * 0.35), r: dg.woods ? 0 : 0.7 }); }
     else if (!dg.road?.has(k0) && g < 0.2 && z.camps.every(c => Math.hypot(c.x - p.x, c.z - p.z) > 5)) out.push({ kind: pick(rnd(), FE_BUSHES), x: p.x, z: p.z, rot, scale: FOREST * (1.5 + rnd() * 1.1), r: 0 }); // (Feralas's thick undergrowth, even in the glades)
   } else {
     // Feralas (Steve, 2026-12-15): tall, deep green trees with mossy trunks, and the ancient giants rising over them all
@@ -1757,7 +1762,7 @@ function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
       return out;
     }
     if (dg.woods?.has(`${cx},${cz}`)) {
-      // (The Goldmeadows' woods, walked through (Steve, 2026-12-18): trees all through them, deep in too, no boulders to
+      // (A wooded zone's woods, walked through (Steve, 2026-12-18): trees all through them, deep in too, no boulders to
       // pass through; nothing here collides, and the view dithers away whatever stands between the camera and you.)
       const trees = W.tall.filter(([k]) => !isRock(k)), low = W.side.filter(([k]) => !isRock(k));
       const camSide = has(cx, cz - 1) || has(cx - 1, cz - 1) || has(cx + 1, cz - 1);
@@ -1790,7 +1795,7 @@ function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
   if (dg.road?.has(`${cx},${cz}`)) { if (rnd() < 0.12) put(pick(rnd(), PEBBLES.map(k => [k, FOREST * 1.3] as [string, number])), 1, 0.8); return out; }
   if (W.solid.length && rnd() < 0.035 && dg.mouths.every(m => Math.hypot(m.at.x - c.x, m.at.z - c.z) > 14)) {
     const [kind, scale] = pick(rnd(), W.solid);
-    out.push({ kind, x: c.x, z: c.z, rot: rnd() * 6.28, scale: scale * (0.9 + rnd() * 0.2), r: dg.woods && /^un_(oak|birch|pine)/.test(kind) ? 0 : kind.startsWith('rock') || kind.startsWith('dl_rock') || kind.startsWith('cr_rock') || kind.startsWith('pl_rock') || kind.startsWith('bn_rock') || kind === 'fw_rock' ? 1.6 : kind === 'lm_hillock' ? 2.6 * scale : kind === 'lm_drystone' ? 0.5 : kind.startsWith('lm_') ? 1.2 : 0.7 });
+    out.push({ kind, x: c.x, z: c.z, rot: rnd() * 6.28, scale: scale * (0.9 + rnd() * 0.2), r: dg.woods && TREE_KIND.test(kind) ? 0 : kind.startsWith('rock') || kind.startsWith('dl_rock') || kind.startsWith('cr_rock') || kind.startsWith('pl_rock') || kind.startsWith('bn_rock') || kind === 'fw_rock' ? 1.6 : kind === 'lm_hillock' ? 2.6 * scale : kind === 'lm_drystone' ? 0.5 : kind.startsWith('lm_') ? 1.2 : 0.7 });
     return out;
   }
   if (rnd() < W.dressing) put(pick(rnd(), W.dress), 0.9 + rnd() * 0.2, 0.8);
