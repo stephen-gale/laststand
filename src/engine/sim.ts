@@ -648,7 +648,7 @@ function updateHearth(s: State, hp0: number, ev: GameEvent[]) {
  *  asleep, whatever was about here is left behind (loot lying about comes with you), and you land by its flight master
  *  (or, walked over through a pass, just inside the mouth of the way back, as far across it as you were and facing on
  *  the way you were going, so you walk on without a break). Every zone is one fixed map (plans.ts). */
-function travel(s: State, to: ZoneKind, ev: GameEvent[], from?: ZoneKind, across = 0) {
+function travel(s: State, to: ZoneKind, ev: GameEvent[], from?: ZoneKind, out = 0, across = 0) {
   updateLoot(s, ev, true);
   const was = { ...s.player.pos };
   // (Every wild zone is one fixed map, its plan's (plans.ts; Steve 2026-12-17): the seed only names it.)
@@ -660,8 +660,10 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[], from?: ZoneKind, across
   // (Walked in through a pass from the zone next door: you arrive on the road just inside its way back.)
   const back = from ? z.exits?.find(e => e.to === from) : undefined;
   if (back) {
-    const { n, t } = passAxes(back), w = Math.max(-PASS.side, Math.min(PASS.side, -across)); // (across the way: its sides run opposite ways on the two sides of the edge)
-    p.pos = { x: back.at.x - n.x * PASS.land + t.x * w, z: back.at.z - n.z * PASS.land + t.z * w };
+    // (Just where you'd be if the two zones lay side by side, mouth to mouth: as far over the line, as far across the
+    // way, whose sides run opposite ways on the two sides of the edge.)
+    const { n, t } = passAxes(back);
+    p.pos = { x: back.at.x - n.x * out - t.x * across, z: back.at.z - n.z * out - t.z * across };
     collide(s.worldSeed, p.pos, PLAYER.radius);
   } else { p.pos = { ...z.flight.land }; p.facing = landFacing(z); }
   p.vel = { x: 0, z: 0 }; p.auto = false; p.target = null; p.next = null; p.hearthT = 0; p.action = { kind: 'none' };
@@ -683,7 +685,7 @@ function walkOut(s: State, ev: GameEvent[]) {
   const here = hereKind(s), p = s.player.pos;
   for (const e of zone(s.worldSeed).exits ?? []) {
     const { n, t } = passAxes(e), r = sub(p, e.at), out = r.x * n.x + r.z * n.z, across = r.x * t.x + r.z * t.z;
-    if (out > -PASS.edge && out < 8 && Math.abs(across) < PASS.half) { travel(s, e.to, ev, here, across); return; }
+    if (out > PASS.edge && out < 8 && Math.abs(across) < PASS.half) { travel(s, e.to, ev, here, out, across); return; }
   }
 }
 

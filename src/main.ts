@@ -934,7 +934,8 @@ async function start() {
     $('back').addEventListener('click', () => {
       // Leaving the Character screen: whatever was new has been seen, so the dot goes.
       if (hasNews(profile)) { profile.upgrade = false; profile.fresh = []; saveProfile(profile); }
-      if (from === 'pause') pauseMenu(); else title();
+      // Opened in the game (by the portrait): back to the game, not the pause menu (Steve 2026-12-18).
+      if (from === 'pause') { portrait?.dispose(); portrait = null; resumeGame(); } else title();
     });
   };
   // Achievements (Character → Achievements, under the inventory): the character's own, by category, each category with how
@@ -1400,6 +1401,7 @@ async function start() {
     keepRun(); void pushNow();
     pauseMenu();
   });
+  function resumeGame() { overlay.classList.remove('on', 'page'); inRun = false; charFrom = 'home'; paused = false; last = performance.now(); }
   function pauseMenu() {
     show(`<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button><h1>Paused</h1>
       <div class="runlevel"><div><b>${DIFFICULTY[state.difficulty].name}</b><small class="con ${con(questLevel(baseOf(state)), state.level)}">Mobs level ${baseOf(state)}–${baseOf(state) + MOB.band}</small></div></div>
@@ -1408,7 +1410,7 @@ async function start() {
       <button id="resume">Close</button>`); // (Close at the foot, back to the game, as WoW's Return to Game; Steve 2026-12-17)
     $('mute').addEventListener('click', toggleMute);
     $('pstats').addEventListener('click', () => settingsScreen('pause'));
-    $('resume').addEventListener('click', () => { overlay.classList.remove('on', 'page'); inRun = false; charFrom = 'home'; paused = false; last = performance.now(); });
+    $('resume').addEventListener('click', resumeGame);
     // Quit: logging out, as WoW's. Nothing ends: the world's kept just as it is (where he is, his quests) and it's to
     // the character select; Enter world carries on from there (Steve 2026-12-17: no runs).
     $('quit').addEventListener('click', () => { inRun = false; charFrom = 'home'; keepRun(); absorb(profile, state); void pushNow(); live = false; atHome(true); title(); });

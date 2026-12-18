@@ -696,17 +696,22 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   mood, ground and kinds of places of the WoW zone it stands for (the comment over each plan).
 - **Walking between zones** (Steve 2026-12-17: "entrances and exits to each zone walkable"): a plan's exits
   (`side slot zone`) are **passes** through the zone's rim, `EXIT.wide` (3) cells across from the middle of the slot's
-  edge out to the zone's box edge, the mountains outside parted round each mouth, the road run out to it. Cross the
-  mouth's line on the edge (within `PASS.edge`, 0.3 m, anywhere `PASS.half`, 7 m, either side of the road) and you're in
-  the zone beyond (any zone, any level: its quests wait on the level), **with no loading screen** (Steve 2026-12-17:
-  "remove loading screens between zones when running between them"): you walk on from `PASS.land` (1.2 m) inside the
-  mouth of its way back, as far across it as you were (`PASS.side`, 4 m, at most), facing the way you were going, the
-  camera carrying on as it was (`walkOut` and `travel(..., from, across)` in `sim.ts`; event `flew` with `walked` and
-  `shift`). The drawing hides the swap: within 90 m of a mouth the zone beyond is got ready a step at a time (its layout,
-  its hills, its ground and the scenery round where you'll come in: `prepareAhead` in `view.ts`), every shader is the same
-  in every zone (the hills' phases a uniform, `terrain.ts`: a new zone used to rebuild them all, most of the old loading
-  screen), and a **mist** thickens toward each mouth (`mistAt`; thickest, 4 to 30 m, on the edge), so one zone gives way
-  to the next unseen; the zone's name comes up, "Entering". Passes pair up on opposite sides (tested), each can be walked out of from its
+  edge out to the zone's box edge, the mountains outside parted round each mouth, the road run out to it. Walk over the
+  mouth's line on the edge (anywhere `PASS.half`, 7 m, either side of the road) and you're in the zone beyond (any zone,
+  any level: its quests wait on the level), **seamlessly** (Steve 2026-12-17/18: "remove loading screens between zones",
+  "It needs to be seamless ... the adjacent zone has already started loading as I walk up to it", for every pass): you go
+  on from just where you'd be were the two zones side by side mouth to mouth, facing the way you were, the camera as it
+  was (`walkOut` and `travel(..., from, out, across)` in `sim.ts`; event `flew` with `walked` and `shift`). The drawing:
+  within 330 m of a pass's mouth the zone beyond is got ready a step at a time (its layout, its hills, its ground and
+  scenery: `prepareAhead` in `view.ts`), and within 260 m it's **drawn in place** past the seam, its ground moved so its
+  pass meets ours (`lookAhead`): each zone draws only its own side of the line through the mouth (its scenery left out
+  past it, its ground cut by a clipping plane: `setSeam` and `place` in `world.ts`), but for the mountains along the edge,
+  kept by one side (the zone whose pass faces north or west); past the seam the hills are the other zone's (`setSeam` in
+  `terrain.ts`, a second hills map in every shader), the ground along every pass's line level on both sides; the light,
+  haze, grade, vignette and sky blend from one zone's to the other's over 45 m either side of the line (`caveMode`,
+  `applyLook(a, b, t)`, a second `Sky` faded in). The same rule holds from either side, so crossing only hands the two
+  over: nothing on screen changes. Every shader is the same in every zone (the hills' phases uniforms), so no zone change
+  rebuilds them. The zone's name comes up, "Entering". Passes pair up on opposite sides (tested), each can be walked out of from its
   landing (tested); camps keep clear of them. The minimap shows each mouth as a pale blue arrow, and near
   one the label under it reads "Road to <zone>". The links follow WoW's (Steve 2026-12-17): the Goldmeadows north to Duskpine Forest, west to the
   Weeping Fen and east to the Ashen Steppes; Duskpine west to the Sunparched Reach and east to the Verdant Fells; the Fen
