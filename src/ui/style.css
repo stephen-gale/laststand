@@ -144,7 +144,7 @@ body.menu #castbar { display: none; }
 #questcard .rwinfo .itemcard { width: auto; box-sizing: border-box; padding: 8px 10px; gap: 8px; } #questcard .rwinfo .itemcard b { font-size: 14px; }
 #questcard .rwinfo .hint { margin: 18px 0 0; font-size: 14px; color: #c9b48a; }
 /* The reward against what's worn in its slot, as the bag shows it (dark, so the green and red read). */
-#questcard .rwinfo .vs { margin-top: 6px; padding: 6px 8px 8px; display: grid; gap: 4px; background: linear-gradient(#0e0f22f4, #06070ff4); border: 1px solid #b4b4b4; border-radius: 5px; box-shadow: 0 0 0 1px #000; }
+#questcard .rwinfo .vs { margin-top: 6px; padding: 6px 8px 8px; display: grid; gap: 4px; background: linear-gradient(#0e0f22f4, #06070ff4); border: 1px solid #b4b4b4; border-radius: 5px; box-shadow: 0 6px 16px #0009; }
 #questcard .rwinfo .vs .hint, #questcard .rwinfo .vs .hand .hint { margin: 0; font-size: 12px; color: #c8c2b4; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #questcard .rwinfo .vs.hands { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 #questcard .rwinfo .vs .hand { display: grid; gap: 2px; min-width: 0; align-content: start; }
@@ -1038,5 +1038,5 @@ body.menu #deathbox { display: none; }
 @keyframes rwglow { from { box-shadow: 0 0 2px #e8c87244; } to { box-shadow: 0 0 12px #e8c872dd; } }
 #questcard .card .acts { display: flex; gap: 10px; justify-content: center; }
 #questcard .card .acts button { width: 110px; }
-#questcard .card .acts .decline { height: 48px; font: 17px var(--title); color: var(--btn-text); text-shadow: var(--outline); border: 1px solid #000; border-radius: 5px; background: var(--btn-alt); }
+#questcard .card .acts .decline { height: 48px; font: 17px var(--title); color: var(--btn-text); text-shadow: var(--outline); border: 1px solid #0000; border-radius: 5px; background: var(--btn-alt); }
 #questcard .card.turnin .x { color: #fff3c8; text-shadow: var(--outline); top: -2px; }
