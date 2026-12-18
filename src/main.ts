@@ -143,6 +143,10 @@ const at = (el: HTMLElement, x: number, y: number) => { el.style.left = `${x}px`
  *  learned, Heroic Strike takes the big button's place and size; when Charge comes, it glides out to its place in the
  *  fan (the buttons ease between places: `#buttons.anim`). */
 let arcKey = '';
+/** The moves known when last drawn (null before the first frame: those aren't new), and those learned but not yet shown
+ *  popping in. */
+let knownBefore: Set<AbilityId> | null = null;
+const freshQueue = new Set<AbilityId>();
 /** How high the cluster's buttons reach (px over its bottom, their rims included): the frames keep above it. */
 let fanTop = STRIKE.y + STRIKE.size / 2 + 5;
 function placeArc(known: AbilityId[], heroicBig = false) {
@@ -748,7 +752,7 @@ async function start() {
   const resumeRun = (r: RunSave) => {
     statsBtn.classList.add('hidden');
     live = true; runLost = r.runLost; runTime = r.runTime;
-    state = r.state; seed = state.seed;
+    state = r.state; seed = state.seed; knownBefore = null; // (what he knows on coming back isn't new)
     state.talents = { ...profile.talents }; state.rageAbility = profile.rageAbility ?? state.rageAbility;
     state.cls = profile.cls; state.trained = [...(profile.trained ?? [])]; state.rides = !!profile.rides; state.player.shotT ??= 0; state.difficulty = profile.difficulty ?? state.difficulty; // (changed in Settings on the home screen, after Change character)
     state.kit = kitOf(profile.worn, profile.cls, profile.level); if (!stylesOf(state.kit, state.level).includes(state.style)) state.style = 'shield';
@@ -786,7 +790,7 @@ async function start() {
     statsBtn.classList.add('hidden');
     // Every run sets out from the character's own town (the zones out in the wild are laid out afresh as you fly to them).
     runLost = 0;
-    state = newGame(seed, zoneSeed(townSeedOf(), 'town'), { ...buildOf(profile), intro: true }); prev = state; view.reset(state); view.dress(shownWorn(profile), state.style); runTime = 0; // (a new character: in Lionsford, at its Marshal's: `intro`)
+    state = newGame(seed, zoneSeed(townSeedOf(), 'town'), { ...buildOf(profile), intro: true }); prev = state; knownBefore = null; view.reset(state); view.dress(shownWorn(profile), state.style); runTime = 0; // (a new character: in Lionsford, at its Marshal's: `intro`)
     paused = true;
     await view.prepare(state); // (the town's scenery and folk, so nothing pops in)
     trackRunStart();
@@ -1550,7 +1554,7 @@ async function start() {
           if (fx.slowmo) slowmo = SLOWMO.time;
           for (const e of r.events) {
             if (e.type === 'die') died();
-            if (e.type === 'ability') pressedUntil[e.id] = performance.now() + PRESS_SHOW_MS;
+            if (e.type === 'ability') { pressedUntil[e.id] = performance.now() + PRESS_SHOW_MS; abilityBtn[e.id]?.classList.remove('fresh', 'newab'); } // (a new move's glow goes once it's used)
             if (e.type === 'hurt') { document.body.classList.remove('hurt'); void document.body.offsetWidth; document.body.classList.add('hurt'); }
             if (e.type === 'levelUp') {
               // The ding: a big banner, a golden flash over the screen and a moment of slow motion.
@@ -1696,6 +1700,15 @@ async function start() {
     if (swinging) swingFill.style.width = `${(1 - Math.min(1, isRanged(CLS) ? p.shotT / m0.shotTime : p.swingT / m0.swingTime)) * 100}%`; // (the Archer's: to her next Auto Shot)
     placeArc(MY_ARC.filter(id => m0.knows(id)), (CLS === 'knight' && !m0.knows('charge'))); // (the fan widens as you learn more; Heroic Strike big till Charge)
     if (m0.weapon !== iconWeapon) { iconWeapon = m0.weapon; dressButtons(iconWeapon); view.rendIcon(iconWeapon); } // (icons for the weapon in hand)
+    // A move just learned pops into the arc with a gold burst, then keeps a soft glow till it's first used (Steve,
+    // 2026-12-18: so you see it's been added). Held back while a card or menu covers the buttons, so it's seen.
+    const knownNow = MY_IDS.filter(id => m0.knows(id));
+    if (knownBefore) for (const id of knownNow) if (!knownBefore.has(id)) freshQueue.add(id);
+    knownBefore = new Set(knownNow);
+    if (freshQueue.size && !paused && state.phase === 'fight' && !document.body.classList.contains('menu')) {
+      for (const id of freshQueue) { const b = abilityBtn[id]; b.classList.remove('fresh'); void b.offsetWidth; b.classList.add('fresh', 'newab'); }
+      sfx.learn(); buzz([10, 30, 20]); freshQueue.clear();
+    }
     for (const id of MY_IDS) {
       const b = abilityBtn[id], known = m0.knows(id);
       const base = TWIN[id] ?? id; // (a twin class's move: its Warrior's or Hunter's rules)

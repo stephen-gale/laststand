@@ -314,6 +314,19 @@ body.menu #tcycle { display: none; }
 .ab.clap { background: radial-gradient(circle at 50% 30%, #3e5670, #121c2a 75%); }
 .ab.pop { background: radial-gradient(circle at 50% 30%, #e0b24a, #5a3a08 75%); color: #fff6dc; animation: popin .18s ease-out;
   box-shadow: 0 0 0 1px #000, 0 0 0 3px #ffd36a, 0 0 0 4px #000, 0 0 20px #f0c86a99, inset 0 2px 5px #ffffff3a, inset 0 -8px 14px #0008; }
+/* A move just learned: it pops into the arc (overshooting), a gold ring bursting off it, then keeps a soft gold glow
+   breathing round its rim until it's first used (.newab, taken off by the ability event). */
+.ab.newab { animation: newglow 1.8s ease-in-out infinite; }
+.ab.fresh { animation: newpop .7s cubic-bezier(.2, 1.6, .4, 1) both, newglow 1.8s ease-in-out .7s infinite; z-index: 3; }
+@keyframes newpop { /* (the burst: a bright ring flung off the rim as it lands) */
+  0% { transform: translate(-50%, 50%) scale(0); filter: brightness(3); box-shadow: 0 0 0 0 #fff3c4, 0 0 30px 10px #f0c86a; }
+  55% { transform: translate(-50%, 50%) scale(1.22); filter: brightness(1.8); box-shadow: 0 0 0 4px #fff3c4cc, 0 0 40px 16px #f0c86acc; }
+  100% { transform: translate(-50%, 50%) scale(1); filter: brightness(1); box-shadow: 0 0 0 30px #fff3c400, 0 0 26px 7px #f0c86a77; }
+}
+@keyframes newglow {
+  0%, 100% { box-shadow: 0 0 0 1px #000, 0 0 0 3px #e8c872, 0 0 0 4px #000, 0 0 14px 5px #f0c86aaa, inset 0 0 12px #ffd77a66; }
+  50% { box-shadow: 0 0 0 1px #000, 0 0 0 3px #fff0c0, 0 0 0 4px #000, 0 0 26px 11px #f6cf70ee, inset 0 0 18px #ffe39aaa; filter: brightness(1.2); }
+}
 /* An ability used: its button swells and brightens and throws out a ring in its colour. */
 .ab.pressed, .ab.pressed.nope { animation: qpulse .45s ease-out; z-index: 2; } /* (its own colour, --q, set per button) */
 @keyframes qpulse {
