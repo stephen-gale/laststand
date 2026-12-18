@@ -331,6 +331,11 @@ export const sfx = {
     }
     if (on) { tone('sine', 220, 440, 2.5, 0.06); tone('triangle', 660, 880, 2.5, 0.025, 0.3); } else tone('sine', 330, 160, 0.25, 0.06); },
   /** Arriving home: a bright shimmer and a whoosh. */
+  /** Enter world: a drum struck with a dragon's roar rising out of it (recorded; a deep boom until the sprite loads). */
+  enterWorld() {
+    if (has('u_enterWorld')) { play('u_enterWorld', 0.8, { vary: 0, wet: 0.3 }); return; }
+    tone('sine', 90, 35, 1.2, 0.8);
+  },
   hearthed() {
     if (has('u_hearthed')) { play('u_hearthed', 0.75, { vary: 0, wet: 0.3 }); return; }
     burst('bandpass', 400, 3000, 0.7, 0.3, 1.2); [784, 1047, 1319, 1568].forEach((f, k) => tone('sine', f, f, 0.7, 0.06, 0.05 + k * 0.05)); },
