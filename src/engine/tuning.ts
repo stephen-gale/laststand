@@ -1116,7 +1116,7 @@ export const MONEY = {
 };
 /** The bags a merchant sells, one after another, each adding its slots to the inventory (it starts at BAG.base). */
 export const BAG = {
-  base: 24,
+  base: 12, // (Steve 2026-12-18: the starting bag holds only 12, so there's reason to buy bigger; was 24)
   /** The bag you start with (its slots are `base`); each bought is bigger, as Steve wants them to grow: a small sack, a
    *  little bag, a satchel, a backpack (2026-12-18). */
   start: 'Small Sack',

@@ -739,8 +739,8 @@ async function start() {
   const showBag = () => {
     const t = profile.bags ?? 0;
     if (t !== bagShown) { bagShown = t; bagBtn.querySelector('i')!.innerHTML = bagImg(t); if (lootBtn.dataset.use !== 'true') lootBtn.innerHTML = bagImg(t); }
-    const free = bagSize(profile) - profile.bag.length, f = bagBtn.querySelector('b')!;
-    if (f.textContent !== String(free)) f.textContent = String(free);
+    const free = bagSize(profile) - profile.bag.length, f = bagBtn.querySelector('b')!, n = `${profile.bag.length}/${bagSize(profile)}`; // (what's in it out of what it holds: Steve 2026-12-18)
+    if (f.textContent !== n) f.textContent = n;
     bagBtn.classList.toggle('full', free <= 0);
   };
   bagBtn.innerHTML = '<i></i><b></b>';
