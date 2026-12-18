@@ -42,9 +42,9 @@ const SURNAMES = ['Ashcombe', 'Barrow', 'Coldwater', 'Dunlow', 'Elmsworth', 'Fai
 const HIS_LOOKS = ['folk_man_human', 'folk_worker_human', 'folk_worker_dwarf', 'folk_man_dwarf'], HER_LOOKS = ['folk_woman_human', 'folk_lass_human', 'folk_goodwife_human', 'folk_woman_dwarf'];
 /** Whoever's out at a landmark of a zone (a delivery's someone, and the quests they give): always the same one there. */
 export function contactOf(zone: string, mark: MarkKind | string): Person {
-  const h = hash(`${zone}:${mark}`), her = h % 2 === 0;
-  const first = (her ? HERS : HIS)[(h >>> 3) % 20], last = SURNAMES[(h >>> 9) % 20], title = OUT_TITLES[(h >>> 15) % OUT_TITLES.length];
-  return { name: `${title} ${first} ${last}`, look: (her ? HER_LOOKS : HIS_LOOKS)[(h >>> 20) % 4] };
+  const h = hash(`${zone}:${mark}`), mage = mark === 'magetower', her = mage || h % 2 === 0; // (the Mage's Tower's: a magus in robes, staff in hand)
+  const first = (her ? HERS : HIS)[(h >>> 3) % 20], last = SURNAMES[(h >>> 9) % 20], title = mage ? 'Magus' : OUT_TITLES[(h >>> 15) % OUT_TITLES.length];
+  return { name: `${title} ${first} ${last}`, look: mage ? 'folk_mage_human' : (her ? HER_LOOKS : HIS_LOOKS)[(h >>> 20) % 4] };
 }
 
 /** What each quest's giver says offering it (`tell`) and on its handing in (`done`). Placeholders: {name} (you), {class},

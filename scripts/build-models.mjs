@@ -603,6 +603,8 @@ const UNARMED = ['1H_Sword_Offhand', 'Badge_Shield', 'Rectangle_Shield', 'Round_
 for (const race of ['dwarf', 'nightelf', 'gnome']) for (const cls of ['knight', 'rogue', 'mage']) {
   MODELS[`folk_${cls}_${race}`] = { src: mob(`${cls}_${race}`), drop: UNARMED, clips: ['Idle', 'Walking_A'] };
 }
+// A human mage, staff in hand, for the people who live by the arcane (the one outside the Goldmeadows' Mage's Tower).
+MODELS.folk_mage_human = { src: mob('mage'), drop: UNARMED.filter(n => n !== '2H_Staff'), clips: ['Idle', 'Walking_A'] };
 // The townsfolk in medieval clothes (scripts/blender/townsfolk.py: mobs/townsfolk/folk_<outfit>_<race>.glb), Steve's
 // 2026-12-18 ask; the guard keeps his sword.
 const TOWNSFOLK = { human: ['man', 'worker', 'cook', 'elder', 'guard', 'goodwife', 'woman', 'lady', 'lass'], dwarf: ['worker', 'man', 'goodwife', 'woman'],

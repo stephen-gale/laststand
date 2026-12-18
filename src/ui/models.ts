@@ -60,7 +60,7 @@ const loaded = new Map<ModelKey, GLTF>();
 /** The townsfolk: loaded when a run starts (not with the rest, to keep the first load short). */
 export type FolkKey = RaceFolk | DressedFolk;
 /** The other Alliance races' heroes as quest givers (the races' figures without weapons: scripts/build-models.mjs). */
-type RaceFolk = `folk_${'knight' | 'rogue' | 'mage'}_${'dwarf' | 'gnome' | 'nightelf'}`;
+type RaceFolk = `folk_${'knight' | 'rogue' | 'mage'}_${'dwarf' | 'gnome' | 'nightelf'}` | 'folk_mage_human';
 /** The townsfolk in medieval clothes (scripts/blender/townsfolk.py): an outfit on a race's figure. */
 type DressedFolk = `folk_${'man' | 'worker' | 'cook' | 'elder' | 'guard' | 'goodwife' | 'woman' | 'lady' | 'lass'}_${'human' | 'dwarf' | 'gnome' | 'nightelf'}`;
 /** How tall each race's townsfolk stand (m): their heroes' heights. */
