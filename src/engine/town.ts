@@ -290,9 +290,11 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       const p = near ? { x: near.x + (r() - 0.5) * spread * 2, z: near.z + (r() - 0.5) * spread * 2 } : { x: x0 + r() * wide, z: z0 + r() * deep };
       if (!room(p, rr)) continue;
       placed.push({ ...p, rr });
-      pieces.push({ kind: `t_${kind}_${colour}`, ...p, rot: face(p), scale: S * BUILDING * (GROW[kind] ?? 1), r: FOOT[kind] ? 0 : rr * 0.85, ...(GROW[kind] ? { sy: GROW_TALL } : {}) });
-      solid(kind, p, face(p));
-      clutter(p, face(p), rr);
+      // (Square to the walls: facing the nearest street, to the nearest quarter turn; Steve 2026-12-18: none askew.)
+      const rot = Math.round(face(p) / (Math.PI / 2)) * (Math.PI / 2);
+      pieces.push({ kind: `t_${kind}_${colour}`, ...p, rot, scale: S * BUILDING * (GROW[kind] ?? 1), r: FOOT[kind] ? 0 : rr * 0.85, ...(GROW[kind] ? { sy: GROW_TALL } : {}) });
+      solid(kind, p, rot);
+      clutter(p, rot, rr);
       return true;
     }
     return false;
