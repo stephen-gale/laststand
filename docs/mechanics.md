@@ -587,7 +587,8 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   have enough of a quest's mobs is judged from a layout of each from the town's seed (camps only, no scenery).
 - **Flight paths** (Steve 2026-12-17, "Make the flightmaster change"): a zone's flight master flies you there only once
   you've **found him**, walking up within `HEARTH.talk` (5 m) of him (`findPath` in `sim.ts`; event `flightPath`, the
-  banner "New flight path discovered" with the settlement's name), kept with the character for good
+  banner "[settlement] flight path discovered"; till then his wing overhead and his mark on the maps are green, as WoW's,
+  gold once found), kept with the character for good
   (`Recent.paths`; a character from before keeps the zones it had handed quests in). The city's is known from the start;
   a new character walks out of its grand north gate to the Goldmeadows. The Hearthstone still takes you home. While the
   quests' zone isn't found yet, the flight master's list shows it at the foot, dashed, "Flight path not found: walk
