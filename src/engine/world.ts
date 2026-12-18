@@ -1824,12 +1824,56 @@ export function obstaclesNear(seed: number, x: number, z: number): Prop[] {
   return out;
 }
 
+/** How far the hex mountains round a zone's edge spread, for their scale (the model is 0.96 across its middle; a
+ *  little under, as its flat faces lie inside the circle). */
+const MOUNTAIN_R = 0.92;
+/** The mountains drawn round a wild zone's edge stand outside its box but spread in over its rim, and on a side whose
+ *  pass faces east or south the ones drawn are the zone next door's (the view's seam keeps the north or west pass's
+ *  zone's), which reach further in again, up to 26 m. Where they come down over open ground you could walk into the
+ *  rock (Steve, 2026-12-18: "You shouldn't be able to run through the rocks at the edge of the map"), so a body near
+ *  the edge is pushed out of every one that might be drawn there: this zone's own, and the next zone's past each pass
+ *  it keeps. */
+function edgeMountains(seed: number, z: Zone, dg: Cave, v: Vec, r: number) {
+  const b = dg.box, reach = 28, to: Record<Side, number> = { w: v.x - b.cx0 * CELL, e: (b.cx1 + 1) * CELL - v.x, n: v.z - b.cz0 * CELL, s: (b.cz1 + 1) * CELL - v.z };
+  if (!z.exits || Math.min(to.w, to.e, to.n, to.s) > reach) return;
+  const near: { x: number; z: number; min: number }[] = [];
+  const gather = (zs: number, ox: number, oz: number, keep: (p: Prop) => boolean) => {
+    const cx = Math.floor((v.x - ox) / CELL), cz = Math.floor((v.z - oz) / CELL);
+    for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) for (const p of cellProps(zs, cx + i, cz + j)) {
+      if (p.r === 5 && p.kind.endsWith('mountain') && keep(p)) near.push({ x: p.x + ox, z: p.z + oz, min: p.scale * MOUNTAIN_R + r });
+    }
+  };
+  gather(seed, 0, 0, () => true);
+  const here = zoneKind(seed);
+  for (const e of z.exits) {
+    if ((e.side !== 'e' && e.side !== 's') || to[e.side] > reach) continue;
+    const ns = zoneSeed(seed, e.to), back = zone(ns).exits?.find(x => x.to === here);
+    if (!back) continue;
+    const n = SIDE_OUT[back.side];
+    // (Only those the view keeps: past the seam's line, on this side of it, by up to 16 m.)
+    gather(ns, e.at.x - back.at.x, e.at.z - back.at.z, p => { const d = (p.x - back.at.x) * n.x + (p.z - back.at.z) * n.z; return d > 0 && d < 16; });
+  }
+  zone(seed); // (the zone you're in kept as the newest)
+  // (A few times over: where they crowd, out of one into the next.)
+  for (let k = 0; k < 4 && near.length; k++) for (const m of near) {
+    const dx = v.x - m.x, dz = v.z - m.z, d = Math.hypot(dx, dz);
+    if (d < m.min && d > 1e-6) { v.x = m.x + dx / d * m.min; v.z = m.z + dz / d * m.min; }
+  }
+}
+
 /** Push a body of radius r out of any scenery it overlaps, and keep it inside the zone (or, underground, out of the
  *  cave's rock). */
 export function collide(seed: number, v: Vec, r: number) {
   const z = zone(seed), dg = dungeonAt(z, v);
   if (dg) {
-    const open = dg.open, cx = Math.floor(v.x / CELL), cz = Math.floor(v.z / CELL);
+    const open = dg.open;
+    {
+      // (Out of the edge's mountains first, but never pushed by them off open ground into the rock: kept to its cell.)
+      const cx = Math.floor(v.x / CELL), cz = Math.floor(v.z / CELL), was = open.has(`${cx},${cz}`);
+      edgeMountains(seed, z, dg, v, r);
+      if (was && !open.has(`${Math.floor(v.x / CELL)},${Math.floor(v.z / CELL)}`)) { v.x = Math.max(cx * CELL + 0.01, Math.min((cx + 1) * CELL - 0.01, v.x)); v.z = Math.max(cz * CELL + 0.01, Math.min((cz + 1) * CELL - 0.01, v.z)); }
+    }
+    const cx = Math.floor(v.x / CELL), cz = Math.floor(v.z / CELL);
     if (!open.has(`${cx},${cz}`)) {
       // In the rock (walked into an area's wall from outside, knocked into it, or stepped off a passage): to the
       // nearest open ground next to it if that's close, or back out of the area.

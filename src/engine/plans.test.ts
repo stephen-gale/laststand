@@ -4,8 +4,9 @@ import { OPPOSITE, SIDE_STEP, WORLD_GRID, ZONE_PLANS } from './plans';
 import { newGame, step, zoneQuests } from './sim';
 import { killQuest } from './talents';
 import type { Input } from './types';
-import { CELL, ZONES, campTypes, standable, zone, zoneAreas, zoneKind, BY_WATER, zoneSeed, type DungeonKind, type ZoneKind } from './world';
+import { CELL, ZONES, campTypes, cellProps, collide, standable, zone, zoneAreas, zoneKind, BY_WATER, zoneSeed, type DungeonKind, type ZoneKind } from './world';
 import { FLIGHT, PASS, SPREAD } from './tuning';
+import { SIDE_OUT } from './town';
 import type { GameEvent } from './types';
 
 // Hand-designed zone plans (plans.ts; Steve, 2026-12-17): every wild zone one fixed map of pockets, quiet ground and
@@ -181,4 +182,39 @@ describe('zone plans', () => {
     expect(ticks / 60).toBeGreaterThan(5); expect(ticks / 60).toBeLessThan(40); // (real time: a short flight, not a loading screen)
     expect(FLIGHT.speed).toBeGreaterThan(0);
   });
+
+  it("holds you out of the mountains round a zone's edge, its own and the next zone's drawn past a pass", () => {
+    // (Steve, 2026-12-18: "You shouldn't be able to run through the rocks at the edge of the map".)
+    const inside: string[] = [];
+    for (const k of ZONES) {
+      const seed = zoneSeed(5, k), z = zone(seed), dg = z.dungeons[0], b = dg.box;
+      const hills: { x: number; z: number; r: number }[] = [];
+      const add = (zs: number, ox: number, oz: number, keep: (x: number, z: number) => boolean) => {
+        for (let cx = b.cx0 - 4; cx <= b.cx1 + 4; cx++) for (let cz = b.cz0 - 4; cz <= b.cz1 + 4; cz++) {
+          if (cx >= b.cx0 + 12 && cx <= b.cx1 - 12 && cz >= b.cz0 + 12 && cz <= b.cz1 - 12) continue;
+          for (const p of cellProps(zs, cx - ox / CELL, cz - oz / CELL)) if (p.kind.endsWith('mountain') && p.r === 5 && keep(p.x, p.z)) hills.push({ x: p.x + ox, z: p.z + oz, r: p.scale * 0.9 });
+        }
+      };
+      add(seed, 0, 0, () => true);
+      for (const e of z.exits ?? []) {
+        if (e.side !== 'e' && e.side !== 's') continue;
+        const ns = zoneSeed(5, e.to), back = zone(ns).exits?.find(x => x.to === k), n = back && SIDE_OUT[back.side];
+        if (back && n) add(ns, e.at.x - back.at.x, e.at.z - back.at.z, (x, zz) => { const d = (x - back.at.x) * n.x + (zz - back.at.z) * n.z; return d > 0 && d < 16; });
+      }
+      zone(seed);
+      // (From clear open ground near each edge, walk straight out at it for 45 m.)
+      for (const c of dg.open) {
+        const [cx, cz] = c.split(',').map(Number);
+        if ((cx + cz) % 3) continue;
+        const side = cx - b.cx0 < 8 ? 'w' : b.cx1 - cx < 8 ? 'e' : cz - b.cz0 < 8 ? 'n' : b.cz1 - cz < 8 ? 's' : null;
+        if (!side) continue;
+        const v = { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL }, out = SIDE_OUT[side];
+        if (hills.some(m => Math.hypot(m.x - v.x, m.z - v.z) < m.r + 0.5)) continue; // (ground buried under them: nobody gets there)
+        for (let t = 0; t < 150; t++) { v.x += out.x * 0.3; v.z += out.z * 0.3; collide(seed, v, 0.5); }
+        const h = hills.find(m => Math.hypot(m.x - v.x, m.z - v.z) < m.r);
+        if (h) inside.push(`${k} from ${c} to ${v.x.toFixed(1)},${v.z.toFixed(1)}`);
+      }
+    }
+    expect(inside.slice(0, 8)).toEqual([]);
+  }, 120000);
 });

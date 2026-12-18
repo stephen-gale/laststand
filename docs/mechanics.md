@@ -920,7 +920,10 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
     now and then deep in the wood an ancient giant tree (about 14 m, its canopy over the rest), and near the paths the
     odd Highborne ruin (a pale pointed arch among broken columns), under a deeper green haze.
 - Mountains ring the world's edge (not the south, behind the camera) and the areas' outer walls, leaving gaps where
-  the trails come through. The forest is oaks, birches and pines (with the odd dead tree, mossy stump or fallen log) where
+  the trails come through. They're solid where they're drawn (Steve 2026-12-18: "You shouldn't be able to run through
+  the rocks at the edge of the map"): a body near a wild zone's edge is pushed out of every edge mountain that may be
+  drawn there, its own and, along a side whose pass faces east or south, the zone next door's that the seam keeps (they
+  come up to 26 m in over the rim): `edgeMountains` in `world.ts`. The forest is oaks, birches and pines (with the odd dead tree, mossy stump or fallen log) where
   you'd see them, and lighter pines deep in the woods, in open glades near the paths and camps (the odd tree within 3 m of them), thickening further off; trees and rocks block movement,
   bushes and grass don't.
 - **Camps:** a camp wakes when you come within **90 m**, far out in the haze (its enemies are simply standing there, no
