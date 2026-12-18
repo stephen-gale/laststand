@@ -19,7 +19,7 @@ import { MARK_NAMES } from './engine/landmarks';
 import { WARDEN, contactOf, giverOf, questStory, type Person } from './engine/story';
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
-import { CORPSE, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, rankLevels, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { CORPSE, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, ENEMY_NAMES, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { bagSize, nextBag, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, hasNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellAll, against, looksFor, shownWorn } from './ui/profile';
 import { money } from './ui/money';
@@ -145,8 +145,8 @@ const at = (el: HTMLElement, x: number, y: number) => { el.style.left = `${x}px`
 let arcKey = '';
 /** The moves known when last drawn (null before the first frame: those aren't new), and those learned but not yet shown
  *  popping in. */
-let knownBefore: Set<AbilityId> | null = null;
-const freshQueue = new Set<AbilityId>();
+let knownBefore: Set<AbilityId> | null = null, rankBefore = new Map<AbilityId, number>();
+const freshQueue = new Map<AbilityId, 'fresh' | 'rankup'>(); // (a new move pops in; a new rank of one swells where it is)
 /** How high the cluster's buttons reach (px over its bottom, their rims included): the frames keep above it. */
 let fanTop = STRIKE.y + STRIKE.size / 2 + 5;
 function placeArc(known: AbilityId[], heroicBig = false) {
@@ -1560,7 +1560,7 @@ async function start() {
           if (fx.slowmo) slowmo = SLOWMO.time;
           for (const e of r.events) {
             if (e.type === 'die') died();
-            if (e.type === 'ability') { pressedUntil[e.id] = performance.now() + PRESS_SHOW_MS; abilityBtn[e.id]?.classList.remove('fresh', 'newab'); } // (a new move's glow goes once it's used)
+            if (e.type === 'ability') { pressedUntil[e.id] = performance.now() + PRESS_SHOW_MS; abilityBtn[e.id]?.classList.remove('fresh', 'rankup', 'newab'); } // (a new move's (or rank's) glow goes once it's used)
             if (e.type === 'hurt') { document.body.classList.remove('hurt'); void document.body.offsetWidth; document.body.classList.add('hurt'); }
             if (e.type === 'levelUp') {
               // The ding: a big banner, a golden flash over the screen and a moment of slow motion.
@@ -1708,11 +1708,16 @@ async function start() {
     if (m0.weapon !== iconWeapon) { iconWeapon = m0.weapon; dressButtons(iconWeapon); view.rendIcon(iconWeapon); } // (icons for the weapon in hand)
     // A move just learned pops into the arc with a gold burst, then keeps a soft glow till it's first used (Steve,
     // 2026-12-18: so you see it's been added). Held back while a card or menu covers the buttons, so it's seen.
-    const knownNow = MY_IDS.filter(id => m0.knows(id));
-    if (knownBefore) for (const id of knownNow) if (!knownBefore.has(id)) freshQueue.add(id);
-    knownBefore = new Set(knownNow);
+    // A new rank of a move already known (Steve, 2026-12-18: "have it glow also"): it swells with the same gold ring
+    // where it stands, and glows the same till used.
+    const knownNow = MY_IDS.filter(id => m0.knows(id)), rankNow = new Map(knownNow.map(id => [id, state.ranks?.[ownMove(CLS, id)] ?? 1]));
+    if (knownBefore) for (const id of knownNow) {
+      if (!knownBefore.has(id)) freshQueue.set(id, 'fresh');
+      else if (rankNow.get(id)! > (rankBefore.get(id) ?? 1) && !freshQueue.has(id)) freshQueue.set(id, 'rankup');
+    }
+    knownBefore = new Set(knownNow); rankBefore = rankNow;
     if (freshQueue.size && !paused && state.phase === 'fight' && !document.body.classList.contains('menu')) {
-      for (const id of freshQueue) { const b = abilityBtn[id]; b.classList.remove('fresh'); void b.offsetWidth; b.classList.add('fresh', 'newab'); }
+      for (const [id, how] of freshQueue) { const b = abilityBtn[id]; b.classList.remove('fresh', 'rankup'); void b.offsetWidth; b.classList.add(how, 'newab'); }
       sfx.learn(); buzz([10, 30, 20]); freshQueue.clear();
     }
     for (const id of MY_IDS) {
