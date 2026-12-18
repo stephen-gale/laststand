@@ -39,7 +39,7 @@ import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_NAMES, factionOf, raceOf, racesF
 import { View, LOOT_COLOURS, enemyFigure, idleClip } from './ui/view';
 import { GFX, GFX_CHOICES, GFX_DEFAULT, LOOKS, STANDOUT, U, applyLook, applyStandout, saveGfx, type Gfx } from './ui/gfx';
 import { MiniMap, type Goal, type Mark } from './ui/minimap';
-import type { GiverMark } from './ui/folk';
+import { FLIGHT_NEW, type GiverMark } from './ui/folk';
 import { CITY_NAME, GIVER_SPOTS, inTown } from './engine/town';
 import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type SyncResult } from './ui/cloud';
 import { checkToken, getToken, setToken } from './ui/github';
@@ -200,7 +200,7 @@ async function start() {
       ...state.givers.flatMap((g, k) => awayAt(g) && giverHere(state, k) && g.status !== 'turned' ? [{ ...giverAt(state, k), kind: 'giver' as const, glyph: g.status === 'offer' ? '!' : '?', colour: g.status === 'taken' ? '#a8a8a8' : '#ffd200' }] : []),
       // (In the city, with a talent point to spend: the barracks or archery range, in orange, where they're learnt.)
       ...(trainer() && freePoints() > 0 ? [{ x: trainer()!.x, z: trainer()!.z, kind: 'giver' as const, colour: '#ff9a2a', glyph: '+' }] : []),
-      { ...z.flight.at, kind: 'flight' as const, colour: '#ffd200' }, // (the flight master)
+      { ...z.flight.at, kind: 'flight' as const, colour: knowsPath(state, hereKind(state)) ? '#ffd200' : FLIGHT_NEW[1] }, // (the flight master: green till you've learnt his flight path)
       // (A planned zone's passes out to its neighbours (plans.ts): a pale blue arrow at each mouth, pointing out.)
       ...(z.exits ?? []).map(e => ({ x: e.at.x, z: e.at.z, kind: 'giver' as const, colour: '#9fd3ff', glyph: ({ n: '^', s: 'v', e: '>', w: '<' } as const)[e.side] })),
       // Rare elites (Steve): a silver star where one is, on the mini map and the full map, till it's slain.
@@ -1523,7 +1523,7 @@ async function start() {
             if (e.type === 'crumb') { setTimeout(() => showBanner(`Letter delivered: ${e.name}`, `+${e.xp} XP · ${QUEST.bonus}× quest XP in ${BIOME_LABEL[e.to]}`), 2600); setTimeout(keepRun, 0); }
             if ((e.type === 'drop' || e.type === 'bodyDrop') && e.item.rarity === 'epic') { showBanner(`<span class="epic">${esc(e.item.name)}</span>`, 'Epic!'); document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding'); }
             if (e.type === 'rare') showBanner(`<span class="silver">${esc(e.name)}</span>`, 'A rare elite is near');
-            if (e.type === 'flightPath') { showBanner('New flight path discovered', e.name); sfx.learn(); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
+            if (e.type === 'flightPath') { showBanner(`${e.name} flight path discovered`); sfx.learn(); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
             if (e.type === 'discover') { showBanner(`Discovered: ${e.name}`, `+${e.xp} XP`); sfx.learn(); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
             if (e.type === 'explored') setTimeout(() => showBanner(`${BIOME_LABEL[e.zone]} explored`, 'Every place found'), 2200);
             if (e.type === 'questAccept') { const q = questDef(state, e.id), g = state.givers[e.giver]; profile.recent = structuredClone(state.recent); saveProfile(profile); showBanner(q.name, `${askLine(q, g)} · ${BIOME_LABEL[aboutZone(g)]}`); setTimeout(keepRun, 0); }
@@ -1600,6 +1600,7 @@ async function start() {
     const glyphOf = (g: Giver): GiverMark => g.status === 'offer' ? '!' : g.status === 'done' ? '?' : g.status === 'taken' ? 'grey?' : null;
     state.givers.forEach((g, k) => { if (giverHere(state, k) && !awayAt(g)) marks[g.at ?? k] = glyphOf(g); });
     view.giverMarks(marks);
+    view.flightNew(!knowsPath(state, hereKind(state))); // (a flight master with a path to teach you: his wing green, as WoW's)
     // The buildings you can use here glow softly (your trainer, the smith, the merchant: only with something in your bag
     // to sell, or a bag you can buy now; Steve, 2026-12-18).
     view.usableBuildings([...new Set([trainer(), smithy(), shopWorthIt() ? merchant() : null])].filter(b => !!b));

@@ -29,18 +29,21 @@ interface One { giver?: number; flight?: boolean; fig: Figure; at: Vec; face: nu
  *  not done yet), or nothing. */
 export type GiverMark = '!' | '?' | 'grey?' | null;
 const MARK = { y: 2.6, size: 1.05, bob: 0.1 };
+/** The green of a flight master with a flight path to teach you (light, mid, dark). */
+export const FLIGHT_NEW = ['#b8ff8a', '#3fdc3a', '#1d8a1a'] as const;
 const markTex = new Map<string, THREE.Texture>();
-function markTexture(m: Exclude<GiverMark, null> | 'wing') {
+function markTexture(m: Exclude<GiverMark, null> | 'wing' | 'newwing') {
   let t = markTex.get(m);
   if (t) return t;
   const c = document.createElement('canvas'); c.width = 64; c.height = 96;
   const g = c.getContext('2d')!;
-  if (m === 'wing') {
+  if (m === 'wing' || m === 'newwing') {
     // The flight master's mark: a gold wing, its leading edge sweeping up to the tip and its feathers scalloped
-    // underneath (outlined dark, as the ! and ?).
+    // underneath (outlined dark, as the ! and ?); green while he has a flight path to teach you (as WoW's).
     g.beginPath(); g.moveTo(8, 50); g.quadraticCurveTo(22, 10, 60, 12);
     g.quadraticCurveTo(58, 26, 50, 28); g.quadraticCurveTo(52, 40, 40, 42); g.quadraticCurveTo(40, 54, 28, 56); g.quadraticCurveTo(24, 68, 12, 66); g.closePath();
-    const grad = g.createLinearGradient(0, 12, 0, 70); grad.addColorStop(0, '#fff27a'); grad.addColorStop(0.55, '#ffd200'); grad.addColorStop(1, '#c88a00');
+    const grad = g.createLinearGradient(0, 12, 0, 70), [hi, mid, lo] = m === 'newwing' ? FLIGHT_NEW : ['#fff27a', '#ffd200', '#c88a00'];
+    grad.addColorStop(0, hi); grad.addColorStop(0.55, mid); grad.addColorStop(1, lo);
     g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = '#1a1206'; g.stroke(); g.fillStyle = grad; g.fill();
     g.lineWidth = 2.5; g.beginPath(); g.moveTo(18, 44); g.lineTo(50, 28); g.moveTo(18, 50); g.lineTo(40, 42); g.moveTo(16, 56); g.lineTo(28, 56); g.stroke(); // (the feathers' lines)
     t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
@@ -65,6 +68,9 @@ export class Folk {
   /** The givers' marks, one sprite each (made with the town; shown as their quests stand). */
   private marks: THREE.Sprite[] = [];
   private want: GiverMark[] = [];
+  /** The flight master's wing, and whether it's green (a flight path to learn). */
+  private wing: THREE.Sprite | null = null;
+  private flightNew = false;
   /** The flight master's gryphon on its roost (if the town has one). */
   private mount: Figure | null = null;
 
@@ -128,7 +134,7 @@ export class Folk {
     for (const m of this.marks) this.group.remove(m);
     for (const w of this.group.children.filter(o => o.name === 'flight')) this.group.remove(w); // (the flight master's wing)
     if (this.mount) { this.group.remove(this.mount.root); this.mount = null; }
-    this.list = []; this.marks = [];
+    this.list = []; this.marks = []; this.wing = null;
     // The flight master's gryphon, perched in its bed of hay beside him (Steve, 2026-12-17; the hay is the town's own
     // piece, lm_hay_roost): the Wildcrest Gryphon's model, idling, its feet sunk a little in the hay. Not one of the folk:
     // it doesn't turn to look at you or walk.
@@ -159,7 +165,7 @@ export class Folk {
         if (f.flight) {
           const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: markTexture('wing'), transparent: true, depthWrite: false, depthTest: false }));
           sp.scale.set(MARK.size * 1.3, MARK.size * 1.95, 1); sp.renderOrder = 5; sp.position.set(f.at.x, MARK.y, f.at.z); sp.name = 'flight';
-          this.group.add(sp);
+          this.group.add(sp); this.wing = sp;
         }
         if (f.giver !== undefined) {
           const sp = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false, depthTest: false }));
@@ -167,8 +173,15 @@ export class Folk {
           this.marks[f.giver] = sp; this.group.add(sp);
         }
       }
-      this.setMarks(this.want);
+      this.setMarks(this.want); this.setFlightNew(this.flightNew);
     });
+  }
+
+  /** The flight master's wing: green while he has a flight path to teach you, gold once you know it. */
+  setFlightNew(fresh: boolean) {
+    this.flightNew = fresh;
+    const map = markTexture(fresh ? 'newwing' : 'wing');
+    if (this.wing && this.wing.material.map !== map) { this.wing.material.map = map; this.wing.material.needsUpdate = true; }
   }
 
   /** What each giver has over their head. */
