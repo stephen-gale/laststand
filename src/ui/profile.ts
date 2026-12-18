@@ -147,7 +147,7 @@ export function parseProfile(json: string | null): Profile {
     for (const [k, v] of Object.entries(worn)) { const it = upgradeItem(v as Record<string, unknown>); const slot = (k === 'weapon' ? 'main' : k) as GearSlot; if (it && GEAR_SLOTS.includes(slot) && slotsFor(it.kind).includes(slot)) out[slot] = it; }
     // A weapon in the off hand of a class that doesn't dual wield (the Paladin, the Druid) goes back into the bag.
     const off: Item[] = [];
-    for (const [k, it] of Object.entries(out)) if (it && !handsOf(p.cls, it.kind).includes(k as GearSlot)) { delete out[k as GearSlot]; off.push(it); }
+    for (const [k, it] of Object.entries(out)) if (it && !handsOf(p.cls, it.kind, 99).includes(k as GearSlot)) { delete out[k as GearSlot]; off.push(it); }
     p.worn = out;
     p.bag = [...p.bag.map(v => upgradeItem(v as unknown as Record<string, unknown>)).filter((x): x is Item => !!x), ...off];
     for (const it of [...Object.values(p.worn), ...p.bag]) if (it) learnLook(p, it); // (looks held before transmog came in)
