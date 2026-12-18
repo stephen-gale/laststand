@@ -458,8 +458,8 @@ the band's bottom up to five above it.
 
   **Looting** (Steve, 2026-12-17, as WoW): a collect quest's item goes into the body of the mob that drops it (by the
   quest's chance, and only while you still need more than the bodies lying about already hold), and a body with quest
-  items in it glitters gold and lies there till you loot it. Within **4.5 m** of one, a pouch button (**Loot**) shows over
-  the Hearthstone; tapping it, or tapping a glittering body, loots **every** such body within **14 m** at once (AoE
+  items in it glitters gold and lies there till you loot it. Within **4.5 m** of one, a pouch button (**Loot**) shows in the
+  pop-ups' row with Overpower and Execute (after them, all in a row when they're up); tapping it, or tapping a glittering body, loots **every** such body within **14 m** at once (AoE
   loot), each item floating up from its body. Looted bodies, and bodies with nothing in them, sink away **4 s** later
   (`CORPSE` in `src/engine/tuning.ts`). Slay quests count their kills as they fall, with no looting.
   A collect quest's items float up in quest yellow from the body as you loot it with a chime; the bar at the top counts them

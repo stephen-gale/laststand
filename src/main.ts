@@ -681,6 +681,7 @@ async function start() {
   autoRunBtn.addEventListener('pointerdown', e => e.preventDefault());
   autoRunBtn.addEventListener('click', () => { unlockAudio(); if (!paused && state.phase !== 'dead') controls.setAutoRun(!controls.autoRun); });
   lootBtn.innerHTML = LOOT_ICON;
+  procs.append(lootBtn); // (in the pop-ups' row, after Overpower and Execute: all three in a row when they're up)
   lootBtn.addEventListener('click', () => { if (!paused && state.phase === 'fight') pendingLoot = true; });
   deathBox.addEventListener('click', e => { if (!(e.target as HTMLElement).closest('button') || paused) return; if (state.phase === 'dead') pendingRelease = true; else if (canRevive(state)) pendingRevive = true; });
   // A tap casts it; held, its tooltip shows instead (and lifting then doesn't cast).
