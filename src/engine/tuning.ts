@@ -108,8 +108,8 @@ export const WANDER = { radius: 7, near: 0.35, speed: 1.1, wait: 2.5, waitMore: 
  *  as often as a camp did, and turns out a rare elite `rare` × as often; the area's cheer is for clearing all of it.
  *  An area a quest is done in has at least `quest` × the kills it needs on average (its need over its drop chance), so
  *  clearing the one area once nearly always does it (Steve, 2026-12-18): more than `count` where a quest asks for it. */
-export const SPREAD = { quest: 1.25, count: 10, gap: 12, reach: 20, lair: 18, link: 5, wander: 9, loot: 0.3, rare: 0.3 };
-export const CAMP = { wake: 90, sleep: 110, aggro: 8.5, leash: 22, respawn: 60, jitter: 0.25, rise: 1.2 }; // (wake: far off, out in the haze, so camps are already standing there when they come into view; Steve 2026-12-17 wanted mobs seen from further: 48 → 90 m) // respawn: s after it was killed that each enemy comes back on its own spot, wherever you are (Steve, 2026-12-17: by time, not distance), give or take `jitter` of it; one coming back in sight rises out of the ground over `rise` s
+export const SPREAD = { quest: 1.25, count: 10, gap: 18, reach: 30, lair: 18, link: 5, wander: 4, loot: 0.3, rare: 0.3 };
+export const CAMP = { wake: 90, sleep: 110, aggro: 7.5, leash: 22, respawn: 60, jitter: 0.25, rise: 1.2 }; // (wake: far off, out in the haze, so camps are already standing there when they come into view; Steve 2026-12-17 wanted mobs seen from further: 48 → 90 m) // respawn: s after it was killed that each enemy comes back on its own spot, wherever you are (Steve, 2026-12-17: by time, not distance), give or take `jitter` of it; one coming back in sight rises out of the ground over `rise` s
 /** Bodies (Steve, 2026-12-17, as WoW): one with quest items in it lies till you loot it; Loot within `reach` of one takes
  *  every such body within `aoe` (AoE loot). A body with nothing in it (or looted) sinks away after `fade` s. */
 export const CORPSE = { reach: 4.5, aoe: 14, fade: 4 };
