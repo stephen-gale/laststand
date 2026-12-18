@@ -223,9 +223,11 @@ body.menu #face { display: none; }
 #minimap { position: fixed; top: calc(env(safe-area-inset-top) + 8px); right: 8px; width: 104px; height: 104px; border-radius: 50%; z-index: 3; cursor: pointer;
   box-shadow: 0 0 0 2px #000, 0 0 0 4px #4e4838, 0 0 0 6px #b8ab88, 0 0 0 7px #5e5644, 0 0 0 8px #000, 0 4px 12px #000c; }
 body.menu #minimap { display: none; }
-/* The place you're in under the minimap (WoW's subzone): a planned zone's pocket, the road out to a neighbour, the city. */
-#subzone { position: fixed; top: calc(env(safe-area-inset-top) + 120px); right: 2px; width: 116px; text-align: center; z-index: 3; pointer-events: none;
-  font: 600 11px/1.2 var(--ui-font, serif); color: #f4d68a; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+/* The place you're in, beside the minimap (WoW's subzone): a planned zone's pocket, the road out to a neighbour, the city.
+   Level with the map's centre, running leftwards from its ring (right-aligned) so it never sits over the quest tracker below. */
+#subzone { position: fixed; top: calc(env(safe-area-inset-top) + 60px); right: 124px; max-width: calc(100vw - 132px); transform: translateY(-50%);
+  text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 3; pointer-events: none;
+  font: 600 12px/1.2 var(--ui-font, serif); color: #f4d68a; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
 body.menu #subzone { display: none; }
 #worldmap { position: fixed; inset: 0; z-index: 30; background: #0b0a08f2; padding: calc(env(safe-area-inset-top) + 56px) 12px 24px; }
 #worldmap[hidden] { display: none; }
