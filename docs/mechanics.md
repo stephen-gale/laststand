@@ -44,7 +44,8 @@ stats. Everything is saved in the browser (`warrior-character`).
   your level, dodge, parry, block; Strength,
   Stamina, Agility and Spirit: your level's, and gear's in green), then the **inventory** of **24**: a grid of item
   icons, each with a green ▲ or red ▼ when it's worth more or less than what's worn in its slot (for a one-handed
-  weapon, the lesser of the two hands; none when equal; ▲ for an empty slot). Its worth is its item level plus its
+  weapon, the lesser of the two hands; none when equal; ▲ for an empty slot). Its worth is its item level (for armour and weapons, the
+  level its shown Armour or Damage stands for, so a level up that rounds to the same armour gains nothing) plus its
   attributes, weighted by class: each point of the main attribute (a Warrior's Strength, a Hunter's Agility) 1, of
   Stamina 0.5, of the other one (a Warrior's Agility, a Hunter's Strength) 0.3, of Spirit 0.25. Tap one to compare it with
   what's worn (base and stat differences) and Equip it (a one-handed weapon: Main hand or Off hand) or Discard it;

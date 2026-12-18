@@ -17,6 +17,11 @@ describe('gear comparison', () => {
     const q = { cls: 'knight', level: 12, worn: { chest: str }, bag: [] } as never;
     expect(compare(q, ring(12, { agi: 7 }))).toBe('down');
   });
+  it('goes by the armour you see, not the item level: a level up with the same armour and a point less Spirit is worse', () => {
+    const worn = ring(7, { str: 2, spi: 3 }), next = ring(8, { str: 2, spi: 2 });
+    expect(compare({ cls: 'knight', level: 8, worn: { chest: worn }, bag: [] } as never, next)).toBe('down');
+    expect(compare({ cls: 'knight', level: 8, worn: { chest: worn }, bag: [] } as never, { ...next, armour: 12 })).toBe('up');
+  });
 });
 
 describe('transmog', () => {
