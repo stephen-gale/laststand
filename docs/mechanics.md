@@ -93,9 +93,9 @@ stats. Everything is saved in the browser (`warrior-character`).
   far as the money goes. Ranks add more than damage, as WoW's (`RANK.extra`): each rank past the first lengthens
   Charge's stun by 0.1 sec and gives 1 more rage, and lengthens Thunder Clap's slow by 1 sec and Concussive Shot's by
   0.5 sec (Concussive Shot gives 1 more Focus too); their twins likewise. Each row says what it teaches: a new ability its line, a new rank its gain over the one before
-  in green, in numbers with your gear as it stands ("+11 damage (146 → 157)": `abilityDamage` in
-  `talents.ts`, against a mob of your level, before crits; only a move's own bonus grows by rank, so Heroic Strike's
-  and Cleave's swing part doesn't), a new ability what it hits for; tapping a row opens the ability's whole
+  in green ("+11 damage (146 → 157)"), a new ability what it hits for, by each rank's own figure as WoW's tooltips
+  give it (`abilityFigure` in `talents.ts`: fixed by the rank alone, not gear, talents or level; Heroic Strike's,
+  Cleave's and Arcane Shot's the bonus on top of the swing or shot, "+44 damage"); tapping a row opens the ability's whole
   tooltip for that rank, with "vs Rank N" as the bag's gear comparison and a Train button. The ability's tooltip shows its rank and "Rank N waiting at the …" when one is. Characters from
   before ranks have every rank of what they'd trained that their level allows.
 - **A new character** starts with a poor (grey) **Worn Shortsword** and **Battered Buckler** on and nothing else.

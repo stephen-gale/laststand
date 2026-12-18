@@ -10,7 +10,7 @@ import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
-import { MAX_LEVEL, abilityDamage, withRank, rankGain, MOB, con, zoneBand, questLevel, type QuestDef, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
+import { MAX_LEVEL, abilityFigure, withRank, rankGain, MOB, con, zoneBand, questLevel, type QuestDef, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
 import { sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
@@ -376,14 +376,15 @@ async function start() {
       + `<div class="row"><span>Instant</span><span>${cd ? `${+cd.toFixed(1)} sec cooldown` : ''}</span></div>`
       + `<p class="what">${LEARN_LINE[id] ?? ''}.</p>${detail[base] ? `<p class="num">${detail[base]}</p>` : ''}${dmgLine(id, at?.rank)}${learned}`;
   };
-  /** An ability's damage as you stand, in numbers (Steve 2026-12-18): "48 damage", "… to each", "… over 9 sec". */
-  const dmgText = (d: NonNullable<ReturnType<typeof abilityDamage>>) => `${d.amount} damage${d.each ? ' to each' : d.over ? ` over ${d.over} sec` : ''}`;
-  const dmgLine = (id: AbilityId, rank?: number) => { const d = abilityDamage(state, id, rank); return d ? `<p class="dmg">${dmgText(d)}</p>` : ''; };
+  /** A rank's own figure, as WoW's tooltips (Steve 2026-12-18): "44 damage", "+44 damage" (on top of a swing or shot),
+   *  "… to each", "… over 9 sec". */
+  const dmgText = (d: NonNullable<ReturnType<typeof abilityFigure>>, id?: AbilityId) => `${id && ['heroic', 'cleave', 'arcane'].includes(TWIN[id] ?? id) ? '+' : ''}${d.amount} damage${d.each ? ' to each' : d.over ? ` over ${d.over} sec` : ''}`;
+  const dmgLine = (id: AbilityId, rank?: number) => { const d = abilityFigure(state, id, rank); return d ? `<p class="dmg">${dmgText(d, id)}</p>` : ''; };
   /** What a rank adds over the one before, as the bag's gear comparison: "vs Rank 2", then the gain in green, in
    *  damage with your gear as it stands (and the share it is). */
   const rankUp = (id: AbilityId, rank: number) => {
     if (rank < 2) return '';
-    const a = abilityDamage(state, id, rank - 1), b = abilityDamage(state, id, rank);
+    const a = abilityFigure(state, id, rank - 1), b = abilityFigure(state, id, rank);
     const plus = a && b ? `+${b.amount - a.amount} damage` : `+${Math.round(rankGain(id, rank) * 100)}% damage`;
     return `<div class="vs"><div class="diff">${[plus, ...rankExtras(id, rank)].map(x => `<span class="plus">${x}</span>`).join('')}</div></div>`;
   };
@@ -1300,9 +1301,9 @@ async function start() {
     // gain over the one before in green; tap the row for the whole tooltip.
     const does = (r: Row) => r.id === 'riding' ? `+${pc(MOUNT.speed)} speed`
       : r.st !== 'known' && r.n > 1 ? upLine(r.id as AbilityId, r.n)
-      : `${LEARN_LINE[r.id] ?? ''}${(d => d ? ` · ${dmgText(d)}` : '')(abilityDamage(state, r.id as AbilityId, r.n))}`;
+      : `${LEARN_LINE[r.id] ?? ''}${(d => d ? ` · ${dmgText(d, r.id as AbilityId)}` : '')(abilityFigure(state, r.id as AbilityId, r.n))}`;
     const upLine = (id: AbilityId, n: number) => {
-      const a = abilityDamage(state, id, n - 1), b = abilityDamage(state, id, n);
+      const a = abilityFigure(state, id, n - 1), b = abilityFigure(state, id, n);
       const more = [a && b ? `+${b.amount - a.amount} damage` : `+${Math.round(rankGain(id, n) * 100)}% damage`, ...rankExtras(id, n)].join(', ');
       return `<span class="plus">${more}</span>${a && b ? ` (${a.amount} → ${b.amount})` : ''}`;
     };
