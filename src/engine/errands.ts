@@ -21,27 +21,43 @@ export function clearAt(seed: number, p: Vec, r = 0.8): boolean {
 }
 
 /** Where whoever's out at a landmark stands (a delivery's someone, and the quests they give): at its edge on the side
- *  towards the settlement, on open ground. The landmark missing from this layout: the first there is. */
+ *  towards the settlement, on open ground, and out of reach of every camp (Steve, 2026-12-18: not stood in the middle
+ *  of a load of murlocs), stepping further out for that if need be (NODE.safe). The landmark missing from this layout:
+ *  the first there is. Kept per layout and landmark (asked for every frame). */
+const contacts = new Map<string, Vec>();
 export function contactAt(seed: number, kind: MarkKind): Vec {
+  const key = `${seed}:${kind}`, had = contacts.get(key);
+  if (had) return { ...had };
   const z = zone(seed), marks = z.marks ?? [];
   const m = marks.find(o => o.kind === kind) ?? marks[0];
   if (!m) return { ...z.flight.at };
   const a0 = Math.atan2(z.flight.at.z - m.z, z.flight.at.x - m.x);
-  for (const d of [m.r + 1.5, m.r + 3, m.r + 5, m.r + 8])
-    for (let k = 0; k < 12; k++) {
+  const campGap = (p: Vec) => z.camps.reduce((d, c) => Math.min(d, Math.hypot(c.x - p.x, c.z - p.z)), Infinity);
+  let best: Vec | null = null, bestGap = -1;
+  for (const d of [1.5, 3, 5, 8, ...NODE.out].map(o => m.r + o)) {
+    for (let k = 0; k < 14; k++) {
       const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.45, p = { x: m.x + Math.cos(a) * d, z: m.z + Math.sin(a) * d };
-      if (clearAt(seed, p, 0.9)) return p;
+      if (!clearAt(seed, p, 0.9)) continue;
+      const gap = campGap(p);
+      if (gap >= NODE.safe) { best = p; bestGap = Infinity; break; }
+      if (gap > bestGap) { best = p; bestGap = gap; } // (no spot out of reach: the one furthest from them)
     }
-  return { x: m.x + Math.cos(a0) * (m.r + 2), z: m.z + Math.sin(a0) * (m.r + 2) };
+    if (bestGap === Infinity) break;
+  }
+  const out = best ?? { x: m.x + Math.cos(a0) * (m.r + 2), z: m.z + Math.sin(a0) * (m.r + 2) };
+  contacts.set(key, out);
+  return { ...out };
 }
 
 /** The landmark a delivery goes to: one well away from where it's given (`from`), and not `not` (where the giver is). */
 export function destFor(seed: number, from: Vec, r: number, not?: MarkKind): MarkKind | null {
   const marks = (zone(seed).marks ?? []).filter(m => m.kind !== not);
   if (!marks.length) return null;
-  // (Somewhere well away, and where they'd be safe to stand: a landmark nobody hostile keeps, if there's one.)
-  const far = marks.filter(m => Math.hypot(m.x - from.x, m.z - from.z) >= NODE.far), calm = far.filter(m => !markMobs(m.kind).length);
-  const pool = calm.length ? calm : far.length ? far : marks;
+  // (Somewhere well away, and where they'd be safe to stand: a landmark nobody hostile keeps, and out of reach of every
+  // camp, if there's one.)
+  const z = zone(seed), safe = (m: { kind: MarkKind }) => { const p = contactAt(seed, m.kind); return z.camps.every(c => Math.hypot(c.x - p.x, c.z - p.z) >= NODE.safe); };
+  const far = marks.filter(m => Math.hypot(m.x - from.x, m.z - from.z) >= NODE.far), calm = (m: { kind: MarkKind }) => !markMobs(m.kind).length;
+  const pool = [far.filter(m => calm(m) && safe(m)), far.filter(safe), far.filter(calm), far].find(p => p.length) ?? marks;
   return pool[Math.floor(r * pool.length)].kind;
 }
 

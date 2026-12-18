@@ -473,8 +473,9 @@ zones). Greens drop from two below the quest level up to five above that.
   their bodies 85% of the time (`CHAIN.fight`), so with the errands about **3 in 4** are (Steve, 2026-12-17). Killing a
   `gather` or `use` quest's mobs counts nothing towards it: only picking up or using its things does.
   **Errands** (`deliver`): a giver's **second step** is, 30% of the time (`CHAIN.deliver`), something to carry to
-  **someone out at one of the zone's landmarks** at least 70 m off (one nobody hostile keeps, if there is one; named
-  and drawn the same every time there: `contactOf`). Taken, it's ready at once: their gold **?** shows over them out
+  **someone out at one of the zone's landmarks** at least 70 m off (one nobody hostile keeps, if there is one; they
+  stand at its edge but at least 14 m from every camp (`NODE.safe`), stepping up to 25 m further out for it, and a
+  landmark where they can't comes last (Steve, 2026-12-18: not among the murlocs); named and drawn the same every time there: `contactOf`). Taken, it's ready at once: their gold **?** shows over them out
   there (and on the maps), and handed in to them, **their own quest follows there** (step 3), likelier on the mobs
   round that landmark (`CHAIN.local` 5×, camps within 45 m): **a chain led across the zone**. Given up, it waits
   with its giver again, for the same someone. Errands are never a giver's first quest.
