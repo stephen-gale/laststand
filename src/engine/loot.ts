@@ -96,6 +96,12 @@ export const armourType = (it: Item): ArmourType | undefined => (ARMOUR_KINDS.in
 const ARMOUR_KINDS: ItemKind[] = ['head', 'shoulders', 'chest', 'hands', 'legs', 'feet'];
 /** The Archer's quiver slot (the Mage's off-hand orb) opens at level 16 (as the Knight's off hand); none drop before. */
 export const QUIVER_LEVEL = 30;
+/** Pieces that come later, as WoW's (Steve, 2026-12-18): no helms or shoulders drop (or are a quest's reward) before
+ *  these levels. */
+export const KIND_LEVEL: Partial<Record<ItemKind, number>> = { head: 20, shoulders: 20 };
+/** Whether a kind of piece can drop for a character of `level` (two-handers once learned, quivers and orbs once their
+ *  slot opens, helms and shoulders from KIND_LEVEL). */
+const dropsAt = (k: ItemKind, level: number) => (k !== 'two' || level >= STYLE_LEVEL.two) && (k !== 'quiver' && k !== 'orb' || level >= QUIVER_LEVEL) && level >= (KIND_LEVEL[k] ?? 0);
 /** Whether a class can wear or wield an item (at a level: a quiver from QUIVER_LEVEL). */
 export function usable(cls: ClassId, it: Item, level = 99): boolean {
   if ((it.kind === 'quiver' || it.kind === 'orb') && level < QUIVER_LEVEL) return false;
@@ -277,7 +283,8 @@ export const ratingFor = (level: number) => Math.round(10 * levelScale(level));
 export const LOOT = {
   campChance: (level: number) => (level <= 20 ? 0.2 : 0.15), // (by your level: more in the first two tiers, short as they are)
   starterBelow: 10, // quests below this level reward a Recruit's piece you're missing (the first set, collected while it lasts)
-  quest: 1, blueChance: 0.1, blue: 1.5, reach: 2.6, rewardAfter: 1.6, // rewardAfter: s till a quest's reward comes to you
+  quest: 1, blueChance: 0.1, // blueChance: a camp's green is a blue instead (Steve 2026-12-18: blues only from mobs, never quests)
+  blue: 1.5, reach: 2.6, rewardAfter: 1.6, // rewardAfter: s till a quest's reward comes to you
   budget: (level: number) => 1 + Math.round(pace(level) * 0.6),
   weight: { one: 1.3, shield: 1.3, two: 2.6, ranged: 1.3, quiver: 0.5, orb: 0.5 } as Partial<Record<ItemKind, number>>, // (a quiver or an orb: half an item's points)
   /** Drops are all made for your own class (armour of your type, your weapons). Each kind of piece you don't yet hold in
@@ -379,7 +386,7 @@ export const starterGear = (cls: ClassId = 'knight'): Partial<Record<GearSlot, I
  *  the kinds that drop for you then you hold in it or better (worn or in the bag). */
 export function setProgress(items: (Item | undefined)[], cls: ClassId, level: number): { name: string; have: number; of: number } {
   const b = bracketOf(level), have = haveOf(items, cls);
-  const kinds = DROPS[cls].map(([k]) => k).filter(k => (k !== 'two' || level >= STYLE_LEVEL.two) && (k !== 'quiver' && k !== 'orb' || level >= QUIVER_LEVEL));
+  const kinds = DROPS[cls].map(([k]) => k).filter(k => dropsAt(k, level));
   return { name: BRACKETS_OF[cls][b], have: kinds.filter(k => (have[k] ?? -1) >= b).length, of: kinds.length };
 }
 /** `charLevel`: two-handed weapons only drop once you can use them (two-handed is learned at level 10). `cls`: whose
@@ -393,7 +400,7 @@ export function rollItem(seed: number, base: number, id: number, rarity: Rarity 
   const rolled = Math.min(30, Math.max(1, base) + Math.floor(r() * 6)); // (from the bottom of the mobs' band: mobBase)
   const level = starter ? Math.min(rolled, LOOT.starterBelow - 1) : rolled; // (`starter`: a Recruit's piece, one you're missing if any)
   const want = bracketOf(level);
-  const all = DROPS[forCls].filter(([k]) => (k !== 'two' || charLevel >= STYLE_LEVEL.two) && (k !== 'quiver' && k !== 'orb' || charLevel >= QUIVER_LEVEL));
+  const all = DROPS[forCls].filter(([k]) => dropsAt(k, charLevel));
   const missing = all.filter(([k]) => have && (have[k] ?? -1) < want);
   const drops = starter && missing.length ? missing : all.map(([k, x]): [ItemKind, number] => [k, x * (have && (have[k] ?? -1) < want ? LOOT.missing : 1)]);
   let w = r() * drops.reduce((a, [, x]) => a + x, 0), kind: ItemKind = 'head';

@@ -6,7 +6,7 @@ const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
 const newGame = (...a: Parameters<typeof freshGame>) => { const s = freshGame(...a); if (!a[2]?.recent?.paths) s.recent.paths = [...ZONES] as never; return s; };
 import { route } from './nav';
 import { type QuestId, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, TALENTS, XP, canLearn, talent, mods, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext } from './talents';
-import { BRACKETS_OF, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, stylesOf, usable, type Item } from './loot';
+import { BRACKETS_OF, CLASSES, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, stylesOf, usable, type Item } from './loot';
 import { CELL, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneAreas, BY_WATER, zoneKind, zoneSeed, type ZoneKind } from './world';
 import { CITY_NAME, SIDE_OUT, WALLED, doorOf, inTown } from './town';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
@@ -1179,6 +1179,14 @@ describe('gear', () => {
     for (let k = 0; k < 600; k++) { let it; [it, seed] = rollItem(seed, 12, k, 'green', 20, 'knight', { ...have, feet: 5 }); if (it.kind === 'feet') feet0++; }
     expect(feet).toBeGreaterThan(feet0 * 2);
   });
+  it('no helms or shoulders drop before level 20, as WoW (Steve 2026-12-18)', () => {
+    for (const cls of CLASSES) {
+      let seed = 11, early = 0, late = 0;
+      for (let k = 0; k < 300; k++) { let it; [it, seed] = rollItem(seed, 10, k, 'green', 19, cls, {}); if (it.kind === 'head' || it.kind === 'shoulders') early++; }
+      for (let k = 0; k < 300; k++) { let it; [it, seed] = rollItem(seed, 18, k, 'green', 20, cls, {}); if (it.kind === 'head' || it.kind === 'shoulders') late++; }
+      expect(early, cls).toBe(0); expect(late, cls).toBeGreaterThan(0);
+    }
+  });
   it('quests below level 10 reward Recruit\'s pieces you\'re missing', () => {
     const have: Partial<Record<string, number>> = {};
     let seed = 3;
@@ -1219,7 +1227,7 @@ describe('gear', () => {
     expect(names.size).toBeGreaterThan(40);
   });
 
-  it('a quest\'s reward is a blue about one time in ten', () => {
+  it('a quest\'s reward is never a blue (Steve 2026-12-18: blues only from mobs)', () => {
     let blues = 0, n = 0;
     const base = newGame(1);
     for (let seed = 1; seed <= 300; seed++) {
@@ -1231,7 +1239,7 @@ describe('gear', () => {
       if (drops.some(e => e.type === 'pickup' && e.item.rarity === 'blue')) blues++;
     }
     expect(n).toBeGreaterThan(250);
-    expect(blues / n).toBeGreaterThan(0.05); expect(blues / n).toBeLessThan(0.16);
+    expect(blues).toBe(0);
     const s = arena(['chieftain', 0, -1.8]); s.enemies[0].hp = 1; // (not the quest's: just a strong mob)
     expect(run(s, secs(0.5), { strike: true }).events.some(e => e.type === 'drop' || e.type === 'bodyDrop')).toBe(false);
   });

@@ -148,7 +148,7 @@ the band's bottom up to five above it.
   the log). The Marshal has more work once you're back (his part 3 on). Neither quest is ever offered by a zone (`off`).
   **Rewards to choose** (WoW's): every quest offers **3 items** (`CHAIN.rewards`), rolled when it's offered and shown on its
   card from the start under "Reward options:", none picked (icons with the green ▲ or red ▼ against what's worn; tap one to see it, again to close it), of your own class, each a
-  different kind of piece where it can be (pieces you're missing likelier, as drops), the first a blue 10% of the time.
+  different kind of piece where it can be (pieces you're missing likelier, as drops), always greens (Steve 2026-12-18: blues come only from mobs).
   Handing it in ("Choose your reward:", none picked), **tap the one you want** (Complete Quest waits till you do); it goes straight into your bag.
   Below level 6 a quest asks half as many, rounded up. A zone is picked from those with at least three quests it has
   enough of the right mobs for (at least need ÷ chance of them in **one mob area**, so it's done in the one place: Steve
@@ -522,7 +522,7 @@ the band's bottom up to five above it.
   skull on the maps lead back to your body. Within **14 m** of it, **Resurrect** brings you back where you stand, with
   **half** your health (rage, Focus, Mana and Energy as they were); the Hunter's pet comes to your side. No timer, no
   spirit healer, no sickness (nothing may run out with time). Each fall counts towards Deaths.
-- **Greens:** a cleared camp gives one **20%** of the time up to level 10, **15%** after (`LOOT.campChance`) (camps no longer count towards anything else).
+- **Greens:** a cleared camp gives one **20%** of the time up to level 10, **15%** after (`LOOT.campChance`) (camps no longer count towards anything else); **10%** of those are a **blue** instead (`LOOT.blueChance`; with rare elites, the only blues: quests give greens).
   **Gear is looted, not dropped on the ground** (Steve, 2026-12-17): the green goes into the body of the last of the camp
   to fall, a rare elite's blue and an epic into the killer's own body, and you take them with **Loot** along with any
   quest items (AoE, as above). A body with loot in it glows, pulsing, under a soft halo with bright glints drifting up off it (Steve: "needs to be more obvious"), all tinted by the best in it (purple an epic, blue a blue, green a green, gold quest items, grey only greys). Each item looted floats up over your head in its rarity's colour, as WoW's (grey, green, blue, purple), several at once stacked (Steve).
@@ -1784,7 +1784,7 @@ The Warrior wears **plate**, the Hunter **leather** and the Mage **cloth**. **Ev
 (2026-12-15: other classes' gear no longer drops; any already in a bag shows a red ✕ and "Warrior only", "Hunter only"
 or "Mage only" on its card, and can't be worn). **Drops fill in your set:** each kind of piece you don't yet hold (worn
 or in the bag, or picked up this run) in the class of the item dropping is **3×** as likely, so a tier's pieces come
-in before the next tier's (`LOOT.missing`, `haveOf`). Below level **6**, a quest's rewards (all three on offer) are always pieces of the first
+in before the next tier's (`LOOT.missing`, `haveOf`). **Helms and shoulders come later**, as WoW's (Steve 2026-12-18): none drop, nor are a quest's reward, before level **20** (`KIND_LEVEL`), so the first two sets are four armour pieces and the weapons. Below level **6**, a quest's rewards (all three on offer) are always pieces of the first
 class (Recruit's, Scout's, Linen) you don't yet hold, while any are missing (`LOOT.starterBelow`). The Character screen
 shows the set to collect under your level: your level's class and how many of the kinds that drop for you then you
 hold in it or better ("Iron set 5/8", green when full; `setProgress`). The Warrior's weapons are swords, axes, maces, polearms and

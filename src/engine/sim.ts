@@ -250,14 +250,14 @@ export function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?:
 }
 
 /** A quest's rewards to choose from (CHAIN.rewards, shown on its card from the start): items of your own class, each a
- *  different kind of piece where it can be (pieces you're missing likelier, as drops), one of them a blue now and then. */
+ *  different kind of piece where it can be (pieces you're missing likelier, as drops), all greens (Steve 2026-12-18:
+ *  blues come only from mobs). */
 function rollRewards(s: State): Item[] {
   const out: Item[] = [];
-  let b: number; [b, s.seed] = rand(s.seed);
   for (let n = 0; n < CHAIN.rewards; n++) {
     let item!: Item;
     for (let t = 0; t < 8; t++) {
-      [item, s.seed] = rollItem(s.seed, baseOf(s), s.nextId, n === 0 && b < LOOT.blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', s.have, s.level < LOOT.starterBelow); // (below level 6: Recruit's pieces you're missing, the first set)
+      [item, s.seed] = rollItem(s.seed, baseOf(s), s.nextId, 'green', s.level, s.cls ?? 'knight', s.have, s.level < LOOT.starterBelow); // (below level 6: Recruit's pieces you're missing, the first set)
       if (!out.some(o => o.kind === item.kind)) break;
     }
     s.nextId++; out.push(item);
@@ -438,7 +438,7 @@ function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false)
   done[g.where as Ground] = (done[g.where as Ground] ?? 0) + 1;
   gainXp(s, xp, s.player.pos, ev, true);
   const reward = g.rewards?.[pick] ?? g.rewards?.[0];
-  const give = (item?: Item) => bagFull ? dropItem(s, s.player.pos, ev, LOOT.blueChance, false, s.level < LOOT.starterBelow, item, true) : take(s, item ?? rollDrop(s, LOOT.blueChance, s.level < LOOT.starterBelow), ev);
+  const give = (item?: Item) => bagFull ? dropItem(s, s.player.pos, ev, 0, false, s.level < LOOT.starterBelow, item, true) : take(s, item ?? rollDrop(s, 0, s.level < LOOT.starterBelow), ev);
   if (reward) give(reward);
   else for (let n = 0; n < LOOT.quest; n++) give();
   if (g.dest) { g.out = g.dest; delete g.dest; } // (a delivery handed in: their quests are the ones that follow)
@@ -1988,12 +1988,12 @@ function updateCamps(s: State, ev: GameEvent[]) {
         // (A lone wanderer's area cheers once all of it is down.)
         const area = def.area, whole = area === undefined || s.camps.every(o => o.status === 'cleared' || defs.get(o.id)!.area !== area);
         if (whole) ev.push({ type: 'campCleared', id: c.id, boss: !!def.boss });
-        // Sometimes a green.
+        // Sometimes a green (now and then a blue).
         let r: number; [r, s.seed] = rand(s.seed);
         if (r < LOOT.campChance(s.level) * (area !== undefined ? SPREAD.loot : 1)) {
           // (In the body of the last of them to fall; on the ground only if no body's left.)
           const last = s.enemies.filter(e => e.camp === c.id && e.state === 'dead').sort((a, b) => a.t - b.t)[0];
-          if (last) intoBody(last, rollDrop(s), ev); else dropItem(s, def, ev);
+          if (last) intoBody(last, rollDrop(s, LOOT.blueChance), ev); else dropItem(s, def, ev, LOOT.blueChance);
         }
       }
       else if (dist > CAMP.sleep && mine.every(e => e.state === 'idle' || e.state === 'spawn' || e.state === 'home' || e.state === 'lying')) {
