@@ -8,7 +8,8 @@
   --text: #f4f1ea; --muted: #b8b0a2; --dim: #7a746a; --gold: #e8c872; /* (a soft antique gold: WoW's lemon #e8c872 looked cheap, Steve) */
   --btn-text: #f2e6c8; /* (button lettering: cream, not gold) */
   --title: 'Questfall Figures', 'Marcellus', 'Times New Roman', serif; --body: var(--title);
-  --quest: 'Metamorphous', 'Marcellus', serif; --num: 'Alegreya Sans', system-ui, sans-serif;
+  --quest: 'Metamorphous', 'Marcellus', serif; --zone: 700 1em 'Almendra', 'Metamorphous', serif; /* (the big titles: a zone's name, the level-up) */
+  --num: 'Alegreya Sans', system-ui, sans-serif;
   /* WoW's text outline, and its frames: a dialog's bevelled silver edge, a portrait's gold ring. */
   --outline: 0 0 1px #000, 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
   --frame: 0 0 0 1px #000, 0 0 0 2px #5a554c, 0 0 0 3px #cfc7b4, 0 0 0 4px #77705f, 0 0 0 5px #000;
@@ -17,6 +18,15 @@
   --btn: linear-gradient(#5e1c15, #42110c 55%, #2e0b08);
   --btn-edge: inset 0 0 0 1px #7e766a, inset 0 0 0 2px #140806, inset 0 1px 0 2px #ffffff12;
   --btn-alt: linear-gradient(#2a282d, #1a191d 55%, #121115);
+  /* The bars: WoW's colours, but deep and rich rather than neon (Steve 2026-12-18: "cheap and weak"), a soft sheen on top. */
+  --sheen: linear-gradient(#ffffff2a, #ffffff08 45%, transparent 55%, #0000002a);
+  --bar-hp: var(--sheen), linear-gradient(#3fa23a, #217a1e 55%, #145212);
+  --bar-rage: var(--sheen), linear-gradient(#b8362a, #8a1a12 55%, #5a0c08);
+  --bar-focus: var(--sheen), linear-gradient(#cf8040, #a85a1e 55%, #6e3608);
+  --bar-mana: var(--sheen), linear-gradient(#4462c8, #24409e 55%, #14266a);
+  --bar-energy: var(--sheen), linear-gradient(#d8c050, #b09a22 55%, #74640e);
+  --bar-xp: var(--sheen), linear-gradient(#9a4cc0, #6e2696 55%, #461262);
+  --bar-cast: var(--sheen), linear-gradient(#e2b85a, #b08428 55%, #74540e);
 }
 /* Marcellus's figures are old-style (a 1 like an I, a 0 like an O): Spectral's clear ones stand in for them. */
 @font-face { font-family: 'Questfall Figures'; src: url('@fontsource/spectral/files/spectral-latin-500-normal.woff2') format('woff2'); unicode-range: U+0030-0039; font-display: swap; }
@@ -57,9 +67,9 @@ body.menu #quests { display: none; }
 #hearth.hidden, body.menu #hearth { display: none; }
 /* Loot: a leather pouch in the pop-ups' row (with Overpower and Execute, after them), glinting gold, while a body with
    quest items in it is in reach (one tap loots every one near). */
-#loot { position: relative; flex: none; width: 70px; height: 70px; padding: 6px; border-radius: 50%; pointer-events: auto;
+#loot { position: relative; flex: none; width: 70px; height: 70px; padding: 0; border-radius: 50%; overflow: hidden; pointer-events: auto;
   background: radial-gradient(circle at 50% 35%, #5a3e1e, #1a1008 75%); border: 0; box-shadow: var(--frame-gold), 0 0 14px #ffd86088, 0 4px 10px #000a; animation: lootglint 0.9s ease-in-out infinite alternate; }
-#loot svg { width: 100%; height: 100%; display: block; }
+#loot img { width: 100%; height: 100%; display: block; border-radius: 50%; pointer-events: none; }
 #loot:active { transform: scale(0.94); filter: brightness(1.25); }
 @keyframes lootglint { to { box-shadow: var(--frame-gold), 0 0 24px #ffe490cc, 0 4px 10px #000a; } }
 #loot.hidden, body.menu #loot, body.ghost #loot, body.fallen #loot { display: none; }
@@ -80,9 +90,9 @@ body.menu #quests { display: none; }
 #castbar { position: fixed; left: 0; top: 0; width: 140px; height: 16px; border-radius: 3px; background: #000c; box-shadow: 0 0 0 1px #000, 0 0 0 2px #8a7a5a;
   pointer-events: none; z-index: 1; overflow: hidden; display: none; will-change: transform; }
 #castbar.on { display: block; }
-#castbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(#ffe27a, #d89a10); }
+#castbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--bar-cast); }
 #castbar span { position: absolute; inset: 0; display: grid; place-items: center; font: 700 11px var(--body); color: #fff; text-shadow: 0 1px 2px #000; }
-#castbar.stopped i { width: 100% !important; background: linear-gradient(#e0402a, #801808); }
+#castbar.stopped i { width: 100% !important; background: linear-gradient(#a8402c, #5a140a); }
 body.menu #castbar { display: none; }
 /* The target frame, top middle between the buttons and the mini map: a round portrait (its level on the frame) and its
    name over its health. A boss's (or his escort's) portrait has a gold, winged frame, as WoW's elites. */
@@ -97,10 +107,15 @@ body.menu #castbar { display: none; }
 /* A rare elite's: the same wings in silver, as WoW's rares. */
 #target.rare .pf { box-shadow: 0 0 0 2px #0a0809, 0 0 0 4px #c8d0dc, 0 0 10px #c8d0dc88; }
 #target.rare .pf::before, #target.rare .pf::after { background: linear-gradient(#ffffff, #8a96a8); }
+/* A mob you need for a quest: the gold quest sword over the portrait's top left, overlapping a little (Steve 2026-12-18). */
+#tgtquest { position: absolute; left: -8px; top: -8px; width: 24px; height: 24px; z-index: 2; pointer-events: none; }
+#tgtquest[hidden] { display: none; }
+#tgtquest svg { width: 100%; height: 100%; display: block; overflow: visible; }
+#tgtquest path { fill: #ffd24a; stroke: #000; stroke-width: 70px; stroke-linejoin: round; paint-order: stroke; }
 #target .info { width: 100%; display: grid; gap: 2px; text-align: right; }
 #target .info > span.long { font-size: 10px; letter-spacing: 0; }
 #target .bar { position: relative; height: 14px; border-radius: 2px; background: #000c; border: 1px solid #000; box-shadow: 0 0 0 1px #8a816c; overflow: hidden; }
-#target .bar i { position: absolute; right: 0; top: 0; bottom: 0; background: linear-gradient(#4ee83a, #12b80c 45%, #0a8a08); transition: width .15s ease-out; } /* (drains toward the portrait, mirrored) */
+#target .bar i { position: absolute; right: 0; top: 0; bottom: 0; background: var(--bar-hp); transition: width .15s ease-out; } /* (drains toward the portrait, mirrored) */
 #target .bar span { position: absolute; inset: 0; display: grid; place-items: center; font: 10px var(--body); color: #fff; text-shadow: var(--outline); }
 /* WoW's red error line near the top. */
 #err { position: fixed; left: 20px; right: 20px; top: 21%; text-align: center; font: 16px var(--body); color: #ff2020; text-shadow: var(--outline); opacity: 0; pointer-events: none; z-index: 4; }
@@ -184,7 +199,7 @@ body.menu #frames { display: none; }
 #xpbar .xp { position: absolute; left: 28px; right: 28px; bottom: calc(env(safe-area-inset-bottom) + 5px); height: 8px; /* (thick enough to see filling) */ border-radius: 2px; background: #000d; border: 1px solid #000; box-shadow: 0 0 0 1px #8a816c; overflow: hidden; }
 /* WoW's XP bar: purple, cut into twenty bubbles. */
 #xpbar .xp::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, transparent 0 calc(5% - 1px), #000c calc(5% - 1px) 5%); }
-#xpbar .xp i { background: linear-gradient(#c45ae8, #9418c0 50%, #5e0a82); }
+#xpbar .xp i { background: var(--bar-xp); }
 /* His portrait, bottom left above the XP bar: his head in a round bronze frame, the level badge on its lower left. */
 #face { position: relative; flex: none; width: 52px; height: 52px; padding: 0; border-radius: 50%; pointer-events: auto;
   background: radial-gradient(circle at 50% 35%, #3a3028, #0e0b0c 75%); border: 0; box-shadow: var(--frame-gold), 0 3px 8px #000c; }
@@ -194,16 +209,16 @@ body.menu #frames { display: none; }
 #face:active { transform: scale(.96); }
 body.menu #face { display: none; }
 .hp { position: relative; height: 13px; border-radius: 2px; background: #000c; border: 1px solid #000; overflow: hidden; box-shadow: 0 0 0 1px #8a816c; }
-.hp i { position: absolute; inset: 0; width: 100%; background: linear-gradient(#4ee83a, #12b80c 45%, #0a8a08); transition: width .15s; }
+.hp i { position: absolute; inset: 0; width: 100%; background: var(--bar-hp); transition: width .15s; }
 .hp span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; color: #fff; text-shadow: var(--outline); }
 .hp.low i { animation: lowhp .8s infinite alternate; }
 @keyframes lowhp { to { filter: brightness(1.35); } }
 /* Rage: a red bar under the green health bar. */
 .rage { height: 6px; border-radius: 1px; background: #000c; border: 1px solid #000; box-shadow: 0 0 0 1px #8a816c; overflow: hidden; }
-.rage i { display: block; height: 100%; width: 0; background: linear-gradient(#ff3a2a, #d40c06 50%, #8a0402); transition: width .15s; } /* (WoW's rage red) */
-.rage.focus i { background: linear-gradient(#ffb060, #ff8020 50%, #b04e08); } /* (the Hunter's Focus: WoW's orange) */
-.rage.mana i { background: linear-gradient(#5a7aff, #1030f0 50%, #0818a0); } /* (Mana: WoW's blue) */
-.rage.energy i { background: linear-gradient(#fffa80, #ffe800 50%, #c0a800); } /* (the Rogue's Energy: WoW's yellow) */
+.rage i { display: block; height: 100%; width: 0; background: var(--bar-rage); transition: width .15s; } /* (WoW's rage red) */
+.rage.focus i { background: var(--bar-focus); } /* (the Hunter's Focus: WoW's orange) */
+.rage.mana i { background: var(--bar-mana); } /* (Mana: WoW's blue) */
+.rage.energy i { background: var(--bar-energy); } /* (the Rogue's Energy: WoW's yellow) */
 .xp { height: 3px; border-radius: 1px; background: #0d0b0c; overflow: hidden; }
 .xp i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .3s; }
 /* Pause (and Stats on the home screen): a dark square with a bronze edge, top right. */
@@ -404,8 +419,11 @@ body.menu #tcycle { display: none; }
 }
 
 /* The banner (zone, level, camp cleared…): carved capitals between two fine rules, easing in and out. */
-#banner { position: fixed; left: 16px; right: 16px; top: 17%; z-index: 2; /* (in the clear space under the quest bar, above his floating health and rage) */ text-align: center; font: 32px/1.1 var(--title);
-  color: var(--gold); text-shadow: var(--outline), 0 2px 3px #000, 0 0 18px #000a; pointer-events: none; opacity: 0; padding: 10px 6px; }
+/* Strong, as WoW's zone text (Steve 2026-12-18: "the font needs to be strong"): a heavy old-style face cut out of a thick
+   black stroke (painted under the fill, so the letters keep their shape), warm gold, a soft shadow lifting it off the scene. */
+#banner { position: fixed; left: 12px; right: 12px; top: 17%; z-index: 2; /* (in the clear space under the quest bar, above his floating health and rage) */ text-align: center;
+  font: var(--zone); font-size: 36px; line-height: 1.05; color: #eed596; -webkit-text-stroke: 5px #0b0703; paint-order: stroke fill;
+  text-shadow: 0 3px 5px #000c, 0 0 20px #0009; pointer-events: none; opacity: 0; padding: 10px 6px; }
 #banner.show { animation: banner 1.8s cubic-bezier(.2, .7, .3, 1) forwards; }
 @keyframes banner { 0% { opacity: 0; } 14% { opacity: 1; }
   78% { opacity: 1; } 100% { opacity: 0; transform: translateY(-4px); } }
@@ -472,7 +490,7 @@ body.menu #hud, body.menu #buttons, body.menu #pause, body.menu #frames, body.me
 /* Home: the character's level, then the run level with arrows either side (locked until you've earned the next). */
 #overlay .char { display: grid; gap: 6px; justify-items: center; color: var(--muted); font-size: 16px; }
 #overlay .lvlbar { width: 200px; height: 5px; justify-self: center; }
-#overlay .lvlbar i { background: linear-gradient(#c45ae8, #9418c0 50%, #5e0a82); } /* (XP: WoW's purple) */
+#overlay .lvlbar i { background: var(--bar-xp); } /* (XP: WoW's purple) */
 .runlevel { display: flex; align-items: center; gap: 10px; }
 .runlevel div { display: grid; gap: 1px; min-width: 160px; justify-items: center; text-align: center; }
 .runlevel b { font: 700 17px var(--title); color: var(--gold); }
@@ -560,9 +578,11 @@ body.menu #hud, body.menu #buttons, body.menu #pause, body.menu #frames, body.me
 .homerow { margin-top: 30px; }
 
 /* The level-up: the banner bigger and brighter with a line under it, and a golden flash washing over the screen. */
-#banner.levelup { font-size: 34px; top: 15%; color: var(--gold); text-shadow: var(--outline), 0 0 18px #ffb84088, 0 2px 4px #000; }
+#banner.levelup { font-size: 40px; top: 15%; text-shadow: 0 3px 5px #000c, 0 0 22px #c8903a55; }
 #banner.levelup.show { animation: dingBanner 2.6s cubic-bezier(.2, .7, .3, 1) forwards; }
-#banner small { display: block; margin-top: 6px; font: 16px var(--body); color: #fff; }
+/* (the line under it: small spaced capitals, cream, on the same black stroke) */
+#banner small { display: block; margin-top: 8px; font: 14px var(--body); letter-spacing: .18em; text-transform: uppercase; color: #efe6d2;
+  -webkit-text-stroke: 3px #000; text-shadow: 0 2px 3px #000a; }
 @keyframes dingBanner { 0% { opacity: 0; transform: scale(1.6); filter: brightness(3); } 10% { opacity: 1; transform: scale(1); filter: brightness(1.6); }
   25% { filter: brightness(1); } 82% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
 body.ding::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 1;
@@ -907,14 +927,17 @@ body.menu #deathbox { display: none; }
 .itemcard.green { border-color: #b4b4b4; } .itemcard.blue, .itemcard.epic, .itemcard.poor { border-color: #b4b4b4; }
 .itemcard span { color: #fff; }
 
-/* Loading, kept clean (Steve, 2026-12-17): black, where you're going over a bar filling in a gold frame, in the middle.
-   Opaque, over everything. */
+/* Loading, kept clean (Steve, 2026-12-17): black, where you're going over a bar, in the middle. Opaque, over everything.
+   Quiet, not shiny (Steve 2026-12-18 found the bright red in a gold frame garish): a slim bar of dull ember red in a dark
+   bronze hairline, warming only at its leading edge. */
 .loading { position: fixed; inset: 0; z-index: 2; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;
   padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); background: #000; }
-.loading .where { position: relative; display: grid; gap: 12px; justify-items: center; width: 100%; }
-.loading .where b { font: 20px var(--title); color: var(--gold); text-shadow: var(--outline), 0 2px 8px #000; }
-.loading .lbar { position: relative; width: 72%; height: 14px; border-radius: 3px; background: #000; box-shadow: var(--frame-gold), 0 4px 14px #000; overflow: hidden; }
-.loading .lbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(#ff5a3a, #d8180a 45%, #8a0602); }
+.loading .where { position: relative; display: grid; gap: 16px; justify-items: center; width: 100%; }
+.loading .where b { font: var(--zone); font-size: 28px; color: #e9cf8e; -webkit-text-stroke: 4px #000; paint-order: stroke fill; }
+.loading .lbar { position: relative; width: 72%; height: 10px; border-radius: 2px; background: #0c0908; overflow: hidden;
+  box-shadow: inset 0 1px 3px #000, 0 0 0 1px #000, 0 0 0 2px #4a3a22, 0 0 0 3px #1a140c; }
+.loading .lbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(#9b3a22, #6e1d10 55%, #4a120a); box-shadow: inset 0 1px 0 #ffffff22; }
+.loading .lbar i::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 18px; background: linear-gradient(90deg, transparent, #e0874a66); }
 /* (how long the work takes isn't known: the bar runs most of the way at once and creeps on, as WoW's does) */
 .loading .lbar i.creep { animation: creep 6s cubic-bezier(.1, .7, .3, 1) forwards; }
 @keyframes creep { 0% { width: 4%; } 30% { width: 62%; } 100% { width: 94%; } }
@@ -939,6 +962,7 @@ body.menu #deathbox { display: none; }
 .purse { display: flex; justify-content: center; align-items: center; gap: .5em; margin: .2em 0 .5em; font-size: 1.05em; }
 .purse small { color: #c8b896; }
 .sellp { color: #c8b896; }
+hr.divider { width: 100%; max-width: 360px; height: 2px; margin: 14px auto 6px; border: 0; background: linear-gradient(90deg, transparent, #8a7a5c 20%, #c8b07a 50%, #8a7a5c 80%, transparent); opacity: .8; }
 .buyrow { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin: 6px auto; width: 100%; max-width: 360px; box-sizing: border-box; border: 1px solid var(--edge); border-radius: 4px; background: #0008; text-align: left; }
 .buyrow .bi { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--edge); border-radius: 3px; background: radial-gradient(circle at 40% 30%, #2a2426, #0e0b0c); }
 #overlay button.wide { display: block; width: 100%; max-width: 360px; margin: 6px auto; box-sizing: border-box; } /* (the Merchant's Sell all and Back: as wide as the bag row) */

@@ -1,16 +1,18 @@
 import * as THREE from 'three';
+import { asset } from './ui/asset';
 import { heightAt } from './ui/terrain';
 // Fonts (bundled, so it works offline), as WoW's: Marcellus for all the text (for Friz Quadrata), Metamorphous for
 // quest titles and the logo (for Morpheus), Spectral's figures (style.css), Alegreya Sans for the numbers flying off hits.
 import '@fontsource/marcellus/latin-400.css';
 import '@fontsource/metamorphous/latin-400.css';
+import '@fontsource/almendra/latin-700.css';
 import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, MOB, con, questLevel, type QuestDef, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
 import { sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
-import { awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
+import { awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { drawWorldMap, worldMapAt } from './ui/worldMap';
 import { WORLD_SEED, ZONES, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
@@ -36,14 +38,14 @@ import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, FRAMES_CLEAR, 
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigOf, popsOf } from './ui/classes';
 import { figureOf, loadModels, type ModelKey } from './ui/models';
 import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_NAMES, factionOf, raceOf, racesFor, type Faction, type RaceId } from './ui/races';
-import { View, LOOT_COLOURS, enemyFigure, idleClip } from './ui/view';
+import { View, LOOT_COLOURS, enemyFigure, enemyModel, enemyReady, idleClip, questMob } from './ui/view';
 import { GFX, GFX_CHOICES, GFX_DEFAULT, LOOKS, STANDOUT, U, applyLook, applyStandout, saveGfx, type Gfx } from './ui/gfx';
 import { MiniMap, type Goal, type Mark } from './ui/minimap';
 import { FLIGHT_NEW, type GiverMark } from './ui/folk';
-import { CITY_NAME, GIVER_SPOTS, inTown } from './engine/town';
+import { CITY_NAME, GIVER_SPOTS } from './engine/town';
 import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type SyncResult } from './ui/cloud';
 import { checkToken, getToken, setToken } from './ui/github';
-import { loadRun, saveRun, whereOf, type RunSave } from './ui/runSave';
+import { RUN_VERSION, loadRun, saveRun, staleRun, whereOf, type RunSave } from './ui/runSave';
 import { CharStage, RACE_SCENE } from './ui/charStage';
 import { activeId, characters, deleteCharacter, ensureTestCharacter, isStale, newCharacter, newcomer, renameCharacter, selectCharacter, TEST_ID } from './ui/roster';
 
@@ -102,13 +104,9 @@ const DICE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="
 /** A close cross (top right of a screen). */
 const CLOSE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 4.2 12 10.6l6.4-6.4 1.4 1.4-6.4 6.4 6.4 6.4-1.4 1.4-6.4-6.4-6.4 6.4-1.4-1.4 6.4-6.4-6.4-6.4z"/></svg>`;
 /** The Hearthstone: a smooth grey-blue stone with a glowing rune on it (our own drawing). */
-/** Loot's pouch: a drawstring bag of brown leather, tied with a gold cord, a coin's glint at its mouth. */
-const LOOT_ICON = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="lb" cx="38%" cy="40%" r="70%"><stop offset="0" stop-color="#c58a4a"/><stop offset=".6" stop-color="#8a5526"/><stop offset="1" stop-color="#4a2a10"/></radialGradient></defs>`
-  + `<path d="M22 22 Q14 30 12 42 Q11 55 32 56 Q53 55 52 42 Q50 30 42 22 Z" fill="url(#lb)" stroke="#2a1606" stroke-width="2"/>`
-  + `<path d="M23 22 Q20 12 26 10 L32 15 L38 10 Q44 12 41 22 Z" fill="#a8703a" stroke="#2a1606" stroke-width="2"/>`
-  + `<path d="M20 23 Q32 28 44 23" fill="none" stroke="#e8c050" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="25" r="3" fill="#ffe070" stroke="#6a4a10"/>`
-  + `<path d="M19 38 Q22 48 30 51" fill="none" stroke="#e0a868" stroke-width="2" stroke-linecap="round" opacity=".6"/>`
-  + `<path d="M32 2 L33.5 7 L38 8.5 L33.5 10 L32 15 L30.5 10 L26 8.5 L30.5 7 Z" fill="#fff4c0"/></svg>`;
+/** Loot's pouch: a painted drawstring purse of worn, stitched leather tied with a gold cord, coins and a ruby spilling
+ * from its mouth (scripts/blender/loot_icon.py, like the ability icons). */
+const LOOT_ICON = `<img src="${asset('abilities/loot.webp')}" alt="" draggable="false">`;
 const HEARTH_ICON = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hs" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#c9d2dc"/><stop offset=".6" stop-color="#7d8b9a"/><stop offset="1" stop-color="#3c4652"/></radialGradient><radialGradient id="hg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#d8f0ff"/><stop offset=".5" stop-color="#5fb0ff"/><stop offset="1" stop-color="#1e5fbf" stop-opacity="0"/></radialGradient></defs>`
   + `<path d="M32 6C46 6 56 16 57 31 58 47 47 58 32 58 17 58 6 47 7 31 8 16 18 6 32 6Z" fill="url(#hs)" stroke="#1b2028" stroke-width="3"/>`
   + `<circle cx="32" cy="33" r="17" fill="url(#hg)" opacity=".85"/>`
@@ -186,7 +184,13 @@ async function start() {
   ensureTestCharacter(); // (the top-level test character, always in the roster: roster.ts)
   const me = loadProfile(), hero = figureOf(me.cls, raceOf(me));
   const heroes = [hero, ...characters().map(r => figureOf(r.cls, r.race))]; // (every character's, for the character select's dais)
-  await loadModels(import.meta.env.BASE_URL, (d, t) => { $('load').style.width = `${d / t * 100}%`; }, [...new Set(heroes)]); // (the heroes' races' models, if not Human's)
+  // Only what's needed to start is waited for: the heroes, and the mobs about him where he left off (and the Druid's
+  // beasts, the pet); the rest come in the background (models.ts loadModels).
+  const run = loadRun(), here = run ? [...run.state.enemies.map(e => e.type), ...zone(run.state.worldSeed).camps.flatMap(c => c.enemies)] : [];
+  const need = [...new Set(here)].map(t => enemyModel(t)[0]);
+  if (me.cls === 'druid') need.push('bear', 'tiger');
+  if (run?.state.pet) need.push(PET_FAMILIES[run.state.pet.family].model as ModelKey);
+  await loadModels(import.meta.env.BASE_URL, (d, t) => { $('load').style.width = `${d / t * 100}%`; }, [...new Set(heroes)], need); // (the heroes' races' models, if not Human's)
 
   const view = new View(canvas, $('pops'), WORLD_SEED);
   view.setClass(me.cls, raceOf(me)); // (the Knight, the Archer or the Mage, as their race)
@@ -497,6 +501,7 @@ async function start() {
     return true;
   };
   controls.lookAbove = () => (view.cameraMode === 'behind' ? view.overHead().y : -1); // (the top-down view doesn't turn)
+  controls.lookAboveAuto = () => (view.cameraMode === 'behind' ? view.underFoot().y + 30 : -1); // (auto-running: over him steers too)
   controls.onLook = d => view.look(d);
   const resize = () => view.resize(innerWidth, innerHeight);
   addEventListener('resize', resize); resize();
@@ -573,7 +578,7 @@ async function start() {
   const giverName = (g: Giver, k: number) => g.status === 'done' && g.dest ? (g.out ? contactOf(g.where, g.out).name : giverOf(g.where as WildKind, g.at ?? k).name) : personOf(g, k).name;
   /** A zone's painted icon on the flight master's list (public/zones, scripts/blender/zone_icons.py; Steve 2026-12-16:
    *  to know them at a glance); the city's, the Alliance's lion. */
-  const zoneIcon = (k: ZoneKind) => k === 'town' ? `<i class="zi city">${gameIcon('faction_alliance')}</i>` : `<i class="zi"><img src="${import.meta.env.BASE_URL}zones/${k}.webp" alt=""></i>`; // (each zone goes by its WoW namesake)
+  const zoneIcon = (k: ZoneKind) => k === 'town' ? `<i class="zi city">${gameIcon('faction_alliance')}</i>` : `<i class="zi"><img src="${asset(`zones/${k}.webp`)}" alt=""></i>`; // (each zone goes by its WoW namesake)
   /** The flight master's list: your town, and every zone out in the wild (laid out afresh each time you fly there, so
    *  only the town has a name here), those your quests need marked with the quest sword. */
   const openFlight = () => {
@@ -747,6 +752,17 @@ async function start() {
   // goes black. Keep the run, and reload once the graphics come back, carrying on where you were.
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); keepRun(); });
   canvas.addEventListener('webglcontextrestored', () => { keepRun(); location.reload(); });
+  /** A run saved by an older version (an update changed the engine's State since): the zone it was in laid out as the
+   *  game lays it out now, with the character's place, health, resource and quests carried onto it (`carryOver`), so
+   *  coming back after an update is still straight back where you were. */
+  const fitRun = (r: RunSave | null): RunSave | null => {
+    if (!r || !staleRun(r)) return r;
+    try {
+      const k = zoneKind(r.state.worldSeed), sd = typeof r.state.seed === 'number' ? r.state.seed : (Math.floor(Math.random() * 1e9) % 1000000) + 1;
+      const fresh = newGame(sd, zoneSeed(townSeedOf(), k), buildOf(profile));
+      return { ...r, v: RUN_VERSION, state: carryOver(fresh, r.state), runTime: r.runTime || 0, runLost: r.runLost || 0 };
+    } catch { return null; } // (nothing to carry: a new run from the town)
+  };
   /** Carry on a saved run: just as it was, paused, with the character's talents and gear as they are now (they may have
    *  changed on another device). */
   const resumeRun = (r: RunSave) => {
@@ -861,7 +877,7 @@ async function start() {
   /** Enter world: back into the run left with Change character, just where he was (as WoW's logging back in), or, with
    *  none, a new one from his town. */
   const enterWorld = () => {
-    const r = loadRun();
+    const r = fitRun(loadRun());
     if (!r) { startRun(); return; }
     if (starting) return;
     starting = true; unlockAudio(); atHome(false);
@@ -1055,7 +1071,7 @@ async function start() {
   const itemTip = (el: HTMLElement, id: number) => {
     const it = profile.bag.find(i => i.id === id);
     if (!it) return;
-    const hands = handsOf(profile.cls, it.kind);
+    const hands = handsOf(profile.cls, it.kind, profile.level); // (no off hand till Dual Wield's learnt)
     const body = !usable(profile.cls, it, profile.level) ? '<button class="tdiscard alt slim">Discard</button>' : hands.length > 1
       ? `<div class="hands">${hands.map(h => `<div class="hand"><small class="hint">vs ${profile.worn[h]?.name ?? `empty ${SLOT_NAMES[h].toLowerCase()}`}</small><div class="diff">${diffLines(it, profile.worn[h])}</div><button class="tequip" data-hand="${h}">${SLOT_NAMES[h]}</button></div>`).join('')}</div>
         <button class="tdiscard alt slim">Discard</button>`
@@ -1134,18 +1150,21 @@ async function start() {
   const merchant = () => zone(state.worldSeed).town?.pieces.find(q => q.kind.startsWith('t_market_')) ?? null;
   /** Whether the merchant has anything for you: something in your bag to sell, or the next bag, affordable at your level. */
   const shopWorthIt = () => { const nb = nextBag(profile); return profile.bag.length > 0 || (!!nb && profile.level >= nb.level && (profile.gold ?? 0) >= nb.price); };
-  /** The merchant: your money; your bag, tap an item to see it and what it fetches, then Sell; Sell all (full width,
-   *  no "Are you sure?": Steve, 2026-12-18; it shows what it all fetches); and the next bag for sale (BAG), once your level's up to it. */
+  /** The merchant: your money; Buy above Sell with a divider between (Steve, 2026-12-18): the next bag for sale (BAG), once
+   *  your level's up to it; then your bag, tap an item to see it and what it fetches, then Sell; Sell all (full width,
+   *  no "Are you sure?": Steve, 2026-12-18; it shows what it all fetches). */
   const shopScreen = (refresh = false) => {
     statsBtn.classList.add('hidden');
     const nb = nextBag(profile), all = profile.bag.reduce((t, it) => t + sellPrice(it), 0);
     show(`<button id="shclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Merchant</h1>
       <div class="purse"><small>Your money</small>${money(profile.gold ?? 0)}</div>
-      <h2>Inventory <small>${profile.bag.length} / ${bagSize(profile)}</small></h2><small class="hint">Tap an item to sell it. What you wear isn't for sale.</small>
+      <h2>Buy</h2>
+      ${nb ? `<div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${gameIcon('bag')}</span><span class="bt"><b>${nb.name}</b><small>+${nb.slots} inventory slots · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : '<small class="hint">You have every bag there is.</small>'}
+      <hr class="divider">
+      <h2>Sell <small>${profile.bag.length} / ${bagSize(profile)}</small></h2><small class="hint">Tap an item to sell it. What you wear isn't for sale.</small>
       ${profile.bag.length ? `<div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
         return `<button class="cell" data-sell="${it.id}" aria-label="${esc(it.name)}">${itemIcon(it, 52)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}</div>`
         : '<small class="hint">Your bag is empty.</small>'}
-      ${nb ? `<h2>Bags</h2><div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${gameIcon('bag')}</span><span class="bt"><b>${nb.name}</b><small>+${nb.slots} inventory slots · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : ''}
       <button id="sellall" class="alt wide" ${profile.bag.length ? '' : 'disabled'}>Sell all${profile.bag.length ? ` <small>${money(all)}</small>` : ''}</button><button id="back" class="wide">Back</button>`, true, refresh);
     overlay.querySelectorAll<HTMLElement>('[data-sell]').forEach(el => el.addEventListener('click', () => {
       const id = Number(el.dataset.sell), it = profile.bag.find(i => i.id === id);
@@ -1426,7 +1445,7 @@ async function start() {
   };
   onSync(() => {});
   checkAchievements(profile.level, profile.worn, profile.bags); // (those already reached by what was counted before: earned quietly)
-  const saved = loadRun();
+  const saved = fitRun(loadRun());
   let home = false; try { home = sessionStorage.getItem('questfall-home') === '1'; } catch { /* storage unavailable */ }
   // (Enter world as another character: swapped in, the page reloaded, and in they go.)
   const enter = session(ENTER_KEY) === '1'; session(ENTER_KEY, null);
@@ -1447,18 +1466,20 @@ async function start() {
   // The target frame, top middle: what you've targeted (its portrait, level coloured by how it compares with yours,
   // its name and health); a boss's and his escort's framed in gold, as WoW's elites.
   const tface = new TargetFace($('tgtcv') as HTMLCanvasElement);
+  const tgtQuest = $('tgtquest'); tgtQuest.innerHTML = gameIcon('strike');
   let tgtKey = '';
   const drawTarget = (e: State['enemies'][number] | undefined) => {
     targetEl.hidden = !e || state.phase !== 'fight';
     if (!e) return;
     const k = `${e.id}|${e.type}`;
-    if (k !== tgtKey) {
+    if (k !== tgtKey && enemyReady(e.type)) { // (its portrait once its model's in)
       tgtKey = k;
       tface.show(e.type, () => enemyFigure(e.type), idleClip(e.type));
       tgtName.textContent = e.rare ?? ENEMY_NAMES[e.type];
       targetEl.classList.toggle('elite', e.camp === 0 || isBoss(e.type) || !!e.rare);
       targetEl.classList.toggle('rare', !!e.rare); // (a rare elite: the wings in silver)
     }
+    tgtQuest.hidden = !questMob(state, e); // (one you need for a quest: the quest sword over its portrait's top left, as by its health bar)
     const c = con(e.level, state.level);
     tgtLvl.textContent = c === 'skull' ? '??' : String(e.level); tgtLvl.className = `con ${c}`;
     tgtName.className = `${PASSIVE.includes(e.type) ? 'neutral' : `con ${c}`}${(e.rare ?? ENEMY_NAMES[e.type]).length > 13 ? ' long' : ''}`; // (its name in its level's colour, as the level: white in range, green below, red above; yellow for those that leave you be, as WoW's)
@@ -1697,7 +1718,7 @@ async function start() {
     // Those out in the zone by its landmarks (a delivery's someone, and the quests they give), their marks over them.
     view.contacts(state.givers.flatMap((g, k) => { const m = awayAt(g); return m && giverHere(state, k) ? [{ giver: k, at: giverAt(state, k), look: contactOf(g.where, m).look, mark: glyphOf(g) }] : []; }));
     // The Hearthstone: out of town; its cast bar while casting.
-    { const z = zone(state.worldSeed), t = z.town; hearthBtn.classList.toggle('hidden', !!p.flight || (z.kind === homeOf(state) && !!t && inTown(t, p.pos, 2) && p.hearthT <= 0)); } // (not in the town it brings you back to, nor on the gryphon)
+    hearthBtn.classList.toggle('hidden', !!p.flight); // (shown everywhere, its home town too; not on the gryphon)
     if (state.phase !== 'fight') hearthBtn.classList.add('hidden'); // (not as a ghost)
     lootBtn.classList.toggle('hidden', !canLoot(state)); // (by a body with quest items in it, or a quest's thing)
     { const n = nodeNear(state), use = !!n && questDef(state, n.quest).kind === 'use' && !state.enemies.some(e => e.state === 'dead' && (e.loot?.length || e.items?.length) && Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) <= CORPSE.reach);
@@ -1797,9 +1818,7 @@ void start();
 
 // Installable and playable offline (production builds only).
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && import.meta.env.PROD) {
-  // Check for a new version on every launch; when one takes over, reload once so it shows straight away.
-  const hadController = !!navigator.serviceWorker.controller;
-  let reloaded = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
+  // Check for a new service worker on every launch. No reload when one takes over (Steve 2026-12-18: the loading screen
+  // came twice): the page was fetched fresh anyway, and every file it asks for is by its hash (sw.js).
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
 }

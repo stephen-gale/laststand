@@ -1,4 +1,5 @@
 import { baked } from './bake';
+import { asset } from './asset';
 import { isGear, paintDetail, paintRole, paintHeights } from './paint';
 // The world on screen: a painted ground (grass, with the path and clearings worn to dirt) and scenery streamed in
 // 16 m chunks around the warrior. Each chunk draws its trees, rocks and ruins as instanced meshes (one draw per kind
@@ -27,7 +28,7 @@ const props = new Map<string, Promise<GLTF>>();
 export const loadProp = (kind: string) => {
   const file = ALIAS[kind]?.file ?? kind;
   let p = props.get(file);
-  if (!p) { p = loader.loadAsync(`${import.meta.env.BASE_URL}models/props/${file}.glb`); props.set(file, p); }
+  if (!p) { p = loader.loadAsync(asset(`models/props/${file}.glb`)); props.set(file, p); }
   return p;
 };
 /** Scenery drawn from another model, recoloured (and reshaped): the red canyons' sandstone is the KayKit rocks and the
@@ -159,7 +160,7 @@ const swapped = new Map<string, THREE.Texture>();
 function swapMap(name: string, like: THREE.Texture | null) {
   let t = swapped.get(name);
   if (!t) {
-    t = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}models/props/${name}.webp`);
+    t = new THREE.TextureLoader().load(asset(`models/props/${name}.webp`));
     t.flipY = false; t.colorSpace = THREE.SRGBColorSpace;
     if (like) { t.wrapS = like.wrapS; t.wrapT = like.wrapT; t.anisotropy = like.anisotropy; }
     swapped.set(name, t);

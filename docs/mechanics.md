@@ -44,16 +44,18 @@ stats. Everything is saved in the browser (`warrior-character`).
   your level, dodge, parry, block; Strength,
   Stamina, Agility and Spirit: your level's, and gear's in green), then the **inventory** of **24**: a grid of item
   icons, each with a green ▲ or red ▼ when it's worth more or less than what's worn in its slot (for a one-handed
-  weapon, the lesser of the two hands; none when equal; ▲ for an empty slot). Its worth is its item level plus its
+  weapon, the lesser of the two hands; none when equal; ▲ for an empty slot). Its worth is its item level (for armour and weapons, the
+  level its shown Armour or Damage stands for, so a level up that rounds to the same armour gains nothing) plus its
   attributes, weighted by class: each point of the main attribute (a Warrior's Strength, a Hunter's Agility) 1, of
   Stamina 0.5, of the other one (a Warrior's Agility, a Hunter's Strength) 0.3, of Spirit 0.25. Tap one to compare it with
-  what's worn (base and stat differences) and Equip it (a one-handed weapon: Main hand or Off hand) or Discard it;
+  what's worn (base and stat differences) and Equip it (a one-handed weapon: Main hand or Off hand, the Off hand offered only once Dual Wield is learnt (Steve, 2026-12-18); before, it just goes in the main hand) or Discard it;
   tap a worn piece to see it. Changes made from the pause menu work straight away.
 - **Selling is done at a merchant**, not from the Character screen (Steve, 2026-12-17): tap the city's **market**, or a
   settlement's market, the only place to sell (Steve 2026-12-18: every settlement has a market and a tavern, both
-  given every chance to fit), for the **Merchant**: your money, the inventory grid; tap an item to see it and its sell price and **Sell** it,
+  given every chance to fit), for the **Merchant**: your money, then **Buy** (the next **bag** for sale) above **Sell**, a divider between
+  (Steve 2026-12-18): the inventory grid; tap an item to see it and its sell price and **Sell** it,
   or **Sell all** (full width, showing what it all fetches) to empty the inventory at once, blues too (what's worn
-  stays; no "Are you sure?", Steve 2026-12-18); and the next **bag** for sale.
+  stays; no "Are you sure?", Steve 2026-12-18).
 - **Money** (Steve, 2026-12-17; `MONEY`, `BAG` and `JUNK` in `src/engine/tuning.ts`), in copper, shown as WoW's gold,
   silver and copper coins (100 to the next; `src/ui/money.ts`), kept on the character (`gold`). **Earned:** selling at
   a merchant (junk its own worth; gear `5 + 6 × item level` copper for a green, ×0.25 grey, ×2.5 blue, ×4 epic) and
@@ -174,7 +176,7 @@ the band's bottom up to five above it.
   each draw is weighted, never a round: a zone or quest not among them weighs 1, one `rank` places back
   1 − (1 − floor) × 0.6^rank (floor 0.15 for zones, 0.1 for quests), so the last zone flown to is about a seventh as
   likely, the one before about half, and so on. A new character, never flown anywhere, gets its first three in
-  the starting zone, the Goldmeadows (code name `plains`; Steve, 2026-12-15). A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · The Sunparched Reach"):
+  the starting zone, the Goldmeadows (code name `plains`; Steve, 2026-12-15). The Goldmeadows' woods are walked through (Steve, 2026-12-18): their trees, and the lone oaks and birches on its grass, don't block you; its boulders, the highland crags and the rock round the zone's edge still do (`Cave.woods`). A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · The Sunparched Reach"):
   **only kills in that zone count** for it, and it's handed in to its giver there. In the city, or with nothing left to do in the zone you're in, the maps and the arrow lead to the flight master (or, while the quests' zone's flight master isn't found, to the pass on the way there). A
   boss quest is a quest like any other (every zone has its boss's lair):
 
@@ -498,7 +500,7 @@ the band's bottom up to five above it.
 - **A quest handed in** gives its XP (by its level, as below) and the **reward you picked** of its three, **straight into your
   bag** (two-handed weapons only from level 10, when you can use them). With the bag full it drops at your feet instead, and
   stays there ("Bag full" as you reach it) till you've made room and walk over it.
-- **The Hearthstone** (a round button bottom left, hidden only inside the walls of the town it's set to): a **5 s**
+- **The Hearthstone** (a round button bottom left, always shown, even inside the town it's set to; hidden only on the gryphon and as a ghost): a **5 s**
   cast (he raises his hands in KayKit's `Spellcast_Long`, a blue light gathering round him), then you're **back at your
   home inn**, by the tavern's door, wherever you were (a short fade while it comes in). **No cooldown.** Moving, attacking, an ability, tapping an
   enemy stops it ("Interrupted"); each hit you take sets it back 1 s. It takes you off the horse and
@@ -1183,7 +1185,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   as well as a collect quest's item, as it's looted) floats up in quest yellow from the mob ("Goblin ear 3/12", "Bat slain 5/12").
 - **The target frame** (on the right, mirrored: its portrait, then name and health under it, the health draining toward the right): what you've targeted, its portrait (live,
   framed on its head), its level coloured by how it compares with yours (?? for a skull), its name and its health (with
-  numbers). A boss's and his escort's portrait has a gold, winged frame, as WoW's elites. Its debuffs (Rend, Sunder Armour, Poison Sting, Hunter's Mark) show as icons under its health, as over its health bar; his own frame has a row for his (none yet).
+  numbers). A boss's and his escort's portrait has a gold, winged frame, as WoW's elites. One you need to defeat for a quest (the same mobs as have the quest-yellow sword by their health bar) has that sword over its portrait's top left, overlapping the frame a little. Its debuffs (Rend, Sunder Armour, Poison Sting, Hunter's Mark) show as icons under its health, as over its health bar; his own frame has a row for his (none yet).
 - **The quest's objectives** (the camps with the taken quests' mobs, not yet cleared; a boss's lair; the boss once he's
   up; a giver with a quest done, their **?**; with nothing taken, the givers' **!**) are
   marked on the mini map (the three nearest; if none is in view, the nearest right at its edge with a gold pointer out to the rim, the way to go) and the full map (all) with the gold sword the quest's mobs have by

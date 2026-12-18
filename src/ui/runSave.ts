@@ -1,7 +1,8 @@
 // The run in progress, kept in the browser (`warrior-run`) so closing the app, or the phone unloading it, doesn't lose
 // it: the game's whole state (the engine's state is plain data) plus the bits main.ts keeps beside it. Saved when you
-// pause or leave the app, after each quest and every 10 s of play; cleared when the run ends. Bump RUN_VERSION when
-// the engine's State changes shape: an older save is then dropped rather than loaded wrong.
+// pause or leave the app, after each quest and every 10 s of play. Bump RUN_VERSION when the engine's State changes
+// shape: an older save is then not loaded as it is but carried over (`carryOver` in sim.ts: the zone laid out afresh,
+// the character's place, health, resource and quests kept), so an update never loses where you were.
 import type { State } from '../engine/types';
 import { markSaved } from './cloud';
 import { activeId } from './roster';
@@ -21,14 +22,17 @@ export function loadRun(): RunSave | null {
   try {
     const r = JSON.parse(localStorage.getItem(KEY) ?? 'null') as RunSave | null;
     const me = activeId();
-    return r && r.v === RUN_VERSION && !!r.state?.phase && !(r.char && me && r.char !== me) ? r : null; // (another character's: never)
+    return r && !!r.state && typeof r.state === 'object' && !(r.char && me && r.char !== me) ? r : null; // (another character's: never; one from an older version: carried over, `stale`)
   } catch { return null; }
 }
 
 /** Where a stored run left its character (the character select's line under their name), or null with none to go back to. */
 export function whereOf(json: string | null): string | null {
-  try { const r = JSON.parse(json ?? 'null') as RunSave | null; return r && r.v === RUN_VERSION && !!r.state?.phase ? r.where ?? null : null; } catch { return null; }
+  try { const r = JSON.parse(json ?? 'null') as RunSave | null; return r && !!r.state ? r.where ?? null : null; } catch { return null; }
 }
+
+/** A save from an older version (the engine's State has changed shape since): carried over rather than loaded as it is. */
+export const staleRun = (r: RunSave) => r.v !== RUN_VERSION;
 
 export function clearRun() {
   try { if (localStorage.getItem(KEY) !== null) { localStorage.removeItem(KEY); markSaved(); } } catch { /* storage unavailable */ }

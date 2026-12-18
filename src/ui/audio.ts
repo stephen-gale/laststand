@@ -7,6 +7,7 @@ let master: GainNode;
 let reverb: GainNode; // send to the reverb
 let noise: AudioBuffer;
 import { VOICE } from './voices';
+import { asset } from './asset';
 
 const VOLUME = 0.6;
 
@@ -61,16 +62,16 @@ let voices = 0;
 
 /** Load the recordings (in the background; until they arrive, only the synthesised layers play). */
 function loadSamples(c: AudioContext) {
-  const base = `${import.meta.env.BASE_URL}sounds/`;
+  const base = (f: string) => asset(`sounds/${f}`);
   for (const [key, files] of Object.entries(SAMPLES)) {
     buffers[key] = [];
     for (const f of files) {
-      fetch(`${base}${f}.ogg`).then(r => r.arrayBuffer()).then(b => c.decodeAudioData(b)).then(buf => { buffers[key].push(buf); }).catch(() => {});
+      fetch(base(`${f}.ogg`)).then(r => r.arrayBuffer()).then(b => c.decodeAudioData(b)).then(buf => { buffers[key].push(buf); }).catch(() => {});
     }
   }
   // The premium recordings (scripts/build-sfx.py): one sprite, each cue's takes cut back out of it by sfx.json.
-  Promise.all([fetch(`${base}sfx.json`).then(r => r.json() as Promise<Record<string, [number, number][]>>),
-    fetch(`${base}sfx.ogg`).then(r => r.arrayBuffer()).then(b => c.decodeAudioData(b))]).then(([index, sprite]) => {
+  Promise.all([fetch(base('sfx.json')).then(r => r.json() as Promise<Record<string, [number, number][]>>),
+    fetch(base('sfx.ogg')).then(r => r.arrayBuffer()).then(b => c.decodeAudioData(b))]).then(([index, sprite]) => {
     const data = sprite.getChannelData(0), sr = sprite.sampleRate;
     const cut = new Map<string, AudioBuffer>(); // (aliases share their takes)
     for (const [cue, takes] of Object.entries(index)) {
@@ -288,8 +289,11 @@ export const sfx = {
     burst('bandpass', 420 + hit * 90, 1500 + hit * 200, 0.28, 0.3, 1.2); play('draw', 0.9, { rate: 1 + hit * 0.08 }); },
   /** A skeleton getting up off the crypt floor: a dry rattle of bones. */
   awaken() { play('wood', 0.45, { rate: 1.9, vary: 0.15 }); play('stone', 0.3, { rate: 1.6, delay: 0.12, vary: 0.2 }); },
-  /** A quest item: a soft rising chime (a brighter one for the last). */
-  questItem(last: boolean) { tone('sine', 880, 1175, 0.12, 0.08); if (last) [988, 1319, 1568].forEach((f, k) => tone('triangle', f, f, 0.35, 0.09, k * 0.09)); },
+  /** A quest item: a soft rising chime (the last one's flourish is questReady's, which comes with it). */
+  questItem(last: boolean) { tone('sine', 880, 1175, 0.12, 0.08); if (last && !has('u_questReady')) [988, 1319, 1568].forEach((f, k) => tone('triangle', f, f, 0.35, 0.09, k * 0.09)); },
+  /** All of a quest's objectives done: a harp's glissando ringing out (Steve, 2026-12-18: the synth arpeggio it
+   *  replaces sounded like a mobile game); the old arpeggio if the sprite hasn't loaded. */
+  questReady() { if (has('u_questReady')) play('u_questReady', 0.6, { vary: 0, wet: 0.25 }); else this.questItem(true); },
   noRage() { tone('square', 180, 140, 0.08, 0.05); },
   /** A quest taken: a page turned and a short rising call. */
   /** A quest taken: a page turned and a faint rising chime (quieter: Steve, 2026-12-17). */
@@ -388,7 +392,7 @@ function startTrack(key: Ground) {
   if (!ctx || !musicGain) return;
   const n = TRACKS[key] ?? 1, k = (nextTrack[key] ??= Math.floor(Math.random() * n)) % n;
   nextTrack[key] = k + 1;
-  const el = new Audio(`${import.meta.env.BASE_URL}sounds/music_${key}${k ? `_${k + 1}` : ''}.ogg`);
+  const el = new Audio(asset(`sounds/music_${key}${k ? `_${k + 1}` : ''}.ogg`));
   el.crossOrigin = 'anonymous';
   const t = ctx.currentTime, gain = ctx.createGain(); gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(1, t + 6);
   ctx.createMediaElementSource(el).connect(gain).connect(musicGain);
@@ -428,7 +432,7 @@ const AMB_OF: Partial<Record<Ground, string>> = { crypt: 'haunted', town: 'fores
  *  city (Steve, 2026-12-17: "The birdsong in the first zone is annoying"). */
 const WIND_ONLY: Partial<Record<Ground, number>> = { plains: 600, town: 600 };
 const beds: Record<string, Promise<AudioBuffer | null>> = {};
-const bedOf = (key: string) => beds[key] ??= fetch(`${import.meta.env.BASE_URL}sounds/amb_${key}.ogg`).then(r => r.arrayBuffer()).then(b => ctx!.decodeAudioData(b)).catch(() => null);
+const bedOf = (key: string) => beds[key] ??= fetch(asset(`sounds/amb_${key}.ogg`)).then(r => r.arrayBuffer()).then(b => ctx!.decodeAudioData(b)).catch(() => null);
 type Loop = { key: string; gain: GainNode; src?: AudioBufferSourceNode; dead?: boolean };
 let ambGain: GainNode | null = null, ambLp: BiquadFilterNode | null = null, bed: Loop | null = null, fire: Loop | null = null, nextBells = 0, nextThunder = 0;
 function loop(key: string, into: GainNode, fadeIn: number, level = 1): Loop {
