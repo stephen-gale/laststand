@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { baseOf, questLevelOf, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, outgrownCut, townOf, homeTown, homeOf, innNear, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
+import { baseOf, questLevelOf, questTier, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, outgrownCut, townOf, homeTown, homeOf, innNear, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
 /** A game whose character has found every flight master (most tests fly about; flight paths have their own test). */
 /** A level from when the cap was 30, on today's scale for what unlocks at it (2L − 2: Rend 6 → 10). */
 const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
@@ -1658,6 +1658,26 @@ describe('zones', () => {
     expect(short).toBe(0);
   }, 30000);
 
+  it('a zone\'s first quests are of its easiest camps, and they get harder the more its givers give (RAMP)', () => {
+    const s0 = newGame(3, zoneSeed(3, 'town'));
+    for (const k of ZONES) {
+      const sd = zoneSeed(s0.townSeed, k), qs = zoneQuests(s0, k, sd), s = structuredClone(s0);
+      Object.assign(s, { questZone: k, zoneQuests: [], givers: [], quests: 5 });
+      const tiers: number[] = [];
+      for (let n = 0; n < 18; n++) { const id = freshQuest(s, k); if (!id) break; s.zoneQuests!.push(id); tiers.push(questTier(qs.find(q => q.id === id)!, sd)); }
+      expect(tiers.slice(0, 3), k).toEqual([0, 0, 0]);
+      const mean = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
+      expect(mean(tiers.slice(-6)), k).toBeGreaterThan(mean(tiers.slice(0, 6)) + 1);
+    }
+    // Back in a zone you've outgrown (Steve: not level 1 boars at a higher level): work at the camps of your level.
+    for (const [k, level] of [['plains', 12], ['haunted', 16]] as const) {
+      const sd = zoneSeed(s0.townSeed, k), qs = zoneQuests(s0, k, sd), s = structuredClone(s0);
+      Object.assign(s, { questZone: k, zoneQuests: [], givers: [], quests: 5, level });
+      const want = k === 'plains' ? 3 : 2;
+      for (let n = 0; n < 3; n++) { const id = freshQuest(s, k)!; s.zoneQuests!.push(id); const q = qs.find(x => x.id === id)!; if (killQuest(q)) expect(questTier(q, sd), `${k} ${id}`).toBeGreaterThanOrEqual(n < 2 ? want : want - 1); }
+    }
+  }, 30000);
+
   it('a quest names its zone: only kills there count, and away from it the guide leads to the flight master', () => {
     const s = take(arena(['canyonwolf', 0, -1.2]), 'dustpelts', 0, 'canyons');
     expect(objectives(s)).toEqual([zone(s.worldSeed).flight.at]);
@@ -2435,7 +2455,9 @@ describe('fresh quests', () => {
       return { where, quests };
     };
     // (Each set of quests is in one zone; a character never flown anywhere starts in the Highbough Wilds, so both have flown once.)
-    const plain = offers({ zones: ['cove'], quests: [] }), lately = offers({ zones: ['jungle', 'desert', 'swamp', 'cove'], quests: ['bones', 'ears'] });
+    // (The quest taken lately: the one offered most, a zone's easiest being the first offered: RAMP.)
+    const plain = offers({ zones: ['cove'], quests: [] }), top = Object.entries(plain.quests).sort((a, b) => b[1] - a[1])[0][0] as QuestId;
+    const lately = offers({ zones: ['jungle', 'desert', 'swamp', 'cove'], quests: [top, 'ears'] });
     // The last zone flown to is offered far less, the one before a little more, a zone not flown to lately more often.
     expect(lately.where.jungle).toBeLessThan(plain.where.jungle * 0.4);
     expect(lately.where.desert).toBeLessThan(plain.where.desert * 0.75);
@@ -2444,8 +2466,8 @@ describe('fresh quests', () => {
     expect(others(lately.where)).toBeGreaterThan(others(plain.where)); // (summed: one zone alone can tie by chance)
     // Never ruled out: the zone just flown to and the quest just taken still come up now and then.
     expect(lately.where.jungle).toBeGreaterThan(0);
-    expect(lately.quests.bones ?? 0).toBeLessThan((plain.quests.bones ?? 0) * 0.4);
-    expect(lately.quests.bones).toBeGreaterThan(0);
+    expect(lately.quests[top] ?? 0).toBeLessThan(plain.quests[top] * 0.4);
+    expect(lately.quests[top]).toBeGreaterThan(0);
   }, 60000); // (2,400 new games: fewer can tie the desert with the cave by chance)
 });
 
@@ -2569,7 +2591,7 @@ describe('objects in the world and errands (Steve, 2026-12-17)', () => {
     const s = newGame(3); s.questZone = 'plains'; there(s, 'plains');
     let fights = 0, all = 0;
     for (let k = 1; k <= 600; k++) {
-      s.seed = k * 7919; s.givers = [];
+      s.seed = k * 7919; s.givers = []; s.zoneQuests = Array(9).fill('none'); // (halfway through the zone's quests: RAMP aims mid-tier)
       for (const deliver of [false, true, false]) { // (a giver's three steps: the second may be an errand)
         const id = freshQuest(s, 'plains', undefined, { deliver })!, q = questDef(s, id);
         all++; if (killQuest(q) || q.kind === 'boss' || q.kind === 'wanted') fights++;

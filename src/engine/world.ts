@@ -723,6 +723,18 @@ export function zoneAreas(seed: number): EnemyType[][] {
   return [...by.values()];
 }
 const areasCache = new Map<number, EnemyType[][]>();
+/** The same, each mob with its camp's tier (for how hard a quest on them is: `questTier` in sim.ts). */
+export function zoneTiers(seed: number): { type: EnemyType; tier: number }[][] {
+  const hit = tiersCache.get(seed);
+  if (hit) return hit;
+  if (tiersCache.size > 64) tiersCache.clear();
+  const kind = zoneKind(seed), z = cached.get(seed) ?? (kind === 'town' ? townZone(seed) : biomeZone(seed, kind));
+  const by = new Map<string, { type: EnemyType; tier: number }[]>();
+  for (const c of z.camps) { const k = c.area !== undefined ? `a${c.area}` : `c${c.id}`; by.set(k, [...(by.get(k) ?? []), ...c.enemies.map(type => ({ type, tier: c.tier }))]); }
+  tiersCache.set(seed, [...by.values()]);
+  return [...by.values()];
+}
+const tiersCache = new Map<number, { type: EnemyType; tier: number }[][]>();
 
 /** A biome's zone: the whole grid one walled-in box of its open ground, the flight point
  *  near the middle of its south edge, camps harder the further you walk from it, the boss's lair in the room furthest

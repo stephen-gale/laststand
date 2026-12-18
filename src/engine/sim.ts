@@ -4,6 +4,7 @@ import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ARMED, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, DEFENCE, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove,
+  RAMP,
 } from './tuning';
 import type { CampState, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, QuestNode, Shot, Recent, State, Vec } from './types';
 import { contactAt, destFor, layNodes } from './errands';
@@ -16,7 +17,7 @@ import { BIOME_LABEL } from './names';
 import { WORLD_GRID, ZONE_PLANS } from './plans';
 import { placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
-import { CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneAreas, zoneMobs, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type ZoneKind, type CampDef, type Zone } from './world';
+import { CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneAreas, zoneMobs, zoneTiers, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type ZoneKind, type CampDef, type Zone } from './world';
 
 /** The zone you're in, and your city. */
 export const hereKind = (s: State): ZoneKind => zoneKind(s.worldSeed);
@@ -231,6 +232,20 @@ export function zoneQuests(s: State, k: ZoneKind, seed = zoneSeed(s.townSeed, k)
     : (!q.zones || (q.zones as ZoneKind[]).includes(k)) && (q.lie !== 'camps' || mobs.filter(e => q.from.includes(e)).length >= NODE.camps));
 }
 
+/** How hard a quest in a zone is: the lowest camp tier you could do it at (its kills all from camps of that tier or
+ *  below in one area, on average; things lying by camps, by that many of its mobs), a boss the top, an outlaw RAMP.wanted,
+ *  anything else (errands, things in the open or at landmarks) the easiest. */
+export function questTier(q: QuestDef, seed: number) {
+  const top = RAMP.tiers - 1;
+  if (q.kind === 'boss') return top;
+  if (q.kind === 'wanted') return RAMP.wanted;
+  const enough = killQuest(q) ? q.need / q.chance : q.lie === 'camps' ? NODE.camps : 0;
+  if (!enough) return 0;
+  const areas = killQuest(q) ? zoneTiers(seed) : [zoneTiers(seed).flat()];
+  for (let t = 0; t < top; t++) if (areas.some(a => a.filter(e => e.tier <= t && q.from.includes(e.type)).length >= enough)) return t;
+  return top;
+}
+
 /** The quests move: to a zone open at your level (ZONE_LEVEL) they've never been in, if there is one (the one opened
  *  earliest: a zone newly opened is where they go next, WoW's way on); else one picked at random, leaning hard away from
  *  those flown to lately (FRESH), never the one they were just in while another is open; and three quests from its
@@ -305,10 +320,21 @@ export function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?:
   if (!left.length) return null;
   // Most quests are to slay mobs or loot their bodies (Steve, 2026-12-17: 3 in 4): objects in the world now and then.
   const fights = left.filter(q => killQuest(q) || q.kind === 'boss' || q.kind === 'wanted'), things = left.filter(q => !killQuest(q) && q.kind !== 'boss' && q.kind !== 'wanted');
-  if (fights.length && things.length) { [r, s.seed] = rand(s.seed); left = r < CHAIN.fight ? fights : things; }
+  // Harder as the zone's givers give more (RAMP), or as you've outgrown its easier camps (the hardest tier whose mobs
+  // are no higher than you): those at or below that tier, if any (else the easiest left); the other sort (fights or
+  // things) if only it has any that easy.
+  const tierOf = new Map(left.map(q => [q.id, questTier(q, seed ?? zoneSeed(s.townSeed, k))]));
+  const base = mobBase(levelOf(k), s.difficulty), mine = Array.from({ length: RAMP.tiers }, (_, t) => t).filter(t => campLevel(base, t) <= s.level).pop() ?? 0;
+  const aim = Math.min(RAMP.tiers - 1, Math.max(mine, Math.floor(usedIn(s, k).length * RAMP.tiers / (GIVER_SPOTS * CHAIN.steps))));
+  const easy = (l: QuestDef[]) => l.some(q => tierOf.get(q.id)! <= aim);
+  if (fights.length && things.length) { [r, s.seed] = rand(s.seed); left = r < CHAIN.fight ? fights : things; if (!easy(left)) left = left === fights ? (easy(things) ? things : fights) : (easy(fights) ? fights : things); }
+  const cap = Math.max(aim, Math.min(...left.map(q => tierOf.get(q.id)!)));
+  left = left.filter(q => tierOf.get(q.id)! <= cap);
+  if (left.some(q => tierOf.get(q.id)! >= mine)) left = left.filter(q => tierOf.get(q.id)! >= mine); // (none of the camps you've outgrown while there's work at yours)
+  const ramp = (q: QuestDef) => RAMP.below ** (cap - tierOf.get(q.id)!);
   const kin = (q: QuestDef) => (chain.prev && q.from.some(e => chain.prev!.from.includes(e)) ? CHAIN.kin : 1) * (chain.near && q.from.some(e => chain.near!.includes(e)) ? CHAIN.local : 1);
   [r, s.seed] = rand(s.seed);
-  return left[pickWeighted(left.map(q => freshness(s.recent.quests.indexOf(q.id), FRESH.questFloor) * kin(q)), r)].id;
+  return left[pickWeighted(left.map(q => freshness(s.recent.quests.indexOf(q.id), FRESH.questFloor) * kin(q) * ramp(q)), r)].id;
 }
 
 /** A quest's rewards to choose from (CHAIN.rewards, shown on its card from the start): items of your own class, each a
