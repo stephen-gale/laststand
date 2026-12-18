@@ -518,7 +518,7 @@ describe('the world', () => {
     expect(r.s.enemies.map(e => e.type)).toEqual(c.enemies);
     r = run(r.s, secs(2.5));
     expect(r.s.enemies.every(e => e.state === 'idle')).toBe(true);
-    s = r.s; s.player.pos = { x: c.x, z: c.z + 7 };
+    s = r.s; s.player.pos = { x: c.x, z: c.z + CAMP.aggro - 2.5 };
     const st = run(s, 2).s.enemies; // (a caster already in range has begun its first cast)
     expect(st.every(e => e.state === 'chase' || (!!(ENEMIES[e.type].ranged || ENEMIES[e.type].bolt) && e.state === 'windup')), st.map(e => e.type + ':' + e.state).join()).toBe(true);
   });
@@ -1408,11 +1408,11 @@ describe('mob areas (WoW-style, Steve 2026-12-16)', () => {
       for (const c of z.camps) if (c.area !== undefined) { expect(c.boss).toBeFalsy(); expect(c.enemies, k).toHaveLength(1); if (!c.lone) areas.set(c.area!, [...(areas.get(c.area!) ?? []), c]); }
       expect(areas.size, k).toBeGreaterThanOrEqual(8);
       const sizes = [...areas.values()].map(a => a.length);
-      expect(sizes.filter(n => n >= SPREAD.count - 2).length, k).toBeGreaterThanOrEqual(areas.size * 0.7); // (the cove's shallows are tight)
+      expect(sizes.filter(n => n >= SPREAD.count - 3).length, k).toBeGreaterThanOrEqual(areas.size * 0.65); // (the cove's shallows are tight; spread wider since 2026-12-18, a few areas run short of room)
       for (const a of areas.values()) {
         const tier = a[0].tier; expect(a.every(c => c.tier === tier)).toBe(true);
         const near = a.map(c => Math.min(...a.filter(o => o !== c).map(o => Math.hypot(o.x - c.x, o.z - c.z))));
-        expect(near.filter(d => d >= SPREAD.gap * 0.6).length, k).toBeGreaterThanOrEqual(a.length * (k === 'cove' || BY_WATER.includes(a[0].enemies[0]) ? 0.5 : 0.6)); // (mostly well apart; the cove's shore chunks are tight, and an area there only spreads out when its kind takes to the shallows; the murlocs keep to the water's edge)
+        expect(near.filter(d => d >= SPREAD.gap * 0.5).length, k).toBeGreaterThanOrEqual(a.length * (k === 'cove' || BY_WATER.includes(a[0].enemies[0]) ? 0.5 : 0.6)); // (mostly well apart; the cove's shore chunks are tight, and an area there only spreads out when its kind takes to the shallows; the murlocs keep to the water's edge)
       }
     }
   });

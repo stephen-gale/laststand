@@ -829,7 +829,7 @@ export function spreadCamps(seed: number, camps: CampDef[], ok: (p: Vec, home: C
     for (let n = 0, many = homes[0].lone ? LONE : SPREAD.count; n < many; n++) {
       const home = homes[n % homes.length];
       // (The furthest apart it can be, within reach of its spot: a few tries each at a closer and closer spacing.)
-      for (let gap = SPREAD.gap, done = false; gap > SPREAD.gap * 0.5 && !done; gap *= 0.8) for (let t = 0; t < 14 && !done; t++) {
+      for (let gap = SPREAD.gap, done = false; gap > SPREAD.gap * 0.62 && !done; gap *= 0.8) for (let t = 0; t < 14 && !done; t++) {
         const a = r() * Math.PI * 2, d = Math.sqrt(r()) * SPREAD.reach, p = { x: home.x + Math.cos(a) * d, z: home.z + Math.sin(a) * d };
         if (!ok(p, home) || placed.some(o => Math.hypot(o.x - p.x, o.z - p.z) < gap) || out.some(o => o.area !== undefined && o.area !== area && Math.hypot(o.x - p.x, o.z - p.z) < SPREAD.gap)) continue;
         placed.push({ id: 0, x: p.x, z: p.z, enemies: [pick(r(), home.enemies)], tier: home.tier, ...(home.cave ? { cave: true } : {}), ...(home.lone ? { lone: true } : {}), area });
