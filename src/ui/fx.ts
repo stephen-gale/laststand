@@ -102,7 +102,7 @@ export class Fx {
     const el = document.createElement('div');
     el.className = `pop ${cls}`;
     el.textContent = label;
-    el.style.setProperty('--dx', `${(Math.random() - 0.5) * (over ? 24 : 40)}px`);
+    el.style.setProperty('--dx', `${(Math.random() - 0.5) * (over ? 70 : 40)}px`);
     const pop = { el, pos: v, over };
     this.place(pop);
     this.layer.appendChild(el); this.pops.add(pop);
@@ -113,7 +113,7 @@ export class Fx {
   private pops = new Set<{ el: HTMLElement; pos: THREE.Vector3; over?: THREE.Object3D }>();
   private place(p: { el: HTMLElement; pos: THREE.Vector3; over?: THREE.Object3D }) {
     const v = this.v3;
-    if (p.over) { p.over.getWorldPosition(v); v.y += 0.6 + heightAt(v.x, v.z); } else v.copy(p.pos); // (over: clear of the target's nameplate; figures stand at 0, the ground's height added in their shader)
+    if (p.over) { p.over.getWorldPosition(v); v.y += 0.4 + heightAt(v.x, v.z); } else v.copy(p.pos); // (over: clear of the target's nameplate; figures stand at 0, the ground's height added in their shader)
     v.project(this.camera);
     p.el.style.left = `${(v.x * 0.5 + 0.5) * 100}%`;
     p.el.style.top = `${(-v.y * 0.5 + 0.5) * 100}%`;
