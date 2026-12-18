@@ -500,7 +500,7 @@ the band's bottom up to five above it.
 - **A quest handed in** gives its XP (by its level, as below) and the **reward you picked** of its three, **straight into your
   bag** (two-handed weapons only from level 10, when you can use them). With the bag full it drops at your feet instead, and
   stays there ("Bag full" as you reach it) till you've made room and walk over it.
-- **The Hearthstone** (a round button bottom left, hidden only inside the walls of the town it's set to): a **5 s**
+- **The Hearthstone** (a round button bottom left, always shown, even inside the town it's set to; hidden only on the gryphon and as a ghost): a **5 s**
   cast (he raises his hands in KayKit's `Spellcast_Long`, a blue light gathering round him), then you're **back at your
   home inn**, by the tavern's door, wherever you were (a short fade while it comes in). **No cooldown.** Moving, attacking, an ability, tapping an
   enemy stops it ("Interrupted"); each hit you take sets it back 1 s. It takes you off the horse and
