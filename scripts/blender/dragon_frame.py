@@ -130,9 +130,9 @@ def build():
         if out.dot(Vector((p.x, 0, p.z))) < 0: out = -out
         r = R[i].x
         parts.append(cone('spine', p + out * r * 0.7, p + out * r * 1.9 - t * r * 0.9, r * 0.38))
-    # the head over the top, facing out to the right and a little up; jaw open
+    # the head over the top, facing left across the ring and a little up (Steve 2026-12-18); jaw open
     head0 = len(parts)
-    H = v(0.34, 1.52, -0.1); fwd = Vector((0.93, 0, 0.36)).normalized(); up = Vector((-fwd.z, 0, fwd.x))
+    H = v(0.4, 1.5, -0.1); fwd = Vector((-0.93, 0, 0.36)).normalized(); up = Vector((fwd.z, 0, -fwd.x))
     parts.append(blob('skull', H, (0.25, 0.19, 0.19), (0, -math.atan2(fwd.z, fwd.x), 0)))
     snout = tube('snout', [H + fwd * 0.05 + up * 0.05, H + fwd * 0.34 + up * 0.04, H + fwd * 0.6 - up * 0.0],
                  [0.15, 0.105, 0.065], seg=14, sub=6, flat=0.85)[0]
@@ -157,7 +157,7 @@ def build():
     parts.append(blob('brow', H + up * 0.09 + fwd * 0.13 + Vector((0, -0.1, 0)), (0.12, 0.05, 0.045), (0, -math.atan2(fwd.z, fwd.x) - 0.25, 0)))
     eye = blob('eye', H + up * 0.045 + fwd * 0.14 + Vector((0, -0.16, 0)), (0.038, 0.025, 0.028)); eye['eye'] = True; parts.append(eye)
     # the head drawn bigger than life, so it reads at a portrait's size
-    grow = Matrix.Translation(H + Vector((0.04, 0, 0.02))) @ Matrix.Scale(1.3, 4) @ Matrix.Translation(-H)
+    grow = Matrix.Translation(H + Vector((-0.02, 0, 0.02))) @ Matrix.Scale(1.3, 4) @ Matrix.Translation(-H)
     bpy.context.view_layer.update()
     for o in parts[head0:]: o.matrix_world = grow @ o.matrix_world
     # the wing, spread behind the shoulders: an arm to the wrist, fingers fanning out, a scalloped membrane between

@@ -543,7 +543,7 @@ zones). Greens drop from two below the quest level up to five above that.
   cast (he raises his hands in KayKit's `Spellcast_Long`, a blue light gathering round him), then you're **back at your
   home inn**, by the tavern's door, wherever you were (a short fade while it comes in). **No cooldown.** Moving, attacking, an ability, tapping an
   enemy stops it ("Interrupted"); each hit you take sets it back 1 s. It takes you off the horse and
-  turns auto attack off. A cast bar shows over his head.
+  turns auto attack off. A cast bar shows over his head, the inn's town under it.
 - **Your home inn** (Steve 2026-12-18): the city and **every settlement has a tavern**; tap it within `HEARTH.inn` (9 m) of
   its middle and its **innkeeper** asks "Make this inn your home" (Welcome back, if it already is), and the Hearthstone
   brings you there from then on ("<Town> is now your home"). Until you pick one it's **Lionsford's**, in the Goldmeadows
