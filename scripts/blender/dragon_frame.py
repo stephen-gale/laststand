@@ -14,9 +14,9 @@ LO, HI = -1.4, 2.2
 SPAN = HI - LO
 PX = 600
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'public', 'frames')
-# (the metal's own sheen keeps it bright, so the rare's is darkened after: Steve wanted a darker grey silver)
-SHADE = {'rare': 0.66}
-METALS = {'elite': ((0.95, 0.66, 0.24), (0.34, 0.2, 0.05)), 'rare': ((0.4, 0.42, 0.46), (0.07, 0.075, 0.09))}
+# (the metal's own sheen keeps it bright, so the rare's is darkened after: Steve wanted a darker grey silver, then a darker gold)
+SHADE = {'rare': 0.66, 'elite': 0.8}
+METALS = {'elite': ((0.82, 0.48, 0.1), (0.24, 0.11, 0.01)), 'rare': ((0.4, 0.42, 0.46), (0.07, 0.075, 0.09))}
 
 
 def link(o):
