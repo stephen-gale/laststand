@@ -138,6 +138,53 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   return s;
 }
 
+/** Logging back in after an update changed the game's shape (Steve 2026-12-18: "it should feel like I can instantly
+ *  jump back in"): `fresh` is a new game of the zone the old save was in (laid out as the game lays it out now), and
+ *  the character's own part of the old state is carried onto it: where they stood, their health and resource, their
+ *  quests (each giver's and how far along), the quest zone, a breadcrumb, this run's tallies, the chests' timers, the
+ *  pet, and a fall (the corpse). The camps start afresh. Anything in the old state that no longer makes sense (a quest
+ *  or zone that's gone, a spot that's now inside a wall) is left at the fresh game's. */
+export function carryOver(fresh: State, old: Partial<State>): State {
+  const s = fresh, z = zone(s.worldSeed);
+  const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+  const isZone = (k: unknown): k is ZoneKind => k === 'town' || (ZONES as string[]).includes(k as string);
+  const isQuest = (id: unknown) => QUESTS.some(q => q.id === id);
+  const keep = (f: () => void) => { try { f(); } catch { /* left at the fresh game's */ } };
+  const p = old.player;
+  keep(() => {
+    if (!p || p.flight) return; // (mid-flight: landed at the zone's flight point, as the fresh game is)
+    const at = { x: num(p.pos?.x, NaN), z: num(p.pos?.z, NaN) };
+    if (Number.isNaN(at.x) || Number.isNaN(at.z)) return;
+    collide(s.worldSeed, at, PLAYER.radius);
+    if (!standable(z, at)) return;
+    s.player.pos = at; s.player.facing = num(p.facing, s.player.facing);
+  });
+  keep(() => { if (p) { s.player.hp = Math.max(1, Math.min(s.player.maxHp, num(p.hp, s.player.hp))); s.player.rage = Math.max(0, num(p.rage, s.player.rage)); s.player.calm = num(p.calm, s.player.calm); if (p.shield !== undefined) s.player.shield = num(p.shield, 0); } });
+  keep(() => {
+    if (!Array.isArray(old.givers)) return;
+    const gs = old.givers.filter(g => g && isQuest(g.quest) && isZone(g.where) && ['offer', 'taken', 'done', 'turned'].includes(g.status)).map(g => ({ ...g, have: Math.max(0, num(g.have, 0)) }));
+    if (gs.length) s.givers = gs;
+  });
+  keep(() => { if (isZone(old.questZone)) s.questZone = old.questZone; });
+  keep(() => { if (Array.isArray(old.zoneQuests)) s.zoneQuests = old.zoneQuests.filter(isQuest); });
+  keep(() => { if (Array.isArray(old.hereQuests)) s.hereQuests = old.hereQuests.filter(isQuest); });
+  keep(() => { if (old.crumb === null || isZone(old.crumb)) s.crumb = old.crumb; });
+  keep(() => { s.quests = num(old.quests, s.quests); s.kills = num(old.kills, s.kills); s.xpRun = num(old.xpRun, s.xpRun); if (old.killsBy && typeof old.killsBy === 'object') s.killsBy = { ...old.killsBy }; });
+  keep(() => { if (Array.isArray(old.found)) s.found = [...old.found]; });
+  keep(() => { if (old.chests && typeof old.chests === 'object') s.chests = Object.fromEntries(Object.entries(old.chests).filter(([k]) => isZone(k))); });
+  keep(() => { if (old.place === null || typeof old.place === 'string') s.place = old.place; });
+  keep(() => { if (old.pet && s.pet && old.pet.family === s.pet.family) s.pet.hp = Math.max(1, Math.min(s.pet.maxHp, num(old.pet.hp, s.pet.hp))); });
+  keep(() => {
+    if (old.phase !== 'dead' && old.phase !== 'ghost') return;
+    const c = old.corpse;
+    if (!c || !Number.isFinite(c.x) || !Number.isFinite(c.z)) return;
+    s.phase = old.phase; s.corpse = { x: c.x, z: c.z };
+    if (s.phase === 'dead') { s.player.hp = 0; s.player.pos = { ...s.corpse }; }
+  });
+  keep(() => layOut(s)); // (the things for gather and use quests, laid out for this layout)
+  return s;
+}
+
 /** A new character's start (Steve 2026-12-18, as new humans in WoW start at the abbey): in Lionsford, its flight path
  *  known, facing its first giver (the Marshal), whose first quest is a simple one on the boars about it; handed in, he
  *  sends you to your class trainer in the city (`trainer`, handed in by tapping the trainer's building), and back there
