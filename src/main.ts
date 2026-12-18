@@ -4,6 +4,7 @@ import { heightAt } from './ui/terrain';
 // quest titles and the logo (for Morpheus), Spectral's figures (style.css), Alegreya Sans for the numbers flying off hits.
 import '@fontsource/marcellus/latin-400.css';
 import '@fontsource/metamorphous/latin-400.css';
+import '@fontsource/almendra/latin-700.css';
 import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
