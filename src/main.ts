@@ -104,13 +104,9 @@ const DICE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="
 /** A close cross (top right of a screen). */
 const CLOSE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 4.2 12 10.6l6.4-6.4 1.4 1.4-6.4 6.4 6.4 6.4-1.4 1.4-6.4-6.4-6.4 6.4-1.4-1.4 6.4-6.4-6.4-6.4z"/></svg>`;
 /** The Hearthstone: a smooth grey-blue stone with a glowing rune on it (our own drawing). */
-/** Loot's pouch: a drawstring bag of brown leather, tied with a gold cord, a coin's glint at its mouth. */
-const LOOT_ICON = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="lb" cx="38%" cy="40%" r="70%"><stop offset="0" stop-color="#c58a4a"/><stop offset=".6" stop-color="#8a5526"/><stop offset="1" stop-color="#4a2a10"/></radialGradient></defs>`
-  + `<path d="M22 22 Q14 30 12 42 Q11 55 32 56 Q53 55 52 42 Q50 30 42 22 Z" fill="url(#lb)" stroke="#2a1606" stroke-width="2"/>`
-  + `<path d="M23 22 Q20 12 26 10 L32 15 L38 10 Q44 12 41 22 Z" fill="#a8703a" stroke="#2a1606" stroke-width="2"/>`
-  + `<path d="M20 23 Q32 28 44 23" fill="none" stroke="#e8c050" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="25" r="3" fill="#ffe070" stroke="#6a4a10"/>`
-  + `<path d="M19 38 Q22 48 30 51" fill="none" stroke="#e0a868" stroke-width="2" stroke-linecap="round" opacity=".6"/>`
-  + `<path d="M32 2 L33.5 7 L38 8.5 L33.5 10 L32 15 L30.5 10 L26 8.5 L30.5 7 Z" fill="#fff4c0"/></svg>`;
+/** Loot's pouch: a painted drawstring purse of worn, stitched leather tied with a gold cord, coins and a ruby spilling
+ * from its mouth (scripts/blender/loot_icon.py, like the ability icons). */
+const LOOT_ICON = `<img src="${asset('abilities/loot.webp')}" alt="" draggable="false">`;
 const HEARTH_ICON = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hs" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#c9d2dc"/><stop offset=".6" stop-color="#7d8b9a"/><stop offset="1" stop-color="#3c4652"/></radialGradient><radialGradient id="hg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#d8f0ff"/><stop offset=".5" stop-color="#5fb0ff"/><stop offset="1" stop-color="#1e5fbf" stop-opacity="0"/></radialGradient></defs>`
   + `<path d="M32 6C46 6 56 16 57 31 58 47 47 58 32 58 17 58 6 47 7 31 8 16 18 6 32 6Z" fill="url(#hs)" stroke="#1b2028" stroke-width="3"/>`
   + `<circle cx="32" cy="33" r="17" fill="url(#hg)" opacity=".85"/>`
