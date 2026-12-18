@@ -1,11 +1,12 @@
 """Auto-run's boots and Use's gloves, painted like the ability icons (Steve, 2026-12-17: "They look cartoony. Have them
-match the style of other icons"): a glove and a boot for each kind of armour (plate, leather, cloth), modelled here,
+match the style of other icons"): a glove for each kind of armour (plate, leather, cloth) and one boot for them all
+(Steve, 2026-12-18), modelled here,
 lit and brushed (Kuwahara) as ability_icons.py does, rendered grey so the game can tint them in the colours of the pair
 he wears (src/ui/gearIcons.ts), with a mask saying which parts take the trim's colour and which keep their own.
 
     python3.11 scripts/blender/gear_icons.py -- - <out dir>
 
-Writes <out dir>/<slot>_<kind>.png (the grey painting, transparent round it), <slot>_<kind>_mask.png (red: the trim,
+Writes <out dir>/<slot>_<kind>.png (feet_boot.png for the boot) (the grey painting, transparent round it), <slot>_<kind>_mask.png (red: the trim,
 blue: parts that keep their own colour, such as a sole; the rest takes the main colour) and bg_<slot>.png (the dark
 painted backdrop, glowing). The game takes them as 128 px webp in public/gear-icons/:
     python3 -c "import glob,os;from PIL import Image;[Image.open(f).resize((128,128),Image.LANCZOS).save('public/gear-icons/'+os.path.basename(f)[:-4]+'.webp',lossless=f.endswith('_mask.png'),quality=90) for f in glob.glob('<out dir>/*.png')]"
@@ -149,51 +150,27 @@ def glove(kind):
     return objs, -24
 
 
-def boot(kind):
-    """A right boot from its outside, toe to the left (Steve, 2026-12-18: the first one "looks like a sock"): what makes
-    it read as a boot rather than a sock is a stiff shaft flaring to its top, a heel that juts out behind the ankle, a
-    long low foot with the instep sloping down to a pointed, slightly upturned toe, and a thick sole that follows the
-    foot, split into a raised heel block and the forefoot with the arch open between them."""
-    main, trim, own = mats(kind)
+def chunky_boot(kind):
+    """The one boot every armour shows (Steve, 2026-12-18: "always look like" the plain one, "chunkier though as still
+    looks like a sock a bit"): plain soft leather, no straps or plates, but heavy: a broad shaft flaring to a big
+    turned-down cuff, a bulging heel, a tall rounded toe box, and a thick sole with a heel block."""
+    main, trim, own = mats('leather')
     parts = [
-        ('cone', (0.22, 0, -0.5), (0.27, 0, 0.5), 0.25, 0.31),   # the shaft, widening up to its top
-        ('egg', (0.24, 0, -0.62), (0.3, 0.27, 0.26)),            # the ankle
-        ('egg', (0.36, 0, -0.74), (0.2, 0.25, 0.2)),             # the heel cup, jutting out behind
-        ('cap', (0.06, 0, -0.5), (-0.42, 0, -0.74), 0.2),        # the instep, sloping down
-        ('egg', (-0.38, 0, -0.8), (0.36, 0.27, 0.15)),           # the ball of the foot, low and wide
-        ('egg', (-0.8, 0, -0.81), (0.24, 0.2, 0.11)),            # the toe, narrowing to a point
+        ('cone', (0.2, 0, -0.45), (0.24, 0, 0.56), 0.46, 0.49),   # the shaft, broad and stiff
+        ('egg', (0.2, 0, -0.62), (0.5, 0.46, 0.36)),             # the ankle
+        ('egg', (0.5, 0, -0.72), (0.28, 0.42, 0.3)),           # the heel, bulging out behind
+        ('cap', (0.0, 0, -0.6), (-0.56, 0, -0.7), 0.36),      # the foot, high over the instep
+        ('egg', (-0.72, 0, -0.74), (0.38, 0.42, 0.3)),          # the toe box, broad and blunt
     ]
-    body = blob('boot', parts); body.data.materials.append(main)
+    body = blob('boot', parts, smooth=4); body.data.materials.append(main)
     objs = [body]
-    # the sole: the forefoot's, its toe turned up, and a raised heel block, with the arch open between them
-    objs.append(plate_bit('sole', (0.95, 0.5, 0.09), (-0.53, 0, -0.95), rot=(0, 2, 0), bend=-14)); objs[-1].data.materials.append(own)
-    objs.append(plate_bit('heel', (0.36, 0.48, 0.2), (0.32, 0, -1.0))); objs[-1].data.materials.append(own)
-    if kind == 'plate':
-        # a cuff at the top, a greave down the front of the shin, overlapping lames over the instep, a pointed toe cap
-        cuff = band('cuff', 0.38, 0.72, 0.32, 0.4, flat=0.95, thick=0.06)
-        for o in cuff: o.data.materials.append(trim); o.location.x += 0.27
-        objs += cuff
-        objs.append(plate_bit('greave', (0.2, 0.42, 0.95), (0.03, 0, -0.02), rot=(0, -3, 0))); objs[-1].data.materials.append(main)
-        for j, t in enumerate([0.15, 0.45, 0.75]):  # down the slope of the instep, each over the next
-            x, z = 0.06 - 0.48 * t - 0.447 * 0.13, -0.5 - 0.24 * t + 0.894 * 0.13
-            objs.append(plate_bit(f'sab{j}', (0.24, 0.48, 0.08), (x, 0, z), rot=(0, 26, 0))); objs[-1].data.materials.append(main)
-        objs.append(plate_bit('toe', (0.34, 0.42, 0.16), (-0.78, 0, -0.78), rot=(0, 6, 0))); objs[-1].data.materials.append(trim)
-        objs.append(plate_bit('kneecop', (0.2, 0.36, 0.3), (0.02, 0, 0.48))); objs[-1].data.materials.append(trim)
-    else:
-        # a cuff folded down over the top, and laces crossing up the front of the shaft (leather) or a strap and
-        # buckle round the ankle (cloth)
-        cuff = band('cuff', 0.22, 0.62, 0.33, 0.4, flat=0.95, thick=0.05, roll=False)
-        for o in cuff: o.data.materials.append(trim); o.location.x += 0.27
-        objs += cuff
-        if kind == 'leather':
-            for j, z in enumerate([-0.42, -0.24, -0.06, 0.12]):  # crossed laces up the front of the shaft
-                for a in (40, -40):
-                    objs.append(plate_bit(f'lace{j}{a}', (0.05, 0.04, 0.17), (0.08 + (z + 0.5) * 0.04 - (0.05 if j == 0 else 0), -0.24 - (z + 0.5) * 0.08, z), rot=(0, a, 0)))
-                    objs[-1].data.materials.append(own)
-        else:
-            objs.append(plate_bit('strap', (0.6, 0.58, 0.08), (0.2, 0, -0.42), rot=(0, -18, 0))); objs[-1].data.materials.append(own)
-            objs.append(plate_bit('buckle', (0.14, 0.08, 0.14), (0.24, -0.3, -0.43), rot=(0, -18, 0))); objs[-1].data.materials.append(trim)
-    return objs, -4
+    objs.append(plate_bit('sole', (1.78, 0.96, 0.2), (-0.2, 0, -1.02), bend=-10)); objs[-1].data.materials.append(own)
+    objs.append(plate_bit('welt', (1.86, 1.0, 0.07), (-0.18, 0, -0.9), bend=-10)); objs[-1].data.materials.append(own)  # where the upper's stitched to the sole
+    objs.append(plate_bit('heel', (0.5, 0.86, 0.18), (0.38, 0, -1.18))); objs[-1].data.materials.append(own)
+    cuff = band('cuff', 0.44, 0.84, 0.52, 0.57, flat=0.95, thick=0.08)
+    for o in cuff: o.data.materials.append(trim); o.location.x += 0.25
+    objs += cuff
+    return objs, -6
 
 
 def place(objs, tilt, at=(0.05, 0, 0.1), scale=1.0):
@@ -221,12 +198,12 @@ def render(sc, path, painted=True):
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     only = os.environ.get('ONLY')  # (ONLY=feet redraws just the boots)
-    for slot, build, scale in [('hands', glove, 1.45), ('feet', boot, 1.62)]:
+    for slot, build, scale in [('hands', glove, 1.45), ('feet', chunky_boot, 1.26)]:
         if only and slot != only: continue
         hot, dark, rim = GROUND[slot]
         sc = reset(); backdrop(rgb(hot), rgb(dark)); render_bg = os.path.join(OUT, f'bg_{slot}.png')
         sc.render.filepath = render_bg; bpy.ops.render.render(write_still=True)
-        for kind in KINDS:
+        for kind in (['boot'] if slot == 'feet' else KINDS):  # (one boot for every armour)
             sc = reset(); lights(rgb(rim))
             objs, tilt = build(kind); place(objs, tilt, scale=scale)
             render(sc, os.path.join(OUT, f'{slot}_{kind}.png'))

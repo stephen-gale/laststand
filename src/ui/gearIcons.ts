@@ -1,5 +1,5 @@
-// Auto-run's boots and Use's gloves, as he wears them, painted like the ability icons: a glove and a boot for plate,
-// leather and cloth painted in Blender (scripts/blender/gear_icons.py: grey, with a mask of their trim), tinted here in
+// Auto-run's boots and Use's gloves, as he wears them, painted like the ability icons: a glove for plate, leather and
+// cloth and one boot for them all, painted in Blender (scripts/blender/gear_icons.py: grey, with a mask of their trim), tinted here in
 // the colours of the pair he has on. Those colours are read off the real figure dressed as he is (race, set, transmog),
 // only that piece shown, close up, by one small renderer of their own: its main colour from the piece's lower part,
 // the trim's from its top (a boot's cuff, a glove's). Redrawn each time his gear changes (and while textures load).
@@ -107,11 +107,14 @@ export class GearIcons {
     });
   }
 
+  /** Which painting: one chunky boot whatever he wears (Steve, 2026-12-18), a glove for each kind of armour. */
+  private picture(kind: GearIconKind) { return kind === 'feet' ? 'feet_boot' : `${kind}_${this.make[kind]}`; }
+
   /** The painted piece over its painted ground, its grey tinted: the main colour, the trim's where the mask is red,
    *  its own (a sole, a strap) where it's blue. */
   private compose(kind: GearIconKind, { main, trim }: { main: number[]; trim: number[] }) {
     const redo = () => this.compose(kind, { main, trim });
-    const bg = img(`bg_${kind}`, redo), pc = img(`${kind}_${this.make[kind]}`, redo), mk = img(`${kind}_${this.make[kind]}_mask`, redo);
+    const bg = img(`bg_${kind}`, redo), pc = img(this.picture(kind), redo), mk = img(`${this.picture(kind)}_mask`, redo);
     if (![bg, pc, mk].every(i => i.complete && i.naturalWidth)) return;
     const read = (i: HTMLImageElement) => { const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d', { willReadFrequently: true })!; g.drawImage(i, 0, 0, S, S); return g.getImageData(0, 0, S, S); };
     const out = read(bg), p = read(pc).data, m = read(mk).data, o = out.data;
