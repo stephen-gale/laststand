@@ -573,6 +573,13 @@ async function start() {
     (window as unknown as { __trainer: unknown }).__trainer = () => { inRun = true; trainerScreen(); }; // (the class trainer's, likewise)
     window.__drop = () => { const p = state.player.pos, to = { x: p.x + 2, z: p.z - 3 }; state.loot.push({ id: 990, pos: to, item: { id: 990, kind: 'feet', name: 'Recruit\'s Sabatons of the Wolf', level: 3, armour: 4, suffixes: ['of the Wolf'], stats: { agi: 1, spi: 1 } } }); prev = state; view.launch(990, p.x - 2, p.z - 7, to.x, to.z); }; }
 
+  /** A line in the loot feed above the bag (#lootfeed): the last few kept, each fading by itself. */
+  const feed = (html: string) => {
+    const box = $('lootfeed'), el = document.createElement('div');
+    el.innerHTML = html; box.appendChild(el);
+    el.addEventListener('animationend', () => el.remove());
+    while (box.children.length > 4) box.firstElementChild!.remove();
+  };
   const showBanner = (text: string, sub = '') => {
     banner.innerHTML = `<span class="t">${text}</span>${sub ? `<small>${sub}</small>` : ''}`;
     banner.classList.toggle('levelup', !!sub);
@@ -587,7 +594,7 @@ async function start() {
   /** What a quest asks, and how far along it is. */
   const askLine = (q: QuestDef, g?: Giver) => q.id === 'trainer' ? `Visit your trainer at the ${CLASS_UI[profile.cls].trainer.name} in ${CITY_NAME}` : q.kind === 'collect' || q.kind === 'gather' ? `Collect ${q.need} ${q.items.toLowerCase()}` : q.kind === 'slay' ? `Slay ${q.need} ${q.items.split(' ')[0].toLowerCase()}`
     : q.kind === 'use' ? `${(q.ask ?? q.name).replace('{n}', String(q.need))}${q.tool ? ` with the ${q.tool.toLowerCase()}` : ''}`
-    : q.kind === 'deliver' ? `Take the ${q.item.toLowerCase()} to ${deliverTo(g)}` : q.kind === 'explore' ? `Scout ${scoutOf(q)}` : `Defeat ${q.items.replace(/^The /, 'the ')}`;
+    : q.kind === 'deliver' ? `Take the ${q.item.toLowerCase()} to ${deliverTo(g)}` : q.kind === 'explore' ? `Scout ${scoutOf(q)}` : q.outlaw ? `Bring ${q.item}` : `Defeat ${q.items.replace(/^The /, 'the ')}`;
   /** The landmark an Explore quest sends you to (once taken: its spot is by it), or "the place marked on your map". */
   const scoutOf = (q: QuestDef) => {
     const n = state.nodes?.seed === state.worldSeed ? state.nodes.list.find(o => o.quest === q.id) : undefined, z = n && zone(state.worldSeed);
@@ -662,7 +669,7 @@ async function start() {
     const who = personOf(g, k), said = storyOf(g), words = byGiver && g.status === 'done' ? said.done : byGiver && g.status === 'taken' ? said.wait || said.tell : said.tell;
     const errandDone = q.kind === 'deliver' && g.status === 'done';
     const kind = turnin ? '<p class="kind band">✔ Quest Complete</p>' : `<p class="kind">${g.status === 'offer' ? 'New Quest' : g.status === 'done' && !errandDone ? 'Quest complete' : 'Quest'}${(g.step ?? 1) > 1 ? ` · part ${g.step}` : ''}</p>`;
-    questCard.innerHTML = `<div class="card quest ${turnin ? `turnin${choose ? '' : ' picked'}` : g.status === 'offer' ? 'offer' : 'log'}"><button class="x" aria-label="Close">×</button>${kind}<h2>${q.name}</h2>`
+    questCard.innerHTML = `<div class="card quest ${turnin ? `turnin${choose ? '' : ' picked'}` : g.status === 'offer' ? 'offer' : 'log'}"><button class="x" aria-label="Close">×</button>${kind}<h2>${q.name}</h2>${q.outlaw && !turnin ? `<div class="wanted"><b>Wanted</b><span>${esc(q.outlaw.name)}</span></div>` : ''}`
       + `<p class="who">${esc(byGiver || g.status === 'offer' ? who.name : giverName(g, k))}</p><p class="story">${esc(words)}</p>${q.id === 'trainer' ? '<canvas class="hall"></canvas>' : ''}`
       + (turnin ? '' : `<h3>Quest Objectives</h3><p class="ask">${askLine(q, g)}</p><p class="where">${whereLine(aboutZone(g))}</p>${g.status !== 'offer' && !errandDone ? `<p class="prog${g.status === 'done' ? ' done' : ''}">${goalLine(q, g.have, g)}</p>` : ''}`)
       + `<h3>Rewards</h3>`
@@ -1136,7 +1143,7 @@ async function start() {
    *  one-handed weapon gets a column for each hand. Nothing for junk or what you can't wear. (The quest card's rewards.) */
   const versus = (it: Item) => {
     if (it.kind === 'junk' || !usable(profile.cls, it, profile.level)) return '';
-    const hands = handsOf(profile.cls, it.kind);
+    const hands = handsOf(profile.cls, it.kind, profile.level);
     const vs = (h: GearSlot) => esc(profile.worn[h]?.name ?? `empty ${SLOT_NAMES[h].toLowerCase()}`);
     if (hands.length > 1) return `<div class="vs hands">${hands.map(h => `<div class="hand"><small class="hint">vs ${vs(h)}</small><div class="diff">${diffLines(it, profile.worn[h])}</div></div>`).join('')}</div>`;
     return `<div class="vs"><small class="hint">vs ${vs(hands[0])}</small><div class="diff">${diffLines(it, profile.worn[hands[0]])}</div></div>`;
@@ -1580,14 +1587,14 @@ async function start() {
     if (k !== tgtKey && enemyReady(e.type)) { // (its portrait once its model's in)
       tgtKey = k;
       tface.show(e.type, () => enemyFigure(e.type), idleClip(e.type));
-      tgtName.textContent = e.rare ?? ENEMY_NAMES[e.type];
+      tgtName.textContent = e.rare ?? e.named ?? ENEMY_NAMES[e.type];
       targetEl.classList.toggle('elite', e.camp === 0 || isBoss(e.type) || !!e.rare);
       targetEl.classList.toggle('rare', !!e.rare); // (a rare elite: the wings in silver)
     }
     tgtQuest.hidden = !questMob(state, e); // (one you need for a quest: the quest sword over its portrait's top left, as by its health bar)
     const c = con(e.level, state.level);
     tgtLvl.textContent = c === 'skull' ? '??' : String(e.level); tgtLvl.className = `con ${c}`;
-    tgtName.className = `${PASSIVE.includes(e.type) ? 'neutral' : `con ${c}`}${(e.rare ?? ENEMY_NAMES[e.type]).length > 13 ? ' long' : ''}`; // (its name in its level's colour, as the level: white in range, green below, red above; yellow for those that leave you be, as WoW's)
+    tgtName.className = `${PASSIVE.includes(e.type) ? 'neutral' : `con ${c}`}${(e.rare ?? e.named ?? ENEMY_NAMES[e.type]).length > 13 ? ' long' : ''}`; // (its name in its level's colour, as the level: white in range, green below, red above; yellow for those that leave you be, as WoW's)
     tgtFill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`;
     tgtHp.textContent = `${Math.max(0, Math.ceil(e.hp))} / ${e.maxHp}`;
     // Its debuffs under its health, as over its bar (Rend, Sunder Armour; the Archer's Poison Sting, Hunter's Mark).
@@ -1607,7 +1614,7 @@ async function start() {
     const at = view.plateAt(e && e.state !== 'lying' && state.phase === 'fight' ? e.id : null);
     plate.hidden = !e || !at;
     if (!e || !at) return;
-    const c = con(e.level, state.level), name = e.rare ?? ENEMY_NAMES[e.type], k = `${e.id}|${name}|${e.level}|${c}`;
+    const c = con(e.level, state.level), name = e.rare ?? e.named ?? ENEMY_NAMES[e.type], k = `${e.id}|${name}|${e.level}|${c}`;
     if (k !== plateKey) {
       plateKey = k; plateName.textContent = name;
       plateLvl.className = `lv ${c}`; plateLvl.innerHTML = c === 'skull' ? gameIcon('skull') : String(e.level);
@@ -1748,6 +1755,8 @@ async function start() {
           if (fx.slowmo) slowmo = SLOWMO.time;
           for (const e of r.events) {
             if (e.type === 'die') died();
+            if (e.type === 'coin') { profile.gold = (profile.gold ?? 0) + e.amount; saveProfile(profile); feed(money(e.amount)); }
+            if (e.type === 'pickup') feed(`<span class="${e.item.rarity ?? 'green'}">[${esc(e.item.name)}]</span>`);
             if (e.type === 'ability') { pressedUntil[e.id] = performance.now() + PRESS_SHOW_MS; abilityBtn[e.id]?.classList.remove('fresh', 'rankup', 'newab'); } // (a new move's (or rank's) glow goes once it's used)
             if (e.type === 'hurt') { document.body.classList.remove('hurt'); void document.body.offsetWidth; document.body.classList.add('hurt'); }
             if (e.type === 'levelUp') {

@@ -339,13 +339,14 @@ export type QuestId = 'letter' | 'trainer' | 'sailspines' | 'chiefBaskers' | 'in
   | 'bossForest' | 'bossCave' | 'bossCrypt' | 'bossSwamp' | 'bossDesert' | 'bossSnow'
   | 'stolencrates' | 'stolenore' | 'meadowbloom' | 'mirecaps' | 'gravemoss' | 'sunthistle' | 'frostbloom' | 'starlilies' | 'bloodvine' | 'driftcargo'
   | 'torchtents' | 'holywater' | 'felcauldrons' | 'charges' | 'waymarkers' | 'proclamations' | 'snares'
-  | 'dispatch' | 'provisions' | 'poultice' | 'letters';
+  | 'dispatch' | 'provisions' | 'poultice' | 'letters'
+  | 'wantedEdric' | 'wantedSilas';
 /** The kinds of quest (Steve, 2026-12-17, WoW's: objects in the world and deliveries as well as kills). **gather**:
  *  things lying in the world (crates, herbs) picked up by walking to each and pressing Loot (or tapping it); **use**:
  *  the quest's item used on things in the world (a torch on their tents, holy water on the graves), one press each by
  *  them, which brings their camp down on you; **deliver**: something carried to someone out in the zone, at one of its
  *  landmarks, handed in to them (who then has quests of their own: a chain led across the zone). */
-export type QuestKind = 'collect' | 'slay' | 'boss' | 'gather' | 'use' | 'deliver' | 'explore';
+export type QuestKind = 'collect' | 'slay' | 'boss' | 'gather' | 'use' | 'deliver' | 'explore' | 'wanted';
 export interface QuestDef {
   id: QuestId; kind: QuestKind; name: string;
   item: string; items: string; // what's collected (collect) or what the count says (slay: "Goblins slain"; boss: his name)
@@ -357,6 +358,10 @@ export interface QuestDef {
    *  found in (none: any wild zone with camps of `from`). use: what it says to do ("Burn {n} war tents"), the item
    *  used (none: by hand) and how it looks done. */
   thing?: string; lie?: 'camps' | 'open' | 'marks'; zones?: DungeonKind[]; ask?: string; tool?: string; fx?: 'fire' | 'holy' | 'plant' | 'tear';
+  /** wanted (Steve 2026-12-18, from a WoW clip's "Bounty on Garrick Padfoot"): a named outlaw always to be found at one
+   *  of the zone's landmarks (`mark`) with a `guard` by him, no summoning; his head (`item`) looted from his body.
+   *  He's one of `type` (its model and blows), tougher (WANTED), carrying a torch if `torch`. */
+  outlaw?: { name: string; type: EnemyType; guard: EnemyType; mark: string; torch?: true };
 }
 /** Whether a quest's count goes up from kills (its mobs must be about in numbers for it to be given). */
 export const killQuest = (q: QuestDef) => q.kind === 'collect' || q.kind === 'slay';
@@ -618,6 +623,11 @@ export const QUESTS: QuestDef[] = [
   // brings the camp down on you (Scarlet Diversions: burn the command tent), a landmark to scout (Explore: The Northern
   // Pylon), and errands to someone out at a landmark (Deliver / Find and speak: a giver's second step, the one it's
   // carried to having quests of their own). The made-up ones (snares, proclamations, graves, cauldrons, charges) are off.
+  // Wanted (Steve 2026-12-18): a named outlaw and his guard, always at the same landmark (WANTED), his head the proof.
+  { id: 'wantedEdric', kind: 'wanted', name: 'Wanted: Edric Vane', item: 'Edric\'s Head', items: 'Edric\'s Head', need: 1, chance: 1, from: [], xp: 300, zones: ['plains'],
+    outlaw: { name: 'Edric Vane', type: 'woodbandit', guard: 'woodbandit', mark: 'windmill', torch: true } },
+  { id: 'wantedSilas', kind: 'wanted', name: 'Wanted: Silas Dunmore', item: 'Silas\'s Signet', items: 'Silas\'s Signet', need: 1, chance: 1, from: [], xp: 300, zones: ['desert'],
+    outlaw: { name: 'Silas Dunmore', type: 'bandit', guard: 'bandit', mark: 'ruins', torch: true } },
   { id: 'stolencrates', kind: 'gather', name: 'Recovered Goods', item: 'Stolen crate', items: 'Stolen crates', need: 6, chance: 1, from: RAIDERS, xp: 260, thing: 'mk_crate', lie: 'camps' },
   { id: 'stolenore', kind: 'gather', name: 'Ore Gone Missing', item: 'Sack of stolen ore', items: 'Sacks of stolen ore', need: 6, chance: 1, from: DIGGERS, xp: 260, thing: 'rb_copper', lie: 'camps' },
   { id: 'meadowbloom', kind: 'gather', name: 'Meadowbloom', item: 'Meadowbloom', items: 'Meadowblooms', need: 8, chance: 1, from: [], xp: 240, thing: 'sw_flower_2', lie: 'open', zones: ['plains', 'forest', 'hinterlands'] },

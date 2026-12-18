@@ -38,6 +38,10 @@ export const NODE = { scout: 12, reach: 3.2, alarm: 16, spare: 2, gap: 3.5, ring
   safe: 14, out: [12, 16, 20, 25] }; // safe: how far from every camp someone out at a landmark stands (its mobs' spots and CAMP.aggro, with room), stepping out from the landmark's edge by `out` m for it
 /** Discovery XP (Steve, 2026-12-15): coming within `reach` m of a landmark's edge gives `xp` × a quest's XP and its name
  *  in a banner, once each visit (a zone's laid out afresh each flight, its landmarks with it). */
+/** A Wanted quest's outlaw (Steve 2026-12-18, a WoW clip's Garrick Padfoot): `levels` over the quests' level, `hp` ×
+ *  the health and `damage` × the blows of his kind, drawn `size` × bigger; his guard one of the zone's own, at its level.
+ *  He stands at his landmark as you come within CAMP.wake of it, and goes once you're CAMP.sleep away and he's unhurt. */
+export const WANTED = { levels: 1, hp: 2.4, damage: 1.25, size: 1.1 };
 /** Rare elites (Steve, 2026-12-15): a camp waking has `chance` of one of its mobs (not a boss or his guards, nor a
  *  passive beast) being a rare: its own name, `levels` above the rest, `hp` × the health and `damage` × the blows,
  *  drawn `size` × bigger, a silver winged frame; it always drops a blue, and at level 30 is likelier to drop an epic (EPIC.rare). */
@@ -1103,6 +1107,10 @@ export const MONEY = {
   junkChance: 0.4, junkBoss: 4,
   /** What a piece of junk sells for at a mob's level (± `spread`). */
   junk: (level: number) => Math.round(2 + pace(level) * 3), spread: 0.3,
+  /** Loose copper (Steve 2026-12-18, from a WoW clip: "You loot 4 Copper" off every Defias Thug): `coinChance` of the
+   *  folk who carry money (COIN_FOLK) have some on them, `coin` at their level (± `coinSpread`); a boss or rare elite
+   *  always, `junkBoss` times as much. */
+  coinChance: 0.8, coin: (level: number) => Math.max(1, Math.round(pace(level) * 1.5)), coinSpread: 0.6,
   /** What gear sells for: a green at its item level; a grey (worn starter gear) `poor` of that; a blue and an epic more. */
   green: (level: number) => Math.round(5 + pace(level) * 6), poor: 0.25, blue: 2.5, epic: 4,
   /** A quest handed in: coins on top of its XP, at the quests' level. */
@@ -1114,6 +1122,13 @@ export const MONEY = {
   /** Riding (from MOUNT_LEVEL), bought from your trainer: the big thing to save up for. */
   riding: 20000,
 };
+/** The folk who carry money (MONEY.coin): people of every kind, not beasts, spirits or the mindless dead. */
+export const COIN_FOLK = new Set<string>(['bandit', 'woodbandit', 'banditmage', 'footpad', 'shadowmage', 'crusader', 'inquisitor', 'pactwarlock', 'pactenforcer',
+  'necromancer', 'gnoll', 'gnollmystic', 'gnollbrute', 'goblin', 'goblincaster', 'hobgoblin', 'raider', 'corsair', 'buccaneer', 'gunner', 'jawbrute', 'magus',
+  'murloc', 'tideseer', 'mirefin', 'kobold', 'rockcaller', 'trogg', 'troggcaster', 'gnome', 'sparkwright', 'radguard', 'ironguard', 'firebinder', 'orc', 'orccaster',
+  'centaur', 'centaurcaster', 'centaurbrute', 'quilboar', 'earthcaller', 'tribal', 'witchdoctor', 'troll', 'trollaxe', 'trollhexer', 'foresttroll',
+  'foresttrollaxe', 'foresttrollhexer', 'sandtroll', 'sandtrollhexer', 'icetroll', 'icetrollhexer', 'ogre', 'ogremage', 'tauren', 'taurencaster', 'naga',
+  'nightelf', 'satyr', 'satyrcaster', 'satyrrogue', 'chieftain', 'guard', 'drakonid', 'blackdrakonid', 'deathstalker', 'gravewarden', 'plaguebrewer', 'wanted', 'wantedguard']);
 /** The bags a merchant sells, one after another, each adding its slots to the inventory (it starts at BAG.base). */
 export const BAG = {
   base: 12, // (Steve 2026-12-18: the starting bag holds only 12, so there's reason to buy bigger; was 24)

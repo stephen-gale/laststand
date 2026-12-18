@@ -1331,6 +1331,37 @@ describe('gear', () => {
     expect(sellPrice({ id: 1, kind: 'junk', name: 'x', level: 10, value: 33, suffixes: [], stats: {} })).toBe(33);
     expect(sellPrice({ id: 1, kind: 'head', name: 'x', level: 20, suffixes: [], stats: {}, rarity: 'blue' })).toBeGreaterThan(sellPrice({ id: 1, kind: 'head', name: 'x', level: 20, suffixes: [], stats: {} }));
   });
+  it('the folk who carry money leave copper in the body, looted all at once with the rest; beasts carry none (Steve 2026-12-18)', () => {
+    let coins = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const s = arena(['woodbandit', 0, -1.2]); s.seed = seed;
+      const r = killLoot(s), c = r.events.find(e => e.type === 'coin');
+      if (!c || c.type !== 'coin') continue;
+      coins++;
+      expect(c.amount).toBeGreaterThan(0);
+      expect(r.s.enemies.find(e => e.id === 1)?.coin ?? 0).toBe(0);
+    }
+    expect(coins).toBeGreaterThan(60 * MONEY.coinChance * 0.7);
+    for (let seed = 1; seed <= 20; seed++) { const s = arena(['wolf', 0, -1.2]); s.seed = seed; expect(killLoot(s).events.some(e => e.type === 'coin')).toBe(false); }
+  });
+  it('a Wanted quest: the outlaw and his guard stand by his landmark as you come near; his body holds his head (Steve 2026-12-18)', () => {
+    const s = there(take(newGame(3), 'wantedEdric', 0, 'plains'), 'plains'); s.enemies = [];
+    const m = zone(s.worldSeed).marks!.find(m => m.kind === 'windmill')!;
+    s.player.pos = { x: m.x + 30, z: m.z };
+    let r = run(s, 2);
+    const o = r.s.enemies.find(e => e.named === 'Edric Vane')!;
+    expect(o).toBeTruthy();
+    expect(r.s.enemies.filter(e => e.camp === o.camp)).toHaveLength(2);
+    expect(Math.hypot(o.pos.x - m.x, o.pos.z - m.z)).toBeLessThan(m.r + 20);
+    expect(objectives(r.s).some(p => Math.hypot(p.x - o.pos.x, p.z - o.pos.z) < 1)).toBe(true);
+    // Slain and looted: the quest's done.
+    r.s.player.pos = { x: o.pos.x, z: o.pos.z - 1.2 }; r.s.enemies = [o, ...r.s.enemies.filter(e => e !== o)];
+    for (const e of r.s.enemies) e.state = 'chase';
+    const k = killLoot(r.s);
+    expect(k.events.some(e => e.type === 'questItem' && e.id === 'wantedEdric')).toBe(true);
+    expect(k.s.givers[0].status).toBe('done');
+    expect(zoneQuests(newGame(3), 'plains').some(q => q.id === 'wantedEdric')).toBe(true);
+  });
   it('cleared camps sometimes give a green, in the last body to fall: looted, it is yours; with a full bag it stays in the body', () => {
     let drops = 0, full = false;
     const N = C3.area !== undefined ? 400 : 200; // (a lone wanderer drops SPREAD.loot × as often as a pack's camp: more tries for the odds)
@@ -2500,7 +2531,7 @@ describe('objects in the world and errands (Steve, 2026-12-17)', () => {
       s.seed = k * 7919; s.givers = [];
       for (const deliver of [false, true, false]) { // (a giver's three steps: the second may be an errand)
         const id = freshQuest(s, 'plains', undefined, { deliver })!, q = questDef(s, id);
-        all++; if (killQuest(q) || q.kind === 'boss') fights++;
+        all++; if (killQuest(q) || q.kind === 'boss' || q.kind === 'wanted') fights++;
       }
     }
     expect(fights / all).toBeGreaterThan(0.7); expect(fights / all).toBeLessThan(0.82);
