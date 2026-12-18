@@ -1,4 +1,4 @@
-import { ABILITIES, BAG, CLASS_ABILITIES, MOUNT_LEVEL, MONEY, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
+import { ABILITIES, BAG, CLASS_ABILITIES, MOUNT_LEVEL, MONEY, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
 // The character, kept between runs in the browser: level and XP, talents, gear worn and the bag (items go in as
 // they're picked up), and the difficulty picked.
 import { ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, bracketOf, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, type ClassId, type GearSlot, type Item, type Stat, type Style } from '../engine/loot';
@@ -14,8 +14,21 @@ export const bagSize = (p: Profile) => BAG.base + BAG.bags.slice(0, p.bags ?? 0)
 export const nextBag = (p: Profile) => BAG.bags[p.bags ?? 0];
 /** The abilities this character's level allows that are still to be trained (MONEY.train), lowest first. */
 export const toTrain = (p: Profile): AbilityId[] => (CLASS_ABILITIES[p.cls] as AbilityId[]).filter(id => ABILITIES[id].level > 1 && ABILITIES[id].level <= p.level && !p.trained?.includes(id)).sort((a, b) => ABILITIES[a].level - ABILITIES[b].level);
-/** What training an ability costs, in copper. */
-export const trainPrice = (id: AbilityId) => MONEY.train(ABILITIES[id].level);
+/** What training an ability (rank 1) or one of its ranks costs, in copper: what a new ability of that rank's level does. */
+export const trainPrice = (id: AbilityId, rank = 1) => MONEY.train(rankLevels(id)[rank - 1] ?? ABILITIES[id].level);
+/** The rank of an ability held (0: not learnt yet; its rank 1 is learning it). */
+export const rankOf = (p: Profile, id: AbilityId) => ABILITIES[id].level > 1 && !p.trained?.includes(id) ? 0 : p.ranks?.[id] ?? 1;
+/** What the trainer has for this character now: each of its class's abilities' next rank its level allows (a new
+ *  ability is its rank 1), lowest level first. */
+export const trainable = (p: Profile) => (CLASS_ABILITIES[p.cls] as AbilityId[]).map(id => ({ id, rank: rankOf(p, id) + 1 }))
+  .filter(r => (rankLevels(r.id)[r.rank - 1] ?? Infinity) <= p.level).sort((a, b) => rankLevels(a.id)[a.rank - 1] - rankLevels(b.id)[b.rank - 1]);
+/** Train an ability's next rank (or learn it), if it's ready and affordable. */
+export const trainNext = (p: Profile, id: AbilityId) => {
+  const rank = rankOf(p, id) + 1, at = rankLevels(id)[rank - 1];
+  if (at === undefined || at > p.level || !spend(p, trainPrice(id, rank))) return false;
+  if (rank === 1) p.trained = [...(p.trained ?? []), id]; else p.ranks = { ...p.ranks, [id]: rank };
+  return true;
+};
 
 export interface Profile {
   cls: ClassId; // Knight or Archer (characters from before classes are Knights)
@@ -42,6 +55,7 @@ export interface Profile {
   gold?: number; // money, in copper (MONEY): from selling at merchants and from quests
   bags?: number; // how many of BAG.bags have been bought (each adds its slots)
   cap60?: boolean; // levels on the 60 scale (2026-12-17: a character from before had its level and its gear's moved, `to60`)
+  ranks?: Partial<Record<AbilityId, number>>; // the rank of each trained ability (none listed: rank 1; characters from before ranks: every rank their level allowed)
   trained?: AbilityId[]; // abilities trained at the class's trainer (characters from before: every one their level allowed)
   rides?: boolean; // riding bought from the trainer (characters already at MOUNT_LEVEL before: theirs already)
 }
@@ -100,7 +114,7 @@ export const nameOf = (p: { name?: string | null; cls: ClassId }) => p.name?.tri
 
 /** A level on the old 30 scale on the new 60 one (as strong: `pace` in tuning.ts). */
 export const to60 = (level: number) => Math.min(60, Math.ceil(1 + (level - 1) * 59 / 29));
-const fresh = (cls: ClassId = 'knight'): Profile => ({ cls, cap60: true, level: 1, xp: 0, talents: {}, worn: starterGear(cls), bag: [], nextItem: 3, difficulty: NORMAL }); // (a poor sword and shield, or dagger and bow)
+const fresh = (cls: ClassId = 'knight'): Profile => ({ cls, cap60: true, level: 1, xp: 0, talents: {}, ranks: {}, worn: starterGear(cls), bag: [], nextItem: 3, difficulty: NORMAL }); // (a poor sword and shield, or dagger and bow)
 
 export function loadProfile(): Profile {
   let json: string | null = null;
@@ -125,6 +139,8 @@ export function parseProfile(json: string | null): Profile {
     // Money (2026-12-17): characters from before keep every ability their level had given them, and riding if they had it.
     p.trained ??= (CLASS_ABILITIES[p.cls] as AbilityId[]).filter(id => ABILITIES[id].level <= p.level);
     p.rides ??= p.level >= MOUNT_LEVEL;
+    // Ranks (2026-12-18): characters from before have every rank of what they'd trained that their level allows.
+    p.ranks ??= Object.fromEntries(p.trained.map(id => [id, ranksAt(id, p.level)]));
     p.gold = Math.max(0, Math.floor(p.gold ?? 0)); p.bags = Math.max(0, Math.min(BAG.bags.length, p.bags ?? 0));
     // Gear from before plate: the weapon slot is the main hand, and every item in today's terms.
     const worn = p.worn as Record<string, unknown>, out: Profile['worn'] = {};
@@ -150,7 +166,7 @@ export const hasNews = (p: Profile) => !!p.upgrade || !!p.fresh?.length;
 export const worn = (p: Profile) => GEAR_SLOTS.map(s => p.worn[s]).filter((x): x is Item => !!x);
 
 /** What the character takes into a run. */
-export const buildOf = (p: Profile): Build => ({ cls: p.cls, level: p.level, xp: p.xp, difficulty: p.difficulty, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level), style: p.style, recent: p.recent, pet: p.pet ?? null, trained: p.trained, rides: !!p.rides, have: haveOf([...Object.values(p.worn), ...p.bag], p.cls ?? 'knight') }); // (newGame keeps it to the abilities you can use)
+export const buildOf = (p: Profile): Build => ({ cls: p.cls, level: p.level, xp: p.xp, difficulty: p.difficulty, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level), style: p.style, recent: p.recent, pet: p.pet ?? null, trained: p.trained, ranks: p.ranks, rides: !!p.rides, have: haveOf([...Object.values(p.worn), ...p.bag], p.cls ?? 'knight') }); // (newGame keeps it to the abilities you can use)
 
 /** An item picked up (straight away, mid-run): armour, a shield, a two-handed or a ranged weapon goes on if its slot is
  *  empty and the class can use it; a one-handed weapon never does (main hand or off hand is yours to choose), so it,

@@ -71,6 +71,17 @@ stats. Everything is saved in the browser (`warrior-character`).
   with its price, under a **Filter** drop-down of three ticks as WoW's: **Available** (green; ready to train, the only one on at first), **Unavailable** (above your level, in red, "Requires level N") and **Already known** (grey); no line about what's next, `pace(level)² × 1.2` copper rounded clean (to 10 copper under a silver, 50 copper under 10 silver, then whole silver), never under 10 copper: 10c at levels 4 and 6, 40c at 10, 1s 50c at 20, 3s 50c at 34. As WoW's, nothing new comes to train before **level 4** (the first spender: Heroic Strike and its twins, as WoW's Charge and Rend at 4 for 10c each; Steve 2026-12-18: 8c at level 2 wasn't enough), and a new character's boar quest takes them past it with 20c to spend, plus Riding from level 20, and a Talents button). Untrained, its button
   doesn't show and its tooltip says to train it. Passives come by themselves. Characters from before money came in
   keep every ability their level had given them (`trained` on the character; the engine's `State.trained`).
+- **Ranks** (Steve 2026-12-18): every button ability has a new rank every **8 levels** from the one it's learnt at, to 60
+  (Heroic Strike 4, 12, 20, 28, 36, 44, 52, 60; the learn levels stagger them so something new comes about every two
+  levels; Frost Trap and its twins, Frost Nova, Psychic Scream, Howl of Terror and Earthbind Totem, deal no damage and
+  have one rank, as do the passives). Ranks are bought only at the class's trainer in the city, each for what a new
+  ability of its level costs (`MONEY.train`, 1.7 to 2 gold in all to 60). An ability grows with your level as everything
+  does until its next rank comes out; from then its damage holds at the level before (the level's share of it: ×1.5 a
+  six-pace step, so a rank left untrained for its whole 8 levels costs about a quarter of that ability's damage) until the
+  rank is trained. Auto attack, gear and talents aren't held. The trainer lists each ability's next rank (Available, or
+  Unavailable with its level) and the rank held (Already known), and **Train all** buys every rank ready, lowest first, as
+  far as the money goes. The ability's tooltip shows its rank and "Rank N waiting at the …" when one is. Characters from
+  before ranks have every rank of what they'd trained that their level allows.
 - **A new character** starts with a poor (grey) **Worn Shortsword** and **Battered Buckler** on and nothing else.
   Unarmoured, he shows no helm, a brown cloth shirt (no cape), brown cloth trousers, bare hands and sandals.
 - Greens go into the inventory **the moment you pick them up**: on if their slot is empty (working at once; armour,

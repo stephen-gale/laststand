@@ -12,7 +12,7 @@ import { CITY_NAME, SIDE_OUT, WALLED, doorOf, inTown } from './town';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { MARK_NAMES } from './landmarks';
 import { landingPlace, placesOf } from './explore';
-import { pace, CLASS_ABILITIES, JUNK, MONEY, GHOST, HEARTH, PASSIVE, ZONE_LEVEL, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
+import { pace, rankLevels, ranksAt, CLASS_ABILITIES, JUNK, MONEY, GHOST, HEARTH, PASSIVE, ZONE_LEVEL, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
 import type { Enemy, GameEvent, Giver, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -218,6 +218,29 @@ describe('abilities', () => {
     const nr = at(MOUNT_LEVEL); nr.rides = false; expect(mods(nr).riding).toBe(false);
     nr.rides = true; expect(mods(nr).riding).toBe(true);
     expect(newGame(1, 7, { level: 12, xp: 0, trained: ['thunderclap'], rides: false }).trained).toEqual(['thunderclap']);
+  });
+
+  it('ranks (Steve 2026-12-18): a new one every RANK.every levels; an ability holds its damage once its next rank is out until it is trained', () => {
+    expect(rankLevels('heroic')).toEqual([4, 12, 20, 28, 36, 44, 52, 60]);
+    expect(rankLevels('trap')).toEqual([ABILITIES.trap.level]); expect(rankLevels('psychicscream')).toHaveLength(1); expect(rankLevels('sunder')).toHaveLength(1);
+    expect(ranksAt('heroic', 30)).toBe(4); expect(ranksAt('execute', 33)).toBe(0);
+    // Every class has something new to train at least every four levels from 8 to 60.
+    for (const ids of Object.values(CLASS_ABILITIES)) {
+      const at = new Set(ids.flatMap(id => rankLevels(id)));
+      for (let l = 8; l <= 60; l += 4) expect([0, 1, 2, 3].some(k => at.has(l + k) || l + k > 60)).toBe(true);
+    }
+    const s = at(30); s.ranks = {}; s.trained = [...CLASS_ABILITIES.knight];
+    expect(mods(s).rank('heroic')).toBeLessThan(1); // (rank 1 of 4 open: held at level 11)
+    expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(11) - pace(30)) / 6));
+    s.ranks = { heroic: 4 }; expect(mods(s).rank('heroic')).toBe(1);
+    s.ranks = { heroic: 3 }; expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(27) - pace(30)) / 6));
+    s.ranks = undefined; expect(mods(s).rank('heroic')).toBe(1); // (none given: as before ranks)
+    // A twin class's move answers for its own ranks: the Rogue's Sinister Strike for Heroic Strike.
+    const r = at(30); r.cls = 'rogue'; r.ranks = { sinister: 4 }; expect(mods(r).rank('heroic')).toBe(1); r.ranks = {}; expect(mods(r).rank('heroic')).toBeLessThan(1);
+    // Heroic Strike's extra lands held back while untrained.
+    const hit = (ranks: State['ranks']) => { const h = sure(at(30, ['brute', 0, -1.6])); h.ranks = ranks; h.enemies[0].hp = 99999; h.enemies[0].cd = 99; h.player.rage = 100;
+      const ev = run(h, secs(0.5), k => ({ strike: k === 0, ability: k === 0 ? 'heroic' : null })).events.find(e => e.type === 'hit' && e.kind === 'heroic'); return ev && ev.type === 'hit' ? ev.damage : 0; };
+    expect(hit({ heroic: 1 })).toBeLessThan(hit({ heroic: 4 }));
   });
 
   it('Heroic Strike: a blow of its own at once (more damage), paid when used, on the global cooldown; it gives no rage', () => {
