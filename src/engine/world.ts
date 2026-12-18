@@ -5,7 +5,7 @@
 // the pirate cove) is a zone as big as the forest. Only the zone you're in is laid out and drawn. Scenery is worked out cell by cell (a pure function of the zone's seed and the cell),
 // which is what lets the game load it lazily as you move.
 import { rand } from './rng';
-import { ROAD, SPREAD, type EnemyType } from './tuning';
+import { ROAD, SPREAD, WAY_IN, type EnemyType } from './tuning';
 import type { Vec } from './types';
 import { GRAND, SETTLEMENT, SIDE_OUT, TOWN, WALLED, gateAt, inTown, layTown, type Side, type Town } from './town';
 import { giverOf } from './story';
@@ -634,6 +634,32 @@ export function nearRoad(road: Set<string> | undefined, p: Vec, clear = ROAD.cle
     if (road.has(`${i},${j}`) && Math.hypot((i + 0.5) * CELL - p.x, (j + 0.5) * CELL - p.z) < reach) return true;
   return false;
 }
+/** The roads' cells from each pass in to the settlement's gates: the way through the zone from one neighbour to the
+ *  next (walked back over the road from each pass's landing to the nearest gate). */
+export function wayIn(road: Set<string> | undefined, exits: { land: Vec; cells: string[] }[], gates: { at: Vec }[]): Set<string> {
+  const way = new Set<string>();
+  if (!road?.size) return way;
+  const cell = (p: Vec) => [Math.floor(p.x / CELL), Math.floor(p.z / CELL)] as const, back = new Map<string, string | null>(), queue: string[] = [];
+  for (const k of road) {
+    const [i, j] = k.split(',').map(Number);
+    if (gates.some(g => { const [gi, gj] = cell(g.at); return Math.max(Math.abs(gi - i), Math.abs(gj - j)) <= 3; })) { back.set(k, null); queue.push(k); }
+  }
+  for (let q = 0; q < queue.length; q++) {
+    const [i, j] = queue[q].split(',').map(Number);
+    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+      const n = `${i + di},${j + dj}`;
+      if (road.has(n) && !back.has(n)) { back.set(n, queue[q]); queue.push(n); }
+    }
+  }
+  for (const e of exits) {
+    const [i, j] = cell(e.land);
+    let best: string | undefined, d = Infinity;
+    for (const k of back.keys()) { const [a, b] = k.split(',').map(Number), dd = Math.hypot(a - i, b - j); if (dd < d) { d = dd; best = k; } }
+    for (let k: string | null | undefined = best; k; k = back.get(k)) way.add(k);
+    for (const k of e.cells) if (road.has(k)) way.add(k);
+  }
+  return way;
+}
 /** Whether the walk from `a` to `b` keeps clear of the roads all the way (a mob pacing about its spot). */
 export function roadFree(road: Set<string> | undefined, a: Vec, b: Vec, clear = ROAD.clear): boolean {
   if (!road?.size) return true;
@@ -960,12 +986,19 @@ function biomeZone(seed: number, kind: DungeonKind): Zone {
     if (home.enemies.some(e => BY_WATER.includes(e)) && !wet(p)) return false; // (and the murlocs by the water)
     return Math.hypot(lair.x - p.x, lair.z - p.z) > SPREAD.lair;
   }) : camps;
+  // (The roads between zones are walked by those just come in at the zone's level (Steve, 2026-12-18: "level 16 spiders
+  // on the path to the town"): whoever stands near the road from a pass to the settlement is of the easiest tier.)
+  const way = 'gates' in laid && passes.length ? wayIn(cave.road, passes, laid.gates as { at: Vec }[]) : undefined;
+  // (A quiet stretch's wildlife all of them, where any of it is by the way; a pocket's only those by it.)
+  const byWay = (c: CampDef) => !c.boss && !!way?.size && nearRoad(way, c, WAY_IN.reach);
+  const wild = new Set(spread.filter(c => c.lone && c.area !== undefined && byWay(c)).map(c => c.area));
+  const placedCamps = way?.size ? spread.map(c => c.tier > 0 && (byWay(c) || (c.lone && wild.has(c.area))) ? { ...c, tier: 0 } : c) : spread;
   cave.name = BIOME_LABEL[kind];
   // The settlement where you land (its gates toward its passes: Steve 2026-12-17), the flight master inside.
   const town = layTown(r, laid.yard, (laid as { gates?: { side: Side; toward: Vec }[] }).gates?.map(g => ({ side: g.side, toward: g.toward })) ?? [{ side: 'n' as Side, toward: laid.gateTo }], SETTLEMENT.wide, SETTLEMENT.deep, 'settlement', [0, 1, 2].map(k => giverOf(kind, k).look), !!WALLED[kind]);
   town.name = SETTLEMENT_NAME[kind];
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill(kind));
-  return { kind, name: cave.name, start: { ...town.flight.land }, flight: town.flight, paths: town.streets.map(([a, b]) => [a, b]), camps: spread, ruins: kind === 'forest' ? { x: lair.x, z: lair.z, r: RUINS_R } : { x: 1e5, z: 1e5, r: 0 }, dungeons: [cave], startIn: kind, town,
+  return { kind, name: cave.name, start: { ...town.flight.land }, flight: town.flight, paths: town.streets.map(([a, b]) => [a, b]), camps: placedCamps, ruins: kind === 'forest' ? { x: lair.x, z: lair.z, r: RUINS_R } : { x: 1e5, z: 1e5, r: 0 }, dungeons: [cave], startIn: kind, town,
     townCells: cellsOf(town), woods: [], lairs: { [kind]: lair }, woodOf: new Map(), chunks, ridges: [], siteCells, marks, siteClear, ...('exits' in laid && (laid.exits as ChunkExit[]).length ? { exits: laid.exits as ChunkExit[] } : {}) };
 }
 

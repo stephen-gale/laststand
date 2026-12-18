@@ -1453,7 +1453,7 @@ describe('mob areas (WoW-style, Steve 2026-12-16)', () => {
       const sizes = [...areas.values()].map(a => a.length);
       expect(sizes.filter(n => n >= SPREAD.count - 3).length, k).toBeGreaterThanOrEqual(areas.size * 0.65); // (the cove's shallows are tight; spread wider since 2026-12-18, a few areas run short of room)
       for (const a of areas.values()) {
-        const tier = a[0].tier; expect(a.every(c => c.tier === tier)).toBe(true);
+        const tier = Math.max(...a.map(c => c.tier)); expect(a.every(c => c.tier === tier || c.tier === 0), k).toBe(true); // (those by the way through the zone the easiest: WAY_IN)
         const near = a.map(c => Math.min(...a.filter(o => o !== c).map(o => Math.hypot(o.x - c.x, o.z - c.z))));
         expect(near.filter(d => d >= SPREAD.gap * 0.5).length, k).toBeGreaterThanOrEqual(a.length * (k === 'cove' || BY_WATER.includes(a[0].enemies[0]) ? 0.5 : 0.6)); // (mostly well apart; the cove's shore chunks are tight, and an area there only spreads out when its kind takes to the shallows; the murlocs keep to the water's edge)
       }

@@ -96,6 +96,28 @@ describe('zone plans', () => {
     }
   }, 60000);
 
+  it('keeps the road from each pass in to the settlement to the zone\'s easiest mobs (Steve, 2026-12-18: "level 16 spiders on the path to the town")', () => {
+    for (const k of ZONES) {
+      const z = zone(zoneSeed(5, k)), road = z.dungeons[0].road!, key = (x: number, zz: number) => `${Math.floor(x / CELL)},${Math.floor(zz / CELL)}`;
+      // (Along the road from the landing, the way that heads for the flight master, as he'd walk it.)
+      const goal = key(z.start.x, z.start.z), [gx, gz] = goal.split(',').map(Number);
+      for (const e of z.exits ?? []) {
+        const from = key(e.land.x, e.land.z), back = new Map<string, string | null>([[from, null]]), todo = [from];
+        let end: string | undefined;
+        for (let q = 0; q < todo.length && !end; q++) {
+          const [x, y] = todo[q].split(',').map(Number);
+          if (Math.hypot(x - gx, y - gz) <= 16) { end = todo[q]; break; } // (at the settlement: each gate's road its own, joined by the streets)
+          for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) { const n = `${x + dx},${y + dz}`; if (road.has(n) && !back.has(n)) { back.set(n, todo[q]); todo.push(n); } }
+        }
+        expect(end, `${k} -> ${e.to} road to the settlement`).toBeDefined();
+        const path: { x: number; z: number }[] = [];
+        for (let c: string | null | undefined = end; c; c = back.get(c)) { const [x, y] = c.split(',').map(Number); path.push({ x: (x + 0.5) * CELL, z: (y + 0.5) * CELL }); }
+        const by = z.camps.filter(c => !c.boss && path.some(p => Math.hypot(p.x - c.x, p.z - c.z) < CAMP.aggro + 8));
+        expect(by.filter(c => c.tier > 0).map(c => `${c.enemies[0]}@${c.tier}`), `${k} -> ${e.to}`).toEqual([]);
+      }
+    }
+  }, 60000);
+
   it('keeps each kind to its pockets, finds every kind of the zone a home, and gets harder further from the settlement', () => {
     for (const k of ZONES) {
       const z = zone(zoneSeed(5, k)), plan = ZONE_PLANS[k as DungeonKind]!, ch = z.dungeons[0].chunks!;
