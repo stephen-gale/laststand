@@ -36,7 +36,7 @@ import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, FRAMES_CLEAR, 
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigOf, popsOf } from './ui/classes';
 import { figureOf, loadModels, type ModelKey } from './ui/models';
 import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_NAMES, factionOf, raceOf, racesFor, type Faction, type RaceId } from './ui/races';
-import { View, LOOT_COLOURS, enemyFigure, idleClip } from './ui/view';
+import { View, LOOT_COLOURS, enemyFigure, idleClip, questMob } from './ui/view';
 import { GFX, GFX_CHOICES, GFX_DEFAULT, LOOKS, STANDOUT, U, applyLook, applyStandout, saveGfx, type Gfx } from './ui/gfx';
 import { MiniMap, type Goal, type Mark } from './ui/minimap';
 import { FLIGHT_NEW, type GiverMark } from './ui/folk';
@@ -1428,6 +1428,7 @@ async function start() {
   // The target frame, top middle: what you've targeted (its portrait, level coloured by how it compares with yours,
   // its name and health); a boss's and his escort's framed in gold, as WoW's elites.
   const tface = new TargetFace($('tgtcv') as HTMLCanvasElement);
+  const tgtQuest = $('tgtquest'); tgtQuest.innerHTML = gameIcon('strike');
   let tgtKey = '';
   const drawTarget = (e: State['enemies'][number] | undefined) => {
     targetEl.hidden = !e || state.phase !== 'fight';
@@ -1440,6 +1441,7 @@ async function start() {
       targetEl.classList.toggle('elite', e.camp === 0 || isBoss(e.type) || !!e.rare);
       targetEl.classList.toggle('rare', !!e.rare); // (a rare elite: the wings in silver)
     }
+    tgtQuest.hidden = !questMob(state, e); // (one you need for a quest: the quest sword over its portrait's top left, as by its health bar)
     const c = con(e.level, state.level);
     tgtLvl.textContent = c === 'skull' ? '??' : String(e.level); tgtLvl.className = `con ${c}`;
     tgtName.className = `${PASSIVE.includes(e.type) ? 'neutral' : `con ${c}`}${(e.rare ?? ENEMY_NAMES[e.type]).length > 13 ? ' long' : ''}`; // (its name in its level's colour, as the level: white in range, green below, red above; yellow for those that leave you be, as WoW's)
