@@ -307,7 +307,12 @@ function roads(stops: Vec[], open: Set<string>, bridges: Set<string>, water: Set
   }
   // (The first `sources` stops are where the roads leave from: the settlement's gates.)
   const onRoad = new Uint8Array(n), from = idx(stops[0]);
-  const rest = stops.slice(sources).sort((a, b) => Math.hypot(a.x - stops[0].x, a.z - stops[0].z) - Math.hypot(b.x - stops[0].x, b.z - stops[0].z));
+  // (The passes first, nearest first, each from the gate that faces it: the zone's main roads, as WoW's run from its
+  // town to its ways out (Steve, 2026-12-19: "major roads"); then the landmarks and the lair, nearest first, on narrower
+  // tracks off the nearest road.)
+  const far = (a: Vec) => Math.hypot(a.x - stops[0].x, a.z - stops[0].z), passes = stops.slice(sources, sources + tie.length);
+  const rest = [...passes.sort((a, b) => far(a) - far(b)), ...stops.slice(sources + tie.length).sort((a, b) => far(a) - far(b))];
+  const gateOf = new Map(stops.slice(sources, sources + tie.length).map((p, k) => [p, tie[k]]));
   const dist = new Float64Array(n), prev = new Int32Array(n), heapD: number[] = [], heapI: number[] = [];
   const push = (d: number, i: number) => { heapD.push(d); heapI.push(i); let c = heapD.length - 1; while (c > 0) { const p = (c - 1) >> 1; if (heapD[p] <= heapD[c]) break; [heapD[p], heapD[c]] = [heapD[c], heapD[p]]; [heapI[p], heapI[c]] = [heapI[c], heapI[p]]; c = p; } };
   const pop = () => { const d = heapD[0], i = heapI[0], ld = heapD.pop()!, li = heapI.pop()!; if (heapD.length) { heapD[0] = ld; heapI[0] = li; let c = 0; for (;;) { const a = 2 * c + 1, b = a + 1; let m = c; if (a < heapD.length && heapD[a] < heapD[m]) m = a; if (b < heapD.length && heapD[b] < heapD[m]) m = b; if (m === c) break; [heapD[m], heapD[c]] = [heapD[c], heapD[m]]; [heapI[m], heapI[c]] = [heapI[c], heapI[m]]; c = m; } } return [d, i]; };
@@ -337,13 +342,13 @@ function roads(stops: Vec[], open: Set<string>, bridges: Set<string>, water: Set
     return -1;
   };
   // (Lay the walk found, from `hit` back to g, two cells wide: the neighbour on the side the noise leans to.)
-  const lay = (hit: number, g: number) => {
+  const lay = (hit: number, g: number, wide = true) => {
     const line: Vec[] = [], cells: number[] = [];
     for (let i = hit, n = 0; i >= 0; i = prev[i], n++) {
       if (n % 2 === 0 || i === g) line.push(mid(i));
       onRoad[i] = 1; road.add(key(i)); cells.push(i);
       const x = i % GW, y = Math.floor(i / GW), sx = x + (wander((origin.cx + x) * 3, (origin.cz + y) * 3) > 0 ? 1 : 0), sy = y + (sx === x ? 1 : 0);
-      if (sx < GW && sy < GH && ok[sy * GW + sx]) { onRoad[sy * GW + sx] = 1; road.add(key(sy * GW + sx)); }
+      if (wide && sx < GW && sy < GH && ok[sy * GW + sx]) { onRoad[sy * GW + sx] = 1; road.add(key(sy * GW + sx)); }
       if (i === g) break;
     }
     routes.push(line);
@@ -354,8 +359,11 @@ function roads(stops: Vec[], open: Set<string>, bridges: Set<string>, water: Set
     // (From the goal back to the nearest of the roads laid so far, the settlement's gate first: they join up.)
     const g = idx(goal);
     if (g < 0 || !ok[g]) continue;
-    const hit = walk(g, i => onRoad[i] === 1);
-    if (hit >= 0) cellsTo.set(goal, lay(hit, g));
+    const gi = gateOf.get(goal), own = gi === undefined ? -1 : idx(stops[gi]);
+    // (A pass to its own gate, unless another pass got there first or the gate's front is shut off.)
+    let hit = own >= 0 && ok[own] && !road.has(key(own)) ? walk(g, i => i === own) : -1;
+    if (hit < 0) hit = walk(g, i => onRoad[i] === 1);
+    if (hit >= 0) cellsTo.set(goal, lay(hit, g, gi !== undefined));
   }
   // (Steve, 2026-12-19: "The path ... leads straight into nothing." A gate that no road left by, its pass's road having
   // joined another, gets its own: from the gate on to the road to the pass it faces (`tie`: each pass's gate), or to

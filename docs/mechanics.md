@@ -748,9 +748,10 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
 - **Zone plans** (`src/engine/plans.ts`, `docs/zone-plans.md`; Steve 2026-12-17: "the zones and mobs still feel so
   randomly placed", then "build all the zones", keeping each zone's essence and feel): every wild zone is **one fixed
   map**, laid out from `PLAN_SEED` whatever the seed. The plan names the chunk in each of the 20 slots (north row
-  first; the settlement where the WoW zone's best-known town is: the Reach and Mistvale in the middle, Duskpine and the
+  first; the settlement where the WoW zone's best-known town is: the Reach, Mistvale and the Goldmeadows in the middle, Duskpine and the
   Marches east, the Expanse and Crater north, the Highbough Wilds and Verdant Fells west, Dun Khaldar east of the middle, the
-  rest in the south row; danger rising with distance from it) and what lives there, as `chunk[:mob][@tier][~lone][=Name]`: a
+  Ashen Steppes south-west by its pass, the rest in the south row; main roads from the settlement's gates to the passes,
+  two cells wide, the landmarks and lair on one-cell tracks off them; danger rising with distance from it) and what lives there, as `chunk[:mob][@tier][~lone][=Name]`: a
   **pocket** (`:mob@tier`) is about SPREAD.count lone wanderers of that kind, made of every group of the zone's tier
   table at that tier holding it (`planGroup`: its casters, leaders and machines come along), at tier 0 (by the
   settlement) to 3 (far out); **quiet ground** (`~lone`) has only `LONE` (3) of a wildlife kind wandering, or nobody.

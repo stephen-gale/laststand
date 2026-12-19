@@ -8,7 +8,7 @@ import { route } from './nav';
 import { type QuestId, crushing, glancing, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, TALENTS, XP, canLearn, pointsAt, talent, mods, abilityFigure, rankGain, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext, zoneBand } from './talents';
 import { type ClassId, BRACKETS_OF, CLASSES, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, stylesOf, usable, type Item } from './loot';
 import { CELL, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneAreas, BY_WATER, zoneKind, zoneSeed, type ZoneKind } from './world';
-import { CITY_NAME, SIDE_OUT, WALLED, doorOf, inTown } from './town';
+import { CITY_NAME, SETTLEMENT, SIDE_OUT, WALLED, doorOf, inTown } from './town';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { MARK_NAMES } from './landmarks';
 import { landingPlace, placesOf } from './explore';
@@ -834,10 +834,11 @@ describe('a run', () => {
     // (Only him to start (Steve 2026-12-19): one quest, then the trainer, then back; the other two once you're back.)
     expect(s.givers.filter(g => g.where === 'plains')).toHaveLength(1);
     const at = giverAt(s, k);
-    // (At the back of the settlement, further from every gate than its square is, all three givers ahead in view: Steve
-    // 2026-12-19, not straight out into the wild.)
+    // (At the back of the settlement, all three givers ahead in view: Steve 2026-12-19, not straight out into the wild.
+    // Lionsford stands at the crossroads with a gate on every side (as Goldshire), so the back is a corner between two:
+    // at least half the settlement's depth from each gate.)
     const town = zone(s.worldSeed).town!, me = s.player.pos, f = s.player.facing;
-    for (const g of town.gates) expect(Math.hypot(g.at.x - me.x, g.at.z - me.z)).toBeGreaterThan(Math.hypot(g.at.x - town.x, g.at.z - town.z) - 1);
+    for (const g of town.gates) expect(Math.hypot(g.at.x - me.x, g.at.z - me.z)).toBeGreaterThan(Math.min(Math.hypot(g.at.x - town.x, g.at.z - town.z) - 1, SETTLEMENT.deep / 2));
     for (const g of town.givers) {
       const off = Math.atan2(g.x - me.x, g.z - me.z) - f;
       expect(Math.abs(Math.atan2(Math.sin(off), Math.cos(off)))).toBeLessThan(OVERLOOK.ahead + 0.01);
@@ -1592,7 +1593,7 @@ describe('zones', () => {
         }
         // Harder further off: the nearest camps (on foot) the easiest.
         const near = [...z.camps].sort((a, b) => (seen.get(key(a)) ?? 1e9) - (seen.get(key(b)) ?? 1e9)).slice(0, 3);
-        expect(near.every(x => x.tier <= 1)).toBe(true);
+        expect(near.every(x => x.tier <= 1), `${seed} ${k} ${JSON.stringify(near.map(x => [x.tier, x.enemies[0], Math.round(x.x), Math.round(x.z)]))}`).toBe(true);
         for (const x of [...z.camps, z.lairs[k]!, z.flight.land]) expect(seen.has(key(x)), `${seed} ${k}`).toBe(true);
         if (k === 'peaks') { expect(c.lava.size).toBeGreaterThan(50); for (const l of c.lava) expect(c.open.has(l)).toBe(false); for (const x of z.camps) expect(c.lava.has(key(x))).toBe(false); }
         if (k === 'swamp') { expect(c.water.size).toBeGreaterThan(50); for (const w of c.water) expect(c.open.has(w)).toBe(true); }

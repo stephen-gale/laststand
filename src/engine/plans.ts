@@ -46,25 +46,27 @@ function plan(rows: string[], exits: string[], sea?: Side[]): ZonePlan {
  *  rising with distance from it. Exits pair up: a zone's way west is its neighbour's way east, and so on, the zones
  *  joined as their WoW zones are (docs/zone-plans.md). */
 export const ZONE_PLANS: Partial<Record<DungeonKind, ZonePlan>> = {
-  // The Goldmeadows (Elwynn, Westfall): sunny farmland. Boars in the orchard by the gate and wolves in the wood, golems
-  // in the farm's fields beside the east road, outlaws at the mill up the north road to their hideout, murlocs round the
-  // lake, kobolds in the north-east mine, the gnolls' hollow and the village they burnt across the north-west.
+  // The Goldmeadows (Elwynn, Westfall): sunny farmland, its settlement at the crossroads in the middle (as Goldshire on
+  // the road out of Stormwind), roads out of it to all four passes. Boars in the orchard by the King's Road from the city
+  // and wolves in the wood, golems in the farm's fields beside the east road, outlaws at the mill up the north road beside their hideout, murlocs round
+  // the lake, kobolds in their camp just north of the settlement and the north-east mine, the gnolls' hollow and the village they burnt across the north-west.
   plains: plan([
-    'gnollcamp:gnoll@3=Gnoll Hollow | burntvillage:gnoll@3 | lair@3=Redmask Hideout | koboldcamp:kobold@2 | magetower~wolf',
-    'lakekeep:murloc@2=The Crystal Mere | woods~boar=Greenhill | mill:woodbandit@2 | windmill=Windmill Rise | minehead:kobold@2=Stonedeep Mine',
-    'wood~wolf=Westbrook | grass~boar=The Long Meadow | grass=The Crossroads | farmstead:harvestgolem@1=Hollin\'s Farm | copses=Eastfield',
-    'woods:wolf@1=Wolfholt Wood | orchard:boar@0 | settle | abbey~boar=Abbey Fields | grass~wolf=Southdowns',
-  ], ['w 10 swamp', 'n 3 haunted', 'e 14 peaks', 's 16 town']),
+    'gnollcamp:gnoll@3=Gnoll Hollow | burntvillage:gnoll@3 | lair@3=Redmask Hideout | mill:woodbandit@2 | magetower~wolf',
+    'lakekeep:murloc@2=The Crystal Mere | woods~boar=Greenhill | koboldcamp:kobold@1 | windmill=Windmill Rise | minehead:kobold@2=Stonedeep Mine',
+    'wood~wolf=Westbrook | grass~boar=The Long Meadow | settle | farmstead:harvestgolem@1=Hollin\'s Farm | copses=Eastfield',
+    'woods:wolf@2=Wolfholt Wood | orchard:boar@0 | grass=The King\'s Road | abbey~boar=Abbey Fields | grass~wolf=Southdowns',
+  ], ['w 10 swamp', 'n 3 haunted', 'e 14 peaks', 's 17 town']),
   // The Sunparched Reach (the Barrens): huge flat golden savanna, its settlement at the crossroads in the middle. Hyenas
-  // and striders along the roads out of it, the oasis just north, lions at the waterhole, thunder lizards at the great
-  // bones, raptors west and harpies on the north-west bluffs, and far to the south the centaurs' camps and barrow and the
-  // quillboars' bramble den round the boss.
+  // and striders along the roads out of it (the long road north to Mistvale and south to the Fen, east to Duskpine by
+  // the watch post, west to the canyons, as the Gold Road and the Crossroads' ways), the oasis to the north-west, lions
+  // at the waterhole, raptors in their grounds to the south-east and harpies on the north-west bluffs, and far to the
+  // south the great bones, the centaurs' camps and barrow and the quillboars' bramble den (Razorfen) round the boss.
   barrens: plan([
-    'bluffs:harpy@2 | scrub~lioness | flats=The Long Road | oasis:centaur@1 | scrub~kodo',
-    'raptornest:raptor@1 | flats~strider | settle | scrub:hyena@0 | caravan:hyena@1',
-    'beastbones:thunderlizard@2 | flats:strider@0 | waterhole:lion@1 | watchpost~strider | bluffs',
-    'centaurcamp:centaur@3 | barrow:centaur@3 | lair@3 | flats~kodo | brambleden:quilboar@3',
-  ], ['e 14 haunted', 'n 1 moonwood', 'w 5 canyons', 's 18 swamp']),
+    'bluffs:harpy@2 | oasis:centaur@1 | flats=The Long Road | scrub~kodo | scrub~lioness',
+    'flats~strider | scrub:hyena@0 | settle | flats:strider@0 | watchpost~strider',
+    'caravan:hyena@2 | waterhole:lion@1 | flats~kodo | raptornest:raptor@1 | bluffs',
+    'brambleden:quilboar@3 | beastbones:thunderlizard@2 | lair@3 | barrow:centaur@3 | centaurcamp:centaur@3',
+  ], ['e 9 haunted', 'n 2 moonwood', 'w 5 canyons', 's 18 swamp']),
   // Duskpine Forest (Silverpine, Duskwood): dark pines under fog, its settlement on the east side, the road in from the
   // Goldmeadows to its south, on west to the Reach and east to the Verdant Fells. Worgs and spiders near it, the Deathless at their chapel, the dead walking at the farm, banshees
   // and the witch's hut deeper in, and out west the worgen keep, the dark spire, the graveyard and the boss.
@@ -95,9 +97,10 @@ export const ZONE_PLANS: Partial<Record<DungeonKind, ZonePlan>> = {
   ], ['s 17 barrens', 'n 2 felwood']),
   // Thornmaw Jungle (Stranglethorn): thick jungle and troll ruins on the hills. Tigers and raptors in the brush near the
   // clearing, panthers round the hunters' camp, gorillas and basilisks further in, goblins at their logging camp and
-  // pirates on the river shore, the trolls holding their temples, arena and ziggurat at the far end.
+  // pirates on the river shore, the trolls holding their temples, the arena out west and the ziggurat (Zul'Gurub) in the
+  // north-east.
   jungle: plan([
-    'ziggurat:troll@3 | thickets | lair@3 | arena:trollaxe@3 | wall~panther',
+    'arena:trollaxe@3 | thickets | lair@3 | ziggurat:troll@3 | wall~panther',
     'idolhead:trollhexer@2 | glades:gorilla@2 | runs | loggingcamp:goblin@2 | thickets:basilisk@2',
     'wall~tiger | runs:raptor@1 | glades | huntcamp:panther@1 | round:buccaneer@1=Smugglers\' Shore',
     'thickets:tiger@0 | glades~raptor | settle | runs~gorilla | wall',
@@ -169,14 +172,15 @@ export const ZONE_PLANS: Partial<Record<DungeonKind, ZonePlan>> = {
     'aisles~imp | jadesprings:bogbeast@1 | pools | rotwood:satyrrogue@1 | stands:deadfurbolg@1',
     'twin:imp@0 | stands | settle | aisles:felhound@0 | rotwood~imp',
   ], ['s 16 moonwood', 'n 4 snow']),
-  // The Ashen Steppes (the Burning Steppes): black ash and lava. Cinder golems on the plain round the landing, black
-  // whelps at the ember altar, the Embervein dwarves at their forge, slag pit and gate, orcs and ogres in the crags, and
-  // the black dragonflight on its peak, its eggs and its bones far to the north.
+  // The Ashen Steppes (the Burning Steppes): black ash and lava, its settlement in the south-west by the pass from the
+  // Goldmeadows (as Morgan's Vigil by the road from Redridge). Cinder golems on the plain round it, black whelps at the
+  // ember altar and the slag pit, the Embervein dwarves' forge and gate, orcs and ogres across the middle, and the black
+  // dragonflight on its peak, its eggs and its crag at the far north-east end, as Blackrock Mountain across the steppes.
   peaks: plan([
-    'dragon:blackdrakonid@3 | eggclutch:blackdrake@3 | lair@3 | blackcrag:blackflamecaller@3 | mount:ogre@3',
-    'dwarfgate:ironguard@2 | twin:orc@2 | lavafield | forge:firebinder@2 | spires:ogremage@2',
-    'flow~golemling | slagpit:golem@1 | lavafield | emberaltar:blackwhelp@1 | twin',
-    'spires:golemling@0 | flow~blackwhelp | settle | ashpillar~golemling | mount~golemling',
+    'dwarfgate:ironguard@2 | mount:ogre@3 | blackcrag:blackflamecaller@3 | lair@3 | dragon:blackdrakonid@3',
+    'twin:orc@2 | forge:firebinder@2 | lavafield | spires:ogremage@3 | eggclutch:blackdrake@3',
+    'slagpit:golem@1 | emberaltar:blackwhelp@1 | lavafield | flow~golemling | mount~golemling',
+    'settle | spires:golemling@0 | flow~blackwhelp | ashpillar~golemling | twin',
   ], ['w 10 plains']),
   // The Blighted Marches (the Plaguelands): grey dead orchards, its settlement on the east side, a vigil at the edge.
   // Plagued beasts round it, grubs at the bone pit and plaguehounds in the woods, the Scourge's cauldron, plague camp
@@ -194,9 +198,9 @@ export const ZONE_PLANS: Partial<Record<DungeonKind, ZonePlan>> = {
   // the mountain gate and the boss out west.
   snow: plan([
     'stands:frostsaber@2 | icespire:chimaera@3 | yeticave:yeti@3 | snowruins:moonkin@2 | icetrolls:icetroll@3',
-    'mountaingate:radguard@3 | crags~yeti | gnomedrill:gnome@2 | field | wood~bear',
-    'lair@3 | gnomewreck:sparkwright@1 | frozenlake:bear@1 | settle | field~frostsaber',
-    'snowden:furbolg@1 | copses~bear | field | wood | stands~frostsaber',
+    'mountaingate:radguard@3 | gnomedrill:gnome@2 | crags~yeti | field | wood~bear',
+    'lair@3 | gnomewreck:sparkwright@1 | field | settle | field~frostsaber',
+    'snowden:furbolg@1 | copses~bear | frozenlake:bear@1 | wood | stands~frostsaber',
   ], ['s 15 felwood']),
 };
 

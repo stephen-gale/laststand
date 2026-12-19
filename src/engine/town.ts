@@ -471,8 +471,8 @@ export function overlook(t: Town): { at: Vec; face: number } | null {
     const f0 = Math.atan2(mid.x - p.x, mid.z - p.z), cam = { x: p.x - Math.sin(f0) * O.back, z: p.z - Math.cos(f0) * O.back };
     const off = gs.map(g => Math.atan2(Math.sin(Math.atan2(g.x - cam.x, g.z - cam.z) - f0), Math.cos(Math.atan2(g.x - cam.x, g.z - cam.z) - f0)));
     const lo = Math.min(...off), hi = Math.max(...off);
-    if (hi - lo > O.cone * 2 || gs.some(g => Math.abs(Math.atan2(Math.sin(Math.atan2(g.x - p.x, g.z - p.z) - f0), Math.cos(Math.atan2(g.x - p.x, g.z - p.z) - f0))) > O.ahead)) continue;
     const face = f0 + (lo + hi) / 2;
+    if (hi - lo > O.cone * 2 || gs.some(g => Math.abs(Math.atan2(Math.sin(Math.atan2(g.x - p.x, g.z - p.z) - face), Math.cos(Math.atan2(g.x - p.x, g.z - p.z) - face))) > O.ahead)) continue; // (each ahead of the way you'll face)
     if (!gs.every(g => tall.every(q => segDist({ x: q.x, z: q.z }, cam, g) > q.r * O.over))) continue; // (nor hidden from the camera by a roof)
     const sc = Math.min(...t.gates.map(g => Math.hypot(g.at.x - p.x, g.at.z - p.z))) - (hi - lo) * 4;
     if (sc > score) { score = sc; best = { at: p, face }; }
