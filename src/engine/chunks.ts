@@ -227,11 +227,13 @@ export function layChunks(r: () => number, deck: ChunkDef[], box: { cx0: number;
   // The settlement's gates (Steve, 2026-12-17: "Have the gates of the settlements to match the direction players will
   // walk to find it"): one on each side of its walls that a pass lies toward (the north when there's none), the way
   // out of each cut through whatever stands in front of it, and the roads leaving from them.
-  const gates: ChunkLayout['gates'] = [];
+  const gates: ChunkLayout['gates'] = [], gateOf: number[] = []; // (gateOf: which gate each exit's road leaves by)
   for (const e of exits.length ? exits : [{ land: { x: yard.x, z: yard.z - 99 } }]) {
     const dx = (e.land.x - yard.x) / SETTLEMENT.wide, dz = (e.land.z - yard.z) / SETTLEMENT.deep;
     const side: Side = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 'e' : 'w') : dz > 0 ? 's' : 'n';
-    if (gates.some(g => g.side === side)) continue;
+    const had = gates.findIndex(g => g.side === side);
+    gateOf.push(had >= 0 ? had : gates.length);
+    if (had >= 0) continue;
     const at = gateAt(yard, side, e.land, SETTLEMENT.wide, SETTLEMENT.deep), o = SIDE_OUT[side];
     gates.push({ side, toward: e.land, at });
     for (let t = 0; t <= 5; t++) for (const w of [-1, 0]) {
@@ -274,7 +276,7 @@ export function layChunks(r: () => number, deck: ChunkDef[], box: { cx0: number;
     bridges.push({ cells: run, x: (Math.min(...xs) + Math.max(...xs) + 1) / 2 * C, z: (Math.min(...zs) + Math.max(...zs) + 1) / 2 * C, rot: sz >= sx ? 0 : Math.PI / 2, len: Math.max(sx, sz) * C });
   }
   const fronts = gates.map(g => ({ x: g.at.x + SIDE_OUT[g.side].x * C * 1.5, z: g.at.z + SIDE_OUT[g.side].z * C * 1.5 }));
-  const { road, routes } = roads([...fronts, ...exits.map(e => e.land), ...anchors, ...(lair ? [lair] : [])], open, bridgeCells, water, smooth(seed ^ 0x7f4a7c15, 4), origin, GW, GH, fronts.length);
+  const { road, routes } = roads([...fronts, ...exits.map(e => e.land), ...anchors, ...(lair ? [lair] : [])], open, bridgeCells, water, smooth(seed ^ 0x7f4a7c15, 4), origin, GW, GH, fronts.length, exits.map((_, k) => gateOf[k]));
   // (The road runs on from each exit's landing out through its mouth.)
   for (const e of exits) for (const k of e.cells) if (open.has(k)) road.add(k);
   const inner = new Set<string>();
@@ -285,8 +287,11 @@ export function layChunks(r: () => number, deck: ChunkDef[], box: { cx0: number;
 /** The roads: from the first point (the settlement's gate) to each of the rest in turn, nearest first, each the
  *  cheapest walk over open ground (dear beside rock, a little wander from noise, cheap over bridges, dear through
  *  water), each walked back from its end to the nearest road already laid, so they join
- *  into one network and keep to the middle of the ground; two cells wide. (On flat arrays over the grid: it runs every flight.) */
-function roads(stops: Vec[], open: Set<string>, bridges: Set<string>, water: Set<string>, wander: (x: number, z: number) => number, origin: { cx: number; cz: number }, GW: number, GH: number, sources = 1): { road: Set<string>; routes: Vec[][] } {
+ *  into one network and keep to the middle of the ground; two cells wide. (On flat arrays over the grid: it runs every flight.)
+ *  The first stops after the gates are the passes, `tie` naming the gate each lies toward: each gate's first pass is
+ *  walked back to that gate itself, so no gate's road out leads nowhere (Steve, 2026-12-19: "The path ... leads straight
+ *  into nothing"). */
+function roads(stops: Vec[], open: Set<string>, bridges: Set<string>, water: Set<string>, wander: (x: number, z: number) => number, origin: { cx: number; cz: number }, GW: number, GH: number, sources = 1, tie: number[] = []): { road: Set<string>; routes: Vec[][] } {
   const C = CHUNK_CELL, n = GW * GH, idx = (p: Vec) => { const x = Math.floor(p.x / C) - origin.cx, y = Math.floor(p.z / C) - origin.cz; return x < 0 || y < 0 || x >= GW || y >= GH ? -1 : y * GW + x; };
   const key = (i: number) => `${origin.cx + i % GW},${origin.cz + Math.floor(i / GW)}`;
   const ok = new Uint8Array(n);
@@ -311,17 +316,14 @@ function roads(stops: Vec[], open: Set<string>, bridges: Set<string>, water: Set
   if (from < 0 || !ok[from]) return { road, routes };
   onRoad[from] = 1;
   for (const p of stops.slice(1, sources)) { const i = idx(p); if (i >= 0 && ok[i]) onRoad[i] = 1; }
-  for (const goal of rest) {
-    // (From the goal back to the nearest of the roads laid so far, the settlement's gate first: they join up.)
-    const g = idx(goal);
-    if (g < 0 || !ok[g]) continue;
+  // (The cheapest walk from cell g back to the first cell that's `end`, or -1: `prev` then leads from it back to g.)
+  const walk = (g: number, end: (i: number) => boolean) => {
     dist.fill(Infinity); prev.fill(-1); heapD.length = 0; heapI.length = 0;
     dist[g] = 0; push(0, g);
-    let hit = -1;
     while (heapD.length) {
       const [d, i] = pop();
       if (d > dist[i]) continue;
-      if (onRoad[i]) { hit = i; break; }
+      if (end(i)) return i;
       const x = i % GW, y = Math.floor(i / GW);
       for (const [dx, dy] of STEP) {
         const X = x + dx, Y = y + dy;
@@ -332,17 +334,40 @@ function roads(stops: Vec[], open: Set<string>, bridges: Set<string>, water: Set
         if (nd < dist[j]) { dist[j] = nd; prev[j] = i; push(nd, j); }
       }
     }
-    if (hit < 0) continue;
-    const line: Vec[] = [];
+    return -1;
+  };
+  // (Lay the walk found, from `hit` back to g, two cells wide: the neighbour on the side the noise leans to.)
+  const lay = (hit: number, g: number) => {
+    const line: Vec[] = [], cells: number[] = [];
     for (let i = hit, n = 0; i >= 0; i = prev[i], n++) {
       if (n % 2 === 0 || i === g) line.push(mid(i));
-      onRoad[i] = 1; road.add(key(i));
-      // (Two cells wide: the neighbour on the side the noise leans to.)
+      onRoad[i] = 1; road.add(key(i)); cells.push(i);
       const x = i % GW, y = Math.floor(i / GW), sx = x + (wander((origin.cx + x) * 3, (origin.cz + y) * 3) > 0 ? 1 : 0), sy = y + (sx === x ? 1 : 0);
       if (sx < GW && sy < GH && ok[sy * GW + sx]) { onRoad[sy * GW + sx] = 1; road.add(key(sy * GW + sx)); }
       if (i === g) break;
     }
     routes.push(line);
+    return cells;
+  };
+  const cellsTo = new Map<Vec, number[]>();
+  for (const goal of rest) {
+    // (From the goal back to the nearest of the roads laid so far, the settlement's gate first: they join up.)
+    const g = idx(goal);
+    if (g < 0 || !ok[g]) continue;
+    const hit = walk(g, i => onRoad[i] === 1);
+    if (hit >= 0) cellsTo.set(goal, lay(hit, g));
+  }
+  // (Steve, 2026-12-19: "The path ... leads straight into nothing." A gate that no road left by, its pass's road having
+  // joined another, gets its own: from the gate on to the road to the pass it faces (`tie`: each pass's gate), or to
+  // the nearest road should that pass have none.)
+  for (let gi = 0; gi < sources; gi++) {
+    const g = idx(stops[gi]);
+    if (g < 0 || !ok[g]) continue;
+    const x = g % GW, y = Math.floor(g / GW);
+    if ([-1, 0, 1].some(dy => [-1, 0, 1].some(dx => road.has(key((y + dy) * GW + x + dx))))) continue;
+    const k = tie.indexOf(gi), mine = new Set(k >= 0 ? cellsTo.get(stops[sources + k]) ?? [] : []);
+    const hit = walk(g, mine.size ? i => mine.has(i) : i => i !== g && road.has(key(i)));
+    if (hit >= 0) lay(hit, g);
   }
   return { road, routes };
 }

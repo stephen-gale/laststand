@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { SIDE_OUT } from './town';
 import { BY_WATER, CELL, ZONES, cellProps, nearRoad, shoreOf, standable, zone, zoneSeed, type ZoneKind } from './world';
 
 // Every zone laid out from hand-built chunks (chunks.ts): you can walk from where you land to the boss's lair and to
@@ -26,6 +27,21 @@ describe('hand-built chunks', () => {
       if (!fish.length) continue;
       const shore = shoreOf(cave);
       for (const c of fish) expect(shore.has(`${Math.floor(c.x / CELL)},${Math.floor(c.z / CELL)}`), `${kind} ${seed} camp ${c.id}`).toBe(true);
+    }
+  }, 60000);
+
+  // (Steve, 2026-12-19: "The path ... leads straight into nothing.") Every settlement gate's dirt path out runs on into
+  // the zone's roads, not into the woods.
+  it('every settlement gate\'s path runs on into a road', () => {
+    for (const kind of ZONES) {
+      const z = zone(zoneSeed(1, kind)), road = z.dungeons[0].road!;
+      for (const g of z.town!.gates) {
+        const o = SIDE_OUT[g.side], near = [0, 1, 2].some(t => {
+          const cx = Math.floor((g.at.x + o.x * (7 + t * CELL)) / CELL), cz = Math.floor((g.at.z + o.z * (7 + t * CELL)) / CELL);
+          return [-1, 0, 1].some(dx => [-1, 0, 1].some(dz => road.has(`${cx + dx},${cz + dz}`)));
+        });
+        expect(near, `${kind} ${g.side} gate`).toBe(true);
+      }
     }
   }, 60000);
 

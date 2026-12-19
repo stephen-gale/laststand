@@ -932,7 +932,7 @@ export function spreadCamps(seed: number, camps: CampDef[], ok: (p: Vec, home: C
     if (best < 0 || most >= want) continue;
     const homes = homesOf.get(best)!, kinds = [...new Set(homes.flatMap(h => h.enemies))].filter(e => q.from.includes(e));
     const placed = out.filter(c => c.area === best);
-    for (let n = most, k = 0, fails = 0; n < want && fails < homes.length * 3; k++) {
+    for (let n = most, k = 0, fails = 0; n < want && fails < homes.length * 5; k++) {
       const home = homes[k % homes.length], reach = SPREAD.reach * Math.sqrt((placed.length + 1) / SPREAD.count) * (1 + 0.25 * Math.floor(fails / homes.length));
       let done = false;
       for (let gap = SPREAD.gap; gap > SPREAD.gap * 0.5 && !done; gap *= 0.8) for (let t = 0; t < 14 && !done; t++) {
