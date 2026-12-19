@@ -213,8 +213,8 @@ describe('the hit table', () => {
 const defencePct = (s: State) => 1 - mods(s).armour / (mods(s).armour + DEFENCE.armourK);
 
 describe('abilities', () => {
-  it('learned by level: Charge 1, Heroic Strike 4, Cleave 6, Rend 10, Pummel 12, Sunder Armour 14, Overpower 22, Thunder Clap 26, Execute 34; the horse at 40', () => {
-    expect(Object.fromEntries([...ABILITY_IDS, 'sunder' as const].map(k => [k, ABILITIES[k].level]))).toEqual({ heroic: 4, charge: 1, cleave: 6, rend: 10, sunder: 14, overpower: 22, thunderclap: 26, execute: 34, pummel: 12 });
+  it('learned by level: Charge 1, Heroic Strike 2, Cleave 6, Rend 10, Pummel 12, Sunder Armour 14, Overpower 22, Thunder Clap 26, Execute 34; the horse at 40', () => {
+    expect(Object.fromEntries([...ABILITY_IDS, 'sunder' as const].map(k => [k, ABILITIES[k].level]))).toEqual({ heroic: 2, charge: 1, cleave: 6, rend: 10, sunder: 14, overpower: 22, thunderclap: 26, execute: 34, pummel: 12 });
     const s = at(ABILITIES.heroic.level - 1, ['goblin', 0, -1.4]); s.player.rage = 100;
     expect(run(s, 5, press('heroic')).events.some(e => e.type === 'ability')).toBe(false);
     expect(run(at(ABILITIES.heroic.level, ['goblin', 0, -1.4]), 1, k => ({ ability: k === 0 ? 'heroic' : null })).events.some(e => e.type === 'noRage')).toBe(true); // (no rage)
@@ -233,7 +233,7 @@ describe('abilities', () => {
   });
 
   it('ranks (Steve 2026-12-18): a new one every RANK.every levels; the rank carries the growth (each hits as halfway to the next), so one untrained falls behind', () => {
-    expect(rankLevels('heroic')).toEqual([4, 12, 20, 28, 36, 44, 52, 60]);
+    expect(rankLevels('heroic')).toEqual([2, 10, 18, 26, 34, 42, 50, 58]);
     // Every skill and rank to train comes at an even level (Steve 2026-12-18), those learnt at level 1 too.
     expect(rankLevels('charge')).toEqual([1, 10, 18, 26, 34, 42, 50, 58]);
     for (const id of Object.keys(ABILITIES) as AbilityId[]) for (const l of rankLevels(id)) if (l > 1) expect(l % 2, `${id} at ${l}`).toBe(0);
@@ -246,10 +246,10 @@ describe('abilities', () => {
       for (let l = 8; l <= 60; l += 4) expect([0, 1, 2, 3].some(k => at.has(l + k) || l + k > 60)).toBe(true);
     }
     const s = at(30); s.ranks = {}; s.trained = [...CLASS_ABILITIES.knight];
-    expect(mods(s).rank('heroic')).toBeLessThan(0.6); // (rank 1 of 4 open: hits as at level 8)
-    expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(8) - pace(30)) / 6));
-    s.ranks = { heroic: 4 }; expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(32) - pace(30)) / 6)); // (the newest rank: as at level 32)
-    s.ranks = { heroic: 3 }; expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(24) - pace(30)) / 6));
+    expect(mods(s).rank('heroic')).toBeLessThan(0.6); // (rank 1 of 4 open: hits as at level 6)
+    expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(6) - pace(30)) / 6));
+    s.ranks = { heroic: 4 }; expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(30) - pace(30)) / 6)); // (the newest rank: as at level 30)
+    s.ranks = { heroic: 3 }; expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(22) - pace(30)) / 6));
     // A new rank is a clear step up: about a third more.
     expect(Math.pow(RUN.hp, (pace(32) - pace(24)) / 6)).toBeGreaterThan(1.25);
     // The trainer shows it as gear comparisons do (Steve 2026-12-18): what a rank adds to the one before, at any level.
@@ -266,7 +266,7 @@ describe('abilities', () => {
     expect(abilityFigure(s, 'rend', 1)!.over).toBe(ABILITIES.rend.ticks * ABILITIES.rend.every); expect(abilityFigure(s, 'trap')).toBeNull();
     s.ranks = undefined; expect(mods(s).rank('heroic')).toBe(1); // (none given: as before ranks)
     // A twin class's move answers for its own ranks: the Rogue's Sinister Strike for Heroic Strike.
-    const r = at(30); r.cls = 'rogue'; r.ranks = { sinister: 4 }; expect(mods(r).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(32) - pace(30)) / 6)); r.ranks = {}; expect(mods(r).rank('heroic')).toBeLessThan(1);
+    const r = at(30); r.cls = 'rogue'; r.ranks = { sinister: 4 }; expect(mods(r).rank('heroic')).toBeCloseTo(1); r.ranks = {}; expect(mods(r).rank('heroic')).toBeLessThan(1);
     // Heroic Strike's extra lands held back while untrained.
     const hit = (ranks: State['ranks']) => { const h = sure(at(30, ['brute', 0, -1.6])); h.ranks = ranks; h.enemies[0].hp = 99999; h.enemies[0].cd = 99; h.player.rage = 100;
       const ev = run(h, secs(0.5), k => ({ strike: k === 0, ability: k === 0 ? 'heroic' : null })).events.find(e => e.type === 'hit' && e.kind === 'heroic'); return ev && ev.type === 'hit' ? ev.damage : 0; };
@@ -862,7 +862,7 @@ describe('a run', () => {
     const door = doorOf(trainerOf(t)!); expect(objectives(t)).toEqual([door]);
     const h = run(t, 1, { talk: k });
     expect(h.events.some(e => e.type === 'questDone' && e.id === 'trainer')).toBe(true);
-    expect(h.s.level).toBe(first); // (the letter handed in: level 4 at the trainer's door, the first abilities to train, as WoW's)
+    expect(h.s.level).toBe(4); expect(h.s.level).toBeGreaterThanOrEqual(first); // (the letter handed in: level 4 at the trainer's door, the first ability there to train)
     expect(h.s.givers[k]).toMatchObject({ status: 'offer', step: 3, where: 'plains' }); // (more from the Marshal, back in Lionsford)
     // The gate warden, inside the grand north gate: back to Lionsford, by the road or the gryphon.
     const w = h.s.givers.findIndex(g => g.quest === 'letter'), north = zone(h.s.worldSeed).town!.gates.find(g => g.side === 'n')!;
