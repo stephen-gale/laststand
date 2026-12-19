@@ -719,6 +719,7 @@ async function start() {
   // A count going up (a goblin slain, an ear picked up) pops (Steve): the old number swells bright, turns to the new one
   // at its biggest and shrinks back; the last one shows its full count popping before the line reads Complete.
   const QUEST_TICK_MS = 1000; // (how long a count's pop lasts)
+  const QUEST_GAP = 14; // px kept between the quest list and the buttons under it
   let questsKey = '';
   const questHad = new Map<string, number>(), countUntil = new Map<string, number>();
   const drawQuests = () => {
@@ -777,7 +778,20 @@ async function start() {
     qList.classList.toggle('down', more && qList.scrollTop < qList.scrollHeight - qList.clientHeight - 2);
   };
   qList.addEventListener('scroll', qFade, { passive: true });
-  addEventListener('resize', qFade);
+  // As tall as there's room for: down to just above the highest button under it (more abilities learnt, it shrinks back).
+  const qFit = () => {
+    const box = qList.getBoundingClientRect();
+    let floor = innerHeight;
+    for (const b of document.querySelectorAll<HTMLElement>('#buttons .btn, #loot')) {
+      if (!b.offsetParent) continue;
+      const r = b.getBoundingClientRect();
+      if (r.width && r.right > box.left && r.left < box.right && r.top > box.top) floor = Math.min(floor, r.top);
+    }
+    const h = `${Math.max(60, Math.floor(floor - box.top - QUEST_GAP))}px`;
+    if (qList.style.maxHeight !== h) { qList.style.maxHeight = h; qFade(); }
+  };
+  addEventListener('resize', () => { qFit(); qFade(); });
+  setInterval(qFit, 500); // (abilities come and go with levels, styles and forms)
   questsEl.addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-giver]'); if (b && !paused && state.phase === 'fight') openQuest(Number(b.dataset.giver), false); });
   hearthBtn.innerHTML = HEARTH_ICON;
   // Auto-run: tap on, tap off (lit while on); pushing to move, the Hearthstone or a menu turns it off.

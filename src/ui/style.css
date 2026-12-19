@@ -59,7 +59,7 @@ button { font-family: var(--body); }
 #quests .zq { display: grid; gap: 4px; }
 #quests .q b em { font-style: normal; color: #cfc6b0; }
 /* Too many to fit above the buttons: the list scrolls, fading out where it's cut. */
-#qlist { display: grid; gap: 8px; padding-top: 4px; max-height: calc(100dvh - env(safe-area-inset-top) - 120px - 36px - 330px); min-height: 60px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
+#qlist { display: grid; gap: 8px; padding-top: 4px; max-height: calc(100dvh - env(safe-area-inset-top) - 120px - 36px - 330px); /* (main.ts qFit: down to the buttons under it) */ overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
 #qlist::-webkit-scrollbar { display: none; }
 #qlist.down { -webkit-mask-image: linear-gradient(#000 calc(100% - 36px), transparent); mask-image: linear-gradient(#000 calc(100% - 36px), transparent); }
 #qlist.up { -webkit-mask-image: linear-gradient(transparent, #000 36px); mask-image: linear-gradient(transparent, #000 36px); }
