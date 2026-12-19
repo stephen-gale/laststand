@@ -22,11 +22,18 @@ export type ShadowQ = 'off' | 'low' | 'high';
 export type ResQ = 'auto' | 'high' | 'medium' | 'low';
 export interface Gfx { shadows: ShadowQ; shadowDist: 'near' | 'normal' | 'far'; res: ResQ; fps: 30 | 60; cover: 'off' | 'low' | 'medium' | 'full'; particles: boolean; outline: boolean; aa: boolean }
 const KEY = 'questfall-gfx';
-export const GFX_DEFAULT: Gfx = { shadows: 'high', shadowDist: 'normal', res: 'auto', fps: 60, cover: 'full', particles: true, outline: false, aa: true };
+// Shadows are off unless picked (Steve 2026-12-19, after tablet lag). Settings saved before then (no `v`) had High
+// stored with the rest, so their shadows setting is dropped once, back to the default.
+export const GFX_DEFAULT: Gfx = { shadows: 'off', shadowDist: 'normal', res: 'auto', fps: 60, cover: 'full', particles: true, outline: false, aa: true };
 export const GFX: Gfx = (() => {
-  try { return { ...GFX_DEFAULT, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Gfx> }; } catch { return { ...GFX_DEFAULT }; }
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Gfx> & { v?: number };
+    if (!saved.v) delete saved.shadows;
+    delete saved.v;
+    return { ...GFX_DEFAULT, ...saved };
+  } catch { return { ...GFX_DEFAULT }; }
 })();
-export const saveGfx = () => { try { localStorage.setItem(KEY, JSON.stringify(GFX)); } catch { /* (private mode) */ } };
+export const saveGfx = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...GFX, v: 2 })); } catch { /* (private mode) */ } };
 /** What each setting's choices are called and are, in the order a tap goes round them. */
 export const GFX_CHOICES = {
   shadows: [['off', 'Off'], ['low', 'Low'], ['high', 'High']],
