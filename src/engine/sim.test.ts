@@ -234,7 +234,7 @@ describe('abilities', () => {
 
   it('ranks (Steve 2026-12-18): a new one every RANK.every levels; the rank carries the growth (each hits as halfway to the next), so one untrained falls behind', () => {
     expect(rankLevels('heroic')).toEqual([2, 8, 16, 24, 32, 40, 48, 56]); // (WoW's own; Rend's at 4 as WoW's, 12, 20 …, so something every two levels: Steve 2026-12-19)
-    expect(rankLevels('rend')).toEqual([4, 12, 20, 28, 36, 44, 52, 60]); expect(rankLevels('sinister')).toEqual(rankLevels('heroic')); expect(rankLevels('ignite')).toEqual([12, 14, 22, 30, 38, 46, 54]); // (Ignite's own step, ABILITIES' rank2, to fill 14)
+    expect(rankLevels('rend')).toEqual([4, 12, 20, 28, 36, 44, 52, 60]); expect(rankLevels('sinister')).toEqual(rankLevels('heroic')); expect(rankLevels('ignite')).toEqual(rankLevels('rend'));
     // Every skill and rank to train comes at an even level (Steve 2026-12-18), those learnt at level 1 too.
     expect(rankLevels('charge')).toEqual([1, 10, 18, 26, 34, 42, 50, 58]);
     for (const id of Object.keys(ABILITIES) as AbilityId[]) for (const l of rankLevels(id)) if (l > 1) expect(l % 2, `${id} at ${l}`).toBe(0);
