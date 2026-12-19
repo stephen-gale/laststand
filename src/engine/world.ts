@@ -833,7 +833,7 @@ const BRIDGE_LEN = 16;
 /** A zone laid out from its deck of hand-built chunks (chunks.ts) instead of `layCave`: the same open, solid and
  *  chasm cells, camps and settlement yard, plus its roads, bridges, landmarks' places and the boss's lair. */
 function chunkCave(r: () => number, kind: DungeonKind, box: Box, deck: ChunkDef[], plan?: ZonePlan) {
-  const L = layChunks(r, deck, box, k => markRadius(k as MarkKind), kind === 'forest' ? 5 : 3, plan), yard = L.yard, key = (cx: number, cz: number) => `${cx},${cz}`;
+  const L = layChunks(r, deck, box, k => markRadius(k as MarkKind), kind === 'forest' ? 5 : 3, plan, WOODED.includes(kind)), yard = L.yard, key = (cx: number, cz: number) => `${cx},${cz}`;
   const lava = new Set([...L.chasm, ...L.lava]), water = new Set(L.water);
   // The cove's sea runs on past the chunks to the zone's edge along its sea sides (the plan's `sea`: the south and west
   // since Steve 2026-12-17; the north before), and the sand along it is the shallows.
