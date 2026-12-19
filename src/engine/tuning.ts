@@ -302,7 +302,8 @@ export const RANK = { every: 8, unranked: ['trap', 'pummel', 'scatter'] as Abili
 export const rankLevels = (id: AbilityId): number[] => {
   const from: number = ABILITIES[id].level, out = [from];
   if (RANK.unranked.includes(TWIN[id] ?? id) || Object.values(PASSIVES).some(ps => (ps as readonly AbilityId[]).includes(id))) return out;
-  for (let l = from + RANK.every + (from % 2); l <= 60; l += RANK.every) out.push(l);
+  const second = (ABILITIES[TWIN[id] ?? id] as { rank2?: number }).rank2; // (its own phase, so something comes every two levels: ABILITIES' rank2)
+  for (let l = second ?? from + RANK.every + (from % 2); l <= 60; l += RANK.every) out.push(l);
   return out;
 };
 /** How many ranks of an ability a level allows. */
@@ -316,20 +317,20 @@ export const PASSIVES = {
   priest: ['weaving', 'pwshield'] as AbilityId[], warlock: ['shadowvuln', 'demon'] as AbilityId[], paladin: ['crusader'] as AbilityId[], shaman: ['stormstrike', 'searing'] as AbilityId[], druid: ['faeriefire'] as AbilityId[],
 } as const;
 export const ABILITIES = {
-  heroic: { name: 'Heroic Strike', level: 2, rage: 15, bonus: 0.9 }, // + this many swings' damage
+  heroic: { name: 'Heroic Strike', level: 2, rank2: 8, rage: 15, bonus: 0.9 }, // + this many swings' damage
   charge: { name: 'Charge', level: 1, rage: -15 }, // gives rage (the resource builder, from level 1)
   cleave: { name: 'Cleave', level: 6, rage: 20, bonus: 0.4, targets: 2, radius: 2.6 }, // the swing hits this many, each + bonus
-  rend: { name: 'Rend', level: 10, rage: 10, ticks: 3, every: 3, damage: 0.4 }, // a bleed: each tick
+  rend: { name: 'Rend', level: 10, rank2: 20, rage: 10, ticks: 3, every: 3, damage: 0.4 }, // a bleed: each tick
   sunder: { name: 'Sunder Armour', level: 14, rage: 0, bonus: 0.15, time: 20 }, // a passive: Heroic Strike's target takes +bonus damage for `time` seconds
   overpower: { name: 'Overpower', level: 22, rage: 5, damage: 1.6, crit: 0.25 }, // after a target dodges or parries
   thunderclap: { name: 'Thunder Clap', level: 26, rage: 20, cooldown: 4, radius: 5, damage: 0.9, slow: 10 }, // slow: seconds of slowed attacks
   execute: { name: 'Execute', level: 34, rage: 15, below: 0.2, damage: 3 }, // a target under 20% health
   // The Archer's (Focus for rage): all ranged (no melee moves or weapons). Shots are instant (no stopping), at her target
   // anywhere in Auto Shot's range; each `damage` is in normal shots (an ability's unit).
-  arcane: { name: 'Arcane Shot', level: 2, rage: 15, bonus: 0.9 }, // on her next Auto Shot (as Heroic Strike): + this many units
+  arcane: { name: 'Arcane Shot', level: 2, rank2: 8, rage: 15, bonus: 0.9 }, // on her next Auto Shot (as Heroic Strike): + this many units
   concussive: { name: 'Concussive Shot', level: 1, rage: -15, damage: 0.3, daze: 4, cooldown: 5 }, // as Charge: gives Focus, a light shot slowing everything the target does for `daze` s
   multishot: { name: 'Multi-Shot', level: 6, rage: 20, share: 0.8, targets: 3, radius: 7 }, // on her next Auto Shot (as Cleave): an arrow each at her target and the nearest others round it, each `share` of the shot
-  sting: { name: 'Poison Sting', level: 10, rage: 10, ticks: 3, every: 3, damage: 0.4 }, // poison: each tick (as Rend)
+  sting: { name: 'Poison Sting', level: 10, rank2: 20, rage: 10, ticks: 3, every: 3, damage: 0.4 }, // poison: each tick (as Rend)
   mark: { name: "Hunter's Mark", level: 14, rage: 0, bonus: 0.15, time: 20 }, // a passive, as Sunder Armour: Arcane Shot's target takes +bonus for `time` s
   pet: { name: 'Tame Beast', level: 10, rage: 0 }, // a passive: her pet (PET), tamed at the stable master in the city
   pierce: { name: 'Piercing Shots', level: 18, rage: 0, share: 0.5 }, // (the Mage's Wand Specialization works as it) a passive (as two-handed's splash): Auto Shot's arrow carries on into the next enemy for `share`
