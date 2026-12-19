@@ -48,7 +48,7 @@ describe('hand-built chunks', () => {
         const [cx, cz] = k.split(',').map(Number);
         for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
           const n = `${cx + dx},${cz + dz}`;
-          if (dg.open.has(n) || dg.lava.has(n) || dg.built.has(n) || dg.chasm?.has(n)) continue;
+          if (dg.open.has(n) || dg.lava.has(n) || dg.built.has(n) || dg.chasm?.has(n) || dg.woods?.has(n)) continue; // (a wooded zone's woods: walked through, their trees grown and thinned as WoW's, TREE_GROW)
           if (cx + dx < dg.box.cx0 || cx + dx > dg.box.cx1 || cz + dz < dg.box.cz0 || cz + dz > dg.box.cz1) continue; // (past a pass's mouth: you're in the next zone before you get there)
           if (!cellProps(ws, cx + dx, cz + dz).some(p => !SMALL.test(p.kind))) bare.push(n);
         }

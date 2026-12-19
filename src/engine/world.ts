@@ -165,6 +165,33 @@ export interface Cave {
 export const WOODED: DungeonKind[] = ['plains', 'forest', 'moonwood', 'haunted', 'jungle', 'felwood'];
 /** Trees (not rocks, columns or ruins): in a wooded zone, they never block you. */
 const TREE_KIND = /^(un_(oak|birch|pine|dead|willow)|mw_(oak|pine|willow)|hw_(dead|pine)|fw_dead|lm_feltree|sw_(palm|bamboo)|f_tree|tree_)/;
+/** How much bigger each wild zone's trees are drawn than the packs make them, to match the WoW zone it stands for
+ *  (Steve, 2026-12-19: "match every one of our zones to the equivalent WoW zone in terms of environment"): WoW's trees
+ *  stand many times a player's height, crowns over the camera, trunks thick, and far fewer of them, so a wood reads as
+ *  trunks and floor under a high canopy rather than a wall of crowns at eye level. Each zone's own, from its WoW
+ *  screenshots (docs/environment.md). */
+export const TREE_GROW: Partial<Record<DungeonKind, number>> = {
+  plains: 2.4, haunted: 2.6, barrens: 2.2, moonwood: 2.8, canyons: 2, swamp: 2.4, jungle: 2.6, cove: 1.3, hinterlands: 2.4,
+  forest: 1.6, desert: 1.6, crater: 1.9, peaks: 1.5, felwood: 1.6, snow: 2.4, plague: 2.2,
+};
+/** The scenery that grows with `TREE_GROW`: the trees, palms, tree ferns and big cacti. */
+const GROWN = /^(un_(oak|birch|pine|dead|willow)|mw_(oak|pine|willow)|hw_(dead_[lm]|pine)|fw_dead_l|lm_feltree|lm_tree_fern|sw_(palm|bamboo)|f_tree|tree_|sv_(acacia|dead)|dl_dead|pl_(dead|orchard)(_b)?$|fe_(oak|willow)|sn_pine|pk_palm|ds_cactus)/;
+/** A cell's scenery with its zone's trees grown (`TREE_GROW`). Where you walk among them (a wooded zone's woods and
+ *  glades, or a lone tree out on open ground) each grows the whole way and they thin by the square of it (dropped by a
+ *  hash of where each stands, so the same ones every time), so the canopy covers about as much, high over you; the
+ *  walls of a zone you can't walk through are left as they were (grown, they hung over the camera as it swung round,
+ *  and thinned, they'd open gaps onto ground you can't reach). A lone tree's trunk widens to walk round, and one you walk among is drawn with its trunk drawn out too
+ *  (`tall_<kind>`: ui/world.ts lifts its crown clear of the camera, as WoW's). */
+function grow(z: Zone, dg: Cave | undefined, cx: number, cz: number, props: Prop[]): Prop[] {
+  const g = TREE_GROW[z.kind as DungeonKind];
+  if (!g || !dg) return props;
+  const wall = !dg.open.has(`${cx},${cz}`) && !dg.woods?.has(`${cx},${cz}`), k = wall ? 1 : g, keep = wall ? 1 : 2.2 / (g * g);
+  return props.flatMap(q => {
+    if (!GROWN.test(q.kind)) return [q];
+    const h = Math.abs(Math.sin(q.x * 12.9898 + q.z * 78.233) * 43758.5453) % 1;
+    return h < keep ? [{ ...q, kind: wall || /^(ds_cactus|lm_tree_fern|sw_|pk_palm|lm_feltree)/.test(q.kind) ? q.kind : `tall_${q.kind}`, scale: q.scale * k * (0.85 + (h / keep) * 0.3), r: q.r ? q.r * Math.sqrt(k) : 0 }] : [];
+  });
+}
 /** The zones laid out from hand-built chunks (Steve, 2026-12-16: every wild zone), and their decks; the crypt (no longer flown to) is still `layCave`'s. */
 const CHUNK_DECKS: Partial<Record<DungeonKind, ChunkDef[]>> = { forest: FOREST_CHUNKS, canyons: CANYON_CHUNKS, cave: CAVE_CHUNKS, swamp: SWAMP_CHUNKS, snow: SNOW_CHUNKS, jungle: JUNGLE_CHUNKS, desert: DESERT_CHUNKS, peaks: PEAKS_CHUNKS, haunted: HAUNTED_CHUNKS, plains: PLAINS_CHUNKS, moonwood: MOONWOOD_CHUNKS, felwood: FELWOOD_CHUNKS, cove: COVE_CHUNKS, crater: CRATER_CHUNKS, plague: PLAGUE_CHUNKS, hinterlands: HINTERLANDS_CHUNKS, barrens: BARRENS_CHUNKS };
 /** A box of scenery cells (inclusive). */
@@ -1222,7 +1249,7 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
   if (z.town && (valley || inTown(z.town, mid, 3))) { const c = z.townCells.get(`${cx},${cz}`) ?? []; propCache.set(key, c); return c; }
   if (dungeonAt(z, { x: x0 + CELL / 2, z: z0 + CELL / 2 })) {
     const k = `${cx},${cz}`, mark = z.siteClear?.has(k) && dungeonAt(z, { x: x0 + 2, z: z0 + 2 })!.open.has(k); // (a landmark's ground: its pieces only)
-    const c = [...(mark ? [] : caveProps(z, cx, cz, rnd)), ...(z.siteCells.get(k) ?? [])]; propCache.set(key, c); return c;
+    const c = [...(mark ? [] : grow(z, dungeonAt(z, { x: x0 + 2, z: z0 + 2 }), cx, cz, caveProps(z, cx, cz, rnd))), ...(z.siteCells.get(k) ?? [])]; propCache.set(key, c); return c;
   }
   const p = { x: x0 + CELL / 2 + (rnd() - 0.5) * CELL * 0.7, z: z0 + CELL / 2 + (rnd() - 0.5) * CELL * 0.7 };
   const rot = rnd() * Math.PI * 2;
@@ -1243,7 +1270,7 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
     else if (z.kind === 'crater') { if (rnd() < 0.6) out.push({ kind: pick(rnd(), ['cr_rock_a', 'cr_rock_b', 'cr_rock_d']), x: p.x, z: p.z, rot, scale: 8 + rnd() * 4, r: 5 }); } // (the crater's rim: great dark crags)
     else if (z.kind === 'canyons') { if (rnd() < 0.6) out.push({ kind: pick(rnd(), ['sv_rock_b', 'sv_rock_c', 'sv_rock_d']), x: p.x, z: p.z, rot, scale: 8 + rnd() * 4, r: 5 }); } // (the red canyons: great red crags, no green hills)
     else if (z.kind === 'barrens') { if (rnd() < 0.55) out.push({ kind: pick(rnd(), ['bn_rock_b', 'bn_rock_c', 'bn_rock_d']), x: p.x, z: p.z, rot, scale: 7 + rnd() * 3, r: 5 }); } // (the Barrens: dusty tan bluffs, no green hills)
-    else if (rnd() < 0.55) out.push({ kind: 'mountain', x: p.x, z: p.z, rot, scale: 6 + rnd() * 2, r: 5 });
+    else if (rnd() < 0.55) out.push({ kind: z.kind === 'town' ? 'mountain' : `${z.kind}${1 + Math.floor(rnd() * 3)}_mountain`, x: p.x, z: p.z, rot, scale: 6 + rnd() * 2, r: 5 }); // (a wild zone's own crags, lm_crag in its rock: ui/world.ts CRAG_ROCK)
   } else if (ridge && open > 1.5) {
     // A ridge between two forest chunks that aren't joined: a wall of rock (with a gap in the middle, sometimes).
     out.push({ kind: pick(rnd(), ['rock_a', 'rock_b', 'rock_c', 'rock_d', 'rock_e']), x: p.x, z: p.z, rot, scale: PROP_SCALE * (0.75 + rnd() * 0.4), r: 1.7 });
@@ -1683,7 +1710,7 @@ function snowProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
 const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'crater' | 'plague' | 'hinterlands' | 'barrens' | 'felwood', { low: [string, number][]; side: [string, number][]; tall: [string, number][]; solid: [string, number][]; dress: [string, number][]; dressing: number }> = {
   peaks: {
     low: [['rock_a', 1.6], ['rock_c', 1.5], ['rock_e', 1.6], ['f_rock_3_a', 0.9]], side: [['rock_a', 3.2], ['rock_b', 3.4], ['rock_d', 3.2]],
-    tall: [['rock_a', 5.5], ['rock_b', 6], ['rock_c', 6], ['rock_d', 5.5], ['mountain', 2.4], ['lm_basalt', 1.3], ['lm_obsidian_a', 1.2]], solid: [['rock_b', 3.6], ['rock_d', 3.4], ['un_dead_1', 2], ['lm_obsidian_a', 0.8], ['lm_obsidian_b', 0.8], ['lm_basalt', 0.7]],
+    tall: [['rock_a', 5.5], ['rock_b', 6], ['rock_c', 6], ['rock_d', 5.5], ['peaks1_mountain', 2.4], ['lm_basalt', 1.3], ['lm_obsidian_a', 1.2]], solid: [['rock_b', 3.6], ['rock_d', 3.4], ['un_dead_1', 2], ['lm_obsidian_a', 0.8], ['lm_obsidian_b', 0.8], ['lm_basalt', 0.7]],
     dress: [['hw_bone_a', HW], ['hw_ribcage', HW * 1.2], ['hw_skull', HW], ['rb_stone_s', RB * 0.8], ['rb_stone_l', RB * 0.7], ['f_rock_2_a', FOREST * 1.6], ['f_rock_2_c', FOREST * 1.6], ['un_dead_2', 1.5], ['lm_obsidian_b', 0.45]], dressing: 0.3,
   },
   haunted: {
@@ -1766,6 +1793,35 @@ const WILD_FARM: (typeof WILD)[keyof typeof WILD] = {
   solid: [['un_oak_5', 2], ['lm_haystack', 1], ['un_oak_2', 1.8]],
   dress: [['f_grass_1_a', FOREST * 1.1], ['f_bush_2_a', FOREST * 1.3], ['un_stump', 1.6], ['lm_haybale', 1], ['f_rock_2_b', FOREST * 1.4]], dressing: 0.22,
 };
+/** What lines each zone's roads, as along its WoW zone's (Steve, 2026-12-19): Elwynn's and Westfall's rough
+ *  post-and-rail fences, Duskwood's fences and hanging lanterns, the Plaguelands' broken fences, the Hinterlands' odd
+ *  fence. `fence`: how often a straight stretch's edge has a length of it; `post`: how often a lamp post stands there. */
+const ROADSIDE: Partial<Record<DungeonKind, { fence?: [string, number]; post?: [string, number, number] }>> = {
+  plains: { fence: ['lm_fence_rail', 0.5] },
+  haunted: { fence: ['dw_fence_rail', 0.45], post: ['hw_post_lantern', HW * 1.3, 0.16] },
+  plague: { fence: ['lm_fence_broken', 0.4] },
+  hinterlands: { fence: ['lm_fence_rail', 0.22] },
+};
+/** A cell beside a straight stretch of road: a length of the zone's fence along the road's edge (the fence runs 4 m, a
+ *  cell), now and then a lamp post at its end; gaps between, as WoW's (`ROADSIDE`; the same each visit, by a hash of
+ *  the cell). Nothing where the road turns, meets another or opens out. */
+function roadside(dg: Cave, cx: number, cz: number): Prop[] {
+  const rs = ROADSIDE[dg.kind], road = dg.road;
+  if (!rs || !road) return [];
+  const on = (i: number, j: number) => road.has(`${i},${j}`), out: Prop[] = [];
+  const h = (n: number) => Math.abs(Math.sin(cx * 127.1 + cz * 311.7 + n * 74.7) * 43758.5453) % 1;
+  for (const [dx, dz] of DIRS) {
+    if (!on(cx + dx, cz + dz)) continue;
+    const [ax, az] = [dz, dx]; // (along the road)
+    if (!on(cx + dx + ax, cz + dz + az) || !on(cx + dx - ax, cz + dz - az) || on(cx + ax, cz + az) || on(cx - ax, cz - az) || on(cx - dx, cz - dz)) continue;
+    if (!dg.open.has(`${cx + ax},${cz + az}`) || !dg.open.has(`${cx - ax},${cz - az}`)) continue;
+    const x = (cx + 0.5 + dx * 0.42) * CELL, z = (cz + 0.5 + dz * 0.42) * CELL, rot = dx ? Math.PI / 2 : 0;
+    if (rs.fence && h(1) < rs.fence[1]) out.push({ kind: rs.fence[0], x, z, rot: rot + (h(2) < 0.5 ? 0 : Math.PI), scale: 1, r: 0 });
+    if (rs.post && h(3) < rs.post[2]) out.push({ kind: rs.post[0], x: x + ax * CELL * 0.5, z: z + az * CELL * 0.5, rot: Math.atan2(-dx, -dz), scale: rs.post[1], r: 0.3 });
+    break;
+  }
+  return out;
+}
 /** Whether a scenery kind is a rock or crag rather than a tree. */
 const isRock = (k: string) => /rock|cliff|mountain|crag/.test(k);
 function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] {
@@ -1779,7 +1835,7 @@ function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
       // (The Aerie's great crag: grey pinnacles heaped up, tallest toward its heart; any other crag's: dark pines packed
       // close among boulders, so it stands as a wooded crag.)
       const pk = dg.peak, d = pk ? Math.hypot((cx + 0.5) * CELL - pk.x, (cz + 0.5) * CELL - pk.z) : 1e9;
-      if (pk && d < pk.r) { const k = rnd(); if (k < 0.3) put(['mountain', 3], 1 + (1 - d / pk.r) * 0.6 + rnd() * 0.3, 1); else if (k < 0.75) put(pick(rnd(), [['rock_a', 9], ['rock_c', 10], ['rock_b', 10], ['rock_d', 9]] as [string, number][]), 1 + (1 - d / pk.r) * 0.8 + rnd() * 0.3, 1); }
+      if (pk && d < pk.r) { const k = rnd(); if (k < 0.3) put(['hinterlands1_mountain', 3], 1 + (1 - d / pk.r) * 0.6 + rnd() * 0.3, 1); else if (k < 0.75) put(pick(rnd(), [['rock_a', 9], ['rock_c', 10], ['rock_b', 10], ['rock_d', 9]] as [string, number][]), 1 + (1 - d / pk.r) * 0.8 + rnd() * 0.3, 1); }
       else put(pick(rnd(), [['un_pine_1', 2.6], ['un_pine_3', 2.7], ['un_pine_5', 2.6], ['rock_a', 4.6], ['un_pine_2', 2.3]] as [string, number][]), 0.9 + rnd() * 0.3, 1);
       return out;
     }
@@ -1842,6 +1898,7 @@ function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
   }
   if (dg.kind === 'crater' && dg.water.has(`${cx},${cz}`)) return out; // (a tar pit: the view's)
   if (dg.road?.has(`${cx},${cz}`)) { if (rnd() < 0.12) put(pick(rnd(), PEBBLES.map(k => [k, FOREST * 1.3] as [string, number])), 1, 0.8); return out; }
+  const side = roadside(dg, cx, cz); if (side.length) return side;
   if (W.solid.length && rnd() < 0.035 && dg.mouths.every(m => Math.hypot(m.at.x - c.x, m.at.z - c.z) > 14)) {
     const [kind, scale] = pick(rnd(), W.solid);
     out.push({ kind, x: c.x, z: c.z, rot: rnd() * 6.28, scale: scale * (0.9 + rnd() * 0.2), r: dg.woods && TREE_KIND.test(kind) ? 0 : kind.startsWith('rock') || kind.startsWith('dl_rock') || kind.startsWith('cr_rock') || kind.startsWith('pl_rock') || kind.startsWith('bn_rock') || kind === 'fw_rock' ? 1.6 : kind === 'lm_hillock' ? 2.6 * scale : kind === 'lm_drystone' ? 0.5 : kind.startsWith('lm_') ? 1.2 : 0.7 });

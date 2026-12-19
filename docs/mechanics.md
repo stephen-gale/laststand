@@ -925,6 +925,13 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
     stubble, the odd lone oak, hedge bush and haystack. Broken fences along some field edges; round bales, square bale
     stacks, barrels, crates and sacks about the fields and tracks. All flat, no collision; no other landmark stands in it.
   - The peaks also scatter obsidian spires and basalt columns as scenery, and the cove driftwood, seaweed and crab pots.
+  - **Scenery sized like its WoW zone's** (2026-12-19, Steve: "Match every one of our zones to the equivalent wow zone in
+    terms of environment"; zone by zone in `docs/environment.md`): trees in open ground and woods you walk through are
+    grown by the zone's `TREE_GROW` (`src/engine/world.ts`, 1.3 to 2.8) and thinned to keep the same cover (about
+    2.2 / grow² of them kept, so a wood is fewer, bigger trees); tall ones are drawn with their trunk stretched (`tall_`
+    kinds, `lifted` in `src/ui/world.ts`) so the crown sits over the camera. Walls of trees you can't walk through are
+    left as they were. Each zone's edge is ringed by crags of its own rock (`lm_crag_a/b/c`, tinted by `CRAG_ROCK`), not
+    the pine mountains, and straight stretches of road get fences (and Duskpine's lanterns) by `ROADSIDE`.
   - **The WoW zone census's** (2026-12-16, Steve: "ensure all WoW landmarks outside of dungeons are considered"; the
     census doc lists every Classic zone's named places and what became of each): 45 more, each a set piece chunk of its
     zone's deck and a model of its own (`scripts/blender/lm_census.py`, `lm_census2.py`, `lm_census3.py`), camp mobs in

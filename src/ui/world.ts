@@ -26,7 +26,7 @@ const UNLOAD = () => 88 * SIGHT.k; // drop chunks further than this
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const props = new Map<string, Promise<GLTF>>();
 export const loadProp = (kind: string) => {
-  const file = ALIAS[kind]?.file ?? kind;
+  const file = aliasOf(kind)?.file ?? kind;
   let p = props.get(file);
   if (!p) { p = loader.loadAsync(asset(`models/props/${file}.glb`)); props.set(file, p); }
   return p;
@@ -35,8 +35,19 @@ export const loadProp = (kind: string) => {
  *  Pirate Kit's cliffs in the canyons' reds, its acacias the oaks squashed flat and wide with olive-gold leaves, its
  *  grass the wheat and tufts gone to straw. `mul` tints every material; `colour` sets a material's own by its name. */
 const SANDSTONE: [number, number, number] = [1.45, 0.78, 0.5], DUST: [number, number, number] = [0.86, 0.87, 0.9], BLIGHT: [number, number, number] = [0.82, 0.84, 0.7];
+/** Each wild zone's edge crags' rock, over lm_crag's grey: Elwynn's warm grey, Duskwood's cold blue-grey, Ashenvale's
+ *  violet, the Hinterlands' orange crags, Winterspring's pale ice-grey... (the canyons, Barrens, crater and Plaguelands
+ *  ring theirs with their own rocks). */
+const CRAG_ROCK: Record<string, [number, number, number]> = {
+  plains: [0.98, 0.95, 0.86], haunted: [0.55, 0.6, 0.68], moonwood: [0.62, 0.6, 0.82], swamp: [0.72, 0.74, 0.64], jungle: [0.62, 0.74, 0.52],
+  cove: [1.05, 0.9, 0.72], hinterlands: [1.12, 0.82, 0.6], forest: [0.56, 0.68, 0.5], desert: [1.18, 0.96, 0.7], peaks: [0.3, 0.25, 0.24],
+  snow: [1.18, 1.22, 1.32], felwood: [0.42, 0.46, 0.36],
+};
 const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colour?: Record<string, [number, number, number]>; squash?: [number, number, number]; glow?: Record<string, [number, number, number]>; maps?: Record<string, string> }> = {
   // (`maps`: a material's texture swapped for props/<name>.webp, to recolour a textured model: see swapMap.)
+  // The crags round each wild zone's edge (scripts/blender/lm_crag.py), in its own rock (Steve, 2026-12-19: each zone
+  // like its WoW zone): `<zone><1-3>_mountain`, so they collide and keep to their side of a seam as the old mountains did.
+  ...Object.fromEntries(Object.entries(CRAG_ROCK).flatMap(([z, mul]) => ['a', 'b', 'c'].map((v, n) => [`${z}${n + 1}_mountain`, { file: `lm_crag_${v}`, mul }]))),
   ...Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map(k => [`sv_rock_${k}`, { file: `rock_${k}`, mul: SANDSTONE }])),
   // Moonwood: the Ultimate Nature trees in violet and teal leaf, its grass blue-green, glowing pale mushrooms, and old
   // elven ruins in moon-white stone.
@@ -67,6 +78,7 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   fw_column: { file: 'column', mul: [0.62, 0.72, 0.58] },
   fw_ruin_wall: { file: 'wall_broken', mul: [0.62, 0.72, 0.58] },
   fw_mountain: { file: 'mountain', mul: [0.32, 0.36, 0.26] },
+  dw_fence_rail: { file: 'lm_fence_rail', mul: [0.62, 0.62, 0.7] }, // (Duskwood's roadside fence, old and grey in the gloom)
   fw_moonwell: { file: 'lm_moonwell', mul: [0.55, 1.0, 0.45], colour: { lm_moonwell_glow: [0.3, 0.9, 0.15] }, glow: { lm_moonwell_glow: [0.18, 0.6, 0.05] } }, // (the Tainted Moonwell: Moonwood's well gone fel green)
   // The graveyard (the crypt's zone): dark yews, tall and narrow, in rows round its wall and here and there inside.
   ...Object.fromEntries([1, 3, 5].map((k, n) => [`gy_yew_${n + 1}`, { file: `un_pine_${k}`, colour: { Green: [0.05, 0.13, 0.1], Wood: [0.1, 0.08, 0.07] } as Record<string, [number, number, number]>, squash: [0.7, 1.35, 0.7] as [number, number, number] }])),
@@ -168,17 +180,46 @@ function swapMap(name: string, like: THREE.Texture | null) {
   return t;
 }
 
+/** A tree grown to its WoW zone's size (`tall_<kind>`, world.ts's TREE_GROW) has its trunk drawn out as well (Steve,
+ *  2026-12-19: each zone like its WoW zone): WoW's trees carry their crowns high, clear of the camera, over long bare
+ *  trunks, where the packs' sit low on short ones. Everything under `LIFT_AT` of its height stretches by `LIFT_BY`, and
+ *  the crown above rides up on it unchanged. */
+const TALL = 'tall_', LIFT_AT = 0.3, LIFT_BY = 2.3;
+/** The kind a grown tree was before it grew. */
+const bare = (kind: string) => (kind.startsWith(TALL) ? kind.slice(TALL.length) : kind);
+/** A kind's alias (a grown tree: its own kind's, with its trunk lifted). */
+function aliasOf(kind: string): ((typeof ALIAS)[string] & { lift?: boolean }) | undefined {
+  if (!kind.startsWith(TALL)) return ALIAS[kind];
+  const b = bare(kind);
+  return { ...(ALIAS[b] ?? { file: b }), lift: true };
+}
+/** A tree's part with its trunk drawn out (`TALL`): in the model's own space (`matrix` applied), `top` its height. */
+function lifted(geometry: THREE.BufferGeometry, matrix: THREE.Matrix4, top: number) {
+  // (In plain floats: the packs' positions and normals are quantised to small integers, which won't hold the new ones.)
+  const g = geometry.clone(), p = geometry.attributes.position, n = geometry.attributes.normal, at = top * LIFT_AT;
+  const pos = new Float32Array(p.count * 3), nrm = n ? new Float32Array(n.count * 3) : null, v = new THREE.Vector3(), nm = new THREE.Matrix3().getNormalMatrix(matrix);
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i).applyMatrix4(matrix);
+    pos.set([v.x, v.y < at ? v.y * LIFT_BY : v.y + at * (LIFT_BY - 1), v.z], i * 3);
+    if (n && nrm) { v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); nrm.set([v.x, v.y, v.z], i * 3); } // (a trunk's sides still face out, the crown only moved)
+  }
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  if (nrm) g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+  g.computeBoundingBox(); g.computeBoundingSphere();
+  return g;
+}
 const partsCache = new Map<string, { geometry: THREE.BufferGeometry; material: THREE.Material; matrix: THREE.Matrix4 }[]>();
 function parts(kind: string, g: GLTF) {
   let p = partsCache.get(kind);
   if (p) return p;
   g.scene.updateMatrixWorld(true);
   const list: { geometry: THREE.BufferGeometry; material: THREE.Material; matrix: THREE.Matrix4 }[] = [];
+  const top = new THREE.Box3().setFromObject(g.scene).max.y;
   g.scene.traverse(o => {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
     let material = m.material as THREE.Material;
-    const al = ALIAS[kind];
+    const al = aliasOf(kind);
     if (al) {
       material = material.clone();
       const c = (material as THREE.MeshStandardMaterial).color, own = al.colour?.[material.name];
@@ -191,7 +232,7 @@ function parts(kind: string, g: GLTF) {
     // A model shipped without normals is drawn flat-shaded (none now: scripts/smooth.mjs gives every model smoothed ones).
     if (!m.geometry.attributes.normal) { material = material.clone(); (material as THREE.MeshStandardMaterial).flatShading = true; }
     // (Painted detail over the flat colours: paint.ts. Its own material per kind, as built and grown things differ.)
-    const role = paintRole(kind, al?.file ?? kind), painted = !isGear(kind);
+    const role = paintRole(bare(kind), al?.file ?? kind), painted = !isGear(bare(kind));
     if (painted) { material = material.clone(); paintDetail(material, role); }
     seeThrough(material);
     if (painted) material.customProgramCacheKey = () => `see-paint-${role}`;
@@ -199,6 +240,7 @@ function parts(kind: string, g: GLTF) {
     if (wind) windy(material, wind);
     const matrix = m.matrixWorld.clone();
     if (al?.squash) matrix.premultiply(new THREE.Matrix4().makeScale(...al.squash));
+    if (al?.lift) { list.push({ geometry: lifted(m.geometry, matrix, top * (al.squash?.[1] ?? 1)), material, matrix: new THREE.Matrix4() }); return; }
     list.push({ geometry: m.geometry, material, matrix });
   });
   if (!isGear(kind)) paintHeights(list);
