@@ -746,7 +746,7 @@ describe('a run', () => {
     expect(objectives(home(structuredClone(r.s)))).toEqual([zone(home(structuredClone(r.s)).worldSeed).flight.at]); // (from the city: the flight master)
     let h = talkTo(r.s, 0);
     const done = h.events.find(e => e.type === 'questDone');
-    expect(done && done.type === 'questDone' && done.xp).toBe(Math.round(q.xp * mobScale(questLevelOf(r.s)).xp * xpFor(questLevelOf(r.s), 1, true))); // (its level's XP, by how it compares with yours)
+    expect(done && done.type === 'questDone' && done.xp).toBe(Math.min(xpToNext(1), Math.round(q.xp * mobScale(questLevelOf(r.s)).xp * xpFor(questLevelOf(r.s), 1, true)))); // (its level's XP, by how it compares with yours; a level's at most this early: QUEST.early)
     expect(h.events.filter(e => e.type === 'pickup')).toHaveLength(LOOT.quest);
     expect(h.s.quests).toBe(1);
     const drop = h.events.find(e => e.type === 'pickup');
@@ -846,10 +846,12 @@ describe('a run', () => {
     // Taken and done (as if the boars were slain), handed in: level 2 by then, and the visit to the trainer offered.
     s.player.pos = { x: at.x + 1, z: at.z }; // (walked up to him)
     let r = run(s, 1, { talk: k }); expect(r.s.givers[k].status).toBe('taken');
-    r.s.givers[k].have = questDef(r.s, 'chiefBoars').need; r.s.givers[k].status = 'done'; r.s.xp += 5 * 2; // (a few boars' XP)
+    r.s.givers[k].have = questDef(r.s, 'chiefBoars').need; r.s.givers[k].status = 'done'; r.s.level = 2; r.s.xp = 8; // (ten boars' XP: level 2, as Steve's playtester)
     r = run(r.s, 1, { talk: k, pick: 0 });
-    // (Past level 4 by then, when the first abilities come to train, as WoW's, with the coins for one: Steve 2026-12-18.)
-    expect(r.s.level).toBeGreaterThanOrEqual(Math.min(...(CLASS_ABILITIES.knight as readonly AbilityId[]).map(a => ABILITIES[a].level).filter(l => l > 1)));
+    // (One level for it, not three: Steve 2026-12-19, a playtester went from 2 to 5. The coins for a first ability, though:
+    // Steve 2026-12-18.)
+    const first = Math.min(...(CLASS_ABILITIES.knight as readonly AbilityId[]).map(a => ABILITIES[a].level).filter(l => l > 1));
+    expect(r.s.level).toBe(3);
     const coin = r.events.find(e => e.type === 'questDone'); expect(coin && coin.type === 'questDone' && coin.coin).toBeGreaterThanOrEqual(MONEY.train(4));
     expect(r.s.givers[k]).toMatchObject({ quest: 'trainer', status: 'offer', step: 2 });
     r = run(r.s, 1, { talk: k }); expect(r.s.givers[k].status).toBe('done'); // (carried: done at once)
@@ -860,6 +862,7 @@ describe('a run', () => {
     const door = doorOf(trainerOf(t)!); expect(objectives(t)).toEqual([door]);
     const h = run(t, 1, { talk: k });
     expect(h.events.some(e => e.type === 'questDone' && e.id === 'trainer')).toBe(true);
+    expect(h.s.level).toBe(first); // (the letter handed in: level 4 at the trainer's door, the first abilities to train, as WoW's)
     expect(h.s.givers[k]).toMatchObject({ status: 'offer', step: 3, where: 'plains' }); // (more from the Marshal, back in Lionsford)
     // The gate warden, inside the grand north gate: back to Lionsford, by the road or the gryphon.
     const w = h.s.givers.findIndex(g => g.quest === 'letter'), north = zone(h.s.worldSeed).town!.gates.find(g => g.side === 'n')!;
@@ -1082,7 +1085,7 @@ describe('a run', () => {
     expect(r.s.boss).toBeNull();
     expect(r.s.phase).toBe('fight');
     const h = talkTo(structuredClone(r.s), 0), done = h.events.find(e => e.type === 'questDone');
-    expect([0, 1, 2, 3, 4, 5, 6].map(k => Math.round(q.xp * mobScale(questLevel(baseOf(t), lvl + k)).xp * xpFor(questLevel(baseOf(t), lvl + k), lvl + k, true)))).toContain(done && done.type === 'questDone' && done.xp);
+    expect([0, 1, 2, 3, 4, 5, 6].map(k => Math.min(lvl + k < QUEST.early ? xpToNext(lvl + k) : Infinity, Math.round(q.xp * mobScale(questLevel(baseOf(t), lvl + k)).xp * xpFor(questLevel(baseOf(t), lvl + k), lvl + k, true))))).toContain(done && done.type === 'questDone' && done.xp);
     expect(h.s.givers[0].status).not.toBe('done');
     expect(run(r.s, 30, { move: { x: 1, z: 0 } }).s.player.pos).not.toEqual(r.s.player.pos);
   });

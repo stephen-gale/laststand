@@ -23,8 +23,9 @@ export const GHOST = { speed: 1.5, reach: 14, hp: 0.5 };
 /** Quests: a zone offers one only if one of its mob areas holds enough of its mobs to do it there (SPREAD.quest); `easy`: the share of the count asked below level 6.
  *  Every zone's settlement has quests; the flight master's pick (State.questZone) pays `bonus` × their XP, the rest
  *  1 ÷ `bonus` of the quest table's (Steve 2026-12-17: the table's XP is the bonus zone's). `log`: the most quests on at
- *  once (taken, done or not yet handed in). */
-export const QUEST = { easy: 0.5, xp: 260, bonus: 1.5, log: 6 }; // (xp: an ordinary quest's, before its level: the breadcrumb and discoveries are shares of it)
+ *  once (taken, done or not yet handed in). `early`: below this level a quest (or a breadcrumb) gives at most one level's XP
+ *  (Steve 2026-12-19: a playtester's first quest, the Marshal's boars, took them from level 2 to 5). */
+export const QUEST = { easy: 0.5, xp: 260, bonus: 1.5, log: 6, early: 6 }; // (xp: an ordinary quest's, before its level: the breadcrumb and discoveries are shares of it)
 /** Never a clean place to stop (Steve, 2026-12-15): a giver whose quest is handed in offers a follow-up at once (a fresh
  *  quest of the zone), up to `steps` in all while the zone has fresh ones; the quests move on once every giver has none
  *  left. Then a breadcrumb: reaching the zone they've moved to pays `crumb` × a quest's XP. Each reward is a choice of
