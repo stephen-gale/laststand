@@ -149,7 +149,11 @@ function smooth(seed: number, g: number) {
 
 /** Lay a zone out from its deck: the chunks dealt, the ground read through the warp, the rock round the edge, the
  *  roads found. The grid sits in the middle of the zone's box (`box` in cells), whatever's round it rock. */
-export function layChunks(r: () => number, deck: ChunkDef[], box: { cx0: number; cx1: number; cz0: number; cz1: number }, markR: (k: string) => number = () => 8, lairR = 3, plan?: ZonePlan): ChunkLayout {
+/** How many cells a settlement gate's road runs straight out before it may turn, and what a step through a wooded
+ *  zone's woods costs a road on top of open ground's (it keeps to the glades where it can). */
+const GATE_ROAD = 3, WOODS_ROAD = 4;
+
+export function layChunks(r: () => number, deck: ChunkDef[], box: { cx0: number; cx1: number; cz0: number; cz1: number }, markR: (k: string) => number = () => 8, lairR = 3, plan?: ZonePlan, woodland = false): ChunkLayout {
   const N = CHUNK_CELLS, W = CHUNK_GRID.w, H = CHUNK_GRID.h, C = CHUNK_CELL, GW = W * N, GH = H * N;
   const placed = assemble(r, deck, plan), maps = placed.map(p => chunkMap(p.def, p.rot, p.flip));
   const origin = { cx: Math.floor((box.cx0 + box.cx1 + 1 - GW) / 2), cz: Math.floor((box.cz0 + box.cz1 + 1 - GH) / 2) };
@@ -275,8 +279,22 @@ export function layChunks(r: () => number, deck: ChunkDef[], box: { cx0: number;
     const sx = Math.max(...xs) - Math.min(...xs) + 1, sz = Math.max(...zs) - Math.min(...zs) + 1;
     bridges.push({ cells: run, x: (Math.min(...xs) + Math.max(...xs) + 1) / 2 * C, z: (Math.min(...zs) + Math.max(...zs) + 1) / 2 * C, rot: sz >= sx ? 0 : Math.PI / 2, len: Math.max(sx, sz) * C });
   }
-  const fronts = gates.map(g => ({ x: g.at.x + SIDE_OUT[g.side].x * C * 1.5, z: g.at.z + SIDE_OUT[g.side].z * C * 1.5 }));
-  const { road, routes } = roads([...fronts, ...exits.map(e => e.land), ...anchors, ...(lair ? [lair] : [])], open, bridgeCells, water, smooth(seed ^ 0x7f4a7c15, 4), origin, GW, GH, fronts.length, exits.map((_, k) => gateOf[k]));
+  // (Each gate's road leaves it straight, GATE_ROAD cells out, before it turns: Steve, 2026-12-19, "Zone 2 still has the
+  // road leading to nowhere", the road out of the Ossuary's west gate having turned at once under the trees.)
+  const fronts = gates.map(g => ({ x: g.at.x + SIDE_OUT[g.side].x * C * (GATE_ROAD + 0.5), z: g.at.z + SIDE_OUT[g.side].z * C * (GATE_ROAD + 0.5) }));
+  // (In a wooded zone the roads may cut through the woods, dearer than open ground, as Duskwood's road runs under the
+  // trees: the woods-to-be, every inner cell. Those they cut become open ground.)
+  const through = new Set<string>();
+  if (woodland) for (let gy = 1; gy < GH - 1; gy++) for (let gx = 1; gx < GW - 1; gx++) { const k = key(gx, gy); if (!rimmed[gy * GW + gx] && !open.has(k) && !chasm.has(k) && !lava.has(k)) through.add(k); }
+  const { road, routes } = roads([...fronts, ...exits.map(e => e.land), ...anchors, ...(lair ? [lair] : [])], open, bridgeCells, water, smooth(seed ^ 0x7f4a7c15, 4), origin, GW, GH, fronts.length, exits.map((_, k) => gateOf[k]), through);
+  for (const k of road) if (through.has(k)) open.add(k);
+  for (const g of gates) {
+    const o = SIDE_OUT[g.side];
+    for (let t = 0; t <= GATE_ROAD; t++) for (const w of [-1, 0]) {
+      const k = key2(Math.floor((g.at.x + o.x * (t + 0.5) * C) / C) + (o.z ? w : 0), Math.floor((g.at.z + o.z * (t + 0.5) * C) / C) + (o.x ? w : 0));
+      if (open.has(k)) road.add(k);
+    }
+  }
   // (The road runs on from each exit's landing out through its mouth.)
   for (const e of exits) for (const k of e.cells) if (open.has(k)) road.add(k);
   const inner = new Set<string>();
@@ -291,19 +309,19 @@ export function layChunks(r: () => number, deck: ChunkDef[], box: { cx0: number;
  *  The first stops after the gates are the passes, `tie` naming the gate each lies toward: each gate's first pass is
  *  walked back to that gate itself, so no gate's road out leads nowhere (Steve, 2026-12-19: "The path ... leads straight
  *  into nothing"). */
-function roads(stops: Vec[], open: Set<string>, bridges: Set<string>, water: Set<string>, wander: (x: number, z: number) => number, origin: { cx: number; cz: number }, GW: number, GH: number, sources = 1, tie: number[] = []): { road: Set<string>; routes: Vec[][] } {
+function roads(stops: Vec[], open: Set<string>, bridges: Set<string>, water: Set<string>, wander: (x: number, z: number) => number, origin: { cx: number; cz: number }, GW: number, GH: number, sources = 1, tie: number[] = [], through = new Set<string>()): { road: Set<string>; routes: Vec[][] } {
   const C = CHUNK_CELL, n = GW * GH, idx = (p: Vec) => { const x = Math.floor(p.x / C) - origin.cx, y = Math.floor(p.z / C) - origin.cz; return x < 0 || y < 0 || x >= GW || y >= GH ? -1 : y * GW + x; };
   const key = (i: number) => `${origin.cx + i % GW},${origin.cz + Math.floor(i / GW)}`;
   const ok = new Uint8Array(n);
-  for (let i = 0; i < n; i++) if (open.has(key(i))) ok[i] = 1;
+  for (let i = 0; i < n; i++) if (open.has(key(i)) || through.has(key(i))) ok[i] = 1;
   // (What a step onto each cell costs: rock within two cells, water, the noise; a bridge cheap.)
   const base = new Float64Array(n);
   for (let i = 0; i < n; i++) {
     if (!ok[i]) continue;
     const x = i % GW, y = Math.floor(i / GW), k = key(i);
     let rock = 0;
-    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= GW || Y >= GH || !ok[Y * GW + X]) rock++; }
-    base[i] = bridges.has(k) ? 0.4 : 1 + rock * 0.6 + (water.has(k) ? 3 : 0) + (wander(origin.cx + x, origin.cz + y) * 0.5 + 0.5) * 1.5;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= GW || Y >= GH || !open.has(key(Y * GW + X))) rock++; }
+    base[i] = bridges.has(k) ? 0.4 : 1 + rock * 0.6 + (water.has(k) ? 3 : 0) + (through.has(k) ? WOODS_ROAD : 0) + (wander(origin.cx + x, origin.cz + y) * 0.5 + 0.5) * 1.5;
   }
   // (The first `sources` stops are where the roads leave from: the settlement's gates.)
   const onRoad = new Uint8Array(n), from = idx(stops[0]);

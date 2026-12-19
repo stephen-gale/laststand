@@ -13,7 +13,9 @@ Zone plans and Walking between zones) are checked by `src/engine/plans.test.ts`.
 1. **A road out from the settlement** to every pocket's landmark, the lair and the passes (found by `roads` in
    `chunks.ts`). The passes come first, each from the settlement gate that faces it: the zone's main roads, two cells
    wide, as WoW's run from its town to its ways out; the landmarks and the lair branch off them on tracks one cell wide.
-   Every gate's road runs on somewhere (tested).
+   Every gate's road runs on somewhere (tested), straight out of the gate for `GATE_ROAD` cells before it turns (Steve
+   2026-12-19: a road turning off at once under the trees looked like a dead end); in a wooded zone a road may cut through
+   the woods (dearer than glades, `WOODS_ROAD`), the cells it cuts becoming open ground.
 2. **Pockets, not scatter**: each mob kind lives in one named slot round its landmark (`:mob@tier`).
 3. **Quiet ground between**: a third to a half of the slots hold no pocket, only a few lone wildlife (`~lone`) or nobody.
 4. **Danger rises with distance**: tier 0 beside the settlement to 3 far from it; the lair is far out. The settlement sits
