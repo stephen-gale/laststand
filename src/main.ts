@@ -1492,15 +1492,27 @@ async function start() {
     });
     $('back').addEventListener('click', () => talentScreen('trainer'));
   };
+  /** Settings' "Load latest version" (Steve 2026-12-19): the world saved, the service worker and its shell cache
+   *  dropped, then a reload from the network. The hashed models stay cached (a changed one is a new address anyway). */
+  const loadLatest = async () => {
+    const b = document.getElementById('supdate'); if (b) b.textContent = 'Loading…';
+    keepRun(); void pushNow();
+    try {
+      for (const r of await navigator.serviceWorker?.getRegistrations() ?? []) await r.unregister();
+      for (const k of await caches.keys()) if (k !== 'questfall-assets') await caches.delete(k);
+    } catch { /* (nothing to clear) */ }
+    location.reload();
+  };
   /** Settings: a page for each kind (as WoW's options), each a list of buttons that go round their choices. */
   const settingsScreen = (from: 'home' | 'pause' = 'home') => {
     statsBtn.classList.add('hidden');
     const PAGES: [string, string][] = [['game', 'Gameplay'], ['camera', 'Camera'], ['ui', 'Interface'], ['sound', 'Sound']];
-    show(`<h1>Settings</h1><div class="scroll">${PAGES.map(([k, n]) => `<button class="alt" data-page="${k}">${n}</button>`).join('')}<button id="sgfx" class="alt">Graphics</button><button id="sgit" class="alt">Cloud save</button><button id="scredits" class="alt">Credits</button><button id="back">Back</button><div class="played-total">Total time played (all characters): <b>${formatTime(getAccountStats().timePlayed)}</b></div><div class="build">${location.pathname.replace(/\/$/, '').split('/').pop() || 'farstead'} · ${new Date(__BUILT_AT__).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div></div>`);
+    show(`<h1>Settings</h1><div class="scroll">${PAGES.map(([k, n]) => `<button class="alt" data-page="${k}">${n}</button>`).join('')}<button id="sgfx" class="alt">Graphics</button><button id="sgit" class="alt">Cloud save</button><button id="scredits" class="alt">Credits</button><button id="supdate" class="alt">Load latest version</button><button id="back">Back</button><div class="played-total">Total time played (all characters): <b>${formatTime(getAccountStats().timePlayed)}</b></div><div class="build">${location.pathname.replace(/\/$/, '').split('/').pop() || 'farstead'} · ${new Date(__BUILT_AT__).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div></div>`);
     for (const el of overlay.querySelectorAll<HTMLElement>('[data-page]')) el.addEventListener('click', () => settingsPage(el.dataset.page as SettingsPage, from));
     $('sgit').addEventListener('click', () => githubScreen(from));
     $('sgfx').addEventListener('click', () => graphicsScreen(from));
     $('scredits').addEventListener('click', () => creditsScreen(from));
+    $('supdate').addEventListener('click', () => void loadLatest());
     $('back').addEventListener('click', () => (from === 'pause' ? pauseMenu() : title()));
   };
   type SettingsPage = 'game' | 'camera' | 'ui' | 'sound';
