@@ -244,8 +244,9 @@ body.menu #castbar { display: none; }
 #questcard .rwinfo .vs .hand .diff { flex-direction: column; gap: 2px; align-items: center; }
 #questcard .ok:disabled { opacity: .45; }
 #questcard .bonus { color: #8a4a08; font-size: 13px; }
-#questcard .abandon { display: block; margin: 10px auto 0; min-height: 44px; padding: 0 14px; font: 600 14px var(--title); color: #e0a090; border: 1px solid #7a3a2a; border-radius: 4px; background: rgba(60, 18, 10, .6); }
-#questcard .abandon.sure { color: #fff; background: #8a2a18; }
+#questcard .abandon { display: block; margin: 10px auto 0; min-height: 44px; padding: 0 16px; font: 16px var(--title); color: var(--btn-text); text-shadow: var(--outline);
+  border: 1px solid #0000; border-radius: 5px; background: var(--btn); box-shadow: var(--btn-edge), 0 3px 8px #0008; } /* (a full button: Steve 2026-12-19, faded it looked disabled) */
+#questcard .abandon.sure { color: #fff; background: linear-gradient(#8a2a18, #6a1e10 55%, #4a140a); }
 /* The breadcrumb in the quest log: the quests have moved, fly there. */
 #quests .q.crumb b { color: #e8c872; } #quests .q.crumb { cursor: default; }
 /* The flight master's list of zones: a row each (name, and what kind of place), those your quests need marked. */
