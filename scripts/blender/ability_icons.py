@@ -238,6 +238,20 @@ def streak(x0, x1, z, w, col, y=-0.6):
     o = link(bpy.data.objects.new('streak', me)); o.location.y = y; me.materials.append(glow_mat('streak', col, 2.2))
 
 
+def rush(tilt, at, side, back, length, w, col_out, col_core, y=0.6):
+    """A speed streak trailing behind a weapon leaning `tilt` degrees, drawn like `crescent`'s slash (a coloured band
+    with a hot white core), fat just behind the weapon and thinning to a point: `side` across it, `back` behind its centre `at` (x, z)."""
+    t = math.radians(tilt); d = Vector((math.sin(t), 0, math.cos(t))); n = Vector((d.z, 0, -d.x)); o0 = Vector((at[0], 0, at[1]))
+    for i, (ww, col, dy, st) in enumerate([(w, col_out, 0.0, 2.2), (w * 0.45, col_core, -0.05, 3.4)]):
+        me = bpy.data.meshes.new('streak'); bm = bmesh.new(); k = 24; up, dn = [], []
+        for j in range(k + 1):
+            u = j / k; c = o0 + n * side - d * (back + length * u); half = ww / 2 * (1 - u) ** 0.8 * min(1.0, u * 6 + 0.35)
+            up.append(bm.verts.new(c + n * half)); dn.append(bm.verts.new(c - n * half))
+        for j in range(k): bm.faces.new((up[j], up[j + 1], dn[j + 1], dn[j]))
+        bm.to_mesh(me); bm.free()
+        o = link(bpy.data.objects.new('streak', me)); o.location.y = y + dy; me.materials.append(glow_mat('streak', col, st))
+
+
 def drop(x, z, k, y=-0.8):
     bpy.ops.mesh.primitive_uv_sphere_add(radius=k, segments=16, ring_count=10, location=(x, y, z))
     o = bpy.context.object
@@ -327,9 +341,10 @@ MOVES = {
     'heroic': ('#d8452a', '#4a0c08', '#ff6a3a', lambda w: (
         weapon(w, 3.3, -42, at=(0.15, 0, -0.1)),
         crescent(1.75, 0.42, -20, 150, (-0.15, 0.6, -0.2), rgb('#ff3010'), rgb('#fff0d0')))),
-    'charge': ('#e0a83a', '#4a2a06', '#ffd070', lambda w: (
-        weapon(w, 3.1, 90 - 12, at=(0.35, 0, 0.05)),
-        [streak(-2.0, -0.55 + dx, z, 0.13, rgb('#fff2c0')) for z, dx in [(0.55, -0.2), (0.0, 0.1), (-0.55, -0.2)]])),
+    'charge': ('#e0a83a', '#4a2a06', '#ffd070', lambda w: (  # (at Cleave's angle, rushing along it: Steve 2026-12-19)
+        weapon(w, 3.0, 35, at=(0.3, 0, 0.25)),
+        [rush(35, (0.3, 0.25), side, back, 2.2 + extra, wd, rgb('#ffa020'), rgb('#fff4c8')) for side, back, extra, wd in
+         [(0.0, 1.0, 0.6, 0.5), (-0.62, 0.45, 0.3, 0.42), (0.62, 0.45, 0.3, 0.42), (-1.2, 0.8, -0.3, 0.28), (1.2, 0.8, -0.3, 0.28)]])),
     'cleave': ('#56b83e', '#0e300a', '#c8ff80', lambda w: (
         weapon(w, 3.0, 35, at=(0.3, 0, 0.25)),
         crescent(1.85, 0.5, 195, 345, (0, 0.6, 0.55), rgb('#40d020'), rgb('#f0ffd0'), sz=0.6))),
