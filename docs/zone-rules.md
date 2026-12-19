@@ -80,6 +80,16 @@ each decision is in `docs/design.md`.
     his lair (2026-12-17). Every quest starts in the settlement (2026-12-18).
 33. A letter (breadcrumb) sends you on to the next zone's settlement (2026-12-17).
 34. **No time pressure**: nothing earned runs out with time (`docs/design.md`).
+35. **Never two quests on the same mobs in a row** (2026-12-19; `sim.test.ts`, "a giver's next quest is never on the
+    mobs of the one before"): a giver's next quest is on other mobs (after an errand, other than the quest before it too),
+    and where there's a choice the three givers aren't on the same mobs at once.
+36. **A new character's first quests are fights**: in the Goldmeadows two slaying quests at the first level (boars by the
+    King's Road, kobolds in their camp north of Lionsford), no flowers to pick; while the visit to your trainer is out it
+    is the only quest offered (2026-12-19).
+
+## Shipping
+- Every deployed change is reported with what the build time at the bottom of Settings should read, in London time,
+  once it's live (Steve 2026-12-19).
 
 ## Each zone
 

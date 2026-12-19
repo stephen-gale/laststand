@@ -464,7 +464,7 @@ zones). Greens drop from two below the quest level up to five above that.
   | The Witch Doctor | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the jungle's far chunk | — | 320 |
   | Recovered Goods | gather | 6 stolen crates | by raiders' camps (bandits, gnolls, goblins, raiders, pirates, murlocs) | — | 260 |
   | Ore Gone Missing | gather | 6 crates of stolen ore | by diggers' camps (kobolds, troggs, gnomes, dark iron dwarves) | — | 260 |
-  | Meadowbloom | gather | 8 meadowblooms | the open country: the Goldmeadows, Highbough, the Verdant Fells | — | 240 |
+  | Meadowbloom | gather | 8 meadowblooms | the open country: Highbough, the Verdant Fells (not the Goldmeadows: its first quests are fights, Steve 2026-12-19) | — | 240 |
   | Mirecaps | gather | 8 mirecaps | the open country: the Weeping Fen, the crater, the jungle | — | 240 |
   | Gravemoss | gather | 8 tufts of gravemoss | the open country: Duskpine, the Blighted Marches, the Jadeblight Weald | — | 240 |
   | Sunthistle | gather | 8 sunthistles | the open country: the Sunscorch Expanse, the Sunparched Reach, the canyons | — | 240 |
@@ -485,9 +485,11 @@ zones). Greens drop from two below the quest level up to five above that.
   Goodwife Maren Tilly and Brother Aldous, and so on for every zone). **Every quest has its giver's words** (`STORY`):
   a few lines of what's wrong and what they ask, shown on its card above **Quest Objectives** (WoW's layout, the
   speaker's name under the title), a line while it isn't done ("Have you got them yet?"), and a **reply on handing it
-  in**; a later step of a giver's chain opens with a word on what came before. **Chains hang together**: a giver's
-  follow-up is **4× likelier on the same mobs** as the quest before it (`CHAIN.kin`), so a zone's story goes on (pelts,
-  then their den, then the pack).
+  in**; a later step of a giver's chain opens with a word on what came before. **Never the same mobs twice in a row**
+  (Steve 2026-12-19: "slay kobolds then next loot candle sticks from them … feels like you're re doing the same quest"):
+  a giver's follow-up is on other mobs than the quest before it (after an errand, than the one before that too), unless
+  nothing else is left at your level, and where there's a choice it isn't on the mobs another giver has on offer or
+  under way (`freshQuest`).
   **Only WoW's own kinds of objective** (Steve, 2026-12-17: "Review real wow quest types and objectives and use those
   rather than making up your own. Don't use timed quests"): kill (`slay`), kill and loot (`collect`), gather objects
   (`gather`: Milly's Harvest, Cactus Apple Surprise, Fungal Spores), use a quest item on something (`use`: Scarlet

@@ -36,10 +36,10 @@ export const QUEST = { easy: 0.5, xp: 260, bonus: 1.5, log: 6, early: 6 }; // (x
  *  higher than you (`campLevel`), never above it or below it while any such are left, each tier below `below` × as
  *  likely again. */
 export const RAMP = { tiers: 4, wanted: 2, below: 0.3 };
-export const CHAIN = { steps: 6, crumb: 0.35, rewards: 3, deliver: 0.3, fight: 0.85, kin: 4, local: 5, localR: 45 };
+export const CHAIN = { steps: 6, crumb: 0.35, rewards: 3, deliver: 0.3, fight: 0.85, local: 5, localR: 45 };
 // (fight: the chance a quest (not an errand) is to slay mobs or loot their bodies when objects in the world are also on
 // offer, so with the errands about 3 in 4 are (Steve, 2026-12-17); deliver: the chance a giver's second step is an errand to someone out at a landmark, whose quests are the third;
-// kin: how much likelier a follow-up is on the same mobs as the quest before it, the story going on; local: how much
+// (a follow-up is never on the same mobs as the quest before it: freshQuest); local: how much
 // likelier someone out at a landmark gives a quest on the mobs within localR m of it.)
 /** A gather or use quest's things in the world: how near you must be to pick one up or use it, how far the camps within
  *  `alarm` m come at you for using one on their things, how many spare to a gather quest, how far apart, the ring round a

@@ -293,7 +293,7 @@ function stock(s: State, k: ZoneKind, seed?: number) {
 
 /** A new character's Lionsford: only the Marshal till his boars and the visit to your trainer are done (his part 3 on)
  *  and you're back (Steve 2026-12-19); the other two givers offer theirs on your return. */
-const held = (s: State, k: ZoneKind) => s.givers.some(g => g.intro && g.where === k && (g.step ?? 1) < 3);
+const held = (s: State, k: ZoneKind) => s.givers.some(g => (g.intro && g.where === k && (g.step ?? 1) < 3) || (g.quest === 'trainer' && g.status !== 'turned')); // (and nowhere else while the visit to your trainer is out: the one quest then (Steve 2026-12-19))
 
 /** The quests a zone's givers have given: the quest zone's since the quests came there, any other's this visit. */
 const usedIn = (s: State, k: ZoneKind) => k === s.questZone ? (s.zoneQuests ??= []) : (s.hereQuests ??= []);
@@ -313,7 +313,7 @@ function arrive(s: State) {
 /** A quest for one of a zone's givers: one it holds the mobs for that the givers haven't given since the quests came
  *  here (so none twice), at random leaning away from those taken lately; one boss at most, and none in a run's first
  *  three (a run starts on ordinary quests). Null: the zone has no fresh ones left. */
-export function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?: QuestDef; near?: EnemyType[]; deliver?: boolean } = {}): QuestId | null {
+export function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?: QuestDef; before?: QuestDef; near?: EnemyType[]; deliver?: boolean } = {}): QuestId | null {
   const used = [...usedIn(s, k), ...s.givers.filter(g => g.status !== 'turned').map(g => g.quest)], isBoss = (id: QuestId) => QUESTS.find(q => q.id === id)!.kind === 'boss';
   const bossOk = s.quests >= GIVER_SPOTS && !used.some(isBoss);
   const all = zoneQuests(s, k, seed).filter(q => !used.includes(q.id) && (q.kind !== 'boss' || bossOk));
@@ -330,19 +330,27 @@ export function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?:
   // them" follow-ups, never one a giver has on now.)
   if (!left.length) left = zoneQuests(s, k, seed).filter(q => q.kind !== 'deliver' && q.kind !== 'boss' && !(gathering && q.kind === 'gather') && !s.givers.some(g => g.status !== 'turned' && g.quest === q.id));
   if (!left.length) return null;
-  // Most quests are to slay mobs or loot their bodies (Steve, 2026-12-17: 3 in 4): objects in the world now and then.
-  const fights = left.filter(q => killQuest(q) || q.kind === 'boss' || q.kind === 'wanted'), things = left.filter(q => !killQuest(q) && q.kind !== 'boss' && q.kind !== 'wanted');
   // At your level (RAMP, Steve 2026-12-18: "based on my current level"): the hardest tier whose mobs are no higher than
   // you, those at or below it, if any (else the easiest left); the other sort (fights or things) if only it has any.
   const tierOf = new Map(left.map(q => [q.id, questTier(q, seed ?? zoneSeed(s.townSeed, k))]));
   const base = mobBase(levelOf(k), s.difficulty), aim = Array.from({ length: RAMP.tiers }, (_, t) => t).filter(t => campLevel(base, t) <= s.level).pop() ?? 0;
   const easy = (l: QuestDef[]) => l.some(q => tierOf.get(q.id)! <= aim);
+  // Never two quests on the same mobs in a row (Steve 2026-12-19: "slay kobolds then next loot candle sticks from them
+  // ... feels like you're re doing the same quest"): not on the mobs of the giver's quest before (or, after an errand,
+  // the one before that), while anything else is left; and, where there's still a choice, not on the mobs another
+  // giver has on offer or under way, so the board doesn't hand out the same mobs twice at once.
+  const mobsOf = (l: (QuestDef | undefined)[]) => new Set(l.flatMap(q => q?.from ?? []));
+  const prior = mobsOf([chain.prev, chain.prev?.kind === 'deliver' ? chain.before : undefined]);
+  const busy = mobsOf(s.givers.filter(g => g.status !== 'turned' && g.where === k).map(g => QUESTS.find(q => q.id === g.quest)));
+  for (const fl of [prior, busy]) { const other = left.filter(q => !q.from.some(e => fl.has(e))); if (other.length && (easy(other) || !easy(left))) left = other; } // (never at the cost of quests at your level)
+  // Most quests are to slay mobs or loot their bodies (Steve, 2026-12-17: 3 in 4): objects in the world now and then.
+  const fights = left.filter(q => killQuest(q) || q.kind === 'boss' || q.kind === 'wanted'), things = left.filter(q => !killQuest(q) && q.kind !== 'boss' && q.kind !== 'wanted');
   if (fights.length && things.length) { [r, s.seed] = rand(s.seed); left = r < CHAIN.fight ? fights : things; if (!easy(left)) left = left === fights ? (easy(things) ? things : fights) : (easy(fights) ? fights : things); }
   const cap = Math.max(aim, Math.min(...left.map(q => tierOf.get(q.id)!)));
   left = left.filter(q => tierOf.get(q.id)! <= cap);
   if (left.some(q => tierOf.get(q.id)! >= aim)) left = left.filter(q => tierOf.get(q.id)! >= aim); // (none of the camps you've outgrown while there's work at yours)
   const ramp = (q: QuestDef) => RAMP.below ** (cap - tierOf.get(q.id)!);
-  const kin = (q: QuestDef) => (chain.prev && q.from.some(e => chain.prev!.from.includes(e)) ? CHAIN.kin : 1) * (chain.near && q.from.some(e => chain.near!.includes(e)) ? CHAIN.local : 1);
+  const kin = (q: QuestDef) => chain.near && q.from.some(e => chain.near!.includes(e)) ? CHAIN.local : 1;
   [r, s.seed] = rand(s.seed);
   return left[pickWeighted(left.map(q => freshness(s.recent.quests.indexOf(q.id), FRESH.questFloor) * kin(q) * ramp(q)), r)].id;
 }
@@ -570,7 +578,7 @@ function followUp(s: State, g: Giver, was?: MarkKind) {
   const near = was ? [...markMobs(was), ...(at ? zone(s.worldSeed).camps.filter(c => Math.hypot(c.x - at.x, c.z - at.z) < CHAIN.localR).flatMap(c => c.enemies) : [])] : undefined;
   // (A new character's first giver: after the boars, off to their class trainer in the city.)
   if (g.intro && step === 1) { Object.assign(g, { quest: 'trainer', have: 0, status: 'offer', step: 2, rewards: rollRewards(s), prev: prev.id }); return; }
-  const next = step < CHAIN.steps ? freshQuest(s, g.where, g.where === s.questZone ? undefined : s.worldSeed, { prev, near, deliver: step === 1 && prev.kind !== 'deliver' }) : null;
+  const next = step < CHAIN.steps ? freshQuest(s, g.where, g.where === s.questZone ? undefined : s.worldSeed, { prev, before: g.prev ? questDef(s, g.prev) : undefined, near, deliver: step === 1 && prev.kind !== 'deliver' }) : null;
   if (!next) { g.status = 'turned'; return; }
   usedIn(s, g.where).push(next);
   Object.assign(g, { quest: next, have: 0, status: 'offer', step: step + 1, rewards: rollRewards(s), prev: prev.id });

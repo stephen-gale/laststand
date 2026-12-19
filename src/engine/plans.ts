@@ -52,7 +52,7 @@ export const ZONE_PLANS: Partial<Record<DungeonKind, ZonePlan>> = {
   // the lake, kobolds in their camp just north of the settlement and the north-east mine, the gnolls' hollow and the village they burnt across the north-west.
   plains: plan([
     'gnollcamp:gnoll@3=Gnoll Hollow | burntvillage:gnoll@3 | lair@3=Redmask Hideout | mill:woodbandit@2 | magetower~wolf',
-    'lakekeep:murloc@2=The Crystal Mere | woods~boar=Greenhill | koboldcamp:kobold@1 | windmill=Windmill Rise | minehead:kobold@2=Stonedeep Mine',
+    'lakekeep:murloc@2=The Crystal Mere | woods~boar=Greenhill | koboldcamp:kobold@0 | windmill=Windmill Rise | minehead:kobold@2=Stonedeep Mine',
     'wood~wolf=Westbrook | grass~boar=The Long Meadow | settle | farmstead:harvestgolem@1=Hollin\'s Farm | copses=Eastfield',
     'woods:wolf@2=Wolfholt Wood | orchard:boar@0 | grass=The King\'s Road | abbey~boar=Abbey Fields | grass~wolf=Southdowns',
   ], ['w 10 swamp', 'n 3 haunted', 'e 14 peaks', 's 17 town']),

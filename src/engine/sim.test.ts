@@ -1714,6 +1714,28 @@ describe('zones', () => {
     }
   }, 30000);
 
+  it('a giver\'s next quest is never on the mobs of the one before (Steve: "slay kobolds then next loot candle sticks")', () => {
+    const s0 = newGame(3, zoneSeed(3, 'town'));
+    let checked = 0;
+    for (const k of ZONES) {
+      const qs = zoneQuests(s0, k).filter(q => killQuest(q));
+      for (const level of [ZONE_LEVEL[k as keyof typeof ZONE_LEVEL], ZONE_LEVEL[k as keyof typeof ZONE_LEVEL] + 6]) for (const prev of qs) for (let n = 0; n < 4; n++) {
+        const s = structuredClone(s0);
+        Object.assign(s, { questZone: k, zoneQuests: [prev.id], givers: [], quests: 5, level, seed: n * 7919 + 1 });
+        const id = freshQuest(s, k, undefined, { prev });
+        if (!id) continue;
+        const q = QUESTS.find(x => x.id === id)!;
+        expect(q.from.filter(e => prev.from.includes(e)), `${k} L${level} ${prev.id} -> ${q.id}`).toEqual([]);
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(100);
+    // (The Goldmeadows' first quests: no flowers to pick (Steve 2026-12-19), and kobolds by Lionsford as well as boars.)
+    const plains = zoneQuests(s0, 'plains'), sd = zoneSeed(s0.townSeed, 'plains');
+    expect(plains.map(q => q.id)).not.toContain('meadowbloom');
+    expect(plains.filter(q => q.kind === 'slay' && questTier(q, sd) === 0).map(q => q.id).sort()).toEqual(['chiefBoars', 'chiefKobolds']);
+  }, 60000);
+
   it('a quest names its zone: only kills there count, and away from it the guide leads to the flight master', () => {
     const s = take(arena(['canyonwolf', 0, -1.2]), 'dustpelts', 0, 'canyons');
     expect(objectives(s)).toEqual([zone(s.worldSeed).flight.at]);

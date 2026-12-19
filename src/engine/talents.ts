@@ -655,7 +655,7 @@ export const QUESTS: QuestDef[] = [
   { id: 'stolencrates', kind: 'gather', name: 'Recovered Goods', item: 'Stolen crate', items: 'Stolen crates', need: 6, chance: 1, from: RAIDERS, xp: 260, thing: 'mk_crate', lie: 'camps' },
   // (Stolen goods all lie in crates, so they're easy to find (Steve 2026-12-18); the ore was a lump lost among the rocks.)
   { id: 'stolenore', kind: 'gather', name: 'Ore Gone Missing', item: 'Crate of stolen ore', items: 'Crates of stolen ore', need: 6, chance: 1, from: DIGGERS, xp: 260, thing: 'mk_crate', lie: 'camps' },
-  { id: 'meadowbloom', kind: 'gather', name: 'Meadowbloom', item: 'Meadowbloom', items: 'Meadowblooms', need: 8, chance: 1, from: [], xp: 240, thing: 'sw_flower_2', lie: 'open', zones: ['plains', 'forest', 'hinterlands'] },
+  { id: 'meadowbloom', kind: 'gather', name: 'Meadowbloom', item: 'Meadowbloom', items: 'Meadowblooms', need: 8, chance: 1, from: [], xp: 240, thing: 'sw_flower_2', lie: 'open', zones: ['forest', 'hinterlands'] },
   { id: 'mirecaps', kind: 'gather', name: 'Mirecaps', item: 'Mirecap', items: 'Mirecaps', need: 8, chance: 1, from: [], xp: 240, thing: 'sw_mush_1', lie: 'open', zones: ['swamp', 'crater', 'jungle'] },
   { id: 'gravemoss', kind: 'gather', name: 'Gravemoss', item: 'Tuft of gravemoss', items: 'Tufts of gravemoss', need: 8, chance: 1, from: [], xp: 240, thing: 'sw_mush_3', lie: 'open', zones: ['haunted', 'plague', 'felwood'] },
   { id: 'sunthistle', kind: 'gather', name: 'Sunthistle', item: 'Sunthistle', items: 'Sunthistles', need: 8, chance: 1, from: [], xp: 240, thing: 'sw_flower_4', lie: 'open', zones: ['desert', 'barrens', 'canyons'] },
