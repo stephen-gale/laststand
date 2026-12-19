@@ -182,6 +182,11 @@ const GROWN = /^(un_(oak|birch|pine|dead|willow)|mw_(oak|pine|willow)|hw_(dead_[
  *  walls of a zone you can't walk through are left as they were (grown, they hung over the camera as it swung round,
  *  and thinned, they'd open gaps onto ground you can't reach). A lone tree's trunk widens to walk round, and one you walk among is drawn with its trunk drawn out too
  *  (`tall_<kind>`: ui/world.ts lifts its crown clear of the camera, as WoW's). */
+/** Grass, flowers and low ferns sized to the hero (about 1.65 m, short in the leg) as WoW's are to theirs: grass to his
+ *  knee or shin, flowers about his ankle, a fern to his waist (Steve 2026-12-19: "the grass looks quite tall compared to
+ *  our character"). The ground cover is sized the same way (ui/cover.ts SIZE). */
+const LOW_FIT: [RegExp, number][] = [[/(^|_)(grass|flower)(_|$)/, 0.55], [/^lm_fern_low$/, 0.65], [/^sw_mush_[34]$/, 0.6], [/^sw_reed_[23]$/, 0.7]];
+const fitLow = (props: Prop[]): Prop[] => props.map(q => { const f = LOW_FIT.find(([re]) => re.test(q.kind)); return f ? { ...q, scale: q.scale * f[1] } : q; });
 function grow(z: Zone, dg: Cave | undefined, cx: number, cz: number, props: Prop[]): Prop[] {
   const g = TREE_GROW[z.kind as DungeonKind];
   if (!g || !dg) return props;
@@ -1249,7 +1254,7 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
   if (z.town && (valley || inTown(z.town, mid, 3))) { const c = z.townCells.get(`${cx},${cz}`) ?? []; propCache.set(key, c); return c; }
   if (dungeonAt(z, { x: x0 + CELL / 2, z: z0 + CELL / 2 })) {
     const k = `${cx},${cz}`, mark = z.siteClear?.has(k) && dungeonAt(z, { x: x0 + 2, z: z0 + 2 })!.open.has(k); // (a landmark's ground: its pieces only)
-    const c = [...(mark ? [] : grow(z, dungeonAt(z, { x: x0 + 2, z: z0 + 2 }), cx, cz, caveProps(z, cx, cz, rnd))), ...(z.siteCells.get(k) ?? [])]; propCache.set(key, c); return c;
+    const c = [...(mark ? [] : grow(z, dungeonAt(z, { x: x0 + 2, z: z0 + 2 }), cx, cz, fitLow(caveProps(z, cx, cz, rnd)))), ...(z.siteCells.get(k) ?? [])]; propCache.set(key, c); return c;
   }
   const p = { x: x0 + CELL / 2 + (rnd() - 0.5) * CELL * 0.7, z: z0 + CELL / 2 + (rnd() - 0.5) * CELL * 0.7 };
   const rot = rnd() * Math.PI * 2;

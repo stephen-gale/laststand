@@ -934,8 +934,10 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
     left as they were. Each zone's edge is ringed by crags of its own rock (`lm_crag_a/b/c`, tinted by `CRAG_ROCK`), not
     the pine mountains, and straight stretches of road get fences (and Duskpine's lanterns) by `ROADSIDE`.
     The swamp's thicket rims stay low (reeds, bushes, thin palms; willows only in a thicket's heart), so the Fen is
-    open marsh as the Wetlands. Ground cover reaches past its 38 m ring, thinned to 28% and drawn 1.5× bigger, out to
-    60 m (Medium) or 76 m (Full) (`FAR` in `src/ui/cover.ts`). The Reach's ground is khaki grass with patches of
+    open marsh as the Wetlands. Grass, flowers and low ferns are sized to the hero (about 1.65 m, short in the leg) as WoW's
+    are to theirs: grass to his knee or shin, flowers about his ankle (`SIZE` 0.55 in `src/ui/cover.ts`, `LOW_FIT` in
+    `src/engine/world.ts`). Ground cover is drawn only within 38 m; past that the ground's painted grass carries it
+    (Steve: a high frame rate first, texture over geometry). The Reach's ground is khaki grass with patches of
     rust-red dirt, as the Barrens'.
   - **The WoW zone census's** (2026-12-16, Steve: "ensure all WoW landmarks outside of dungeons are considered"; the
     census doc lists every Classic zone's named places and what became of each): 45 more, each a set piece chunk of its

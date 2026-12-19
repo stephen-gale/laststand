@@ -6,7 +6,7 @@
 // It's only for show (nothing collides with it), so it lives here rather than in the engine: placed by a hash of the
 // zone's seed and the cell, so it's the same every time you pass. The pieces are built here from a handful of triangles
 // each, hand-painted in vertex colours (dark at the root, light at the tip), and every chunk's cover is merged into one
-// mesh: one draw call a chunk, drawn thick near the warrior and thinned further off, no shadows cast. Grass
+// mesh: one draw call a chunk, drawn only near the warrior (it's too small to see further off), no shadows cast. Grass
 // and ferns sway a little in the wind; the glowing things (Moonwood's flowers, the cave's crystals, the peaks' cinders)
 // light themselves.
 import * as THREE from 'three';
@@ -14,11 +14,12 @@ import { CELL, cellProps, dungeonAt, openness, zone, type Zone } from '../engine
 import { inTown } from '../engine/town';
 import { COVER_DENSITY, GFX } from './gfx';
 
-const CHUNK = 24, LOAD = 38, PER_FRAME = 2;
-/** Past LOAD, out to FAR (by the Ground cover setting), a thinned ring of it drawn bigger (Steve 2026-12-19, matching
- *  WoW: a meadow reads as grassy to the trees, not only round your feet). */
-const FAR: Record<string, number> = { off: 0, low: LOAD, medium: 60, full: 76 }, FAR_SHARE = 0.28, FAR_SCALE = 1.5;
-const farOut = () => Math.max(LOAD, FAR[GFX.cover] ?? LOAD);
+const CHUNK = 24, LOAD = 38, UNLOAD = 52, PER_FRAME = 2;
+/** Pieces drawn at this share of the sizes they're built at, sized to the hero (about 1.65 m, short in the leg) as WoW's
+ *  are to theirs (Steve 2026-12-19: "the grass looks quite tall compared to our character"): grass to his knee or shin,
+ *  the tall grass to mid-thigh, flowers about his ankle. Further off, the ground's own painted grass carries it (Steve
+ *  wants a high frame rate: texture over geometry), so no more pieces were added to make up for the smaller ones. */
+const SIZE = 0.55;
 
 // ---- the pieces ----
 
@@ -492,7 +493,7 @@ export function coverIn(seed: number, z: Zone, cx: number, cz: number): Placed[]
       if (!dg && openness(z, { x, z: zz }) < 0.4 + r() * 0.8) continue;
       if (dg && !dg.open.has(`${Math.floor(x / CELL)},${Math.floor(zz / CELL)}`)) continue;
       if (solid.some(p => Math.hypot(p.x - x, p.z - zz) < p.r + 0.25)) continue;
-      out.push({ kind, name, v, x, z: zz, rot: r() * 6.283, scale: 1.1 + r() * 0.6, tint: 0.88 + r() * 0.24 });
+      out.push({ kind, name, v, x, z: zz, rot: r() * 6.283, scale: SIZE * (1.1 + r() * 0.6), tint: 0.88 + r() * 0.24 });
     }
   }
   return out;
@@ -528,13 +529,11 @@ function coverMaterial() {
 }
 
 /** One chunk's cover, merged into one mesh. */
-function chunkMesh(seed: number, z: Zone, ci: number, cj: number, far = false): THREE.Mesh | null {
+function chunkMesh(seed: number, z: Zone, ci: number, cj: number): THREE.Mesh | null {
   const per = CHUNK / CELL, list: Placed[] = [];
   const dense = COVER_DENSITY[GFX.cover]; // (Settings → Graphics → Ground cover: a share of it, the same share each time)
   if (!dense) return null;
-  const share = far ? dense * FAR_SHARE : dense;
-  for (let i = 0; i < per; i++) for (let j = 0; j < per; j++) list.push(...coverIn(seed, z, ci * per + i, cj * per + j).filter(p => share >= 1 || hash(seed, Math.round(p.x * 10), Math.round(p.z * 10), 77) < share));
-  if (far) for (const p of list) p.scale *= FAR_SCALE;
+  for (let i = 0; i < per; i++) for (let j = 0; j < per; j++) list.push(...coverIn(seed, z, ci * per + i, cj * per + j).filter(p => dense >= 1 || hash(seed, Math.round(p.x * 10), Math.round(p.z * 10), 77) < dense));
   if (!list.length) return null;
   const pieces = list.map(p => (p.name === '_lily' ? lily(p.v) : piece(p.kind, p.name, p.v)));
   const nv = pieces.reduce((s, p) => s + p.pos.length / 3, 0);
@@ -548,7 +547,7 @@ function chunkMesh(seed: number, z: Zone, ci: number, cj: number, far = false): 
       const nx = p.nrm[k * 3], ny = p.nrm[k * 3 + 1], nz = p.nrm[k * 3 + 2];
       nrm[o * 3] = Math.round((nx * c - nz * s) * 127); nrm[o * 3 + 1] = Math.round(ny * 127); nrm[o * 3 + 2] = Math.round((nx * s + nz * c) * 127);
       for (let ch = 0; ch < 3; ch++) col[o * 3 + ch] = p.col[k * 3 + ch] * pl.tint;
-      sg[o * 2] = Math.round(p.sway[k] * Math.min(1.3, S) / 1.3 * 255); sg[o * 2 + 1] = Math.round(p.glow[k] * 255);
+      sg[o * 2] = Math.round(p.sway[k] * Math.min(1, S / (1.3 * SIZE)) * 255); sg[o * 2 + 1] = Math.round(p.glow[k] * 255);
     }
   });
   const g = new THREE.BufferGeometry();
@@ -568,8 +567,7 @@ const lily = (v: number) => (lilyCache[v] ??= lilies(v * 13 + 1));
 export class CoverView {
   readonly group = new THREE.Group();
   private chunks = new Map<string, THREE.Mesh | null>();
-  private farKeys = new Set<string>(); // (the chunks built thinned, for the far ring)
-  private queue: [number, number, string, boolean][] = [];
+  private queue: [number, number, string][] = [];
   private last = '';
   private z: Zone;
   /** Whether a chunk (by its middle) is drawn: not past the seam to the zone next door (world.ts). */
@@ -577,7 +575,7 @@ export class CoverView {
   constructor(private seed: number) { this.z = zone(seed); }
   /** Drop the chunks the seam has moved over (they're built again, kept or not, as you come near). */
   drop(near: (x: number, z: number) => boolean) {
-    for (const k of [...this.chunks.keys()]) { const [ci, cj] = k.split(':').map(Number); if (near((ci + 0.5) * CHUNK, (cj + 0.5) * CHUNK)) this.unload(k); }
+    for (const [k, m] of this.chunks) { const [ci, cj] = k.split(':').map(Number); if (near((ci + 0.5) * CHUNK, (cj + 0.5) * CHUNK)) { if (m) { this.group.remove(m); m.geometry.dispose(); } this.chunks.delete(k); } }
     this.last = '';
   }
 
@@ -586,15 +584,15 @@ export class CoverView {
     const key = `${Math.floor(x / CHUNK)}:${Math.floor(z / CHUNK)}`;
     if (key !== this.last) {
       this.last = key;
-      const out = farOut(), r = Math.ceil(out / CHUNK) + 1, ci0 = Math.floor(x / CHUNK), cj0 = Math.floor(z / CHUNK), want: [number, number, string, boolean, number][] = [];
+      const r = Math.ceil(LOAD / CHUNK) + 1, ci0 = Math.floor(x / CHUNK), cj0 = Math.floor(z / CHUNK), want: [number, number, string, number][] = [];
       for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) {
-        const ci = ci0 + i, cj = cj0 + j, k = `${ci}:${cj}`, d = Math.hypot((ci + 0.5) * CHUNK - x, (cj + 0.5) * CHUNK - z), far = d > LOAD;
-        if (d <= out && (!this.chunks.has(k) || this.farKeys.has(k) !== far)) want.push([ci, cj, k, far, d]);
+        const ci = ci0 + i, cj = cj0 + j, k = `${ci}:${cj}`, d = Math.hypot((ci + 0.5) * CHUNK - x, (cj + 0.5) * CHUNK - z);
+        if (d <= LOAD && !this.chunks.has(k)) want.push([ci, cj, k, d]);
       }
-      this.queue = want.sort((a, b) => a[4] - b[4]).map(([ci, cj, k, far]) => [ci, cj, k, far]); // (nearest first)
-      for (const k of [...this.chunks.keys()]) {
+      this.queue = want.sort((a, b) => a[3] - b[3]).map(([ci, cj, k]) => [ci, cj, k]); // (nearest first)
+      for (const [k, m] of this.chunks) {
         const [ci, cj] = k.split(':').map(Number);
-        if (Math.hypot((ci + 0.5) * CHUNK - x, (cj + 0.5) * CHUNK - z) > out + 14) this.unload(k);
+        if (Math.hypot((ci + 0.5) * CHUNK - x, (cj + 0.5) * CHUNK - z) > UNLOAD) { if (m) { this.group.remove(m); m.geometry.dispose(); } this.chunks.delete(k); }
       }
     }
     for (let n = 0; n < PER_FRAME && this.queue.length; n++) this.build(...this.queue.shift()!);
@@ -603,24 +601,17 @@ export class CoverView {
   /** Build everything near a point at once (on arrival, before the screen is shown). */
   fill(x: number, z: number) {
     this.last = ''; this.update(x, z, 0);
-    while (this.queue.length && !this.queue[0][3]) this.build(...this.queue.shift()!); // (the far ring comes in over the next frames)
+    while (this.queue.length) this.build(...this.queue.shift()!);
   }
 
-  private build(ci: number, cj: number, k: string, far: boolean) {
-    if (this.chunks.has(k) && this.farKeys.has(k) === far) return;
-    const m = this.keep((ci + 0.5) * CHUNK, (cj + 0.5) * CHUNK) ? chunkMesh(this.seed, this.z, ci, cj, far) : null;
-    this.unload(k);
+  private build(ci: number, cj: number, k: string) {
+    if (this.chunks.has(k)) return;
+    const m = this.keep((ci + 0.5) * CHUNK, (cj + 0.5) * CHUNK) ? chunkMesh(this.seed, this.z, ci, cj) : null;
     this.chunks.set(k, m);
-    if (far) this.farKeys.add(k);
     if (m) this.group.add(m);
   }
-  private unload(k: string) {
-    const m = this.chunks.get(k);
-    if (m) { this.group.remove(m); m.geometry.dispose(); }
-    this.chunks.delete(k); this.farKeys.delete(k);
-  }
 
-  dispose() { for (const m of this.chunks.values()) m?.geometry.dispose(); this.chunks.clear(); this.farKeys.clear(); }
+  dispose() { for (const m of this.chunks.values()) m?.geometry.dispose(); this.chunks.clear(); }
   /** Build it all again (the density was changed in Settings). */
   refresh() { for (const m of this.chunks.values()) if (m) this.group.remove(m); this.dispose(); this.last = ''; }
 }

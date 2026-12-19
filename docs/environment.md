@@ -50,6 +50,9 @@ read like them at our camera, without changing the flat KayKit look.
 
 - **The Weeping Fen:** a thicket's rim is reeds, bushes and thin palms, its willows back in its heart, so the paths run
   through open marsh (rim willows hung their crowns over the camera).
-- **Grass to the distance:** ground cover goes on past 38 m, thinned and drawn bigger, to 60 m (Medium) or 76 m (Full);
-  about 4% more draw calls.
+- **Grass to the hero's size** (Steve: "the grass looks quite tall compared to our character"): the hero is about
+  1.65 m, short in the leg; grass had reached his chest. Ground cover now drawn at 0.55 of its old size (grass to the
+  knee or shin, flowers about the ankle, as in WoW's Northshire shots), and the zones' grass, flower and low fern props
+  likewise (`LOW_FIT`). A ring of far grass out to 76 m was tried and taken out (Steve wants a high frame rate: the
+  ground's painted grass carries the distance); draw calls 389 → 369 at a Goldmeadows camp.
 - **The Sunparched Reach:** khaki grass ground (no sand ripples) with broad patches of rust-red dirt, paler tan roads.
