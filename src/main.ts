@@ -47,7 +47,7 @@ import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type S
 import { checkToken, getToken, setToken } from './ui/github';
 import { RUN_VERSION, loadRun, saveRun, staleRun, whereOf, type RunSave } from './ui/runSave';
 import { CharStage, RACE_SCENE } from './ui/charStage';
-import { activeId, characters, deleteCharacter, dropTestCharacter, isStale, newCharacter, newcomer, renameCharacter, selectCharacter } from './ui/roster';
+import { activeId, characters, changeRace, deleteCharacter, dropTestCharacter, isStale, newCharacter, newcomer, renameCharacter, selectCharacter } from './ui/roster';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $<HTMLCanvasElement>('game');
@@ -975,7 +975,7 @@ async function start() {
   // Home: the character select, as WoW's. The picked character on a dais (swipe to spin them), their name in their
   // class's colour, level, race and class and where they are; every character in a strip under them (tap to pick, the
   // last card makes a new one) and Enter world at the bottom. Mute top left, Settings top right; the cog by the name
-  // renames or deletes.
+  // renames, changes race or deletes.
   const title = (swap = false) => {
     atHome(true); // (so a reload from here, a new character or a newer version, stays on this screen)
     if (updateReady) { location.reload(); return; } // (a newer version: loaded now, between runs)
@@ -989,7 +989,7 @@ async function start() {
       <button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button>
       <button id="hset" class="corner right" aria-label="Settings">${SETTINGS_ICON}</button>
       <div class="selstage"><canvas id="selcv"></canvas><h1 class="seltitle">Questfall</h1>
-        <div class="selwho"><div class="selname"><b class="cname" id="selname"></b><i id="seledit" class="edit" role="button" aria-label="Rename or delete">${SETTINGS_ICON}</i></div><span id="selline"></span><small id="selwhere"></small></div></div>
+        <div class="selwho"><div class="selname"><b class="cname" id="selname"></b><i id="seledit" class="edit" role="button" aria-label="Edit character">${SETTINGS_ICON}</i></div><span id="selline"></span><small id="selwhere"></small></div></div>
       <div class="selroster" id="selroster">${rows.map(r => `<button class="selcard alt" data-id="${r.id}" style="--cc:${CLASS_COLOUR[r.cls]}">${gameIcon(`cls_${r.cls}`, 'clsicon')}<b>${esc(nameOf(r))}</b><small>Level ${r.level}</small></button>`).join('')}
         <button class="selcard selnew alt" id="cnew" aria-label="New character"><i>+</i><small>New</small></button></div>
       <button id="go" class="start">Enter world</button></div>`, false, swap);
@@ -1600,13 +1600,17 @@ async function start() {
     $('gunlink').addEventListener('click', () => { setToken(null); githubScreen(from); });
   };
   let confirmLoad = false;
-  /** A character's cog: change their name, or delete them (asked again first). */
+  /** A character's cog: change their name or race, or delete them (asked again first). */
   const editCharacter = (r: ReturnType<typeof characters>[number], count: number, reload: () => void) => {
     const box = document.createElement('div'); box.className = 'confirm';
     const menu = () => {
-      box.innerHTML = `<div><h2>${esc(nameOf(r))}</h2><button id="ename">Change name</button>${count > 1 ? '<button id="edel" class="danger">Delete character</button>' : ''}<button id="eno" class="alt">Cancel</button></div>`;
+      box.innerHTML = `<div><h2>${esc(nameOf(r))}</h2><button id="ename">Change name</button><button id="erace">Change race</button>${count > 1 ? '<button id="edel" class="danger">Delete character</button>' : ''}<button id="eno" class="alt">Cancel</button></div>`;
       box.querySelector('#eno')!.addEventListener('click', () => box.remove());
       box.querySelector('#ename')!.addEventListener('click', () => { box.remove(); askName(nameOf(r), r.cls, name => { if (r.active) { profile.name = name; saveProfile(profile); } else renameCharacter(r.id, name); title(true); }); });
+      box.querySelector('#erace')!.addEventListener('click', () => { box.remove(); raceScreen(r.cls, r.race, race => {
+        if (race !== r.race) { saveStats(); if (r.active) { if (race === 'human') delete profile.race; else profile.race = race; saveProfile(profile); } else changeRace(r.id, race); freezeStats(); location.reload(); } // (a reload, to load the new race's figure)
+        else title(true);
+      }); });
       box.querySelector('#edel')?.addEventListener('click', () => {
         box.innerHTML = `<div><h2>Delete ${esc(nameOf(r))}?</h2><button id="cyes" class="danger">Delete</button><button id="cno" class="alt">Cancel</button></div>`;
         box.querySelector('#cno')!.addEventListener('click', menu);
@@ -1622,17 +1626,18 @@ async function start() {
     $('back').addEventListener('click', () => title());
     for (const el of overlay.querySelectorAll<HTMLElement>('.classpick')) el.addEventListener('click', () => raceScreen(el.dataset.cls as ClassId));
   };
-  /** New character, then: a race (looks only). */
-  const raceScreen = (cls: ClassId) => {
+  /** New character, then: a race (looks only). Also a character's cog's Change race: `now` their race, `pick` what to do
+   *  with the new one. */
+  const raceScreen = (cls: ClassId, now?: RaceId, pick?: (race: RaceId) => void) => {
     const tile = (r: RaceId) => {
-      const ok = racesFor(cls).includes(r), f = factionOf(r);
-      return `<button class="racepick alt ${f}${ok ? '' : ' no'}" data-race="${r}"${ok ? '' : ' disabled'}>${HORDE_OPEN ? gameIcon(`faction_${f}`) : ''}<b>${RACE_NAMES[r]}</b><small>${ok ? RACE_BLURB[r] : `Can't be a ${CLASS_NAMES[cls]}`}</small></button>`;
+      const ok = racesFor(cls).includes(r) || r === now, f = factionOf(r);
+      return `<button class="racepick alt ${f}${ok ? '' : ' no'}${r === now ? ' now' : ''}" data-race="${r}"${ok ? '' : ' disabled'}>${HORDE_OPEN ? gameIcon(`faction_${f}`) : ''}<b>${RACE_NAMES[r]}</b><small>${ok ? RACE_BLURB[r] : `Can't be a ${CLASS_NAMES[cls]}`}</small></button>`;
     };
     const side = (f: Faction) => `<div class="side ${f}"><h2>${gameIcon(`faction_${f}`)}${FACTIONS[f].name}</h2>${FACTIONS[f].races.map(tile).join('')}</div>`;
     // (while the Horde is out of the game, no sides at all: the open races, two to a row, no emblems; Steve 2026-12-16)
     show(`<h1>Choose a race</h1>${HORDE_OPEN ? `<div class="races">${side('alliance')}${side('horde')}</div>` : `<div class="races one">${FACTIONS.alliance.races.map(tile).join('')}</div>`}<button id="back" class="alt">Back</button>`);
-    $('back').addEventListener('click', () => classScreen());
-    for (const el of overlay.querySelectorAll<HTMLButtonElement>('.racepick:not(.no)')) el.addEventListener('click', () => nameScreen(cls, el.dataset.race as RaceId));
+    $('back').addEventListener('click', () => pick ? title(true) : classScreen());
+    for (const el of overlay.querySelectorAll<HTMLButtonElement>('.racepick:not(.no)')) el.addEventListener('click', () => pick ? pick(el.dataset.race as RaceId) : nameScreen(cls, el.dataset.race as RaceId));
   };
   /** New character, then: a name (a random one to start from; edit it, or roll another). */
   const nameScreen = (cls: ClassId, race: RaceId, name = randomName(cls)) => {

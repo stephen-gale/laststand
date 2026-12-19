@@ -878,6 +878,7 @@ body.menu #guide { display: none; }
 .racepick b { font: 700 15px var(--title); color: var(--text); }
 .racepick small { font: 600 11.5px/1.25 var(--body); color: var(--muted); }
 #overlay button.racepick.no { opacity: .38; filter: grayscale(.7); }
+#overlay button.racepick.now { border-color: var(--gold); }
 .charrow .clsicon { width: 22px; height: 22px; fill: var(--gold); }
 
 /* The Archer's move icons: a glyph on a painted ground. */
