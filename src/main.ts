@@ -12,7 +12,7 @@ import '@fontsource/alegreya-sans/latin-800.css';
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, abilityFigure, withRank, rankGain, MOB, con, zoneBand, questLevel, type QuestDef, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
 import { sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
-import { casting, questLevelIn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
+import { casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { drawWorldMap, worldMapAt } from './ui/worldMap';
 import { WORLD_SEED, ZONES, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
@@ -458,6 +458,10 @@ async function start() {
         + tip('<span class="bang">!</span>', 'Quests', 'Tap people with a <b class="gold">!</b> over their head to take their quests.')
         + '<p class="bye">Have fun and enjoy adventuring!</p>' };
   };
+  /** Walking out of a wild zone's settlement with no quest taken while its folk have some to give (Steve, 2026-12-19):
+   *  a reminder, once per character. */
+  const questNudge = (): Learned => ({ icon: '', name: 'No quest yet', kind: '', seen: () => { profile.questNudged = true; }, line: '',
+    body: `<div class="wtip"><div class="tic"><span class="bang">!</span></div><div><p>Tap people with a <b class="gold">!</b> over their head in ${esc(zone(state.worldSeed).town!.name)} to take their quests. Quests give most of your experience and gear.</p></div></div>` });
   /** Into the city: the transmog card, if it's due. */
   const cityCards = () => {
     if (profile.mogCard || spent(profile.talents) === 0 || zoneKind(state.worldSeed) !== 'town') return;
@@ -1952,6 +1956,8 @@ async function start() {
             if (e.type === 'cave') {
               // Walked into somewhere new: its name, and what kind of place it is.
               showBanner(e.name, e.label);
+              const k = hereKind(state);
+              if (e.left && !profile.questNudged && k !== 'town' && !questsOn(state) && state.givers.some(g => g.status === 'offer' && g.where === k)) learnQueue.push(questNudge());
             }
             if (learnQueue.length && !learnOpen && !learnSoon) { learnSoon = true; setTimeout(() => { learnSoon = false; showLearned(); }, 700); } // (after the ding's moment)
             if (e.type === 'noRage') { const b = abilityBtn[e.id]; b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); setTimeout(() => b.classList.remove('nope'), 300); } // (taken off after its shake: left on, it overrode the glow's pulse for good)

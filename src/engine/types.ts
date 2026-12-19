@@ -221,7 +221,7 @@ export type GameEvent =
   | { type: 'xp'; amount: number; pos: Vec; quest?: true } // (quest: a quest's reward XP)
   | { type: 'levelUp'; level: number }
   | { type: 'mount'; on: boolean } // onto the horse (on) or back on foot
-  | { type: 'cave'; enter: boolean; at: Vec; name: string; label: string } // walked into somewhere new: its name, and what kind of place (`label`)
+  | { type: 'cave'; enter: boolean; at: Vec; name: string; label: string; left?: boolean } // walked into somewhere new: its name, and what kind of place (`label`); `left`: out of the zone's town or settlement
   | { type: 'drop'; id: number; from: Vec; pos: Vec; item: Item } // flies from `from` (the camp or the Chieftain) to `pos`
   | { type: 'pickup'; id: number; item: Item }
   | { type: 'shock'; pos: Vec; radius: number }

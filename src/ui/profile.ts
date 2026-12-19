@@ -41,6 +41,7 @@ export interface Profile {
   trainerCard?: boolean; // the card saying abilities are learnt at the class's trainer has been shown (level 2)
   talentCard?: boolean; // the card explaining talents has been shown (with the first talent point, at level 20)
   welcomed?: boolean; // the welcome card (moving, attacking) has been shown: a new character's first moment in the world
+  questNudged?: boolean; // the reminder to take a quest has been shown (walking out of a settlement with none taken)
   mogCard?: boolean; // the card explaining transmog has been shown (coming into the city after a talent point's been spent)
   upgrade?: boolean; // an item better than what's worn has gone in the bag since the Character screen was last open (the dot)
   fresh?: number[]; // items put on by themselves (into an empty slot) since the Character screen was last open: a dot on each, and on the portrait
