@@ -320,6 +320,20 @@ body.menu #face { display: none; }
 :is(#learned, #questcard) .ok { width: 140px; height: 48px; font: 17px var(--title); color: var(--btn-text); text-shadow: var(--outline); border: 1px solid #0000; border-radius: 5px; background: var(--btn);
   box-shadow: var(--btn-edge), 0 3px 8px #0008; }
 :is(#learned, #questcard) .x { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; font-size: 26px; line-height: 1; color: #c9b48a; background: none; border: 0; }
+/* The welcome card (a new character's first moment): how to move, how to fight. */
+#learned .welcome { width: min(320px, calc(100vw - 32px)); text-align: left; }
+#learned .welcome h2 { text-align: center; margin-bottom: 14px; }
+#learned .welcome .wtip { display: flex; gap: 12px; align-items: center; margin: 0 0 12px; }
+#learned .welcome .wtip b { font: 16px var(--title); color: var(--gold); }
+#learned .welcome .wtip p { margin: 2px 0 0; font-size: 14px; }
+#learned .welcome .tic { flex: none; width: 52px; height: 52px; }
+#learned .welcome .tic svg { width: 100%; height: 100%; }
+#learned .welcome .ring { fill: #0006; stroke: #e8dcc0aa; stroke-width: 2; }
+#learned .welcome .knob { fill: #e8dcc0cc; }
+#learned .welcome .bigic { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; box-shadow: var(--frame); }
+#learned .welcome .bigic > * { width: 100%; height: 100%; }
+#learned .welcome p.bye { margin: 4px 0 16px; text-align: center; color: #c9b48a; }
+#learned .welcome .ok { display: block; margin: 0 auto; }
 /* The mini map: top right, under the pause button; north up. */
 #minimap { position: fixed; top: calc(env(safe-area-inset-top) + 8px); right: 8px; width: 104px; height: 104px; border-radius: 50%; z-index: 3; cursor: pointer;
   box-shadow: 0 0 0 4px #4e4838, 0 0 0 6px #b8ab88, 0 0 0 7px #5e5644, 0 4px 12px #000c; }
