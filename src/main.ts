@@ -455,6 +455,7 @@ async function start() {
     return { icon: '', name: 'Welcome to Questfall', kind: '', seen: () => { profile.welcomed = true; }, ok: "Let's go", line: '',
       body: tip('<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" class="ring"/><circle cx="31" cy="17" r="8.5" class="knob"/></svg>', 'Moving', `Drag anywhere on the screen, or drag the ${big} button.`)
         + tip(`<span class="bigic">${iconFor(BIG, mods(state).weapon)}</span>`, 'Attacking', `${big}, your main attack, builds ${res} but has a cooldown. You auto attack even when not using an ability.`)
+        + tip('<span class="bang">!</span>', 'Quests', 'Tap people with a <b class="gold">!</b> over their head to take their quests.')
         + '<p class="bye">Have fun and enjoy adventuring!</p>' };
   };
   /** Into the city: the transmog card, if it's due. */
