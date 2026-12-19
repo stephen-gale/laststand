@@ -177,9 +177,10 @@ zones). Greens drop from two below the quest level up to five above that.
   the **back of the settlement facing its three quest givers** (Steve 2026-12-19; `overlook` in `town.ts`, `OVERLOOK` in
   `tuning.ts`: as far from every gate as can be, each giver in sight past the buildings and in the camera's view, within
   17 m), the first of them **Marshal Edric Hale**. His first quest is always **Root Them Out** (slay
-  boars, halved below level 6 as every early quest; boar camps in the next fields). Handed in, his next is **Report to Your
+  boars, halved below level 6 as every early quest; boar camps in the next fields). Handed in (level 2 to 3: below level 6
+  a quest or a breadcrumb gives **at most one level's XP**, `QUEST.early`; Steve 2026-12-19), his next is **Report to Your
   Trainer** (`trainer`): carried (done at once), the card showing your trainer's building turning slowly; in the city the
-  guide leads to its door, and **tapping the building** hands it in (150 XP before level), then opens the trainer to buy
+  guide leads to its door, and **tapping the building** hands it in (level 3 to 4), then opens the trainer to buy
   the ability you'll have by then. Back in the city, **Gate Warden Hollis Brand** (a guard just inside the grand north
   gate, gold **!**; `HERALD` in `town.ts`, `WARDEN` in `story.ts`, the city's one quest giver) offers **A Letter for
   Lionsford** (`letter`): the letter above, back to Lionsford by the road through the gate or by gryphon (taking no room in
