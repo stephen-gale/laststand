@@ -106,7 +106,7 @@ const GUIDE = { side: 26, top: 110, bottom: 300 };
 /** Auto resolution. A pixel budget, not a fixed ratio, so a tablet (three or four times a phone's screen) draws no
  *  more pixels than a phone does: `max` and `min` are the ratios on Steve's 393 × 744 phone, scaled down on bigger
  *  screens by the square root of how much bigger they are (and never below `floor`). */
-const RES = { max: 1.75, min: 1, floor: 0.5, every: 1, slow: 50, fast: 58, calm: 4, phone: 393 * 744 };
+const RES = { max: 1.5, min: 1, floor: 0.5, every: 1, slow: 50, fast: 58, calm: 4, phone: 393 * 744 };
 /** The largest and smallest pixel ratio Auto uses on a `w` × `h` (CSS px) screen. */
 export function resRange(w: number, h: number, dpr = devicePixelRatio): [number, number] {
   const k = Math.min(1, Math.sqrt(RES.phone / Math.max(1, w * h)));
@@ -822,7 +822,7 @@ export class View {
     return m;
   }
 
-  // Resolution follows the frame rate: it starts at up to 1.75× on a phone (sharp) and steps down a quarter at a time
+  // Resolution follows the frame rate: it starts at up to 1.5× on a phone (sharp) and steps down a quarter at a time
   // while frames run slow (to 1×, plain CSS pixels), and back up once there's been plenty of headroom for a while. On a
   // bigger screen both ends shrink so the pixel count stays a phone's (resRange).
   private ratio = resRange(innerWidth, innerHeight)[0];

@@ -15,7 +15,7 @@ import { windOf, windy } from './gfx';
 import { groundAt } from './terrain';
 import { CELL, CHUNKS, WORLD, cellProps, openness, zone, type Prop } from '../engine/world';
 
-const CHUNK = 24; // metres; 6 × 6 scenery cells (bigger chunks, fewer draw calls)
+const CHUNK = 48; // metres; 12 × 12 scenery cells (bigger chunks, fewer draw calls: 48 m cut them by a fifth with no change on screen, Steve 2026-12-19)
 /** Props shorter than this (metres) don't cast shadows. */
 const SHADOW_HEIGHT = 1.3;
 /** How far you can see, as a multiple of the original view (the haze and the scenery built round you both scale with it). */
