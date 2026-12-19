@@ -176,7 +176,8 @@ zones). Greens drop from two below the quest level up to five above that.
   a new character (level 1, no XP, Lionsford's flight path not found) starts in **Lionsford**, its flight path known, at
   the **back of the settlement facing its three quest givers** (Steve 2026-12-19; `overlook` in `town.ts`, `OVERLOOK` in
   `tuning.ts`: as far from every gate as can be, each giver in sight past the buildings and in the camera's view, within
-  17 m), the first of them **Marshal Edric Hale**. His first quest is always **Root Them Out** (slay
+  17 m), the first of them **Marshal Edric Hale**, the only one with work till you're back from the city (Steve 2026-12-19:
+  the other two offer theirs once you return; `held` in `sim.ts`). His first quest is always **Root Them Out** (slay
   boars, halved below level 6 as every early quest; boar camps in the next fields). Handed in (level 2 to 3: below level 6
   a quest or a breadcrumb gives **at most one level's XP**, `QUEST.early`; Steve 2026-12-19), his next is **Report to Your
   Trainer** (`trainer`): carried (done at once), the card showing your trainer's building turning slowly; in the city the

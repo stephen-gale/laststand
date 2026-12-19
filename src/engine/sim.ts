@@ -199,9 +199,12 @@ function intro(s: State) {
   (s.recent.paths ??= []).push('plains');
   const g = s.givers.find(g => g.where === 'plains' && g.at === 0);
   if (!g) return;
-  const other = s.givers.find(o => o !== g && o.quest === 'chiefBoars');
-  if (other) other.quest = g.quest; // (the boars to the Marshal; his to whoever had them)
-  else if (!(s.zoneQuests ??= []).includes('chiefBoars')) s.zoneQuests.push('chiefBoars');
+  // (Only the Marshal to start (Steve 2026-12-19: one quest, then the trainer, then back; three from then on): the other
+  // two givers come back once you're back in Lionsford from the city, `held`.)
+  const others = s.givers.filter(o => o !== g && o.where === 'plains').map(o => o.quest);
+  s.givers = s.givers.filter(o => o === g || o.where !== 'plains');
+  s.zoneQuests = (s.zoneQuests ?? []).filter(q => !others.includes(q) && q !== g.quest);
+  if (!s.zoneQuests.includes('chiefBoars')) s.zoneQuests.push('chiefBoars');
   Object.assign(g, { quest: 'chiefBoars', intro: true });
   const at = giverAt(s, s.givers.indexOf(g)), z = zone(s.worldSeed), c = z.town ? { x: z.town.x, z: z.town.z } : z.flight.at;
   // (At the back of the settlement, all three givers in view (Steve 2026-12-19: not straight out into the wild with
@@ -278,6 +281,7 @@ function newQuests(s: State, first = false) {
 /** A zone's three givers each offer a quest (those not already holding one of yours, or done for the quest zone):
  *  judged on the layout you're in (`seed`), or the town-seed layout for the quest zone from afar. */
 function stock(s: State, k: ZoneKind, seed?: number) {
+  if (held(s, k)) return;
   for (let at = 0; at < GIVER_SPOTS; at++) {
     if (s.givers.some(g => g.where === k && g.at === at)) continue;
     const quest = freshQuest(s, k, seed);
@@ -286,6 +290,10 @@ function stock(s: State, k: ZoneKind, seed?: number) {
     s.givers.push({ quest, have: 0, status: 'offer', at, where: k, step: 1, rewards: rollRewards(s) });
   }
 }
+
+/** A new character's Lionsford: only the Marshal till his boars and the visit to your trainer are done (his part 3 on)
+ *  and you're back (Steve 2026-12-19); the other two givers offer theirs on your return. */
+const held = (s: State, k: ZoneKind) => s.givers.some(g => g.intro && g.where === k && (g.step ?? 1) < 3);
 
 /** The quests a zone's givers have given: the quest zone's since the quests came there, any other's this visit. */
 const usedIn = (s: State, k: ZoneKind) => k === s.questZone ? (s.zoneQuests ??= []) : (s.hereQuests ??= []);

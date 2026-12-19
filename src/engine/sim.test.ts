@@ -832,6 +832,8 @@ describe('a run', () => {
     const k = s.givers.findIndex(g => g.intro);
     expect(s.givers[k]).toMatchObject({ quest: 'chiefBoars', where: 'plains', at: 0, status: 'offer' });
     expect(new Set(s.givers.map(g => g.quest)).size).toBe(s.givers.length);
+    // (Only him to start (Steve 2026-12-19): one quest, then the trainer, then back; the other two once you're back.)
+    expect(s.givers.filter(g => g.where === 'plains')).toHaveLength(1);
     const at = giverAt(s, k);
     // (At the back of the settlement, further from every gate than its square is, all three givers ahead in view: Steve
     // 2026-12-19, not straight out into the wild.)
@@ -874,6 +876,11 @@ describe('a run', () => {
     h.s.player.pos = { ...giverAt(h.s, w) };
     const l = run(h.s, 1, { talk: w });
     expect(l.s.crumb).toBe('plains'); expect(l.s.givers[w].status).toBe('turned'); expect(questsOn(l.s)).toBe(0);
+    // Back in Lionsford (by gryphon here): all three givers with work, the Marshal's part 3 among them.
+    l.s.player.pos = { ...zone(l.s.worldSeed).flight.at }; const back = land(l.s, 'plains').s;
+    expect(zoneKind(back.worldSeed)).toBe('plains');
+    const there = back.givers.filter(g => g.where === 'plains');
+    expect(there).toHaveLength(3); expect(there.every(g => g.status === 'offer')).toBe(true); expect(there.filter(g => g.intro)).toHaveLength(1);
     // Without `intro` (anyone else), the city as ever.
     expect(zoneKind(freshGame(7, zoneSeed(7, 'town')).worldSeed)).toBe('town');
     expect(zoneKind(freshGame(7, zoneSeed(7, 'town'), { level: 3, xp: 0, intro: true }).worldSeed)).toBe('town');
