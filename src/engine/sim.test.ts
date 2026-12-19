@@ -213,8 +213,8 @@ describe('the hit table', () => {
 const defencePct = (s: State) => 1 - mods(s).armour / (mods(s).armour + DEFENCE.armourK);
 
 describe('abilities', () => {
-  it('learned by level: Charge 1, Heroic Strike 2, Cleave 6, Rend 10, Pummel 12, Sunder Armour 14, Overpower 22, Thunder Clap 26, Execute 34; the horse at 40', () => {
-    expect(Object.fromEntries([...ABILITY_IDS, 'sunder' as const].map(k => [k, ABILITIES[k].level]))).toEqual({ heroic: 2, charge: 1, cleave: 6, rend: 10, sunder: 14, overpower: 22, thunderclap: 26, execute: 34, pummel: 12 });
+  it('learned by level: Charge 1, Heroic Strike 2, Rend 4, Cleave 6, Pummel 12, Sunder Armour 14, Overpower 22, Thunder Clap 26, Execute 34; the horse at 40', () => {
+    expect(Object.fromEntries([...ABILITY_IDS, 'sunder' as const].map(k => [k, ABILITIES[k].level]))).toEqual({ heroic: 2, charge: 1, cleave: 6, rend: 4, sunder: 14, overpower: 22, thunderclap: 26, execute: 34, pummel: 12 });
     const s = at(ABILITIES.heroic.level - 1, ['goblin', 0, -1.4]); s.player.rage = 100;
     expect(run(s, 5, press('heroic')).events.some(e => e.type === 'ability')).toBe(false);
     expect(run(at(ABILITIES.heroic.level, ['goblin', 0, -1.4]), 1, k => ({ ability: k === 0 ? 'heroic' : null })).events.some(e => e.type === 'noRage')).toBe(true); // (no rage)
@@ -233,19 +233,19 @@ describe('abilities', () => {
   });
 
   it('ranks (Steve 2026-12-18): a new one every RANK.every levels; the rank carries the growth (each hits as halfway to the next), so one untrained falls behind', () => {
-    expect(rankLevels('heroic')).toEqual([2, 8, 16, 24, 32, 40, 48, 56]); // (WoW's own; Rend's from 20, so something every two levels: Steve 2026-12-19)
-    expect(rankLevels('rend')).toEqual([10, 20, 28, 36, 44, 52, 60]); expect(rankLevels('sinister')).toEqual(rankLevels('heroic')); expect(rankLevels('ignite')).toEqual(rankLevels('rend'));
+    expect(rankLevels('heroic')).toEqual([2, 8, 16, 24, 32, 40, 48, 56]); // (WoW's own; Rend's at 4 as WoW's, 12, 20 …, so something every two levels: Steve 2026-12-19)
+    expect(rankLevels('rend')).toEqual([4, 12, 20, 28, 36, 44, 52, 60]); expect(rankLevels('sinister')).toEqual(rankLevels('heroic')); expect(rankLevels('ignite')).toEqual(rankLevels('rend'));
     // Every skill and rank to train comes at an even level (Steve 2026-12-18), those learnt at level 1 too.
     expect(rankLevels('charge')).toEqual([1, 10, 18, 26, 34, 42, 50, 58]);
     for (const id of Object.keys(ABILITIES) as AbilityId[]) for (const l of rankLevels(id)) if (l > 1) expect(l % 2, `${id} at ${l}`).toBe(0);
     for (const l of [...Object.values(STYLE_LEVEL), ...DEMON_IDS.map(demonLevel), MOUNT_LEVEL]) if (l > 1) expect(l % 2).toBe(0);
     expect(rankLevels('trap')).toEqual([ABILITIES.trap.level]); expect(rankLevels('psychicscream')).toHaveLength(1); expect(rankLevels('sunder')).toHaveLength(1);
     expect(ranksAt('heroic', 30)).toBe(4); expect(ranksAt('execute', 33)).toBe(0);
-    // Every class has something new to train every two levels from 2 to 60 (Steve 2026-12-19), but level 4, and the
-    // Mage's 14 and the Priest's 6 and 14 (their own moves' levels).
+    // Every class has something new to train every two levels from 2 to 60, each move at its twins' level (Steve 2026-12-19).
     for (const [c, ids] of Object.entries(CLASS_ABILITIES)) {
       const at = new Set((ids as readonly AbilityId[]).flatMap(id => rankLevels(id)));
-      for (let l = 2; l <= 60; l += 2) if (l !== 4 && !(c === 'mage' && l === 14) && !(c === 'priest' && (l === 6 || l === 14))) expect(at.has(l), `${c} ${l}`).toBe(true);
+      for (let l = 2; l <= 60; l += 2) expect(at.has(l), `${c} ${l}`).toBe(true);
+      for (const id of ids as readonly AbilityId[]) if (TWIN[id]) expect(ABILITIES[id].level, id).toBe(ABILITIES[TWIN[id]!].level);
     }
     const s = at(30); s.ranks = {}; s.trained = [...CLASS_ABILITIES.knight];
     expect(mods(s).rank('heroic')).toBeLessThan(0.6); // (rank 1 of 4 open: hits as at level 6)
@@ -2358,9 +2358,9 @@ describe('the Rogue', () => {
     const s = at(level, ...placed); s.cls = 'rogue';
     s.kit = kitOf({ main: blade(9, level) }, 'rogue'); setStyle(s, 'shield'); return s;
   };
-  it('her moves by level (Cheap Shot first, Garrote at 6 as Rend, Eviscerate at 18 as Execute), each answering under its own name', () => {
+  it('her moves by level (Cheap Shot first, Garrote with Rend, Eviscerate at 18 as Execute), each answering under its own name', () => {
     expect(mods(rogue(1)).knows('cheapshot')).toBe(true); expect(mods(rogue(1)).knows('sinister')).toBe(false); expect(mods(rogue(4)).knows('heroic')).toBe(true);
-    expect(mods(rogue(5)).knows('garrote')).toBe(false); expect(mods(rogue(6)).knows('garrote')).toBe(true); expect(mods(rogue(17)).knows('eviscerate')).toBe(false); expect(mods(rogue(18)).knows('eviscerate')).toBe(true);
+    const gar = (l: number) => { const g = at(l); g.cls = 'rogue'; return mods(g).knows('garrote'); }; expect(gar(ABILITIES.rend.level - 1)).toBe(false); expect(gar(ABILITIES.rend.level)).toBe(true); expect(mods(rogue(17)).knows('eviscerate')).toBe(false); expect(mods(rogue(18)).knows('eviscerate')).toBe(true);
     const s = sure(rogue(18, ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.player.rage = 50;
     const r = run(s, secs(0.5), press('sinister'));
     expect(r.events.some(e => e.type === 'ability' && e.id === 'sinister')).toBe(true);
