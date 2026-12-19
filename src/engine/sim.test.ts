@@ -213,8 +213,8 @@ describe('the hit table', () => {
 const defencePct = (s: State) => 1 - mods(s).armour / (mods(s).armour + DEFENCE.armourK);
 
 describe('abilities', () => {
-  it('learned by level, as WoW orders them: Charge 1, Heroic Strike 2, Rend 4, Thunder Clap 6, Overpower 12, Sunder Armour 14, Cleave 22, Execute 26, Pummel 34; the horse at 40', () => {
-    expect(Object.fromEntries([...ABILITY_IDS, 'sunder' as const].map(k => [k, ABILITIES[k].level]))).toEqual({ heroic: 2, charge: 1, cleave: 22, rend: 4, sunder: 14, overpower: 12, thunderclap: 6, execute: 26, pummel: 34 });
+  it('learned by level, as WoW orders them: Charge 1, Heroic Strike 2, Rend 4, Thunder Clap 6, Overpower 12, Sunder Armour 14, Cleave 22, Pummel 26, Execute 34; the horse at 40', () => {
+    expect(Object.fromEntries([...ABILITY_IDS, 'sunder' as const].map(k => [k, ABILITIES[k].level]))).toEqual({ heroic: 2, charge: 1, cleave: 22, rend: 4, sunder: 14, overpower: 12, thunderclap: 6, execute: 34, pummel: 26 });
     const s = at(ABILITIES.heroic.level - 1, ['goblin', 0, -1.4]); s.player.rage = 100;
     expect(run(s, 5, press('heroic')).events.some(e => e.type === 'ability')).toBe(false);
     expect(run(at(ABILITIES.heroic.level, ['goblin', 0, -1.4]), 1, k => ({ ability: k === 0 ? 'heroic' : null })).events.some(e => e.type === 'noRage')).toBe(true); // (no rage)
@@ -2668,7 +2668,7 @@ describe('the quests\' story (Steve, 2026-12-17)', () => {
 describe('enemy spells and interrupts (Steve 2026-12-18, the WoW way)', () => {
   /** A Warrior of level 12 with a bandit mage casting at him from `z` m away (its whole cast still to come). */
   const casting = (z: number) => {
-    const s = at(ABILITIES.pummel.level, ['banditmage', 0, z]), e = s.enemies[0];
+    const s = at(Math.max(ABILITIES.pummel.level, ABILITIES.scatter.level), ['banditmage', 0, z]), e = s.enemies[0];
     e.state = 'windup'; e.t = e.castT = ENEMIES.banditmage.windup * CAST.time; e.hp = 99999; e.cd = 0; s.player.rage = 100; s.player.target = e.id;
     return s;
   };
