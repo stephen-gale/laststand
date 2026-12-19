@@ -252,11 +252,20 @@ async function start() {
     const all = placesOf(z), known = exploredIn(state, k);
     return { all, hidden: all.filter((_, i) => !known.includes(i)) };
   };
-  // Tap the mini map: the zone's map takes over the screen (the game waits); its World map button zooms out to every
+  // Tap the mini map: the zone's map takes over the screen (the game carries on behind it, so auto run keeps going); its World map button zooms out to every
   // zone (worldMap.ts), and a zone tapped there zooms in to its map; Back there returns to the zone map you came from. Close under them (or ×) closes it.
   const worldmap = $('worldmap'), wmCanvas = worldmap.querySelector('canvas')!, wmTitle = worldmap.querySelector('.ttl')!, wmBack = worldmap.querySelector('.world') as HTMLButtonElement, wmReturn = worldmap.querySelector('.back') as HTMLButtonElement;
   const elsewhere = new MiniMap(document.createElement('canvas')); // (another zone's map, drawn from the world map)
-  let mapShows: ZoneKind | 'world' = 'world', lastZoneMap: ZoneKind | null = null;
+  let mapShows: ZoneKind | 'world' = 'world', lastZoneMap: ZoneKind | null = null, mapZone: ZoneKind | null = null, mapDrawn = 0;
+  /** While the map's open the game runs on: the zone you're in is redrawn as you move (and through a pass, the map
+   *  follows you into the next zone); anything else that stops the game (a menu, a trainer, a level's new move) closes it. */
+  const keepMap = (now: number) => {
+    if (worldmap.hidden) return;
+    if (paused && !$('fade').classList.contains('on')) { closeMap(); return; }
+    const k = hereKind(state);
+    if (k !== mapZone) { if (mapShows === mapZone) showZoneMap(k); mapZone = k; mapDrawn = now; return; }
+    if (mapShows === k && now - mapDrawn >= 100) { mapDrawn = now; showZoneMap(k); }
+  };
   const showZoneMap = (k: ZoneKind) => {
     mapShows = k; lastZoneMap = k; wmBack.hidden = false; wmReturn.hidden = true; worldmap.classList.remove('wide');
     wmTitle.textContent = k === 'town' ? townOf(state).name : `${BIOME_LABEL[k]}${k in ZONE_LEVEL ? ` (${ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]})` : ''}`;
@@ -277,9 +286,9 @@ async function start() {
   const placeCounts = new Map<ZoneKind, number>();
   const placeCount = (k: ZoneKind) => { if (!placeCounts.has(k)) placeCounts.set(k, placesOf(zone(zoneSeed(state.townSeed, k))).length); return placeCounts.get(k)!; };
   $('minimap').addEventListener('click', () => {
-    if (paused || state.phase !== 'fight') return;
-    paused = true; worldmap.hidden = false;
-    showZoneMap(hereKind(state));
+    if (paused || state.phase !== 'fight' || !worldmap.hidden) return;
+    worldmap.hidden = false; mapZone = hereKind(state);
+    showZoneMap(mapZone);
   });
   wmBack.addEventListener('click', e => { e.stopPropagation(); showWorldMap(); });
   wmReturn.addEventListener('click', e => { e.stopPropagation(); showZoneMap(lastZoneMap ?? hereKind(state)); });
@@ -289,7 +298,7 @@ async function start() {
     const k = worldMapAt(wmCanvas, e.offsetX, e.offsetY);
     if (k) showZoneMap(k);
   });
-  const closeMap = () => { worldmap.hidden = true; paused = false; last = performance.now(); };
+  const closeMap = () => { worldmap.hidden = true; };
   worldmap.querySelector('.x')!.addEventListener('click', closeMap);
   worldmap.querySelector('.close')!.addEventListener('click', closeMap);
   /** What a level brings that you didn't have: an ability, a fighting style or the horse. */
@@ -1978,6 +1987,7 @@ async function start() {
         }
       }
     }
+    keepMap(now);
     // Nothing to draw behind the menu screens (they're opaque).
     if (!(paused && document.body.classList.contains('menu'))) view.render(prev, state, Math.min(1, acc / TICK), animDt, realDt);
     // The music of the zone you're in, its settlement included (a cave or crypt inside it has its own; none on the home
