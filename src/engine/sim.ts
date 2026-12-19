@@ -217,6 +217,8 @@ export const questDef = (s: State, id: QuestId) => { const q = QUESTS.find(q => 
 export const baseOf = (s: State) => mobBase(levelOf(hereKind(s)), s.difficulty);
 /** The level of a quest handed in here: yours, within the zone's band. */
 export const questLevelOf = (s: State) => questLevel(baseOf(s), s.level);
+/** The level of a quest from zone `k` (the tracker's, by each quest's name). */
+export const questLevelIn = (s: State, k: ZoneKind) => questLevel(mobBase(levelOf(k), s.difficulty), s.level);
 /** The level gear is rolled from (quest rewards, drops): two below the quest level, as when the mobs kept up with you. */
 const gearBase = (s: State) => Math.max(1, questLevelOf(s) - 2);
 

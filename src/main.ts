@@ -12,7 +12,7 @@ import '@fontsource/alegreya-sans/latin-800.css';
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, abilityFigure, withRank, rankGain, MOB, con, zoneBand, questLevel, type QuestDef, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
 import { sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
-import { casting, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
+import { casting, questLevelIn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { drawWorldMap, worldMapAt } from './ui/worldMap';
 import { WORLD_SEED, ZONES, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
@@ -732,13 +732,21 @@ async function start() {
     // (The quests moved: a breadcrumb to the zone they're in, paid on getting there.)
     const shown = list.length + (state.crumb ? 1 : 0);
     qHead.hidden = !shown;
-    qHead.querySelector('b')!.textContent = `Quests (${shown})`;
-    qList.innerHTML = (state.crumb ? `<button class="q crumb"><b>A letter for ${SETTLEMENT_NAME[state.crumb as WildKind] ?? BIOME_LABEL[state.crumb]}</b><span>${BIOME_LABEL[state.crumb]} · walk or fly there · +${questXpOf(state, QUEST.xp * CHAIN.crumb, false)} XP</span></button>` : '') + list.map(({ g, k }) => {
+    qHead.textContent = `Quests (${shown})`;
+    // Grouped by zone, each under its name with its own −/+, each quest's level after its name; lowest zone first, then
+    // lowest quest (Steve 2026-12-19).
+    const lvl = (k: ZoneKind) => ` <em>(${questLevelIn(state, k)})</em>`;
+    const lines = new Map<ZoneKind, [number, string][]>();
+    const put = (k: ZoneKind, html: string) => { if (!lines.has(k)) lines.set(k, []); lines.get(k)!.push([questLevelIn(state, k), html]); };
+    if (state.crumb) put(state.crumb, `<button class="q crumb"><b>A letter for ${SETTLEMENT_NAME[state.crumb as WildKind] ?? BIOME_LABEL[state.crumb]}${lvl(state.crumb)}</b><span>Walk or fly there · +${questXpOf(state, QUEST.xp * CHAIN.crumb, false)} XP</span></button>`);
+    for (const { g, k } of list) {
       const q = questDef(state, g.quest), id = `${k}:${g.quest}`, had = questHad.get(id);
       const up = had !== undefined && g.have > had && q.kind !== 'boss';
       if (up && g.status === 'done') countUntil.set(id, now + QUEST_TICK_MS + 500);
-      return `<button class="q${g.status === 'done' ? ' done' : ''}" data-giver="${k}"${up ? ` data-tick="${Math.min(had, q.need)}"` : ''}><b>${q.name}</b><span>${q.kind === 'deliver' && g.status === 'done' ? goalLine(q, g.have, g) : g.status === 'done' && !counting(id) ? 'Complete' : goalLine(q, g.have, g)}</span></button>`;
-    }).join('');
+      put(g.where, `<button class="q${g.status === 'done' ? ' done' : ''}" data-giver="${k}"${up ? ` data-tick="${Math.min(had, q.need)}"` : ''}><b>${q.name}${lvl(g.where)}</b><span>${q.kind === 'deliver' && g.status === 'done' ? goalLine(q, g.have, g) : g.status === 'done' && !counting(id) ? 'Complete' : goalLine(q, g.have, g)}</span></button>`);
+    }
+    const zl = (k: ZoneKind) => ZONE_LEVEL[k as keyof typeof ZONE_LEVEL] ?? 0;
+    qList.innerHTML = [...lines].sort(([a], [b]) => zl(a) - zl(b)).map(([z, l]) => `<div class="qzone${qFolds.has(z) ? ' folded' : ''}" data-zone="${z}"><button class="zhead" data-fold="${z}"><b>${whereLine(z)}</b><i>${qFolds.has(z) ? '+' : '−'}</i></button><div class="zq">${l.sort((a, b) => a[0] - b[0]).map(x => x[1]).join('')}</div></div>`).join('');
     questHad.clear();
     for (const { g, k } of list) questHad.set(`${k}:${g.quest}`, g.have);
     qFade();
@@ -750,12 +758,19 @@ async function start() {
     }
     if (ticks.length) setTimeout(() => { for (const [n, v] of ticks) n.textContent = String(v); }, QUEST_TICK_MS * 0.2); // (…turning at its biggest)
   };
-  // Its header hides the lines (−) to see more of the world, and brings them back (+); kept on this device. Too many to
-  // fit: the list scrolls, its cut edges fading out.
+  // Each zone's name hides its quests (−) to see more of the world, and brings them back (+); kept on this device. Too
+  // many to fit: the list scrolls, its cut edges fading out.
   const qHead = $('qhead'), qList = $('qlist');
-  const qFolded = (on: boolean) => { questsEl.classList.toggle('folded', on); qHead.querySelector('i')!.textContent = on ? '+' : '−'; };
-  qFolded(localStorage.getItem('warrior-quests-folded') === '1');
-  qHead.addEventListener('click', () => { const on = !questsEl.classList.contains('folded'); qFolded(on); localStorage.setItem('warrior-quests-folded', on ? '1' : '0'); if (!on) qFade(); });
+  const qFolds = new Set<ZoneKind>((() => { try { const v = JSON.parse(localStorage.getItem('warrior-quests-folded') ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } })());
+  qList.addEventListener('click', e => {
+    const h = (e.target as HTMLElement).closest<HTMLElement>('[data-fold]');
+    if (!h) return;
+    const z = h.dataset.fold as ZoneKind, on = !qFolds.has(z);
+    if (on) qFolds.add(z); else qFolds.delete(z);
+    localStorage.setItem('warrior-quests-folded', JSON.stringify([...qFolds]));
+    h.parentElement!.classList.toggle('folded', on); h.querySelector('i')!.textContent = on ? '+' : '−';
+    qFade();
+  });
   const qFade = () => {
     const more = qList.scrollHeight - qList.clientHeight > 2;
     qList.classList.toggle('up', more && qList.scrollTop > 2);

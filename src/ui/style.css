@@ -45,16 +45,21 @@ button { font-family: var(--body); }
 #hud { position: fixed; top: calc(env(safe-area-inset-top) + 10px); left: 66px; right: 128px; /* (pause on the left, the mini map on the right) */ pointer-events: none; display: grid; gap: 7px; }
 /* The quest log, right side under the mini map: each taken quest's name (gold) over how it's going ("Goblin ears: 3/6",
    "Complete" in green once done). Plain text on a soft dark shade, so it reads over anything without a box. */
-#quests { position: fixed; right: 6px; top: calc(env(safe-area-inset-top) + 120px); width: 150px; display: grid; z-index: 2; }
-/* "Quests (4) −" over the lines: tap to hide them (+ to bring them back). A 44 px target drawn as one slim line. */
-#qhead { display: flex; justify-content: flex-end; align-items: center; gap: 8px; min-height: 44px; margin: -10px 0 -8px; padding: 0 8px; border: 0; background: none; cursor: pointer; }
+#quests { position: fixed; right: 6px; top: calc(env(safe-area-inset-top) + 120px); width: 172px; display: grid; z-index: 2; }
+/* "Quests (4)" over them, then each zone's name (tap it, or its −, to hide its quests; + brings them back): a 44 px
+   target drawn as one slim line. */
+#qhead { padding: 0 8px 2px; text-align: right; font: 13px var(--title); color: var(--gold); text-shadow: var(--outline), 0 0 6px #000; pointer-events: none; }
 #qhead[hidden] { display: none; }
-#qhead b { font: 13px var(--title); color: var(--gold); text-shadow: var(--outline), 0 0 6px #000; }
-#qhead i { display: grid; place-items: center; width: 18px; height: 18px; font: 600 16px/1 var(--body); font-style: normal; color: #f3dfa6; border-radius: 3px;
+#quests .qzone { display: grid; gap: 4px; }
+#quests .zhead { display: flex; justify-content: flex-end; align-items: center; gap: 7px; min-height: 44px; margin: -10px 0 -10px; padding: 0 8px; border: 0; background: none; cursor: pointer; }
+#quests .zhead b { font: 12px var(--title); white-space: nowrap; color: #d8d0c0; text-shadow: var(--outline), 0 0 6px #000; }
+#quests .zhead i { display: grid; place-items: center; width: 16px; height: 16px; font: 600 14px/1 var(--body); font-style: normal; color: #f3dfa6; border-radius: 3px;
   background: linear-gradient(#4a4650, #24222a); box-shadow: inset 0 1px 0 #fff3, 0 1px 3px #000c; }
-#quests.folded #qlist { display: none; }
+#quests .qzone.folded .zq { display: none; }
+#quests .zq { display: grid; gap: 4px; }
+#quests .q b em { font-style: normal; color: #cfc6b0; }
 /* Too many to fit above the buttons: the list scrolls, fading out where it's cut. */
-#qlist { display: grid; gap: 4px; max-height: calc(100dvh - env(safe-area-inset-top) - 120px - 36px - 330px); min-height: 60px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
+#qlist { display: grid; gap: 8px; padding-top: 4px; max-height: calc(100dvh - env(safe-area-inset-top) - 120px - 36px - 330px); min-height: 60px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
 #qlist::-webkit-scrollbar { display: none; }
 #qlist.down { -webkit-mask-image: linear-gradient(#000 calc(100% - 36px), transparent); mask-image: linear-gradient(#000 calc(100% - 36px), transparent); }
 #qlist.up { -webkit-mask-image: linear-gradient(transparent, #000 36px); mask-image: linear-gradient(transparent, #000 36px); }
