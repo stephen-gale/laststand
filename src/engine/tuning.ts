@@ -256,7 +256,7 @@ export const MAGE_IDS: AbilityId[] = ['fireblast', 'frostbolt', 'missiles', 'ign
 export const ROGUE_IDS: AbilityId[] = ['sinister', 'cheapshot', 'bladeflurry', 'garrote', 'fanofknives', 'riposte', 'eviscerate', 'kick'];
 /** The Priest's, Warlock's and Shaman's (each the Hunter's twin, in the order of ARCHER_IDS), and the Paladin's and
  *  Druid's (the Warrior's twins, in the order of ABILITY_IDS): docs/mechanics.md. */
-export const PRIEST_IDS: AbilityId[] = ['mindblast', 'mindflay', 'holynova', 'swpain', 'psychicscream', 'smite', 'holyfire', 'silence'];
+export const PRIEST_IDS: AbilityId[] = ['mindblast', 'smite', 'holynova', 'swpain', 'psychicscream', 'mindflay', 'holyfire', 'silence']; // (Smite her first spell, a holy caster: Steve 2026-12-19)
 export const WARLOCK_IDS: AbilityId[] = ['shadowbolt', 'deathcoil', 'rainoffire', 'corruption', 'howl', 'shadowburn', 'drainsoul', 'spelllock'];
 export const SHAMAN_IDS: AbilityId[] = ['lightningbolt', 'frostshock', 'chainlightning', 'flameshock', 'earthbind', 'earthshock', 'elemastery', 'windshear'];
 export const PALADIN_IDS: AbilityId[] = ['judgement', 'hammerjustice', 'sealcommand', 'consecration', 'holywrath', 'reckoning', 'hammerwrath', 'rebuke'];
@@ -272,7 +272,7 @@ export const TWIN: Partial<Record<AbilityId, AbilityId>> = {
   cheapshot: 'charge', sinister: 'heroic', bladeflurry: 'cleave', garrote: 'rend', expose: 'sunder', riposte: 'overpower', fanofknives: 'thunderclap', eviscerate: 'execute',
   // The Priest's, Warlock's and Shaman's on the Hunter's (Psychic Scream and Howl of Terror sprung round them at once, as
   // Frost Nova; Power Word: Shield a shield of her own; the Warlock's demon and the Shaman's totem are the pet).
-  mindflay: 'concussive', mindblast: 'arcane', holynova: 'multishot', swpain: 'sting', weaving: 'mark', psychicscream: 'trap', smite: 'rapidfire', holyfire: 'killshot',
+  smite: 'concussive', mindblast: 'arcane', holynova: 'multishot', swpain: 'sting', weaving: 'mark', psychicscream: 'trap', mindflay: 'rapidfire', holyfire: 'killshot',
   deathcoil: 'concussive', shadowbolt: 'arcane', rainoffire: 'multishot', corruption: 'sting', shadowvuln: 'mark', demon: 'pet', howl: 'trap', shadowburn: 'rapidfire', drainsoul: 'killshot',
   frostshock: 'concussive', lightningbolt: 'arcane', chainlightning: 'multishot', flameshock: 'sting', stormstrike: 'mark', searing: 'pet', earthbind: 'trap', earthshock: 'rapidfire', elemastery: 'killshot',
   // The Paladin's and Druid's on the Warrior's (Hammer of Justice thrown, not a rush: Steve).
@@ -359,14 +359,14 @@ export const ABILITIES = {
   fanofknives: { name: 'Fan of Knives', level: 34, rage: 20 }, // as Thunder Clap: knives all round, slowing
   garrote: { name: 'Garrote', level: 12, rank2: 14, rage: 10 }, // as Rend: her target bleeds
   // The Priest's (Mana; Classic WoW's priest spells), each as its Hunter twin.
-  mindflay: { name: 'Mind Flay', level: 1, rage: -15 }, // as Concussive Shot: gives Mana, her target slowed
+  smite: { name: 'Smite', level: 1, rage: -15 }, // as Concussive Shot: gives Mana, her target slowed (her first spell, holy: Steve 2026-12-19)
   mindblast: { name: 'Mind Blast', level: 2, rage: 15 }, // as Arcane Shot
   holynova: { name: 'Holy Nova', level: 26, rage: 20 }, // as Multi-Shot: light bursts on her target and those beside it
   swpain: { name: 'Shadow Word: Pain', level: 6, rage: 10 }, // as Poison Sting
   weaving: { name: 'Shadow Weaving', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Mind Blast's target takes more
   pwshield: { name: 'Power Word: Shield', level: 6, rage: 0, share: 0.1 }, // a passive (in Tame Beast's place): a shield of `share` of her max health whenever a fight starts, kept till broken
   psychicscream: { name: 'Psychic Scream', level: 12, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round her (as Frost Nova)
-  smite: { name: 'Smite', level: 4, rage: 5 }, // as Rapid Fire: after a crit (Surge of Light)
+  mindflay: { name: 'Mind Flay', level: 4, rage: 5 }, // as Rapid Fire: after a crit
   holyfire: { name: 'Holy Fire', level: 22, rage: 15 }, // as Kill Shot
   // The Warlock's.
   deathcoil: { name: 'Death Coil', level: 1, rage: -15 }, // as Concussive Shot: his target cowers (slowed)

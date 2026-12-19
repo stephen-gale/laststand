@@ -158,10 +158,10 @@ const twinTree = (base: Talent[], names: [string, string, string][]): Talent[] =
 export const PRIEST_TALENTS: Talent[] = twinTree(ARCHER_TALENTS, [
   ['holySpec', 'Holy Specialization', '+2% chance to crit'], ['toughness', 'Toughness', '+8 max health'], ['fleet', 'Fleet Foot', '+3% move speed'],
   ['divineFury', 'Divine Fury', '+4% attack speed'], ['martyrdom', 'Martyrdom', '+2% chance to dodge'], ['mentalAgility', 'Mental Agility', 'Spells cost 1 less Mana'],
-  ['impHolyNova', 'Improved Holy Nova', 'Holy Nova hits one more enemy'], ['bloodCraze', 'Blood Craze', 'Heal 1 per hit'], ['silentResolve', 'Silent Resolve', 'Mind Flay cooldown 8% shorter'],
-  ['shadowPower', 'Shadow Power', 'Crits deal +20% more'], ['impScream', 'Improved Psychic Scream', 'Psychic Scream stuns what it catches for 0.5 s'], ['searingLight', 'Searing Light', 'Smite deals +15% more'],
-  ['forceOfWill', 'Force of Will', '+5% damage while at half Mana or more'], ['inspiration', 'Inspiration', 'Psychic Scream heals 5% of max health'], ['impMindFlay', 'Improved Mind Flay', 'Mind Flay deals +12% more'],
-  ['darkness', 'Darkness', '+4% damage'], ['impFortitude', 'Improved Fortitude', '+10 max health, +1% chance to dodge'], ['holyReach', 'Holy Reach', 'Smite bursts on everything near the target, +10% damage'],
+  ['impHolyNova', 'Improved Holy Nova', 'Holy Nova hits one more enemy'], ['bloodCraze', 'Blood Craze', 'Heal 1 per hit'], ['silentResolve', 'Silent Resolve', 'Smite cooldown 8% shorter'],
+  ['shadowPower', 'Shadow Power', 'Crits deal +20% more'], ['impScream', 'Improved Psychic Scream', 'Psychic Scream stuns what it catches for 0.5 s'], ['searingLight', 'Improved Mind Flay', 'Mind Flay deals +15% more'],
+  ['forceOfWill', 'Force of Will', '+5% damage while at half Mana or more'], ['inspiration', 'Inspiration', 'Psychic Scream heals 5% of max health'], ['impMindFlay', 'Searing Light', 'Smite deals +12% more'],
+  ['darkness', 'Darkness', '+4% damage'], ['impFortitude', 'Improved Fortitude', '+10 max health, +1% chance to dodge'], ['holyReach', 'Shadow Reach', 'Mind Flay bursts on everything near the target, +10% damage'],
 ]);
 /** The Warlock's: the Hunter's tree under Classic WoW warlock talents' names. */
 export const WARLOCK_TALENTS: Talent[] = twinTree(ARCHER_TALENTS, [

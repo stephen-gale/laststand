@@ -318,9 +318,9 @@ async function start() {
     garrote: 'Your target bleeds', expose: 'Sinister Strike makes its target take more damage', riposte: 'After a dodge or parry: a heavy blow',
     fanofknives: 'Hit and slow all around you', eviscerate: 'Finish a target under 20% health', duals: 'A blade in each hand',
     // The Priest's
-    mindflay: 'Slow your target and gain Mana', mindblast: 'An instant blast of shadow', holynova: 'Holy light on your target and those beside it', swpain: 'Your target suffers',
+    smite: 'Holy light that slows your target and gives Mana', mindblast: 'An instant blast of shadow', holynova: 'Holy light on your target and those beside it', swpain: 'Your target suffers',
     weaving: 'Mind Blast makes its target take more from everything', pwshield: 'A shield that takes blows for you, whole again between fights', psychicscream: 'Slow everything around you',
-    smite: 'After a crit: a Smite of holy light', holyfire: 'Holy fire to finish a target under 20% health',
+    mindflay: 'After a crit: a Mind Flay', holyfire: 'Holy fire to finish a target under 20% health',
     // The Warlock's
     deathcoil: 'Make your target cower and gain Mana', shadowbolt: 'An instant bolt of shadow', rainoffire: 'Fire on your target and those beside it', corruption: 'Your target is corrupted',
     shadowvuln: 'Shadow Bolt makes its target take more from everything', demon: 'A demon at your side: the Imp first, then the Voidwalker (10), Succubus (20) and Felhunter (30); pick one at the Shadowed Hall', howl: 'Make everything around you cower',

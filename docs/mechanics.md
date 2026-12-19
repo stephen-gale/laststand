@@ -1486,13 +1486,13 @@ Troll once there is one). She learns her talents at the **church** in the city (
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
-| Mind Flay | 1 | +15 | Her big button, as Concussive Shot: gives Mana, 0.3 units, and its target **slowed** to 55% for 4 s. 5 s cooldown |
+| Smite | 1 | +15 | Her big button and first spell, holy (Steve 2026-12-19: a holy caster, not a Warlock's twin), as Concussive Shot: gives Mana, 0.3 units, and its target **slowed** to 55% for 4 s. 5 s cooldown |
 | Mind Blast | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. On the GCD |
 | Holy Nova | 26 | 20 | As Multi-Shot: light at her target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
 | Shadow Word: Pain | 6 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Shadow Weaving | 14 | 0 | A passive, as Hunter's Mark: every Mind Blast leaves its target taking 15% more from everything for 20 s |
 | Power Word: Shield | 6 | 0 | A passive, in Tame Beast's place: a golden shield worth **10% of her max health**, full again whenever nothing is fighting her, kept till blows break it (it takes them before her health). No timer |
-| Smite | 4 | 5 | As Rapid Fire (WoW's Surge of Light): ready once she crits (it goes when nothing is fighting her), 1.6 units |
+| Mind Flay | 4 | 5 | As Rapid Fire: ready once she crits (it goes when nothing is fighting her), 1.6 units |
 | Psychic Scream | 12 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
 | Holy Fire | 22 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
 | Silence | 34 | 10 | As Scatter Shot: breaks off her target's spell, 6 s without casting |
@@ -1742,19 +1742,19 @@ Frost Trap).
 | Martyrdom | 2 | +2% chance to dodge | 5 | Evasion |
 | Mental Agility | 2 | Spells cost 1 less Mana | 3 | Focused Aim |
 | Improved Holy Nova | 3 | Holy Nova hits one more enemy | 3 | Improved Multi-Shot |
-| Silent Resolve | 3 | Mind Flay cooldown 8% shorter | 5 | Improved Concussive Shot |
+| Silent Resolve | 3 | Smite cooldown 8% shorter | 5 | Improved Concussive Shot |
 | Shadow Power | 4 | Crits deal +20% more | 5 | Mortal Shots |
 | Improved Psychic Scream | 4 | Psychic Scream stuns what it catches for 0.5 s | 3 | Entrapment |
-| Searing Light | 4 | Smite deals +15% more | 3 | Improved Rapid Fire |
+| Improved Mind Flay | 4 | Mind Flay deals +15% more | 3 | Improved Rapid Fire |
 | Force of Will | 5 | +5% damage while at half Mana or more | 3 | Hunter's Fury |
 | Inspiration | 5 | Psychic Scream heals 5% of max health | 3 | Frost Ward |
-| Improved Mind Flay | 5 | Mind Flay deals +12% more | 5 | Concussive Force |
+| Searing Light | 5 | Smite deals +12% more | 5 | Concussive Force |
 | Darkness | 6 | +4% damage | 5 | Marksman |
 | Improved Fortitude | 6 | +10 max health, +1% chance to dodge | 5 | Survivalist |
-| Holy Reach | 6 | Smite bursts on everything near the target, +10% damage | 3 | Barrage |
+| Shadow Reach | 6 | Mind Flay bursts on everything near the target, +10% damage | 3 | Barrage |
 
-- **Shadow Power** needs all 5 ranks of Holy Specialization, **Improved Mind Flay** all 5 of Silent Resolve. **Holy
-  Reach:** everything within 3.5 m of Smite's target. **Improved Psychic Scream** doesn't stun a boss.
+- **Shadow Power** needs all 5 ranks of Holy Specialization, **Searing Light** all 5 of Silent Resolve. **Shadow
+  Reach:** everything within 3.5 m of Mind Flay's target. **Improved Psychic Scream** doesn't stun a boss.
 
 **The Warlock's tree** is the Hunter's slot for slot, with the same effects, under Classic WoW's warlock talents' names
 (Rain of Fire, Death Coil, Shadowburn and Howl of Terror for Multi-Shot, Concussive Shot, Rapid Fire and Frost Trap).

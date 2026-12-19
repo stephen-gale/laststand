@@ -2170,7 +2170,7 @@ describe('the Priest', () => {
     setStyle(s, 'shield'); s.fx = { ...s.fx, expertise: 1 }; return s;
   };
   it('her spells by level (Mind Flay first), each answering under its own name, dealing what the Hunter\'s twin deals', () => {
-    expect(mods(priest(1)).knows('mindflay')).toBe(true); expect(mods(priest(1)).knows('mindblast')).toBe(false);
+    expect(mods(priest(1)).knows('smite')).toBe(true); expect(mods(priest(1)).knows('mindblast')).toBe(false);
     const s = priest(4, ['brute', 0, -10]); s.enemies[0].hp = 99999; s.player.rage = 100;
     const r = run(s, secs(3), press('mindblast'));
     expect(r.events.some(e => e.type === 'ability' && e.id === 'mindblast')).toBe(true);
@@ -2180,7 +2180,7 @@ describe('the Priest', () => {
       t.player.rage = 100; t.enemies[0].hp = 99999; t.enemies[0].maxHp = 99999; t.enemies[0].state = 'stunned'; t.enemies[0].t = 99; t.fx = { expertise: 1, crit: -1 };
       return run(t, secs(2), press(id)).events.filter(e => e.type === 'hit').reduce((a, e) => a + (e as { damage: number }).damage, 0);
     };
-    for (const [m, a] of [['mindblast', 'arcane'], ['mindflay', 'concussive'], ['holynova', 'multishot']] as const) expect(dealt('priest', m), m).toBe(dealt('archer', a));
+    for (const [m, a] of [['mindblast', 'arcane'], ['smite', 'concussive'], ['holynova', 'multishot']] as const) expect(dealt('priest', m), m).toBe(dealt('archer', a));
   });
   it('Psychic Scream goes off round her at once, as Frost Nova', () => {
     const s = priest(14, ['brute', 0, -3], ['goblin', 1, -3], ['goblin', 0, -14]); s.player.rage = 100;
