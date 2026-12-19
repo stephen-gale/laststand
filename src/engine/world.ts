@@ -1903,7 +1903,7 @@ function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
     return out;
   }
   if (dg.kind === 'crater' && dg.water.has(`${cx},${cz}`)) return out; // (a tar pit: the view's)
-  if (dg.road?.has(`${cx},${cz}`)) { if (rnd() < 0.12) put(pick(rnd(), PEBBLES.map(k => [k, FOREST * 1.3] as [string, number])), 1, 0.8); return out; }
+  if (dg.road?.has(`${cx},${cz}`)) return out; // (nothing on the roads: Steve 2026-12-19, its pebbles read as rocks in the way)
   const side = roadside(dg, cx, cz); if (side.length) return side;
   if (W.solid.length && rnd() < 0.035 && dg.mouths.every(m => Math.hypot(m.at.x - c.x, m.at.z - c.z) > 14)) {
     const [kind, scale] = pick(rnd(), W.solid);

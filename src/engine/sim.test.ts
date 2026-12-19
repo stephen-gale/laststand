@@ -439,8 +439,14 @@ describe('the world', () => {
       expect(t.flight.roost && t.pieces.some(p => p.kind === 'lm_hay_roost')).toBe(true); // (the flight master's gryphon)
       expect(t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|lumbermill|windmill)_/.test(p.kind)).length, `${k} ${seed}`).toBeGreaterThanOrEqual(4);
       if (WALLED[k]) expect(t.pieces.some(p => p.kind.startsWith('t_wall')), k).toBe(true); else expect(t.pieces.some(p => p.kind.startsWith('t_wall') || p.kind.startsWith('t_tower')), k).toBe(false);
-      // (A gate toward each pass: a pass to the east, a gate in the east wall, and so on.)
-      for (const e of z.exits ?? []) { const dx = (e.land.x - t.x) / t.wide, dz = (e.land.z - t.z) / t.deep; expect(t.gates.map(g => g.side), `${k} -> ${e.to}`).toContain(Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 'e' : 'w') : dz > 0 ? 's' : 'n'); }
+      // (A gate for each pass, where the way to it leaves the settlement (Steve 2026-12-19): its road runs from the pass
+      // to one of the gates.)
+      const road = z.dungeons[0].road!;
+      for (const e of z.exits ?? []) {
+        const k0 = `${Math.floor(e.land.x / 4)},${Math.floor(e.land.z / 4)}`, seen = new Set([k0]), todo = [k0];
+        while (todo.length) { const [x, y] = todo.pop()!.split(',').map(Number); for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const n = `${x + dx},${y + dy}`; if (road.has(n) && !seen.has(n)) { seen.add(n); todo.push(n); } } }
+        expect(t.gates.some(g => [...seen].some(c => { const [x, y] = c.split(',').map(Number); return Math.hypot((x + 0.5) * 4 - g.at.x, (y + 0.5) * 4 - g.at.z) < 8; })), `${k} -> ${e.to}`).toBe(true);
+      }
       const s = newGame(1, zoneSeed(seed, k)); s.enemies = []; s.camps.forEach(c => { c.status = 'cleared'; c.timer = 1e9; });
       s.player.pos = { ...t.start };
       expect(inTown(t, run(s, secs(4), { move: SIDE_OUT[t.gates[0].side] }).s.player.pos), `${k} ${seed}`).toBe(false);
