@@ -233,23 +233,25 @@ describe('abilities', () => {
   });
 
   it('ranks (Steve 2026-12-18): a new one every RANK.every levels; the rank carries the growth (each hits as halfway to the next), so one untrained falls behind', () => {
-    expect(rankLevels('heroic')).toEqual([2, 10, 18, 26, 34, 42, 50, 58]);
+    expect(rankLevels('heroic')).toEqual([2, 8, 16, 24, 32, 40, 48, 56]); // (WoW's own; Rend's from 20, so something every two levels: Steve 2026-12-19)
+    expect(rankLevels('rend')).toEqual([10, 20, 28, 36, 44, 52, 60]); expect(rankLevels('sinister')).toEqual(rankLevels('heroic')); expect(rankLevels('ignite')).toEqual(rankLevels('rend'));
     // Every skill and rank to train comes at an even level (Steve 2026-12-18), those learnt at level 1 too.
     expect(rankLevels('charge')).toEqual([1, 10, 18, 26, 34, 42, 50, 58]);
     for (const id of Object.keys(ABILITIES) as AbilityId[]) for (const l of rankLevels(id)) if (l > 1) expect(l % 2, `${id} at ${l}`).toBe(0);
     for (const l of [...Object.values(STYLE_LEVEL), ...DEMON_IDS.map(demonLevel), MOUNT_LEVEL]) if (l > 1) expect(l % 2).toBe(0);
     expect(rankLevels('trap')).toEqual([ABILITIES.trap.level]); expect(rankLevels('psychicscream')).toHaveLength(1); expect(rankLevels('sunder')).toHaveLength(1);
     expect(ranksAt('heroic', 30)).toBe(4); expect(ranksAt('execute', 33)).toBe(0);
-    // Every class has something new to train at least every four levels from 8 to 60.
-    for (const ids of Object.values(CLASS_ABILITIES)) {
-      const at = new Set(ids.flatMap(id => rankLevels(id)));
-      for (let l = 8; l <= 60; l += 4) expect([0, 1, 2, 3].some(k => at.has(l + k) || l + k > 60)).toBe(true);
+    // Every class has something new to train every two levels from 2 to 60 (Steve 2026-12-19), but level 4, and the
+    // Mage's 14 and the Priest's 6 and 14 (their own moves' levels).
+    for (const [c, ids] of Object.entries(CLASS_ABILITIES)) {
+      const at = new Set((ids as readonly AbilityId[]).flatMap(id => rankLevels(id)));
+      for (let l = 2; l <= 60; l += 2) if (l !== 4 && !(c === 'mage' && l === 14) && !(c === 'priest' && (l === 6 || l === 14))) expect(at.has(l), `${c} ${l}`).toBe(true);
     }
     const s = at(30); s.ranks = {}; s.trained = [...CLASS_ABILITIES.knight];
     expect(mods(s).rank('heroic')).toBeLessThan(0.6); // (rank 1 of 4 open: hits as at level 6)
     expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(6) - pace(30)) / 6));
-    s.ranks = { heroic: 4 }; expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(30) - pace(30)) / 6)); // (the newest rank: as at level 30)
-    s.ranks = { heroic: 3 }; expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(22) - pace(30)) / 6));
+    s.ranks = { heroic: 4 }; expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(28) - pace(30)) / 6)); // (the newest rank: as at level 28)
+    s.ranks = { heroic: 3 }; expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(20) - pace(30)) / 6));
     // A new rank is a clear step up: about a third more.
     expect(Math.pow(RUN.hp, (pace(32) - pace(24)) / 6)).toBeGreaterThan(1.25);
     // The trainer shows it as gear comparisons do (Steve 2026-12-18): what a rank adds to the one before, at any level.
@@ -266,7 +268,7 @@ describe('abilities', () => {
     expect(abilityFigure(s, 'rend', 1)!.over).toBe(ABILITIES.rend.ticks * ABILITIES.rend.every); expect(abilityFigure(s, 'trap')).toBeNull();
     s.ranks = undefined; expect(mods(s).rank('heroic')).toBe(1); // (none given: as before ranks)
     // A twin class's move answers for its own ranks: the Rogue's Sinister Strike for Heroic Strike.
-    const r = at(30); r.cls = 'rogue'; r.ranks = { sinister: 4 }; expect(mods(r).rank('heroic')).toBeCloseTo(1); r.ranks = {}; expect(mods(r).rank('heroic')).toBeLessThan(1);
+    const r = at(30); r.cls = 'rogue'; r.ranks = { sinister: 4 }; expect(mods(r).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(28) - pace(30)) / 6)); r.ranks = {}; expect(mods(r).rank('heroic')).toBeLessThan(1);
     // Heroic Strike's extra lands held back while untrained.
     const hit = (ranks: State['ranks']) => { const h = sure(at(30, ['brute', 0, -1.6])); h.ranks = ranks; h.enemies[0].hp = 99999; h.enemies[0].cd = 99; h.player.rage = 100;
       const ev = run(h, secs(0.5), k => ({ strike: k === 0, ability: k === 0 ? 'heroic' : null })).events.find(e => e.type === 'hit' && e.kind === 'heroic'); return ev && ev.type === 'hit' ? ev.damage : 0; };

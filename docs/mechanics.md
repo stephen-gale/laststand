@@ -86,8 +86,9 @@ stats. Everything is saved in the browser (`warrior-character`).
   doesn't show and its tooltip says to train it. Passives come by themselves. Characters from before money came in
   keep every ability their level had given them (`trained` on the character; the engine's `State.trained`).
 - **Ranks** (Steve 2026-12-18): every button ability has a new rank every **8 levels** from the one it's learnt at, to 60
-  (Heroic Strike 4, 12, 20, 28, 36, 44, 52, 60; the learn levels stagger them so something new comes about every two
-  levels; every rank and every skill to train comes at an even level, as Steve asked, so those learnt at level 1 rank up at
+  (Rend 10, 20, 28, 36 …; the learn levels stagger them, and Heroic Strike's and Rend's twins keep their own steps, `rank2`,
+  so something new comes **every two levels** (Steve 2026-12-19), but level 4 (and the Mage's 14, the Priest's 6 and 14):
+  Heroic Strike 2, 8, 16, 24 … 56, as WoW's, and Rend's from 20; every rank and every skill to train comes at an even level, as Steve asked, so those learnt at level 1 rank up at
   10, 18, 26 …; Frost Trap and its twins, Frost Nova, Psychic Scream, Howl of Terror and Earthbind Totem, deal no damage and
   have one rank, as do the passives). Ranks are bought only at the class's trainer in the city, each for what a new
   ability of its level costs (`MONEY.train`, 1.7 to 2 gold in all to 60). An ability grows with your level as everything
