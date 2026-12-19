@@ -431,7 +431,7 @@ async function start() {
   };
   /** What a ding brings, shown one card at a time; the first talent point brings a card explaining talents too, with the
    *  building where this class learns them (`building`). */
-  type Learned = ReturnType<typeof learnedAt>[number] & { building?: { kind: string; scale: number; sy?: number }; seen?: () => void };
+  type Learned = ReturnType<typeof learnedAt>[number] & { building?: { kind: string; scale: number; sy?: number }; seen?: () => void; body?: string; ok?: string };
   const learnQueue: Learned[] = [];
   let learnArt: BuildingPortrait | null = null;
   /** The card that explains talents (Steve, 2026-12-16): once per character, with their first talent point (level 20). */
@@ -447,6 +447,15 @@ async function start() {
     const b = townOf(state).pieces.find(q => q.kind.startsWith('t_blacksmith_'));
     return { icon: '', name: 'Transmog', kind: 'Wardrobe', building: b, seen: () => { profile.mogCard = true; },
       line: `Every armour look you pick up is yours to keep, even once you sell the piece.<br><br>Tap the <b>Blacksmith</b> in your city to open the Wardrobe and wear any look you've collected over the gear you have on. Only the look changes: the stats stay the piece's own.` };
+  };
+  /** A new character's first moment in the world (Steve, 2026-12-18): how to move and attack, once. */
+  const welcomeCard = (): Learned => {
+    const res = RES[barOf(CLS, state.style)], big = NAMES[BIG];
+    const tip = (ic: string, h: string, p: string) => `<div class="wtip"><div class="tic">${ic}</div><div><b>${h}</b><p>${p}</p></div></div>`;
+    return { icon: '', name: 'Welcome to Questfall', kind: '', seen: () => { profile.welcomed = true; }, ok: "Let's go", line: '',
+      body: tip('<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" class="ring"/><circle cx="31" cy="17" r="8.5" class="knob"/></svg>', 'Moving', `Drag anywhere on the screen, or drag the ${big} button.`)
+        + tip(`<span class="bigic">${iconFor(BIG, mods(state).weapon)}</span>`, 'Attacking', `${big}, your main attack, builds ${res} but has a cooldown. You auto attack even when not using an ability.`)
+        + '<p class="bye">Have fun and enjoy adventuring!</p>' };
   };
   /** Into the city: the transmog card, if it's due. */
   const cityCards = () => {
@@ -464,7 +473,8 @@ async function start() {
     if (paused && !learnOpen) { learnQueue.unshift(n); setTimeout(showLearned, 500); return; } // (a menu's open: wait)
     learnOpen = true; paused = true;
     const nx = nextLearned(state.level);
-    learnEl.innerHTML = `<div class="card${n.building ? ' talents' : ''}"><button class="x" aria-label="Close">×</button><p class="kind">${n.kind}</p>${n.building ? '<canvas class="hall"></canvas>' : `<div class="ic">${n.icon}</div>`}<h2>${n.name}</h2><p>${n.line}</p>${nx && !n.building ? `<p class="next">Next move learned at level ${nx.level}: ${nx.name}</p>` : ''}<button class="ok">OK</button></div>`;
+    learnEl.innerHTML = n.body ? `<div class="card welcome"><button class="x" aria-label="Close">×</button><h2>${n.name}</h2>${n.body}<button class="ok">${n.ok ?? 'OK'}</button></div>`
+      : `<div class="card${n.building ? ' talents' : ''}"><button class="x" aria-label="Close">×</button><p class="kind">${n.kind}</p>${n.building ? '<canvas class="hall"></canvas>' : `<div class="ic">${n.icon}</div>`}<h2>${n.name}</h2><p>${n.line}</p>${nx && !n.building ? `<p class="next">Next move learned at level ${nx.level}: ${nx.name}</p>` : ''}<button class="ok">OK</button></div>`;
     learnEl.hidden = false;
     if (n.building) learnArt = new BuildingPortrait(learnEl.querySelector('canvas')!, n.building);
     if (n.seen) { n.seen(); saveProfile(profile); }
@@ -878,6 +888,7 @@ async function start() {
     overlay.classList.remove('on', 'page'); document.body.classList.remove('menu'); pauseBtn.classList.remove('hidden'); paused = false;
     // The town you're setting out from.
     showBanner(placeNow(), hereKind(state) === 'town' ? 'Town' : SETTLEMENT_NAME[hereKind(state) as WildKind] ?? '');
+    if (!profile.welcomed && state.level === 1 && !profile.xp) { learnQueue.push(welcomeCard()); if (!learnOpen && !learnSoon) { learnSoon = true; setTimeout(() => { learnSoon = false; showLearned(); }, 1200); } } // (once the town's name has shown)
     cityCards();
   };
   let runLost = 0; // greens left behind this run because the bag was full
