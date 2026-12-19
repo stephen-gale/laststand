@@ -85,12 +85,15 @@ const bring = (r: Roster, id: string | null) => {
  *  till it's first loaded (profile.ts gives it its class's starting gear). */
 export function newCharacter(cls: ClassId = 'knight', name?: string, race: RaceId = 'human') { const r = load(); stash(r); bring(r, null); write(LIVE.character, JSON.stringify({ cls, name, ...(race === 'human' ? {} : { race }) })); save(r); }
 
-/** Rename a character waiting in the roster (the one in play is renamed through its profile). */
-export function renameCharacter(id: string, name: string) {
+/** Change a character waiting in the roster (the one in play is changed through its profile). */
+function amend(id: string, change: (p: Record<string, unknown>) => void) {
   const r = load(), c = r.chars[id];
   if (!c) return;
-  try { c.character = JSON.stringify({ ...(JSON.parse(c.character ?? '{}') as object), name }); save(r); } catch { /* left as it was */ }
+  try { const p = JSON.parse(c.character ?? '{}') as Record<string, unknown>; change(p); c.character = JSON.stringify(p); save(r); } catch { /* left as it was */ }
 }
+export const renameCharacter = (id: string, name: string) => amend(id, p => { p.name = name; });
+/** A new race for a character in the roster (Human stored as none, as newCharacter does). */
+export const changeRace = (id: string, race: RaceId) => amend(id, p => { if (race === 'human') delete p.race; else p.race = race; });
 
 /** Play another character. */
 export function selectCharacter(id: string) {
