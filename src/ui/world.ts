@@ -345,12 +345,12 @@ function cobbleSheet(t: Town): THREE.Mesh {
 }
 
 /** How wide a settlement's dirt paths are (m): its streets, the paths from its doors, the trodden square. */
-const DIRT = { street: 3, lane: 1.8, square: 4.2, px: 8 };
+const DIRT = { street: 3, lane: 1.8, square: 4.2, px: 8, fade: 22 }; // (fade: how far past the walls the zone's own roads are drawn in the same dirt, thinning out, m)
 /** A settlement's dirt paths (Steve, 2026-12-17: "dirt paths between buildings, from the doors"): a sheet of packed
  *  earth over its ground, in the zone's road colour, where its streets, square and door paths are, out through each
  *  gate to meet the zone's road; the edges a little ragged, as feet wear them. */
-function dirtSheet(t: Town, kind: string): THREE.Mesh {
-  const W = t.wide + 16, H = t.deep + 16, x0 = t.x - W / 2, z0 = t.z - H / 2, P = DIRT.px;
+function dirtSheet(t: Town, kind: string, zoneRoads?: Set<string>): THREE.Mesh {
+  const W = t.wide + 16 + DIRT.fade * 2, H = t.deep + 16 + DIRT.fade * 2, x0 = t.x - W / 2, z0 = t.z - H / 2, P = DIRT.px;
   const c = document.createElement('canvas'); c.width = Math.round(W * P); c.height = Math.round(H * P);
   const g = c.getContext('2d')!;
   g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
@@ -371,6 +371,15 @@ function dirtSheet(t: Town, kind: string): THREE.Mesh {
   t.gates.forEach((gt, k) => path(out[k], gt.at, DIRT.street));
   for (const [a, b] of t.streets) path(a, b, DIRT.street);
   for (const [a, b] of t.lanes) path(a, b, DIRT.lane);
+  // (The zone's roads leaving the gates in the same dirt, thinning into the zone's own road paint over DIRT.fade m: so the
+  // dirt doesn't stop at the end of the gate's path (Steve, 2026-12-19: "After the flags it looks like it stops suddenly").)
+  if (zoneRoads) for (const k of zoneRoads) {
+    const [cx, cz] = k.split(',').map(Number), m = { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL };
+    const d = Math.max(Math.abs(m.x - t.x) - t.wide / 2, Math.abs(m.z - t.z) - t.deep / 2);
+    if (d < 0 || d > DIRT.fade + 4) continue;
+    g.globalAlpha = Math.max(0, Math.min(1, 1 - (d - 6) / DIRT.fade)); dab(m, CELL * 0.6);
+  }
+  g.globalAlpha = 1;
   dab(t, DIRT.square);
   for (let k = 0; k < 10; k++) { const a = r() * 6.28; dab({ x: t.x + Math.cos(a) * DIRT.square * 0.9, z: t.z + Math.sin(a) * DIRT.square * 0.9 }, 0.8 + r() * 1.2); }
   g.fillStyle = '#000';
@@ -441,7 +450,7 @@ export class WorldView {
     const tz = zone(seed);
     if (tz.kind === 'town' && tz.town) this.group.add(cobbleSheet(tz.town));
     // (A settlement's streets, square and door paths: dirt.)
-    else if (tz.town) this.group.add(dirtSheet(tz.town, tz.kind));
+    else if (tz.town) this.group.add(dirtSheet(tz.town, tz.kind, tz.dungeons[0]?.road));
     // Underground floors: rough dark stone in the cave, cold grey flagstones under the crypt's tiles; black rock
     // elsewhere, with soft edges.
     for (const dg of zone(seed).dungeons) {

@@ -45,6 +45,25 @@ describe('hand-built chunks', () => {
     }
   }, 60000);
 
+  // (Steve, 2026-12-19: "Roads should only stop at landmark. Never abruptly".) Every end of every road (a road cell whose
+  // ring of cells three out meets the road only once) is at a landmark, the lair, a pass or a settlement gate.
+  it('roads end only at a landmark, the lair, a pass or a gate', () => {
+    for (const kind of ZONES) {
+      const z = zone(zoneSeed(1, kind)), road = z.dungeons[0].road!, R = 3;
+      const stops = [...(z.marks ?? []), z.lairs[kind]!, ...(z.exits ?? []).flatMap(e => [e.land, e.at]), ...z.town!.gates.map(g => g.at)];
+      for (const k of road) {
+        const [x, y] = k.split(',').map(Number), ring: boolean[] = [];
+        for (let i = -R; i < R; i++) ring.push(road.has(`${x + i},${y - R}`));
+        for (let i = -R; i < R; i++) ring.push(road.has(`${x + R},${y + i}`));
+        for (let i = R; i > -R; i--) ring.push(road.has(`${x + i},${y + R}`));
+        for (let i = R; i > -R; i--) ring.push(road.has(`${x - R},${y + i}`));
+        if (ring.filter((on, i) => on && !ring[(i + ring.length - 1) % ring.length]).length !== 1) continue;
+        const p = { x: (x + 0.5) * CELL, z: (y + 0.5) * CELL };
+        expect(Math.min(...stops.map(s => Math.hypot(s.x - p.x, s.z - p.z))), `${kind} road ends at ${k}`).toBeLessThan(14);
+      }
+    }
+  }, 60000);
+
   // (Steve, 2026-12-17: no mobs on the paths.) Every wanderer's spot is clear of the roads, so it rises off them.
   it('no mob stands on a road', () => {
     for (const kind of ZONES) for (let seed = 1; seed <= 3; seed++) {

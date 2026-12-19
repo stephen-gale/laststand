@@ -32,6 +32,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
   made by `python3 scripts/make-icon.py` (a sword planted in Goldmeadows grass at sunset in a gold-trimmed frame, painted like the ability icons by `scripts/blender/app_icon_concepts.py` into `art/icon-meadow.png` and `art/icon-meadow_bare.png`), so the app icon and home match, and `public/sw.js` (offline, cache
   first then refresh). Bump `VERSION` in `public/sw.js` when adding or removing files in `public/`; `npm run shot`
   checks it's still installable.
+- **Zone rules** (Steve 2026-12-19): every rule a wild zone's layout, roads, mobs and quests must keep, and each zone's WoW counterpart, settlement, passes and set pieces: `docs/zone-rules.md`. Read it before any zone change and check the change in game, not only on the map (roads stop only at landmarks, never abruptly).
 - Every wild zone, and any new one, needs **at least 3 landmarks** (Steve): set pieces in `ZONE_MARKS` (`src/engine/landmarks.ts`,
   models by `scripts/blender/lm_*.py`); `src/engine/landmarks.test.ts` fails if a zone has fewer or they don't fit.
 - Every wild zone, and any new one, has **one fixed name** (Steve), the same every visit, and so does its settlement
