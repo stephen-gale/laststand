@@ -10,7 +10,7 @@
 #            books set aside, and the Knight's head in place of hers (no beard), in a deep dark-green hood. Bone
 #            through the shoulders, glowing green vials at the belt and a flask in the right hand to throw.
 #            (After Classic's apothecaries.)
-#   stalker  Deathless Deathstalker: the Rogue (her leathers, now black-plum with violet), cape set aside, the Knight's
+#   stalker  Deathless Nightblade: the Rogue (her leathers, now black-plum with violet), cape set aside, the Knight's
 #            head in place of hers, in a peaked dark-plum hood. Studded leather pauldrons, bracers, bone at the elbows
 #            and knees, clawed bare toes, a low crouch, and a long dagger in each hand. (After Classic's deathstalkers.)
 #
