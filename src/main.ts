@@ -730,7 +730,10 @@ async function start() {
     questsKey = key;
     const ticks: [HTMLElement, number][] = [];
     // (The quests moved: a breadcrumb to the zone they're in, paid on getting there.)
-    questsEl.innerHTML = (state.crumb ? `<button class="q crumb"><b>A letter for ${SETTLEMENT_NAME[state.crumb as WildKind] ?? BIOME_LABEL[state.crumb]}</b><span>${BIOME_LABEL[state.crumb]} · walk or fly there · +${questXpOf(state, QUEST.xp * CHAIN.crumb, false)} XP</span></button>` : '') + list.map(({ g, k }) => {
+    const shown = list.length + (state.crumb ? 1 : 0);
+    qHead.hidden = !shown;
+    qHead.querySelector('b')!.textContent = `Quests (${shown})`;
+    qList.innerHTML = (state.crumb ? `<button class="q crumb"><b>A letter for ${SETTLEMENT_NAME[state.crumb as WildKind] ?? BIOME_LABEL[state.crumb]}</b><span>${BIOME_LABEL[state.crumb]} · walk or fly there · +${questXpOf(state, QUEST.xp * CHAIN.crumb, false)} XP</span></button>` : '') + list.map(({ g, k }) => {
       const q = questDef(state, g.quest), id = `${k}:${g.quest}`, had = questHad.get(id);
       const up = had !== undefined && g.have > had && q.kind !== 'boss';
       if (up && g.status === 'done') countUntil.set(id, now + QUEST_TICK_MS + 500);
@@ -738,7 +741,8 @@ async function start() {
     }).join('');
     questHad.clear();
     for (const { g, k } of list) questHad.set(`${k}:${g.quest}`, g.have);
-    for (const b of questsEl.querySelectorAll<HTMLElement>('[data-tick]')) {
+    qFade();
+    for (const b of qList.querySelectorAll<HTMLElement>('[data-tick]')) {
       const n = b.querySelector<HTMLElement>('.n');
       if (!n) continue;
       ticks.push([n, Number(n.textContent)]);
@@ -746,6 +750,19 @@ async function start() {
     }
     if (ticks.length) setTimeout(() => { for (const [n, v] of ticks) n.textContent = String(v); }, QUEST_TICK_MS * 0.2); // (…turning at its biggest)
   };
+  // Its header hides the lines (−) to see more of the world, and brings them back (+); kept on this device. Too many to
+  // fit: the list scrolls, its cut edges fading out.
+  const qHead = $('qhead'), qList = $('qlist');
+  const qFolded = (on: boolean) => { questsEl.classList.toggle('folded', on); qHead.querySelector('i')!.textContent = on ? '+' : '−'; };
+  qFolded(localStorage.getItem('warrior-quests-folded') === '1');
+  qHead.addEventListener('click', () => { const on = !questsEl.classList.contains('folded'); qFolded(on); localStorage.setItem('warrior-quests-folded', on ? '1' : '0'); if (!on) qFade(); });
+  const qFade = () => {
+    const more = qList.scrollHeight - qList.clientHeight > 2;
+    qList.classList.toggle('up', more && qList.scrollTop > 2);
+    qList.classList.toggle('down', more && qList.scrollTop < qList.scrollHeight - qList.clientHeight - 2);
+  };
+  qList.addEventListener('scroll', qFade, { passive: true });
+  addEventListener('resize', qFade);
   questsEl.addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-giver]'); if (b && !paused && state.phase === 'fight') openQuest(Number(b.dataset.giver), false); });
   hearthBtn.innerHTML = HEARTH_ICON;
   // Auto-run: tap on, tap off (lit while on); pushing to move, the Hearthstone or a menu turns it off.

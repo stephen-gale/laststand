@@ -20,6 +20,7 @@ repo, so progress survives a cleared browser and moves between devices, a run in
 | Save counter, time of the last save and of the last upload | `warrior-save-rev`, `warrior-saved-at`, `warrior-pushed-at` | `src/ui/cloud.ts` |
 | GitHub token (this device only, never uploaded) | `warrior-github-token` | `src/ui/github.ts` |
 | Sound on or off (this device only) | `warrior-muted` | `src/ui/audio.ts` |
+| The quest tracker's lines hidden or shown (its − / +; this device only) | `warrior-quests-folded` | `src/main.ts` |
 
 ## The run in progress
 
