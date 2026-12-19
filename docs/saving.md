@@ -11,7 +11,7 @@ repo, so progress survives a cleared browser and moves between devices, a run in
 | View distance: 1.5, 2 or 2.5 (Normal, Far, Farthest; Settings → View distance; Far by default) | `warrior-sight` | `src/main.ts` |
 | Graphics: shadows, shadow distance, resolution, frame-rate cap, ground cover, particles, anti-aliasing (Settings → Graphics) | `questfall-gfx` | `src/ui/gfx.ts` |
 | The frame-rate counter, shown or hidden (Settings → Frame rate; hidden by default) | `warrior-fps` | `src/main.ts` |
-| Mini map: turns, or north up (Settings → Mini map) | `warrior-mapnorth` | `src/main.ts` |
+| Mini map: north up (default), or turns (Settings → Mini map) | `warrior-mapnorth` | `src/main.ts` |
 | The waypoint arrow, on or off (Settings → Waypoint arrow; off by default) | `warrior-guide` | `src/main.ts` |
 | Lifetime stats (the character's), which feed its achievements, and the achievements it has earned (`earned`: id → when) | `warrior-stats` | `src/ui/stats.ts` |
 | Account-wide stats: every character's rolled up (counts summed, bests kept), kept after a character is deleted (first made from every character there is; its time played is shown at the foot of Settings); part of the GitHub save | `warrior-account` | `src/ui/stats.ts` |

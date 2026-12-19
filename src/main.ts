@@ -60,12 +60,12 @@ const procs = $('procs'), swingBar = document.querySelector('#vitals .swing') as
 const CAMERA_KEY = 'warrior-camera';
 const cameraMode = (): 'behind' | 'top' => (localStorage.getItem(CAMERA_KEY) === 'top' ? 'top' : 'behind');
 /** Camera zoom, 70–160% (more is closer: the camera's distance is divided by it), in steps of 10; kept in the browser. */
-/** The mini map turns with the view, unless set to keep north up (Settings → Mini map). */
+/** The mini map keeps north up, unless set to turn with the view (Settings → Mini map). */
 const MAP_KEY = 'warrior-mapnorth';
 /** The waypoint arrow at the screen's edge pointing to the quest: off unless switched on (Settings → Waypoint arrow). */
 const GUIDE_KEY = 'warrior-guide';
 const guideOn = () => localStorage.getItem(GUIDE_KEY) === '1';
-const mapNorth = () => localStorage.getItem(MAP_KEY) === '1';
+const mapNorth = () => localStorage.getItem(MAP_KEY) !== '0';
 const ZOOM_KEY = 'warrior-zoom', ZOOM = { min: 0.7, max: 1.6, step: 0.1 };
 const zoomLevel = () => { const z = Number(localStorage.getItem(ZOOM_KEY)); return z >= ZOOM.min && z <= ZOOM.max ? z : 1; };
 /** How far you can see (Settings → View distance): Normal (the original 100 m haze), Far (1.5×, the default) or

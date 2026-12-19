@@ -1257,8 +1257,8 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   their health bars. The givers always show on them as **one mark** (they stand close together), big and chunky: a gold ? if a quest's done,
   else a gold ! if there's one you can take, else a grey ? (taken, not yet done). Over their heads the marks are big and
   chunky too, bobbing gently.
-- **The mini map** (top-right corner, round): turns with the view (up is the way the camera looks; Settings → Mini map keeps
-  north up instead, `warrior-mapnorth`), an N on its rim, the warrior a white arrow in the middle pointing his way, 126 m
+- **The mini map** (top-right corner, round): north up (Settings → Mini map turns it with the view instead, up the way the camera
+  looks, `warrior-mapnorth` `0`), an N on its rim, the warrior a white arrow in the middle pointing his way, 126 m
   each way. Tap it for **the zone map**, the whole zone north up with him on it, titled with its name and level (the game waits; × closes): the forest's paths and clearings, the rock ridges, the town and the areas (their open ground lighter, the
   swamp's water blue). Its **World map** button zooms out to **the world map** (Steve 2026-12-17, as WoW's; `src/ui/worldMap.ts`):
   every zone and the city a tile where it lies (`WORLD_GRID` in `plans.ts`), the passes as roads between them, each
