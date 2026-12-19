@@ -159,6 +159,8 @@ export interface Figure {
   actions: Record<string, THREE.AnimationAction>;
   current: THREE.AnimationAction | null;
   materials: THREE.MeshStandardMaterial[];
+  /** A clip on the upper body only, over `current` on the legs (swinging on the run: `runAndScrub`). */
+  upper?: THREE.AnimationAction | null;
 }
 
 /** The box round what's shown of a model: the hidden gear it carries (every plate, leather and cloth set, a helm with a tall
@@ -233,13 +235,56 @@ export function attach(f: Figure, bone: string, prop: THREE.Object3D) {
   if (b) b.add(prop);
 }
 
+/** The KayKit rig's upper body (the loader drops the dots from bone names: upperarm.l is upperarml). */
+const UPPER = /^(spine|chest|head|upperarm|lowerarm|wrist|hand|elbowIK|handIK)/;
+/** A clip cut to the upper body's bones, or the rest (the legs and hips), made the first time it's asked for. */
+function half(f: Figure, name: string, upper: boolean): THREE.AnimationAction | null {
+  const key = `${name}|${upper ? 'upper' : 'legs'}`;
+  if (f.actions[key]) return f.actions[key];
+  const a = f.actions[name];
+  if (!a) return null;
+  const c = a.getClip();
+  return f.actions[key] = f.mixer.clipAction(new THREE.AnimationClip(key, c.duration, c.tracks.filter(t => UPPER.test(t.name) === upper)));
+}
+/** Let the upper body go back to whatever the legs play. */
+function dropUpper(f: Figure, fade: number) {
+  if (f.upper) { f.upper.fadeOut(fade); f.upper = null; }
+}
+
+/** Running while a swing plays out: the legs loop `run`, the upper body is scrubbed through `clip` at `time` (as
+ *  `scrub`). */
+export function runAndScrub(f: Figure, run: string, runScale: number, clip: string, time: number, fade = 0.06) {
+  const legs = half(f, run, false), up = half(f, clip, true);
+  if (!legs || !up) { scrub(f, clip, time, fade); return; }
+  legs.timeScale = runScale;
+  if (f.current !== legs) {
+    legs.reset().setLoop(THREE.LoopRepeat, Infinity).fadeIn(fade).play();
+    const full = f.actions[run];
+    if (f.current === full) legs.time = full.time; // (in step with the run it takes over from)
+    f.current?.fadeOut(fade);
+    f.current = legs;
+  }
+  if (f.upper !== up) {
+    up.reset().setLoop(THREE.LoopOnce, 1);
+    up.clampWhenFinished = true;
+    up.fadeIn(fade).play();
+    f.upper?.fadeOut(fade);
+    f.upper = up;
+  }
+  up.timeScale = 0;
+  up.time = Math.min(time, up.getClip().duration - 0.001);
+}
+
 /** Crossfade to a looping clip (does nothing if it's already playing). */
 export function loop(f: Figure, name: string, fade = 0.15, timeScale = 1) {
   const a = f.actions[name];
   if (!a) return;
+  dropUpper(f, fade);
   a.timeScale = timeScale;
   if (f.current === a) return;
+  const was = f.current;
   a.reset().setLoop(THREE.LoopRepeat, Infinity).fadeIn(fade).play();
+  if (was && was === f.actions[`${name}|legs`]) a.time = was.time; // (the legs kept their stride under a swing)
   f.current?.fadeOut(fade);
   f.current = a;
 }
@@ -248,6 +293,7 @@ export function loop(f: Figure, name: string, fade = 0.15, timeScale = 1) {
 export function once(f: Figure, name: string, fade = 0.08, timeScale = 1) {
   const a = f.actions[name];
   if (!a) return;
+  dropUpper(f, fade);
   a.reset().setLoop(THREE.LoopOnce, 1);
   a.clampWhenFinished = true;
   a.timeScale = timeScale;
@@ -260,6 +306,7 @@ export function once(f: Figure, name: string, fade = 0.08, timeScale = 1) {
 export function scrub(f: Figure, name: string, time: number, fade = 0.06) {
   const a = f.actions[name];
   if (!a) return;
+  dropUpper(f, fade);
   if (f.current !== a) {
     a.reset().setLoop(THREE.LoopOnce, 1);
     a.clampWhenFinished = true;

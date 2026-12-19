@@ -140,10 +140,10 @@ export const CHEST = { spots: 6, reach: 3.2, cooldown: 420, jitter: 0.3, chance:
 export const PLAYER = {
   radius: 0.45,
   hp: 100,
-  speed: 5.6,
-  accel: 45, // reach full speed in ~0.12 s
-  decel: 60,
-  turn: 20, // radians per second towards where you're going
+  speed: 6.2, // (5.6 till Steve 2026-12-19 found movement sluggish)
+  accel: 90, // reach full speed in ~0.07 s (was 45)
+  decel: 110, // stop in ~0.06 s (was 60)
+  turn: 32, // radians per second towards where you're going: about-face in 0.1 s (was 20)
   blockSpeed: 0.4, // fraction of speed while blocking
   hurtInvuln: 0.35,
   regenAfter: 5, // seconds without being hurt before health comes back

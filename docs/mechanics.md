@@ -1275,6 +1275,10 @@ block button, no parry window.
   fighting you (within 4.5 m), or stops. A red arrow bobs slowly over your target. A thin white line under the rage bar fills up
   to your next swing. **Tap an enemy** to make it your target (auto attack turns on at it). A red
   glow breathes round the screen's edge while it's on.
+- **Moving** (Steve 2026-12-19, snappier): he runs at 6.2 m/s, full speed in about 0.07 s, stops in about 0.06 s and
+  turns about in 0.1 s. Swings, instant abilities and Thunder Clap **never root him**, as WoW: pushing the stick, he
+  runs on (facing the way he goes) while they play out on his upper body, his legs running; stood still, he turns to
+  his target to swing. Only Charge and the moment after it stop him.
 - **Next and previous target** (two bare chevrons either side of the screen's middle, over his head; Tab and
   Shift+Tab on a keyboard): as a tap on the next enemy round you clockwise (to the right on screen), or the previous one. They go
   round every enemy you could keep as a target (14 m, the ranged classes' 20 m) but only those fighting you while any

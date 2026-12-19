@@ -1170,7 +1170,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
       if (!t || !inReach(t, 0.5) || p.rage < cost) fail();
       else {
         attack(t);
-        p.rage -= cost; p.gcd = GCD; p.facing = angleOf(sub(t.pos, p.pos));
+        p.rage -= cost; p.gcd = GCD; if (!moving) p.facing = angleOf(sub(t.pos, p.pos));
         p.action = { kind: 'swing', hand: 'main', t: 0, target: t.id, hit: false, with: id, n: p.swings++ };
         ev.push({ type: 'ability', id }, { type: 'swing', step: p.swings, hand: 'main', with: id });
       }
@@ -1206,7 +1206,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
       // Pummel (Kick, Rebuke, Bash): your target's spell broken off, if it's casting one in your reach.
       const t = tgt && inReach(tgt, 0.5) && casting(tgt) ? tgt : undefined;
       if (!t || p.rage < cost) fail();
-      else { attack(t); p.rage -= cost; p.gcd = GCD; p.facing = angleOf(sub(t.pos, p.pos)); ev.push({ type: 'ability', id }); interrupt(s, t, id, ev); }
+      else { attack(t); p.rage -= cost; p.gcd = GCD; if (!moving) p.facing = angleOf(sub(t.pos, p.pos)); ev.push({ type: 'ability', id }); interrupt(s, t, id, ev); }
     } else {
       // Rend, Sunder Armour, Overpower, Execute: at your target (or the nearest) in reach.
       const t = tgt && inReach(tgt, 0.5) ? tgt : pickTarget(s, mm.reach + 1.5, aim) ?? undefined;
@@ -1218,7 +1218,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
         attack(t);
         p.rage -= cost; p.gcd = GCD;
         if (id === 'overpower') p.overpowerT = 0;
-        p.facing = angleOf(sub(t!.pos, p.pos));
+        if (!moving) p.facing = angleOf(sub(t!.pos, p.pos));
         p.action = { kind: 'ability', id, t: 0, target: t!.id, hit: false };
         ev.push({ type: 'ability', id });
         if (id === 'overpower') ev.push({ type: 'overpower' });
@@ -1232,7 +1232,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
     const off = mm.offTime > 0 && p.offT <= 0 && p.swingT > TICK * 4;
     if (p.swingT <= 0 || off) {
       const hand = off ? 'off' : 'main', w = 'auto' as const;
-      p.facing = angleOf(sub(tgt.pos, p.pos));
+      if (!moving) p.facing = angleOf(sub(tgt.pos, p.pos));
       p.action = { kind: 'swing', hand, t: 0, target: tgt.id, hit: false, with: w, n: p.swings++ };
       if (hand === 'main') p.swingT = mm.swingTime; else p.offT = mm.offTime;
       ev.push({ type: 'swing', step: p.swings, hand, with: w });
@@ -1253,8 +1253,8 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   let speed = 0;
   if (act.kind === 'swing') {
     const t2 = s.enemies.find(e => e.id === act.target && targetable(e));
-    act.t += TICK; damp(p, 0.6);
-    if (t2) p.facing = turnTo(p.facing, angleOf(sub(t2.pos, p.pos)), PLAYER.turn * 2 * TICK);
+    act.t += TICK; if (!moving) damp(p, 0.6); // (moving, he swings on the run: below)
+    if (t2 && !moving) p.facing = turnTo(p.facing, angleOf(sub(t2.pos, p.pos)), PLAYER.turn * 2 * TICK);
     if (!act.hit && act.t >= SWING.windup) {
       act.hit = true;
       if (t2) autoHit(s, p, t2, act.hand, act.with, ev);
@@ -1275,8 +1275,8 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
     }
   } else if (act.kind === 'ability') {
     const t2 = s.enemies.find(e => e.id === act.target && targetable(e));
-    act.t += TICK; damp(p, 0.6);
-    if (t2) p.facing = turnTo(p.facing, angleOf(sub(t2.pos, p.pos)), PLAYER.turn * 3 * TICK);
+    act.t += TICK; if (!moving) damp(p, 0.6);
+    if (t2 && !moving) p.facing = turnTo(p.facing, angleOf(sub(t2.pos, p.pos)), PLAYER.turn * 3 * TICK);
     if (!act.hit && act.t >= STRIKE.windup) {
       act.hit = true;
       if (t2) abilityHit(s, p, t2, act.id, ev);
@@ -1284,7 +1284,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
     if (act.t >= STRIKE.windup + STRIKE.recover) p.action = { kind: 'none' };
   } else if (act.kind === 'clap') {
     const c = THUNDERCLAP, d = ABILITIES.thunderclap;
-    act.t += TICK; damp(p, 0.6);
+    act.t += TICK; if (!moving) damp(p, 0.6);
     if (!act.hit && act.t >= c.windup) {
       act.hit = true;
       ev.push({ type: 'thunderclap', pos: { ...p.pos }, radius: d.radius });
@@ -1302,9 +1302,11 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   } else if (act.kind === 'recover') {
     act.t += TICK; damp(p, 0.8);
     if (act.t >= act.dur) p.action = { kind: 'none' };
-  } else {
-    speed = PLAYER.speed * mm.move;
   }
+  // Swings, instant abilities and Thunder Clap never root him (as WoW): pushing, he runs on while they play out
+  // (Steve 2026-12-19: movement felt sluggish, every swing stopped him dead). Charge and its recovery still do.
+  const onRun = p.action.kind === 'swing' || p.action.kind === 'ability' || p.action.kind === 'clap';
+  if (p.action.kind === 'none' || (onRun && moving)) speed = PLAYER.speed * mm.move;
 
   // The horse: run a while (moving, not fighting) and you're mounted; fighting or being hurt puts you back on foot.
   const fighting = p.action.kind !== 'none' || input.strike || !!input.ability || (p.auto && p.target !== null), hurt = p.calm < TICK * 1.5;
@@ -1315,7 +1317,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   }
   // Free movement: accelerate towards the stick, ease to a stop, turn smoothly. He only moves when you drag.
   const go = mv, going = moving;
-  if (p.action.kind === 'none') {
+  if (p.action.kind === 'none' || (onRun && going)) {
     const ride = p.mounted ? m.mountSpeed : 1;
     const want = { x: go.x * speed * ride, z: go.z * speed * ride };
     const dv = sub(want, p.vel), dl = len(dv);

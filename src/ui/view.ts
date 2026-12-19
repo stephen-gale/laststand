@@ -21,7 +21,7 @@ import type { Enemy, GameEvent, Shot, State, Vec } from '../engine/types';
 import { buzz, groundOf, missileOf, sfx } from './audio';
 import { Fx } from './fx';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { attach, figureOf, flash, loop, makeFigure, makeProp, once, ready, request, scrub, type Figure, type ModelKey } from './models';
+import { attach, figureOf, flash, loop, makeFigure, makeProp, once, ready, request, runAndScrub, scrub, type Figure, type ModelKey } from './models';
 import { SwordTrail } from './trail';
 import type { RaceId } from './races';
 import { Folk, type Contact, type GiverMark } from './folk';
@@ -1254,7 +1254,7 @@ export class View {
       const g = this.form.fig, c = CLIPS[want!], d = ENEMIES[want!], speed = Math.hypot(p.vel.x, p.vel.z);
       g.root.position.y = 0;
       if (s.phase === 'dead') { if (!this.dead) { this.dead = true; once(g, c.death, 0.1); } }
-      else if (a.kind === 'swing' || a.kind === 'ability' || a.kind === 'clap') {
+      else if ((a.kind === 'swing' || a.kind === 'ability' || a.kind === 'clap') && speed <= 0.6) { // (on the run, the beast just runs)
         const w = a.kind === 'swing' ? SWING : a.kind === 'clap' ? THUNDERCLAP : STRIKE;
         scrub(g, d.clipAttack, clipTime(a.t, w.windup, w.recover, d.clipFrom, d.clipImpact, d.clipTo), 0.05);
       } else if (a.kind === 'charge' || speed > 0.6) loop(g, c.run, 0.15, c.runScale * Math.max(0.7, speed / 5));
@@ -1299,21 +1299,25 @@ export class View {
       if (this.shotAt >= 0 && this.shotAt < 0.75) { scrub(f, '2H_Ranged_Shoot', 0.3 + this.shotAt, 0.06); return; }
       loop(f, '2H_Ranged_Aiming', 0.15); return;
     }
+    // Swings and instant abilities: stood still, the whole body; on the run (they never root him), the upper body
+    // only, his legs running on under it.
+    const run = Math.hypot(p.vel.x, p.vel.z), play = (clip: string, time: number, fade: number) =>
+      run > 0.6 ? runAndScrub(f, 'Running_A', Math.max(0.7, run / 5.6 * 1.15), clip, time, fade) : scrub(f, clip, time, fade);
     if (a.kind === 'swing') {
       // Auto attack's swings take turns through the style's (the off hand its own); Heroic Strike and Cleave theirs.
       const c = SWING_CLIPS[s.style], k = a.hand === 'off' ? c.off ?? c.main[0] : a.with === 'heroic' ? c.heroic : a.with === 'cleave' ? c.cleave : c.main[a.n % c.main.length];
-      scrub(f, k.clip, clipTime(a.t, SWING.windup, SWING.recover, k.from, k.impact, k.to), 0.05);
+      play(k.clip, clipTime(a.t, SWING.windup, SWING.recover, k.from, k.impact, k.to), 0.05);
       return;
     }
     if (a.kind === 'ability') {
       const k = ABILITY_CLIPS[a.id][s.style];
-      scrub(f, k.clip, clipTime(a.t, STRIKE.windup, STRIKE.recover, k.from, k.impact, k.to), 0.04);
+      play(k.clip, clipTime(a.t, STRIKE.windup, STRIKE.recover, k.from, k.impact, k.to), 0.04);
       return;
     }
     if (a.kind === 'clap') {
       const c = THUNDERCLAP;
-      if (s.cls === 'rogue') { scrub(f, 'Dualwield_Melee_Attack_Slice', clipTime(a.t, c.windup, c.recover, 0.2, 0.55, 1.0), 0.04); return; } // (Fan of Knives: a sweep of both blades; her figure has no two-handed clips)
-      scrub(f, c.clip, clipTime(a.t, c.windup, c.recover, c.clipFrom, c.clipImpact, c.clipTo), 0.04);
+      if (s.cls === 'rogue') { play('Dualwield_Melee_Attack_Slice', clipTime(a.t, c.windup, c.recover, 0.2, 0.55, 1.0), 0.04); return; } // (Fan of Knives: a sweep of both blades; her figure has no two-handed clips)
+      play(c.clip, clipTime(a.t, c.windup, c.recover, c.clipFrom, c.clipImpact, c.clipTo), 0.04);
       return;
     }
     if (a.kind === 'charge') { scrub(f, 'Blocking', 0.4, 0.05); return; }
