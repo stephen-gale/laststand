@@ -103,7 +103,16 @@ const DEBUFFS: Debuff[] = ['rend', 'sunder', 'sting', 'mark'];
 /** How far over the warrior's feet his health and rage bars sit (m). */
 const VITALS_HEIGHT = 2.25;
 const GUIDE = { side: 26, top: 110, bottom: 300 };
-const RES = { max: 1.75, min: 1, every: 1, slow: 50, fast: 58, calm: 4 };
+/** Auto resolution. A pixel budget, not a fixed ratio, so a tablet (three or four times a phone's screen) draws no
+ *  more pixels than a phone does: `max` and `min` are the ratios on Steve's 393 × 744 phone, scaled down on bigger
+ *  screens by the square root of how much bigger they are (and never below `floor`). */
+const RES = { max: 1.75, min: 1, floor: 0.5, every: 1, slow: 50, fast: 58, calm: 4, phone: 393 * 744 };
+/** The largest and smallest pixel ratio Auto uses on a `w` × `h` (CSS px) screen. */
+export function resRange(w: number, h: number, dpr = devicePixelRatio): [number, number] {
+  const k = Math.min(1, Math.sqrt(RES.phone / Math.max(1, w * h)));
+  const hi = Math.min(dpr, Math.max(RES.floor, RES.max * k)), lo = Math.min(hi, Math.max(RES.floor, RES.min * k));
+  return [hi, lo];
+}
 export const LOOT_COLOURS: Record<Rarity, LootColours> = {
   poor: { beam: 0x9d9d9d, gem: 0xc8c8c8, head: 0xe0e0e0, trail: 0xb0b0b0 },
   green: { beam: 0x30ff50, gem: 0x8aff9a, head: 0xb0ffb8, trail: 0x40ff60 },
@@ -588,7 +597,7 @@ export class View {
   private ambient = new Ambient();
   /** Put the Graphics settings into effect (gfx.ts; Settings → Graphics). Anti-aliasing waits for the next launch. */
   applyGfx() {
-    const sun = this.sun, q = GFX.shadows;
+    const sun = this.sun, q = GFX.shadows === 'high' && this.lite ? 'low' : GFX.shadows;
     sun.castShadow = q !== 'off';
     if (q !== 'off') {
       const reach = SHADOW_REACH[GFX.shadowDist], size = SHADOW_MAP[q] * (q === 'high' && GFX.shadowDist === 'far' ? 2 : 1);
@@ -600,8 +609,7 @@ export class View {
     // With no shadows from the sun, the soft blob under each figure darkens to stand in for them.
     BLOB_MAT.opacity = q === 'off' ? BLOB.off : BLOB.on;
     for (const v of this.enemies.values()) showOutlines(v.fig.root); // (the mobs' outlines: gfx.ts STANDOUT)
-    if (GFX.res !== 'auto') this.ratio = Math.min(devicePixelRatio, RES_RATIO[GFX.res]);
-    const sz = this.renderer.getSize(new THREE.Vector2()); this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(sz.x, sz.y, false);
+    const sz = this.renderer.getSize(new THREE.Vector2()); this.fitRatio(sz.x, sz.y); this.renderer.setSize(sz.x, sz.y, false);
     this.world?.cover.refresh();
   }
 
@@ -814,10 +822,13 @@ export class View {
     return m;
   }
 
-  // Resolution follows the frame rate: it starts at up to 1.75× (sharp on a phone) and steps down a quarter at a time
-  // while frames run slow (to 1×, plain CSS pixels), and back up once there's been plenty of headroom for a while.
-  private ratio = Math.min(devicePixelRatio, RES.max);
-  private frames = 0; private spent = 0; private calm = 0;
+  // Resolution follows the frame rate: it starts at up to 1.75× on a phone (sharp) and steps down a quarter at a time
+  // while frames run slow (to 1×, plain CSS pixels), and back up once there's been plenty of headroom for a while. On a
+  // bigger screen both ends shrink so the pixel count stays a phone's (resRange).
+  private ratio = resRange(innerWidth, innerHeight)[0];
+  private frames = 0; private spent = 0; private calm = 0; private stuck = 0;
+  /** Shadows held at Low for the session: frames ran slow even at Auto's lowest resolution. */
+  private lite = false;
   private adapt(realDt: number) {
     if (realDt > 0.25) return; // (a tab switch or a stall loading something: not the steady frame rate)
     this.frames++; this.spent += realDt;
@@ -825,12 +836,25 @@ export class View {
     const avg = this.spent / this.frames; this.frames = 0; this.spent = 0;
     if (GFX.res !== 'auto') return; // (a fixed resolution: Settings → Graphics)
     const was = this.ratio, cap = GFX.fps / 60; // (at a 30 fps cap, slow and fast are halved)
-    if (avg > 1 / (RES.slow * cap)) { this.ratio = Math.max(RES.min, this.ratio - 0.25); this.calm = 0; }
-    else if (avg < 1 / (RES.fast * cap) && ++this.calm >= RES.calm) { this.ratio = Math.min(Math.min(devicePixelRatio, RES.max), this.ratio + 0.25); this.calm = 0; }
-    if (this.ratio !== was) { const s = this.renderer.getSize(new THREE.Vector2()); this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(s.x, s.y, false); }
+    const s = this.renderer.getSize(new THREE.Vector2()), [hi, lo] = resRange(s.x, s.y);
+    if (avg > 1 / (RES.slow * cap)) {
+      // Still slow at the lowest resolution (a weak tablet's GPU): the sun's shadows drop to Low for this session.
+      if (this.ratio <= lo && !this.lite && ++this.stuck >= RES.calm) { this.lite = true; this.applyGfx(); }
+      this.ratio = Math.max(lo, this.ratio - 0.25); this.calm = 0;
+    }
+    else if (avg < 1 / (RES.fast * cap) && ++this.calm >= RES.calm) { this.ratio = Math.min(hi, this.ratio + 0.25); this.calm = 0; }
+    if (this.ratio !== was) { this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(s.x, s.y, false); }
+  }
+
+  /** The pixel ratio for a `w` × `h` screen: a fixed setting (scaled down on big screens as Auto is), or Auto's kept in its range. */
+  private fitRatio(w: number, h: number) {
+    const [hi, lo] = resRange(w, h);
+    this.ratio = GFX.res === 'auto' ? Math.min(hi, Math.max(lo, this.ratio)) : Math.min(devicePixelRatio, RES_RATIO[GFX.res] * resRange(w, h, Infinity)[0] / RES.max);
+    this.renderer.setPixelRatio(this.ratio);
   }
 
   resize(w: number, h: number) {
+    this.fitRatio(w, h);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
