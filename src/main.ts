@@ -1501,7 +1501,7 @@ async function start() {
       for (const r of await navigator.serviceWorker?.getRegistrations() ?? []) await r.unregister();
       for (const k of await caches.keys()) if (k !== 'questfall-assets') await caches.delete(k);
     } catch { /* (nothing to clear) */ }
-    location.reload();
+    location.replace(`${location.pathname}?fresh=${Date.now()}${location.hash}`); // (a new address: no cached copy of the page can answer it)
   };
   /** Settings: a page for each kind (as WoW's options), each a list of buttons that go round their choices. */
   const settingsScreen = (from: 'home' | 'pause' = 'home') => {
@@ -2146,6 +2146,7 @@ async function start() {
   requestAnimationFrame(frame);
 }
 
+if (location.search.includes('fresh=')) history.replaceState(null, '', location.pathname + location.hash); // (Load latest version's address tidied away)
 void start();
 
 // Installable and playable offline (production builds only).
