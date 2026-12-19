@@ -86,8 +86,9 @@ stats. Everything is saved in the browser (`warrior-character`).
   doesn't show and its tooltip says to train it. Passives come by themselves. Characters from before money came in
   keep every ability their level had given them (`trained` on the character; the engine's `State.trained`).
 - **Ranks** (Steve 2026-12-18): every button ability has a new rank every **8 levels** from the one it's learnt at, to 60
-  (Rend 4, 12, 20 … 60; every class's moves at their twins' levels, and Heroic Strike's twins keep their own step, `rank2`,
-  so something new comes **every two levels** (Steve 2026-12-19): Heroic Strike 2, 8, 16, 24 … 56, as WoW's; every rank and every skill to train comes at an even level, as Steve asked, so those learnt at level 1 rank up at
+  (Rend 4, 12, 20 … 60; each class's moves come in WoW's order for that class (Steve 2026-12-19) on the same eight levels
+  (1, 2, 4, 6, 12, 22, 26, 34), and some keep their own step, `rank2` (Heroic Strike's twins 2, 8, 16 … 56 as WoW's;
+  Ignite, Garrote, Flame Shock and Swipe 12, 14, 22 …), so something new comes **every two levels**; every rank and every skill to train comes at an even level, as Steve asked, so those learnt at level 1 rank up at
   10, 18, 26 …; Frost Trap and its twins, Frost Nova, Psychic Scream, Howl of Terror and Earthbind Totem, deal no damage and
   have one rank, as do the passives). Ranks are bought only at the class's trainer in the city, each for what a new
   ability of its level costs (`MONEY.train`, 1.7 to 2 gold in all to 60). An ability grows with your level as everything
@@ -1338,13 +1339,13 @@ in units of a normal swing (43 at level 1): ×1 with a shield, ×1.3 two-handed,
 |---|---|---|---|
 | Heroic Strike | 2 | 15 | A blow of its own at once (the trail burns red, with red slashes down): a main-hand swing for +0.9 units more, at a target in reach; it gives no rage. On the GCD; the swing timer carries on |
 | Charge | 1 | +15 | His first move, the rage builder: costs none, gives 15 (from level 2, when there's Heroic Strike to spend it on). Rushes an enemy up to 14 m away (however close) at 24 m/s (invulnerable), 30 damage and a 1.1 s stun to everything within 1.6 m of the impact; starts auto attack. 5 s cooldown |
-| Cleave | 6 | 20 | A blow of its own at once (a green trail and a wide green sweep): a main-hand swing at two enemies within 2.6 m for +0.4 units more; it gives no rage. On the GCD |
+| Cleave | 22 | 20 | A blow of its own at once (a green trail and a wide green sweep): a main-hand swing at two enemies within 2.6 m for +0.4 units more; it gives no rage. On the GCD |
 | Rend | 4 | 10 | A bleed on your target (Rend's icon as a debuff over its health bar while it lasts): 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Sunder Armour | 14 | 0 | A passive (no button): every Heroic Strike cracks its target's armour: it takes 15% more from everything for 20 s (its icon a debuff over its health bar; a fresh one starts it again) |
-| Overpower | 22 | 5 | Ready once your target dodges or parries (it keeps till used, or till nothing is fighting you): 1.6 units, +25% chance to crit |
-| Thunder Clap | 26 | 20 | 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
-| Execute | 34 | 15 | Only on a target under 20% health: 3 units |
-| Pummel | 12 | 10 | Pops up while your target is casting a spell (see Enemy spells) in your reach: breaks it off, and its caster can't cast for 6 s (it comes at you in melee meanwhile). No damage, one rank |
+| Overpower | 12 | 5 | Ready once your target dodges or parries (it keeps till used, or till nothing is fighting you): 1.6 units, +25% chance to crit |
+| Thunder Clap | 6 | 20 | 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
+| Execute | 26 | 15 | Only on a target under 20% health: 3 units |
+| Pummel | 34 | 10 | Pops up while your target is casting a spell (see Enemy spells) in your reach: breaks it off, and its caster can't cast for 6 s (it comes at you in melee meanwhile). No damage, one rank |
 
 - **Learning something** at a level up (an ability, a fighting style, the horse) pauses the game on a card: its
   icon, name, one line, and the next thing to come ("Next move learned at level 12: Overpower"); × or OK carries on.
@@ -1383,10 +1384,10 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
 | Hunter's Mark | 14 | 0 | A passive (no button), as Sunder Armour: every Arcane Shot marks its target: it takes 15% more from everything for 20 s (its icon a debuff) |
 | Tame Beast | 10 | 0 | A passive (no button; in Piercing Shots' old place): her pet, tamed at the stable master in the city (below, The Hunter's pet) |
 | Piercing Shots | 18 | 0 | No longer hers (the pet took its place); kept as what the Mage's Wand Specialization does: each shot carries on through its target into the next enemy it meets, for half |
-| Frost Trap | 26 | 15 | Set at her feet (one at a time); the first enemy within 2.2 m springs it: everything within 5 m attacks (and does everything) at 55% speed for 10 s. 4 s cooldown |
-| Rapid Fire | 22 | 5 | Ready once she crits (it keeps till used, or till nothing is fighting her): another instant shot, 1.6 units |
+| Frost Trap | 22 | 15 | Set at her feet (one at a time); the first enemy within 2.2 m springs it: everything within 5 m attacks (and does everything) at 55% speed for 10 s. 4 s cooldown |
+| Rapid Fire | 12 | 5 | Ready once she crits (it keeps till used, or till nothing is fighting her): another instant shot, 1.6 units |
 | Kill Shot | 34 | 15 | Only on a target under 20% health: 3 units |
-| Scatter Shot | 12 | 10 | Pops up while her target is casting a spell in bow range: breaks it off, and its caster can't cast for 6 s (it comes at her in melee meanwhile). No damage, one rank |
+| Scatter Shot | 26 | 10 | Pops up while her target is casting a spell in bow range: breaks it off, and its caster can't cast for 6 s (it comes at her in melee meanwhile). No damage, one rank |
 
 - **The quiver** slot opens at level **16** (no quivers drop before); a quiver carries attributes only, half an item's
   worth (her twin of the Warrior's dual wield, which adds a choice rather than power). **The horse**
@@ -1412,14 +1413,14 @@ time). Drawn as KayKit's Mage: her hat is her helm, her robe her chest piece.
 |---|---|---|---|
 | Fire Blast | 2 | 15 | As Arcane Shot: an instant blast of fire, the shot +0.9 units; it gives no Mana. On the GCD |
 | Frostbolt | 1 | +15 | As Concussive Shot: costs none, gives 15 Mana (from level 2). 0.3 units, and the target is **chilled**: everything it does at 55% speed for 4 s. 5 s cooldown |
-| Arcane Missiles | 6 | 20 | As Multi-Shot: violet missiles at her target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
-| Ignite | 4 | 10 | As Poison Sting: her target burns (its icon as a debuff), 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Arcane Missiles | 4 | 20 | As Multi-Shot: violet missiles at her target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
+| Ignite | 12 | 10 | As Poison Sting: her target burns (its icon as a debuff), 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Magic Weakness | 14 | 0 | A passive, as Hunter's Mark: every Fire Blast leaves its target taking 15% more from everything (her spells and bolts alike) for 20 s |
 | Wand Specialization | 26 | 0 | A passive, as Piercing Shots was: each Shoot bolt carries on through its target into the next enemy it meets, for half |
-| Frost Nova | 26 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
-| Ice Lance | 22 | 5 | As Rapid Fire (WoW's Fingers of Frost): ready once she crits (it keeps till used, or till nothing is fighting her), a lance of ice, 1.6 units |
-| Pyroblast | 34 | 15 | As Kill Shot: a great ball of fire, only on a target under 20% health, 3 units |
-| Counterspell | 12 | 10 | As Scatter Shot: breaks off her target's spell, 6 s without casting |
+| Frost Nova | 6 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
+| Ice Lance | 34 | 5 | As Rapid Fire (WoW's Fingers of Frost): ready once she crits (it keeps till used, or till nothing is fighting her), a lance of ice, 1.6 units |
+| Pyroblast | 22 | 15 | As Kill Shot: a great ball of fire, only on a target under 20% health, 3 units |
+| Counterspell | 26 | 10 | As Scatter Shot: breaks off her target's spell, 6 s without casting |
 
 - **The off-hand orb** slot (her twin of the quiver) opens at level **16**: an orb carries attributes only, half an
   item's worth. **The horse** at level 20, as everyone's.
@@ -1468,13 +1469,13 @@ bow); her hood is her helm. She learns her abilities and talents at the **barrac
 |---|---|---|---|
 | Cheap Shot | 1 | +15 | As Charge: her big button, the Energy builder. Rushes an enemy up to 14 m away and stuns it 1.1 s. 5 s cooldown |
 | Sinister Strike | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. On the GCD |
-| Blade Flurry | 6 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
-| Garrote | 4 | 10 | As Rend: her target bleeds, 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Blade Flurry | 26 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
+| Garrote | 12 | 10 | As Rend: her target bleeds, 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Expose Armour | 14 | 0 | A passive, as Sunder Armour: every Sinister Strike leaves its target taking 15% more from everything for 20 s |
 | Riposte | 22 | 5 | As Overpower: ready once her target dodges or parries (it goes when nothing is fighting her), 1.6 units, +25% chance to crit |
-| Fan of Knives | 26 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
-| Eviscerate | 34 | 15 | As Execute: only on a target under 20% health, 3 units |
-| Kick | 12 | 10 | As Pummel: breaks off her target's spell, 6 s without casting |
+| Fan of Knives | 34 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
+| Eviscerate | 4 | 15 | As Execute: only on a target under 20% health, 3 units |
+| Kick | 6 | 10 | As Pummel: breaks off her target's spell, 6 s without casting |
 
 ## Priest
 The fifth class (Change character → New character → Priest), the **Mage's sister in kind: the Hunter's twin move for
@@ -1487,14 +1488,14 @@ Troll once there is one). She learns her talents at the **church** in the city (
 |---|---|---|---|
 | Mind Flay | 1 | +15 | Her big button, as Concussive Shot: gives Mana, 0.3 units, and its target **slowed** to 55% for 4 s. 5 s cooldown |
 | Mind Blast | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. On the GCD |
-| Holy Nova | 6 | 20 | As Multi-Shot: light at her target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
-| Shadow Word: Pain | 4 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Holy Nova | 26 | 20 | As Multi-Shot: light at her target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
+| Shadow Word: Pain | 6 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Shadow Weaving | 14 | 0 | A passive, as Hunter's Mark: every Mind Blast leaves its target taking 15% more from everything for 20 s |
 | Power Word: Shield | 6 | 0 | A passive, in Tame Beast's place: a golden shield worth **10% of her max health**, full again whenever nothing is fighting her, kept till blows break it (it takes them before her health). No timer |
-| Smite | 22 | 5 | As Rapid Fire (WoW's Surge of Light): ready once she crits (it goes when nothing is fighting her), 1.6 units |
-| Psychic Scream | 26 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
-| Holy Fire | 34 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
-| Silence | 12 | 10 | As Scatter Shot: breaks off her target's spell, 6 s without casting |
+| Smite | 4 | 5 | As Rapid Fire (WoW's Surge of Light): ready once she crits (it goes when nothing is fighting her), 1.6 units |
+| Psychic Scream | 12 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
+| Holy Fire | 22 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
+| Silence | 34 | 10 | As Scatter Shot: breaks off her target's spell, 6 s without casting |
 
 ## Warlock
 The seventh class, **the Hunter's twin move for move** under Classic WoW's warlock spells (`TWIN`), fel shadow and
@@ -1507,14 +1508,14 @@ the walls, `src/engine/town.ts`).
 |---|---|---|---|
 | Death Coil | 1 | +15 | His big button, as Concussive Shot: gives Mana, 0.3 units, and its target **cowers** (slowed to 55% for 4 s). 5 s cooldown |
 | Shadow Bolt | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. On the GCD |
-| Rain of Fire | 6 | 20 | As Multi-Shot: fire on his target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
+| Rain of Fire | 12 | 20 | As Multi-Shot: fire on his target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
 | Corruption | 4 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Shadow Vulnerability | 14 | 0 | A passive, as Hunter's Mark: every Shadow Bolt leaves its target taking 15% more from everything for 20 s |
 | Summon Demon | 1 | 0 | A passive, as Tame Beast: his demon at his side, the Imp from the start and the others as he levels (below) |
 | Shadowburn | 22 | 5 | As Rapid Fire (WoW's Shadow Trance): ready once he crits (it goes when nothing is fighting him), 1.6 units |
-| Howl of Terror | 26 | 15 | As Frost Trap, sprung at once round him (only with an enemy within 5 m): everything within 5 m cowers at 55% speed for 10 s. 4 s cooldown |
-| Drain Soul | 34 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
-| Spell Lock | 12 | 10 | As Scatter Shot: breaks off his target's spell, 6 s without casting |
+| Howl of Terror | 34 | 15 | As Frost Trap, sprung at once round him (only with an enemy within 5 m): everything within 5 m cowers at 55% speed for 10 s. 4 s cooldown |
+| Drain Soul | 6 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
+| Spell Lock | 26 | 10 | As Scatter Shot: breaks off his target's spell, 6 s without casting |
 
 - **His demon** works as the Hunter's pet (its health and damage drawn on his, it falls and gets up the same way), but
   is summoned, not tamed, and as in WoW each demon answers him from its own level (Steve, 2026-12-17): the **Imp** from
@@ -1544,13 +1545,13 @@ Nightwood Elf (and the cattle-folk once there are some). She learns her talents 
 |---|---|---|---|
 | Pounce | 1 | +15 | Her big button, as Charge: rushes an enemy up to 14 m away, 30 damage and a 1.1 s stun round where she lands. 5 s cooldown |
 | Claw | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. On the GCD |
-| Swipe | 6 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
-| Rake | 4 | 10 | As Rend: her target bleeds, 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Swipe | 12 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
+| Rake | 26 | 10 | As Rend: her target bleeds, 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Faerie Fire | 14 | 0 | A passive, as Sunder Armour: every Claw leaves its target taking 15% more from everything for 20 s |
 | Shred | 22 | 5 | As Overpower: ready once her target dodges or parries (it goes when nothing is fighting her), 1.6 units, +25% chance to crit |
-| Demoralizing Roar | 26 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
+| Demoralizing Roar | 4 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Ferocious Bite | 34 | 15 | As Execute: only on a target under 20% health, 3 units |
-| Bash | 12 | 10 | As Pummel: breaks off her target's spell, 6 s without casting |
+| Bash | 6 | 10 | As Pummel: breaks off her target's spell, 6 s without casting |
 
 ## Paladin
 The sixth class, **the Warrior's twin move for move** under Classic WoW's paladin spells (`TWIN`), holy gold. **Plate**,
@@ -1569,10 +1570,10 @@ Races: Human or Dwarf. He learns his talents at the **church** in the city.
 | Seal of Command | 6 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
 | Consecration | 4 | 10 | As Rend: holy fire under his target, 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Judgement of the Crusader | 14 | 0 | A passive, as Sunder Armour: every Judgement leaves its target taking 15% more from everything for 20 s |
-| Reckoning | 22 | 5 | As Overpower: ready once his target dodges or parries (it goes when nothing is fighting him), 1.6 units, +25% chance to crit |
+| Reckoning | 12 | 5 | As Overpower: ready once his target dodges or parries (it goes when nothing is fighting him), 1.6 units, +25% chance to crit |
 | Holy Wrath | 26 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
-| Hammer of Wrath | 34 | 15 | As Execute: only on a target under 20% health, 3 units |
-| Rebuke | 12 | 10 | As Pummel: breaks off his target's spell, 6 s without casting |
+| Hammer of Wrath | 22 | 15 | As Execute: only on a target under 20% health, 3 units |
+| Rebuke | 34 | 10 | As Pummel: breaks off his target's spell, 6 s without casting |
 
 ## Shaman
 The ninth class, **the Hunter's twin move for move** under Classic WoW's elemental shaman spells (`TWIN`): storm, frost,
@@ -1586,14 +1587,14 @@ cut in steel grey. Races: Orc or Troll (and the cattle-folk once there are some)
 |---|---|---|---|
 | Frost Shock | 1 | +15 | His big button, as Concussive Shot: gives Mana, 0.3 units, and its target **frozen** (slowed to 55% for 4 s). 5 s cooldown |
 | Lightning Bolt | 2 | 15 | As Arcane Shot: the shot +0.9 units. On the GCD |
-| Chain Lightning | 6 | 20 | As Multi-Shot: his target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
-| Flame Shock | 4 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Chain Lightning | 26 | 20 | As Multi-Shot: his target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
+| Flame Shock | 12 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Stormstrike | 14 | 0 | A passive, as Hunter's Mark: every Lightning Bolt leaves its target taking 15% more from everything for 20 s |
 | Searing Totem | 10 | 0 | A passive, in Tame Beast's place: a totem planted where he fights (below) |
-| Earth Shock | 22 | 5 | As Rapid Fire: ready once he crits (it goes when nothing is fighting him), 1.6 units |
-| Earthbind Totem | 26 | 15 | As Frost Trap: set at his feet, it springs on the first enemy within 5 m: everything within 5 m at 55% speed for 10 s |
-| Elemental Mastery | 34 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
-| Wind Shear | 12 | 10 | As Scatter Shot: breaks off his target's spell, 6 s without casting |
+| Earth Shock | 4 | 5 | As Rapid Fire: ready once he crits (it goes when nothing is fighting him), 1.6 units |
+| Earthbind Totem | 6 | 15 | As Frost Trap: set at his feet, it springs on the first enemy within 5 m: everything within 5 m at 55% speed for 10 s |
+| Elemental Mastery | 22 | 15 | As Kill Shot: only on a target under 20% health, 3 units |
+| Wind Shear | 34 | 10 | As Scatter Shot: breaks off his target's spell, 6 s without casting |
 
 - **The Searing Totem** is a pet that never moves: planted where he is when a fight starts, it throws fire (as the
   Imp's firebolts, ×1.25 a pet's damage) at his target within **12 m** of it; nothing fights it, so it never falls.

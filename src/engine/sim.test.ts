@@ -213,8 +213,8 @@ describe('the hit table', () => {
 const defencePct = (s: State) => 1 - mods(s).armour / (mods(s).armour + DEFENCE.armourK);
 
 describe('abilities', () => {
-  it('learned by level: Charge 1, Heroic Strike 2, Rend 4, Cleave 6, Pummel 12, Sunder Armour 14, Overpower 22, Thunder Clap 26, Execute 34; the horse at 40', () => {
-    expect(Object.fromEntries([...ABILITY_IDS, 'sunder' as const].map(k => [k, ABILITIES[k].level]))).toEqual({ heroic: 2, charge: 1, cleave: 6, rend: 4, sunder: 14, overpower: 22, thunderclap: 26, execute: 34, pummel: 12 });
+  it('learned by level, as WoW orders them: Charge 1, Heroic Strike 2, Rend 4, Thunder Clap 6, Overpower 12, Sunder Armour 14, Cleave 22, Execute 26, Pummel 34; the horse at 40', () => {
+    expect(Object.fromEntries([...ABILITY_IDS, 'sunder' as const].map(k => [k, ABILITIES[k].level]))).toEqual({ heroic: 2, charge: 1, cleave: 22, rend: 4, sunder: 14, overpower: 12, thunderclap: 6, execute: 26, pummel: 34 });
     const s = at(ABILITIES.heroic.level - 1, ['goblin', 0, -1.4]); s.player.rage = 100;
     expect(run(s, 5, press('heroic')).events.some(e => e.type === 'ability')).toBe(false);
     expect(run(at(ABILITIES.heroic.level, ['goblin', 0, -1.4]), 1, k => ({ ability: k === 0 ? 'heroic' : null })).events.some(e => e.type === 'noRage')).toBe(true); // (no rage)
@@ -234,18 +234,17 @@ describe('abilities', () => {
 
   it('ranks (Steve 2026-12-18): a new one every RANK.every levels; the rank carries the growth (each hits as halfway to the next), so one untrained falls behind', () => {
     expect(rankLevels('heroic')).toEqual([2, 8, 16, 24, 32, 40, 48, 56]); // (WoW's own; Rend's at 4 as WoW's, 12, 20 …, so something every two levels: Steve 2026-12-19)
-    expect(rankLevels('rend')).toEqual([4, 12, 20, 28, 36, 44, 52, 60]); expect(rankLevels('sinister')).toEqual(rankLevels('heroic')); expect(rankLevels('ignite')).toEqual(rankLevels('rend'));
+    expect(rankLevels('rend')).toEqual([4, 12, 20, 28, 36, 44, 52, 60]); expect(rankLevels('sinister')).toEqual(rankLevels('heroic')); expect(rankLevels('ignite')).toEqual([12, 14, 22, 30, 38, 46, 54]); // (Ignite's own step, ABILITIES' rank2, to fill 14)
     // Every skill and rank to train comes at an even level (Steve 2026-12-18), those learnt at level 1 too.
     expect(rankLevels('charge')).toEqual([1, 10, 18, 26, 34, 42, 50, 58]);
     for (const id of Object.keys(ABILITIES) as AbilityId[]) for (const l of rankLevels(id)) if (l > 1) expect(l % 2, `${id} at ${l}`).toBe(0);
     for (const l of [...Object.values(STYLE_LEVEL), ...DEMON_IDS.map(demonLevel), MOUNT_LEVEL]) if (l > 1) expect(l % 2).toBe(0);
     expect(rankLevels('trap')).toEqual([ABILITIES.trap.level]); expect(rankLevels('psychicscream')).toHaveLength(1); expect(rankLevels('sunder')).toHaveLength(1);
-    expect(ranksAt('heroic', 30)).toBe(4); expect(ranksAt('execute', 33)).toBe(0);
-    // Every class has something new to train every two levels from 2 to 60, each move at its twins' level (Steve 2026-12-19).
+    expect(ranksAt('heroic', 30)).toBe(4); expect(ranksAt('execute', ABILITIES.execute.level - 1)).toBe(0);
+    // Every class has something new to train every two levels from 2 to 60 (Steve 2026-12-19), its moves in WoW's order.
     for (const [c, ids] of Object.entries(CLASS_ABILITIES)) {
       const at = new Set((ids as readonly AbilityId[]).flatMap(id => rankLevels(id)));
       for (let l = 2; l <= 60; l += 2) expect(at.has(l), `${c} ${l}`).toBe(true);
-      for (const id of ids as readonly AbilityId[]) if (TWIN[id]) expect(ABILITIES[id].level, id).toBe(ABILITIES[TWIN[id]!].level);
     }
     const s = at(30); s.ranks = {}; s.trained = [...CLASS_ABILITIES.knight];
     expect(mods(s).rank('heroic')).toBeLessThan(0.6); // (rank 1 of 4 open: hits as at level 6)
@@ -292,7 +291,7 @@ describe('abilities', () => {
   });
 
   it('Cleave: the next main-hand swing hits two (more with Improved Cleave)', () => {
-    const make = (cleave = 0) => { const s = sure(at(6, ['goblin', 0, -1.3], ['goblin', 1, -1], ['goblin', -1, -1])); s.enemies.forEach(e => { e.hp = 999; e.cd = 99; }); s.player.rage = 50; if (cleave) s.fx = { ...s.fx, ...talentFx({ cleave }) }; return s; };
+    const make = (cleave = 0) => { const s = sure(at(ABILITIES.cleave.level, ['goblin', 0, -1.3], ['goblin', 1, -1], ['goblin', -1, -1])); s.enemies.forEach(e => { e.hp = 999; e.cd = 99; }); s.player.rage = 50; if (cleave) s.fx = { ...s.fx, ...talentFx({ cleave }) }; return s; };
     const hits = (s: State) => run(s, secs(0.5), k => ({ strike: k === 0, ability: k === 0 ? 'cleave' : null })).events.filter(e => e.type === 'hit' && e.kind === 'cleave').length;
     expect(hits(make())).toBe(2); expect(hits(make(1))).toBe(3);
   });
@@ -2347,7 +2346,7 @@ describe('the Paladin', () => {
   });
   it('the Warrior\'s numbers move for move; plate, maces and swords, a shield or a two-hander, never two weapons', () => {
     const dealt = (cls: 'knight' | 'paladin', id: AbilityId) => {
-      const t = sure(paladin(18, ['brute', 0, -1.6])); t.cls = cls; t.kit = kitOf({ main: mace(9, 18) }, cls); setStyle(t, 'shield');
+      const t = sure(paladin(30, ['brute', 0, -1.6])); t.cls = cls; t.kit = kitOf({ main: mace(9, 30) }, cls); setStyle(t, 'shield');
       t.player.rage = 100; t.enemies[0].maxHp = 99999; t.enemies[0].hp = 99999; t.enemies[0].state = 'stunned'; t.enemies[0].t = 99; t.fx = { ...t.fx, crit: -1 };
       return run(t, secs(0.6), press(id)).events.filter(e => e.type === 'hit').reduce((a, e) => a + (e as { damage: number }).damage, 0);
     };
@@ -2365,9 +2364,10 @@ describe('the Rogue', () => {
     const s = at(level, ...placed); s.cls = 'rogue';
     s.kit = kitOf({ main: blade(9, level) }, 'rogue'); setStyle(s, 'shield'); return s;
   };
-  it('her moves by level (Cheap Shot first, Garrote with Rend, Eviscerate at 18 as Execute), each answering under its own name', () => {
+  it('her moves by level (Cheap Shot first, then as WoW orders them), each answering under its own name', () => {
     expect(mods(rogue(1)).knows('cheapshot')).toBe(true); expect(mods(rogue(1)).knows('sinister')).toBe(false); expect(mods(rogue(4)).knows('heroic')).toBe(true);
-    const gar = (l: number) => { const g = at(l); g.cls = 'rogue'; return mods(g).knows('garrote'); }; expect(gar(ABILITIES.rend.level - 1)).toBe(false); expect(gar(ABILITIES.rend.level)).toBe(true); expect(mods(rogue(17)).knows('eviscerate')).toBe(false); expect(mods(rogue(18)).knows('eviscerate')).toBe(true);
+    const knows = (id: AbilityId, l: number) => { const g = at(l); g.cls = 'rogue'; return mods(g).knows(id); }; // (her own levels, in WoW's order: Steve 2026-12-19)
+    for (const id of ['garrote', 'eviscerate'] as const) { expect(knows(id, ABILITIES[id].level - 1)).toBe(false); expect(knows(id, ABILITIES[id].level)).toBe(true); }
     const s = sure(rogue(18, ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.player.rage = 50;
     const r = run(s, secs(0.5), press('sinister'));
     expect(r.events.some(e => e.type === 'ability' && e.id === 'sinister')).toBe(true);
@@ -2668,7 +2668,7 @@ describe('the quests\' story (Steve, 2026-12-17)', () => {
 describe('enemy spells and interrupts (Steve 2026-12-18, the WoW way)', () => {
   /** A Warrior of level 12 with a bandit mage casting at him from `z` m away (its whole cast still to come). */
   const casting = (z: number) => {
-    const s = at(12, ['banditmage', 0, z]), e = s.enemies[0];
+    const s = at(ABILITIES.pummel.level, ['banditmage', 0, z]), e = s.enemies[0];
     e.state = 'windup'; e.t = e.castT = ENEMIES.banditmage.windup * CAST.time; e.hp = 99999; e.cd = 0; s.player.rage = 100; s.player.target = e.id;
     return s;
   };
@@ -2697,7 +2697,7 @@ describe('enemy spells and interrupts (Steve 2026-12-18, the WoW way)', () => {
     expect(after.events.some(e => e.type === 'enemySwing')).toBe(true); // (a blow instead)
   });
   it('the interrupt only while the target casts, and in reach', () => {
-    const s = at(12, ['banditmage', 0, -1.4]); s.player.rage = 100; s.player.target = 1;
+    const s = at(ABILITIES.pummel.level, ['banditmage', 0, -1.4]); s.player.rage = 100; s.player.target = 1;
     expect(run(s, 1, { ability: 'pummel' }).events.some(e => e.type === 'noRage')).toBe(true);
     expect(run(casting(-6), 1, { ability: 'pummel' }).events.some(e => e.type === 'interrupted')).toBe(false); // (out of reach)
   });
