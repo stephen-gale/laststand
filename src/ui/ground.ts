@@ -197,8 +197,8 @@ const cracked: Paint = (g, S, r) => {
 
 /** Which painted ground each area's floor wears (its own colours kept: the tiles are grey, or greyed). */
 const FLOOR_TILE: Record<string, 'grass' | 'sand' | 'snow' | 'mud' | 'litter' | 'cracked' | 'soil'> = {
-  forest: 'grass', plains: 'grass', jungle: 'grass', hinterlands: 'grass', moonwood: 'grass', felwood: 'grass', crater: 'grass',
-  desert: 'sand', cove: 'sand', barrens: 'sand', snow: 'snow', swamp: 'mud', plague: 'mud', haunted: 'litter', canyons: 'cracked', peaks: 'cracked',
+  forest: 'grass', plains: 'grass', jungle: 'grass', hinterlands: 'grass', moonwood: 'grass', felwood: 'grass', crater: 'grass', barrens: 'grass',
+  desert: 'sand', cove: 'sand', snow: 'snow', swamp: 'mud', plague: 'mud', haunted: 'litter', canyons: 'cracked', peaks: 'cracked',
 };
 const floorTiles = new Map<string, THREE.Texture>();
 function floorTile(name: string): THREE.Texture {

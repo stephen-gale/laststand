@@ -392,7 +392,7 @@ function dirtSheet(t: Town, kind: string): THREE.Mesh {
 }
 
 /** Each zone's roads: its ground trodden paler, or darker where it's soft. */
-const ROAD: Record<string, string> = { forest: '#8a7450', cave: '#8a735a', swamp: '#6e6040', desert: '#dfbe84', snow: '#b8c0c8', peaks: '#655650', haunted: '#6e5e46', plains: '#a89462', jungle: '#6e6440', cove: '#ecdcac', canyons: '#d2a26c', moonwood: '#4f6a5e', crater: '#8a7448', hinterlands: '#8e8260', barrens: '#d8c48a' };
+const ROAD: Record<string, string> = { forest: '#8a7450', cave: '#8a735a', swamp: '#6e6040', desert: '#dfbe84', snow: '#b8c0c8', peaks: '#655650', haunted: '#6e5e46', plains: '#a89462', jungle: '#6e6440', cove: '#ecdcac', canyons: '#d2a26c', moonwood: '#4f6a5e', crater: '#8a7448', hinterlands: '#8e8260', barrens: '#c4a676' };
 
 interface Chunk { group: THREE.Group; ready: boolean }
 
@@ -456,7 +456,7 @@ export class WorldView {
       // (Each area's rock, then its open ground: the swamp brown mud, the peaks dark ash, the haunted woods dead leaf
       // litter, the plains bright grass, the jungle a mossy floor.)
       const FLOOR: Record<string, [string, string]> = { forest: ['#0e200c', '#25481a'], cave: ['#1e1610', '#6e5a46'], swamp: ['#141c10', '#4c4630'], desert: ['#7a5630', '#c49a5c'], snow: ['#8c98a6', '#e2e8f0'],
-        crypt: ['#141a16', '#4a5846'], peaks: ['#1a1210', '#4a3e3a'], haunted: ['#1c1a20', '#4e4436'], plains: ['#4a5e2c', '#7e9a48'], jungle: ['#16240f', '#46562c'], cove: ['#a8905c', '#dcc896'], canyons: ['#7a3a22', '#b07a48'], moonwood: ['#1e2a2c', '#3a5a52'], crater: ['#2a2016', '#6a6a34'], plague: ['#26231c', '#5a5440'], hinterlands: ['#2e3a26', '#56763a'], barrens: ['#6e5a2a', '#b49a58'], felwood: ['#141a10', '#3a4424'] };
+        crypt: ['#141a16', '#4a5846'], peaks: ['#1a1210', '#4a3e3a'], haunted: ['#1c1a20', '#4e4436'], plains: ['#4a5e2c', '#7e9a48'], jungle: ['#16240f', '#46562c'], cove: ['#a8905c', '#dcc896'], canyons: ['#7a3a22', '#b07a48'], moonwood: ['#1e2a2c', '#3a5a52'], crater: ['#2a2016', '#6a6a34'], plague: ['#26231c', '#5a5440'], hinterlands: ['#2e3a26', '#56763a'], barrens: ['#6a4a2a', '#9c8a50'], felwood: ['#141a10', '#3a4424'] };
       s.fillStyle = FLOOR[dg.kind][0]; s.fillRect(0, 0, small.width, small.height);
       // (The zone's second country, `Cave.alt`, in its own colours: the plains' highlands a darker moorland green, the
       // canyons' Desolace grey dust.)
@@ -468,6 +468,13 @@ export class WorldView {
         // (Open ground everywhere first, then the rock's floor as blobs under its heaps: the rocks give the shape.)
         for (const k of dg.open) { s.fillStyle = alt && dg.alt!.has(k) ? alt[1] : FLOOR[dg.kind][1]; dot(k, 1.1); }
         for (const k of dg.open) { s.fillStyle = alt && dg.alt!.has(k) ? alt[1] : FLOOR[dg.kind][1]; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }
+        // (The Barrens' red dirt: broad patches of rust-orange earth through the khaki grass, as WoW's.)
+        if (dg.kind === 'barrens') {
+          const h = (i: number, j: number) => { const v = Math.sin(i * 127.1 + j * 311.7 + seed * 0.013) * 43758.5453; return v - Math.floor(v); };
+          const noise = (cx: number, cz: number) => { const G = 6, i = Math.floor(cx / G), j = Math.floor(cz / G), fx = cx / G - i, fz = cz / G - j, sx = fx * fx * (3 - 2 * fx), sz = fz * fz * (3 - 2 * fz);
+            const a0 = h(i, j), b0 = h(i + 1, j), c0 = h(i, j + 1), d0 = h(i + 1, j + 1); return a0 + (b0 - a0) * sx + (c0 - a0) * sz + (a0 - b0 - c0 + d0) * sx * sz; };
+          for (const k of dg.open) { const [cx, cz] = k.split(',').map(Number), n = noise(cx, cz) + (h(cx, cz) - 0.5) * 0.12; if (n > 0.6) { s.fillStyle = n > 0.7 ? '#a8603a' : '#a07444'; dot(k, 0.9); } }
+        }
         // (Roads: the zone's ground trodden paler, or darker where it's soft.)
         const ALT_ROAD: Record<string, string> = { plains: '#7e7c5a', canyons: '#a8a294' };
         for (const k of dg.road ?? []) { s.fillStyle = alt && dg.alt!.has(k) ? ALT_ROAD[dg.kind] : ROAD[dg.kind] ?? '#a08a66'; dot(k, 0.85); }

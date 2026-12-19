@@ -45,3 +45,11 @@ read like them at our camera, without changing the flat KayKit look.
 | The Jadeblight Weald | Felwood | Giant pale trunks, red-orange leaf litter, jade ooze streams, glowing mushrooms | 1.6 | dark | — |
 | Dun Khaldar | Winterspring, Dun Morogh | Snowy hills, tall snow-laden pines in clumps, frozen lakes | 2.4 | ice grey | — |
 | The Blighted Marches | the Plaguelands | Orange-brown haze, dead red pines, blighted farms, broken fences | 2.2 | own crags | broken fence |
+
+## Follow-ups (2026-12-19, Steve: "Keep going and don't stop until all are done")
+
+- **The Weeping Fen:** a thicket's rim is reeds, bushes and thin palms, its willows back in its heart, so the paths run
+  through open marsh (rim willows hung their crowns over the camera).
+- **Grass to the distance:** ground cover goes on past 38 m, thinned and drawn bigger, to 60 m (Medium) or 76 m (Full);
+  about 4% more draw calls.
+- **The Sunparched Reach:** khaki grass ground (no sand ripples) with broad patches of rust-red dirt, paler tan roads.
