@@ -12,7 +12,7 @@ import { markMobs, ZONE_MARKS, type MarkKind } from './landmarks';
 import { DIFFICULTY, EASY, NORMAL, crushing, glancing, hitTable, mobBase, outgrownXp, MAX_LEVEL, QUESTS, XP, killQuest, type QuestDef, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
 import { BASE_OF, LOOT, EPIC, isCaster, epicItem, epicsLeft, heldBracket, type Item, type ItemKind, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
 import { along, route } from './nav';
-import { GIVER_SPOTS, TRAINER_PIECE, doorOf, inTown } from './town';
+import { GIVER_SPOTS, TRAINER_PIECE, doorOf, inTown, overlook } from './town';
 import { BIOME_LABEL } from './names';
 import { WORLD_GRID, ZONE_PLANS } from './plans';
 import { placeAt, placesOf } from './explore';
@@ -191,7 +191,7 @@ export function carryOver(fresh: State, old: Partial<State>): State {
 }
 
 /** A new character's start (Steve 2026-12-18, as new humans in WoW start at the abbey): in Lionsford, its flight path
- *  known, facing its first giver (the Marshal), whose first quest is a simple one on the boars about it; handed in, he
+ *  known, at the back of the settlement facing its three givers, the first (the Marshal) whose first quest is a simple one on the boars about it; handed in, he
  *  sends you to your class trainer in the city (`trainer`, handed in by tapping the trainer's building), and back there
  *  the gate warden sends you on to Lionsford again (`letter`). */
 function intro(s: State) {
@@ -204,10 +204,12 @@ function intro(s: State) {
   else if (!(s.zoneQuests ??= []).includes('chiefBoars')) s.zoneQuests.push('chiefBoars');
   Object.assign(g, { quest: 'chiefBoars', intro: true });
   const at = giverAt(s, s.givers.indexOf(g)), z = zone(s.worldSeed), c = z.town ? { x: z.town.x, z: z.town.z } : z.flight.at;
-  // (A few steps from him, between him and the square, facing him.)
-  const d = sub(c, at), l = len(d) || 1, p = { x: at.x + d.x / l * 3, z: at.z + d.z / l * 3 };
+  // (At the back of the settlement, all three givers in view (Steve 2026-12-19: not straight out into the wild with
+  // nothing to do); failing that, a few steps from him, between him and the square, facing him.)
+  const view = z.town && overlook(z.town);
+  const d = sub(c, at), l = len(d) || 1, p = view ? { ...view.at } : { x: at.x + d.x / l * 3, z: at.z + d.z / l * 3 };
   collide(s.worldSeed, p, PLAYER.radius);
-  s.player.pos = p; s.player.facing = angleOf(sub(at, p));
+  s.player.pos = p; s.player.facing = view ? view.face : angleOf(sub(at, p));
 }
 
 /** A quest, with how many it needs: half for a new character (below level 6, rounded up), to learn on. */

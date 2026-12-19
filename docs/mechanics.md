@@ -173,8 +173,10 @@ zones). Greens drop from two below the quest level up to five above that.
   letter at once (`moveOn`), whatever's left where the quests were: they move to the zone they've never been in that's just
   opened (the givers where you stand keep their offers, without the bonus).
   **A new character's start** (Steve 2026-12-18, as new humans in WoW start at the abbey; `intro` in `sim.ts`, `Build.intro`):
-  a new character (level 1, no XP, Lionsford's flight path not found) starts in **Lionsford**, its flight path known, a few
-  steps from **Marshal Edric Hale** (its first giver), facing him. His first quest is always **Root Them Out** (slay
+  a new character (level 1, no XP, Lionsford's flight path not found) starts in **Lionsford**, its flight path known, at
+  the **back of the settlement facing its three quest givers** (Steve 2026-12-19; `overlook` in `town.ts`, `OVERLOOK` in
+  `tuning.ts`: as far from every gate as can be, each giver in sight past the buildings and in the camera's view, within
+  17 m), the first of them **Marshal Edric Hale**. His first quest is always **Root Them Out** (slay
   boars, halved below level 6 as every early quest; boar camps in the next fields). Handed in, his next is **Report to Your
   Trainer** (`trainer`): carried (done at once), the card showing your trainer's building turning slowly; in the city the
   guide leads to its door, and **tapping the building** hands it in (150 XP before level), then opens the trainer to buy
