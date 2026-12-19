@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { baseOf, questLevelOf, questTier, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, outgrownCut, townOf, homeTown, homeOf, innNear, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
+import { awayAt, baseOf, questLevelOf, questTier, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, outgrownCut, townOf, homeTown, homeOf, innNear, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
 /** A game whose character has found every flight master (most tests fly about; flight paths have their own test). */
 /** A level from when the cap was 30, on today's scale for what unlocks at it (2L − 2: Rend 6 → 10). */
 const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
@@ -759,7 +759,7 @@ describe('a run', () => {
     // The last of a giver's follow-ups handed in: nothing more from them.
     h.s.givers[0].status = 'done'; h.s.givers[0].step = CHAIN.steps; h = talkTo(h.s, 0);
     expect(h.s.givers[0].status).toBe('turned');
-    expect(talkTo(h.s, 0).events).toHaveLength(0);
+    expect(talkTo(h.s, 0).events.filter(e => e.type !== 'cave')).toHaveLength(0); // (nothing from them: a place's name coming up is the walk's)
     h.s.givers[1].status = 'done'; h.s.givers[1].step = CHAIN.steps; h = talkTo(h.s, 1);
     expect(h.events.some(e => e.type === 'questsMoved')).toBe(false);
     h.s.givers[2].status = 'done'; h.s.givers[2].step = CHAIN.steps; const third = h.s.givers[2].rewards![2]; h = talkTo(h.s, 2, 2);
@@ -2553,7 +2553,7 @@ describe('objects in the world and errands (Steve, 2026-12-17)', () => {
     expect(t.nodes!.list.length).toBeGreaterThanOrEqual(questDef(t, 'stolencrates').need - 1 + 2);
   });
 
-  it('an errand: taken, it goes to someone out at a landmark well away; handed in to them, their own quests follow there', () => {
+  it('an errand: taken, it goes to someone out at a landmark well away; handed in to them, the next quest is offered back in the settlement (Steve 2026-12-18)', () => {
     const s = offer('dispatch', 'plains', 2), z = zone(s.worldSeed), home = giverAt(s, 0);
     const r = talkTo(s, 0), g = r.s.givers[0];
     expect(g.status).toBe('done'); expect(g.dest).toBeDefined();
@@ -2564,9 +2564,10 @@ describe('objects in the world and errands (Steve, 2026-12-17)', () => {
     const h = talkTo(r.s, 0);
     expect(h.events.some(e => e.type === 'questDone')).toBe(true);
     const after = h.s.givers[0];
-    expect(after.out).toBe(m.kind); expect(after.dest).toBeUndefined();
+    expect(after.dest).toBeUndefined();
     expect(after.status).toBe('offer'); expect(after.step).toBe(3); expect(QUESTS.find(q => q.id === after.quest)!.kind).not.toBe('deliver');
-    expect(giverAt(h.s, 0)).toEqual(at); // (still out there, with their quest)
+    expect(giverAt(h.s, 0)).toEqual(home); // (back in the settlement, with their quest)
+    expect(awayAt(after)).toBeNull();
   });
 
   it('an Explore quest (as WoW\'s): a landmark well out from where you land, done just by reaching it', () => {

@@ -302,12 +302,12 @@ export const STORY: Partial<Record<QuestId, [string, string]>> = {
   proclamations: ['They nail their proclamations to every post and tree, trying to turn our people. Tear them down, every one you find.', 'Good riddance. Nobody will be reading those now.'],
   snares: ['The beasts come down the same trails every night. Set these snares by their dens, and we\'ll catch them before they reach us.', 'Snares set. We\'ll have fewer visitors at night.'],
   waymarkers: ['Our scouts went out to look over the country beyond {settlement}, and one of them hasn\'t come back. I need to know what\'s out there before I send anyone else. I\'ll mark the place on your map. Go and see it for yourself, {name}, and come straight back.', 'So that\'s what lies out there. Better we know it now than find out the hard way.'],
-  dispatch: ['This dispatch must reach {to} at {mark}, and it can\'t wait. Ride hard, {name}.', 'Urgent, is it? Let\'s see... Oh. Oh, that\'s bad. I\'m glad you came. I need your help.'],
-  provisions: ['{to} has been holding out at {mark} with nothing but stale bread. Take this sack of provisions to them, would you?', 'Food! Real food! You\'re a lifesaver. Now that I\'m not starving, I could use a hand.'],
-  poultice: ['{to} was wounded out at {mark} and can\'t make it back. Take this poultice to them, quick as you can.', 'Ah, that\'s better already. Thank you. While you\'re here... there\'s something I need doing.'],
+  dispatch: ['This dispatch must reach {to} at {mark}, and it can\'t wait. Ride hard, {name}.', 'Urgent, is it? Let\'s see... Oh. Oh, that\'s bad. Tell {settlement} I\'ll hold here as long as I can.'],
+  provisions: ['{to} has been holding out at {mark} with nothing but stale bread. Take this sack of provisions to them, would you?', 'Food! Real food! You\'re a lifesaver. Tell them back in {settlement} I owe them one.'],
+  poultice: ['{to} was wounded out at {mark} and can\'t make it back. Take this poultice to them, quick as you can.', 'Ah, that\'s better already. Thank you. I\'ll be back on my feet before long.'],
   wantedEdric: ['There\'s a price on Edric Vane\'s head. He leads the Redmask raids on our farms, and he\'s holed up by the old windmill with one of his cutthroats watching his back. Bring me his head, {name}.', 'Edric Vane, at last. The farmers will sleep easier tonight. Here, the bounty\'s yours.'],
   wantedSilas: ['Silas Dunmore robbed his last caravan and left no one alive to tell of it. He hides out in the old ruins with a bandit at his side. Bring me his signet as proof.', 'His signet. So he\'s finally paid for it. The bounty is yours, {name}.'],
-  letters: ['These letters have been waiting for {to}, out at {mark}. Word from home. Would you take them?', 'Letters! From home! Thank you. Now, there\'s something you could help me with.'],
+  letters: ['These letters have been waiting for {to}, out at {mark}. Word from home. Would you take them?', 'Letters! From home! Thank you. Safe travels back to {settlement}.'],
 };
 
 /** A giver's chain going on (their next quest after one handed in), said before its story. */
