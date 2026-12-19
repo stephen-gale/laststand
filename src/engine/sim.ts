@@ -404,8 +404,8 @@ function intoBody(body: Enemy, item: Item, ev: GameEvent[]) {
   ev.push({ type: 'bodyDrop', id: body.id, pos: { ...body.pos }, item });
 }
 
-/** An ordinary quest's XP (`base` of it: QUEST.xp for a whole one) at the quests' level just now. */
-export const questXpOf = (s: State, base: number, cut = true) => { const ql = questLevelOf(s); return Math.round(base * mobScale(ql).xp * xpFor(ql, s.level, true) * (cut ? outgrownCut(s) : 1)); };
+/** An ordinary quest's XP (`base` of it: QUEST.xp for a whole one) at the quests' level just now; below QUEST.early, a level's at most. */
+export const questXpOf = (s: State, base: number, cut = true) => { const ql = questLevelOf(s), xp = Math.round(base * mobScale(ql).xp * xpFor(ql, s.level, true) * (cut ? outgrownCut(s) : 1)); return s.level < QUEST.early ? Math.min(xp, xpToNext(s.level)) : xp; }; // (the first levels: a level a quest at most, QUEST.early)
 /** XP from mobs and quests where you are, in a zone you've outgrown: `MOB.outgrown` of it (not in the city). */
 export const outgrownCut = (s: State) => hereKind(s) === 'town' ? 1 : outgrownXp(baseOf(s), s.level);
 /** A giver's quest's XP handed in: the table's in the quest zone (the bonus zone, QUEST.bonus × the rest), else 1 ÷ QUEST.bonus of it. */

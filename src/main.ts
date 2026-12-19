@@ -162,6 +162,8 @@ function placeArc(known: AbilityId[], heroicBig = false) {
   for (const id of inFan) { at(abilityBtn[id], pos[id]!.x, pos[id]!.y); abilityBtn[id].classList.remove('big'); }
   if (heroicBig) { at(abilityBtn.heroic, STRIKE.x, STRIKE.y); abilityBtn.heroic.classList.add('big'); }
 }
+// A new move's (or rank's) glow fades by itself; then it's an ordinary button again.
+document.addEventListener('animationend', e => { if (e.animationName === 'newfade') (e.target as HTMLElement).classList.remove('fresh', 'rankup'); });
 setTimeout(() => $('buttons').classList.add('anim'), 2500); // (no gliding as the game first lays them out)
 function placeButtons() {
   at(bStrike, STRIKE.x, STRIKE.y);
@@ -250,11 +252,20 @@ async function start() {
     const all = placesOf(z), known = exploredIn(state, k);
     return { all, hidden: all.filter((_, i) => !known.includes(i)) };
   };
-  // Tap the mini map: the zone's map takes over the screen (the game waits); its World map button zooms out to every
+  // Tap the mini map: the zone's map takes over the screen (the game carries on behind it, so auto run keeps going); its World map button zooms out to every
   // zone (worldMap.ts), and a zone tapped there zooms in to its map; Back there returns to the zone map you came from. Close under them (or ×) closes it.
   const worldmap = $('worldmap'), wmCanvas = worldmap.querySelector('canvas')!, wmTitle = worldmap.querySelector('.ttl')!, wmBack = worldmap.querySelector('.world') as HTMLButtonElement, wmReturn = worldmap.querySelector('.back') as HTMLButtonElement;
   const elsewhere = new MiniMap(document.createElement('canvas')); // (another zone's map, drawn from the world map)
-  let mapShows: ZoneKind | 'world' = 'world', lastZoneMap: ZoneKind | null = null;
+  let mapShows: ZoneKind | 'world' = 'world', lastZoneMap: ZoneKind | null = null, mapZone: ZoneKind | null = null, mapDrawn = 0;
+  /** While the map's open the game runs on: the zone you're in is redrawn as you move (and through a pass, the map
+   *  follows you into the next zone); anything else that stops the game (a menu, a trainer, a level's new move) closes it. */
+  const keepMap = (now: number) => {
+    if (worldmap.hidden) return;
+    if (paused && !$('fade').classList.contains('on')) { closeMap(); return; }
+    const k = hereKind(state);
+    if (k !== mapZone) { if (mapShows === mapZone) showZoneMap(k); mapZone = k; mapDrawn = now; return; }
+    if (mapShows === k && now - mapDrawn >= 100) { mapDrawn = now; showZoneMap(k); }
+  };
   const showZoneMap = (k: ZoneKind) => {
     mapShows = k; lastZoneMap = k; wmBack.hidden = false; wmReturn.hidden = true; worldmap.classList.remove('wide');
     wmTitle.textContent = k === 'town' ? townOf(state).name : `${BIOME_LABEL[k]}${k in ZONE_LEVEL ? ` (${ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]})` : ''}`;
@@ -275,9 +286,9 @@ async function start() {
   const placeCounts = new Map<ZoneKind, number>();
   const placeCount = (k: ZoneKind) => { if (!placeCounts.has(k)) placeCounts.set(k, placesOf(zone(zoneSeed(state.townSeed, k))).length); return placeCounts.get(k)!; };
   $('minimap').addEventListener('click', () => {
-    if (paused || state.phase !== 'fight') return;
-    paused = true; worldmap.hidden = false;
-    showZoneMap(hereKind(state));
+    if (paused || state.phase !== 'fight' || !worldmap.hidden) return;
+    worldmap.hidden = false; mapZone = hereKind(state);
+    showZoneMap(mapZone);
   });
   wmBack.addEventListener('click', e => { e.stopPropagation(); showWorldMap(); });
   wmReturn.addEventListener('click', e => { e.stopPropagation(); showZoneMap(lastZoneMap ?? hereKind(state)); });
@@ -287,7 +298,7 @@ async function start() {
     const k = worldMapAt(wmCanvas, e.offsetX, e.offsetY);
     if (k) showZoneMap(k);
   });
-  const closeMap = () => { worldmap.hidden = true; paused = false; last = performance.now(); };
+  const closeMap = () => { worldmap.hidden = true; };
   worldmap.querySelector('.x')!.addEventListener('click', closeMap);
   worldmap.querySelector('.close')!.addEventListener('click', closeMap);
   /** What a level brings that you didn't have: an ability, a fighting style or the horse. */
@@ -434,12 +445,12 @@ async function start() {
   type Learned = ReturnType<typeof learnedAt>[number] & { building?: { kind: string; scale: number; sy?: number }; seen?: () => void; body?: string; ok?: string };
   const learnQueue: Learned[] = [];
   let learnArt: BuildingPortrait | null = null;
-  /** The card that explains talents (Steve, 2026-12-16): once per character, with their first talent point (level 20). */
+  /** The card that explains talents (Steve, 2026-12-16): once per character, with their first talent point (level 10). */
   const talentsCard = (): Learned | null => {
     const b = townOf(state).pieces.find(q => q.kind.startsWith(CLASS_UI[CLS].trainer.piece));
     const where = CLASS_UI[CLS].trainer.name;
     return { icon: '', name: 'Talents', kind: 'Talent point', building: b, seen: () => { profile.talentCard = true; },
-      line: `Every other level from now on brings a talent point. Talents make your abilities stronger or change how they work.<br><br>When you go back to your city, spend them at the <b>${where}</b>: fly there from any flight master.` };
+      line: `Every level from now on brings a talent point. Talents make your abilities stronger or change how they work.<br><br>When you go back to your city, spend them at the <b>${where}</b>: fly there from any flight master.` };
   };
   /** The card that explains transmog (Steve, 2026-12-17): once per character, the first time they come into their city
    *  after spending a talent point (so never on the visit they spent it, with the trainer still on their mind). */
@@ -1893,12 +1904,12 @@ async function start() {
             if (e.type === 'interrupted') broken.set(e.id, state.tick);
             if (e.type === 'coin') { profile.gold = (profile.gold ?? 0) + e.amount; saveProfile(profile); feed(money(e.amount)); }
             if (e.type === 'pickup') feed(`<span class="${e.item.rarity ?? 'green'}">[${esc(e.item.name)}]</span>`);
-            if (e.type === 'ability') { pressedUntil[e.id] = performance.now() + PRESS_SHOW_MS; abilityBtn[e.id]?.classList.remove('fresh', 'rankup', 'newab'); } // (a new move's (or rank's) glow goes once it's used)
+            if (e.type === 'ability') { pressedUntil[e.id] = performance.now() + PRESS_SHOW_MS; abilityBtn[e.id]?.classList.remove('fresh', 'rankup'); } // (used before its glow has faded: it goes at once)
             if (e.type === 'hurt') { document.body.classList.remove('hurt'); void document.body.offsetWidth; document.body.classList.add('hurt'); }
             if (e.type === 'levelUp') {
               // The ding: a big banner, a golden flash over the screen and a moment of slow motion.
               const opened = ZONES.filter(k => ZONE_LEVEL[k as keyof typeof ZONE_LEVEL] === e.level); // (a zone whose quests start at this level: ZONE_LEVEL)
-              const point = pointsAt(e.level) > pointsAt(e.level - 1); // (a point only every other level from TALENT_LEVEL)
+              const point = pointsAt(e.level) > pointsAt(e.level - 1); // (a point every level from TALENT_LEVEL)
               showBanner(`Level ${e.level}`, opened.length ? `Quests now in ${opened.map(k => BIOME_LABEL[k]).join(', ')}` : point ? 'Talent point gained' : 'Level up!');
               document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding');
               slowmo = Math.max(slowmo, 0.5); profile.level = state.level; profile.xp = state.xp; saveProfile(profile);
@@ -1976,6 +1987,7 @@ async function start() {
         }
       }
     }
+    keepMap(now);
     // Nothing to draw behind the menu screens (they're opaque).
     if (!(paused && document.body.classList.contains('menu'))) view.render(prev, state, Math.min(1, acc / TICK), animDt, realDt);
     // The music of the zone you're in, its settlement included (a cave or crypt inside it has its own; none on the home
@@ -2057,7 +2069,7 @@ async function start() {
     }
     knownBefore = new Set(knownNow); rankBefore = rankNow;
     if (freshQueue.size && !paused && state.phase === 'fight' && !document.body.classList.contains('menu')) {
-      for (const [id, how] of freshQueue) { const b = abilityBtn[id]; b.classList.remove('fresh', 'rankup'); void b.offsetWidth; b.classList.add(how, 'newab'); }
+      for (const [id, how] of freshQueue) { const b = abilityBtn[id]; b.classList.remove('fresh', 'rankup'); void b.offsetWidth; b.classList.add(how); }
       sfx.learn(); buzz([10, 30, 20]); freshQueue.clear();
     }
     for (const id of MY_IDS) {
