@@ -1318,7 +1318,7 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
     if (campFire(c) && Math.floor(c.x / CELL) === cx && Math.floor(c.z / CELL) === cz) out.push({ kind: 'lm_firepit', x: c.x, z: c.z, rot: c.id, scale: 1, r: 0 }); // (no collision: the fights' footwork round the middle of a camp stays as it was)
     const d = Math.hypot(p.x - c.x, p.z - c.z);
     if (d > 4.5 && d < 7.5 && rnd() < 0.45) {
-      const kind = pick(rnd(), ['tent', 'tent', 'crate', 'barrel', 'sack', 'weaponrack', 'lumber', 'mk_crate', 'mk_barrel', 'mk_weaponstand']); // no flags: they looked like objectives
+      const kind = pick(rnd(), ['tent', 'tent', 'barrel', 'sack', 'weaponrack', 'lumber', 'sack', 'mk_barrel', 'mk_weaponstand']); // no flags or crates: they looked like objectives (crates are the stolen goods, Steve 2026-12-19)
       out.push({ kind, x: p.x, z: p.z, rot: Math.atan2(c.x - p.x, c.z - p.z), scale: kind.startsWith('mk_') ? MK : PROP_SCALE, r: kind === 'tent' ? 1.3 : kind === 'flag' || kind === 'sack' ? 0 : 0.5 });
     }
   }
@@ -1390,7 +1390,7 @@ function caveProps(z: Zone, cx: number, cz: number, rnd: () => number): Prop[] {
   else if (k < 0.26) put(pick(rnd(), ['rb_iron', 'rb_copper', 'rb_silver']), RB * 0.6);
   else if (k < 0.29) put('rb_planks', RB * 0.8);
   else if (k < 0.33) put('rubble_half', RUIN_SCALE * 0.5);
-  else if (k < 0.37) put(pick(rnd(), ['mk_crate', 'mk_barrel', 'mk_crate']), MK);
+  else if (k < 0.37) put(pick(rnd(), ['mk_barrel', 'mk_barrel', 'mk_anvil']), MK);
   else if (k < 0.39) put(pick(rnd(), ['mk_chain', 'mk_anvil']), MK);
   for (const t of dg.torches) if (Math.floor(t.x / CELL) === cx && Math.floor(t.z / CELL) === cz) out.push({ kind: 'torch', x: t.x, z: t.z, rot: 0, scale: 1, r: 0 });
   return out;
@@ -1617,7 +1617,7 @@ function desertProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[
   else if (k < 0.37) put(pick(rnd(), ['hw_bone_a', 'hw_bone_b', 'hw_ribcage', 'hw_skull']), HW);
   else if (k < 0.4) put('lm_hive_spike', 0.5 + rnd() * 0.4);
   else if (k < 0.45) put(pick(rnd(), PEBBLES), FOREST * 1.6);
-  else if (k < 0.5) put(pick(rnd(), ['mk_crate', 'mk_barrel', 'mk_weaponstand', 'mk_crate']), MK); // (the bandits' stores)
+  else if (k < 0.5) put(pick(rnd(), ['mk_barrel', 'mk_barrel', 'mk_weaponstand', 'mk_barrel']), MK); // (the bandits' stores; no crates: those are quest things)
   for (const t of dg.torches) if (Math.floor(t.x / CELL) === cx && Math.floor(t.z / CELL) === cz) out.push({ kind: 'torch', x: t.x, z: t.z, rot: 0, scale: 1, r: 0 });
   return out;
 }
@@ -1653,7 +1653,7 @@ function snowProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
   else if (k < 0.22) put(pick(rnd(), ROCK), 0.9 + rnd() * 0.7);
   else if (k < 0.27) put(pick(rnd(), ['sn_stump', 'sn_log']), 1.8, 0.8);
   else if (k < 0.3) put(pick(rnd(), ['sn_dead_1', 'sn_dead_3']), 1.7, 0.8);
-  else if (k < 0.35) put(pick(rnd(), ['mk_crate', 'mk_barrel', 'mk_weaponstand', 'mk_chest']), MK); // (the raiders' stores)
+  else if (k < 0.35) put(pick(rnd(), ['mk_barrel', 'mk_barrel', 'mk_weaponstand', 'mk_chest']), MK); // (the raiders' stores; no crates: those are quest things)
   for (const t of dg.torches) if (Math.floor(t.x / CELL) === cx && Math.floor(t.z / CELL) === cz) out.push({ kind: 'torch', x: t.x, z: t.z, rot: 0, scale: 1, r: 0 });
   return out;
 }
