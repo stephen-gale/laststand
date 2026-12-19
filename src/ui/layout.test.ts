@@ -1,6 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { ARC_IDS, ARCHER_ARC, ARCHER_POPUPS, CLUSTER, FAN, POPUPS, REACH, SLOTS, SLOT_SIZE, STRIKE, STYLE_BTN, fan } from './layout';
+import { ARC_IDS, ARCHER_ARC, ARCHER_POPUPS, CLUSTER, FAN, POPUPS, REACH, SLOTS, SLOT_SIZE, STRIKE, STYLE_BTN, fan, PAD, padArc, isTablet } from './layout';
 import { ABILITY_IDS, ARCHER_IDS } from '../engine/tuning';
+
+describe('tablet joystick', () => {
+  it('its buttons sit round it in an arc, clear of it and of each other, on screen', () => {
+    const arc = Object.values(padArc()), r = REACH(54);
+    for (const b of arc) {
+      expect(Math.hypot(b.x - PAD.x, b.y - PAD.y) - PAD.size / 2 - r).toBeGreaterThanOrEqual(8);
+      expect(Math.min(b.x, b.y)).toBeGreaterThan(r);
+    }
+    for (let i = 1; i < arc.length; i++) expect(Math.hypot(arc[i].x - arc[i - 1].x, arc[i].y - arc[i - 1].y)).toBeGreaterThanOrEqual(2 * r + 8);
+    expect(PAD.x - PAD.size / 2).toBeGreaterThan(20);
+  });
+  it('only on a tablet-sized screen', () => {
+    expect(isTablet(393, 744)).toBe(false); expect(isTablet(744, 393)).toBe(false);
+    expect(isTablet(800, 1280)).toBe(true); expect(isTablet(1280, 800)).toBe(true);
+  });
+});
 
 describe('button layout', () => {
   it('however many abilities you have, they fan out evenly round 135°, inside the cluster, clear of each other', () => {

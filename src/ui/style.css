@@ -406,6 +406,16 @@ body.menu #subzone { display: none; }
   background: radial-gradient(#ffffff0c, #ffffff04); border: 1px solid #c9a06244; pointer-events: none; opacity: 0; transition: opacity .12s; }
 #stick.on { opacity: 1; }
 #knob { position: absolute; left: 34px; top: 34px; width: 52px; height: 52px; border-radius: 50%; background: #e8dcc030; border: 1px solid #e8dcc070; }
+/* A tablet's joystick (Steve, 2026-12-19): fixed in the bottom-left corner, its size and place from PAD in layout.ts
+   (main.ts sets them); a steel knob in a dark well, the knob following the thumb. */
+#pad { display: none; position: fixed; z-index: 3; border-radius: 50%; touch-action: none;
+  background: radial-gradient(circle at 50% 45%, #ffffff10, #0000 45%, #00000066 72%), radial-gradient(#1a161480, #0a080a99);
+  box-shadow: 0 0 0 3px #8a8270aa, inset 0 2px 10px #000c, 0 4px 14px #0008; }
+body.tablet #pad { display: block; }
+body.menu #pad, body.fallen #pad { display: none; }
+#padknob { position: absolute; left: 50%; top: 50%; border-radius: 50%; pointer-events: none; transition: transform .08s;
+  background: radial-gradient(circle at 45% 32%, #5a5660, #26222a 60%, #121014); box-shadow: 0 0 0 3px #8a8270, 0 5px 12px #000c; }
+#pad.on #padknob { transition: none; box-shadow: 0 0 0 3px #e8c872, 0 0 14px #ffd86066, 0 5px 12px #000c; }
 
 /* Buttons: Diablo Immortal's bottom-right cluster (positions in src/ui/layout.ts). Each is a dark enamel disc set in
    a bronze-rimmed iron ring, with a parchment icon. */

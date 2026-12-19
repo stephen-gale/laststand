@@ -114,3 +114,12 @@ export const STYLE_BTN = { x: 30, y: 192, size: 52 };
  *  their centres), over his head (their centres this far above its top), for going round a pack without tapping the
  *  mobs themselves (as WoW's Tab); clear of the cast bar and the pop-ups between them. Their tap areas are 44 px. */
 export const TARGET_BTNS = { apart: 100, above: 40, size: 44 };
+/** Tablets (Steve, 2026-12-19): a joystick fixed in the bottom-left corner, the bag, Hearthstone and Auto-run in an arc
+ *  round its upper right (the bag on top). A screen is a tablet's when its short side is at least `minSide` CSS px
+ *  (a phone's is under 450). Centres in px from the screen's bottom-left corner (above the safe area); `ring` is how far
+ *  the buttons' centres sit from the joystick's; `travel` how far its knob goes. */
+export const PAD = { x: 112, y: 112, size: 156, knob: 66, travel: 44, ring: 124, minSide: 600 };
+export const PAD_ARC = { bagbtn: 92, hearth: 46, autorun: 0 } as const;
+/** Where each of the arc's buttons sits (its centre). */
+export const padArc = () => Object.fromEntries(Object.entries(PAD_ARC).map(([k, deg]) => [k, { x: Math.round(PAD.x + Math.cos(deg * Math.PI / 180) * PAD.ring), y: Math.round(PAD.y + Math.sin(deg * Math.PI / 180) * PAD.ring) }])) as Record<keyof typeof PAD_ARC, { x: number; y: number }>;
+export const isTablet = (w: number, h: number) => Math.min(w, h) >= PAD.minSide;

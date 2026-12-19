@@ -34,7 +34,7 @@ import { ACHIEVEMENTS, CATEGORIES, progressOf, tally, type Achievement, type Cat
 import type { Input, State } from './engine/types';
 import { buzz, groundOf, hushAudio, type Ground, isMuted, MUSIC_LEVELS, musicSetting, setMuted, setAmbience, setMusic, setMusicSetting, sfx, unlockAudio } from './ui/audio';
 import { Controls, HOLD_MS } from './ui/input';
-import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, FRAMES_CLEAR, PROCS, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, VITALS_BELOW, fan } from './ui/layout';
+import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, FRAMES_CLEAR, PROCS, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, VITALS_BELOW, fan, PAD, padArc, isTablet } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigOf, popsOf } from './ui/classes';
 import { figureOf, loadModels, type ModelKey } from './ui/models';
 import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_NAMES, factionOf, raceOf, racesFor, type Faction, type RaceId } from './ui/races';
@@ -464,7 +464,7 @@ async function start() {
     const res = RES[barOf(CLS, state.style)], big = NAMES[BIG];
     const tip = (ic: string, h: string, p: string) => `<div class="wtip"><div class="tic">${ic}</div><div><b>${h}</b><p>${p}</p></div></div>`;
     return { icon: '', name: 'Welcome to Questfall', kind: '', seen: () => { profile.welcomed = true; }, ok: "Let's go", line: '',
-      body: tip('<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" class="ring"/><circle cx="31" cy="17" r="8.5" class="knob"/></svg>', 'Moving', `Drag anywhere on the screen, or drag the ${big} button.`)
+      body: tip('<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" class="ring"/><circle cx="31" cy="17" r="8.5" class="knob"/></svg>', 'Moving', isTablet(innerWidth, innerHeight) ? 'Use the joystick, or drag anywhere on the screen.' : `Drag anywhere on the screen, or drag the ${big} button.`)
         + tip(`<span class="bigic">${iconFor(BIG, mods(state).weapon)}</span>`, 'Attacking', `${big}, your main attack, builds ${res} but has a cooldown. You auto attack even when not using an ability.`)
         + tip('<span class="bang">!</span>', 'Quests', 'Tap people with a <b class="gold">!</b> over their head to take their quests.')
         + '<p class="bye">Have fun and enjoy adventuring!</p>' };
@@ -513,6 +513,23 @@ async function start() {
   const taps = Object.fromEntries(MY_IDS.filter(id => id !== BIG).map(id => [id, abilityBtn[id]]));
   const controls = new Controls($('stickzone'), $('stick'), $('knob'), { big: bStrike, style: bStyle, prev: bPrev, next: bNext, ...taps });
   controls.keyIds = MY_IDS; controls.big = BIG;
+  // A tablet: the joystick in the bottom-left corner, the bag, Hearthstone and Auto-run in an arc round it (PAD in
+  // layout.ts); back to the phone's places if the screen turns out not to be one.
+  const padEl = $('pad'), padKnob = $('padknob');
+  controls.attachPad(padEl, padKnob, PAD.travel);
+  const fitPad = () => {
+    const on = isTablet(innerWidth, innerHeight), bottom = (y: number) => `calc(env(safe-area-inset-bottom) + ${y}px)`;
+    document.body.classList.toggle('tablet', on);
+    Object.assign(padEl.style, { width: `${PAD.size}px`, height: `${PAD.size}px`, left: `${PAD.x - PAD.size / 2}px`, bottom: bottom(PAD.y - PAD.size / 2) });
+    Object.assign(padKnob.style, { width: `${PAD.knob}px`, height: `${PAD.knob}px`, marginLeft: `${-PAD.knob / 2}px`, marginTop: `${-PAD.knob / 2}px` });
+    const arc = padArc(), feed = $('lootfeed');
+    for (const [k, c] of Object.entries(arc)) {
+      const el = $(k), w = k === 'autorun' ? 52 : 54;
+      el.style.left = on ? `${c.x - w / 2}px` : ''; el.style.bottom = on ? bottom(c.y - w / 2) : '';
+    }
+    feed.style.bottom = on ? bottom(Math.max(...Object.values(arc).map(c => c.y)) + 27 + 18) : '';
+  };
+  addEventListener('resize', fitPad); fitPad();
   controls.onFirstTouch = unlockAudio;
   controls.onHold = (name, el) => { if (state.phase === 'fight' && !paused) showTip(abilityTip(name === 'big' ? BIG : name as AbilityId), el); };
   controls.onHoldEnd = hideTip;

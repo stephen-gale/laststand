@@ -105,6 +105,36 @@ export class Controls {
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.releaseAll(); });
   }
 
+  /** A tablet's fixed joystick: press anywhere on it and drag; he runs the way the knob is pushed from its centre (the
+   *  same dead zone as the floating stick, then full speed). It never moves; the knob stops at `travel` px. */
+  attachPad(el: HTMLElement, knob: HTMLElement, travel: number) {
+    let id: number | null = null;
+    const push = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1;
+      const k = Math.min(d, travel) / d;
+      knob.style.transform = `translate(${(dx * k).toFixed(1)}px, ${(dy * k).toFixed(1)}px)`;
+      const mag = d < STICK_DEAD ? 0 : 1;
+      if (mag) this.setAutoRun(false);
+      this.padMove = { x: dx / d * mag, z: dy / d * mag };
+    };
+    const up = (e: PointerEvent) => {
+      if (e.pointerId !== id) return;
+      id = null; this.padMove = null; el.classList.remove('on'); knob.style.transform = '';
+    };
+    el.addEventListener('pointerdown', e => {
+      e.preventDefault(); this.onFirstTouch();
+      if (id !== null) return;
+      id = e.pointerId; el.setPointerCapture(e.pointerId); el.classList.add('on'); push(e);
+    });
+    el.addEventListener('pointermove', e => { if (e.pointerId === id) push(e); });
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    el.addEventListener('lostpointercapture', up);
+    this.releasePad = () => { if (id !== null) { id = null; this.padMove = null; el.classList.remove('on'); knob.style.transform = ''; } };
+  }
+  private padMove: Vec | null = null;
+  private releasePad = () => {};
+
   private setupWheel(el: HTMLElement) {
     el.addEventListener('pointerdown', e => {
       e.preventDefault(); this.onFirstTouch();
@@ -214,7 +244,7 @@ export class Controls {
    *  to the background, so no lift or key-up will come). */
   private releaseAll() {
     this.keys.clear(); this.held.strike = false; this.release(); this.setAutoRun(false);
-    this.wheel = null; this.wheelMove = { x: 0, z: 0 }; this.endHold();
+    this.wheel = null; this.wheelMove = { x: 0, z: 0 }; this.endHold(); this.releasePad();
     document.querySelectorAll('#buttons .down, #buttons .steer').forEach(el => el.classList.remove('down', 'steer'));
   }
 
@@ -224,7 +254,7 @@ export class Controls {
   autoMoving = false;
   /** This tick's input. Taps are kept until a tick uses them. */
   read(): Input {
-    let { x, z } = this.wheel?.mode === 'move' ? this.wheelMove : this.move;
+    let { x, z } = this.wheel?.mode === 'move' ? this.wheelMove : this.padMove ?? this.move;
     const k = this.keys;
     if (k.size) {
       const kx = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0);
