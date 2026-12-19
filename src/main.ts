@@ -74,7 +74,7 @@ const SIGHT_KEY = 'warrior-sight', SIGHTS = [{ name: 'Normal', k: 1.5 }, { name:
 const sightIndex = () => { const i = SIGHTS.findIndex(o => String(o.k) === localStorage.getItem(SIGHT_KEY)); return i < 0 ? 1 : i; };
 const FPS_KEY = 'warrior-fps', fpsEl = $('fps');
 /** Nameplates on every enemy nearby (the default) or only your target's (Settings → Interface → Nameplates). */
-const PLATES_KEY = 'warrior-plates', PLATES = { range: 24, most: 10, broken: 1, wide: 112, above: 17, below: 7, cast: 22 }; // (px: a plate's width with its level box, and how far its name reaches above the bar's middle and the bar (or the cast bar) below)
+const PLATES_KEY = 'warrior-plates', PLATES = { range: 24, most: 10, broken: 1, wide: 112, above: 17, below: 7, cast: 22, debuffs: 18 }; // (px: a plate's width with its level box, and how far its name reaches above the bar's middle and the bar (or the cast bar) below, and its row of debuffs under that)
 const platesAll = () => localStorage.getItem(PLATES_KEY) !== 'target';
 const fpsOn = () => localStorage.getItem(FPS_KEY) === '1';
 /** The class being played (fixed for the page: switching characters reloads). */
@@ -1723,8 +1723,8 @@ async function start() {
   // Nameplates over enemies' heads, as Classic WoW's (Steve 2026-12-18: "the health plate of the enemies you're
   // targeting, just like WoW"; then, from a WoW clip, every enemy nearby, unless Settings → Interface → Nameplates says
   // target only): its name, a red health bar (yellow for those that leave you be) and its level in a box on the right,
-  // where its own little bar was; the quest sword on the left for one the quest wants; its debuffs over it; and a
-  // caster's spell winding up in a cast bar under it. Your target's is lit (gold name, full strength), the others dimmed.
+  // where its own little bar was; the quest sword on the left for one the quest wants; a
+  // caster's spell winding up in a cast bar under it; and its debuffs under that (Steve 2026-12-19). Your target's is lit (gold name, full strength), the others dimmed.
   type Plate = { el: HTMLElement; nm: HTMLElement; fill: HTMLElement; lv: HTMLElement; q: HTMLElement; cb: HTMLElement; cbFill: HTMLElement; cbName: HTMLElement; db: HTMLElement; key: string; dbKey: string; cast: string };
   const platesEl = $('plates'), plates: Plate[] = [];
   const newPlate = (): Plate => {
@@ -1751,7 +1751,7 @@ async function start() {
     for (const { e } of near) {
       const at = view.plateAt(e.id);
       if (!at) continue;
-      const tall = PLATES.above + (casting(e) || broken.has(e.id) ? PLATES.cast : PLATES.below);
+      const tall = PLATES.above + (casting(e) || broken.has(e.id) ? PLATES.cast : PLATES.below) + (view.debuffsOf(e.id).length ? PLATES.debuffs : 0);
       for (let moved = true; moved;) {
         moved = false;
         for (const r of placed) if (Math.abs(r.x - at.x) < PLATES.wide && at.y + tall - PLATES.above > r.t && at.y - PLATES.above < r.b) { at.y = r.t - tall + PLATES.above - 1; moved = true; }
@@ -1775,12 +1775,12 @@ async function start() {
       }
       pl.q.hidden = !questMob(state, e);
       pl.fill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`;
-      // Its debuffs over it, as on the target frame (the target's are there already).
-      const db = e === tgt ? [] : view.debuffsOf(e.id), dk = `${db.join()}|${mods(state).weapon}`;
+      // Its debuffs under it (under its cast bar while it casts), your target's too.
+      const db = view.debuffsOf(e.id), dk = `${db.join()}|${mods(state).weapon}`;
       if (dk !== pl.dbKey) { pl.dbKey = dk; pl.db.innerHTML = db.map(debuffIcon).join(''); }
       // Its cast bar: the spell filling as it winds up; "Interrupted" in red when it's broken off.
       const spell = spellOf(e.type), cast = casting(e) ? 'on' : broken.has(e.id) ? 'off' : '';
-      if (cast !== pl.cast) { pl.cast = cast; pl.cb.className = `cb ${cast}`; pl.cbName.textContent = cast === 'off' ? 'Interrupted' : spell ?? ''; }
+      if (cast !== pl.cast) { pl.cast = cast; pl.cb.className = `cb ${cast}`; pl.el.classList.toggle('casting', !!cast); pl.cbName.textContent = cast === 'off' ? 'Interrupted' : spell ?? ''; }
       if (cast === 'on') pl.cbFill.style.width = `${Math.min(1, Math.max(0, 1 - e.t / e.castT!)) * 100}%`;
       pl.el.style.zIndex = e === tgt ? '3' : '2';
       pl.el.style.transform = `translate(${Math.round(at.x - 46)}px, ${Math.round(at.y - 4)}px)`;

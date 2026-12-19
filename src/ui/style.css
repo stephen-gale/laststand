@@ -169,7 +169,9 @@ body.menu #lootfeed, body.fallen #lootfeed { display: none; }
 .plate.tgt .nm { color: var(--gold); }
 /* Others than your target dimmed, as Classic dims the plates you haven't selected. */
 .plate:not(.tgt) { opacity: .72; }
-.plate .db { position: absolute; left: 0; bottom: 27px; display: flex; gap: 2px; }
+/* Its debuffs in a row under the bar, or under the cast bar while it casts (Steve 2026-12-19). */
+.plate .db { position: absolute; left: 0; top: 11px; display: flex; gap: 2px; }
+.plate.casting .db { top: 25px; }
 .plate .db img, .plate .db .dbg { width: 15px; height: 15px; border-radius: 3px; display: block; box-shadow: 0 1px 3px #000c; }
 .plate .db .dbg svg { width: 100%; height: 100%; display: block; }
 /* A caster's cast bar under its plate: gold filling as the spell winds up, its name on it; red "Interrupted" when broken off. */
