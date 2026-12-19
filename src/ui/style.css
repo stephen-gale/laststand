@@ -45,7 +45,7 @@ button { font-family: var(--body); }
 #hud { position: fixed; top: calc(env(safe-area-inset-top) + 10px); left: 66px; right: 128px; /* (pause on the left, the mini map on the right) */ pointer-events: none; display: grid; gap: 7px; }
 /* The quest log, right side under the mini map: each taken quest's name (gold) over how it's going ("Goblin ears: 3/6",
    "Complete" in green once done). Plain text on a soft dark shade, so it reads over anything without a box. */
-#quests { position: fixed; right: 6px; top: calc(env(safe-area-inset-top) + 120px); width: 172px; display: grid; z-index: 2; }
+#quests { position: fixed; right: 6px; top: calc(env(safe-area-inset-top) + 120px); max-width: 236px; /* (as wide as its longest line, up to this) */ display: grid; z-index: 2; }
 /* "Quests (4)" over them, then each zone's name (tap it, or its −, to hide its quests; + brings them back): a 44 px
    target drawn as one slim line. */
 #qhead { padding: 0 8px 2px; text-align: right; font: 13px var(--title); color: var(--gold); text-shadow: var(--outline), 0 0 6px #000; pointer-events: none; }
