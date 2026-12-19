@@ -12,7 +12,7 @@ import { CITY_NAME, SIDE_OUT, WALLED, doorOf, inTown } from './town';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { MARK_NAMES } from './landmarks';
 import { landingPlace, placesOf } from './explore';
-import { CAST, spellOf, TWIN, LEVELLING, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, JUNK, MONEY, GHOST, HEARTH, PASSIVE, ZONE_LEVEL, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
+import { CAST, OVERLOOK, spellOf, TWIN, LEVELLING, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, JUNK, MONEY, GHOST, HEARTH, PASSIVE, ZONE_LEVEL, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
 import type { Enemy, GameEvent, Giver, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -831,12 +831,20 @@ describe('a run', () => {
     expect(s.givers[k]).toMatchObject({ quest: 'chiefBoars', where: 'plains', at: 0, status: 'offer' });
     expect(new Set(s.givers.map(g => g.quest)).size).toBe(s.givers.length);
     const at = giverAt(s, k);
-    expect(Math.hypot(at.x - s.player.pos.x, at.z - s.player.pos.z)).toBeLessThan(HEARTH.talk); // (right in front of you)
-    expect(Math.abs(Math.atan2(at.x - s.player.pos.x, at.z - s.player.pos.z) - s.player.facing)).toBeLessThan(0.01); // (facing him)
+    // (At the back of the settlement, further from every gate than its square is, all three givers ahead in view: Steve
+    // 2026-12-19, not straight out into the wild.)
+    const town = zone(s.worldSeed).town!, me = s.player.pos, f = s.player.facing;
+    for (const g of town.gates) expect(Math.hypot(g.at.x - me.x, g.at.z - me.z)).toBeGreaterThan(Math.hypot(g.at.x - town.x, g.at.z - town.z) - 1);
+    for (const g of town.givers) {
+      const off = Math.atan2(g.x - me.x, g.z - me.z) - f;
+      expect(Math.abs(Math.atan2(Math.sin(off), Math.cos(off)))).toBeLessThan(OVERLOOK.ahead + 0.01);
+      expect(Math.hypot(g.x - me.x, g.z - me.z)).toBeLessThan(OVERLOOK.far);
+    }
     // Boars close by (the nearest camp of them in the next fields).
     const z = zone(s.worldSeed), boars = z.camps.filter(c => c.enemies.includes('boar')).map(c => Math.hypot(c.x - at.x, c.z - at.z));
     expect(Math.min(...boars)).toBeLessThan(75); // (the next fields over)
     // Taken and done (as if the boars were slain), handed in: level 2 by then, and the visit to the trainer offered.
+    s.player.pos = { x: at.x + 1, z: at.z }; // (walked up to him)
     let r = run(s, 1, { talk: k }); expect(r.s.givers[k].status).toBe('taken');
     r.s.givers[k].have = questDef(r.s, 'chiefBoars').need; r.s.givers[k].status = 'done'; r.s.xp += 5 * 2; // (a few boars' XP)
     r = run(r.s, 1, { talk: k, pick: 0 });

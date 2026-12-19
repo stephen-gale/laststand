@@ -6,6 +6,7 @@
 // open, and the flight master.
 import type { Vec } from './types';
 import { rand } from './rng';
+import { OVERLOOK } from './tuning';
 
 /** How big the pack's pieces are drawn: a wall section 8 m long and 4.4 m high, a cottage about 3.7 m tall. */
 export const TOWN_SCALE = 4;
@@ -449,6 +450,34 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     folk.push({ kind: 'folk_guard_human', at, face: Math.atan2(-HERALD.side, 4), giver: 0 });
   }
   return { name, wide, deep, colour, x: mid.x, z: mid.z, gates: shown, streets, lanes, start, pieces, folk, givers, hearth, flight };
+}
+
+/** Where a new character first stands in a settlement (Steve 2026-12-19): at its back, as far from every gate as can
+ *  be, facing the square with all three quest givers in view (each in sight past the buildings, ahead of you, all within
+ *  OVERLOOK.cone of the way you face as the camera, `back` behind you, sees them, none further than `far`), so the first thing seen
+ *  is the quests, not the way out. Null if no spot will do. */
+const LOW = /^(t_well|lm_hay)/;
+export function overlook(t: Town): { at: Vec; face: number } | null {
+  const O = OVERLOOK, gs = t.givers.slice(0, GIVER_SPOTS), solid = t.pieces.filter(q => q.r >= 0.5);
+  const tall = solid.filter(q => !LOW.test(q.kind)); // (the camera sees over a well or a gryphon's hay)
+  let best: { at: Vec; face: number } | null = null, score = -Infinity;
+  for (let x = t.x - t.wide / 2 + O.pad; x <= t.x + t.wide / 2 - O.pad; x += 0.5) for (let z = t.z - t.deep / 2 + O.pad; z <= t.z + t.deep / 2 - O.pad; z += 0.5) {
+    const p = { x, z };
+    if (!solid.every(q => Math.hypot(q.x - p.x, q.z - p.z) > q.r + O.room)) continue;
+    if (gs.some(g => { const d = Math.hypot(g.x - p.x, g.z - p.z); return d < O.near || d > O.far; })) continue;
+    if (!gs.every(g => tall.every(q => segDist({ x: q.x, z: q.z }, p, g) > q.r + 0.2))) continue;
+    // (Faced at the middle of the three as the camera sees them, from behind you.)
+    const mid = { x: gs.reduce((a, g) => a + g.x, 0) / gs.length, z: gs.reduce((a, g) => a + g.z, 0) / gs.length };
+    const f0 = Math.atan2(mid.x - p.x, mid.z - p.z), cam = { x: p.x - Math.sin(f0) * O.back, z: p.z - Math.cos(f0) * O.back };
+    const off = gs.map(g => Math.atan2(Math.sin(Math.atan2(g.x - cam.x, g.z - cam.z) - f0), Math.cos(Math.atan2(g.x - cam.x, g.z - cam.z) - f0)));
+    const lo = Math.min(...off), hi = Math.max(...off);
+    if (hi - lo > O.cone * 2 || gs.some(g => Math.abs(Math.atan2(Math.sin(Math.atan2(g.x - p.x, g.z - p.z) - f0), Math.cos(Math.atan2(g.x - p.x, g.z - p.z) - f0))) > O.ahead)) continue;
+    const face = f0 + (lo + hi) / 2;
+    if (!gs.every(g => tall.every(q => segDist({ x: q.x, z: q.z }, cam, g) > q.r * O.over))) continue; // (nor hidden from the camera by a roof)
+    const sc = Math.min(...t.gates.map(g => Math.hypot(g.at.x - p.x, g.at.z - p.z))) - (hi - lo) * 4;
+    if (sc > score) { score = sc; best = { at: p, face }; }
+  }
+  return best;
 }
 
 /** In front of a building's door (it faces its street): where to walk up to it. */

@@ -11,6 +11,10 @@ export const AWAKEN = { range: 9.5, time: 1.5, stagger: 0.45 };
 /** The Hearthstone: its cast (seconds; no cooldown), and how far a hit sets the cast back. Quest givers are spoken to
  *  from within `talk` m; a tavern's innkeeper (to set the Hearthstone there) from within `inn` m of the tavern's middle. */
 export const HEARTH = { cast: 5, pushback: 1, talk: 5, inn: 9 };
+/** Where a new character first stands in a settlement (`overlook` in town.ts): `pad` m in from the walls, `room` m clear
+ *  of the buildings, every quest giver `near` to `far` m off, within `ahead` radians of the way you face and within `cone` either side of the way you face, as
+ *  seen by the camera `back` m behind you (view.ts's CAM_BEHIND.back), which no building's `over` × its radius hides them from. */
+export const OVERLOOK = { pad: 2.5, room: 1, near: 4, far: 17, ahead: 0.7, cone: 0.2, back: 15, over: 1 };
 /** Falling, as WoW: Release Spirit and you rise as a ghost at the zone's graveyard (by its flight master; the
  *  tavern's door in the city), run back (`speed` × your pace, nothing sees you) and come back to life where you stand
  *  within `reach` m of your corpse, with `hp` of your health. No timer, no sickness. */
