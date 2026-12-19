@@ -23,12 +23,12 @@ stats. Everything is saved in the browser (`warrior-character`).
   (a settlement and a half), and more and more after.
 - **The ding:** each level heals you fully and raises your attributes: **+3 Strength, +2 Stamina, +1 Agility, +1
   Spirit** (from 20 / 20 / 15 / 15 at level 1; only what's above the level-1 values counts, the same as gear's
-  points). That's +3% damage, +4 max health, +0.4% crit and 3% faster health back per level, plus a **talent point** every other level from level 20. No menu: the fight carries on.
+  points). That's +3% damage, +4 max health, +0.4% crit and 3% faster health back per level, plus a **talent point** every level from level 10. No menu: the fight carries on.
 - **Level power:** with that Strength, your damage grows **×1.5 every six levels** (the same as enemies' health over six levels), so a fight with a mob of your own level
   takes about the same number of hits at every level; the mobs keep their zone's levels (below), so you outgrow a zone as
   you level. A camp mob of your level takes about **twenty-four swings' worth** (enemy health is tripled for the WoW-style
   fight, Steve 2026-12-18: half again on the double it was; fewer with abilities).
-- **Talents**: **one point every other level from level 20**, the first at level 20 (21 at level 60), spent in a tree of six rows of
+- **Talents**: **one point every level from level 10**, as WoW's (51 at level 60, of the 76 ranks in a tree), spent in a tree of six rows of
   three (below); Reset is free. **They're learnt in your city**: tap the **barracks** (the Warrior), the **archery
   range** (the Hunter) or the **Wizard's Sanctum** (the Mage: a pale mage tower with a spire in the city's roof colour and a glowing crystal, near the garrison (in place of a home, mill or smithy if no open ground is within 18 m of it), 19 m tall), from anywhere in the city, for the tree with Learn and Reset; they work straight away. With a point to spend
   an orange **+** marks it on the maps, and the flight master's list marks the city
@@ -1653,8 +1653,8 @@ Each class has its own tree; the Warrior's:
 
 - **Rows of three**, one talent in each column for a way to play: offence (left), defence and health (middle),
   movement and the rest (right).
-- A **row opens once 3 points per row above it** are spent in the rows above (any of their talents count): row 2
-  needs 3, row 4 needs 9, row 6 needs 15 (of the 21 there are at level 60). Nothing on a row waits for a level of its own (abilities, styles and the horse come by
+- A **row opens once 5 points per row above it** are spent in the rows above (any of their talents count), as WoW's: row 2
+  needs 5, row 4 needs 15, row 6 needs 25 (level 34). Nothing on a row waits for a level of its own (abilities, styles and the horse come by
   level instead).
 - **Impale** needs all 5 ranks of Cruelty first, and **Momentum** all 5 of Improved Charge.
 - A talent that only does something with an ability you haven't learned yet can still be bought.

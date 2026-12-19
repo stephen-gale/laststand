@@ -1898,7 +1898,7 @@ async function start() {
             if (e.type === 'levelUp') {
               // The ding: a big banner, a golden flash over the screen and a moment of slow motion.
               const opened = ZONES.filter(k => ZONE_LEVEL[k as keyof typeof ZONE_LEVEL] === e.level); // (a zone whose quests start at this level: ZONE_LEVEL)
-              const point = pointsAt(e.level) > pointsAt(e.level - 1); // (a point only every other level from TALENT_LEVEL)
+              const point = pointsAt(e.level) > pointsAt(e.level - 1); // (a point every level from TALENT_LEVEL)
               showBanner(`Level ${e.level}`, opened.length ? `Quests now in ${opened.map(k => BIOME_LABEL[k]).join(', ')}` : point ? 'Talent point gained' : 'Level up!');
               document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding');
               slowmo = Math.max(slowmo, 0.5); profile.level = state.level; profile.xp = state.xp; saveProfile(profile);

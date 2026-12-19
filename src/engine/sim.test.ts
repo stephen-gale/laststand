@@ -5,7 +5,7 @@ import { awayAt, baseOf, questLevelOf, questTier, hereKind as hereKindOf, canLoo
 const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
 const newGame = (...a: Parameters<typeof freshGame>) => { const s = freshGame(...a); if (!a[2]?.recent?.paths) s.recent.paths = [...ZONES] as never; return s; };
 import { route } from './nav';
-import { type QuestId, crushing, glancing, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, TALENTS, XP, canLearn, talent, mods, abilityFigure, rankGain, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext, zoneBand } from './talents';
+import { type QuestId, crushing, glancing, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, TALENTS, XP, canLearn, pointsAt, talent, mods, abilityFigure, rankGain, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext, zoneBand } from './talents';
 import { type ClassId, BRACKETS_OF, CLASSES, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, stylesOf, usable, type Item } from './loot';
 import { CELL, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneAreas, BY_WATER, zoneKind, zoneSeed, type ZoneKind } from './world';
 import { CITY_NAME, SIDE_OUT, WALLED, doorOf, inTown } from './town';
@@ -1128,13 +1128,15 @@ describe('rage', () => {
 });
 
 describe('talents', () => {
-  it('a point every other level (the first at level 20, 21 by 60); rows of three, each opening after 3 points per row above (so a row opens all at once); some talents need every rank of one above', () => {
+  it('a point every level from 10, as WoW\'s (51 by 60); rows of three, each opening after 5 points per row above (so a row opens all at once); some talents need every rank of one above', () => {
     expect(TALENTS.every(x => TALENTS.filter(y => y.tier === x.tier).length === 3)).toBe(true);
     expect(TALENTS.every(x => !x.level)).toBe(true); // (nothing on a row waits for a level of its own)
-    expect(canLearn({}, 18, 'cruelty')).toBe(false); // no point before level 20
-    expect(canLearn({}, 20, 'cruelty')).toBe(true); // the first at level 20
-    expect(canLearn({ cruelty: 2 }, 28, 'flurry')).toBe(false); // row 2 needs 3 points above
-    expect(canLearn({ cruelty: 1, toughness: 2 }, 26, 'flurry')).toBe(true); // (any of the rows above count)
+    expect(pointsAt(9)).toBe(0); expect(pointsAt(10)).toBe(1); expect(pointsAt(11)).toBe(2); expect(pointsAt(60)).toBe(51);
+    expect(canLearn({}, 9, 'cruelty')).toBe(false); // no point before level 10
+    expect(canLearn({}, 10, 'cruelty')).toBe(true); // the first at level 10
+    expect(canLearn({ cruelty: 4 }, 20, 'flurry')).toBe(false); // row 2 needs 5 points above
+    expect(canLearn({ cruelty: 2, toughness: 3 }, 20, 'flurry')).toBe(true); // (any of the rows above count)
+    expect(canLearn({ cruelty: 2, toughness: 3 }, 14, 'flurry')).toBe(false); // (only five points by level 14)
     expect(talent('cleave')!.max).toBe(3);
     // Impale needs every rank of Cruelty.
     const base = { toughness: 5, flurry: 5, cleave: 3, bloodCraze: 2 };
@@ -1145,7 +1147,7 @@ describe('talents', () => {
   });
 
   it('there are more ranks than points, so the tree is a choice', () => {
-    expect(TALENTS.reduce((a, t) => a + t.max, 0)).toBeGreaterThan(30);
+    expect(TALENTS.reduce((a, t) => a + t.max, 0)).toBeGreaterThan(pointsAt(60));
   });
 
   it('talents do what they say', () => {

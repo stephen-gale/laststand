@@ -202,17 +202,17 @@ export const DRUID_TALENTS: Talent[] = twinTree(TALENTS, [
 ]).map(t => ({ ...t, fx: t.fx.block !== undefined ? Object.fromEntries(Object.entries(t.fx).map(([k, v]) => [k === 'block' ? 'dodge' : k, v])) as Effects : t.fx }));
 /** Each class's tree. */
 export const CLASS_TALENTS: Record<ClassId, Talent[]> = { knight: TALENTS, archer: ARCHER_TALENTS, mage: MAGE_TALENTS, rogue: ROGUE_TALENTS, priest: PRIEST_TALENTS, warlock: WARLOCK_TALENTS, paladin: PALADIN_TALENTS, shaman: SHAMAN_TALENTS, druid: DRUID_TALENTS };
-/** Points that must be spent in the rows above to open each row (per row above): 3, so the sixth row opens with 15 of
- *  the 21 points there are by level 30. */
-export const ROW_POINTS = 3;
+/** Points that must be spent in the rows above to open each row (per row above): 5, as WoW's, so the sixth row opens
+ *  with 25 points (level 34). */
+export const ROW_POINTS = 5;
 export type Talents = Record<string, number>;
 
 export const talent = (id: string, cls: ClassId = 'knight') => CLASS_TALENTS[cls].find(t => t.id === id) ?? TALENTS.find(t => t.id === id) ?? ARCHER_TALENTS.find(t => t.id === id) ?? MAGE_TALENTS.find(t => t.id === id) ?? ROGUE_TALENTS.find(t => t.id === id) ?? Object.values(CLASS_TALENTS).flat().find(t => t.id === id);
 /** The level of the first talent point (Steve, 2026-12-16: level 2 came so quickly that going back to the city for it
  *  felt strange; WoW's come from 10 too). */
-export const TALENT_LEVEL = 20;
-/** A talent point every other level from TALENT_LEVEL (the first at level 20; 21 at level 60, as there were at 30). */
-export const pointsAt = (level: number) => level < TALENT_LEVEL ? 0 : Math.floor((level - TALENT_LEVEL) / 2) + 1;
+export const TALENT_LEVEL = 10;
+/** A talent point every level from TALENT_LEVEL, as WoW's (Steve 2026-12-19): 51 at level 60, of the 76 ranks in a tree. */
+export const pointsAt = (level: number) => level < TALENT_LEVEL ? 0 : level - TALENT_LEVEL + 1;
 export const spent = (t: Talents) => Object.values(t).reduce((a, b) => a + b, 0);
 const spentAbove = (t: Talents, tier: number, cls: ClassId = 'knight') => CLASS_TALENTS[cls].filter(x => x.tier < tier).reduce((a, x) => a + (t[x.id] ?? 0), 0);
 /** Points a row needs spent in the rows above: ROW_POINTS per row above. */
